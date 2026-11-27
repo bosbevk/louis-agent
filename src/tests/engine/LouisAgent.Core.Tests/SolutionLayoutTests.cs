@@ -18,10 +18,11 @@ public class SolutionLayoutTests
         "LouisAgent.Composition", "LouisAgent.Core.Web", "LouisAgent.Core.Telemetry", "LouisAgent.Core.Anthropic",
         "LouisAgent.Core.Ollama", "LouisAgent.Core.OpenAi")]
     [TestCase("src/hosts", "LouisAgent.Acp", "LouisAgent.Api", "LouisAgent.Api.Contracts", "LouisAgent.Cli",
-        "LouisAgent.Mcp", "LouisAgent.Accounts", "LouisAgent.Accounts.Contracts", "LouisAgent.Api.Evals")]
+        "LouisAgent.Mcp", "LouisAgent.Accounts", "LouisAgent.Accounts.Contracts", "LouisAgent.Api.Evals",
+        "LouisAgent.Api.Budgets")]
     [TestCase("src/web", "LouisAgent.Web", "LouisAgent.Web.Accounts", "LouisAgent.Web.Themes",
         "LouisAgent.Web.Framework", "LouisAgent.Web.Docs", "LouisAgent.Web.Places",
-        "LouisAgent.Diagrams", "LouisAgent.Diagrams.Engine", "LouisAgent.Web.Evals")]
+        "LouisAgent.Diagrams", "LouisAgent.Diagrams.Engine", "LouisAgent.Web.Evals", "LouisAgent.Web.Budgets")]
     [TestCase("src/evals", "LouisAgent.Evals", "LouisAgent.Evals.Contracts")]
     [TestCase("packs/tools", "LouisAgent.Packs.Web", "LouisAgent.Packs.Shell", "LouisAgent.Packs.Files",
         "LouisAgent.Packs.Git", "LouisAgent.Packs.DotNet", "LouisAgent.Packs.Calculator", "LouisAgent.Packs.Docs",
@@ -47,11 +48,11 @@ public class SolutionLayoutTests
     [TestCase("src/tests/hosts", "LouisAgent.Acp.Tests", "LouisAgent.Mcp.Tests",
         "LouisAgent.Accounts.Tests", "LouisAgent.Accounts.IntegrationTests", "LouisAgent.Api.Tests",
         "LouisAgent.Api.IntegrationTests", "LouisAgent.Api.Testing", "LouisAgent.Api.Evals.Tests",
-        "LouisAgent.Api.Evals.Testing")]
+        "LouisAgent.Api.Evals.Testing", "LouisAgent.Api.Budgets.Tests")]
     [TestCase("src/tests/web", "LouisAgent.Web.Tests", "LouisAgent.Web.Testing", "LouisAgent.Web.Accounts.Tests",
         "LouisAgent.Web.Themes.Tests", "LouisAgent.Web.Framework.Tests",
         "LouisAgent.Web.Docs.Tests", "LouisAgent.Web.Places.Tests", "LouisAgent.Diagrams.Tests",
-        "LouisAgent.Web.Evals.Tests")]
+        "LouisAgent.Web.Evals.Tests", "LouisAgent.Web.Budgets.Tests")]
     [TestCase("src/tests/evals", "LouisAgent.Evals.Tests", "LouisAgent.Evals.IntegrationTests")]
     [TestCase("src/tests/shared", "LouisAgent.Testing")]
     [TestCase("src/tools", "LouisAgent.UsageProbe", "LouisAgent.FilmExport", "LouisAgent.DocDiagrams")]
