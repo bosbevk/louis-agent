@@ -43,6 +43,10 @@ public partial class TextField
     [Parameter]
     public TextKind Kind { get; set; } = TextKind.Text;
 
+    /// <summary>Told once the person leaves the box, with what it holds, for a page that keeps it only then.</summary>
+    [Parameter]
+    public EventCallback<string?> OnLeft { get; set; }
+
     /// <summary>The box's type for its kind.</summary>
     /// <remarks>A switch expression on the kind, one arm a case (ADR 0051).</remarks>
     private string InputType => Kind switch
@@ -80,9 +84,11 @@ public partial class TextField
     }
 
     /// <summary>The person left the box: the spaces around what they typed go.</summary>
-    private Task LeftAsync(ChangeEventArgs left)
+    private async Task LeftAsync(ChangeEventArgs left)
     {
         string text = (left.Value?.ToString() ?? "").Trim();
-        return ValueChanged.InvokeAsync(text.Length == 0 ? null : text);
+        string? held = text.Length == 0 ? null : text;
+        await ValueChanged.InvokeAsync(held);
+        await OnLeft.InvokeAsync(held);
     }
 }

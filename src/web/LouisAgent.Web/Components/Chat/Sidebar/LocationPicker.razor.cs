@@ -14,4 +14,7 @@ public partial class LocationPicker
     /// <summary>The typed place, as typed; the page trims it and keeps it in this browser.</summary>
     [Parameter] public EventCallback<string?> OnSave { get; set; }
     [Parameter] public EventCallback OnLocate { get; set; }
+
+    /// <summary>Where the places' names come from, as OpenStreetMap's licence asks, with the link to it.</summary>
+    private string Credit => $"{Text.Names}: © [OpenStreetMap](https://www.openstreetmap.org/copyright)";
 }

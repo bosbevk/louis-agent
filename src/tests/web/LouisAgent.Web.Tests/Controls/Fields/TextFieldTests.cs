@@ -50,6 +50,22 @@ public class TextFieldTests
     }
 
     /// <summary>A field of several lines is a box that holds them.</summary>
+    /// <summary>Leaving the box tells the page once, with what it holds, tidied; typing alone doesn't.</summary>
+    [Test]
+    public void LeavingTheBox_TellsThePage_WhatItHolds()
+    {
+        using var ctx = new BunitContext();
+        var left = new List<string?>();
+
+        var cut = ctx.Render<TextField>(p => p
+            .Add(field => field.Label, "Location")
+            .Add(field => field.OnLeft, text => left.Add(text)));
+        cut.Find("input").Input("Durban ");
+        cut.Find("input").Change(" Durban ");
+
+        Assert.That(left, Is.EqualTo(new[] { "Durban" }));
+    }
+
     [Test]
     public void AMultilineField_IsATextArea()
     {
