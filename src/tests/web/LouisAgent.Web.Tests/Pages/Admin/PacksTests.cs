@@ -59,7 +59,7 @@ public class PacksTests
     {
         using var ctx = new BunitContext();
 
-        var items = Render(ctx, Screens, OneUpload).FindAll(".packs-item");
+        var items = Render(ctx, Screens, OneUpload).FindAll(".link-list li");
 
         Assert.Multiple(() =>
         {
@@ -78,7 +78,7 @@ public class PacksTests
 
         var page = Render(ctx, new ScreensReply([]), new ImportsReply([]));
 
-        Assert.That(page.Find(".packs-none").TextContent, Does.Contain("No pack"));
+        Assert.That(page.Find("[data-part=packs-none]").TextContent, Does.Contain("No pack"));
     }
 
     /// <summary>A refused key asks for it, as every admin page does.</summary>

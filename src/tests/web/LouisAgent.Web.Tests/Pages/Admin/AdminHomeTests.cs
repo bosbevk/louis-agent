@@ -77,7 +77,7 @@ public class AdminHomeTests
         // The page reloads at the end, so after the press the button still says it is resetting.
         Assert.Multiple(() =>
         {
-            Assert.That(reset.NextElementSibling!.ClassName, Is.EqualTo("admin-home-cards"));
+            Assert.That(reset.NextElementSibling!.ClassList, Does.Contain("row"), "the cards' grid comes next");
             Assert.That(before, Is.EqualTo("Reset my session"));
             Assert.That(home.Find("[data-part=admin-reset] button").TextContent.Trim(), Is.EqualTo("Resetting…"));
             Assert.That(Handler.Requests.Select(r => r.Url), Does.Contain("http://localhost/v1/sessions/guide-1"));
@@ -101,7 +101,7 @@ public class AdminHomeTests
 
         var (home, _) = Render(ctx, CardArea("evals", typeof(SecondCard)), CardArea("overview", typeof(FirstCard)));
 
-        Assert.That(home.FindAll(".admin-home-cards > section").Select(card => card.ClassName),
+        Assert.That(home.FindAll(".row > .col > section").Select(card => card.ClassName),
             Is.EqualTo(new[] { "second-card", "first-card" }));
     }
 
@@ -113,7 +113,7 @@ public class AdminHomeTests
 
         var (home, _) = Render(ctx);
 
-        Assert.That(home.Find(".admin-home-none").TextContent, Does.Contain("No area"));
+        Assert.That(home.Find("[data-part=admin-home-none]").TextContent, Does.Contain("No area"));
     }
 
     /// <summary>A card's refused key shows the box to enter one, once, and a saved key takes it away.</summary>

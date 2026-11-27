@@ -1,0 +1,16 @@
+@use "web/tools/surface";
+
+/* Places to go, one a row: the link's name to the left and what is there beside it, a rule between the rows. */
+.link-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.link-list li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    align-items: baseline;
+    padding: 10px 0;
+    @include surface.rule();
+
+    &:last-child { border-bottom: 0; }
+}
+.link-list a { min-width: 140px; font-weight: 600; color: var(--bs-primary); text-decoration: none; }
+.link-list a:hover { text-decoration: underline; }

@@ -1,0 +1,10 @@
+@* Places to go, one a row: the link's name, and what is there beside it. *@
+<ul class="link-list">
+    @foreach (var entry in Entries)
+    {
+        <li @key="entry.Href">
+            <a href="@entry.Href">@entry.Title</a>
+            <span class="muted">@entry.Text</span>
+        </li>
+    }
+</ul>
