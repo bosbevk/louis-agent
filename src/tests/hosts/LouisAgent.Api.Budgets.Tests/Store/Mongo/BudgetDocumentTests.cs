@@ -46,4 +46,18 @@ public class BudgetDocumentTests
 
         Assert.That(refused!.Message, Does.Contain("'month'").And.Contain("'week'"));
     }
+
+    /// <summary>
+    /// An empty choice names nothing, which the parser takes as no choice at all; it fails loud with the same words,
+    /// not with .NET's own about a missing value.
+    /// </summary>
+    [Test]
+    public void AnEmptyStoredChoice_FailsLoud_InOurWords()
+    {
+        var document = BudgetDocument.Of(Month()) with { Scope = "" };
+
+        var refused = Assert.Throws<InvalidOperationException>(() => document.ToBudget());
+
+        Assert.That(refused!.Message, Does.Contain("'month'").And.Contain("''"));
+    }
 }

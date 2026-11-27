@@ -32,10 +32,13 @@ internal sealed record BudgetDocument(
     public Budget ToBudget() =>
         new(Id, Choice<BudgetFor>(For), Choice<BudgetScope>(Scope), LimitUsd, WarnAt, Choice<BudgetAction>(Action));
 
-    /// <summary>A stored wire name back to its choice.</summary>
+    /// <summary>
+    /// A stored wire name back to its choice. The parser says yes with no choice for an empty name, so the choice
+    /// itself is what is asked for.
+    /// </summary>
     private T Choice<T>(string wire) where T : struct, Enum
     {
-        if (SettingChoice.TryParse(wire, out T? choice)) return choice.Value;
+        if (SettingChoice.TryParse(wire, out T? choice) && choice is { } known) return known;
         var unknown = new UnknownStoredChoiceHoles(Id, wire);
         throw new InvalidOperationException(MessageText.Format(BudgetMessage.UnknownStoredChoice, unknown));
     }
