@@ -1,25 +1,18 @@
-@* The month's latest talks (F127.8), newest first: whose, when, where, who, how long, what it cost and what the site counts. *@
-
-<section class="card-p talks-card">
-    <h2 class="overview-title">Latest talks</h2>
-    <table class="latest-talks">
-        <thead>
-        <tr><th>From</th><th>When</th><th>Page</th><th>Part</th><th>Who</th><th>Turns</th><th>Cost</th><th>Counted</th></tr>
-        </thead>
-        <tbody>
-        @foreach (var talk in Talks)
-        {
-            <tr>
-                <td class="talk-from">@FromOf(talk)</td>
-                <td>@WhenOf(talk)</td>
-                <td><code>@talk.Page</code></td>
-                <td>@talk.Part</td>
-                <td>@talk.Identity</td>
-                <td>@talk.Turns</td>
-                <td>@OverviewMoney.Of(talk.Cost, Currency, Choice)</td>
-                <td>@string.Join(", ", CountedIn(talk))</td>
-            </tr>
-        }
-        </tbody>
-    </table>
-</section>
+@* The month's latest talks (F127.8), newest first: whose, when, where, who, how long, what it cost and what the
+   site counts. A table of the framework's, which scrolls sideways on a phone. *@
+@using LouisAgent.Api.Contracts.Admin.Overview
+<Panel Part="latest-talks">
+    <Title>Latest talks</Title>
+    <ChildContent>
+        <DataTable TRow="OverviewTalk" Rows="Talks">
+            <Column TRow="OverviewTalk" Title="From" Value="FromOf"/>
+            <Column TRow="OverviewTalk" Title="When" Value="WhenOf"/>
+            <Column TRow="OverviewTalk" Title="Page" Value="talk => talk.Page"/>
+            <Column TRow="OverviewTalk" Title="Part" Value="talk => talk.Part"/>
+            <Column TRow="OverviewTalk" Title="Who" Value="talk => talk.Identity"/>
+            <Column TRow="OverviewTalk" Title="Turns" Value="talk => talk.Turns.ToString()" Numeric="true"/>
+            <Column TRow="OverviewTalk" Title="Cost" Value="talk => OverviewMoney.Of(talk.Cost, Currency, Choice)" Numeric="true"/>
+            <Column TRow="OverviewTalk" Title="Counted" Value="CountedText"/>
+        </DataTable>
+    </ChildContent>
+</Panel>

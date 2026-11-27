@@ -39,4 +39,7 @@ public partial class LatestTalks
     /// <summary>The counted tools the talk called, by the site's names.</summary>
     private IEnumerable<string> CountedIn(OverviewTalk talk) =>
         talk.Tools.Select(Counts.NameOf).OfType<string>().Distinct();
+
+    /// <summary>The counted tools the talk called, as the table's cell says them.</summary>
+    private string CountedText(OverviewTalk talk) => string.Join(", ", CountedIn(talk));
 }
