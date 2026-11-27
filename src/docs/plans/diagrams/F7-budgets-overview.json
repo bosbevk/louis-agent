@@ -1,0 +1,23 @@
+{
+  "kind": "cards",
+  "title": "F7 cost you can see and stop: the three children",
+  "caption": "The page and its store first, so budgets can be set and seen; then the check that warns and stops; then the ask to continue.",
+  "cards": {
+    "rows": [
+      { "cards": [
+        { "id": "goal", "icon": "chart", "title": "Our own budgets, before the account's", "code": "session, task, run, day, month", "look": "highlight",
+          "text": "Warn as they fill, stop or ask at the limit, checked before each request on the cost so far." }
+      ] },
+      { "cards": [
+        { "id": "c1", "icon": "settings", "title": "F7.1 The budgets page", "code": "LouisAgent.Web.Budgets", "text": "Set, change and remove budgets; see the day's and month's use." },
+        { "id": "c2", "icon": "checks", "title": "F7.2 Warn and stop", "code": "budget_error", "text": "The check before each request; a chat and an eval run stop at the limit." },
+        { "id": "c3", "icon": "message", "title": "F7.3 Ask to continue", "code": "ask", "text": "The chat offers more, and the button raises the session's limit." }
+      ] }
+    ],
+    "links": [
+      { "from": "goal", "to": "c1" },
+      { "from": "goal", "to": "c2" },
+      { "from": "goal", "to": "c3" }
+    ]
+  }
+}

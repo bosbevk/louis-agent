@@ -1,0 +1,87 @@
+{
+  "kind": "classes",
+  "title": "F7.1 the budgets page: the interface design",
+  "caption": "A budget record on the API's contracts; a store seam with a store per need; the handlers that answer the page with the budgets and the use read from the ledger.",
+  "classes": {
+    "types": [
+      {
+        "id": "budget",
+        "name": "Budget",
+        "kind": "record, F7.1 step 2",
+        "members": [
+          "string Id",
+          "BudgetFor For",
+          "BudgetScope Scope",
+          "decimal LimitUsd",
+          "IReadOnlyList<decimal> WarnAt",
+          "BudgetAction Action"
+        ]
+      },
+      {
+        "id": "scope",
+        "name": "BudgetScope",
+        "kind": "enum, F7.1 step 2",
+        "members": [ "Session", "Task", "Run", "Day", "Month" ]
+      },
+      {
+        "id": "for",
+        "name": "BudgetFor",
+        "kind": "enum, F7.1 step 2",
+        "members": [ "Everyone", "Visitors", "EachVisitor" ]
+      },
+      {
+        "id": "record",
+        "name": "UsageRecord",
+        "kind": "record, changed in F7.1 step 5",
+        "members": [ "string? Visitor: the salted hash" ]
+      },
+      {
+        "id": "action",
+        "name": "BudgetAction",
+        "kind": "enum, F7.1 step 2",
+        "members": [ "Warn", "Ask", "Stop" ]
+      },
+      {
+        "id": "store",
+        "name": "IBudgetStore",
+        "kind": "interface, F7.1 step 3",
+        "members": [
+          "Task<IReadOnlyList<Budget>> ListAsync()",
+          "Task SaveAsync(Budget budget)",
+          "Task DeleteAsync(string id)"
+        ]
+      },
+      { "id": "memory", "name": "InMemoryBudgetStore", "kind": "class, F7.1 step 3" },
+      { "id": "mongo", "name": "MongoBudgetStore", "kind": "class, F7.1 step 4" },
+      {
+        "id": "use",
+        "name": "BudgetUse",
+        "kind": "class, F7.1 step 5",
+        "members": [
+          "BudgetUseReply Today and this month, from the ledger"
+        ]
+      },
+      {
+        "id": "handlers",
+        "name": "BudgetHandlers",
+        "kind": "class, F7.1 step 6",
+        "members": [
+          "List: the budgets and the use",
+          "Put: add or change, checked",
+          "Delete"
+        ]
+      }
+    ],
+    "relations": [
+      { "from": "budget", "to": "scope", "kind": "holds" },
+      { "from": "budget", "to": "action", "kind": "holds" },
+      { "from": "budget", "to": "for", "kind": "holds" },
+      { "from": "use", "to": "record", "kind": "uses" },
+      { "from": "memory", "to": "store", "kind": "implements" },
+      { "from": "mongo", "to": "store", "kind": "implements" },
+      { "from": "handlers", "to": "store", "kind": "uses" },
+      { "from": "handlers", "to": "use", "kind": "uses" },
+      { "from": "store", "to": "budget", "kind": "holds" }
+    ]
+  }
+}
