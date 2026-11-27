@@ -73,7 +73,8 @@ public class ScreenTableTests
         var table = ctx.Render<ScreenTable>(p => p
             .Add(c => c.Screen, screen ?? EveryKind)
             .Add(c => c.Above, above));
-        table.WaitForState(() => api.Asked.Count > 0 && table.FindAll(".screen-loading").Count == 0,
+        table.WaitForState(
+            () => api.Asked.Count > 0 && table.FindAll(".muted").All(line => line.TextContent != "Loading…"),
             TimeSpan.FromSeconds(10));
         return table;
     }
@@ -81,6 +82,10 @@ public class ScreenTableTests
     /// <summary>The cells of the table's first row.</summary>
     private static List<AngleSharp.Dom.IElement> FirstRow(IRenderedComponent<ScreenTable> table) =>
         [.. table.FindAll("tbody tr")[0].QuerySelectorAll("td")];
+
+    /// <summary>The paging's press that says these words.</summary>
+    private static AngleSharp.Dom.IElement PageButton(IRenderedComponent<ScreenTable> table, string words) =>
+        table.FindAll("button").Single(button => button.TextContent.Trim() == words);
 
     /// <summary>The headings come from the description, in its order.</summary>
     [Test]
@@ -173,11 +178,11 @@ public class ScreenTableTests
         using var ctx = new BunitContext();
         var api = new FakeRows(new ScreenRowReply("a", ["x", "1", null, null])) { Total = 120 };
         var table = Render(ctx, api);
-        table.Find(".screen-next").Click();
+        PageButton(table, "Next").Click();
         table.WaitForState(() => api.Asked.Count == 2, TimeSpan.FromSeconds(10));
 
-        table.Find(".screen-search input").Change("melk tert");
-        table.Find(".screen-search").Submit();
+        table.Find("form.form-box input").Change("melk tert");
+        table.Find("form.form-box").Submit();
         table.WaitForState(() => api.Asked.Count == 3, TimeSpan.FromSeconds(10));
 
         Assert.That(api.Asked[^1], Is.EqualTo("/v1/admin/screens/usage/rows?page=1&search=melk%20tert"));
@@ -191,7 +196,7 @@ public class ScreenTableTests
 
         var table = Render(ctx, new FakeRows(), EveryKind with { Searchable = false });
 
-        Assert.That(table.FindAll(".screen-search"), Is.Empty);
+        Assert.That(table.FindAll("form.form-box"), Is.Empty);
     }
 
     /// <summary>Paging goes on and back, says where you are, and stops at each end.</summary>
@@ -202,15 +207,15 @@ public class ScreenTableTests
         var api = new FakeRows(new ScreenRowReply("a", ["x", "1", null, null])) { Total = 60 };
         var table = Render(ctx, api);
         Assert.That(api.Asked[0], Is.EqualTo("/v1/admin/screens/usage/rows?page=1"));
-        Assert.That(table.Find(".screen-previous").HasAttribute("disabled"), Is.True);
-        Assert.That(table.Find(".screen-paging").TextContent, Does.Contain("Page 1 of 2").And.Contain("60"));
+        Assert.That(PageButton(table, "Previous").HasAttribute("disabled"), Is.True);
+        Assert.That(table.FindAll(".button-row").Last().TextContent, Does.Contain("Page 1 of 2").And.Contain("60"));
 
-        table.Find(".screen-next").Click();
-        table.WaitForAssertion(() => Assert.That(table.Find(".screen-next").HasAttribute("disabled"), Is.True),
+        PageButton(table, "Next").Click();
+        table.WaitForAssertion(() => Assert.That(PageButton(table, "Next").HasAttribute("disabled"), Is.True),
             TimeSpan.FromSeconds(10));
 
         Assert.That(api.Asked[^1], Is.EqualTo("/v1/admin/screens/usage/rows?page=2"));
-        table.Find(".screen-previous").Click();
+        PageButton(table, "Previous").Click();
         table.WaitForState(() => api.Asked.Count == 3, TimeSpan.FromSeconds(10));
         Assert.That(api.Asked[^1], Is.EqualTo("/v1/admin/screens/usage/rows?page=1"));
     }
@@ -223,7 +228,7 @@ public class ScreenTableTests
 
         var table = Render(ctx, new FakeRows(new ScreenRowReply("a", ["x", "1", null, null])));
 
-        Assert.That(table.FindAll(".screen-paging"), Is.Empty);
+        Assert.That(table.FindAll(".button-row"), Is.Empty);
     }
 
     /// <summary>With no rows it says so, and shows no empty table.</summary>
@@ -234,7 +239,7 @@ public class ScreenTableTests
 
         var table = Render(ctx, new FakeRows());
 
-        Assert.That(table.Find(".screen-empty").TextContent, Does.Contain("Nothing here yet"));
+        Assert.That(table.Find(".muted").TextContent, Does.Contain("Nothing here yet"));
         Assert.That(table.FindAll("table"), Is.Empty);
     }
 
@@ -246,14 +251,14 @@ public class ScreenTableTests
         var api = new FakeRows();
         var table = Render(ctx, api);
 
-        table.Find(".screen-search input").Change("melk");
-        table.Find(".screen-search").Submit();
+        table.Find("form.form-box input").Change("melk");
+        table.Find("form.form-box").Submit();
         table.WaitForState(() => api.Asked.Count == 2, TimeSpan.FromSeconds(10));
 
         table.WaitForAssertion(
-            () => Assert.That(table.Find(".screen-empty").TextContent, Does.Contain("Nothing matches")),
+            () => Assert.That(table.Find(".muted").TextContent, Does.Contain("Nothing matches")),
             TimeSpan.FromSeconds(10));
-        Assert.That(table.FindAll(".screen-search"), Has.Count.EqualTo(1));
+        Assert.That(table.FindAll("form.form-box"), Has.Count.EqualTo(1));
     }
 
     /// <summary>What a view puts above the table reads the page; with no rows it isn't drawn.</summary>
@@ -279,7 +284,7 @@ public class ScreenTableTests
         using var ctx = new BunitContext();
         var api = new FakeRows(new ScreenRowReply("a", ["x", "1", null, null])) { Total = 60 };
         var table = Render(ctx, api);
-        table.Find(".screen-next").Click();
+        PageButton(table, "Next").Click();
         table.WaitForState(() => api.Asked.Count == 2, TimeSpan.FromSeconds(10));
 
         table.Render(p => p.Add(c => c.Screen, EveryKind with { Name = "visits" }));
@@ -304,8 +309,8 @@ public class ScreenTableTests
 
         var table = Render(ctx, new FakeRows(new ScreenRowReply("a", ["x", "1", null, null])), screen);
 
-        Assert.That(table.Find("tbody .screen-row-actions .confirm-button").TextContent, Is.EqualTo("Remove"));
-        Assert.That(table.Find(".screen-actions .confirm-button").TextContent, Is.EqualTo("Clear"));
+        Assert.That(table.Find("tbody .confirm-button").TextContent, Is.EqualTo("Remove"));
+        Assert.That(table.Find(".button-row .confirm-button").TextContent, Is.EqualTo("Clear"));
     }
 
     /// <summary>A read-only screen has no buttons and no empty column.</summary>
@@ -330,9 +335,9 @@ public class ScreenTableTests
         var table = Render(ctx, api, screen);
         var readsBefore = api.Asked.Count(asked => asked.Contains("/rows"));
 
-        table.Find(".screen-actions .confirm-button").Click();
+        table.Find(".button-row .confirm-button").Click();
 
-        table.WaitForAssertion(() => Assert.That(table.Find(".screen-answer").TextContent, Is.EqualTo("Done it.")),
+        table.WaitForAssertion(() => Assert.That(table.Find(".form-notice").TextContent, Is.EqualTo("Done it.")),
             TimeSpan.FromSeconds(10));
         Assert.That(api.Asked.Count(asked => asked.Contains("/rows")), Is.GreaterThan(readsBefore));
     }
@@ -348,7 +353,7 @@ public class ScreenTableTests
         var rows = new FakeRows(new ScreenRowReply("a b", ["Apple", "1", null, null]));
         var table = Render(ctx, rows, EveryKind with { Editable = true });
 
-        var link = table.Find("tbody td a.screen-open");
+        var link = table.Find("tbody td a");
         Assert.That(link.TextContent, Is.EqualTo("Apple"));
         Assert.That(link.GetAttribute("href"), Is.EqualTo("admin/screens/usage/rows/a%20b"));
     }

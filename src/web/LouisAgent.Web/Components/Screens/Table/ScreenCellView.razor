@@ -1,11 +1,12 @@
-@* One cell's value: what's unknown says so, only a web address is a link, and the rest reads as its kind says. *@
+@* One cell's value: what's unknown says so, only a web address is a link, and the rest reads as its kind says. Drawn
+   with the framework's controls (ADR 0125). *@
 @if (Value is null)
 {
-    <span class="muted">unknown</span>
+    <QuietLine Text="unknown"/>
 }
 else if (Kind is ScreenCellKind.Link && ScreenCells.IsWebAddress(Value))
 {
-    <a href="@Value" target="_blank" rel="noopener noreferrer">@Value</a>
+    <PlainLink Text="@Value" Href="@Value" NewTab="true"/>
 }
 else
 {
