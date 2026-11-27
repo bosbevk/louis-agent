@@ -22,7 +22,9 @@ public enum ProviderBrand
 /// <summary>What a provider's name means for its button.</summary>
 public static class ProviderBrands
 {
-    /// <summary>The brand of a provider, by the name the API gives it; none for a provider we have no look for.</summary>
+    /// <summary>
+    /// The brand of a provider, by the name the API gives it; none for a provider we have no look for.
+    /// </summary>
     public static ProviderBrand? Of(string name) =>
         SettingChoice.TryParse<ProviderBrand>(name, out var brand) ? brand : null;
 }

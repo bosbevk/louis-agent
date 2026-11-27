@@ -8,7 +8,9 @@ using Microsoft.AspNetCore.Components;
 
 namespace LouisAgent.Web.Accounts.Components;
 
-/// <summary>The sign-in providers this instance has keys for, as buttons; read from the API when the page opens.</summary>
+/// <summary>
+/// The sign-in providers this instance has keys for, as buttons; read from the API when the page opens.
+/// </summary>
 public partial class ProviderButtons
 {
     private IReadOnlyList<ProviderInfo> _providers = [];
