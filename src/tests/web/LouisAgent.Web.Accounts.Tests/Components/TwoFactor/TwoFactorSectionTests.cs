@@ -45,7 +45,7 @@ public class TwoFactorSectionTests
 
         cut.WaitForAssertion(() => Assert.Multiple(() =>
         {
-            Assert.That(cut.Find(".account-key").TextContent, Is.EqualTo("abcd efgh ijkl mnop"));
+            Assert.That(cut.Find(".code-lines li").TextContent, Is.EqualTo("abcd efgh ijkl mnop"));
             Assert.That(cut.Find("a").GetAttribute("href"),
                 Is.EqualTo("otpauth://totp/localhost:ann%40x.test?secret=ABCDEFGHIJKLMNOP&issuer=localhost&digits=6"));
             Assert.That(cut.Find("button").TextContent, Is.EqualTo("Turn on"));
@@ -66,7 +66,7 @@ public class TwoFactorSectionTests
         cut.WaitForAssertion(() => Assert.Multiple(() =>
         {
             Assert.That(cut.Find(".form-notice").TextContent, Does.Contain("is on"));
-            Assert.That(cut.FindAll(".account-codes li").Select(li => li.TextContent),
+            Assert.That(cut.FindAll(".form-section .form-section .code-lines li").Select(li => li.TextContent),
                 Is.EqualTo(new[] { "aaaaa-bbbbb", "ccccc-ddddd" }));
             Assert.That(cut.Find("p").TextContent, Is.Not.Empty);
         }));
@@ -85,6 +85,6 @@ public class TwoFactorSectionTests
         cut.FindAll("button").Single(b => b.TextContent == "Turn off").Click();
 
         cut.WaitForAssertion(() => Assert.That(handler.Requests.Last().Body, Does.Contain("\"enable\":false")));
-        Assert.That(cut.FindAll(".account-codes"), Is.Empty, "no codes without a call that made them");
+        Assert.That(cut.FindAll(".code-lines"), Is.Empty, "no codes without a call that made them");
     }
 }

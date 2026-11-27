@@ -36,17 +36,7 @@ src/site/LouisAgent.Site/Pages/Agents/Showroom/GuesthouseDemoPage.razor
 src/site/LouisAgent.Site/Pages/Agents/Showroom/LawPracticeDemoPage.razor
 src/site/LouisAgent.Site/Pages/Agents/Showroom/RestaurantDemoPage.razor
 src/site/LouisAgent.SiteFramework/Layout/FrameworkLayout.razor
-src/web/LouisAgent.Web.Accounts/Components/Passkeys/PasskeyList.razor
-src/web/LouisAgent.Web.Accounts/Components/Passkeys/PasskeySignIn.razor
-src/web/LouisAgent.Web.Accounts/Components/Profile/ChangeEmail.razor
-src/web/LouisAgent.Web.Accounts/Components/Profile/ChangePassword.razor
-src/web/LouisAgent.Web.Accounts/Components/Profile/DeleteAccount.razor
-src/web/LouisAgent.Web.Accounts/Components/Profile/LinkedLogins.razor
-src/web/LouisAgent.Web.Accounts/Components/Profile/ProfileDetails.razor
-src/web/LouisAgent.Web.Accounts/Components/Profile/SetPassword.razor
 src/web/LouisAgent.Web.Accounts/Components/ProviderButtons.razor
-src/web/LouisAgent.Web.Accounts/Components/TwoFactor/TwoFactorSection.razor
-src/web/LouisAgent.Web.Accounts/Pages/ProfilePage.razor
 src/web/LouisAgent.Web.Docs/Contents/DocsMenu.razor
 src/web/LouisAgent.Web.Docs/Contents/PageTurn.razor
 src/web/LouisAgent.Web.Docs/Links/DocLink.razor

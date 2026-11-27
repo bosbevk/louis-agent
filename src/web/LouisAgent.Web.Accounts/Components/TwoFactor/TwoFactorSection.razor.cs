@@ -1,7 +1,9 @@
 using LouisAgent.Accounts.Contracts;
 using LouisAgent.Web.Accounts.Client;
 using LouisAgent.Web.Accounts.Client.Errors;
+using LouisAgent.Web.Accounts.Client.TwoFactor;
 using LouisAgent.Web.Accounts.Text;
+using LouisAgent.Web.Controls.Forms;
 using Microsoft.AspNetCore.Components;
 
 namespace LouisAgent.Web.Accounts.Components.TwoFactor;
@@ -27,6 +29,13 @@ public partial class TwoFactorSection
     public AccountInfo Me { get; set; } = null!;
 
     private string Issuer => new Uri(Navigation.BaseUri).Host;
+
+    /// <summary>The app's key, written in groups to type by hand, as its one line.</summary>
+    private IReadOnlyList<string> KeyLines => [OtpAuth.Readable(_state!.SharedKey)];
+
+    /// <summary>The link that opens the key in the person's authenticator app.</summary>
+    private IReadOnlyList<FormLink> OpenInApp =>
+        [new(Text.OpenInApp, OtpAuth.Link(Issuer, Me.Email, _state!.SharedKey))];
 
     protected override Task OnInitializedAsync() => SendAsync(new TwoFactorBody(), null);
 

@@ -9,6 +9,9 @@ public enum ButtonKind
     /// <summary>The second button, the theme's quiet press: another way on.</summary>
     Quiet,
 
+    /// <summary>What can't be undone, such as deleting an account: the theme's danger colour.</summary>
+    Danger,
+
     /// <summary>A WhatsApp chat, drawn as WhatsApp's guidelines ask (ADR 0102).</summary>
     WhatsApp,
 

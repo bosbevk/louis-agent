@@ -1,14 +1,9 @@
-@* A new email: Identity mails a link to it, and the change is made when the link is opened. *@
-<section class="account-section">
-    <h2>@Text.ChangeEmail</h2>
-    <form class="account-form" @onsubmit="SendAsync">
-        <FormNotice Message="@_notice?.Message" Details="_notice?.Details ?? []" IsError="@_isError" />
-        <label class="account-field">
-            @Text.NewEmail
-            <input type="email" autocomplete="email" required @bind="_email" />
-        </label>
-        <div class="account-actions">
-            <button class="account-button is-plain" type="submit" disabled="@_busy">@Text.Save</button>
-        </div>
-    </form>
-</section>
+@* A new email: Identity mails a link to it, and the change is made when the link is opened. Drawn with the
+   framework's controls (ADR 0125). *@
+<FormSection Title="@Text.ChangeEmail">
+    <FormBox OnSubmit="SendAsync">
+        <FormNotice Message="@_notice?.Message" Details="_notice?.Details ?? []" IsError="@_isError"/>
+        <TextField Label="@Text.NewEmail" Kind="TextKind.Email" @bind-Value="_email"/>
+        <SubmitButton Text="@Text.Save" Kind="ButtonKind.Quiet" Disabled="@_busy"/>
+    </FormBox>
+</FormSection>

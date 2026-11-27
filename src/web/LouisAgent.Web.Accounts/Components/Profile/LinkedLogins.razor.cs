@@ -24,9 +24,13 @@ public partial class LinkedLogins
     [Parameter, EditorRequired]
     public AccountInfo Me { get; set; } = null!;
 
-    /// <summary>The linked providers, labelled; one the instance no longer knows keeps its wire name as its label.</summary>
-    private IEnumerable<(string Name, string Label)> Linked =>
-        Me.Logins.Select(name => (name, _providers.FirstOrDefault(p => p.Name == name)?.Label ?? name));
+    /// <summary>
+    /// A linked provider's label; one the instance no longer knows keeps its wire name as its label.
+    /// </summary>
+    private string LabelOf(string login) => _providers.FirstOrDefault(p => p.Name == login)?.Label ?? login;
+
+    /// <summary>The words that link a provider not on the account yet.</summary>
+    private string LinkTextFor(ProviderInfo provider) => string.Format(Text.LinkProvider, provider.Label);
 
     /// <summary>The providers with keys that aren't on the account yet.</summary>
     private IReadOnlyList<ProviderInfo> Unlinked =>

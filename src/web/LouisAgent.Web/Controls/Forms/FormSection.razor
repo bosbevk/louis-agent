@@ -1,0 +1,12 @@
+@* One part of a page of forms: its heading, a line on it, and what it holds, under a rule. *@
+<section class="form-section">
+    @if (Title is not null)
+    {
+        <h2>@Title</h2>
+    }
+    @if (Intro is not null)
+    {
+        <p>@Intro</p>
+    }
+    @ChildContent
+</section>

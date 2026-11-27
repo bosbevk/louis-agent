@@ -1,39 +1,23 @@
-@* The person's passkeys, each with its remove, and a way to add one with a name. *@
-<section class="account-section">
-    <h2>@Text.Passkeys</h2>
-    <p>@Text.PasskeysIntro</p>
+@* The person's passkeys, each with its remove, and a way to add one with a name. Drawn with the framework's controls
+   (ADR 0125). *@
+@using LouisAgent.Accounts.Contracts
+<FormSection Title="@Text.Passkeys" Intro="@Text.PasskeysIntro">
     <FormNotice Message="@_notice?.Message" Details="_notice?.Details ?? []" IsError="@_isError"/>
-    @if (_passkeys.Count == 0)
-    {
-        <p>@Text.NoPasskeys</p>
-    }
-    else
-    {
-        <ul class="account-logins">
-            @foreach (var passkey in _passkeys)
-            {
-                <li>
-                    <span>@(passkey.Name ?? passkey.Id)</span>
-                    <button class="account-button is-plain" type="button" @onclick="() => RemoveAsync(passkey.Id)"
-                            disabled="@_busy">@Text.RemovePasskey</button>
-                </li>
-            }
-        </ul>
-    }
+    <DataTable TRow="PasskeyInfo" Rows="_passkeys" Empty="@Text.NoPasskeys">
+        <Column TRow="PasskeyInfo" Title="@Text.Passkeys" Value="passkey => passkey.Name ?? passkey.Id"/>
+        <Column TRow="PasskeyInfo" Title="">
+            <ActionButton Text="@Text.RemovePasskey" OnClick="() => RemoveAsync(context.Id)" Disabled="@_busy"/>
+        </Column>
+    </DataTable>
     @if (_supported)
     {
-        <form class="account-form" @onsubmit="AddAsync">
-            <label class="account-field">
-                @Text.PasskeyName
-                <input type="text" maxlength="64" @bind="_name"/>
-            </label>
-            <div class="account-actions">
-                <button class="account-button is-plain" type="submit" disabled="@_busy">@Text.AddPasskey</button>
-            </div>
-        </form>
+        <FormBox OnSubmit="AddAsync">
+            <TextField Label="@Text.PasskeyName" @bind-Value="_name"/>
+            <SubmitButton Text="@Text.AddPasskey" Kind="ButtonKind.Quiet" Disabled="@_busy"/>
+        </FormBox>
     }
     else
     {
-        <p class="muted">@Text.PasskeysUnsupported</p>
+        <QuietLine Text="@Text.PasskeysUnsupported"/>
     }
-</section>
+</FormSection>

@@ -6,10 +6,14 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace LouisAgent.Web.Accounts.Tests.Pages;
 
-/// <summary>The profile draws the signed-in person's sections, and sends a guest to sign in with the way back.</summary>
+/// <summary>
+/// The profile draws the signed-in person's sections, and sends a guest to sign in with the way back.
+/// </summary>
 public class ProfilePageTests
 {
-    /// <summary>What the profile's sections read, each at rest: no passkeys yet, two-factor off, no providers set up.</summary>
+    /// <summary>
+    /// What the profile's sections read, each at rest: no passkeys yet, two-factor off, no providers set up.
+    /// </summary>
     private static HttpResponseMessage Empty(HttpRequestMessage request)
     {
         string path = request.RequestUri!.AbsolutePath;
@@ -35,7 +39,7 @@ public class ProfilePageTests
         cut.WaitForAssertion(() =>
         {
             Assert.That(cut.Find("h1").TextContent, Is.EqualTo("Your profile"));
-            Assert.That(cut.FindAll(".account-section"), Has.Count.EqualTo(8),
+            Assert.That(cut.FindAll(".form-section"), Has.Count.EqualTo(8),
                 "name, email, password, logins, passkeys, two-factor, delete, and the way out");
             Assert.That(cut.FindAll("button").Last().TextContent, Is.EqualTo("Sign out"));
         });

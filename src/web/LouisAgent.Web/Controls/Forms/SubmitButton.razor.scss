@@ -13,6 +13,11 @@
     @include surface.press();
 }
 .submit-button:hover { filter: brightness(1.08); }
+.submit-button.is-quiet {
+    padding: 11px 14px;
+    @include surface.quiet-press();
+}
+.submit-button.is-danger { @include surface.slab(var(--bs-danger)); }
 .submit-button:disabled {
     opacity: .6;
     cursor: default;

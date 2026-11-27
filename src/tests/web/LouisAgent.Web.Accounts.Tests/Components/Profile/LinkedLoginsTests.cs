@@ -29,9 +29,9 @@ public class LinkedLoginsTests
 
         cut.WaitForAssertion(() =>
         {
-            Assert.That(cut.Find(".account-logins li span").TextContent, Is.EqualTo("Google"));
-            Assert.That(cut.Find(".account-logins button").TextContent, Is.EqualTo("Unlink"));
-            var links = cut.FindAll(".account-providers a");
+            Assert.That(cut.Find(".data-table tbody td").TextContent, Is.EqualTo("Google"));
+            Assert.That(cut.Find(".data-table button").TextContent, Is.EqualTo("Unlink"));
+            var links = cut.FindAll("a.btn-line");
             Assert.That(links.Select(a => a.TextContent), Is.EqualTo(new[] { "Link Microsoft" }),
                 "LinkedIn has no keys");
             Assert.That(links[0].GetAttribute("href"),
@@ -50,9 +50,9 @@ public class LinkedLoginsTests
                     : AccountTestContext.Reply(HttpStatusCode.NoContent));
         using var _ = ctx;
         var cut = ctx.Render<LinkedLogins>(p => p.Add(l => l.Me, Ann));
-        cut.WaitForElement(".account-logins button");
+        cut.WaitForElement(".data-table button");
 
-        cut.Find(".account-logins button").Click();
+        cut.Find(".data-table button").Click();
 
         cut.WaitForAssertion(() => Assert.That(ctx.Services.GetRequiredService<AccountState>().Me?.Logins, Is.Empty));
         Assert.That(handler.Requests.Select(r => $"{r.Method} {r.Url}"),
@@ -69,9 +69,9 @@ public class LinkedLoginsTests
                     """{"status":400,"errors":{"provider":["This is the last way into the account: set a password first."]}}"""));
         using var __ = ctx;
         var cut = ctx.Render<LinkedLogins>(p => p.Add(l => l.Me, Ann with { HasPassword = false }));
-        cut.WaitForElement(".account-logins button");
+        cut.WaitForElement(".data-table button");
 
-        cut.Find(".account-logins button").Click();
+        cut.Find(".data-table button").Click();
 
         cut.WaitForAssertion(() =>
             Assert.That(cut.Find(".form-notice li").TextContent, Does.Contain("last way into")));

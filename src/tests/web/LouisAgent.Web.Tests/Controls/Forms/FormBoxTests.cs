@@ -1,3 +1,4 @@
+using LouisAgent.Web.Controls.Actions;
 using LouisAgent.Web.Controls.Forms;
 using Microsoft.AspNetCore.Components;
 
@@ -91,6 +92,37 @@ public class FormBoxTests
         var cut = ctx.Render<FormNotice>();
 
         Assert.That(cut.FindAll(".form-notice"), Is.Empty);
+    }
+
+    [TestCase(ButtonKind.Main, "submit-button")]
+    [TestCase(ButtonKind.Quiet, "submit-button is-quiet")]
+    [TestCase(ButtonKind.Danger, "submit-button is-danger")]
+    public void TheButton_IsDrawnAsItsKind(ButtonKind kind, string classes)
+    {
+        using var ctx = new BunitContext();
+
+        var cut = ctx.Render<SubmitButton>(p => p.Add(button => button.Text, "Go").Add(button => button.Kind, kind));
+
+        Assert.That(cut.Find("button").ClassName, Is.EqualTo(classes));
+    }
+
+    [Test]
+    public void ASection_HasItsHeading_ItsLine_AndWhatItHolds()
+    {
+        using var ctx = new BunitContext();
+        RenderFragment inside = builder => builder.AddContent(0, "the form");
+
+        var cut = ctx.Render<FormSection>(p => p
+            .Add(section => section.Title, "Change your email")
+            .Add(section => section.Intro, "A link goes to the new one.")
+            .Add(section => section.ChildContent, inside));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(cut.Find(".form-section h2").TextContent, Is.EqualTo("Change your email"));
+            Assert.That(cut.Find(".form-section p").TextContent, Is.EqualTo("A link goes to the new one."));
+            Assert.That(cut.Find(".form-section").TextContent, Does.Contain("the form"));
+        });
     }
 
     [Test]

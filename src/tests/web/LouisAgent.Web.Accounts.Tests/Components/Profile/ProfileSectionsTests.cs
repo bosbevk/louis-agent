@@ -20,7 +20,7 @@ public class ProfileSectionsTests
         using var _ = ctx;
         var cut = ctx.Render<ProfileDetails>(p => p.Add(d => d.Me, Ann));
 
-        Assert.That(cut.Find(".account-facts dd").TextContent, Does.Contain("ann@x.test").And.Contain("confirmed"));
+        Assert.That(cut.Find(".form-section .muted").TextContent, Does.Contain("ann@x.test").And.Contain("confirmed"));
         cut.Find("input[type=text]").Change("Ann");
         cut.Find("form").Submit();
 
