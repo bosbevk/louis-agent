@@ -100,6 +100,6 @@ public class ImportsTests
         var page = Render(ctx, TwoUploads, status: HttpStatusCode.Unauthorized);
 
         Assert.That(page.FindComponents<AdminGate>(), Has.Count.EqualTo(1));
-        Assert.That(page.FindAll(".admin-key"), Has.Count.EqualTo(1));
+        Assert.That(page.FindAll("[data-part=admin-gate] input[type=password]"), Has.Count.EqualTo(1));
     }
 }

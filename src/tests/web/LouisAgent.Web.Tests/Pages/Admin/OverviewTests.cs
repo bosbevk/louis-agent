@@ -121,6 +121,6 @@ public class OverviewTests
 
         var page = Render(ctx, HttpStatusCode.Unauthorized);
 
-        Assert.That(page.FindAll(".admin-gate input"), Is.Not.Empty);
+        Assert.That(page.FindAll("[data-part=admin-gate] input"), Is.Not.Empty);
     }
 }

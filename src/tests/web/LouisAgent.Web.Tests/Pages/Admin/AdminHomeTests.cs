@@ -125,7 +125,7 @@ public class AdminHomeTests
         home.InvokeAsync(() => access.Refuse("The admin key is wrong."));
         int boxes = home.FindAll("input[type=password]").Count;
         home.Find("input[type=password]").Change("the-key");
-        home.Find("form.admin-key").Submit();
+        home.Find("[data-part=admin-gate] button").Click();
 
         home.WaitForAssertion(() => Assert.That(home.FindAll("input[type=password]"), Is.Empty),
             TimeSpan.FromSeconds(10));

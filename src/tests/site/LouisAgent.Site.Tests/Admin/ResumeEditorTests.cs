@@ -57,14 +57,17 @@ public class ResumeEditorTests
         using var ctx = api.Context();
 
         var editor = ctx.Render<ResumeEditor>();
-        editor.WaitForAssertion(() => Assert.That(editor.FindAll(".admin-gate"), Has.Count.EqualTo(1)),
+        editor.WaitForAssertion(() => Assert.That(editor.FindAll("[data-part=admin-gate]"), Has.Count.EqualTo(1)),
             TimeSpan.FromSeconds(10));
 
         Assert.Multiple(() =>
         {
-            Assert.That(editor.FindAll(".admin-gate input[type=password]"), Has.Count.EqualTo(1),
+            Assert.That(editor.FindAll("[data-part=admin-gate] input[type=password]"), Has.Count.EqualTo(1),
                 "the key is asked for");
-            Assert.That(editor.FindAll(".resume-editor, .resume-sheet, .field-box, button.draft-save"), Is.Empty);
+            // The key box is a framework field too, so the editor's own fields are those outside it.
+            Assert.That(editor.FindAll(".resume-editor, .resume-sheet, button.draft-save")
+                .Concat(editor.FindAll(".field-box").Where(box => box.Closest("[data-part=admin-gate]") is null)),
+                Is.Empty);
         });
     }
 
@@ -75,16 +78,16 @@ public class ResumeEditorTests
         var api = new CvApi(Cv.Resume) { Locked = true };
         using var ctx = api.Context();
         var editor = ctx.Render<ResumeEditor>();
-        editor.WaitForAssertion(() => Assert.That(editor.FindAll(".admin-gate"), Has.Count.EqualTo(1)),
+        editor.WaitForAssertion(() => Assert.That(editor.FindAll("[data-part=admin-gate]"), Has.Count.EqualTo(1)),
             TimeSpan.FromSeconds(10));
 
         api.Locked = false;
-        editor.Find(".admin-gate input[type=password]").Change("the-admin-key");
-        editor.Find(".admin-gate form").Submit();
+        editor.Find("[data-part=admin-gate] input[type=password]").Change("the-admin-key");
+        editor.Find("[data-part=admin-gate] button").Click();
 
         editor.WaitForAssertion(() => Assert.That(editor.FindAll(".resume-editor"), Has.Count.EqualTo(1)),
             TimeSpan.FromSeconds(10));
-        Assert.That(editor.FindAll(".admin-gate"), Is.Empty);
+        Assert.That(editor.FindAll("[data-part=admin-gate]"), Is.Empty);
     }
 
     /// <summary>It opens on the copy the API holds, drawn as the page draws it, with nothing to save.</summary>
@@ -181,12 +184,12 @@ public class ResumeEditorTests
         editor.Box("Headline").Input("Not kept yet");
 
         editor.Find("button.draft-save").Click();
-        editor.WaitForAssertion(() => Assert.That(editor.FindAll(".admin-gate"), Has.Count.EqualTo(1)),
+        editor.WaitForAssertion(() => Assert.That(editor.FindAll("[data-part=admin-gate]"), Has.Count.EqualTo(1)),
             TimeSpan.FromSeconds(10));
 
         Assert.Multiple(() =>
         {
-            Assert.That(editor.Find(".admin-gate").TextContent, Does.Contain("The CV holds an ID number."));
+            Assert.That(editor.Find("[data-part=admin-gate]").TextContent, Does.Contain("The CV holds an ID number."));
             Assert.That(editor.Box("Headline").GetAttribute("value"), Is.EqualTo("Not kept yet"));
             Assert.That(editor.Find(".draft-state").TextContent, Is.EqualTo("Unsaved changes"));
         });

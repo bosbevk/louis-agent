@@ -129,7 +129,7 @@ public class EvalsPageTests
         using var ctx = new BunitContext();
         var page = Render(ctx, _ => new HttpResponseMessage(status));
 
-        Assert.That(page.FindAll(".admin-gate input[type=password]"), Has.Count.EqualTo(1));
+        Assert.That(page.FindAll("[data-part=admin-gate] input[type=password]"), Has.Count.EqualTo(1));
     }
 
     /// <summary>Reload reads the list again.</summary>

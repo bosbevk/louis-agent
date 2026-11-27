@@ -21,4 +21,10 @@ public partial class Panel
 
     /// <summary>What the panel holds.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>
+    /// Which part of a page the panel is, such as <c>admin-gate</c>, as a <c>data-part</c> a test or a link can find;
+    /// it carries no look. None leaves it out.
+    /// </summary>
+    [Parameter] public string? Part { get; set; }
 }

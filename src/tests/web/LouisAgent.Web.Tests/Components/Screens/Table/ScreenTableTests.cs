@@ -351,7 +351,7 @@ public class ScreenTableTests
         var table = Render(ctx, new FakeRows { Status = HttpStatusCode.Unauthorized });
 
         Assert.That(table.FindComponents<AdminGate>(), Has.Count.EqualTo(1));
-        Assert.That(table.FindAll(".admin-key"), Has.Count.EqualTo(1));
+        Assert.That(table.FindAll("[data-part=admin-gate] input[type=password]"), Has.Count.EqualTo(1));
         Assert.That(table.FindAll("table"), Is.Empty);
     }
 }
