@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Components;
 
-namespace LouisAgent.Web.Accounts.Components.Providers;
+namespace LouisAgent.Web.Controls.Marks;
 
 /// <summary>A sign-in provider's logo, as its brand guidelines give it; nothing for a provider with no brand.</summary>
 /// <remarks>

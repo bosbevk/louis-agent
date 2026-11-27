@@ -1,6 +1,6 @@
 using LouisAgent.Choices;
 
-namespace LouisAgent.Web.Accounts.Components.Providers;
+namespace LouisAgent.Web.Controls.Marks;
 
 /// <summary>
 /// The sign-in providers whose own button look the pages follow, the browser's copy of the accounts host's names: it
