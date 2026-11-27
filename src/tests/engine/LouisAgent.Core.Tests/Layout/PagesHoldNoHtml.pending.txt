@@ -75,7 +75,6 @@ src/web/LouisAgent.Web/Components/Chat/Header/CreditsMenu.razor
 src/web/LouisAgent.Web/Components/Chat/Header/LanguageMenu.razor
 src/web/LouisAgent.Web/Components/Chat/Header/ProfileMenu.razor
 src/web/LouisAgent.Web/Components/Chat/MessageList.razor
-src/web/LouisAgent.Web/Components/Chat/Notice.razor
 src/web/LouisAgent.Web/Components/Chat/Panels/WorkItem.razor
 src/web/LouisAgent.Web/Components/Chat/Panels/WorkPanel.razor
 src/web/LouisAgent.Web/Components/Chat/Panels/WorkStep.razor
@@ -86,9 +85,6 @@ src/web/LouisAgent.Web/Components/Chat/Sidebar/ChatMenu.razor
 src/web/LouisAgent.Web/Components/Chat/Sidebar/ChatSidebar.razor
 src/web/LouisAgent.Web/Components/Chat/Sidebar/LocationPicker.razor
 src/web/LouisAgent.Web/Components/Chat/Sidebar/MotionToggle.razor
-src/web/LouisAgent.Web/Components/Chat/Toast.razor
-src/web/LouisAgent.Web/Components/Chat/Turns/AnswerActions.razor
-src/web/LouisAgent.Web/Components/Chat/Turns/UserActions.razor
 src/web/LouisAgent.Web/Components/CurrencySwitcher.razor
 src/web/LouisAgent.Web/Components/DelegationCard.razor
 src/web/LouisAgent.Web/Components/Editing/FieldGroup.razor

@@ -1,4 +1,5 @@
 using LouisAgent.Web.Chats;
+using LouisAgent.Web.Content;
 using LouisAgent.Web.Text;
 using LouisAgent.Web.Scripts;
 using Microsoft.AspNetCore.Components;
@@ -31,6 +32,19 @@ public partial class AnswerActions : IAsyncDisposable
 
     /// <summary>Shows the work panel, where an answer's sources are.</summary>
     private Task ShowWork() => Shell.InvokeVoidAsync("showWork").AsTask();
+
+    /// <summary>The first letter of each site the answer drew on, three at most, each site once.</summary>
+    private static IReadOnlyList<string> InitialsOf(IReadOnlyList<Source> sources) =>
+    [
+        .. sources.Select(source => source.Site).Distinct().Take(MostInitials)
+            .Select(site => site[..1].ToUpperInvariant())
+    ];
+
+    /// <summary>How many sources, in the chat's words for one or many.</summary>
+    private string SourcesText(int count) => $"{count} {(count == 1 ? Text.SourceOne : Text.SourceMany)}";
+
+    /// <summary>The most sites shown by their first letter.</summary>
+    private const int MostInitials = 3;
 
     /// <summary>Lets the shell's module go, if it was ever loaded.</summary>
     public ValueTask DisposeAsync() => _shell?.DisposeAsync() ?? ValueTask.CompletedTask;

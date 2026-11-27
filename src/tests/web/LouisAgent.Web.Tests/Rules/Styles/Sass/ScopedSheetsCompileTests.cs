@@ -1,7 +1,7 @@
 using System.Text.Json;
 using LouisAgent.Testing;
 
-namespace LouisAgent.Web.Tests.Rules.Styles;
+namespace LouisAgent.Web.Tests.Rules.Styles.Sass;
 
 /// <summary>
 /// A component's own sheet is compiled only from the folders the Sass compiler's settings name, its defaults when

@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Components;
 
-namespace LouisAgent.Web.Components.Chat;
+namespace LouisAgent.Web.Controls.Text;
 
 /// <summary>A short word at the bottom of the page, such as that something was copied.</summary>
 public partial class Toast

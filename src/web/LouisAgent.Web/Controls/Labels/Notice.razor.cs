@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Components;
 
-namespace LouisAgent.Web.Components.Chat;
+namespace LouisAgent.Web.Controls.Labels;
 
 /// <summary>A closable line that tells the person something.</summary>
 public partial class Notice

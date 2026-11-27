@@ -1,0 +1,8 @@
+@* A small press: a few first letters in dots, then its words. *@
+<button class="action action-sources" type="button" title="@Title" @onclick="OnClick">
+    @foreach (string initial in Initials)
+    {
+        <span class="source-dot">@initial</span>
+    }
+    @Text
+</button>

@@ -1,0 +1,6 @@
+@use "web/tools/surface";
+
+/* A press of first letters and words: a rounded edge around it, the dots overlapping each other a little. */
+.action-sources { margin-left: 6px; padding: 0 10px 0 6px; @include surface.lined(); border-radius: 999px; }
+.action-sources:hover { @include surface.edged(rgba(var(--bs-primary-rgb), .45)); }
+.source-dot + .source-dot { margin-left: -8px; }
