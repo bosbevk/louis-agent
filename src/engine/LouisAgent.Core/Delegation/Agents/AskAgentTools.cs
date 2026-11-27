@@ -10,6 +10,8 @@ using LouisAgent.Core.Delegation.Addresses;
 using LouisAgent.Core.Delegation.Messages;
 using LouisAgent.Core.Delegation.Sequences;
 using LouisAgent.Core.Delegation.SubSessions;
+using LouisAgent.Core.Delegation.SubSessions.Peers;
+using LouisAgent.Core.Delegation.SubSessions.Streams;
 using LouisAgent.Core.Sessions;
 using LouisAgent.Core.Sessions.SubSessions;
 using LouisAgent.Core.Usage.Records;

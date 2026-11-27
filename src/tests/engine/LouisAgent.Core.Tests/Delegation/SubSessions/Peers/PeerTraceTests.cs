@@ -1,8 +1,9 @@
 using System.Diagnostics;
 using LouisAgent.Core.Tests.TestHttp;
 using LouisAgent.Core.Delegation.SubSessions;
+using LouisAgent.Core.Delegation.SubSessions.Peers;
 
-namespace LouisAgent.Core.Tests.Delegation.SubSessions;
+namespace LouisAgent.Core.Tests.Delegation.SubSessions.Peers;
 
 /// <summary>
 /// The parent's half of a sub-session's trace (F52 step 4): a request to a peer carries the W3C <c>traceparent</c> of

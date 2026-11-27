@@ -6,6 +6,7 @@ using System.Globalization;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Llm;
 using LouisAgent.Core.Hosting;
+using LouisAgent.Core.Usage.Sessions;
 
 namespace LouisAgent.Core.Tests.Pricing.Rates;
 
@@ -163,10 +164,8 @@ public class DisplayCurrencyTests
         var session = new UsageSession(host.Engine.Display);
         decimal rate = host.Display.Rate;
 
-        Assert.That(session.EndTurn([charged]), Does
-            .EndWith(
-                $"· {UsageText.Money(0.0066m, "USD", host.Display)} · session {UsageText.Money(0.0066m, "USD", host.Display)}")
-            .And.Contain("· R"));
+        string money = UsageText.Money(0.0066m, "USD", host.Display);
+        Assert.That(session.EndTurn([charged]), Does.EndWith($"· {money} · session {money}").And.Contain("· R"));
         Assert.That(host.Engine.HandleUserCommand("/usage", [charged]),
             Does.Contain($"- rate: {rate.ToString("0.####", CultureInfo.InvariantCulture)} ZAR/USD"));
     }

@@ -1,4 +1,4 @@
-namespace LouisAgent.Core.Tests;
+namespace LouisAgent.Core.Tests.Layout;
 
 /// <summary>
 /// The folders on disk say what the solution says, and they say what ships. <c>src/</c> holds only the framework; a

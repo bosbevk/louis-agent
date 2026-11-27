@@ -4,7 +4,7 @@ using LouisAgent.Core.Delegation.Agents;
 using LouisAgent.SessionStream.Wire.Requests;
 using static LouisAgent.Core.Tests.Delegation.FakePeer;
 
-namespace LouisAgent.Core.Tests.Delegation.SubSessions;
+namespace LouisAgent.Core.Tests.Delegation.SubSessions.Peers;
 
 /// <summary>
 /// A sub-session's requests are the session wire's shared records (F127.3.1 step 1): what the peer is sent is exactly
@@ -20,8 +20,10 @@ public class PeerSessionBodiesTests
     private static async Task AskAsync(StubHandler handler)
     {
         using var _ = TurnIdentity.Use(TurnIdentity.Of(Guide));
-        await new AskAgentTools(Peers, [Guide, new FakeIdentity("testprod", voice: "testprod/voice-en")], "the-key",
-            new HttpClient(handler)).AskAgent("testprod", "Find the price.");
+        // FakePeer's, named in full: inside the Peers namespace, a bare Peers is the namespace.
+        var testprod = new FakeIdentity("testprod", voice: "testprod/voice-en");
+        await new AskAgentTools(FakePeer.Peers, [Guide, testprod], "the-key", new HttpClient(handler))
+            .AskAgent("testprod", "Find the price.");
     }
 
     /// <summary>The opening it sends reads as a <see cref="CreateSessionRequest"/> and writes back the same.</summary>

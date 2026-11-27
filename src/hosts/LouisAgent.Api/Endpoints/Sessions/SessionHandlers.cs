@@ -266,10 +266,7 @@ internal sealed class SessionHandlers(AgentHostContext host)
             return new CreateSessionRequest(request?.Task, request?.Run, null, toolsets, Location: request?.Location,
                 TimeZone: request?.TimeZone, Replay: request?.Replay, Identity: identity);
 
-        return new CreateSessionRequest(null, null, OpenDoorService, toolsets, Location: request?.Location,
+        return new CreateSessionRequest(null, null, OpenDoor.LedgerService, toolsets, Location: request?.Location,
             TimeZone: request?.TimeZone, Identity: identity);
     }
-
-    /// <summary>The ledger's service tag on a visitor's session, so the guide's cost can be read apart.</summary>
-    internal const string OpenDoorService = "open-door";
 }

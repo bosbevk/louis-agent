@@ -3,7 +3,7 @@ using LouisAgent.Core.Delegation.Messages;
 using LouisAgent.Core.Sessions;
 using LouisAgent.SessionStream.Wire.Requests;
 
-namespace LouisAgent.Core.Delegation.SubSessions;
+namespace LouisAgent.Core.Delegation.SubSessions.Streams;
 
 /// <summary>
 /// The model names the attachments; their contents come from the session, never through the model's output. A name

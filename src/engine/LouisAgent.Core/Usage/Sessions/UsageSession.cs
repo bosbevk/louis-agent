@@ -1,9 +1,9 @@
-namespace LouisAgent.Core.Usage.Records;
+using LouisAgent.Core.Usage.Records;
 
 using LouisAgent.Core.Pricing.Rates;
 using LouisAgent.Core.Usage.Reports;
 
-
+namespace LouisAgent.Core.Usage.Sessions;
 /// <summary>
 /// A host session's usage so far: each finished turn's records, for the session total on the usage line and for
 /// <c>/usage</c> (F3). The host keeps one per session (the CLI per run, the API and Rider per chat), because the engine
@@ -21,8 +21,8 @@ public sealed class UsageSession(DisplayCurrency? display = null)
     }
 
     /// <summary>
-    /// Adds a finished turn's records and returns its usage line (<see cref="UsageText.Line"/>, with the session total),
-    /// or null when the turn made no model request (nothing to show).
+    /// Adds a finished turn's records and returns its usage line (<see cref="UsageText.Line"/>, with the session
+    /// total), or null when the turn made no model request (nothing to show).
     /// </summary>
     /// <remarks>Locked: an API session's turns could in principle overlap.</remarks>
     public string? EndTurn(IReadOnlyList<UsageRecord> turn)

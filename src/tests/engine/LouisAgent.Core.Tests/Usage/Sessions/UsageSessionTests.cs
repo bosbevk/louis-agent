@@ -2,9 +2,10 @@ using LouisAgent.Core.Usage.Records;
 using LouisAgent.Core.Prompting;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Prompting.Providers;
+using LouisAgent.Core.Usage.Sessions;
 using Microsoft.Extensions.AI;
 
-namespace LouisAgent.Core.Tests.Usage.Records;
+namespace LouisAgent.Core.Tests.Usage.Sessions;
 
 /// <summary>A host's session sums its turns, for the usage line's session total and for /usage.</summary>
 public class UsageSessionTests

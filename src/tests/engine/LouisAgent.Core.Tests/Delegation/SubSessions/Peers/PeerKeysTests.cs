@@ -1,6 +1,7 @@
 using LouisAgent.Core.Delegation.SubSessions;
+using LouisAgent.Core.Delegation.SubSessions.Peers;
 
-namespace LouisAgent.Core.Tests.Delegation.SubSessions;
+namespace LouisAgent.Core.Tests.Delegation.SubSessions.Peers;
 
 /// <summary>
 /// A key per peer (F127.3.2, Claude's pick Q1): every request to a peer carries that peer's own key, and this

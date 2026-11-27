@@ -1,6 +1,6 @@
 using System.Xml.Linq;
 
-namespace LouisAgent.Core.Tests;
+namespace LouisAgent.Core.Tests.Boundaries;
 
 /// <summary>
 /// The framework's own website sits in <c>src/site/</c> (F124), built on the framework the way a customer's site is:

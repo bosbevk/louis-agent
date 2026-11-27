@@ -3,7 +3,7 @@ using System.Text.Json;
 using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Delegation.Messages;
 
-namespace LouisAgent.Core.Delegation.SubSessions;
+namespace LouisAgent.Core.Delegation.SubSessions.Peers;
 
 /// <summary>
 /// The one way a request reaches a peer's API (S, CL15): the peer's own key from AGENT_PEER_KEYS (F127.3.2), else this

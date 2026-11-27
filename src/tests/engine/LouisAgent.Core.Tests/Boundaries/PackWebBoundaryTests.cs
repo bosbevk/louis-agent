@@ -1,6 +1,6 @@
 using System.Xml.Linq;
 
-namespace LouisAgent.Core.Tests;
+namespace LouisAgent.Core.Tests.Boundaries;
 
 /// <summary>
 /// A pack is its tools and runs on the server; its web views run in the browser. Neither references the other, so

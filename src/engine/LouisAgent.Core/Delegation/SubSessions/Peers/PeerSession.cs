@@ -3,12 +3,13 @@ using System.Globalization;
 using System.Text.Json;
 using LouisAgent.Core.Sessions.SubSessions;
 using LouisAgent.Core.Delegation.Messages;
+using LouisAgent.Core.Delegation.SubSessions.Streams;
 using LouisAgent.Core.Usage.Records;
 using LouisAgent.Core.Usage.Sinks;
 using LouisAgent.SessionStream.Wire.Replies;
 using LouisAgent.SessionStream.Wire.Requests;
 
-namespace LouisAgent.Core.Delegation.SubSessions;
+namespace LouisAgent.Core.Delegation.SubSessions.Peers;
 
 /// <summary>
 /// A sub-session's life on a peer (S, CL15): opened, sent the task, read to the end, kept for a follow-up (F26) or

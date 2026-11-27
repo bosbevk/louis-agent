@@ -1,6 +1,7 @@
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Pricing.Rates;
 using LouisAgent.Core.Usage.Records;
+using LouisAgent.Core.Usage.Sessions;
 
 namespace LouisAgent.Acp.Turns;
 

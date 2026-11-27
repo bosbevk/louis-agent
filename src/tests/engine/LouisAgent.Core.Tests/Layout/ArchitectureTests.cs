@@ -4,7 +4,7 @@ using LouisAgent.Composition.Packs;
 using System.Text.RegularExpressions;
 using LouisAgent.Core.Tests.RepeatedNames.Scanning;
 
-namespace LouisAgent.Core.Tests;
+namespace LouisAgent.Core.Tests.Layout;
 
 /// <summary>
 /// Keeps the shape of the code the way the docs promise: core split into folders by concern, a namespace per folder,

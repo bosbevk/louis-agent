@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace LouisAgent.Core.Tests;
+namespace LouisAgent.Core.Tests.Projects;
 
 /// <summary>
 /// The one parser for a name that is an enum member lives in its own project, so a pack, an identity, an eval set, a

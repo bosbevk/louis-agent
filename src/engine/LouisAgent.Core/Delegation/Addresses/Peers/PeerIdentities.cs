@@ -5,6 +5,7 @@ using System.Text.Json;
 using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Delegation.Messages;
 using LouisAgent.Core.Delegation.SubSessions;
+using LouisAgent.Core.Delegation.SubSessions.Peers;
 
 namespace LouisAgent.Core.Delegation.Addresses.Peers;
 

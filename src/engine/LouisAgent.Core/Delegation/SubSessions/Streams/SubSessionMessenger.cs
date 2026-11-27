@@ -3,9 +3,10 @@ using System.Diagnostics;
 using LouisAgent.SessionStream.Wire.Requests;
 using LouisAgent.Core.Sessions.SubSessions;
 using LouisAgent.Core.Delegation.Messages;
+using LouisAgent.Core.Delegation.SubSessions.Peers;
 using LouisAgent.Core.Usage.Records;
 
-namespace LouisAgent.Core.Delegation.SubSessions;
+namespace LouisAgent.Core.Delegation.SubSessions.Streams;
 
 /// <summary>
 /// Sends one message to a sub-session and reads its answer to the end. If the child stops without an answer, it's

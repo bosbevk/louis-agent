@@ -1,7 +1,7 @@
 {
   "kind": "classes",
   "title": "LouisAgent.Api.Budgets: the classes",
-  "caption": "The store's seam, its two stores, the document MongoDB keeps a budget as, and the budget, from the API's contracts.",
+  "caption": "The store's seam, its two stores, the document MongoDB keeps a budget as, the budget from the API's contracts, and what was spent, by core's period.",
   "classes": {
     "types": [
       {
@@ -39,6 +39,18 @@
         ]
       },
       {
+        "id": "use",
+        "name": "BudgetUse",
+        "kind": "static",
+        "members": [ "static BudgetUseReply Of(DateOnly today, IReadOnlyList<UsageRecord> ledger)" ]
+      },
+      {
+        "id": "period",
+        "name": "UsagePeriod",
+        "kind": "record, LouisAgent.Core",
+        "members": [ "static UsagePeriod DayOf(DateOnly day)", "static UsagePeriod MonthOf(DateOnly day)", "bool Holds(DateTimeOffset at)" ]
+      },
+      {
         "id": "budget",
         "name": "Budget",
         "kind": "record, LouisAgent.Api.Contracts",
@@ -58,6 +70,7 @@
       { "from": "mongo", "to": "store", "kind": "implements" },
       { "from": "mongo", "to": "document", "kind": "holds" },
       { "from": "document", "to": "budget", "kind": "creates" },
+      { "from": "use", "to": "period", "kind": "uses" },
       { "from": "store", "to": "budget", "kind": "holds" }
     ]
   }

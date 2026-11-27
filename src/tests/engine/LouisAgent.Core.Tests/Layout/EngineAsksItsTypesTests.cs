@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace LouisAgent.Core.Tests;
+namespace LouisAgent.Core.Tests.Layout;
 
 /// <summary>
 /// The diagram engine asks its types (CL65.6, ADR 0123, Louis: "we cannot write spaghetti code"): a box knows its

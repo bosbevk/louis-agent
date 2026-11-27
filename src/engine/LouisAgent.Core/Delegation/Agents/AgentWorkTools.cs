@@ -4,6 +4,7 @@ using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Delegation.Messages;
 using LouisAgent.Core.Delegation.SubSessions;
+using LouisAgent.Core.Delegation.SubSessions.Peers;
 using LouisAgent.Core.Sessions.SubSessions;
 
 namespace LouisAgent.Core.Delegation.Agents;

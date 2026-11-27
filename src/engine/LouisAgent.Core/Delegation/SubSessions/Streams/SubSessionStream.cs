@@ -2,7 +2,7 @@ using System.Text;
 using System.Text.Json;
 using LouisAgent.SessionStream;
 
-namespace LouisAgent.Core.Delegation.SubSessions;
+namespace LouisAgent.Core.Delegation.SubSessions.Streams;
 
 /// <summary>A sub-session's SSE stream read to the end (S, CL15), through the one session-stream
 /// reader (F18 step 1c).</summary>

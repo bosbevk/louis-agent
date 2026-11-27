@@ -1,4 +1,4 @@
-using LouisAgent.Api.Endpoints.Sessions;
+using LouisAgent.Api.Endpoints.Routing;
 using LouisAgent.Api.Sessions.Files;
 using LouisAgent.Api.Sessions.Store;
 using LouisAgent.Api.Sessions.Streaming;
@@ -9,6 +9,7 @@ using System.Collections.Concurrent;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Sessions;
 using LouisAgent.Core.Sessions.Replay;
+using LouisAgent.Core.Usage.Sessions;
 using LouisAgent.SessionStream.Wire.Requests;
 using LouisAgent.SessionStream.Wire.Requests.Windows;
 using Microsoft.Extensions.AI;
@@ -80,7 +81,7 @@ internal sealed class AgentSession(
     /// Whether a site visitor opened it: the open door admitted it and tagged it as the door's (F109.3). An operator's
     /// run through the door goes untagged, so it isn't one. A visitor never gets the operator's commands (FX255).
     /// </summary>
-    public bool FromAVisitor => Tags.Service == SessionHandlers.OpenDoorService;
+    public bool FromAVisitor => Tags.Service == OpenDoor.LedgerService;
 
     /// <summary>
     /// The format this session's events are written in, chosen when it opened and kept for its lifetime (F18 step 1f).

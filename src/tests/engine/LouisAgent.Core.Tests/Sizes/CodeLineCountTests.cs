@@ -1,4 +1,4 @@
-namespace LouisAgent.Core.Tests;
+namespace LouisAgent.Core.Tests.Sizes;
 
 /// <summary>
 /// Pins what the size rule counts: code only, so a summary or a blank line between groups never forces a split

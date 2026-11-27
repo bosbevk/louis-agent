@@ -74,6 +74,12 @@ public sealed class OpenDoor(OpenDoorOptions options, TimeProvider? clock = null
     /// <summary>Where the gate marks a request as an operator's run, not a visitor's.</summary>
     private const string OperatorMark = "louis-agent.open-door.operator";
 
+    /// <summary>
+    /// The ledger's service tag on a visitor's session, so the visitors' cost can be read apart, by the overview and
+    /// the budgets alike.
+    /// </summary>
+    public const string LedgerService = "open-door";
+
     /// <summary>The settings the door was built with.</summary>
     public OpenDoorOptions Options { get; } = options;
 

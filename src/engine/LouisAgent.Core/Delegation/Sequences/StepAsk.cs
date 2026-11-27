@@ -7,6 +7,8 @@ using LouisAgent.Core.Delegation.Agents;
 using LouisAgent.Core.Delegation.Messages;
 using LouisAgent.Core.Delegation.Messages.Holes.Addresses;
 using LouisAgent.Core.Delegation.SubSessions;
+using LouisAgent.Core.Delegation.SubSessions.Peers;
+using LouisAgent.Core.Delegation.SubSessions.Streams;
 using LouisAgent.Core.Sessions.SubSessions;
 using LouisAgent.Core.Usage.Records;
 using LouisAgent.SessionStream.Wire.Requests;
@@ -22,8 +24,8 @@ namespace LouisAgent.Core.Delegation.Sequences;
 /// <remarks>
 /// Guard clauses (Fowler), one per check, in the order <c>AskAgent</c> makes them, through the same
 /// <see cref="AgentCalls"/>, <see cref="AgentAddresses"/> and <see cref="AgentAsks"/>, so a step is held to every
-/// rule a single ask is. A step's conversation is not kept for a follow-up: the next run of the sequence starts each step
-/// fresh.
+/// rule a single ask is. A step's conversation is not kept for a follow-up: the next run of the sequence starts each
+/// step fresh.
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0117-one-address-for-every-agent-call.md">ADR 0117: one address for every agent call</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0004-arguments-as-data.md">ADR 0004: arguments as data</seealso>

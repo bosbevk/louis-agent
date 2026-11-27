@@ -2,6 +2,7 @@ using System.Net;
 using System.Text;
 using LouisAgent.Core.Delegation.Addresses.Peers;
 using LouisAgent.Core.Delegation.SubSessions;
+using LouisAgent.Core.Delegation.SubSessions.Peers;
 using Microsoft.Extensions.Time.Testing;
 
 namespace LouisAgent.Core.Tests.Delegation.Addresses.Peers;
@@ -18,7 +19,8 @@ public class PeerIdentitiesTests
 
     /// <summary>The identities the partner lists, as our API writes them.</summary>
     private const string Listed =
-        """{"identities":[{"name":"shop","voice":"shop/voice-en","packs":[],"default":true},{"name":"cafe","voice":null,"packs":[],"default":false}]}""";
+        """{"identities":[{"name":"shop","voice":"shop/voice-en","packs":[],"default":true},""" +
+        """{"name":"cafe","voice":null,"packs":[],"default":false}]}""";
 
     /// <summary>The partner's server, answering every request this way.</summary>
     private static StubHandler Server(Func<HttpResponseMessage> answer) => new(_ => answer());

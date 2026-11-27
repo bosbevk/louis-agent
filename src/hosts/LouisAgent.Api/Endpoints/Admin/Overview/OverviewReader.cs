@@ -1,6 +1,7 @@
 using LouisAgent.Api.Contracts.Admin.Overview;
 using LouisAgent.Api.Sessions.Log;
 using LouisAgent.Core.Pricing.Rates;
+using LouisAgent.Core.Usage.Periods;
 using LouisAgent.Core.Usage.Records;
 using LouisAgent.Core.Usage.Reports;
 
@@ -24,10 +25,12 @@ internal static class OverviewReader
     public static OverviewReply Of(DateOnly day, IReadOnlyList<TurnLogRecord> turns,
         IReadOnlyList<UsageRecord> ledger, DisplayCurrency display)
     {
-        var month = turns.Where(turn => SameMonth(turn.At, day)).ToList();
-        var today = month.Where(turn => DayOf(turn.At) == day).ToList();
-        var monthLedger = ledger.Where(record => SameMonth(record.At, day)).ToList();
-        var todayLedger = monthLedger.Where(record => DayOf(record.At) == day).ToList();
+        var thisMonth = UsagePeriod.MonthOf(day);
+        var thisDay = UsagePeriod.DayOf(day);
+        var month = turns.Where(turn => thisMonth.Holds(turn.At)).ToList();
+        var today = month.Where(turn => thisDay.Holds(turn.At)).ToList();
+        var monthLedger = ledger.Where(record => thisMonth.Holds(record.At)).ToList();
+        var todayLedger = monthLedger.Where(record => thisDay.Holds(record.At)).ToList();
 
         // A talk is a session's turns in order; its last turn says where it ended and who answered.
         var talks = month.GroupBy(turn => turn.Session).Select(talk => talk.OrderBy(turn => turn.At).ToList())
@@ -76,11 +79,4 @@ internal static class OverviewReader
     /// <summary>The most talks first, then by name, so the order never shifts between two reads.</summary>
     private static List<OverviewBar> Sorted(IEnumerable<OverviewBar> bars) =>
         bars.OrderByDescending(bar => bar.Talks).ThenBy(bar => bar.Name, StringComparer.Ordinal).ToList();
-
-    /// <summary>The UTC day a time falls on.</summary>
-    private static DateOnly DayOf(DateTimeOffset at) => DateOnly.FromDateTime(at.UtcDateTime);
-
-    /// <summary>Whether a time falls in the day's month.</summary>
-    private static bool SameMonth(DateTimeOffset at, DateOnly day) =>
-        DayOf(at) is var other && other.Year == day.Year && other.Month == day.Month;
 }

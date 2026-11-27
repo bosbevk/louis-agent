@@ -1,4 +1,4 @@
-namespace LouisAgent.Core.Tests;
+namespace LouisAgent.Core.Tests.Sizes;
 
 /// <summary>
 /// Keeps files small enough to read: at most 200 lines of code, a test file 400 (blank and comment lines don't count).

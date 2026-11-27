@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace LouisAgent.Core.Tests;
+namespace LouisAgent.Core.Tests.Prompting;
 
 /// <summary>
 /// The prompts' folder is named in one place (F129, Louis: "if there was an enum we would not have had this problem"):

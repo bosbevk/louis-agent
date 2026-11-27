@@ -1,4 +1,4 @@
-namespace LouisAgent.Core.Tests;
+namespace LouisAgent.Core.Tests.Sizes;
 
 /// <summary>
 /// Keeps folders small enough to find your way in: at most six source files each, a component's markup and its
@@ -28,13 +28,10 @@ public class FolderSizeTests
     private static readonly HashSet<string> Oversized =
     [
         "src/engine/LouisAgent.Core/Pricing/Prices",
-        "src/engine/LouisAgent.Core/Delegation/SubSessions",
-        "src/engine/LouisAgent.Core/Usage/Records",
         "src/web/LouisAgent.Web/Chats",
         "src/tests/hosts/LouisAgent.Api.Tests",
         "src/tests/hosts/LouisAgent.Api.Tests/Endpoints",
         "src/tests/hosts/LouisAgent.Api.Tests/Sessions",
-        "src/tests/engine/LouisAgent.Core.Tests",
         "src/tests/engine/LouisAgent.Core.Tests/Agent",
         "src/tests/engine/LouisAgent.Core.Tests/RepeatedNames/Scanning",
         "src/tests/shared/LouisAgent.Testing",

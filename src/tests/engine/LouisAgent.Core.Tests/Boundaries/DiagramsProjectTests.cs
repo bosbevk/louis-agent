@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace LouisAgent.Core.Tests;
+namespace LouisAgent.Core.Tests.Boundaries;
 
 /// <summary>
 /// The diagrams are two projects (CL65.1, Louis: ".diagrams must be split into a diagrams --> and what builds the

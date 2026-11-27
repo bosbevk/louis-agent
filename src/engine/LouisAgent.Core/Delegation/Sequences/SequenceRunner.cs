@@ -7,6 +7,7 @@ using LouisAgent.Core.Delegation.Agents;
 using LouisAgent.Core.Delegation.Messages;
 using LouisAgent.Core.Delegation.Messages.Holes.Asks;
 using LouisAgent.Core.Delegation.SubSessions;
+using LouisAgent.Core.Delegation.SubSessions.Peers;
 using LouisAgent.Core.Sessions;
 using LouisAgent.Core.Usage.Sinks;
 using LouisAgent.SessionStream.Wire.Requests;

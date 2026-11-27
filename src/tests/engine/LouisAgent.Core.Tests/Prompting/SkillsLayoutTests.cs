@@ -6,7 +6,7 @@ using LouisAgent.Core.Prompting;
 using LouisAgent.Core.Prompting.Headers;
 using LouisAgent.Core.Prompting.Roles;
 
-namespace LouisAgent.Core.Tests;
+namespace LouisAgent.Core.Tests.Prompting;
 
 // src/docs/CLAUDE.md, "Skill files follow the levels" (CL8, ADR 0017 and 0018): a built-in prompt lives in one of
 // core's prompt folders, the folder of the level that reads it, or toolsets/ when every level shares it; the repo's
