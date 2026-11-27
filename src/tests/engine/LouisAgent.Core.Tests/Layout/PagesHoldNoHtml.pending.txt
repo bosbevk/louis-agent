@@ -41,8 +41,6 @@ src/web/LouisAgent.Web.Docs/Contents/PageTurn.razor
 src/web/LouisAgent.Web.Docs/Links/DocLink.razor
 src/web/LouisAgent.Web.Docs/Links/DocLinks.razor
 src/web/LouisAgent.Web.Docs/Links/RepositoryLink.razor
-src/web/LouisAgent.Web.Evals/Admin/EvalsCard.razor
-src/web/LouisAgent.Web.Evals/Admin/EvalsLinks.razor
 src/web/LouisAgent.Web.Evals/Components/Changes/RegradeButton.razor
 src/web/LouisAgent.Web.Evals/Components/Changes/RegradeChanges.razor
 src/web/LouisAgent.Web.Evals/Components/Changes/RunChangeLine.razor
@@ -164,5 +162,3 @@ src/web/LouisAgent.Web/Components/Widget/Door/OpenAgentButton.razor
 src/web/LouisAgent.Web/Components/Widget/Orb/Orb.razor
 src/web/LouisAgent.Web/Components/Widget/Orb/States/MarkStates.razor
 src/web/LouisAgent.Web/Components/Widget/WindowButtons.razor
-src/web/LouisAgent.Web/Pages/Admin/Screen.razor
-src/web/LouisAgent.Web/Pages/Admin/ScreenRow.razor

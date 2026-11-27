@@ -51,7 +51,7 @@ public class ScreenTests
         }, settings));
 
         var page = ctx.Render<Screen>(p => p.Add(c => c.Name, name));
-        page.WaitForState(() => page.FindAll(".screen-page-loading").Count == 0, TimeSpan.FromSeconds(10));
+        page.WaitForState(() => page.FindAll("[data-part=screen-page-loading]").Count == 0, TimeSpan.FromSeconds(10));
         return page;
     }
 
@@ -114,7 +114,7 @@ public class ScreenTests
 
         var page = Render(ctx, "nothing");
 
-        Assert.That(page.Find(".screen-unknown").TextContent, Does.Contain("nothing"));
+        Assert.That(page.Find("[data-part=screen-unknown]").TextContent, Does.Contain("nothing"));
         Assert.That(page.FindComponents<ScreenTable>(), Is.Empty);
     }
 
@@ -126,7 +126,7 @@ public class ScreenTests
 
         var page = Render(ctx, "own");
 
-        Assert.That(page.Find(".screen-unknown").TextContent, Does.Contain("own"));
+        Assert.That(page.Find("[data-part=screen-unknown]").TextContent, Does.Contain("own"));
         Assert.That(page.FindComponents<ScreenTable>(), Is.Empty);
     }
 

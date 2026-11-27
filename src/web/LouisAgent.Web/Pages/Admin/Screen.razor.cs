@@ -35,6 +35,9 @@ public partial class Screen
     /// <summary>What the view is handed.</summary>
     private Dictionary<string, object> ViewParameters => new() { [nameof(IScreenView.Screen)] = _screen! };
 
+    /// <summary>What the page says for a screen no pack here offers, or this site can't draw.</summary>
+    private string UnknownLine => $"No screen called '{Name}' here.";
+
     /// <summary>Loads the admin key the first time, then reads whichever screen the address names.</summary>
     protected override async Task OnParametersSetAsync()
     {
