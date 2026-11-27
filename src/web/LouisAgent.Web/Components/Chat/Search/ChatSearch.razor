@@ -1,46 +1,27 @@
 @* Search the chats saved in this browser: their titles, your messages and the answers. Arrow keys move, Enter opens,
-   Escape closes. Nothing leaves the browser. *@
+   Escape closes. Nothing leaves the browser. Drawn with the framework's controls (ADR 0125). *@
 @inject NavigationManager Nav
 
 @if (Open)
 {
-    <div class="search-backdrop" @onclick="Close"></div>
-    <div class="search-dialog" role="dialog" aria-modal="true" aria-label="@Text.SearchChats">
-        <div class="search-input">
-            <span class="ic i-search" aria-hidden="true"></span>
-            <input id="search-input" placeholder="@Text.SearchPlaceholder" autocomplete="off" @ref="_input"
-                   @bind="_query" @bind:event="oninput" @bind:after="Reset" @onkeydown="Key" @onkeydown:preventDefault="_handled" />
-            <kbd>Esc</kbd>
-        </div>
-        <div class="search-results">
-            @if (Results.Count == 0)
+    <SearchDialog @ref="_dialog" Label="@Text.SearchChats" InputId="search-input" Placeholder="@Text.SearchPlaceholder"
+                  Query="@_query" QueryChanged="Typed" OnKeyDown="Key" KeepKey="_handled" OnClose="Close"
+                  ChooseText="@Text.SearchChoose" OpenText="@Text.SearchOpen">
+        @if (Results.Count == 0)
+        {
+            <SearchLine Text="@string.Format(Text.NoChatsFor, _query)" Kind="SearchLineKind.Nothing"/>
+        }
+        else
+        {
+            <SearchLine Text="@(_query.Trim().Length == 0 ? Text.Recent : Text.Chats)"/>
+            @for (int i = 0; i < Results.Count; i++)
             {
-                <div class="search-none">@string.Format(Text.NoChatsFor, _query)</div>
+                var (chat, snippet) = Results[i];
+                int index = i;
+                <SearchResult Icon="chat" Title="@chat.Title" Snippet="@snippet"
+                              Tag="@(chat.Archived ? Text.Archived : null)" Selected="@(index == _selected)"
+                              OnClick="() => Go(chat)" OnHover="() => _selected = index"/>
             }
-            else
-            {
-                <div class="search-group">@(_query.Trim().Length == 0 ? Text.Recent : Text.Chats)</div>
-                @for (int i = 0; i < Results.Count; i++)
-                {
-                    var (chat, snippet) = Results[i];
-                    int index = i;
-                    <button class="search-result @(index == _selected ? "selected" : "")" @onclick="() => Go(chat)" @onmouseenter="() => _selected = index">
-                        <span class="ic i-chat" aria-hidden="true"></span>
-                        <span class="search-text">
-                            <strong>@chat.Title</strong>
-                            @if (snippet is not null)
-                            {
-                                <small>@snippet</small>
-                            }
-                        </span>
-                        @if (chat.Archived)
-                        {
-                            <span class="search-tag">@Text.Archived</span>
-                        }
-                    </button>
-                }
-            }
-        </div>
-        <div class="search-foot"><kbd>↑</kbd><kbd>↓</kbd> @Text.SearchChoose · <kbd>Enter</kbd> @Text.SearchOpen</div>
-    </div>
+        }
+    </SearchDialog>
 }

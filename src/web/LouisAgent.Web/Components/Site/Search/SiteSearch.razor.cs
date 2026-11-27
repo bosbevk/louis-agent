@@ -1,6 +1,7 @@
 using LouisAgent.Api.Contracts.Site;
 using LouisAgent.Web.Api;
 using LouisAgent.Web.Components.Widget.Door;
+using LouisAgent.Web.Controls.Search;
 using LouisAgent.Web.Scripts;
 using LouisAgent.Web.Text;
 using Microsoft.AspNetCore.Components;
@@ -48,8 +49,8 @@ public partial class SiteSearch : IAsyncDisposable
     [Inject]
     private ChatText Words { get; set; } = default!;
 
-    private ElementReference _button;
-    private ElementReference _input;
+    private SearchButton? _button;
+    private SearchDialog? _dialog;
     private JsModule? _module;
     private bool _open;
     private bool _wasOpen;
@@ -70,9 +71,6 @@ public partial class SiteSearch : IAsyncDisposable
     /// <summary>The last row's words, with the visitor's in them.</summary>
     private string AskWords => string.Format(AskAbout, Typed);
 
-    /// <summary>The class a row takes when it is the one chosen.</summary>
-    private string Selected(int index) => index == _selected ? "selected" : "";
-
     /// <summary>Opens the window, empty, as it opens each time.</summary>
     private void OpenWindow()
     {
@@ -88,11 +86,18 @@ public partial class SiteSearch : IAsyncDisposable
         if (firstRender)
         {
             _module = new JsModule(JS, FrameworkScripts.Shortcut);
-            await _module.InvokeVoidAsync("attach", _button, "k");
+            await _module.InvokeVoidAsync("attach", _button!.Element, "k");
         }
 
-        if (_open && !_wasOpen) await _input.FocusAsync();
+        if (_open && !_wasOpen && _dialog is not null) await _dialog.FocusAsync();
         _wasOpen = _open;
+    }
+
+    /// <summary>The visitor typed: the words are kept, and the places that hold them are asked for.</summary>
+    private Task QueriedAsync(string query)
+    {
+        _query = query;
+        return FindAsync();
     }
 
     /// <summary>

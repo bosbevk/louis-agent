@@ -1,44 +1,24 @@
 @* A site's search (F164.2, Louis's pick A): a button in the header, Ctrl+K or Cmd+K, that opens a window over the page
    in the chat search's look, the site's places as the visitor types and asking its agent the same words last. Arrow
-   keys move, Enter opens, Escape closes. *@
-<button type="button" class="site-search-button" aria-keyshortcuts="Control+K Meta+K" @ref="_button"
-        @onclick="OpenWindow">
-    <span class="ic i-search" aria-hidden="true"></span>
-    <span>@Text</span>
-    <kbd>Ctrl K</kbd>
-</button>
+   keys move, Enter opens, Escape closes. Drawn with the framework's controls (ADR 0125). *@
+<SearchButton @ref="_button" Text="@Text" OnClick="OpenWindow"/>
 
 @if (_open)
 {
-    <div class="search-backdrop" @onclick="Close"></div>
-    <div class="search-dialog" role="dialog" aria-modal="true" aria-label="@Text">
-        <div class="search-input">
-            <span class="ic i-search" aria-hidden="true"></span>
-            <input id="site-search-input" placeholder="@Placeholder" autocomplete="off" @ref="_input"
-                   @bind="_query" @bind:event="oninput" @bind:after="FindAsync" @onkeydown="OnKeyDown"
-                   @onkeydown:preventDefault="_handled"/>
-            <kbd>Esc</kbd>
-        </div>
+    <SearchDialog @ref="_dialog" Label="@Text" InputId="site-search-input" Placeholder="@Placeholder" Query="@_query"
+                  QueryChanged="QueriedAsync" OnKeyDown="OnKeyDown" KeepKey="_handled" OnClose="Close"
+                  ChooseText="@Words.SearchChoose" OpenText="@Words.SearchOpen">
         @if (HasWords)
         {
-            <div class="search-results">
-                @for (int i = 0; i < _places.Count; i++)
-                {
-                    var place = _places[i];
-                    int index = i;
-                    <button type="button" class="search-result @Selected(index)" @onclick="() => Go(place)"
-                            @onmouseenter="() => _selected = index">
-                        <span class="ic i-file" aria-hidden="true"></span>
-                        <span class="search-text"><strong>@place.Heading</strong><small>@place.WordsAfterHeading()</small></span>
-                    </button>
-                }
-                <button type="button" class="search-result @Selected(_places.Count)" @onclick="Ask"
-                        @onmouseenter="() => _selected = _places.Count">
-                    <span class="ic i-sparkle" aria-hidden="true"></span>
-                    <span class="search-text"><strong>@AskWords</strong></span>
-                </button>
-            </div>
+            @for (int i = 0; i < _places.Count; i++)
+            {
+                var place = _places[i];
+                int index = i;
+                <SearchResult Icon="file" Title="@place.Heading" Snippet="@place.WordsAfterHeading()"
+                              Selected="@(index == _selected)" OnClick="() => Go(place)" OnHover="() => _selected = index"/>
+            }
+            <SearchResult Icon="sparkle" Title="@AskWords" Selected="@(_places.Count == _selected)" OnClick="Ask"
+                          OnHover="() => _selected = _places.Count"/>
         }
-        <div class="search-foot"><kbd>↑</kbd><kbd>↓</kbd> @Words.SearchChoose · <kbd>Enter</kbd> @Words.SearchOpen</div>
-    </div>
+    </SearchDialog>
 }

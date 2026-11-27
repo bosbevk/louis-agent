@@ -67,7 +67,6 @@ src/web/LouisAgent.Web/Components/Blocks/OfferBox.razor
 src/web/LouisAgent.Web/Components/Blocks/OfferCards.razor
 src/web/LouisAgent.Web/Components/BlocksView.razor
 src/web/LouisAgent.Web/Components/Chat/Header/ChatHeader.razor
-src/web/LouisAgent.Web/Components/Chat/Search/ChatSearch.razor
 src/web/LouisAgent.Web/Components/Chat/Shell/ChatShell.razor
 src/web/LouisAgent.Web/Components/Chat/Sidebar/ChatSidebar.razor
 src/web/LouisAgent.Web/Components/CurrencySwitcher.razor
@@ -101,7 +100,6 @@ src/web/LouisAgent.Web/Components/Site/Looks/LookSwitch.razor
 src/web/LouisAgent.Web/Components/Site/Looks/SiteSettings.razor
 src/web/LouisAgent.Web/Components/Site/Meta/PageHead.razor
 src/web/LouisAgent.Web/Components/Site/Product/ProductWindow.razor
-src/web/LouisAgent.Web/Components/Site/Search/SiteSearch.razor
 src/web/LouisAgent.Web/Components/Site/Showroom/Mock/Foot/MockFoot.razor
 src/web/LouisAgent.Web/Components/Site/Showroom/Mock/Head/MockHead.razor
 src/web/LouisAgent.Web/Components/Site/Showroom/Mock/Hero/MockHero.razor

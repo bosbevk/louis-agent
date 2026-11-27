@@ -1,0 +1,16 @@
+@* One result in a search: its icon, title and snippet, its tag, marked when chosen. *@
+<button type="button" class="@(Selected ? "search-result selected" : "search-result")" @onclick="OnClick"
+        @onmouseenter="OnHover">
+    <span class="ic i-@Icon" aria-hidden="true"></span>
+    <span class="search-text">
+        <strong>@Title</strong>
+        @if (Snippet is not null)
+        {
+            <small>@Snippet</small>
+        }
+    </span>
+    @if (Tag is not null)
+    {
+        <span class="search-tag">@Tag</span>
+    }
+</button>

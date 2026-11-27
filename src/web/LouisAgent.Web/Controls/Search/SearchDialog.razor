@@ -1,0 +1,12 @@
+@* A search window over the page: the backdrop, the box, the results, and the keys at its foot. *@
+<div class="search-backdrop" @onclick="OnClose"></div>
+<div class="search-dialog" role="dialog" aria-modal="true" aria-label="@Label">
+    <div class="search-input">
+        <span class="ic i-search" aria-hidden="true"></span>
+        <input id="@InputId" placeholder="@Placeholder" autocomplete="off" @ref="_input" value="@Query"
+               @oninput="TypedAsync" @onkeydown="OnKeyDown" @onkeydown:preventDefault="KeepKey"/>
+        <kbd>Esc</kbd>
+    </div>
+    <div class="search-results">@ChildContent</div>
+    <div class="search-foot"><kbd>↑</kbd><kbd>↓</kbd> @ChooseText · <kbd>Enter</kbd> @OpenText</div>
+</div>

@@ -1,3 +1,4 @@
+using LouisAgent.Web.Controls.Search;
 using LouisAgent.Web.Search;
 using LouisAgent.Web.Text;
 using Microsoft.AspNetCore.Components;
@@ -19,7 +20,7 @@ public partial class ChatSearch
     [Parameter] public string ChatPath { get; set; } = "chat";
 
     private string _query = "";
-    private ElementReference _input;
+    private SearchDialog? _dialog;
     private int _selected;
     private bool _handled;
     private bool _wasOpen;
@@ -30,7 +31,7 @@ public partial class ChatSearch
     /// <summary>Puts the cursor in the search box when it opens.</summary>
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (Open && !_wasOpen) await _input.FocusAsync();
+        if (Open && !_wasOpen && _dialog is not null) await _dialog.FocusAsync();
         _wasOpen = Open;
     }
 
@@ -40,8 +41,12 @@ public partial class ChatSearch
         if (Open && !_wasOpen) { _query = ""; _selected = 0; }
     }
 
-    /// <summary>A new query selects the first result again.</summary>
-    private void Reset() => _selected = 0;
+    /// <summary>A new query is kept, and selects the first result again.</summary>
+    private void Typed(string query)
+    {
+        _query = query;
+        _selected = 0;
+    }
 
     /// <summary>The arrow keys move the selection, Enter opens it, and Escape closes the search.</summary>
     private async Task Key(KeyboardEventArgs e)
