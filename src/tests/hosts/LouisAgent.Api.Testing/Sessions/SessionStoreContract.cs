@@ -3,6 +3,7 @@ using LouisAgent.Api.Sessions.Store;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Tools;
 using LouisAgent.Core.Sessions;
+using LouisAgent.Core.Usage.Records;
 using Microsoft.Extensions.AI;
 
 namespace LouisAgent.Api.Testing.Sessions;
@@ -34,8 +35,11 @@ internal static class SessionStoreContract
     /// A chat that asked for a toolset, an identity, a depth and a place, as a real opening does, with its prompt.
     /// </summary>
     private static StoredSession Opening(string id) =>
-        new(id, new SessionRequest(["files"], Depth: 1, Identity: "testagent",
+        new(id, new SessionRequest(["files"], VisitorsTags, Depth: 1, Identity: "testagent",
             Place: new UserPlace("Cape Town", "Africa/Johannesburg")), Opened, Prompt);
+
+    /// <summary>A visitor's chat's tags: the door's service, and their day's tag (F7.1).</summary>
+    private static readonly UsageTags VisitorsTags = new(null, null, "open-door", Visitor: new string('c', 64));
 
     /// <summary>
     /// A turn that added a question and its answer, sent one text attachment, and was sent with the checks' tools.
@@ -58,6 +62,7 @@ internal static class SessionStoreContract
             Assert.That(saved!.Session.Id, Is.EqualTo("sess_a"));
             Assert.That(saved.Session.Opening.Toolsets, Is.EqualTo(new[] { "files" }));
             Assert.That(saved.Session.Opening.Identity, Is.EqualTo("testagent"));
+            Assert.That(saved.Session.Opening.Tags, Is.EqualTo(VisitorsTags), "a visitor's tag survives a restart");
             Assert.That(saved.Session.Opening.Depth, Is.EqualTo(1));
             Assert.That(saved.Session.Opening.Place, Is.EqualTo(new UserPlace("Cape Town", "Africa/Johannesburg")));
             Assert.That(saved.Session.OpenedAt, Is.EqualTo(Opened));

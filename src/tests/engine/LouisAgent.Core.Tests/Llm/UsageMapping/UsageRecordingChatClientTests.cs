@@ -22,7 +22,11 @@ public class UsageRecordingChatClientTests
     {
         var sink = new ListUsageSink();
         var usage = new UsageDetails
-        { InputTokenCount = 10_266, CachedInputTokenCount = 10_227, OutputTokenCount = 206 };
+        {
+            InputTokenCount = 10_266,
+            CachedInputTokenCount = 10_227,
+            OutputTokenCount = 206
+        };
         using var client = new UsageRecordingChatClient(new FakeChatClient(_ => Reply("Hello.", usage)), sink);
 
         using (UsageScope.Begin(UsagePurpose.Summary))
@@ -116,7 +120,11 @@ public class UsageRecordingChatClientTests
         // near the end, as Anthropic's does.
         var sink = new ListUsageSink();
         var usage = new UsageDetails
-        { InputTokenCount = 10_266, CachedInputTokenCount = 10_227, OutputTokenCount = 137 };
+        {
+            InputTokenCount = 10_266,
+            CachedInputTokenCount = 10_227,
+            OutputTokenCount = 137
+        };
         var response =
             new ChatResponse(new ChatMessage(ChatRole.Assistant, [new TextContent("Hello!"), new UsageContent(usage)]));
         using var client = new UsageRecordingChatClient(new FakeChatClient(_ => response), sink,
@@ -168,7 +176,11 @@ public class UsageRecordingChatClientTests
     {
         // A host that stops reading (the user pressed stop) disposes the stream before the provider finishes it.
         var sink = new ListUsageSink();
-        var usage = new UsageDetails { InputTokenCount = 500, OutputTokenCount = 20 };
+        var usage = new UsageDetails
+        {
+            InputTokenCount = 500,
+            OutputTokenCount = 20
+        };
         var response =
             new ChatResponse(new ChatMessage(ChatRole.Assistant,
                 [new UsageContent(usage), new TextContent("partial")]));
@@ -270,10 +282,24 @@ public class UsageRecordingChatClientTests
             Is.EqualTo(("fix:e8b0b572223d", "run-20261010-160000", "order-service")));
     }
 
+    /// <summary>A visitor's request carries their day's tag from the scope (F7.1).</summary>
+    [Test]
+    public async Task GetResponse_RecordCarriesTheScopesVisitor()
+    {
+        var sink = new ListUsageSink();
+        using var client = new UsageRecordingChatClient(new FakeChatClient(_ => Reply("hi")), sink);
+
+        using (UsageScope.Begin(host: "api", tags: new UsageTags(null, null, "open-door", Visitor: "3f9c0a1b")))
+            await client.GetResponseAsync("hi");
+
+        Assert.That(sink.Records.Single().Visitor, Is.EqualTo("3f9c0a1b"));
+    }
+
     [Test]
     public async Task GetStreamingResponse_DisposedOutsideTheScope_KeepsTheScopeItStartedIn()
     {
-        // A host may dispose the stream after its scope is gone (the API's await using); the record still says whose it was.
+        // A host may dispose the stream after its scope is gone (the API's await using); the record still says whose
+        // it was.
         var sink = new ListUsageSink();
         using var client = new UsageRecordingChatClient(new FakeChatClient(_ => Reply("partial")), sink);
         var usage = UsageScope.Begin(host: "api", session: "sess_9", turn: 1);

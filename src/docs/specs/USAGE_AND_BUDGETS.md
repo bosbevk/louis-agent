@@ -85,7 +85,8 @@ is off, with a warning.
   "duration_ms": 3120,
   "stop": "tool_use",
   "prompt_hash": "3f9c0a1b…",         // the system prompt and tools, F18 step 4c; 64 lowercase hex characters
-  "cache_hit": true                   // only on a replayed answer, F18 step 4e; absent otherwise
+  "cache_hit": true,                  // only on a replayed answer, F18 step 4e; absent otherwise
+  "visitor": "9d2e41c7…"              // only on a visitor's request, F7.1; absent otherwise
 }
 ```
 
@@ -111,6 +112,11 @@ A replayed answer (F18 step 4e): when an eval replays a recording's model answer
 and never the recorded counts) and its cost is a known `0` in the table's currency and `as_of`, even for a model the
 table doesn't price (`CostCalculator`), so a replay's total is $0 and a ledger reading adds a hit up like any other
 row (ADR 0007). Rows written before step 4e read back with `cache_hit` null.
+
+A visitor's request (F7.1): a request in a session the open door let in carries `visitor`, who the visitor is for the
+day, when the host sets `VISITOR_SALT`. It is an HMAC-SHA256 of their address and the UTC day, keyed by the salt, as 64
+lowercase hex characters, never the address, so one visitor's day adds up and the next day starts a new tag. Every
+other row is unchanged.
 
 The file is append-only and rotates monthly (`usage-2026-10.jsonl`, by UTC month); it is the source for every total
 below. Several processes can append to it at once (the API and the orchestrator share one in the demo). Sessions are

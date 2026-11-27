@@ -6,6 +6,7 @@ using LouisAgent.Api.Config;
 using LouisAgent.Composition.Messages;
 using LouisAgent.Api.Messages;
 using LouisAgent.Api.Messages.Holes.Door;
+using LouisAgent.Api.Visitors;
 
 namespace LouisAgent.Api.Endpoints.Routing;
 
@@ -151,6 +152,15 @@ public sealed class OpenDoor(OpenDoorOptions options, TimeProvider? clock = null
             : AddressOf(context);
         _admitted[sessionId] = new Admitted(now, visitor);
     }
+
+    /// <summary>
+    /// The day's tag of the visitor the door counted this request for (F7.1), for the ledger; none for an operator's
+    /// run, a request the door didn't count, or a host with no salt.
+    /// </summary>
+    internal string? VisitorTagOf(HttpContext context) =>
+        context.Items.TryGetValue(VisitorMark, out object? who) && who is string visitor
+            ? VisitorTag.Of(Options.VisitorSalt, visitor, _clock.GetUtcNow())
+            : null;
 
     /// <summary>The visitor an admitted session counts for; none for a session the door didn't admit.</summary>
     private string? VisitorOf(string? sessionId) =>

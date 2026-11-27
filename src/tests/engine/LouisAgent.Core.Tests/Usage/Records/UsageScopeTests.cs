@@ -103,10 +103,12 @@ public class UsageScopeTests
     [Test]
     public async Task Begin_InsideAnAsyncIterator_IsLostAfterItsFirstYield()
     {
-        // Why hosts that stream from an iterator (the API's SSE endpoint) can't just call Begin: each MoveNextAsync runs
-        // in the caller's context, so the scope the iterator opened is gone after it yields.
+        // Why hosts that stream from an iterator (the API's SSE endpoint) can't just call Begin: each MoveNextAsync
+        // runs in the caller's context, so the scope the iterator opened is gone after it yields.
         var seen = new List<UsageScope?>();
-        await foreach (var _ in ScopeInIterator(seen)) { }
+        await foreach (var _ in ScopeInIterator(seen))
+        {
+        }
 
         Assert.That(seen[0], Is.Not.Null);
         Assert.That(seen[1], Is.Null);
@@ -128,7 +130,8 @@ public class UsageScopeTests
         using var turn = UsageScope.Begin(host: "api", session: "sess_1", turn: 3);
         using var summary = UsageScope.Begin(UsagePurpose.Summary);
 
-        Assert.That((summary.Host, summary.Session, summary.Turn, summary.Purpose), Is.EqualTo(("api", "sess_1", (int?)3, UsagePurpose.Summary)));
+        Assert.That((summary.Host, summary.Session, summary.Turn, summary.Purpose),
+            Is.EqualTo(("api", "sess_1", (int?)3, UsagePurpose.Summary)));
     }
 
     [Test]
@@ -148,7 +151,18 @@ public class UsageScopeTests
         using var retagged = UsageScope.Begin(tags: new UsageTags("fix:other", null, null));
 
         Assert.That(summary.Tags, Is.EqualTo(new UsageTags("fix:e8b0", "run-1", "order-service")));
-        Assert.That(retagged.Tags, Is.EqualTo(new UsageTags("fix:other", "run-1", "order-service")), "a given tag wins, the rest are inherited");
+        Assert.That(retagged.Tags, Is.EqualTo(new UsageTags("fix:other", "run-1", "order-service")),
+            "a given tag wins, the rest are inherited");
+    }
+
+    /// <summary>A visitor's tag holds through the scopes inside their turn, as the other tags do (F7.1).</summary>
+    [Test]
+    public void Begin_Nested_InheritsTheVisitor()
+    {
+        using var turn = UsageScope.Begin(tags: new UsageTags(null, null, "open-door", Visitor: "3f9c0a1b"));
+        using var summary = UsageScope.Begin(UsagePurpose.Summary, tags: new UsageTags(null, null, null));
+
+        Assert.That(summary.Tags.Visitor, Is.EqualTo("3f9c0a1b"));
     }
 
     [Test]
@@ -175,10 +189,12 @@ public class UsageScopeTests
     [Test]
     public async Task Activate_AroundEachStep_ReachesTheInnerStreamFromAnIterator()
     {
-        // The API's pattern: an SSE iterator activates the turn's scope around each MoveNextAsync of the engine's stream,
-        // so every model request inside it, including those after a yield, sees the scope.
+        // The API's pattern: an SSE iterator activates the turn's scope around each MoveNextAsync of the engine's
+        // stream, so every model request inside it, including those after a yield, sees the scope.
         var seen = new List<string?>();
-        await foreach (var _ in OuterIterator(seen)) { }
+        await foreach (var _ in OuterIterator(seen))
+        {
+        }
 
         Assert.That(seen, Is.EqualTo(new[] { "api", "api", "api" }));
     }

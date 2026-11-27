@@ -371,6 +371,14 @@ When an admitted session's turn asks for another session (its `parent` tag), tha
 is let in for them, so the visitor's window can carry on in it. Each admitted session remembers which visitor it counts
 for, for 24 hours.
 
+A host that sets `VISITOR_SALT` also tags each visitor's session with who they are for the day, so the ledger can add
+up one visitor's spending. The tag is an HMAC-SHA256, keyed by the salt, over the address the door counted and the
+UTC day (`VisitorTag`), never the address itself: the same visitor has the same tag all day and a new one the next,
+and without the key nobody can try every address to find whose a tag is. The session handler takes it from the door,
+never from the body, so nobody can name another visitor's tag. It joins the session's usage tags, so every request
+of that session carries it on its ledger line, and the MongoDB session store keeps it, so a chat read back after a
+restart still carries it. An operator's run, and a host with no salt, tag none.
+
 An operator's run is no visitor. A request that presents the instance's key and names a run (its `run` tag), as an
 eval's does, still gets the open identity exactly as a visitor does, its own toolsets and nothing the body asks for,
 so the agent an eval measures is the one visitors get. But it keeps its run tag, its task and its replay request, is

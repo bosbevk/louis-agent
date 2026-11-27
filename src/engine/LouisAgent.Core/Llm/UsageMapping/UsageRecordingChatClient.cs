@@ -1,4 +1,3 @@
-
 using LouisAgent.Core.Llm.Replay;
 using LouisAgent.Core.Usage.Records;
 using LouisAgent.Core.Usage.Sinks;
@@ -7,10 +6,11 @@ using System.Runtime.CompilerServices;
 using Microsoft.Extensions.AI;
 
 namespace LouisAgent.Core.Llm.UsageMapping;
+
 /// <summary>
 /// Writes one <see cref="UsageRecord"/> per model request. Sits inside <c>UseFunctionInvocation</c> in
-/// <c>AgentEngine</c>, so it sees every round of the tool loop as its own request, and the prompt's hash, taken when the
-/// request starts (F18 step 4c).
+/// <c>AgentEngine</c>, so it sees every round of the tool loop as its own request, and the prompt's hash, taken when
+/// the request starts (F18 step 4c).
 /// </summary>
 /// <param name="innerClient">The provider client (or the next middleware).</param>
 /// <param name="sink">Where records go.</param>
@@ -39,8 +39,9 @@ public sealed class UsageRecordingChatClient(
         }
         catch (OperationCanceledException)
         {
-            // A timeout or a stopped caller (FX9): recorded as the streaming path records a cancelled stream. A cancelled
-            // call returns no usage, so its tokens stay unknown (null), never 0. Provider errors stay unrecorded.
+            // A timeout or a stopped caller (FX9): recorded as the streaming path records a cancelled stream. A
+            // cancelled call returns no usage, so its tokens stay unknown (null), never 0. Provider errors stay
+            // unrecorded.
             Store(scope,
                 CreateRecord(scope, round, usage: null, model: null, Cancelled, stopwatch.Elapsed,
                     promptHash: promptHash));
@@ -89,7 +90,8 @@ public sealed class UsageRecordingChatClient(
                 }
 
                 ChatResponseUpdate update = updates.Current;
-                // Anthropic sends one UsageContent, in the last update; adding them up also covers providers that split it.
+                // Anthropic sends one UsageContent, in the last update; adding them up also covers providers that
+                // split it.
                 foreach (var content in update.Contents.OfType<UsageContent>())
                 {
                     usage ??= new UsageDetails();
@@ -118,12 +120,13 @@ public sealed class UsageRecordingChatClient(
     }
 
     /// <summary>
-    /// Writes the record, then adds it as stored (priced by <see cref="PricingUsageSink"/>) to the scope the request started
-    /// in, so the turn's totals include its cost.
+    /// Writes the record, then adds it as stored (priced by <see cref="PricingUsageSink"/>) to the scope the request
+    /// started in, so the turn's totals include its cost.
     /// </summary>
     private void Store(UsageScope? scope, UsageRecord record)
     {
-        // Not scope?.Add(sink.Record(record)): ?. skips evaluating the argument too, so outside a scope nothing would be written.
+        // Not scope?.Add(sink.Record(record)): ?. skips evaluating the argument too, so outside a scope nothing would
+        // be written.
         UsageRecord stored = sink.Record(record);
         scope?.Add(stored);
     }
@@ -159,5 +162,6 @@ public sealed class UsageRecordingChatClient(
             DurationMs: (long)duration.TotalMilliseconds,
             Stop: stop,
             PromptHash: promptHash,
-            CacheHit: cacheHit ? true : null);
+            CacheHit: cacheHit ? true : null,
+            Visitor: scope?.Tags.Visitor);
 }
