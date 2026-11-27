@@ -22,6 +22,8 @@
 .panel h3 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -.01em; color: var(--bs-emphasis-color); }
 .panel ::deep p { margin: 0; font-size: 15px; line-height: 1.55; color: var(--bs-secondary-color); }
 .panel ::deep .screen-link { margin-top: auto; padding-top: 6px; }
+/* A button the panel holds keeps its own width at the start, which the column would stretch across it. */
+.panel > ::deep .header-button { align-self: flex-start; }
 /* Edited on the page: its buttons sit at its foot. */
 .panel ::deep .item-tools { display: flex; margin-top: 4px; }
 

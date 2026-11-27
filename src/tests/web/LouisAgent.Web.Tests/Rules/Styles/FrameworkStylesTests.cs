@@ -44,6 +44,15 @@ public partial class FrameworkStylesTests
     public void TheFramesRules_AreInTheFramework(string selector) =>
         Assert.That(string.Concat(Rules().Select(File.ReadAllText)), Does.Contain(selector));
 
+    /// <summary>
+    /// A panel lays its parts in a column, which stretches each across it; a button it holds keeps its own width at
+    /// the start instead, as it had in a row.
+    /// </summary>
+    [Test]
+    public void APanelsButton_KeepsItsOwnWidth() =>
+        Assert.That(string.Concat(Rules().Select(File.ReadAllText)),
+            Does.Contain(".panel > ::deep .header-button { align-self: flex-start; }"));
+
     /// <summary>The folded work panel loses its border, or that 1px gives the whole page scrollbars.</summary>
     [Test]
     public void TheFoldedWorkPanel_HasNoBorder() =>
