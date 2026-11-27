@@ -1,0 +1,22 @@
+{
+  "kind": "nested",
+  "title": "The budgets page: what it is made of",
+  "caption": "The page's top, then what was spent, the form when one is open at its own address, and the rows; each part made of the framework's controls, and the frame's key box on a refused key.",
+  "nested": {
+    "subtitle": "LouisAgent.Web.Budgets, Pages / BudgetsPage",
+    "root": {
+      "id": "page",
+      "name": "BudgetsPage",
+      "kind": "page",
+      "tone": "green",
+      "aside": "/admin/budgets",
+      "holds": [
+        { "id": "top", "name": "PageTop", "kind": "general part", "tone": "violet", "note": "the title, an add and a reload", "in": [ "Title", "Lead", "Actions" ] },
+        { "id": "spent", "name": "BudgetSpent", "kind": "a panel", "tone": "green", "note": "figures: today, the month, the visitors, the busiest visitor", "in": [ "Use", "Choice" ] },
+        { "id": "form", "name": "BudgetForm", "kind": "a panel", "tone": "green", "note": "the fields; what is wrong said before sending", "in": [ "Draft", "Kept", "Refused" ], "out": [ "OnSave" ] },
+        { "id": "rows", "name": "BudgetRows", "kind": "a panel", "tone": "green", "note": "a table, one row a budget, its use beside its limit", "in": [ "Budgets", "Use", "Choice" ], "out": [ "OnRemove" ] },
+        { "id": "gate", "name": "AdminGate", "kind": "general part", "tone": "violet", "note": "the frame's key box", "in": [ "Error", "NeedsKey" ] }
+      ]
+    }
+  }
+}

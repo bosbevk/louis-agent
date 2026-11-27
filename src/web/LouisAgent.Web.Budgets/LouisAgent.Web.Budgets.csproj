@@ -26,6 +26,15 @@
   <ItemGroup>
     <!-- The framework's web: the admin's frame the page draws inside, the API client, the key box. -->
     <ProjectReference Include="..\LouisAgent.Web\LouisAgent.Web.csproj" />
+    <!-- A budget and the replies, as the API sends them and reads them, with its JSON options. -->
+    <ProjectReference Include="..\..\hosts\LouisAgent.Api.Contracts\LouisAgent.Api.Contracts.csproj" />
+    <!-- A choice's wire name, for a budget's id: the one parser, which references nothing. -->
+    <ProjectReference Include="..\..\engine\LouisAgent.Choices\LouisAgent.Choices.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- This project's design doc, shown under docs/ in the IDE's solution explorer; nothing is built or copied. -->
+    <None Include="..\..\docs\projects\LouisAgent.Web.Budgets.md" Link="docs\LouisAgent.Web.Budgets.md" />
   </ItemGroup>
 
 </Project>

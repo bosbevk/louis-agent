@@ -87,6 +87,23 @@ public class PartsTests
         Snapshots.Match("Controls/ActionButton.html", button.Markup);
     }
 
+    /// <summary>A sidebar link has its icon and its words, and goes to its area's page.</summary>
+    [Test]
+    public void ASideLink_HasItsIconAndWords()
+    {
+        using var ctx = new BunitContext();
+
+        var link = ctx.Render<SideLink>(side => side.Add(s => s.Text, "Budgets").Add(s => s.Href, "/admin/budgets")
+            .Add(s => s.Icon, "coin"));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(link.Find(".side-link").GetAttribute("href"), Is.EqualTo("/admin/budgets"));
+            Assert.That(link.Find(".side-link").TextContent, Is.EqualTo("Budgets"));
+            Assert.That(link.Find(".ic").ClassList, Does.Contain("i-coin"));
+        });
+    }
+
     /// <summary>A link drawn as a button goes where it says.</summary>
     [Test]
     public void AnActionLink_GoesWhereItSays()

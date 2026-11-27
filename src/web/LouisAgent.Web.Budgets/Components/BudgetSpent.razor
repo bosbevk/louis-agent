@@ -1,0 +1,18 @@
+@* What was spent (F7.1): today and this month, by everyone and by the visitors, the busiest visitor, and the
+   requests nobody priced, in the currency the admin shows costs in. *@
+<Panel>
+    <Title>@SpentTitle</Title>
+    <ChildContent>
+        <Figures>
+            <Figure Value="@Money(Use.Today.Everyone)" Name="@TodayName"/>
+            <Figure Value="@Money(Use.Today.Visitors)" Name="@TodayVisitorsName"/>
+            <Figure Value="@Money(Use.MostByOneVisitorToday)" Name="@BusiestName"/>
+            <Figure Value="@Money(Use.Month.Everyone)" Name="@MonthName"/>
+            <Figure Value="@Money(Use.Month.Visitors)" Name="@MonthVisitorsName"/>
+            @if (Use.Unpriced > 0)
+            {
+                <Figure Value="@Use.Unpriced.ToString()" Name="@UnpricedName"/>
+            }
+        </Figures>
+    </ChildContent>
+</Panel>

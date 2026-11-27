@@ -1,0 +1,20 @@
+{
+  "kind": "classes",
+  "title": "LouisAgent.Web.Budgets: the classes",
+  "caption": "The page reads the budgets through the client; the form holds a draft; each row's use is asked of BudgetUsed.",
+  "classes": {
+    "types": [
+      { "id": "page", "name": "BudgetsPage", "kind": "page", "members": [ "string? Id", "LoadAsync()", "SaveAsync(Budget)", "RemoveAsync(string)" ] },
+      { "id": "api", "name": "BudgetsApi", "kind": "class", "members": [ "ListAsync()", "SaveAsync(Budget)", "RemoveAsync(string)" ] },
+      { "id": "draft", "name": "BudgetDraft", "kind": "class", "members": [ "string Id", "Budget? ToBudget()", "static Of(Budget)" ] },
+      { "id": "used", "name": "BudgetUsed", "kind": "record", "members": [ "decimal? Spent", "int? Percent", "bool Each", "static Of(Budget, BudgetUseReply)" ] },
+      { "id": "words", "name": "BudgetsWords", "kind": "static", "members": [ "Words", "For", "Scope", "Action", "Problem" ] }
+    ],
+    "relations": [
+      { "from": "page", "to": "api", "kind": "uses" },
+      { "from": "page", "to": "draft", "kind": "creates" },
+      { "from": "page", "to": "used", "kind": "uses" },
+      { "from": "page", "to": "words", "kind": "uses" }
+    ]
+  }
+}

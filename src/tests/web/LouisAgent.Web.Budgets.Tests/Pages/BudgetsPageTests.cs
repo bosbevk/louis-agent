@@ -1,0 +1,157 @@
+using AngleSharp.Dom;
+using LouisAgent.Api.Contracts.Budgets;
+using LouisAgent.Api.Contracts.Budgets.Replies;
+using LouisAgent.Web.Api;
+using LouisAgent.Web.Budgets.Client;
+using LouisAgent.Web.Budgets.Pages;
+using LouisAgent.Web.Components.Admin;
+using LouisAgent.Web.Storage;
+using LouisAgent.Web.Usage;
+using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace LouisAgent.Web.Budgets.Tests.Pages;
+
+/// <summary>
+/// The budgets page, drawn with the framework's controls only: what was spent on top, one row a budget with how much
+/// of it is used, the form at its own address that says what is wrong before sending and the API's reason after, and
+/// every change read again.
+/// </summary>
+public class BudgetsPageTests
+{
+    /// <summary>Today $1.90 (visitors $0.90), the month $2.00 (visitors $1.00), the busiest visitor $0.50.</summary>
+    private static readonly BudgetUseReply Use =
+        new(new BudgetPeriodUse(1.90m, 0.90m), new BudgetPeriodUse(2.00m, 1.00m), 0.50m, 1);
+
+    /// <summary>A day's budget for each visitor, half a dollar, warned at 80%, then stop.</summary>
+    private static readonly Budget VisitorDay =
+        new("each-visitor-day", BudgetFor.EachVisitor, BudgetScope.Day, 0.50m, [0.8m], BudgetAction.Stop);
+
+    /// <summary>The spending shows on top as figures, and each budget a row with what it uses of its limit.</summary>
+    [Test]
+    public void TheSpending_AndEachBudgetsUse_AreShown()
+    {
+        using var ctx = new BunitContext();
+        var page = Render(ctx, new BudgetsApiStub(Use, VisitorDay));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(FigureNamed(page, "Today"), Is.EqualTo("$1.90"));
+            Assert.That(FigureNamed(page, "busiest visitor"), Is.EqualTo("$0.5"));
+            Assert.That(FigureNamed(page, "without a price"), Is.EqualTo("1"));
+            Assert.That(page.Find("tbody tr").TextContent, Does.Contain("each visitor").And.Contain("a day")
+                .And.Contain("80%").And.Contain("stop").And.Contain("· 100%"));
+        });
+    }
+
+    /// <summary>With no budget, the list says nothing limits the agents but the account.</summary>
+    [Test]
+    public void NoBudgets_SaysSo()
+    {
+        using var ctx = new BunitContext();
+        var page = Render(ctx, new BudgetsApiStub(Use));
+
+        Assert.That(page.Find(".data-table-empty").TextContent, Does.Contain("No budgets yet"));
+    }
+
+    /// <summary>The new form saves a budget, goes back to the list, and the list is read again with it.</summary>
+    [Test]
+    public void ANewBudget_IsSaved_AndTheListIsReadAgain()
+    {
+        using var ctx = new BunitContext();
+        var api = new BudgetsApiStub(Use);
+        var page = Render(ctx, api, BudgetAddress.New);
+        int readsBefore = api.Reads;
+
+        Box(page, "Limit, in US dollars").Change("20");
+        Box(page, "Warn at, in percent, such as 50, 80").Input("50, 80");
+        page.FindAll("button").Single(button => button.TextContent == "Save").Click();
+
+        page.WaitForAssertion(() => Assert.That(api.Kept.Select(budget => budget.Id),
+            Is.EqualTo(new[] { "everyone-month" })));
+        Assert.Multiple(() =>
+        {
+            Assert.That(api.Kept[0].WarnAt, Is.EqualTo(new[] { 0.5m, 0.8m }));
+            Assert.That(api.Reads, Is.GreaterThan(readsBefore), "read again after the save");
+            Assert.That(ctx.Services.GetRequiredService<NavigationManager>().Uri, Does.EndWith("/admin/budgets"));
+        });
+    }
+
+    /// <summary>What is wrong is said before anything is sent; the API's own reason is shown when it refuses.</summary>
+    [Test]
+    public void WhatIsWrong_IsSaidBeforeSending_AndTheApisReasonAfter()
+    {
+        using var ctx = new BunitContext();
+        var api = new BudgetsApiStub(Use) { Refuses = "A budget for each visitor needs VISITOR_SALT." };
+        var page = Render(ctx, api, BudgetAddress.New);
+
+        Box(page, "Limit, in US dollars").Change("0");
+        Save(page);
+        string before = page.Markup;
+        Box(page, "Limit, in US dollars").Change("1");
+        Save(page);
+
+        page.WaitForAssertion(() => Assert.That(page.Markup, Does.Contain("VISITOR_SALT")));
+        Assert.That(before, Does.Contain("more than $0"));
+    }
+
+    /// <summary>A kept budget's address opens its form with what it is, its who and what fixed.</summary>
+    [Test]
+    public void AKeptBudgetsAddress_OpensItsForm()
+    {
+        using var ctx = new BunitContext();
+        var page = Render(ctx, new BudgetsApiStub(Use, VisitorDay), VisitorDay.Id);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(Box(page, "Warn at, in percent, such as 50, 80").GetAttribute("value"), Is.EqualTo("80"));
+            Assert.That(Box(page, "For").HasAttribute("disabled"), Is.True);
+        });
+    }
+
+    /// <summary>Remove takes the budget away, and the list is read again without it.</summary>
+    [Test]
+    public void Remove_TakesTheBudgetAway()
+    {
+        using var ctx = new BunitContext();
+        var api = new BudgetsApiStub(Use, VisitorDay);
+        var page = Render(ctx, api);
+
+        page.FindAll("button").Single(button => button.TextContent == "Remove").Click();
+
+        page.WaitForAssertion(() => Assert.That(page.FindAll(".data-table-empty"), Has.Count.EqualTo(1)));
+        Assert.That(api.Kept, Is.Empty);
+    }
+
+    /// <summary>The box or the choice of the field with this label.</summary>
+    private static IElement Box(IRenderedComponent<BudgetsPage> page, string label) =>
+        page.FindAll("label.field").Single(field => field.QuerySelector(".field-label")?.TextContent == label)
+            .QuerySelector("input, select")!;
+
+    /// <summary>Presses the form's save.</summary>
+    private static void Save(IRenderedComponent<BudgetsPage> page) =>
+        page.FindAll("button").Single(button => button.TextContent == "Save").Click();
+
+    /// <summary>The value of the figure with this name.</summary>
+    private static string FigureNamed(IRenderedComponent<BudgetsPage> page, string name) =>
+        page.FindAll(".figure").Single(figure => figure.QuerySelector(".figure-name")?.TextContent == name)
+            .QuerySelector(".figure-value")!.TextContent;
+
+    /// <summary>The page over the stub, at the form's address when one is given, once the list was read.</summary>
+    private static IRenderedComponent<BudgetsPage> Render(BunitContext ctx, BudgetsApiStub api, string? id = null)
+    {
+        ctx.JSInterop.Mode = JSRuntimeMode.Loose;
+        var settings = new ChatSettings();
+        var agentApi = new AgentApi(
+            new HttpClient(new StubHandler(api.Answer)) { BaseAddress = new Uri("http://localhost/") }, settings);
+        ctx.Services.AddSingleton(new ChatStore(ctx.JSInterop.JSRuntime, settings));
+        ctx.Services.AddSingleton(agentApi);
+        ctx.Services.AddSingleton(new BudgetsApi(agentApi));
+        ctx.Services.AddSingleton(new CurrencyState(agentApi, ctx.JSInterop.JSRuntime));
+        ctx.Services.AddSingleton(new AdminAccess());
+
+        var page = ctx.Render<BudgetsPage>(parameters => parameters.Add(p => p.Id, id));
+        page.WaitForState(() => !page.Markup.Contains("Loading…"), TimeSpan.FromSeconds(10));
+        return page;
+    }
+}
