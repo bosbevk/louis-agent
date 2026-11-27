@@ -46,12 +46,7 @@ src/web/LouisAgent.Web.Accounts/Components/Profile/ProfileDetails.razor
 src/web/LouisAgent.Web.Accounts/Components/Profile/SetPassword.razor
 src/web/LouisAgent.Web.Accounts/Components/ProviderButtons.razor
 src/web/LouisAgent.Web.Accounts/Components/TwoFactor/TwoFactorSection.razor
-src/web/LouisAgent.Web.Accounts/Pages/ConfirmEmailPage.razor
-src/web/LouisAgent.Web.Accounts/Pages/ForgotPasswordPage.razor
-src/web/LouisAgent.Web.Accounts/Pages/LoginPage.razor
 src/web/LouisAgent.Web.Accounts/Pages/ProfilePage.razor
-src/web/LouisAgent.Web.Accounts/Pages/RegisterPage.razor
-src/web/LouisAgent.Web.Accounts/Pages/ResetPasswordPage.razor
 src/web/LouisAgent.Web.Docs/Contents/DocsMenu.razor
 src/web/LouisAgent.Web.Docs/Contents/PageTurn.razor
 src/web/LouisAgent.Web.Docs/Links/DocLink.razor

@@ -40,7 +40,7 @@ public class ConfirmAndResetPagesTests
         Assert.Multiple(() =>
         {
             Assert.That(handler.Requests.Single().Url, Is.EqualTo("http://localhost/account/forgotPassword"));
-            Assert.That(cut.Find("a.account-button").GetAttribute("href"),
+            Assert.That(cut.Find("a.btn-fill").GetAttribute("href"),
                 Is.EqualTo("reset-password?email=ann%40x.test"));
         });
     }

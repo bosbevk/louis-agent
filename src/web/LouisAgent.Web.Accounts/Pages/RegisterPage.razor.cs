@@ -1,6 +1,7 @@
 using LouisAgent.Accounts.Contracts;
 using LouisAgent.Web.Accounts.Client;
 using LouisAgent.Web.Accounts.Text;
+using LouisAgent.Web.Controls.Forms;
 using Microsoft.AspNetCore.Components;
 
 namespace LouisAgent.Web.Accounts.Pages;
@@ -16,6 +17,9 @@ public partial class RegisterPage
 
     [Inject] private AccountApi Api { get; set; } = null!;
     [Inject] private AccountText Text { get; set; } = null!;
+
+    /// <summary>Where to go once the account is made: signing in.</summary>
+    private IReadOnlyList<FormLink> BackToSignIn => AccountLinks.BackToSignIn(Text);
 
     private void Registered(string email) => _registered = email;
 
