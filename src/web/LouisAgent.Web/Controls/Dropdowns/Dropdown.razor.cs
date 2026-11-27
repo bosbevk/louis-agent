@@ -1,3 +1,4 @@
+using LouisAgent.Web.Controls.Dropdowns.Items;
 using Microsoft.AspNetCore.Components;
 
 namespace LouisAgent.Web.Controls.Dropdowns;
@@ -30,6 +31,9 @@ public partial class Dropdown
     /// <summary>Whether the menu lines up with the button's end rather than its start.</summary>
     [Parameter] public bool End { get; set; }
 
+    /// <summary>Whether the menu opens upwards, as one at the foot of the page does.</summary>
+    [Parameter] public bool Up { get; set; }
+
     /// <summary>Whether the menu is placed against the window, so a list that scrolls can't cut it off.</summary>
     [Parameter] public bool Fixed { get; set; }
 
@@ -42,8 +46,13 @@ public partial class Dropdown
         ToggleKind.Dots => "icon item-menu",
         ToggleKind.Avatar => "profile-button",
         ToggleKind.Meter => "usage-meter",
+        ToggleKind.Tool => "tool-button",
+        ToggleKind.ToolWords => "tool-button tool-button-label",
         _ => "header-button"
     };
+
+    /// <summary>The wrapper's classes: Bootstrap's dropdown, opening upwards when asked.</summary>
+    private string WrapperClasses => Up ? "dropdown dropup" : "dropdown";
 
     /// <summary>The menu's classes: its end, and the wider look an avatar's or a meter's menu takes.</summary>
     private string MenuClasses => "dropdown-menu" + (End ? " dropdown-menu-end" : "") + Kind switch

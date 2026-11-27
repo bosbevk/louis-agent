@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Components;
 
-namespace LouisAgent.Web.Controls.Dropdowns;
+namespace LouisAgent.Web.Controls.Dropdowns.Items;
 
 /// <summary>
 /// A line in a <see cref="Dropdown"/> that does nothing when pressed: its words, a small note beside them, and a

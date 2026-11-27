@@ -14,6 +14,12 @@ public enum ToggleKind
     /// </summary>
     Avatar,
 
+    /// <summary>A small tool button that is only its icon, such as adding to a message.</summary>
+    Tool,
+
+    /// <summary>A small tool button with its icon and words, such as the message box's tools or its model.</summary>
+    ToolWords,
+
     /// <summary>
     /// A meter with an icon and its word, such as the credits; its menu is wider, for rows of figures.
     /// </summary>

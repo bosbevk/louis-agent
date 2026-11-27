@@ -1,0 +1,7 @@
+@* An item that picks files: its icon and words over Blazor's own file box, several at once. *@
+<li>
+    <label class="dropdown-item file-item">@if (Icon is not null)
+        {
+            <span class="ic i-@Icon" aria-hidden="true"></span>
+        }@Text<InputFile OnChange="OnChange" multiple/></label>
+</li>

@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Components;
 
-namespace LouisAgent.Web.Controls.Dropdowns;
+namespace LouisAgent.Web.Controls.Dropdowns.Items;
 
 /// <summary>
 /// One thing a <see cref="Dropdown"/> does: a press, or a link when it has an address, its icon before its words, a

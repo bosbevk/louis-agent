@@ -30,6 +30,22 @@ public class IconButtonTests
     }
 
     [Test]
+    public void AToolsPress_TakesTheToolbarsLook()
+    {
+        using var ctx = new BunitContext();
+
+        var cut = ctx.Render<IconButton>(p => p
+            .Add(button => button.Icon, "mic").Add(button => button.Title, "Voice").Add(button => button.Tool, true));
+
+        Assert.That(cut.Find("button").ClassName, Is.EqualTo("tool-button"));
+    }
+
+    [Test]
+    public void ASpacer_PushesWhatFollowsToTheEnd() =>
+        Assert.That(new BunitContext().Render<LouisAgent.Web.Controls.Layout.Spacer>().Find("span").ClassName,
+            Is.EqualTo("flex-grow-1"));
+
+    [Test]
     public void AnIcon_IsTheThemesIcon_HiddenFromAScreenReader()
     {
         using var ctx = new BunitContext();

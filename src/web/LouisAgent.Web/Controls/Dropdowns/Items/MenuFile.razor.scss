@@ -1,0 +1,3 @@
+/* An item that picks files: the browser's file box lies over the whole item, unseen, so pressing anywhere opens it. */
+.file-item { position: relative; cursor: pointer; }
+.file-item ::deep input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }

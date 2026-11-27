@@ -1,4 +1,5 @@
 using LouisAgent.Web.Controls.Dropdowns;
+using LouisAgent.Web.Controls.Dropdowns.Items;
 using Microsoft.AspNetCore.Components;
 
 namespace LouisAgent.Web.Tests.Controls.Dropdowns;
@@ -33,6 +34,37 @@ public class DropdownTests
             Assert.That(toggle.TextContent, Is.EqualTo("L"));
             Assert.That(cut.Find(".dropdown-menu").ClassName,
                 Is.EqualTo("dropdown-menu dropdown-menu-end profile-menu"));
+        });
+    }
+
+    [Test]
+    public void AToolsMenu_OpensUpwards_FromItsToolButton()
+    {
+        using var ctx = new BunitContext();
+
+        var cut = ctx.Render<Dropdown>(p => p
+            .Add(menu => menu.Kind, ToggleKind.ToolWords).Add(menu => menu.Up, true)
+            .Add(menu => menu.Toggle, Words("Tools")));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(cut.Find("div").ClassName, Is.EqualTo("dropdown dropup"));
+            Assert.That(cut.Find("button").ClassName, Is.EqualTo("tool-button tool-button-label"));
+        });
+    }
+
+    [Test]
+    public void AFileItem_PicksFiles_WithItsIconAndWords()
+    {
+        using var ctx = new BunitContext();
+
+        var cut = ctx.Render<MenuFile>(p => p.Add(item => item.Icon, "file").Add(item => item.Text, "Upload a file"));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(cut.Find("li > label.dropdown-item.file-item").TextContent, Does.Contain("Upload a file"));
+            Assert.That(cut.Find("label input[type=file]").HasAttribute("multiple"), Is.True);
+            Assert.That(cut.Find("label .ic").ClassList, Does.Contain("i-file"));
         });
     }
 

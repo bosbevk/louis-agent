@@ -16,4 +16,10 @@ public partial class IconButton
 
     /// <summary>Told when it is pressed.</summary>
     [Parameter] public EventCallback OnClick { get; set; }
+
+    /// <summary>Whether it sits in a toolbar, such as the message box's, and takes the toolbar's look.</summary>
+    [Parameter] public bool Tool { get; set; }
+
+    /// <summary>The press's look: a toolbar's, or the small one under a message.</summary>
+    private string Classes => Tool ? "tool-button" : "action";
 }
