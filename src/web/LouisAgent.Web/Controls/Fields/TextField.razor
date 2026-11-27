@@ -9,8 +9,8 @@
     }
     else
     {
-        <input class="field-box" type="text" placeholder="@Placeholder" autocomplete="off" value="@Value"
-               @oninput="TypedAsync" @onchange="LeftAsync"/>
+        <input class="field-box" type="@InputType" placeholder="@Placeholder" autocomplete="@AutoComplete"
+               inputmode="@InputMode" value="@Value" @oninput="TypedAsync" @onchange="LeftAsync"/>
     }
     @if (Hint is not null)
     {

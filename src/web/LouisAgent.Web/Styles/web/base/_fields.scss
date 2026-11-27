@@ -1,8 +1,8 @@
+/* The framework's fields (F7.1, ADR 0125): a label over its box and a quiet line of help under it, drawn by every
+   field control, so global, as .card-p is. Moved whole from TextField's own sheet; the tick's row added. */
 @use "web/tools/surface";
 @use "web/tools/field";
 
-/* One labelled box of a form (F142): the framework's field label over its box, which lights when it has the focus,
-   and a quiet line of help under it. A box of several lines can be dragged taller. */
 .field {
     display: flex;
     flex-direction: column;
@@ -29,4 +29,9 @@ textarea.field-box {
 .field-hint {
     color: var(--bs-secondary-color);
     font-size: 12px;
+}
+.field-check {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
 }

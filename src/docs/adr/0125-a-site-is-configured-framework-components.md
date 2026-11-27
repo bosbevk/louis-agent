@@ -1,11 +1,16 @@
-# 0125. A site is configured framework components
+# 0125. Every page is configured framework components
 
-**Status:** Accepted · **Date:** 2026-11-16 (Louis: "our site may not contain html tags only configured components
-from core.web", "this can be split into 2 control all of H3 and p in a control and all of ul and kids in a control.
-we must think like this and make it a rule", "then we would not had this styling issue now", "an ADR"; and of the
-first wording, "no a site can add a onceoff look on it own") · **Recorded:** 2026-11-16
+**Status:** Accepted, amended 2026-11-27 · **Date:** 2026-11-16 (Louis: "our site may not contain html tags only
+configured components from core.web", "this can be split into 2 control all of H3 and p in a control and all of ul
+and kids in a control. we must think like this and make it a rule", "then we would not had this styling issue now",
+"an ADR"; and of the first wording, "no a site can add a onceoff look on it own") · **Recorded:** 2026-11-16 ·
+**Amended:** 2026-11-27, from a site's pages to every page and view (Louis, of the budgets page's raw table and
+fields: "should this be framework compoennts?", "check all because we should have our own label and textbos text
+area et.", "these also, our packs must make use of framework controls", "this should be an ADR I thought there was
+one"; his picks: our own controls, one look, all of it converted in F7.1, this ADR amended)
 
-**It binds** every site built on the framework's web, and the framework's web, which gives them their controls.
+**It binds** every page and view: a site's, a framework area's (the accounts, the evals, the budgets, the admin, the
+chat) and a pack's web views, and the framework's web, which gives them all their controls.
 
 ## Context
 
@@ -21,22 +26,34 @@ could keep its HTML and its own sheets, which is how it was, and which is what b
 and data to the framework's controls, one control for each shape it repeats, so the look is the control's and the
 theme's, and the site never draws it.
 
+The rule reached only a site's pages, so the framework's own areas and the packs' views kept drawing raw HTML: on
+2026-11-27, 191 of the framework web's 238 Razor files and 11 of the packs' 13 held it, each form's fields, tables,
+figures and quiet lines styled its own way. A new area's page, the budgets', was about to add one more copy of each.
+
 ## Decision
 
-1. **A site's pages hold no HTML elements.** A page is the framework's components, given the site's words and data
-   as parameters and records.
+1. **No page or view holds HTML elements**, a site's, a framework area's or a pack's. A page is the framework's
+   components, given its words and data as parameters and records. A raw element (a field, a label, a table, a
+   figure, a quiet line, a section) lives only inside a control in `LouisAgent.Web`, which draws it once for every
+   page, in one look the theme gives.
 2. **Each repeated shape is one control in `LouisAgent.Web`, drawn by the theme.** A heading with its lede is one
    control, and a list of named entries is another. When a page needs a shape any site could use and the framework
-   has no control for it, that control is built in the framework first.
+   has no control for it, that control is built in the framework first. The theme styles each control (Louis,
+   2026-11-27: "the theme stylkes each framework compoents"): a control reads the theme's names, as ADR 0124 says,
+   so a theme restyles every control wherever it stands, and no page or view styles one of its own.
 3. **A site may still add a one-off look of its own**, for something only it has: as a component of its own in the
    site, drawn from the theme's names the way the framework's controls are.
 4. **Text that needs inline code or emphasis is passed as Markdown**, which the framework renders safely, so a site
    never writes a tag inside its words.
-5. **A test holds it.** It lists the site's pages that still hold HTML, and the list may only shrink.
+5. **A test holds it.** It lists every page and view outside the controls that still holds HTML, and the list may
+   only shrink.
 
 ## Consequences
 
-A theme change reaches every site's shared shapes with no edit to any site. Every new shared shape costs a framework
+A theme change reaches every page's shared shapes, a site's, an area's and a pack's, with no edit to any of them.
+A pack's views and the framework's areas look like the rest of the site they're in. And since a page is only
+controls given words and data, a page is data: a site can be built by choosing controls and filling in their words,
+by a person or by an agent (Louis, 2026-11-27: "that way when we automate website build in the future we are ready"). Every new shared shape costs a framework
 control first, before a page can use it. A site's own one-off look is its own to keep in line with the theme. A
 site's pages read as data: what is on a page is its words, and how it looks is the framework's.
 

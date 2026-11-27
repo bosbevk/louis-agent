@@ -1,0 +1,10 @@
+@* One labelled box for a number: the label over Blazor's own number box, and a quiet line of help under it. *@
+<label class="field">
+    <span class="field-label">@Label</span>
+    <InputNumber TValue="decimal?" class="field-box" Value="@Value" ValueChanged="ChangedAsync" ValueExpression="() => Value"
+                 step="@Step" min="@Min" disabled="@Disabled"/>
+    @if (Hint is not null)
+    {
+        <span class="field-hint">@Hint</span>
+    }
+</label>

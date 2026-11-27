@@ -1,4 +1,5 @@
 using LouisAgent.Web.Components.Editing;
+using LouisAgent.Web.Controls.Fields;
 
 namespace LouisAgent.Web.Tests.Components.Editing;
 

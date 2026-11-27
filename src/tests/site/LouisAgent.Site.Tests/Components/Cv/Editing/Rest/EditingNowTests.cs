@@ -1,6 +1,7 @@
 using LouisAgent.Site.Resumes;
 using LouisAgent.Site.Tests.Admin.Forms;
 using LouisAgent.Web.Components.Editing;
+using LouisAgent.Web.Controls.Fields;
 using CvRecord = LouisAgent.Site.Resumes.Resume;
 using TheCv = LouisAgent.Site.Content.Cv;
 
@@ -77,7 +78,9 @@ public class EditingNowTests
         });
     }
 
-    /// <summary>While the page is edited a panel's link leads nowhere, and its label words are tags to change.</summary>
+    /// <summary>
+    /// While the page is edited a panel's link leads nowhere, and its label words are tags to change.
+    /// </summary>
     [Test]
     public void WhileEditing_APanelsLinkLeadsNowhere_AndItsLabelWordsAreTags()
     {

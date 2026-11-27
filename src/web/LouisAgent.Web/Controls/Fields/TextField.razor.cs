@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Components;
 
-namespace LouisAgent.Web.Components.Editing;
+namespace LouisAgent.Web.Controls.Fields;
 
 /// <summary>
 /// One labelled box of a form a person fills in (F142): a line, or a box of several lines. It hands back what is
@@ -38,6 +38,37 @@ public partial class TextField
     /// <summary>What an empty box suggests.</summary>
     [Parameter]
     public string? Placeholder { get; set; }
+
+    /// <summary>What the box holds, which says how the browser treats it; plain text when not given.</summary>
+    [Parameter]
+    public TextKind Kind { get; set; } = TextKind.Text;
+
+    /// <summary>The box's type for its kind.</summary>
+    /// <remarks>A switch expression on the kind, one arm a case (ADR 0051).</remarks>
+    private string InputType => Kind switch
+    {
+        TextKind.Email => "email",
+        TextKind.Password => "password",
+        TextKind.Search => "search",
+        _ => "text"
+    };
+
+    /// <summary>What the browser may fill the box with, for its kind.</summary>
+    private string AutoComplete => Kind switch
+    {
+        TextKind.Email => "email",
+        TextKind.Password => "current-password",
+        TextKind.OneTimeCode => "one-time-code",
+        _ => "off"
+    };
+
+    /// <summary>The keyboard a phone shows for its kind; none for a plain one.</summary>
+    private string? InputMode => Kind switch
+    {
+        TextKind.Email => "email",
+        TextKind.OneTimeCode => "numeric",
+        _ => null
+    };
 
     /// <summary>
     /// A keystroke: handed back as typed. Tidying it here would take away the space just typed between two words.

@@ -12,7 +12,7 @@
 
 | Kind | Done | Open in the TODO |
 |---|---|---|
-| Features (`F`) | 173 | 74 |
+| Features (`F`) | 173 | 75 |
 | Fixes (`FX`) | 247 | 4 |
 | Cleanups (`CL`) | 49 | 25 |
 
@@ -25,6 +25,7 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | F171 | The bill checker (Louis, 2026-11-21; 2026-11-22: "this feature is next"): a phone app that reads a Western Cape municipal account from a photo or a PDF, checks every line against Cape Town's, Swartland's and Overstrand's own tariffs and drafts the dispute, free to download with one subscription; the product in its own private `bill-checker` repository on the framework's packages, the framework's parts here: F171.1 a photo or PDF reaches a tool (done 2026-11-24); F171.2 the bills pack reads and checks; F171.3 the dispute letter; F171.4 the identity and evals; F171.5 the account, consent and our own subscriptions part; F171.6 the phone app; F171.7 the stores; F171.8 the monthly report | Now, F171.2 on after F140 |
 | F43 | Accounts, tenants and durable sessions; its first child, durable sessions, after F171.1 and before F157 | Now, F43.1 done; accounts and tenants not yet planned |
 | F180 | A second model takes over when the first keeps failing | Later |
+| F181 | A usage unit of the site's own, its name and rate, the margin in it | Later, after F7 |
 | F7 | Cost you can see and stop: budgets set on an admin page; F7.1 the page, F7.2 warn and stop, F7.3 ask | Now, after F8 |
 | F41 | Drafts and approvals | Now, after F7 |
 | F42 | Safety and audit | Now, after F41 |

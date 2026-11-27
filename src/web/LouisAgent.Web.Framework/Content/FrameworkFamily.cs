@@ -48,6 +48,7 @@ public sealed record FrameworkFamily(
             new("LouisAgent.Acp", "Rider, with its tool discovery."),
             new("LouisAgent.Api", "Sessions and their stream, and a web app served."),
             new("LouisAgent.Api.Contracts", "The API's replies and bodies, as records."),
+            new("LouisAgent.Api.Budgets", "The budget routes a site's API maps, and what was spent."),
             new("LouisAgent.Mcp", "The tools over MCP, with no model."),
             new("LouisAgent.Accounts", "Sign-in, registration and a profile."),
             new("LouisAgent.Accounts.Contracts", "The accounts' records.")
@@ -62,6 +63,7 @@ public sealed record FrameworkFamily(
             new("LouisAgent.Web.Themes", "The themes, glass and flat."),
             new("LouisAgent.Web.Accounts", "The account pages."),
             new("LouisAgent.Web.Evals", "The admin's eval pages: the evals, a run and a conversation, read."),
+            new("LouisAgent.Web.Budgets", "The admin's budgets page, and a visitor's own use."),
             new("LouisAgent.Web.Docs", "The docs' parts, from links to the menu."),
             new("LouisAgent.Web.Places", "Every place on a page, its own address."),
             new("LouisAgent.Web.Framework", "These pages."),

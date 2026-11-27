@@ -1,5 +1,6 @@
 using LouisAgent.Web.Components.Editing;
 using LouisAgent.Web.Components.Editing.Inline;
+using LouisAgent.Web.Controls.Fields;
 using Microsoft.AspNetCore.Components;
 
 namespace LouisAgent.Web.Tests.Components.Editing.Inline;

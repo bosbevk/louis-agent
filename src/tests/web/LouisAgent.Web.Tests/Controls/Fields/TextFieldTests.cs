@@ -1,6 +1,7 @@
 using LouisAgent.Web.Components.Editing;
+using LouisAgent.Web.Controls.Fields;
 
-namespace LouisAgent.Web.Tests.Components.Editing;
+namespace LouisAgent.Web.Tests.Controls.Fields;
 
 /// <summary>
 /// F142: one labelled box of a form a person fills in: its label over it, a line or a box that grows, and what was

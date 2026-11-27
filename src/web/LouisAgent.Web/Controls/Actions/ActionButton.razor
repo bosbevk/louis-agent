@@ -1,0 +1,5 @@
+@* A button that does something, the theme's quiet button, its icon before its words. *@
+<button class="header-button" type="button" @onclick="OnClick" disabled="@Disabled">@if (Icon is not null)
+    {
+        <span class="ic i-@Icon" aria-hidden="true"></span>
+    }@Text</button>

@@ -1,0 +1,6 @@
+@use "web/tools/figures";
+
+/* One figure (F7.1): a big value over its small name, the theme's figures drawn once. */
+.figure { @include figures.figure; }
+.figure-value { @include figures.value; }
+.figure-name { @include figures.name; }
