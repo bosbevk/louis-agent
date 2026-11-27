@@ -24,6 +24,9 @@ public partial class ResetSession
     /// <summary>Whether a reset is running, so the press waits and says so.</summary>
     private bool _resetting;
 
+    /// <summary>What the press says: that it is resetting while it runs.</summary>
+    private string ButtonText => _resetting ? "Resetting…" : "Reset my session";
+
     /// <summary>Resets this browser; the page reloads at the end, so nothing is drawn after.</summary>
     private async Task ResetAsync()
     {

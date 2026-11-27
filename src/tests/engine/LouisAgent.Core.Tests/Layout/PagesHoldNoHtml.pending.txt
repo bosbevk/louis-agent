@@ -87,7 +87,6 @@ src/web/LouisAgent.Web.Evals/Components/Runs/RunRows.razor
 src/web/LouisAgent.Web.Evals/Pages/ConversationPage.razor
 src/web/LouisAgent.Web.Evals/Pages/EvalsPage.razor
 src/web/LouisAgent.Web.Evals/Pages/RunPage.razor
-src/web/LouisAgent.Web/Components/Admin/Reset/ResetSession.razor
 src/web/LouisAgent.Web/Components/Blocks/DrawnCard.razor
 src/web/LouisAgent.Web/Components/Blocks/FormCard.razor
 src/web/LouisAgent.Web/Components/Blocks/OfferBox.razor
@@ -127,7 +126,6 @@ src/web/LouisAgent.Web/Components/Editing/TagInput.razor
 src/web/LouisAgent.Web/Components/Graphs/DiagramFigure.razor
 src/web/LouisAgent.Web/Components/Graphs/GraphView.razor
 src/web/LouisAgent.Web/Components/Icons/LineIconView.razor
-src/web/LouisAgent.Web/Components/Imports/ImportCard.razor
 src/web/LouisAgent.Web/Components/Paper/PaperLink.razor
 src/web/LouisAgent.Web/Components/Paper/PaperSheet.razor
 src/web/LouisAgent.Web/Components/Paper/PrintableLink.razor

@@ -51,7 +51,8 @@ public class AdminHomeTests
     }
 
     /// <summary>The API's answers: every session is ended.</summary>
-    private static readonly StubHandler Handler = new(_ => new HttpResponseMessage(System.Net.HttpStatusCode.NoContent));
+    private static readonly StubHandler Handler =
+        new(_ => new HttpResponseMessage(System.Net.HttpStatusCode.NoContent));
 
     /// <summary>
     /// F153: the home draws Reset my session above the cards, and a press resets this browser: its saved session
@@ -69,16 +70,16 @@ public class AdminHomeTests
             .SetResult("""[{"sessionId":"guide-1","title":"t","turns":[]}]""");
 
         var (home, _) = Render(ctx, CardArea("overview", typeof(FirstCard)));
-        var reset = home.Find(".admin-reset");
-        string before = home.Find(".admin-reset button").TextContent.Trim();
-        await home.Find(".admin-reset button").ClickAsync(new());
+        var reset = home.Find("[data-part=admin-reset]");
+        string before = home.Find("[data-part=admin-reset] button").TextContent.Trim();
+        await home.Find("[data-part=admin-reset] button").ClickAsync(new());
 
         // The page reloads at the end, so after the press the button still says it is resetting.
         Assert.Multiple(() =>
         {
             Assert.That(reset.NextElementSibling!.ClassName, Is.EqualTo("admin-home-cards"));
             Assert.That(before, Is.EqualTo("Reset my session"));
-            Assert.That(home.Find(".admin-reset button").TextContent.Trim(), Is.EqualTo("Resetting…"));
+            Assert.That(home.Find("[data-part=admin-reset] button").TextContent.Trim(), Is.EqualTo("Resetting…"));
             Assert.That(Handler.Requests.Select(r => r.Url), Does.Contain("http://localhost/v1/sessions/guide-1"));
             Assert.That(forget.Invocations, Has.Count.EqualTo(1));
         });
