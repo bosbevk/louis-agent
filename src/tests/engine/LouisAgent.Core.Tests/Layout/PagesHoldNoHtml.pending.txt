@@ -41,7 +41,6 @@ src/web/LouisAgent.Web.Accounts/Components/AccountShell.razor
 src/web/LouisAgent.Web.Accounts/Components/LoginForm.razor
 src/web/LouisAgent.Web.Accounts/Components/Passkeys/PasskeyList.razor
 src/web/LouisAgent.Web.Accounts/Components/Passkeys/PasskeySignIn.razor
-src/web/LouisAgent.Web.Accounts/Components/PasswordField.razor
 src/web/LouisAgent.Web.Accounts/Components/Profile/ChangeEmail.razor
 src/web/LouisAgent.Web.Accounts/Components/Profile/ChangePassword.razor
 src/web/LouisAgent.Web.Accounts/Components/Profile/DeleteAccount.razor

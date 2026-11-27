@@ -30,6 +30,20 @@ textarea.field-box {
     color: var(--bs-secondary-color);
     font-size: 12px;
 }
+.field-password {
+    position: relative;
+    display: flex;
+}
+.field-password .field-box { padding-right: 44px; }
+.field-reveal {
+    position: absolute;
+    right: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
 .field-check {
     flex-direction: row;
     align-items: center;
