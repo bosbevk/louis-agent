@@ -31,14 +31,14 @@
 .new-chat:hover { transform: translateY(-2px); @include surface.cast(12px, 26px, -8px, .85); background-position: 100% 0; }
 .new-chat:active { transform: translateY(0) scale(.98); }
 .chat-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; min-height: 0; margin: 0 -4px; padding: 0 4px; }
-.chat-item { display: flex; align-items: center; border-radius: 10px; position: relative; transition: background .2s var(--web-ease); }
-.chat-item a { flex: 1; min-width: 0; padding: 9px 12px; color: var(--bs-body-color); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 14px; }
-.chat-item:hover { @include surface.tint(var(--web-overlay-rgb), .05); }
-.chat-item.active { @include surface.panel(); @include surface.raised(); }
-.chat-item.active::before { content: ""; position: absolute; left: 0; top: 9px; bottom: 9px; width: 3px; border-radius: 3px; @include surface.panel(var(--bs-primary)); }
-.chat-item.active a { color: var(--bs-emphasis-color); font-weight: 600; }
-.chat-item .icon { opacity: 0; transition: opacity .15s; color: var(--bs-secondary-color); }
-.chat-item:hover .icon { opacity: 1; }
+.item-row { display: flex; align-items: center; border-radius: 10px; position: relative; transition: background .2s var(--web-ease); }
+.item-row a { flex: 1; min-width: 0; padding: 9px 12px; color: var(--bs-body-color); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 14px; }
+.item-row:hover { @include surface.tint(var(--web-overlay-rgb), .05); }
+.item-row.active { @include surface.panel(); @include surface.raised(); }
+.item-row.active::before { content: ""; position: absolute; left: 0; top: 9px; bottom: 9px; width: 3px; border-radius: 3px; @include surface.panel(var(--bs-primary)); }
+.item-row.active a { color: var(--bs-emphasis-color); font-weight: 600; }
+.item-row .icon { opacity: 0; transition: opacity .15s; color: var(--bs-secondary-color); }
+.item-row:hover .icon { opacity: 1; }
 .sidebar-settings { color: var(--web-settings-text); font-size: 13px; }
 .sidebar-settings summary { cursor: pointer; color: var(--web-soft-text); list-style: none; padding: 4px 8px; border-radius: 8px; }
 .sidebar-settings summary::before { content: "⚙  "; }

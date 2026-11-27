@@ -46,7 +46,7 @@ public class ChatSidebarTests
         var cut = Render(ctx, parameters => parameters.Add(sidebar => sidebar.ChatPath, "talk"));
 
         Assert.That(cut.Find(".side-archive").TextContent, Does.Contain("Old one"));
-        Assert.That(cut.FindAll(".chat-list > .chat-item a").Select(link => link.GetAttribute("href")),
+        Assert.That(cut.FindAll(".chat-list > .item-row a").Select(link => link.GetAttribute("href")),
             Is.EqualTo(new[] { "talk/fav", "talk/now" }));
     }
 
@@ -85,8 +85,8 @@ public class ChatSidebarTests
     {
         ctx.JSInterop.Mode = JSRuntimeMode.Loose;
         ctx.Services.AddSingleton(new ChatText());
-        var api = new AgentApi(new HttpClient(new StubHandler(FixtureApi.Answer)) { BaseAddress = new Uri("http://localhost/") },
-            new ChatSettings());
+        var client = new HttpClient(new StubHandler(FixtureApi.Answer)) { BaseAddress = new Uri("http://localhost/") };
+        var api = new AgentApi(client, new ChatSettings());
         ctx.Services.AddSingleton(new CurrencyState(api, ctx.JSInterop.JSRuntime));
         return ctx.Render<ChatSidebar>(parameters =>
         {

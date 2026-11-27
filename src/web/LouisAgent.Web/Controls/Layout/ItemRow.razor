@@ -1,0 +1,9 @@
+@* One row of a list in a sidebar: its link, or what stands instead of it, and its actions beside it. *@
+<div class="item-row @(Active ? "active" : "")">
+    @if (Href is not null)
+    {
+        <a href="@Href" title="@Text">@Text</a>
+    }
+    @ChildContent
+    @Actions
+</div>

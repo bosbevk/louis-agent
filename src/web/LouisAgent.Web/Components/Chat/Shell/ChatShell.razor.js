@@ -143,7 +143,7 @@ const resetWidth = (e) => { if (e.target.closest?.(".resizer")) setWidth(default
 
 // On a phone the sidebar is an offcanvas: close it once a chat is picked or a new one started.
 const closeOffcanvas = (e) => {
-    if (!e.target.closest?.(".chat-item a, .new-chat")) return;
+    if (!e.target.closest?.(".item-row a, .new-chat")) return;
     const sidebar = document.getElementById("sidebar");
     if (sidebar && window.bootstrap) window.bootstrap.Offcanvas.getInstance(sidebar)?.hide();
 };

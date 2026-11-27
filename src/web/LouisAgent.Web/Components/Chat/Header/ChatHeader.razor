@@ -12,8 +12,8 @@
         }
         else if (Renaming == Chat.SessionId && RenameInHeader)
         {
-            <input id="rename-input" class="rename-input" value="@RenameDraft" @oninput='e => RenameDraftChanged.InvokeAsync(e.Value?.ToString() ?? "")'
-                   @onkeydown="e => OnRenameKey.InvokeAsync((e, Chat))" @onblur="() => OnRenameBlur.InvokeAsync(Chat)" aria-label="@Text.NewName" />
+            <RenameBox Id="rename-input" Label="@Text.NewName" Value="@RenameDraft" ValueChanged="RenameDraftChanged"
+                       OnKeyDown="key => OnRenameKey.InvokeAsync((key, Chat))" OnLeave="() => OnRenameBlur.InvokeAsync(Chat)"/>
         }
         else
         {

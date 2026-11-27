@@ -64,9 +64,9 @@
 .side-link:hover .ic { color: var(--bs-primary); }
 .sidebar-label { padding-top: 14px; }
 .sidebar-label-row .icon { width: 24px; height: 24px; display: grid; place-items: center; padding: 0; font-size: 16px; color: var(--bs-secondary-color); }
-.chat-item .item-menu { opacity: 0; width: 30px; height: 30px; display: grid; place-items: center; padding: 0; color: var(--bs-secondary-color); }
-.chat-item:hover .item-menu, .chat-item.active .item-menu, .item-menu[aria-expanded="true"] { opacity: 1; }
-.chat-item .item-menu:hover { @include surface.tint(var(--web-overlay-rgb), .08); color: var(--bs-emphasis-color); }
+.item-row .item-menu { opacity: 0; width: 30px; height: 30px; display: grid; place-items: center; padding: 0; color: var(--bs-secondary-color); }
+.item-row:hover .item-menu, .item-row.active .item-menu, .item-menu[aria-expanded="true"] { opacity: 1; }
+.item-row .item-menu:hover { @include surface.tint(var(--web-overlay-rgb), .08); color: var(--bs-emphasis-color); }
 /* The chat menus (Bootstrap dropdowns), in the theme. */
 .sidebar .dropdown-menu { --bs-dropdown-bg: var(--web-menu-bg); --bs-dropdown-border-color: var(--bs-border-color); --bs-dropdown-link-color: var(--bs-body-color); --bs-dropdown-link-hover-bg: rgba(var(--web-overlay-rgb), .07); --bs-dropdown-link-hover-color: var(--bs-emphasis-color); --bs-dropdown-link-active-bg: rgba(var(--bs-primary-rgb), .2); --bs-dropdown-divider-bg: var(--bs-border-color); border-radius: 14px; padding: 6px; @include surface.cast(18px, 40px, -12px, .7, var(--bs-black-rgb)); font-size: 14px; min-width: 210px; }
 .dropdown-item { display: flex; align-items: center; gap: 10px; border-radius: 8px; padding: 7px 10px; }

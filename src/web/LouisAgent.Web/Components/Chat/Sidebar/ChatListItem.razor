@@ -1,16 +1,20 @@
-@* One chat in the sidebar: its link (or the rename field), and its menu. *@
-<div class="chat-item @(Active ? "active" : "")">
-    @if (Renaming)
-    {
-        <input id="rename-input" class="rename-input" value="@RenameDraft" @oninput='e => RenameDraftChanged.InvokeAsync(e.Value?.ToString() ?? "")'
-               @onkeydown="e => OnRenameKey.InvokeAsync((e, Chat))" @onblur="() => OnRenameBlur.InvokeAsync(Chat)" aria-label="@Text.NewName" />
-    }
-    else
-    {
-        <a href="@($"{ChatPath}/{Chat.SessionId}")" title="@Chat.Title">@Chat.Title</a>
-        <Dropdown Kind="ToggleKind.Dots" Label="@string.Format(Text.MoreFor, Chat.Title)" End="true" Fixed="true">
-            <ChatMenu Chat="Chat" InHeader="false" OnFavourite="OnFavourite" OnRename="OnRename" OnArchive="OnArchive"
-                      OnDelete="OnDelete" OnComingSoon="OnComingSoon"/>
-        </Dropdown>
-    }
-</div>
+@* One chat in the sidebar: its link (or the rename box), and its menu. Drawn with the framework's controls
+   (ADR 0125). *@
+@if (Renaming)
+{
+    <ItemRow Active="Active">
+        <RenameBox Id="rename-input" Label="@Text.NewName" Value="@RenameDraft" ValueChanged="RenameDraftChanged"
+                   OnKeyDown="key => OnRenameKey.InvokeAsync((key, Chat))" OnLeave="() => OnRenameBlur.InvokeAsync(Chat)"/>
+    </ItemRow>
+}
+else
+{
+    <ItemRow Href="@($"{ChatPath}/{Chat.SessionId}")" Text="@Chat.Title" Active="Active">
+        <Actions>
+            <Dropdown Kind="ToggleKind.Dots" Label="@string.Format(Text.MoreFor, Chat.Title)" End="true" Fixed="true">
+                <ChatMenu Chat="Chat" InHeader="false" OnFavourite="OnFavourite" OnRename="OnRename"
+                          OnArchive="OnArchive" OnDelete="OnDelete" OnComingSoon="OnComingSoon"/>
+            </Dropdown>
+        </Actions>
+    </ItemRow>
+}
