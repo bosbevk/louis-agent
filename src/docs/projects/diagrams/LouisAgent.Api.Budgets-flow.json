@@ -1,23 +1,29 @@
 {
   "kind": "flow",
   "type": "activity",
-  "title": "LouisAgent.Api.Budgets: a save, step by step",
-  "caption": "A budget takes its id's place: added when the place was empty, changed when it held an older budget, never kept twice.",
+  "title": "LouisAgent.Api.Budgets: a put, step by step",
+  "caption": "Every reason to refuse a budget is asked before it's kept, each answered with a 400 in words; then the store keeps it under its id and the answer is 204.",
   "flow": {
     "direction": "down",
     "nodes": [
-      { "id": "save", "label": "SaveAsync(budget)", "icon": "user", "tone": "blue", "shape": "terminal" },
-      { "id": "kept", "label": "A budget kept\nunder its id?", "icon": "branch", "tone": "green", "shape": "decision" },
-      { "id": "add", "label": "Added", "icon": "box", "tone": "violet" },
-      { "id": "change", "label": "Changed to\nthe new budget", "icon": "box", "tone": "violet" },
-      { "id": "done", "label": "Listed by id", "icon": "stack", "tone": "blue", "shape": "terminal" }
+      { "id": "put", "label": "PUT /v1/admin/budgets/{id}", "icon": "user", "tone": "blue", "shape": "terminal" },
+      { "id": "read", "label": "A budget,\nread strictly?", "icon": "branch", "tone": "green", "shape": "decision" },
+      { "id": "address", "label": "Its id the\naddress's?", "icon": "branch", "tone": "green", "shape": "decision" },
+      { "id": "problems", "label": "FindProblems()\nnames none?", "icon": "branch", "tone": "green", "shape": "decision" },
+      { "id": "salt", "label": "For each visitor:\na VISITOR_SALT?", "icon": "branch", "tone": "green", "shape": "decision" },
+      { "id": "refused", "label": "400, in words", "icon": "shield", "tone": "red", "shape": "terminal" },
+      { "id": "kept", "label": "Kept by its id\n204", "icon": "stack", "tone": "violet", "shape": "terminal" }
     ],
     "edges": [
-      { "from": "save", "to": "kept" },
-      { "from": "kept", "to": "add", "word": "no" },
-      { "from": "kept", "to": "change", "word": "yes" },
-      { "from": "add", "to": "done" },
-      { "from": "change", "to": "done" }
+      { "from": "put", "to": "read" },
+      { "from": "read", "to": "address", "word": "yes" },
+      { "from": "address", "to": "problems", "word": "yes" },
+      { "from": "problems", "to": "salt", "word": "yes" },
+      { "from": "salt", "to": "kept", "word": "yes" },
+      { "from": "read", "to": "refused", "word": "no" },
+      { "from": "address", "to": "refused", "word": "no" },
+      { "from": "problems", "to": "refused", "word": "no" },
+      { "from": "salt", "to": "refused", "word": "no" }
     ]
   }
 }

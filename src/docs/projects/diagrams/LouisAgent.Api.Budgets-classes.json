@@ -5,6 +5,18 @@
   "classes": {
     "types": [
       {
+        "id": "startup",
+        "name": "BudgetsStartup",
+        "kind": "static",
+        "members": [ "AddLouisAgentBudgets(builder, host)", "MapLouisAgentBudgets(v1, adminKey)" ]
+      },
+      {
+        "id": "handlers",
+        "name": "BudgetHandlers",
+        "kind": "class",
+        "members": [ "ListAsync()", "PutAsync(id, body)", "DeleteAsync(id)" ]
+      },
+      {
         "id": "store",
         "name": "IBudgetStore",
         "kind": "interface",
@@ -66,6 +78,10 @@
       }
     ],
     "relations": [
+      { "from": "startup", "to": "handlers", "kind": "creates" },
+      { "from": "startup", "to": "store", "kind": "creates" },
+      { "from": "handlers", "to": "store", "kind": "uses" },
+      { "from": "handlers", "to": "use", "kind": "uses" },
       { "from": "memory", "to": "store", "kind": "implements" },
       { "from": "mongo", "to": "store", "kind": "implements" },
       { "from": "mongo", "to": "document", "kind": "holds" },

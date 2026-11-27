@@ -183,7 +183,9 @@ a new one opens.
 Beside memory, every session is written to a store, so a restart doesn't end it. The store is one seam,
 `ISessionStore`, with two implementations: `InMemorySessionStore`, for tests and a developer's machine, and
 `MongoSessionStore`, for a site. `SESSION_STORE` picks one when the host starts, and a store the host registers itself
-wins. A session is written as it opens, as how it opened (`StoredSession`): the request it was asked with, when, the
+wins. With `mongo`, the database `SESSION_STORE_URL` names is a service of its own, `IMongoDatabase`, and the session
+store is built on it, so whatever else the host keeps there, such as its budgets, uses the same client and setting.
+A session is written as it opens, as how it opened (`StoredSession`): the request it was asked with, when, the
 system prompt it opened with, and the identity the open door admitted it as, for a visitor's chat. Then each finished
 turn is appended (`StoredTurn`): its number, when, the messages it added to the history, the text attachments it
 brought, and a fingerprint of the tools it was sent with (`ToolsFingerprint`, each tool's name, description and schema,

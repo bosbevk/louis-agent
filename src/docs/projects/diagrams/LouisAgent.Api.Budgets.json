@@ -10,8 +10,8 @@
             "id": "top",
             "icon": "stack",
             "title": "LouisAgent.Api.Budgets",
-            "code": "IBudgetStore",
-            "text": "Where a host keeps the budgets its admin sets.",
+            "code": "AddLouisAgentBudgets, MapLouisAgentBudgets",
+            "text": "The budgets an admin sets, kept, added up and served over the site's API.",
             "look": "highlight"
           }
         ]
@@ -45,6 +45,13 @@
             "title": "What was spent",
             "code": "BudgetUse",
             "text": "Today and the month, by everyone, the visitors, the busiest visitor."
+          },
+          {
+            "id": "routes",
+            "icon": "server",
+            "title": "The routes",
+            "code": "BudgetHandlers",
+            "text": "List, put and delete behind the admin key; every refusal in words."
           }
         ]
       }
@@ -53,7 +60,8 @@
       { "from": "top", "to": "seam" },
       { "from": "top", "to": "memory" },
       { "from": "top", "to": "mongo" },
-      { "from": "top", "to": "use" }
+      { "from": "top", "to": "use" },
+      { "from": "top", "to": "routes" }
     ]
   }
 }

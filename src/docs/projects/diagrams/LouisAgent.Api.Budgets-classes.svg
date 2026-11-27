@@ -1,4 +1,4 @@
-<svg viewBox="-24 -24 1244 873" width="1244" height="873" role="img" aria-label="LouisAgent.Api.Budgets: the classes" xmlns="http://www.w3.org/2000/svg">
+<svg viewBox="-24 -24 1625 1265" width="1625" height="1265" role="img" aria-label="LouisAgent.Api.Budgets: the classes" xmlns="http://www.w3.org/2000/svg">
   <title>LouisAgent.Api.Budgets: the classes</title>
   <style>svg {
   --ground: #ffffff; --line: #d9dce0; --text: #15171a; --quiet: #5f656d; --chip: #eceef1; --accent: #3b6fc4; --blue-fill: #e3ecfa; --blue-line: #3b78e7; --blue-ink: #1d4ea6; --green-fill: #e2f3e7; --green-line: #2fa354; --green-ink: #17703a; --violet-fill: #e2dfff; --violet-line: #6b4dff; --violet-ink: #3a22c4; --teal-fill: #def2ef; --teal-line: #22a596; --teal-ink: #116f64; --red-fill: #f9e1e6; --red-line: #e2456c; --red-ink: #a51d42; --amber-fill: #fbeedd; --amber-line: #ef9a2d; --amber-ink: #a35d0c;
@@ -204,111 +204,140 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <stop class="mrq-glass-1" offset="1" />
     </linearGradient>
   </defs>
-  <rect class="ground" x="-24" y="-24" width="1244" height="873" rx="14" />
+  <rect class="ground" x="-24" y="-24" width="1625" height="1265" rx="14" />
   <g class="drawing" transform="translate(0 0)">
-    <path class="mrq-light" d="M-24 74a622 190 0 1 0 1244 0a622 190 0 1 0 -1244 0Z" />
+    <path class="mrq-light" d="M-24 74a812.5 190 0 1 0 1625 0a812.5 190 0 1 0 -1625 0Z" />
     <text class="mrq-title" x="16" y="14" text-anchor="start">LouisAgent.Api.Budgets: the classes</text>
-    <text class="pic-group" x="1180" y="14" text-anchor="end">Class diagram</text>
-    <rect class="mrq-rule" x="0" y="26" width="1196" height="1" rx="0" />
+    <text class="pic-group" x="1561" y="14" text-anchor="end">Class diagram</text>
+    <rect class="mrq-rule" x="0" y="26" width="1577" height="1" rx="0" />
     <g class="cls-drawing" transform="translate(0 44)">
-      <path class="cls-line uses" d="M343 516L463 516" marker-end="url(#open)" />
-      <path class="cls-line creates" d="M771 306L867 306" marker-end="url(#arrow-blue)" />
-      <path class="pic-march" d="M771 306L867 306" />
-      <path class="cls-line implements" d="M343 96L463 96" marker-end="url(#triangle-violet)" />
-      <path class="cls-line implements" d="M343 306L415 306Q439 306 439 282L439 126Q439 114 451 114L463 114" marker-end="url(#triangle-violet)" />
-      <path class="cls-line holds" d="M343 306L463 306" marker-start="url(#diamond-violet)" marker-end="url(#arrow-violet)" />
-      <path class="pic-march" d="M343 306L463 306" />
-      <path class="cls-line holds" d="M771 96L819 96Q843 96 843 120L843 276Q843 288 855 288L867 288" marker-start="url(#diamond-violet)" marker-end="url(#arrow-violet)" />
-      <path class="pic-march" d="M771 96L819 96Q843 96 843 120L843 276Q843 288 855 288L867 288" />
-      <rect class="pic-pill cls-chip implements" x="352" y="87" width="78" height="18" rx="9" />
-      <text class="pic-pill-word cls-word" x="391" y="99" text-anchor="middle">implements</text>
-      <rect class="pic-pill cls-chip holds" x="369.5" y="297" width="43" height="18" rx="9" />
-      <text class="pic-pill-word cls-word" x="391" y="309" text-anchor="middle">holds</text>
-      <rect class="pic-pill cls-chip creates" x="778.5" y="297" width="57" height="18" rx="9" />
-      <text class="pic-pill-word cls-word" x="807" y="309" text-anchor="middle">creates</text>
-      <rect class="pic-pill cls-chip uses" x="373" y="507" width="36" height="18" rx="9" />
-      <text class="pic-pill-word cls-word quiet" x="391" y="519" text-anchor="middle">uses</text>
-      <rect class="pic-pill cls-chip holds" x="789" y="87" width="43" height="18" rx="9" />
-      <text class="pic-pill-word cls-word" x="810.5" y="99" text-anchor="middle">holds</text>
-      <rect class="cls-cover" x="0" y="48" width="343" height="96" rx="14" />
-      <rect class="mrq-glass" x="0" y="48" width="343" height="96" rx="14" />
-      <rect class="cls-badge tone-green" x="14" y="66" width="28" height="28" rx="9" />
-      <text class="cls-mark" x="28" y="84.5" text-anchor="middle">C</text>
-      <text class="pic-name" x="52" y="76" text-anchor="start">InMemoryBudgetStore</text>
-      <text class="pic-note" x="52" y="92" text-anchor="start">class</text>
-      <path class="cls-divide" d="M14 112H329" />
-      <text class="cls-member" x="14" y="130" text-anchor="start">ConcurrentDictionary&lt;string, Budget&gt; _budgets</text>
-      <rect class="cls-cover" x="0" y="258" width="343" height="96" rx="14" />
-      <rect class="mrq-glass" x="0" y="258" width="343" height="96" rx="14" />
-      <rect class="cls-badge tone-green" x="14" y="276" width="28" height="28" rx="9" />
-      <text class="cls-mark" x="28" y="294.5" text-anchor="middle">C</text>
-      <text class="pic-name" x="52" y="286" text-anchor="start">MongoBudgetStore</text>
-      <text class="pic-note" x="52" y="302" text-anchor="start">class</text>
-      <path class="cls-divide" d="M14 322H329" />
-      <text class="cls-member" x="14" y="340" text-anchor="start">IMongoCollection&lt;BudgetDocument&gt; _budgets</text>
-      <rect class="cls-cover" x="0" y="461" width="343" height="110" rx="14" />
-      <rect class="mrq-glass" x="0" y="461" width="343" height="110" rx="14" />
-      <rect class="cls-badge tone-green" x="14" y="479" width="28" height="28" rx="9" />
-      <text class="cls-mark" x="28" y="497.5" text-anchor="middle">S</text>
-      <text class="pic-name" x="52" y="489" text-anchor="start">BudgetUse</text>
-      <text class="pic-note" x="52" y="505" text-anchor="start">static</text>
-      <path class="cls-divide" d="M14 525H329" />
-      <text class="cls-member" x="14" y="543" text-anchor="start">static BudgetUseReply Of(DateOnly today,</text>
-      <text class="cls-member" x="14" y="557" text-anchor="start">  IReadOnlyList&lt;UsageRecord&gt; ledger)</text>
-      <rect class="cls-cover" x="463" y="34" width="308" height="124" rx="14" />
-      <rect class="mrq-glass" x="463" y="34" width="308" height="124" rx="14" />
-      <rect class="mrq-edge" x="487" y="33.5" width="260" height="1.6" rx="0" />
-      <rect class="cls-badge tone-teal" x="477" y="52" width="28" height="28" rx="9" />
-      <text class="cls-mark" x="491" y="70.5" text-anchor="middle">I</text>
-      <text class="pic-name" x="515" y="62" text-anchor="start">IBudgetStore</text>
-      <text class="pic-note" x="515" y="78" text-anchor="start">interface</text>
-      <path class="cls-divide" d="M477 98H757" />
-      <text class="cls-member" x="477" y="116" text-anchor="start">Task&lt;IReadOnlyList&lt;Budget&gt;&gt; ListAsync()</text>
-      <text class="cls-member" x="477" y="130" text-anchor="start">Task SaveAsync(Budget budget)</text>
-      <text class="cls-member" x="477" y="144" text-anchor="start">Task DeleteAsync(string id)</text>
-      <rect class="cls-cover" x="463" y="230" width="308" height="152" rx="14" />
-      <rect class="mrq-glass" x="463" y="230" width="308" height="152" rx="14" />
-      <rect class="mrq-edge" x="487" y="229.5" width="260" height="1.6" rx="0" />
-      <rect class="cls-badge tone-teal" x="477" y="248" width="28" height="28" rx="9" />
-      <text class="cls-mark" x="491" y="266.5" text-anchor="middle">R</text>
-      <text class="pic-name" x="515" y="258" text-anchor="start">BudgetDocument</text>
-      <text class="pic-note" x="515" y="274" text-anchor="start">record</text>
-      <path class="cls-divide" d="M477 294H757" />
-      <text class="cls-member" x="477" y="312" text-anchor="start">string Id, For, Scope, Action</text>
-      <text class="cls-member" x="477" y="326" text-anchor="start">decimal LimitUsd</text>
-      <text class="cls-member" x="477" y="340" text-anchor="start">List&lt;decimal&gt; WarnAt</text>
-      <text class="cls-member" x="477" y="354" text-anchor="start">static BudgetDocument Of(Budget budget)</text>
-      <text class="cls-member" x="477" y="368" text-anchor="start">Budget ToBudget()</text>
-      <rect class="cls-cover" x="463" y="454" width="308" height="124" rx="14" />
-      <rect class="mrq-glass" x="463" y="454" width="308" height="124" rx="14" />
-      <rect class="mrq-edge" x="487" y="453.5" width="260" height="1.6" rx="0" />
-      <rect class="cls-badge tone-teal" x="477" y="472" width="28" height="28" rx="9" />
-      <text class="cls-mark" x="491" y="490.5" text-anchor="middle">R</text>
-      <text class="pic-name" x="515" y="482" text-anchor="start">UsagePeriod</text>
-      <text class="pic-note" x="515" y="498" text-anchor="start">record, LouisAgent.Core</text>
-      <path class="cls-divide" d="M477 518H757" />
-      <text class="cls-member" x="477" y="536" text-anchor="start">static UsagePeriod DayOf(DateOnly day)</text>
-      <text class="cls-member" x="477" y="550" text-anchor="start">static UsagePeriod MonthOf(DateOnly day)</text>
-      <text class="cls-member" x="477" y="564" text-anchor="start">bool Holds(DateTimeOffset at)</text>
-      <rect class="cls-cover" x="867" y="210" width="329" height="192" rx="14" />
-      <rect class="mrq-glass" x="867" y="210" width="329" height="192" rx="14" />
-      <rect class="mrq-edge" x="891" y="209.5" width="281" height="1.6" rx="0" />
-      <rect class="cls-badge tone-teal" x="881" y="234" width="28" height="28" rx="9" />
-      <text class="cls-mark" x="895" y="252.5" text-anchor="middle">R</text>
-      <text class="pic-name" x="919" y="238" text-anchor="start">Budget</text>
-      <text class="pic-note" x="919" y="254" text-anchor="start">record,</text>
-      <text class="pic-note" x="919" y="266" text-anchor="start">LouisAgent.Api.Contracts</text>
-      <path class="cls-divide" d="M881 286H1182" />
-      <text class="cls-member" x="881" y="304" text-anchor="start">string Id</text>
-      <text class="cls-member" x="881" y="318" text-anchor="start">BudgetFor For</text>
-      <text class="cls-member" x="881" y="332" text-anchor="start">BudgetScope Scope</text>
-      <text class="cls-member" x="881" y="346" text-anchor="start">decimal LimitUsd</text>
-      <text class="cls-member" x="881" y="360" text-anchor="start">IReadOnlyList&lt;decimal&gt; WarnAt</text>
-      <text class="cls-member" x="881" y="374" text-anchor="start">BudgetAction Action</text>
-      <text class="cls-member" x="881" y="388" text-anchor="start">IReadOnlyList&lt;BudgetProblem&gt; FindProblems()</text>
+      <path class="cls-line uses" d="M764 96L812 96Q836 96 836 120L836 468Q836 480 848 480L860 480" marker-end="url(#open)" />
+      <path class="cls-line uses" d="M764 96L860 96" marker-end="url(#open)" />
+      <path class="cls-line uses" d="M1168 96L1248 96" marker-end="url(#open)" />
+      <path class="cls-line creates" d="M343 306L415 306Q439 306 439 282L439 108Q439 96 451 96L463 96" marker-end="url(#arrow-blue)" />
+      <path class="pic-march" d="M343 306L415 306Q439 306 439 282L439 108Q439 96 451 96L463 96" />
+      <path class="cls-line creates" d="M343 306L415 306Q439 306 439 330L439 486Q439 498 451 498L463 498L764 498L860 498" marker-end="url(#arrow-blue)" />
+      <path class="pic-march" d="M343 306L415 306Q439 306 439 330L439 486Q439 498 451 498L463 498L764 498L860 498" />
+      <path class="cls-line creates" d="M764 936L812 936Q836 936 836 912L836 747Q836 735 848 735L860 735L1168 735L1248 735" marker-end="url(#arrow-blue)" />
+      <path class="pic-march" d="M764 936L812 936Q836 936 836 912L836 747Q836 735 848 735L860 735L1168 735L1248 735" />
+      <path class="cls-line implements" d="M343 516L463 516L764 516L860 516" marker-end="url(#triangle-violet)" />
+      <path class="cls-line implements" d="M343 726L415 726Q439 726 439 702L439 546Q439 534 451 534L463 534L764 534L860 534" marker-end="url(#triangle-violet)" />
+      <path class="cls-line holds" d="M343 726L415 726Q439 726 439 750L439 924Q439 936 451 936L463 936" marker-start="url(#diamond-violet)" marker-end="url(#arrow-violet)" />
+      <path class="pic-march" d="M343 726L415 726Q439 726 439 750L439 924Q439 936 451 936L463 936" />
+      <path class="cls-line holds" d="M1168 516L1200 516Q1224 516 1224 540L1224 705Q1224 717 1236 717L1248 717" marker-start="url(#diamond-violet)" marker-end="url(#arrow-violet)" />
+      <path class="pic-march" d="M1168 516L1200 516Q1224 516 1224 540L1224 705Q1224 717 1236 717L1248 717" />
+      <rect class="pic-pill cls-chip creates" x="362.5" y="297" width="57" height="18" rx="9" />
+      <text class="pic-pill-word cls-word" x="391" y="309" text-anchor="middle">creates</text>
+      <rect class="pic-pill cls-chip uses" x="782" y="87" width="36" height="18" rx="9" />
+      <text class="pic-pill-word cls-word quiet" x="800" y="99" text-anchor="middle">uses</text>
+      <rect class="pic-pill cls-chip implements" x="352" y="507" width="78" height="18" rx="9" />
+      <text class="pic-pill-word cls-word" x="391" y="519" text-anchor="middle">implements</text>
+      <rect class="pic-pill cls-chip holds" x="369.5" y="717" width="43" height="18" rx="9" />
+      <text class="pic-pill-word cls-word" x="391" y="729" text-anchor="middle">holds</text>
+      <rect class="pic-pill cls-chip creates" x="771.5" y="927" width="57" height="18" rx="9" />
+      <text class="pic-pill-word cls-word" x="800" y="939" text-anchor="middle">creates</text>
+      <rect class="pic-pill cls-chip uses" x="1178" y="87" width="36" height="18" rx="9" />
+      <text class="pic-pill-word cls-word quiet" x="1196" y="99" text-anchor="middle">uses</text>
+      <rect class="pic-pill cls-chip holds" x="1186" y="507" width="43" height="18" rx="9" />
+      <text class="pic-pill-word cls-word" x="1207.5" y="519" text-anchor="middle">holds</text>
+      <rect class="cls-cover" x="0" y="251" width="343" height="110" rx="14" />
+      <rect class="mrq-glass" x="0" y="251" width="343" height="110" rx="14" />
+      <rect class="cls-badge tone-green" x="14" y="269" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="28" y="287.5" text-anchor="middle">S</text>
+      <text class="pic-name" x="52" y="279" text-anchor="start">BudgetsStartup</text>
+      <text class="pic-note" x="52" y="295" text-anchor="start">static</text>
+      <path class="cls-divide" d="M14 315H329" />
+      <text class="cls-member" x="14" y="333" text-anchor="start">AddLouisAgentBudgets(builder, host)</text>
+      <text class="cls-member" x="14" y="347" text-anchor="start">MapLouisAgentBudgets(v1, adminKey)</text>
+      <rect class="cls-cover" x="0" y="468" width="343" height="96" rx="14" />
+      <rect class="mrq-glass" x="0" y="468" width="343" height="96" rx="14" />
+      <rect class="cls-badge tone-green" x="14" y="486" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="28" y="504.5" text-anchor="middle">C</text>
+      <text class="pic-name" x="52" y="496" text-anchor="start">InMemoryBudgetStore</text>
+      <text class="pic-note" x="52" y="512" text-anchor="start">class</text>
+      <path class="cls-divide" d="M14 532H329" />
+      <text class="cls-member" x="14" y="550" text-anchor="start">ConcurrentDictionary&lt;string, Budget&gt; _budgets</text>
+      <rect class="cls-cover" x="0" y="678" width="343" height="96" rx="14" />
+      <rect class="mrq-glass" x="0" y="678" width="343" height="96" rx="14" />
+      <rect class="cls-badge tone-green" x="14" y="696" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="28" y="714.5" text-anchor="middle">C</text>
+      <text class="pic-name" x="52" y="706" text-anchor="start">MongoBudgetStore</text>
+      <text class="pic-note" x="52" y="722" text-anchor="start">class</text>
+      <path class="cls-divide" d="M14 742H329" />
+      <text class="cls-member" x="14" y="760" text-anchor="start">IMongoCollection&lt;BudgetDocument&gt; _budgets</text>
+      <rect class="cls-cover" x="463" y="34" width="301" height="124" rx="14" />
+      <rect class="mrq-glass" x="463" y="34" width="301" height="124" rx="14" />
+      <rect class="cls-badge tone-green" x="477" y="52" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="491" y="70.5" text-anchor="middle">C</text>
+      <text class="pic-name" x="515" y="62" text-anchor="start">BudgetHandlers</text>
+      <text class="pic-note" x="515" y="78" text-anchor="start">class</text>
+      <path class="cls-divide" d="M477 98H750" />
+      <text class="cls-member" x="477" y="116" text-anchor="start">ListAsync()</text>
+      <text class="cls-member" x="477" y="130" text-anchor="start">PutAsync(id, body)</text>
+      <text class="cls-member" x="477" y="144" text-anchor="start">DeleteAsync(id)</text>
+      <rect class="cls-cover" x="463" y="860" width="301" height="152" rx="14" />
+      <rect class="mrq-glass" x="463" y="860" width="301" height="152" rx="14" />
+      <rect class="mrq-edge" x="487" y="859.5" width="253" height="1.6" rx="0" />
+      <rect class="cls-badge tone-teal" x="477" y="878" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="491" y="896.5" text-anchor="middle">R</text>
+      <text class="pic-name" x="515" y="888" text-anchor="start">BudgetDocument</text>
+      <text class="pic-note" x="515" y="904" text-anchor="start">record</text>
+      <path class="cls-divide" d="M477 924H750" />
+      <text class="cls-member" x="477" y="942" text-anchor="start">string Id, For, Scope, Action</text>
+      <text class="cls-member" x="477" y="956" text-anchor="start">decimal LimitUsd</text>
+      <text class="cls-member" x="477" y="970" text-anchor="start">List&lt;decimal&gt; WarnAt</text>
+      <text class="cls-member" x="477" y="984" text-anchor="start">static BudgetDocument Of(Budget budget)</text>
+      <text class="cls-member" x="477" y="998" text-anchor="start">Budget ToBudget()</text>
+      <rect class="cls-cover" x="860" y="41" width="308" height="110" rx="14" />
+      <rect class="mrq-glass" x="860" y="41" width="308" height="110" rx="14" />
+      <rect class="cls-badge tone-green" x="874" y="59" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="888" y="77.5" text-anchor="middle">S</text>
+      <text class="pic-name" x="912" y="69" text-anchor="start">BudgetUse</text>
+      <text class="pic-note" x="912" y="85" text-anchor="start">static</text>
+      <path class="cls-divide" d="M874 105H1154" />
+      <text class="cls-member" x="874" y="123" text-anchor="start">static BudgetUseReply Of(DateOnly today,</text>
+      <text class="cls-member" x="874" y="137" text-anchor="start">  IReadOnlyList&lt;UsageRecord&gt; ledger)</text>
+      <rect class="cls-cover" x="860" y="454" width="308" height="124" rx="14" />
+      <rect class="mrq-glass" x="860" y="454" width="308" height="124" rx="14" />
+      <rect class="mrq-edge" x="884" y="453.5" width="260" height="1.6" rx="0" />
+      <rect class="cls-badge tone-teal" x="874" y="472" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="888" y="490.5" text-anchor="middle">I</text>
+      <text class="pic-name" x="912" y="482" text-anchor="start">IBudgetStore</text>
+      <text class="pic-note" x="912" y="498" text-anchor="start">interface</text>
+      <path class="cls-divide" d="M874 518H1154" />
+      <text class="cls-member" x="874" y="536" text-anchor="start">Task&lt;IReadOnlyList&lt;Budget&gt;&gt; ListAsync()</text>
+      <text class="cls-member" x="874" y="550" text-anchor="start">Task SaveAsync(Budget budget)</text>
+      <text class="cls-member" x="874" y="564" text-anchor="start">Task DeleteAsync(string id)</text>
+      <rect class="cls-cover" x="1248" y="34" width="329" height="124" rx="14" />
+      <rect class="mrq-glass" x="1248" y="34" width="329" height="124" rx="14" />
+      <rect class="mrq-edge" x="1272" y="33.5" width="281" height="1.6" rx="0" />
+      <rect class="cls-badge tone-teal" x="1262" y="52" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="1276" y="70.5" text-anchor="middle">R</text>
+      <text class="pic-name" x="1300" y="62" text-anchor="start">UsagePeriod</text>
+      <text class="pic-note" x="1300" y="78" text-anchor="start">record, LouisAgent.Core</text>
+      <path class="cls-divide" d="M1262 98H1563" />
+      <text class="cls-member" x="1262" y="116" text-anchor="start">static UsagePeriod DayOf(DateOnly day)</text>
+      <text class="cls-member" x="1262" y="130" text-anchor="start">static UsagePeriod MonthOf(DateOnly day)</text>
+      <text class="cls-member" x="1262" y="144" text-anchor="start">bool Holds(DateTimeOffset at)</text>
+      <rect class="cls-cover" x="1248" y="630" width="329" height="192" rx="14" />
+      <rect class="mrq-glass" x="1248" y="630" width="329" height="192" rx="14" />
+      <rect class="mrq-edge" x="1272" y="629.5" width="281" height="1.6" rx="0" />
+      <rect class="cls-badge tone-teal" x="1262" y="654" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="1276" y="672.5" text-anchor="middle">R</text>
+      <text class="pic-name" x="1300" y="658" text-anchor="start">Budget</text>
+      <text class="pic-note" x="1300" y="674" text-anchor="start">record,</text>
+      <text class="pic-note" x="1300" y="686" text-anchor="start">LouisAgent.Api.Contracts</text>
+      <path class="cls-divide" d="M1262 706H1563" />
+      <text class="cls-member" x="1262" y="724" text-anchor="start">string Id</text>
+      <text class="cls-member" x="1262" y="738" text-anchor="start">BudgetFor For</text>
+      <text class="cls-member" x="1262" y="752" text-anchor="start">BudgetScope Scope</text>
+      <text class="cls-member" x="1262" y="766" text-anchor="start">decimal LimitUsd</text>
+      <text class="cls-member" x="1262" y="780" text-anchor="start">IReadOnlyList&lt;decimal&gt; WarnAt</text>
+      <text class="cls-member" x="1262" y="794" text-anchor="start">BudgetAction Action</text>
+      <text class="cls-member" x="1262" y="808" text-anchor="start">IReadOnlyList&lt;BudgetProblem&gt; FindProblems()</text>
     </g>
-    <g class="cls-legend" transform="translate(0 682)">
-      <rect class="mrq-rule" x="0" y="0" width="1196" height="1" rx="0" />
+    <g class="cls-legend" transform="translate(0 1102)">
+      <rect class="mrq-rule" x="0" y="0" width="1577" height="1" rx="0" />
       <text class="pic-group" x="0" y="22" text-anchor="start">How to read it</text>
       <rect class="cls-badge tone-green" x="0" y="39" width="18" height="18" rx="6" />
       <text class="pic-means" x="28" y="52.5" text-anchor="start">this project</text>
@@ -332,20 +361,20 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <text class="pic-means" x="961.4" y="52.5" text-anchor="start">implements</text>
       <path class="cls-line creates" d="M1057.4 48H1107.4" marker-end="url(#arrow-blue)" />
       <text class="pic-means" x="1117.4" y="52.5" text-anchor="start">creates</text>
-      <path class="cls-line uses" d="M0 76H50" marker-end="url(#open)" />
-      <text class="pic-means" x="60" y="80.5" text-anchor="start">uses</text>
+      <path class="cls-line uses" d="M1193.6 48H1243.6" marker-end="url(#open)" />
+      <text class="pic-means" x="1253.6" y="52.5" text-anchor="start">uses</text>
     </g>
     <g class="pic-brand" transform="translate(0 0)">
-      <text class="pic-name" x="1180" y="704" text-anchor="end" aria-label="louis-agent">l<tspan class="pic-mark" dy="1.5">•</tspan><tspan dy="-1.5">uis-agent</tspan></text>
+      <text class="pic-name" x="1561" y="1124" text-anchor="end" aria-label="louis-agent">l<tspan class="pic-mark" dy="1.5">•</tspan><tspan dy="-1.5">uis-agent</tspan></text>
     </g>
   </g>
-  <rect class="notebar" x="0" y="788" width="1196" height="37" rx="8" />
-  <g class="note-icon" transform="translate(12 798) scale(0.6667)">
+  <rect class="notebar" x="0" y="1180" width="1577" height="37" rx="8" />
+  <g class="note-icon" transform="translate(12 1190) scale(0.6667)">
     <path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" />
     <path d="M12 9h.01" />
     <path d="M11 12h1v4h1" />
   </g>
-  <text class="notes" x="38" y="810">
+  <text class="notes" x="38" y="1202">
     <tspan class="note-rest">The store's seam, its two stores, the document MongoDB keeps a budget as, the budget from the API's contracts, and what was spent, by core's period.</tspan>
   </text>
 </svg>

@@ -53,4 +53,9 @@ public class MongoBudgetStoreTests
     /// <summary>A delete forgets the budget.</summary>
     [Test]
     public Task ADelete_ForgetsTheBudget() => BudgetStoreContract.ADelete_ForgetsTheBudget(Store());
+
+    /// <summary>A host that registered the sessions' database keeps its budgets in it, in MongoDB.</summary>
+    [Test]
+    public void WithTheSessionsDatabase_TheBudgetsAreKeptInMongo() =>
+        Assert.That(BudgetsStartup.StoreFor(_client.GetDatabase(_database)), Is.TypeOf<MongoBudgetStore>());
 }

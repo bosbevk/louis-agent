@@ -50,6 +50,28 @@ public class UsageReportTests
         return path;
     }
 
+    /// <summary>A day's month is read from the file the sink named for it, in the folder given (F7.1).</summary>
+    [Test]
+    public void ReadMonth_ReadsTheFileTheSinkNamedForTheMonth()
+    {
+        WriteLedger(Ledger);
+
+        Assert.That(UsageReport.ReadMonth(_dir, new DateOnly(2026, 10, 27)), Has.Count.EqualTo(4));
+    }
+
+    /// <summary>A month with no file, or a host with no ledger folder, reads as an empty month.</summary>
+    [Test]
+    public void ReadMonth_NoFileOrNoFolder_IsEmpty()
+    {
+        WriteLedger(Ledger);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(UsageReport.ReadMonth(_dir, new DateOnly(2026, 11, 1)), Is.Empty);
+            Assert.That(UsageReport.ReadMonth(null, new DateOnly(2026, 10, 27)), Is.Empty);
+        });
+    }
+
     [Test]
     public void Read_SkipsBlankLines()
     {

@@ -1,22 +1,25 @@
 # LouisAgent.Api.Budgets — design
 
-> **Explanation.** How a host keeps the budgets its admin sets. **Elsewhere:** what a budget is, its check and its
+> **Explanation.** How a host keeps the budgets its admin sets, adds up what was spent, and serves both behind the
+> admin key. **Elsewhere:** what a budget is, its check and its
 > wire, in [LouisAgent.Api.Contracts](../../hosts/LouisAgent.Api.Contracts) (`Budgets/`); the store it sits beside,
 > for chats, in [LouisAgent.Api](LouisAgent.Api.md).
 > **Kind:** library (`net10.0`) · **Path:** `src/hosts/LouisAgent.Api.Budgets/` · **References:** LouisAgent.Api
 
-![What the budgets' library holds today: one seam for keeping budgets, with a store in memory and one in MongoDB](diagrams/LouisAgent.Api.Budgets.svg)
+![What a site's API takes for its budgets: one seam for keeping them, in memory or MongoDB, what was spent, and the routes](diagrams/LouisAgent.Api.Budgets.svg)
 
 ## Purpose
 
 A budget is a limit an admin sets on what the agent may spend: who it is for (everyone, the site's visitors, or each
 visitor), what it covers (a chat, a task, a run, a day or a month), how many US dollars, when it warns on the way, and
-what it does at the limit. This library is where a host keeps those budgets, so they are there when it needs them.
+what it does at the limit. A site's API program takes this library to keep those budgets, show an admin what has
+been spent beside them, and let them be set over its own API.
 
-Today it holds the keeping and the adding up: one seam that lists, saves and removes budgets, a store that keeps them
-in this process's memory and one that keeps them in MongoDB, and what has been spent, from the ledger. The doc walks a
-budget being saved and listed, says why the seam is shaped as it is, then how MongoDB keeps a budget, then how the
-spending is added up, and ends with the lookup tables.
+Today it holds three things: one seam that lists, saves and removes budgets, with a store that keeps them in this
+process's memory and one that keeps them in MongoDB; what has been spent, from the ledger; and the routes an admin
+uses. The doc walks a budget being saved and listed, says why the seam is shaped as it is, then how MongoDB keeps a
+budget, how the spending is added up, and how the routes refuse a budget before they keep one, and ends with the
+lookup tables.
 
 ## How it works
 
@@ -38,8 +41,6 @@ The in-memory store keeps a budget under its id. A budget is a record, a value w
 its id, so saving is one step: the budget takes whatever place its id had, and a second save under the same id
 simply replaces the first. Nothing is checked here; whether a budget can be kept is the budget's own question
 (`Budget.FindProblems`), asked by whoever hands it over.
-
-![A save, step by step: the budget takes its id's place, whether that place was empty or held an older budget](diagrams/LouisAgent.Api.Budgets-flow.svg)
 
 ### 3. The budgets listed
 
@@ -83,12 +84,37 @@ isn't counted as free: what was spent stays unknown when nothing was priced, and
 this month had no price.
 
 `BudgetUse` reads no file. It's handed the records and hands back the reply, so a test gives it a ledger of its own;
-whoever answers the page reads the month's ledger file and calls it.
+the routes read the month's ledger and call it.
+
+### 6. The routes
+
+A site's API program takes the budgets with two lines, as it takes the evals: `AddLouisAgentBudgets` among its
+services and `MapLouisAgentBudgets` on the API's group. The first picks the store. When the API keeps its chats in
+MongoDB it registers that database as a service, and the budgets take it, so both live in one database on one setting;
+otherwise they're kept in memory. It also finds the ledger where the host writes it, in its log folder, or none when
+the host keeps no ledger. The second maps three routes, all behind the admin key:
+
+| Route | What it answers |
+|---|---|
+| `GET /v1/admin/budgets` | Every budget, by id, and what has been spent today and this month (`BudgetsReply`) |
+| `PUT /v1/admin/budgets/{id}` | Adds or changes the budget at that address: `204`, or a `400` with the reasons |
+| `DELETE /v1/admin/budgets/{id}` | Removes it: `204`, whether it was kept or not |
+
+A put asks every reason to refuse a budget before it keeps one, and answers each in a sentence an admin can act on. A
+body that isn't a budget, read strictly so an unknown scope or a missing field counts, is refused first. Then a budget
+whose id isn't the one in its address, so a page can't change one budget by sending another. Then every problem the
+budget names about itself, all at once in one answer, the limit, the warnings and a visitor's budget that covers more
+than a day. Last, a budget for each visitor on a host with no `VISITOR_SALT`: with no salt no visitor is tagged, so
+such a budget could never be read. Only then is it kept.
+
+![A put, step by step: every reason to refuse a budget asked first, then it's kept](diagrams/LouisAgent.Api.Budgets-flow.svg)
 
 ## Structure
 
 ```
 src/hosts/LouisAgent.Api.Budgets/
+├── BudgetsStartup.cs             # AddLouisAgentBudgets, MapLouisAgentBudgets: the store picked, the routes mapped
+├── BudgetHandlers.cs             # the list, a put's refusals first, a delete
 ├── BudgetUse.cs                  # what was spent today and this month, from the ledger's records
 ├── Store/
 │   ├── IBudgetStore.cs           # the seam: list by id, save by id, delete
@@ -110,6 +136,8 @@ src/tests/hosts/LouisAgent.Api.Budgets.IntegrationTests/  # the contract on a re
 | `BudgetDocument` | A budget as MongoDB keeps it, by wire names |
 | `BudgetMessage` | The budgets' words, such as a stored choice nobody knows |
 | `BudgetUse` | What was spent today and this month, by everyone, by the visitors, and by the busiest visitor |
+| `BudgetsStartup` | How a site's API takes the budgets: their services, and their routes behind the admin key |
+| `BudgetHandlers` | The routes: the list with what was spent, a put that refuses in words, a delete |
 
 ## Tests
 
@@ -124,11 +152,16 @@ tests read, and skips itself elsewhere. `BudgetDocumentTests` holds a document's
 stored choice nobody knows failing loud. `BudgetUseTests` hands `BudgetUse` a ledger across two days, two months and
 two visitors, with one request unpriced: the day and the month by everyone and by the visitors, the busiest visitor's
 day, the unpriced request counted apart, and a ledger with nothing priced reading as unknown, never as nothing.
+`BudgetRoutesTests` runs the API in memory with the budgets mapped: a budget put, listed, changed and removed; the
+routes refused without the admin key; a budget with problems refused with every reason and not kept; a body that
+isn't a budget, or isn't this one, refused; a budget for each visitor refused on a host with no salt; and a host
+with no database keeping its budgets in memory. The MongoDB side of that choice is in the integration tests, beside the
+store's contract, since only there may a test build a MongoDB client.
 
 ## Limits and plans
 
-Nothing reads the budgets yet: no route, no page, no check, and no host picks a store or reads the ledger for
-`BudgetUse`. The project is not a
+No site takes the budgets yet, and no page shows them; the routes answer `curl` with the admin key. Nothing checks a
+request against a budget yet. The project is not a
 package ([ADR 0130](../adr/0130-the-framework-is-published-as-packages-one-tag-each.md)).
 
 ## Related docs
