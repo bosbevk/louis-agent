@@ -1,3 +1,5 @@
+using LouisAgent.Web.Controls.Bands;
+
 namespace LouisAgent.Web.Components.Site.Slides;
 
 /// <summary>
@@ -5,7 +7,7 @@ namespace LouisAgent.Web.Components.Site.Slides;
 /// hands this down its cascade, a page's <see cref="PageLayoutChoice"/> fills it, and the frame redraws when it changes.
 /// </summary>
 /// <remarks>
-/// The same shape as <see cref="Bands.PageAreas"/>: a small holder the parts fill and the frame listens to, so a page
+/// The same shape as <see cref="PageAreas"/>: a small holder the parts fill and the frame listens to, so a page
 /// tells the frame something without the frame knowing any page (Observer).
 /// </remarks>
 public sealed class PageOptions

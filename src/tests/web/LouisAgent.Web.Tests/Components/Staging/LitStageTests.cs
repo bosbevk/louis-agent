@@ -1,5 +1,5 @@
-using LouisAgent.Web.Components.Site.Tiles;
 using LouisAgent.Web.Components.Staging;
+using LouisAgent.Web.Controls.Tiles;
 
 namespace LouisAgent.Web.Tests.Components.Staging;
 

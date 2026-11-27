@@ -1,5 +1,5 @@
 using LouisAgent.Web.Components.Site;
-using LouisAgent.Web.Components.Site.Bands;
+using LouisAgent.Web.Controls.Bands;
 using LouisAgent.Web.Storage;
 using LouisAgent.Web.Text;
 using LouisAgent.Web.Usage;

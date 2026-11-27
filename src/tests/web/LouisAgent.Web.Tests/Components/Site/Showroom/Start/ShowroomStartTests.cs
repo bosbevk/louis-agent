@@ -2,7 +2,7 @@ using LouisAgent.Diagrams.Icons;
 using LouisAgent.Web.Components.Site.Addresses;
 using LouisAgent.Web.Components.Site.Showroom;
 using LouisAgent.Web.Components.Site.Showroom.Start;
-using LouisAgent.Web.Components.Site.Tiles;
+using LouisAgent.Web.Controls.Tiles;
 using LouisAgent.Web.Scripts;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Rendering;

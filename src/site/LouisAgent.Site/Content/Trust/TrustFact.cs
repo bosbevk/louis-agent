@@ -1,4 +1,4 @@
-using LouisAgent.Web.Components.Site.Tiles;
+using LouisAgent.Web.Controls.Tiles;
 
 namespace LouisAgent.Site.Content.Trust;
 

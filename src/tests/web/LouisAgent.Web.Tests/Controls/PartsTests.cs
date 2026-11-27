@@ -7,8 +7,8 @@ using Microsoft.AspNetCore.Components;
 namespace LouisAgent.Web.Tests.Controls;
 
 /// <summary>
-/// The framework's smaller parts, each in the theme's look: figures side by side, a quiet line, a panel with its
-/// title, a page's head with its actions, a button that does something and a link drawn as one.
+/// The framework's smaller parts, each in the theme's look: figures side by side, a quiet line, a page's top with
+/// its actions, a button that does something and a link drawn as one.
 /// </summary>
 public class PartsTests
 {
@@ -49,29 +49,13 @@ public class PartsTests
         Assert.That(line.Find(".muted").TextContent, Is.EqualTo("Loading…"));
     }
 
-    /// <summary>A panel holds its content under its small title.</summary>
+    /// <summary>A page's top shows its title, its line, and its actions.</summary>
     [Test]
-    public void APanel_HoldsItsContentUnderItsTitle()
+    public void APageTop_ShowsItsTitleLineAndActions()
     {
         using var ctx = new BunitContext();
 
-        var panel = ctx.Render<Panel>(card => card.Add(p => p.Title, "Spent").Add(p => p.ChildContent, Words("$2")));
-
-        Assert.Multiple(() =>
-        {
-            Assert.That(panel.Find(".card-p h2").TextContent, Is.EqualTo("Spent"));
-            Assert.That(panel.Find(".card-p").TextContent, Does.Contain("$2"));
-        });
-        Snapshots.Match("Controls/Panel.html", panel.Markup);
-    }
-
-    /// <summary>A page's head shows its title, its line, and its actions.</summary>
-    [Test]
-    public void APageHead_ShowsItsTitleLineAndActions()
-    {
-        using var ctx = new BunitContext();
-
-        var head = ctx.Render<PageHead>(page => page.Add(p => p.Title, "Budgets").Add(p => p.Lead, "Limits.")
+        var head = ctx.Render<PageTop>(page => page.Add(p => p.Title, "Budgets").Add(p => p.Lead, "Limits.")
             .Add(p => p.Actions, Words("Reload")));
 
         Assert.Multiple(() =>
@@ -80,7 +64,7 @@ public class PartsTests
             Assert.That(head.Find(".page-head p").TextContent, Is.EqualTo("Limits."));
             Assert.That(head.Find(".page-actions").TextContent, Is.EqualTo("Reload"));
         });
-        Snapshots.Match("Controls/PageHead.html", head.Markup);
+        Snapshots.Match("Controls/PageTop.html", head.Markup);
     }
 
     /// <summary>A button says what it does, with its icon, and does it when pressed.</summary>

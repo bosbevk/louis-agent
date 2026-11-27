@@ -50,13 +50,13 @@ public class TypeAndEdgesTests
     /// </summary>
     [TestCase("src/web/LouisAgent.Web.Docs/Contents/DocsMenu.razor.scss", ".docs-menu a {", "small")]
     [TestCase("src/web/LouisAgent.Web/Styles/web/tools/surface/_marks.scss", "@mixin code-word() {", "small")]
-    [TestCase("src/web/LouisAgent.Web/Components/Site/Code/CodeListing.razor.scss", ".code-listing pre {", "block")]
+    [TestCase("src/web/LouisAgent.Web/Controls/Code/CodeListing.razor.scss", ".code-listing pre {", "block")]
     [TestCase("src/web/LouisAgent.Web.Docs/Contents/PageTurn.razor.scss", ".page-turn a {", "block")]
     [TestCase("src/web/LouisAgent.Web/Styles/web/layout/_panels.scss", ".search-dialog {", "window")]
     [TestCase("src/web/LouisAgent.Web/Components/Widget/ChatWidget.razor.scss", ".widget-panel {", "window")]
     [TestCase("src/web/LouisAgent.Web/Components/Widget/ChatWidget.razor.scss", "    .widget-panel {", "window")]
     [TestCase("src/web/LouisAgent.Web.Docs/Links/DocLink.razor.scss", ".doc-link {", "pill")]
-    [TestCase("src/web/LouisAgent.Web/Components/Site/Code/CodeListing.razor.scss", ".code-ask {", "pill")]
+    [TestCase("src/web/LouisAgent.Web/Controls/Code/CodeListing.razor.scss", ".code-ask {", "pill")]
     public void ACorner_ReadsItsName(string sheet, string opening, string corner)
     {
         var rule = RuleOpenedBy(Path.Combine(TestPaths.RepoRoot, sheet), opening).ToList();
@@ -76,7 +76,7 @@ public class TypeAndEdgesTests
     [Test]
     public void AStepsNumber_IsDrawnByTheStepTool_NotAsAButton()
     {
-        var rule = RuleOpenedBy(Path.Combine(Web, "Components/Site/Text/Steps.razor.scss"), ".step-number {").ToList();
+        var rule = RuleOpenedBy(Path.Combine(Web, "Controls/Lists/Steps.razor.scss"), ".step-number {").ToList();
         string tool = string.Join('\n',
             RuleOpenedBy(Path.Combine(Web, "Styles/web/tools/surface/_marks.scss"), "@mixin step() {"));
 
@@ -97,7 +97,7 @@ public class TypeAndEdgesTests
     [Test]
     public void AListOfTerms_IsAsWideAsAListOfSteps()
     {
-        string sheet = Path.Combine(Web, "Components/Site/Text/TermList.razor.scss");
+        string sheet = Path.Combine(Web, "Controls/Lists/TermList.razor.scss");
 
         Assert.Multiple(() =>
         {

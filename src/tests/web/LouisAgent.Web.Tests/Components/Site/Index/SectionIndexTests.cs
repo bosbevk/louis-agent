@@ -1,5 +1,5 @@
-using LouisAgent.Web.Components.Site.Bands;
 using LouisAgent.Web.Components.Site.Index;
+using LouisAgent.Web.Controls.Bands;
 using LouisAgent.Web.Scripts;
 using Microsoft.AspNetCore.Components;
 

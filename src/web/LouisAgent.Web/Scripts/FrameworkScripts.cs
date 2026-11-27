@@ -27,7 +27,7 @@ public static class FrameworkScripts
     public const string SectionIndex = Content + "Components/Site/Index/SectionIndex.razor.js";
 
     /// <summary>A code listing's copy: its code written to the clipboard as it stands (F164.1).</summary>
-    public const string CodeListing = Content + "Components/Site/Code/CodeListing.razor.js";
+    public const string CodeListing = Content + "Controls/Code/CodeListing.razor.js";
 
     /// <summary>The look switch: the theme and style written on the page, remembered, and followed (F151.3).</summary>
     public const string LookSwitch = Content + "Components/Site/Looks/LookSwitch.razor.js";

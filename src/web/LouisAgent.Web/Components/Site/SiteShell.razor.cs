@@ -1,8 +1,8 @@
 using LouisAgent.Web.Components.Areas;
 using LouisAgent.Web.Components.Site.Addresses;
-using LouisAgent.Web.Components.Site.Bands;
 using LouisAgent.Web.Components.Site.Docs;
 using LouisAgent.Web.Components.Site.Slides;
+using LouisAgent.Web.Controls.Bands;
 using LouisAgent.Web.Scripts;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Routing;

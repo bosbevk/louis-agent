@@ -1,6 +1,6 @@
 using LouisAgent.Diagrams.Icons;
 using LouisAgent.Diagrams.Tones;
-using LouisAgent.Web.Components.Site.Text;
+using LouisAgent.Web.Controls.Lists;
 
 namespace LouisAgent.Web.Framework.Content.Examples;
 

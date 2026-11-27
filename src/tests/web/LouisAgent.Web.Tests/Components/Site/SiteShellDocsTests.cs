@@ -1,8 +1,8 @@
 using LouisAgent.Web.Components.Site;
-using LouisAgent.Web.Components.Site.Bands;
 using LouisAgent.Web.Components.Site.Docs;
 using LouisAgent.Web.Components.Site.Slides;
 using LouisAgent.Web.Components.Widget.Door;
+using LouisAgent.Web.Controls.Bands;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 

@@ -1,6 +1,6 @@
 using LouisAgent.Composition.Words;
-using LouisAgent.Web.Components.Site.Tables;
-using LouisAgent.Web.Components.Site.Text;
+using LouisAgent.Web.Controls.Lists;
+using LouisAgent.Web.Controls.Tables;
 using LouisAgent.Web.Framework.Content.Comparison.Parts;
 
 namespace LouisAgent.Web.Framework.Content.Comparison;
