@@ -3,6 +3,7 @@ using LouisAgent.Web.Components.Site.Addresses;
 using LouisAgent.Web.Components.Site.Docs;
 using LouisAgent.Web.Components.Site.Slides;
 using LouisAgent.Web.Controls.Bands;
+using LouisAgent.Web.Controls.Frames;
 using LouisAgent.Web.Scripts;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Routing;
@@ -16,7 +17,7 @@ namespace LouisAgent.Web.Components.Site;
 /// floats over every page, with slots for what's a site's own.
 /// </summary>
 /// <remarks>
-/// Template Method, in Razor (Gang of Four), as <see cref="Admin.AdminShell"/> is: the frame stays here, and a site's
+/// Template Method, in Razor (Gang of Four), as <see cref="AdminShell"/> is: the frame stays here, and a site's
 /// small layout fills in the steps that differ, as ordinary slots the compiler checks. The corner is a slot and not a
 /// chat of its own, so the frame knows nothing about what floats there: a site puts its chat widget in, or nothing.
 /// </remarks>

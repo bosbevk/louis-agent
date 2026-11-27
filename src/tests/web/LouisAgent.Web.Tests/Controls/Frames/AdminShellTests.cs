@@ -1,11 +1,11 @@
-using LouisAgent.Web.Components.Admin;
 using LouisAgent.Web.Components.Areas;
 using LouisAgent.Web.Components.Areas.Themes;
+using LouisAgent.Web.Controls.Frames;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Rendering;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace LouisAgent.Web.Tests.Components.Admin;
+namespace LouisAgent.Web.Tests.Controls.Frames;
 
 /// <summary>
 /// The admin's frame: a sidebar and a content column, with slots for what's a site's own. A slot left empty leaves no

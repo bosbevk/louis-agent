@@ -1,6 +1,7 @@
+using LouisAgent.Web.Controls.Frames;
 using Microsoft.AspNetCore.Components;
 
-namespace LouisAgent.Web.Components.Admin;
+namespace LouisAgent.Web.Controls.Cards;
 
 /// <summary>
 /// The frame every area's card on the admin's home shares (F144): a title, the area's own body, and "Open →" to the
