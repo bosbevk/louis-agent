@@ -53,7 +53,7 @@ public class PasskeyComponentsTests
         cut.Find("input[type=text]").Change("Phone");
         cut.Find("form").Submit();
 
-        cut.WaitForAssertion(() => Assert.That(cut.Find(".account-notice").TextContent, Does.Contain("is added")));
+        cut.WaitForAssertion(() => Assert.That(cut.Find(".form-notice").TextContent, Does.Contain("is added")));
         var posted = handler.Requests.Single(r =>
             r.Url.EndsWith("/account/passkeys", StringComparison.Ordinal) && r.Method == HttpMethod.Post);
         Assert.That(JsonSerializer.Deserialize<PasskeyBody>(posted.Body!, AccountJson.Web),

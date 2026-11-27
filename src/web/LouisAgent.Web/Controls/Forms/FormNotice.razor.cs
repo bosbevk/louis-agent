@@ -1,9 +1,12 @@
 using Microsoft.AspNetCore.Components;
 
-namespace LouisAgent.Web.Accounts.Components;
+namespace LouisAgent.Web.Controls.Forms;
 
-/// <summary>A notice on an account page: a line, or a list of what didn't pass, in the card's own voice.</summary>
-public partial class AccountNotice
+/// <summary>
+/// What a form has to say: what just happened, or what went wrong, as a line and a list of what didn't pass under it.
+/// Nothing to say draws nothing.
+/// </summary>
+public partial class FormNotice
 {
     /// <summary>The line to say; none draws nothing.</summary>
     [Parameter]

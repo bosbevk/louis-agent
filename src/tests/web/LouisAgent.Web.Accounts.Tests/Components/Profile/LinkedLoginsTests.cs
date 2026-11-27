@@ -6,7 +6,9 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace LouisAgent.Web.Accounts.Tests.Components.Profile;
 
-/// <summary>Linked providers can be unlinked; providers with keys that aren't linked yet get a link; a refusal says why.</summary>
+/// <summary>
+/// Linked providers can be unlinked; providers with keys that aren't linked yet get a link; a refusal says why.
+/// </summary>
 public class LinkedLoginsTests
 {
     private const string Providers =
@@ -72,6 +74,6 @@ public class LinkedLoginsTests
         cut.Find(".account-logins button").Click();
 
         cut.WaitForAssertion(() =>
-            Assert.That(cut.Find(".account-notice li").TextContent, Does.Contain("last way into")));
+            Assert.That(cut.Find(".form-notice li").TextContent, Does.Contain("last way into")));
     }
 }

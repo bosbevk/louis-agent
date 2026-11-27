@@ -7,7 +7,7 @@
 <PageTitle>@Text.Register</PageTitle>
 
 <h1>@Text.Register</h1>
-<AccountNotice Message="@(Done ? Text.Confirmed : Text.ConfirmFailed)" IsError="@(!Done)" />
+<FormNotice Message="@(Done ? Text.Confirmed : Text.ConfirmFailed)" IsError="@(!Done)" />
 <div class="account-links">
     <a href="login">@Text.BackToSignIn</a>
 </div>

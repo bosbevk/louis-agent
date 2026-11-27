@@ -2,7 +2,7 @@
    draws nothing. *@
 @if (Message is not null || Details.Count > 0)
 {
-    <div class="account-notice @(IsError ? "is-error" : "")" role="@(IsError ? "alert" : "status")">
+    <div class="form-notice @(IsError ? "is-error" : "")" role="@(IsError ? "alert" : "status")">
         @if (Message is not null)
         {
             <span>@Message</span>

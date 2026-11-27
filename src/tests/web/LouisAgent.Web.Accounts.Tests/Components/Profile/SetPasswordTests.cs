@@ -33,7 +33,7 @@ public class SetPasswordTests
         foreach (var field in cut.FindAll("input[type=password]")) field.Input("Long-enough-1");
         cut.Find("form").Submit();
 
-        cut.WaitForAssertion(() => Assert.That(cut.Find(".account-notice").TextContent, Does.Contain("is set")));
+        cut.WaitForAssertion(() => Assert.That(cut.Find(".form-notice").TextContent, Does.Contain("is set")));
         Assert.That(handler.Requests.First().Body, Is.EqualTo("""{"newPassword":"Long-enough-1"}"""));
     }
 }

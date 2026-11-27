@@ -19,7 +19,9 @@ public class TwoFactorSectionTests
     private const string OnQuiet =
         """{"sharedKey":"ABCDEFGHIJKLMNOP","recoveryCodesLeft":7,"recoveryCodes":null,"isTwoFactorEnabled":true,"isMachineRemembered":false}""";
 
-    /// <summary>The API as scripted: a body that enables answers on with the codes; otherwise the state given.</summary>
+    /// <summary>
+    /// The API as scripted: a body that enables answers on with the codes; otherwise the state given.
+    /// </summary>
     private static HttpResponseMessage Answer(HttpRequestMessage request, string state)
     {
         string body = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult() ?? "";
@@ -63,7 +65,7 @@ public class TwoFactorSectionTests
 
         cut.WaitForAssertion(() => Assert.Multiple(() =>
         {
-            Assert.That(cut.Find(".account-notice").TextContent, Does.Contain("is on"));
+            Assert.That(cut.Find(".form-notice").TextContent, Does.Contain("is on"));
             Assert.That(cut.FindAll(".account-codes li").Select(li => li.TextContent),
                 Is.EqualTo(new[] { "aaaaa-bbbbb", "ccccc-ddddd" }));
             Assert.That(cut.Find("p").TextContent, Is.Not.Empty);

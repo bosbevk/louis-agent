@@ -3,7 +3,7 @@
     <h2>@Text.DeleteAccount</h2>
     <p>@Text.DeleteIntro</p>
     <form class="account-form" @onsubmit="DeleteAsync">
-        <AccountNotice Message="@_error" IsError="true" />
+        <FormNotice Message="@_error" IsError="true" />
         <label class="account-field">
             @Text.DeleteConfirmField
             <input type="email" autocomplete="off" required @bind="_typed" />

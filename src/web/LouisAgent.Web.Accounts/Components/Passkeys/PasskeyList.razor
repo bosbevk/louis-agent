@@ -2,7 +2,7 @@
 <section class="account-section">
     <h2>@Text.Passkeys</h2>
     <p>@Text.PasskeysIntro</p>
-    <AccountNotice Message="@_notice?.Message" Details="_notice?.Details ?? []" IsError="@_isError"/>
+    <FormNotice Message="@_notice?.Message" Details="_notice?.Details ?? []" IsError="@_isError"/>
     @if (_passkeys.Count == 0)
     {
         <p>@Text.NoPasskeys</p>

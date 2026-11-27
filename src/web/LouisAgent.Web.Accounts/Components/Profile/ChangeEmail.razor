@@ -2,7 +2,7 @@
 <section class="account-section">
     <h2>@Text.ChangeEmail</h2>
     <form class="account-form" @onsubmit="SendAsync">
-        <AccountNotice Message="@_notice?.Message" Details="_notice?.Details ?? []" IsError="@_isError" />
+        <FormNotice Message="@_notice?.Message" Details="_notice?.Details ?? []" IsError="@_isError" />
         <label class="account-field">
             @Text.NewEmail
             <input type="email" autocomplete="email" required @bind="_email" />

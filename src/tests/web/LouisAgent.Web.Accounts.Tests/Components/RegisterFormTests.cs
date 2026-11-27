@@ -21,7 +21,7 @@ public class RegisterFormTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(cut.Find(".account-notice.is-error").TextContent, Does.Contain("aren't the same"));
+            Assert.That(cut.Find(".form-notice.is-error").TextContent, Does.Contain("aren't the same"));
             Assert.That(handler.Requests, Is.Empty);
         });
     }
@@ -55,7 +55,7 @@ public class RegisterFormTests
         foreach (var password in cut.FindAll("input[type=password]")) password.Input("short");
         cut.Find("form").Submit();
 
-        cut.WaitForAssertion(() => Assert.That(cut.Find(".account-notice li").TextContent,
+        cut.WaitForAssertion(() => Assert.That(cut.Find(".form-notice li").TextContent,
             Is.EqualTo("Passwords must be at least 6 characters.")));
     }
 }

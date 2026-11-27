@@ -3,7 +3,7 @@
 <section class="account-section">
     <h2>@Text.TwoFactor</h2>
     <p>@Text.TwoFactorIntro</p>
-    <AccountNotice Message="@_notice?.Message" Details="_notice?.Details ?? []" IsError="@_isError"/>
+    <FormNotice Message="@_notice?.Message" Details="_notice?.Details ?? []" IsError="@_isError"/>
     @if (_state is { IsTwoFactorEnabled: true })
     {
         <p>@string.Format(Text.RecoveryCodesLeft, _state.RecoveryCodesLeft)</p>

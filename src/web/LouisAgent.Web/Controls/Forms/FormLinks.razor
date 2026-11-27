@@ -1,0 +1,7 @@
+@* The other ways on from a form: plain links in a row. *@
+<div class="form-links">
+    @foreach (var link in Links)
+    {
+        <a href="@link.Href">@link.Text</a>
+    }
+</div>
