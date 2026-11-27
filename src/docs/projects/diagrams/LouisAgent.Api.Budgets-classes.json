@@ -1,7 +1,7 @@
 {
   "kind": "classes",
   "title": "LouisAgent.Api.Budgets: the classes",
-  "caption": "The store's seam, the store that keeps budgets in memory, and the budget it keeps, from the API's contracts.",
+  "caption": "The store's seam, its two stores, the document MongoDB keeps a budget as, and the budget, from the API's contracts.",
   "classes": {
     "types": [
       {
@@ -21,6 +21,24 @@
         "members": [ "ConcurrentDictionary<string, Budget> _budgets" ]
       },
       {
+        "id": "mongo",
+        "name": "MongoBudgetStore",
+        "kind": "class",
+        "members": [ "IMongoCollection<BudgetDocument> _budgets" ]
+      },
+      {
+        "id": "document",
+        "name": "BudgetDocument",
+        "kind": "record",
+        "members": [
+          "string Id, For, Scope, Action",
+          "decimal LimitUsd",
+          "List<decimal> WarnAt",
+          "static BudgetDocument Of(Budget budget)",
+          "Budget ToBudget()"
+        ]
+      },
+      {
         "id": "budget",
         "name": "Budget",
         "kind": "record, LouisAgent.Api.Contracts",
@@ -37,6 +55,9 @@
     ],
     "relations": [
       { "from": "memory", "to": "store", "kind": "implements" },
+      { "from": "mongo", "to": "store", "kind": "implements" },
+      { "from": "mongo", "to": "document", "kind": "holds" },
+      { "from": "document", "to": "budget", "kind": "creates" },
       { "from": "store", "to": "budget", "kind": "holds" }
     ]
   }

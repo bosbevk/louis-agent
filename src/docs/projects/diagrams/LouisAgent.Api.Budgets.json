@@ -1,7 +1,7 @@
 {
   "kind": "cards",
   "title": "LouisAgent.Api.Budgets: the overview",
-  "caption": "What the budgets' library holds today: one seam a host keeps its budgets behind, and the store that keeps them in this process's memory.",
+  "caption": "What the budgets' library holds today: one seam a host keeps its budgets behind, with a store in this process's memory and one in MongoDB.",
   "cards": {
     "rows": [
       {
@@ -31,13 +31,21 @@
             "title": "In memory",
             "code": "InMemoryBudgetStore",
             "text": "For a test and a host with no database; a restart forgets."
+          },
+          {
+            "id": "mongo",
+            "icon": "box",
+            "title": "In MongoDB",
+            "code": "MongoBudgetStore",
+            "text": "The chats' database: DocumentDB on Azure; choices by wire name."
           }
         ]
       }
     ],
     "links": [
       { "from": "top", "to": "seam" },
-      { "from": "top", "to": "memory" }
+      { "from": "top", "to": "memory" },
+      { "from": "top", "to": "mongo" }
     ]
   }
 }

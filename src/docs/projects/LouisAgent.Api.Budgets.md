@@ -5,7 +5,7 @@
 > for chats, in [LouisAgent.Api](LouisAgent.Api.md).
 > **Kind:** library (`net10.0`) · **Path:** `src/hosts/LouisAgent.Api.Budgets/` · **References:** LouisAgent.Api
 
-![What the budgets' library holds today: one seam for keeping budgets, with the store that keeps them in memory](diagrams/LouisAgent.Api.Budgets.svg)
+![What the budgets' library holds today: one seam for keeping budgets, with a store in memory and one in MongoDB](diagrams/LouisAgent.Api.Budgets.svg)
 
 ## Purpose
 
@@ -13,9 +13,9 @@ A budget is a limit an admin sets on what the agent may spend: who it is for (ev
 visitor), what it covers (a chat, a task, a run, a day or a month), how many US dollars, when it warns on the way, and
 what it does at the limit. This library is where a host keeps those budgets, so they are there when it needs them.
 
-Today it holds the keeping and nothing else: one seam that lists, saves and removes budgets, and a store that keeps
-them in this process's memory. The doc walks a budget being saved and listed, says why the seam is shaped as it is,
-and ends with the lookup tables.
+Today it holds the keeping and nothing else: one seam that lists, saves and removes budgets, a store that keeps them
+in this process's memory, and one that keeps them in MongoDB. The doc walks a budget being saved and listed, says why
+the seam is shaped as it is, then how MongoDB keeps a budget, and ends with the lookup tables.
 
 ## How it works
 
@@ -51,21 +51,45 @@ about after a restart.
 The in-memory store forgets everything when the process stops. That's what a test wants, and what a host with no
 database gets.
 
+### 4. Kept in MongoDB
+
+A host that keeps its chats in MongoDB keeps its budgets there too, in a `budgets` collection of the same database.
+On Azure that database is the chats' DocumentDB cluster, Azure's MongoDB, which speaks MongoDB's protocol, so the
+same driver reaches it and no store of its own is needed.
+
+A budget is kept as a `BudgetDocument`: its id is the document's id, its three choices (who it is for, what it
+covers, what it does at the limit) are their wire names, such as `each-visitor`, and its limit and warnings are
+MongoDB's own decimals, which the driver writes for a .NET `decimal` since its version 3. A save is a replace by id
+with upsert, so the id's place is taken whether it held a budget or not, as in memory. The list is sorted by id in
+the query.
+
+Reading a document back turns each wire name into its choice again. A name no choice has means the document was
+written by something else, so the store fails loud with the budget's id and the word, rather than hand back a
+different budget than the one an admin set.
+
 ## Structure
 
 ```
 src/hosts/LouisAgent.Api.Budgets/
-└── Store/
-    ├── IBudgetStore.cs          # the seam: list by id, save by id, delete
-    └── InMemoryBudgetStore.cs   # budgets in this process's memory
-src/tests/hosts/LouisAgent.Api.Budgets.Testing/   # BudgetStoreContract: what every store keeps
-src/tests/hosts/LouisAgent.Api.Budgets.Tests/     # the contract, run on the in-memory store
+├── Store/
+│   ├── IBudgetStore.cs           # the seam: list by id, save by id, delete
+│   ├── InMemoryBudgetStore.cs    # budgets in this process's memory
+│   └── Mongo/
+│       ├── MongoBudgetStore.cs   # budgets in MongoDB's `budgets` collection
+│       └── BudgetDocument.cs     # a budget as the collection keeps it
+└── Messages/                     # BudgetMessage and its Holes/
+src/tests/hosts/LouisAgent.Api.Budgets.Testing/           # BudgetStoreContract: what every store keeps
+src/tests/hosts/LouisAgent.Api.Budgets.Tests/             # the contract on memory, the document's round trip
+src/tests/hosts/LouisAgent.Api.Budgets.IntegrationTests/  # the contract on a real MongoDB
 ```
 
 | Type | What it is |
 |---|---|
 | `IBudgetStore` | Where a host keeps its budgets: list, save, delete |
 | `InMemoryBudgetStore` | The store that keeps them in memory |
+| `MongoBudgetStore` | The store that keeps them in MongoDB |
+| `BudgetDocument` | A budget as MongoDB keeps it, by wire names |
+| `BudgetMessage` | The budgets' words, such as a stored choice nobody knows |
 
 ## Tests
 
@@ -74,10 +98,14 @@ listed as it was saved, its warnings too; saving under a kept id changes it; the
 budgets were saved in; and a delete forgets one, an unknown id being no error. It's a static class of checks, not
 a fixture, since the store is internal and a fixture NUnit runs must be public, so each store's own public fixture
 calls it. `InMemoryBudgetStoreTests` runs it on the in-memory store, each check on a store of its own.
+`MongoBudgetStoreTests`, in `LouisAgent.Api.Budgets.IntegrationTests`, runs it on a real MongoDB, a database of its
+own per test, dropped after it; it runs where `SESSIONS_MONGO_TEST_URL` names one, the setting the session store's
+tests read, and skips itself elsewhere. `BudgetDocumentTests` holds a document's wire names, its round trip, and a
+stored choice nobody knows failing loud.
 
 ## Limits and plans
 
-The budgets are kept only in memory, and nothing reads them yet: no route, no page, no check. The project is not a
+Nothing reads the budgets yet: no route, no page, no check, and no host picks a store. The project is not a
 package ([ADR 0130](../adr/0130-the-framework-is-published-as-packages-one-tag-each.md)).
 
 ## Related docs
