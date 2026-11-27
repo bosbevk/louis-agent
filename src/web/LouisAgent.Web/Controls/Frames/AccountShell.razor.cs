@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Components;
 
-namespace LouisAgent.Web.Accounts.Components;
+namespace LouisAgent.Web.Controls.Frames;
 
 /// <summary>The account pages' frame: a centred card, with a slot for the site's brand.</summary>
 /// <remarks>

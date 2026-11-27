@@ -1,8 +1,10 @@
-using LouisAgent.Web.Accounts.Components;
+using LouisAgent.Web.Controls.Frames;
 
-namespace LouisAgent.Web.Accounts.Tests.Components;
+namespace LouisAgent.Web.Tests.Controls.Frames;
 
-/// <summary>The account pages' frame: one card, the site's brand above the page, and no gap when there is no brand.</summary>
+/// <summary>
+/// The account pages' frame: one card, the site's brand above the page, and no gap when there is no brand.
+/// </summary>
 public class AccountShellTests
 {
     [Test]
