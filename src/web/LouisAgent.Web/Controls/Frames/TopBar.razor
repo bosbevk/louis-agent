@@ -1,0 +1,15 @@
+@* A page's bar from lg up: the sidebar's show press, the heading, then the panel's toggles and the actions. *@
+<header class="top-bar d-none d-lg-flex">
+    <button class="icon top-bar-open" type="button" @onclick="OnShowSidebar" title="@ShowSidebarTitle" aria-label="@ShowSidebarTitle">⇥</button>
+    <div class="top-bar-heading">@Heading</div>
+    <div class="top-bar-actions">
+        @if (PanelText is not null)
+        {
+            <button class="header-button d-none d-xl-inline-flex top-bar-toggle" type="button" @onclick="OnTogglePanel"
+                    title="@PanelTitle"><span class="ic i-@PanelIcon" aria-hidden="true"></span>@PanelText</button>
+            <button class="header-button d-xl-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#@Panel"
+                    aria-controls="@Panel" title="@PanelTitle"><span class="ic i-@PanelIcon" aria-hidden="true"></span>@PanelText</button>
+        }
+        @Actions
+    </div>
+</header>

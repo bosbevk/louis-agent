@@ -1,8 +1,5 @@
 @use "web/tools/surface";
 
-.chat-title.muted { color: var(--bs-secondary-color); font-weight: 600; }
-.chat-heading .item-menu { opacity: 1; width: 30px; height: 30px; display: grid; place-items: center; padding: 0; color: var(--bs-secondary-color); }
-.chat-heading .item-menu:hover { @include surface.tint(var(--web-overlay-rgb), .08); color: var(--bs-emphasis-color); }
 .header-button { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 13px; border-radius: 11px; font-size: 13px; font-weight: 700; color: var(--bs-body-color); @include surface.tint(var(--web-overlay-rgb), .04); @include surface.lined(); transition: border-color .2s, color .2s, background .2s; }
 .header-button:hover, .header-button[aria-expanded="true"] { color: var(--bs-emphasis-color); @include surface.edged(rgba(var(--bs-primary-rgb), .45)); @include surface.tint(var(--web-overlay-rgb), .07); }
 .header-button .ic { color: var(--bs-primary); }

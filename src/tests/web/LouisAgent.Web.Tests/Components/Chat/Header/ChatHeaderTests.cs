@@ -19,8 +19,8 @@ public class ChatHeaderTests
 
         var cut = Render(ctx);
 
-        Assert.That(cut.Find(".chat-title").TextContent, Is.EqualTo("New chat"));
-        Assert.That(cut.Find(".header-sidebar").GetAttribute("title"), Is.EqualTo("Show the sidebar"));
+        Assert.That(cut.Find(".top-bar-title").TextContent, Is.EqualTo("New chat"));
+        Assert.That(cut.Find(".top-bar-open").GetAttribute("title"), Is.EqualTo("Show the sidebar"));
         Assert.That(cut.Find(".usage-meter").TextContent, Does.Contain("Credits"));
         Assert.That(cut.Find(".profile-menu .menu-text-words > span").TextContent, Is.EqualTo("Guest"));
     }
@@ -37,8 +37,9 @@ public class ChatHeaderTests
             Title = "Pancakes"
         }));
 
-        Assert.That(cut.Find(".chat-title").TextContent, Is.EqualTo("Pancakes"));
-        Assert.That(cut.Find(".chat-heading .item-menu").GetAttribute("aria-label"), Is.EqualTo("More for this chat"));
+        Assert.That(cut.Find(".top-bar-title").TextContent, Is.EqualTo("Pancakes"));
+        Assert.That(cut.Find(".top-bar-heading .item-menu").GetAttribute("aria-label"),
+            Is.EqualTo("More for this chat"));
     }
 
     /// <summary>A view's title replaces the chat's.</summary>
@@ -51,7 +52,7 @@ public class ChatHeaderTests
             .Add(header => header.ViewTitle, "Explore")
             .Add(header => header.Chat, new ChatModel { SessionId = "s", Title = "Pancakes" }));
 
-        Assert.That(cut.Find(".chat-title").TextContent, Is.EqualTo("Explore"));
+        Assert.That(cut.Find(".top-bar-title").TextContent, Is.EqualTo("Explore"));
     }
 
     /// <summary>One chat is said in the singular and several in the plural.</summary>
@@ -76,7 +77,7 @@ public class ChatHeaderTests
             .Add(header => header.Language, "en")
             .Add(header => header.Languages, (IReadOnlyList<string>)["en", "af"]));
 
-        Assert.That(cut.FindAll(".header-actions .dropdown-item").Any(item => item.ClassList.Contains("active")
+        Assert.That(cut.FindAll(".top-bar-actions .dropdown-item").Any(item => item.ClassList.Contains("active")
                                                                               && item.TextContent.Contains("English")));
         Assert.That(cut.Markup, Does.Contain("Afrikaans"));
     }
