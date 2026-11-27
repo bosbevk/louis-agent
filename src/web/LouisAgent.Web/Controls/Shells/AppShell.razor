@@ -1,0 +1,23 @@
+@* An app's whole frame: the phone bar, the sidebar and its resizer, the main column, what lies over the page, and the
+   side panel. *@
+<div class="app">
+    @* Below Bootstrap's lg breakpoint (992px) the sidebar is an offcanvas, opened from this bar. *@
+    <header class="topbar d-lg-none">
+        <button class="icon menu-button" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar"
+                aria-controls="sidebar" aria-label="@MenuLabel">☰
+        </button>
+        <div class="brand">@Logo</div>
+        <button class="icon" type="button" @onclick="OnNew" aria-label="@NewLabel">＋</button>
+    </header>
+
+    @Sidebar
+
+    @* Drag to resize the sidebar; double-click to reset (the shell's module). *@
+    <div class="resizer d-none d-lg-block" role="separator" aria-orientation="vertical" title="@ResizeTitle"></div>
+
+    <main class="conversation">@ChildContent</main>
+
+    @Overlays
+
+    <aside class="work offcanvas-xl offcanvas-end" id="@PanelId" tabindex="-1" aria-label="@PanelLabel">@Panel</aside>
+</div>

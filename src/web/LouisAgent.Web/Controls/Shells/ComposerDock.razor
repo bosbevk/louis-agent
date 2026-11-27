@@ -1,0 +1,11 @@
+@* Where the message box sits: at the foot, or in the middle of an empty chat. *@
+@if (Centred)
+{
+    <div class="empty">
+        <div class="composer composer-centred">@ChildContent</div>
+    </div>
+}
+else
+{
+    <div class="composer">@ChildContent</div>
+}

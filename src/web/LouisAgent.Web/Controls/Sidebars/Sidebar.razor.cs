@@ -18,6 +18,9 @@ public partial class Sidebar
     /// <summary>The site's brand, linking home.</summary>
     [Parameter] public RenderFragment? Brand { get; set; }
 
+    /// <summary>A short line under the brand, such as what the site is; none for none.</summary>
+    [Parameter] public string? Tagline { get; set; }
+
     /// <summary>The brand's link's title.</summary>
     [Parameter] public string? BrandTitle { get; set; }
 
