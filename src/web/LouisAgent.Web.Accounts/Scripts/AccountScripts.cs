@@ -10,5 +10,5 @@ public static class AccountScripts
     private const string Content = "./_content/LouisAgent.Web.Accounts/";
 
     /// <summary>The browser's WebAuthn calls: whether it can do passkeys, make one, sign with one.</summary>
-    public const string Passkeys = Content + "js/passkeys.js";
+    public const string Passkeys = $"{Content}js/passkeys.js";
 }
