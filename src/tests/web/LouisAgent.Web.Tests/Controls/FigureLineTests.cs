@@ -30,7 +30,8 @@ public class FigureLineTests
         using var ctx = new BunitContext();
         RenderFragment own = builder => builder.AddContent(0, "Ours");
 
-        var cut = ctx.Render<FigureLine>(p => p.Add(line => line.Text, "This chat").Add(line => line.ChildContent, own));
+        var cut = ctx.Render<FigureLine>(p => p
+            .Add(line => line.Text, "This chat").Add(line => line.ChildContent, own));
 
         Assert.That(cut.Find(".figure-line").TextContent, Is.EqualTo("Ours"));
     }
