@@ -178,7 +178,9 @@ public partial class AgentBar : IAsyncDisposable
     /// <summary>What the chat says of itself just now, for the orb's rule.</summary>
     private OrbFacts Facts => new(Runner.Streaming, Last?.EndsInWords == true, Showing, Heard);
 
-    /// <summary>Whether the visitor is being heard: they are writing, or hold a piece of the page they picked.</summary>
+    /// <summary>
+    /// Whether the visitor is being heard: they are writing, or hold a piece of the page they picked.
+    /// </summary>
     private bool Heard => !string.IsNullOrWhiteSpace(Runner.Draft) || Piece is not null;
 
     /// <summary>
@@ -188,7 +190,9 @@ public partial class AgentBar : IAsyncDisposable
     private BarFacts Opening => new(_held || _pointerOver, Runner.Streaming, !string.IsNullOrWhiteSpace(Runner.Draft),
         Piece is not null, Caption is not null || TalkShows);
 
-    /// <summary>Whether the site opens its bar under the pointer, as it named through its areas; a press if it named none.</summary>
+    /// <summary>
+    /// Whether the site opens its bar under the pointer, as it named through its areas; a press if it named none.
+    /// </summary>
     private bool OpensUnderThePointer => Services.GetService<BarOpening>()?.Opens == BarOpens.Hover;
 
     /// <summary>The pointer came onto the orb: on a site that opens under the pointer, that holds it open.</summary>
@@ -199,7 +203,9 @@ public partial class AgentBar : IAsyncDisposable
         _pointerAway = false;
     }
 
-    /// <summary>The pointer left the bar: a moment later, if it has not come back, it no longer holds it open.</summary>
+    /// <summary>
+    /// The pointer left the bar: a moment later, if it has not come back, it no longer holds it open.
+    /// </summary>
     private async Task OnPointerLeftAsync()
     {
         if (!_pointerOver) return;
@@ -315,8 +321,8 @@ public partial class AgentBar : IAsyncDisposable
     private bool TalkShows => _talkOpen || (!IsPutAway && Captioned.NeedsTheTalk(Last));
 
     /// <summary>
-    /// The chips show while the guide waits with nothing over the bar, listening or not. They give way to a caption, which holds the
-    /// guide's own choices and the way into the box, and to the whole talk (F134.4).
+    /// The chips show while the guide waits with nothing over the bar, listening or not. They give way to a caption,
+    /// which holds the guide's own choices and the way into the box, and to the whole talk (F134.4).
     /// </summary>
     private bool ChipsShow => State is OrbState.Idle or OrbState.Listening && Caption is null && !TalkShows;
 
