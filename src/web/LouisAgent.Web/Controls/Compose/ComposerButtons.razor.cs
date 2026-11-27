@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Components;
 
-namespace LouisAgent.Web.Components.Chat;
+namespace LouisAgent.Web.Controls.Compose;
 
 /// <summary>The Send and Stop buttons, whichever fits the moment.</summary>
 public partial class ComposerButtons

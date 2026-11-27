@@ -5,6 +5,7 @@ using LouisAgent.Web.Components.Widget.Bar.Caption.Motion;
 using LouisAgent.Web.Components.Widget.Bar.Opening;
 using LouisAgent.Web.Components.Widget.Bar.Sides;
 using LouisAgent.Web.Components.Widget.Orb;
+using LouisAgent.Web.Controls.Compose;
 using LouisAgent.Web.Scripts;
 using LouisAgent.Web.Text;
 using LouisAgent.Web.Usage;

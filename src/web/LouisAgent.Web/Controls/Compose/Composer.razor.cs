@@ -3,7 +3,7 @@ using LouisAgent.Web.Scripts;
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
 
-namespace LouisAgent.Web.Components.Chat;
+namespace LouisAgent.Web.Controls.Compose;
 
 /// <summary>
 /// The message box: the attachments, the text, and Send or Stop. It hangs its own key rule on the box when it first

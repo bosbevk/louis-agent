@@ -35,7 +35,7 @@ public static class FrameworkScripts
     /// <summary>
     /// The message box's keys: Enter sends, Shift+Enter breaks the line, wherever the box is drawn (FX70).
     /// </summary>
-    public const string Composer = Content + "Components/Chat/Composer.razor.js";
+    public const string Composer = Content + "Controls/Compose/Composer.razor.js";
 
     /// <summary>A showroom's mock website going to the place its agent showed, inside the mock (F127.1).</summary>
     public const string Mock = Content + "Components/Site/Showroom/Mock/SiteMock.razor.js";
