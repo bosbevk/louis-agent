@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Components;
 
-namespace LouisAgent.Web.Components.Editing.Inline;
+namespace LouisAgent.Web.Controls.Editing;
 
 /// <summary>
 /// The small buttons beside an item of a list that is edited on its page (F142): a step earlier, a step later, and

@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 
-namespace LouisAgent.Web.Components.Editing;
+namespace LouisAgent.Web.Controls.Editing;
 
 /// <summary>
 /// A field of short words, such as a job's stack or a skill group's skills. The words sit in the field as chips, and

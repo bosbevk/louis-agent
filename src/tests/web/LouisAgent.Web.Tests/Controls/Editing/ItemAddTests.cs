@@ -1,6 +1,6 @@
-using LouisAgent.Web.Components.Editing.Inline;
+using LouisAgent.Web.Controls.Editing;
 
-namespace LouisAgent.Web.Tests.Components.Editing.Inline;
+namespace LouisAgent.Web.Tests.Controls.Editing;
 
 /// <summary>
 /// F142: under a list that is edited on its page, a quiet button that asks for one more item, in the list's own

@@ -1,9 +1,9 @@
 using LouisAgent.Web.Components.Editing;
-using LouisAgent.Web.Components.Editing.Inline;
+using LouisAgent.Web.Controls.Editing;
 using LouisAgent.Web.Controls.Fields;
 using Microsoft.AspNetCore.Components;
 
-namespace LouisAgent.Web.Tests.Components.Editing.Inline;
+namespace LouisAgent.Web.Tests.Controls.Editing;
 
 /// <summary>
 /// F142: an item with more to it than its words (a link has a network, a name and an address) is changed in a small

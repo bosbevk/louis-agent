@@ -1,6 +1,6 @@
-using LouisAgent.Web.Components.Editing.Inline;
+using LouisAgent.Web.Controls.Editing;
 
-namespace LouisAgent.Web.Tests.Components.Editing.Inline;
+namespace LouisAgent.Web.Tests.Controls.Editing;
 
 /// <summary>
 /// F142: the small buttons beside an item of a list that is edited on its page: move it a step earlier or later,

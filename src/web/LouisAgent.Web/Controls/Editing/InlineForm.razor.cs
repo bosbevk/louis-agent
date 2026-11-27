@@ -1,6 +1,7 @@
+using LouisAgent.Web.Components.Editing;
 using Microsoft.AspNetCore.Components;
 
-namespace LouisAgent.Web.Components.Editing.Inline;
+namespace LouisAgent.Web.Controls.Editing;
 
 /// <summary>
 /// A small form for an item that is changed on its page and has more to it than its words (F142): a link has a

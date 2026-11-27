@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 
-namespace LouisAgent.Web.Components.Editing.Inline;
+namespace LouisAgent.Web.Controls.Editing;
 
 /// <summary>
 /// Words that are changed where they stand (F142). Click them and a box takes their place, with a tick and a cross:

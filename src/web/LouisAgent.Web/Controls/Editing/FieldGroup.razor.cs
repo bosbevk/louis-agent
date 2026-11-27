@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Components;
 
-namespace LouisAgent.Web.Components.Editing;
+namespace LouisAgent.Web.Controls.Editing;
 
 /// <summary>
 /// A few fields of a form that belong together (F142), under a small heading: side by side where there is room, one

@@ -1,7 +1,7 @@
-using LouisAgent.Web.Components.Editing.Inline;
+using LouisAgent.Web.Controls.Editing;
 using Microsoft.AspNetCore.Components.Web;
 
-namespace LouisAgent.Web.Tests.Components.Editing.Inline;
+namespace LouisAgent.Web.Tests.Controls.Editing;
 
 /// <summary>
 /// F142, Louis: "can we not just edit it inline?", and his pick of three for how: click the words, a box takes their

@@ -1,6 +1,6 @@
-using LouisAgent.Web.Components.Editing;
+using LouisAgent.Web.Controls.Editing;
 
-namespace LouisAgent.Web.Tests.Components.Editing;
+namespace LouisAgent.Web.Tests.Controls.Editing;
 
 /// <summary>
 /// F142: a field of short words (a job's stack, a skill group's skills): the tags sit in the field as chips, typing

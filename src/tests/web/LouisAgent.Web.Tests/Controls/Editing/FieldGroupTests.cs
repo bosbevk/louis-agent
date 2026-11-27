@@ -1,7 +1,7 @@
-using LouisAgent.Web.Components.Editing;
+using LouisAgent.Web.Controls.Editing;
 using LouisAgent.Web.Controls.Fields;
 
-namespace LouisAgent.Web.Tests.Components.Editing;
+namespace LouisAgent.Web.Tests.Controls.Editing;
 
 /// <summary>
 /// F142: a few fields of a form that belong together, under a small heading: how to reach someone, where they live.
