@@ -68,7 +68,6 @@ src/web/LouisAgent.Web/Components/Blocks/OfferCards.razor
 src/web/LouisAgent.Web/Components/BlocksView.razor
 src/web/LouisAgent.Web/Components/Chat/Header/ChatHeader.razor
 src/web/LouisAgent.Web/Components/Chat/Shell/ChatShell.razor
-src/web/LouisAgent.Web/Components/Chat/Sidebar/ChatSidebar.razor
 src/web/LouisAgent.Web/Components/CurrencySwitcher.razor
 src/web/LouisAgent.Web/Components/DelegationCard.razor
 src/web/LouisAgent.Web/Components/Editing/FieldGroup.razor

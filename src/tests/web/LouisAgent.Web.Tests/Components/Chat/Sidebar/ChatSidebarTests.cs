@@ -29,7 +29,7 @@ public class ChatSidebarTests
 
         var cut = Render(ctx);
 
-        Assert.That(cut.Find(".new-chat").TextContent, Is.EqualTo("New chat"));
+        Assert.That(cut.Find(".side-main").TextContent, Is.EqualTo("New chat"));
         Assert.That(cut.Find(".side-search").TextContent, Does.Contain("Search chats"));
         Assert.That(cut.FindAll(".sidebar-label").Select(label => label.TextContent.Trim()),
             Does.Contain("Favourites").And.Contain("Recent"));

@@ -1,0 +1,10 @@
+@use "web/tools/surface";
+
+/* A sidebar's buttons: the search's box with its shortcut, and a quiet press among the links. The main press is the
+   chat's global rule. */
+.side-search {
+    display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 12px; border-radius: 12px; font-size: 14px; color: var(--bs-secondary-color);
+    @include surface.tint(var(--web-overlay-rgb), .04); @include surface.lined(); transition: border-color .2s, color .2s, background .2s;
+}
+.side-search:hover { color: var(--bs-emphasis-color); @include surface.edged(rgba(var(--bs-primary-rgb), .45)); @include surface.tint(var(--web-overlay-rgb), .06); }
+.side-link-quiet { color: var(--bs-secondary-color); font-size: 13.5px; }
