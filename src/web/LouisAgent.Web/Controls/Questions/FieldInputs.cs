@@ -1,6 +1,6 @@
 using LouisAgent.Web.Chats.Calls.Forms;
 
-namespace LouisAgent.Web.Components.Blocks;
+namespace LouisAgent.Web.Controls.Questions;
 
 /// <summary>
 /// How a box the agent asked for is drawn in the browser, by its kind: a form's fields (F127.4.3) and a choice that

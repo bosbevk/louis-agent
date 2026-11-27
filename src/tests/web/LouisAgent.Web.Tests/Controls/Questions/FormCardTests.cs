@@ -5,7 +5,7 @@ using LouisAgent.Web.Text;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace LouisAgent.Web.Tests.Components.Blocks;
+namespace LouisAgent.Web.Tests.Controls.Questions;
 
 /// <summary>
 /// A form the agent asks with (F127.4.3, Louis: "can the agent offer a card where I can put my name in?"): an
@@ -27,6 +27,10 @@ public class FormCardTests
           ]
         }
         """;
+
+    /// <summary>That form filled in, as the visitor's message.</summary>
+    private const string FilledContact =
+        "Name: John · Phone: 066 391 2470 · Email: john@example.co.za · Anything else: Two dogs";
 
     /// <summary>A finished call with its input, an AskFor unless named otherwise.</summary>
     private static Block Call(string? input, bool failed = false, string tool = AskForCall.Tool) => new()
@@ -64,7 +68,9 @@ public class FormCardTests
             cut.FindAll(".form-input")[at].Input(values[at]);
     }
 
-    /// <summary>The question and a box per field, each the kind of box its answer needs, the long one a text area.</summary>
+    /// <summary>
+    /// The question and a box per field, each the kind of box its answer needs, the long one a text area.
+    /// </summary>
     [Test]
     public void AForm_IsDrawnAsBoxes_WithTheWorkHidden()
     {
@@ -101,8 +107,7 @@ public class FormCardTests
         Assert.Multiple(() =>
         {
             Assert.That(waitedForTheLast, Is.True);
-            Assert.That(sent,
-                Is.EqualTo("Name: John · Phone: 066 391 2470 · Email: john@example.co.za · Anything else: Two dogs"));
+            Assert.That(sent, Is.EqualTo(FilledContact));
         });
     }
 
@@ -111,9 +116,8 @@ public class FormCardTests
     public void Answered_TheFormFoldsToWhatWasSent()
     {
         using var ctx = Context();
-        const string answer = "Name: John · Phone: 066 391 2470 · Email: john@example.co.za · Anything else: Two dogs";
 
-        var cut = Render(ctx, Call(Contact), answer: answer, sent: _ => { });
+        var cut = Render(ctx, Call(Contact), answer: FilledContact, sent: _ => { });
 
         Assert.Multiple(() =>
         {
@@ -134,7 +138,9 @@ public class FormCardTests
         Assert.That(cut.FindAll(".form-card"), Is.Empty);
     }
 
-    /// <summary>While the answer still streams, or where nothing can send (a recording), the form can't be filled.</summary>
+    /// <summary>
+    /// While the answer still streams, or where nothing can send (a recording), the form can't be filled.
+    /// </summary>
     [Test]
     public void WhileStreamingOrWithNothingToSend_TheFormWaits()
     {
@@ -210,6 +216,6 @@ public class FormCardTests
 
         var cut = Render(ctx, Call(Contact), sent: _ => { });
 
-        Snapshots.Match("Components/Blocks/FormCard.html", cut.Markup);
+        Snapshots.Match("Controls/Questions/FormCard.html", cut.Markup);
     }
 }

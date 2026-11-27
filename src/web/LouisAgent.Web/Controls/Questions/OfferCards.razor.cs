@@ -2,7 +2,7 @@ using LouisAgent.Web.Chats.Calls;
 using LouisAgent.Web.Chats.Calls.Answers;
 using Microsoft.AspNetCore.Components;
 
-namespace LouisAgent.Web.Components.Blocks;
+namespace LouisAgent.Web.Controls.Questions;
 
 /// <summary>
 /// Draws the choices the agent offered as cards. A click sends the card's label as the visitor's message; once

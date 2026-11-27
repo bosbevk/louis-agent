@@ -2,7 +2,7 @@ using LouisAgent.Diagrams.Engine.Svg;
 using LouisAgent.Diagrams.Sources;
 using Microsoft.AspNetCore.Components;
 
-namespace LouisAgent.Web.Components.Blocks;
+namespace LouisAgent.Web.Controls.Graphs;
 
 /// <summary>
 /// Draws a card the agent wrote: the library draws the ticket as SVG for a page, and the chat holds it as it is.

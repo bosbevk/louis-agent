@@ -1,7 +1,7 @@
 using LouisAgent.Web.Chats.Calls.Forms;
 using Microsoft.AspNetCore.Components;
 
-namespace LouisAgent.Web.Components.Blocks;
+namespace LouisAgent.Web.Controls.Questions;
 
 /// <summary>
 /// Draws a form the agent asked with: a box per field, each suited to what it asks, and Send, which is ready once

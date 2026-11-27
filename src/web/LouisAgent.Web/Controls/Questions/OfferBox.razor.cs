@@ -3,7 +3,7 @@ using LouisAgent.Web.Chats.Calls.Answers;
 using LouisAgent.Web.Chats.Calls.Forms;
 using Microsoft.AspNetCore.Components;
 
-namespace LouisAgent.Web.Components.Blocks;
+namespace LouisAgent.Web.Controls.Questions;
 
 /// <summary>
 /// A choice the agent offered that asks the visitor to write (FX147, Louis: "that first card should have had a input

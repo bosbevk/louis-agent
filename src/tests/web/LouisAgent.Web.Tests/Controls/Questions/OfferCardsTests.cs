@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using ChatModel = LouisAgent.Web.Chats.Chat;
 
-namespace LouisAgent.Web.Tests.Components.Blocks;
+namespace LouisAgent.Web.Tests.Controls.Questions;
 
 /// <summary>
 /// Choices the agent offers (F127.4.1, Louis: "when the guide must give options to the user, like you do for me"):
@@ -203,7 +203,7 @@ public class OfferCardsTests
 
         var cut = Render(ctx, Call(Booking), chosen: _ => { });
 
-        Snapshots.Match("Components/Blocks/OfferCards.html", cut.Markup);
+        Snapshots.Match("Controls/Questions/OfferCards.html", cut.Markup);
     }
 
     /// <summary>Choices where one asks the visitor to write: their business, in a box of its own.</summary>

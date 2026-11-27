@@ -5,7 +5,7 @@ using LouisAgent.Web.Components;
 using LouisAgent.Web.Text;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace LouisAgent.Web.Tests.Components.Blocks;
+namespace LouisAgent.Web.Tests.Controls.Graphs;
 
 /// <summary>
 /// A card the agent draws (F127.4.1): a <c>ShowCard</c> call in the stream is drawn in the chat as the diagrams
@@ -129,7 +129,7 @@ public class DrawnCardTests
 
         var cut = Render(ctx, Call(Booking), false);
 
-        Snapshots.Match("Components/Blocks/DrawnCard.html", cut.Markup);
+        Snapshots.Match("Controls/Graphs/DrawnCard.html", cut.Markup);
     }
 
     /// <summary>
@@ -143,7 +143,7 @@ public class DrawnCardTests
     public void TheCard_WearsTheTheme(string name)
     {
         string sheet = File.ReadAllText(Path.Combine(TestPaths.RepoRoot,
-            "src/web/LouisAgent.Web/Components/Blocks/DrawnCard.razor.scss"));
+            "src/web/LouisAgent.Web/Controls/Graphs/DrawnCard.razor.scss"));
 
         Assert.That(sheet, Does.Contain(name));
     }
