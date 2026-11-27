@@ -3,9 +3,9 @@ using LouisAgent.Diagrams.Cards.Links;
 using LouisAgent.Diagrams.Flow.Spec;
 using LouisAgent.Diagrams.Icons;
 using LouisAgent.Diagrams.Sources;
-using LouisAgent.Web.Components.Graphs;
+using LouisAgent.Web.Controls.Graphs;
 
-namespace LouisAgent.Web.Tests.Components.Graphs;
+namespace LouisAgent.Web.Tests.Controls.Graphs;
 
 /// <summary>
 /// F164.1: a page's picture is drawn by the diagram engine's own renderer, inline as SVG (Louis: "we must use
@@ -77,7 +77,7 @@ public class DiagramFigureTests
     public void TheNarrowDrawing_IsShownAtItsOwnSize()
     {
         string rules = File.ReadAllText(Path.Combine(TestPaths.RepoRoot,
-            "src/web/LouisAgent.Web/Components/Graphs/DiagramFigure.razor.scss")).ReplaceLineEndings("\n");
+            "src/web/LouisAgent.Web/Controls/Graphs/DiagramFigure.razor.scss")).ReplaceLineEndings("\n");
 
         Assert.That(rules, Does.Contain(".diagram-narrow ::deep svg {\n    width: auto;\n    max-width: 100%;\n"));
     }
@@ -123,7 +123,7 @@ public class DiagramFigureTests
     public void BelowMedium_ASlidingFigure_KeepsItsWidth_AndScrolls()
     {
         string rules = File.ReadAllText(Path.Combine(TestPaths.RepoRoot,
-            "src/web/LouisAgent.Web/Components/Graphs/DiagramFigure.razor.scss")).ReplaceLineEndings("\n");
+            "src/web/LouisAgent.Web/Controls/Graphs/DiagramFigure.razor.scss")).ReplaceLineEndings("\n");
         int phoneAt = rules.IndexOf("@media (max-width: 767.98px)", StringComparison.Ordinal);
 
         Assert.That(phoneAt, Is.GreaterThan(0), "a rule below Bootstrap's medium screen");

@@ -3,7 +3,7 @@ using LouisAgent.Diagrams.Engine.Svg.Fits;
 using LouisAgent.Diagrams.Sources;
 using Microsoft.AspNetCore.Components;
 
-namespace LouisAgent.Web.Components.Graphs;
+namespace LouisAgent.Web.Controls.Graphs;
 
 /// <summary>
 /// A page's picture (F164.1, Louis: "we must use digrams to render the graphs in svg on the page"): any kind the

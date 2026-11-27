@@ -61,5 +61,5 @@ The framework's web draws every diagram by these rules, and a site only declares
 - [ADR 0084: every site is built on the framework's web](0084-every-site-is-built-on-the-frameworks-web.md)
 - [ADR 0034: code a person can maintain](0034-code-a-person-can-maintain.md)
 - `src/web/LouisAgent.Diagrams/Flow/GraphLayout.cs`, `EdgeRouter.cs` (moved from `LouisAgent.Web/Graphs/` in
-  CL60.1), `src/web/LouisAgent.Web/Components/Graphs/GraphView.razor`
+  CL60.1), `src/web/LouisAgent.Web/Controls/Graphs/GraphView.razor`
 - [FX85](../fixes/README.md) in the fixes list, F111 in the work log

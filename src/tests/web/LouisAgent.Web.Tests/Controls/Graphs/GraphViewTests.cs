@@ -1,9 +1,9 @@
 using System.Globalization;
 using LouisAgent.Diagrams.Flow.Shapes;
 using LouisAgent.Diagrams.Flow.Spec;
-using LouisAgent.Web.Components.Graphs;
+using LouisAgent.Web.Controls.Graphs;
 
-namespace LouisAgent.Web.Tests.Components.Graphs;
+namespace LouisAgent.Web.Tests.Controls.Graphs;
 
 /// <summary>
 /// The view draws a diagram from its data (F111): one path per arrow, one group per box, a word where an arrow has
@@ -173,6 +173,6 @@ public class GraphViewTests
 
         var cut = Render(ctx);
 
-        Snapshots.Match("Components/Graphs/GraphView.html", cut.Markup);
+        Snapshots.Match("Controls/Graphs/GraphView.html", cut.Markup);
     }
 }

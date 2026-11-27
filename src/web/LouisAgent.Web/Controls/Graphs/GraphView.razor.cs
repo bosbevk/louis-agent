@@ -7,7 +7,7 @@ using LouisAgent.Diagrams.Flow.Shapes;
 using LouisAgent.Diagrams.Flow.Spec;
 using Microsoft.AspNetCore.Components;
 
-namespace LouisAgent.Web.Components.Graphs;
+namespace LouisAgent.Web.Controls.Graphs;
 
 /// <summary>
 /// Draws a diagram from its data (F111): places the spec once per render and hands the markup the numbers as text,

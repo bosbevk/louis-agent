@@ -74,8 +74,6 @@ src/web/LouisAgent.Web/Components/Editing/Inline/InlineForm.razor
 src/web/LouisAgent.Web/Components/Editing/Inline/ItemAdd.razor
 src/web/LouisAgent.Web/Components/Editing/Inline/ItemTools.razor
 src/web/LouisAgent.Web/Components/Editing/TagInput.razor
-src/web/LouisAgent.Web/Components/Graphs/DiagramFigure.razor
-src/web/LouisAgent.Web/Components/Graphs/GraphView.razor
 src/web/LouisAgent.Web/Components/Recorded/RecordedChat.razor
 src/web/LouisAgent.Web/Components/Screens/Acting/ScreenActionButton.razor
 src/web/LouisAgent.Web/Components/Screens/Forms/ScreenForm.razor
