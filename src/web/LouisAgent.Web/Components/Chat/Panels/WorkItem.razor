@@ -1,54 +1,28 @@
-@* One piece of work a chat handed out: who did it, with which toolsets, the task, its steps as they happen, and what it cost. *@
-<section class="work-item @Status">
-    <div class="work-item-head">
-        @if (Avatar is not null)
-        {
-            <img src="@Avatar" alt="" class="work-avatar" />
-        }
-        <div class="work-who">
-            <small>@Text.DelegatedTo</small>
-            <strong>@Who</strong>
-        </div>
-        <span class="work-status">@(Status switch { "running" => Text.Working, "failed" => Text.Failed, _ => Text.Done })</span>
-    </div>
-
-    @if (Delegation.Toolsets.Count > 0)
-    {
-        <div class="work-chips">
-            @foreach (string toolset in Delegation.Toolsets)
-            {
-                <span class="toolset-chip">@toolset</span>
-            }
-        </div>
-    }
-
+@* One piece of work a chat handed out: who did it, with which toolsets, the task, its steps as they happen, and what
+   it cost. Drawn with the framework's controls (ADR 0125). *@
+<WorkCard Label="@Text.DelegatedTo" Who="@Who" Picture="@Avatar" State="State" StateText="@StateText">
+    <TagList Tags="Delegation.Toolsets"/>
     @if (Delegation.Task is { Length: > 0 } task)
     {
-        <p class="work-task" title="@task">@task</p>
+        <Well Text="@task"/>
     }
-
-    <div class="work-label">@Text.StepsLabel</div>
-    @if (Steps.Count == 0 && Thoughts == 0)
-    {
-        <div class="work-step waiting">@(Status == "running" ? Text.Starting + "…" : "—")</div>
-    }
-    <ol class="work-steps">
+    <QuietLine Text="@Text.StepsLabel"/>
+    <Trail>
+        @if (Steps.Count == 0 && Thoughts == 0)
+        {
+            <TrailStep State="TrailState.Waiting" Name="@NoStepsYet"/>
+        }
         @foreach (var step in Steps)
         {
-            <WorkStep Step="step" Currency="Currency" />
+            <WorkStep Step="step" Currency="Currency"/>
         }
-    </ol>
+    </Trail>
     @if (Thoughts > 0)
     {
-        <div class="work-thoughts">@Text.Steps(Steps.Count, Thoughts)</div>
+        <QuietLine Text="@Text.Steps(Steps.Count, Thoughts)"/>
     }
-
     @if (Block.SubTurn?.Usage is { } usage)
     {
-        <div class="work-cost" title="@UsageFormat.Detail(usage, Currency)">
-            <span>@Text.Cost</span>
-            <strong data-count="@UsageFormat.Cost(usage, Currency)">@UsageFormat.Cost(usage, Currency)</strong>
-            <span>@usage.Requests @Text.Requests</span>
-        </div>
+        <FigureLine Text="@CostLine(usage)" Detail="@UsageFormat.Detail(usage, Currency)"/>
     }
-</section>
+</WorkCard>

@@ -1,4 +1,5 @@
 using LouisAgent.Web.Chats;
+using LouisAgent.Web.Controls.Trails;
 using LouisAgent.Web.Text;
 using LouisAgent.Web.Usage;
 using Microsoft.AspNetCore.Components;
@@ -39,4 +40,27 @@ public partial class WorkItem
 
     /// <summary>How many times the subagent has stopped to think.</summary>
     private int Thoughts => Block.SubTurn?.Blocks.Count(b => b.Kind == BlockKind.Thinking) ?? 0;
+
+    /// <summary>Where the work stands, by the status the panel hands down.</summary>
+    private TrailState State => Status switch
+    {
+        "running" => TrailState.Waiting,
+        "failed" => TrailState.Failed,
+        _ => TrailState.Done
+    };
+
+    /// <summary>Where it stands, in the chat's words.</summary>
+    private string StateText => State switch
+    {
+        TrailState.Waiting => Text.Working,
+        TrailState.Failed => Text.Failed,
+        _ => Text.Done
+    };
+
+    /// <summary>The line before the first step: starting while it runs, a dash once it ended with none.</summary>
+    private string NoStepsYet => State == TrailState.Waiting ? $"{Text.Starting}…" : "—";
+
+    /// <summary>What the work cost, and in how many requests.</summary>
+    private string CostLine(TurnUsage usage) =>
+        $"{Text.Cost} {UsageFormat.Cost(usage, Currency)} · {usage.Requests} {Text.Requests}";
 }

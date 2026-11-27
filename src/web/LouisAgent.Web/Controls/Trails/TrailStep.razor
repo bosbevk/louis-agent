@@ -1,0 +1,23 @@
+@* One step of a trail: its sign, then its name and what it was given; a step that handed its work on holds, under its
+   name line, what the page puts there. *@
+<li class="@Classes">
+    <span class="trail-mark">@TrailMarks.Of(State)</span>
+    @if (ChildContent is null)
+    {
+        <span class="trail-name">@Name</span>
+        @if (Detail is { Length: > 0 })
+        {
+            <span class="trail-detail">@Detail</span>
+        }
+    }
+    else
+    {
+        <div class="trail-body">
+            <span class="trail-line"><span class="trail-name">@Name</span>@if (Detail is { Length: > 0 })
+                {
+                    <span class="trail-detail">@Detail</span>
+                }</span>
+            @ChildContent
+        </div>
+    }
+</li>

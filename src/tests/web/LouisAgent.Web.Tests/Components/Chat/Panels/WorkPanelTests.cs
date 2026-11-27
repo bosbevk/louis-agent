@@ -54,8 +54,8 @@ public class WorkPanelTests
             Turns = [turn]
         }));
 
-        Assert.That(cut.Find(".work-label").TextContent, Is.EqualTo("Steps"));
-        Assert.That(cut.Find(".work-cost").TextContent, Does.Contain("Cost").And.Contain("requests"));
+        Assert.That(cut.Find(".work-item .muted").TextContent, Is.EqualTo("Steps"));
+        Assert.That(cut.Find(".work-item .figure-line").TextContent, Does.Contain("Cost").And.Contain("requests"));
         Assert.That(cut.Find(".work-foot").TextContent, Does.Contain("This chat").And.Contain("Subagents"));
         Assert.That(cut.FindAll(".work-avatar"), Is.Empty);
     }

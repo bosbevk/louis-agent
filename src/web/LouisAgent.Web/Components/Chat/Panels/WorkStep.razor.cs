@@ -16,6 +16,18 @@ public partial class WorkStep
     /// <summary>The currency a lookup agent's cost shows in.</summary>
     [Parameter] public CurrencyChoice? Currency { get; set; }
 
+    /// <summary>The lookup agent's own tool calls, under its step.</summary>
+    private IReadOnlyList<Block> LookupSteps =>
+        Step.SubTurn?.Blocks.Where(block => block.Kind == BlockKind.Tool).ToList() ?? [];
+
+    /// <summary>The lookup agent's toolsets, and its model when it named one.</summary>
+    private IReadOnlyList<string> TagsOf(Delegation lookup) =>
+        lookup.Llm is { } llm ? [.. lookup.Toolsets, $"{Text.OnModel} {llm}"] : lookup.Toolsets;
+
+    /// <summary>What the lookup agent cost, and in how many requests.</summary>
+    private string CostLine(TurnUsage usage) =>
+        $"{UsageFormat.Cost(usage, Currency)} · {usage.Requests} {Text.Requests}";
+
     /// <summary>A tool call's input on one line, without its braces.</summary>
     private static string Summarise(string? json)
     {

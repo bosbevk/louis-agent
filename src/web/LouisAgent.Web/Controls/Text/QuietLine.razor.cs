@@ -7,4 +7,7 @@ public partial class QuietLine
 {
     /// <summary>The words.</summary>
     [Parameter, EditorRequired] public string Text { get; set; } = "";
+
+    /// <summary>The whole of the words, shown on a hover where the line is cut short; none for none.</summary>
+    [Parameter] public string? Title { get; set; }
 }
