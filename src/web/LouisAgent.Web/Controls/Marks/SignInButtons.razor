@@ -1,0 +1,13 @@
+@* The other ways to sign in: a button each, a brand's in its own look with its logo; none draws nothing. *@
+@if (Choices.Count > 0)
+{
+    <div class="sign-in-buttons">
+        @foreach (var choice in Choices)
+        {
+            <a class="@Look(choice)" href="@choice.Href">
+                <ProviderLogo Brand="choice.Brand"/>
+                <span>@choice.Text</span>
+            </a>
+        }
+    </div>
+}

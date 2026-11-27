@@ -27,8 +27,9 @@ public class ProviderBrandTests
         {
             var button = cut.Find($"a[href^='account/external/{name}']");
             Assert.That(button.ClassList, Does.Contain("provider-button").And.Contain(look));
-            Assert.That(button.ClassList, Does.Not.Contain("account-button"), "the site's own action look stays off it");
-            Assert.That(button.QuerySelector("svg.provider-logo[aria-hidden='true']"), Is.Not.Null, "the logo, beside the words");
+            Assert.That(button.ClassList, Does.Not.Contain("is-plain"), "the site's own action look stays off it");
+            Assert.That(button.QuerySelector("svg.provider-logo[aria-hidden='true']"), Is.Not.Null,
+                "the logo, beside the words");
             Assert.That(button.TextContent.Trim(), Is.EqualTo(words));
         });
     }
@@ -57,8 +58,8 @@ public class ProviderBrandTests
 
         cut.WaitForAssertion(() =>
         {
-            var button = cut.Find(".account-providers a");
-            Assert.That(button.ClassList, Does.Contain("account-button").And.Contain("is-plain"));
+            var button = cut.Find(".sign-in-buttons a");
+            Assert.That(button.ClassList, Does.Contain("provider-button").And.Contain("is-plain"));
             Assert.That(button.QuerySelector("svg"), Is.Null);
         });
     }

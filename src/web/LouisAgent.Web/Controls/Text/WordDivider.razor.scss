@@ -1,0 +1,18 @@
+@use "web/tools/surface";
+
+/* A line across with a small word in its middle. */
+.word-divider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--bs-tertiary-color);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+.word-divider::before,
+.word-divider::after {
+    content: "";
+    flex: 1;
+    @include surface.rule(top);
+}

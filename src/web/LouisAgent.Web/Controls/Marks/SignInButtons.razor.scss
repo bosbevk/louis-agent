@@ -1,14 +1,17 @@
 @use "web/tools/surface";
 
-/* The divider's word between the password form and the providers' buttons. */
-.account-divider { display: flex; align-items: center; gap: 10px; color: var(--bs-tertiary-color); font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
-.account-divider::before, .account-divider::after { content: ""; flex: 1; @include surface.rule(top); }
+/* The other ways to sign in, a button each, in a column. */
+.sign-in-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
 
 /* ---- A provider's own button (FX67): each in the look its brand guidelines give, which no site may restyle, so these
    rules don't read the site's colours. The same height and width for all three, so none is less prominent than another
    (Google's rule). Google: the dark theme, Google Sans Medium 14/20, 12px before the G, 10px after it, a 1px stroke,
    rectangular. Microsoft: the dark theme, Segoe UI Semibold 15px, the four squares, square corners. LinkedIn: its blue,
-   the white "in", the words in white. ---- */
+   the white "in", the words in white. A provider with no brand keeps the site's quiet button. ---- */
 .provider-button {
     display: flex; align-items: center; justify-content: center; gap: 10px; height: 40px; padding: 0 12px;
     border: 1px solid transparent; text-decoration: none; cursor: pointer; transition: filter .15s;
@@ -16,6 +19,10 @@
 .provider-button:hover { filter: brightness(1.12); text-decoration: none; }
 .provider-button ::deep .provider-logo { flex: none; }
 
+.provider-button.is-plain {
+    font: inherit; font-weight: 700; border-radius: var(--bs-border-radius);
+    @include surface.quiet-press();
+}
 .provider-button.is-google {
     @include surface.slab(var(--web-google-bg)); @include surface.edged(var(--web-google-stroke)); color: var(--web-google-text); border-radius: 4px;
     font: 500 14px/20px "Google Sans", Roboto, Arial, sans-serif; letter-spacing: .25px;
