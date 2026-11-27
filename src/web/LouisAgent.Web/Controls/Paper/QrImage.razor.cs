@@ -1,7 +1,7 @@
 using LouisAgent.Web.Paper;
 using Microsoft.AspNetCore.Components;
 
-namespace LouisAgent.Web.Components.Paper;
+namespace LouisAgent.Web.Controls.Paper;
 
 /// <summary>
 /// A QR code drawn as a picture (FX154): black cells on a white square, sharp at any size since it is drawn, not

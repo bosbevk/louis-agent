@@ -1,7 +1,7 @@
 using LouisAgent.Testing;
-using LouisAgent.Web.Components.Paper;
+using LouisAgent.Web.Controls.Paper;
 
-namespace LouisAgent.Web.Tests.Components.Paper;
+namespace LouisAgent.Web.Tests.Controls.Paper;
 
 /// <summary>
 /// A page that prints as itself: on paper an A4 sheet in black on white with the site's frame left off and no

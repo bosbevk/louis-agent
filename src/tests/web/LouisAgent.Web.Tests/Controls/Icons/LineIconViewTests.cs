@@ -1,7 +1,7 @@
 using LouisAgent.Diagrams.Icons;
-using LouisAgent.Web.Components.Icons;
+using LouisAgent.Web.Controls.Icons;
 
-namespace LouisAgent.Web.Tests.Components.Icons;
+namespace LouisAgent.Web.Tests.Controls.Icons;
 
 /// <summary>
 /// F134.1: a demo's sign was an emoji, and Windows draws an emoji black and uneven (Louis: "this looks off and those

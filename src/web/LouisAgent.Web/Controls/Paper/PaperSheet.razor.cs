@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Components;
 
-namespace LouisAgent.Web.Components.Paper;
+namespace LouisAgent.Web.Controls.Paper;
 
 /// <summary>
 /// A page that prints as itself: on paper it is an A4 sheet in black on white, with the site's frame, its menu and

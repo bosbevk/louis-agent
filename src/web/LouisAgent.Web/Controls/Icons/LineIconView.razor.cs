@@ -2,7 +2,7 @@ using LouisAgent.Diagrams.Engine.Icons;
 using LouisAgent.Diagrams.Icons;
 using Microsoft.AspNetCore.Components;
 
-namespace LouisAgent.Web.Components.Icons;
+namespace LouisAgent.Web.Controls.Icons;
 
 /// <summary>
 /// Draws one line icon on a page (F134.1), in the colour and at the size of the words around it, the same on every

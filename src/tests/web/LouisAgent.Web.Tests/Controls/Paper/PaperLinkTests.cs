@@ -1,7 +1,7 @@
-using LouisAgent.Web.Components.Paper;
+using LouisAgent.Web.Controls.Paper;
 using LouisAgent.Web.Paper;
 
-namespace LouisAgent.Web.Tests.Components.Paper;
+namespace LouisAgent.Web.Tests.Controls.Paper;
 
 /// <summary>
 /// FX154, Louis: "in a pdf hyperlinks is qr codes always", and of a link on paper, "other wise how else?". A link

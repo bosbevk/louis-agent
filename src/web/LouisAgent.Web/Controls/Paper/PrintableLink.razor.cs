@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Components;
 
-namespace LouisAgent.Web.Components.Paper;
+namespace LouisAgent.Web.Controls.Paper;
 
 /// <summary>
 /// A link that prints: on a screen the link with its words, on paper its QR code in the link's place, since a link

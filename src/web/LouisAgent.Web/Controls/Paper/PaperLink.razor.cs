@@ -1,7 +1,7 @@
 using LouisAgent.Web.Paper;
 using Microsoft.AspNetCore.Components;
 
-namespace LouisAgent.Web.Components.Paper;
+namespace LouisAgent.Web.Controls.Paper;
 
 /// <summary>
 /// A link as it is printed (FX154, Louis: "in a pdf hyperlinks is qr codes always"): its QR code, its words and its
