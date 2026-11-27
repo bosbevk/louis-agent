@@ -1,0 +1,12 @@
+@* What a panel says while empty: its picture, its title, a line on what will come. *@
+<div class="work-empty">
+    @if (Picture is not null)
+    {
+        <img src="@Picture" alt="" width="56" height="56"/>
+    }
+    <strong>@Title</strong>
+    @if (Text is not null)
+    {
+        <p>@Text</p>
+    }
+</div>

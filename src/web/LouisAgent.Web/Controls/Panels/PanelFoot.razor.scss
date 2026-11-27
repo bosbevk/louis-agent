@@ -1,0 +1,5 @@
+@use "web/tools/surface";
+
+/* A panel's foot: its figures spread across it, over a rule, each value in bold. */
+.work-foot { display: flex; justify-content: space-between; gap: 8px; padding: 12px 20px 16px; @include surface.rule($side: top); font-size: 12px; color: var(--bs-secondary-color); font-variant-numeric: tabular-nums; }
+.work-foot strong { color: var(--bs-emphasis-color); font-weight: 700; margin-left: 4px; }

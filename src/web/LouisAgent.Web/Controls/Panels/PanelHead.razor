@@ -1,0 +1,10 @@
+@* A side panel's head: its title and count, the hide press on a wide screen, the offcanvas's close on a narrow one. *@
+<div class="work-head">
+    <span class="work-title">@Title</span>
+    @if (Count is > 0)
+    {
+        <span class="work-count">@Count</span>
+    }
+    <button class="icon d-none d-xl-inline-grid" type="button" @onclick="OnHide" title="@HideTitle" aria-label="@HideTitle">⇥</button>
+    <button class="icon d-xl-none" type="button" data-bs-dismiss="offcanvas" data-bs-target="#@Offcanvas" aria-label="@CloseTitle">×</button>
+</div>
