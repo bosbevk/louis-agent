@@ -1,0 +1,23 @@
+{
+  "kind": "flow",
+  "type": "activity",
+  "title": "LouisAgent.Api.Budgets: a save, step by step",
+  "caption": "A budget takes its id's place: added when the place was empty, changed when it held an older budget, never kept twice.",
+  "flow": {
+    "direction": "down",
+    "nodes": [
+      { "id": "save", "label": "SaveAsync(budget)", "icon": "user", "tone": "blue", "shape": "terminal" },
+      { "id": "kept", "label": "A budget kept\nunder its id?", "icon": "branch", "tone": "green", "shape": "decision" },
+      { "id": "add", "label": "Added", "icon": "box", "tone": "violet" },
+      { "id": "change", "label": "Changed to\nthe new budget", "icon": "box", "tone": "violet" },
+      { "id": "done", "label": "Listed by id", "icon": "stack", "tone": "blue", "shape": "terminal" }
+    ],
+    "edges": [
+      { "from": "save", "to": "kept" },
+      { "from": "kept", "to": "add", "word": "no" },
+      { "from": "kept", "to": "change", "word": "yes" },
+      { "from": "add", "to": "done" },
+      { "from": "change", "to": "done" }
+    ]
+  }
+}

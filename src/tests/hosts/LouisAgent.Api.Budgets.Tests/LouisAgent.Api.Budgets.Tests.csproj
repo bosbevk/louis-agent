@@ -20,8 +20,10 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\hosts\LouisAgent.Api.Budgets\LouisAgent.Api.Budgets.csproj" />
-    <!-- The API in memory, on a test server, and the store contracts that run once against memory, once against Mongo. -->
+    <!-- The API in memory, on a test server. -->
     <ProjectReference Include="..\LouisAgent.Api.Testing\LouisAgent.Api.Testing.csproj" />
+    <!-- What every budget store keeps, run here on the in-memory store. -->
+    <ProjectReference Include="..\LouisAgent.Api.Budgets.Testing\LouisAgent.Api.Budgets.Testing.csproj" />
     <!-- The fakes and the repo paths every test project shares; no test project references another. -->
     <ProjectReference Include="..\..\shared\LouisAgent.Testing\LouisAgent.Testing.csproj" />
   </ItemGroup>

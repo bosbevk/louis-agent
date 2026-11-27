@@ -197,4 +197,4 @@ project is not a package ([ADR 0130](../adr/0130-the-framework-is-published-as-p
 [ADR 0134](../adr/0134-an-eval-is-one-file-of-conversations.md) · [Test projects](tests.md)
 
 ---
-[Projects](README.md) · Previous: [LouisAgent.Evals.Contracts](LouisAgent.Evals.Contracts.md) · Next: [Test projects](tests.md)
+[Projects](README.md) · Previous: [LouisAgent.Evals.Contracts](LouisAgent.Evals.Contracts.md) · Next: [LouisAgent.Api.Budgets](LouisAgent.Api.Budgets.md)

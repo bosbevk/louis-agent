@@ -1,0 +1,18 @@
+{
+  "kind": "sequence",
+  "title": "LouisAgent.Api.Budgets: a budget saved, changed and listed",
+  "caption": "Whoever holds the store saves a budget, saves it again with a new limit, and lists: one budget, the newer one, by id.",
+  "sequence": {
+    "participants": [
+      { "id": "C", "label": "A caller", "icon": "user", "tone": "blue" },
+      { "id": "S", "label": "IBudgetStore", "icon": "stack", "tone": "violet" }
+    ],
+    "steps": [
+      { "step": "message", "from": "C", "to": "S", "text": "SaveAsync(visitor-day, $0.50)" },
+      { "step": "message", "from": "C", "to": "S", "text": "SaveAsync(visitor-day, $2)" },
+      { "step": "note", "over": ["S"], "text": "the second takes the first one's place" },
+      { "step": "message", "from": "C", "to": "S", "text": "ListAsync()" },
+      { "step": "reply", "from": "S", "to": "C", "text": "[visitor-day, $2], by id" }
+    ]
+  }
+}

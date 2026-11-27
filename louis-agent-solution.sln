@@ -802,6 +802,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LouisAgent.Api.Budgets.Test
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LouisAgent.Web.Budgets.Tests", "src\tests\web\LouisAgent.Web.Budgets.Tests\LouisAgent.Web.Budgets.Tests.csproj", "{0E0A4B00-71C7-4DBA-AD61-C654BB04147B}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LouisAgent.Api.Budgets.Testing", "src\tests\hosts\LouisAgent.Api.Budgets.Testing\LouisAgent.Api.Budgets.Testing.csproj", "{4FBB96BA-67C3-4E83-98E3-84B0BD1A3078}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -2300,6 +2302,18 @@ Global
 		{0E0A4B00-71C7-4DBA-AD61-C654BB04147B}.Release|x64.Build.0 = Release|Any CPU
 		{0E0A4B00-71C7-4DBA-AD61-C654BB04147B}.Release|x86.ActiveCfg = Release|Any CPU
 		{0E0A4B00-71C7-4DBA-AD61-C654BB04147B}.Release|x86.Build.0 = Release|Any CPU
+		{4FBB96BA-67C3-4E83-98E3-84B0BD1A3078}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4FBB96BA-67C3-4E83-98E3-84B0BD1A3078}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4FBB96BA-67C3-4E83-98E3-84B0BD1A3078}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{4FBB96BA-67C3-4E83-98E3-84B0BD1A3078}.Debug|x64.Build.0 = Debug|Any CPU
+		{4FBB96BA-67C3-4E83-98E3-84B0BD1A3078}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{4FBB96BA-67C3-4E83-98E3-84B0BD1A3078}.Debug|x86.Build.0 = Debug|Any CPU
+		{4FBB96BA-67C3-4E83-98E3-84B0BD1A3078}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4FBB96BA-67C3-4E83-98E3-84B0BD1A3078}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4FBB96BA-67C3-4E83-98E3-84B0BD1A3078}.Release|x64.ActiveCfg = Release|Any CPU
+		{4FBB96BA-67C3-4E83-98E3-84B0BD1A3078}.Release|x64.Build.0 = Release|Any CPU
+		{4FBB96BA-67C3-4E83-98E3-84B0BD1A3078}.Release|x86.ActiveCfg = Release|Any CPU
+		{4FBB96BA-67C3-4E83-98E3-84B0BD1A3078}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -2505,5 +2519,6 @@ Global
 		{5D4BB3DE-46EF-4B97-B0C9-44123CAA000E} = {6F1D3A52-8C47-4E19-9B20-3A7C51E0D403}
 		{66EB9A6E-9168-401A-AF85-1D48C4BB6487} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0171}
 		{0E0A4B00-71C7-4DBA-AD61-C654BB04147B} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0172}
+		{4FBB96BA-67C3-4E83-98E3-84B0BD1A3078} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0171}
 	EndGlobalSection
 EndGlobal

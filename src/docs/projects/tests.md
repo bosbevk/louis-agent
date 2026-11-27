@@ -290,4 +290,4 @@ The orchestrator's whole loop, run against a scripted LouisAgent.Api, has no tes
 [Write and run tests](../guides/write-tests.md) · [Architecture § Testing](../architecture/08-crosscutting-concepts.md#testing)
 
 ---
-[Projects](README.md) · Previous: [LouisAgent.Api.Evals](LouisAgent.Api.Evals.md)
+[Projects](README.md) · Previous: [LouisAgent.Api.Budgets](LouisAgent.Api.Budgets.md)

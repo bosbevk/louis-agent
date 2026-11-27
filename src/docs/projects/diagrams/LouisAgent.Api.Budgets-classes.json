@@ -1,0 +1,43 @@
+{
+  "kind": "classes",
+  "title": "LouisAgent.Api.Budgets: the classes",
+  "caption": "The store's seam, the store that keeps budgets in memory, and the budget it keeps, from the API's contracts.",
+  "classes": {
+    "types": [
+      {
+        "id": "store",
+        "name": "IBudgetStore",
+        "kind": "interface",
+        "members": [
+          "Task<IReadOnlyList<Budget>> ListAsync()",
+          "Task SaveAsync(Budget budget)",
+          "Task DeleteAsync(string id)"
+        ]
+      },
+      {
+        "id": "memory",
+        "name": "InMemoryBudgetStore",
+        "kind": "class",
+        "members": [ "ConcurrentDictionary<string, Budget> _budgets" ]
+      },
+      {
+        "id": "budget",
+        "name": "Budget",
+        "kind": "record, LouisAgent.Api.Contracts",
+        "members": [
+          "string Id",
+          "BudgetFor For",
+          "BudgetScope Scope",
+          "decimal LimitUsd",
+          "IReadOnlyList<decimal> WarnAt",
+          "BudgetAction Action",
+          "IReadOnlyList<BudgetProblem> FindProblems()"
+        ]
+      }
+    ],
+    "relations": [
+      { "from": "memory", "to": "store", "kind": "implements" },
+      { "from": "store", "to": "budget", "kind": "holds" }
+    ]
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "kind": "cards",
+  "title": "LouisAgent.Api.Budgets: the overview",
+  "caption": "What the budgets' library holds today: one seam a host keeps its budgets behind, and the store that keeps them in this process's memory.",
+  "cards": {
+    "rows": [
+      {
+        "cards": [
+          {
+            "id": "top",
+            "icon": "stack",
+            "title": "LouisAgent.Api.Budgets",
+            "code": "IBudgetStore",
+            "text": "Where a host keeps the budgets its admin sets.",
+            "look": "highlight"
+          }
+        ]
+      },
+      {
+        "cards": [
+          {
+            "id": "seam",
+            "icon": "stack",
+            "title": "The seam",
+            "code": "IBudgetStore",
+            "text": "Lists by id, saves by id, deletes; an unknown id is no error."
+          },
+          {
+            "id": "memory",
+            "icon": "box",
+            "title": "In memory",
+            "code": "InMemoryBudgetStore",
+            "text": "For a test and a host with no database; a restart forgets."
+          }
+        ]
+      }
+    ],
+    "links": [
+      { "from": "top", "to": "seam" },
+      { "from": "top", "to": "memory" }
+    ]
+  }
+}
