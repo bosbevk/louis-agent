@@ -16,9 +16,7 @@ packs/web/LouisAgent.Packs.Git.Web/Views/Changes/ChangesPanel.razor
 packs/web/LouisAgent.Packs.Git.Web/Views/Changes/DiffViewer.razor
 packs/web/LouisAgent.Packs.Git.Web/Views/GitBranchesView.razor
 packs/web/LouisAgent.Packs.Git.Web/Views/GitChangesView.razor
-src/site/LouisAgent.Site/Admin/ResumeCard.razor
 src/site/LouisAgent.Site/Admin/ResumeEditor.razor
-src/site/LouisAgent.Site/Admin/ResumeLinks.razor
 src/site/LouisAgent.Site/Admin/ResumeSheet.razor
 src/site/LouisAgent.Site/Components/Cv/History/ResumeEducation.razor
 src/site/LouisAgent.Site/Components/Cv/History/ResumeJobs.razor
