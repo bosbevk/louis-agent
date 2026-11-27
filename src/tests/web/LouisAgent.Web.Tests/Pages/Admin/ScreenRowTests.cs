@@ -62,7 +62,7 @@ public class ScreenRowTests
         var page = Render(ctx, new FakeRow());
 
         Assert.That(page.Find("h1").TextContent, Is.EqualTo("Melktert"));
-        Assert.That(page.FindAll(".screen-form .screen-field"), Has.Count.EqualTo(1));
+        Assert.That(page.FindAll("form.form-box .field"), Has.Count.EqualTo(1));
         Assert.That(page.Find(".page-actions a").GetAttribute("href"), Is.EqualTo("admin/screens/dishes"));
     }
 
@@ -74,7 +74,7 @@ public class ScreenRowTests
         var api = new FakeRow();
         var page = Render(ctx, api);
 
-        page.Find(".screen-form").Submit();
+        page.Find("form.form-box").Submit();
 
         page.WaitForAssertion(() => Assert.That(api.Reads, Is.EqualTo(2)), TimeSpan.FromSeconds(10));
     }
@@ -100,6 +100,6 @@ public class ScreenRowTests
         var page = Render(ctx, new FakeRow(HttpStatusCode.NotFound));
 
         Assert.That(page.FindComponents<AdminGate>(), Has.Count.EqualTo(1));
-        Assert.That(page.FindAll(".screen-form"), Is.Empty);
+        Assert.That(page.FindAll("form.form-box"), Is.Empty);
     }
 }

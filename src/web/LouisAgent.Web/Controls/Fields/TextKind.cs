@@ -19,5 +19,11 @@ public enum TextKind
     OneTimeCode,
 
     /// <summary>A search: the browser may offer to clear it.</summary>
-    Search
+    Search,
+
+    /// <summary>A number, kept as text: the browser's number box, and a phone's number pad.</summary>
+    Number,
+
+    /// <summary>A web address: the browser checks its shape, and a phone shows its address keyboard.</summary>
+    Url
 }

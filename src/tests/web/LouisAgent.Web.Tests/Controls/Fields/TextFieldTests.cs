@@ -50,6 +50,29 @@ public class TextFieldTests
     }
 
     /// <summary>A field of several lines is a box that holds them.</summary>
+    /// <summary>
+    /// A field can be read only, required, a number or an address, and say under it why it was refused.
+    /// </summary>
+    [Test]
+    public void AField_CanBeReadOnly_Required_OfItsKind_AndRefused()
+    {
+        using var ctx = new BunitContext();
+
+        var cut = ctx.Render<TextField>(p => p
+            .Add(field => field.Label, "Price").Add(field => field.Kind, TextKind.Number)
+            .Add(field => field.ReadOnly, true).Add(field => field.Required, true)
+            .Add(field => field.Error, "Too high"));
+
+        var box = cut.Find("input");
+        Assert.Multiple(() =>
+        {
+            Assert.That(box.GetAttribute("type"), Is.EqualTo("number"));
+            Assert.That(box.HasAttribute("readonly"), Is.True);
+            Assert.That(box.HasAttribute("required"), Is.True);
+            Assert.That(cut.Find(".field-error").TextContent, Is.EqualTo("Too high"));
+        });
+    }
+
     /// <summary>Leaving the box tells the page once, with what it holds, tidied; typing alone doesn't.</summary>
     [Test]
     public void LeavingTheBox_TellsThePage_WhatItHolds()

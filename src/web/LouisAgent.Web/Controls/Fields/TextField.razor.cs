@@ -47,6 +47,18 @@ public partial class TextField
     [Parameter]
     public EventCallback<string?> OnLeft { get; set; }
 
+    /// <summary>Whether the box can only be read, such as a value the server keeps.</summary>
+    [Parameter]
+    public bool ReadOnly { get; set; }
+
+    /// <summary>Whether the form can't be sent with the box empty.</summary>
+    [Parameter]
+    public bool Required { get; set; }
+
+    /// <summary>Why what the box holds was refused, under it; none for none.</summary>
+    [Parameter]
+    public string? Error { get; set; }
+
     /// <summary>The box's type for its kind.</summary>
     /// <remarks>A switch expression on the kind, one arm a case (ADR 0051).</remarks>
     private string InputType => Kind switch
@@ -54,6 +66,8 @@ public partial class TextField
         TextKind.Email => "email",
         TextKind.Password => "password",
         TextKind.Search => "search",
+        TextKind.Number => "number",
+        TextKind.Url => "url",
         _ => "text"
     };
 
@@ -71,6 +85,8 @@ public partial class TextField
     {
         TextKind.Email => "email",
         TextKind.OneTimeCode => "numeric",
+        TextKind.Number => "decimal",
+        TextKind.Url => "url",
         _ => null
     };
 

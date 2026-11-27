@@ -69,8 +69,6 @@ src/web/LouisAgent.Web/Components/BlocksView.razor
 src/web/LouisAgent.Web/Components/CurrencySwitcher.razor
 src/web/LouisAgent.Web/Components/DelegationCard.razor
 src/web/LouisAgent.Web/Components/Recorded/RecordedChat.razor
-src/web/LouisAgent.Web/Components/Screens/Forms/ScreenForm.razor
-src/web/LouisAgent.Web/Components/Screens/Forms/ScreenRowsEditor.razor
 src/web/LouisAgent.Web/Components/Site/Actions/AskButton.razor
 src/web/LouisAgent.Web/Components/Site/Docs/DocsColumns.razor
 src/web/LouisAgent.Web/Components/Site/Guide/ThemeGuide.razor
