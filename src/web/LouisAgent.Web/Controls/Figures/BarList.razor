@@ -1,0 +1,9 @@
+@* Counts as bars: a name, a bar as long as its share of the largest, and the count. *@
+@foreach (var item in Items)
+{
+    <div class="bar-row">
+        <span class="bar-name">@item.Name</span>
+        <span class="bar-track"><span class="bar-fill" style="--share: @ShareOf(item)%"></span></span>
+        <span class="bar-count">@item.Count</span>
+    </div>
+}

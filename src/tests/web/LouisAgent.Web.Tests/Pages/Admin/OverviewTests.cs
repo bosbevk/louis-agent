@@ -61,7 +61,7 @@ public class OverviewTests
     {
         using var ctx = new BunitContext();
 
-        var figures = Render(ctx).FindAll(".overview-figures").Select(period => period.TextContent).ToList();
+        var figures = Render(ctx).FindAll("[data-part=overview-figures]").Select(period => period.TextContent).ToList();
 
         Assert.Multiple(() =>
         {
@@ -82,7 +82,7 @@ public class OverviewTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(page.FindAll(".overview-bars .bar-name").Select(name => name.TextContent),
+            Assert.That(page.FindAll("[data-part=overview-bars] .bar-name").Select(name => name.TextContent),
                 Is.EqualTo(new[] { "selling", "demos", "framework", "louis-agent-guide", "koringland-attorneys" }));
             var rows = page.FindAll(".latest-talks tbody tr");
             Assert.That(rows, Has.Count.EqualTo(2));

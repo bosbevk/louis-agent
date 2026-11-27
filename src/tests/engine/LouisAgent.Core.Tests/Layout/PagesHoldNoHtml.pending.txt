@@ -88,10 +88,6 @@ src/web/LouisAgent.Web.Evals/Pages/ConversationPage.razor
 src/web/LouisAgent.Web.Evals/Pages/EvalsPage.razor
 src/web/LouisAgent.Web.Evals/Pages/RunPage.razor
 src/web/LouisAgent.Web/Components/Admin/Overview/LatestTalks.razor
-src/web/LouisAgent.Web/Components/Admin/Overview/OverviewBars.razor
-src/web/LouisAgent.Web/Components/Admin/Overview/OverviewCard.razor
-src/web/LouisAgent.Web/Components/Admin/Overview/OverviewFigures.razor
-src/web/LouisAgent.Web/Components/Admin/Overview/OverviewLinks.razor
 src/web/LouisAgent.Web/Components/Admin/Reset/ResetSession.razor
 src/web/LouisAgent.Web/Components/Blocks/DrawnCard.razor
 src/web/LouisAgent.Web/Components/Blocks/FormCard.razor

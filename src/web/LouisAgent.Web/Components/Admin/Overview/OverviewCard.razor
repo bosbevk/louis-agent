@@ -1,27 +1,23 @@
 @inherits AdminCardBase
 @* The overview's card on the admin's home (F144): today's talks, their cost and the tools the site counts. *@
-
 <AdminCard Title="Overview" Open="admin/overview">
     @if (_reply is { } reply)
     {
-        <div class="figures">
-            <div class="figure"><span class="figure-value">@reply.Today.Talks</span><span class="figure-name">talks today</span></div>
-            <div class="figure">
-                <span class="figure-value">@OverviewMoney.Of(reply.Today.Cost, reply.Currency, Currency.Current)</span>
-                <span class="figure-name">cost</span>
-            </div>
+        <Figures>
+            <Figure Value="@reply.Today.Talks.ToString()" Name="talks today"/>
+            <Figure Value="@OverviewMoney.Of(reply.Today.Cost, reply.Currency, Currency.Current)" Name="cost"/>
             @foreach (var counted in Counts.In(reply.Today))
             {
-                <div class="figure"><span class="figure-value">@counted.Talks</span><span class="figure-name">@counted.Name</span></div>
+                <Figure Value="@counted.Talks.ToString()" Name="@counted.Name"/>
             }
-        </div>
+        </Figures>
     }
     else if (NotRead)
     {
-        <span class="muted">Not read: the admin key, or the API.</span>
+        <QuietLine Text="Not read: the admin key, or the API."/>
     }
     else
     {
-        <span class="muted">Loading…</span>
+        <QuietLine Text="Loading…"/>
     }
 </AdminCard>

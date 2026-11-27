@@ -1,8 +1,0 @@
-@use "web/tools/figures";
-
-/* One period's figures on the admin's overview (F127.8): the period's name, then its numbers side by side, each big
-   over a small name. */
-.figures { @include figures.row; }
-.figure { @include figures.figure; }
-.figure-value { @include figures.value; }
-.figure-name { @include figures.name; }
