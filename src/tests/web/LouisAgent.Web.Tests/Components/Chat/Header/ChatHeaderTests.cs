@@ -22,7 +22,7 @@ public class ChatHeaderTests
         Assert.That(cut.Find(".chat-title").TextContent, Is.EqualTo("New chat"));
         Assert.That(cut.Find(".header-sidebar").GetAttribute("title"), Is.EqualTo("Show the sidebar"));
         Assert.That(cut.Find(".usage-meter").TextContent, Does.Contain("Credits"));
-        Assert.That(cut.Find(".profile-who strong").TextContent, Is.EqualTo("Guest"));
+        Assert.That(cut.Find(".profile-menu .menu-text-words > span").TextContent, Is.EqualTo("Guest"));
     }
 
     /// <summary>With a chat, its title shows, with its menu.</summary>

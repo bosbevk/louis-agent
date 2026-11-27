@@ -18,10 +18,10 @@
         else
         {
             <span class="chat-title" title="@Chat.Title">@Chat.Title</span>
-            <div class="dropdown">
-                <button class="icon item-menu" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="@Text.MoreForThisChat">⋯</button>
-                <ul class="dropdown-menu"><ChatMenu Chat="Chat" InHeader="true" OnFavourite="OnFavourite" OnRename="OnRename" OnArchive="OnArchive" OnDelete="OnDelete" OnComingSoon="OnComingSoon" /></ul>
-            </div>
+            <Dropdown Kind="ToggleKind.Dots" Label="@Text.MoreForThisChat">
+                <ChatMenu Chat="Chat" InHeader="true" OnFavourite="OnFavourite" OnRename="OnRename" OnArchive="OnArchive"
+                          OnDelete="OnDelete" OnComingSoon="OnComingSoon"/>
+            </Dropdown>
         }
     </div>
     <div class="header-actions">

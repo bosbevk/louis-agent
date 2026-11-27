@@ -30,6 +30,20 @@ public class IconButtonTests
     }
 
     [Test]
+    public void AnIcon_IsTheThemesIcon_HiddenFromAScreenReader()
+    {
+        using var ctx = new BunitContext();
+
+        var cut = ctx.Render<Icon>(p => p.Add(icon => icon.Name, "globe"));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(cut.Find("span").ClassName, Is.EqualTo("ic i-globe"));
+            Assert.That(cut.Find("span").GetAttribute("aria-hidden"), Is.EqualTo("true"));
+        });
+    }
+
+    [Test]
     public void AnInitialsButton_ShowsEachInitial_ThenItsWords()
     {
         using var ctx = new BunitContext();

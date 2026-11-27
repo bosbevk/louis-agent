@@ -71,9 +71,6 @@ src/web/LouisAgent.Web/Components/Chat/Composer.razor
 src/web/LouisAgent.Web/Components/Chat/ComposerButtons.razor
 src/web/LouisAgent.Web/Components/Chat/Composing/ComposerTools.razor
 src/web/LouisAgent.Web/Components/Chat/Header/ChatHeader.razor
-src/web/LouisAgent.Web/Components/Chat/Header/CreditsMenu.razor
-src/web/LouisAgent.Web/Components/Chat/Header/LanguageMenu.razor
-src/web/LouisAgent.Web/Components/Chat/Header/ProfileMenu.razor
 src/web/LouisAgent.Web/Components/Chat/MessageList.razor
 src/web/LouisAgent.Web/Components/Chat/Panels/WorkItem.razor
 src/web/LouisAgent.Web/Components/Chat/Panels/WorkPanel.razor
@@ -81,7 +78,6 @@ src/web/LouisAgent.Web/Components/Chat/Panels/WorkStep.razor
 src/web/LouisAgent.Web/Components/Chat/Search/ChatSearch.razor
 src/web/LouisAgent.Web/Components/Chat/Shell/ChatShell.razor
 src/web/LouisAgent.Web/Components/Chat/Sidebar/ChatListItem.razor
-src/web/LouisAgent.Web/Components/Chat/Sidebar/ChatMenu.razor
 src/web/LouisAgent.Web/Components/Chat/Sidebar/ChatSidebar.razor
 src/web/LouisAgent.Web/Components/Chat/Sidebar/LocationPicker.razor
 src/web/LouisAgent.Web/Components/Chat/Sidebar/MotionToggle.razor

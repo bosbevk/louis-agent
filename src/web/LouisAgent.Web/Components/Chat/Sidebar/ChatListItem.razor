@@ -8,10 +8,9 @@
     else
     {
         <a href="@($"{ChatPath}/{Chat.SessionId}")" title="@Chat.Title">@Chat.Title</a>
-        <div class="dropdown">
-            <button class="icon item-menu" type="button" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}'
-                    aria-expanded="false" aria-label="@string.Format(Text.MoreFor, Chat.Title)">⋯</button>
-            <ul class="dropdown-menu dropdown-menu-end"><ChatMenu Chat="Chat" InHeader="false" OnFavourite="OnFavourite" OnRename="OnRename" OnArchive="OnArchive" OnDelete="OnDelete" OnComingSoon="OnComingSoon" /></ul>
-        </div>
+        <Dropdown Kind="ToggleKind.Dots" Label="@string.Format(Text.MoreFor, Chat.Title)" End="true" Fixed="true">
+            <ChatMenu Chat="Chat" InHeader="false" OnFavourite="OnFavourite" OnRename="OnRename" OnArchive="OnArchive"
+                      OnDelete="OnDelete" OnComingSoon="OnComingSoon"/>
+        </Dropdown>
     }
 </div>

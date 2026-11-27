@@ -1,0 +1,13 @@
+@use "web/tools/surface";
+
+/* A menu's buttons, each kind's look; the dots and the quiet button are the chat's global ones. */
+/* An avatar: a round badge with the initial, which grows a little on a hover or while open. */
+.profile-button { width: 36px; height: 36px; border-radius: 50%; border: 0; font-weight: 800; color: var(--web-on-primary); @include surface.badge(); @include surface.ring(rgba(var(--web-overlay-rgb), .06), 2px); transition: box-shadow .2s, transform .25s var(--web-spring); }
+.profile-button:hover, .profile-button[aria-expanded="true"] { transform: scale(1.05); @include surface.ring(rgba(var(--bs-primary-rgb), .45)); }
+/* A meter: its icon and word in a tinted pill, its edge the accent on a hover or while open. */
+.usage-meter { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 11px; font-size: 13px; font-weight: 800; color: var(--bs-emphasis-color); @include surface.tint($strength: .1); @include surface.lined(rgba(var(--bs-primary-rgb), .35)); font-variant-numeric: tabular-nums; transition: background .2s, border-color .2s; }
+.usage-meter:hover, .usage-meter[aria-expanded="true"] { @include surface.tint($strength: .18); @include surface.edged(var(--bs-primary)); }
+
+/* The wider menus an avatar and a meter open. */
+.profile-menu { min-width: 250px; }
+.usage-menu { min-width: 280px; padding: 8px; font-variant-numeric: tabular-nums; }
