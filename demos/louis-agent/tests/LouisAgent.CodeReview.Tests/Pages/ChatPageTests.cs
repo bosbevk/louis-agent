@@ -155,7 +155,7 @@ public class ChatPageTests
 
         Assert.That(cut.FindAll(".turn"), Has.Count.EqualTo(1));
         Assert.That(cut.Find(".user-text").TextContent, Is.EqualTo(SessionStreamFixture.Question));
-        Assert.That(cut.Find(".chat-usage").TextContent, Does.StartWith("This chat:"));
+        Assert.That(cut.Find(".figure-line").TextContent, Does.StartWith("This chat:"));
         Snapshots.Match("Pages/ChatPage.turn.html", cut.Markup);
     }
 }

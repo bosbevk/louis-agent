@@ -66,7 +66,6 @@ src/web/LouisAgent.Web/Components/Blocks/FormCard.razor
 src/web/LouisAgent.Web/Components/Blocks/OfferBox.razor
 src/web/LouisAgent.Web/Components/Blocks/OfferCards.razor
 src/web/LouisAgent.Web/Components/BlocksView.razor
-src/web/LouisAgent.Web/Components/Chat/ChatUsageBar.razor
 src/web/LouisAgent.Web/Components/Chat/Composer.razor
 src/web/LouisAgent.Web/Components/Chat/ComposerButtons.razor
 src/web/LouisAgent.Web/Components/Chat/Composing/ComposerTools.razor
