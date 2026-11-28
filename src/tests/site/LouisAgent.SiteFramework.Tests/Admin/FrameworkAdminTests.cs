@@ -1,4 +1,5 @@
 using System.Reflection;
+using LouisAgent.Web.Budgets.Admin;
 using LouisAgent.Web.Components.Areas;
 using LouisAgent.Web.Evals.Admin;
 using Microsoft.AspNetCore.Components;
@@ -18,27 +19,29 @@ public class FrameworkAdminTests
         new ServiceCollection().AddSiteAreas(FrameworkAreas.Name).BuildServiceProvider()
             .GetRequiredService<SiteAreas>();
 
-    /// <summary>The admin's home draws the evals' card and its sidebar the evals' link, and nothing else.</summary>
+    /// <summary>
+    /// The admin's home draws the evals' card and the budgets' (F7.1), its sidebar their links, and nothing else.
+    /// </summary>
     [Test]
-    public void TheAdmin_HoldsTheEvals_AndNothingElse()
+    public void TheAdmin_HoldsTheEvals_AndTheBudgets_AndNothingElse()
     {
         var areas = Areas();
 
         Assert.Multiple(() =>
         {
-            Assert.That(areas.AdminCards, Is.EqualTo(new[] { typeof(EvalsCard) }));
-            Assert.That(areas.AdminLinks, Is.EqualTo(new[] { typeof(EvalsLinks) }));
+            Assert.That(areas.AdminCards, Is.EqualTo(new[] { typeof(EvalsCard), typeof(BudgetsCard) }));
+            Assert.That(areas.AdminLinks, Is.EqualTo(new[] { typeof(EvalsLinks), typeof(BudgetsLinks) }));
         });
     }
 
-    /// <summary>The router has the admin's home and the evals' page, so /admin opens and /admin/evals too.</summary>
+    /// <summary>The router has the admin's home, the evals' page and the budgets', so each opens.</summary>
     [Test]
-    public void TheRouter_HasTheAdminsHome_AndTheEvalsPage()
+    public void TheRouter_HasTheAdminsHome_TheEvalsPage_AndTheBudgets()
     {
         var routes = Areas().PageAssemblies.SelectMany(page => page.GetTypes())
             .SelectMany(type => type.GetCustomAttributes<RouteAttribute>()).Select(route => route.Template);
 
-        Assert.That(routes, Does.Contain("/admin").And.Contain("/admin/evals"));
+        Assert.That(routes, Does.Contain("/admin").And.Contain("/admin/evals").And.Contain("/admin/budgets"));
     }
 
     /// <summary>The site's admin layout fills the framework's frame with this site's name and its way back.</summary>

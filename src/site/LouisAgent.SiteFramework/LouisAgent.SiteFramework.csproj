@@ -27,6 +27,8 @@
     <ProjectReference Include="..\..\web\LouisAgent.Web.Places\LouisAgent.Web.Places.csproj" />
     <!-- The admin's eval pages, the area it names with .Evals() (F126.5.2). -->
     <ProjectReference Include="..\..\web\LouisAgent.Web.Evals\LouisAgent.Web.Evals.csproj" />
+    <!-- The admin's budgets page, the area it names with .Budgets() (F7.1). -->
+    <ProjectReference Include="..\..\web\LouisAgent.Web.Budgets\LouisAgent.Web.Budgets.csproj" />
   </ItemGroup>
 
   <ItemGroup>

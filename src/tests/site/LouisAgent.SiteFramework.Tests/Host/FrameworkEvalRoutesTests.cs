@@ -25,4 +25,15 @@ public class FrameworkEvalRoutesTests
             Assert.That(program, Does.Contain("MapLouisAgentEvals(adminKey)"));
         });
     }
+
+    /// <summary>
+    /// The program takes the budgets (F7.1) as it takes the evals, behind the admin key, and a visitor's own day.
+    /// </summary>
+    [Test]
+    public void TheProgram_TakesTheBudgets_BehindTheAdminKey()
+    {
+        string program = Program();
+
+        Assert.That(program, Does.Contain("AddLouisAgentBudgets(host)").And.Contain("MapLouisAgentBudgets(adminKey)"));
+    }
 }
