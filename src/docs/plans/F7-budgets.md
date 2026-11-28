@@ -2,7 +2,8 @@
 
 > **Plan.** A parent with three children: the agent's own budgets, set on an admin page, that warn as they fill and
 > stop or ask before the account's own limit is ever reached. **Elsewhere:** the feature doc it replaces,
-> [F07-budgets.md](../features/F07-budgets.md), and its first child, [F7.1](F7.1-budgets-page.md).
+> [F07-budgets.md](../features/F07-budgets.md); its first child, F7.1, is done, and what it built is in
+> [LouisAgent.Api.Budgets](../projects/LouisAgent.Api.Budgets.md) and [LouisAgent.Web.Budgets](../projects/LouisAgent.Web.Budgets.md).
 
 ![F7 at a glance: the admin page and store first, then the check that warns and stops, then the ask to continue](diagrams/F7-budgets-overview.svg)
 
@@ -39,7 +40,7 @@ a visitor's day survives a restart while no address is stored.
 
 | Child | What it builds | Done when |
 |---|---|---|
-| **F7.1 The budgets page** | `LouisAgent.Api.Budgets` (a budget store, in memory or MongoDB, the admin routes, and the use read from the ledger, a visitor's requests carrying a salted hash of their address) and `LouisAgent.Web.Budgets` (the admin page that lists budgets, for everyone, visitors or each visitor, with their use, and adds, changes and removes them), opted into by each site | Budgets are set and removed on the admin page of `:5080`, `:5084` and `:5082`, kept across a restart with MongoDB, and the day's and month's spending shows beside them |
+| **F7.1 The budgets page** (done 2026-11-28) | `LouisAgent.Api.Budgets` (a budget store, in memory or MongoDB, the admin routes, and the use read from the ledger, a visitor's requests carrying a salted hash of their address) and `LouisAgent.Web.Budgets` (the admin page that lists budgets, for everyone, visitors or each visitor, with their use, and adds, changes and removes them), opted into by each site | Budgets are set and removed on the admin page of `:5080`, `:5084` and `:5082`, kept across a restart with MongoDB, and the day's and month's spending shows beside them |
 | **F7.2 A budget warns and stops** | The check before each model request, on what the scope has spent: a warning as each threshold is passed, and at the limit the request isn't sent, the turn ends with `budget_error`, an eval run stops | A chat over a session budget stops with the budget's words before its next request, a warning shows at each threshold, and an eval run stops at a run budget |
 | **F7.3 Ask to continue** | A budget whose action is ask: the chat offers to continue with more, and continuing raises that session's limit | A chat at an ask budget offers to continue, and the button raises its limit and carries on |
 

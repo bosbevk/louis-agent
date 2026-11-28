@@ -211,11 +211,53 @@ can't reproduce its grades from a replay. That's the next fix: make the sub-sess
 no longer carries the sub-session's usage, which changed from run to run. Later the recipe search began to draw its
 sites at random (F35.4), so a replay of the cook and recipes evals is sure to miss again, and those two run live only ([ADR 0078](https://github.com/bosbevk/puls/blob/main/docs/adr/0078-a-recipe-search-asks-several-sites.md)).
 
+## F7.1: budgets you can see (2026-11-28)
+
+Seeing what was spent was M1's job. F7 is about stopping it, and its first child, F7.1, makes the limits a person
+sets, and shows them beside what has been spent. Nothing enforces a budget yet; that is F7.2. So the lesson here is
+about where a limit lives and who may see it, not about stopping a request.
+
+A budget is a small record: who it is for (everyone, the visitors, or each visitor), what it covers (a day or a
+month among others), a limit in US dollars, the shares of it to warn at, and what to do at the limit. The record
+checks itself and names every problem at once, so the admin's page can say all that is wrong in one answer instead of
+one refusal at a time (Fowler's Notification). It is kept where the chats are, MongoDB on the PC and Azure's
+DocumentDB in Azure, through one seam with an in-memory store beside it, so no second database was needed.
+
+What has been spent is never kept beside the budgets. It is read from the usage ledger every time the page or a
+visitor asks, which is the one source of cost (ADR 0007): a figure the page adds up itself could drift from the bill.
+Unknown stays unknown: a visitor whose requests nobody priced has spent what is unknown, not $0, and one who asked
+nothing has spent exactly $0. The two are different answers, and the tests hold both.
+
+The hard part was "each visitor". The ledger can't hold a visitor's address, so it holds a tag: an HMAC-SHA256 of the
+address and the UTC day, keyed by `VISITOR_SALT` (Louis's pick, over a plain hash and over one tag forever). The tag
+changes daily and can't be reversed by trying every address without the key. Without a salt nobody is tagged, so the
+admin's page refuses a budget for each visitor rather than keeping one that could never be read.
+
+A visitor sees their own day too (Louis: "visitor must see their free usage"), at the foot of the guide's talk: "You've
+used R0.42 of your R5.00 today", in the currency they picked. They ask by the session the open door opened for them
+(Louis's pick "By their session", over a route by address and over each answer's stream carrying it), so nobody can
+read another's day and nothing new is counted. Where no limit is set, they still see what they used.
+
+Along the way, F7.1 grew. Building the page showed it held raw HTML, and Louis made every page and view in the
+framework, the packs, the sites and the demos draw with the framework's controls, all of it inside F7.1 (ADR 0125,
+amended twice). That was most of the branch: about a hundred and fifty files, a few dozen new controls, the showroom's
+mock websites rebuilt from them. It is extensibility work more than cost work, and its lesson is in the controls' own
+design doc: a page that is only controls given words is data, which a person or an agent can put together.
+
+No eval measured F7.1: the evals are being rebuilt (ADR 0134), and nothing in it changes what the model reads or
+costs. What was checked is in the tests, and by eye on `:5080`: the budgets page with the live ledger beside it.
+
+Three things went wrong and taught something. The mock websites' script, which tells a live agent what a page holds,
+still looked for class names the controls had replaced, so it would have read every place with an empty heading; no
+test reached a script that runs only in a browser, and now one reads it. A stale compiler server made committed files
+fail to build in a way that looked like broken code; `dotnet build-server shutdown` cleared it. And a check for long
+lines printed what it found but didn't stop the commit after it, three times, until the check was made to stop.
+
 ## Where skill 13 stands
 
 Here's how it does against the goal's four tests for a learned skill. It's built: seeing the cost (the ledger, the
-prices, showing it, M1) and cutting it (prompt caching, F4). Toolsets came with F5 (write-up 10); estimates, budgets and
-reconciliation are still planned (F6, F7, F11). It's measured: F4 against the M1 baseline is −80% on the run and −87% on louis-agent's
+prices, showing it, M1) and cutting it (prompt caching, F4). Toolsets came with F5 (write-up 10); budgets are set and
+shown (F7.1), stopping at them is next (F7.2), and estimates and reconciliation are still planned (F6, F11). It's measured: F4 against the M1 baseline is −80% on the run and −87% on louis-agent's
 input, with 10 of 10 fixes held. It's written up, on this page for M1 and F4, to be extended at the rest of M2 and at
 M3. And it's explained, in the section below.
 
