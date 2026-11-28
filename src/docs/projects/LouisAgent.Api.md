@@ -379,7 +379,9 @@ UTC day (`VisitorTag`), never the address itself: the same visitor has the same 
 and without the key nobody can try every address to find whose a tag is. The session handler takes it from the door,
 never from the body, so nobody can name another visitor's tag. It joins the session's usage tags, so every request
 of that session carries it on its ledger line, and the MongoDB session store keeps it, so a chat read back after a
-restart still carries it. An operator's run, and a host with no salt, tag none.
+restart still carries it. An operator's run, and a host with no salt, tag none. The door also answers the tag of the
+visitor a session it opened counts for (`VisitorTagOfSession`), so the budgets can tell a visitor their own day by
+their session (`LouisAgent.Api.Budgets`); a session it didn't open has none.
 
 An operator's run is no visitor. A request that presents the instance's key and names a run (its `run` tag), as an
 eval's does, still gets the open identity exactly as a visitor does, its own toolsets and nothing the body asks for,

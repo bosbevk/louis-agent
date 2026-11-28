@@ -1,7 +1,7 @@
 # LouisAgent.Api.Budgets — design
 
 > **Explanation.** How a host keeps the budgets its admin sets, adds up what was spent, and serves both behind the
-> admin key. **Elsewhere:** what a budget is, its check and its
+> admin key, and a visitor their own day by their session. **Elsewhere:** what a budget is, its check and its
 > wire, in [LouisAgent.Api.Contracts](../../hosts/LouisAgent.Api.Contracts) (`Budgets/`); the store it sits beside,
 > for chats, in [LouisAgent.Api](LouisAgent.Api.md).
 > **Kind:** library (`net10.0`) · **Path:** `src/hosts/LouisAgent.Api.Budgets/` · **References:** LouisAgent.Api
@@ -109,6 +109,20 @@ such a budget could never be read. Only then is it kept.
 
 ![A put, step by step: every reason to refuse a budget asked first, then it's kept](diagrams/LouisAgent.Api.Budgets-flow.svg)
 
+### 7. A visitor's own day
+
+A visitor can see their own limit and what they have used, and the guide's talk shows it at its foot. They ask by
+the session the open door opened for them, `GET /v1/sessions/{id}/budget`, beside the session's own routes and with
+no key. The door passes it as it passes every call of a session it admitted, and answers for the visitor that
+session counted for: `OpenDoor.VisitorTagOfSession` gives that visitor's tag for today. A session the door didn't
+open, one opened with the key for no open identity, is no visitor's, and the route says it isn't found. Asking by the
+session means nobody reads another's day without that session's id, and nothing new is counted.
+
+The answer, `VisitorBudgetReply`, holds two figures in US dollars. Their limit is the tightest budget that limits each
+visitor's day (`Budget.LimitsEachVisitorsDay`, worked out and never sent), or none when no such budget is set. What
+they spent is the ledger's requests under their tag today: 0 when they asked nothing, unknown when none of them was
+priced, never 0 for unknown.
+
 ## Structure
 
 ```
@@ -137,7 +151,7 @@ src/tests/hosts/LouisAgent.Api.Budgets.IntegrationTests/  # the contract on a re
 | `BudgetMessage` | The budgets' words, such as a stored choice nobody knows |
 | `BudgetUse` | What was spent today and this month, by everyone, by the visitors, and by the busiest visitor |
 | `BudgetsStartup` | How a site's API takes the budgets: their services, and their routes behind the admin key |
-| `BudgetHandlers` | The routes: the list with what was spent, a put that refuses in words, a delete |
+| `BudgetHandlers` | The routes: the list with what was spent, a put that refuses in words, a delete, and a visitor's own day by their session |
 
 ## Tests
 
@@ -160,8 +174,9 @@ store's contract, since only there may a test build a MongoDB client.
 
 ## Limits and plans
 
-No site takes the budgets yet, and no page shows them; the routes answer `curl` with the admin key. Nothing checks a
-request against a budget yet. The project is not a
+louis-agent.dev, the framework's own site and the code-review demo take the budgets, and their admins show them on
+the budgets' page (`LouisAgent.Web.Budgets`). A budget is shown, never yet enforced: nothing checks a request against
+one, and its warnings and its action at the limit wait for that. The project is not a
 package ([ADR 0130](../adr/0130-the-framework-is-published-as-packages-one-tag-each.md)).
 
 ## Related docs

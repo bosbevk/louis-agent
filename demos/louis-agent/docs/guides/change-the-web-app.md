@@ -31,8 +31,8 @@ sidebar; it stays in this browser.
 A control for a pack isn't this app's. It goes in that pack's web project under `packs/web/` and opens as an admin
 screen, as the git pack's `GitChangesView` does ([Build a pack](../../../../src/docs/guides/build-a-pack.md)). Then:
 
-1. Register it in `CodeReviewAreas`' `PackViewsOf`, as `GitWebViews.AddTo(views)` does, and list its Sass in `Styles/app.scss` with its
-   folder in `sasscompiler.json`.
+1. Register it in `CodeReviewAreas`' `PackViewsOf`, as `GitWebViews.AddTo(views)` does. A pack's view draws with
+   the framework's controls and has no styles of its own (ADR 0125), so nothing goes in `Styles/app.scss`.
 2. Add a link in the `Views` slot of `Pages/ChatPage.razor`, if the chat's sidebar should have one. `PackMenu` lists it
    on the admin pages by itself.
 3. A button that asks the agent for something uses `ChatHandoff`, which opens the chat with a draft and sends nothing.

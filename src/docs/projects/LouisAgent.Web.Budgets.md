@@ -77,7 +77,9 @@ budget's form, and a removal. `BudgetUsedTests` and `BudgetDraftTests` hold the 
 
 ## Limits
 
-No site names the budgets yet. A visitor's own view of their limit and use is still to come.
+louis-agent.dev, the framework's own site and the code-review demo name `.Budgets()` among their areas. The page
+shows and keeps budgets; nothing enforces them yet. A visitor sees their own day elsewhere, at the foot of the guide's
+talk (`TalkDay` in `LouisAgent.Web`), read from `LouisAgent.Api.Budgets`'s visitor route.
 
 ---
 [Docs index](../README.md) · Related: [Projects](README.md) · [LouisAgent.Api.Budgets](LouisAgent.Api.Budgets.md)
