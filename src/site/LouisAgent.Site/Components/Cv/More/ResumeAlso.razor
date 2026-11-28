@@ -20,20 +20,24 @@
                     var certificate = Certificates[at];
                     @if (Editable)
                     {
-                        <p class="cv-assessment">
+                        <Sentence Part="cv-assessment">
                             <InlineEdit Value="@certificate.Name" Label="Assessment" ValueChanged="@NameChanged(at)"/>
                             <ItemTools Noun="assessment" At="at" Count="Certificates.Count" OnOpen="() => Open(at)"
                                        OnMove="step => MoveCertificateAsync(at, step)"
                                        OnRemove="() => RemoveCertificateAsync(at)"/>
-                        </p>
+                        </Sentence>
                     }
                     else if (certificate.Url is { } url)
                     {
-                        <p><PrintableLink Href="@url" Label="@certificate.Name" Small NewTab>@certificate.Name</PrintableLink></p>
+                        <Sentence>
+                            <PrintableLink Href="@url" Label="@certificate.Name" Small NewTab>
+                                @certificate.Name
+                            </PrintableLink>
+                        </Sentence>
                     }
                     else
                     {
-                        <p>@certificate.Name</p>
+                        <Sentence>@certificate.Name</Sentence>
                     }
                     @if (Editable && _open == at)
                     {
@@ -58,33 +62,35 @@
         <Panel>
             <Title>Outside work</Title>
             <ChildContent>
-                <div class="cv-interests">
+                <PartGroup Part="cv-interests">
                     @for (int index = 0; index < Interests.Count; index++)
                     {
                         int at = index;
                         var interest = Interests[at];
                         @if (Editable)
                         {
-                            <div class="cv-interest">
-                                <span class="cv-interest-name"><InlineEdit Value="@interest.Name" Label="Interest"
-                                                                           ValueChanged="@InterestChanged(at)"/></span>
+                            <PartGroup Part="cv-interest">
+                                <TextPiece Part="cv-interest-name">
+                                    <InlineEdit Value="@interest.Name" Label="Interest"
+                                                ValueChanged="@InterestChanged(at)"/>
+                                </TextPiece>
                                 <TagInput Tags="interest.Keywords" Label="@($"More about {interest.Name}")"
                                           Placeholder="Add a word" TagsChanged="tags => TagsAsync(at, tags)"/>
                                 <ItemTools Noun="interest" At="at" Count="Interests.Count"
                                            OnMove="step => MoveInterestAsync(at, step)"
                                            OnRemove="() => RemoveInterestAsync(at)"/>
-                            </div>
+                            </PartGroup>
                         }
                         else
                         {
-                            <p>@LineOf(interest)</p>
+                            <Sentence>@LineOf(interest)</Sentence>
                         }
                     }
                     @if (Editable)
                     {
                         <ItemAdd Label="Add an interest" OnAdd="AddInterestAsync"/>
                     }
-                </div>
+                </PartGroup>
             </ChildContent>
         </Panel>
     }

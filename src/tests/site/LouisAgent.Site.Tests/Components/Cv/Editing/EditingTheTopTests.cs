@@ -75,7 +75,7 @@ public class EditingTheTopTests
         var view = OnThePage.Editable(ctx, handed);
         var pieces = view.FindAll(".profile-note .inline-read").Select(piece => piece.TextContent).ToList();
 
-        view.Retype(".profile-note .cv-town", "Paternoster");
+        view.Retype(".profile-note [data-part=cv-town]", "Paternoster");
 
         Assert.Multiple(() =>
         {
@@ -94,7 +94,7 @@ public class EditingTheTopTests
         var handed = new Handed<CvRecord>();
         var view = OnThePage.Editable(ctx, handed);
 
-        view.Retype(".profile-actions .cv-email", "louis@example.org");
+        view.Retype(".profile-actions [data-part=cv-email]", "louis@example.org");
 
         Assert.That(handed.Value!.Basics.Email, Is.EqualTo("louis@example.org"));
     }

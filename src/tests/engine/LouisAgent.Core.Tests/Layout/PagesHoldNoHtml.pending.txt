@@ -2,9 +2,3 @@
 # PagesHoldNoHtmlTests holds it: a file comes off when it holds none, and none goes on. F7.1 empties it.
 src/site/LouisAgent.Site/Admin/ResumeEditor.razor
 src/site/LouisAgent.Site/Admin/ResumeSheet.razor
-src/site/LouisAgent.Site/Components/Cv/History/ResumeEducation.razor
-src/site/LouisAgent.Site/Components/Cv/History/ResumeJobs.razor
-src/site/LouisAgent.Site/Components/Cv/More/ResumeAlso.razor
-src/site/LouisAgent.Site/Components/Cv/ResumeHero.razor
-src/site/LouisAgent.Site/Components/Cv/ResumeNow.razor
-src/site/LouisAgent.Site/Components/Cv/ResumePrint.razor

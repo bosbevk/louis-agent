@@ -26,7 +26,8 @@
             <ChildContent>
                 @if (certificate.Issuer is not null || Editable)
                 {
-                    <p><InlineEdit Value="@certificate.Issuer" Label="Who gave it" ValueChanged="@GiverChanged(at)"/></p>
+                    <Sentence><InlineEdit Value="@certificate.Issuer" Label="Who gave it"
+                                          ValueChanged="@GiverChanged(at)"/></Sentence>
                 }
                 @if (Editable && _openCertificate == at)
                 {
@@ -60,7 +61,7 @@
             </Tools>
             <Title>@TitleOf(school)</Title>
             <ChildContent>
-                <p>@WhereOf(school)</p>
+                <Sentence>@WhereOf(school)</Sentence>
                 @if (Editable && _openSchool == at)
                 {
                     <InlineForm @key="at" TItem="LouisAgent.Site.Resumes.History.ResumeEducation" Item="school"

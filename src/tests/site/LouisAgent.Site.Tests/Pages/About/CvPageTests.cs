@@ -46,7 +46,7 @@ public class CvPageTests
             Assert.That(page.Find("img.profile-photo").GetAttribute("src"), Is.EqualTo("images/louis-marais.jpg"));
             Assert.That(page.Find(".profile-note").TextContent, Does.Contain("open to remote and hybrid"));
             Assert.That(page.Find("#also .band-note").TextContent, Does.Contain("References on request"));
-            Assert.That(page.Find("button.cv-print").TextContent.Trim(), Is.EqualTo("Save as PDF"));
+            Assert.That(page.Find("button[data-part=cv-print]").TextContent.Trim(), Is.EqualTo("Save as PDF"));
         });
     }
 

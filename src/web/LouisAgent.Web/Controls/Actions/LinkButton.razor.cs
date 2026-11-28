@@ -1,3 +1,4 @@
+using LouisAgent.Web.Controls.Actions.Buttons;
 using Microsoft.AspNetCore.Components;
 
 namespace LouisAgent.Web.Controls.Actions;
@@ -13,8 +14,8 @@ namespace LouisAgent.Web.Controls.Actions;
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0125-a-site-is-configured-framework-components.md">ADR 0125: a site is configured framework components</seealso>
 public partial class LinkButton
 {
-    /// <summary>Where the button goes.</summary>
-    [Parameter, EditorRequired] public string Href { get; set; } = "";
+    /// <summary>Where the button goes; none while it should lead nowhere, as a link on a page being edited.</summary>
+    [Parameter, EditorRequired] public string? Href { get; set; }
 
     /// <summary>The button's words.</summary>
     [Parameter, EditorRequired] public string Text { get; set; } = "";
@@ -35,13 +36,7 @@ public partial class LinkButton
     [Parameter] public bool NewTab { get; set; }
 
     /// <summary>The theme's button classes for its kind and size.</summary>
-    private string Classes => Kind switch
-    {
-        ButtonKind.Quiet => "btn btn-line",
-        ButtonKind.WhatsApp => "btn btn-whatsapp",
-        ButtonKind.LinkedIn => "btn btn-linkedin",
-        _ => "btn btn-fill"
-    } + (Small ? " btn-small" : "");
+    private string Classes => Small ? $"{Kind.ClassesOf()} btn-small" : Kind.ClassesOf();
 
     /// <summary>Where the link opens: a new tab when asked, else none, the same tab.</summary>
     private string? Target => NewTab ? "_blank" : null;

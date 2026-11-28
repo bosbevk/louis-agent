@@ -74,4 +74,38 @@ public class ProseTests
 
         Assert.That(figure.Find("[data-part=run-cost]").TextContent, Does.Contain("R 1.20"));
     }
+
+    /// <summary>A part's summary is a sentence in the summary's look.</summary>
+    [Test]
+    public void ASummary_IsASentence_InTheSummarysLook()
+    {
+        using var ctx = new BunitContext();
+
+        var summary = ctx.Render<Sentence>(p => p.Add(line => line.Summary, true).AddChildContent("What I build."));
+
+        Assert.That(summary.Find("p").ClassList, Is.EquivalentTo(new[] { "sentence", "summary" }));
+    }
+
+    /// <summary>A piece of a line is named by its part, so a test or a script can find what it holds.</summary>
+    [Test]
+    public void APieceOfALine_IsNamedByItsPart()
+    {
+        using var ctx = new BunitContext();
+
+        var piece = ctx.Render<TextPiece>(p => p.Add(one => one.Part, "cv-town").AddChildContent("<b>Paternoster</b>"));
+
+        Assert.That(piece.Find("span[data-part=cv-town] > b").TextContent, Is.EqualTo("Paternoster"));
+    }
+
+    /// <summary>A group of a part's pieces is a block named by its part, so a test can find what it holds.</summary>
+    [Test]
+    public void AGroup_IsABlockNamedByItsPart()
+    {
+        using var ctx = new BunitContext();
+
+        var group = ctx.Render<PartGroup>(p =>
+            p.Add(one => one.Part, "cv-interests").AddChildContent("<p>Fishing</p>"));
+
+        Assert.That(group.Find("div[data-part=cv-interests] > p").TextContent, Is.EqualTo("Fishing"));
+    }
 }

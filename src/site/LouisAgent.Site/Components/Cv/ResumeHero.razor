@@ -19,12 +19,16 @@
     <Note>
         @if (Editable)
         {
-            <span class="cv-town"><InlineEdit Value="@Place.City" Label="Town" ValueChanged="TownChanged"/></span>@(", ")
-            <span class="cv-province"><InlineEdit Value="@Place.Region" Label="Province"
-                                                  ValueChanged="ProvinceChanged"/></span>@(" · ")
-            <span class="cv-languages"><InlineEdit Value="@ResumeLanguages.Listed(Languages)"
-                                                   Label="Languages, with commas"
-                                                   ValueChanged="LanguagesTyped"/></span>@AfterTheLanguages
+            <TextPiece Part="cv-town">
+                <InlineEdit Value="@Place.City" Label="Town" ValueChanged="TownChanged"/>
+            </TextPiece>@(", ")
+            <TextPiece Part="cv-province">
+                <InlineEdit Value="@Place.Region" Label="Province" ValueChanged="ProvinceChanged"/>
+            </TextPiece>@(" · ")
+            <TextPiece Part="cv-languages">
+                <InlineEdit Value="@ResumeLanguages.Listed(Languages)" Label="Languages, with commas"
+                            ValueChanged="LanguagesTyped"/>
+            </TextPiece>@AfterTheLanguages
         }
         else
         {
@@ -37,17 +41,8 @@
             // A copy for the handlers below: the loop's own variable has moved on by the time one runs.
             int at = index;
             var profile = Basics.Profiles[at];
-            <a class="@ButtonOf(profile)" href="@AddressOf(profile)" target="_blank" rel="noopener">
-                @if (profile.Network == LinkedIn)
-                {
-                    <LinkedInMark/>
-                }
-                @if (profile.Network == WhatsApp)
-                {
-                    <WhatsAppMark/>
-                }
-                @LabelOf(profile)
-            </a>
+            <LinkButton Href="@AddressOf(profile)" Text="@LabelOf(profile)" Kind="KindOf(profile)"
+                        Mark="MarkOf(profile)" NewTab="true"/>
             @if (Editable)
             {
                 <ItemTools Noun="link" At="at" Count="Basics.Profiles.Count" OnOpen="() => Open(at)"
@@ -56,13 +51,14 @@
         }
         @if (Editable)
         {
-            <span class="btn btn-line cv-email"><InlineEdit Value="@Basics.Email" Label="Email"
-                                                            ValueChanged="EmailChanged"/></span>
+            <TextPiece Part="cv-email">
+                <InlineEdit Value="@Basics.Email" Label="Email" ValueChanged="EmailChanged"/>
+            </TextPiece>
             <ItemAdd Label="Add a link" OnAdd="AddLinkAsync"/>
         }
         else if (Basics.Email is { } email)
         {
-            <a class="btn btn-line" href="mailto:@email">@email</a>
+            <LinkButton Href="@MailOf(email)" Text="@email" Kind="ButtonKind.Quiet"/>
         }
     </Actions>
     <ChildContent>

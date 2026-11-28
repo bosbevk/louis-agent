@@ -40,11 +40,11 @@
                 }
                 @if (job.Highlights.Count > 0)
                 {
-                    <ul>
+                    <ItemList>
                         @for (int each = 0; each < job.Highlights.Count; each++)
                         {
                             int point = each;
-                            <li>
+                            <ListItem>
                                 <InlineEdit Value="@job.Highlights[point]" Label="Point" Multiline Rows="3"
                                             ValueChanged="@PointChanged(at, point)"/>
                                 @if (Editable)
@@ -53,9 +53,9 @@
                                                OnMove="step => MovePointAsync(at, point, step)"
                                                OnRemove="() => RemovePointAsync(at, point)"/>
                                 }
-                            </li>
+                            </ListItem>
                         }
-                    </ul>
+                    </ItemList>
                 }
                 @if (Editable)
                 {

@@ -15,7 +15,7 @@ public class ResumePrintTests
         using var ctx = new BunitContext();
         ctx.JSInterop.Mode = JSRuntimeMode.Loose;
 
-        var button = ctx.Render<ResumePrint>().Find("button.cv-print");
+        var button = ctx.Render<ResumePrint>().Find("button[data-part=cv-print]");
 
         Assert.Multiple(() =>
         {
@@ -32,7 +32,7 @@ public class ResumePrintTests
         var module = ctx.JSInterop.SetupModule(ResumePrint.Script);
         module.SetupVoid("print").SetVoidResult();
 
-        ctx.Render<ResumePrint>().Find("button.cv-print").Click();
+        ctx.Render<ResumePrint>().Find("button[data-part=cv-print]").Click();
 
         Assert.Multiple(() =>
         {

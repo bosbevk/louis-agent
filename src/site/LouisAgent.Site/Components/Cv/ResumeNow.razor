@@ -10,8 +10,8 @@
                                       ValueChanged="HeadlineChanged"/></BandTitle>
 @if (Project.Description is not null || Editable)
 {
-    <p class="summary"><InlineEdit Value="@Project.Description" Label="What you are building" Multiline Rows="5"
-                                ValueChanged="DescriptionChanged"/></p>
+    <Sentence Summary="true"><InlineEdit Value="@Project.Description" Label="What you are building" Multiline Rows="5"
+                                         ValueChanged="DescriptionChanged"/></Sentence>
 }
 <TileRow Columns="2">
     @for (int index = 0; index < Project.Parts.Count; index++)
@@ -33,8 +33,8 @@
             </Topic>
             <Title><InlineEdit Value="@part.Name" Label="Part" ValueChanged="@NameChanged(at)"/></Title>
             <ChildContent>
-                <p><InlineEdit Value="@part.Summary" Label="What it is" Multiline Rows="5"
-                               ValueChanged="@SummaryChanged(at)"/></p>
+                <Sentence><InlineEdit Value="@part.Summary" Label="What it is" Multiline Rows="5"
+                                      ValueChanged="@SummaryChanged(at)"/></Sentence>
                 @if (!Editable && part.Url is { } url)
                 {
                     <PrintableLink Href="@url" Label="@(part.Link ?? part.Name)" Small NewTab="Leaves(url)">
@@ -43,7 +43,7 @@
                 }
                 @if (Editable && part.Url is not null)
                 {
-                    <p>@LinkWordsOf(part)</p>
+                    <Sentence>@LinkWordsOf(part)</Sentence>
                 }
                 @if (Editable)
                 {

@@ -12,4 +12,10 @@ public partial class Sentence
 
     /// <summary>The page's name for it, so a page or a test can find it; none for none.</summary>
     [Parameter] public string? Part { get; set; }
+
+    /// <summary>Whether it is a part's summary, drawn in the summary's look.</summary>
+    [Parameter] public bool Summary { get; set; }
+
+    /// <summary>The paragraph's classes: a sentence, and a summary when it is one.</summary>
+    private string Classes => Summary ? "sentence summary" : "sentence";
 }

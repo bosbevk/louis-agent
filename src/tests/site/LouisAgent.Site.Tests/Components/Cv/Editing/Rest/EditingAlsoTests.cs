@@ -47,9 +47,10 @@ public class EditingAlsoTests
         var untagged = new Handed<CvRecord>();
         var added = new Handed<CvRecord>();
 
-        OnThePage.Editable(ctx, renamed).Retype("#also .cv-interest:nth-of-type(2) .cv-interest-name", "Growing");
-        OnThePage.Editable(ctx, untagged).Find("#also .cv-interest .tag-remove").Click();
-        OnThePage.Editable(ctx, added).Find("#also .cv-interests button.item-add").Click();
+        OnThePage.Editable(ctx, renamed)
+            .Retype("#also [data-part=cv-interest]:nth-of-type(2) [data-part=cv-interest-name]", "Growing");
+        OnThePage.Editable(ctx, untagged).Find("#also [data-part=cv-interest] .tag-remove").Click();
+        OnThePage.Editable(ctx, added).Find("#also [data-part=cv-interests] button.item-add").Click();
 
         Assert.Multiple(() =>
         {
@@ -66,9 +67,9 @@ public class EditingAlsoTests
         using var ctx = new BunitContext();
         var handed = new Handed<CvRecord>();
         var view = OnThePage.Editable(ctx, handed);
-        string shown = view.Find(".profile-note .cv-languages .inline-read").TextContent;
+        string shown = view.Find(".profile-note [data-part=cv-languages] .inline-read").TextContent;
 
-        view.Retype(".profile-note .cv-languages", "English, Afrikaans, isiXhosa");
+        view.Retype(".profile-note [data-part=cv-languages]", "English, Afrikaans, isiXhosa");
 
         Assert.Multiple(() =>
         {
