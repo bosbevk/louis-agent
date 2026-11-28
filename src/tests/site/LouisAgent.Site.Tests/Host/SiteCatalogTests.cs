@@ -67,11 +67,11 @@ public class SiteCatalogTests
     }
 
     /// <summary>
-    /// The program serves the site as HTML, the API the guide's chat uses, and the evals of its agents behind the
-    /// admin key (ADR 0134), and opts into nothing else: no accounts.
+    /// The program serves the site as HTML, the API the guide's chat uses, the evals of its agents behind the admin
+    /// key (ADR 0134) and its budgets (F7.1), a visitor's own day among them, and opts into nothing else: no accounts.
     /// </summary>
     [Test]
-    public void TheProgram_ServesTheSiteAndItsEvals_AndNothingElse()
+    public void TheProgram_ServesTheSite_ItsEvals_AndItsBudgets_AndNothingElse()
     {
         string program = File.ReadAllText(Path.Combine(TestPaths.RepoRoot,
             "src/site/LouisAgent.SiteApi/Program.cs"));
@@ -81,6 +81,8 @@ public class SiteCatalogTests
             Assert.That(program, Does.Contain("MapLouisAgentSite(typeof(LouisAgent.Site.App).Assembly"));
             Assert.That(program, Does.Contain("MapLouisAgentApi(host)").And.Contain("SiteCatalog.Create()"));
             Assert.That(program, Does.Contain("AddLouisAgentEvals(host").And.Contain("MapLouisAgentEvals(adminKey)"));
+            Assert.That(program,
+                Does.Contain("AddLouisAgentBudgets(host)").And.Contain("MapLouisAgentBudgets(adminKey)"));
             Assert.That(program, Does.Not.Contain("Accounts"));
         });
     }

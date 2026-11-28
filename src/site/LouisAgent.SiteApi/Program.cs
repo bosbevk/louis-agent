@@ -1,5 +1,6 @@
 using LouisAgent.Api;
 using LouisAgent.Api.Config;
+using LouisAgent.Api.Budgets;
 using LouisAgent.Api.Evals;
 using LouisAgent.Api.Site;
 using LouisAgent.Core.Anthropic;
@@ -20,6 +21,8 @@ builder.AddLouisAgentApi(host);
 // host's provider and its ledger.
 var evals = EvalsOptions.FromEnvironment();
 builder.AddLouisAgentEvals(host, EvalsStartup.JudgeClient(host, services.ClientFactory(), evals), evals);
+// The budgets (F7.1): what the agents may spend, kept where the chats are, and a visitor's own day.
+builder.AddLouisAgentBudgets(host);
 var app = builder.Build();
 
 // The key check comes before any route; the open door (OPEN_IDENTITIES: the guide and the showroom's businesses)
@@ -40,8 +43,9 @@ app.MapLouisAgentSite(typeof(LouisAgent.Site.App).Assembly,
 
 app.MapLouisAgentApi(host);
 
-// The site's own routes, on the API's group: the CV, read by anyone and saved from the admin, and the evals, the
-// admin's alone.
+// The site's own routes, on the API's group: the CV, read by anyone and saved from the admin, the evals and the
+// budgets, the admin's alone, and a visitor's own day, read by their session.
 string? adminKey = AdminOptions.FromEnvironment().AdminKey;
-app.MapLouisAgentHostGroup().MapSiteResume(resumes, adminKey).MapLouisAgentEvals(adminKey);
+app.MapLouisAgentHostGroup().MapSiteResume(resumes, adminKey).MapLouisAgentEvals(adminKey)
+    .MapLouisAgentBudgets(adminKey);
 app.Run();

@@ -18,6 +18,8 @@
         <ProjectReference Include="..\..\hosts\LouisAgent.Api\LouisAgent.Api.csproj" />
         <!-- F126.3.1: the evals of the site's agents, mapped beside the API's routes. -->
         <ProjectReference Include="..\..\hosts\LouisAgent.Api.Evals\LouisAgent.Api.Evals.csproj" />
+        <!-- F7.1: the budgets and a visitor's own day, mapped beside the API's routes. -->
+        <ProjectReference Include="..\..\hosts\LouisAgent.Api.Budgets\LouisAgent.Api.Budgets.csproj" />
         <!-- The guide and the three packs it answers with. -->
         <ProjectReference Include="..\LouisAgent.Identities.Guide\LouisAgent.Identities.Guide.csproj" />
         <ProjectReference Include="..\LouisAgent.Identities.Showroom\LouisAgent.Identities.Showroom.csproj" />

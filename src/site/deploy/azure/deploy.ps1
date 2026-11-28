@@ -62,7 +62,7 @@ $Apps = @{
         Image = 'louis-agent-site'; Dockerfile = 'src\site\docker\Dockerfile'
         Config = 'src\site\config'; SecretsFile = '.env.secrets'; Yaml = 'src\site\deploy\azure\louis-agent-app.yaml'; IdentityOutput = 'codingAppIdentityId'
         Share = 'louis-agent-workspace'; Hostname = 'louis-agent.dev'; Suffix = '-louis-agent'; Folders = @()
-        WhenSet = @{ RESEND_API_KEY = 'resend-api-key' }
+        WhenSet = @{ RESEND_API_KEY = 'resend-api-key'; VISITOR_SALT = 'visitor-salt-louis-agent' }
     }
     'louis-agent-framework-app' = @{
         # The framework's own site (F164.3), from the same config folder with keys of its own in their own file. It
@@ -73,7 +73,7 @@ $Apps = @{
         Share = 'louis-agent-workspace'; Hostname = 'framework.louis-agent.dev'; Suffix = '-framework'
         # The folders its yaml mounts from the share, a parent before its child, which a release makes first.
         Folders = @('framework', 'framework/logs', 'framework/data')
-        WhenSet = @{}
+        WhenSet = @{ VISITOR_SALT = 'visitor-salt-framework' }
     }
 }
 $AppInfo = $Apps[$App]
