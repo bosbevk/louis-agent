@@ -26,6 +26,12 @@ public partial class ToneText
     /// <summary>The page's name for them, so a page or a test can find them; none for none.</summary>
     [Parameter] public string? Part { get; set; }
 
+    /// <summary>Whether they tell a change, such as Saved, so a screen reader reads them out as they change.</summary>
+    [Parameter] public bool Status { get; set; }
+
+    /// <summary>Their role for a screen reader: a status when they tell a change, else none.</summary>
+    private string? Role => Status ? "status" : null;
+
     /// <summary>The words' classes: their tone, and whether a pill or a figure.</summary>
     private string Classes => $"tone-text {ToneClass}{(Pill ? " is-pill" : "")}{(Figure ? " is-figure" : "")}";
 

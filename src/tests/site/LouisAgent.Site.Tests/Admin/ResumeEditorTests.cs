@@ -27,7 +27,7 @@ public class ResumeEditorTests
     private static IRenderedComponent<ResumeEditor> Open(BunitContext ctx)
     {
         var editor = ctx.Render<ResumeEditor>();
-        editor.WaitForAssertion(() => Assert.That(editor.FindAll(".resume-editor"), Has.Count.EqualTo(1)),
+        editor.WaitForAssertion(() => Assert.That(editor.FindAll("[data-part=resume-editor]"), Has.Count.EqualTo(1)),
             TimeSpan.FromSeconds(10));
         return editor;
     }
@@ -65,7 +65,7 @@ public class ResumeEditorTests
             Assert.That(editor.FindAll("[data-part=admin-gate] input[type=password]"), Has.Count.EqualTo(1),
                 "the key is asked for");
             // The key box is a framework field too, so the editor's own fields are those outside it.
-            Assert.That(editor.FindAll(".resume-editor, .resume-sheet, button.draft-save")
+            Assert.That(editor.FindAll("[data-part=resume-editor], .resume-sheet, button[data-part=draft-save]")
                 .Concat(editor.FindAll(".field-box").Where(box => box.Closest("[data-part=admin-gate]") is null)),
                 Is.Empty);
         });
@@ -85,7 +85,7 @@ public class ResumeEditorTests
         editor.Find("[data-part=admin-gate] input[type=password]").Change("the-admin-key");
         editor.Find("[data-part=admin-gate] button").Click();
 
-        editor.WaitForAssertion(() => Assert.That(editor.FindAll(".resume-editor"), Has.Count.EqualTo(1)),
+        editor.WaitForAssertion(() => Assert.That(editor.FindAll("[data-part=resume-editor]"), Has.Count.EqualTo(1)),
             TimeSpan.FromSeconds(10));
         Assert.That(editor.FindAll("[data-part=admin-gate]"), Is.Empty);
     }
@@ -104,8 +104,8 @@ public class ResumeEditorTests
             Assert.That(editor.Find(SheetSummary).TextContent, Is.EqualTo(Cv.Resume.Basics.Summary));
             Assert.That(editor.Find(".resume-sheet img.profile-photo").GetAttribute("src"), Is.EqualTo(Cv.Photo));
             Assert.That(editor.Box("Headline").GetAttribute("value"), Is.EqualTo("Kept by the API"));
-            Assert.That(editor.Find(".draft-state").TextContent, Is.EqualTo("No changes"));
-            Assert.That(editor.Find("button.draft-save").HasAttribute("disabled"), Is.True);
+            Assert.That(editor.Find("[data-part=draft-state]").TextContent, Is.EqualTo("No changes"));
+            Assert.That(editor.Find("button[data-part=draft-save]").HasAttribute("disabled"), Is.True);
         });
     }
 
@@ -121,9 +121,9 @@ public class ResumeEditorTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(editor.Find(".draft-state").TextContent, Is.EqualTo("Unsaved changes"));
-            Assert.That(editor.Find("button.draft-save").HasAttribute("disabled"), Is.False);
-            Assert.That(editor.Find("button.draft-discard").HasAttribute("disabled"), Is.False);
+            Assert.That(editor.Find("[data-part=draft-state]").TextContent, Is.EqualTo("Unsaved changes"));
+            Assert.That(editor.Find("button[data-part=draft-save]").HasAttribute("disabled"), Is.False);
+            Assert.That(editor.Find("button[data-part=draft-discard]").HasAttribute("disabled"), Is.False);
             Assert.That(api.Saves, Is.Empty, "nothing reaches the site until it is saved");
         });
     }
@@ -146,7 +146,7 @@ public class ResumeEditorTests
         Assert.Multiple(() =>
         {
             Assert.That(editor.Find(".resume-sheet h1").TextContent, Is.EqualTo("Louis J Marais"));
-            Assert.That(editor.Find(".draft-state").TextContent, Is.EqualTo("Unsaved changes"));
+            Assert.That(editor.Find("[data-part=draft-state]").TextContent, Is.EqualTo("Unsaved changes"));
             Assert.That(api.Saves, Is.Empty);
         });
     }
@@ -160,8 +160,8 @@ public class ResumeEditorTests
         var editor = Open(ctx);
         editor.Box("Headline").Input("Saved from the admin");
 
-        editor.Find("button.draft-save").Click();
-        editor.WaitForAssertion(() => Assert.That(editor.Find(".draft-state").TextContent, Does.StartWith("Saved")),
+        editor.Find("button[data-part=draft-save]").Click();
+        editor.WaitForAssertion(() => Assert.That(editor.Find("[data-part=draft-state]").TextContent, Does.StartWith("Saved")),
             TimeSpan.FromSeconds(10));
 
         Assert.Multiple(() =>
@@ -170,7 +170,7 @@ public class ResumeEditorTests
             Assert.That(ResumeReader.Read(api.Saves[0]).Basics.Label, Is.EqualTo("Saved from the admin"));
             Assert.That(ResumeReader.Read(api.Saves[0]).Work, Has.Count.EqualTo(Cv.Resume.Work.Count), "the whole CV");
             Assert.That(api.Held.Basics.Label, Is.EqualTo("Saved from the admin"));
-            Assert.That(editor.Find("button.draft-save").HasAttribute("disabled"), Is.True);
+            Assert.That(editor.Find("button[data-part=draft-save]").HasAttribute("disabled"), Is.True);
         });
     }
 
@@ -183,7 +183,7 @@ public class ResumeEditorTests
         var editor = Open(ctx);
         editor.Box("Headline").Input("Not kept yet");
 
-        editor.Find("button.draft-save").Click();
+        editor.Find("button[data-part=draft-save]").Click();
         editor.WaitForAssertion(() => Assert.That(editor.FindAll("[data-part=admin-gate]"), Has.Count.EqualTo(1)),
             TimeSpan.FromSeconds(10));
 
@@ -191,7 +191,7 @@ public class ResumeEditorTests
         {
             Assert.That(editor.Find("[data-part=admin-gate]").TextContent, Does.Contain("The CV holds an ID number."));
             Assert.That(editor.Box("Headline").GetAttribute("value"), Is.EqualTo("Not kept yet"));
-            Assert.That(editor.Find(".draft-state").TextContent, Is.EqualTo("Unsaved changes"));
+            Assert.That(editor.Find("[data-part=draft-state]").TextContent, Is.EqualTo("Unsaved changes"));
         });
     }
 
@@ -204,12 +204,12 @@ public class ResumeEditorTests
         var editor = Open(ctx);
         editor.Box("Headline").Input("A change of mind");
 
-        editor.Find("button.draft-discard").Click();
+        editor.Find("button[data-part=draft-discard]").Click();
 
         Assert.Multiple(() =>
         {
             Assert.That(editor.Box("Headline").GetAttribute("value"), Is.EqualTo("As saved"));
-            Assert.That(editor.Find(".draft-state").TextContent, Is.EqualTo("No changes"));
+            Assert.That(editor.Find("[data-part=draft-state]").TextContent, Is.EqualTo("No changes"));
         });
     }
 }

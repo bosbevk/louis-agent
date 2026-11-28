@@ -1,15 +1,13 @@
 @using LouisAgent.Site.Content
-@* The CV's page inside the editor (F142): the page's own view inside the site's own look, made smaller where the
-   screen is too narrow for it, and redrawn from the draft on every edit. *@
-<section class="resume-sheet" aria-label="The CV's page">
-    <div class="resume-sheet-bar">
-        <span class="resume-sheet-name">The page</span>
-        <a class="resume-sheet-saved" href="cv" target="_blank" rel="noopener">Open the saved page</a>
-    </div>
-    <div class="resume-sheet-frame">
-        <div class="resume-sheet-page site">
-            <ResumeView Resume="Resume" Photo="@Cv.Photo" Availability="@Cv.Availability"
-                        ResumeChanged="ResumeChanged" />
-        </div>
-    </div>
-</section>
+@* The CV's page inside the editor (F142): the framework's framed window, its bar naming the page, a link under it
+   to the saved page, and the page's own view inside the site's own look, redrawn from the draft on every edit. Drawn
+   with the framework's controls (ADR 0125). *@
+<FramedWindow Address="The page" Class="resume-sheet" BodyClass="resume-sheet-page site" aria-label="The CV's page">
+    <Head>
+        <PlainLink Text="Open the saved page" Href="cv" NewTab="true" Part="resume-sheet-saved"/>
+    </Head>
+    <ChildContent>
+        <ResumeView Resume="Resume" Photo="@Cv.Photo" Availability="@Cv.Availability"
+                    ResumeChanged="ResumeChanged"/>
+    </ChildContent>
+</FramedWindow>

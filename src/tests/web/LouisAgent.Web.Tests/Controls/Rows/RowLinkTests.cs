@@ -85,4 +85,20 @@ public class RowLinkTests
             Assert.That(figure.Find(".tone-text").TextContent, Is.EqualTo("1 of 3"));
         });
     }
+
+    /// <summary>Words that tell a change, such as Saved, say they are a status, so a screen reader reads them out.</summary>
+    [Test]
+    public void AStatus_IsReadOut_AndOtherWordsAreNot()
+    {
+        using var ctx = new BunitContext();
+
+        var status = ctx.Render<ToneText>(p => p.Add(text => text.Text, "Saved").Add(text => text.Status, true));
+        var plain = ctx.Render<ToneText>(p => p.Add(text => text.Text, "Saved"));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(status.Find(".tone-text").GetAttribute("role"), Is.EqualTo("status"));
+            Assert.That(plain.Find(".tone-text").HasAttribute("role"), Is.False);
+        });
+    }
 }

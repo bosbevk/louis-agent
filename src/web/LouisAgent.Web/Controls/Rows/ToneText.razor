@@ -1,9 +1,10 @@
-@* A few words in the colour of what they mean: among other words, a paragraph of their own, a pill or a figure. *@
+@* A few words in the colour of what they mean: among other words, a paragraph of their own, a pill or a figure; a
+   status a screen reader reads out when they tell a change. *@
 @if (Line)
 {
-    <p class="@Classes" data-part="@Part">@Text</p>
+    <p class="@Classes" data-part="@Part" role="@Role">@Text</p>
 }
 else
 {
-    <span class="@Classes" data-part="@Part">@Text</span>
+    <span class="@Classes" data-part="@Part" role="@Role">@Text</span>
 }

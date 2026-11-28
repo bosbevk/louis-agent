@@ -1,4 +1,2 @@
 # The pages and views that still hold HTML (ADR 0125, amended 2026-11-27), generated from the tree on 2026-11-27.
 # PagesHoldNoHtmlTests holds it: a file comes off when it holds none, and none goes on. F7.1 empties it.
-src/site/LouisAgent.Site/Admin/ResumeEditor.razor
-src/site/LouisAgent.Site/Admin/ResumeSheet.razor
