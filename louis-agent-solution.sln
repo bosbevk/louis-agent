@@ -238,6 +238,7 @@ EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "design-a-page", "design-a-page", "{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C71}"
 	ProjectSection(SolutionItems) = preProject
 		.claude\skills\design-a-page\SKILL.md = .claude\skills\design-a-page\SKILL.md
+		.claude\skills\design-a-page\tests.md = .claude\skills\design-a-page\tests.md
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "design-a-graphic", "design-a-graphic", "{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C72}"

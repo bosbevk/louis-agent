@@ -61,6 +61,19 @@ Anything about us rather than the reader (the brand, the framework) goes lower, 
 - Every place on a page has its own address (ADR 0107).
 - The page's title and description are written for the search a reader makes (`get-a-site-found.md`).
 
+## When the framework has no control for it
+
+ADR 0125, amended 2026-11-28 (Louis: "Split: move or rebuild", "Rebuild the kit too", "SVG file + image control").
+
+- **Move or rebuild.** A part any site could draw as it stands moves whole into `LouisAgent.Web/Controls/`. A
+  layout of smaller shapes is rebuilt from controls, and a missing one is built in the framework first, with a
+  plain look and a `Class` parameter.
+- **A one-off look is the site's class on the control.** It is styled in a global partial led by that class, so it
+  outweighs the control's scoped look: `.site-mock .mock-card.photo-card .photo-card-title`, as the showroom's
+  partials in `Styles/web/showroom/` do. The partial is forwarded in each site's `app.scss`.
+- **A site's drawing is a file.** A business's mark is an SVG in the site's `wwwroot`, drawn by `MarkImage`; never
+  inline SVG on a page. `PagesHoldNoHtmlTests` fails a page or a view that holds a raw tag.
+
 ## Checks
 
 - **Read it in ten seconds**: cover everything below the first screen and ask what the page is and what to do.
