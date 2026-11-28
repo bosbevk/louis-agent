@@ -113,12 +113,13 @@ public class MockPlacesTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(menu.QuerySelector(".mock-course h4")!.TextContent, Is.EqualTo("Bread"));
-            Assert.That(menu.QuerySelector(".mock-course li.mock-dish .mock-dish-name")!.TextContent,
+            Assert.That(menu.QuerySelector(".price-group h4")!.TextContent, Is.EqualTo("Bread"));
+            Assert.That(menu.QuerySelector(".price-group li.price-line .price-line-name")!.TextContent,
                 Is.EqualTo("Rye"));
-            Assert.That(menu.QuerySelector(".mock-dish .mock-dish-leader"), Is.Not.Null);
-            Assert.That(menu.QuerySelector(".mock-dish .mock-dish-price")!.TextContent, Is.EqualTo("R45"));
-            Assert.That(menu.QuerySelector(".mock-dish .mock-dish-words")!.TextContent, Is.EqualTo("Dark and sour."));
+            Assert.That(menu.QuerySelector(".price-line .price-line-leader"), Is.Not.Null);
+            Assert.That(menu.QuerySelector(".price-line .price-line-price")!.TextContent, Is.EqualTo("R45"));
+            Assert.That(menu.QuerySelector(".price-line .price-line-words")!.TextContent,
+                Is.EqualTo("Dark and sour."));
         });
     }
 

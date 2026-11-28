@@ -19,9 +19,6 @@ src/web/LouisAgent.Web/Components/Site/Showroom/Mock/Foot/MockFoot.razor
 src/web/LouisAgent.Web/Components/Site/Showroom/Mock/Head/MockHead.razor
 src/web/LouisAgent.Web/Components/Site/Showroom/Mock/Hero/MockHero.razor
 src/web/LouisAgent.Web/Components/Site/Showroom/Mock/Live/MockLiveChat.razor
-src/web/LouisAgent.Web/Components/Site/Showroom/Mock/Menu/MockCourse.razor
-src/web/LouisAgent.Web/Components/Site/Showroom/Mock/Menu/MockDish.razor
-src/web/LouisAgent.Web/Components/Site/Showroom/Mock/Menu/MockMenu.razor
 src/web/LouisAgent.Web/Components/Site/Showroom/Mock/MockWidget.razor
 src/web/LouisAgent.Web/Components/Site/Showroom/Mock/Places/MockCard.razor
 src/web/LouisAgent.Web/Components/Site/Showroom/Mock/Places/MockSection.razor

@@ -234,7 +234,7 @@ public class ShowroomPagesTests
 
         var menu = Render(ctx, typeof(RestaurantDemoPage)).Find(".site-mock");
 
-        Assert.That((menu.QuerySelectorAll(".mock-course").Length, menu.QuerySelectorAll(".mock-dish").Length),
+        Assert.That((menu.QuerySelectorAll(".price-group").Length, menu.QuerySelectorAll(".price-line").Length),
             Is.EqualTo((4, 14)));
     }
 
