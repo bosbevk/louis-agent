@@ -29,7 +29,7 @@ public class WorkspaceTests
         using var ctx = new BunitContext();
 
         var file = ctx.Render<FileView>(p => p
-            .Add(view => view.Title, "src/a.cs").Add(view => view.Meta, "<i>12 lines</i>")
+            .Add(view => view.Title, "src/a.cs").Add(view => view.About, "<i>12 lines</i>")
             .Add(view => view.Actions, "<button>Close</button>").AddChildContent("<pre>code</pre>"));
 
         Assert.Multiple(() =>
@@ -60,7 +60,10 @@ public class WorkspaceTests
     {
         using var ctx = new BunitContext();
         DiffLine[] lines =
-            [new(DiffLineKind.Added, "", "4", "var a = 1;"), new(DiffLineKind.Hunk, "", "", "@@ -1 +1 @@")];
+        [
+            new(DiffLineKind.Added, "", "4", "var a = 1;"), new(DiffLineKind.Hunk, "", "", "@@ -1 +1 @@"),
+            new(DiffLineKind.Note, "", "", "Binary files differ")
+        ];
 
         var diff = ctx.Render<DiffLines>(p =>
             p.Add(view => view.Lines, lines).Add(view => view.Empty, "No differences."));
@@ -69,9 +72,26 @@ public class WorkspaceTests
         Assert.Multiple(() =>
         {
             Assert.That(diff.FindAll(".diff-row").Select(row => row.ClassList.Last()),
-                Is.EqualTo(new[] { "diff-add", "diff-hunk" }));
+                Is.EqualTo(new[] { "diff-add", "diff-hunk", "diff-note" }));
             Assert.That(diff.Find(".diff-row .diff-text").TextContent, Is.EqualTo("var a = 1;"));
             Assert.That(none.Find(".diff-note").TextContent, Is.EqualTo("No differences."));
+        });
+    }
+
+    [Test]
+    public void AFilesLines_StandUnderItsOwnHeading()
+    {
+        using var ctx = new BunitContext();
+        DiffLine[] lines = [new(DiffLineKind.Removed, "1", "", "c")];
+
+        var file = ctx.Render<DiffLines>(p => p
+            .Add(view => view.Lines, lines).Add(view => view.Title, "y.cs").Add(view => view.About, "<i>−1</i>"));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(file.Find("section.patch-file .patch-file-head .change-name").TextContent, Is.EqualTo("y.cs"));
+            Assert.That(file.Find(".patch-file-head .file-meta").TextContent, Is.EqualTo("−1"));
+            Assert.That(file.FindAll("section.patch-file .diff-row"), Has.Count.EqualTo(1));
         });
     }
 
@@ -117,8 +137,9 @@ public class WorkspaceTests
         row.Find("input[type=checkbox]").Change(false);
         row.Find("button.change-file").Click();
         var group = ctx.Render<GroupHead>(p => p.Add(head => head.Title, "Staged").Add(head => head.Count, 2));
-        var pane = ctx.Render<PaneHead>(p =>
-            p.Add(head => head.Title, "⎇ main").Add(head => head.RefreshTitle, "Refresh"));
+        var pane = ctx.Render<SidePane>(p =>
+            p.Add(head => head.Title, "⎇ main").Add(head => head.RefreshTitle, "Refresh")
+                .AddChildContent("<p>No changes.</p>"));
 
         Assert.Multiple(() =>
         {
@@ -130,6 +151,7 @@ public class WorkspaceTests
             Assert.That(group.Find(".group-head").TextContent, Does.Contain("Staged").And.Contain("2"));
             Assert.That(pane.Find(".changes-head .branch").TextContent, Is.EqualTo("⎇ main"));
             Assert.That(pane.Find(".changes-head button").GetAttribute("title"), Is.EqualTo("Refresh"));
+            Assert.That(pane.Find(".changes-panel > p").TextContent, Is.EqualTo("No changes."));
         });
     }
 }

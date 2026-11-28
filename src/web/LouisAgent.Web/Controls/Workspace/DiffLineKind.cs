@@ -14,5 +14,8 @@ public enum DiffLineKind
     Removed,
 
     /// <summary>A hunk's header: where in the file its lines are.</summary>
-    Hunk
+    Hunk,
+
+    /// <summary>A note in place of lines, such as that a binary file differs.</summary>
+    Note
 }

@@ -3,7 +3,7 @@
 @inject IJSRuntime JS
 
 <FileView Title="@File.Path">
-    <Meta>@LineCount lines · @FileSize.Format(File.Size)@LanguagePart</Meta>
+    <About>@LineCount lines · @FileSize.Format(File.Size)@LanguagePart</About>
     <Actions>
         <ActionButton Part="file-review" Text="Ask agent to review" Disabled="@Busy" OnClick="OnReview"/>
         <ActionButton Part="file-ask" Text="Ask about this file" Disabled="@Busy" OnClick="OnAsk"/>

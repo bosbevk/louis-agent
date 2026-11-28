@@ -3,10 +3,10 @@ using Microsoft.AspNetCore.Components;
 namespace LouisAgent.Web.Controls.Explorer;
 
 /// <summary>
-/// The top of a workspace tool's side list: what it is on, such as the current branch, with why on a hover, and a
-/// button that reads it again.
+/// A workspace tool's side list: its top, what it is on, such as the current branch, with why on a hover and a
+/// button that reads it again, then what it holds, one part under another.
 /// </summary>
-public partial class PaneHead
+public partial class SidePane
 {
     /// <summary>What the list is on.</summary>
     [Parameter, EditorRequired] public string Title { get; set; } = "";
@@ -22,4 +22,7 @@ public partial class PaneHead
 
     /// <summary>Told when the refresh button is pressed.</summary>
     [Parameter] public EventCallback OnRefresh { get; set; }
+
+    /// <summary>What the list holds, under its top.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
 }

@@ -5,14 +5,6 @@ demos/louis-agent/web/LouisAgent.CodeReview/Pages/ChatPage.razor
 demos/louis-agent/web/LouisAgent.CodeReview/Pages/NotFound.razor
 demos/starter/web/LouisAgent.Starter/Pages/LandingPage.razor
 demos/starter/web/LouisAgent.Starter/Pages/NotFound.razor
-packs/web/LouisAgent.Packs.Git.Web/Views/Branches/BranchesPanel.razor
-packs/web/LouisAgent.Packs.Git.Web/Views/Branches/HistoryViewer.razor
-packs/web/LouisAgent.Packs.Git.Web/Views/Branches/PatchView.razor
-packs/web/LouisAgent.Packs.Git.Web/Views/Changes/ChangeGroup.razor
-packs/web/LouisAgent.Packs.Git.Web/Views/Changes/ChangesPanel.razor
-packs/web/LouisAgent.Packs.Git.Web/Views/Changes/DiffViewer.razor
-packs/web/LouisAgent.Packs.Git.Web/Views/GitBranchesView.razor
-packs/web/LouisAgent.Packs.Git.Web/Views/GitChangesView.razor
 src/site/LouisAgent.Site/Admin/ResumeEditor.razor
 src/site/LouisAgent.Site/Admin/ResumeSheet.razor
 src/site/LouisAgent.Site/Components/Cv/History/ResumeEducation.razor

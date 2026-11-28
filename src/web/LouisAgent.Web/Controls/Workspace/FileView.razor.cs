@@ -15,7 +15,7 @@ public partial class FileView
     [Parameter] public string? TitleHint { get; set; }
 
     /// <summary>The quieter line about it, such as its size or what changed; none for none.</summary>
-    [Parameter] public RenderFragment? Meta { get; set; }
+    [Parameter] public RenderFragment? About { get; set; }
 
     /// <summary>Its actions, such as Ask the agent and Close.</summary>
     [Parameter] public RenderFragment? Actions { get; set; }

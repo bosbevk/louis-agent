@@ -1,3 +1,0 @@
-/* A side list's top: what it is on in the emphasis colour, cut short with dots, its refresh at the end. */
-.changes-head { display: flex; justify-content: space-between; align-items: center; padding: 0 4px; }
-.branch { color: var(--bs-emphasis-color); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

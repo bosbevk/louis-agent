@@ -20,3 +20,20 @@
 .diff-hunk { color: var(--bs-link-color); @include surface.slab(color-mix(in srgb, var(--bs-link-color) 8%, transparent)); }
 .diff-hunk .diff-text { padding-top: 4px; padding-bottom: 4px; }
 .diff-note { color: var(--bs-tertiary-color); font-style: italic; padding: 4px 12px; }
+/* A file's lines under a heading that stays put as they scroll, a rule under the file. */
+.patch-file { @include surface.rule(bottom); }
+.patch-file-head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    align-items: baseline;
+    padding: 6px 12px;
+    @include surface.slab(var(--bs-tertiary-bg));
+    @include surface.rule(bottom);
+    font-family: var(--bs-font-sans-serif);
+}
+.patch-file-head .change-name { color: var(--bs-emphasis-color); font-weight: 600; overflow-wrap: anywhere; }
+.patch-file-head .file-meta { font-size: 12px; color: var(--bs-secondary-color); }
