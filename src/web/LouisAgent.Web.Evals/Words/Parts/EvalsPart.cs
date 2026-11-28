@@ -219,6 +219,15 @@ public enum EvalsPart
     /// <summary>The title of a run the harness could not finish.</summary>
     CouldNotFinishTitle,
 
+    /// <summary>A turn's title, by its number.</summary>
+    TurnNumber,
+
+    /// <summary>The agent's error on a turn, before its own words.</summary>
+    AgentsError,
+
+    /// <summary>What a turn cost the agent and the judge, each by its name.</summary>
+    TurnCosts,
+
     /// <summary>The button that re-grades a run that has ended (F126.4).</summary>
     Regrade,
 

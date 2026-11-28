@@ -1,0 +1,8 @@
+@use "web/tools/surface";
+
+/* A switch: a pill around its links, the open one filled with the body's colour; the links are SwitchLink's, so the
+   rules reach them from here, their common parent. */
+.link-switch { width: fit-content; padding: 4px; margin-bottom: 16px; @include surface.lined(var(--bs-border-color)); border-radius: 999px; }
+.link-switch ::deep .switch-link { min-height: 24px; padding: 6px 14px; border-radius: 999px; color: var(--bs-body-color); text-decoration: none; }
+.link-switch ::deep .switch-link:hover { text-decoration: underline; }
+.link-switch ::deep .switch-link.is-current { @include surface.panel(var(--bs-body-color)); color: var(--bs-body-bg); font-weight: 600; }

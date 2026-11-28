@@ -1,8 +1,7 @@
-@* Re-grade on a run's page that has ended (F126.4): it starts at once, with no ask, and goes to the new run's page;
-   a refusal is a line in the API's words. *@
-
-<button class="header-button run-regrade" type="button" @onclick="RegradeAsync" disabled="@_starting">@Regrade</button>
+@* Re-grade (F126.4): starts a re-grade of a run that has ended, then opens its page; a refusal is a line in the API's
+   words. Drawn with the framework's controls (ADR 0125). *@
+<ActionButton Part="run-regrade" Text="@Regrade" OnClick="RegradeAsync" Disabled="@_starting"/>
 @if (_refused is { } refused)
 {
-    <p class="run-regrade-refused text-danger w-100 mb-0">@refused</p>
+    <ToneText Part="run-regrade-refused" Text="@refused" Tone="Tone.Danger" Line="true"/>
 }

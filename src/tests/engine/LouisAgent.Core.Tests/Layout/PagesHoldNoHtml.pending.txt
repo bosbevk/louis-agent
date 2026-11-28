@@ -39,13 +39,6 @@ src/web/LouisAgent.Web.Docs/Contents/PageTurn.razor
 src/web/LouisAgent.Web.Docs/Links/DocLink.razor
 src/web/LouisAgent.Web.Docs/Links/DocLinks.razor
 src/web/LouisAgent.Web.Docs/Links/RepositoryLink.razor
-src/web/LouisAgent.Web.Evals/Components/Changes/RegradeButton.razor
-src/web/LouisAgent.Web.Evals/Components/Changes/RegradeChanges.razor
-src/web/LouisAgent.Web.Evals/Components/Changes/RunChangeLine.razor
-src/web/LouisAgent.Web.Evals/Components/Changes/RunTrend.razor
-src/web/LouisAgent.Web.Evals/Components/Conversations/CopyAsConversation.razor
-src/web/LouisAgent.Web.Evals/Components/Conversations/RepeatSwitch.razor
-src/web/LouisAgent.Web.Evals/Components/Conversations/TurnCard.razor
 src/web/LouisAgent.Web.Evals/Components/Evals/EvalCard.razor
 src/web/LouisAgent.Web.Evals/Components/Evals/NoEvalsCard.razor
 src/web/LouisAgent.Web.Evals/Components/Evals/RunAsk.razor

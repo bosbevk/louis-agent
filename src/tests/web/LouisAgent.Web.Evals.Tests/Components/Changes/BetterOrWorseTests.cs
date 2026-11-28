@@ -38,9 +38,10 @@ public class BetterOrWorseTests
         using var ctx = new BunitContext();
         var page = RenderRun(ctx);
 
-        Assert.That(page.Find(".run-change").TextContent, Does.Contain("▲ 1 more than the run before")
+        Assert.That(page.Find("[data-part=run-change]").TextContent, Does.Contain("▲ 1 more than the run before")
             .And.Contain("guide-bank now passes"));
-        Assert.That(page.Find(".run-change a").GetAttribute("href"), Is.EqualTo(EvalAddress.RunPageOf(Eval, BeforeId)));
+        Assert.That(page.Find("[data-part=run-change] a").GetAttribute("href"),
+            Is.EqualTo(EvalAddress.RunPageOf(Eval, BeforeId)));
         Assert.That(page.FindAll("[data-part=conversation-now-passes]").Select(tag => tag.TextContent),
             Is.EqualTo(new[] { "now passes" }));
     }
@@ -52,7 +53,7 @@ public class BetterOrWorseTests
         using var ctx = new BunitContext();
         var page = new EvalPagesHost(NowRun(), runs: [RunRow.Of(NowRun())]).Render(ctx, Eval, NowId);
 
-        Assert.That(page.FindAll(".run-change"), Is.Empty);
+        Assert.That(page.FindAll("[data-part=run-change]"), Is.Empty);
     }
 
     /// <summary>
@@ -65,11 +66,11 @@ public class BetterOrWorseTests
         using var ctx = new BunitContext();
         var page = RenderRun(ctx);
 
-        var bars = page.FindAll(".run-trend-bar");
-        var criteria = page.FindAll(".run-trend-criterion").Select(row => row.TextContent).ToList();
+        var bars = page.FindAll(".trend-bar");
+        var criteria = page.FindAll("[data-part=run-trend-criterion]").Select(row => row.TextContent).ToList();
 
         Assert.That(bars, Has.Count.EqualTo(2), "the stopped run isn't drawn");
-        Assert.That(bars[1].ClassList, Does.Contain("is-this"));
+        Assert.That(bars[1].ClassList, Does.Contain("is-current"));
         Assert.That(criteria[0], Does.Contain("Links the pricing page").And.Contain("missed in 2 of 2"));
         Assert.That(criteria.Single(row => row.Contains("Lights the area")), Does.Contain("you flipped it in 1 of 2"));
     }

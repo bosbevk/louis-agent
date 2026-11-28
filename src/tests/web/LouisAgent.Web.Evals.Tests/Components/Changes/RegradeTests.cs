@@ -38,8 +38,8 @@ public class RegradeTests
         })
             .Render(other, Eval, GradedId);
 
-        Assert.That(ended.Find(".run-regrade").TextContent, Is.EqualTo("Re-grade"));
-        Assert.That(going.FindAll(".run-regrade"), Is.Empty);
+        Assert.That(ended.Find("[data-part=run-regrade]").TextContent, Is.EqualTo("Re-grade"));
+        Assert.That(going.FindAll("[data-part=run-regrade]"), Is.Empty);
     }
 
     /// <summary>Re-grade starts the re-grade and goes to the new run's page.</summary>
@@ -50,7 +50,7 @@ public class RegradeTests
         var host = new EvalPagesHost(Graded());
         var page = host.Render(ctx, Eval, GradedId);
 
-        page.Find(".run-regrade").Click();
+        page.Find("[data-part=run-regrade]").Click();
 
         page.WaitForAssertion(() => Assert.That(ctx.Services.GetRequiredService<NavigationManager>().Uri,
             Does.EndWith(EvalAddress.RunPageOf(Eval, EvalPagesHost.RegradeId))));
@@ -72,7 +72,7 @@ public class RegradeTests
 
         page.Render(parameters => parameters.Add(p => p.Run, RegradedId));
 
-        page.WaitForAssertion(() => Assert.That(page.FindAll(".regrade-changes"), Has.Count.EqualTo(1)));
+        page.WaitForAssertion(() => Assert.That(page.FindAll("[data-part=regrade-changes]"), Has.Count.EqualTo(1)));
     }
 
     /// <summary>A re-grade the API refuses is a line in the API's own words, and the page stays.</summary>
@@ -83,10 +83,11 @@ public class RegradeTests
         var host = new EvalPagesHost(Graded()) { RefusesRegrades = "A run is already going." };
         var page = host.Render(ctx, Eval, GradedId);
 
-        page.Find(".run-regrade").Click();
+        page.Find("[data-part=run-regrade]").Click();
 
         page.WaitForAssertion(() =>
-            Assert.That(page.Find(".run-regrade-refused").TextContent, Is.EqualTo("A run is already going.")));
+            Assert.That(page.Find("[data-part=run-regrade-refused]").TextContent,
+                Is.EqualTo("A run is already going.")));
     }
 
     /// <summary>
@@ -99,13 +100,14 @@ public class RegradeTests
         using var ctx = new BunitContext();
         var page = RenderRegraded(ctx);
 
-        var changes = page.Find(".regrade-changes");
+        var changes = page.Find("[data-part=regrade-changes]");
 
-        Assert.That(changes.QuerySelector(".regrade-said")!.TextContent, Does.Contain("No agent was asked"));
-        Assert.That(changes.QuerySelector("a.regrade-of")!.GetAttribute("href"),
+        Assert.That(changes.QuerySelector("[data-part=regrade-said]")!.TextContent, Does.Contain("No agent was asked"));
+        Assert.That(changes.QuerySelector("[data-part=regrade-said] a")!.GetAttribute("href"),
             Is.EqualTo(EvalAddress.RunPageOf(Eval, GradedId)));
-        Assert.That(changes.QuerySelector(".regrade-judge-calls")!.TextContent, Is.EqualTo("2"));
-        Assert.That(changes.QuerySelector(".regrade-kept")!.TextContent, Is.EqualTo("2 of 4"));
+        Assert.That(changes.QuerySelector("[data-part=regrade-judge-calls] .figure-value")!.TextContent,
+            Is.EqualTo("2"));
+        Assert.That(changes.QuerySelector("[data-part=regrade-kept] .figure-value")!.TextContent, Is.EqualTo("2 of 4"));
     }
 
     /// <summary>
@@ -118,7 +120,7 @@ public class RegradeTests
         using var ctx = new BunitContext();
         var page = RenderRegraded(ctx);
 
-        var lines = page.FindAll(".regrade-change").Select(line => line.TextContent).ToList();
+        var lines = page.FindAll("[data-part=regrade-change]").Select(line => line.TextContent).ToList();
 
         Assert.That(lines[0], Does.Contain("guide-walk · turn 1 · a new criterion, \"Names the area\"")
             .And.Contain("Judged in each of 2 repeats: met in 1."));
@@ -126,7 +128,7 @@ public class RegradeTests
         Assert.That(lines[2], Does.Contain("2 marks kept, and your 2 flips with them"));
         Assert.That(lines[3], Does.Contain("2 facts checked again"));
         Assert.That(lines[4], Does.Contain("guide-bank was left out"));
-        Assert.That(page.Find(".regrade-replay").TextContent, Does.Contain("Replay free plays this again"));
+        Assert.That(page.Find("[data-part=regrade-replay]").TextContent, Does.Contain("Replay free plays this again"));
     }
 
     /// <summary>A re-grade that asked the judge nothing says nothing of new answers in the recording.</summary>
@@ -140,8 +142,8 @@ public class RegradeTests
 
         var page = host.Render(ctx, Eval, RegradedId);
 
-        Assert.That(page.Find(".regrade-judge-calls").TextContent, Is.EqualTo("0"));
-        Assert.That(page.FindAll(".regrade-replay"), Is.Empty);
+        Assert.That(page.Find("[data-part=regrade-judge-calls] .figure-value").TextContent, Is.EqualTo("0"));
+        Assert.That(page.FindAll("[data-part=regrade-replay]"), Is.Empty);
     }
 
     /// <summary>The re-graded run's page, with the run it re-graded kept beside it.</summary>

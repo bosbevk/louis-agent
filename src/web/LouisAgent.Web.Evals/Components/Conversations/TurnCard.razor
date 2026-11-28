@@ -1,42 +1,39 @@
-@* One turn of a repeat: what was asked, the tool calls folded away with each input and result, the answer as the
-   agent sent it, the agent's error when it ended in one, and the turn's marks, two to a row on a wide screen, each
-   criterion with its Flip. *@
-
-<section class="card-p turn-card">
-    <h2>Turn @Number</h2>
-    <p class="turn-ask">@Turn.Transcript.Ask</p>
-
-    @if (Turn.Transcript.Calls.Count > 0)
-    {
-        <details class="turn-calls">
-            <summary>@CallsSummary</summary>
-            @foreach (var call in Turn.Transcript.Calls)
+@* One turn of a repeat: what was asked, the tool calls folded, the answer, what it cost the agent and the judge, the
+   agent's error if it had one, then its marks, two to a row on a wide screen. Drawn with the framework's controls
+   (ADR 0125). *@
+<Panel Part="turn-card">
+    <Title>@TurnTitle</Title>
+    <ChildContent>
+        <ToneText Part="turn-ask" Text="@Turn.Transcript.Ask" Line="true"/>
+        @if (Turn.Transcript.Calls.Count > 0)
+        {
+            <Disclosure Name="turn-calls" Summary="@CallsSummary">
+                @foreach (var call in Turn.Transcript.Calls)
+                {
+                    <ToneText Text="@call.Tool" Line="true"/>
+                    <CodeBlock Text="@call.Input"/>
+                    <CodeBlock Text="@call.Result"/>
+                }
+            </Disclosure>
+        }
+        <Quote Text="@Turn.Transcript.Answer"/>
+        <ToneText Part="turn-costs" Text="@Costs" Tone="Tone.Quiet" Line="true"/>
+        @if (Turn.Transcript.Error is { } error)
+        {
+            <ToneText Part="turn-error" Text="@ErrorOf(error)" Tone="Tone.Danger" Line="true"/>
+        }
+        <Grid Columns="2">
+            @foreach (var fact in Turn.Facts)
             {
-                <div class="turn-call">
-                    <div class="turn-call-tool">@call.Tool</div>
-                    <pre class="turn-call-input">@call.Input</pre>
-                    <pre class="turn-call-result">@call.Result</pre>
-                </div>
+                <GridCell><MarkLine Mark="fact" Kind="MarkKind.Fact"/></GridCell>
             }
-        </details>
-    }
-
-    <blockquote class="turn-answer">@Turn.Transcript.Answer</blockquote>
-    <p class="turn-costs">@AgentCostName @AgentCost · @JudgeCostName @JudgeCost</p>
-
-    @if (Turn.Transcript.Error is { } error)
-    {
-        <p class="turn-error"><strong>The agent's error</strong> @error</p>
-    }
-
-    <div class="turn-marks row g-3">
-        @foreach (var fact in Turn.Facts)
-        {
-            <div class="col-12 col-lg-6"><MarkLine Mark="fact" Kind="MarkKind.Fact"/></div>
-        }
-        @foreach (var (criterion, number) in Turn.Criteria.Select((criterion, at) => (criterion, at + 1)))
-        {
-            <div class="col-12 col-lg-6"><MarkLine Mark="criterion" Kind="MarkKind.Criterion" Place="PlaceOf(number)" OnFlip="OnFlip" OnUndo="OnUndo" History="History"/></div>
-        }
-    </div>
-</section>
+            @foreach (var (criterion, number) in Turn.Criteria.Select((criterion, at) => (criterion, at + 1)))
+            {
+                <GridCell>
+                    <MarkLine Mark="criterion" Kind="MarkKind.Criterion" Place="PlaceOf(number)" OnFlip="OnFlip"
+                              OnUndo="OnUndo" History="History"/>
+                </GridCell>
+            }
+        </Grid>
+    </ChildContent>
+</Panel>

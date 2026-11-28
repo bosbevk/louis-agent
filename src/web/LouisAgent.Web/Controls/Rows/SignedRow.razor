@@ -1,0 +1,14 @@
+@* One change: its sign, what happened, and why. *@
+<div class="signed-row d-flex gap-3" data-part="@Part">
+    @if (Sign is not null)
+    {
+        <span class="signed-row-sign" aria-hidden="true">@Sign</span>
+    }
+    <span class="d-flex flex-column">
+        <span class="signed-row-text">@Text</span>
+        @if (Why is not null)
+        {
+            <span class="signed-row-why">@Why</span>
+        }
+    </span>
+</div>

@@ -1,0 +1,13 @@
+@use "web/tools/surface";
+
+/* Code in the theme's monospace face on its quiet panel, wrapping rather than scrolling the page. */
+.code-block {
+    font-family: var(--bs-font-monospace);
+    font-size: 13px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    margin: 4px 0;
+    padding: 8px;
+    border-radius: 8px;
+    @include surface.panel();
+}

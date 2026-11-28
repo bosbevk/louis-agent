@@ -1,9 +1,9 @@
-@* The switch between a conversation's repeats: one link each, with its tick or cross, the open one marked. Each
-   repeat has its own address, so the browser's Back works. *@
-
-<nav class="repeat-switch d-inline-flex flex-wrap gap-1" aria-label="Repeats">
+@* A conversation's repeats as a switch: a link each, with its tick or cross, the open one marked. Drawn with the
+   framework's controls (ADR 0125). *@
+<LinkSwitch Label="@Label">
     @foreach (var repeat in Conversation.Repeats)
     {
-        <a @key="repeat.Number" class="repeat-switch-link d-inline-flex align-items-center gap-2 @(IsOpen(repeat) ? "repeat-switch-open" : "")" href="@PageOf(repeat)" aria-current="@(IsOpen(repeat) ? "page" : null)"><MarkDot Met="@repeat.Passed"/>Repeat @repeat.Number</a>
+        <SwitchLink @key="repeat.Number" Href="@PageOf(repeat)" Current="@IsOpen(repeat)"><MarkDot
+                Met="@repeat.Passed"/>@NameOf(repeat)</SwitchLink>
     }
-</nav>
+</LinkSwitch>
