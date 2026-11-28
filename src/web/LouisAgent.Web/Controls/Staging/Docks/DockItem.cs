@@ -1,7 +1,7 @@
 using LouisAgent.Diagrams.Icons;
 using LouisAgent.Web.Controls.Tiles;
 
-namespace LouisAgent.Web.Components.Staging.Docks;
+namespace LouisAgent.Web.Controls.Staging.Docks;
 
 /// <summary>
 /// One button of a dock (F134.1): what the dock needs to draw it, and nothing of what it stands for. A page turns

@@ -2,7 +2,7 @@ using LouisAgent.Choices;
 using LouisAgent.Web.Controls.Tiles;
 using Microsoft.AspNetCore.Components;
 
-namespace LouisAgent.Web.Components.Staging.Docks;
+namespace LouisAgent.Web.Controls.Staging.Docks;
 
 /// <summary>
 /// A dock (F134.1): a row of icon buttons, the current one showing its name, with a divider where the group changes.

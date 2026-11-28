@@ -1,6 +1,6 @@
 using LouisAgent.Choices;
 using LouisAgent.Web.Components.Site.Addresses;
-using LouisAgent.Web.Components.Staging.Docks;
+using LouisAgent.Web.Controls.Staging.Docks;
 using LouisAgent.Web.Controls.Tiles;
 using LouisAgent.Web.Scripts;
 using Microsoft.AspNetCore.Components;

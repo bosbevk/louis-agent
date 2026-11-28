@@ -1,6 +1,6 @@
-using LouisAgent.Web.Components.Staging.Windows;
+using LouisAgent.Web.Controls.Staging.Windows;
 
-namespace LouisAgent.Web.Tests.Components.Staging.Windows;
+namespace LouisAgent.Web.Tests.Controls.Staging.Windows;
 
 /// <summary>
 /// F134.1: the second of the two bodies a window can hold. An agent at work has no website and no visitor, so its

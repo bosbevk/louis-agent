@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.JSInterop;
 
-namespace LouisAgent.Web.Components.Staging.Decks;
+namespace LouisAgent.Web.Controls.Staging.Decks;
 
 /// <summary>
 /// A deck (F134.1): one item forward in the middle and the rest behind it in depth, with an arrow at each side. It

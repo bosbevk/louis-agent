@@ -275,9 +275,9 @@ public class ShowroomShellTests
     [Test]
     public void AStageThatStandsAlone_IsLitDownIntoTheBarsRoom()
     {
-        string web = Path.Combine(TestPaths.RepoRoot, "src/web/LouisAgent.Web/Components");
-        string frame = File.ReadAllText(Path.Combine(web, "Site/Showroom/Shell/ShowroomShell.razor.scss"));
-        string stage = File.ReadAllText(Path.Combine(web, "Staging/LitStage.razor.scss"));
+        string web = Path.Combine(TestPaths.RepoRoot, "src/web/LouisAgent.Web");
+        string frame = File.ReadAllText(Path.Combine(web, "Components/Site/Showroom/Shell/ShowroomShell.razor.scss"));
+        string stage = File.ReadAllText(Path.Combine(web, "Controls/Staging/LitStage.razor.scss"));
 
         Assert.Multiple(() =>
         {

@@ -1,4 +1,4 @@
-namespace LouisAgent.Web.Tests.Components.Staging.Decks;
+namespace LouisAgent.Web.Tests.Controls.Staging.Decks;
 
 /// <summary>
 /// F134.1: on a wide screen the deck's items lean a little towards the mouse, as the stage did in the look Louis
@@ -9,7 +9,7 @@ namespace LouisAgent.Web.Tests.Components.Staging.Decks;
 public class DeckLeanTests
 {
     private static readonly string Folder =
-        Path.Combine(TestPaths.RepoRoot, "src/web/LouisAgent.Web/Components/Staging/Decks");
+        Path.Combine(TestPaths.RepoRoot, "src/web/LouisAgent.Web/Controls/Staging/Decks");
 
     /// <summary>The deck's styles, their line ends made plain.</summary>
     private static string Styles => File.ReadAllText(Path.Combine(Folder, "Deck.razor.scss")).ReplaceLineEndings("\n");

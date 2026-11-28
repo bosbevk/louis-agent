@@ -1,8 +1,8 @@
 using LouisAgent.Diagrams.Icons;
-using LouisAgent.Web.Components.Staging.Docks;
+using LouisAgent.Web.Controls.Staging.Docks;
 using LouisAgent.Web.Controls.Tiles;
 
-namespace LouisAgent.Web.Tests.Components.Staging.Docks;
+namespace LouisAgent.Web.Tests.Controls.Staging.Docks;
 
 /// <summary>
 /// F134.1: under the stage is a dock, a button per demo with its icon, the current one showing its name. It is a part
@@ -179,7 +179,7 @@ public class DockTests
     public void OnANarrowScreen_TheCurrentOne_KeepsItsNameFolded()
     {
         string styles = File.ReadAllText(Path.Combine(TestPaths.RepoRoot,
-            "src/web/LouisAgent.Web/Components/Staging/Docks/Dock.razor.scss")).ReplaceLineEndings("\n");
+            "src/web/LouisAgent.Web/Controls/Staging/Docks/Dock.razor.scss")).ReplaceLineEndings("\n");
         int start = styles.IndexOf("@media (max-width: 900px) {", StringComparison.Ordinal);
         string narrow = start < 0 ? "" : styles[start..styles.IndexOf("\n}", start, StringComparison.Ordinal)];
 

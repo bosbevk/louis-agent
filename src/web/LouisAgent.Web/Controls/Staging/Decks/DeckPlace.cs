@@ -1,4 +1,4 @@
-namespace LouisAgent.Web.Components.Staging.Decks;
+namespace LouisAgent.Web.Controls.Staging.Decks;
 
 /// <summary>
 /// Where each item of a deck stands (F134.1): how far from the one forward, counted the short way round, so the last

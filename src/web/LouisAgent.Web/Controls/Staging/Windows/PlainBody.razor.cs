@@ -1,7 +1,7 @@
 using LouisAgent.Diagrams.Icons;
 using Microsoft.AspNetCore.Components;
 
-namespace LouisAgent.Web.Components.Staging.Windows;
+namespace LouisAgent.Web.Controls.Staging.Windows;
 
 /// <summary>
 /// A window's body for a thing with nothing of its own to show yet (F134.1): its icon, large, over its name and a

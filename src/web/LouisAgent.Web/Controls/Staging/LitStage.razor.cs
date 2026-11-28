@@ -2,7 +2,7 @@ using LouisAgent.Choices;
 using LouisAgent.Web.Controls.Tiles;
 using Microsoft.AspNetCore.Components;
 
-namespace LouisAgent.Web.Components.Staging;
+namespace LouisAgent.Web.Controls.Staging;
 
 /// <summary>
 /// A lit stage (F134.1): a light from above, a pool of it on the floor and the floor's lines, behind whatever stands

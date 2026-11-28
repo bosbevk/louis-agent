@@ -1,7 +1,7 @@
-using LouisAgent.Web.Components.Staging.Decks;
+using LouisAgent.Web.Controls.Staging.Decks;
 using LouisAgent.Web.Scripts;
 
-namespace LouisAgent.Web.Tests.Components.Staging.Decks;
+namespace LouisAgent.Web.Tests.Controls.Staging.Decks;
 
 /// <summary>
 /// F134.1: on a phone there is no room for depth, so the deck is a row the visitor swipes, one item at a time
@@ -28,7 +28,7 @@ public class DeckOnAPhoneTests
         get
         {
             string styles = File.ReadAllText(Path.Combine(TestPaths.RepoRoot,
-                "src/web/LouisAgent.Web/Components/Staging/Decks/Deck.razor.scss")).ReplaceLineEndings("\n");
+                "src/web/LouisAgent.Web/Controls/Staging/Decks/Deck.razor.scss")).ReplaceLineEndings("\n");
             int start = styles.IndexOf("@media (max-width: 900px) {", StringComparison.Ordinal);
 
             return start < 0 ? "" : styles[start..styles.IndexOf("\n}", start, StringComparison.Ordinal)];

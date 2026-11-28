@@ -1,6 +1,6 @@
-using LouisAgent.Web.Components.Staging.Decks;
+using LouisAgent.Web.Controls.Staging.Decks;
 
-namespace LouisAgent.Web.Tests.Components.Staging.Decks;
+namespace LouisAgent.Web.Tests.Controls.Staging.Decks;
 
 /// <summary>
 /// F134.1: a deck shows one thing forward and the rest behind it. Where each one stands is a plain rule, kept out of

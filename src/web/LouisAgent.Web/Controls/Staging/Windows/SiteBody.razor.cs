@@ -1,7 +1,7 @@
 using LouisAgent.Diagrams.Icons;
 using Microsoft.AspNetCore.Components;
 
-namespace LouisAgent.Web.Components.Staging.Windows;
+namespace LouisAgent.Web.Controls.Staging.Windows;
 
 /// <summary>
 /// A window's body (F134.1): a website with its chat beside it, as a small still picture of the two. The photo, the

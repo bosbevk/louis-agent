@@ -1,7 +1,7 @@
 using LouisAgent.Diagrams.Icons;
-using LouisAgent.Web.Components.Staging.Windows;
+using LouisAgent.Web.Controls.Staging.Windows;
 
-namespace LouisAgent.Web.Tests.Components.Staging.Windows;
+namespace LouisAgent.Web.Tests.Controls.Staging.Windows;
 
 /// <summary>
 /// F134.1: a window with nothing of its own to show still says what it is. The plain body is an icon, large, over a

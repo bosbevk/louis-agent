@@ -1,6 +1,6 @@
-using LouisAgent.Web.Components.Staging.Windows;
+using LouisAgent.Web.Controls.Staging.Windows;
 
-namespace LouisAgent.Web.Tests.Components.Staging.Windows;
+namespace LouisAgent.Web.Tests.Controls.Staging.Windows;
 
 /// <summary>
 /// F134.1: on the stage a demo is shown as the thing itself, a window like a browser's. The frame is a part of its

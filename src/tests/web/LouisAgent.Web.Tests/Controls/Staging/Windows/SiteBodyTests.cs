@@ -1,7 +1,7 @@
 using LouisAgent.Diagrams.Icons;
-using LouisAgent.Web.Components.Staging.Windows;
+using LouisAgent.Web.Controls.Staging.Windows;
 
-namespace LouisAgent.Web.Tests.Components.Staging.Windows;
+namespace LouisAgent.Web.Tests.Controls.Staging.Windows;
 
 /// <summary>
 /// F134.1: Louis's pick for what a window holds: one of two bodies the framework offers, which the site fills. This
@@ -101,7 +101,7 @@ public class SiteBodyTests
     [Test]
     public void InANarrowWindow_TheWebsiteStandsOverItsChat()
     {
-        string folder = Path.Combine(TestPaths.RepoRoot, "src/web/LouisAgent.Web/Components/Staging/Windows");
+        string folder = Path.Combine(TestPaths.RepoRoot, "src/web/LouisAgent.Web/Controls/Staging/Windows");
         string body = File.ReadAllText(Path.Combine(folder, "SiteBody.razor.scss")).ReplaceLineEndings("\n");
         string frame = File.ReadAllText(Path.Combine(folder, "FramedWindow.razor.scss"));
         int start = body.IndexOf("@container (max-width: 400px) {", StringComparison.Ordinal);
@@ -123,7 +123,7 @@ public class SiteBodyTests
     public void TheQuestion_IsTheChatsOwnVisitorBubble()
     {
         string body = File.ReadAllText(Path.Combine(TestPaths.RepoRoot,
-            "src/web/LouisAgent.Web/Components/Staging/Windows/SiteBody.razor.scss")).ReplaceLineEndings("\n");
+            "src/web/LouisAgent.Web/Controls/Staging/Windows/SiteBody.razor.scss")).ReplaceLineEndings("\n");
         int start = body.IndexOf("\n.body-question {", StringComparison.Ordinal);
         string question = start < 0 ? "" : body[start..body.IndexOf("\n}", start + 1, StringComparison.Ordinal)];
 
@@ -138,7 +138,7 @@ public class SiteBodyTests
     public void TheWebsitesWords_AreLightOnItsPhoto_InEveryLook()
     {
         string body = File.ReadAllText(Path.Combine(TestPaths.RepoRoot,
-            "src/web/LouisAgent.Web/Components/Staging/Windows/SiteBody.razor.scss")).ReplaceLineEndings("\n");
+            "src/web/LouisAgent.Web/Controls/Staging/Windows/SiteBody.razor.scss")).ReplaceLineEndings("\n");
         int start = body.IndexOf("\n.body-site {", StringComparison.Ordinal);
         string site = start < 0 ? "" : body[start..body.IndexOf('}', start)];
 
@@ -153,7 +153,7 @@ public class SiteBodyTests
     public void TheWebsitesLine_FollowsItsWindow_NotTheScreen()
     {
         string body = File.ReadAllText(Path.Combine(TestPaths.RepoRoot,
-            "src/web/LouisAgent.Web/Components/Staging/Windows/SiteBody.razor.scss")).ReplaceLineEndings("\n");
+            "src/web/LouisAgent.Web/Controls/Staging/Windows/SiteBody.razor.scss")).ReplaceLineEndings("\n");
         int start = body.IndexOf("\n.body-line {", StringComparison.Ordinal);
         string line = start < 0 ? "" : body[start..body.IndexOf("\n}", start + 1, StringComparison.Ordinal)];
 

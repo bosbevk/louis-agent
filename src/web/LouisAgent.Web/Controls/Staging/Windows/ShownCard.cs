@@ -1,4 +1,4 @@
-namespace LouisAgent.Web.Components.Staging.Windows;
+namespace LouisAgent.Web.Controls.Staging.Windows;
 
 /// <summary>
 /// The one thing an agent showed in a window's chat, such as a room or a dish: its name, a few words under it, and

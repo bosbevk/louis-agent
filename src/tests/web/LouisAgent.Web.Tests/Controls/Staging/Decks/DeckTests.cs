@@ -1,6 +1,6 @@
-using LouisAgent.Web.Components.Staging.Decks;
+using LouisAgent.Web.Controls.Staging.Decks;
 
-namespace LouisAgent.Web.Tests.Components.Staging.Decks;
+namespace LouisAgent.Web.Tests.Controls.Staging.Decks;
 
 /// <summary>
 /// F134.1: Louis picked the look where one demo stands forward as a window and the others wait behind it in depth.

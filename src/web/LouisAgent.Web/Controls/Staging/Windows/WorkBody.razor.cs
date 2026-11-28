@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Components;
 
-namespace LouisAgent.Web.Components.Staging.Windows;
+namespace LouisAgent.Web.Controls.Staging.Windows;
 
 /// <summary>
 /// A window's body (F134.1): panes of work, side by side. An agent at work has no website and no visitor, so what

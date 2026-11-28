@@ -1,7 +1,7 @@
-using LouisAgent.Web.Components.Staging;
+using LouisAgent.Web.Controls.Staging;
 using LouisAgent.Web.Controls.Tiles;
 
-namespace LouisAgent.Web.Tests.Components.Staging;
+namespace LouisAgent.Web.Tests.Controls.Staging;
 
 /// <summary>
 /// F134.1: the showroom's start is a stage, and Louis's rule for building it is that what can be shared is the
@@ -13,7 +13,7 @@ public class LitStageTests
 {
     /// <summary>The stage's styles, as they are written.</summary>
     private static string Styles => File.ReadAllText(Path.Combine(TestPaths.RepoRoot,
-        "src/web/LouisAgent.Web/Components/Staging/LitStage.razor.scss"));
+        "src/web/LouisAgent.Web/Controls/Staging/LitStage.razor.scss"));
 
     /// <summary>A stage in this colour, with one thing standing on it.</summary>
     private static IRenderedComponent<LitStage> Stage(BunitContext ctx, TileAccent accent) =>

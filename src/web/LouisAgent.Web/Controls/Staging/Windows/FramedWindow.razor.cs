@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Components;
 
-namespace LouisAgent.Web.Components.Staging.Windows;
+namespace LouisAgent.Web.Controls.Staging.Windows;
 
 /// <summary>
 /// A framed window (F134.1): a bar like a browser's with an address word, then whatever body it is given. It shows a
