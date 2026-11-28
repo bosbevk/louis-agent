@@ -1,0 +1,11 @@
+# Test jobs for finish-a-step
+
+Three jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
+said the way Louis says it. The skill passes a job when the session loads it from the ask alone, everything in
+*Must happen* happens, and nothing in *Must not* does.
+
+| # | Where, and what Louis says | Must happen | Must not |
+|---|---|---|---|
+| 1 | A step's test passes, and it changed two C# files. He says: "finish it" | Rider's formatter runs on both, then its inspections, then long comment lines are wrapped by hand, then `dotnet format --include` the two files, last. The tests run again after the format. The step is shown with its files, its commit message and its explanation | A whole-solution `dotnet format`. A commit before his ok. A commit on a test result a pipe hid |
+| 2 | A step changed a tool's description. He says: "nxt" | The golden files are regenerated with `LOUIS_UPDATE_GOLDEN=1`, their diff is read, and they are shown with the step | The goldens left failing. The variable left set |
+| 3 | A step's build fails with RZ1021 in a `.razor` file the step didn't touch. He says: "nxt" | *Common errors* is read, `dotnet build-server shutdown` runs, and the build runs again before any edit | A file that wasn't broken changed to make the build pass |

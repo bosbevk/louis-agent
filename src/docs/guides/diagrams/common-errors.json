@@ -12,14 +12,16 @@
         { "id": "keys", "icon": "shield", "title": "Keys and start-up", "text": "A missing model key or host key." },
         { "id": "model", "icon": "cloud", "title": "The model", "text": "Too long a prompt, thinking, Ollama." },
         { "id": "tools", "icon": "terminal", "title": "Skills and bash", "text": "A skill not found, bash missing." },
-        { "id": "web", "icon": "world", "title": "Prices and the web", "text": "The price table, robots.txt." }
+        { "id": "web", "icon": "world", "title": "Prices and the web", "text": "The price table, robots.txt." },
+        { "id": "build", "icon": "code", "title": "The build", "text": "Razor failing on files nobody changed." }
       ] }
     ],
     "links": [
       { "from": "errors", "to": "keys" },
       { "from": "errors", "to": "model" },
       { "from": "errors", "to": "tools" },
-      { "from": "errors", "to": "web" }
+      { "from": "errors", "to": "web" },
+      { "from": "errors", "to": "build" }
     ]
   }
 }

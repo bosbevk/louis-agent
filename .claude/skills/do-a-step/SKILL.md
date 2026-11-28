@@ -21,6 +21,10 @@ A step is one commit with its test, small enough for Louis to review in about te
   are about to write, the plan's too, to ADR 0126 and ask whether a reader would know what it is without looking
   it up. A doubtful one goes to Louis as a finding before it is written, never quietly renamed.
 - **The code the step touches**, and how the repo solved the nearest problem.
+- **Everything that reads a name you change.** A CSS class, an element's id or the shape of some markup is read
+  by more than its `.razor` file: the component's `.razor.js`, the Sass partials and the tests' selectors. Search
+  the whole repo for the old name, with Rider's `search_text`, before the change, and change every reader in the
+  same step. A script that reads one gets a test that reads the script, as `SiteMock.razor.js` has.
 - **The tests that will run against it.** *Which tests to run while you build*, below, says how to find them.
 - **The docs of what the step rests on, on the web.** A library call, an API, a platform's limit or a tool's flag
   that the step uses is read in its own documentation that day, never recalled. The step's explanation says what

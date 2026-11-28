@@ -19,6 +19,9 @@ The step's test passes. This takes it to a commit. Four stops come first.
 
 1. **Build and test** the projects the step touches (in Rider, through its MCP server; elsewhere `dotnet build
    <project>` and `dotnet test <project>`); the whole solution (`dotnet build louis-agent-solution.sln`) before a PR.
+   A build that fails in files the step didn't touch is read about in
+   [Common errors](../../../src/docs/guides/common-errors.md) first, before any code is read or changed: Razor's
+   errors in an untouched `.razor` file are a stale compiler server, cleared by `dotnet build-server shutdown`.
 2. **Goldens.** If tools, their descriptions, the tool texts (the `*ToolMessage` enums) or the prompts under
    `prompts/` changed, regenerate the golden files (`LOUIS_UPDATE_GOLDEN=1`) and review their diff
    ([golden files](../../../src/docs/guides/write-tests.md#regenerate-a-golden-file)).
