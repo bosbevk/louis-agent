@@ -109,7 +109,7 @@ public class ConversationFlipTests
 
         Assert.That(page.Find(".page-head p").TextContent,
             Is.EqualTo("Passed after your flip. 1 of 1 repeat passed. This is repeat 1."));
-        Assert.That(page.Find(".conversation-flips").TextContent, Is.EqualTo("1"));
+        Assert.That(page.Find("[data-part=conversation-flips] .figure-value").TextContent, Is.EqualTo("1"));
     }
 
     /// <summary>A flip the API refuses is a line in the API's own words, and the mark stays as it was.</summary>
@@ -124,7 +124,7 @@ public class ConversationFlipTests
         page.Find("form.form-box button[type=submit]").Click();
 
         page.WaitForAssertion(() =>
-            Assert.That(page.Find(".conversation-refused").TextContent, Does.Contain("The run is going.")));
+            Assert.That(page.Find("[data-part=conversation-refused]").TextContent, Does.Contain("The run is going.")));
         Assert.That(page.FindAll(".check-line.is-changed"), Is.Empty);
     }
 
@@ -134,7 +134,7 @@ public class ConversationFlipTests
     {
         var host = new EvalPagesHost(run);
         var page = host.Render<ConversationPage>(ctx, parameters => parameters.Add(p => p.Eval, Eval)
-            .Add(p => p.Run, RunId).Add(p => p.Conversation, Conversation), ".conversation-loading");
+            .Add(p => p.Run, RunId).Add(p => p.Conversation, Conversation), "[data-part=conversation-loading]");
         return (page, host);
     }
 

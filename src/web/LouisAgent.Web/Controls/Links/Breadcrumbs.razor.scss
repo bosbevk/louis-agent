@@ -1,0 +1,5 @@
+/* The way back: small and quiet above the page's title, a slash before every crumb but the first; the crumbs are
+   Crumb's, so the rules reach them from here, their common parent. */
+.breadcrumbs { font-size: 13px; color: var(--bs-secondary-color); margin-bottom: 8px; }
+.breadcrumbs ::deep .crumb + .crumb::before { content: " / "; color: var(--bs-secondary-color); }
+.breadcrumbs ::deep a.crumb { color: var(--bs-secondary-color); }

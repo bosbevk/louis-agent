@@ -37,7 +37,7 @@ public class RunPageStatesTests
             Is.LessThan(page.Markup.IndexOf("run-this", StringComparison.Ordinal)), "the reason comes first");
         Assert.That(stopped.TextContent, Does.Contain("could not finish").And.Contain("Offers a table")
             .And.Contain("2 conversations did not run"));
-        Assert.That(page.Find(".run-of").TextContent, Does.Contain("of 2 graded passed"));
+        Assert.That(page.Find("[data-part=run-passed] .figure-name").TextContent, Does.Contain("of 2 graded passed"));
     }
 
     /// <summary>A run still running says so, and shows the conversations graded so far.</summary>
@@ -47,7 +47,7 @@ public class RunPageStatesTests
         using var ctx = new BunitContext();
         var page = Host(Run()).Render(ctx, Eval, Run().Id);
 
-        Assert.That(page.Find(".run-running").TextContent, Does.Contain("The run is going.")
+        Assert.That(page.Find("[data-part=run-running]").TextContent, Does.Contain("The run is going.")
             .And.Contain("2 of 4 conversations are graded so far"));
         Assert.That(page.FindAll("[data-part=conversation-row]"), Has.Count.EqualTo(2));
     }
@@ -60,7 +60,7 @@ public class RunPageStatesTests
         var host = Host(Finished());
         var page = host.Render(ctx, Eval, Run().Id);
 
-        page.Find("button.run-reload").Click();
+        page.Find("button[data-part=run-reload]").Click();
 
         page.WaitForAssertion(() => Assert.That(host.RunReads, Is.EqualTo(2)));
     }
@@ -72,8 +72,8 @@ public class RunPageStatesTests
         using var ctx = new BunitContext();
         var page = new EvalPagesHost(null).Render(ctx, Eval, "20261122-164000-kitchen");
 
-        Assert.That(page.Find(".run-missing").TextContent, Does.Contain("20261122-164000-kitchen"));
-        Assert.That(page.FindAll(".run-this"), Is.Empty);
+        Assert.That(page.Find("[data-part=run-missing]").TextContent, Does.Contain("20261122-164000-kitchen"));
+        Assert.That(page.FindAll("[data-part=run-this]"), Is.Empty);
     }
 
     /// <summary>The eval's runs are listed at the foot, as the API sends them, with this run marked.</summary>
@@ -115,7 +115,7 @@ public class RunPageStatesTests
 
         host.Answers(Finished());
         host.Clock.Advance(TimeSpan.FromSeconds(3));
-        page.WaitForAssertion(() => Assert.That(page.FindAll(".run-running"), Is.Empty));
+        page.WaitForAssertion(() => Assert.That(page.FindAll("[data-part=run-running]"), Is.Empty));
         host.Clock.Advance(TimeSpan.FromSeconds(9));
 
         Assert.That(host.RunReads, Is.EqualTo(2));
@@ -146,8 +146,8 @@ public class RunPageStatesTests
         var host = Host(Run());
         var page = host.Render(ctx, Eval, Run().Id);
 
-        Assert.That(page.FindAll("button.run-reload"), Is.Empty);
-        page.Find("button.run-stop").Click();
+        Assert.That(page.FindAll("button[data-part=run-reload]"), Is.Empty);
+        page.Find("button[data-part=run-stop]").Click();
 
         page.WaitForAssertion(() => Assert.That((host.Stops, host.RunReads), Is.EqualTo((1, 2))));
     }

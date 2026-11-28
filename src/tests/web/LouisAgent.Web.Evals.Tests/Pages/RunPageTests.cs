@@ -23,9 +23,9 @@ public class RunPageTests
         using var ctx = new BunitContext();
         var page = Render(ctx, Run());
 
-        string figures = page.Find(".run-this").TextContent;
+        string figures = page.Find("[data-part=run-this]").TextContent;
 
-        Assert.That(page.Find(".run-passed").TextContent.Trim(), Is.EqualTo("1"));
+        Assert.That(page.Find("[data-part=run-passed] .figure-value").TextContent.Trim(), Is.EqualTo("1"));
         Assert.That(figures, Does.Contain("of 3 passed").And.Contain("live").And.Contain("6 min 12 s")
             .And.Contain("$0.003").And.Contain("Facts met").And.Contain("Criteria met").And.Contain("7 of 8"));
     }
@@ -48,11 +48,11 @@ public class RunPageTests
         host.Answers(Judged(going));
         var page = host.Render(ctx, Eval, going.Id);
 
-        string figures = page.Find(".run-this").TextContent;
+        string figures = page.Find("[data-part=run-this]").TextContent;
 
         Assert.That(figures, Does.Contain("So far").And.Contain("2 min 38 s").And.Contain("The agent's cost")
             .And.Contain("$0.003").And.Contain("The judge's cost"));
-        Assert.That(page.Find(".run-judge-cost").TextContent.Trim(), Is.EqualTo("$0.003"));
+        Assert.That(page.Find("[data-part=run-judge-cost] .figure-value").TextContent.Trim(), Is.EqualTo("$0.003"));
         Assert.That(figures, Does.Not.Contain("Took"));
     }
 
@@ -63,10 +63,10 @@ public class RunPageTests
         using var ctx = new BunitContext();
         var page = Render(ctx, Run());
 
-        string figures = page.Find(".run-this").TextContent;
+        string figures = page.Find("[data-part=run-this]").TextContent;
 
         Assert.That(figures, Does.Contain("Took").And.Contain("The judge's cost"));
-        Assert.That(page.Find(".run-judge-cost").TextContent.Trim(), Is.EqualTo("unknown"));
+        Assert.That(page.Find("[data-part=run-judge-cost] .figure-value").TextContent.Trim(), Is.EqualTo("unknown"));
     }
 
     /// <summary>A run whose every priced turn cost the judge what it cost the agent.</summary>
@@ -92,7 +92,7 @@ public class RunPageTests
         using var ctx = new BunitContext();
         var page = Render(ctx, Run(cost: null));
 
-        Assert.That(page.Find(".run-cost").TextContent.Trim(), Is.EqualTo("unknown"));
+        Assert.That(page.Find("[data-part=run-cost] .figure-value").TextContent.Trim(), Is.EqualTo("unknown"));
     }
 
     /// <summary>The conversations come failed first, as the run orders them.</summary>
@@ -160,8 +160,8 @@ public class RunPageTests
         using var ctx = new BunitContext();
         using var other = new BunitContext();
 
-        string without = Render(ctx, Run()).Find(".run-asked").TextContent;
-        string with = Render(other, Run() with { PageSent = true }).Find(".run-asked").TextContent;
+        string without = Render(ctx, Run()).Find("[data-part=run-asked]").TextContent;
+        string with = Render(other, Run() with { PageSent = true }).Find("[data-part=run-asked]").TextContent;
 
         Assert.That(without, Does.Contain("louis-agent-guide").And.Contain("without the page"));
         Assert.That(with, Does.Contain("with the page").And.Not.Contain("without"));

@@ -110,11 +110,11 @@ public class BetterOrWorseTests
         var host = new EvalPagesHost(NowRun(), runs: Rows()).Keeps(BeforeRun());
 
         var page = host.Render<ConversationPage>(ctx, parameters => parameters.Add(p => p.Eval, Eval)
-            .Add(p => p.Run, NowId).Add(p => p.Conversation, "guide-walk"), ".conversation-loading");
+            .Add(p => p.Run, NowId).Add(p => p.Conversation, "guide-walk"), "[data-part=conversation-loading]");
 
         Assert.That(page.FindAll(".check-line.is-changed .muted").Last().TextContent,
             Does.Contain("You flipped this criterion in 1 of the last 2 runs."));
-        Assert.That(page.Find("a.conversation-before").GetAttribute("href"),
+        Assert.That(page.Find("a[data-part=conversation-before]").GetAttribute("href"),
             Is.EqualTo(EvalAddress.ConversationPageOf(Eval, BeforeId, "guide-walk")));
     }
 

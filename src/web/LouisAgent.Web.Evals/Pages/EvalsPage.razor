@@ -2,19 +2,17 @@
 @layout AdminFrame
 
 @* The evals' page (F126.3.2): one card an eval the host has, its last run's number first; the one card that says
-   where a file goes when there is none; and the frame's key box when the key is refused. *@
+   where a file goes when there is none; and the frame's key box when the key is refused. Drawn with the
+   framework's controls (ADR 0125). *@
 
 <PageTitle>Evals · Admin</PageTitle>
 
-<div class="page-head">
-    <div>
-        <h1>Evals</h1>
-        <p>One card per eval. The number is its last run.</p>
-    </div>
-    <div class="page-actions">
-        <button class="header-button evals-reload" type="button" @onclick="LoadAsync" disabled="@_loading"><span class="ic i-refresh" aria-hidden="true"></span>Reload</button>
-    </div>
-</div>
+<PageTop Title="@Word(EvalsPart.EvalsTitle)" Lead="@Word(EvalsPart.EvalsLead)">
+    <Actions>
+        <ActionButton Part="evals-reload" Text="@Word(EvalsPart.Reload)" Icon="refresh" OnClick="LoadAsync"
+                      Disabled="@_loading"/>
+    </Actions>
+</PageTop>
 
 @if (_error is { } error)
 {
@@ -23,7 +21,7 @@
 
 @if (_loading && _evals is null)
 {
-    <section class="card-p evals-loading"><span class="muted">Loading…</span></section>
+    <Panel Part="evals-loading"><ChildContent><QuietLine Text="@Word(EvalsPart.Loading)"/></ChildContent></Panel>
 }
 else if (_evals is { Evals.Count: 0 })
 {
@@ -33,15 +31,15 @@ else if (_evals is { } evals)
 {
     @if (Going is { } going)
     {
-        <section class="card-p evals-going mb-3">@GoingBefore <strong>@going</strong> @GoingAfter</section>
+        <Panel Part="evals-going"><ChildContent><ToneText Text="@GoingLine(going)" Line="true"/></ChildContent></Panel>
     }
 
-    <div class="row g-3">
+    <Grid Columns="2" Wide="4">
         @foreach (var row in evals.Evals)
         {
-            <div @key="row.Name" class="col-12 col-md-6 col-xl-3">
+            <GridCell @key="row.Name">
                 <EvalCard Row="row" AskOpen="@IsAsking(row)" Waiting="@IsWaiting(row)" OnAsk="Ask"/>
-            </div>
+            </GridCell>
         }
-    </div>
+    </Grid>
 }

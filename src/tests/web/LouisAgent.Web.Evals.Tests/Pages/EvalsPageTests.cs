@@ -144,7 +144,7 @@ public class EvalsPageTests
             return Evals()(request);
         });
 
-        page.Find("button.evals-reload").Click();
+        page.Find("button[data-part=evals-reload]").Click();
 
         page.WaitForAssertion(() => Assert.That(reads, Is.EqualTo(2)));
     }
@@ -160,7 +160,7 @@ public class EvalsPageTests
         var page = Render(ctx, Evals(new EvalRow("guide", "louis-agent-guide", 7, going, Finished),
             new EvalRow("kitchen", "wheatfield-kitchen", 4, Finished, Finished)));
 
-        Assert.That(page.Find(".evals-going").TextContent,
+        Assert.That(page.Find("[data-part=evals-going]").TextContent,
             Does.Contain("A run of").And.Contain("guide").And
                 .Contain("is going. One run goes at a time, so the others wait."));
         Assert.That(
@@ -208,7 +208,7 @@ public class EvalsPageTests
         ctx.Services.AddSingleton(new AdminAccess());
 
         var page = ctx.Render<EvalsPage>();
-        page.WaitForState(() => page.FindAll(".evals-loading").Count == 0, TimeSpan.FromSeconds(10));
+        page.WaitForState(() => page.FindAll("[data-part=evals-loading]").Count == 0, TimeSpan.FromSeconds(10));
         return page;
     }
 }

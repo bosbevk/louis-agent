@@ -252,6 +252,45 @@ public enum EvalsPart
     /// <summary>The guide that runs an eval, named where the site doesn't link it.</summary>
     TheGuideIsNamed,
 
+    /// <summary>The evals' page's title, and the first crumb back to it.</summary>
+    EvalsTitle,
+
+    /// <summary>What the evals' page shows, under its title.</summary>
+    EvalsLead,
+
+    /// <summary>A page still reading what it shows.</summary>
+    Loading,
+
+    /// <summary>A run's page's title: its eval, and when it started.</summary>
+    RunTitle,
+
+    /// <summary>A run by when it started, as the way back names it.</summary>
+    RunOfDate,
+
+    /// <summary>A finished run's head: how many passed of how many, and what passing means.</summary>
+    FinishedHead,
+
+    /// <summary>A run the harness could not finish: how many were graded of how many.</summary>
+    CouldNotGoOnHead,
+
+    /// <summary>The title of a run's own figures.</summary>
+    ThisRun,
+
+    /// <summary>Under a run's big number when it finished: of how many, passed.</summary>
+    OfThatPassed,
+
+    /// <summary>Under a run's big number when it didn't: of how many graded, passed.</summary>
+    OfThatGradedPassed,
+
+    /// <summary>A run's kind's label: live or replay.</summary>
+    KindLabel,
+
+    /// <summary>Who a run asked, with the page a visitor's message carries.</summary>
+    AskedWithThePage,
+
+    /// <summary>Who a run asked, without the page a visitor's message carries.</summary>
+    AskedWithoutThePage,
+
     /// <summary>The button that re-grades a run that has ended (F126.4).</summary>
     Regrade,
 

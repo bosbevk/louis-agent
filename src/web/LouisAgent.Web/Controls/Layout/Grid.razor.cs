@@ -15,10 +15,19 @@ public partial class Grid
     /// <summary>How many parts across on a wide screen.</summary>
     [Parameter] public int Columns { get; set; } = 2;
 
+    /// <summary>How many parts across on the widest screens; the same as on a wide one when none is given.</summary>
+    [Parameter] public int? Wide { get; set; }
+
     /// <summary>The cells.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
-    /// <summary>Bootstrap's classes: one across on a phone, the columns from its middle breakpoint up.</summary>
+    /// <summary>
+    /// Bootstrap's classes: one across on a phone, the columns from its middle breakpoint up, and more from its
+    /// extra-large one where asked.
+    /// </summary>
     private string Classes =>
-        $"row row-cols-1 row-cols-md-{Columns.ToString(CultureInfo.InvariantCulture)} g-3 align-items-start";
+        $"row row-cols-1 row-cols-md-{Columns.ToString(CultureInfo.InvariantCulture)}{WideClass} g-3 align-items-start";
+
+    /// <summary>The columns on the widest screens, where asked.</summary>
+    private string WideClass => Wide is { } wide ? $" row-cols-xl-{wide.ToString(CultureInfo.InvariantCulture)}" : "";
 }

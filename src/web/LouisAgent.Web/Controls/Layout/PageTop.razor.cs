@@ -14,6 +14,9 @@ public partial class PageTop
     /// <summary>What the page is for, under the title.</summary>
     [Parameter] public string? Lead { get; set; }
 
+    /// <summary>What stands under the lead, such as a line against the run before; none for none.</summary>
+    [Parameter] public RenderFragment? Below { get; set; }
+
     /// <summary>The page's actions, such as an add and a reload.</summary>
     [Parameter] public RenderFragment? Actions { get; set; }
 }

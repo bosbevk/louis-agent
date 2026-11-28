@@ -13,4 +13,7 @@ public partial class ActionLink
 
     /// <summary>The frame's icon before the words, such as <c>plus</c>; none for words alone.</summary>
     [Parameter] public string? Icon { get; set; }
+
+    /// <summary>The page's name for the link, so a page or a test can find it; none for none.</summary>
+    [Parameter] public string? Part { get; set; }
 }

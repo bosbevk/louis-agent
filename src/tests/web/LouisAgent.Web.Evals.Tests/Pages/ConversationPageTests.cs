@@ -120,7 +120,7 @@ public class ConversationPageTests
         using var ctx = new BunitContext();
         var page = Render(ctx, "guide-bank");
 
-        Assert.That(page.Find(".conversation-missing").TextContent, Does.Contain("guide-bank"));
+        Assert.That(page.Find("[data-part=conversation-missing]").TextContent, Does.Contain("guide-bank"));
         Assert.That(page.FindAll("[data-part=turn-card]"), Is.Empty);
     }
 
@@ -129,7 +129,7 @@ public class ConversationPageTests
         int? repeat = null) =>
         new EvalPagesHost(Run()).Render<ConversationPage>(ctx, parameters => parameters.Add(p => p.Eval, Eval)
                 .Add(p => p.Run, RunId).Add(p => p.Conversation, conversation).Add(p => p.Repeat, repeat),
-            ".conversation-loading");
+            "[data-part=conversation-loading]");
 
     /// <summary>
     /// A run of three conversations: guide-what-is passed both its repeats, guide-invoices failed its second of three

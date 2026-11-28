@@ -1,5 +1,5 @@
 @* A link drawn as the theme's quiet button, its icon before its words. *@
-<a class="header-button" href="@Href">@if (Icon is not null)
+<a class="header-button" href="@Href" data-part="@Part">@if (Icon is not null)
     {
         <span class="ic i-@Icon" aria-hidden="true"></span>
     }@Text</a>
