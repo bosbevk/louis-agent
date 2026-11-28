@@ -1,6 +1,6 @@
 @typeparam TValue
-@* One labelled choice among an enum's members, each in its words: the label over Blazor's own select. *@
-<label class="field">
+@* One labelled choice, each value in its words: the label over Blazor's own select, what it means on a hover. *@
+<label class="field" title="@Title">
     <span class="field-label">@Label</span>
     <InputSelect TValue="TValue" class="field-box" Value="@Value" ValueChanged="ChangedAsync" ValueExpression="() => Value"
                  disabled="@Disabled">

@@ -34,6 +34,16 @@ textarea.field-box {
     color: var(--bs-danger);
     font-size: 12.5px;
 }
+/* A picker's arrow a little in from the edge: the browser draws it at the end of the content box (FX65). */
+select.field-box {
+    padding-right: 16px;
+}
+/* A picker's open list on the menu's colour: the browser's own white under the page's bright text hid the options
+   (FX65). */
+select.field-box option {
+    color: var(--bs-emphasis-color);
+    @include surface.panel(var(--web-menu-bg));
+}
 .field-box[readonly] {
     color: var(--bs-tertiary-color);
     @include surface.panel();

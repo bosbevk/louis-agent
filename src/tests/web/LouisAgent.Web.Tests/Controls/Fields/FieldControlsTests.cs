@@ -76,6 +76,31 @@ public class FieldControlsTests
         Snapshots.Match("Controls/ChoiceField.html", field.Markup);
     }
 
+    /// <summary>
+    /// A choice among values no enum holds offers the ones it is given, and says on a hover what they mean.
+    /// </summary>
+    [Test]
+    public void AChoiceField_OffersTheValuesItIsGiven()
+    {
+        using var ctx = new BunitContext();
+        string kept = "ZAR";
+
+        var field = ctx.Render<ChoiceField<string>>(choice => choice.Add(f => f.Label, "Currency")
+            .Add(f => f.Value, "ZAR").Add(f => f.Choices, ["ZAR", "USD"])
+            .Add(f => f.Words, code => code == "USD" ? "USD ($)" : code)
+            .Add(f => f.Title, "As charged")
+            .Add(f => f.ValueChanged, (string chosen) => kept = chosen));
+        field.Find("select").Change("USD");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(field.FindAll("option").Select(option => option.TextContent),
+                Is.EqualTo(new[] { "ZAR", "USD ($)" }));
+            Assert.That(field.Find("label").GetAttribute("title"), Is.EqualTo("As charged"));
+            Assert.That(kept, Is.EqualTo("USD"));
+        });
+    }
+
     /// <summary>A tick says what it means beside its box, and hands back whether it is ticked.</summary>
     [Test]
     public void ACheckField_HandsBackTheTick()
