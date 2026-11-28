@@ -155,4 +155,18 @@ public class MockPlacesTests
                 card.QuerySelector(".photo-card-words")!.TextContent),
             Is.EqualTo(("/bread/rye", "Rye", "R45", "Dark and sour.")));
     }
+
+    /// <summary>
+    /// What a live agent reads names each place and page by the heading the framework's controls draw, so a place
+    /// never reaches it without one: a section's, a card's title, a page's.
+    /// </summary>
+    [Test]
+    public void TheReader_FindsTheHeadingsTheControlsDraw()
+    {
+        string reader = File.ReadAllText(Path.Combine(TestPaths.RepoRoot,
+            "src/web/LouisAgent.Web/Components/Site/Showroom/Mock/SiteMock.razor.js"));
+
+        Assert.That(reader, Does.Contain(".photo-section-heading, .photo-card-title")
+            .And.Contain(".page-view-heading").And.Not.Contain(".mock-"));
+    }
 }

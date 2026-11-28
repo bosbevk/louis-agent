@@ -16,13 +16,13 @@ export function toTop(page) {
 export function pageOf(page, url, title) {
     const fold = (s) => (s ?? "").replace(/\s+/g, " ").trim();
     const text = fold(page.innerText).slice(0, 6000);
-    const areas = [...page.querySelectorAll(".mock-view[data-page], [data-place]")].flatMap((area) => {
+    const areas = [...page.querySelectorAll(".page-view[data-page], [data-place]")].flatMap((area) => {
         if (area.dataset.place) {
-            const heading = area.querySelector(".mock-section-heading, .mock-card-title");
+            const heading = area.querySelector(".photo-section-heading, .photo-card-title");
             return [{ id: area.dataset.place, heading: fold(heading?.textContent) }];
         }
         if (area.dataset.page === "/") return [];
-        const heading = fold(area.querySelector(".mock-page-heading")?.textContent);
+        const heading = fold(area.querySelector(".page-view-heading")?.textContent);
         return [{ id: area.dataset.page, heading: `${heading} (page)` }];
     });
     return { url, title, text, areas };
