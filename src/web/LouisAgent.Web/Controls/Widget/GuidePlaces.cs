@@ -1,5 +1,5 @@
 using LouisAgent.Web.Chats;
-using LouisAgent.Web.Components.Site.Addresses;
+using LouisAgent.Web.Controls.Site.Addresses;
 
 namespace LouisAgent.Web.Controls.Widget;
 

@@ -1,6 +1,6 @@
 using LouisAgent.Site.Pages.Framework;
-using LouisAgent.Web.Components.Site.Guide;
-using LouisAgent.Web.Components.Site.Meta;
+using LouisAgent.Web.Controls.Site.Guide;
+using LouisAgent.Web.Controls.Site.Meta;
 
 namespace LouisAgent.Site.Tests.Pages.Framework;
 

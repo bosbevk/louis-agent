@@ -21,16 +21,16 @@ public static class FrameworkScripts
     /// <summary>
     /// A site frame's motion: the progress line, the compact header, the in-page links, the reveals (F110).
     /// </summary>
-    public const string SiteShell = $"{Content}Components/Site/SiteShell.razor.js";
+    public const string SiteShell = $"{Content}Controls/Site/SiteShell.razor.js";
 
     /// <summary>The section index: the entries in the page's order, the one in view lit (F118).</summary>
-    public const string SectionIndex = $"{Content}Components/Site/Index/SectionIndex.razor.js";
+    public const string SectionIndex = $"{Content}Controls/Site/Index/SectionIndex.razor.js";
 
     /// <summary>A code listing's copy: its code written to the clipboard as it stands (F164.1).</summary>
     public const string CodeListing = $"{Content}Controls/Code/CodeListing.razor.js";
 
     /// <summary>The look switch: the theme and style written on the page, remembered, and followed (F151.3).</summary>
-    public const string LookSwitch = $"{Content}Components/Site/Looks/LookSwitch.razor.js";
+    public const string LookSwitch = $"{Content}Controls/Site/Looks/LookSwitch.razor.js";
 
     /// <summary>
     /// The message box's keys: Enter sends, Shift+Enter breaks the line, wherever the box is drawn (FX70).
@@ -46,7 +46,7 @@ public static class FrameworkScripts
     public const string Deck = $"{Content}Controls/Staging/Decks/Deck.razor.js";
 
     /// <summary>The address bar following the demo that is forward on a showroom's start (F134.1).</summary>
-    public const string ShowroomStart = $"{Content}Components/Site/Showroom/Start/ShowroomStart.razor.js";
+    public const string ShowroomStart = $"{Content}Controls/Site/Showroom/Start/ShowroomStart.razor.js";
 
     /// <summary>The page the visitor is reading, for the guide in a site's corner (F115).</summary>
     public const string Widget = $"{Content}Controls/Widget/ChatWidget.razor.js";

@@ -1,4 +1,4 @@
-using LouisAgent.Web.Components.Site.Meta.Schema;
+using LouisAgent.Web.Controls.Site.Meta.Schema;
 
 namespace LouisAgent.Site.Content;
 

@@ -1,4 +1,4 @@
-using LouisAgent.Web.Components.Site.Pieces;
+using LouisAgent.Web.Controls.Site.Pieces;
 using Microsoft.AspNetCore.Components;
 
 namespace LouisAgent.Web.Controls.Showcase;

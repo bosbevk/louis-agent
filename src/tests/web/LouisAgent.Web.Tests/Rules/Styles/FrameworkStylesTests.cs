@@ -177,7 +177,7 @@ public partial class FrameworkStylesTests
     public void TheDockedGuide_HasNoWindowButtons()
     {
         string shell = File.ReadAllText(Path.Combine(TestPaths.RepoRoot,
-                "src/web/LouisAgent.Web/Components/Site/Showroom/Shell/ShowroomShell.razor.scss"))
+                "src/web/LouisAgent.Web/Controls/Site/Showroom/Shell/ShowroomShell.razor.scss"))
             .ReplaceLineEndings("\n");
         int docked = shell.IndexOf(".showroom-corner:has(.chat-widget.is-open) {", StringComparison.Ordinal);
 
@@ -284,7 +284,7 @@ public partial class FrameworkStylesTests
     public void WithTheGuideAsABar_TheFrameKeepsItsRoom(string rule)
     {
         string shell = File.ReadAllText(Path.Combine(TestPaths.RepoRoot,
-            "src/web/LouisAgent.Web/Components/Site/SiteShell.razor.scss")).ReplaceLineEndings("\n");
+            "src/web/LouisAgent.Web/Controls/Site/SiteShell.razor.scss")).ReplaceLineEndings("\n");
 
         Assert.Multiple(() =>
         {
@@ -303,7 +303,7 @@ public partial class FrameworkStylesTests
     public void TheCornerLink_NeverCoversTheFooter()
     {
         string shell = File.ReadAllText(Path.Combine(TestPaths.RepoRoot,
-            "src/web/LouisAgent.Web/Components/Site/SiteShell.razor.scss")).ReplaceLineEndings("\n");
+            "src/web/LouisAgent.Web/Controls/Site/SiteShell.razor.scss")).ReplaceLineEndings("\n");
 
         Assert.That(shell, Does.Contain(
             "@media (min-width: 1200px) {\n    .site:has(.corner-link) .site-footer { padding-right: 160px; }\n}"));
@@ -317,7 +317,7 @@ public partial class FrameworkStylesTests
     public void OnAPhone_TheFootersWordsStandAboveTheBar()
     {
         string shell = File.ReadAllText(Path.Combine(TestPaths.RepoRoot,
-            "src/web/LouisAgent.Web/Components/Site/SiteShell.razor.scss")).ReplaceLineEndings("\n");
+            "src/web/LouisAgent.Web/Controls/Site/SiteShell.razor.scss")).ReplaceLineEndings("\n");
 
         Assert.That(shell, Does.Contain("@media screen and (max-width: 720px) {\n"
                                         + "    .site:has(.site-corner .chat-widget.is-bar) .site-footer {"
@@ -334,7 +334,7 @@ public partial class FrameworkStylesTests
     {
         string rules = string.Concat(Rules().Select(File.ReadAllText)).ReplaceLineEndings("\n");
         string shell = File.ReadAllText(Path.Combine(TestPaths.RepoRoot,
-            "src/web/LouisAgent.Web/Components/Site/SiteShell.razor.scss")).ReplaceLineEndings("\n");
+            "src/web/LouisAgent.Web/Controls/Site/SiteShell.razor.scss")).ReplaceLineEndings("\n");
         int corner = shell.IndexOf("    .site-corner {", StringComparison.Ordinal);
 
         Assert.Multiple(() =>

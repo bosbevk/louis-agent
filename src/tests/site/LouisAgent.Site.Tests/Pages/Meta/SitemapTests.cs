@@ -1,8 +1,8 @@
 using System.Reflection;
 using System.Xml.Linq;
-using LouisAgent.Web.Components.Site.Addresses;
 using Microsoft.AspNetCore.Components;
 using LouisAgent.Site.Pages;
+using LouisAgent.Web.Controls.Site.Addresses;
 
 namespace LouisAgent.Site.Tests.Pages.Meta;
 

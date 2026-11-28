@@ -9,6 +9,7 @@ using LouisAgent.Web.Components.Frames;
 using LouisAgent.Web.Components.Packs;
 using LouisAgent.Web.Components.Screens;
 using LouisAgent.Web.Components.Site.Showroom;
+using LouisAgent.Web.Controls.Site.Showroom;
 using LouisAgent.Web.Controls.Widget.Bar;
 using LouisAgent.Web.Controls.Widget.Bar.Opening;
 using LouisAgent.Web.Controls.Widget.Door;

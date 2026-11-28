@@ -1,5 +1,5 @@
 using LouisAgent.Site.Pages;
-using LouisAgent.Web.Components.Site.Slides;
+using LouisAgent.Web.Controls.Site.Slides;
 
 namespace LouisAgent.Site.Tests.Pages;
 

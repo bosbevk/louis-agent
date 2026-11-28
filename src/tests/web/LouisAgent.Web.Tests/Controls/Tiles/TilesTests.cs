@@ -1,4 +1,4 @@
-using LouisAgent.Web.Components.Site.Pieces;
+using LouisAgent.Web.Controls.Site.Pieces;
 using LouisAgent.Web.Controls.Strip;
 using LouisAgent.Web.Controls.Tiles;
 using Microsoft.AspNetCore.Components;

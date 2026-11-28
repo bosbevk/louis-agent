@@ -3,7 +3,7 @@ using System.Reflection;
 using System.Text;
 using LouisAgent.Web.Api;
 using LouisAgent.Web.Chats;
-using LouisAgent.Web.Components.Site.Addresses;
+using LouisAgent.Web.Controls.Site.Addresses;
 using LouisAgent.Web.Controls.Widget;
 using LouisAgent.Web.Controls.Widget.Door;
 using LouisAgent.Web.Controls.Widget.Pieces;

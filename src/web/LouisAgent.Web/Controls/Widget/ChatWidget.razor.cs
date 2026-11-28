@@ -1,8 +1,8 @@
 using LouisAgent.Composition.Sites;
 using LouisAgent.Web.Api;
 using LouisAgent.Web.Chats;
-using LouisAgent.Web.Components.Site.Addresses;
-using LouisAgent.Web.Components.Site.Slides;
+using LouisAgent.Web.Controls.Site.Addresses;
+using LouisAgent.Web.Controls.Site.Slides;
 using LouisAgent.Web.Controls.Widget.Door;
 using LouisAgent.Web.Controls.Widget.Layouts;
 using LouisAgent.Web.Controls.Widget.Pieces;

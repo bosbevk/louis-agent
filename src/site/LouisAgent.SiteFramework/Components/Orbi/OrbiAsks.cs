@@ -1,4 +1,4 @@
-using LouisAgent.Web.Components.Site.Docs;
+using LouisAgent.Web.Controls.Site.Docs;
 
 namespace LouisAgent.SiteFramework.Components.Orbi;
 

@@ -5,7 +5,7 @@ using LouisAgent.Site.Content;
 using LouisAgent.Site.Pages.About;
 using LouisAgent.Site.Resumes;
 using LouisAgent.Site.Resumes.Sources;
-using LouisAgent.Web.Components.Site.Slides;
+using LouisAgent.Web.Controls.Site.Slides;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 

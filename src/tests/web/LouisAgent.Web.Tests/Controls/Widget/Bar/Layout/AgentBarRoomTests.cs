@@ -48,8 +48,8 @@ public class AgentBarRoomTests
     public void TheModule_TheFrame_AndTheStart_UseTheSameNames()
     {
         string module = File.ReadAllText(Path.Combine(Web, "Controls/Widget/Bar/AgentBar.razor.js"));
-        string frame = File.ReadAllText(Path.Combine(Web, "Components/Site/Showroom/Shell/ShowroomShell.razor.scss"));
-        string start = File.ReadAllText(Path.Combine(Web, "Components/Site/Showroom/Start/ShowroomStart.razor.scss"));
+        string frame = File.ReadAllText(Path.Combine(Web, "Controls/Site/Showroom/Shell/ShowroomShell.razor.scss"));
+        string start = File.ReadAllText(Path.Combine(Web, "Controls/Site/Showroom/Start/ShowroomStart.razor.scss"));
 
         Assert.Multiple(() =>
         {
@@ -101,7 +101,7 @@ public class AgentBarRoomTests
     [Test]
     public void OnAShorterScreen_TheStartGivesUpItsLede_ToKeepItsDeck()
     {
-        string start = File.ReadAllText(Path.Combine(Web, "Components/Site/Showroom/Start/ShowroomStart.razor.scss"))
+        string start = File.ReadAllText(Path.Combine(Web, "Controls/Site/Showroom/Start/ShowroomStart.razor.scss"))
             .ReplaceLineEndings("\n");
         int at = start.IndexOf("@media (min-width: 901px) and (max-height: 1000px) {", StringComparison.Ordinal);
         string shorter = at < 0 ? "" : start[at..start.IndexOf("\n}", at, StringComparison.Ordinal)];

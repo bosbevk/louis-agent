@@ -28,14 +28,6 @@ src/web/LouisAgent.Web.Docs/Contents/PageTurn.razor
 src/web/LouisAgent.Web.Docs/Links/DocLink.razor
 src/web/LouisAgent.Web.Docs/Links/DocLinks.razor
 src/web/LouisAgent.Web.Docs/Links/RepositoryLink.razor
-src/web/LouisAgent.Web/Components/Site/Actions/AskButton.razor
-src/web/LouisAgent.Web/Components/Site/Docs/DocsColumns.razor
-src/web/LouisAgent.Web/Components/Site/Guide/ThemeGuide.razor
-src/web/LouisAgent.Web/Components/Site/Index/SectionIndex.razor
-src/web/LouisAgent.Web/Components/Site/Looks/LookSwitch.razor
-src/web/LouisAgent.Web/Components/Site/Looks/SiteSettings.razor
-src/web/LouisAgent.Web/Components/Site/Meta/PageHead.razor
-src/web/LouisAgent.Web/Components/Site/Product/ProductWindow.razor
 src/web/LouisAgent.Web/Components/Site/Showroom/Mock/Foot/MockFoot.razor
 src/web/LouisAgent.Web/Components/Site/Showroom/Mock/Head/MockHead.razor
 src/web/LouisAgent.Web/Components/Site/Showroom/Mock/Hero/MockHero.razor
@@ -48,12 +40,3 @@ src/web/LouisAgent.Web/Components/Site/Showroom/Mock/Places/MockCard.razor
 src/web/LouisAgent.Web/Components/Site/Showroom/Mock/Places/MockSection.razor
 src/web/LouisAgent.Web/Components/Site/Showroom/Mock/SiteMock.razor
 src/web/LouisAgent.Web/Components/Site/Showroom/Mock/Website/MockPage.razor
-src/web/LouisAgent.Web/Components/Site/Showroom/Shell/DemoChips.razor
-src/web/LouisAgent.Web/Components/Site/Showroom/Shell/DemoRail.razor
-src/web/LouisAgent.Web/Components/Site/Showroom/Shell/ShowroomShell.razor
-src/web/LouisAgent.Web/Components/Site/Showroom/Stage/DemoCues.razor
-src/web/LouisAgent.Web/Components/Site/Showroom/Stage/DemoNotes.razor
-src/web/LouisAgent.Web/Components/Site/Showroom/Stage/DemoStage.razor
-src/web/LouisAgent.Web/Components/Site/Showroom/Start/ShowroomStart.razor
-src/web/LouisAgent.Web/Components/Site/SiteShell.razor
-src/web/LouisAgent.Web/Components/Site/Turns/LiveTurn.razor

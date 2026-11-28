@@ -1,4 +1,4 @@
-using LouisAgent.Web.Components.Site.Slides;
+using LouisAgent.Web.Controls.Site.Slides;
 
 namespace LouisAgent.Web.Controls.Widget.Layouts;
 

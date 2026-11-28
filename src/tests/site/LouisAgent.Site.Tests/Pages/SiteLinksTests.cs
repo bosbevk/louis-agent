@@ -2,7 +2,7 @@ using System.Reflection;
 using AngleSharp.Dom;
 using LouisAgent.Site.Layout;
 using LouisAgent.Site.Pages;
-using LouisAgent.Web.Components.Site.Addresses;
+using LouisAgent.Web.Controls.Site.Addresses;
 using LouisAgent.Web.Storage;
 using LouisAgent.Web.Text;
 using LouisAgent.Web.Usage;

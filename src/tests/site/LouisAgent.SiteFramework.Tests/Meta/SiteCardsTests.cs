@@ -4,7 +4,7 @@ using LouisAgent.Api.Site.Cards;
 using LouisAgent.Api.Site.Rendering;
 using LouisAgent.SiteFrameworkApi;
 using LouisAgent.Web.Components.Areas;
-using LouisAgent.Web.Components.Site.Addresses;
+using LouisAgent.Web.Controls.Site.Addresses;
 using LouisAgent.Web.Framework;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.FileProviders;

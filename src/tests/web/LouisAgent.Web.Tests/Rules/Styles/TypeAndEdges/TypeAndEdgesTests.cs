@@ -13,7 +13,7 @@ public class TypeAndEdgesTests
     private static readonly string Web = Path.Combine(TestPaths.RepoRoot, "src/web/LouisAgent.Web");
 
     /// <summary>The docs layout's own sheet, beside the component that draws its columns.</summary>
-    private static readonly string DocsLayout = Path.Combine(Web, "Components/Site/Docs/DocsColumns.razor.scss");
+    private static readonly string DocsLayout = Path.Combine(Web, "Controls/Site/Docs/DocsColumns.razor.scss");
 
     /// <summary>
     /// A part's title has the shape of a band's heading, its weight, balance and width, and no other h3 in a band does:

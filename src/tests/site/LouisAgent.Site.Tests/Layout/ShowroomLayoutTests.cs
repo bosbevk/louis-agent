@@ -1,5 +1,6 @@
 using LouisAgent.Site.Layout;
 using LouisAgent.Site.Tests.Pages;
+using LouisAgent.Web.Controls.Site;
 
 namespace LouisAgent.Site.Tests.Layout;
 
@@ -85,7 +86,7 @@ public class ShowroomLayoutTests
 
         var cut = ctx.Render<SiteLayout>();
 
-        Assert.That(cut.FindComponent<LouisAgent.Web.Components.Site.SiteShell>().Instance.ShowIndex, Is.False);
+        Assert.That(cut.FindComponent<SiteShell>().Instance.ShowIndex, Is.False);
     }
 
     /// <summary>FX177: the site's pages show no way back up for now, switched off and kept (Louis: "disable").</summary>

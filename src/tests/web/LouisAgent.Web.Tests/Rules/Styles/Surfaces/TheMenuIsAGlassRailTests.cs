@@ -15,7 +15,7 @@ public class TheMenuIsAGlassRailTests
     [Test]
     public void TheMenu_IsTheThemesGroup_AndEachLinkAChoice()
     {
-        string shell = Sheet("Components/Site/SiteShell.razor.scss");
+        string shell = Sheet("Controls/Site/SiteShell.razor.scss");
 
         Assert.Multiple(() =>
         {
@@ -46,7 +46,7 @@ public class TheMenuIsAGlassRailTests
     [Test]
     public void ThePageYouAreOn_IsTheMainButton()
     {
-        string shell = Sheet("Components/Site/SiteShell.razor.scss");
+        string shell = Sheet("Controls/Site/SiteShell.razor.scss");
         string menu = Sheet("Controls/Menu/SiteMenu.razor.scss");
 
         Assert.Multiple(() =>

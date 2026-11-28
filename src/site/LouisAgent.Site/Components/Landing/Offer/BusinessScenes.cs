@@ -1,8 +1,8 @@
 using LouisAgent.Site.Components.Showroom.Windows;
-using LouisAgent.Web.Components.Site.Pieces;
-using LouisAgent.Web.Components.Site.Product;
-using LouisAgent.Web.Components.Site.Product.Page;
-using LouisAgent.Web.Components.Site.Product.Scene;
+using LouisAgent.Web.Controls.Site.Pieces;
+using LouisAgent.Web.Controls.Site.Product;
+using LouisAgent.Web.Controls.Site.Product.Page;
+using LouisAgent.Web.Controls.Site.Product.Scene;
 
 namespace LouisAgent.Site.Components.Landing.Offer;
 

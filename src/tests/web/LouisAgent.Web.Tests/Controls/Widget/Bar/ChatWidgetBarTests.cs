@@ -1,4 +1,4 @@
-using LouisAgent.Web.Components.Site.Slides;
+using LouisAgent.Web.Controls.Site.Slides;
 using LouisAgent.Web.Controls.Widget;
 using LouisAgent.Web.Storage;
 using LouisAgent.Web.Text;

@@ -1,7 +1,7 @@
 using System.Reflection;
-using LouisAgent.Web.Components.Site.Meta;
 using Microsoft.AspNetCore.Components;
 using LouisAgent.Site.Pages;
+using LouisAgent.Web.Controls.Site.Meta;
 
 namespace LouisAgent.Site.Tests.Pages.Meta;
 
