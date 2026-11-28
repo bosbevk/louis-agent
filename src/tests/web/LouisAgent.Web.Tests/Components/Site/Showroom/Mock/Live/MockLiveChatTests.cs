@@ -189,9 +189,9 @@ public class MockLiveChatTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(cut.Find(".mock-widget-body button.live-hint .live-hint-words").TextContent,
+            Assert.That(cut.Find(".chat-panel-body button.live-hint .live-hint-words").TextContent,
                 Is.EqualTo(Hint));
-            Assert.That(cut.Find(".mock-widget-body .live-hint-tap").TextContent, Is.EqualTo("Tap to ask"));
+            Assert.That(cut.Find(".chat-panel-body .live-hint-tap").TextContent, Is.EqualTo("Tap to ask"));
             Assert.That(cut.Find("#composer-input").GetAttribute("placeholder"), Is.EqualTo("Ask Seemeeu…"));
         });
     }

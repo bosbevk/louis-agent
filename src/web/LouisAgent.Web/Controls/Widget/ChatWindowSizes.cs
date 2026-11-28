@@ -12,10 +12,14 @@ namespace LouisAgent.Web.Controls.Widget;
 public static class ChatWindowSizes
 {
     /// <summary>The window's classes at this size: its own, and the size's when it isn't the normal one.</summary>
-    public static string ClassesOf(this ChatWindowSize size, string window) => size switch
+    public static string ClassesOf(this ChatWindowSize size, string window) =>
+        size.StateOf() is { } state ? $"{window} {state}" : window;
+
+    /// <summary>The size's own class, for a window that writes its own class first; none at the normal size.</summary>
+    public static string? StateOf(this ChatWindowSize size) => size switch
     {
-        ChatWindowSize.Minimised => $"{window} is-min",
-        ChatWindowSize.Maximised => $"{window} is-max",
-        _ => window,
+        ChatWindowSize.Minimised => "is-min",
+        ChatWindowSize.Maximised => "is-max",
+        _ => null,
     };
 }

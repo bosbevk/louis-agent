@@ -68,7 +68,7 @@ public class SiteMockTests
         Assert.Multiple(() =>
         {
             Assert.That(cut.Find(".mock-header .brand-bar-mark svg.mark"), Is.Not.Null);
-            Assert.That(cut.Find(".mock-widget-head .mock-mark svg.mark"), Is.Not.Null);
+            Assert.That(cut.Find(".chat-panel-head .chat-panel-mark svg.mark"), Is.Not.Null);
             Assert.That(cut.Find(".mock-header .brand-bar-tagline").TextContent, Is.EqualTo("Baked at dawn"));
             Assert.That(cut.Find(".site-mock").ClassList, Does.Contain("font-slab"));
         });
@@ -82,7 +82,7 @@ public class SiteMockTests
 
         var cut = Mock(ctx);
 
-        Assert.That((cut.FindAll(".mock-mark, .brand-bar-mark").Count, cut.FindAll(".brand-bar-tagline").Count,
+        Assert.That((cut.FindAll(".chat-panel-mark, .brand-bar-mark").Count, cut.FindAll(".brand-bar-tagline").Count,
             cut.Find(".site-mock").ClassList.Contains("font-serif")), Is.EqualTo((0, 0, true)));
     }
 
@@ -292,8 +292,8 @@ public class SiteMockTests
 
         var widget = Mock(ctx).Find(".site-mock > .mock-widget");
 
-        Assert.That((widget.QuerySelector(".mock-widget-head .mock-widget-label")!.TextContent,
-                widget.QuerySelector(".mock-widget-body .chat")!.TextContent),
+        Assert.That((widget.QuerySelector(".chat-panel-head .chat-panel-label")!.TextContent,
+                widget.QuerySelector(".chat-panel-body .chat")!.TextContent),
             Is.EqualTo(("The Bakery · ask us", "The recorded chat")));
     }
 
