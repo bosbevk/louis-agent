@@ -1,0 +1,14 @@
+@* One open file, diff or commit: its header with its path, a quieter line and its actions, over its body. *@
+<div class="file-viewer">
+    <header class="file-header">
+        <div class="file-title">
+            <span class="file-path" title="@(TitleHint ?? Title)">@Title</span>
+            @if (Meta is not null)
+            {
+                <span class="file-meta">@Meta</span>
+            }
+        </div>
+        <div class="file-actions">@Actions</div>
+    </header>
+    <div class="@(Diff ? "diff-body" : "file-body")">@ChildContent</div>
+</div>

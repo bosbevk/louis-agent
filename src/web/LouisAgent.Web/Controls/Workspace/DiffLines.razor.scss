@@ -1,0 +1,22 @@
+@use "web/tools/surface";
+
+/* A diff's lines: the numbers quiet behind a rule, an added line on the theme's tint with a plus, a removed one on
+   the danger tint with a minus, a kept one quieter, a hunk's header in the link colour. */
+.diff-row { display: flex; min-width: max-content; }
+.diff-row .ln {
+    flex: 0 0 3.5em;
+    padding: 0 8px;
+    text-align: right;
+    color: var(--bs-tertiary-color);
+    user-select: none;
+    @include surface.rule(right);
+}
+.diff-text { position: relative; padding: 0 12px; white-space: pre; tab-size: 4; }
+.diff-add { @include surface.slab(color-mix(in srgb, var(--bs-primary) 12%, transparent)); color: var(--bs-emphasis-color); }
+.diff-add .diff-text::before { content: "+"; position: absolute; left: 2px; color: var(--bs-primary); }
+.diff-del { @include surface.slab(color-mix(in srgb, var(--bs-danger) 12%, transparent)); color: var(--bs-emphasis-color); }
+.diff-del .diff-text::before { content: "-"; position: absolute; left: 2px; color: var(--bs-danger); }
+.diff-ctx { color: var(--bs-secondary-color); }
+.diff-hunk { color: var(--bs-link-color); @include surface.slab(color-mix(in srgb, var(--bs-link-color) 8%, transparent)); }
+.diff-hunk .diff-text { padding-top: 4px; padding-bottom: 4px; }
+.diff-note { color: var(--bs-tertiary-color); font-style: italic; padding: 4px 12px; }

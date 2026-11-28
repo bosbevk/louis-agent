@@ -35,7 +35,8 @@ public class FilesViewTests
         new(HttpStatusCode.OK) { Content = JsonContent.Create(reply) };
 
     /// <summary>The view with its tree loaded, and the handoff its buttons use.</summary>
-    private static (IRenderedComponent<FilesView> View, ChatHandoff Handoff) Render(BunitContext ctx, bool fileFails = false)
+    private static (IRenderedComponent<FilesView> View, ChatHandoff Handoff) Render(BunitContext ctx,
+        bool fileFails = false)
     {
         ctx.JSInterop.Mode = JSRuntimeMode.Loose;
         var handoff = new ChatHandoff("chat");
@@ -86,7 +87,8 @@ public class FilesViewTests
 
         view.Find(".tree-row.file").Click();
 
-        view.WaitForAssertion(() => Assert.That(view.FindAll(".pack-detail .tree-error"), Has.Count.EqualTo(1)),
+        view.WaitForAssertion(
+            () => Assert.That(view.FindAll(".pack-detail [data-part=tree-error]"), Has.Count.EqualTo(1)),
             TimeSpan.FromSeconds(10));
         Assert.That(view.FindAll(".tree-row.file"), Has.Count.EqualTo(1));
     }
@@ -98,7 +100,7 @@ public class FilesViewTests
         using var ctx = new BunitContext();
         var (view, handoff) = RenderOpen(ctx);
 
-        view.Find(".file-actions .send").Click();
+        view.Find(".file-actions [data-part=file-review]").Click();
 
         Assert.That(handoff.Take(), Does.StartWith($"Review `{Path}` from the workspace."));
         Assert.That(ctx.Services.GetRequiredService<NavigationManager>().Uri, Does.EndWith("/chat"));
@@ -111,7 +113,7 @@ public class FilesViewTests
         using var ctx = new BunitContext();
         var (view, handoff) = RenderOpen(ctx);
 
-        view.Find(".file-actions .secondary").Click();
+        view.Find(".file-actions [data-part=file-ask]").Click();
 
         Assert.That(handoff.Take(), Is.EqualTo($"About `{Path}`: "));
     }
@@ -123,7 +125,7 @@ public class FilesViewTests
         using var ctx = new BunitContext();
         var (view, _) = RenderOpen(ctx);
 
-        view.Find(".file-actions .icon").Click();
+        view.Find(".file-actions [data-part=file-close]").Click();
 
         Assert.That(view.FindAll(".file-viewer"), Is.Empty);
     }
