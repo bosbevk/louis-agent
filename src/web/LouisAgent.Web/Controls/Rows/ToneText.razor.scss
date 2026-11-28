@@ -1,0 +1,11 @@
+@use "web/tools/surface";
+
+/* Words in a tone: each the theme's name for its colour, so every theme and mode draws it; a pill ringed in its own
+   colour, a figure in the monospace face. */
+.tone-text.is-quiet { font-size: 14px; color: var(--bs-secondary-color); }
+.tone-text.is-good { color: var(--web-ok); }
+.tone-text.is-danger { color: var(--bs-danger); }
+.tone-text.is-info { color: var(--bs-info); }
+.tone-text.is-danger:not(.is-figure):not(.is-pill), .tone-text.is-info:not(.is-figure):not(.is-pill) { font-size: 14px; font-weight: 600; }
+.tone-text.is-pill { font-size: 12px; font-weight: 600; padding: 1px 8px; @include surface.lined(currentColor); border-radius: 999px; }
+.tone-text.is-figure { font-family: var(--bs-font-monospace); font-size: 14px; white-space: nowrap; }

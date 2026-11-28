@@ -204,6 +204,21 @@ public enum EvalsPart
     /// <summary>A repeat the conversation doesn't hold.</summary>
     NoRepeat,
 
+    /// <summary>A repeat by its number, as a conversation's miss names it.</summary>
+    RepeatNumber,
+
+    /// <summary>How many of a conversation's repeats passed, of how many.</summary>
+    RepeatsPassed,
+
+    /// <summary>The title of an eval's runs, at the foot of a run's page.</summary>
+    RunsTitle,
+
+    /// <summary>How many of a run's conversations passed, of how many.</summary>
+    RunPassed,
+
+    /// <summary>The title of a run the harness could not finish.</summary>
+    CouldNotFinishTitle,
+
     /// <summary>The button that re-grades a run that has ended (F126.4).</summary>
     Regrade,
 

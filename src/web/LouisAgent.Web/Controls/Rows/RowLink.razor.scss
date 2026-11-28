@@ -1,0 +1,10 @@
+@use "web/tools/surface";
+
+/* A row that is all one link: a rule under each but the last, its lines one under another, its first line
+   underlined on a hover, and the open row on the theme's tint. */
+.row-link { padding: 14px 8px; min-height: 24px; @include surface.rule(bottom); color: var(--bs-body-color); text-decoration: none; }
+.row-link:last-child { border-bottom: 0; }
+.row-link-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.row-link-heading { font-weight: 600; }
+.row-link:hover .row-link-body > :first-child { text-decoration: underline; }
+.row-link.is-current { @include surface.panel(var(--bs-secondary-bg)); border-radius: 8px; font-weight: 600; }

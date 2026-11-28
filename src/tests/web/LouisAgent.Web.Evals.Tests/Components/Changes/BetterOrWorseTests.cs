@@ -41,7 +41,7 @@ public class BetterOrWorseTests
         Assert.That(page.Find(".run-change").TextContent, Does.Contain("▲ 1 more than the run before")
             .And.Contain("guide-bank now passes"));
         Assert.That(page.Find(".run-change a").GetAttribute("href"), Is.EqualTo(EvalAddress.RunPageOf(Eval, BeforeId)));
-        Assert.That(page.FindAll(".conversation-row-now-passes").Select(tag => tag.TextContent),
+        Assert.That(page.FindAll("[data-part=conversation-now-passes]").Select(tag => tag.TextContent),
             Is.EqualTo(new[] { "now passes" }));
     }
 

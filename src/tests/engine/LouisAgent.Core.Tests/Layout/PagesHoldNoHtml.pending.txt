@@ -49,12 +49,8 @@ src/web/LouisAgent.Web.Evals/Components/Conversations/TurnCard.razor
 src/web/LouisAgent.Web.Evals/Components/Evals/EvalCard.razor
 src/web/LouisAgent.Web.Evals/Components/Evals/NoEvalsCard.razor
 src/web/LouisAgent.Web.Evals/Components/Evals/RunAsk.razor
-src/web/LouisAgent.Web.Evals/Components/Runs/ConversationRow.razor
-src/web/LouisAgent.Web.Evals/Components/Runs/RunConversations.razor
-src/web/LouisAgent.Web.Evals/Components/Runs/RunEnding.razor
 src/web/LouisAgent.Web.Evals/Components/Runs/RunFigure.razor
 src/web/LouisAgent.Web.Evals/Components/Runs/RunFigures.razor
-src/web/LouisAgent.Web.Evals/Components/Runs/RunRows.razor
 src/web/LouisAgent.Web.Evals/Pages/ConversationPage.razor
 src/web/LouisAgent.Web.Evals/Pages/EvalsPage.razor
 src/web/LouisAgent.Web.Evals/Pages/RunPage.razor

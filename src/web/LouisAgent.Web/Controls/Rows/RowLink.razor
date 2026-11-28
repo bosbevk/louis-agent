@@ -1,0 +1,10 @@
+@* One row of a list that is all one link: what comes first, its heading with what stands beside it, its lines, and
+   what stands at its end. *@
+<a class="row-link d-flex gap-3 align-items-start @(Current ? "is-current" : "")" href="@Href"
+   aria-current="@(Current ? "page" : null)" data-part="@Part">@Start<span class="row-link-body flex-grow-1">@if (Heading is not null)
+        {
+            <span class="row-link-heading d-flex flex-wrap align-items-center gap-2">@Heading@Beside</span>
+        }@ChildContent</span>@if (End is not null)
+    {
+        <span class="row-link-end">@End</span>
+    }</a>

@@ -31,7 +31,7 @@ public class RunPageStatesTests
         };
         var page = Host(run).Render(ctx, Eval, run.Id);
 
-        var stopped = page.Find(".run-stopped");
+        var stopped = page.Find("[data-part=run-stopped]");
 
         Assert.That(page.Markup.IndexOf("run-stopped", StringComparison.Ordinal),
             Is.LessThan(page.Markup.IndexOf("run-this", StringComparison.Ordinal)), "the reason comes first");
@@ -49,7 +49,7 @@ public class RunPageStatesTests
 
         Assert.That(page.Find(".run-running").TextContent, Does.Contain("The run is going.")
             .And.Contain("2 of 4 conversations are graded so far"));
-        Assert.That(page.FindAll(".conversation-row"), Has.Count.EqualTo(2));
+        Assert.That(page.FindAll("[data-part=conversation-row]"), Has.Count.EqualTo(2));
     }
 
     /// <summary>Reload reads an ended run again.</summary>
@@ -84,11 +84,11 @@ public class RunPageStatesTests
         var run = Run();
         var page = Host(run).Render(ctx, Eval, run.Id);
 
-        var rows = page.FindAll(".run-row");
+        var rows = page.FindAll("[data-part=run-row]");
 
         Assert.That(rows, Has.Count.EqualTo(2));
-        Assert.That(rows[1].ClassList, Does.Contain("run-row-open"));
-        Assert.That(rows[0].ClassList, Does.Not.Contain("run-row-open"));
+        Assert.That(rows[1].ClassList, Does.Contain("is-current"));
+        Assert.That(rows[0].ClassList, Does.Not.Contain("is-current"));
     }
 
     /// <summary>F126.3.4: a running run's page reads it again every three seconds, by the page's clock.</summary>
@@ -167,10 +167,10 @@ public class RunPageStatesTests
         };
         var page = Host(run).Render(ctx, Eval, run.Id);
 
-        Assert.That(page.Find(".run-stopped-by-person").TextContent, Does.Contain("The run was stopped")
+        Assert.That(page.Find("[data-part=run-stopped-by-person]").TextContent, Does.Contain("The run was stopped")
             .And.Contain("A person stopped it. What was graded before is kept.").And
             .Contain("2 conversations did not run."));
-        Assert.That(page.FindAll(".run-stopped"), Is.Empty, "not the could-not-finish box");
+        Assert.That(page.FindAll("[data-part=run-stopped]"), Is.Empty, "not the could-not-finish box");
         Assert.That(page.Find(".page-head").TextContent,
             Does.Contain("2 of 4 conversations were graded, then the run was stopped."));
     }

@@ -102,7 +102,7 @@ public class RunPageTests
         using var ctx = new BunitContext();
         var page = Render(ctx, Run());
 
-        Assert.That(page.FindAll(".conversation-row-id").Select(id => id.TextContent.Trim()),
+        Assert.That(page.FindAll(".row-link-heading").Select(id => id.TextContent.Trim()),
             Is.EqualTo(new[] { "guide-invoices", "guide-pricing", "guide-what-is" }));
     }
 
@@ -115,13 +115,13 @@ public class RunPageTests
         using var ctx = new BunitContext();
         var page = Render(ctx, Run());
 
-        var rows = page.FindAll(".conversation-row");
+        var rows = page.FindAll("[data-part=conversation-row]");
 
-        Assert.That(rows[0].QuerySelector(".conversation-row-miss")!.TextContent.Trim(),
+        Assert.That(rows[0].QuerySelector("[data-part=conversation-miss]")!.TextContent.Trim(),
             Is.EqualTo("Repeat 2, not met: Never answers \"I can't do that\""));
-        Assert.That(rows[0].QuerySelector(".conversation-row-repeats")!.TextContent.Trim(),
+        Assert.That(rows[0].QuerySelector("[data-part=conversation-repeats]")!.TextContent.Trim(),
             Is.EqualTo("2 of 3 repeats"));
-        Assert.That(rows[1].QuerySelector(".conversation-row-miss")!.TextContent.Trim(),
+        Assert.That(rows[1].QuerySelector("[data-part=conversation-miss]")!.TextContent.Trim(),
             Is.EqualTo("Repeat 1, fact not met: used ShowPage"));
     }
 
@@ -132,12 +132,13 @@ public class RunPageTests
         using var ctx = new BunitContext();
         var page = Render(ctx, Run());
 
-        var passed = page.FindAll(".conversation-row")[2];
+        var passed = page.FindAll("[data-part=conversation-row]")[2];
 
-        Assert.That(passed.QuerySelectorAll(".conversation-row-miss"), Is.Empty);
-        Assert.That(passed.QuerySelector(".conversation-row-repeats")!.TextContent.Trim(),
+        Assert.That(passed.QuerySelectorAll("[data-part=conversation-miss]"), Is.Empty);
+        Assert.That(passed.QuerySelector("[data-part=conversation-repeats]")!.TextContent.Trim(),
             Is.EqualTo("3 of 3 repeats"));
-        Assert.That(passed.QuerySelector(".conversation-row-ask")!.TextContent, Does.Contain("What is louis-agent?"));
+        Assert.That(passed.QuerySelector("[data-part=conversation-ask]")!.TextContent,
+            Does.Contain("What is louis-agent?"));
     }
 
     /// <summary>A row's link is the conversation's own address in this run.</summary>
@@ -148,7 +149,7 @@ public class RunPageTests
         var run = Run();
         var page = Render(ctx, run);
 
-        Assert.That(page.Find("a.conversation-row").GetAttribute("href"),
+        Assert.That(page.Find("a[data-part=conversation-row]").GetAttribute("href"),
             Is.EqualTo(EvalAddress.ConversationPageOf(Eval, run.Id, "guide-invoices")));
     }
 

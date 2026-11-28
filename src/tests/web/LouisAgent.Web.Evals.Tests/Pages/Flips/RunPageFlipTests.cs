@@ -13,7 +13,7 @@ public class RunPageFlipTests
         var flipped = new EvalPagesHost(ConversationFlipTests.Flipped()).Render(ctx, "guide", "20261123-131900-guide");
         var failed = new EvalPagesHost(ConversationFlipTests.Run()).Render(other, "guide", "20261123-131900-guide");
 
-        Assert.That(flipped.Find(".conversation-row-flipped").TextContent, Is.EqualTo("Passed after your flip"));
-        Assert.That(failed.FindAll(".conversation-row-flipped"), Is.Empty);
+        Assert.That(flipped.Find("[data-part=conversation-flipped]").TextContent, Is.EqualTo("Passed after your flip"));
+        Assert.That(failed.FindAll("[data-part=conversation-flipped]"), Is.Empty);
     }
 }
