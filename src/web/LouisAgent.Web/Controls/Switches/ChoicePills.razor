@@ -1,0 +1,12 @@
+@typeparam TValue
+@* A few choices as pills beside their label, the chosen one pressed. *@
+<div class="choice-pills d-flex align-items-center gap-2" data-part="@Part">
+    <span>@Label</span>
+    <div class="choice-pills-group d-inline-flex" role="group" aria-label="@Label">
+        @foreach (var choice in Choices)
+        {
+            <button type="button" class="@ClassOf(choice)" aria-pressed="@PressedOf(choice)"
+                    @onclick="() => ValueChanged.InvokeAsync(choice)">@Words(choice)</button>
+        }
+    </div>
+</div>

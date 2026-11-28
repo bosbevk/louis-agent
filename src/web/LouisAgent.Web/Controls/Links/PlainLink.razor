@@ -1,9 +1,9 @@
 @* A link in running words; one away opens in a new tab, telling the other site nothing of where it came from. *@
 @if (NewTab)
 {
-    <a href="@Href" target="_blank" rel="noopener noreferrer">@Text</a>
+    <a href="@Href" target="_blank" rel="noopener noreferrer" data-part="@Part">@Text</a>
 }
 else
 {
-    <a href="@Href">@Text</a>
+    <a href="@Href" data-part="@Part">@Text</a>
 }

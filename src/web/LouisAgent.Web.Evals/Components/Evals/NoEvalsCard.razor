@@ -1,14 +1,16 @@
-@* The one card of a host with no eval: where a file goes, and the guide, linked when the site has docs. *@
-
-<section class="card-p evals-none">
-    <h2 class="evals-none-title">No evals yet</h2>
-    <p>An eval is one file beside the agent it proves: <code>agents/{identity}/{name}.eval.json</code>. It shows up here when the site is deployed with it.</p>
-    @if (Guide is { } guide)
-    {
-        <a href="@guide">How to run an eval</a>
-    }
-    else
-    {
-        <p class="muted">The guide is Run an eval, in the framework's docs.</p>
-    }
-</section>
+@* The one card when the host has no eval: where an eval's file goes, and the guide that runs one, linked where the
+   site gives it. Drawn with the framework's controls (ADR 0125). *@
+<Panel Part="evals-none">
+    <Title>@Title</Title>
+    <ChildContent>
+        <NoteLine Text="@Where"/>
+        @if (Guide is { } guide)
+        {
+            <Sentence><PlainLink Text="@HowToRun" Href="@guide"/></Sentence>
+        }
+        else
+        {
+            <QuietLine Text="@TheGuideIsNamed"/>
+        }
+    </ChildContent>
+</Panel>

@@ -75,6 +75,26 @@ public partial class EvalCard
 
     private string GoingSince => EvalsWords.Fill(EvalsPart.GoingSince, When);
 
+    /// <summary>A going run's line: since when, its kind and its repeats.</summary>
+    private string GoingLine => $"{GoingSince} · {Kind} · {RepeatCount}";
+
+    /// <summary>The last run's line: when it started, its kind and its repeats.</summary>
+    private string WhenLine => $"{When} · {Kind} · {RepeatCount}";
+
+    /// <summary>How many of the last run's conversations passed, the card's big number.</summary>
+    private static string PassedOf(RunRow last) => $"{last.Passed}";
+
+    /// <summary>Under the big number: of how many, passed.</summary>
+    private static string OfPassed(RunRow last) => EvalsWords.Fill(EvalsPart.OfPassed, last.Conversations);
+
+    /// <summary>A run that could not finish, and how much of it was graded.</summary>
+    private string CouldNotFinishLine =>
+        EvalsWords.Fill(EvalsPart.CouldNotFinishGraded, CouldNotFinish, Row.LastRun?.Conversations ?? 0,
+            Row.Conversations);
+
+    /// <summary>The link to the last run's page.</summary>
+    private static string OpenTheLastRun => EvalsWords.Words[EvalsPart.OpenTheLastRun];
+
     private string Kind => Row.LastRun?.Kind.Wire() ?? "";
 
     private string RepeatCount => EvalsWords.Count(Row.LastRun?.Repeats ?? 0, EvalsPart.Repeat, EvalsPart.Repeats);

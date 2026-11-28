@@ -22,6 +22,9 @@ public partial class RunAsk
     /// <summary>How many repeats are chosen until the person picks: three, a run's full measure.</summary>
     private const int Full = 3;
 
+    /// <summary>The repeats a live run offers: one to try it, or a run's full measure.</summary>
+    private static readonly IReadOnlyList<int> Choices = [1, Full];
+
     private int _repeats = Full;
 
     /// <summary>The eval to run.</summary>
@@ -40,13 +43,17 @@ public partial class RunAsk
     [Parameter]
     public EventCallback OnClose { get; set; }
 
+    /// <summary>The ask's question: run this eval live?</summary>
     private string Question => EvalsWords.Fill(EvalsPart.AskQuestion, Row.Name);
 
+    /// <summary>What a live run does, with how many conversations it asks.</summary>
     private string What => EvalsWords.Fill(EvalsPart.AskWhat,
         EvalsWords.Count(Row.Conversations, EvalsPart.Conversation, EvalsPart.Conversations));
 
+    /// <summary>The repeats' label, beside the pills.</summary>
     private static string RepeatsLabel => EvalsWords.Words[EvalsPart.RepeatsLabel];
 
+    /// <summary>The press that closes the ask.</summary>
     private static string DontRun => EvalsWords.Words[EvalsPart.DontRun];
 
     /// <summary>The estimate for the repeats chosen, said as money, or none.</summary>
@@ -54,19 +61,19 @@ public partial class RunAsk
         ? UsageFormat.Money(estimate, Row.LastLiveRun?.Currency)
         : null;
 
+    /// <summary>What the run should cost for the repeats chosen, or that it isn't known yet.</summary>
     private string EstimateLine => Money is { } money
         ? EvalsWords.Fill(EvalsPart.Estimate, money, EvalsWords.Count(_repeats, EvalsPart.Repeat, EvalsPart.Repeats))
         : EvalsWords.Words[EvalsPart.CostNotKnown];
 
+    /// <summary>The run's press, with what it should cost where that is known.</summary>
     private string Go => Money is { } money
         ? EvalsWords.Fill(EvalsPart.RunLiveAbout, money)
         : EvalsWords.Words[EvalsPart.RunLive];
 
-    private bool IsChosen(int repeats) => repeats == _repeats;
-
-    private string ChoiceClass(int repeats) => IsChosen(repeats) ? "run-ask-option is-chosen" : "run-ask-option";
-
+    /// <summary>Keeps the repeats a press chose.</summary>
     private void Choose(int repeats) => _repeats = repeats;
 
+    /// <summary>Hands up the run, with its repeats.</summary>
     private Task RunAsync() => OnRun.InvokeAsync(_repeats);
 }

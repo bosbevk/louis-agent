@@ -16,4 +16,7 @@ public partial class PlainLink
 
     /// <summary>Whether it opens in a new tab, as a link away from the site does.</summary>
     [Parameter] public bool NewTab { get; set; }
+
+    /// <summary>The page's name for the link, so a page or a test can find it; none for none.</summary>
+    [Parameter] public string? Part { get; set; }
 }

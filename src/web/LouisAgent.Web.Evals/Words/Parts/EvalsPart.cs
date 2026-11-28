@@ -228,6 +228,30 @@ public enum EvalsPart
     /// <summary>What a turn cost the agent and the judge, each by its name.</summary>
     TurnCosts,
 
+    /// <summary>Under an eval's big number: of how many conversations, passed.</summary>
+    OfPassed,
+
+    /// <summary>A run that could not finish, and how many of its conversations were graded.</summary>
+    CouldNotFinishGraded,
+
+    /// <summary>The link to an eval's last run.</summary>
+    OpenTheLastRun,
+
+    /// <summary>The title of the card when the host has no eval.</summary>
+    NoEvalsTitle,
+
+    /// <summary>Where an eval's file goes, in Markdown.</summary>
+    NoEvalsWhere,
+
+    /// <summary>When an eval shows on the page.</summary>
+    NoEvalsWhen,
+
+    /// <summary>The link to the guide that runs an eval.</summary>
+    HowToRunAnEval,
+
+    /// <summary>The guide that runs an eval, named where the site doesn't link it.</summary>
+    TheGuideIsNamed,
+
     /// <summary>The button that re-grades a run that has ended (F126.4).</summary>
     Regrade,
 

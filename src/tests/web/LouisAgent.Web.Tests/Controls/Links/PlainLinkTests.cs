@@ -23,6 +23,18 @@ public class PlainLinkTests
     }
 
     [Test]
+    public void ALink_CanNameItsPart()
+    {
+        using var ctx = new BunitContext();
+
+        var cut = ctx.Render<PlainLink>(p => p
+            .Add(link => link.Text, "Follow the run").Add(link => link.Href, "runs/a")
+            .Add(link => link.Part, "follow"));
+
+        Assert.That(cut.Find("a").GetAttribute("data-part"), Is.EqualTo("follow"));
+    }
+
+    [Test]
     public void ALinkAway_OpensInANewTab_WithoutTheReferrer()
     {
         using var ctx = new BunitContext();

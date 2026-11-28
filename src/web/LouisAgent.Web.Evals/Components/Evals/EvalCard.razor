@@ -1,70 +1,62 @@
-@* One eval's card: its name, its agent, its conversations, and how its last run went, with the way to that run; then
-   a free replay and a live run after asking, or, while its run goes, the way to follow it (F126.3.4). *@
-
-<section class="card-p eval-card h-100">
-    <h2 class="eval-card-name">@Row.Name</h2>
-    <div class="eval-card-agent">@Row.Agent</div>
-    <div class="eval-card-count">@ConversationCount</div>
-
-    @if (Row.LastRun is null)
-    {
-        <p class="eval-card-never">@NotRunYet</p>
-    }
-
-    @if (Row.LastRun is { } last)
-    {
-        <p class="eval-card-score"><span class="eval-card-passed">@last.Passed</span> <span class="eval-card-of">of @last.Conversations passed</span></p>
-    }
-
-    @if (Row.CountChange() is { } change)
-    {
-        <p class="eval-card-change mb-0">@EvalsWords.SayChange(change)</p>
-    }
-
-    @if (CouldNotFinishThen)
-    {
-        <p class="eval-card-stopped">@CouldNotFinish: @Row.LastRun?.Conversations of @Row.Conversations graded</p>
-    }
-
-    @if (StoppedThen)
-    {
-        <p class="eval-card-stopped">@Stopped</p>
-    }
-
-    @if (Going)
-    {
-        <p class="eval-card-when">@GoingSince · @Kind · @RepeatCount</p>
-        <a class="eval-card-follow" href="@Open">@FollowTheRun</a>
-    }
-    else
-    {
-        @if (Row.LastRun is not null)
+@* One eval's card (F126.3.2): its name, agent and conversations, its last run's number first and how it changed, how
+   a run that didn't finish ended, when it ran, and Replay free or Run live; a going run's card follows it. Drawn
+   with the framework's controls (ADR 0125). *@
+<Panel Part="eval-card">
+    <Title>@Row.Name</Title>
+    <ChildContent>
+        <ToneText Text="@Row.Agent" Tone="Tone.Quiet" Figure="true" Line="true"/>
+        <ToneText Text="@ConversationCount" Tone="Tone.Quiet" Line="true"/>
+        @if (Row.LastRun is null)
         {
-            <p class="eval-card-when"><span class="eval-card-date">@When</span> · @Kind · @RepeatCount</p>
-            <a class="eval-card-open" href="@Open">Open the last run →</a>
+            <ToneText Part="eval-card-never" Text="@NotRunYet" Line="true"/>
         }
-
-        <div class="eval-card-actions d-flex flex-wrap gap-2">
-            @if (Row.CanReplay())
+        @if (Row.LastRun is { } last)
+        {
+            <Figure Part="eval-card-score" Value="@PassedOf(last)" Name="@OfPassed(last)"/>
+        }
+        @if (Row.CountChange() is { } change)
+        {
+            <ToneText Part="eval-card-change" Text="@EvalsWords.SayChange(change)" Line="true"/>
+        }
+        @if (CouldNotFinishThen)
+        {
+            <ToneText Part="eval-card-stopped" Text="@CouldNotFinishLine" Tone="Tone.Danger" Line="true"/>
+        }
+        @if (StoppedThen)
+        {
+            <ToneText Part="eval-card-stopped" Text="@Stopped" Tone="Tone.Danger" Line="true"/>
+        }
+        @if (Going)
+        {
+            <ToneText Part="eval-card-when" Text="@GoingLine" Tone="Tone.Quiet" Line="true"/>
+            <Sentence><PlainLink Part="eval-card-follow" Text="@FollowTheRun" Href="@Open"/></Sentence>
+        }
+        else
+        {
+            @if (Row.LastRun is not null)
             {
-                <button type="button" class="header-button" disabled="@Off" @onclick="ReplayAsync">@ReplayFree</button>
+                <ToneText Part="eval-card-when" Text="@WhenLine" Tone="Tone.Quiet" Line="true"/>
+                <Sentence><PlainLink Part="eval-card-open" Text="@OpenTheLastRun" Href="@Open"/></Sentence>
             }
-            <button type="button" class="header-button" disabled="@Off" @onclick="AskAsync">@RunLiveAsk</button>
-        </div>
-
-        @if (!Row.CanReplay())
-        {
-            <p class="eval-card-note">@NothingToReplay</p>
+            <ButtonRow>
+                @if (Row.CanReplay())
+                {
+                    <ActionButton Text="@ReplayFree" Disabled="@Off" OnClick="ReplayAsync"/>
+                }
+                <ActionButton Text="@RunLiveAsk" Disabled="@Off" OnClick="AskAsync"/>
+            </ButtonRow>
+            @if (!Row.CanReplay())
+            {
+                <ToneText Text="@NothingToReplay" Tone="Tone.Quiet" Line="true"/>
+            }
+            @if (AskOpen && !Waiting)
+            {
+                <RunAsk Row="Row" Starting="_starting" OnRun="RunLiveAsync" OnClose="CloseAsync"/>
+            }
+            @if (_refused is { } refused)
+            {
+                <ToneText Part="eval-card-refused" Text="@refused" Tone="Tone.Danger" Line="true"/>
+            }
         }
-
-        @if (AskOpen && !Waiting)
-        {
-            <RunAsk Row="Row" Starting="_starting" OnRun="RunLiveAsync" OnClose="CloseAsync"/>
-        }
-
-        @if (_refused is { } refused)
-        {
-            <p class="eval-card-refused">@refused</p>
-        }
-    }
-</section>
+    </ChildContent>
+</Panel>

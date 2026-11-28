@@ -96,7 +96,7 @@ public class BetterOrWorseTests
 
         var card = ctx.Render<EvalCard>(parameters => parameters.Add(p => p.Row, row));
 
-        Assert.That(card.Find(".eval-card-change").TextContent, Is.EqualTo(said));
+        Assert.That(card.Find("[data-part=eval-card-change]").TextContent, Is.EqualTo(said));
     }
 
     /// <summary>

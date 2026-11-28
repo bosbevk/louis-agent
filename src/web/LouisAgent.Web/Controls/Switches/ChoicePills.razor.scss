@@ -1,0 +1,7 @@
+@use "web/tools/surface";
+
+/* A few choices as pills in a ring, the chosen one filled with the body's colour. */
+.choice-pills { font-size: 14px; margin-bottom: 12px; }
+.choice-pills-group { padding: 3px; @include surface.lined(var(--bs-border-color)); border-radius: 999px; }
+.choice-pill { min-width: 40px; min-height: 28px; border: 0; border-radius: 999px; background: transparent; color: var(--bs-body-color); }
+.choice-pill.is-chosen { @include surface.panel(var(--bs-body-color)); color: var(--bs-body-bg); font-weight: 700; }
