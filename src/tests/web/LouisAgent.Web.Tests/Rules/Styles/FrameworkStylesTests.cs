@@ -44,6 +44,15 @@ public partial class FrameworkStylesTests
     public void TheFramesRules_AreInTheFramework(string selector) =>
         Assert.That(string.Concat(Rules().Select(File.ReadAllText)), Does.Contain(selector));
 
+    /// <summary>
+    /// A panel lays its parts in a column, which stretches each across it; a button it holds keeps its own width at
+    /// the start instead, as it had in a row.
+    /// </summary>
+    [Test]
+    public void APanelsButton_KeepsItsOwnWidth() =>
+        Assert.That(string.Concat(Rules().Select(File.ReadAllText)),
+            Does.Contain(".panel > ::deep .header-button { align-self: flex-start; }"));
+
     /// <summary>The folded work panel loses its border, or that 1px gives the whole page scrollbars.</summary>
     [Test]
     public void TheFoldedWorkPanel_HasNoBorder() =>
@@ -94,7 +103,7 @@ public partial class FrameworkStylesTests
     {
         string rules = string.Concat(Rules().Select(File.ReadAllText)).ReplaceLineEndings("\n");
         string script = File.ReadAllText(Path.Combine(TestPaths.RepoRoot,
-            "src/web/LouisAgent.Web/Components/Widget/ChatWidget.razor.js"));
+            "src/web/LouisAgent.Web/Controls/Widget/ChatWidget.razor.js"));
 
         Assert.Multiple(() =>
         {
@@ -118,7 +127,8 @@ public partial class FrameworkStylesTests
         {
             Assert.That(rules,
                 Does.Contain(".is-paged .band-body ::deep > :is(.topic, h1, h2, h3) { break-after: avoid; }"));
-            Assert.That(rules, Does.Contain(".is-paged .band-body ::deep > :is(.tiles, ol, ul) { break-inside: auto; }"));
+            Assert.That(rules,
+                Does.Contain(".is-paged .band-body ::deep > :is(.tiles, ol, ul) { break-inside: auto; }"));
         });
     }
 
@@ -168,7 +178,7 @@ public partial class FrameworkStylesTests
     public void TheDockedGuide_HasNoWindowButtons()
     {
         string shell = File.ReadAllText(Path.Combine(TestPaths.RepoRoot,
-                "src/web/LouisAgent.Web/Components/Site/Showroom/Shell/ShowroomShell.razor.scss"))
+                "src/web/LouisAgent.Web/Controls/Site/Showroom/Shell/ShowroomShell.razor.scss"))
             .ReplaceLineEndings("\n");
         int docked = shell.IndexOf(".showroom-corner:has(.chat-widget.is-open) {", StringComparison.Ordinal);
 
@@ -187,10 +197,10 @@ public partial class FrameworkStylesTests
     public void AShownPlace_PopsWithTheGuidesSpotlight()
     {
         string mock = File.ReadAllText(Path.Combine(TestPaths.RepoRoot,
-            "src/web/LouisAgent.Web/Components/Site/Showroom/Mock/SiteMock.razor.scss")).ReplaceLineEndings("\n");
+            "src/web/LouisAgent.Web/Styles/web/showroom/_window.scss")).ReplaceLineEndings("\n");
         string tool = File.ReadAllText(Path.Combine(TestPaths.RepoRoot,
             "src/web/LouisAgent.Web/Styles/web/tools/_mock.scss"));
-        int light = mock.IndexOf(".mock-page ::deep .mock-section.is-shown::after {", StringComparison.Ordinal);
+        int light = mock.IndexOf(".site-mock .mock-page .mock-section.is-shown::after {", StringComparison.Ordinal);
 
         Assert.Multiple(() =>
         {
@@ -200,7 +210,8 @@ public partial class FrameworkStylesTests
                     .And.Contain("@include mock.spotlit();"));
             Assert.That(tool, Does.Contain("0 0 0 3px var(--mock-brand)").And.Contain("0 0 0 200vmax"));
             Assert.That(mock, Does.Contain("@media (prefers-reduced-motion: reduce) {\n" +
-                                           "    .mock-page ::deep .mock-section.is-shown::after { display: none; }"));
+                                           "    .site-mock .mock-page .mock-section.is-shown::after" +
+                                           " { display: none; }"));
         });
     }
 
@@ -213,16 +224,17 @@ public partial class FrameworkStylesTests
     public void AShownCard_IsPressed_NotRinged()
     {
         string card = File.ReadAllText(Path.Combine(TestPaths.RepoRoot,
-                "src/web/LouisAgent.Web/Components/Site/Showroom/Mock/Places/MockCard.razor.scss"))
+                "src/web/LouisAgent.Web/Styles/web/showroom/_places.scss"))
             .ReplaceLineEndings("\n");
         string mock = File.ReadAllText(Path.Combine(TestPaths.RepoRoot,
-            "src/web/LouisAgent.Web/Components/Site/Showroom/Mock/SiteMock.razor.scss"));
+            "src/web/LouisAgent.Web/Styles/web/showroom/_window.scss"));
 
         Assert.Multiple(() =>
         {
             Assert.That(card, Does.Contain("animation: mock-press").And.Contain("animation: mock-ripple"));
             Assert.That(card, Does.Contain("@media (prefers-reduced-motion: reduce) {\n" +
-                                           "    .mock-card.is-shown, .mock-card.is-shown::after { animation: none; }"));
+                                           "    .site-mock .mock-card.is-shown, .site-mock .mock-card.is-shown::after" +
+                                           " { animation: none; }"));
             Assert.That(mock, Does.Not.Contain("::deep .is-shown::after"), "the spotlight's ring is for sections only");
         });
     }
@@ -275,7 +287,7 @@ public partial class FrameworkStylesTests
     public void WithTheGuideAsABar_TheFrameKeepsItsRoom(string rule)
     {
         string shell = File.ReadAllText(Path.Combine(TestPaths.RepoRoot,
-            "src/web/LouisAgent.Web/Components/Site/SiteShell.razor.scss")).ReplaceLineEndings("\n");
+            "src/web/LouisAgent.Web/Controls/Site/SiteShell.razor.scss")).ReplaceLineEndings("\n");
 
         Assert.Multiple(() =>
         {
@@ -294,7 +306,7 @@ public partial class FrameworkStylesTests
     public void TheCornerLink_NeverCoversTheFooter()
     {
         string shell = File.ReadAllText(Path.Combine(TestPaths.RepoRoot,
-            "src/web/LouisAgent.Web/Components/Site/SiteShell.razor.scss")).ReplaceLineEndings("\n");
+            "src/web/LouisAgent.Web/Controls/Site/SiteShell.razor.scss")).ReplaceLineEndings("\n");
 
         Assert.That(shell, Does.Contain(
             "@media (min-width: 1200px) {\n    .site:has(.corner-link) .site-footer { padding-right: 160px; }\n}"));
@@ -308,7 +320,7 @@ public partial class FrameworkStylesTests
     public void OnAPhone_TheFootersWordsStandAboveTheBar()
     {
         string shell = File.ReadAllText(Path.Combine(TestPaths.RepoRoot,
-            "src/web/LouisAgent.Web/Components/Site/SiteShell.razor.scss")).ReplaceLineEndings("\n");
+            "src/web/LouisAgent.Web/Controls/Site/SiteShell.razor.scss")).ReplaceLineEndings("\n");
 
         Assert.That(shell, Does.Contain("@media screen and (max-width: 720px) {\n"
                                         + "    .site:has(.site-corner .chat-widget.is-bar) .site-footer {"
@@ -325,7 +337,7 @@ public partial class FrameworkStylesTests
     {
         string rules = string.Concat(Rules().Select(File.ReadAllText)).ReplaceLineEndings("\n");
         string shell = File.ReadAllText(Path.Combine(TestPaths.RepoRoot,
-            "src/web/LouisAgent.Web/Components/Site/SiteShell.razor.scss")).ReplaceLineEndings("\n");
+            "src/web/LouisAgent.Web/Controls/Site/SiteShell.razor.scss")).ReplaceLineEndings("\n");
         int corner = shell.IndexOf("    .site-corner {", StringComparison.Ordinal);
 
         Assert.Multiple(() =>

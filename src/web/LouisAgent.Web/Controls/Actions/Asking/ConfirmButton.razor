@@ -1,0 +1,13 @@
+@* A press that asks first: its question with a yes and a no while asking, else the press. *@
+@if (_asking)
+{
+    <span class="confirm-ask">
+        @Question
+        <button class="header-button confirm-yes" type="button" @onclick="YesAsync">@YesText</button>
+        <button class="header-button confirm-no" type="button" @onclick="No">@NoText</button>
+    </span>
+}
+else
+{
+    <button class="header-button confirm-button" type="button" disabled="@Busy" @onclick="PressedAsync">@Text</button>
+}

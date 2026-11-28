@@ -1,7 +1,7 @@
 using LouisAgent.Composition.Words;
 using LouisAgent.Diagrams.Icons;
 using LouisAgent.Site.Content.WorkWithUs.Parts;
-using LouisAgent.Web.Components.Site.Text;
+using LouisAgent.Web.Controls.Lists;
 
 namespace LouisAgent.Site.Content.WorkWithUs;
 

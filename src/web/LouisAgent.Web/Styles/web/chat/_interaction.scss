@@ -9,16 +9,16 @@
 }
 .suggestion:hover::after, .delegation:hover::after, .tool:hover::after { opacity: 1; }
 /* Sidebar: items slide a little and show an orange marker; New chat gets a light sweep. */
-.chat-item { transition: background .2s var(--web-ease), transform .25s var(--web-spring); }
-.chat-item:hover { transform: translateX(3px); }
-.chat-item:hover::before { content: ""; position: absolute; left: 0; top: 11px; bottom: 11px; width: 2px; border-radius: 2px; @include surface.tint(var(--bs-primary-rgb), .7); }
-.chat-item .icon:hover { @include surface.tint(var(--bs-danger-rgb), .18); color: var(--bs-danger); }
-.new-chat { overflow: hidden; }
-.new-chat::after {
+.item-row { transition: background .2s var(--web-ease), transform .25s var(--web-spring); }
+.item-row:hover { transform: translateX(3px); }
+.item-row:hover::before { content: ""; position: absolute; left: 0; top: 11px; bottom: 11px; width: 2px; border-radius: 2px; @include surface.tint(var(--bs-primary-rgb), .7); }
+.item-row .icon:hover { @include surface.tint(var(--bs-danger-rgb), .18); color: var(--bs-danger); }
+.side-main { overflow: hidden; }
+.side-main::after {
     content: ""; position: absolute; inset: 0; transform: translateX(-120%) skewX(-20deg);
     @include surface.glint();
 }
-.new-chat:hover::after { transition: transform .7s var(--web-ease); transform: translateX(120%) skewX(-20deg); }
+.side-main:hover::after { transition: transform .7s var(--web-ease); transform: translateX(120%) skewX(-20deg); }
 /* Messages */
 .user-message { transition: transform .25s var(--web-spring), box-shadow .25s var(--web-ease); }
 .user-message:hover { transform: translateY(-1px); }

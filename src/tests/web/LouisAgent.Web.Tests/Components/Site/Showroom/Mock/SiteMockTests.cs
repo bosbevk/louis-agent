@@ -67,9 +67,9 @@ public class SiteMockTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(cut.Find(".mock-header .mock-mark svg.mark"), Is.Not.Null);
-            Assert.That(cut.Find(".mock-widget-head .mock-mark svg.mark"), Is.Not.Null);
-            Assert.That(cut.Find(".mock-header .mock-tagline").TextContent, Is.EqualTo("Baked at dawn"));
+            Assert.That(cut.Find(".mock-header .brand-bar-mark svg.mark"), Is.Not.Null);
+            Assert.That(cut.Find(".chat-panel-head .chat-panel-mark svg.mark"), Is.Not.Null);
+            Assert.That(cut.Find(".mock-header .brand-bar-tagline").TextContent, Is.EqualTo("Baked at dawn"));
             Assert.That(cut.Find(".site-mock").ClassList, Does.Contain("font-slab"));
         });
     }
@@ -82,7 +82,7 @@ public class SiteMockTests
 
         var cut = Mock(ctx);
 
-        Assert.That((cut.FindAll(".mock-mark").Count, cut.FindAll(".mock-tagline").Count,
+        Assert.That((cut.FindAll(".chat-panel-mark, .brand-bar-mark").Count, cut.FindAll(".brand-bar-tagline").Count,
             cut.Find(".site-mock").ClassList.Contains("font-serif")), Is.EqualTo((0, 0, true)));
     }
 
@@ -92,7 +92,7 @@ public class SiteMockTests
     {
         using var ctx = new BunitContext();
 
-        Assert.That(Mock(ctx).Find(".mock-chrome .mock-address").TextContent, Is.EqualTo("bakery.example"));
+        Assert.That(Mock(ctx).Find(".window-bar .window-address").TextContent, Is.EqualTo("bakery.example"));
     }
 
     /// <summary>
@@ -117,11 +117,11 @@ public class SiteMockTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(cut.Find(".mock-header .mock-name").TextContent, Is.EqualTo("The Bakery"));
+            Assert.That(cut.Find(".mock-header .brand-bar-name").TextContent, Is.EqualTo("The Bakery"));
             Assert.That(cut.FindAll(".mock-header .mock-nav button").Select(s => s.TextContent),
                 Is.EqualTo(new[] { "Home", "Bread", "Cakes" }));
-            Assert.That(cut.Find(".mock-hero .mock-hero-line").TextContent, Is.EqualTo("Fresh before seven."));
-            Assert.That(cut.Find(".mock-hero .mock-hero-note").TextContent, Is.EqualTo("Open every day from six."));
+            Assert.That(cut.Find(".mock-hero .photo-hero-line").TextContent, Is.EqualTo("Fresh before seven."));
+            Assert.That(cut.Find(".mock-hero .photo-hero-note").TextContent, Is.EqualTo("Open every day from six."));
         });
     }
 
@@ -164,10 +164,13 @@ public class SiteMockTests
         {
             Assert.That(cut.Find(".site-mock").ClassList, Does.Contain("look-banner"));
             Assert.That(page.Children.Select(child => child.ClassName),
-                Is.EqualTo(new[] { "mock-hero", "mock-facts", "mock-view", "mock-foot" }));
+                Is.EqualTo(new[]
+                {
+                    "photo-hero mock-hero", "fact-list mock-facts", "page-view mock-view", "brand-bar mock-foot"
+                }));
             Assert.That(page.QuerySelector(".mock-view .bread"), Is.Not.Null);
-            Assert.That(page.QuerySelector(".mock-hero .mock-action")!.TextContent, Is.EqualTo("Order bread"));
-            Assert.That(page.QuerySelector(".mock-hero .mock-scene svg.oven"), Is.Not.Null);
+            Assert.That(page.QuerySelector(".mock-hero .photo-hero-action")!.TextContent, Is.EqualTo("Order bread"));
+            Assert.That(page.QuerySelector(".mock-hero .photo-hero-scene svg.oven"), Is.Not.Null);
             Assert.That(page.QuerySelectorAll(".mock-facts li").Select(li => li.TextContent),
                 Is.EqualTo(new[] { "Open from six", "Rye on Fridays" }));
         });
@@ -192,11 +195,12 @@ public class SiteMockTests
             .Add(mock => mock.HeroPhotoAlt, "The bakery's counter at dawn")
             .Add(mock => mock.Agent, "<div class=\"chat\">The recorded chat</div>"));
 
-        var scene = cut.Find(".mock-hero .mock-scene");
+        var scene = cut.Find(".mock-hero .photo-hero-scene");
         Assert.Multiple(() =>
         {
-            Assert.That(scene.QuerySelector("img.mock-photo")!.GetAttribute("src"), Is.EqualTo("images/bakery.webp"));
-            Assert.That(scene.QuerySelector("img.mock-photo")!.GetAttribute("alt"),
+            Assert.That(scene.QuerySelector("img.photo-hero-photo")!.GetAttribute("src"),
+                Is.EqualTo("images/bakery.webp"));
+            Assert.That(scene.QuerySelector("img.photo-hero-photo")!.GetAttribute("alt"),
                 Is.EqualTo("The bakery's counter at dawn"));
             Assert.That(scene.QuerySelector(".mock-photo-badge svg.mark"), Is.Not.Null);
             Assert.That(scene.QuerySelector(".mock-photo-badge")!.TextContent, Does.Contain("The Bakery"));
@@ -212,7 +216,8 @@ public class SiteMockTests
         var cut = Mock(ctx);
 
         Assert.That((cut.Find(".site-mock").ClassList.Contains("look-split"), cut.FindAll(".mock-facts").Count,
-            cut.FindAll(".mock-scene").Count, cut.FindAll(".mock-action").Count), Is.EqualTo((true, 0, 0, 0)));
+                cut.FindAll(".photo-hero-scene").Count, cut.FindAll(".photo-hero-action").Count),
+            Is.EqualTo((true, 0, 0, 0)));
     }
 
     /// <summary>The mock's home page for the tests: a section on it, and a card in that.</summary>
@@ -257,7 +262,7 @@ public class SiteMockTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(cut.Find(".mock-address").TextContent, Is.EqualTo("bakery.example/bread/rye"));
+            Assert.That(cut.Find(".window-address").TextContent, Is.EqualTo("bakery.example/bread/rye"));
             Assert.That(cut.FindAll(".is-shown").Select(place => place.GetAttribute("data-place")),
                 Is.EqualTo(new[] { "/bread/rye" }));
             Assert.That(module.Invocations.Where(call => call.Identifier == "showPlace")
@@ -274,7 +279,7 @@ public class SiteMockTests
 
         var cut = Showing(ctx, null);
 
-        Assert.That((cut.Find(".mock-address").TextContent, cut.FindAll(".is-shown").Count,
+        Assert.That((cut.Find(".window-address").TextContent, cut.FindAll(".is-shown").Count,
                 ctx.JSInterop.Invocations.Count(call => call.Identifier == "showPlace")),
             Is.EqualTo(("bakery.example", 0, 0)));
     }
@@ -287,8 +292,8 @@ public class SiteMockTests
 
         var widget = Mock(ctx).Find(".site-mock > .mock-widget");
 
-        Assert.That((widget.QuerySelector(".mock-widget-head .mock-widget-label")!.TextContent,
-                widget.QuerySelector(".mock-widget-body .chat")!.TextContent),
+        Assert.That((widget.QuerySelector(".chat-panel-head .chat-panel-label")!.TextContent,
+                widget.QuerySelector(".chat-panel-body .chat")!.TextContent),
             Is.EqualTo(("The Bakery · ask us", "The recorded chat")));
     }
 
@@ -322,16 +327,16 @@ public class SiteMockTests
         var foot = cut.Find(".mock-page > .mock-foot");
         Assert.Multiple(() =>
         {
-            Assert.That(foot.QuerySelector(".mock-foot-name")!.TextContent, Is.EqualTo("The Bakery"));
-            Assert.That(foot.QuerySelector(".mock-foot-tagline")!.TextContent, Is.EqualTo("Baked at dawn"));
-            Assert.That(foot.QuerySelectorAll(".mock-foot-link").Select(link => link.TextContent),
+            Assert.That(foot.QuerySelector(".brand-bar-name")!.TextContent, Is.EqualTo("The Bakery"));
+            Assert.That(foot.QuerySelector(".brand-bar-tagline")!.TextContent, Is.EqualTo("Baked at dawn"));
+            Assert.That(foot.QuerySelectorAll(".mock-foot-nav button").Select(link => link.TextContent),
                 Is.EqualTo(new[] { "Home", "Bread", "Cakes" }));
-            Assert.That(foot.QuerySelectorAll(".mock-foot-fact").Select(fact => fact.TextContent),
+            Assert.That(foot.QuerySelectorAll(".mock-foot-facts li").Select(fact => fact.TextContent),
                 Is.EqualTo(new[] { "Open from six", "Bread until it's gone" }));
         });
 
-        cut.FindAll(".mock-foot-link")[1].Click();
+        cut.FindAll(".mock-foot-nav button")[1].Click();
 
-        Assert.That(cut.Find(".mock-address").TextContent, Is.EqualTo("bakery.example/bread"));
+        Assert.That(cut.Find(".window-address").TextContent, Is.EqualTo("bakery.example/bread"));
     }
 }

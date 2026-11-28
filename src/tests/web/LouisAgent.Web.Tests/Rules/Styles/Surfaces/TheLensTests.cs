@@ -60,7 +60,7 @@ public class TheLensTests
     /// held after its end makes its element a layer of its own, and a lens inside it then sees nothing of the page
     /// behind to bend. So the page's, a block's and a heading's entrances hold nothing once they end.
     /// </summary>
-    [TestCase("Components/Site/SiteShell.razor.scss", "animation: site-page-in .5s var(--web-ease, ease-out) backwards;")]
+    [TestCase("Controls/Site/SiteShell.razor.scss", "animation: site-page-in .5s var(--web-ease, ease-out) backwards;")]
     [TestCase("Styles/web/base/_elements.scss", "animation: site-rise .7s var(--web-ease) backwards;")]
     [TestCase("Styles/web/base/_elements.scss", "animation: site-unmask .9s var(--web-ease) backwards;")]
     public void AnEntrance_HoldsNothingOnceItEnds(string sheet, string rule) =>
@@ -69,6 +69,6 @@ public class TheLensTests
     /// <summary>The frame's module brings the lens to every page of every site.</summary>
     [Test]
     public void TheFrame_BringsTheLens() =>
-        Assert.That(File.ReadAllText(Path.Combine(Web, "Components/Site/SiteShell.razor.js")),
+        Assert.That(File.ReadAllText(Path.Combine(Web, "Controls/Site/SiteShell.razor.js")),
             Does.Contain("import { lens } from \"../../js/lens.js\";"));
 }

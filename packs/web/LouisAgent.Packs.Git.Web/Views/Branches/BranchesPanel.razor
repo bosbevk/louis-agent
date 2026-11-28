@@ -1,23 +1,20 @@
-@* Branches and history: what's waiting to be merged into the checked-out branch, what's merged, and every commit. *@
+@* The Branches tab: the branches to merge, the merged ones, and every commit, each opened in the viewer. Drawn
+   with the framework's controls (ADR 0125). *@
 @inject GitHistory History
 
-<div class="changes-panel">
-    <div class="changes-head">
-        <span class="branch" title="Checked-out branch: merges go into it">⎇ @(History.Branches?.Current ?? "…")</span>
-        <button class="icon" title="Refresh" disabled="@History.Busy" @onclick="History.RefreshAsync">⟳</button>
-    </div>
-
+<SidePane Title="@CurrentTitle" Hint="Checked-out branch: merges go into it" RefreshTitle="Refresh"
+          Busy="History.Busy" OnRefresh="History.RefreshAsync">
     @if (History.Error is not null)
     {
-        <div class="tree-error">@History.Error</div>
+        <ToneText Part="tree-error" Text="@History.Error" Tone="Tone.Danger" Line="true"/>
     }
     @if (History.Message is not null)
     {
-        <div class="committed">@History.Message</div>
+        <ToneText Part="committed" Text="@History.Message" Tone="Tone.Good" Line="true"/>
     }
     @if (History.QueuedCount > 0)
     {
-        <div class="working">@History.QueuedCount more queued…</div>
+        <QuietLine Text="@QueuedText"/>
     }
 
     @if (History.Branches is { } branches)
@@ -25,72 +22,58 @@
         var unmerged = branches.Branches.Where(b => !b.Current && !b.Merged).ToList();
         var merged = branches.Branches.Where(b => b.Merged).ToList();
 
-        <div class="change-group">
-            <div class="group-head">To merge <span class="count">@unmerged.Count</span></div>
-            @if (unmerged.Count == 0)
-            {
-                <div class="tree-loading">Nothing to merge into @branches.Current.</div>
-            }
-            @foreach (var branch in unmerged)
-            {
-                var pending = History.Pending(branch.Name);
-                <div @key="branch.Name" class="change-row history-row @(OpenKey == BranchKey(branch.Name) ? "selected" : "")">
-                    <button class="change-file history-item" title="@branch.Subject" @onclick="() => OnOpenBranch.InvokeAsync(branch.Name)">
-                        <span class="change-name">@branch.Name</span>
-                        <span class="change-folder">@branch.Ahead commit@(branch.Ahead == 1 ? "" : "s") · @branch.Subject</span>
-                    </button>
-                    <button class="secondary small" disabled="@(pending is not null)" title="Merge into @branches.Current" @onclick="() => History.MergeAsync(branch.Name)">
-                        @(pending is null ? "Merge" : pending.Value.Running ? "Merging…" : "Queued")
-                    </button>
-                </div>
-            }
-        </div>
+        <GroupHead Title="To merge" Count="unmerged.Count"/>
+        @if (unmerged.Count == 0)
+        {
+            <QuietLine Text="@NothingToMerge(branches.Current)"/>
+        }
+        @foreach (var branch in unmerged)
+        {
+            var pending = History.Pending(branch.Name);
+            <PickRow @key="branch.Name" Name="@branch.Name" Detail="@AheadOf(branch)" Hint="@branch.Subject"
+                     Stacked="true" Pickable="false" Selected="@(OpenKey == BranchKey(branch.Name))"
+                     OnOpen="() => OnOpenBranch.InvokeAsync(branch.Name)">
+                <End>
+                    <ActionButton Text="@MergeText(pending)" Title="@MergeTitle(branches.Current)"
+                                  Disabled="@(pending is not null)" OnClick="() => History.MergeAsync(branch.Name)"/>
+                </End>
+            </PickRow>
+        }
 
         @if (merged.Count > 0)
         {
-            <div class="change-group">
-                <div class="group-head">Merged <span class="count">@merged.Count</span></div>
-                @foreach (var branch in merged)
-                {
-                    var pending = History.Pending(branch.Name);
-                    <div @key="branch.Name" class="change-row history-row @(OpenKey == BranchKey(branch.Name) ? "selected" : "")">
-                        <button class="change-file history-item" title="@branch.Subject" @onclick="() => OnOpenBranch.InvokeAsync(branch.Name)">
-                            <span class="change-name merged">✓ @branch.Name</span>
-                        </button>
+            <GroupHead Title="Merged" Count="merged.Count"/>
+            @foreach (var branch in merged)
+            {
+                var pending = History.Pending(branch.Name);
+                <PickRow @key="branch.Name" Name="@MergedName(branch)" Hint="@branch.Subject" Stacked="true"
+                         Pickable="false" Selected="@(OpenKey == BranchKey(branch.Name))"
+                         OnOpen="() => OnOpenBranch.InvokeAsync(branch.Name)">
+                    <End>
                         @if (pending is null)
                         {
-                            <button class="icon" title="Delete this merged branch" @onclick="() => History.DeleteAsync(branch.Name)">×</button>
+                            <ActionButton Text="×" Title="Delete this merged branch"
+                                          OnClick="() => History.DeleteAsync(branch.Name)"/>
                         }
                         else
                         {
-                            <span class="pending-label">@(pending.Value.Running ? "deleting…" : "queued")</span>
+                            <QuietLine Text="@DeletingText(pending)"/>
                         }
-                    </div>
-                }
-            </div>
+                    </End>
+                </PickRow>
+            }
         }
 
-        <div class="change-group">
-            <div class="group-head">All commits <span class="count">@History.Commits.Count</span></div>
-            @foreach (var commit in History.Commits)
-            {
-                <div @key="commit.Sha" class="change-row history-row @(OpenKey == CommitKey(commit.Sha) ? "selected" : "")">
-                    <button class="change-file history-item" title="@commit.Subject" @onclick="() => OnOpenCommit.InvokeAsync(commit.Sha)">
-                        <span class="change-name"><span class="sha">@commit.ShortSha</span> @commit.Subject</span>
-                        <span class="change-folder">
-                            @commit.Author · @RelativeTime.Ago(commit.Date)
-                            @foreach (string reference in commit.Refs)
-                            {
-                                <span class="ref">@reference</span>
-                            }
-                        </span>
-                    </button>
-                </div>
-            }
-        </div>
+        <GroupHead Title="All commits" Count="History.Commits.Count"/>
+        @foreach (var commit in History.Commits)
+        {
+            <PickRow @key="commit.Sha" Name="@NameOf(commit)" Detail="@DetailOf(commit)" Hint="@commit.Subject"
+                     Stacked="true" Pickable="false" Selected="@(OpenKey == CommitKey(commit.Sha))"
+                     OnOpen="() => OnOpenCommit.InvokeAsync(commit.Sha)"/>
+        }
     }
     else if (History.Error is null)
     {
-        <div class="tree-loading">Loading…</div>
+        <QuietLine Text="Loading…"/>
     }
-</div>
+</SidePane>

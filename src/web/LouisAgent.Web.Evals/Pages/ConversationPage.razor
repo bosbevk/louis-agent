@@ -5,40 +5,31 @@
 @* A conversation's page (F126.3.2): one repeat at a time, turn by turn, with a switch to pick the repeat and the
    repeat's own figures under its turns. Previous and Next failed walk the run in its page's order, and one link opens
    the same conversation in the run before. A criterion's mark is flipped where it stands (F126.4), and the run read
-   again. A run or a conversation the host doesn't have is one line. *@
+   again. A run or a conversation the host doesn't have is one line. Drawn with the framework's controls (ADR 0125). *@
 
 <PageTitle>@Conversation · Admin</PageTitle>
 
-<nav class="conversation-crumbs" aria-label="Breadcrumb"><a href="@EvalAddress.EvalsPage">Evals</a> / @Eval / <a href="@RunPage">@if (_run is { } read)
-    {
-        <span>run of @EvalsWords.FormatLocal(read.StartedAt)</span>
-    }
-    else
-    {
-        @Run
-    }</a></nav>
+<Breadcrumbs Part="conversation-crumbs">
+    <Crumb Text="@Word(EvalsPart.EvalsTitle)" Href="@EvalAddress.EvalsPage"/>
+    <Crumb Text="@Eval"/>
+    <Crumb Text="@RunCrumb" Href="@RunPage"/>
+</Breadcrumbs>
 
-<div class="page-head">
-    <div>
-        <h1>@Conversation</h1>
-        @if (Held is { } held && Open is { } open)
-        {
-            <p>@HeadOf(held, open)</p>
-        }
-    </div>
-    <div class="page-actions">
+<PageTop Title="@Conversation" Lead="@Head">
+    <Actions>
         <CopyAsConversation Eval="@Eval" Run="@Run" Conversation="@Conversation"/>
         @if (Previous is { } previous)
         {
-            <a class="header-button conversation-previous" href="@PageOf(previous)">@Word(EvalsPart.Previous)</a>
+            <ActionLink Part="conversation-previous" Text="@Word(EvalsPart.Previous)" Href="@PageOf(previous)"/>
         }
         @if (Next is { } next)
         {
-            <a class="header-button conversation-next" href="@PageOf(next)">@Word(EvalsPart.NextFailed)</a>
+            <ActionLink Part="conversation-next" Text="@Word(EvalsPart.NextFailed)" Href="@PageOf(next)"/>
         }
-        <button class="header-button conversation-reload" type="button" @onclick="LoadAsync" disabled="@_loading"><span class="ic i-refresh" aria-hidden="true"></span>@Word(EvalsPart.Reload)</button>
-    </div>
-</div>
+        <ActionButton Part="conversation-reload" Text="@Word(EvalsPart.Reload)" Icon="refresh" OnClick="LoadAsync"
+                      Disabled="@_loading"/>
+    </Actions>
+</PageTop>
 
 @if (_error is { } error)
 {
@@ -47,24 +38,32 @@
 
 @if (_refused is { } refused)
 {
-    <p class="conversation-refused text-danger">@refused</p>
+    <ToneText Part="conversation-refused" Text="@refused" Tone="Tone.Danger" Line="true"/>
 }
 
 @if (_missing)
 {
-    <section class="card-p conversation-missing">@EvalsWords.Fill(EvalsPart.NoRun, Run)</section>
+    <Panel Part="conversation-missing">
+        <ChildContent><ToneText Text="@EvalsWords.Fill(EvalsPart.NoRun, Run)" Line="true"/></ChildContent>
+    </Panel>
 }
 else if (_loading && _run is null)
 {
-    <section class="card-p conversation-loading"><span class="muted">Loading…</span></section>
+    <Panel Part="conversation-loading"><ChildContent><QuietLine Text="@Word(EvalsPart.Loading)"/></ChildContent></Panel>
 }
 else if (_run is not null && Held is null)
 {
-    <section class="card-p conversation-missing">@EvalsWords.Fill(EvalsPart.NoConversation, Conversation)</section>
+    <Panel Part="conversation-missing">
+        <ChildContent>
+            <ToneText Text="@EvalsWords.Fill(EvalsPart.NoConversation, Conversation)" Line="true"/>
+        </ChildContent>
+    </Panel>
 }
 else if (Held is not null && Open is null)
 {
-    <section class="card-p conversation-missing">@EvalsWords.Fill(EvalsPart.NoRepeat, Repeat ?? 0)</section>
+    <Panel Part="conversation-missing">
+        <ChildContent><ToneText Text="@EvalsWords.Fill(EvalsPart.NoRepeat, Repeat ?? 0)" Line="true"/></ChildContent>
+    </Panel>
 }
 else if (Held is { } conversation && Open is { } repeat)
 {
@@ -75,25 +74,30 @@ else if (Held is { } conversation && Open is { } repeat)
 
     @foreach (var (turn, number) in repeat.Turns.Select((turn, at) => (turn, at + 1)))
     {
-        <TurnCard @key="number" Number="number" Turn="turn" Run="@Run" Conversation="@Conversation" Repeat="repeat.Number" OnFlip="FlipAsync" OnUndo="UndoFlipAsync" History="History"/>
+        <TurnCard @key="number" Number="number" Turn="turn" Run="@Run" Conversation="@Conversation"
+                  Repeat="repeat.Number" OnFlip="FlipAsync" OnUndo="UndoFlipAsync" History="History"/>
     }
 
     @if (Before is { } before)
     {
-        <p class="mb-3"><a class="conversation-before" href="@BeforePageOf(before)">@Word(EvalsPart.InTheRunBefore)</a></p>
+        <Sentence>
+            <PlainLink Part="conversation-before" Text="@Word(EvalsPart.InTheRunBefore)" Href="@BeforePageOf(before)"/>
+        </Sentence>
     }
 
-    <section class="card-p conversation-repeat">
-        <h2>@Word(EvalsPart.ThisRepeat)</h2>
-        <RunFigures>
-            <RunFigure Name="@Word(EvalsPart.Took)">@EvalsWords.FormatTime(repeat.SumTime())</RunFigure>
-            <RunFigure Name="@Word(EvalsPart.AgentCostName)">@Cost</RunFigure>
-            <RunFigure Name="@Word(EvalsPart.FactsMet)">@MetOf(repeat.CountFacts())</RunFigure>
-            <RunFigure Name="@Word(EvalsPart.CriteriaMet)">@MetOf(repeat.CountCriteria())</RunFigure>
-            @if (repeat.CountFlips() > 0)
-            {
-                <RunFigure Name="@Word(EvalsPart.YourFlips)"><span class="conversation-flips">@repeat.CountFlips()</span></RunFigure>
-            }
-        </RunFigures>
-    </section>
+    <Panel Part="conversation-repeat">
+        <Title>@Word(EvalsPart.ThisRepeat)</Title>
+        <ChildContent>
+            <Figures>
+                <Figure Name="@Word(EvalsPart.Took)" Value="@EvalsWords.FormatTime(repeat.SumTime())"/>
+                <Figure Name="@Word(EvalsPart.AgentCostName)" Value="@Cost"/>
+                <Figure Name="@Word(EvalsPart.FactsMet)" Value="@MetOf(repeat.CountFacts())"/>
+                <Figure Name="@Word(EvalsPart.CriteriaMet)" Value="@MetOf(repeat.CountCriteria())"/>
+                @if (repeat.CountFlips() > 0)
+                {
+                    <Figure Part="conversation-flips" Name="@Word(EvalsPart.YourFlips)" Value="@FlipsOf(repeat)"/>
+                }
+            </Figures>
+        </ChildContent>
+    </Panel>
 }

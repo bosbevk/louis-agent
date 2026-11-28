@@ -1,0 +1,11 @@
+@* A part that folds open: its summary with its icon and count, then what it holds. *@
+<details class="@Name">
+    <summary>@if (Icon is not null)
+        {
+            <span class="ic i-@Icon" aria-hidden="true"></span>
+        }@Summary@if (Count is not null)
+        {
+            <span class="side-count">@Count</span>
+        }</summary>
+    @ChildContent
+</details>

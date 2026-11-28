@@ -61,7 +61,7 @@ public class OverviewTests
     {
         using var ctx = new BunitContext();
 
-        var figures = Render(ctx).FindAll(".overview-figures").Select(period => period.TextContent).ToList();
+        var figures = Render(ctx).FindAll("[data-part=overview-figures]").Select(period => period.TextContent).ToList();
 
         Assert.Multiple(() =>
         {
@@ -82,9 +82,9 @@ public class OverviewTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(page.FindAll(".overview-bars .bar-name").Select(name => name.TextContent),
+            Assert.That(page.FindAll("[data-part=overview-bars] .bar-name").Select(name => name.TextContent),
                 Is.EqualTo(new[] { "selling", "demos", "framework", "louis-agent-guide", "koringland-attorneys" }));
-            var rows = page.FindAll(".latest-talks tbody tr");
+            var rows = page.FindAll("[data-part=latest-talks] tbody tr");
             Assert.That(rows, Has.Count.EqualTo(2));
             Assert.That(rows[0].TextContent, Does.Contain("/framework/packs").And.Contain("unknown"),
                 "an unpriced talk's cost is unknown, never 0 (ADR 0007)");
@@ -102,14 +102,14 @@ public class OverviewTests
         using var ctx = new BunitContext();
 
         var page = Render(ctx);
-        var rows = page.FindAll(".latest-talks tbody tr");
+        var rows = page.FindAll("[data-part=latest-talks] tbody tr");
 
         Assert.Multiple(() =>
         {
-            Assert.That(page.FindAll(".latest-talks thead th").Select(cell => cell.TextContent),
+            Assert.That(page.FindAll("[data-part=latest-talks] thead th").Select(cell => cell.TextContent),
                 Does.Contain("From"));
-            Assert.That(rows[0].QuerySelector(".talk-from")!.TextContent, Is.EqualTo("You"));
-            Assert.That(rows[1].QuerySelector(".talk-from")!.TextContent, Is.EqualTo("Visitor"));
+            Assert.That(rows[0].QuerySelector("td")!.TextContent, Is.EqualTo("You"));
+            Assert.That(rows[1].QuerySelector("td")!.TextContent, Is.EqualTo("Visitor"));
         });
     }
 
@@ -121,6 +121,6 @@ public class OverviewTests
 
         var page = Render(ctx, HttpStatusCode.Unauthorized);
 
-        Assert.That(page.FindAll(".admin-gate input"), Is.Not.Empty);
+        Assert.That(page.FindAll("[data-part=admin-gate] input"), Is.Not.Empty);
     }
 }

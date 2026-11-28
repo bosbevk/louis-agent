@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Components;
 using LouisAgent.Site.Layout;
 using LouisAgent.Site.Pages.Agents;
-using LouisAgent.Web.Components.Site.Addresses;
+using LouisAgent.Web.Controls.Site.Addresses;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace LouisAgent.Site.Tests.Pages.Agents;

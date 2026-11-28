@@ -1,5 +1,6 @@
 using LouisAgent.Api;
 using LouisAgent.Api.Config;
+using LouisAgent.Api.Budgets;
 using LouisAgent.Api.Evals;
 using LouisAgent.Api.Site;
 using LouisAgent.Core.Anthropic;
@@ -18,6 +19,8 @@ builder.AddLouisAgentApi(host);
 // time in the background, the judge on the host's provider and its ledger.
 var evals = EvalsOptions.FromEnvironment();
 builder.AddLouisAgentEvals(host, EvalsStartup.JudgeClient(host, services.ClientFactory(), evals), evals);
+// The budgets (F7.1), as louis-agent.dev's host takes them: kept where the chats are, and a visitor's own day.
+builder.AddLouisAgentBudgets(host);
 var app = builder.Build();
 
 // The key check comes before any route; the open door (OPEN_IDENTITIES: the framework Orbi) lets a visitor in
@@ -30,8 +33,8 @@ app.MapLouisAgentSite(typeof(LouisAgent.SiteFramework.App).Assembly, FrameworkPa
 
 app.MapLouisAgentApi(host);
 
-// The evals' routes, on the API's group, the admin's alone: the framework site has no admin pages, so a run is
-// started and read over the API.
+// The evals' and the budgets' routes, on the API's group, the admin's alone, which the admin's pages call; and a
+// visitor's own day, read by their session.
 string? adminKey = AdminOptions.FromEnvironment().AdminKey;
-app.MapLouisAgentHostGroup().MapLouisAgentEvals(adminKey);
+app.MapLouisAgentHostGroup().MapLouisAgentEvals(adminKey).MapLouisAgentBudgets(adminKey);
 app.Run();

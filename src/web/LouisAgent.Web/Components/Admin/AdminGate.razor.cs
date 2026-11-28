@@ -9,9 +9,13 @@ namespace LouisAgent.Web.Components.Admin;
 /// </summary>
 public partial class AdminGate
 {
-    private string _keyDraft = "";
+    private string? _keyDraft;
 
     [Inject] private ChatStore Store { get; set; } = null!;
+
+    private static string KeyHelp => AdminGateWords.Words[AdminGatePart.KeyHelp];
+    private static string KeyLabel => AdminGateWords.Words[AdminGatePart.KeyLabel];
+    private static string SaveText => AdminGateWords.Words[AdminGatePart.Save];
 
     /// <summary>What went wrong.</summary>
     [Parameter, EditorRequired]
@@ -28,8 +32,8 @@ public partial class AdminGate
     /// <summary>Keeps the key typed in this browser, empties the box, and lets the page read again.</summary>
     private async Task SaveKeyAsync()
     {
-        await Store.SaveAdminKeyAsync(_keyDraft);
-        _keyDraft = "";
+        await Store.SaveAdminKeyAsync(_keyDraft ?? "");
+        _keyDraft = null;
         await OnSaved.InvokeAsync();
     }
 }

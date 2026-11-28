@@ -1,0 +1,93 @@
+{
+  "kind": "classes",
+  "title": "LouisAgent.Api.Budgets: the classes",
+  "caption": "The store's seam, its two stores, the document MongoDB keeps a budget as, the budget from the API's contracts, and what was spent, by core's period.",
+  "classes": {
+    "types": [
+      {
+        "id": "startup",
+        "name": "BudgetsStartup",
+        "kind": "static",
+        "members": [ "AddLouisAgentBudgets(builder, host)", "MapLouisAgentBudgets(v1, adminKey)" ]
+      },
+      {
+        "id": "handlers",
+        "name": "BudgetHandlers",
+        "kind": "class",
+        "members": [ "ListAsync()", "PutAsync(id, body)", "DeleteAsync(id)" ]
+      },
+      {
+        "id": "store",
+        "name": "IBudgetStore",
+        "kind": "interface",
+        "members": [
+          "Task<IReadOnlyList<Budget>> ListAsync()",
+          "Task SaveAsync(Budget budget)",
+          "Task DeleteAsync(string id)"
+        ]
+      },
+      {
+        "id": "memory",
+        "name": "InMemoryBudgetStore",
+        "kind": "class",
+        "members": [ "ConcurrentDictionary<string, Budget> _budgets" ]
+      },
+      {
+        "id": "mongo",
+        "name": "MongoBudgetStore",
+        "kind": "class",
+        "members": [ "IMongoCollection<BudgetDocument> _budgets" ]
+      },
+      {
+        "id": "document",
+        "name": "BudgetDocument",
+        "kind": "record",
+        "members": [
+          "string Id, For, Scope, Action",
+          "decimal LimitUsd",
+          "List<decimal> WarnAt",
+          "static BudgetDocument Of(Budget budget)",
+          "Budget ToBudget()"
+        ]
+      },
+      {
+        "id": "use",
+        "name": "BudgetUse",
+        "kind": "static",
+        "members": [ "static BudgetUseReply Of(DateOnly today, IReadOnlyList<UsageRecord> ledger)" ]
+      },
+      {
+        "id": "period",
+        "name": "UsagePeriod",
+        "kind": "record, LouisAgent.Core",
+        "members": [ "static UsagePeriod DayOf(DateOnly day)", "static UsagePeriod MonthOf(DateOnly day)", "bool Holds(DateTimeOffset at)" ]
+      },
+      {
+        "id": "budget",
+        "name": "Budget",
+        "kind": "record, LouisAgent.Api.Contracts",
+        "members": [
+          "string Id",
+          "BudgetFor For",
+          "BudgetScope Scope",
+          "decimal LimitUsd",
+          "IReadOnlyList<decimal> WarnAt",
+          "BudgetAction Action",
+          "IReadOnlyList<BudgetProblem> FindProblems()"
+        ]
+      }
+    ],
+    "relations": [
+      { "from": "startup", "to": "handlers", "kind": "creates" },
+      { "from": "startup", "to": "store", "kind": "creates" },
+      { "from": "handlers", "to": "store", "kind": "uses" },
+      { "from": "handlers", "to": "use", "kind": "uses" },
+      { "from": "memory", "to": "store", "kind": "implements" },
+      { "from": "mongo", "to": "store", "kind": "implements" },
+      { "from": "mongo", "to": "document", "kind": "holds" },
+      { "from": "document", "to": "budget", "kind": "creates" },
+      { "from": "use", "to": "period", "kind": "uses" },
+      { "from": "store", "to": "budget", "kind": "holds" }
+    ]
+  }
+}

@@ -1,0 +1,42 @@
+@use "web/tools/mock";
+
+/* A business's agent, live, in its widget on a mocked website (F127.2): the framework's chat column and question to
+   tap in the mock's own look. As tall as its recording, so a swap between them never moves the widget (the widget
+   sets --recorded-height), the conversation scrolling inside and the message box under it. The box is rounded, its
+   send button in the business's own colour (--mock-*, from the mock), as the mockups draw it. Global so it reaches
+   the controls' parts, and led by the mock's own names so it outweighs their plain look. */
+.site-mock .live-chat.chat-column { height: calc(var(--recorded-height, min(58vh, 560px)) + 48px); }
+.site-mock .live-chat .messages { padding: 18px 20px; }
+/* The hint is a question to tap (mockup 4): a bubble in the business's colour, what it invites before it. */
+.site-mock .live-chat .prompt-button {
+    @include mock.line($share: 60%);
+    @include mock.wash(14%);
+}
+.site-mock .live-chat .prompt-button:hover { @include mock.wash(24%); }
+
+/* The way back to the recording: a quiet link over the message box. */
+.site-mock .live-chat [data-part=watch-recording] {
+    padding: 0;
+    border: 0;
+    font-size: 12px;
+    text-decoration: underline;
+    color: var(--bs-secondary-color);
+    background: none;
+    box-shadow: none;
+}
+.site-mock .live-chat [data-part=watch-recording]:hover { color: var(--bs-body-color); }
+
+.site-mock .live-chat .input-row { border-radius: 999px; padding: 5px 5px 5px 14px; }
+.site-mock .live-chat .input-row:focus-within { @include mock.typed-in(); }
+.site-mock .live-chat textarea { font-size: 14px; }
+.site-mock .live-chat .send, .site-mock .live-chat .stop {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    font-size: 16px;
+}
+.site-mock .live-chat .send {
+    color: var(--mock-on-brand);
+    @include mock.fill();
+    @include mock.cast(6px, 14px, -6px, 80%);
+}

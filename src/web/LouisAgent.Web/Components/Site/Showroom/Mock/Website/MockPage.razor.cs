@@ -1,3 +1,4 @@
+using LouisAgent.Web.Controls.Menu;
 using Microsoft.AspNetCore.Components;
 
 namespace LouisAgent.Web.Components.Site.Showroom.Mock.Website;
@@ -8,8 +9,9 @@ namespace LouisAgent.Web.Components.Site.Showroom.Mock.Website;
 /// </summary>
 /// <remarks>
 /// Composite, wired as Microsoft's TabSet example wires its tabs (Louis's pick of three): the mock cascades itself,
-/// each page registers with it, and the mock draws its menu from the pages it holds. A site writes its pages as markup, in
-/// the order its menu reads, and never says which is current; the mock hands that down as a cascading value.
+/// each page registers with it, and the mock draws its menu from the pages it holds. A site writes its pages as
+/// markup, in the order its menu reads, and never says which is current; the mock hands that down as a cascading
+/// value.
 /// </remarks>
 /// <seealso href="https://learn.microsoft.com/aspnet/core/blazor/components/cascading-values-and-parameters#pass-data-across-a-component-hierarchy">Microsoft: pass data across a component hierarchy (TabSet)</seealso>
 /// <seealso href="https://refactoring.guru/design-patterns/composite">Composite (Refactoring.Guru)</seealso>
@@ -31,6 +33,9 @@ public partial class MockPage : IDisposable
     [Parameter, EditorRequired]
     public string Label { get; set; } = "";
 
+    /// <summary>The page as its menu lists it: its word, and where it goes.</summary>
+    public PageEntry Entry => new(Label, Path);
+
     /// <summary>Whether the menu lists it; a page opened from a card (Wills and estates) isn't.</summary>
     [Parameter]
     public bool InMenu { get; set; } = true;
@@ -51,6 +56,12 @@ public partial class MockPage : IDisposable
 
     /// <summary>The parent's word in the menu, for the way back.</summary>
     private string ParentLabel => Mock?.LabelOf(Parent) ?? Parent ?? "";
+
+    /// <summary>The way back's words: an arrow, and the parent's word in the menu.</summary>
+    private string BackWords => $"← {ParentLabel}";
+
+    /// <summary>The page's heading; none on home, which the mock's hero opens instead.</summary>
+    private string? Heading => IsHome ? null : Label;
 
     /// <summary>Tells the mock the page is there, in the order the site wrote it.</summary>
     protected override void OnInitialized() => Mock?.Register(this);

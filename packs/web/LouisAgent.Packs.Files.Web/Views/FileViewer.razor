@@ -1,21 +1,15 @@
-@* A workspace file with line numbers and syntax highlighting, and actions to hand it to the agent. *@
+@* A workspace file with line numbers and syntax highlighting, and actions to hand it to the agent. Drawn with the
+   framework's controls (ADR 0125). *@
 @inject IJSRuntime JS
 
-<div class="file-viewer">
-    <header class="file-header">
-        <div class="file-title">
-            <span class="file-path" title="@File.Path">@File.Path</span>
-            <span class="file-meta">@LineCount lines · @FileSize.Format(File.Size)@(_language is null ? "" : $" · {_language}")</span>
-        </div>
-        <div class="file-actions">
-            <button class="send" disabled="@Busy" @onclick="OnReview">Ask agent to review</button>
-            <button class="secondary" disabled="@Busy" @onclick="OnAsk">Ask about this file</button>
-            <button class="icon" title="Close file" @onclick="OnClose">×</button>
-        </div>
-    </header>
-    <div class="file-body">
-        <pre class="gutter">@_gutter</pre>
-        @* Filled by the turn's module's renderCode; Blazor renders no children here so it never overwrites the highlighting. *@
-        <pre class="code"><code @ref="_element"></code></pre>
-    </div>
-</div>
+<FileView Title="@File.Path">
+    <About>@LineCount lines · @FileSize.Format(File.Size)@LanguagePart</About>
+    <Actions>
+        <ActionButton Part="file-review" Text="Ask agent to review" Disabled="@Busy" OnClick="OnReview"/>
+        <ActionButton Part="file-ask" Text="Ask about this file" Disabled="@Busy" OnClick="OnAsk"/>
+        <ActionButton Part="file-close" Text="×" Title="Close file" OnClick="OnClose"/>
+    </Actions>
+    <ChildContent>
+        <CodeView @ref="_view" Gutter="@_gutter"/>
+    </ChildContent>
+</FileView>

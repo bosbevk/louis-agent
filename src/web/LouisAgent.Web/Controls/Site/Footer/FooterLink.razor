@@ -1,0 +1,9 @@
+@* A footer link; one away opens beside the page. *@
+@if (Away)
+{
+    <a class="footer-link" href="@Href" target="_blank" rel="noopener">@ChildContent</a>
+}
+else
+{
+    <a class="footer-link" href="@Href">@ChildContent</a>
+}

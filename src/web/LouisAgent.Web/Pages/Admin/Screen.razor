@@ -1,30 +1,25 @@
 @page "/admin/screens/{Name}"
 @layout AdminFrame
 
-@* The page every pack's screen opens on: the pack's heading and sentence, then whichever component draws that screen. *@
+@* The page every pack's screen opens on: the pack's heading and sentence, then whichever component draws that screen.
+   Drawn with the framework's controls (ADR 0125). *@
 
 <PageTitle>@(_screen?.Title ?? Name) · Admin</PageTitle>
 
 @if (_error is { } error)
 {
-    <AdminGate Error="@error" NeedsKey="_needsKey" OnSaved="LoadAsync" />
+    <AdminGate Error="@error" NeedsKey="_needsKey" OnSaved="LoadAsync"/>
 }
 else if (_loading && _screen is null)
 {
-    <section class="card-p screen-page-loading"><span class="muted">Loading…</span></section>
+    <Panel Part="screen-page-loading"><ChildContent><QuietLine Text="Loading…"/></ChildContent></Panel>
 }
 else if (_screen is null)
 {
-    <section class="card-p screen-unknown"><span class="muted">No screen called <code>@Name</code> here.</span></section>
+    <Panel Part="screen-unknown"><ChildContent><QuietLine Text="@UnknownLine"/></ChildContent></Panel>
 }
 else
 {
-    <div class="page-head">
-        <div>
-            <h1>@_screen.Title</h1>
-            <p>@_screen.Description</p>
-        </div>
-    </div>
-
-    <DynamicComponent Type="Views.ScreenView(_screen.Name)" Parameters="ViewParameters" />
+    <PageTop Title="@_screen.Title" Lead="@_screen.Description"/>
+    <DynamicComponent Type="Views.ScreenView(_screen.Name)" Parameters="ViewParameters"/>
 }

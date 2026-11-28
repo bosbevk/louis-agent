@@ -51,8 +51,8 @@
         .danger:not(:disabled):hover { background: var(--bs-danger); color: var(--web-on-primary); filter: none; }
     }
 
-    .chat-item a::before { content: "> "; color: var(--bs-tertiary-color); }
-    .chat-item.active a::before { color: var(--bs-primary); }
+    .item-row a::before { content: "> "; color: var(--bs-tertiary-color); }
+    .item-row.active a::before { color: var(--bs-primary); }
 
     .file-path::before { content: "FILE: "; color: var(--bs-tertiary-color); font-weight: 400; }
     .tool-name::before { content: "RUN "; color: var(--bs-tertiary-color); font-weight: 400; }

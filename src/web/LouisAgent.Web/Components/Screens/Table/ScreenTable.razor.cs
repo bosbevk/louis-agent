@@ -20,7 +20,8 @@ namespace LouisAgent.Web.Components.Screens.Table;
 public partial class ScreenTable : IScreenView
 {
     private string? _shownScreen, _error;
-    private string _searchDraft = "", _search = "";
+    private string? _searchDraft;
+    private string _search = "";
     private int _pageNumber = 1;
     private bool _needsKey, _loading;
     private ScreenPageReply? _page;
@@ -68,10 +69,17 @@ public partial class ScreenTable : IScreenView
         await LoadAsync();
     }
 
+    /// <summary>Which page this is, of how many, and how many rows there are.</summary>
+    private string PagingText => $"Page {_pageNumber} of {PageCount}, {_page?.Total} rows";
+
+    /// <summary>The first cell's words, which open the row's form; what's unknown says so.</summary>
+    private static string OpenText(ScreenRowReply row) =>
+        row.Cells.ElementAtOrDefault(0) is { } first ? ScreenCells.Show(ScreenCellKind.Text, first) : "unknown";
+
     /// <summary>A search starts from its first page.</summary>
     private async Task SearchAsync()
     {
-        _search = _searchDraft.Trim();
+        _search = (_searchDraft ?? "").Trim();
         _pageNumber = 1;
         await LoadAsync();
     }

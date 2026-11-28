@@ -1,0 +1,23 @@
+@inherits AdminCardBase
+@* The budgets' card on the admin's home (F7.1): how many budgets there are, and what was spent this month. *@
+<AdminCard Title="@Title" Open="@BudgetAddress.BudgetsPage">
+    @if (_budgets is { Budgets.Count: 0 })
+    {
+        <QuietLine Text="@None"/>
+    }
+    else if (_budgets is { } budgets)
+    {
+        <Figures>
+            <Figure Value="@budgets.Budgets.Count.ToString()" Name="@CountName"/>
+            <Figure Value="@MonthSpent" Name="@MonthName"/>
+        </Figures>
+    }
+    else if (NotRead)
+    {
+        <QuietLine Text="@NotReadText"/>
+    }
+    else
+    {
+        <QuietLine Text="Loading…"/>
+    }
+</AdminCard>

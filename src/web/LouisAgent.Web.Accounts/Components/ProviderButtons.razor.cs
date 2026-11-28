@@ -1,14 +1,15 @@
 using LouisAgent.Accounts.Contracts;
-using LouisAgent.Choices;
 using LouisAgent.Web.Accounts.Client;
 using LouisAgent.Web.Accounts.Client.Navigation;
-using LouisAgent.Web.Accounts.Components.Providers;
+using LouisAgent.Web.Controls.Marks;
 using LouisAgent.Web.Accounts.Text;
 using Microsoft.AspNetCore.Components;
 
 namespace LouisAgent.Web.Accounts.Components;
 
-/// <summary>The sign-in providers this instance has keys for, as buttons; read from the API when the page opens.</summary>
+/// <summary>
+/// The sign-in providers this instance has keys for, as buttons; read from the API when the page opens.
+/// </summary>
 public partial class ProviderButtons
 {
     private IReadOnlyList<ProviderInfo> _providers = [];
@@ -37,10 +38,10 @@ public partial class ProviderButtons
     private string LinkFor(string provider) =>
         $"account/external/{Uri.EscapeDataString(provider)}?returnUrl={Uri.EscapeDataString(SafeReturn.Of(ReturnUrl))}";
 
-    /// <summary>
-    /// The button's classes (FX67): the brand's own look, which its guidelines fix, or the site's plain button for a
-    /// provider we have no look for.
-    /// </summary>
-    private static string Look(ProviderBrand? brand) =>
-        brand is { } known ? $"provider-button is-{known.Wire()}" : "account-button is-plain";
+    /// <summary>Each provider as a way in: its brand, if we have a look for it, its words and its route.</summary>
+    private IReadOnlyList<SignInChoice> Choices =>
+    [
+        .. _providers.Select(provider => new SignInChoice(ProviderBrands.Of(provider.Name),
+            string.Format(Text.SignInWith, provider.Label), LinkFor(provider.Name)))
+    ];
 }

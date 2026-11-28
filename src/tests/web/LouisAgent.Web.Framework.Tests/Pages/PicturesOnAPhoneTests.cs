@@ -1,5 +1,5 @@
 using LouisAgent.Diagrams.Engine.Svg.Fits;
-using LouisAgent.Web.Components.Graphs;
+using LouisAgent.Web.Controls.Graphs;
 using LouisAgent.Web.Docs;
 using LouisAgent.Web.Framework.Pages;
 using LouisAgent.Web.Framework.Pages.Build;

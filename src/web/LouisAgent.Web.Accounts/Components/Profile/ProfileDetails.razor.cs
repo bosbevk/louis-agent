@@ -21,6 +21,11 @@ public partial class ProfileDetails
     [Parameter, EditorRequired]
     public AccountInfo Me { get; set; } = null!;
 
+    /// <summary>The email and whether it's confirmed, as one quiet line over the form.</summary>
+    private string EmailLine =>
+        $"{Me.Email} · {(Me.EmailConfirmed ? Text.EmailConfirmedYes : Text.EmailConfirmedNo)}";
+
+    /// <summary>Starts the name's box at the name the account has.</summary>
     protected override void OnParametersSet() => _name = Me.DisplayName ?? "";
 
     /// <summary>Sends the name; the API answers the whole account, which the state takes.</summary>

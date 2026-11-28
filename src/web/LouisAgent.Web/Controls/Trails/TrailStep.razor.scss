@@ -1,0 +1,13 @@
+@use "web/tools/surface";
+
+/* One step: its sign in the state's colour, its name in bold, what it was given in the code face, cut short. A step
+   holding handed-on work starts at its top, its body a soft panel in a column. */
+.trail-step { display: flex; align-items: baseline; gap: 6px; font-size: 12.5px; min-width: 0; animation: rise .3s var(--web-ease) both; }
+.trail-step.has-body { align-items: flex-start; }
+.trail-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; padding: 6px 8px; border-radius: 10px; @include surface.panel(var(--bs-success-bg-subtle, rgba(var(--bs-black-rgb), .04))); }
+.trail-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px; min-width: 0; }
+.trail-mark { font-weight: 700; color: var(--bs-success-text-emphasis); width: 12px; flex: none; }
+.trail-step.is-waiting, .trail-step.is-waiting .trail-mark { color: var(--bs-primary-text-emphasis); }
+.trail-step.is-failed .trail-mark { color: var(--bs-danger); }
+.trail-name { font-weight: 600; color: var(--bs-emphasis-color); flex: none; }
+.trail-detail { font-family: var(--bs-font-monospace); font-size: 11px; color: var(--bs-tertiary-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }

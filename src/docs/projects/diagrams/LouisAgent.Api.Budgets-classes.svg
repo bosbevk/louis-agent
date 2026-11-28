@@ -1,0 +1,380 @@
+<svg viewBox="-24 -24 1625 1265" width="1625" height="1265" role="img" aria-label="LouisAgent.Api.Budgets: the classes" xmlns="http://www.w3.org/2000/svg">
+  <title>LouisAgent.Api.Budgets: the classes</title>
+  <style>svg {
+  --ground: #ffffff; --line: #d9dce0; --text: #15171a; --quiet: #5f656d; --chip: #eceef1; --accent: #3b6fc4; --blue-fill: #e3ecfa; --blue-line: #3b78e7; --blue-ink: #1d4ea6; --green-fill: #e2f3e7; --green-line: #2fa354; --green-ink: #17703a; --violet-fill: #e2dfff; --violet-line: #6b4dff; --violet-ink: #3a22c4; --teal-fill: #def2ef; --teal-line: #22a596; --teal-ink: #116f64; --red-fill: #f9e1e6; --red-line: #e2456c; --red-ink: #a51d42; --amber-fill: #fbeedd; --amber-line: #ef9a2d; --amber-ink: #a35d0c;
+  --mono: var(--bs-font-monospace, "Geist Mono", ui-monospace, Menlo, Consolas, monospace);
+}
+@media (prefers-color-scheme: dark) {
+  svg { --ground: #070708; --line: #2c2f35; --text: #e6e8eb; --quiet: #9aa0a8; --chip: #15171a; --accent: #7fa8e8; --blue-fill: #15213a; --blue-line: #6b9cf0; --blue-ink: #b9d0fa; --green-fill: #13281b; --green-line: #4cc173; --green-ink: #b6ebc6; --violet-fill: #110a40; --violet-line: #9282ff; --violet-ink: #e2dfff; --teal-fill: #0f2a27; --teal-line: #3cc4b3; --teal-ink: #b3ece4; --red-fill: #2e141c; --red-line: #ef6f8f; --red-ink: #f8c2d0; --amber-fill: #2c2010; --amber-line: #f2ad52; --amber-ink: #f8dcb4; }
+}
+[data-style="dark"] svg { --ground: #070708; --line: #2c2f35; --text: #e6e8eb; --quiet: #9aa0a8; --chip: #15171a; --accent: #7fa8e8; --blue-fill: #15213a; --blue-line: #6b9cf0; --blue-ink: #b9d0fa; --green-fill: #13281b; --green-line: #4cc173; --green-ink: #b6ebc6; --violet-fill: #110a40; --violet-line: #9282ff; --violet-ink: #e2dfff; --teal-fill: #0f2a27; --teal-line: #3cc4b3; --teal-ink: #b3ece4; --red-fill: #2e141c; --red-line: #ef6f8f; --red-ink: #f8c2d0; --amber-fill: #2c2010; --amber-line: #f2ad52; --amber-ink: #f8dcb4; }
+[data-style="light"] svg { --ground: #ffffff; --line: #d9dce0; --text: #15171a; --quiet: #5f656d; --chip: #eceef1; --accent: #3b6fc4; --blue-fill: #e3ecfa; --blue-line: #3b78e7; --blue-ink: #1d4ea6; --green-fill: #e2f3e7; --green-line: #2fa354; --green-ink: #17703a; --violet-fill: #e2dfff; --violet-line: #6b4dff; --violet-ink: #3a22c4; --teal-fill: #def2ef; --teal-line: #22a596; --teal-ink: #116f64; --red-fill: #f9e1e6; --red-line: #e2456c; --red-ink: #a51d42; --amber-fill: #fbeedd; --amber-line: #ef9a2d; --amber-ink: #a35d0c; }
+.ground { fill: var(--ground); }
+.arrow { fill: var(--quiet); }
+.caption {
+  fill: var(--quiet); font: 600 10.5px var(--mono); letter-spacing: 1.4px; text-transform: uppercase;
+}
+.arrow.tone-blue { fill: var(--blue-line); }
+.arrow.tone-green { fill: var(--green-line); }
+.arrow.tone-violet { fill: var(--violet-line); }
+.arrow.tone-teal { fill: var(--teal-line); }
+.arrow.tone-red { fill: var(--red-line); }
+.arrow.tone-amber { fill: var(--amber-line); }
+svg {
+  --sans: var(--bs-font-sans-serif, "Geist", system-ui, -apple-system, "Segoe UI", sans-serif);
+}
+.notebar { fill: var(--chip); stroke: var(--line); stroke-width: 1; }
+.note-icon {
+  fill: none; stroke: var(--accent); stroke-width: 2;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.notes { fill: var(--quiet); font: 400 12px var(--sans); }
+.note-head { fill: var(--text); font-weight: 700; }
+</style>
+  <style>
+svg {
+  --pic-body: rgba(27, 42, 74, .065); --pic-hair: rgba(27, 42, 74, .2); --pic-march: rgba(255, 255, 255, .95);
+  --pic-sans: var(--bs-font-sans-serif, "Geist", system-ui, -apple-system, "Segoe UI", sans-serif);
+}
+@media (prefers-color-scheme: dark) {
+  svg { --pic-body: rgba(255, 255, 255, .045); --pic-hair: rgba(255, 255, 255, .1); --pic-march: rgba(255, 255, 255, .75); }
+}
+[data-style="dark"] svg { --pic-body: rgba(255, 255, 255, .045); --pic-hair: rgba(255, 255, 255, .1); --pic-march: rgba(255, 255, 255, .75); }
+[data-style="light"] svg { --pic-body: rgba(27, 42, 74, .065); --pic-hair: rgba(27, 42, 74, .2); --pic-march: rgba(255, 255, 255, .95); }
+.pic-edge { stroke: var(--quiet); }
+.pic-tint { fill: var(--chip); }
+.pic-fill { fill: var(--quiet); }
+.pic-ink { fill: var(--text); }
+.pic-edge.tone-blue { stroke: var(--blue-line); }
+.pic-tint.tone-blue { fill: var(--blue-fill); }
+.pic-fill.tone-blue { fill: var(--blue-line); }
+.pic-ink.tone-blue { fill: var(--blue-ink); }
+.pic-edge.tone-green { stroke: var(--green-line); }
+.pic-tint.tone-green { fill: var(--green-fill); }
+.pic-fill.tone-green { fill: var(--green-line); }
+.pic-ink.tone-green { fill: var(--green-ink); }
+.pic-edge.tone-violet { stroke: var(--violet-line); }
+.pic-tint.tone-violet { fill: var(--violet-fill); }
+.pic-fill.tone-violet { fill: var(--violet-line); }
+.pic-ink.tone-violet { fill: var(--violet-ink); }
+.pic-edge.tone-teal { stroke: var(--teal-line); }
+.pic-tint.tone-teal { fill: var(--teal-fill); }
+.pic-fill.tone-teal { fill: var(--teal-line); }
+.pic-ink.tone-teal { fill: var(--teal-ink); }
+.pic-edge.tone-red { stroke: var(--red-line); }
+.pic-tint.tone-red { fill: var(--red-fill); }
+.pic-fill.tone-red { fill: var(--red-line); }
+.pic-ink.tone-red { fill: var(--red-ink); }
+.pic-edge.tone-amber { stroke: var(--amber-line); }
+.pic-tint.tone-amber { fill: var(--amber-fill); }
+.pic-fill.tone-amber { fill: var(--amber-line); }
+.pic-ink.tone-amber { fill: var(--amber-ink); }
+.pic-panel { fill: var(--pic-body); stroke: var(--pic-hair); stroke-width: 1; }
+.pic-group {
+  fill: var(--quiet); font: 600 10px var(--mono); letter-spacing: 1.4px; text-transform: uppercase;
+}
+.pic-name { fill: var(--text); font: 700 14px var(--pic-sans); letter-spacing: -.1px; }
+.pic-note { fill: var(--quiet); font: 11.5px var(--pic-sans); }
+.pic-means { fill: var(--text); font: 12px var(--pic-sans); }
+.pic-text { fill: var(--quiet); font: 12px var(--pic-sans); }
+.pic-word { fill: var(--quiet); font: 500 10px var(--mono); }
+.pic-pill { fill: var(--ground); stroke-width: 1; stroke-opacity: .6; }
+.pic-pill-word { font: 500 10px var(--mono); }
+.pic-badge-icon {
+  fill: none; stroke: var(--ground); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
+.pic-port { fill: var(--ground); stroke-width: 1.25; }
+.pic-line { fill: none; stroke-width: 2; stroke-linecap: round; }
+.pic-line.reads { stroke-dasharray: 3 5; }
+.pic-march {
+  fill: none; stroke: var(--pic-march); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1 13;
+  animation: pic-march 1.1s linear infinite;
+}
+@keyframes pic-march { to { stroke-dashoffset: -14; } }
+@media (prefers-reduced-motion: reduce) {
+  .pic-march { display: none; }
+}
+svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top: .06; --mrq-sheet-end: .035; --mrq-hair: rgba(27, 42, 74, .18); }
+@media (prefers-color-scheme: dark) {
+  svg { --mrq-glow: .34; --mrq-glow-far: .1; --mrq-sheet: #ffffff; --mrq-sheet-top: .07; --mrq-sheet-end: .02; --mrq-hair: rgba(255, 255, 255, .1); }
+}
+[data-style="dark"] svg { --mrq-glow: .34; --mrq-glow-far: .1; --mrq-sheet: #ffffff; --mrq-sheet-top: .07; --mrq-sheet-end: .02; --mrq-hair: rgba(255, 255, 255, .1); }
+[data-style="light"] svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top: .06; --mrq-sheet-end: .035; --mrq-hair: rgba(27, 42, 74, .18); }
+.mrq-title { fill: var(--text); font: 600 13px var(--pic-sans); }
+.mrq-light { fill: url(#mrq-light); }
+.mrq-light-0 { stop-color: var(--violet-line); stop-opacity: var(--mrq-glow); }
+.mrq-light-1 { stop-color: var(--blue-line); stop-opacity: var(--mrq-glow-far); }
+.mrq-light-2 { stop-color: var(--blue-line); stop-opacity: 0; }
+.mrq-glass { fill: url(#mrq-glass); stroke: var(--mrq-hair); stroke-width: 1; }
+.mrq-glass-0 { stop-color: var(--mrq-sheet); stop-opacity: var(--mrq-sheet-top); }
+.mrq-glass-1 { stop-color: var(--mrq-sheet); stop-opacity: var(--mrq-sheet-end); }
+.mrq-edge { fill: url(#mrq-edge); }
+.mrq-edge-0 { stop-color: var(--violet-line); stop-opacity: 0; }
+.mrq-edge-1 { stop-color: var(--violet-line); }
+.mrq-edge-2 { stop-color: var(--violet-line); stop-opacity: 0; }
+.mrq-rule { fill: url(#mrq-edge); opacity: .7; }
+.mrq-pill { fill: none; stroke: var(--violet-line); stroke-width: 1; stroke-opacity: .6; }
+.mrq-code { fill: var(--violet-ink); font: 11px var(--mono); }
+.mrq-node { fill: var(--ground); stroke: var(--violet-line); stroke-width: 1.5; }
+.cls-cover { fill: var(--ground); }
+.cls-group { fill: none; stroke: var(--mrq-hair); stroke-width: 1; }
+.cls-badge { fill: var(--quiet); }
+.cls-badge.tone-blue { fill: var(--blue-line); }
+.cls-badge.tone-green { fill: var(--green-line); }
+.cls-badge.tone-violet { fill: var(--violet-line); }
+.cls-badge.tone-teal { fill: var(--teal-line); }
+.cls-badge.tone-red { fill: var(--red-line); }
+.cls-badge.tone-amber { fill: var(--amber-line); }
+.cls-mark { fill: var(--ground); font: 700 13px var(--mono); }
+.cls-divide { fill: none; stroke: var(--mrq-hair); stroke-width: 1; }
+.cls-member { fill: var(--text); fill-opacity: .82; font: 11px var(--mono); }
+.cls-line { fill: none; stroke-linecap: round; }
+.cls-line.holds { stroke: var(--violet-line); stroke-width: 2; }
+.cls-line.inherits { stroke: var(--violet-line); stroke-width: 2; }
+.cls-line.implements { stroke: var(--violet-line); stroke-width: 1.8; stroke-dasharray: 6 5; }
+.cls-line.creates { stroke: var(--blue-line); stroke-width: 1.6; stroke-dasharray: 2 5; }
+.cls-line.uses {
+  stroke: var(--quiet); stroke-opacity: .75; stroke-width: 1.3; stroke-dasharray: 3 6;
+}
+.cls-chip.holds { stroke: var(--violet-line); }
+.cls-chip.inherits { stroke: var(--violet-line); }
+.cls-chip.implements { stroke: var(--violet-line); }
+.cls-chip.creates { stroke: var(--blue-line); }
+.cls-chip.uses { stroke: var(--quiet); }
+.cls-word { fill: var(--text); }
+.cls-word.quiet { fill: var(--quiet); }
+.end-triangle { fill: var(--ground); stroke: var(--quiet); stroke-width: 1.6; stroke-linejoin: round; }
+.end-triangle.tone-blue { stroke: var(--blue-line); }
+.end-triangle.tone-green { stroke: var(--green-line); }
+.end-triangle.tone-violet { stroke: var(--violet-line); }
+.end-triangle.tone-teal { stroke: var(--teal-line); }
+.end-triangle.tone-red { stroke: var(--red-line); }
+.end-triangle.tone-amber { stroke: var(--amber-line); }
+.end-diamond { fill: var(--quiet); }
+.end-diamond.tone-blue { fill: var(--blue-line); }
+.end-diamond.tone-green { fill: var(--green-line); }
+.end-diamond.tone-violet { fill: var(--violet-line); }
+.end-diamond.tone-teal { fill: var(--teal-line); }
+.end-diamond.tone-red { fill: var(--red-line); }
+.end-diamond.tone-amber { fill: var(--amber-line); }
+.end-open {
+  fill: none; stroke: var(--quiet); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round;
+}
+.end-open.tone-blue { stroke: var(--blue-line); }
+.end-open.tone-green { stroke: var(--green-line); }
+.end-open.tone-violet { stroke: var(--violet-line); }
+.end-open.tone-teal { stroke: var(--teal-line); }
+.end-open.tone-red { stroke: var(--red-line); }
+.end-open.tone-amber { stroke: var(--amber-line); }
+.cls-key-mark { fill: none; stroke: var(--quiet); stroke-width: 1; stroke-opacity: .6; }
+.cls-key-letter { fill: var(--text); font: 700 11px var(--mono); }.pic-name { fill: var(--text); font: 650 15px var(--pic-sans); letter-spacing: -.035em; }
+.pic-mark { fill: #6b4dff; font-size: 1.41em; }
+</style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path class="arrow" d="M 0 0 L 10 5 L 0 10 z" />
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path class="arrow tone-blue" d="M 0 0 L 10 5 L 0 10 z" />
+    </marker>
+    <marker id="arrow-violet" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path class="arrow tone-violet" d="M 0 0 L 10 5 L 0 10 z" />
+    </marker>
+    <marker id="open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path class="end-open" d="M 1 1 L 9 5 L 1 9" />
+    </marker>
+    <marker id="triangle-violet" viewBox="0 0 14 12" refX="13" refY="6" markerWidth="14" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path class="end-triangle tone-violet" d="M 1 1 L 13 6 L 1 11 z" />
+    </marker>
+    <marker id="diamond-violet" viewBox="0 0 14 10" refX="14" refY="5" markerWidth="14" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path class="end-diamond tone-violet" d="M 0 5 L 7 1 L 14 5 L 7 9 z" />
+    </marker>
+    <radialGradient id="mrq-light">
+      <stop class="mrq-light-0" offset="0" />
+      <stop class="mrq-light-1" offset="0.5" />
+      <stop class="mrq-light-2" offset="1" />
+    </radialGradient>
+    <linearGradient id="mrq-edge" x1="0" y1="0" x2="1" y2="0">
+      <stop class="mrq-edge-0" offset="0" />
+      <stop class="mrq-edge-1" offset="0.5" />
+      <stop class="mrq-edge-2" offset="1" />
+    </linearGradient>
+    <linearGradient id="mrq-glass" x1="0" y1="0" x2="0" y2="1">
+      <stop class="mrq-glass-0" offset="0" />
+      <stop class="mrq-glass-1" offset="1" />
+    </linearGradient>
+  </defs>
+  <rect class="ground" x="-24" y="-24" width="1625" height="1265" rx="14" />
+  <g class="drawing" transform="translate(0 0)">
+    <path class="mrq-light" d="M-24 74a812.5 190 0 1 0 1625 0a812.5 190 0 1 0 -1625 0Z" />
+    <text class="mrq-title" x="16" y="14" text-anchor="start">LouisAgent.Api.Budgets: the classes</text>
+    <text class="pic-group" x="1561" y="14" text-anchor="end">Class diagram</text>
+    <rect class="mrq-rule" x="0" y="26" width="1577" height="1" rx="0" />
+    <g class="cls-drawing" transform="translate(0 44)">
+      <path class="cls-line uses" d="M764 96L812 96Q836 96 836 120L836 468Q836 480 848 480L860 480" marker-end="url(#open)" />
+      <path class="cls-line uses" d="M764 96L860 96" marker-end="url(#open)" />
+      <path class="cls-line uses" d="M1168 96L1248 96" marker-end="url(#open)" />
+      <path class="cls-line creates" d="M343 306L415 306Q439 306 439 282L439 108Q439 96 451 96L463 96" marker-end="url(#arrow-blue)" />
+      <path class="pic-march" d="M343 306L415 306Q439 306 439 282L439 108Q439 96 451 96L463 96" />
+      <path class="cls-line creates" d="M343 306L415 306Q439 306 439 330L439 486Q439 498 451 498L463 498L764 498L860 498" marker-end="url(#arrow-blue)" />
+      <path class="pic-march" d="M343 306L415 306Q439 306 439 330L439 486Q439 498 451 498L463 498L764 498L860 498" />
+      <path class="cls-line creates" d="M764 936L812 936Q836 936 836 912L836 747Q836 735 848 735L860 735L1168 735L1248 735" marker-end="url(#arrow-blue)" />
+      <path class="pic-march" d="M764 936L812 936Q836 936 836 912L836 747Q836 735 848 735L860 735L1168 735L1248 735" />
+      <path class="cls-line implements" d="M343 516L463 516L764 516L860 516" marker-end="url(#triangle-violet)" />
+      <path class="cls-line implements" d="M343 726L415 726Q439 726 439 702L439 546Q439 534 451 534L463 534L764 534L860 534" marker-end="url(#triangle-violet)" />
+      <path class="cls-line holds" d="M343 726L415 726Q439 726 439 750L439 924Q439 936 451 936L463 936" marker-start="url(#diamond-violet)" marker-end="url(#arrow-violet)" />
+      <path class="pic-march" d="M343 726L415 726Q439 726 439 750L439 924Q439 936 451 936L463 936" />
+      <path class="cls-line holds" d="M1168 516L1200 516Q1224 516 1224 540L1224 705Q1224 717 1236 717L1248 717" marker-start="url(#diamond-violet)" marker-end="url(#arrow-violet)" />
+      <path class="pic-march" d="M1168 516L1200 516Q1224 516 1224 540L1224 705Q1224 717 1236 717L1248 717" />
+      <rect class="pic-pill cls-chip creates" x="362.5" y="297" width="57" height="18" rx="9" />
+      <text class="pic-pill-word cls-word" x="391" y="309" text-anchor="middle">creates</text>
+      <rect class="pic-pill cls-chip uses" x="782" y="87" width="36" height="18" rx="9" />
+      <text class="pic-pill-word cls-word quiet" x="800" y="99" text-anchor="middle">uses</text>
+      <rect class="pic-pill cls-chip implements" x="352" y="507" width="78" height="18" rx="9" />
+      <text class="pic-pill-word cls-word" x="391" y="519" text-anchor="middle">implements</text>
+      <rect class="pic-pill cls-chip holds" x="369.5" y="717" width="43" height="18" rx="9" />
+      <text class="pic-pill-word cls-word" x="391" y="729" text-anchor="middle">holds</text>
+      <rect class="pic-pill cls-chip creates" x="771.5" y="927" width="57" height="18" rx="9" />
+      <text class="pic-pill-word cls-word" x="800" y="939" text-anchor="middle">creates</text>
+      <rect class="pic-pill cls-chip uses" x="1178" y="87" width="36" height="18" rx="9" />
+      <text class="pic-pill-word cls-word quiet" x="1196" y="99" text-anchor="middle">uses</text>
+      <rect class="pic-pill cls-chip holds" x="1186" y="507" width="43" height="18" rx="9" />
+      <text class="pic-pill-word cls-word" x="1207.5" y="519" text-anchor="middle">holds</text>
+      <rect class="cls-cover" x="0" y="251" width="343" height="110" rx="14" />
+      <rect class="mrq-glass" x="0" y="251" width="343" height="110" rx="14" />
+      <rect class="cls-badge tone-green" x="14" y="269" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="28" y="287.5" text-anchor="middle">S</text>
+      <text class="pic-name" x="52" y="279" text-anchor="start">BudgetsStartup</text>
+      <text class="pic-note" x="52" y="295" text-anchor="start">static</text>
+      <path class="cls-divide" d="M14 315H329" />
+      <text class="cls-member" x="14" y="333" text-anchor="start">AddLouisAgentBudgets(builder, host)</text>
+      <text class="cls-member" x="14" y="347" text-anchor="start">MapLouisAgentBudgets(v1, adminKey)</text>
+      <rect class="cls-cover" x="0" y="468" width="343" height="96" rx="14" />
+      <rect class="mrq-glass" x="0" y="468" width="343" height="96" rx="14" />
+      <rect class="cls-badge tone-green" x="14" y="486" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="28" y="504.5" text-anchor="middle">C</text>
+      <text class="pic-name" x="52" y="496" text-anchor="start">InMemoryBudgetStore</text>
+      <text class="pic-note" x="52" y="512" text-anchor="start">class</text>
+      <path class="cls-divide" d="M14 532H329" />
+      <text class="cls-member" x="14" y="550" text-anchor="start">ConcurrentDictionary&lt;string, Budget&gt; _budgets</text>
+      <rect class="cls-cover" x="0" y="678" width="343" height="96" rx="14" />
+      <rect class="mrq-glass" x="0" y="678" width="343" height="96" rx="14" />
+      <rect class="cls-badge tone-green" x="14" y="696" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="28" y="714.5" text-anchor="middle">C</text>
+      <text class="pic-name" x="52" y="706" text-anchor="start">MongoBudgetStore</text>
+      <text class="pic-note" x="52" y="722" text-anchor="start">class</text>
+      <path class="cls-divide" d="M14 742H329" />
+      <text class="cls-member" x="14" y="760" text-anchor="start">IMongoCollection&lt;BudgetDocument&gt; _budgets</text>
+      <rect class="cls-cover" x="463" y="34" width="301" height="124" rx="14" />
+      <rect class="mrq-glass" x="463" y="34" width="301" height="124" rx="14" />
+      <rect class="cls-badge tone-green" x="477" y="52" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="491" y="70.5" text-anchor="middle">C</text>
+      <text class="pic-name" x="515" y="62" text-anchor="start">BudgetHandlers</text>
+      <text class="pic-note" x="515" y="78" text-anchor="start">class</text>
+      <path class="cls-divide" d="M477 98H750" />
+      <text class="cls-member" x="477" y="116" text-anchor="start">ListAsync()</text>
+      <text class="cls-member" x="477" y="130" text-anchor="start">PutAsync(id, body)</text>
+      <text class="cls-member" x="477" y="144" text-anchor="start">DeleteAsync(id)</text>
+      <rect class="cls-cover" x="463" y="860" width="301" height="152" rx="14" />
+      <rect class="mrq-glass" x="463" y="860" width="301" height="152" rx="14" />
+      <rect class="mrq-edge" x="487" y="859.5" width="253" height="1.6" rx="0" />
+      <rect class="cls-badge tone-teal" x="477" y="878" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="491" y="896.5" text-anchor="middle">R</text>
+      <text class="pic-name" x="515" y="888" text-anchor="start">BudgetDocument</text>
+      <text class="pic-note" x="515" y="904" text-anchor="start">record</text>
+      <path class="cls-divide" d="M477 924H750" />
+      <text class="cls-member" x="477" y="942" text-anchor="start">string Id, For, Scope, Action</text>
+      <text class="cls-member" x="477" y="956" text-anchor="start">decimal LimitUsd</text>
+      <text class="cls-member" x="477" y="970" text-anchor="start">List&lt;decimal&gt; WarnAt</text>
+      <text class="cls-member" x="477" y="984" text-anchor="start">static BudgetDocument Of(Budget budget)</text>
+      <text class="cls-member" x="477" y="998" text-anchor="start">Budget ToBudget()</text>
+      <rect class="cls-cover" x="860" y="41" width="308" height="110" rx="14" />
+      <rect class="mrq-glass" x="860" y="41" width="308" height="110" rx="14" />
+      <rect class="cls-badge tone-green" x="874" y="59" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="888" y="77.5" text-anchor="middle">S</text>
+      <text class="pic-name" x="912" y="69" text-anchor="start">BudgetUse</text>
+      <text class="pic-note" x="912" y="85" text-anchor="start">static</text>
+      <path class="cls-divide" d="M874 105H1154" />
+      <text class="cls-member" x="874" y="123" text-anchor="start">static BudgetUseReply Of(DateOnly today,</text>
+      <text class="cls-member" x="874" y="137" text-anchor="start">  IReadOnlyList&lt;UsageRecord&gt; ledger)</text>
+      <rect class="cls-cover" x="860" y="454" width="308" height="124" rx="14" />
+      <rect class="mrq-glass" x="860" y="454" width="308" height="124" rx="14" />
+      <rect class="mrq-edge" x="884" y="453.5" width="260" height="1.6" rx="0" />
+      <rect class="cls-badge tone-teal" x="874" y="472" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="888" y="490.5" text-anchor="middle">I</text>
+      <text class="pic-name" x="912" y="482" text-anchor="start">IBudgetStore</text>
+      <text class="pic-note" x="912" y="498" text-anchor="start">interface</text>
+      <path class="cls-divide" d="M874 518H1154" />
+      <text class="cls-member" x="874" y="536" text-anchor="start">Task&lt;IReadOnlyList&lt;Budget&gt;&gt; ListAsync()</text>
+      <text class="cls-member" x="874" y="550" text-anchor="start">Task SaveAsync(Budget budget)</text>
+      <text class="cls-member" x="874" y="564" text-anchor="start">Task DeleteAsync(string id)</text>
+      <rect class="cls-cover" x="1248" y="34" width="329" height="124" rx="14" />
+      <rect class="mrq-glass" x="1248" y="34" width="329" height="124" rx="14" />
+      <rect class="mrq-edge" x="1272" y="33.5" width="281" height="1.6" rx="0" />
+      <rect class="cls-badge tone-teal" x="1262" y="52" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="1276" y="70.5" text-anchor="middle">R</text>
+      <text class="pic-name" x="1300" y="62" text-anchor="start">UsagePeriod</text>
+      <text class="pic-note" x="1300" y="78" text-anchor="start">record, LouisAgent.Core</text>
+      <path class="cls-divide" d="M1262 98H1563" />
+      <text class="cls-member" x="1262" y="116" text-anchor="start">static UsagePeriod DayOf(DateOnly day)</text>
+      <text class="cls-member" x="1262" y="130" text-anchor="start">static UsagePeriod MonthOf(DateOnly day)</text>
+      <text class="cls-member" x="1262" y="144" text-anchor="start">bool Holds(DateTimeOffset at)</text>
+      <rect class="cls-cover" x="1248" y="630" width="329" height="192" rx="14" />
+      <rect class="mrq-glass" x="1248" y="630" width="329" height="192" rx="14" />
+      <rect class="mrq-edge" x="1272" y="629.5" width="281" height="1.6" rx="0" />
+      <rect class="cls-badge tone-teal" x="1262" y="654" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="1276" y="672.5" text-anchor="middle">R</text>
+      <text class="pic-name" x="1300" y="658" text-anchor="start">Budget</text>
+      <text class="pic-note" x="1300" y="674" text-anchor="start">record,</text>
+      <text class="pic-note" x="1300" y="686" text-anchor="start">LouisAgent.Api.Contracts</text>
+      <path class="cls-divide" d="M1262 706H1563" />
+      <text class="cls-member" x="1262" y="724" text-anchor="start">string Id</text>
+      <text class="cls-member" x="1262" y="738" text-anchor="start">BudgetFor For</text>
+      <text class="cls-member" x="1262" y="752" text-anchor="start">BudgetScope Scope</text>
+      <text class="cls-member" x="1262" y="766" text-anchor="start">decimal LimitUsd</text>
+      <text class="cls-member" x="1262" y="780" text-anchor="start">IReadOnlyList&lt;decimal&gt; WarnAt</text>
+      <text class="cls-member" x="1262" y="794" text-anchor="start">BudgetAction Action</text>
+      <text class="cls-member" x="1262" y="808" text-anchor="start">IReadOnlyList&lt;BudgetProblem&gt; FindProblems()</text>
+    </g>
+    <g class="cls-legend" transform="translate(0 1102)">
+      <rect class="mrq-rule" x="0" y="0" width="1577" height="1" rx="0" />
+      <text class="pic-group" x="0" y="22" text-anchor="start">How to read it</text>
+      <rect class="cls-badge tone-green" x="0" y="39" width="18" height="18" rx="6" />
+      <text class="pic-means" x="28" y="52.5" text-anchor="start">this project</text>
+      <rect class="cls-badge tone-teal" x="137.2" y="39" width="18" height="18" rx="6" />
+      <text class="pic-means" x="165.2" y="52.5" text-anchor="start">contracts and state</text>
+      <rect class="cls-key-mark" x="320.6" y="38" width="20" height="20" rx="6" />
+      <text class="cls-key-letter" x="330.6" y="52" text-anchor="middle">I</text>
+      <text class="pic-means" x="350.6" y="52.5" text-anchor="start">an interface</text>
+      <rect class="cls-key-mark" x="459.8" y="38" width="20" height="20" rx="6" />
+      <text class="cls-key-letter" x="469.8" y="52" text-anchor="middle">R</text>
+      <text class="pic-means" x="489.8" y="52.5" text-anchor="start">a record</text>
+      <rect class="cls-key-mark" x="572.6" y="38" width="20" height="20" rx="6" />
+      <text class="cls-key-letter" x="582.6" y="52" text-anchor="middle">S</text>
+      <text class="pic-means" x="602.6" y="52.5" text-anchor="start">static</text>
+      <rect class="cls-key-mark" x="672.2" y="38" width="20" height="20" rx="6" />
+      <text class="cls-key-letter" x="682.2" y="52" text-anchor="middle">C</text>
+      <text class="pic-means" x="702.2" y="52.5" text-anchor="start">a class</text>
+      <path class="cls-line holds" d="M778.4 48H828.4" marker-start="url(#diamond-violet)" marker-end="url(#arrow-violet)" />
+      <text class="pic-means" x="838.4" y="52.5" text-anchor="start">holds</text>
+      <path class="cls-line implements" d="M901.4 48H951.4" marker-end="url(#triangle-violet)" />
+      <text class="pic-means" x="961.4" y="52.5" text-anchor="start">implements</text>
+      <path class="cls-line creates" d="M1057.4 48H1107.4" marker-end="url(#arrow-blue)" />
+      <text class="pic-means" x="1117.4" y="52.5" text-anchor="start">creates</text>
+      <path class="cls-line uses" d="M1193.6 48H1243.6" marker-end="url(#open)" />
+      <text class="pic-means" x="1253.6" y="52.5" text-anchor="start">uses</text>
+    </g>
+    <g class="pic-brand" transform="translate(0 0)">
+      <text class="pic-name" x="1561" y="1124" text-anchor="end" aria-label="louis-agent">l<tspan class="pic-mark" dy="1.5">•</tspan><tspan dy="-1.5">uis-agent</tspan></text>
+    </g>
+  </g>
+  <rect class="notebar" x="0" y="1180" width="1577" height="37" rx="8" />
+  <g class="note-icon" transform="translate(12 1190) scale(0.6667)">
+    <path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" />
+    <path d="M12 9h.01" />
+    <path d="M11 12h1v4h1" />
+  </g>
+  <text class="notes" x="38" y="1202">
+    <tspan class="note-rest">The store's seam, its two stores, the document MongoDB keeps a budget as, the budget from the API's contracts, and what was spent, by core's period.</tspan>
+  </text>
+</svg>

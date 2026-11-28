@@ -1,6 +1,8 @@
 using LouisAgent.Site.Resumes.Basics;
 using LouisAgent.Site.Resumes.Skills;
 using LouisAgent.Web.Components.Editing;
+using LouisAgent.Web.Controls.Actions;
+using LouisAgent.Web.Controls.Marks;
 using LouisAgent.Web.Components.Editing.Inline;
 using LouisAgent.Web.Paper;
 using Microsoft.AspNetCore.Components;
@@ -179,12 +181,34 @@ public partial class ResumeHero
 
     /// <summary>A profile's button: LinkedIn's and WhatsApp's in their own look, the rest outlined.</summary>
     /// <remarks>A switch on the network, one arm per look (ADR 0051).</remarks>
-    private static string ButtonOf(ResumeProfile profile) => profile.Network switch
+    private static ButtonKind KindOf(ResumeProfile profile) => profile.Network switch
     {
-        LinkedIn => "btn btn-linkedin",
-        WhatsApp => "btn btn-whatsapp",
-        _ => "btn btn-line"
+        LinkedIn => ButtonKind.LinkedIn,
+        WhatsApp => ButtonKind.WhatsApp,
+        _ => ButtonKind.Quiet
     };
+
+    /// <summary>A profile's mark before its words: LinkedIn's and WhatsApp's own, and none for the rest.</summary>
+    /// <remarks>A switch on the network, one arm per mark (ADR 0051).</remarks>
+    private static RenderFragment? MarkOf(ResumeProfile profile) => profile.Network switch
+    {
+        LinkedIn => builder =>
+        {
+            builder.OpenComponent<LinkedInMark>(0);
+            builder.CloseComponent();
+        }
+        ,
+        WhatsApp => builder =>
+        {
+            builder.OpenComponent<WhatsAppMark>(0);
+            builder.CloseComponent();
+        }
+        ,
+        _ => null
+    };
+
+    /// <summary>The address that writes to him.</summary>
+    private static string MailOf(string address) => $"mailto:{address}";
 
     /// <summary>
     /// A profile's words: his number on WhatsApp, as a person would look for it; else the network, with his name on

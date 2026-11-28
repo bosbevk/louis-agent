@@ -2,6 +2,7 @@ using LouisAgent.Accounts.Contracts;
 using LouisAgent.Web.Accounts.Client;
 using LouisAgent.Web.Accounts.Client.Errors;
 using LouisAgent.Web.Accounts.Text;
+using LouisAgent.Web.Controls.Forms;
 using Microsoft.AspNetCore.Components;
 
 namespace LouisAgent.Web.Accounts.Pages;
@@ -18,6 +19,9 @@ public partial class ResetPasswordPage
 
     [Inject] private AccountApi Api { get; set; } = null!;
     [Inject] private AccountText Text { get; set; } = null!;
+
+    /// <summary>The way back, under the form.</summary>
+    private IReadOnlyList<FormLink> BackToSignIn => AccountLinks.BackToSignIn(Text);
 
     /// <summary>The email the forgot page sent along, so it isn't typed twice.</summary>
     [Parameter, SupplyParameterFromQuery]

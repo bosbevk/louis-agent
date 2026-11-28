@@ -30,6 +30,10 @@ public partial class ChatSidebar : IAsyncDisposable
     [Parameter]
     public RenderFragment? Brand { get; set; }
 
+    /// <summary>A short line under the brand, such as what the site is; none for none.</summary>
+    [Parameter]
+    public string? Tagline { get; set; }
+
     /// <summary>What the logo says when you hover over it.</summary>
     [Parameter]
     public string? BrandTitle { get; set; }
@@ -58,7 +62,8 @@ public partial class ChatSidebar : IAsyncDisposable
     [Parameter] public EventCallback OnSearch { get; set; }
     [Parameter] public EventCallback<string> OnComingSoon { get; set; }
 
-    // Renaming: the session being renamed, where the field is, and its text (the page keeps them: the top bar renames too).
+    // Renaming: the session being renamed, where the field is, and its text (the page keeps them: the top bar renames
+    // too).
     [Parameter] public string? Renaming { get; set; }
     [Parameter] public bool RenameInHeader { get; set; }
     [Parameter] public string RenameDraft { get; set; } = "";

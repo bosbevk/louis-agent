@@ -2,7 +2,8 @@
 
 @* The chat's whole frame: the sidebar, the top bar, the chat (or a view of the site's), the message box and the work
    panel. The layout only: each piece is a component, a turn's life is the runner, the state and handlers are in
-   ChatShell.razor.cs, and what differs per site comes through the slots. *@
+   ChatShell.razor.cs, and what differs per site comes through the slots. Drawn with the framework's controls
+   (ADR 0125). *@
 
 <PageTitle>@(Runner.Chat?.Title ?? Title)</PageTitle>
 
@@ -17,45 +18,28 @@
                                                                    Unfinished="Features.Unfinished"/>;
 }
 
-<div class="app">
-    @* Below Bootstrap's lg breakpoint (992px) the sidebar is an offcanvas, opened from this bar. *@
-    <header class="topbar d-lg-none">
-        <button class="icon menu-button" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar"
-                aria-controls="sidebar" aria-label="@Text.OpenMenu">☰
-        </button>
-        <div class="brand">@Logo</div>
-        <button class="icon" type="button" @onclick="NewChat" aria-label="@Text.NewChat">＋</button>
-    </header>
-
-    <ChatSidebar Chats="Store.Chats" SessionId="@SessionId" OnNewChat="NewChat" OnSearch="() => _searchOpen = true"
-                 OnComingSoon="ComingSoonAsync"
-                 Renaming="@_renaming.SessionId" RenameInHeader="_renaming.InHeader" @bind-RenameDraft="_renaming.Draft"
-                 OnRenameKey="RenameKey" OnRenameBlur="FinishRename"
-                 OnFavourite="ToggleFavourite" OnRename="StartRename" OnArchive="ToggleArchive" OnDelete="DeleteChat"
-                 Location="@_preferences.Location" Locating="_preferences.Locating" OnSaveLocation="SaveLocation"
-                 OnLocate="UseMyLocation"
-                 Motion="_preferences.Motion" ReducedMotion="_preferences.ReducedMotion" OnSaveMotion="SaveMotion"
-                 ApiKeyDraft="@Store.ApiKeyDraft" OnSaveApiKey="SaveApiKey" ChatPath="@ChatPath"
-                 BrandTitle="@BrandTitle" Views="Views" Profile="Profile" Features="Features">
-        @* The look switch first (F151.3), which draws nothing where the site offers no theme, then the site's own. *@
-        <Settings>
-            <LookSwitch/>
-            @Settings
-        </Settings>
-        <Brand>
-            @Logo
-            @if (Tagline is not null)
-            {
-                <span class="tagline">@Tagline</span>
-            }
-        </Brand>
-    </ChatSidebar>
-
-    @* Drag to resize the sidebar; double-click to reset (the shell's module, ChatShell.razor.js). *@
-    <div class="resizer d-none d-lg-block" role="separator" aria-orientation="vertical"
-         title="@Text.ResizeSidebar"></div>
-
-    <main class="conversation">
+<AppShell MenuLabel="@Text.OpenMenu" NewLabel="@Text.NewChat" OnNew="NewChat" Logo="Logo"
+          ResizeTitle="@Text.ResizeSidebar" PanelId="work" PanelLabel="@Text.Work">
+    <Sidebar>
+        <ChatSidebar Chats="Store.Chats" SessionId="@SessionId" OnNewChat="NewChat" OnSearch="() => _searchOpen = true"
+                     OnComingSoon="ComingSoonAsync"
+                     Renaming="@_renaming.SessionId" RenameInHeader="_renaming.InHeader" @bind-RenameDraft="_renaming.Draft"
+                     OnRenameKey="RenameKey" OnRenameBlur="FinishRename"
+                     OnFavourite="ToggleFavourite" OnRename="StartRename" OnArchive="ToggleArchive" OnDelete="DeleteChat"
+                     Location="@_preferences.Location" Locating="_preferences.Locating" OnSaveLocation="SaveLocation"
+                     OnLocate="UseMyLocation"
+                     Motion="_preferences.Motion" ReducedMotion="_preferences.ReducedMotion" OnSaveMotion="SaveMotion"
+                     ApiKeyDraft="@Store.ApiKeyDraft" OnSaveApiKey="SaveApiKey" ChatPath="@ChatPath"
+                     BrandTitle="@BrandTitle" Brand="Logo" Tagline="@Tagline" Views="Views" Profile="Profile"
+                     Features="Features">
+            @* The look switch first (F151.3), which draws nothing where the site offers no theme, then the site's own. *@
+            <Settings>
+                <LookSwitch/>
+                @Settings
+            </Settings>
+        </ChatSidebar>
+    </Sidebar>
+    <ChildContent>
         <ChatHeader ViewTitle="@ViewTitle" Chat="Runner.Chat" Renaming="@_renaming.SessionId"
                     RenameInHeader="_renaming.InHeader" @bind-RenameDraft="_renaming.Draft"
                     OnRenameKey="RenameKey" OnRenameBlur="FinishRename" OnFavourite="ToggleFavourite"
@@ -65,8 +49,7 @@
                     Language="@_languages.Current" Languages="_languages.Available" OnChooseLanguage="ChooseLanguage"
                     Features="Features"/>
         @* Below lg the work panel slides in from this tab (the phone's top bar has the menu and New chat). *@
-        <button class="work-tab work-tab-open d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#work"
-                aria-controls="work" title="@Text.ShowWork">@Text.Work</button>
+        <PanelTab Text="@Text.Work" Title="@Text.ShowWork" Panel="work"/>
         @if (ViewContent is null && ChatIsEmpty)
         {
             @Background
@@ -76,9 +59,7 @@
             <Empty>
                 @if (Empty is null)
                 {
-                    <div class="empty">
-                        <div class="composer composer-centred">@MessageBox</div>
-                    </div>
+                    <ComposerDock Centred="true">@MessageBox</ComposerDock>
                 }
                 else
                 {
@@ -94,16 +75,15 @@
 
         @if (ViewContent is null && !ChatIsEmpty)
         {
-            <div class="composer">@MessageBox</div>
+            <ComposerDock>@MessageBox</ComposerDock>
         }
-    </main>
-
-    <ChatSearch @bind-Open="_searchOpen" Chats="Store.Chats" ChatPath="@ChatPath"/>
-
-    <Toast Text="@_toast"/>
-
-    <aside class="work offcanvas-xl offcanvas-end" id="work" tabindex="-1" aria-label="@Text.Work">
+    </ChildContent>
+    <Overlays>
+        <ChatSearch @bind-Open="_searchOpen" Chats="Store.Chats" ChatPath="@ChatPath"/>
+        <Toast Text="@_toast"/>
+    </Overlays>
+    <Panel>
         <WorkPanel Chat="Runner.Chat" Streaming="Runner.Streaming" Currency="Currency.Current"
                    EmptyImage="@EmptyWorkImage" Avatar="@WorkAvatar"/>
-    </aside>
-</div>
+    </Panel>
+</AppShell>

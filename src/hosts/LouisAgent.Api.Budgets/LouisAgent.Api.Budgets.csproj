@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- F7.1: the budget routes a site's API maps behind the admin key, the store that keeps the budgets, and what has
+       been spent, read from the ledger. A site that maps no budget routes runs none. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>LouisAgent.Api.Budgets</RootNamespace>
+    <!-- Not a package yet (ADR 0130), as the evals' routes aren't. -->
+    <IsPackable>false</IsPackable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- A library, so ASP.NET comes as a framework reference, as the API's does. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="LouisAgent.Api.Budgets.Tests" />
+    <!-- The store's contract, which each store's tests run. -->
+    <InternalsVisibleTo Include="LouisAgent.Api.Budgets.Testing" />
+    <InternalsVisibleTo Include="LouisAgent.Api.Budgets.IntegrationTests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The API's admin group and key, its session store's database, and its contracts, where a budget's records go. -->
+    <ProjectReference Include="..\LouisAgent.Api\LouisAgent.Api.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- This project's design doc, shown under docs/ in the IDE's solution explorer; nothing is built or copied. -->
+    <None Include="..\..\docs\projects\LouisAgent.Api.Budgets.md" Link="docs\LouisAgent.Api.Budgets.md" />
+  </ItemGroup>
+
+</Project>

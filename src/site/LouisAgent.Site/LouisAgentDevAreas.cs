@@ -1,12 +1,13 @@
 using LouisAgent.Choices;
 using LouisAgent.Identities.Guide;
 using LouisAgent.Site.Admin;
+using LouisAgent.Web.Budgets;
 using LouisAgent.Web.Evals;
 using LouisAgent.Site.Components.Showroom;
 using LouisAgent.Site.Layout;
 using LouisAgent.Web.Components.Areas;
 using LouisAgent.Web.Components.Areas.Focuses;
-using LouisAgent.Web.Components.Widget.Bar.Opening;
+using LouisAgent.Web.Controls.Widget.Bar.Opening;
 using LouisAgent.Web.Places;
 using LouisAgent.Web.Themes.Flat;
 using LouisAgent.Web.Themes.Glass;
@@ -36,7 +37,7 @@ public static class LouisAgentDevAreas
     public static void Name(SiteAreasBuilder areas) => areas.Showroom(SiteDemos.All).Focuses(Focuses)
         .Suggestions(GuideSuggestions).BarOpens(BarOpens.Hover)
         .Admin(typeof(AdminLayout)).Overview(count => count.Tool(LeadTool, "leads")).Add(ResumeArea.Area).Evals()
-        .Places(Home, typeof(App).Assembly).Glass().Flat();
+        .Budgets().Places(Home, typeof(App).Assembly).Glass().Flat();
 
     /// <summary>The word the landing's places sit under, as in <c>/home/welcome</c>.</summary>
     public const string Home = "home";

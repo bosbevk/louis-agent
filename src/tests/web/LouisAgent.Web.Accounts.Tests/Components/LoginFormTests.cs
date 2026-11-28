@@ -5,7 +5,9 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace LouisAgent.Web.Accounts.Tests.Components;
 
-/// <summary>The sign-in form sends the two fields, tells the page when it's in, and says why when it's refused.</summary>
+/// <summary>
+/// The sign-in form sends the two fields, tells the page when it's in, and says why when it's refused.
+/// </summary>
 public class LoginFormTests
 {
     [Test]
@@ -43,7 +45,7 @@ public class LoginFormTests
         cut.Find("input[type=email]").Change("ann@x.test");
         cut.Find("form").Submit();
 
-        cut.WaitForAssertion(() => Assert.That(cut.Find(".account-notice.is-error").TextContent,
+        cut.WaitForAssertion(() => Assert.That(cut.Find(".form-notice.is-error").TextContent,
             Does.Contain("Too many tries")));
     }
 
@@ -59,7 +61,7 @@ public class LoginFormTests
 
         cut.Find("form").Submit();
         cut.WaitForAssertion(() =>
-            Assert.That(cut.Find(".account-notice:not(.is-error)").TextContent, Does.Contain("authenticator app")));
+            Assert.That(cut.Find(".form-notice:not(.is-error)").TextContent, Does.Contain("authenticator app")));
         cut.Find("input[inputmode=numeric]").Change("123456");
         cut.Find("form").Submit();
 
@@ -67,7 +69,9 @@ public class LoginFormTests
         Assert.That(handler.Requests[1].Body, Does.Contain("\"twoFactorCode\":\"123456\""));
     }
 
-    /// <summary>The API with two-factor on: the password alone is 401 RequiresTwoFactor, with the code it's in.</summary>
+    /// <summary>
+    /// The API with two-factor on: the password alone is 401 RequiresTwoFactor, with the code it's in.
+    /// </summary>
     private static HttpResponseMessage SecondFactor(HttpRequestMessage request)
     {
         if (request.RequestUri!.AbsolutePath.EndsWith("/me", StringComparison.Ordinal))
@@ -86,7 +90,7 @@ public class LoginFormTests
 
         var cut = ctx.Render<LoginForm>();
 
-        Assert.That(cut.FindAll(".account-links a").Select(a => a.GetAttribute("href")),
+        Assert.That(cut.FindAll(".form-links a").Select(a => a.GetAttribute("href")),
             Is.EqualTo(new[] { "forgot-password", "register" }));
     }
 }

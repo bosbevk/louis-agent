@@ -1,0 +1,8 @@
+@* A row of a site's pages as buttons, the open one marked. *@
+<span class="menu-buttons @Class">
+    @foreach (var entry in Pages)
+    {
+        <button type="button" class="menu-button @CurrentClass(entry)" aria-current="@CurrentMark(entry)"
+                @onclick="() => OnGo.InvokeAsync(entry.Path)">@entry.Label</button>
+    }
+</span>

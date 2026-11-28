@@ -1,0 +1,9 @@
+@use "web/tools/surface";
+
+/* A chat in a column: the conversation takes the height the box leaves and scrolls; the line over the box at its
+   end; the box under a rule. */
+.chat-column { display: flex; flex-direction: column; }
+.chat-column ::deep .messages { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+.chat-column-aside { display: flex; justify-content: flex-end; padding: 4px 12px 0; }
+.chat-column-aside:empty { display: none; }
+.chat-column-composer { padding: 10px; @include surface.rule(top); }

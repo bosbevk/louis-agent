@@ -1,5 +1,5 @@
-using System.Globalization;
 using LouisAgent.Api.Contracts.Admin.Overview;
+using LouisAgent.Web.Controls.Figures;
 using Microsoft.AspNetCore.Components;
 
 namespace LouisAgent.Web.Components.Admin.Overview;
@@ -18,10 +18,6 @@ public partial class OverviewBars
     [Parameter, EditorRequired]
     public IReadOnlyList<OverviewBar> Bars { get; set; } = [];
 
-    /// <summary>A bar's length, as a share of the largest, written for the style.</summary>
-    private string ShareOf(OverviewBar bar)
-    {
-        int most = Bars.Count == 0 ? 1 : Math.Max(1, Bars.Max(other => other.Talks));
-        return (100m * bar.Talks / most).ToString("0", CultureInfo.InvariantCulture);
-    }
+    /// <summary>The bars as the framework's bar list draws them.</summary>
+    private IReadOnlyList<BarItem> Items => [.. Bars.Select(bar => new BarItem(bar.Name, bar.Talks))];
 }

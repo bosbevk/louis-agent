@@ -6,6 +6,7 @@ using LouisAgent.Site.Pages.Agents;
 using LouisAgent.SiteApi;
 using LouisAgent.SiteApi.Resumes;
 using LouisAgent.Web.Components.Site.Showroom;
+using LouisAgent.Web.Controls.Site.Showroom;
 using Microsoft.AspNetCore.Components;
 
 namespace LouisAgent.Site.Tests.Host;

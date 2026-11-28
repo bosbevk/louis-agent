@@ -29,9 +29,9 @@ public class ConversationWalkTests
         var first = Render(ctx, "guide-b");
         var last = Render(other, "guide-c");
 
-        Assert.That(first.Find("a.conversation-next").GetAttribute("href"),
+        Assert.That(first.Find("a[data-part=conversation-next]").GetAttribute("href"),
             Is.EqualTo(EvalAddress.ConversationPageOf(Eval, RunId, "guide-c")));
-        Assert.That(last.FindAll("a.conversation-next"), Is.Empty);
+        Assert.That(last.FindAll("a[data-part=conversation-next]"), Is.Empty);
     }
 
     /// <summary>Previous opens the conversation before, in the page's order, and is not drawn on the first.</summary>
@@ -44,9 +44,9 @@ public class ConversationWalkTests
         var passed = Render(ctx, "guide-a");
         var first = Render(other, "guide-b");
 
-        Assert.That(passed.Find("a.conversation-previous").GetAttribute("href"),
+        Assert.That(passed.Find("a[data-part=conversation-previous]").GetAttribute("href"),
             Is.EqualTo(EvalAddress.ConversationPageOf(Eval, RunId, "guide-c")));
-        Assert.That(first.FindAll("a.conversation-previous"), Is.Empty);
+        Assert.That(first.FindAll("a[data-part=conversation-previous]"), Is.Empty);
     }
 
     /// <summary>One link opens the same conversation in the newest run of this eval started before this one.</summary>
@@ -56,7 +56,7 @@ public class ConversationWalkTests
         using var ctx = new BunitContext();
         var page = Render(ctx, "guide-b");
 
-        Assert.That(page.Find("a.conversation-before").GetAttribute("href"),
+        Assert.That(page.Find("a[data-part=conversation-before]").GetAttribute("href"),
             Is.EqualTo(EvalAddress.ConversationPageOf(Eval, EarlierId, "guide-b")));
     }
 
@@ -67,9 +67,9 @@ public class ConversationWalkTests
         using var ctx = new BunitContext();
         var page = new EvalPagesHost(Run(), runs: [RunRow.Of(Run())]).Render<ConversationPage>(ctx,
             parameters => parameters.Add(p => p.Eval, Eval).Add(p => p.Run, RunId).Add(p => p.Conversation, "guide-b"),
-            ".conversation-loading");
+            "[data-part=conversation-loading]");
 
-        Assert.That(page.FindAll("a.conversation-before"), Is.Empty);
+        Assert.That(page.FindAll("a[data-part=conversation-before]"), Is.Empty);
     }
 
     /// <summary>The page for one conversation, on a host with this run, a later one and an earlier one.</summary>
@@ -87,7 +87,7 @@ public class ConversationWalkTests
         };
         var host = new EvalPagesHost(Run(), runs: [later, RunRow.Of(Run()), earlier]);
         return host.Render<ConversationPage>(ctx, parameters => parameters.Add(p => p.Eval, Eval)
-            .Add(p => p.Run, RunId).Add(p => p.Conversation, conversation), ".conversation-loading");
+            .Add(p => p.Run, RunId).Add(p => p.Conversation, conversation), "[data-part=conversation-loading]");
     }
 
     /// <summary>A run where guide-a passed and guide-b and guide-c failed, so the order is b, c, a.</summary>

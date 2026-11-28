@@ -1,6 +1,6 @@
-using LouisAgent.Web.Components.Site.Meta;
-using LouisAgent.Web.Components.Site.Meta.Schema;
 using LouisAgent.Site.Pages;
+using LouisAgent.Web.Controls.Site.Meta;
+using LouisAgent.Web.Controls.Site.Meta.Schema;
 
 namespace LouisAgent.Site.Tests.Pages.Meta;
 

@@ -33,7 +33,8 @@ internal sealed class UsageRollUp(IUsageSink? usageSink, TimeProvider time)
             // The charged amount, in the child's ledger currency; its price table isn't sent, so none is named.
             Cost: usage.Cost is { } cost ? new UsageCost(usage.Currency ?? "USD", cost, null) : null,
             Parent: scope?.Tags.Parent,
-            Requests: usage.Requests);
+            Requests: usage.Requests,
+            Visitor: scope?.Tags.Visitor);
         // Not scope?.Add(usageSink?.Record(record)): the ledger row is written whether or not a scope is open (FX5).
         UsageRecord stored = usageSink?.Record(record) ?? record;
         scope?.Add(stored);

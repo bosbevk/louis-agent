@@ -1,0 +1,24 @@
+@use "web/tools/surface";
+
+/* A tree: a level's rows one under another, each fading in; a row the whole width, cut short with dots, the open
+   file on the secondary slab with its side line, a folder in the emphasis colour, a locked file quieter. The rows
+   are TreeFolder's and TreeFile's, so the rules reach them from here, their common parent. */
+.tree { list-style: none; margin: 0; padding: 0; }
+.tree ::deep .tree-item { animation: fade-in .2s var(--web-ease) both; }
+.tree ::deep .tree-row {
+    display: block;
+    width: 100%;
+    padding: 2px 6px;
+    border: none;
+    border-radius: var(--bs-border-radius);
+    background: none;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.tree ::deep .tree-row:hover { @include surface.tint(var(--web-overlay-rgb), .05); }
+.tree ::deep .tree-row.selected { @include surface.slab(var(--bs-secondary-bg)); color: var(--bs-emphasis-color); @include surface.side-line(); }
+.tree ::deep .tree-row.folder { color: var(--bs-emphasis-color); font-weight: 500; }
+.tree ::deep .tree-row.locked { color: var(--bs-tertiary-color); cursor: default; }
+.tree ::deep .caret { display: inline-block; width: 1em; color: var(--bs-tertiary-color); }

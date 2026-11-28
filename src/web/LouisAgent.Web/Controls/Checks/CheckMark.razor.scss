@@ -1,0 +1,4 @@
+/* A tick or a cross, in the theme's colours for met and not met. */
+.check-mark { font-weight: 700; }
+.check-mark.is-met { color: var(--bs-success); }
+.check-mark.is-not-met { color: var(--bs-danger); }

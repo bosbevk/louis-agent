@@ -1,28 +1,19 @@
-@* A multi-file patch (a commit or a branch): one section per file, each with its own line-numbered diff. *@
-
+@* A patch across several files, each file's lines under its own heading with what changed. Drawn with the
+   framework's controls (ADR 0125). *@
 @if (_files.Count == 0)
 {
-    <div class="diff-note">No file changes.</div>
+    <QuietLine Text="No file changes."/>
 }
-@foreach (var file in _files)
+@foreach (var (file, lines) in _files)
 {
-    <section class="patch-file">
-        <div class="patch-file-head">
-            <span class="change-name" title="@file.Path">@file.Path</span>
-            <span class="file-meta">
-                @if (file.Status is not null) { <text>@file.Status · </text> }
-                <span class="added">+@file.Added</span> <span class="removed">−@file.Removed</span>
-            </span>
-        </div>
-        @foreach (var row in file.Rows)
-        {
-            <div class="diff-row diff-@row.Kind">
-                <span class="ln">@row.Old</span><span class="ln">@row.New</span><span class="diff-text">@row.Text</span>
-            </div>
-        }
-    </section>
+    <DiffLines @key="file.Path" Title="@file.Path" Lines="lines">
+        <About>
+            @StatusOf(file)<ToneText Text="@AddedOf(file)" Tone="Tone.Good"/> <ToneText Text="@RemovedOf(file)"
+                                                                                Tone="Tone.Danger"/>
+        </About>
+    </DiffLines>
 }
 @if (Truncated)
 {
-    <div class="diff-note">Diff truncated.</div>
+    <QuietLine Text="Diff truncated."/>
 }

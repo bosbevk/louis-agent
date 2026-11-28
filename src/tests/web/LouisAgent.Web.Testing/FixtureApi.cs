@@ -79,6 +79,7 @@ public static class FixtureApi
             ("/v1/sessions", _, true) =>
                 Json($$"""{"session_id":"{{SessionId}}","toolsets":["agents","web"]}"""),
             ($"/v1/sessions/{SessionId}/messages", _, true) => Stream(),
+            ($"/v1/sessions/{SessionId}/budget", true, _) => Json("""{"limit_usd":5.00,"spent_usd":0.42}"""),
             ("/v1/git/status", true, _) => Json("""{"branch":"main","files":[],"committed":null}"""),
             ("/v1/git/branches", true, _) => Json("""{"current":"main","branches":[],"message":null}"""),
             ("/v1/git/commits", true, _) => Json("""{"commits":[]}"""),

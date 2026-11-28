@@ -1,3 +1,4 @@
+using LouisAgent.Web.Budgets;
 using LouisAgent.Web.Evals;
 using LouisAgent.CodeReview.Layout;
 using LouisAgent.Packs.Files.Web;
@@ -32,6 +33,7 @@ public static class CodeReviewAreas
             .Overview()
             .Packs(PackViewsOf)
             .Evals()
+            .Budgets()
             .Accounts(typeof(AccountLayout))
             .Glass()
             .Flat()

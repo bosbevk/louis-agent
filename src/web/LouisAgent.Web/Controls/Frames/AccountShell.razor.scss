@@ -1,0 +1,13 @@
+@use "web/tools/surface";
+
+/* ---- The account pages' frame (F61.2, beside AccountShell since CL58): one centred card on the chat's colours, the
+   site's brand above it. Scoped: the first rules reach only what this component draws. ---- */
+.account-shell { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px; @include surface.ground(var(--bs-body-bg)); }
+.account-card { width: 100%; max-width: 440px; padding: 28px 28px 24px; display: flex; flex-direction: column; gap: 16px; animation: rise .4s var(--web-ease) both; @include surface.pane($radius: var(--bs-border-radius-xl)); }
+.account-brand { display: flex; justify-content: center; margin-bottom: 4px; }
+@media (max-width: 480px) { .account-card { padding: 22px 18px 20px; } }
+
+/* ---- The page's heading and its line inside the card, under ::deep: a page's top drawn smaller than on a full page,
+   since the card is narrow. Everything else inside is the controls', each with its own look. ---- */
+::deep .account-card h1 { font-size: 22px; font-weight: 800; letter-spacing: -.3px; margin: 0; color: var(--bs-emphasis-color); }
+::deep .account-card p { margin: 0; color: var(--bs-secondary-color); }

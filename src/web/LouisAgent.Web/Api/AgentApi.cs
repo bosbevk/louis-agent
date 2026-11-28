@@ -4,6 +4,8 @@ using System.Net.ServerSentEvents;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using LouisAgent.Api.Contracts;
+using LouisAgent.Api.Contracts.Budgets;
+using LouisAgent.Api.Contracts.Budgets.Replies;
 using LouisAgent.Api.Contracts.Info;
 using LouisAgent.SessionStream.Wire.Replies;
 using LouisAgent.SessionStream;
@@ -96,6 +98,23 @@ public sealed class AgentApi(HttpClient http, ChatSettings settings)
 
     /// <summary>The server's display currency and a symbol for each currency (F14).</summary>
     public Task<RatesDisplay> GetRatesDisplayAsync() => GetAsync<RatesDisplay>("v1/rates/display");
+
+    /// <summary>
+    /// A visitor's day by their session (F7.1): what they spent today and their limit; none where the site keeps no
+    /// budgets, or the session is no visitor's, or the API can't be reached, since the day is only shown, never needed.
+    /// </summary>
+    public async Task<VisitorBudgetReply?> GetVisitorDayAsync(string sessionId)
+    {
+        try
+        {
+            return await GetAsync<VisitorBudgetReply>($"v1/sessions/{Uri.EscapeDataString(sessionId)}/budget",
+                BudgetJson.Options);
+        }
+        catch (Exception ex) when (ex is AgentApiException or HttpRequestException)
+        {
+            return null;
+        }
+    }
 
     /// <summary>Reads JSON from one of a site's own routes.</summary>
     public Task<T> GetAsync<T>(string url) => GetAsync<T>(url, JsonSerializerOptions.Web);

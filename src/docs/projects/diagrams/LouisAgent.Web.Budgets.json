@@ -1,0 +1,26 @@
+{
+  "kind": "cards",
+  "title": "LouisAgent.Web.Budgets: the overview",
+  "caption": "The admin's budgets page, a site's area named with .Budgets(): what was spent, the form at its own address, one row a budget, all drawn with the framework's controls.",
+  "cards": {
+    "rows": [
+      {
+        "cards": [
+          { "id": "top", "icon": "chart", "title": "LouisAgent.Web.Budgets", "code": ".Budgets()", "text": "Limits on what the agents spend, and what they spent.", "look": "highlight" }
+        ]
+      },
+      {
+        "cards": [
+          { "id": "spent", "icon": "chart", "title": "What was spent", "code": "BudgetSpent", "text": "Today and the month, by everyone and the visitors." },
+          { "id": "form", "icon": "settings", "title": "The form", "code": "BudgetForm", "text": "At its own address; what is wrong said first." },
+          { "id": "rows", "icon": "stack", "title": "The budgets", "code": "BudgetRows", "text": "One row each, its use beside its limit." }
+        ]
+      }
+    ],
+    "links": [
+      { "from": "top", "to": "spent" },
+      { "from": "top", "to": "form" },
+      { "from": "top", "to": "rows" }
+    ]
+  }
+}

@@ -6,13 +6,37 @@ namespace LouisAgent.Packs.Git.Web.Views.Changes;
 /// <summary>The Changes tab: pick files, then stage, unstage, discard or commit them.</summary>
 public partial class ChangesPanel : IDisposable
 {
-    [Parameter] public string? OpenKey { get; set; }
-    [Parameter] public EventCallback<(GitFile File, bool Staged)> OnOpenDiff { get; set; }
-    [Parameter] public EventCallback OnReviewAll { get; set; }
+    /// <summary>The key of the file whose diff is open, marked in its group.</summary>
+    [Parameter]
+    public string? OpenKey { get; set; }
+
+    /// <summary>Told a file pressed, and whether as staged, to open its diff.</summary>
+    [Parameter]
+    public EventCallback<(GitFile File, bool Staged)> OnOpenDiff { get; set; }
+
+    /// <summary>Asks the agent to review every change.</summary>
+    [Parameter]
+    public EventCallback OnReviewAll { get; set; }
 
     private readonly HashSet<string> _selected = [];
-    private string _message = "";
-    private bool _confirmDiscard;
+    private string? _message;
+
+    /// <summary>The branch the changes are on, or a wait while it is read.</summary>
+    private string BranchTitle => $"⎇ {Git.Status?.Branch ?? "…"}";
+
+    /// <summary>The commit's press: how many files it commits.</summary>
+    private static string CommitText(GitStatus status) => $"Commit {status.Files.Count(f => f.Staged)} staged";
+
+    /// <summary>Whether nothing can be committed: busy, no message, or nothing staged.</summary>
+    private bool CannotCommit(GitStatus status) =>
+        Git.Busy || string.IsNullOrWhiteSpace(_message) || !status.Files.Any(f => f.Staged);
+
+    /// <summary>What the last commit was.</summary>
+    private static string CommittedText(GitStatus status) => $"✓ Committed {status.Committed}";
+
+    /// <summary>What Discard asks before it throws the picked changes away.</summary>
+    private string DiscardQuestion =>
+        $"Discard changes to {SelectedUnstaged.Count} file(s)? This can't be undone.";
 
     /// <summary>A file's key in the selection: the same file can be picked as staged and as unstaged.</summary>
     public static string Key(GitFile file, bool staged) => $"{(staged ? "s" : "u")}:{file.Path}";
@@ -22,7 +46,8 @@ public partial class ChangesPanel : IDisposable
 
     // Only paths still present in that group count, so a refresh never acts on files that have moved on.
     private List<string> Selected(bool staged) =>
-        (Git.Status?.Files ?? []).Where(f => (staged ? f.Staged : f.Unstaged) && _selected.Contains(Key(f, staged))).Select(f => f.Path).ToList();
+        (Git.Status?.Files ?? []).Where(f => (staged ? f.Staged : f.Unstaged) && _selected.Contains(Key(f, staged)))
+        .Select(f => f.Path).ToList();
 
     /// <summary>Listens for changes, then fetches the status.</summary>
     protected override async Task OnInitializedAsync()
@@ -54,7 +79,6 @@ public partial class ChangesPanel : IDisposable
     private async Task Discard()
     {
         var paths = SelectedUnstaged;
-        _confirmDiscard = false;
         await Git.DiscardAsync(paths);
         if (Git.Error is null) ForgetSelection(paths, staged: false);
     }
@@ -62,7 +86,7 @@ public partial class ChangesPanel : IDisposable
     /// <summary>Commits what's staged. Once it worked, the message and the staged picks are cleared.</summary>
     private async Task Commit()
     {
-        await Git.CommitAsync(_message);
+        await Git.CommitAsync(_message ?? "");
         if (Git.Error is null)
         {
             _message = "";

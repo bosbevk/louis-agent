@@ -1,4 +1,4 @@
-using LouisAgent.Web.Components.Site.Ticker;
+using LouisAgent.Web.Controls.Ticker;
 
 namespace LouisAgent.Site.Components.Landing.Offer;
 

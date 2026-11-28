@@ -6,7 +6,9 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace LouisAgent.Web.Accounts.Tests.Pages;
 
-/// <summary>The confirmation landing says what happened; forgot mails a code; reset sets the password with it.</summary>
+/// <summary>
+/// The confirmation landing says what happened; forgot mails a code; reset sets the password with it.
+/// </summary>
 public class ConfirmAndResetPagesTests
 {
     [TestCase(true, "Your email is confirmed")]
@@ -20,7 +22,7 @@ public class ConfirmAndResetPagesTests
 
         var cut = ctx.Render<ConfirmEmailPage>();
 
-        Assert.That(cut.Find(".account-notice").TextContent, Does.Contain(expected));
+        Assert.That(cut.Find(".form-notice").TextContent, Does.Contain(expected));
     }
 
     [Test]
@@ -34,11 +36,11 @@ public class ConfirmAndResetPagesTests
         cut.Find("form").Submit();
 
         cut.WaitForAssertion(() =>
-            Assert.That(cut.Find(".account-notice").TextContent, Does.Contain("a code is on its way")));
+            Assert.That(cut.Find(".form-notice").TextContent, Does.Contain("a code is on its way")));
         Assert.Multiple(() =>
         {
             Assert.That(handler.Requests.Single().Url, Is.EqualTo("http://localhost/account/forgotPassword"));
-            Assert.That(cut.Find("a.account-button").GetAttribute("href"),
+            Assert.That(cut.Find("a.btn-fill").GetAttribute("href"),
                 Is.EqualTo("reset-password?email=ann%40x.test"));
         });
     }
@@ -57,7 +59,7 @@ public class ConfirmAndResetPagesTests
         cut.Find("form").Submit();
 
         cut.WaitForAssertion(() =>
-            Assert.That(cut.Find(".account-notice").TextContent, Does.Contain("Your password is set")));
+            Assert.That(cut.Find(".form-notice").TextContent, Does.Contain("Your password is set")));
         Assert.That(handler.Requests.Single().Body,
             Is.EqualTo("""{"email":"ann@x.test","resetCode":"123456","newPassword":"Long-enough-1"}"""));
     }
@@ -78,7 +80,7 @@ public class ConfirmAndResetPagesTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(cut.Find(".account-notice.is-error").TextContent, Does.Contain("aren't the same"));
+            Assert.That(cut.Find(".form-notice.is-error").TextContent, Does.Contain("aren't the same"));
             Assert.That(handler.Requests, Is.Empty);
         });
     }

@@ -1,0 +1,11 @@
+@* A group's small heading: a tick that picks every row where it can, its title, and how many it holds. *@
+@if (Pickable)
+{
+    <label class="group-head">
+        <input type="checkbox" checked="@AllPicked" @onchange="PickedAllAsync"/>@Title <span class="count">@Count</span>
+    </label>
+}
+else
+{
+    <div class="group-head">@Title <span class="count">@Count</span></div>
+}

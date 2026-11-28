@@ -35,8 +35,8 @@ public class AdminGateTests
 
         var (gate, _) = Render(ctx, needsKey: false);
 
-        Assert.That(gate.Find(".admin-gate").TextContent, Does.Contain("The API said no."));
-        Assert.That(gate.FindAll(".admin-key"), Is.Empty);
+        Assert.That(gate.Find("[data-part=admin-gate]").TextContent, Does.Contain("The API said no."));
+        Assert.That(gate.FindAll("input"), Is.Empty);
     }
 
     /// <summary>A refused key shows the box to enter one.</summary>
@@ -47,8 +47,8 @@ public class AdminGateTests
 
         var (gate, _) = Render(ctx, needsKey: true);
 
-        Assert.That(gate.Find(".admin-gate").TextContent, Does.Contain("The API said no."));
-        Assert.That(gate.Find(".admin-key input").GetAttribute("type"), Is.EqualTo("password"));
+        Assert.That(gate.Find("[data-part=admin-gate]").TextContent, Does.Contain("The API said no."));
+        Assert.That(gate.Find("input").GetAttribute("type"), Is.EqualTo("password"));
     }
 
     /// <summary>A saved key lands in the settings, the box empties, and the page is told to read again.</summary>
@@ -59,11 +59,11 @@ public class AdminGateTests
         int told = 0;
         var (gate, settings) = Render(ctx, needsKey: true, () => told++);
 
-        gate.Find(".admin-key input").Change("  the-key  ");
-        gate.Find(".admin-key").Submit();
+        gate.Find("input").Change("  the-key  ");
+        gate.Find("button").Click();
 
         Assert.That(settings.AdminKey, Is.EqualTo("the-key"));
         Assert.That(told, Is.EqualTo(1));
-        Assert.That(gate.Find(".admin-key input").GetAttribute("value"), Is.Empty.Or.Null);
+        Assert.That(gate.Find("input").GetAttribute("value"), Is.Empty.Or.Null);
     }
 }

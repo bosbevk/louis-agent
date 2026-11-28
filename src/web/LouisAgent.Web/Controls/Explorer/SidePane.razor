@@ -1,0 +1,9 @@
+@* A side list: its top, what it is on and a button that reads it again, then what it holds. *@
+<div class="changes-panel">
+    <div class="changes-head">
+        <span class="branch" title="@Hint">@Title</span>
+        <button class="icon" type="button" title="@RefreshTitle" aria-label="@RefreshTitle" disabled="@Busy"
+                @onclick="OnRefresh">⟳</button>
+    </div>
+    @ChildContent
+</div>

@@ -1,7 +1,8 @@
 using LouisAgent.Diagrams.Icons;
 using LouisAgent.Site.Components.Showroom.Windows;
 using LouisAgent.Web.Components.Site.Showroom;
-using LouisAgent.Web.Components.Site.Tiles;
+using LouisAgent.Web.Controls.Site.Showroom;
+using LouisAgent.Web.Controls.Tiles;
 
 namespace LouisAgent.Site.Components.Showroom;
 

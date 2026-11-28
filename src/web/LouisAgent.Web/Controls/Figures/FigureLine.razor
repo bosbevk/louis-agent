@@ -1,0 +1,9 @@
+@* A small line of figures, its detail on a hover; a site's own words stand instead of its own. *@
+<div class="figure-line" title="@Detail">@if (ChildContent is null)
+    {
+        @Text
+    }
+    else
+    {
+        @ChildContent
+    }</div>

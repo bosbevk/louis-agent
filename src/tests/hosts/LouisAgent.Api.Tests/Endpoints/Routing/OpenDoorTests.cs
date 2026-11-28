@@ -3,12 +3,14 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using LouisAgent.Api.Config;
 using LouisAgent.Api.Endpoints;
+using LouisAgent.Api.Sessions;
 using LouisAgent.Choices;
 using LouisAgent.Api.Testing;
 using LouisAgent.Core.Agent.Toolsets;
 using LouisAgent.SessionStream.Wire.Replies;
 using LouisAgent.SessionStream.Wire.Requests;
 using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace LouisAgent.Api.Tests.Endpoints.Routing;
 
@@ -134,6 +136,36 @@ public class OpenDoorTests
         Assert.That(body.RootElement.GetProperty("run").GetString(), Is.EqualTo(keptRun));
         Assert.That(body.RootElement.GetProperty("service").GetString(), Is.EqualTo(service));
         Assert.That(body.RootElement.GetProperty("toolsets").EnumerateArray(), Is.Empty, "the identity's own: none");
+    }
+
+    /// <summary>
+    /// A visitor's session is tagged with their day's keyed hash, from the address the door counted (F7.1), never the
+    /// address itself; an operator's run, or a host with no salt, tags none.
+    /// </summary>
+    [TestCase(false, "a-secret", true)]
+    [TestCase(true, "a-secret", false)]
+    [TestCase(false, null, false)]
+    public async Task AVisitorsSession_IsTaggedWithTheirDaysHash(bool operatorsRun, string? salt, bool tagged)
+    {
+        await using var app = Host(Door with { VisitorSalt = salt });
+        await app.StartAsync();
+        var client = app.GetTestClient();
+        if (operatorsRun) client.DefaultRequestHeaders.Add("x-api-key", Key);
+        var asking = new CreateSessionRequest(null, operatorsRun ? "20261127-run" : null, null, Identity: "guide");
+
+        using var opened = await OpenFromAsync(client, "203.0.113.7", asking);
+        string? visitor = app.Services.GetRequiredService<AgentSessions>()
+            .Get(IdOf(await opened.Content.ReadAsStringAsync()))!.Tags.Visitor;
+
+        Assert.That(opened.StatusCode, Is.EqualTo(HttpStatusCode.Created));
+        if (!tagged)
+        {
+            Assert.That(visitor, Is.Null);
+            return;
+        }
+
+        Assert.That(visitor, Does.Match("^[0-9a-f]{64}$"));
+        Assert.That(visitor, Does.Not.Contain("203.0.113.7"));
     }
 
     /// <summary>Any identity the door doesn't name, or none, is behind the key as before.</summary>
@@ -306,6 +338,17 @@ public class OpenDoorTests
             Assert.That(options.IsOpen, Is.EqualTo(open));
             Assert.That(options.Identities, Does.Not.Contain(TestAgent.Name), "only what the setting names opens");
         });
+    }
+
+    /// <summary>The visitor's salt is read as set; a blank one is none, so no visitor is tagged (F7.1).</summary>
+    [TestCase("a-secret", "a-secret")]
+    [TestCase("  ", null)]
+    [TestCase(null, null)]
+    public void TheSettings_ReadTheVisitorsSalt(string? salt, string? expected)
+    {
+        var options = OpenDoorOptions.FromEnvironment(name => name == "VISITOR_SALT" ? salt : null);
+
+        Assert.That(options.VisitorSalt, Is.EqualTo(expected));
     }
 
     /// <summary>The door admits a named identity whatever its case, and names it as the host does.</summary>

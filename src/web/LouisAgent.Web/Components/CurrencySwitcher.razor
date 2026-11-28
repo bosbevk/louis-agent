@@ -1,16 +1,10 @@
-@* F14: the currency costs are shown in, in this browser; the server's (the PC's region) until changed here. *@
+@* F14: the currency costs are shown in, in this browser; the server's (the PC's region) until changed here. Drawn
+   with the framework's controls (ADR 0125). *@
 @inject CurrencyState Currency
 @inject ChatText Text
 
 @if (Currency.Choices.Count > 1 && Currency.Current is { } current)
 {
-    <label class="settings" title="@(current.Converts ? string.Format(Text.ConvertedAt, current.Base, current.Rate, current.Code, current.AsOf) : Text.AsCharged)">
-        @Text.Currency
-        <select value="@current.Code" @onchange="Change">
-            @foreach (var (currency, symbol) in Currency.Choices)
-            {
-                <option value="@currency">@(symbol == currency ? currency : $"{currency} ({symbol})")</option>
-            }
-        </select>
-    </label>
+    <ChoiceField TValue="string" Label="@Text.Currency" Value="@current.Code" Choices="Codes" Words="WordsOf"
+                 Title="@TitleOf(current)" ValueChanged="ChangeAsync"/>
 }

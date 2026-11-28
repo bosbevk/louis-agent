@@ -1,0 +1,11 @@
+@use "web/tools/surface";
+
+/* A checked line: its text, then its why quieter, and what follows under them; one not met in the danger colour; one
+   a person changed set off by a rule in the theme's blue, the first words of its why in that blue. */
+.check-line-body { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.check-line-text { font-weight: 600; }
+code.check-line-text { font-weight: 400; color: var(--bs-body-color); }
+.check-line-why { font-size: 14px; color: var(--bs-secondary-color); }
+.check-line.is-not-met .check-line-text { color: var(--bs-danger); }
+.check-line.is-changed { @include surface.rule(left, 3px solid var(--bs-info)); padding-left: 12px; }
+.check-line-lead { color: var(--bs-info); }

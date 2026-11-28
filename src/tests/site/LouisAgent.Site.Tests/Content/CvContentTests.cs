@@ -2,7 +2,7 @@ using System.Xml.Linq;
 using LouisAgent.Site.Content;
 using LouisAgent.Site.Resumes;
 using LouisAgent.Site.Resumes.Privacy;
-using LouisAgent.Web.Components.Site.Addresses;
+using LouisAgent.Web.Controls.Site.Addresses;
 
 namespace LouisAgent.Site.Tests.Content;
 

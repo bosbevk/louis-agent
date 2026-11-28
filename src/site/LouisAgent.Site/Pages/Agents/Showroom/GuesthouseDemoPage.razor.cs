@@ -1,4 +1,4 @@
-using LouisAgent.Web.Components.Recorded;
+using LouisAgent.Web.Controls.Recorded;
 using LouisAgent.Web.Components.Site.Showroom.Mock;
 
 namespace LouisAgent.Site.Pages.Agents.Showroom;

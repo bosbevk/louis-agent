@@ -20,7 +20,7 @@ public class RunEndingTests
         var ending = ctx.Render<RunEnding>(parameters => parameters.Add(p => p.Run, Ended(RunStatus.Stopped))
             .Add(p => p.NotRun, "4 conversations"));
 
-        Assert.That(ending.Find(".run-stopped-by-person").TextContent, Does.Contain("A person stopped it.")
+        Assert.That(ending.Find("[data-part=run-stopped-by-person]").TextContent, Does.Contain("A person stopped it.")
             .And.Contain("4 conversations did not run."));
     }
 
@@ -33,7 +33,7 @@ public class RunEndingTests
 
         var ending = ctx.Render<RunEnding>(parameters => parameters.Add(p => p.Run, run).Add(p => p.NotRun, "2"));
 
-        Assert.That(ending.Find(".run-stopped").TextContent, Does.Contain("The judge could not mark."));
+        Assert.That(ending.Find("[data-part=run-stopped]").TextContent, Does.Contain("The judge could not mark."));
     }
 
     /// <summary>A finished run, or one still going, has no ending to tell.</summary>

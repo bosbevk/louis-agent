@@ -1,0 +1,9 @@
+/* The other ways on from a form: plain links in a row, spread across it, wrapping on a phone. */
+.form-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13.5px;
+}
+.form-links a { color: var(--bs-primary); }

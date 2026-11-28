@@ -1,0 +1,13 @@
+@use "web/tools/surface";
+
+/* The tab that slides the side panel in below lg, floating at the main column's corner; from xl it shows only while the
+   panel is hidden. */
+.work-tab {
+    position: absolute; top: 14px; right: 14px; z-index: 5; height: 36px; padding: 0 14px; place-items: center;
+    font-weight: 700; font-size: 13px; color: var(--bs-emphasis-color);
+    transition: opacity .25s var(--web-ease), transform .3s var(--web-spring), border-color .2s;
+    @include surface.float($radius: 12px);
+}
+.work-tab:hover { transform: translateY(-2px); @include surface.edged(rgba(var(--bs-primary-rgb), .5)); }
+@media (min-width: 1200px) { .work-tab { opacity: 0; pointer-events: none; } .work-hidden .work-tab { opacity: 1; pointer-events: auto; } }
+.work-tab { top: 14px; }

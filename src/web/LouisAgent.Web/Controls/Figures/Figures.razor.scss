@@ -1,0 +1,4 @@
+@use "web/tools/figures";
+
+/* A row of figures (F7.1): side by side, each a big value over its small name, the theme's figures drawn once. */
+.figures { @include figures.row; }

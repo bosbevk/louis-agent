@@ -1,6 +1,7 @@
 using LouisAgent.Site.Resumes.Basics;
 using LouisAgent.Site.Tests.Admin.Forms;
 using LouisAgent.Web.Components.Editing;
+using LouisAgent.Web.Controls.Fields;
 using CvRecord = LouisAgent.Site.Resumes.Resume;
 using TheCv = LouisAgent.Site.Content.Cv;
 

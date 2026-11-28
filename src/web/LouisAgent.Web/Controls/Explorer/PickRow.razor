@@ -1,0 +1,17 @@
+@* One row a person picks and opens: its tick, its name and detail, its letter, and any other action at its end. *@
+<div class="change-row @(Stacked ? "history-row" : "") @(Selected ? "selected" : "")">
+    @if (Pickable)
+    {
+        <input type="checkbox" checked="@Picked" @onchange="OnPick"/>
+    }
+    <button class="change-file @(Stacked ? "history-item" : "")" type="button" title="@Hint" @onclick="OnOpen"><span
+            class="change-name">@Name</span>@if (Detail is not null)
+        {
+            <span class="change-folder">@Detail</span>
+        }</button>
+    @if (Letter is not null)
+    {
+        <span class="letter letter-@Letter">@Letter</span>
+    }
+    @End
+</div>

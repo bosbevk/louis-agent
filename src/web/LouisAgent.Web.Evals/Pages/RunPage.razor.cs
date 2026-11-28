@@ -81,14 +81,54 @@ public partial class RunPage
         ? EvalsWords.FormatTime(run.MeasureTimeSoFar(Clock.GetUtcNow()))
         : Unknown;
 
+    /// <summary>The page's title: the eval, and when its run started once it is read.</summary>
+    private string Title => _run is { } shown
+        ? EvalsWords.Fill(EvalsPart.RunTitle, Eval, EvalsWords.FormatLocal(shown.StartedAt))
+        : Eval;
+
+    /// <summary>A finished run's head: how many passed of how many graded.</summary>
+    private string FinishedHead => EvalsWords.Fill(EvalsPart.FinishedHead, Passed, Graded);
+
+    /// <summary>A run the harness could not finish: how many were graded of how many.</summary>
+    private string CouldNotGoOnHead => EvalsWords.Fill(EvalsPart.CouldNotGoOnHead, Graded, Held);
+
+    /// <summary>Under the run's big number: of how many, passed, or graded passed when it didn't finish.</summary>
+    private static string OfLine(EvalRun run) => EvalsWords.Fill(
+        run.Status == RunStatus.Finished ? EvalsPart.OfThatPassed : EvalsPart.OfThatGradedPassed,
+        run.Conversations.Count);
+
+    /// <summary>Who the run asked, and whether with the page a visitor's message carries.</summary>
+    private static string AskedLine(EvalRun run) => EvalsWords.Fill(
+        run.PageSent ? EvalsPart.AskedWithThePage : EvalsPart.AskedWithoutThePage, run.Agent);
+
+    /// <summary>How many of the run's conversations passed, its big number.</summary>
+    private static string PassedOf(EvalRun run) => $"{run.Passed}";
+
+    /// <summary>How many times the run asked each conversation.</summary>
+    private static string RepeatsOf(EvalRun run) => $"{run.Repeats}";
+
+    /// <summary>How many marks were met, of how many.</summary>
+    private static string MetOf(MarkCount count) => EvalsWords.Fill(EvalsPart.MetOf, count.Met, count.Of);
+
+    /// <summary>A run this host doesn't have.</summary>
+    private string NoRun => EvalsWords.Fill(EvalsPart.NoRun, Run);
+
+    /// <summary>A part's words.</summary>
+    private static string Word(EvalsPart part) => EvalsWords.Words[part];
+
+    /// <summary>The figure's name for what the agent's turns cost.</summary>
     private static string AgentCostName => EvalsWords.Words[EvalsPart.AgentCostName];
 
+    /// <summary>The figure's name for what judging the turns cost.</summary>
     private static string JudgeCostName => EvalsWords.Words[EvalsPart.JudgeCostName];
 
+    /// <summary>The press that stops a going run.</summary>
     private static string StopTheRun => EvalsWords.Words[EvalsPart.StopTheRun];
 
+    /// <summary>A going run's head: how many were graded of how many so far.</summary>
     private string GoingHead => EvalsWords.Fill(EvalsPart.RunGoingHead, Graded, Held);
 
+    /// <summary>A stopped run's head: how many were graded of how many before it stopped.</summary>
     private string StoppedHead => EvalsWords.Fill(EvalsPart.RunStoppedHead, Graded, Held);
 
     /// <summary>What judging its turns cost so far, or unknown when none is known, never 0 (ADR 0007).</summary>
@@ -99,6 +139,7 @@ public partial class RunPage
     /// <summary>What the agent's turns cost, or unknown when none was priced, never 0 (ADR 0007).</summary>
     private string Cost => _run?.SumCost() is { } cost ? UsageFormat.Money(cost, _run.FindCurrency()) : Unknown;
 
+    /// <summary>A figure no one knows yet, never 0.</summary>
     private static string Unknown => EvalsWords.Words[EvalsPart.Unknown];
 
     /// <summary>

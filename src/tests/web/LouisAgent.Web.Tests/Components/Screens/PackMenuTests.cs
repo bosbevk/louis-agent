@@ -19,6 +19,9 @@ namespace LouisAgent.Web.Tests.Components.Screens;
 /// </summary>
 public class PackMenuTests
 {
+    /// <summary>The links to the packs' screens and uploads: every link but the packs page's.</summary>
+    private const string PackLinks = "a.side-link:not([href='admin/packs'])";
+
     private static readonly ScreenColumnReply Name = new("Name", "text");
 
     private static readonly ScreensReply TwoScreens = new(
@@ -74,7 +77,7 @@ public class PackMenuTests
 
         var (menu, _) = Render(ctx, new FakeScreensApi(TwoScreens));
 
-        menu.WaitForAssertion(() => Assert.That(menu.FindAll("a.pack-link"), Has.Count.EqualTo(2)),
+        menu.WaitForAssertion(() => Assert.That(menu.FindAll(PackLinks), Has.Count.EqualTo(2)),
             TimeSpan.FromSeconds(10));
         Assert.That(menu.Find("a.side-link").GetAttribute("href"), Is.EqualTo("admin/packs"));
     }
@@ -87,9 +90,9 @@ public class PackMenuTests
 
         var (menu, _) = Render(ctx, new FakeScreensApi(TwoScreens));
 
-        menu.WaitForAssertion(() => Assert.That(menu.FindAll("a.pack-link"), Has.Count.EqualTo(2)),
+        menu.WaitForAssertion(() => Assert.That(menu.FindAll(PackLinks), Has.Count.EqualTo(2)),
             TimeSpan.FromSeconds(10));
-        var links = menu.FindAll("a.pack-link");
+        var links = menu.FindAll(PackLinks);
         Assert.That(links.Select(link => link.GetAttribute("href")),
             Is.EqualTo(new[] { "admin/screens/usage", "admin/screens/visits" }));
         Assert.That(links.Select(link => link.TextContent), Is.EqualTo(new[] { "Usage", "Visits" }));
@@ -106,10 +109,10 @@ public class PackMenuTests
         var (none, _) = Render(without, new FakeScreensApi(TwoScreens));
 
         taking.WaitForAssertion(() =>
-                Assert.That(taking.FindAll("a.pack-link").Select(link => link.GetAttribute("href")),
+                Assert.That(taking.FindAll(PackLinks).Select(link => link.GetAttribute("href")),
                     Is.EqualTo(new[] { "admin/screens/usage", "admin/screens/visits", "admin/imports" })),
             TimeSpan.FromSeconds(10));
-        none.WaitForAssertion(() => Assert.That(none.FindAll("a.pack-link"), Has.Count.EqualTo(2)),
+        none.WaitForAssertion(() => Assert.That(none.FindAll(PackLinks), Has.Count.EqualTo(2)),
             TimeSpan.FromSeconds(10));
     }
 
@@ -128,9 +131,9 @@ public class PackMenuTests
         var (plain, _) = Render(without, new FakeScreensApi(mixed));
         var (carrying, _) = Render(with, new FakeScreensApi(mixed), new PackViews().UseScreen<ScreenTable>("own"));
 
-        plain.WaitForAssertion(() => Assert.That(plain.FindAll("a.pack-link").Select(link => link.TextContent),
+        plain.WaitForAssertion(() => Assert.That(plain.FindAll(PackLinks).Select(link => link.TextContent),
             Is.EqualTo(new[] { "Usage" })), TimeSpan.FromSeconds(10));
-        carrying.WaitForAssertion(() => Assert.That(carrying.FindAll("a.pack-link").Select(link => link.TextContent),
+        carrying.WaitForAssertion(() => Assert.That(carrying.FindAll(PackLinks).Select(link => link.TextContent),
             Is.EqualTo(new[] { "Usage", "Own" })), TimeSpan.FromSeconds(10));
     }
 
@@ -144,7 +147,7 @@ public class PackMenuTests
         var (menu, _) = Render(ctx, new FakeScreensApi(odd));
 
         menu.WaitForAssertion(
-            () => Assert.That(menu.Find("a.pack-link").GetAttribute("href"), Is.EqualTo("admin/screens/a%20b")),
+            () => Assert.That(menu.Find(PackLinks).GetAttribute("href"), Is.EqualTo("admin/screens/a%20b")),
             TimeSpan.FromSeconds(10));
     }
 
@@ -172,7 +175,7 @@ public class PackMenuTests
         api.Refuses = false;
         menu.InvokeAsync(() => store.SaveAdminKeyAsync("the-key"));
 
-        menu.WaitForAssertion(() => Assert.That(menu.FindAll("a.pack-link"), Has.Count.EqualTo(2)),
+        menu.WaitForAssertion(() => Assert.That(menu.FindAll(PackLinks), Has.Count.EqualTo(2)),
             TimeSpan.FromSeconds(10));
     }
 
@@ -183,7 +186,7 @@ public class PackMenuTests
         using var ctx = new BunitContext();
         var api = new FakeScreensApi(TwoScreens);
         var (menu, store) = Render(ctx, api);
-        menu.WaitForAssertion(() => Assert.That(menu.FindAll("a.pack-link"), Has.Count.EqualTo(2)),
+        menu.WaitForAssertion(() => Assert.That(menu.FindAll(PackLinks), Has.Count.EqualTo(2)),
             TimeSpan.FromSeconds(10));
 
         menu.Instance.Dispose();

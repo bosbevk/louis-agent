@@ -34,15 +34,15 @@ public class ImportCardTests
         var posted = new List<string>();
         var cut = Render(ctx, posted);
 
-        Assert.That(cut.Find(".import-card button").HasAttribute("disabled"), Is.True, "no files yet");
+        Assert.That(cut.Find("[data-part=import-card] button").HasAttribute("disabled"), Is.True, "no files yet");
         foreach (var input in cut.FindComponents<InputFile>())
             input.UploadFiles(InputFileContent.CreateFromBinary([1, 2, 3], "release.xlsx"));
-        cut.Find(".import-card button").Click();
+        cut.Find("[data-part=import-card] button").Click();
 
-        cut.WaitForAssertion(() => Assert.That(cut.Find(".import-facts").TextContent,
+        cut.WaitForAssertion(() => Assert.That(cut.Find("[data-part=import-card] table").TextContent,
             Does.Contain("New months").And.Contain("June 2026, July 2026")), TimeSpan.FromSeconds(10));
         Assert.That(posted, Is.EqualTo(new[] { "/v1/admin/imports/prices/preview" }));
-        Assert.That(cut.FindAll(".import-card button").Select(b => b.TextContent.Trim()),
+        Assert.That(cut.FindAll("[data-part=import-card] button").Select(b => b.TextContent.Trim()),
             Is.EqualTo(new[] { "Preview", "Save" }));
     }
 

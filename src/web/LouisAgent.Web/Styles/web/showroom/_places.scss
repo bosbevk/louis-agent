@@ -1,0 +1,94 @@
+@use "web/tools/mock";
+@use "web/tools/surface";
+
+/* A mocked business's places (F127.1): its sections and their cards, the framework's photo section and photo card in
+   the mock's own look. A mock's look, global so it reaches the controls' parts, and led by the mock's own names so it
+   outweighs their plain look. Its sizes are in em, so it grows with the window as its page does. */
+
+/* A section: its heading in the business's typeface and brand colour, a thin rule in its ink above it, its words,
+   and its cards in a row that wraps. */
+.site-mock .mock-section.photo-section {
+    padding: 2.8em 0 1.2em;
+    @include mock.line(top, ink, 14%);
+    font-size: 1.05em;
+    line-height: 1.65;
+}
+.site-mock .mock-section .photo-section-heading { margin: 0 0 .35em; font: 600 2em/1.15 var(--mock-face); color: var(--mock-brand); }
+.site-mock .mock-section p { max-width: 68ch; margin: 0 0 .7em; }
+/* A list in a section (F127.2: what a will covers, an estate's steps), set close as the words around it. */
+.site-mock .mock-section ul, .site-mock .mock-section ol { max-width: 68ch; margin: 0 0 .7em; padding-left: 1.4em; }
+.site-mock .mock-section li { margin: 0 0 .3em; }
+/* A section with a real photo (Louis: "more detail and images"): the photo beside its words, as wide as its half of
+   the page and a photo's shape, never a strip, in a frame casting the business's colour, the side swapping from one
+   such section to the next; its cards run under both. */
+.site-mock .mock-section.photo-section.has-photo { gap: 1em 3.2em; }
+.site-mock .mock-section.has-photo:nth-of-type(even) { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); }
+.site-mock .mock-section.has-photo:nth-of-type(even) .photo-section-photo { order: 2; justify-self: end; }
+.site-mock .mock-section .photo-section-photo { width: 100%; max-width: 31em; }
+.site-mock .mock-section .photo-section-photo img { border-radius: .9em; @include mock.cast(1.8em, 3.4em, -2em); }
+
+/* A narrow mock (a phone): the photo over its words. */
+@container (max-width: 760px) {
+    .site-mock .mock-section.photo-section { padding: 1.6em 0 .6em; }
+    .site-mock .mock-section.has-photo, .site-mock .mock-section.has-photo:nth-of-type(even) { grid-template-columns: minmax(0, 1fr); }
+    .site-mock .mock-section.has-photo:nth-of-type(even) .photo-section-photo { order: 0; }
+    .site-mock .mock-section .photo-section-photo { max-width: none; }
+}
+
+/* A card: a soft panel of the business's page with a band of its brand colour on top, its title in the business's
+   typeface, its note (a price) under it in the brand colour, and its words. The note goes under the title, since a
+   card in a row of three has no room beside it. The band is said after the pane, which draws no line of its own
+   here. */
+.site-mock .mock-card.photo-card { @include mock.line(top, $width: 3px); }
+.site-mock .mock-card .photo-card-title { font: 600 1.45em/1.2 var(--mock-face); }
+.site-mock .mock-card .photo-card-note { font-size: 1em; color: var(--mock-brand); }
+.site-mock .mock-card .photo-card-words { font-size: .95em; line-height: 1.55; }
+
+/* A card with a page of its own opens it (F127.2): a quiet link in the brand colour under its words. */
+.site-mock .mock-card .header-button {
+    margin-top: .9em;
+    padding: 0;
+    border: 0;
+    font: 600 .88em/1 var(--mock-face);
+    letter-spacing: .04em;
+    color: var(--mock-brand);
+    background: none;
+    box-shadow: none;
+    cursor: pointer;
+}
+.site-mock .mock-card .header-button:hover { text-decoration: underline; }
+.site-mock .mock-card .header-button:focus-visible { @include mock.focus(); }
+
+/* A card its agent shows is pressed, as a visitor's tap would press it, not ringed (Louis: "this is press boxes so do
+   not show the ring around this type rather the press"): it sinks and springs back, and a ripple of the business's
+   colour spreads from its middle and fades. Still, for a visitor who asked for less motion. */
+.site-mock .mock-card.is-shown { animation: mock-press .9s ease-out both; }
+.site-mock .mock-card.is-shown::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 32px;
+    height: 32px;
+    margin: -16px 0 0 -16px;
+    border-radius: 50%;
+    pointer-events: none;
+    @include mock.fill();
+    opacity: 0;
+    animation: mock-ripple 1.2s ease-out;
+}
+@keyframes mock-press {
+    0%, 100% { transform: scale(1); }
+    22% { transform: scale(.94); }
+    55% { transform: scale(1.02); }
+}
+@keyframes mock-ripple {
+    0% { opacity: .35; transform: scale(0); }
+    100% { opacity: 0; transform: scale(16); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .site-mock .mock-card.is-shown, .site-mock .mock-card.is-shown::after { animation: none; }
+}
+
+/* A face with one weight (the Gloock) wears it: a browser's made-up bold runs its letters together. */
+.font-gloock .mock-section .photo-section-heading, .font-gloock .mock-card .photo-card-title { font-weight: 400; }

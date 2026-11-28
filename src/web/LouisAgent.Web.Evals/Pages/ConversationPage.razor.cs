@@ -84,6 +84,17 @@ public partial class ConversationPage
 
     private static string MetOf(MarkCount count) => EvalsWords.Fill(EvalsPart.MetOf, count.Met, count.Of);
 
+    /// <summary>The way back to the run, by when it started once it is read, by its id until then.</summary>
+    private string RunCrumb => _run is { } read
+        ? EvalsWords.Fill(EvalsPart.RunOfDate, EvalsWords.FormatLocal(read.StartedAt))
+        : Run;
+
+    /// <summary>The page's lead, once the conversation and its repeat are read.</summary>
+    private string? Head => Held is { } held && Open is { } open ? HeadOf(held, open) : null;
+
+    /// <summary>How many of the repeat's marks a person flipped.</summary>
+    private static string FlipsOf(RepeatRun repeat) => $"{repeat.CountFlips()}";
+
     /// <summary>"Passed after your flip. 3 of 3 repeats passed. This is repeat 1.", asked of its records.</summary>
     private string HeadOf(ConversationRun held, RepeatRun open)
     {

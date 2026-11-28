@@ -1,0 +1,69 @@
+/* The framework's fields (F7.1, ADR 0125): a label over its box and a quiet line of help under it, drawn by every
+   field control, so global, as .card-p is. Moved whole from TextField's own sheet; the tick's row added. */
+@use "web/tools/surface";
+@use "web/tools/field";
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+.field-label { @include field.label; }
+.field-box {
+    @include field.box;
+    width: 100%;
+    font-family: inherit;
+    line-height: 1.45;
+    transition: border-color .12s ease, box-shadow .12s ease;
+}
+.field-box:focus {
+    outline: 0;
+    @include surface.edged(var(--bs-primary));
+    @include surface.ring(rgba(var(--bs-primary-rgb), .18), 3px);
+}
+textarea.field-box {
+    min-height: 5.4em;
+    resize: vertical;
+}
+.field-hint {
+    color: var(--bs-secondary-color);
+    font-size: 12px;
+}
+.field-error {
+    color: var(--bs-danger);
+    font-size: 12.5px;
+}
+/* A picker's arrow a little in from the edge: the browser draws it at the end of the content box (FX65). */
+select.field-box {
+    padding-right: 16px;
+}
+/* A picker's open list on the menu's colour: the browser's own white under the page's bright text hid the options
+   (FX65). */
+select.field-box option {
+    color: var(--bs-emphasis-color);
+    @include surface.panel(var(--web-menu-bg));
+}
+.field-box[readonly] {
+    color: var(--bs-tertiary-color);
+    @include surface.panel();
+}
+.field-password {
+    position: relative;
+    display: flex;
+}
+.field-password .field-box { padding-right: 44px; }
+.field-reveal {
+    position: absolute;
+    right: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+.field-check {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+}

@@ -5,58 +5,54 @@
 @using LouisAgent.Site.Admin.Forms
 
 @* The editor for Louis's CV (F142). His pick: the CV is edited on its own page, here in the admin, so the page is
-   drawn as the site draws it, with a small form beside it for what the page doesn't draw. Every edit goes into a
-   draft, and nothing reaches the site until Save. *@
+   drawn as the site draws it, with a small form under it for what the page doesn't draw. Every edit goes into a
+   draft, and nothing reaches the site until Save. Drawn with the framework's controls (ADR 0125). *@
 
 <PageTitle>Resume · Admin</PageTitle>
 
-<div class="page-head">
-    <div>
-        <h1>Resume</h1>
-        <p>Your CV, as the site shows it. Click any words to change them. Nothing changes on the site until you save.</p>
-    </div>
-    @if (_draft is { } held)
-    {
-        <div class="page-actions">
+<PageTop Title="Resume"
+         Lead="Your CV, as the site shows it. Click any words to change them. Nothing changes on the site until you save.">
+    <Actions>
+        @if (_draft is { } held)
+        {
             @if (_saving)
             {
-                <span class="draft-state is-busy" role="status">Saving…</span>
+                <ToneText Text="Saving…" Part="draft-state" Status="true"/>
             }
             else if (held.Changed)
             {
-                <span class="draft-state is-unsaved" role="status">Unsaved changes</span>
+                <ToneText Text="Unsaved changes" Part="draft-state" Status="true"/>
             }
             else if (_saved)
             {
-                <span class="draft-state is-saved" role="status">Saved. The site shows it now.</span>
+                <ToneText Text="Saved. The site shows it now." Part="draft-state" Status="true"/>
             }
             else
             {
-                <span class="draft-state" role="status">No changes</span>
+                <ToneText Text="No changes" Part="draft-state" Status="true"/>
             }
-            <button class="header-button draft-discard" type="button" disabled="@(!held.Changed || _saving)"
-                    @onclick="Discard">Discard</button>
-            <button class="header-button draft-save" type="button" disabled="@(!held.Changed || _saving)"
-                    @onclick="SaveAsync">Save</button>
-        </div>
-    }
-</div>
+            <ActionButton Text="Discard" Part="draft-discard" Disabled="@(!held.Changed || _saving)"
+                          OnClick="Discard"/>
+            <ActionButton Text="Save" Part="draft-save" Disabled="@(!held.Changed || _saving)" OnClick="SaveAsync"/>
+        }
+    </Actions>
+</PageTop>
 
 @if (_error is { } error)
 {
-    <AdminGate Error="@error" NeedsKey="_needsKey" OnSaved="KeySavedAsync" />
+    <AdminGate Error="@error" NeedsKey="_needsKey" OnSaved="KeySavedAsync"/>
 }
 
 @if (_draft is { } draft)
 {
-    <div class="resume-editor">
-        <ResumeSheet Resume="draft.Current" ResumeChanged="Edit" />
-        <aside class="card-p resume-aside">
-            <OffPageForm Basics="draft.Current.Basics" BasicsChanged="EditBasics" />
-        </aside>
-    </div>
+    <PartGroup Part="resume-editor">
+        <ResumeSheet Resume="draft.Current" ResumeChanged="Edit"/>
+        <Panel Part="resume-aside">
+            <OffPageForm Basics="draft.Current.Basics" BasicsChanged="EditBasics"/>
+        </Panel>
+    </PartGroup>
 }
 else if (_error is null)
 {
-    <section class="card-p"><span class="muted">Loading…</span></section>
+    <QuietLine Text="Loading…"/>
 }

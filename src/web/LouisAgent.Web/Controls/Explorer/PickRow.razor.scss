@@ -1,0 +1,21 @@
+@use "web/tools/surface";
+
+/* A row a person picks: a tint under the pointer, the open one on the secondary slab with its side line; its name
+   pressed to open it, its detail quieter beside it, or under it for a long one; its letter in the colour of what
+   happened to the file. */
+.change-row { display: flex; align-items: center; gap: 6px; padding: 1px 4px; border-radius: var(--bs-border-radius); transition: background .12s; animation: fade-in .2s both; }
+.change-row:hover { @include surface.tint(var(--web-overlay-rgb), .05); }
+.change-row.selected { @include surface.slab(var(--bs-secondary-bg)); @include surface.side-line(); }
+.change-row.history-row { align-items: flex-start; }
+.change-row input[type=checkbox] { accent-color: var(--bs-primary); }
+.change-file { flex: 1; min-width: 0; display: flex; gap: 6px; align-items: baseline; padding: 3px 0; border: none; background: none; text-align: left; }
+.change-file.history-item { flex-direction: column; gap: 0; }
+.change-name { white-space: nowrap; }
+.history-item .change-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.change-folder { color: var(--bs-tertiary-color); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.history-item .change-folder { max-width: 100%; }
+.letter { width: 1.2em; text-align: center; font-weight: 600; font-size: 12px; color: var(--bs-secondary-color); font-family: var(--bs-font-monospace); }
+.letter.letter-M { color: var(--bs-warning); }
+.letter.letter-A, .letter.letter-U { color: var(--bs-primary); }
+.letter.letter-D { color: var(--bs-danger); }
+.letter.letter-R { color: var(--bs-link-color); }

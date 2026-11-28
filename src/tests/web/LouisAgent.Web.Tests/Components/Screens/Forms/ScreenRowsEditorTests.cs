@@ -23,8 +23,9 @@ public class ScreenRowsEditorTests
 
         var (editor, _) = Render(ctx);
 
-        Assert.That(editor.FindAll(".screen-row"), Has.Count.EqualTo(2));
-        Assert.That(editor.FindAll(".screen-row")[0].QuerySelectorAll("input").Select(input => input.GetAttribute("value")),
+        Assert.That(editor.FindAll(".field-group"), Has.Count.EqualTo(2));
+        Assert.That(
+            editor.FindAll(".field-group")[0].QuerySelectorAll("input").Select(input => input.GetAttribute("value")),
             Is.EqualTo(new[] { "Bo", "Meng" }));
     }
 
@@ -35,7 +36,7 @@ public class ScreenRowsEditorTests
         using var ctx = new BunitContext();
         var (editor, rows) = Render(ctx);
 
-        editor.FindAll(".screen-row input")[1].Change("Roer");
+        editor.FindAll(".field-group input")[1].Change("Roer");
 
         Assert.That(rows[0][1], Is.EqualTo("Roer"));
     }
@@ -47,7 +48,7 @@ public class ScreenRowsEditorTests
         using var ctx = new BunitContext();
         var (editor, rows) = Render(ctx);
 
-        editor.Find(".screen-row-add").Click();
+        editor.Find("button:not([title])").Click();
 
         Assert.That(rows, Has.Count.EqualTo(3));
         Assert.That(rows[2], Is.EqualTo(new[] { "", "" }));
@@ -60,7 +61,7 @@ public class ScreenRowsEditorTests
         using var ctx = new BunitContext();
         var (editor, rows) = Render(ctx);
 
-        editor.FindAll(".screen-row-remove")[0].Click();
+        editor.FindAll("button[title='Remove']")[0].Click();
 
         Assert.That(rows.Single()[1], Is.EqualTo("Bak"));
     }
@@ -72,7 +73,7 @@ public class ScreenRowsEditorTests
         using var ctx = new BunitContext();
         var (editor, rows) = Render(ctx);
 
-        editor.FindAll(".screen-row-up")[1].Click();
+        editor.FindAll("button[title='Move up']")[1].Click();
 
         Assert.That(rows.Select(row => row[1]), Is.EqualTo(new[] { "Bak", "Meng" }));
     }
@@ -85,7 +86,7 @@ public class ScreenRowsEditorTests
 
         var (editor, _) = Render(ctx);
 
-        Assert.That(editor.FindAll(".screen-row-up")[0].HasAttribute("disabled"), Is.True);
-        Assert.That(editor.FindAll(".screen-row-down")[1].HasAttribute("disabled"), Is.True);
+        Assert.That(editor.FindAll("button[title='Move up']")[0].HasAttribute("disabled"), Is.True);
+        Assert.That(editor.FindAll("button[title='Move down']")[1].HasAttribute("disabled"), Is.True);
     }
 }

@@ -1,5 +1,5 @@
 using System.Reflection;
-using LouisAgent.Web.Components.Site.Addresses;
+using LouisAgent.Web.Controls.Site.Addresses;
 using Microsoft.AspNetCore.Components;
 
 namespace LouisAgent.Web.Places;

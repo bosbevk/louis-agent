@@ -1,0 +1,16 @@
+@* A chat's panel: a head with the agent's mark, a live dot, its label, a tag and the window's buttons; the chat under. *@
+<div class="chat-panel @Size.StateOf() @Class">
+    <div class="chat-panel-head">
+        @if (Mark is not null)
+        {
+            <span class="chat-panel-mark" aria-hidden="true">@Mark</span>
+        }
+        <i class="chat-panel-dot" aria-hidden="true"></i><span class="chat-panel-label">@Label</span>
+        @if (Tag is not null)
+        {
+            <span class="chat-panel-tag">@Tag</span>
+        }
+        <WindowButtons @bind-Size="Size"/>
+    </div>
+    <div class="chat-panel-body">@ChildContent</div>
+</div>

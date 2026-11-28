@@ -9,6 +9,8 @@ using LouisAgent.Core.Delegation.Messages;
 using LouisAgent.Core.Delegation.Messages.Holes.Addresses;
 using LouisAgent.Core.Delegation.Messages.Holes.Lookups;
 using LouisAgent.Core.Delegation.SubSessions;
+using LouisAgent.Core.Delegation.SubSessions.Peers;
+using LouisAgent.Core.Delegation.SubSessions.Streams;
 using LouisAgent.Core.Usage.Records;
 using LouisAgent.SessionStream.Wire.Requests;
 using Microsoft.Extensions.AI;

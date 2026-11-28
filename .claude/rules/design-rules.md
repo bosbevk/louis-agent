@@ -110,9 +110,11 @@ The design decisions every change keeps, one line each: the *why* is its ADR in 
   "like cool components we could reuse later in other projects". So ask whose it is. A page, its content and
   its data are one site's, and go in that site's project with their tests. A part that knows nothing of the
   site, such as a deck of cards or a framed window, goes in `LouisAgent.Web`. Not clear which: ask Louis.
-- **A site is configured framework components**: its pages hold no HTML, only `LouisAgent.Web`'s controls given its
-  words and data; a shape any site repeats is one control built in the framework first; a site's one-off look is a
-  component of its own. [ADR 0125](../../src/docs/adr/0125-a-site-is-configured-framework-components.md).
+- **Every page is configured framework components**: no page or view, a site's, a framework area's or a pack's,
+  holds HTML, only `LouisAgent.Web`'s controls given its words and data; a raw element lives only inside a control,
+  which the theme styles; a shape any page repeats is one control built in the framework first; a site's one-off look
+  is its class on a framework control, styled in a global partial, and its drawing a file drawn by `MarkImage`.
+  [ADR 0125](../../src/docs/adr/0125-a-site-is-configured-framework-components.md).
 - **Words come from a dictionary factory**: a page's words are never a list of string literals in C#, but
   `PartWords<TPart, TValue>` (`LouisAgent.Composition`), keyed by an enum of its parts, a test holding that every key
   has its words; a page converts when touched. [ADR 0132](../../src/docs/adr/0132-words-come-from-a-dictionary-factory.md).

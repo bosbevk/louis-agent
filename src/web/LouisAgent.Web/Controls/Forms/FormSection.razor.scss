@@ -1,0 +1,20 @@
+@use "web/tools/surface";
+
+/* One part of a page of forms: a rule above it, its heading, its line, then what it holds, in a column. */
+.form-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 14px;
+    @include surface.rule(top);
+}
+.form-section h2 {
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0;
+    color: var(--bs-emphasis-color);
+}
+.form-section p {
+    margin: 0;
+    color: var(--bs-secondary-color);
+}

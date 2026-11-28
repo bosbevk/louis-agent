@@ -1,3 +1,4 @@
 @* The CV's "Save as PDF" (F142): it opens the browser's own print dialog, where saving as a PDF is a destination.
-   The page's print styles lay it out on A4 and leave this button off the paper. *@
-<button type="button" class="btn btn-line cv-print" @onclick="PrintAsync">Save as PDF</button>
+   The page's print styles lay it out on A4 and leave this button off the paper. Drawn with the framework's
+   controls (ADR 0125). *@
+<PressButton Text="Save as PDF" Kind="ButtonKind.Quiet" Part="cv-print" OnClick="PrintAsync"/>

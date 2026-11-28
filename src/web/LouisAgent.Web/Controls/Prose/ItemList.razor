@@ -1,0 +1,9 @@
+@* A list in running text: numbered when its order matters, bulleted when it doesn't. *@
+@if (Numbered)
+{
+    <ol class="item-list">@ChildContent</ol>
+}
+else
+{
+    <ul class="item-list">@ChildContent</ul>
+}

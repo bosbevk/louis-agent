@@ -1,0 +1,19 @@
+@use "web/tools/surface";
+
+/* What a form has to say: what went wrong, or what just happened, in the form's own voice. */
+.form-notice {
+    border-radius: var(--bs-border-radius);
+    padding: 10px 12px;
+    font-size: 13.5px;
+    color: var(--bs-emphasis-color);
+    @include surface.slab(var(--bs-primary-bg-subtle));
+    @include surface.lined(rgba(var(--bs-primary-rgb), .25));
+}
+.form-notice.is-error {
+    @include surface.tint(var(--bs-danger-rgb), .12);
+    @include surface.edged(rgba(var(--bs-danger-rgb), .35));
+}
+.form-notice ul {
+    margin: 6px 0 0;
+    padding-left: 18px;
+}

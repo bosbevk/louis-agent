@@ -1,0 +1,8 @@
+/* A section with its photo: the photo beside its words, a photo's shape and cut to fit, and its cards in a row that
+   wraps under both; on a narrow screen the photo over its words. */
+.photo-section.has-photo { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 1em 3em; align-items: center; }
+.photo-section-photo img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+.photo-section-heading { margin: 0 0 .35em; }
+.photo-section.has-photo .photo-section-cards { grid-column: 1 / -1; }
+.photo-section-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(15em, 1fr)); gap: 1.3em; margin-top: 1.4em; }
+@media (max-width: 760px) { .photo-section.has-photo { grid-template-columns: minmax(0, 1fr); } }

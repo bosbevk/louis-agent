@@ -1,6 +1,7 @@
 using LouisAgent.Choices;
 using LouisAgent.Web.Chats;
 using LouisAgent.Web.Components.Site.Showroom.Mock.Website;
+using LouisAgent.Web.Controls.Staging.Windows;
 using LouisAgent.Web.Scripts;
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
@@ -20,7 +21,10 @@ namespace LouisAgent.Web.Components.Site.Showroom.Mock;
 /// <see cref="MockColours"/>, set on the mock as variables its styles read, its mark, tagline, <see cref="MockFont"/>
 /// and <see cref="MockLook"/>), so its look is its own and never the site's theme. The chat stands in a column
 /// beside the website, and the website lays itself out by the mock's own size, not the screen's, since the stage
-/// beside the rail is narrower than the screen. The place its agent shows is handed down to the places as a cascading value, so a site writes its
+/// beside the rail is narrower than the screen. It is the framework's framed window (Louis's pick "Extend
+/// FramedWindow", 2026-11-28, over pulling its bar out into a control of its own and over a second window with a
+/// copy of the bar): its header is the window's head, its page the window's scrolling body, its chat the column
+/// beside. The place its agent shows is handed down to the places as a cascading value, so a site writes its
 /// places once and never says which is lit; the mock scrolls its own page there through a module beside it. Its pages
 /// register with it as Microsoft's TabSet example has its tabs do (<see cref="MockPage"/>), and the page it's on is
 /// handed down the same way. Where it is has two sources, its agent and a visitor's click; the agent's next place
@@ -37,7 +41,7 @@ public partial class SiteMock : IAsyncDisposable
 
     private readonly MockSiteMap _map = new();
     private JsModule? _module;
-    private ElementReference _page;
+    private FramedWindow _window = null!;
     private string? _scrolledTo;
     private string? _went;
     private string? _shownBefore;
@@ -156,14 +160,8 @@ public partial class SiteMock : IAsyncDisposable
     /// <summary>The pages its menu lists.</summary>
     private IEnumerable<MockPage> MenuPages => _map.Menu;
 
-    /// <summary>The address's classes: new after a page change, so it glows.</summary>
-    private string AddressClass => _pageChanges > 0 ? "mock-address is-new" : "mock-address";
-
-    /// <summary>The address's key: a new one on each page change, so it's drawn afresh and glows again.</summary>
-    private string AddressKey => $"address-{_pageChanges}";
-
-    /// <summary>The loading line's key: a new one on each page change, so it runs again.</summary>
-    private string LoadingKey => $"loading-{_pageChanges}";
+    /// <summary>The address in the bar: the business's, and the page it is on.</summary>
+    private string AddressShown => $"{Address}{Here}";
 
     /// <summary>
     /// A page says it's there; the menu draws again with it. The pages arrive as the website first draws, so the page
@@ -191,7 +189,7 @@ public partial class SiteMock : IAsyncDisposable
     /// </summary>
     public async Task<Page?> ReadPageAsync()
     {
-        var page = await Module.InvokeAsync<Page?>("pageOf", _page, CurrentPage, Title);
+        var page = await Module.InvokeAsync<Page?>("pageOf", _window.Body, CurrentPage, Title);
         return page is null
             ? null
             : page with { Links = [.. MenuPages.Select(entry => new PageArea(entry.Path, entry.Label))] };
@@ -235,12 +233,12 @@ public partial class SiteMock : IAsyncDisposable
         if (page != _pageDrawn)
         {
             _pageDrawn = page;
-            await Module.InvokeVoidAsync("toTop", _page);
+            await Module.InvokeVoidAsync("toTop", _window.Body);
         }
 
         if (Shown == _scrolledTo) return;
         _scrolledTo = Shown;
-        if (Shown is not null) await Module.InvokeVoidAsync("showPlace", _page, Shown);
+        if (Shown is not null) await Module.InvokeVoidAsync("showPlace", _window.Body, Shown);
     }
 
     /// <summary>Lets the module go with the mock.</summary>
@@ -254,7 +252,7 @@ public partial class SiteMock : IAsyncDisposable
     private string Classes => $"site-mock font-{Font.Wire()} look-{Look.Wire()} head-{Header.Wire()}";
 
     /// <summary>The business's colours as the variables the mock's styles read.</summary>
-    private string ColourStyle =>
-        $"--mock-brand: {Colours.Brand}; --mock-on-brand: {Colours.OnBrand}; --mock-page: {Colours.Page}; " +
-        $"--mock-ink: {Colours.Ink}; --mock-label: {Colours.Label}";
+    private string ColourStyle => string.Join("; ",
+        $"--mock-brand: {Colours.Brand}", $"--mock-on-brand: {Colours.OnBrand}", $"--mock-page: {Colours.Page}",
+        $"--mock-ink: {Colours.Ink}", $"--mock-label: {Colours.Label}");
 }

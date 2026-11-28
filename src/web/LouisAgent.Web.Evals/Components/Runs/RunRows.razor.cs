@@ -3,6 +3,7 @@ using LouisAgent.Evals.Contracts.Api;
 using LouisAgent.Web.Evals.Client;
 using LouisAgent.Web.Evals.Words;
 using LouisAgent.Web.Evals.Words.Parts;
+using LouisAgent.Web.Controls.Rows;
 using Microsoft.AspNetCore.Components;
 
 namespace LouisAgent.Web.Evals.Components.Runs;
@@ -25,11 +26,19 @@ public partial class RunRows
     [Parameter, EditorRequired]
     public string Open { get; set; } = "";
 
+    /// <summary>The runs' title.</summary>
+    private static string Title => EvalsWords.Words[EvalsPart.RunsTitle];
+
+    /// <summary>Whether a run is the one whose page this is.</summary>
     private bool IsOpen(RunRow row) => row.Id == Open;
 
+    /// <summary>A run's own page.</summary>
     private string PageOf(RunRow row) => EvalAddress.RunPageOf(Eval, row.Id);
 
-    private static string KindOf(RunRow row) => row.Kind.Wire();
+    /// <summary>What a run ran: its kind and its repeats.</summary>
+    private static string WhatOf(RunRow row) =>
+        $"{row.Kind.Wire()} · {EvalsWords.Count(row.Repeats, EvalsPart.Repeat, EvalsPart.Repeats)}";
 
-    private static string RepeatsOf(RunRow row) => EvalsWords.Count(row.Repeats, EvalsPart.Repeat, EvalsPart.Repeats);
+    /// <summary>How a run went: how many of its conversations passed.</summary>
+    private static string PassedOf(RunRow row) => EvalsWords.Fill(EvalsPart.RunPassed, row.Passed, row.Conversations);
 }

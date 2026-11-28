@@ -1,0 +1,12 @@
+@* One priced line: its name, a dotted leader to its price, and its words under them. *@
+<li class="price-line">
+    <span class="price-line-head">
+        <span class="price-line-name">@Name</span>
+        <span class="price-line-leader" aria-hidden="true"></span>
+        <span class="price-line-price">@Price</span>
+    </span>
+    @if (ChildContent is not null)
+    {
+        <span class="price-line-words">@ChildContent</span>
+    }
+</li>

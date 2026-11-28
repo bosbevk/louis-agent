@@ -1,4 +1,5 @@
 using LouisAgent.Choices;
+using LouisAgent.Web.Controls.Fields;
 
 namespace LouisAgent.Web.Components.Screens.Forms;
 
@@ -25,15 +26,20 @@ public enum ScreenFieldKind
 /// <summary>What a field's kind means for the page.</summary>
 public static class ScreenFieldKinds
 {
-    /// <summary>A field's kind. A name this browser doesn't know is edited as plain words.</summary>
+    /// <summary>
+    /// A field's kind. A name this browser doesn't know, or an empty one (which the parser takes as no choice), is
+    /// edited as plain words.
+    /// </summary>
     public static ScreenFieldKind Of(string wireName) =>
-        SettingChoice.TryParse<ScreenFieldKind>(wireName, out var kind) ? kind!.Value : ScreenFieldKind.Text;
+        SettingChoice.TryParse<ScreenFieldKind>(wireName, out var kind) && kind is { } known
+            ? known
+            : ScreenFieldKind.Text;
 
-    /// <summary>The input a kind is typed into.</summary>
-    public static string InputType(ScreenFieldKind kind) => kind switch
+    /// <summary>The framework's text field's kind a field is typed into.</summary>
+    public static TextKind TextOf(ScreenFieldKind kind) => kind switch
     {
-        ScreenFieldKind.Number => "number",
-        ScreenFieldKind.Link => "url",
-        _ => "text"
+        ScreenFieldKind.Number => TextKind.Number,
+        ScreenFieldKind.Link => TextKind.Url,
+        _ => TextKind.Text
     };
 }

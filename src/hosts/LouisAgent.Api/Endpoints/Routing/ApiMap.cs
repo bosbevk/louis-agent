@@ -55,7 +55,14 @@ internal static class ApiMap
         // the settings pick, read now so a setting that can't be read stops the host as it starts.
         var storeOptions = SessionStoreOptions.FromEnvironment();
         if (storeOptions.Store == SessionStoreKind.Mongo)
-            services.TryAddSingleton<ISessionStore>(_ => MongoStoreFor(storeOptions));
+        {
+            // The database itself is a service too, so what else the host keeps there (F7.1's budgets) uses the same
+            // client and the same setting.
+            services.TryAddSingleton(_ => DatabaseFor(storeOptions));
+            services.TryAddSingleton<ISessionStore>(provider =>
+                new MongoSessionStore(provider.GetRequiredService<IMongoDatabase>(), storeOptions.Retention));
+        }
+
         services.TryAddSingleton<ISessionStore, InMemorySessionStore>();
         services.AddSingleton<AgentSessions>();
         services.AddSingleton(new WorkspaceBoundary(host.Engine.WorkspaceRoot));
@@ -63,13 +70,12 @@ internal static class ApiMap
     }
 
     /// <summary>
-    /// The MongoDB store the settings name: the database the address names, or <see cref="SessionsDatabase"/>.
+    /// The MongoDB database the settings name: the one the address names, or <see cref="SessionsDatabase"/>.
     /// </summary>
-    private static MongoSessionStore MongoStoreFor(SessionStoreOptions options)
+    private static IMongoDatabase DatabaseFor(SessionStoreOptions options)
     {
         var address = MongoUrl.Create(options.Url);
-        var database = new MongoClient(address).GetDatabase(address.DatabaseName ?? SessionsDatabase);
-        return new MongoSessionStore(database, options.Retention);
+        return new MongoClient(address).GetDatabase(address.DatabaseName ?? SessionsDatabase);
     }
 
     /// <summary>

@@ -1,5 +1,3 @@
-@* Animations although the system asks for less: this browser's choice, applied at once. *@
-<label class="settings-check">
-    <input type="checkbox" checked="@Motion" @onchange="e => OnChange.InvokeAsync(e.Value is true)" />
-    <span>@Text.ShowMotion@(ReducedMotion ? "" : Text.SystemAsksNoLess)</span>
-</label>
+@* Animations although the system asks for less: this browser's choice, applied at once. Drawn with the framework's
+   controls (ADR 0125). *@
+<CheckField Label="@Label" Value="Motion" ValueChanged="OnChange"/>

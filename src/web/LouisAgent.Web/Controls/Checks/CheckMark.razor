@@ -1,0 +1,2 @@
+@* A tick or a cross, and the words a screen reader says, so it is never a colour alone. *@
+<span class="check-mark @(Met ? "is-met" : "is-not-met")" aria-hidden="true">@(Met ? "✓" : "✗")</span><span class="visually-hidden">@Words</span>

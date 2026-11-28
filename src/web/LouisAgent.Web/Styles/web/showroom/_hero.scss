@@ -1,0 +1,113 @@
+@use "web/tools/mock";
+@use "web/tools/surface";
+
+/* A mocked business's hero (F127.1): the framework's photo hero, brand bar and fact list in the mock's own look.
+   Global so it reaches the controls' parts, and led by the mock's own names so it outweighs their plain look. */
+
+/* The hero, in the business's display face: its words on the page's colour, set large, beside a photo that fills its
+   side of the hero to the window's edge. */
+.site-mock .mock-hero.photo-hero { flex: none; min-height: 25em; font-family: var(--mock-face); }
+.site-mock .mock-hero .photo-hero-words { padding: 2.6em var(--mock-gutter); }
+.site-mock .mock-hero .photo-hero-line { font-size: 3.2em; font-weight: 400; line-height: 1.06; color: var(--mock-brand); }
+.site-mock .mock-hero .photo-hero-note {
+    max-width: 32em;
+    font: 400 1.1em/1.55 var(--mock-text);
+    color: color-mix(in srgb, var(--mock-ink) 75%, transparent);
+}
+.site-mock .mock-hero .photo-hero-action {
+    margin-top: 1.7em;
+    padding: .9em 1.8em;
+    border-radius: 999px;
+    font: 600 .92em/1 var(--mock-text);
+    letter-spacing: .03em;
+    @include mock.cast(1em, 2em, -1.1em);
+    @include surface.press();
+}
+/* A real photo for the hero, worn with the business's brand (Louis: "real images with real branding, but also not
+   real"): cut to fit its side, washed from the bottom in its brand colour, with a badge of its mark and name. */
+.site-mock .mock-hero .photo-hero-scene.is-photo { min-height: 0; }
+.site-mock .mock-hero .photo-hero-scene.is-photo::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    @include mock.photo-wash();
+}
+.site-mock .mock-hero .mock-photo-badge.brand-bar {
+    flex-wrap: nowrap;
+    gap: .7em;
+    padding: .4em 1em .4em .4em;
+    border-radius: 999px;
+    font: 600 .8em/1 var(--mock-face);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--mock-on-brand);
+    @include mock.fill();
+    @include surface.cast(8px, 20px, -8px, .6, var(--web-shadow-rgb));
+}
+.site-mock .mock-hero .mock-photo-badge .brand-bar-mark { width: 2em; height: 2em; }
+.site-mock .mock-hero .mock-photo-badge .brand-bar-name { font-size: 1em; }
+
+/* The facts, a band the whole width under the hero, each in the brand's small capitals between hairlines. */
+.site-mock .mock-facts.fact-list {
+    flex: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 0;
+    padding: 0 var(--mock-gutter);
+    opacity: 1;
+    @include mock.line(block, $share: 16%);
+    @include mock.wash(7%, var(--mock-page));
+}
+.site-mock .mock-facts li {
+    padding: 1.5em 1em;
+    font: 600 .74em/1.4 var(--mock-caps);
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    text-align: center;
+    color: var(--mock-brand);
+}
+.site-mock .mock-facts li + li { @include mock.line(left, $share: 16%); }
+
+/* Editorial: a big heading in the business's ink, the photo framed and smaller at its side, a double rule under the
+   hero, and a squarer button. */
+.look-editorial .mock-hero.photo-hero {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, .7fr);
+    @include mock.line(bottom, ink, 35%, 3px, double);
+}
+.look-editorial .mock-hero .photo-hero-line { font-size: 3.6em; font-weight: 600; letter-spacing: -.01em; color: var(--mock-ink); }
+.look-editorial .mock-hero .photo-hero-scene { margin: 2.4em var(--mock-gutter) 2.4em 0; }
+.look-editorial .mock-hero .photo-hero-scene.is-photo { border-radius: .3em; @include mock.cast(1.6em, 3em, -1.8em); }
+.look-editorial .mock-hero .photo-hero-action { border-radius: .25em; }
+
+/* Banner: the photo a tall band across the whole page, washed deep in the brand colour from its foot and from the
+   side its words stand on, with the words set on that wash in the colour that reads on the brand, and the button
+   turned round to match. */
+.look-banner .mock-hero.photo-hero { position: relative; display: block; min-height: 0; }
+.look-banner .mock-hero .photo-hero-scene { height: 27em; }
+.look-banner .mock-hero .photo-hero-scene svg { height: 100%; }
+.look-banner .mock-hero .photo-hero-scene.is-photo::after { @include mock.photo-wash($banner: true); }
+.look-banner .mock-hero .photo-hero-badge { top: 1.6em; bottom: auto; left: var(--mock-gutter); }
+.look-banner .mock-hero .photo-hero-words {
+    position: absolute;
+    z-index: 2;
+    inset: auto 0 0;
+    max-width: 48em;
+    padding: 0 var(--mock-gutter) 2.6em;
+}
+.look-banner .mock-hero .photo-hero-line { font-size: 3.7em; color: var(--mock-on-brand); }
+.look-banner .mock-hero .photo-hero-note { color: color-mix(in srgb, var(--mock-on-brand) 88%, transparent); }
+.look-banner .mock-hero .photo-hero-action { box-shadow: none; @include mock.press-turned(); }
+
+/* A narrow mock (a phone, or a small stage): the hero stacks, its words over its photo, and reaches the window's
+   edges past the page's thin gutter there. */
+@container (max-width: 760px) {
+    .site-mock .mock-hero.photo-hero, .look-editorial .mock-hero.photo-hero { display: block; min-height: 0; margin: 0 -16px; }
+    .site-mock .mock-hero .photo-hero-words { padding: 1.3em 16px; }
+    .site-mock .mock-hero .photo-hero-line, .look-editorial .mock-hero .photo-hero-line, .look-banner .mock-hero .photo-hero-line { font-size: 1.65em; }
+    .site-mock .mock-hero .photo-hero-scene, .look-banner .mock-hero .photo-hero-scene { height: 12em; }
+    .look-editorial .mock-hero .photo-hero-scene { margin: 0; }
+    .look-banner .mock-hero .photo-hero-words { position: static; max-width: none; @include mock.fill(); }
+    .site-mock .mock-facts.fact-list { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0 -16px; }
+    .site-mock .mock-facts li:nth-child(odd) { border-left: 0; }
+}

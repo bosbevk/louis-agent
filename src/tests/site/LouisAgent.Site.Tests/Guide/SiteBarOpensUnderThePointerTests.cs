@@ -1,5 +1,5 @@
 using LouisAgent.Web.Components.Areas;
-using LouisAgent.Web.Components.Widget.Bar.Opening;
+using LouisAgent.Web.Controls.Widget.Bar.Opening;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace LouisAgent.Site.Tests.Guide;

@@ -4,17 +4,15 @@
 @layout ChatLayout
 
 @* The code-review app on the framework's chat frame: its name and its links to the packs' screens. The frame draws
-   the switch for the app's themes itself. *@
+   the switch for the app's themes itself. Drawn with the framework's controls (ADR 0125). *@
 
 <ChatShell @ref="_shell" SessionId="@SessionId" ChatPath="chat" Title="Louis Agent" OpenSession="OpenSessionAsync" VoicePrefix="" DefaultLanguage="en"
            BrandTitle="Louis Agent" Features="Features">
     <Logo>LOUIS AGENT</Logo>
     <Views>
-        <nav class="side-nav">
-            <a class="side-link" href="admin/screens/workspace-files"><span class="ic i-file" aria-hidden="true"></span>Files</a>
-            <a class="side-link" href="admin/screens/git-changes"><span class="ic i-check" aria-hidden="true"></span>Changes</a>
-            <a class="side-link" href="admin/screens/git-branches"><span class="ic i-folder" aria-hidden="true"></span>Branches</a>
-        </nav>
+        <SideLink Text="Files" Href="admin/screens/workspace-files" Icon="file"/>
+        <SideLink Text="Changes" Href="admin/screens/git-changes" Icon="check"/>
+        <SideLink Text="Branches" Href="admin/screens/git-branches" Icon="folder"/>
     </Views>
-    <Empty Context="empty"><EmptyChat Composer="empty.MessageBox" /></Empty>
+    <Empty Context="empty"><EmptyChat Composer="empty.MessageBox"/></Empty>
 </ChatShell>

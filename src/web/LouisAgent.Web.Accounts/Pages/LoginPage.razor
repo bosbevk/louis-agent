@@ -1,13 +1,13 @@
 @page "/login"
 @layout AccountFrame
 
-@* Sign in, the same on every site: the form, then the other ways in. A person already signed in is sent on. *@
+@* Sign in, the same on every site: the form, then the other ways in. A person already signed in is sent on. Drawn
+   with the framework's controls (ADR 0125). *@
 
 <PageTitle>@Text.SignIn</PageTitle>
 
-<h1>@Text.SignIn</h1>
-<p>@Text.SignInIntro</p>
-<AccountNotice Message="@(Failed == "external" ? Text.ExternalFailed : null)" IsError="true" />
-<LoginForm OnSignedIn="GoOn" />
-<PasskeySignIn OnSignedIn="GoOn" />
-<ProviderButtons ReturnUrl="@ReturnUrl" />
+<PageTop Title="@Text.SignIn" Lead="@Text.SignInIntro"/>
+<FormNotice Message="@(Failed == "external" ? Text.ExternalFailed : null)" IsError="true"/>
+<LoginForm OnSignedIn="GoOn"/>
+<PasskeySignIn OnSignedIn="GoOn"/>
+<ProviderButtons ReturnUrl="@ReturnUrl"/>

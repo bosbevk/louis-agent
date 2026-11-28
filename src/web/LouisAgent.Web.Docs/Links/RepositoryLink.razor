@@ -1,2 +1,4 @@
 @namespace LouisAgent.Web.Docs.Links
-<a class="doc-link" href="@Href" target="_blank" rel="noopener">@ChildContent</a>
+@* A link to another repository, beside the doc links and drawn as they are. Drawn with the framework's controls
+   (ADR 0125). *@
+<ChipLink Href="@Href">@ChildContent</ChipLink>

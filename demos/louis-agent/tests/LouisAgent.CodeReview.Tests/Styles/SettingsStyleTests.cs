@@ -22,24 +22,32 @@ public class SettingsStyleTests
         return match.Groups[1].Value;
     }
 
-    /// <summary>The checkbox line keeps the settings' side margins, so it lines up with the boxes above it.</summary>
+    /// <summary>
+    /// Every setting is a framework field, the motion checkbox, the location box and the currency among them, and
+    /// they share one rule for their side margins, so they line up; no setting keeps a look of its own.
+    /// </summary>
     [Test]
     public void TheMotionCheckbox_LinesUpWithTheOtherSettings()
     {
-        string margin = Regex.Match(RuleOf(".settings"), @"margin:\s*([^;]+);").Groups[1].Value;
-        string check = RuleOf(".settings-check");
+        var fields = Regex.Match(Css, @"\.sidebar-settings(\[b-[a-z0-9]+\])? \.field\s*\{([^}]*)\}");
 
-        Assert.That(check, Does.Contain("display: flex"), "the box beside its words, not above them");
-        Assert.That(check, Does.Contain($"margin: {margin}"), "the same side margins as the settings above it");
+        Assert.Multiple(() =>
+        {
+            Assert.That(fields.Success, Is.True, "no rule for the settings' fields");
+            Assert.That(fields.Groups[2].Value, Does.Match(@"margin:\s*10px 8px 0"), "the settings' side margins");
+            Assert.That(Css, Does.Not.Match(@"(^|[\s}])\.settings\s*\{"), "a setting with a look of its own");
+        });
     }
 
     /// <summary>A picker's arrow sits a little in from its edge (Louis: "icon must move a bit in").</summary>
     [Test]
     public void APickersArrow_SitsInFromTheEdge() =>
-        Assert.That(Css, Does.Match(@"\.settings select\s*\{\s*padding-right:\s*1[2-9]px"));
+        Assert.That(Css, Does.Match(@"select\.field-box\s*\{\s*padding-right:\s*1[2-9]px"));
 
-    /// <summary>A picker's open list is the menu's dark with the bright text, never bright text on the browser's white.</summary>
+    /// <summary>
+    /// A picker's open list is the menu's dark with the bright text, never bright text on the browser's white.
+    /// </summary>
     [Test]
     public void APickersOptions_SitOnTheMenusColour() =>
-        Assert.That(RuleOf(".settings select option"), Does.Contain("background: var(--web-menu-bg)"));
+        Assert.That(RuleOf("select.field-box option"), Does.Contain("background: var(--web-menu-bg)"));
 }

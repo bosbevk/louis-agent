@@ -1,71 +1,48 @@
-@* A branch (its commits and what merging it would bring) or a single commit, with its diff. *@
-
-<div class="file-viewer">
-    <header class="file-header">
-        @if (Branch is { } b)
-        {
-            <div class="file-title">
-                <span class="file-path" title="@b.Branch.Name">⎇ @b.Branch.Name</span>
-                <span class="file-meta">
-                    @if (b.Branch.Merged)
-                    {
-                        <text>merged into @b.Into</text>
-                    }
-                    else
-                    {
-                        <text>@b.Branch.Ahead commit@(b.Branch.Ahead == 1 ? "" : "s") to merge into @b.Into</text>
-                        @if (b.Branch.Behind > 0) { <text> · @b.Into is @b.Branch.Behind ahead of where it started</text> }
-                    }
-                    · last commit by @b.Branch.Author, @RelativeTime.Ago(b.Branch.Date)
-                </span>
-            </div>
-            <div class="file-actions">
-                @if (!b.Branch.Merged && !b.Branch.Current)
-                {
-                    <button class="send" disabled="@Busy" @onclick="() => OnMerge.InvokeAsync(b.Branch.Name)">Merge into @b.Into</button>
-                }
-                else if (b.Branch.Merged)
-                {
-                    <button class="secondary" disabled="@Busy" @onclick="() => OnDelete.InvokeAsync(b.Branch.Name)">Delete branch</button>
-                }
-                <button class="icon" title="Close" @onclick="OnClose">×</button>
-            </div>
-        }
-        else if (Commit is { } c)
-        {
-            <div class="file-title">
-                <span class="file-path" title="@c.Commit.Sha"><span class="sha">@c.Commit.ShortSha</span> @c.Commit.Subject</span>
-                <span class="file-meta">
-                    @c.Commit.Author · @RelativeTime.Ago(c.Commit.Date)
-                    @if (c.Commit.IsMerge) { <text> · merge commit (diff against its first parent)</text> }
-                    @foreach (string reference in c.Commit.Refs)
-                    {
-                        <span class="ref">@reference</span>
-                    }
-                </span>
-            </div>
-            <div class="file-actions">
-                <button class="icon" title="Close" @onclick="OnClose">×</button>
-            </div>
-        }
-    </header>
-
-    <div class="diff-body">
-        @if (Branch is { Commits.Count: > 0 } withCommits)
-        {
-            <div class="history-commits">
-                @foreach (var commit in withCommits.Commits)
-                {
-                    <button class="history-commit" title="Show this commit" @onclick="() => OnOpenCommit.InvokeAsync(commit.Sha)">
-                        <span class="sha">@commit.ShortSha</span> @commit.Subject <span class="change-folder">@commit.Author · @RelativeTime.Ago(commit.Date)</span>
-                    </button>
-                }
-            </div>
-        }
-        @if (Commit is { Body.Length: > 0 } withBody && withBody.Body.Trim() != withBody.Commit.Subject)
-        {
-            <pre class="commit-body">@withBody.Body</pre>
-        }
-        <PatchView Diff="@(Branch?.Diff ?? Commit?.Diff ?? "")" Truncated="@(Branch?.Truncated ?? Commit?.Truncated ?? false)" />
-    </div>
-</div>
+@* An open branch or commit: what's in it, and the buttons to merge or delete a branch. Drawn with the framework's
+   controls (ADR 0125). *@
+@if (Branch is { } b)
+{
+    <FileView Title="@TitleOf(b)" TitleHint="@b.Branch.Name" Diff="true">
+        <About>@BranchMeta(b)</About>
+        <Actions>
+            @if (!b.Branch.Merged && !b.Branch.Current)
+            {
+                <ActionButton Part="branch-merge" Text="@MergeText(b)" Disabled="@Busy"
+                              OnClick="() => OnMerge.InvokeAsync(b.Branch.Name)"/>
+            }
+            else if (b.Branch.Merged)
+            {
+                <ActionButton Text="Delete branch" Disabled="@Busy" OnClick="() => OnDelete.InvokeAsync(b.Branch.Name)"/>
+            }
+            <ActionButton Part="history-close" Text="×" Title="Close" OnClick="OnClose"/>
+        </Actions>
+        <ChildContent>
+            @foreach (var commit in b.Commits)
+            {
+                <PickRow @key="commit.Sha" Name="@NameOf(commit)" Detail="@DetailOf(commit)" Pickable="false"
+                         Hint="Show this commit" OnOpen="() => OnOpenCommit.InvokeAsync(commit.Sha)"/>
+            }
+            <PatchView Diff="@b.Diff" Truncated="@b.Truncated"/>
+        </ChildContent>
+    </FileView>
+}
+else if (Commit is { } c)
+{
+    <FileView Title="@NameOf(c.Commit)" TitleHint="@c.Commit.Sha" Diff="true">
+        <About>
+            @CommitMeta(c)
+            @foreach (string reference in c.Commit.Refs)
+            {
+                <Tag Text="@reference"/>
+            }
+        </About>
+        <Actions><ActionButton Part="history-close" Text="×" Title="Close" OnClick="OnClose"/></Actions>
+        <ChildContent>
+            @if (HasBody(c))
+            {
+                <CodeBlock Text="@c.Body"/>
+            }
+            <PatchView Diff="@c.Diff" Truncated="@c.Truncated"/>
+        </ChildContent>
+    </FileView>
+}

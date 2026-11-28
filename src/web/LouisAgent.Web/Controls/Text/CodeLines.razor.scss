@@ -1,0 +1,13 @@
+/* A key or codes to copy: in monospace, a line each, each selected whole with one click. */
+.code-lines {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-family: var(--bs-font-monospace);
+    letter-spacing: .08em;
+    color: var(--bs-emphasis-color);
+}
+.code-lines li { user-select: all; }

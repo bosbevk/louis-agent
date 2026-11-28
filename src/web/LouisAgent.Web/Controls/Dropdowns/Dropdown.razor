@@ -1,0 +1,13 @@
+@* A menu that drops from its button, as Bootstrap's dropdown draws it: the button beside the menu, in one wrapper. *@
+<div class="@WrapperClasses">
+    <button class="@ToggleClasses" type="button" data-bs-toggle="dropdown" data-bs-popper-config="@PopperConfig"
+            aria-expanded="false" aria-label="@Label" title="@Title">@if (Kind == ToggleKind.Dots)
+        {
+            @("⋯")
+        }
+        else
+        {
+            @Toggle
+        }</button>
+    <ul class="@MenuClasses">@ChildContent</ul>
+</div>

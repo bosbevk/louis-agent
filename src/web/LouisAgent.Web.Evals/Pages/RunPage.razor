@@ -5,47 +5,47 @@
 @* A run's page (F126.3.2): the number first, then what the run ran with, then its conversations, the failed ones
    first, and the eval's other runs at the foot. A run that ended early says how first; a going run is read again
    every few seconds and can be stopped (F126.3.4); one that has ended can be re-graded, and a re-grade says what it
-   did (F126.4); a run the host doesn't have is one line. *@
+   did (F126.4); a run the host doesn't have is one line. Drawn with the framework's controls (ADR 0125). *@
 
 <PageTitle>@Eval · Run · Admin</PageTitle>
 
-<nav class="run-crumbs" aria-label="Breadcrumb"><a href="@EvalAddress.EvalsPage">Evals</a> / @Eval</nav>
+<Breadcrumbs Part="run-crumbs">
+    <Crumb Text="@Word(EvalsPart.EvalsTitle)" Href="@EvalAddress.EvalsPage"/>
+    <Crumb Text="@Eval"/>
+</Breadcrumbs>
 
-<div class="page-head">
-    <div>
-        <h1>@Eval@if (_run is { } shown)
-            {
-                <span> · run of @EvalsWords.FormatLocal(shown.StartedAt)</span>
-            }</h1>
+<PageTop Title="@Title">
+    <Below>
         @switch (_run?.Status)
         {
             case RunStatus.Finished:
-                <p class="mb-0">@Passed of @Graded conversations passed. A conversation passes only when every one of its repeats does.</p>
+                <ToneText Text="@FinishedHead" Line="true"/>
                 <RunChangeLine Eval="@Eval" Change="Change" Before="_before"/>
                 break;
             case RunStatus.CouldNotFinish:
-                <p>@Graded of @Held conversations were graded, then the run could not go on.</p>
+                <ToneText Text="@CouldNotGoOnHead" Line="true"/>
                 break;
             case RunStatus.Stopped:
-                <p>@StoppedHead</p>
+                <ToneText Text="@StoppedHead" Line="true"/>
                 break;
             case RunStatus.Running:
-                <p class="run-running">@GoingHead</p>
+                <ToneText Part="run-running" Text="@GoingHead" Line="true"/>
                 break;
         }
-    </div>
-    <div class="page-actions">
+    </Below>
+    <Actions>
         @if (Going)
         {
-            <button class="header-button run-stop" type="button" @onclick="StopAsync" disabled="@_stopping">@StopTheRun</button>
+            <ActionButton Part="run-stop" Text="@StopTheRun" OnClick="StopAsync" Disabled="@_stopping"/>
         }
         else
         {
             <RegradeButton Eval="@Eval" Run="@Run"/>
-            <button class="header-button run-reload" type="button" @onclick="LoadAsync" disabled="@_loading"><span class="ic i-refresh" aria-hidden="true"></span>Reload</button>
+            <ActionButton Part="run-reload" Text="@Word(EvalsPart.Reload)" Icon="refresh" OnClick="LoadAsync"
+                          Disabled="@_loading"/>
         }
-    </div>
-</div>
+    </Actions>
+</PageTop>
 
 @if (_error is { } error)
 {
@@ -54,11 +54,11 @@
 
 @if (_missing)
 {
-    <section class="card-p run-missing">This host has no run @Run.</section>
+    <Panel Part="run-missing"><ChildContent><ToneText Text="@NoRun" Line="true"/></ChildContent></Panel>
 }
 else if (_loading && _run is null)
 {
-    <section class="card-p run-loading"><span class="muted">Loading…</span></section>
+    <Panel Part="run-loading"><ChildContent><QuietLine Text="@Word(EvalsPart.Loading)"/></ChildContent></Panel>
 }
 else if (_run is { } run)
 {
@@ -68,30 +68,24 @@ else if (_run is { } run)
         <RegradeChanges Eval="@Eval" Run="run" Graded="graded"/>
     }
 
-    <section class="card-p run-this">
-        <h2>This run</h2>
-        <RunFigures>
-            <p class="run-score col-12 col-lg-auto"><span class="run-passed">@run.Passed</span> <span class="run-of">of @run.Conversations.Count @(run.Status == RunStatus.Finished ? "passed" : "graded passed")</span></p>
-            <RunFigure Name="Kind">@Kind</RunFigure>
-            <RunFigure Name="Repeats">@run.Repeats</RunFigure>
-            <RunFigure Name="@TimeName">@Time</RunFigure>
-            <RunFigure Name="@AgentCostName"><span class="run-cost">@Cost</span></RunFigure>
-            <RunFigure Name="@JudgeCostName"><span class="run-judge-cost">@JudgeCost</span></RunFigure>
-            <RunFigure Name="Facts met">@run.CountFacts().Met of @run.CountFacts().Of</RunFigure>
-            <RunFigure Name="Criteria met">@run.CountCriteria().Met of @run.CountCriteria().Of</RunFigure>
-        </RunFigures>
-        @if (run.PageSent)
-        {
-            <p class="run-asked">Asked as <code>@run.Agent</code>, with the page a visitor's message carries.</p>
-        }
-        else
-        {
-            <p class="run-asked">Asked as <code>@run.Agent</code>, without the page a visitor's message carries.</p>
-        }
-    </section>
+    <Panel Part="run-this">
+        <Title>@Word(EvalsPart.ThisRun)</Title>
+        <ChildContent>
+            <Figures>
+                <Figure Part="run-passed" Value="@PassedOf(run)" Name="@OfLine(run)"/>
+                <Figure Name="@Word(EvalsPart.KindLabel)" Value="@Kind"/>
+                <Figure Name="@Word(EvalsPart.RepeatsLabel)" Value="@RepeatsOf(run)"/>
+                <Figure Name="@TimeName" Value="@Time"/>
+                <Figure Part="run-cost" Name="@AgentCostName" Value="@Cost"/>
+                <Figure Part="run-judge-cost" Name="@JudgeCostName" Value="@JudgeCost"/>
+                <Figure Name="@Word(EvalsPart.FactsMet)" Value="@MetOf(run.CountFacts())"/>
+                <Figure Name="@Word(EvalsPart.CriteriaMet)" Value="@MetOf(run.CountCriteria())"/>
+            </Figures>
+            <ToneText Part="run-asked" Text="@AskedLine(run)" Tone="Tone.Quiet" Line="true"/>
+        </ChildContent>
+    </Panel>
 
     <RunConversations Eval="@Eval" Run="run" Change="Change"/>
     <RunTrend Eval="@Eval" Rows="_runs" Current="@run.Id"/>
-
     <RunRows Eval="@Eval" Rows="_runs" Open="@run.Id"/>
 }

@@ -1,0 +1,9 @@
+@* One crumb: a link back, or the page itself. *@
+@if (Href is not null)
+{
+    <a class="crumb" href="@Href">@Text</a>
+}
+else
+{
+    <span class="crumb">@Text</span>
+}

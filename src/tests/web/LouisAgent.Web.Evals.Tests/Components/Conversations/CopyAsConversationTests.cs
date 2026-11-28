@@ -25,11 +25,11 @@ public class CopyAsConversationTests
         copy.SetResult(true);
         var (button, stub) = Render(ctx);
 
-        button.Find("button.conversation-copy").Click();
+        button.Find("button[data-part=conversation-copy]").Click();
 
         button.WaitForAssertion(() =>
-            Assert.That(button.Find("button.conversation-copy").TextContent, Is.EqualTo("Copied ✓")));
-        Assert.That(button.Find(".conversation-copied").TextContent, Does.Contain("guide.eval.json"));
+            Assert.That(button.Find("button[data-part=conversation-copy]").TextContent, Is.EqualTo("Copied ✓")));
+        Assert.That(button.Find("[data-part=conversation-copied]").TextContent, Does.Contain("guide.eval.json"));
         Assert.That(stub.Requests.Single().Url,
             Is.EqualTo("http://localhost/v1/admin/evals/runs/20261123-131900-guide/guide-walk/as-file"));
     }
@@ -43,10 +43,10 @@ public class CopyAsConversationTests
         copy.SetResult(false);
         var (button, _) = Render(ctx);
 
-        button.Find("button.conversation-copy").Click();
+        button.Find("button[data-part=conversation-copy]").Click();
 
         button.WaitForAssertion(() =>
-            Assert.That(button.Find(".conversation-copied").TextContent, Does.Contain("didn't allow")));
+            Assert.That(button.Find("[data-part=conversation-copied]").TextContent, Does.Contain("didn't allow")));
     }
 
     /// <summary>The button over a stub of the API that answers the block.</summary>

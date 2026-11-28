@@ -1,0 +1,5 @@
+/* What a panel says while empty: a picture with a soft glow, a title and a line, in a centred column. */
+.work-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 40px 12px; color: var(--bs-secondary-color); font-size: 13.5px; }
+.work-empty img { opacity: .85; filter: drop-shadow(0 10px 24px rgba(var(--bs-primary-rgb), .3)); }
+.work-empty strong { color: var(--bs-emphasis-color); font-size: 15px; }
+.work-empty p { margin: 0; }

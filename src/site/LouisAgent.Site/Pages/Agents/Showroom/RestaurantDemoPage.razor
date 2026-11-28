@@ -1,4 +1,5 @@
 @page "/restaurant-demo"
+@using LouisAgent.Web.Controls.Tiles
 @layout ShowroomLayout
 
 <PageTitle>A restaurant's agent · louis-agent</PageTitle>
@@ -17,22 +18,7 @@
               HeroPhotoAlt="The stoep in the late sun, its wooden tables set in rows">
     <Pages><WheatfieldSite /></Pages>
     <Mark>
-        @* Wheatfield Kitchen's sample mark (mockup 0): a wheat ear in wheat gold on its olive, inside a double ring. *@
-        <svg viewBox="0 0 48 48">
-            <circle cx="24" cy="24" r="23" fill="#2c4a34" />
-            <circle cx="24" cy="24" r="20.6" fill="none" stroke="#d6ae5c" stroke-width=".8" />
-            <circle cx="24" cy="24" r="19.2" fill="none" stroke="#d6ae5c" stroke-width=".35" />
-            <path d="M24 37V12.5" stroke="#d6ae5c" stroke-width="1.2" stroke-linecap="round" />
-            <g fill="#d6ae5c">
-                <ellipse cx="21.4" cy="17" rx="2" ry="3.5" transform="rotate(-30 21.4 17)" />
-                <ellipse cx="26.6" cy="17" rx="2" ry="3.5" transform="rotate(30 26.6 17)" />
-                <ellipse cx="21.4" cy="22" rx="2" ry="3.5" transform="rotate(-30 21.4 22)" />
-                <ellipse cx="26.6" cy="22" rx="2" ry="3.5" transform="rotate(30 26.6 22)" />
-                <ellipse cx="21.4" cy="27" rx="2" ry="3.5" transform="rotate(-30 21.4 27)" />
-                <ellipse cx="26.6" cy="27" rx="2" ry="3.5" transform="rotate(30 26.6 27)" />
-                <ellipse cx="24" cy="12" rx="1.7" ry="2.9" />
-            </g>
-            <path d="M24 34c-2.8-.8-4.6-2.6-5.4-5.2M24 34c2.8-.8 4.6-2.6 5.4-5.2" fill="none" stroke="#d6ae5c" stroke-width="1" stroke-linecap="round" />
-        </svg>
+        @* Wheatfield Kitchen's sample mark (mockup 0), a file of its own. *@
+        <MarkImage Src="images/showroom/wheatfield-mark.svg"/>
     </Mark>
 </BusinessDemo>

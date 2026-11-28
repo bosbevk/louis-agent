@@ -1,0 +1,15 @@
+@* A page's top: its title, a line on what it is for and what stands under it, and its actions to the right. *@
+<div class="page-head">
+    <div>
+        <h1>@Title</h1>
+        @if (Lead is not null)
+        {
+            <p>@Lead</p>
+        }
+        @Below
+    </div>
+    @if (Actions is not null)
+    {
+        <div class="page-actions">@Actions</div>
+    }
+</div>

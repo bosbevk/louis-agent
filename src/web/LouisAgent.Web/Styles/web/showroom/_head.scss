@@ -1,0 +1,66 @@
+@use "web/tools/mock";
+@use "web/tools/surface";
+
+/* A mocked business's header (F127.1, apart from its mock since F127.2): the framework's brand bar and menu buttons
+   in the mock's own look. Its mark, its wordmark in its display face (--mock-face) with its tagline under it, and its
+   menu, both in its small capitals (--mock-caps) and its label colour (--mock-label), all set on its mock from its
+   brand. A band of its brand colour unless its mock says another. It stands over the website's page, in the mock's
+   first column, and takes the mock's size (--mock-size), so its sizes, in em, grow with the window. Global so it
+   reaches the controls' parts, and led by the mock's own names so it outweighs their plain look. */
+.site-mock .mock-header.brand-bar {
+    grid-column: 1;
+    flex-wrap: nowrap;
+    gap: 1.4em;
+    padding: 1.1em 2.6em;
+    font-family: var(--mock-face);
+    font-size: var(--mock-size);
+    color: var(--mock-on-brand);
+    @include mock.wears();
+    @include surface.bar($blur: none);
+}
+.site-mock .mock-header .brand-bar-name { font-size: 1.3em; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+.site-mock .mock-header .brand-bar-tagline {
+    font: 500 .68em/1 var(--mock-caps);
+    letter-spacing: .3em;
+    text-transform: uppercase;
+    color: var(--mock-label);
+    opacity: 1;
+}
+.site-mock .mock-header .mock-nav { gap: 2.2em; margin-left: auto; font: 500 .78em/1 var(--mock-caps); }
+/* Its menu's words are its pages (F127.2), buttons a visitor clicks, in spaced capitals; the page it's on is
+   underlined. */
+.site-mock .mock-header .menu-button { letter-spacing: .18em; text-transform: uppercase; }
+
+/* Each brand's wordmark (mockup 0): an italic Cormorant, a plain Gloock, a Bodoni in spaced capitals. */
+.font-cormorant .mock-header .brand-bar-name { font-size: 2em; font-style: italic; letter-spacing: .005em; text-transform: none; }
+.font-gloock .mock-header .brand-bar-name { font-size: 2em; font-weight: 400; letter-spacing: 0; text-transform: none; }
+.font-bodoni .mock-header .brand-bar-name { font-size: 1.5em; font-weight: 500; letter-spacing: .18em; }
+
+/* A band (a coastal boutique): a hairline of its text colour under it. */
+.head-band .mock-header.brand-bar { @include mock.head-band(); }
+
+/* Ruled (an established firm): the page's colour under a rule of its label colour, the words in its brand colour. */
+.head-ruled .mock-header.brand-bar {
+    padding-top: 1.35em;
+    color: var(--mock-brand);
+    @include mock.head-ruled();
+}
+
+/* Lined (a farm bistro): the page's colour over a double line of its brand colour. */
+.head-lined .mock-header.brand-bar {
+    padding-bottom: 1.35em;
+    color: var(--mock-brand);
+    @include mock.head-lined();
+}
+.head-ruled .mock-header .menu-button.is-current, .head-lined .mock-header .menu-button.is-current {
+    @include mock.head-current();
+}
+
+/* A narrow mock (a phone): the wordmark smaller, and the menu in a row of its own under the name, scrolling sideways,
+   so a phone can click through the pages too. */
+@container (max-width: 760px) {
+    .site-mock .mock-header.brand-bar { flex-wrap: wrap; gap: 8px 14px; padding: 12px 16px; }
+    .site-mock .mock-header .mock-nav { flex-basis: 100%; flex-wrap: nowrap; gap: 16px; margin-left: 0; overflow-x: auto; white-space: nowrap; }
+    .font-cormorant .mock-header .brand-bar-name, .font-gloock .mock-header .brand-bar-name { font-size: 1.6em; }
+    .font-bodoni .mock-header .brand-bar-name { font-size: 1.15em; }
+}

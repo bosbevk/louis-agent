@@ -1,0 +1,6 @@
+/* A form's parts in a column: its notice, its fields, its button and its links. */
+.form-box {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}

@@ -48,12 +48,12 @@ public class PasskeyComponentsTests
             """{"passkeys":[{"id":"cred-0","name":"Laptop","createdAt":"2026-11-07T10:00:00Z"}]}""");
         using var _ = ctx;
         var cut = ctx.Render<PasskeyList>();
-        cut.WaitForAssertion(() => Assert.That(cut.Find(".account-logins li span").TextContent, Is.EqualTo("Laptop")));
+        cut.WaitForAssertion(() => Assert.That(cut.Find(".data-table tbody td").TextContent, Is.EqualTo("Laptop")));
 
         cut.Find("input[type=text]").Change("Phone");
         cut.Find("form").Submit();
 
-        cut.WaitForAssertion(() => Assert.That(cut.Find(".account-notice").TextContent, Does.Contain("is added")));
+        cut.WaitForAssertion(() => Assert.That(cut.Find(".form-notice").TextContent, Does.Contain("is added")));
         var posted = handler.Requests.Single(r =>
             r.Url.EndsWith("/account/passkeys", StringComparison.Ordinal) && r.Method == HttpMethod.Post);
         Assert.That(JsonSerializer.Deserialize<PasskeyBody>(posted.Body!, AccountJson.Web),
@@ -72,7 +72,7 @@ public class PasskeyComponentsTests
         cut.WaitForAssertion(() =>
         {
             Assert.That(cut.FindAll("form"), Is.Empty);
-            Assert.That(cut.Find("p.muted").TextContent, Does.Contain("can't do passkeys"));
+            Assert.That(cut.FindAll(".muted").Last().TextContent, Does.Contain("can't do passkeys"));
         });
     }
 

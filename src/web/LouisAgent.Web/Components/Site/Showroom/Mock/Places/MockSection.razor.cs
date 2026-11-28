@@ -43,7 +43,6 @@ public partial class MockSection
     private IEnumerable<string> ClassNames()
     {
         yield return "mock-section";
-        if (Photo is not null) yield return "has-photo";
         if (Shown == Path) yield return "is-shown";
     }
 }

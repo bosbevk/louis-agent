@@ -157,11 +157,11 @@ public class ChatShellTests
         using var ctx = Context(out _);
         var cut = Render(ctx);
         Send(cut);
-        Assert.That(cut.Find(".chat-usage").TextContent, Does.Contain("This chat"));
+        Assert.That(cut.Find(".figure-line").TextContent, Does.Contain("This chat"));
 
         cut.Render(parameters => parameters.Add(shell => shell.UsageLine, _ => "<b>Ours</b>"));
 
-        Assert.That(cut.Find(".chat-usage").TextContent, Is.EqualTo("Ours"));
+        Assert.That(cut.Find(".figure-line").TextContent, Is.EqualTo("Ours"));
     }
 
     /// <summary>A placeholder says it's coming, in the framework's words.</summary>

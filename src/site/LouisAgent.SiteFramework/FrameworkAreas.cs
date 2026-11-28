@@ -1,4 +1,5 @@
 using LouisAgent.SiteFramework.Layout;
+using LouisAgent.Web.Budgets;
 using LouisAgent.Web.Components.Areas;
 using LouisAgent.Web.Docs;
 using LouisAgent.Web.Evals;
@@ -41,6 +42,6 @@ public static class FrameworkAreas
     /// </summary>
     public static void Name(SiteAreasBuilder areas) =>
         areas.Flat().Framework().Docs(DocsAddress.GitHub(Repository, "main"))
-            .Admin(typeof(AdminLayout)).Evals()
+            .Admin(typeof(AdminLayout)).Evals().Budgets()
             .Places(Home, typeof(App).Assembly);
 }

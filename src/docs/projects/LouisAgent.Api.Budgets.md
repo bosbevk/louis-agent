@@ -1,0 +1,187 @@
+# LouisAgent.Api.Budgets — design
+
+> **Explanation.** How a host keeps the budgets its admin sets, adds up what was spent, and serves both behind the
+> admin key, and a visitor their own day by their session. **Elsewhere:** what a budget is, its check and its
+> wire, in [LouisAgent.Api.Contracts](../../hosts/LouisAgent.Api.Contracts) (`Budgets/`); the store it sits beside,
+> for chats, in [LouisAgent.Api](LouisAgent.Api.md).
+> **Kind:** library (`net10.0`) · **Path:** `src/hosts/LouisAgent.Api.Budgets/` · **References:** LouisAgent.Api
+
+![What a site's API takes for its budgets: one seam for keeping them, in memory or MongoDB, what was spent, and the routes](diagrams/LouisAgent.Api.Budgets.svg)
+
+## Purpose
+
+A budget is a limit an admin sets on what the agent may spend: who it is for (everyone, the site's visitors, or each
+visitor), what it covers (a chat, a task, a run, a day or a month), how many US dollars, when it warns on the way, and
+what it does at the limit. A site's API program takes this library to keep those budgets, show an admin what has
+been spent beside them, and let them be set over its own API.
+
+Today it holds three things: one seam that lists, saves and removes budgets, with a store that keeps them in this
+process's memory and one that keeps them in MongoDB; what has been spent, from the ledger; and the routes an admin
+uses. The doc walks a budget being saved and listed, says why the seam is shaped as it is, then how MongoDB keeps a
+budget, how the spending is added up, and how the routes refuse a budget before they keep one, and ends with the
+lookup tables.
+
+## How it works
+
+### 1. One seam, a store per need
+
+Whoever needs the budgets asks `IBudgetStore`, and never knows where they are kept. That's the shape the API's
+session store already has: one interface with a store for each need, so a test and a host with no database keep
+budgets in memory, and a host with a database keeps them there, with nothing that reads a budget changing.
+
+![The classes: the store's seam, the store that keeps budgets in memory, and the budget it keeps](diagrams/LouisAgent.Api.Budgets-classes.svg)
+
+The seam asks three things of a store. It lists every budget, by id, so every store lists them in the same order. It
+saves one: a new id adds it, and an id it already keeps is changed to the new budget, never kept twice. And it removes
+one by id, where an id it never had is no error, so removing twice does no harm.
+
+### 2. A budget saved
+
+The in-memory store keeps a budget under its id. A budget is a record, a value with no identity of its own besides
+its id, so saving is one step: the budget takes whatever place its id had, and a second save under the same id
+simply replaces the first. Nothing is checked here; whether a budget can be kept is the budget's own question
+(`Budget.FindProblems`), asked by whoever hands it over.
+
+### 3. The budgets listed
+
+A list is every budget kept, sorted by id with an ordinal comparison. Sorting there, rather than in whoever reads
+the list, means the same budgets come back in the same order from any store, so a page that shows them doesn't jump
+about after a restart.
+
+![A budget saved, changed and listed: the second save takes the first one's place, and the list comes by id](diagrams/LouisAgent.Api.Budgets-sequence.svg)
+
+The in-memory store forgets everything when the process stops. That's what a test wants, and what a host with no
+database gets.
+
+### 4. Kept in MongoDB
+
+A host that keeps its chats in MongoDB keeps its budgets there too, in a `budgets` collection of the same database.
+On Azure that database is the chats' DocumentDB cluster, Azure's MongoDB, which speaks MongoDB's protocol, so the
+same driver reaches it and no store of its own is needed.
+
+A budget is kept as a `BudgetDocument`: its id is the document's id, its three choices (who it is for, what it
+covers, what it does at the limit) are their wire names, such as `each-visitor`, and its limit and warnings are
+MongoDB's own decimals, which the driver writes for a .NET `decimal` since its version 3. A save is a replace by id
+with upsert, so the id's place is taken whether it held a budget or not, as in memory. The list is sorted by id in
+the query.
+
+Reading a document back turns each wire name into its choice again. A name no choice has means the document was
+written by something else, so the store fails loud with the budget's id and the word, rather than hand back a
+different budget than the one an admin set.
+
+### 5. What has been spent
+
+Beside the limits, the page shows what has been spent, and `BudgetUse` works that out from a month of the ledger's
+records. It adds up today and the month, each twice: by everyone, every request the host made, and by the
+visitors, the requests of the sessions the open door let in, which carry its `open-door` service tag. It also finds
+the most any one visitor spent today, by adding up each visitor's requests under their day's tag, so a budget for
+each visitor can be read against its busiest visitor.
+
+It adds up the way every other reading of the ledger does, with core's `UsageReport.Total`, and it decides what
+"today" and "this month" are with core's `UsagePeriod`, by each request's UTC day, the same period the admin's
+overview uses. Amounts are in US dollars, the currency the price table prices in. A request nobody could price
+isn't counted as free: what was spent stays unknown when nothing was priced, and the reply says how many requests
+this month had no price.
+
+`BudgetUse` reads no file. It's handed the records and hands back the reply, so a test gives it a ledger of its own;
+the routes read the month's ledger and call it.
+
+### 6. The routes
+
+A site's API program takes the budgets with two lines, as it takes the evals: `AddLouisAgentBudgets` among its
+services and `MapLouisAgentBudgets` on the API's group. The first picks the store. When the API keeps its chats in
+MongoDB it registers that database as a service, and the budgets take it, so both live in one database on one setting;
+otherwise they're kept in memory. It also finds the ledger where the host writes it, in its log folder, or none when
+the host keeps no ledger. The second maps three routes, all behind the admin key:
+
+| Route | What it answers |
+|---|---|
+| `GET /v1/admin/budgets` | Every budget, by id, and what has been spent today and this month (`BudgetsReply`) |
+| `PUT /v1/admin/budgets/{id}` | Adds or changes the budget at that address: `204`, or a `400` with the reasons |
+| `DELETE /v1/admin/budgets/{id}` | Removes it: `204`, whether it was kept or not |
+
+A put asks every reason to refuse a budget before it keeps one, and answers each in a sentence an admin can act on. A
+body that isn't a budget, read strictly so an unknown scope or a missing field counts, is refused first. Then a budget
+whose id isn't the one in its address, so a page can't change one budget by sending another. Then every problem the
+budget names about itself, all at once in one answer, the limit, the warnings and a visitor's budget that covers more
+than a day. Last, a budget for each visitor on a host with no `VISITOR_SALT`: with no salt no visitor is tagged, so
+such a budget could never be read. Only then is it kept.
+
+![A put, step by step: every reason to refuse a budget asked first, then it's kept](diagrams/LouisAgent.Api.Budgets-flow.svg)
+
+### 7. A visitor's own day
+
+A visitor can see their own limit and what they have used, and the guide's talk shows it at its foot. They ask by
+the session the open door opened for them, `GET /v1/sessions/{id}/budget`, beside the session's own routes and with
+no key. The door passes it as it passes every call of a session it admitted, and answers for the visitor that
+session counted for: `OpenDoor.VisitorTagOfSession` gives that visitor's tag for today. A session the door didn't
+open, one opened with the key for no open identity, is no visitor's, and the route says it isn't found. Asking by the
+session means nobody reads another's day without that session's id, and nothing new is counted.
+
+The answer, `VisitorBudgetReply`, holds two figures in US dollars. Their limit is the tightest budget that limits each
+visitor's day (`Budget.LimitsEachVisitorsDay`, worked out and never sent), or none when no such budget is set. What
+they spent is the ledger's requests under their tag today: 0 when they asked nothing, unknown when none of them was
+priced, never 0 for unknown.
+
+## Structure
+
+```
+src/hosts/LouisAgent.Api.Budgets/
+├── BudgetsStartup.cs             # AddLouisAgentBudgets, MapLouisAgentBudgets: the store picked, the routes mapped
+├── BudgetHandlers.cs             # the list, a put's refusals first, a delete
+├── BudgetUse.cs                  # what was spent today and this month, from the ledger's records
+├── Store/
+│   ├── IBudgetStore.cs           # the seam: list by id, save by id, delete
+│   ├── InMemoryBudgetStore.cs    # budgets in this process's memory
+│   └── Mongo/
+│       ├── MongoBudgetStore.cs   # budgets in MongoDB's `budgets` collection
+│       └── BudgetDocument.cs     # a budget as the collection keeps it
+└── Messages/                     # BudgetMessage and its Holes/
+src/tests/hosts/LouisAgent.Api.Budgets.Testing/           # BudgetStoreContract: what every store keeps
+src/tests/hosts/LouisAgent.Api.Budgets.Tests/             # the contract on memory, the document's round trip
+src/tests/hosts/LouisAgent.Api.Budgets.IntegrationTests/  # the contract on a real MongoDB
+```
+
+| Type | What it is |
+|---|---|
+| `IBudgetStore` | Where a host keeps its budgets: list, save, delete |
+| `InMemoryBudgetStore` | The store that keeps them in memory |
+| `MongoBudgetStore` | The store that keeps them in MongoDB |
+| `BudgetDocument` | A budget as MongoDB keeps it, by wire names |
+| `BudgetMessage` | The budgets' words, such as a stored choice nobody knows |
+| `BudgetUse` | What was spent today and this month, by everyone, by the visitors, and by the busiest visitor |
+| `BudgetsStartup` | How a site's API takes the budgets: their services, and their routes behind the admin key |
+| `BudgetHandlers` | The routes: the list with what was spent, a put that refuses in words, a delete, and a visitor's own day by their session |
+
+## Tests
+
+`BudgetStoreContract`, in `LouisAgent.Api.Budgets.Testing`, holds what every budget store keeps: a saved budget is
+listed as it was saved, its warnings too; saving under a kept id changes it; the list comes by id whatever order the
+budgets were saved in; and a delete forgets one, an unknown id being no error. It's a static class of checks, not
+a fixture, since the store is internal and a fixture NUnit runs must be public, so each store's own public fixture
+calls it. `InMemoryBudgetStoreTests` runs it on the in-memory store, each check on a store of its own.
+`MongoBudgetStoreTests`, in `LouisAgent.Api.Budgets.IntegrationTests`, runs it on a real MongoDB, a database of its
+own per test, dropped after it; it runs where `SESSIONS_MONGO_TEST_URL` names one, the setting the session store's
+tests read, and skips itself elsewhere. `BudgetDocumentTests` holds a document's wire names, its round trip, and a
+stored choice nobody knows failing loud. `BudgetUseTests` hands `BudgetUse` a ledger across two days, two months and
+two visitors, with one request unpriced: the day and the month by everyone and by the visitors, the busiest visitor's
+day, the unpriced request counted apart, and a ledger with nothing priced reading as unknown, never as nothing.
+`BudgetRoutesTests` runs the API in memory with the budgets mapped: a budget put, listed, changed and removed; the
+routes refused without the admin key; a budget with problems refused with every reason and not kept; a body that
+isn't a budget, or isn't this one, refused; a budget for each visitor refused on a host with no salt; and a host
+with no database keeping its budgets in memory. The MongoDB side of that choice is in the integration tests, beside the
+store's contract, since only there may a test build a MongoDB client.
+
+## Limits and plans
+
+louis-agent.dev, the framework's own site and the code-review demo take the budgets, and their admins show them on
+the budgets' page (`LouisAgent.Web.Budgets`). A budget is shown, never yet enforced: nothing checks a request against
+one, and its warnings and its action at the limit wait for that. The project is not a
+package ([ADR 0130](../adr/0130-the-framework-is-published-as-packages-one-tag-each.md)).
+
+## Related docs
+
+[LouisAgent.Api](LouisAgent.Api.md) · [LouisAgent.Api.Evals](LouisAgent.Api.Evals.md) · [Test projects](tests.md)
+
+---
+[Projects](README.md) · Previous: [LouisAgent.Api.Evals](LouisAgent.Api.Evals.md) · Next: [Test projects](tests.md)

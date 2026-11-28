@@ -5,6 +5,7 @@ using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Turns;
 using LouisAgent.Core.Usage.Records;
 using LouisAgent.Core.Usage.Reports;
+using LouisAgent.Core.Usage.Sessions;
 using Microsoft.Extensions.AI;
 
 namespace LouisAgent.Cli;

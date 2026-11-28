@@ -1,5 +1,6 @@
 using LouisAgent.Web.Chats;
 using LouisAgent.Web.Chats.Calls.Answers;
+using LouisAgent.Web.Controls.Frames;
 using LouisAgent.Web.Scripts;
 using LouisAgent.Web.Usage;
 using Microsoft.AspNetCore.Components;
@@ -50,7 +51,7 @@ public partial class MessageList : IAsyncDisposable
     [Parameter]
     public EventCallback<string> Chosen { get; set; }
 
-    private ElementReference _messages;
+    private ScrollArea _messages = null!;
     private ChatModel? _shown;
     private bool _wasStreaming;
     private string? _lastClass;
@@ -75,7 +76,7 @@ public partial class MessageList : IAsyncDisposable
     {
         if (Streaming || _scrollToEnd || _streamEnded)
         {
-            await List.InvokeVoidAsync("scrollToBottom", _messages, _scrollToEnd);
+            await List.InvokeVoidAsync("scrollToBottom", _messages.Element, _scrollToEnd);
             _scrollToEnd = false;
             _streamEnded = false;
         }
@@ -90,7 +91,8 @@ public partial class MessageList : IAsyncDisposable
 
     /// <summary>
     /// Whether a message that answers a card or form the turn before drew is a bubble too: the chat's
-    /// <see cref="LouisAgent.Web.Storage.ChatSettings.ShowCardAnswers"/>, passed down by a chat that draws cards (FX142).
+    /// <see cref="LouisAgent.Web.Storage.ChatSettings.ShowCardAnswers"/>, passed down by a chat that draws cards
+    /// (FX142).
     /// </summary>
     [Parameter]
     public bool ShowCardAnswers { get; set; }

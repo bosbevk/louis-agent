@@ -50,9 +50,15 @@ public partial class TurnCard
     /// <summary>Where its criterion, counted from 1, is in the run.</summary>
     private MarkPlace PlaceOf(int criterion) => new(Run, Conversation, Repeat, Number, criterion);
 
-    private static string AgentCostName => EvalsWords.Words[EvalsPart.AgentCostName];
+    /// <summary>The turn's title, by its number.</summary>
+    private string TurnTitle => EvalsWords.Fill(EvalsPart.TurnNumber, Number);
 
-    private static string JudgeCostName => EvalsWords.Words[EvalsPart.JudgeCostName];
+    /// <summary>What the turn cost the agent and the judge, each by its name.</summary>
+    private string Costs => EvalsWords.Fill(EvalsPart.TurnCosts, EvalsWords.Words[EvalsPart.AgentCostName], AgentCost,
+        EvalsWords.Words[EvalsPart.JudgeCostName], JudgeCost);
+
+    /// <summary>The agent's error, after the words that say whose it is.</summary>
+    private static string ErrorOf(string error) => EvalsWords.Fill(EvalsPart.AgentsError, error);
 
     /// <summary>What the turn cost the agent, or unknown, never 0.</summary>
     private string AgentCost => MoneyOf(Turn.Cost);
@@ -60,11 +66,14 @@ public partial class TurnCard
     /// <summary>What judging the turn's criteria cost, or unknown, never 0 (F126.3.4).</summary>
     private string JudgeCost => MoneyOf(Turn.JudgeCost);
 
+    /// <summary>An amount in the turn's currency, or unknown.</summary>
     private string MoneyOf(decimal? cost) =>
         cost is { } amount ? UsageFormat.Money(amount, Turn.Currency) : EvalsWords.Words[EvalsPart.Unknown];
 
     /// <summary>"2 tool calls · ReadDoc, ShowPage": how many, and the tools by name, each once.</summary>
     private string CallsSummary =>
-        $"{EvalsWords.Count(Turn.Transcript.Calls.Count, EvalsPart.ToolCall, EvalsPart.ToolCalls)} · " +
-        string.Join(", ", Turn.Transcript.Calls.Select(call => call.Tool).Distinct());
+        $"{EvalsWords.Count(Turn.Transcript.Calls.Count, EvalsPart.ToolCall, EvalsPart.ToolCalls)} · {Tools}";
+
+    /// <summary>The tools the turn called, by name, each once.</summary>
+    private string Tools => string.Join(", ", Turn.Transcript.Calls.Select(call => call.Tool).Distinct());
 }

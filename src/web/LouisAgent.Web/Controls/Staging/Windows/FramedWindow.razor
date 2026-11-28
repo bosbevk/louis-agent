@@ -1,0 +1,17 @@
+@* A framed window (F134.1): a bar like a browser's, with three dots and an address word, then a body. The dots are
+   decoration. A body cuts what doesn't fit at the frame's edge, never the bar, unless the window says it scrolls, as
+   a website's page does. A window may also hold a head under its bar and a column beside both (F7.1), and its
+   address may load: each change glows it and runs a line under the bar, drawn afresh so both play again. *@
+<div class="@Classes" @attributes="Attributes">
+    <div class="window-bar">
+        <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="@AddressClasses" @key="AddressKey">@Address</span>
+        @if (Loads > 0)
+        {
+            <span class="window-loading" aria-hidden="true" @key="LoadingKey"></span>
+        }
+    </div>
+    @Head
+    <div class="@BodyClasses" @ref="Body">@ChildContent</div>
+    @Side
+</div>

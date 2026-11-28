@@ -1,6 +1,5 @@
 using LouisAgent.Choices;
 using LouisAgent.Identities.Guide;
-using LouisAgent.Web.Components.Widget;
 
 namespace LouisAgent.Site.Components.Guide;
 

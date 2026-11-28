@@ -1,4 +1,6 @@
 using LouisAgent.Evals.Contracts.Api;
+using LouisAgent.Web.Controls.Charts;
+using LouisAgent.Web.Evals.Client;
 using LouisAgent.Web.Evals.Words;
 using LouisAgent.Web.Evals.Words.Parts;
 using Microsoft.AspNetCore.Components;
@@ -11,7 +13,7 @@ namespace LouisAgent.Web.Evals.Components.Changes;
 /// (<see cref="RunHistory" />), summed from the rows the page already reads.
 /// </summary>
 /// <remarks>
-/// A plain bar in markup over Bootstrap's flex classes and the theme's names, with no chart package. How often a
+/// The framework's <see cref="TrendBars" />, with no chart package. How often a
 /// criterion was flipped is said as a count, never as a rate of agreement (the review of 2026-11-22). The tallies
 /// come from each run's row (Louis's pick, 2026-11-23, "On each run's row in the list").
 /// </remarks>
@@ -46,9 +48,12 @@ public partial class RunTrend
 
     private static string KeepFlipping => EvalsWords.Words[EvalsPart.KeepFlipping];
 
-    /// <summary>A bar's height: its run's share of passed conversations, at least a sliver so 0 still shows.</summary>
-    private static int HeightOf(RunRow row) =>
-        Math.Max(4, row.Conversations == 0 ? 0 : Tallest * row.Passed / row.Conversations);
+    /// <summary>A bar for each of the last runs: when it started, how many passed of how many, and its page.</summary>
+    private IReadOnlyList<TrendBar> Bars =>
+    [
+        .. Last.Select(row => new TrendBar(EvalsWords.FormatLocal(row.StartedAt), row.Passed, row.Conversations,
+            EvalAddress.RunPageOf(Eval, row.Id), row.Id == Current))
+    ];
 
     /// <summary>"you flipped it in 2 of 8 · missed in 1 of 8", each part only when it happened.</summary>
     private string HowOf(CriterionTally tally)

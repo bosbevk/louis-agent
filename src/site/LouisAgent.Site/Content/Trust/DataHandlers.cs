@@ -1,4 +1,4 @@
-using LouisAgent.Web.Components.Site.Tables;
+using LouisAgent.Web.Controls.Tables;
 
 namespace LouisAgent.Site.Content.Trust;
 

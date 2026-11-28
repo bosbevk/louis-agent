@@ -1,0 +1,6 @@
+/* A line of text in a menu: its words and a small note, a value at its end in bold, or a badge before it. */
+.menu-text { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 7px 10px; font-size: 13.5px; }
+.menu-text-words { display: flex; align-items: baseline; gap: 4px; flex-wrap: wrap; min-width: 0; color: var(--bs-body-color); }
+.menu-text-words small { color: var(--bs-tertiary-color); font-size: 11.5px; }
+.menu-text strong { color: var(--bs-emphasis-color); }
+.menu-text .profile-avatar + .menu-text-words { flex: 1; }

@@ -1,0 +1,18 @@
+@* A piece of work on a card: who and where it stands at its head, what the page puts under it. *@
+<section class="@Classes">
+    <div class="work-item-head">
+        @if (Picture is not null)
+        {
+            <img src="@Picture" alt="" class="work-avatar"/>
+        }
+        <div class="work-who">
+            @if (Label is not null)
+            {
+                <small>@Label</small>
+            }
+            <strong>@Who</strong>
+        </div>
+        <span class="work-status">@StateText</span>
+    </div>
+    @ChildContent
+</section>

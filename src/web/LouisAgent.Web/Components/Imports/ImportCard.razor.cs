@@ -53,6 +53,13 @@ public partial class ImportCard : IImportView
     /// <summary>Keeps the previewed files.</summary>
     private Task SaveAsync() => PostAsync("save");
 
+    /// <summary>
+    /// The report's line: its months, whether it was kept or only previewed, and how much it would store.
+    /// </summary>
+    private static string ReportLine(ImportReportReply report) =>
+        $"**{report.Period ?? "No months"}** · {(report.Saved ? "Saved" : "Preview, nothing saved yet")} · " +
+        $"{report.Changes} to store";
+
     /// <summary>Posts the files to one of the upload's routes and keeps the report; a refusal says why.</summary>
     private async Task PostAsync(string route)
     {

@@ -1,5 +1,3 @@
-using LouisAgent.Web.Components.Widget.Bar;
-using LouisAgent.Web.Components.Widget.Bar.Opening;
 using LouisAgent.Api.Contracts.Site;
 using LouisAgent.Web.Api;
 using LouisAgent.Web.Components.Areas;
@@ -7,7 +5,10 @@ using LouisAgent.Web.Components.Areas.Themes;
 using LouisAgent.Web.Components.Chat.Shell;
 using LouisAgent.Web.Components.Frames;
 using LouisAgent.Web.Components.Site.Showroom;
-using LouisAgent.Web.Components.Widget.Door;
+using LouisAgent.Web.Controls.Site.Showroom;
+using LouisAgent.Web.Controls.Widget.Bar;
+using LouisAgent.Web.Controls.Widget.Bar.Opening;
+using LouisAgent.Web.Controls.Widget.Door;
 using LouisAgent.Web.Pages;
 using LouisAgent.Web.Storage;
 using LouisAgent.Web.Text;

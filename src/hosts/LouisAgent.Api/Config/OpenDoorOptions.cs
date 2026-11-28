@@ -11,13 +11,20 @@ namespace LouisAgent.Api.Config;
 /// <param name="SessionsPerDay">
 /// OPEN_SESSIONS_PER_DAY: the sessions one address may open a day, across them all; 0 shuts the door.
 /// </param>
+/// <param name="VisitorSalt">
+/// VISITOR_SALT (F7.1): the secret key a visitor's day tag on the ledger is hashed with; none, and no visitor is
+/// tagged, so a host never keeps a hash anyone could reverse.
+/// </param>
 /// <remarks>
 /// A plain options record with a reader that takes the variable lookup, as <see cref="AdminOptions"/> is, so a test
 /// needs no real environment; a value that isn't a whole number counts as 0, since a door should fail shut. An
 /// allow-list: an identity it doesn't name is behind the key, as every identity was before the door.
 /// </remarks>
-public sealed record OpenDoorOptions(IReadOnlyList<string> Identities, int SessionsPerDay)
+public sealed record OpenDoorOptions(IReadOnlyList<string> Identities, int SessionsPerDay, string? VisitorSalt = null)
 {
+    /// <summary>The setting that holds the key a visitor's day tag is hashed with.</summary>
+    public const string VisitorSaltSetting = "VISITOR_SALT";
+
     /// <summary>The setting that names the open identities, by commas.</summary>
     public const string IdentitiesSetting = "OPEN_IDENTITIES";
 
@@ -37,13 +44,14 @@ public sealed record OpenDoorOptions(IReadOnlyList<string> Identities, int Sessi
         ? null
         : Identities.FirstOrDefault(name => string.Equals(name, identity, StringComparison.OrdinalIgnoreCase));
 
-    /// <summary>Reads the two settings; the variable lookup is replaceable for tests.</summary>
+    /// <summary>Reads the settings; the variable lookup is replaceable for tests.</summary>
     public static OpenDoorOptions FromEnvironment(Func<string, string?>? getVariable = null)
     {
         getVariable ??= Environment.GetEnvironmentVariable;
         string[] identities = (getVariable(IdentitiesSetting) ?? "")
             .Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
         int cap = int.TryParse(getVariable(CapSetting), out int parsed) && parsed > 0 ? parsed : 0;
-        return new OpenDoorOptions(identities, cap);
+        string? salt = getVariable(VisitorSaltSetting);
+        return new OpenDoorOptions(identities, cap, string.IsNullOrWhiteSpace(salt) ? null : salt);
     }
 }

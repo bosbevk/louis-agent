@@ -1,0 +1,14 @@
+@use "web/tools/surface";
+
+/* A page's bar from lg up: the heading on the left, the actions on the right; the phone keeps its own bar. The press
+   that shows the sidebar shows only while the sidebar is hidden; the panel's toggle is edged while the panel is. */
+.top-bar { align-items: center; gap: 10px; padding: 12px 18px 12px 22px; position: relative; z-index: 4; @include surface.bar(); }
+.top-bar-open { display: none; width: 34px; height: 34px; place-items: center; padding: 0; color: var(--bs-secondary-color); }
+.sidebar-hidden .top-bar-open { display: inline-grid; }
+.top-bar-open:hover { color: var(--bs-emphasis-color); @include surface.tint(var(--web-overlay-rgb), .08); }
+.top-bar-heading { display: flex; align-items: center; gap: 4px; min-width: 0; flex: 1; }
+.top-bar-heading ::deep .rename-input { max-width: 420px; }
+.top-bar-heading ::deep .item-menu { opacity: 1; width: 30px; height: 30px; display: grid; place-items: center; padding: 0; color: var(--bs-secondary-color); }
+.top-bar-heading ::deep .item-menu:hover { @include surface.tint(var(--web-overlay-rgb), .08); color: var(--bs-emphasis-color); }
+.top-bar-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+.work-hidden .top-bar-toggle { @include surface.edged(rgba(var(--bs-primary-rgb), .45)); }

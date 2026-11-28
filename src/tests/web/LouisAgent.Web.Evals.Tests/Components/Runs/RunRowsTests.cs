@@ -21,7 +21,7 @@ public class RunRowsTests
         var rows = ctx.Render<RunRows>(parameters => parameters.Add(p => p.Eval, "guide").Add(p => p.Rows, [row])
             .Add(p => p.Open, "another-run"));
 
-        var link = rows.Find("a.run-row");
+        var link = rows.Find("a[data-part=run-row]");
         Assert.That(link.GetAttribute("href"), Is.EqualTo(EvalAddress.RunPageOf("guide", row.Id)));
         Assert.That(link.TextContent, Does.Contain("replay").And.Contain("3 repeats").And.Contain("5 of 7 passed"));
     }
@@ -36,6 +36,6 @@ public class RunRowsTests
         var rows = ctx.Render<RunRows>(parameters => parameters.Add(p => p.Eval, "guide").Add(p => p.Rows, [row])
             .Add(p => p.Open, row.Id));
 
-        Assert.That(rows.Find("a.run-row").GetAttribute("aria-current"), Is.EqualTo("page"));
+        Assert.That(rows.Find("a[data-part=run-row]").GetAttribute("aria-current"), Is.EqualTo("page"));
     }
 }

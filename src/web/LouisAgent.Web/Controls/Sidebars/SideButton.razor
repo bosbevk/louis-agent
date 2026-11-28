@@ -1,0 +1,15 @@
+@* A button in a sidebar: its icon and words; the search's with its shortcut at its end. *@
+<button class="@Classes" id="@Id" type="button" @onclick="OnClick">@if (Kind == SideButtonKind.Search)
+    {
+        <span class="ic i-search" aria-hidden="true"></span>
+        @Text
+        <kbd>Ctrl K</kbd>
+    }
+    else
+    {
+        @if (Icon is not null)
+        {
+            <span class="ic i-@Icon" aria-hidden="true"></span>
+        }
+        @Text
+    }</button>

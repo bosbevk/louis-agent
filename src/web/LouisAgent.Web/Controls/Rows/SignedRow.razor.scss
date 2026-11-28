@@ -1,0 +1,6 @@
+@use "web/tools/surface";
+
+/* A change: a rule above it, its sign in the monospace face, what happened over its quieter why. */
+.signed-row { padding: 12px 0; @include surface.rule(top); }
+.signed-row-sign { font-family: var(--bs-font-monospace); width: 1ch; }
+.signed-row-why { font-size: 14px; color: var(--bs-secondary-color); }

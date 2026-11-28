@@ -1,0 +1,12 @@
+@use "web/tools/surface";
+
+/* A part that folds open, by its name: the settings' and the archive's summary, the count at its end. */
+.sidebar-settings summary { transition: background .2s, color .2s; }
+.sidebar-settings summary:hover { color: var(--web-bright); @include surface.tint(var(--web-overlay-rgb), .08); }
+.side-archive { margin-top: 10px; }
+.side-archive summary { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 10px; list-style: none; cursor: pointer; color: var(--bs-secondary-color); font-size: 13.5px; }
+.side-archive summary::-webkit-details-marker { display: none; }
+.side-archive summary:hover { @include surface.tint(var(--web-overlay-rgb), .05); color: var(--bs-emphasis-color); }
+.side-count { margin-left: auto; font-size: 11px; font-weight: 700; color: var(--bs-secondary-color); @include surface.tint(var(--web-overlay-rgb), .06); border-radius: 999px; padding: 0 8px; }
+/* The framework's fields among the settings keep the settings' side margins, so they line up with the boxes above. */
+.sidebar-settings ::deep .field { margin: 10px 8px 0; }

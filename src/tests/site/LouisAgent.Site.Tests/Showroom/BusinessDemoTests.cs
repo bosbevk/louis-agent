@@ -3,11 +3,11 @@ using System.Text;
 using LouisAgent.Site.Components.Showroom;
 using LouisAgent.Web.Api;
 using LouisAgent.Web.Chats;
-using LouisAgent.Web.Components.Widget.Bar;
-using LouisAgent.Web.Components.Widget.Door;
-using LouisAgent.Web.Components.Recorded;
+using LouisAgent.Web.Controls.Recorded;
 using LouisAgent.Web.Components.Site.Showroom.Mock;
-using LouisAgent.Web.Components.Site.Tiles;
+using LouisAgent.Web.Controls.Tiles;
+using LouisAgent.Web.Controls.Widget.Bar;
+using LouisAgent.Web.Controls.Widget.Door;
 using LouisAgent.Web.Storage;
 using LouisAgent.Web.Text;
 using LouisAgent.Web.Usage;
@@ -220,7 +220,7 @@ public class BusinessDemoTests
     {
         using var ctx = Context();
         var cut = Played(ctx);
-        var before = cut.Find(".mock-address").TextContent;
+        var before = cut.Find(".site-mock .window-address").TextContent;
 
         TryIt(cut);
 
@@ -228,11 +228,11 @@ public class BusinessDemoTests
         {
             Assert.That(before, Is.EqualTo("seemeeu.example/rooms"));
             Assert.That(cut.FindAll(".recorded-chat"), Is.Empty);
-            Assert.That(cut.Find(".live-hint-words").TextContent, Is.EqualTo("Is breakfast included?"));
+            Assert.That(cut.Find(".live-chat .prompt-button-words").TextContent, Is.EqualTo("Is breakfast included?"));
             Assert.That(cut.Find("#composer-input").GetAttribute("placeholder"),
                 Is.EqualTo("Ask Seemeeu Guesthouse…"));
-            Assert.That(cut.FindAll(".mock-live-tag"), Has.Count.EqualTo(1));
-            Assert.That(cut.Find(".mock-address").TextContent, Is.EqualTo("seemeeu.example"));
+            Assert.That(cut.FindAll(".mock-widget .chat-panel-tag"), Has.Count.EqualTo(1));
+            Assert.That(cut.Find(".site-mock .window-address").TextContent, Is.EqualTo("seemeeu.example"));
         });
     }
 
@@ -244,13 +244,13 @@ public class BusinessDemoTests
         var cut = Played(ctx);
         TryIt(cut);
 
-        cut.Find(".live-leave").Click();
+        cut.Find("[data-part=watch-recording]").Click();
 
         Assert.Multiple(() =>
         {
             Assert.That(cut.FindAll(".live-chat"), Is.Empty);
             Assert.That(cut.FindAll(".recorded-chat"), Has.Count.EqualTo(1));
-            Assert.That(cut.FindAll(".mock-live-tag"), Is.Empty);
+            Assert.That(cut.FindAll(".mock-widget .chat-panel-tag"), Is.Empty);
         });
     }
 

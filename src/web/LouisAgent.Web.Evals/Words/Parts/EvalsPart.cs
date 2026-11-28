@@ -204,6 +204,93 @@ public enum EvalsPart
     /// <summary>A repeat the conversation doesn't hold.</summary>
     NoRepeat,
 
+    /// <summary>A repeat by its number, as a conversation's miss names it.</summary>
+    RepeatNumber,
+
+    /// <summary>How many of a conversation's repeats passed, of how many.</summary>
+    RepeatsPassed,
+
+    /// <summary>The title of an eval's runs, at the foot of a run's page.</summary>
+    RunsTitle,
+
+    /// <summary>How many of a run's conversations passed, of how many.</summary>
+    RunPassed,
+
+    /// <summary>The title of a run the harness could not finish.</summary>
+    CouldNotFinishTitle,
+
+    /// <summary>A turn's title, by its number.</summary>
+    TurnNumber,
+
+    /// <summary>The agent's error on a turn, before its own words.</summary>
+    AgentsError,
+
+    /// <summary>What a turn cost the agent and the judge, each by its name.</summary>
+    TurnCosts,
+
+    /// <summary>Under an eval's big number: of how many conversations, passed.</summary>
+    OfPassed,
+
+    /// <summary>A run that could not finish, and how many of its conversations were graded.</summary>
+    CouldNotFinishGraded,
+
+    /// <summary>The link to an eval's last run.</summary>
+    OpenTheLastRun,
+
+    /// <summary>The title of the card when the host has no eval.</summary>
+    NoEvalsTitle,
+
+    /// <summary>Where an eval's file goes, in Markdown.</summary>
+    NoEvalsWhere,
+
+    /// <summary>When an eval shows on the page.</summary>
+    NoEvalsWhen,
+
+    /// <summary>The link to the guide that runs an eval.</summary>
+    HowToRunAnEval,
+
+    /// <summary>The guide that runs an eval, named where the site doesn't link it.</summary>
+    TheGuideIsNamed,
+
+    /// <summary>The evals' page's title, and the first crumb back to it.</summary>
+    EvalsTitle,
+
+    /// <summary>What the evals' page shows, under its title.</summary>
+    EvalsLead,
+
+    /// <summary>A page still reading what it shows.</summary>
+    Loading,
+
+    /// <summary>A run's page's title: its eval, and when it started.</summary>
+    RunTitle,
+
+    /// <summary>A run by when it started, as the way back names it.</summary>
+    RunOfDate,
+
+    /// <summary>A finished run's head: how many passed of how many, and what passing means.</summary>
+    FinishedHead,
+
+    /// <summary>A run the harness could not finish: how many were graded of how many.</summary>
+    CouldNotGoOnHead,
+
+    /// <summary>The title of a run's own figures.</summary>
+    ThisRun,
+
+    /// <summary>Under a run's big number when it finished: of how many, passed.</summary>
+    OfThatPassed,
+
+    /// <summary>Under a run's big number when it didn't: of how many graded, passed.</summary>
+    OfThatGradedPassed,
+
+    /// <summary>A run's kind's label: live or replay.</summary>
+    KindLabel,
+
+    /// <summary>Who a run asked, with the page a visitor's message carries.</summary>
+    AskedWithThePage,
+
+    /// <summary>Who a run asked, without the page a visitor's message carries.</summary>
+    AskedWithoutThePage,
+
     /// <summary>The button that re-grades a run that has ended (F126.4).</summary>
     Regrade,
 

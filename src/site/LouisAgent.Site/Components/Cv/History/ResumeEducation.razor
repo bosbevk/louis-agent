@@ -1,6 +1,6 @@
 @using LouisAgent.Web.Components.Editing
 @using LouisAgent.Web.Components.Editing.Inline
-@using LouisAgent.Web.Components.Site.History
+@using LouisAgent.Web.Controls.Fields
 @using LouisAgent.Site.Resumes.History
 @* The CV's schooling (F142), as close rows on the framework's timeline: the certificates with no link first, newest,
    then each school or course, with its dates. When the page is edited, a certificate's year, name and giver are
@@ -26,7 +26,8 @@
             <ChildContent>
                 @if (certificate.Issuer is not null || Editable)
                 {
-                    <p><InlineEdit Value="@certificate.Issuer" Label="Who gave it" ValueChanged="@GiverChanged(at)"/></p>
+                    <Sentence><InlineEdit Value="@certificate.Issuer" Label="Who gave it"
+                                          ValueChanged="@GiverChanged(at)"/></Sentence>
                 }
                 @if (Editable && _openCertificate == at)
                 {
@@ -60,7 +61,7 @@
             </Tools>
             <Title>@TitleOf(school)</Title>
             <ChildContent>
-                <p>@WhereOf(school)</p>
+                <Sentence>@WhereOf(school)</Sentence>
                 @if (Editable && _openSchool == at)
                 {
                     <InlineForm @key="at" TItem="LouisAgent.Site.Resumes.History.ResumeEducation" Item="school"

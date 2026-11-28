@@ -1,7 +1,7 @@
 using LouisAgent.Site.Content.Trust;
 using LouisAgent.Site.Content.Trust.Parts;
 using LouisAgent.Site.Pages.About;
-using LouisAgent.Web.Components.Site.Tiles;
+using LouisAgent.Web.Controls.Tiles;
 
 namespace LouisAgent.Site.Tests.Pages.About;
 

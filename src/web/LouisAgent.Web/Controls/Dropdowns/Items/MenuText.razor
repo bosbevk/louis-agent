@@ -1,0 +1,15 @@
+@* A line of text in a menu: a badge, its words and note, a value at its end. *@
+<li class="menu-text">
+    @if (Badge is not null)
+    {
+        <span class="profile-avatar">@Badge</span>
+    }
+    <span class="menu-text-words"><span>@Text</span>@if (Note is not null)
+        {
+            <small>@Note</small>
+        }</span>
+    @if (Value is not null)
+    {
+        <strong data-count="@Value">@Value</strong>
+    }
+</li>

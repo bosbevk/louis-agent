@@ -1,5 +1,6 @@
 using System.Net.Http.Json;
 using System.Text.Json;
+using LouisAgent.Core.Delegation.SubSessions.Peers;
 using LouisAgent.Core.Sessions.SubSessions;
 using LouisAgent.SessionStream.Wire.Replies;
 using LouisAgent.SessionStream.Wire.Replies.Work;

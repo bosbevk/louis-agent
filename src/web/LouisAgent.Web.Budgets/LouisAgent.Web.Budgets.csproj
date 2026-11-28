@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <!-- F7.1: the admin's budgets page, where a person sets, changes and removes budgets and sees what has been spent,
+       and the client of the API's budget routes. A site that names its budgets among its areas takes it; a site that
+       doesn't ships none of it. -->
+  <PropertyGroup>
+    <RootNamespace>LouisAgent.Web.Budgets</RootNamespace>
+    <!-- Not a package yet (ADR 0130), as the eval pages aren't. -->
+    <IsPackable>false</IsPackable>
+    <TargetFramework>net10.0</TargetFramework>
+    <!-- A component Razor can't find would be drawn as a plain HTML tag, and the build would still pass. -->
+    <WarningsAsErrors>$(WarningsAsErrors);RZ10012</WarningsAsErrors>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <SupportedPlatform Include="browser" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.12" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.12" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The framework's web: the admin's frame the page draws inside, the API client, the key box. -->
+    <ProjectReference Include="..\LouisAgent.Web\LouisAgent.Web.csproj" />
+    <!-- A budget and the replies, as the API sends them and reads them, with its JSON options. -->
+    <ProjectReference Include="..\..\hosts\LouisAgent.Api.Contracts\LouisAgent.Api.Contracts.csproj" />
+    <!-- A choice's wire name, for a budget's id: the one parser, which references nothing. -->
+    <ProjectReference Include="..\..\engine\LouisAgent.Choices\LouisAgent.Choices.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- This project's design doc, shown under docs/ in the IDE's solution explorer; nothing is built or copied. -->
+    <None Include="..\..\docs\projects\LouisAgent.Web.Budgets.md" Link="docs\LouisAgent.Web.Budgets.md" />
+  </ItemGroup>
+
+</Project>

@@ -41,9 +41,12 @@ public partial class EvalsPage
     /// <summary>The eval whose run is going, which every other card waits for; none while none goes.</summary>
     private string? Going => _evals?.Evals.FirstOrDefault(row => row.LastRun is { Status: RunStatus.Running })?.Name;
 
-    private static string GoingBefore => EvalsWords.Words[EvalsPart.GoingBefore];
+    /// <summary>The line that names the run going now, so the other cards wait.</summary>
+    private static string GoingLine(string going) =>
+        $"{EvalsWords.Words[EvalsPart.GoingBefore]} {going} {EvalsWords.Words[EvalsPart.GoingAfter]}";
 
-    private static string GoingAfter => EvalsWords.Words[EvalsPart.GoingAfter];
+    /// <summary>A part's words.</summary>
+    private static string Word(EvalsPart part) => EvalsWords.Words[part];
 
     /// <summary>Whether this card's ask is the one open: one at a time, held here (Louis's pick, 2026-11-23).</summary>
     private bool IsAsking(EvalRow row) => row.Name == _asking;

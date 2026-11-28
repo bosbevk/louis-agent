@@ -1,0 +1,20 @@
+@* One thing a menu does: a link when it has an address, else a press; its icon, its words, a tick when chosen. *@
+<li>
+    @if (Href is not null)
+    {
+        <a class="@Classes" href="@Href" aria-current="@Current">@if (Icon is not null)
+            {
+                <span class="ic i-@Icon" aria-hidden="true"></span>
+            }@Text</a>
+    }
+    else
+    {
+        <button class="@Classes" type="button" aria-current="@Current" @onclick="OnClick">@if (Icon is not null)
+            {
+                <span class="ic i-@Icon" aria-hidden="true"></span>
+            }@Text@if (Active)
+            {
+                <span class="ic i-check ms-auto" aria-hidden="true"></span>
+            }</button>
+    }
+</li>

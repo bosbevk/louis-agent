@@ -2,6 +2,7 @@ using LouisAgent.Accounts.Contracts;
 using LouisAgent.Web.Accounts.Client;
 using LouisAgent.Web.Accounts.Client.Errors;
 using LouisAgent.Web.Accounts.Text;
+using LouisAgent.Web.Controls.Forms;
 using Microsoft.AspNetCore.Components;
 
 namespace LouisAgent.Web.Accounts.Components;
@@ -18,6 +19,9 @@ public partial class RegisterForm
 
     [Inject] private AccountApi Api { get; set; } = null!;
     [Inject] private AccountText Text { get; set; } = null!;
+
+    /// <summary>The way on for someone who already has an account: to sign in.</summary>
+    private IReadOnlyList<FormLink> Links => [new($"{Text.HaveAnAccount} {Text.SignIn}", "login")];
 
     /// <summary>Fires with the email once the account is made and its confirmation mail sent.</summary>
     [Parameter]

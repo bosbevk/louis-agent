@@ -1,4 +1,5 @@
 using LouisAgent.Web.Components.Site.Showroom.Mock.Website;
+using LouisAgent.Web.Controls.Menu;
 using Microsoft.AspNetCore.Components;
 
 namespace LouisAgent.Web.Components.Site.Showroom.Mock.Foot;
@@ -36,4 +37,7 @@ public partial class MockFoot
     /// <summary>Told which page a click chose, by its address.</summary>
     [Parameter]
     public EventCallback<string> Went { get; set; }
+
+    /// <summary>The menu's pages, as each lists itself.</summary>
+    private IEnumerable<PageEntry> Pages => Menu.Select(page => page.Entry);
 }

@@ -50,6 +50,12 @@ public partial class RegradeChanges
 
     private string Kept => EvalsWords.Fill(EvalsPart.MetOf, Change.CriteriaKept, Run.CountCriteria().Of);
 
+    /// <summary>What a re-grade is, before the link to the run it graded again, a space after it.</summary>
+    private static string SaidBefore => $"{Said} ";
+
+    /// <summary>How many criteria the judge was asked about again.</summary>
+    private string JudgeCallsCount => $"{Change.CriteriaJudged}";
+
     /// <summary>
     /// The lines, in the order a person reads what happened: each criterion added with how it was judged, each taken
     /// out, the marks kept with the flips, the facts checked again, and each conversation left out.

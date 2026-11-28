@@ -1,0 +1,35 @@
+@typeparam TRow
+@* Rows in the admin's table look, the columns declared inside it: their titles in the head, each row's cells after;
+   a quiet line when there are no rows. *@
+<CascadingValue Value="this" IsFixed="true">@ChildContent</CascadingValue>
+@if (Rows.Count == 0)
+{
+    <span class="muted data-table-empty">@Empty</span>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="admin-table data-table">
+            <thead>
+            <tr>
+                @foreach (var column in Columns)
+                {
+                    <th class="@(column.Numeric ? "num" : null)">@column.Title</th>
+                }
+            </tr>
+            </thead>
+            <tbody>
+            @for (int place = 0; place < Rows.Count; place++)
+            {
+                var row = Rows[place];
+                <tr @key="KeyOf(row, place)">
+                    @foreach (var column in Columns)
+                    {
+                        <td class="@(column.Numeric ? "num" : null)">@column.CellOf(row)</td>
+                    }
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}

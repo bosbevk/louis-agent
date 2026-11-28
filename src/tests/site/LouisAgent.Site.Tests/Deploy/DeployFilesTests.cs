@@ -349,6 +349,15 @@ public class DeployFilesTests
         Assert.That(Script, Does.Contain(text));
 
     /// <summary>
+    /// Each app's visitor salt (F7.1), its own in the vault, is carried as the mail key is: copied from the app's
+    /// .env.secrets, and named in the app's yaml only once the vault holds it, so an app runs without one.
+    /// </summary>
+    [TestCase("VISITOR_SALT = 'visitor-salt-louis-agent'")]
+    [TestCase("VISITOR_SALT = 'visitor-salt-framework'")]
+    public void TheScript_CarriesEachAppsVisitorSalt_OnlyOnceTheVaultHoldsIt(string text) =>
+        Assert.That(Script, Does.Contain(text));
+
+    /// <summary>
     /// The yaml keeps the marker the release fills and never names the mail key itself: a secretRef the vault lacks
     /// fails the whole release (FX86).
     /// </summary>

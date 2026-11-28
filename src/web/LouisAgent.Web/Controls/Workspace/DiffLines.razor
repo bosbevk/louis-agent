@@ -1,0 +1,24 @@
+@* A diff's lines by kind, each with its old and new numbers, or a quiet line when there is no difference; under
+   their file's own heading where one is given. *@
+<section class="@SectionClass">
+    @if (Title is not null)
+    {
+        <div class="patch-file-head">
+            <span class="change-name" title="@Title">@Title</span>
+            @if (About is not null)
+            {
+                <span class="file-meta">@About</span>
+            }
+        </div>
+    }
+    @if (Lines.Count == 0 && Empty is not null)
+    {
+        <div class="diff-note">@Empty</div>
+    }
+    @foreach (var line in Lines)
+    {
+        <div class="diff-row @ClassOf(line.Kind)">
+            <span class="ln">@line.Old</span><span class="ln">@line.New</span><span class="diff-text">@line.Text</span>
+        </div>
+    }
+</section>

@@ -1,0 +1,11 @@
+@* The pages something used: a heading with how many, then each page, opening in a new tab. *@
+<div class="work-sources">
+    <div class="work-label">@Title <span class="work-count">@Sources.Count</span></div>
+    @foreach (var source in Sources)
+    {
+        <a class="work-source" href="@source.Url" target="_blank" rel="noopener noreferrer" title="@source.Url">
+            <span class="source-dot">@source.Initial</span>
+            <span class="work-source-text"><strong>@source.Title</strong><small>@source.Short</small></span>
+        </a>
+    }
+</div>

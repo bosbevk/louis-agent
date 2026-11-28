@@ -1,0 +1,5 @@
+@* One labelled tick: Blazor's own check box, and what ticking it means beside it. *@
+<label class="field field-check">
+    <InputCheckbox Value="@Value" ValueChanged="ChangedAsync" ValueExpression="() => Value" disabled="@Disabled"/>
+    <span>@Label</span>
+</label>

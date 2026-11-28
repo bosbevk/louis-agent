@@ -1,5 +1,7 @@
 using LouisAgent.Evals.Contracts.Runs;
 using LouisAgent.Web.Evals.Client;
+using LouisAgent.Web.Evals.Words;
+using LouisAgent.Web.Evals.Words.Parts;
 using Microsoft.AspNetCore.Components;
 
 namespace LouisAgent.Web.Evals.Components.Conversations;
@@ -23,8 +25,16 @@ public partial class RepeatSwitch
     [Parameter, EditorRequired]
     public int Open { get; set; }
 
+    /// <summary>What the switch picks among, said to a screen reader.</summary>
+    private static string Label => EvalsWords.Words[EvalsPart.RepeatsLabel];
+
+    /// <summary>Whether a repeat is the one on show.</summary>
     private bool IsOpen(RepeatRun repeat) => repeat.Number == Open;
 
+    /// <summary>A repeat by its number.</summary>
+    private static string NameOf(RepeatRun repeat) => EvalsWords.Fill(EvalsPart.RepeatNumber, repeat.Number);
+
+    /// <summary>A repeat's own address.</summary>
     private string PageOf(RepeatRun repeat) =>
         EvalAddress.ConversationPageOf(Eval, Run, Conversation.Id, repeat.Number);
 }

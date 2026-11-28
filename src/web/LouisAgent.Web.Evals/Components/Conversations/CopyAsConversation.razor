@@ -1,8 +1,7 @@
-@* Copy as conversation (F126.4): the conversation as a block for the eval file, copied with the framework's own
-   copy, then said so, or said plainly that the browser didn't allow it. *@
-
-<button class="header-button conversation-copy" type="button" @onclick="CopyAsync" disabled="@_copying">@Word</button>
+@* Copy as a conversation (F126.4): the conversation as it would stand in an eval file, copied for a person to paste,
+   and a line that says it was. Drawn with the framework's controls (ADR 0125). *@
+<ActionButton Part="conversation-copy" Text="@Word" OnClick="CopyAsync" Disabled="@_copying"/>
 @if (Said is { } said)
 {
-    <p class="conversation-copied w-100 mb-0">@said</p>
+    <ToneText Part="conversation-copied" Text="@said" Tone="Tone.Quiet" Line="true"/>
 }

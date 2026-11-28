@@ -73,7 +73,8 @@ internal sealed class EvalPagesHost
 
     /// <summary>The page for this eval's run, once it has loaded.</summary>
     public IRenderedComponent<RunPage> Render(BunitContext ctx, string eval, string run) =>
-        Render<RunPage>(ctx, parameters => parameters.Add(p => p.Eval, eval).Add(p => p.Run, run), ".run-loading");
+        Render<RunPage>(ctx, parameters => parameters.Add(p => p.Eval, eval).Add(p => p.Run, run),
+            "[data-part=run-loading]");
 
     /// <summary>A page given these parameters, once its loading line, found by this selector, has gone.</summary>
     public IRenderedComponent<TPage> Render<TPage>(BunitContext ctx,

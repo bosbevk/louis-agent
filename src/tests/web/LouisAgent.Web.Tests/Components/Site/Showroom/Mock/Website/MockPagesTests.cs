@@ -88,7 +88,7 @@ public class MockPagesTests
     {
         using var ctx = new BunitContext();
 
-        var menu = Mock(ctx).FindAll(".mock-nav button.mock-nav-item").Select(item => item.TextContent);
+        var menu = Mock(ctx).FindAll(".mock-nav button.menu-button").Select(item => item.TextContent);
 
         Assert.That(menu, Is.EqualTo(new[] { "Home", "Rooms", "Stay" }));
     }
@@ -108,7 +108,7 @@ public class MockPagesTests
         {
             Assert.That(OnScreen(cut), Is.EqualTo("/rooms"));
             Assert.That(cut.Find(".mock-nav [aria-current='page']").TextContent, Is.EqualTo("Rooms"));
-            Assert.That(cut.Find(".mock-address").TextContent, Is.EqualTo("seemeeu.example/rooms/garden"));
+            Assert.That(cut.Find(".window-address").TextContent, Is.EqualTo("seemeeu.example/rooms/garden"));
         });
     }
 
@@ -125,7 +125,7 @@ public class MockPagesTests
         {
             Assert.That(home.FindAll(".mock-hero"), Has.Count.EqualTo(1));
             Assert.That(rooms.FindAll(".mock-hero"), Is.Empty);
-            Assert.That(rooms.Find(".mock-view[data-page='/rooms'] h2.mock-page-heading").TextContent,
+            Assert.That(rooms.Find(".mock-view[data-page='/rooms'] h2.page-view-heading").TextContent,
                 Is.EqualTo("Rooms"));
         });
     }
@@ -141,12 +141,12 @@ public class MockPagesTests
         var went = new List<string>();
         var cut = Mock(ctx, went: went);
 
-        cut.FindAll(".mock-nav button.mock-nav-item").Single(item => item.TextContent == "Stay").Click();
+        cut.FindAll(".mock-nav button.menu-button").Single(item => item.TextContent == "Stay").Click();
 
         Assert.Multiple(() =>
         {
             Assert.That(OnScreen(cut), Is.EqualTo("/stay"));
-            Assert.That(cut.Find(".mock-address").TextContent, Is.EqualTo("seemeeu.example/stay"));
+            Assert.That(cut.Find(".window-address").TextContent, Is.EqualTo("seemeeu.example/stay"));
             Assert.That(went, Is.EqualTo(new[] { "/stay" }));
             Assert.That(ctx.JSInterop.Invocations.Select(call => call.Identifier), Does.Contain("toTop"));
         });
@@ -162,17 +162,17 @@ public class MockPagesTests
     {
         using var ctx = new BunitContext();
         var cut = Mock(ctx);
-        int atFirst = cut.FindAll(".mock-chrome .mock-loading").Count;
+        int atFirst = cut.FindAll(".window-bar .window-loading").Count;
 
-        cut.FindAll(".mock-nav button.mock-nav-item").Single(item => item.TextContent == "Stay").Click();
-        var line = cut.Find(".mock-chrome .mock-loading");
-        cut.FindAll(".mock-nav button.mock-nav-item").Single(item => item.TextContent == "Rooms").Click();
-        var again = cut.Find(".mock-chrome .mock-loading");
+        cut.FindAll(".mock-nav button.menu-button").Single(item => item.TextContent == "Stay").Click();
+        var line = cut.Find(".window-bar .window-loading");
+        cut.FindAll(".mock-nav button.menu-button").Single(item => item.TextContent == "Rooms").Click();
+        var again = cut.Find(".window-bar .window-loading");
 
         Assert.Multiple(() =>
         {
             Assert.That(atFirst, Is.Zero);
-            Assert.That(cut.Find(".mock-chrome .mock-address").ClassList, Does.Contain("is-new"));
+            Assert.That(cut.Find(".window-bar .window-address").ClassList, Does.Contain("is-new"));
             Assert.That(again, Is.Not.SameAs(line), "drawn afresh, so its animation plays again");
         });
     }
@@ -184,7 +184,7 @@ public class MockPagesTests
         using var ctx = new BunitContext();
         var cut = Mock(ctx, "/stay/rules");
 
-        var back = cut.Find(".mock-view[data-page='/stay/rules'] button.mock-back");
+        var back = cut.Find(".mock-view[data-page='/stay/rules'] button[data-part=page-back]");
         string label = back.TextContent;
         back.Click();
 
@@ -202,7 +202,7 @@ public class MockPagesTests
         var went = new List<string>();
         var cut = Mock(ctx, "/stay", went);
 
-        var open = cut.Find(".mock-view[data-page='/stay'] article.mock-card button.mock-card-open");
+        var open = cut.Find(".mock-view[data-page='/stay'] article.mock-card button[data-part=card-open]");
         string label = open.TextContent;
         open.Click();
 
@@ -220,7 +220,7 @@ public class MockPagesTests
     {
         using var ctx = new BunitContext();
         var cut = Mock(ctx);
-        cut.FindAll(".mock-nav button.mock-nav-item").Single(item => item.TextContent == "Stay").Click();
+        cut.FindAll(".mock-nav button.menu-button").Single(item => item.TextContent == "Stay").Click();
 
         cut.Render(parameters => parameters.Add(mock => mock.Shown, "/rooms/garden"));
 

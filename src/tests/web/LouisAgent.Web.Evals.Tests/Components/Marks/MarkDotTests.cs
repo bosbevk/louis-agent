@@ -12,7 +12,7 @@ public class MarkDotTests
         using var ctx = new BunitContext();
         var dot = ctx.Render<MarkDot>(parameters => parameters.Add(p => p.Met, true));
 
-        Assert.That(dot.Find(".mark-dot").ClassList, Does.Contain("mark-met"));
+        Assert.That(dot.Find(".check-mark").ClassList, Does.Contain("is-met"));
         Assert.That(dot.Find(".visually-hidden").TextContent, Is.EqualTo("met"));
     }
 
@@ -23,7 +23,7 @@ public class MarkDotTests
         using var ctx = new BunitContext();
         var dot = ctx.Render<MarkDot>(parameters => parameters.Add(p => p.Met, false));
 
-        Assert.That(dot.Find(".mark-dot").ClassList, Does.Contain("mark-not-met"));
+        Assert.That(dot.Find(".check-mark").ClassList, Does.Contain("is-not-met"));
         Assert.That(dot.Find(".visually-hidden").TextContent, Is.EqualTo("not met"));
     }
 }

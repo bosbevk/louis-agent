@@ -4,7 +4,7 @@ using LouisAgent.Site.Components.Showroom;
 using LouisAgent.Site.Components.Showroom.Windows;
 using LouisAgent.Site.Pages.Agents.Showroom;
 using LouisAgent.Site.Tests.Pages;
-using LouisAgent.Web.Components.Recorded;
+using LouisAgent.Web.Controls.Recorded;
 using Microsoft.AspNetCore.Components;
 
 namespace LouisAgent.Site.Tests.Components.Showroom.Windows;
@@ -157,7 +157,7 @@ public class WindowWordsTests
     {
         var demo = SiteDemos.All.At(address)!;
         string shown = TalkOf(window).Shown;
-        string itsName = $"[data-place='{shown}'] .mock-section-heading, [data-place='{shown}'] .mock-card-title";
+        string itsName = $"[data-place='{shown}'] .photo-section-heading, [data-place='{shown}'] .photo-card-title";
         using var onTheStart = SitePageContext.Create();
         using var onItsPage = SitePageContext.Create();
 
@@ -166,16 +166,17 @@ public class WindowWordsTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(TextsOf(drawn, ".body-mark"), Is.EqualTo(TextsOf(website, ".mock-name")));
-            Assert.That(TextsOf(drawn, ".body-line"), Is.EqualTo(TextsOf(website, ".mock-hero-line")));
-            Assert.That(TextsOf(drawn, ".body-note"), Is.EqualTo(TextsOf(website, ".mock-hero-note")));
+            Assert.That(TextsOf(drawn, ".body-mark"), Is.EqualTo(TextsOf(website, ".mock-header .brand-bar-name")));
+            Assert.That(TextsOf(drawn, ".body-line"), Is.EqualTo(TextsOf(website, ".photo-hero-line")));
+            Assert.That(TextsOf(drawn, ".body-note"), Is.EqualTo(TextsOf(website, ".photo-hero-note")));
             Assert.That(TextsOf(drawn, ".body-menu span"), Is.EqualTo(TextsOf(website, ".site-mock .mock-nav button")));
             Assert.That(drawn.FindAll(".body-site img").Select(photo => photo.GetAttribute("src")),
-                Is.EqualTo(website.FindAll(".mock-hero .mock-photo").Select(photo => photo.GetAttribute("src"))));
+                Is.EqualTo(website.FindAll(".mock-hero .photo-hero-photo").Select(photo => photo.GetAttribute("src"))));
             Assert.That(TextsOf(drawn, ".body-shown b"), Is.EqualTo(TextsOf(website, itsName).Take(1)));
 
             Assert.That(demo.Window, Is.EqualTo(window), "the site's list names this window for the demo");
-            Assert.That(TextsOf(website, ".mock-address").Single(), Does.StartWith(demo.WindowAddress ?? "none"),
+            Assert.That(TextsOf(website, ".site-mock .window-address").Single(),
+                Does.StartWith(demo.WindowAddress ?? "none"),
                 "the word in its bar is its website's address");
         });
     }

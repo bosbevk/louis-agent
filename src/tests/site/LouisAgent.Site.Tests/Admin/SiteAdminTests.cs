@@ -1,5 +1,6 @@
 using System.Reflection;
 using LouisAgent.Site.Admin;
+using LouisAgent.Web.Budgets.Admin;
 using LouisAgent.Web.Evals.Admin;
 using LouisAgent.Web.Components.Admin.Overview;
 using LouisAgent.Web.Components.Areas;
@@ -28,30 +29,32 @@ public class SiteAdminTests
             Is.EqualTo(new[] { new CountedTool("SendLead", "leads") }));
 
     /// <summary>
-    /// F144, F142, F126.3.2: the site's admin plugs in the overview, its own Resume area and the evals' pages. Its
-    /// packs offer no screen, so its home draws the overview's card, the CV's and the evals', and nothing else.
+    /// F144, F142, F126.3.2, F7.1: the site's admin plugs in the overview, its own Resume area, the evals' pages and
+    /// the budgets'. Its packs offer no screen, so its home draws the overview's card, the CV's, the evals' and the
+    /// budgets', and nothing else.
     /// </summary>
     [Test]
-    public void TheAdminsHome_IsTheOverviewsCard_TheResumes_ThenTheEvals()
+    public void TheAdminsHome_IsTheOverviewsCard_TheResumes_TheEvals_ThenTheBudgets()
     {
         var areas = Areas().GetRequiredService<SiteAreas>();
 
         Assert.Multiple(() =>
         {
             Assert.That(areas.AdminCards,
-                Is.EqualTo(new[] { typeof(OverviewCard), typeof(ResumeCard), typeof(EvalsCard) }));
+                Is.EqualTo(new[] { typeof(OverviewCard), typeof(ResumeCard), typeof(EvalsCard), typeof(BudgetsCard) }));
             Assert.That(areas.PageAssemblies.SelectMany(page => page.GetTypes())
                     .SelectMany(type => type.GetCustomAttributes<RouteAttribute>()).Select(route => route.Template),
-                Does.Contain("/admin").And.Contain("/admin/evals"), "the home opens, and the evals' page");
+                Does.Contain("/admin").And.Contain("/admin/evals").And.Contain("/admin/budgets"),
+                "the home opens, and the evals' and the budgets' pages");
         });
     }
 
     /// <summary>
-    /// F142, F126.3.2: the sidebar has the Resume area's link under the overview's, leading to the editor, then the
-    /// evals' link.
+    /// F142, F126.3.2, F7.1: the sidebar has the Resume area's link under the overview's, leading to the editor, then
+    /// the evals' link, then the budgets'.
     /// </summary>
     [Test]
-    public void TheSidebar_HasTheResume_UnderTheOverview_ThenTheEvals()
+    public void TheSidebar_HasTheResume_UnderTheOverview_ThenTheEvals_ThenTheBudgets()
     {
         var areas = Areas().GetRequiredService<SiteAreas>();
         using var ctx = new BunitContext();
@@ -61,7 +64,10 @@ public class SiteAdminTests
         Assert.Multiple(() =>
         {
             Assert.That(areas.AdminLinks,
-                Is.EqualTo(new[] { typeof(OverviewLinks), typeof(ResumeLinks), typeof(EvalsLinks) }));
+                Is.EqualTo(new[]
+                {
+                    typeof(OverviewLinks), typeof(ResumeLinks), typeof(EvalsLinks), typeof(BudgetsLinks)
+                }));
             Assert.That(link.GetAttribute("href"), Is.EqualTo("admin/resume"));
             Assert.That(link.TextContent.Trim(), Is.EqualTo("Resume"));
         });

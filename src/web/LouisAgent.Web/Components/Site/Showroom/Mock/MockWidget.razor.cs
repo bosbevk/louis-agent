@@ -1,4 +1,5 @@
-using LouisAgent.Web.Components.Widget;
+using LouisAgent.Web.Controls.Site.Showroom;
+using LouisAgent.Web.Controls.Widget.Pieces;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -11,8 +12,8 @@ namespace LouisAgent.Web.Components.Site.Showroom.Mock;
 /// conversation (F127.2), as a chat window does.
 /// </summary>
 /// <remarks>
-/// It keeps its size and draws itself from it; the buttons are the chat window's own (<see cref="WindowButtons"/>),
-/// shared with the guide's widget, which keep the one-size-at-a-time rule.
+/// It is the framework's <see cref="ChatPanel"/>, which keeps its size and draws itself from it with the chat
+/// window's own buttons, shared with the guide's widget; the widget gives it the business's brand and its Live tag.
 /// </remarks>
 public partial class MockWidget
 {
@@ -37,9 +38,6 @@ public partial class MockWidget
     /// <summary>The showroom's words, the site's own when it has them.</summary>
     private ShowroomText Text => Services.GetService<ShowroomText>() ?? new ShowroomText();
 
-    /// <summary>How big the chat sits now; in its corner until the visitor says otherwise.</summary>
-    private ChatWindowSize Size { get; set; } = ChatWindowSize.Normal;
-
-    /// <summary>The widget's classes: its size, as the styles read it.</summary>
-    private string Classes => Size.ClassesOf("mock-widget");
+    /// <summary>The tag a live agent's head wears; none for a recording.</summary>
+    private string? LiveTag => Live ? Text.Live : null;
 }

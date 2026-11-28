@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- F7.1: what every budget store keeps, as checks each store's own fixture runs: in memory in the unit tests,
+       MongoDB in the integration tests. A class library, not a test project, so both reference it. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>LouisAgent.Api.Budgets.Testing</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>false</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="NUnit" Version="4.3.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\hosts\LouisAgent.Api.Budgets\LouisAgent.Api.Budgets.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The store's types are internal to the budgets, as the session store's are to the API. -->
+    <InternalsVisibleTo Include="LouisAgent.Api.Budgets.Tests" />
+    <InternalsVisibleTo Include="LouisAgent.Api.Budgets.IntegrationTests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="NUnit.Framework" />
+  </ItemGroup>
+
+</Project>

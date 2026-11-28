@@ -1,0 +1,11 @@
+@* A meter of what has been used against a limit: its words, and a thin bar filled to the share used. *@
+<div class="use-meter" data-part="@Part">
+    <span class="use-meter-words">@Words</span>
+    @if (Percent is { } percent)
+    {
+        <div class="use-meter-bar" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@percent"
+             aria-valuetext="@Words">
+            <i class="use-meter-fill" style="@FillWidth"></i>
+        </div>
+    }
+</div>

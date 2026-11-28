@@ -1,0 +1,4 @@
+@use "web/tools/surface";
+
+/* A quote, set off from the page's own words by a rule on its left. */
+.quote { @include surface.rule(left, 3px solid var(--bs-border-color)); padding-left: 14px; margin: 0 0 16px; white-space: pre-wrap; }

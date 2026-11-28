@@ -23,6 +23,7 @@ using LouisAgent.Core.Prompting.Headers.Agent.Drafting;
 using LouisAgent.Core.Prompting.Headers.Agent.Library;
 using LouisAgent.Core.Prompting.Headers.Agent.Running;
 using LouisAgent.Core.Usage.Records;
+using LouisAgent.Core.Usage.Sessions;
 using LouisAgent.Core.Usage.Sinks;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Logging;

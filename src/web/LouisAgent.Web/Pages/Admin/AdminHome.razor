@@ -4,36 +4,30 @@
 
 @* The admin's home (F144, Louis's pick, a home of cards): each area the site named draws its card here, in the order
    named; a refused key, which a card reports, is asked for once, above them, and Reset my session stands above the
-   cards (F153). *@
+   cards (F153). Drawn with the framework's controls (ADR 0125). *@
 @using LouisAgent.Web.Components.Admin.Reset
 
 <PageTitle>Admin</PageTitle>
 
-<div class="page-head">
-    <div>
-        <h1>Admin</h1>
-        <p>Each part of the admin, at a glance: open one for the whole of it.</p>
-    </div>
-</div>
+<PageTop Title="Admin" Lead="Each part of the admin, at a glance: open one for the whole of it."/>
 
 @if (Access.Error is { } error)
 {
     <AdminGate Error="@error" NeedsKey="true" OnSaved="Access.Clear"/>
 }
 
-@* Reset my session (F153), above the cards: the owner sees the site as a first visit. *@
 <ResetSession/>
 
 @if (Cards.Count == 0)
 {
-    <section class="card-p admin-home-none"><span class="muted">No area plugs into this admin yet.</span></section>
+    <Panel Part="admin-home-none"><ChildContent><QuietLine Text="No area plugs into this admin yet."/></ChildContent></Panel>
 }
 else
 {
-    <div class="admin-home-cards">
+    <Grid Columns="2">
         @foreach (var card in Cards)
         {
-            <DynamicComponent @key="card" Type="card"/>
+            <GridCell @key="card"><DynamicComponent Type="card"/></GridCell>
         }
-    </div>
+    </Grid>
 }

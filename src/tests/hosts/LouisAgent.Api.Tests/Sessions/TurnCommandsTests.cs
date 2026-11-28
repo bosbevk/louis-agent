@@ -1,4 +1,4 @@
-using LouisAgent.Api.Endpoints.Sessions;
+using LouisAgent.Api.Endpoints.Routing;
 using LouisAgent.Api.Sessions;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Prompting.Providers;
@@ -14,7 +14,7 @@ namespace LouisAgent.Api.Tests.Sessions;
 public class TurnCommandsTests
 {
     /// <summary>A visitor's chat: opened through the open door, tagged for the ledger as the door's.</summary>
-    private static readonly UsageTags Visitors = new(null, null, SessionHandlers.OpenDoorService);
+    private static readonly UsageTags Visitors = new(null, null, OpenDoor.LedgerService);
 
     /// <summary>
     /// What came back, and whether the model was asked at all, for one message in a session so tagged.

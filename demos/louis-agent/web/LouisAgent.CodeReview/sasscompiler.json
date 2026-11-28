@@ -5,8 +5,6 @@
   "GenerateScopedCss": true,
   "IncludePaths": [
     "../../../../src/web/LouisAgent.Web/Styles", "../../../../src/web/LouisAgent.Web.Accounts/Styles",
-    "../../../../src/web/LouisAgent.Web.Themes/Styles",
-    "../../../../packs/web/LouisAgent.Packs.Git.Web/Styles",
-    "../../../../packs/web/LouisAgent.Packs.Files.Web/Styles"
+    "../../../../src/web/LouisAgent.Web.Themes/Styles"
   ]
 }

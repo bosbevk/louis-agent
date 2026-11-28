@@ -1,0 +1,8 @@
+/* A chat's panel: its head in a row, the mark small, a round live dot before the label, the window's buttons at the
+   end; folded, only its head shows. */
+.chat-panel-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px; font-weight: 600; }
+.chat-panel-mark { display: inline-flex; flex: none; width: 20px; height: 20px; }
+.chat-panel-mark ::deep svg { width: 100%; height: 100%; }
+.chat-panel-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.chat-panel-tag { font-size: .75em; text-transform: uppercase; }
+.chat-panel.is-min .chat-panel-body { display: none; }

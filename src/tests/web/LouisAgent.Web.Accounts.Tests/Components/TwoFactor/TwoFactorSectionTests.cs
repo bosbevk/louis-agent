@@ -19,7 +19,9 @@ public class TwoFactorSectionTests
     private const string OnQuiet =
         """{"sharedKey":"ABCDEFGHIJKLMNOP","recoveryCodesLeft":7,"recoveryCodes":null,"isTwoFactorEnabled":true,"isMachineRemembered":false}""";
 
-    /// <summary>The API as scripted: a body that enables answers on with the codes; otherwise the state given.</summary>
+    /// <summary>
+    /// The API as scripted: a body that enables answers on with the codes; otherwise the state given.
+    /// </summary>
     private static HttpResponseMessage Answer(HttpRequestMessage request, string state)
     {
         string body = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult() ?? "";
@@ -43,7 +45,7 @@ public class TwoFactorSectionTests
 
         cut.WaitForAssertion(() => Assert.Multiple(() =>
         {
-            Assert.That(cut.Find(".account-key").TextContent, Is.EqualTo("abcd efgh ijkl mnop"));
+            Assert.That(cut.Find(".code-lines li").TextContent, Is.EqualTo("abcd efgh ijkl mnop"));
             Assert.That(cut.Find("a").GetAttribute("href"),
                 Is.EqualTo("otpauth://totp/localhost:ann%40x.test?secret=ABCDEFGHIJKLMNOP&issuer=localhost&digits=6"));
             Assert.That(cut.Find("button").TextContent, Is.EqualTo("Turn on"));
@@ -63,8 +65,8 @@ public class TwoFactorSectionTests
 
         cut.WaitForAssertion(() => Assert.Multiple(() =>
         {
-            Assert.That(cut.Find(".account-notice").TextContent, Does.Contain("is on"));
-            Assert.That(cut.FindAll(".account-codes li").Select(li => li.TextContent),
+            Assert.That(cut.Find(".form-notice").TextContent, Does.Contain("is on"));
+            Assert.That(cut.FindAll(".form-section .form-section .code-lines li").Select(li => li.TextContent),
                 Is.EqualTo(new[] { "aaaaa-bbbbb", "ccccc-ddddd" }));
             Assert.That(cut.Find("p").TextContent, Is.Not.Empty);
         }));
@@ -83,6 +85,6 @@ public class TwoFactorSectionTests
         cut.FindAll("button").Single(b => b.TextContent == "Turn off").Click();
 
         cut.WaitForAssertion(() => Assert.That(handler.Requests.Last().Body, Does.Contain("\"enable\":false")));
-        Assert.That(cut.FindAll(".account-codes"), Is.Empty, "no codes without a call that made them");
+        Assert.That(cut.FindAll(".code-lines"), Is.Empty, "no codes without a call that made them");
     }
 }

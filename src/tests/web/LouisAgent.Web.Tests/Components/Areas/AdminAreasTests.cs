@@ -1,6 +1,7 @@
 using LouisAgent.Testing.Messages;
 using LouisAgent.Web.Components.Admin;
 using LouisAgent.Web.Components.Areas;
+using LouisAgent.Web.Controls.Cards;
 using LouisAgent.Web.Messages;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;

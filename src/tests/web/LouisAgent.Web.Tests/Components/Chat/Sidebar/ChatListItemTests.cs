@@ -6,8 +6,8 @@ using ChatModel = LouisAgent.Web.Chats.Chat;
 namespace LouisAgent.Web.Tests.Components.Chat.Sidebar;
 
 /// <summary>
-/// One chat in a sidebar, and its menu. The framework's words are English, a site can give its own, and the link goes to
-/// the address the site keeps its chats at.
+/// One chat in a sidebar, and its menu. The framework's words are English, a site can give its own, and the link goes
+/// to the address the site keeps its chats at.
 /// </summary>
 public class ChatListItemTests
 {
@@ -64,6 +64,6 @@ public class ChatListItemTests
             .Add(item => item.Chat, Chat)
             .Add(item => item.ChatPath, "talk"));
 
-        Assert.That(cut.Find(".chat-item a").GetAttribute("href"), Is.EqualTo("talk/sess_1"));
+        Assert.That(cut.Find(".item-row a").GetAttribute("href"), Is.EqualTo("talk/sess_1"));
     }
 }

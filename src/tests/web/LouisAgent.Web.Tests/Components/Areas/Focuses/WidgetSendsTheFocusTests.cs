@@ -1,6 +1,6 @@
 using LouisAgent.Web.Chats;
 using LouisAgent.Web.Components.Areas;
-using LouisAgent.Web.Components.Widget;
+using LouisAgent.Web.Controls.Widget;
 using LouisAgent.Web.Scripts;
 using LouisAgent.Web.Storage;
 using LouisAgent.Web.Text;

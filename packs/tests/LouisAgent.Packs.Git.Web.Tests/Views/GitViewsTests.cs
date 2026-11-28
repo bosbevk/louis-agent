@@ -93,7 +93,7 @@ public class GitViewsTests
         var handoff = Prepare(ctx);
         var view = OpenDiff(ctx);
 
-        view.Find(".file-actions .send").Click();
+        view.Find(".file-actions [data-part=diff-review]").Click();
 
         Assert.That(handoff.Take(), Does.StartWith($"Review the uncommitted changes to `{Path}`."));
     }
@@ -108,7 +108,7 @@ public class GitViewsTests
         view.WaitForAssertion(() => Assert.That(view.FindAll(".change-file"), Has.Count.EqualTo(1)),
             TimeSpan.FromSeconds(10));
 
-        view.FindAll(".selection-bar button").Single(button => button.TextContent == "Review all").Click();
+        view.FindAll(".button-row button").Single(button => button.TextContent == "Review all").Click();
 
         Assert.That(handoff.Take(), Does.StartWith("Review all my uncommitted changes."));
     }
@@ -121,7 +121,7 @@ public class GitViewsTests
         Prepare(ctx);
         var view = OpenDiff(ctx);
 
-        view.Find(".file-actions .icon").Click();
+        view.Find(".file-actions [data-part=diff-close]").Click();
 
         Assert.That(view.FindAll(".file-viewer"), Is.Empty);
         Assert.That(view.FindAll(".change-file"), Has.Count.EqualTo(1));
@@ -139,7 +139,8 @@ public class GitViewsTests
 
         view.Find(".history-item").Click();
 
-        view.WaitForAssertion(() => Assert.That(view.Find(".pack-detail .file-path").TextContent, Does.Contain("feature/x")),
+        view.WaitForAssertion(
+            () => Assert.That(view.Find(".pack-detail .file-path").TextContent, Does.Contain("feature/x")),
             TimeSpan.FromSeconds(10));
         Assert.That(view.Find(".history-row").ClassList, Does.Contain("selected"));
     }
@@ -153,6 +154,7 @@ public class GitViewsTests
         GitWebViews.AddTo(views);
 
         var names = new GitPack().Screens.Select(screen => screen.Spec.Name).ToList();
-        Assert.That(names.Select(views.ScreenView), Is.EqualTo(new[] { typeof(GitChangesView), typeof(GitBranchesView) }));
+        Assert.That(names.Select(views.ScreenView),
+            Is.EqualTo(new[] { typeof(GitChangesView), typeof(GitBranchesView) }));
     }
 }

@@ -1,6 +1,6 @@
 using System.Xml.Linq;
 using LouisAgent.Web.Components.Areas;
-using LouisAgent.Web.Components.Site.Addresses;
+using LouisAgent.Web.Controls.Site.Addresses;
 using LouisAgent.Web.Framework;
 using Microsoft.Extensions.DependencyInjection;
 

@@ -1,0 +1,12 @@
+@* A trend of linked bars, each as tall as its count against the tallest, its count over it, the current one filled;
+   one picture to a screen reader. *@
+<div class="trend-bars d-flex align-items-end gap-2" role="img" aria-label="@Label">
+    @foreach (var bar in Bars)
+    {
+        <div class="d-flex flex-column align-items-center gap-1">
+            <span class="trend-count">@bar.Count</span>
+            <a class="trend-bar @(bar.Current ? "is-current" : "")" href="@bar.Href" style="@HeightOf(bar)"
+               aria-label="@bar.Name"></a>
+        </div>
+    }
+</div>

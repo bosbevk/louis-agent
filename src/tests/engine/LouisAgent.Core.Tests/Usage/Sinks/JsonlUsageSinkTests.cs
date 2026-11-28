@@ -35,6 +35,13 @@ public class JsonlUsageSinkTests
         Tokens: tokens ?? new UsageTokens(39, null, 10_227, 206, null),
         DurationMs: 1_234, Stop: "stop");
 
+    /// <summary>A ledger line as the first ledgers wrote it: no cost, no prompt hash, nothing added since.</summary>
+    private const string OldestLine =
+        """{"at":"2026-10-10T17:43:20+00:00","round":1,"purpose":"turn","host":"api","session":"sess_1","turn":""" +
+        """1,"task":null,"run":null,"service":null,"model":"claude-haiku-5-5","tokens":""" +
+        """{"input":47605,"cache_write":null,"cache_read":0,"output":470,"reasoning":null},"duration_ms":""" +
+        """3730,"stop":"tool_calls"}""";
+
     /// <summary>The lines of a ledger file in the test's folder.</summary>
     private string[] ReadLines(string fileName) => File.ReadAllLines(Path.Combine(_directory, fileName));
 
@@ -85,10 +92,7 @@ public class JsonlUsageSinkTests
     public void Record_LineWrittenBeforeF2_ReadsBackWithNoCost()
     {
         // Ledgers written before prices existed have no "cost"; they must still read back, unpriced.
-        const string line =
-            """{"at":"2026-10-10T17:43:20+00:00","round":1,"purpose":"turn","host":"api","session":"sess_1","turn":1,"task":null,"run":null,"service":null,"model":"claude-haiku-5-5","tokens":{"input":47605,"cache_write":null,"cache_read":0,"output":470,"reasoning":null},"duration_ms":3730,"stop":"tool_calls"}""";
-
-        UsageRecord record = JsonSerializer.Deserialize<UsageRecord>(line, JsonlUsageSink.Json)!;
+        UsageRecord record = JsonSerializer.Deserialize<UsageRecord>(OldestLine, JsonlUsageSink.Json)!;
 
         Assert.That(record.Cost, Is.Null);
         Assert.That(record.Tokens.Input, Is.EqualTo(47_605));
@@ -114,10 +118,7 @@ public class JsonlUsageSinkTests
     [Test]
     public void Record_LineWrittenBeforeStep4c_ReadsBackWithANullPromptHash()
     {
-        const string line =
-            """{"at":"2026-10-10T17:43:20+00:00","round":1,"purpose":"turn","host":"api","session":"sess_1","turn":1,"task":null,"run":null,"service":null,"model":"claude-haiku-5-5","tokens":{"input":47605,"cache_write":null,"cache_read":0,"output":470,"reasoning":null},"duration_ms":3730,"stop":"tool_calls"}""";
-
-        UsageRecord record = JsonSerializer.Deserialize<UsageRecord>(line, JsonlUsageSink.Json)!;
+        UsageRecord record = JsonSerializer.Deserialize<UsageRecord>(OldestLine, JsonlUsageSink.Json)!;
 
         Assert.That(record.PromptHash, Is.Null, "unknown, never \"\"");
     }
@@ -268,6 +269,23 @@ public class JsonlUsageSinkTests
         string[] lines = ReadLines("usage-2026-10.jsonl");
         Assert.That(lines[1], Is.EqualTo(lines[0][..^1] + ",\"cache_hit\":true}"));
         Assert.That(lines[0], Does.Not.Contain("cache_hit"));
+    }
+
+    /// <summary>
+    /// A visitor's record is the same line with their day's tag added last (F7.1); anyone else's line has none.
+    /// </summary>
+    [Test]
+    public void AVisitorsRecord_IsTheSameLineWithTheVisitorLast()
+    {
+        var at = new DateTimeOffset(2026, 11, 27, 9, 0, 0, TimeSpan.Zero);
+        string tag = new('b', 64);
+        var sink = new JsonlUsageSink(_directory);
+        sink.Record(Record(at));
+        sink.Record(Record(at) with { Visitor = tag });
+
+        string[] lines = ReadLines("usage-2026-11.jsonl");
+        Assert.That(lines[1], Is.EqualTo(lines[0][..^1] + $",\"visitor\":\"{tag}\"}}"));
+        Assert.That(lines[0], Does.Not.Contain("visitor"));
     }
 
     /// <summary>A line with no cache hit reads back with none.</summary>

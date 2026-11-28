@@ -3,6 +3,7 @@ using LouisAgent.Api.Contracts.Admin.Imports;
 using LouisAgent.Api.Contracts.Admin.Screens;
 using LouisAgent.Web.Api;
 using LouisAgent.Web.Components.Packs;
+using LouisAgent.Web.Controls.Lists;
 
 namespace LouisAgent.Web.Components.Screens;
 
@@ -20,6 +21,18 @@ public sealed record PackOffer(IReadOnlyList<ScreenReply> Screens, IReadOnlyList
 
     /// <summary>Whether the packs offer nothing at all.</summary>
     public bool IsEmpty => Screens.Count == 0 && Uploads.Count == 0;
+
+    /// <summary>
+    /// The offer as places to go: each screen with what it shows, then the uploads with what they take, when there
+    /// are any.
+    /// </summary>
+    public IReadOnlyList<LinkEntry> Entries =>
+    [
+        .. Screens.Select(screen => new LinkEntry(screen.Title, AddressOf(screen), screen.Description)),
+        .. Uploads.Count == 0
+            ? []
+            : new[] { new LinkEntry("Uploads", "admin/imports", string.Join(" ", Uploads.Select(u => u.Description))) }
+    ];
 
     /// <summary>The address of the page that draws this screen.</summary>
     public static string AddressOf(ScreenReply screen) => $"admin/screens/{Uri.EscapeDataString(screen.Name)}";

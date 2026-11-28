@@ -1,0 +1,7 @@
+@* A panel's foot: its figures across it; a changed value counts up to itself (data-count). *@
+<div class="work-foot">
+    @foreach (var figure in Figures)
+    {
+        <span title="@figure.Detail">@figure.Label <strong data-count="@figure.Value">@figure.Value</strong></span>
+    }
+</div>

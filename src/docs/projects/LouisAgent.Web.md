@@ -254,7 +254,7 @@ widget in `BarSides` (`Widget/Bar/Sides`), giving a start and an end. They reach
 so the widget between them carries nothing for them. The bar hangs them on the edges of the dock that holds its
 row, level with it, so they sit beside the orb when the bar is closed and ride out with the box as it opens, and only
 on a screen at least 1440 wide. On a narrower one they stand aside rather than crowd it. The note on the right
-can be the framework's `BrandNote` (`Site/Brand`): a line with a link under it, its mark before its words.
+can be the framework's `BrandNote` (`Controls/Brand`): a line with a link under it, its mark before its words.
 
 The orb (`Widget/Orb`) is a general part of its own: a disc with five states, and the agent's mark on it, which
 the bar makes the first letter of the agent's name. The disc is the theme's mark, drawn from the mark's fill, its
@@ -358,7 +358,10 @@ window that came forward and not on the dock's small button.
 
 The whole talk (`Widget/Bar/Talk/AgentTalk`) opens from the caption's link or from the bar's total. It has a
 heading and a close, every turn of the chat as the chat's own list draws them, and what the talk has cost at its
-foot. On a wide screen it is a drawer fixed to the screen's right side, from under the header to the bar's foot,
+foot. Under that total stands the visitor's own day (`TalkDay`): "You've used R0.42 of your R5.00 today", in the
+currency they picked, with a thin bar, or what they used alone where no limit is set. It is read from the budgets'
+route by the talk's session once there is an answer and again after each, through the runner and `AgentApi`, and
+shows nothing where the site keeps no budgets. On a wide screen it is a drawer fixed to the screen's right side, from under the header to the bar's foot,
 420 wide, so the page stays in view beside it. On a phone it is a sheet over the bar, 70% of the screen tall. The
 bar is centred by its margins rather than moved by a transform, because a transform would hold anything fixed
 inside it to the bar's own box, and the drawer could not reach the screen's edge. Folding a talk that opened by
@@ -400,10 +403,10 @@ The engine and an agent run without any of this: the command line, Rider, the AP
 is what turns an agent into a website.
 
 **The frame.** `SiteShell` is a header, the page, a footer and the guide in its corner. Beside the site's name, and
-outside its link, the header has a slot for the site's stage, `Stage`; `StageFlag` (`Site/Brand`) fills it with a
+outside its link, the header has a slot for the site's stage, `Stage`; `StageFlag` (`Controls/Brand`) fills it with a
 small tag that opens a note on a press, the browser's own popover, so a press elsewhere or Escape closes it with no
 script of ours. The tag keeps its words on one line, so on a phone a label such as "alpha-1" never breaks at its
-hyphen. Beside it in `Site/Brand`, `MarkShowcase` shows a site's mark large, the orb with its letter, and,
+hyphen. Beside it in `Controls/Brand`, `MarkShowcase` shows a site's mark large, the orb with its letter, and,
 when asked, the name on black, white, violet and glass. The frame also adds a scroll progress
 line, a way back up, and a section index on the left. A site may switch the index off with `ShowIndex="false"` and
 the way up with `ShowWayUp="false"`, keeping both for later; louis-agent.dev has both off. When a site puts the guide in the corner as its bar, the
@@ -1036,11 +1039,13 @@ remembered, the page keeps what its `index.html` wrote.
 
 Some parts know nothing of chats, demos or admins, so any page of any site can use them.
 
-**Line icons** (`Components/Icons/`). `LineIconView` draws one icon as inline strokes, in the colour and at the
+**Line icons** (`Controls/Icons/`). `LineIconView` draws one icon as inline strokes, in the colour and at the
 size of the words around it. A screen reader passes over it. The icons are the diagrams library's one set, so a
-page and a diagram never hold two copies of a drawing.
+page and a diagram never hold two copies of a drawing. A site's own drawing, such as a business's mark, is a file
+in the site's `wwwroot`, and `MarkImage` draws it, filling the place it is put in, which a screen reader passes over
+too since the name beside it says whose it is.
 
-**A stage, and what stands on it** (`Components/Staging/`). There are four parts here, and each can be used alone.
+**A stage, and what stands on it** (`Controls/Staging/`). There are four parts here, and each can be used alone.
 
 The first is the stage itself. `LitStage` puts a light from above, a pool of it on the floor and the floor's lines
 behind whatever it holds. Its colour is an accent. With none, it is the colour of the place it stands in. The
@@ -1068,7 +1073,11 @@ screen nothing scrolls, so of these two the module does neither. The place that 
 height it gave, since the row is as tall as its items.
 
 The third is the window. `FramedWindow` is a bar like a browser's, with an address word, then a body. The body
-can't outgrow the frame or be scrolled inside it. The framework offers three bodies, which hold no words of their
+can't outgrow the frame or be scrolled inside it, unless the window says it scrolls, as a whole website in it does.
+A window can also hold a head under its bar and a column beside both, take a site's own classes and attributes, and
+let its address load: each time it changes, the address glows and a line runs under the bar, drawn afresh so both
+play again. The showroom's mocked websites are such a window, their header its head, their page its scrolling body
+and their chat the column beside. The framework offers three bodies, which hold no words of their
 own. `SiteBody` is a website with its chat: a photo with a name and a line over it, and one question, its answer
 and one thing the agent showed. The website's words stand on its photo over a dark shade, so they are light in
 every look, and the question is the chat's own bubble for a visitor's message. The thing shown is a `ShownCard`,
@@ -1089,7 +1098,7 @@ that, so a site's guide lights the thing shown and not the button.
 The deck and the dock share one idea: **the page owns the choice.** Which item is forward or current comes in from
 the page, and the part only says what the visitor asked for.
 
-**Paper** (`Components/Paper/`, `Paper/`). `PaperLink` is a link as it is printed: its QR code, its words and its
+**Paper** (`Controls/Paper/`, `Paper/`). `PaperLink` is a link as it is printed: its QR code, its words and its
 address written short. A link on paper can't be clicked, so this is drawn in its place when the page is printed,
 and not on a screen. The code is the link as well, so a PDF read on a screen can still be clicked. A
 `PrintableLink` is both at once, the link on a screen and its code in its place on paper.
@@ -1102,9 +1111,47 @@ corner and the guide left off, no button since paper can't press one, and the pa
 The sheet sets only what belongs to the whole page, its bands and its headings, and each control's own layout on
 paper sits beside it.
 
+**The controls** (`Controls/`). The one place a raw HTML element may stand (ADR 0125): every page and view, a site's,
+an area's and a pack's, is these controls given words and data, and the theme styles each one, so a page holds no
+look of its own and could be put together by an agent. The fields (`Controls/Fields/`) are a label over a box and a
+quiet line of help under it, in the theme's field look from `web/base/fields`: `TextField`, a line or a text area
+whose kind (`TextKind`) tells the browser it holds an email, a password, a one-time code or a search, and which
+hands back what is typed as it is typed; `NumberField`, `ChoiceField` (a choice among an enum's members, each in the
+words it is given) and `CheckField`, whose boxes are Blazor's own `InputNumber`, `InputSelect` and `InputCheckbox`,
+so reading what was typed is Microsoft's. `DataTable` (`Controls/Tables/`) draws rows in the admin's table look, its
+columns declaring themselves inside it as `Column`s, each a text or other controls, and a quiet line when there are
+no rows. `Figures` and `Figure` stand values over their names; `QuietLine` says something softly; `Panel` (`Controls/Cards/`)
+is the theme's pane with label words over its heading, the one panel every page uses; `PageTop` is a page's title,
+its line and its actions, apart from `Meta/PageHead`, which says what a page is to a search; `ActionButton` and
+`ActionLink` are the theme's quiet button, one doing, one going.
+
+The rest follow the same idea, a shape a page repeats drawn once. Words in running text are `Prose/`'s: a
+`Sentence`, a part's summary among them, an `ItemList` of `ListItem`s, a `Quote`, and `TextPiece` and `PartGroup`,
+a piece of a line or a block named by its part so a test finds what it holds, with no look of their own. A link
+is `Links/`'s `PlainLink`, `ChipLink`, `Breadcrumbs` or `TurnLinks`, and a button that stays on the page is
+`Actions/Buttons/`'s `PressButton`, drawn by the same `ButtonKind` as `LinkButton`, both asking `ButtonKinds` for
+its classes. A row in a list is `Rows/`'s `RowLink`, `SignedRow` or `ToneText`, words in the colour of what they
+mean, a status a screen reader reads out when asked. A check that met or missed is `Checks/`'s `CheckLine`. A
+choice of a few is `Switches/`'s `ChoicePills` or `LinkSwitch`, and a field takes any values (`ChoiceField`), an
+enum's members by default. A workspace tool draws with `Workspace/` (`SplitView`, `FileView`, `CodeView`,
+`DiffLines`) and `Explorer/` (a tree of folders and files, a side pane). Counts over days are `Charts/`'s
+`TrendBars`, and what has been used against a limit is its `UseMeter`, words over a thin bar a screen reader reads
+as a meter.
+
+A business's website is drawn from them too, which is what the showroom's mock kit became: `BrandBar`, a brand's
+mark, name and tagline with what follows it; `MenuButtons`, a row of pages as buttons; `FactList`; `PhotoHero`;
+`PhotoSection` and `PhotoCard`; `PageView`, a page within a page, hidden while another shows; `PriceList`;
+`ChatPanel`, a chat's panel with its window buttons; `ChatColumn` with a `PromptButton` to tap; and the
+`FramedWindow` around them. Each takes a site's own class, and a one-off look is that class styled in a global
+partial led by it, so it outweighs the control's plain scoped look: the mock's look lives in
+`Styles/web/showroom/`, forwarded by each site that shows the showroom (ADR 0125).
+
+The test `PagesHoldNoHtmlTests` finds every page and view outside `Controls/` that holds an HTML tag; its list of
+those still waiting is empty, so one that grows a tag fails.
+
 **Editing** (`Components/Editing/`). Pieces for a page a person edits. The framework decides nothing about how a
-site edits its pages. There is a labelled box and a group of them under a heading, words as chips, and list edits
-that each give a new list. `Inline/` is for a page edited where it stands: click the words, a box with a tick and a
+site edits its pages. There is a group of fields under a heading, words as chips, and list edits that each give a new
+list. `Inline/` is for a page edited where it stands: click the words, a box with a tick and a
 cross, Enter keeps and Escape drops.
 
 *Decided in:* F134.1 (icons and the stage), FX154 (paper), F142 (editing).
@@ -1128,14 +1175,14 @@ This section is for looking a file up, not for reading through. Each row is a fo
 | `Components/Areas/` | `SiteAreasServices` (`AddSiteAreas`), `SiteAreasBuilder`, `SiteArea` and `SiteAreas`: how a site names its areas (F127.6) |
 | `Components/Areas/Themes/` | `SiteTheme`, a theme's id and name; `SiteStyle`, light or dark; `SiteLook`, the attributes, the remembered keys and the default style both sides share (F151.1) |
 | `Components/Site/Looks/` | `LookSwitch`, the switch a visitor picks the look with, and its module `LookSwitch.razor.js`; `PageLook`, the look the module reads off the page (F151.3) |
-| `Components/Site/History/` | `Timeline` and `TimelineEntry`, entries newest first with their dates in a column of their own, ruled or close rows (FX191) |
-| `Components/Site/Facts/` | `FactStrip` and `Fact`, a few figures over what they count on one of the theme's panes (FX191) |
-| `Components/Site/Hero/`, `Cards/`, `Controls/Labels/` | Beside `SiteHero`, `CardDeck` and `Tag`: `ProfileHero`, a person's hero beside their photo; `Panel`, a still pane with label words and a heading; `TagList`, a row of plain tags (FX191) |
-| `Components/Site/Code/`, `Tables/`, `Docs/` | `CodeListing`, code shown as text with a button that asks the site's agent about it and one that copies it, and its module; `ComparisonTable` and `ComparisonRow`, topics against columns; `DocsColumns`, the docs layout's three columns, and `PageAsk`, what a page offers to ask about itself |
+| `Controls/History/` | `Timeline` and `TimelineEntry`, entries newest first with their dates in a column of their own, ruled or close rows (FX191) |
+| `Controls/Facts/` | `FactStrip` and `Fact`, a few figures over what they count on one of the theme's panes (FX191) |
+| `Controls/Hero/`, `Controls/Cards/`, `Controls/Labels/` | Beside `SiteHero`, `CardDeck` and `Tag`: `ProfileHero`, a person's hero beside their photo; `Panel`, a still pane with label words and a heading, the one panel every page uses; `TagList`, a row of plain tags (FX191) |
+| `Controls/Code/`, `Controls/Tables/`, `Components/Site/Docs/` | `CodeListing`, code shown as text with a button that asks the site's agent about it and one that copies it, and its module; `ComparisonTable` and `ComparisonRow`, topics against columns; `DocsColumns`, the docs layout's three columns, and `PageAsk`, what a page offers to ask about itself |
 | `Components/Site/Search/` | `SiteSearch`, a site's search window over its own places, with the agent asked last |
 | `Components/Widget/Layouts/`, `Widget/Door/` | `WidgetLook`, what each `WidgetLayout` adds to the widget; `GuideDoor`, the door, `OpenAgentButton`, a header's button that opens the chat with Ctrl+I, and `GuideKeeper`, the guide a site keeps across layouts |
 | `Components/Site/Addresses/` | `SiteAddresses`, the rule that writes a place's address and reads one back; the catch-all that opens a place is in [LouisAgent.Web.Places](LouisAgent.Web.Places.md) (F164.1) |
-| `Components/Graphs/` | `GraphView`, a flow drawn from a `GraphSpec`; `DiagramFigure`, any kind of the diagram engine's pictures drawn inline by its own renderer (F164.1) |
+| `Controls/Graphs/` | `GraphView`, a flow drawn from a `GraphSpec`; `DiagramFigure`, any kind of the diagram engine's pictures drawn inline by its own renderer (F164.1) |
 | `Components/Admin/`, `Components/Frames/`, `Layout/` | `AdminShell`, `AdminGate`; `AdminCard`, `AdminCardBase` and `AdminAccess`, every area's card on the home and the one ask for a refused key (F144); `Admin/Reset/`, Reset my session, `SessionReset` and its button `ResetSession` with its module (F153); `SiteFrames`, the site's two layouts; `AdminFrame`, the layout that hands over to the site's |
 | `Components/Chat/Header/Menu/` | `IAccountMenu`, what the profile menu asks of accounts, and `NoAccounts`, the answer when a site has none (CL30); the real side is in [LouisAgent.Web.Accounts](LouisAgent.Web.Accounts.md) |
 | `Components/Packs/`, `Components/Screens/` | `PackViews` and `IScreenView`, which component draws a screen; `PackMenu`, the packs area's sidebar links (the packs page, then a link per screen); `PackOffer`, what the packs offer, which the menu, the packs page and `PacksCard` read (F144); in `Table/`, `ScreenTable`, the default, with its cells; in `Acting/`, `ScreenActionButton`; in `Forms/`, `ScreenForm` and `ScreenRowsEditor` ([ADR 0086](../adr/0086-a-packs-screens-are-described.md)) |
@@ -1148,13 +1195,15 @@ This section is for looking a file up, not for reading through. Each row is a fo
 | `Shell/` | The frame's state as plain classes: `ChatRenaming`, `ChatPreferences` (with `Location/`: `LocatedPlace`, `LocationProblem`), `ChatLanguages`, `ChatCosts`, `ModelNames` |
 | `Search/`, `Content/` | `ChatFinder`, which matches the search; `Source` and `Sources`, a turn's sources |
 | `Styles/web/` | The globals: `settings/_colours.scss` and `settings/_surfaces.scss` (the names a theme sets, F151.1), `tools/` (`_colours.scss`, both forms of a colour from one value; `_mock.scss`, how a mocked business's website is drawn in the business's own colours; `_surface.scss`, which hands on the files of `tools/surface/` under one name (the panes, the presses, the marks, the lines and washes, and what only a conversation draws, such as what you said and the line that says the agent is working), a mixin for each kind of surface, a pane, an inset set into the page, a field, a bar, a press, a quiet press, a chip, a tag, a well and a switch's group, a pane that lifts, is open or floats, a slab, a tint, an accent line, a marker and a progress line, the agent's mark with its rings, a bar that floats, a field lit from outside, a wash of a piece's own ink, a visitor's tag, a press that must be seen and the light that crosses it, a piece's own line and its colour under the pointer, a ring, a badge, a line in the brand's two colours, a pane lit while it is typed in, a veil, a panel, a chat bubble, a rule along one side, a hairline, an outline and a track, a word of code in running words, and the picked and showing drawings laid on a piece, each drawing its piece from the names a theme sets, its drawing over its fill, F151.4; `_window.scss`, `_chat-card.scss`, `_field.scss` and `_pressed.scss` draw through it; `_glow.scss`, the showroom's light in the one colour a demo has, with a mark for each piece it lights, which reads no theme's name; `_screen-answer.scss`, a mixin two screen components include), and the shared rules by concern in `base/`, `layout/`, `chat/` and `paper/` (the printed sheet, FX191); a component's own rules sit beside it (`Components/Admin/AdminShell.razor.scss`, `Components/Chat/Sidebar/ChatSidebar.razor.scss`, CL58) |
-| `Components/Editing/` | Pieces for a page a person edits (F142). The framework decides nothing about how a site edits its pages. louis-agent.dev builds its CV's editor from them ([ADR 0122](../adr/0122-the-sites-cv-is-edited-on-its-own-page.md), the site's own): `TextField` and `FieldGroup` (a labelled box, a few under a heading), `TagInput` (words as chips), `ListEdits` (add, take out, replace, move, each a new list) and `EditedItem` (an item with the way to hand back a changed copy). `Inline/` is for a page edited where it stands: `InlineEdit` (click the words, a box with a tick and a cross, Enter keeps, Escape drops, and plain words when nobody listens), `InlineForm` (the same for an item of several fields), `ItemTools` and `ItemAdd` (move, remove, open and add for a list on the page), and `PartChanges`, which gives a part a listener exactly when the whole has one |
-| `Components/Icons/` | `LineIconView`, a line icon from the framework's one set (part 8) |
-| `Components/Staging/` | `LitStage`. `Decks/`: `Deck`, `DeckPlace`. `Windows/`: `FramedWindow`, `SiteBody`, `ShownCard`, `WorkBody`, `PlainBody`, `WorkPane`. `Docks/`: `Dock`, `DockItem` (part 8) |
-| `Components/Paper/`, `Paper/` | What a page needs when it is printed (FX154, Louis: "in a pdf hyperlinks is qr codes always"): `PaperLink`, a link as it is printed, its QR code with its words and its address written short, drawn on paper only, in the ink of the page that prints it, and still a link in a PDF read on a screen; `PrintableLink`, the link on a screen and its code on paper; `PaperSheet`, a page that prints as itself, set by `Styles/web/paper/_sheet.scss`; `QrImage`, a code as a picture; `QrDrawing`, a code as data (the one place that names Net.Codecrete.QrCodeGenerator), and `PaperAddress`, an address written short |
+| `Controls/` | The one place a raw element stands (ADR 0125), a folder per shape: `Fields/` (`TextField` and its `TextKind`, `NumberField`, `ChoiceField`, `CheckField`, `PasswordField`), `Forms/`, `Tables/`, `Figures/`, `Text/`, `Prose/` (`Sentence`, `ItemList`, `ListItem`, `Quote`, `TextPiece`, `PartGroup`), `Lists/`, `Layout/` (`PageTop`, `Grid`), `Actions/` (`ActionButton`, `ActionLink`, `LinkButton`, `ButtonKind`, `ButtonRow`; `Buttons/`: `PressButton`, `ButtonKinds`), `Links/`, `Rows/`, `Checks/`, `Switches/`, `Charts/` (`TrendBars`, `UseMeter`), `Inputs/`, `Labels/`, `Questions/`, `Turns/`, `Recorded/`, `Workspace/`, `Explorer/`, `Frames/`, `Shells/`, `Sidebars/`, `Search/`, `Editing/`, `Widget/` (with `Bar/Talk/`: `AgentTalk`, `TalkDay`), and the site's shapes: `Bands/`, `Brand/` (`BrandBar`), `Cards/` (`PhotoCard`), `Sections/` (`PhotoSection`, `PageView`), `Hero/` (`PhotoHero`), `Menu/` (`MenuButtons`), `Facts/` (`FactList`), `Prices/`, `Compose/` (`ChatColumn`, `PromptButton`), `Icons/`, `Staging/`, `Paper/`, `Code/`, `History/`, `Marks/`, `Showcase/`, `Strip/`, `Ticker/`, `Tiles/`, `Trails/`, `Graphs/`, `Site/`; the fields' look is the global `web/base/fields`. What stays in `Components/Site/` is built for one feature: the showroom and its mock kit, which draws with these controls, the docs' columns, the index, the looks, the guide's page |
+| `Components/Editing/` | Pieces for a page a person edits (F142). The framework decides nothing about how a site edits its pages. louis-agent.dev builds its CV's editor from them ([ADR 0122](../adr/0122-the-sites-cv-is-edited-on-its-own-page.md), the site's own): `FieldGroup` (a few fields under a heading; the fields themselves are the controls'), `TagInput` (words as chips), `ListEdits` (add, take out, replace, move, each a new list) and `EditedItem` (an item with the way to hand back a changed copy). `Inline/` is for a page edited where it stands: `InlineEdit` (click the words, a box with a tick and a cross, Enter keeps, Escape drops, and plain words when nobody listens), `InlineForm` (the same for an item of several fields), `ItemTools` and `ItemAdd` (move, remove, open and add for a list on the page), and `PartChanges`, which gives a part a listener exactly when the whole has one |
+| `Controls/Icons/` | `LineIconView`, a line icon from the framework's one set; `MarkImage`, a site's own drawing from its file (part 8) |
+| `Styles/web/showroom/` | The mocked websites' look on the controls, one partial per part (`window`, `head`, `hero`, `places`, `pages`, `menu`, `foot`, `widget`, `live`), each led by the mock's own class |
+| `Controls/Staging/` | `LitStage`. `Decks/`: `Deck`, `DeckPlace`. `Windows/`: `FramedWindow`, `SiteBody`, `ShownCard`, `WorkBody`, `PlainBody`, `WorkPane`. `Docks/`: `Dock`, `DockItem` (part 8) |
+| `Controls/Paper/`, `Paper/` | What a page needs when it is printed (FX154, Louis: "in a pdf hyperlinks is qr codes always"): `PaperLink`, a link as it is printed, its QR code with its words and its address written short, drawn on paper only, in the ink of the page that prints it, and still a link in a PDF read on a screen; `PrintableLink`, the link on a screen and its code on paper; `PaperSheet`, a page that prints as itself, set by `Styles/web/paper/_sheet.scss`; `QrImage`, a code as a picture; `QrDrawing`, a code as data (the one place that names Net.Codecrete.QrCodeGenerator), and `PaperAddress`, an address written short |
 | `Scripts/` | `JsModule`, the proxy that imports a module once and lets it go; `FrameworkScripts`, the modules' paths named once; `ChatModules`, the frame's three modules on one runtime (CL31) |
 | `wwwroot/js/` | `first-paint.js` (the one script a site lists), `preferences.js`, `dialogs.js`, `download.js`, `shortcut.js` (shared modules); a module beside its component sits with it (`Components/Chat/Shell/ChatShell.razor.js`, `Components/Chat/MessageList.razor.js`, `Components/TurnView.razor.js`) |
-| `Text/` | `ChatText` (the components' words, English by default), `StepMarks` (a work step's mark), `ToolArgs` (a tool call's input on one line), `Markdown` |
+| `Text/` | `ChatText` (the components' words, English by default), `TalkText` (the whole talk's words and the visitor's day, held as `ChatText.Talk`), `StepMarks` (a work step's mark), `ToolArgs` (a tool call's input on one line), `Markdown` |
 | `Usage/` | `TurnUsage`, `UsageFormat`, `CurrencyState`, `CurrencyChoice`, `RatesTable`, `RatesDisplay` |
 | `Storage/` | `ChatStore`, `ChatSettings` |
 

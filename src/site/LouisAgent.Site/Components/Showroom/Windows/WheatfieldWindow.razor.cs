@@ -1,4 +1,4 @@
-using LouisAgent.Web.Components.Staging.Windows;
+using LouisAgent.Web.Controls.Staging.Windows;
 
 namespace LouisAgent.Site.Components.Showroom.Windows;
 

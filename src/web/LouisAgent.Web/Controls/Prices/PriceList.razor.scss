@@ -1,0 +1,14 @@
+@use "web/tools/surface";
+
+/* A price list: its groups in columns where there is room; each line its name, a dotted leader in the body's colour
+   running to its price, and its words quiet under them. The groups and lines are PriceGroup's and PriceLine's, so
+   the rules reach them from here, their common parent; a site's own class gives the list its own look. */
+.price-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(17em, 1fr)); gap: 1.6em 2.6em; }
+.price-list ::deep .price-group-title { margin: 0 0 .7em; font-weight: 600; }
+.price-list ::deep .price-lines { display: flex; flex-direction: column; gap: .75em; margin: 0; padding: 0; list-style: none; }
+.price-list ::deep .price-line { display: flex; flex-direction: column; gap: 1px; }
+.price-list ::deep .price-line-head { display: flex; align-items: baseline; gap: 6px; }
+.price-list ::deep .price-line-name { font-weight: 600; }
+.price-list ::deep .price-line-leader { flex: 1; min-width: 1em; @include surface.rule(bottom, 1px dotted currentColor); opacity: .4; }
+.price-list ::deep .price-line-price { font-weight: 700; }
+.price-list ::deep .price-line-words { font-size: .9em; font-style: italic; opacity: .75; }

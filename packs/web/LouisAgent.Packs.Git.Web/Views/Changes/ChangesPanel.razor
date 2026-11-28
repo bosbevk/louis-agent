@@ -1,60 +1,53 @@
-@* Source-control view: review each changed file, tick the ones you want, then stage, unstage, discard or commit. *@
+@* The Changes tab: the branch, a commit box, the picked files' actions, and the staged and unstaged files. Drawn
+   with the framework's controls (ADR 0125). *@
 @inject GitState Git
 
-<div class="changes-panel">
-    <div class="changes-head">
-        <span class="branch" title="Current branch">⎇ @(Git.Status?.Branch ?? "…")</span>
-        <button class="icon" title="Refresh" disabled="@Git.Busy" @onclick="Git.RefreshAsync">⟳</button>
-    </div>
-
+<SidePane Title="@BranchTitle" Hint="Current branch" RefreshTitle="Refresh" Busy="Git.Busy"
+          OnRefresh="Git.RefreshAsync">
     @if (Git.Error is not null)
     {
-        <div class="tree-error">@Git.Error</div>
+        <ToneText Part="tree-error" Text="@Git.Error" Tone="Tone.Danger" Line="true"/>
     }
 
     @if (Git.Status is { } status)
     {
-        <div class="commit-box">
-            <textarea rows="2" placeholder="Commit message" @bind="_message" @bind:event="oninput"></textarea>
-            <button class="send" disabled="@(Git.Busy || string.IsNullOrWhiteSpace(_message) || !status.Files.Any(f => f.Staged))" @onclick="Commit">
-                Commit @status.Files.Count(f => f.Staged) staged
-            </button>
+        <FormBox OnSubmit="Commit">
+            <TextField Label="Commit message" Placeholder="Commit message" Multiline="true" Rows="2"
+                       @bind-Value="_message"/>
+            <SubmitButton Text="@CommitText(status)" Disabled="@CannotCommit(status)"/>
             @if (status.Committed is not null)
             {
-                <div class="committed">Committed @status.Committed</div>
+                <ToneText Part="committed" Text="@CommittedText(status)" Tone="Tone.Good" Line="true"/>
             }
-        </div>
+        </FormBox>
 
         @if (status.Files.Count == 0)
         {
-            <div class="tree-loading">No changes.</div>
+            <QuietLine Text="No changes."/>
         }
         else
         {
-            <div class="selection-bar">
-                @if (_confirmDiscard)
-                {
-                    <span class="confirm">Discard changes to @SelectedUnstaged.Count file(s)? This can't be undone.</span>
-                    <button class="danger" disabled="@Git.Busy" @onclick="Discard">Discard</button>
-                    <button class="secondary" @onclick="() => _confirmDiscard = false">Cancel</button>
-                }
-                else
-                {
-                    <button class="secondary" disabled="@(Git.Busy || SelectedUnstaged.Count == 0)" @onclick="Stage">Stage</button>
-                    <button class="secondary" disabled="@(Git.Busy || SelectedStaged.Count == 0)" @onclick="Unstage">Unstage</button>
-                    <button class="secondary" disabled="@(Git.Busy || SelectedUnstaged.Count == 0)" @onclick="() => _confirmDiscard = true">Discard</button>
-                    <button class="secondary" disabled="@Git.Busy" title="Ask the agent to review all uncommitted changes" @onclick="OnReviewAll">Review all</button>
-                }
-            </div>
+            <ButtonRow>
+                <ActionButton Text="Stage" Disabled="@(Git.Busy || SelectedUnstaged.Count == 0)" OnClick="Stage"/>
+                <ActionButton Text="Unstage" Disabled="@(Git.Busy || SelectedStaged.Count == 0)" OnClick="Unstage"/>
+                <ConfirmButton Text="Discard" Question="@DiscardQuestion"
+                               Busy="@(Git.Busy || SelectedUnstaged.Count == 0)" OnConfirmed="Discard"/>
+                <ActionButton Text="Review all" Title="Ask the agent to review all uncommitted changes"
+                              Disabled="@Git.Busy" OnClick="OnReviewAll"/>
+            </ButtonRow>
 
             var stagedFiles = status.Files.Where(f => f.Staged).ToList();
             var unstagedFiles = status.Files.Where(f => f.Unstaged).ToList();
-            <ChangeGroup Title="Staged" Staged="true" Files="stagedFiles" Selected="_selected" OpenKey="@OpenKey" OnOpenDiff="OnOpenDiff" OnToggle="Toggle" OnToggleAll="select => ToggleAll(stagedFiles, staged: true, select)" />
-            <ChangeGroup Title="Changes" Staged="false" Files="unstagedFiles" Selected="_selected" OpenKey="@OpenKey" OnOpenDiff="OnOpenDiff" OnToggle="Toggle" OnToggleAll="select => ToggleAll(unstagedFiles, staged: false, select)" />
+            <ChangeGroup Title="Staged" Staged="true" Files="stagedFiles" Selected="_selected" OpenKey="@OpenKey"
+                         OnOpenDiff="OnOpenDiff" OnToggle="Toggle"
+                         OnToggleAll="select => ToggleAll(stagedFiles, staged: true, select)"/>
+            <ChangeGroup Title="Changes" Staged="false" Files="unstagedFiles" Selected="_selected" OpenKey="@OpenKey"
+                         OnOpenDiff="OnOpenDiff" OnToggle="Toggle"
+                         OnToggleAll="select => ToggleAll(unstagedFiles, staged: false, select)"/>
         }
     }
     else if (Git.Error is null)
     {
-        <div class="tree-loading">Loading…</div>
+        <QuietLine Text="Loading…"/>
     }
-</div>
+</SidePane>

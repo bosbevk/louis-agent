@@ -6,6 +6,7 @@ using LouisAgent.Api.Config;
 using LouisAgent.Composition.Messages;
 using LouisAgent.Api.Messages;
 using LouisAgent.Api.Messages.Holes.Door;
+using LouisAgent.Api.Visitors;
 
 namespace LouisAgent.Api.Endpoints.Routing;
 
@@ -72,6 +73,12 @@ public sealed class OpenDoor(OpenDoorOptions options, TimeProvider? clock = null
 
     /// <summary>Where the gate marks a request as an operator's run, not a visitor's.</summary>
     private const string OperatorMark = "louis-agent.open-door.operator";
+
+    /// <summary>
+    /// The ledger's service tag on a visitor's session, so the visitors' cost can be read apart, by the overview and
+    /// the budgets alike.
+    /// </summary>
+    public const string LedgerService = "open-door";
 
     /// <summary>The settings the door was built with.</summary>
     public OpenDoorOptions Options { get; } = options;
@@ -151,6 +158,22 @@ public sealed class OpenDoor(OpenDoorOptions options, TimeProvider? clock = null
             : AddressOf(context);
         _admitted[sessionId] = new Admitted(now, visitor);
     }
+
+    /// <summary>
+    /// The day's tag of the visitor the door counted this request for (F7.1), for the ledger; none for an operator's
+    /// run, a request the door didn't count, or a host with no salt.
+    /// </summary>
+    internal string? VisitorTagOf(HttpContext context) =>
+        context.Items.TryGetValue(VisitorMark, out object? who) && who is string visitor
+            ? VisitorTag.Of(Options.VisitorSalt, visitor, _clock.GetUtcNow())
+            : null;
+
+    /// <summary>
+    /// The day's tag of the visitor a session the door opened counts for (F7.1), so they can read their own day by it;
+    /// none for a session the door didn't open, or a host with no salt.
+    /// </summary>
+    public string? VisitorTagOfSession(string sessionId) =>
+        VisitorOf(sessionId) is { } visitor ? VisitorTag.Of(Options.VisitorSalt, visitor, _clock.GetUtcNow()) : null;
 
     /// <summary>The visitor an admitted session counts for; none for a session the door didn't admit.</summary>
     private string? VisitorOf(string? sessionId) =>

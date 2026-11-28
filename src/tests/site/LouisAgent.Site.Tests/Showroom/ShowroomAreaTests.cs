@@ -1,6 +1,6 @@
 using LouisAgent.Site.Components.Showroom;
 using LouisAgent.Web.Components.Areas;
-using LouisAgent.Web.Components.Widget.Door;
+using LouisAgent.Web.Controls.Widget.Door;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace LouisAgent.Site.Tests.Showroom;

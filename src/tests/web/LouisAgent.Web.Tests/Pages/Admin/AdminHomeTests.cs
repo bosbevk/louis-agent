@@ -51,7 +51,8 @@ public class AdminHomeTests
     }
 
     /// <summary>The API's answers: every session is ended.</summary>
-    private static readonly StubHandler Handler = new(_ => new HttpResponseMessage(System.Net.HttpStatusCode.NoContent));
+    private static readonly StubHandler Handler =
+        new(_ => new HttpResponseMessage(System.Net.HttpStatusCode.NoContent));
 
     /// <summary>
     /// F153: the home draws Reset my session above the cards, and a press resets this browser: its saved session
@@ -69,16 +70,16 @@ public class AdminHomeTests
             .SetResult("""[{"sessionId":"guide-1","title":"t","turns":[]}]""");
 
         var (home, _) = Render(ctx, CardArea("overview", typeof(FirstCard)));
-        var reset = home.Find(".admin-reset");
-        string before = home.Find(".admin-reset button").TextContent.Trim();
-        await home.Find(".admin-reset button").ClickAsync(new());
+        var reset = home.Find("[data-part=admin-reset]");
+        string before = home.Find("[data-part=admin-reset] button").TextContent.Trim();
+        await home.Find("[data-part=admin-reset] button").ClickAsync(new());
 
         // The page reloads at the end, so after the press the button still says it is resetting.
         Assert.Multiple(() =>
         {
-            Assert.That(reset.NextElementSibling!.ClassName, Is.EqualTo("admin-home-cards"));
+            Assert.That(reset.NextElementSibling!.ClassList, Does.Contain("row"), "the cards' grid comes next");
             Assert.That(before, Is.EqualTo("Reset my session"));
-            Assert.That(home.Find(".admin-reset button").TextContent.Trim(), Is.EqualTo("Resetting…"));
+            Assert.That(home.Find("[data-part=admin-reset] button").TextContent.Trim(), Is.EqualTo("Resetting…"));
             Assert.That(Handler.Requests.Select(r => r.Url), Does.Contain("http://localhost/v1/sessions/guide-1"));
             Assert.That(forget.Invocations, Has.Count.EqualTo(1));
         });
@@ -100,7 +101,7 @@ public class AdminHomeTests
 
         var (home, _) = Render(ctx, CardArea("evals", typeof(SecondCard)), CardArea("overview", typeof(FirstCard)));
 
-        Assert.That(home.FindAll(".admin-home-cards > section").Select(card => card.ClassName),
+        Assert.That(home.FindAll(".row > .col > section").Select(card => card.ClassName),
             Is.EqualTo(new[] { "second-card", "first-card" }));
     }
 
@@ -112,7 +113,7 @@ public class AdminHomeTests
 
         var (home, _) = Render(ctx);
 
-        Assert.That(home.Find(".admin-home-none").TextContent, Does.Contain("No area"));
+        Assert.That(home.Find("[data-part=admin-home-none]").TextContent, Does.Contain("No area"));
     }
 
     /// <summary>A card's refused key shows the box to enter one, once, and a saved key takes it away.</summary>
@@ -125,7 +126,7 @@ public class AdminHomeTests
         home.InvokeAsync(() => access.Refuse("The admin key is wrong."));
         int boxes = home.FindAll("input[type=password]").Count;
         home.Find("input[type=password]").Change("the-key");
-        home.Find("form.admin-key").Submit();
+        home.Find("[data-part=admin-gate] button").Click();
 
         home.WaitForAssertion(() => Assert.That(home.FindAll("input[type=password]"), Is.Empty),
             TimeSpan.FromSeconds(10));

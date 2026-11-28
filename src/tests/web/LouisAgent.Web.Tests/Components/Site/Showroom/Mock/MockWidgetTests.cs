@@ -17,7 +17,7 @@ public class MockWidgetTests
 
     /// <summary>The widget's button that reads <paramref name="label"/>.</summary>
     private static AngleSharp.Dom.IElement Button(IRenderedComponent<MockWidget> cut, string label) =>
-        cut.Find($".mock-widget-head button.window-tool[aria-label='{label}']");
+        cut.Find($".chat-panel-head button.window-tool[aria-label='{label}']");
 
     /// <summary>
     /// A live chat says so in the head (F127.2, as mockup 4 draws it), so a visitor knows a real agent answers; a
@@ -35,8 +35,8 @@ public class MockWidgetTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(recording.FindAll(".mock-live-tag"), Is.Empty);
-            Assert.That(live.Find(".mock-widget-head .mock-live-tag").TextContent, Is.EqualTo("Live"));
+            Assert.That(recording.FindAll(".chat-panel-tag"), Is.Empty);
+            Assert.That(live.Find(".chat-panel-head .chat-panel-tag").TextContent, Is.EqualTo("Live"));
         });
     }
 

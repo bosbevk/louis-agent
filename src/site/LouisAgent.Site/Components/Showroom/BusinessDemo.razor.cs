@@ -1,10 +1,11 @@
 using LouisAgent.Web.Chats;
-using LouisAgent.Web.Components.Recorded;
+using LouisAgent.Web.Controls.Recorded;
 using LouisAgent.Web.Components.Site.Showroom;
 using LouisAgent.Web.Components.Site.Showroom.Mock;
-using LouisAgent.Web.Components.Site.Tiles;
-using LouisAgent.Web.Components.Widget.Bar;
-using LouisAgent.Web.Components.Widget.Door;
+using LouisAgent.Web.Controls.Site.Showroom;
+using LouisAgent.Web.Controls.Tiles;
+using LouisAgent.Web.Controls.Widget.Bar;
+using LouisAgent.Web.Controls.Widget.Door;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 

@@ -6,7 +6,9 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace LouisAgent.Web.Accounts.Tests.Pages;
 
-/// <summary>The sign-in page draws the form for a guest, and sends a signed-in person on, only ever to one of our pages.</summary>
+/// <summary>
+/// The sign-in page draws the form for a guest, and sends a signed-in person on, only ever to one of our pages.
+/// </summary>
 public class LoginPageTests
 {
     [Test]
@@ -23,7 +25,7 @@ public class LoginPageTests
         cut.WaitForAssertion(() =>
         {
             Assert.That(cut.Find("h1").TextContent, Is.EqualTo("Sign in"));
-            Assert.That(cut.FindAll("form.account-form"), Has.Count.EqualTo(1));
+            Assert.That(cut.FindAll("form.form-box"), Has.Count.EqualTo(1));
         });
     }
 

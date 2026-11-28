@@ -239,14 +239,8 @@ public sealed record ChatText
     /// <summary>The caption's close button, read aloud and as its tip: the answer is put away (F134.4).</summary>
     public string CloseCaption { get; init; } = "Put this answer away";
 
-    /// <summary>The caption's button that opens the whole talk (F134.3).</summary>
-    public string TalkOpen { get; init; } = "Show the whole talk";
-
-    /// <summary>The whole talk's close, read aloud and as its tip (F134.3).</summary>
-    public string TalkClose { get; init; } = "Fold the talk";
-
-    /// <summary>The heading over the whole talk (F134.4).</summary>
-    public string TalkTitle { get; init; } = "The talk so far";
+    /// <summary>The words of the whole talk over the agent's bar, and the visitor's day at its foot.</summary>
+    public TalkText Talk { get; init; } = new();
 
     /// <summary>A chat window folds to its head (F127.2).</summary>
     public string Minimise { get; init; } = "Minimise";
@@ -332,17 +326,9 @@ public sealed record ChatText
     /// <summary>{0} the base currency, {1} the rate, {2} the shown currency, {3} the rates' date.</summary>
     public string ConvertedAt { get; init; } = "1 {0} = {1} {2} on {3}; the ledger keeps what was charged";
 
-    /// <summary>One answer, or several, as the agent bar's total counts them (F134.5).</summary>
-    public string AnswerOne { get; init; } = "answer";
-
-    public string AnswerMany { get; init; } = "answers";
-
     /// <summary>"tokens out, 37k cached" in this language, or "tokens out" when nothing came from the cache.</summary>
     public string TokensOut(string? cached) =>
         cached is null ? WorkTokensOut : string.Format(WorkTokensOutCached, cached);
-
-    /// <summary>"2 answers" in this language.</summary>
-    public string Answers(int count) => $"{count} {(count == 1 ? AnswerOne : AnswerMany)}";
 
     /// <summary>"3 tool calls, 1 thought" in this language.</summary>
     public string Steps(int tools, int thoughts) =>

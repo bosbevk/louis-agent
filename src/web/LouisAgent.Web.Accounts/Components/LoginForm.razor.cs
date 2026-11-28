@@ -3,6 +3,7 @@ using LouisAgent.Web.Accounts.Client;
 using LouisAgent.Web.Accounts.Client.Errors;
 using LouisAgent.Web.Accounts.Client.TwoFactor;
 using LouisAgent.Web.Accounts.Text;
+using LouisAgent.Web.Controls.Forms;
 using Microsoft.AspNetCore.Components;
 
 namespace LouisAgent.Web.Accounts.Components;
@@ -21,6 +22,13 @@ public partial class LoginForm
     [Inject] private AccountApi Api { get; set; } = null!;
     [Inject] private AccountState State { get; set; } = null!;
     [Inject] private AccountText Text { get; set; } = null!;
+
+    /// <summary>The ways on from signing in: to reset a forgotten password, and to make an account.</summary>
+    private IReadOnlyList<FormLink> Links =>
+    [
+        new(Text.ForgotPassword, "forgot-password"),
+        new($"{Text.NoAccountYet} {Text.Register}", "register")
+    ];
 
     /// <summary>Fires once the person is signed in and the state knows them.</summary>
     [Parameter]

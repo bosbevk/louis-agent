@@ -1,8 +1,8 @@
 using LouisAgent.Choices;
 using LouisAgent.Identities.Guide;
 using LouisAgent.Site.Components.Guide;
-using LouisAgent.Web.Components.Widget;
-using LouisAgent.Web.Components.Widget.Door;
+using LouisAgent.Web.Controls.Widget;
+using LouisAgent.Web.Controls.Widget.Door;
 using LouisAgent.Web.Storage;
 using LouisAgent.Web.Text;
 using LouisAgent.Web.Usage;

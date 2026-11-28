@@ -3,7 +3,7 @@ using AngleSharp.Dom;
 using LouisAgent.Site.Pages;
 using LouisAgent.Site.Pages.About;
 using LouisAgent.Site.Pages.Framework;
-using LouisAgent.Web.Components.Site.Bands;
+using LouisAgent.Web.Controls.Bands;
 using Microsoft.AspNetCore.Components;
 
 namespace LouisAgent.Site.Tests.Pages;

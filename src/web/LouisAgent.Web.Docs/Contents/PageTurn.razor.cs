@@ -13,6 +13,7 @@ public partial class PageTurn : IDisposable
     [Inject]
     private DocsContents Contents { get; set; } = default!;
 
+    /// <summary>Where the visitor is, which says the page being read.</summary>
     [Inject]
     private NavigationManager Nav { get; set; } = default!;
 

@@ -1,0 +1,16 @@
+@typeparam TValue
+@* One labelled choice, each value in its words: the label over Blazor's own select, what it means on a hover. *@
+<label class="field" title="@Title">
+    <span class="field-label">@Label</span>
+    <InputSelect TValue="TValue" class="field-box" Value="@Value" ValueChanged="ChangedAsync" ValueExpression="() => Value"
+                 disabled="@Disabled">
+        @foreach (var member in Members)
+        {
+            <option value="@member">@Words(member)</option>
+        }
+    </InputSelect>
+    @if (Hint is not null)
+    {
+        <span class="field-hint">@Hint</span>
+    }
+</label>

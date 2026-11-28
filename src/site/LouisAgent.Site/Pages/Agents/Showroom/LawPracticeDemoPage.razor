@@ -1,4 +1,5 @@
 @page "/law-practice-demo"
+@using LouisAgent.Web.Controls.Tiles
 @layout ShowroomLayout
 
 <PageTitle>A law practice's agent · louis-agent</PageTitle>
@@ -16,13 +17,7 @@
               HeroPhoto="images/showroom/koringland-desk.webp" HeroPhotoAlt="The practice's study, a desk under a lamp with carved chairs and a few old books">
     <Pages><KoringlandSite /></Pages>
     <Mark>
-        @* Koringland Attorneys' sample mark (mockup 0): a midnight shield edged in brass, a Bodoni K in vellum, and a
-           wheat sprig under it for the Swartland. *@
-        <svg viewBox="0 0 48 48">
-            <path d="M24 3.5l16 5.5v12c0 10.2-6.9 18.2-16 21.5C14.9 39.2 8 31.2 8 21V9z" fill="#14213d" />
-            <path d="M24 6.6l13.2 4.5v9.9c0 8.6-5.7 15.4-13.2 18.3c-7.5-2.9-13.2-9.7-13.2-18.3v-9.9z" fill="none" stroke="#b08d57" stroke-width=".8" />
-            <text x="24" y="27" font-family="'Bodoni Moda', Didot, 'Bodoni 72', Georgia, serif" font-size="17" text-anchor="middle" fill="#e7d3a8">K</text>
-            <path d="M24 30.5v5M24 32.6c-1.4-.6-2.3-1.6-2.7-2.9M24 32.6c1.4-.6 2.3-1.6 2.7-2.9" fill="none" stroke="#b08d57" stroke-width=".9" stroke-linecap="round" />
-        </svg>
+        @* Koringland Attorneys' sample mark (mockup 0), a file of its own. *@
+        <MarkImage Src="images/showroom/koringland-mark.svg"/>
     </Mark>
 </BusinessDemo>

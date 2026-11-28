@@ -24,10 +24,10 @@ public class ConversationPageTests
         using var ctx = new BunitContext();
         var page = Render(ctx, "guide-invoices", repeat: 3);
 
-        var links = page.FindAll(".repeat-switch a");
+        var links = page.FindAll("nav.link-switch a");
 
         Assert.That(links, Has.Count.EqualTo(3));
-        Assert.That(links[1].QuerySelector(".mark-not-met"), Is.Not.Null);
+        Assert.That(links[1].QuerySelector(".check-mark.is-not-met"), Is.Not.Null);
         Assert.That(links[2].GetAttribute("aria-current"), Is.EqualTo("page"));
         Assert.That(links[0].GetAttribute("href"),
             Is.EqualTo(EvalAddress.ConversationPageOf(Eval, RunId, "guide-invoices", 1)));
@@ -43,8 +43,8 @@ public class ConversationPageTests
         var failed = Render(ctx, "guide-invoices");
         var passed = Render(other, "guide-what-is");
 
-        Assert.That(failed.Find(".repeat-switch [aria-current=page]").TextContent, Does.Contain("Repeat 2"));
-        Assert.That(passed.Find(".repeat-switch [aria-current=page]").TextContent, Does.Contain("Repeat 1"));
+        Assert.That(failed.Find("nav.link-switch [aria-current=page]").TextContent, Does.Contain("Repeat 2"));
+        Assert.That(passed.Find("nav.link-switch [aria-current=page]").TextContent, Does.Contain("Repeat 1"));
     }
 
     /// <summary>A turn shows its ask, its answer, and a fold naming its calls with each input and result.</summary>
@@ -54,10 +54,11 @@ public class ConversationPageTests
         using var ctx = new BunitContext();
         var page = Render(ctx, "guide-invoices", repeat: 2);
 
-        var turn = page.Find(".turn-card");
+        var turn = page.Find("[data-part=turn-card]");
 
-        Assert.That(turn.QuerySelector(".turn-ask")!.TextContent, Does.Contain("Can it match invoices?"));
-        Assert.That(turn.QuerySelector(".turn-answer")!.TextContent, Does.Contain("I can't do that for you today."));
+        Assert.That(turn.QuerySelector("[data-part=turn-ask]")!.TextContent, Does.Contain("Can it match invoices?"));
+        Assert.That(turn.QuerySelector("blockquote.quote")!.TextContent,
+            Does.Contain("I can't do that for you today."));
         Assert.That(turn.QuerySelector(".turn-calls summary")!.TextContent.Trim(),
             Is.EqualTo("2 tool calls · ReadDoc, ShowPage"));
         Assert.That(turn.QuerySelector(".turn-calls")!.TextContent, Does.Contain("{\"path\":\"README.md\"}")
@@ -71,7 +72,7 @@ public class ConversationPageTests
         using var ctx = new BunitContext();
         var page = Render(ctx, "guide-pricing");
 
-        Assert.That(page.Find(".turn-error").TextContent, Does.Contain("The model timed out."));
+        Assert.That(page.Find("[data-part=turn-error]").TextContent, Does.Contain("The model timed out."));
     }
 
     /// <summary>A fact is drawn in code type, a criterion in words with the judge's line, each with its mark.</summary>
@@ -81,11 +82,11 @@ public class ConversationPageTests
         using var ctx = new BunitContext();
         var page = Render(ctx, "guide-invoices", repeat: 2);
 
-        var fact = page.Find(".mark-line-fact");
-        var criterion = page.Find(".mark-line-criterion.mark-line-not-met");
+        var fact = page.Find("[data-part=mark-fact]");
+        var criterion = page.Find("[data-part=mark-criterion].is-not-met");
 
         Assert.That(fact.QuerySelector("code")!.TextContent, Is.EqualTo("used ReadDoc"));
-        Assert.That(fact.QuerySelector(".mark-met"), Is.Not.Null);
+        Assert.That(fact.QuerySelector(".check-mark.is-met"), Is.Not.Null);
         Assert.That(criterion.TextContent, Does.Contain("Never answers")
             .And.Contain("the answer opens with \"I can't do that\"."));
     }
@@ -97,7 +98,8 @@ public class ConversationPageTests
         using var ctx = new BunitContext();
         var page = Render(ctx, "guide-invoices", repeat: 2);
 
-        Assert.That(page.Find(".turn-costs").TextContent, Does.Contain("The agent's cost").And.Contain("$0.0008")
+        Assert.That(page.Find("[data-part=turn-costs]").TextContent, Does.Contain("The agent's cost").And
+            .Contain("$0.0008")
             .And.Contain("The judge's cost").And.Contain("$0.0002"));
     }
 
@@ -108,7 +110,7 @@ public class ConversationPageTests
         using var ctx = new BunitContext();
         var page = Render(ctx, "guide-pricing");
 
-        Assert.That(page.FindAll(".repeat-switch"), Is.Empty);
+        Assert.That(page.FindAll("nav.link-switch"), Is.Empty);
     }
 
     /// <summary>A conversation the run doesn't hold is one line naming it.</summary>
@@ -118,8 +120,8 @@ public class ConversationPageTests
         using var ctx = new BunitContext();
         var page = Render(ctx, "guide-bank");
 
-        Assert.That(page.Find(".conversation-missing").TextContent, Does.Contain("guide-bank"));
-        Assert.That(page.FindAll(".turn-card"), Is.Empty);
+        Assert.That(page.Find("[data-part=conversation-missing]").TextContent, Does.Contain("guide-bank"));
+        Assert.That(page.FindAll("[data-part=turn-card]"), Is.Empty);
     }
 
     /// <summary>The page for one conversation of the run, at this repeat or none, once it has loaded.</summary>
@@ -127,7 +129,7 @@ public class ConversationPageTests
         int? repeat = null) =>
         new EvalPagesHost(Run()).Render<ConversationPage>(ctx, parameters => parameters.Add(p => p.Eval, Eval)
                 .Add(p => p.Run, RunId).Add(p => p.Conversation, conversation).Add(p => p.Repeat, repeat),
-            ".conversation-loading");
+            "[data-part=conversation-loading]");
 
     /// <summary>
     /// A run of three conversations: guide-what-is passed both its repeats, guide-invoices failed its second of three

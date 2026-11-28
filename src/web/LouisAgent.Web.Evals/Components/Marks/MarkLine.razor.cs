@@ -60,35 +60,39 @@ public partial class MarkLine
                 { Flipped: > 0 } tally) return null;
 
             int runs = History.FindLastFinished(RunHistory.Recent).Count;
-            return EvalsWords.Fill(EvalsPart.FlippedLately, tally.Flipped, runs) + " " +
-                   EvalsWords.Words[EvalsPart.KeepFlipping];
+            string flipped = EvalsWords.Fill(EvalsPart.FlippedLately, tally.Flipped, runs);
+            return $"{flipped} {EvalsWords.Words[EvalsPart.KeepFlipping]}";
         }
     }
 
-    private string KindClass => Kind == MarkKind.Fact ? "mark-line-fact" : "mark-line-criterion";
-
-    private string MetClass => Mark.CountsAsMet() ? "mark-line-met" : "mark-line-not-met";
-
-    private bool Flipped => Mark.Flip is not null;
-
+    /// <summary>Why a fact is marked so: code checked it.</summary>
     private static string FactInCode => EvalsWords.Words[EvalsPart.FactInCode];
 
+    /// <summary>The press that opens the flip's box.</summary>
     private static string FlipWord => EvalsWords.Words[EvalsPart.Flip];
 
+    /// <summary>The press that puts the judge's answer back.</summary>
     private static string UndoTheFlip => EvalsWords.Words[EvalsPart.UndoTheFlip];
 
+    /// <summary>The judge's line of why, for a mark no one flipped.</summary>
     private string TheJudge => EvalsWords.Fill(EvalsPart.TheJudge, Mark.Reason);
 
+    /// <summary>What a flipped mark was flipped to.</summary>
     private string FlippedTo => EvalsWords.Fill(EvalsPart.FlippedTo, MetWords(!Mark.Met));
 
+    /// <summary>What the judge said before the flip, and why.</summary>
     private string JudgeSaid => EvalsWords.Fill(EvalsPart.JudgeSaid, MetWords(Mark.Met), Mark.Reason);
 
+    /// <summary>The person's note on a flip.</summary>
     private static string NoteOf(string note) => EvalsWords.Fill(EvalsPart.YourNote, note);
 
+    /// <summary>Met or not met, in the evals' words.</summary>
     private static string MetWords(bool met) => EvalsWords.Words[met ? EvalsPart.Met : EvalsPart.NotMet];
 
+    /// <summary>Opens the flip's box.</summary>
     private void Open() => _asking = true;
 
+    /// <summary>Closes the flip's box, sending nothing.</summary>
     private void Close() => _asking = false;
 
     /// <summary>Closes the box and hands the flip up.</summary>
@@ -99,5 +103,6 @@ public partial class MarkLine
         return OnFlip.InvokeAsync(ask);
     }
 
+    /// <summary>Hands the undo up.</summary>
     private Task UndoAsync() => OnUndo.InvokeAsync(Place!);
 }

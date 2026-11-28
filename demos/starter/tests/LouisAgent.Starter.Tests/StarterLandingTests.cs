@@ -1,5 +1,5 @@
 using LouisAgent.Starter.Pages;
-using LouisAgent.Web.Components.Site.Meta;
+using LouisAgent.Web.Controls.Site.Meta;
 
 namespace LouisAgent.Starter.Tests;
 

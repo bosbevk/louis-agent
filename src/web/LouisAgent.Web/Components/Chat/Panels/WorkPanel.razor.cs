@@ -1,5 +1,6 @@
 using LouisAgent.Web.Content;
 using LouisAgent.Web.Chats;
+using LouisAgent.Web.Controls.Panels;
 using LouisAgent.Web.Usage;
 using LouisAgent.Web.Scripts;
 using Microsoft.AspNetCore.Components;
@@ -80,6 +81,30 @@ public partial class WorkPanel : IAsyncDisposable
         Items.Select(i => i.Block.SubTurn?.Usage).OfType<TurnUsage>()
             .Aggregate((TurnUsage?)null, (sum, u) => sum is null ? u : sum + u);
 
+
+    /// <summary>
+    /// The chat's sources as the panel lists them: title, address, address written short, site's letter.
+    /// </summary>
+    private IReadOnlyList<SourceLink> SourceLinks =>
+    [
+        .. ChatSources.Select(source =>
+            new SourceLink(source.Title, source.Url, Address(source.Url), source.Site[..1].ToUpperInvariant()))
+    ];
+
+    /// <summary>The chat's own cost and its subagents', side by side; nothing until the chat was priced.</summary>
+    private IReadOnlyList<FootFigure> FootFigures
+    {
+        get
+        {
+            if (Chat?.Usage() is not { } own) return [];
+            var ownFigure = new FootFigure(Text.OwnCost, UsageFormat.Cost(own, Currency),
+                UsageFormat.Detail(own, Currency));
+            if (SubagentUsage is not { } subagents) return [ownFigure];
+            var subagentsFigure = new FootFigure(Text.Subagents, UsageFormat.Cost(subagents, Currency),
+                UsageFormat.Detail(subagents, Currency));
+            return [ownFigure, subagentsFigure];
+        }
+    }
 
     /// <summary>Hides the work panel.</summary>
     private Task HideWork() => Shell.InvokeVoidAsync("toggleWork").AsTask();

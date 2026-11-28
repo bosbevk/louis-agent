@@ -33,7 +33,7 @@ public class EvalsPageTests
         var page = Render(ctx, Evals(new EvalRow("guide", "louis-agent-guide", 7, Finished),
             new EvalRow("kitchen", "wheatfield-kitchen", 1, null)));
 
-        var cards = page.FindAll(".eval-card");
+        var cards = page.FindAll("[data-part=eval-card]");
 
         Assert.That(cards, Has.Count.EqualTo(2));
         Assert.That(cards[0].TextContent, Does.Contain("guide").And.Contain("louis-agent-guide")
@@ -48,9 +48,9 @@ public class EvalsPageTests
         using var ctx = new BunitContext();
         var page = Render(ctx, Evals(new EvalRow("guide", "louis-agent-guide", 7, Finished)));
 
-        string card = page.Find(".eval-card").TextContent;
+        string card = page.Find("[data-part=eval-card]").TextContent;
 
-        Assert.That(page.Find(".eval-card-passed").TextContent.Trim(), Is.EqualTo("5"));
+        Assert.That(page.Find("[data-part=eval-card-score] .figure-value").TextContent.Trim(), Is.EqualTo("5"));
         Assert.That(card, Does.Contain("of 7 passed").And.Contain("live").And.Contain("3 repeats")
             .And.Contain(Started.ToLocalTime().ToString("d MMM yyyy, HH:mm", CultureInfo.InvariantCulture)));
     }
@@ -62,8 +62,8 @@ public class EvalsPageTests
         using var ctx = new BunitContext();
         var page = Render(ctx, Evals(new EvalRow("attorneys", "koringland-attorneys", 3, null)));
 
-        Assert.That(page.Find(".eval-card").TextContent, Does.Contain("Not run yet."));
-        Assert.That(page.Find(".eval-card").QuerySelectorAll("a"), Is.Empty);
+        Assert.That(page.Find("[data-part=eval-card]").TextContent, Does.Contain("Not run yet."));
+        Assert.That(page.Find("[data-part=eval-card]").QuerySelectorAll("a"), Is.Empty);
     }
 
     /// <summary>A last run that could not finish says so, with how many conversations were graded.</summary>
@@ -79,7 +79,7 @@ public class EvalsPageTests
         };
         var page = Render(ctx, Evals(new EvalRow("kitchen", "wheatfield-kitchen", 4, stopped)));
 
-        Assert.That(page.Find(".eval-card-stopped").TextContent,
+        Assert.That(page.Find("[data-part=eval-card-stopped]").TextContent,
             Does.Contain("Could not finish").And.Contain("2 of 4 graded"));
     }
 
@@ -90,7 +90,7 @@ public class EvalsPageTests
         using var ctx = new BunitContext();
         var page = Render(ctx, Evals(new EvalRow("guide", "louis-agent-guide", 7, Finished)));
 
-        Assert.That(page.Find(".eval-card a").GetAttribute("href"),
+        Assert.That(page.Find("[data-part=eval-card] a").GetAttribute("href"),
             Is.EqualTo(EvalAddress.RunPageOf("guide", Finished.Id)));
     }
 
@@ -103,7 +103,7 @@ public class EvalsPageTests
         ctx.Services.AddSingleton(docs);
         var page = Render(ctx, Evals());
 
-        var none = page.Find(".evals-none");
+        var none = page.Find("[data-part=evals-none]");
         Assert.That(none.TextContent, Does.Contain("agents/{identity}/{name}.eval.json"));
         Assert.That(none.QuerySelector("a")!.GetAttribute("href"),
             Is.EqualTo(docs.For("src/docs/guides/run-an-eval.md")));
@@ -116,7 +116,7 @@ public class EvalsPageTests
         using var ctx = new BunitContext();
         var page = Render(ctx, Evals());
 
-        var none = page.Find(".evals-none");
+        var none = page.Find("[data-part=evals-none]");
         Assert.That(none.TextContent, Does.Contain("Run an eval"));
         Assert.That(none.QuerySelectorAll("a"), Is.Empty);
     }
@@ -129,7 +129,7 @@ public class EvalsPageTests
         using var ctx = new BunitContext();
         var page = Render(ctx, _ => new HttpResponseMessage(status));
 
-        Assert.That(page.FindAll(".admin-gate input[type=password]"), Has.Count.EqualTo(1));
+        Assert.That(page.FindAll("[data-part=admin-gate] input[type=password]"), Has.Count.EqualTo(1));
     }
 
     /// <summary>Reload reads the list again.</summary>
@@ -144,7 +144,7 @@ public class EvalsPageTests
             return Evals()(request);
         });
 
-        page.Find("button.evals-reload").Click();
+        page.Find("button[data-part=evals-reload]").Click();
 
         page.WaitForAssertion(() => Assert.That(reads, Is.EqualTo(2)));
     }
@@ -160,10 +160,11 @@ public class EvalsPageTests
         var page = Render(ctx, Evals(new EvalRow("guide", "louis-agent-guide", 7, going, Finished),
             new EvalRow("kitchen", "wheatfield-kitchen", 4, Finished, Finished)));
 
-        Assert.That(page.Find(".evals-going").TextContent,
+        Assert.That(page.Find("[data-part=evals-going]").TextContent,
             Does.Contain("A run of").And.Contain("guide").And
                 .Contain("is going. One run goes at a time, so the others wait."));
-        Assert.That(page.FindAll(".eval-card")[1].QuerySelectorAll("button").Select(b => b.HasAttribute("disabled")),
+        Assert.That(
+            page.FindAll("[data-part=eval-card]")[1].QuerySelectorAll("button").Select(b => b.HasAttribute("disabled")),
             Has.All.True);
     }
 
@@ -175,13 +176,15 @@ public class EvalsPageTests
         var page = Render(ctx, Evals(new EvalRow("guide", "louis-agent-guide", 7, Finished, Finished),
             new EvalRow("kitchen", "wheatfield-kitchen", 4, Finished, Finished)));
 
-        page.FindAll(".eval-card")[0].QuerySelectorAll("button").Single(b => b.TextContent.Contains("Run live"))
+        page.FindAll("[data-part=eval-card]")[0].QuerySelectorAll("button")
+            .Single(b => b.TextContent.Contains("Run live"))
             .Click();
-        page.FindAll(".eval-card")[1].QuerySelectorAll("button").Single(b => b.TextContent.Contains("Run live"))
+        page.FindAll("[data-part=eval-card]")[1].QuerySelectorAll("button")
+            .Single(b => b.TextContent.Contains("Run live"))
             .Click();
 
-        Assert.That(page.FindAll(".run-ask"), Has.Count.EqualTo(1));
-        Assert.That(page.FindAll(".eval-card")[1].QuerySelector(".run-ask"), Is.Not.Null);
+        Assert.That(page.FindAll("[data-part=run-ask]"), Has.Count.EqualTo(1));
+        Assert.That(page.FindAll("[data-part=eval-card]")[1].QuerySelector("[data-part=run-ask]"), Is.Not.Null);
     }
 
     /// <summary>A stub of the API that answers the list with these rows.</summary>
@@ -205,7 +208,7 @@ public class EvalsPageTests
         ctx.Services.AddSingleton(new AdminAccess());
 
         var page = ctx.Render<EvalsPage>();
-        page.WaitForState(() => page.FindAll(".evals-loading").Count == 0, TimeSpan.FromSeconds(10));
+        page.WaitForState(() => page.FindAll("[data-part=evals-loading]").Count == 0, TimeSpan.FromSeconds(10));
         return page;
     }
 }

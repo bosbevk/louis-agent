@@ -25,9 +25,9 @@ public class MockPlacesTests
         Assert.Multiple(() =>
         {
             Assert.That(section.GetAttribute("data-place"), Is.EqualTo("/bread"));
-            Assert.That(section.QuerySelector("h3.mock-section-heading")!.TextContent, Is.EqualTo("Our bread"));
+            Assert.That(section.QuerySelector("h3.photo-section-heading")!.TextContent, Is.EqualTo("Our bread"));
             Assert.That(section.QuerySelector(".words")!.TextContent, Is.EqualTo("Baked at dawn."));
-            Assert.That(section.QuerySelector(".mock-cards > .rye"), Is.Not.Null);
+            Assert.That(section.QuerySelector(".photo-section-cards > .rye"), Is.Not.Null);
         });
     }
 
@@ -41,7 +41,7 @@ public class MockPlacesTests
             .Add(place => place.Path, "/bread")
             .Add(place => place.Heading, "Our bread"));
 
-        Assert.That(cut.FindAll(".mock-cards"), Is.Empty);
+        Assert.That(cut.FindAll(".photo-section-cards"), Is.Empty);
     }
 
     /// <summary>
@@ -60,7 +60,7 @@ public class MockPlacesTests
         var photo = card.FirstElementChild!;
         Assert.That((card.ClassList.Contains("has-photo"), photo.LocalName, photo.ClassName,
                 photo.GetAttribute("src"), photo.GetAttribute("alt")),
-            Is.EqualTo((true, "img", "mock-card-photo", "images/rye.webp", "Rye")));
+            Is.EqualTo((true, "img", "photo-card-photo", "images/rye.webp", "Rye")));
     }
 
     /// <summary>A section with a photo shows it beside its words, named by the section's heading.</summary>
@@ -78,10 +78,11 @@ public class MockPlacesTests
         Assert.Multiple(() =>
         {
             Assert.That(section.ClassList, Does.Contain("has-photo"));
-            Assert.That(section.QuerySelector(".mock-section-photo img")!.GetAttribute("src"),
+            Assert.That(section.QuerySelector(".photo-section-photo img")!.GetAttribute("src"),
                 Is.EqualTo("images/bread.webp"));
-            Assert.That(section.QuerySelector(".mock-section-photo img")!.GetAttribute("alt"), Is.EqualTo("Our bread"));
-            Assert.That(section.QuerySelector(".mock-section-words .words"), Is.Not.Null);
+            Assert.That(section.QuerySelector(".photo-section-photo img")!.GetAttribute("alt"),
+                Is.EqualTo("Our bread"));
+            Assert.That(section.QuerySelector(".photo-section-words .words"), Is.Not.Null);
         });
     }
 
@@ -113,12 +114,13 @@ public class MockPlacesTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(menu.QuerySelector(".mock-course h4")!.TextContent, Is.EqualTo("Bread"));
-            Assert.That(menu.QuerySelector(".mock-course li.mock-dish .mock-dish-name")!.TextContent,
+            Assert.That(menu.QuerySelector(".price-group h4")!.TextContent, Is.EqualTo("Bread"));
+            Assert.That(menu.QuerySelector(".price-group li.price-line .price-line-name")!.TextContent,
                 Is.EqualTo("Rye"));
-            Assert.That(menu.QuerySelector(".mock-dish .mock-dish-leader"), Is.Not.Null);
-            Assert.That(menu.QuerySelector(".mock-dish .mock-dish-price")!.TextContent, Is.EqualTo("R45"));
-            Assert.That(menu.QuerySelector(".mock-dish .mock-dish-words")!.TextContent, Is.EqualTo("Dark and sour."));
+            Assert.That(menu.QuerySelector(".price-line .price-line-leader"), Is.Not.Null);
+            Assert.That(menu.QuerySelector(".price-line .price-line-price")!.TextContent, Is.EqualTo("R45"));
+            Assert.That(menu.QuerySelector(".price-line .price-line-words")!.TextContent,
+                Is.EqualTo("Dark and sour."));
         });
     }
 
@@ -133,7 +135,7 @@ public class MockPlacesTests
             .Add(place => place.Title, "Rye")
             .Add(place => place.Note, "R45"));
 
-        Assert.That(cut.FindAll(".mock-card-words"), Is.Empty);
+        Assert.That(cut.FindAll(".photo-card-words"), Is.Empty);
     }
 
     /// <summary>A card carries its address, its title, its note (a price) and its words.</summary>
@@ -148,9 +150,23 @@ public class MockPlacesTests
             .Add(place => place.Note, "R45")
             .Add(place => place.ChildContent, "Dark and sour.")).Find("article.mock-card");
 
-        Assert.That((card.GetAttribute("data-place"), card.QuerySelector(".mock-card-title")!.TextContent,
-                card.QuerySelector(".mock-card-note")!.TextContent,
-                card.QuerySelector(".mock-card-words")!.TextContent),
+        Assert.That((card.GetAttribute("data-place"), card.QuerySelector(".photo-card-title")!.TextContent,
+                card.QuerySelector(".photo-card-note")!.TextContent,
+                card.QuerySelector(".photo-card-words")!.TextContent),
             Is.EqualTo(("/bread/rye", "Rye", "R45", "Dark and sour.")));
+    }
+
+    /// <summary>
+    /// What a live agent reads names each place and page by the heading the framework's controls draw, so a place
+    /// never reaches it without one: a section's, a card's title, a page's.
+    /// </summary>
+    [Test]
+    public void TheReader_FindsTheHeadingsTheControlsDraw()
+    {
+        string reader = File.ReadAllText(Path.Combine(TestPaths.RepoRoot,
+            "src/web/LouisAgent.Web/Components/Site/Showroom/Mock/SiteMock.razor.js"));
+
+        Assert.That(reader, Does.Contain(".photo-section-heading, .photo-card-title")
+            .And.Contain(".page-view-heading").And.Not.Contain(".mock-"));
     }
 }

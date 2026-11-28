@@ -1,0 +1,54 @@
+@use "web/tools/surface";
+
+/* A mocked business's foot (F134.2): the framework's brand bar, menu buttons and fact list in the mock's own look. A
+   band of its brand colour at the end of its page, at the window's bottom when the page is short. Its mark and its
+   name in its display face with its tagline under it, its menu in its small capitals, and its facts in a quiet list.
+   It reads the page's gutter (--mock-gutter) and the brand (--mock-*). Global so it reaches the controls' parts, and
+   led by the mock's own names so it outweighs their plain look. */
+.site-mock .mock-foot.brand-bar {
+    flex: none;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1.2fr) auto minmax(0, 1fr);
+    gap: 2em 1em;
+    align-items: start;
+    margin-top: auto;
+    padding: 2.8em var(--mock-gutter) 3em;
+    font-family: var(--mock-face);
+    color: var(--mock-on-brand);
+    @include surface.bar($blur: none);
+}
+.site-mock .mock-foot .brand-bar-mark { width: 3.2em; height: 3.2em; }
+.site-mock .mock-foot .brand-bar-names { gap: .5em; margin-right: 3em; }
+.site-mock .mock-foot .brand-bar-name { font-size: 1.5em; }
+.site-mock .mock-foot .brand-bar-tagline {
+    font: 500 .68em/1 var(--mock-caps);
+    letter-spacing: .3em;
+    text-transform: uppercase;
+    color: var(--mock-label);
+    opacity: 1;
+}
+.site-mock .mock-foot .mock-foot-nav { flex-direction: column; align-items: flex-start; gap: 1em; margin-right: 3em; }
+.site-mock .mock-foot .menu-button {
+    padding: 0 0 .3em;
+    font: 500 .74em/1 var(--mock-caps);
+    letter-spacing: .18em;
+    text-transform: uppercase;
+}
+.site-mock .mock-foot .mock-foot-facts {
+    font-family: inherit;
+    font-size: .9em;
+    color: color-mix(in srgb, var(--mock-on-brand) 82%, transparent);
+    opacity: 1;
+}
+
+/* Each brand's wordmark, as its header sets it: an italic Cormorant, a plain Gloock, a Bodoni in spaced capitals. */
+.font-cormorant .mock-foot .brand-bar-name { font-size: 1.75em; font-style: italic; font-weight: 500; }
+.font-gloock .mock-foot .brand-bar-name { font-weight: 400; }
+.font-bodoni .mock-foot .brand-bar-name { font-size: 1.2em; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; }
+
+/* A narrow mock (a phone): the mark beside its name, the menu and the facts each a row under them, reaching the
+   window's edges past the page's thin gutter there. */
+@container (max-width: 760px) {
+    .site-mock .mock-foot.brand-bar { grid-template-columns: auto minmax(0, 1fr); gap: 1.4em 1em; margin: 1.5em -16px 0; padding: 1.6em 16px; }
+    .site-mock .mock-foot .mock-foot-nav, .site-mock .mock-foot .mock-foot-facts { grid-column: 1 / -1; }
+}

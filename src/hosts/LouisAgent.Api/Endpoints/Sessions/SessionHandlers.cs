@@ -112,7 +112,11 @@ internal sealed class SessionHandlers(AgentHostContext host)
 
         // Who opened it, when a signed-in person did (F61.2): read from the cookie's claims, never from the body.
         var opener = SessionOpener.Of(principal);
-        var tags = request is null ? null : new UsageTags(request.Task, request.Run, request.Service, request.Parent);
+        // A visitor's session carries their day's tag (F7.1), made here from the address the door counted, never
+        // asked of the body, so nobody can name another visitor's.
+        var tags = request is null
+            ? null
+            : new UsageTags(request.Task, request.Run, request.Service, request.Parent, door.VisitorTagOf(context));
         var asked = new SessionRequest(request?.Toolsets, tags, request?.Depth ?? 0, request?.RoleOrNull(),
             request?.Place(), request?.Llm, request?.Tool, format, replay, opener, request?.IdentityOrNull());
         AgentSession session;
@@ -262,10 +266,7 @@ internal sealed class SessionHandlers(AgentHostContext host)
             return new CreateSessionRequest(request?.Task, request?.Run, null, toolsets, Location: request?.Location,
                 TimeZone: request?.TimeZone, Replay: request?.Replay, Identity: identity);
 
-        return new CreateSessionRequest(null, null, OpenDoorService, toolsets, Location: request?.Location,
+        return new CreateSessionRequest(null, null, OpenDoor.LedgerService, toolsets, Location: request?.Location,
             TimeZone: request?.TimeZone, Identity: identity);
     }
-
-    /// <summary>The ledger's service tag on a visitor's session, so the guide's cost can be read apart.</summary>
-    internal const string OpenDoorService = "open-door";
 }

@@ -270,9 +270,13 @@ The folders of `src/tests/engine/LouisAgent.Core.Tests`, to look things up.
 | `Composition/` | What core uses from the composition: the process runner, the workspace listing, an agent's address, a turn's identity |
 | `Categories/` | The ratchets on the tests' marks and where they live |
 | `Docs/` | The ratchets on the docs: the work log, the roadmap, the write-ups, the guides' listings, one seam for screens, and under `Instructions/` the size of what Claude loads and the skill files |
-| `Projects/` | Core's packages (`CorePackagesTests`) |
+| `Projects/` | Core's packages (`CorePackagesTests`), and `ChoicesProjectTests`: the choices' parser references nothing |
+| `Sizes/` | How big a file or a folder may be: `FileSizeTests`, `CodeLineCountTests`, `FolderSizeTests` |
+| `Layout/` | Where code lives and what it may use: `ArchitectureTests`, `SolutionLayoutTests`, `EngineAsksItsTypesTests` |
+| `Boundaries/` | What one project may reference: `SiteBoundaryTests`, `PackWebBoundaryTests`, `DiagramsProjectTests` |
 | `Testing/`, `TestHttp/` | The tests of the shared `Outside` and `TestPaths`, and a header-echo handler |
-| The root | `ArchitectureTests`, `FileSizeTests`, `CodeLineCountTests`, `FolderSizeTests`, `SolutionLayoutTests`, `SiteBoundaryTests`, `PackWebBoundaryTests`, `ChoicesProjectTests`, `DiagramsProjectTests`, `EngineAsksItsTypesTests`, `PromptFolderTests`, `SkillsLayoutTests` (part 5), and `TestPrompts`, the `[SetUpFixture]` that registers the tests' own prompts (`agents/` with a subagent and a lookup agent inside: a product, a subagent, a lookup agent and its base) before the first is read |
+| `Prompting/` | Among the prompts' tests, `PromptFolderTests` and `SkillsLayoutTests` (part 5) |
+| The root | `TestPrompts`, the `[SetUpFixture]` that registers the tests' own prompts (`agents/` with a subagent and a lookup agent inside: a product, a subagent, a lookup agent and its base) before the first is read |
 
 ## Extending it
 
@@ -290,4 +294,4 @@ The orchestrator's whole loop, run against a scripted LouisAgent.Api, has no tes
 [Write and run tests](../guides/write-tests.md) · [Architecture § Testing](../architecture/08-crosscutting-concepts.md#testing)
 
 ---
-[Projects](README.md) · Previous: [LouisAgent.Api.Evals](LouisAgent.Api.Evals.md)
+[Projects](README.md) · Previous: [LouisAgent.Api.Budgets](LouisAgent.Api.Budgets.md)

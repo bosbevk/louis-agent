@@ -108,8 +108,10 @@ That one method is the site's Composition Root, the one place where it says whic
 program and the host both hand it to `AddSiteAreas`, and the tests hand it there too, so all of them draw what the
 site draws.
 
-The site has no styles of its own. `Styles/app.scss` lists the framework's Sass, glass's and flat's sheets, and the
-framework's paper sheets for the CV's print, and nothing else.
+The site has no styles of its own. `Styles/app.scss` lists the framework's Sass, the showroom's mocked websites' look
+from it (`web/showroom/`), glass's and flat's sheets, and the framework's paper sheets for the CV's print, and
+nothing else. Its pages hold no HTML (ADR 0125): the three showroom websites are the mock kit and the framework's
+prose controls, and each business's mark is an SVG file in `wwwroot/images/showroom/`, drawn by `MarkImage`.
 
 ### 6. Every place has an address
 

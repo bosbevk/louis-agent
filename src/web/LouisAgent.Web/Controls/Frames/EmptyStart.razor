@@ -1,0 +1,23 @@
+@* The start of an empty chat or page: its title, the lines that type out in turn, a hint and the message box; the
+   page's main landmark where it is a page of its own. *@
+<div class="@Classes" role="@Role">
+    <h1>@Title</h1>
+    @if (Lines.Count > 0)
+    {
+        <div class="boot">
+            @for (var at = 0; at < Lines.Count; at++)
+            {
+                var place = at;
+                <p style="@TurnOf(place)">@Lines[place]@if (IsLast(place))
+                    {
+                        <span class="cursor"></span>
+                    }</p>
+            }
+        </div>
+    }
+    <p class="hint">@Hint</p>
+    @if (Composer is not null)
+    {
+        <div class="composer composer-centred">@Composer</div>
+    }
+</div>

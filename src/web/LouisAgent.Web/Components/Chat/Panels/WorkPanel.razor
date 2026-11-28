@@ -1,60 +1,30 @@
 @* The work panel, the page's right column. The work this chat handed out, newest first, kept beside the chat so the answer
-   stays readable: the same data as the delegation card in the answer (Block.SubTurn). *@
+   stays readable: the same data as the delegation card in the answer (Block.SubTurn). Then the pages it used, and what
+   it cost, its own and its subagents' side by side, not added up: the chat's usage doesn't include the subagents' yet,
+   and once it does, a sum here would count them twice. Drawn with the framework's controls (ADR 0125). *@
 @inject ChatText Text
 
-<div class="work-head">
-    <span class="work-title">@Text.Work</span>
-    @if (Items.Count > 0)
-    {
-        <span class="work-count">@Items.Count</span>
-    }
-    <button class="icon d-none d-xl-inline-grid" type="button" @onclick="HideWork" title="@Text.HideWork" aria-label="@Text.HideWork">⇥</button>
-    <button class="icon d-xl-none" type="button" data-bs-dismiss="offcanvas" data-bs-target="#work" aria-label="@Text.CloseWork">×</button>
-</div>
+<PanelHead Title="@Text.Work" Count="Items.Count" HideTitle="@Text.HideWork" OnHide="HideWork"
+           CloseTitle="@Text.CloseWork" Offcanvas="work"/>
 
-<div class="work-body">
+<ScrollArea Name="work-body">
     @if (Items.Count == 0)
     {
-        <div class="work-empty">
-            @if (EmptyImage is not null)
-            {
-                <img src="@EmptyImage" alt="" width="56" height="56" />
-            }
-            <strong>@Text.NoWorkYet</strong>
-            <p>@Text.WorkEmpty</p>
-        </div>
+        <EmptyState Picture="@EmptyImage" Title="@Text.NoWorkYet" Text="@Text.WorkEmpty"/>
     }
     @foreach (var item in Items)
     {
-        <WorkItem Delegation="item.Delegation" Block="item.Block" Who="@item.Who" Status="@item.Status" Avatar="@Avatar" Currency="Currency" />
+        <WorkItem Delegation="item.Delegation" Block="item.Block" Who="@item.Who" Status="@item.Status" Avatar="@Avatar"
+                  Currency="Currency"/>
     }
-</div>
+</ScrollArea>
 
-@* The pages this chat used or cited: the answers' links and the pages the subagents read, newest turn first. *@
 @if (ChatSources.Count > 0)
 {
-    <div class="work-sources">
-        <div class="work-label">@Text.Sources <span class="work-count">@ChatSources.Count</span></div>
-        @foreach (var source in ChatSources)
-        {
-            <a class="work-source" href="@source.Url" target="_blank" rel="noopener noreferrer" title="@source.Url">
-                <span class="source-dot">@source.Site[..1].ToUpperInvariant()</span>
-                <span class="work-source-text"><strong>@source.Title</strong><small>@Address(source.Url)</small></span>
-            </a>
-        }
-    </div>
+    <SourceList Title="@Text.Sources" Sources="SourceLinks"/>
 }
 
-@* What the chat cost so far: its own requests and its subagents', side by side. Not added up: the chat's usage doesn't
-   include the subagents' yet, and once it does, a sum here would count them twice. *@
-@if (Chat?.Usage() is { } own)
+@if (FootFigures.Count > 0)
 {
-    <div class="work-foot">
-        @* data-count: a changed cost counts up to its value. *@
-        <span title="@UsageFormat.Detail(own, Currency)">@Text.OwnCost <strong data-count="@UsageFormat.Cost(own, Currency)">@UsageFormat.Cost(own, Currency)</strong></span>
-        @if (SubagentUsage is { } subagents)
-        {
-            <span title="@UsageFormat.Detail(subagents, Currency)">@Text.Subagents <strong data-count="@UsageFormat.Cost(subagents, Currency)">@UsageFormat.Cost(subagents, Currency)</strong></span>
-        }
-    </div>
+    <PanelFoot Figures="FootFigures"/>
 }

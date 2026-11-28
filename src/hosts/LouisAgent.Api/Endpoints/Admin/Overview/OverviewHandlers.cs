@@ -44,7 +44,7 @@ internal static class OverviewHandlers
         var turns = new TurnLog(folder).Read(asked).ToList();
         // In the currency the ledger charged: the admin's page converts for its reader, as every cost the web shows is.
         var charged = DisplayCurrency.Charged(engine.Display?.Base ?? "USD");
-        var reply = OverviewReader.Of(asked, turns, LedgerOf(folder, asked), charged);
+        var reply = OverviewReader.Of(asked, turns, UsageReport.ReadMonth(folder, asked), charged);
         return TypedResults.Json(reply, AdminJson.SnakeCase);
     }
 
@@ -57,13 +57,5 @@ internal static class OverviewHandlers
             out var read)
             ? read
             : null;
-    }
-
-    /// <summary>The month's ledger, as the usage sink wrote it; none without a folder or a file.</summary>
-    private static List<UsageRecord> LedgerOf(string? folder, DateOnly month)
-    {
-        if (folder is null) return [];
-        string path = Path.Combine(folder, $"usage-{month:yyyy-MM}.jsonl");
-        return File.Exists(path) ? UsageReport.Read(path).ToList() : [];
     }
 }

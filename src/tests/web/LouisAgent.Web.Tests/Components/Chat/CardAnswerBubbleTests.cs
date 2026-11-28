@@ -162,12 +162,11 @@ public class CardAnswerBubbleTests
     /// <summary>
     /// The chats that draw cards pass their settings' choice down: the guide's widget and a business's window.
     /// </summary>
-    [TestCase("Widget/ChatWidget.razor")]
-    [TestCase("Site/Showroom/Mock/Live/MockLiveChat.razor")]
+    [TestCase("Controls/Widget/ChatWidget.razor")]
+    [TestCase("Components/Site/Showroom/Mock/Live/MockLiveChat.razor")]
     public void TheChatsThatDrawCards_PassTheSettingDown(string component)
     {
-        string markup = File.ReadAllText(Path.Combine(TestPaths.RepoRoot,
-            "src/web/LouisAgent.Web/Components", component));
+        string markup = File.ReadAllText(Path.Combine(TestPaths.RepoRoot, "src/web/LouisAgent.Web", component));
 
         Assert.That(markup, Does.Contain("ShowCardAnswers=\"Settings.ShowCardAnswers\""));
     }

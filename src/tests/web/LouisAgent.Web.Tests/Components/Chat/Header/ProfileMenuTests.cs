@@ -22,7 +22,7 @@ public class ProfileMenuTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(cut.Find(".profile-who strong").TextContent, Is.EqualTo("Guest"));
+            Assert.That(cut.Find(".menu-text-words > span").TextContent, Is.EqualTo("Guest"));
             Assert.That(cut.FindAll("a[href=login]"), Is.Empty);
             Assert.That(cut.FindAll("button.dropdown-item").Select(b => b.TextContent.Trim()),
                 Does.Contain("Profile").And.Contain("Sign out"));
@@ -62,8 +62,8 @@ public class ProfileMenuTests
         cut.WaitForAssertion(() =>
         {
             Assert.That(cut.Find(".profile-button").TextContent, Is.EqualTo("A"));
-            Assert.That(cut.Find(".profile-who strong").TextContent, Is.EqualTo("Ann"));
-            Assert.That(cut.Find(".profile-who small").TextContent, Is.EqualTo("ann@x.test"));
+            Assert.That(cut.Find(".menu-text-words > span").TextContent, Is.EqualTo("Ann"));
+            Assert.That(cut.Find(".menu-text-words small").TextContent, Is.EqualTo("ann@x.test"));
             Assert.That(cut.Find("a[href=profile]").TextContent.Trim(), Is.EqualTo("Profile"));
         });
         cut.FindAll("button.dropdown-item").Single(b => b.TextContent.Contains("Sign out")).Click();
@@ -84,7 +84,7 @@ public class ProfileMenuTests
         menu.Email = "ann@x.test";
         cut.InvokeAsync(menu.RaiseChanged);
 
-        cut.WaitForAssertion(() => Assert.That(cut.Find(".profile-who strong").TextContent, Is.EqualTo("Ann")));
+        cut.WaitForAssertion(() => Assert.That(cut.Find(".menu-text-words > span").TextContent, Is.EqualTo("Ann")));
     }
 
     private static BunitContext Context(IAccountMenu menu)
@@ -95,7 +95,9 @@ public class ProfileMenuTests
         return ctx;
     }
 
-    /// <summary>The seam as a test scripts it: whatever state the test sets, and a note of what the menu asked.</summary>
+    /// <summary>
+    /// The seam as a test scripts it: whatever state the test sets, and a note of what the menu asked.
+    /// </summary>
     private sealed class FakeAccountMenu : IAccountMenu
     {
         public bool Enabled { get; init; }

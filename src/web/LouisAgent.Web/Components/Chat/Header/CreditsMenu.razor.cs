@@ -18,4 +18,7 @@ public partial class CreditsMenu
 
     [Parameter] public int MonthChats { get; set; }
     [Parameter] public EventCallback<string> OnComingSoon { get; set; }
+
+    /// <summary>How many chats the month's cost counts, in the chat's words for one or many.</summary>
+    private string MonthChatsText => $"{MonthChats} {(MonthChats == 1 ? Text.ChatOne : Text.ChatMany)}";
 }

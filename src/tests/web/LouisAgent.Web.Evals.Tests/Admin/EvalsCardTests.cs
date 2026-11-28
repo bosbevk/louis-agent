@@ -31,8 +31,8 @@ public class EvalsCardTests
 
         card.WaitForAssertion(() =>
         {
-            Assert.That(card.Find(".evals-card-count").TextContent, Does.Contain("3"));
-            Assert.That(card.Find(".evals-card-passed").TextContent, Does.Contain("1"));
+            var values = card.FindAll(".figure-value").Select(value => value.TextContent).ToList();
+            Assert.That(values, Is.EqualTo(new[] { "3", "1" }), "the evals, then the last runs passed in full");
         });
     }
 
@@ -43,7 +43,7 @@ public class EvalsCardTests
         using var ctx = new BunitContext();
         var card = Render(ctx);
 
-        card.WaitForAssertion(() => Assert.That(card.Find(".evals-card-none").TextContent, Does.Contain("No evals")));
+        card.WaitForAssertion(() => Assert.That(card.Find(".muted").TextContent, Does.Contain("No evals")));
     }
 
     /// <summary>The card opens the evals' page.</summary>

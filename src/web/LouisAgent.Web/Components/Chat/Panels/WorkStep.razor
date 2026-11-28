@@ -1,58 +1,30 @@
 @* One step of a subagent's work: a tool call, or a lookup agent it handed one page to, with the lookup agent's
-   address, tool and model, its own steps and what it cost, nested under the subagent's steps. *@
+   address, tool and model, its own steps and what it cost, nested under the subagent's steps. Drawn with the
+   framework's controls (ADR 0125). *@
 @if (Delegation.From(Step) is { Lookup: true } lookup)
 {
-    var lookupSteps = Step.SubTurn?.Blocks.Where(b => b.Kind == BlockKind.Tool).ToList() ?? [];
-    <li class="work-step lookup @StepMarks.StateOf(Step)">
-        <span class="work-step-mark">@StepMarks.MarkOf(Step)</span>
-        <div class="work-lookup">
-            <div class="work-lookup-head">
-                <span class="work-step-name">@Text.LookupLabel</span>
-                <span class="work-lookup-role">@(lookup.Role ?? Step.ToolName)</span>
-                @foreach (string tool in lookup.Toolsets)
+    <TrailStep State="@StepMarks.StateOf(Step)" Name="@Text.LookupLabel" Detail="@(lookup.Role ?? Step.ToolName)">
+        <TagList Tags="TagsOf(lookup)"/>
+        @if (lookup.Task is { Length: > 0 } lookupTask)
+        {
+            <QuietLine Text="@lookupTask" Title="@lookupTask"/>
+        }
+        @if (LookupSteps.Count > 0)
+        {
+            <Trail Nested="true">
+                @foreach (var inner in LookupSteps)
                 {
-                    <span class="toolset-chip">@tool</span>
+                    <TrailStep State="@StepMarks.StateOf(inner)" Name="@inner.ToolName" Detail="@Summarise(inner.ToolInput)"/>
                 }
-                @if (lookup.Llm is { } llm)
-                {
-                    <span class="toolset-chip model">@Text.OnModel @llm</span>
-                }
-            </div>
-            @if (lookup.Task is { Length: > 0 } lookupTask)
-            {
-                <div class="work-lookup-task" title="@lookupTask">@lookupTask</div>
-            }
-            @if (lookupSteps.Count > 0)
-            {
-                <ol class="work-steps nested">
-                    @foreach (var inner in lookupSteps)
-                    {
-                        <li class="work-step @StepMarks.StateOf(inner)">
-                            <span class="work-step-mark">@StepMarks.MarkOf(inner)</span>
-                            <span class="work-step-name">@inner.ToolName</span>
-                            @if (Summarise(inner.ToolInput) is { Length: > 0 } innerArgs)
-                            {
-                                <span class="work-step-args">@innerArgs</span>
-                            }
-                        </li>
-                    }
-                </ol>
-            }
-            @if (Step.SubTurn?.Usage is { } lookupUsage)
-            {
-                <div class="work-lookup-cost" title="@UsageFormat.Detail(lookupUsage, Currency)">@UsageFormat.Cost(lookupUsage, Currency) · @lookupUsage.Requests @Text.Requests</div>
-            }
-        </div>
-    </li>
+            </Trail>
+        }
+        @if (Step.SubTurn?.Usage is { } lookupUsage)
+        {
+            <QuietLine Text="@CostLine(lookupUsage)" Title="@UsageFormat.Detail(lookupUsage, Currency)"/>
+        }
+    </TrailStep>
 }
 else
 {
-    <li class="work-step @StepMarks.StateOf(Step)">
-        <span class="work-step-mark">@StepMarks.MarkOf(Step)</span>
-        <span class="work-step-name">@Step.ToolName</span>
-        @if (Summarise(Step.ToolInput) is { Length: > 0 } args)
-        {
-            <span class="work-step-args">@args</span>
-        }
-    </li>
+    <TrailStep State="@StepMarks.StateOf(Step)" Name="@Step.ToolName" Detail="@Summarise(Step.ToolInput)"/>
 }

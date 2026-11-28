@@ -1,43 +1,37 @@
-@* One folder of the workspace; sub-folders load when first expanded. *@
+@* One folder of the workspace; sub-folders load when first expanded. Drawn with the framework's controls
+   (ADR 0125). *@
 @inject AgentApi Api
 
 @if (_error is not null)
 {
-    <div class="tree-error">@_error</div>
+    <ToneText Part="tree-error" Text="@_error" Tone="Tone.Danger" Line="true"/>
 }
 else if (_entries is null)
 {
-    <div class="tree-loading">Loading…</div>
+    <QuietLine Text="Loading…"/>
 }
 else
 {
-    <ul class="tree">
+    <TreeList>
         @foreach (var entry in _entries)
         {
-            <li>
-                @if (entry.IsDirectory)
-                {
-                    bool open = _open.Contains(entry.Path);
-                    <button class="tree-row folder" style="padding-left:@(Depth * 14 + 6)px" @onclick="() => Toggle(entry)">
-                        <span class="caret">@(open ? "▾" : "▸")</span> @entry.Name
-                    </button>
-                    @if (open)
-                    {
-                        <FileTree Path="@entry.Path" Depth="Depth + 1" SelectedPath="@SelectedPath" OnOpenFile="OnOpenFile" />
-                    }
-                }
-                else if (entry.Sensitive)
-                {
-                    <span class="tree-row file locked" style="padding-left:@(Depth * 14 + 20)px" title="Secret files can't be opened">🔒 @entry.Name</span>
-                }
-                else
-                {
-                    <button class="tree-row file @(entry.Path == SelectedPath ? "selected" : "")" style="padding-left:@(Depth * 14 + 20)px"
-                            title="@entry.Path" @onclick="() => OnOpenFile.InvokeAsync(entry.Path)">
-                        @entry.Name
-                    </button>
-                }
-            </li>
+            @if (entry.IsDirectory)
+            {
+                <TreeFolder @key="entry.Path" Name="@entry.Name" Depth="Depth" Open="@_open.Contains(entry.Path)"
+                            OnToggle="() => Toggle(entry)">
+                    <FileTree Path="@entry.Path" Depth="Depth + 1" SelectedPath="@SelectedPath" OnOpenFile="OnOpenFile"/>
+                </TreeFolder>
+            }
+            else if (entry.Sensitive)
+            {
+                <TreeFile @key="entry.Path" Name="@entry.Name" Depth="Depth" Locked="true"
+                          Hint="Secret files can't be opened"/>
+            }
+            else
+            {
+                <TreeFile @key="entry.Path" Name="@entry.Name" Depth="Depth" Selected="@(entry.Path == SelectedPath)"
+                          Hint="@entry.Path" OnOpen="() => OnOpenFile.InvokeAsync(entry.Path)"/>
+            }
         }
-    </ul>
+    </TreeList>
 }

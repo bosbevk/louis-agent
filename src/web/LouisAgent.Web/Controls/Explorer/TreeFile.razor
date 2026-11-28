@@ -1,0 +1,12 @@
+@* One file of a tree, pressed to open it; a locked one only named, with a lock. *@
+<li class="tree-item">
+    @if (Locked)
+    {
+        <span class="tree-row file locked" style="@Padding" title="@Hint">🔒 @Name</span>
+    }
+    else
+    {
+        <button class="tree-row file @(Selected ? "selected" : "")" type="button" style="@Padding" title="@Hint"
+                @onclick="OnOpen">@Name</button>
+    }
+</li>

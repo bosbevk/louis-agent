@@ -1,0 +1,9 @@
+@* One folder of a tree: its caret and name, set in by its depth, and what it holds while it is open. *@
+<li class="tree-item">
+    <button class="tree-row folder" type="button" style="@Padding" @onclick="OnToggle"><span
+            class="caret">@(Open ? "▾" : "▸")</span> @Name</button>
+    @if (Open)
+    {
+        @ChildContent
+    }
+</li>

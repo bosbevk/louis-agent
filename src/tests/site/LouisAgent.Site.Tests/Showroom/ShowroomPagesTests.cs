@@ -5,10 +5,11 @@ using LouisAgent.Site.Components.Showroom;
 using LouisAgent.Site.Layout;
 using LouisAgent.Site.Pages.Agents.Showroom;
 using LouisAgent.Web.Chats;
-using LouisAgent.Web.Components.Recorded;
-using LouisAgent.Web.Components.Site.Addresses;
+using LouisAgent.Web.Controls.Recorded;
 using LouisAgent.Web.Components.Site.Showroom;
-using LouisAgent.Web.Components.Site.Tiles;
+using LouisAgent.Web.Controls.Site.Addresses;
+using LouisAgent.Web.Controls.Site.Showroom;
+using LouisAgent.Web.Controls.Tiles;
 using LouisAgent.Web.Places;
 using LouisAgent.Web.Text;
 using Microsoft.AspNetCore.Components;
@@ -78,9 +79,11 @@ public class ShowroomPagesTests
         Assert.Multiple(() =>
         {
             Assert.That(cut.Find(".demo-stage").ClassList, Does.Contain(accent));
-            Assert.That(cut.Find(".site-mock .mock-address").TextContent, Is.EqualTo(address));
-            Assert.That(cut.Find(".site-mock .mock-header .mock-mark svg"), Is.Not.Null, "its sample brand's mark");
-            Assert.That(cut.Find(".site-mock .mock-tagline").TextContent, Is.Not.Empty, "its tagline");
+            Assert.That(cut.Find(".site-mock .window-address").TextContent, Is.EqualTo(address));
+            Assert.That(cut.Find(".site-mock .mock-header .brand-bar-mark img.mark-image"), Is.Not.Null,
+                "its sample brand's mark");
+            Assert.That(cut.Find(".site-mock .mock-header .brand-bar-tagline").TextContent, Is.Not.Empty,
+                "its tagline");
             Assert.That(cut.FindAll(".stage-cues, #make-it-yours, .stage-offer"), Is.Empty,
                 "nothing beside the agent (FX194, Louis: \"the rest takes the shine away from the real AI\")");
             Assert.That(cut.FindAll("h1"), Has.Count.EqualTo(1));
@@ -150,9 +153,10 @@ public class ShowroomPagesTests
         Assert.Multiple(() =>
         {
             Assert.That(mock.ClassList, Does.Contain(look));
-            Assert.That(mock.QuerySelector(".mock-scene img.mock-photo"), Is.Not.Null, "its hero's photo");
-            Assert.That(mock.QuerySelector(".mock-scene .mock-photo-badge svg"), Is.Not.Null, "worn with its mark");
-            Assert.That(mock.QuerySelector(".mock-action")?.TextContent, Is.Not.Empty, "its call to action");
+            Assert.That(mock.QuerySelector(".photo-hero-scene img.photo-hero-photo"), Is.Not.Null, "its hero's photo");
+            Assert.That(mock.QuerySelector(".photo-hero-scene .mock-photo-badge img.mark-image"), Is.Not.Null,
+                "worn with its mark");
+            Assert.That(mock.QuerySelector(".photo-hero-action")?.TextContent, Is.Not.Empty, "its call to action");
             Assert.That(mock.QuerySelectorAll(".mock-facts li"), Has.Length.EqualTo(4));
             Assert.That(mock.QuerySelectorAll("[data-place]").Select(place => place.GetAttribute("data-place")),
                 Is.EqualTo(places));
@@ -189,10 +193,10 @@ public class ShowroomPagesTests
             .GetAttribute("data-page")!;
 
         cut.FindAll(".site-mock .mock-nav button").Single(item => item.TextContent == "What we do").Click();
-        cut.Find("[data-place='/practice/areas/wills'] button.mock-card-open").Click();
+        cut.Find("[data-place='/practice/areas/wills'] button[data-part=card-open]").Click();
         string wills = OnScreen();
-        string heading = cut.Find(".mock-view[data-page='/practice/wills'] h2.mock-page-heading").TextContent;
-        cut.Find(".mock-view[data-page='/practice/wills'] button.mock-back").Click();
+        string heading = cut.Find(".mock-view[data-page='/practice/wills'] h2.page-view-heading").TextContent;
+        cut.Find(".mock-view[data-page='/practice/wills'] button[data-part=page-back]").Click();
 
         Assert.That((wills, heading, OnScreen()),
             Is.EqualTo(("/practice/wills", "Wills and estates", "/practice")));
@@ -211,7 +215,8 @@ public class ShowroomPagesTests
     {
         using var ctx = new BunitContext();
 
-        var sources = Render(ctx, page).FindAll(".site-mock .mock-page img").Select(img => img.GetAttribute("src")!)
+        var sources = Render(ctx, page).FindAll(".site-mock .mock-page img:not(.mark-image)")
+            .Select(img => img.GetAttribute("src")!)
             .ToList();
 
         Assert.Multiple(() =>
@@ -233,7 +238,7 @@ public class ShowroomPagesTests
 
         var menu = Render(ctx, typeof(RestaurantDemoPage)).Find(".site-mock");
 
-        Assert.That((menu.QuerySelectorAll(".mock-course").Length, menu.QuerySelectorAll(".mock-dish").Length),
+        Assert.That((menu.QuerySelectorAll(".price-group").Length, menu.QuerySelectorAll(".price-line").Length),
             Is.EqualTo((4, 14)));
     }
 
@@ -256,7 +261,7 @@ public class ShowroomPagesTests
         };
 
         await cut.InvokeAsync(() => chat.ToolCalled.InvokeAsync(call));
-        string shown = cut.Find(".site-mock .mock-address").TextContent;
+        string shown = cut.Find(".site-mock .window-address").TextContent;
         var lit = cut.FindAll(".site-mock .is-shown").Select(place => place.GetAttribute("data-place")).ToList();
         await cut.InvokeAsync(() => chat.TurnStarted.InvokeAsync(1));
 
@@ -264,7 +269,7 @@ public class ShowroomPagesTests
         {
             Assert.That(shown, Is.EqualTo("seemeeu.example/rooms/garden"));
             Assert.That(lit, Is.EqualTo(new[] { "/rooms/garden" }));
-            Assert.That(cut.Find(".site-mock .mock-address").TextContent, Is.EqualTo("seemeeu.example"));
+            Assert.That(cut.Find(".site-mock .window-address").TextContent, Is.EqualTo("seemeeu.example"));
         });
     }
 

@@ -1,0 +1,3 @@
+@* One link of a switch, the open one marked for a screen reader too. *@
+<a class="switch-link d-inline-flex align-items-center gap-2 @(Current ? "is-current" : "")" href="@Href"
+   aria-current="@(Current ? "page" : null)">@ChildContent</a>

@@ -28,7 +28,8 @@ public class ScreenFormTests
         Field("minutes", "number", "45"),
         Field("image", "link", "https://example.com/a.jpg"),
         Field("page", "link", "https://example.com/a", readOnly: true),
-        new ScreenFieldReply("steps", "STEPS", "rows", null, false, false, ["Section", "Text"], [["", "Meng"], ["", "Bak"]])
+        new ScreenFieldReply("steps", "STEPS", "rows", null, false, false, ["Section", "Text"],
+            [["", "Meng"], ["", "Bak"]])
     ]);
 
     /// <summary>The fake API: what it was sent, and what it answers.</summary>
@@ -55,7 +56,8 @@ public class ScreenFormTests
     {
         var saved = new List<int>();
         ctx.Services.AddSingleton(new AgentApi(
-            new HttpClient(new StubHandler(api.Answer)) { BaseAddress = new Uri("http://localhost/") }, new ChatSettings()));
+            new HttpClient(new StubHandler(api.Answer)) { BaseAddress = new Uri("http://localhost/") },
+            new ChatSettings()));
 
         var form = ctx.Render<ScreenForm>(p => p
             .Add(c => c.ScreenName, "dishes")
@@ -65,7 +67,8 @@ public class ScreenFormTests
         return (form, saved);
     }
 
-    private static FakeSaves Accepting() => new(new ScreenAnswerReply(true, "Saved.", new Dictionary<string, string>()));
+    private static FakeSaves Accepting() =>
+        new(new ScreenAnswerReply(true, "Saved.", new Dictionary<string, string>()));
 
     /// <summary>Each kind draws as its own input, with what it holds and its label.</summary>
     [Test]
@@ -75,10 +78,11 @@ public class ScreenFormTests
 
         var (form, _) = Render(ctx, Accepting());
 
-        var inputs = form.FindAll(".screen-field input");
-        Assert.That(inputs.Select(input => input.GetAttribute("type")), Is.EqualTo(new[] { "text", "number", "url", "url" }));
+        var inputs = form.FindAll(".field input");
+        Assert.That(inputs.Select(input => input.GetAttribute("type")),
+            Is.EqualTo(new[] { "text", "number", "url", "url" }));
         Assert.That(inputs[0].GetAttribute("value"), Is.EqualTo("Melktert"));
-        Assert.That(form.FindAll(".screen-field")[0].TextContent, Does.Contain("NAME"));
+        Assert.That(form.FindAll(".field")[0].TextContent, Does.Contain("NAME"));
     }
 
     /// <summary>A field that's required says so, and one that can't change is locked.</summary>
@@ -89,7 +93,7 @@ public class ScreenFormTests
 
         var (form, _) = Render(ctx, Accepting());
 
-        var inputs = form.FindAll(".screen-field input");
+        var inputs = form.FindAll(".field input");
         Assert.That(inputs[0].HasAttribute("required"), Is.True);
         Assert.That(inputs[3].HasAttribute("readonly"), Is.True);
     }
@@ -102,8 +106,8 @@ public class ScreenFormTests
         var api = Accepting();
         var (form, _) = Render(ctx, api);
 
-        form.FindAll(".screen-field input")[0].Change("Melktert 2");
-        form.Find(".screen-form").Submit();
+        form.FindAll(".field input")[0].Change("Melktert 2");
+        form.Find("form.form-box").Submit();
 
         form.WaitForAssertion(() => Assert.That(api.Sent, Has.Count.EqualTo(1)), TimeSpan.FromSeconds(10));
         Assert.That(api.Address, Is.EqualTo("/v1/admin/screens/dishes/rows/row%201"));
@@ -120,8 +124,8 @@ public class ScreenFormTests
         var api = Accepting();
         var (form, _) = Render(ctx, api);
 
-        form.Find(".screen-rows .screen-row-down").Click();
-        form.Find(".screen-form").Submit();
+        form.Find("button[title='Move down']").Click();
+        form.Find("form.form-box").Submit();
 
         form.WaitForAssertion(() => Assert.That(api.Sent, Has.Count.EqualTo(1)), TimeSpan.FromSeconds(10));
         Assert.That(api.Sent[0].Rows!["steps"].Select(row => row[1]), Is.EqualTo(new[] { "Bak", "Meng" }));
@@ -134,10 +138,10 @@ public class ScreenFormTests
         using var ctx = new BunitContext();
         var (form, saved) = Render(ctx, Accepting());
 
-        form.Find(".screen-form").Submit();
+        form.Find("form.form-box").Submit();
 
         form.WaitForAssertion(() => Assert.That(saved, Has.Count.EqualTo(1)), TimeSpan.FromSeconds(10));
-        Assert.That(form.Find(".screen-answer").TextContent, Is.EqualTo("Saved."));
+        Assert.That(form.Find(".form-notice").TextContent, Is.EqualTo("Saved."));
     }
 
     /// <summary>A refusal shows beside its field, and the page isn't told it saved.</summary>
@@ -145,15 +149,16 @@ public class ScreenFormTests
     public void ARefusal_ShowsBesideItsField()
     {
         using var ctx = new BunitContext();
-        var refused = new ScreenAnswerReply(false, "Not saved.", new Dictionary<string, string> { ["name"] = "A name is required." });
+        var refused = new ScreenAnswerReply(false, "Not saved.",
+            new Dictionary<string, string> { ["name"] = "A name is required." });
         var (form, saved) = Render(ctx, new FakeSaves(refused));
 
-        form.Find(".screen-form").Submit();
+        form.Find("form.form-box").Submit();
 
-        form.WaitForAssertion(() => Assert.That(form.FindAll(".screen-field-error"), Has.Count.EqualTo(1)),
+        form.WaitForAssertion(() => Assert.That(form.FindAll(".field-error"), Has.Count.EqualTo(1)),
             TimeSpan.FromSeconds(10));
-        Assert.That(form.FindAll(".screen-field")[0].TextContent, Does.Contain("A name is required."));
-        Assert.That(form.Find(".screen-answer").TextContent, Is.EqualTo("Not saved."));
+        Assert.That(form.FindAll(".field")[0].TextContent, Does.Contain("A name is required."));
+        Assert.That(form.Find(".form-notice").TextContent, Is.EqualTo("Not saved."));
         Assert.That(saved, Is.Empty);
     }
 }

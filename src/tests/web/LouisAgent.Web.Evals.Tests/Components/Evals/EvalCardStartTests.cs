@@ -87,9 +87,9 @@ public class EvalCardStartTests
         using var ctx = new BunitContext();
         var card = Render(ctx, Guide(LastLive(0.05m)), Accepting(), askOpen: true);
 
-        string three = card.Find(".run-ask").TextContent;
-        card.FindAll(".run-ask-repeats button").Single(b => b.TextContent.Trim() == "1").Click();
-        string one = card.Find(".run-ask").TextContent;
+        string three = card.Find("[data-part=run-ask]").TextContent;
+        card.FindAll("[data-part=run-ask-repeats] button").Single(b => b.TextContent.Trim() == "1").Click();
+        string one = card.Find("[data-part=run-ask]").TextContent;
 
         Assert.That(three, Does.Contain("Run guide live?").And.Contain("7 conversations")
             .And.Contain("About $0.15 for 3 repeats, from what the last live run cost.")
@@ -104,12 +104,14 @@ public class EvalCardStartTests
         using var ctx = new BunitContext();
         var card = Render(ctx, Guide(null), Accepting(), askOpen: true);
 
-        Assert.That(card.Find(".run-ask").TextContent,
+        Assert.That(card.Find("[data-part=run-ask]").TextContent,
             Does.Contain("The cost isn't known yet. No live run with a price has finished."));
-        Assert.That(card.Find(".run-ask-go").TextContent.Trim(), Is.EqualTo("Run live"));
+        Assert.That(card.Find("[data-part=run-ask-go]").TextContent.Trim(), Is.EqualTo("Run live"));
     }
 
-    /// <summary>The ask's button starts a live run of the repeats chosen; Don't run closes it, starting nothing.</summary>
+    /// <summary>
+    /// The ask's button starts a live run of the repeats chosen; Don't run closes it, starting nothing.
+    /// </summary>
     [Test]
     public void TheAsksButton_StartsALiveRun_AndDontRun_ClosesIt()
     {
@@ -118,11 +120,11 @@ public class EvalCardStartTests
         string? asked = "guide";
         var card = Render(ctx, Guide(LastLive(0.05m)), stub, askOpen: true, onAsk: name => asked = name);
 
-        card.Find(".run-ask-cancel").Click();
+        card.Find("[data-part=run-ask-cancel]").Click();
         Assert.That((asked, stub.Requests.Count), Is.EqualTo(((string?)null, 0)));
 
-        card.FindAll(".run-ask-repeats button").Single(b => b.TextContent.Trim() == "1").Click();
-        card.Find(".run-ask-go").Click();
+        card.FindAll("[data-part=run-ask-repeats] button").Single(b => b.TextContent.Trim() == "1").Click();
+        card.Find("[data-part=run-ask-go]").Click();
         card.WaitForAssertion(() => Assert.That(stub.Requests, Has.Count.EqualTo(1)));
         Assert.That(Asked(stub), Is.EqualTo(new StartRunRequest(RunKind.Live, 1)));
     }
@@ -143,7 +145,8 @@ public class EvalCardStartTests
         card.FindAll("button").Single(b => b.TextContent.Contains("Replay free")).Click();
 
         card.WaitForAssertion(() =>
-            Assert.That(card.Find(".eval-card-refused").TextContent, Does.Contain("A run is already going.")));
+            Assert.That(card.Find("[data-part=eval-card-refused]").TextContent,
+                Does.Contain("A run is already going.")));
         Assert.That(ctx.Services.GetRequiredService<NavigationManager>().Uri, Does.Not.Contain("/runs/"));
     }
 
@@ -166,7 +169,7 @@ public class EvalCardStartTests
         var card = Render(ctx, Guide(LastLive(0.05m)) with { LastRun = going }, Accepting());
 
         Assert.That(card.Markup, Does.Contain("Going since"));
-        Assert.That(card.Find("a.eval-card-follow").GetAttribute("href"),
+        Assert.That(card.Find("a[data-part=eval-card-follow]").GetAttribute("href"),
             Is.EqualTo(EvalAddress.RunPageOf("guide", going.Id)));
         Assert.That(card.FindAll("button"), Is.Empty);
     }
@@ -176,7 +179,7 @@ public class EvalCardStartTests
     public void ACardWhoseLastRunWasStopped_SaysSo() =>
         Assert.That(
             Render(new BunitContext(), Guide(LastLive(0.05m)) with { LastRun = Run(RunStatus.Stopped) }, Accepting())
-                .Find(".eval-card-stopped").TextContent, Does.Contain("Stopped"));
+                .Find("[data-part=eval-card-stopped]").TextContent, Does.Contain("Stopped"));
 
     /// <summary>The guide's eval of seven conversations, with this last live run.</summary>
     private static EvalRow Guide(RunRow? lastLive) => new("guide", "louis-agent-guide", 7, lastLive, lastLive);

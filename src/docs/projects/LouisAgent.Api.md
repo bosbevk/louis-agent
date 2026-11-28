@@ -183,7 +183,9 @@ a new one opens.
 Beside memory, every session is written to a store, so a restart doesn't end it. The store is one seam,
 `ISessionStore`, with two implementations: `InMemorySessionStore`, for tests and a developer's machine, and
 `MongoSessionStore`, for a site. `SESSION_STORE` picks one when the host starts, and a store the host registers itself
-wins. A session is written as it opens, as how it opened (`StoredSession`): the request it was asked with, when, the
+wins. With `mongo`, the database `SESSION_STORE_URL` names is a service of its own, `IMongoDatabase`, and the session
+store is built on it, so whatever else the host keeps there, such as its budgets, uses the same client and setting.
+A session is written as it opens, as how it opened (`StoredSession`): the request it was asked with, when, the
 system prompt it opened with, and the identity the open door admitted it as, for a visitor's chat. Then each finished
 turn is appended (`StoredTurn`): its number, when, the messages it added to the history, the text attachments it
 brought, and a fingerprint of the tools it was sent with (`ToolsFingerprint`, each tool's name, description and schema,
@@ -370,6 +372,16 @@ pass, and past the cap the answer is a 429.
 When an admitted session's turn asks for another session (its `parent` tag), that one counts as the same visitor's and
 is let in for them, so the visitor's window can carry on in it. Each admitted session remembers which visitor it counts
 for, for 24 hours.
+
+A host that sets `VISITOR_SALT` also tags each visitor's session with who they are for the day, so the ledger can add
+up one visitor's spending. The tag is an HMAC-SHA256, keyed by the salt, over the address the door counted and the
+UTC day (`VisitorTag`), never the address itself: the same visitor has the same tag all day and a new one the next,
+and without the key nobody can try every address to find whose a tag is. The session handler takes it from the door,
+never from the body, so nobody can name another visitor's tag. It joins the session's usage tags, so every request
+of that session carries it on its ledger line, and the MongoDB session store keeps it, so a chat read back after a
+restart still carries it. An operator's run, and a host with no salt, tag none. The door also answers the tag of the
+visitor a session it opened counts for (`VisitorTagOfSession`), so the budgets can tell a visitor their own day by
+their session (`LouisAgent.Api.Budgets`); a session it didn't open has none.
 
 An operator's run is no visitor. A request that presents the instance's key and names a run (its `run` tag), as an
 eval's does, still gets the open identity exactly as a visitor does, its own toolsets and nothing the body asks for,

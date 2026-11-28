@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using LouisAgent.Core.Tests.Sizes;
 
 namespace LouisAgent.Core.Tests.Docs;
 

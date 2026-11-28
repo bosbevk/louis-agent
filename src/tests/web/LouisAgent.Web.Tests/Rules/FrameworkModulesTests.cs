@@ -29,11 +29,15 @@ public partial class FrameworkModulesTests
         RegexOptions.NonBacktracking)]
     private static partial Regex ModulePath();
 
-    /// <summary>A function being invoked on a module: matches <c>InvokeVoidAsync("focus"</c> and gives <c>focus</c>.</summary>
+    /// <summary>
+    /// A function being invoked on a module: matches <c>InvokeVoidAsync("focus"</c> and gives <c>focus</c>.
+    /// </summary>
     [GeneratedRegex("Invoke(?:Void)?Async(?:<[^>]+>)?\\(\"([A-Za-z]+)\"", RegexOptions.NonBacktracking)]
     private static partial Regex Invoked();
 
-    /// <summary>A global being invoked, as the old scripts were: matches <c>InvokeVoidAsync("louisChat.renderCode"</c>.</summary>
+    /// <summary>
+    /// A global being invoked, as the old scripts were: matches <c>InvokeVoidAsync("louisChat.renderCode"</c>.
+    /// </summary>
     [GeneratedRegex("Invoke(?:Void)?Async(?:<[^>]+>)?\\(\"([A-Za-z]+\\.[A-Za-z]+)\"", RegexOptions.NonBacktracking)]
     private static partial Regex InvokedGlobal();
 
@@ -69,6 +73,27 @@ public partial class FrameworkModulesTests
     }
 
     /// <summary>
+    /// Every module <see cref="FrameworkScripts"/> names is read by this file's rules and is a file on disk, so a
+    /// component moved to another folder can't leave its script's path behind.
+    /// </summary>
+    [Test]
+    public void EveryScriptTheFrameworkNames_IsReadAndOnDisk()
+    {
+        int constants = typeof(FrameworkScripts).GetFields()
+            .Count(field => field is { IsLiteral: true } && field.FieldType == typeof(string)
+                                                          && ((string)field.GetRawConstantValue()!).EndsWith(".js",
+                                                              StringComparison.Ordinal));
+        var read = PathsByName().Where(path => path.Key.StartsWith("FrameworkScripts.", StringComparison.Ordinal))
+            .ToList();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(read, Has.Count.EqualTo(constants), "each path constant is read by the rules");
+            Assert.That(read.Where(path => !File.Exists(path.Value)).Select(path => path.Key), Is.Empty);
+        });
+    }
+
+    /// <summary>
     /// F154: every module a class names is one the library serves: a script under its <c>wwwroot/js</c>, or one named
     /// for the component it sits beside (<c>X.razor.js</c>). A script beside a component under any other name is on
     /// disk but never served, and the page fails to load it.
@@ -81,7 +106,8 @@ public partial class FrameworkModulesTests
         var named = typeof(FrameworkScripts).GetFields()
             .Where(field => field is { IsLiteral: true } && field.FieldType == typeof(string))
             .Select(field => (string)field.GetRawConstantValue()!)
-            .Where(path => path.StartsWith(content, StringComparison.Ordinal) && path.EndsWith(".js", StringComparison.Ordinal))
+            .Where(path => path.StartsWith(content, StringComparison.Ordinal))
+            .Where(path => path.EndsWith(".js", StringComparison.Ordinal))
             .Select(path => path[content.Length..]);
         var written = Callers()
             .SelectMany(file => ModulePath().Matches(File.ReadAllText(file)).Select(m => m.Groups[2].Value));
@@ -112,10 +138,11 @@ public partial class FrameworkModulesTests
             var exported = modules
                 .SelectMany(module => Exported().Matches(File.ReadAllText(module)).Select(m => m.Groups[1].Value))
                 .ToHashSet();
+            string where = Path.GetRelativePath(Web, file);
+            string named = string.Join(", ", modules.Select(m => Path.GetFileName(m)));
             problems.AddRange(Invoked().Matches(source).Select(m => m.Groups[1].Value).Distinct()
                 .Where(name => !exported.Contains(name))
-                .Select(name =>
-                    $"{Path.GetRelativePath(Web, file)}: {name} is not exported by {string.Join(", ", modules.Select(m => Path.GetFileName(m)))}"));
+                .Select(name => $"{where}: {name} is not exported by {named}"));
         }
 
         Assert.That(problems, Is.Empty);
@@ -172,7 +199,9 @@ public partial class FrameworkModulesTests
         Assert.That(listed, Is.Empty);
     }
 
-    /// <summary>What the browser keeps goes by a neutral name, the same for the first paint and for the settings.</summary>
+    /// <summary>
+    /// What the browser keeps goes by a neutral name, the same for the first paint and for the settings.
+    /// </summary>
     [TestCase("wwwroot/js/preferences.js")]
     [TestCase("wwwroot/js/first-paint.js")]
     [TestCase("Components/Chat/Shell/ChatShell.razor.js")]
@@ -180,7 +209,9 @@ public partial class FrameworkModulesTests
         Assert.That(File.ReadAllText(Path.Combine(Web, "LouisAgent.Web", file)),
             Does.Contain("\"chat.").And.Not.Contain("\"puls."));
 
-    /// <summary>The script holds no words for the person: it says what went wrong, and the site's words say it.</summary>
+    /// <summary>
+    /// The script holds no words for the person: it says what went wrong, and the site's words say it.
+    /// </summary>
     [Test]
     public void ThePreferences_NameAProblem_RatherThanSayingIt()
     {
@@ -190,7 +221,9 @@ public partial class FrameworkModulesTests
         Assert.That(script, Does.Not.Contain("accept-language=af"), "the place's language is the site's");
     }
 
-    /// <summary>The constants of <see cref="FrameworkScripts"/> and the account library's, by name, as the classes use them.</summary>
+    /// <summary>
+    /// The constants of <see cref="FrameworkScripts"/> and the account library's, by name, as the classes use them.
+    /// </summary>
     private static Dictionary<string, string> PathsByName()
     {
         var paths = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -207,9 +240,12 @@ public partial class FrameworkModulesTests
         return paths;
     }
 
-    /// <summary>A path constant: matches <c>public const string Dialogs = Content + "js/dialogs.js";</c>.</summary>
+    /// <summary>
+    /// A path constant: matches <c>public const string Dialogs = $"{Content}js/dialogs.js";</c> and a path written out
+    /// whole; doesn't match <c>private const string Content = "./_content/LouisAgent.Web/";</c>, which names no script.
+    /// </summary>
     [GeneratedRegex(
-        "public const string (\\w+) = (?:Content \\+ )?\"(?:\\./_content/(louis-agent\\.web(?:\\.\\w+)?)/)?([A-Za-z0-9_./-]+\\.js)\";",
+        "public const string (\\w+) = (?:\\$\"\\{Content\\}|\")(?:\\./_content/(louis-agent\\.web(?:\\.\\w+)?)/)?([A-Za-z0-9_./-]+\\.js)\";",
         RegexOptions.NonBacktracking)]
     private static partial Regex ConstantPath();
 
@@ -223,7 +259,9 @@ public partial class FrameworkModulesTests
                 .SelectMany(h => NamedDirectly(h.Value, paths)))
             .Distinct();
 
-    /// <summary>The modules a source names itself, by constant or by path; a holder's own are read this way, once.</summary>
+    /// <summary>
+    /// The modules a source names itself, by constant or by path; a holder's own are read this way, once.
+    /// </summary>
     private static IEnumerable<string> NamedDirectly(string source, Dictionary<string, string> paths) =>
         paths.Where(p => source.Contains(p.Key, StringComparison.Ordinal)).Select(p => p.Value)
             .Concat(ModulePath().Matches(source).Select(m => OnDisk(m.Groups[1].Value, m.Groups[2].Value)));

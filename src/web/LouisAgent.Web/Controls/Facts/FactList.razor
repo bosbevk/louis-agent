@@ -1,0 +1,10 @@
+@* A quiet list of a business's facts, one a line; nothing when there are none. *@
+@if (Facts.Count > 0)
+{
+    <ul class="fact-list @Class">
+        @foreach (string fact in Facts)
+        {
+            <li>@fact</li>
+        }
+    </ul>
+}

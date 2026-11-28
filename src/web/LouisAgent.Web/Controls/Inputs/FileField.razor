@@ -1,0 +1,6 @@
+@* One labelled box for a file: Blazor's own file box under its label, the file chosen under it. *@
+<label class="field">
+    <span class="field-label">@Label</span>
+    <InputFile class="field-box" accept="@Accept" OnChange="OnChange" disabled="@Disabled"/>
+    <span class="field-hint">@(Chosen ?? NoneChosen)</span>
+</label>

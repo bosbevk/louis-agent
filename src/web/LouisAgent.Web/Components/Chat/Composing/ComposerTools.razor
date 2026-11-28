@@ -1,52 +1,41 @@
 @* The message box's toolbar: Media and Tools on the left (a file, the starters), the model and the voice on the right;
-   the page's Send or Stop closes it (shared Composer). *@
-<div class="dropdown dropup">
-    <button class="tool-button" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="@Text.AddToMessage">
-        <span class="ic i-plus" aria-hidden="true"></span>
-    </button>
-    <ul class="dropdown-menu">
-        <li>
-            <label class="dropdown-item file-item">
-                <span class="ic i-file" aria-hidden="true"></span>@Text.UploadFile
-                <InputFile OnChange="OnFiles" multiple />
-            </label>
-        </li>
+   the page's Send or Stop closes it (shared Composer). Drawn with the framework's controls (ADR 0125). *@
+<Dropdown Kind="ToggleKind.Tool" Title="@Text.AddToMessage" Label="@Text.AddToMessage" Up="true">
+    <Toggle><Icon Name="plus"/></Toggle>
+    <ChildContent>
+        <MenuFile Icon="file" Text="@Text.UploadFile" OnChange="OnFiles"/>
         @if (Unfinished)
         {
-            <li><button class="dropdown-item" type="button" @onclick="() => OnComingSoon.InvokeAsync(Text.ScreenshotsSoon)"><span class="ic i-screen" aria-hidden="true"></span>@Text.AddScreenshot</button></li>
+            <MenuItem Icon="screen" Text="@Text.AddScreenshot" OnClick="() => OnComingSoon.InvokeAsync(Text.ScreenshotsSoon)"/>
         }
-    </ul>
-</div>
-<div class="dropdown dropup">
-    <button class="tool-button tool-button-label" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-        <span class="ic i-sliders" aria-hidden="true"></span>@Text.Tools
-    </button>
-    <ul class="dropdown-menu">
-        <li><button class="dropdown-item" type="button" @onclick="() => OnDraft.InvokeAsync(Text.SearchWebDraft)"><span class="ic i-search" aria-hidden="true"></span>@Text.SearchWeb</button></li>
-        <li><button class="dropdown-item" type="button" @onclick="() => OnDraft.InvokeAsync(Text.ReadFileDraft)"><span class="ic i-file" aria-hidden="true"></span>@Text.ReadFile</button></li>
+    </ChildContent>
+</Dropdown>
+<Dropdown Kind="ToggleKind.ToolWords" Up="true">
+    <Toggle><Icon Name="sliders"/>@Text.Tools</Toggle>
+    <ChildContent>
+        <MenuItem Icon="search" Text="@Text.SearchWeb" OnClick="() => OnDraft.InvokeAsync(Text.SearchWebDraft)"/>
+        <MenuItem Icon="file" Text="@Text.ReadFile" OnClick="() => OnDraft.InvokeAsync(Text.ReadFileDraft)"/>
         @if (Unfinished)
         {
-            <li><button class="dropdown-item" type="button" @onclick="() => OnComingSoon.InvokeAsync(Text.CreateImage)"><span class="ic i-image" aria-hidden="true"></span>@Text.CreateImage</button></li>
-            <li><button class="dropdown-item" type="button" @onclick="() => OnComingSoon.InvokeAsync(Text.DeepResearch)"><span class="ic i-compass" aria-hidden="true"></span>@Text.DeepResearch</button></li>
-            <li><button class="dropdown-item" type="button" @onclick="() => OnComingSoon.InvokeAsync(Text.ThinkLonger)"><span class="ic i-sparkle" aria-hidden="true"></span>@Text.ThinkLonger</button></li>
+            <MenuItem Icon="image" Text="@Text.CreateImage" OnClick="() => OnComingSoon.InvokeAsync(Text.CreateImage)"/>
+            <MenuItem Icon="compass" Text="@Text.DeepResearch" OnClick="() => OnComingSoon.InvokeAsync(Text.DeepResearch)"/>
+            <MenuItem Icon="sparkle" Text="@Text.ThinkLonger" OnClick="() => OnComingSoon.InvokeAsync(Text.ThinkLonger)"/>
         }
-    </ul>
-</div>
-<span class="composer-spacer"></span>
-<div class="dropdown dropup">
-    <button class="tool-button tool-button-label model-button" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="@Text.Model">
-        @(Model ?? Text.Model) <span class="ic i-chevron" aria-hidden="true"></span>
-    </button>
-    <ul class="dropdown-menu dropdown-menu-end">
-        <li><h6 class="dropdown-header">@Text.Model</h6></li>
-        <li><button class="dropdown-item active" type="button">@(Model ?? Text.ServerModel) <span class="ic i-check ms-auto" aria-hidden="true"></span></button></li>
+    </ChildContent>
+</Dropdown>
+<Spacer/>
+<Dropdown Kind="ToggleKind.ToolWords" Title="@Text.Model" Up="true" End="true">
+    <Toggle>@(Model ?? Text.Model) <Icon Name="chevron"/></Toggle>
+    <ChildContent>
+        <MenuHeader Text="@Text.Model"/>
+        <MenuItem Text="@(Model ?? Text.ServerModel)" Active="true"/>
         @if (Unfinished)
         {
-            <li><button class="dropdown-item" type="button" @onclick="() => OnComingSoon.InvokeAsync(Text.OtherModelsSoon)">@Text.OtherModels</button></li>
+            <MenuItem Text="@Text.OtherModels" OnClick="() => OnComingSoon.InvokeAsync(Text.OtherModelsSoon)"/>
         }
-    </ul>
-</div>
+    </ChildContent>
+</Dropdown>
 @if (Unfinished)
 {
-    <button class="tool-button" type="button" title="@Text.VoiceMessage" @onclick="() => OnComingSoon.InvokeAsync(Text.VoiceMessagesSoon)"><span class="ic i-mic" aria-hidden="true"></span></button>
+    <IconButton Icon="mic" Title="@Text.VoiceMessage" Tool="true" OnClick="() => OnComingSoon.InvokeAsync(Text.VoiceMessagesSoon)"/>
 }

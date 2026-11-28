@@ -1,16 +1,15 @@
-@* The workspace's files on an admin screen: the tree beside the file that's open. *@
-<div class="pack-split">
-    <nav class="file-tree">
-        <FileTree SelectedPath="@_file?.Path" OnOpenFile="OpenAsync" />
-    </nav>
-    <div class="pack-detail">
+@* The workspace's files on an admin screen: the tree beside the file that's open. Drawn with the framework's
+   controls (ADR 0125). *@
+<SplitView>
+    <Side><FileTree SelectedPath="@_file?.Path" OnOpenFile="OpenAsync"/></Side>
+    <ChildContent>
         @if (_error is not null)
         {
-            <div class="tree-error">@_error</div>
+            <ToneText Part="tree-error" Text="@_error" Tone="Tone.Danger" Line="true"/>
         }
         @if (_file is { } file)
         {
-            <FileViewer File="file" OnReview="Review" OnAsk="Ask" OnClose="Close" />
+            <FileViewer File="file" OnReview="Review" OnAsk="Ask" OnClose="Close"/>
         }
-    </div>
-</div>
+    </ChildContent>
+</SplitView>

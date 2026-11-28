@@ -1,0 +1,15 @@
+@use "web/tools/surface";
+
+/* Code beside its numbers in the monospace face: the numbers stay put as the code scrolls sideways. */
+.gutter, .code { margin: 0; padding: 12px 0; font: 13px/1.5 var(--bs-font-monospace); }
+.gutter {
+    position: sticky;
+    left: 0;
+    padding: 12px 10px 12px 16px;
+    text-align: right;
+    color: var(--bs-tertiary-color);
+    @include surface.slab(var(--web-code-bg));
+    @include surface.rule(right);
+    user-select: none;
+}
+.code { padding-left: 12px; padding-right: 16px; tab-size: 4; }
