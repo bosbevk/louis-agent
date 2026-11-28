@@ -80,7 +80,7 @@ public class ShowroomPagesTests
         {
             Assert.That(cut.Find(".demo-stage").ClassList, Does.Contain(accent));
             Assert.That(cut.Find(".site-mock .window-address").TextContent, Is.EqualTo(address));
-            Assert.That(cut.Find(".site-mock .mock-header .brand-bar-mark svg"), Is.Not.Null,
+            Assert.That(cut.Find(".site-mock .mock-header .brand-bar-mark img.mark-image"), Is.Not.Null,
                 "its sample brand's mark");
             Assert.That(cut.Find(".site-mock .mock-header .brand-bar-tagline").TextContent, Is.Not.Empty,
                 "its tagline");
@@ -154,7 +154,7 @@ public class ShowroomPagesTests
         {
             Assert.That(mock.ClassList, Does.Contain(look));
             Assert.That(mock.QuerySelector(".photo-hero-scene img.photo-hero-photo"), Is.Not.Null, "its hero's photo");
-            Assert.That(mock.QuerySelector(".photo-hero-scene .mock-photo-badge svg"), Is.Not.Null,
+            Assert.That(mock.QuerySelector(".photo-hero-scene .mock-photo-badge img.mark-image"), Is.Not.Null,
                 "worn with its mark");
             Assert.That(mock.QuerySelector(".photo-hero-action")?.TextContent, Is.Not.Empty, "its call to action");
             Assert.That(mock.QuerySelectorAll(".mock-facts li"), Has.Length.EqualTo(4));
@@ -215,7 +215,8 @@ public class ShowroomPagesTests
     {
         using var ctx = new BunitContext();
 
-        var sources = Render(ctx, page).FindAll(".site-mock .mock-page img").Select(img => img.GetAttribute("src")!)
+        var sources = Render(ctx, page).FindAll(".site-mock .mock-page img:not(.mark-image)")
+            .Select(img => img.GetAttribute("src")!)
             .ToList();
 
         Assert.Multiple(() =>
