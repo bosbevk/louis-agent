@@ -8,7 +8,3 @@ src/site/LouisAgent.Site/Components/Cv/More/ResumeAlso.razor
 src/site/LouisAgent.Site/Components/Cv/ResumeHero.razor
 src/site/LouisAgent.Site/Components/Cv/ResumeNow.razor
 src/site/LouisAgent.Site/Components/Cv/ResumePrint.razor
-src/site/LouisAgent.Site/Components/Showroom/BusinessDemo.razor
-src/site/LouisAgent.Site/Components/Showroom/Websites/KoringlandSite.razor
-src/site/LouisAgent.Site/Components/Showroom/Websites/SeemeeuSite.razor
-src/site/LouisAgent.Site/Components/Showroom/Websites/WheatfieldSite.razor
