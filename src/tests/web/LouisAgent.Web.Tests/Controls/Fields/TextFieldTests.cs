@@ -73,6 +73,17 @@ public class TextFieldTests
         });
     }
 
+    /// <summary>A short note's box takes no more than its limit.</summary>
+    [Test]
+    public void AField_TakesNoMoreThanItsLimit()
+    {
+        using var ctx = new BunitContext();
+
+        var cut = ctx.Render<TextField>(p => p.Add(field => field.Label, "Note").Add(field => field.MaxLength, 200));
+
+        Assert.That(cut.Find("input").GetAttribute("maxlength"), Is.EqualTo("200"));
+    }
+
     /// <summary>Leaving the box tells the page once, with what it holds, tidied; typing alone doesn't.</summary>
     [Test]
     public void LeavingTheBox_TellsThePage_WhatItHolds()

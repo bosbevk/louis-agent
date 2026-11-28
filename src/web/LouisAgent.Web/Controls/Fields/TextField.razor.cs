@@ -55,6 +55,10 @@ public partial class TextField
     [Parameter]
     public bool Required { get; set; }
 
+    /// <summary>The most letters the box takes; no limit for none.</summary>
+    [Parameter]
+    public int? MaxLength { get; set; }
+
     /// <summary>Why what the box holds was refused, under it; none for none.</summary>
     [Parameter]
     public string? Error { get; set; }

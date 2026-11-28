@@ -1,0 +1,22 @@
+@* One checked line: its mark, its text, why, and what follows under it. *@
+<div class="@Classes" data-part="@Part">
+    <CheckMark Met="Met" Words="@Words"/>
+    <div class="check-line-body">
+        @if (InCode)
+        {
+            <code class="check-line-text">@Text</code>
+        }
+        else
+        {
+            <span class="check-line-text">@Text</span>
+        }
+        @if (WhyLead is not null || Why is not null)
+        {
+            <span class="check-line-why">@if (WhyLead is not null)
+                {
+                    <span class="check-line-lead">@WhyLead</span>
+                }@WhyAfterLead</span>
+        }
+        @ChildContent
+    </div>
+</div>

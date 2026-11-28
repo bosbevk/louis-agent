@@ -1,3 +1,3 @@
-@* A mark: a tick or a cross, and the words a screen reader says, so it is never a colour alone. *@
-
-<span class="mark-dot @(Met ? "mark-met" : "mark-not-met")" aria-hidden="true">@(Met ? "✓" : "✗")</span><span class="visually-hidden">@Words</span>
+@* A mark: a tick or a cross with the evals' words for it, so it is never a colour alone. Drawn with the framework's
+   controls (ADR 0125). *@
+<CheckMark Met="Met" Words="@Words"/>

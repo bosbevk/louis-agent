@@ -28,4 +28,8 @@ public partial class ActionButton
     /// </summary>
     [Parameter]
     public string? Title { get; set; }
+
+    /// <summary>The page's name for this press, so a page or a test can find it; none for none.</summary>
+    [Parameter]
+    public string? Part { get; set; }
 }

@@ -11,7 +11,8 @@
     else
     {
         <input class="field-box" type="@InputType" placeholder="@Placeholder" autocomplete="@AutoComplete"
-               inputmode="@InputMode" value="@Value" readonly="@ReadOnly" required="@Required" @oninput="TypedAsync"
+               inputmode="@InputMode" maxlength="@MaxLength" value="@Value" readonly="@ReadOnly" required="@Required"
+               @oninput="TypedAsync"
                @onchange="LeftAsync"/>
     }
     @if (Hint is not null)

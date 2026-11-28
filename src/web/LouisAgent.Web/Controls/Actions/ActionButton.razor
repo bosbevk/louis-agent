@@ -1,6 +1,7 @@
 @* A button that does something, the theme's quiet button, its icon before its words, and what it does on a hover
    where its words are only a sign. *@
-<button class="header-button" type="button" title="@Title" aria-label="@Title" @onclick="OnClick" disabled="@Disabled">@if (Icon is not null)
+<button class="header-button" type="button" title="@Title" aria-label="@Title" data-part="@Part" @onclick="OnClick"
+        disabled="@Disabled">@if (Icon is not null)
     {
         <span class="ic i-@Icon" aria-hidden="true"></span>
     }@Text</button>

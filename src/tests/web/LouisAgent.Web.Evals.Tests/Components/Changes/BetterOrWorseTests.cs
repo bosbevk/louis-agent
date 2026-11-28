@@ -111,7 +111,7 @@ public class BetterOrWorseTests
         var page = host.Render<ConversationPage>(ctx, parameters => parameters.Add(p => p.Eval, Eval)
             .Add(p => p.Run, NowId).Add(p => p.Conversation, "guide-walk"), ".conversation-loading");
 
-        Assert.That(page.Find(".mark-line-lately").TextContent,
+        Assert.That(page.FindAll(".check-line.is-changed .muted").Last().TextContent,
             Does.Contain("You flipped this criterion in 1 of the last 2 runs."));
         Assert.That(page.Find("a.conversation-before").GetAttribute("href"),
             Is.EqualTo(EvalAddress.ConversationPageOf(Eval, BeforeId, "guide-walk")));

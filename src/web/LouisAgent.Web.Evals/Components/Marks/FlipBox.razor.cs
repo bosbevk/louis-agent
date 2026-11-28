@@ -16,7 +16,10 @@ namespace LouisAgent.Web.Evals.Components.Marks;
 /// <seealso href="https://www.nngroup.com/articles/confirmation-dialog/">NN/g: confirmation dialogs</seealso>
 public partial class FlipBox
 {
-    private string _note = "";
+    /// <summary>The most letters a note takes: one line.</summary>
+    private const int NoteLimit = 200;
+
+    private string? _note;
 
     /// <summary>Whether the flip makes the mark met, which names the question and the button.</summary>
     [Parameter, EditorRequired]
@@ -30,18 +33,21 @@ public partial class FlipBox
     [Parameter]
     public EventCallback OnClose { get; set; }
 
+    /// <summary>What the flip does, which names the button.</summary>
     private string FlipTo => EvalsWords.Words[ToMet ? EvalsPart.FlipToMet : EvalsPart.FlipToNotMet];
 
+    /// <summary>The box's question: what the flip does, asked.</summary>
+    private string FlipQuestion => $"{FlipTo}?";
+
+    /// <summary>What a flip counts for, under the note.</summary>
     private static string Counts => EvalsWords.Words[EvalsPart.FlipCounts];
 
+    /// <summary>The note's label, and its empty face.</summary>
     private static string NoteLabel => EvalsWords.Words[EvalsPart.FlipNoteLabel];
 
+    /// <summary>The button that closes the box, sending nothing.</summary>
     private static string DontFlip => EvalsWords.Words[EvalsPart.DontFlip];
 
-    /// <summary>The note's field's id, its own so a label points at it.</summary>
-    private string NoteId { get; } = "flip-note-" + Guid.NewGuid().ToString("N");
-
-    private void OnNote(ChangeEventArgs typed) => _note = typed.Value?.ToString() ?? "";
-
+    /// <summary>Hands up the note, tidied, or none when it was left empty.</summary>
     private Task FlipAsync() => OnFlip.InvokeAsync(string.IsNullOrWhiteSpace(_note) ? null : _note.Trim());
 }

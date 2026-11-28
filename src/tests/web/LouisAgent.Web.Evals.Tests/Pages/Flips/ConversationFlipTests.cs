@@ -25,8 +25,8 @@ public class ConversationFlipTests
         using var ctx = new BunitContext();
         var (page, _) = Render(ctx, Run());
 
-        Assert.That(page.FindAll(".mark-line-criterion .mark-flip"), Has.Count.EqualTo(2));
-        Assert.That(page.FindAll(".mark-line-fact .mark-flip"), Is.Empty);
+        Assert.That(page.FindAll("[data-part=mark-criterion] [data-part=mark-flip]"), Has.Count.EqualTo(2));
+        Assert.That(page.FindAll("[data-part=mark-fact] [data-part=mark-flip]"), Is.Empty);
     }
 
     /// <summary>
@@ -40,17 +40,17 @@ public class ConversationFlipTests
         var (page, host) = Render(ctx, Run());
         int reads = host.RunReads;
 
-        page.FindAll(".mark-flip")[1].Click();
-        var box = page.Find(".flip-box");
+        page.FindAll("[data-part=mark-flip]")[1].Click();
+        var box = page.Find("form.form-box");
         Assert.That(box.TextContent, Does.Contain("Flip to met?").And.Contain("Don't flip"));
-        page.Find(".flip-box input").Input("ShowPage lit the band; the judge read the words.");
-        page.Find(".flip-box-go").Click();
+        page.Find("form.form-box input").Input("ShowPage lit the band; the judge read the words.");
+        page.Find("form.form-box button[type=submit]").Click();
 
-        page.WaitForAssertion(() => Assert.That(page.FindAll(".mark-line-flipped"), Has.Count.EqualTo(1)));
+        page.WaitForAssertion(() => Assert.That(page.FindAll(".check-line.is-changed"), Has.Count.EqualTo(1)));
         Assert.That(host.Flips,
             Is.EqualTo(new[] { (HttpMethod.Put, (string?)"ShowPage lit the band; the judge read the words.") }));
         Assert.That(host.RunReads, Is.GreaterThan(reads));
-        Assert.That(page.FindAll(".flip-box"), Is.Empty);
+        Assert.That(page.FindAll("form.form-box"), Is.Empty);
     }
 
     /// <summary>A met criterion's box flips the other way, to not met.</summary>
@@ -60,9 +60,9 @@ public class ConversationFlipTests
         using var ctx = new BunitContext();
         var (page, _) = Render(ctx, Run());
 
-        page.FindAll(".mark-flip")[0].Click();
+        page.FindAll("[data-part=mark-flip]")[0].Click();
 
-        Assert.That(page.Find(".flip-box-go").TextContent, Does.Contain("Flip to not met"));
+        Assert.That(page.Find("form.form-box button[type=submit]").TextContent, Does.Contain("Flip to not met"));
     }
 
     /// <summary>"Don't flip" closes the box and sends nothing.</summary>
@@ -72,10 +72,10 @@ public class ConversationFlipTests
         using var ctx = new BunitContext();
         var (page, host) = Render(ctx, Run());
 
-        page.FindAll(".mark-flip")[1].Click();
-        page.Find(".flip-box-cancel").Click();
+        page.FindAll("[data-part=mark-flip]")[1].Click();
+        page.Find("[data-part=flip-cancel]").Click();
 
-        Assert.That(page.FindAll(".flip-box"), Is.Empty);
+        Assert.That(page.FindAll("form.form-box"), Is.Empty);
         Assert.That(host.Flips, Is.Empty);
     }
 
@@ -89,14 +89,14 @@ public class ConversationFlipTests
         using var ctx = new BunitContext();
         var (page, host) = Render(ctx, Flipped());
 
-        var mark = page.Find(".mark-line-flipped");
+        var mark = page.Find(".check-line.is-changed");
         Assert.That(mark.TextContent, Does.Contain("You flipped this to met.")
             .And.Contain("The judge said not met: \"The answer does not say the area is lit.\"")
             .And.Contain("Your note: The judge read the words."));
 
-        page.Find(".mark-undo").Click();
+        page.Find("[data-part=mark-undo]").Click();
 
-        page.WaitForAssertion(() => Assert.That(page.FindAll(".mark-line-flipped"), Is.Empty));
+        page.WaitForAssertion(() => Assert.That(page.FindAll(".check-line.is-changed"), Is.Empty));
         Assert.That(host.Flips.Single().Method, Is.EqualTo(HttpMethod.Delete));
     }
 
@@ -120,12 +120,12 @@ public class ConversationFlipTests
         var (page, host) = Render(ctx, Run());
         host.RefusesFlips = "The run is going.";
 
-        page.FindAll(".mark-flip")[1].Click();
-        page.Find(".flip-box-go").Click();
+        page.FindAll("[data-part=mark-flip]")[1].Click();
+        page.Find("form.form-box button[type=submit]").Click();
 
         page.WaitForAssertion(() =>
             Assert.That(page.Find(".conversation-refused").TextContent, Does.Contain("The run is going.")));
-        Assert.That(page.FindAll(".mark-line-flipped"), Is.Empty);
+        Assert.That(page.FindAll(".check-line.is-changed"), Is.Empty);
     }
 
     /// <summary>The page for the run's one conversation, once it has loaded, and its host.</summary>

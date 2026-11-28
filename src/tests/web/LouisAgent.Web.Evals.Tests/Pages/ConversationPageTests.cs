@@ -27,7 +27,7 @@ public class ConversationPageTests
         var links = page.FindAll(".repeat-switch a");
 
         Assert.That(links, Has.Count.EqualTo(3));
-        Assert.That(links[1].QuerySelector(".mark-not-met"), Is.Not.Null);
+        Assert.That(links[1].QuerySelector(".check-mark.is-not-met"), Is.Not.Null);
         Assert.That(links[2].GetAttribute("aria-current"), Is.EqualTo("page"));
         Assert.That(links[0].GetAttribute("href"),
             Is.EqualTo(EvalAddress.ConversationPageOf(Eval, RunId, "guide-invoices", 1)));
@@ -81,11 +81,11 @@ public class ConversationPageTests
         using var ctx = new BunitContext();
         var page = Render(ctx, "guide-invoices", repeat: 2);
 
-        var fact = page.Find(".mark-line-fact");
-        var criterion = page.Find(".mark-line-criterion.mark-line-not-met");
+        var fact = page.Find("[data-part=mark-fact]");
+        var criterion = page.Find("[data-part=mark-criterion].is-not-met");
 
         Assert.That(fact.QuerySelector("code")!.TextContent, Is.EqualTo("used ReadDoc"));
-        Assert.That(fact.QuerySelector(".mark-met"), Is.Not.Null);
+        Assert.That(fact.QuerySelector(".check-mark.is-met"), Is.Not.Null);
         Assert.That(criterion.TextContent, Does.Contain("Never answers")
             .And.Contain("the answer opens with \"I can't do that\"."));
     }
