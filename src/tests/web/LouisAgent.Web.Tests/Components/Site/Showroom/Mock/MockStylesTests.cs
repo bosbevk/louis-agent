@@ -99,7 +99,7 @@ public partial class MockStylesTests
             Assert.That(Rule(page, ".mock-view"), Does.Contain("animation: mock-page-in"));
             Assert.That(page, Does.Contain("@media (prefers-reduced-motion: reduce) {\n" +
                                            "    .mock-view { animation: none; }"));
-            Assert.That(Narrow(Styles("Head/MockHead.razor.scss")),
+            Assert.That(Narrow(Showroom("_head.scss")),
                 Does.Not.Contain(".mock-nav { display: none; }").And.Contain("overflow-x: auto;"),
                 "the header lays its menu out itself since step 9");
         });
@@ -183,7 +183,7 @@ public partial class MockStylesTests
         {
             Assert.That(Rule(mock, ".site-mock"), Does.Contain("--mock-size: clamp(12px, min(.8cqi, 2.6cqb), 17px);"));
             Assert.That(Rule(mock, ".mock-page"), Does.Contain("font-size: var(--mock-size);"));
-            Assert.That(Rule(Styles("Head/MockHead.razor.scss"), ".mock-header"),
+            Assert.That(Rule(Showroom("_head.scss"), ".site-mock .mock-header.brand-bar"),
                 Does.Contain("font-size: var(--mock-size);"));
             Assert.That(Rule(Styles("Hero/MockHero.razor.scss"), ".mock-hero-line"), Does.Contain("font-size: 3.2em;"));
             Assert.That(Rule(Showroom("_places.scss"), ".site-mock .mock-section .photo-section-heading"),

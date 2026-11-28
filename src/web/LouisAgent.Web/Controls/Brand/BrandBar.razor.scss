@@ -1,0 +1,7 @@
+/* A brand in a bar: its mark, its name over its tagline, and what follows it in a row that wraps. */
+.brand-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 1em 1.4em; }
+.brand-bar-mark { display: inline-flex; flex: none; width: 3em; height: 3em; }
+.brand-bar-mark ::deep svg { width: 100%; height: 100%; }
+.brand-bar-names { display: flex; flex-direction: column; gap: .45em; line-height: 1.1; }
+.brand-bar-name { font-size: 1.3em; font-weight: 600; }
+.brand-bar-tagline { font-size: .7em; letter-spacing: .2em; text-transform: uppercase; opacity: .8; }

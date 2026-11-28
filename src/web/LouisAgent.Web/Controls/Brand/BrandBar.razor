@@ -1,0 +1,15 @@
+@* A business's brand in a bar: its mark, its name over its tagline, and what follows it. *@
+<div class="brand-bar @Class">
+    @if (Mark is not null)
+    {
+        <span class="brand-bar-mark" aria-hidden="true">@Mark</span>
+    }
+    <span class="brand-bar-names">
+        <span class="brand-bar-name">@Name</span>
+        @if (Tagline is not null)
+        {
+            <span class="brand-bar-tagline">@Tagline</span>
+        }
+    </span>
+    @ChildContent
+</div>

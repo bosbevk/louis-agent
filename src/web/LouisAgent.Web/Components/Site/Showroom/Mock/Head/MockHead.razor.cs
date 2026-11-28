@@ -1,4 +1,5 @@
 using LouisAgent.Web.Components.Site.Showroom.Mock.Website;
+using LouisAgent.Web.Controls.Menu;
 using Microsoft.AspNetCore.Components;
 
 namespace LouisAgent.Web.Components.Site.Showroom.Mock.Head;
@@ -37,9 +38,6 @@ public partial class MockHead
     [Parameter]
     public EventCallback<string> Went { get; set; }
 
-    /// <summary>A menu word's classes: the page the website is on is marked.</summary>
-    private string NavClass(MockPage page) => page.Path == Current ? "mock-nav-item is-current" : "mock-nav-item";
-
-    /// <summary>The current page's menu word says so, for a screen reader.</summary>
-    private string? CurrentMark(MockPage page) => page.Path == Current ? "page" : null;
+    /// <summary>The menu's pages, as each lists itself.</summary>
+    private IEnumerable<PageEntry> Pages => Menu.Select(page => page.Entry);
 }

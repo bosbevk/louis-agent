@@ -166,7 +166,7 @@ public class WindowWordsTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(TextsOf(drawn, ".body-mark"), Is.EqualTo(TextsOf(website, ".mock-name")));
+            Assert.That(TextsOf(drawn, ".body-mark"), Is.EqualTo(TextsOf(website, ".mock-header .brand-bar-name")));
             Assert.That(TextsOf(drawn, ".body-line"), Is.EqualTo(TextsOf(website, ".mock-hero-line")));
             Assert.That(TextsOf(drawn, ".body-note"), Is.EqualTo(TextsOf(website, ".mock-hero-note")));
             Assert.That(TextsOf(drawn, ".body-menu span"), Is.EqualTo(TextsOf(website, ".site-mock .mock-nav button")));

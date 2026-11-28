@@ -80,8 +80,10 @@ public class ShowroomPagesTests
         {
             Assert.That(cut.Find(".demo-stage").ClassList, Does.Contain(accent));
             Assert.That(cut.Find(".site-mock .mock-address").TextContent, Is.EqualTo(address));
-            Assert.That(cut.Find(".site-mock .mock-header .mock-mark svg"), Is.Not.Null, "its sample brand's mark");
-            Assert.That(cut.Find(".site-mock .mock-tagline").TextContent, Is.Not.Empty, "its tagline");
+            Assert.That(cut.Find(".site-mock .mock-header .brand-bar-mark svg"), Is.Not.Null,
+                "its sample brand's mark");
+            Assert.That(cut.Find(".site-mock .mock-header .brand-bar-tagline").TextContent, Is.Not.Empty,
+                "its tagline");
             Assert.That(cut.FindAll(".stage-cues, #make-it-yours, .stage-offer"), Is.Empty,
                 "nothing beside the agent (FX194, Louis: \"the rest takes the shine away from the real AI\")");
             Assert.That(cut.FindAll("h1"), Has.Count.EqualTo(1));
