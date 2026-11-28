@@ -30,7 +30,7 @@ public sealed record Budget(
     IReadOnlyList<decimal> WarnAt,
     BudgetAction Action)
 {
-    /// <summary>Whether it limits each visitor's day, the limit a visitor sees as theirs; worked out, not sent.</summary>
+    /// <summary>Whether it limits each visitor's day, the limit they see as theirs; worked out, not sent.</summary>
     [JsonIgnore]
     public bool LimitsEachVisitorsDay => For == BudgetFor.EachVisitor && Scope == BudgetScope.Day;
 

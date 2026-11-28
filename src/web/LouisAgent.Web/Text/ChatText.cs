@@ -337,6 +337,16 @@ public sealed record ChatText
 
     public string AnswerMany { get; init; } = "answers";
 
+    /// <summary>A visitor's day at the talk's foot (F7.1): what they spent today, with no limit set.</summary>
+    public string TodayUse { get; init; } = "You've used {0} today";
+
+    /// <summary>A visitor's day at the talk's foot (F7.1): what they spent today, against their limit.</summary>
+    public string TodayUseOfLimit { get; init; } = "You've used {0} of your {1} today";
+
+    /// <summary>"You've used R0.42 of your R5.00 today" in this language, without the limit when none is set.</summary>
+    public string TodaysUse(string spent, string? limit) =>
+        limit is null ? string.Format(TodayUse, spent) : string.Format(TodayUseOfLimit, spent, limit);
+
     /// <summary>"tokens out, 37k cached" in this language, or "tokens out" when nothing came from the cache.</summary>
     public string TokensOut(string? cached) =>
         cached is null ? WorkTokensOut : string.Format(WorkTokensOutCached, cached);

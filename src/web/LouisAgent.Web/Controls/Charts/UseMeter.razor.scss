@@ -1,0 +1,6 @@
+@use "web/tools/surface";
+
+/* A meter: its words small and quiet, a thin rounded bar under them, filled in the accent to the share used. */
+.use-meter { display: grid; gap: 4px; font-size: 12px; color: var(--bs-secondary-color); }
+.use-meter-bar { height: 4px; overflow: hidden; border-radius: 999px; @include surface.tint(var(--web-overlay-rgb), .12); }
+.use-meter-fill { display: block; height: 100%; border-radius: 999px; @include surface.panel(var(--bs-primary)); }

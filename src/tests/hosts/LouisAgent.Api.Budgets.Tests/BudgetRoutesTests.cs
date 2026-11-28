@@ -31,7 +31,7 @@ public class BudgetRoutesTests
     private static readonly Budget VisitorDay =
         new("visitor-day", BudgetFor.EachVisitor, BudgetScope.Day, 0.50m, [0.8m], BudgetAction.Stop);
 
-    /// <summary>The API with the budgets, behind its key, its door open to the test agent, with a salt or not.</summary>
+    /// <summary>The API with the budgets, behind its key, its door open to the test agent, salted or not.</summary>
     private static WebApplication Host(string? salt = "a-secret") =>
         ApiTestHost.Build(ApiKey, adminKey: AdminKey, openDoor: new OpenDoorOptions([TestAgent.Name], 2, salt),
             services: (builder, host) => builder.AddLouisAgentBudgets(host),
