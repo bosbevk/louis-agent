@@ -3,7 +3,7 @@
 > **How-to.** Fix the errors you're most likely to meet, by the message you see. **Elsewhere:** every fix's symptom
 > and cause in the [fixes table](../fixes/README.md); the known limitations in the [TODO](../../../TODO.md#known-limitations).
 
-![Common errors, in four groups: keys and start-up, the model, skills and bash, prices and the web](diagrams/common-errors.svg)
+![Common errors, in five groups: keys and start-up, the model, skills and bash, prices and the web, the build](diagrams/common-errors.svg)
 
 Find the message you got in the left column. The settings files named here are your demo's, in
 `demos/{demo}/config/`.
@@ -21,6 +21,7 @@ Find the message you got in the left column. The settings files named here are y
 | "[WARN] No price table" | There is no price table, so costs are recorded as unknown | Set `PRICES_FILE` to price them |
 | "…'s robots.txt disallows reading …", "…'s robots.txt couldn't be read …" or "… says no to AI readers …" | The site or the page said no to automated readers, or its `robots.txt` was down. Every fetch and browser visit obeys that ([ADR 0068](../adr/0068-every-fetch-obeys-robots-txt.md)) | Nothing to fix: that page isn't read. A replay that ends in "couldn't be read" is an old recording with no `robots.txt` in it |
 | "Model '…' isn't pulled into Ollama" from the usage probe, or a 404 from Ollama | Ollama doesn't have that model | `docker exec louis_ollama ollama pull <model>` |
+| Razor errors, such as RZ1021, in `.razor` files your change didn't touch | The code is fine. The compiler servers that `dotnet build` leaves running in the background are holding an old state. Why they go stale isn't known | Run `dotnet build-server shutdown`, then build again. It stops the MSBuild, Razor and C# compiler servers, and `--razor` stops only Razor's ([dotnet build-server](https://learn.microsoft.com/dotnet/core/tools/dotnet-build-server)) |
 
 ## The thinking error when you test by hand
 
