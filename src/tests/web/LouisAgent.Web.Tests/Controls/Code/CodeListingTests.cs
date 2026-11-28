@@ -1,5 +1,5 @@
-using LouisAgent.Web.Components.Widget.Door;
 using LouisAgent.Web.Controls.Code;
+using LouisAgent.Web.Controls.Widget.Door;
 using LouisAgent.Web.Scripts;
 using LouisAgent.Web.Text;
 using Microsoft.Extensions.DependencyInjection;

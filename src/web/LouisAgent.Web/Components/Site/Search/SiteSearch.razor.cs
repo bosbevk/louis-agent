@@ -1,7 +1,7 @@
 using LouisAgent.Api.Contracts.Site;
 using LouisAgent.Web.Api;
-using LouisAgent.Web.Components.Widget.Door;
 using LouisAgent.Web.Controls.Search;
+using LouisAgent.Web.Controls.Widget.Door;
 using LouisAgent.Web.Scripts;
 using LouisAgent.Web.Text;
 using Microsoft.AspNetCore.Components;

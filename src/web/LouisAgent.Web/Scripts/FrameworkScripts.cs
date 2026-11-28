@@ -49,7 +49,7 @@ public static class FrameworkScripts
     public const string ShowroomStart = $"{Content}Components/Site/Showroom/Start/ShowroomStart.razor.js";
 
     /// <summary>The page the visitor is reading, for the guide in a site's corner (F115).</summary>
-    public const string Widget = $"{Content}Components/Widget/ChatWidget.razor.js";
+    public const string Widget = $"{Content}Controls/Widget/ChatWidget.razor.js";
 
     /// <summary>
     /// A button's keys, Ctrl or Cmd with a letter, from anywhere on the page (F164.2): the agent's Ctrl+I, the
@@ -58,10 +58,10 @@ public static class FrameworkScripts
     public const string Shortcut = $"{Content}js/shortcut.js";
 
     /// <summary>The room the agent's bar takes at the page's foot, told to the page (F134.3).</summary>
-    public const string Bar = $"{Content}Components/Widget/Bar/AgentBar.razor.js";
+    public const string Bar = $"{Content}Controls/Widget/Bar/AgentBar.razor.js";
 
     /// <summary>The agent's caption standing beside the place it lit, on a wide screen (F134.4).</summary>
-    public const string Caption = $"{Content}Components/Widget/Bar/Caption/AgentCaption.razor.js";
+    public const string Caption = $"{Content}Controls/Widget/Bar/Caption/AgentCaption.razor.js";
 
     /// <summary>
     /// The agent's caption growing in from where it comes from, and fading before it goes (F154). Its caption already
@@ -70,7 +70,7 @@ public static class FrameworkScripts
     public const string CaptionMotion = $"{Content}js/caption-motion.js";
 
     /// <summary>A piece the visitor selects for the guide, ringed on the page (F127.7).</summary>
-    public const string PieceWatch = $"{Content}Components/Widget/Pieces/PieceWatch.razor.js";
+    public const string PieceWatch = $"{Content}Controls/Widget/Pieces/PieceWatch.razor.js";
 
     /// <summary>A turn's code blocks, highlighted on the site's highlight.js.</summary>
     public const string TurnView = $"{Content}Controls/Turns/TurnView.razor.js";

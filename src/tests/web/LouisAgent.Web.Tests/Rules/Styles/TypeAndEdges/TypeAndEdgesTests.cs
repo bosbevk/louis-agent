@@ -53,8 +53,8 @@ public class TypeAndEdgesTests
     [TestCase("src/web/LouisAgent.Web/Controls/Code/CodeListing.razor.scss", ".code-listing pre {", "block")]
     [TestCase("src/web/LouisAgent.Web.Docs/Contents/PageTurn.razor.scss", ".page-turn a {", "block")]
     [TestCase("src/web/LouisAgent.Web/Styles/web/layout/_panels.scss", ".search-dialog {", "window")]
-    [TestCase("src/web/LouisAgent.Web/Components/Widget/ChatWidget.razor.scss", ".widget-panel {", "window")]
-    [TestCase("src/web/LouisAgent.Web/Components/Widget/ChatWidget.razor.scss", "    .widget-panel {", "window")]
+    [TestCase("src/web/LouisAgent.Web/Controls/Widget/ChatWidget.razor.scss", ".widget-panel {", "window")]
+    [TestCase("src/web/LouisAgent.Web/Controls/Widget/ChatWidget.razor.scss", "    .widget-panel {", "window")]
     [TestCase("src/web/LouisAgent.Web.Docs/Links/DocLink.razor.scss", ".doc-link {", "pill")]
     [TestCase("src/web/LouisAgent.Web/Controls/Code/CodeListing.razor.scss", ".code-ask {", "pill")]
     public void ACorner_ReadsItsName(string sheet, string opening, string corner)

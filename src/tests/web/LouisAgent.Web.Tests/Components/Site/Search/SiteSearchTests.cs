@@ -3,7 +3,7 @@ using System.Net.Http.Json;
 using LouisAgent.Api.Contracts.Site;
 using LouisAgent.Web.Api;
 using LouisAgent.Web.Components.Site.Search;
-using LouisAgent.Web.Components.Widget.Door;
+using LouisAgent.Web.Controls.Widget.Door;
 using LouisAgent.Web.Scripts;
 using LouisAgent.Web.Storage;
 using LouisAgent.Web.Text;

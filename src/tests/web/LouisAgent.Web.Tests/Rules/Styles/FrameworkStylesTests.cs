@@ -103,7 +103,7 @@ public partial class FrameworkStylesTests
     {
         string rules = string.Concat(Rules().Select(File.ReadAllText)).ReplaceLineEndings("\n");
         string script = File.ReadAllText(Path.Combine(TestPaths.RepoRoot,
-            "src/web/LouisAgent.Web/Components/Widget/ChatWidget.razor.js"));
+            "src/web/LouisAgent.Web/Controls/Widget/ChatWidget.razor.js"));
 
         Assert.Multiple(() =>
         {

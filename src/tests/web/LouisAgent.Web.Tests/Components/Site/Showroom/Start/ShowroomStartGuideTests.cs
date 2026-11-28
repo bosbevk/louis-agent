@@ -2,8 +2,8 @@ using LouisAgent.Diagrams.Icons;
 using LouisAgent.Web.Components.Site.Addresses;
 using LouisAgent.Web.Components.Site.Showroom;
 using LouisAgent.Web.Components.Site.Showroom.Start;
-using LouisAgent.Web.Components.Widget;
 using LouisAgent.Web.Controls.Tiles;
+using LouisAgent.Web.Controls.Widget;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -67,7 +67,7 @@ public class ShowroomStartGuideTests
             .Add(shown => shown.Featured, "/bakery-demo")
             .Add(shown => shown.Title, "Watch the agents at work."));
         string script = File.ReadAllText(Path.Combine(TestPaths.RepoRoot,
-            "src/web/LouisAgent.Web/Components/Widget/ChatWidget.razor.js"));
+            "src/web/LouisAgent.Web/Controls/Widget/ChatWidget.razor.js"));
 
         string? controls = start.Find("button#florist-demo").GetAttribute("aria-controls");
 

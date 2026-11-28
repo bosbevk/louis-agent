@@ -1,5 +1,5 @@
-using LouisAgent.Web.Components.Widget.Door;
 using LouisAgent.Web.Controls.Actions;
+using LouisAgent.Web.Controls.Widget.Door;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 

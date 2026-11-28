@@ -6,7 +6,7 @@ using LouisAgent.Site.Components.Showroom;
 using LouisAgent.Site.Layout;
 using LouisAgent.Web.Components.Areas;
 using LouisAgent.Web.Components.Areas.Focuses;
-using LouisAgent.Web.Components.Widget.Bar.Opening;
+using LouisAgent.Web.Controls.Widget.Bar.Opening;
 using LouisAgent.Web.Places;
 using LouisAgent.Web.Themes.Flat;
 using LouisAgent.Web.Themes.Glass;

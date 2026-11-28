@@ -1,5 +1,5 @@
 using LouisAgent.Web.Components.Site.Actions;
-using LouisAgent.Web.Components.Widget.Door;
+using LouisAgent.Web.Controls.Widget.Door;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace LouisAgent.Web.Tests.Components.Site.Actions;

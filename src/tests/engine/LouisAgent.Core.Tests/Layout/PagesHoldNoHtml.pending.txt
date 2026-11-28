@@ -57,13 +57,3 @@ src/web/LouisAgent.Web/Components/Site/Showroom/Stage/DemoStage.razor
 src/web/LouisAgent.Web/Components/Site/Showroom/Start/ShowroomStart.razor
 src/web/LouisAgent.Web/Components/Site/SiteShell.razor
 src/web/LouisAgent.Web/Components/Site/Turns/LiveTurn.razor
-src/web/LouisAgent.Web/Components/Widget/Bar/AgentBar.razor
-src/web/LouisAgent.Web/Components/Widget/Bar/Caption/AgentCaption.razor
-src/web/LouisAgent.Web/Components/Widget/Bar/Chips/BarChips.razor
-src/web/LouisAgent.Web/Components/Widget/Bar/Talk/AgentTalk.razor
-src/web/LouisAgent.Web/Components/Widget/ChatWidget.razor
-src/web/LouisAgent.Web/Components/Widget/Door/GuideButton.razor
-src/web/LouisAgent.Web/Components/Widget/Door/OpenAgentButton.razor
-src/web/LouisAgent.Web/Components/Widget/Orb/Orb.razor
-src/web/LouisAgent.Web/Components/Widget/Orb/States/MarkStates.razor
-src/web/LouisAgent.Web/Components/Widget/WindowButtons.razor

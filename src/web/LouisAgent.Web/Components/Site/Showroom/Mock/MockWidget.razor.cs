@@ -1,4 +1,4 @@
-using LouisAgent.Web.Components.Widget;
+using LouisAgent.Web.Controls.Widget;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 
