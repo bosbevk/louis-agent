@@ -1,5 +1,5 @@
 using LouisAgent.Web.Chats;
-using LouisAgent.Web.Components.Recorded;
+using LouisAgent.Web.Controls.Recorded;
 using LouisAgent.Web.Components.Site.Showroom;
 using LouisAgent.Web.Components.Site.Showroom.Mock;
 using LouisAgent.Web.Components.Widget.Bar;

@@ -73,7 +73,7 @@ public static class FrameworkScripts
     public const string PieceWatch = $"{Content}Components/Widget/Pieces/PieceWatch.razor.js";
 
     /// <summary>A turn's code blocks, highlighted on the site's highlight.js.</summary>
-    public const string TurnView = $"{Content}Components/TurnView.razor.js";
+    public const string TurnView = $"{Content}Controls/Turns/TurnView.razor.js";
 
     /// <summary>What the browser remembers for the person: the place, the language, motion.</summary>
     public const string Preferences = $"{Content}js/preferences.js";

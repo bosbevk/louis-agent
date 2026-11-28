@@ -1,13 +1,13 @@
 using System.Net;
 using LouisAgent.Web.Chats;
-using LouisAgent.Web.Components.Recorded;
+using LouisAgent.Web.Controls.Recorded;
 using LouisAgent.Web.Testing;
 using LouisAgent.Web.Text;
 using LouisAgent.Web.Usage;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace LouisAgent.Web.Tests.Components.Recorded;
+namespace LouisAgent.Web.Tests.Controls.Recorded;
 
 /// <summary>
 /// A recorded session plays in the chat's own view (F120): the site hands over the recording's address and the

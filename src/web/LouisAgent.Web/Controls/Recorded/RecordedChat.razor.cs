@@ -6,7 +6,7 @@ using LouisAgent.Web.Usage;
 using Microsoft.AspNetCore.Components;
 using ChatModel = LouisAgent.Web.Chats.Chat;
 
-namespace LouisAgent.Web.Components.Recorded;
+namespace LouisAgent.Web.Controls.Recorded;
 
 /// <summary>
 /// Plays a recorded session in the chat's own view (F120): a site hands over its turns, each a question and where its
@@ -135,7 +135,9 @@ public partial class RecordedChat : IDisposable
     /// <summary>Done at once while the play is not held; else once it is let go.</summary>
     private Task WhileHeld() => _held?.Task ?? Task.CompletedTask;
 
-    /// <summary>Started when asked, the first question waits in the window, so the visitor sees what is to come.</summary>
+    /// <summary>
+    /// Started when asked, the first question waits in the window, so the visitor sees what is to come.
+    /// </summary>
     protected override void OnInitialized()
     {
         if (Start != RecordedStart.WhenAsked || Turns.Count == 0) return;
@@ -148,7 +150,9 @@ public partial class RecordedChat : IDisposable
         if (firstRender && Start == RecordedStart.OnItsOwn) await PlayFromStartAsync();
     }
 
-    /// <summary>The turn the play stopped after, by its number from one; none while it plays, waits or is over.</summary>
+    /// <summary>
+    /// The turn the play stopped after, by its number from one; none while it plays, waits or is over.
+    /// </summary>
     private int _stoppedAfter;
 
     /// <summary>Whether the talk waits to be asked to play: it starts when asked, and hasn't played yet.</summary>

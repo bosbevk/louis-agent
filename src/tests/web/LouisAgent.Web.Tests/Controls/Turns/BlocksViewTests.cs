@@ -1,9 +1,9 @@
 using LouisAgent.Web.Chats;
-using LouisAgent.Web.Components;
+using LouisAgent.Web.Controls.Turns;
 using LouisAgent.Web.Text;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace LouisAgent.Web.Tests.Components;
+namespace LouisAgent.Web.Tests.Controls.Turns;
 
 /// <summary>
 /// The blocks of an answer (thinking, text, tool calls, a delegation card for an AskAgent call), rendered from
@@ -23,7 +23,7 @@ public class BlocksViewTests
         var cut = ctx.Render<BlocksView>(p => p.Add(x => x.Blocks, cook.Blocks));
 
         Assert.That(cut.FindAll("details.tool"), Has.Count.EqualTo(cook.Blocks.Count(b => b.Kind == BlockKind.Tool)));
-        Snapshots.Match("Components/BlocksView.html", cut.Markup);
+        Snapshots.Match("Controls/Turns/BlocksView.html", cut.Markup);
     }
 
     /// <summary>

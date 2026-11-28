@@ -15,6 +15,14 @@ namespace LouisAgent.Web.Testing;
 /// </summary>
 public static partial class Snapshots
 {
+    /// <summary>What a mismatch tells the reader to do, when the change was meant.</summary>
+    private const string RewriteAdvice =
+        "If that is intended, rerun with LOUIS_UPDATE_GOLDEN=1 and review the diff.";
+
+    /// <summary>
+    /// The markup with what changes from one render to the next taken out, so two renders of the same component
+    /// read the same.
+    /// </summary>
     public static string Normalise(string markup)
     {
         string text = markup.ReplaceLineEndings("\n");
@@ -24,11 +32,15 @@ public static partial class Snapshots
         text = EventHandlers().Replace(text, "$1=\"N\"");
         text = ScopeAttributes().Replace(text, "b-SCOPE");
         text = LineBreaksAtTags().Replace(text, "");
-        return text.TrimEnd() + "\n";
+        return $"{text.TrimEnd()}\n";
     }
 
+    /// <summary>
+    /// Holds the markup to its golden file, or writes the file when asked; a mismatch leaves what was rendered to
+    /// compare.
+    /// </summary>
     /// <param name="file">
-    /// The golden's path in the running test project, beside its test (<c>Components/TurnView.html</c>).
+    /// The golden's path in the running test project, beside its test (<c>Controls/Turns/TurnView.html</c>).
     /// </param>
     public static void Match(string file, string markup)
     {
@@ -48,9 +60,13 @@ public static partial class Snapshots
         Directory.CreateDirectory(Path.GetDirectoryName(rendered)!);
         File.WriteAllText(rendered, actual);
         Assert.That(actual, Is.EqualTo(File.ReadAllText(path).ReplaceLineEndings("\n")),
-            $"{file}: the component's markup changed. If that is intended, rerun with LOUIS_UPDATE_GOLDEN=1 and review the diff.");
+            $"{file}: the component's markup changed. {RewriteAdvice}");
     }
 
+    /// <summary>
+    /// An SVG's own ids carry a fresh number on every render. Matches the <c>clip-1a2b3c4d-</c> of
+    /// <c>clip-1a2b3c4d-0</c>, not <c>clip-path</c>.
+    /// </summary>
     [GeneratedRegex(@"\b([a-z]+)-[0-9a-f]{8}-")]
     private static partial Regex InstanceIds();
 
@@ -58,6 +74,10 @@ public static partial class Snapshots
     [GeneratedRegex(@"blazor:elementReference=""[0-9a-f-]+""")]
     private static partial Regex ElementReferences();
 
+    /// <summary>
+    /// The seconds a thinking block took, which a slower machine changes. Matches <c>Thought for 12s</c>, not
+    /// <c>Thought for a moment</c>.
+    /// </summary>
     [GeneratedRegex(@"(Thought for |Gedink vir )\d+s")]
     private static partial Regex ThoughtFor();
 

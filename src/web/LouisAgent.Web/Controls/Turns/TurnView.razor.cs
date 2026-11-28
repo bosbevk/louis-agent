@@ -4,7 +4,7 @@ using LouisAgent.Web.Usage;
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
 
-namespace LouisAgent.Web.Components;
+namespace LouisAgent.Web.Controls.Turns;
 
 /// <summary>One turn as the chat shows it: the message, the answer and their actions.</summary>
 public partial class TurnView : IAsyncDisposable

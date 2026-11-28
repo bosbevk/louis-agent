@@ -1,10 +1,10 @@
 using LouisAgent.Web.Scripts;
 using LouisAgent.Web.Chats;
-using LouisAgent.Web.Components;
+using LouisAgent.Web.Controls.Turns;
 using LouisAgent.Web.Text;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace LouisAgent.Web.Tests.Components;
+namespace LouisAgent.Web.Tests.Controls.Turns;
 
 /// <summary>
 /// One turn as the chat shows it, rendered with bUnit from the recorded turn and pinned to a golden file. The
@@ -29,7 +29,7 @@ public class TurnViewTests
             Is.EqualTo(new[] { "import", "highlightBlocks" }));
         Assert.That(ctx.JSInterop.Invocations.Single(i => i.Identifier == "import").Arguments[0],
             Is.EqualTo(FrameworkScripts.TurnView));
-        Snapshots.Match("Components/TurnView.html", cut.Markup);
+        Snapshots.Match("Controls/Turns/TurnView.html", cut.Markup);
     }
 
     /// <summary>

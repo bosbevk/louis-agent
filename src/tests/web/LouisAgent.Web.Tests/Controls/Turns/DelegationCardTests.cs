@@ -1,9 +1,9 @@
 using LouisAgent.Web.Chats;
-using LouisAgent.Web.Components;
+using LouisAgent.Web.Controls.Turns;
 using LouisAgent.Web.Text;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace LouisAgent.Web.Tests.Components;
+namespace LouisAgent.Web.Tests.Controls.Turns;
 
 /// <summary>
 /// The delegation card: the cook's card from the recorded turn, done, pinned to a golden file; and the states a card
@@ -31,7 +31,7 @@ public class DelegationCardTests
         Assert.That(cut.Find("details.delegation").ClassList, Does.Contain("done"));
         Assert.That(cut.Find(".delegation-agent strong").TextContent, Is.EqualTo(SessionStreamFixture.CookAddress),
             "the role, as the user thinks of it");
-        Snapshots.Match("Components/DelegationCard.html", cut.Markup);
+        Snapshots.Match("Controls/Turns/DelegationCard.html", cut.Markup);
     }
 
     /// <summary>
@@ -52,7 +52,7 @@ public class DelegationCardTests
         Assert.That(cut.Find("details.delegation").ClassList, Does.Contain("done"));
         Assert.That(cut.Find(".delegation-agent strong").TextContent, Is.EqualTo("seemeeu-guesthouse"),
             "the address, as the guide asked it");
-        Snapshots.Match("Components/DelegationCard.ask.html", cut.Markup);
+        Snapshots.Match("Controls/Turns/DelegationCard.ask.html", cut.Markup);
     }
 
     /// <summary>A running card is open and says it's working.</summary>

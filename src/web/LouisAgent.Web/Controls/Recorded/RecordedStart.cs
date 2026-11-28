@@ -1,4 +1,4 @@
-namespace LouisAgent.Web.Components.Recorded;
+namespace LouisAgent.Web.Controls.Recorded;
 
 /// <summary>
 /// When a recorded chat starts playing (F160): as soon as it is on the page, or only once someone asks, the visitor's

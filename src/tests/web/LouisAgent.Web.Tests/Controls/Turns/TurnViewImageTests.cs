@@ -1,10 +1,10 @@
 using LouisAgent.Web.Chats;
-using LouisAgent.Web.Components;
+using LouisAgent.Web.Controls.Turns;
 using LouisAgent.Web.Text;
 using static LouisAgent.Web.Tests.StreamEvents;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace LouisAgent.Web.Tests.Components;
+namespace LouisAgent.Web.Tests.Controls.Turns;
 
 /// <summary>
 /// A turn whose cook read a recipe page with an image, and whose answer shows it (the parent's text and the delegation

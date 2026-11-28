@@ -1,4 +1,4 @@
-namespace LouisAgent.Web.Components.Recorded;
+namespace LouisAgent.Web.Controls.Recorded;
 
 /// <summary>
 /// One turn of a recorded conversation (F128.2): what the visitor asked, and where the stream that answered it is.

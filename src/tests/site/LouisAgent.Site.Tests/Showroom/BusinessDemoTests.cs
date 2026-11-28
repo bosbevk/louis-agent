@@ -5,7 +5,7 @@ using LouisAgent.Web.Api;
 using LouisAgent.Web.Chats;
 using LouisAgent.Web.Components.Widget.Bar;
 using LouisAgent.Web.Components.Widget.Door;
-using LouisAgent.Web.Components.Recorded;
+using LouisAgent.Web.Controls.Recorded;
 using LouisAgent.Web.Components.Site.Showroom.Mock;
 using LouisAgent.Web.Controls.Tiles;
 using LouisAgent.Web.Storage;

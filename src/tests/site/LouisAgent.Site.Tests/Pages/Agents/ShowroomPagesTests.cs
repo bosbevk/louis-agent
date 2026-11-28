@@ -2,7 +2,7 @@ using LouisAgent.Site.Components.Showroom;
 using LouisAgent.Site.Layout;
 using LouisAgent.Site.Pages.Agents;
 using LouisAgent.Site.Pages.Agents.Showroom;
-using LouisAgent.Web.Components.Recorded;
+using LouisAgent.Web.Controls.Recorded;
 using LouisAgent.Web.Components.Site.Meta;
 using LouisAgent.Web.Storage;
 using LouisAgent.Web.Text;

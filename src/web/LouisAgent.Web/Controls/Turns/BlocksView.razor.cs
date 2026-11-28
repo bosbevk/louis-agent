@@ -2,7 +2,7 @@ using LouisAgent.Web.Chats;
 using LouisAgent.Web.Usage;
 using Microsoft.AspNetCore.Components;
 
-namespace LouisAgent.Web.Components;
+namespace LouisAgent.Web.Controls.Turns;
 
 /// <summary>The blocks of an answer: thinking, text, tool calls, and a card for each delegation.</summary>
 public partial class BlocksView
@@ -29,10 +29,15 @@ public partial class BlocksView
     [Parameter]
     public string? Answer { get; set; }
 
-    /// <summary>What a click on an offered card does with its label: the chat sends it as the visitor's message.</summary>
+    /// <summary>
+    /// What a click on an offered card does with its label: the chat sends it as the visitor's message.
+    /// </summary>
     [Parameter]
     public EventCallback<string> Chosen { get; set; }
 
+    /// <summary>
+    /// How long the agent thought, at least a second, once it is done; until then, that it is thinking.
+    /// </summary>
     private string ThinkingLabel(Block block) => block.ThinkingSeconds is { } seconds
         ? string.Format(Text.ThoughtFor, Math.Max(1, Math.Round(seconds)))
         : Text.Thinking;

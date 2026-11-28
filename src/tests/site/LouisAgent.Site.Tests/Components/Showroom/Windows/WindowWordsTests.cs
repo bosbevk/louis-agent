@@ -4,7 +4,7 @@ using LouisAgent.Site.Components.Showroom;
 using LouisAgent.Site.Components.Showroom.Windows;
 using LouisAgent.Site.Pages.Agents.Showroom;
 using LouisAgent.Site.Tests.Pages;
-using LouisAgent.Web.Components.Recorded;
+using LouisAgent.Web.Controls.Recorded;
 using Microsoft.AspNetCore.Components;
 
 namespace LouisAgent.Site.Tests.Components.Showroom.Windows;

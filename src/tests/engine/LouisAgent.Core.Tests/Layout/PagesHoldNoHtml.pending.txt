@@ -61,9 +61,6 @@ src/web/LouisAgent.Web.Evals/Components/Runs/RunRows.razor
 src/web/LouisAgent.Web.Evals/Pages/ConversationPage.razor
 src/web/LouisAgent.Web.Evals/Pages/EvalsPage.razor
 src/web/LouisAgent.Web.Evals/Pages/RunPage.razor
-src/web/LouisAgent.Web/Components/BlocksView.razor
-src/web/LouisAgent.Web/Components/DelegationCard.razor
-src/web/LouisAgent.Web/Components/Recorded/RecordedChat.razor
 src/web/LouisAgent.Web/Components/Site/Actions/AskButton.razor
 src/web/LouisAgent.Web/Components/Site/Docs/DocsColumns.razor
 src/web/LouisAgent.Web/Components/Site/Guide/ThemeGuide.razor
@@ -100,7 +97,6 @@ src/web/LouisAgent.Web/Components/Staging/Windows/FramedWindow.razor
 src/web/LouisAgent.Web/Components/Staging/Windows/PlainBody.razor
 src/web/LouisAgent.Web/Components/Staging/Windows/SiteBody.razor
 src/web/LouisAgent.Web/Components/Staging/Windows/WorkBody.razor
-src/web/LouisAgent.Web/Components/TurnView.razor
 src/web/LouisAgent.Web/Components/Widget/Bar/AgentBar.razor
 src/web/LouisAgent.Web/Components/Widget/Bar/Caption/AgentCaption.razor
 src/web/LouisAgent.Web/Components/Widget/Bar/Chips/BarChips.razor
