@@ -18,4 +18,3 @@ src/site/LouisAgent.Site/Pages/Agents/Showroom/RestaurantDemoPage.razor
 src/web/LouisAgent.Web/Components/Site/Showroom/Mock/Live/MockLiveChat.razor
 src/web/LouisAgent.Web/Components/Site/Showroom/Mock/MockWidget.razor
 src/web/LouisAgent.Web/Components/Site/Showroom/Mock/SiteMock.razor
-src/web/LouisAgent.Web/Components/Site/Showroom/Mock/Website/MockPage.razor

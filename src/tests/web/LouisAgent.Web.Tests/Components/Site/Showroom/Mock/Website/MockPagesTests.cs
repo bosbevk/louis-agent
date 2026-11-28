@@ -125,7 +125,7 @@ public class MockPagesTests
         {
             Assert.That(home.FindAll(".mock-hero"), Has.Count.EqualTo(1));
             Assert.That(rooms.FindAll(".mock-hero"), Is.Empty);
-            Assert.That(rooms.Find(".mock-view[data-page='/rooms'] h2.mock-page-heading").TextContent,
+            Assert.That(rooms.Find(".mock-view[data-page='/rooms'] h2.page-view-heading").TextContent,
                 Is.EqualTo("Rooms"));
         });
     }
@@ -184,7 +184,7 @@ public class MockPagesTests
         using var ctx = new BunitContext();
         var cut = Mock(ctx, "/stay/rules");
 
-        var back = cut.Find(".mock-view[data-page='/stay/rules'] button.mock-back");
+        var back = cut.Find(".mock-view[data-page='/stay/rules'] button[data-part=page-back]");
         string label = back.TextContent;
         back.Click();
 

@@ -1,0 +1,9 @@
+@* A page within a page: hidden while another shows, its heading under a way back, then its words. *@
+<div class="page-view @Class" data-page="@Path" hidden="@Hidden">
+    @Back
+    @if (Heading is not null)
+    {
+        <h2 class="page-view-heading">@Heading</h2>
+    }
+    @ChildContent
+</div>

@@ -92,13 +92,13 @@ public partial class MockStylesTests
     [Test]
     public void APage_FadesIn_AndANarrowMockKeepsItsMenu()
     {
-        string page = Styles("Website/MockPage.razor.scss");
+        string page = Showroom("_pages.scss");
 
         Assert.Multiple(() =>
         {
-            Assert.That(Rule(page, ".mock-view"), Does.Contain("animation: mock-page-in"));
+            Assert.That(Rule(page, ".site-mock .mock-view.page-view"), Does.Contain("animation: mock-page-in"));
             Assert.That(page, Does.Contain("@media (prefers-reduced-motion: reduce) {\n" +
-                                           "    .mock-view { animation: none; }"));
+                                           "    .site-mock .mock-view.page-view { animation: none; }"));
             Assert.That(Narrow(Showroom("_head.scss")),
                 Does.Not.Contain(".mock-nav { display: none; }").And.Contain("overflow-x: auto;"),
                 "the header lays its menu out itself since step 9");
@@ -113,7 +113,7 @@ public partial class MockStylesTests
     public void APageChange_LoadsLikeABrowser()
     {
         string mock = Styles("SiteMock.razor.scss");
-        string page = Styles("Website/MockPage.razor.scss");
+        string page = Showroom("_pages.scss");
 
         Assert.Multiple(() =>
         {

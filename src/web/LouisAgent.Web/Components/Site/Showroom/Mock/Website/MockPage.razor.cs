@@ -57,6 +57,12 @@ public partial class MockPage : IDisposable
     /// <summary>The parent's word in the menu, for the way back.</summary>
     private string ParentLabel => Mock?.LabelOf(Parent) ?? Parent ?? "";
 
+    /// <summary>The way back's words: an arrow, and the parent's word in the menu.</summary>
+    private string BackWords => $"← {ParentLabel}";
+
+    /// <summary>The page's heading; none on home, which the mock's hero opens instead.</summary>
+    private string? Heading => IsHome ? null : Label;
+
     /// <summary>Tells the mock the page is there, in the order the site wrote it.</summary>
     protected override void OnInitialized() => Mock?.Register(this);
 

@@ -166,7 +166,7 @@ public class SiteMockTests
             Assert.That(page.Children.Select(child => child.ClassName),
                 Is.EqualTo(new[]
                 {
-                    "photo-hero mock-hero", "fact-list mock-facts", "mock-view", "brand-bar mock-foot"
+                    "photo-hero mock-hero", "fact-list mock-facts", "page-view mock-view", "brand-bar mock-foot"
                 }));
             Assert.That(page.QuerySelector(".mock-view .bread"), Is.Not.Null);
             Assert.That(page.QuerySelector(".mock-hero .photo-hero-action")!.TextContent, Is.EqualTo("Order bread"));
