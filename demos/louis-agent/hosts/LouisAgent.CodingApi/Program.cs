@@ -1,4 +1,5 @@
 using LouisAgent.Api.Config;
+using LouisAgent.Api.Budgets;
 using LouisAgent.Api.Evals;
 using LouisAgent.Core.Web;
 using LouisAgent.Core.Anthropic;
@@ -24,6 +25,8 @@ builder.AddLouisAgentAccounts(AccountsOptions.FromEnvironment());
 // start-up, run one at a time in the background, the judge on the host's provider and its ledger.
 var evals = EvalsOptions.FromEnvironment();
 builder.AddLouisAgentEvals(host, EvalsStartup.JudgeClient(host, services.ClientFactory(), evals), evals);
+// The budgets (F7.1), as the sites' hosts take them: what the agents may spend, kept where the chats are.
+builder.AddLouisAgentBudgets(host);
 var app = builder.Build();
 
 // The accounts first (the tenant from the host, who the cookie says), then the key check, which takes a signed-in
@@ -45,7 +48,8 @@ app.MapLouisAgentSite(typeof(LouisAgent.CodeReview.App).Assembly, services =>
 app.MapLouisAgentAccounts();
 app.MapLouisAgentApi(host);
 
-// The evals' routes, on the API's group, the admin's alone; the code-review admin shows their runs.
+// The evals' and the budgets' routes, on the API's group, the admin's alone; the code-review admin shows their runs
+// and the budgets.
 string? adminKey = AdminOptions.FromEnvironment().AdminKey;
-app.MapLouisAgentHostGroup().MapLouisAgentEvals(adminKey);
+app.MapLouisAgentHostGroup().MapLouisAgentEvals(adminKey).MapLouisAgentBudgets(adminKey);
 app.Run();
