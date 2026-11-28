@@ -1,29 +1,30 @@
-@* A business's agent, live, in the corner of its mocked website (F127.2, mockup 4): the chat's own list with a first
-   question to tap, its notice, the way back to the recording when the demo offers one, and its message box, rounded,
-   with its send button in the business's colour. When the guide asks the business (F127.4.2), the window shows that
-   talk as it comes and the visitor carries on in it once it ends. *@
-<div class="live-chat">
-    @* A customer never sees tokens on a business's website: no work, no usage line (Louis: "hide it in the demo"). *@
-    <MessageList Chat="Runner.Chat" Streaming="Busy" Currency="Currency.Current" ShowWork="false"
-                 ShowUsage="false" Chosen="ChooseAsync" ShowCardAnswers="Settings.ShowCardAnswers">
-        <Empty>
-            <button class="live-hint" type="button" @onclick="AskHintAsync">
-                <span class="live-hint-tap">@Words.TapToAsk</span>
-                <span class="live-hint-words">@Hint</span>
-            </button>
-        </Empty>
-    </MessageList>
-    <Notice Text="@Runner.Notice" OnClose="() => Runner.Notice = null" />
-    @if (Left.HasDelegate)
-    {
-        <div class="live-back">
-            <button class="live-leave" type="button" @onclick="Left">@Words.WatchTheRecording</button>
-        </div>
-    }
-    <div class="live-composer">
+@* A business's agent, live, in the corner of its mocked website (F127.2, mockup 4): the framework's chat column in the
+   mock's own look, the chat's own list with a first question to tap, its notice, the way back to the recording when
+   the demo offers one, and its message box, rounded, with its send button in the business's colour. When the guide
+   asks the business (F127.4.2), the window shows that talk as it comes and the visitor carries on in it once it
+   ends. Drawn with the framework's controls (ADR 0125). *@
+<ChatColumn Class="live-chat">
+    <ChildContent>
+        @* A customer never sees tokens on a business's website: no work, no usage line (Louis: "hide it in the
+           demo"). *@
+        <MessageList Chat="Runner.Chat" Streaming="Busy" Currency="Currency.Current" ShowWork="false"
+                     ShowUsage="false" Chosen="ChooseAsync" ShowCardAnswers="Settings.ShowCardAnswers">
+            <Empty>
+                <PromptButton Lead="@Words.TapToAsk" Text="@Hint" OnClick="AskHintAsync"/>
+            </Empty>
+        </MessageList>
+        <Notice Text="@Runner.Notice" OnClose="() => Runner.Notice = null"/>
+    </ChildContent>
+    <Aside>
+        @if (Left.HasDelegate)
+        {
+            <ActionButton Part="watch-recording" Text="@Words.WatchTheRecording" OnClick="Left"/>
+        }
+    </Aside>
+    <MessageBox>
         <Composer Draft="@Runner.Draft" DraftChanged="draft => Runner.Draft = draft" Attachments="Runner.Attachments"
                   Streaming="Busy" CanSend="Runner.CanSend && !Watching"
                   Placeholder="@(Placeholder ?? Words.AskTheBusiness)" OnSend="SendAsync" OnStop="Runner.StopAsync"
-                  SendLabel="↑" StopLabel="■" SendTitle="@Text.SendTitle" StopTitle="@Text.StopTitle" />
-    </div>
-</div>
+                  SendLabel="↑" StopLabel="■" SendTitle="@Text.SendTitle" StopTitle="@Text.StopTitle"/>
+    </MessageBox>
+</ChatColumn>

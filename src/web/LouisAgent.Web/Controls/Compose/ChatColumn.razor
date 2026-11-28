@@ -1,0 +1,9 @@
+@* A chat in a column: its conversation, a line over the message box, and the box at its foot. *@
+<div class="chat-column @Class">
+    @ChildContent
+    @if (Aside is not null)
+    {
+        <div class="chat-column-aside">@Aside</div>
+    }
+    <div class="chat-column-composer">@MessageBox</div>
+</div>

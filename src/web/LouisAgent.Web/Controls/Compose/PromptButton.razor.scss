@@ -1,0 +1,17 @@
+@use "web/tools/surface";
+
+/* A question to tap: a soft bubble the width of its chat, its lead small and quiet over the question. */
+.prompt-button {
+    display: grid;
+    gap: 2px;
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 12px;
+    font-size: 14px;
+    line-height: 1.45;
+    text-align: left;
+    color: var(--bs-body-color);
+    @include surface.lined(rgba(var(--web-overlay-rgb), .12));
+    @include surface.tint(var(--web-overlay-rgb), .04);
+}
+.prompt-button-lead { font-size: 11px; color: var(--bs-secondary-color); }

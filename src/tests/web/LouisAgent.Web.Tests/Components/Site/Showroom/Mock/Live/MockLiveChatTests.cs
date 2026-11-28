@@ -144,7 +144,7 @@ public class MockLiveChatTests
             Assert.That(cut.Find(".user-text").TextContent, Is.EqualTo("A room for Friday, with our dog?"));
             Assert.That(cut.Find(".markdown").TextContent, Does.Contain("The garden room takes dogs."));
             Assert.That(shown.Select(block => block.ToolName), Is.EqualTo(new[] { "ShowPage" }));
-            Assert.That(cut.FindAll("button.live-hint"), Is.Empty);
+            Assert.That(cut.FindAll("button.prompt-button"), Is.Empty);
             Assert.That(cut.FindAll("button.send"), Is.Empty, "the answer is still coming");
         });
     }
@@ -189,9 +189,9 @@ public class MockLiveChatTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(cut.Find(".chat-panel-body button.live-hint .live-hint-words").TextContent,
+            Assert.That(cut.Find(".chat-panel-body button.prompt-button .prompt-button-words").TextContent,
                 Is.EqualTo(Hint));
-            Assert.That(cut.Find(".chat-panel-body .live-hint-tap").TextContent, Is.EqualTo("Tap to ask"));
+            Assert.That(cut.Find(".chat-panel-body .prompt-button-lead").TextContent, Is.EqualTo("Tap to ask"));
             Assert.That(cut.Find("#composer-input").GetAttribute("placeholder"), Is.EqualTo("Ask Seemeeu…"));
         });
     }
@@ -203,7 +203,7 @@ public class MockLiveChatTests
         using var ctx = Context(out var handler);
         var cut = Mock(ctx);
 
-        cut.Find("button.live-hint").Click();
+        cut.Find("button.prompt-button").Click();
         cut.WaitForState(() => cut.FindAll(".turn").Count == 1 && cut.FindAll("button.send").Count == 1,
             TimeSpan.FromSeconds(10));
 
@@ -223,12 +223,12 @@ public class MockLiveChatTests
         var without = Mock(ctx);
         var with = Mock(ctx, left: left);
 
-        with.Find("button.live-leave").Click();
+        with.Find("button[data-part=watch-recording]").Click();
 
         Assert.Multiple(() =>
         {
-            Assert.That(without.FindAll(".live-leave"), Is.Empty);
-            Assert.That(with.Find(".live-leave").TextContent, Is.EqualTo("Watch the recording"));
+            Assert.That(without.FindAll("[data-part=watch-recording]"), Is.Empty);
+            Assert.That(with.Find("[data-part=watch-recording]").TextContent, Is.EqualTo("Watch the recording"));
             Assert.That(left, Has.Count.EqualTo(1));
         });
     }

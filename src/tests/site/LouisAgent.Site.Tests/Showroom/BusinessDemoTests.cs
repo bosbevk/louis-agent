@@ -228,7 +228,7 @@ public class BusinessDemoTests
         {
             Assert.That(before, Is.EqualTo("seemeeu.example/rooms"));
             Assert.That(cut.FindAll(".recorded-chat"), Is.Empty);
-            Assert.That(cut.Find(".live-hint-words").TextContent, Is.EqualTo("Is breakfast included?"));
+            Assert.That(cut.Find(".live-chat .prompt-button-words").TextContent, Is.EqualTo("Is breakfast included?"));
             Assert.That(cut.Find("#composer-input").GetAttribute("placeholder"),
                 Is.EqualTo("Ask Seemeeu Guesthouse…"));
             Assert.That(cut.FindAll(".mock-widget .chat-panel-tag"), Has.Count.EqualTo(1));
@@ -244,7 +244,7 @@ public class BusinessDemoTests
         var cut = Played(ctx);
         TryIt(cut);
 
-        cut.Find(".live-leave").Click();
+        cut.Find("[data-part=watch-recording]").Click();
 
         Assert.Multiple(() =>
         {
