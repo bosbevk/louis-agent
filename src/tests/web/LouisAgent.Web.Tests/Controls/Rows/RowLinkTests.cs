@@ -86,7 +86,7 @@ public class RowLinkTests
         });
     }
 
-    /// <summary>Words that tell a change, such as Saved, say they are a status, so a screen reader reads them out.</summary>
+    /// <summary>Words that tell a change, such as Saved, say they are a status, so a screen reader reads it.</summary>
     [Test]
     public void AStatus_IsReadOut_AndOtherWordsAreNot()
     {

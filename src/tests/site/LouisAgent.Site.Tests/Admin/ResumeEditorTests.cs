@@ -66,7 +66,7 @@ public class ResumeEditorTests
                 "the key is asked for");
             // The key box is a framework field too, so the editor's own fields are those outside it.
             Assert.That(editor.FindAll("[data-part=resume-editor], .resume-sheet, button[data-part=draft-save]")
-                .Concat(editor.FindAll(".field-box").Where(box => box.Closest("[data-part=admin-gate]") is null)),
+                    .Concat(editor.FindAll(".field-box").Where(box => box.Closest("[data-part=admin-gate]") is null)),
                 Is.Empty);
         });
     }
@@ -161,7 +161,8 @@ public class ResumeEditorTests
         editor.Box("Headline").Input("Saved from the admin");
 
         editor.Find("button[data-part=draft-save]").Click();
-        editor.WaitForAssertion(() => Assert.That(editor.Find("[data-part=draft-state]").TextContent, Does.StartWith("Saved")),
+        editor.WaitForAssertion(
+            () => Assert.That(editor.Find("[data-part=draft-state]").TextContent, Does.StartWith("Saved")),
             TimeSpan.FromSeconds(10));
 
         Assert.Multiple(() =>
