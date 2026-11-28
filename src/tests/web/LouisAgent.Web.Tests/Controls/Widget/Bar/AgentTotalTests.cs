@@ -72,6 +72,23 @@ public class AgentTotalTests
         });
     }
 
+    /// <summary>
+    /// The talk's foot says the visitor's day under the talk's total (F7.1 step 16, Louis's pick "Foot of the talk
+    /// panel"): what they spent today against their limit.
+    /// </summary>
+    [Test]
+    public void TheTalksFoot_SaysTheVisitorsDay_UnderItsTotal()
+    {
+        using var ctx = new BunitContext();
+        var cut = Bar(ctx, First, Second);
+
+        cut.Find(".agent-total").Click();
+
+        cut.WaitForAssertion(() => Assert.That(
+            cut.Find(".agent-talk .agent-talk-total + [data-part=visitor-day] .use-meter-words").TextContent,
+            Is.EqualTo("You've used $0.42 of your $5.00 today")));
+    }
+
     /// <summary>A talk with nothing measured yet shows no total, rather than a cost of nothing.</summary>
     [Test]
     public void ATalkWithNothingMeasured_ShowsNoTotal()

@@ -28,7 +28,11 @@
     @if (Caption is null && TalkShows)
     {
         <AgentTalk Chat="Runner.Chat" Streaming="Runner.Streaming" Currency="Currency" ShowWork="ShowWork"
-                   ShowCardAnswers="ShowCardAnswers" Chosen="OnChoose" OnClose="ToggleTalk"/>
+                   ShowCardAnswers="ShowCardAnswers" Chosen="OnChoose" OnClose="ToggleTalk">
+            <Foot>
+                <TalkDay Runner="Runner" Currency="Currency"/>
+            </Foot>
+        </AgentTalk>
     }
     @* The piece the visitor selected on the page (F134.5), as the corner's panel shows it: every message carries it
        until its close lets it go. *@
@@ -74,7 +78,7 @@
                     {
                         <button class="agent-total" type="button" title="@UsageFormat.Total(total, Currency)"
                                 @onclick="ToggleTalk">
-                            <b>@UsageFormat.Cost(total, Currency)</b><span>@Text.Answers(Answers)</span>
+                            <b>@UsageFormat.Cost(total, Currency)</b><span>@Text.Talk.Answers(Answers)</span>
                         </button>
                     }
                 </Tools>

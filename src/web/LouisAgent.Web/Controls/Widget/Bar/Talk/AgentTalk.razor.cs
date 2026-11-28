@@ -43,6 +43,10 @@ public partial class AgentTalk
     [Parameter]
     public EventCallback OnClose { get; set; }
 
+    /// <summary>What stands under the talk's total, such as the visitor's day; none for none.</summary>
+    [Parameter]
+    public RenderFragment? Foot { get; set; }
+
     /// <summary>The chat's words.</summary>
     [Inject]
     private ChatText Text { get; set; } = null!;

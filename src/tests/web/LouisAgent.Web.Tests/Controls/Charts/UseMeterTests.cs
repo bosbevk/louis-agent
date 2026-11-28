@@ -44,7 +44,7 @@ public class UseMeterTests
     [Test]
     public void AVisitorsDay_IsWorded_WithItsLimit_OrWithout()
     {
-        var text = new ChatText();
+        var text = new TalkText();
 
         Assert.Multiple(() =>
         {

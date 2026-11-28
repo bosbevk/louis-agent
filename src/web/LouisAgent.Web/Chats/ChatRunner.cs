@@ -1,4 +1,5 @@
 using System.Net;
+using LouisAgent.Api.Contracts.Budgets.Replies;
 using LouisAgent.Web.Api;
 using LouisAgent.Web.Storage;
 using LouisAgent.Web.Text;
@@ -227,6 +228,12 @@ public sealed class ChatRunner(
         turn.PutAway = true;
         await store.SaveAsync();
     }
+
+    /// <summary>The visitor's day, by this chat's session (F7.1); none without a session or budgets.</summary>
+    public Task<VisitorBudgetReply?> ReadVisitorDayAsync() =>
+        Chat?.SessionId is { Length: > 0 } session
+            ? api.GetVisitorDayAsync(session)
+            : Task.FromResult<VisitorBudgetReply?>(null);
 
     /// <summary>Deletes a chat here and on the server; true when it was the one shown, so the page leaves it.</summary>
     public async Task<bool> DeleteChatAsync(Chat chat)
