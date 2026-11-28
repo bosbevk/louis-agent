@@ -1,4 +1,4 @@
-namespace LouisAgent.Coding.Tests;
+namespace LouisAgent.Coding.Tests.Host;
 
 /// <summary>
 /// The demo's API host takes the budgets as the two sites' hosts do (F7.1): their services and routes behind the

@@ -1,4 +1,4 @@
-namespace LouisAgent.Coding.Tests;
+namespace LouisAgent.Coding.Tests.Host;
 
 /// <summary>
 /// The demo's API host takes the evals as the two sites' hosts do (F126.5.3): their services and routes behind the

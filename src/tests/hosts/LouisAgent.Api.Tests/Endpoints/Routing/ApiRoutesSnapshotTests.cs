@@ -28,7 +28,7 @@ public partial class ApiRoutesSnapshotTests
     private static readonly string[] AllowedInProgram =
     [
         "MapStaticAssets", "MapLouisAgentSite", "MapApi", "MapLouisAgentApi", "MapAdmin", "MapLouisAgentAccounts",
-        "MapHostGroup", "MapLouisAgentHostGroup", "MapLouisAgentEvals"
+        "MapHostGroup", "MapLouisAgentHostGroup", "MapLouisAgentEvals", "MapLouisAgentBudgets"
     ];
 
     /// <summary>Every route as "METHOD /pattern (Access)", sorted, as the golden file holds it.</summary>
