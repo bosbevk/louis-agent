@@ -79,7 +79,7 @@ public class ShowroomPagesTests
         Assert.Multiple(() =>
         {
             Assert.That(cut.Find(".demo-stage").ClassList, Does.Contain(accent));
-            Assert.That(cut.Find(".site-mock .mock-address").TextContent, Is.EqualTo(address));
+            Assert.That(cut.Find(".site-mock .window-address").TextContent, Is.EqualTo(address));
             Assert.That(cut.Find(".site-mock .mock-header .brand-bar-mark svg"), Is.Not.Null,
                 "its sample brand's mark");
             Assert.That(cut.Find(".site-mock .mock-header .brand-bar-tagline").TextContent, Is.Not.Empty,
@@ -260,7 +260,7 @@ public class ShowroomPagesTests
         };
 
         await cut.InvokeAsync(() => chat.ToolCalled.InvokeAsync(call));
-        string shown = cut.Find(".site-mock .mock-address").TextContent;
+        string shown = cut.Find(".site-mock .window-address").TextContent;
         var lit = cut.FindAll(".site-mock .is-shown").Select(place => place.GetAttribute("data-place")).ToList();
         await cut.InvokeAsync(() => chat.TurnStarted.InvokeAsync(1));
 
@@ -268,7 +268,7 @@ public class ShowroomPagesTests
         {
             Assert.That(shown, Is.EqualTo("seemeeu.example/rooms/garden"));
             Assert.That(lit, Is.EqualTo(new[] { "/rooms/garden" }));
-            Assert.That(cut.Find(".site-mock .mock-address").TextContent, Is.EqualTo("seemeeu.example"));
+            Assert.That(cut.Find(".site-mock .window-address").TextContent, Is.EqualTo("seemeeu.example"));
         });
     }
 

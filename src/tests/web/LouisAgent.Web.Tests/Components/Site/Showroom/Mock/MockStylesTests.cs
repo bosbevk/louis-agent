@@ -53,7 +53,7 @@ public partial class MockStylesTests
     [Test]
     public void TheSpotlightsRing_StartsAtItsSectionsOwnLine()
     {
-        string ring = Rule(Styles("SiteMock.razor.scss"), ".mock-page ::deep .mock-section.is-shown::after");
+        string ring = Rule(Showroom("_window.scss"), ".site-mock .mock-page .mock-section.is-shown::after");
 
         Assert.That(ring, Does.Contain("inset: 0 -8px -8px;").And.Not.Contain("inset: -8px;"));
     }
@@ -66,7 +66,7 @@ public partial class MockStylesTests
     {
         string widget = Rule(Showroom("_widget.scss"), ".site-mock .mock-widget.chat-panel");
         int chat = int.Parse(ZIndex().Match(widget).Groups[1].Value);
-        string drawn = $"{Styles("SiteMock.razor.scss")}{Showroom("_hero.scss")}";
+        string drawn = $"{Showroom("_window.scss")}{Showroom("_hero.scss")}";
         var mock = ZIndex().Matches(drawn).Select(m => int.Parse(m.Groups[1].Value));
 
         Assert.That(mock, Is.All.LessThan(chat));
@@ -83,7 +83,7 @@ public partial class MockStylesTests
         Assert.Multiple(() =>
         {
             Assert.That(Narrow(Showroom("_widget.scss")), Does.Contain("--recorded-height: 180px;"));
-            Assert.That(Narrow(Styles("SiteMock.razor.scss")), Does.Contain("padding: 0 16px 280px;"));
+            Assert.That(Narrow(Showroom("_window.scss")), Does.Contain("padding: 0 16px 280px;"));
         });
     }
 
@@ -114,17 +114,18 @@ public partial class MockStylesTests
     [Test]
     public void APageChange_LoadsLikeABrowser()
     {
-        string mock = Styles("SiteMock.razor.scss");
+        string mock = Showroom("_window.scss");
         string page = Showroom("_pages.scss");
 
         Assert.Multiple(() =>
         {
-            Assert.That(Rule(mock, ".mock-loading"),
+            Assert.That(Rule(mock, ".site-mock[data-site] .window-loading"),
                 Does.Contain("@include mock.loading();").And.Contain("animation: mock-loading"));
             Assert.That(Tool(), Does.Contain("@mixin loading() {\n    background: var(--mock-brand);"));
-            Assert.That(Rule(mock, ".mock-address.is-new"), Does.Contain("animation: mock-address-new"));
+            Assert.That(Rule(mock, ".site-mock[data-site] .window-address.is-new"),
+                Does.Contain("animation: mock-address-new"));
             Assert.That(mock, Does.Contain("@media (prefers-reduced-motion: reduce) {\n" +
-                                           "    .mock-loading { display: none; }"));
+                                           "    .site-mock[data-site] .window-loading { display: none; }"));
             Assert.That(page, Does.Contain("from { opacity: 0; transform: translateY(18px); }"));
         });
     }
@@ -183,12 +184,14 @@ public partial class MockStylesTests
     [Test]
     public void TheWebsite_GrowsWithItsWindow()
     {
-        string mock = Styles("SiteMock.razor.scss");
+        string mock = Showroom("_window.scss");
 
         Assert.Multiple(() =>
         {
-            Assert.That(Rule(mock, ".site-mock"), Does.Contain("--mock-size: clamp(12px, min(.8cqi, 2.6cqb), 17px);"));
-            Assert.That(Rule(mock, ".mock-page"), Does.Contain("font-size: var(--mock-size);"));
+            Assert.That(Rule(mock, ".framed-window.site-mock[data-site]"),
+                Does.Contain("--mock-size: clamp(12px, min(.8cqi, 2.6cqb), 17px);"));
+            Assert.That(Rule(mock, ".site-mock[data-site] .mock-page.window-body"),
+                Does.Contain("font-size: var(--mock-size);"));
             Assert.That(Rule(Showroom("_head.scss"), ".site-mock .mock-header.brand-bar"),
                 Does.Contain("font-size: var(--mock-size);"));
             Assert.That(Rule(Showroom("_hero.scss"), ".site-mock .mock-hero .photo-hero-line"),
@@ -219,13 +222,15 @@ public partial class MockStylesTests
     [Test]
     public void TheWindow_FillsThePlaceItIsGiven()
     {
-        string styles = Styles("SiteMock.razor.scss");
+        string styles = Showroom("_window.scss");
 
         Assert.Multiple(() =>
         {
-            Assert.That(Rule(styles, ".site-mock"), Does.Contain("flex: 1 1 0;").And.Contain("min-height: 460px;"));
+            Assert.That(Rule(styles, ".framed-window.site-mock[data-site]"),
+                Does.Contain("flex: 1 1 0;").And.Contain("min-height: 460px;"));
             Assert.That(styles, Does.Contain("@media (max-width: 900px) {\n" +
-                                             "    .site-mock { --mock-size: 14px; min-height: 660px; }"));
+                                             "    .framed-window.site-mock[data-site] { --mock-size: 14px; " +
+                                             "min-height: 660px; }"));
         });
     }
 
@@ -241,7 +246,7 @@ public partial class MockStylesTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(Rule(Styles("SiteMock.razor.scss"), ".site-mock"),
+            Assert.That(Rule(Showroom("_window.scss"), ".framed-window.site-mock[data-site]"),
                 Does.Contain("grid-template-columns: minmax(0, 1fr) auto;"));
             Assert.That(wide, Is.GreaterThanOrEqualTo(0), "no wide window's rules");
             Assert.That(

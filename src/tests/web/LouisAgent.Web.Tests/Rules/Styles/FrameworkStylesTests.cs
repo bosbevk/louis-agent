@@ -197,10 +197,10 @@ public partial class FrameworkStylesTests
     public void AShownPlace_PopsWithTheGuidesSpotlight()
     {
         string mock = File.ReadAllText(Path.Combine(TestPaths.RepoRoot,
-            "src/web/LouisAgent.Web/Components/Site/Showroom/Mock/SiteMock.razor.scss")).ReplaceLineEndings("\n");
+            "src/web/LouisAgent.Web/Styles/web/showroom/_window.scss")).ReplaceLineEndings("\n");
         string tool = File.ReadAllText(Path.Combine(TestPaths.RepoRoot,
             "src/web/LouisAgent.Web/Styles/web/tools/_mock.scss"));
-        int light = mock.IndexOf(".mock-page ::deep .mock-section.is-shown::after {", StringComparison.Ordinal);
+        int light = mock.IndexOf(".site-mock .mock-page .mock-section.is-shown::after {", StringComparison.Ordinal);
 
         Assert.Multiple(() =>
         {
@@ -210,7 +210,8 @@ public partial class FrameworkStylesTests
                     .And.Contain("@include mock.spotlit();"));
             Assert.That(tool, Does.Contain("0 0 0 3px var(--mock-brand)").And.Contain("0 0 0 200vmax"));
             Assert.That(mock, Does.Contain("@media (prefers-reduced-motion: reduce) {\n" +
-                                           "    .mock-page ::deep .mock-section.is-shown::after { display: none; }"));
+                                           "    .site-mock .mock-page .mock-section.is-shown::after" +
+                                           " { display: none; }"));
         });
     }
 
@@ -226,7 +227,7 @@ public partial class FrameworkStylesTests
                 "src/web/LouisAgent.Web/Styles/web/showroom/_places.scss"))
             .ReplaceLineEndings("\n");
         string mock = File.ReadAllText(Path.Combine(TestPaths.RepoRoot,
-            "src/web/LouisAgent.Web/Components/Site/Showroom/Mock/SiteMock.razor.scss"));
+            "src/web/LouisAgent.Web/Styles/web/showroom/_window.scss"));
 
         Assert.Multiple(() =>
         {

@@ -41,7 +41,8 @@
 }
 /* The body takes what is left and cuts what doesn't fit. It can't be scrolled, so nothing can push the bar away.
    What it holds may lay itself out by the body's width (a container query), since a window can be narrow on a wide
-   screen. */
+   screen. A window that says it scrolls, as a website's page does, scrolls its body inside the frame, under a bar
+   that still stays. */
 .window-body {
     flex: 1;
     min-height: 0;
@@ -50,7 +51,26 @@
     flex-direction: column;
     container-type: inline-size;
 }
+.window-body.is-scrolling { overflow-y: auto; scrollbar-width: thin; }
+/* An address that loads glows, and a line runs under the bar, then fades; for less motion, only the address
+   changes. */
+.window-bar { position: relative; }
+.window-address.is-new { animation: window-address-new 1s ease-out both; }
+@keyframes window-address-new {
+    from { color: var(--bs-body-color); }
+}
+.window-loading {
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 3px;
+    transform-origin: left;
+    @include surface.panel(var(--accent, var(--bs-primary)));
+    animation: window-loading .65s var(--web-ease) both;
+}
+@keyframes window-loading { 0% { transform: scaleX(0); } 75% { transform: scaleX(1); opacity: 1; } 100% { opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
     .framed-window { transition: none; }
+    .window-loading { display: none; }
+    .window-address.is-new { animation: none; }
 }

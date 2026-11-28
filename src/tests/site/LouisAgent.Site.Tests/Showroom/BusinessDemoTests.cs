@@ -220,7 +220,7 @@ public class BusinessDemoTests
     {
         using var ctx = Context();
         var cut = Played(ctx);
-        var before = cut.Find(".mock-address").TextContent;
+        var before = cut.Find(".site-mock .window-address").TextContent;
 
         TryIt(cut);
 
@@ -232,7 +232,7 @@ public class BusinessDemoTests
             Assert.That(cut.Find("#composer-input").GetAttribute("placeholder"),
                 Is.EqualTo("Ask Seemeeu Guesthouse…"));
             Assert.That(cut.FindAll(".mock-widget .chat-panel-tag"), Has.Count.EqualTo(1));
-            Assert.That(cut.Find(".mock-address").TextContent, Is.EqualTo("seemeeu.example"));
+            Assert.That(cut.Find(".site-mock .window-address").TextContent, Is.EqualTo("seemeeu.example"));
         });
     }
 

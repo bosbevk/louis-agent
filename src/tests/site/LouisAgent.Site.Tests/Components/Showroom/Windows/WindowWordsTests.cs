@@ -175,7 +175,8 @@ public class WindowWordsTests
             Assert.That(TextsOf(drawn, ".body-shown b"), Is.EqualTo(TextsOf(website, itsName).Take(1)));
 
             Assert.That(demo.Window, Is.EqualTo(window), "the site's list names this window for the demo");
-            Assert.That(TextsOf(website, ".mock-address").Single(), Does.StartWith(demo.WindowAddress ?? "none"),
+            Assert.That(TextsOf(website, ".site-mock .window-address").Single(),
+                Does.StartWith(demo.WindowAddress ?? "none"),
                 "the word in its bar is its website's address");
         });
     }

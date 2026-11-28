@@ -92,7 +92,7 @@ public class SiteMockTests
     {
         using var ctx = new BunitContext();
 
-        Assert.That(Mock(ctx).Find(".mock-chrome .mock-address").TextContent, Is.EqualTo("bakery.example"));
+        Assert.That(Mock(ctx).Find(".window-bar .window-address").TextContent, Is.EqualTo("bakery.example"));
     }
 
     /// <summary>
@@ -262,7 +262,7 @@ public class SiteMockTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(cut.Find(".mock-address").TextContent, Is.EqualTo("bakery.example/bread/rye"));
+            Assert.That(cut.Find(".window-address").TextContent, Is.EqualTo("bakery.example/bread/rye"));
             Assert.That(cut.FindAll(".is-shown").Select(place => place.GetAttribute("data-place")),
                 Is.EqualTo(new[] { "/bread/rye" }));
             Assert.That(module.Invocations.Where(call => call.Identifier == "showPlace")
@@ -279,7 +279,7 @@ public class SiteMockTests
 
         var cut = Showing(ctx, null);
 
-        Assert.That((cut.Find(".mock-address").TextContent, cut.FindAll(".is-shown").Count,
+        Assert.That((cut.Find(".window-address").TextContent, cut.FindAll(".is-shown").Count,
                 ctx.JSInterop.Invocations.Count(call => call.Identifier == "showPlace")),
             Is.EqualTo(("bakery.example", 0, 0)));
     }
@@ -337,6 +337,6 @@ public class SiteMockTests
 
         cut.FindAll(".mock-foot-nav button")[1].Click();
 
-        Assert.That(cut.Find(".mock-address").TextContent, Is.EqualTo("bakery.example/bread"));
+        Assert.That(cut.Find(".window-address").TextContent, Is.EqualTo("bakery.example/bread"));
     }
 }

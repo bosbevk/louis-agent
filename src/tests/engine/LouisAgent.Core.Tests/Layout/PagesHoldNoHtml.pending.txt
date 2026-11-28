@@ -15,4 +15,3 @@ src/site/LouisAgent.Site/Components/Showroom/Websites/WheatfieldSite.razor
 src/site/LouisAgent.Site/Pages/Agents/Showroom/GuesthouseDemoPage.razor
 src/site/LouisAgent.Site/Pages/Agents/Showroom/LawPracticeDemoPage.razor
 src/site/LouisAgent.Site/Pages/Agents/Showroom/RestaurantDemoPage.razor
-src/web/LouisAgent.Web/Components/Site/Showroom/Mock/SiteMock.razor

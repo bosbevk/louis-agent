@@ -108,7 +108,7 @@ public class MockPagesTests
         {
             Assert.That(OnScreen(cut), Is.EqualTo("/rooms"));
             Assert.That(cut.Find(".mock-nav [aria-current='page']").TextContent, Is.EqualTo("Rooms"));
-            Assert.That(cut.Find(".mock-address").TextContent, Is.EqualTo("seemeeu.example/rooms/garden"));
+            Assert.That(cut.Find(".window-address").TextContent, Is.EqualTo("seemeeu.example/rooms/garden"));
         });
     }
 
@@ -146,7 +146,7 @@ public class MockPagesTests
         Assert.Multiple(() =>
         {
             Assert.That(OnScreen(cut), Is.EqualTo("/stay"));
-            Assert.That(cut.Find(".mock-address").TextContent, Is.EqualTo("seemeeu.example/stay"));
+            Assert.That(cut.Find(".window-address").TextContent, Is.EqualTo("seemeeu.example/stay"));
             Assert.That(went, Is.EqualTo(new[] { "/stay" }));
             Assert.That(ctx.JSInterop.Invocations.Select(call => call.Identifier), Does.Contain("toTop"));
         });
@@ -162,17 +162,17 @@ public class MockPagesTests
     {
         using var ctx = new BunitContext();
         var cut = Mock(ctx);
-        int atFirst = cut.FindAll(".mock-chrome .mock-loading").Count;
+        int atFirst = cut.FindAll(".window-bar .window-loading").Count;
 
         cut.FindAll(".mock-nav button.menu-button").Single(item => item.TextContent == "Stay").Click();
-        var line = cut.Find(".mock-chrome .mock-loading");
+        var line = cut.Find(".window-bar .window-loading");
         cut.FindAll(".mock-nav button.menu-button").Single(item => item.TextContent == "Rooms").Click();
-        var again = cut.Find(".mock-chrome .mock-loading");
+        var again = cut.Find(".window-bar .window-loading");
 
         Assert.Multiple(() =>
         {
             Assert.That(atFirst, Is.Zero);
-            Assert.That(cut.Find(".mock-chrome .mock-address").ClassList, Does.Contain("is-new"));
+            Assert.That(cut.Find(".window-bar .window-address").ClassList, Does.Contain("is-new"));
             Assert.That(again, Is.Not.SameAs(line), "drawn afresh, so its animation plays again");
         });
     }

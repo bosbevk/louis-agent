@@ -26,6 +26,65 @@ public partial class FramedWindow
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
-    /// <summary>The window's classes: itself, and lit when it stands in the light.</summary>
-    private string Classes => Lit ? "framed-window is-lit" : "framed-window";
+    /// <summary>A head under the bar, such as a website's header; none for none.</summary>
+    [Parameter]
+    public RenderFragment? Head { get; set; }
+
+    /// <summary>A column beside the head and the body, such as a website's chat; none for none.</summary>
+    [Parameter]
+    public RenderFragment? Side { get; set; }
+
+    /// <summary>Whether the body scrolls, as a website's page does; otherwise it cuts what doesn't fit.</summary>
+    [Parameter]
+    public bool Scrolls { get; set; }
+
+    /// <summary>How many times the address has changed: each change glows it and runs a line under the bar.</summary>
+    [Parameter]
+    public int Loads { get; set; }
+
+    /// <summary>A site's own class for the window, for a look of its own; none for none.</summary>
+    [Parameter]
+    public string? Class { get; set; }
+
+    /// <summary>A site's own class for the body; none for none.</summary>
+    [Parameter]
+    public string? BodyClass { get; set; }
+
+    /// <summary>Any other attribute a site gives the window, such as whose website it holds, or its colours.</summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+
+    /// <summary>The body, for a script that scrolls it or reads it.</summary>
+    public ElementReference Body { get; private set; }
+
+    /// <summary>The window's classes: itself, lit when it stands in the light, and the site's own.</summary>
+    private string Classes => string.Join(' ', ClassNames());
+
+    /// <summary>The body's classes: itself, scrolling when it scrolls, and the site's own.</summary>
+    private string BodyClasses => string.Join(' ', BodyClassNames());
+
+    /// <summary>The address's classes: glowing once it has loaded.</summary>
+    private string AddressClasses => Loads > 0 ? "window-address is-new" : "window-address";
+
+    /// <summary>The address's key, new with each load, so its glow plays again.</summary>
+    private string AddressKey => $"address-{Loads}";
+
+    /// <summary>The loading line's key, new with each load, so it runs again.</summary>
+    private string LoadingKey => $"loading-{Loads}";
+
+    /// <summary>The window's class names, one at a time.</summary>
+    private IEnumerable<string> ClassNames()
+    {
+        yield return "framed-window";
+        if (Lit) yield return "is-lit";
+        if (Class is not null) yield return Class;
+    }
+
+    /// <summary>The body's class names, one at a time.</summary>
+    private IEnumerable<string> BodyClassNames()
+    {
+        yield return "window-body";
+        if (Scrolls) yield return "is-scrolling";
+        if (BodyClass is not null) yield return BodyClass;
+    }
 }
