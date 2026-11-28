@@ -1,10 +1,5 @@
 # The pages and views that still hold HTML (ADR 0125, amended 2026-11-27), generated from the tree on 2026-11-27.
 # PagesHoldNoHtmlTests holds it: a file comes off when it holds none, and none goes on. F7.1 empties it.
-demos/louis-agent/web/LouisAgent.CodeReview/Components/EmptyChat.razor
-demos/louis-agent/web/LouisAgent.CodeReview/Pages/ChatPage.razor
-demos/louis-agent/web/LouisAgent.CodeReview/Pages/NotFound.razor
-demos/starter/web/LouisAgent.Starter/Pages/LandingPage.razor
-demos/starter/web/LouisAgent.Starter/Pages/NotFound.razor
 src/site/LouisAgent.Site/Admin/ResumeEditor.razor
 src/site/LouisAgent.Site/Admin/ResumeSheet.razor
 src/site/LouisAgent.Site/Components/Cv/History/ResumeEducation.razor
@@ -17,7 +12,6 @@ src/site/LouisAgent.Site/Components/Showroom/BusinessDemo.razor
 src/site/LouisAgent.Site/Components/Showroom/Websites/KoringlandSite.razor
 src/site/LouisAgent.Site/Components/Showroom/Websites/SeemeeuSite.razor
 src/site/LouisAgent.Site/Components/Showroom/Websites/WheatfieldSite.razor
-src/site/LouisAgent.Site/Errors/NotFound.razor
 src/site/LouisAgent.Site/Layout/SiteLayout.razor
 src/site/LouisAgent.Site/Pages/Agents/Showroom/GuesthouseDemoPage.razor
 src/site/LouisAgent.Site/Pages/Agents/Showroom/LawPracticeDemoPage.razor

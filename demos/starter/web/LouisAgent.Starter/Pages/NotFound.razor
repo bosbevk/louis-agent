@@ -1,10 +1,9 @@
 @page "/not-found"
 
-@* An address nothing answers. *@
+@* An address nothing answers. Drawn with the framework's controls (ADR 0125). *@
 
 <PageTitle>Not found</PageTitle>
 
-<main class="empty start-page">
-    <h1>Nothing here</h1>
-    <p class="hint"><a href="./">Back to the start</a></p>
-</main>
+<EmptyStart Title="Nothing here" Main="true" Class="start-page">
+    <Hint><PlainLink Text="Back to the start" Href="./"/></Hint>
+</EmptyStart>
