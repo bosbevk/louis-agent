@@ -1,0 +1,19 @@
+@* A card with its photo: its title, a note, its words and its action. *@
+<article class="photo-card @Class" data-place="@Place">
+    @if (Photo is not null)
+    {
+        <img class="photo-card-photo" src="@Photo" alt="@Title" loading="lazy"/>
+    }
+    <div class="photo-card-head">
+        <b class="photo-card-title">@Title</b>
+        @if (Note is not null)
+        {
+            <span class="photo-card-note">@Note</span>
+        }
+    </div>
+    @if (ChildContent is not null)
+    {
+        <p class="photo-card-words">@ChildContent</p>
+    }
+    @Action
+</article>

@@ -1,0 +1,10 @@
+@use "web/tools/surface";
+
+/* A card with its photo: a pane, the photo running to its edges and cut to fit, its title over a note, its words
+   quieter under them. */
+.photo-card { position: relative; overflow: hidden; padding: 1.1em 1.25em 1.25em; @include surface.pane(); }
+.photo-card-photo { display: block; width: calc(100% + 2.5em); margin: -1.1em -1.25em 1em; aspect-ratio: 4 / 3; object-fit: cover; }
+.photo-card-head { display: flex; flex-direction: column; gap: .25em; }
+.photo-card-title { font-size: 1.2em; }
+.photo-card-note { font-weight: 600; }
+.photo-card-words { margin: .5em 0 0; opacity: .85; }

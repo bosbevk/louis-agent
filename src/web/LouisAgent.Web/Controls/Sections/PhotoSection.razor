@@ -1,0 +1,15 @@
+@* A part of a page with its photo: its heading and words beside the photo, its cards under both. *@
+<section class="photo-section @Extra" data-place="@Place">
+    @if (Photo is not null)
+    {
+        <div class="photo-section-photo"><img src="@Photo" alt="@Heading" loading="lazy"/></div>
+    }
+    <div class="photo-section-words">
+        <h3 class="photo-section-heading">@Heading</h3>
+        @ChildContent
+    </div>
+    @if (Cards is not null)
+    {
+        <div class="photo-section-cards">@Cards</div>
+    }
+</section>

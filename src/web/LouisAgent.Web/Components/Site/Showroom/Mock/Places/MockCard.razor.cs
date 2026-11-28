@@ -58,6 +58,8 @@ public partial class MockCard
     /// <summary>A card, with its photo when it has one, pressed when it is the place its agent showed.</summary>
     private string Classes => string.Join(' ', ClassNames());
 
+    /// <summary>The press that opens a card's own page, with its arrow.</summary>
+    private string ReadMore => $"{Text.ReadMore} →";
     /// <summary>The card's class names, one at a time.</summary>
     private IEnumerable<string> ClassNames()
     {

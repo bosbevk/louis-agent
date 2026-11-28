@@ -202,7 +202,7 @@ public class MockPagesTests
         var went = new List<string>();
         var cut = Mock(ctx, "/stay", went);
 
-        var open = cut.Find(".mock-view[data-page='/stay'] article.mock-card button.mock-card-open");
+        var open = cut.Find(".mock-view[data-page='/stay'] article.mock-card button[data-part=card-open]");
         string label = open.TextContent;
         open.Click();
 

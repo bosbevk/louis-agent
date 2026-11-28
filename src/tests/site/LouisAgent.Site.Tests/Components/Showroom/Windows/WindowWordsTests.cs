@@ -157,7 +157,7 @@ public class WindowWordsTests
     {
         var demo = SiteDemos.All.At(address)!;
         string shown = TalkOf(window).Shown;
-        string itsName = $"[data-place='{shown}'] .mock-section-heading, [data-place='{shown}'] .mock-card-title";
+        string itsName = $"[data-place='{shown}'] .photo-section-heading, [data-place='{shown}'] .photo-card-title";
         using var onTheStart = SitePageContext.Create();
         using var onItsPage = SitePageContext.Create();
 

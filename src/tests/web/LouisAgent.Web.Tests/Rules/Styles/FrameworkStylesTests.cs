@@ -127,7 +127,8 @@ public partial class FrameworkStylesTests
         {
             Assert.That(rules,
                 Does.Contain(".is-paged .band-body ::deep > :is(.topic, h1, h2, h3) { break-after: avoid; }"));
-            Assert.That(rules, Does.Contain(".is-paged .band-body ::deep > :is(.tiles, ol, ul) { break-inside: auto; }"));
+            Assert.That(rules,
+                Does.Contain(".is-paged .band-body ::deep > :is(.tiles, ol, ul) { break-inside: auto; }"));
         });
     }
 
@@ -222,7 +223,7 @@ public partial class FrameworkStylesTests
     public void AShownCard_IsPressed_NotRinged()
     {
         string card = File.ReadAllText(Path.Combine(TestPaths.RepoRoot,
-                "src/web/LouisAgent.Web/Components/Site/Showroom/Mock/Places/MockCard.razor.scss"))
+                "src/web/LouisAgent.Web/Styles/web/showroom/_places.scss"))
             .ReplaceLineEndings("\n");
         string mock = File.ReadAllText(Path.Combine(TestPaths.RepoRoot,
             "src/web/LouisAgent.Web/Components/Site/Showroom/Mock/SiteMock.razor.scss"));
@@ -231,7 +232,8 @@ public partial class FrameworkStylesTests
         {
             Assert.That(card, Does.Contain("animation: mock-press").And.Contain("animation: mock-ripple"));
             Assert.That(card, Does.Contain("@media (prefers-reduced-motion: reduce) {\n" +
-                                           "    .mock-card.is-shown, .mock-card.is-shown::after { animation: none; }"));
+                                           "    .site-mock .mock-card.is-shown, .site-mock .mock-card.is-shown::after" +
+                                           " { animation: none; }"));
             Assert.That(mock, Does.Not.Contain("::deep .is-shown::after"), "the spotlight's ring is for sections only");
         });
     }

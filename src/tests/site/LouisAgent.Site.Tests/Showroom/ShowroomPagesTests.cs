@@ -190,7 +190,7 @@ public class ShowroomPagesTests
             .GetAttribute("data-page")!;
 
         cut.FindAll(".site-mock .mock-nav button").Single(item => item.TextContent == "What we do").Click();
-        cut.Find("[data-place='/practice/areas/wills'] button.mock-card-open").Click();
+        cut.Find("[data-place='/practice/areas/wills'] button[data-part=card-open]").Click();
         string wills = OnScreen();
         string heading = cut.Find(".mock-view[data-page='/practice/wills'] h2.mock-page-heading").TextContent;
         cut.Find(".mock-view[data-page='/practice/wills'] button.mock-back").Click();

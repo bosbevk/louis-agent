@@ -12,6 +12,11 @@ public partial class MockStylesTests
     private static readonly string Mock = Path.Combine(TestPaths.RepoRoot,
         "src/web/LouisAgent.Web/Components/Site/Showroom/Mock");
 
+    /// <summary>A mock's look on the framework's controls, a showroom partial, its line ends made plain.</summary>
+    private static string Showroom(string partial) =>
+        File.ReadAllText(Path.Combine(TestPaths.RepoRoot, "src/web/LouisAgent.Web/Styles/web/showroom", partial))
+            .ReplaceLineEndings("\n");
+
     /// <summary>A component's own styles, its line ends made plain.</summary>
     private static string Styles(string file) =>
         File.ReadAllText(Path.Combine(Mock, file)).ReplaceLineEndings("\n");
@@ -181,7 +186,7 @@ public partial class MockStylesTests
             Assert.That(Rule(Styles("Head/MockHead.razor.scss"), ".mock-header"),
                 Does.Contain("font-size: var(--mock-size);"));
             Assert.That(Rule(Styles("Hero/MockHero.razor.scss"), ".mock-hero-line"), Does.Contain("font-size: 3.2em;"));
-            Assert.That(Rule(Styles("Places/MockSection.razor.scss"), ".mock-section-heading"),
+            Assert.That(Rule(Showroom("_places.scss"), ".site-mock .mock-section .photo-section-heading"),
                 Does.Contain("2em/1.15 var(--mock-face)"));
         });
     }
@@ -193,7 +198,8 @@ public partial class MockStylesTests
     [Test]
     public void APhoto_KeepsItsShape_AndIsNeverAStrip()
     {
-        string photo = Rule(Styles("Places/MockSection.razor.scss"), ".mock-section-photo img");
+        string photo = Rule(File.ReadAllText(Path.Combine(TestPaths.RepoRoot,
+            "src/web/LouisAgent.Web/Controls/Sections/PhotoSection.razor.scss")), ".photo-section-photo img");
 
         Assert.That(photo, Does.Contain("aspect-ratio: 3 / 2;").And.Not.Contain("max-height"));
     }
