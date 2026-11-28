@@ -167,11 +167,11 @@ public class WindowWordsTests
         Assert.Multiple(() =>
         {
             Assert.That(TextsOf(drawn, ".body-mark"), Is.EqualTo(TextsOf(website, ".mock-header .brand-bar-name")));
-            Assert.That(TextsOf(drawn, ".body-line"), Is.EqualTo(TextsOf(website, ".mock-hero-line")));
-            Assert.That(TextsOf(drawn, ".body-note"), Is.EqualTo(TextsOf(website, ".mock-hero-note")));
+            Assert.That(TextsOf(drawn, ".body-line"), Is.EqualTo(TextsOf(website, ".photo-hero-line")));
+            Assert.That(TextsOf(drawn, ".body-note"), Is.EqualTo(TextsOf(website, ".photo-hero-note")));
             Assert.That(TextsOf(drawn, ".body-menu span"), Is.EqualTo(TextsOf(website, ".site-mock .mock-nav button")));
             Assert.That(drawn.FindAll(".body-site img").Select(photo => photo.GetAttribute("src")),
-                Is.EqualTo(website.FindAll(".mock-hero .mock-photo").Select(photo => photo.GetAttribute("src"))));
+                Is.EqualTo(website.FindAll(".mock-hero .photo-hero-photo").Select(photo => photo.GetAttribute("src"))));
             Assert.That(TextsOf(drawn, ".body-shown b"), Is.EqualTo(TextsOf(website, itsName).Take(1)));
 
             Assert.That(demo.Window, Is.EqualTo(window), "the site's list names this window for the demo");

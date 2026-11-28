@@ -185,7 +185,8 @@ public partial class MockStylesTests
             Assert.That(Rule(mock, ".mock-page"), Does.Contain("font-size: var(--mock-size);"));
             Assert.That(Rule(Showroom("_head.scss"), ".site-mock .mock-header.brand-bar"),
                 Does.Contain("font-size: var(--mock-size);"));
-            Assert.That(Rule(Styles("Hero/MockHero.razor.scss"), ".mock-hero-line"), Does.Contain("font-size: 3.2em;"));
+            Assert.That(Rule(Showroom("_hero.scss"), ".site-mock .mock-hero .photo-hero-line"),
+                Does.Contain("font-size: 3.2em;"));
             Assert.That(Rule(Showroom("_places.scss"), ".site-mock .mock-section .photo-section-heading"),
                 Does.Contain("2em/1.15 var(--mock-face)"));
         });

@@ -1,0 +1,28 @@
+@* A business's hero: its line, a note and a call to action, beside its photo with a badge, or a scene drawn for it. *@
+<div class="photo-hero @Class">
+    <div class="photo-hero-words">
+        <p class="photo-hero-line">@Line</p>
+        @if (Note is not null)
+        {
+            <p class="photo-hero-note">@Note</p>
+        }
+        @if (Action is not null)
+        {
+            <span class="photo-hero-action">@Action</span>
+        }
+    </div>
+    @if (Photo is not null)
+    {
+        <div class="photo-hero-scene is-photo">
+            <img class="photo-hero-photo" src="@Photo" alt="@PhotoAlt"/>
+            @if (Badge is not null)
+            {
+                <div class="photo-hero-badge">@Badge</div>
+            }
+        </div>
+    }
+    else if (Scene is not null)
+    {
+        <div class="photo-hero-scene" aria-hidden="true">@Scene</div>
+    }
+</div>

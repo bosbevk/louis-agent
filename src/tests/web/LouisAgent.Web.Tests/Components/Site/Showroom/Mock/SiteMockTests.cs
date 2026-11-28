@@ -120,8 +120,8 @@ public class SiteMockTests
             Assert.That(cut.Find(".mock-header .brand-bar-name").TextContent, Is.EqualTo("The Bakery"));
             Assert.That(cut.FindAll(".mock-header .mock-nav button").Select(s => s.TextContent),
                 Is.EqualTo(new[] { "Home", "Bread", "Cakes" }));
-            Assert.That(cut.Find(".mock-hero .mock-hero-line").TextContent, Is.EqualTo("Fresh before seven."));
-            Assert.That(cut.Find(".mock-hero .mock-hero-note").TextContent, Is.EqualTo("Open every day from six."));
+            Assert.That(cut.Find(".mock-hero .photo-hero-line").TextContent, Is.EqualTo("Fresh before seven."));
+            Assert.That(cut.Find(".mock-hero .photo-hero-note").TextContent, Is.EqualTo("Open every day from six."));
         });
     }
 
@@ -164,10 +164,13 @@ public class SiteMockTests
         {
             Assert.That(cut.Find(".site-mock").ClassList, Does.Contain("look-banner"));
             Assert.That(page.Children.Select(child => child.ClassName),
-                Is.EqualTo(new[] { "mock-hero", "mock-facts", "mock-view", "brand-bar mock-foot" }));
+                Is.EqualTo(new[]
+                {
+                    "photo-hero mock-hero", "fact-list mock-facts", "mock-view", "brand-bar mock-foot"
+                }));
             Assert.That(page.QuerySelector(".mock-view .bread"), Is.Not.Null);
-            Assert.That(page.QuerySelector(".mock-hero .mock-action")!.TextContent, Is.EqualTo("Order bread"));
-            Assert.That(page.QuerySelector(".mock-hero .mock-scene svg.oven"), Is.Not.Null);
+            Assert.That(page.QuerySelector(".mock-hero .photo-hero-action")!.TextContent, Is.EqualTo("Order bread"));
+            Assert.That(page.QuerySelector(".mock-hero .photo-hero-scene svg.oven"), Is.Not.Null);
             Assert.That(page.QuerySelectorAll(".mock-facts li").Select(li => li.TextContent),
                 Is.EqualTo(new[] { "Open from six", "Rye on Fridays" }));
         });
@@ -192,11 +195,12 @@ public class SiteMockTests
             .Add(mock => mock.HeroPhotoAlt, "The bakery's counter at dawn")
             .Add(mock => mock.Agent, "<div class=\"chat\">The recorded chat</div>"));
 
-        var scene = cut.Find(".mock-hero .mock-scene");
+        var scene = cut.Find(".mock-hero .photo-hero-scene");
         Assert.Multiple(() =>
         {
-            Assert.That(scene.QuerySelector("img.mock-photo")!.GetAttribute("src"), Is.EqualTo("images/bakery.webp"));
-            Assert.That(scene.QuerySelector("img.mock-photo")!.GetAttribute("alt"),
+            Assert.That(scene.QuerySelector("img.photo-hero-photo")!.GetAttribute("src"),
+                Is.EqualTo("images/bakery.webp"));
+            Assert.That(scene.QuerySelector("img.photo-hero-photo")!.GetAttribute("alt"),
                 Is.EqualTo("The bakery's counter at dawn"));
             Assert.That(scene.QuerySelector(".mock-photo-badge svg.mark"), Is.Not.Null);
             Assert.That(scene.QuerySelector(".mock-photo-badge")!.TextContent, Does.Contain("The Bakery"));
@@ -212,7 +216,8 @@ public class SiteMockTests
         var cut = Mock(ctx);
 
         Assert.That((cut.Find(".site-mock").ClassList.Contains("look-split"), cut.FindAll(".mock-facts").Count,
-            cut.FindAll(".mock-scene").Count, cut.FindAll(".mock-action").Count), Is.EqualTo((true, 0, 0, 0)));
+                cut.FindAll(".photo-hero-scene").Count, cut.FindAll(".photo-hero-action").Count),
+            Is.EqualTo((true, 0, 0, 0)));
     }
 
     /// <summary>The mock's home page for the tests: a section on it, and a card in that.</summary>

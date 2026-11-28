@@ -153,9 +153,10 @@ public class ShowroomPagesTests
         Assert.Multiple(() =>
         {
             Assert.That(mock.ClassList, Does.Contain(look));
-            Assert.That(mock.QuerySelector(".mock-scene img.mock-photo"), Is.Not.Null, "its hero's photo");
-            Assert.That(mock.QuerySelector(".mock-scene .mock-photo-badge svg"), Is.Not.Null, "worn with its mark");
-            Assert.That(mock.QuerySelector(".mock-action")?.TextContent, Is.Not.Empty, "its call to action");
+            Assert.That(mock.QuerySelector(".photo-hero-scene img.photo-hero-photo"), Is.Not.Null, "its hero's photo");
+            Assert.That(mock.QuerySelector(".photo-hero-scene .mock-photo-badge svg"), Is.Not.Null,
+                "worn with its mark");
+            Assert.That(mock.QuerySelector(".photo-hero-action")?.TextContent, Is.Not.Empty, "its call to action");
             Assert.That(mock.QuerySelectorAll(".mock-facts li"), Has.Length.EqualTo(4));
             Assert.That(mock.QuerySelectorAll("[data-place]").Select(place => place.GetAttribute("data-place")),
                 Is.EqualTo(places));

@@ -1,0 +1,13 @@
+/* A business's hero: its words beside its photo or scene, half and half; the photo cut to fit its side with its
+   badge at its foot, a scene drawn to its width; on a narrow screen the words over the photo. */
+.photo-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+.photo-hero-words { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; min-width: 0; padding: 2em; }
+.photo-hero-line { margin: 0; font-size: 2.6em; line-height: 1.1; }
+.photo-hero-note { margin: 1em 0 0; }
+.photo-hero-action { display: inline-block; margin-top: 1.5em; font-weight: 600; }
+.photo-hero-scene { position: relative; min-width: 0; }
+.photo-hero-scene ::deep svg { display: block; width: 100%; height: auto; }
+.photo-hero-scene.is-photo { overflow: hidden; min-height: 16em; }
+.photo-hero-photo { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.photo-hero-badge { position: absolute; left: 1.4em; bottom: 1.4em; z-index: 1; }
+@media (max-width: 760px) { .photo-hero { grid-template-columns: minmax(0, 1fr); } }
