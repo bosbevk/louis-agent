@@ -36,9 +36,9 @@ public class TypeAndEdgesTests
     /// </summary>
     [TestCase(".site-docs ::deep .band h1 { font-size: clamp(40px, 4.8vw, 74px); }")]
     [TestCase(".site-docs ::deep .band h2 { font-size: clamp(32px, 3.3vw, 40px); "
-        + "line-height: 1.08; letter-spacing: -.03em; }")]
+              + "line-height: 1.08; letter-spacing: -.03em; }")]
     [TestCase(".site-docs ::deep .band .part-title { font-size: clamp(24px, 2.3vw, 28px); "
-        + "line-height: 1.15; letter-spacing: -.02em; }")]
+              + "line-height: 1.15; letter-spacing: -.02em; }")]
     [TestCase(".site-docs ::deep .site-main .band { max-width: none; padding-top: 56px; }")]
     public void TheDocsLayout_SizesAHeadingByItsRank(string rule) =>
         Assert.That(File.ReadLines(DocsLayout), Does.Contain(rule));
@@ -48,14 +48,15 @@ public class TypeAndEdgesTests
     /// finding 8, and "A: names each theme sets"). Orbi's panel takes the window's corner, the search window's, on a
     /// desktop and at the top of its sheet on a phone. The rule is found by its opening line, indent and all.
     /// </summary>
-    [TestCase("src/web/LouisAgent.Web.Docs/Contents/DocsMenu.razor.scss", ".docs-menu a {", "small")]
+    [TestCase("src/web/LouisAgent.Web/Controls/Menu/PageMenu.razor.scss", ".docs-menu ::deep .docs-menu-link {",
+        "small")]
     [TestCase("src/web/LouisAgent.Web/Styles/web/tools/surface/_marks.scss", "@mixin code-word() {", "small")]
     [TestCase("src/web/LouisAgent.Web/Controls/Code/CodeListing.razor.scss", ".code-listing pre {", "block")]
-    [TestCase("src/web/LouisAgent.Web.Docs/Contents/PageTurn.razor.scss", ".page-turn a {", "block")]
+    [TestCase("src/web/LouisAgent.Web/Controls/Links/TurnLinks.razor.scss", ".page-turn a {", "block")]
     [TestCase("src/web/LouisAgent.Web/Styles/web/layout/_panels.scss", ".search-dialog {", "window")]
     [TestCase("src/web/LouisAgent.Web/Controls/Widget/ChatWidget.razor.scss", ".widget-panel {", "window")]
     [TestCase("src/web/LouisAgent.Web/Controls/Widget/ChatWidget.razor.scss", "    .widget-panel {", "window")]
-    [TestCase("src/web/LouisAgent.Web.Docs/Links/DocLink.razor.scss", ".doc-link {", "pill")]
+    [TestCase("src/web/LouisAgent.Web/Controls/Links/ChipLink.razor.scss", ".doc-link {", "pill")]
     [TestCase("src/web/LouisAgent.Web/Controls/Code/CodeListing.razor.scss", ".code-ask {", "pill")]
     public void ACorner_ReadsItsName(string sheet, string opening, string corner)
     {
@@ -114,7 +115,7 @@ public class TypeAndEdgesTests
     [Test]
     public void ThePageTurn_KeepsTheSitesGutter() =>
         Assert.That(RuleOpenedBy(Path.Combine(TestPaths.RepoRoot,
-                "src/web/LouisAgent.Web.Docs/Contents/PageTurn.razor.scss"), ".page-turn {"),
+                "src/web/LouisAgent.Web/Controls/Links/TurnLinks.razor.scss"), ".page-turn {"),
             Does.Contain("    padding-inline: var(--site-gutter, 48px);"));
 
     /// <summary>

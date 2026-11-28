@@ -1,14 +1,14 @@
 @use "web/tools/surface";
 
-/* The docs menu (F164.1): each group's name small and spaced in the mono face, its pages as plain rows; under the
-   pointer a row takes the theme's faint wash, and the page being read a stronger one with the deep violet's words,
-   as the design Louis picked has it, each drawn by the framework's surface tool. On a phone the groups run in one
-   wrapping row. */
+/* A menu of pages: each group's name small and spaced in the mono face, its pages as plain rows; under the pointer a
+   row takes the theme's faint wash, and the page being read a stronger one in the brand's deep colour, each drawn by
+   the framework's surface tool. On a phone the groups run in one wrapping row. The groups and links are
+   PageMenuGroup's and PageMenuLink's, so the rules reach them from here, their common parent. */
 .docs-menu { display: flex; flex-direction: column; gap: 22px; }
 
-.docs-menu-group { display: flex; flex-direction: column; gap: 2px; }
+.docs-menu ::deep .docs-menu-group { display: flex; flex-direction: column; gap: 2px; }
 
-.docs-menu-label {
+.docs-menu ::deep .docs-menu-label {
     margin: 0 0 6px 10px;
     font: 600 11px/1.2 var(--bs-font-monospace);
     letter-spacing: .08em;
@@ -16,7 +16,7 @@
     color: var(--bs-tertiary-color);
 }
 
-.docs-menu a {
+.docs-menu ::deep .docs-menu-link {
     padding: 6px 10px;
     border-radius: var(--web-small-radius);
     font-size: 14px;
@@ -35,6 +35,6 @@
 
 @media (max-width: 760px) {
     .docs-menu { flex-direction: row; flex-wrap: wrap; gap: 4px 14px; }
-    .docs-menu-group { flex-direction: row; flex-wrap: wrap; align-items: center; }
-    .docs-menu-label { margin: 0 4px 0 0; }
+    .docs-menu ::deep .docs-menu-group { flex-direction: row; flex-wrap: wrap; align-items: center; }
+    .docs-menu ::deep .docs-menu-label { margin: 0 4px 0 0; }
 }

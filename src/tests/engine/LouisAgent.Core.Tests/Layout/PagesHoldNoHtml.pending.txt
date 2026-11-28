@@ -23,11 +23,6 @@ src/site/LouisAgent.Site/Pages/Agents/Showroom/GuesthouseDemoPage.razor
 src/site/LouisAgent.Site/Pages/Agents/Showroom/LawPracticeDemoPage.razor
 src/site/LouisAgent.Site/Pages/Agents/Showroom/RestaurantDemoPage.razor
 src/site/LouisAgent.SiteFramework/Layout/FrameworkLayout.razor
-src/web/LouisAgent.Web.Docs/Contents/DocsMenu.razor
-src/web/LouisAgent.Web.Docs/Contents/PageTurn.razor
-src/web/LouisAgent.Web.Docs/Links/DocLink.razor
-src/web/LouisAgent.Web.Docs/Links/DocLinks.razor
-src/web/LouisAgent.Web.Docs/Links/RepositoryLink.razor
 src/web/LouisAgent.Web/Components/Site/Showroom/Mock/Foot/MockFoot.razor
 src/web/LouisAgent.Web/Components/Site/Showroom/Mock/Head/MockHead.razor
 src/web/LouisAgent.Web/Components/Site/Showroom/Mock/Hero/MockHero.razor

@@ -18,14 +18,12 @@ public partial class DocsMenu : IDisposable
     [Inject]
     private DocsContents Contents { get; set; } = default!;
 
+    /// <summary>Where the visitor is, which says the page being read.</summary>
     [Inject]
     private NavigationManager Nav { get; set; } = default!;
 
     /// <summary>The page being read, asked of the contents from the address.</summary>
     private DocsEntry? Current => Contents.FindEntry(new Uri(Nav.Uri).AbsolutePath);
-
-    /// <summary>"page" on the page being read, which marks it for the eye and a screen reader; nothing elsewhere.</summary>
-    private string? CurrentOf(DocsEntry page) => page == Current ? "page" : null;
 
     /// <summary>Redraws when the visitor goes to another page, so the mark follows.</summary>
     protected override void OnInitialized() => Nav.LocationChanged += Redraw;

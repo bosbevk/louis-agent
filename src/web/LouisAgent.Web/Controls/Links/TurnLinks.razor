@@ -1,0 +1,11 @@
+@* The page before and the page after, each named, each drawn only where there is one. *@
+<nav class="page-turn" aria-label="@Label">
+    @if (BeforeTitle is not null)
+    {
+        <a class="page-turn-before" href="@BeforeHref"><small>@BeforeWord</small><b>@BeforeTitle</b></a>
+    }
+    @if (AfterTitle is not null)
+    {
+        <a class="page-turn-after" href="@AfterHref"><small>@AfterWord</small><b>@AfterTitle</b></a>
+    }
+</nav>
