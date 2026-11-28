@@ -1,11 +1,14 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text;
+using System.Text.Json;
 using LouisAgent.Api.Budgets.Store;
 using LouisAgent.Api.Config;
 using LouisAgent.Api.Contracts.Budgets;
 using LouisAgent.Api.Contracts.Budgets.Replies;
 using LouisAgent.Api.Testing;
+using LouisAgent.SessionStream.Wire.Replies;
+using LouisAgent.SessionStream.Wire.Requests;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
@@ -21,13 +24,16 @@ public class BudgetRoutesTests
 {
     private const string AdminKey = "budgets-admin-key";
 
+    /// <summary>The API's own key, which a visitor doesn't have; the open door lets them in without it.</summary>
+    private const string ApiKey = "budgets-api-key";
+
     /// <summary>A day's budget for each visitor: half a dollar, warned at 80%, then stop.</summary>
     private static readonly Budget VisitorDay =
         new("visitor-day", BudgetFor.EachVisitor, BudgetScope.Day, 0.50m, [0.8m], BudgetAction.Stop);
 
-    /// <summary>The API with the budgets mapped, its door open with a salt or not.</summary>
+    /// <summary>The API with the budgets, behind its key, its door open to the test agent, with a salt or not.</summary>
     private static WebApplication Host(string? salt = "a-secret") =>
-        ApiTestHost.Build(adminKey: AdminKey, openDoor: new OpenDoorOptions(["guide"], 2, salt),
+        ApiTestHost.Build(ApiKey, adminKey: AdminKey, openDoor: new OpenDoorOptions([TestAgent.Name], 2, salt),
             services: (builder, host) => builder.AddLouisAgentBudgets(host),
             routes: api => api.MapLouisAgentBudgets(AdminKey));
 
@@ -134,6 +140,54 @@ public class BudgetRoutesTests
 
         Assert.That(refused.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
         Assert.That(await refused.Content.ReadAsStringAsync(), Does.Contain("VISITOR_SALT"));
+    }
+
+    /// <summary>
+    /// A visitor reads their own day by the session the door opened for them (F7.1 step 16, Louis's pick "By their
+    /// session"), with no key: their day's limit, and what they spent, nothing yet.
+    /// </summary>
+    [Test]
+    public async Task AVisitor_ReadsTheirOwnDay_ByTheirSession_WithoutTheKey()
+    {
+        await using var app = Host();
+        var admin = await ClientOf(app);
+        using var put = await PutAsync(admin, "visitor-day", VisitorDay);
+        var visitor = app.GetTestClient();
+
+        string session = await OpenAsync(visitor);
+        var day = await visitor.GetFromJsonAsync<VisitorBudgetReply>($"/v1/sessions/{session}/budget",
+            BudgetJson.Options);
+
+        Assert.That(day, Is.EqualTo(new VisitorBudgetReply(0.50m, 0m)));
+    }
+
+    /// <summary>
+    /// A session the door didn't open, one with the key that names no open identity, is no visitor's, so it has no
+    /// visitor's day.
+    /// </summary>
+    [Test]
+    public async Task ASessionTheDoorDidntOpen_HasNoVisitorsDay()
+    {
+        await using var app = Host();
+        await app.StartAsync();
+        var keyed = app.GetTestClient();
+        keyed.DefaultRequestHeaders.Add("x-api-key", ApiKey);
+
+        string session = await OpenAsync(keyed, identity: null);
+        using var day = await keyed.GetAsync($"/v1/sessions/{session}/budget");
+
+        Assert.That(day.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
+    }
+
+    /// <summary>Opens a session in this identity, the door's open one unless named, and gives its id.</summary>
+    private static async Task<string> OpenAsync(HttpClient client, string? identity = TestAgent.Name)
+    {
+        var asking = new CreateSessionRequest(null, null, null, Identity: identity);
+        using var opened = await client.PostAsync("/v1/sessions",
+            JsonContent.Create(asking, options: SessionJson.SnakeCase));
+        string reply = await opened.Content.ReadAsStringAsync();
+        Assert.That(opened.StatusCode, Is.EqualTo(HttpStatusCode.Created), reply);
+        return JsonDocument.Parse(reply).RootElement.GetProperty("session_id").GetString()!;
     }
 
     /// <summary>

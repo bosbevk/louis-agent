@@ -168,6 +168,13 @@ public sealed class OpenDoor(OpenDoorOptions options, TimeProvider? clock = null
             ? VisitorTag.Of(Options.VisitorSalt, visitor, _clock.GetUtcNow())
             : null;
 
+    /// <summary>
+    /// The day's tag of the visitor a session the door opened counts for (F7.1), so they can read their own day by it;
+    /// none for a session the door didn't open, or a host with no salt.
+    /// </summary>
+    public string? VisitorTagOfSession(string sessionId) =>
+        VisitorOf(sessionId) is { } visitor ? VisitorTag.Of(Options.VisitorSalt, visitor, _clock.GetUtcNow()) : null;
+
     /// <summary>The visitor an admitted session counts for; none for a session the door didn't admit.</summary>
     private string? VisitorOf(string? sessionId) =>
         sessionId is not null && _admitted.TryGetValue(sessionId, out var admitted) ? admitted.Visitor : null;

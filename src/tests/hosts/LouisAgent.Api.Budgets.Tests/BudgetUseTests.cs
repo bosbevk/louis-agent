@@ -1,3 +1,4 @@
+using LouisAgent.Api.Contracts.Budgets;
 using LouisAgent.Api.Contracts.Budgets.Replies;
 using LouisAgent.Api.Endpoints.Routing;
 using LouisAgent.Core.Usage.Records;
@@ -58,6 +59,40 @@ public class BudgetUseTests
 
         Assert.That(use, Is.EqualTo(new BudgetUseReply(new BudgetPeriodUse(null, null),
             new BudgetPeriodUse(null, null), null, 1)));
+    }
+
+    /// <summary>
+    /// A visitor sees their own day (F7.1 step 16): what they spent today, by their tag alone, against the tightest
+    /// day's budget for each visitor; budgets for everyone or the visitors together aren't theirs.
+    /// </summary>
+    [Test]
+    public void AVisitor_SeesTheirOwnDay_AgainstTheTightestLimitForEachVisitor()
+    {
+        Budget[] budgets =
+        [
+            new("loose", BudgetFor.EachVisitor, BudgetScope.Day, 0.80m, [], BudgetAction.Stop),
+            new("tight", BudgetFor.EachVisitor, BudgetScope.Day, 0.50m, [], BudgetAction.Stop),
+            new("everyone", BudgetFor.Everyone, BudgetScope.Month, 0.10m, [], BudgetAction.Stop)
+        ];
+
+        Assert.That(BudgetUse.OfVisitor(Today, Ledger, "visitor-a", budgets),
+            Is.EqualTo(new VisitorBudgetReply(0.50m, 0.50m)));
+    }
+
+    /// <summary>
+    /// With no budget for each visitor there is no limit, a visitor who spent nothing spent nothing, and one whose
+    /// requests nobody priced spent what is unknown.
+    /// </summary>
+    [Test]
+    public void NoLimit_NothingSpent_AndUnknown_AreEachSaidSo()
+    {
+        Assert.Multiple(() =>
+        {
+            Assert.That(BudgetUse.OfVisitor(Today, Ledger, "visitor-c", []),
+                Is.EqualTo(new VisitorBudgetReply(null, 0m)));
+            Assert.That(BudgetUse.OfVisitor(Today, [Visitors(Noon, "visitor-a", null)], "visitor-a", []),
+                Is.EqualTo(new VisitorBudgetReply(null, null)));
+        });
     }
 
     /// <summary>A request of the host's own, an admin's or an eval's, at the time given.</summary>

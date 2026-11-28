@@ -6,6 +6,7 @@ using LouisAgent.Api.Config;
 using LouisAgent.Api.Contracts.Budgets;
 using LouisAgent.Api.Contracts.Budgets.Replies;
 using LouisAgent.Api.Endpoints;
+using LouisAgent.Api.Endpoints.Routing;
 using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Usage.Reports;
 using Microsoft.AspNetCore.Http;
@@ -15,12 +16,16 @@ using ListAnswer =
 using PutAnswer = Microsoft.AspNetCore.Http.HttpResults.Results<
     Microsoft.AspNetCore.Http.HttpResults.NoContent,
     Microsoft.AspNetCore.Http.HttpResults.JsonHttpResult<LouisAgent.Api.Contracts.ApiError>>;
+using VisitorDayAnswer = Microsoft.AspNetCore.Http.HttpResults.Results<
+    Microsoft.AspNetCore.Http.HttpResults.JsonHttpResult<LouisAgent.Api.Contracts.Budgets.Replies.VisitorBudgetReply>,
+    Microsoft.AspNetCore.Http.HttpResults.NotFound>;
 
 namespace LouisAgent.Api.Budgets;
 
 /// <summary>
 /// The budgets' routes, behind the admin key: every budget with what has been spent beside it, a budget added or
-/// changed at its own address once every reason to refuse it has been asked, and a budget removed.
+/// changed at its own address once every reason to refuse it has been asked, and a budget removed. And a visitor's own
+/// day, read by the session the open door opened for them, with no key.
 /// </summary>
 /// <remarks>
 /// Guard clauses (ADR 0051), each refusal its own early answer in words; the happy path last. The budget names its own
@@ -28,12 +33,29 @@ namespace LouisAgent.Api.Budgets;
 /// </remarks>
 /// <param name="store">Where the budgets are kept.</param>
 /// <param name="ledgerFolder">The host's log folder, where the ledger is; none when the host keeps no ledger.</param>
-/// <param name="door">The open door's settings, whose salt a budget for each visitor needs.</param>
+/// <param name="door">
+/// The open door: its salt, which a budget for each visitor needs, and the visitor each session it opened counts for.
+/// </param>
 /// <param name="clock">Today, in UTC.</param>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0045-typed-answers-and-a-shared-contract.md">ADR 0045: typed answers and a shared contract</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0051-flat-conditionals-and-named-endpoints.md">ADR 0051: flat conditionals and named endpoints</seealso>
-internal sealed class BudgetHandlers(IBudgetStore store, string? ledgerFolder, OpenDoorOptions door, TimeProvider clock)
+internal sealed class BudgetHandlers(IBudgetStore store, string? ledgerFolder, OpenDoor door, TimeProvider clock)
 {
+    /// <summary>
+    /// A visitor's own day, by the session the door opened for them: their day's limit and what they spent; not found
+    /// for a session the door didn't open, which is no visitor's.
+    /// </summary>
+    public async Task<VisitorDayAnswer> VisitorDayAsync(string id)
+    {
+        if (door.VisitorTagOfSession(id) is not { } tag)
+            return TypedResults.NotFound();
+
+        var today = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
+        var ledger = UsageReport.ReadMonth(ledgerFolder, today);
+        var reply = BudgetUse.OfVisitor(today, ledger, tag, await store.ListAsync());
+        return TypedResults.Json(reply, BudgetJson.Options);
+    }
+
     /// <summary>Every budget, and what has been spent today and this month.</summary>
     public async Task<ListAnswer> ListAsync()
     {
@@ -56,7 +78,7 @@ internal sealed class BudgetHandlers(IBudgetStore store, string? ledgerFolder, O
 
         if (budget.FindProblems() is { Count: > 0 } problems)
             return ApiErrors.BadRequest(string.Join(" ", problems.Select(Worded)));
-        if (budget.For == BudgetFor.EachVisitor && door.VisitorSalt is null)
+        if (budget.For == BudgetFor.EachVisitor && door.Options.VisitorSalt is null)
         {
             var salt = new NoVisitorSaltHoles(OpenDoorOptions.VisitorSaltSetting);
             return ApiErrors.BadRequest(MessageText.Format(BudgetMessage.NoVisitorSalt, salt));

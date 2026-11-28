@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace LouisAgent.Api.Contracts.Budgets;
 
 /// <summary>
@@ -28,6 +30,10 @@ public sealed record Budget(
     IReadOnlyList<decimal> WarnAt,
     BudgetAction Action)
 {
+    /// <summary>Whether it limits each visitor's day, the limit a visitor sees as theirs; worked out, not sent.</summary>
+    [JsonIgnore]
+    public bool LimitsEachVisitorsDay => For == BudgetFor.EachVisitor && Scope == BudgetScope.Day;
+
     /// <summary>Everything wrong with this budget, each named once; none when it can be kept.</summary>
     public IReadOnlyList<BudgetProblem> FindProblems()
     {

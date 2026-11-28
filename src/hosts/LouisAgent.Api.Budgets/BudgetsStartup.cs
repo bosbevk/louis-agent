@@ -29,7 +29,7 @@ public static class BudgetsStartup
         // The ledger is read where the host writes it; a host that keeps none reads an empty month.
         string? ledger = host.Agent.UsageLedger ? host.Agent.LogDirectory : null;
         builder.Services.AddSingleton(provider => new BudgetHandlers(provider.GetRequiredService<IBudgetStore>(),
-            ledger, provider.GetRequiredService<OpenDoor>().Options, TimeProvider.System));
+            ledger, provider.GetRequiredService<OpenDoor>(), TimeProvider.System));
         return builder;
     }
 
@@ -38,11 +38,13 @@ public static class BudgetsStartup
         database is null ? new InMemoryBudgetStore() : new MongoBudgetStore(database);
 
     /// <summary>
-    /// The routes, on the API's group, behind the admin key: the budgets, and one at its own address.
+    /// The routes, on the API's group: behind the admin key, the budgets, and one at its own address; beside a
+    /// session's own, a visitor's day, which the open door passes as it passes every call of a session it opened.
     /// </summary>
     public static IEndpointRouteBuilder MapLouisAgentBudgets(this IEndpointRouteBuilder v1, string? adminKey)
     {
         var handlers = v1.ServiceProvider.GetRequiredService<BudgetHandlers>();
+        v1.MapGet("/sessions/{id}/budget", handlers.VisitorDayAsync);
         var admin = v1.MapAdminGroup(adminKey);
         admin.MapGet("/budgets", handlers.ListAsync);
         admin.MapPut("/budgets/{id}", handlers.PutAsync);

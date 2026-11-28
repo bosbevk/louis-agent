@@ -1,3 +1,4 @@
+using LouisAgent.Api.Contracts.Budgets;
 using LouisAgent.Api.Contracts.Budgets.Replies;
 using LouisAgent.Api.Endpoints.Routing;
 using LouisAgent.Core.Usage.Periods;
@@ -34,6 +35,18 @@ internal static class BudgetUse
     }
 
     /// <summary>A period's spending, by everyone and by the sessions the open door let in.</summary>
+    /// <summary>One visitor's day, by their tag, against the tightest day's budget for each visitor.</summary>
+    public static VisitorBudgetReply OfVisitor(DateOnly today, IReadOnlyList<UsageRecord> ledger, string tag,
+        IReadOnlyList<Budget> budgets)
+    {
+        var limits = budgets.Where(budget => budget.LimitsEachVisitorsDay).Select(budget => budget.LimitUsd).ToList();
+        var theirs = ledger.Where(record => record.Visitor == tag && UsagePeriod.DayOf(today).Holds(record.At))
+            .ToList();
+        // A visitor who asked nothing today spent nothing; one whose requests nobody priced spent what is unknown.
+        decimal? spent = theirs.Count == 0 ? 0m : CostOf(theirs);
+        return new VisitorBudgetReply(limits.Count == 0 ? null : limits.Min(), spent);
+    }
+
     private static BudgetPeriodUse PeriodOf(List<UsageRecord> records) =>
         new(CostOf(records), CostOf(records.Where(record => record.Service == OpenDoor.LedgerService)));
 
