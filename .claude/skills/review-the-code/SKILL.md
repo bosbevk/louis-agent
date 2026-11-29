@@ -1,6 +1,6 @@
 ---
 name: review-the-code
-description: Reviews code that is written, a commit, a branch or a pull request, against every ADR and standard of the repo, and reports findings that each name their file, line, rule and fix, for the implementer to fix. Use when Louis asks to review code, a step, a commit, a branch or a pull request, says "review fix merge", or says merge, since every merge has its review first. Runs only on Opus 5.5 at high effort or Fable 5.2 at medium effort, and asks him which before it starts. Holds the ask and the check of the model, what is read first, the two passes, what is run, how a finding is ranked, and the review file handed over. A plan is review-a-plan's, and how a site looks is review-a-design's.
+description: Reviews code that is written, a commit, a branch or a pull request, against every ADR and standard of the repo, and reports findings that each name their file, line, rule and fix, for the implementer to fix. Use when Louis asks to review code, a step, a commit, a branch or a pull request, says "review fix merge", or says merge, since every merge asks him first whether to review. Runs only on Opus 5.5 at high effort or Fable 5.2 at medium effort, and asks him whether to review and on which before it starts, and again before a second review. Holds the ask and the check of the model, what is read first, the two passes, what is run, how a finding is ranked, and the review file handed over. A plan is review-a-plan's, and how a site looks is review-a-design's.
 ---
 
 # Review the code
@@ -8,10 +8,10 @@ description: Reviews code that is written, a commit, a branch or a pull request,
 A code review reads a change as it is written, against the plan it answers to and the rules of this repo, and
 says what is wrong, what is missing and what is good. Seven stops come first.
 
-1. **Ask which model, and wait.** Louis, 2026-11-29: "must be executed with Opus 5.5 high or Fable 5.2 medium.
-   When running I must be asked". Before a file is read, ask him which of the two this review runs on, on a card
-   where there is one. Ask on every run, also when the session is already on one of the two. Nothing starts
-   before his answer.
+1. **Ask whether, and on which model, and wait.** Louis, 2026-11-30: "the skill should ask me if I want a review
+   or not", before the first review and before any second one (his pick "Both"); and 2026-11-29: "must be
+   executed with Opus 5.5 high or Fable 5.2 medium. When running I must be asked". Before a file is read, ask
+   him on one card: no review, Opus 5.5 high or Fable 5.2 medium. Ask every time. On no, nothing is reviewed.
 2. **Check the pair, and say it.** After his pick, say the model and the effort this session is on, and bring
    them to the pair he picked (*The model and the effort*). On any other pair there is no review, not even a
    first look. The review's first line names the model and the effort it ran on.
@@ -34,7 +34,7 @@ says what is wrong, what is missing and what is good. Seven stops come first.
 
 ## The steps
 
-1. **Ask, check and say the pair** (stops 1 and 2).
+1. **Ask whether and which, check and say the pair** (stops 1 and 2).
 2. **Say what is reviewed**: the commit, the branch or the pull request, its base, and what is left out. Run
    `git fetch origin main`, and read the change as `git diff origin/main...HEAD`, never from a summary of it.
 3. **Read what the change answers to**: its plan in `src/docs/plans/` or its fix doc in `src/docs/fixes/`, the
@@ -159,13 +159,12 @@ thread, or to Louis in Rider. The reviewer commits none of them.
 ## Before a merge
 
 Louis, 2026-11-29: "this code review skill must run before each merge, and the findings must be resolved, then
-merged". The rule itself is a hard stop in `src/docs/CLAUDE.md`, and `/ship-it` holds the merge. Here is what
-resolved means.
+merged", and 2026-11-30, that he is asked whether he wants it. The rule is a hard stop in `src/docs/CLAUDE.md`,
+and `/ship-it` holds the merge. Here is what resolved means.
 
-- The review is of the pull request's last push. A push after the review is reviewed too: read the new
-  commits' diff, run what they touch, and add them to the same review file.
-- A finding that blocks the merge is fixed by the implementer, its test passes, and the reviewer reads the
-  fix. A choice has his pick, and the pick is built or put on the TODO by his word. A nit is fixed, or he said
+- The review is of the pull request's last push. After the fixes, ask him again whether to review them (stop
+  1). On yes, read the new commits' diff, run what they touch, and add them to the same review file.
+- A finding that blocks the merge is fixed by the implementer and its test passes. A choice has his pick, and the pick is built or put on the TODO by his word. A nit is fixed, or he said
   to leave it.
 - The review file ends with *Resolved*: a row per finding, with fixed and its commit, or left and his words.
   A finding with no row means no merge.
