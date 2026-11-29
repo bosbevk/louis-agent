@@ -131,7 +131,7 @@ done when Claude has written its learning write-up and Louis has read it.
 | 4 | The sales playground: the demo identity, each pitch a simulation over made-up data, cost on screen | Measured | Next, after the framework | F40 |
 | 5 | Cost you can see and stop: estimates, budgets that warn, ask or stop, cost per customer, the bill check | Cost | Now, F8 done (2026-11-27) | F7 |
 | 6 | Orchestration, the engine's workflow: one delegation function, hand-off, typed results checked in code (the orchestrator as an identity dropped, 2026-11-07) | Checked, not trusted | Now, after the builder | F39 |
-| 7 | Checked and guarded: append-only history, drafts a person approves, safety and audit | Guards in code | Now: FX4 after durable sessions, F41 and F42 after F7 (2026-11-22) | FX4, F41, F42 |
+| 7 | Checked and guarded: append-only history, drafts a person approves, safety and audit | Guards in code | Now: FX4 after durable sessions, F41 and F42 after the builder, F140 (2026-11-29) | FX4, F41, F42 |
 | 8 | Their systems, no code: someone else's MCP server plugged in as a pack, our guards around it | Their systems | Next | F36 |
 | 9 | What a sale needs: accounts and tenants, reliability, local models, the engine as a product, hosting | Your data, your model | Next; F61.1 to F61.5 built the accounts and F61.4 put Puls in Azure, taken down again on 2026-11-09 (louis-agent.dev runs alone); F43's first child, durable sessions, comes after F171.1 and before F157, and F8's reliability follows FX4 (2026-11-22) | F43, F8, F15, F44, F51, F61 |
 | Framework | The framework's track: a builder for the common path, its own docs, an example outside Puls, a side-by-side with Microsoft Agent Framework, packaging in place; its own repo after the engine features | The engine | Now; the example outside Puls has its service, pack, identity and recorded demo (F106.3.1, F106.3.2, F106.3.4), its workflow and second department remain; the builder comes after F42 (F140, 2026-11-22) | F106, F140, F74, F44, F47, F126 |
@@ -145,8 +145,10 @@ phase they sit in. After the old words are renamed (CL69) come the evals (F126),
 to have kept an agent working. Then a photo or a PDF reaches a tool (F171.1), which is engine work though the bill
 checker asked for it, and then durable sessions (F43's first child), so a restart no longer ends a conversation.
 Five rows from Phases 5, 7 and 9 follow, in the order of what hurts a person using an agent first: append-only
-history (FX4), reliability (F8), budgets (F7), drafts and approvals (F41), and safety and audit (F42). The builder
-(F140) closes the run, so the first product host outside this repository is written on it. The bill checker's
+history (FX4), reliability (F8) and budgets (F7). Then comes the builder (F140), moved up on 2026-11-29 to right
+after the budgets (Louis: "we have to make it easy for devs to work with, to add an agent and to configure a host",
+"after f7"), so the first product host outside this repository is written on it and an agent is one package a host
+adds with one line. Drafts and approvals (F41) and safety and audit (F42) close the run. The bill checker's
 other children and the Google suite (F157) come after. The order follows what others name for production, read on
 2026-11-22: evals early and a regression suite
 ([Anthropic](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)), sessions that survive a
@@ -206,7 +208,8 @@ builder so a first agent takes a few lines (F106.1), the framework's own docs (F
 (F74, the [Phase 10 draft](src/docs/plans/phase-10-engine-package.md)'s Stage A). The engine's own repo (Stage B) still
 waits for the engine features; a developer's product, never a business's. Built so far: the example's service and
 pack (F106.3.1), its identity (F106.3.2) and its recorded demo (F106.3.4); its workflow in code (F106.3.3) and its
-second department (F106.3.5) remain. The builder returns as F140, one builder a host names its parts with. The evals
+second department (F106.3.5) remain. The builder returns as F140, one builder a host names its parts with, and one of its children makes an agent one
+package a host adds with one Add method ([draft](src/docs/plans/F140-an-agent-is-one-add-method.md)). The evals
 were redesigned in F126: one file of conversations beside each agent, replayed free
 ([ADR 0134](src/docs/adr/0134-an-eval-is-one-file-of-conversations.md)).
 
