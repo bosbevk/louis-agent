@@ -275,6 +275,24 @@ public class TurnStreamTests
     }
 
     /// <summary>
+    /// A stop at a budget that asks to go on (F7.3) marks the turn as asking, beside its words; a plain budget stop
+    /// doesn't.
+    /// </summary>
+    [TestCase("budget_ask_error", true)]
+    [TestCase("budget_error", false)]
+    public void ABudgetStop_MarksTheTurnAsAsking_OnlyWhenItAsks(string kind, bool asks)
+    {
+        const string words = "This chat has reached its spending limit.";
+        var turn = Apply(("error", $$$"""{"type":"error","error":{"type":"{{{kind}}}","message":"{{{words}}}"}}"""));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(turn.AsksToGoOn, Is.EqualTo(asks));
+            Assert.That(turn.Error, Is.EqualTo(words));
+        });
+    }
+
+    /// <summary>
     /// An event the app doesn't know is skipped quietly; it never breaks the turn.
     /// </summary>
     [Test]

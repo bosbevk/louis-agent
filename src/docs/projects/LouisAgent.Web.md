@@ -119,7 +119,7 @@ Follow one message through four steps.
 **One runner holds the turn's life.** `ChatRunner` holds what every chat page does with a message. It keeps the
 draft and its attachments, and the page the visitor is reading when one is set, which is sent once and then
 forgotten. It opens the session on the first message, streams the answer, can stop it, saves the chat, and puts
-errors in the app's own words.
+errors in the app's own words, through `ChatWords`, which also writes a new chat's title.
 
 Every turn the API ends says why it stopped, a cancelled one too. So a stream that closes without that has been cut
 short, and the runner says so on the turn, with how long it ran, instead of passing it off as a whole answer.
@@ -147,6 +147,22 @@ warning, the API sends a `budget_warning` event, and `TurnStream` keeps its word
 of an older one, while the answer's blocks go on around it. `TurnView` draws it as a `Notice` under the answer,
 above a stop or an error. A finished turn keeps what it drew, so closing the notice lets it draw once more without
 it. The close isn't saved with the chat: a reload shows the warning again, as it shows the turn's error.
+
+**A budget that asks lets the chat go on.** When a turn stops at one of the site's budgets that asks to go on, the
+API ends it with a `budget_ask_error`, and `TurnStream` marks the turn as asking (`AsksToGoOn`) beside its error's
+words. The runner then hands the turn to `ChatAsks`, which checks quietly where the chat's ask stands, through
+`BudgetAskWatch`: at once, then every 15 seconds while the chat waits for the site's owner, for up to 15 minutes.
+Each answer it reads is kept on the turn (`Ask`) and the page redraws. The owner's own chat reads "go on" at once.
+A visitor's reads "waiting" until the owner answers, then "go on" or "refused". An answer the API couldn't give
+changes nothing and is read again next time. The answer isn't saved with the chat, since it is only true while the
+chat is open, and a new turn ends the check. After 15 minutes the chat stops checking. An approval after that still
+lets its next message go on, because the check on the server knows.
+
+Going on takes two calls. `ChatRunner.CarryOnAsync` asks the API for the chat to go on, which grants the owner's own
+chat one more of its limit and allows a visitor's once it was approved. Then it starts a turn with no words of the
+person's own that carries the answer on (`carryOn` in the message's body). The stopped turn no longer offers to go
+on. Refused, the chat's notice says it can't go on yet. The chat's three calls to the budgets, the visitor's day
+among them, are `BudgetApi`, a client of that one area over `AgentApi`.
 
 #### An answer can hold more than words
 
@@ -1179,9 +1195,9 @@ This section is for looking a file up, not for reading through. Each row is a fo
 
 | Path | What's in it |
 |---|---|
-| `Api/` | `AgentApi`, `AgentApiException` (an error with its status). The events are the session-stream reader's `SessionEvent`s (`LouisAgent.SessionStream`) |
+| `Api/` | `AgentApi`, `AgentApiException` (an error with its status). The events are the session-stream reader's `SessionEvent`s (`LouisAgent.SessionStream`). `Api/Budgets/`: `BudgetApi`, a chat's calls to the site's budgets (its visitor's day, its ask, going on) |
 | `Api/AskedToolset.cs`, `Api/ScriptLanguage.cs` | The browser side's own copies of the names it uses (it cannot reference core); a test in `api.tests` checks them against core's, so they cannot drift (ADR 0043) |
-| `Chats/` | The records (`Chat`, `Turn`, `Block`, `BlockKind`, `Attachment`), the stream's folding (`TurnStream`, `Delegation`, `WorkStatus`, `RolePhases`, `SubagentAnswer`) and `ChatRunner` |
+| `Chats/` | The records (`Chat`, `Turn`, `Block`, `BlockKind`, `Attachment`), the stream's folding (`TurnStream`, `Delegation`, `WorkStatus`, `RolePhases`, `SubagentAnswer`) and `ChatRunner`. `Chats/Asks/`: `ChatAsks` and `BudgetAskWatch`, a stopped chat's ask checked and going on. `Chats/Words/`: `ChatWords`, a new chat's title and an error in the app's words |
 | `Chats/Calls/` | `CardCall`, `OfferCall`, `Offered`, `OfferChoice`, `CardsLast`: the tool calls the chat draws (F127.4.1); `WatchedAsk`, an ask shown in its agent's window (F127.4.2) |
 | `Components/` | `TurnView`, `BlocksView`, `DelegationCard`, `CurrencySwitcher`; each component's C# in its `.razor.cs`; in `Blocks/`, `DrawnCard` and `OfferCards` |
 | `Components/Areas/` | `SiteAreasServices` (`AddSiteAreas`), `SiteAreasBuilder`, `SiteArea` and `SiteAreas`: how a site names its areas (F127.6) |

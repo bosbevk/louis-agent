@@ -320,6 +320,9 @@ public sealed record ChatText
 
     public string ApiUnreachable { get; init; } = "Can't reach the agent API. Is the api container running?";
 
+    /// <summary>A chat at its spending limit that was refused going on (F7.3), as when nobody has agreed yet.</summary>
+    public string CantGoOnYet { get; init; } = "This chat can't go on yet.";
+
     public string Currency { get; init; } = "Currency";
     public string AsCharged { get; init; } = "As charged";
 

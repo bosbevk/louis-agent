@@ -23,18 +23,22 @@ public static class FixtureApi
 
     /// <summary>
     /// The same, with the stub's request log, for a test that checks what was asked of the API; a turn's answer says
-    /// the server paced it when the test asks (F156).
+    /// the server paced it when the test asks (F156); and the first message stops at a budget that asks to go on
+    /// when the test asks (F7.3), the ones after it answered as recorded.
     /// </summary>
     public static AgentApi Client(ChatSettings settings, out StubHandler handler, bool sessionGone = false,
-        bool paced = false, bool cutShort = false)
+        bool paced = false, bool cutShort = false, bool asksToGoOn = false)
     {
+        int messages = 0;
         handler = new StubHandler(request =>
         {
-            var answer = (sessionGone, cutShort) switch
+            bool message = request.RequestUri!.AbsolutePath == $"/v1/sessions/{SessionId}/messages";
+            bool firstAsks = asksToGoOn && message && messages++ == 0;
+            var answer = (sessionGone, cutShort, firstAsks) switch
             {
-                (true, _) => AnswerSessionGone(request),
-                (_, true) when request.RequestUri!.AbsolutePath == $"/v1/sessions/{SessionId}/messages" =>
-                    StreamCutShort(),
+                (true, _, _) => AnswerSessionGone(request),
+                (_, true, _) when message => StreamCutShort(),
+                (_, _, true) => StreamAsksToGoOn(),
                 _ => Answer(request)
             };
             if (paced && request.RequestUri!.AbsolutePath == $"/v1/sessions/{SessionId}/messages")
@@ -80,6 +84,9 @@ public static class FixtureApi
                 Json($$"""{"session_id":"{{SessionId}}","toolsets":["agents","web"]}"""),
             ($"/v1/sessions/{SessionId}/messages", _, true) => Stream(),
             ($"/v1/sessions/{SessionId}/budget", true, _) => Json("""{"limit_usd":5.00,"spent_usd":0.42}"""),
+            ($"/v1/sessions/{SessionId}/budget/ask", true, _) => Json("""{"state":"go_on"}"""),
+            ($"/v1/sessions/{SessionId}/budget/ask/go-on", _, true) =>
+                new HttpResponseMessage(HttpStatusCode.NoContent),
             ("/v1/git/status", true, _) => Json("""{"branch":"main","files":[],"committed":null}"""),
             ("/v1/git/branches", true, _) => Json("""{"current":"main","branches":[],"message":null}"""),
             ("/v1/git/commits", true, _) => Json("""{"commits":[]}"""),
@@ -102,6 +109,22 @@ public static class FixtureApi
     {
         var content = new StreamContent(File.OpenRead(SessionStreamFixture.StreamFile));
         content.Headers.ContentType = new MediaTypeHeaderValue("text/event-stream");
+        return new HttpResponseMessage(HttpStatusCode.OK) { Content = content };
+    }
+
+    /// <summary>A turn stopped before its first request by a budget that asks to go on (F7.3).</summary>
+    private static HttpResponseMessage StreamAsksToGoOn()
+    {
+        const string stopped = """
+                               event: message_start
+                               data: {"type":"message_start","message":{"session_id":"sess_fixture","role":"assistant","toolsets":["agents","web"],"session_role":null}}
+
+                               event: error
+                               data: {"type":"error","error":{"type":"budget_ask_error","message":"This chat has reached its spending limit. Go on to give it one more of its limit."}}
+
+
+                               """;
+        var content = new StringContent(stopped, Encoding.UTF8, "text/event-stream");
         return new HttpResponseMessage(HttpStatusCode.OK) { Content = content };
     }
 
