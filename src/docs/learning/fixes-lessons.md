@@ -1298,6 +1298,15 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX272 · State that isn't saved is read again on the way back
+
+A chat stopped at a budget that asks keeps what the owner answered only in memory, on purpose, since the server
+holds the truth and a saved copy could be stale. But only the end of a live turn started the check that reads it,
+so a reload came back with the stop's words and nothing more: no "waiting", no Go on, until the visitor typed
+again. When state lives on the server and only a view of it lives in the page, every way into the page has to read
+it, a reload as much as a new turn. Resuming a saved chat now starts the same check when its last turn asks. Skill
+16 (human in the loop: the person waiting is told where they stand, whatever brought them back).
+
 ## FX271 · A figure says how long it has been counting
 
 The budgets page shows two kinds of figure side by side: the spending, read back from the ledger so a restart loses
