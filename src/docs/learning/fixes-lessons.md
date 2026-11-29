@@ -1298,6 +1298,30 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX261 · Nothing asked is a known nothing
+
+Just after midnight the admin's Budgets page said "unknown" for today's spending, by everyone, by the visitors and
+by the busiest of them. Nothing was wrong with the ledger: nobody had asked anything yet. The sum the page reads
+adds up what the priced requests cost, and gives null when none of them was priced, which is right, since a cost
+nobody priced is not free (ADR 0007). But a day with no requests has no priced ones either, so it took the same
+null, and "nothing happened" read as "we don't know". The visitor's own figure had already been given the
+difference by hand, which is the sign it belonged in the sum itself. Now the sum says 0 for no requests and null
+only for requests nobody priced, and every figure gets it, with the busiest visitor of an empty day 0 too. The
+lesson is to tell apart the two empties a total can have: none counted, and none countable. Skill 18 (testing and
+shipping: the edge a test missed was the day's first minute).
+
+## FX260 · A name that only a stylesheet answers needs a test that asks it
+
+The admin's new Budgets link showed a filled purple square where every other link has its icon. The link asked for
+the frame's `coin`, and the frame had no coin any more: it and the work panel's `pulse` lived in Puls's stylesheet,
+which went with Puls's folders in F166.4, while the framework's own chat menus and header still named them. An icon
+here is a class whose drawing is a mask, so a missing class draws no error, only a box filled with the colour. The
+build can't see it, since a name in markup and a class in Sass are two strings nobody joins. The fix put the two
+drawings back, word for word, in the framework's own partial, and a test now reads every control that turns a
+parameter into an icon's class, then every page that gives one a plain name, and asks a stylesheet for each.
+Deleting a stylesheet should have asked who still named its classes. Skill 18 (testing and shipping: a link between
+two files that no compiler checks gets a test that does).
+
 ## FX258 · A recording keys a call by what makes it that call
 
 The triage eval was re-recorded and its replay failed at once: message 13, a tool's answer, had changed. Nothing in the agent had. The manager had read its run twice with the same arguments, once before a step was added to it and once after, and the replay handed the second read the first read's answer, because a tool's recording was found by its name and its arguments, and those were the same both times. Two calls that look alike are still two calls. The model gives every call its own id, and a replay plays the model's recorded answers whole, so each call comes back with the id it had when it ran live. Adding that id to the key makes the match exact, with nothing to count and nothing to reset, across every session of a trial. It cost one re-record of the three evals, $0.12, since every old key now misses. The lesson is that a self-initializing fake must key a recording by what makes the request unique, not by what usually does, and a tool that reads something that changes is exactly where "usually" breaks. Skill 12 (evaluation: a replay that is wrong in a rare case is wrong) and 18 (testing and shipping).

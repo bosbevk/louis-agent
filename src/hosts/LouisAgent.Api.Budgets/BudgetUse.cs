@@ -27,14 +27,13 @@ internal static class BudgetUse
         var month = ledger.Where(record => UsagePeriod.MonthOf(today).Holds(record.At)).ToList();
         var day = month.Where(record => UsagePeriod.DayOf(today).Holds(record.At)).ToList();
 
-        // Each visitor's day, by their tag, and the most any one of them spent.
+        // Each visitor's day, by their tag, and the most any one of them spent: nothing on a day no visitor came.
         var mostByOne = day.Where(record => record.Visitor is not null).GroupBy(record => record.Visitor)
-            .Select(visitor => CostOf(visitor)).Max();
+            .Select(visitor => CostOf(visitor)).DefaultIfEmpty(0m).Max();
         return new BudgetUseReply(PeriodOf(day), PeriodOf(month), mostByOne,
             UsageReport.Total(TotalKey, month).Unpriced);
     }
 
-    /// <summary>A period's spending, by everyone and by the sessions the open door let in.</summary>
     /// <summary>One visitor's day, by their tag, against the tightest day's budget for each visitor.</summary>
     public static VisitorBudgetReply OfVisitor(DateOnly today, IReadOnlyList<UsageRecord> ledger, string tag,
         IReadOnlyList<Budget> budgets)
@@ -42,14 +41,20 @@ internal static class BudgetUse
         var limits = budgets.Where(budget => budget.LimitsEachVisitorsDay).Select(budget => budget.LimitUsd).ToList();
         var theirs = ledger.Where(record => record.Visitor == tag && UsagePeriod.DayOf(today).Holds(record.At))
             .ToList();
-        // A visitor who asked nothing today spent nothing; one whose requests nobody priced spent what is unknown.
-        decimal? spent = theirs.Count == 0 ? 0m : CostOf(theirs);
-        return new VisitorBudgetReply(limits.Count == 0 ? null : limits.Min(), spent);
+        return new VisitorBudgetReply(limits.Count == 0 ? null : limits.Min(), CostOf(theirs));
     }
 
+    /// <summary>A period's spending, by everyone and by the sessions the open door let in.</summary>
     private static BudgetPeriodUse PeriodOf(List<UsageRecord> records) =>
         new(CostOf(records), CostOf(records.Where(record => record.Service == OpenDoor.LedgerService)));
 
-    /// <summary>What the requests cost in US dollars; null when none of them was priced.</summary>
-    private static decimal? CostOf(IEnumerable<UsageRecord> requests) => UsageReport.Total(TotalKey, requests).Cost;
+    /// <summary>
+    /// What the requests cost in US dollars: nothing when there were none, and unknown when there were some but none
+    /// was priced (FX261: an empty day read as unknown).
+    /// </summary>
+    private static decimal? CostOf(IEnumerable<UsageRecord> requests)
+    {
+        var asked = requests.ToList();
+        return asked.Count == 0 ? 0m : UsageReport.Total(TotalKey, asked).Cost;
+    }
 }
