@@ -1,6 +1,7 @@
 using LouisAgent.Api.Budgets.Check;
 using LouisAgent.Api.Budgets.Store;
 using LouisAgent.Api.Contracts.Budgets;
+using LouisAgent.Api.Contracts.Budgets.Replies;
 using LouisAgent.Api.Endpoints.Routing;
 using LouisAgent.Core.Usage.Budgets;
 using LouisAgent.Core.Usage.Records;
@@ -34,8 +35,11 @@ public class BudgetCheckTests
     /// <summary>A clock that always says the test's own time.</summary>
     private sealed class FixedClock(DateTimeOffset now) : TimeProvider
     {
+        /// <summary>The test's time, which a test may move on.</summary>
+        public DateTimeOffset Now { get; set; } = now;
+
         /// <summary>The test's time.</summary>
-        public override DateTimeOffset GetUtcNow() => now;
+        public override DateTimeOffset GetUtcNow() => Now;
     }
 
     /// <summary>A priced request of today, in the session and with the tags given.</summary>
@@ -222,6 +226,33 @@ public class BudgetCheckTests
         {
             Assert.That(before.Stop, Is.Null);
             Assert.That((await AskAsync(check)).Stop?.BudgetId, Is.EqualTo("chat-cap"));
+        });
+    }
+
+    /// <summary>
+    /// Each budget's warnings and stops today are counted for the admin's page: a warning once, each stopped request,
+    /// and none again once the day turns.
+    /// </summary>
+    [Test]
+    public async Task EachBudgetsWarningsAndStops_AreCountedForTheDay()
+    {
+        var store = new InMemoryBudgetStore();
+        await store.SaveAsync(ChatCap);
+        var clock = new FixedClock(Now);
+        var tally = new SpendTally(new ListUsageSink(), clock);
+        tally.Seed([Spent(0.11m)]);
+        var check = new BudgetCheck(store, tally, clock);
+
+        await AskAsync(check);
+        await AskAsync(check);
+        var today = check.Today();
+        clock.Now = Now.AddDays(1);
+        var tomorrow = check.Today();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(today, Is.EqualTo(new[] { new BudgetToday("chat-cap", 1, 2) }));
+            Assert.That(tomorrow, Is.Empty);
         });
     }
 

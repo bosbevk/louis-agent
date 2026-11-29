@@ -1,5 +1,6 @@
 using LouisAgent.Api.Budgets.Store;
 using LouisAgent.Api.Contracts.Budgets;
+using LouisAgent.Api.Contracts.Budgets.Replies;
 using LouisAgent.Core.Usage.Budgets;
 using LouisAgent.Core.Usage.Records;
 using LouisAgent.Core.Usage.Sinks;
@@ -33,6 +34,7 @@ namespace LouisAgent.Api.Budgets.Check;
 internal sealed class BudgetCheck(IBudgetStore store, SpendTally? spending, TimeProvider clock) : IBudgetCheck
 {
     private readonly WarningsGiven _given = new();
+    private readonly BudgetsToday _today = new();
     private IReadOnlyList<Budget>? _budgets;
 
     /// <summary>The budgets it obeys now, by id; none until it has first read them.</summary>
@@ -58,8 +60,14 @@ internal sealed class BudgetCheck(IBudgetStore store, SpendTally? spending, Time
                     BudgetTotal.OpensAgain(budget.Scope, today));
         }
 
+        // What each budget did is counted for the admin's page: each warning given, and the request it stopped.
+        foreach (var warning in warnings) _today.Warned(warning.BudgetId, today);
+        if (stop is not null) _today.Stopped(stop.BudgetId, today);
         return new BudgetVerdict(stop, warnings);
     }
+
+    /// <summary>Each budget that warned or stopped today, with how often, for the admin's page.</summary>
+    public IReadOnlyList<BudgetToday> Today() => _today.Of(DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime));
 
     /// <summary>Reads the budgets from their store again, after the admin saved or removed one.</summary>
     public async Task ReloadAsync() => await ReadAsync();

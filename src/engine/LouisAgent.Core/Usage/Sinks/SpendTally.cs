@@ -94,7 +94,7 @@ public sealed class SpendTally(IUsageSink inner, TimeProvider clock) : IUsageSin
         if (!UsagePeriod.MonthOf(_today).Holds(record.At)) yield break;
         if (record.Session is { } session) yield return SpendKey.OfSession(session);
         // A subagent's request was rolled up into its parent's row, which counts for everything else.
-        if (record.Parent is not null) yield break;
+        if (record.IsRolledUpByItsParent) yield break;
 
         var day = DateOnly.FromDateTime(record.At.UtcDateTime);
         yield return SpendKey.OfMonth(day);

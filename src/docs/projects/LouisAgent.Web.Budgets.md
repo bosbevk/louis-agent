@@ -51,6 +51,10 @@ reason shows on the form.
 visitors, and a budget for each visitor against the busiest visitor's day; its share of the limit is that figure over
 the limit, rounded down. A budget for each chat, task or run has no one figure, since each has its own, and says so.
 
+Each row also says what the budget did today, from the list's `Today`: "warned 1 · stopped 2", a count of 0 left
+out, or "quiet" when it did neither. The counts are the API's, kept as the budgets' check answers, so the page shows
+what the agents were actually told and refused, not a guess from the spending.
+
 ![Its classes: the page reads the budgets through the client; the form holds a draft; each row's use is asked of BudgetUsed](diagrams/LouisAgent.Web.Budgets-classes.svg)
 
 ### 4. The words

@@ -61,4 +61,12 @@ public sealed record UsageRecord(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     bool? CacheHit = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    string? Visitor = null);
+    string? Visitor = null)
+{
+    /// <summary>
+    /// Whether a subagent made this request: its cost also reaches the ledger in the roll-up row its parent writes, so
+    /// a total beyond the subagent's own session counts it there, once (F7.2). Worked out, not written.
+    /// </summary>
+    [JsonIgnore]
+    public bool IsRolledUpByItsParent => Parent is not null;
+}

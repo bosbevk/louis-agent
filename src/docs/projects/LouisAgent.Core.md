@@ -185,8 +185,9 @@ sums start again, and when the month turns everything does, as a fresh read of t
 Two kinds of record are counted with care. A request nobody could price adds nothing, and its model is logged once,
 so the sums never hold a guess. And a request a subagent made counts only toward the subagent's own session: its
 parent writes a roll-up row for it, and that row is what reaches the parent's session, the run, the visitor, the day
-and the month, so a delegation is counted once, whether the subagent ran here or on another instance. The host hands
-the total on as `AgentHostContext.Spending`.
+and the month, so a delegation is counted once, whether the subagent ran here or on another instance. A record
+answers that itself, `UsageRecord.IsRolledUpByItsParent`, so every reader of the ledger that adds up beyond one
+session asks it the same way. The host hands the total on as `AgentHostContext.Spending`.
 
 Before each request goes out, the turn's budgets are asked whether it may. `BudgetCheckingChatClient` sits inside
 the tool loop, just before the usage recorder, and on the summaries' and the tools' clients too, so every round and

@@ -85,6 +85,11 @@ isn't counted as free: what was spent stays unknown when there were requests but
 how many requests this month had no price. A period with no requests at all is different: nothing was asked, so
 nothing was spent, and it reads 0, the busiest visitor of a day no visitor came too.
 
+A subagent's own requests are counted once. They're in the ledger, and so is the roll-up row their parent wrote for
+them, so `BudgetUse` leaves out a record that `UsageRecord.IsRolledUpByItsParent` says its parent's roll-up already
+counts. It's the same rule core's running total follows, asked of the record in both places, so the page and the
+check never disagree about what a delegation cost.
+
 `BudgetUse` reads no file. It's handed the records and hands back the reply, so a test gives it a ledger of its own;
 the routes read the month's ledger and call it.
 
@@ -98,7 +103,7 @@ the host keeps no ledger. The second maps three routes, all behind the admin key
 
 | Route | What it answers |
 |---|---|
-| `GET /v1/admin/budgets` | Every budget, by id, and what has been spent today and this month (`BudgetsReply`) |
+| `GET /v1/admin/budgets` | Every budget, by id, what has been spent today and this month, and what each budget did today (`BudgetsReply`) |
 | `PUT /v1/admin/budgets/{id}` | Adds or changes the budget at that address: `204`, or a `400` with the reasons |
 | `DELETE /v1/admin/budgets/{id}` | Removes it: `204`, whether it was kept or not |
 
@@ -156,6 +161,11 @@ limit, and, for a day or a month, when it opens again, at the next UTC midnight 
 warn budget at its limit doesn't stop: it warns a last time at the whole limit and lets the request go. A host that
 keeps no ledger has no running total, and then nothing is stopped.
 
+As it answers, the check counts what each budget did today for the admin's page (`BudgetsToday`): each warning it
+gave and each request it stopped. The list route hands the counts back beside the budgets, as `BudgetToday`, one for
+each budget that warned or stopped; a quiet one isn't listed. The counts start again when the UTC day turns, and,
+kept in memory, after a restart.
+
 ## Structure
 
 ```
@@ -166,7 +176,8 @@ src/hosts/LouisAgent.Api.Budgets/
 ├── Check/
 │   ├── BudgetCheck.cs            # the engine's question before each request, answered from the budgets
 │   ├── BudgetTotal.cs            # which total a budget reads for a turn, and when it opens again
-│   └── WarningsGiven.cs          # each threshold warned once per total
+│   ├── WarningsGiven.cs          # each threshold warned once per total
+│   └── BudgetsToday.cs           # each budget's warnings and stops today, for the page
 ├── Store/
 │   ├── IBudgetStore.cs           # the seam: list by id, save by id, delete
 │   ├── InMemoryBudgetStore.cs    # budgets in this process's memory
@@ -192,6 +203,7 @@ src/tests/hosts/LouisAgent.Api.Budgets.IntegrationTests/  # the contract on a re
 | `BudgetCheck` | The engine's `IBudgetCheck`: before each request, every budget that covers the turn against its total, a warning once, a stop at the limit |
 | `BudgetTotal` | Which running total a budget reads for a turn, and when a day's or a month's opens again |
 | `WarningsGiven` | The warnings given, each threshold once per budget and total, forgotten when the month turns |
+| `BudgetsToday` | Each budget's warnings and stopped requests today, started again when the day turns |
 
 ## Tests
 
@@ -218,7 +230,9 @@ turn: under every limit the request goes; a stop budget and an ask budget at the
 the spent and the limit; a warn budget warns at the whole limit and goes on; a threshold warns once; one chat's
 total stops no other; a day's and a month's budget say when they open again; a budget for the visitors leaves the
 admin's chat alone; each visitor's warning is theirs and the month's isn't; a run's budget adds up every session of
-the run; a budget saved later applies once the check reads the store again; and a host with no ledger stops nothing.
+the run; a budget saved later applies once the check reads the store again; a host with no ledger stops nothing; and
+each budget's warnings and stops are counted for the day and gone the next. `BudgetUseTests` also holds that a
+subagent's own request is counted once, through its parent's roll-up.
 
 ## Limits and plans
 

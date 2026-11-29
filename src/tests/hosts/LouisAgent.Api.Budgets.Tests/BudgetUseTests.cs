@@ -108,6 +108,31 @@ public class BudgetUseTests
         });
     }
 
+    /// <summary>
+    /// A subagent's own request is counted once, through the roll-up its parent wrote for it, as the budgets' running
+    /// total counts it (F7.2), never a second time beside it.
+    /// </summary>
+    [Test]
+    public void ASubagentsOwnRequest_CountsOnce_ThroughItsParentsRollUp()
+    {
+        var rollUp = Visitors(Noon, "visitor-a", 0.20m) with { Purpose = UsagePurpose.SubSession };
+        var subagentsOwn = Visitors(Noon, "visitor-a", 0.20m) with
+        {
+            Session = "sess_child",
+            Parent = "sess_admin#1"
+        };
+        IReadOnlyList<UsageRecord> ledger = [rollUp, subagentsOwn];
+
+        var use = BudgetUse.Of(Today, ledger);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(use.Today, Is.EqualTo(new BudgetPeriodUse(0.20m, 0.20m)));
+            Assert.That(use.MostByOneVisitorToday, Is.EqualTo(0.20m));
+            Assert.That(BudgetUse.OfVisitor(Today, ledger, "visitor-a", []).SpentUsd, Is.EqualTo(0.20m));
+        });
+    }
+
     /// <summary>A request of the host's own, an admin's or an eval's, at the time given.</summary>
     private static UsageRecord Request(DateTimeOffset at, decimal? usd) => new(at, 1, UsagePurpose.Turn, "api",
         "sess_admin", 1, null, null, null, "claude-sonnet-5-5", new UsageTokens(10, 0, 0, 10, null), 1_000, "stop",

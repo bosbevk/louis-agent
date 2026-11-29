@@ -44,6 +44,28 @@ public class BudgetsPageTests
         });
     }
 
+    /// <summary>
+    /// Each budget's row says what it did today (F7.2): the warnings it gave and the requests it stopped, a quiet one
+    /// that it did nothing.
+    /// </summary>
+    [Test]
+    public void EachBudgetsDay_IsSaidInItsRow()
+    {
+        var chatCap = new Budget("chat-cap", BudgetFor.Everyone, BudgetScope.Session, 0.10m, [0.5m],
+            BudgetAction.Stop);
+        using var ctx = new BunitContext();
+        var api = new BudgetsApiStub(Use, VisitorDay, chatCap) { Today = [new BudgetToday("chat-cap", 1, 2)] };
+
+        var page = Render(ctx, api);
+        var rows = page.FindAll("tbody tr").Select(row => row.TextContent).ToList();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(rows[0], Does.Contain("warned 1 · stopped 2"), "chat-cap, first by id");
+            Assert.That(rows[1], Does.Contain("quiet"), "each-visitor-day did nothing today");
+        });
+    }
+
     /// <summary>With no budget, the list says nothing limits the agents but the account.</summary>
     [Test]
     public void NoBudgets_SaysSo()

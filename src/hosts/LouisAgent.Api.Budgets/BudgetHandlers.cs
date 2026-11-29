@@ -68,7 +68,7 @@ internal sealed class BudgetHandlers(
     {
         var today = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
         var use = BudgetUse.Of(today, UsageReport.ReadMonth(ledgerFolder, today));
-        var reply = new BudgetsReply(await store.ListAsync(), use);
+        var reply = new BudgetsReply(await store.ListAsync(), use, check.Today());
         return TypedResults.Json(reply, BudgetJson.Options);
     }
 
