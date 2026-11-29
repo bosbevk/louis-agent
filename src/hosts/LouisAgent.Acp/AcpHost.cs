@@ -4,6 +4,8 @@ using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Logging;
 using LouisAgent.Core.Messages;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
 namespace LouisAgent.Acp;
@@ -20,11 +22,23 @@ namespace LouisAgent.Acp;
 public static class AcpHost
 {
     /// <summary>Runs the server. If it fails, the reason goes to the log and the process exits with an error.</summary>
-    public static async Task RunAsync(AgentCatalog catalog, HostServices? services = null)
+    public static Task RunAsync(AgentCatalog catalog, HostServices? services = null) =>
+        RunAsync(() => AgentHost.Build(catalog, services ?? HostServices.None));
+
+    /// <summary>
+    /// Runs the server on the host the builder made (F140.1): its context, built the first time it is asked for. If it
+    /// fails, the reason goes to the log and the process exits with an error, as <see cref="RunAsync(AgentCatalog,
+    /// HostServices?)"/> does.
+    /// </summary>
+    public static Task RunAcpAsync(this IHost host) =>
+        RunAsync(host.Services.GetRequiredService<AgentHostContext>);
+
+    /// <summary>Builds the host's context, runs the server on it, and logs why if either fails.</summary>
+    private static async Task RunAsync(Func<AgentHostContext> build)
     {
         try
         {
-            var host = AgentHost.Build(catalog, services ?? HostServices.None);
+            var host = build();
             await new AcpServer(host.Engine, usageInChat: host.Agent.UsageInChat).RunAsync();
         }
         catch (Exception ex)

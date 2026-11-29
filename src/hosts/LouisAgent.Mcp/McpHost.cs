@@ -30,6 +30,14 @@ namespace LouisAgent.Mcp;
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0074-the-folders-say-what-ships.md">ADR 0074: framework and implementation are split</seealso>
 public static class McpHost
 {
+    /// <summary>
+    /// The same, on the host the builder made (F140.1): its catalogue and its services, and never its context, since a
+    /// tool host has no model.
+    /// </summary>
+    public static Task RunMcpAsync(this IHost host, string[] args) =>
+        RunAsync(args, host.Services.GetRequiredService<AgentCatalog>(),
+            host.Services.GetRequiredService<HostServices>());
+
     /// <summary>Serves the tools from your catalogue, over whichever transport the settings name.</summary>
     public static async Task RunAsync(string[] args, AgentCatalog catalog, HostServices? services = null)
     {
