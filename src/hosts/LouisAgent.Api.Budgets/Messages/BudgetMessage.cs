@@ -16,8 +16,10 @@ public enum BudgetMessage
     [Holes(typeof(UnknownStoredChoiceHoles))]
     UnknownStoredChoice,
 
-    [Description("A budget is sent as JSON: its id, who it is for, what it covers, its limit in US dollars, the " +
-                 "fractions it warns at, and what it does at the limit.")]
+    [Description("""
+                 A budget is sent as JSON: its id, who it is for, what it covers, its limit in US dollars,
+                 the fractions it warns at, and what it does at the limit.
+                 """)]
     BudgetNotRead,
 
     [Description("The budget's id '{Id}' isn't the one in its address, '{Address}'.")]
@@ -33,8 +35,10 @@ public enum BudgetMessage
     [Description("A budget for each visitor covers a day, since a visitor is only known for a day.")]
     EachVisitorBeyondADay,
 
-    [Description("A budget for each visitor needs {Setting}, the key a visitor's day tag is made with, and this " +
-                 "host has none.")]
+    [Description("""
+                 A budget for each visitor needs {Setting}, the key a visitor's day tag is made with,
+                 and this host has none.
+                 """)]
     [Holes(typeof(NoVisitorSaltHoles))]
     NoVisitorSalt,
 
@@ -51,7 +55,9 @@ public enum BudgetMessage
     [Description("This ask isn't waiting, so it has been answered already.")]
     AskNotWaiting,
 
-    [Description("The budgets stop nothing on this host: it keeps no usage ledger, since USAGE_LEDGER is off or " +
-                 "LOG_DIRECTORY isn't set, so nothing spent is counted.")]
+    [Description("""
+                 The budgets stop nothing on this host: it keeps no usage ledger,
+                 since USAGE_LEDGER is off or LOG_DIRECTORY isn't set, so nothing spent is counted.
+                 """)]
     NoLedgerNothingStops
 }

@@ -176,10 +176,10 @@ The layout rules are the root `.editorconfig`:
 - each brace on its own line, and no trailing spaces
 - an initializer (`new { … }`, `new Foo { … }`) with two or more properties puts each on its own line, one on one
 
-A line that is long only because of a web address, such as a `<seealso href>`, may run past 120. A tool's or a
-parameter's long `[Description]` is a raw string (`"""`), never `+` joins: C# keeps LF (`.gitattributes`), so the
-model reads one text everywhere. A message template keeps `+`, each line full (Louis, 2026-11-22, touched files).
-Any other string is built with `$"{…}"`, a `const` too, never `+` (Louis, 2026-11-27: "use $\"{}\"").
+A line long only for a web address, such as a `<seealso href>`, may run past 120. A long `[Description]`, a
+message template or a page's words is a raw string (`"""`), never `+` (C# keeps LF; Louis, 2026-11-29: "this is a
+no no"); an old `+` the model reads or a golden pins waits for its recordings. Any other string is built with
+`$"{…}"`, a `const` too, never `+` (Louis, 2026-11-27: "use $\"{}\"").
 
 ## How a file is changed
 

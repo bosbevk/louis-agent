@@ -100,7 +100,9 @@ public class TurnBudgetTests
         Assert.Multiple(() =>
         {
             Assert.That(stream, Does.Contain($"\"type\":\"{StreamErrorKind.BudgetAsk.Wire()}\""));
-            Assert.That(stream, Does.Contain(MessageText.Format(ApiUserText.BudgetAskedTheOwner)));
+            // The words are JSON on the stream, so their line break travels as \n.
+            Assert.That(stream,
+                Does.Contain(MessageText.Format(ApiUserText.BudgetAskedTheOwner).ReplaceLineEndings("\\n")));
             Assert.That(model.Requests, Is.Empty);
         });
     }

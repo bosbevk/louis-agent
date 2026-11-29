@@ -60,8 +60,10 @@ public static class BudgetsWords
         BudgetsPart.Refuse => "Refuse",
         BudgetsPart.AsksWaiting => "asks waiting",
         BudgetsPart.NoLedger =>
-            "This host keeps no usage ledger, so it can't count what is spent and these budgets stop nothing. " +
-            "Turn the ledger on to have them work.",
+            """
+            This host keeps no usage ledger, so it can't count what is spent and these budgets stop nothing.
+            Turn the ledger on to have them work.
+            """,
         _ => throw new ArgumentOutOfRangeException(nameof(part), part, null)
     });
 
