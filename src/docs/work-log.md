@@ -12,13 +12,13 @@
 
 | Kind | Done | Open in the TODO |
 |---|---|---|
-| Features (`F`) | 175 | 75 |
+| Features (`F`) | 175 | 76 |
 | Fixes (`FX`) | 256 | 4 |
 | Cleanups (`CL`) | 49 | 25 |
 
 A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per item.
 
-## Open (103 in the TODO)
+## Open (104 in the TODO)
 
 | Id | What | Phase |
 |---|---|---|
@@ -27,9 +27,9 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | F180 | A second model takes over when the first keeps failing | Later |
 | F181 | A usage unit of the site's own, its name and rate, the margin in it | Later, after F7 |
 | F7 | Cost you can see and stop: budgets set on an admin page; F7.1 the page done, F7.2 warn and stop done, F7.3 ask | Now, F7.3 next |
-| F41 | Drafts and approvals | Now, after F7 |
+| F140 | A host names its parts with one builder: `AddLouisAgent(catalog, agent => …)` and `UseLouisAgent()`, the middleware in its safe order; a child makes an agent one package added with one Add method; its own plan | Now, after F7 |
+| F41 | Drafts and approvals | Now, after F140 |
 | F42 | Safety and audit | Now, after F41 |
-| F140 | A host names its parts with one builder: `AddLouisAgent(catalog, agent => …)` and `UseLouisAgent()`, the middleware in its safe order; its own plan | Now, after F42 |
 | F157 | The Google integration suite: connect Google per tenant, read a sheet, a booking request, an Integrations section; four children | Next, after F171 |
 | F172 | What we are building, and what just landed: a `/now` page on both sites, read live from GitHub's TODO, work log and commit scopes; ten steps | Now |
 | F158 | A chart kind in the docs' diagram tool (Louis, 2026-11-17, of the stream probe's fluency graph, his pick B of three): a line and bar chart drawn from JSON in the pictures' own look, so a measured graph is drawn like every other picture (ADR 0118) | Next |
@@ -103,6 +103,7 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | F175 | Visitors connect their own Google, was F157.7 | Later |
 | F178 | Skills over MCP as SEP-2640 has it | Later |
 | F179 | The coding agent sees an image or a PDF you attach | Next, after F97.1 |
+| F182 | The evals, improved: what the old-against-new comparison found the new evals lack, in one feature | Later |
 | CL34 | The work email out of git history | Cleanups |
 | CL35 | `Web/Browsing/RedirectBodies` goes when a PuppeteerSharp release awaits its own redirect body ta… | Cleanups |
 | CL36 | Design docs for the four projects that have none | Cleanups |

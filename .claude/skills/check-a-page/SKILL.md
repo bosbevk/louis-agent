@@ -37,6 +37,9 @@ line.
   3 of 3, and not only its first.
 - **A section further down, at its own address.** A picture is the first screen of an address, in headless
   Chrome and in Playwright alike, and every section has its own address, so each is shot at its own.
+- **The whole page, after one section changed.** Go through it top to bottom once more and ask whether the
+  changed section still belongs: its sizes, its gaps and its shapes answer the sections round it. A builder
+  that works a section at a time skips this look (Lakenan, in `/design-a-graphic`'s references).
 - **Nothing cut off, and nothing on top of something else.**
 - **No error in the browser's console.**
 - **In dark, a colour that looks made for a light page.** No page sets `data-bs-theme`, so a Bootstrap value the

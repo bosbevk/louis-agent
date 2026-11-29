@@ -60,14 +60,30 @@ These are NN/g's five principles of visual design, made concrete.
 
 A picture that a script draws keeps its script, so it can be drawn again when the look changes.
 
+## The tells of a machine-made look
+
+A look seen on thousands of sites reads as a template's or a machine's, whoever made it (Lakenan).
+`/design-a-page` and `/review-a-design` hold a page against this list too.
+
+- Warm cream with terracotta, or near black with one acid accent.
+- A generic card kit, or a single accented word in a heading.
+- A tracked-out all-caps eyebrow above every section, a dot before it, or a dot between meta words.
+- A dark hero with a soft glow behind it.
+- Every element floating up as the page scrolls, all with the same timing.
+
+Two rules go with the list (Lakenan). **It changes with every model**, so for a new design look up what designers
+name that day, and say what was read. **A tell is fine when the business gives the reason**: a clarinet maker's
+dark ground is the wood of its clarinets. A reason any business could give is no reason.
+
 ## Checks before it is shown
 
 - Seen at its real size, and at the smallest size it is used (16 px for the mark, 390 px wide for a page).
 - Seen on a light ground and a dark one, where it is used on both.
 - Every text measured for contrast, and the ratio said.
-- Nothing from the anti-pattern list: warm cream with terracotta, near black with one acid accent, a generic card
-  kit, a single accented word in a heading, a tracked-out all-caps eyebrow, a dot between meta words.
+- Nothing from the list of tells below, unless the business itself gives the reason for it.
 - A shared picture is checked in the place it is shared: a link preview, a LinkedIn post.
+- Ask whether the picture could stand unchanged for another business. If it could, the plan's one thing to be
+  remembered by is missing or too general, so go back to the plan (Lakenan).
 
 ## Handing it over
 
@@ -90,3 +106,5 @@ out and said.
   `src/docs/plans/F151-themes-and-styles.md`, section 5
 - NN/g, [Principles of visual design](https://www.nngroup.com/articles/principles-visual-design/)
 - W3C, [WCAG 2.2, contrast (minimum)](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)
+- Jennie Lakenan, [What Gives AI-Generated Websites Away?](https://www.youtube.com/watch?v=eqrWkPWr8d0), for the
+  test "could this exist only for this business?"
