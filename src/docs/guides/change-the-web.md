@@ -124,10 +124,11 @@ agent answers. A visitor with no key or sign-in reaches it only through the host
 A site wraps the tag once, with its own words, as a component of its own, so a page places that and nothing is
 configured twice. `ChatWidgetTests` pins it folded and open.
 
-To give the guide a place on one page, as the starter's landing does, put a second widget of the same identity in
-that page, `<ChatWidget Layout="WidgetLayout.InPlace" />`, inside a box whose size you set in the site's Sass. It
-fills the box, always open, and shares the site's widget's talk. While its place is on screen it answers and the
-site's widget folds to a button; scrolled away, the site's widget answers again.
+To give the guide a place on one page, put a widget of the same identity in that page,
+`<ChatWidget Layout="WidgetLayout.InPlace" />`, inside a box whose size you set in the site's Sass. It fills the
+box, always open. When the site's frame has a widget of its own, the two share one talk, since every site keeps
+its guide, and only one answers: while the place is on screen it does and the site's widget folds to a
+button; scrolled away, the site's widget answers again. The starter's landing shows the widget in place on its own.
 
 ## Make a page move
 

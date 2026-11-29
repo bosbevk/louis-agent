@@ -6,8 +6,9 @@ namespace LouisAgent.Web.Controls.Widget.Door;
 /// demo's own window keeps its own session. Widgets that name no identity (a site with none of its own) share one too.
 /// </summary>
 /// <remarks>
-/// Registry (Fowler, PoEAA): one small shared object the site registers once, as it does <see cref="GuideDoor"/>; a
-/// site without it gets a widget that keeps its state to itself, as before. Louis's pick "The widget may name none",
+/// Registry (Fowler, PoEAA): one small shared object every site registers, one per visitor, beside
+/// <see cref="GuideDoor"/> (F185.2, Louis's pick "B", over a showroom-only keeper); a host that leaves it out gets a
+/// widget that keeps its state to itself. Louis's pick "The widget may name none",
 /// chosen over "A blank name" and "Give the site an identity" (F185.2): no identity is one key of
 /// its own here, so a site with no identity needs neither a made-up name nor an agent it does not have.
 /// </remarks>

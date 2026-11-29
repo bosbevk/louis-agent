@@ -3,6 +3,7 @@ using System.Reflection;
 using System.Text;
 using LouisAgent.Web.Api;
 using LouisAgent.Web.Chats;
+using LouisAgent.Web.Components.Areas;
 using LouisAgent.Web.Controls.Site.Addresses;
 using LouisAgent.Web.Controls.Widget;
 using LouisAgent.Web.Controls.Widget.Door;
@@ -90,8 +91,10 @@ public class ChatWidgetInPlaceTests
         ctx.Services.AddSingleton(new CurrencyState(api, ctx.JSInterop.JSRuntime));
         ctx.Services.AddSingleton(new ChatText());
         ctx.Services.AddSingleton(new SiteAddresses("home", ["/", "/identities"]));
-        ctx.Services.AddSingleton(new GuideKeeper());
         ctx.Services.AddSingleton(door);
+        // A site with no area named, the showroom left out: the guide is kept by every site, so its two widgets share
+        // one talk all the same (Louis's pick "B").
+        ctx.Services.AddSiteAreas(_ => { });
 
         module = ctx.JSInterop.SetupModule(FrameworkScripts.Widget);
         module.Setup<Page>("pageText").SetResult(new Page("/", "louis-agent", "An AI agent framework.", []));

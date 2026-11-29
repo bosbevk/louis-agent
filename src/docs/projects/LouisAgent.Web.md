@@ -64,7 +64,8 @@ sends it themselves.
 
 `Admin(layout)` adds the admin's frame, its home and its pages. Part 5 explains them.
 
-`Showroom(demos)` adds the demos, the demos' windows and the kept guide. Part 4 explains them.
+`Showroom(demos)` adds the demos and the demos' windows. Part 4 explains them. The guide's door and the guide kept
+across layouts come with every site, whatever areas it names.
 
 A library adds an area of its own through `Add`. The accounts' `Accounts(layout)` does that. An area may also bring a theme, a look the site can wear, in its `Theme` slot. Part 7 explains themes.
 
@@ -224,7 +225,7 @@ The widget knows the page. A script module beside it reads the page's address, t
 is sent, and the runner sends them with the first message written from a page. So the guide answers about what
 the visitor sees.
 
-The widget's talk outlives the widget. A site that has the showroom keeps one guide per identity, and one for the
+The widget's talk outlives the widget. Every site keeps one guide per identity for each visitor, and one for the
 widgets that name none (`Widget/Door/GuideKeeper`): its runner with the chat and the session, whether its panel
 is open, and the page its last message came from. A move to a page in another layout throws the widget away and
 builds another, and the new one takes that guide over, so the talk carries on, even in the middle of an answer. A

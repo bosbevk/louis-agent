@@ -74,6 +74,27 @@ public class SiteAreasTests
         });
     }
 
+    /// <summary>
+    /// Every site keeps its guide, the showroom named or not (F185.2, Louis's pick "B"), and keeps one per visitor: two
+    /// visitors' scopes, as the API host's prerender opens, never share a talk.
+    /// </summary>
+    [Test]
+    public void WithNoArea_TheGuideIsKept_OnePerVisitor()
+    {
+        using var provider = Named(_ => { }).BuildServiceProvider();
+
+        using var one = provider.CreateScope();
+        using var another = provider.CreateScope();
+        var keeper = one.ServiceProvider.GetService<GuideKeeper>();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(keeper, Is.Not.Null, "a site without the showroom keeps its guide");
+            Assert.That(one.ServiceProvider.GetService<GuideKeeper>(), Is.SameAs(keeper), "one for a visitor");
+            Assert.That(another.ServiceProvider.GetService<GuideKeeper>(), Is.Not.SameAs(keeper), "never shared");
+        });
+    }
+
     /// <summary>Each area the framework's web names registers its services, its frame and its pages.</summary>
     [Test]
     public void EachArea_RegistersItsServicesItsFrameAndItsPages()
