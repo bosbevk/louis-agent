@@ -80,8 +80,12 @@ an unfair advantage, and he names five: the founder (a rare expert), the market 
 product ("10X better than the competition"), acquisition (growth that costs no money), and monopoly (it gets
 harder to beat as it grows). At least one, said honestly. "None found" is a finding.
 
-For Louis, add two of his own. Does it prove the framework (2026-11-23: "we need proof the framework works")?
-And does building it teach a skill in GOAL.md's map that he has not yet learned?
+For Louis, add three of his own. Does it prove the framework (2026-11-23: "we need proof the framework works")?
+Does building it teach a skill in GOAL.md's map that he has not yet learned? And what is its social feature
+(2026-11-29: "All our apps going forward needs an social feature to it, otherwise it will fail")? Name what a
+user shares, or sees of other users, and whether it works with the first user or only with many. Say what it
+asks of privacy, and of the stores' rules for an app where users post, read that day. "None fits" is a finding
+put to him, never left out.
 
 ## The buyer talks
 
@@ -97,7 +101,7 @@ and one committing. Claude drafts the questions. Louis makes the calls.
 ## What the report holds
 
 A Claude Doc, in this order: the short answer (the verdict in three paragraphs), what the product has to do,
-the AI-first design with its picture, the rivals and their prices in one table, the market, the framework
+the AI-first design with its picture, the social feature, the rivals and their prices in one table, the market, the framework
 table, three ways to play it, the verdict and next step, the sources, and what was not read.
 
 ## Checks
@@ -105,6 +109,7 @@ table, three ways to play it, the verdict and next step, the sources, and what w
 - The first sentence is the verdict, and a reader who stops there knows what to do.
 - Every number has a link beside it or the words "not known" or "ours".
 - The design would still make sense with every rival's name removed.
+- The social feature is named, or "none fits" is said with why.
 - The framework table names code that exists on `origin/main` today.
 - Nothing in the repo changed.
 
