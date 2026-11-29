@@ -11,23 +11,32 @@ public static class ProgramListings
     /// an agent in the terminal.
     /// </summary>
     public const string CodingAgentProgram =
-        """
-        using LouisAgent.Core.Web;
-        using LouisAgent.Core.Anthropic;
-        using LouisAgent.Core.Ollama;
-        using LouisAgent.Core.OpenAi;
-        using LouisAgent.Core.Telemetry;
-        using LouisAgent.Core.Hosting;
-        using LouisAgent.Cli;
-        using LouisAgent.Coding;
+        $"""
+         using LouisAgent.Cli;
+         using LouisAgent.Coding;
+         using LouisAgent.Core.Anthropic;
+         using LouisAgent.Core.Hosting.Builder;
+         using LouisAgent.Core.Ollama;
+         using LouisAgent.Core.OpenAi;
+         using LouisAgent.Core.Telemetry;
+         using LouisAgent.Core.Web;
+         using Microsoft.Extensions.Hosting;
 
-        // Usage: LouisAgent.CodingCli [prompt]. It loads what this demo's catalogue names.
-        """ + "\n" + RunTheCodingAgent;
+         // Usage: LouisAgent.CodingCli [prompt]. It loads what this demo's catalogue names.
+         {RunTheCodingAgent}
+         """;
 
-    /// <summary>The call that starts the coding agent in the terminal, from its own <c>Program.cs</c>.</summary>
+    /// <summary>
+    /// The lines that start the coding agent in the terminal, from its own <c>Program.cs</c>: the host's parts and its
+    /// catalogue named once on the builder (F140.1), then the host it made run as a chat.
+    /// </summary>
     public const string RunTheCodingAgent =
         """
-        await CliHost.RunAsync(args, CodingCatalog.Create(), new HostServices(WebAccess.Create, OtlpTelemetry.Instance,
-            Providers: [AnthropicProvider.Instance, OllamaProvider.Instance, OpenAiCompatibleProvider.Instance]));
+        var builder = Host.CreateApplicationBuilder(args);
+        builder.AddLouisAgent(agent => agent
+            .Anthropic().Ollama().OpenAi()
+            .Web().Telemetry()
+            .AddCatalog(CodingCatalog.Create()));
+        await builder.Build().RunCliAsync(args);
         """;
 }
