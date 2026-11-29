@@ -5,6 +5,7 @@ using System.Net.ServerSentEvents;
 using System.Threading.Channels;
 using LouisAgent.Api.Messages;
 using LouisAgent.Api.Messages.Holes.Turns;
+using LouisAgent.Api.Sessions.Budgets;
 using LouisAgent.Api.Sessions.Log;
 using LouisAgent.Api.Sessions.Prompts;
 using LouisAgent.SessionStream.Wire.Requests;
@@ -13,6 +14,7 @@ using LouisAgent.Core.Logging;
 using LouisAgent.Core.Sessions.SubSessions;
 using LouisAgent.Api.Sessions.Store;
 using LouisAgent.Api.Sessions.Streaming;
+using LouisAgent.Core.Usage.Budgets;
 using LouisAgent.Core.Usage.Records;
 using LouisAgent.SessionStream;
 using Microsoft.Extensions.AI;
@@ -34,9 +36,12 @@ internal static class TurnStream
     /// Runs one turn and streams it: a user's command answered at once, or the engine's updates as the session's
     /// format writes them, a sub-session's events among them, and the turn's end or its failure with its kind.
     /// </summary>
+    /// <param name="check">
+    /// The site's budgets, asked before each of the turn's model requests; with none, nothing is asked.
+    /// </param>
     public static async IAsyncEnumerable<SseItem<string>> StreamTurnAsync(
         AgentEngine engine, AgentSession session, string prompt, CancellationTokenSource turn, TurnLog? log = null,
-        TurnSave? save = null)
+        TurnSave? save = null, IBudgetCheck? check = null)
     {
         var stream = StreamFormats.Create(session.StreamFormat, session.Id, session.Toolsets, session.Role);
         UsageScope? usage = null;
@@ -58,7 +63,9 @@ internal static class TurnStream
 
             // This is an async iterator, so a scope it makes current is lost at its first yield: the scope is activated
             // around each step of the engine's stream instead, which is where the model requests run.
-            usage = UsageScope.Begin(host: "api", session: session.Id, turn: session.Turns, tags: session.Tags);
+            // The site's budgets ride on the turn's scope, so each of its model requests asks them first (F7.2).
+            usage = UsageScope.Begin(host: "api", session: session.Id, turn: session.Turns, tags: session.Tags,
+                check: check);
             await using var updates = engine.StreamPromptAsync(session.Conversation, prompt, turn.Token)
                 .GetAsyncEnumerator(turn.Token);
             string stopReason = "end_turn";
@@ -109,7 +116,12 @@ internal static class TurnStream
                     if (content is FunctionCallContent call && !tools.Contains(call.Name)) tools.Add(call.Name);
                     foreach (var item in stream.Content(content)) yield return item;
                 }
+
+                foreach (var item in WarningsOf(usage, stream, session)) yield return item;
             }
+
+            // A warning given before the request that ended the turn, a stopped one too, is still said.
+            foreach (var item in WarningsOf(usage, stream, session)) yield return item;
 
             // The stream has ended (or thrown), so every request of the turn, a cancelled or failed one too, is in the
             // scope. None when no request returned (e.g. the first one failed): there is nothing to report.
@@ -158,6 +170,20 @@ internal static class TurnStream
             {
                 session.EndTurn(turn);
             }
+        }
+    }
+
+    /// <summary>
+    /// The budgets' warnings given since the last step (F7.2): each one logged for the admin, and the visitor's own
+    /// said in the chat.
+    /// </summary>
+    private static IEnumerable<SseItem<string>> WarningsOf(UsageScope usage, ITurnStreamFormat stream,
+        AgentSession session)
+    {
+        foreach (var warning in usage.TakeWarnings())
+        {
+            TurnWarnings.Write(warning, session.Id);
+            if (warning.ToTheVisitor) yield return stream.Warning(TurnWarnings.WordsOf(warning));
         }
     }
 }

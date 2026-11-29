@@ -142,6 +142,12 @@ text and tool cards. `DelegationCard` shows a subagent's work, live, with its co
 `ComposerButtons`, `ChatUsageBar` and `Notice` are the chat pieces both apps lay out, with slots for an app's
 own parts.
 
+**A budget's warning sits in the answer.** When one of the site's budgets that is the visitor's own passes a
+warning, the API sends a `budget_warning` event, and `TurnStream` keeps its words on the turn, the newest in place
+of an older one, while the answer's blocks go on around it. `TurnView` draws it as a `Notice` under the answer,
+above a stop or an error. A finished turn keeps what it drew, so closing the notice lets it draw once more without
+it. The close isn't saved with the chat: a reload shows the warning again, as it shows the turn's error.
+
 #### An answer can hold more than words
 
 **A card, or a set of choices.** The site pack has two tools for this, `ShowCard` and `Offer`. They draw nothing

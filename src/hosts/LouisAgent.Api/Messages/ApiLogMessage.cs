@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using LouisAgent.Api.Messages.Holes.Budgets;
 using LouisAgent.Api.Messages.Holes.Pages;
 using LouisAgent.Api.Messages.Holes.Sessions;
 using LouisAgent.Api.Messages.Holes.Turns;
@@ -44,4 +45,8 @@ public enum ApiLogMessage
     [Description("Turn {Number} of {Session} couldn't be kept, so a restart won't bring it back; the chat goes on")]
     [Holes(typeof(KeptTurnHoles))]
     TurnNotKept,
+
+    [Description("Budget {BudgetId} passed {Percent}% of its ${Limit} limit in session {Session}: ${Spent} spent")]
+    [Holes(typeof(BudgetPassedHoles))]
+    BudgetPassed,
 }

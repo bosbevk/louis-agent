@@ -63,6 +63,15 @@ public enum BudgetsPart
     /// <summary>A budget that warns at none.</summary>
     NoWarnings,
 
+    /// <summary>Before how many warnings a budget gave today (F7.2).</summary>
+    Warned,
+
+    /// <summary>Before how many requests a budget stopped today (F7.2).</summary>
+    Stopped,
+
+    /// <summary>A budget that neither warned nor stopped today (F7.2).</summary>
+    Quiet,
+
     /// <summary>A row's edit link.</summary>
     Edit,
 

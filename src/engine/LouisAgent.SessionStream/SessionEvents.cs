@@ -62,5 +62,18 @@ public sealed record ErrorReported(JsonElement Data) : SessionEvent("error", Dat
     }
 }
 
+/// <summary>
+/// One of the site's budgets passed a warning on the way to its limit (F7.2): the words the chat shows, while the
+/// answer goes on.
+/// </summary>
+public sealed record BudgetWarned(JsonElement Data) : SessionEvent("budget_warning", Data)
+{
+    /// <summary>The warning's words, as the chat shows them; none when the event carries none.</summary>
+    public string? Message =>
+        Data.TryGetProperty("message", out var message) && message.ValueKind == JsonValueKind.String
+            ? message.GetString()
+            : null;
+}
+
 /// <summary>A type the reader doesn't know yet: kept, never dropped.</summary>
 public sealed record UnknownEvent(string EventType, JsonElement Data) : SessionEvent(EventType, Data);

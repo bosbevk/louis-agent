@@ -2,6 +2,7 @@ using LouisAgent.Choices;
 using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Llm.Failures;
 using LouisAgent.Core.Llm.Replay;
+using LouisAgent.Core.Usage.Budgets;
 using LouisAgent.Evals.Contracts.Runs;
 using LouisAgent.Evals.Files;
 using LouisAgent.Evals.Grading;
@@ -97,6 +98,14 @@ public sealed class EvalRunner(ConversationPlayer player, TimeProvider clock)
         {
             return AtTheLimit(conversation, started, repeats, Whose.Judge, limit.Message);
         }
+        catch (AgentBudgetReachedException reached)
+        {
+            return AtABudget(conversation, started, repeats, Whose.Agent, reached.Message);
+        }
+        catch (JudgeFailedException failed) when (failed.InnerException is BudgetReachedException reached)
+        {
+            return AtABudget(conversation, started, repeats, Whose.Judge, reached.Message);
+        }
         catch (JudgeFailedException failed)
         {
             var judgeFailed = new JudgeFailedHoles(failed.Message);
@@ -140,6 +149,15 @@ public sealed class EvalRunner(ConversationPlayer player, TimeProvider clock)
         var reached = new AccountLimitReachedHoles(whose.Wire(), reason);
         return new PlayedConversation(new ConversationRun(conversation.Id, started.Repeats, repeats),
             MessageText.Format(RunMessage.AccountLimitReached, reached));
+    }
+
+    /// <summary>A conversation stopped at one of the site's budgets, with what was graded before it (F7.2).</summary>
+    private static PlayedConversation AtABudget(Conversation conversation, EvalRun started, List<RepeatRun> repeats,
+        Whose whose, string reason)
+    {
+        var reached = new BudgetReachedHoles(whose.Wire(), reason);
+        return new PlayedConversation(new ConversationRun(conversation.Id, started.Repeats, repeats),
+            MessageText.Format(RunMessage.BudgetReached, reached));
     }
 
     /// <summary>The run ended as it ended, at the clock's time, and kept once more.</summary>

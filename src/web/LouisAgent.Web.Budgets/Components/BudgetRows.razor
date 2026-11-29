@@ -1,5 +1,6 @@
-@* The budgets (F7.1): one row each, who it is for, what it covers, its limit, how much of it is used, its warnings
-   and what it does at the limit, with its own address to change it and a button to remove it. *@
+@* The budgets (F7.1): one row each, who it is for, what it covers, its limit, how much of it is used, its warnings,
+   what it does at the limit and what it did today (F7.2), with its own address to change it and a button to remove
+   it. *@
 <Panel>
     <DataTable TRow="Budget" Rows="Budgets" Key="budget => budget.Id" Empty="@NoneYet">
         <Column TRow="Budget" Title="@ColumnFor" Value="budget => BudgetsWords.For[budget.For]"/>
@@ -8,6 +9,7 @@
         <Column TRow="Budget" Title="@ColumnUsed" Value="UsedOf" Numeric="true"/>
         <Column TRow="Budget" Title="@ColumnWarns" Value="WarnsOf"/>
         <Column TRow="Budget" Title="@ColumnThen" Value="budget => BudgetsWords.Action[budget.Action]"/>
+        <Column TRow="Budget" Title="@ColumnToday" Value="TodayOf"/>
         <Column TRow="Budget">
             <ActionLink Text="@Edit" Href="@BudgetAddress.PageOf(context.Id)"/>
             <ActionButton Text="@Remove" OnClick="() => OnRemove.InvokeAsync(context.Id)"/>

@@ -253,11 +253,64 @@ test reached a script that runs only in a browser, and now one reads it. A stale
 fail to build in a way that looked like broken code; `dotnet build-server shutdown` cleared it. And a check for long
 lines printed what it found but didn't stop the commit after it, three times, until the check was made to stop.
 
+## F7.2: a budget that warns and stops (2026-11-29)
+
+F7.1 made the limits visible. F7.2 makes them bite. Before every request to the model, each tool round, each summary
+and each tool's own model call, the agent asks the turn's budgets whether it may go. At a limit nothing is sent, so
+nothing is spent, and the turn ends with the budget's own words: "This agent has reached its spending limit for now
+and can't answer until 2026-12-01 00:00 UTC." On the way there, a visitor gets a quiet warning in their chat, "This
+chat has used 80% of its spending limit", while the answer goes on.
+
+The first question was where the check sits. A turn's requests pass through one stack of wrappers in core, the same
+stack F8's "ask again after a busy moment" sits in, so the check is one more wrapper there, inside the tool loop, so
+every round is asked and not only the first. What made it a choice was the order a site starts in: the engine is
+built before the budgets library is added, so the engine can't simply be handed the budgets. Every request already
+carries a per-turn value, the `UsageScope`, that flows through `await` and names its session, run, task and visitor.
+Louis picked putting the check on that scope (Ambient Context), over handing it to the engine at build time and over
+a check only at the start of each turn. The scope already holds exactly what a budget needs, and a subagent inherits
+it. The cost is a hidden dependency, which Seemann calls an anti-pattern; with no check on the scope, as in the CLI or
+Rider, nothing is asked, so a host without budgets changes nothing.
+
+The second question was where "what was spent" comes from. F7.1's page reads the whole month's ledger every time,
+3.3 MB on the site that month, over a network share on Azure, which is fine for a page an admin opens and far too slow
+before every request. Louis picked a running total kept by the ledger's own writer (a Materialized View): each priced
+request is added as it's written, to its session, run, task, visitor's day, the visitors' day and month, the day and
+the month, and the month's file is read once at start-up so a restart forgets nothing. A check is then a dictionary
+lookup. It's exact in one process, which is what Azure runs per site. Two kinds of record needed care. A request
+nobody could price adds nothing, and its model is logged once, so the sums never hold a guess. And a subagent's
+request is in the ledger twice, once as its own row and once inside its parent's roll-up row; counting both doubled a
+delegation, so the subagent's own row counts toward its own chat only. That rule now lives on the record itself,
+`IsRolledUpByItsParent`, because the budgets page had the same double count and needed the same answer.
+
+The check is a budget's simplest possible reading: what has been spent so far against the limit, not an estimate of
+the next request, so a budget may overshoot by one request's cost, as a provider's own spend limits do. Warnings are
+given once per threshold, and only a visitor's own budgets, a chat's or their day's, reach their chat; everyone's month
+warns the admin in the log and on the budgets page, which now says what each budget did today. An `ask` budget stops
+like `stop` until F7.3 builds the offer to go on, so nothing is spent past a limit an admin set.
+
+An eval run obeys the same budgets. Its conversations already go through the sessions API, so the agent's turns were
+checked from the moment the API put the check on them; what the run needed was to stop on a `budget_error` rather than
+grade it, and a judge that asks too. The judge had been writing to a second ledger of its own, which a run's budget
+would never have seen, so it now records through the host's.
+
+No eval measured F7.2. It changes nothing the model reads, and the evals have no budget case yet. What was checked:
+the tests of each step, and the running site on `:5080`. A chat budget of $0.0004 warned mid-answer and stopped the
+next message with nothing sent; a $0.01 month's budget stopped a live eval run a second after it started, also with
+nothing sent. All of F7.2's live checks together cost about $0.011, $0.0083 of it a run I started by mistake.
+
+Three things went wrong and taught something. A test budget's line has to be set from the agent's real cost: the
+guide, once cached, spent $0.0002 a message, so two tries at higher lines never crossed them. The chat's warning
+passed its test and still wouldn't close in the browser, because a finished turn refuses to redraw on purpose and the
+test had clicked before the view settled; the test now renders twice before it clicks. And while working out why a
+start-run call returned an empty body, I sent it again, which started a real eval run after the test budget was gone;
+a call that starts paid work is read back, never resent, while it's being understood.
+
 ## Where skill 13 stands
 
 Here's how it does against the goal's four tests for a learned skill. It's built: seeing the cost (the ledger, the
 prices, showing it, M1) and cutting it (prompt caching, F4). Toolsets came with F5 (write-up 10); budgets are set and
-shown (F7.1), stopping at them is next (F7.2), and estimates and reconciliation are still planned (F6, F11). It's measured: F4 against the M1 baseline is −80% on the run and −87% on louis-agent's
+shown (F7.1) and warn and stop (F7.2), asking to go on is next (F7.3), and estimates and reconciliation are still
+planned (F6, F11). It's measured: F4 against the M1 baseline is −80% on the run and −87% on louis-agent's
 input, with 10 of 10 fixes held. It's written up, on this page for M1 and F4, to be extended at the rest of M2 and at
 M3. And it's explained, in the section below.
 
@@ -274,7 +327,10 @@ measuring a change. How prompt caching prices a request: what a marker covers, w
 matters, and why a write costs more than a read. Why a cache lifetime is chosen from the gaps between requests, not
 from how long a run takes, and how to measure it. Why a cache key is bytes, so a stable tool order and an untouched
 history are what make the cache hit. Why a replayed answer is a known $0 and not a blank, and why a replay miss must
-fail rather than call the model.
+fail rather than call the model. Why a budget is checked before each request, inside the tool loop, and not once a
+turn, and why the check reads a running total rather than the ledger. Why a delegation is counted once, through its
+parent's roll-up, and why that rule belongs to the record. Why a limit fails shut: an `ask` with nothing to ask yet
+stops.
 
 ---
 [Learning write-ups](README.md) · [Goal](../GOAL.md)

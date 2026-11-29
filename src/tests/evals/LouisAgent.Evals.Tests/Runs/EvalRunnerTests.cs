@@ -1,6 +1,8 @@
 using LouisAgent.Composition.Agents;
 using LouisAgent.Core.Llm.Failures;
 using LouisAgent.Core.Sessions.Replay.Store;
+using LouisAgent.Core.Usage.Budgets;
+using LouisAgent.Core.Usage.Records;
 using LouisAgent.Evals.Contracts.Grading;
 using LouisAgent.Evals.Contracts.Runs;
 using LouisAgent.Evals.Contracts.Transcripts;
@@ -154,6 +156,62 @@ public class EvalRunnerTests
         });
     }
 
+    /// <summary>
+    /// The agent's turn stopped at one of the site's budgets stops the run at once, naming it (F7.2): every ask after
+    /// it would be stopped the same way.
+    /// </summary>
+    [Test]
+    public async Task TheAgentsBudget_StopsTheRunAtOnce_NamingIt()
+    {
+        const string words = "This agent has reached its spending limit for now and can't answer until 2026-12-01.";
+        var api = new FakeSessionsApi(BudgetStopped(words), Answered("never asked"));
+
+        var run = await Runner(api).RunAsync(StartedRun(1), TwoConversations, Kept([]));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(run.Status, Is.EqualTo(RunStatus.CouldNotFinish));
+            Assert.That(run.StoppedBecause, Does.Contain("budget").And.Contain("2026-12-01"));
+            Assert.That(api.Asked(), Has.Count.EqualTo(1), "nothing more was asked");
+        });
+    }
+
+    /// <summary>
+    /// The judge is asked of the budgets before each request too: at a run's budget it sends nothing and the run
+    /// stops, naming the budget.
+    /// </summary>
+    [Test]
+    public async Task TheJudgesBudget_StopsTheRun_BeforeTheJudgeIsAsked()
+    {
+        var file = TwoConversations with
+        {
+            Conversations =
+            [
+                new Conversation("guide-pricing", [new Turn("What does it cost?") { Criteria = ["Says it is free"] }])
+            ]
+        };
+        var api = new FakeSessionsApi(Answered("It is free."));
+        var judgeModel = NotMet();
+        var runBudget = new StopsAt(new BudgetReached("eval-run", 0.31m, 0.30m, null));
+
+        var run = await Runner(api, judgeModel, budgets: runBudget).RunAsync(StartedRun(1), file, Kept([]));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(run.Status, Is.EqualTo(RunStatus.CouldNotFinish));
+            Assert.That(run.StoppedBecause, Does.Contain("budget").And.Contain("eval-run"));
+            Assert.That(judgeModel.Requests, Is.Empty, "the judge was never asked");
+        });
+    }
+
+    /// <summary>A check that stops every request at the budget given.</summary>
+    private sealed class StopsAt(BudgetReached reached) : IBudgetCheck
+    {
+        /// <summary>Stop, always.</summary>
+        public ValueTask<BudgetVerdict> BeforeAsync(UsageScope scope, CancellationToken cancellationToken) =>
+            ValueTask.FromResult(new BudgetVerdict(reached, []));
+    }
+
     /// <summary>The API refusing a session does the same, with the API's reason.</summary>
     [Test]
     public async Task TheApiRefusing_EndsTheRunAsCouldNotFinish_WithTheApisReason()
@@ -293,12 +351,15 @@ public class EvalRunnerTests
     private static FakeChatClient NotMet() => new(_ =>
         new ChatResponse(new ChatMessage(ChatRole.Assistant, """{"reason":"Read the answer.","met":false}""")));
 
-    /// <summary>The runner over this API and its page route, a judge on this model, a clock at the run's end.</summary>
+    /// <summary>
+    /// The runner over this API and its page route, a judge on this model asked of the budgets first as the host's
+    /// is, a clock at the run's end.
+    /// </summary>
     private static EvalRunner Runner(FakeSessionsApi api, FakeChatClient? judgeModel = null,
-        ReplayStore? recordings = null)
+        ReplayStore? recordings = null, IBudgetCheck? budgets = null)
     {
-        var judge = new Judge(judgeModel ?? new FakeChatClient());
-        var player = new ConversationPlayer(api.Client(), api.Pages(recordings), judge);
+        var judge = new Judge(new BudgetCheckingChatClient(judgeModel ?? new FakeChatClient()));
+        var player = new ConversationPlayer(api.Client(), api.Pages(recordings), judge, budgets: budgets);
         return new EvalRunner(player, new FakeTimeProvider(Ended));
     }
 

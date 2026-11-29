@@ -24,7 +24,9 @@ internal static class BudgetUse
     /// <summary>What was spent on the day given and in its month.</summary>
     public static BudgetUseReply Of(DateOnly today, IReadOnlyList<UsageRecord> ledger)
     {
-        var month = ledger.Where(record => UsagePeriod.MonthOf(today).Holds(record.At)).ToList();
+        // A subagent's own request is counted once, in its parent's roll-up, as the budgets' running total counts it.
+        var month = ledger.Where(record => !record.IsRolledUpByItsParent && UsagePeriod.MonthOf(today).Holds(record.At))
+            .ToList();
         var day = month.Where(record => UsagePeriod.DayOf(today).Holds(record.At)).ToList();
 
         // Each visitor's day, by their tag, and the most any one of them spent: nothing on a day no visitor came.
@@ -39,7 +41,8 @@ internal static class BudgetUse
         IReadOnlyList<Budget> budgets)
     {
         var limits = budgets.Where(budget => budget.LimitsEachVisitorsDay).Select(budget => budget.LimitUsd).ToList();
-        var theirs = ledger.Where(record => record.Visitor == tag && UsagePeriod.DayOf(today).Holds(record.At))
+        var theirs = ledger.Where(record =>
+                record.Visitor == tag && !record.IsRolledUpByItsParent && UsagePeriod.DayOf(today).Holds(record.At))
             .ToList();
         return new VisitorBudgetReply(limits.Count == 0 ? null : limits.Min(), CostOf(theirs));
     }

@@ -29,6 +29,12 @@
         "label": "FunctionInvokingChatClient"
       },
       {
+        "id": "B",
+        "icon": "checks",
+        "tone": "green",
+        "label": "BudgetCheckingChatClient"
+      },
+      {
         "id": "U",
         "icon": "chart",
         "tone": "green",
@@ -80,8 +86,20 @@
           {
             "step": "message",
             "from": "L",
-            "to": "U",
+            "to": "B",
             "text": "one model request"
+          },
+          {
+            "step": "message",
+            "from": "B",
+            "to": "B",
+            "text": "the turn's budgets asked; at a limit nothing is sent"
+          },
+          {
+            "step": "message",
+            "from": "B",
+            "to": "U",
+            "text": "the request"
           },
           {
             "step": "message",
@@ -104,6 +122,12 @@
           {
             "step": "reply",
             "from": "U",
+            "to": "B",
+            "text": "the updates"
+          },
+          {
+            "step": "reply",
+            "from": "B",
             "to": "L",
             "text": "the updates"
           },

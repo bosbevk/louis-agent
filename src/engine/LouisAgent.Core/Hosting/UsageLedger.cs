@@ -1,26 +1,41 @@
 using LouisAgent.Composition.Logging;
+using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Hosting.Messages;
+using LouisAgent.Core.Hosting.Messages.Holes.Ledger;
+using LouisAgent.Core.Llm;
 using LouisAgent.Core.Logging;
-using LouisAgent.Core.Messages;
 using LouisAgent.Core.Pricing.Prices;
+using LouisAgent.Core.Usage.Messages;
+using LouisAgent.Core.Usage.Messages.Holes;
+using LouisAgent.Core.Usage.Reports;
 using LouisAgent.Core.Usage.Sinks;
 using Microsoft.Extensions.Logging;
 
 namespace LouisAgent.Core.Hosting;
 
-/// <summary>Where a host's usage records go (ADR 0007; S, CL15, from AgentHost).</summary>
+/// <summary>
+/// Opens the ledger a host writes every model request to, priced, and keeps a running total of it that a budget
+/// reads.
+/// </summary>
+/// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0007-measure-every-request.md">ADR 0007: measure every request</seealso>
 public static class UsageLedger
 {
     private static readonly ILogger Log = AgentLogging.For<PricingUsageSink>();
 
     /// <summary>
-    /// The usage ledger, {LOG_DIRECTORY}/usage-YYYY-MM.jsonl, with each record priced from the price table; or null when
-    /// USAGE_LEDGER=off or there is no LOG_DIRECTORY (with a warning, since the ledger was wanted). A malformed price table
-    /// throws, so a host doesn't start on wrong prices.
+    /// The usage ledger, {LOG_DIRECTORY}/usage-YYYY-MM.jsonl, each record priced from the price table, under a running
+    /// total that has already counted this month's file. None when USAGE_LEDGER=off or there is no LOG_DIRECTORY
+    /// (with a warning, since the ledger was wanted). A malformed price table throws, so a host doesn't start on wrong
+    /// prices; a line of the month that isn't a record is logged and left out, so it doesn't stop the host.
     /// </summary>
-    /// <param name="prices">Already loaded prices (<see cref="AgentHost.Build(LlmOptions, AgentOptions, ILlmClientFactory, AgentCatalog, HostServices)"/> loads them once); null loads them here.</param>
-    public static IUsageSink? Open(AgentOptions agent, PriceTable? prices = null)
+    /// <param name="agent">The host's settings: whether there's a ledger, and its folder.</param>
+    /// <param name="prices">
+    /// Already loaded prices
+    /// (<see cref="AgentHost.Build(LlmOptions, AgentOptions, ILlmClientFactory, AgentCatalog, HostServices)"/>
+    /// loads them once); null loads them here.
+    /// </param>
+    public static SpendTally? Open(AgentOptions agent, PriceTable? prices = null)
     {
         if (!agent.UsageLedger) return null;
         if (agent.LogDirectory is null)
@@ -29,8 +44,22 @@ public static class UsageLedger
             return null;
         }
 
-        Log.Log(LogLevel.Information, HostingLogMessage.LedgerAt,
-            new { Path = Path.Combine(agent.LogDirectory, "usage-YYYY-MM.jsonl") });
-        return new PricingUsageSink(new JsonlUsageSink(agent.LogDirectory), prices ?? PriceTableLoader.Load(agent));
+        var ledgerAt = new LedgerAtHoles(Path.Combine(agent.LogDirectory, "usage-YYYY-MM.jsonl"));
+        Log.Log(LogLevel.Information, HostingLogMessage.LedgerAt, ledgerAt);
+        var priced =
+            new PricingUsageSink(new JsonlUsageSink(agent.LogDirectory), prices ?? PriceTableLoader.Load(agent));
+
+        // The month already written is counted now, so a restart forgets nothing a budget has seen.
+        var tally = new SpendTally(priced, TimeProvider.System);
+        var today = DateOnly.FromDateTime(TimeProvider.System.GetUtcNow().UtcDateTime);
+        tally.Seed(UsageReport.ReadMonth(agent.LogDirectory, today, SaySkipped));
+        return tally;
+    }
+
+    /// <summary>Logs a line of the month's ledger that isn't a record, which the running total leaves out.</summary>
+    private static void SaySkipped(NotAUsageRecordHoles line)
+    {
+        var skipped = LedgerLineSkippedHoles.Of(line);
+        Log.Log(LogLevel.Warning, UsageLogMessage.LedgerLineSkipped, skipped);
     }
 }

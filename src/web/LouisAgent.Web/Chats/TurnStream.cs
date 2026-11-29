@@ -50,6 +50,11 @@ public static class TurnStream
                 ApplySubSession(turn, sub);
                 break;
 
+            case BudgetWarned warned:
+                // F7.2: the newest warning takes the older one's place; the answer's blocks go on around it.
+                turn.Warning = warned.Message ?? turn.Warning;
+                break;
+
             case ErrorReported error:
                 turn.Error = error.Data.GetProperty("error").GetProperty("message").GetString();
                 // FX6: a failed turn still reports what its requests used, so the chat total matches the server's.

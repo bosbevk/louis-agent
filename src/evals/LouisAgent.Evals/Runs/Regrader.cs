@@ -1,4 +1,5 @@
 using LouisAgent.Composition.Messages;
+using LouisAgent.Core.Usage.Budgets;
 using LouisAgent.Core.Usage.Records;
 using LouisAgent.Evals.Contracts.Runs;
 using LouisAgent.Evals.Files;
@@ -25,10 +26,11 @@ namespace LouisAgent.Evals.Runs;
 /// </remarks>
 /// <param name="grader">How a turn is graded, the way the player grades one.</param>
 /// <param name="clock">The time the re-grade ends at.</param>
+/// <param name="budgets">The site's budgets, which the judge's requests ask first; none asks nothing.</param>
 /// <seealso href="https://inspect.aisi.org.uk/scoring-workflow.html">Inspect: the scoring workflow</seealso>
 /// <seealso href="https://nicolasiensen.gitbook.io/vcr/record-modes/new_episodes">VCR: the new_episodes record mode</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0134-an-eval-is-one-file-of-conversations.md">ADR 0134: an eval is one file of conversations</seealso>
-public sealed class Regrader(TurnGrader grader, TimeProvider clock)
+public sealed class Regrader(TurnGrader grader, TimeProvider clock, IBudgetCheck? budgets = null)
 {
     /// <summary>
     /// The re-grade played to its end from how it started, each conversation of the file in its order that the graded
@@ -96,7 +98,8 @@ public sealed class Regrader(TurnGrader grader, TimeProvider clock)
             using var judging = JudgeReplay.Begin(play);
             // Its calls are priced under the re-grade's own run and the play's task.
             var tags = new UsageTags(play.Task, started.Id, null);
-            using var grading = UsageScope.Begin(UsagePurpose.Grading, tags: tags);
+            // The judge's requests ask the site's budgets first (F7.2); at one, the judge fails and the re-grade stops.
+            using var grading = UsageScope.Begin(UsagePurpose.Grading, tags: tags, check: budgets);
             repeats.Add(await RegradeAsync(conversation, repeat, cancellationToken));
         }
 

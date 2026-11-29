@@ -174,7 +174,32 @@ decimals. Thinking is already counted inside `output`, so it isn't added on top.
 A record's `cost` names the table's `as_of` date. That way a later price change never rewrites an old record. And
 when there's no price for a model, the cost is `null`, never 0.
 
-*Decided in:* F2, [ADR 0007](../adr/0007-measure-every-request.md).
+Over the pricing sits a running total, `SpendTally`, so a budget can ask how much has been spent without reading the
+file. `UsageLedger.Open` hands it back as the host's ledger: each record goes to the pricing and the file first, and
+the total then adds what was stored, price and all. It keeps one sum per session, run and task, per visitor's day,
+per service's day and month, and for the day and the month, each named by a `SpendKey`. When the host starts it reads
+this month's file once, so a restart forgets nothing; a line of it that isn't a record, as a crash in the middle of
+a write leaves, is logged with its number and left out rather than stopping the host. When the day turns the day's
+sums start again, and when the month turns everything does, as a fresh read of the new month would.
+
+Two kinds of record are counted with care. A request nobody could price adds nothing, and its model is logged once,
+so the sums never hold a guess. And a request a subagent made counts only toward the subagent's own session: its
+parent writes a roll-up row for it, and that row is what reaches the parent's session, the run, the visitor, the day
+and the month, so a delegation is counted once, whether the subagent ran here or on another instance. A record
+answers that itself, `UsageRecord.IsRolledUpByItsParent`, so every reader of the ledger that adds up beyond one
+session asks it the same way. The host hands the total on as `AgentHostContext.Spending`.
+
+Before each request goes out, the turn's budgets are asked whether it may. `BudgetCheckingChatClient` sits inside
+the tool loop, just before the usage recorder, and on the summaries' and the tools' clients too, so every round and
+every summary is asked. It finds the question on the turn's `UsageScope`: a host that has budgets puts an
+`IBudgetCheck` there when it opens the turn, and a scope opened inside it, a summary's or a subagent's, keeps it. The
+check's answer is a `BudgetVerdict`. When it names a budget at its limit, nothing is sent and the turn ends with a
+`BudgetReachedException` carrying that budget, what was spent and when it opens again; a refused request never
+reached the model, so the ledger has no line for it. When it carries warnings, the request goes and the warnings
+wait on the scope, passed up to the turn's, until the host takes them to send. A turn with no check, as in the CLI or
+Rider, is never stopped. The engine never knows whose budgets they are: that is the host's.
+
+*Decided in:* F2, F7.2, [ADR 0007](../adr/0007-measure-every-request.md).
 
 ### 6. Showing you what it cost
 
@@ -360,7 +385,7 @@ A host that serves the agent over the network fails closed. Without a key it ref
 The full step by step of a turn is in [How a turn works](../architecture/06-runtime-view.md). Here's what happens
 when a host hands the engine a message:
 
-![One turn: the engine runs the tool loop, each model request measured and each tool call guarded, and the turn joins the history at the end](diagrams/LouisAgent.Core-diagrams.svg)
+![One turn: the engine runs the tool loop, each model request asked of the budgets and measured, each tool call guarded, and the turn joins the history at the end](diagrams/LouisAgent.Core-diagrams.svg)
 
 And these are the types a host meets on its way in:
 
@@ -540,6 +565,7 @@ This part is for looking things up: every folder and file of core, and what's in
 | `Usage/Records/UsageScope.cs`, `UsageTags.cs` | The turn's context in an `AsyncLocal`: host, session, turn, purpose, tags (task, run, service, and a visitor's day tag, F7.1); `Activate()` for hosts that stream from an async iterator; `Add` / `Records` / `Total()` collect the turn's stored (priced) records, passing them to the outer scope (F3) |
 | `Usage/Records/UsageRecord.cs`, `UsageTokens.cs`, `UsageCost.cs`, `UsagePurpose.cs` | The record, its token counts and cost, and why it was made (`turn`, `continue`, `summary`, `compaction`, `triage`, `sub_session`, `grading` for a model grader's judge, F18 step 6, and `tool` for a pack's tool calling the model it was given, F171.1); a `sub_session` roll-up carries `Requests`, the model requests it stands for (F5); every model request carries `prompt_hash` (null on a roll-up and on a row from before 4c) |
 | `Usage/Sinks/IUsageSink.cs`, `JsonlUsageSink.cs` | Where records go: the monthly JSONL file (shared append, UTC month) |
+| `Usage/Sinks/SpendTally.cs`, `SpendKey.cs`, `SpendKeyKind.cs` | The running total over the priced ledger: a sum per session, run, task, visitor's day, service's day and month, day and month, seeded from the month's file |
 | `Usage/Reports/UsageReport.cs`, `UsageTotal.cs` | Reads a ledger back (`ReadMonth`: a day's month from the host's log folder, by the sink's own file name, empty without a folder or file), prices records written before F2, totals by any key (`WorkOf`: a fix, a triage, a session); requests weighted by a roll-up's `Requests`, so a turn that delegated says how many were really made |
 | `Usage/Reports/UsageText.cs`, `Usage/Sessions/UsageSession.cs` | The usage text every host shows (F3): the line after an answer and the `/usage` summary (k/M tokens, two significant digits below $1, "price unknown" never $0); a host session's finished turns |
 | `Usage/Periods/UsagePeriod.cs` | A stretch of whole UTC days, one day or a month, that says whether a record falls in it, so "today" and "this month" mean the same wherever a ledger is added up (Fowler's Range, F7.1) |

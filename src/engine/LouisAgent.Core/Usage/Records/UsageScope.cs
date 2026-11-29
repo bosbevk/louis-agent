@@ -1,3 +1,4 @@
+using LouisAgent.Core.Usage.Budgets;
 using LouisAgent.Core.Usage.Reports;
 
 namespace LouisAgent.Core.Usage.Records;
@@ -22,15 +23,25 @@ namespace LouisAgent.Core.Usage.Records;
 /// using (usage.Activate()) more = await updates.MoveNextAsync();
 /// </code>
 /// </example>
+/// <remarks>
+/// Ambient Context: the turn's facts reach the clients deep in the pipeline without every call passing them on. It
+/// also carries the budgets' check (F7.2), Louis's pick over handing the check to the engine when it is built (the
+/// budgets come after the engine in a site's start-up) and over a check only at the start of each turn (a long tool
+/// loop would overshoot by a whole turn). The cost is a hidden dependency; with no check on the scope nothing is
+/// checked, so a host that has no budgets changes nothing.
+/// </remarks>
+/// <seealso href="https://learn.microsoft.com/en-us/archive/blogs/ploeh/ambient-context">Seemann: Ambient Context</seealso>
 public sealed class UsageScope : IDisposable
 {
     private static readonly AsyncLocal<UsageScope?> CurrentScope = new();
 
     private readonly UsageScope? _outer;
     private readonly List<UsageRecord> _records = [];
+    private readonly List<BudgetWarning> _warnings = [];
     private int _round;
 
-    private UsageScope(UsageScope? outer, string purpose, string? host, string? session, int? turn, UsageTags tags)
+    private UsageScope(UsageScope? outer, string purpose, string? host, string? session, int? turn, UsageTags tags,
+        IBudgetCheck? check)
     {
         _outer = outer;
         Purpose = purpose;
@@ -38,6 +49,7 @@ public sealed class UsageScope : IDisposable
         Session = session;
         Turn = turn;
         Tags = tags;
+        Check = check;
     }
 
     /// <summary>The innermost open scope, or null outside any scope.</summary>
@@ -64,13 +76,38 @@ public sealed class UsageScope : IDisposable
     /// </summary>
     public UsageTags Tags { get; }
 
+    /// <summary>What the host's budgets say before each request; none, and every request goes.</summary>
+    public IBudgetCheck? Check { get; }
+
+    /// <summary>
+    /// Keeps a warning the budgets gave until the host sends it, and passes it to the outer scope, so a warning given
+    /// in a summary's or a subagent's request reaches the turn.
+    /// </summary>
+    /// <remarks>Locked, for the same reason as <see cref="NextRound"/>.</remarks>
+    public void Warn(BudgetWarning warning)
+    {
+        lock (_warnings) _warnings.Add(warning);
+        _outer?.Warn(warning);
+    }
+
+    /// <summary>The warnings given since the last time they were taken, which the host now sends.</summary>
+    public IReadOnlyList<BudgetWarning> TakeWarnings()
+    {
+        lock (_warnings)
+        {
+            IReadOnlyList<BudgetWarning> taken = [.. _warnings];
+            _warnings.Clear();
+            return taken;
+        }
+    }
+
     /// <summary>
     /// Opens a scope inside the current one. What isn't given is taken from the outer scope, so a summary's scope keeps
-    /// the turn's host, session, turn and tags. Dispose it to restore the outer scope.
+    /// the turn's host, session, turn, tags and check. Dispose it to restore the outer scope.
     /// </summary>
     public static UsageScope Begin(string purpose = UsagePurpose.Turn, string? host = null, string? session = null,
         int? turn = null,
-        UsageTags? tags = null)
+        UsageTags? tags = null, IBudgetCheck? check = null)
     {
         UsageScope? outer = Current;
         UsageTags outerTags = outer?.Tags ?? UsageTags.None;
@@ -79,7 +116,7 @@ public sealed class UsageScope : IDisposable
             : new UsageTags(tags.Task ?? outerTags.Task, tags.Run ?? outerTags.Run, tags.Service ?? outerTags.Service,
                 tags.Parent ?? outerTags.Parent, tags.Visitor ?? outerTags.Visitor);
         var scope = new UsageScope(outer, purpose, host ?? outer?.Host, session ?? outer?.Session, turn ?? outer?.Turn,
-            merged);
+            merged, check ?? outer?.Check);
         CurrentScope.Value = scope;
         return scope;
     }
@@ -98,6 +135,7 @@ public sealed class UsageScope : IDisposable
     /// <summary>Undoes one <see cref="Activate"/>.</summary>
     public readonly struct Activation(UsageScope scope, UsageScope? previous) : IDisposable
     {
+        /// <summary>Puts back the scope that was current before, unless a newer one has taken its place.</summary>
         public void Dispose()
         {
             if (CurrentScope.Value == scope) CurrentScope.Value = previous;

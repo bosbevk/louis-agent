@@ -20,6 +20,12 @@ public sealed class Turn
     /// </summary>
     public string? Role { get; set; }
 
+    /// <summary>
+    /// The newest warning of the site's budgets this turn gave, in its words (F7.2); closed by the visitor, it's gone
+    /// until the chat is read back again.
+    /// </summary>
+    public string? Warning { get; set; }
+
     /// <summary>What the turn's model requests used, from <c>message_delta.usage</c>; null for commands.</summary>
     public TurnUsage? Usage { get; set; }
 

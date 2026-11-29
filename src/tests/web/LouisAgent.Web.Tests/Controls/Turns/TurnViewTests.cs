@@ -83,4 +83,30 @@ public class TurnViewTests
         Assert.That(cut.Find(".working").TextContent, Does.Contain("Looking for ingredients"));
         Assert.That(cut.FindAll(".assistant-message > .usage"), Is.Empty, "no usage line for the turn while it runs");
     }
+
+    /// <summary>
+    /// A budget's warning is drawn in the answer as a notice with its words (F7.2), and closing it puts it away, on a
+    /// finished turn too, which otherwise keeps what it drew.
+    /// </summary>
+    [Test]
+    public async Task ABudgetsWarning_IsANotice_ThatCloses()
+    {
+        var turn = new Turn { Warning = "This chat has used 80% of its spending limit." };
+        await using var ctx = new BunitContext();
+        ctx.JSInterop.Mode = JSRuntimeMode.Loose;
+        ctx.Services.AddSingleton(new ChatText());
+
+        var cut = ctx.Render<TurnView>(p => p.Add(x => x.Turn, turn));
+        var shown = cut.Find(".assistant-message .notice").TextContent;
+        // The chat hands a finished turn the same parameters again, after which it keeps what it drew.
+        cut.Render(p => p.Add(x => x.Turn, turn));
+        await cut.Find(".assistant-message .notice button").ClickAsync(new());
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(shown, Does.Contain("This chat has used 80% of its spending limit."));
+            Assert.That(cut.FindAll(".assistant-message .notice"), Is.Empty);
+            Assert.That(turn.Warning, Is.Null, "gone from the turn the page holds");
+        });
+    }
 }

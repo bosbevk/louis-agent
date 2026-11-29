@@ -3,6 +3,7 @@ using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Llm;
 using LouisAgent.Core.Llm.UsageMapping;
 using LouisAgent.Core.Sessions.Replay.Store;
+using LouisAgent.Core.Usage.Budgets;
 using LouisAgent.Evals.Runs;
 using LouisAgent.Evals.Files;
 using LouisAgent.Evals.Runs.Store;
@@ -48,9 +49,10 @@ public static class EvalsStartup
         builder.Services.AddHostedService(provider => provider.GetRequiredService<RunDesk>());
         builder.Services.AddSingleton(provider =>
         {
+            // The site's budgets, when it takes them, are asked before each of the judge's requests too (F7.2).
             var work = options.RunsFolder is { } folder
                 ? new RunWork(new RunStore(folder), judgeModel, () => api(provider), ReplayStore.From(host.Agent),
-                    TimeProvider.System)
+                    TimeProvider.System, provider.GetService<IBudgetCheck>())
                 : null;
             return new EvalHandlers(catalog, provider.GetRequiredService<RunDesk>(), work, host.Agent.KeepsRecordings,
                 TimeProvider.System);
@@ -84,8 +86,8 @@ public static class EvalsStartup
 
     /// <summary>
     /// The judge's client: the host's provider on the judge's model, recorded and replayed with the agent's answers,
-    /// its cost on the host's ledger when the host keeps one, under the grading purpose the judge sets; a replayed
-    /// answer is a known 0.
+    /// its cost on the host's own ledger and running total when the host keeps one, under the grading purpose the
+    /// judge sets; a replayed answer is a known 0. Each request asks the site's budgets first (F7.2).
     /// </summary>
     public static IChatClient JudgeClient(AgentHostContext host, ILlmClientFactory clients, EvalsOptions options)
     {
@@ -94,10 +96,11 @@ public static class EvalsStartup
         var client = ReplayStore.From(host.Agent) is { } recordings
             ? new JudgeReplay(clients.Create(llm), recordings)
             : clients.Create(llm);
-        var ledger = UsageLedger.Open(host.Agent, host.Prices);
-        return ledger is null
-            ? client
-            : new UsageRecordingChatClient(client, ledger, llm.Model, clients.CreateUsageMapper(llm));
+        // The host's own ledger, never a second one, so the running total a run's budget reads counts the judge too.
+        var recorded = host.Spending is { } ledger
+            ? new UsageRecordingChatClient(client, ledger, llm.Model, clients.CreateUsageMapper(llm))
+            : client;
+        return new BudgetCheckingChatClient(recorded);
     }
 
     /// <summary>A client of the API at the set address, or at the program's own, with the instance's key.</summary>

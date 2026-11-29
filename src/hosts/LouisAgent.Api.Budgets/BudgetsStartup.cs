@@ -1,8 +1,10 @@
+using LouisAgent.Api.Budgets.Check;
 using LouisAgent.Api.Budgets.Store;
 using LouisAgent.Api.Budgets.Store.Mongo;
 using LouisAgent.Api.Endpoints.Admin;
 using LouisAgent.Api.Endpoints.Routing;
 using LouisAgent.Core.Hosting;
+using LouisAgent.Core.Usage.Budgets;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
@@ -21,15 +23,21 @@ namespace LouisAgent.Api.Budgets;
 public static class BudgetsStartup
 {
     /// <summary>
-    /// The budgets' services: the store, MongoDB when the API registered a database, and the routes' handlers.
+    /// The budgets' services: the store, MongoDB when the API registered a database; the check every turn asks before
+    /// each model request, over the host's running total; and the routes' handlers.
     /// </summary>
     public static WebApplicationBuilder AddLouisAgentBudgets(this WebApplicationBuilder builder, AgentHostContext host)
     {
         builder.Services.AddSingleton(provider => StoreFor(provider.GetService<IMongoDatabase>()));
+        builder.Services.AddSingleton(provider =>
+            new BudgetCheck(provider.GetRequiredService<IBudgetStore>(), host.Spending, TimeProvider.System));
+        // The engine asks the same check, through its own seam, so a turn obeys what the admin just saved.
+        builder.Services.AddSingleton<IBudgetCheck>(provider => provider.GetRequiredService<BudgetCheck>());
         // The ledger is read where the host writes it; a host that keeps none reads an empty month.
         string? ledger = host.Agent.UsageLedger ? host.Agent.LogDirectory : null;
         builder.Services.AddSingleton(provider => new BudgetHandlers(provider.GetRequiredService<IBudgetStore>(),
-            ledger, provider.GetRequiredService<OpenDoor>(), TimeProvider.System));
+            provider.GetRequiredService<BudgetCheck>(), ledger, provider.GetRequiredService<OpenDoor>(),
+            TimeProvider.System));
         return builder;
     }
 

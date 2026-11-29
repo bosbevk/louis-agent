@@ -26,9 +26,11 @@ using LouisAgent.Core.Prompting.Roles;
 using LouisAgent.Core.Sessions;
 using LouisAgent.Core.Sessions.Replay;
 using LouisAgent.Core.Sessions.Replay.Store;
+using LouisAgent.Core.Usage.Budgets;
 using LouisAgent.Core.Usage.Records;
 using LouisAgent.SessionStream.Wire.Requests;
 using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.Extensions.DependencyInjection;
 using CreatedAnswer = Microsoft.AspNetCore.Http.HttpResults.Results<
     LouisAgent.Api.Endpoints.Answers.CreatedJson<LouisAgent.SessionStream.Wire.Replies.SessionCreatedReply>,
     Microsoft.AspNetCore.Http.HttpResults.JsonHttpResult<LouisAgent.Api.Contracts.ApiError>>;
@@ -201,15 +203,17 @@ internal sealed class SessionHandlers(AgentHostContext host)
         {
             var where = new UserPlaceHoles(location,
                 place.TimeZone ?? host.Agent.HostTimeZone ?? TimeZoneInfo.Local.Id);
-            prompt = MessageText.Format(ApiModelText.UserPlace, where) + "\n\n" + prompt;
+            prompt = $"{MessageText.Format(ApiModelText.UserPlace, where)}\n\n{prompt}";
         }
 
         // The engine paces the words when its host turned STREAM_PACE on, and says so before the first word, so a page
         // leaves its own pacer off and the words are paced once (F156).
         if (host.Agent.StreamPace) http.Response.Headers[ApiHeaders.StreamPaced] = ApiHeaders.StreamPacedOn;
 
+        // The site's budgets, when it takes them, are asked before each of the turn's model requests (F7.2).
+        var budgets = http.RequestServices.GetService<IBudgetCheck>();
         return TypedResults.ServerSentEvents(TurnStream.StreamTurnAsync(session.Engine, session, prompt, turn, _turns,
-            sessions.TurnSaveFor(session, request)));
+            sessions.TurnSaveFor(session, request), budgets));
     }
 
     /// <summary>

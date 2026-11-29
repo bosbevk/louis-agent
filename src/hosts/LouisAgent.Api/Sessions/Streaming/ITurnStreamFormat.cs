@@ -24,6 +24,12 @@ public interface ITurnStreamFormat
     /// <summary>A sub-session's event, nested under the call that opened it (F5).</summary>
     SseItem<string> SubSession(SubSessionEvent sub);
 
+    /// <summary>
+    /// One of the site's budgets passed a warning (F7.2), in the words the chat shows, beside the answer, which goes
+    /// on.
+    /// </summary>
+    SseItem<string> Warning(string words);
+
     /// <summary>The turn's end: its stop reason, and its usage when one was recorded (null otherwise).</summary>
     IEnumerable<SseItem<string>> Stop(string stopReason, TurnUsage? usage);
 

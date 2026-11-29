@@ -116,7 +116,14 @@ when the host keeps recordings, then the host's usage ledger, so a live mark is 
 a replayed one is a known 0. Its rows carry the run's id and the conversation's task, as the agent's do, so the ledger
 alone can say what judging one run cost.
 
-*Decided in:* F126.3.1, F126.3.4, [ADR 0134](../adr/0134-an-eval-is-one-file-of-conversations.md).
+That ledger is the host's own, the one `AgentHostContext.Spending` hands on with its running total, never a second
+one opened for the judge, so a budget on a run counts what judging it spent beside what the agent spent. Over it all
+sits core's `BudgetCheckingChatClient`: when the site takes budgets, `RunWork` hands their `IBudgetCheck` to the
+conversation player and the regrader, which put it on the grading scope, so each of the judge's requests asks the
+budgets first, as the agent's do through the sessions API. At a budget the judge fails before anything is sent, and
+the run stops, naming the budget.
+
+*Decided in:* F126.3.1, F126.3.4, F7.2, [ADR 0134](../adr/0134-an-eval-is-one-file-of-conversations.md).
 
 ### 6. A run that has ended: flipped, re-graded, copied
 

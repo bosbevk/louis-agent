@@ -33,6 +33,9 @@ internal sealed class BudgetsApiStub
     /// <summary>The budgets kept now.</summary>
     public IReadOnlyList<Budget> Kept => _budgets;
 
+    /// <summary>What each budget did today, as the check counted it; none by default.</summary>
+    public IReadOnlyList<BudgetToday> Today { get; set; } = [];
+
     /// <summary>Answers a request as the API would.</summary>
     public HttpResponseMessage Answer(HttpRequestMessage request)
     {
@@ -55,7 +58,7 @@ internal sealed class BudgetsApiStub
     private HttpResponseMessage List()
     {
         Reads++;
-        var reply = new BudgetsReply([.. _budgets.OrderBy(budget => budget.Id, StringComparer.Ordinal)], _use);
+        var reply = new BudgetsReply([.. _budgets.OrderBy(budget => budget.Id, StringComparer.Ordinal)], _use, Today);
         var content = JsonContent.Create(reply, options: BudgetJson.Options);
         return new HttpResponseMessage(HttpStatusCode.OK) { Content = content };
     }
