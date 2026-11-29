@@ -129,7 +129,7 @@ regenerated file can show as modified in `git status` with no `git diff`: only i
 **The web's components are pinned the same way.** `src/tests/web/LouisAgent.Web.Tests` renders `TurnView`,
 `BlocksView`, `DelegationCard` and `CurrencySwitcher` with bUnit from the recorded Puls turn
 (`src/tests/engine/LouisAgent.SessionStream.Tests/Fixtures/session-stream.sse`), and compares each one's markup with
-the `.html` golden beside its test (`Components/TurnView.html`). `demos/louis-agent/tests/LouisAgent.CodeReview.Tests`
+the `.html` golden beside its test (`Controls/Turns/TurnView.html`). `demos/louis-agent/tests/LouisAgent.CodeReview.Tests`
 does the same for the code-review app's chat page. Each runs against the stub API, `FixtureApi`, from the shared web testing library.
 The same switch regenerates them:
 

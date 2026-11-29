@@ -92,8 +92,7 @@ tests holding the same names. `FormCard` draws a box per field, suited to its ki
 filled. `FormAnswer` sends the form as one message, each field by its label (`Name: John · Phone: 066 391 2470`), and
 reads it back, so the form folds to what was sent. A form is the only choice its answer draws (`FormAlone`). Its whole
 look (the card, the labels, the boxes and Send) reads `--web-form-*` values (`web/tools/_themed.scss`), so a site
-makes its own by setting them. The framework's site gives its guide a modern, sleek form
-(`site/chat/_guide-form.scss`), and the demo businesses' windows keep the plain one.
+makes its own by setting them. No site sets them today, so every window draws the plain form.
 
 ### 5. The guide knows the areas
 

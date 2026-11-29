@@ -107,7 +107,7 @@ ran in the demo, removed in CL10; it returns with the evals.
 POC choices: a JSON-lines error log instead of an error tracker, a local branch instead of a pull request, polling
 only → [orchestrator design](../specs/ORCHESTRATOR_DESIGN.md) and the TODO backlog. Estimates, budgets, stopping at
 account limits, results as tool calls → [F6](../../../../src/docs/features/F06-estimates.md),
-[F8](../../../../src/docs/features/F08-reliability.md); the site's budgets are
+[core's busy moments and account limits](../../../../src/docs/projects/LouisAgent.Core.md#17-a-busy-moment-and-an-account-at-its-limit); the site's budgets are
 [LouisAgent.Api.Budgets](../../../../src/docs/projects/LouisAgent.Api.Budgets.md), and the orchestrator deferring a
 fix it can't afford is F39.
 

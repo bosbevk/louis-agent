@@ -16,7 +16,7 @@ it in the code when that helps.
 | **Guide** | A toolset's markdown, `toolsets/{toolset}.md` in the pack that brings it (or in core, for core's own two), in the system prompt only when the toolset is loaded |
 | **Host** | A program that puts the engine in front of someone: the CLI, the ACP server (Rider), the HTTP API, the MCP server |
 | **Identity** | Who an agent is (ADR 0027): its name, its modes and roles, its own skills and whom it may ask (`IAgentIdentity`); in a program built on host-packs, `IDENTITIES` names the ones it loads |
-| **Language** | A mode in one language (`puls/voice-af`, `puls/voice-en`): only the voice; its product's shared `voice.md` (the routing) loads after it (CL9) |
+| **Language** | A mode in one language (`acme/voice-af`, `acme/voice-en`): only the voice; its product's shared `voice.md` (the routing) loads after it (CL9) |
 | **Ledger** | The usage ledger: one JSON line per model request, with its tokens and cost |
 | **Lookup agent** | A level-2 session a subagent hands one task to, with one of the asker's tools, inside its agent's `lookups/`; asked by its address (`puls.find-recipe`), at most 16 a user turn, and never kept (ADR 0021) |
 | **Mode** | What a level-0 session names (CL9, ADR 0019): one file, its voice then its routing, `agents/{product}/{mode}.md`; the default is `louis-agent/voice` |
