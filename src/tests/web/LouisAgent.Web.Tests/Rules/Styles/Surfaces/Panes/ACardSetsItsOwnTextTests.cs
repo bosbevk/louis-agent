@@ -1,3 +1,5 @@
+using LouisAgent.Web.Testing.Styles.Sheets;
+
 namespace LouisAgent.Web.Tests.Rules.Styles.Surfaces.Panes;
 
 /// <summary>
@@ -5,9 +7,10 @@ namespace LouisAgent.Web.Tests.Rules.Styles.Surfaces.Panes;
 /// card's tool sets the page's text and line names again inside the card, from names a theme gives a card, so a theme
 /// whose card is lit, such as After hours, gives every piece inside it dark words without the piece knowing. Among
 /// them are the colours a status writes its words in, what is done, what is in place and what is still open, since a
-/// status badge on a lit card wrote them pale (Louis's pick "A, a card sets its grounds too"). It sets no colour of its
-/// own, since that broke the demos' mocked sites. The framework, glass, flat and retro give each card name the page's
-/// own, so no page looks different.
+/// status badge on a lit card wrote them pale (Louis's pick "A, a card sets its grounds too"). Those three are set
+/// again in their number form too, which a see-through colour reads, so both forms stay one value. It sets no colour
+/// of its own, since that broke the demos' mocked sites. The framework, glass, flat and retro give each card name the
+/// page's own, so no page looks different.
 /// </summary>
 /// <remarks>
 /// The pattern is the one Bootstrap's colour modes use: an element sets the colour names again, and everything inside
@@ -15,55 +18,50 @@ namespace LouisAgent.Web.Tests.Rules.Styles.Surfaces.Panes;
 /// </remarks>
 public class ACardSetsItsOwnTextTests
 {
-    /// <summary>
-    /// Each text or line name a piece inside a card reads, beside the name a theme sets it under for a card.
-    /// </summary>
-    private static readonly IReadOnlyDictionary<string, string> CardNameFor = new Dictionary<string, string>
-    {
-        ["--bs-emphasis-color"] = "--web-pane-ink",
-        ["--web-bright"] = "--web-pane-bright",
-        ["--bs-body-color"] = "--web-pane-text",
-        ["--web-soft-text"] = "--web-pane-soft-text",
-        ["--bs-secondary-color"] = "--web-pane-quiet-text",
-        ["--bs-tertiary-color"] = "--web-pane-faint-text",
-        ["--bs-link-color"] = "--web-pane-link",
-        ["--bs-border-color"] = "--web-pane-line",
-        ["--bs-success-text-emphasis"] = "--web-pane-done-text",
-        ["--web-ok"] = "--web-pane-ok",
-        ["--bs-warning"] = "--web-pane-warning",
-        ["--web-tag-ink"] = "--web-pane-tag-ink"
-    };
-
-    /// <summary>A sheet from the repo's root, every run of spaces and line ends as one space.</summary>
-    internal static string Sheet(string path) => string.Join(' ', File.ReadAllText(Path.Combine(TestPaths.RepoRoot,
-            path))
-        .Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
-
     /// <summary>The surface tool's panes, which draw a card.</summary>
-    internal static string Panes() => Sheet("src/web/LouisAgent.Web/Styles/web/tools/surface/_panes.scss");
+    internal const string Panes = "src/web/LouisAgent.Web/Styles/web/tools/surface/_panes.scss";
 
-    /// <summary>The body of a mixin in a sheet, up to its closing brace.</summary>
-    internal static string Mixin(string sheet, string opening)
-    {
-        int start = sheet.IndexOf(opening, StringComparison.Ordinal);
-        Assert.That(start, Is.GreaterThanOrEqualTo(0), $"the sheet has {opening}");
+    /// <summary>The framework's own values for every surface name.</summary>
+    internal const string Surfaces = "src/web/LouisAgent.Web/Styles/web/settings/_surfaces.scss";
 
-        return sheet[start..sheet.IndexOf('}', start)];
-    }
+    /// <summary>Every text name a card sets again, in its plain form and its number form.</summary>
+    private static IEnumerable<KeyValuePair<string, string>> Words() =>
+        CardNames.ForWords.Concat(CardNames.ForWordsAsNumbers);
 
     /// <summary>
-    /// The card sets every text name a piece reads again from its card name, and no colour of its own.
+    /// The card sets every text name a piece reads again from its card name, in both forms where it has both, and no
+    /// colour of its own.
     /// </summary>
     [Test]
     public void TheCard_SetsEveryTextNameFromItsCardName_AndNoColourOfItsOwn()
     {
-        string ownWords = Mixin(Panes(), "@mixin own-words() {");
+        string ownWords = FoldedSheet.Mixin(FoldedSheet.Read(Panes), "@mixin own-words() {");
 
         Assert.Multiple(() =>
         {
-            foreach (var (page, card) in CardNameFor)
+            foreach (var (page, card) in Words())
                 Assert.That(ownWords, Does.Contain($"{page}: var({card});"));
             Assert.That(ownWords, Does.Not.Contain(" color:"), "a card's own colour broke the demos' mocked sites");
+        });
+    }
+
+    /// <summary>
+    /// A word placed straight in a card, which no rule colours, takes the card's own words (Louis's pick "A, a card
+    /// writes its own colour"), at no weight, so a colour a piece or what holds the card gives it still wins.
+    /// </summary>
+    [Test]
+    public void AWordWithNoRule_TakesTheCardsOwnWords_AtNoWeight()
+    {
+        string panes = FoldedSheet.Read(Panes);
+        const string ownColour = "@mixin own-colour() { @at-root :where(#{&}) { color: var(--web-pane-words); } }";
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(panes, Does.Contain(ownColour));
+            Assert.That(panes, Does.Contain("@include own-words(); @include own-grounds(); @include own-colour(); }"));
+            Assert.That(FoldedSheet.Read(Surfaces), Does.Contain("--web-pane-words: currentColor;"));
+            Assert.That(FoldedSheet.Mixin(FoldedSheet.Read(ACardSetsItsOwnGroundsTests.ThemesCard),
+                ACardSetsItsOwnGroundsTests.PageOwn), Does.Contain("--web-pane-words: currentColor;"));
         });
     }
 
@@ -71,7 +69,7 @@ public class ACardSetsItsOwnTextTests
     [Test]
     public void ACard_SetsItsWords_AndAFloatOnlyOnACardsFill()
     {
-        string panes = Panes();
+        string panes = FoldedSheet.Read(Panes);
         const string cardOpens = "$shadow: var(--web-pane-shadow), $own-words: true) {";
         const string cardSetsItsWords = $"{cardOpens} @if $own-words {{ @include own-words();";
 
@@ -86,11 +84,11 @@ public class ACardSetsItsOwnTextTests
     [Test]
     public void WithNoTheme_ACardsWordsAreThePagesOwn()
     {
-        string surfaces = Sheet("src/web/LouisAgent.Web/Styles/web/settings/_surfaces.scss");
+        string surfaces = FoldedSheet.Read(Surfaces);
 
         Assert.Multiple(() =>
         {
-            foreach (var (page, card) in CardNameFor)
+            foreach (var (page, card) in Words())
                 Assert.That(surfaces, Does.Contain($"{card}: var({page});"));
         });
     }
@@ -102,11 +100,12 @@ public class ACardSetsItsOwnTextTests
     [Test]
     public void TheThemesMixin_GivesACardThePagesOwnWords()
     {
-        string pageOwn = Mixin(Sheet(ACardSetsItsOwnGroundsTests.ThemesCard), ACardSetsItsOwnGroundsTests.PageOwn);
+        string pageOwn = FoldedSheet.Mixin(
+            FoldedSheet.Read(ACardSetsItsOwnGroundsTests.ThemesCard), ACardSetsItsOwnGroundsTests.PageOwn);
 
         Assert.Multiple(() =>
         {
-            foreach (var (page, card) in CardNameFor)
+            foreach (var (page, card) in Words())
                 Assert.That(pageOwn, Does.Contain($"{card}: var({page});"));
         });
     }

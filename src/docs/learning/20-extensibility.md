@@ -1426,6 +1426,23 @@ tag's words". A plain tag now writes in `--web-tag-ink`, which every theme sets 
 glass, flat or retro, and a card sets that name again from `--web-pane-tag-ink`, which After hours gives a soft dark
 violet at night. It is the same pair of names the card's other words use, and the contrast test holds it.
 
+**What the code review found.** The review of the pull request, by a thread that had not written the code, found a
+gap in the card's names that every test had missed. A colour laid see-through reads a name's numbers,
+`rgba(var(--bs-secondary-bg-rgb), .8)`, and the card had set only the plain form again. So a showroom cue whose turn
+had come still laid the page's deep violet under the card's new dark words, about 1.1 to 1. The fix is that a card
+sets the number form beside the plain one, and After hours writes each such name with the colours tool's `both()`, so
+the pair comes from one value. The lesson is the same as the grounds' one, a level down: a test of values sees only
+the names it is told about, and a name has more than one form.
+
+Louis then picked "Fix both in this PR" for the two things a visitor couldn't read at night, which had been listed
+as known limitations. The call pills in the home window's chat side stood on a film, a small screen that is dark in
+every style, and wrote in the page's strongest words, which a lit card makes dark; they now write in the film's
+white marks, while the same pill at a feature card's foot keeps the card's words. In glass and flat light the film's
+pill turns from near black to white too, which reads better on its dark screen. And a word placed straight in a card
+with no rule of its own now takes the card's own words, `--web-pane-words`, by Louis's pick "A, a card writes its own
+colour". The card writes it inside `:where()`, so it carries no weight and any colour a piece or a demo's mocked site
+gives still wins, which is how it keeps clear of the fault "A, names only" had avoided.
+
 A proof that nothing changed has to ignore the page's own motion. The card's words first turned pale in glass on a
 change that was meant to touch nothing, and the check that caught it became a part of its own skill. Pictures are taken
 twice before a change and once after, so a page's own motion is told from the change: flat is held to zero pixels,
@@ -1459,7 +1476,7 @@ they were paid off is not measured, since no step was built both ways.
 agent. The proof is the tests, the photographs before and after, and the look at the running site at 1920 by 1080 and
 390 wide.
 
-**What was left out on purpose.** Eight things are known and written down in the TODO's known limitations, such as the
+**What was left out on purpose.** Six things are known and written down in the TODO's known limitations, such as the
 docs' diagrams keeping their own palette in After hours, the film boxes on the home cards staying a fixed grey, and a
 phone showing no moon. The landing, the guide's new place and the look by the clock are F185.2 to F185.4.
 

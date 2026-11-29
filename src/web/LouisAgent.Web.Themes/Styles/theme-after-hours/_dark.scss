@@ -107,14 +107,15 @@
     --web-pane-link: #3a22c4;
     --web-pane-line: #cfc9ff;
     // A status on it writes in a deep green and a deep amber, and what is done in the dark words.
-    --web-pane-done-text: #3d3670;
-    --web-pane-ok: #146439;
-    --web-pane-warning: #704f00;
+    // Each in both forms, so a wash of one reads the same colour.
+    @include colours.both(web-pane-done-text, #3d3670);
+    @include colours.both(web-pane-ok, #146439);
+    @include colours.both(web-pane-warning, #704f00);
     // A piece in it draws its small ground light: the page's nearly white, a panel's and the menu's the lilac a step
-    // and two deeper, and what is set into it white.
-    --web-pane-page-fill: #faf9ff;
-    --web-pane-panel-fill: #ebe8ff;
-    --web-pane-menu-fill: #e2dfff;
+    // and two deeper, and what is set into it white. The first three in both forms, for a ground laid see-through.
+    @include colours.both(web-pane-page-fill, #faf9ff);
+    @include colours.both(web-pane-panel-fill, #ebe8ff);
+    @include colours.both(web-pane-menu-fill, #e2dfff);
     --web-pane-inset-fill: #ffffff;
     // Under the pointer it stays where it is: no shading, so no shadow.
     --web-pane-hover-lift: 0px;
@@ -214,6 +215,8 @@
     // A plain tag's words: those of what holds it on the page, and a card's soft dark words on its lit chip.
     --web-tag-ink: currentColor;
     --web-pane-tag-ink: #3d3670;
+    // A word placed straight in a card, with no rule of its own: the card's soft dark words.
+    --web-pane-words: #3d3670;
     --web-step-edge: 1px solid var(--bs-border-color);
     --web-step-shadow: none;
     --web-step-radius: var(--web-small-radius);

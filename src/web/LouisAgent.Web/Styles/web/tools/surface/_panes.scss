@@ -10,7 +10,7 @@
    fill. */
 @mixin pane($fill: var(--web-glass-tint, var(--web-pane-fill)), $edge: var(--web-pane-edge), $radius: var(--web-pane-radius),
     $shadow: var(--web-pane-shadow), $own-words: true) {
-    @if $own-words { @include own-words(); @include own-grounds(); }
+    @if $own-words { @include own-words(); @include own-grounds(); @include own-colour(); }
     border: $edge;
     border-radius: $radius;
     box-shadow: $shadow;
@@ -45,6 +45,18 @@
     --web-ok: var(--web-pane-ok);
     --bs-warning: var(--web-pane-warning);
     --web-tag-ink: var(--web-pane-tag-ink);
+    // The number form of the three a theme writes in both, which a see-through colour reads.
+    --web-success-text-rgb: var(--web-pane-done-text-rgb);
+    --web-ok-rgb: var(--web-pane-ok-rgb);
+    --bs-warning-rgb: var(--web-pane-warning-rgb);
+}
+
+/* The colour of a word placed straight in a card (F185.1, Louis's pick "A, a card writes its own colour"): a word
+   that no rule colours takes the card's own words, the theme's name for them. It is written at no weight, inside
+   :where(), so any colour a piece or what holds the card gives it still wins, as a demo's mocked site gives its cards
+   the business's ink. A theme whose card is the page's own says currentColor, the colour the card had before. */
+@mixin own-colour() {
+    @at-root :where(#{&}) { color: var(--web-pane-words); }
 }
 
 /* The grounds on a card (F185.1, Louis's pick "A, a card sets its grounds too"): the page's ground names set again
@@ -58,6 +70,10 @@
     --bs-secondary-bg: var(--web-pane-panel-fill);
     --bs-tertiary-bg: var(--web-pane-menu-fill);
     --web-inset-fill: var(--web-pane-inset-fill);
+    // The number form of each, which a ground laid see-through reads, such as a showroom cue whose turn has come.
+    --bs-body-bg-rgb: var(--web-pane-page-fill-rgb);
+    --bs-secondary-bg-rgb: var(--web-pane-panel-fill-rgb);
+    --bs-tertiary-bg-rgb: var(--web-pane-menu-fill-rgb);
 }
 
 /* A piece set into the page, such as the chat's card (Louis's pick C of three): a pane with the inset's fill and

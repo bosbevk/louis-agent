@@ -62,12 +62,15 @@ drawn in the 50 by 14 pixel space just above a button: set `none` for nothing, o
 `currentColor`, as After hours' sheet does, so the strings take the button's fill or its words' colour.
 
 A card's own words and grounds. A card sets the page's text, line and ground names again for everything inside it,
-from sixteen names of its own: `--web-pane-ink`, `-bright`, `-text`, `-soft-text`, `-quiet-text`, `-faint-text`,
-`-link`, `-line`, `-done-text`, `-ok`, `-warning`, `-tag-ink` for a plain tag's words, and the four grounds `-page-fill`, `-panel-fill`, `-menu-fill` and
-`-inset-fill`. If your card sits on the page as a panel does, add `@use "theme-card";` at the top of each sheet and
-`@include theme-card.page-own();` in its block, as retro does, and every name is the page's own. If your card is
-lit, a bright card on a dark page, write the sixteen yourself with words and grounds that read on the card's fill, as
-`theme-after-hours/_dark.scss` does.
+from names of its own: `--web-pane-ink`, `-bright`, `-text`, `-soft-text`, `-quiet-text`, `-faint-text`, `-link`,
+`-line`, `-done-text`, `-ok`, `-warning`, `-tag-ink` for a plain tag's words, `-words` for a word with no rule of its
+own, the four grounds `-page-fill`, `-panel-fill`, `-menu-fill` and `-inset-fill`, and the number form of the status
+colours and three grounds, such as `-panel-fill-rgb`. If your card sits on the page as a panel does, add
+`@use "theme-card";` at the top of each sheet and `@include theme-card.page-own();` in its block, as retro does, and
+every name is the page's own. If your card is lit, a bright card on a dark page, write them yourself with words and
+grounds that read on the card's fill, as `theme-after-hours/_dark.scss` does, and write each one that has a number
+form with `@include colours.both(web-pane-panel-fill, #ebe8ff);` so both forms come from one value.
+`SurfaceNamesTests` lists every name a theme must set.
 
 The page's picture. `--web-page-lights` is what lies behind every page and `--web-page-lines` its lines: set each to
 `none`, to a gradient, or to the address of a file a library serves, with its version in the address.

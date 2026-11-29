@@ -998,9 +998,22 @@ A float does both, its words and its grounds, only while it wears a card's fill.
 
 A plain tag has a name for its words too. Its chip is drawn on the menu's ground, which a lit card makes light, so
 the tag can't simply keep the colour of what holds it. It writes in `--web-tag-ink`, which is `currentColor` until a
-theme says otherwise, and a card sets that name again from `--web-pane-tag-ink`, as it does its other words. Each of
-the sixteen card names is the page's own until a theme says otherwise. Glass, flat and retro set the page's own through one mixin of values in the
-themes project, `page-own`, so no card in them changes.
+theme says otherwise, and a card sets that name again from `--web-pane-tag-ink`, as it does its other words.
+
+A colour a rule lays see-through reads a name's numbers, `rgba(var(--bs-secondary-bg-rgb), .8)`, not the name
+itself, and the colours tool writes both forms from one value so they can't disagree. So a card sets the number form
+again beside the plain one, wherever the page has both: the three status colours (`--web-pane-done-text-rgb`,
+`-ok-rgb`, `-warning-rgb`) and the page's, a panel's and the menu's grounds (`--web-pane-page-fill-rgb`,
+`-panel-fill-rgb`, `-menu-fill-rgb`). Without them a showroom cue whose turn had come, which lays a panel's ground
+see-through under the card's strongest words, stood on the page's deep violet at night, dark on dark.
+
+Last, a word placed straight in a card with no rule of its own takes the card's own words, `--web-pane-words`. The
+card writes that colour at no weight, inside `:where()`, so any colour a piece or what holds the card gives it still
+wins, as a demo's mocked site gives its cards the business's ink. It is `currentColor` until a theme says otherwise,
+the colour such a word always had.
+
+Each of the card's twenty-three names is the page's own until a theme says otherwise. Glass, flat and retro set the
+page's own through one mixin of values in the themes project, `page-own`, so no card in them changes.
 
 A step's number has its six names, the main button at rest drawn as a circle until a theme says otherwise. The line
 that says the agent is working has its light, the strongest ink until a theme says otherwise. Last come

@@ -1,6 +1,7 @@
 using LouisAgent.Choices;
 using LouisAgent.Web.Components.Areas.Themes;
 using LouisAgent.Web.Testing.Styles;
+using LouisAgent.Web.Testing.Styles.Sheets;
 using LouisAgent.Web.Themes.AfterHours;
 
 namespace LouisAgent.Web.Themes.Tests.AfterHours;
@@ -15,9 +16,8 @@ namespace LouisAgent.Web.Themes.Tests.AfterHours;
 /// <remarks>
 /// A card sets the page's text and ground names again inside itself from the theme's names for a card (the panes'
 /// own-words and own-grounds), so a value that reads a page name, such as a code word's <c>var(--bs-body-color)</c>,
-/// is followed to the card's name when the pair stands in a card. The list of those names is the one
-/// <c>ACardSetsItsOwnTextTests</c> and <c>ACardSetsItsOwnGroundsTests</c> hold the panes' mixins to, written again
-/// here since no test project references another.
+/// is followed to the card's name when the pair stands in a card. The list of those names is <c>CardNames</c>, the
+/// one the tests of the panes' mixins ask too.
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0123-ask-the-type.md">ADR 0123: ask the type</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0124-a-sites-look-is-a-theme-and-a-style.md">ADR 0124: a site's look is a theme and a style</seealso>
@@ -49,31 +49,14 @@ public class AfterHoursInksTests
     private static readonly string[] CardInks =
     [
         "--web-pane-ink", "--web-pane-bright", "--web-pane-text", "--web-pane-soft-text", "--web-pane-quiet-text",
-        "--web-pane-faint-text", "--web-pane-link", "--web-pane-done-text", "--web-pane-tag-ink"
+        "--web-pane-faint-text", "--web-pane-link", "--web-pane-done-text", "--web-pane-tag-ink", "--web-pane-words"
     ];
 
     /// <summary>
-    /// Each page name a card sets again, beside the card's name it takes: what the panes' own-words and own-grounds
-    /// mixins write.
+    /// How much of a panel's ground a showroom cue whose turn has come lays over what is behind it, as
+    /// <c>glow.lit()</c> writes it.
     /// </summary>
-    private static readonly IReadOnlyDictionary<string, string> CardNameFor = new Dictionary<string, string>
-    {
-        ["--bs-emphasis-color"] = "--web-pane-ink",
-        ["--web-bright"] = "--web-pane-bright",
-        ["--bs-body-color"] = "--web-pane-text",
-        ["--web-soft-text"] = "--web-pane-soft-text",
-        ["--bs-secondary-color"] = "--web-pane-quiet-text",
-        ["--bs-tertiary-color"] = "--web-pane-faint-text",
-        ["--bs-link-color"] = "--web-pane-link",
-        ["--bs-border-color"] = "--web-pane-line",
-        ["--bs-success-text-emphasis"] = "--web-pane-done-text",
-        ["--web-ok"] = "--web-pane-ok",
-        ["--bs-warning"] = "--web-pane-warning",
-        ["--bs-body-bg"] = "--web-pane-page-fill",
-        ["--bs-secondary-bg"] = "--web-pane-panel-fill",
-        ["--bs-tertiary-bg"] = "--web-pane-menu-fill",
-        ["--web-inset-fill"] = "--web-pane-inset-fill"
-    };
+    private const double LitGround = .8;
 
     /// <summary>The fill of a card.</summary>
     private const string Card = "--web-pane-fill";
@@ -183,18 +166,28 @@ public class AfterHoursInksTests
     /// </summary>
     private static string Colour(IReadOnlyDictionary<string, string> values, string name, bool inACard)
     {
-        string looked = inACard && CardNameFor.TryGetValue(name, out var cardName) ? cardName : name;
+        string value = Value(values, name, inACard);
+
+        Assert.That(value, Does.StartWith("#"), $"{name} comes to a colour");
+        return value;
+    }
+
+    /// <summary>
+    /// What a name comes to in one style, followed through each <c>var()</c> it reads, and inside a card through the
+    /// card's own name for a page name.
+    /// </summary>
+    private static string Value(IReadOnlyDictionary<string, string> values, string name, bool inACard)
+    {
+        string looked = inACard && CardNames.All.TryGetValue(name, out var cardName) ? cardName : name;
         string value = values.GetValueOrDefault(looked, "");
         const string read = "var(";
 
         // A card's own name that reads a page name, such as a card whose words are the page's own, means the page's
         // value, so it is followed outside the card from there.
         bool stillInACard = inACard && looked == name;
-        if (value.StartsWith(read, StringComparison.Ordinal))
-            return Colour(values, value[read.Length..^1], stillInACard);
-
-        Assert.That(value, Does.StartWith("#"), $"{looked} is set to a colour");
-        return value;
+        return value.StartsWith(read, StringComparison.Ordinal)
+            ? Value(values, value[read.Length..^1], stillInACard)
+            : value;
     }
 
     /// <summary>A word reads on its ground, said with both colours when it does not.</summary>
@@ -238,6 +231,23 @@ public class AfterHoursInksTests
 
         Assert.That(Contrast.Between(words, wash), Is.GreaterThanOrEqualTo(Contrast.ForWords),
             $"{ink} {words} over its wash {wash}");
+    }
+
+    /// <summary>
+    /// A showroom cue whose turn has come is a card that lays a panel's ground see-through over the rail behind it,
+    /// read from the ground's number form, under the card's strongest words. So the number form a card sets again
+    /// must be the card's own ground, not the page's.
+    /// </summary>
+    [TestCaseSource(nameof(Styles))]
+    public void ALitCuesWords_ReadOnItsSeeThroughGround(SiteStyle style)
+    {
+        var values = Values(style);
+        string words = Colour(values, "--bs-emphasis-color", inACard: true);
+        string panel = Contrast.FromNumbers(Value(values, "--bs-secondary-bg-rgb", inACard: true));
+        string ground = Contrast.Blend(panel, LitGround, Colour(values, "--web-veil-fill", inACard: false));
+
+        Assert.That(Contrast.Between(words, ground), Is.GreaterThanOrEqualTo(Contrast.ForWords),
+            $"a lit cue's {words} on {ground}");
     }
 
     /// <summary>A piece's word reads on its own fill, on the page and inside a card.</summary>

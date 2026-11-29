@@ -96,7 +96,7 @@
     padding: 5px 11px;
     border-radius: 999px;
     font: 12.5px var(--bs-font-monospace);
-    @include surface.call();
+    @include surface.call-on-film();
 }
 .product-talk ::deep .product-call::before { content: ""; width: 7px; height: 7px; @include surface.call-dot(); }
 .product-talk ::deep .product-call.is-running::before { animation: product-blink .6s ease-in-out infinite; }

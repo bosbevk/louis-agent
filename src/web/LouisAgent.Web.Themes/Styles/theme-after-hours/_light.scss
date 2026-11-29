@@ -9,6 +9,7 @@
 
 @use "web/tools/colours";
 @use "theme-art";
+@use "theme-card";
 
 :root[data-theme="after-hours"][data-style="light"] {
     // Written once each: the build makes the number form from the same value.
@@ -95,24 +96,14 @@
             transparent calc(50% + 1.25px)) left / 50% 100% no-repeat,
         linear-gradient(to top right, transparent calc(50% - 1.25px), currentColor calc(50% - .75px) calc(50% + .75px),
             transparent calc(50% + 1.25px)) right / 50% 100% no-repeat;
-    // A card's words are the page's own.
-    --web-pane-ink: var(--bs-emphasis-color);
-    --web-pane-bright: var(--web-bright);
-    --web-pane-text: var(--bs-body-color);
-    --web-pane-soft-text: var(--web-soft-text);
-    --web-pane-quiet-text: var(--bs-secondary-color);
-    --web-pane-faint-text: var(--bs-tertiary-color);
-    --web-pane-link: var(--bs-link-color);
-    --web-pane-line: var(--bs-border-color);
-    // A status on it writes in a deeper green and amber than the page's, to read over its own wash on the white.
-    --web-pane-done-text: var(--bs-success-text-emphasis);
-    --web-pane-ok: #146439;
-    --web-pane-warning: #704f00;
-    // A piece in it draws its small ground in the page's own lilacs, where the dark words read.
-    --web-pane-page-fill: var(--bs-body-bg);
-    --web-pane-panel-fill: var(--bs-secondary-bg);
-    --web-pane-menu-fill: var(--bs-tertiary-bg);
-    --web-pane-inset-fill: var(--web-inset-fill);
+    // A card's words, and the grounds a piece in it draws, are the page's own, where the dark words read.
+    @include theme-card.page-own();
+    // A status on it writes in a deeper green and amber than the page's, to read over its own wash on the white,
+    // and a plain tag and a word with no rule of its own in the card's own words.
+    @include colours.both(web-pane-ok, #146439);
+    @include colours.both(web-pane-warning, #704f00);
+    --web-pane-tag-ink: var(--web-pane-text);
+    --web-pane-words: var(--web-pane-text);
     // Under the pointer it stays where it is: no shading, so no shadow.
     --web-pane-hover-lift: 0px;
     --web-pane-hover-edge: inset 0 0 0 1px #6b4dff;
@@ -206,9 +197,8 @@
     // hairline, the number in the code face.
     --web-step-fill: var(--web-pane-fill);
     --web-step-ink: #110a40;
-    // A plain tag's words: those of what holds it on the page, and a card's own words in a card.
+    // A plain tag's words: those of what holds it on the page.
     --web-tag-ink: currentColor;
-    --web-pane-tag-ink: var(--web-pane-text);
     --web-step-edge: 1px solid var(--bs-border-color);
     --web-step-shadow: none;
     --web-step-radius: var(--web-small-radius);

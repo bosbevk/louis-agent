@@ -39,7 +39,9 @@ public class SurfaceNamesTests
         "--web-pane-ink", "--web-pane-bright", "--web-pane-text", "--web-pane-soft-text", "--web-pane-quiet-text",
         "--web-pane-faint-text", "--web-pane-link", "--web-pane-line",
         "--web-pane-done-text", "--web-pane-ok", "--web-pane-warning", "--web-pane-tag-ink",
+        "--web-pane-words", "--web-pane-done-text-rgb", "--web-pane-ok-rgb", "--web-pane-warning-rgb",
         "--web-pane-page-fill", "--web-pane-panel-fill", "--web-pane-menu-fill", "--web-pane-inset-fill",
+        "--web-pane-page-fill-rgb", "--web-pane-panel-fill-rgb", "--web-pane-menu-fill-rgb",
         "--web-float-shadow", "--web-frost-fill", "--web-frost-blur",
         "--web-veil-fill", "--web-veil-edge", "--web-veil-blur",
         "--web-inset-fill", "--web-inset-edge",
@@ -55,7 +57,8 @@ public class SurfaceNamesTests
         "--web-you", "--web-agent",
         "--web-violet-0", "--web-violet-1", "--web-violet-2", "--web-violet-3", "--web-violet-4",
         "--web-code-word-fill", "--web-code-word-ink", "--web-code-word-edge",
-        "--web-step-fill", "--web-step-ink", "--web-tag-ink", "--web-step-edge", "--web-step-shadow", "--web-step-radius",
+        "--web-step-fill", "--web-step-ink", "--web-tag-ink", "--web-step-edge", "--web-step-shadow",
+        "--web-step-radius",
         "--web-step-face", "--web-working-light",
         .. Art.Select(drawing => $"--web-art-{drawing}")
     ];

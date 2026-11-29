@@ -47,6 +47,16 @@ public static class Contrast
         return $"#{string.Concat(channels.Select(channel => channel.ToString("x2", CultureInfo.InvariantCulture)))}";
     }
 
+    /// <summary>
+    /// A colour written as its numbers, <c>235, 232, 255</c>, the form a see-through colour reads, as
+    /// <c>#rrggbb</c>.
+    /// </summary>
+    public static string FromNumbers(string numbers)
+    {
+        var channels = numbers.Split(',').Select(channel => int.Parse(channel, CultureInfo.InvariantCulture));
+        return $"#{string.Concat(channels.Select(channel => channel.ToString("x2", CultureInfo.InvariantCulture)))}";
+    }
+
     /// <summary>A colour's three channels: red, green and blue.</summary>
     private const int ChannelCount = 3;
 

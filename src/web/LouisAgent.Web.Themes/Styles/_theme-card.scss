@@ -1,7 +1,10 @@
 /* A card that is the page's own (F185.1): the theme's names for a card's words and for the grounds a piece inside it
    draws, each set to the page's own, as the framework sets them. A theme whose card sits on the page as a panel
    does, glass, flat and retro, includes it in each style's block, so a card changes nothing there. Values only, as
-   theme-art's are (ADR 0124); a theme whose card is lit, such as After hours, writes its own instead. */
+   theme-art's are (ADR 0124); a theme whose card is lit, such as After hours at night, writes its own instead. The
+   three status colours and three of the grounds are given in their number form too, which a see-through colour
+   reads. One mixin for every page-like theme is Louis's pick, "Keep the mixin", over the lines written in each
+   sheet. */
 
 @mixin page-own() {
     --web-pane-ink: var(--bs-emphasis-color);
@@ -16,8 +19,15 @@
     --web-pane-ok: var(--web-ok);
     --web-pane-warning: var(--bs-warning);
     --web-pane-tag-ink: var(--web-tag-ink);
+    --web-pane-words: currentColor;
+    --web-pane-done-text-rgb: var(--web-success-text-rgb);
+    --web-pane-ok-rgb: var(--web-ok-rgb);
+    --web-pane-warning-rgb: var(--bs-warning-rgb);
     --web-pane-page-fill: var(--bs-body-bg);
     --web-pane-panel-fill: var(--bs-secondary-bg);
     --web-pane-menu-fill: var(--bs-tertiary-bg);
     --web-pane-inset-fill: var(--web-inset-fill);
+    --web-pane-page-fill-rgb: var(--bs-body-bg-rgb);
+    --web-pane-panel-fill-rgb: var(--bs-secondary-bg-rgb);
+    --web-pane-menu-fill-rgb: var(--bs-tertiary-bg-rgb);
 }

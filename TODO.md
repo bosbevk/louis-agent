@@ -169,14 +169,11 @@ above that removes it.
    → [**F15** Model limits and local models](src/docs/features/F15-model-limits.md) (sends `num_ctx`; takes in F13).
 8. **The docs' diagrams keep their own palette in After hours.** A picture drawn into a page has a palette for glass
    and flat only (`PagePalettes`), so in After hours it keeps its own. The site has no page with a diagram today.
-9. **In After hours at night, the call pills in the home window's chat side are dark on dark.**
-10. **The film boxes on the home cards are a fixed grey** that no theme reaches.
-11. **A word placed straight in a card with no rule of its own keeps the page's colour**, so on After hours' lit card
-    at night it can still be pale.
-12. **On a phone the sky shows no moon.** The picture is stretched to cover the screen, so a narrow screen shows only
+9. **The film boxes on the home cards are a fixed grey** that no theme reaches.
+10. **On a phone the sky shows no moon.** The picture is stretched to cover the screen, so a narrow screen shows only
     its middle, where the stars are.
-13. **A row of buttons that wraps lets a hung button's strings touch the button above.** The strings stand 14 pixels
+11. **A row of buttons that wraps lets a hung button's strings touch the button above.** The strings stand 14 pixels
     above a button.
-14. **The four signal colours at dusk are not held to 4.5 to 1 on the sky's foot.** The test holds the page's words,
+12. **The four signal colours at dusk are not held to 4.5 to 1 on the sky's foot.** The test holds the page's words,
     the purple and the error words there, not the red, amber, blue and green.
-15. **A demo's menu view at night shows the card's fill, not the business's own colour.**
+13. **A demo's menu view at night shows the card's fill, not the business's own colour.**

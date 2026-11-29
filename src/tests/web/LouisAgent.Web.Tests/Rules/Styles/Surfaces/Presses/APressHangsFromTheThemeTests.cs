@@ -1,3 +1,5 @@
+using LouisAgent.Web.Testing.Styles.Sheets;
+
 namespace LouisAgent.Web.Tests.Rules.Styles.Surfaces.Presses;
 
 /// <summary>
@@ -12,28 +14,26 @@ public class APressHangsFromTheThemeTests
     /// <summary>The name a theme sets what hangs above a button under.</summary>
     private const string Hang = "--web-press-hang";
 
-    /// <summary>A sheet under the web folder, every run of spaces and line ends as one space.</summary>
-    private static string Sheet(string path) => string.Join(' ', File.ReadAllText(Path.Combine(TestPaths.RepoRoot,
-            path))
-        .Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
-
     /// <summary>The surface tool's presses, which draw it, since no sheet paints a surface by hand.</summary>
-    private static string Presses() => Sheet("src/web/LouisAgent.Web/Styles/web/tools/surface/_presses.scss");
+    private static string Presses() =>
+        FoldedSheet.Read("src/web/LouisAgent.Web/Styles/web/tools/surface/_presses.scss");
 
     /// <summary>The button's element sheet, folded.</summary>
-    private static string Elements() => Sheet("src/web/LouisAgent.Web/Styles/web/base/_elements.scss");
+    private static string Elements() => FoldedSheet.Read("src/web/LouisAgent.Web/Styles/web/base/_elements.scss");
 
     /// <summary>A button draws the space above it from the theme's name, and never catches a click.</summary>
     [Test]
     public void TheButton_DrawsTheSpaceAboveItFromTheThemesName_AndNeverCatchesAClick()
     {
+        const string button =
+            ".btn { position: relative; @include surface.focus-drawn(); @include surface.press-hang(); }";
+        string hang = FoldedSheet.Mixin(Presses(), "@mixin press-hang() { &::before {");
+
         Assert.Multiple(() =>
         {
-            Assert.That(Elements(), Does.Contain(".btn { position: relative; @include surface.focus-drawn(); " +
-                                                 "@include surface.press-hang(); }"));
-            Assert.That(Presses(), Does.Match(@"@mixin press-hang\(\) \{ &::before \{[^}]*pointer-events: none;"));
-            Assert.That(Presses(),
-                Does.Match(@"@mixin press-hang\(\) \{ &::before \{[^}]*background: var\(--web-press-hang\);"));
+            Assert.That(Elements(), Does.Contain(button));
+            Assert.That(hang, Does.Contain("pointer-events: none;"));
+            Assert.That(hang, Does.Contain($"background: var({Hang});"));
         });
     }
 
@@ -52,7 +52,7 @@ public class APressHangsFromTheThemeTests
     /// <summary>With no theme, nothing hangs above a button.</summary>
     [Test]
     public void WithNoTheme_NothingHangsAboveAButton() =>
-        Assert.That(Sheet("src/web/LouisAgent.Web/Styles/web/settings/_surfaces.scss"),
+        Assert.That(FoldedSheet.Read("src/web/LouisAgent.Web/Styles/web/settings/_surfaces.scss"),
             Does.Contain($"{Hang}: none;"));
 
     /// <summary>Glass, flat and retro hang nothing, so each sets <c>none</c>.</summary>
@@ -63,5 +63,5 @@ public class APressHangsFromTheThemeTests
     [TestCase("demos/louis-agent/web/LouisAgent.CodeReview/Styles/retro/_light.scss")]
     [TestCase("demos/louis-agent/web/LouisAgent.CodeReview/Styles/retro/_dark.scss")]
     public void EachTheme_SaysNone(string sheet) =>
-        Assert.That(Sheet(sheet), Does.Contain($"{Hang}: none;"));
+        Assert.That(FoldedSheet.Read(sheet), Does.Contain($"{Hang}: none;"));
 }

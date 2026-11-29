@@ -325,10 +325,18 @@ What a theme has to set today is listed in `SurfaceNamesTests`, and the steps to
 button's corner and hang, a card's words and grounds, the page's picture and the contrast test, are in
 [Add a theme](../../../demos/louis-agent/docs/guides/change-the-web-app.md#add-a-theme). A theme whose card sits on
 the page as a panel does, as glass, flat and retro do, includes the shared `page-own()` mixin of
-`Styles/_theme-card.scss` for the card's words and grounds. A theme with a lit card, as After hours has, writes the
-sixteen names itself. The sixteenth is `--web-pane-tag-ink`, the words of a plain tag inside a card. A plain tag
-writes in `--web-tag-ink`, which every theme here sets to `currentColor`, the words of what holds the tag. After
-hours gives the card's own name a soft dark violet, `#3d3670`, at night, since the tag's chip is light there.
+`Styles/_theme-card.scss` for the card's words and grounds. It is one mixin of values, as `theme-art`'s are, so a
+name a card gains is added once and every page-like theme has it. A theme with a lit card, as After hours has at
+night, writes the names itself. At dusk After hours includes `page-own()` too and sets again only what differs: a
+deeper green and amber for a status, and a plain tag and a word with no rule of its own in the card's own words.
+
+Among a card's names are a few that are easy to miss. `--web-pane-tag-ink` is the words of a plain tag inside a card.
+A plain tag writes in `--web-tag-ink`, which every theme here sets to `currentColor`, the words of what holds the tag,
+and After hours gives the card's name a soft dark violet, `#3d3670`, at night, since the tag's chip is light there.
+`--web-pane-words` is the colour of a word placed straight in a card with no rule of its own, written at no weight,
+the same soft dark violet at night in After hours. And the status colours and three grounds have a number form, such
+as `--web-pane-panel-fill-rgb`, which a see-through colour reads. After hours writes those with the colours tool's
+`both()`, so the two forms come from one value.
 
 *Decided in:* [ADR 0124](../adr/0124-a-sites-look-is-a-theme-and-a-style.md).
 
