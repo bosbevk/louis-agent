@@ -21,6 +21,25 @@ public class FeaturesPageTests
         return ctx;
     }
 
+    /// <summary>
+    /// Whether the source names the code as a whole word, not only as the start of a longer name, so
+    /// <c>BudgetCheck</c> isn't found inside <c>BudgetCheckingChatClient</c> alone.
+    /// </summary>
+    private static bool NamesWhole(string source, string code)
+    {
+        for (int at = source.IndexOf(code, StringComparison.Ordinal); at >= 0;
+             at = source.IndexOf(code, at + 1, StringComparison.Ordinal))
+        {
+            int after = at + code.Length;
+            bool endsHere = after == source.Length || !(char.IsLetterOrDigit(source[after]) || source[after] == '_');
+            bool startsHere = at == 0 || !(char.IsLetterOrDigit(source[at - 1]) || source[at - 1] == '_');
+            if (startsHere && endsHere)
+                return true;
+        }
+
+        return false;
+    }
+
     /// <summary>The framework's own source, its code and its components, but not its tests.</summary>
     private static string Source() => string.Join("\n",
         new[] { "*.cs", "*.razor" }.SelectMany(pattern => Directory.EnumerateFiles(
@@ -90,7 +109,7 @@ public class FeaturesPageTests
         {
             foreach (var feature in FrameworkFeatures.All)
             {
-                Assert.That(source, Does.Contain(feature.Code), $"{feature.Name}'s code");
+                Assert.That(NamesWhole(source, feature.Code), $"{feature.Name}'s code");
                 Assert.That(File.Exists(Path.Combine(TestPaths.RepoRoot, feature.Doc)), $"{feature.Name}'s doc");
                 Assert.That(page, Does.Contain(feature.Code), $"{feature.Name} on the page");
             }

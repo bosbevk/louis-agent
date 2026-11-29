@@ -143,6 +143,8 @@ public class OverviewPageTests
     {
         var onDisk = FrameworkFamily.All.Select(family => family.Folder).Distinct()
             .SelectMany(folder => Directory.GetDirectories(Path.Combine(TestPaths.RepoRoot, folder), "LouisAgent.*"))
+            // A project is a folder with its project file; a folder a build left behind is not.
+            .Where(project => Directory.GetFiles(project, "*.csproj").Length > 0)
             .Select(Path.GetFileName).Order();
 
         var named = FrameworkFamily.All.SelectMany(family => family.Projects).Select(project => project.Name);

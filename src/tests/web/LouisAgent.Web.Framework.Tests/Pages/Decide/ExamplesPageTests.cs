@@ -105,11 +105,11 @@ public class ExamplesPageTests
     }
 
     /// <summary>
-    /// What's coming names only what isn't here yet (CL74): this site is live, and the evals are back on Cost and
-    /// evals, so neither is said to be on its way.
+    /// What's coming says this site is live and no longer lists the evals (CL74), which are back on Cost and evals,
+    /// so neither is said to be on its way.
     /// </summary>
     [Test]
-    public void WhatsComing_NamesNothingAlreadyHere()
+    public void WhatsComing_SaysThisSiteIsLive_AndListsNoEvals()
     {
         var coming = FrameworkExamples.Coming.ToDictionary(term => term.Names[0], term => term.Text);
 

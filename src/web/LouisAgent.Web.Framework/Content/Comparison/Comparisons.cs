@@ -150,6 +150,9 @@ public static class Comparisons
                 "https://learn.microsoft.com/en-us/agent-framework/agents/skills"),
             ComparisonSource.AgentFrameworkDevUi => new ComparisonSourcePage("Agent Framework's DevUI",
                 "https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/ui/devui/"),
+            ComparisonSource.AgentFrameworkCheckpoints => new ComparisonSourcePage(
+                "Agent Framework's workflow checkpoints",
+                "https://learn.microsoft.com/en-us/agent-framework/workflows/checkpoints"),
             ComparisonSource.SemanticKernelOverview => new ComparisonSourcePage("The Semantic Kernel overview",
                 "https://learn.microsoft.com/en-us/semantic-kernel/overview/"),
             ComparisonSource.SemanticKernelOnGitHub => new ComparisonSourcePage("Semantic Kernel on GitHub",

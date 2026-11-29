@@ -32,17 +32,17 @@ public static class FrameworkFeatures
 
     /// <summary>The docs the features are told in: each one's path in the repo.</summary>
     private const string Projects = "src/docs/projects/",
-        CoreDoc = Projects + "LouisAgent.Core.md",
-        CoreWebDoc = Projects + "LouisAgent.Core.Web.md",
-        TelemetryDoc = Projects + "LouisAgent.Core.Telemetry.md",
-        ApiDoc = Projects + "LouisAgent.Api.md",
-        BudgetsDoc = Projects + "LouisAgent.Api.Budgets.md",
-        CliDoc = Projects + "LouisAgent.Cli.md",
-        AcpDoc = Projects + "LouisAgent.Acp.md",
-        McpDoc = Projects + "LouisAgent.Mcp.md",
-        AccountsDoc = Projects + "LouisAgent.Accounts.md",
-        WebDoc = Projects + "LouisAgent.Web.md",
-        DiagramsDoc = Projects + "LouisAgent.Diagrams.md",
+        CoreDoc = $"{Projects}LouisAgent.Core.md",
+        CoreWebDoc = $"{Projects}LouisAgent.Core.Web.md",
+        TelemetryDoc = $"{Projects}LouisAgent.Core.Telemetry.md",
+        ApiDoc = $"{Projects}LouisAgent.Api.md",
+        BudgetsDoc = $"{Projects}LouisAgent.Api.Budgets.md",
+        CliDoc = $"{Projects}LouisAgent.Cli.md",
+        AcpDoc = $"{Projects}LouisAgent.Acp.md",
+        McpDoc = $"{Projects}LouisAgent.Mcp.md",
+        AccountsDoc = $"{Projects}LouisAgent.Accounts.md",
+        WebDoc = $"{Projects}LouisAgent.Web.md",
+        DiagramsDoc = $"{Projects}LouisAgent.Diagrams.md",
         Adr = "src/docs/adr/";
 
     /// <summary>Every feature, area by area.</summary>
@@ -50,19 +50,19 @@ public static class FrameworkFeatures
     [
         new(Engine, "Only the tools it needs", "ToolsetCatalog",
             "A session names the toolsets it needs and nothing else loads, so the model sees only the tools it should.",
-            Adr + "0006-toolsets-per-session.md"),
+            $"{Adr}0006-toolsets-per-session.md"),
         new(Engine, "Skills you can read", "SkillLoader",
             """
             The system prompt is put together from markdown files, the principles first,
             so you change an agent by editing text.
-            """, Adr + "0011-prompts-are-content.md"),
+            """, $"{Adr}0011-prompts-are-content.md"),
         new(Engine, "Agents that ask agents", "AskAgentTools",
             """
             An agent asks another by its address, a whole identity such as `acme` or one of its subagents such as
             `acme.cook`, up to three asks a turn, and the answer comes back under a line that names who gave it.
             A team of subagents is a few addresses, not a workflow to draw.
             """,
-            Adr + "0031-orchestration-is-an-engine-function.md"),
+            $"{Adr}0031-orchestration-is-an-engine-function.md"),
         new(Engine, "Follow-ups that remember", "SubSessionRegistry",
             """
             In a chat on the API, a subagent's own chat stays open after it answers, so the next question to it
@@ -86,7 +86,7 @@ public static class FrameworkFeatures
 
         new(Models, "Any model, one setting", "LlmClientFactory",
             "Anthropic, any OpenAI-compatible endpoint, or a local model through Ollama, picked by LLM_PROVIDER.",
-            Adr + "0003-provider-strategies.md"),
+            $"{Adr}0003-provider-strategies.md"),
         new(Models, "Prompt caching", "IPromptCachingStrategy",
             "Each provider's prompt cache is used its own way, so a long chat pays less for what it has sent before.",
             CoreDoc),
@@ -113,7 +113,7 @@ public static class FrameworkFeatures
             A site names the areas it wants, and the framework wires them,
             so a site holds only its own words and data.
             """,
-            Adr + "0120-nothing-is-hand-wired-from-the-framework.md"),
+            $"{Adr}0120-nothing-is-hand-wired-from-the-framework.md"),
         new(Web, "A chat in one tag", "ChatWidget",
             "A chat any page drops in, folded in a corner, opened as the agent the page names.", WebDoc),
         new(Web, "The guide's caption", "AgentCaption",
@@ -126,7 +126,7 @@ public static class FrameworkFeatures
             "The agent writes a card, such as a ticket, and the page draws it in the site's own look.", WebDoc),
         new(Web, "Every place an address", "PlacesArea",
             "Every section, card and page of a site has an address of its own, so the guide can take a visitor there.",
-            Adr + "0107-every-section-has-an-address.md"),
+            $"{Adr}0107-every-section-has-an-address.md"),
         new(Web, "Found by search engines", "SiteRoutes",
             "The host draws each page as HTML for a search engine, before the app takes over in the browser.", ApiDoc),
         new(Web, "The guide knows where it is", "SiteFocusesBuilder",
@@ -140,26 +140,26 @@ public static class FrameworkFeatures
             "Puts the browser back to a first visit, every saved chat ended, as a new visitor sees the site.", WebDoc),
         new(Web, "Two themes, light and dark", "LookSwitch",
             "Glass and flat, each light and dark. The visitor picks, and the browser remembers.",
-            Adr + "0124-a-sites-look-is-a-theme-and-a-style.md"),
+            $"{Adr}0124-a-sites-look-is-a-theme-and-a-style.md"),
         new(Web, "Pictures from data", "DiagramRenderers",
             "Flow, sequence, class, cards, nested and composite pictures from JSON, in the site's look and fonts.",
             DiagramsDoc),
 
         new(Guards, "A guarded context", "ToolCallGuards",
             "A tool's result over 50,000 characters is summarised, and a call the output limit cut short is never run.",
-            Adr + "0005-guard-the-context.md"),
+            $"{Adr}0005-guard-the-context.md"),
         new(Guards, "It takes a site's no", "RobotsWebBrowser",
             "Every fetch asks robots.txt first, and a page that says no to AI readers is refused.",
-            Adr + "0068-every-fetch-obeys-robots-txt.md"),
+            $"{Adr}0068-every-fetch-obeys-robots-txt.md"),
         new(Guards, "A page's own data first", "JSON-LD",
             "A page's own structured data is read in code before its text, so a fact isn't guessed from prose.",
-            Adr + "0067-a-pages-own-data-before-its-text.md"),
+            $"{Adr}0067-a-pages-own-data-before-its-text.md"),
         new(Guards, "Four search engines", "WebSearchProviderKind",
             "Tavily, Google, SearXNG or DuckDuckGo, picked by WEB_SEARCH_PROVIDER.", CoreWebDoc),
 
         new(Cost, "Every request priced", "UsageLedger",
             "Every request's tokens and cost, priced from a dated table, a file a month, and unknown is never nought.",
-            Adr + "0007-measure-every-request.md"),
+            $"{Adr}0007-measure-every-request.md"),
         new(Cost, "Budgets that warn, ask or stop", "BudgetCheck",
             """
             Limits a site's admin sets per chat, visitor, day or month. Each is asked before a request is sent,
@@ -174,13 +174,13 @@ public static class FrameworkFeatures
 
         new(Code, "A choice is an enum", "SettingChoice",
             "A setting that names one of a few choices is an enum, read once where it comes in.",
-            Adr + "0024-choices-are-enums.md"),
+            $"{Adr}0024-choices-are-enums.md"),
         new(Code, "A name says what it is", "turn.Paced(clock)",
             """
             A method is a verb, a stream operator is named for what it gives back,
             a type is a noun with no empty word.
             """,
-            Adr + "0126-a-name-says-what-it-is-by-its-kind.md")
+            $"{Adr}0126-a-name-says-what-it-is-by-its-kind.md")
     ];
 
     /// <summary>An area's features, as its term list shows them.</summary>

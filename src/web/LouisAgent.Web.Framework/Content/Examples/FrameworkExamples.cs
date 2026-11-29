@@ -59,8 +59,8 @@ public static class FrameworkExamples
     public static readonly IReadOnlyList<FrameworkExample> All = [Puls, Coding, Guide];
 
     /// <summary>
-    /// Where louis-agent lives, and what's coming, in the order it is being built: the framework's site now, then the
-    /// docs, then the MCP server (Louis, 2026-11-17).
+    /// Where louis-agent lives, and what's coming, in the order it is being built: the public site and this one, both
+    /// live, then the docs, then the MCP server (Louis, 2026-11-17).
     /// </summary>
     public static readonly IReadOnlyList<Term> Coming =
     [

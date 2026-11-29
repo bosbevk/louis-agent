@@ -112,6 +112,23 @@ public class ComparisonPageTests
     }
 
     /// <summary>
+    /// Agent Framework's workflow checkpoints are said on the sessions row (CL74), so the page they were read on is
+    /// among the sources.
+    /// </summary>
+    [Test]
+    public void AgentFrameworksCheckpoints_AreFromTheirOwnPage()
+    {
+        var sessions = Comparisons.Claims[ComparisonTopic.SessionsAndMemory];
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(sessions.AgentFramework, Does.Contain("workflow checkpoints"));
+            Assert.That(Comparisons.Sources.InOrder.Select(source => source.Address),
+                Does.Contain("https://learn.microsoft.com/en-us/agent-framework/workflows/checkpoints"));
+        });
+    }
+
+    /// <summary>
     /// Our sessions survive a restart since F43.1, so the comparison says so, proved by the store's seam (FX250).
     /// </summary>
     [Test]

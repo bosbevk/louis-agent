@@ -1924,16 +1924,19 @@ it lives in the package as much as in the file.
 After F7 closed, Louis asked for the docs and the framework's site to be brought up to date. The work went from the
 outside in. First the comparison page, since it makes claims about other people's frameworks. Microsoft Agent
 Framework's GitHub repository no longer answered, so its cells were read again from its own Learn pages that day,
-and each now names the page it came from. Its "where it runs" cell had said Foundry. Its hosting page says Foundry's
-hosted agents or your own web service, container or runtime, so the cell says both, and a test holds that it names
-both choices.
+and the page's list of sources now links each Learn page they were read from. Its "where it runs" cell had said
+Foundry. Its hosting page says Foundry's hosted agents or your own web service, container or runtime, so the cell
+says both, and a test holds that it names both choices.
 
-Then the pages' own records, each held against the code by a test written first and seen failing. The Overview now
-fails if a project in a family's folder is missing from the families, or listed twice. How it works fails if its
-layers stop following the order `ChatPipeline` builds the turn in, which is how it found the budgets missing: the
-budget check sits between the tool loop and the usage ledger, and the page skipped it. Features got the budgets as
-one row under what it measures. Examples said this site was still being built and the evals were coming back, both
-now here, so a test holds that "what's coming" names nothing already here.
+Then the pages' own records, each held against the code by a test. The Overview now fails if a project in a
+family's folder is missing from the families, or listed twice. How it works fails unless it has one layer for each
+middleware `ChatPipeline.Build` puts the turn through, in the same order. That is how the budgets were found
+missing: the budget check sits between the tool loop and the usage ledger, and the page skipped it. The test's
+first version only checked the parts it was told about, so a new layer would still have slipped by. The review
+caught that, and the test now counts the pipeline's middleware against the page's layers, and was seen failing on
+an extra one. Features got the budgets as one row under what it measures. Examples said this site was still being
+built and the evals were coming back, both now here, so a test holds that it says this site is live and lists no
+evals.
 
 Last, every doc's names. A small read-only check looked up every path in a code quote and every link in the docs
 against the repo. Most of what it found came from three moves that had happened since the docs were written. The

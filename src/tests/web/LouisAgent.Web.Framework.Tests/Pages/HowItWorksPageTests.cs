@@ -58,15 +58,14 @@ public class HowItWorksPageTests
     }
 
     /// <summary>
-    /// The turn's layers are named in the order the core's pipeline puts them (CL74): each layer's part is found in
-    /// <c>ChatPipeline.cs</c> after the one before it, so a layer added there, as the budgets were, is missed here no
-    /// more.
+    /// The turn's layers are the core pipeline's, one each and in its order (CL74): the page has as many layers as
+    /// <c>ChatPipeline.Build</c> has middleware, and each layer's part is found in it after the one before. So a
+    /// layer added there, as the budgets were, fails here until the page names it.
     /// </summary>
     [Test]
     public void TheLayers_FollowTheTurnsPipeline()
     {
-        string pipeline = File.ReadAllText(Path.Combine(TestPaths.RepoRoot,
-            "src/engine/LouisAgent.Core/Agent/Turns/ChatPipeline.cs"));
+        string build = TurnsBuild();
         string[] partsInOrder =
         [
             "UseFunctionInvocation", "KeepToolsOnFinalRequestAsync", "BudgetCheckingChatClient",
@@ -74,9 +73,7 @@ public class HowItWorksPageTests
         ];
 
         var named = HowItWorks.Layers.Select(layer => layer.Names[0]).ToList();
-        // From where the builder starts, past the summary that names some of the parts too.
-        int code = pipeline.IndexOf("new ChatClientBuilder", StringComparison.Ordinal);
-        var where = partsInOrder.Select(part => pipeline.IndexOf(part, code, StringComparison.Ordinal)).ToList();
+        var where = partsInOrder.Select(part => build.IndexOf(part, StringComparison.Ordinal)).ToList();
 
         Assert.Multiple(() =>
         {
@@ -85,9 +82,33 @@ public class HowItWorksPageTests
                 "the tool loop", "the tools kept", "the budgets", "the usage", "the cut-off calls", "the trace",
                 "the replay"
             }));
+            Assert.That(Count(build, ".Use"), Is.EqualTo(HowItWorks.Layers.Count), "a layer for each middleware");
             Assert.That(where, Is.All.GreaterThanOrEqualTo(0), "every part is in the pipeline");
             Assert.That(where, Is.Ordered, "the parts, in the pipeline's order");
         });
+    }
+
+    /// <summary>
+    /// The turn's own pipeline, as written: from where <c>ChatPipeline.Build</c> starts its builder to the
+    /// <c>.Build()</c> that ends it, so the summaries' client further down is never read as the turn's.
+    /// </summary>
+    private static string TurnsBuild()
+    {
+        string pipeline = File.ReadAllText(Path.Combine(TestPaths.RepoRoot,
+            "src/engine/LouisAgent.Core/Agent/Turns/ChatPipeline.cs"));
+        int start = pipeline.IndexOf("new ChatClientBuilder", StringComparison.Ordinal);
+        int end = pipeline.IndexOf(".Build();", start, StringComparison.Ordinal);
+        return pipeline[start..end];
+    }
+
+    /// <summary>How many times a piece of text is in another.</summary>
+    private static int Count(string text, string piece)
+    {
+        int count = 0;
+        for (int at = text.IndexOf(piece, StringComparison.Ordinal); at >= 0;
+             at = text.IndexOf(piece, at + piece.Length, StringComparison.Ordinal))
+            count++;
+        return count;
     }
 
     /// <summary>Every identity in the repo is named on the page.</summary>
