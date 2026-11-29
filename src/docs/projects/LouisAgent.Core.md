@@ -485,6 +485,35 @@ eval run stops on it.
 
 *Decided in:* F8, [ADR 0003](../adr/0003-provider-strategies.md).
 
+### 18. A host names its parts with one builder
+
+A program says what its host is made of in one call on .NET's own host builder, the same for a console host and a
+web host: `builder.AddLouisAgent(agent => agent.Anthropic().Web().Telemetry().AddCatalog(catalog))`. The lambda runs
+on a `LouisAgentBuilder`, a recipe that is gone once the host is built. Each part comes from its own project as an
+extension method, since core can't name them: `Anthropic()`, `Ollama()` and `OpenAi()` name a model provider, `Web()`
+the web access, `Telemetry()` the tracer, and the ACP server's `RiderTools()` Rider's tools. A part of the host has a
+bare name, and what goes into the catalogue takes `Add`, and a rule test holds every method and extension on the
+builder to that.
+
+The catalogue comes from one source: `AddCatalog(…)` hands over a whole one built elsewhere, or `AddPack` and
+`AddIdentity` build one part by part, and a builder given both stops at start-up. A pack is added by its instance or
+by its type. A host adds a pack that has settings as an instance it builds with them, and an agent only ever asks by
+type. `AddPack<T>()` has no `new()` constraint: a type resolves to the instance the host added, else to its
+parameterless constructor, else start-up stops with the pack's name and how to add it. The same type asked for twice
+is one pack, two instances of one type stop the host, and two types that claim one name are the catalogue's own
+refusal. Identities follow the same rules, kept in one place by `CatalogEntries<T>`, and each refusal is a
+`BuilderErrorMessage`.
+
+`AddLouisAgent` builds the catalogue at once, so a broken one stops the program before anything runs, and registers
+it and the `HostServices` as singletons. The `AgentHostContext` is a singleton built with `AgentHost.Build` the first
+time something asks for it, which is what lets the MCP server's tool host ask only for the catalogue and the services.
+Last, it replaces the host's logging with core's own, to stderr, since .NET's console logger writes to stdout, the ACP
+and MCP servers' protocol. `AgentHost.Build`, `AgentCatalog` and `HostServices` stay public for a host that wants its
+parts by hand.
+
+*Decided in:* F140.1, [ADR 0120](../adr/0120-nothing-is-hand-wired-from-the-framework.md),
+[ADR 0009](../adr/0009-message-text-as-enum-templates.md).
+
 ## Structure
 
 This part is for looking things up: every folder and file of core, and what's in it.
@@ -512,6 +541,7 @@ This part is for looking things up: every folder and file of core, and what's in
 | `LouisAgent.SessionStream`'s `Wire/Requests/AttachmentRequest.cs` | A file that goes with a message: its name and its text, or, for a photo or a PDF a tool reads, its `Bytes` (base64 in the JSON) and `MediaType`, left out of the JSON when unset (F171.1) |
 | `Guardrails/` | `Network/SsrfGuard` (public addresses only, every hop and at connect time); `Auth/HostAuth` and `HostAuthDecision` (a host on the network fails closed without a key, FX18), with `Config/AuthMode` for `AGENT_AUTH`. `WorkspaceBoundary` (relative, inside the root, no symbolic links) and `SensitiveFiles` are `LouisAgent.Composition`'s `Guardrails/Workspace/` |
 | `Hosting/AgentHost.cs`, `AgentHostContext.cs` | Bootstrap for every host (S, CL15: the flow only): options, client, prices, rates, ledger, the eval's recordings, the tool models, the catalogue (handed in, or built by the program's function from the tool models, F171.1), engine; `UsageLedger` (where the records go), `ToolsOnlyChatClient` (the MCP server's stand-in) |
+| `Hosting/Builder/` | F140.1: `LouisAgentStartup` (`AddLouisAgent` on .NET's `IHostApplicationBuilder`), `LouisAgentBuilder` (the catalogue and the host's parts), `CatalogEntries<T>` (a pack or an identity by its instance or its type), and `Messages/` (`BuilderErrorMessage` and its holes) |
 | `Hosting/EnvFiles/HostEnvironment.cs` | The .env files a host loads (secrets, .env, the LLM profile), and the profile-name rule |
 | `Hosting/Prompts/SkillLoader.cs` | The system prompt assembled from skill files: the principles, the role, the guides of the session's toolsets, each one as its body from `PromptCatalog` (no header, CL27); `ToolsetsOf`, the toolsets a role's header always loads (F33, ADR 0025), which the API's sessions add |
 | `Hosting/SessionLlms/SessionLlmLoader.cs`, `SessionLlm.cs` | The models a session may name (F30): their profiles from `LLM_SESSION_PROFILES` read, each with the client, usage mapping, tool support and thinking its provider needs, and the lookup agents' choices checked |

@@ -18,8 +18,12 @@ that never reach the model, the cost line after each answer, and how it finds it
 
 ### 1. Starting
 
-Your program makes one call, `CliHost.RunAsync`. It builds the engine with `AgentHost.Build`, then hands it to a
-`ConsoleChat`. If you passed a prompt, the chat answers that one prompt and stops (`RunSinglePromptAsync`).
+Your program makes .NET's host builder with `Host.CreateApplicationBuilder(args)`, names its providers, its parts
+and its catalogue in one `builder.AddLouisAgent(agent => …)` call, and runs the host it made with
+`builder.Build().RunCliAsync(args)`. That asks the host for its context, which core builds with `AgentHost.Build` the
+first time it is asked, and hands the engine to a `ConsoleChat`. A program that wants to hand the parts over by hand
+calls `CliHost.RunAsync(args, catalog, services)` instead, which does the same from a catalogue and a
+`HostServices`. If you passed a prompt, the chat answers that one prompt and stops (`RunSinglePromptAsync`).
 Otherwise it opens the interactive loop (`RunAsync`). The library never picks a pack itself: your program names its
 identities and packs in the catalogue it hands over, because a library can't reference someone else's project.
 

@@ -12,7 +12,7 @@
 
 | Kind | Done | Open in the TODO |
 |---|---|---|
-| Features (`F`) | 177 | 79 |
+| Features (`F`) | 178 | 79 |
 | Fixes (`FX`) | 266 | 4 |
 | Cleanups (`CL`) | 50 | 27 |
 
@@ -133,10 +133,11 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | CL75 | Record the turn film again, with the budgets' layer | Cleanups |
 | CL76 | Split `FrameworkFeatures` by area before 200 lines | Cleanups |
 
-## Features (177 done)
+## Features (178 done)
 
 | Id | When | What |
 |---|---|---|
+| F140.1 | 2026-11-29 | The builder, and every console host on it: `AddLouisAgent` on .NET's host builder, bare parts and Add for the catalogue held by a rule test, a pack by instance or type with no new(), the stdout gate, and the CLI, ACP and MCP programs on it |
 | F7 | 2026-11-29 | Cost you can see and stop, closed: its three children built (F7.1 the budgets page, F7.2 a budget warns and stops, F7.3 ask to continue); budgets for everyone, the visitors and each visitor, per chat, task, run, day or month, set on each site's admin page, checked before every model request, best effort on one copy of a site (F183, F184 later) |
 | F7.3 | 2026-11-29 | Ask to continue: a chat at an ask budget stops with `budget_ask_error`; the owner's own chat goes on at a tap, one more of the limit each time, and a visitor's waits, checking every 15 seconds for up to 15 minutes, while the owner approves or refuses on the budgets page, whose home card counts the asks; going on is a permission, then a message that carries the answer on; asks kept in MongoDB beside the budgets; an eval run stops at one |
 | F7.2 | 2026-11-29 | A budget warns and stops: checked before every model request against a running total kept beside the ledger, a subagent's spending counted once; a warning in the visitor's chat (`budget_warning`), a stop that sends nothing (`budget_error`), an eval run and its judge stopped, each budget's day on the admin page |
