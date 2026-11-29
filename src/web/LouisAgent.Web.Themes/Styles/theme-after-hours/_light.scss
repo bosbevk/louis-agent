@@ -2,10 +2,10 @@
    as it is at night: a white fill, no edge, a soft violet glow round it, with small square corners. A band, the menu,
    an inset and a chip are the lilac a step deeper, with the violet line. The main button is the deepest violet with
    white words. A card's words are the page's own, since both are dark on light. The one colour is Ultraviolet. The
-   mark is flat's violet disc. The page's lights, the button's corner and its hang wait for the steps that set them.
-   The red, amber, blue and green are flat's deeper ones for a light page, and the caption on a photo's mat, the hover
-   grey, the faces and the easing are the framework's. Every word here is held to 4.5 to 1 on what it stands on by
-   AfterHoursInksTests. */
+   mark is flat's violet disc. Behind the page is the pale sky at dusk, with the moon rising. The button's corner and
+   its hang wait for the step that sets them. The red, amber, blue and green are flat's deeper ones for a light page,
+   and the caption on a photo's mat, the hover grey, the faces and the easing are the framework's. Every word here is
+   held to 4.5 to 1 on what it stands on by AfterHoursInksTests. */
 
 @use "web/tools/colours";
 @use "theme-art";
@@ -18,7 +18,7 @@
     @include colours.both(bs-warning, #8a6200);
     @include colours.both(bs-info, #2563c9);
     @include colours.both(web-ok, #1d7a4c);
-    @include colours.both(web-purple, #6b4dff);          // the purple accent, deep enough to read on the page
+    @include colours.both(web-purple, #3a22c4);          // the purple accent, deep enough to read on the sky's foot
     // The page a pale lilac, a band and the menu a step deeper.
     @include colours.both(bs-body-bg, #f6f5ff);          // the page
     @include colours.both(bs-secondary-bg, #ebe8ff);     // a band or a panel
@@ -47,7 +47,7 @@
     --web-bright: #110a40;                                // the strongest words, the deepest violet
     --web-soft-text: #3d3670;
     --web-settings-text: #3d3670;
-    --web-error-text: #b3413a;
+    --web-error-text: #9a2f29;                            // deep enough to read on the sky's foot
     --web-photo-text: #333333;
     --web-border-hover: #6b4dff;
     --web-scrollbar: #cfc9ff;
@@ -148,9 +148,11 @@
     --web-chip-edge: 1px solid #cfc9ff;
     --web-chip-blur: var(--web-pane-blur);
 
-    // The page: one solid colour, no lines and no lights.
+    // The page behind: the pale sky at dusk with the moon rising, a picture this project serves over the whole
+    // screen, which holds still as glass's silk does, and no lines of its own. Its version goes up when it changes.
     --web-page-lines: none;
-    --web-page-lights: none;
+    --web-page-lights:
+        url("/_content/LouisAgent.Web.Themes/after-hours/light/sky.svg?v=1") center / cover no-repeat;
     // The mark as a letter of the name: the header's share of the letters, wherever the name stands.
     --web-wordmark-o: .41em;
 

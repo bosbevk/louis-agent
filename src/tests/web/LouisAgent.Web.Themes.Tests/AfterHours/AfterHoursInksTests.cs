@@ -192,6 +192,45 @@ public class AfterHoursInksTests
         Reads(Values(style), "--web-purple", Page, inACard: false);
 
     /// <summary>
+    /// Every word of the page, and the topic line's purple, in each style: what can stand on the bare sky.
+    /// </summary>
+    private static IEnumerable<TestCaseData> OnTheSky() =>
+        from style in Styles
+        from ink in PageInks.Append("--web-purple")
+        select new TestCaseData(style, ink).SetArgDisplayNames(style.Wire(), ink);
+
+    /// <summary>
+    /// The colours the sky runs through from its top to its foot in one style, read from the picture the themes
+    /// project serves: each <c>stop-color</c> of its first gradient, which is the sky itself.
+    /// </summary>
+    private static IReadOnlyList<string> SkyColours(SiteStyle style)
+    {
+        const string stop = "stop-color=\"";
+        string sky = File.ReadAllText(Path.Combine(
+            TestPaths.RepoRoot, "src/web/LouisAgent.Web.Themes/wwwroot/after-hours", style.Wire(), "sky.svg"));
+        string gradient = sky[..sky.IndexOf("</linearGradient>", StringComparison.Ordinal)];
+
+        return [.. gradient.Split(stop).Skip(1).Select(rest => rest[..rest.IndexOf('"')])];
+    }
+
+    /// <summary>
+    /// A word of the page reads on the sky behind it (Louis's pick "B, the mockup's sky"), from the sky's top to its
+    /// foot, since the sky stays still and a word may stand anywhere on it.
+    /// </summary>
+    [TestCaseSource(nameof(OnTheSky))]
+    public void AWordOfThePage_ReadsOnTheSky(SiteStyle style, string ink)
+    {
+        string words = Colour(Values(style), ink, inACard: false);
+
+        Assert.Multiple(() =>
+        {
+            foreach (string sky in SkyColours(style))
+                Assert.That(Contrast.Between(words, sky), Is.GreaterThanOrEqualTo(Contrast.ForWords),
+                    $"{ink} {words} on the sky's {sky}");
+        });
+    }
+
+    /// <summary>
     /// A page menu's open page reads in the brand's deep words over the brand's tint on the page, and a dropdown's
     /// picked row in the strongest words over its tint on the menu.
     /// </summary>

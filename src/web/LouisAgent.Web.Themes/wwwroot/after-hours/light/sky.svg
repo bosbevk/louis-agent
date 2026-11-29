@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+<!-- After hours at dusk (F185.1): the sky behind every page, a pale sky with the moon rising white, from the approved
+     mockup. The sky runs from the page's own colour at the top to the mockup's lilac, #cfc9ff, at the foot, and the
+     dusk sheet's words are deep enough to read on it at 4.5 to 1, which AfterHoursInksTests holds. The
+     moon and its soft glow are lighter than the page, so every word reads on them better still. The moon stands in
+     the top right corner, as it does at night. Raise the version in the sheet's address when this file changes. -->
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6f5ff"/><stop offset="1" stop-color="#cfc9ff"/></linearGradient>
+<radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffffff" stop-opacity="0.9"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1920" height="1080" fill="url(#sky)"/>
+<circle cx="1790" cy="150" r="240" fill="url(#glow)"/>
+<circle cx="1790" cy="150" r="70" fill="#ffffff" opacity="0.75"/>
+</svg>

@@ -92,6 +92,23 @@ project serves beside the drawings, `glass/dark/silk.webp` and `glass/light/silk
 own. Flat draws no lines either and no lights: its page is one solid colour, a white a tad darker than white in the
 light (`#f7f7f8`) and a very dark grey, almost black, in the dark (`#0c0c0e`).
 
+After hours lays the sky behind the page, the same way glass lays its silk: a picture this project serves,
+stretched to cover the screen and held still on that same layer. It names no business, so any site can wear it.
+At night it is `after-hours/dark/sky.svg`, a sky that runs from the page's own near black violet at the top to a
+deeper violet at the foot, with seventy small, faint stars across its upper part and a pale crescent moon in the top
+right corner. At dusk it is `after-hours/light/sky.svg`, the page's pale lilac running to a deeper lilac, `#cfc9ff`, at the
+foot, with a white moon and a soft white glow in the same corner. Both are SVGs written by hand, a few kilobytes each,
+and each says in a comment how it is drawn, the stars' pattern too, so it can be drawn again.
+
+Words stand on the sky wherever the page shows through, and the sky stays still, so a word may stand on any part of
+it. `AfterHoursInksTests` reads each sky's colours from its file and holds every word the page writes, and the
+purple of a topic line, to 4.5 to 1 on all of them, from the top to the foot. At night they pass on the deepest
+violet at the foot. At dusk the foot is a real lilac, so the dusk sheet's purple is the brand's deep violet,
+`#3a22c4`, and its error words a deep red, `#9a2f29`, and the faint words are the closest to the line there, at
+4.82. The moon and its glow are lighter than the page, so words read on them better still. The moon is the one bright thing in the sky, and it stands in the corner, outside
+the column where a page's words run on a wide screen. Stretched to cover, the picture shows only its middle on a
+phone, so there the moon is out of sight and only the stars show.
+
 Glass bends what is behind a pane as real glass does, in the pane under the pointer and in the one picked or
 shown. Its glass is 52 pixels thick at the edge and its middle stands 70 higher, the cards of the design page.
 Flat has no lens, so its panes stay as they are. The bending itself is the framework's, in its frame.
@@ -227,7 +244,7 @@ ground, the way a browser does.
 A glass piece is a drawing laid over what is behind it, seen sharp. The framework names one drawing for each part and state,
 34 of them, `--web-art-pane-rest`, `--web-art-press-hover`, `--web-art-toggle-on` and the rest, each `none` as its
 own value, since the framework draws no glass. Glass sets each to the address of its drawing. Flat sets every one
-to `none` but three, its mark and the bar's ball, which carry the brand's l on a disc the size of glass's ball, since flat has no bubble round it, and the name's o, the disc alone. A browser keeps a drawing for an hour by its address, so flat's addresses carry a version, `?v=3`, which goes up whenever one of its drawings changes. Glass's drawings and its silk carry theirs the same way, `?v=1`. So a theme still hands over only values,
+to `none` but three, its mark and the bar's ball, which carry the brand's l on a disc the size of glass's ball, since flat has no bubble round it, and the name's o, the disc alone. A browser keeps a drawing for an hour by its address, so flat's addresses carry a version, `?v=3`, which goes up whenever one of its drawings changes. Glass's drawings and its silk carry theirs the same way, `?v=1`, and so does After hours' sky. So a theme still hands over only values,
 and no component names a theme.
 
 The drawings are SVGs with no size of their own: their shapes are written against their own edges, so the browser
@@ -255,11 +272,12 @@ framework really sets.
 | `Glass/GlassTheme.cs` | The glass theme, its area's name, and `Glass()`, the extension a site names |
 | `Flat/FlatTheme.cs` | The flat theme, its area's name, and `Flat()` |
 | `AfterHours/AfterHoursTheme.cs` | The After hours theme, its area's name, and `AfterHours()` |
-| `Styles/theme-after-hours/_dark.scss`, `_light.scss` | After hours at night and at dusk: a deep violet page with pale words, or a pale lilac one with deep violet words, and in both a card that is a bright lit window with dark words, no edge and a violet glow. Its mark is flat's disc, served from flat's files |
+| `Styles/theme-after-hours/_dark.scss`, `_light.scss` | After hours at night and at dusk: a deep violet page with pale words, or a pale lilac one with deep violet words, and in both a card that is a bright lit window with dark words, no edge and a violet glow. Its mark is flat's disc, served from flat's files, and the page behind is its sky |
 | `Styles/theme-glass/_dark.scss`, `_light.scss` | Glass's values in the dark style and in the light |
 | `Styles/theme-flat/_dark.scss`, `_light.scss` | Flat's values in the dark style and in the light |
 | `Styles/_theme-art.scss` | The list of drawings, written once, and the three ways a theme names them: each to its drawing, each to none, or none but the mark's |
 | `wwwroot/glass/dark/`, `wwwroot/glass/light/` | Glass's drawings, one SVG for each part and state, and the page behind, `silk.webp`, served at `_content/LouisAgent.Web.Themes/` |
+| `wwwroot/after-hours/dark/`, `wwwroot/after-hours/light/` | After hours' page behind, `sky.svg`: stars and a crescent moon at night, a pale sky and a white moon at dusk |
 | `wwwroot/flat/dark/`, `wwwroot/flat/light/` | Flat's three drawings: the mark and the bar's ball, each a disc with the brand's stepped l, and the name's o |
 | `Styles/app.scss`, `sasscompiler.json` | The sheet the build compiles for the tests, the framework's names and every theme's sheets, and the compiler's settings (`obj/css/`, not served) |
 
@@ -280,7 +298,7 @@ for each style.
 
 The tests are in `src/tests/web/LouisAgent.Web.Themes.Tests`, on NUnit, a folder per theme as the project has.
 `GlassThemeTests`, `FlatThemeTests` and `AfterHoursThemeTests` name each theme on a site's areas and check that they list it by its id and
-its name, once, even when it is named twice, and that glass named before flat comes first, and After hours after both. `AfterHoursSheetTests` holds each of its sheets to be one block that sets every name the framework does, and at night a card to be bright with dark words and the mark to be flat's files. `AfterHoursInksTests` measures every word After hours writes on what it stands on, in both styles, as section 3 tells. `GlassSheetTests` and
+its name, once, even when it is named twice, and that glass named before flat comes first, and After hours after both. `AfterHoursSheetTests` holds each of its sheets to be one block that sets every name the framework does, and at night a card to be bright with dark words and the mark to be flat's files. `AfterHoursInksTests` measures every word After hours writes on what it stands on, in both styles, as section 3 tells. `AfterHoursSkyTests` holds its page behind, in each style, to be its sky, laid over the whole screen, there on disk, with its version in its address. `GlassSheetTests` and
 `FlatSheetTests` read the compiled `app.css`, through `CompiledThemes`, and ask `ThemeSheet` which of the
 framework's names their theme leaves unset, in each style; the answer must be none. `ThemesArtTests` reads the
 values: each of glass's drawing names is its drawing's address, and the file is there, and each of flat's is none
