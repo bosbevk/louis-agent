@@ -351,6 +351,25 @@ its row in the work log's open table with the count. Louis, 2026-11-22: "save me
   with one line ([draft](F140-an-agent-is-one-add-method.md)). So F171.4's identity ships as a package whose Add
   method brings the bills pack with it, and the bill checker's API names it on the builder. F171.4's plan takes
   this in when it is written.
+- **Three social features** (Louis, 2026-11-29: "we should include a social feature in the billchecker app", "All
+  our apps going forward needs an social feature to it, otherwise it will fail", and on the card with three
+  options, "A,B and C"). The first is *share and household*: a result card a person sends on WhatsApp, and a way
+  to invite the people of one house onto one account. It works with a single user. The second is *your area*: a
+  person's use and the wrong charges found, next to those of other users nearby, with no names. It rests on a
+  field experiment in 80,000 Minnesota homes, where a letter comparing a household's energy use with its
+  neighbours' cut use by 1.9 to 2.0 percent
+  ([Allcott, 2009](https://ceepr.mit.edu/workingpaper/social-norms-and-energy-conservation)). A bill is personal
+  information under POPIA, so it needs each person's consent beside the one F171.5 records, and it shows nothing
+  for an area with too few users to hide a household. The third is *a community feed*: residents of one
+  municipality post problems and tips. Both stores set rules for an app where users post. Apple asks for "a
+  method for filtering objectionable material", "a mechanism to report offensive content and timely responses to
+  concerns", "the ability to block abusive users" and "published contact information"
+  ([guideline 1.2](https://developer.apple.com/app-store/review/guidelines/)). Google Play asks that users accept
+  the app's terms before they post, and for "an in-app system for reporting and blocking objectionable UGC and
+  users" ([its policy](https://support.google.com/googleplay/android-developer/answer/9876937)). So the feed
+  brings a person who moderates it, and F171.7's store review takes those rules in. Not settled, and each a
+  finding when the first child that carries one is planned: which child holds each feature or whether they are a
+  child of their own, the order they are built in, how few users an area may have, and who moderates the feed.
 
 - **Usage tracking, alerts, fair use and a monthly report in the subscription** (Louis, 2026-11-21, his pick B on
   the card after comparing a ChatGPT pricing note and the rival BillCheck SA). Every bill's meter readings go on a
