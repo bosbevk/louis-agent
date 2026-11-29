@@ -518,7 +518,16 @@ provider a program adds after the call stays, so that is where a program adds it
 
 A console host owns the host it was given. `RunCliAsync` and `RunAcpAsync` run through `AgentHostRun.RunAgentAsync`,
 which starts the host, runs the chat or the protocol on its context, then stops the host and disposes it, even when
-the run fails, so a hosted service a part registers gets its start and its stop. The MCP server is, for now, the one
+the run fails, so a hosted service a part registers gets its start and its stop. When the host is asked to stop, the
+run is handed a cancelled token first: the chat stops before its next prompt and cancels a reply in progress, and the
+ACP server stops between requests. The host waits for the run to finish, and only then stops and is disposed. A run
+that can't be interrupted, as a console read can't, gets `AgentHostRun.ShutdownGrace`, five seconds, and is then left
+behind, said in the log, while the process goes on to end.
+
+A console host names `agent.Console()`, which gives it a lifetime of its own: Ctrl+C stays the chat's, and the host
+stops gracefully on SIGTERM, and on Windows on SIGQUIT, which is Ctrl+Break there. On Unix SIGQUIT keeps its own
+default, a core dump. A web host never names it, so it keeps .NET's lifetime, which Docker's graceful stop relies
+on. The MCP server is, for now, the one
 exception: `RunMcpAsync` hands the catalogue and the services to a second host of the MCP SDK's own, which runs the
 transport and logs to stderr by its own setting rather than through core's logger, and the outer host is disposed when
 it finishes. `AgentHost.Build`, `AgentCatalog` and `HostServices` stay public for a host that wants its parts by hand.

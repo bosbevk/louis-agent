@@ -1298,6 +1298,23 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX279 · A signal keeps the meaning its platform gives it
+
+The console host's lifetime took SIGQUIT on every platform to stop gracefully, as .NET's own does on Windows, where
+SIGQUIT is Ctrl+Break. On Unix SIGQUIT means something else: stop and leave a core dump, which is how a hung process
+is diagnosed, and taking it threw that away. Now it is taken on Windows alone. A signal is a contract the platform
+wrote, so a program that handles one keeps what it means there. Skill 18 (testing and shipping: a process behaves as
+its platform's tools expect).
+
+## FX278 · A stop asks, waits, and then goes on
+
+On SIGTERM the console host stopped and disposed itself while the chat or the ACP server might still be running, so a
+live run could reach a service already disposed. Stopping the hosted services isn't stopping the work. Now the run is
+handed a token cancelled when the host is asked to stop, the host waits for it to finish, and only then stops and is
+disposed. A run that can't be interrupted, as a console read can't, is given five seconds and then left behind, said
+in the log, since a graceful stop gets a chance to finish but not unlimited time. Skill 14 (reliability: shutdown is
+cooperative first and bounded last).
+
 ## FX277 · An identity is handed on, never worked out again
 
 The open door knows who a child chat belongs to by its parent: a guide's chat that asks a shop's agent counts for the
