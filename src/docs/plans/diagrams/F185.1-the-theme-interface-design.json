@@ -1,0 +1,27 @@
+{
+  "kind": "classes",
+  "title": "F185.1 After hours: the interface design",
+  "caption": "One new class, built like glass's and flat's: it adds an area that carries its theme. The framework's types do not change.",
+  "classes": {
+    "types": [
+      { "id": "builder", "name": "SiteAreasBuilder", "kind": "unchanged",
+        "members": [ "SiteAreasBuilder Add(SiteArea area)" ], "tone": "violet" },
+      { "id": "theme", "name": "SiteTheme", "kind": "record, unchanged",
+        "members": [ "string Id", "string Name" ], "tone": "violet" },
+      { "id": "glass", "name": "GlassTheme", "kind": "static, unchanged",
+        "members": [ "const string AreaName", "SiteTheme Theme", "SiteAreasBuilder Glass(this SiteAreasBuilder areas)" ] },
+      { "id": "flat", "name": "FlatTheme", "kind": "static, unchanged",
+        "members": [ "const string AreaName", "SiteTheme Theme", "SiteAreasBuilder Flat(this SiteAreasBuilder areas)" ] },
+      { "id": "after", "name": "AfterHoursTheme", "kind": "static, step 5",
+        "members": [ "const string AreaName", "SiteTheme Theme", "SiteAreasBuilder AfterHours(this SiteAreasBuilder areas)" ] }
+    ],
+    "relations": [
+      { "from": "glass", "to": "builder", "kind": "uses", "word": "Add" },
+      { "from": "flat", "to": "builder", "kind": "uses" },
+      { "from": "after", "to": "builder", "kind": "uses" },
+      { "from": "glass", "to": "theme", "kind": "holds" },
+      { "from": "flat", "to": "theme", "kind": "holds" },
+      { "from": "after", "to": "theme", "kind": "holds" }
+    ]
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "kind": "sequence",
+  "title": "F185 After hours: a first visit at night",
+  "caption": "The clock picks night, the page opens on the street, and the guide answers from the lit window.",
+  "sequence": {
+    "participants": [
+      { "id": "v", "label": "A visitor", "actor": true, "tone": "blue" },
+      { "id": "b", "label": "The browser", "icon": "world", "tone": "blue" },
+      { "id": "s", "label": "louis-agent.dev", "icon": "server", "tone": "green" },
+      { "id": "t", "label": "The After hours sheet", "icon": "book", "tone": "violet" },
+      { "id": "g", "label": "The guide", "icon": "message", "tone": "violet" }
+    ],
+    "steps": [
+      { "step": "message", "from": "v", "to": "b", "text": "opens the site at 20:00" },
+      { "step": "message", "from": "b", "to": "s", "text": "asks for the page" },
+      { "step": "note", "over": [ "s" ], "text": "the site names After hours first; the clock picks night (F185.4)" },
+      { "step": "reply", "from": "s", "to": "b", "text": "the page, its html saying the theme and the style" },
+      { "step": "message", "from": "b", "to": "t", "text": "the block for night turns on (F185.1)" },
+      { "step": "reply", "from": "t", "to": "b", "text": "every name has its value" },
+      { "step": "message", "from": "v", "to": "g", "text": "a question, in the lit window (F185.2)" },
+      { "step": "reply", "from": "g", "to": "v", "text": "the answer, drawn in the window" }
+    ],
+    "numbered": false
+  }
+}

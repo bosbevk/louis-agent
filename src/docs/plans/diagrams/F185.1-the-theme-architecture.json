@@ -1,0 +1,25 @@
+{
+  "kind": "flow",
+  "type": "package",
+  "title": "F185.1 After hours: the architecture",
+  "caption": "The framework's web gets the names first (steps 2 to 4), the themes project gets After hours (steps 5 to 8), and louis-agent.dev offers it (step 9).",
+  "flow": {
+    "nodes": [
+      { "id": "web", "label": "LouisAgent.Web\n--web-press-radius (2)\n--web-press-hang (3)\na card's own text (4)", "icon": "chip", "tone": "violet" },
+      { "id": "themes", "label": "LouisAgent.Web.Themes\nglass and flat set the names (2 to 4)\nAfter hours: night (5), dusk (6),\nthe sky (7), the sign (8)", "icon": "box", "tone": "violet" },
+      { "id": "site", "label": "LouisAgent.Site\nnames After hours third (9)", "icon": "world", "tone": "green" },
+      { "id": "testing", "label": "LouisAgent.Web.Testing\nThemeSheet, reused", "icon": "checks", "tone": "teal" },
+      { "id": "webtests", "label": "LouisAgent.Web.Tests (2 to 4)", "icon": "checks", "tone": "teal" },
+      { "id": "themetests", "label": "LouisAgent.Web.Themes.Tests (5 to 8)", "icon": "checks", "tone": "teal" }
+    ],
+    "edges": [
+      { "from": "themes", "to": "web" },
+      { "from": "site", "to": "themes" },
+      { "from": "site", "to": "web" },
+      { "from": "webtests", "to": "web" },
+      { "from": "webtests", "to": "testing" },
+      { "from": "themetests", "to": "themes" },
+      { "from": "themetests", "to": "testing" }
+    ]
+  }
+}

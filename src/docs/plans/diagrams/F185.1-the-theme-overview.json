@@ -1,0 +1,30 @@
+{
+  "kind": "cards",
+  "title": "F185.1 After hours, the theme",
+  "caption": "Three names go into the framework first, set to today's look by glass and flat. Then After hours sets them its own way, at night and at dusk.",
+  "cards": {
+    "rows": [
+      { "cards": [
+        { "id": "goal", "icon": "clock", "title": "After hours, the theme", "code": "LouisAgent.Web.Themes", "look": "highlight",
+          "text": "A third theme a visitor can pick on the switch." }
+      ] },
+      { "cards": [
+        { "id": "n1", "icon": "settings", "title": "A button's corner", "code": "--web-press-radius", "text": "A pill today, a small square one in After hours." },
+        { "id": "n2", "icon": "settings", "title": "A button's sign", "code": "--web-press-hang", "text": "None today, two thin lines in After hours." },
+        { "id": "n3", "icon": "settings", "title": "A card's own text", "text": "A card sets the text names again for all inside it." },
+        { "id": "n4", "icon": "box", "title": "The theme", "code": "AfterHoursTheme", "text": "A night sheet and a dusk sheet of values." }
+      ] },
+      { "cards": [
+        { "id": "q1", "icon": "world", "title": "The sky", "text": "Stars and a moon, or a pale sky." },
+        { "id": "q2", "icon": "browser", "title": "louis-agent.dev", "text": "Offers it third, after glass and flat." },
+        { "id": "q3", "icon": "stack", "title": "Glass and flat", "text": "Look as they did." }
+      ] }
+    ],
+    "links": [
+      { "from": "goal", "to": "n1" },
+      { "from": "goal", "to": "n2" },
+      { "from": "goal", "to": "n3" },
+      { "from": "goal", "to": "n4" }
+    ]
+  }
+}
