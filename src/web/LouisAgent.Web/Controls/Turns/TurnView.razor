@@ -33,6 +33,10 @@
         {
             <div class="working"><span class="spinner" aria-hidden="true"></span>@WorkStatus.Label(Turn, Text)</div>
         }
+        @if (Turn.Warning is { } warning)
+        {
+            <Notice Text="@warning" OnClose="PutWarningAway"/>
+        }
         @if (Turn.StopReason == "cancelled")
         {
             <div class="stopped">@Text.Stopped</div>

@@ -17,6 +17,18 @@ public partial class TurnView : IAsyncDisposable
     [Parameter, EditorRequired] public Turn Turn { get; set; } = default!;
     [Parameter] public bool Streaming { get; set; }
 
+    /// <summary>
+    /// The visitor closed the budget's warning (F7.2): the turn draws once more without it, finished or not. It isn't
+    /// saved, so a reload shows it again, as it shows the turn's error (Louis's pick, over saving it with the chat
+    /// through the chat's runner and over a warning with no close).
+    /// </summary>
+    private void PutWarningAway()
+    {
+        Turn.Warning = null;
+        // A finished turn keeps what it drew (ShouldRender), so it is let draw this once.
+        _shouldRender = true;
+    }
+
     /// <summary>A site's actions under the user's message, such as copy and edit; none by default.</summary>
     [Parameter]
     public RenderFragment<Turn>? UserActions { get; set; }

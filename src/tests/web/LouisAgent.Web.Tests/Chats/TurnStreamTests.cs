@@ -251,6 +251,30 @@ public class TurnStreamTests
     }
 
     /// <summary>
+    /// A budget's warning is kept on the turn to show (F7.2), the newest in place of an older one, and the answer's
+    /// words go on around it.
+    /// </summary>
+    [Test]
+    public void ABudgetsWarning_IsKeptOnTheTurn_TheNewestInPlaceOfTheOlder()
+    {
+        var turn = Apply(
+            ("budget_warning",
+                """{"type":"budget_warning","message":"This chat has used 50% of its spending limit."}"""),
+            ("content_block_start",
+                """{"type":"content_block_start","index":0,"content_block":{"type":"text","text":""}}"""),
+            ("content_block_delta",
+                """{"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"Hallo"}}"""),
+            ("budget_warning",
+                """{"type":"budget_warning","message":"This chat has used 80% of its spending limit."}"""));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(turn.Warning, Is.EqualTo("This chat has used 80% of its spending limit."));
+            Assert.That(turn.Words, Is.EqualTo("Hallo"));
+        });
+    }
+
+    /// <summary>
     /// An event the app doesn't know is skipped quietly; it never breaks the turn.
     /// </summary>
     [Test]
