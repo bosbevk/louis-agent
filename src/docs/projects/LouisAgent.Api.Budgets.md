@@ -207,6 +207,15 @@ stops the chat, so a second tap is refused with "nothing to go on from" rather t
 chat may go on once the owner approved it; before that the route refuses, saying the site's owner hasn't agreed.
 Both refusals are a conflict, 409, in words.
 
+The owner answers behind the admin key. `GET /v1/admin/budgets/asks` lists the asks waiting, oldest first, as
+`WaitingBudgetAsksReply`: each ask's chat, its budget, the grants it already had, when it asked, and what the chat has
+spent at that budget, which the check works out from the running total (none when the budget has since been
+removed). `POST /v1/admin/budgets/asks/{session}/{budget}/approve` gives the chat one more of the limit, so it may go
+on, and `…/refuse` keeps it at its limit, its grants as they were. An ask is answered once: answering one that no
+longer waits is a conflict, so a second approval can't pile up grants. An ask nobody made isn't found. An unanswered
+ask stays until its chat is gone: whenever the list or an answer meets an ask whose chat `IChatFacts` no longer
+knows, that ask is dropped, and an answer to it isn't found.
+
 ## Structure
 
 ```
@@ -216,6 +225,7 @@ src/hosts/LouisAgent.Api.Budgets/
 ├── BudgetUse.cs                  # what was spent today and this month, from the ledger's records
 ├── Asks/
 │   ├── BudgetAskHandlers.cs      # a chat's ask routes: where it stands, and going on
+│   ├── BudgetAskAdminHandlers.cs # the admin's: the waiting asks, approve, refuse; a gone chat's dropped
 │   ├── IBudgetAskStore.cs        # the seam: find by chat and budget, save, the waiting ones, delete
 │   ├── InMemoryBudgetAskStore.cs # asks in this process's memory
 │   └── Mongo/
@@ -233,7 +243,7 @@ src/hosts/LouisAgent.Api.Budgets/
 │       ├── MongoBudgetStore.cs   # budgets in MongoDB's `budgets` collection
 │       └── BudgetDocument.cs     # a budget as the collection keeps it
 └── Messages/                     # BudgetMessage and its Holes/
-src/tests/hosts/LouisAgent.Api.Budgets.Testing/           # BudgetStoreContract, BudgetAskStoreContract: what every store keeps
+src/tests/hosts/LouisAgent.Api.Budgets.Testing/           # BudgetStoreContract, BudgetAskStoreContract: what every store keeps; KnownChats, the chats a test has
 src/tests/hosts/LouisAgent.Api.Budgets.Tests/             # the contract on memory, the document's round trip, the check
 src/tests/hosts/LouisAgent.Api.Budgets.IntegrationTests/  # the contract on a real MongoDB
 ```
@@ -255,6 +265,7 @@ src/tests/hosts/LouisAgent.Api.Budgets.IntegrationTests/  # the contract on a re
 | `IBudgetAskStore` | Where a host keeps the chats' asks: find by chat and budget, save, the waiting ones, delete |
 | `InMemoryBudgetAskStore`, `MongoBudgetAskStore` | The asks in memory, or in MongoDB's `budget_asks` |
 | `BudgetAskHandlers` | A chat's ask routes: where it stands at its ask budgets, and going on, granted for the owner's own chat and approved first for a visitor's |
+| `BudgetAskAdminHandlers` | The admin's ask routes: the asks waiting, with what each chat spent; approve or refuse one, once; a gone chat's ask dropped |
 | `BudgetAskDocument` | An ask as MongoDB keeps it, under its chat and budget, its answer by name |
 
 ## Tests

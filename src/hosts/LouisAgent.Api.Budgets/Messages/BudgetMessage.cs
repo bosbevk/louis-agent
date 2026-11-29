@@ -46,5 +46,8 @@ public enum BudgetMessage
     NothingToGoOnFrom,
 
     [Description("The site's owner hasn't agreed to this chat going on.")]
-    OwnerHasNotAgreed
+    OwnerHasNotAgreed,
+
+    [Description("This ask isn't waiting, so it has been answered already.")]
+    AskNotWaiting
 }

@@ -237,6 +237,30 @@ public class BudgetRoutesTests
         });
     }
 
+    /// <summary>
+    /// The admin's ask routes are behind the admin key (F7.3): with it, the waiting list is read and an ask nobody
+    /// made isn't found; without it, nothing is answered.
+    /// </summary>
+    [Test]
+    public async Task TheAdminsAskRoutes_AreBehindTheAdminKey()
+    {
+        await using var app = Host();
+        var admin = await ClientOf(app);
+        var nobody = app.GetTestClient();
+
+        var waiting = await admin.GetFromJsonAsync<WaitingBudgetAsksReply>("/v1/admin/budgets/asks",
+            BudgetJson.Options);
+        using var approve = await admin.PostAsync("/v1/admin/budgets/asks/sess_none/chat-cap/approve", null);
+        using var refused = await nobody.GetAsync("/v1/admin/budgets/asks");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(waiting?.Asks, Is.Empty);
+            Assert.That(approve.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
+            Assert.That(refused.StatusCode, Is.EqualTo(HttpStatusCode.Unauthorized));
+        });
+    }
+
     /// <summary>Opens a session in this identity, the door's open one unless named, and gives its id.</summary>
     private static async Task<string> OpenAsync(HttpClient client, string? identity = TestAgent.Name)
     {

@@ -107,6 +107,20 @@ internal sealed class BudgetCheck(
         return null;
     }
 
+    /// <summary>
+    /// What a chat has spent at a budget, by its id and the tags it was opened with, for the admin's list of asks;
+    /// none when the budget is gone, doesn't cover the chat, or the host keeps no ledger.
+    /// </summary>
+    public async Task<decimal?> SpentByAsync(string budgetId, string session, UsageTags tags)
+    {
+        if (spending is null) return null;
+        var budget = (_budgets ?? await ReadAsync()).FirstOrDefault(budget => budget.Id == budgetId);
+        if (budget is null) return null;
+
+        var today = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
+        return BudgetTotal.For(budget, session, tags, today) is { } total ? spending.Spent(total) : null;
+    }
+
     /// <summary>The budgets in force that ask to go on at their limit, in order of id.</summary>
     public async Task<IReadOnlyList<Budget>> AskBudgetsAsync() =>
         (_budgets ?? await ReadAsync()).Where(budget => budget.Action == BudgetAction.Ask).ToList();

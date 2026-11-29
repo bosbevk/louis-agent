@@ -47,6 +47,9 @@ public static class BudgetsStartup
         builder.Services.AddSingleton(provider => new BudgetAskHandlers(provider.GetRequiredService<BudgetCheck>(),
             provider.GetRequiredService<IBudgetAskStore>(), provider.GetRequiredService<IChatFacts>(),
             TimeProvider.System));
+        builder.Services.AddSingleton(provider => new BudgetAskAdminHandlers(
+            provider.GetRequiredService<BudgetCheck>(), provider.GetRequiredService<IBudgetAskStore>(),
+            provider.GetRequiredService<IChatFacts>()));
         return builder;
     }
 
@@ -62,8 +65,9 @@ public static class BudgetsStartup
         database is null ? new InMemoryBudgetStore() : new MongoBudgetStore(database);
 
     /// <summary>
-    /// The routes, on the API's group: behind the admin key, the budgets, and one at its own address; beside a
-    /// session's own, a visitor's day, and the chat's ask, where it stands and going on (F7.3), which the open door
+    /// The routes, on the API's group: behind the admin key, the budgets, one at its own address, and the asks
+    /// waiting for the owner, each approved or refused at its chat's and budget's address (F7.3); beside a session's
+    /// own, a visitor's day, and the chat's ask, where it stands and going on (F7.3), which the open door
     /// passes as it passes every call of a session it opened.
     /// </summary>
     public static IEndpointRouteBuilder MapLouisAgentBudgets(this IEndpointRouteBuilder v1, string? adminKey)
@@ -77,6 +81,10 @@ public static class BudgetsStartup
         admin.MapGet("/budgets", handlers.ListAsync);
         admin.MapPut("/budgets/{id}", handlers.PutAsync);
         admin.MapDelete("/budgets/{id}", handlers.DeleteAsync);
+        var answers = v1.ServiceProvider.GetRequiredService<BudgetAskAdminHandlers>();
+        admin.MapGet("/budgets/asks", answers.WaitingAsync);
+        admin.MapPost("/budgets/asks/{session}/{budget}/approve", answers.ApproveAsync);
+        admin.MapPost("/budgets/asks/{session}/{budget}/refuse", answers.RefuseAsync);
         return v1;
     }
 }

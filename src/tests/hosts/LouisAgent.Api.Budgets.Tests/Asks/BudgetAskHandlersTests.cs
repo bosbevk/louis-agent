@@ -1,6 +1,7 @@
 using LouisAgent.Api.Budgets.Asks;
 using LouisAgent.Api.Budgets.Check;
 using LouisAgent.Api.Budgets.Store;
+using LouisAgent.Api.Budgets.Testing.Asks;
 using LouisAgent.Api.Contracts;
 using LouisAgent.Api.Contracts.Budgets;
 using LouisAgent.Api.Contracts.Budgets.Asks;
@@ -39,7 +40,7 @@ public class BudgetAskHandlersTests
         var clock = new FixedClock();
         var tally = new SpendTally(new ListUsageSink(), clock);
         tally.Seed([SpentIn(chat, spent)]);
-        return new BudgetAskHandlers(new BudgetCheck(budgets, tally, clock, asks), asks, new OneChat(chat), clock);
+        return new BudgetAskHandlers(new BudgetCheck(budgets, tally, clock, asks), asks, new KnownChats(chat), clock);
     }
 
     /// <summary>A priced request of today in the chat, tagged as the chat is.</summary>
@@ -155,14 +156,6 @@ public class BudgetAskHandlersTests
             Assert.That(state, Is.TypeOf<NotFound>());
             Assert.That(goes, Is.TypeOf<NotFound>());
         });
-    }
-
-    /// <summary>The API's sessions, holding this one chat alone.</summary>
-    private sealed class OneChat(ChatFacts chat) : IChatFacts
-    {
-        /// <summary>The chat, by its id; none for any other.</summary>
-        public Task<ChatFacts?> FindAsync(string session, CancellationToken cancellationToken = default) =>
-            Task.FromResult(session == chat.Session ? chat : null);
     }
 
     /// <summary>A clock that always says the test's own time.</summary>
