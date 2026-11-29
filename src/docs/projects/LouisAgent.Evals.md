@@ -218,8 +218,9 @@ run cut short part way through a conversation never counts it as passed.
 
 Five things end a run as could not finish, with the reason in `StoppedBecause`: a judge that can't mark, the API
 refusing, a model whose account reached its limit (the agent's, when its stream ends in `account_limit_error`, or the
-judge's), one of the site's budgets reached (the agent's, when its stream ends in `budget_error`, which the player
-throws as an `AgentBudgetReachedException`, or the judge's, refused before it was asked, since the player and the
+judge's), one of the site's budgets reached (the agent's, when its stream ends in `budget_error`, or in
+`budget_ask_error` for a budget that asks to go on, since a run's chats are the owner's own and nothing goes on by
+itself, which the player throws as an `AgentBudgetReachedException`, or the judge's, refused before it was asked, since the player and the
 regrader put the site's check on the grading scope), and a page a conversation names that isn't a page of the
 site, which `PageClient` throws as a `PageMissingException` naming its address. A host that maps no site says the same, since the route isn't there. In
 each, nothing was learnt about the agent, so no mark is made up. Everything graded before the stop

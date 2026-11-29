@@ -130,8 +130,10 @@ public sealed class ConversationPlayer(
         // The model's account at its limit stops the run too: every ask after it would fail the same way (F8).
         var limit = events.OfType<ErrorReported>().FirstOrDefault(error => error.Kind == StreamErrorKind.AccountLimit);
         if (limit is not null) throw new AccountLimitReachedException(TurnTranscripts.MessageOf(limit) ?? "");
-        // So does one of the site's budgets: every ask after it would be stopped the same way (F7.2).
-        var budget = events.OfType<ErrorReported>().FirstOrDefault(error => error.Kind == StreamErrorKind.Budget);
+        // So does one of the site's budgets: every ask after it would be stopped the same way (F7.2). One that asks to
+        // go on stops it too, since a run's chats are the owner's own and nothing goes on by itself (F7.3).
+        var budget = events.OfType<ErrorReported>()
+            .FirstOrDefault(error => error.Kind is StreamErrorKind.Budget or StreamErrorKind.BudgetAsk);
         if (budget is not null) throw new AgentBudgetReachedException(TurnTranscripts.MessageOf(budget) ?? "");
 
         var transcript = TurnTranscripts.Of(ask, events, _clock.GetElapsedTime(started));
