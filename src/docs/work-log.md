@@ -14,11 +14,11 @@
 |---|---|---|
 | Features (`F`) | 177 | 79 |
 | Fixes (`FX`) | 266 | 4 |
-| Cleanups (`CL`) | 49 | 26 |
+| Cleanups (`CL`) | 50 | 25 |
 
 A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per item.
 
-## Open (108 in the TODO)
+## Open (107 in the TODO)
 
 | Id | What | Phase |
 |---|---|---|
@@ -130,7 +130,6 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | CL55 | Does an unanswered request belong in the usage ledger? A cancelled request is a record of 0 toke… | Cleanups |
 | CL71 | The ACP server on Microsoft's StreamJsonRpc, our read loop and writer gone; after FX4, plan first | Cleanups |
 | CL72 | The CLI's console drawn with Spectre.Console; after FX4, plan first | Cleanups |
-| CL74 | Every doc and the framework's site true again: the comparison, the pages, every doc's names and links | Now |
 
 ## Features (177 done)
 
@@ -585,10 +584,11 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | FX2 | 2026-10-10 | The usage probe says which model to pull on an Ollama 404 |
 | FX1 | 2026-10-10 | Keep the tools on the request after the 10-round limit |
 
-## Cleanups (49 done)
+## Cleanups (50 done)
 
 | Id | When | What |
 |---|---|---|
+| CL74 | 2026-11-29 | Every doc and the framework's site true again: the comparison read at its sources, every page held to the code by a test, every doc's names looked up against the repo; long words as raw strings |
 | CL73 | 2026-11-25 | Every licence of the framework's to MIT (ADR 0135 supersedes 0127): LICENSE, the packages' SPDX name, the README, the notices, the guide's voice; earlier versions keep theirs |
 | CL61 | 2026-11-25 | Agent/Turns split, inside FX4 (Louis's pick): the guards in Guards/, the oversized-result summary its own class (Extract Class), their holes named records, the turn ended through TurnEnding.Ends |
 | CL69 | 2026-11-22 | The old words left in code: specialist and minion leave everything outside the evals (Louis's pick A), held by OldWordsTests, a ratchet that ended empty; the web texts' 48 holes records, a long tool description as a raw string, C# on LF everywhere |

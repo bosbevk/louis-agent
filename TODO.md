@@ -138,7 +138,6 @@ known limitations below are facts about today, not tasks.
 | CL55 | Does an unanswered request belong in the usage ledger? A cancelled request is a record of 0 toke… | Cleanups | — |
 | CL71 | The ACP server on Microsoft's StreamJsonRpc: methods as `[JsonRpcMethod]` on one target, notifications sent through it, our read loop and `JsonRpcWriter` gone; prove newline JSON with System.Text.Json and the golden transcript first; after FX4, plan first | Cleanups | — |
 | CL72 | The CLI's console drawn with Spectre.Console: thinking, answer and tool status through it, the cursor's state out of `ConsoleChat`; prove first that it streams text piece by piece and writes to stderr, and escape every model text; after FX4, plan first | Cleanups | — |
-| CL74 | Every doc and the framework's site true again (Louis, 2026-11-29: "after F7 we need to make sure all docs are up to date and that the framework site is up to date"; "1 do it unattended and merge"): the comparison read again from the others' own pages, each framework page's records against the code, every doc's names and links found in the repo | Now | [plan](src/docs/plans/CL74-docs-and-framework-site.md) |
 
 ## Known limitations
 
