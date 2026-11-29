@@ -26,7 +26,10 @@ public static class AgentHostRun
             // the host, so the host's stop is what ends it, and the stop and the dispose below still follow.
             var stopping = Task.Delay(Timeout.Infinite,
                 host.Services.GetRequiredService<IHostApplicationLifetime>().ApplicationStopping);
-            var running = run(host.Services.GetRequiredService<AgentHostContext>());
+            var context = host.Services.GetRequiredService<AgentHostContext>();
+            // Started off this thread: a console read blocks before it hands back a task, and the stop must still be
+            // watched while it does.
+            var running = Task.Run(() => run(context));
             await Task.WhenAny(running, stopping);
             if (running.IsCompleted)
                 await running;

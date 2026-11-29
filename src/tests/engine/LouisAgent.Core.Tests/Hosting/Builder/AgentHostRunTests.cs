@@ -67,6 +67,43 @@ public class AgentHostRunTests
     }
 
     /// <summary>
+    /// A run that blocks before it hands back a task, as a console read does, still ends when the host is asked to
+    /// stop: the run is started off the caller's thread, so the stop can be watched.
+    /// </summary>
+    [Test]
+    public async Task ARunThatBlocks_StillEnds_WhenTheHostIsAskedToStop()
+    {
+        var steps = new List<string>();
+        using var host = HostWith(steps);
+        using var gate = new ManualResetEventSlim();
+        try
+        {
+            var running = Task.Run(() => host.RunAgentAsync(_ =>
+            {
+                gate.Wait();
+                return Task.CompletedTask;
+            }));
+            await WaitUntilAsync(() => steps.Contains("start"));
+            host.Services.GetRequiredService<IHostApplicationLifetime>().StopApplication();
+            var finished = await Task.WhenAny(running, Task.Delay(TimeSpan.FromSeconds(10)));
+
+            Assert.That(finished, Is.SameAs(running), "the run ended when the host was asked to stop");
+        }
+        finally
+        {
+            gate.Set();
+        }
+    }
+
+    /// <summary>Waits, at most ten seconds, until a condition holds.</summary>
+    private static async Task WaitUntilAsync(Func<bool> condition)
+    {
+        var deadline = DateTime.UtcNow.AddSeconds(10);
+        while (!condition() && DateTime.UtcNow < deadline)
+            await Task.Delay(10);
+    }
+
+    /// <summary>
     /// A host on the builder, its context built offline, with a hosted service and a disposable singleton that
     /// write down what happens to them.
     /// </summary>

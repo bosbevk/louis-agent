@@ -21,22 +21,34 @@ public sealed class ConsoleOwnedLifetime : IHostLifetime, IDisposable
     /// <summary>The signals that stop a console host; SIGINT, Ctrl+C, is the chat's and never among them.</summary>
     private static readonly PosixSignal[] StopSignals = [PosixSignal.SIGTERM, PosixSignal.SIGQUIT];
 
+    /// <summary>
+    /// How long the handler waits for the host to stop where the process ends on its return: .NET's own default for a
+    /// host's shutdown.
+    /// </summary>
+    private static readonly TimeSpan ShutdownTimeout = TimeSpan.FromSeconds(30);
+
     private readonly IHostApplicationLifetime _application;
     private readonly Func<PosixSignal, Action<PosixSignalContext>, IDisposable> _register;
+    private readonly bool _holdsUntilStopped;
     private readonly List<IDisposable> _registrations = [];
 
     /// <summary>Takes the host's stop signals from the operating system.</summary>
     public ConsoleOwnedLifetime(IHostApplicationLifetime application)
-        : this(application, PosixSignalRegistration.Create)
+        : this(application, PosixSignalRegistration.Create, OperatingSystem.IsWindows())
     {
     }
 
-    /// <summary>Takes the host's stop signals through <paramref name="register"/>, so a test can see which.</summary>
+    /// <summary>
+    /// Takes the host's stop signals through <paramref name="register"/>, so a test can see which; with
+    /// <paramref name="holdsUntilStopped"/>, the handler waits for the host to stop, since on Windows the process ends
+    /// as soon as it returns, as .NET's own console lifetime does there.
+    /// </summary>
     internal ConsoleOwnedLifetime(IHostApplicationLifetime application,
-        Func<PosixSignal, Action<PosixSignalContext>, IDisposable> register)
+        Func<PosixSignal, Action<PosixSignalContext>, IDisposable> register, bool holdsUntilStopped = false)
     {
         _application = application;
         _register = register;
+        _holdsUntilStopped = holdsUntilStopped;
     }
 
     /// <inheritdoc/>
@@ -65,5 +77,9 @@ public sealed class ConsoleOwnedLifetime : IHostLifetime, IDisposable
     {
         context.Cancel = true;
         _application.StopApplication();
+
+        // Where the process ends as soon as this returns, wait until the host has stopped, or the timeout.
+        if (_holdsUntilStopped)
+            _application.ApplicationStopped.WaitHandle.WaitOne(ShutdownTimeout);
     }
 }

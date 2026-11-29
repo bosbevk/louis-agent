@@ -69,13 +69,42 @@ public class ConsoleOwnedLifetimeTests
         });
     }
 
+    /// <summary>
+    /// Where the process ends as soon as the handler returns, as on Windows, the handler waits until the host has
+    /// stopped, so the host's stop and dispose run first.
+    /// </summary>
+    [Test]
+    public async Task WhereTheProcessEndsOnReturn_TheHandlerWaitsForTheHostToStop()
+    {
+        var application = new StubLifetime();
+        Action<PosixSignalContext>? onSigterm = null;
+        using var lifetime = new ConsoleOwnedLifetime(application, (signal, handler) =>
+        {
+            if (signal == PosixSignal.SIGTERM) onSigterm = handler;
+            return new Nothing();
+        }, holdsUntilStopped: true);
+        await lifetime.WaitForStartAsync(CancellationToken.None);
+
+        var handling = Task.Run(() => onSigterm!(new PosixSignalContext(PosixSignal.SIGTERM)));
+        var early = await Task.WhenAny(handling, Task.Delay(200));
+        application.Stopped.Cancel();
+        var late = await Task.WhenAny(handling, Task.Delay(TimeSpan.FromSeconds(10)));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(early, Is.Not.SameAs(handling), "still waiting while the host stops");
+            Assert.That(late, Is.SameAs(handling), "done once the host has stopped");
+        });
+    }
+
     /// <summary>The application's lifetime, which notes when it is asked to stop.</summary>
     private sealed class StubLifetime : IHostApplicationLifetime
     {
+        public CancellationTokenSource Stopped { get; } = new();
         public bool StopAsked { get; private set; }
         public CancellationToken ApplicationStarted => CancellationToken.None;
         public CancellationToken ApplicationStopping => CancellationToken.None;
-        public CancellationToken ApplicationStopped => CancellationToken.None;
+        public CancellationToken ApplicationStopped => Stopped.Token;
 
         public void StopApplication() => StopAsked = true;
     }
