@@ -13,12 +13,12 @@
 | Kind | Done | Open in the TODO |
 |---|---|---|
 | Features (`F`) | 174 | 75 |
-| Fixes (`FX`) | 255 | 5 |
+| Fixes (`FX`) | 256 | 4 |
 | Cleanups (`CL`) | 49 | 25 |
 
 A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per item.
 
-## Open (104 in the TODO)
+## Open (103 in the TODO)
 
 | Id | What | Phase |
 |---|---|---|
@@ -77,7 +77,6 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | FX60 | a continued specialist's ledger rows name the turn that continued it | Later |
 | FX61 | A site whose host has no `ACCOUNTS_SQL_URL` still calls `/account/me` and `/account/providers`, gets `index.html` back and dies on the JSON (the starter's login and chat pages show Blazor's error bar); the client should take a host without accounts as "nobody signed in" (found in CL58) | Fixes |
 | FX252 | The coding agent's chat page lost its Stop button during a ten-minute turn and took messages the server refused as "still answering"; logged since 2026-11-27, waiting for evidence | Waiting for evidence |
-| FX267 | The admin's Overview says "unknown" cost for a day with no talks, as the Budgets page did before FX261 | Now |
 | F90 | WhatsApp as a host | Later |
 | F92 | Voice: the person talks, our API turns it into text behind the chat's seam, the text lands in the box to check (Louis's pick B, 2026-11-11) | Later |
 | F45 | Knowledge and retrieval | Later |
@@ -307,10 +306,11 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (255 done)
+## Fixes (256 done)
 
 | Id | When | What |
 |---|---|---|
+| FX267 | 2026-11-29 | The admin's Overview says a period with no talks cost 0, not unknown, and still says unknown for talks the ledger holds nothing of; the engine's total stays as it is |
 | FX259 | 2026-11-29 | An eval run reads why its work ended from its two signals, not from the kind of error: a call that dies of the host's shutdown leaves the run as it was, and one that dies of a person's stop is kept as stopped; the test that failed once in the checks can't race any more |
 | FX266 | 2026-11-29 | The admin's home no longer asks for a key that is saved: the browser's store hands one read of the saved keys to everyone who asks while it is going, and says loaded only once it is through |
 | FX265 | 2026-11-29 | No colon in the admin's words: "Not read: the admin key, or the API." on five cards, four pages' opening lines and a pack's hint reworded as sentences; a test refuses a colon or a semicolon in the fixed words markup hands a control |

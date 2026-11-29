@@ -15,7 +15,9 @@ public class OverviewRouteTests
 {
     private const string AdminKey = "admin-secret";
 
-    /// <summary>With the key, the overview of the day: on a host with no log yet, no talks and no cost.</summary>
+    /// <summary>
+    /// With the key, the overview of the day: on a host with no log yet, no talks, which cost nothing (FX267).
+    /// </summary>
     [Test]
     public async Task WithTheKey_TheOverviewAnswers()
     {
@@ -28,7 +30,7 @@ public class OverviewRouteTests
         Assert.Multiple(() =>
         {
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            Assert.That((reply!.Today.Talks, reply.Month.Talks, reply.Today.Cost), Is.EqualTo((0, 0, (decimal?)null)));
+            Assert.That((reply!.Today.Talks, reply.Month.Talks, reply.Today.Cost), Is.EqualTo((0, 0, (decimal?)0m)));
             Assert.That(reply.Currency, Is.EqualTo("USD"));
         });
     }

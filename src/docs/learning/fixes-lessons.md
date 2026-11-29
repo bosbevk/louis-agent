@@ -1298,6 +1298,21 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX267 · Who knows that nothing happened must be the one to say so
+
+The admin's home said "0 talks today, unknown cost", the mistake FX261 had fixed for the Budgets page alone. The
+first plan was to fix it once, in the engine's own total, so every host would say 0 for an empty list. Reading the
+callers before changing it showed why that was wrong. An empty list of requests means two different things. For
+the budgets, which read the ledger itself, it means nothing was asked. For the overview it can also mean talks
+happened and nothing was measured, and that is unknown, never 0 (ADR 0007). The total can't tell which, since it
+is handed only the list. And "empty is unknown" was no accident: three copies of the sum, the engine's, the web's
+and the evals', each hold it in a test, and one test exists only to keep them the same. So the engine stays as it
+is, and the overview's reader, which counts the talks, says 0 for a period with none and leaves a period with
+unmeasured talks unknown. SQL has the same wart and the same cure: `SUM` of no rows is NULL, and the query that
+knows better writes `COALESCE`. The lesson is that a shared sum should give the cautious answer, and the caller
+with the missing fact adds it. Skill 18 (testing and shipping: read every caller before changing what a shared
+function means).
+
 ## FX259 · Ask the signal why the work ended, not the error
 
 A test failed once in the checks of a pull request that touched only docs, and passed five times out of five on
