@@ -15,7 +15,7 @@ Built as features in [docs/features/](../features/README.md); each planned one i
 | §4.2, §7 Costs in another currency | [F14 Display currency](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/features/F14-display-currency.md) | **done** (2026-10-11): shown in the PC's region's currency (`HOST_CULTURE`) at a dated rate (Frankfurter, mapped into our `rates.json`; `config/rates.json` as the fallback; `GET /v1/rates`), with the rate and the USD charged beside converted totals; the ledger and the jsonl files stay in USD |
 | §4 Recording: the prompt's hash, a replayed answer | [F18 Evals in C#](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/features/F18-evaluation.md) | **done** (2026-10-29): `prompt_hash` on every row; an eval's replayed answer is a row with `cache_hit` and a known cost of 0, never blank (the first v2 replays: $0, every request a hit) |
 | §5 Estimates | [F6 Estimates](../features/F06-estimates.md) | planned |
-| §6 Budgets | [F7 Budgets](../plans/F7-budgets.md) (account-limit refusals: F8, done, [write-up](../learning/14-reliability.md)) | **F7.1 done** (2026-11-28): budgets set on each site's admin page, kept with the chats; **F7.2 done** (2026-11-29): checked before every model request against a running total of what was spent, a warning in the visitor's chat, a stop with `budget_error`, an eval run stopped, the judge's requests counted; F7.3 (ask to continue) planned. The build differs from §6 as it says there |
+| §6 Budgets | [LouisAgent.Api.Budgets](../projects/LouisAgent.Api.Budgets.md) (account-limit refusals: F8, done, [write-up](../learning/14-reliability.md)) | **F7 done** (2026-11-29). F7.1: budgets set on each site's admin page, kept with the chats; F7.2: checked before every model request against a running total of what was spent, a warning in the visitor's chat, a stop with `budget_error`, an eval run stopped, the judge's requests counted; F7.3: a budget that asks, the owner's own chat going on at a tap and a visitor's waiting for the owner's approval on the admin page, with `budget_ask_error`. The build differs from §6 as it says there |
 | §7.1–7.2 Usage tab and API, §4.4 Reconciliation | [F11 Usage tab and reconciliation](../features/F11-usage-tab-and-reconciliation.md) | planned |
 
 ## 1. Goal
@@ -226,7 +226,9 @@ it ends. So a budget is a best-effort limit, as a provider's own spend limits ar
 several chats under a shared budget or a turn's parallel tool calls, passes the check, and the overshoot can be what
 they all cost. A hard limit, reserving each request's estimated cost before it is sent and settling after, is planned
 (F183). `warn` at the limit says so and carries on; `stop` sends nothing
-more; `ask` stops too, until asking the person to go on is built (F7.3).
+more; `ask` stops too, with `budget_ask_error`, and asks the person who pays whether to go on: the owner's own chat
+goes on at a tap, one more of the limit each time, and a visitor's waits for the owner's approval on the admin page
+(F7.3).
 
 A request that's already been sent is never cut off mid-answer.
 

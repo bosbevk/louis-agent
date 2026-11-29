@@ -312,8 +312,8 @@ a call that starts paid work is read back, never resent, while it's being unders
 
 Here's how it does against the goal's four tests for a learned skill. It's built: seeing the cost (the ledger, the
 prices, showing it, M1) and cutting it (prompt caching, F4). Toolsets came with F5 (write-up 10); budgets are set and
-shown (F7.1) and warn and stop (F7.2), asking to go on is next (F7.3), and estimates and reconciliation are still
-planned (F6, F11). It's measured: F4 against the M1 baseline is −80% on the run and −87% on louis-agent's
+shown (F7.1), warn and stop (F7.2), and ask the person who pays whether to go on (F7.3, written up in
+[16 · Human in the loop](16-human-in-the-loop.md)), and estimates and reconciliation are still planned (F6, F11). It's measured: F4 against the M1 baseline is −80% on the run and −87% on louis-agent's
 input, with 10 of 10 fixes held. It's written up, on this page for M1 and F4, to be extended at the rest of M2 and at
 M3. And it's explained, in the section below.
 

@@ -21,11 +21,10 @@ Each is open work, or the design of work that another feature took in. *In the T
 
 | ID | Feature | Status | Spec | In the TODO as |
 |---|---|---|---|---|
-| [F6](F06-estimates.md) | Cost estimates before a run | merged into F7 | U §5 | F7 |
-| [F7](F07-budgets.md) | Budgets: warn, ask, stop | planned | U §6 | F7 *Cost you can see and stop* |
+| [F6](F06-estimates.md) | Cost estimates before a run | planned | U §5 | F6 *Cost estimates before a run* |
 | [F9](F09-context-management.md) | Bounded history: clear stale tool results, compact old turns | planned | R §D | F9 *Long chats* |
 | [F10](F10-route-settings.md) | Settings per route: thinking and tool rounds | planned | R §E | F10 *Settings per role and per session* |
-| [F11](F11-usage-tab-and-reconciliation.md) | Usage tab, usage API, reconciliation with the bill | merged into F7 | U §7.1–7.2, §4.4 | F7 |
+| [F11](F11-usage-tab-and-reconciliation.md) | Usage tab, usage API, reconciliation with the bill | planned | U §7.1–7.2, §4.4 | F11 *The usage tab and the ledger checked against the bill* |
 | [F12](F12-response-speed.md) | Response speed: time to first token and tokens per second, every provider | merged into F44 | U §4.1 · R §A | F44 *The engine as a product* |
 | [F13](F13-local-models.md) | Local models: fit every request into a small context window | merged into F15 | R §C | F15 |
 | [F15](F15-model-limits.md) | Model limits: each model's context window and cache minimum, `num_ctx` for local models | planned | R §B–D | F15 *Model limits and local models* |

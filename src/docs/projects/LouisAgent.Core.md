@@ -632,8 +632,8 @@ need no network, no model and no Docker.
 ## Limits and plans
 
 A message gets at most 10 tool rounds; choosing that per route is [F10](../features/F10-route-settings.md). The
-history grows without limit for now; trimming it is [F9](../features/F09-context-management.md). Estimates and
-budgets are [F7](../features/F07-budgets.md), and knowing each model's window and cache minimum is
+history grows without limit for now; trimming it is [F9](../features/F09-context-management.md). Estimates are
+[F6](../features/F06-estimates.md), and knowing each model's window and cache minimum is
 [F15](../features/F15-model-limits.md).
 
 The browser's address check can be beaten by DNS rebinding. The check looks a name up, and then Chrome looks it up

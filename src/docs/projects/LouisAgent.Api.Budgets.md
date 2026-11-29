@@ -198,8 +198,9 @@ seam for a chat, `IChatFacts`, whether the chat is there, whether it's a visitor
 which ask budget stops that chat now: the first by id at its limit for the chat, as a turn's stop is picked. Nothing
 about the budget travels in the address or on the stream, since the check knows. The answer, `BudgetAskReply`, says
 one of four things. The owner's own chat at an ask budget may go on (`go_on`). A visitor's stopped chat is waiting
-(`waiting`), or was refused (`refused`). A visitor's chat the owner approved at any ask budget may go on, since its
-grant lifted its limit. Anything else has nothing to ask (`none`). A chat that is gone isn't found.
+(`waiting`), or was refused (`refused`), or was approved and may go on (`go_on`), even while it is still over its
+new limit, as when it had spent more than the budget before the budget was set; the turn it carries on then asks the
+owner again. A visitor's chat the owner approved at any ask budget may go on too, since its grant lifted its limit. Anything else has nothing to ask (`none`). A chat that is gone isn't found.
 
 Going on is `POST /v1/sessions/{id}/budget/ask/go-on`. In the owner's own chat it grants one more of the limit of
 the ask budget that stops it, kept as an approved ask with one more grant. A grant is given only while a budget
@@ -310,9 +311,25 @@ subagent's own request is counted once, through its parent's roll-up.
 
 louis-agent.dev, the framework's own site and the code-review demo take the budgets, and their admins show them on
 the budgets' page (`LouisAgent.Web.Budgets`). A chat's turn asks the check before each request, and a budget at its
-limit ends the turn with `budget_error`, and a warning that is the visitor's own reaches their chat as
-`budget_warning`, which the framework's chat draws as a notice in the answer. An eval run asks the same check for
-its agent's turns and its judge's requests, and stops at a budget, naming it.
+limit ends the turn with `budget_error`, or `budget_ask_error` when it asks to go on, and a warning that is the
+visitor's own reaches their chat as `budget_warning`, which the framework's chat draws as a notice in the answer.
+An eval run asks the same check for its agent's turns and its judge's requests, and stops at a budget, an asking one
+too, naming it. The CLI and Rider take no budgets.
+
+A waiting chat checks for the owner's answer for 15 minutes. An approval after that reaches it on its next message,
+since the check on the server knows. A waiting ask of a budget the admin has since removed still shows on the list,
+with no spending beside it, until it is answered or its chat is gone.
+
+The limits are read the way the providers' own are. OpenAI's project limits check recorded spend, and say their
+"enforcement is not instantaneous" ([OpenAI](https://developers.openai.com/api/docs/guides/spend-limits)). LiteLLM
+reserves an estimate before each request ([LiteLLM](https://docs.litellm.ai/docs/proxy/users)), which is what the
+hard limit below would add.
+
+A budget will belong to a tenant when tenants come (F43). Today a session knows its opener's tenant
+(`SessionOpener.TenantId`), but the ledger's records carry none, so the budgets are the whole instance's. With
+tenants, a budget names its tenant, its use is read from that tenant's requests once the ledger carries them, the
+check applies a tenant's budgets to that tenant's sessions only, and a tenant's admin sees and sets only theirs. The
+record and the store are shaped so that this is one field and one filter.
 
 A budget is a best-effort limit. The check reads what has been spent, and a request's cost is counted only when it
 ends, so requests in flight together, several chats under one day's or month's budget, or a turn's parallel tool

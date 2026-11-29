@@ -534,8 +534,9 @@ Sessions survive a restart on MongoDB; the rest of the session's state, its life
 the [session architecture](../specs/SESSION_ARCHITECTURE.md). A sub-session whose parent was dropped from memory still
 finds its parent in memory only. Azure's free DocumentDB tier has no backup, so a session lost there is gone.
 
-A usage API over the ledger (`/v1/usage` endpoints, `/v1/budgets`, `/v1/estimates`) and budget errors are
-[F7](../features/F07-budgets.md), which takes in [F11](../features/F11-usage-tab-and-reconciliation.md).
+A usage API over the ledger (`/v1/usage` endpoints, `/v1/estimates`) is
+[F11](../features/F11-usage-tab-and-reconciliation.md) and [F6](../features/F06-estimates.md); the budgets and their
+errors are [LouisAgent.Api.Budgets](LouisAgent.Api.Budgets.md).
 Settings per role and per session are [F10](../features/F10-route-settings.md).
 
 ## Related docs
