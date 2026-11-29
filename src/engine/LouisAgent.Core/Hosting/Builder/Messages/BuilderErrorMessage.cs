@@ -36,6 +36,6 @@ public enum BuilderErrorMessage
         The {Kind} '{Name}' was asked for by an abstract type, so nothing can be built from it.
         Ask for a concrete type, or add an instance.
         """)]
-    [Holes(typeof(IsAbstractHoles))]
-    IsAbstract
+    [Holes(typeof(AbstractTypeAskedForHoles))]
+    AbstractTypeAskedFor
 }

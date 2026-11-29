@@ -26,6 +26,7 @@ public class McpOnTheBuilderTests
         builder.Services.AddSingleton(_ => disposed);
         var host = builder.Build();
         host.Services.GetRequiredService<DisposeRecord>();
+        var hostsServices = host.Services.GetRequiredService<HostServices>();
         var served = new List<(AgentCatalog Catalog, HostServices? Services)>();
 
         await host.RunMcpAsync([], (_, catalog, services) =>
@@ -38,7 +39,7 @@ public class McpOnTheBuilderTests
         {
             Assert.That(served, Has.Count.EqualTo(1));
             Assert.That(served[0].Catalog, Is.SameAs(whole));
-            Assert.That(served[0].Services, Is.Not.Null);
+            Assert.That(served[0].Services, Is.SameAs(hostsServices));
             Assert.That(disposed.Done, Is.True, "the host was disposed");
         });
     }

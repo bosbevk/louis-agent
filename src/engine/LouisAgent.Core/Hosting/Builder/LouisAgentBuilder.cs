@@ -9,6 +9,8 @@ using LouisAgent.Core.Llm.Providers;
 using LouisAgent.Core.Sessions.Replay.Store;
 using LouisAgent.Core.Telemetry;
 using LouisAgent.Core.Web;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 
 namespace LouisAgent.Core.Hosting.Builder;
 
@@ -31,6 +33,7 @@ public sealed class LouisAgentBuilder
     private readonly CatalogEntries<IAgentIdentity> _identities = new(CatalogPart.Identity);
     private readonly CatalogEntries<IAgentPack> _packs = new(CatalogPart.Pack);
     private readonly List<ILlmProvider> _providers = [];
+    private readonly List<Action<IServiceCollection>> _registrations = [];
     private AgentCatalog? _whole;
     private Func<AgentOptions, ReplayStore?, IWebAccess>? _web;
     private IHostTelemetry? _telemetry;
@@ -100,6 +103,23 @@ public sealed class LouisAgentBuilder
     {
         _discovery = discovery;
         return this;
+    }
+
+    /// <summary>
+    /// Names a console host's lifetime, which leaves Ctrl+C to the chat and still stops gracefully on SIGTERM. Only a
+    /// console host names it: a web host keeps .NET's own.
+    /// </summary>
+    public LouisAgentBuilder Console()
+    {
+        _registrations.Add(services => services.AddSingleton<IHostLifetime, ConsoleOwnedLifetime>());
+        return this;
+    }
+
+    /// <summary>Adds what the parts named to the host's services, once the program's lambda has run.</summary>
+    internal void Register(IServiceCollection services)
+    {
+        foreach (var register in _registrations)
+            register(services);
     }
 
     /// <summary>The services the host is built with: what was named, and none of each where nothing was.</summary>

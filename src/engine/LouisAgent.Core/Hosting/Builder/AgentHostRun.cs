@@ -22,7 +22,14 @@ public static class AgentHostRun
         await host.StartAsync();
         try
         {
-            await run(host.Services.GetRequiredService<AgentHostContext>());
+            // The run ends on its own, or when the host is asked to stop, as a SIGTERM asks it: the chat doesn't watch
+            // the host, so the host's stop is what ends it, and the stop and the dispose below still follow.
+            var stopping = Task.Delay(Timeout.Infinite,
+                host.Services.GetRequiredService<IHostApplicationLifetime>().ApplicationStopping);
+            var running = run(host.Services.GetRequiredService<AgentHostContext>());
+            await Task.WhenAny(running, stopping);
+            if (running.IsCompleted)
+                await running;
         }
         finally
         {

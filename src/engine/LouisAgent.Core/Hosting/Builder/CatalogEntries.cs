@@ -56,8 +56,8 @@ internal sealed class CatalogEntries<TPart>(CatalogPart part) where TPart : clas
     {
         if (type.IsAbstract)
         {
-            var abstractType = new IsAbstractHoles(part.Wire(), type.Name);
-            throw new AgentCatalogException(MessageText.Format(BuilderErrorMessage.IsAbstract, abstractType));
+            var abstractType = new AbstractTypeAskedForHoles(part.Wire(), type.Name);
+            throw new AgentCatalogException(MessageText.Format(BuilderErrorMessage.AbstractTypeAskedFor, abstractType));
         }
 
         Remember(type);

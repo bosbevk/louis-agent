@@ -47,6 +47,7 @@ public static class LouisAgentStartup
 
         var agent = new LouisAgentBuilder();
         build(agent);
+        agent.Register(builder.Services);
 
         // The catalogue is built now, so one that breaks a rule stops the program before anything runs.
         var catalog = agent.BuildCatalog();

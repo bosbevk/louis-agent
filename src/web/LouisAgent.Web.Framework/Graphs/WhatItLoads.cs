@@ -17,6 +17,12 @@ namespace LouisAgent.Web.Framework.Graphs;
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0118-a-diagram-is-data-our-renderer-draws.md">ADR 0118: a diagram is data our renderer draws</seealso>
 public static class WhatItLoads
 {
+    /// <summary>The coding agent's packs, in the order its catalogue names them.</summary>
+    private static readonly string[] CodingPacks =
+    [
+        "FilesPack", "GitPack", "DotNetPack", "ShellPack", "WebPack", "DocsPack", "TriagePack", "LeadsPack", "SitePack"
+    ];
+
     /// <summary>The picture, as the engine reads it.</summary>
     public static readonly DiagramSource Source = new(DiagramKind.Cards, "What the program loads",
         Cards: new CardsSpec(
@@ -30,10 +36,7 @@ public static class WhatItLoads
                 new Card("identities", DiagramIcon.User, "Who it can be", "CodingCatalog",
                     "CodingIdentity first, so it is the one you get. Then GuideIdentity and TriageIdentity."),
                 new Card("packs", DiagramIcon.Box, "What it can do", "CodingCatalog",
-                    """
-                    FilesPack, GitPack, DotNetPack, ShellPack, WebPack, DocsPack, TriagePack,
-                    LeadsPack and SitePack.
-                    """),
+                    $"{string.Join(", ", CodingPacks[..^1])} and {CodingPacks[^1]}."),
                 new Card("host", DiagramIcon.Server, "The host's parts", "AddLouisAgent",
                     "Web() and Telemetry(), and the Anthropic(), Ollama() and OpenAi() providers.")
             ])

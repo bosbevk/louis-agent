@@ -54,8 +54,11 @@ public class LouisAgentStartupTests
         Directory.CreateDirectory(Path.Combine(folder, "config"));
         File.WriteAllText(Path.Combine(folder, "config", ".env"), $"{Setting}=from-the-env-file\n");
         string original = Environment.CurrentDirectory;
+        // A machine's own CONFIG_DIRECTORY would win over the test's folder, so it is set aside for the test.
+        string? configDirectory = Environment.GetEnvironmentVariable("CONFIG_DIRECTORY");
         try
         {
+            Environment.SetEnvironmentVariable("CONFIG_DIRECTORY", null);
             Environment.CurrentDirectory = folder;
             var builder = Host.CreateApplicationBuilder([]);
             string? seenInTheLambda = null;
@@ -71,6 +74,7 @@ public class LouisAgentStartupTests
         finally
         {
             Environment.CurrentDirectory = original;
+            Environment.SetEnvironmentVariable("CONFIG_DIRECTORY", configDirectory);
             Environment.SetEnvironmentVariable(Setting, null);
             Directory.Delete(folder, recursive: true);
         }

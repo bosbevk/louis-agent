@@ -45,6 +45,28 @@ public class AgentHostRunTests
     }
 
     /// <summary>
+    /// A host asked to stop, as a SIGTERM asks it, ends a run that is still going, and is stopped and disposed: the
+    /// chat doesn't watch the host, so the host's stop is what ends it.
+    /// </summary>
+    [Test]
+    public async Task AHostAskedToStop_EndsTheRun_AndStopsTheHost()
+    {
+        var steps = new List<string>();
+        using var host = HostWith(steps);
+        var never = new TaskCompletionSource();
+
+        var running = host.RunAgentAsync(_ => never.Task);
+        host.Services.GetRequiredService<IHostApplicationLifetime>().StopApplication();
+        var finished = await Task.WhenAny(running, Task.Delay(TimeSpan.FromSeconds(10)));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(finished, Is.SameAs(running), "the run ended when the host was asked to stop");
+            Assert.That(steps, Is.EqualTo(new[] { "start", "stop", "dispose" }));
+        });
+    }
+
+    /// <summary>
     /// A host on the builder, its context built offline, with a hosted service and a disposable singleton that
     /// write down what happens to them.
     /// </summary>

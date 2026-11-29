@@ -13,6 +13,6 @@ using Microsoft.Extensions.Hosting;
 var builder = Host.CreateApplicationBuilder(args);
 builder.AddLouisAgent(agent => agent
     .Anthropic().Ollama().OpenAi()
-    .Web().Telemetry().RiderTools()
+    .Web().Telemetry().RiderTools().Console()
     .AddCatalog(CodingCatalog.Create()));
 await builder.Build().RunAcpAsync();
