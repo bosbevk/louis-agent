@@ -1,0 +1,190 @@
+# F140 A host names its parts with one builder
+
+![A host names its parts with one builder: one call on .NET's host builder, the host's parts with bare names, what goes into the catalogue with Add names, and the stages UseLouisAgent runs in order](diagrams/F140-one-builder-overview.svg)
+
+> **Plan, for Louis's approval** (2026-11-29). A parent with three children, each its own plan, branch, pull
+> request, done-when and write-up. This page holds the shape every child keeps, Louis's picks, and the children.
+> Each child's plan is written when it starts, from the real signatures of the code it changes.
+
+## Context
+
+**What Louis asked.** On 2026-11-12, after ADR 0120 took the hand-wiring out of the sites: "is there a feature to
+move the core to a builder pattern?", and then "do it". On 2026-11-29 he set the aim: "we have to make it easy for
+devs to work with, to add an agent and to configure a host", and "we have to make everything in this builder
+pattern". He placed it "after f7", and F7 closed with #596.
+
+**What a host does today.** Seven programs build an agent, and each one wires it by hand. The coding agent's API is
+55 lines with 14 `using`s. It lists its three model providers, builds a `HostServices` and an `AgentHostContext`,
+calls four `AddLouisAgent…` methods with the context passed to each, and calls two `Use…` methods in an order only
+a comment holds: the accounts before the key, since the key check takes a signed-in person in its place. Then it
+reads the admin key by hand and makes six `Map…` calls. louis-agent.dev's host and the framework site's host do the
+same with small differences, and the starter does it again. The CLI, the ACP server and the MCP server each take a
+catalogue and a `HostServices` that list the same providers once more.
+
+**What was read.** Microsoft's guide to the .NET generic host, which recommends `IHostApplicationBuilder` for new
+projects and is implemented by both `WebApplicationBuilder` and `HostApplicationBuilder`. Microsoft's
+dependency-injection guidance, whose convention for a library is one `Add{Group}` extension method that registers
+everything a feature needs. The interface's own page, which puts it in `Microsoft.Extensions.Hosting.Abstractions`,
+version 10.0.14 for net10.0. The repo's own pattern, `AddSiteAreas(areas => areas.Chat().Admin().Packs())`, a
+Builder the web side already uses (F127.6). F106.1's plan, which sketched `LouisAgentBuilder` with `AddPack`,
+`AddIdentity` and `AddCatalog` and is taken in here. And the draft of the third child, *an agent is one Add
+method*, with Louis's four picks for it.
+
+**One risk, found on the way.** A generic host logs to the console's stdout by default, and stdout is the protocol
+for the ACP and MCP servers. The MCP host already moves its logs to stderr inside its own host. F140.1's first step
+proves a console host on the builder writes nothing to stdout, and the child stops there if it can't.
+
+## Louis's picks
+
+**2026-11-13, three picks of three.** The shape is areas in one lambda, as the web side's `AddSiteAreas` is, over
+Microsoft's chained `Add…` calls and over a preset per kind of host. The order comes from each part naming its
+stage (who you are, the key, files, pages, routes), and `UseLouisAgent` runs the stages in a fixed order, so a
+wrong order can't be written; over "the order you name them, checked" and over "the builder knows each part by
+name". The scope is every host, web or not, as a parent with children.
+
+**2026-11-29, three more.** The builder hangs on .NET's **`IHostApplicationBuilder` everywhere**, so a web host and a
+console host call the same method; over a builder in core with a web layer beside it, and over
+`IServiceCollection` as F106.1 had it. The **names** follow one rule, in his words: "use bare names for
+configuring host parts and Add for registering agents, packs and identities into the agent catalogue. Don't let
+the distinction drift based on personal naming preference." That keeps the third child's `agent.AddPuls()`. And
+the **package**: core references `Microsoft.Extensions.Hosting.Abstractions`, over a `LouisAgent.Hosting` project
+of its own and over ASP.NET's framework in core. The CLI's and ACP server's libraries add
+`Microsoft.Extensions.Hosting` to create their builder; MCP and the web hosts have it already through ASP.NET.
+
+## Design
+
+### What a program becomes
+
+A web host names its parts and its catalogue once, then lets the framework run them:
+
+```csharp
+var builder = WebApplication.CreateBuilder(args);
+builder.AddLouisAgent(agent => agent
+    .Anthropic().Ollama().OpenAi()
+    .Web().Telemetry()
+    .Api().Accounts(AccountsOptions.FromEnvironment()).Evals().Budgets()
+    .Site<LouisAgent.CodeReview.App>()
+    .AddCatalog(CodingCatalog.Create()));
+var app = builder.Build();
+app.UseLouisAgent();
+app.Run();
+```
+
+A console host is the same call on .NET's own console builder:
+
+```csharp
+var builder = Host.CreateApplicationBuilder(args);
+builder.AddLouisAgent(agent => agent.Anthropic().Web().Telemetry().AddCatalog(CodingCatalog.Create()));
+await builder.Build().RunCliAsync(args);
+```
+
+The names follow Louis's rule. A **part of the host** is bare: a model provider (`Anthropic()`), a service
+(`Web()`, `Telemetry()`), a web area (`Api()`, `Accounts(…)`, `Site<App>()`). **What goes into the catalogue** takes
+`Add`: `AddCatalog(…)`, `AddPack<T>()`, `AddIdentity<T>()`, and an agent's own method, `AddPuls()`. A test in F140.1
+holds the rule on every method the builder and its extensions offer, so the line can't drift.
+
+### The stages
+
+Each web part names the stage it belongs to, and `UseLouisAgent()` runs the parts stage by stage, in the order the
+stages are declared: **who you are** (the accounts), **the key**, **files** (the static assets), **pages** (the
+site, and a site's own moved pages), **routes** (the API, the accounts' routes, and the host group's routes, where
+the evals, the budgets and a site's own routes sit). Within a stage the parts run in the order the program named
+them. So the accounts always come before the key, whatever order a program writes, and the comment that holds it
+today goes. The admin key that two parts need is read once, by the builder, not by each program.
+
+### What stays
+
+`AgentHost.Build`, `AgentCatalog` and `HostServices` stay public, as the escape hatch for a host that wants its
+parts by hand, and the builder calls them. Nothing the model reads changes, so no golden file moves. The settings
+are read from the environment and the `.env` files as today.
+
+### The interface design
+
+![F140 one builder: the interface design](diagrams/F140-one-builder-interface-design.svg)
+
+The names are the parent's sketch: each child writes its own from the code it changes, and a name it changes is
+said in its plan.
+
+### The architecture
+
+![F140 one builder: the architecture](diagrams/F140-one-builder-architecture.svg)
+
+### Communication: a web host starts
+
+![F140 one builder: a web host starts](diagrams/F140-one-builder-communication-a-web-host-starts.svg)
+
+### Objects in memory: a web host
+
+![F140 one builder: a web host in memory](diagrams/F140-one-builder-objects-in-memory-a-web-host.svg)
+
+### Namespace map, by child
+
+| Type | Folder | Namespace | Child |
+|---|---|---|---|
+| `LouisAgentBuilder` | `src/engine/LouisAgent.Core/Hosting/Builder/` | `LouisAgent.Core.Hosting.Builder` | F140.1 |
+| `AddLouisAgent` on `IHostApplicationBuilder` | `src/engine/LouisAgent.Core/Hosting/Builder/` | `LouisAgent.Core.Hosting.Builder` | F140.1 |
+| `Anthropic()`, `Ollama()`, `OpenAi()` | each provider's project root | `LouisAgent.Core.Anthropic` and the others | F140.1 |
+| `Web()`, `Telemetry()`, `RiderTools()` | `LouisAgent.Core.Web`, `.Core.Telemetry`, `.Acp` | their projects' roots | F140.1 |
+| `RunCliAsync`, `RunAcpAsync`, `RunMcpAsync` | `src/hosts/LouisAgent.Cli`, `.Acp`, `.Mcp` | their projects' roots | F140.1 |
+| `HostPart`, `HostStage` | `src/hosts/LouisAgent.Api/Hosting/` | `LouisAgent.Api.Hosting` | F140.2 |
+| `Api()`, `Site<App>()`, `UseLouisAgent()` | `src/hosts/LouisAgent.Api/Hosting/` | `LouisAgent.Api.Hosting` | F140.2 |
+| `Accounts(…)`, `Evals()`, `Budgets()` | each library's root | `LouisAgent.Accounts`, `LouisAgent.Api.Evals`, `LouisAgent.Api.Budgets` | F140.2 |
+| an agent's `Add…()` | the agent's identity project | its own | F140.3 |
+| the tests | mirrored under `src/tests/` | as their folders | each child |
+
+`HostPart` and `HostStage` sit in the API, not core: a stage runs on a `WebApplication`, which core can't name, and
+the console hosts have no stages.
+
+### What is reused
+
+`AgentHost.Build` and the catalogue's own checks build what the builder collected. `AddSiteAreas` and
+`SiteAreasBuilder` are the pattern the host side copies, a Builder (Gang of Four) with a Fluent Interface (Fowler).
+.NET's generic host runs every program. The one new package is `Microsoft.Extensions.Hosting.Abstractions` in core,
+by Louis's pick, and `Microsoft.Extensions.Hosting` in the CLI's and ACP server's libraries, which is the same
+package family.
+
+## Children
+
+| Child | What it builds | Done when |
+|---|---|---|
+| **F140.1** The builder, and every console host on it | `LouisAgentBuilder` in core with `AddCatalog`, `AddPack`, `AddIdentity`; `builder.AddLouisAgent(…)` on `IHostApplicationBuilder`; the bare provider and service parts in their own projects; the CLI, ACP and MCP libraries run the host the builder made; the three console programs move; the name rule's test; F106.1's plan folded in | The three console programs are one `AddLouisAgent` call each, nothing reaches stdout but the protocol, and the name rule's test holds |
+| **F140.2** The web host's parts in their stages | `HostPart` and `HostStage`; `Api()`, `Accounts(…)`, `Evals()`, `Budgets()`, `Site<App>()` and a site's own routes as parts; `app.UseLouisAgent()`; the admin key read once; the four web programs move | Each web program is one `AddLouisAgent` call and one `UseLouisAgent`, the accounts come before the key whatever the order written, and the site tests that start the programs stay green |
+| **F140.3** An agent is one Add method | The draft's plan, [an agent is one Add method](F140-an-agent-is-one-add-method.md): an agent's package adds its identity and its packs, a pack asked for twice is held once, the proof from outside the repo, the starter on it | A project outside the repo installs one agent package and adds it with one line |
+
+They go in that order, one pull request at a time.
+
+## Verification
+
+Each child runs the tests of what it touched while it builds, and the full suite of unit tests before its pull
+request, with `main` merged in. No golden file may change: nothing the model reads moves. The free check by hand
+is each program run locally after its child: `/v1/info` answers with the same catalogue as before, the sites' pages
+draw at `:5083` and `:5085`, and the CLI answers a prompt. No paid run: nothing here asks a model a question it
+didn't before.
+
+**Done when:** every one of the seven programs builds its agent with one `AddLouisAgent` call, the web ones with one
+`UseLouisAgent`; no program lists its providers twice, orders middleware by a comment or reads the admin key; and an
+agent ships as one package a host adds with one line.
+
+## Concepts
+
+The **composition root**, Mark Seemann's name for the one place a program says what it is made of. Today each
+program is its own hand-written root, and after F140 it is one call. The **Builder** and the **Fluent Interface**
+let a library add its part from outside, as .NET's own `AddAuthentication().AddCookie()` does. A **stage** turns an
+order that was a comment into an order the code holds. It sits under skill 20, Extensibility, in
+[GOAL.md](../GOAL.md), and serves skill 18, testing and shipping: a framework a stranger can start.
+
+## Approved during the build
+
+Nothing yet.
+
+## Sources
+
+- [Microsoft, .NET generic host](https://learn.microsoft.com/en-us/dotnet/core/extensions/generic-host)
+- [Microsoft, IHostApplicationBuilder](https://learn.microsoft.com/en-us/dotnet/api/microsoft.extensions.hosting.ihostapplicationbuilder?view=net-10.0-pp)
+- [Microsoft, service registration and the Add{Group} convention](https://learn.microsoft.com/en-us/dotnet/core/extensions/dependency-injection/service-registration)
+- [Microsoft, options pattern guidance for library authors](https://learn.microsoft.com/en-us/dotnet/core/extensions/options-library-authors)
+- [NuGet, Microsoft.Extensions.Hosting.Abstractions](https://www.nuget.org/packages/microsoft.extensions.hosting.abstractions/)
+- [Refactoring.Guru, Builder](https://refactoring.guru/design-patterns/builder), and [Fowler, Fluent Interface](https://martinfowler.com/bliki/FluentInterface.html)
+
+---
+[Plans](README.md) · [TODO](../../../TODO.md)
