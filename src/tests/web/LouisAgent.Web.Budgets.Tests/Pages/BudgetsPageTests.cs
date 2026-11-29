@@ -1,5 +1,6 @@
 using AngleSharp.Dom;
 using LouisAgent.Api.Contracts.Budgets;
+using LouisAgent.Api.Contracts.Budgets.Asks;
 using LouisAgent.Api.Contracts.Budgets.Replies;
 using LouisAgent.Web.Api;
 using LouisAgent.Web.Budgets.Client;
@@ -226,6 +227,65 @@ public class BudgetsPageTests
 
         page.WaitForAssertion(() => Assert.That(page.FindAll(".data-table-empty"), Has.Count.EqualTo(1)));
         Assert.That(api.Kept, Is.Empty);
+    }
+
+    /// <summary>A visitor's chat waiting at the chat's ask budget, having spent 11 cents (F7.3).</summary>
+    private static readonly WaitingBudgetAsk Asked =
+        new("sess_visitor", "chat-cap", 0, new DateTimeOffset(2026, 11, 29, 9, 30, 0, TimeSpan.Zero), 0.11m);
+
+    /// <summary>The asks waiting for the owner are listed, each with its chat, its budget and what it spent.</summary>
+    [Test]
+    public void TheAsksWaiting_AreListed_WithWhatEachChatSpent()
+    {
+        using var ctx = new BunitContext();
+        var api = new BudgetsApiStub(Use, VisitorDay);
+        api.Waiting.Add(Asked);
+
+        var page = Render(ctx, api);
+        var row = page.FindAll("tbody tr").Single(tr => tr.TextContent.Contains("sess_visitor"));
+
+        Assert.That(row.TextContent, Does.Contain("chat-cap").And.Contain("$0.11").And.Contain("2026-11-29 09:30"));
+    }
+
+    /// <summary>Approve answers the ask, and the page reads the asks again without it.</summary>
+    [Test]
+    public void Approve_AnswersTheAsk_AndReadsAgain()
+    {
+        using var ctx = new BunitContext();
+        var api = new BudgetsApiStub(Use, VisitorDay);
+        api.Waiting.Add(Asked);
+        var page = Render(ctx, api);
+
+        page.FindAll("button").Single(button => button.TextContent == "Approve").Click();
+
+        page.WaitForAssertion(() => Assert.That(page.Markup, Does.Not.Contain("sess_visitor")));
+        Assert.That(api.Answered, Is.EqualTo(new[] { ("sess_visitor", "chat-cap", "approve") }));
+    }
+
+    /// <summary>Refuse answers the ask with the owner's no.</summary>
+    [Test]
+    public void Refuse_AnswersTheAskWithNo()
+    {
+        using var ctx = new BunitContext();
+        var api = new BudgetsApiStub(Use, VisitorDay);
+        api.Waiting.Add(Asked);
+        var page = Render(ctx, api);
+
+        page.FindAll("button").Single(button => button.TextContent == "Refuse").Click();
+
+        page.WaitForAssertion(() =>
+            Assert.That(api.Answered, Is.EqualTo(new[] { ("sess_visitor", "chat-cap", "refuse") })));
+    }
+
+    /// <summary>With no ask waiting, the page shows no list of asks.</summary>
+    [Test]
+    public void WithNoAskWaiting_NoListOfAsksIsShown()
+    {
+        using var ctx = new BunitContext();
+
+        var page = Render(ctx, new BudgetsApiStub(Use, VisitorDay));
+
+        Assert.That(page.FindAll("button").Where(button => button.TextContent == "Approve"), Is.Empty);
     }
 
     /// <summary>The box or the choice of the field with this label.</summary>

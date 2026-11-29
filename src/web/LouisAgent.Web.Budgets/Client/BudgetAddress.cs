@@ -1,3 +1,5 @@
+using LouisAgent.Api.Contracts.Budgets.Asks;
+
 namespace LouisAgent.Web.Budgets.Client;
 
 /// <summary>
@@ -18,6 +20,13 @@ public static class BudgetAddress
 
     /// <summary>The word in the page's address that opens the form for a new budget.</summary>
     public const string New = "new";
+
+    /// <summary>The asks waiting for the owner, on the API (F7.3).</summary>
+    public const string AsksRoute = $"{BudgetsRoute}/asks";
+
+    /// <summary>A chat's ask answered at a budget, on the API: <c>approve</c> or <c>refuse</c> its last word.</summary>
+    public static string AnswerRouteOf(WaitingBudgetAsk ask, string answer) =>
+        $"{AsksRoute}/{Uri.EscapeDataString(ask.Session)}/{Uri.EscapeDataString(ask.BudgetId)}/{answer}";
 
     /// <summary>One budget, on the API.</summary>
     public static string RouteOf(string id) => $"{BudgetsRoute}/{Uri.EscapeDataString(id)}";

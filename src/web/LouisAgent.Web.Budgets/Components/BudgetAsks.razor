@@ -1,0 +1,18 @@
+@* The chats' asks to go on past an ask budget (F7.3): one row each, its chat, its budget, what it spent, how many
+   more limits it was given before and when it asked, with Approve and Refuse. *@
+<Panel>
+    <Title>@AsksTitle</Title>
+    <ChildContent>
+        <DataTable TRow="WaitingBudgetAsk" Rows="Asks" Key="ask => KeyOf(ask)">
+            <Column TRow="WaitingBudgetAsk" Title="@ColumnChat" Value="ask => ask.Session"/>
+            <Column TRow="WaitingBudgetAsk" Title="@ColumnBudget" Value="ask => ask.BudgetId"/>
+            <Column TRow="WaitingBudgetAsk" Title="@ColumnSpent" Value="ask => Money(ask.SpentUsd)" Numeric="true"/>
+            <Column TRow="WaitingBudgetAsk" Title="@ColumnGiven" Value="ask => ask.Grants.ToString()" Numeric="true"/>
+            <Column TRow="WaitingBudgetAsk" Title="@ColumnAsked" Value="ask => AskedOf(ask)"/>
+            <Column TRow="WaitingBudgetAsk">
+                <ActionButton Text="@ApproveText" OnClick="() => OnApprove.InvokeAsync(context)"/>
+                <ActionButton Text="@RefuseText" OnClick="() => OnRefuse.InvokeAsync(context)"/>
+            </Column>
+        </DataTable>
+    </ChildContent>
+</Panel>

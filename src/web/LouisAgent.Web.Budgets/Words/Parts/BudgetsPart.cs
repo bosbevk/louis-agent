@@ -112,5 +112,29 @@ public enum BudgetsPart
     CardNone,
 
     /// <summary>The card's line when the list couldn't be read.</summary>
-    CardNotRead
+    CardNotRead,
+
+    /// <summary>The heading over the chats' asks to go on past an ask budget (F7.3).</summary>
+    AsksTitle,
+
+    /// <summary>The asks' column naming the chat.</summary>
+    ColumnChat,
+
+    /// <summary>The asks' column naming the budget the chat stopped at.</summary>
+    ColumnBudget,
+
+    /// <summary>The asks' column with how many more limits the chat was already given.</summary>
+    ColumnGiven,
+
+    /// <summary>The asks' column with when the chat asked.</summary>
+    ColumnAsked,
+
+    /// <summary>The button that lets the chat go on.</summary>
+    Approve,
+
+    /// <summary>The button that keeps the chat at its limit.</summary>
+    Refuse,
+
+    /// <summary>The card's figure naming the asks that wait.</summary>
+    AsksWaiting
 }
