@@ -124,7 +124,7 @@ internal sealed class SessionHandlers(AgentHostContext host)
         AgentSession session;
         try
         {
-            session = await sessions.CreateAsync(asked, admitted);
+            session = await sessions.CreateAsync(asked, admitted, door.VisitorKeyOf(context));
         }
         catch (Exception ex) when (ex is ToolsetException or RoleException or SessionLlmException)
         {
