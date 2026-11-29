@@ -13,7 +13,7 @@
 | Kind | Done | Open in the TODO |
 |---|---|---|
 | Features (`F`) | 174 | 75 |
-| Fixes (`FX`) | 251 | 5 |
+| Fixes (`FX`) | 252 | 5 |
 | Cleanups (`CL`) | 49 | 25 |
 
 A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per item.
@@ -307,10 +307,11 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (251 done)
+## Fixes (252 done)
 
 | Id | When | What |
 |---|---|---|
+| FX264 | 2026-11-29 | A field's box has the corner its theme draws (`--web-field-radius`, a pill in glass), so the ring round a field in use follows the drawing and no corner sticks out |
 | FX263 | 2026-11-29 | A choice field's open list is the theme's where the browser can hand it over (`appearance: base-select`): a float on the menu's colour, the chosen item tinted and ticked; a field that can't be changed looks it |
 | FX262 | 2026-11-29 | A kept budget's form says who it is for and what it covers in words, with how to change them, in place of two dropdowns that did nothing |
 | FX261 | 2026-11-29 | A day with no requests spent $0, not unknown, on the admin's Budgets page: the budgets' sum says 0 for none and unknown only for requests nobody priced |

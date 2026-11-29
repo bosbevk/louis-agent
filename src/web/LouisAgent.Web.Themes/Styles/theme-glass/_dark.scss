@@ -90,6 +90,8 @@
     --web-block-radius: 10px;
     --web-window-radius: 18px;
     --web-pill-radius: 999px;
+    // A field is drawn as a pill, so its box is one, and the ring round it in use follows the drawing (FX264).
+    --web-field-radius: var(--web-pill-radius);
     // Under the pointer it lifts, and its light is in the hover drawing: no edge, and the shadow it always throws.
     --web-pane-hover-lift: -3px;
     --web-pane-hover-edge: 0 0 transparent;

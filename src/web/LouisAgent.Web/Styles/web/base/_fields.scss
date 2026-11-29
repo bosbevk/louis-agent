@@ -10,8 +10,10 @@
     min-width: 0;
 }
 .field-label { @include field.label; }
+/* The box has the corner its theme draws a field with (FX264), so the ring round it in use follows the drawing. */
 .field-box {
     @include field.box;
+    border-radius: var(--web-field-radius);
     width: 100%;
     font-family: inherit;
     line-height: 1.45;
@@ -22,7 +24,9 @@
     @include surface.edged(var(--bs-primary));
     @include surface.ring(rgba(var(--bs-primary-rgb), .18), 3px);
 }
+/* A box of several lines keeps the small corner: a pill's round ends would cut into its first line. */
 textarea.field-box {
+    border-radius: var(--bs-border-radius);
     min-height: 5.4em;
     resize: vertical;
 }

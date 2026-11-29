@@ -1298,6 +1298,19 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX264 · A box and its drawing must be one shape
+
+On the glass theme a field in use showed four small corners sticking out past its round ends. Glass draws a field
+as a pill, laid on the box as a picture, while the box itself kept the framework's small corner. At rest nobody
+could tell, since the box paints nothing of its own. In focus the box gets a ring, a shadow that follows the box,
+so the ring was a rounded rectangle round a pill. Every field did it, and it had since the theme got its
+drawings. Louis picked giving the box the theme's corner over switching the ring off in glass and over redrawing
+glass's fields as rounded boxes: a new name, `--web-field-radius`, that glass sets to the pill and flat and retro
+leave at the small corner, read by the box. A box of several lines keeps the small corner, since a pill's ends
+would cut into its first line. The lesson is that a picture laid over an element hides the element's shape only
+until something follows that shape: a ring, a shadow, a clip. Give the element the shape its drawing has. Skill
+18 (testing and shipping: a state is looked at too, not only the page at rest).
+
 ## FX263 · Keep the browser's control, and take only its look
 
 A dropdown's open list on the glass theme was a grey box with a blue highlight, since a select's list is the
