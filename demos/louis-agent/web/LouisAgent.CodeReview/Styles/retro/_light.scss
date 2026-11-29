@@ -180,6 +180,7 @@
     // A step's number: the main button at rest, as a circle, as it has always been drawn (F169.2).
     --web-step-fill: var(--web-art-press-rest) center / 100% 100% no-repeat, var(--web-press-fill);
     --web-step-ink: var(--web-press-ink);
+    --web-tag-ink: currentColor;                          // a plain tag's words: those of what holds it
     --web-step-edge: 0 solid transparent;
     --web-step-shadow: var(--web-press-shadow);
     --web-step-radius: 50%;

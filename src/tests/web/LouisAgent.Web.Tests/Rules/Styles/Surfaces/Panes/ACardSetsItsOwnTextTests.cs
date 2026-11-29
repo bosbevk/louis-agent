@@ -30,7 +30,8 @@ public class ACardSetsItsOwnTextTests
         ["--bs-border-color"] = "--web-pane-line",
         ["--bs-success-text-emphasis"] = "--web-pane-done-text",
         ["--web-ok"] = "--web-pane-ok",
-        ["--bs-warning"] = "--web-pane-warning"
+        ["--bs-warning"] = "--web-pane-warning",
+        ["--web-tag-ink"] = "--web-pane-tag-ink"
     };
 
     /// <summary>A sheet from the repo's root, every run of spaces and line ends as one space.</summary>

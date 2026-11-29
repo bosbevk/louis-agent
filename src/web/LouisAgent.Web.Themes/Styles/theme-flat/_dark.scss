@@ -183,6 +183,7 @@
     // pick A of finding 12b: flat's only ball is the mark).
     --web-step-fill: var(--web-pane-fill);
     --web-step-ink: var(--bs-emphasis-color);
+    --web-tag-ink: currentColor;                          // a plain tag's words: those of what holds it
     --web-step-edge: 1px solid var(--bs-border-color);
     --web-step-shadow: none;
     --web-step-radius: var(--web-small-radius);

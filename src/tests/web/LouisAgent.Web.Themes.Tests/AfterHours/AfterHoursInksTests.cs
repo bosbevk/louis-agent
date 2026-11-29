@@ -43,11 +43,13 @@ public class AfterHoursInksTests
         "--web-inset-fill", "--web-bar-fill", "--web-chip-fill", "--web-veil-fill", "--web-frost-fill", Code
     ];
 
-    /// <summary>The words a card writes in, each the theme's name for a card, what is done among them.</summary>
+    /// <summary>
+    /// The words a card writes in, each the theme's name for a card, what is done and a plain tag's among them.
+    /// </summary>
     private static readonly string[] CardInks =
     [
         "--web-pane-ink", "--web-pane-bright", "--web-pane-text", "--web-pane-soft-text", "--web-pane-quiet-text",
-        "--web-pane-faint-text", "--web-pane-link", "--web-pane-done-text"
+        "--web-pane-faint-text", "--web-pane-link", "--web-pane-done-text", "--web-pane-tag-ink"
     ];
 
     /// <summary>

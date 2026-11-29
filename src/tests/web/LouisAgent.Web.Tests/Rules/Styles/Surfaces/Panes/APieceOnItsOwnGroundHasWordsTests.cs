@@ -25,6 +25,19 @@ public class APieceOnItsOwnGroundHasWordsTests
         Assert.That(rule, Does.Contain(BodysWords));
     }
 
+    /// <summary>
+    /// A plain tag writes in the theme's words for a tag (Louis's pick "C, a theme name for a tag's words"), which a
+    /// card sets again as it does its other words.
+    /// </summary>
+    [Test]
+    public void APlainTag_WritesInTheCardsWordsForATag()
+    {
+        string tag = ACardSetsItsOwnTextTests.Sheet("src/web/LouisAgent.Web/Controls/Labels/Tag.razor.scss");
+        string rule = ACardSetsItsOwnTextTests.Mixin(tag, ".tag {");
+
+        Assert.That(rule, Does.Contain("color: var(--web-tag-ink);"));
+    }
+
     /// <summary>The booking slip writes in the body's words on its ground.</summary>
     [Test]
     public void TheBookingSlip_WritesInTheBodysWords()

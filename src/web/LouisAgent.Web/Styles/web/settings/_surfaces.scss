@@ -51,6 +51,8 @@
    use follows the drawing. Today it is the small corner a box always had.
    A step's number (F169.2) has a fill, an ink, an edge, a shadow, a corner and a face. Today it is the main button at
    rest, drawn as a circle, the number in the sans face: a theme may make it a label instead.
+   A plain tag has an ink (F185.1), the words on its chip. Today it is the words of what holds the tag, and a pane
+   sets it again from a name of its own, as it does its other words.
    The art is a drawing a theme may lay on a piece (F151.4), one name for each part and state, named for the
    drawing: a pane, the main button and the second, a field, a switch, the focus ring, a slider, a well, a tag, the
    live label, a switch's group, the header, the cut stone on a picked piece, and the mark three ways: as it
@@ -94,6 +96,7 @@
     --web-pane-done-text: var(--bs-success-text-emphasis);
     --web-pane-ok: var(--web-ok);
     --web-pane-warning: var(--bs-warning);
+    --web-pane-tag-ink: var(--web-tag-ink);
     --web-pane-page-fill: var(--bs-body-bg);
     --web-pane-panel-fill: var(--bs-secondary-bg);
     --web-pane-menu-fill: var(--bs-tertiary-bg);
@@ -162,6 +165,7 @@
     --web-code-word-edge: 0 solid transparent;
     --web-step-fill: var(--web-art-press-rest) center / 100% 100% no-repeat, var(--web-press-fill);
     --web-step-ink: var(--web-press-ink);
+    --web-tag-ink: currentColor;
     --web-step-edge: 0 solid transparent;
     --web-step-shadow: var(--web-press-shadow);
     --web-step-radius: 50%;

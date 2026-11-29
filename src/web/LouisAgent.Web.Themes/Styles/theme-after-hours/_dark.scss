@@ -211,6 +211,9 @@
     // hairline, the number in the code face.
     --web-step-fill: var(--web-pane-fill);
     --web-step-ink: #110a40;
+    // A plain tag's words: those of what holds it on the page, and a card's soft dark words on its lit chip.
+    --web-tag-ink: currentColor;
+    --web-pane-tag-ink: #3d3670;
     --web-step-edge: 1px solid var(--bs-border-color);
     --web-step-shadow: none;
     --web-step-radius: var(--web-small-radius);
