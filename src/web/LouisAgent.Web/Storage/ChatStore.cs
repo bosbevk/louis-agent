@@ -9,7 +9,9 @@ public sealed class ChatStore(IJSRuntime js, ChatSettings settings, string? chat
 {
     private const string DefaultChatsKey = "louis-agent.chats";
 
-    /// <summary>Where the chats are kept; a widget's store keeps its own list apart from the chat page's (F109.3).</summary>
+    /// <summary>
+    /// Where the chats are kept; a widget's store keeps its own list apart from the chat page's (F109.3).
+    /// </summary>
     private readonly string _chatsKey = chatsKey ?? DefaultChatsKey;
 
     private const string ApiKeyKey = "louis-agent.apiKey";
@@ -22,16 +24,32 @@ public sealed class ChatStore(IJSRuntime js, ChatSettings settings, string? chat
 
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
+    /// <summary>The read of the browser that is going, or the last one; none before the first.</summary>
+    private Task? _reading;
+
     public List<Chat> Chats { get; private set; } = [];
+
+    /// <summary>Whether the chats and the keys have been read, so they can be used.</summary>
     public bool Loaded { get; private set; }
 
     /// <summary>The saved API key, for the settings field.</summary>
     public string? ApiKeyDraft => settings.ApiKey;
 
-    /// <summary>Reads the chats and the keys this browser saved.</summary>
-    public async Task LoadAsync()
+    /// <summary>
+    /// Reads the chats and the keys this browser saved. Whoever asks while a read is going waits for that one, so a
+    /// page's parts that all start at once share one read and none goes on without the keys (FX266).
+    /// </summary>
+    public Task LoadAsync()
     {
-        Loaded = true;
+        if (_reading is { IsCompleted: false }) return _reading;
+
+        _reading = ReadBrowserAsync();
+        return _reading;
+    }
+
+    /// <summary>One read of the browser's storage; the store is loaded only once it is through.</summary>
+    private async Task ReadBrowserAsync()
+    {
         settings.ApiKey = await js.InvokeAsync<string?>("localStorage.getItem", ApiKeyKey);
         settings.AdminKey = await js.InvokeAsync<string?>("localStorage.getItem", AdminKeyKey);
         string? json = await js.InvokeAsync<string?>("localStorage.getItem", _chatsKey);
@@ -43,6 +61,8 @@ public sealed class ChatStore(IJSRuntime js, ChatSettings settings, string? chat
         {
             Chats = [];
         }
+
+        Loaded = true;
     }
 
     /// <summary>The saved chat with this session, if there is one.</summary>

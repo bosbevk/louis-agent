@@ -51,7 +51,10 @@ internal static class OverviewReader
         var tools = turns.SelectMany(turn => turn.Tools.Select(tool => (Tool: tool, turn.Session))).Distinct()
             .GroupBy(used => used.Tool).Select(used => new OverviewBar(used.Key, used.Count()));
         var spent = ledger.Where(record => record.Session is { } session && sessions.Contains(session));
-        return new OverviewPeriod(sessions.Count, CostOf(spent, display), Sorted(tools));
+        // A period with no talks cost nothing. One with talks the ledger holds nothing of was not measured, and the
+        // total says unknown for that, so only this reader, which counts the talks, can tell the two apart (FX267).
+        decimal? cost = sessions.Count == 0 ? 0m : CostOf(spent, display);
+        return new OverviewPeriod(sessions.Count, cost, Sorted(tools));
     }
 
     /// <summary>The talks counted by a name each has, those with none left out, the most first.</summary>

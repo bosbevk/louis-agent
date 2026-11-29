@@ -36,13 +36,15 @@ public static class BudgetsWords
         BudgetsPart.Remove => "Remove",
         BudgetsPart.NewBudget => "New budget",
         BudgetsPart.ChangeBudget => "Change the budget",
+        BudgetsPart.KeptHowToChange =>
+            "To change who it is for or what it covers, add a new budget and remove this one.",
         BudgetsPart.LimitLabel => "Limit, in US dollars",
         BudgetsPart.WarnLabel => "Warn at, in percent, such as 50, 80",
         BudgetsPart.Save => "Save",
         BudgetsPart.Cancel => "Cancel",
         BudgetsPart.NotANumber => "The limit and each warning are numbers.",
         BudgetsPart.CardNone => "No budgets yet.",
-        BudgetsPart.CardNotRead => "Not read: the admin key, or the API.",
+        BudgetsPart.CardNotRead => "Not read. Check the admin key, or the API.",
         _ => throw new ArgumentOutOfRangeException(nameof(part), part, null)
     });
 
@@ -58,14 +60,14 @@ public static class BudgetsWords
     /// <summary>What a budget covers, as the page says it.</summary>
     public static readonly PartWords<BudgetScope, string> Scope =
         PartWords<BudgetScope, string>.Of(scope => scope switch
-    {
-        BudgetScope.Session => "each chat",
-        BudgetScope.Task => "each task",
-        BudgetScope.Run => "each run",
-        BudgetScope.Day => "a day",
-        BudgetScope.Month => "a month",
-        _ => throw new ArgumentOutOfRangeException(nameof(scope), scope, null)
-    });
+        {
+            BudgetScope.Session => "each chat",
+            BudgetScope.Task => "each task",
+            BudgetScope.Run => "each run",
+            BudgetScope.Day => "a day",
+            BudgetScope.Month => "a month",
+            _ => throw new ArgumentOutOfRangeException(nameof(scope), scope, null)
+        });
 
     /// <summary>What a budget does at its limit, as the page says it.</summary>
     public static readonly PartWords<BudgetAction, string> Action =

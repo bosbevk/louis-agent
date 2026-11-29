@@ -95,9 +95,13 @@ public class BudgetsPageTests
         Assert.That(before, Does.Contain("more than $0"));
     }
 
-    /// <summary>A kept budget's address opens its form with what it is, its who and what fixed.</summary>
+    /// <summary>
+    /// A kept budget's address opens its form with what it is. Its who and what are its id, so they are said in
+    /// words over the fields, with how to change them, and are no fields at all (FX262: they were dropdowns that
+    /// did nothing).
+    /// </summary>
     [Test]
-    public void AKeptBudgetsAddress_OpensItsForm()
+    public void AKeptBudgetsAddress_OpensItsForm_ItsWhoAndWhatInWords()
     {
         using var ctx = new BunitContext();
         var page = Render(ctx, new BudgetsApiStub(Use, VisitorDay), VisitorDay.Id);
@@ -105,7 +109,43 @@ public class BudgetsPageTests
         Assert.Multiple(() =>
         {
             Assert.That(Box(page, "Warn at, in percent, such as 50, 80").GetAttribute("value"), Is.EqualTo("80"));
-            Assert.That(Box(page, "For").HasAttribute("disabled"), Is.True);
+            Assert.That(page.Find(".field-group-title").TextContent, Is.EqualTo("each visitor, a day"));
+            Assert.That(page.Markup, Does.Contain("add a new budget and remove this one"));
+            Assert.That(page.FindAll("label.field .field-label").Select(label => label.TextContent),
+                Is.EqualTo(new[] { "Limit, in US dollars", "Warn at, in percent, such as 50, 80", "At the limit" }));
+        });
+    }
+
+    /// <summary>A kept budget changed and saved keeps its who and what, so it is saved under its own id.</summary>
+    [Test]
+    public void AKeptBudget_ChangedAndSaved_KeepsItsWhoAndWhat()
+    {
+        using var ctx = new BunitContext();
+        var api = new BudgetsApiStub(Use, VisitorDay);
+        var page = Render(ctx, api, VisitorDay.Id);
+
+        Box(page, "Limit, in US dollars").Change("2");
+        Save(page);
+
+        page.WaitForAssertion(() => Assert.That(api.Kept.Select(budget => budget.LimitUsd),
+            Is.EqualTo(new[] { 2m })));
+        Assert.That(api.Kept.Select(budget => (budget.Id, budget.For, budget.Scope)),
+            Is.EqualTo(new[] { (VisitorDay.Id, BudgetFor.EachVisitor, BudgetScope.Day) }));
+    }
+
+    /// <summary>A new budget's form asks who it is for and what it covers, and says nothing of changing them.</summary>
+    [Test]
+    public void ANewBudgetsForm_AsksWhoAndWhat()
+    {
+        using var ctx = new BunitContext();
+        var page = Render(ctx, new BudgetsApiStub(Use), BudgetAddress.New);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(Box(page, "For").HasAttribute("disabled"), Is.False);
+            Assert.That(Box(page, "Covers").HasAttribute("disabled"), Is.False);
+            Assert.That(page.FindAll(".field-group-title"), Is.Empty);
+            Assert.That(page.Markup, Does.Not.Contain("remove this one"));
         });
     }
 

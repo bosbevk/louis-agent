@@ -114,4 +114,36 @@ public class OverviewReaderTests
 
         Assert.That(latest.Select(talk => talk.FromTheAdmin), Is.EqualTo(new[] { false, true }));
     }
+
+    /// <summary>
+    /// A day with no talks cost nothing, while the month still counts the talk before it (FX267: the admin's home
+    /// said "0 talks today, unknown cost").
+    /// </summary>
+    [Test]
+    public void ADayWithNoTalks_CostNothing_NotUnknown()
+    {
+        TurnLogRecord[] turns = [Turn(Earlier, "earlier", 1, "louis-agent-guide", "/", "selling")];
+        UsageRecord[] ledger = [Request(Earlier, "earlier", 0.01m)];
+
+        var reply = OverviewReader.Of(Day, turns, ledger, Rand);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That((reply.Today.Talks, reply.Today.Cost), Is.EqualTo((0, (decimal?)0m)));
+            Assert.That((reply.Month.Talks, reply.Month.Cost), Is.EqualTo((1, (decimal?)0.17m)));
+        });
+    }
+
+    /// <summary>
+    /// A day with talks the ledger holds nothing of was not measured: its cost stays unknown, never 0 (ADR 0007).
+    /// </summary>
+    [Test]
+    public void ADayWithTalksNothingMeasured_StaysUnknown()
+    {
+        TurnLogRecord[] turns = [Turn(Evening, "unmeasured", 1, "louis-agent-guide", "/", "selling")];
+
+        var reply = OverviewReader.Of(Day, turns, [], Rand);
+
+        Assert.That((reply.Today.Talks, reply.Today.Cost), Is.EqualTo((1, (decimal?)null)));
+    }
 }

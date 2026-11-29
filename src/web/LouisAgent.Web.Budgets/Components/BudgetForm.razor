@@ -1,16 +1,23 @@
-@* A budget's form (F7.1): who it is for and what it covers, fixed once kept, its limit in US dollars, the percents it
-   warns at and what it does at the limit. What is wrong is said before anything is sent, and the API's own reason
-   after. *@
+@* A budget's form (F7.1): who it is for and what it covers, asked of a new one and said in words over a kept one's
+   fields, with how to change them, its limit in US dollars, the percents it warns at and what it does at the
+   limit. What is wrong is said before anything is sent, and the API's own reason after. *@
 <Panel>
     <Title>@Heading</Title>
     <ChildContent>
-        <FieldGroup>
-            <ChoiceField TValue="BudgetFor" Label="@ColumnFor" @bind-Value="Draft.For" Words="who => BudgetsWords.For[who]" Disabled="@Kept"/>
-            <ChoiceField TValue="BudgetScope" Label="@ColumnCovers" @bind-Value="Draft.Scope" Words="scope => BudgetsWords.Scope[scope]" Disabled="@Kept"/>
+        <FieldGroup Title="@Whose">
+            @if (!Kept)
+            {
+                <ChoiceField TValue="BudgetFor" Label="@ColumnFor" @bind-Value="Draft.For" Words="who => BudgetsWords.For[who]"/>
+                <ChoiceField TValue="BudgetScope" Label="@ColumnCovers" @bind-Value="Draft.Scope" Words="scope => BudgetsWords.Scope[scope]"/>
+            }
             <NumberField Label="@LimitLabel" @bind-Value="Draft.LimitUsd" Step="0.01" Min="0"/>
             <TextField Label="@WarnLabel" @bind-Value="Draft.WarnAt"/>
             <ChoiceField TValue="BudgetAction" Label="@ColumnThen" @bind-Value="Draft.Action" Words="action => BudgetsWords.Action[action]"/>
         </FieldGroup>
+        @if (Kept)
+        {
+            <NoteLine Text="@HowToChange"/>
+        }
         @if (Wrong is { } wrong)
         {
             <NoteLine Text="@wrong"/>

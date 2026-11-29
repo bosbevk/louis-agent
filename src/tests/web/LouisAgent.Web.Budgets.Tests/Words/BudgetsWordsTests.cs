@@ -26,4 +26,17 @@ public class BudgetsWordsTests
             Assert.That(Enum.GetValues<BudgetProblem>().Select(problem => BudgetsWords.Problem[problem]),
                 Has.None.Empty);
         });
+
+    /// <summary>
+    /// No words of the page hold a colon or a semicolon: two clauses are two sentences (FX265: the card said "Not
+    /// read: the admin key, or the API.").
+    /// </summary>
+    [Test]
+    public void NoWords_HoldAColonOrASemicolon()
+    {
+        var words = Enum.GetValues<BudgetsPart>().Select(part => BudgetsWords.Words[part])
+            .Concat(Enum.GetValues<BudgetProblem>().Select(problem => BudgetsWords.Problem[problem]));
+
+        Assert.That(words.Where(text => text.Contains(':') || text.Contains(';')), Is.Empty);
+    }
 }

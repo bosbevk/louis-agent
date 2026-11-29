@@ -943,7 +943,9 @@ word of code in running words, has a fill, an ink and an edge, the brand's pale 
 and no line until a theme says otherwise. Beside a pane's corner stand four more corners, by what wears them: small
 (6), such as a menu's row or a code word; a block (10), such as a listing of code; a window (18), such as the search
 window or the agent's panel; and a pill (999), round at its ends, such as a doc link or a listing's Ask and Copy. A
-step's number has its six names, the main button at rest drawn as a circle until a theme says otherwise. The line
+field's box has a corner of its own, `--web-field-radius`, the small corner a box always had until a theme says
+otherwise: a theme that draws a field as a pill sets the pill, so the ring round a field in use follows its
+drawing, and a box of several lines keeps the small corner whatever the theme. A step's number has its six names, the main button at rest drawn as a circle until a theme says otherwise. The line
 that says the agent is working has its light, the strongest ink until a theme says otherwise. Last come
 the drawings a theme may lay on a piece, one name for each part and state, such as `--web-art-pane-rest` and
 `--web-art-press-hover`, which a theme sets to a drawing's address; the framework draws none, so each is `none`.
@@ -1118,7 +1120,11 @@ quiet line of help under it, in the theme's field look from `web/base/fields`: `
 whose kind (`TextKind`) tells the browser it holds an email, a password, a one-time code or a search, and which
 hands back what is typed as it is typed; `NumberField`, `ChoiceField` (a choice among an enum's members, each in the
 words it is given) and `CheckField`, whose boxes are Blazor's own `InputNumber`, `InputSelect` and `InputCheckbox`,
-so reading what was typed is Microsoft's. `DataTable` (`Controls/Tables/`) draws rows in the admin's table look, its
+so reading what was typed is Microsoft's. A choice field's open list is the theme's where the browser can hand it
+over: the select stays the browser's own, with its keys, and `web/base/fields` asks for `appearance: base-select` on
+the select and its list together, inside an `@supports`, then draws the list as a float on the menu's colour with the
+chosen item tinted and ticked. A browser that can't hand it over keeps its own list. A field that can't be changed
+shows quiet words and a pointer that says no. `DataTable` (`Controls/Tables/`) draws rows in the admin's table look, its
 columns declaring themselves inside it as `Column`s, each a text or other controls, and a quiet line when there are
 no rows. `Figures` and `Figure` stand values over their names; `QuietLine` says something softly; `Panel` (`Controls/Cards/`)
 is the theme's pane with label words over its heading, the one panel every page uses; `PageTop` is a page's title,

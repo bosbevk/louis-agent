@@ -67,6 +67,12 @@ public sealed class RunWork(
     /// A run's work, kept as it goes: as stopped when a person stopped it, as could not finish when something failed,
     /// and left as it was when the host shut down, so it then reads as cut off.
     /// </summary>
+    /// <remarks>
+    /// What ended the work is read from the signals, not from the kind of error (FX259). A stop or a shutdown doesn't
+    /// always arrive as a cancellation: the answer's stream can break first, with an <see cref="IOException"/>, and
+    /// which comes first is a race. So one catch per cause, the person's stop first, then the shutdown, then a real
+    /// failure, each asking its signal (ADR 0051).
+    /// </remarks>
     private async Task KeepAsync(EvalRun started, RunSignals signals,
         Func<Func<EvalRun, Task>, CancellationToken, Task> work)
     {
@@ -82,9 +88,10 @@ public sealed class RunWork(
                 return Task.CompletedTask;
             }, signals.Playing);
         }
-        catch (OperationCanceledException) when (signals.Stopped.IsCancellationRequested)
+        catch (Exception) when (signals.Stopped.IsCancellationRequested)
         {
-            // A person's stop is no failure: the run is kept as stopped with what was graded before it.
+            // A person's stop is no failure, whatever the work died of: the run is kept as stopped with what was
+            // graded before it.
             var stoppedByAPerson = last with
             {
                 Status = RunStatus.Stopped,
@@ -92,6 +99,12 @@ public sealed class RunWork(
                 StoppedBecause = MessageText.Format(EvalsApiMessage.StoppedByAPerson)
             };
             store.Save(stoppedByAPerson);
+        }
+        catch (Exception cut) when (cut is not OperationCanceledException && signals.Playing.IsCancellationRequested)
+        {
+            // The host is shutting down and the call died of it before the cancellation got there. Nothing is
+            // written, so the run reads as cut off, and the desk is handed the cancellation it would have had.
+            throw new OperationCanceledException(null, cut, signals.Playing);
         }
         catch (Exception failed) when (failed is not OperationCanceledException)
         {

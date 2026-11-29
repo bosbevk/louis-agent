@@ -1298,6 +1298,103 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX267 · Who knows that nothing happened must be the one to say so
+
+The admin's home said "0 talks today, unknown cost", the mistake FX261 had fixed for the Budgets page alone. The
+first plan was to fix it once, in the engine's own total, so every host would say 0 for an empty list. Reading the
+callers before changing it showed why that was wrong. An empty list of requests means two different things. For
+the budgets, which read the ledger itself, it means nothing was asked. For the overview it can also mean talks
+happened and nothing was measured, and that is unknown, never 0 (ADR 0007). The total can't tell which, since it
+is handed only the list. And "empty is unknown" was no accident: three copies of the sum, the engine's, the web's
+and the evals', each hold it in a test, and one test exists only to keep them the same. So the engine stays as it
+is, and the overview's reader, which counts the talks, says 0 for a period with none and leaves a period with
+unmeasured talks unknown. SQL has the same wart and the same cure: `SUM` of no rows is NULL, and the query that
+knows better writes `COALESCE`. The lesson is that a shared sum should give the cautious answer, and the caller
+with the missing fact adds it. Skill 18 (testing and shipping: read every caller before changing what a shared
+function means).
+
+## FX259 · Ask the signal why the work ended, not the error
+
+A test failed once in the checks of a pull request that touched only docs, and passed five times out of five on
+the PC. It holds that an eval run cut by its host's shutdown is left in its file as it was. The run's file said
+could not finish, with an empty reason. The check's own log had the proof: the run's read of the agent's answer
+had failed with an `IOException`, "The client aborted the request", not with a cancellation. The work knew a
+shutdown only by `OperationCanceledException`, so it kept this as a failure and wrote the error's empty message as
+the reason. When a host stops, the cancellation and the broken stream race, and either can reach the run first,
+so the test was right most of the time. FX251 had met the same shutdown and fixed a later write, not this. The fix
+reads the cause from the two signals the work is handed: any error while a person's stop is set is a stop, any
+error while only the shutdown is set is the shutdown, and only an error with neither is a failure. A test now
+breaks the stream itself, as the shutdown did, so the rare order happens every time, and it showed that a
+person's stop could be misread the same way. The lesson is that a cancelled operation may fail in any way it
+likes, and the token, not the exception, says whether it was cancelled. Microsoft's guidance on cancellation says
+to check the token for this reason. Skill 18 (testing and shipping: a flaky test is a real bug seen rarely, and
+its log is evidence).
+
+## FX266 · "Started" is not "done", and a flag that says done must wait for it
+
+The admin's home asked for its key though the key was saved. Two of its four cards read fine and two were refused,
+with one key, on one page load. Every page and card does the same thing before it asks the API: is the store
+loaded, and if not, load it. The store set its flag at the top of the load, before the browser had answered. In
+a browser that answer takes a moment, so the first card waited for the keys and every card after it saw "loaded",
+skipped the wait and asked the API with no key at all. The refusal put the key box up, saving a key reloaded the
+page, and the race ran again. It was found by reading which cards failed, not which key: the same key can't be
+right for two and wrong for two. Now the store keeps the read that is going and hands the same one to whoever
+asks meanwhile, and says loaded only when it is through, so twenty call sites are right without one of them
+changing. The pattern has a name, single flight: many callers, one piece of work, one result. Skill 18 (testing
+and shipping: the test's browser answered at once, so the test never met the race the real one always has).
+
+## FX265 · A rule about words needs a test that reads the words
+
+"Not read: the admin key, or the API." stood on five admin cards, and four admin pages and a pack's panel opened
+with a colon in their first line, though page words take no colon and no semicolon: two clauses are two
+sentences. The rule was held only by three page tests of the site, each looking for a semicolon in its own page,
+so every other page was held by whoever remembered. One had been copied four times with its colon. Each was
+reworded as two sentences, and a test now reads the fixed words any markup hands a control, a `Text`, a `Lead`, a
+`Title`, a `Label`, a `Hint` or a `Summary`, across the framework, the sites, the packs and the demos, and
+refuses either mark. The budgets' own words, which live in a dictionary, got the same check there. It does not
+reach words worked out in code elsewhere, which is said in the test. The lesson is that a rule held in a few
+places is a rule for those places. Skill 18 (testing and shipping: a rule of the whole repo gets a test that reads
+the whole repo).
+
+## FX264 · A box and its drawing must be one shape
+
+On the glass theme a field in use showed four small corners sticking out past its round ends. Glass draws a field
+as a pill, laid on the box as a picture, while the box itself kept the framework's small corner. At rest nobody
+could tell, since the box paints nothing of its own. In focus the box gets a ring, a shadow that follows the box,
+so the ring was a rounded rectangle round a pill. Every field did it, and it had since the theme got its
+drawings. Louis picked giving the box the theme's corner over switching the ring off in glass and over redrawing
+glass's fields as rounded boxes: a new name, `--web-field-radius`, that glass sets to the pill and flat and retro
+leave at the small corner, read by the box. A box of several lines keeps the small corner, since a pill's ends
+would cut into its first line. The lesson is that a picture laid over an element hides the element's shape only
+until something follows that shape: a ring, a shadow, a clip. Give the element the shape its drawing has. Skill
+18 (testing and shipping: a state is looked at too, not only the page at rest).
+
+## FX263 · Keep the browser's control, and take only its look
+
+A dropdown's open list on the glass theme was a grey box with a blue highlight, since a select's list is the
+browser's own and no rule of the theme's reached it. Three ways were on the card: the new customizable select, the
+framework's own menu in its place, and a listbox built by hand to W3C's pattern. Louis picked the first. The select
+stays a select, so its keys, its typing a letter to jump and its place in a form stay the browser's, and two lines
+of CSS, `appearance: base-select` on the select and on its `::picker(select)`, hand the list over to be drawn: a
+float of the surface tool on the menu's colour, the chosen item tinted and ticked. It is not Baseline, so every
+rule sits inside an `@supports` and a browser without it keeps its own list, which is today's look and no worse.
+Replacing a native control to change its look means rebuilding its behaviour too, and the hand-built ones lose
+something each time. The lesson is to ask first whether the platform now lets the look be changed alone. It was
+seen in Chrome 157, in glass light and dark and flat dark, with the arrow keys still moving the choice. Skill 18
+(testing and shipping: a look is checked by looking, in each theme).
+
+## FX262 · What can't be changed is said, not shown as a control
+
+The form that changes a budget drew "For" and "Covers" as two dropdowns that did nothing. They were disabled on
+purpose, since a budget's id is made from who it is for and what it covers, but they looked exactly like the
+dropdown beside them that works, and nothing said why. A control that doesn't respond reads as broken, and it was
+reported as broken. Louis picked "Show as words" over making them changeable and over a greyed look: the kept
+form now says "each visitor, a day" over its fields, as the group's heading, and one quiet line says how to change
+them, by adding a new budget and removing this one. The sources agree: a disabled control leaves the tab order, so
+a keyboard can't reach it, and it rarely explains itself (Adrian Roselli, "Don't Disable Form Controls"; Staffbase's
+pattern on disabling elements). The lesson is that a fixed value is content, and content is written. Skill 18
+(testing and shipping: a person's "it's broken" is a finding even when every test passes).
+
 ## FX261 · Nothing asked is a known nothing
 
 Just after midnight the admin's Budgets page said "unknown" for today's spending, by everyone, by the visitors and
