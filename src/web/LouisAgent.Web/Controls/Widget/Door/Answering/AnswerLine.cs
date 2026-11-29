@@ -5,7 +5,8 @@ namespace LouisAgent.Web.Controls.Widget.Door.Answering;
 /// guide's page moves, and only it. The first widget answers, as a lone one always has. One that takes over goes on
 /// top, and one that lets go steps to the back, so the one before it answers again. A widget that comes later waits
 /// just behind the one answering, so when that one goes, as the site's widget does on a page change, the newer one
-/// answers next.
+/// answers next. A take-over also folds the guide, and that fold is kept here, past a page change, until the guide is
+/// opened again.
 /// </summary>
 /// <remarks>
 /// Mediator (Gang of Four), on Microsoft's in-memory state container (Louis's pick "A", a small answering coordinator
@@ -30,12 +31,22 @@ internal sealed class AnswerLine
     /// <summary>A new place: the first answers, a later one waits just behind the one answering.</summary>
     public void Join(Answerer place) => Change(() => _places.Insert(Math.Max(_places.Count - 1, 0), place));
 
-    /// <summary>A place takes the answering over.</summary>
+    /// <summary>
+    /// Whether the guide stands folded (F185.2): one widget took the answering over, so the others fold to a button,
+    /// and they stay folded after it lets go, until one of them is opened.
+    /// </summary>
+    public bool Folded { get; private set; }
+
+    /// <summary>A place takes the answering over, and folds the others.</summary>
     public void Take(Answerer place) => Change(() =>
     {
         _places.Remove(place);
         _places.Add(place);
+        Folded = true;
     });
+
+    /// <summary>A widget of the guide was opened, and the fold is let go.</summary>
+    public void Unfold() => Change(() => Folded = false);
 
     /// <summary>The place answering steps to the back of the line; one that only waits stays where it is.</summary>
     public void LetGo(Answerer place) => Change(() =>
@@ -49,11 +60,14 @@ internal sealed class AnswerLine
     /// <summary>A place leaves the line, and only that place.</summary>
     public void Leave(Answerer place) => Change(() => _places.Remove(place));
 
-    /// <summary>Makes a change to the line, and tells the places only when another one answers.</summary>
+    /// <summary>
+    /// Makes a change to the line, and tells the places only when another one answers or the fold comes or goes.
+    /// </summary>
     private void Change(Action change)
     {
-        var before = Answering;
+        var answering = Answering;
+        bool folded = Folded;
         change();
-        if (!ReferenceEquals(Answering, before)) Changed?.Invoke();
+        if (!ReferenceEquals(Answering, answering) || Folded != folded) Changed?.Invoke();
     }
 }

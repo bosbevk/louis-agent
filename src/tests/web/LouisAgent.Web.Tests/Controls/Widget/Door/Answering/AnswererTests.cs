@@ -196,6 +196,35 @@ public class AnswererTests
         });
     }
 
+    /// <summary>
+    /// F185.2 step 5: a widget takes over, and the guide is folded, its panel shut whatever the door opened; let go,
+    /// it stays folded; only an opening lets the fold go, and the widgets are told each time.
+    /// </summary>
+    [Test]
+    public void AWidgetTakesOver_TheGuideStaysFolded_UntilItIsOpened()
+    {
+        var door = new GuideDoor();
+        var kept = Kept();
+        var site = Widget.Joining(kept, door);
+        var inPlace = Widget.Joining(kept, door);
+        kept.Open = true;
+
+        inPlace.Place.Take();
+        var taken = (kept.Folded, kept.Open);
+        inPlace.Place.LetGo();
+        var letGo = (kept.Folded, kept.Open);
+        int redrawn = site.Redrawn;
+        kept.Open = true;
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(taken, Is.EqualTo((true, false)), "taken over");
+            Assert.That(letGo, Is.EqualTo((true, false)), "let go");
+            Assert.That((kept.Folded, kept.Open), Is.EqualTo((false, true)), "opened");
+            Assert.That(site.Redrawn, Is.EqualTo(redrawn + 1), "told the fold is let go");
+        });
+    }
+
     /// <summary>A widget that waits lets go or goes, and the one answering is not disturbed.</summary>
     [Test]
     public void AWaitingWidgetLetsGo_TheOneAnsweringIsNotDisturbed()

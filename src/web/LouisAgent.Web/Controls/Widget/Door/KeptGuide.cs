@@ -7,7 +7,8 @@ namespace LouisAgent.Web.Controls.Widget.Door;
 /// What a guide in the corner is doing, kept apart from the widget that draws it (FX135): its runner, with the chat,
 /// the session and an answer still streaming, whether its panel is open and how big, and the page its last message
 /// came from. A widget the next layout builds takes it over, so the talk carries on. Two widgets can draw it at once,
-/// the site's own and one in a place its page gives it (F185.2), and it remembers which of them answers now.
+/// the site's own and one in a place its page gives it (F185.2), and it remembers which of them answers now, and
+/// that the site's own stands folded to its button since the one in place took over.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -28,8 +29,28 @@ public sealed class KeptGuide
     /// <summary>The runner of its talk; the first widget builds it, every later one takes it over.</summary>
     public ChatRunner? Runner { get; set; }
 
-    /// <summary>Whether its panel is open.</summary>
-    public bool Open { get; set; }
+    /// <summary>Whether its panel was opened, folded or not.</summary>
+    private bool _open;
+
+    /// <summary>
+    /// Whether its panel is open: never while it stands folded (F185.2), whatever the door opened meanwhile, and
+    /// opening it lets the fold go.
+    /// </summary>
+    public bool Open
+    {
+        get => _open && !Folded;
+        set
+        {
+            _open = value;
+            if (value) _line.Unfold();
+        }
+    }
+
+    /// <summary>
+    /// Whether its widgets that fold stand as the corner's button, since one in place took the answering over; it
+    /// lasts after that one lets go, until the guide is opened again.
+    /// </summary>
+    public bool Folded => _line.Folded;
 
     /// <summary>How big its panel is.</summary>
     public ChatWindowSize Size { get; set; }

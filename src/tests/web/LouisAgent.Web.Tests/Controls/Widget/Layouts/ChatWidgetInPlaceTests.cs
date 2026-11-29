@@ -72,7 +72,7 @@ public class ChatWidgetInPlaceTests
     /// A site that keeps its guide, with a door for buttons to ask through and its addresses, whose API answers every
     /// message with the guide's ShowPage turn, and the widget's module, which hears every place shown.
     /// </summary>
-    private static BunitContext SharedContext(GuideDoor door, out StubHandler handler, out BunitJSModuleInterop module)
+    internal static BunitContext SharedContext(GuideDoor door, out StubHandler handler, out BunitJSModuleInterop module)
     {
         var ctx = new BunitContext();
         ctx.JSInterop.Mode = JSRuntimeMode.Loose;
@@ -100,7 +100,7 @@ public class ChatWidgetInPlaceTests
     }
 
     /// <summary>One widget of the guide, standing as it is told.</summary>
-    private static IRenderedComponent<ChatWidget> Guide(BunitContext ctx, WidgetLayout layout) =>
+    internal static IRenderedComponent<ChatWidget> Guide(BunitContext ctx, WidgetLayout layout) =>
         ctx.Render<ChatWidget>(parameters => parameters
             .Add(widget => widget.Identity, "guide")
             .Add(widget => widget.Layout, layout));
@@ -110,7 +110,7 @@ public class ChatWidgetInPlaceTests
         handler.Requests.Where(request => request.Url.EndsWith("/messages")).Select(request => request.Body!).ToList();
 
     /// <summary>Waits until the guide's answer is drawn in the widget and it can be asked again.</summary>
-    private static void WaitForTheAnswer(IRenderedComponent<ChatWidget> cut) =>
+    internal static void WaitForTheAnswer(IRenderedComponent<ChatWidget> cut) =>
         cut.WaitForState(() => cut.FindAll(".turn").Count > 0 && cut.FindAll("button.send").Count == 1,
             TimeSpan.FromSeconds(10));
 
@@ -233,7 +233,7 @@ public class ChatWidgetInPlaceTests
     /// Tells the widget its place came into view or scrolled away, as the module does: through the reference it was
     /// handed to watch with, by the name the module calls.
     /// </summary>
-    private static void PlaceSeen(IRenderedComponent<ChatWidget> widget, BunitJSModuleInterop module, bool inView)
+    internal static void PlaceSeen(IRenderedComponent<ChatWidget> widget, BunitJSModuleInterop module, bool inView)
     {
         object reference = Watches(module).Single().Arguments[0]!;
         object target = reference.GetType().GetProperty("Value")!.GetValue(reference)!;

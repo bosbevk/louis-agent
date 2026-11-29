@@ -6,7 +6,7 @@ namespace LouisAgent.Web.Controls.Widget.Layouts;
 /// What the chat widget adds to its own classes for its layout (F164.2): the bar its own, the corner open or not as it
 /// always was, and docked a panel in its page's place, beside the page, that slides in from the side below an
 /// extra-large screen, with a button only there to open it, and in place (F185.2) always open in its page's box, with
-/// no button at all.
+/// no button at all. While the guide in place has folded the guide, the others all stand as the corner's button.
 /// </summary>
 /// <remarks>
 /// Ask the type (ADR 0123): what a layout adds is known here once, never worked out in the widget's markup, which
@@ -19,13 +19,19 @@ namespace LouisAgent.Web.Controls.Widget.Layouts;
 public static class WidgetLook
 {
     /// <summary>
-    /// How the widget stands on the page in view: the bar folds into the corner's button on a page of slides (FX247),
-    /// so a slide has the whole screen; every other layout stands as the site placed it.
+    /// How the widget stands on the page in view. In place it always stands in its box. While the guide is folded
+    /// (F185.2) every other way is the corner's button, so a bar is never under the guide in place, the guide twice on
+    /// one screen. The bar folds into the corner's button on a page of slides too (FX247), so a slide has the whole
+    /// screen; else each stands as the site placed it.
     /// </summary>
-    public static WidgetLayout On(WidgetLayout layout, PageLayout page) => layout == WidgetLayout.Bar
-                                                                          && page == PageLayout.Slides
-        ? WidgetLayout.Corner
-        : layout;
+    /// <remarks>A switch on the shape, read like a table, the first arm that fits winning (ADR 0051).</remarks>
+    public static WidgetLayout On(WidgetLayout layout, PageLayout page, bool folded) => (layout, page, folded) switch
+    {
+        (WidgetLayout.InPlace, _, _) => WidgetLayout.InPlace,
+        (_, _, true) => WidgetLayout.Corner,
+        (WidgetLayout.Bar, PageLayout.Slides, _) => WidgetLayout.Corner,
+        _ => layout
+    };
 
     /// <summary>What the widget adds for its layout, and whether it is open.</summary>
     public static string StateOf(WidgetLayout layout, bool open) => layout switch

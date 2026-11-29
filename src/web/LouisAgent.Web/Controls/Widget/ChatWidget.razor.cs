@@ -145,8 +145,11 @@ public partial class ChatWidget : IAsyncDisposable
     /// <summary>The layout the page in view is drawn in, which a site's frame tells its corner.</summary>
     [CascadingParameter] public PageLayout Page { get; set; } = PageLayout.Flow;
 
-    /// <summary>How the widget stands on the page in view: on a page of slides the bar is the corner (FX247).</summary>
-    private WidgetLayout Standing => WidgetLook.On(Layout, Page);
+    /// <summary>
+    /// How the widget stands on the page in view: on a page of slides the bar is the corner (FX247), and so is every
+    /// way to stand while the guide in place has folded the guide (F185.2).
+    /// </summary>
+    private WidgetLayout Standing => WidgetLook.On(Layout, Page, _kept.Folded);
 
     /// <summary>What the widget adds to its own class for its layout.</summary>
     private string WidgetState => WidgetLook.StateOf(Standing, Open);
@@ -192,11 +195,12 @@ public partial class ChatWidget : IAsyncDisposable
 
     /// <summary>
     /// The panel opens and the question goes as if the visitor had typed it; with none, the panel only opens. A
-    /// minimised panel comes back, so the answer is never hidden (F127.2).
+    /// minimised panel comes back, so the answer is never hidden (F127.2). In place it is open already, and leaves the
+    /// shared panel shut, so the site's folded widget stays a button (F185.2).
     /// </summary>
     private async Task AskAsync(string? question)
     {
-        _kept.Unfold();
+        if (Folds) _kept.Unfold();
         StateHasChanged();
         if (question is null) return;
 
