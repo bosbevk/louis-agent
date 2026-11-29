@@ -40,5 +40,11 @@ public enum BudgetMessage
 
     [Description("The ask '{Id}' is stored with '{Wire}', which no ask's answer is called.")]
     [Holes(typeof(UnknownStoredAnswerHoles))]
-    UnknownStoredAnswer
+    UnknownStoredAnswer,
+
+    [Description("This chat hasn't reached a spending limit that asks, so there's nothing to go on from.")]
+    NothingToGoOnFrom,
+
+    [Description("The site's owner hasn't agreed to this chat going on.")]
+    OwnerHasNotAgreed
 }

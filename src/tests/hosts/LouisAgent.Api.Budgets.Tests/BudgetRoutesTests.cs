@@ -7,6 +7,7 @@ using LouisAgent.Api.Budgets.Check;
 using LouisAgent.Api.Budgets.Store;
 using LouisAgent.Api.Config;
 using LouisAgent.Api.Contracts.Budgets;
+using LouisAgent.Api.Contracts.Budgets.Asks;
 using LouisAgent.Api.Contracts.Budgets.Replies;
 using LouisAgent.Api.Testing;
 using LouisAgent.Core.Usage.Budgets;
@@ -208,6 +209,32 @@ public class BudgetRoutesTests
         using var day = await keyed.GetAsync($"/v1/sessions/{session}/budget");
 
         Assert.That(day.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
+    }
+
+    /// <summary>
+    /// A chat's ask routes are mapped beside its own (F7.3): a chat no ask budget stops has nothing to ask and
+    /// nothing to go on from, and a chat that is gone isn't found.
+    /// </summary>
+    [Test]
+    public async Task AChatsAskRoutes_AnswerForTheChat()
+    {
+        await using var app = Host();
+        await app.StartAsync();
+        var keyed = app.GetTestClient();
+        keyed.DefaultRequestHeaders.Add("x-api-key", ApiKey);
+        string session = await OpenAsync(keyed, identity: null);
+
+        var state = await keyed.GetFromJsonAsync<BudgetAskReply>($"/v1/sessions/{session}/budget/ask",
+            BudgetJson.Options);
+        using var goOn = await keyed.PostAsync($"/v1/sessions/{session}/budget/ask/go-on", null);
+        using var gone = await keyed.GetAsync("/v1/sessions/sess_gone/budget/ask");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(state, Is.EqualTo(new BudgetAskReply(BudgetAskState.None)));
+            Assert.That(goOn.StatusCode, Is.EqualTo(HttpStatusCode.Conflict));
+            Assert.That(gone.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
+        });
     }
 
     /// <summary>Opens a session in this identity, the door's open one unless named, and gives its id.</summary>

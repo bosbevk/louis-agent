@@ -64,7 +64,7 @@ internal sealed class BudgetCheck(
             warnings.AddRange(WarningsOf(budget, total, spent, today));
             if (stop is not null) continue;
 
-            var limit = await LimitForAsync(budget, scope, cancellationToken);
+            var limit = await LimitForAsync(budget, scope.Session, cancellationToken);
             if (!Stops(budget, spent, limit)) continue;
 
             bool asks = budget.Action == BudgetAction.Ask;
@@ -89,6 +89,28 @@ internal sealed class BudgetCheck(
     /// <summary>Each budget that warned or stopped today, with how often, for the admin's page.</summary>
     public IReadOnlyList<BudgetToday> Today() => _today.Of(DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime));
 
+    /// <summary>
+    /// The ask budget that stops this chat now, by its id and the tags it was opened with: the first by id at its
+    /// limit for the chat, as a turn's stop is picked (F7.3); none when no ask budget does.
+    /// </summary>
+    public async Task<Budget?> StoppingAskAsync(string session, UsageTags tags, CancellationToken cancellationToken)
+    {
+        if (spending is null) return null;
+
+        var today = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
+        foreach (var budget in await AskBudgetsAsync())
+        {
+            if (BudgetTotal.For(budget, session, tags, today) is not { } total) continue;
+            if (spending.Spent(total) >= await LimitForAsync(budget, session, cancellationToken)) return budget;
+        }
+
+        return null;
+    }
+
+    /// <summary>The budgets in force that ask to go on at their limit, in order of id.</summary>
+    public async Task<IReadOnlyList<Budget>> AskBudgetsAsync() =>
+        (_budgets ?? await ReadAsync()).Where(budget => budget.Action == BudgetAction.Ask).ToList();
+
     /// <summary>Reads the budgets from their store again, after the admin saved or removed one.</summary>
     public async Task ReloadAsync() => await ReadAsync();
 
@@ -108,9 +130,9 @@ internal sealed class BudgetCheck(
     /// The budget's limit for this chat: an ask budget's grows by one more of its limit for each grant the chat was
     /// given (F7.3, Louis's "the limit again"); any other's is the budget's own.
     /// </summary>
-    private async Task<decimal> LimitForAsync(Budget budget, UsageScope scope, CancellationToken cancellationToken)
+    private async Task<decimal> LimitForAsync(Budget budget, string? session, CancellationToken cancellationToken)
     {
-        if (budget.Action != BudgetAction.Ask || scope.Session is not { } chat) return budget.LimitUsd;
+        if (budget.Action != BudgetAction.Ask || session is not { } chat) return budget.LimitUsd;
 
         var ask = await _asks.FindAsync(chat, budget.Id, cancellationToken);
         return budget.LimitUsd * (1 + (ask?.Grants ?? 0));

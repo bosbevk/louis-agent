@@ -192,6 +192,21 @@ then keeps a waiting ask for the owner: a first ask, or again after an approval'
 an ask already waiting, or refused, is left as it is, so the owner is asked once. The owner's own chat keeps
 nothing, since it goes on at its own word. A stop budget's stop never asks.
 
+A chat learns where it stands by its own id, `GET /v1/sessions/{id}/budget/ask`, beside its other routes, so the
+open door passes a visitor's as it passes every call of a session it let in. The route asks the API's one public
+seam for a chat, `IChatFacts`, whether the chat is there, whether it's a visitor's and its tags, and asks the check
+which ask budget stops that chat now: the first by id at its limit for the chat, as a turn's stop is picked. Nothing
+about the budget travels in the address or on the stream, since the check knows. The answer, `BudgetAskReply`, says
+one of four things. The owner's own chat at an ask budget may go on (`go_on`). A visitor's stopped chat is waiting
+(`waiting`), or was refused (`refused`). A visitor's chat the owner approved at any ask budget may go on, since its
+grant lifted its limit. Anything else has nothing to ask (`none`). A chat that is gone isn't found.
+
+Going on is `POST /v1/sessions/{id}/budget/ask/go-on`. In the owner's own chat it grants one more of the limit of
+the ask budget that stops it, kept as an approved ask with one more grant. A grant is given only while a budget
+stops the chat, so a second tap is refused with "nothing to go on from" rather than piling up grants. A visitor's
+chat may go on once the owner approved it; before that the route refuses, saying the site's owner hasn't agreed.
+Both refusals are a conflict, 409, in words.
+
 ## Structure
 
 ```
@@ -200,6 +215,7 @@ src/hosts/LouisAgent.Api.Budgets/
 ├── BudgetHandlers.cs             # the list, a put's refusals first, a delete; the check told after a change
 ├── BudgetUse.cs                  # what was spent today and this month, from the ledger's records
 ├── Asks/
+│   ├── BudgetAskHandlers.cs      # a chat's ask routes: where it stands, and going on
 │   ├── IBudgetAskStore.cs        # the seam: find by chat and budget, save, the waiting ones, delete
 │   ├── InMemoryBudgetAskStore.cs # asks in this process's memory
 │   └── Mongo/
@@ -238,6 +254,7 @@ src/tests/hosts/LouisAgent.Api.Budgets.IntegrationTests/  # the contract on a re
 | `BudgetsToday` | Each budget's warnings and stopped requests today, started again when the day turns |
 | `IBudgetAskStore` | Where a host keeps the chats' asks: find by chat and budget, save, the waiting ones, delete |
 | `InMemoryBudgetAskStore`, `MongoBudgetAskStore` | The asks in memory, or in MongoDB's `budget_asks` |
+| `BudgetAskHandlers` | A chat's ask routes: where it stands at its ask budgets, and going on, granted for the owner's own chat and approved first for a visitor's |
 | `BudgetAskDocument` | An ask as MongoDB keeps it, under its chat and budget, its answer by name |
 
 ## Tests

@@ -5,6 +5,7 @@ using LouisAgent.Api.Budgets.Store;
 using LouisAgent.Api.Budgets.Store.Mongo;
 using LouisAgent.Api.Endpoints.Admin;
 using LouisAgent.Api.Endpoints.Routing;
+using LouisAgent.Api.Sessions.Facts;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Usage.Budgets;
 using Microsoft.AspNetCore.Builder;
@@ -42,6 +43,10 @@ public static class BudgetsStartup
         builder.Services.AddSingleton(provider => new BudgetHandlers(provider.GetRequiredService<IBudgetStore>(),
             provider.GetRequiredService<BudgetCheck>(), ledger, provider.GetRequiredService<OpenDoor>(),
             TimeProvider.System));
+        // A chat's ask routes (F7.3) learn of the chat through the API's one public seam for it.
+        builder.Services.AddSingleton(provider => new BudgetAskHandlers(provider.GetRequiredService<BudgetCheck>(),
+            provider.GetRequiredService<IBudgetAskStore>(), provider.GetRequiredService<IChatFacts>(),
+            TimeProvider.System));
         return builder;
     }
 
@@ -58,12 +63,16 @@ public static class BudgetsStartup
 
     /// <summary>
     /// The routes, on the API's group: behind the admin key, the budgets, and one at its own address; beside a
-    /// session's own, a visitor's day, which the open door passes as it passes every call of a session it opened.
+    /// session's own, a visitor's day, and the chat's ask, where it stands and going on (F7.3), which the open door
+    /// passes as it passes every call of a session it opened.
     /// </summary>
     public static IEndpointRouteBuilder MapLouisAgentBudgets(this IEndpointRouteBuilder v1, string? adminKey)
     {
         var handlers = v1.ServiceProvider.GetRequiredService<BudgetHandlers>();
+        var asks = v1.ServiceProvider.GetRequiredService<BudgetAskHandlers>();
         v1.MapGet("/sessions/{id}/budget", handlers.VisitorDayAsync);
+        v1.MapGet("/sessions/{id}/budget/ask", asks.StateAsync);
+        v1.MapPost("/sessions/{id}/budget/ask/go-on", asks.GoOnAsync);
         var admin = v1.MapAdminGroup(adminKey);
         admin.MapGet("/budgets", handlers.ListAsync);
         admin.MapPut("/budgets/{id}", handlers.PutAsync);

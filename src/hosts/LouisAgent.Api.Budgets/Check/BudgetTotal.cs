@@ -18,19 +18,25 @@ namespace LouisAgent.Api.Budgets.Check;
 internal static class BudgetTotal
 {
     /// <summary>The total this budget reads for the turn; none when the budget doesn't cover it.</summary>
-    public static SpendKey? For(Budget budget, UsageScope scope, DateOnly today)
+    public static SpendKey? For(Budget budget, UsageScope scope, DateOnly today) =>
+        For(budget, scope.Session, scope.Tags, today);
+
+    /// <summary>
+    /// The total this budget reads for a chat, by its id and the tags it was opened with, as a turn of it would; none
+    /// when the budget doesn't cover it.
+    /// </summary>
+    public static SpendKey? For(Budget budget, string? session, UsageTags tags, DateOnly today)
     {
-        if (!Covers(budget.For, scope)) return null;
+        if (!Covers(budget.For, tags)) return null;
 
         return (budget.Scope, budget.For) switch
         {
-            (BudgetScope.Session, _) => Named(scope.Session, SpendKey.OfSession),
-            (BudgetScope.Task, _) => Named(scope.Tags.Task, SpendKey.OfTask),
-            (BudgetScope.Run, _) => Named(scope.Tags.Run, SpendKey.OfRun),
+            (BudgetScope.Session, _) => Named(session, SpendKey.OfSession),
+            (BudgetScope.Task, _) => Named(tags.Task, SpendKey.OfTask),
+            (BudgetScope.Run, _) => Named(tags.Run, SpendKey.OfRun),
             (BudgetScope.Day, BudgetFor.Everyone) => SpendKey.OfDay(today),
             (BudgetScope.Day, BudgetFor.Visitors) => SpendKey.OfServiceDay(OpenDoor.LedgerService, today),
-            (BudgetScope.Day, BudgetFor.EachVisitor) =>
-                Named(scope.Tags.Visitor, tag => SpendKey.OfVisitor(tag, today)),
+            (BudgetScope.Day, BudgetFor.EachVisitor) => Named(tags.Visitor, tag => SpendKey.OfVisitor(tag, today)),
             (BudgetScope.Month, BudgetFor.Everyone) => SpendKey.OfMonth(today),
             (BudgetScope.Month, BudgetFor.Visitors) => SpendKey.OfServiceMonth(OpenDoor.LedgerService, today),
             // Each visitor's month can't be kept (Budget.FindProblems), so it reads nothing.
@@ -47,14 +53,17 @@ internal static class BudgetTotal
     };
 
     /// <summary>Whether the turn is a visitor's, in a session the open door let in, not the owner's own.</summary>
-    public static bool IsAVisitors(UsageScope scope) => scope.Tags.Service == OpenDoor.LedgerService;
+    public static bool IsAVisitors(UsageScope scope) => IsAVisitors(scope.Tags);
 
-    /// <summary>Whether the budget's "for" takes in this turn's session.</summary>
-    private static bool Covers(BudgetFor who, UsageScope scope) => who switch
+    /// <summary>Whether a chat opened with these tags is a visitor's, one the open door let in.</summary>
+    private static bool IsAVisitors(UsageTags tags) => tags.Service == OpenDoor.LedgerService;
+
+    /// <summary>Whether the budget's "for" takes in a chat opened with these tags.</summary>
+    private static bool Covers(BudgetFor who, UsageTags tags) => who switch
     {
         BudgetFor.Everyone => true,
-        BudgetFor.Visitors => IsAVisitors(scope),
-        BudgetFor.EachVisitor => scope.Tags.Visitor is not null,
+        BudgetFor.Visitors => IsAVisitors(tags),
+        BudgetFor.EachVisitor => tags.Visitor is not null,
         _ => throw new ArgumentOutOfRangeException(nameof(who), who, null)
     };
 
