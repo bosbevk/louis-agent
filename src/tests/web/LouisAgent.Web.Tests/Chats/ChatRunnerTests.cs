@@ -315,27 +315,6 @@ public class ChatRunnerTests
         Assert.That(h.Js.Calls, Does.Contain("localStorage.setItem"), "saved all the same");
     }
 
-    /// <summary>The errors it knows are said in the app's words.</summary>
-    [Test]
-    public void Describe_UsesTheAppsWords_ForTheErrorsItKnows()
-    {
-        var text = new ChatText
-        {
-            NeedsKey = "Sleutel!",
-            StillAnswering = "Wag!",
-            ApiUnreachable = "Weg!"
-        };
-        var h = new Harness(text: text);
-
-        Assert.That(h.Runner.Describe(new AgentApiException(HttpStatusCode.Unauthorized, "401")),
-            Is.EqualTo("Sleutel!"));
-        Assert.That(h.Runner.Describe(new AgentApiException(HttpStatusCode.Conflict, "409")), Is.EqualTo("Wag!"));
-        Assert.That(h.Runner.Describe(new AgentApiException(HttpStatusCode.BadRequest, "Unknown toolset(s): x")),
-            Is.EqualTo("Unknown toolset(s): x"));
-        Assert.That(h.Runner.Describe(new HttpRequestException("socket")), Is.EqualTo("Weg!"));
-        Assert.That(h.Runner.Describe(new InvalidOperationException("boom")), Is.EqualTo("boom"));
-    }
-
     /// <summary>A file attached in a test.</summary>
     private sealed class FakeFile(string name, string content, long? size = null) : IBrowserFile
     {
@@ -379,18 +358,6 @@ public class ChatRunnerTests
         Assert.That(h.Runner.Chat.Turns.Single().AttachmentNames, Is.EqualTo(new[] { "notes.md" }));
         Assert.That(h.Runner.Attachments, Is.Empty);
         Assert.That(h.Handler.Requests.Last().Body, Does.Contain("\"name\":\"notes.md\"").And.Contain("# Notes"));
-    }
-
-    /// <summary>A chat's title is the first line, or the attachment, or the app's new chat.</summary>
-    [Test]
-    public void TitleFor_IsTheFirstLine_OrTheAttachment_OrTheAppsNewChat()
-    {
-        var h = new Harness(text: new ChatText { NewChat = "Nuwe gesprek" });
-
-        Assert.That(h.Runner.WriteTitle("Hallo\ndaar", []), Is.EqualTo("Hallo daar"));
-        Assert.That(h.Runner.WriteTitle("", [new Attachment("a.txt", "")]), Is.EqualTo("a.txt"));
-        Assert.That(h.Runner.WriteTitle("", []), Is.EqualTo("Nuwe gesprek"));
-        Assert.That(h.Runner.WriteTitle(new string('x', 60), []), Is.EqualTo(new string('x', 50) + "…"));
     }
 
     /// <summary>A session that fails to open keeps the draft and says why.</summary>

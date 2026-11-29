@@ -7,8 +7,9 @@ using LouisAgent.SessionStream.Wire.Requests;
 namespace LouisAgent.Api.Sessions.Prompts;
 
 /// <summary>
-/// The prompt for a message: its text, then each attachment's contents (the API can't see the caller's disk), each
-/// capped so one can't fill the context, then the page the visitor is reading (<see cref="PageBlock"/>, F115).
+/// The prompt for a message: our words asking the model to carry on, when the message carries on past a budget
+/// (F7.3); its text; then each attachment's contents (the API can't see the caller's disk), each capped so one can't
+/// fill the context; then the page the visitor is reading (<see cref="PageBlock"/>, F115).
 /// </summary>
 public static class TurnPrompt
 {
@@ -22,6 +23,7 @@ public static class TurnPrompt
     public static string Of(SendMessageRequest request)
     {
         var parts = new List<string>();
+        if (request.CarryOn) parts.Add(MessageText.Format(ApiModelText.CarryOn));
         if (!string.IsNullOrWhiteSpace(request.Message)) parts.Add(request.Message);
         parts.AddRange((request.Attachments ?? []).Select(AttachmentOf));
         if (request.Page is { } page && PageBlock.Of(page) is { Length: > 0 } block) parts.Add(block);

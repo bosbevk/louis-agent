@@ -231,6 +231,13 @@ public enum ApiUserText
     [Description("This chat has reached its spending limit, so the agent can't answer any more here.")]
     BudgetReachedInThisChat,
 
+    [Description("This chat has reached its spending limit. We've asked the site's owner for more, and you can go " +
+                 "on here once they agree.")]
+    BudgetAskedTheOwner,
+
+    [Description("This chat has reached its spending limit. Go on to give it one more of its limit.")]
+    BudgetGoOnHere,
+
     [Description("You've used {Percent}% of today's spending limit.")]
     [Holes(typeof(BudgetWarnedTodayHoles))]
     BudgetWarnedToday,

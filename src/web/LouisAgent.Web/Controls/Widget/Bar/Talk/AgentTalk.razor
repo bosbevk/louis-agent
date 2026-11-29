@@ -10,7 +10,7 @@
                 @onclick="OnClose">×</button>
     </div>
     <MessageList Chat="Chat" Streaming="Streaming" Currency="Currency" Class="agent-list" ShowWork="ShowWork"
-                 Chosen="Chosen" ShowCardAnswers="ShowCardAnswers"/>
+                 Chosen="Chosen" GoOn="GoOn" ShowCardAnswers="ShowCardAnswers"/>
     @if (Chat?.Usage() is { } spent)
     {
         <div class="agent-talk-total">@UsageFormat.Total(spent, Currency)</div>

@@ -51,6 +51,13 @@ public partial class MessageList : IAsyncDisposable
     [Parameter]
     public EventCallback<string> Chosen { get; set; }
 
+    /// <summary>
+    /// What a tap on Go on does, under a turn stopped at a budget that asks (F7.3): the chat that owns a runner
+    /// carries the answer on; a recording gives none.
+    /// </summary>
+    [Parameter]
+    public EventCallback<Turn> GoOn { get; set; }
+
     private ScrollArea _messages = null!;
     private ChatModel? _shown;
     private bool _wasStreaming;

@@ -1,5 +1,6 @@
 using System.Net.Http.Json;
 using System.Text.Json;
+using LouisAgent.Api.Endpoints.Routing;
 using LouisAgent.Api.Messages;
 using LouisAgent.Api.Sessions;
 using LouisAgent.Api.Testing;
@@ -42,11 +43,11 @@ public class TurnBudgetTests
     }
 
     /// <summary>Streams one turn under the check given, and hands back the stream's data.</summary>
-    private static async Task<string> TurnAsync(FakeChatClient model, IBudgetCheck check)
+    private static async Task<string> TurnAsync(FakeChatClient model, IBudgetCheck check, UsageTags? tags = null)
     {
         var engine = new AgentEngine(new CompositeSkillProvider(), model, TestPaths.Agent(), toolsets: [],
             usageSink: new ListUsageSink());
-        var session = new AgentSession("sess_budget", engine, [TestToolset.Web.Wire()], 0, UsageTags.None);
+        var session = new AgentSession("sess_budget", engine, [TestToolset.Web.Wire()], 0, tags ?? UsageTags.None);
         Assert.That(session.TryStartTurn(CancellationToken.None, out var turn), Is.True);
 
         var written = new List<string>();
@@ -80,6 +81,43 @@ public class TurnBudgetTests
         string stream = await TurnAsync(model, new StopsAt(ChatCap));
 
         Assert.That(stream, Does.Contain(MessageText.Format(ApiUserText.BudgetReachedInThisChat)));
+    }
+
+    /// <summary>A chat's budget at its limit that asks to go on (F7.3).</summary>
+    private static readonly BudgetReached AskCap = new("chat-cap", 0.11m, 0.10m, null, Asks: true);
+
+    /// <summary>
+    /// An ask budget's stop in a visitor's chat streams its own kind and says the site's owner was asked (F7.3).
+    /// </summary>
+    [Test]
+    public async Task AnAskBudget_InAVisitorsChat_SaysTheOwnerWasAsked()
+    {
+        var model = new FakeChatClient(_ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "never")));
+        var visitors = new UsageTags(null, null, OpenDoor.LedgerService);
+
+        string stream = await TurnAsync(model, new StopsAt(AskCap), visitors);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(stream, Does.Contain($"\"type\":\"{StreamErrorKind.BudgetAsk.Wire()}\""));
+            Assert.That(stream, Does.Contain(MessageText.Format(ApiUserText.BudgetAskedTheOwner)));
+            Assert.That(model.Requests, Is.Empty);
+        });
+    }
+
+    /// <summary>An ask budget's stop in the owner's own chat says they can go on here.</summary>
+    [Test]
+    public async Task AnAskBudget_InTheOwnersChat_SaysTheyCanGoOn()
+    {
+        var model = new FakeChatClient(_ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "never")));
+
+        string stream = await TurnAsync(model, new StopsAt(AskCap));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(stream, Does.Contain($"\"type\":\"{StreamErrorKind.BudgetAsk.Wire()}\""));
+            Assert.That(stream, Does.Contain(MessageText.Format(ApiUserText.BudgetGoOnHere)));
+        });
     }
 
     /// <summary>A check that warns once, at the first request, with the warning given, then lets all go.</summary>
@@ -163,6 +201,35 @@ public class TurnBudgetTests
         {
             Assert.That(stream, Does.Contain($"\"type\":\"{StreamErrorKind.Budget.Wire()}\""));
             Assert.That(model.Requests, Is.Empty);
+        });
+    }
+
+    /// <summary>
+    /// A message that carries on past a budget (F7.3), <c>carryOn</c> and no words of its own, isn't refused as
+    /// empty: it streams the model's answer to our words asking it to carry on from where it stopped.
+    /// </summary>
+    [Test]
+    public async Task ACarryOn_StreamsTheAnswer_ToOurWordsAskingToCarryOn()
+    {
+        var model = new FakeChatClient(_ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "As I was saying")));
+        await using var app = ApiTestHost.Build(model: model);
+        await app.StartAsync();
+        var client = app.GetTestClient();
+        var open = new CreateSessionRequest(null, null, null, [TestToolset.Files.Wire()]);
+        using var opened = await client.PostAsJsonAsync("/v1/sessions", open, SessionJson.SnakeCase);
+        using var body = JsonDocument.Parse(await opened.Content.ReadAsStringAsync());
+        string id = body.RootElement.GetProperty("session_id").GetString()!;
+
+        // The field as the web's chat writes it, camelCase.
+        using var carryOn = new StringContent("""{"carryOn":true}""", System.Text.Encoding.UTF8, "application/json");
+        using var sent = await client.PostAsync($"/v1/sessions/{id}/messages", carryOn);
+        string stream = await sent.Content.ReadAsStringAsync();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(stream, Does.Contain("As I was saying"));
+            Assert.That(model.Requests.SelectMany(asked => asked.Messages).Select(message => message.Text),
+                Has.Some.Contains(MessageText.Format(ApiModelText.CarryOn)));
         });
     }
 }

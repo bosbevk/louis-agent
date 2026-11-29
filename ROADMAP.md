@@ -172,8 +172,9 @@ mode, a role and a small pack over made-up data, born as a simulation, so a pitc
 three are the business plan's top ideas: the practice's invoice clerk, "get paid", the area guide; a pitch that sells
 moves to a real identity or pack in its own feature. It never touches the engine or Puls.
 
-**5, cost** ([draft plan](src/docs/plans/F07-budgets.md)). A customer on every ledger row and estimates (F7.1); budgets
-that warn, ask or stop, the room's cost view, the ledger checked against the bill (F7.2). OWASP LLM10:2025 is the
+**5, cost.** Budgets that warn, ask or stop, set on each site's admin page (F7, built:
+[LouisAgent.Api.Budgets](src/docs/projects/LouisAgent.Api.Budgets.md)); estimates (F6); the room's cost view and the
+ledger checked against the bill (F11); a customer on every ledger row with tenants (F43). OWASP LLM10:2025 is the
 standard.
 
 **6, orchestration** ([draft plan](src/docs/plans/F39-orchestration.md)), which builds the framework's fourth concept, the

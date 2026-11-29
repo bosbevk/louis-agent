@@ -1,4 +1,5 @@
 using System.Text.Json;
+using LouisAgent.Choices;
 using LouisAgent.SessionStream;
 using LouisAgent.Web.Text;
 using LouisAgent.Web.Usage;
@@ -56,7 +57,10 @@ public static class TurnStream
                 break;
 
             case ErrorReported error:
-                turn.Error = error.Data.GetProperty("error").GetProperty("message").GetString();
+                var reported = error.Data.GetProperty("error");
+                turn.Error = reported.GetProperty("message").GetString();
+                // F7.3: a stop at a budget that asks to go on, so the chat asks where that ask stands.
+                turn.AsksToGoOn = reported.GetProperty("type").GetString() == StreamErrorKind.BudgetAsk.Wire();
                 // FX6: a failed turn still reports what its requests used, so the chat total matches the server's.
                 if (error.Data.TryGetProperty("usage", out var used) && used.ValueKind == JsonValueKind.Object)
                     turn.Usage = ReadUsage(used);

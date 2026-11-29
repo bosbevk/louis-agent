@@ -28,7 +28,8 @@
     @if (Caption is null && TalkShows)
     {
         <AgentTalk Chat="Runner.Chat" Streaming="Runner.Streaming" Currency="Currency" ShowWork="ShowWork"
-                   ShowCardAnswers="ShowCardAnswers" Chosen="OnChoose" OnClose="ToggleTalk">
+                   ShowCardAnswers="ShowCardAnswers" Chosen="OnChoose" GoOn="Runner.CarryOnAsync"
+                   OnClose="ToggleTalk">
             <Foot>
                 <TalkDay Runner="Runner" Currency="Currency"/>
             </Foot>

@@ -105,7 +105,7 @@ internal static class TurnStream
                         ApiLogMessage.TurnFailed, failed, exception: ex, tag: "API");
                     // The exception is in the log line above; the chat gets a plain sentence, never its text (FX239).
                     // A replay with no recorded answer is streamed as its own kind, so a reader can tell it (FX26).
-                    error = StreamErrorKinds.MessageFor(ex);
+                    error = StreamErrorKinds.MessageFor(ex, session.FromAVisitor);
                     errorKind = StreamErrorKinds.Of(ex);
                     break;
                 }

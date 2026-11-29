@@ -182,5 +182,49 @@ drawing no choices beside a form whatever the model sends, as it holds the cards
 **Left out.** The visitor's message repeats what the folded form shows, as a clicked card's label does today; whether
 either should hide is Louis's call. The 390 px look wasn't checked: the browser window wouldn't resize.
 
+## F7.3: a guard that asks the person who pays (2026-11-29)
+
+F7.2's budgets only said no. A chat at its limit stopped, and that was the end of it, even when the site's owner
+would happily have paid for one more answer. F7.3 makes the third action, ask, do what its name says. At an ask
+budget the turn still stops before anything is sent, but the person who pays is asked whether it may go on.
+
+Who that person is decides the whole design. In the owner's own chat they are the same person, so the stop says "Go
+on to give it one more of its limit" and a tap grants it at once. In a visitor's chat they are two people, so the
+stop says the site's owner was asked, and the chat waits. The owner sees the ask on the budgets page, with what that
+chat has spent, and approves or refuses it; the admin's home counts the asks waiting. Louis picked each part over two
+others: an approval on the admin page over the visitor deciding alone, one more of the limit per approval, the ask
+kept with the chat in MongoDB so it survives a restart, the chat checking quietly every 15 seconds for up to 15
+minutes over a pushed connection, and the visitor tapping Go on after an approval over the answer carrying on by
+itself.
+
+Three design questions came up during the build that the plan hadn't settled, and each went to Louis with three
+options. The ask's routes live in the budgets library, which can't see the API's chats, so the API now offers one
+narrow public seam, `IChatFacts`, that says whether a chat is there, whether it's a visitor's and its tags (a Facade
+over a Separated Interface). A chat can sit under two ask budgets, and the stop didn't name either, so the check
+answers "which ask budget stops this chat now" (Information Expert) and nothing about the budget travels on the wire.
+And going on had to become a turn without the budgets library reaching into the API's streaming, so going on is two
+calls: the permission, then an ordinary message marked `carryOn`, which the API turns into its own words asking the
+model to carry on (Command–Query Separation). The answer then runs the one path every turn takes, and a `carryOn` sent
+without the permission is simply stopped again by the check.
+
+What makes it safe is that the guard keeps the truth. Nothing the chat says can raise a limit. A grant is given only
+while a budget stops the chat, so a second tap can't pile them up, and the owner answers an ask once.
+
+**What the look found.** The tests passed, and the walk on `:5080` still found a bug. A chat that had spent more than
+its budget before the budget existed stayed "waiting" after the owner approved it, because one grant didn't lift its
+limit past what it had already spent, and the state route read an approved ask under a stop as waiting. An approved
+ask now reads go on, and the turn it carries on asks the owner again if the new limit is already used up. The test for
+it was written from what the browser showed, and seen failing first.
+
+**What was checked live.** A visitor's chat through the open door, stopped at a $0.003 budget on its fifth message,
+waiting, refused Go on before the approval, listed for the owner with its spend, approved, then carried on with an
+answer. The owner's own chat stopped at the same point with the owner's words, went on at once, refused a second Go
+on, and carried on. All of F7.3's live checks cost about $0.019. No eval measured it: it changes nothing the model
+reads but the carry-on line.
+
+**Left out.** The CLI and Rider take no budgets, so nothing asks there. A waiting chat stops checking after 15
+minutes, and an approval after that reaches it only on its next message. A waiting ask of a budget the admin has
+since removed still shows on the list, with no spending beside it, until it is answered or its chat is gone.
+
 ---
 [Write-ups](README.md) · [Goal](../GOAL.md) · [12 · Evaluation](12-evaluation.md)

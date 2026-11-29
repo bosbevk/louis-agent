@@ -2,10 +2,12 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
+using LouisAgent.Api.Budgets.Asks;
 using LouisAgent.Api.Budgets.Check;
 using LouisAgent.Api.Budgets.Store;
 using LouisAgent.Api.Config;
 using LouisAgent.Api.Contracts.Budgets;
+using LouisAgent.Api.Contracts.Budgets.Asks;
 using LouisAgent.Api.Contracts.Budgets.Replies;
 using LouisAgent.Api.Testing;
 using LouisAgent.Core.Usage.Budgets;
@@ -209,6 +211,56 @@ public class BudgetRoutesTests
         Assert.That(day.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
     }
 
+    /// <summary>
+    /// A chat's ask routes are mapped beside its own (F7.3): a chat no ask budget stops has nothing to ask and
+    /// nothing to go on from, and a chat that is gone isn't found.
+    /// </summary>
+    [Test]
+    public async Task AChatsAskRoutes_AnswerForTheChat()
+    {
+        await using var app = Host();
+        await app.StartAsync();
+        var keyed = app.GetTestClient();
+        keyed.DefaultRequestHeaders.Add("x-api-key", ApiKey);
+        string session = await OpenAsync(keyed, identity: null);
+
+        var state = await keyed.GetFromJsonAsync<BudgetAskReply>($"/v1/sessions/{session}/budget/ask",
+            BudgetJson.Options);
+        using var goOn = await keyed.PostAsync($"/v1/sessions/{session}/budget/ask/go-on", null);
+        using var gone = await keyed.GetAsync("/v1/sessions/sess_gone/budget/ask");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(state, Is.EqualTo(new BudgetAskReply(BudgetAskState.None)));
+            Assert.That(goOn.StatusCode, Is.EqualTo(HttpStatusCode.Conflict));
+            Assert.That(gone.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
+        });
+    }
+
+    /// <summary>
+    /// The admin's ask routes are behind the admin key (F7.3): with it, the waiting list is read and an ask nobody
+    /// made isn't found; without it, nothing is answered.
+    /// </summary>
+    [Test]
+    public async Task TheAdminsAskRoutes_AreBehindTheAdminKey()
+    {
+        await using var app = Host();
+        var admin = await ClientOf(app);
+        var nobody = app.GetTestClient();
+
+        var waiting = await admin.GetFromJsonAsync<WaitingBudgetAsksReply>("/v1/admin/budgets/asks",
+            BudgetJson.Options);
+        using var approve = await admin.PostAsync("/v1/admin/budgets/asks/sess_none/chat-cap/approve", null);
+        using var refused = await nobody.GetAsync("/v1/admin/budgets/asks");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(waiting?.Asks, Is.Empty);
+            Assert.That(approve.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
+            Assert.That(refused.StatusCode, Is.EqualTo(HttpStatusCode.Unauthorized));
+        });
+    }
+
     /// <summary>Opens a session in this identity, the door's open one unless named, and gives its id.</summary>
     private static async Task<string> OpenAsync(HttpClient client, string? identity = TestAgent.Name)
     {
@@ -230,6 +282,11 @@ public class BudgetRoutesTests
         using var app = ApiTestHost.Build(adminKey: AdminKey,
             services: (builder, host) => builder.AddLouisAgentBudgets(host));
 
-        Assert.That(app.Services.GetRequiredService<IBudgetStore>(), Is.TypeOf<InMemoryBudgetStore>());
+        Assert.Multiple(() =>
+        {
+            Assert.That(app.Services.GetRequiredService<IBudgetStore>(), Is.TypeOf<InMemoryBudgetStore>());
+            Assert.That(app.Services.GetRequiredService<IBudgetAskStore>(), Is.TypeOf<InMemoryBudgetAskStore>(),
+                "the chats' asks too (F7.3)");
+        });
     }
 }

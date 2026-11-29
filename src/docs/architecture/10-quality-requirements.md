@@ -21,4 +21,5 @@ Until then, cost is measured by the usage ledger, and correctness by the tests a
 | Safety | A host on the network starts without its key | It refuses to start, unless `AGENT_AUTH=off` says so on purpose | [Security](08-crosscutting-concepts.md#security) |
 | Provider portability | The model is switched to Ollama | The same tools and skills work; the ledger records it | [Models](../MODELS.md) |
 
-Budgets that warn, ask or stop are planned, not built ([F7](../features/F07-budgets.md)).
+Budgets that warn, ask or stop are built, best effort on one copy of a site
+([LouisAgent.Api.Budgets](../projects/LouisAgent.Api.Budgets.md)).

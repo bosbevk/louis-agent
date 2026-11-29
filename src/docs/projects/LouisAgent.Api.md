@@ -323,7 +323,10 @@ mapped by `Sessions/Streaming/StreamErrorKinds`. So a client can tell a replay m
 budget from the agent's own failure. An account limit's words are ours: the agent can't answer until the time it
 lifts, or until its owner raises it. The provider's own sentence, which names its workspace and its limits, stays in
 the log. A budget's words say the same of the site's own limit: a day's or a month's budget can't answer until it
-opens again, at the date and hour given in UTC, and a chat's budget can't answer any more in that chat.
+opens again, at the date and hour given in UTC, and a chat's budget can't answer any more in that chat. A budget
+whose action is ask stops with its own kind, `budget_ask_error` (F7.3), and its words depend on whose chat it is,
+which `TurnStream` hands over: in a visitor's chat, that the site's owner was asked for more and the chat can go on
+once they agree; in the owner's own chat, that they can go on to give it one more of its limit.
 
 The budgets are asked before each of the turn's model requests. When a site takes them (`LouisAgent.Api.Budgets`),
 the message route finds their `IBudgetCheck` among the app's services and `TurnStream` puts it on the turn's
@@ -445,7 +448,7 @@ These are the types involved:
 | `Endpoints/*/…Handlers.cs` | Each route's named handler beside its `…Endpoints.cs` (sessions, info, admin) |
 | `Messages/` | The API's own texts as enums (ADR 0009): errors, log lines, what the model reads (`ApiModelText`), what the user reads, and their holes |
 | `Sessions/SessionOpener.cs` | Who opened a session when a signed-in person did: their id and tenant, read from the cookie's claims; a session a key opened has none (ADR 0088) |
-| `Sessions/Prompts/` | `TurnPrompt`, the message a turn sends the model, and `PageBlock`, the page the visitor is reading, cut at 6,000 characters |
+| `Sessions/Prompts/` | `TurnPrompt`, the message a turn sends the model, opened by our words asking it to carry on when the message carries on past a budget (`CarryOn`, F7.3), and `PageBlock`, the page the visitor is reading, cut at 6,000 characters |
 | `Sessions/AgentSession.cs`, `AgentSessions.cs` | One conversation (id, engine, toolsets, depth, role, place, attachments, files, history, turn lock, cancellation), and the sessions in memory, read back from the store when one isn't there (part 8) |
 | `Sessions/Store/` | Where a session is kept beyond the process (part 8): `ISessionStore`, the seam; `InMemorySessionStore`; `StoredSession`, `StoredTurn`, `SavedSession`, what is kept; `TurnSave`, a turn's append |
 | `Sessions/Store/Mongo/` | `MongoSessionStore`, its two collections and TTL indexes, and their records, `SessionDocument` and `TurnDocument` |
@@ -454,6 +457,7 @@ These are the types involved:
 | `Sessions/Opening/` | How a session opens (part 8): `SessionRequest`, what is asked for, as one record; `SessionOpening`, its steps in order, from the identity to the engine; `LookupChecks`, a lookup agent's five checks |
 | `Sessions/Streaming/` | The stream formats (F18 step 1f): `ITurnStreamFormat`, the writer's seam; `StreamFormat`, the enum `"stream"` names; `StreamFormats`, which makes a turn's format; `TurnUsage`, a turn's usage computed once from the ledger; `Claude/ClaudeStreamFormat.cs`, the Claude-style events |
 | `Sessions/TurnStream.cs` | A turn as the API streams it: the prompt from the message, its attachments and the page the visitor is reading (F115, ADR 0104, one block cut at 6,000 characters), the engine's updates as Claude-style events, a sub-session's events live among them, the usage at the end, and (F127.8) the turn's line in the turn log |
+| `Sessions/Facts/` | `IChatFacts` (F7.3): the one public seam through which a library outside the API learns of a chat by its id, whether it is there, whether it's a visitor's and its tags, as `ChatFacts`; `SessionChatFacts` answers it from the sessions, read back from the store after a restart, so the sessions themselves stay the API's own |
 | `Sessions/Budgets/` | `TurnWarnings` (F7.2): a budget's warning written to the log for the admin, and its words for the chat, a day's speaking of today and a chat's of the chat |
 | `Sessions/Log/` | The turn log (F127.8): `TurnLogRecord`, one finished turn (when, the session and turn, who answered, the page and the part of the site, the tools it called, whether the admin's own browser had it, never what was said), and `TurnLog`, which appends it to `turns-{yyyy-MM}.jsonl` beside the ledger and reads a month back; nothing without a log folder or with the ledger off |
 | `Endpoints/Admin/Overview/` | `GET /v1/admin/overview?day=` behind the admin key (F127.8): `OverviewReader` joins the month's turn log and ledger by session into `OverviewReply` (today and the month, the talks by part and by who answered, the latest twenty), costs as the ledger charged them, an unpriced one null, a period with no talks 0 and one with talks the ledger holds nothing of null, a talk marked the admin's when any of its turns was; `OverviewHandlers` reads the two files |
@@ -530,8 +534,9 @@ Sessions survive a restart on MongoDB; the rest of the session's state, its life
 the [session architecture](../specs/SESSION_ARCHITECTURE.md). A sub-session whose parent was dropped from memory still
 finds its parent in memory only. Azure's free DocumentDB tier has no backup, so a session lost there is gone.
 
-A usage API over the ledger (`/v1/usage` endpoints, `/v1/budgets`, `/v1/estimates`) and budget errors are
-[F7](../features/F07-budgets.md), which takes in [F11](../features/F11-usage-tab-and-reconciliation.md).
+A usage API over the ledger (`/v1/usage` endpoints, `/v1/estimates`) is
+[F11](../features/F11-usage-tab-and-reconciliation.md) and [F6](../features/F06-estimates.md); the budgets and their
+errors are [LouisAgent.Api.Budgets](LouisAgent.Api.Budgets.md).
 Settings per role and per session are [F10](../features/F10-route-settings.md).
 
 ## Related docs

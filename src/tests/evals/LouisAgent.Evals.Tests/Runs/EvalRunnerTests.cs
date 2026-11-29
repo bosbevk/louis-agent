@@ -158,13 +158,14 @@ public class EvalRunnerTests
 
     /// <summary>
     /// The agent's turn stopped at one of the site's budgets stops the run at once, naming it (F7.2): every ask after
-    /// it would be stopped the same way.
+    /// it would be stopped the same way. A budget that asks to go on stops it too (F7.3): nothing goes on by itself.
     /// </summary>
-    [Test]
-    public async Task TheAgentsBudget_StopsTheRunAtOnce_NamingIt()
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task TheAgentsBudget_StopsTheRunAtOnce_NamingIt(bool asks)
     {
         const string words = "This agent has reached its spending limit for now and can't answer until 2026-12-01.";
-        var api = new FakeSessionsApi(BudgetStopped(words), Answered("never asked"));
+        var api = new FakeSessionsApi(asks ? BudgetAsked(words) : BudgetStopped(words), Answered("never asked"));
 
         var run = await Runner(api).RunAsync(StartedRun(1), TwoConversations, Kept([]));
 

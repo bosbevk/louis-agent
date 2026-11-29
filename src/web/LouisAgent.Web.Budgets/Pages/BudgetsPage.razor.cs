@@ -1,5 +1,6 @@
 using System.Net;
 using LouisAgent.Api.Contracts.Budgets;
+using LouisAgent.Api.Contracts.Budgets.Asks;
 using LouisAgent.Api.Contracts.Budgets.Replies;
 using LouisAgent.Web.Api;
 using LouisAgent.Web.Budgets.Client;
@@ -28,6 +29,7 @@ namespace LouisAgent.Web.Budgets.Pages;
 public partial class BudgetsPage : IDisposable
 {
     private BudgetsReply? _budgets;
+    private IReadOnlyList<WaitingBudgetAsk>? _asks;
     private BudgetDraft? _draft;
     private string? _refused, _error;
     private bool _needsKey, _loading;
@@ -38,7 +40,8 @@ public partial class BudgetsPage : IDisposable
     [Inject] private NavigationManager Navigation { get; set; } = null!;
 
     /// <summary>The form's address: <c>new</c>, a kept budget's id, or none for the list alone.</summary>
-    [Parameter] public string? Id { get; set; }
+    [Parameter]
+    public string? Id { get; set; }
 
     private static string Title => BudgetsWords.Words[BudgetsPart.Title];
     private static string Lead => BudgetsWords.Words[BudgetsPart.Lead];
@@ -69,7 +72,10 @@ public partial class BudgetsPage : IDisposable
         GC.SuppressFinalize(this);
     }
 
-    /// <summary>Reads the budgets; a refused key asks for the key, any other failure says what it was.</summary>
+    /// <summary>
+    /// Reads the budgets and the chats' asks waiting (F7.3); a refused key asks for the key, any other failure says
+    /// what it was.
+    /// </summary>
     private async Task LoadAsync()
     {
         _loading = true;
@@ -77,6 +83,7 @@ public partial class BudgetsPage : IDisposable
         try
         {
             _budgets = await Api.ListAsync();
+            _asks = await Api.WaitingAsync();
         }
         catch (AgentApiException ex)
         {
@@ -130,6 +137,20 @@ public partial class BudgetsPage : IDisposable
     private async Task RemoveAsync(string id)
     {
         await Api.RemoveAsync(id);
+        await LoadAsync();
+    }
+
+    /// <summary>Approves the ask, so its chat may go on, then reads the page again.</summary>
+    private async Task ApproveAsync(WaitingBudgetAsk ask)
+    {
+        await Api.ApproveAsync(ask);
+        await LoadAsync();
+    }
+
+    /// <summary>Refuses the ask, so its chat stays at its limit, then reads the page again.</summary>
+    private async Task RefuseAsync(WaitingBudgetAsk ask)
+    {
+        await Api.RefuseAsync(ask);
         await LoadAsync();
     }
 

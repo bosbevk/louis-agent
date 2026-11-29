@@ -51,6 +51,14 @@ public static class BudgetsWords
         BudgetsPart.NotANumber => "The limit and each warning are numbers.",
         BudgetsPart.CardNone => "No budgets yet.",
         BudgetsPart.CardNotRead => "Not read. Check the admin key, or the API.",
+        BudgetsPart.AsksTitle => "Asks to go on",
+        BudgetsPart.ColumnChat => "Chat",
+        BudgetsPart.ColumnBudget => "Budget",
+        BudgetsPart.ColumnGiven => "Given before",
+        BudgetsPart.ColumnAsked => "Asked",
+        BudgetsPart.Approve => "Approve",
+        BudgetsPart.Refuse => "Refuse",
+        BudgetsPart.AsksWaiting => "asks waiting",
         _ => throw new ArgumentOutOfRangeException(nameof(part), part, null)
     });
 

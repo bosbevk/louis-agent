@@ -32,4 +32,10 @@ public enum StreamErrorKind
     /// eval run stops.
     /// </summary>
     [WireName("budget_error")] Budget,
+
+    /// <summary>
+    /// One of the site's budgets reached its limit and asks to go on (F7.3): the request was never sent, and the
+    /// chat offers to go on, or says the site's owner was asked.
+    /// </summary>
+    [WireName("budget_ask_error")] BudgetAsk,
 }
