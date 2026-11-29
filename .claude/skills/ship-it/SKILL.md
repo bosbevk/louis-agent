@@ -97,6 +97,11 @@ the unit tests, then the integration tests. A push to a branch with no pull requ
   pull request's last push, a docs-only one too. The reviewer only reports. A finding is resolved when the
   thread that built the work fixed it, or when he said to leave it. A fix is a new push, so the reviewer reads
   the changed lines again and the checks run again before the merge.
+- **A change with code is reviewed by a fresh thread** (Louis, 2026-11-29: "add that line to ship-it"), since
+  `/review-the-code` holds that code is reviewed by a thread that didn't write it. So on "merge", the thread that
+  built a branch with code merges `main` in, runs the full suite, pushes, opens the pull request and hands the
+  review over: Louis starts `/review-the-code` in a fresh session and brings its findings back, and this thread
+  fixes them before the merge. A docs-only branch is reviewed where it was written.
 - **Code waits for green checks, and docs don't** (Louis's pick, 2026-11-21). A pull request that changes only
   docs merges on his word once the Docs tests pass locally:
   `dotnet test src/tests/engine/LouisAgent.Core.Tests --filter "FullyQualifiedName~Docs"`. One that changes
