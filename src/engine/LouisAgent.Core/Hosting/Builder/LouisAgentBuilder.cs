@@ -1,7 +1,13 @@
 using LouisAgent.Composition.Messages;
 using LouisAgent.Composition.Packs;
 using LouisAgent.Core.Agent.Catalog;
+using LouisAgent.Core.Config;
 using LouisAgent.Core.Hosting.Builder.Messages;
+using LouisAgent.Core.Hosting.Discovery;
+using LouisAgent.Core.Llm.Providers;
+using LouisAgent.Core.Sessions.Replay.Store;
+using LouisAgent.Core.Telemetry;
+using LouisAgent.Core.Web;
 using LouisAgent.Core.Hosting.Builder.Messages.Holes;
 
 namespace LouisAgent.Core.Hosting.Builder;
@@ -23,7 +29,11 @@ public sealed class LouisAgentBuilder
 {
     private readonly CatalogEntries<IAgentIdentity> _identities = new("identity", nameof(AddIdentity));
     private readonly CatalogEntries<IAgentPack> _packs = new("pack", nameof(AddPack));
+    private readonly List<ILlmProvider> _providers = [];
     private AgentCatalog? _whole;
+    private Func<AgentOptions, ReplayStore?, IWebAccess>? _web;
+    private IHostTelemetry? _telemetry;
+    private IToolDiscovery? _discovery;
 
     /// <summary>Adds a whole catalogue built elsewhere, in place of adding its parts one by one.</summary>
     public LouisAgentBuilder AddCatalog(AgentCatalog catalog)
@@ -61,6 +71,38 @@ public sealed class LouisAgentBuilder
         _identities.Add(typeof(TIdentity));
         return this;
     }
+
+    /// <summary>Names a model provider the host may talk to; one named twice is held once.</summary>
+    public LouisAgentBuilder Provider(ILlmProvider provider)
+    {
+        if (!_providers.Contains(provider))
+            _providers.Add(provider);
+        return this;
+    }
+
+    /// <summary>Names how the host builds its web access from its settings and its replay store.</summary>
+    public LouisAgentBuilder Web(Func<AgentOptions, ReplayStore?, IWebAccess> web)
+    {
+        _web = web;
+        return this;
+    }
+
+    /// <summary>Names the host's telemetry, started once its settings have loaded.</summary>
+    public LouisAgentBuilder Telemetry(IHostTelemetry telemetry)
+    {
+        _telemetry = telemetry;
+        return this;
+    }
+
+    /// <summary>Names what finds tools outside the engine, as the ACP server asks Rider.</summary>
+    public LouisAgentBuilder Discovery(IToolDiscovery discovery)
+    {
+        _discovery = discovery;
+        return this;
+    }
+
+    /// <summary>The services the host is built with: what was named, and none of each where nothing was.</summary>
+    public HostServices BuildServices() => new(_web, _telemetry, _discovery, [.. _providers]);
 
     /// <summary>
     /// The catalogue the host runs: the whole one given, else one of the parts added, checked as every catalogue is;
