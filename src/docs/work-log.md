@@ -14,11 +14,11 @@
 |---|---|---|
 | Features (`F`) | 177 | 79 |
 | Fixes (`FX`) | 260 | 4 |
-| Cleanups (`CL`) | 49 | 25 |
+| Cleanups (`CL`) | 49 | 26 |
 
 A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per item.
 
-## Open (107 in the TODO)
+## Open (108 in the TODO)
 
 | Id | What | Phase |
 |---|---|---|
@@ -130,6 +130,7 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | CL55 | Does an unanswered request belong in the usage ledger? A cancelled request is a record of 0 toke… | Cleanups |
 | CL71 | The ACP server on Microsoft's StreamJsonRpc, our read loop and writer gone; after FX4, plan first | Cleanups |
 | CL72 | The CLI's console drawn with Spectre.Console; after FX4, plan first | Cleanups |
+| CL74 | Every doc and the framework's site true again: the comparison, the pages, every doc's names and links | Now |
 
 ## Features (177 done)
 
