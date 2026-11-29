@@ -72,7 +72,7 @@ public class HowItWorksPageTests
             "UsageRecordingChatClient", "MarkTruncatedToolCallsAsync", "UseOpenTelemetry", "ModelReplayChatClient"
         ];
 
-        var named = HowItWorks.Layers.Select(layer => layer.Names[0]).ToList();
+        var named = HowItWorks.Layers.InOrder.Select(layer => layer.Names[0]).ToList();
         var where = partsInOrder.Select(part => build.IndexOf(part, StringComparison.Ordinal)).ToList();
 
         Assert.Multiple(() =>

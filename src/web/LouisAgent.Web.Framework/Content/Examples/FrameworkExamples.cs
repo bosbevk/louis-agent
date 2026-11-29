@@ -1,6 +1,8 @@
+using LouisAgent.Composition.Words;
 using LouisAgent.Diagrams.Icons;
 using LouisAgent.Diagrams.Tones;
 using LouisAgent.Web.Controls.Lists;
+using LouisAgent.Web.Framework.Content.Examples.Parts;
 
 namespace LouisAgent.Web.Framework.Content.Examples;
 
@@ -9,9 +11,11 @@ namespace LouisAgent.Web.Framework.Content.Examples;
 /// each from its identity's own summary and its catalogue, and what's next from the plans in TODO.
 /// </summary>
 /// <remarks>
-/// The page's lists as data, so the page only configures the framework's parts (ADR 0125).
+/// The page's lists as data, so the page only configures the framework's parts (ADR 0125), and what's coming a
+/// dictionary factory keyed by its places (ADR 0132).
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0125-a-site-is-configured-framework-components.md">ADR 0125: a site is configured framework components</seealso>
+/// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0132-words-come-from-a-dictionary-factory.md">ADR 0132: words come from a dictionary factory</seealso>
 public static class FrameworkExamples
 {
     /// <summary>
@@ -62,11 +66,14 @@ public static class FrameworkExamples
     /// Where louis-agent lives, and what's coming, in the order it is being built: the public site and this one, both
     /// live, then the docs, then the MCP server (Louis, 2026-11-17).
     /// </summary>
-    public static readonly IReadOnlyList<Term> Coming =
-    [
-        new(["louis-agent.dev"], "The public site, live. Websites with an agent, and the showroom."),
-        new(["framework.louis-agent.dev"], "This site, for developers, live."),
-        new(["docs.louis-agent.dev"], "Every doc of the source, in full. Next."),
-        new(["mcp://louis-agent"], "louis-agent over MCP, for your own client. After the docs.")
-    ];
+    public static readonly PartWords<ComingPlace, Term> Coming = PartWords<ComingPlace, Term>.Of(place => place switch
+    {
+        ComingPlace.PublicSite => new(["louis-agent.dev"],
+            "The public site, live. Websites with an agent, and the showroom."),
+        ComingPlace.FrameworkSite => new(["framework.louis-agent.dev"], "This site, for developers, live."),
+        ComingPlace.DocsSite => new(["docs.louis-agent.dev"], "Every doc of the source, in full. Next."),
+        ComingPlace.McpServer => new(["mcp://louis-agent"],
+            "louis-agent over MCP, for your own client. After the docs."),
+        _ => throw new ArgumentOutOfRangeException(nameof(place), place, null)
+    });
 }

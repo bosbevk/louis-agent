@@ -111,7 +111,7 @@ public class ExamplesPageTests
     [Test]
     public void WhatsComing_SaysThisSiteIsLive_AndListsNoEvals()
     {
-        var coming = FrameworkExamples.Coming.ToDictionary(term => term.Names[0], term => term.Text);
+        var coming = FrameworkExamples.Coming.InOrder.ToDictionary(term => term.Names[0], term => term.Text);
 
         Assert.Multiple(() =>
         {
