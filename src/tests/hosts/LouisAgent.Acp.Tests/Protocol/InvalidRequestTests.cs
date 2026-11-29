@@ -1,4 +1,5 @@
 using System.Text.Json;
+using LouisAgent.Acp.Protocol;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Prompting.Providers;
 
@@ -33,7 +34,8 @@ public class InvalidRequestTests
         var initialized = JsonDocument.Parse(lines[1]).RootElement;
         Assert.Multiple(() =>
         {
-            Assert.That(error.GetProperty("error").GetProperty("code").GetInt32(), Is.EqualTo(-32600));
+            Assert.That(error.GetProperty("error").GetProperty("code").GetInt32(),
+                Is.EqualTo(JsonRpcErrorCodes.InvalidRequest));
             Assert.That(error.GetProperty("id").ValueKind, Is.EqualTo(JsonValueKind.Null));
             Assert.That(initialized.GetProperty("id").GetInt32(), Is.EqualTo(1), "the server went on reading");
         });

@@ -17,6 +17,7 @@ internal sealed class AcpProcess : IDisposable
     private readonly List<string> _errors = [];
     private readonly Lock _gate = new();
 
+    /// <summary>Holds the process, before it is started.</summary>
     private AcpProcess(Process process) => _process = process;
 
     /// <summary>Every line it has written to stdout, in order.</summary>
@@ -68,14 +69,14 @@ internal sealed class AcpProcess : IDisposable
     }
 
     /// <summary>Waits for the reply to the request with this id.</summary>
-    public async Task<string> ReplyToAsync(int id)
+    public async Task<string> WaitForReplyAsync(int id)
     {
         await WaitUntilAsync(() => Lines.Any(line => IsReplyTo(line, id)), $"a reply to request {id}");
         return Lines.First(line => IsReplyTo(line, id));
     }
 
     /// <summary>Waits for a line on stderr.</summary>
-    public Task ErrorLineAsync(string line) => WaitUntilAsync(() => Errors.Contains(line), line);
+    public Task WaitForErrorLineAsync(string line) => WaitUntilAsync(() => Errors.Contains(line), line);
 
     /// <summary>
     /// Asks the process to stop the way its operating system does: SIGTERM on Linux and macOS, as Docker and systemd
@@ -85,7 +86,8 @@ internal sealed class AcpProcess : IDisposable
     {
         if (OperatingSystem.IsWindows())
         {
-            Outside.Tool(ConsoleBreak.TrySend(_process.Id), "Ctrl+Break needs a console the tests and the server share");
+            Outside.Tool(ConsoleBreak.TrySend(_process.Id),
+                "Ctrl+Break needs a console the tests and the server share");
             return;
         }
 
@@ -97,7 +99,7 @@ internal sealed class AcpProcess : IDisposable
     }
 
     /// <summary>Whether the process ended within <paramref name="allowance"/>.</summary>
-    public async Task<bool> EndedAsync(TimeSpan allowance)
+    public async Task<bool> EndsWithinAsync(TimeSpan allowance)
     {
         using var timer = new CancellationTokenSource(allowance);
         try

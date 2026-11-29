@@ -24,6 +24,13 @@ public class AcpStopTests
     private static readonly TimeSpan StopAllowance = TimeSpan.FromSeconds(10);
 
     /// <summary>
+    /// How long, once the model has the prompt, before the stop is sent, so the server is back waiting on stdin. A
+    /// separate process gives no sign of that wait, so this is a pause, not a signal; it errs long, since a stop sent
+    /// before the read would still pass and prove less.
+    /// </summary>
+    private static readonly TimeSpan BackAtTheRead = TimeSpan.FromMilliseconds(500);
+
+    /// <summary>
     /// A stop mid-prompt, with the server waiting on stdin, sends the cancelled reply before the host is disposed,
     /// and the process ends cleanly.
     /// </summary>
@@ -38,18 +45,18 @@ public class AcpStopTests
 
             // Open a session, send a prompt, and wait until it reaches the model and the server reads again.
             server.Send("""{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":1}}""");
-            await server.ReplyToAsync(1);
+            await server.WaitForReplyAsync(1);
             server.Send($$$"""{"jsonrpc":"2.0","id":2,"method":"session/new","params":{"cwd":"{{{folder}}}"}}""");
-            string session = JsonDocument.Parse(await server.ReplyToAsync(2)).RootElement.GetProperty("result")
+            string session = JsonDocument.Parse(await server.WaitForReplyAsync(2)).RootElement.GetProperty("result")
                 .GetProperty("sessionId").GetString()!;
             server.Send(
                 $$$"""{"jsonrpc":"2.0","id":{{{PromptId}}},"method":"session/prompt","params":{"sessionId":"{{{session}}}","prompt":[{"type":"text","text":"hello"}]}}""");
-            await server.ErrorLineAsync(ModelThatWaitsForTheStop.AskedLine);
-            await Task.Delay(TimeSpan.FromMilliseconds(500));
+            await server.WaitForErrorLineAsync(ModelThatWaitsForTheStop.AskedLine);
+            await Task.Delay(BackAtTheRead);
 
             var stopped = DateTime.UtcNow;
             server.AskToStop();
-            bool ended = await server.EndedAsync(StopAllowance);
+            bool ended = await server.EndsWithinAsync(StopAllowance);
             var took = DateTime.UtcNow - stopped;
 
             var lines = server.Lines;
