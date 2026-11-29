@@ -75,6 +75,9 @@ public enum BudgetsPart
     /// <summary>The form's title for a kept budget.</summary>
     ChangeBudget,
 
+    /// <summary>The form's line for a kept budget, on how its who and what are changed.</summary>
+    KeptHowToChange,
+
     /// <summary>The limit's label, in US dollars.</summary>
     LimitLabel,
 

@@ -1298,6 +1298,18 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX262 · What can't be changed is said, not shown as a control
+
+The form that changes a budget drew "For" and "Covers" as two dropdowns that did nothing. They were disabled on
+purpose, since a budget's id is made from who it is for and what it covers, but they looked exactly like the
+dropdown beside them that works, and nothing said why. A control that doesn't respond reads as broken, and it was
+reported as broken. Louis picked "Show as words" over making them changeable and over a greyed look: the kept
+form now says "each visitor, a day" over its fields, as the group's heading, and one quiet line says how to change
+them, by adding a new budget and removing this one. The sources agree: a disabled control leaves the tab order, so
+a keyboard can't reach it, and it rarely explains itself (Adrian Roselli, "Don't Disable Form Controls"; Staffbase's
+pattern on disabling elements). The lesson is that a fixed value is content, and content is written. Skill 18
+(testing and shipping: a person's "it's broken" is a finding even when every test passes).
+
 ## FX261 · Nothing asked is a known nothing
 
 Just after midnight the admin's Budgets page said "unknown" for today's spending, by everyone, by the visitors and

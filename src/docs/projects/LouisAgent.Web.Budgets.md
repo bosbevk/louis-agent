@@ -22,9 +22,10 @@ spending; then the words and the lookup tables.
 The page holds no HTML of its own (ADR 0125): its top is `PageTop` with an add and a reload, and below it three parts
 of its own, each made of the framework's controls. `BudgetSpent` is a `Panel` of `Figures`: today and this month, by
 everyone and by the visitors, the busiest visitor's day, and how many requests had no price. `BudgetForm` is a
-`Panel` of fields: two `ChoiceField`s for who the budget is for and what it covers, fixed once a budget is kept, a
-`NumberField` for its limit in US dollars, a `TextField` for the percents it warns at, a `ChoiceField` for what it
-does at the limit, and `ActionButton` and `ActionLink` to save or cancel. `BudgetRows` is a `Panel` holding a
+`Panel` of fields: for a new budget two `ChoiceField`s for who it is for and what it covers, a `NumberField` for its
+limit in US dollars, a `TextField` for the percents it warns at, a `ChoiceField` for what it does at the limit, and
+`ActionButton` and `ActionLink` to save or cancel. A kept budget's form has no fields for who and what. It says them
+in words over the other fields, such as "each visitor, a day", with a quiet line on how to change them. `BudgetRows` is a `Panel` holding a
 `DataTable` of the budgets, each row with its use beside its limit, a link to change it and a button to remove it.
 
 ![The budgets page: what it holds, from the spending to the form and the rows](diagrams/LouisAgent.Web.Budgets-components-page.svg)
@@ -38,7 +39,8 @@ ledger's US dollars, shown in the currency the admin picked, and redrawn when th
 ### 2. A budget, as the form holds it
 
 `BudgetDraft` holds what the admin is typing. Its id is who and what together, such as `each-visitor-day`, so one
-budget is kept for each pair, and a kept budget's who and what stay fixed in the form. The warnings are typed as
+budget is kept for each pair, and a kept budget's who and what stay fixed: the form shows them as words, not as
+fields that can't be used, and to change them a new budget is added and this one removed. The warnings are typed as
 percents, "50, 80", and become fractions. On save the form asks the budget its own problems first (`FindProblems`,
 the same check the API runs) and says them in its words before anything is sent; when the API still refuses, its
 reason shows on the form.
