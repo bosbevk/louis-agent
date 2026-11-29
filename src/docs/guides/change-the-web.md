@@ -117,11 +117,18 @@ the reader before the web can see it.
 
 `<ChatWidget Identity="the-identity" Title="…" Greeting="…" Placeholder="…" ButtonText="…" />` goes anywhere in a page
 or a layout, and a site's frame has a `Corner` slot, fixed lower right, for it. The identity is one the host's
-catalogue runs (`GET /v1/identities`). A visitor with no key or sign-in reaches it only through the host's open door,
+catalogue runs (`GET /v1/identities`). A site with no identity of its own leaves `Identity` out, and the host's own
+agent answers. A visitor with no key or sign-in reaches it only through the host's open door,
 `OPEN_IDENTITIES` and `OPEN_SESSIONS_PER_DAY` ([ADR 0099](../adr/0099-the-guide-answers-without-a-sign-in-within-a-cap.md)).
 
 A site wraps the tag once, with its own words, as a component of its own, so a page places that and nothing is
 configured twice. `ChatWidgetTests` pins it folded and open.
+
+To give the guide a place on one page, put a widget of the same identity in that page,
+`<ChatWidget Layout="WidgetLayout.InPlace" />`, inside a box whose size you set in the site's Sass. It fills the
+box, always open. When the site's frame has a widget of its own, the two share one talk, since every site keeps
+its guide, and only one answers: while the place is on screen it does and the site's widget folds to a
+button; scrolled away, the site's widget answers again. The starter's landing shows the widget in place on its own.
 
 ## Make a page move
 

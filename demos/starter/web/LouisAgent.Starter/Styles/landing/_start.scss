@@ -1,2 +1,6 @@
 /* The landing page takes the whole window, so the frame's .empty can centre what's in it. */
 .start-page { min-height: 100vh; }
+
+/* The box the guide stands in (F185.2): its size is set here and the page's Bootstrap classes place it. The band's
+   body fills it, so the guide in place takes what the topic leaves. */
+.start-guide { height: 32rem; max-width: 40rem; }

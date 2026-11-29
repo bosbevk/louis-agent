@@ -118,6 +118,45 @@ Concept: *9 Sessions and state* in the [goal](../GOAL.md): what a session was se
 appending keeps it valid. And *2 Reasoning and extended thinking*: the prefix a thinking model checks, and what each
 provider lets you do when it can't be kept.
 
+## F185.2: one talk, two places, one voice (2026-11-29)
+
+The new landing wants the guide to answer from inside a lit window on the page, while the site's own guide still
+stands in its corner or its bar. Louis picked a fourth way for the widget to stand, in place: the page drops the same
+`ChatWidget` in its own markup with `Layout="WidgetLayout.InPlace"`, and that panel is always open in the box the page
+sizes, with no round button and no window buttons.
+
+The talk itself needed nothing new. The kept guide (a Memento) already held the runner, the chat and the session, so
+a second widget of the same identity simply takes the same one, and what the visitor typed in the window is there
+when they open the corner. That is the lesson of this skill in one picture: the state lives apart from what draws
+it, so a surface can come and go, or be doubled, without the talk being lost.
+
+What did need something new was who answers. Both widgets heard the same door and the same runner, so a button's
+question would have been asked twice and the guide's page move made twice. A test with two widgets proved it first,
+then failed for that reason. Louis asked for a small answering coordinator in the door's folder, attached through
+`Join`, with ChatRunner and the talk left on the kept guide, and with special care that an old widget can never
+unregister a newer one. So the kept guide holds a line, `AnswerLine` (a Mediator, on Microsoft's in-memory state
+container), and each widget holds its own place in it, an `Answerer`. The top place answers. Because a widget only
+ever removes the object it holds, and never looks itself up by its identity, a page change that throws the old
+widget away after the new one arrived can't knock the new one out. Tests hold it exactly once with two widgets,
+through a widget going and being replaced.
+
+The window takes over while it is on screen. A small `PlaceWatch` asks the widget's script to watch the panel with
+the browser's `IntersectionObserver` and calls back across the edge; a quarter of it showing under the header counts
+as seen, the rule the site's blocks reveal by. While the window answers, the site's widget folds to the corner's
+button whatever its layout, so a bar never doubles the guide on one screen, and the line keeps that fold past a page
+change until the visitor opens it. The starter shows all of it: its landing puts its guide in a box of its own, and
+since the starter has no identity, the widget may now name none and the host's own agent answers.
+
+What didn't go well. The worker that built step 3 met the 200-line limit on the widget's code-behind, which is why
+the line went to a folder of its own, `Door/Answering/`, after a card. The starter's box looked fine in its test but
+not on the page: a band is a grid whose body lays out as if it weren't there, so a flex rule on the body never
+applied, and the panel filled only half its box until the band's rows were set. Only a look at the running page at
+1920 and 390 showed it. And the paid test call of the guide in its new place was not made, since this container
+has no model key; the starter was looked at with a placeholder key that can't answer.
+
+Concept: *9 Sessions and state* in the [goal](../GOAL.md): one agent, several surfaces, the same session drawn in two
+places with one of them in charge at a time.
+
 ---
 [Docs index](../README.md) · Related: [Learning write-ups](README.md) ·
 [LouisAgent.Api](../projects/LouisAgent.Api.md#8-sessions) · [Session architecture](../specs/SESSION_ARCHITECTURE.md)

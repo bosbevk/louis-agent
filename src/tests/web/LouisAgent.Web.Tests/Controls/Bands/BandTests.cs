@@ -1,4 +1,5 @@
 using LouisAgent.Web.Controls.Bands;
+using LouisAgent.Web.Controls.Bands.Body;
 
 namespace LouisAgent.Web.Tests.Controls.Bands;
 
@@ -142,6 +143,28 @@ public class BandTests
         {
             Assert.That(whole.Find("section").HasAttribute("data-whole"), Is.True);
             Assert.That(paged.Find("section").HasAttribute("data-whole"), Is.False);
+        });
+    }
+
+    /// <summary>
+    /// F185.2: a band whose body fills says so with its class, so its last part can take the band's height, as a
+    /// guide in a place of its own does; by default a band's content stands at its own height.
+    /// </summary>
+    [Test]
+    public void ABandWhoseBodyFills_SaysSo_AndOneByDefaultDoesNot()
+    {
+        using var ctx = new BunitContext();
+
+        var filled = ctx.Render<Band>(parameters => parameters
+            .Add(band => band.Id, "guide").Add(band => band.Body, BandBody.Fill).Add(band => band.Class, "start-guide"));
+        var natural = ctx.Render<Band>(parameters => parameters.Add(band => band.Id, "top"));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(filled.Find("section").ClassList,
+                Is.EquivalentTo(new[] { "band", "is-filled", "d-flex", "flex-column", "start-guide" }),
+                "its parts stand in one column, by Bootstrap's classes");
+            Assert.That(natural.Find("section").ClassList, Does.Not.Contain("is-filled"));
         });
     }
 }
