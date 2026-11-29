@@ -94,6 +94,12 @@ internal sealed class FakeSessionsApi
             JsonSerializer.Serialize(new ErrorEvent(new ErrorDetail(StreamErrorKind.AccountLimit.Wire(), message)),
                 SnakeCase));
 
+    /// <summary>A turn the API ended at one of the site's budgets (F7.2), with the words the chat shows.</summary>
+    public static string BudgetStopped(string message) =>
+        Sse("error",
+            JsonSerializer.Serialize(new ErrorEvent(new ErrorDetail(StreamErrorKind.Budget.Wire(), message)),
+                SnakeCase));
+
     /// <summary>The answer to one request, by its route.</summary>
     private HttpResponseMessage Answer(HttpRequestMessage request)
     {

@@ -1,6 +1,7 @@
 using LouisAgent.Choices;
 using LouisAgent.Composition.Agents;
 using LouisAgent.Core.Sessions.Replay;
+using LouisAgent.Core.Usage.Budgets;
 using LouisAgent.Core.Usage.Records;
 using LouisAgent.Evals.Contracts.Grading;
 using LouisAgent.Evals.Contracts.Runs;
@@ -34,12 +35,14 @@ namespace LouisAgent.Evals.Runs;
 /// <param name="sessions">The sessions API the agent is asked over.</param>
 /// <param name="judge">The judge that marks each criterion.</param>
 /// <param name="clock">What times each turn; the system's clock unless a test gives its own.</param>
+/// <param name="budgets">The site's budgets, which the judge's requests ask first; none asks nothing.</param>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0134-an-eval-is-one-file-of-conversations.md">ADR 0134: an eval is one file of conversations</seealso>
 public sealed class ConversationPlayer(
     SessionClient sessions,
     PageClient pages,
     Judge judge,
-    TimeProvider? clock = null)
+    TimeProvider? clock = null,
+    IBudgetCheck? budgets = null)
 {
     private readonly TimeProvider _clock = clock ?? TimeProvider.System;
     private readonly TurnGrader _grader = new(judge);
@@ -54,7 +57,8 @@ public sealed class ConversationPlayer(
         // are recorded under the play's run and task, so the ledger ties what judging cost to its run (F126.3.4).
         using var judging = JudgeReplay.Begin(trial);
         var playTags = new UsageTags(trial.Task, trial.Run, null);
-        using var grading = UsageScope.Begin(UsagePurpose.Grading, tags: playTags);
+        // The judge's requests ask the site's budgets first, as the agent's do (F7.2).
+        using var grading = UsageScope.Begin(UsagePurpose.Grading, tags: playTags, check: budgets);
         var transcripts = asked.Select(turn => turn.Transcript).ToList();
         var turns = new List<TurnRun>();
         for (int at = 0; at < asked.Count; at++)
@@ -126,6 +130,9 @@ public sealed class ConversationPlayer(
         // The model's account at its limit stops the run too: every ask after it would fail the same way (F8).
         var limit = events.OfType<ErrorReported>().FirstOrDefault(error => error.Kind == StreamErrorKind.AccountLimit);
         if (limit is not null) throw new AccountLimitReachedException(TurnTranscripts.MessageOf(limit) ?? "");
+        // So does one of the site's budgets: every ask after it would be stopped the same way (F7.2).
+        var budget = events.OfType<ErrorReported>().FirstOrDefault(error => error.Kind == StreamErrorKind.Budget);
+        if (budget is not null) throw new AgentBudgetReachedException(TurnTranscripts.MessageOf(budget) ?? "");
 
         var transcript = TurnTranscripts.Of(ask, events, _clock.GetElapsedTime(started));
         return new AskedTurn(transcript, TurnTranscripts.CostOf(events));

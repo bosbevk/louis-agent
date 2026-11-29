@@ -5,6 +5,7 @@ using LouisAgent.Evals.Grading.Turns;
 using LouisAgent.Composition.Messages;
 using LouisAgent.Api.Evals.Messages;
 using LouisAgent.Core.Sessions.Replay.Store;
+using LouisAgent.Core.Usage.Budgets;
 using LouisAgent.Evals.Runs;
 using LouisAgent.Evals.Runs.Store;
 using LouisAgent.Evals.Sessions;
@@ -25,13 +26,15 @@ namespace LouisAgent.Api.Evals;
 /// none when the host keeps no recordings.
 /// </param>
 /// <param name="clock">The time a run ends at.</param>
+/// <param name="budgets">The site's budgets, which the judge's requests ask first; none asks nothing.</param>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0134-an-eval-is-one-file-of-conversations.md">ADR 0134: an eval is one file of conversations</seealso>
 public sealed class RunWork(
     RunStore store,
     IChatClient judgeModel,
     Func<HttpClient> agentApi,
     ReplayStore? recordings,
-    TimeProvider clock)
+    TimeProvider clock,
+    IBudgetCheck? budgets = null)
 {
     /// <summary>Where this host keeps its runs.</summary>
     public RunStore Store => store;
@@ -49,7 +52,7 @@ public sealed class RunWork(
     /// </summary>
     public Func<RunSignals, Task> ForRegrade(EvalRun started, EvalRun graded, EvalFile file) =>
         signals => KeepAsync(started, signals, (kept, playing) =>
-            new Regrader(new TurnGrader(new Judge(judgeModel)), clock)
+            new Regrader(new TurnGrader(new Judge(judgeModel)), clock, budgets)
                 .RegradeAsync(started, graded, file, kept, playing));
 
     /// <summary>The run played over the sessions API, the agent asked at the program's own address.</summary>
@@ -59,7 +62,7 @@ public sealed class RunWork(
         using var http = agentApi();
         // The page a conversation names is asked of the same API and kept with the judge's answers (F126.3.3).
         var pages = new PageClient(http, recordings);
-        var player = new ConversationPlayer(new SessionClient(http), pages, new Judge(judgeModel), clock);
+        var player = new ConversationPlayer(new SessionClient(http), pages, new Judge(judgeModel), clock, budgets);
         await new EvalRunner(player, clock).RunAsync(started, file, kept, replayed, playing);
     }
 

@@ -225,8 +225,8 @@ the run; a budget saved later applies once the check reads the store again; and 
 louis-agent.dev, the framework's own site and the code-review demo take the budgets, and their admins show them on
 the budgets' page (`LouisAgent.Web.Budgets`). A chat's turn asks the check before each request, and a budget at its
 limit ends the turn with `budget_error`, and a warning that is the visitor's own reaches their chat as
-`budget_warning`, which the framework's chat draws as a notice in the answer. An eval run doesn't yet stop on a
-budget.
+`budget_warning`, which the framework's chat draws as a notice in the answer. An eval run asks the same check for
+its agent's turns and its judge's requests, and stops at a budget, naming it.
 The project is not a
 package ([ADR 0130](../adr/0130-the-framework-is-published-as-packages-one-tag-each.md)).
 

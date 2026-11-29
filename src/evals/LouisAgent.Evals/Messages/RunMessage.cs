@@ -28,6 +28,10 @@ public enum RunMessage
     [Holes(typeof(AccountLimitReachedHoles))]
     AccountLimitReached,
 
+    [Description("One of the site's budgets stopped the {Whose} before its next request, so the run stopped: {Reason}")]
+    [Holes(typeof(BudgetReachedHoles))]
+    BudgetReached,
+
     [Description("The page {Address} that a conversation names is not a page of this site, so the agent couldn't " +
                  "be asked with it.")]
     [Holes(typeof(PageNotOnTheSiteHoles))]
