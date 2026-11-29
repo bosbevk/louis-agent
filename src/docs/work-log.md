@@ -13,12 +13,12 @@
 | Kind | Done | Open in the TODO |
 |---|---|---|
 | Features (`F`) | 175 | 78 |
-| Fixes (`FX`) | 257 | 7 |
+| Fixes (`FX`) | 258 | 6 |
 | Cleanups (`CL`) | 49 | 25 |
 
 A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per item.
 
-## Open (109 in the TODO)
+## Open (108 in the TODO)
 
 | Id | What | Phase |
 |---|---|---|
@@ -79,7 +79,6 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | FX60 | a continued specialist's ledger rows name the turn that continued it | Later |
 | FX61 | A site whose host has no `ACCOUNTS_SQL_URL` still calls `/account/me` and `/account/providers`, gets `index.html` back and dies on the JSON (the starter's login and chat pages show Blazor's error bar); the client should take a host without accounts as "nobody signed in" (found in CL58) | Fixes |
 | FX252 | The coding agent's chat page lost its Stop button during a ten-minute turn and took messages the server refused as "still answering"; logged since 2026-11-27, waiting for evidence | Waiting for evidence |
-| FX269 | The budgets' one-copy guarantee kept by nothing but `maxReplicas: 1`, and unsaid in the budgets doc | Now |
 | FX270 | The budgets page counts unpriced requests but doesn't say the budgets undercount by them | Now |
 | FX271 | The budgets page's "Today" counts start again on a restart but read as the whole day's | Now |
 | F90 | WhatsApp as a host | Later |
@@ -313,10 +312,11 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (257 done)
+## Fixes (258 done)
 
 | Id | When | What |
 |---|---|---|
+| FX269 | 2026-11-29 | The budgets hold while a site runs one copy, said beside `maxReplicas: 1` in both app files and in the budgets doc, and held by a test; a shared total is planned as F184 |
 | FX268 | 2026-11-29 | A budget is said to be best effort: requests in flight together each pass the check, so it can overshoot by what they cost together; a hard limit is planned as F183 |
 | FX267 | 2026-11-29 | The admin's Overview says a period with no talks cost 0, not unknown, and still says unknown for talks the ledger holds nothing of; the engine's total stays as it is |
 | FX259 | 2026-11-29 | An eval run reads why its work ended from its two signals, not from the kind of error: a call that dies of the host's shutdown leaves the run as it was, and one that dies of a person's stop is kept as stopped; the test that failed once in the checks can't race any more |

@@ -247,6 +247,12 @@ ends, so requests in flight together, several chats under one day's or month's b
 calls, each pass it, and a budget can end above its limit by what they cost together. A hard limit, which reserves
 each request's estimated cost before it is sent and settles it after, is planned (F183).
 
+The budgets hold only while a site runs as one copy. The running total and the budgets the check keeps live in one
+process's memory, so two copies of a site would each count what they alone spent and each approve requests on
+their own. Each site's app file sets `maxReplicas: 1`, with a line beside it saying why, and nothing else keeps it
+so. A total shared between copies is planned (F184), and comes before any site runs more than one. A restart is
+different: the total reads the month's ledger again, so no spending is forgotten.
+
 The project is not a
 package ([ADR 0130](../adr/0130-the-framework-is-published-as-packages-one-tag-each.md)).
 

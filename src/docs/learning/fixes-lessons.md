@@ -1298,6 +1298,15 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX269 · A guarantee kept by chance is held by a test
+
+The budgets' running total is exact because each site runs one copy, and the only thing that made it so was
+`maxReplicas: 1` in two app files, set months before for cost, not for budgets. Nothing would have stopped someone
+raising it for a busy day, and two copies would each have counted and approved on their own. The fix is small: a
+line beside the setting that says why it is one, the budgets doc saying it plainly, and a test that fails if the
+line or the one goes, so the next person to touch it meets the reason first. The real cure, a total every copy
+shares, is planned as F184. Skill 18 (testing and shipping: a rule the code rests on is held where it is set).
+
 ## FX268 · A check and the spending it guards are two moments, not one
 
 F7.2's docs promised a budget would overshoot by one request's cost at most. That was true of a chat asking one thing
