@@ -1298,6 +1298,15 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX270 · A number is shown with what it means
+
+The budgets page already showed how many requests this month had no price. What it didn't say was that the budgets
+leave those out, since the running total adds nothing for a request it can't price, so a budget could read healthy
+while part of the use went uncounted. The number was true and the page still misled, because a reader takes a
+figure beside the budgets to be counted in them. One line under the figures, shown only when the count isn't 0, says
+what it means. Louis picked that over a strict setting that stops unpriced models outright, which stays possible
+later. Skill 13 (cost and token economics: unknown is said as unknown, and so is what it leaves out).
+
 ## FX269 · A guarantee kept by chance is held by a test
 
 The budgets' running total is exact because each site runs one copy, and the only thing that made it so was

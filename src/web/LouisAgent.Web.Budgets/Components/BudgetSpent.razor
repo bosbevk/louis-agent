@@ -1,5 +1,6 @@
 @* What was spent (F7.1): today and this month, by everyone and by the visitors, the busiest visitor, and the
-   requests nobody priced, in the currency the admin shows costs in. *@
+   requests nobody priced, in the currency the admin shows costs in, with a line saying the budgets leave those out
+   (FX270). *@
 <Panel>
     <Title>@SpentTitle</Title>
     <ChildContent>
@@ -14,5 +15,9 @@
                 <Figure Value="@Use.Unpriced.ToString()" Name="@UnpricedName"/>
             }
         </Figures>
+        @if (Use.Unpriced > 0)
+        {
+            <Well Text="@UnpricedLeftOut"/>
+        }
     </ChildContent>
 </Panel>

@@ -28,6 +28,7 @@ public partial class BudgetSpent
     private static string VisitorsName => BudgetsWords.Words[BudgetsPart.ByVisitors];
     private static string BusiestName => BudgetsWords.Words[BudgetsPart.Busiest];
     private static string UnpricedName => BudgetsWords.Words[BudgetsPart.Unpriced];
+    private static string UnpricedLeftOut => BudgetsWords.Words[BudgetsPart.UnpricedLeftOut];
 
     /// <summary>An amount in the admin's currency, or unknown.</summary>
     private string Money(decimal? usd) => OverviewMoney.Of(usd, "USD", Choice);

@@ -63,6 +63,9 @@ public enum BudgetsPart
     /// <summary>A budget that warns at none.</summary>
     NoWarnings,
 
+    /// <summary>What the requests without a price mean for the budgets (FX270).</summary>
+    UnpricedLeftOut,
+
     /// <summary>Before how many warnings a budget gave today (F7.2).</summary>
     Warned,
 

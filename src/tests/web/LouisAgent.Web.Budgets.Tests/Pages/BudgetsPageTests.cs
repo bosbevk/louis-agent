@@ -66,6 +66,25 @@ public class BudgetsPageTests
         });
     }
 
+    /// <summary>
+    /// Requests nobody priced are said to be left out of the budgets (FX270), so a budget that reads low isn't taken
+    /// for the whole spending; a month with none says nothing.
+    /// </summary>
+    [Test]
+    public void UnpricedRequests_AreSaidToBeLeftOutOfTheBudgets()
+    {
+        using var unpricedContext = new BunitContext();
+        using var pricedContext = new BunitContext();
+        var withUnpriced = Render(unpricedContext, new BudgetsApiStub(Use, VisitorDay));
+        var allPriced = Render(pricedContext, new BudgetsApiStub(Use with { Unpriced = 0 }, VisitorDay));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(withUnpriced.Find(".well").TextContent, Does.Contain("leave these out"));
+            Assert.That(allPriced.FindAll(".well"), Is.Empty);
+        });
+    }
+
     /// <summary>With no budget, the list says nothing limits the agents but the account.</summary>
     [Test]
     public void NoBudgets_SaysSo()
