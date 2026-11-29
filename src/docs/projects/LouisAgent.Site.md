@@ -102,14 +102,15 @@ The whole site is named in one place, `LouisAgentDevAreas.Name`. It turns on the
 demos. It names the part of the site each page is, so the guide knows how to lead: it sells on every page, and
 guides on `/demos` and on each demo's page. It gives the guide's bar its four chips, and opens the bar when the
 pointer is on it. It turns on the admin with the overview counting leads, and adds the CV's area. It gives every
-place on the pages its own address. And it offers the two themes, glass first, so glass is what a first visit gets.
+place on the pages its own address. And it offers the framework's three themes, glass first, so glass is what a first visit gets, then flat, then After
+hours, which a visitor picks on the look switch and the browser remembers.
 
 That one method is the site's Composition Root, the one place where it says which parts it uses. The browser's
 program and the host both hand it to `AddSiteAreas`, and the tests hand it there too, so all of them draw what the
 site draws.
 
 The site has no styles of its own. `Styles/app.scss` lists the framework's Sass, the showroom's mocked websites' look
-from it (`web/showroom/`), glass's and flat's sheets, and the framework's paper sheets for the CV's print, and
+from it (`web/showroom/`), the sheets of glass, flat and After hours, and the framework's paper sheets for the CV's print, and
 nothing else. Its pages hold no HTML (ADR 0125): the three showroom websites are the mock kit and the framework's
 prose controls, and each business's mark is an SVG file in `wwwroot/images/showroom/`, drawn by `MarkImage`.
 
@@ -471,8 +472,8 @@ The place to look a file up. The site is `src/site/LouisAgent.Site/`, and its ho
 | `Resumes/` | The CV's records by concern (`Basics/`, `History/`, `Skills/`, `Privacy/`), `ResumeReader`, `ResumeDates`, where a page gets it (`Sources/`) and the editor's draft (`Drafts/`) |
 | `Admin/` | The site's own area of the admin: `ResumeArea`, its link and card, `ResumeEditor` at `/admin/resume`, the page inside it (`ResumeSheet`) and `Forms/OffPageForm`; outside `Pages/`, so the page rules don't count it |
 | `Content/` | `SiteFacts`, the site's facts for search engines; `Cv` and `cv.json`, the CV the site is built with; `Trust/` (`TrustFact`, `TrustFacts`, `DataHandlers`), what the trust page says; `WorkWithUs/` (`WorkWithUsWords`, `WorkTile`, `PaymentShare`, and their parts' enums in `Parts/`), what the Work with us page says |
-| `LouisAgentDevAreas.cs` | The site's areas: the showroom, the focuses, the guide's chips, the bar opening under the pointer, the admin and the CV's area, its places, and glass and flat |
-| `Styles/app.scss` | The framework's Sass, the two themes and the paper sheets ([ADR 0085](../adr/0085-styles-are-written-in-sass.md)); the build makes `wwwroot/css/app.css` |
+| `LouisAgentDevAreas.cs` | The site's areas: the showroom, the focuses, the guide's chips, the bar opening under the pointer, the admin and the CV's area, its places, and glass, flat and After hours |
+| `Styles/app.scss` | The framework's Sass, the three themes and the paper sheets ([ADR 0085](../adr/0085-styles-are-written-in-sass.md)); the build makes `wwwroot/css/app.css` |
 | `wwwroot/` | `index.html` with its link card, the brand, the icons, the showroom's photos, the recordings, `sitemap.xml` and `robots.txt`; the CSS is built, and isn't in git |
 | `LouisAgent.SiteApi/Program.cs` | The host |
 | `LouisAgent.SiteApi/SiteCatalog.cs` | What the host runs: the guide and the three businesses, on the docs, leads and site packs |
