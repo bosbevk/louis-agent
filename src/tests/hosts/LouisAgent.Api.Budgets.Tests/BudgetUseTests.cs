@@ -62,6 +62,19 @@ public class BudgetUseTests
     }
 
     /// <summary>
+    /// A day nobody has asked anything yet spent nothing, by everyone, by the visitors and by the busiest of them,
+    /// while the month still counts yesterday (FX261: just after midnight the page said "unknown").
+    /// </summary>
+    [Test]
+    public void ADayWithNoRequests_SpentNothing_NotUnknown()
+    {
+        var use = BudgetUse.Of(Today, [Visitors(Noon.AddDays(-1), "visitor-a", 0.10m)]);
+
+        Assert.That(use, Is.EqualTo(new BudgetUseReply(new BudgetPeriodUse(0m, 0m),
+            new BudgetPeriodUse(0.10m, 0.10m), 0m, 0)));
+    }
+
+    /// <summary>
     /// A visitor sees their own day (F7.1 step 16): what they spent today, by their tag alone, against the tightest
     /// day's budget for each visitor; budgets for everyone or the visitors together aren't theirs.
     /// </summary>
@@ -102,5 +115,9 @@ public class BudgetUseTests
 
     /// <summary>A visitor's request, tagged by the open door and by their day's tag.</summary>
     private static UsageRecord Visitors(DateTimeOffset at, string visitor, decimal? usd) =>
-        Request(at, usd) with { Service = OpenDoor.LedgerService, Visitor = visitor };
+        Request(at, usd) with
+        {
+            Service = OpenDoor.LedgerService,
+            Visitor = visitor
+        };
 }

@@ -1298,6 +1298,18 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX261 · Nothing asked is a known nothing
+
+Just after midnight the admin's Budgets page said "unknown" for today's spending, by everyone, by the visitors and
+by the busiest of them. Nothing was wrong with the ledger: nobody had asked anything yet. The sum the page reads
+adds up what the priced requests cost, and gives null when none of them was priced, which is right, since a cost
+nobody priced is not free (ADR 0007). But a day with no requests has no priced ones either, so it took the same
+null, and "nothing happened" read as "we don't know". The visitor's own figure had already been given the
+difference by hand, which is the sign it belonged in the sum itself. Now the sum says 0 for no requests and null
+only for requests nobody priced, and every figure gets it, with the busiest visitor of an empty day 0 too. The
+lesson is to tell apart the two empties a total can have: none counted, and none countable. Skill 18 (testing and
+shipping: the edge a test missed was the day's first minute).
+
 ## FX260 · A name that only a stylesheet answers needs a test that asks it
 
 The admin's new Budgets link showed a filled purple square where every other link has its icon. The link asked for

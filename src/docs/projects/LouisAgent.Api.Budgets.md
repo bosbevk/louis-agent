@@ -80,8 +80,9 @@ each visitor can be read against its busiest visitor.
 It adds up the way every other reading of the ledger does, with core's `UsageReport.Total`, and it decides what
 "today" and "this month" are with core's `UsagePeriod`, by each request's UTC day, the same period the admin's
 overview uses. Amounts are in US dollars, the currency the price table prices in. A request nobody could price
-isn't counted as free: what was spent stays unknown when nothing was priced, and the reply says how many requests
-this month had no price.
+isn't counted as free: what was spent stays unknown when there were requests but none was priced, and the reply says
+how many requests this month had no price. A period with no requests at all is different: nothing was asked, so
+nothing was spent, and it reads 0, the busiest visitor of a day no visitor came too.
 
 `BudgetUse` reads no file. It's handed the records and hands back the reply, so a test gives it a ledger of its own;
 the routes read the month's ledger and call it.
@@ -165,7 +166,8 @@ own per test, dropped after it; it runs where `SESSIONS_MONGO_TEST_URL` names on
 tests read, and skips itself elsewhere. `BudgetDocumentTests` holds a document's wire names, its round trip, and a
 stored choice nobody knows failing loud. `BudgetUseTests` hands `BudgetUse` a ledger across two days, two months and
 two visitors, with one request unpriced: the day and the month by everyone and by the visitors, the busiest visitor's
-day, the unpriced request counted apart, and a ledger with nothing priced reading as unknown, never as nothing.
+day, the unpriced request counted apart, a ledger with nothing priced reading as unknown, never as nothing, and a day
+with no requests reading as nothing, never as unknown.
 `BudgetRoutesTests` runs the API in memory with the budgets mapped: a budget put, listed, changed and removed; the
 routes refused without the admin key; a budget with problems refused with every reason and not kept; a body that
 isn't a budget, or isn't this one, refused; a budget for each visitor refused on a host with no salt; and a host
