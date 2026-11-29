@@ -44,6 +44,12 @@ internal sealed class BudgetCheck(
     private readonly IBudgetAskStore _asks = asks ?? new InMemoryBudgetAskStore();
     private IReadOnlyList<Budget>? _budgets;
 
+    /// <summary>
+    /// Whether it counts what is spent: a host that keeps a usage ledger has a running total, and one that keeps none
+    /// has nothing to add up, so its budgets stop nothing (FX275).
+    /// </summary>
+    public bool Counted => spending is not null;
+
     /// <summary>The budgets it obeys now, by id; none until it has first read them.</summary>
     public IReadOnlyList<Budget> InForce => _budgets ?? [];
 

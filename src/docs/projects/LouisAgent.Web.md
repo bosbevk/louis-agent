@@ -159,7 +159,8 @@ the widget, the guide's bar and the showroom's live chat, hands its `MessageList
 on, and a recording hands none. The owner's own chat reads "go on" at once.
 A visitor's reads "waiting" until the owner answers, then "go on" or "refused". An answer the API couldn't give
 changes nothing and is read again next time. The answer isn't saved with the chat, since it is only true while the
-chat is open, and a new turn ends the check. After 15 minutes the chat stops checking. An approval after that still
+chat is open, and a new turn ends the check. So when a reload takes the chat up again (`ResumeAsync`) and its last
+turn asks to go on, the check starts again and reads the answer from the server. After 15 minutes the chat stops checking. An approval after that still
 lets its next message go on, because the check on the server knows.
 
 Going on takes two calls. `ChatRunner.CarryOnAsync` asks the API for the chat to go on, which grants the owner's own

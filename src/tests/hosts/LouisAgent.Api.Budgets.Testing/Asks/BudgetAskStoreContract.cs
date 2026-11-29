@@ -20,6 +20,63 @@ internal static class BudgetAskStoreContract
     private static BudgetAsk Waiting(string session = "s1", string budgetId = "chat-cap", DateTimeOffset? at = null) =>
         new(session, budgetId, BudgetAskAnswer.Waiting, 0, at ?? Noon);
 
+    /// <summary>
+    /// An ask is answered once (FX273): an approval and a refusal at once, and exactly one is kept, an approval with
+    /// one more grant.
+    /// </summary>
+    public static async Task AnAsk_IsAnsweredOnce(IBudgetAskStore store)
+    {
+        await store.SaveAsync(Waiting());
+
+        var answers = await Task.WhenAll(
+            Task.Run(() => store.TryAnswerAsync("s1", "chat-cap", BudgetAskAnswer.Approved)),
+            Task.Run(() => store.TryAnswerAsync("s1", "chat-cap", BudgetAskAnswer.Refused)));
+        var kept = await store.FindAsync("s1", "chat-cap");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(answers.Count(answer => answer is not null), Is.EqualTo(1));
+            Assert.That(kept, Is.EqualTo(answers.Single(answer => answer is not null)));
+            Assert.That(kept?.Grants, Is.EqualTo(kept?.Answer == BudgetAskAnswer.Approved ? 1 : 0));
+        });
+    }
+
+    /// <summary>Only a waiting ask is answered: one answered already, or never made, isn't.</summary>
+    public static async Task OnlyAWaitingAsk_IsAnswered(IBudgetAskStore store)
+    {
+        await store.SaveAsync(Waiting() with { Answer = BudgetAskAnswer.Refused });
+
+        var again = await store.TryAnswerAsync("s1", "chat-cap", BudgetAskAnswer.Approved);
+        var never = await store.TryAnswerAsync("s2", "chat-cap", BudgetAskAnswer.Approved);
+
+        Assert.Multiple(async () =>
+        {
+            Assert.That(again, Is.Null);
+            Assert.That(never, Is.Null);
+            Assert.That((await store.FindAsync("s1", "chat-cap"))?.Answer, Is.EqualTo(BudgetAskAnswer.Refused));
+        });
+    }
+
+    /// <summary>
+    /// A grant is given once for the grants seen (FX273): two at once for the same count, and one is given; the next
+    /// count gives the next grant.
+    /// </summary>
+    public static async Task AGrant_IsGivenOnce_ForTheGrantsSeen(IBudgetAskStore store)
+    {
+        var given = await Task.WhenAll(
+            Task.Run(() => store.TryGrantAsync("s1", "chat-cap", 0, Noon)),
+            Task.Run(() => store.TryGrantAsync("s1", "chat-cap", 0, Noon)));
+        bool next = await store.TryGrantAsync("s1", "chat-cap", 1, Noon);
+
+        Assert.Multiple(async () =>
+        {
+            Assert.That(given.Count(granted => granted), Is.EqualTo(1));
+            Assert.That(next, Is.True);
+            Assert.That(await store.FindAsync("s1", "chat-cap"),
+                Is.EqualTo(new BudgetAsk("s1", "chat-cap", BudgetAskAnswer.Approved, 2, Noon)));
+        });
+    }
+
     /// <summary>An ask is found by its chat and budget as it was saved; another pair finds none.</summary>
     public static async Task AnAsk_IsFoundByItsChatAndBudget(IBudgetAskStore store)
     {

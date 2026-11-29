@@ -1,16 +1,19 @@
 using LouisAgent.Api.Budgets.Asks;
 using LouisAgent.Api.Budgets.Asks.Mongo;
 using LouisAgent.Api.Budgets.Check;
+using LouisAgent.Api.Budgets.Messages;
 using LouisAgent.Api.Budgets.Store;
 using LouisAgent.Api.Budgets.Store.Mongo;
 using LouisAgent.Api.Endpoints.Admin;
 using LouisAgent.Api.Endpoints.Routing;
 using LouisAgent.Api.Sessions.Facts;
+using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Usage.Budgets;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using MongoDB.Driver;
 
 namespace LouisAgent.Api.Budgets;
@@ -60,6 +63,18 @@ public static class BudgetsStartup
     internal static IBudgetAskStore AskStoreFor(IMongoDatabase? database) =>
         database is null ? new InMemoryBudgetAskStore() : new MongoBudgetAskStore(database);
 
+    /// <summary>
+    /// Warns once in the log, as the host starts, when it keeps no ledger: nothing spent is counted, so its budgets
+    /// stop nothing, as the budgets page also says (FX275).
+    /// </summary>
+    internal static void SayWhenNothingIsCounted(IServiceProvider services)
+    {
+        if (services.GetRequiredService<BudgetCheck>().Counted) return;
+
+        var log = services.GetRequiredService<ILoggerFactory>().CreateLogger(nameof(BudgetsStartup));
+        log.LogWarning("{Warning}", MessageText.Format(BudgetMessage.NoLedgerNothingStops));
+    }
+
     /// <summary>The store for the database the API registered: MongoDB when there is one, memory otherwise.</summary>
     internal static IBudgetStore StoreFor(IMongoDatabase? database) =>
         database is null ? new InMemoryBudgetStore() : new MongoBudgetStore(database);
@@ -72,6 +87,7 @@ public static class BudgetsStartup
     /// </summary>
     public static IEndpointRouteBuilder MapLouisAgentBudgets(this IEndpointRouteBuilder v1, string? adminKey)
     {
+        SayWhenNothingIsCounted(v1.ServiceProvider);
         var handlers = v1.ServiceProvider.GetRequiredService<BudgetHandlers>();
         var asks = v1.ServiceProvider.GetRequiredService<BudgetAskHandlers>();
         v1.MapGet("/sessions/{id}/budget", handlers.VisitorDayAsync);

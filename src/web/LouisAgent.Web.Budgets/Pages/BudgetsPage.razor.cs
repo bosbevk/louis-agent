@@ -47,6 +47,7 @@ public partial class BudgetsPage : IDisposable
     private static string Lead => BudgetsWords.Words[BudgetsPart.Lead];
     private static string AddText => BudgetsWords.Words[BudgetsPart.Add];
     private static string ReloadText => BudgetsWords.Words[BudgetsPart.Reload];
+    private static string NoLedger => BudgetsWords.Words[BudgetsPart.NoLedger];
 
     /// <summary>Whether the form is a kept budget's.</summary>
     private bool IsKept => Id is { } id && id != BudgetAddress.New;

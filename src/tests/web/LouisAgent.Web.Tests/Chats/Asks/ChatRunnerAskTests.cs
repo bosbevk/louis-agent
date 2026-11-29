@@ -20,6 +20,7 @@ public class ChatRunnerAskTests
     {
         public readonly ChatRunner Runner;
         public readonly StubHandler Handler;
+        public readonly ChatStore Store;
 
         /// <summary>Builds it, on a clock that never moves by itself.</summary>
         public Harness()
@@ -27,7 +28,8 @@ public class ChatRunnerAskTests
             var settings = new ChatSettings();
             var api = FixtureApi.Client(settings, out Handler, asksToGoOn: true);
             var clock = new FakeTimeProvider(new DateTimeOffset(2026, 11, 29, 12, 0, 0, TimeSpan.Zero));
-            Runner = new ChatRunner(api, new ChatStore(new RecordingJSRuntime(), settings), new ChatText(),
+            Store = new ChatStore(new RecordingJSRuntime(), settings);
+            Runner = new ChatRunner(api, Store, new ChatText(),
                 () => api.CreateSessionAsync([SampleToolset.Alpha]), clock)
             { Draft = "Hallo?" };
         }
@@ -54,6 +56,30 @@ public class ChatRunnerAskTests
             Assert.That(stopped.AsksToGoOn, Is.True);
             Assert.That(stopped.Ask, Is.EqualTo(BudgetAskState.GoOn));
         });
+    }
+
+    /// <summary>
+    /// A chat a reload takes up, whose last turn stopped at an ask budget, reads its ask again (FX272): the state
+    /// isn't saved, so the check starts again from the server's answer.
+    /// </summary>
+    [Test]
+    public async Task AReloadedChatThatAsks_ReadsItsAskAgain()
+    {
+        var h = new Harness();
+        var stopped = new Turn { AsksToGoOn = true };
+        var saved = new Chat
+        {
+            SessionId = FixtureApi.SessionId,
+            UpdatedAt = DateTimeOffset.UtcNow,
+            Turns = [stopped]
+        };
+        await h.Store.LoadAsync();
+        h.Store.Chats.Add(saved);
+
+        await h.Runner.ResumeAsync();
+        for (int tries = 0; tries < 100; tries++) await Task.Yield();
+
+        Assert.That(stopped.Ask, Is.EqualTo(BudgetAskState.GoOn));
     }
 
     /// <summary>

@@ -40,6 +40,9 @@ internal sealed class BudgetsApiStub
     /// <summary>Since when the day's counts were kept, when the host started today; none for the whole day.</summary>
     public DateTimeOffset? TodaySince { get; set; }
 
+    /// <summary>Whether the host counts what is spent, as one with a ledger does (FX275); it does by default.</summary>
+    public bool Counted { get; set; } = true;
+
     /// <summary>The asks waiting for the owner (F7.3); none by default.</summary>
     public List<WaitingBudgetAsk> Waiting { get; } = [];
 
@@ -94,7 +97,7 @@ internal sealed class BudgetsApiStub
     {
         Reads++;
         var reply = new BudgetsReply([.. _budgets.OrderBy(budget => budget.Id, StringComparer.Ordinal)], _use, Today,
-            TodaySince);
+            TodaySince, Counted);
         var content = JsonContent.Create(reply, options: BudgetJson.Options);
         return new HttpResponseMessage(HttpStatusCode.OK) { Content = content };
     }
