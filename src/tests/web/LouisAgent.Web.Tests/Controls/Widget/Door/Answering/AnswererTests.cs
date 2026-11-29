@@ -298,6 +298,30 @@ public class AnswererTests
         });
     }
 
+    /// <summary>
+    /// FX280: A answers in view; B joins below the fold, so its watch lets go at once; then A scrolls away. Neither is
+    /// in view, so the site's widget answers, never B.
+    /// </summary>
+    [Test]
+    public void APlaceJoinsOutOfView_TheAnsweringScrollsAway_TheSitesWidgetAnswers()
+    {
+        var door = new GuideDoor();
+        var kept = Kept();
+        var site = Widget.Joining(kept, door);
+        var first = Widget.Joining(kept, door);
+        first.Place.Take();
+        var second = Widget.Joining(kept, door);
+
+        second.Place.LetGo();
+        first.Place.LetGo();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(site.Place.Answers, Is.True, "no place is in view");
+            Assert.That(second.Place.Answers, Is.False, "joined out of view and never came into it");
+        });
+    }
+
     /// <summary>A widget that waits lets go or goes, and the one answering is not disturbed.</summary>
     [Test]
     public void AWaitingWidgetLetsGo_TheOneAnsweringIsNotDisturbed()

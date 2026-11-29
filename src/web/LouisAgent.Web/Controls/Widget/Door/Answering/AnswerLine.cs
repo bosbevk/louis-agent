@@ -4,10 +4,9 @@ namespace LouisAgent.Web.Controls.Widget.Door.Answering;
 /// The widgets of one guide in line to answer (F185.2): the one at the top answers the door's questions and the
 /// guide's page moves, and only it. The first widget answers, as a lone one always has. One that takes over goes on
 /// top, and one that lets go steps to the back, answering or not, so the one before it that is still in view answers
-/// again. A widget that comes later waits
-/// just behind the one answering, so when that one goes, as the site's widget does on a page change, the newer one
-/// answers next. A take-over also folds the guide, and that fold is kept here, past a page change, until the guide is
-/// opened again.
+/// again. A widget that comes later waits just behind the one answering, so when that one goes, as the site's widget
+/// does on a page change, the newer one answers next. A take-over also folds the guide, and that fold is kept here,
+/// past a page change, until the guide is opened again.
 /// </summary>
 /// <remarks>
 /// Mediator (Gang of Four), on Microsoft's in-memory state container (Louis's pick "A", a small answering coordinator
