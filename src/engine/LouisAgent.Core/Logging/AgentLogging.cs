@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Reflection;
 using System.Text;
 using LouisAgent.Core.Logging.Messages;
+using LouisAgent.Core.Logging.Messages.Holes;
 using Microsoft.Extensions.Logging;
 using Serilog;
 using Serilog.Events;
@@ -16,15 +17,17 @@ namespace LouisAgent.Core.Logging;
 
 /// <summary>
 /// Logging for every host: <see cref="Microsoft.Extensions.Logging.ILogger"/> with Serilog behind it, configured once
-/// per process by <c>AgentHost</c> (src/docs/CLAUDE.md, *Messages and logging*). Everything goes to <b>stderr</b>, never
-/// stdout, which carries the ACP and MCP protocols. With a log directory, events marked as records
+/// per process by <c>AgentHost</c> (src/docs/CLAUDE.md, *Messages and logging*). Everything goes to <b>stderr</b>,
+/// never stdout, which carries the ACP and MCP protocols. With a log directory, events marked as records
 /// (<see cref="RecordProperty"/>) go to their own JSON-lines files instead of the console. With
 /// <c>OTEL_EXPORTER_OTLP_ENDPOINT</c> set, every line also goes to that OpenTelemetry collector, named for its host
 /// (F52, ADR 0064).
 /// </summary>
 public static class AgentLogging
 {
-    /// <summary>Console lines read as they always have: <c>[INFO] …</c>, <c>[ERROR] …</c>, <c>[MCP] …</c>.</summary>
+    /// <summary>
+    /// Console lines read as they always have: <c>[INFO] …</c>, <c>[ERROR] …</c>, <c>[MCP] …</c>.
+    /// </summary>
     internal const string ConsoleTemplate = "[{Tag}] {Message:lj}{NewLine}{Exception}";
 
     /// <summary>
@@ -66,6 +69,13 @@ public static class AgentLogging
 
     /// <summary>The factory a host gives to whatever wants one (ASP.NET Core, the MCP SDK).</summary>
     public static ILoggerFactory LoggerFactory => Factory;
+
+    /// <summary>
+    /// The same root, as a provider a .NET host logs through in place of its own console logger (F140.1), so the
+    /// host's lines go where core's do, to stderr, and never to stdout. The host doesn't own the root, so it can't
+    /// dispose it.
+    /// </summary>
+    internal static ILoggerProvider CreateHostProvider() => new SerilogLoggerProvider(Root, dispose: false);
 
     /// <summary>A logger named for the class that logs.</summary>
     public static ILogger<T> For<T>() => new Logger<T>(Factory);
@@ -150,14 +160,15 @@ public static class AgentLogging
 
         var log = Factory.CreateLogger(typeof(AgentLogging));
         if (unusable is not null)
-            log.Log(LogLevel.Warning, LoggingLogMessage.FileLoggingDisabled,
-                new
-                {
-                    Directory = logDirectory,
-                    Reason = unusable.Message
-                });
-        else if (announce)
-            log.Log(LogLevel.Information, LoggingLogMessage.LoggingTo, new { Path = runFile });
+        {
+            var disabled = new FileLoggingDisabledHoles(logDirectory, unusable.Message);
+            log.Log(LogLevel.Warning, LoggingLogMessage.FileLoggingDisabled, disabled);
+        }
+        else if (announce && runFile is not null)
+        {
+            var loggingTo = new LoggingToHoles(runFile);
+            log.Log(LogLevel.Information, LoggingLogMessage.LoggingTo, loggingTo);
+        }
     }
 
     /// <summary>
@@ -174,7 +185,9 @@ public static class AgentLogging
     internal static string ServiceName =>
         KebabOf((Assembly.GetEntryAssembly()?.GetName().Name ?? "agent").Replace("LouisAgent.", ""));
 
-    /// <summary>A PascalCase name in small letters, a dash where each new word starts: <c>CodingApi</c> is <c>coding-api</c>.</summary>
+    /// <summary>
+    /// A PascalCase name in small letters, a dash where each new word starts: <c>CodingApi</c> is <c>coding-api</c>.
+    /// </summary>
     private static string KebabOf(string name)
     {
         var kebab = new StringBuilder(name.Length + 4);
@@ -189,7 +202,10 @@ public static class AgentLogging
         return kebab.ToString();
     }
 
-    /// <summary>A new run file's path in the directory, named for the host, the time and the process.</summary>
+    /// <summary>
+    /// A new run file's path in the directory, named for the host, the time it started in UTC, and the process.
+    /// </summary>
     private static string NewRunFile(string directory) =>
-        Path.Combine(directory, $"agent-{ServiceName}-{DateTime.Now:yyyyMMdd-HHmmss}-{Environment.ProcessId}.log");
+        Path.Combine(directory,
+            $"agent-{ServiceName}-{TimeProvider.System.GetUtcNow():yyyyMMdd-HHmmss}-{Environment.ProcessId}.log");
 }

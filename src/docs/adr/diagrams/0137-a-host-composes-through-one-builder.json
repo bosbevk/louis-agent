@@ -1,0 +1,26 @@
+{
+  "kind": "cards",
+  "title": "0137 at a glance: a host composes through one builder",
+  "cards": {
+    "rows": [
+      { "cards": [
+        { "id": "call", "icon": "terminal", "title": "One call", "code": "builder.AddLouisAgent(agent => ...)",
+          "look": "highlight",
+          "text": "Every host's program names its parts and its catalogue on .NET's IHostApplicationBuilder." }
+      ] },
+      { "cards": [
+        { "id": "names", "icon": "code", "title": "Bare, or Add",
+          "text": "A part of the host is bare. What goes into the catalogue takes Add. A test holds it." },
+        { "id": "packs", "icon": "box", "title": "A pack's settings",
+          "text": "The host's: it adds a settings pack as an instance. An agent asks only by type." },
+        { "id": "source", "icon": "book", "title": "One source",
+          "text": "A whole catalogue, or one built part by part, never both." }
+      ] }
+    ],
+    "links": [
+      { "from": "call", "to": "names" },
+      { "from": "call", "to": "packs" },
+      { "from": "call", "to": "source" }
+    ]
+  }
+}

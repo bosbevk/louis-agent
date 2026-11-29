@@ -12,8 +12,8 @@
 
 | Kind | Done | Open in the TODO |
 |---|---|---|
-| Features (`F`) | 179 | 80 |
-| Fixes (`FX`) | 266 | 4 |
+| Features (`F`) | 180 | 80 |
+| Fixes (`FX`) | 268 | 4 |
 | Cleanups (`CL`) | 50 | 27 |
 
 A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per item.
@@ -134,11 +134,12 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | CL75 | Record the turn film again, with the budgets' layer | Cleanups |
 | CL76 | Split `FrameworkFeatures` by area before 200 lines | Cleanups |
 
-## Features (179 done)
+## Features (180 done)
 
 | Id | When | What |
 |---|---|---|
 | F185.2 | 2026-11-29 | The guide, in place: a fourth way for the framework's widget to stand, always open in a box a page gives it, sharing the site's guide's talk; one widget answers the door and the page moves at a time, the one in place while it is on screen, and the site's guide folds to a button until opened; a widget may name no identity, and the starter's landing shows its guide in place |
+| F140.1 | 2026-11-29 | The builder, and every console host on it: `AddLouisAgent` on .NET's host builder, bare parts and Add for the catalogue held by a rule test, a pack by instance or type with no new(), the stdout gate, and the CLI, ACP and MCP programs on it |
 | F185.1 | 2026-11-29 | After hours, the theme: the framework's third theme, night and dusk, offered third on louis-agent.dev's look switch; a lit-window card that sets its own words and grounds, a sky behind the page, buttons that hang as signs from two strings, three new framework names (`--web-press-radius`, `--web-press-hang` and a card's words and grounds) with glass, flat and retro unchanged, and every word held to 4.5 to 1 by a test that works out the contrast |
 | F7 | 2026-11-29 | Cost you can see and stop, closed: its three children built (F7.1 the budgets page, F7.2 a budget warns and stops, F7.3 ask to continue); budgets for everyone, the visitors and each visitor, per chat, task, run, day or month, set on each site's admin page, checked before every model request, best effort on one copy of a site (F183, F184 later) |
 | F7.3 | 2026-11-29 | Ask to continue: a chat at an ask budget stops with `budget_ask_error`; the owner's own chat goes on at a tap, one more of the limit each time, and a visitor's waits, checking every 15 seconds for up to 15 minutes, while the owner approves or refuses on the budgets page, whose home card counts the asks; going on is a permission, then a message that carries the answer on; asks kept in MongoDB beside the budgets; an eval run stops at one |
@@ -318,10 +319,12 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (266 done)
+## Fixes (268 done)
 
 | Id | When | What |
 |---|---|---|
+| FX279 | 2026-11-29 | SIGQUIT is a console host's graceful stop on Windows alone, so Unix keeps its core dump |
+| FX278 | 2026-11-29 | A console host's stop cancels its run, joins it, then a five-second grace before the host is disposed |
 | FX277 | 2026-11-29 | A visitor's child chat takes its parent's key, so after a restart from another address both still count for the same visitor |
 | FX276 | 2026-11-29 | A visitor's chat stored before keys were kept drops its old day tag, counting toward the visitors but toward no one visitor |
 | FX275 | 2026-11-29 | A host with no usage ledger says on its budgets page, and once in its log, that its budgets stop nothing |

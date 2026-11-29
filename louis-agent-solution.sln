@@ -427,6 +427,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "adr", "adr", "{7B2E4C10-9D3
 		src\docs\adr\0134-an-eval-is-one-file-of-conversations.md = src\docs\adr\0134-an-eval-is-one-file-of-conversations.md
 		src\docs\adr\0135-licence-mit.md = src\docs\adr\0135-licence-mit.md
 		src\docs\adr\0136-an-app-is-built-from-a-description-or-code.md = src\docs\adr\0136-an-app-is-built-from-a-description-or-code.md
+		src\docs\adr\0137-a-host-composes-through-one-builder.md = src\docs\adr\0137-a-host-composes-through-one-builder.md
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "architecture", "architecture", "{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0102}"
@@ -820,6 +821,8 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LouisAgent.Api.Budgets.Testing", "src\tests\hosts\LouisAgent.Api.Budgets.Testing\LouisAgent.Api.Budgets.Testing.csproj", "{4FBB96BA-67C3-4E83-98E3-84B0BD1A3078}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LouisAgent.Api.Budgets.IntegrationTests", "src\tests\hosts\LouisAgent.Api.Budgets.IntegrationTests\LouisAgent.Api.Budgets.IntegrationTests.csproj", "{63B5048A-862D-4767-AAFA-DD9A47036172}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LouisAgent.Cli.Tests", "src\tests\hosts\LouisAgent.Cli.Tests\LouisAgent.Cli.Tests.csproj", "{26B728BA-D5FD-4B35-B215-1BFFE6E30743}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -2343,11 +2346,24 @@ Global
 		{63B5048A-862D-4767-AAFA-DD9A47036172}.Release|x64.Build.0 = Release|Any CPU
 		{63B5048A-862D-4767-AAFA-DD9A47036172}.Release|x86.ActiveCfg = Release|Any CPU
 		{63B5048A-862D-4767-AAFA-DD9A47036172}.Release|x86.Build.0 = Release|Any CPU
+		{26B728BA-D5FD-4B35-B215-1BFFE6E30743}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{26B728BA-D5FD-4B35-B215-1BFFE6E30743}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{26B728BA-D5FD-4B35-B215-1BFFE6E30743}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{26B728BA-D5FD-4B35-B215-1BFFE6E30743}.Debug|x64.Build.0 = Debug|Any CPU
+		{26B728BA-D5FD-4B35-B215-1BFFE6E30743}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{26B728BA-D5FD-4B35-B215-1BFFE6E30743}.Debug|x86.Build.0 = Debug|Any CPU
+		{26B728BA-D5FD-4B35-B215-1BFFE6E30743}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{26B728BA-D5FD-4B35-B215-1BFFE6E30743}.Release|Any CPU.Build.0 = Release|Any CPU
+		{26B728BA-D5FD-4B35-B215-1BFFE6E30743}.Release|x64.ActiveCfg = Release|Any CPU
+		{26B728BA-D5FD-4B35-B215-1BFFE6E30743}.Release|x64.Build.0 = Release|Any CPU
+		{26B728BA-D5FD-4B35-B215-1BFFE6E30743}.Release|x86.ActiveCfg = Release|Any CPU
+		{26B728BA-D5FD-4B35-B215-1BFFE6E30743}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
+		{26B728BA-D5FD-4B35-B215-1BFFE6E30743} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0171}
 		{D75EE941-E529-4772-A167-BAB95713163A} = {6F1D3A52-8C47-4E19-9B20-3A7C51E0D401}
 		{C3300A33-7E1B-4C9A-9F7D-2026110700C2} = {6F1D3A52-8C47-4E19-9B20-3A7C51E0D401}
 		{C3300A33-7E1B-4C9A-9F7D-2026110700C1} = {6F1D3A52-8C47-4E19-9B20-3A7C51E0D401}

@@ -29,7 +29,7 @@ per pack.
 **What was read.** The Standard Agent Specification, version 0.2.0, where an agent is an npm package whose
 `package.json` names its entry agents and where installing a package does nothing until a host composes it. The
 repo's two contracts, `IAgentIdentity` and `IAgentPack`. The catalogue above. ADR 0130. And the older builder plan,
-[F106.1](F106.1-agent-builder.md), which already sketches `AddPack` and `AddIdentity`. Each identity project also
+F106.1's plan, which sketched `AddPack` and `AddIdentity`, since built in F140.1. Each identity project also
 embeds its `*.eval.json` beside its prompts, so an agent's eval already travels in its package and needed no choice.
 
 ## Louis's picks, 2026-11-29
@@ -85,7 +85,7 @@ public static LouisAgentBuilder AddPuls(this LouisAgentBuilder agent) => agent
 
 The method passes no settings. The recipes pack and the shop-prices pack take settings today, read from the host's
 environment, and under the pick above they stay the host's: how the builder hands a pack its settings is for
-F140's plan. The names `LouisAgentBuilder`, `AddPack` and `AddIdentity` are F106.1's and may change then.
+F140's plan. `LouisAgentBuilder`, `AddPack` and `AddIdentity` are built, by F140.1.
 
 ## What an agent package holds
 

@@ -1,0 +1,24 @@
+{
+  "kind": "sequence",
+  "title": "F140 one builder: a web host starts",
+  "caption": "The program names its parts once. The builder makes the host's context, the parts register what they need, and UseLouisAgent runs their stages in order.",
+  "sequence": {
+    "participants": [
+      { "id": "P", "icon": "terminal", "tone": "blue", "label": "Program.cs" },
+      { "id": "W", "icon": "box", "tone": "teal", "label": "WebApplicationBuilder" },
+      { "id": "B", "icon": "settings", "tone": "violet", "label": "LouisAgentBuilder" },
+      { "id": "H", "icon": "server", "tone": "violet", "label": "AgentHost" },
+      { "id": "A", "icon": "browser", "tone": "amber", "label": "WebApplication" }
+    ],
+    "steps": [
+      { "step": "message", "from": "P", "to": "W", "text": "AddLouisAgent(agent => agent.Anthropic().Web().Api().Site<App>().AddCatalog(catalog))" },
+      { "step": "message", "from": "W", "to": "B", "text": "new LouisAgentBuilder(Services), then the lambda" },
+      { "step": "message", "from": "B", "to": "H", "text": "Build(catalogue, services) once" },
+      { "step": "reply", "from": "H", "to": "B", "text": "AgentHostContext" },
+      { "step": "message", "from": "B", "to": "W", "text": "the context and each part's services registered" },
+      { "step": "message", "from": "P", "to": "A", "text": "builder.Build(), then app.UseLouisAgent()" },
+      { "step": "message", "from": "A", "to": "A", "text": "each part's Use, by stage: who you are, the key, files, pages, routes" },
+      { "step": "message", "from": "P", "to": "A", "text": "app.Run()" }
+    ]
+  }
+}

@@ -18,8 +18,12 @@ that never reach the model, the cost line after each answer, and how it finds it
 
 ### 1. Starting
 
-Your program makes one call, `CliHost.RunAsync`. It builds the engine with `AgentHost.Build`, then hands it to a
-`ConsoleChat`. If you passed a prompt, the chat answers that one prompt and stops (`RunSinglePromptAsync`).
+Your program makes .NET's host builder with `Host.CreateApplicationBuilder(args)`, names its providers, its parts
+and its catalogue in one `builder.AddLouisAgent(agent => …)` call, and runs the host it made with
+`builder.Build().RunCliAsync(args)`. That asks the host for its context, which core builds with `AgentHost.Build` the
+first time it is asked, and hands the engine to a `ConsoleChat`. A program that wants to hand the parts over by hand
+calls `CliHost.RunAsync(args, catalog, services)` instead, which does the same from a catalogue and a
+`HostServices`. If you passed a prompt, the chat answers that one prompt and stops (`RunSinglePromptAsync`).
 Otherwise it opens the interactive loop (`RunAsync`). The library never picks a pack itself: your program names its
 identities and packs in the catalogue it hands over, because a library can't reference someone else's project.
 
@@ -47,6 +51,12 @@ the end. Blank lines you type are ignored.
 **Ctrl+C** stops the reply that's running, and the chat shows `[stopped]`. If no reply is running, it exits. Typing
 `exit`, or reaching the end of the input, quits too. A reply that fails shows its error, and the chat carries on. A
 single prompt that fails prints its error and exits with code 1, so a script can tell.
+
+The host can be asked to stop too, by SIGTERM, as `docker stop` sends it. Then the chat is told through a
+cancellation token: a reply in progress stops and shows `[stopped]`, and the loop ends before its next prompt. A
+single prompt the stop cancels shows `[stopped]` and ends normally, never on the failing path, so the host still stops
+and is disposed. A chat already waiting at its prompt can't be interrupted, since a console read doesn't take a
+token, so the host gives it core's grace period and then ends without it.
 
 ### 4. Commands that never reach the model
 
@@ -87,7 +97,7 @@ These are the types involved:
 
 | File | What's in it |
 |---|---|
-| `CliHost.cs` | The one call a program makes: takes the catalogue, then picks one-shot or interactive |
+| `CliHost.cs` | The one call a program makes: `RunCliAsync` on the host the builder made, or `RunAsync` with a catalogue by hand; then one-shot or interactive |
 | `ConsoleChat.cs` | The chat on the console: the loop, a single prompt, the stream drawn as text, the usage line |
 | `Messages/CliUserText.cs` | The screen's words: the banner, the prompts, the status lines (ADR 0009) |
 | `Messages/Holes/` | The records that fill those words' holes: an error's reason, a tool call and how it ended (ADR 0119) |
@@ -112,8 +122,10 @@ bootstrap that does nothing but start it.
 
 ## Tests
 
-There are no tests of its own. The loop and the commands are covered through `AgentEngine`, in
-`src/tests/engine/LouisAgent.Core.Tests`.
+The loop and the commands are covered through `AgentEngine`, in `src/tests/engine/LouisAgent.Core.Tests`. What the
+chat does with the host's stop has tests of its own, in `src/tests/hosts/LouisAgent.Cli.Tests`. `ConsoleChat` reads
+and writes through a reader and a writer, the console's unless a test hands its own, so `ConsoleChatTests` can play a
+chat whose host is stopping and read what it wrote.
 
 ## Limits and plans
 

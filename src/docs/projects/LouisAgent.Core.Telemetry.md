@@ -15,7 +15,7 @@ of work, like a turn or a tool call) and exports them over OTLP, OpenTelemetry's
 which sends the log lines the same way. And there's a filter that keeps our own calls to the collector out of the
 traces.
 
-A host opts in by handing `AgentHost.Build` a `HostServices` with `OtlpTelemetry.Instance`. Core on its own runs on
+A host opts in by naming it on the builder, `agent.Telemetry()`, which hands core `OtlpTelemetry.Instance` (`TelemetryPart`). Core on its own runs on
 `NoTelemetry`. It still measures every turn on its own `ActivitySource`, but nothing listens. And it still logs a
 crash once.
 
@@ -96,6 +96,7 @@ These are the types involved:
 ```
 src/engine/LouisAgent.Core.Telemetry/
 ├── OtlpTelemetry.cs      # IHostTelemetry made real: the sink, the tracer, the flush, the exit
+├── TelemetryPart.cs      # Telemetry() on the builder (F140.1)
 └── OwnTrafficFilter.cs   # the processor that drops our calls to the collector
 src/tests/engine/LouisAgent.Core.Telemetry.Tests/   # OtlpTelemetryTests, LastChanceTests, AgentLoggingOtlpTests, on the shared OtlpReceiver
 ```

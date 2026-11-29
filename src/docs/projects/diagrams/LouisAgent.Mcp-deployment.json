@@ -21,7 +21,7 @@
       },
       {
         "id": "mcp",
-        "label": "LouisAgent.Mcp\nMcpHost.RunAsync",
+        "label": "LouisAgent.Mcp\nRunMcpAsync",
         "icon": "server",
         "tone": "green",
         "group": "box"

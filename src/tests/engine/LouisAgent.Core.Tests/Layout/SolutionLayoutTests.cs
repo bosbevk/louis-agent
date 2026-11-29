@@ -45,7 +45,7 @@ public class SolutionLayoutTests
         "LouisAgent.Choices.Tests", "LouisAgent.SessionStream.Tests", "LouisAgent.Core.Web.Tests",
         "LouisAgent.Core.Telemetry.Tests", "LouisAgent.Core.Anthropic.Tests", "LouisAgent.Core.Ollama.Tests",
         "LouisAgent.Core.OpenAi.Tests")]
-    [TestCase("src/tests/hosts", "LouisAgent.Acp.Tests", "LouisAgent.Mcp.Tests",
+    [TestCase("src/tests/hosts", "LouisAgent.Acp.Tests", "LouisAgent.Cli.Tests", "LouisAgent.Mcp.Tests",
         "LouisAgent.Accounts.Tests", "LouisAgent.Accounts.IntegrationTests", "LouisAgent.Api.Tests",
         "LouisAgent.Api.IntegrationTests", "LouisAgent.Api.Testing", "LouisAgent.Api.Evals.Tests",
         "LouisAgent.Api.Evals.Testing", "LouisAgent.Api.Budgets.Tests", "LouisAgent.Api.Budgets.Testing",

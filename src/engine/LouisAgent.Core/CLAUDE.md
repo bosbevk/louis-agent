@@ -96,7 +96,7 @@ This table is for looking a folder up.
 | `Usage/` | The ledger: `Records/` (a record, its tokens and cost, its purpose, the turn's scope and tags, a visitor's day among them), `Sessions/` (a host session's finished turns), `Periods/` (a day or a month a record falls in, by its UTC day), `Sinks/` (where records go: the monthly JSONL file, and the running total over it a budget reads), `Reports/` (reading a ledger back: totals, the usage text every host shows, the lifetime cost, the cache gaps) |
 | `Telemetry/` | A turn's span on our own source (`TurnSpans`, F52), the last-chance handler for a crash, and the seam for what a host does with telemetry (CL33): `IHostTelemetry` (the log sinks, start, flush) and `NoTelemetry`. The OpenTelemetry tracer and the collector's sink are `LouisAgent.Core.Telemetry`'s, handed in through `HostServices` |
 | `Pricing/` | `Prices/` (the price table and its loader, a model's prices, the cost calculator, the sink that prices each record), `Rates/` (exchange rates and their loader, the display currency; `Mappers/`: a provider's reply into our format) |
-| `Hosting/` | Bootstrap shared by every host: `AgentHost` (the flow), its context, the engine factory, `HostServices` (what a program hands in: web, telemetry, discovery, CL33/CL57), the ledger and the tools-only client at the top; `Discovery/` (the seam for tools found outside the engine, with its Null Object; Rider's is the ACP server's); `Engines/` (the factory's cache and the key it holds engines by), `EnvFiles/` (the .env files a host loads), `Prompts/` (the system prompt assembled from skill files), `SessionLlms/` (the LLM profiles a session may name, `LLM_SESSION_PROFILES`) |
+| `Hosting/` | Bootstrap shared by every host: `AgentHost` (the flow), its context, the engine factory, `HostServices` (what a program hands in: web, telemetry, discovery, CL33/CL57), the ledger and the tools-only client at the top; `Builder/` (the one call a host's program makes, `AddLouisAgent`, and the `LouisAgentBuilder` it names its parts and catalogue on, F140.1); `Discovery/` (the seam for tools found outside the engine, with its Null Object; Rider's is the ACP server's); `Engines/` (the factory's cache and the key it holds engines by), `EnvFiles/` (the .env files a host loads), `Prompts/` (the system prompt assembled from skill files), `SessionLlms/` (the LLM profiles a session may name, `LLM_SESSION_PROFILES`) |
 | `Config/`, `Messages/`, `Logging/` | Settings; message enums; logging (`AgentLogging`: Serilog behind `ILogger`) |
 
 ## Messages and logging
@@ -191,8 +191,8 @@ It is configuration only: see [MODELS.md](../../docs/MODELS.md). `LLM_PROFILE` p
 - **Run `src/tools/LouisAgent.UsageProbe`** before trusting a new provider's usage numbers.
 - **Provider differences belong in the provider's own library on core**: `LouisAgent.Core.Anthropic`,
   `.Core.Ollama`, `.Core.OpenAi`. Each is an `ILlmProvider` with the client, the usage mapper and the prompt
-  caching. Never in core, `AgentEngine` or the tools. A program composes the providers it wants in its
-  `HostServices`.
+  caching. Never in core, `AgentEngine` or the tools. A program names the providers it wants on the builder
+  (`agent.Anthropic()`), or in a `HostServices` it builds by hand.
 - **Where providers need different logic for the same concern, write it as a strategy**: an interface, one
   implementation per provider that differs, plus a default, chosen once by the provider's `ILlmProvider`, as
   `IUsageMapper` is
