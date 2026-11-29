@@ -345,6 +345,12 @@ its row in the work log's open table with the count. Louis, 2026-11-22: "save me
   researched yet. Before F171.2's tariffs step, it needs what the other two have: its 2026/27 tariff book, its
   published sample bills to check against to the cent, and real redacted bills for the evals. F171.2's done-when
   and F171.4's eval set take it in when those children's plans are written.
+- **The bill checker is added to its host with one Add method** (Louis, 2026-11-29: "we have to make it easy for
+  devs to work with, to add an agent and to configure a host", "we have to make everything in this builder
+  pattern"). The builder (F140) is built right after F7, and a child of it makes an agent one package a host adds
+  with one line ([draft](F140-an-agent-is-one-add-method.md)). So F171.4's identity ships as a package whose Add
+  method brings the bills pack with it, and the bill checker's API names it on the builder. F171.4's plan takes
+  this in when it is written.
 
 - **Usage tracking, alerts, fair use and a monthly report in the subscription** (Louis, 2026-11-21, his pick B on
   the card after comparing a ChatGPT pricing note and the rival BillCheck SA). Every bill's meter readings go on a
