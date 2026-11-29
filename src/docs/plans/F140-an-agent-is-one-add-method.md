@@ -34,7 +34,7 @@ embeds its `*.eval.json` beside its prompts, so an agent's eval already travels 
 
 ## Louis's picks, 2026-11-29
 
-Three choices went to him one at a time, each with three options.
+Four choices went to him one at a time, each with three options.
 
 **A host adds a whole agent with one Add method**, such as `agent.AddPuls()`. He picked it over a contract in
 `LouisAgent.Composition` that a package's one class would implement (Fowler's Plugin pattern), and over a host that
@@ -48,6 +48,17 @@ pack as it does today.
 
 **The work is a child of F140**, planned with the builder. He picked it over a feature of its own and over doing it
 inside the bill checker.
+
+**A pack's settings belong to the host, never to an agent.** An agent's Add method asks for a pack and passes no
+settings, and the host sets each pack once. So two agents that ask for the same pack always mean the same pack, and
+there is no conflict to detect. The question came from a review Louis brought on the same day: "You cannot simply
+deduplicate by type if configuration is meaningful", and "I would avoid silently taking whichever registration
+happened first". He picked this over comparing two agents' settings and stopping the host when they differ, which
+needs every pack's settings to become a record, and over an instance of a pack per agent, which changes how the
+catalogue and MCP name a pack. It follows Microsoft's guidance for library authors, where the library registers and
+the consumer provides the configuration. The catalogue today refuses a pack's name twice, so nothing is taken
+silently now either. An agent that truly needs its own setup of a shared pack can't have one under this pick, and
+that case is planned when a real agent brings it.
 
 ## What it would look like
 
@@ -64,22 +75,43 @@ Inside Puls's own package sits the one method that knows what Puls needs:
 
 ```csharp
 public static LouisAgentBuilder AddPuls(this LouisAgentBuilder agent) => agent
-    .AddPack(new RecipesPack(RecipesOptions.FromEnvironment()))
-    .AddPack(new ShopPricesPack(ShopPricesOptions.FromEnvironment()))
+    .AddPack<RecipesPack>()
+    .AddPack<ShopPricesPack>()
     .AddPack<WhereToBuyPack>()
     .AddPack<WebPack>()
     .AddPack<CalculatorPack>()
     .AddIdentity<PulsIdentity>();
 ```
 
-The names `LouisAgentBuilder`, `AddPack` and `AddIdentity` are F106.1's and may change when F140 is planned.
+The method passes no settings. The recipes pack and the shop-prices pack take settings today, read from the host's
+environment, and under the pick above they stay the host's: how the builder hands a pack its settings is for
+F140's plan. The names `LouisAgentBuilder`, `AddPack` and `AddIdentity` are F106.1's and may change then.
+
+## What an agent package holds
+
+"An agent is one package" needs saying exactly, so here is what is in it and what is not.
+
+| In the package | What it is | Where it is today |
+|---|---|---|
+| Its identity | Who the agent is: its voice, its skills and its subagents, as embedded prompts, and the class that names its packs and whom it may ask | An identity project, such as `LouisAgent.Identities.Triage` |
+| Its entry point | The one Add method a host calls | New with this child |
+| Its pack dependencies | The packs it needs, as NuGet dependencies on their packages | Named as strings in `IAgentIdentity.Packs` today, and added by the host |
+| Its eval definition | The `*.eval.json` beside its voice: the conversations, the facts and the criteria that prove it | Embedded in the identity's assembly already |
+| Its metadata and version | The package's name, licence and version, the version read from a tag of the package's own name | As every framework package has them (ADR 0130) |
+
+What is not in it is as important. A recorded eval run is not part of the package today: a run is evidence from
+one model on one day, kept apart from the definition (ADR 0134), and whether one ever ships is still open below.
+A pack's code is not in it either, only the dependency on the pack's package. And a pack's settings are not in it:
+they belong to the host, as *Louis's picks* says, so an agent package carries defaults only for what is its own,
+such as its default voice.
 
 ## Steps, as they look today
 
 Each is one commit with its test written first. They come after the builder's own `AddPack` and `AddIdentity`.
 
-1. **A pack added twice is added once.** Two agents that both bring the web pack give a catalogue with one. The
-   test adds the same pack twice and counts one.
+1. **A pack asked for twice is held once, and an agent can't set it.** Two agents that both ask for the web pack
+   give a catalogue with one. The test asks for the same pack twice and counts one, and a second test holds that
+   the builder's call for an agent's pack takes no settings.
 2. **A sample agent with its Add method**, as a package in the tests: an identity, one pack of its own and one
    shared pack. The test builds a host with only that one call and asks the agent a question on a fake model.
 3. **The proof from outside the repository.** `LouisAgent.Packages.IntegrationTests` installs the sample agent's
@@ -101,14 +133,15 @@ Four things are not settled, and each is a finding for Louis when the child's pl
 The first is the Add method's namespace. Microsoft recommends the `Microsoft.Extensions.DependencyInjection`
 namespace for such methods, and ADR 0010 says a namespace is its folder path.
 
-The second is what happens when the same pack arrives twice with different settings, since step 1 only covers the
-same pack with the same settings.
+The second is how the host gives a pack its settings on the builder, now that an agent passes none: from the
+environment as today, or named on the builder.
 
 The third is whether a host's `IDENTITIES` and `PACKS` settings stay, now that an Add method names its packs in
 code.
 
 The fourth is whether a recorded eval run ships with the package, so whoever installs an agent can replay its proof
-for free.
+for free. The same review's view was that the definition belongs in the package and a recorded run "may be
+environment-specific evidence".
 
 One thing is left out on purpose. An agent on another server asked by its address (F127.3.2) is not part of this:
 this is one host.
@@ -125,6 +158,7 @@ easy to install is easy to ask.
 - [Standard Agent Specification 0.2.0](https://standardagentspec.org), its packaging page
 - [Microsoft, register groups of services with extension methods](https://learn.microsoft.com/aspnet/core/fundamentals/dependency-injection)
 - [Microsoft, service registration](https://learn.microsoft.com/en-us/dotnet/core/extensions/dependency-injection/service-registration), `TryAdd` and `TryAddEnumerable`
+- [Microsoft, options pattern guidance for library authors](https://learn.microsoft.com/dotnet/core/extensions/options-library-authors)
 - [Fowler, Plugin](https://martinfowler.com/eaaCatalog/plugin.html)
 - [The talk, as the conference wrote it up](https://ai.engineer/talks/the-future-is-domain-specific-agents)
 

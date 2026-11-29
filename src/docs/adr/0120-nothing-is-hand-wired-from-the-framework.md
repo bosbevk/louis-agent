@@ -2,7 +2,8 @@
 
 **Status:** Accepted · **Date:** 2026-11-12 (Louis, F127.6 step 9: "new ADR nothing is to be handwired from the
 framework to implementation") · **Recorded:** 2026-11-12 · Amended 2026-11-13 (F144: the admin is a frame its areas
-plug into; F142: an address under `/admin` is no public page) ·
+plug into; F142: an address under `/admin` is no public page) · Amended 2026-11-29 (an agent is added to a host with
+its own Add method, built with F140) ·
 Amends [0084](0084-every-site-is-built-on-the-frameworks-web.md) and
 [0111](0111-the-frameworks-website-lives-in-src-site.md)
 
@@ -37,6 +38,14 @@ until each was edited.
 - **One Composition Root per implementation** (Seemann): a static `Name` method (`CodeReviewAreas`, `PulsAreas`,
   `WebsiteAreas` in the starter, so a spawned site carries no "Starter", `LouisAgentDevAreas`) that its program and its tests both hand the builder, so the tests draw what
   the program draws.
+- **An agent is added to a host with its own Add method** (added 2026-11-29, Louis: "we have to make it easy for
+  devs to work with, to add an agent and to configure a host", "we have to make everything in this builder
+  pattern"): a host names an agent once on the builder, `agent.AddPuls()`, and that method, which ships in the
+  agent's own package, adds the identity and the packs it needs. A host never lists an agent's packs itself, and an agent never sets a
+  pack: a pack's settings are the host's, so two agents that ask for one pack mean the same pack. Over
+  a contract a package's one class implements, and over a host that finds installed agents by scanning. This binds
+  the framework and every host built on it, from the day F140's builder and this child are built; until then a
+  host still writes its catalogue by hand ([the draft](../plans/F140-an-agent-is-one-add-method.md)).
 - **A new part is a new area or a new builder method**, added to the framework once, and every site that names the area
   gets it.
 - **louis-agent.dev is an implementation too.** It lives in `src/site/` (ADR 0111), beside the framework, but it is a
