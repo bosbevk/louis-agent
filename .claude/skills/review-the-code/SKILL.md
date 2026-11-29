@@ -147,7 +147,7 @@ with a line per ADR and rule (pass, finding or does not apply), *What was run* w
 - Every finding has its file and line, and its rule was read today where it is written.
 - Every ADR the design rules name for this kind of change is in *Checked*.
 - The rule tests ran, or the review says why not.
-- No finding with more than one good answer was fixed or decided.
+- The review made no fix, and settled no choice.
 
 ## Handing it over
 
@@ -179,9 +179,10 @@ file's line count, ADR 0050, ADR 0057 for four new regexes, ADR 0085 and the rul
 0009 and 0024 as not touched. It found five slips with one right answer, each written down with its fix: the
 branch was behind `main`, the ADR's number clashed with a plan's, the ADR pointed at a deleted plan,
 `rules/razor.md` did not say where a component's styles go, and one summary was wrapped badly. They were fixed
-in one commit on the branch. Two nits were
-left and named. It merged on the last push's checks, green but for one film test that was red on `main` by
-Louis's call, and the file is `CL58-pr-217-review.md` in the project's files.
+in one commit on the branch, and two nits were left and named. It merged on the last push's checks, green but
+for one film test that was red on `main` by Louis's call, and the file is `CL58-pr-217-review.md` in the
+project's files. Under stop 3 those fixes are the implementer's: the review writes each one out, and the
+thread that built the work makes them.
 
 ## References
 
