@@ -44,6 +44,18 @@ public partial class ChatWidget : IAsyncDisposable
     /// <summary>Whether the panel is open, kept with the guide.</summary>
     private bool Open { get => _kept.Open; set => _kept.Open = value; }
 
+    /// <summary>
+    /// Whether the panel is drawn: when it is open, and always in place (F185.2), which leaves the kept guide's open
+    /// state to the site's other widget.
+    /// </summary>
+    private bool Shown => Open || WidgetLook.IsAlwaysOpen(Standing);
+
+    /// <summary>
+    /// Whether the widget folds to a button at all: in place it never does, so it has neither the round button nor
+    /// the tour's.
+    /// </summary>
+    private bool Folds => !WidgetLook.IsAlwaysOpen(Standing);
+
     /// <summary>How big the panel is, kept with the guide.</summary>
     private ChatWindowSize Size { get => _kept.Size; set => _kept.Size = value; }
 
@@ -124,7 +136,7 @@ public partial class ChatWidget : IAsyncDisposable
 
     /// <summary>
     /// How the widget stands: a corner, as every site has had, a bar at the page's foot (F134.3), or docked beside the
-    /// page (F164.2).
+    /// page (F164.2), or in place, always open in a box the page draws (F185.2).
     /// </summary>
     [Parameter]
     public WidgetLayout Layout { get; set; } = WidgetLayout.Corner;

@@ -20,7 +20,7 @@
     }
     else
     {
-        @if (Open)
+        @if (Shown)
         {
             <section class="widget-panel @PanelState" role="dialog" aria-label="@Title">
                 <header class="widget-head">
@@ -34,8 +34,11 @@
                         {
                             <WindowButtons @bind-Size="Size"/>
                         }
-                        <button class="icon widget-close" type="button" @onclick="Toggle"
-                                aria-label="@CloseLabel">×</button>
+                        @if (WidgetLook.HasCloseButton(Standing))
+                        {
+                            <button class="icon widget-close" type="button" @onclick="Toggle"
+                                    aria-label="@CloseLabel">×</button>
+                        }
                     </span>
                 </header>
                 <MessageList Chat="Runner.Chat" Streaming="Runner.Streaming" Currency="Currency.Current"
@@ -63,17 +66,17 @@
         @* Closed mid-tour, the same button picks the conversation up (FX117): it tells the guide to carry on, and the
            message carries the page the visitor is on now, so the guide goes on where it stopped or walks the new
            page. *@
-        @if (!Open && TourLabel is not null && CanResume)
+        @if (Folds && !Open && TourLabel is not null && CanResume)
         {
             <GuideButton Question="@ResumeQuestion" Class="widget-tour">@ResumeLabel</GuideButton>
         }
-        else if (!Open && TourLabel is not null)
+        else if (Folds && !Open && TourLabel is not null)
         {
             <GuideButton Question="@TourQuestion" Class="widget-tour">@TourLabel</GuideButton>
         }
         @* With a tour, the folded corner is the tour alone (FX114): it opens the guide, and this button is its
            close. *@
-        @if (Open || TourLabel is null)
+        @if (Folds && (Open || TourLabel is null))
         {
             <button class="widget-button @ButtonPlace" type="button" @onclick="Toggle" aria-expanded="@(Open ? "true" : "false")"
                     aria-label="@(Open ? CloseLabel : OpenLabel)" title="@(Open ? CloseLabel : OpenLabel)">

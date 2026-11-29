@@ -5,7 +5,8 @@ namespace LouisAgent.Web.Controls.Widget.Layouts;
 /// <summary>
 /// What the chat widget adds to its own classes for its layout (F164.2): the bar its own, the corner open or not as it
 /// always was, and docked a panel in its page's place, beside the page, that slides in from the side below an
-/// extra-large screen, with a button only there to open it.
+/// extra-large screen, with a button only there to open it, and in place (F185.2) always open in its page's box, with
+/// no button at all.
 /// </summary>
 /// <remarks>
 /// Ask the type (ADR 0123): what a layout adds is known here once, never worked out in the widget's markup, which
@@ -31,15 +32,20 @@ public static class WidgetLook
     {
         WidgetLayout.Bar => "is-bar",
         WidgetLayout.Docked => open ? "is-docked is-open" : "is-docked",
+        WidgetLayout.InPlace => "is-in-place is-open",
         _ => open ? "is-open" : ""
     };
 
     /// <summary>
-    /// What the open panel adds: docked, its place and Bootstrap's offcanvas; else the visitor's size.
+    /// What the open panel adds: docked, its place and Bootstrap's offcanvas; in place, its box, whatever size the
+    /// visitor gave a panel elsewhere; else the visitor's size.
     /// </summary>
-    public static string PanelOf(WidgetLayout layout, ChatWindowSize size) => layout == WidgetLayout.Docked
-        ? "is-docked offcanvas-xl offcanvas-end show"
-        : size.ClassesOf("").Trim();
+    public static string PanelOf(WidgetLayout layout, ChatWindowSize size) => layout switch
+    {
+        WidgetLayout.Docked => "is-docked offcanvas-xl offcanvas-end show",
+        WidgetLayout.InPlace => "is-in-place",
+        _ => size.ClassesOf("").Trim()
+    };
 
     /// <summary>What the round button adds: docked, it is there only where the page has no room beside it.</summary>
     public static string ButtonOf(WidgetLayout layout) => layout == WidgetLayout.Docked
@@ -52,6 +58,21 @@ public static class WidgetLook
     /// </summary>
     public static bool ButtonWearsMark(WidgetLayout layout) => layout == WidgetLayout.Docked;
 
-    /// <summary>Whether the panel offers minimise and maximise: docked, its size is its place's.</summary>
-    public static bool HasWindowButtons(WidgetLayout layout) => layout != WidgetLayout.Docked;
+    /// <summary>
+    /// Whether the panel offers minimise and maximise: docked and in place, its size is its place's.
+    /// </summary>
+    public static bool HasWindowButtons(WidgetLayout layout) =>
+        layout is not (WidgetLayout.Docked or WidgetLayout.InPlace);
+
+    /// <summary>
+    /// Whether the panel has a close: in place it is always open, and with no round button there is nothing to open
+    /// it again.
+    /// </summary>
+    public static bool HasCloseButton(WidgetLayout layout) => layout != WidgetLayout.InPlace;
+
+    /// <summary>
+    /// Whether the panel stands open whatever the kept guide says: in place it does, and it never changes the open
+    /// state the site's other widget shares.
+    /// </summary>
+    public static bool IsAlwaysOpen(WidgetLayout layout) => layout == WidgetLayout.InPlace;
 }
