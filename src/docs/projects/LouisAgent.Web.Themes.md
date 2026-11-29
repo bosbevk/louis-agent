@@ -333,8 +333,9 @@ deeper green and amber for a status, and a plain tag and a word with no rule of 
 Among a card's names are a few that are easy to miss. `--web-pane-tag-ink` is the words of a plain tag inside a card.
 A plain tag writes in `--web-tag-ink`, which every theme here sets to `currentColor`, the words of what holds the tag,
 and After hours gives the card's name a soft dark violet, `#3d3670`, at night, since the tag's chip is light there.
-`--web-pane-words` is the colour of a word placed straight in a card with no rule of its own, written at no weight,
-the same soft dark violet at night in After hours. And the status colours and three grounds have a number form, such
+`--web-pane-words` is the colour of a word placed straight in a card with no rule of its own, the same soft dark
+violet at night in After hours. A piece's own colour beats it, but a colour handed down from what holds the card does
+not, so a holder with words of its own, such as a demo's mocked site, sets the name itself. And the status colours and three grounds have a number form, such
 as `--web-pane-panel-fill-rgb`, which a see-through colour reads. After hours writes those with the colours tool's
 `both()`, so the two forms come from one value.
 

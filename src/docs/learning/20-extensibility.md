@@ -1440,8 +1440,12 @@ every style, and wrote in the page's strongest words, which a lit card makes dar
 white marks, while the same pill at a feature card's foot keeps the card's words. In glass and flat light the film's
 pill turns from near black to white too, which reads better on its dark screen. And a word placed straight in a card
 with no rule of its own now takes the card's own words, `--web-pane-words`, by Louis's pick "A, a card writes its own
-colour". The card writes it inside `:where()`, so it carries no weight and any colour a piece or a demo's mocked site
-gives still wins, which is how it keeps clear of the fault "A, names only" had avoided.
+colour". The card writes it inside `:where()`, so a piece's own colour still wins, which is how it keeps clear of the
+fault "A, names only" had avoided. The second review caught one thing that `:where()` can't do. In a component's
+sheet the scope still adds its one attribute, and a colour that only comes down from what holds the card never beats
+a rule on the card itself. A demo's mocked site hands its business's ink down that way, so at night its plain words
+turned violet. The fix is that the mock tool's `wears()` sets `--web-pane-words` to the website's own ink as well:
+whoever has words of their own says so with the card's name.
 
 A proof that nothing changed has to ignore the page's own motion. The card's words first turned pale in glass on a
 change that was meant to touch nothing, and the check that caught it became a part of its own skill. Pictures are taken

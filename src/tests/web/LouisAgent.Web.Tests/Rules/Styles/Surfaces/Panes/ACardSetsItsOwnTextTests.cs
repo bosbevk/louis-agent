@@ -47,10 +47,11 @@ public class ACardSetsItsOwnTextTests
 
     /// <summary>
     /// A word placed straight in a card, which no rule colours, takes the card's own words (Louis's pick "A, a card
-    /// writes its own colour"), at no weight, so a colour a piece or what holds the card gives it still wins.
+    /// writes its own colour"), inside <c>:where()</c>, so a piece's own colour still wins. A colour handed down from
+    /// what holds the card does not, so a holder with words of its own sets the name, as the mock tool does.
     /// </summary>
     [Test]
-    public void AWordWithNoRule_TakesTheCardsOwnWords_AtNoWeight()
+    public void AWordWithNoRule_TakesTheCardsOwnWords_UnderAPiecesOwnColour()
     {
         string panes = FoldedSheet.Read(Panes);
         const string ownColour = "@mixin own-colour() { @at-root :where(#{&}) { color: var(--web-pane-words); } }";

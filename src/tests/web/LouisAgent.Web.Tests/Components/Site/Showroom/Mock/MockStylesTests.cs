@@ -256,4 +256,17 @@ public partial class MockStylesTests
                 "folded, it floats");
         });
     }
+
+    /// <summary>
+    /// F185.1: a word placed straight in a mocked site's card writes in the business's ink, not a lit theme card's
+    /// words. A card's own colour carries a component's scope, so it beats a colour the website only hands down; the
+    /// website sets the card's words name itself.
+    /// </summary>
+    [Test]
+    public void AMockedSitesCard_WritesAPlainWordInTheBusinesssInk()
+    {
+        string wears = Tool()[Tool().IndexOf("@mixin wears() {", StringComparison.Ordinal)..];
+
+        Assert.That(wears[..wears.IndexOf('}')], Does.Contain("--web-pane-words: currentColor;"));
+    }
 }

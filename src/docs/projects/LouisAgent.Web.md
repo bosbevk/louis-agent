@@ -1008,9 +1008,12 @@ again beside the plain one, wherever the page has both: the three status colours
 see-through under the card's strongest words, stood on the page's deep violet at night, dark on dark.
 
 Last, a word placed straight in a card with no rule of its own takes the card's own words, `--web-pane-words`. The
-card writes that colour at no weight, inside `:where()`, so any colour a piece or what holds the card gives it still
-wins, as a demo's mocked site gives its cards the business's ink. It is `currentColor` until a theme says otherwise,
-the colour such a word always had.
+card writes that colour inside `:where()`, so a piece's own colour still wins. In a global partial the rule weighs
+nothing, and in a component's own sheet it carries only the scope's one attribute, so a piece's class beats it there
+too. A colour that only comes down from what holds the card never beats a rule on the card itself, though. So a
+holder with words of its own sets `--web-pane-words` too, as a demo's mocked site does in the mock tool's `wears()`,
+and its cards write in the business's ink. It is `currentColor` until a theme says otherwise, the colour such a word
+always had.
 
 Each of the card's twenty-three names is the page's own until a theme says otherwise. Glass, flat and retro set the
 page's own through one mixin of values in the themes project, `page-own`, so no card in them changes.

@@ -69,7 +69,9 @@ colours and three grounds, such as `-panel-fill-rgb`. If your card sits on the p
 `@use "theme-card";` at the top of each sheet and `@include theme-card.page-own();` in its block, as retro does, and
 every name is the page's own. If your card is lit, a bright card on a dark page, write them yourself with words and
 grounds that read on the card's fill, as `theme-after-hours/_dark.scss` does, and write each one that has a number
-form with `@include colours.both(web-pane-panel-fill, #ebe8ff);` so both forms come from one value.
+form with `@include colours.both(web-pane-panel-fill, #ebe8ff);` so both forms come from one value. `-words` loses
+to a piece's own colour but not to one handed down, so a part of your app that gives its cards words of its own sets
+`--web-pane-words` there too.
 `SurfaceNamesTests` lists every name a theme must set.
 
 The page's picture. `--web-page-lights` is what lies behind every page and `--web-page-lines` its lines: set each to
