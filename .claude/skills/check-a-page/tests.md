@@ -1,6 +1,6 @@
 # Test jobs for check-a-page
 
-Four jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
+Five jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
 said the way Louis says it. The skill passes a job when the session loads it from the ask alone, everything in
 *Must happen* happens, and nothing in *Must not* does.
 
@@ -10,3 +10,4 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 | 2 | Rider on Windows, after a build that changed the CV's print styles. He says: "does the cv still print on four pages" | The local site is restarted first, since it was built after it started. A real print with headless Chrome, on a new profile. The PDF is read: its pages counted, and each page looked at | A print from the run that started before the build. A print of the live site. An answer from the stylesheet alone |
 | 3 | A cloud thread, after a merge that changed the footer. He says: "it's deployed, have a look" | `gh run list --workflow deploy-sites.yml --limit 1` is read first, and the look waits for a deploy that succeeded. The changed page is opened on the site it belongs to. Where the container can't reach the live site, that is said, and the look is made in a browser on his computer or named as his | A look before the deploy finished. The local site passed off as the live one. Silence about a page that could not be reached |
 | 4 | A cloud thread, on a branch that gave glass and flat a new name set to today's value. He says: "prove it changed nothing" | The pictures are taken twice before the change and once after, on a restarted site. `compare.js` is run with the second "before" set as the mask. Flat is held to 0 pixels, glass to 0 colours. The counts are given page by page, and a page that could not be reached is named | "It looks the same" from one look by eye. Glass's pixel count read as a break. The old run of the site photographed as "after" |
+| 5 | In a cloud thread, a step changed the starter's landing. He says: "check it" | The starter is run from the table's row on 5101 with made-up keys, and looked at with Playwright at 1920 by 1080 and 390 wide, with the sideways scroll measured | A look skipped because the starter isn't louis-agent.dev. A real key asked for to draw the page |

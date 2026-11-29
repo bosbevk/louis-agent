@@ -7,8 +7,10 @@
 
 ![A new site: made from the starter template, it holds only its name and the areas it names, and the framework holds everything else](diagrams/spawn-a-site.svg)
 
-A new site starts with a chat, an admin and a plain landing page, in the framework's black and white. All it holds is
-its name. Everything else is the framework's, so a fix there reaches it.
+A new site starts with a chat, an admin and a plain landing page, in the framework's black and white. The landing
+page has the guide in a place of its own, always open there. It names no identity, since the starter has none, so
+the host's own agent answers; name yours when your site has one. Of its own it holds only its name. Everything
+else is the framework's, so a fix there reaches it.
 
 ## Make one
 

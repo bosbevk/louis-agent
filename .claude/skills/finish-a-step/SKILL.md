@@ -25,6 +25,9 @@ The step's test passes. This takes it to a commit. Four stops come first.
 2. **Goldens.** If tools, their descriptions, the tool texts (the `*ToolMessage` enums) or the prompts under
    `prompts/` changed, regenerate the golden files (`LOUIS_UPDATE_GOLDEN=1`) and review their diff
    ([golden files](../../../src/docs/guides/write-tests.md#regenerate-a-golden-file)).
+   A component's markup golden moves too when the step adds an `@ref`: bUnit writes a `blazor:elementReference`
+   attribute on that element. Regenerate it the same way, and check with `git diff --word-diff` that this
+   attribute is the only change, since a markup golden is one long line.
 3. **Docs.** Update the feature or fix doc with what the step learned. Then, for each project the step touches, open
    its design doc and its how-to (both show under `docs/` in the project in Rider) and change what the step made
    untrue: a renamed class, a moved folder, a new part, a new setting. If one of the doc's pictures no longer shows

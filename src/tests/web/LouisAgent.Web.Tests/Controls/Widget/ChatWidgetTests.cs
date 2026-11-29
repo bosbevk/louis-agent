@@ -59,7 +59,7 @@ public class ChatWidgetTests
     }
 
     /// <summary>A turn in which the model calls ShowPage for the levels on Identities, and nothing else.</summary>
-    private const string ShowPageStream = """
+    internal const string ShowPageStream = """
                                           event: message_start
                                           data: {"type":"message_start","message":{"session_id":"sess_fixture","role":"assistant"}}
 

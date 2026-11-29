@@ -4,6 +4,7 @@ using LouisAgent.Web.Chats;
 using LouisAgent.Web.Controls.Site.Addresses;
 using LouisAgent.Web.Controls.Site.Slides;
 using LouisAgent.Web.Controls.Widget.Door;
+using LouisAgent.Web.Controls.Widget.Door.Answering;
 using LouisAgent.Web.Controls.Widget.Layouts;
 using LouisAgent.Web.Controls.Widget.Pieces;
 using LouisAgent.Web.Scripts;
@@ -44,6 +45,18 @@ public partial class ChatWidget : IAsyncDisposable
     /// <summary>Whether the panel is open, kept with the guide.</summary>
     private bool Open { get => _kept.Open; set => _kept.Open = value; }
 
+    /// <summary>
+    /// Whether the panel is drawn: when it is open, and always in place (F185.2), which leaves the kept guide's open
+    /// state to the site's other widget.
+    /// </summary>
+    private bool Shown => Open || WidgetLook.IsAlwaysOpen(Standing);
+
+    /// <summary>
+    /// Whether the widget folds to a button at all: in place it never does, so it has neither the round button nor
+    /// the tour's.
+    /// </summary>
+    private bool Folds => !WidgetLook.IsAlwaysOpen(Standing);
+
     /// <summary>How big the panel is, kept with the guide.</summary>
     private ChatWindowSize Size { get => _kept.Size; set => _kept.Size = value; }
 
@@ -55,9 +68,15 @@ public partial class ChatWidget : IAsyncDisposable
     [Inject] private NavigationManager Nav { get; set; } = default!;
     [Inject] private IServiceProvider Services { get; set; } = default!;
 
-    /// <summary>Who answers: the identity a session opens as, by the name the host's catalogue knows.</summary>
-    [Parameter, EditorRequired]
-    public string Identity { get; set; } = "";
+    /// <summary>
+    /// Who answers: the identity a session opens as, by the name the host's catalogue knows. None (or blank) opens it
+    /// with no identity, so the host's default agent answers, as on a site with no identity of its own.
+    /// </summary>
+    /// <remarks>
+    /// Louis's pick "The widget may name none", chosen over "A blank name" and "Give the site an identity" (F185.2):
+    /// a null name is the one wire's value for no identity, never an empty name the API would have to forgive.
+    /// </remarks>
+    [Parameter] public string? Identity { get; set; }
 
     /// <summary>
     /// The toolsets the session asks for; none by default, since the identity's own packs come with it.
@@ -124,7 +143,7 @@ public partial class ChatWidget : IAsyncDisposable
 
     /// <summary>
     /// How the widget stands: a corner, as every site has had, a bar at the page's foot (F134.3), or docked beside the
-    /// page (F164.2).
+    /// page (F164.2), or in place, always open in a box the page draws (F185.2).
     /// </summary>
     [Parameter]
     public WidgetLayout Layout { get; set; } = WidgetLayout.Corner;
@@ -132,8 +151,11 @@ public partial class ChatWidget : IAsyncDisposable
     /// <summary>The layout the page in view is drawn in, which a site's frame tells its corner.</summary>
     [CascadingParameter] public PageLayout Page { get; set; } = PageLayout.Flow;
 
-    /// <summary>How the widget stands on the page in view: on a page of slides the bar is the corner (FX247).</summary>
-    private WidgetLayout Standing => WidgetLook.On(Layout, Page);
+    /// <summary>
+    /// How the widget stands on the page in view: on a page of slides the bar is the corner (FX247), and so is every
+    /// way to stand while the guide in place has folded the guide (F185.2).
+    /// </summary>
+    private WidgetLayout Standing => WidgetLook.On(Layout, Page, _kept.Folded);
 
     /// <summary>What the widget adds to its own class for its layout.</summary>
     private string WidgetState => WidgetLook.StateOf(Standing, Open);
@@ -148,7 +170,8 @@ public partial class ChatWidget : IAsyncDisposable
 
     /// <summary>
     /// The runner over the site's API, on a store of its own, opening every session as the identity; the kept one when
-    /// the site keeps its guide, with its panel as it was.
+    /// the site keeps its guide, with its panel as it was. It then joins the guide's widgets, and hears the door and
+    /// the guide's page moves through its place in line, only while it answers (F185.2).
     /// </summary>
     protected override void OnInitialized()
     {
@@ -156,10 +179,19 @@ public partial class ChatWidget : IAsyncDisposable
         Windows = Services.GetService<AgentWindows>();
         Runner = _kept.Runner ??= new ChatRunner(Api, new ChatStore(JS, Settings, ChatsKey), Text, OpenSessionAsync);
         Runner.Changed += OnRunnerChanged;
-        Runner.ToolCalled += OnToolCalled;
         Currency.Changed += Redraw;
-        if (Door is { } door) door.Asked += OnAsked;
+        _answerer = _kept.Join(Door, OnAsked, OnToolCalled, Redraw);
+        _place = new PlaceWatch(_answerer, Module);
     }
+
+    /// <summary>This widget's place among the guide's widgets, which says whether it answers now.</summary>
+    private Answerer _answerer = default!;
+
+    /// <summary>The watch on the box a page gave it, which hands it the answering while the box is in view.</summary>
+    private PlaceWatch _place = default!;
+
+    /// <summary>Drawn, a widget in place starts watching its box, once (F185.2).</summary>
+    protected override Task OnAfterRenderAsync(bool firstRender) => _place.WatchAsync(Standing);
 
     /// <summary>The way in from a button anywhere on the site (F118), when the site has one.</summary>
     private GuideDoor? Door => Services.GetService<GuideDoor>();
@@ -169,11 +201,12 @@ public partial class ChatWidget : IAsyncDisposable
 
     /// <summary>
     /// The panel opens and the question goes as if the visitor had typed it; with none, the panel only opens. A
-    /// minimised panel comes back, so the answer is never hidden (F127.2).
+    /// minimised panel comes back, so the answer is never hidden (F127.2). In place it is open already, and leaves the
+    /// shared panel shut, so the site's folded widget stays a button (F185.2).
     /// </summary>
     private async Task AskAsync(string? question)
     {
-        _kept.Unfold();
+        if (Folds) _kept.Unfold();
         StateHasChanged();
         if (question is null) return;
 
@@ -195,6 +228,7 @@ public partial class ChatWidget : IAsyncDisposable
     /// The guide takes the visitor to a place (F117, ADR 0107): on a ShowPage call the address is read into the page
     /// and the place on it; the browser goes to the page only when it is another one, and the module scrolls to the
     /// place, opens a card or turns a paged section, and lights it once the page has it. Any other tool is the chat's.
+    /// It comes only to the widget that answers, so the move is made once (F185.2).
     /// </summary>
     private void OnToolCalled(Block block)
     {
@@ -317,12 +351,16 @@ public partial class ChatWidget : IAsyncDisposable
         await Runner.ResumeAsync();
     }
 
+    /// <summary>
+    /// The widget goes: it leaves the guide's line first, so another widget answers even if the watch's stop fails,
+    /// then stops watching its place and listening to everything.
+    /// </summary>
     public async ValueTask DisposeAsync()
     {
+        _answerer.Dispose();
+        await _place.DisposeAsync();
         Runner.Changed -= OnRunnerChanged;
-        Runner.ToolCalled -= OnToolCalled;
         Currency.Changed -= Redraw;
-        if (Door is { } door) door.Asked -= OnAsked;
         if (_module is not null) await _module.DisposeAsync();
     }
 
@@ -365,7 +403,8 @@ public partial class ChatWidget : IAsyncDisposable
         await SendAsync();
     }
 
-    private Task<string> OpenSessionAsync() => Api.CreateSessionAsync(Toolsets, identity: Identity);
+    private Task<string> OpenSessionAsync() => Api.CreateSessionAsync(Toolsets,
+        identity: string.IsNullOrWhiteSpace(Identity) ? null : Identity);
 
     /// <summary>Opens or folds the panel; a panel that opens again comes as it first did.</summary>
     private void Toggle()

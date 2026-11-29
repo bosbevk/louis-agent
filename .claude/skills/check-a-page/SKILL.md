@@ -25,6 +25,7 @@ A test can pass on a page that looks wrong, so a change a visitor sees is looked
 | louis-agent.dev | `dotnet run --project src/site/LouisAgent.SiteApi --launch-profile site` | `http://127.0.0.1:5083` |
 | The framework's own site | `dotnet run --project src/site/LouisAgent.SiteFrameworkApi --launch-profile site-framework` | `http://127.0.0.1:5085` |
 | Code review | `dotnet run --project demos/louis-agent/hosts/LouisAgent.CodingApi --launch-profile api` | `http://127.0.0.1:5081` |
+| The starter | `dotnet run --project demos/starter/hosts/LouisAgent.Starter.Api --launch-profile starter` | `http://127.0.0.1:5101` |
 
 Start it in the background, with the two settings of stop 4 before the command, and wait for its `Now listening`
 line.
