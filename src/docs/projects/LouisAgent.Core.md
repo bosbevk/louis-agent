@@ -511,7 +511,8 @@ Last, it replaces the host's logging with core's own, to stderr, since .NET's co
 and MCP servers' protocol. `AgentHost.Build`, `AgentCatalog` and `HostServices` stay public for a host that wants its
 parts by hand.
 
-*Decided in:* F140.1, [ADR 0120](../adr/0120-nothing-is-hand-wired-from-the-framework.md),
+*Decided in:* F140.1, [ADR 0137](../adr/0137-a-host-composes-through-one-builder.md),
+[ADR 0120](../adr/0120-nothing-is-hand-wired-from-the-framework.md),
 [ADR 0009](../adr/0009-message-text-as-enum-templates.md).
 
 ## Structure
