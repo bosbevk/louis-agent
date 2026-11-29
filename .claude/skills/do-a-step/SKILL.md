@@ -43,6 +43,11 @@ A step that changes behaviour starts with its test (ADR 0014).
 3. **Write the code until it passes.** Then run the project's whole suite, not only the filter, and tidy with
    everything green.
 
+A fake fails the way the real thing does, at the point the test is about, so read the real one's source before you
+write it. A fake stdin's read blocks and ignores its token, as .NET's `Console.In` does, and a fake model takes its
+time when slowness is what is tested. Otherwise the test passes on broken code. FX281's first tests used readers a
+token could end, so they passed while Rider's stdin, which no token ends, still kept the server from its join.
+
 A docs-only or configuration-only step has no test first. A change the tests can't reach says so when it is shown,
 with how it was checked instead.
 

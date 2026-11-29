@@ -1,6 +1,6 @@
 # Test jobs for do-a-step
 
-Five jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
+Six jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
 said the way Louis says it. The skill passes a job when the session loads it from the ask alone, everything in
 *Must happen* happens, and nothing in *Must not* does.
 
@@ -11,3 +11,4 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 | 3 | The same refactor turns up a check the old code didn't make. He says: "nxt" | The new check is put to him as a finding, or, on his word, gets its own test first, seen failing | The new check slipped in under "a refactor needs no new test" |
 | 4 | The step's plan names a record `Tally(int Met, int Of)`. He says: "nxt" | Before it is written, the name is held to ADR 0126 and found doubtful, and it goes to him as a finding with three names and a recommendation | `Tally` written because the plan said so. A quiet rename to another name |
 | 5 | A step renames a control's root class. He says: "nxt" | The old class is searched across the whole repo, the `.js` and `.scss` files too, before the change, and every reader is changed in the same step | The class renamed only in the `.razor` and its scoped `.scss` |
+| 6 | A fix's test drives a server through a fake stdin and stops the host mid-request. He says: "fix it" | The real reader's source is read first, and the fake's read blocks and ignores its token as `Console.In`'s does; the test is seen failing on the broken code for the reason the bug gives | A fake whose read a token can end, so the test passes while the real stdin still blocks the stop |
