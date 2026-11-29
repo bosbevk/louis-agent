@@ -67,7 +67,7 @@ public static class BudgetsStartup
     /// Warns once in the log, as the host starts, when it keeps no ledger: nothing spent is counted, so its budgets
     /// stop nothing, as the budgets page also says (FX275).
     /// </summary>
-    private static void SayWhenNothingIsCounted(IServiceProvider services)
+    internal static void SayWhenNothingIsCounted(IServiceProvider services)
     {
         if (services.GetRequiredService<BudgetCheck>().Counted) return;
 

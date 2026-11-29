@@ -1314,8 +1314,11 @@ open across midnight went on counting toward yesterday. The obvious fix, working
 check reads it, would have left the ledger writing yesterday's tag beside it, and the two would disagree; Louis said
 so before a line was written. So the tag is worked out once per turn, by the door that knows the visitor, and put on
 the turn's usage scope, which both the check and the ledger already read. The test runs one turn with a chat's old
-tag and a new one for the turn, and holds that the check and the ledger both saw the new one. Skill 13 (cost: a
-figure and the limit on it must be counted the same way, or the limit means nothing).
+tag and a new one for the turn, and holds that the check and the ledger both saw the new one. A review of the pull
+request then found that the door's memory of who a chat belongs to lives only in the process, so after a restart a
+stored chat was let in under the address of whoever resumed it, which the fix made matter. The visitor's identity now
+travels with the chat as a stable keyed hash, and each day's tag is made from it. Skill 13 (cost: a figure and the
+limit on it must be counted the same way, or the limit means nothing).
 
 ## FX273 · A rule that says "once" is kept by the store, in one step
 
