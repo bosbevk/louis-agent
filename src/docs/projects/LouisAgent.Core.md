@@ -188,6 +188,16 @@ parent writes a roll-up row for it, and that row is what reaches the parent's se
 and the month, so a delegation is counted once, whether the subagent ran here or on another instance. The host hands
 the total on as `AgentHostContext.Spending`.
 
+Before each request goes out, the turn's budgets are asked whether it may. `BudgetCheckingChatClient` sits inside
+the tool loop, just before the usage recorder, and on the summaries' and the tools' clients too, so every round and
+every summary is asked. It finds the question on the turn's `UsageScope`: a host that has budgets puts an
+`IBudgetCheck` there when it opens the turn, and a scope opened inside it, a summary's or a subagent's, keeps it. The
+check's answer is a `BudgetVerdict`. When it names a budget at its limit, nothing is sent and the turn ends with a
+`BudgetReachedException` carrying that budget, what was spent and when it opens again; a refused request never
+reached the model, so the ledger has no line for it. When it carries warnings, the request goes and the warnings
+wait on the scope, passed up to the turn's, until the host takes them to send. A turn with no check, as in the CLI or
+Rider, is never stopped. The engine never knows whose budgets they are: that is the host's.
+
 *Decided in:* F2, F7.2, [ADR 0007](../adr/0007-measure-every-request.md).
 
 ### 6. Showing you what it cost
@@ -374,7 +384,7 @@ A host that serves the agent over the network fails closed. Without a key it ref
 The full step by step of a turn is in [How a turn works](../architecture/06-runtime-view.md). Here's what happens
 when a host hands the engine a message:
 
-![One turn: the engine runs the tool loop, each model request measured and each tool call guarded, and the turn joins the history at the end](diagrams/LouisAgent.Core-diagrams.svg)
+![One turn: the engine runs the tool loop, each model request asked of the budgets and measured, each tool call guarded, and the turn joins the history at the end](diagrams/LouisAgent.Core-diagrams.svg)
 
 And these are the types a host meets on its way in:
 

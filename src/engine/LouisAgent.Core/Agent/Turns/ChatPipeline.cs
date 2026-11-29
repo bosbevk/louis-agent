@@ -2,6 +2,7 @@ using LouisAgent.Core.Agent.Turns.Guards;
 using LouisAgent.Core.Llm.Replay;
 using LouisAgent.Core.Llm.UsageMapping;
 using LouisAgent.Core.Sessions.Replay.Store;
+using LouisAgent.Core.Usage.Budgets;
 using LouisAgent.Core.Usage.Records;
 using LouisAgent.Core.Usage.Sinks;
 using Microsoft.Extensions.AI;
@@ -11,7 +12,8 @@ namespace LouisAgent.Core.Agent.Turns;
 /// <summary>
 /// The chat client a turn runs on (S, CL15, from AgentEngine): the middleware in its order, the one place to read
 /// when a request looks wrong. Outermost first: the tool loop with the guards, the tools kept on the final request,
-/// usage recorded (inside the tool loop, so each round is its own request and record), truncated tool calls marked,
+/// the turn's budgets asked (F7.2), usage recorded (inside the tool loop, so each round is its own request and
+/// record), truncated tool calls marked,
 /// the request traced, then, innermost and next to the provider, the model's recorded answers where the process keeps
 /// a store (<see cref="ModelReplayChatClient"/>, F18 step 4e): below the marking, so a replayed cut-off answer is
 /// marked again as the live one was, and below the tracing, so a hit is still a <c>chat</c> span. The summaries'
@@ -39,7 +41,10 @@ internal static class ChatPipeline
                 // Lets the model see why a call failed (e.g. a missing argument) instead of a generic failure.
                 c.IncludeDetailedErrors = true;
             })
-            .Use(guards.KeepToolsOnFinalRequestAsync, guards.KeepToolsOnFinalRequestStreamingAsync);
+            .Use(guards.KeepToolsOnFinalRequestAsync, guards.KeepToolsOnFinalRequestStreamingAsync)
+            // Each round is checked against the turn's budgets before it is sent (F7.2); a refused one is never
+            // recorded, since it never reached the model.
+            .Use(inner => new BudgetCheckingChatClient(inner));
         // Inside the tool loop, so each round is its own request and record; outside it would see one call per turn.
         if (usageSink is not null)
             pipeline.Use(inner => new UsageRecordingChatClient(inner, usageSink, mapper: usageMapper));
@@ -62,7 +67,11 @@ internal static class ChatPipeline
         // A summary is a model request too: replayed with the rest, or a free replay would pay for its summaries.
         var traced = new ChatClientBuilder(chatClient).UseOpenTelemetry(configure: WithoutContent)
             .Use(inner => replay is null ? inner : new ModelReplayChatClient(inner, replay)).Build();
-        return usageSink is null ? traced : new UsageRecordingChatClient(traced, usageSink, mapper: usageMapper);
+        var recorded = usageSink is null
+            ? traced
+            : new UsageRecordingChatClient(traced, usageSink, mapper: usageMapper);
+        // A summary or a tool's model spends too, so it is checked against the turn's budgets first (F7.2).
+        return new BudgetCheckingChatClient(recorded);
     }
 
     /// <summary>
