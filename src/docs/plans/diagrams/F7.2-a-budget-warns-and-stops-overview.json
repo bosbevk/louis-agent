@@ -1,0 +1,59 @@
+{
+  "kind": "cards",
+  "title": "F7.2 a budget warns and stops: the overview",
+  "caption": "A running total of what was spent, a check before each model request that reads it, a warning in the chat as a budget fills, and a stop at the limit that a chat and an eval run both obey.",
+  "cards": {
+    "rows": [
+      {
+        "cards": [
+          {
+            "id": "f72",
+            "icon": "shield",
+            "title": "F7.2 A budget warns and stops",
+            "code": "before each model request",
+            "look": "highlight",
+            "text": "The budgets set on the admin page are obeyed: a warning as each threshold is passed, and at the limit the request is never sent."
+          }
+        ]
+      },
+      {
+        "cards": [
+          {
+            "id": "tally",
+            "icon": "chart",
+            "title": "A running total",
+            "code": "SpendTally",
+            "text": "The ledger's writer adds each priced request to totals by session, run, task, visitor, day and month."
+          },
+          {
+            "id": "check",
+            "icon": "checks",
+            "title": "The check before each request",
+            "code": "BudgetCheckingChatClient",
+            "text": "A wrapper in core's pipeline asks the turn's scope for its check, and stops or warns before the model is called."
+          },
+          {
+            "id": "warn",
+            "icon": "info",
+            "title": "A warning in the chat",
+            "code": "budget_warning",
+            "text": "A new event, sent mid-turn once per threshold, drawn as a notice; a visitor sees only their own."
+          },
+          {
+            "id": "stop",
+            "icon": "clock",
+            "title": "A stop at the limit",
+            "code": "budget_error",
+            "text": "The turn ends with the budget's words; an eval run stops; an ask budget stops too until F7.3."
+          }
+        ]
+      }
+    ],
+    "links": [
+      { "from": "f72", "to": "tally" },
+      { "from": "f72", "to": "check" },
+      { "from": "f72", "to": "warn" },
+      { "from": "f72", "to": "stop" }
+    ]
+  }
+}

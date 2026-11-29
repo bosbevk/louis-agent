@@ -26,7 +26,7 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | F43 | Accounts, tenants and durable sessions; its first child, durable sessions, after F171.1 and before F157 | Now, F43.1 done; accounts and tenants not yet planned |
 | F180 | A second model takes over when the first keeps failing | Later |
 | F181 | A usage unit of the site's own, its name and rate, the margin in it | Later, after F7 |
-| F7 | Cost you can see and stop: budgets set on an admin page; F7.1 the page done, F7.2 warn and stop, F7.3 ask | Now, after F8 |
+| F7 | Cost you can see and stop: budgets set on an admin page; F7.1 the page done, F7.2 warn and stop (planned), F7.3 ask | Now, F7.2 next |
 | F41 | Drafts and approvals | Now, after F7 |
 | F42 | Safety and audit | Now, after F41 |
 | F140 | A host names its parts with one builder: `AddLouisAgent(catalog, agent => …)` and `UseLouisAgent()`, the middleware in its safe order; its own plan | Now, after F42 |

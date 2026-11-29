@@ -1,0 +1,30 @@
+{
+  "kind": "sequence",
+  "title": "F7.2 a budget warns and stops: a chat reaches its budget",
+  "caption": "A session budget of $0.10 that warns at 0.8: one request passes the warning and goes on, the next finds the limit reached and is never sent.",
+  "sequence": {
+    "participants": [
+      { "id": "C", "icon": "browser", "tone": "blue", "label": "the chat" },
+      { "id": "T", "icon": "server", "tone": "green", "label": "TurnStream" },
+      { "id": "W", "icon": "chip", "tone": "violet", "label": "BudgetCheckingChatClient" },
+      { "id": "B", "icon": "settings", "tone": "green", "label": "BudgetCheck" },
+      { "id": "S", "icon": "chart", "tone": "violet", "label": "SpendTally" },
+      { "id": "M", "icon": "cloud", "tone": "red", "label": "the model" }
+    ],
+    "steps": [
+      { "step": "message", "from": "C", "to": "T", "text": "POST a message" },
+      { "step": "message", "from": "T", "to": "W", "text": "a turn, its scope carrying the check" },
+      { "step": "message", "from": "W", "to": "B", "text": "BeforeAsync(scope): session s1" },
+      { "step": "message", "from": "B", "to": "S", "text": "Spent(session s1)" },
+      { "step": "reply", "from": "S", "to": "B", "text": "$0.084" },
+      { "step": "reply", "from": "B", "to": "W", "text": "go, with a warning: 0.8 passed" },
+      { "step": "message", "from": "W", "to": "M", "text": "the request" },
+      { "step": "reply", "from": "M", "to": "W", "text": "a tool call; the ledger's writer adds $0.019" },
+      { "step": "reply", "from": "T", "to": "C", "text": "budget_warning: 84% of this chat's $0.10" },
+      { "step": "message", "from": "W", "to": "B", "text": "BeforeAsync(scope): the next round" },
+      { "step": "reply", "from": "B", "to": "W", "text": "stop: $0.103 of $0.10" },
+      { "step": "reply", "from": "W", "to": "T", "text": "BudgetReachedException, no request sent" },
+      { "step": "reply", "from": "T", "to": "C", "text": "error budget_error: this chat has reached its limit" }
+    ]
+  }
+}
