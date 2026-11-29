@@ -36,6 +36,7 @@ public static class FrameworkFeatures
         CoreWebDoc = Projects + "LouisAgent.Core.Web.md",
         TelemetryDoc = Projects + "LouisAgent.Core.Telemetry.md",
         ApiDoc = Projects + "LouisAgent.Api.md",
+        BudgetsDoc = Projects + "LouisAgent.Api.Budgets.md",
         CliDoc = Projects + "LouisAgent.Cli.md",
         AcpDoc = Projects + "LouisAgent.Acp.md",
         McpDoc = Projects + "LouisAgent.Mcp.md",
@@ -147,6 +148,12 @@ public static class FrameworkFeatures
         new(Cost, "Every request priced", "UsageLedger",
             "Every request's tokens and cost, priced from a dated table, a file a month, and unknown is never nought.",
             Adr + "0007-measure-every-request.md"),
+        new(Cost, "Budgets that warn, ask or stop", "BudgetCheck",
+            """
+            Limits a site's admin sets per chat, visitor, day or month. Each is asked before a request is sent,
+            warns on the way, and stops or asks the person who pays at its limit.
+            """,
+            BudgetsDoc),
         new(Cost, "A line per turn", "TurnLog",
             "One line for each finished turn beside the ledger, which the admin's overview reads back.", ApiDoc),
         new(Cost, "Traced end to end", "OtlpTelemetry",

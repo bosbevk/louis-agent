@@ -1,4 +1,5 @@
 using LouisAgent.Web.Docs;
+using LouisAgent.Web.Framework.Content;
 using LouisAgent.Web.Framework.Pages;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -51,6 +52,39 @@ public class HowItWorksPageTests
                 Does.Contain("StreamPromptAsync"), "the turn, by the engine's own call");
             Assert.That(FrameworkContents.All.Pages.Select(entry => entry.Address), Does.Contain("/how-it-works"),
                 "in the menu");
+        });
+    }
+
+    /// <summary>
+    /// The turn's layers are named in the order the core's pipeline puts them (CL74): each layer's part is found in
+    /// <c>ChatPipeline.cs</c> after the one before it, so a layer added there, as the budgets were, is missed here no
+    /// more.
+    /// </summary>
+    [Test]
+    public void TheLayers_FollowTheTurnsPipeline()
+    {
+        string pipeline = File.ReadAllText(Path.Combine(TestPaths.RepoRoot,
+            "src/engine/LouisAgent.Core/Agent/Turns/ChatPipeline.cs"));
+        string[] partsInOrder =
+        [
+            "UseFunctionInvocation", "KeepToolsOnFinalRequestAsync", "BudgetCheckingChatClient",
+            "UsageRecordingChatClient", "MarkTruncatedToolCallsAsync", "UseOpenTelemetry", "ModelReplayChatClient"
+        ];
+
+        var named = HowItWorks.Layers.Select(layer => layer.Names[0]).ToList();
+        // From where the builder starts, past the summary that names some of the parts too.
+        int code = pipeline.IndexOf("new ChatClientBuilder", StringComparison.Ordinal);
+        var where = partsInOrder.Select(part => pipeline.IndexOf(part, code, StringComparison.Ordinal)).ToList();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(named, Is.EqualTo(new[]
+            {
+                "the tool loop", "the tools kept", "the budgets", "the usage", "the cut-off calls", "the trace",
+                "the replay"
+            }));
+            Assert.That(where, Is.All.GreaterThanOrEqualTo(0), "every part is in the pipeline");
+            Assert.That(where, Is.Ordered, "the parts, in the pipeline's order");
         });
     }
 

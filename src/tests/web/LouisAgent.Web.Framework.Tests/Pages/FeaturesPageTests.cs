@@ -96,7 +96,8 @@ public class FeaturesPageTests
             }
 
             Assert.That(FrameworkFeatures.All.Select(feature => feature.Code),
-                Is.SupersetOf(new[] { "STREAM_PACE", "Stream-Paced", "SessionReset", "LookSwitch" }));
+                Is.SupersetOf(new[] { "STREAM_PACE", "Stream-Paced", "SessionReset", "LookSwitch", "BudgetCheck" }),
+                "the budgets among what it measures (CL74)");
         });
     }
 }

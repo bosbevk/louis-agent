@@ -24,6 +24,8 @@ public static class HowItWorks
         new(["the tools kept"],
             "On the last round, sends the same tool list with tool use switched off. The model answers in text, " +
             "and the request still matches the ones before it."),
+        new(["the budgets"],
+            "Asks the site's budgets before each round is sent, so a request at a limit is never sent at all."),
         new(["the usage"], "Writes every request to the ledger, each round as a record of its own."),
         new(["the cut-off calls"], "Marks a tool call that the output limit cut short, so it is never run."),
         new(["the trace"], "Traces the request and its answer with OpenTelemetry."),
