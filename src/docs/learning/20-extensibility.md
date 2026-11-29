@@ -1358,3 +1358,144 @@ What was left out: the MCP standard's own skills (SEP-2640, F178) and tool searc
 
 Concept: *20 Extensibility* in the [goal](../GOAL.md): an agent that extends itself needs one stable door and a
 standard shape, so what it makes is usable at once, readable by a person, and approved before it spreads.
+
+## F185.1: After hours, a theme that is only values (2026-11-29)
+
+F185 is a new landing page and a look to go with it, and its first child builds the look alone. After hours is the
+framework's third theme, beside glass and flat. At night the page is a deep violet with a sky behind it, stars and a
+crescent moon. At dusk it is a pale lilac with a paler sky. A card is a lit window in both, bright against the page,
+with a soft violet glow and no edge. A button is a door's sign: a small square corner and two thin strings that meet
+above it. louis-agent.dev offers it third on the look switch, and a first visit is still glass. Nothing in the child
+changes what a visitor sees until they pick it, and glass and flat were photographed before and after to prove it.
+
+**The idea: a theme is values, and it only reaches what asks.** Three things After hours needed had no name in the
+framework: a button's corner, the space above a button, and the words on a card. The framework got the names first,
+and glass, flat and the code-review app's retro were set to what they show today, so no page moved. A button's corner
+is `--web-press-radius`, the pill it always was. The space above a button is `--web-press-hang`, which is `none` until
+a theme draws something there. That one is a value, not a file: After hours writes its two strings as two gradients in
+the button's own colour, so a filled button's strings take its fill and an outlined one's take its words. Louis's picks
+were "Every button, a framework name" and "A, two lines as a value". An outside review later pointed out that the
+form's submit button and the guide's door are presses drawn under classes of their own, not `.btn`, so they never
+hang. Louis's pick was "Narrow it to .btn": the strings belong to the sign-shaped buttons, and the docs say so.
+
+The third name was the interesting one. A card that is bright on a dark page must write dark words, but every piece
+inside a card reads the page's text names, so a bright card at night would carry pale words. The answer is the one
+Bootstrap uses for a dark card on a light page: the element sets the names again for itself and everything inside it.
+A card's tool now sets the page's eight text and line names again from eight names of its own, and the three colours a
+status writes in. The pieces inside change nothing and never learn they are on a card. That is the same lesson as
+F169.4, seen from the other side: a theme reaches a piece only through a name the piece reads, so the fix is a name
+placed where the piece can find it, not a rule written for the piece.
+
+**What Louis picked, and the steps that came out of it.** He first picked "louis-agent.dev's own" for where the theme
+lives, then changed it to "In the framework, beside glass". A card at night is "A, lit windows", bright as a window in
+the street. Behind the page is "Sky only", stars and the moon, and the street stays the landing's own picture. During
+the build he picked "A, names only" (a card sets the names and no colour of its own), "B, the mockup's sky" and "A, no
+moon on a phone" for the sky, "C, one small step lighter" and "A, the colour of its words" for the main button's hover
+and the second button's outline, and, after the first look at every page, "A, a card sets its grounds too".
+
+**Contrast is held by a test that works the number out.** Every word After hours writes is held to 4.5 to 1, the
+W3C's number for text, on what it stands on, in both styles, by `AfterHoursInksTests`. It reads the sheet's values and
+the sky's colours from the files and works the contrast out, never rounding up, so a value that drifts fails the test.
+It can even lay a see-through colour over a ground the way a browser does, for the picked row of a menu. And it found
+real faults: four night values had pale words on a bright fill, a step's number, a veil, a frosted float and a code
+word in a card, and each was given words that read. The sky made it stricter. A word can stand on any part of a sky
+that does not scroll with it, so the test holds every word on the foot as well as the top, and dusk's purple and its error red had
+to go deeper to pass. The faintest words at dusk now read at 4.82 on the sky's foot, the closest of its words to the line.
+
+**What went wrong, and what it taught.**
+
+The brief for step 4 went past the plan. The plan said a card sets its words again; the proof in a browser showed that
+a card with a colour of its own broke the demos' mocked sites, whose cards take the business's ink. Louis picked
+"A, names only", and the card sets no colour at all. The lesson is for the lead: read a brief against the plan before
+it goes out, and not only the result against the brief afterwards.
+
+A test of values cannot see a pair that no value names. Every test was green, and the first look at every page still
+found pieces inside a lit card that draw a small ground of their own from the page's ground names, a status pill, a
+well, a chat's bubble, a room, dark at night under the card's new dark words. Only a person looking at the page could
+see that dark on dark, because nothing in a sheet said "this word stands on that ground". So there is one more step in
+the plan, and a card now sets four ground names again from its own, as it did for its words. The look is part of the
+proof, and it earned its own step.
+
+Lighting a ground broke two pieces that took their words' colour from what held them. Once the grounds inside a card
+went light, a piece that wrote in whatever colour it inherited, rather than reading a name, was left with pale words on
+the new ground. The design page's field and the home page's booking slip both had to be told to write in the body's
+words, which a card sets again, so they take the card's. A test of the grounds could not have found it, because no
+value named that pair either.
+
+A plain tag was the third. Its chip is drawn on the menu's ground, and its words were whatever colour it inherited, so
+on the lit card's new lilac chip they were the page's pale ones, at 1.29 to 1. Louis picked "C, a theme name for a
+tag's words". A plain tag now writes in `--web-tag-ink`, which every theme sets to `currentColor`, so nothing moved in
+glass, flat or retro, and a card sets that name again from `--web-pane-tag-ink`, which After hours gives a soft dark
+violet at night. It is the same pair of names the card's other words use, and the contrast test holds it.
+
+**What the code review found.** The review of the pull request, by a thread that had not written the code, found a
+gap in the card's names that every test had missed. A colour laid see-through reads a name's numbers,
+`rgba(var(--bs-secondary-bg-rgb), .8)`, and the card had set only the plain form again. So a showroom cue whose turn
+had come still laid the page's deep violet under the card's new dark words, about 1.1 to 1. The fix is that a card
+sets the number form beside the plain one, and After hours writes each such name with the colours tool's `both()`, so
+the pair comes from one value. The lesson is the same as the grounds' one, a level down: a test of values sees only
+the names it is told about, and a name has more than one form.
+
+Louis then picked "Fix both in this PR" for the two things a visitor couldn't read at night, which had been listed
+as known limitations. The call pills in the home window's chat side stood on a film, a small screen that is dark in
+every style, and wrote in the page's strongest words, which a lit card makes dark; they now write in the film's
+white marks, while the same pill at a feature card's foot keeps the card's words. In glass and flat light the film's
+pill turns from near black to white too, which reads better on its dark screen. And a word placed straight in a card
+with no rule of its own now takes the card's own words, `--web-pane-words`, by Louis's pick "A, a card writes its own
+colour". The card writes it inside `:where()`, so a piece's own colour still wins, which is how it keeps clear of the
+fault "A, names only" had avoided. The second review caught one thing that `:where()` can't do. In a component's
+sheet the scope still adds its one attribute, and a colour that only comes down from what holds the card never beats
+a rule on the card itself. A demo's mocked site hands its business's ink down that way, so at night its plain words
+turned violet. The fix is that the mock tool's `wears()` sets `--web-pane-words` to the website's own ink as well:
+whoever has words of their own says so with the card's name.
+
+The same outside review found a second way to put dark words on the dark page. A card can be given a see-through
+glass colour, white or grey, and at night After hours' glass colours were the page's own deep violet, so a tinted
+card would have shown the page through under the card's dark words, about 1.9 to 1. Nothing on the site hit it,
+since the home window's tinted frame holds no words, but Louis's pick was "Tint from the lit card". The framework
+got one more name, `--web-glass-least`, the least share of the glass a card shows. At night After hours sets it to
+100% and its glass colours to the lit card's fills, so a tinted card is a lit window too. The home window's frame
+is now pale lilac at night instead of see-through, and a new contrast case holds every card word on both glass
+colours at that least share.
+
+A proof that nothing changed has to ignore the page's own motion. The card's words first turned pale in glass on a
+change that was meant to touch nothing, and the check that caught it became a part of its own skill. Pictures are taken
+twice before a change and once after, so a page's own motion is told from the change: flat is held to zero pixels,
+and in glass the colours the browser works out decide. A sheet that changes also compiles again before a theme's tests
+read it, which `/finish-a-step` now says.
+
+**How it was built, as the trial of a draft skill.** The child was built by the draft `delegate-a-build` rules: one
+worker for each step, one at a time, each with a written brief, and the lead checking every result itself before
+anything was shown or committed. Louis's pick was "Split by how hard the step is": Sonnet built the plain steps, the
+plans, the corner, the hang, the theme at night, the site's naming and this close, and Opus the hard ones, the card's
+words, dusk, the sky and the sign, and then the card's grounds. The tokens each used, as the workers reported them:
+
+| Step | Model | Tokens |
+|---|---|---|
+| 1, 2, 3 and 5, together | Sonnet 5.5 | about 574,000 |
+| 4, a card sets its own text | Opus 5.5 | 246,000 |
+| 6, dusk and every text reads | Opus 5.5 | 205,000 |
+| 7, the sky | Opus 5.5 | 192,000 |
+| 8, the sign | Opus 5.5 | 255,000 |
+| 9, louis-agent.dev offers it | Sonnet 5.5 | 221,000 |
+| A card sets its grounds too | Opus 5.5 | 369,000 |
+
+That is about 795,000 Sonnet tokens and 1,267,000 Opus tokens before the close and the lead's own reading. The prices,
+read on 2026-11-29 on [Anthropic's pricing page](https://platform.claude.com/docs/en/about-claude/pricing), are $4 in
+and $20 out for each million of Opus 5.5, and $2 in and $10 out for Sonnet 5.5. No total in money is given here, because
+the workers reported one token count each, the split between input and output is not known, and an output token costs
+five times an input one. So the money cannot be worked out from these numbers. Whether splitting the steps by how hard
+they were paid off is not measured, since no step was built both ways.
+
+**No eval measured it, and no paid run was made.** The evals are being rebuilt (ADR 0134), and nothing here touches an
+agent. The proof is the tests, the photographs before and after, and the look at the running site at 1920 by 1080 and
+390 wide.
+
+**What was left out on purpose.** Six things are known and written down in the TODO's known limitations, such as the
+docs' diagrams keeping their own palette in After hours, the film boxes on the home cards staying a fixed grey, and a
+phone showing no moon. The landing, the guide's new place and the look by the clock are F185.2 to F185.4.
+
+Concept: *20 Extensibility* in the [goal](../GOAL.md), a design token, a look held as named values a component reads,
+and a value set again for one part of a page so what is inside it needs no change. Also *18 Testing and shipping*, a
+rule held by a test that works out the number, and the look as a proof a test cannot give, and *10 Multi-agent
+orchestration*, a build handed to workers a step at a time with the lead checking each result.

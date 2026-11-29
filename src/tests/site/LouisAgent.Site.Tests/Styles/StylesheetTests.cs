@@ -52,6 +52,8 @@ public class StylesheetTests
     [TestCase("glass", "light")]
     [TestCase("flat", "dark")]
     [TestCase("flat", "light")]
+    [TestCase("after-hours", "dark")]
+    [TestCase("after-hours", "light")]
     public void TheBuild_HoldsEachThemesValues(string theme, string style) =>
         Assert.That(Css.Read(), Does.Contain($":root[data-theme={theme}][data-style={style}]"));
     /// <summary>

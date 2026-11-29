@@ -10,10 +10,23 @@
    A theme may bend what is behind a pane as real glass does (F151.6), in the pane under the pointer and the one
    picked or shown: how thick the glass is at its edge and how much higher its middle stands, in pixels. A wall of
    0 is no lens, as today. A panel's glass may be white or grey, as much of it as the panel says: the theme gives the
-   two colours, today the page's colour and its third grey. The frost is how much the glass blurs what is behind its flat middle, in pixels, its
+   two colours, today the page's colour and its third grey, and the least of them a panel shows, today 0%: a theme
+   whose cards are lit sets 100%, so a tinted card stays lit under its dark words. The frost is how much the glass blurs what is behind its flat middle, in pixels, its
    edge left clear, 0 for none; the water is how far a pane switched to water ripples it instead, in pixels. A pane
    under the pointer may lean towards it: the tilt, in degrees across its width and
    its height, 0 for a pane that stays still, as today.
+   The words on a pane have names of their own, one for each text and line colour a piece inside it reads: the
+   strongest ink, the brightest, body text, soft, quiet and faint text, a link and a line, and the colours a status
+   writes in: what is done, what is in place and what is still open. A pane sets the page's names again from them for
+   everything inside it, so a theme whose card is lit can give it dark words. Today each is the page's own.
+   The grounds on a pane have names of their own too, one for each ground a piece inside it draws a small ground of
+   its own from: the page, a panel, the menu and what is set into the page. A pane sets the page's ground names again
+   from them, so on a lit card a status pill, a well, a chat's bubble or a field stands light under its dark words.
+   Today each is the page's own. A colour a rule lays see-through reads a name's numbers, so the three status
+   colours and the page's, a panel's and the menu's grounds have a number form here too, and a pane sets both forms
+   again so the pair stays one value. A word placed straight in a pane, which no rule colours, takes the pane's own
+   words, inside :where(), so a piece's own colour still wins, though a colour handed down by what holds the pane
+   does not, and a holder with words of its own sets this name; today that is currentColor, as it was.
    A float is a pane over the page, such as a menu's list: the shadow it throws, the menu's today. A frosted float
    is one that stands over the page's words, such as the agent's answer: its body and its blur, a pane's today.
    A veil is a panel the stage shows through, such as the showroom's rail: its fill, its edge and its blur, the
@@ -43,6 +56,8 @@
    use follows the drawing. Today it is the small corner a box always had.
    A step's number (F169.2) has a fill, an ink, an edge, a shadow, a corner and a face. Today it is the main button at
    rest, drawn as a circle, the number in the sans face: a theme may make it a label instead.
+   A plain tag has an ink (F185.1), the words on its chip. Today it is the words of what holds the tag, and a pane
+   sets it again from a name of its own, as it does its other words.
    The art is a drawing a theme may lay on a piece (F151.4), one name for each part and state, named for the
    drawing: a pane, the main button and the second, a field, a switch, the focus ring, a slider, a well, a tag, the
    live label, a switch's group, the header, the cut stone on a picked piece, and the mark three ways: as it
@@ -62,6 +77,8 @@
     --web-window-radius: 18px;
     --web-pill-radius: 999px;
     --web-field-radius: var(--bs-border-radius);
+    --web-press-radius: var(--web-pill-radius);
+    --web-press-hang: none;
     --web-pane-hover-lift: -3px;
     --web-pane-hover-edge: 0 0 0 1px rgba(var(--bs-primary-rgb), .45);
     --web-pane-hover-shadow: 0 24px 50px -24px rgba(var(--bs-primary-rgb), .45);
@@ -71,7 +88,32 @@
     --web-lens-water: 0;
     --web-glass-white: var(--bs-body-bg);
     --web-glass-grey: var(--bs-tertiary-bg);
+    --web-glass-least: 0%;
     --web-tilt: 0;
+
+    --web-pane-ink: var(--bs-emphasis-color);
+    --web-pane-bright: var(--web-bright);
+    --web-pane-text: var(--bs-body-color);
+    --web-pane-soft-text: var(--web-soft-text);
+    --web-pane-quiet-text: var(--bs-secondary-color);
+    --web-pane-faint-text: var(--bs-tertiary-color);
+    --web-pane-link: var(--bs-link-color);
+    --web-pane-line: var(--bs-border-color);
+    --web-pane-done-text: var(--bs-success-text-emphasis);
+    --web-pane-ok: var(--web-ok);
+    --web-pane-warning: var(--bs-warning);
+    --web-pane-tag-ink: var(--web-tag-ink);
+    --web-pane-words: currentColor;
+    --web-pane-done-text-rgb: var(--web-success-text-rgb);
+    --web-pane-ok-rgb: var(--web-ok-rgb);
+    --web-pane-warning-rgb: var(--bs-warning-rgb);
+    --web-pane-page-fill: var(--bs-body-bg);
+    --web-pane-panel-fill: var(--bs-secondary-bg);
+    --web-pane-menu-fill: var(--bs-tertiary-bg);
+    --web-pane-inset-fill: var(--web-inset-fill);
+    --web-pane-page-fill-rgb: var(--bs-body-bg-rgb);
+    --web-pane-panel-fill-rgb: var(--bs-secondary-bg-rgb);
+    --web-pane-menu-fill-rgb: var(--bs-tertiary-bg-rgb);
 
     --web-float-shadow: 0 18px 40px -16px rgba(var(--web-shadow-rgb), .8);
     --web-frost-fill: var(--web-pane-fill);
@@ -136,6 +178,7 @@
     --web-code-word-edge: 0 solid transparent;
     --web-step-fill: var(--web-art-press-rest) center / 100% 100% no-repeat, var(--web-press-fill);
     --web-step-ink: var(--web-press-ink);
+    --web-tag-ink: currentColor;
     --web-step-edge: 0 solid transparent;
     --web-step-shadow: var(--web-press-shadow);
     --web-step-radius: 50%;

@@ -8,6 +8,7 @@
 
 @use "web/tools/colours";
 @use "theme-art";
+@use "theme-card";
 
 /* The values, as a set a piece can wear on its own: the page wears them under its theme and style, below, and a
    piece that keeps one look whatever the page wears, such as a picture of someone's website, includes them and
@@ -90,6 +91,12 @@
     --web-pill-radius: 999px;
     // A field has no drawing in flat, so its box keeps the small corner it always had (FX264).
     --web-field-radius: var(--bs-border-radius);
+    // A button is a pill, as it has always been drawn.
+    --web-press-radius: var(--web-pill-radius);
+    // Nothing hangs above a button.
+    --web-press-hang: none;
+    // A card's words, and the grounds a piece in it draws, are the page's own.
+    @include theme-card.page-own();
     // Under the pointer it stays where it is: flat has no shading, so no shadow.
     --web-pane-hover-lift: 0px;
     --web-pane-hover-edge: inset 0 0 0 1px #5d6072;
@@ -101,6 +108,7 @@
     --web-lens-water: 0;
     --web-glass-white: var(--bs-body-bg);
     --web-glass-grey: var(--bs-tertiary-bg);
+    --web-glass-least: 0%;
     --web-tilt: 0;
 
     // What floats over the page throws no shadow either: its line, the pane's, sets it apart.
@@ -182,6 +190,7 @@
     // pick A of finding 12b: flat's only ball is the mark).
     --web-step-fill: var(--web-pane-fill);
     --web-step-ink: var(--bs-emphasis-color);
+    --web-tag-ink: currentColor;                          // a plain tag's words: those of what holds it
     --web-step-edge: 1px solid var(--bs-border-color);
     --web-step-shadow: none;
     --web-step-radius: var(--web-small-radius);

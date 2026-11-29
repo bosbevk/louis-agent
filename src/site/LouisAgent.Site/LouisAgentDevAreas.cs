@@ -9,6 +9,7 @@ using LouisAgent.Web.Components.Areas;
 using LouisAgent.Web.Components.Areas.Focuses;
 using LouisAgent.Web.Controls.Widget.Bar.Opening;
 using LouisAgent.Web.Places;
+using LouisAgent.Web.Themes.AfterHours;
 using LouisAgent.Web.Themes.Flat;
 using LouisAgent.Web.Themes.Glass;
 
@@ -21,7 +22,8 @@ namespace LouisAgent.Site;
 /// overview counting the guide's leads (F127.8) and the site's own Resume area, where Louis edits his CV (F142),
 /// named through the framework's builder, every place on its pages with an address of its own (ADR 0107); the guide in
 /// its corner runs on the chat's plumbing, which every site gets.
-/// It offers the framework's two themes, glass first, so glass is what a first visit gets (F151.6).
+/// It offers the framework's three themes, glass first, so glass is what a first visit gets (F151.6), then flat, then
+/// After hours (F185.1), which a visitor picks on the switch.
 /// </summary>
 /// <remarks>
 /// Composition Root (Seemann): the one place the site says which parts it uses. The program hands it to
@@ -37,7 +39,7 @@ public static class LouisAgentDevAreas
     public static void Name(SiteAreasBuilder areas) => areas.Showroom(SiteDemos.All).Focuses(Focuses)
         .Suggestions(GuideSuggestions).BarOpens(BarOpens.Hover)
         .Admin(typeof(AdminLayout)).Overview(count => count.Tool(LeadTool, "leads")).Add(ResumeArea.Area).Evals()
-        .Budgets().Places(Home, typeof(App).Assembly).Glass().Flat();
+        .Budgets().Places(Home, typeof(App).Assembly).Glass().Flat().AfterHours();
 
     /// <summary>The word the landing's places sit under, as in <c>/home/welcome</c>.</summary>
     public const string Home = "home";

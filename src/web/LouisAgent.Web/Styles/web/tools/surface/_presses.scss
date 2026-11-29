@@ -18,6 +18,30 @@
     &:disabled { cursor: default; @include drawn(press-disabled, var(--web-press-fill)); }
 }
 
+/* What hangs above a button, drawn from the theme's name (F185.1, Louis's pick "A, two lines as a value"): a theme may
+   put two thin strings there, written in the sheet in the current colour, and the framework's own value is none. It
+   stands as the button's ::before, since its ::after is the focus ring, and never catches a click. */
+$hang-width: 50px; // Wide enough for the two strings a small sign hangs from.
+$hang-height: 14px; // As high as the strings run, from the button's top edge up.
+@mixin press-hang() {
+    &::before {
+        content: "";
+        position: absolute;
+        bottom: 100%;
+        left: 50%;
+        width: $hang-width;
+        height: $hang-height;
+        transform: translateX(-50%);
+        pointer-events: none;
+        background: var(--web-press-hang);
+    }
+}
+
+/* A filled button's strings take the fill's colour; an outlined one's keep the button's own words' colour. */
+@mixin press-hang-fill() {
+    &::before { color: var(--web-press-fill); }
+}
+
 /* Only the shadow a theme gives a press, for a press that keeps its own fill, such as the chat's send: none in a
    theme with no depth (F169.4, Louis's pick "A: the names there are"). */
 @mixin press-shadow() {
