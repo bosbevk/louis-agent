@@ -175,7 +175,7 @@
       "page": "/getting-started",
       "turns": [
         {
-          "ask": "Explain this code, Program.cs:\n\n```csharp\nusing LouisAgent.Core.Web;\nusing LouisAgent.Core.Anthropic;\nusing LouisAgent.Core.Ollama;\nusing LouisAgent.Core.OpenAi;\nusing LouisAgent.Core.Telemetry;\nusing LouisAgent.Core.Hosting;\nusing LouisAgent.Cli;\nusing LouisAgent.Coding;\n\n// Usage: LouisAgent.CodingCli [prompt]. It loads what this demo's catalogue names.\nawait CliHost.RunAsync(args, CodingCatalog.Create(), new HostServices(WebAccess.Create, OtlpTelemetry.Instance,\n    Providers: [AnthropicProvider.Instance, OllamaProvider.Instance, OpenAiCompatibleProvider.Instance]));\n```",
+          "ask": "Explain this code, Program.cs:\n\n```csharp\nusing LouisAgent.Cli;\nusing LouisAgent.Coding;\nusing LouisAgent.Core.Anthropic;\nusing LouisAgent.Core.Hosting.Builder;\nusing LouisAgent.Core.Ollama;\nusing LouisAgent.Core.OpenAi;\nusing LouisAgent.Core.Telemetry;\nusing LouisAgent.Core.Web;\nusing Microsoft.Extensions.Hosting;\n\n// Usage: LouisAgent.CodingCli [prompt]. It loads what this demo's catalogue names.\n// No args for the builder: they are the prompt, never the host's settings.\nvar builder = Host.CreateApplicationBuilder();\nbuilder.AddLouisAgent(agent => agent\n    .Anthropic().Ollama().OpenAi()\n    .Web().Telemetry().Console()\n    .AddCatalog(CodingCatalog.Create()));\nawait builder.Build().RunCliAsync(args);\n```",
           "facts": [
             "no-error",
             "has-words",
@@ -184,7 +184,7 @@
           ],
           "criteria": [
             "Opens with one sentence that says what the whole listing does",
-            "Explains only lines the listing has, naming CodingCatalog.Create, HostServices and CliHost.RunAsync"
+            "Explains only lines the listing has, naming AddLouisAgent, AddCatalog and RunCliAsync"
           ]
         }
       ]
