@@ -25,6 +25,10 @@ commands and the cost line, and what the log keeps.
 Rider and the server talk over stdin and stdout, one JSON-RPC message per line. Requests run side by side. A
 `session/cancel` is handled straight away, and cancels that session's turn.
 
+The server reads until Rider closes the line or the host is asked to stop, and then waits for every request it
+started to answer before its run ends. A stop that comes while it waits for the next line ends that wait the same way
+a closed line does, so a prompt still unwinding gets to send its cancelled reply, inside the host's grace.
+
 ### 2. Sessions
 
 A session (`AcpSession`) is a working directory plus a history. Sessions live in memory for as long as the container
@@ -115,7 +119,8 @@ The tests are in `src/tests/hosts/LouisAgent.Acp.Tests`. `AcpTranscriptTests` pl
 pins everything the server writes to `AcpTranscript.json`, along with the prompt the model received. The pure parts
 have tests of their own: `ToolCards`, `PromptBuilder`, `ContainerPaths`, `GitRoots` and `JsonRpcWriter`
 ([tests](tests.md#louis-agentacptests)). `PromptStoppedByTheHostTests` stops the server while the model is still
-thinking, and holds that the prompt is answered with a cancelled reply.
+thinking and the server waits for its next line, on a reader that ends that wait with the stop's cancellation as
+stdin does, and holds that the server's run ends normally and only after the prompt's cancelled reply.
 
 ## Configuration
 

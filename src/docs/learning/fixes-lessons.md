@@ -1298,6 +1298,17 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX281 · A stop that ends a wait must still reach the join
+
+The ACP server reads Rider's lines in a loop and starts each request as it comes, and once the loop ends it waits
+for every request it started. When the host was asked to stop, the read waiting for the next line was cancelled, and
+its cancellation jumped out of the loop past that wait. So a prompt still unwinding could lose its cancelled reply as
+the host shut down. Now a read the stop cancels ends the loop the way a closed line does, and the join still runs,
+inside the host's grace. The first test missed it, because its scripted reader never let the stop's cancellation
+reach the server's read; a reader that throws as stdin's does showed the run ending before the reply. A cancellation
+is a way out of every await it reaches, so each one between the start of work and its join has to be asked what it
+skips. Skill 18 (testing and shipping: a test's fake has to fail the way the real thing does).
+
 ## FX279 · A signal keeps the meaning its platform gives it
 
 The console host's lifetime took SIGQUIT on every platform to stop gracefully, as .NET's own console lifetime does.

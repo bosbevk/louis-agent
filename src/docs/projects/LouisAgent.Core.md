@@ -520,11 +520,11 @@ A console host owns the host it was given. `RunCliAsync` and `RunAcpAsync` run t
 which starts the host, runs the chat or the protocol on its context, then stops the host and disposes it, even when
 the run fails, so a hosted service a part registers gets its start and its stop. When the host is asked to stop, the
 run is handed a cancelled token first: the chat stops before its next prompt and cancels a reply in progress, a
-single prompt ends said as stopped rather than as a failure, and the ACP server stops between requests and still
-answers a prompt it was in the middle of with a cancelled reply, written on a short token of its own so Rider is
-told. The host waits for the run to finish, and only then stops and is disposed. A run that can't be interrupted,
-as a console read can't, gets `AgentHostRun.ShutdownGrace`, five seconds, and is then left behind, said in the log,
-while the process goes on to end. If it fails later, the log says that too.
+single prompt ends said as stopped rather than as a failure, and the ACP server stops reading, waits for the
+requests it started, and answers a prompt it was in the middle of with a cancelled reply, written on a short token
+of its own so Rider is told. The host waits for the run to finish, and only then stops and is disposed. A run that
+can't be interrupted, as a console read can't, gets `AgentHostRun.ShutdownGrace`, five seconds, and is then left
+behind, said in the log, while the process goes on to end. If it fails later, the log says that too.
 
 A console host names `agent.Console()`, which gives it a lifetime of its own: Ctrl+C stays the chat's, and the host
 stops gracefully on SIGTERM, and on Windows on SIGQUIT, which is Ctrl+Break there. On Unix SIGQUIT keeps its own

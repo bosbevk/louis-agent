@@ -70,13 +70,14 @@ internal sealed class AcpServer
     }
 
     /// <summary>
-    /// Reads Rider's messages until the line closes, and starts each request as it comes; a cancel is handled at once.
+    /// Reads Rider's messages until the line closes or the host stops, and starts each request as it comes; a cancel
+    /// is handled at once. Either way it waits for every request it started to answer before it ends (FX281).
     /// </summary>
     public async Task RunAsync(CancellationToken cancellationToken = default)
     {
         while (!cancellationToken.IsCancellationRequested)
         {
-            string? line = await _input.ReadLineAsync(cancellationToken);
+            string? line = await ReadLineAsync(cancellationToken);
             if (line is null)
             {
                 break;
@@ -125,6 +126,23 @@ internal sealed class AcpServer
         }
 
         await Task.WhenAll(_requests.ToArray());
+    }
+
+    /// <summary>
+    /// The next line from Rider, or none once the line closes. The host's stop ends a wait for one the same way, never
+    /// with its cancellation, so the requests already started are still waited for, and the host's grace bounds that.
+    /// </summary>
+    private async Task<string?> ReadLineAsync(CancellationToken stopping)
+    {
+        try
+        {
+            return await _input.ReadLineAsync(stopping);
+        }
+        catch (OperationCanceledException) when (stopping.IsCancellationRequested)
+        {
+            // The host is stopping: no more lines are read.
+            return null;
+        }
     }
 
     /// <summary>
