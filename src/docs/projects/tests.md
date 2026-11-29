@@ -221,6 +221,14 @@ preview. `PromptBuilder` checks text, an embedded resource, an attached file rea
 and an unmounted one reported. `ContainerPaths` checks a mapping, a root searched by the last parts of the path, and
 the drive letter. And there are `GitRoots` and `JsonRpcWriter`.
 
+The ACP server is also tested as a process, the way Rider starts it, in `LouisAgent.Acp.IntegrationTests`. It
+starts `LouisAgent.Acp.TestHost`, a small program that runs the server on the builder's host with the console
+lifetime, over a model that waits until the stop cancels it, and that writes a line to stdout when the host is
+disposed. `AcpStopTests` writes to its stdin through a pipe, opens a session, sends a prompt, and once the model has
+it and the server is waiting for another line, stops the process with the operating system's own signal. It holds
+that the prompt's cancelled reply reaches stdout before the host is disposed, that the run ends well inside the
+five-second grace and isn't left behind, and that the process exits cleanly.
+
 The CLI's chat has tests of its own, in `LouisAgent.Cli.Tests`. `ConsoleChat` reads and writes through a reader and a
 writer, the console's unless a test hands its own, so `ConsoleChatTests` can hold what it does with the host's stop:
 a chat whose host is already stopping ends before its first prompt, a stop between turns ends it before the next line

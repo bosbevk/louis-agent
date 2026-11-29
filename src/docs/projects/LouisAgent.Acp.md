@@ -129,7 +129,9 @@ have tests of their own: `ToolCards`, `PromptBuilder`, `ContainerPaths`, `GitRoo
 thinking and the server waits for its next line, on a reader that blocks and ignores its token as `Console.In` does,
 and holds that the server's run ends normally and only after the prompt's cancelled reply.
 `RequestsJoinedOnEveryWayOutTests` breaks stdin mid-prompt and holds that the prompt still answers first, and
-`InvalidRequestTests` holds the -32600 answer.
+`InvalidRequestTests` holds the -32600 answer. `AcpStopTests`, in `src/tests/hosts/LouisAgent.Acp.IntegrationTests`,
+starts the server as a process on piped stdin and stops it with the operating system's signal mid-prompt
+([tests](tests.md#11-the-acp-servers-tests)).
 
 ## Configuration
 
