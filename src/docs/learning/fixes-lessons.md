@@ -1298,6 +1298,23 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX259 · Ask the signal why the work ended, not the error
+
+A test failed once in the checks of a pull request that touched only docs, and passed five times out of five on
+the PC. It holds that an eval run cut by its host's shutdown is left in its file as it was. The run's file said
+could not finish, with an empty reason. The check's own log had the proof: the run's read of the agent's answer
+had failed with an `IOException`, "The client aborted the request", not with a cancellation. The work knew a
+shutdown only by `OperationCanceledException`, so it kept this as a failure and wrote the error's empty message as
+the reason. When a host stops, the cancellation and the broken stream race, and either can reach the run first,
+so the test was right most of the time. FX251 had met the same shutdown and fixed a later write, not this. The fix
+reads the cause from the two signals the work is handed: any error while a person's stop is set is a stop, any
+error while only the shutdown is set is the shutdown, and only an error with neither is a failure. A test now
+breaks the stream itself, as the shutdown did, so the rare order happens every time, and it showed that a
+person's stop could be misread the same way. The lesson is that a cancelled operation may fail in any way it
+likes, and the token, not the exception, says whether it was cancelled. Microsoft's guidance on cancellation says
+to check the token for this reason. Skill 18 (testing and shipping: a flaky test is a real bug seen rarely, and
+its log is evidence).
+
 ## FX266 · "Started" is not "done", and a flag that says done must wait for it
 
 The admin's home asked for its key though the key was saved. Two of its four cards read fine and two were refused,

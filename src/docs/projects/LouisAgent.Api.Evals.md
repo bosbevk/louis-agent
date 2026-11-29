@@ -84,6 +84,12 @@ a person's stop it keeps the run as stopped, with everything graded before the s
 the run". On a shutdown it leaves the file as it was, running, which the desk reads as could not finish when the
 host comes back, as above.
 
+The work reads why it ended from those signals, not from the kind of error it got. A stop or a shutdown doesn't
+always reach the run as a cancellation: the stream of the agent's answer can break first, with an `IOException`,
+and which of the two comes first is a race. So an error of any kind while `Stopped` is set is a person's stop, an
+error while only `Playing` is set is the shutdown, which writes nothing and hands the desk a cancellation, and
+only an error with neither set is a failure, kept as could not finish with its reason.
+
 The conversation in play is cut off part way, so its turn costs what it had spent and no more. The session the play
 opened is still closed: reading the answer to the session's creation ignores the stop, so a session created at the
 moment of the stop is known and deleted, never left open. A stopped run is never the run a replay plays back, nor an
