@@ -73,6 +73,47 @@ public class OpenDoorTurnTagsTests
         Assert.That(after.VisitorTagOfSession("sess_old"), Is.Null);
     }
 
+    /// <summary>
+    /// A stored visitor's chat with no key, re-admitted after a restart, drops the day tag it opened with for the turn
+    /// (FX276), so no stale visitor is counted; its visitors' service tag stays.
+    /// </summary>
+    [Test]
+    public async Task AKeylessVisitorsChat_DropsItsOldTag_KeepingItsService()
+    {
+        var (_, clock) = Door();
+        var stored = new SessionHolding(true, "guide", null);
+        var after = new OpenDoor(new OpenDoorOptions(["guide"], 2, "a-salt"), clock, _ => Task.FromResult(stored));
+        var opened = new UsageTags(null, null, OpenDoor.LedgerService, Visitor: "an-old-day-tag");
+
+        await after.ConsiderAsync(Visit("203.0.113.9", "/v1/sessions/sess_old/messages"));
+        var turn = after.TagsForTurn("sess_old", opened);
+
+        Assert.That(turn, Is.EqualTo(opened with { Visitor = null }));
+    }
+
+    /// <summary>
+    /// A child a resumed visitor's chat opens counts for the same visitor (FX277): it takes its parent's key, never
+    /// the key of the address that resumed the parent.
+    /// </summary>
+    [Test]
+    public async Task AChildOfAResumedChat_CountsForTheSameVisitor()
+    {
+        var (before, clock) = Door();
+        before.Admit("sess_visitor", Visit("198.51.100.7"));
+        var stored = new SessionHolding(true, "guide", VisitorTag.KeyOf("a-salt", "198.51.100.7"));
+        var after = new OpenDoor(new OpenDoorOptions(["guide"], 2, "a-salt"), clock, _ => Task.FromResult(stored));
+        await after.ConsiderAsync(Visit("203.0.113.9", "/v1/sessions/sess_visitor/messages"));
+
+        var child = Visit("203.0.113.9");
+        child.Request.Method = HttpMethods.Post;
+        child.Request.Body = new MemoryStream("""{"identity":"guide","parent":"sess_visitor#2"}"""u8.ToArray());
+        await after.ConsiderAsync(child);
+        after.Admit("sess_child", child);
+
+        Assert.That(after.VisitorTagOfSession("sess_child"),
+            Is.Not.Null.And.EqualTo(before.VisitorTagOfSession("sess_visitor")));
+    }
+
     /// <summary>A request from this address, to this path.</summary>
     private static DefaultHttpContext Visit(string address, string path = "/v1/sessions")
     {
