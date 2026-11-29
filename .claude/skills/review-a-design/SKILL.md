@@ -64,10 +64,13 @@ you read: the code is where the cause is looked for, after the page has said wha
 | Every text's contrast | Its colour laid over the first solid ground behind it, then W3C's formula | WCAG 1.4.3: 4.5 to 1, and 3 to 1 for large text (24 px, or 18.5 px bold). Placeholder text counts |
 | A control's edge and the focus ring | The same formula, edge against the ground beside it | WCAG 1.4.11: 3 to 1 |
 | Lines, corners, shadows and blur | Every distinct value in use, counted, with where each is | The theme's own rule |
+| The gaps that group | The gap between a heading and its own words, and the gap to the next group, per section | NN/g's Gestalt principle, what belongs together sits together: the gap inside a group is clearly smaller than the gap between groups |
 | Where blocks of words start and end | Each block's left and right edge, per page | The page's other blocks, and the other pages |
 | The page at 390 wide | `scrollWidth` against the width, and how much of the width the words get | No sideways scroll |
 | The mark and the name | Their drawn sizes wherever they stand | The brand guide |
 | What a shared link shows | The `og:` tags in the page as it is served | The platform's own docs |
+| The tells of a machine-made look | Each tell in `/design-a-graphic`'s list, counted per page, with where it is | That list. A tell the business itself gives the reason for is not a finding |
+| What only this business could show | Each section and its picture, read one by one and counted per page: could it sit unchanged on another business's site? | Lakenan's test, and the brand guide's one thing to be remembered by |
 
 W3C's formula, as G17 writes it: a colour's luminance is `0.2126 R + 0.7152 G + 0.0722 B`, each channel made
 linear first. A channel `c`, its value over 255, is `c / 12.92` when it is at most 0.04045, and
@@ -146,3 +149,5 @@ picture could not be read at its source, so the finding said so and used Meta's 
 - W3C, WCAG 2.2: [contrast (minimum)](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html),
   [non-text contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html) and
   [G17](https://www.w3.org/WAI/WCAG22/Techniques/general/G17), the formula
+- Jennie Lakenan, [What Gives AI-Generated Websites Away?](https://www.youtube.com/watch?v=eqrWkPWr8d0), for the
+  test "could this exist only for this business?"
