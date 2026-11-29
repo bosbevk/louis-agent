@@ -1,6 +1,6 @@
 ---
 name: check-a-page
-description: Looks at what a visitor sees, at exactly 1920 by 1080 and 390 wide, before a change is shown or pushed. Use when a page, a component, a style or a print layout changed, when Louis asks how something looks, or after a deploy of such a change. Holds how to run a site locally, the three ways to look (Louis's Chrome, headless Chrome at an exact size, a real print), and the look at the live page.
+description: Looks at what a visitor sees, at exactly 1920 by 1080 and 390 wide, before a change is shown or pushed. Use when a page, a component, a style or a print layout changed, when Louis asks how something looks, after a deploy of such a change, or when a change must be proven to leave a page exactly as it was. Holds how to run a site locally, the three ways to look (Louis's Chrome, headless Chrome at an exact size, a real print), and the look at the live page.
 ---
 
 # Check a page
@@ -130,6 +130,31 @@ A container reaches only the hosts its network allows, and that changes what a p
 - **The live site may be refused too.** Then the look after a deploy is made in a browser on Louis's computer,
   where the session has one. Where it has none, say so: the look is Louis's.
 
+### Prove nothing changed
+
+A change that should leave every page as it was, such as a new name a theme sets to today's value, is proven by
+pictures, not judged by eye. `shoot.js` and `compare.js`, beside this file, do it with Playwright.
+
+1. On the code before the change, take the pictures twice, into two folders:
+   `BASE=http://127.0.0.1:5083 PAGES=/,/contact THEMES=glass,flat node shoot.js before` and again into
+   `before-again`. Name every page the change could reach, a demo and its inner pages among them.
+2. Make the change, build, restart the site (stop 2), and take them once more, into `after`.
+3. `node compare.js before after before-again`. For each picture it counts the pixels that differ, the pixels
+   left once what differs between the two "before" sets is taken out, and the elements whose colours differ as
+   the browser works them out.
+
+How to read it:
+
+- **Flat holds still.** Two sets of one build give 0 pixels, so any pixel that differs is the change.
+- **Glass moves by itself.** Its lens and lights differ by hundreds to thousands of pixels between two sets of
+  one build, and not the same pixels twice. So in glass the colours decide: 0 elements differ. A pixel count no
+  higher than the two "before" sets show against each other is the page's own motion.
+- **A colour that differs names its element.** Read which rule gave it before deciding it is noise. A piece on a
+  timer, such as the orb's states, shows as a few elements that come and go between runs of one build.
+- **A page behind a click** is not reached by an address. Open it in a script of the step's own and say so.
+
+The proof's numbers go in the step's explanation: which pages, which themes, and each count.
+
 ### Headless Chrome, for print
 
 A page that is printed, or saved as a PDF, is checked by a real print.
@@ -165,4 +190,5 @@ read. What was not looked at was said: the guide's real answers, since no real m
 - [ADR 0107: every section has an address](../../../src/docs/adr/0107-every-section-has-an-address.md), why a
   section further down is shot at its own address
 - `frame.html`, beside this file, for an exact size in headless Chrome
+- `shoot.js` and `compare.js`, beside this file, for *Prove nothing changed*
 - Playwright's own docs, for the cloud session: https://playwright.dev/docs/screenshots
