@@ -92,6 +92,10 @@ the unit tests, then the integration tests. A push to a branch with no pull requ
 ## The merge, and after
 
 - **Louis merges.** On his "merge", it is a merge commit, so each step stays its own commit on `main`.
+- **The code review comes first, and its findings are resolved** (Louis, 2026-11-29: "this code review skill
+  must run before each merge, and the findings must be resolved, then merged"). Run `/review-the-code` on the
+  pull request's last push, a docs-only one too. A finding is resolved when it is fixed, or when he said to
+  leave it. A fix is a new push, so the changed lines are read again and the checks run again before the merge.
 - **Code waits for green checks, and docs don't** (Louis's pick, 2026-11-21). A pull request that changes only
   docs merges on his word once the Docs tests pass locally:
   `dotnet test src/tests/engine/LouisAgent.Core.Tests --filter "FullyQualifiedName~Docs"`. One that changes
