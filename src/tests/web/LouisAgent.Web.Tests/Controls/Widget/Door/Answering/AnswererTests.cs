@@ -225,6 +225,31 @@ public class AnswererTests
         });
     }
 
+    /// <summary>
+    /// A widget gone can't take the answering back, nor step back in line: a late call from its place's watch
+    /// changes nothing, and the widget answering keeps the door.
+    /// </summary>
+    [Test]
+    public void AWidgetGone_ItsPlaceTakesOrLetsGo_NothingChanges()
+    {
+        var door = new GuideDoor();
+        var kept = Kept();
+        var site = Widget.Joining(kept, door);
+        var inPlace = Widget.Joining(kept, door);
+
+        inPlace.Place.Dispose();
+        inPlace.Place.Take();
+        inPlace.Place.LetGo();
+        door.Ask("Who answers?");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(site.Place.Answers, Is.True);
+            Assert.That(site.Heard, Is.EqualTo(new[] { "Who answers?" }));
+            Assert.That(kept.Folded, Is.False, "a gone widget folds nothing");
+        });
+    }
+
     /// <summary>A widget that waits lets go or goes, and the one answering is not disturbed.</summary>
     [Test]
     public void AWaitingWidgetLetsGo_TheOneAnsweringIsNotDisturbed()

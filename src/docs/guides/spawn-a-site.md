@@ -9,7 +9,8 @@
 
 A new site starts with a chat, an admin and a plain landing page, in the framework's black and white. The landing
 page has the guide in a place of its own, always open there. It names no identity, since the starter has none, so
-the host's own agent answers; name yours when your site has one. All it holds is its name. Everything else is the framework's, so a fix there reaches it.
+the host's own agent answers; name yours when your site has one. Of its own it holds only its name. Everything
+else is the framework's, so a fix there reaches it.
 
 ## Make one
 

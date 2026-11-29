@@ -28,8 +28,9 @@ A step is one commit with its test, small enough for Louis to review in about te
 - **The tests that will run against it.** *Which tests to run while you build*, below, says how to find them.
 - **The room the step needs.** Before a new type or a new member goes in, count the file's code lines against
   `FileSizeTests`' 200 (blank and comment lines don't count) and the folder's source files against
-  `FolderSizeTests`' six, where a component's markup and its code-behind count once. A file or a folder the step would push over is a finding to put before the code, with
-  where the new part could go instead, never found after the test passes.
+  `FolderSizeTests`' six, where a component's markup and its code-behind count once. A file or a folder the step
+  would push over is a finding to put before the code, with where the new part could go instead, never found
+  after the test passes.
 - **The docs of what the step rests on, on the web.** A library call, an API, a platform's limit or a tool's flag
   that the step uses is read in its own documentation that day, never recalled. The step's explanation says what
   was read, with the link.

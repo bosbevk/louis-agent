@@ -352,13 +352,13 @@ public partial class ChatWidget : IAsyncDisposable
     }
 
     /// <summary>
-    /// The widget goes: it stops watching its place and leaves the guide's line, so another widget answers, and stops
-    /// listening to everything.
+    /// The widget goes: it leaves the guide's line first, so another widget answers even if the watch's stop fails,
+    /// then stops watching its place and listening to everything.
     /// </summary>
     public async ValueTask DisposeAsync()
     {
-        await _place.DisposeAsync();
         _answerer.Dispose();
+        await _place.DisposeAsync();
         Runner.Changed -= OnRunnerChanged;
         Currency.Changed -= Redraw;
         if (_module is not null) await _module.DisposeAsync();

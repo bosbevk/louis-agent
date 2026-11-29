@@ -225,20 +225,22 @@ is sent, and the runner sends them with the first message written from a page. S
 the visitor sees.
 
 The widget's talk outlives the widget. A site that has the showroom keeps one guide per identity, and one for the
-widgets that name none (`Widget/Door/GuideKeeper`): its runner with the chat and the session, whether its panel is open, and the page its
-last message came from. A move to a page in another layout throws the widget away and builds another, and the new
-one takes that guide over, so the talk carries on, even in the middle of an answer. A reload of the page throws the
-whole app away, so there the widget reads the browser instead: when it starts, its runner takes up the newest talk
-saved under the widget's key, unless that talk has ended (`ChatRunner.ResumeAsync`). The talk shows again, and the
-next question goes to the same session. The API keeps a session only while it runs, and lets one go after four idle hours, so
-that session may be gone. Then the message comes back as not found, the widget drops the old talk and asks the
-same question again in a new session, with the page's words once more. The visitor gets an answer either way. What
+widgets that name none (`Widget/Door/GuideKeeper`): its runner with the chat and the session, whether its panel
+is open, and the page its last message came from. A move to a page in another layout throws the widget away and
+builds another, and the new one takes that guide over, so the talk carries on, even in the middle of an answer. A
+reload of the page throws the whole app away, so there the widget reads the browser instead: when it starts, its
+runner takes up the newest talk saved under the widget's key, unless that talk has ended
+(`ChatRunner.ResumeAsync`). The talk shows again, and the next question goes to the same session. The API keeps a
+session only while it runs, and lets one go after four idle hours, so that session may be gone. Then the message
+comes back as not found, the widget drops the old talk and asks the same question again in a new session, with the
+page's words once more. The visitor gets an answer either way. What
 is lost then is what the agent remembered of the old talk.
 
 The same widget can stand four ways, and a site picks one with its `Layout`: in the corner, docked beside the page,
-as a bar at the foot of the page, or in a place of a page's own. The engine underneath is the one it always was. The runner, the door, the page
-that travels with a message and the tool calls stay the widget's, and only what it draws differs. What each layout
-adds to the widget's classes is known in one place, `Widget/Layouts/WidgetLook`, so the markup never works it out.
+as a bar at the foot of the page, or in a place of a page's own. The engine underneath is the one it always was.
+The runner, the door, the page that travels with a message and the tool calls stay the widget's, and only what it
+draws differs. What each layout adds to the widget's classes is known in one place, `Widget/Layouts/WidgetLook`,
+so the markup never works it out.
 
 Docked, the widget is a panel in a place its page gives it, such as the docs layout's right column. It stays closed
 until something asks, through the door, and its close button gives the place back. It has no minimise or maximise
@@ -271,8 +273,8 @@ old widget can never let a newer one go. This is the Mediator pattern, on Micros
 
 The widget in place takes the answering over while its place is on screen. Its `PlaceWatch` asks the widget's
 script module to watch the panel with the browser's `IntersectionObserver`, and the module calls back when that
-changes. The place counts as seen once a quarter of it shows under the site's header, the 96 the header takes off
-the top, the same rule the site's blocks reveal by. In view, its answerer takes over; scrolled away, it lets go and
+changes. The place counts as seen once a quarter of it shows under the site's header, below the 96 pixels the
+header takes, the same rule the site's blocks reveal by. In view, its answerer takes over; scrolled away, it lets go and
 steps to the back of the line, and the one before it answers again.
 
 While the guide in place answers, the site's own widget stands as the corner's folded button, whatever layout the

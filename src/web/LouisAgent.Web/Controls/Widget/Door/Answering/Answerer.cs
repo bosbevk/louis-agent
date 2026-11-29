@@ -46,11 +46,17 @@ public sealed class Answerer : IDisposable
     /// <summary>Whether its widget is the one that answers now.</summary>
     public bool Answers => ReferenceEquals(_line.Answering, this);
 
-    /// <summary>Its widget takes the answering over.</summary>
-    public void Take() => _line.Take(this);
+    /// <summary>Its widget takes the answering over; once gone, a late call from its watch changes nothing.</summary>
+    public void Take()
+    {
+        if (!_gone) _line.Take(this);
+    }
 
-    /// <summary>Its widget steps back, and the one that answered before it answers again.</summary>
-    public void LetGo() => _line.LetGo(this);
+    /// <summary>Its widget steps back, so the one that answered before it answers again; a gone one has left.</summary>
+    public void LetGo()
+    {
+        if (!_gone) _line.LetGo(this);
+    }
 
     /// <summary>Its widget goes: it stops listening first, then leaves the line, so another widget answers.</summary>
     public void Dispose()
