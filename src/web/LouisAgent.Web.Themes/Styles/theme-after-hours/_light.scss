@@ -2,8 +2,8 @@
    as it is at night: a white fill, no edge, a soft violet glow round it, with small square corners. A band, the menu,
    an inset and a chip are the lilac a step deeper, with the violet line. The main button is the deepest violet with
    white words. A card's words are the page's own, since both are dark on light. The one colour is Ultraviolet. The
-   mark is flat's violet disc. Behind the page is the pale sky at dusk, with the moon rising. The button's corner and
-   its hang wait for the step that sets them. The red, amber, blue and green are flat's deeper ones for a light page,
+   mark is flat's violet disc. Behind the page is the pale sky at dusk, with the moon rising. A button is a door's
+   sign, with a small corner, hung from two thin strings. The red, amber, blue and green are flat's deeper ones for a light page,
    and the caption on a photo's mat, the hover grey, the faces and the easing are the framework's. Every word here is
    held to 4.5 to 1 on what it stands on by AfterHoursInksTests. */
 
@@ -86,10 +86,15 @@
     --web-pill-radius: 999px;
     // A field's corner is small and square.
     --web-field-radius: 4px;
-    // A button is a pill, as it has always been drawn.
-    --web-press-radius: var(--web-pill-radius);
-    // Nothing hangs above a button.
-    --web-press-hang: none;
+    // A button is a door's sign: the small square corner of a menu's row, hung from two thin strings that meet above
+    // it as on a nail. Each string is a slanted line 1.5px thick across its half of the space, in the button's own
+    // colour, softened at its edges so the slant draws smooth.
+    --web-press-radius: var(--web-small-radius);
+    --web-press-hang:
+        linear-gradient(to top left, transparent calc(50% - 1.25px), currentColor calc(50% - .75px) calc(50% + .75px),
+            transparent calc(50% + 1.25px)) left / 50% 100% no-repeat,
+        linear-gradient(to top right, transparent calc(50% - 1.25px), currentColor calc(50% - .75px) calc(50% + .75px),
+            transparent calc(50% + 1.25px)) right / 50% 100% no-repeat;
     // A card's words are the page's own.
     --web-pane-ink: var(--bs-emphasis-color);
     --web-pane-bright: var(--web-bright);

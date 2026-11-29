@@ -4,9 +4,10 @@
    search window, a veil and the agent's answer, is a panel's deep violet, since only a card sets its own words. A
    step's number is a small lit label with dark words wherever it stands, and a code word a deep violet chip with
    pale words, so both read on the page and inside a card. The one colour is Ultraviolet. The mark is flat's violet
-   disc. Behind the page is the night sky, stars and a crescent moon. The button's corner and its hang wait for the
-   step that sets them. The red, amber, blue and green, the caption on a photo's mat and the hover grey are the
-   framework's own, and the faces and the easing the framework's. Every word here is held to 4.5 to 1 on what it stands on by AfterHoursInksTests. */
+   disc. Behind the page is the night sky, stars and a crescent moon. A button is a door's sign, with a small corner,
+   hung from two thin strings. The red, amber, blue and green, the caption on a photo's mat and the hover grey are the
+   framework's own, and the faces and the easing the framework's. Every word here is held to 4.5 to 1 on what it
+   stands on by AfterHoursInksTests. */
 
 @use "web/tools/colours";
 @use "theme-art";
@@ -86,10 +87,15 @@
     --web-pill-radius: 999px;
     // A field's corner is small and square.
     --web-field-radius: 4px;
-    // A button is a pill, as it has always been drawn.
-    --web-press-radius: var(--web-pill-radius);
-    // Nothing hangs above a button.
-    --web-press-hang: none;
+    // A button is a door's sign: the small square corner of a menu's row, hung from two thin strings that meet above
+    // it as on a nail. Each string is a slanted line 1.5px thick across its half of the space, in the button's own
+    // colour, softened at its edges so the slant draws smooth.
+    --web-press-radius: var(--web-small-radius);
+    --web-press-hang:
+        linear-gradient(to top left, transparent calc(50% - 1.25px), currentColor calc(50% - .75px) calc(50% + .75px),
+            transparent calc(50% + 1.25px)) left / 50% 100% no-repeat,
+        linear-gradient(to top right, transparent calc(50% - 1.25px), currentColor calc(50% - .75px) calc(50% + .75px),
+            transparent calc(50% + 1.25px)) right / 50% 100% no-repeat;
     // A card is bright, so the words on it are dark.
     --web-pane-ink: #110a40;
     --web-pane-bright: #110a40;
