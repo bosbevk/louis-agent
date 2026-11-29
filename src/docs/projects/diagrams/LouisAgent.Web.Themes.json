@@ -13,6 +13,8 @@
           "text": "A site writes .Glass() among its areas, and its areas list the glass theme." },
         { "id": "flat", "icon": "box", "title": "Flat",
           "text": "A site writes .Flat(), and its areas list the flat theme." },
+        { "id": "after-hours", "icon": "box", "title": "After hours",
+          "text": "A site writes .AfterHours(), and its areas list the After hours theme; it has its night sheet so far." },
         { "id": "order", "icon": "tag", "title": "The first is the default",
           "text": "Each theme's id goes into the page; the first a site names is its default." }
       ] },
@@ -24,6 +26,7 @@
     "links": [
       { "from": "themes", "to": "glass" },
       { "from": "themes", "to": "flat" },
+      { "from": "themes", "to": "after-hours" },
       { "from": "themes", "to": "order" }
     ]
   }

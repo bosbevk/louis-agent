@@ -9,11 +9,11 @@
 
 ## Purpose
 
-A site on the framework can wear a theme, a look a visitor picks. This project holds the themes: glass and flat,
-each in a folder of its own. A theme is only values, so nothing here holds a component or a rule for one. Each
+A site on the framework can wear a theme, a look a visitor picks. This project holds the themes: glass, flat and
+After hours, each in a folder of its own. After hours has its night sheet so far, and no site names it yet. A theme is only values, so nothing here holds a component or a rule for one. Each
 theme tells a site it is there, and holds the values it sets.
 
-A site offers a theme by naming it among its areas, `.Glass()` or `.Flat()`, the way it names its admin or its
+A site offers a theme by naming it among its areas, `.Glass()`, `.Flat()` or `.AfterHours()`, the way it names its admin or its
 showroom. The first theme a site names is its default.
 
 The rest of this doc says how a site names a theme, what a theme is, and then the values each theme sets, from the
@@ -26,8 +26,8 @@ to the framework's names. It ends with the files, to look things up, and the tes
 
 ### 1. A site names a theme
 
-Each theme is an extension on the framework's `SiteAreasBuilder`: `GlassTheme.Glass()` and `FlatTheme.Flat()`.
-Each adds one area, `theme-glass` or `theme-flat`, that carries its theme and nothing else: it registers no service
+Each theme is an extension on the framework's `SiteAreasBuilder`: `GlassTheme.Glass()`, `FlatTheme.Flat()` and `AfterHoursTheme.AfterHours()`.
+Each adds one area, `theme-glass`, `theme-flat` or `theme-after-hours`, that carries its theme and nothing else: it registers no service
 and brings no page. The site's areas then list the themes in the order the site named them, so a site that names
 glass and then flat opens in glass. A theme named twice still counts once, as any area does.
 
@@ -42,7 +42,7 @@ or in the framework knows of it.
 ### 2. What a theme is
 
 Each theme holds a `SiteTheme`: its id, which goes into the page's `data-theme` and into the selector of its
-stylesheet's blocks, and the name a switch shows a person. Glass is `glass` and Glass, flat is `flat` and Flat. The
+stylesheet's blocks, and the name a switch shows a person. Glass is `glass` and Glass, flat is `flat` and Flat, After hours is `after-hours` and After hours. The
 framework checks the id when the theme is made.
 
 ![The types: a class per theme adds its area through the framework's builder, the area carries the theme, and the site's areas list it](diagrams/LouisAgent.Web.Themes-interface.svg)
@@ -220,6 +220,8 @@ framework really sets.
 |---|---|
 | `Glass/GlassTheme.cs` | The glass theme, its area's name, and `Glass()`, the extension a site names |
 | `Flat/FlatTheme.cs` | The flat theme, its area's name, and `Flat()` |
+| `AfterHours/AfterHoursTheme.cs` | The After hours theme, its area's name, and `AfterHours()` |
+| `Styles/theme-after-hours/_dark.scss` | After hours at night: a deep violet page with pale words, and a card that is a bright lit window with dark words, no edge and a violet glow. Its mark is flat's disc, served from flat's files. There is no light sheet yet |
 | `Styles/theme-glass/_dark.scss`, `_light.scss` | Glass's values in the dark style and in the light |
 | `Styles/theme-flat/_dark.scss`, `_light.scss` | Flat's values in the dark style and in the light |
 | `Styles/_theme-art.scss` | The list of drawings, written once, and the three ways a theme names them: each to its drawing, each to none, or none but the mark's |
@@ -243,8 +245,8 @@ for each style.
 ## Tests
 
 The tests are in `src/tests/web/LouisAgent.Web.Themes.Tests`, on NUnit, a folder per theme as the project has.
-`GlassThemeTests` and `FlatThemeTests` name each theme on a site's areas and check that they list it by its id and
-its name, once, even when it is named twice, and that glass named before flat comes first. `GlassSheetTests` and
+`GlassThemeTests`, `FlatThemeTests` and `AfterHoursThemeTests` name each theme on a site's areas and check that they list it by its id and
+its name, once, even when it is named twice, and that glass named before flat comes first, and After hours after both. `AfterHoursSheetTests` holds the night sheet to be one block that sets every name the framework does, a card to be bright with dark words, and the mark to be flat's files. `GlassSheetTests` and
 `FlatSheetTests` read the compiled `app.css`, through `CompiledThemes`, and ask `ThemeSheet` which of the
 framework's names their theme leaves unset, in each style; the answer must be none. `ThemesArtTests` reads the
 values: each of glass's drawing names is its drawing's address, and the file is there, and each of flat's is none
