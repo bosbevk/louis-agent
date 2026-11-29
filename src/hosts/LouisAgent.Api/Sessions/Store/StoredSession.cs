@@ -19,9 +19,14 @@ namespace LouisAgent.Api.Sessions.Store;
 /// The identity the open door opened it as, for a visitor's chat, so the door lets it in again after a restart; none
 /// for a chat opened with the key, which still needs the key.
 /// </param>
+/// <param name="VisitorKey">
+/// The stable key of the visitor the door let in (FX274), a keyed hash of their address with no date and never the
+/// address, so a chat read back after a restart counts toward the visitor who opened it; none for any other chat.
+/// </param>
 internal sealed record StoredSession(
     string Id,
     SessionRequest Opening,
     DateTimeOffset OpenedAt,
     string SystemPrompt,
-    string? AdmittedAs = null);
+    string? AdmittedAs = null,
+    string? VisitorKey = null);
