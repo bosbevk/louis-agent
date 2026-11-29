@@ -83,6 +83,8 @@
     --web-pill-radius: 999px;
     // A field has no drawing in retro, so its box keeps the small corner it always had (FX264).
     --web-field-radius: var(--bs-border-radius);
+    // A button is a pill, as it has always been drawn.
+    --web-press-radius: var(--web-pill-radius);
 
     // Under the pointer it stays where it is and its line turns to the colour you press.
     --web-pane-hover-lift: 0px;

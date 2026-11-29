@@ -951,7 +951,8 @@ and no line until a theme says otherwise. Beside a pane's corner stand four more
 window or the agent's panel; and a pill (999), round at its ends, such as a doc link or a listing's Ask and Copy. A
 field's box has a corner of its own, `--web-field-radius`, the small corner a box always had until a theme says
 otherwise: a theme that draws a field as a pill sets the pill, so the ring round a field in use follows its
-drawing, and a box of several lines keeps the small corner whatever the theme. A step's number has its six names, the main button at rest drawn as a circle until a theme says otherwise. The line
+drawing, and a box of several lines keeps the small corner whatever the theme. A button's corner is `--web-press-radius`, the
+pill a button always was until a theme says otherwise, and glass and flat set the pill. A step's number has its six names, the main button at rest drawn as a circle until a theme says otherwise. The line
 that says the agent is working has its light, the strongest ink until a theme says otherwise. Last come
 the drawings a theme may lay on a piece, one name for each part and state, such as `--web-art-pane-rest` and
 `--web-art-press-hover`, which a theme sets to a drawing's address; the framework draws none, so each is `none`.

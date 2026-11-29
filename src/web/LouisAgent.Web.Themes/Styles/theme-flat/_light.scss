@@ -90,6 +90,8 @@
     --web-pill-radius: 999px;
     // A field has no drawing in flat, so its box keeps the small corner it always had (FX264).
     --web-field-radius: var(--bs-border-radius);
+    // A button is a pill, as it has always been drawn.
+    --web-press-radius: var(--web-pill-radius);
     // Under the pointer it stays where it is: flat has no shading, so no shadow.
     --web-pane-hover-lift: 0px;
     --web-pane-hover-edge: inset 0 0 0 1px #5d6072;
