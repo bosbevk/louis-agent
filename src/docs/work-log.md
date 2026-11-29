@@ -13,12 +13,12 @@
 | Kind | Done | Open in the TODO |
 |---|---|---|
 | Features (`F`) | 175 | 76 |
-| Fixes (`FX`) | 256 | 4 |
+| Fixes (`FX`) | 256 | 8 |
 | Cleanups (`CL`) | 49 | 25 |
 
 A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per item.
 
-## Open (104 in the TODO)
+## Open (108 in the TODO)
 
 | Id | What | Phase |
 |---|---|---|
@@ -77,6 +77,10 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | FX60 | a continued specialist's ledger rows name the turn that continued it | Later |
 | FX61 | A site whose host has no `ACCOUNTS_SQL_URL` still calls `/account/me` and `/account/providers`, gets `index.html` back and dies on the JSON (the starter's login and chat pages show Blazor's error bar); the client should take a host without accounts as "nobody signed in" (found in CL58) | Fixes |
 | FX252 | The coding agent's chat page lost its Stop button during a ten-minute turn and took messages the server refused as "still answering"; logged since 2026-11-27, waiting for evidence | Waiting for evidence |
+| FX268 | A budget documented to overshoot by one request at most, though requests in flight together each pass the check | Now |
+| FX269 | The budgets' one-copy guarantee kept by nothing but `maxReplicas: 1`, and unsaid in the budgets doc | Now |
+| FX270 | The budgets page counts unpriced requests but doesn't say the budgets undercount by them | Now |
+| FX271 | The budgets page's "Today" counts start again on a restart but read as the whole day's | Now |
 | F90 | WhatsApp as a host | Later |
 | F92 | Voice: the person talks, our API turns it into text behind the chat's seam, the text lands in the box to check (Louis's pick B, 2026-11-11) | Later |
 | F45 | Knowledge and retrieval | Later |
