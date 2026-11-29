@@ -48,6 +48,60 @@ select.field-box option {
     color: var(--bs-tertiary-color);
     @include surface.panel();
 }
+/* A field that can't be changed looks it (FX263): quiet words on the flat panel, and the pointer says no. */
+.field-box:disabled {
+    color: var(--bs-tertiary-color);
+    cursor: not-allowed;
+    @include surface.panel();
+}
+/* A picker's open list in the theme (FX263): the select stays the browser's own, keys and all, and a browser that
+   can hand its list over lets these rules draw it. One that can't keeps its own list, with FX65's colours above. */
+@supports (appearance: base-select) {
+    select.field-box,
+    select.field-box::picker(select) {
+        appearance: base-select;
+    }
+    select.field-box {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding-right: 10px;
+        cursor: pointer;
+    }
+    select.field-box::picker-icon {
+        color: var(--bs-secondary-color);
+        transition: rotate .15s ease;
+    }
+    select.field-box:open::picker-icon { rotate: 180deg; }
+    select.field-box::picker(select) {
+        margin-top: 6px;
+        padding: 6px;
+        @include surface.float($radius: 12px, $fill: var(--web-menu-bg));
+    }
+    select.field-box option {
+        gap: 10px;
+        padding: 7px 10px;
+        border-radius: 8px;
+        cursor: pointer;
+        @include surface.panel(transparent);
+    }
+    select.field-box option:hover,
+    select.field-box option:focus-visible {
+        outline: 0;
+        @include surface.tint(var(--web-overlay-rgb), .07);
+    }
+    select.field-box option:checked {
+        font-weight: 600;
+        @include surface.tint(var(--bs-primary-rgb), .14);
+    }
+    /* The chosen one's tick after its words, in the accent, as a menu's chosen item has it. */
+    select.field-box option::checkmark {
+        order: 1;
+        margin-left: auto;
+        color: var(--bs-primary);
+    }
+}
 .field-password {
     position: relative;
     display: flex;

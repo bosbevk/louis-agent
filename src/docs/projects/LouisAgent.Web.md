@@ -1118,7 +1118,11 @@ quiet line of help under it, in the theme's field look from `web/base/fields`: `
 whose kind (`TextKind`) tells the browser it holds an email, a password, a one-time code or a search, and which
 hands back what is typed as it is typed; `NumberField`, `ChoiceField` (a choice among an enum's members, each in the
 words it is given) and `CheckField`, whose boxes are Blazor's own `InputNumber`, `InputSelect` and `InputCheckbox`,
-so reading what was typed is Microsoft's. `DataTable` (`Controls/Tables/`) draws rows in the admin's table look, its
+so reading what was typed is Microsoft's. A choice field's open list is the theme's where the browser can hand it
+over: the select stays the browser's own, with its keys, and `web/base/fields` asks for `appearance: base-select` on
+the select and its list together, inside an `@supports`, then draws the list as a float on the menu's colour with the
+chosen item tinted and ticked. A browser that can't hand it over keeps its own list. A field that can't be changed
+shows quiet words and a pointer that says no. `DataTable` (`Controls/Tables/`) draws rows in the admin's table look, its
 columns declaring themselves inside it as `Column`s, each a text or other controls, and a quiet line when there are
 no rows. `Figures` and `Figure` stand values over their names; `QuietLine` says something softly; `Panel` (`Controls/Cards/`)
 is the theme's pane with label words over its heading, the one panel every page uses; `PageTop` is a page's title,

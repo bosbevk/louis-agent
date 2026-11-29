@@ -1298,6 +1298,20 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX263 · Keep the browser's control, and take only its look
+
+A dropdown's open list on the glass theme was a grey box with a blue highlight, since a select's list is the
+browser's own and no rule of the theme's reached it. Three ways were on the card: the new customizable select, the
+framework's own menu in its place, and a listbox built by hand to W3C's pattern. Louis picked the first. The select
+stays a select, so its keys, its typing a letter to jump and its place in a form stay the browser's, and two lines
+of CSS, `appearance: base-select` on the select and on its `::picker(select)`, hand the list over to be drawn: a
+float of the surface tool on the menu's colour, the chosen item tinted and ticked. It is not Baseline, so every
+rule sits inside an `@supports` and a browser without it keeps its own list, which is today's look and no worse.
+Replacing a native control to change its look means rebuilding its behaviour too, and the hand-built ones lose
+something each time. The lesson is to ask first whether the platform now lets the look be changed alone. It was
+seen in Chrome 157, in glass light and dark and flat dark, with the arrow keys still moving the choice. Skill 18
+(testing and shipping: a look is checked by looking, in each theme).
+
 ## FX262 · What can't be changed is said, not shown as a control
 
 The form that changes a budget drew "For" and "Covers" as two dropdowns that did nothing. They were disabled on
