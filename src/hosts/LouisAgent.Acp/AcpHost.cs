@@ -35,8 +35,8 @@ public static class AcpHost
     public static Task RunAcpAsync(this IHost host) => GuardAsync(() => host.RunAgentAsync(ServeAsync));
 
     /// <summary>
-    /// Serves Rider on the host's engine until it closes the pipe, or until the host is stopping, which the server
-    /// notices between requests (FX278).
+    /// Serves Rider on the host's engine until it closes the pipe, or until the host is stopping, when the server stops
+    /// waiting for stdin and waits for the requests it started (FX278, FX281).
     /// </summary>
     private static Task ServeAsync(AgentHostContext host, CancellationToken stopping) =>
         new AcpServer(host.Engine, usageInChat: host.Agent.UsageInChat).RunAsync(stopping);

@@ -33,8 +33,8 @@ internal sealed class AcpServer
     /// <summary>The engine every session shares.</summary>
     private readonly AgentEngine _agent;
 
-    /// <summary>Where Rider's messages come in, one per line.</summary>
-    private readonly TextReader _input;
+    /// <summary>Where Rider's messages come in, one per line, read so that the host's stop ends the wait.</summary>
+    private readonly StoppableLineReader _lines;
 
     /// <summary>Where our replies and notifications go out.</summary>
     private readonly JsonRpcWriter _writer;
@@ -45,7 +45,7 @@ internal sealed class AcpServer
     /// <summary>The open chats, by session id.</summary>
     private readonly ConcurrentDictionary<string, AcpSession> _sessions = new();
 
-    /// <summary>The requests still running, waited for when Rider closes the line.</summary>
+    /// <summary>The requests started, each waited for before the server's run ends, however it ends.</summary>
     private readonly ConcurrentBag<Task> _requests = [];
 
     /// <summary>
@@ -62,7 +62,7 @@ internal sealed class AcpServer
     public AcpServer(AgentEngine agent, bool usageInChat = false, TextReader? input = null, TextWriter? output = null)
     {
         _agent = agent;
-        _input = input ?? Console.In;
+        _lines = new StoppableLineReader(input ?? Console.In);
         _writer = new JsonRpcWriter(output ?? Console.Out);
         var paths = ContainerPaths.FromEnvironment();
         var relay = new TurnRelay(agent, _writer);
@@ -70,62 +70,94 @@ internal sealed class AcpServer
     }
 
     /// <summary>
-    /// Reads Rider's messages until the line closes, and starts each request as it comes; a cancel is handled at once.
+    /// Reads Rider's messages until the line closes or the host stops, and starts each request as it comes; a cancel
+    /// is handled at once. Either way it waits for every request it started to answer before it ends (FX281).
     /// </summary>
     public async Task RunAsync(CancellationToken cancellationToken = default)
     {
-        while (!cancellationToken.IsCancellationRequested)
+        try
         {
-            string? line = await _input.ReadLineAsync(cancellationToken);
-            if (line is null)
+            while (!cancellationToken.IsCancellationRequested)
             {
-                break;
-            }
-
-            if (string.IsNullOrWhiteSpace(line))
-            {
-                continue;
-            }
-
-            JsonDocument document;
-            try
-            {
-                document = JsonDocument.Parse(line);
-            }
-            catch (JsonException ex)
-            {
-                var notJson = new ParseErrorHoles(ex.Message);
-                await _writer.WriteErrorAsync(null, JsonRpcErrorCodes.ParseError,
-                    MessageText.Format(AcpUserText.ParseError, notJson), cancellationToken);
-                continue;
-            }
-
-            using (document)
-            {
-                JsonElement root = document.RootElement;
-                string? method = root.TryGetProperty("method", out JsonElement methodElement)
-                    ? methodElement.GetString()
-                    : null;
-                JsonElement? id = root.TryGetProperty("id", out JsonElement idElement)
-                    ? idElement.Clone()
-                    : null;
-                JsonElement parameters = root.TryGetProperty("params", out JsonElement paramsElement)
-                    ? paramsElement.Clone()
-                    : default;
-
-                if (method == "session/cancel")
+                string? line = await _lines.ReadLineAsync(cancellationToken);
+                if (line is null)
                 {
-                    CancelSession(parameters);
-                    continue;
+                    break;
                 }
 
-                Task request = HandleRequestAsync(id, method, parameters, cancellationToken);
-                _requests.Add(request);
+                await TakeAsync(line, cancellationToken);
             }
         }
-
-        await Task.WhenAll(_requests.ToArray());
+        finally
+        {
+            // Every way out, the stop, a closed line or a failure, waits for the requests already started.
+            await Task.WhenAll(_requests.ToArray());
+        }
     }
+
+    /// <summary>
+    /// Takes one line: a cancel is handled at once, a request is started and kept to be waited for, and a line that
+    /// isn't a request is answered with its JSON-RPC error.
+    /// </summary>
+    private async Task TakeAsync(string line, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(line))
+        {
+            return;
+        }
+
+        JsonDocument document;
+        try
+        {
+            document = JsonDocument.Parse(line);
+        }
+        catch (JsonException ex)
+        {
+            var notJson = new ParseErrorHoles(ex.Message);
+            await _writer.WriteErrorAsync(null, JsonRpcErrorCodes.ParseError,
+                MessageText.Format(AcpUserText.ParseError, notJson), cancellationToken);
+            return;
+        }
+
+        using (document)
+        {
+            JsonElement root = document.RootElement;
+            if (!IsARequest(root))
+            {
+                await _writer.WriteErrorAsync(null, JsonRpcErrorCodes.InvalidRequest,
+                    MessageText.Format(AcpUserText.InvalidRequest), cancellationToken);
+                return;
+            }
+
+            string? method = root.TryGetProperty("method", out JsonElement methodElement)
+                ? methodElement.GetString()
+                : null;
+            JsonElement? id = root.TryGetProperty("id", out JsonElement idElement)
+                ? idElement.Clone()
+                : null;
+            JsonElement parameters = root.TryGetProperty("params", out JsonElement paramsElement)
+                ? paramsElement.Clone()
+                : default;
+
+            if (method == "session/cancel")
+            {
+                CancelSession(parameters);
+                return;
+            }
+
+            Task request = HandleRequestAsync(id, method, parameters, cancellationToken);
+            _requests.Add(request);
+        }
+    }
+
+    /// <summary>
+    /// Whether a line's JSON can be a request: an object with a method that is a string, as JSON-RPC 2.0 requires.
+    /// Anything else is its Invalid Request.
+    /// </summary>
+    private static bool IsARequest(JsonElement root) =>
+        root.ValueKind == JsonValueKind.Object &&
+        root.TryGetProperty("method", out JsonElement method) &&
+        method.ValueKind == JsonValueKind.String;
 
     /// <summary>
     /// Answers one request by its method; one we don't have, or one that fails, gets a JSON-RPC error back.

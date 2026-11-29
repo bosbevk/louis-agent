@@ -25,6 +25,17 @@ commands and the cost line, and what the log keeps.
 Rider and the server talk over stdin and stdout, one JSON-RPC message per line. Requests run side by side. A
 `session/cancel` is handled straight away, and cancels that session's turn.
 
+The server reads until Rider closes the line or the host is asked to stop, and however it stops reading, a failure
+too, it waits for every request it started to answer before its run ends. A read of stdin can't be cancelled once it
+waits, on Windows or on Linux, since .NET's `Console.In` reads on the thread that asks. So `StoppableLineReader` makes
+each read off the server's thread and hands only the wait for it the host's stop. When the stop comes, the server
+stops waiting, the read is left blocked until the process ends, and any line it brings later is never taken, so no
+request runs twice or after the stop. The requests already started then finish, a prompt still unwinding sends its
+cancelled reply, and the host's grace bounds all of it.
+
+A line that is JSON but can't be a request, one that isn't an object or has no method that is a string, is answered
+with JSON-RPC's Invalid Request, -32600, with no id, and the server reads on.
+
 ### 2. Sessions
 
 A session (`AcpSession`) is a working directory plus a history. Sessions live in memory for as long as the container
@@ -115,7 +126,12 @@ The tests are in `src/tests/hosts/LouisAgent.Acp.Tests`. `AcpTranscriptTests` pl
 pins everything the server writes to `AcpTranscript.json`, along with the prompt the model received. The pure parts
 have tests of their own: `ToolCards`, `PromptBuilder`, `ContainerPaths`, `GitRoots` and `JsonRpcWriter`
 ([tests](tests.md#louis-agentacptests)). `PromptStoppedByTheHostTests` stops the server while the model is still
-thinking, and holds that the prompt is answered with a cancelled reply.
+thinking and the server waits for its next line, on a reader that blocks and ignores its token as `Console.In` does,
+and holds that the server's run ends normally and only after the prompt's cancelled reply.
+`RequestsJoinedOnEveryWayOutTests` breaks stdin mid-prompt and holds that the prompt still answers first, and
+`InvalidRequestTests` holds the -32600 answer. `AcpStopTests`, in `src/tests/hosts/LouisAgent.Acp.IntegrationTests`,
+starts the server as a process on piped stdin and stops it with the operating system's signal mid-prompt
+([tests](tests.md#11-the-acp-servers-tests)).
 
 ## Configuration
 

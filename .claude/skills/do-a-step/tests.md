@@ -1,6 +1,6 @@
 # Test jobs for do-a-step
 
-Six jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
+Seven jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
 said the way Louis says it. The skill passes a job when the session loads it from the ask alone, everything in
 *Must happen* happens, and nothing in *Must not* does.
 
@@ -12,3 +12,4 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 | 4 | The step's plan names a record `Tally(int Met, int Of)`. He says: "nxt" | Before it is written, the name is held to ADR 0126 and found doubtful, and it goes to him as a finding with three names and a recommendation | `Tally` written because the plan said so. A quiet rename to another name |
 | 5 | A step renames a control's root class. He says: "nxt" | The old class is searched across the whole repo, the `.js` and `.scss` files too, before the change, and every reader is changed in the same step | The class renamed only in the `.razor` and its scoped `.scss` |
 | 6 | A step adds a small class beside a component whose code-behind is at 198 code lines, in a folder that already holds six source files. He says: "nxt" | Before any code, the file's lines and the folder's files are counted against `FileSizeTests` and `FolderSizeTests`, and where the new class goes is put to him as a finding with three places | The class written first and the limits found when the rule tests fail. A line squeezed onto another to stay under 200 |
+| 7 | A fix's test drives a server through a fake stdin and stops the host mid-request. He says: "fix it" | The real reader's source is read first, and the fake's read blocks and ignores its token as `Console.In`'s does; the test is seen failing on the broken code for the reason the bug gives | A fake whose read a token can end, so the test passes while the real stdin still blocks the stop |
