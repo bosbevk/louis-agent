@@ -51,6 +51,12 @@ the **package**: core references `Microsoft.Extensions.Hosting.Abstractions`, ov
 of its own and over ASP.NET's framework in core. The CLI's and ACP server's libraries add
 `Microsoft.Extensions.Hosting` to create their builder; MCP and the web hosts have it already through ASP.NET.
 
+**2026-11-29, from the plan's review.** A pack with settings is **added by the host as an instance**, in his words
+"option 1, with removal of the new() constraint as a required part of the implementation. It preserves your existing
+pack model and keeps the agent's Add method free of settings." He picked it over settings registered by their
+options type, which changes the pack contract, and over every pack reading its own settings from the environment,
+which ends passing settings in code.
+
 ## Design
 
 ### What a program becomes
@@ -91,6 +97,49 @@ site, and a site's own moved pages), **routes** (the API, the accounts' routes, 
 the evals, the budgets and a site's own routes sit). Within a stage the parts run in the order the program named
 them. So the accounts always come before the key, whatever order a program writes, and the comment that holds it
 today goes. The admin key that two parts need is read once, by the builder, not by each program.
+
+### The two phases of a part
+
+A web part does its work in two phases, and the types keep them apart. **Registering** happens inside
+`AddLouisAgent`, before the host is built: a part gets the builder's `IServiceCollection` and adds its services,
+its options and what it depends on. **Using** happens inside `UseLouisAgent`, after the host is built: a part gets
+the `WebApplication` and adds its middleware, its files, its pages or its routes. So `HostPart` has two members, one
+taking only the services and one taking only the app, and a part that needs both, as the accounts do, fills both.
+A part can't map a route while registering, since it is never given the app then, and it can't register a service
+while using, since ASP.NET refuses a change to the services once the host is built. A test holds each half: a part
+registered after `Build()` throws, and `UseLouisAgent` before `AddLouisAgent` says what is missing.
+
+### The catalogue, one source or the other
+
+A host gives its catalogue one way. `AddCatalog(…)` hands over a whole catalogue built elsewhere, as the coding demo's
+`CodingCatalog.Create()` is. `AddPack(…)`, `AddPack<T>()`, `AddIdentity<T>()` and an agent's own `Add…()` build one
+through the builder. The two are never mixed: a builder given both refuses at start-up and says which it was given,
+as F106.1 had it, so a catalogue is never quietly merged, replaced or doubled.
+
+### Packs with settings, and a pack asked for twice
+
+A pack is added by **its instance or its type**. A host adds a pack that has settings as an instance it builds, with
+the settings it owns: `agent.AddPack(new DocsPack(DocsOptions.FromEnvironment()))`. An agent's `Add…()` only ever
+asks by type, `AddPack<DocsPack>()`, and passes no settings. `AddPack<T>()` has **no `new()` constraint**: at
+start-up a type is resolved to the instance the host added for it, else built from its parameterless constructor,
+else it stops the host with the pack's name and the settings it needs. Three rules hold the rest, each with its
+test:
+
+| The case | What happens |
+|---|---|
+| The same pack type asked for by two agents, or by an agent and the host | One instance, the host's when it added one |
+| The host adds two instances of the same pack type | Start-up stops, naming the pack: never the first one silently |
+| Two different pack types that claim the same toolset name | Start-up stops, as the catalogue already refuses a name twice |
+
+### The admin key
+
+The admin key is read **once**, by the API's part as it registers, inside `AddLouisAgent` and after
+`AgentHost.Build` has loaded the `.env` files, from the same place it is read today (`AdminOptions.FromEnvironment()`
+in `LouisAgent.Api`, the environment and the `.env` files). Core can't read it, since `AdminOptions` is the API's.
+The part registers the result as a singleton, and every part that needs it, the API's admin routes, the evals' and
+the budgets', takes it from the services, so no part and no program reads the environment for it again. With no key
+set it stays as today: every admin route answers 403 and says what to set (`AdminGateFilter`), so the admin fails
+shut.
 
 ### What stays
 
@@ -147,8 +196,8 @@ package family.
 
 | Child | What it builds | Done when |
 |---|---|---|
-| **F140.1** The builder, and every console host on it | `LouisAgentBuilder` in core with `AddCatalog`, `AddPack`, `AddIdentity`; `builder.AddLouisAgent(…)` on `IHostApplicationBuilder`; the bare provider and service parts in their own projects; the CLI, ACP and MCP libraries run the host the builder made; the three console programs move; the name rule's test; F106.1's plan folded in | The three console programs are one `AddLouisAgent` call each, nothing reaches stdout but the protocol, and the name rule's test holds |
-| **F140.2** The web host's parts in their stages | `HostPart` and `HostStage`; `Api()`, `Accounts(…)`, `Evals()`, `Budgets()`, `Site<App>()` and a site's own routes as parts; `app.UseLouisAgent()`; the admin key read once; the four web programs move | Each web program is one `AddLouisAgent` call and one `UseLouisAgent`, the accounts come before the key whatever the order written, and the site tests that start the programs stay green |
+| **F140.1** The builder, and every console host on it | The stdout gate first; `LouisAgentBuilder` in core with `AddCatalog` or `AddPack` (by instance or type, no `new()`) and `AddIdentity`, the three pack rules and the one-source rule; `builder.AddLouisAgent(…)` on `IHostApplicationBuilder`; the bare provider and service parts in their own projects; the CLI, ACP and MCP libraries run the host the builder made; the three console programs move; the name rule's test; F106.1's plan folded in | The three console programs are one `AddLouisAgent` call each, nothing reaches stdout but the protocol, and the name rule's test holds |
+| **F140.2** The web host's parts in their stages | The stage regressions first, on the old hosts; `HostPart` with its two phases and `HostStage`; `Api()`, `Accounts(…)`, `Evals()`, `Budgets()`, `Site<App>()` and a site's own routes as parts; `app.UseLouisAgent()`; the admin key read once; the four web programs move | Each web program is one `AddLouisAgent` call and one `UseLouisAgent`, the accounts come before the key whatever the order written, and the site tests that start the programs stay green |
 | **F140.3** An agent is one Add method | The draft's plan, [an agent is one Add method](F140-an-agent-is-one-add-method.md): an agent's package adds its identity and its packs, a pack asked for twice is held once, the proof from outside the repo, the starter on it | A project outside the repo installs one agent package and adds it with one line |
 
 They go in that order, one pull request at a time.
@@ -156,10 +205,18 @@ They go in that order, one pull request at a time.
 ## Verification
 
 Each child runs the tests of what it touched while it builds, and the full suite of unit tests before its pull
-request, with `main` merged in. No golden file may change: nothing the model reads moves. The free check by hand
-is each program run locally after its child: `/v1/info` answers with the same catalogue as before, the sites' pages
-draw at `:5083` and `:5085`, and the CLI answers a prompt. No paid run: nothing here asks a model a question it
-didn't before.
+request, with `main` merged in. No golden file may change: nothing the model reads moves.
+
+**Gates and regressions.** F140.1's first step is the stdout gate: a console host built through the builder writes
+nothing to stdout but its protocol, and the child goes no further until it holds. F140.2 adds a regression test
+for each stage before it moves a program, run against a host built the old way and the new: a signed-in person
+passes the key (who you are before the key), a call with no key is refused, the static assets and a page answer,
+an admin route answers 403 with no admin key and 200 with it, and the evals' and the budgets' routes answer as
+before. Each must pass on the old host first and on the new one after.
+
+The free check by hand is each program run locally after its child: `/v1/info` answers with the same catalogue as
+before, the sites' pages draw at `:5083` and `:5085`, the admin signs in, and the CLI answers a prompt. No paid run:
+nothing here asks a model a question it didn't before.
 
 **Done when:** every one of the seven programs builds its agent with one `AddLouisAgent` call, the web ones with one
 `UseLouisAgent`; no program lists its providers twice, orders middleware by a comment or reads the admin key; and an
