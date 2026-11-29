@@ -443,7 +443,6 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "features", "features", "{7B
 	ProjectSection(SolutionItems) = preProject
 		src\docs\features\README.md = src\docs\features\README.md
 		src\docs\features\F06-estimates.md = src\docs\features\F06-estimates.md
-		src\docs\features\F07-budgets.md = src\docs\features\F07-budgets.md
 		src\docs\features\F09-context-management.md = src\docs\features\F09-context-management.md
 		src\docs\features\F10-route-settings.md = src\docs\features\F10-route-settings.md
 		src\docs\features\F11-usage-tab-and-reconciliation.md = src\docs\features\F11-usage-tab-and-reconciliation.md
@@ -499,7 +498,6 @@ EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "plans", "plans", "{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0107}"
 	ProjectSection(SolutionItems) = preProject
 		src\docs\plans\README.md = src\docs\plans\README.md
-		src\docs\plans\F07-budgets.md = src\docs\plans\F07-budgets.md
 		src\docs\plans\F36-mcp-packs.md = src\docs\plans\F36-mcp-packs.md
 		src\docs\plans\F39-orchestration.md = src\docs\plans\F39-orchestration.md
 		src\docs\plans\F40-sales-playground.md = src\docs\plans\F40-sales-playground.md

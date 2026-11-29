@@ -1,4 +1,5 @@
 using System.Text.Json;
+using LouisAgent.Choices;
 using LouisAgent.Web.Chats;
 using LouisAgent.Web.Usage;
 using LouisAgent.SessionStream;
@@ -278,12 +279,13 @@ public class TurnStreamTests
     /// A stop at a budget that asks to go on (F7.3) marks the turn as asking, beside its words; a plain budget stop
     /// doesn't.
     /// </summary>
-    [TestCase("budget_ask_error", true)]
-    [TestCase("budget_error", false)]
-    public void ABudgetStop_MarksTheTurnAsAsking_OnlyWhenItAsks(string kind, bool asks)
+    [TestCase(StreamErrorKind.BudgetAsk, true)]
+    [TestCase(StreamErrorKind.Budget, false)]
+    public void ABudgetStop_MarksTheTurnAsAsking_OnlyWhenItAsks(StreamErrorKind kind, bool asks)
     {
         const string words = "This chat has reached its spending limit.";
-        var turn = Apply(("error", $$$"""{"type":"error","error":{"type":"{{{kind}}}","message":"{{{words}}}"}}"""));
+        string type = kind.Wire();
+        var turn = Apply(("error", $$$"""{"type":"error","error":{"type":"{{{type}}}","message":"{{{words}}}"}}"""));
 
         Assert.Multiple(() =>
         {
