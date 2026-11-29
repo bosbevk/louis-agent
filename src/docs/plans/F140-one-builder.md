@@ -2,7 +2,7 @@
 
 ![A host names its parts with one builder: one call on .NET's host builder, the host's parts with bare names, what goes into the catalogue with Add names, and the stages UseLouisAgent runs in order](diagrams/F140-one-builder-overview.svg)
 
-> **Plan, for Louis's approval** (2026-11-29). A parent with three children, each its own plan, branch, pull
+> **Plan, approved by Louis on 2026-11-29** ("approved, do it unattended"). A parent with three children, each its own plan, branch, pull
 > request, done-when and write-up. This page holds the shape every child keeps, Louis's picks, and the children.
 > Each child's plan is written when it starts, from the real signatures of the code it changes.
 

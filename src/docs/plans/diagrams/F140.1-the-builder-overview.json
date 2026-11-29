@@ -1,0 +1,51 @@
+{
+  "kind": "cards",
+  "title": "F140.1 the builder, and every console host on it",
+  "caption": "One builder in core collects the catalogue and the host's parts. The CLI, the ACP server and the MCP server run the host it made, and nothing but their protocol reaches stdout.",
+  "cards": {
+    "rows": [
+      {
+        "cards": [
+          {
+            "id": "program",
+            "icon": "terminal",
+            "title": "A console program",
+            "code": "builder.AddLouisAgent(agent => ...)",
+            "look": "highlight",
+            "text": "Host.CreateApplicationBuilder(args), one AddLouisAgent call, then RunCliAsync, RunAcpAsync or RunMcpAsync."
+          }
+        ]
+      },
+      {
+        "cards": [
+          {
+            "id": "catalogue",
+            "icon": "box",
+            "title": "The catalogue",
+            "code": "AddCatalog or AddPack, AddIdentity",
+            "text": "One source or the other. A pack by its instance or its type, no new() constraint."
+          },
+          {
+            "id": "parts",
+            "icon": "settings",
+            "title": "The host's parts",
+            "code": "Anthropic() Web() Telemetry() RiderTools()",
+            "text": "Bare names, each an extension in its own project."
+          },
+          {
+            "id": "gate",
+            "icon": "shield",
+            "title": "The stdout gate",
+            "code": "logs to stderr",
+            "text": "The generic host's console logger leaves, so the ACP and MCP protocol stay clean."
+          }
+        ]
+      }
+    ],
+    "links": [
+      { "from": "program", "to": "catalogue" },
+      { "from": "program", "to": "parts" },
+      { "from": "program", "to": "gate" }
+    ]
+  }
+}
