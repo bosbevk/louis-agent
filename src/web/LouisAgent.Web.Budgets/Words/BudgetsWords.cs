@@ -32,6 +32,7 @@ public static class BudgetsWords
         BudgetsPart.ColumnThen => "At the limit",
         BudgetsPart.EachHasItsOwn => "each its own",
         BudgetsPart.NoWarnings => "none",
+        BudgetsPart.Since => "since",
         BudgetsPart.UnpricedLeftOut =>
             "The budgets leave these out, since their model has no price, so a budget can read low.",
         BudgetsPart.Warned => "warned",

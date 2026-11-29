@@ -164,7 +164,9 @@ keeps no ledger has no running total, and then nothing is stopped.
 As it answers, the check counts what each budget did today for the admin's page (`BudgetsToday`): each warning it
 gave and each request it stopped. The list route hands the counts back beside the budgets, as `BudgetToday`, one for
 each budget that warned or stopped; a quiet one isn't listed. The counts start again when the UTC day turns, and,
-kept in memory, after a restart.
+kept in memory, after a restart. They are operational figures, not a record. So the reply also says since when they
+were kept, `TodaySince`: the host's start, on the day it started, and nothing on later days, when they cover the
+whole day.
 
 ## Structure
 

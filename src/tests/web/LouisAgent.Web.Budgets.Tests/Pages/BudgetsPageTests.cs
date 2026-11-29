@@ -67,6 +67,30 @@ public class BudgetsPageTests
     }
 
     /// <summary>
+    /// The day's column says since when its counts were kept (FX271): from the host's start on the day it started,
+    /// else the whole day.
+    /// </summary>
+    [Test]
+    public void TheDaysColumn_SaysSinceWhen()
+    {
+        using var startedTodayContext = new BunitContext();
+        using var wholeDayContext = new BunitContext();
+        var startedToday = new BudgetsApiStub(Use, VisitorDay)
+        {
+            TodaySince = new DateTimeOffset(2026, 11, 27, 9, 12, 0, TimeSpan.Zero)
+        };
+
+        var sinceStart = Render(startedTodayContext, startedToday);
+        var wholeDay = Render(wholeDayContext, new BudgetsApiStub(Use, VisitorDay));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(sinceStart.Find("thead").TextContent, Does.Contain("Today, since 09:12 UTC"));
+            Assert.That(wholeDay.Find("thead").TextContent, Does.Contain("Today").And.Not.Contain("since"));
+        });
+    }
+
+    /// <summary>
     /// Requests nobody priced are said to be left out of the budgets (FX270), so a budget that reads low isn't taken
     /// for the whole spending; a month with none says nothing.
     /// </summary>

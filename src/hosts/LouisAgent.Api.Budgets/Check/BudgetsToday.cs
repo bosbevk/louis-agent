@@ -4,9 +4,11 @@ namespace LouisAgent.Api.Budgets.Check;
 
 /// <summary>
 /// Counts what each budget did today, its warnings and the requests it stopped, for the admin's page (F7.2). The
-/// counts start again when the day turns, in UTC.
+/// counts start again when the day turns, in UTC, and, kept in memory, when the host starts; so they say since when
+/// they were kept (FX271).
 /// </summary>
-internal sealed class BudgetsToday
+/// <param name="startedAt">When the host started counting.</param>
+internal sealed class BudgetsToday(DateTimeOffset startedAt)
 {
     private readonly Lock _gate = new();
     private readonly Dictionary<string, (int Warnings, int Stops)> _counts = new(StringComparer.Ordinal);
@@ -31,6 +33,13 @@ internal sealed class BudgetsToday
             ];
         }
     }
+
+    /// <summary>
+    /// Since when today's counts were kept: when the host started, on the day it started; none after that, when they
+    /// cover the whole day.
+    /// </summary>
+    public DateTimeOffset? Since(DateOnly today) =>
+        DateOnly.FromDateTime(startedAt.UtcDateTime) == today ? startedAt : null;
 
     /// <summary>Adds to a budget's counts for today.</summary>
     private void Add(string budgetId, DateOnly today, int warnings, int stops)

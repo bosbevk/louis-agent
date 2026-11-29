@@ -26,7 +26,7 @@ first step ([src/docs/CLAUDE.md](src/docs/CLAUDE.md), rule 3), never here; the n
 tag `pre-work-log` (2026-11-07). When an item is finished its row moves to the [work log](src/docs/work-log.md). The
 known limitations below are facts about today, not tasks.
 
-## Open (112)
+## Open (111)
 
 | Id | What | Phase | Detail |
 |---|---|---|---|
@@ -87,7 +87,6 @@ known limitations below are facts about today, not tasks.
 | FX60 | a continued specialist's ledger rows name the turn that continued it | Later | [feature doc](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/features/F26-specialist-follow-up.md) |
 | FX61 | A site whose host has no `ACCOUNTS_SQL_URL` still calls `/account/me` and `/account/providers`, gets `index.html` back and dies on the JSON (the starter's login and chat pages show Blazor's error bar); the client should take a host without accounts as "nobody signed in" (found in CL58) | Fixes | — |
 | FX252 | The coding agent's chat page lost its Stop button during a ten-minute turn (587 s, two builds) and took messages the server refused as "still answering" (409); not reproduced on 2026-11-27 (a 400 s silent turn kept its stream through curl and Chrome), so a cut stream now says so on the turn and each refusal is logged with its turn's age and whether it was cancelled; open until it happens again | Waiting for evidence | — |
-| FX271 | The budgets page's "Today" column counts warnings and stops in memory, which start again on a restart, but reads as the whole day's (review of #594, 2026-11-29) | Now | — |
 | F90 | WhatsApp as a host | Later | — |
 | F92 | Voice: the person talks, our API turns it into text behind the chat's seam, the text lands in the box to check (Louis's pick B, 2026-11-11) | Later | [draft](src/docs/plans/F92-voice-input.md) |
 | F45 | Knowledge and retrieval | Later | — |

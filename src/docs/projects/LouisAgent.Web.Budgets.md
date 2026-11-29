@@ -55,7 +55,9 @@ the limit, rounded down. A budget for each chat, task or run has no one figure, 
 
 Each row also says what the budget did today, from the list's `Today`: "warned 1 · stopped 2", a count of 0 left
 out, or "quiet" when it did neither. The counts are the API's, kept as the budgets' check answers, so the page shows
-what the agents were actually told and refused, not a guess from the spending.
+what the agents were actually told and refused, not a guess from the spending. They live in the host's memory and
+start again when it restarts, so on the day it started the column says since when: "Today, since 09:12 UTC", from
+the list's `TodaySince`. On any later day they cover the whole day, and it says "Today".
 
 ![Its classes: the page reads the budgets through the client; the form holds a draft; each row's use is asked of BudgetUsed](diagrams/LouisAgent.Web.Budgets-classes.svg)
 

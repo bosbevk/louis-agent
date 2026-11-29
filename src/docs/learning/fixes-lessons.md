@@ -1298,6 +1298,15 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX271 · A figure says how long it has been counting
+
+The budgets page shows two kinds of figure side by side: the spending, read back from the ledger so a restart loses
+none of it, and each budget's warnings and stops today, counted in the host's memory as the check answers. A restart
+starts the second kind again, and the page gave no sign of it, so after a deploy at noon "warned 0" read as a quiet
+morning. The counts stay in memory, by Louis's pick, since they are operational figures and not a record; the column
+now says since when they were kept, "Today, since 09:12 UTC", on the day the host started. Skill 17 (observability:
+a figure says what it covers).
+
 ## FX270 · A number is shown with what it means
 
 The budgets page already showed how many requests this month had no price. What it didn't say was that the budgets
