@@ -26,8 +26,12 @@ internal sealed class ConsoleChat(AgentEngine engine)
     /// <summary>How long a tool's status line may be before it is cut, so one call can't fill the screen.</summary>
     private const int MaxStatusChars = 160;
 
-    /// <summary>Run the interactive chat loop.</summary>
-    public async Task RunAsync()
+    /// <summary>
+    /// Run the interactive chat loop, until the user ends it or <paramref name="stopping"/> is cancelled, which the
+    /// loop notices before each prompt and a reply in progress at once (FX278). A read already waiting at the prompt
+    /// can't be interrupted, so the host's grace period covers it.
+    /// </summary>
+    public async Task RunAsync(CancellationToken stopping = default)
     {
         var conversation = engine.StartConversation();
         // One CLI run is one session in the usage ledger.
@@ -48,7 +52,7 @@ internal sealed class ConsoleChat(AgentEngine engine)
         Console.WriteLine(MessageText.Format(CliUserText.BannerHelp));
         Console.WriteLine(MessageText.Format(CliUserText.BannerCommands));
 
-        while (true)
+        while (!stopping.IsCancellationRequested)
         {
             Console.Write(MessageText.Format(CliUserText.YouPrompt));
             string? userInput = Console.ReadLine();
@@ -72,7 +76,8 @@ internal sealed class ConsoleChat(AgentEngine engine)
                 continue;
             }
 
-            using var cancellation = new CancellationTokenSource();
+            // Cancelled by Ctrl+C, or by the host stopping.
+            using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(stopping);
             Volatile.Write(ref turn, cancellation);
             using var usage = UsageScope.Begin(host: Host, session: session, turn: ++turns);
             try
@@ -99,13 +104,13 @@ internal sealed class ConsoleChat(AgentEngine engine)
         }
     }
 
-    /// <summary>Run a single prompt and exit (non-interactive mode).</summary>
-    public async Task RunSinglePromptAsync(string userInput)
+    /// <summary>Run a single prompt and exit (non-interactive mode); the host stopping cancels it (FX278).</summary>
+    public async Task RunSinglePromptAsync(string userInput, CancellationToken stopping = default)
     {
         using var usage = UsageScope.Begin(host: Host, session: $"{Host}_{Guid.NewGuid():N}", turn: 1);
         try
         {
-            await StreamToConsoleAsync(engine.StartConversation(), userInput);
+            await StreamToConsoleAsync(engine.StartConversation(), userInput, stopping);
             Console.WriteLine();
             // One prompt is the whole session, so the line has no session total.
             if (usage.Records.Count > 0) WriteUsageLine(UsageText.Line(usage.Records, display: engine.Display));

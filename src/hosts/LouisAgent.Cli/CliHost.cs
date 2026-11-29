@@ -19,26 +19,28 @@ public static class CliHost
 {
     /// <summary>Answers the prompt you gave and stops, or opens a chat if you gave none.</summary>
     public static Task RunAsync(string[] args, AgentCatalog catalog, HostServices? services = null) =>
-        ChatAsync(args, AgentHost.Build(catalog, services ?? HostServices.None));
+        ChatAsync(args, AgentHost.Build(catalog, services ?? HostServices.None), CancellationToken.None);
 
     /// <summary>
     /// The same, on the host the builder made: it starts the host, chats on its context, then stops and disposes the
     /// host, even when the chat fails (Louis's pick C2 of #604's review).
     /// </summary>
     public static Task RunCliAsync(this IHost host, string[] args) =>
-        host.RunAgentAsync(context => ChatAsync(args, context));
+        host.RunAgentAsync((context, stopping) => ChatAsync(args, context, stopping));
 
-    /// <summary>Answers the one prompt given, or opens a chat on the host's engine.</summary>
-    private static async Task ChatAsync(string[] args, AgentHostContext host)
+    /// <summary>
+    /// Answers the one prompt given, or opens a chat on the host's engine, until the host is stopping (FX278).
+    /// </summary>
+    private static async Task ChatAsync(string[] args, AgentHostContext host, CancellationToken stopping)
     {
         var chat = new ConsoleChat(host.Engine);
 
         if (args.Length > 0 && !string.IsNullOrWhiteSpace(args[0]))
         {
-            await chat.RunSinglePromptAsync(args[0]);
+            await chat.RunSinglePromptAsync(args[0], stopping);
             return;
         }
 
-        await chat.RunAsync();
+        await chat.RunAsync(stopping);
     }
 }
