@@ -52,7 +52,10 @@ public sealed class Answerer : IDisposable
         if (!_gone) _line.Take(this);
     }
 
-    /// <summary>Its widget steps back, so the one that answered before it answers again; a gone one has left.</summary>
+    /// <summary>
+    /// Its widget left the screen and steps to the back of the line, so a place still in view answers before it; a
+    /// gone one has left.
+    /// </summary>
     public void LetGo()
     {
         if (!_gone) _line.LetGo(this);

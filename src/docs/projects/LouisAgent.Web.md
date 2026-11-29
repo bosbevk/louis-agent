@@ -276,7 +276,10 @@ The widget in place takes the answering over while its place is on screen. Its `
 script module to watch the panel with the browser's `IntersectionObserver`, and the module calls back when that
 changes. The place counts as seen once a quarter of it shows under the site's header, below the 96 pixels the
 header takes, the same rule the site's blocks reveal by. In view, its answerer takes over; scrolled away, it lets go and
-steps to the back of the line, and the one before it answers again.
+steps to the back of the line, whether it answered then or only waited. So the place that took over most recently
+and still shows answers, and when none shows, the site's own widget does. That holds from the start too: the
+browser's watch calls back as soon as a box is watched, so a guide in place that loads below the fold lets go at
+once and waits behind the site's widget until it is scrolled into view.
 
 While the guide in place answers, the site's own widget stands as the corner's folded button, whatever layout the
 site gave it, so a bar is never the guide twice on one screen. The line keeps that fold past a page change, and when
