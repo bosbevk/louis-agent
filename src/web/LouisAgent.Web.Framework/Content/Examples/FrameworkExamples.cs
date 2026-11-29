@@ -65,9 +65,8 @@ public static class FrameworkExamples
     public static readonly IReadOnlyList<Term> Coming =
     [
         new(["louis-agent.dev"], "The public site, live. Websites with an agent, and the showroom."),
-        new(["framework.louis-agent.dev"], "This site, for developers. Being built now."),
+        new(["framework.louis-agent.dev"], "This site, for developers, live."),
         new(["docs.louis-agent.dev"], "Every doc of the source, in full. Next."),
-        new(["mcp://louis-agent"], "louis-agent over MCP, for your own client. After the docs."),
-        new(["the evals"], "Reworked, and back on Cost and evals.")
+        new(["mcp://louis-agent"], "louis-agent over MCP, for your own client. After the docs.")
     ];
 }

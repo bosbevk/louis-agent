@@ -104,6 +104,22 @@ public class ExamplesPageTests
         });
     }
 
+    /// <summary>
+    /// What's coming names only what isn't here yet (CL74): this site is live, and the evals are back on Cost and
+    /// evals, so neither is said to be on its way.
+    /// </summary>
+    [Test]
+    public void WhatsComing_NamesNothingAlreadyHere()
+    {
+        var coming = FrameworkExamples.Coming.ToDictionary(term => term.Names[0], term => term.Text);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(coming, Does.Not.ContainKey("the evals"));
+            Assert.That(coming["framework.louis-agent.dev"], Does.Not.Contain("Being built"));
+        });
+    }
+
     /// <summary>The account our repositories are under.</summary>
     private const string OurRepositories = "https://github.com/bosbevk/";
 }
