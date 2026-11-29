@@ -13,6 +13,7 @@ using LouisAgent.Core.Logging;
 using LouisAgent.Core.Sessions.SubSessions;
 using LouisAgent.Api.Sessions.Store;
 using LouisAgent.Api.Sessions.Streaming;
+using LouisAgent.Core.Usage.Budgets;
 using LouisAgent.Core.Usage.Records;
 using LouisAgent.SessionStream;
 using Microsoft.Extensions.AI;
@@ -34,9 +35,12 @@ internal static class TurnStream
     /// Runs one turn and streams it: a user's command answered at once, or the engine's updates as the session's
     /// format writes them, a sub-session's events among them, and the turn's end or its failure with its kind.
     /// </summary>
+    /// <param name="check">
+    /// The site's budgets, asked before each of the turn's model requests; with none, nothing is asked.
+    /// </param>
     public static async IAsyncEnumerable<SseItem<string>> StreamTurnAsync(
         AgentEngine engine, AgentSession session, string prompt, CancellationTokenSource turn, TurnLog? log = null,
-        TurnSave? save = null)
+        TurnSave? save = null, IBudgetCheck? check = null)
     {
         var stream = StreamFormats.Create(session.StreamFormat, session.Id, session.Toolsets, session.Role);
         UsageScope? usage = null;
@@ -58,7 +62,9 @@ internal static class TurnStream
 
             // This is an async iterator, so a scope it makes current is lost at its first yield: the scope is activated
             // around each step of the engine's stream instead, which is where the model requests run.
-            usage = UsageScope.Begin(host: "api", session: session.Id, turn: session.Turns, tags: session.Tags);
+            // The site's budgets ride on the turn's scope, so each of its model requests asks them first (F7.2).
+            usage = UsageScope.Begin(host: "api", session: session.Id, turn: session.Turns, tags: session.Tags,
+                check: check);
             await using var updates = engine.StreamPromptAsync(session.Conversation, prompt, turn.Token)
                 .GetAsyncEnumerator(turn.Token);
             string stopReason = "end_turn";

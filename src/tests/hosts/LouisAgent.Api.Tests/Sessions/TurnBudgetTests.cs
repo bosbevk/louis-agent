@@ -1,0 +1,112 @@
+using System.Net.Http.Json;
+using System.Text.Json;
+using LouisAgent.Api.Messages;
+using LouisAgent.Api.Sessions;
+using LouisAgent.Api.Testing;
+using LouisAgent.Choices;
+using LouisAgent.Composition.Messages;
+using LouisAgent.Core.Agent;
+using LouisAgent.Core.Agent.Toolsets;
+using LouisAgent.Core.Prompting.Providers;
+using LouisAgent.Core.Usage.Budgets;
+using LouisAgent.Core.Usage.Records;
+using LouisAgent.SessionStream;
+using LouisAgent.SessionStream.Wire.Replies;
+using LouisAgent.SessionStream.Wire.Requests;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.AI;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace LouisAgent.Api.Tests.Sessions;
+
+/// <summary>
+/// A turn over its budget (F7.2 step 4): the API puts the budgets' check on the turn, so a request at a limit is never
+/// sent, and the turn ends with <c>budget_error</c> in our words: a day's or a month's says when it opens again, a
+/// chat's that it can answer no more.
+/// </summary>
+public class TurnBudgetTests
+{
+    /// <summary>A day's budget, at its limit until midnight.</summary>
+    private static readonly BudgetReached VisitorDay =
+        new("visitor-day", 0.52m, 0.50m, new DateTimeOffset(2026, 12, 1, 0, 0, 0, TimeSpan.Zero));
+
+    /// <summary>A chat's budget at its limit, which doesn't open again.</summary>
+    private static readonly BudgetReached ChatCap = new("chat-cap", 0.11m, 0.10m, null);
+
+    /// <summary>A check that stops every request at the budget given.</summary>
+    private sealed class StopsAt(BudgetReached reached) : IBudgetCheck
+    {
+        /// <summary>Stop, always.</summary>
+        public ValueTask<BudgetVerdict> BeforeAsync(UsageScope scope, CancellationToken cancellationToken) =>
+            ValueTask.FromResult(new BudgetVerdict(reached, []));
+    }
+
+    /// <summary>Streams one turn under the check given, and hands back the stream's data.</summary>
+    private static async Task<string> TurnAsync(FakeChatClient model, IBudgetCheck check)
+    {
+        var engine = new AgentEngine(new CompositeSkillProvider(), model, TestPaths.Agent(), toolsets: [],
+            usageSink: new ListUsageSink());
+        var session = new AgentSession("sess_budget", engine, [TestToolset.Web.Wire()], 0, UsageTags.None);
+        Assert.That(session.TryStartTurn(CancellationToken.None, out var turn), Is.True);
+
+        var written = new List<string>();
+        await foreach (var item in TurnStream.StreamTurnAsync(engine, session, "Hallo?", turn, check: check))
+            written.Add(item.Data ?? "");
+        return string.Join("\n", written);
+    }
+
+    /// <summary>A day's budget at its limit ends the turn, says when it opens again, and sends nothing.</summary>
+    [Test]
+    public async Task ADaysBudgetAtItsLimit_EndsTheTurn_SayingWhenItOpens()
+    {
+        var model = new FakeChatClient(_ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "never")));
+
+        string stream = await TurnAsync(model, new StopsAt(VisitorDay));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(stream, Does.Contain($"\"type\":\"{StreamErrorKind.Budget.Wire()}\""));
+            Assert.That(stream, Does.Contain("2026-12-01 00:00 UTC"));
+            Assert.That(model.Requests, Is.Empty, "the model was never asked");
+        });
+    }
+
+    /// <summary>A chat's budget at its limit says this chat can answer no more.</summary>
+    [Test]
+    public async Task AChatsBudgetAtItsLimit_SaysThisChatIsDone()
+    {
+        var model = new FakeChatClient(_ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "never")));
+
+        string stream = await TurnAsync(model, new StopsAt(ChatCap));
+
+        Assert.That(stream, Does.Contain(MessageText.Format(ApiUserText.BudgetReachedInThisChat)));
+    }
+
+    /// <summary>
+    /// A site that takes the budgets has its message route put their check on every turn, so the model is never asked
+    /// once a budget is reached.
+    /// </summary>
+    [Test]
+    public async Task TheMessageRoute_PutsTheSitesCheckOnTheTurn()
+    {
+        var model = new FakeChatClient(_ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "never")));
+        await using var app = ApiTestHost.Build(model: model,
+            services: (builder, _) => builder.Services.AddSingleton<IBudgetCheck>(new StopsAt(ChatCap)));
+        await app.StartAsync();
+        var client = app.GetTestClient();
+
+        var open = new CreateSessionRequest(null, null, null, [TestToolset.Files.Wire()]);
+        using var opened = await client.PostAsJsonAsync("/v1/sessions", open, SessionJson.SnakeCase);
+        using var body = JsonDocument.Parse(await opened.Content.ReadAsStringAsync());
+        string id = body.RootElement.GetProperty("session_id").GetString()!;
+        var hello = new SendMessageRequest("Hallo?", null);
+        using var sent = await client.PostAsJsonAsync($"/v1/sessions/{id}/messages", hello, SessionJson.SnakeCase);
+        string stream = await sent.Content.ReadAsStringAsync();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(stream, Does.Contain($"\"type\":\"{StreamErrorKind.Budget.Wire()}\""));
+            Assert.That(model.Requests, Is.Empty);
+        });
+    }
+}

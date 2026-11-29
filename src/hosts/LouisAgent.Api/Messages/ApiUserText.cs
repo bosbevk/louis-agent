@@ -221,4 +221,12 @@ public enum ApiUserText
 
     [Description("This agent has reached its usage limit and can't answer until its owner raises it.")]
     AccountLimitUntilRaised,
+
+    [Description("This agent has reached its spending limit for now and can't answer until {Opens}. " +
+                 "Please come back then.")]
+    [Holes(typeof(BudgetReachedUntilHoles))]
+    BudgetReachedUntil,
+
+    [Description("This chat has reached its spending limit, so the agent can't answer any more here.")]
+    BudgetReachedInThisChat,
 }

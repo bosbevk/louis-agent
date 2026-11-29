@@ -26,4 +26,10 @@ public enum StreamErrorKind
     /// run stops.
     /// </summary>
     [WireName("account_limit_error")] AccountLimit,
+
+    /// <summary>
+    /// One of the site's own budgets reached its limit (F7.2): the request was never sent, so a chat says so and an
+    /// eval run stops.
+    /// </summary>
+    [WireName("budget_error")] Budget,
 }

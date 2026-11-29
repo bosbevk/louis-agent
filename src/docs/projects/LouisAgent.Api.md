@@ -317,10 +317,17 @@ tool_use and tool_result), then `message_delta` (the stop reason and the turn's 
 A failure becomes an `error` event in Claude's shape, with the turn's `usage` if a request had come back. The error's
 `type` says what kind of failure it was (`StreamErrorKind`, in `LouisAgent.SessionStream`). It's `api_error` for any
 failure, `replay_miss_error` when the engine's replay had no recorded answer (`ModelReplayMissException`), and
-`account_limit_error` when the model's account reached its limit (`AccountLimitException`), all mapped by
-`Sessions/Streaming/StreamErrorKinds`. So a client can tell a replay miss and a spent account from the agent's own
-failure. An account limit's words are ours: the agent can't answer until the time it lifts, or until its owner raises
-it. The provider's own sentence, which names its workspace and its limits, stays in the log.
+`account_limit_error` when the model's account reached its limit (`AccountLimitException`), and `budget_error` when
+one of the site's own budgets reached its limit and the request was never sent (`BudgetReachedException`), all
+mapped by `Sessions/Streaming/StreamErrorKinds`. So a client can tell a replay miss, a spent account and a spent
+budget from the agent's own failure. An account limit's words are ours: the agent can't answer until the time it
+lifts, or until its owner raises it. The provider's own sentence, which names its workspace and its limits, stays in
+the log. A budget's words say the same of the site's own limit: a day's or a month's budget can't answer until it
+opens again, at the date and hour given in UTC, and a chat's budget can't answer any more in that chat.
+
+The budgets are asked before each of the turn's model requests. When a site takes them (`LouisAgent.Api.Budgets`),
+the message route finds their `IBudgetCheck` among the app's services and `TurnStream` puts it on the turn's
+`UsageScope`, where core's pipeline asks it. A site that takes no budgets has none, and its turns ask nothing.
 
 `/skills`, `/approve`, `/reject` and `/usage` are answered without the model, for whoever runs the agent. A site
 visitor's chat is the exception: the open door tags it as the door's for the ledger, and a session so tagged

@@ -223,9 +223,9 @@ the run; a budget saved later applies once the check reads the store again; and 
 ## Limits and plans
 
 louis-agent.dev, the framework's own site and the code-review demo take the budgets, and their admins show them on
-the budgets' page (`LouisAgent.Web.Budgets`). The check answers the engine's question, but no turn asks it yet: the
-API doesn't yet put it on a turn's scope, nor send a warning or a stop to the chat, so a budget is still shown
-rather than obeyed. The project is not a
+the budgets' page (`LouisAgent.Web.Budgets`). A chat's turn asks the check before each request, and a budget at its
+limit ends the turn with `budget_error`; a warning it gives isn't sent to the chat yet, and an eval run doesn't yet
+stop on one. The project is not a
 package ([ADR 0130](../adr/0130-the-framework-is-published-as-packages-one-tag-each.md)).
 
 ## Related docs
