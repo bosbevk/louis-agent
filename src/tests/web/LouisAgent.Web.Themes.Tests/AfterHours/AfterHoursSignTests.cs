@@ -52,6 +52,14 @@ public class AfterHoursSignTests
         Assert.That(values["--web-small-radius"], Is.EqualTo("6px"));
     });
 
+    /// <summary>
+    /// At night the second button's outline is the colour of its words (Louis's pick "A, the colour of its words"), so
+    /// it is pale on the page and dark on a lit card, and one colour with its strings.
+    /// </summary>
+    [Test]
+    public void AtNight_TheSecondButtonsOutline_IsTheColourOfItsWords() =>
+        Assert.That(Values(SiteStyle.Dark)["--web-press-edge"], Is.EqualTo("1.5px solid currentColor"));
+
     /// <summary>A button hangs from two strings in its own colour, the same in both styles.</summary>
     [TestCase(SiteStyle.Dark)]
     [TestCase(SiteStyle.Light)]

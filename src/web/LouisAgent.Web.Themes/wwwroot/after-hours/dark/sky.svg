@@ -1,12 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
 <!-- After hours at night (F185.1): the sky behind every page, stars and a crescent moon, from the approved mockup.
      The sky runs from the page's own colour at the top to a deeper violet at the foot, and every word on the page
-     still reads on its foot. The moon stands in the top right corner, away from where words run. The stars are the
+     still reads on its foot. The moon stands high on the right, below where a site's header lies and away from where words run: the page lays
+     the picture a little larger than the screen, so its edges are out of sight. The stars are the
      mockup's, i from 0 to 69: cx = i * 577 mod 1920, cy = i * 311 mod 600, r = 0.6 + (i mod 4) * 0.35,
      opacity = 0.25 + (i mod 5) * 0.12. Raise the version in the sheet's address when this file changes. -->
 <defs>
 <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#07051c"/><stop offset="1" stop-color="#1a1158"/></linearGradient>
-<mask id="crescent"><circle cx="1810" cy="130" r="46" fill="#fff"/><circle cx="1830" cy="118" r="42" fill="#000"/></mask>
+<mask id="crescent"><circle cx="1700" cy="250" r="46" fill="#fff"/><circle cx="1720" cy="238" r="42" fill="#000"/></mask>
 </defs>
 <rect width="1920" height="1080" fill="url(#sky)"/>
 <g fill="#e2dfff">

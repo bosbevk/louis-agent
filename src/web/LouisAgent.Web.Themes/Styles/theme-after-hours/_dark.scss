@@ -137,10 +137,11 @@
     --web-bar-edge: 1px solid #2a1f86;
     --web-bar-blur: none;
 
-    // A press: solid violet, white words; the second a white outline.
+    // A press: solid violet, white words; the second an outline in the colour of its own words, so it is pale on the
+    // page and dark on a lit card.
     --web-press-fill: #6b4dff;
     --web-press-ink: #ffffff;
-    --web-press-edge: 1.5px solid #ffffff;
+    --web-press-edge: 1.5px solid currentColor;
     --web-press-shadow: none;
 
     // The agent's bar is a bar, the box in it an inset that lights with a ring when it is typed in, no glow, and a
@@ -162,9 +163,9 @@
     // The mark as a letter of the name: the header's share of the letters, wherever the name stands.
     --web-wordmark-o: .41em;
 
-    // Under the pointer: the main button the lighter violet, the second filled white with dark words, and a chip's
-    // line white.
-    --web-press-hover-fill: #9282ff;
+    // Under the pointer: the main button one small step lighter, the most that keeps its white words at 4.5 to 1, the
+    // second filled white with dark words, and a chip's line white.
+    --web-press-hover-fill: #7458ff;
     --web-quiet-hover-fill: #ffffff;
     --web-quiet-hover-ink: #110a40;
     --web-chip-hover-edge: 1px solid #ffffff;

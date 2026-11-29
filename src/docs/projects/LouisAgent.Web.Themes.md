@@ -97,9 +97,9 @@ light (`#f7f7f8`) and a very dark grey, almost black, in the dark (`#0c0c0e`).
 After hours lays the sky behind the page, the same way glass lays its silk: a picture this project serves,
 stretched to cover the screen and held still on that same layer. It names no business, so any site can wear it.
 At night it is `after-hours/dark/sky.svg`, a sky that runs from the page's own near black violet at the top to a
-deeper violet at the foot, with seventy small, faint stars across its upper part and a pale crescent moon in the top
-right corner. At dusk it is `after-hours/light/sky.svg`, the page's pale lilac running to a deeper lilac, `#cfc9ff`, at the
-foot, with a white moon and a soft white glow in the same corner. Both are SVGs written by hand, a few kilobytes each,
+deeper violet at the foot, with seventy small, faint stars across its upper part and a pale crescent moon high on
+the right. At dusk it is `after-hours/light/sky.svg`, the page's pale lilac running to a deeper lilac, `#cfc9ff`, at the
+foot, with a white moon and a soft white glow in the same place. Both are SVGs written by hand, a few kilobytes each,
 and each says in a comment how it is drawn, the stars' pattern too, so it can be drawn again.
 
 Words stand on the sky wherever the page shows through, and the sky stays still, so a word may stand on any part of
@@ -107,8 +107,10 @@ it. `AfterHoursInksTests` reads each sky's colours from its file and holds every
 purple of a topic line, to 4.5 to 1 on all of them, from the top to the foot. At night they pass on the deepest
 violet at the foot. At dusk the foot is a real lilac, so the dusk sheet's purple is the brand's deep violet,
 `#3a22c4`, and its error words a deep red, `#9a2f29`, and the faint words are the closest to the line there, at
-4.82. The moon and its glow are lighter than the page, so words read on them better still. The moon is the one bright thing in the sky, and it stands in the corner, outside
-the column where a page's words run on a wide screen. Stretched to cover, the picture shows only its middle on a
+4.82. The moon and its glow are lighter than the page, so words read on them better still. The moon is the one
+bright thing in the sky. It stands high on the right, below where a site's header lies and outside the column where
+a page's words run on a wide screen. The page lays the picture a little larger than the screen and lets it drift,
+so the moon is drawn in from the picture's edge. Stretched to cover, the picture shows only its middle on a
 phone, so there the moon is out of sight and only the stars show.
 
 Glass bends what is behind a pane as real glass does, in the pane under the pointer and in the one picked or

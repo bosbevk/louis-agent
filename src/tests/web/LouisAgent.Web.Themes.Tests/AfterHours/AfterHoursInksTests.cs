@@ -71,13 +71,14 @@ public class AfterHoursInksTests
 
     /// <summary>
     /// A word on a piece that carries its own ink and fill, wherever it stands: a step's number, a code word, the
-    /// main button, the second button under the pointer, and your message.
+    /// main button at rest and under the pointer, the second button under the pointer, and your message.
     /// </summary>
     private static readonly (string Ink, string Ground)[] PieceInks =
     [
         ("--web-step-ink", "--web-step-fill"),
         ("--web-code-word-ink", "--web-code-word-fill"),
         ("--web-press-ink", "--web-press-fill"),
+        ("--web-press-ink", "--web-press-hover-fill"),
         ("--web-quiet-hover-ink", "--web-quiet-hover-fill"),
         ("--web-on-primary", "--bs-success")
     ];
@@ -123,7 +124,7 @@ public class AfterHoursInksTests
         from piece in PieceInks
         from inACard in new[] { false, true }
         select new TestCaseData(style, piece.Ink, piece.Ground, inACard)
-            .SetArgDisplayNames(style.Wire(), piece.Ink, inACard ? "in a card" : "on the page");
+            .SetArgDisplayNames(style.Wire(), piece.Ink, piece.Ground, inACard ? "in a card" : "on the page");
 
     /// <summary>Each of a listing's words, in each style.</summary>
     private static IEnumerable<TestCaseData> InAListing() =>
