@@ -1298,6 +1298,23 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX277 · An identity is handed on, never worked out again
+
+The open door knows who a child chat belongs to by its parent: a guide's chat that asks a shop's agent counts for the
+same visitor. After a restart, a resumed chat was remembered under the address that resumed it, and a child it
+opened got a key made from that address, so parent and child counted for two visitors. Once an identity is known, it
+is passed to whatever comes from it, the child taking its parent's key, and never rebuilt from whatever request
+happens to be at hand. Skill 9 (sessions and state: identity travels with the work, across a restart and to its
+children).
+
+## FX276 · Not knowing is said as not knowing
+
+A visitor's chat stored before keys were kept had no key after the deploy, and the turn fell back to the tags it
+opened with, so a day tag from the day it opened went on counting as if it were a known visitor. The budgets' own
+answer for that visitor said none at the same time. When a fact can't be worked out, the honest value is none, not
+the last one seen: the chat now counts toward the visitors as a whole and toward no one visitor. Skill 13 (cost: a
+total under a stale key is a total nobody can act on).
+
 ## FX275 · A guard that can't work says so where it is set
 
 On a host that keeps no usage ledger there is nothing to add up, so every budget lets every request through. That
