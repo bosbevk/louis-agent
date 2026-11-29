@@ -89,6 +89,21 @@ public class HowItWorksPageTests
     }
 
     /// <summary>
+    /// The top band names no count of the layers (CL74), so the list under it, which the pipeline's test counts, is
+    /// the one place the number lives and a new layer can't leave a stale "six" behind.
+    /// </summary>
+    [Test]
+    public void TheTopBand_CountsNoLayers()
+    {
+        using var ctx = Context();
+
+        string top = ctx.Render<HowItWorksPage>().Find("section#top").TextContent;
+
+        string[] counts = ["four", "five", "six", "seven", "eight", "nine", "ten"];
+        Assert.That(counts.Where(count => top.Contains($"{count} layers", StringComparison.Ordinal)), Is.Empty);
+    }
+
+    /// <summary>
     /// The turn's own pipeline, as written: from where <c>ChatPipeline.Build</c> starts its builder to the
     /// <c>.Build()</c> that ends it, so the summaries' client further down is never read as the turn's.
     /// </summary>

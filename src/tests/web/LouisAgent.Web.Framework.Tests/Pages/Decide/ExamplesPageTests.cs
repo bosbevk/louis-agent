@@ -112,11 +112,14 @@ public class ExamplesPageTests
     public void WhatsComing_SaysThisSiteIsLive_AndListsNoEvals()
     {
         var coming = FrameworkExamples.Coming.InOrder.ToDictionary(term => term.Names[0], term => term.Text);
+        using var ctx = Context();
+        string band = ctx.Render<ExamplesPage>().Find("section#whats-coming").TextContent;
 
         Assert.Multiple(() =>
         {
             Assert.That(coming, Does.Not.ContainKey("the evals"));
             Assert.That(coming["framework.louis-agent.dev"], Does.Not.Contain("Being built"));
+            Assert.That(band, Does.Not.Contain("This site comes first"), "the band's summary says it is live too");
         });
     }
 

@@ -1,7 +1,7 @@
 # LouisAgent.Orchestrator — design
 
 > **Kind:** program (a console app) · **Path:** `demos/louis-agent/hosts/LouisAgent.Orchestrator/` · **References:** LouisAgent.Core · **Talks to:**
-> LouisAgent.Api over HTTP + SSE · **Docker:** `Dockerfile.orchestrator` (its demo compose file was removed in CL10) ·
+> LouisAgent.Api over HTTP + SSE · **Docker:** `Dockerfile.orchestrator` (no compose file of its own) ·
 > **Status:** proof of concept
 > **Also shows:** `component`, `activity`
 
@@ -88,8 +88,8 @@ Where it runs: as its own program beside the service it watches, in its own cont
 
 `ORCHESTRATOR_SERVICE_ROOT` (required), `ORCHESTRATOR_SERVICE`, `ORCHESTRATOR_SERVICE_PROJECT`, `LOUIS_AGENT_URL`,
 `LOUIS_AGENT_API_KEY` (falls back to `AGENT_API_KEY`), `ORCHESTRATOR_STATE_DIRECTORY`, `ORCHESTRATOR_COMMS_LOG`,
-`ORCHESTRATOR_POLL_SECONDS`; the model from the usual `LLM_*` settings. Its demo compose file, which set them all, was
-removed in CL10, so a run sets them by hand.
+`ORCHESTRATOR_POLL_SECONDS`; the model from the usual `LLM_*` settings. No compose file sets them,
+so a run sets them by hand.
 
 ## Extending it
 
@@ -99,8 +99,8 @@ runbook where it can be; a tool is a public method on `ServiceTools` or `FixChec
 ## Tests
 
 `demos/louis-agent/tests/LouisAgent.Orchestrator.Tests` — see [tests](../../../../src/docs/projects/tests.md): the feed, the SSE client and `FIX-RESULT`, decisions,
-runbook loading, the comms log, and the git checks against a throwaway repository. The whole loop against a real model
-ran in the demo, removed in CL10; it returns with the evals.
+runbook loading, the comms log, and the git checks against a throwaway repository. No test runs the whole loop against a real
+model.
 
 ## Limits and plans
 
