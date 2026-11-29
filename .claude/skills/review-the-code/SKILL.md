@@ -1,6 +1,6 @@
 ---
 name: review-the-code
-description: Reviews code that is written, a commit, a branch or a pull request, against every ADR and standard of the repo, and hands over findings that each name their file, line and rule. Use when Louis asks to review code, a step, a commit, a branch or a pull request, says "review fix merge", or says merge, since every merge has its review first. Runs only on Opus 5.5 at high effort or Fable 5.2 at medium effort, and asks him which before it starts. Holds the ask and the check of the model, what is read first, the two passes, what is run, how a finding is ranked, and the review file handed over. A plan is review-a-plan's, and how a site looks is review-a-design's.
+description: Reviews code that is written, a commit, a branch or a pull request, against every ADR and standard of the repo, and reports findings that each name their file, line, rule and fix, for the implementer to fix. Use when Louis asks to review code, a step, a commit, a branch or a pull request, says "review fix merge", or says merge, since every merge has its review first. Runs only on Opus 5.5 at high effort or Fable 5.2 at medium effort, and asks him which before it starts. Holds the ask and the check of the model, what is read first, the two passes, what is run, how a finding is ranked, and the review file handed over. A plan is review-a-plan's, and how a site looks is review-a-design's.
 ---
 
 # Review the code
@@ -15,9 +15,9 @@ says what is wrong, what is missing and what is good. Seven stops come first.
 2. **Check the pair, and say it.** After his pick, say the model and the effort this session is on, and bring
    them to the pair he picked (*The model and the effort*). On any other pair there is no review, not even a
    first look. The review's first line names the model and the effort it ran on.
-3. **A review changes nothing.** It reads, runs and reports. It fixes only when Louis asked for the fix with
-   the review ("review fix merge"), and then only a slip with one right answer. A choice is never settled in a
-   fix (stop 6).
+3. **The reviewer never fixes.** Louis, 2026-11-29: "the code reviewer must not make the fixes he must just
+   report the fixes and the implementer agent must fix it". The review reads, runs and reports, with the fix for
+   each finding written out. The thread that built the work makes the fixes, also on "review fix merge".
 4. **Every standard, and say which.** Louis, 2026-10-24: "we must always review from our ADR and Standards".
    Each ADR and rule that applies to the change is named in the review, with pass, finding or does not apply.
    "Looks good" is not a review.
@@ -25,12 +25,12 @@ says what is wrong, what is missing and what is good. Seven stops come first.
    the code, and a fact about a package or a platform is read in its own docs on the web. What could not be
    checked is said plainly, with what would check it.
 6. **A choice is a finding, one at a time.** A finding with more than one good answer goes to Louis on its own
-   card through `/put-a-finding`, with three options. Louis, 2026-11-21: "Fix them, and put a finding where
-   unsure".
+   card through `/put-a-finding`, with three options, and is never settled in a fix.
 7. **Code is reviewed by a thread that did not write it** (Louis's pick, 2026-11-29). A thread that wrote the
    code misses what it assumed. So when the change holds anything but docs and this thread built it, say so
    and ask for a fresh thread to review it. A docs-only change is reviewed where it was written, and the
-   review's first paragraph says the work is this thread's own. `/ship-it` says what counts as docs.
+   review's first paragraph says the work is this thread's own. It posts the review first, and only then fixes,
+   as the implementer. `/ship-it` says what counts as docs.
 
 ## The steps
 
@@ -122,7 +122,7 @@ the fix or the choice. It is about the code, never about who wrote it, and it sa
 
 | Rank | It is | What happens to it |
 |---|---|---|
-| Blocks the merge | A bug, a broken rule or ADR, a missing test, a red test, a safety hole | Fixed before the merge |
+| Blocks the merge | A bug, a broken rule or ADR, a missing test, a red test, a safety hole | Fixed by the implementer before the merge |
 | A choice | More than one good answer, or a rule that clashes with the plan | A card through `/put-a-finding`, the one that changes the most first |
 | Nit | Polish no rule asks for | Listed as "Nit", his to take or leave |
 | Good | Something done well, said plainly | Kept in the review. People learn from what they did well too |
@@ -147,13 +147,14 @@ with a line per ADR and rule (pass, finding or does not apply), *What was run* w
 - Every finding has its file and line, and its rule was read today where it is written.
 - Every ADR the design rules name for this kind of change is in *Checked*.
 - The rule tests ran, or the review says why not.
-- No finding with more than one good answer was fixed or decided.
+- The review made no fix, and settled no choice.
 
 ## Handing it over
 
 Post the review file with a few lines: how many findings block the merge, how many are choices, and the one
 that matters most, explained the way a friend would (`src/docs/CLAUDE.md`, rule 4). Then put the choices to
-Louis one at a time. A fix he asked for is a commit of its own through `/ship-it`.
+Louis one at a time. The fixes go to the thread that built the work, with the review file: a message to that
+thread, or to Louis in Rider. The reviewer commits none of them.
 
 ## Before a merge
 
@@ -163,8 +164,9 @@ resolved means.
 
 - The review is of the pull request's last push. A push after the review is reviewed too: read the new
   commits' diff, run what they touch, and add them to the same review file.
-- A finding that blocks the merge is fixed, and its test passes. A choice has his pick, and the pick is built
-  or put on the TODO by his word. A nit is fixed, or he said to leave it.
+- A finding that blocks the merge is fixed by the implementer, its test passes, and the reviewer reads the
+  fix. A choice has his pick, and the pick is built or put on the TODO by his word. A nit is fixed, or he said
+  to leave it.
 - The review file ends with *Resolved*: a row per finding, with fixed and its commit, or left and his words.
   A finding with no row means no merge.
 - Then the merge is `/ship-it`'s: his word, and green checks for code.
@@ -174,11 +176,13 @@ resolved means.
 On 2026-11-07 Louis said "review fix merge" for CL58, a component's styles beside it (pull request #217, eleven
 commits). The review's *Checked* named the plan's nine steps and its done-when, then ADR 0034 with each new
 file's line count, ADR 0050, ADR 0057 for four new regexes, ADR 0085 and the rule tests, each with OK, and ADR
-0009 and 0024 as not touched. It found five slips with one right answer and fixed them in one commit: the
+0009 and 0024 as not touched. It found five slips with one right answer, each written down with its fix: the
 branch was behind `main`, the ADR's number clashed with a plan's, the ADR pointed at a deleted plan,
-`rules/razor.md` did not say where a component's styles go, and one summary was wrapped badly. Two nits were
-left and named. It merged on the last push's checks, green but for one film test that was red on `main` by
-Louis's call, and the file is `CL58-pr-217-review.md` in the project's files.
+`rules/razor.md` did not say where a component's styles go, and one summary was wrapped badly. They were fixed
+in one commit on the branch, and two nits were left and named. It merged on the last push's checks, green but
+for one film test that was red on `main` by Louis's call, and the file is `CL58-pr-217-review.md` in the
+project's files. Under stop 3 those fixes are the implementer's: the review writes each one out, and the
+thread that built the work makes them.
 
 ## References
 
