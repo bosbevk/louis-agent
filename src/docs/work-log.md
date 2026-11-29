@@ -13,7 +13,7 @@
 | Kind | Done | Open in the TODO |
 |---|---|---|
 | Features (`F`) | 177 | 79 |
-| Fixes (`FX`) | 262 | 4 |
+| Fixes (`FX`) | 263 | 4 |
 | Cleanups (`CL`) | 49 | 25 |
 
 A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per item.
@@ -313,10 +313,11 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (262 done)
+## Fixes (263 done)
 
 | Id | When | What |
 |---|---|---|
+| FX274 | 2026-11-29 | A visitor's day tag is worked out each turn, so a chat open across midnight counts toward the new day in the budgets and on the ledger alike |
 | FX273 | 2026-11-29 | An ask is answered once and a grant given once, each a single conditional update in the store, so two admins or two taps at once can't both win |
 | FX272 | 2026-11-29 | A chat a reload takes up, stopped at a budget that asks, checks its ask again, so a waiting visitor still sees the owner's answer and Go on |
 | FX271 | 2026-11-29 | The budgets page's "Today" column says "since 09:12 UTC" on the day the host started, since its counts live in memory and start again on a restart |

@@ -120,6 +120,50 @@ public class TurnBudgetTests
         });
     }
 
+    /// <summary>
+    /// The turn's tags are the one value both the budgets and the ledger read (FX274, Louis: "make sure every budget
+    /// lookup and ledger write uses the same per-turn tag"): a chat opened with yesterday's visitor tag, run with
+    /// today's, is checked under today's and its request is written under today's.
+    /// </summary>
+    [Test]
+    public async Task TheTurnsTags_AreWhatTheCheckAndTheLedgerRead()
+    {
+        var model = new FakeChatClient(_ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "Hallo")));
+        var ledger = new ListUsageSink();
+        var engine = new AgentEngine(new CompositeSkillProvider(), model, TestPaths.Agent(), toolsets: [],
+            usageSink: ledger);
+        var opened = new UsageTags(null, null, OpenDoor.LedgerService, Visitor: "yesterday");
+        var session = new AgentSession("sess_visitor", engine, [TestToolset.Web.Wire()], 0, opened);
+        Assert.That(session.TryStartTurn(CancellationToken.None, out var turn), Is.True);
+        var check = new SeesTheVisitor();
+
+        await foreach (var _ in TurnStream.StreamTurnAsync(engine, session, "Hallo?", turn, check: check,
+                           tags: opened with { Visitor = "today" }))
+        {
+        }
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(check.Seen, Is.Not.Empty.And.All.EqualTo("today"), "the budgets' lookups");
+            Assert.That(ledger.Records.Select(record => record.Visitor), Is.Not.Empty.And.All.EqualTo("today"),
+                "the ledger's writes");
+        });
+    }
+
+    /// <summary>A check that lets every request go, keeping the visitor tag each one was asked under.</summary>
+    private sealed class SeesTheVisitor : IBudgetCheck
+    {
+        /// <summary>The visitor tag of each request asked about.</summary>
+        public List<string?> Seen { get; } = [];
+
+        /// <summary>Go, after noting the visitor.</summary>
+        public ValueTask<BudgetVerdict> BeforeAsync(UsageScope scope, CancellationToken cancellationToken)
+        {
+            Seen.Add(scope.Tags.Visitor);
+            return ValueTask.FromResult(BudgetVerdict.Go);
+        }
+    }
+
     /// <summary>A check that warns once, at the first request, with the warning given, then lets all go.</summary>
     private sealed class WarnsOnce(BudgetWarning warning) : IBudgetCheck
     {

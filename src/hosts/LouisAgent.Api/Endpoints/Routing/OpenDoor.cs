@@ -7,6 +7,7 @@ using LouisAgent.Composition.Messages;
 using LouisAgent.Api.Messages;
 using LouisAgent.Api.Messages.Holes.Door;
 using LouisAgent.Api.Visitors;
+using LouisAgent.Core.Usage.Records;
 
 namespace LouisAgent.Api.Endpoints.Routing;
 
@@ -174,6 +175,14 @@ public sealed class OpenDoor(OpenDoorOptions options, TimeProvider? clock = null
     /// </summary>
     public string? VisitorTagOfSession(string sessionId) =>
         VisitorOf(sessionId) is { } visitor ? VisitorTag.Of(Options.VisitorSalt, visitor, _clock.GetUtcNow()) : null;
+
+    /// <summary>
+    /// A chat's tags for this turn (FX274): a chat the door let in counts toward today's visitor tag, worked out now,
+    /// so one open across midnight joins the new day; any other keeps the tags it opened with. The turn's budget
+    /// check and its ledger records both read these, so they always agree.
+    /// </summary>
+    public UsageTags TagsForTurn(string sessionId, UsageTags opened) =>
+        VisitorTagOfSession(sessionId) is { } today ? opened with { Visitor = today } : opened;
 
     /// <summary>The visitor an admitted session counts for; none for a session the door didn't admit.</summary>
     private string? VisitorOf(string? sessionId) =>

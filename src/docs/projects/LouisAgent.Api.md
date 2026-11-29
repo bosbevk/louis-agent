@@ -400,6 +400,13 @@ restart still carries it. An operator's run, and a host with no salt, tag none. 
 visitor a session it opened counts for (`VisitorTagOfSession`), so the budgets can tell a visitor their own day by
 their session (`LouisAgent.Api.Budgets`); a session it didn't open has none.
 
+The tag a chat opened with is a day's, but a chat can stay open past midnight. So each turn works its tags out
+again: the message route asks the door for the chat's tags for this turn (`OpenDoor.TagsForTurn`), which give a
+chat the door let in today's tag, and hands them to the turn (`TurnStream.StreamTurnAsync`). The turn's usage scope
+carries them, so the budgets check each request under them and the ledger writes each request under them, the same
+tag in both. The chat facts the budgets' ask routes read (`SessionChatFacts`) give the same tags. A chat the door
+didn't let in keeps the tags it opened with.
+
 An operator's run is no visitor. A request that presents the instance's key and names a run (its `run` tag), as an
 eval's does, still gets the open identity exactly as a visitor does, its own toolsets and nothing the body asks for,
 so the agent an eval measures is the one visitors get. But it keeps its run tag, its task and its replay request, is

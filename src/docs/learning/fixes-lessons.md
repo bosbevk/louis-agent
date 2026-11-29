@@ -1298,6 +1298,16 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX274 · Two readers of one fact get it from one place
+
+A visitor's day tag was set when their chat opened, and every turn took the chat's tags as they were, so a chat
+open across midnight went on counting toward yesterday. The obvious fix, working the tag out again where the budget
+check reads it, would have left the ledger writing yesterday's tag beside it, and the two would disagree; Louis said
+so before a line was written. So the tag is worked out once per turn, by the door that knows the visitor, and put on
+the turn's usage scope, which both the check and the ledger already read. The test runs one turn with a chat's old
+tag and a new one for the turn, and holds that the check and the ledger both saw the new one. Skill 13 (cost: a
+figure and the limit on it must be counted the same way, or the limit means nothing).
+
 ## FX273 · A rule that says "once" is kept by the store, in one step
 
 "An ask is answered once" held only while answers came one at a time. Each answer read the ask, checked that it
