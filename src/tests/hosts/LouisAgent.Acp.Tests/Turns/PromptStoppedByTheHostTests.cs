@@ -19,8 +19,8 @@ public class PromptStoppedByTheHostTests
 
     /// <summary>
     /// A stop while the model is thinking ends the prompt with a cancelled reply, and the server's run ends normally,
-    /// only once every request it started has answered (FX281): the stop cancels the read it was waiting on, and that
-    /// must not skip the join.
+    /// only once every request it started has answered (FX281). The server is waiting on a read no token can end, as
+    /// it is on stdin, so it must stop waiting for that read without skipping its join.
     /// </summary>
     [Test]
     public async Task APromptTheStopCatchesMidTurn_IsAnsweredCancelled()
@@ -28,12 +28,14 @@ public class PromptStoppedByTheHostTests
         var model = new ModelThatWaitsForTheStop();
         var engine = new AgentEngine(new CompositeSkillProvider(), model, TestPaths.Agent());
         var console = new ScriptedConsole();
-        var input = new ReadThatEndsWithTheStop();
+        using var input = new ReaderThatIgnoresTheStop();
         using var stopping = new CancellationTokenSource();
         string folder = Directory.CreateTempSubdirectory("acp-stop-").FullName.Replace('\\', '/');
         try
         {
-            Task run = new AcpServer(engine, usageInChat: false, input, console.Output).RunAsync(stopping.Token);
+            // Started off this thread, as the host starts its run: a read of stdin blocks the thread that makes it.
+            var server = new AcpServer(engine, usageInChat: false, input, console.Output);
+            var run = Task.Run(() => server.RunAsync(stopping.Token));
 
             // Open a session, send a prompt, and stop the host once the model has it and the server waits to read.
             input.Send("""{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":1}}""");
@@ -52,7 +54,7 @@ public class PromptStoppedByTheHostTests
 
             Assert.Multiple(() =>
             {
-                Assert.That(run.IsCompletedSuccessfully, Is.True, "the stop is a normal end of the server's run");
+                Assert.That(run.Status, Is.EqualTo(TaskStatus.RanToCompletion), "the stop is a normal end of the run");
                 Assert.That(repliesWhenTheRunEnded, Does.Contain("cancelled"), "the run waited for the prompt's reply");
             });
         }
@@ -73,32 +75,48 @@ public class PromptStoppedByTheHostTests
     }
 
     /// <summary>
-    /// Rider's side of the pipe, as stdin is to the server: each line sent is read in turn, and a read that waits is
-    /// ended by the stop with its cancellation, which the server must not let skip its join. It says when the server
-    /// is waiting for the line after the prompt.
+    /// Rider's side of the pipe, read the way <c>Console.In</c> is: every read, the asynchronous ones too, blocks on
+    /// the calling thread until a line comes, and no token can end it, as .NET's SyncTextReader does. It says when the
+    /// server is waiting for the line after the prompt, and disposing it lets a read left waiting go.
     /// </summary>
-    private sealed class ReadThatEndsWithTheStop : TextReader
+    private sealed class ReaderThatIgnoresTheStop : TextReader
     {
         /// <summary>The lines the test sends before the stop: initialize, session/new and the prompt.</summary>
         private const int LinesBeforeTheStop = 3;
 
-        private readonly Queue<string> _lines = [];
+        private readonly Queue<string?> _lines = [];
         private readonly SemaphoreSlim _sent = new(0);
         private int _read;
 
+        /// <summary>Done once the server waits for a line after the prompt.</summary>
         public TaskCompletionSource Waiting { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
-        public void Send(string line)
+        /// <summary>Hands the server a line, or the end of the input when it is none.</summary>
+        public void Send(string? line)
         {
             lock (_lines) _lines.Enqueue(line);
             _sent.Release();
         }
 
-        public override async ValueTask<string?> ReadLineAsync(CancellationToken cancellationToken)
+        /// <summary>Waits, however long, for the next line, as stdin's read does.</summary>
+        public override string? ReadLine()
         {
             if (Interlocked.Increment(ref _read) > LinesBeforeTheStop) Waiting.TrySetResult();
-            await _sent.WaitAsync(cancellationToken);
+            _sent.Wait();
             lock (_lines) return _lines.Dequeue();
+        }
+
+        /// <summary>Checks the token once, then reads on the calling thread, as .NET's SyncTextReader does.</summary>
+        public override ValueTask<string?> ReadLineAsync(CancellationToken cancellationToken) =>
+            cancellationToken.IsCancellationRequested
+                ? ValueTask.FromCanceled<string?>(cancellationToken)
+                : new ValueTask<string?>(ReadLine());
+
+        /// <summary>Ends the input, so a read left waiting returns, as stdin's does when its pipe closes.</summary>
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing) Send(null);
+            base.Dispose(disposing);
         }
     }
 
@@ -108,8 +126,10 @@ public class PromptStoppedByTheHostTests
     /// </summary>
     private sealed class ModelThatWaitsForTheStop : IChatClient
     {
+        /// <summary>Done once the server's prompt reaches the model.</summary>
         public TaskCompletionSource Asked { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
+        /// <summary>Never answers: waits for the stop, then ends with it.</summary>
         public async Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages,
             ChatOptions? options = null, CancellationToken cancellationToken = default)
         {
@@ -117,6 +137,7 @@ public class PromptStoppedByTheHostTests
             throw new InvalidOperationException("never reached");
         }
 
+        /// <summary>Streams nothing: waits for the stop, then ends with it.</summary>
         public async IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(IEnumerable<ChatMessage> messages,
             ChatOptions? options = null,
             [System.Runtime.CompilerServices.EnumeratorCancellation]
@@ -135,8 +156,10 @@ public class PromptStoppedByTheHostTests
             cancellationToken.ThrowIfCancellationRequested();
         }
 
+        /// <summary>Offers no services.</summary>
         public object? GetService(Type serviceType, object? serviceKey = null) => null;
 
+        /// <summary>Holds nothing to let go of.</summary>
         public void Dispose()
         {
         }

@@ -322,7 +322,7 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 
 | Id | When | What |
 |---|---|---|
-| FX281 | 2026-11-30 | The ACP server still waits for its requests when the stop ends its read, so a prompt's cancelled reply is sent |
+| FX281 | 2026-11-30 | The ACP server stops waiting for stdin on a stop and joins its requests on every way out; -32600 for a line that is no request |
 | FX279 | 2026-11-29 | SIGQUIT is a console host's graceful stop on Windows alone, so Unix keeps its core dump |
 | FX278 | 2026-11-29 | A console host's stop cancels its run, joins it, then a five-second grace before the host is disposed |
 | FX277 | 2026-11-29 | A visitor's child chat takes its parent's key, so after a restart from another address both still count for the same visitor |

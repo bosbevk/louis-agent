@@ -1,0 +1,39 @@
+using System.Text.Json;
+using LouisAgent.Core.Agent;
+using LouisAgent.Core.Prompting.Providers;
+
+namespace LouisAgent.Acp.Tests.Protocol;
+
+/// <summary>
+/// A line that is JSON but not a request, not an object or with a method that isn't a string, is answered with
+/// JSON-RPC's Invalid Request, -32600, and an id of null, and the server goes on reading (Louis's pick C2 of #606's
+/// review): it no longer ends the server with its requests still running.
+/// </summary>
+public class InvalidRequestTests
+{
+    /// <summary>Each line that can't be a request gets -32600, and the request after it is still answered.</summary>
+    [TestCase("[1,2,3]")]
+    [TestCase("\"hello\"")]
+    [TestCase("""{"jsonrpc":"2.0","id":7,"method":42}""")]
+    public async Task ALineThatIsNotARequest_IsAnsweredInvalidRequest_AndTheServerGoesOn(string notARequest)
+    {
+        var engine = new AgentEngine(new CompositeSkillProvider(), new FakeChatClient(), TestPaths.Agent());
+        var console = new ScriptedConsole();
+        var run = Task.Run(() => new AcpServer(engine, usageInChat: false, console.Input, console.Output).RunAsync());
+
+        console.Send(notARequest);
+        console.Send("""{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":1}}""");
+        var lines = await console.LinesAsync(2);
+        console.End();
+        await run.WaitAsync(TimeSpan.FromSeconds(10));
+
+        var error = JsonDocument.Parse(lines[0]).RootElement;
+        var initialized = JsonDocument.Parse(lines[1]).RootElement;
+        Assert.Multiple(() =>
+        {
+            Assert.That(error.GetProperty("error").GetProperty("code").GetInt32(), Is.EqualTo(-32600));
+            Assert.That(error.GetProperty("id").ValueKind, Is.EqualTo(JsonValueKind.Null));
+            Assert.That(initialized.GetProperty("id").GetInt32(), Is.EqualTo(1), "the server went on reading");
+        });
+    }
+}

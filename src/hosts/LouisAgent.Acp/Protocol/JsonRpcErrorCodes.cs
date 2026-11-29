@@ -10,6 +10,9 @@ internal static class JsonRpcErrorCodes
     /// <summary>The line we got wasn't JSON.</summary>
     public const int ParseError = -32700;
 
+    /// <summary>The line was JSON, but not a request: not an object, or its method not a string.</summary>
+    public const int InvalidRequest = -32600;
+
     /// <summary>We don't have the method asked for.</summary>
     public const int MethodNotFound = -32601;
 

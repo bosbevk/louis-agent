@@ -1298,16 +1298,17 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
-## FX281 · A stop that ends a wait must still reach the join
+## FX281 · A wait you can't cancel is one you stop making
 
-The ACP server reads Rider's lines in a loop and starts each request as it comes, and once the loop ends it waits
-for every request it started. When the host was asked to stop, the read waiting for the next line was cancelled, and
-its cancellation jumped out of the loop past that wait. So a prompt still unwinding could lose its cancelled reply as
-the host shut down. Now a read the stop cancels ends the loop the way a closed line does, and the join still runs,
-inside the host's grace. The first test missed it, because its scripted reader never let the stop's cancellation
-reach the server's read; a reader that throws as stdin's does showed the run ending before the reply. A cancellation
-is a way out of every await it reaches, so each one between the start of work and its join has to be asked what it
-skips. Skill 18 (testing and shipping: a test's fake has to fail the way the real thing does).
+The ACP server reads Rider's lines in a loop, starts each request as it comes, and once the loop ends waits for every
+request it started. The loop handed its read the host's stopping token, which looked like enough. It wasn't. .NET's
+`Console.In` reads on the thread that asks and checks its token only before it starts, so in Rider the read went on
+waiting through a stop until the host's grace ran out, and nothing was joined. Two fakes made it look fine: a scripted
+reader whose read did end with the token, and then one that threw on cancellation. Neither blocked the way stdin does.
+Now each read runs off the server's thread and only the wait for it is given the stop, so the server stops waiting,
+leaves the read blocked until the process ends, and still joins its requests, on every way out of the loop. A test
+proves code only as far as its fake behaves like the real thing, so the fake is read against the real one's source
+first. Skill 18 (testing and shipping: a test's fake has to fail the way the real thing does).
 
 ## FX279 · A signal keeps the meaning its platform gives it
 
