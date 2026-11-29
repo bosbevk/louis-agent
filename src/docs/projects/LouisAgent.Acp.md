@@ -33,8 +33,8 @@ stops waiting, the read is left blocked until the process ends, and any line it 
 request runs twice or after the stop. The requests already started then finish, a prompt still unwinding sends its
 cancelled reply, and the host's grace bounds all of it.
 
-A line that is JSON but can't be a request, one that isn't an object or whose method isn't a string, is answered with
-JSON-RPC's Invalid Request, -32600, with no id, and the server reads on.
+A line that is JSON but can't be a request, one that isn't an object or has no method that is a string, is answered
+with JSON-RPC's Invalid Request, -32600, with no id, and the server reads on.
 
 ### 2. Sessions
 

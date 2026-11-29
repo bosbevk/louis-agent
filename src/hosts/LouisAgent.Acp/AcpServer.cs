@@ -151,12 +151,13 @@ internal sealed class AcpServer
     }
 
     /// <summary>
-    /// Whether a line's JSON can be a request: an object whose method, when it has one, is a string. Anything else is
-    /// JSON-RPC's Invalid Request.
+    /// Whether a line's JSON can be a request: an object with a method that is a string, as JSON-RPC 2.0 requires.
+    /// Anything else is its Invalid Request.
     /// </summary>
     private static bool IsARequest(JsonElement root) =>
         root.ValueKind == JsonValueKind.Object &&
-        (!root.TryGetProperty("method", out JsonElement method) || method.ValueKind == JsonValueKind.String);
+        root.TryGetProperty("method", out JsonElement method) &&
+        method.ValueKind == JsonValueKind.String;
 
     /// <summary>
     /// Answers one request by its method; one we don't have, or one that fails, gets a JSON-RPC error back.
