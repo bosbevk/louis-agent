@@ -1,0 +1,22 @@
+{
+  "kind": "flow",
+  "type": "object",
+  "title": "F185.2 The guide, in place: objects in memory, one page",
+  "caption": "Two widgets of one identity, one kept guide, one runner and one session. The kept guide points at the widget that answers.",
+  "flow": {
+    "nodes": [
+      { "id": "keeper", "label": "GuideKeeper", "icon": "chip", "tone": "violet" },
+      { "id": "kept", "label": "KeptGuide \"louis-agent-guide\"", "icon": "box", "tone": "teal" },
+      { "id": "runner", "label": "ChatRunner\nthe chat and its session", "icon": "box", "tone": "teal" },
+      { "id": "w1", "label": "ChatWidget, Layout Bar\nthe site's own", "icon": "message", "tone": "teal" },
+      { "id": "w2", "label": "ChatWidget, Layout InPlace\nin the page's place", "icon": "message", "tone": "teal" }
+    ],
+    "edges": [
+      { "from": "keeper", "to": "kept" },
+      { "from": "kept", "to": "runner" },
+      { "from": "w1", "to": "kept" },
+      { "from": "w2", "to": "kept" },
+      { "from": "kept", "to": "w2", "word": "Answering", "style": "dashed" }
+    ]
+  }
+}

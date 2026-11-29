@@ -1,0 +1,25 @@
+{
+  "kind": "sequence",
+  "title": "F185.2 The guide, in place: the place scrolls away",
+  "caption": "The guide in the page's place answers while it is in view. Scrolled away, the site's own guide answers again, as a small button.",
+  "sequence": {
+    "participants": [
+      { "id": "v", "label": "A visitor", "actor": true, "tone": "blue" },
+      { "id": "p", "label": "The guide in place", "icon": "message", "tone": "violet" },
+      { "id": "k", "label": "The kept guide", "icon": "stack", "tone": "violet" },
+      { "id": "c", "label": "The site's guide", "icon": "message", "tone": "violet" },
+      { "id": "a", "label": "The site's API", "icon": "server", "tone": "green" }
+    ],
+    "steps": [
+      { "step": "message", "from": "p", "to": "k", "text": "its place came into view: Take" },
+      { "step": "reply", "from": "k", "to": "c", "text": "Changed: fold to the button" },
+      { "step": "message", "from": "v", "to": "p", "text": "a question, typed in the place" },
+      { "step": "message", "from": "p", "to": "a", "text": "the message, on the one session" },
+      { "step": "reply", "from": "a", "to": "p", "text": "the answer, streamed" },
+      { "step": "message", "from": "p", "to": "k", "text": "its place scrolled away: LetGo" },
+      { "step": "reply", "from": "k", "to": "c", "text": "Changed: answer again, as a small button" },
+      { "step": "message", "from": "v", "to": "c", "text": "opens it: the same talk is there" }
+    ],
+    "numbered": false
+  }
+}

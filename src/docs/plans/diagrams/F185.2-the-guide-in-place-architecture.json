@@ -1,0 +1,21 @@
+{
+  "kind": "flow",
+  "type": "package",
+  "title": "F185.2 The guide, in place: the architecture",
+  "caption": "The new way is built in the framework's web (steps 2 to 5); the starter shows it (step 6). louis-agent.dev uses it in F185.3.",
+  "flow": {
+    "nodes": [
+      { "id": "web", "label": "LouisAgent.Web\nInPlace, who answers,\nthe place in view (steps 2 to 5)", "icon": "chip", "tone": "violet" },
+      { "id": "starter", "label": "LouisAgent.Starter\nits guide in place (step 6)", "icon": "world", "tone": "green" },
+      { "id": "site", "label": "LouisAgent.Site\nunchanged here; the lit window in F185.3", "icon": "world", "tone": "green" },
+      { "id": "api", "label": "The site's API\nthe guide's sessions, unchanged", "icon": "server", "tone": "blue" },
+      { "id": "webtests", "label": "LouisAgent.Web.Tests", "icon": "checks", "tone": "teal" }
+    ],
+    "edges": [
+      { "from": "starter", "to": "web" },
+      { "from": "site", "to": "web" },
+      { "from": "web", "to": "api", "word": "one session" },
+      { "from": "webtests", "to": "web" }
+    ]
+  }
+}

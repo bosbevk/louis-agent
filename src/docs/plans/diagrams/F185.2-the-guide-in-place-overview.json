@@ -1,0 +1,29 @@
+{
+  "kind": "cards",
+  "title": "F185.2 The guide, in place",
+  "caption": "A page gives the guide a place, the guide talks there while it is in view, and folds back to its button when it scrolls away.",
+  "cards": {
+    "rows": [
+      { "cards": [
+        { "id": "goal", "icon": "message", "title": "The guide, in place", "code": "WidgetLayout.InPlace", "look": "highlight",
+          "text": "A fourth way for the framework's guide to stand: in a place its page gives it." }
+      ] },
+      { "cards": [
+        { "id": "p1", "icon": "box", "title": "The place", "text": "A page puts the guide in its own markup, as the lit window will." },
+        { "id": "p2", "icon": "stack", "title": "One talk", "text": "The kept guide is shared, so the talk is the same in both." },
+        { "id": "p3", "icon": "search", "title": "One answers", "text": "Only the guide in view answers a button or a move." },
+        { "id": "p4", "icon": "tag", "title": "Back as a button", "text": "Scrolled away, the site's own guide is a small button again." }
+      ] },
+      { "cards": [
+        { "id": "q1", "icon": "home", "title": "The starter", "text": "Shows its guide in place on its landing." },
+        { "id": "q2", "icon": "checks", "title": "The old three", "text": "Corner, bar and docked work as before." }
+      ] }
+    ],
+    "links": [
+      { "from": "goal", "to": "p1" },
+      { "from": "goal", "to": "p2" },
+      { "from": "goal", "to": "p3" },
+      { "from": "goal", "to": "p4" }
+    ]
+  }
+}
