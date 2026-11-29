@@ -7,16 +7,20 @@ namespace LouisAgent.Web.Framework.Graphs;
 
 /// <summary>
 /// What the coding agent's program loads (F164.1, step 9): the program highlighted, its catalogue's identities and
-/// packs, and what the host lends it, each named as the code names it, so a reader can find it.
+/// packs, and the host's parts it names on the builder, each named as the code names it, so a reader can find it.
 /// </summary>
 /// <remarks>
 /// Data for the diagram engine's cards kind, drawn by its own renderer on the page (ADR 0118). The names are those of
-/// <c>CodingCatalog</c> and <c>HostServices</c> in the repo, and the page's test holds every identity and pack the
-/// catalogue builds to this picture.
+/// <c>CodingCatalog</c> and the program's <c>AddLouisAgent</c> call in the repo, and the page's test holds every
+/// identity and pack the catalogue builds to this picture.
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0118-a-diagram-is-data-our-renderer-draws.md">ADR 0118: a diagram is data our renderer draws</seealso>
 public static class WhatItLoads
 {
+    /// <summary>The packs card's words: the coding agent's packs, in the order its catalogue names them.</summary>
+    private const string CodingPacks =
+        "FilesPack, GitPack, DotNetPack, ShellPack, WebPack, DocsPack, TriagePack, LeadsPack and SitePack.";
+
     /// <summary>The picture, as the engine reads it.</summary>
     public static readonly DiagramSource Source = new(DiagramKind.Cards, "What the program loads",
         Cards: new CardsSpec(
@@ -30,9 +34,9 @@ public static class WhatItLoads
                 new Card("identities", DiagramIcon.User, "Who it can be", "CodingCatalog",
                     "CodingIdentity first, so it is the one you get. Then GuideIdentity and TriageIdentity."),
                 new Card("packs", DiagramIcon.Box, "What it can do", "CodingCatalog",
-                    "FilesPack, GitPack, DotNetPack, ShellPack, WebPack, DocsPack, TriagePack, LeadsPack and SitePack."),
-                new Card("host", DiagramIcon.Server, "What the host lends", "HostServices",
-                    "WebAccess, OtlpTelemetry, and the Anthropic, Ollama and OpenAI-compatible providers.")
+                    CodingPacks),
+                new Card("host", DiagramIcon.Server, "The host's parts", "AddLouisAgent",
+                    "Web() and Telemetry(), and the Anthropic(), Ollama() and OpenAi() providers.")
             ])
         ],
         [new CardLink("program", "identities"), new CardLink("program", "packs"), new CardLink("program", "host")]));

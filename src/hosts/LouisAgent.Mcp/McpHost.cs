@@ -6,6 +6,7 @@ using LouisAgent.Core.Guardrails.Auth;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Logging;
 using LouisAgent.Core.Messages;
+using LouisAgent.Core.Messages.Holes;
 using LouisAgent.Mcp.Transport;
 using LouisAgent.Mcp.Messages;
 using LouisAgent.Mcp.Tools;
@@ -30,6 +31,39 @@ namespace LouisAgent.Mcp;
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0074-the-folders-say-what-ships.md">ADR 0074: framework and implementation are split</seealso>
 public static class McpHost
 {
+    /// <summary>The settings the server's key is read from, named when a key is required and missing.</summary>
+    private const string KeySettings = "MCP_API_KEY (or AGENT_API_KEY)";
+
+    /// <summary>
+    /// The same, on the host the builder made (F140.1): its catalogue and its services, and never its context, since a
+    /// tool host has no model.
+    /// </summary>
+    /// <remarks>
+    /// For now the outer host is only where the parts were composed: the MCP SDK's transport runs on a second host of
+    /// its own, built in <see cref="RunAsync(string[], AgentCatalog, HostServices?)"/>, which logs to stderr by its own
+    /// setting, not through core's logger. The outer host is disposed when the server finishes. Louis's pick C2 of
+    /// #604's review: F140.2's register phase lets the SDK register on the program's own builder, and this second host
+    /// goes then.
+    /// </remarks>
+    public static Task RunMcpAsync(this IHost host, string[] args) => RunMcpAsync(host, args, RunAsync);
+
+    /// <summary>
+    /// The same, with the function that serves, so a test can hold that the host's own parts are what it serves.
+    /// </summary>
+    internal static async Task RunMcpAsync(this IHost host, string[] args,
+        Func<string[], AgentCatalog, HostServices?, Task> serve)
+    {
+        try
+        {
+            await serve(args, host.Services.GetRequiredService<AgentCatalog>(),
+                host.Services.GetRequiredService<HostServices>());
+        }
+        finally
+        {
+            host.Dispose();
+        }
+    }
+
     /// <summary>Serves the tools from your catalogue, over whichever transport the settings name.</summary>
     public static async Task RunAsync(string[] args, AgentCatalog catalog, HostServices? services = null)
     {
@@ -109,8 +143,8 @@ public static class McpHost
             // Anything this switch doesn't know refuses to start too: the server fails closed, never open by accident.
             case HostAuthDecision.Refuse:
             default:
-                throw new InvalidOperationException(MessageText.Format(ErrorMessage.ApiKeyRequired,
-                    new { Setting = "MCP_API_KEY (or AGENT_API_KEY)" }));
+                var keySetting = new ApiKeyRequiredHoles(KeySettings);
+                throw new InvalidOperationException(MessageText.Format(ErrorMessage.ApiKeyRequired, keySetting));
             case HostAuthDecision.StartOpen:
                 AgentLogging.LoggerFactory.CreateLogger("LouisAgent.Mcp")
                     .Log(LogLevel.Warning, McpLogMessage.NoApiKey);

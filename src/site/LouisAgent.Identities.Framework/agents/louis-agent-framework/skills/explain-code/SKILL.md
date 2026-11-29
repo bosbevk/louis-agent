@@ -30,8 +30,8 @@ code in general.
 ## An example
 
 A developer asks about `Program.cs` on Getting started. You say it starts the coding agent in the terminal. Then that
-`CodingCatalog.Create()` names the identities and packs it loads, that `HostServices` lends it the web, telemetry and
-the model providers, and that `CliHost.RunAsync` runs it, each with the doc that says so.
+`CodingCatalog.Create()` names the identities and packs it loads, that `AddLouisAgent` names the model providers,
+the web and the telemetry beside it, and that `RunCliAsync` runs the host it made, each with the doc that says so.
 
 ## References
 

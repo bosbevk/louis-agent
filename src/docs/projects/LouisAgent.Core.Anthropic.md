@@ -13,8 +13,8 @@ This project lets the agent talk to Claude. It holds three things: the provider 
 client from the settings, the usage mapper that reads Anthropic's cache writes, and Claude's two prompt-cache
 markers.
 
-Core ships no model SDK of its own. So a program that wants Claude hands `AnthropicProvider.Instance` to
-`AgentHost.Build`, inside its `HostServices`. A host that only runs a local model doesn't ship any of this. The rest
+Core ships no model SDK of its own. So a program that wants Claude names it on the builder, `agent.Anthropic()`,
+which hands `AnthropicProvider.Instance` to core (`AnthropicPart`). A host that only runs a local model doesn't ship any of this. The rest
 of this doc takes the four questions core asks the provider one at a time, then shows where core's client factory
 ties them together.
 
@@ -132,6 +132,7 @@ These are the types involved:
 
 ```
 src/engine/LouisAgent.Core.Anthropic/
+├── AnthropicPart.cs            # Anthropic() on the builder (F140.1)
 ├── AnthropicProvider.cs        # ILlmProvider made real: the client, the mapper, the markers
 ├── AnthropicUsageMapper.cs     # cache writes, split by lifetime, from the SDK's usage
 ├── AnthropicPromptCaching.cs   # the two cache markers (F4)

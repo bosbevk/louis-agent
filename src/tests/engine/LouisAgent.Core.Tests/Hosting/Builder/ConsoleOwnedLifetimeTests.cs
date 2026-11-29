@@ -1,0 +1,119 @@
+using System.Runtime.InteropServices;
+using LouisAgent.Core.Hosting.Builder;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+
+namespace LouisAgent.Core.Tests.Hosting.Builder;
+
+/// <summary>
+/// A console host's lifetime leaves Ctrl+C to the chat and still stops gracefully on SIGTERM (Louis's pick of #604's
+/// second review): <c>agent.Console()</c> registers it before the host is built, it takes SIGTERM and never SIGINT,
+/// and a SIGTERM asks the host to stop, which ends the run and stops the host in the normal way.
+/// </summary>
+public class ConsoleOwnedLifetimeTests
+{
+    /// <summary><c>agent.Console()</c> is the host's lifetime, in place of .NET's console one.</summary>
+    [Test]
+    public void TheConsolePart_IsTheHostsLifetime()
+    {
+        var builder = Host.CreateApplicationBuilder([]);
+        builder.AddLouisAgent(agent => agent.Console());
+
+        using var host = builder.Build();
+
+        Assert.That(host.Services.GetRequiredService<IHostLifetime>(), Is.TypeOf<ConsoleOwnedLifetime>());
+    }
+
+    /// <summary>
+    /// It takes SIGTERM, so Docker can stop it gracefully, and never SIGINT, which is the chat's Ctrl+C.
+    /// </summary>
+    [Test]
+    public async Task TheLifetime_TakesSigterm_AndNeverSigint()
+    {
+        var taken = new List<PosixSignal>();
+        using var lifetime = new ConsoleOwnedLifetime(new StubLifetime(), (signal, _) =>
+        {
+            taken.Add(signal);
+            return new Nothing();
+        });
+
+        await lifetime.WaitForStartAsync(CancellationToken.None);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(taken, Does.Contain(PosixSignal.SIGTERM));
+            Assert.That(taken, Does.Not.Contain(PosixSignal.SIGINT));
+        });
+    }
+
+    /// <summary>A SIGTERM asks the host to stop, and holds the process back so the host can stop gracefully.</summary>
+    [Test]
+    public async Task ASigterm_AsksTheHostToStop_Gracefully()
+    {
+        var application = new StubLifetime();
+        Action<PosixSignalContext>? onSigterm = null;
+        using var lifetime = new ConsoleOwnedLifetime(application, (signal, handler) =>
+        {
+            if (signal == PosixSignal.SIGTERM) onSigterm = handler;
+            return new Nothing();
+        });
+        await lifetime.WaitForStartAsync(CancellationToken.None);
+
+        var context = new PosixSignalContext(PosixSignal.SIGTERM);
+        onSigterm!(context);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(application.StopAsked, Is.True, "the host is asked to stop");
+            Assert.That(context.Cancel, Is.True, "the process waits for the host to stop");
+        });
+    }
+
+    /// <summary>
+    /// Where the process ends as soon as the handler returns, as on Windows, the handler waits until the host has
+    /// stopped, so the host's stop and dispose run first.
+    /// </summary>
+    [Test]
+    public async Task WhereTheProcessEndsOnReturn_TheHandlerWaitsForTheHostToStop()
+    {
+        var application = new StubLifetime();
+        Action<PosixSignalContext>? onSigterm = null;
+        using var lifetime = new ConsoleOwnedLifetime(application, (signal, handler) =>
+        {
+            if (signal == PosixSignal.SIGTERM) onSigterm = handler;
+            return new Nothing();
+        }, holdsUntilStopped: true);
+        await lifetime.WaitForStartAsync(CancellationToken.None);
+
+        var handling = Task.Run(() => onSigterm!(new PosixSignalContext(PosixSignal.SIGTERM)));
+        var early = await Task.WhenAny(handling, Task.Delay(200));
+        application.Stopped.Cancel();
+        var late = await Task.WhenAny(handling, Task.Delay(TimeSpan.FromSeconds(10)));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(early, Is.Not.SameAs(handling), "still waiting while the host stops");
+            Assert.That(late, Is.SameAs(handling), "done once the host has stopped");
+        });
+    }
+
+    /// <summary>The application's lifetime, which notes when it is asked to stop.</summary>
+    private sealed class StubLifetime : IHostApplicationLifetime
+    {
+        public CancellationTokenSource Stopped { get; } = new();
+        public bool StopAsked { get; private set; }
+        public CancellationToken ApplicationStarted => CancellationToken.None;
+        public CancellationToken ApplicationStopping => CancellationToken.None;
+        public CancellationToken ApplicationStopped => Stopped.Token;
+
+        public void StopApplication() => StopAsked = true;
+    }
+
+    /// <summary>A registration with nothing to undo.</summary>
+    private sealed class Nothing : IDisposable
+    {
+        public void Dispose()
+        {
+        }
+    }
+}

@@ -1,0 +1,51 @@
+{
+  "kind": "cards",
+  "title": "A host names its parts with one builder",
+  "caption": "Every host program says what it is made of in one call on .NET's host builder, and the framework puts the parts together in their safe order.",
+  "cards": {
+    "rows": [
+      {
+        "cards": [
+          {
+            "id": "program",
+            "icon": "terminal",
+            "title": "A host's program",
+            "code": "builder.AddLouisAgent(agent => ...)",
+            "look": "highlight",
+            "text": "One call on IHostApplicationBuilder, the same for a web host and a console host."
+          }
+        ]
+      },
+      {
+        "cards": [
+          {
+            "id": "parts",
+            "icon": "settings",
+            "title": "The host's parts",
+            "code": ".Anthropic().Web().Api().Site<App>()",
+            "text": "Bare names. Each part is an extension method in its own library (F140.1, F140.2)."
+          },
+          {
+            "id": "catalogue",
+            "icon": "box",
+            "title": "What goes into the catalogue",
+            "code": ".AddPuls() .AddPack<T>()",
+            "text": "Add names. An agent, a pack or an identity added to what the host can run (F140.1, F140.3)."
+          },
+          {
+            "id": "stages",
+            "icon": "checks",
+            "title": "The stages",
+            "code": "app.UseLouisAgent()",
+            "text": "Who you are, the key, files, pages, routes, always in that order (F140.2)."
+          }
+        ]
+      }
+    ],
+    "links": [
+      { "from": "program", "to": "parts" },
+      { "from": "program", "to": "catalogue" },
+      { "from": "program", "to": "stages" }
+    ]
+  }
+}

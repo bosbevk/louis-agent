@@ -6,8 +6,9 @@
 
 ![The CLI: CliHost runs a chat or one prompt, ConsoleChat writes the turn to the terminal, and its texts are CliUserText](diagrams/change-the-cli.svg)
 
-The CLI is the thinnest host. A demo's `Program.cs` names its packs and providers and hands them to
-`CliHost.RunAsync`, which builds the agent. `ConsoleChat` then writes the engine's stream to the terminal. That makes
+The CLI is the thinnest host. A demo's `Program.cs` makes .NET's host builder, names its providers, its parts and its
+catalogue in one `AddLouisAgent` call, and runs the host it made with `RunCliAsync`, which builds the agent.
+`ConsoleChat` then writes the engine's stream to the terminal. That makes
 the CLI the quickest place to try a change to core, and the wrong place for behaviour: anything the agent should do in
 every host belongs in core.
 

@@ -26,7 +26,8 @@ it, the tools it keeps in step, the feeds it serves as resources, the key over H
 
 ### 1. Starting up without a model
 
-It starts with `AgentHost.BuildToolHost()`. That gives it the same engine and skills as every other host. The only difference is the chat client: it's a stand-in that refuses to be called, since the model is
+A program names its parts and its catalogue on the builder and calls `RunMcpAsync`, which takes only the catalogue
+and the services, never the context, and starts with `AgentHost.BuildToolHost(catalog, services)`. That gives it the same engine and skills as every other host. The only difference is the chat client: it's a stand-in that refuses to be called, since the model is
 the client's.
 
 ### 2. Stdio or HTTP
@@ -88,7 +89,7 @@ These are the types involved:
 
 | File | What's in it |
 |---|---|
-| `McpHost.cs` | The one call a program makes: transport choice, `RunStdioAsync`, `RunHttpAsync` (with the key middleware) |
+| `McpHost.cs` | The one call a program makes, `RunMcpAsync` on the built host or `RunAsync` by hand: transport choice, `RunStdioAsync`, `RunHttpAsync` (with the key middleware) |
 | `McpPrimitives.cs` | What both transports publish, in one call: the engine's tools and the feeds |
 | `Tools/` | `EngineToolSync` (engine tools → MCP tools, kept in sync), `SkillsToolProvider` (the agent's guidance, `GetSkillDocumentation`) |
 | `Resources/` | `FeedResources` (feeds → resources), `ResourceScheme` (`feeds`) |

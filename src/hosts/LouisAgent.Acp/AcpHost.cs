@@ -2,8 +2,11 @@ using LouisAgent.Composition.Logging;
 using LouisAgent.Acp.Messages;
 using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Hosting;
+using LouisAgent.Core.Hosting.Builder;
 using LouisAgent.Core.Logging;
 using LouisAgent.Core.Messages;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
 namespace LouisAgent.Acp;
@@ -20,12 +23,27 @@ namespace LouisAgent.Acp;
 public static class AcpHost
 {
     /// <summary>Runs the server. If it fails, the reason goes to the log and the process exits with an error.</summary>
-    public static async Task RunAsync(AgentCatalog catalog, HostServices? services = null)
+    public static Task RunAsync(AgentCatalog catalog, HostServices? services = null) =>
+        GuardAsync(() => ServeAsync(AgentHost.Build(catalog, services ?? HostServices.None)));
+
+    /// <summary>
+    /// Runs the server on the host the builder made (F140.1): it starts the host, serves on its context, then stops
+    /// and disposes the host (Louis's pick C2 of #604's review). If anything fails, starting the host among it, the
+    /// reason goes to the log and the process exits with an error, as <see cref="RunAsync(AgentCatalog,
+    /// HostServices?)"/> does.
+    /// </summary>
+    public static Task RunAcpAsync(this IHost host) => GuardAsync(() => host.RunAgentAsync(ServeAsync));
+
+    /// <summary>Serves Rider on the host's engine until it closes the pipe.</summary>
+    private static Task ServeAsync(AgentHostContext host) =>
+        new AcpServer(host.Engine, usageInChat: host.Agent.UsageInChat).RunAsync();
+
+    /// <summary>Runs the server, and logs why if it fails.</summary>
+    private static async Task GuardAsync(Func<Task> serve)
     {
         try
         {
-            var host = AgentHost.Build(catalog, services ?? HostServices.None);
-            await new AcpServer(host.Engine, usageInChat: host.Agent.UsageInChat).RunAsync();
+            await serve();
         }
         catch (Exception ex)
         {

@@ -1359,6 +1359,47 @@ What was left out: the MCP standard's own skills (SEP-2640, F178) and tool searc
 Concept: *20 Extensibility* in the [goal](../GOAL.md): an agent that extends itself needs one stable door and a
 standard shape, so what it makes is usable at once, readable by a person, and approved before it spreads.
 
+## F140.1: the builder, and every console host on it (2026-11-29)
+
+Every program that started an agent used to say the same things by hand: the three model providers listed in a
+`HostServices`, a catalogue, and a static `RunAsync`. F140 replaces that with one call on .NET's own host builder,
+`builder.AddLouisAgent(agent => …)`, and this first child built the builder and moved the three console programs onto
+it. Louis picked .NET's `IHostApplicationBuilder` for it, so a console host and a web host call the same method, and
+a rule for the names: a part of the host is bare (`Anthropic()`, `Web()`, `RiderTools()`), and what goes into the
+catalogue takes `Add` (`AddCatalog`, `AddPack`, `AddIdentity`). A rule test reads every extension on the builder in
+the repo with Roslyn and fails on a name that says the opposite of what the method does, so the line can't drift.
+
+The first step was a gate. A host made by `Host.CreateApplicationBuilder` logs to stdout by default, and stdout is the
+ACP and MCP servers' protocol. The test started such a host and found its own lifetime line there before anything
+else was written, and `AddLouisAgent` now swaps the host's logging for core's, which writes to stderr. Only then did
+anything move. The lesson is that a protocol on stdout is a contract every log line can break, so it is held by a test
+before the code that could break it.
+
+The catalogue's rules came from the plan's review, and Louis's pick on pack settings settled the hard one: a host adds
+a pack that takes settings as an instance it builds, an agent only asks by type, and `AddPack<T>()` has no `new()`
+constraint, so a type with no instance and no parameterless constructor stops start-up and says how to add it. One
+small class, `CatalogEntries<T>`, keeps those rules for packs and identities alike. The host's context is built the
+first time something asks for it, which is lazy initialisation doing real work: the MCP server's tool host never asks,
+so it never needs a model.
+
+Two parts couldn't be reached by a unit test. The CLI has no test project, and MCP's stdio transport reads the process's
+own stdin. Both were run by hand from their new programs: the MCP server answered `initialize` and `tools/list` with
+only protocol on stdout, the ACP server answered `initialize` in one line, and the CLI answered a one-line prompt on
+Claude Haiku 5.5 for R0.049. One plan detail changed on the way, by Louis's pick: the registration tests live in core's
+own test project, which took `Microsoft.Extensions.Hosting` for it, since "these tests should live beside the code
+they verify".
+
+The review by a fresh agent found what the builder's own thread had assumed. The context was built lazily, so the
+`.env` files loaded after the program's lambda had already built its packs; they now load first, with the host's
+configuration reloaded in place. The console hosts took their context from the host without ever starting it, so a
+hosted service would never have run; they now start, run, stop and dispose the host, and the MCP server's second
+host is named as the one exception until F140.2. And several rules were stated but not held: the catalogue's order,
+the context built from the builder's own parts, the logging's ownership. Each now has a test that was seen failing.
+The lesson is the one the repo already keeps: a thread that wrote the code is the wrong one to review it.
+
+Concept: *20 Extensibility* in the [goal](../GOAL.md): a composition root that a library extends from outside, where
+each part names itself and the order and the rules are the framework's, not each program's.
+
 ## F185.1: After hours, a theme that is only values (2026-11-29)
 
 F185 is a new landing page and a look to go with it, and its first child builds the look alone. After hours is the

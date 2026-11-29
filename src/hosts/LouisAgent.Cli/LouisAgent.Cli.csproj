@@ -12,6 +12,11 @@
     </ItemGroup>
 
     <ItemGroup>
+      <!-- F140.1, Louis's pick: the CLI runs on .NET's own host, made by Host.CreateApplicationBuilder. -->
+      <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.13" />
+    </ItemGroup>
+
+    <ItemGroup>
         <!-- This project's design doc and how-to, shown under docs/ in the IDE's solution explorer; nothing is
              built or copied. -->
         <None Include="..\..\docs\projects\LouisAgent.Cli.md" Link="docs\LouisAgent.Cli.md" />

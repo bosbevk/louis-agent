@@ -108,7 +108,7 @@ public static class FrameworkFeatures
                 CoreDoc),
 
             Feature.TheTerminal => new(Hosts, "The terminal", "CliHost",
-                "A chat with your agent in the terminal, from two lines of your own.", CliDoc),
+                "A chat with your agent in the terminal, from a few lines of your own.", CliDoc),
             Feature.Rider => new(Hosts, "Rider", "AcpHost", "Your agent inside Rider's AI chat.", AcpDoc),
             Feature.AnHttpApi => new(Hosts, "An HTTP API", "SessionEndpoints",
                 "Sessions over HTTP, each turn streamed back as server-sent events while it is written.", ApiDoc),

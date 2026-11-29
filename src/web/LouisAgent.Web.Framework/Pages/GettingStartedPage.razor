@@ -1,12 +1,12 @@
 @page "/getting-started"
 
 <PageTitle>Getting started · louis-agent</PageTitle>
-<PageHead Description="Start an AI agent in C# with louis-agent. A program of two lines names its identities and packs and starts a host. What it loads, what is yours, and where it reads its settings." />
+<PageHead Description="Start an AI agent in C# with louis-agent. A program names its identities, its packs and the host's parts in one call, then runs the host. What it loads, what is yours, and where it reads its settings." />
 
 @* Getting started (F164.1, step 9): a program of your own in a few lines, the coding agent's whole file, what it
    loads, whose is what, where it reads its settings, and the guides that come next, each section ending with the
    docs it was written from. *@
-<Band Id="top" Topic="Getting started" Title="Your agent, in two lines." Summary="A program of your own names what its agent loads, then starts a host. This is the coding agent's whole Program.cs, as it runs in the terminal. The call at the bottom is all the code it takes.">
+<Band Id="top" Topic="Getting started" Title="Your agent, in one call." Summary="A program of your own names what its agent loads and the host's parts in one call, then runs the host it made. This is the coding agent's whole Program.cs, as it runs in the terminal. The one call in the middle names all of it.">
     <CodeListing Name="Program.cs" Language="csharp" Code="@ProgramListings.CodingAgentProgram" />
     <DocLinks>
         <DocLink Path="demos/louis-agent/hosts/LouisAgent.CodingCli/Program.cs">The program</DocLink>
@@ -14,11 +14,11 @@
     </DocLinks>
 </Band>
 
-<Band Id="what-it-loads" Topic="What it loads" Title="Who it can be, and what it can do." Summary="The catalogue is the list of identities and packs a program can load. The coding agent's names three identities and nine packs. The host lends the rest, which is web access, telemetry and the model providers.">
+<Band Id="what-it-loads" Topic="What it loads" Title="Who it can be, and what it can do." Summary="The catalogue is the list of identities and packs a program can load. The coding agent's names three identities and nine packs. The program names the rest on the builder, which is web access, telemetry and the model providers.">
     <DiagramFigure Source="WhatItLoads.Source" />
     <DocLinks>
         <DocLink Path="demos/louis-agent/hosts/LouisAgent.Coding.Catalog/CodingCatalog.cs">The catalogue</DocLink>
-        <DocLink Path="src/engine/LouisAgent.Core/Hosting/HostServices.cs">What a host lends</DocLink>
+        <DocLink Path="src/engine/LouisAgent.Core/Hosting/Builder/LouisAgentStartup.cs">The builder</DocLink>
     </DocLinks>
 </Band>
 

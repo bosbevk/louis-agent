@@ -1,0 +1,29 @@
+{
+  "kind": "flow",
+  "type": "object",
+  "title": "F140 one builder: a web host in memory",
+  "caption": "Once the host is built, the service provider holds the host's context and the parts in their stages. The builder itself is gone: it is a recipe, not a service.",
+  "flow": {
+    "nodes": [
+      { "id": "sp", "icon": "box", "tone": "violet", "label": "ServiceProvider" },
+      { "id": "ctx", "icon": "chip", "tone": "violet", "label": "AgentHostContext" },
+      { "id": "eng", "icon": "chip", "tone": "violet", "label": "AgentEngine and\nAgentEngineFactory" },
+      { "id": "cat", "icon": "book", "tone": "violet", "label": "AgentCatalog" },
+      { "id": "parts", "icon": "settings", "tone": "amber", "label": "HostParts: one HostPart\nper part, each with its stage" },
+      { "id": "acc", "icon": "user", "tone": "amber", "label": "Accounts' part\n(who you are)" },
+      { "id": "key", "icon": "shield", "tone": "amber", "label": "the API's key part\n(the key)" },
+      { "id": "site", "icon": "browser", "tone": "amber", "label": "Site<App>'s part\n(files, pages)" },
+      { "id": "routes", "icon": "server", "tone": "amber", "label": "Api's, Evals' and\nBudgets' parts (routes)" }
+    ],
+    "edges": [
+      { "from": "sp", "to": "ctx" },
+      { "from": "ctx", "to": "eng" },
+      { "from": "ctx", "to": "cat" },
+      { "from": "sp", "to": "parts" },
+      { "from": "parts", "to": "acc" },
+      { "from": "parts", "to": "key" },
+      { "from": "parts", "to": "site" },
+      { "from": "parts", "to": "routes" }
+    ]
+  }
+}

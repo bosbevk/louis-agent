@@ -11,8 +11,8 @@
 This project lets the agent talk to a model running on your own machine, through Ollama. It's the provider strategy
 for Ollama: one class that turns the settings into a client, using the OllamaSharp library.
 
-Core ships no model SDK of its own. So a program that wants a local model hands `OllamaProvider.Instance` to
-`AgentHost.Build`, inside its `HostServices`. The rest of this doc follows that client from the settings to the
+Core ships no model SDK of its own. So a program that wants a local model names it on the builder, `agent.Ollama()`,
+which hands `OllamaProvider.Instance` to core (`OllamaPart`). The rest of this doc follows that client from the settings to the
 first reply: how it's made, why it waits so long, and what it adds to usage and caching (nothing).
 
 *Decided in:* CL57, [ADR 0092](../adr/0092-a-project-holds-what-is-reused-together.md).
@@ -57,6 +57,7 @@ These are the types involved:
 
 ```
 src/engine/LouisAgent.Core.Ollama/
+├── OllamaPart.cs               # Ollama() on the builder (F140.1)
 └── OllamaProvider.cs           # ILlmProvider made real; CreateHttpClient for the timeout and the address
 src/tests/engine/LouisAgent.Core.Ollama.Tests/   # the timeout, the address, the seam's defaults
 ```
