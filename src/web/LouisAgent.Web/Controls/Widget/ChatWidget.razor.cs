@@ -68,9 +68,15 @@ public partial class ChatWidget : IAsyncDisposable
     [Inject] private NavigationManager Nav { get; set; } = default!;
     [Inject] private IServiceProvider Services { get; set; } = default!;
 
-    /// <summary>Who answers: the identity a session opens as, by the name the host's catalogue knows.</summary>
-    [Parameter, EditorRequired]
-    public string Identity { get; set; } = "";
+    /// <summary>
+    /// Who answers: the identity a session opens as, by the name the host's catalogue knows. None (or blank) opens it
+    /// with no identity, so the host's default agent answers, as on a site with no identity of its own.
+    /// </summary>
+    /// <remarks>
+    /// Louis's pick "The widget may name none", chosen over "A blank name" and "Give the site an identity" (F185.2):
+    /// a null name is the one wire's value for no identity, never an empty name the API would have to forgive.
+    /// </remarks>
+    [Parameter] public string? Identity { get; set; }
 
     /// <summary>
     /// The toolsets the session asks for; none by default, since the identity's own packs come with it.
@@ -397,7 +403,8 @@ public partial class ChatWidget : IAsyncDisposable
         await SendAsync();
     }
 
-    private Task<string> OpenSessionAsync() => Api.CreateSessionAsync(Toolsets, identity: Identity);
+    private Task<string> OpenSessionAsync() => Api.CreateSessionAsync(Toolsets,
+        identity: string.IsNullOrWhiteSpace(Identity) ? null : Identity);
 
     /// <summary>Opens or folds the panel; a panel that opens again comes as it first did.</summary>
     private void Toggle()

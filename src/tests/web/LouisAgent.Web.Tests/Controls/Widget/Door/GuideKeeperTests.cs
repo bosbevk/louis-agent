@@ -55,4 +55,52 @@ public class GuideKeeperTests
             Assert.That(keeper.For("acme").Open, Is.False, "another agent's widget keeps its own");
         });
     }
+
+    /// <summary>
+    /// F185.2, Louis's pick "The widget may name none": two widgets that name no identity (a site with no identity of
+    /// its own, as the starter) share one kept guide, as two of one identity do, and it is none of a named one's.
+    /// </summary>
+    [Test]
+    public void TwoWidgetsWithNoIdentity_ShareOneKeptGuide()
+    {
+        var keeper = new GuideKeeper();
+        using var ctx = Context(keeper);
+        ctx.Render<ChatWidget>();
+        var kept = keeper.For(null);
+        var runner = kept.Runner;
+        ctx.Render<ChatWidget>();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(keeper.For(null), Is.SameAs(kept), "one guide for no identity");
+            Assert.That(kept.Runner, Is.Not.Null.And.SameAs(runner), "one talk for both widgets");
+            Assert.That(kept, Is.Not.SameAs(keeper.For("guide")), "a named identity keeps its own");
+        });
+    }
+
+    /// <summary>
+    /// F185.2, Louis's pick "The widget may name none": a question from a widget that names none opens the session
+    /// with no identity (null on the wire, not an empty name), so the API host's default agent answers.
+    /// </summary>
+    [Test]
+    public void AWidgetWithNoIdentity_OpensTheSessionWithNone()
+    {
+        var settings = new ChatSettings();
+        var api = FixtureApi.Client(settings, out var handler);
+        using var ctx = new BunitContext();
+        ctx.JSInterop.Mode = JSRuntimeMode.Loose;
+        ctx.Services.AddSingleton(settings);
+        ctx.Services.AddSingleton(api);
+        ctx.Services.AddSingleton(new CurrencyState(api, ctx.JSInterop.JSRuntime));
+        ctx.Services.AddSingleton(new ChatText());
+        var cut = ctx.Render<ChatWidget>();
+        cut.Find("button.widget-button").Click();
+
+        cut.Find("#composer-input").Input("Hello");
+        cut.Find("button.send").Click();
+        cut.WaitForState(() => cut.FindAll(".turn").Count > 0, TimeSpan.FromSeconds(10));
+
+        var opened = handler.Requests.Single(r => r.Method == HttpMethod.Post && r.Url.EndsWith("/v1/sessions"));
+        Assert.That(opened.Body, Does.Contain("\"identity\":null"));
+    }
 }

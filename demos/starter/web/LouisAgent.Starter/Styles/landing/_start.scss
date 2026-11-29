@@ -1,2 +1,7 @@
 /* The landing page takes the whole window, so the frame's .empty can centre what's in it. */
 .start-page { min-height: 100vh; }
+
+/* The box the guide stands in (F185.2): the widget in place fills it, so its size is set here and the page's
+   Bootstrap classes place it. The band is a grid whose body lays out as if it weren't there, so the topic takes
+   its own height and the guide the rest. */
+.start-guide { height: 32rem; max-width: 40rem; grid-template-rows: auto minmax(0, 1fr); }

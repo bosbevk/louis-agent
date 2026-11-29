@@ -64,6 +64,12 @@
 .chat-widget.is-docked { align-items: stretch; }
 .widget-panel.is-docked { max-width: 100%; }
 
+/* In place (F185.2): the widget is no corner's column and the panel is no corner's window. It stands in the page's
+   flow and fills the box the page gave it, on a phone too, where the corner's panel is a bar fixed to the foot
+   (which the phone's rule below leaves alone). The theme draws it as it draws any card. */
+.chat-widget.is-in-place { align-items: stretch; height: 100%; }
+.widget-panel.is-in-place { width: 100%; height: 100%; }
+
 .widget-head {
     display: flex;
     align-items: center;
@@ -142,6 +148,11 @@
     }
     .widget-panel.is-min { height: auto; }
     .widget-panel.is-max { height: 100dvh; border-radius: 0; }
+    /* In place the panel stays a card in the page's flow, so the bar's edge and place above are taken back (F185.2). */
+    .widget-panel.is-in-place {
+        position: static;
+        @include surface.float($radius: var(--web-window-radius), $fill: var(--web-inset-fill));
+    }
 }
 
 /* Docked, the folded button is the agent's own way in where the page has no room beside it (F169.3, Louis's pick 5):
