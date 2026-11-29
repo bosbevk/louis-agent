@@ -1,0 +1,24 @@
+{
+  "kind": "flow",
+  "type": "object",
+  "title": "F7.3 ask to continue: objects in memory",
+  "caption": "The check holds the budgets and reads each chat's ask from the store; the store keeps one ask per chat and budget, with its answer and its grants.",
+  "flow": {
+    "nodes": [
+      { "id": "check", "icon": "settings", "tone": "green", "label": "BudgetCheck (one per process)" },
+      { "id": "budget", "icon": "chip", "tone": "teal", "label": "Budget chat-cap\neveryone, session, $0.10, ask" },
+      { "id": "store", "icon": "database", "tone": "amber", "label": "IBudgetAskStore\nMongo budget_asks" },
+      { "id": "a1", "icon": "tag", "tone": "amber", "label": "BudgetAsk s1 · chat-cap\nwaiting, grants 0" },
+      { "id": "a2", "icon": "tag", "tone": "amber", "label": "BudgetAsk s7 · chat-cap\napproved, grants 1: limit $0.20" },
+      { "id": "a3", "icon": "tag", "tone": "amber", "label": "BudgetAsk s9 · chat-cap\nrefused" }
+    ],
+    "edges": [
+      { "from": "check", "to": "budget", "word": "holds" },
+      { "from": "check", "to": "store", "word": "reads, records" },
+      { "from": "store", "to": "a1" },
+      { "from": "store", "to": "a2" },
+      { "from": "store", "to": "a3" }
+    ],
+    "direction": "down"
+  }
+}

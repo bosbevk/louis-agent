@@ -1,0 +1,59 @@
+{
+  "kind": "cards",
+  "title": "F7.3 ask to continue: the overview",
+  "caption": "An ask budget at its limit asks instead of only stopping: the owner's own chat goes on at a tap, and a visitor's chat waits while the owner approves or refuses on the admin page.",
+  "cards": {
+    "rows": [
+      {
+        "cards": [
+          {
+            "id": "f73",
+            "icon": "message",
+            "title": "F7.3 Ask to continue",
+            "code": "budget_ask_error",
+            "look": "highlight",
+            "text": "At an ask budget the chat is stopped, then offered one more of the budget's limit, by the owner, in the chat or on the admin page."
+          }
+        ]
+      },
+      {
+        "cards": [
+          {
+            "id": "asks",
+            "icon": "database",
+            "title": "Asks, kept",
+            "code": "IBudgetAskStore",
+            "text": "Each chat's ask and the grants it was given, kept beside the budgets, by chat, through a restart."
+          },
+          {
+            "id": "owner",
+            "icon": "user",
+            "title": "The owner's own chat",
+            "code": "Go on",
+            "text": "A chat opened with the site's key shows Go on at once and grants itself one more limit."
+          },
+          {
+            "id": "visitor",
+            "icon": "users",
+            "title": "A visitor's chat waits",
+            "code": "checks every 15 s",
+            "text": "It says the owner was asked, checks quietly, and shows Go on or Not this time when the answer comes."
+          },
+          {
+            "id": "admin",
+            "icon": "checks",
+            "title": "The owner decides",
+            "code": "Approve, Refuse",
+            "text": "The budgets page lists waiting asks; the admin's home shows how many wait."
+          }
+        ]
+      }
+    ],
+    "links": [
+      { "from": "f73", "to": "asks" },
+      { "from": "f73", "to": "owner" },
+      { "from": "f73", "to": "visitor" },
+      { "from": "f73", "to": "admin" }
+    ]
+  }
+}

@@ -28,7 +28,7 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | F181 | A usage unit of the site's own, its name and rate, the margin in it | Later, after F7 |
 | F183 | A hard budget limit: each request reserves its estimated cost before it is sent | Later, after F7 |
 | F184 | Budgets across copies of a site: one running total every copy reads | Later, before a site scales out |
-| F7 | Cost you can see and stop: budgets set on an admin page; F7.1 the page done, F7.2 warn and stop done, F7.3 ask | Now, F7.3 next |
+| F7 | Cost you can see and stop: budgets set on an admin page; F7.1 the page done, F7.2 warn and stop done, F7.3 ask (planned) | Now, F7.3 next |
 | F140 | A host names its parts with one builder: `AddLouisAgent(catalog, agent => …)` and `UseLouisAgent()`, the middleware in its safe order; a child makes an agent one package added with one Add method; its own plan | Now, after F7 |
 | F41 | Drafts and approvals | Now, after F140 |
 | F42 | Safety and audit | Now, after F41 |

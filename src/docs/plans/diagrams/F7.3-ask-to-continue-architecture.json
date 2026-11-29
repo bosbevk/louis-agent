@@ -1,0 +1,29 @@
+{
+  "kind": "flow",
+  "type": "deployment",
+  "title": "F7.3 ask to continue: what runs where",
+  "caption": "The visitor's chat and the admin's page are both browsers talking to the site's one API process; the asks are kept beside the budgets in the chats' database. The step that builds or changes each part is in brackets.",
+  "flow": {
+    "nodes": [
+      { "id": "visitor", "icon": "browser", "tone": "blue", "label": "a visitor's chat\nasked the owner, checks every 15 s (6)", "group": "browsers" },
+      { "id": "owner", "icon": "browser", "tone": "blue", "label": "the owner's own chat\nGo on at once (6)", "group": "browsers" },
+      { "id": "admin", "icon": "browser", "tone": "blue", "label": "the admin's budgets page\nwaiting asks, Approve, Refuse (7)", "group": "browsers" },
+      { "id": "api", "icon": "server", "tone": "green", "label": "LouisAgent.Api: TurnStream\nbudget_ask_error (3), the carry-on turn (5)", "group": "app" },
+      { "id": "budgets", "icon": "settings", "tone": "green", "label": "LouisAgent.Api.Budgets\nBudgetCheck with grants (2), the ask routes (4)", "group": "app" },
+      { "id": "mongo", "icon": "database", "tone": "amber", "shape": "data", "label": "the chats' database\nbudgets, budget_asks (1)", "group": "store" }
+    ],
+    "edges": [
+      { "from": "visitor", "to": "api", "word": "a message, the ask's state" },
+      { "from": "owner", "to": "api", "word": "Go on" },
+      { "from": "admin", "to": "budgets", "word": "approve, refuse" },
+      { "from": "api", "to": "budgets", "word": "may this go?" },
+      { "from": "budgets", "to": "mongo", "word": "asks and grants" }
+    ],
+    "groups": [
+      { "id": "browsers", "label": "browsers" },
+      { "id": "app", "label": "a site's API process, one copy" },
+      { "id": "store", "label": "kept outside the process" }
+    ],
+    "direction": "down"
+  }
+}
