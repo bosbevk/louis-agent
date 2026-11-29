@@ -1,5 +1,6 @@
 using LouisAgent.Web.Docs;
 using LouisAgent.Web.Framework.Content.Features;
+using LouisAgent.Web.Framework.Content.Features.Parts;
 using LouisAgent.Web.Framework.Pages;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -118,5 +119,19 @@ public class FeaturesPageTests
                 Is.SupersetOf(new[] { "STREAM_PACE", "Stream-Paced", "SessionReset", "LookSwitch", "BudgetCheck" }),
                 "the budgets among what it measures (CL74)");
         });
+    }
+
+    /// <summary>
+    /// The budgets' row names who a budget is for and every span it covers, as <c>BudgetFor</c> and
+    /// <c>BudgetScope</c> list them: everyone, the visitors together or each visitor, over a chat, a task, a run, a
+    /// day or a month.
+    /// </summary>
+    [Test]
+    public void TheBudgetsRow_NamesWhoItIsFor_AndEverySpan()
+    {
+        string text = FrameworkFeatures.ByFeature[Feature.BudgetsThatWarnAskOrStop].Term.Text;
+
+        string[] named = ["everyone", "visitors", "each visitor", "a chat", "a task", "a run", "a day", "a month"];
+        Assert.That(named.Where(word => !text.Contains(word, StringComparison.Ordinal)), Is.Empty);
     }
 }

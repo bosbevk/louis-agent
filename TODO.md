@@ -138,6 +138,8 @@ known limitations below are facts about today, not tasks.
 | CL55 | Does an unanswered request belong in the usage ledger? A cancelled request is a record of 0 toke… | Cleanups | — |
 | CL71 | The ACP server on Microsoft's StreamJsonRpc: methods as `[JsonRpcMethod]` on one target, notifications sent through it, our read loop and `JsonRpcWriter` gone; prove newline JSON with System.Text.Json and the golden transcript first; after FX4, plan first | Cleanups | — |
 | CL72 | The CLI's console drawn with Spectre.Console: thinking, answer and tool status through it, the cursor's state out of `ConsoleChat`; prove first that it streams text piece by piece and writes to stderr, and escape every model text; after FX4, plan first | Cleanups | — |
+| CL75 | Record the turn film again: the How it works film and its alt text in `06-runtime-view.md` show six layers, and the pipeline now has seven, the budgets among them (found in the review of #602) | Cleanups | — |
+| CL76 | Split `FrameworkFeatures` by area before it passes 200 lines of code: at 190 with its forty features, so a few more rows force it (found in the review of #602) | Cleanups | — |
 
 ## Known limitations
 

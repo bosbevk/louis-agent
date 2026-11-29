@@ -190,8 +190,9 @@ public static class FrameworkFeatures
                 $"{Adr}0007-measure-every-request.md"),
             Feature.BudgetsThatWarnAskOrStop => new(Cost, "Budgets that warn, ask or stop", "BudgetCheck",
                 """
-                Limits a site's admin sets per chat, visitor, day or month. Each is asked before a request is sent,
-                warns on the way, and stops or asks the person who pays at its limit.
+                Limits a site's admin sets for everyone, the visitors together or each visitor, over a chat, a task,
+                a run, a day or a month. Each is asked before a request is sent, warns on the way,
+                and stops or asks the person who pays at its limit.
                 """,
                 BudgetsDoc),
             Feature.ALinePerTurn => new(Cost, "A line per turn", "TurnLog",
