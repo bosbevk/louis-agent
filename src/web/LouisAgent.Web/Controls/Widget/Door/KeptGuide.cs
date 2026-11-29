@@ -1,16 +1,26 @@
 using LouisAgent.Web.Chats;
+using LouisAgent.Web.Controls.Widget.Door.Answering;
 
 namespace LouisAgent.Web.Controls.Widget.Door;
 
 /// <summary>
 /// What a guide in the corner is doing, kept apart from the widget that draws it (FX135): its runner, with the chat,
 /// the session and an answer still streaming, whether its panel is open and how big, and the page its last message
-/// came from. A widget the next layout builds takes it over, so the talk carries on.
+/// came from. A widget the next layout builds takes it over, so the talk carries on. Two widgets can draw it at once,
+/// the site's own and one in a place its page gives it (F185.2), and it remembers which of them answers now.
 /// </summary>
 /// <remarks>
+/// <para>
 /// Memento (Gang of Four): the state outlives the component that holds it, since a move between two layouts throws
 /// the widget away and builds another, even mid-answer. Louis's pick was one guide for the whole site; the frames place
 /// their corners each their own way, so the state moves between them instead of the guide.
+/// </para>
+/// <para>
+/// The talk stays here, and who answers it is the line's (Louis's pick "A"): every widget of the guide hears the same
+/// door and the same runner, so without one place that says which of them answers, a button's question would go
+/// twice and the guide would move the page twice. <see cref="Join"/> gives each widget its own
+/// <see cref="Answerer"/>, so a widget only ever lets its own place go.
+/// </para>
 /// </remarks>
 /// <seealso href="https://refactoring.guru/design-patterns/memento">Memento (Refactoring.Guru)</seealso>
 public sealed class KeptGuide
@@ -33,6 +43,17 @@ public sealed class KeptGuide
         Open = true;
         if (Size == ChatWindowSize.Minimised) Size = ChatWindowSize.Normal;
     }
+
+    /// <summary>The widgets drawing this guide, in line to answer.</summary>
+    private readonly AnswerLine _line = new();
+
+    /// <summary>
+    /// A widget comes to this guide, once its runner is built: it gets its own place in line, which hands it the
+    /// door's questions and the guide's page moves only while it answers, and tells it when another one answers. The
+    /// first widget answers, as a lone one always has; one that comes later answers when the one answering goes.
+    /// </summary>
+    public Answerer Join(GuideDoor? door, Action<string?> asked, Action<Block> moved, Action changed) =>
+        new(_line, Runner ?? throw new InvalidOperationException(nameof(Runner)), door, asked, moved, changed);
 
     /// <summary>The page its last message carried, so a new page's words go once.</summary>
     public string? PageSentFor { get; set; }

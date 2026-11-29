@@ -1,0 +1,78 @@
+using LouisAgent.Web.Chats;
+
+namespace LouisAgent.Web.Controls.Widget.Door.Answering;
+
+/// <summary>
+/// One widget's place among the widgets of a guide (F185.2). It hears the door's questions and the guide's page
+/// moves for its widget, and hands them on only while its widget is the one that answers. When the widget goes, its
+/// place leaves the line and stops listening, so nothing it heard reaches a widget that is gone.
+/// </summary>
+/// <remarks>
+/// The Mediator's colleague: <see cref="AnswerLine"/> decides, this object listens and asks it. A widget holds its
+/// own, which is why a widget going can only ever take out its own place.
+/// </remarks>
+/// <seealso href="https://refactoring.guru/design-patterns/mediator">Mediator (Refactoring.Guru)</seealso>
+public sealed class Answerer : IDisposable
+{
+    private readonly AnswerLine _line;
+    private readonly ChatRunner _runner;
+    private readonly GuideDoor? _door;
+    private readonly Action<string?> _asked;
+    private readonly Action<Block> _moved;
+    private readonly Action _changed;
+
+    /// <summary>Whether its widget has gone, so going twice does nothing.</summary>
+    private bool _gone;
+
+    /// <summary>Puts a new widget in line, hearing the door and the guide's runner for it.</summary>
+    internal Answerer(AnswerLine line, ChatRunner runner, GuideDoor? door, Action<string?> asked,
+        Action<Block> moved, Action changed)
+    {
+        _line = line;
+        _runner = runner;
+        _door = door;
+        _asked = asked;
+        _moved = moved;
+        _changed = changed;
+
+        // It joins before it hears who answers: a widget being built draws itself anyway, so a lone one draws as
+        // before.
+        _runner.ToolCalled += OnToolCalled;
+        if (_door is not null) _door.Asked += OnAsked;
+        _line.Join(this);
+        _line.Changed += _changed;
+    }
+
+    /// <summary>Whether its widget is the one that answers now.</summary>
+    public bool Answers => ReferenceEquals(_line.Answering, this);
+
+    /// <summary>Its widget takes the answering over.</summary>
+    public void Take() => _line.Take(this);
+
+    /// <summary>Its widget steps back, and the one that answered before it answers again.</summary>
+    public void LetGo() => _line.LetGo(this);
+
+    /// <summary>Its widget goes: it stops listening first, then leaves the line, so another widget answers.</summary>
+    public void Dispose()
+    {
+        if (_gone) return;
+
+        _gone = true;
+        _runner.ToolCalled -= OnToolCalled;
+        if (_door is not null) _door.Asked -= OnAsked;
+        _line.Changed -= _changed;
+        _line.Leave(this);
+    }
+
+    /// <summary>A button asked the guide: its widget takes it only while it answers.</summary>
+    private void OnAsked(string? question)
+    {
+        if (Answers) _asked(question);
+    }
+
+    /// <summary>The guide called a tool, a page move among them: its widget makes it only while it answers.</summary>
+    private void OnToolCalled(Block block)
+    {
+        if (Answers) _moved(block);
+    }
+}

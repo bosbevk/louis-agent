@@ -4,6 +4,7 @@ using LouisAgent.Web.Chats;
 using LouisAgent.Web.Controls.Site.Addresses;
 using LouisAgent.Web.Controls.Site.Slides;
 using LouisAgent.Web.Controls.Widget.Door;
+using LouisAgent.Web.Controls.Widget.Door.Answering;
 using LouisAgent.Web.Controls.Widget.Layouts;
 using LouisAgent.Web.Controls.Widget.Pieces;
 using LouisAgent.Web.Scripts;
@@ -160,7 +161,8 @@ public partial class ChatWidget : IAsyncDisposable
 
     /// <summary>
     /// The runner over the site's API, on a store of its own, opening every session as the identity; the kept one when
-    /// the site keeps its guide, with its panel as it was.
+    /// the site keeps its guide, with its panel as it was. It then joins the guide's widgets, and hears the door and
+    /// the guide's page moves through its place in line, only while it answers (F185.2).
     /// </summary>
     protected override void OnInitialized()
     {
@@ -168,10 +170,12 @@ public partial class ChatWidget : IAsyncDisposable
         Windows = Services.GetService<AgentWindows>();
         Runner = _kept.Runner ??= new ChatRunner(Api, new ChatStore(JS, Settings, ChatsKey), Text, OpenSessionAsync);
         Runner.Changed += OnRunnerChanged;
-        Runner.ToolCalled += OnToolCalled;
         Currency.Changed += Redraw;
-        if (Door is { } door) door.Asked += OnAsked;
+        _answerer = _kept.Join(Door, OnAsked, OnToolCalled, Redraw);
     }
+
+    /// <summary>This widget's place among the guide's widgets, which says whether it answers now.</summary>
+    private Answerer _answerer = default!;
 
     /// <summary>The way in from a button anywhere on the site (F118), when the site has one.</summary>
     private GuideDoor? Door => Services.GetService<GuideDoor>();
@@ -207,6 +211,7 @@ public partial class ChatWidget : IAsyncDisposable
     /// The guide takes the visitor to a place (F117, ADR 0107): on a ShowPage call the address is read into the page
     /// and the place on it; the browser goes to the page only when it is another one, and the module scrolls to the
     /// place, opens a card or turns a paged section, and lights it once the page has it. Any other tool is the chat's.
+    /// It comes only to the widget that answers, so the move is made once (F185.2).
     /// </summary>
     private void OnToolCalled(Block block)
     {
@@ -329,12 +334,14 @@ public partial class ChatWidget : IAsyncDisposable
         await Runner.ResumeAsync();
     }
 
+    /// <summary>
+    /// The widget goes: it leaves the guide's line, so another widget answers, and stops listening to everything.
+    /// </summary>
     public async ValueTask DisposeAsync()
     {
+        _answerer.Dispose();
         Runner.Changed -= OnRunnerChanged;
-        Runner.ToolCalled -= OnToolCalled;
         Currency.Changed -= Redraw;
-        if (Door is { } door) door.Asked -= OnAsked;
         if (_module is not null) await _module.DisposeAsync();
     }
 

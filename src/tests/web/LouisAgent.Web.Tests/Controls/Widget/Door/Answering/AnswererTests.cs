@@ -1,0 +1,217 @@
+using LouisAgent.Web.Api;
+using LouisAgent.Web.Chats;
+using LouisAgent.Web.Controls.Widget.Door;
+using LouisAgent.Web.Controls.Widget.Door.Answering;
+using LouisAgent.Web.Storage;
+using LouisAgent.Web.Text;
+
+namespace LouisAgent.Web.Tests.Controls.Widget.Door.Answering;
+
+/// <summary>
+/// F185.2, Louis's pick "A": the widgets of one guide each hold their own place in line, and only the one that
+/// answers hears the door's questions, so a question goes once however many widgets draw the guide.
+/// </summary>
+public class AnswererTests
+{
+    /// <summary>Stands in for one widget: what it heard from the door, and how often it was told to redraw.</summary>
+    private sealed class Widget
+    {
+        /// <summary>The questions the door handed this widget.</summary>
+        public List<string?> Heard { get; } = [];
+
+        /// <summary>How often it was told another widget answers now.</summary>
+        public int Redrawn { get; private set; }
+
+        /// <summary>Its place in line, from the kept guide.</summary>
+        public Answerer Place { get; private set; } = default!;
+
+        /// <summary>The widget comes to the guide, as a widget does when it is built.</summary>
+        public static Widget Joining(KeptGuide kept, GuideDoor door)
+        {
+            var widget = new Widget();
+            widget.Place = kept.Join(door, widget.Heard.Add, _ => { }, () => widget.Redrawn++);
+            return widget;
+        }
+    }
+
+    /// <summary>A browser for the runner's store, whose calls go nowhere.</summary>
+    private BunitContext _browser = default!;
+
+    /// <summary>A fresh browser for each test.</summary>
+    [SetUp]
+    public void StartBrowser()
+    {
+        _browser = new BunitContext();
+        _browser.JSInterop.Mode = JSRuntimeMode.Loose;
+    }
+
+    /// <summary>The browser goes with the test.</summary>
+    [TearDown]
+    public void StopBrowser() => _browser.Dispose();
+
+    /// <summary>A kept guide whose runner the first widget has built, as a widget does before it joins.</summary>
+    private KeptGuide Kept()
+    {
+        var settings = new ChatSettings();
+        var store = new ChatStore(_browser.JSInterop.JSRuntime, settings);
+        var runner = new ChatRunner(FixtureApi.Client(settings), store, new ChatText(), () => Task.FromResult("s"));
+        return new KeptGuide { Runner = runner };
+    }
+
+    /// <summary>The first widget answers, as a lone widget always has, and a door's question reaches only it.</summary>
+    [Test]
+    public void TwoWidgets_TheFirstAnswers_AndADoorsQuestionReachesOnlyIt()
+    {
+        var door = new GuideDoor();
+        var kept = Kept();
+        var site = Widget.Joining(kept, door);
+        var inPlace = Widget.Joining(kept, door);
+
+        door.Ask("Walk me through this site.");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(site.Place.Answers, Is.True);
+            Assert.That(inPlace.Place.Answers, Is.False);
+            Assert.That(site.Heard, Is.EqualTo(new[] { "Walk me through this site." }));
+            Assert.That(inPlace.Heard, Is.Empty);
+        });
+    }
+
+    /// <summary>A widget that takes over hears the door alone, and both widgets are told to draw again once.</summary>
+    [Test]
+    public void AWidgetTakesOver_ItAloneHearsTheDoor_AndBothAreToldOnce()
+    {
+        var door = new GuideDoor();
+        var kept = Kept();
+        var site = Widget.Joining(kept, door);
+        var inPlace = Widget.Joining(kept, door);
+
+        inPlace.Place.Take();
+        door.Open();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(inPlace.Heard, Is.EqualTo(new string?[] { null }));
+            Assert.That(site.Heard, Is.Empty);
+            Assert.That((site.Redrawn, inPlace.Redrawn), Is.EqualTo((1, 1)));
+        });
+    }
+
+    /// <summary>The widget that took over lets go, and the one that answered before it answers again.</summary>
+    [Test]
+    public void TheWidgetThatTookOverLetsGo_TheOneBeforeItAnswersAgain()
+    {
+        var door = new GuideDoor();
+        var kept = Kept();
+        var site = Widget.Joining(kept, door);
+        var inPlace = Widget.Joining(kept, door);
+        inPlace.Place.Take();
+
+        inPlace.Place.LetGo();
+        door.Ask("And the prices?");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(site.Place.Answers, Is.True);
+            Assert.That(site.Heard, Is.EqualTo(new[] { "And the prices?" }));
+            Assert.That(inPlace.Heard, Is.Empty);
+        });
+    }
+
+    /// <summary>
+    /// The answering widget goes: the other one answers, and the one gone hears nothing more, not the door and not
+    /// that another answers.
+    /// </summary>
+    [Test]
+    public void TheAnsweringWidgetGoes_TheOtherAnswers_AndTheOneGoneHearsNothing()
+    {
+        var door = new GuideDoor();
+        var kept = Kept();
+        var site = Widget.Joining(kept, door);
+        var inPlace = Widget.Joining(kept, door);
+
+        site.Place.Dispose();
+        inPlace.Place.Take();
+        inPlace.Place.LetGo();
+        door.Ask("Still there?");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(inPlace.Place.Answers, Is.True);
+            Assert.That(inPlace.Heard, Is.EqualTo(new[] { "Still there?" }));
+            Assert.That(site.Heard, Is.Empty);
+            Assert.That(site.Redrawn, Is.Zero, "a widget gone is told nothing");
+        });
+    }
+
+    /// <summary>
+    /// A page change: the site's widget of the next layout comes before the old one goes. The old one going leaves
+    /// the newer one answering, never the widget in place, and the newer one still hears the door.
+    /// </summary>
+    [Test]
+    public void AWidgetReplaced_TheNewerOneAnswers_AndTheOldOneGoingNeverLetsItGo()
+    {
+        var door = new GuideDoor();
+        var kept = Kept();
+        var before = Widget.Joining(kept, door);
+        var inPlace = Widget.Joining(kept, door);
+        var after = Widget.Joining(kept, door);
+
+        before.Place.Dispose();
+        before.Place.Dispose();
+        door.Ask("Where was I?");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(after.Place.Answers, Is.True);
+            Assert.That(after.Heard, Is.EqualTo(new[] { "Where was I?" }));
+            Assert.That(inPlace.Heard, Is.Empty);
+            Assert.That(before.Heard, Is.Empty);
+        });
+    }
+
+    /// <summary>
+    /// The widget in place answers when the site's widget is replaced: it keeps answering, and when it lets go the
+    /// newer site widget answers.
+    /// </summary>
+    [Test]
+    public void AWidgetReplacedWhileAnotherAnswers_ThatOneKeepsAnswering_ThenHandsToTheNewer()
+    {
+        var door = new GuideDoor();
+        var kept = Kept();
+        var before = Widget.Joining(kept, door);
+        var inPlace = Widget.Joining(kept, door);
+        inPlace.Place.Take();
+        var after = Widget.Joining(kept, door);
+
+        before.Place.Dispose();
+        bool stillInPlace = inPlace.Place.Answers;
+        inPlace.Place.LetGo();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(stillInPlace, Is.True);
+            Assert.That(after.Place.Answers, Is.True);
+        });
+    }
+
+    /// <summary>A widget that waits lets go or goes, and the one answering is not disturbed.</summary>
+    [Test]
+    public void AWaitingWidgetLetsGo_TheOneAnsweringIsNotDisturbed()
+    {
+        var door = new GuideDoor();
+        var kept = Kept();
+        var site = Widget.Joining(kept, door);
+        var inPlace = Widget.Joining(kept, door);
+
+        inPlace.Place.LetGo();
+        inPlace.Place.Dispose();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(site.Place.Answers, Is.True);
+            Assert.That(site.Redrawn, Is.Zero);
+        });
+    }
+}
