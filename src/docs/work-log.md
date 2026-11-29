@@ -13,7 +13,7 @@
 | Kind | Done | Open in the TODO |
 |---|---|---|
 | Features (`F`) | 177 | 79 |
-| Fixes (`FX`) | 264 | 4 |
+| Fixes (`FX`) | 266 | 4 |
 | Cleanups (`CL`) | 49 | 25 |
 
 A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per item.
@@ -313,10 +313,12 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (264 done)
+## Fixes (266 done)
 
 | Id | When | What |
 |---|---|---|
+| FX277 | 2026-11-29 | A visitor's child chat takes its parent's key, so after a restart from another address both still count for the same visitor |
+| FX276 | 2026-11-29 | A visitor's chat stored before keys were kept drops its old day tag, counting toward the visitors but toward no one visitor |
 | FX275 | 2026-11-29 | A host with no usage ledger says on its budgets page, and once in its log, that its budgets stop nothing |
 | FX274 | 2026-11-29 | A visitor's day tag is worked out each turn, so a chat open across midnight counts toward the new day in the budgets and on the ledger alike |
 | FX273 | 2026-11-29 | An ask is answered once and a grant given once, each a single conditional update in the store, so two admins or two taps at once can't both win |
