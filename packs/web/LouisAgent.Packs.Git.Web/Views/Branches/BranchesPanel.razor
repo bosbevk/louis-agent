@@ -2,7 +2,7 @@
    with the framework's controls (ADR 0125). *@
 @inject GitHistory History
 
-<SidePane Title="@CurrentTitle" Hint="Checked-out branch: merges go into it" RefreshTitle="Refresh"
+<SidePane Title="@CurrentTitle" Hint="The checked-out branch. Merges go into it" RefreshTitle="Refresh"
           Busy="History.Busy" OnRefresh="History.RefreshAsync">
     @if (History.Error is not null)
     {

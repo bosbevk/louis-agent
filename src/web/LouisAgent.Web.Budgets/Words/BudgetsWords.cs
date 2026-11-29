@@ -44,7 +44,7 @@ public static class BudgetsWords
         BudgetsPart.Cancel => "Cancel",
         BudgetsPart.NotANumber => "The limit and each warning are numbers.",
         BudgetsPart.CardNone => "No budgets yet.",
-        BudgetsPart.CardNotRead => "Not read: the admin key, or the API.",
+        BudgetsPart.CardNotRead => "Not read. Check the admin key, or the API.",
         _ => throw new ArgumentOutOfRangeException(nameof(part), part, null)
     });
 

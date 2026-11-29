@@ -1298,6 +1298,19 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX265 · A rule about words needs a test that reads the words
+
+"Not read: the admin key, or the API." stood on five admin cards, and four admin pages and a pack's panel opened
+with a colon in their first line, though page words take no colon and no semicolon: two clauses are two
+sentences. The rule was held only by three page tests of the site, each looking for a semicolon in its own page,
+so every other page was held by whoever remembered. One had been copied four times with its colon. Each was
+reworded as two sentences, and a test now reads the fixed words any markup hands a control, a `Text`, a `Lead`, a
+`Title`, a `Label`, a `Hint` or a `Summary`, across the framework, the sites, the packs and the demos, and
+refuses either mark. The budgets' own words, which live in a dictionary, got the same check there. It does not
+reach words worked out in code elsewhere, which is said in the test. The lesson is that a rule held in a few
+places is a rule for those places. Skill 18 (testing and shipping: a rule of the whole repo gets a test that reads
+the whole repo).
+
 ## FX264 · A box and its drawing must be one shape
 
 On the glass theme a field in use showed four small corners sticking out past its round ends. Glass draws a field

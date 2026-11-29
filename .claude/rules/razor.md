@@ -58,8 +58,8 @@ A change travels through a scoped state's `Changed` event.
 - **No semicolon and no colon in the words a visitor reads** (Louis, 2026-11-08, of a semicolon in the site's
   text: "we should never do this"; 2026-11-16: "never type paragraphs with :"): a page's words, a component's, a
   product's texts. Two clauses become two sentences. The site's page tests refuse a semicolon in a page's markup
-  (`DemosPageTests`, `TriagePageTests`, `CodingAgentPageTests`), and the guide's voice tells the model the same for
-  its answers.
+  (`DemosPageTests`, `TriagePageTests`, `CodingAgentPageTests`), `PageWordsHoldNoColonTests` refuses either in the
+  fixed words any markup hands a control, and the guide's voice tells the model the same for its answers.
 - **A site's own words don't name Louis** (2026-11-16, of "Louis builds them on this framework": "rewrite that
   without my name in it"): the agent and the business speak, not a person; the CV and the guide, who is Louis's
   AI, are his own.
