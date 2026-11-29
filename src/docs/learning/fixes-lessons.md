@@ -1298,6 +1298,44 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX271 · A figure says how long it has been counting
+
+The budgets page shows two kinds of figure side by side: the spending, read back from the ledger so a restart loses
+none of it, and each budget's warnings and stops today, counted in the host's memory as the check answers. A restart
+starts the second kind again, and the page gave no sign of it, so after a deploy at noon "warned 0" read as a quiet
+morning. The counts stay in memory, by Louis's pick, since they are operational figures and not a record; the column
+now says since when they were kept, "Today, since 09:12 UTC", on the day the host started. Skill 17 (observability:
+a figure says what it covers).
+
+## FX270 · A number is shown with what it means
+
+The budgets page already showed how many requests this month had no price. What it didn't say was that the budgets
+leave those out, since the running total adds nothing for a request it can't price, so a budget could read healthy
+while part of the use went uncounted. The number was true and the page still misled, because a reader takes a
+figure beside the budgets to be counted in them. One line under the figures, shown only when the count isn't 0, says
+what it means. Louis picked that over a strict setting that stops unpriced models outright, which stays possible
+later. Skill 13 (cost and token economics: unknown is said as unknown, and so is what it leaves out).
+
+## FX269 · A guarantee kept by chance is held by a test
+
+The budgets' running total is exact because each site runs one copy, and the only thing that made it so was
+`maxReplicas: 1` in two app files, set months before for cost, not for budgets. Nothing would have stopped someone
+raising it for a busy day, and two copies would each have counted and approved on their own. The fix is small: a
+line beside the setting that says why it is one, the budgets doc saying it plainly, and a test that fails if the
+line or the one goes, so the next person to touch it meets the reason first. The real cure, a total every copy
+shares, is planned as F184. Skill 18 (testing and shipping: a rule the code rests on is held where it is set).
+
+## FX268 · A check and the spending it guards are two moments, not one
+
+F7.2's docs promised a budget would overshoot by one request's cost at most. That was true of a chat asking one thing
+at a time, and of nothing else. The check reads what has been spent, and a request's cost is added only when its
+answer ends, so between the two moments any number of other requests can pass the same check: several visitors under
+one day's budget, or a turn whose tool calls run in parallel. A review of the pull request saw it, by asking what
+happens when two requests check at once. Louis picked saying so plainly, a best-effort limit like a provider's own,
+over reserving an estimate before each request now, which is how a hard limit is built, and that is planned as F183.
+The lesson is about any guard of the form "look, then act": its promise holds only for one actor at a time, unless the
+look and the act are one step. Skill 13 (cost and token economics: a limit says what it guarantees).
+
 ## FX267 · Who knows that nothing happened must be the one to say so
 
 The admin's home said "0 talks today, unknown cost", the mistake FX261 had fixed for the Budgets page alone. The

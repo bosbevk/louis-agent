@@ -13,7 +13,10 @@ namespace LouisAgent.Core.Usage.Budgets;
 /// Decorator, on Microsoft.Extensions.AI's own <see cref="DelegatingChatClient"/>, the shape its docs give for a client
 /// that adds behaviour around another, as F8's <c>RetryingChatClient</c> is. It reads its check from the turn's
 /// <see cref="UsageScope"/> (Louis's pick, F7.2), and sits inside the tool loop, so each round is checked before it is
-/// sent and a budget may overshoot by one request's cost at most.
+/// sent. A budget is a best-effort limit (Louis's pick, FX268): the check reads what has been spent, and a request's
+/// cost is counted only when it ends, so requests in flight together, several chats under a shared budget or a turn's
+/// parallel tool calls, each pass it, and a budget may overshoot by what they cost together. A hard limit would
+/// reserve each request's estimated cost before sending; that is planned, not built.
 /// </remarks>
 /// <param name="inner">The next client in the pipeline, toward the model.</param>
 /// <seealso href="https://learn.microsoft.com/dotnet/api/microsoft.extensions.ai.delegatingchatclient">Microsoft: DelegatingChatClient</seealso>

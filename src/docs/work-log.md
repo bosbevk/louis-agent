@@ -12,13 +12,13 @@
 
 | Kind | Done | Open in the TODO |
 |---|---|---|
-| Features (`F`) | 175 | 76 |
-| Fixes (`FX`) | 256 | 4 |
+| Features (`F`) | 175 | 78 |
+| Fixes (`FX`) | 260 | 4 |
 | Cleanups (`CL`) | 49 | 25 |
 
 A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per item.
 
-## Open (104 in the TODO)
+## Open (106 in the TODO)
 
 | Id | What | Phase |
 |---|---|---|
@@ -26,6 +26,8 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | F43 | Accounts, tenants and durable sessions; its first child, durable sessions, after F171.1 and before F157 | Now, F43.1 done; accounts and tenants not yet planned |
 | F180 | A second model takes over when the first keeps failing | Later |
 | F181 | A usage unit of the site's own, its name and rate, the margin in it | Later, after F7 |
+| F183 | A hard budget limit: each request reserves its estimated cost before it is sent | Later, after F7 |
+| F184 | Budgets across copies of a site: one running total every copy reads | Later, before a site scales out |
 | F7 | Cost you can see and stop: budgets set on an admin page; F7.1 the page done, F7.2 warn and stop done, F7.3 ask | Now, F7.3 next |
 | F140 | A host names its parts with one builder: `AddLouisAgent(catalog, agent => …)` and `UseLouisAgent()`, the middleware in its safe order; a child makes an agent one package added with one Add method; its own plan | Now, after F7 |
 | F41 | Drafts and approvals | Now, after F140 |
@@ -308,10 +310,14 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (256 done)
+## Fixes (260 done)
 
 | Id | When | What |
 |---|---|---|
+| FX271 | 2026-11-29 | The budgets page's "Today" column says "since 09:12 UTC" on the day the host started, since its counts live in memory and start again on a restart |
+| FX270 | 2026-11-29 | The budgets page says, under its figures, that the budgets leave out the requests no one could price, so a budget can read low |
+| FX269 | 2026-11-29 | The budgets hold while a site runs one copy, said beside `maxReplicas: 1` in both app files and in the budgets doc, and held by a test; a shared total is planned as F184 |
+| FX268 | 2026-11-29 | A budget is said to be best effort: requests in flight together each pass the check, so it can overshoot by what they cost together; a hard limit is planned as F183 |
 | FX267 | 2026-11-29 | The admin's Overview says a period with no talks cost 0, not unknown, and still says unknown for talks the ledger holds nothing of; the engine's total stays as it is |
 | FX259 | 2026-11-29 | An eval run reads why its work ended from its two signals, not from the kind of error: a call that dies of the host's shutdown leaves the run as it was, and one that dies of a person's stop is kept as stopped; the test that failed once in the checks can't race any more |
 | FX266 | 2026-11-29 | The admin's home no longer asks for a key that is saved: the browser's store hands one read of the saved keys to everyone who asks while it is going, and says loaded only once it is through |

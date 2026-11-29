@@ -31,6 +31,10 @@ public partial class BudgetRows
     [Parameter]
     public IReadOnlyList<BudgetToday> Today { get; set; } = [];
 
+    /// <summary>Since when the day's counts were kept, when the host started today; none for the whole day.</summary>
+    [Parameter]
+    public DateTimeOffset? TodaySince { get; set; }
+
     /// <summary>The currency the admin shows costs in; none shows them as charged.</summary>
     [Parameter]
     public CurrencyChoice? Choice { get; set; }
@@ -46,7 +50,22 @@ public partial class BudgetRows
     private static string ColumnUsed => BudgetsWords.Words[BudgetsPart.ColumnUsed];
     private static string ColumnWarns => BudgetsWords.Words[BudgetsPart.ColumnWarns];
     private static string ColumnThen => BudgetsWords.Words[BudgetsPart.ColumnThen];
-    private static string ColumnToday => BudgetsWords.Words[BudgetsPart.Today];
+
+    /// <summary>
+    /// The day's column, with since when its counts were kept when the host started today (FX271): the counts live in
+    /// memory, so a restart starts them again.
+    /// </summary>
+    private string ColumnToday
+    {
+        get
+        {
+            string today = BudgetsWords.Words[BudgetsPart.Today];
+            if (TodaySince is not { } since) return today;
+
+            string time = since.UtcDateTime.ToString("HH:mm", CultureInfo.InvariantCulture);
+            return $"{today}, {BudgetsWords.Words[BudgetsPart.Since]} {time} UTC";
+        }
+    }
     private static string Edit => BudgetsWords.Words[BudgetsPart.Edit];
     private static string Remove => BudgetsWords.Words[BudgetsPart.Remove];
 

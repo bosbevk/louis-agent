@@ -34,7 +34,7 @@ namespace LouisAgent.Api.Budgets.Check;
 internal sealed class BudgetCheck(IBudgetStore store, SpendTally? spending, TimeProvider clock) : IBudgetCheck
 {
     private readonly WarningsGiven _given = new();
-    private readonly BudgetsToday _today = new();
+    private readonly BudgetsToday _today = new(clock.GetUtcNow());
     private IReadOnlyList<Budget>? _budgets;
 
     /// <summary>The budgets it obeys now, by id; none until it has first read them.</summary>
@@ -65,6 +65,12 @@ internal sealed class BudgetCheck(IBudgetStore store, SpendTally? spending, Time
         if (stop is not null) _today.Stopped(stop.BudgetId, today);
         return new BudgetVerdict(stop, warnings);
     }
+
+    /// <summary>
+    /// Since when today's counts were kept: the host's start, on the day it started; none when they cover the whole
+    /// day.
+    /// </summary>
+    public DateTimeOffset? TodaySince() => _today.Since(DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime));
 
     /// <summary>Each budget that warned or stopped today, with how often, for the admin's page.</summary>
     public IReadOnlyList<BudgetToday> Today() => _today.Of(DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime));

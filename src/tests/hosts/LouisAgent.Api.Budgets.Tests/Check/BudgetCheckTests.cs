@@ -256,6 +256,27 @@ public class BudgetCheckTests
         });
     }
 
+    /// <summary>
+    /// The day's counts say since when they were kept (FX271): from when the host started, on the day it started, and
+    /// the whole day after that, since they live in memory and start again on a restart.
+    /// </summary>
+    [Test]
+    public void TheDaysCounts_SaySinceWhen()
+    {
+        var clock = new FixedClock(Now);
+        var check = new BudgetCheck(new InMemoryBudgetStore(), null, clock);
+
+        var startDay = check.TodaySince();
+        clock.Now = Now.AddDays(1);
+        var nextDay = check.TodaySince();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(startDay, Is.EqualTo(Now));
+            Assert.That(nextDay, Is.Null, "the whole day");
+        });
+    }
+
     /// <summary>A host that keeps no ledger has nothing to add up, so nothing is stopped.</summary>
     [Test]
     public async Task WithNoLedger_NothingIsStopped()

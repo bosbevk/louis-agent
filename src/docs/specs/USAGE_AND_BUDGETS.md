@@ -221,8 +221,11 @@ one that covers the request is read, and the first at its limit, by id, stops it
 
 What was built differs from the first draft of this section. Budgets aren't a `config/budgets.json` file, and a limit
 is in money only: there's no token limit and no narrowing by host, model or service. A budget is checked against
-what has been spent so far, not against the next request's estimated cost, so a request may overshoot its limit by
-its own cost, as a provider's own spend limits do. `warn` at the limit says so and carries on; `stop` sends nothing
+what has been spent so far, not against the next request's estimated cost, and a request's cost is counted only when
+it ends. So a budget is a best-effort limit, as a provider's own spend limits are: every request in flight together,
+several chats under a shared budget or a turn's parallel tool calls, passes the check, and the overshoot can be what
+they all cost. A hard limit, reserving each request's estimated cost before it is sent and settling after, is planned
+(F183). `warn` at the limit says so and carries on; `stop` sends nothing
 more; `ask` stops too, until asking the person to go on is built (F7.3).
 
 A request that's already been sent is never cut off mid-answer.

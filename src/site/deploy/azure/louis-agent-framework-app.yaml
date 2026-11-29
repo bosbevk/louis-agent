@@ -126,6 +126,8 @@ properties:
     scale:
       # Nothing runs while nobody is on it, as louis-agent.dev: the first visitor waits for a cold start of some seconds.
       minReplicas: 0
+      # One copy only: the budgets' running total is kept in this process's memory, so a second copy would count and
+      # approve on its own (FX269). Raise it only after F184 shares the total between copies.
       maxReplicas: 1
     volumes:
       - name: louis-agent-vol

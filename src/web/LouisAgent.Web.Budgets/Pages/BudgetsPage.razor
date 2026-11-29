@@ -29,6 +29,6 @@ else if (_budgets is { } budgets)
         <BudgetForm @key="Id" Draft="draft" Kept="@IsKept" Refused="@_refused" OnSave="SaveAsync"/>
     }
 
-    <BudgetRows Budgets="budgets.Budgets" Use="budgets.Use" Today="budgets.Today" Choice="Currency.Current"
-                OnRemove="RemoveAsync"/>
+    <BudgetRows Budgets="budgets.Budgets" Use="budgets.Use" Today="budgets.Today" TodaySince="budgets.TodaySince"
+                Choice="Currency.Current" OnRemove="RemoveAsync"/>
 }

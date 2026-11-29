@@ -29,6 +29,22 @@ public class DeployFilesTests
     public void TheScript_KnowsBothApps(string text) => Assert.That(Script, Does.Contain(text));
 
     /// <summary>
+    /// Each site runs as one copy (FX269): the budgets' running total lives in one process's memory, so a second copy
+    /// would count and approve on its own. The line beside it says why, and that a shared total (F184) comes first.
+    /// </summary>
+    [TestCase("src/site/deploy/azure/louis-agent-app.yaml")]
+    [TestCase("src/site/deploy/azure/louis-agent-framework-app.yaml")]
+    public void EachSite_RunsOneCopy_ForTheBudgets(string app)
+    {
+        var lines = File.ReadAllLines(Path.Combine(TestPaths.RepoRoot, app));
+
+        int oneCopy = Array.FindIndex(lines, line => line.Trim() == "maxReplicas: 1");
+
+        Assert.That(oneCopy, Is.GreaterThan(1), "one copy");
+        Assert.That($"{lines[oneCopy - 2]} {lines[oneCopy - 1]}", Does.Contain("budgets").And.Contain("F184"));
+    }
+
+    /// <summary>
     /// update writes the filled yaml with no byte-order mark (FX224): Windows PowerShell 5.1's Set-Content -Encoding
     /// utf8 always writes one, and with it in front az's yaml reader takes the first comment for a key and refuses
     /// the file. PowerShell 7, on the release runner, writes none, so only a run on Windows showed it.
