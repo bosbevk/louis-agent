@@ -58,5 +58,10 @@ not a new design.
 
 ## Approved during the build
 
+**2026-11-29, FX268: a budget is best effort.** The context above says a request may overshoot by its own cost. A
+review of F7.2's pull request showed that holds one request at a time only: requests in flight together each pass the
+check before their cost is counted. Louis picked "best effort, said" over a hard limit now (reserving an estimate per
+request) and over serializing the requests under each budget; the hard limit is F183.
+
 ---
 [Docs index](../README.md) · [Plans](README.md)

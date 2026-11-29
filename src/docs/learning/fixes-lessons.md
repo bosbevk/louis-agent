@@ -1298,6 +1298,17 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX268 · A check and the spending it guards are two moments, not one
+
+F7.2's docs promised a budget would overshoot by one request's cost at most. That was true of a chat asking one thing
+at a time, and of nothing else. The check reads what has been spent, and a request's cost is added only when its
+answer ends, so between the two moments any number of other requests can pass the same check: several visitors under
+one day's budget, or a turn whose tool calls run in parallel. A review of the pull request saw it, by asking what
+happens when two requests check at once. Louis picked saying so plainly, a best-effort limit like a provider's own,
+over reserving an estimate before each request now, which is how a hard limit is built, and that is planned as F183.
+The lesson is about any guard of the form "look, then act": its promise holds only for one actor at a time, unless the
+look and the act are one step. Skill 13 (cost and token economics: a limit says what it guarantees).
+
 ## FX267 · Who knows that nothing happened must be the one to say so
 
 The admin's home said "0 talks today, unknown cost", the mistake FX261 had fixed for the Budgets page alone. The

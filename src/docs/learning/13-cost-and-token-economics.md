@@ -283,7 +283,10 @@ delegation, so the subagent's own row counts toward its own chat only. That rule
 `IsRolledUpByItsParent`, because the budgets page had the same double count and needed the same answer.
 
 The check is a budget's simplest possible reading: what has been spent so far against the limit, not an estimate of
-the next request, so a budget may overshoot by one request's cost, as a provider's own spend limits do. Warnings are
+the next request, so a budget is a best-effort limit, as a provider's own spend limits are. As first written, this
+said a budget overshoots by one request's cost at most; a review of the pull request showed that holds only one
+request at a time, since requests in flight together, several chats under one budget or parallel tool calls, each
+pass the check before any of their costs is counted, so the overshoot can be what they all cost (FX268). Warnings are
 given once per threshold, and only a visitor's own budgets, a chat's or their day's, reach their chat; everyone's month
 warns the admin in the log and on the budgets page, which now says what each budget did today. An `ask` budget stops
 like `stop` until F7.3 builds the offer to go on, so nothing is spent past a limit an admin set.

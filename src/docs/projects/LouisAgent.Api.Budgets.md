@@ -241,6 +241,12 @@ the budgets' page (`LouisAgent.Web.Budgets`). A chat's turn asks the check befor
 limit ends the turn with `budget_error`, and a warning that is the visitor's own reaches their chat as
 `budget_warning`, which the framework's chat draws as a notice in the answer. An eval run asks the same check for
 its agent's turns and its judge's requests, and stops at a budget, naming it.
+
+A budget is a best-effort limit. The check reads what has been spent, and a request's cost is counted only when it
+ends, so requests in flight together, several chats under one day's or month's budget, or a turn's parallel tool
+calls, each pass it, and a budget can end above its limit by what they cost together. A hard limit, which reserves
+each request's estimated cost before it is sent and settles it after, is planned (F183).
+
 The project is not a
 package ([ADR 0130](../adr/0130-the-framework-is-published-as-packages-one-tag-each.md)).
 
