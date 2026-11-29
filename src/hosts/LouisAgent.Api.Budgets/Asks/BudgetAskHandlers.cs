@@ -71,7 +71,8 @@ internal sealed class BudgetAskHandlers(
 
     /// <summary>
     /// Where the chat stands: the owner's own at an ask budget may go on; a visitor's stopped one waits, or was
-    /// refused; a visitor's the owner approved may go on; any other has nothing to ask.
+    /// refused, or was approved and may go on, even while still over its new limit, since the next turn then asks the
+    /// owner again; a visitor's the owner approved may go on; any other has nothing to ask.
     /// </summary>
     private async Task<BudgetAskState> StateOfAsync(ChatFacts chat, CancellationToken cancellationToken)
     {
@@ -81,6 +82,7 @@ internal sealed class BudgetAskHandlers(
             return (await asks.FindAsync(chat.Session, stopping.Id, cancellationToken))?.Answer switch
             {
                 BudgetAskAnswer.Refused => BudgetAskState.Refused,
+                BudgetAskAnswer.Approved => BudgetAskState.GoOn,
                 _ => BudgetAskState.Waiting
             };
 

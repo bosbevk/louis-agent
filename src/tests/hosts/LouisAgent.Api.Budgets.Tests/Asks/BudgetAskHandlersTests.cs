@@ -126,6 +126,27 @@ public class BudgetAskHandlersTests
         });
     }
 
+    /// <summary>
+    /// A visitor the owner approved may go on even while the chat is still over its new limit, as when it had spent
+    /// more than the budget before the budget was set: the next turn then asks the owner again.
+    /// </summary>
+    [Test]
+    public async Task AVisitorApproved_ButStillOverItsNewLimit_MayGoOn()
+    {
+        var asks = new InMemoryBudgetAskStore();
+        await asks.SaveAsync(new BudgetAsk("s1", "chat-cap", BudgetAskAnswer.Approved, 1, Now));
+        var handlers = await HandlersAsync(asks, VisitorsChat, 0.50m);
+
+        var state = await StateAsync(handlers);
+        var goes = await GoOnAsync(handlers);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(state, Is.EqualTo(BudgetAskState.GoOn));
+            Assert.That(goes, Is.TypeOf<NoContent>());
+        });
+    }
+
     /// <summary>A chat under every limit has nothing to ask, and nothing to go on from.</summary>
     [Test]
     public async Task AChatUnderItsLimit_HasNothingToGoOnFrom()
