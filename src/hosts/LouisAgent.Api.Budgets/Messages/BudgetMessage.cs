@@ -36,5 +36,9 @@ public enum BudgetMessage
     [Description("A budget for each visitor needs {Setting}, the key a visitor's day tag is made with, and this " +
                  "host has none.")]
     [Holes(typeof(NoVisitorSaltHoles))]
-    NoVisitorSalt
+    NoVisitorSalt,
+
+    [Description("The ask '{Id}' is stored with '{Wire}', which no ask's answer is called.")]
+    [Holes(typeof(UnknownStoredAnswerHoles))]
+    UnknownStoredAnswer
 }

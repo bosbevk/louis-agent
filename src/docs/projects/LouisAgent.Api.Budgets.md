@@ -168,6 +168,22 @@ kept in memory, after a restart. They are operational figures, not a record. So 
 were kept, `TodaySince`: the host's start, on the day it started, and nothing on later days, when they cover the
 whole day.
 
+### 9. Asks, kept
+
+A budget whose action is ask lets a chat go on past its limit when the person who pays says so. Each chat's ask on
+such a budget is a small record, `BudgetAsk`: the chat, the budget, where it stands (waiting, approved or refused),
+how many times the chat was given one more of the budget's limit, and when it last asked. There is one per chat and
+budget.
+
+Asks are kept through one seam, `IBudgetAskStore`, the budget store's shape again: a store in memory for tests and a
+host with no database, and one in MongoDB, a `budget_asks` collection in the chats' database beside the budgets, so a
+restart loses no ask and no grant. They are kept by chat beside the budgets rather than inside the chat's own
+record, because the owner's list gathers asks from every chat and the session store loads one chat by its id. A
+store finds an ask by its chat and budget, keeps one by that pair (a second save takes the first one's place),
+lists only the waiting ones, the oldest first, and forgets one once its chat is gone. In MongoDB the pair is the
+document's id, `{session}/{budget}`, and the answer is kept by its wire name; an answer nobody knows fails loud with
+the ask's id and the word.
+
 ## Structure
 
 ```
@@ -175,6 +191,12 @@ src/hosts/LouisAgent.Api.Budgets/
 ├── BudgetsStartup.cs             # AddLouisAgentBudgets, MapLouisAgentBudgets: the store and check, the routes mapped
 ├── BudgetHandlers.cs             # the list, a put's refusals first, a delete; the check told after a change
 ├── BudgetUse.cs                  # what was spent today and this month, from the ledger's records
+├── Asks/
+│   ├── IBudgetAskStore.cs        # the seam: find by chat and budget, save, the waiting ones, delete
+│   ├── InMemoryBudgetAskStore.cs # asks in this process's memory
+│   └── Mongo/
+│       ├── MongoBudgetAskStore.cs  # asks in MongoDB's `budget_asks` collection
+│       └── BudgetAskDocument.cs    # an ask as the collection keeps it
 ├── Check/
 │   ├── BudgetCheck.cs            # the engine's question before each request, answered from the budgets
 │   ├── BudgetTotal.cs            # which total a budget reads for a turn, and when it opens again
@@ -187,7 +209,7 @@ src/hosts/LouisAgent.Api.Budgets/
 │       ├── MongoBudgetStore.cs   # budgets in MongoDB's `budgets` collection
 │       └── BudgetDocument.cs     # a budget as the collection keeps it
 └── Messages/                     # BudgetMessage and its Holes/
-src/tests/hosts/LouisAgent.Api.Budgets.Testing/           # BudgetStoreContract: what every store keeps
+src/tests/hosts/LouisAgent.Api.Budgets.Testing/           # BudgetStoreContract, BudgetAskStoreContract: what every store keeps
 src/tests/hosts/LouisAgent.Api.Budgets.Tests/             # the contract on memory, the document's round trip, the check
 src/tests/hosts/LouisAgent.Api.Budgets.IntegrationTests/  # the contract on a real MongoDB
 ```
@@ -206,6 +228,9 @@ src/tests/hosts/LouisAgent.Api.Budgets.IntegrationTests/  # the contract on a re
 | `BudgetTotal` | Which running total a budget reads for a turn, and when a day's or a month's opens again |
 | `WarningsGiven` | The warnings given, each threshold once per budget and total, forgotten when the month turns |
 | `BudgetsToday` | Each budget's warnings and stopped requests today, started again when the day turns |
+| `IBudgetAskStore` | Where a host keeps the chats' asks: find by chat and budget, save, the waiting ones, delete |
+| `InMemoryBudgetAskStore`, `MongoBudgetAskStore` | The asks in memory, or in MongoDB's `budget_asks` |
+| `BudgetAskDocument` | An ask as MongoDB keeps it, under its chat and budget, its answer by name |
 
 ## Tests
 
@@ -217,7 +242,10 @@ calls it. `InMemoryBudgetStoreTests` runs it on the in-memory store, each check 
 `MongoBudgetStoreTests`, in `LouisAgent.Api.Budgets.IntegrationTests`, runs it on a real MongoDB, a database of its
 own per test, dropped after it; it runs where `SESSIONS_MONGO_TEST_URL` names one, the setting the session store's
 tests read, and skips itself elsewhere. `BudgetDocumentTests` holds a document's wire names, its round trip, and a
-stored choice nobody knows failing loud. `BudgetUseTests` hands `BudgetUse` a ledger across two days, two months and
+stored choice nobody knows failing loud. The asks have the same three: `BudgetAskStoreContract` (found by chat and
+budget, the same pair changed, only the waiting listed, the oldest first, a delete), run in memory by
+`InMemoryBudgetAskStoreTests` and on MongoDB by `MongoBudgetAskStoreTests`, and `BudgetAskDocumentTests` for the
+document's id, its round trip and an unknown answer failing loud. `BudgetUseTests` hands `BudgetUse` a ledger across two days, two months and
 two visitors, with one request unpriced: the day and the month by everyone and by the visitors, the busiest visitor's
 day, the unpriced request counted apart, a ledger with nothing priced reading as unknown, never as nothing, and a day
 with no requests reading as nothing, never as unknown.
