@@ -1,4 +1,5 @@
 using LouisAgent.Core.Logging;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
@@ -24,6 +25,16 @@ public static class LouisAgentStartup
     {
         var agent = new LouisAgentBuilder();
         build(agent);
+
+        // The catalogue is built now, so one that breaks a rule stops the program before anything runs.
+        var catalog = agent.BuildCatalog();
+        var services = agent.BuildServices();
+        builder.Services.AddSingleton(catalog);
+        builder.Services.AddSingleton(services);
+
+        // The context is built the first time it is asked for, so a host that never wants a model, as the MCP server's
+        // tool host, asks only for the catalogue and the services.
+        builder.Services.AddSingleton(_ => AgentHost.Build(catalog, services));
 
         // The host's own console logger writes to stdout, the ACP and MCP servers' protocol, so the host logs through
         // core's logger instead, which writes to stderr (ADR 0009).
