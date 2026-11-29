@@ -17,8 +17,10 @@ namespace LouisAgent.Core.Hosting.Builder;
 /// Louis's pick C2 of #604's review, over only rewording the docs and over moving MCP's server onto the same host now;
 /// and his pick for FX278, cancel, join, then a bounded grace, over never disposing early (a SIGTERM could then hang
 /// until SIGKILL) and over documenting the race: "graceful shutdown gets an opportunity to finish; it does not get
-/// unlimited time". The cancellation is cooperative. A console read can't be interrupted by a token, so a run blocked
-/// on one is left behind once the grace is up, said in the log, while the process goes on to end.
+/// unlimited time". The run is handed <c>ApplicationStopping</c> itself, not a linked token: a linked one would only
+/// wrap that one source, so nothing would be gained (his pick C2 of #605's review). The cancellation is cooperative.
+/// A console read can't be interrupted by a token, so a run blocked on one is left behind once the grace is up, said
+/// in the log, while the process goes on to end.
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0137-a-host-composes-through-one-builder.md">ADR 0137: a host composes through one builder</seealso>
 public static class AgentHostRun
@@ -54,7 +56,7 @@ public static class AgentHostRun
             await Task.WhenAny(running, Task.Delay(Timeout.Infinite, stopping));
 
             // Asked to stop while the run goes on: it has been cancelled, and gets its grace to unwind.
-            if (!running.IsCompleted && await Task.WhenAny(running, Task.Delay(grace)) != running)
+            if (!running.IsCompleted && !await EndsWithinAsync(running, grace))
             {
                 var abandoned = new RunAbandonedHoles(grace.TotalSeconds);
                 Log.Log(LogLevel.Warning, BuilderLogMessage.RunAbandoned, abandoned);
@@ -62,7 +64,7 @@ public static class AgentHostRun
                 return;
             }
 
-            await EndOfAsync(running, stopping);
+            await JoinAsync(running, stopping);
         }
         finally
         {
@@ -79,9 +81,22 @@ public static class AgentHostRun
     }
 
     /// <summary>
+    /// Waits at most the grace for the run to end. The grace's timer is cancelled as soon as the run ends, so none is
+    /// left running, and the run's own failure is left for <see cref="JoinAsync"/> to see.
+    /// </summary>
+    private static async Task<bool> EndsWithinAsync(Task running, TimeSpan grace)
+    {
+        using var timer = new CancellationTokenSource();
+        var graceOver = Task.Delay(grace, timer.Token);
+        bool ended = await Task.WhenAny(running, graceOver) == running;
+        await timer.CancelAsync();
+        return ended;
+    }
+
+    /// <summary>
     /// Awaits a finished run: its failure reaches the caller, but a cancellation the stop asked for is a normal end.
     /// </summary>
-    private static async Task EndOfAsync(Task running, CancellationToken stopping)
+    private static async Task JoinAsync(Task running, CancellationToken stopping)
     {
         try
         {

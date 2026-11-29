@@ -52,6 +52,12 @@ the end. Blank lines you type are ignored.
 `exit`, or reaching the end of the input, quits too. A reply that fails shows its error, and the chat carries on. A
 single prompt that fails prints its error and exits with code 1, so a script can tell.
 
+The host can be asked to stop too, by SIGTERM, as `docker stop` sends it. Then the chat is told through a
+cancellation token: a reply in progress stops and shows `[stopped]`, and the loop ends before its next prompt. A
+single prompt the stop cancels shows `[stopped]` and ends normally, never on the failing path, so the host still stops
+and is disposed. A chat already waiting at its prompt can't be interrupted, since a console read doesn't take a
+token, so the host gives it core's grace period and then ends without it.
+
 ### 4. Commands that never reach the model
 
 `/skills`, `/approve <Name>`, `/reject <Name>` and `/usage` are answered by the engine, and never sent to the model.
@@ -116,8 +122,10 @@ bootstrap that does nothing but start it.
 
 ## Tests
 
-There are no tests of its own. The loop and the commands are covered through `AgentEngine`, in
-`src/tests/engine/LouisAgent.Core.Tests`.
+The loop and the commands are covered through `AgentEngine`, in `src/tests/engine/LouisAgent.Core.Tests`. What the
+chat does with the host's stop has tests of its own, in `src/tests/hosts/LouisAgent.Cli.Tests`. `ConsoleChat` reads
+and writes through a reader and a writer, the console's unless a test hands its own, so `ConsoleChatTests` can play a
+chat whose host is stopping and read what it wrote.
 
 ## Limits and plans
 

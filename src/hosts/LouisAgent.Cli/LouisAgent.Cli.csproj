@@ -12,6 +12,11 @@
     </ItemGroup>
 
     <ItemGroup>
+      <!-- FX278: the chat's handling of the host's stop is tested through its reader and writer. -->
+      <InternalsVisibleTo Include="LouisAgent.Cli.Tests" />
+    </ItemGroup>
+
+    <ItemGroup>
       <!-- F140.1, Louis's pick: the CLI runs on .NET's own host, made by Host.CreateApplicationBuilder. -->
       <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.13" />
     </ItemGroup>

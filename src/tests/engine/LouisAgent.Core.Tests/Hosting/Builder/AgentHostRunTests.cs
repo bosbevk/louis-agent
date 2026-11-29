@@ -2,6 +2,7 @@ using LouisAgent.Core.Config;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Hosting.Builder;
 using LouisAgent.Core.Llm;
+using LouisAgent.Core.Logging;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -50,7 +51,7 @@ public class AgentHostRunTests
 
     /// <summary>
     /// A run that honours its token is cancelled when the host is asked to stop, and has ended before the host's
-    /// services stop and the host is disposed.
+    /// services stop and the host is disposed. The cancellation it ends with is a normal end, not a failure.
     /// </summary>
     [Test]
     public async Task ARunThatHonoursItsToken_EndsBeforeTheHostStops()
@@ -60,14 +61,21 @@ public class AgentHostRunTests
 
         var running = RunInBackground(host, async (_, stopping) =>
         {
-            await Task.Delay(Timeout.Infinite, stopping).ContinueWith(_ => { });
-            steps.Add("run ended");
+            try
+            {
+                await Task.Delay(Timeout.Infinite, stopping);
+            }
+            finally
+            {
+                steps.Add("run ended");
+            }
         });
         await AskToStopAsync(host, steps);
 
         Assert.Multiple(() =>
         {
-            Assert.That(Finished(running), Is.True, "the run ended when it was cancelled");
+            Assert.That(TryWaitForTheEnd(running), Is.True, "the run ended when it was cancelled");
+            Assert.That(running.IsCompletedSuccessfully, Is.True, "the stop's cancellation is a normal end");
             Assert.That(steps.All, Is.EqualTo(new[] { "start", "run ended", "stop", "dispose" }));
         });
     }
@@ -85,14 +93,15 @@ public class AgentHostRunTests
         var running = RunInBackground(host, async (_, stopping) =>
         {
             await Task.Delay(Timeout.Infinite, stopping).ContinueWith(_ => { });
-            Thread.Sleep(Grace / 5);
+            // Most of the grace, with room left for a slow machine.
+            Thread.Sleep(Grace * 3 / 5);
             steps.Add("run ended");
         });
         await AskToStopAsync(host, steps);
 
         Assert.Multiple(() =>
         {
-            Assert.That(Finished(running), Is.True);
+            Assert.That(TryWaitForTheEnd(running), Is.True);
             Assert.That(steps.All, Is.EqualTo(new[] { "start", "run ended", "stop", "dispose" }));
         });
     }
@@ -119,7 +128,7 @@ public class AgentHostRunTests
 
             Assert.Multiple(() =>
             {
-                Assert.That(Finished(running), Is.True, "the host's run returned after the grace");
+                Assert.That(TryWaitForTheEnd(running), Is.True, "the host's run returned after the grace");
                 Assert.That(steps.All, Is.EqualTo(new[] { "start", "stop", "dispose" }), "the read never returned");
             });
         }
@@ -146,10 +155,53 @@ public class AgentHostRunTests
             steps.Add("run ended");
         });
         await AskToStopAsync(host, steps);
-        bool finishedBeforeTheRun = Finished(running) && !steps.All.Contains("run ended");
+        bool finishedBeforeTheRun = TryWaitForTheEnd(running) && !steps.All.Contains("run ended");
         release.Set();
 
         Assert.That(finishedBeforeTheRun, Is.True, "the host stopped without waiting for the late run");
+    }
+
+    /// <summary>
+    /// A run left behind is said in the log, and so is its failure when it fails after the host has stopped, so
+    /// neither passes unseen (Louis's FX278 pick: "log that it exceeded the grace period and is being abandoned").
+    /// </summary>
+    [Test]
+    [NonParallelizable]
+    public async Task ARunLeftBehind_AndItsLateFailure_AreLogged()
+    {
+        TextWriter original = Console.Error;
+        var stderr = new StringWriter();
+        Console.SetError(stderr);
+        using var release = new ManualResetEventSlim();
+        try
+        {
+            AgentLogging.Configure(null);
+            var steps = new Steps();
+            using var host = HostWith(steps);
+
+            var running = RunInBackground(host, (_, _) =>
+            {
+                release.Wait();
+                throw new InvalidOperationException("the late run broke");
+            });
+            await AskToStopAsync(host, steps);
+            TryWaitForTheEnd(running);
+            string atTheStop = stderr.ToString();
+            release.Set();
+            await WaitUntilAsync(() => stderr.ToString().Contains("the late run broke"));
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(atTheStop, Does.Contain("so the host stops without it"));
+                Assert.That(stderr.ToString(), Does.Contain("failed afterwards").And.Contain("the late run broke"));
+            });
+        }
+        finally
+        {
+            release.Set();
+            Console.SetError(original);
+            AgentLogging.Configure(null);
+        }
     }
 
     /// <summary>Runs the host in the background, with the tests' short grace.</summary>
@@ -164,8 +216,19 @@ public class AgentHostRunTests
         await WaitUntilAsync(() => steps.All.Contains("dispose"));
     }
 
-    /// <summary>Whether the host's run has returned.</summary>
-    private static bool Finished(Task running) => running.Wait(TimeSpan.FromSeconds(10));
+    /// <summary>Waits up to ten seconds for the host's run to return, and says whether it did.</summary>
+    private static bool TryWaitForTheEnd(Task running)
+    {
+        try
+        {
+            return running.Wait(TimeSpan.FromSeconds(10));
+        }
+        catch (AggregateException)
+        {
+            // It returned, by failing; a test that cares asks the task how.
+            return true;
+        }
+    }
 
     /// <summary>Waits, at most ten seconds, until a condition holds.</summary>
     private static async Task WaitUntilAsync(Func<bool> condition)

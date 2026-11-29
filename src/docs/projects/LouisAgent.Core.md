@@ -519,18 +519,23 @@ provider a program adds after the call stays, so that is where a program adds it
 A console host owns the host it was given. `RunCliAsync` and `RunAcpAsync` run through `AgentHostRun.RunAgentAsync`,
 which starts the host, runs the chat or the protocol on its context, then stops the host and disposes it, even when
 the run fails, so a hosted service a part registers gets its start and its stop. When the host is asked to stop, the
-run is handed a cancelled token first: the chat stops before its next prompt and cancels a reply in progress, and the
-ACP server stops between requests. The host waits for the run to finish, and only then stops and is disposed. A run
-that can't be interrupted, as a console read can't, gets `AgentHostRun.ShutdownGrace`, five seconds, and is then left
-behind, said in the log, while the process goes on to end.
+run is handed a cancelled token first: the chat stops before its next prompt and cancels a reply in progress, a
+single prompt ends said as stopped rather than as a failure, and the ACP server stops between requests and still
+answers a prompt it was in the middle of with a cancelled reply, written on a short token of its own so Rider is
+told. The host waits for the run to finish, and only then stops and is disposed. A run that can't be interrupted,
+as a console read can't, gets `AgentHostRun.ShutdownGrace`, five seconds, and is then left behind, said in the log,
+while the process goes on to end. If it fails later, the log says that too.
 
 A console host names `agent.Console()`, which gives it a lifetime of its own: Ctrl+C stays the chat's, and the host
 stops gracefully on SIGTERM, and on Windows on SIGQUIT, which is Ctrl+Break there. On Unix SIGQUIT keeps its own
-default, a core dump. A web host never names it, so it keeps .NET's lifetime, which Docker's graceful stop relies
-on. The MCP server is, for now, the one
-exception: `RunMcpAsync` hands the catalogue and the services to a second host of the MCP SDK's own, which runs the
-transport and logs to stderr by its own setting rather than through core's logger, and the outer host is disposed when
-it finishes. `AgentHost.Build`, `AgentCatalog` and `HostServices` stay public for a host that wants its parts by hand.
+default, to end with a core dump where the system's core limit allows one, which departs from .NET's own lifetime,
+since that one takes SIGQUIT on every platform but WASI. A web host never names `agent.Console()`, so it keeps
+.NET's lifetime, which Docker's graceful stop relies on.
+
+The MCP server is, for now, the one exception to all of this. `RunMcpAsync` hands the catalogue and the services to
+a second host of the MCP SDK's own, which runs the transport and logs to stderr by its own setting rather than
+through core's logger, and the outer host is disposed when it finishes. `AgentHost.Build`, `AgentCatalog` and
+`HostServices` stay public for a host that wants its parts by hand.
 
 *Decided in:* F140.1, [ADR 0137](../adr/0137-a-host-composes-through-one-builder.md),
 [ADR 0120](../adr/0120-nothing-is-hand-wired-from-the-framework.md),

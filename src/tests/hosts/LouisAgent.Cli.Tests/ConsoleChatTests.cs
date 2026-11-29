@@ -1,0 +1,102 @@
+using LouisAgent.Cli.Messages;
+using LouisAgent.Composition.Messages;
+using LouisAgent.Core.Agent;
+using LouisAgent.Core.Prompting.Providers;
+using Microsoft.Extensions.AI;
+
+namespace LouisAgent.Cli.Tests;
+
+/// <summary>
+/// FX278: the CLI's chat honours the host's stop. It ends before its next prompt once the host is stopping, never reads
+/// another line, and a single prompt the stop cancels ends cleanly, said as stopped, so the host still stops and is
+/// disposed rather than the process ending on an error.
+/// </summary>
+public class ConsoleChatTests
+{
+    /// <summary>A chat whose host is already stopping ends before its first prompt, reading nothing.</summary>
+    [Test]
+    public async Task AChatOnAStoppingHost_EndsBeforeItsPrompt()
+    {
+        var input = new StringReader("hello\n");
+        var output = new StringWriter();
+
+        await new ConsoleChat(Engine(), input, output).RunAsync(new CancellationToken(canceled: true));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(output.ToString(), Does.Not.Contain(MessageText.Format(CliUserText.YouPrompt)));
+            Assert.That(input.ReadLine(), Is.EqualTo("hello"), "the line was never read");
+        });
+    }
+
+    /// <summary>A stop between turns ends the chat before it reads the next line.</summary>
+    [Test]
+    public async Task AStopBetweenTurns_EndsTheChat_BeforeTheNextLine()
+    {
+        using var stopping = new CancellationTokenSource();
+        var input = new StopAfterFirstLine(stopping, "   ", "never read");
+
+        await new ConsoleChat(Engine(), input, new StringWriter()).RunAsync(stopping.Token);
+
+        Assert.That(input.LinesRead, Is.EqualTo(1));
+    }
+
+    /// <summary>
+    /// A single prompt the host's stop cancels ends cleanly, said as stopped: it never reaches the error path, which
+    /// ends the process before the host can stop.
+    /// </summary>
+    [Test]
+    public async Task ASinglePromptTheStopCancels_EndsCleanly_SaidAsStopped()
+    {
+        var output = new StringWriter();
+
+        await new ConsoleChat(Engine(), new StringReader(""), output)
+            .RunSinglePromptAsync("hello", new CancellationToken(canceled: true));
+
+        Assert.That(output.ToString(), Does.Contain(MessageText.Format(CliUserText.Stopped)));
+    }
+
+    /// <summary>An engine on a model that honours its cancellation, as a real one's client does.</summary>
+    private static AgentEngine Engine() => new(new CompositeSkillProvider(), new CancellableModel(), TestPaths.Agent());
+
+    /// <summary>A model that stops with the cancellation it is handed, and otherwise answers "hi".</summary>
+    private sealed class CancellableModel : IChatClient
+    {
+        public Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null,
+            CancellationToken cancellationToken = default)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            return Task.FromResult(new ChatResponse(new ChatMessage(ChatRole.Assistant, "hi")));
+        }
+
+        public async IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(IEnumerable<ChatMessage> messages,
+            ChatOptions? options = null,
+            [System.Runtime.CompilerServices.EnumeratorCancellation]
+            CancellationToken cancellationToken = default)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            await Task.Yield();
+            yield return new ChatResponseUpdate(ChatRole.Assistant, "hi");
+        }
+
+        public object? GetService(Type serviceType, object? serviceKey = null) => null;
+
+        public void Dispose()
+        {
+        }
+    }
+
+    /// <summary>Hands out lines, and cancels the stop once the first one has been read.</summary>
+    private sealed class StopAfterFirstLine(CancellationTokenSource stopping, params string[] lines) : TextReader
+    {
+        public int LinesRead { get; private set; }
+
+        public override string? ReadLine()
+        {
+            if (LinesRead >= lines.Length) return null;
+            string line = lines[LinesRead++];
+            stopping.Cancel();
+            return line;
+        }
+    }
+}

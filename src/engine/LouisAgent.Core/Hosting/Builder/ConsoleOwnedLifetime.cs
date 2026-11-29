@@ -7,8 +7,9 @@ namespace LouisAgent.Core.Hosting.Builder;
 /// A console host's lifetime, which leaves Ctrl+C to the chat and still stops gracefully on SIGTERM. .NET's own
 /// console lifetime takes Ctrl+C and only marks the host as stopping, so a chat at its prompt would no longer end on
 /// it; this one takes SIGTERM, and on Windows SIGQUIT, which is Ctrl+Break there, asks the host to stop, and holds the
-/// process back until it has. On Unix SIGQUIT keeps its own default, a core dump, which a hung process is diagnosed
-/// with (FX279).
+/// process back until it has. On Unix SIGQUIT keeps its own default, to end the process with a core dump where the
+/// system's core limit allows one, which a hung process is diagnosed with. That departs from .NET's own console
+/// lifetime, which takes SIGQUIT on every platform but WASI (FX279).
 /// </summary>
 /// <remarks>
 /// Louis's pick of #604's second review (2026-11-29): a console-specific lifetime a console host names with
@@ -20,7 +21,6 @@ namespace LouisAgent.Core.Hosting.Builder;
 /// <seealso href="https://learn.microsoft.com/en-us/dotnet/api/system.runtime.interopservices.posixsignalregistration">PosixSignalRegistration</seealso>
 public sealed class ConsoleOwnedLifetime : IHostLifetime, IDisposable
 {
-
     /// <summary>
     /// How long the handler waits for the host to stop where the process ends on its return: .NET's own default for a
     /// host's shutdown.
@@ -40,8 +40,8 @@ public sealed class ConsoleOwnedLifetime : IHostLifetime, IDisposable
 
     /// <summary>
     /// Takes the host's stop signals through <paramref name="register"/>, so a test can see which. With
-    /// <paramref name="onWindows"/>, as .NET's own console lifetime does there, it takes SIGQUIT, Ctrl+Break, too, and
-    /// the handler waits for the host to stop, since the process ends as soon as the handler returns.
+    /// <paramref name="onWindows"/> it takes SIGQUIT, Ctrl+Break there, too, and the handler waits for the host to
+    /// stop, since the process ends as soon as the handler returns.
     /// </summary>
     internal ConsoleOwnedLifetime(IHostApplicationLifetime application,
         Func<PosixSignal, Action<PosixSignalContext>, IDisposable> register, bool onWindows = false)
