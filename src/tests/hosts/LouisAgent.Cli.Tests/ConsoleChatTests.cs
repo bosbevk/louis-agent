@@ -83,7 +83,9 @@ public class ConsoleChatTests
     /// <summary>An engine on a model that honours its cancellation, as a real one's client does.</summary>
     private static AgentEngine Engine() => new(new CompositeSkillProvider(), new CancellableModel(), TestPaths.Agent());
 
-    /// <summary>A model that stops with the cancellation it is handed, and otherwise answers <see cref="Answer"/>.</summary>
+    /// <summary>
+    /// A model that stops with the cancellation it is handed, and otherwise answers <see cref="Answer"/>.
+    /// </summary>
     private sealed class CancellableModel : IChatClient
     {
         public Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null,
