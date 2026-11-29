@@ -26,7 +26,7 @@ first step ([src/docs/CLAUDE.md](src/docs/CLAUDE.md), rule 3), never here; the n
 tag `pre-work-log` (2026-11-07). When an item is finished its row moves to the [work log](src/docs/work-log.md). The
 known limitations below are facts about today, not tasks.
 
-## Open (108)
+## Open (109)
 
 | Id | What | Phase | Detail |
 |---|---|---|---|
@@ -111,6 +111,7 @@ known limitations below are facts about today, not tasks.
 | F175 | Visitors connect their own Google: a try-it on the Integrations section with a visitor's own sheet, once Google has verified the app, with a privacy notice (POPIA, F145); was F157.7, after F157.4 | Later | — |
 | F178 | Skills over MCP as SEP-2640 has it: the MCP host serves each approved skill's files as `skill://` resources and answers `skills/list` and `skills/get`, once the C# SDK's skills package (reported in 2.4.0, experimental MCPEXP005) is stable; a package upgrade and a new package, each on its own card | Later | — |
 | F179 | The coding agent sees an image or a PDF you attach: today the model gets only its name and no pack's tool reads it (F171.1); research what it costs to put it in the message it came with against a general tool that reads an attachment, then three options | Next, after F97.1 | — |
+| F182 | The evals, improved (Louis, 2026-11-29, of the old-against-new comparison: "merge it as an improvement feature", "not now this will alll be done in one feature"): what the comparison found the new evals lack, all in one feature with one plan, written when he starts it: a run says what it measured (the agent's model, the judge's model, the commit); the fact `used {tool} with {field}={value}` (his pick, 2026-11-22); tags on a conversation and a pass per tag, so capability, regression and injection cases read apart; cost as a fact (`under $0.01`); proof that a criterion can fail, from flipped marks, with no agreement percentage; the judge on a model of its own, today the agent's since nothing sets `EVALS_JUDGE_MODEL`; conversations played side by side; each eval file reviewed for both sides of a behaviour; a run with another model or thinking level, compared with a run he picks; a live run before a deploy. The judge seeing the page stays F64, and evals from real chats the publish feature after F41. A design choice goes to him on a card when the plan is written, and a paid run waits for his go | Later | — |
 | CL34 | The work email out of git history | Cleanups | — |
 | CL35 | `Web/Browsing/RedirectBodies` goes when a PuppeteerSharp release awaits its own redirect body ta… | Cleanups | — |
 | CL36 | Design docs for the four projects that have none | Cleanups | [doc](src/docs/projects/README.md) |
