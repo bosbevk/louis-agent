@@ -50,12 +50,12 @@ says what is wrong, what is missing and what is good. Seven stops come first.
 
 ## The model and the effort
 
-Claude Code can pin a skill to one model, and it cannot hold "one of two" or ask a person. So this is a guard
-the review keeps, and the review says what it ran on so Louis can see it was kept.
+A skill's header can pin it to one model and one effort, and it cannot hold "one of two" or ask a person. So
+this is a guard the review keeps, and the review says what it ran on so Louis can see it was kept.
 
 | Where | The model is read from | How the pair is set |
 |---|---|---|
-| A project thread | The session's own record: the model it is set to, and the one that served the last turn | The thread's own tools switch the model and the effort, on his pick. Both hold from the next turn, so check again before the first file is read |
+| A project thread | The session's own record: the model it is set to, and the one that served the last turn | The thread's own tools switch the model and the effort, on his pick. Both hold from the next call to the model, so check the record again before the first file is read |
 | Rider, or a terminal | The model the session says it is. Claude Code gives a skill no value for it | Claude cannot switch itself. Give him the two commands and stop: `/model opus` and `/effort high`, or `/model fable` and `/effort medium`. When he says done, check again |
 
 The effort when this skill loaded was `${CLAUDE_EFFORT}`. That value is Claude Code's own, and it is as old as
@@ -177,8 +177,8 @@ file's line count, ADR 0050, ADR 0057 for four new regexes, ADR 0085 and the rul
 0009 and 0024 as not touched. It found five slips with one right answer and fixed them in one commit: the
 branch was behind `main`, the ADR's number clashed with a plan's, the ADR pointed at a deleted plan,
 `rules/razor.md` did not say where a component's styles go, and one summary was wrapped badly. Two nits were
-left and named. It merged on the green of the last push, and the file is `CL58-pr-217-review.md` in the
-project's files.
+left and named. It merged on the last push's checks, green but for one film test that was red on `main` by
+Louis's call, and the file is `CL58-pr-217-review.md` in the project's files.
 
 ## References
 
@@ -192,5 +192,5 @@ project's files.
 - Google, [How to write code review comments](https://google.github.io/eng-practices/review/reviewer/comments.html):
   about the code, with the why, and "Nit" for polish
 - Claude Code, [Skills](https://code.claude.com/docs/en/skills): `model` and `effort` each take one value, and
-  `${CLAUDE_EFFORT}`. [Hooks](https://code.claude.com/docs/en/hooks): "There is no `$CLAUDE_MODEL` environment
+  a skill can read the effort but not the model. [Hooks](https://code.claude.com/docs/en/hooks): "There is no `$CLAUDE_MODEL` environment
   variable". [Model configuration](https://code.claude.com/docs/en/model-config): the names `opus` and `fable`
