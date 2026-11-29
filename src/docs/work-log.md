@@ -13,12 +13,12 @@
 | Kind | Done | Open in the TODO |
 |---|---|---|
 | Features (`F`) | 174 | 75 |
-| Fixes (`FX`) | 247 | 7 |
+| Fixes (`FX`) | 248 | 6 |
 | Cleanups (`CL`) | 49 | 25 |
 
 A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per item.
 
-## Open (106 in the TODO)
+## Open (105 in the TODO)
 
 | Id | What | Phase |
 |---|---|---|
@@ -78,7 +78,6 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | FX61 | A site whose host has no `ACCOUNTS_SQL_URL` still calls `/account/me` and `/account/providers`, gets `index.html` back and dies on the JSON (the starter's login and chat pages show Blazor's error bar); the client should take a host without accounts as "nobody signed in" (found in CL58) | Fixes |
 | FX252 | The coding agent's chat page lost its Stop button during a ten-minute turn and took messages the server refused as "still answering"; logged since 2026-11-27, waiting for evidence | Waiting for evidence |
 | FX259 | An eval run cut by its host's shutdown was once kept as could not finish, failing `ARunCutByTheHostsShutdown_IsLeftAsItWas` in CI | Now |
-| FX260 | The admin's Budgets link drew a filled square, since the frame has no coin icon | Now |
 | FX261 | The admin's Budgets page said "unknown" for a day with no requests, not $0 | Now |
 | F90 | WhatsApp as a host | Later |
 | F92 | Voice: the person talks, our API turns it into text behind the chat's seam, the text lands in the box to check (Louis's pick B, 2026-11-11) | Later |
@@ -309,10 +308,11 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (247 done)
+## Fixes (248 done)
 
 | Id | When | What |
 |---|---|---|
+| FX260 | 2026-11-29 | The frame's coin and pulse icons are drawn again, in the framework's own partial, after F166.4 took them with Puls's stylesheet; a test holds every icon a page names to a drawing |
 | FX258 | 2026-11-27 | A replay finds a tool's answer by the model's id for the call too, so a tool asked the same thing twice in a trial plays back each call's own answer; the three evals re-recorded |
 | FX257 | 2026-11-27 | Every runbook sets its policy in one Decisions table the orchestrator and the triage manager both read; the manager applies the row, quotes it, and knows a hand-off needs no address; every eval trial starts with its own run (`{trial}`) |
 | FX255 | 2026-11-26 | A site visitor's chat sends `/tools`, `/approve`, `/reject` and `/usage` to the model as words; only the operator's chats run them |
