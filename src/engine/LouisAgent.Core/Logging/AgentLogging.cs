@@ -67,6 +67,13 @@ public static class AgentLogging
     /// <summary>The factory a host gives to whatever wants one (ASP.NET Core, the MCP SDK).</summary>
     public static ILoggerFactory LoggerFactory => Factory;
 
+    /// <summary>
+    /// The same root, as a provider a .NET host logs through in place of its own console logger (F140.1), so the
+    /// host's lines go where core's do, to stderr, and never to stdout. The host doesn't own the root, so it can't
+    /// dispose it.
+    /// </summary>
+    internal static ILoggerProvider HostProvider() => new SerilogLoggerProvider(Root, dispose: false);
+
     /// <summary>A logger named for the class that logs.</summary>
     public static ILogger<T> For<T>() => new Logger<T>(Factory);
 

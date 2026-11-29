@@ -5,6 +5,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- F140.1, Louis's pick: the ACP server runs on .NET's own host, made by Host.CreateApplicationBuilder. -->
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.13" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- S (CL15): the transcript test drives AcpServer, which is internal, as Rider does. -->
     <InternalsVisibleTo Include="LouisAgent.Acp.Tests" />
   </ItemGroup>
