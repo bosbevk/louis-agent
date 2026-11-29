@@ -74,7 +74,8 @@ Never without Louis's word, each time. His yes for one is not a yes for the next
   2026-11-21, in `/ship-it`).
 - **A merge without its code review.** Louis, 2026-11-29: "this code review skill must run before each merge,
   and the findings must be resolved, then merged". Every merge, a docs-only one too, has `/review-the-code` run
-  on its last push first, and each finding is fixed or has his word to leave it.
+  on its last push first, and each finding is fixed or has his word to leave it. The reviewer only reports, and
+  the thread that built the work fixes (Louis, 2026-11-29).
 - **A run that spends real money.** A test call of the guide or an agent is the exception: Louis, 2026-11-09, "I have
   250$ of credit do not worry about spending". Run it, and report what it cost after. Still ask before anything much
   larger, such as a long eval series.
