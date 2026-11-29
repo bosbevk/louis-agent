@@ -30,7 +30,8 @@
           "+AgentEngine Engine",
           "+AgentEngineFactory Engines",
           "+LlmOptions Llm, AgentOptions Agent",
-          "+PriceTable Prices, ExchangeRates Rates"
+          "+PriceTable Prices, ExchangeRates Rates",
+          "+SpendTally? Spending"
         ]
       },
       {

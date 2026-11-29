@@ -1,18 +1,18 @@
-
 using LouisAgent.Composition.Logging;
+using LouisAgent.Core.Logging;
+using LouisAgent.Core.Usage.Messages;
+using LouisAgent.Core.Usage.Messages.Holes;
 using LouisAgent.Core.Usage.Records;
+using Microsoft.Extensions.Logging;
 using System.Text;
 using System.Text.Json;
-using LouisAgent.Core.Logging;
-using LouisAgent.Core.Messages;
-using Microsoft.Extensions.Logging;
-using LouisAgent.Core.Usage.Messages;
 
 namespace LouisAgent.Core.Usage.Sinks;
+
 /// <summary>
 /// Appends each record as one JSON line to <c>{directory}/usage-YYYY-MM.jsonl</c> (monthly, append-only), and raises
-/// <see cref="UsageRecorded"/> for hosts that show live totals (F3). A write that fails logs a warning and never reaches
-/// the model call.
+/// <see cref="UsageRecorded"/> for hosts that show live totals (F3). A write that fails logs a warning and never
+/// reaches the model call.
 /// </summary>
 /// <remarks>
 /// Writes its own file rather than through <see cref="AgentLogging"/>: the ledger is data, not logs, its directory is
@@ -24,19 +24,22 @@ public sealed class JsonlUsageSink(string directory) : IUsageSink
 
     // The usage spec's field names: duration_ms, cache_write, ... Nulls are written, since null means "not reported".
     internal static readonly JsonSerializerOptions Json = new()
-    { PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower };
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower
+    };
 
     private static readonly object Gate = new();
 
     /// <summary>Raised after each record is written, or after a write failed.</summary>
     public event Action<UsageRecord>? UsageRecorded;
 
+    /// <summary>Writes the record as the month's next line, and hands it back as it came, written or not.</summary>
     public UsageRecord Record(UsageRecord record)
     {
         string fileName = FileNameFor(record.At);
         try
         {
-            byte[] line = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(record, Json) + "\n");
+            byte[] line = Encoding.UTF8.GetBytes($"{JsonSerializer.Serialize(record, Json)}\n");
             lock (Gate)
             {
                 Directory.CreateDirectory(directory);
@@ -48,7 +51,8 @@ public sealed class JsonlUsageSink(string directory) : IUsageSink
         }
         catch (Exception ex)
         {
-            Log.Log(LogLevel.Warning, UsageLogMessage.LedgerWriteFailed, new { File = fileName, Reason = ex.Message });
+            var notWritten = new LedgerWriteFailedHoles(fileName, ex.Message);
+            Log.Log(LogLevel.Warning, UsageLogMessage.LedgerWriteFailed, notWritten);
         }
 
         UsageRecorded?.Invoke(record);

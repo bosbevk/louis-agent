@@ -269,18 +269,19 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <text class="pic-name" x="52" y="755" text-anchor="start">LlmClientFactory</text>
       <text class="pic-note" x="52" y="771" text-anchor="start">implements</text>
       <text class="pic-note" x="52" y="783" text-anchor="start">ILlmClientFactory</text>
-      <rect class="cls-cover" x="738" y="8" width="301" height="138" rx="14" />
-      <rect class="mrq-glass" x="738" y="8" width="301" height="138" rx="14" />
-      <rect class="mrq-edge" x="762" y="7.5" width="253" height="1.6" rx="0" />
-      <rect class="cls-badge tone-teal" x="752" y="26" width="28" height="28" rx="9" />
-      <text class="cls-mark" x="766" y="44.5" text-anchor="middle">R</text>
-      <text class="pic-name" x="790" y="36" text-anchor="start">AgentHostContext</text>
-      <text class="pic-note" x="790" y="52" text-anchor="start">record</text>
-      <path class="cls-divide" d="M752 72H1025" />
-      <text class="cls-member" x="752" y="90" text-anchor="start">AgentEngine Engine</text>
-      <text class="cls-member" x="752" y="104" text-anchor="start">AgentEngineFactory Engines</text>
-      <text class="cls-member" x="752" y="118" text-anchor="start">LlmOptions Llm, AgentOptions Agent</text>
-      <text class="cls-member" x="752" y="132" text-anchor="start">PriceTable Prices, ExchangeRates Rates</text>
+      <rect class="cls-cover" x="738" y="1" width="301" height="152" rx="14" />
+      <rect class="mrq-glass" x="738" y="1" width="301" height="152" rx="14" />
+      <rect class="mrq-edge" x="762" y="0.5" width="253" height="1.6" rx="0" />
+      <rect class="cls-badge tone-teal" x="752" y="19" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="766" y="37.5" text-anchor="middle">R</text>
+      <text class="pic-name" x="790" y="29" text-anchor="start">AgentHostContext</text>
+      <text class="pic-note" x="790" y="45" text-anchor="start">record</text>
+      <path class="cls-divide" d="M752 65H1025" />
+      <text class="cls-member" x="752" y="83" text-anchor="start">AgentEngine Engine</text>
+      <text class="cls-member" x="752" y="97" text-anchor="start">AgentEngineFactory Engines</text>
+      <text class="cls-member" x="752" y="111" text-anchor="start">LlmOptions Llm, AgentOptions Agent</text>
+      <text class="cls-member" x="752" y="125" text-anchor="start">PriceTable Prices, ExchangeRates Rates</text>
+      <text class="cls-member" x="752" y="139" text-anchor="start">SpendTally? Spending</text>
       <rect class="cls-cover" x="738" y="187" width="301" height="124" rx="14" />
       <rect class="mrq-glass" x="738" y="187" width="301" height="124" rx="14" />
       <rect class="mrq-edge" x="762" y="186.5" width="253" height="1.6" rx="0" />

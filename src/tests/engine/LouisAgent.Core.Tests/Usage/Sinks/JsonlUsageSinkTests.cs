@@ -215,23 +215,41 @@ public class JsonlUsageSinkTests
         Assert.That(line, Does.Not.Contain(marker), "F1-S4: no prompt text in the ledger");
     }
 
-    /// <summary>Whether there is a ledger, and where, follows USAGE_LEDGER and LOG_DIRECTORY.</summary>
+    /// <summary>
+    /// Whether there is a ledger, and where, follows USAGE_LEDGER and LOG_DIRECTORY; the ledger is the running total
+    /// (F7.2), over the pricing, over the file.
+    /// </summary>
     [Test]
     public void CreateUsageSink_FollowsUsageLedgerAndLogDirectory()
     {
         string noPrices = Path.Combine(_directory, "no-prices.json");
-        Assert.That(UsageLedger.Open(new AgentOptions
+        var ledger = UsageLedger.Open(new AgentOptions
         {
             LogDirectory = _directory,
             PricesFile = noPrices
-        }),
-            Is.TypeOf<PricingUsageSink>().With.Property(nameof(PricingUsageSink.Inner)).TypeOf<JsonlUsageSink>());
+        });
+        Assert.That(ledger?.Inner, Is.TypeOf<PricingUsageSink>());
+        Assert.That(((PricingUsageSink)ledger!.Inner).Inner, Is.TypeOf<JsonlUsageSink>());
         Assert.That(UsageLedger.Open(new AgentOptions
         {
             LogDirectory = _directory,
             UsageLedger = false
         }), Is.Null);
         Assert.That(UsageLedger.Open(new AgentOptions { LogDirectory = null }), Is.Null);
+    }
+
+    /// <summary>The host hands its ledger's running total on, so a budget reads what the ledger counted.</summary>
+    [Test]
+    public void TheHost_HandsOnItsLedgersRunningTotal()
+    {
+        AgentOptions agent = TestPaths.Agent();
+        agent.LogDirectory = _directory;
+        var model = new FakeChatClient(_ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "hi")));
+        var factory = new StubClientFactory(model, new AnthropicUsageMapper());
+
+        var host = AgentHost.Build(new LlmOptions(), agent, factory);
+
+        Assert.That(host.Spending, Is.TypeOf<SpendTally>());
     }
 
     /// <summary>USAGE_LEDGER is on unless it says off, in any case.</summary>

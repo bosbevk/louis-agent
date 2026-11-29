@@ -1,15 +1,16 @@
-
 using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Pricing.Prices;
 using LouisAgent.Core.Usage.Messages;
+using LouisAgent.Core.Usage.Messages.Holes;
 using LouisAgent.Core.Usage.Records;
 using LouisAgent.Core.Usage.Sinks;
 using System.Text.Json;
-using LouisAgent.Core.Messages;
 
 namespace LouisAgent.Core.Usage.Reports;
+
 /// <summary>
-/// Reads a usage ledger back, prices records written before F2, and totals them (the M1 baseline; F3 and F11 later).
+/// Reads a usage ledger back and adds it up: what each piece of work used and cost, with the records written before
+/// they carried a price priced now.
 /// </summary>
 public static class UsageReport
 {
@@ -17,18 +18,26 @@ public static class UsageReport
     /// The month's ledger in a host's log folder, the month the day falls in, as the sink named its file; none without
     /// a folder or a file, so a host that keeps no ledger reads an empty month.
     /// </summary>
-    public static IReadOnlyList<UsageRecord> ReadMonth(string? folder, DateOnly day)
+    /// <param name="folder">The host's log folder, where the ledger is written; none for a host that keeps none.</param>
+    /// <param name="day">Any day of the month to read.</param>
+    /// <param name="skipped">Hears of each line that isn't a record, which is then left out; none throws on it.</param>
+    public static IReadOnlyList<UsageRecord> ReadMonth(string? folder, DateOnly day,
+        Action<NotAUsageRecordHoles>? skipped = null)
     {
         if (folder is null) return [];
         var month = new DateTimeOffset(day.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
         string path = Path.Combine(folder, JsonlUsageSink.FileNameFor(month));
-        return File.Exists(path) ? [.. Read(path)] : [];
+        return File.Exists(path) ? [.. Read(path, skipped)] : [];
     }
 
     /// <summary>
-    /// The records in a ledger file, one per JSON line; a line that isn't a record throws naming its number.
+    /// The records in a ledger file, one per JSON line. A line that isn't a record throws, naming its number, unless
+    /// someone asked to hear of it instead, as the running total does at start-up, where one line a crash cut short
+    /// mustn't stop the host.
     /// </summary>
-    public static IEnumerable<UsageRecord> Read(string path)
+    /// <param name="path">The ledger file.</param>
+    /// <param name="skipped">Hears of each line that isn't a record, which is then left out; none throws on it.</param>
+    public static IEnumerable<UsageRecord> Read(string path, Action<NotAUsageRecordHoles>? skipped = null)
     {
         int number = 0;
         foreach (string line in File.ReadLines(path))
@@ -43,9 +52,12 @@ public static class UsageReport
             }
             catch (JsonException ex)
             {
-                throw new InvalidDataException(
-                    MessageText.Format(UsageErrorMessage.NotAUsageRecord,
-                        new { Path = path, Number = number, Reason = ex.Message }), ex);
+                var notARecord = new NotAUsageRecordHoles(path, number, ex.Message);
+                if (skipped is null)
+                    throw new InvalidDataException(MessageText.Format(UsageErrorMessage.NotAUsageRecord, notARecord),
+                        ex);
+                skipped(notARecord);
+                continue;
             }
 
             if (record is not null) yield return record;
@@ -107,8 +119,12 @@ public static class UsageReport
     /// <summary>
     /// The piece of work a record belongs to: its task (e.g. <c>fix:e8b0b572223d</c>), else its triage or chat session.
     /// </summary>
-    public static string WorkOf(UsageRecord record) =>
-        record.Task ?? (record.Purpose == UsagePurpose.Triage
-            ? $"triage:{record.Session}"
-            : record.Session ?? "(no session)");
+    /// <remarks>A switch on the record's shape, one arm per case, read top to bottom like a table (ADR 0051).</remarks>
+    public static string WorkOf(UsageRecord record) => record switch
+    {
+        { Task: { } task } => task,
+        { Purpose: UsagePurpose.Triage } => $"triage:{record.Session}",
+        { Session: { } session } => session,
+        _ => "(no session)"
+    };
 }

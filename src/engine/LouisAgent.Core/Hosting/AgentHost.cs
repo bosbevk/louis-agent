@@ -151,6 +151,6 @@ public static class AgentHost
         // What the host's program finds tools with (Rider's discovery under the ACP server); none looks nowhere.
         (services ?? HostServices.None).DiscoveryOrNone.Start(engine);
 
-        return new AgentHostContext(engine, llm, agent, prices, rates, display, engines);
+        return new AgentHostContext(engine, llm, agent, prices, rates, display, engines, ledger);
     }
 }
