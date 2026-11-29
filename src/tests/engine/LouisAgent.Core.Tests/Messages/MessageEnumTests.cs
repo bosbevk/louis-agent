@@ -41,7 +41,8 @@ public class MessageEnumTests
         Assert.That(MessageEnums.Select(t => t.Name),
             Is.EquivalentTo(new[]
             {
-                "AgentErrorMessage", "AgentLogMessage", "AgentToolMessage", "BuilderErrorMessage", "ClockToolMessage",
+                "AgentErrorMessage", "AgentLogMessage", "AgentToolMessage", "BuilderErrorMessage", "BuilderLogMessage",
+                "ClockToolMessage",
                 "ConfigErrorMessage", "ConfigLogMessage", "ErrorMessage", "ScreenMessage", "GuardrailErrorMessage",
                 "GuardrailToolMessage", "HostingErrorMessage", "HostingLogMessage", "LlmErrorMessage",
                 "LlmLogMessage", "LoggingErrorMessage", "LoggingLogMessage", "PricingErrorMessage",

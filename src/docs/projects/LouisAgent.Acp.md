@@ -100,7 +100,8 @@ These are the types involved:
 |---|---|
 | `AcpHost.cs` | The one call a program makes: `RunAcpAsync` on the host the builder made, which asks it for its context, or `RunAsync` with a catalogue and `HostServices` by hand; then `new AcpServer(engine).RunAsync()` |
 | `AcpServer.cs` | The message loop and the dispatch (S, CL15: the flow only); its reader and writer are constructor arguments (stdin and stdout in Rider, a script and a buffer in the transcript test) |
-| `Protocol/` | `JsonRpcWriter` (one JSON-RPC message per line on stdout, under a lock), `AcpCapabilities` (the `initialize` reply), `NewSessionReply` (the `session/new` reply), `JsonRpcErrorCodes` (the codes JSON-RPC 2.0 sets aside, by their names) |
+| `Protocol/` | `JsonRpcWriter` (one JSON-RPC message per line on stdout, under a lock; a reply decided after the host's stop is still written, on a short token of its own), `AcpCapabilities` (the `initialize` reply), `NewSessionReply` (the `session/new` reply), `JsonRpcErrorCodes` (the codes JSON-RPC 2.0 sets aside, by their names) |
+| `Protocol/Envelopes/` | The three shapes a JSON-RPC message takes on the wire, each a record the writer serializes: `JsonRpcResult`, `JsonRpcError` with its `JsonRpcFailure`, and `JsonRpcNotification` |
 | `Protocol/Updates/` | What a `session/update` carries: `SessionUpdateNotification`, and `SessionUpdate`, a union whose kind travels in `sessionUpdate` (`AgentThoughtChunk`, `AgentMessageChunk`, and in `ToolCalls/` the card's `ToolCall` and `ToolCallUpdate` with its `ToolCallStatus` and `ToolCardContent`), with `TextBlock` for text |
 | `Prompting/PromptBuilder.cs` | The model's prompt from the content blocks: text, embedded resources, attached files read and capped, the file open in the IDE left out |
 | `Paths/` | `ContainerPaths` (a Windows path from the IDE as the file in the container: `ACP_MOUNT_MAPPINGS`, the mount roots, the drive letter), `GitRoots` (the repository the active file is in) |
@@ -113,7 +114,8 @@ These are the types involved:
 The tests are in `src/tests/hosts/LouisAgent.Acp.Tests`. `AcpTranscriptTests` plays a recorded conversation and
 pins everything the server writes to `AcpTranscript.json`, along with the prompt the model received. The pure parts
 have tests of their own: `ToolCards`, `PromptBuilder`, `ContainerPaths`, `GitRoots` and `JsonRpcWriter`
-([tests](tests.md#louis-agentacptests)).
+([tests](tests.md#louis-agentacptests)). `PromptStoppedByTheHostTests` stops the server while the model is still
+thinking, and holds that the prompt is answered with a cancelled reply.
 
 ## Configuration
 

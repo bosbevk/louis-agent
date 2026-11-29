@@ -43,7 +43,26 @@ public class ConsoleOwnedLifetimeTests
         {
             Assert.That(taken, Does.Contain(PosixSignal.SIGTERM));
             Assert.That(taken, Does.Not.Contain(PosixSignal.SIGINT));
+            Assert.That(taken, Does.Not.Contain(PosixSignal.SIGQUIT), "off Windows, SIGQUIT keeps its core dump");
         });
+    }
+
+    /// <summary>
+    /// On Windows it takes SIGQUIT too, which is Ctrl+Break there, and still never SIGINT (FX279).
+    /// </summary>
+    [Test]
+    public async Task OnWindows_TheLifetimeTakesSigquit_ForCtrlBreak()
+    {
+        var taken = new List<PosixSignal>();
+        using var lifetime = new ConsoleOwnedLifetime(new StubLifetime(), (signal, _) =>
+        {
+            taken.Add(signal);
+            return new Nothing();
+        }, onWindows: true);
+
+        await lifetime.WaitForStartAsync(CancellationToken.None);
+
+        Assert.That(taken, Is.EquivalentTo(new[] { PosixSignal.SIGTERM, PosixSignal.SIGQUIT }));
     }
 
     /// <summary>A SIGTERM asks the host to stop, and holds the process back so the host can stop gracefully.</summary>
@@ -82,7 +101,7 @@ public class ConsoleOwnedLifetimeTests
         {
             if (signal == PosixSignal.SIGTERM) onSigterm = handler;
             return new Nothing();
-        }, holdsUntilStopped: true);
+        }, onWindows: true);
         await lifetime.WaitForStartAsync(CancellationToken.None);
 
         var handling = Task.Run(() => onSigterm!(new PosixSignalContext(PosixSignal.SIGTERM)));

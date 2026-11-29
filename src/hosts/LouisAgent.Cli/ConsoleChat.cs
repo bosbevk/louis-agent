@@ -15,7 +15,15 @@ namespace LouisAgent.Cli;
 /// terminal (the answer on stdout, thinking and tool status in grey, the usage line on stderr); the engine holds no
 /// console code (src/docs/CLAUDE.md, Project layout, rule 4: hosts stay thin).
 /// </summary>
-internal sealed class ConsoleChat(AgentEngine engine)
+/// <remarks>
+/// It reads and writes through a <see cref="TextReader"/> and a <see cref="TextWriter"/>, the console's unless a test
+/// hands its own, as <c>AcpServer</c> does, so a test can hold what it does with the host's stop (Louis's pick C3 of
+/// #605's review).
+/// </remarks>
+/// <param name="engine">The agent it chats with.</param>
+/// <param name="input">Where the user's lines come from: the console's, unless a test hands its own.</param>
+/// <param name="output">Where the answer goes: the console's, unless a test hands its own.</param>
+internal sealed class ConsoleChat(AgentEngine engine, TextReader? input = null, TextWriter? output = null)
 {
     /// <summary>The host name the usage ledger records the CLI's requests under.</summary>
     private const string Host = "cli";
@@ -26,8 +34,15 @@ internal sealed class ConsoleChat(AgentEngine engine)
     /// <summary>How long a tool's status line may be before it is cut, so one call can't fill the screen.</summary>
     private const int MaxStatusChars = 160;
 
-    /// <summary>Run the interactive chat loop.</summary>
-    public async Task RunAsync()
+    private readonly TextReader _input = input ?? Console.In;
+    private readonly TextWriter _output = output ?? Console.Out;
+
+    /// <summary>
+    /// Run the interactive chat loop, until the user ends it or <paramref name="stopping"/> is cancelled, which the
+    /// loop notices before each prompt and a reply in progress at once (FX278). A read already waiting at the prompt
+    /// can't be interrupted, so the host's grace period covers it.
+    /// </summary>
+    public async Task RunAsync(CancellationToken stopping = default)
     {
         var conversation = engine.StartConversation();
         // One CLI run is one session in the usage ledger.
@@ -44,14 +59,14 @@ internal sealed class ConsoleChat(AgentEngine engine)
             active.Cancel();
         };
 
-        Console.WriteLine(MessageText.Format(CliUserText.Banner));
-        Console.WriteLine(MessageText.Format(CliUserText.BannerHelp));
-        Console.WriteLine(MessageText.Format(CliUserText.BannerCommands));
+        _output.WriteLine(MessageText.Format(CliUserText.Banner));
+        _output.WriteLine(MessageText.Format(CliUserText.BannerHelp));
+        _output.WriteLine(MessageText.Format(CliUserText.BannerCommands));
 
-        while (true)
+        while (!stopping.IsCancellationRequested)
         {
-            Console.Write(MessageText.Format(CliUserText.YouPrompt));
-            string? userInput = Console.ReadLine();
+            _output.Write(MessageText.Format(CliUserText.YouPrompt));
+            string? userInput = _input.ReadLine();
 
             // null = stdin closed (EOF); blank lines are ignored rather than ending the session.
             if (userInput is null || userInput.Trim().Equals(ExitWord, StringComparison.OrdinalIgnoreCase))
@@ -68,27 +83,28 @@ internal sealed class ConsoleChat(AgentEngine engine)
             var usedSoFar = engine.RecordsUsage ? sessionUsage.Records : null;
             if (engine.HandleUserCommand(userInput, usedSoFar, conversation) is { } commandReply)
             {
-                Console.WriteLine($"\n{commandReply}\n");
+                _output.WriteLine($"\n{commandReply}\n");
                 continue;
             }
 
-            using var cancellation = new CancellationTokenSource();
+            // Cancelled by Ctrl+C, or by the host stopping.
+            using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(stopping);
             Volatile.Write(ref turn, cancellation);
             using var usage = UsageScope.Begin(host: Host, session: session, turn: ++turns);
             try
             {
-                Console.Write(MessageText.Format(CliUserText.AssistantPrompt));
+                _output.Write(MessageText.Format(CliUserText.AssistantPrompt));
                 await StreamToConsoleAsync(conversation, userInput, cancellation.Token);
-                Console.WriteLine("\n");
+                _output.WriteLine("\n");
             }
             catch (OperationCanceledException)
             {
-                Console.WriteLine(MessageText.Format(CliUserText.Stopped));
+                _output.WriteLine(MessageText.Format(CliUserText.Stopped));
             }
             catch (Exception ex)
             {
                 var failure = new TurnErrorHoles(ex.Message);
-                Console.WriteLine(MessageText.Format(CliUserText.TurnError, failure));
+                _output.WriteLine(MessageText.Format(CliUserText.TurnError, failure));
             }
             finally
             {
@@ -99,21 +115,29 @@ internal sealed class ConsoleChat(AgentEngine engine)
         }
     }
 
-    /// <summary>Run a single prompt and exit (non-interactive mode).</summary>
-    public async Task RunSinglePromptAsync(string userInput)
+    /// <summary>
+    /// Run a single prompt and exit (non-interactive mode). The host stopping cancels it, and that is a normal end, so
+    /// the host still stops and is disposed (FX278); any other failure exits with an error.
+    /// </summary>
+    public async Task RunSinglePromptAsync(string userInput, CancellationToken stopping = default)
     {
         using var usage = UsageScope.Begin(host: Host, session: $"{Host}_{Guid.NewGuid():N}", turn: 1);
         try
         {
-            await StreamToConsoleAsync(engine.StartConversation(), userInput);
-            Console.WriteLine();
+            await StreamToConsoleAsync(engine.StartConversation(), userInput, stopping);
+            _output.WriteLine();
             // One prompt is the whole session, so the line has no session total.
             if (usage.Records.Count > 0) WriteUsageLine(UsageText.Line(usage.Records, display: engine.Display));
+        }
+        catch (OperationCanceledException) when (stopping.IsCancellationRequested)
+        {
+            // Stopped by the host: said, and left to the host to stop and dispose, never Environment.Exit.
+            _output.WriteLine(MessageText.Format(CliUserText.Stopped));
         }
         catch (Exception ex)
         {
             var failure = new PromptErrorHoles(ex.Message);
-            Console.WriteLine(MessageText.Format(CliUserText.PromptError, failure));
+            _output.WriteLine(MessageText.Format(CliUserText.PromptError, failure));
             Environment.Exit(1);
         }
     }
@@ -147,20 +171,20 @@ internal sealed class ConsoleChat(AgentEngine engine)
                 case TextReasoningContent { Text.Length: > 0 } thinking:
                     var previous = Console.ForegroundColor;
                     Console.ForegroundColor = ConsoleColor.DarkGray;
-                    Console.Write(thinking.Text);
+                    _output.Write(thinking.Text);
                     Console.ForegroundColor = previous;
                     midLine = !thinking.Text.EndsWith('\n');
                     inThinking = true;
                     break;
                 case TextContent { Text.Length: > 0 } text:
                     // Separates the thinking from the answer that follows it.
-                    if (inThinking) Console.Write(midLine ? "\n\n" : "\n");
+                    if (inThinking) _output.Write(midLine ? "\n\n" : "\n");
                     inThinking = false;
-                    Console.Write(text.Text);
+                    _output.Write(text.Text);
                     midLine = !text.Text.EndsWith('\n');
                     break;
                 case FunctionCallContent call:
-                    if (midLine) Console.WriteLine();
+                    if (midLine) _output.WriteLine();
                     inThinking = false;
                     var asked = new ToolCallStatusHoles(call.Name, ToolCallText.Describe(call.Arguments));
                     WriteStatus(MessageText.Format(CliUserText.ToolCallStatus, asked));
@@ -175,16 +199,16 @@ internal sealed class ConsoleChat(AgentEngine engine)
             }
         }
 
-        // A status line in grey, cut short when it runs long.
-        static void WriteStatus(string line)
-        {
-            var previous = Console.ForegroundColor;
-            Console.ForegroundColor = ConsoleColor.DarkGray;
-            Console.WriteLine(line.Length > MaxStatusChars ? line[..MaxStatusChars] + "..." : line);
-            Console.ForegroundColor = previous;
-        }
-
         // The first line of a tool's answer, trimmed; nothing when it gave none.
         static string FirstLine(string? text) => (text ?? string.Empty).Split('\n', 2)[0].Trim();
+    }
+
+    /// <summary>A status line in grey, cut short when it runs long.</summary>
+    private void WriteStatus(string line)
+    {
+        var previous = Console.ForegroundColor;
+        Console.ForegroundColor = ConsoleColor.DarkGray;
+        _output.WriteLine(line.Length > MaxStatusChars ? $"{line[..MaxStatusChars]}..." : line);
+        Console.ForegroundColor = previous;
     }
 }

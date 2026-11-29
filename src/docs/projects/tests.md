@@ -221,6 +221,11 @@ preview. `PromptBuilder` checks text, an embedded resource, an attached file rea
 and an unmounted one reported. `ContainerPaths` checks a mapping, a root searched by the last parts of the path, and
 the drive letter. And there are `GitRoots` and `JsonRpcWriter`.
 
+The CLI's chat has tests of its own, in `LouisAgent.Cli.Tests`. `ConsoleChat` reads and writes through a reader and a
+writer, the console's unless a test hands its own, so `ConsoleChatTests` can hold what it does with the host's stop:
+a chat whose host is already stopping ends before its first prompt, a stop between turns ends it before the next line
+is read, and a single prompt the stop cancels ends said as stopped, never on the error path that ends the process.
+
 ### 12. The evals' tests
 
 `LouisAgent.Evals.Tests` holds the evals' unit tests, over transcripts written by hand and a fake judge's model.

@@ -24,7 +24,7 @@ public static class AcpHost
 {
     /// <summary>Runs the server. If it fails, the reason goes to the log and the process exits with an error.</summary>
     public static Task RunAsync(AgentCatalog catalog, HostServices? services = null) =>
-        GuardAsync(() => ServeAsync(AgentHost.Build(catalog, services ?? HostServices.None)));
+        GuardAsync(() => ServeAsync(AgentHost.Build(catalog, services ?? HostServices.None), CancellationToken.None));
 
     /// <summary>
     /// Runs the server on the host the builder made (F140.1): it starts the host, serves on its context, then stops
@@ -34,9 +34,12 @@ public static class AcpHost
     /// </summary>
     public static Task RunAcpAsync(this IHost host) => GuardAsync(() => host.RunAgentAsync(ServeAsync));
 
-    /// <summary>Serves Rider on the host's engine until it closes the pipe.</summary>
-    private static Task ServeAsync(AgentHostContext host) =>
-        new AcpServer(host.Engine, usageInChat: host.Agent.UsageInChat).RunAsync();
+    /// <summary>
+    /// Serves Rider on the host's engine until it closes the pipe, or until the host is stopping, which the server
+    /// notices between requests (FX278).
+    /// </summary>
+    private static Task ServeAsync(AgentHostContext host, CancellationToken stopping) =>
+        new AcpServer(host.Engine, usageInChat: host.Agent.UsageInChat).RunAsync(stopping);
 
     /// <summary>Runs the server, and logs why if it fails.</summary>
     private static async Task GuardAsync(Func<Task> serve)
