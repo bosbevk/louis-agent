@@ -8,14 +8,16 @@ namespace LouisAgent.Web.Themes.Tests.AfterHours;
 /// <summary>
 /// F185.1: every word After hours writes reads on what it stands on, at night and at dusk, at the 4.5 to 1 the web's
 /// guidelines ask of words, worked out and never rounded up. The words on the page and on what lies on the page, the
-/// dark words inside a card that is a lit window, a step's number and a code word wherever they stand, a button's
-/// words on its fill, and the picked row of a menu over its tint of the brand's colour.
+/// dark words inside a card that is a lit window, on the card and on each small ground a piece inside it draws, a
+/// tile's status over its wash on a card, a step's number and a code word wherever they stand, a button's words on its
+/// fill, and the picked row of a menu over its tint of the brand's colour.
 /// </summary>
 /// <remarks>
-/// A card sets the page's text names again inside itself from the theme's names for a card (the panes' own-words), so
-/// a value that reads a page name, such as a code word's <c>var(--bs-body-color)</c>, is followed to the card's name
-/// when the pair stands in a card. The list of those names is the one <c>ACardSetsItsOwnTextTests</c> holds the
-/// panes' mixin to, written again here since no test project references another.
+/// A card sets the page's text and ground names again inside itself from the theme's names for a card (the panes'
+/// own-words and own-grounds), so a value that reads a page name, such as a code word's <c>var(--bs-body-color)</c>,
+/// is followed to the card's name when the pair stands in a card. The list of those names is the one
+/// <c>ACardSetsItsOwnTextTests</c> and <c>ACardSetsItsOwnGroundsTests</c> hold the panes' mixins to, written again
+/// here since no test project references another.
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0123-ask-the-type.md">ADR 0123: ask the type</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0124-a-sites-look-is-a-theme-and-a-style.md">ADR 0124: a site's look is a theme and a style</seealso>
@@ -41,15 +43,16 @@ public class AfterHoursInksTests
         "--web-inset-fill", "--web-bar-fill", "--web-chip-fill", "--web-veil-fill", "--web-frost-fill", Code
     ];
 
-    /// <summary>The words a card writes in, each the theme's name for a card.</summary>
+    /// <summary>The words a card writes in, each the theme's name for a card, what is done among them.</summary>
     private static readonly string[] CardInks =
     [
         "--web-pane-ink", "--web-pane-bright", "--web-pane-text", "--web-pane-soft-text", "--web-pane-quiet-text",
-        "--web-pane-faint-text", "--web-pane-link"
+        "--web-pane-faint-text", "--web-pane-link", "--web-pane-done-text"
     ];
 
     /// <summary>
-    /// Each page name a card sets again, beside the card's name it takes: what the panes' own-words mixin writes.
+    /// Each page name a card sets again, beside the card's name it takes: what the panes' own-words and own-grounds
+    /// mixins write.
     /// </summary>
     private static readonly IReadOnlyDictionary<string, string> CardNameFor = new Dictionary<string, string>
     {
@@ -60,11 +63,33 @@ public class AfterHoursInksTests
         ["--bs-secondary-color"] = "--web-pane-quiet-text",
         ["--bs-tertiary-color"] = "--web-pane-faint-text",
         ["--bs-link-color"] = "--web-pane-link",
-        ["--bs-border-color"] = "--web-pane-line"
+        ["--bs-border-color"] = "--web-pane-line",
+        ["--bs-success-text-emphasis"] = "--web-pane-done-text",
+        ["--web-ok"] = "--web-pane-ok",
+        ["--bs-warning"] = "--web-pane-warning",
+        ["--bs-body-bg"] = "--web-pane-page-fill",
+        ["--bs-secondary-bg"] = "--web-pane-panel-fill",
+        ["--bs-tertiary-bg"] = "--web-pane-menu-fill",
+        ["--web-inset-fill"] = "--web-pane-inset-fill"
     };
 
     /// <summary>The fill of a card.</summary>
     private const string Card = "--web-pane-fill";
+
+    /// <summary>
+    /// What a piece inside a card draws its own small ground from, each a page name the card sets again: the page, a
+    /// panel, the menu and what is set into the page, such as a chat's bubble, a room, a well and a field.
+    /// </summary>
+    private static readonly string[] CardGrounds =
+        ["--bs-body-bg", "--bs-secondary-bg", "--bs-tertiary-bg", "--web-inset-fill"];
+
+    /// <summary>The colours a tile's status writes its words in: what is in place, and what is still open.</summary>
+    private static readonly string[] StatusInks = ["--web-ok", "--bs-warning"];
+
+    /// <summary>
+    /// How strongly a tile's status is washed with its own colour, as its rule in <c>Tile.razor.scss</c> writes it.
+    /// </summary>
+    private const double StatusWash = .16;
 
     /// <summary>The page's own ground.</summary>
     private const string Page = "--bs-body-bg";
@@ -116,6 +141,19 @@ public class AfterHoursInksTests
     private static IEnumerable<TestCaseData> InACard() =>
         from style in Styles
         from ink in CardInks
+        select new TestCaseData(style, ink).SetArgDisplayNames(style.Wire(), ink);
+
+    /// <summary>Every word a card writes on each ground a piece inside it draws, in each style.</summary>
+    private static IEnumerable<TestCaseData> OnAGroundInACard() =>
+        from style in Styles
+        from ink in CardInks
+        from ground in CardGrounds
+        select new TestCaseData(style, ink, ground).SetArgDisplayNames(style.Wire(), ink, ground);
+
+    /// <summary>Each status's word over its wash on a card, in each style.</summary>
+    private static IEnumerable<TestCaseData> AStatusInACard() =>
+        from style in Styles
+        from ink in StatusInks
         select new TestCaseData(style, ink).SetArgDisplayNames(style.Wire(), ink);
 
     /// <summary>Each piece's word on its fill, on the page and inside a card, in each style.</summary>
@@ -176,6 +214,29 @@ public class AfterHoursInksTests
     [TestCaseSource(nameof(InACard))]
     public void ACardsWord_ReadsOnTheCard(SiteStyle style, string ink) =>
         Reads(Values(style), ink, Card, inACard: true);
+
+    /// <summary>
+    /// A card's word reads on each small ground a piece inside the card draws from the page's ground names, which the
+    /// card sets again (Louis's pick "A, a card sets its grounds too").
+    /// </summary>
+    [TestCaseSource(nameof(OnAGroundInACard))]
+    public void ACardsWord_ReadsOnEachGroundInIt(SiteStyle style, string ink, string ground) =>
+        Reads(Values(style), ink, ground, inACard: true);
+
+    /// <summary>
+    /// A tile's status on a card, in place or still open, reads in its own colour over the wash of that colour the
+    /// tile lays on the card.
+    /// </summary>
+    [TestCaseSource(nameof(AStatusInACard))]
+    public void AStatusWord_ReadsOverItsWashOnACard(SiteStyle style, string ink)
+    {
+        var values = Values(style);
+        string words = Colour(values, ink, inACard: true);
+        string wash = Contrast.Blend(words, StatusWash, Colour(values, Card, inACard: true));
+
+        Assert.That(Contrast.Between(words, wash), Is.GreaterThanOrEqualTo(Contrast.ForWords),
+            $"{ink} {words} over its wash {wash}");
+    }
 
     /// <summary>A piece's word reads on its own fill, on the page and inside a card.</summary>
     [TestCaseSource(nameof(OnAPiece))]

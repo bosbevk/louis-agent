@@ -8,6 +8,7 @@
 
 @use "web/tools/colours";
 @use "theme-art";
+@use "theme-card";
 
 /* The values, as a set a piece can wear on its own: the page wears them under its theme and style, below, and a
    piece that keeps one look whatever the page wears, such as a picture of someone's website, includes them and
@@ -94,15 +95,8 @@
     --web-press-radius: var(--web-pill-radius);
     // Nothing hangs above a button.
     --web-press-hang: none;
-    // A card's words are the page's own.
-    --web-pane-ink: var(--bs-emphasis-color);
-    --web-pane-bright: var(--web-bright);
-    --web-pane-text: var(--bs-body-color);
-    --web-pane-soft-text: var(--web-soft-text);
-    --web-pane-quiet-text: var(--bs-secondary-color);
-    --web-pane-faint-text: var(--bs-tertiary-color);
-    --web-pane-link: var(--bs-link-color);
-    --web-pane-line: var(--bs-border-color);
+    // A card's words, and the grounds a piece in it draws, are the page's own.
+    @include theme-card.page-own();
     // Under the pointer it stays where it is: flat has no shading, so no shadow.
     --web-pane-hover-lift: 0px;
     --web-pane-hover-edge: inset 0 0 0 1px #5d6072;

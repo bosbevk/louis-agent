@@ -38,6 +38,8 @@ public class SurfaceNamesTests
         "--web-glass-white", "--web-glass-grey", "--web-tilt",
         "--web-pane-ink", "--web-pane-bright", "--web-pane-text", "--web-pane-soft-text", "--web-pane-quiet-text",
         "--web-pane-faint-text", "--web-pane-link", "--web-pane-line",
+        "--web-pane-done-text", "--web-pane-ok", "--web-pane-warning",
+        "--web-pane-page-fill", "--web-pane-panel-fill", "--web-pane-menu-fill", "--web-pane-inset-fill",
         "--web-float-shadow", "--web-frost-fill", "--web-frost-blur",
         "--web-veil-fill", "--web-veil-edge", "--web-veil-blur",
         "--web-inset-fill", "--web-inset-edge",

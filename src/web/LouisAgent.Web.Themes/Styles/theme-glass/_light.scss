@@ -11,6 +11,7 @@
 @use "sass:color";
 @use "web/tools/colours";
 @use "theme-art";
+@use "theme-card";
 
 // The page: the second violet step, a little over half way into white, deep enough for a white rim to stand on.
 $page: color.mix(#9282ff, #ffffff, 54%);
@@ -103,15 +104,8 @@ $page: color.mix(#9282ff, #ffffff, 54%);
     --web-press-radius: var(--web-pill-radius);
     // Nothing hangs above a button.
     --web-press-hang: none;
-    // A card's words are the page's own.
-    --web-pane-ink: var(--bs-emphasis-color);
-    --web-pane-bright: var(--web-bright);
-    --web-pane-text: var(--bs-body-color);
-    --web-pane-soft-text: var(--web-soft-text);
-    --web-pane-quiet-text: var(--bs-secondary-color);
-    --web-pane-faint-text: var(--bs-tertiary-color);
-    --web-pane-link: var(--bs-link-color);
-    --web-pane-line: var(--bs-border-color);
+    // A card's words, and the grounds a piece in it draws, are the page's own.
+    @include theme-card.page-own();
     // Under the pointer it lifts, and its light is in the hover drawing: no edge, and the shadow it always throws.
     --web-pane-hover-lift: -3px;
     --web-pane-hover-edge: 0 0 transparent;

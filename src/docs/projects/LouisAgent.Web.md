@@ -955,14 +955,29 @@ drawing, and a box of several lines keeps the small corner whatever the theme. A
 pill a button always was until a theme says otherwise, and glass and flat set the pill. The space just
 above a button is drawn from `--web-press-hang`, a background that is `none` until a theme says otherwise. A theme
 may hang two thin lines there, written in the sheet in the current colour. That colour is the fill's on a filled
-button and the words' own on an outlined one. Glass, flat and retro set `none`. A card has names for its words, so
-a theme can light a card at night and still write on it. There are eight, one for each text and line colour a piece
-inside a card reads: `--web-pane-ink`, `--web-pane-bright`, `--web-pane-text`, `--web-pane-soft-text`,
-`--web-pane-quiet-text`, `--web-pane-faint-text`, `--web-pane-link` and `--web-pane-line`. The card's tool, `pane`,
-sets the page's own names again from them inside the card, as Bootstrap's colour modes do for one element. A float
-does the same only while it wears a card's fill. The card sets no colour of its own, since what holds it may give it
-one, as a demo's mocked site gives its cards the business's ink. Each name is the page's own until a theme says
-otherwise, and glass, flat and retro set the page's own. A step's number has its six names, the main button at rest drawn as a circle until a theme says otherwise. The line
+button and the words' own on an outlined one. Glass, flat and retro set `none`.
+
+A card has names for its words, so a theme can light a card at night and still write on it. There are eleven, one
+for each text and line colour a piece inside a card reads: `--web-pane-ink`, `--web-pane-bright`,
+`--web-pane-text`, `--web-pane-soft-text`, `--web-pane-quiet-text`, `--web-pane-faint-text`, `--web-pane-link` and
+`--web-pane-line`, and the three colours a status writes in. Those are `--web-pane-done-text` for what is done,
+`--web-pane-ok` for what is in place and `--web-pane-warning` for what is still open, which a tile's badge writes its
+words in. The card's tool, `pane`, sets the page's own names again from them inside the card, as Bootstrap's colour
+modes do for one element. The card sets no colour of its own, since what holds it may give it one, as a demo's mocked
+site gives its cards the business's ink. A word that no rule colours takes its colour from what the card stands in,
+so on a lit card it can still be the page's pale one.
+
+A card has names for its grounds as well. A piece inside a card often draws a small ground of its own: a status pill
+or a well on the menu's colour, a chat's bubble on the page's, a room on a panel's, a field on an inset's. On a lit
+card those grounds would stay the page's dark ones under the card's dark words. So there are four more names, one for
+each ground such a piece reads: `--web-pane-page-fill`, `--web-pane-panel-fill`, `--web-pane-menu-fill` and
+`--web-pane-inset-fill`. The same tool sets the page's `--bs-body-bg`, `--bs-secondary-bg`, `--bs-tertiary-bg` and
+`--web-inset-fill` again from them inside the card, and draws no ground itself, since the card's fill is the pane's.
+A float does both, its words and its grounds, only while it wears a card's fill. Each of the fifteen names is the
+page's own until a theme says otherwise. Glass, flat and retro set the page's own through one mixin of values in the
+themes project, `page-own`, so no card in them changes.
+
+A step's number has its six names, the main button at rest drawn as a circle until a theme says otherwise. The line
 that says the agent is working has its light, the strongest ink until a theme says otherwise. Last come
 the drawings a theme may lay on a piece, one name for each part and state, such as `--web-art-pane-rest` and
 `--web-art-press-hover`, which a theme sets to a drawing's address; the framework draws none, so each is `none`.

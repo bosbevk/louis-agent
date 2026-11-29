@@ -104,6 +104,15 @@
     --web-pane-faint-text: var(--bs-tertiary-color);
     --web-pane-link: var(--bs-link-color);
     --web-pane-line: var(--bs-border-color);
+    // A status on it writes in a deeper green and amber than the page's, to read over its own wash on the white.
+    --web-pane-done-text: var(--bs-success-text-emphasis);
+    --web-pane-ok: #146439;
+    --web-pane-warning: #704f00;
+    // A piece in it draws its small ground in the page's own lilacs, where the dark words read.
+    --web-pane-page-fill: var(--bs-body-bg);
+    --web-pane-panel-fill: var(--bs-secondary-bg);
+    --web-pane-menu-fill: var(--bs-tertiary-bg);
+    --web-pane-inset-fill: var(--web-inset-fill);
     // Under the pointer it stays where it is: no shading, so no shadow.
     --web-pane-hover-lift: 0px;
     --web-pane-hover-edge: inset 0 0 0 1px #6b4dff;

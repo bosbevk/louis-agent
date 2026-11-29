@@ -227,7 +227,16 @@ gives everything in it dark words
 (`#110a40`, `#3d3670` and the faint `#55516e`) with a deep violet link. At dusk the card's words are simply the
 page's own, since both are dark on light.
 
-Only a card sets its own words, so anything else that floats over the page keeps the page's words, and at night it
+A piece inside a card that draws a small ground of its own reads it from the page's ground names, and the card sets
+those again too. So at night After hours gives a card light grounds in the violet family: the page's is nearly white
+(`#faf9ff`), a panel's and the menu's are the lilac a step and two deeper (`#ebe8ff` and `#e2dfff`), and what is set
+into the card, such as a field, is white. A status pill, a well, a chat's bubble or a room then stands light under
+the card's dark words. At dusk those grounds are the page's own lilacs, where the dark words already read. A tile's
+status writes its words in its own colour over a faint wash of it, and on a white or near white card the page's
+green and amber come out too pale. So inside a card, in both styles, what is in place is a deep green (`#146439`) and
+what is still open a deep amber (`#704f00`). What is done is written in the card's dark words.
+
+Only a card sets its own words and grounds, so anything else that floats over the page keeps the page's, and at night it
 has to stay dark for them to read. The search window, a veil on the showroom's stage and a frosted float such as the
 agent's answer are a panel's deep violet at night, and white at dusk. Two small pieces show up both on the page and
 inside a card, so they carry their own words instead of the page's. A step's number is a small lit label with dark
@@ -248,7 +257,9 @@ their own, so they keep their own corner and hang nothing.
 
 `AfterHoursInksTests` holds every one of those words to 4.5 to 1 or more on what it stands on, in both styles,
 worked out and never rounded up. It checks the page's words on the page, a panel, the menu, the search window, an
-inset, the bar, a chip, a veil, a frosted float and a code listing. It checks a card's words on the card, a step's
+inset, the bar, a chip, a veil, a frosted float and a code listing. It checks a card's words on the card and on each
+of the four grounds a piece inside the card draws, and a tile's status, in place or still open, over its wash on a
+card. It checks a step's
 number, a code word, the main button, the second button under the pointer and your own message on their fills, both
 on the page and inside a card, and a listing's numbers and comments on the code's ground. It also checks the purple
 of a topic line on the page, and the picked row of a menu over the tint of the brand's colour it is laid on. That
@@ -292,6 +303,7 @@ framework really sets.
 | `Styles/theme-glass/_dark.scss`, `_light.scss` | Glass's values in the dark style and in the light |
 | `Styles/theme-flat/_dark.scss`, `_light.scss` | Flat's values in the dark style and in the light |
 | `Styles/_theme-art.scss` | The list of drawings, written once, and the three ways a theme names them: each to its drawing, each to none, or none but the mark's |
+| `Styles/_theme-card.scss` | A card that is the page's own: the theme's names for a card's words and grounds, each set to the page's, which glass, flat and retro include |
 | `wwwroot/glass/dark/`, `wwwroot/glass/light/` | Glass's drawings, one SVG for each part and state, and the page behind, `silk.webp`, served at `_content/LouisAgent.Web.Themes/` |
 | `wwwroot/after-hours/dark/`, `wwwroot/after-hours/light/` | After hours' page behind, `sky.svg`: stars and a crescent moon at night, a pale sky and a white moon at dusk |
 | `wwwroot/flat/dark/`, `wwwroot/flat/light/` | Flat's three drawings: the mark and the bar's ball, each a disc with the brand's stepped l, and the name's o |

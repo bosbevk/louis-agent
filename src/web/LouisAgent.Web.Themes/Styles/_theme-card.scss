@@ -1,0 +1,22 @@
+/* A card that is the page's own (F185.1): the theme's names for a card's words and for the grounds a piece inside it
+   draws, each set to the page's own, as the framework sets them. A theme whose card sits on the page as a panel
+   does, glass, flat and retro, includes it in each style's block, so a card changes nothing there. Values only, as
+   theme-art's are (ADR 0124); a theme whose card is lit, such as After hours, writes its own instead. */
+
+@mixin page-own() {
+    --web-pane-ink: var(--bs-emphasis-color);
+    --web-pane-bright: var(--web-bright);
+    --web-pane-text: var(--bs-body-color);
+    --web-pane-soft-text: var(--web-soft-text);
+    --web-pane-quiet-text: var(--bs-secondary-color);
+    --web-pane-faint-text: var(--bs-tertiary-color);
+    --web-pane-link: var(--bs-link-color);
+    --web-pane-line: var(--bs-border-color);
+    --web-pane-done-text: var(--bs-success-text-emphasis);
+    --web-pane-ok: var(--web-ok);
+    --web-pane-warning: var(--bs-warning);
+    --web-pane-page-fill: var(--bs-body-bg);
+    --web-pane-panel-fill: var(--bs-secondary-bg);
+    --web-pane-menu-fill: var(--bs-tertiary-bg);
+    --web-pane-inset-fill: var(--web-inset-fill);
+}

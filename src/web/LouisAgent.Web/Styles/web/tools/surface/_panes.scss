@@ -6,10 +6,11 @@
 
 /* A card or a panel: its fill and its drawing, its edge and corner, the shadow it throws and the blur behind it. A
    piece that has its own corner or look today passes it, and the theme's names stand in for the rest. It sets its
-   own words too, unless what calls it fills it with something other than a card's fill. */
+   own words too, and the grounds they stand on, unless what calls it fills it with something other than a card's
+   fill. */
 @mixin pane($fill: var(--web-glass-tint, var(--web-pane-fill)), $edge: var(--web-pane-edge), $radius: var(--web-pane-radius),
     $shadow: var(--web-pane-shadow), $own-words: true) {
-    @if $own-words { @include own-words(); }
+    @if $own-words { @include own-words(); @include own-grounds(); }
     border: $edge;
     border-radius: $radius;
     box-shadow: $shadow;
@@ -29,7 +30,8 @@
    gives every piece inside it that reads a name dark words without the piece knowing, as Bootstrap's colour modes
    set the names again for one element and all inside it. It sets no colour of its own: what holds a card may give
    it one, as a demo's mocked site gives its cards the business's ink. A theme that gives a card the page's own words
-   changes nothing. */
+   changes nothing. The colours a status writes in, what is done, what is in place and what is still open, are words
+   too, so a tile's badge on a lit card reads (Louis's pick "A, a card sets its grounds too"). */
 @mixin own-words() {
     --bs-emphasis-color: var(--web-pane-ink);
     --web-bright: var(--web-pane-bright);
@@ -39,6 +41,22 @@
     --bs-tertiary-color: var(--web-pane-faint-text);
     --bs-link-color: var(--web-pane-link);
     --bs-border-color: var(--web-pane-line);
+    --bs-success-text-emphasis: var(--web-pane-done-text);
+    --web-ok: var(--web-pane-ok);
+    --bs-warning: var(--web-pane-warning);
+}
+
+/* The grounds on a card (F185.1, Louis's pick "A, a card sets its grounds too"): the page's ground names set again
+   inside it, from the theme's names for a card, as its words are. A piece inside a card that draws a small ground of
+   its own reads one of these, such as a status pill or a well on the menu's, a chat's bubble on the page's, a room on
+   a panel's and a field on an inset's, so on a lit card it stands light under the card's dark words without knowing.
+   It draws no ground itself: the card's fill is the pane's. A theme that gives a card the page's own grounds changes
+   nothing. */
+@mixin own-grounds() {
+    --bs-body-bg: var(--web-pane-page-fill);
+    --bs-secondary-bg: var(--web-pane-panel-fill);
+    --bs-tertiary-bg: var(--web-pane-menu-fill);
+    --web-inset-fill: var(--web-pane-inset-fill);
 }
 
 /* A piece set into the page, such as the chat's card (Louis's pick C of three): a pane with the inset's fill and
@@ -103,7 +121,7 @@
 }
 
 /* A pane that floats over the page, such as a menu's list or the way back up: a pane with the shadow a theme gives
-   what floats. It sets its own words as a card does only while it wears a card's fill. */
+   what floats. It sets its own words and grounds as a card does only while it wears a card's fill. */
 @mixin float($radius: var(--web-pane-radius), $fill: var(--web-pane-fill)) {
     @include pane($fill: $fill, $radius: $radius, $shadow: var(--web-float-shadow),
         $own-words: $fill == var(--web-pane-fill));

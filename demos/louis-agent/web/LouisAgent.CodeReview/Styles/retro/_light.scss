@@ -5,6 +5,7 @@
 
 @use "web/tools/colours";
 @use "theme-art";
+@use "theme-card";
 
 :root[data-theme="retro"][data-style="light"] {
     // Written once each: the build makes the number form from the same value.
@@ -87,15 +88,8 @@
     --web-press-radius: var(--web-pill-radius);
     // Nothing hangs above a button.
     --web-press-hang: none;
-    // A card's words are the page's own.
-    --web-pane-ink: var(--bs-emphasis-color);
-    --web-pane-bright: var(--web-bright);
-    --web-pane-text: var(--bs-body-color);
-    --web-pane-soft-text: var(--web-soft-text);
-    --web-pane-quiet-text: var(--bs-secondary-color);
-    --web-pane-faint-text: var(--bs-tertiary-color);
-    --web-pane-link: var(--bs-link-color);
-    --web-pane-line: var(--bs-border-color);
+    // A card's words, and the grounds a piece in it draws, are the page's own.
+    @include theme-card.page-own();
 
     // Under the pointer it stays where it is and its line turns to the colour you press.
     --web-pane-hover-lift: 0px;

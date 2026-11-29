@@ -1,7 +1,8 @@
 /* After hours, at night (F185.1, ADR 0124): a deep violet page with pale words, and a card that is a lit window: a
    bright fill with dark words on it, a soft violet glow round it and no edge, with small square corners. The bar, an
    inset and a chip sit on the page with a violet line. What floats over the page with the page's words in it, the
-   search window, a veil and the agent's answer, is a panel's deep violet, since only a card sets its own words. A
+   search window, a veil and the agent's answer, is a panel's deep violet, since only a card sets its own words and
+   the light grounds a piece inside it draws. A
    step's number is a small lit label with dark words wherever it stands, and a code word a deep violet chip with
    pale words, so both read on the page and inside a card. The one colour is Ultraviolet. The mark is flat's violet
    disc. Behind the page is the night sky, stars and a crescent moon. A button is a door's sign, with a small corner,
@@ -105,6 +106,16 @@
     --web-pane-faint-text: #55516e;
     --web-pane-link: #3a22c4;
     --web-pane-line: #cfc9ff;
+    // A status on it writes in a deep green and a deep amber, and what is done in the dark words.
+    --web-pane-done-text: #3d3670;
+    --web-pane-ok: #146439;
+    --web-pane-warning: #704f00;
+    // A piece in it draws its small ground light: the page's nearly white, a panel's and the menu's the lilac a step
+    // and two deeper, and what is set into it white.
+    --web-pane-page-fill: #faf9ff;
+    --web-pane-panel-fill: #ebe8ff;
+    --web-pane-menu-fill: #e2dfff;
+    --web-pane-inset-fill: #ffffff;
     // Under the pointer it stays where it is: no shading, so no shadow.
     --web-pane-hover-lift: 0px;
     --web-pane-hover-edge: inset 0 0 0 1px #6b4dff;

@@ -15,9 +15,13 @@
    under the pointer may lean towards it: the tilt, in degrees across its width and
    its height, 0 for a pane that stays still, as today.
    The words on a pane have names of their own, one for each text and line colour a piece inside it reads: the
-   strongest ink, the brightest, body text, soft, quiet and faint text, a link and a line. A pane sets the page's
-   names again from them for everything inside it, so a theme whose card is lit can give it dark words. Today each
-   is the page's own.
+   strongest ink, the brightest, body text, soft, quiet and faint text, a link and a line, and the colours a status
+   writes in: what is done, what is in place and what is still open. A pane sets the page's names again from them for
+   everything inside it, so a theme whose card is lit can give it dark words. Today each is the page's own.
+   The grounds on a pane have names of their own too, one for each ground a piece inside it draws a small ground of
+   its own from: the page, a panel, the menu and what is set into the page. A pane sets the page's ground names again
+   from them, so on a lit card a status pill, a well, a chat's bubble or a field stands light under its dark words.
+   Today each is the page's own.
    A float is a pane over the page, such as a menu's list: the shadow it throws, the menu's today. A frosted float
    is one that stands over the page's words, such as the agent's answer: its body and its blur, a pane's today.
    A veil is a panel the stage shows through, such as the showroom's rail: its fill, its edge and its blur, the
@@ -87,6 +91,13 @@
     --web-pane-faint-text: var(--bs-tertiary-color);
     --web-pane-link: var(--bs-link-color);
     --web-pane-line: var(--bs-border-color);
+    --web-pane-done-text: var(--bs-success-text-emphasis);
+    --web-pane-ok: var(--web-ok);
+    --web-pane-warning: var(--bs-warning);
+    --web-pane-page-fill: var(--bs-body-bg);
+    --web-pane-panel-fill: var(--bs-secondary-bg);
+    --web-pane-menu-fill: var(--bs-tertiary-bg);
+    --web-pane-inset-fill: var(--web-inset-fill);
 
     --web-float-shadow: 0 18px 40px -16px rgba(var(--web-shadow-rgb), .8);
     --web-frost-fill: var(--web-pane-fill);
