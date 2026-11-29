@@ -323,6 +323,7 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 
 | Id | When | What |
 |---|---|---|
+| FX280 | 2026-11-30 | The framework Orbi's explain-code case shows the builder's listing, and its recordings are a live run's again |
 | FX281 | 2026-11-30 | The ACP server stops waiting for stdin on a stop and joins its requests on every way out; -32600 for a line that is no request |
 | FX280 | 2026-11-29 | With two guides in place on a page, every place that scrolls away steps back, so one off screen never answers |
 | FX279 | 2026-11-29 | SIGQUIT is a console host's graceful stop on Windows alone, so Unix keeps its core dump |

@@ -1298,6 +1298,16 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX280 · An eval asks about the code people see today
+
+The framework Orbi's eval had a case that pasted a `Program.cs` and asked the agent to explain it. When F140.1 moved
+every program onto the builder, the page started showing other lines, but the case kept the old ones, so it went on
+grading an answer about code no visitor could see any more. The listing and its criterion now match the page, and
+one live run re-recorded the eval, so the free replay plays what the agent says about today's program. That run also
+caught the agent explaining what two calls do inside, which its skill says to leave out, so the case still earns its
+place. An eval is a test of what people meet, so it moves when what they meet moves. Skill 12 (evaluation: a case is
+only worth what it still resembles).
+
 ## FX281 · A wait you can't cancel is one you stop making
 
 The ACP server reads Rider's lines in a loop, starts each request as it comes, and once the loop ends waits for every
