@@ -2,7 +2,7 @@ using LouisAgent.Core.Hosting.Builder;
 
 namespace LouisAgent.Core.Telemetry.Tests;
 
-/// <summary>F140.1, step 5: <c>Telemetry()</c> names the OpenTelemetry tracer and sink on the builder.</summary>
+/// <summary>F140.1: <c>Telemetry()</c> names the OpenTelemetry tracer and sink on the builder.</summary>
 public class TelemetryPartTests
 {
     /// <summary>The builder's services hold the OTLP telemetry.</summary>

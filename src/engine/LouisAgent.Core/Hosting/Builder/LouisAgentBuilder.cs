@@ -3,12 +3,12 @@ using LouisAgent.Composition.Packs;
 using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Hosting.Builder.Messages;
+using LouisAgent.Core.Hosting.Builder.Messages.Holes;
 using LouisAgent.Core.Hosting.Discovery;
 using LouisAgent.Core.Llm.Providers;
 using LouisAgent.Core.Sessions.Replay.Store;
 using LouisAgent.Core.Telemetry;
 using LouisAgent.Core.Web;
-using LouisAgent.Core.Hosting.Builder.Messages.Holes;
 
 namespace LouisAgent.Core.Hosting.Builder;
 
@@ -23,12 +23,13 @@ namespace LouisAgent.Core.Hosting.Builder;
 /// the catalogue is named with <c>Add</c>, a part of the host is bare (Louis, 2026-11-29). The catalogue comes from
 /// one source, whole or part by part, never both, so nothing is quietly merged.
 /// </remarks>
+/// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0137-a-host-composes-through-one-builder.md">ADR 0137: a host composes through one builder</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0120-nothing-is-hand-wired-from-the-framework.md">ADR 0120: nothing is hand-wired from the framework</seealso>
 /// <seealso href="https://refactoring.guru/design-patterns/builder">Builder (Refactoring.Guru)</seealso>
 public sealed class LouisAgentBuilder
 {
-    private readonly CatalogEntries<IAgentIdentity> _identities = new("identity", nameof(AddIdentity));
-    private readonly CatalogEntries<IAgentPack> _packs = new("pack", nameof(AddPack));
+    private readonly CatalogEntries<IAgentIdentity> _identities = new(CatalogPart.Identity);
+    private readonly CatalogEntries<IAgentPack> _packs = new(CatalogPart.Pack);
     private readonly List<ILlmProvider> _providers = [];
     private AgentCatalog? _whole;
     private Func<AgentOptions, ReplayStore?, IWebAccess>? _web;
@@ -52,7 +53,7 @@ public sealed class LouisAgentBuilder
     /// <summary>
     /// Asks for a pack by its type: the host's instance of it if there is one, else one built from it.
     /// </summary>
-    public LouisAgentBuilder AddPack<TPack>() where TPack : IAgentPack
+    public LouisAgentBuilder AddPack<TPack>() where TPack : class, IAgentPack
     {
         _packs.Add(typeof(TPack));
         return this;
@@ -66,7 +67,7 @@ public sealed class LouisAgentBuilder
     }
 
     /// <summary>Asks for an identity by its type, as a pack is asked for.</summary>
-    public LouisAgentBuilder AddIdentity<TIdentity>() where TIdentity : IAgentIdentity
+    public LouisAgentBuilder AddIdentity<TIdentity>() where TIdentity : class, IAgentIdentity
     {
         _identities.Add(typeof(TIdentity));
         return this;
@@ -110,9 +111,15 @@ public sealed class LouisAgentBuilder
     /// </summary>
     public AgentCatalog BuildCatalog()
     {
-        if (_whole is not null && (_identities.Any || _packs.Any))
+        // Named by the calls the host actually made beside the whole catalogue, so the refusal says what to take out.
+        string[] madeBeside =
+        [
+            .. new[] { (_packs.HasAny, _packs.AddCall), (_identities.HasAny, _identities.AddCall) }
+                .Where(call => call.HasAny).Select(call => call.AddCall)
+        ];
+        if (_whole is not null && madeBeside.Length > 0)
         {
-            var sources = new CatalogFromTwoSourcesHoles($"{nameof(AddPack)}, {nameof(AddIdentity)}");
+            var sources = new CatalogFromTwoSourcesHoles(string.Join(", ", madeBeside));
             throw new AgentCatalogException(MessageText.Format(BuilderErrorMessage.CatalogFromTwoSources, sources));
         }
 

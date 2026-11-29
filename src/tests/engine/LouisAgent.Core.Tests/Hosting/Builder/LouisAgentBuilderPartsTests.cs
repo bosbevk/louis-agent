@@ -13,7 +13,7 @@ using Microsoft.Extensions.AI;
 namespace LouisAgent.Core.Tests.Hosting.Builder;
 
 /// <summary>
-/// F140.1, step 3: the host's parts on the builder, its model providers, its web, its telemetry and its tool
+/// F140.1: the host's parts on the builder, its model providers, its web, its telemetry and its tool
 /// discovery, become the <see cref="HostServices"/> a host is built with, and none of each where none was named.
 /// </summary>
 public class LouisAgentBuilderPartsTests

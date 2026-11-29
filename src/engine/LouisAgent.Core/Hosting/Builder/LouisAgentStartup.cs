@@ -24,7 +24,8 @@ namespace LouisAgent.Core.Hosting.Builder;
 public static class LouisAgentStartup
 {
     /// <summary>
-    /// Names the host's parts and its catalogue in <paramref name="build"/>, and adds them to the host.
+    /// Names the host's parts and its catalogue in <paramref name="build"/>, and adds them to the host. A host calls it
+    /// once: a second call registers everything again, and the last one wins.
     /// </summary>
     public static IHostApplicationBuilder AddLouisAgent(this IHostApplicationBuilder builder,
         Action<LouisAgentBuilder> build) =>

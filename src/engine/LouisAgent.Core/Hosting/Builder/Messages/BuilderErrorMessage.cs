@@ -29,5 +29,13 @@ public enum BuilderErrorMessage
         The host adds it as {Add}(new {Name}(…)).
         """)]
     [Holes(typeof(NeedsItsSettingsHoles))]
-    NeedsItsSettings
+    NeedsItsSettings,
+
+    [Description(
+        """
+        The {Kind} '{Name}' was asked for by an abstract type, so nothing can be built from it.
+        Ask for a concrete type, or add an instance.
+        """)]
+    [Holes(typeof(IsAbstractHoles))]
+    IsAbstract
 }

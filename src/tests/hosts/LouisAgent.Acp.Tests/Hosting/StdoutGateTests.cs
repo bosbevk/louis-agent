@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 namespace LouisAgent.Acp.Tests.Hosting;
 
 /// <summary>
-/// F140.1, step 1, the stdout gate: a console host built on .NET's own host builder through <c>AddLouisAgent</c>
+/// F140.1, the stdout gate: a console host built on .NET's own host builder through <c>AddLouisAgent</c>
 /// writes nothing to stdout, since stdout is the ACP and MCP servers' protocol and a log line there breaks the client
 /// (ADR 0009). .NET's console logger, which the builder adds by default, is what it keeps out.
 /// </summary>

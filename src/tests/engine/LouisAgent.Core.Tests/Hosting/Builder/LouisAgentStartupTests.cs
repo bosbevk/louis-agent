@@ -14,7 +14,7 @@ using Microsoft.Extensions.Logging;
 namespace LouisAgent.Core.Tests.Hosting.Builder;
 
 /// <summary>
-/// F140.1, step 4: <c>AddLouisAgent</c> on .NET's real host builder registers what the builder made: the catalogue
+/// F140.1: <c>AddLouisAgent</c> on .NET's real host builder registers what the builder made: the catalogue
 /// and the services at once, so a broken catalogue stops the program before anything runs, and the host's context
 /// built only when something first asks for it, so the MCP host can skip the model.
 /// </summary>

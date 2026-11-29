@@ -6,7 +6,7 @@ using Microsoft.Extensions.FileProviders;
 namespace LouisAgent.Core.Tests.Hosting.Builder;
 
 /// <summary>
-/// F140.1, step 2: the builder's catalogue keeps F140's rules. It comes from one source, a pack is added by its
+/// F140.1: the builder's catalogue keeps F140's rules. It comes from one source, a pack is added by its
 /// instance or its type, the same type is one pack, the host's instance is the one kept, and what can't be built or
 /// is added twice stops start-up by name.
 /// </summary>
@@ -92,6 +92,56 @@ public class LouisAgentBuilderTests
         Assert.That(refused.Message, Does.Contain("AddCatalog"));
     }
 
+    /// <summary>
+    /// The refusal names only the calls the host made beside the whole catalogue, so a host that added an identity
+    /// alone isn't told it added a pack.
+    /// </summary>
+    [Test]
+    public void TheTwoSourcesRefusal_NamesOnlyTheCallsMade()
+    {
+        var builder = new LouisAgentBuilder().AddCatalog(AgentCatalog.CoreOnly).AddIdentity<SoloIdentity>();
+
+        var refused = Assert.Throws<AgentCatalogException>(() => builder.BuildCatalog())!;
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(refused.Message, Does.Contain("AddIdentity"));
+            Assert.That(refused.Message, Does.Not.Contain("AddPack"));
+        });
+    }
+
+    /// <summary>
+    /// The catalogue keeps the order parts were first asked for, the host's instance taking its type's place, since
+    /// the first identity's voice is the host's default.
+    /// </summary>
+    [Test]
+    public void TheCatalogue_KeepsTheOrderFirstAsked()
+    {
+        var hostsPack = new SettingsPack("the host's");
+        var catalog = new LouisAgentBuilder()
+            .AddIdentity<SoloIdentity>().AddIdentity<OtherIdentity>()
+            .AddPack<SettingsPack>().AddPack<SharedPack>().AddPack(hostsPack)
+            .BuildCatalog();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(catalog.Identities.Select(identity => identity.Name), Is.EqualTo(new[] { "solo", "other" }));
+            Assert.That(catalog.Packs[0], Is.SameAs(hostsPack), "the host's instance where its type was first asked");
+            Assert.That(catalog.Packs[1].Name, Is.EqualTo("shared"));
+        });
+    }
+
+    /// <summary>
+    /// A pack asked for by an abstract type, which nothing can be built from, stops the host by name.
+    /// </summary>
+    [Test]
+    public void APackAskedForByAnAbstractType_StopsTheHost_NamingIt()
+    {
+        var refused = Assert.Throws<AgentCatalogException>(() => new LouisAgentBuilder().AddPack<AbstractPack>())!;
+
+        Assert.That(refused.Message, Does.Contain($"'{nameof(AbstractPack)}' was asked for by an abstract type"));
+    }
+
     /// <summary>A catalogue given whole is the one the host runs, untouched.</summary>
     [Test]
     public void ACatalogueGivenWhole_IsTheOneBuilt()
@@ -154,6 +204,23 @@ public class LouisAgentBuilderTests
         public IReadOnlyList<PackToolset> Toolsets => [];
         public IFileProvider Prompts { get; } = new NullFileProvider();
         public IReadOnlyList<string> Requires => [];
+    }
+
+    /// <summary>A pack type nothing can be built from.</summary>
+    private abstract class AbstractPack : IAgentPack
+    {
+        public abstract string Name { get; }
+        public IReadOnlyList<PackToolset> Toolsets => [];
+        public IFileProvider Prompts { get; } = new NullFileProvider();
+        public IReadOnlyList<string> Requires => [];
+    }
+
+    /// <summary>A second identity, named after the first.</summary>
+    private sealed class OtherIdentity : IAgentIdentity
+    {
+        public string Name => "other";
+        public IFileProvider Prompts { get; } = new NullFileProvider();
+        public IReadOnlyList<string> Packs => [];
     }
 
     /// <summary>An identity that names the shared pack.</summary>

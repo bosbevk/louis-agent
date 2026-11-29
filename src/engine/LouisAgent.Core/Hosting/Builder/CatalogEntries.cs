@@ -1,3 +1,4 @@
+using LouisAgent.Choices;
 using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Hosting.Builder.Messages;
@@ -15,33 +16,50 @@ namespace LouisAgent.Core.Hosting.Builder;
 /// Louis's pick for settings (2026-11-29, "option 1, with removal of the new() constraint"): the host adds a part with
 /// settings as an instance, and a type with no parameterless constructor and no instance stops start-up by name.
 /// </remarks>
-/// <param name="kind">What a part is, in a refusal: <c>pack</c> or <c>identity</c>.</param>
-/// <param name="add">The call the host adds one with, in a refusal: <c>AddPack</c> or <c>AddIdentity</c>.</param>
-internal sealed class CatalogEntries<TPart>(string kind, string add) where TPart : class
+/// <param name="part">Which kind of part this holds, as a refusal names it.</param>
+/// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0137-a-host-composes-through-one-builder.md">ADR 0137: a host composes through one builder</seealso>
+internal sealed class CatalogEntries<TPart>(CatalogPart part) where TPart : class
 {
     private readonly List<Type> _order = [];
     private readonly Dictionary<Type, TPart?> _instances = [];
 
     /// <summary>Whether anything was added at all.</summary>
-    public bool Any => _order.Count > 0;
+    public bool HasAny => _order.Count > 0;
+
+    /// <summary>The builder's call that adds one of these, as a refusal names it.</summary>
+    public string AddCall => part switch
+    {
+        CatalogPart.Pack => nameof(LouisAgentBuilder.AddPack),
+        CatalogPart.Identity => nameof(LouisAgentBuilder.AddIdentity),
+        _ => throw new ArgumentOutOfRangeException(nameof(part), part, null)
+    };
 
     /// <summary>Keeps the instance the host built; a second instance of its type stops the host.</summary>
-    public void Add(TPart part)
+    public void Add(TPart added)
     {
-        var type = part.GetType();
-        if (_instances.TryGetValue(type, out var added) && added is not null)
+        var type = added.GetType();
+        if (_instances.TryGetValue(type, out var kept) && kept is not null)
         {
-            var twice = new AddedTwiceHoles(kind, type.Name);
+            var twice = new AddedTwiceHoles(part.Wire(), type.Name);
             throw new AgentCatalogException(MessageText.Format(BuilderErrorMessage.AddedTwice, twice));
         }
 
         Remember(type);
-        _instances[type] = part;
+        _instances[type] = added;
     }
 
-    /// <summary>Asks for a part by its type, to be built or matched to the host's instance later.</summary>
+    /// <summary>
+    /// Asks for a part by its type, to be built or matched to the host's instance later; an abstract type, which
+    /// nothing can be built from, stops the host at once.
+    /// </summary>
     public void Add(Type type)
     {
+        if (type.IsAbstract)
+        {
+            var abstractType = new IsAbstractHoles(part.Wire(), type.Name);
+            throw new AgentCatalogException(MessageText.Format(BuilderErrorMessage.IsAbstract, abstractType));
+        }
+
         Remember(type);
         _instances.TryAdd(type, null);
     }
@@ -63,7 +81,7 @@ internal sealed class CatalogEntries<TPart>(string kind, string add) where TPart
     {
         if (type.GetConstructor(Type.EmptyTypes) is null)
         {
-            var settings = new NeedsItsSettingsHoles(kind, type.Name, add);
+            var settings = new NeedsItsSettingsHoles(part.Wire(), type.Name, AddCall);
             throw new AgentCatalogException(MessageText.Format(BuilderErrorMessage.NeedsItsSettings, settings));
         }
 

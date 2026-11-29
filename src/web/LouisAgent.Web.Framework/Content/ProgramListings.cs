@@ -32,7 +32,8 @@ public static class ProgramListings
     /// </summary>
     public const string RunTheCodingAgent =
         """
-        var builder = Host.CreateApplicationBuilder(args);
+        // No args for the builder: they are the prompt, never the host's settings.
+        var builder = Host.CreateApplicationBuilder();
         builder.AddLouisAgent(agent => agent
             .Anthropic().Ollama().OpenAi()
             .Web().Telemetry()

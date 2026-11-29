@@ -6,6 +6,7 @@ using LouisAgent.Core.Guardrails.Auth;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Logging;
 using LouisAgent.Core.Messages;
+using LouisAgent.Core.Messages.Holes;
 using LouisAgent.Mcp.Transport;
 using LouisAgent.Mcp.Messages;
 using LouisAgent.Mcp.Tools;
@@ -30,6 +31,9 @@ namespace LouisAgent.Mcp;
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0074-the-folders-say-what-ships.md">ADR 0074: framework and implementation are split</seealso>
 public static class McpHost
 {
+    /// <summary>The settings the server's key is read from, named when a key is required and missing.</summary>
+    private const string KeySettings = "MCP_API_KEY (or AGENT_API_KEY)";
+
     /// <summary>
     /// The same, on the host the builder made (F140.1): its catalogue and its services, and never its context, since a
     /// tool host has no model.
@@ -139,8 +143,8 @@ public static class McpHost
             // Anything this switch doesn't know refuses to start too: the server fails closed, never open by accident.
             case HostAuthDecision.Refuse:
             default:
-                throw new InvalidOperationException(MessageText.Format(ErrorMessage.ApiKeyRequired,
-                    new { Setting = "MCP_API_KEY (or AGENT_API_KEY)" }));
+                var keySetting = new ApiKeyRequiredHoles(KeySettings);
+                throw new InvalidOperationException(MessageText.Format(ErrorMessage.ApiKeyRequired, keySetting));
             case HostAuthDecision.StartOpen:
                 AgentLogging.LoggerFactory.CreateLogger("LouisAgent.Mcp")
                     .Log(LogLevel.Warning, McpLogMessage.NoApiKey);

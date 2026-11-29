@@ -6,7 +6,7 @@ using LouisAgent.Core.Web;
 namespace LouisAgent.Core.Web.Tests;
 
 /// <summary>
-/// F140.1, step 5: <c>Web()</c> names the web access, the browser, search and their guards, on the builder.
+/// F140.1: <c>Web()</c> names the web access, the browser, search and their guards, on the builder.
 /// </summary>
 public class WebPartTests
 {

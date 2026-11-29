@@ -3,7 +3,7 @@ using LouisAgent.Core.Llm.Providers;
 
 namespace LouisAgent.Core.Ollama.Tests;
 
-/// <summary>F140.1, step 5: <c>Ollama()</c> names a local model through Ollama as a provider on the builder.</summary>
+/// <summary>F140.1: <c>Ollama()</c> names a local model through Ollama as a provider on the builder.</summary>
 public class OllamaPartTests
 {
     /// <summary>The builder's services hold Ollama's provider, and only it.</summary>

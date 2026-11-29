@@ -10,7 +10,7 @@ using Microsoft.Extensions.Hosting;
 namespace LouisAgent.Acp.Tests.Hosting;
 
 /// <summary>
-/// F140.1, step 6: the ACP server runs the host the builder made. Started from a built host, it answers on stdout
+/// F140.1: the ACP server runs the host the builder made. Started from a built host, it answers on stdout
 /// exactly as the server answers when it is handed the same engine directly.
 /// </summary>
 [NonParallelizable]
