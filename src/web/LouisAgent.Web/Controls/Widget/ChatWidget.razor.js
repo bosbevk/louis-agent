@@ -56,6 +56,28 @@ export function inView() {
     return { id: at.id, heading: fold(at.querySelector(".topic, h1, h2, h3")?.textContent) };
 }
 
+// The guide in place (F185.2) answers while the box its page gave it is on screen: the browser's own
+// IntersectionObserver watches the panel and tells the widget each time it comes into view or scrolls away, the first
+// time as soon as it starts. A quarter of the box showing under the header counts as in view, the rule the site's
+// blocks reveal by. Each panel has its own observer, so two places on one page each watch their own.
+const placeSeenShare = 0.25;
+const placeWatches = new Map();
+export function watchPlace(widget, panel) {
+    unwatchPlace(panel);
+    // Seen is the share showing, not isIntersecting, which holds for any sliver of the box whatever the threshold.
+    const seen = (e) => widget.invokeMethodAsync("OnPlaceSeen", e.intersectionRatio >= placeSeenShare);
+    const watch = new IntersectionObserver((entries) => entries.forEach(seen),
+        { threshold: placeSeenShare, rootMargin: `-${headerRoom}px 0px 0px 0px` });
+    watch.observe(panel);
+    placeWatches.set(panel, watch);
+}
+
+// The widget goes: its observer lets the panel go, so nothing calls back into a widget that is gone.
+export function unwatchPlace(panel) {
+    placeWatches.get(panel)?.disconnect();
+    placeWatches.delete(panel);
+}
+
 // A business's window took the guide's ask (F127.4.2): on a narrow screen, where the guide's panel covers the page,
 // the window is brought into view (it may still be drawing, so it is looked for a moment) and the answer is true, so
 // the widget folds to its head; on a wide screen nothing moves.

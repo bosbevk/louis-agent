@@ -22,7 +22,7 @@
     {
         @if (Shown)
         {
-            <section class="widget-panel @PanelState" role="dialog" aria-label="@Title">
+            <section @ref="_place.Panel" class="widget-panel @PanelState" role="dialog" aria-label="@Title">
                 <header class="widget-head">
                     @* The agent's mark before its name (F169.3), as the agent's bar wears it, which a screen reader
                        skips, since the panel is labelled already. *@

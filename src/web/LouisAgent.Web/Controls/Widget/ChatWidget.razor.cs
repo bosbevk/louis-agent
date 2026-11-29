@@ -172,10 +172,17 @@ public partial class ChatWidget : IAsyncDisposable
         Runner.Changed += OnRunnerChanged;
         Currency.Changed += Redraw;
         _answerer = _kept.Join(Door, OnAsked, OnToolCalled, Redraw);
+        _place = new PlaceWatch(_answerer, Module);
     }
 
     /// <summary>This widget's place among the guide's widgets, which says whether it answers now.</summary>
     private Answerer _answerer = default!;
+
+    /// <summary>The watch on the box a page gave it, which hands it the answering while the box is in view.</summary>
+    private PlaceWatch _place = default!;
+
+    /// <summary>Drawn, a widget in place starts watching its box, once (F185.2).</summary>
+    protected override Task OnAfterRenderAsync(bool firstRender) => _place.WatchAsync(Standing);
 
     /// <summary>The way in from a button anywhere on the site (F118), when the site has one.</summary>
     private GuideDoor? Door => Services.GetService<GuideDoor>();
@@ -335,10 +342,12 @@ public partial class ChatWidget : IAsyncDisposable
     }
 
     /// <summary>
-    /// The widget goes: it leaves the guide's line, so another widget answers, and stops listening to everything.
+    /// The widget goes: it stops watching its place and leaves the guide's line, so another widget answers, and stops
+    /// listening to everything.
     /// </summary>
     public async ValueTask DisposeAsync()
     {
+        await _place.DisposeAsync();
         _answerer.Dispose();
         Runner.Changed -= OnRunnerChanged;
         Currency.Changed -= Redraw;

@@ -1,4 +1,5 @@
 using System.Net;
+using System.Reflection;
 using System.Text;
 using LouisAgent.Web.Api;
 using LouisAgent.Web.Chats;
@@ -10,6 +11,7 @@ using LouisAgent.Web.Storage;
 using LouisAgent.Web.Text;
 using LouisAgent.Web.Usage;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.JSInterop;
 
 namespace LouisAgent.Web.Tests.Controls.Widget.Layouts;
 
@@ -202,6 +204,93 @@ public class ChatWidgetInPlaceTests
             Assert.That(MessagesSent(handler), Has.Count.EqualTo(1));
             Assert.That(module.Invocations.Where(call => call.Identifier == "showArea").ToList(),
                 Has.Count.EqualTo(1));
+        });
+    }
+
+    /// <summary>The calls the widget made to its module to watch its place.</summary>
+    private static List<JSRuntimeInvocation> Watches(BunitJSModuleInterop module) =>
+        module.Invocations.Where(call => call.Identifier == "watchPlace").ToList();
+
+    /// <summary>
+    /// F185.2 step 4: only the widget in place has a place to watch, so only it asks its module to watch; the corner,
+    /// the bar and docked never do.
+    /// </summary>
+    [TestCase(WidgetLayout.InPlace, 1)]
+    [TestCase(WidgetLayout.Corner, 0)]
+    [TestCase(WidgetLayout.Bar, 0)]
+    [TestCase(WidgetLayout.Docked, 0)]
+    public void OnlyTheWidgetInPlace_WatchesItsPlace(WidgetLayout layout, int watches)
+    {
+        using var ctx = SharedContext(new GuideDoor(), out _, out var module);
+        module.SetupVoid("watchPlace", _ => true);
+
+        Guide(ctx, layout);
+
+        Assert.That(Watches(module), Has.Count.EqualTo(watches));
+    }
+
+    /// <summary>
+    /// Tells the widget its place came into view or scrolled away, as the module does: through the reference it was
+    /// handed to watch with, by the name the module calls.
+    /// </summary>
+    private static void PlaceSeen(IRenderedComponent<ChatWidget> widget, BunitJSModuleInterop module, bool inView)
+    {
+        object reference = Watches(module).Single().Arguments[0]!;
+        object target = reference.GetType().GetProperty("Value")!.GetValue(reference)!;
+        var callback = target.GetType().GetMethods()
+            .Single(method => method.GetCustomAttribute<JSInvokableAttribute>() is { } invokable
+                              && (invokable.Identifier ?? method.Name) == "OnPlaceSeen");
+        widget.InvokeAsync(() => callback.Invoke(target, [inView])).Wait();
+    }
+
+    /// <summary>
+    /// F185.2 step 4: the place comes into view, and the widget in place answers; a button's question goes once. It
+    /// scrolls away, and the site's widget answers again; the next question goes once too.
+    /// </summary>
+    [Test]
+    public void ThePlaceInViewThenAway_ADoorsQuestionGoesOnceEachTime()
+    {
+        var door = new GuideDoor();
+        using var ctx = SharedContext(door, out var handler, out var module);
+        module.SetupVoid("watchPlace", _ => true);
+        var site = Guide(ctx, WidgetLayout.Corner);
+        var inPlace = Guide(ctx, WidgetLayout.InPlace);
+
+        PlaceSeen(inPlace, module, inView: true);
+        inPlace.InvokeAsync(() => door.Ask("Walk me through this site."));
+        WaitForTheAnswer(inPlace);
+        int inView = MessagesSent(handler).Count;
+
+        PlaceSeen(inPlace, module, inView: false);
+        site.InvokeAsync(() => door.Ask("where are the levels?"));
+        site.WaitForState(() => MessagesSent(handler).Count >= 2 && site.FindAll("button.send").Count == 1,
+            TimeSpan.FromSeconds(10));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(inView, Is.EqualTo(1));
+            Assert.That(MessagesSent(handler), Has.Count.EqualTo(2));
+        });
+    }
+
+    /// <summary>The widget's module, its line ends folded.</summary>
+    private static string WidgetModule => File.ReadAllText(Path.Combine(TestPaths.RepoRoot,
+        "src/web/LouisAgent.Web/Controls/Widget/ChatWidget.razor.js")).ReplaceLineEndings("\n");
+
+    /// <summary>
+    /// F185.2 step 4: the module watches the place with the browser's own IntersectionObserver, tells the widget by
+    /// the name it listens on, and lets the observer go when the widget stops watching.
+    /// </summary>
+    [Test]
+    public void TheModule_WatchesThePlaceWithAnIntersectionObserver_AndLetsItGo()
+    {
+        Assert.Multiple(() =>
+        {
+            Assert.That(WidgetModule, Does.Contain("export function watchPlace("));
+            Assert.That(WidgetModule, Does.Contain("new IntersectionObserver("));
+            Assert.That(WidgetModule, Does.Contain("invokeMethodAsync(\"OnPlaceSeen\""));
+            Assert.That(WidgetModule, Does.Contain("export function unwatchPlace("));
+            Assert.That(WidgetModule, Does.Contain(".disconnect()"));
         });
     }
 }
