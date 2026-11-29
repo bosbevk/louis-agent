@@ -84,8 +84,11 @@ public partial class Band : IDisposable
     /// <summary>The section's classes: always a band, then how its body stands, then the site's.</summary>
     private string Classes => string.Join(' ', new[] { "band", BodyClass, Class?.Trim() }.Where(IsNamed));
 
-    /// <summary>The class a body that fills wears; none for one at its own height.</summary>
-    private string? BodyClass => Body == BandBody.Fill ? "is-filled" : null;
+    /// <summary>
+    /// The classes a body that fills wears, its parts in one column by Bootstrap's own classes (ADR 0085); none for
+    /// one at its own height.
+    /// </summary>
+    private string? BodyClass => Body == BandBody.Fill ? "is-filled d-flex flex-column" : null;
 
     /// <summary>Whether a class is there to write.</summary>
     private static bool IsNamed(string? name) => !string.IsNullOrWhiteSpace(name);

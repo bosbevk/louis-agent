@@ -161,7 +161,9 @@ public class BandTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(filled.Find("section").ClassList, Is.EquivalentTo(new[] { "band", "is-filled", "start-guide" }));
+            Assert.That(filled.Find("section").ClassList,
+                Is.EquivalentTo(new[] { "band", "is-filled", "d-flex", "flex-column", "start-guide" }),
+                "its parts stand in one column, by Bootstrap's classes");
             Assert.That(natural.Find("section").ClassList, Does.Not.Contain("is-filled"));
         });
     }

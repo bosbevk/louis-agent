@@ -569,9 +569,10 @@ A `Band` is one named area of a page: a section with a required id, an optional 
 draws no style of its own. The id is required so that every area on every site is named, and the guide can send a
 visitor to it. A band whose content is one piece, such as a demo that plays, sets `Paged="false"`, and the frame
 then never pages it sideways. A band whose content must fill the height the page gives it, such as a guide in a
-place of its own, sets `Body="BandBody.Fill"` (`Bands/Body/`): its parts then stand in one column, the head at its
-own height and the last part taking the rest, so no site writes a grid's rows for it. A band may also take a mark over its topic, in its named `Mark` slot, as `CornerLink`
-takes one before its words. The band knows nothing of what the mark is; it draws it as drawing only, hidden from a
+place of its own, sets `Body="BandBody.Fill"` (`Bands/Body/`): its parts then stand in one column, through
+Bootstrap's `d-flex flex-column`, the head at its own height and the last part taking the rest, so no site writes a
+grid's rows for it. A band may also take a mark over its topic, in its named `Mark` slot, as `CornerLink` takes one
+before its words. The band knows nothing of what the mark is; it draws it as drawing only, hidden from a
 screen reader, the band's own gap between its parts as its room above the topic, and sizes an orb in it to grow with the screen's width from 48 to 64, so no
 breakpoint is written. The framework's Overview is where it is used: its first section opens with the orb.
 
