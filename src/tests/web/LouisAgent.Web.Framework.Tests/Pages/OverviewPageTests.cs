@@ -134,6 +134,23 @@ public class OverviewPageTests
     }
 
     /// <summary>
+    /// The families name every project in their folders, each once (CL74): one added to the repo is on the Overview,
+    /// and one that left is gone from it. A project is grouped by what it is for, so the evals' routes, kept with the
+    /// hosts, sit with the evals.
+    /// </summary>
+    [Test]
+    public void TheFamilies_NameEveryProjectInTheirFolders_Once()
+    {
+        var onDisk = FrameworkFamily.All.Select(family => family.Folder).Distinct()
+            .SelectMany(folder => Directory.GetDirectories(Path.Combine(TestPaths.RepoRoot, folder), "LouisAgent.*"))
+            .Select(Path.GetFileName).Order();
+
+        var named = FrameworkFamily.All.SelectMany(family => family.Projects).Select(project => project.Name);
+
+        Assert.That(named.Order(), Is.EqualTo(onDisk));
+    }
+
+    /// <summary>
     /// Beside the five families, the Overview names what is built on them, each by its folder, so a reader sees where
     /// a project of their own would sit; every folder it names is one in the repo.
     /// </summary>
