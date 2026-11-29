@@ -34,6 +34,9 @@ Five stops come first.
 - **People scan, and plain words convert.** The numbers, and the rules for the words that follow from them, are
   in `/write-the-copy`.
 - **Proof with a face.** Photos are remembered, and numbers and logos alone are not (CXL).
+- **Seeming machine-made costs trust.** The more readers believed a machine wrote a host's profile, the less they
+  trusted the host, though people wrote every one (Jakesch and others, CHI 2019, in `/write-the-copy`'s
+  references). So a page shows what only this business has.
 - **Reassure where doubt comes.** A short line at the moment of hesitation, such as privacy beside a form,
   lifts the next step (NN/g).
 
@@ -81,6 +84,11 @@ ADR 0125, amended 2026-11-28 (Louis: "Split: move or rebuild", "Rebuild the kit 
   corner link). Use `/check-a-page`.
 - **Light and dark, glass and flat**, since the visitor picks.
 - **Keyboard** reaches every control, with a visible focus.
+- **Only this business**: ask of each section and its picture whether it could sit unchanged on another
+  business's site. One that could gets a detail only this business has, such as its own photo, a number it
+  measured or a shape from its trade, or it goes (Lakenan).
+- **No tell without a reason**: hold the page against `/design-a-graphic`'s list, *The tells of a machine-made
+  look*, with the two rules that go with it.
 
 ## Handing it over
 
@@ -100,5 +108,7 @@ businesses get a free website.". The look stayed the theme's, plain and not glas
 - [ADR 0125: a site is configured framework components](../../../src/docs/adr/0125-a-site-is-configured-framework-components.md)
 - NN/g on [the fold](https://www.nngroup.com/articles/scrolling-and-attention/)
 - `/write-the-copy`, for how people read a page and the rules for its words
+- Jennie Lakenan, [What Gives AI-Generated Websites Away?](https://www.youtube.com/watch?v=eqrWkPWr8d0), for the
+  test "could this exist only for this business?"
 - Navattic's [State of the Interactive Product Demo](https://www.navattic.com/report/state-of-the-interactive-product-demo-2025),
   vendor data

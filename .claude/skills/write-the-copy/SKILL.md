@@ -66,6 +66,20 @@ These are the habits of copywriters and screenwriters, used on a web page.
 - **Write, then rewrite.** The first draft finds what to say, and the rewrite says it well. Show Louis the
   rewrite, not the draft.
 
+## What makes words read as machine-made
+
+A reader who thinks a machine wrote the words trusts the business behind them less (Jakesch and others, 2019).
+Four patterns give it away, and each is rewritten, not polished.
+
+- **Inflated importance.** A thing "stands as", "is a testament to" or "plays a pivotal role". Say what it does.
+- **Sales adjectives.** "Vibrant", "rich", "renowned", "captivating". Give the fact that earned the word.
+- **Not this, but that.** "It's not a website, it's an experience." Say the second half alone, if it is true.
+- **Polished, and says nothing.** "Elevate your experience through aligned action" fits any business. A sentence
+  that fits any business fails the check below.
+
+The patterns change with each model, and none proves a machine wrote a line. Wikipedia's *Signs of AI writing*
+keeps the current list, so read it that day when a page still reads this way after these four.
+
 ## Each kind of text
 
 - **A heading** is in sentence case, says the idea of its section, and ends with no mark except a question
@@ -101,6 +115,8 @@ that stops being true joins its list.
 
 - Every sentence on the change under 25 words; count the longest and say it.
 - Read each heading and button alone: does it still make sense?
+- Read each sentence and ask whether it could sit unchanged on another business's site. One that could is
+  rewritten around a fact only this business has, or cut (Lakenan).
 - Read the first screen in ten seconds: is it clear what this is and what to do?
 - Search the site and the guide's skills for the old words, so nothing still says them.
 - Look at it at 1920 by 1080 and 390 wide (`/check-a-page`): a line that wraps badly is rewritten, not squeezed.
@@ -124,3 +140,8 @@ read alone, as a link preview shows it.
 - NN/g, [How users read on the web](https://www.nngroup.com/articles/how-users-read-on-the-web/)
 - Mailchimp's [Content Style Guide](https://styleguide.mailchimp.com/)
 - David Ogilvy, *Confessions of an Advertising Man*, and Eugene Schwartz, *Breakthrough Advertising*
+- Wikipedia, [Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing), and Jakesch and
+  others, [AI-Mediated Communication](https://news.cornell.edu/stories/2019/04/ai-generated-profiles-airbnb-users-prefer-human-touch)
+  (CHI 2019), on trust in words believed to be machine-written
+- Jennie Lakenan, [What Gives AI-Generated Websites Away?](https://www.youtube.com/watch?v=eqrWkPWr8d0), for the
+  test "could this exist only for this business?"
