@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- FX281, Louis's pick: a small ACP program for the subprocess test. It runs the ACP server on the builder's host,
+       with the console lifetime, over a model that waits for the stop, and says on stdout when the host is disposed.
+       It ships nowhere. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>LouisAgent.Acp.TestHost</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\hosts\LouisAgent.Acp\LouisAgent.Acp.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- This project's design doc, shown under docs/ in the IDE's solution explorer; nothing is built or copied. -->
+    <None Include="..\..\..\docs\projects\tests.md" Link="docs\tests.md" />
+  </ItemGroup>
+
+</Project>

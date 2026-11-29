@@ -109,6 +109,26 @@ jobs:
           name: test-results
           path: ${{ runner.temp }}/TestResults
 
+  acp-stop-on-windows:
+    # The ACP server stopped mid-prompt on Windows (FX281, Louis's pick): the job above proves it with SIGTERM on
+    # Linux, and this one with Ctrl+Break, Windows' own stop, so neither platform is assumed. It builds and runs only
+    # the one test project that starts the server as a process; INTEGRATION_REQUIRED makes a console the test can't
+    # use fail the job rather than skip it.
+    runs-on: windows-latest
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+      INTEGRATION_REQUIRED: 1
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: The ACP server stopped with Ctrl+Break
+        run: dotnet test src/tests/hosts/LouisAgent.Acp.IntegrationTests --filter "FullyQualifiedName~AcpStopTests"
+
   bicep:
     # The framework's own Bicep file for what the two sites stand on (F170), built and linted on every pull request.
     # Offline: the Azure CLI on the runner fetches the Bicep tool and the pinned modules, and signs in to nothing. A

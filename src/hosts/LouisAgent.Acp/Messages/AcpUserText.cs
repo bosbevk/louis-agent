@@ -11,6 +11,9 @@ public enum AcpUserText
     [Holes(typeof(ParseErrorHoles))]
     ParseError,
 
+    [Description("Invalid request: a message is a JSON object with a method that is a string")]
+    InvalidRequest,
+
     [Description("Method not found: {Method}")]
     [Holes(typeof(MethodNotFoundHoles))]
     MethodNotFound,
