@@ -5,9 +5,11 @@
    field, a bar, and what floats over the page, each with its states. */
 
 /* A card or a panel: its fill and its drawing, its edge and corner, the shadow it throws and the blur behind it. A
-   piece that has its own corner or look today passes it, and the theme's names stand in for the rest. */
+   piece that has its own corner or look today passes it, and the theme's names stand in for the rest. It sets its
+   own words too, unless what calls it fills it with something other than a card's fill. */
 @mixin pane($fill: var(--web-glass-tint, var(--web-pane-fill)), $edge: var(--web-pane-edge), $radius: var(--web-pane-radius),
-    $shadow: var(--web-pane-shadow)) {
+    $shadow: var(--web-pane-shadow), $own-words: true) {
+    @if $own-words { @include own-words(); }
     border: $edge;
     border-radius: $radius;
     box-shadow: $shadow;
@@ -20,6 +22,23 @@
     @include drawn(pane-rest, #{var(--web-pane-light), $fill});
 
     &:hover { @include drawn(pane-hover, $fill); }
+}
+
+/* The words on a card (F185.1, Louis's picks "A, lit windows" and "A, names only"): the page's text and line names
+   set again inside it, from the theme's names for a card. So a theme whose card is lit, a bright fill on a dark page,
+   gives every piece inside it that reads a name dark words without the piece knowing, as Bootstrap's colour modes
+   set the names again for one element and all inside it. It sets no colour of its own: what holds a card may give
+   it one, as a demo's mocked site gives its cards the business's ink. A theme that gives a card the page's own words
+   changes nothing. */
+@mixin own-words() {
+    --bs-emphasis-color: var(--web-pane-ink);
+    --web-bright: var(--web-pane-bright);
+    --bs-body-color: var(--web-pane-text);
+    --web-soft-text: var(--web-pane-soft-text);
+    --bs-secondary-color: var(--web-pane-quiet-text);
+    --bs-tertiary-color: var(--web-pane-faint-text);
+    --bs-link-color: var(--web-pane-link);
+    --bs-border-color: var(--web-pane-line);
 }
 
 /* A piece set into the page, such as the chat's card (Louis's pick C of three): a pane with the inset's fill and
@@ -84,9 +103,10 @@
 }
 
 /* A pane that floats over the page, such as a menu's list or the way back up: a pane with the shadow a theme gives
-   what floats. */
+   what floats. It sets its own words as a card does only while it wears a card's fill. */
 @mixin float($radius: var(--web-pane-radius), $fill: var(--web-pane-fill)) {
-    @include pane($fill: $fill, $radius: $radius, $shadow: var(--web-float-shadow));
+    @include pane($fill: $fill, $radius: $radius, $shadow: var(--web-float-shadow),
+        $own-words: $fill == var(--web-pane-fill));
 }
 
 /* A pane that floats over the page's words, such as the agent's answer: a float with the theme's frosted body and

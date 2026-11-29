@@ -14,6 +14,10 @@
    edge left clear, 0 for none; the water is how far a pane switched to water ripples it instead, in pixels. A pane
    under the pointer may lean towards it: the tilt, in degrees across its width and
    its height, 0 for a pane that stays still, as today.
+   The words on a pane have names of their own, one for each text and line colour a piece inside it reads: the
+   strongest ink, the brightest, body text, soft, quiet and faint text, a link and a line. A pane sets the page's
+   names again from them for everything inside it, so a theme whose card is lit can give it dark words. Today each
+   is the page's own.
    A float is a pane over the page, such as a menu's list: the shadow it throws, the menu's today. A frosted float
    is one that stands over the page's words, such as the agent's answer: its body and its blur, a pane's today.
    A veil is a panel the stage shows through, such as the showroom's rail: its fill, its edge and its blur, the
@@ -74,6 +78,15 @@
     --web-glass-white: var(--bs-body-bg);
     --web-glass-grey: var(--bs-tertiary-bg);
     --web-tilt: 0;
+
+    --web-pane-ink: var(--bs-emphasis-color);
+    --web-pane-bright: var(--web-bright);
+    --web-pane-text: var(--bs-body-color);
+    --web-pane-soft-text: var(--web-soft-text);
+    --web-pane-quiet-text: var(--bs-secondary-color);
+    --web-pane-faint-text: var(--bs-tertiary-color);
+    --web-pane-link: var(--bs-link-color);
+    --web-pane-line: var(--bs-border-color);
 
     --web-float-shadow: 0 18px 40px -16px rgba(var(--web-shadow-rgb), .8);
     --web-frost-fill: var(--web-pane-fill);

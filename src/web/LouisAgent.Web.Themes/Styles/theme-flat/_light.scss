@@ -94,6 +94,15 @@
     --web-press-radius: var(--web-pill-radius);
     // Nothing hangs above a button.
     --web-press-hang: none;
+    // A card's words are the page's own.
+    --web-pane-ink: var(--bs-emphasis-color);
+    --web-pane-bright: var(--web-bright);
+    --web-pane-text: var(--bs-body-color);
+    --web-pane-soft-text: var(--web-soft-text);
+    --web-pane-quiet-text: var(--bs-secondary-color);
+    --web-pane-faint-text: var(--bs-tertiary-color);
+    --web-pane-link: var(--bs-link-color);
+    --web-pane-line: var(--bs-border-color);
     // Under the pointer it stays where it is: flat has no shading, so no shadow.
     --web-pane-hover-lift: 0px;
     --web-pane-hover-edge: inset 0 0 0 1px #5d6072;
