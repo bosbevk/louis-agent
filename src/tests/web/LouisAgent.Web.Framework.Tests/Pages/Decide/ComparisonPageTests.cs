@@ -33,10 +33,8 @@ public class ComparisonPageTests
         Assert.Multiple(() =>
         {
             Assert.That(cut.Find("h1").TextContent.Trim(), Is.EqualTo("Beside the others."));
-            Assert.That(cut.FindAll("th[scope=col]").Select(th => th.TextContent.Trim()), Is.SupersetOf(new[]
-            {
-                "louis-agent", "Microsoft Agent Framework", "Semantic Kernel"
-            }));
+            Assert.That(cut.FindAll("th[scope=col]").Select(th => th.TextContent.Trim()),
+                Is.SupersetOf(new[] { "louis-agent", "Microsoft Agent Framework", "Semantic Kernel" }));
             Assert.That(FrameworkContents.All.Pages.Select(entry => entry.Address), Does.Contain("/comparison"));
         });
     }
@@ -48,7 +46,8 @@ public class ComparisonPageTests
         Assert.Multiple(() =>
         {
             foreach (var claim in Comparisons.All)
-                Assert.That(File.Exists(Path.Combine(TestPaths.RepoRoot, claim.Proof)), $"{claim.Topic}: {claim.Proof}");
+                Assert.That(File.Exists(Path.Combine(TestPaths.RepoRoot, claim.Proof)),
+                    $"{claim.Topic}: {claim.Proof}");
         });
     }
 
@@ -65,10 +64,11 @@ public class ComparisonPageTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(topics, Is.SupersetOf(new[]
-            {
-                "How you extend it", "Prompts", "Where you reach it", "Guards", "Sessions and memory"
-            }));
+            Assert.That(topics,
+                Is.SupersetOf(new[]
+                {
+                    "How you extend it", "Prompts", "Where you reach it", "Guards", "Sessions and memory"
+                }));
             Assert.That(website.Ours, Does.Contain("Blazor sites built from parts"));
         });
     }
@@ -91,6 +91,23 @@ public class ComparisonPageTests
             Assert.That(settings, Does.Contain("no API key"));
             Assert.That(second.AgentFramework, Does.Contain("Azure"));
             Assert.That(second.SemanticKernel, Does.Contain("Azure"));
+        });
+    }
+
+    /// <summary>
+    /// Agent Framework's own hosting page offers Foundry or your own infrastructure (CL74, read 2026-11-29), so its
+    /// "Where it runs" names both, and that page is among the sources.
+    /// </summary>
+    [Test]
+    public void AgentFrameworksWhereItRuns_NamesBothOfItsChoices_FromItsHostingPage()
+    {
+        var runs = Comparisons.Claims[ComparisonTopic.WhereItRuns];
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(runs.AgentFramework, Does.Contain("Foundry").And.Contain("your own"));
+            Assert.That(Comparisons.Sources.InOrder.Select(source => source.Address),
+                Does.Contain("https://learn.microsoft.com/en-us/agent-framework/hosting/"));
         });
     }
 
