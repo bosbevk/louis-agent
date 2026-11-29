@@ -214,7 +214,9 @@ the API key and the admin key there too.
 
 `ChatWidget` is a chat any page or layout drops in with one tag, `<ChatWidget Identity="…" />`. It is a button
 folded in a corner and a panel with the chat's own message list and composer. It has a runner of its own, opened
-as the identity named. Its chats are kept under a key of their own, so a site's chat page never lists them. Its
+as the identity named. A site with no identity of its own leaves the name out, and the session opens with none, so
+the host's own agent answers; the API is sent no identity at all, never an empty name. Its chats are kept under a
+key of their own, so a site's chat page never lists them. Its
 words (the title, the greeting, the placeholder, the button's text and labels) are parameters. A site's frame has
 a `Corner` slot made for it.
 
@@ -222,8 +224,8 @@ The widget knows the page. A script module beside it reads the page's address, t
 is sent, and the runner sends them with the first message written from a page. So the guide answers about what
 the visitor sees.
 
-The widget's talk outlives the widget. A site that has the showroom keeps one guide per identity
-(`Widget/Door/GuideKeeper`): its runner with the chat and the session, whether its panel is open, and the page its
+The widget's talk outlives the widget. A site that has the showroom keeps one guide per identity, and one for the
+widgets that name none (`Widget/Door/GuideKeeper`): its runner with the chat and the session, whether its panel is open, and the page its
 last message came from. A move to a page in another layout throws the widget away and builds another, and the new
 one takes that guide over, so the talk carries on, even in the middle of an answer. A reload of the page throws the
 whole app away, so there the widget reads the browser instead: when it starts, its runner takes up the newest talk
@@ -233,8 +235,8 @@ that session may be gone. Then the message comes back as not found, the widget d
 same question again in a new session, with the page's words once more. The visitor gets an answer either way. What
 is lost then is what the agent remembered of the old talk.
 
-The same widget can stand three ways, and a site picks one with its `Layout`: in the corner, docked beside the page,
-or as a bar at the foot of the page. The engine underneath is the one it always was. The runner, the door, the page
+The same widget can stand four ways, and a site picks one with its `Layout`: in the corner, docked beside the page,
+as a bar at the foot of the page, or in a place of a page's own. The engine underneath is the one it always was. The runner, the door, the page
 that travels with a message and the tool calls stay the widget's, and only what it draws differs. What each layout
 adds to the widget's classes is known in one place, `Widget/Layouts/WidgetLook`, so the markup never works it out.
 
@@ -248,6 +250,35 @@ the page's ground with the theme's line, 48 high, the agent's orb 28 across and 
 only docked does; the corner's button keeps its chat glyph and its glow. A header can open the widget too, with
 `OpenAgentButton`, through the door part 1 tells of. That button wears the orb before its words, 20 across, in the
 button's own gap.
+
+In place, the widget is a page's own part. A page drops a second `ChatWidget` in its markup with
+`Layout="WidgetLayout.InPlace"`, inside a box it sizes itself, and the panel stands there always open, filling that
+box, on a phone too. It has no round button, no close and no minimise or maximise, since its size and its place are
+the page's. The theme draws it as any card. `WidgetLook.IsAlwaysOpen` and `HasCloseButton` say so, beside the
+question of the window buttons.
+
+Two widgets of one identity on one page share one kept guide, so what the visitor typed in the page's place is
+there when they open the site's own widget, and the other way round. But only one of them may answer. Both hear the
+same door and the same runner, so without a rule a button's question would be asked twice and the guide's page move
+made twice. The kept guide holds a small line of the widgets that may answer (`Widget/Door/Answering/AnswerLine`),
+and each widget joins it through `KeptGuide.Join` and holds its own place in it, an `Answerer`. The place at the top
+answers, and only its widget passes the door's questions and the runner's moves on. The first widget answers, as a
+lone one always has. One that comes later waits just behind it, so when the site's widget goes on a page change,
+the newer one answers next. Since each place is its own object, a widget that goes takes out only its own place: an
+old widget can never let a newer one go. This is the Mediator pattern, on Microsoft's in-memory state container.
+
+![The guide in the page's place answers while it is in view. Scrolled away, the site's own guide answers again, as a small button](diagrams/LouisAgent.Web-guide-in-place.svg)
+
+The widget in place takes the answering over while its place is on screen. Its `PlaceWatch` asks the widget's
+script module to watch the panel with the browser's `IntersectionObserver`, and the module calls back when that
+changes. The place counts as seen once a quarter of it shows under the site's header, the 96 the header takes off
+the top, the same rule the site's blocks reveal by. In view, its answerer takes over; scrolled away, it lets go and
+steps to the back of the line, and the one before it answers again.
+
+While the guide in place answers, the site's own widget stands as the corner's folded button, whatever layout the
+site gave it, so a bar is never the guide twice on one screen. The line keeps that fold past a page change, and when
+the place scrolls away the site's widget stays a small button until it is opened. `WidgetLook.On` gives every
+layout but in place the corner while the guide is folded, and opening the widget, or asking it anything, unfolds it.
 
 In the corner and docked, the open panel's head wears the agent's orb before its title, 22 across, with the title's
 first letter on it, as the bar's orb has. `Orb.InitialOf` gives both that letter, so the bar and the head agree.
@@ -1267,6 +1298,7 @@ This section is for looking a file up, not for reading through. Each row is a fo
 | `Controls/Code/`, `Controls/Tables/`, `Controls/Site/Docs/` | `CodeListing`, code shown as text with a button that asks the site's agent about it and one that copies it, and its module; `ComparisonTable` and `ComparisonRow`, topics against columns; `DocsColumns`, the docs layout's three columns, and `PageAsk`, what a page offers to ask about itself |
 | `Controls/Site/Search/` | `SiteSearch`, a site's search window over its own places, with the agent asked last |
 | `Controls/Widget/Layouts/`, `Widget/Door/` | `WidgetLook`, what each `WidgetLayout` adds to the widget; `GuideDoor`, the door, `OpenAgentButton`, a header's button that opens the chat with Ctrl+I, and `GuideKeeper`, the guide a site keeps across layouts |
+| `Controls/Widget/Door/Answering/` | `AnswerLine`, the widgets of one guide in line to answer, `Answerer`, one widget's place in it, and `PlaceWatch`, which tells the guide in place's answerer when its place is on screen |
 | `Controls/Site/Addresses/` | `SiteAddresses`, the rule that writes a place's address and reads one back; the catch-all that opens a place is in [LouisAgent.Web.Places](LouisAgent.Web.Places.md) (F164.1) |
 | `Controls/Graphs/` | `GraphView`, a flow drawn from a `GraphSpec`; `DiagramFigure`, any kind of the diagram engine's pictures drawn inline by its own renderer (F164.1) |
 | `Components/Admin/`, `Components/Frames/`, `Layout/` | `AdminGate`; `AdminCardBase` and `AdminAccess`, every area's card on the home and the one ask for a refused key (F144), the card itself the control `Controls/Cards/AdminCard` and the admin's frame `Controls/Frames/AdminShell`; `Admin/Reset/`, Reset my session, `SessionReset` and its button `ResetSession` with its module (F153); `SiteFrames`, the site's two layouts; `AdminFrame`, the layout that hands over to the site's |
@@ -1321,7 +1353,11 @@ a `.razor`.
 
 The widget's layouts have `ChatWidgetDockedTests` in `Controls/Widget/Layouts/`, which hold the docked panel closed
 until asked, opened by the door and closed again, with no window buttons, and its round button only below an
-extra-large screen. The door's
+extra-large screen. `ChatWidgetInPlaceTests` holds the guide in place always open with no buttons, and two widgets
+of one identity answering a door's question and a page move exactly once, through a widget's going and its
+replacing, and the module's watch read from its script. `AnswererTests` hold the line on its own,
+`PlaceWatchTests` the watch's callback and its start and stop, and
+`ChatWidgetBackAsAButtonTests` the site's widget folding to a button and staying one. The door's
 header button has `OpenAgentButtonTests`, and the site's search `SiteSearchTests`, which draw the places found, open
 one, and ask the agent from the last row.
 
