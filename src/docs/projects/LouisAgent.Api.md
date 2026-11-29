@@ -391,9 +391,11 @@ is let in for them, so the visitor's window can carry on in it. Each admitted se
 for, for 24 hours.
 
 A host that sets `VISITOR_SALT` also tags each visitor's session with who they are for the day, so the ledger can add
-up one visitor's spending. The tag is an HMAC-SHA256, keyed by the salt, over the address the door counted and the
-UTC day (`VisitorTag`), never the address itself: the same visitor has the same tag all day and a new one the next,
-and without the key nobody can try every address to find whose a tag is. The session handler takes it from the door,
+up one visitor's spending. It is made in two steps, both HMAC-SHA256 keyed by the salt (`VisitorTag`), never from
+the address itself. First the visitor's stable key, a hash of the address the door counted with no date
+(`VisitorTag.KeyOf`); then each day's tag, a hash of that key and the UTC day (`VisitorTag.Of`). The same visitor has
+the same tag all day and a new one the next, and without the salt nobody can try every address to find whose a tag
+or a key is. The session handler takes it from the door,
 never from the body, so nobody can name another visitor's tag. It joins the session's usage tags, so every request
 of that session carries it on its ledger line, and the MongoDB session store keeps it, so a chat read back after a
 restart still carries it. An operator's run, and a host with no salt, tag none. The door also answers the tag of the
@@ -406,6 +408,14 @@ chat the door let in today's tag, and hands them to the turn (`TurnStream.Stream
 carries them, so the budgets check each request under them and the ledger writes each request under them, the same
 tag in both. The chat facts the budgets' ask routes read (`SessionChatFacts`) give the same tags. A chat the door
 didn't let in keeps the tags it opened with.
+
+The day's tag is made from the visitor's stable key, and the chat keeps that key, so the tag stays the visitor's
+across a restart. The door remembers the chats it let in only in memory, so the session store keeps the key beside
+the identity the chat was admitted as (`StoredSession.VisitorKey`, `visitor_key` in MongoDB). After a restart the
+door lets a stored visitor's chat in again under that key, never under the address that resumes it, so a chat opened
+from one address and resumed from another still counts for the first. A chat stored with no key counts as no
+visitor's. The key is a lasting pseudonym, but only for as long as the chat is kept; the ledger only ever gets the
+day's tag.
 
 An operator's run is no visitor. A request that presents the instance's key and names a run (its `run` tag), as an
 eval's does, still gets the open identity exactly as a visitor does, its own toolsets and nothing the body asks for,

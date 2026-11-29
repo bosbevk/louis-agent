@@ -20,12 +20,24 @@ public static class VisitorTag
     /// <summary>The UTC day the tag is for, as it goes into the hash.</summary>
     private const string DayFormat = "yyyy-MM-dd";
 
-    /// <summary>The visitor's tag for the day <paramref name="at"/> falls in, in UTC; none without a key.</summary>
-    public static string? Of(string? key, string address, DateTimeOffset at)
+    /// <summary>
+    /// A visitor's stable key (FX274): a keyed hash of their address with no date, kept with their chat so a chat read
+    /// back after a restart is still theirs, and never the address; none without a salt.
+    /// </summary>
+    public static string? KeyOf(string? salt, string address) => Mac(salt, $"visitor|{address}");
+
+    /// <summary>
+    /// The visitor's tag for the day <paramref name="at"/> falls in, in UTC, made from their stable key; none without a
+    /// salt.
+    /// </summary>
+    public static string? Of(string? salt, string visitorKey, DateTimeOffset at) =>
+        Mac(salt, $"{at.UtcDateTime.ToString(DayFormat, CultureInfo.InvariantCulture)}|{visitorKey}");
+
+    /// <summary>HMAC-SHA256 of the text, keyed by the salt, as lower-case hex; none without a salt.</summary>
+    private static string? Mac(string? salt, string text)
     {
-        if (string.IsNullOrEmpty(key)) return null;
-        string day = at.UtcDateTime.ToString(DayFormat, CultureInfo.InvariantCulture);
-        byte[] mac = HMACSHA256.HashData(Encoding.UTF8.GetBytes(key), Encoding.UTF8.GetBytes($"{day}|{address}"));
+        if (string.IsNullOrEmpty(salt)) return null;
+        byte[] mac = HMACSHA256.HashData(Encoding.UTF8.GetBytes(salt), Encoding.UTF8.GetBytes(text));
         return Convert.ToHexStringLower(mac);
     }
 }
