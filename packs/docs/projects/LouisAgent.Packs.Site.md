@@ -14,21 +14,18 @@
 
 ## Purpose
 
-The guide in a site's corner could point at a page ("the Identities page shows the levels") but not take anyone there.
-A tool when it improves the prompt (ADR 0080): the guide gets `ShowPage`, names the page, with an area after `#` when
-there is one, and the visitor's browser goes there, scrolled to the area and with the area lit up for a moment. Louis,
-2026-11-08: "I want this agent to take you to a page", "he should be able to direct you to a certain part of the page
-also", "can we also give it the capability to highlight areas on the page?"
+A guide in a site's corner that can only say where a page is ("the Identities page shows the levels") leaves the
+visitor to find it. So, a tool where it improves the prompt (ADR 0080): the guide calls `ShowPage` with the page,
+and an area after `#` when there is one, and the visitor's browser goes there, scrolled to the area and with the area
+lit up for a moment.
 
-Then a decision. An agent that lists the choices in words makes the visitor type one back, and a booking read back
-as a sentence is easy to miss a wrong date in. So the agent draws: `ShowCard` shows what it gathered as a ticket,
-and `Offer` puts two to four choices as cards the visitor clicks (Louis, 2026-11-12: "when the guide must give
-options to the user, like you do for me", and "the agents must draw this themselves with our diagram tool").
+An agent that lists choices in words makes the visitor type one back, and a booking read back as a sentence is easy
+to miss a wrong date in. So the agent draws: `ShowCard` shows what it gathered as a ticket, and `Offer` puts two to
+four choices as cards the visitor clicks.
 
-And what the visitor must write, a name, a way to reach them, a job told in their own words, was asked one thing at a
-time, and answers typed into the wrong chat got lost. So the agent asks with a form: `AskFor` draws a box per field,
-and the filled form comes back as the visitor's message (Louis, 2026-11-12: "can the agent offer a card where I can
-put my name in?", "and then only that card", "see this should also be an input card").
+What the visitor must write, a name, a way to reach them, a job told in their own words, is hard to gather one
+question at a time, and an answer typed into the wrong chat is lost. So the agent asks with a form: `AskFor` draws a
+box per field, and the filled form comes back as the visitor's message.
 
 ## How it works
 

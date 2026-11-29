@@ -36,7 +36,7 @@ Two ratchets in `LouisAgent.Core.Tests/Categories/` keep this honest. `Integrati
 asks for the outside, or uses a process, Mongo or the runner, is marked, with no raw skip. `IntegrationPlacementTests`
 checks that the mark and the project agree.
 
-*Decided in:* F18 step 7.6.
+*Decided in:* F18.
 
 ![The tests: what CI runs, and the two testing libraries they share](diagrams/tests-diagrams.svg)
 
@@ -70,7 +70,7 @@ stack's address.
 test agent every API test opens its sessions on, `TestAgent`. Both are written once, for the unit and the
 integration tests alike.
 
-*Decided in:* F18 step 7.6.2.
+*Decided in:* F18.
 
 ![The types: two shared libraries every test project uses, fakes for the model, HTTP, the composition and the web, and fixtures for the web's snapshots](diagrams/tests-interface.svg)
 
@@ -104,7 +104,7 @@ and `SkillsLayoutTests` that skill files follow the levels.
 The docs have their ratchets in `Docs/`: the work log, the roadmap, the write-ups, the size of what Claude loads, the
 programs the guides hold, and one seam for a pack's screens. `OldWordsTests` sits there too: no file outside a few
 kept places says "specialist" or "minion", and no text a model or a person reads ever does, since the levels below
-a voice are a subagent and a lookup agent. It was a ratchet while CL69 renamed them, and holds every file now.
+a voice are a subagent and a lookup agent. It holds every file.
 
 ### 6. The API's tests
 
@@ -125,7 +125,7 @@ host, no network and no model. The sessions are built on an `AgentEngineFactory`
 it's ever called. `AskDepthTests` uses the same agent for who may ask whom: a subagent under itself, or the agent
 under the subagent it asked, is refused.
 
-*Decided in:* F5, F18 step 7.4, F166.1, [ADR 0076](../adr/0076-core-ships-no-agent.md).
+*Decided in:* F5, F18, F166.1, [ADR 0076](../adr/0076-core-ships-no-agent.md).
 
 ### 7. The orchestrator's tests
 
@@ -203,7 +203,7 @@ JSON for what the apps read at start-up, one session, the recorded turn streamed
 empty), `RecordingJSRuntime`, which lists every JS call, the snapshot helper and `SassStylesheet`. The account pages, the docs, the framework's pages, the places, the themes and the diagrams each have a test project of
 their own in `src/tests/web/`. The framework's sites have theirs in `src/tests/site/`.
 
-*Decided in:* F18 step 7.2, F59.10.
+*Decided in:* F18, F59.10.
 
 ### 11. The ACP server's tests
 
@@ -261,7 +261,7 @@ The folders of `src/tests/engine/LouisAgent.Core.Tests`, to look things up.
 | `Messages/` | Every message enum member, core's and each host's (from source), has a template with well-formed holes |
 | `Pricing/` | The price table and the shipped `config/prices.json`, costs, the pricing sink, exchange rates, the display currency |
 | `Prompting/` | `Providers/`: each prompt source and the composite (order, a blank one left out); `Headers/`: a prompt's header and the catalogue that reads them once (CL27; the loader's side in `Hosting/Prompts/SkillLoaderHeadersTests`); `Roles/`: the role catalogue, lookup agents' roles, and `RoleNamingTests` (nothing in core named "personality", CL13, CL14); the API has `ApiRoleNamingTests` |
-| `RepeatedNames/` | The ratchets of ADR 0043: a wire name written as a string outside its enum (`RepeatedNameTests`, with `Scanning/`: a C# lexer, the scan, the compiled-code reader), and `.Wire()` as the one way out (`WireTextTests`: no direct `SettingChoice.Wire`, no case-folded `ToString()`, no `ToString()` of an enum in the compiled code). Five exemptions, each with its reason, narrowed rather than lengthened (F18 step 7.5) |
+| `RepeatedNames/` | The ratchets of ADR 0043: a wire name written as a string outside its enum (`RepeatedNameTests`, with `Scanning/`: a C# lexer, the scan, the compiled-code reader), and `.Wire()` as the one way out (`WireTextTests`: no direct `SettingChoice.Wire`, no case-folded `ToString()`, no `ToString()` of an enum in the compiled code). Five exemptions, each with its reason, narrowed rather than lengthened (F18) |
 | `Usage/` | Scopes and their totals, the ledger file, reports, the usage text and sessions, `CacheGaps` |
 | `Guardrails/` | The workspace boundary and secret files, the SSRF guard, and `HostAuth`, the key rule every host shares |
 | `Delegation/` | Asking another agent: addresses and the `Calls` that allow them, `AskAgent`'s limits, follow-ups and peers, the did line, `ReadAgentWork`, lookup agents, and the sub-session's stream, keys, bodies, usage and trace |

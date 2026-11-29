@@ -64,7 +64,7 @@ them, such as `LouisAgent.Api.Testing`, which holds the in-memory API host, the 
 contracts that run against both memory and Mongo. `IntegrationTestsAreMarkedTests` and `IntegrationPlacementTests`
 hold all this, and in the solution the projects sit in the folders `unit`, `integration` and `shared`.
 
-*Decided in:* F18 step 7.6.
+*Decided in:* F18.
 
 ## Use the shared fakes
 
