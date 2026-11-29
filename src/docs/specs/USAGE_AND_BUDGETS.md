@@ -15,7 +15,7 @@ Built as features in [docs/features/](../features/README.md); each planned one i
 | §4.2, §7 Costs in another currency | [F14 Display currency](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/features/F14-display-currency.md) | **done** (2026-10-11): shown in the PC's region's currency (`HOST_CULTURE`) at a dated rate (Frankfurter, mapped into our `rates.json`; `config/rates.json` as the fallback; `GET /v1/rates`), with the rate and the USD charged beside converted totals; the ledger and the jsonl files stay in USD |
 | §4 Recording: the prompt's hash, a replayed answer | [F18 Evals in C#](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/features/F18-evaluation.md) | **done** (2026-10-29): `prompt_hash` on every row; an eval's replayed answer is a row with `cache_hit` and a known cost of 0, never blank (the first v2 replays: $0, every request a hit) |
 | §5 Estimates | [F6 Estimates](../features/F06-estimates.md) | planned |
-| §6 Budgets | [F7 Budgets](../features/F07-budgets.md) (account-limit refusals: F8, done, [write-up](../learning/14-reliability.md)) | planned |
+| §6 Budgets | [F7 Budgets](../plans/F7-budgets.md) (account-limit refusals: F8, done, [write-up](../learning/14-reliability.md)) | **F7.1 done** (2026-11-28): budgets set on each site's admin page, kept with the chats; **F7.2 done** (2026-11-29): checked before every model request against a running total of what was spent, a warning in the visitor's chat, a stop with `budget_error`, an eval run stopped, the judge's requests counted; F7.3 (ask to continue) planned. The build differs from §6 as it says there |
 | §7.1–7.2 Usage tab and API, §4.4 Reconciliation | [F11 Usage tab and reconciliation](../features/F11-usage-tab-and-reconciliation.md) | planned |
 
 ## 1. Goal
@@ -46,7 +46,8 @@ usage tab and API over the whole ledger are F11.
 The only limit is the Anthropic account's own: a credit balance and a monthly spend limit, set in the Anthropic
 Console. When either is hit, every request fails with a 400 ("credit balance is too low" / "reached your specified API
 usage limits") and the orchestrator marks each remaining error as failed. `-Resume` recovers afterwards, but nothing
-warned beforehand. No estimates and no louis-agent budgets yet (F6, F7).
+warned beforehand. Our own budgets now stop a chat or an eval run before the account does (F7.1, F7.2, §6); there
+are no estimates yet (F6).
 
 ## 3. Concepts
 
@@ -212,38 +213,33 @@ average; a ~48,000-token prefix; see
 
 ### 6.1 Definition
 
-Budgets live in `config/budgets.json` (not secret; an example ships):
+A budget is set on a site's admin budgets page, and kept with the chats (MongoDB when the API keeps its chats there,
+in memory otherwise). It names who it is for (everyone, the visitors, or each visitor), what it covers (each chat,
+each task, each run, a day or a month, in UTC), a limit in US dollars, the fractions it warns at, and what it does at
+the limit (`warn`, `ask` or `stop`). A budget for each visitor covers a day. Several budgets can apply at once: every
+one that covers the request is read, and the first at its limit, by id, stops it.
 
-```json
-{
-  "budgets": [
-    { "scope": "session",                  "limit": { "usd": 0.50 },  "warn_at": [0.8],      "action": "ask"   },
-    { "scope": "run",                      "limit": { "usd": 3.00 },  "warn_at": [0.5, 0.8], "action": "stop"  },
-    { "scope": "task",  "kind": "fix",     "limit": { "usd": 0.30 },                         "action": "stop"  },
-    { "scope": "day",                      "limit": { "usd": 10.00 }, "warn_at": [0.8],      "action": "stop"  },
-    { "scope": "month", "service": "order-service", "limit": { "usd": 50.00 }, "warn_at": [0.5, 0.8, 0.95], "action": "stop" }
-  ]
-}
-```
+What was built differs from the first draft of this section. Budgets aren't a `config/budgets.json` file, and a limit
+is in money only: there's no token limit and no narrowing by host, model or service. A budget is checked against
+what has been spent so far, not against the next request's estimated cost, so a request may overshoot its limit by
+its own cost, as a provider's own spend limits do. `warn` at the limit says so and carries on; `stop` sends nothing
+more; `ask` stops too, until asking the person to go on is built (F7.3).
 
-A budget's scope is a session, a task (by kind: fix, build, triage), a run, a day or a month, and it can be narrowed
-by host, model or service. Its limit is in money (`usd`) or in tokens (`tokens`, for unpriced or local models).
-Several budgets can apply at once, and the tightest one decides.
-
-When a budget is reached, its action says what happens. `warn` notes it and carries on. `ask` finishes the current
-request, then pauses and asks the person (in the web app, the CLI or Rider) whether to continue, and by how much.
-`stop` finishes the current request, then ends the turn or the task cleanly with a clear message.
-
-A request that's already been sent is never cut off mid-answer. Budgets are checked before each model request, using
-the next request's estimated cost: its prefix plus the history at the input price, plus the output cap's typical use.
+A request that's already been sent is never cut off mid-answer.
 
 ### 6.2 Enforcement points
 
 | Where | Check | When over budget |
 |---|---|---|
-| `AgentEngine`, before every model request | session, task, day, month | Ends the turn with a `budget_exceeded` outcome: the API sends an `error` event of type `budget_error` (Claude's error shape), ACP and CLI print the message; the turn's history stays intact so it can continue once allowed |
-| Orchestrator, before each fix (and each build) | run, task estimate, day, month | Doesn't start the task; records the error as **deferred: budget**, leaves it unprocessed (so `-Resume` picks it up later), and lists it in the run summary |
+| Core's chat pipeline, before every model request (each tool round, summary and tool's model call) | every budget that covers the turn, on the check a host puts on the turn's scope: a chat's, a task's, a run's, a visitor's day's, the visitors' or everyone's day or month | Sends nothing and ends the turn: the API sends an `error` event of type `budget_error` in its own words, which say when a day's or a month's budget opens again; a warning passed on the way reaches the visitor's chat as a `budget_warning` event when it is theirs, and the admin's log always. A host with no check, the CLI or Rider, is never stopped |
+| An eval run, its agent's turns and its judge's requests | the same check, on the grading scope too | Stops the run as could-not-finish, naming the budget, keeping what was graded |
+| Orchestrator, before each fix (and each build) | run, task estimate, day, month | Planned: doesn't start the task; records the error as **deferred: budget** (with F6's estimates) |
 | Orchestrator, on an account-limit refusal from the provider (credit / usage limit) | — | Stops the whole run at the first such error instead of failing each remaining one; tells the person which limit, and that `-Resume` continues |
+
+What was spent comes from a running total kept beside the ledger, read once from the month's file at start-up: by
+chat, run, task, visitor's day, the visitors' day and month, the day and the month. A request nobody could price
+adds nothing to it. A subagent's own request counts toward its own chat alone, its parent's roll-up row carrying it
+to the rest, so a delegation is counted once.
 
 ### 6.3 Relationship to the provider's own limits
 

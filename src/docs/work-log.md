@@ -12,7 +12,7 @@
 
 | Kind | Done | Open in the TODO |
 |---|---|---|
-| Features (`F`) | 174 | 75 |
+| Features (`F`) | 175 | 75 |
 | Fixes (`FX`) | 256 | 4 |
 | Cleanups (`CL`) | 49 | 25 |
 
@@ -26,7 +26,7 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | F43 | Accounts, tenants and durable sessions; its first child, durable sessions, after F171.1 and before F157 | Now, F43.1 done; accounts and tenants not yet planned |
 | F180 | A second model takes over when the first keeps failing | Later |
 | F181 | A usage unit of the site's own, its name and rate, the margin in it | Later, after F7 |
-| F7 | Cost you can see and stop: budgets set on an admin page; F7.1 the page done, F7.2 warn and stop (planned), F7.3 ask | Now, F7.2 next |
+| F7 | Cost you can see and stop: budgets set on an admin page; F7.1 the page done, F7.2 warn and stop done, F7.3 ask | Now, F7.3 next |
 | F41 | Drafts and approvals | Now, after F7 |
 | F42 | Safety and audit | Now, after F41 |
 | F140 | A host names its parts with one builder: `AddLouisAgent(catalog, agent => …)` and `UseLouisAgent()`, the middleware in its safe order; its own plan | Now, after F42 |
@@ -127,10 +127,11 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | CL71 | The ACP server on Microsoft's StreamJsonRpc, our read loop and writer gone; after FX4, plan first | Cleanups |
 | CL72 | The CLI's console drawn with Spectre.Console; after FX4, plan first | Cleanups |
 
-## Features (174 done)
+## Features (175 done)
 
 | Id | When | What |
 |---|---|---|
+| F7.2 | 2026-11-29 | A budget warns and stops: checked before every model request against a running total kept beside the ledger, a subagent's spending counted once; a warning in the visitor's chat (`budget_warning`), a stop that sends nothing (`budget_error`), an eval run and its judge stopped, each budget's day on the admin page |
 | F7.1 | 2026-11-28 | The budgets page: budgets for everyone, the visitors and each visitor set on each site's admin page, kept with the chats, the day's and the month's spending beside them; a visitor's requests tagged on the ledger by an HMAC of their address, and their own day at the foot of the guide's talk; every page and view drawn with the framework's controls, the showroom's mock kit rebuilt from them (ADR 0125 amended) |
 | F8 | 2026-11-27 | Reliability: a model busy before it said anything is asked again, never after words, up to `LLM_MAX_RETRIES` (an overload inside a stream, which the SDK doesn't retry); an account limit is its own failure (`IModelFailures`, `AccountLimitException`), said to the chat as `account_limit_error` with when it lifts, and stopping an eval run; the fallback model moved out as F180 |
 | F97.3 | 2026-11-27 | Tool search for the built-in tools: on Anthropic a chat keeps most of its tools out of sight (`defer_loading`) until the engine's own `FindTool` finds them, answered as `tool_reference` blocks through a provider strategy; each toolset's skill names its everyday tools (`metadata.loaded`, ADR 0063 amended); `TOOL_SEARCH` auto, on or off; the coding agent's first eval, 38% fewer prompt tokens a request with the same tools chosen |
