@@ -82,6 +82,62 @@ public class TurnBudgetTests
         Assert.That(stream, Does.Contain(MessageText.Format(ApiUserText.BudgetReachedInThisChat)));
     }
 
+    /// <summary>A check that warns once, at the first request, with the warning given, then lets all go.</summary>
+    private sealed class WarnsOnce(BudgetWarning warning) : IBudgetCheck
+    {
+        private bool _warned;
+
+        /// <summary>The warning the first time, then go.</summary>
+        public ValueTask<BudgetVerdict> BeforeAsync(UsageScope scope, CancellationToken cancellationToken)
+        {
+            var verdict = _warned ? BudgetVerdict.Go : new BudgetVerdict(null, [warning]);
+            _warned = true;
+            return ValueTask.FromResult(verdict);
+        }
+    }
+
+    /// <summary>A warning the visitor is to see is sent in the turn, in our words, and the answer goes on.</summary>
+    [Test]
+    public async Task AWarningTheVisitorSees_IsSent_AndTheAnswerGoesOn()
+    {
+        var model = new FakeChatClient(_ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "Hallo terug")));
+        var chatAt80 = new BudgetWarning("chat-cap", 0.8m, 0.084m, 0.10m, ToTheVisitor: true);
+
+        string stream = await TurnAsync(model, new WarnsOnce(chatAt80));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(stream, Does.Contain("\"type\":\"budget_warning\""));
+            Assert.That(stream, Does.Contain("This chat has used 80% of its spending limit."));
+            Assert.That(stream, Does.Contain("Hallo terug"));
+        });
+    }
+
+    /// <summary>A day's warning that is the visitor's speaks of today.</summary>
+    [Test]
+    public async Task AVisitorsDayWarning_SpeaksOfToday()
+    {
+        var model = new FakeChatClient(_ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "Hallo terug")));
+        var dayAt80 = new BudgetWarning("visitor-day", 0.8m, 0.41m, 0.50m, ToTheVisitor: true,
+            OpensAt: new DateTimeOffset(2026, 12, 1, 0, 0, 0, TimeSpan.Zero));
+
+        string stream = await TurnAsync(model, new WarnsOnce(dayAt80));
+
+        Assert.That(stream, Does.Contain("You've used 80% of today's spending limit."));
+    }
+
+    /// <summary>A warning that is the admin's, on everyone's month, isn't sent to the chat.</summary>
+    [Test]
+    public async Task AnAdminsWarning_IsNotSentToTheChat()
+    {
+        var model = new FakeChatClient(_ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "Hallo terug")));
+        var monthAt40 = new BudgetWarning("month", 0.4m, 0.45m, 1.00m, ToTheVisitor: false);
+
+        string stream = await TurnAsync(model, new WarnsOnce(monthAt40));
+
+        Assert.That(stream, Does.Not.Contain("budget_warning"));
+    }
+
     /// <summary>
     /// A site that takes the budgets has its message route put their check on every turn, so the model is never asked
     /// once a budget is reached.

@@ -329,6 +329,13 @@ The budgets are asked before each of the turn's model requests. When a site take
 the message route finds their `IBudgetCheck` among the app's services and `TurnStream` puts it on the turn's
 `UsageScope`, where core's pipeline asks it. A site that takes no budgets has none, and its turns ask nothing.
 
+A warning the check gives waits on the turn's scope until the step it came in has been sent. Then `TurnStream` takes
+it, writes every one to the log for the admin (`Sessions/Budgets/TurnWarnings`), and says the visitor's own in the
+chat as a `budget_warning` event, while the answer goes on: a day's budget speaks of today ("You've used 80% of
+today's spending limit."), a chat's of the chat. A warning on everyone's or all the visitors' day or month is the
+admin's, so it goes to the log alone. A warning given just before a request that stops the turn is still said,
+before the error.
+
 `/skills`, `/approve`, `/reject` and `/usage` are answered without the model, for whoever runs the agent. A site
 visitor's chat is the exception: the open door tags it as the door's for the ledger, and a session so tagged
 (`AgentSession.FromAVisitor`) sends those words to the model like any other message, so a visitor never sees the
@@ -447,6 +454,7 @@ These are the types involved:
 | `Sessions/Opening/` | How a session opens (part 8): `SessionRequest`, what is asked for, as one record; `SessionOpening`, its steps in order, from the identity to the engine; `LookupChecks`, a lookup agent's five checks |
 | `Sessions/Streaming/` | The stream formats (F18 step 1f): `ITurnStreamFormat`, the writer's seam; `StreamFormat`, the enum `"stream"` names; `StreamFormats`, which makes a turn's format; `TurnUsage`, a turn's usage computed once from the ledger; `Claude/ClaudeStreamFormat.cs`, the Claude-style events |
 | `Sessions/TurnStream.cs` | A turn as the API streams it: the prompt from the message, its attachments and the page the visitor is reading (F115, ADR 0104, one block cut at 6,000 characters), the engine's updates as Claude-style events, a sub-session's events live among them, the usage at the end, and (F127.8) the turn's line in the turn log |
+| `Sessions/Budgets/` | `TurnWarnings` (F7.2): a budget's warning written to the log for the admin, and its words for the chat, a day's speaking of today and a chat's of the chat |
 | `Sessions/Log/` | The turn log (F127.8): `TurnLogRecord`, one finished turn (when, the session and turn, who answered, the page and the part of the site, the tools it called, whether the admin's own browser had it, never what was said), and `TurnLog`, which appends it to `turns-{yyyy-MM}.jsonl` beside the ledger and reads a month back; nothing without a log folder or with the ledger off |
 | `Endpoints/Admin/Overview/` | `GET /v1/admin/overview?day=` behind the admin key (F127.8): `OverviewReader` joins the month's turn log and ledger by session into `OverviewReply` (today and the month, the talks by part and by who answered, the latest twenty), costs as the ledger charged them, an unpriced one null, a period with no talks 0 and one with talks the ledger holds nothing of null, a talk marked the admin's when any of its turns was; `OverviewHandlers` reads the two files |
 | `Endpoints/Admin/Sessions/` | `POST /v1/admin/sessions/{id}/mine` behind the admin key (FX207): the admin's own browser says a session it opened is theirs, and `AgentSession.FromTheAdmin` carries that into the turn log, so the overview can tell the admin's talks from visitors'; an unknown session is a 404 |

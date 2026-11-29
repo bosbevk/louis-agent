@@ -87,7 +87,8 @@ internal sealed class BudgetCheck(IBudgetStore store, SpendTally? spending, Time
             .Where(fraction => spent >= fraction * budget.LimitUsd)
             .Order()
             .Where(fraction => _given.FirstTime(budget.Id, total, fraction, today))
-            .Select(fraction => new BudgetWarning(budget.Id, fraction, spent, budget.LimitUsd, budget.IsTheVisitorsOwn))
+            .Select(fraction => new BudgetWarning(budget.Id, fraction, spent, budget.LimitUsd,
+                budget.IsTheVisitorsOwn, BudgetTotal.OpensAgain(budget.Scope, today)))
             .ToList();
     }
 }

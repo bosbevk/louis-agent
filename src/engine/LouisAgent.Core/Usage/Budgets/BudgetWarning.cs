@@ -8,9 +8,13 @@ namespace LouisAgent.Core.Usage.Budgets;
 /// <param name="ToTheVisitor">
 /// Whether it is the visitor's own, a chat's or a visitor's day, which their chat shows.
 /// </param>
+/// <param name="OpensAt">
+/// When a day's or a month's budget starts again, in UTC; none for a chat, a run or a task.
+/// </param>
 public sealed record BudgetWarning(
     string BudgetId,
     decimal Fraction,
     decimal SpentUsd,
     decimal LimitUsd,
-    bool ToTheVisitor);
+    bool ToTheVisitor,
+    DateTimeOffset? OpensAt = null);

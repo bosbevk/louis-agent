@@ -5,6 +5,7 @@ using System.Net.ServerSentEvents;
 using System.Threading.Channels;
 using LouisAgent.Api.Messages;
 using LouisAgent.Api.Messages.Holes.Turns;
+using LouisAgent.Api.Sessions.Budgets;
 using LouisAgent.Api.Sessions.Log;
 using LouisAgent.Api.Sessions.Prompts;
 using LouisAgent.SessionStream.Wire.Requests;
@@ -115,7 +116,12 @@ internal static class TurnStream
                     if (content is FunctionCallContent call && !tools.Contains(call.Name)) tools.Add(call.Name);
                     foreach (var item in stream.Content(content)) yield return item;
                 }
+
+                foreach (var item in WarningsOf(usage, stream, session)) yield return item;
             }
+
+            // A warning given before the request that ended the turn, a stopped one too, is still said.
+            foreach (var item in WarningsOf(usage, stream, session)) yield return item;
 
             // The stream has ended (or thrown), so every request of the turn, a cancelled or failed one too, is in the
             // scope. None when no request returned (e.g. the first one failed): there is nothing to report.
@@ -164,6 +170,20 @@ internal static class TurnStream
             {
                 session.EndTurn(turn);
             }
+        }
+    }
+
+    /// <summary>
+    /// The budgets' warnings given since the last step (F7.2): each one logged for the admin, and the visitor's own
+    /// said in the chat.
+    /// </summary>
+    private static IEnumerable<SseItem<string>> WarningsOf(UsageScope usage, ITurnStreamFormat stream,
+        AgentSession session)
+    {
+        foreach (var warning in usage.TakeWarnings())
+        {
+            TurnWarnings.Write(warning, session.Id);
+            if (warning.ToTheVisitor) yield return stream.Warning(TurnWarnings.WordsOf(warning));
         }
     }
 }

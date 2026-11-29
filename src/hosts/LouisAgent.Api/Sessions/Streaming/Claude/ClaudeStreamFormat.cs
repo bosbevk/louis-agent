@@ -51,6 +51,12 @@ internal sealed class ClaudeStreamFormat(
     }
 
     /// <summary>
+    /// A budget's warning, as an event of its own beside the blocks: an open text block stays open, so the answer
+    /// goes on where it was.
+    /// </summary>
+    public SseItem<string> Warning(string words) => Event("budget_warning", new BudgetWarningEvent(words));
+
+    /// <summary>
     /// The turn's start, with the toolsets the session loaded (F34: an asked agent's card shows what it has) and its
     /// role (FX17: a follow-up's work line knows the role while it works); <c>session_role</c>, since <c>role</c> is
     /// Claude's speaker.

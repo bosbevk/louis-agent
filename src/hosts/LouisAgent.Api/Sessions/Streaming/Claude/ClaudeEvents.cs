@@ -57,6 +57,17 @@ internal sealed record MessageStopEvent
 }
 
 /// <summary>
+/// One of the site's budgets passed a warning (F7.2). Not one of Claude's events: its clients skip a type they don't
+/// know, and ours show the words.
+/// </summary>
+internal sealed record BudgetWarningEvent(string Message)
+{
+    /// <summary>The event's name inside its data.</summary>
+    [JsonPropertyOrder(-1)]
+    public string Type => "budget_warning";
+}
+
+/// <summary>
 /// A failed turn's error with what the turn used before it failed. Claude's error event has no usage; its clients
 /// ignore a field they don't know.
 /// </summary>

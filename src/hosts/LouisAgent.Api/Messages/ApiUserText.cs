@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using LouisAgent.Api.Messages.Holes.Admin;
+using LouisAgent.Api.Messages.Holes.Budgets;
 using LouisAgent.Api.Messages.Holes.Door;
 using LouisAgent.Api.Messages.Holes.Files;
 using LouisAgent.Api.Messages.Holes.Sessions;
@@ -229,4 +230,12 @@ public enum ApiUserText
 
     [Description("This chat has reached its spending limit, so the agent can't answer any more here.")]
     BudgetReachedInThisChat,
+
+    [Description("You've used {Percent}% of today's spending limit.")]
+    [Holes(typeof(BudgetWarnedTodayHoles))]
+    BudgetWarnedToday,
+
+    [Description("This chat has used {Percent}% of its spending limit.")]
+    [Holes(typeof(BudgetWarnedInThisChatHoles))]
+    BudgetWarnedInThisChat,
 }
