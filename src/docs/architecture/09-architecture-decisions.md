@@ -6,7 +6,7 @@
 ![The architecture decisions: the records, and the decisions that shape the most](diagrams/09-architecture-decisions.svg)
 
 An ADR (architecture decision record) lives with what it decides: the framework's in `src/docs/adr/`, a demo's in its
-own `docs/adr/`, and the packs' in `packs/docs/adr/`. They share one set of numbers, and the framework's index lists
+own `docs/adr/`. They share one set of numbers, and the framework's index lists
 every one of them.
 
 A handful of decisions shape the most, and they read best in this order.

@@ -22,8 +22,9 @@ namespace LouisAgent.Api.Budgets.Check;
 /// and it keeps the budgets in memory, exact in the one process each site runs on Azure.
 /// </para>
 /// <para>
-/// An ask budget stops as a stop budget does until asking to go on is built (F7.3), Louis's pick over going on with a
-/// warning and over refusing to keep one: nothing is spent past a limit an admin set.
+/// An ask budget stops at its limit as a stop budget does, and the chat waits there until the person who pays says to
+/// go on (F7.3). That was Louis's pick over going on with a warning and over refusing to keep one: nothing is spent
+/// past a limit an admin set without their yes.
 /// </para>
 /// </remarks>
 /// <param name="store">Where the admin's budgets are kept.</param>

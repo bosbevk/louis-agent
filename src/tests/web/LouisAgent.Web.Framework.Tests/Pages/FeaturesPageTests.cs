@@ -1,5 +1,6 @@
 using LouisAgent.Web.Docs;
 using LouisAgent.Web.Framework.Content.Features;
+using LouisAgent.Web.Framework.Content.Features.Parts;
 using LouisAgent.Web.Framework.Pages;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -19,6 +20,25 @@ public class FeaturesPageTests
         ctx.JSInterop.Mode = JSRuntimeMode.Loose;
         ctx.Services.AddSingleton(DocsAddress.GitHub("bosbevk/louis-agent", "main"));
         return ctx;
+    }
+
+    /// <summary>
+    /// Whether the source names the code as a whole word, not only as the start of a longer name, so
+    /// <c>BudgetCheck</c> isn't found inside <c>BudgetCheckingChatClient</c> alone.
+    /// </summary>
+    private static bool NamesWhole(string source, string code)
+    {
+        for (int at = source.IndexOf(code, StringComparison.Ordinal); at >= 0;
+             at = source.IndexOf(code, at + 1, StringComparison.Ordinal))
+        {
+            int after = at + code.Length;
+            bool endsHere = after == source.Length || !(char.IsLetterOrDigit(source[after]) || source[after] == '_');
+            bool startsHere = at == 0 || !(char.IsLetterOrDigit(source[at - 1]) || source[at - 1] == '_');
+            if (startsHere && endsHere)
+                return true;
+        }
+
+        return false;
     }
 
     /// <summary>The framework's own source, its code and its components, but not its tests.</summary>
@@ -90,13 +110,28 @@ public class FeaturesPageTests
         {
             foreach (var feature in FrameworkFeatures.All)
             {
-                Assert.That(source, Does.Contain(feature.Code), $"{feature.Name}'s code");
+                Assert.That(NamesWhole(source, feature.Code), $"{feature.Name}'s code");
                 Assert.That(File.Exists(Path.Combine(TestPaths.RepoRoot, feature.Doc)), $"{feature.Name}'s doc");
                 Assert.That(page, Does.Contain(feature.Code), $"{feature.Name} on the page");
             }
 
             Assert.That(FrameworkFeatures.All.Select(feature => feature.Code),
-                Is.SupersetOf(new[] { "STREAM_PACE", "Stream-Paced", "SessionReset", "LookSwitch" }));
+                Is.SupersetOf(new[] { "STREAM_PACE", "Stream-Paced", "SessionReset", "LookSwitch", "BudgetCheck" }),
+                "the budgets among what it measures (CL74)");
         });
+    }
+
+    /// <summary>
+    /// The budgets' row names who a budget is for and every span it covers, as <c>BudgetFor</c> and
+    /// <c>BudgetScope</c> list them: everyone, the visitors together or each visitor, over a chat, a task, a run, a
+    /// day or a month.
+    /// </summary>
+    [Test]
+    public void TheBudgetsRow_NamesWhoItIsFor_AndEverySpan()
+    {
+        string text = FrameworkFeatures.ByFeature[Feature.BudgetsThatWarnAskOrStop].Term.Text;
+
+        string[] named = ["everyone", "visitors", "each visitor", "a chat", "a task", "a run", "a day", "a month"];
+        Assert.That(named.Where(word => !text.Contains(word, StringComparison.Ordinal)), Is.Empty);
     }
 }

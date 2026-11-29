@@ -61,7 +61,7 @@ Where a rule goes depends on who draws what it styles. A rule one component draw
 next to `X.razor`, and the build compiles it scoped and bundles it, so nothing is listed anywhere. A rule several
 components draw goes in their nearest common ancestor's file, under `::deep`. A rule every page shares, one a site's
 own pages draw too, or one a theme overrides, goes in a partial under `Styles/web/`. Colours come from variables only,
-which `FixedColourTests` and `FrameworkStylesTests` hold, and a component reads the theme's names and never names a
+which `FrameworkStylesTests` holds, and a component reads the theme's names and never names a
 theme. What repeats becomes one piece under `Styles/web/tools/` ([the rules](../../../.claude/rules/css.md)).
 
 A component that needs the browser gets an ES module beside it, `X.razor.js`, with `export function`s and no global.
@@ -174,7 +174,7 @@ one is made in both. Then rebuild the image of each app that uses the library.
 ## Before you ask for a review
 
 - [ ] It would be the same on every site; nothing of one site crept in.
-- [ ] New words are in `ChatText`, and in `PulsText`.
+- [ ] New words are in `ChatText`.
 - [ ] The apps' tests pass, and every golden diff is the change you meant.
 
 ---

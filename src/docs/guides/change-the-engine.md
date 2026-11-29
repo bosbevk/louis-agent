@@ -71,7 +71,7 @@ A setting is read once, where it enters, and everything after that asks the opti
 1. Read it once where it enters: a property in `Config/AgentOptions.cs` (or `LlmOptions` for an `LLM_*` setting),
    filled in `FromEnvironment`, with a test in `src/tests/engine/LouisAgent.Core.Tests/Config/`. `AgentOptions.cs` is
    already long, so a group of new settings is the moment to give them a class of their own, as a pack has
-   (`RecipesOptions`). A pack's settings are always in the pack's own options class.
+   (`LeadsOptions`). A pack's settings are always in the pack's own options class.
 2. A choice from a fixed set is an enum, parsed with `SettingChoice` (case ignored, aliases allowed, never a number;
    [ADR 0024](../adr/0024-choices-are-enums.md)).
 3. Document it in the demo's `config/.env.example` (for the coding agent, `demos/louis-agent/config/.env.example`). If a container needs it, add it to the compose file's service and to the

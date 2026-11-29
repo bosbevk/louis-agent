@@ -64,7 +64,7 @@ to reverse and affect shared systems.
 | Item | Status |
 |---|---|
 | Exception-driven triage loop: error → locate code → fix → test → PR (auto-deploy only as an explicit per-environment opt-in) | **POC done** (error → runbook triage → branch → verified commit, replay and tests). Missing: PR, a real error tracker, the deploy opt-in |
-| Error-tracker tools (e.g. `ExceptionlessTools`: new and trending errors, stack traces, endpoints, frequency), in the style of `PaymoTools` / `DevOpsTools` | Open — the POC reads a JSON-lines log |
+| Error-tracker tools (e.g. `ExceptionlessTools`: new and trending errors, stack traces, endpoints, frequency), in the style of the general packs' tools | Open — the POC reads a JSON-lines log |
 | Rollback / kill switch: revert to the previous release if the error rate spikes after an agent-triggered deploy | Open |
 | Synthetic monitoring and performance-regression checks feeding the same loop (not every problem throws) | Open |
 | A scheduled maintenance agent (dependency bumps, security patches) | Open |
