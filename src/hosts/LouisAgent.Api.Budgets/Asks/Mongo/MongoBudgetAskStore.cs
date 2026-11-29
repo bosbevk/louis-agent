@@ -37,6 +37,54 @@ internal sealed class MongoBudgetAskStore(IMongoDatabase database) : IBudgetAskS
     }
 
     /// <inheritdoc/>
+    /// <remarks>
+    /// One FindOneAndUpdate whose filter says the ask still waits: MongoDB finds and changes the one document as one
+    /// step, so of two answers at once only one matches (FX273).
+    /// </remarks>
+    public async Task<BudgetAsk?> TryAnswerAsync(string session, string budgetId, BudgetAskAnswer answer,
+        CancellationToken cancellationToken = default)
+    {
+        string id = BudgetAskDocument.IdOf(session, budgetId);
+        string waiting = BudgetAskAnswer.Waiting.Wire();
+        int grant = answer == BudgetAskAnswer.Approved ? 1 : 0;
+        var change = Builders<BudgetAskDocument>.Update.Set(stored => stored.Answer, answer.Wire())
+            .Inc(stored => stored.Grants, grant);
+        var after = new FindOneAndUpdateOptions<BudgetAskDocument> { ReturnDocument = ReturnDocument.After };
+        var answered = await _asks.FindOneAndUpdateAsync<BudgetAskDocument>(
+            stored => stored.Id == id && stored.Answer == waiting, change, after, cancellationToken);
+        return answered?.ToAsk();
+    }
+
+    /// <inheritdoc/>
+    /// <remarks>
+    /// One update whose filter names the grants seen, and adds one: a second at once matches nothing. With none seen
+    /// it may add the ask, and a second insert of the same id is refused by its key, which reads as not given.
+    /// </remarks>
+    public async Task<bool> TryGrantAsync(string session, string budgetId, int grantsSeen, DateTimeOffset at,
+        CancellationToken cancellationToken = default)
+    {
+        string id = BudgetAskDocument.IdOf(session, budgetId);
+        var change = Builders<BudgetAskDocument>.Update
+            .Set(stored => stored.Answer, BudgetAskAnswer.Approved.Wire())
+            .Set(stored => stored.AskedAt, at.UtcDateTime)
+            .Inc(stored => stored.Grants, 1)
+            .SetOnInsert(stored => stored.Session, session)
+            .SetOnInsert(stored => stored.BudgetId, budgetId);
+        var options = new UpdateOptions { IsUpsert = grantsSeen == 0 };
+        try
+        {
+            var result = await _asks.UpdateOneAsync(stored => stored.Id == id && stored.Grants == grantsSeen, change,
+                options, cancellationToken);
+            return result.ModifiedCount + (result.UpsertedId is null ? 0 : 1) == 1;
+        }
+        catch (MongoWriteException write) when (write.WriteError.Category == ServerErrorCategory.DuplicateKey)
+        {
+            // Another grant added the ask first.
+            return false;
+        }
+    }
+
+    /// <inheritdoc/>
     public async Task<IReadOnlyList<BudgetAsk>> WaitingAsync(CancellationToken cancellationToken = default)
     {
         string waiting = BudgetAskAnswer.Waiting.Wire();

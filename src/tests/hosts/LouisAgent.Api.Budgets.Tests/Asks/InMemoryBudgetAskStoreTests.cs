@@ -27,4 +27,18 @@ public class InMemoryBudgetAskStoreTests
     /// <summary>A delete forgets the ask.</summary>
     [Test]
     public Task ADelete_ForgetsTheAsk() => BudgetAskStoreContract.ADelete_ForgetsTheAsk(new InMemoryBudgetAskStore());
+
+    /// <summary>An ask is answered once, two answers at once.</summary>
+    [Test]
+    public Task AnAsk_IsAnsweredOnce() => BudgetAskStoreContract.AnAsk_IsAnsweredOnce(new InMemoryBudgetAskStore());
+
+    /// <summary>Only a waiting ask is answered.</summary>
+    [Test]
+    public Task OnlyAWaitingAsk_IsAnswered() =>
+        BudgetAskStoreContract.OnlyAWaitingAsk_IsAnswered(new InMemoryBudgetAskStore());
+
+    /// <summary>A grant is given once for the grants seen.</summary>
+    [Test]
+    public Task AGrant_IsGivenOnce_ForTheGrantsSeen() =>
+        BudgetAskStoreContract.AGrant_IsGivenOnce_ForTheGrantsSeen(new InMemoryBudgetAskStore());
 }

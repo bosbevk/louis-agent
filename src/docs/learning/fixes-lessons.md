@@ -1298,6 +1298,16 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX273 · A rule that says "once" is kept by the store, in one step
+
+"An ask is answered once" held only while answers came one at a time. Each answer read the ask, checked that it
+waited, then wrote it back whole, and another request could fall between the read and the write; both then
+succeeded, and the last one won. A rule like "once" has to be checked where the data lives, in the same step as the
+change: MongoDB's `FindOneAndUpdate` with the condition in its filter, so only one of two writes can match, and in
+memory a lock around the check and the change. The grant follows the same idea with the count it saw as its
+condition. The test that proves it runs both answers at once, on both stores, the MongoDB one against a real
+database. Skill 9 (sessions and state: a check and its change are one step, or the check means nothing).
+
 ## FX272 · State that isn't saved is read again on the way back
 
 A chat stopped at a budget that asks keeps what the owner answered only in memory, on purpose, since the server

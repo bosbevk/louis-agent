@@ -49,32 +49,27 @@ internal sealed class BudgetAskAdminHandlers(BudgetCheck check, IBudgetAskStore 
 
     /// <summary>Approves a waiting ask: the chat gets one more of the budget's limit, and may go on.</summary>
     public Task<AnswerAnswer> ApproveAsync(string session, string budget, CancellationToken cancellationToken) =>
-        AnswerAsync(session, budget, ask => ask with
-        {
-            Answer = BudgetAskAnswer.Approved,
-            Grants = ask.Grants + 1
-        },
-            cancellationToken);
+        AnswerAsync(session, budget, BudgetAskAnswer.Approved, cancellationToken);
 
     /// <summary>Refuses a waiting ask: the chat stays at its limit, its grants as they were.</summary>
     public Task<AnswerAnswer> RefuseAsync(string session, string budget, CancellationToken cancellationToken) =>
-        AnswerAsync(session, budget, ask => ask with { Answer = BudgetAskAnswer.Refused }, cancellationToken);
+        AnswerAsync(session, budget, BudgetAskAnswer.Refused, cancellationToken);
 
     /// <summary>
     /// Answers the ask as given, once: not found for one nobody made or a gone chat's, refused for one already
-    /// answered.
+    /// answered. The store checks that it waits and answers it in one step (FX273), so of two answers at once, two
+    /// admins' or a double click's, one is kept and the other refused.
     /// </summary>
-    private async Task<AnswerAnswer> AnswerAsync(string session, string budget, Func<BudgetAsk, BudgetAsk> answered,
+    private async Task<AnswerAnswer> AnswerAsync(string session, string budget, BudgetAskAnswer answer,
         CancellationToken cancellationToken)
     {
-        if (await asks.FindAsync(session, budget, cancellationToken) is not { } ask)
+        if (await asks.FindAsync(session, budget, cancellationToken) is null)
             return TypedResults.NotFound();
         if (await FindChatOrDropAskAsync(session, budget, cancellationToken) is null)
             return TypedResults.NotFound();
-        if (ask.Answer != BudgetAskAnswer.Waiting)
+        if (await asks.TryAnswerAsync(session, budget, answer, cancellationToken) is null)
             return ApiErrors.Conflict(MessageText.Format(BudgetMessage.AskNotWaiting));
 
-        await asks.SaveAsync(answered(ask), cancellationToken);
         return TypedResults.NoContent();
     }
 

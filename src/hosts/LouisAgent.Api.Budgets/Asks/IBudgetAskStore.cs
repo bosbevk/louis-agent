@@ -20,6 +20,20 @@ internal interface IBudgetAskStore
     /// <summary>Keeps an ask: a new chat and budget adds it, a kept one is changed to it.</summary>
     Task SaveAsync(BudgetAsk ask, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Answers the chat's ask, only while it waits, in one step (FX273), so of two answers at once one is kept; an
+    /// approval gives one more grant. The ask as answered, or none when there was no waiting ask.
+    /// </summary>
+    Task<BudgetAsk?> TryAnswerAsync(string session, string budgetId, BudgetAskAnswer answer,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Gives the owner's own chat one more grant, only while its grants are the ones seen, in one step (FX273), so
+    /// two taps at once give one; false when another was given first.
+    /// </summary>
+    Task<bool> TryGrantAsync(string session, string budgetId, int grantsSeen, DateTimeOffset at,
+        CancellationToken cancellationToken = default);
+
     /// <summary>Every ask waiting for the owner, the oldest first.</summary>
     Task<IReadOnlyList<BudgetAsk>> WaitingAsync(CancellationToken cancellationToken = default);
 

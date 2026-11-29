@@ -65,7 +65,9 @@ internal sealed class BudgetAskHandlers(
         if (state != BudgetAskState.GoOn)
             return ApiErrors.Conflict(MessageText.Format(BudgetMessage.OwnerHasNotAgreed));
 
-        if (!chat.FromAVisitor) await GrantAsync(chat, cancellationToken);
+        // The owner's own chat is granted one more limit; a second tap at once finds the grants moved, and is refused.
+        if (!chat.FromAVisitor && !await GrantAsync(chat, cancellationToken))
+            return ApiErrors.Conflict(MessageText.Format(BudgetMessage.NothingToGoOnFrom));
         return TypedResults.NoContent();
     }
 
@@ -102,14 +104,16 @@ internal sealed class BudgetAskHandlers(
         return false;
     }
 
-    /// <summary>Gives the owner's own chat one more of the limit of the ask budget that stops it.</summary>
-    private async Task GrantAsync(ChatFacts chat, CancellationToken cancellationToken)
+    /// <summary>
+    /// Gives the owner's own chat one more of the limit of the ask budget that stops it, only while its grants are
+    /// the ones read (FX273); false when nothing stops it any more or another grant came first.
+    /// </summary>
+    private async Task<bool> GrantAsync(ChatFacts chat, CancellationToken cancellationToken)
     {
-        if (await check.StoppingAskAsync(chat.Session, chat.Tags, cancellationToken) is not { } budget) return;
+        if (await check.StoppingAskAsync(chat.Session, chat.Tags, cancellationToken) is not { } budget) return false;
 
         var kept = await asks.FindAsync(chat.Session, budget.Id, cancellationToken);
-        var granted = new BudgetAsk(chat.Session, budget.Id, BudgetAskAnswer.Approved, (kept?.Grants ?? 0) + 1,
-            clock.GetUtcNow());
-        await asks.SaveAsync(granted, cancellationToken);
+        return await asks.TryGrantAsync(chat.Session, budget.Id, kept?.Grants ?? 0, clock.GetUtcNow(),
+            cancellationToken);
     }
 }
