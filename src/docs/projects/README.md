@@ -14,9 +14,9 @@ when you're about to change a particular project. Each project's `.csproj` links
 | Project | Kind | In one line | Doc |
 |---|---|---|---|
 | `LouisAgent.Core` | Class library | The engine: the tool loop and its guards, skills and prompts, usage, the seam to a model's provider, bootstrap; names no product, and ships no tool and no model SDK (CL15, ADR 0076) | [core](LouisAgent.Core.md) |
-| `LouisAgent.Core.Web` | Class library | Web access on core (CL33): the browser, the fetcher, the robots policy, search, rendering and the recorders; a host hands it in through `HostServices` | [core.web](LouisAgent.Core.Web.md) |
-| `LouisAgent.Core.Telemetry` | Class library | Telemetry on core (CL33): the OpenTelemetry tracer and exporter and the collector's log sink; a host hands it in through `HostServices` | [core.telemetry](LouisAgent.Core.Telemetry.md) |
-| `LouisAgent.Core.Anthropic` | Class library | Claude on core (CL57): the provider strategy, the cache-write mapper, the two prompt-cache markers; a program hands `AnthropicProvider.Instance` in through `HostServices` | [core.anthropic](LouisAgent.Core.Anthropic.md) |
+| `LouisAgent.Core.Web` | Class library | Web access on core (CL33): the browser, the fetcher, the robots policy, search, rendering and the recorders; a program names it on the builder, `agent.Web()` | [core.web](LouisAgent.Core.Web.md) |
+| `LouisAgent.Core.Telemetry` | Class library | Telemetry on core (CL33): the OpenTelemetry tracer and exporter and the collector's log sink; a program names it on the builder, `agent.Telemetry()` | [core.telemetry](LouisAgent.Core.Telemetry.md) |
+| `LouisAgent.Core.Anthropic` | Class library | Claude on core (CL57): the provider strategy, the cache-write mapper, the two prompt-cache markers; a program names it on the builder, `agent.Anthropic()` | [core.anthropic](LouisAgent.Core.Anthropic.md) |
 | `LouisAgent.Core.Ollama` | Class library | A local model through Ollama on core (CL57), with the long timeout a small GPU needs | [core.ollama](LouisAgent.Core.Ollama.md) |
 | `LouisAgent.Core.OpenAi` | Class library | Any server that speaks OpenAI's chat API, on core (CL57) | [core.openai](LouisAgent.Core.OpenAi.md) |
 | Puls, in [its own repository](https://github.com/bosbevk/puls) | Identity, packs, web app and programs | The general assistant in Afrikaans, built on the framework's packages from outside this repository: its identity, its recipes, shop prices and where-to-buy packs, its site and its programs, there as `Puls.*` (F166.3) | [puls](https://github.com/bosbevk/puls) |

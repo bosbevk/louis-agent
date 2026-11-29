@@ -91,7 +91,7 @@ These are the types involved:
 
 | File | What's in it |
 |---|---|
-| `CliHost.cs` | The one call a program makes: takes the catalogue, then picks one-shot or interactive |
+| `CliHost.cs` | The one call a program makes: `RunCliAsync` on the host the builder made, or `RunAsync` with a catalogue by hand; then one-shot or interactive |
 | `ConsoleChat.cs` | The chat on the console: the loop, a single prompt, the stream drawn as text, the usage line |
 | `Messages/CliUserText.cs` | The screen's words: the banner, the prompts, the status lines (ADR 0009) |
 | `Messages/Holes/` | The records that fill those words' holes: an error's reason, a tool call and how it ended (ADR 0119) |

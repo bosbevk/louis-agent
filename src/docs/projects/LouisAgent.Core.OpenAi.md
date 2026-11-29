@@ -12,8 +12,8 @@
 This project lets the agent talk to any server that speaks OpenAI's chat API, at an address you name. That could be
 LM Studio, vLLM, or OpenAI itself. It's the provider strategy for all of them, built on the OpenAI SDK.
 
-Core ships no model SDK of its own. So a program that wants one of these hands
-`OpenAiCompatibleProvider.Instance` to `AgentHost.Build`, inside its `HostServices`. The rest of this doc follows the
+Core ships no model SDK of its own. So a program that wants one of these names it on the builder, `agent.OpenAi()`,
+which hands `OpenAiCompatibleProvider.Instance` to core (`OpenAiPart`). The rest of this doc follows the
 client from the settings to the first reply: how it's made, what it does without a key, and what it adds to usage
 and caching (nothing).
 
@@ -61,6 +61,7 @@ These are the types involved:
 ```
 src/engine/LouisAgent.Core.OpenAi/
 ├── OpenAiCompatibleProvider.cs   # ILlmProvider made real
+├── OpenAiPart.cs                 # OpenAi() on the builder (F140.1)
 └── Messages/OpenAiErrorMessage.cs
 src/tests/engine/LouisAgent.Core.OpenAi.Tests/   # the endpoint rule, a client without a key, the seam's defaults
 ```

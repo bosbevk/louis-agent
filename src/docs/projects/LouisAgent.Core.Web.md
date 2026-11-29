@@ -12,7 +12,7 @@
 This project is how the agent reads the web. It holds the real implementations of the composition's web contracts,
 and core's engine takes them through its `IWebAccess` seam.
 
-A host that wants its agent to read pages hands `AgentHost.Build` a `HostServices` with `WebAccess.Create`. A host
+A host that wants its agent to read pages names it on the builder, `agent.Web()`, which hands core `WebAccess.Create` (`WebPart`). A host
 that doesn't ships no browser at all. Its web tools then just say web access isn't set up, because core falls back
 to `NoWebAccess`, its Null Object (a stand-in that answers "not here" instead of failing). Keeping it in a library of
 its own means core ships no browser binary.
@@ -104,6 +104,7 @@ These are the types involved:
 ```
 src/engine/LouisAgent.Core.Web/
 ├── WebAccess.cs          # Create: the host's entry, core's IWebAccess made real
+├── WebPart.cs            # Web() on the builder (F140.1)
 ├── Browsing/             # ChromeWebBrowser, RobotsWebBrowser, WebBrowserFactory, LostContexts, RedirectBodies; Policy/ (RenderPolicy, RenderVerdict)
 ├── Fetching/             # PageFetcher, RobotsFileFetch
 ├── Messages/             # WebLogMessage (ADR 0009)

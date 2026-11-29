@@ -21,7 +21,7 @@
       },
       {
         "id": "cli",
-        "label": "LouisAgent.Cli\nCliHost.RunAsync",
+        "label": "LouisAgent.Cli\nRunCliAsync",
         "icon": "server",
         "tone": "green",
         "group": "box"

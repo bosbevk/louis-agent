@@ -1389,5 +1389,13 @@ Claude Haiku 5.5 for R0.049. One plan detail changed on the way, by Louis's pick
 own test project, which took `Microsoft.Extensions.Hosting` for it, since "these tests should live beside the code
 they verify".
 
+The review by a fresh agent found what the builder's own thread had assumed. The context was built lazily, so the
+`.env` files loaded after the program's lambda had already built its packs; they now load first, with the host's
+configuration reloaded in place. The console hosts took their context from the host without ever starting it, so a
+hosted service would never have run; they now start, run, stop and dispose the host, and the MCP server's second
+host is named as the one exception until F140.2. And several rules were stated but not held: the catalogue's order,
+the context built from the builder's own parts, the logging's ownership. Each now has a test that was seen failing.
+The lesson is the one the repo already keeps: a thread that wrote the code is the wrong one to review it.
+
 Concept: *20 Extensibility* in the [goal](../GOAL.md): a composition root that a library extends from outside, where
 each part names itself and the order and the rules are the framework's, not each program's.

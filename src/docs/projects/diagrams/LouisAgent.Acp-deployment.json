@@ -21,7 +21,7 @@
       },
       {
         "id": "acp",
-        "label": "LouisAgent.Acp\nAcpHost.RunAsync",
+        "label": "LouisAgent.Acp\nRunAcpAsync",
         "icon": "server",
         "tone": "green",
         "group": "box"

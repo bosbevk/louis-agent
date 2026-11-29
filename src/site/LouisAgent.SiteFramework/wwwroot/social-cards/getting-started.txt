@@ -1,1 +1,1 @@
-louis-agent: Getting started. Your agent, in two lines.
+louis-agent: Getting started. Your agent, in one call.

@@ -7,8 +7,8 @@
 ## Context
 
 Every program that started an agent wired it by hand: it listed its model providers in a `HostServices`, built a
-catalogue, and handed both to a static `RunAsync`, and the web hosts called four `Add…` methods, two `Use…` methods in
-an order only a comment held, and six `Map…` calls. Louis asked for one builder, "we have to make it easy for devs to
+catalogue, and handed both to a static `RunAsync`, and a web host, the coding agent's API among them, called several
+`Add…` methods, its `Use…` methods in an order only a comment held, and a `Map…` call for each part. Louis asked for one builder, "we have to make it easy for devs to
 work with, to add an agent and to configure a host", and F140 builds it, a child at a time. F140.1 built the builder
 and moved every console host onto it. What it settled binds every host after it, F140.2's web hosts and F140.3's agent
 packages among them, so it is written down once here. [ADR 0120](0120-nothing-is-hand-wired-from-the-framework.md) holds
@@ -29,7 +29,14 @@ framework: every host library and every program on it.
   the host's instance of it, else one built from its parameterless constructor, else start-up stops and names it. The
   same type asked for twice is one pack, and two instances of one type stop start-up.
 - **The catalogue comes from one source**: a whole one with `AddCatalog`, or one built with the `Add…` calls, never both.
-- **The host logs through core's logger**, so nothing but a protocol reaches stdout.
+- **The `.env` files load first**, inside `AddLouisAgent` and before the program's lambda runs, and the host's
+  configuration is reloaded in place, so a pack built with its settings in the lambda reads them.
+- **`AddLouisAgent` owns the host's logging.** It removes every provider added before it and puts core's own in their
+  place, which writes to stderr, so nothing but a protocol reaches stdout. A provider added after the call stays.
+- **A console host owns the host it was given**: it starts it, runs, then stops and disposes it, even when the run
+  fails. The MCP server is the one exception for now. Its transport runs on a second host of the MCP SDK's own, which
+  logs to stderr by its own setting, and the program's host is only where the parts were composed, disposed when the
+  server finishes. F140.2's register phase moves the SDK onto the program's own builder, and the exception ends then.
 
 `AgentHost.Build`, `AgentCatalog` and `HostServices` stay public, for a host that wants its parts by hand.
 
@@ -46,7 +53,8 @@ framework: every host library and every program on it.
 
 ## Links
 
-- [F140's plan](../plans/F140-one-builder.md), with Louis's picks
-- [LouisAgent.Core, part 18](../projects/LouisAgent.Core.md#18-a-host-names-its-parts-with-one-builder)
+- [LouisAgent.Core, part 18](../projects/LouisAgent.Core.md#18-a-host-names-its-parts-with-one-builder), how the
+  builder works
+- [F140's plan](../plans/F140-one-builder.md), with Louis's picks, while F140 is open
 - [ADR 0120](0120-nothing-is-hand-wired-from-the-framework.md), [ADR 0009](0009-message-text-as-enum-templates.md)
 - [Microsoft, .NET generic host](https://learn.microsoft.com/en-us/dotnet/core/extensions/generic-host)

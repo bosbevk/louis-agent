@@ -50,7 +50,7 @@ public partial class GettingStartedPageTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(cut.Find("h1").TextContent.Trim(), Is.EqualTo("Your agent, in two lines."));
+            Assert.That(cut.Find("h1").TextContent.Trim(), Is.EqualTo("Your agent, in one call."));
             Assert.That(cut.FindAll("section[id]").Select(section => section.Id),
                 Is.EqualTo(new[] { "top", "what-it-loads", "whose-is-what", "where-it-stands", "where-next" }));
             Assert.That(FrameworkContents.All.Pages.Select(entry => entry.Address), Does.Contain("/getting-started"),

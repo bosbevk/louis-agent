@@ -34,10 +34,12 @@ Here's one turn from start to finish, before we look at each part on its own.
 
 ### 1. Starting up
 
-Every host starts the engine the same way, by calling `AgentHost.Build()`. It hands over two things: its catalogue
-of identities and packs, and its `HostServices`. Those services are the parts core doesn't ship: how to reach the
-web, the telemetry, a tool discovery, and the model providers. Whatever the program leaves out is replaced by one
-that does nothing, so core alone runs with no web, no tracer and no model.
+A program names what its host is made of in one call on .NET's host builder, `builder.AddLouisAgent(agent => …)`:
+its catalogue of identities and packs, and the parts core doesn't ship, which are how to reach the web, the
+telemetry, a tool discovery, and the model providers (part 18 tells the builder). Beneath it, every host starts the
+engine the same way, with `AgentHost.Build()`, handing over that catalogue and a `HostServices` that holds the parts.
+Whatever the program leaves out is replaced by one that does nothing, so core alone runs with no web, no tracer and
+no model.
 
 A program whose packs need a model of their own hands over its catalogue as a function instead:
 `AgentHost.Build(models => …, services)`. The host calls that function once, partway through starting up, with the
@@ -504,12 +506,22 @@ is one pack, two instances of one type stop the host, and two types that claim o
 refusal. Identities follow the same rules, kept in one place by `CatalogEntries<T>`, and each refusal is a
 `BuilderErrorMessage`.
 
-`AddLouisAgent` builds the catalogue at once, so a broken one stops the program before anything runs, and registers
-it and the `HostServices` as singletons. The `AgentHostContext` is a singleton built with `AgentHost.Build` the first
-time something asks for it, which is what lets the MCP server's tool host ask only for the catalogue and the services.
-Last, it replaces the host's logging with core's own, to stderr, since .NET's console logger writes to stdout, the ACP
-and MCP servers' protocol. `AgentHost.Build`, `AgentCatalog` and `HostServices` stay public for a host that wants its
-parts by hand.
+`AddLouisAgent` first loads the `.env` files and reloads the host's configuration in place, so a pack the program
+builds in the lambda with its settings reads them, and the configuration's providers keep their order. Then it runs
+the lambda, builds the catalogue at once, so a broken one stops the program before anything runs, and registers it and
+the `HostServices` as singletons. The `AgentHostContext` is a singleton built with `AgentHost.Build` the first time
+something asks for it, which is what lets the MCP server's tool host ask only for the catalogue and the services.
+
+Last, it owns the host's logging. .NET's console logger writes to stdout, the ACP and MCP servers' protocol, so
+`AddLouisAgent` removes every provider added before it and puts core's own in their place, which writes to stderr. A
+provider a program adds after the call stays, so that is where a program adds its own.
+
+A console host owns the host it was given. `RunCliAsync` and `RunAcpAsync` run through `AgentHostRun.RunAgentAsync`,
+which starts the host, runs the chat or the protocol on its context, then stops the host and disposes it, even when
+the run fails, so a hosted service a part registers gets its start and its stop. The MCP server is, for now, the one
+exception: `RunMcpAsync` hands the catalogue and the services to a second host of the MCP SDK's own, which runs the
+transport and logs to stderr by its own setting rather than through core's logger, and the outer host is disposed when
+it finishes. `AgentHost.Build`, `AgentCatalog` and `HostServices` stay public for a host that wants its parts by hand.
 
 *Decided in:* F140.1, [ADR 0137](../adr/0137-a-host-composes-through-one-builder.md),
 [ADR 0120](../adr/0120-nothing-is-hand-wired-from-the-framework.md),
@@ -542,7 +554,7 @@ This part is for looking things up: every folder and file of core, and what's in
 | `LouisAgent.SessionStream`'s `Wire/Requests/AttachmentRequest.cs` | A file that goes with a message: its name and its text, or, for a photo or a PDF a tool reads, its `Bytes` (base64 in the JSON) and `MediaType`, left out of the JSON when unset (F171.1) |
 | `Guardrails/` | `Network/SsrfGuard` (public addresses only, every hop and at connect time); `Auth/HostAuth` and `HostAuthDecision` (a host on the network fails closed without a key, FX18), with `Config/AuthMode` for `AGENT_AUTH`. `WorkspaceBoundary` (relative, inside the root, no symbolic links) and `SensitiveFiles` are `LouisAgent.Composition`'s `Guardrails/Workspace/` |
 | `Hosting/AgentHost.cs`, `AgentHostContext.cs` | Bootstrap for every host (S, CL15: the flow only): options, client, prices, rates, ledger, the eval's recordings, the tool models, the catalogue (handed in, or built by the program's function from the tool models, F171.1), engine; `UsageLedger` (where the records go), `ToolsOnlyChatClient` (the MCP server's stand-in) |
-| `Hosting/Builder/` | F140.1: `LouisAgentStartup` (`AddLouisAgent` on .NET's `IHostApplicationBuilder`), `LouisAgentBuilder` (the catalogue and the host's parts), `CatalogEntries<T>` (a pack or an identity by its instance or its type), and `Messages/` (`BuilderErrorMessage` and its holes) |
+| `Hosting/Builder/` | F140.1: `LouisAgentStartup` (`AddLouisAgent` on .NET's `IHostApplicationBuilder`), `LouisAgentBuilder` (the catalogue and the host's parts), `CatalogEntries<T>` (a pack or an identity by its instance or its type), `CatalogPart` (which kind, as a refusal names it), `AgentHostRun` (a console host's start, run, stop and dispose), and `Messages/` (`BuilderErrorMessage` and its holes) |
 | `Hosting/EnvFiles/HostEnvironment.cs` | The .env files a host loads (secrets, .env, the LLM profile), and the profile-name rule |
 | `Hosting/Prompts/SkillLoader.cs` | The system prompt assembled from skill files: the principles, the role, the guides of the session's toolsets, each one as its body from `PromptCatalog` (no header, CL27); `ToolsetsOf`, the toolsets a role's header always loads (F33, ADR 0025), which the API's sessions add |
 | `Hosting/SessionLlms/SessionLlmLoader.cs`, `SessionLlm.cs` | The models a session may name (F30): their profiles from `LLM_SESSION_PROFILES` read, each with the client, usage mapping, tool support and thinking its provider needs, and the lookup agents' choices checked |
