@@ -1,4 +1,6 @@
+using LouisAgent.Api.Budgets.Asks;
 using LouisAgent.Api.Budgets.Check;
+using LouisAgent.Api.Contracts.Budgets.Asks;
 using LouisAgent.Api.Budgets.Store;
 using LouisAgent.Api.Contracts.Budgets;
 using LouisAgent.Api.Contracts.Budgets.Replies;
@@ -274,6 +276,105 @@ public class BudgetCheckTests
         {
             Assert.That(startDay, Is.EqualTo(Now));
             Assert.That(nextDay, Is.Null, "the whole day");
+        });
+    }
+
+    /// <summary>A chat's budget that asks at the limit (F7.3).</summary>
+    private static readonly Budget AskCap = ChatCap with { Action = BudgetAction.Ask, WarnAt = [] };
+
+    /// <summary>The check over this budget, these asks and this spending, at the test's time.</summary>
+    private static async Task<BudgetCheck> AskingCheckAsync(IBudgetAskStore asks, params UsageRecord[] spent)
+    {
+        var store = new InMemoryBudgetStore();
+        await store.SaveAsync(AskCap);
+        var clock = new FixedClock(Now);
+        var tally = new SpendTally(new ListUsageSink(), clock);
+        tally.Seed(spent);
+        return new BudgetCheck(store, tally, clock, asks);
+    }
+
+    /// <summary>
+    /// A visitor's chat at an ask budget is stopped with a stop that asks, and a waiting ask is kept for the owner,
+    /// once however often the chat tries.
+    /// </summary>
+    [Test]
+    public async Task AVisitorAtAnAskBudget_IsStopped_AndTheOwnerIsAskedOnce()
+    {
+        var asks = new InMemoryBudgetAskStore();
+        var check = await AskingCheckAsync(asks, Spent(0.11m, service: OpenDoor.LedgerService));
+
+        var first = await AskAsync(check, service: OpenDoor.LedgerService);
+        await AskAsync(check, service: OpenDoor.LedgerService);
+
+        Assert.Multiple(async () =>
+        {
+            Assert.That(first.Stop?.Asks, Is.True);
+            Assert.That(await asks.WaitingAsync(),
+                Is.EqualTo(new[] { new BudgetAsk("s1", "chat-cap", BudgetAskAnswer.Waiting, 0, Now) }));
+        });
+    }
+
+    /// <summary>The owner's own chat at an ask budget is stopped with a stop that asks, and nothing waits.</summary>
+    [Test]
+    public async Task TheOwnersChatAtAnAskBudget_IsStopped_WithNothingWaiting()
+    {
+        var asks = new InMemoryBudgetAskStore();
+        var check = await AskingCheckAsync(asks, Spent(0.11m));
+
+        var verdict = await AskAsync(check);
+
+        Assert.Multiple(async () =>
+        {
+            Assert.That(verdict.Stop?.Asks, Is.True);
+            Assert.That(await asks.WaitingAsync(), Is.Empty);
+        });
+    }
+
+    /// <summary>Each grant gives the chat one more of the budget's limit; past that, it stops and asks again.</summary>
+    [Test]
+    public async Task EachGrant_GivesTheChatOneMoreLimit_AndPastItItAsksAgain()
+    {
+        var asks = new InMemoryBudgetAskStore();
+        await asks.SaveAsync(new BudgetAsk("s1", "chat-cap", BudgetAskAnswer.Approved, 1, Now.AddHours(-1)));
+        var underTwo = await AskingCheckAsync(asks, Spent(0.15m, service: OpenDoor.LedgerService));
+        var overTwo = await AskingCheckAsync(asks, Spent(0.21m, service: OpenDoor.LedgerService));
+
+        var goes = await AskAsync(underTwo, service: OpenDoor.LedgerService);
+        var stops = await AskAsync(overTwo, service: OpenDoor.LedgerService);
+
+        Assert.Multiple(async () =>
+        {
+            Assert.That(goes.Stop, Is.Null);
+            Assert.That(stops.Stop?.LimitUsd, Is.EqualTo(0.20m));
+            Assert.That(await asks.FindAsync("s1", "chat-cap"),
+                Is.EqualTo(new BudgetAsk("s1", "chat-cap", BudgetAskAnswer.Waiting, 1, Now)));
+        });
+    }
+
+    /// <summary>A stop budget's stop doesn't ask.</summary>
+    [Test]
+    public async Task AStopBudgetsStop_DoesntAsk()
+    {
+        var check = await CheckWithAsync([ChatCap], Spent(0.11m));
+
+        Assert.That((await AskAsync(check)).Stop?.Asks, Is.False);
+    }
+
+    /// <summary>
+    /// The check says whether it counts what is spent (FX275): with a ledger's running total it does, and with none
+    /// its budgets stop nothing, which the page and the log say.
+    /// </summary>
+    [Test]
+    public async Task TheCheck_SaysWhetherItCountsWhatIsSpent()
+    {
+        var counting = await CheckWithAsync([ChatCap]);
+        var clock = new FixedClock(Now);
+        var blind = new BudgetCheck(new InMemoryBudgetStore(), null, clock);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(counting.Counted, Is.True);
+            Assert.That(blind.Counted, Is.False);
         });
     }
 

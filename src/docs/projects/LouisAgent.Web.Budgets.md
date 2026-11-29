@@ -30,6 +30,12 @@ limit in US dollars, a `TextField` for the percents it warns at, a `ChoiceField`
 in words over the other fields, such as "each visitor, a day", with a quiet line on how to change them. `BudgetRows` is a `Panel` holding a
 `DataTable` of the budgets, each row with its use beside its limit, a link to change it and a button to remove it.
 
+Above the spending, when any chat waits, `BudgetAsks` is a `Panel` holding a `DataTable` of the chats' asks to go on
+past an ask budget, oldest first: each row the chat, the budget it stopped at, what it spent there, how many more
+limits it was given before, and when it asked, in UTC, with `ActionButton`s to approve or refuse it. An answer reads
+the page again, so the ask leaves the list. With no ask waiting the panel isn't drawn. The home's card counts the
+asks waiting beside the budgets and the month's spending.
+
 ![The budgets page: what it holds, from the spending to the form and the rows](diagrams/LouisAgent.Web.Budgets-components-page.svg)
 
 The form has its own address, `/admin/budgets/new` for a new budget and `/admin/budgets/{id}` for a kept one, so it
@@ -72,8 +78,8 @@ choices and problems is said (ADR 0132). A test holds that every part, choice an
 |---|---|
 | (root) | `BudgetsArea`, `.Budgets()` among a site's areas; `BudgetsLibrary`, the assembly the router is handed |
 | `Pages/` | `BudgetsPage`, at `/admin/budgets` and `/admin/budgets/{id}` |
-| `Components/` | `BudgetSpent`, `BudgetForm`, `BudgetRows` |
-| `Admin/` | `BudgetsLinks`, the sidebar's link; `BudgetsCard`, the home's card |
+| `Components/` | `BudgetSpent`, `BudgetForm`, `BudgetRows`, `BudgetAsks` (the chats' asks to go on, F7.3) |
+| `Admin/` | `BudgetsLinks`, the sidebar's link; `BudgetsCard`, the home's card, with the asks waiting |
 | `Client/` | `BudgetsApi`, the routes read and called; `BudgetAddress`, every address in one place |
 | `Drafts/`, `Figures/` | `BudgetDraft`, a budget as typed; `BudgetUsed`, a budget read against the spending |
 | `Words/` | `BudgetsWords` and `Parts/BudgetsPart` |

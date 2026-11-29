@@ -1919,6 +1919,40 @@ said at the time. Puls, in its own repository, made the same change in its own p
 Concept: *18 Testing and shipping* in the [goal](../GOAL.md): a licence is what lets anyone ship what you wrote, and
 it lives in the package as much as in the file.
 
+## Every doc and the framework's site true again (CL74, 2026-11-29)
+
+After F7 closed, Louis asked for the docs and the framework's site to be brought up to date. The work went from the
+outside in. First the comparison page, since it makes claims about other people's frameworks. Microsoft Agent
+Framework's GitHub repository no longer answered, so its cells were read again from its own Learn pages that day,
+and the page's list of sources now links each Learn page they were read from. Its "where it runs" cell had said
+Foundry. Its hosting page says Foundry's hosted agents or your own web service, container or runtime, so the cell
+says both, and a test holds that it names both choices.
+
+Then the pages' own records, each held against the code by a test. The Overview now fails if a project in a
+family's folder is missing from the families, or listed twice. How it works fails unless it has one layer for each
+middleware `ChatPipeline.Build` puts the turn through, in the same order. That is how the budgets were found
+missing: the budget check sits between the tool loop and the usage ledger, and the page skipped it. The test's
+first version only checked the parts it was told about, so a new layer would still have slipped by. The review
+caught that, and the test now counts the pipeline's middleware against the page's layers, and was seen failing on
+an extra one. Features got the budgets as one row under what it measures. Examples said this site was still being
+built and the evals were coming back, both now here, so a test holds that it says this site is live and lists no
+evals.
+
+Last, every doc's names. A small read-only check looked up every path in a code quote and every link in the docs
+against the repo. Most of what it found came from three moves that had happened since the docs were written. The
+framework web's `Components/` folders became `Controls/`. Puls left for its own repository, yet the projects index
+still listed its identity, packs and programs as here. And `core.tests` became `LouisAgent.Core.Tests`. A few names
+pointed at nothing at all: a test that was never written, a guide's form partial that had gone, a feature doc folded
+into core's design doc. The links are already held by `DocPathsTests`, but nothing holds a path written in a code
+quote, so those are the ones that rot.
+
+On the way, the C# rule for long words changed. A page's words, a message template and a long `[Description]` are
+now raw strings, never `+` joins, because C# is kept on LF and so the model reads one text everywhere. The two
+content files the work touched were converted whole.
+
+Concept: *18 Testing and shipping* in the [goal](../GOAL.md): a claim on a page is only as true as the test that ties
+it to the code, and a doc's names go stale fastest where nothing checks them.
+
 ---
 [Learning write-ups](README.md) · [Goal](../GOAL.md) · [Plans](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/plans/CL15-engine-identities-packs.md), [CL19](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/plans/CL19-config-by-place.md) · [Deploying to Azure](../guides/deploy-the-sites.md) ·
 [Write and run tests](../guides/write-tests.md) · [ADR 0027](../adr/0027-engine-identities-and-packs.md) · [ADR 0066](../../../demos/louis-agent/docs/adr/0066-the-site-is-static-razor.md) · [The site, now the app's](../../../demos/louis-agent/docs/projects/LouisAgent.CodeReview.md)

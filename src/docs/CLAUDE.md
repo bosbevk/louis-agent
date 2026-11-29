@@ -72,6 +72,10 @@ Never without Louis's word, each time. His yes for one is not a yes for the next
 - **A push or a merge.** He merges, unless he says "merge" (rule 7). A pull request that changes code merges
   only on green checks; one that changes only docs may merge once the Docs tests pass locally (his pick,
   2026-11-21, in `/ship-it`).
+- **A merge without its code review.** Louis, 2026-11-29: "this code review skill must run before each merge,
+  and the findings must be resolved, then merged". Every merge, a docs-only one too, has `/review-the-code` run
+  on its last push first, and each finding is fixed or has his word to leave it. The reviewer only reports, and
+  the thread that built the work fixes (Louis, 2026-11-29).
 - **A run that spends real money.** A test call of the guide or an agent is the exception: Louis, 2026-11-09, "I have
   250$ of credit do not worry about spending". Run it, and report what it cost after. Still ask before anything much
   larger, such as a long eval series.
@@ -136,6 +140,7 @@ A skill is a procedure that loads for its job. Use the one that fits. They are g
 | Build | A step's test passes, and it is to be shown and committed | `/finish-a-step` |
 | Build | Something broke, and a fix starts | `/fix-a-bug` |
 | Build | The last step of a feature or a cleanup | `/finish-a-feature` |
+| Ship | Code, a commit, a branch or a pull request is reviewed, and before every merge | `/review-the-code` |
 | Ship | A commit, a push or a merge | `/ship-it` |
 | Ship | A pull request is opened, or its body written | `/open-a-pull-request` |
 | Write | A doc, a guide, a README, an ADR or a write-up is written or rewritten (the technical writer) | `/write-the-docs` |

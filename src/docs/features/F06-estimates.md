@@ -1,8 +1,8 @@
 # F6 · Cost estimates before a run
 
-> **Status:** merged into [F7](F07-budgets.md) (2026-10-19): [the platform plan](../../../ROADMAP.md) makes
-> estimates F7's step 2 in Phase 5, *Cost you can see and stop*, since an estimate is the first half of a budget that
-> asks; this doc stays as its design · **Milestone:** M3 · **Depends on:** F1, F2
+> **Status:** planned, its own feature in the TODO: F7's budgets were built without estimates, reading what was
+> spent so far ([LouisAgent.Api.Budgets](../projects/LouisAgent.Api.Budgets.md)); this doc is its design ·
+> **Milestone:** M3 · **Depends on:** F1, F2
 >
 > **Spec:** [Usage §5](../specs/USAGE_AND_BUDGETS.md)
 >
@@ -87,4 +87,4 @@ Then finish up (see [Finishing a feature](README.md#finishing-a-feature)): move 
 to done here and in the features table, and note it in the spec's implementation map.
 
 ---
-[Features](README.md) · Previous: [F5 Toolset profiles](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/features/F05-toolset-profiles.md) · Next: [F7 Budgets](F07-budgets.md)
+[Features](README.md) · Previous: [F5 Toolset profiles](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/features/F05-toolset-profiles.md) · Next: [F9 Bounded history](F09-context-management.md)

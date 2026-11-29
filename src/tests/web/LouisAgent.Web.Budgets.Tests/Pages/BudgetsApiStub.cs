@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using LouisAgent.Api.Contracts;
 using LouisAgent.Api.Contracts.Budgets;
+using LouisAgent.Api.Contracts.Budgets.Asks;
 using LouisAgent.Api.Contracts.Budgets.Replies;
 
 namespace LouisAgent.Web.Budgets.Tests.Pages;
@@ -39,11 +40,21 @@ internal sealed class BudgetsApiStub
     /// <summary>Since when the day's counts were kept, when the host started today; none for the whole day.</summary>
     public DateTimeOffset? TodaySince { get; set; }
 
+    /// <summary>Whether the host counts what is spent, as one with a ledger does (FX275); it does by default.</summary>
+    public bool Counted { get; set; } = true;
+
+    /// <summary>The asks waiting for the owner (F7.3); none by default.</summary>
+    public List<WaitingBudgetAsk> Waiting { get; } = [];
+
+    /// <summary>Each answer the page gave an ask, as its route's last word, approve or refuse, with its chat.</summary>
+    public List<(string Session, string Budget, string Answer)> Answered { get; } = [];
+
     /// <summary>Answers a request as the API would.</summary>
     public HttpResponseMessage Answer(HttpRequestMessage request)
     {
         string path = request.RequestUri!.AbsolutePath.TrimStart('/');
         if (path == "v1/admin/budgets" && request.Method == HttpMethod.Get) return List();
+        if (path.StartsWith(AsksRoute, StringComparison.Ordinal)) return Asks(path, request);
         if (!path.StartsWith("v1/admin/budgets/", StringComparison.Ordinal))
             return new HttpResponseMessage(HttpStatusCode.NotFound);
 
@@ -57,12 +68,36 @@ internal sealed class BudgetsApiStub
         return Put(id, request);
     }
 
+    /// <summary>The asks' routes, on the API.</summary>
+    private const string AsksRoute = "v1/admin/budgets/asks";
+
+    /// <summary>
+    /// The asks waiting, or an answer to one at <c>{session}/{budget}/{approve|refuse}</c>, which takes it off the
+    /// list, as the API does.
+    /// </summary>
+    private HttpResponseMessage Asks(string path, HttpRequestMessage request)
+    {
+        if (request.Method == HttpMethod.Get)
+        {
+            var reply = new WaitingBudgetAsksReply([.. Waiting]);
+            return new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = JsonContent.Create(reply, options: BudgetJson.Options)
+            };
+        }
+
+        string[] parts = path[(AsksRoute.Length + 1)..].Split('/').Select(Uri.UnescapeDataString).ToArray();
+        Answered.Add((parts[0], parts[1], parts[2]));
+        Waiting.RemoveAll(ask => ask.Session == parts[0] && ask.BudgetId == parts[1]);
+        return new HttpResponseMessage(HttpStatusCode.NoContent);
+    }
+
     /// <summary>The budgets and what was spent.</summary>
     private HttpResponseMessage List()
     {
         Reads++;
         var reply = new BudgetsReply([.. _budgets.OrderBy(budget => budget.Id, StringComparer.Ordinal)], _use, Today,
-            TodaySince);
+            TodaySince, Counted);
         var content = JsonContent.Create(reply, options: BudgetJson.Options);
         return new HttpResponseMessage(HttpStatusCode.OK) { Content = content };
     }

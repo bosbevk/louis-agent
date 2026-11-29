@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+using LouisAgent.Api.Contracts.Budgets.Asks;
 using LouisAgent.Web.Usage;
 
 namespace LouisAgent.Web.Chats;
@@ -25,6 +27,19 @@ public sealed class Turn
     /// until the chat is read back again.
     /// </summary>
     public string? Warning { get; set; }
+
+    /// <summary>
+    /// Whether the turn stopped at a budget that asks to go on (F7.3), from its error's kind, so the chat asks where
+    /// that ask stands.
+    /// </summary>
+    public bool AsksToGoOn { get; set; }
+
+    /// <summary>
+    /// Where the turn's ask stands, as the chat last read it while it checks (F7.3); none before the first read. It
+    /// isn't saved, since it is only true while the chat is open: a reload shows the stop's own words.
+    /// </summary>
+    [JsonIgnore]
+    public BudgetAskState? Ask { get; set; }
 
     /// <summary>What the turn's model requests used, from <c>message_delta.usage</c>; null for commands.</summary>
     public TurnUsage? Usage { get; set; }

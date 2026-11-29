@@ -1,7 +1,7 @@
 # LouisAgent.Orchestrator — design
 
 > **Kind:** program (a console app) · **Path:** `demos/louis-agent/hosts/LouisAgent.Orchestrator/` · **References:** LouisAgent.Core · **Talks to:**
-> LouisAgent.Api over HTTP + SSE · **Docker:** `Dockerfile.orchestrator` (its demo compose file was removed in CL10) ·
+> LouisAgent.Api over HTTP + SSE · **Docker:** `Dockerfile.orchestrator` (no compose file of its own) ·
 > **Status:** proof of concept
 > **Also shows:** `component`, `activity`
 
@@ -73,7 +73,7 @@ The pieces:
 | `Tools/ServiceTools.cs` | The fix and the two decisions: `CallLouisAgentFix`, `EscalateToHuman`, `AcknowledgeError`; the fix prompt; returning to `main` |
 | `Tools/Checks/FixChecks.cs` | The checks of a fix the coding agent claims (F106.3.1, split out by responsibility): `VerifyFixCommit`, `ReplayRequest`, `RunServiceTests` |
 | `Client/LouisAgentClient.cs` | Sessions on LouisAgent.Api, SSE parsing into `AgentReply` (text, tool calls with inputs and results), `FIX-RESULT` parsing |
-| the triage pack's `Feed/JsonLinesErrorFeed` | Reads the error log, skips handled and malformed events, accepts only plain-token ids; moved out of this project in F106.3.1, so every department's workflow reads the same feed |
+| the triage pack's `Feed/JsonLinesErrorFeed` | Reads the error log, skips handled and malformed events, accepts only plain-token ids, in the triage pack so every department's workflow reads the same feed |
 | `Comms/CommsLog.cs` | The Markdown conversation log: per error, messages, replies, checks, summary; a run summary table |
 | `OrchestratorOptions.cs` | Settings |
 | `Messages/` | `OrchestratorToolMessage` (what its tools return and send louis-agent), `OrchestratorLogMessage` (its log lines: stderr, tagged `[orchestrator]`, and the run file with `LOG_DIRECTORY`), `OrchestratorErrorMessage`; in `Holes/` the records that fill the log lines, by what the orchestrator is doing (starting up, the comms log, an error event, a fix, the checks; ADR 0119) |
@@ -88,8 +88,8 @@ Where it runs: as its own program beside the service it watches, in its own cont
 
 `ORCHESTRATOR_SERVICE_ROOT` (required), `ORCHESTRATOR_SERVICE`, `ORCHESTRATOR_SERVICE_PROJECT`, `LOUIS_AGENT_URL`,
 `LOUIS_AGENT_API_KEY` (falls back to `AGENT_API_KEY`), `ORCHESTRATOR_STATE_DIRECTORY`, `ORCHESTRATOR_COMMS_LOG`,
-`ORCHESTRATOR_POLL_SECONDS`; the model from the usual `LLM_*` settings. Its demo compose file, which set them all, was
-removed in CL10, so a run sets them by hand.
+`ORCHESTRATOR_POLL_SECONDS`; the model from the usual `LLM_*` settings. No compose file sets them,
+so a run sets them by hand.
 
 ## Extending it
 
@@ -99,15 +99,17 @@ runbook where it can be; a tool is a public method on `ServiceTools` or `FixChec
 ## Tests
 
 `demos/louis-agent/tests/LouisAgent.Orchestrator.Tests` — see [tests](../../../../src/docs/projects/tests.md): the feed, the SSE client and `FIX-RESULT`, decisions,
-runbook loading, the comms log, and the git checks against a throwaway repository. The whole loop against a real model
-ran in the demo, removed in CL10; it returns with the evals.
+runbook loading, the comms log, and the git checks against a throwaway repository. No test runs the whole loop against a real
+model.
 
 ## Limits and plans
 
 POC choices: a JSON-lines error log instead of an error tracker, a local branch instead of a pull request, polling
 only → [orchestrator design](../specs/ORCHESTRATOR_DESIGN.md) and the TODO backlog. Estimates, budgets, stopping at
 account limits, results as tool calls → [F6](../../../../src/docs/features/F06-estimates.md),
-[F7](../../../../src/docs/features/F07-budgets.md), [F8](../../../../src/docs/features/F08-reliability.md).
+[core's busy moments and account limits](../../../../src/docs/projects/LouisAgent.Core.md#17-a-busy-moment-and-an-account-at-its-limit); the site's budgets are
+[LouisAgent.Api.Budgets](../../../../src/docs/projects/LouisAgent.Api.Budgets.md), and the orchestrator deferring a
+fix it can't afford is F39.
 
 ## Related docs
 

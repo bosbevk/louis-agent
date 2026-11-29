@@ -7,4 +7,10 @@ namespace LouisAgent.Core.Usage.Budgets;
 /// <param name="OpensAt">
 /// When a day's or a month's budget starts again, in UTC; none for a chat, a run or a task.
 /// </param>
-public sealed record BudgetReached(string BudgetId, decimal SpentUsd, decimal LimitUsd, DateTimeOffset? OpensAt);
+/// <param name="Asks">Whether the budget asks to go on at its limit (F7.3), rather than only stopping.</param>
+public sealed record BudgetReached(
+    string BudgetId,
+    decimal SpentUsd,
+    decimal LimitUsd,
+    DateTimeOffset? OpensAt,
+    bool Asks = false);

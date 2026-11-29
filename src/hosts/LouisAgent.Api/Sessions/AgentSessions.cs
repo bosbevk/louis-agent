@@ -44,9 +44,12 @@ internal sealed class AgentSessions(AgentEngineFactory engines, ISessionStore? s
     /// </summary>
     /// <param name="request">What the session is asked to open with.</param>
     /// <param name="admittedAs">The identity the open door opened it as, for a visitor; none with the key.</param>
+    /// <param name="visitorKey">
+    /// The visitor's stable key, which the store keeps so a restart can't give the chat to someone else (FX274).
+    /// </param>
     /// <param name="cancellationToken">Stops the store's write.</param>
     public async Task<AgentSession> CreateAsync(SessionRequest request, string? admittedAs = null,
-        CancellationToken cancellationToken = default)
+        string? visitorKey = null, CancellationToken cancellationToken = default)
     {
         var opening = new SessionOpening(engines, request, Get);
         var session = opening.Open();
@@ -56,7 +59,8 @@ internal sealed class AgentSessions(AgentEngineFactory engines, ISessionStore? s
         if (request.Replay is null)
         {
             string systemPrompt = session.Conversation.Messages[0].Text;
-            var stored = new StoredSession(session.Id, request, session.CreatedAt, systemPrompt, admittedAs);
+            var stored = new StoredSession(session.Id, request, session.CreatedAt, systemPrompt, admittedAs,
+                visitorKey);
             await _store.SaveOpeningAsync(stored, cancellationToken);
         }
 
@@ -83,12 +87,12 @@ internal sealed class AgentSessions(AgentEngineFactory engines, ISessionStore? s
 
     /// <summary>
     /// Whether this instance has the chat, in memory or in its store, and the identity a visitor's chat was admitted
-    /// as, for the open door (F43.1).
+    /// as and their stable key, for the open door (F43.1, FX274).
     /// </summary>
     public async Task<SessionHolding> HoldingAsync(string id, CancellationToken cancellationToken = default)
     {
         if (await _store.LoadAsync(id, cancellationToken) is { } saved)
-            return new SessionHolding(true, saved.Session.AdmittedAs);
+            return new SessionHolding(true, saved.Session.AdmittedAs, saved.Session.VisitorKey);
         return new SessionHolding(Get(id) is not null, null);
     }
 

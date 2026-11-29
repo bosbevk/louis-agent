@@ -1,5 +1,6 @@
 @inherits AdminCardBase
-@* The budgets' card on the admin's home (F7.1): how many budgets there are, and what was spent this month. *@
+@* The budgets' card on the admin's home (F7.1): how many budgets there are, what was spent this month, and how many
+   chats' asks to go on wait for the owner (F7.3). *@
 <AdminCard Title="@Title" Open="@BudgetAddress.BudgetsPage">
     @if (_budgets is { Budgets.Count: 0 })
     {
@@ -10,6 +11,7 @@
         <Figures>
             <Figure Value="@budgets.Budgets.Count.ToString()" Name="@CountName"/>
             <Figure Value="@MonthSpent" Name="@MonthName"/>
+            <Figure Value="@_waiting.ToString()" Name="@WaitingName"/>
         </Figures>
     }
     else if (NotRead)

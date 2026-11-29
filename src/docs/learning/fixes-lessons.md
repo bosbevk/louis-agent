@@ -1298,6 +1298,64 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX277 · An identity is handed on, never worked out again
+
+The open door knows who a child chat belongs to by its parent: a guide's chat that asks a shop's agent counts for the
+same visitor. After a restart, a resumed chat was remembered under the address that resumed it, and a child it
+opened got a key made from that address, so parent and child counted for two visitors. Once an identity is known, it
+is passed to whatever comes from it, the child taking its parent's key, and never rebuilt from whatever request
+happens to be at hand. Skill 9 (sessions and state: identity travels with the work, across a restart and to its
+children).
+
+## FX276 · Not knowing is said as not knowing
+
+A visitor's chat stored before keys were kept had no key after the deploy, and the turn fell back to the tags it
+opened with, so a day tag from the day it opened went on counting as if it were a known visitor. The budgets' own
+answer for that visitor said none at the same time. When a fact can't be worked out, the honest value is none, not
+the last one seen: the chat now counts toward the visitors as a whole and toward no one visitor. Skill 13 (cost: a
+total under a stale key is a total nobody can act on).
+
+## FX275 · A guard that can't work says so where it is set
+
+On a host that keeps no usage ledger there is nothing to add up, so every budget lets every request through. That
+was right, and the design doc said it, but the budgets page let an admin save and list budgets as if they worked. A
+silent no-op is the worst kind of guard, since the person trusting it has no reason to look. The check, which is
+the part that knows whether it counts anything, now says so, the page shows a line over the budgets, and the log
+warns once at start-up. Louis picked saying it over refusing to save a budget or refusing to start, since a host may
+turn its ledger on later. Skill 17 (observability: a control that is off says it is off, where people look).
+
+## FX274 · Two readers of one fact get it from one place
+
+A visitor's day tag was set when their chat opened, and every turn took the chat's tags as they were, so a chat
+open across midnight went on counting toward yesterday. The obvious fix, working the tag out again where the budget
+check reads it, would have left the ledger writing yesterday's tag beside it, and the two would disagree; Louis said
+so before a line was written. So the tag is worked out once per turn, by the door that knows the visitor, and put on
+the turn's usage scope, which both the check and the ledger already read. The test runs one turn with a chat's old
+tag and a new one for the turn, and holds that the check and the ledger both saw the new one. A review of the pull
+request then found that the door's memory of who a chat belongs to lives only in the process, so after a restart a
+stored chat was let in under the address of whoever resumed it, which the fix made matter. The visitor's identity now
+travels with the chat as a stable keyed hash, and each day's tag is made from it. Skill 13 (cost: a figure and the
+limit on it must be counted the same way, or the limit means nothing).
+
+## FX273 · A rule that says "once" is kept by the store, in one step
+
+"An ask is answered once" held only while answers came one at a time. Each answer read the ask, checked that it
+waited, then wrote it back whole, and another request could fall between the read and the write; both then
+succeeded, and the last one won. A rule like "once" has to be checked where the data lives, in the same step as the
+change: MongoDB's `FindOneAndUpdate` with the condition in its filter, so only one of two writes can match, and in
+memory a lock around the check and the change. The grant follows the same idea with the count it saw as its
+condition. The test that proves it runs both answers at once, on both stores, the MongoDB one against a real
+database. Skill 9 (sessions and state: a check and its change are one step, or the check means nothing).
+
+## FX272 · State that isn't saved is read again on the way back
+
+A chat stopped at a budget that asks keeps what the owner answered only in memory, on purpose, since the server
+holds the truth and a saved copy could be stale. But only the end of a live turn started the check that reads it,
+so a reload came back with the stop's words and nothing more: no "waiting", no Go on, until the visitor typed
+again. When state lives on the server and only a view of it lives in the page, every way into the page has to read
+it, a reload as much as a new turn. Resuming a saved chat now starts the same check when its last turn asks. Skill
+16 (human in the loop: the person waiting is told where they stand, whatever brought them back).
+
 ## FX271 · A figure says how long it has been counting
 
 The budgets page shows two kinds of figure side by side: the spending, read back from the ledger so a restart loses

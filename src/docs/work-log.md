@@ -12,13 +12,13 @@
 
 | Kind | Done | Open in the TODO |
 |---|---|---|
-| Features (`F`) | 176 | 79 |
-| Fixes (`FX`) | 260 | 4 |
-| Cleanups (`CL`) | 49 | 25 |
+| Features (`F`) | 178 | 80 |
+| Fixes (`FX`) | 266 | 4 |
+| Cleanups (`CL`) | 50 | 27 |
 
 A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per item.
 
-## Open (107 in the TODO)
+## Open (111 in the TODO)
 
 | Id | What | Phase |
 |---|---|---|
@@ -28,8 +28,9 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | F181 | A usage unit of the site's own, its name and rate, the margin in it | Later, after F7 |
 | F183 | A hard budget limit: each request reserves its estimated cost before it is sent | Later, after F7 |
 | F184 | Budgets across copies of a site: one running total every copy reads | Later, before a site scales out |
-| F7 | Cost you can see and stop: budgets set on an admin page; F7.1 the page done, F7.2 warn and stop done, F7.3 ask | Now, F7.3 next |
 | F185 | After hours, a new landing page and a look of its own: a small-town street at night with one lit window where the guide answers, and a theme to match; five children, F185.1 the theme done | Now, F185.2 to F185.5 still to come |
+| F6 | Cost estimates before a run | Later, after F7 |
+| F11 | The usage tab and the ledger checked against the bill | Later, after F7 |
 | F140 | A host names its parts with one builder: `AddLouisAgent(catalog, agent => …)` and `UseLouisAgent()`, the middleware in its safe order; a child makes an agent one package added with one Add method; its own plan | Now, after F7 |
 | F41 | Drafts and approvals | Now, after F140 |
 | F42 | Safety and audit | Now, after F41 |
@@ -130,12 +131,16 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | CL55 | Does an unanswered request belong in the usage ledger? A cancelled request is a record of 0 toke… | Cleanups |
 | CL71 | The ACP server on Microsoft's StreamJsonRpc, our read loop and writer gone; after FX4, plan first | Cleanups |
 | CL72 | The CLI's console drawn with Spectre.Console; after FX4, plan first | Cleanups |
+| CL75 | Record the turn film again, with the budgets' layer | Cleanups |
+| CL76 | Split `FrameworkFeatures` by area before 200 lines | Cleanups |
 
-## Features (176 done)
+## Features (178 done)
 
 | Id | When | What |
 |---|---|---|
 | F185.1 | 2026-11-29 | After hours, the theme: the framework's third theme, night and dusk, offered third on louis-agent.dev's look switch; a lit-window card that sets its own words and grounds, a sky behind the page, buttons that hang as signs from two strings, three new framework names (`--web-press-radius`, `--web-press-hang` and a card's words and grounds) with glass, flat and retro unchanged, and every word held to 4.5 to 1 by a test that works out the contrast |
+| F7 | 2026-11-29 | Cost you can see and stop, closed: its three children built (F7.1 the budgets page, F7.2 a budget warns and stops, F7.3 ask to continue); budgets for everyone, the visitors and each visitor, per chat, task, run, day or month, set on each site's admin page, checked before every model request, best effort on one copy of a site (F183, F184 later) |
+| F7.3 | 2026-11-29 | Ask to continue: a chat at an ask budget stops with `budget_ask_error`; the owner's own chat goes on at a tap, one more of the limit each time, and a visitor's waits, checking every 15 seconds for up to 15 minutes, while the owner approves or refuses on the budgets page, whose home card counts the asks; going on is a permission, then a message that carries the answer on; asks kept in MongoDB beside the budgets; an eval run stops at one |
 | F7.2 | 2026-11-29 | A budget warns and stops: checked before every model request against a running total kept beside the ledger, a subagent's spending counted once; a warning in the visitor's chat (`budget_warning`), a stop that sends nothing (`budget_error`), an eval run and its judge stopped, each budget's day on the admin page |
 | F7.1 | 2026-11-28 | The budgets page: budgets for everyone, the visitors and each visitor set on each site's admin page, kept with the chats, the day's and the month's spending beside them; a visitor's requests tagged on the ledger by an HMAC of their address, and their own day at the foot of the guide's talk; every page and view drawn with the framework's controls, the showroom's mock kit rebuilt from them (ADR 0125 amended) |
 | F8 | 2026-11-27 | Reliability: a model busy before it said anything is asked again, never after words, up to `LLM_MAX_RETRIES` (an overload inside a stream, which the SDK doesn't retry); an account limit is its own failure (`IModelFailures`, `AccountLimitException`), said to the chat as `account_limit_error` with when it lifts, and stopping an eval run; the fallback model moved out as F180 |
@@ -312,10 +317,16 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (260 done)
+## Fixes (266 done)
 
 | Id | When | What |
 |---|---|---|
+| FX277 | 2026-11-29 | A visitor's child chat takes its parent's key, so after a restart from another address both still count for the same visitor |
+| FX276 | 2026-11-29 | A visitor's chat stored before keys were kept drops its old day tag, counting toward the visitors but toward no one visitor |
+| FX275 | 2026-11-29 | A host with no usage ledger says on its budgets page, and once in its log, that its budgets stop nothing |
+| FX274 | 2026-11-29 | A visitor's day tag is worked out each turn, so a chat open across midnight counts toward the new day in the budgets and on the ledger alike |
+| FX273 | 2026-11-29 | An ask is answered once and a grant given once, each a single conditional update in the store, so two admins or two taps at once can't both win |
+| FX272 | 2026-11-29 | A chat a reload takes up, stopped at a budget that asks, checks its ask again, so a waiting visitor still sees the owner's answer and Go on |
 | FX271 | 2026-11-29 | The budgets page's "Today" column says "since 09:12 UTC" on the day the host started, since its counts live in memory and start again on a restart |
 | FX270 | 2026-11-29 | The budgets page says, under its figures, that the budgets leave out the requests no one could price, so a budget can read low |
 | FX269 | 2026-11-29 | The budgets hold while a site runs one copy, said beside `maxReplicas: 1` in both app files and in the budgets doc, and held by a test; a shared total is planned as F184 |
@@ -577,10 +588,11 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | FX2 | 2026-10-10 | The usage probe says which model to pull on an Ollama 404 |
 | FX1 | 2026-10-10 | Keep the tools on the request after the 10-round limit |
 
-## Cleanups (49 done)
+## Cleanups (50 done)
 
 | Id | When | What |
 |---|---|---|
+| CL74 | 2026-11-29 | Every doc and the framework's site true again: the comparison read at its sources, every page held to the code by a test, every doc's names looked up against the repo; long words as raw strings |
 | CL73 | 2026-11-25 | Every licence of the framework's to MIT (ADR 0135 supersedes 0127): LICENSE, the packages' SPDX name, the README, the notices, the guide's voice; earlier versions keep theirs |
 | CL61 | 2026-11-25 | Agent/Turns split, inside FX4 (Louis's pick): the guards in Guards/, the oversized-result summary its own class (Extract Class), their holes named records, the turn ended through TurnEnding.Ends |
 | CL69 | 2026-11-22 | The old words left in code: specialist and minion leave everything outside the evals (Louis's pick A), held by OldWordsTests, a ratchet that ended empty; the web texts' 48 holes records, a long tool description as a raw string, C# on LF everywhere |

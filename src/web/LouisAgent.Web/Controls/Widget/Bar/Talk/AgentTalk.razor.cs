@@ -2,6 +2,7 @@ using LouisAgent.Web.Text;
 using LouisAgent.Web.Usage;
 using Microsoft.AspNetCore.Components;
 using ChatModel = LouisAgent.Web.Chats.Chat;
+using Turn = LouisAgent.Web.Chats.Turn;
 
 namespace LouisAgent.Web.Controls.Widget.Bar.Talk;
 
@@ -38,6 +39,10 @@ public partial class AgentTalk
     /// <summary>Answers with a choice the agent offered, or a form it asked with.</summary>
     [Parameter]
     public EventCallback<string> Chosen { get; set; }
+
+    /// <summary>Carries the answer on past a budget that asks, when the chat may go on (F7.3).</summary>
+    [Parameter]
+    public EventCallback<Turn> GoOn { get; set; }
 
     /// <summary>Asks to fold the talk away.</summary>
     [Parameter]

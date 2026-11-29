@@ -36,7 +36,10 @@ internal static class SessionStoreContract
     /// </summary>
     private static StoredSession Opening(string id) =>
         new(id, new SessionRequest(["files"], VisitorsTags, Depth: 1, Identity: "testagent",
-            Place: new UserPlace("Cape Town", "Africa/Johannesburg")), Opened, Prompt);
+            Place: new UserPlace("Cape Town", "Africa/Johannesburg")), Opened, Prompt, "testagent", VisitorKey);
+
+    /// <summary>The visitor's stable key the door made from their address (FX274), never the address.</summary>
+    private static readonly string VisitorKey = new('k', 64);
 
     /// <summary>A visitor's chat's tags: the door's service, and their day's tag (F7.1).</summary>
     private static readonly UsageTags VisitorsTags = new(null, null, "open-door", Visitor: new string('c', 64));
@@ -63,6 +66,8 @@ internal static class SessionStoreContract
             Assert.That(saved.Session.Opening.Toolsets, Is.EqualTo(new[] { "files" }));
             Assert.That(saved.Session.Opening.Identity, Is.EqualTo("testagent"));
             Assert.That(saved.Session.Opening.Tags, Is.EqualTo(VisitorsTags), "a visitor's tag survives a restart");
+            Assert.That((saved.Session.AdmittedAs, saved.Session.VisitorKey), Is.EqualTo(("testagent", VisitorKey)),
+                "who the door let in survives a restart, so a resumed chat is that visitor's");
             Assert.That(saved.Session.Opening.Depth, Is.EqualTo(1));
             Assert.That(saved.Session.Opening.Place, Is.EqualTo(new UserPlace("Cape Town", "Africa/Johannesburg")));
             Assert.That(saved.Session.OpenedAt, Is.EqualTo(Opened));

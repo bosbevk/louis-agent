@@ -63,8 +63,8 @@ demand, its session also gets `ReadSkill`, which reads only those. An agent buil
 The system prompt is put together from skill files, in a fixed order, by the engine factory's `SkillLoader`.
 
 It opens with the principles (`shared/principles.md`), which are the same for every agent. Then comes the role. At
-level 0 that's the session's mode, its voice and then its routing: the default `louis-agent/voice`, or Puls's language
-file (`puls/voice-af`) followed by Puls's shared `puls/voice.md`. At level 1 it's a subagent's voice from inside its
+level 0 that's the session's mode, its voice and then its routing: the default `louis-agent/voice`, or a product's language
+file (`acme/voice-en`) followed by its shared `acme/voice.md`. At level 1 it's a subagent's voice from inside its
 agent, `agents/{identity}/subagents/{name}/voice.md`, with no routing, because its toolsets were chosen for it. At level 2 it's a lookup agent's voice from
 its agent's `lookups/`, after the agent's `lookup.md`, the file that says what every lookup agent is.
 

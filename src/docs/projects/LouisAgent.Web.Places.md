@@ -15,7 +15,7 @@ web's `SiteAddresses`. This library is what makes an address work when it is ope
 a link, and what a site names to have it.
 
 It is a package of its own so that a site that wants its places takes only them, and not the admin's pages that
-used to come with the framework's web.
+come with the framework's web.
 
 *Decided in:* F118, F164.1, [ADR 0107](../adr/0107-every-section-has-an-address.md).
 
@@ -93,7 +93,7 @@ src/web/LouisAgent.Web.Places/
 src/tests/web/LouisAgent.Web.Places.Tests/   # PlaceLayoutTests
 ```
 
-The rule itself, `SiteAddresses`, stays in the framework's web (`Components/Site/Addresses/`), since the guide, the
+The rule itself, `SiteAddresses`, stays in the framework's web (`Controls/Site/Addresses/`), since the guide, the
 section index and the address bar read it too.
 
 ## Configuration

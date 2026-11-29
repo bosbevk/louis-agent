@@ -22,6 +22,12 @@ public enum ApiModelText
     [Holes(typeof(UserPlaceHoles))]
     UserPlace,
 
+    [Description("""
+                 [This chat stopped at its spending limit and may now go on.
+                 Carry on from where you stopped, without starting your answer again.]
+                 """)]
+    CarryOn,
+
     [Description("\n[Attachment truncated: showing {Shown} of {Length} chars]")]
     [Holes(typeof(AttachmentTruncatedHoles))]
     AttachmentTruncated,

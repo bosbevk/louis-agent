@@ -7,6 +7,7 @@ using LouisAgent.Composition.Messages;
 using LouisAgent.Api.Messages;
 using LouisAgent.Api.Messages.Holes.Door;
 using LouisAgent.Api.Visitors;
+using LouisAgent.Core.Usage.Records;
 
 namespace LouisAgent.Api.Endpoints.Routing;
 
@@ -71,6 +72,9 @@ public sealed class OpenDoor(OpenDoorOptions options, TimeProvider? clock = null
     /// <summary>The mark on a request the door admitted, holding the visitor it counts for.</summary>
     private const string VisitorMark = "louis-agent.open-door.visitor";
 
+    /// <summary>The mark on a request the door admitted, holding that visitor's stable key (FX274, FX277).</summary>
+    private const string VisitorKeyMark = "louis-agent.open-door.visitor-key";
+
     /// <summary>Where the gate marks a request as an operator's run, not a visitor's.</summary>
     private const string OperatorMark = "louis-agent.open-door.operator";
 
@@ -106,11 +110,12 @@ public sealed class OpenDoor(OpenDoorOptions options, TimeProvider? clock = null
             var holding = await _holds(named);
             // A session the host has nowhere: its handler says it is gone, which needs no key.
             if (!holding.Held) return OpenDoorAnswer.Pass;
-            // A visitor's chat the door opened before a restart (F43.1): admitted again, as it was used; a chat
-            // opened with the key falls through and still needs it.
+            // A visitor's chat the door opened before a restart (F43.1): admitted again, as it was used, and as the
+            // visitor it was stored with, never the address resuming it (FX274); a chat opened with the key falls
+            // through and still needs it.
             if (holding.AdmittedAs is not null)
             {
-                Admit(named, context);
+                Remember(named, AddressOf(context), holding.VisitorKey);
                 return OpenDoorAnswer.Pass;
             }
         }
@@ -142,7 +147,18 @@ public sealed class OpenDoor(OpenDoorOptions options, TimeProvider? clock = null
 
         context.Items[Mark] = identity;
         context.Items[VisitorMark] = visitor;
+        context.Items[VisitorKeyMark] = KeyFor(opening.ParentSession, visitor);
         return OpenDoorAnswer.Pass;
+    }
+
+    /// <summary>
+    /// The stable key a new chat counts under: a child's is its parent's, never one made from the address that
+    /// resumed the parent (FX277); a first chat's is made from its own visitor.
+    /// </summary>
+    private string? KeyFor(string? parentSession, string visitor)
+    {
+        if (parentSession is not null && _admitted.TryGetValue(parentSession, out var parent)) return parent.Key;
+        return VisitorTag.KeyOf(Options.VisitorSalt, visitor);
     }
 
     /// <summary>
@@ -150,30 +166,61 @@ public sealed class OpenDoor(OpenDoorOptions options, TimeProvider? clock = null
     /// </summary>
     internal void Admit(string sessionId, HttpContext context)
     {
-        var now = _clock.GetUtcNow();
-        foreach (var (id, _) in _admitted.Where(entry => now - entry.Value.At > Remembered).ToList())
-            _admitted.TryRemove(id, out _);
         string visitor = context.Items.TryGetValue(VisitorMark, out object? who) && who is string named
             ? named
             : AddressOf(context);
-        _admitted[sessionId] = new Admitted(now, visitor);
+        string? key = context.Items.ContainsKey(VisitorKeyMark)
+            ? VisitorKeyOf(context)
+            : VisitorTag.KeyOf(Options.VisitorSalt, visitor);
+        Remember(sessionId, visitor, key);
     }
+
+    /// <summary>
+    /// Keeps a session the door let in: the address its cap counts, and the visitor's stable key its tags are made
+    /// from (FX274); a day's old ones are let go.
+    /// </summary>
+    private void Remember(string sessionId, string visitor, string? key)
+    {
+        var now = _clock.GetUtcNow();
+        foreach (var (id, _) in _admitted.Where(entry => now - entry.Value.At > Remembered).ToList())
+            _admitted.TryRemove(id, out _);
+        _admitted[sessionId] = new Admitted(now, visitor, key);
+    }
+
+    /// <summary>
+    /// The stable key of the visitor the door counted this request for (FX274), which their chat keeps; none for an
+    /// operator's run, a request the door didn't count, or a host with no salt.
+    /// </summary>
+    internal string? VisitorKeyOf(HttpContext context) =>
+        context.Items.TryGetValue(VisitorKeyMark, out object? key) ? key as string : null;
 
     /// <summary>
     /// The day's tag of the visitor the door counted this request for (F7.1), for the ledger; none for an operator's
     /// run, a request the door didn't count, or a host with no salt.
     /// </summary>
     internal string? VisitorTagOf(HttpContext context) =>
-        context.Items.TryGetValue(VisitorMark, out object? who) && who is string visitor
-            ? VisitorTag.Of(Options.VisitorSalt, visitor, _clock.GetUtcNow())
-            : null;
+        VisitorKeyOf(context) is { } key ? VisitorTag.Of(Options.VisitorSalt, key, _clock.GetUtcNow()) : null;
 
     /// <summary>
     /// The day's tag of the visitor a session the door opened counts for (F7.1), so they can read their own day by it;
-    /// none for a session the door didn't open, or a host with no salt.
+    /// none for a session the door didn't open, one read back with no key, or a host with no salt.
     /// </summary>
     public string? VisitorTagOfSession(string sessionId) =>
-        VisitorOf(sessionId) is { } visitor ? VisitorTag.Of(Options.VisitorSalt, visitor, _clock.GetUtcNow()) : null;
+        _admitted.TryGetValue(sessionId, out var admitted) && admitted.Key is { } key
+            ? VisitorTag.Of(Options.VisitorSalt, key, _clock.GetUtcNow())
+            : null;
+
+    /// <summary>
+    /// A chat's tags for this turn (FX274): a chat the door let in counts toward today's visitor tag, worked out now,
+    /// so one open across midnight joins the new day; any other keeps the tags it opened with. The turn's budget
+    /// check and its ledger records both read these, so they always agree.
+    /// </summary>
+    /// <remarks>
+    /// A chat the door let in with no key, one stored before keys were kept, counts as no visitor's (FX276): its old
+    /// day tag is dropped rather than kept, and its visitors' service tag stays.
+    /// </remarks>
+    public UsageTags TagsForTurn(string sessionId, UsageTags opened) =>
+        _admitted.ContainsKey(sessionId) ? opened with { Visitor = VisitorTagOfSession(sessionId) } : opened;
 
     /// <summary>The visitor an admitted session counts for; none for a session the door didn't admit.</summary>
     private string? VisitorOf(string? sessionId) =>
@@ -236,6 +283,8 @@ public sealed class OpenDoor(OpenDoorOptions options, TimeProvider? clock = null
     /// <summary>What a body opens: the open identity it names, the session whose turn asked for it, its run.</summary>
     private sealed record Opening(string? Identity, string? ParentSession, string? Run);
 
-    /// <summary>A session the door admitted: when, and the visitor it counts for.</summary>
-    private sealed record Admitted(DateTimeOffset At, string Visitor);
+    /// <summary>
+    /// A session the door admitted: when, the visitor its cap counts for, and their stable key its tags are made from.
+    /// </summary>
+    private sealed record Admitted(DateTimeOffset At, string Visitor, string? Key);
 }

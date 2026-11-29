@@ -303,7 +303,7 @@ eval didn't send. A recording without `of` is written to `{run tag}/{task}`. A s
 and keeps it, so it never works out a key of its own. A child of a parent that said `off` is sent nothing, and stays
 live. The session keeps the result, and `TurnStream` sets it for each turn, the same way it sets the user's place.
 
-*Decided in:* F18 step 4a, F18 step 4e.
+*Decided in:* F18.
 
 ### 13. Streaming the answer
 
@@ -323,7 +323,10 @@ mapped by `Sessions/Streaming/StreamErrorKinds`. So a client can tell a replay m
 budget from the agent's own failure. An account limit's words are ours: the agent can't answer until the time it
 lifts, or until its owner raises it. The provider's own sentence, which names its workspace and its limits, stays in
 the log. A budget's words say the same of the site's own limit: a day's or a month's budget can't answer until it
-opens again, at the date and hour given in UTC, and a chat's budget can't answer any more in that chat.
+opens again, at the date and hour given in UTC, and a chat's budget can't answer any more in that chat. A budget
+whose action is ask stops with its own kind, `budget_ask_error` (F7.3), and its words depend on whose chat it is,
+which `TurnStream` hands over: in a visitor's chat, that the site's owner was asked for more and the chat can go on
+once they agree; in the owner's own chat, that they can go on to give it one more of its limit.
 
 The budgets are asked before each of the turn's model requests. When a site takes them (`LouisAgent.Api.Budgets`),
 the message route finds their `IBudgetCheck` among the app's services and `TurnStream` puts it on the turn's
@@ -347,7 +350,7 @@ the first event. A page that reads it leaves its own pacer off, so the words are
 the same either way, still Claude's shape; only when their text arrives changes. With the setting off there is no
 header, and a client paces as it likes.
 
-*Decided in:* F18 step 1f, F3, FX6, FX26, F156.
+*Decided in:* F18, F3, FX6, FX26, F156.
 
 ### 14. Usage
 
@@ -388,14 +391,34 @@ is let in for them, so the visitor's window can carry on in it. Each admitted se
 for, for 24 hours.
 
 A host that sets `VISITOR_SALT` also tags each visitor's session with who they are for the day, so the ledger can add
-up one visitor's spending. The tag is an HMAC-SHA256, keyed by the salt, over the address the door counted and the
-UTC day (`VisitorTag`), never the address itself: the same visitor has the same tag all day and a new one the next,
-and without the key nobody can try every address to find whose a tag is. The session handler takes it from the door,
+up one visitor's spending. It is made in two steps, both HMAC-SHA256 keyed by the salt (`VisitorTag`), never from
+the address itself. First the visitor's stable key, a hash of the address the door counted with no date
+(`VisitorTag.KeyOf`); then each day's tag, a hash of that key and the UTC day (`VisitorTag.Of`). The same visitor has
+the same tag all day and a new one the next, and without the salt nobody can try every address to find whose a tag
+or a key is. The session handler takes it from the door,
 never from the body, so nobody can name another visitor's tag. It joins the session's usage tags, so every request
 of that session carries it on its ledger line, and the MongoDB session store keeps it, so a chat read back after a
 restart still carries it. An operator's run, and a host with no salt, tag none. The door also answers the tag of the
 visitor a session it opened counts for (`VisitorTagOfSession`), so the budgets can tell a visitor their own day by
 their session (`LouisAgent.Api.Budgets`); a session it didn't open has none.
+
+The tag a chat opened with is a day's, but a chat can stay open past midnight. So each turn works its tags out
+again: the message route asks the door for the chat's tags for this turn (`OpenDoor.TagsForTurn`), which give a
+chat the door let in today's tag, and hands them to the turn (`TurnStream.StreamTurnAsync`). The turn's usage scope
+carries them, so the budgets check each request under them and the ledger writes each request under them, the same
+tag in both. The chat facts the budgets' ask routes read (`SessionChatFacts`) give the same tags. A chat the door
+didn't let in keeps the tags it opened with.
+
+The day's tag is made from the visitor's stable key, and the chat keeps that key, so the tag stays the visitor's
+across a restart. The door remembers the chats it let in only in memory, so the session store keeps the key beside
+the identity the chat was admitted as (`StoredSession.VisitorKey`, `visitor_key` in MongoDB). After a restart the
+door lets a stored visitor's chat in again under that key, never under the address that resumes it, so a chat opened
+from one address and resumed from another still counts for the first. The day's cap is the one count that follows the address: the door remembers the resumed chat under the address that resumed it, so a child it opens counts against that address's cap, while its tags stay the stored key's. A chat stored with no key, one kept before
+keys were, counts as no visitor's: its turns drop the day tag it opened with rather than keep a stale one, and keep
+its visitors' service tag, so it still counts toward the visitors' budgets but toward no one visitor's. A child a
+visitor's chat opens, asking another agent, takes its parent's key, never one made from the address that resumed the
+parent, so a parent and its children always count for the same visitor. The key is a lasting pseudonym, but only for as long as the chat is kept; the ledger only ever gets the
+day's tag.
 
 An operator's run is no visitor. A request that presents the instance's key and names a run (its `run` tag), as an
 eval's does, still gets the open identity exactly as a visitor does, its own toolsets and nothing the body asks for,
@@ -445,20 +468,21 @@ These are the types involved:
 | `Endpoints/*/…Handlers.cs` | Each route's named handler beside its `…Endpoints.cs` (sessions, info, admin) |
 | `Messages/` | The API's own texts as enums (ADR 0009): errors, log lines, what the model reads (`ApiModelText`), what the user reads, and their holes |
 | `Sessions/SessionOpener.cs` | Who opened a session when a signed-in person did: their id and tenant, read from the cookie's claims; a session a key opened has none (ADR 0088) |
-| `Sessions/Prompts/` | `TurnPrompt`, the message a turn sends the model, and `PageBlock`, the page the visitor is reading, cut at 6,000 characters |
+| `Sessions/Prompts/` | `TurnPrompt`, the message a turn sends the model, opened by our words asking it to carry on when the message carries on past a budget (`CarryOn`, F7.3), and `PageBlock`, the page the visitor is reading, cut at 6,000 characters |
 | `Sessions/AgentSession.cs`, `AgentSessions.cs` | One conversation (id, engine, toolsets, depth, role, place, attachments, files, history, turn lock, cancellation), and the sessions in memory, read back from the store when one isn't there (part 8) |
 | `Sessions/Store/` | Where a session is kept beyond the process (part 8): `ISessionStore`, the seam; `InMemorySessionStore`; `StoredSession`, `StoredTurn`, `SavedSession`, what is kept; `TurnSave`, a turn's append |
 | `Sessions/Store/Mongo/` | `MongoSessionStore`, its two collections and TTL indexes, and their records, `SessionDocument` and `TurnDocument` |
 | `Config/SessionStoreOptions.cs`, `SessionStoreKind.cs` | `SESSION_STORE`, `SESSION_STORE_URL` and `SESSION_RETENTION`; a setting that can't be read stops the host |
 | `Sessions/Files/SessionFileStore.cs` | F171.1: a chat's photos and PDFs, kept by name in memory for a tool to read; checks a message's files before it keeps any (a kind a model reads, 10 MB each, 20 MB a chat), refusing with its reason; what core's `SessionFiles` hands a tool for the turn |
 | `Sessions/Opening/` | How a session opens (part 8): `SessionRequest`, what is asked for, as one record; `SessionOpening`, its steps in order, from the identity to the engine; `LookupChecks`, a lookup agent's five checks |
-| `Sessions/Streaming/` | The stream formats (F18 step 1f): `ITurnStreamFormat`, the writer's seam; `StreamFormat`, the enum `"stream"` names; `StreamFormats`, which makes a turn's format; `TurnUsage`, a turn's usage computed once from the ledger; `Claude/ClaudeStreamFormat.cs`, the Claude-style events |
+| `Sessions/Streaming/` | The stream formats (F18): `ITurnStreamFormat`, the writer's seam; `StreamFormat`, the enum `"stream"` names; `StreamFormats`, which makes a turn's format; `TurnUsage`, a turn's usage computed once from the ledger; `Claude/ClaudeStreamFormat.cs`, the Claude-style events |
 | `Sessions/TurnStream.cs` | A turn as the API streams it: the prompt from the message, its attachments and the page the visitor is reading (F115, ADR 0104, one block cut at 6,000 characters), the engine's updates as Claude-style events, a sub-session's events live among them, the usage at the end, and (F127.8) the turn's line in the turn log |
+| `Sessions/Facts/` | `IChatFacts` (F7.3): the one public seam through which a library outside the API learns of a chat by its id, whether it is there, whether it's a visitor's and its tags, as `ChatFacts`; `SessionChatFacts` answers it from the sessions, read back from the store after a restart, so the sessions themselves stay the API's own |
 | `Sessions/Budgets/` | `TurnWarnings` (F7.2): a budget's warning written to the log for the admin, and its words for the chat, a day's speaking of today and a chat's of the chat |
 | `Sessions/Log/` | The turn log (F127.8): `TurnLogRecord`, one finished turn (when, the session and turn, who answered, the page and the part of the site, the tools it called, whether the admin's own browser had it, never what was said), and `TurnLog`, which appends it to `turns-{yyyy-MM}.jsonl` beside the ledger and reads a month back; nothing without a log folder or with the ledger off |
 | `Endpoints/Admin/Overview/` | `GET /v1/admin/overview?day=` behind the admin key (F127.8): `OverviewReader` joins the month's turn log and ledger by session into `OverviewReply` (today and the month, the talks by part and by who answered, the latest twenty), costs as the ledger charged them, an unpriced one null, a period with no talks 0 and one with talks the ledger holds nothing of null, a talk marked the admin's when any of its turns was; `OverviewHandlers` reads the two files |
 | `Endpoints/Admin/Sessions/` | `POST /v1/admin/sessions/{id}/mine` behind the admin key (FX207): the admin's own browser says a session it opened is theirs, and `AgentSession.FromTheAdmin` carries that into the turn log, so the overview can tell the admin's talks from visitors'; an unknown session is a 404 |
-| `Sessions/SessionReplyFactories.cs`, `SessionCreatedReplyFactory.cs`, `Sessions/Requests/` | A session as the API shows it; how it reads the request bodies, which are shared records in `LouisAgent.SessionStream`'s `Wire/` since F127.3.1 (`CreateSessionRequestReading`: `CreateSessionRequest`, `SendMessageRequest`, `AttachmentRequest`, `PageRequest`, `ReplayRequest`), and what `replay` resolves to (`ReplayResolution`, F18 step 4a) |
+| `Sessions/SessionReplyFactories.cs`, `SessionCreatedReplyFactory.cs`, `Sessions/Requests/` | A session as the API shows it; how it reads the request bodies, which are shared records in `LouisAgent.SessionStream`'s `Wire/` (`CreateSessionRequestReading`: `CreateSessionRequest`, `SendMessageRequest`, `AttachmentRequest`, `PageRequest`, `ReplayRequest`), and what `replay` resolves to (`ReplayResolution`, F18) |
 | `Admin/AdminGate.cs`, `AdminAccess.cs` | The gate on `/v1/admin` (F27): the admin key, else the agent's, else closed; what it decided |
 | `Endpoints/Admin/Imports/ImportHandlers.cs`, `ImportEndpoints.cs` | The packs' uploads (F55, ADR 0071), behind the admin key: `GET /v1/admin/imports` lists each with its files, `POST …/{name}/preview` and `…/save` hand the files to the pack and return its report, all in the contract's `Admin/Imports/ImportRows.cs` |
 | `Endpoints/Admin/Screens/` | The packs' described screens (ADR 0086), behind the admin key, naming no pack: `ScreenHandlers` the list and a page of rows, `ScreenRowHandlers` a row's form, `ScreenActionHandlers` an action |
@@ -530,8 +554,9 @@ Sessions survive a restart on MongoDB; the rest of the session's state, its life
 the [session architecture](../specs/SESSION_ARCHITECTURE.md). A sub-session whose parent was dropped from memory still
 finds its parent in memory only. Azure's free DocumentDB tier has no backup, so a session lost there is gone.
 
-A usage API over the ledger (`/v1/usage` endpoints, `/v1/budgets`, `/v1/estimates`) and budget errors are
-[F7](../features/F07-budgets.md), which takes in [F11](../features/F11-usage-tab-and-reconciliation.md).
+A usage API over the ledger (`/v1/usage` endpoints, `/v1/estimates`) is
+[F11](../features/F11-usage-tab-and-reconciliation.md) and [F6](../features/F06-estimates.md); the budgets and their
+errors are [LouisAgent.Api.Budgets](LouisAgent.Api.Budgets.md).
 Settings per role and per session are [F10](../features/F10-route-settings.md).
 
 ## Related docs

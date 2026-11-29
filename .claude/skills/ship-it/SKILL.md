@@ -92,12 +92,24 @@ the unit tests, then the integration tests. A push to a branch with no pull requ
 ## The merge, and after
 
 - **Louis merges.** On his "merge", it is a merge commit, so each step stays its own commit on `main`.
+- **The code review comes first, and its findings are resolved** (Louis, 2026-11-29: "this code review skill
+  must run before each merge, and the findings must be resolved, then merged"). Run `/review-the-code` on the
+  pull request's last push, a docs-only one too. The reviewer only reports. A finding is resolved when the
+  thread that built the work fixed it, or when he said to leave it. A fix is a new push, so the reviewer reads
+  the changed lines again and the checks run again before the merge.
+- **A change with code is reviewed by a fresh thread** (Louis, 2026-11-29: "add that line to ship-it"), since
+  `/review-the-code` holds that code is reviewed by a thread that didn't write it. So on "merge", the thread that
+  built a branch with code merges `main` in, runs the full suite, pushes, opens the pull request and hands the
+  review over: Louis starts `/review-the-code` in a fresh session and brings its findings back, and this thread
+  fixes them before the merge. A docs-only branch is reviewed where it was written.
 - **Code waits for green checks, and docs don't** (Louis's pick, 2026-11-21). A pull request that changes only
   docs merges on his word once the Docs tests pass locally:
   `dotnet test src/tests/engine/LouisAgent.Core.Tests --filter "FullyQualifiedName~Docs"`. One that changes
   anything else waits until CI is green on its last push, about twenty minutes, on "finish unattended" too. Docs
   are the `.md` files and the pictures in a `diagrams/` folder. A file under `prompts/` is not a doc, since the
-  model reads it. `git diff --name-only origin/main...HEAD` shows which kind a branch is.
+  model reads it. `git diff --name-only origin/main...HEAD` shows which kind a branch is. A line in
+  `louis-agent-solution.sln` that only lists docs, such as a skill's files, counts as docs for who reviews it,
+  and the merge still waits for green checks, since CI builds that file (Louis's pick, 2026-11-29).
 - **The deploy follows the merge at once.** Wait for it to land. Where the change is one a visitor sees, look at
   the live page with `/check-a-page`.
 - **Then the next branch starts**, from `origin/main` after a fetch.

@@ -39,9 +39,13 @@ internal static class TurnStream
     /// <param name="check">
     /// The site's budgets, asked before each of the turn's model requests; with none, nothing is asked.
     /// </param>
+    /// <param name="tags">
+    /// The chat's tags for this turn, a visitor's day tag worked out for it (FX274); the tags it opened with when none
+    /// are given.
+    /// </param>
     public static async IAsyncEnumerable<SseItem<string>> StreamTurnAsync(
         AgentEngine engine, AgentSession session, string prompt, CancellationTokenSource turn, TurnLog? log = null,
-        TurnSave? save = null, IBudgetCheck? check = null)
+        TurnSave? save = null, IBudgetCheck? check = null, UsageTags? tags = null)
     {
         var stream = StreamFormats.Create(session.StreamFormat, session.Id, session.Toolsets, session.Role);
         UsageScope? usage = null;
@@ -63,8 +67,9 @@ internal static class TurnStream
 
             // This is an async iterator, so a scope it makes current is lost at its first yield: the scope is activated
             // around each step of the engine's stream instead, which is where the model requests run.
-            // The site's budgets ride on the turn's scope, so each of its model requests asks them first (F7.2).
-            usage = UsageScope.Begin(host: "api", session: session.Id, turn: session.Turns, tags: session.Tags,
+            // The site's budgets ride on the turn's scope, so each of its model requests asks them first (F7.2), under
+            // the turn's tags, which its ledger records carry too (FX274).
+            usage = UsageScope.Begin(host: "api", session: session.Id, turn: session.Turns, tags: tags ?? session.Tags,
                 check: check);
             await using var updates = engine.StreamPromptAsync(session.Conversation, prompt, turn.Token)
                 .GetAsyncEnumerator(turn.Token);
@@ -105,7 +110,7 @@ internal static class TurnStream
                         ApiLogMessage.TurnFailed, failed, exception: ex, tag: "API");
                     // The exception is in the log line above; the chat gets a plain sentence, never its text (FX239).
                     // A replay with no recorded answer is streamed as its own kind, so a reader can tell it (FX26).
-                    error = StreamErrorKinds.MessageFor(ex);
+                    error = StreamErrorKinds.MessageFor(ex, session.FromAVisitor);
                     errorKind = StreamErrorKinds.Of(ex);
                     break;
                 }

@@ -10,6 +10,7 @@ using LouisAgent.Api.Endpoints.Sessions;
 using LouisAgent.Api.Endpoints.Workspace;
 using LouisAgent.Api.Messages;
 using LouisAgent.Api.Sessions;
+using LouisAgent.Api.Sessions.Facts;
 using LouisAgent.Api.Sessions.Store;
 using LouisAgent.Api.Sessions.Store.Mongo;
 using LouisAgent.Core.Hosting;
@@ -65,6 +66,8 @@ internal static class ApiMap
 
         services.TryAddSingleton<ISessionStore, InMemorySessionStore>();
         services.AddSingleton<AgentSessions>();
+        // What a library outside the API may know of a chat (F7.3), the sessions staying the API's own.
+        services.AddSingleton<IChatFacts, SessionChatFacts>();
         services.AddSingleton(new WorkspaceBoundary(host.Engine.WorkspaceRoot));
         return services;
     }

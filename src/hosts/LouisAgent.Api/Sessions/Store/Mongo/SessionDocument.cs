@@ -34,6 +34,7 @@ internal sealed record SessionDocument(
     string? OpenerTenant,
     [property: BsonElement("identity")] string? Identity,
     [property: BsonElement("admitted_as")] string? AdmittedAs,
+    [property: BsonElement("visitor_key")] string? VisitorKey,
     [property: BsonElement("system_prompt")]
     string SystemPrompt,
     [property: BsonElement("opened_at"), BsonDateTimeOptions(Kind = DateTimeKind.Utc)]
@@ -50,7 +51,8 @@ internal sealed record SessionDocument(
             request.Place?.Location, request.Place?.TimeZone, request.Llm, request.Tool, request.Format.Wire(),
             tags.Task, tags.Run, tags.Service, tags.Parent, tags.Visitor, request.Opener?.UserId,
             request.Opener?.TenantId,
-            request.Identity, session.AdmittedAs, session.SystemPrompt, session.OpenedAt.UtcDateTime,
+            request.Identity, session.AdmittedAs, session.VisitorKey, session.SystemPrompt,
+            session.OpenedAt.UtcDateTime,
             session.OpenedAt.UtcDateTime);
     }
 
@@ -63,6 +65,7 @@ internal sealed record SessionDocument(
         var tags = new UsageTags(Task, Run, Service, Parent, Visitor);
         var request = new SessionRequest(Toolsets, tags, Depth, Role, place, Llm, Tool, format ?? StreamFormat.Claude,
             null, opener, Identity);
-        return new StoredSession(Id, request, new DateTimeOffset(OpenedAt, TimeSpan.Zero), SystemPrompt, AdmittedAs);
+        return new StoredSession(Id, request, new DateTimeOffset(OpenedAt, TimeSpan.Zero), SystemPrompt, AdmittedAs,
+            VisitorKey);
     }
 }

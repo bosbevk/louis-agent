@@ -33,18 +33,24 @@ internal static class StreamErrorKinds
     {
         ModelReplayMissException => StreamErrorKind.ReplayMiss,
         AccountLimitException => StreamErrorKind.AccountLimit,
+        BudgetReachedException { Reached.Asks: true } => StreamErrorKind.BudgetAsk,
         BudgetReachedException => StreamErrorKind.Budget,
         _ => StreamErrorKind.Api
     };
 
     /// <summary>
     /// What the chat shows for this failure: a replay miss says which answer was missing, for the eval runner; an
-    /// account limit or a site's budget says, in our words, when the agent answers again, or that it won't here;
-    /// anything else a sorry and a try again.
+    /// account limit or a site's budget says, in our words, when the agent answers again, or that it won't here; a
+    /// budget that asks says, in a visitor's chat, that the site's owner was asked, and in the owner's, that they can
+    /// go on (F7.3); anything else a sorry and a try again.
     /// </summary>
-    public static string MessageFor(Exception error)
+    /// <param name="error">What ended the turn.</param>
+    /// <param name="inAVisitorsChat">Whether the chat is a visitor's, which the open door let in.</param>
+    public static string MessageFor(Exception error, bool inAVisitorsChat = false)
     {
         if (error is ModelReplayMissException) return error.Message;
+        if (error is BudgetReachedException { Reached.Asks: true })
+            return MessageText.Format(inAVisitorsChat ? ApiUserText.BudgetAskedTheOwner : ApiUserText.BudgetGoOnHere);
         if (error is AccountLimitException { ResumesAt: { } resumes })
         {
             var until = new AccountLimitUntilHoles(Written(resumes));

@@ -4,7 +4,15 @@ namespace LouisAgent.Web.Framework.Content.Comparison.Parts;
 public enum ComparisonSource
 {
     AgentFrameworkOverview,
-    AgentFrameworkOnGitHub,
+    AgentFrameworkHosting,
+    AgentFrameworkFirstAgent,
+    AgentFrameworkOrchestrations,
+    AgentFrameworkToolApproval,
+    AgentFrameworkObservability,
+    AgentFrameworkDeclarativeAgents,
+    AgentFrameworkSkills,
+    AgentFrameworkDevUi,
+    AgentFrameworkCheckpoints,
     SemanticKernelOverview,
     SemanticKernelOnGitHub
 }

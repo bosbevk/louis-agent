@@ -159,7 +159,9 @@ At the limit, a stop budget stops the request, and so does an ask budget until a
 spent past a limit an admin set. The first budget at its limit names the stop, with what its total has spent, its
 limit, and, for a day or a month, when it opens again, at the next UTC midnight or on the first of the next month. A
 warn budget at its limit doesn't stop: it warns a last time at the whole limit and lets the request go. A host that
-keeps no ledger has no running total, and then nothing is stopped.
+keeps no ledger has no running total, and then nothing is stopped. The check says which it is (`Counted`), so the
+budgets' list carries it (`BudgetsReply.Counted`) and the budgets page shows a line over the budgets saying they stop
+nothing, and the host warns once in its log as it maps the routes, naming `USAGE_LEDGER` and `LOG_DIRECTORY`.
 
 As it answers, the check counts what each budget did today for the admin's page (`BudgetsToday`): each warning it
 gave and each request it stopped. The list route hands the counts back beside the budgets, as `BudgetToday`, one for
@@ -168,6 +170,65 @@ kept in memory, after a restart. They are operational figures, not a record. So 
 were kept, `TodaySince`: the host's start, on the day it started, and nothing on later days, when they cover the
 whole day.
 
+### 9. Asks, kept
+
+A budget whose action is ask lets a chat go on past its limit when the person who pays says so. Each chat's ask on
+such a budget is a small record, `BudgetAsk`: the chat, the budget, where it stands (waiting, approved or refused),
+how many times the chat was given one more of the budget's limit, and when it last asked. There is one per chat and
+budget.
+
+Asks are kept through one seam, `IBudgetAskStore`, the budget store's shape again: a store in memory for tests and a
+host with no database, and one in MongoDB, a `budget_asks` collection in the chats' database beside the budgets, so a
+restart loses no ask and no grant. They are kept by chat beside the budgets rather than inside the chat's own
+record, because the owner's list gathers asks from every chat and the session store loads one chat by its id. A
+store finds an ask by its chat and budget, keeps one by that pair (a second save takes the first one's place),
+lists only the waiting ones, the oldest first, and forgets one once its chat is gone. In MongoDB the pair is the
+document's id, `{session}/{budget}`, and the answer is kept by its wire name; an answer nobody knows fails loud with
+the ask's id and the word. `AddLouisAgentBudgets` picks the store as it picks the budgets' (`AskStoreFor`) and hands
+it to the check.
+
+The check reads a chat's ask for each ask budget that covers it. The budget's limit for that chat is its limit times
+one plus the chat's grants, so a $0.10 budget with one grant stops that chat at $0.20, and every other chat still at
+$0.10. At that limit the stop says it can be asked (`BudgetReached.Asks`). A visitor's chat, one the open door let in,
+then keeps a waiting ask for the owner: a first ask, or again after an approval's grant is used up, its grants kept;
+an ask already waiting, or refused, is left as it is, so the owner is asked once. The owner's own chat keeps
+nothing, since it goes on at its own word. A stop budget's stop never asks.
+
+A chat learns where it stands by its own id, `GET /v1/sessions/{id}/budget/ask`, beside its other routes, so the
+open door passes a visitor's as it passes every call of a session it let in. The route asks the API's one public
+seam for a chat, `IChatFacts`, whether the chat is there, whether it's a visitor's and its tags, and asks the check
+which ask budget stops that chat now: the first by id at its limit for the chat, as a turn's stop is picked. Nothing
+about the budget travels in the address or on the stream, since the check knows. The answer, `BudgetAskReply`, says
+one of four things. The owner's own chat at an ask budget may go on (`go_on`). A visitor's stopped chat is waiting
+(`waiting`), or was refused (`refused`), or was approved and may go on (`go_on`), even while it is still over its
+new limit, as when it had spent more than the budget before the budget was set; the turn it carries on then asks the
+owner again. A visitor's chat the owner approved at any ask budget may go on too, since its grant lifted its limit. Anything else has nothing to ask (`none`). A chat that is gone isn't found.
+
+Going on is `POST /v1/sessions/{id}/budget/ask/go-on`. In the owner's own chat it grants one more of the limit of
+the ask budget that stops it, kept as an approved ask with one more grant. A grant is given only while a budget
+stops the chat, so a second tap is refused with "nothing to go on from" rather than piling up grants. Two taps at
+once can't both be given one either: the store adds the grant only while the chat's grants are still the ones read
+(`TryGrantAsync`), one conditional update in MongoDB and one step under a lock in memory. A visitor's
+chat may go on once the owner approved it; before that the route refuses, saying the site's owner hasn't agreed.
+Both refusals are a conflict, 409, in words.
+
+Going on is a permission, not the turn itself. Once it is given, the chat sends an ordinary message with
+`carryOn` and no words, and the API's own message route asks the model, in its own words, to carry on from where
+it stopped. So the answer runs the one path every turn takes, with its files, its pacing, its save and the budgets'
+check, and the budgets library never starts a turn. A `carryOn` sent without the permission does no harm: the check
+stops it again at the same budget.
+
+The owner answers behind the admin key. `GET /v1/admin/budgets/asks` lists the asks waiting, oldest first, as
+`WaitingBudgetAsksReply`: each ask's chat, its budget, the grants it already had, when it asked, and what the chat has
+spent at that budget, which the check works out from the running total (none when the budget has since been
+removed). `POST /v1/admin/budgets/asks/{session}/{budget}/approve` gives the chat one more of the limit, so it may go
+on, and `…/refuse` keeps it at its limit, its grants as they were. An ask is answered once: answering one that no
+longer waits is a conflict, so a second approval can't pile up grants. The store checks that the ask waits and
+answers it in one step (`TryAnswerAsync`, a MongoDB `FindOneAndUpdate` whose filter says it waits), so of two
+answers at once, two admins' or a double click's, only one is kept. An ask nobody made isn't found. An unanswered
+ask stays until its chat is gone: whenever the list or an answer meets an ask whose chat `IChatFacts` no longer
+knows, that ask is dropped, and an answer to it isn't found.
+
 ## Structure
 
 ```
@@ -175,6 +236,14 @@ src/hosts/LouisAgent.Api.Budgets/
 ├── BudgetsStartup.cs             # AddLouisAgentBudgets, MapLouisAgentBudgets: the store and check, the routes mapped
 ├── BudgetHandlers.cs             # the list, a put's refusals first, a delete; the check told after a change
 ├── BudgetUse.cs                  # what was spent today and this month, from the ledger's records
+├── Asks/
+│   ├── BudgetAskHandlers.cs      # a chat's ask routes: where it stands, and going on
+│   ├── BudgetAskAdminHandlers.cs # the admin's: the waiting asks, approve, refuse; a gone chat's dropped
+│   ├── IBudgetAskStore.cs        # the seam: find, save, answer or grant once, the waiting ones, delete
+│   ├── InMemoryBudgetAskStore.cs # asks in this process's memory
+│   └── Mongo/
+│       ├── MongoBudgetAskStore.cs  # asks in MongoDB's `budget_asks` collection
+│       └── BudgetAskDocument.cs    # an ask as the collection keeps it
 ├── Check/
 │   ├── BudgetCheck.cs            # the engine's question before each request, answered from the budgets
 │   ├── BudgetTotal.cs            # which total a budget reads for a turn, and when it opens again
@@ -187,7 +256,7 @@ src/hosts/LouisAgent.Api.Budgets/
 │       ├── MongoBudgetStore.cs   # budgets in MongoDB's `budgets` collection
 │       └── BudgetDocument.cs     # a budget as the collection keeps it
 └── Messages/                     # BudgetMessage and its Holes/
-src/tests/hosts/LouisAgent.Api.Budgets.Testing/           # BudgetStoreContract: what every store keeps
+src/tests/hosts/LouisAgent.Api.Budgets.Testing/           # BudgetStoreContract, BudgetAskStoreContract: what every store keeps; KnownChats, the chats a test has
 src/tests/hosts/LouisAgent.Api.Budgets.Tests/             # the contract on memory, the document's round trip, the check
 src/tests/hosts/LouisAgent.Api.Budgets.IntegrationTests/  # the contract on a real MongoDB
 ```
@@ -206,6 +275,11 @@ src/tests/hosts/LouisAgent.Api.Budgets.IntegrationTests/  # the contract on a re
 | `BudgetTotal` | Which running total a budget reads for a turn, and when a day's or a month's opens again |
 | `WarningsGiven` | The warnings given, each threshold once per budget and total, forgotten when the month turns |
 | `BudgetsToday` | Each budget's warnings and stopped requests today, started again when the day turns |
+| `IBudgetAskStore` | Where a host keeps the chats' asks: find by chat and budget, save, answer or grant in one step, the waiting ones, delete |
+| `InMemoryBudgetAskStore`, `MongoBudgetAskStore` | The asks in memory, or in MongoDB's `budget_asks` |
+| `BudgetAskHandlers` | A chat's ask routes: where it stands at its ask budgets, and going on, granted for the owner's own chat and approved first for a visitor's |
+| `BudgetAskAdminHandlers` | The admin's ask routes: the asks waiting, with what each chat spent; approve or refuse one, once; a gone chat's ask dropped |
+| `BudgetAskDocument` | An ask as MongoDB keeps it, under its chat and budget, its answer by name |
 
 ## Tests
 
@@ -217,7 +291,10 @@ calls it. `InMemoryBudgetStoreTests` runs it on the in-memory store, each check 
 `MongoBudgetStoreTests`, in `LouisAgent.Api.Budgets.IntegrationTests`, runs it on a real MongoDB, a database of its
 own per test, dropped after it; it runs where `SESSIONS_MONGO_TEST_URL` names one, the setting the session store's
 tests read, and skips itself elsewhere. `BudgetDocumentTests` holds a document's wire names, its round trip, and a
-stored choice nobody knows failing loud. `BudgetUseTests` hands `BudgetUse` a ledger across two days, two months and
+stored choice nobody knows failing loud. The asks have the same three: `BudgetAskStoreContract` (found by chat and
+budget, the same pair changed, only the waiting listed, the oldest first, a delete), run in memory by
+`InMemoryBudgetAskStoreTests` and on MongoDB by `MongoBudgetAskStoreTests`, and `BudgetAskDocumentTests` for the
+document's id, its round trip and an unknown answer failing loud. `BudgetUseTests` hands `BudgetUse` a ledger across two days, two months and
 two visitors, with one request unpriced: the day and the month by everyone and by the visitors, the busiest visitor's
 day, the unpriced request counted apart, a ledger with nothing priced reading as unknown, never as nothing, and a day
 with no requests reading as nothing, never as unknown.
@@ -240,9 +317,25 @@ subagent's own request is counted once, through its parent's roll-up.
 
 louis-agent.dev, the framework's own site and the code-review demo take the budgets, and their admins show them on
 the budgets' page (`LouisAgent.Web.Budgets`). A chat's turn asks the check before each request, and a budget at its
-limit ends the turn with `budget_error`, and a warning that is the visitor's own reaches their chat as
-`budget_warning`, which the framework's chat draws as a notice in the answer. An eval run asks the same check for
-its agent's turns and its judge's requests, and stops at a budget, naming it.
+limit ends the turn with `budget_error`, or `budget_ask_error` when it asks to go on, and a warning that is the
+visitor's own reaches their chat as `budget_warning`, which the framework's chat draws as a notice in the answer.
+An eval run asks the same check for its agent's turns and its judge's requests, and stops at a budget, an asking one
+too, naming it. The CLI and Rider take no budgets.
+
+A waiting chat checks for the owner's answer for 15 minutes. An approval after that reaches it on its next message,
+since the check on the server knows. A waiting ask of a budget the admin has since removed still shows on the list,
+with no spending beside it, until it is answered or its chat is gone.
+
+The limits are read the way the providers' own are. OpenAI's project limits check recorded spend, and say their
+"enforcement is not instantaneous" ([OpenAI](https://developers.openai.com/api/docs/guides/spend-limits)). LiteLLM
+reserves an estimate before each request ([LiteLLM](https://docs.litellm.ai/docs/proxy/users)), which is what the
+hard limit below would add.
+
+A budget will belong to a tenant when tenants come (F43). Today a session knows its opener's tenant
+(`SessionOpener.TenantId`), but the ledger's records carry none, so the budgets are the whole instance's. With
+tenants, a budget names its tenant, its use is read from that tenant's requests once the ledger carries them, the
+check applies a tenant's budgets to that tenant's sessions only, and a tenant's admin sees and sets only theirs. The
+record and the store are shaped so that this is one field and one filter.
 
 A budget is a best-effort limit. The check reads what has been spent, and a request's cost is counted only when it
 ends, so requests in flight together, several chats under one day's or month's budget, or a turn's parallel tool

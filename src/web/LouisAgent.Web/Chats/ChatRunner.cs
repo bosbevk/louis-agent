@@ -1,6 +1,9 @@
 using System.Net;
 using LouisAgent.Api.Contracts.Budgets.Replies;
 using LouisAgent.Web.Api;
+using LouisAgent.Web.Api.Budgets;
+using LouisAgent.Web.Chats.Asks;
+using LouisAgent.Web.Chats.Words;
 using LouisAgent.Web.Storage;
 using LouisAgent.Web.Text;
 using Microsoft.AspNetCore.Components.Forms;
@@ -25,6 +28,12 @@ public sealed class ChatRunner(
     private static readonly TimeSpan RedrawEvery = TimeSpan.FromMilliseconds(50);
 
     private readonly TimeProvider _clock = clock ?? TimeProvider.System;
+    private readonly BudgetApi _budgets = new(api);
+    private readonly ChatWords _words = new(text);
+    private ChatAsks? _asks;
+
+    /// <summary>The chat's asks to go on past its budget (F7.3), each answer redrawing the page.</summary>
+    private ChatAsks Asks => _asks ??= new ChatAsks(_budgets, _clock, () => Changed?.Invoke());
 
     /// <summary>
     /// The chat the page shows; the page sets it from its route, the runner sets it when a session opens.
@@ -67,7 +76,8 @@ public sealed class ChatRunner(
 
     /// <summary>
     /// Takes up the newest talk this browser saved, when the runner holds none: after a reload the visitor carries
-    /// on where they were. A talk the server has let go is left, so they start afresh.
+    /// on where they were, and a talk that stopped at a budget that asks checks its ask again. A talk the server has
+    /// let go is left, so they start afresh.
     /// </summary>
     public async Task ResumeAsync()
     {
@@ -81,6 +91,8 @@ public sealed class ChatRunner(
 
         Chat = newest;
         Changed?.Invoke();
+        // A talk that stopped at a budget that asks checks its ask again, since its state isn't saved (FX272).
+        if (newest.Turns is [.., { AsksToGoOn: true } last]) Asks.Watch(newest.SessionId, last);
     }
 
     /// <summary>Sends the draft with its attachments, and clears both.</summary>
@@ -101,10 +113,14 @@ public sealed class ChatRunner(
     /// One turn: a session is opened for a new chat (<paramref name="title"/> names it, else its first message does),
     /// the turn is added and streamed, and the chat saved when the stream ends, however it ends.
     /// </summary>
+    /// <param name="carryOn">
+    /// Whether the turn carries the answer on past an ask budget (F7.3), with no words of the person's own.
+    /// </param>
     public async Task StartTurnAsync(string message, List<Attachment> attachments, Page? page = null,
-        string? title = null)
+        string? title = null, bool carryOn = false)
     {
         Notice = null;
+        Asks.Stop();
         if (Chat is null)
         {
             try
@@ -113,7 +129,7 @@ public sealed class ChatRunner(
                 Chat = new Chat
                 {
                     SessionId = sessionId,
-                    Title = title ?? WriteTitle(message, attachments)
+                    Title = title ?? _words.WriteTitle(message, attachments)
                 };
                 store.Chats.Insert(0, Chat);
                 SessionOpened?.Invoke(sessionId);
@@ -124,7 +140,7 @@ public sealed class ChatRunner(
                 Draft = message;
                 Attachments.AddRange(attachments);
                 Page ??= page;
-                Notice = Describe(ex);
+                Notice = _words.Describe(ex);
                 Changed?.Invoke();
                 return;
             }
@@ -148,7 +164,7 @@ public sealed class ChatRunner(
         {
             // A turn the server paced is marked so, for its caption to leave the page's own pacer off (F156).
             await foreach (var streamEvent in api.StreamMessageAsync(chat.SessionId, message, attachments, page,
-                               Windows, onServerPaced: () => turn.ServerPaced = true))
+                               Windows, onServerPaced: () => turn.ServerPaced = true, carryOn: carryOn))
             {
                 // A tool call is one new block the moment it starts; its result later changes that block, adding none.
                 int blocks = turn.Blocks.Count;
@@ -170,7 +186,7 @@ public sealed class ChatRunner(
         }
         catch (Exception ex)
         {
-            turn.Error = Describe(ex);
+            turn.Error = _words.Describe(ex);
         }
         finally
         {
@@ -180,6 +196,27 @@ public sealed class ChatRunner(
             await store.SaveAsync();
             Changed?.Invoke();
         }
+
+        // A stop at a budget that asks to go on: the chat checks where its ask stands (F7.3).
+        if (turn.AsksToGoOn) Asks.Watch(chat.SessionId, turn);
+    }
+
+    /// <summary>
+    /// Carries the answer on past an ask budget (F7.3), in two calls as Louis picked: the chat asks to go on, which
+    /// the owner's own chat is granted and a visitor's is allowed once approved, then sends a message that asks the
+    /// model to carry on, with no words of the person's own. Refused, the notice says it can't go on yet.
+    /// </summary>
+    public async Task CarryOnAsync(Turn stopped)
+    {
+        if (Chat is null || Streaming) return;
+        if (await Asks.GoOnAsync(Chat.SessionId, stopped))
+        {
+            await StartTurnAsync("", [], carryOn: true);
+            return;
+        }
+
+        Notice = text.CantGoOnYet;
+        Changed?.Invoke();
     }
 
     /// <summary>Asks the API to cancel the turn; if it refuses, the notice says why.</summary>
@@ -193,7 +230,7 @@ public sealed class ChatRunner(
         catch (Exception ex)
         {
             // The stop button can sit in a child component; the page is told to redraw so the notice shows (FX29).
-            Notice = Describe(ex);
+            Notice = _words.Describe(ex);
             Changed?.Invoke();
         }
     }
@@ -232,7 +269,7 @@ public sealed class ChatRunner(
     /// <summary>The visitor's day, by this chat's session (F7.1); none without a session or budgets.</summary>
     public Task<VisitorBudgetReply?> ReadVisitorDayAsync() =>
         Chat?.SessionId is { Length: > 0 } session
-            ? api.GetVisitorDayAsync(session)
+            ? _budgets.GetVisitorDayAsync(session)
             : Task.FromResult<VisitorBudgetReply?>(null);
 
     /// <summary>Deletes a chat here and on the server; true when it was the one shown, so the page leaves it.</summary>
@@ -260,27 +297,4 @@ public sealed class ChatRunner(
         await store.SaveApiKeyAsync(apiKey);
         Notice = null;
     }
-
-    /// <summary>
-    /// A chat's title: its first message on one line, else its first attachment's name, else the app's "New chat".
-    /// </summary>
-    public string WriteTitle(string message, List<Attachment> attachments)
-    {
-        string title = message.Length > 0
-            ? message.ReplaceLineEndings(" ")
-            : attachments.FirstOrDefault()?.Name ?? text.NewChat;
-        return title.Length > 50 ? title[..50] + "…" : title;
-    }
-
-    /// <summary>
-    /// An error as the page shows it: the app's words for the ones it knows, the message for the rest.
-    /// </summary>
-    public string Describe(Exception ex) => ex switch
-    {
-        AgentApiException { Status: HttpStatusCode.Unauthorized } => text.NeedsKey,
-        AgentApiException { Status: HttpStatusCode.Conflict } => text.StillAnswering,
-        AgentApiException api => api.Message,
-        HttpRequestException => text.ApiUnreachable,
-        _ => ex.Message,
-    };
 }

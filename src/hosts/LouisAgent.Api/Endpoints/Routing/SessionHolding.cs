@@ -6,4 +6,7 @@ namespace LouisAgent.Api.Endpoints.Routing;
 /// </summary>
 /// <param name="Held">Whether the chat is in memory or in the store.</param>
 /// <param name="AdmittedAs">The identity the door opened it as; none for a chat opened with the key.</param>
-public sealed record SessionHolding(bool Held, string? AdmittedAs);
+/// <param name="VisitorKey">
+/// The stable key of the visitor the door opened it for (FX274), so it is let in again as theirs; none when unknown.
+/// </param>
+public sealed record SessionHolding(bool Held, string? AdmittedAs, string? VisitorKey = null);

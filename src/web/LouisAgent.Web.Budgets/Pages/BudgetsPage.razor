@@ -23,6 +23,14 @@
 }
 else if (_budgets is { } budgets)
 {
+    @if (!budgets.Counted)
+    {
+        <Well Text="@NoLedger"/>
+    }
+    @if (_asks is { Count: > 0 } asks)
+    {
+        <BudgetAsks Asks="asks" Choice="Currency.Current" OnApprove="ApproveAsync" OnRefuse="RefuseAsync"/>
+    }
     <BudgetSpent Use="budgets.Use" Choice="Currency.Current"/>
     @if (_draft is { } draft)
     {

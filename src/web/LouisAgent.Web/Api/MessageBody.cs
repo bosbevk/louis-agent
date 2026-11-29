@@ -5,7 +5,8 @@ namespace LouisAgent.Web.Api;
 
 /// <summary>
 /// A message for the session to answer, with the files the user attached and, when it travels, the page they are
-/// reading (F115); without one the wire is as it was, the page key left out.
+/// reading (F115); without one the wire is as it was, the page key left out. A message that carries the answer on
+/// past a budget the chat may now go past says so (F7.3), and is left out otherwise.
 /// </summary>
 /// <remarks>
 /// Data Transfer Object (Fowler, PoEAA): a named body in the browser app, written with the web's default options,
@@ -18,4 +19,6 @@ public sealed record MessageBody(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     Page? Page = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    IReadOnlyList<WindowPage>? Windows = null);
+    IReadOnlyList<WindowPage>? Windows = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    bool CarryOn = false);
