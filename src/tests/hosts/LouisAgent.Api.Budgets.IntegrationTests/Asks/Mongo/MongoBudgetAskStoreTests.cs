@@ -56,4 +56,9 @@ public class MongoBudgetAskStoreTests
     /// <summary>A delete forgets the ask.</summary>
     [Test]
     public Task ADelete_ForgetsTheAsk() => BudgetAskStoreContract.ADelete_ForgetsTheAsk(Store());
+
+    /// <summary>A host that registered the sessions' database keeps the chats' asks in it, in MongoDB.</summary>
+    [Test]
+    public void WithTheSessionsDatabase_TheAsksAreKeptInMongo() =>
+        Assert.That(BudgetsStartup.AskStoreFor(_client.GetDatabase(_database)), Is.TypeOf<MongoBudgetAskStore>());
 }

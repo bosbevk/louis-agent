@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
+using LouisAgent.Api.Budgets.Asks;
 using LouisAgent.Api.Budgets.Check;
 using LouisAgent.Api.Budgets.Store;
 using LouisAgent.Api.Config;
@@ -230,6 +231,11 @@ public class BudgetRoutesTests
         using var app = ApiTestHost.Build(adminKey: AdminKey,
             services: (builder, host) => builder.AddLouisAgentBudgets(host));
 
-        Assert.That(app.Services.GetRequiredService<IBudgetStore>(), Is.TypeOf<InMemoryBudgetStore>());
+        Assert.Multiple(() =>
+        {
+            Assert.That(app.Services.GetRequiredService<IBudgetStore>(), Is.TypeOf<InMemoryBudgetStore>());
+            Assert.That(app.Services.GetRequiredService<IBudgetAskStore>(), Is.TypeOf<InMemoryBudgetAskStore>(),
+                "the chats' asks too (F7.3)");
+        });
     }
 }

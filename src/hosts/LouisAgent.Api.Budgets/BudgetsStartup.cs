@@ -1,3 +1,5 @@
+using LouisAgent.Api.Budgets.Asks;
+using LouisAgent.Api.Budgets.Asks.Mongo;
 using LouisAgent.Api.Budgets.Check;
 using LouisAgent.Api.Budgets.Store;
 using LouisAgent.Api.Budgets.Store.Mongo;
@@ -23,14 +25,16 @@ namespace LouisAgent.Api.Budgets;
 public static class BudgetsStartup
 {
     /// <summary>
-    /// The budgets' services: the store, MongoDB when the API registered a database; the check every turn asks before
-    /// each model request, over the host's running total; and the routes' handlers.
+    /// The budgets' services: the budgets' store and the chats' asks' store, MongoDB when the API registered a
+    /// database; the check every turn asks before each model request, over the host's running total and the asks; and
+    /// the routes' handlers.
     /// </summary>
     public static WebApplicationBuilder AddLouisAgentBudgets(this WebApplicationBuilder builder, AgentHostContext host)
     {
         builder.Services.AddSingleton(provider => StoreFor(provider.GetService<IMongoDatabase>()));
-        builder.Services.AddSingleton(provider =>
-            new BudgetCheck(provider.GetRequiredService<IBudgetStore>(), host.Spending, TimeProvider.System));
+        builder.Services.AddSingleton(provider => AskStoreFor(provider.GetService<IMongoDatabase>()));
+        builder.Services.AddSingleton(provider => new BudgetCheck(provider.GetRequiredService<IBudgetStore>(),
+            host.Spending, TimeProvider.System, provider.GetRequiredService<IBudgetAskStore>()));
         // The engine asks the same check, through its own seam, so a turn obeys what the admin just saved.
         builder.Services.AddSingleton<IBudgetCheck>(provider => provider.GetRequiredService<BudgetCheck>());
         // The ledger is read where the host writes it; a host that keeps none reads an empty month.
@@ -40,6 +44,13 @@ public static class BudgetsStartup
             TimeProvider.System));
         return builder;
     }
+
+    /// <summary>
+    /// The chats' asks' store for the database the API registered (F7.3): MongoDB's <c>budget_asks</c> when there is
+    /// one, memory otherwise, as the budgets'.
+    /// </summary>
+    internal static IBudgetAskStore AskStoreFor(IMongoDatabase? database) =>
+        database is null ? new InMemoryBudgetAskStore() : new MongoBudgetAskStore(database);
 
     /// <summary>The store for the database the API registered: MongoDB when there is one, memory otherwise.</summary>
     internal static IBudgetStore StoreFor(IMongoDatabase? database) =>

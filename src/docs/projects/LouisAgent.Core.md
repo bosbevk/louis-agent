@@ -194,7 +194,8 @@ the tool loop, just before the usage recorder, and on the summaries' and the too
 every summary is asked. It finds the question on the turn's `UsageScope`: a host that has budgets puts an
 `IBudgetCheck` there when it opens the turn, and a scope opened inside it, a summary's or a subagent's, keeps it. The
 check's answer is a `BudgetVerdict`. When it names a budget at its limit, nothing is sent and the turn ends with a
-`BudgetReachedException` carrying that budget, what was spent and when it opens again; a refused request never
+`BudgetReachedException` carrying that budget, what was spent, when it opens again and whether the budget asks to
+go on rather than only stopping (`BudgetReached.Asks`); a refused request never
 reached the model, so the ledger has no line for it. When it carries warnings, the request goes and the warnings
 wait on the scope, passed up to the turn's, until the host takes them to send. A turn with no check, as in the CLI or
 Rider, is never stopped. The engine never knows whose budgets they are: that is the host's.

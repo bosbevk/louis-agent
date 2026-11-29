@@ -182,7 +182,15 @@ record, because the owner's list gathers asks from every chat and the session st
 store finds an ask by its chat and budget, keeps one by that pair (a second save takes the first one's place),
 lists only the waiting ones, the oldest first, and forgets one once its chat is gone. In MongoDB the pair is the
 document's id, `{session}/{budget}`, and the answer is kept by its wire name; an answer nobody knows fails loud with
-the ask's id and the word.
+the ask's id and the word. `AddLouisAgentBudgets` picks the store as it picks the budgets' (`AskStoreFor`) and hands
+it to the check.
+
+The check reads a chat's ask for each ask budget that covers it. The budget's limit for that chat is its limit times
+one plus the chat's grants, so a $0.10 budget with one grant stops that chat at $0.20, and every other chat still at
+$0.10. At that limit the stop says it can be asked (`BudgetReached.Asks`). A visitor's chat, one the open door let in,
+then keeps a waiting ask for the owner: a first ask, or again after an approval's grant is used up, its grants kept;
+an ask already waiting, or refused, is left as it is, so the owner is asked once. The owner's own chat keeps
+nothing, since it goes on at its own word. A stop budget's stop never asks.
 
 ## Structure
 

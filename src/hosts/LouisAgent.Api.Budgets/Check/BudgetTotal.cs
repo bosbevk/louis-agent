@@ -46,11 +46,14 @@ internal static class BudgetTotal
         _ => null
     };
 
+    /// <summary>Whether the turn is a visitor's, in a session the open door let in, not the owner's own.</summary>
+    public static bool IsAVisitors(UsageScope scope) => scope.Tags.Service == OpenDoor.LedgerService;
+
     /// <summary>Whether the budget's "for" takes in this turn's session.</summary>
     private static bool Covers(BudgetFor who, UsageScope scope) => who switch
     {
         BudgetFor.Everyone => true,
-        BudgetFor.Visitors => scope.Tags.Service == OpenDoor.LedgerService,
+        BudgetFor.Visitors => IsAVisitors(scope),
         BudgetFor.EachVisitor => scope.Tags.Visitor is not null,
         _ => throw new ArgumentOutOfRangeException(nameof(who), who, null)
     };
