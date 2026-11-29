@@ -101,7 +101,9 @@ the unit tests, then the integration tests. A push to a branch with no pull requ
   `dotnet test src/tests/engine/LouisAgent.Core.Tests --filter "FullyQualifiedName~Docs"`. One that changes
   anything else waits until CI is green on its last push, about twenty minutes, on "finish unattended" too. Docs
   are the `.md` files and the pictures in a `diagrams/` folder. A file under `prompts/` is not a doc, since the
-  model reads it. `git diff --name-only origin/main...HEAD` shows which kind a branch is.
+  model reads it. `git diff --name-only origin/main...HEAD` shows which kind a branch is. A line in
+  `louis-agent-solution.sln` that only lists docs, such as a skill's files, counts as docs for who reviews it,
+  and the merge still waits for green checks, since CI builds that file (Louis's pick, 2026-11-29).
 - **The deploy follows the merge at once.** Wait for it to land. Where the change is one a visitor sees, look at
   the live page with `/check-a-page`.
 - **Then the next branch starts**, from `origin/main` after a fetch.
