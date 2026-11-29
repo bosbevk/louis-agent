@@ -22,8 +22,10 @@ public static class HowItWorks
         new(["the tool loop"],
             "Runs the tools the model asks for, up to 10 rounds a message. Every call passes the guards first."),
         new(["the tools kept"],
-            "On the last round, sends the same tool list with tool use switched off. The model answers in text, " +
-            "and the request still matches the ones before it."),
+            """
+            On the last round, sends the same tool list with tool use switched off.
+            The model answers in text, and the request still matches the ones before it.
+            """),
         new(["the budgets"],
             "Asks the site's budgets before each round is sent, so a request at a limit is never sent at all."),
         new(["the usage"], "Writes every request to the ledger, each round as a record of its own."),
@@ -48,7 +50,8 @@ public static class HowItWorks
     [
         new(["LouisAgent.Identities.Coding"], "The coding agent, in Rider and the terminal."),
         new(["LouisAgent.Identities.Triage"], "A team that triages a service's errors."),
-        new(["LouisAgent.Identities.Guide"], "The guide on louis-agent.dev, who answers visitors and shows them round."),
+        new(["LouisAgent.Identities.Guide"],
+            "The guide on louis-agent.dev, who answers visitors and shows them round."),
         new(["LouisAgent.Identities.Framework"],
             "The framework's Orbi, who answers developers on this site from the docs."),
         new(["LouisAgent.Identities.Showroom"], "The agents of the showroom's three made-up businesses.")
@@ -73,11 +76,15 @@ public static class HowItWorks
     public static readonly IReadOnlyList<Term> Rules =
     [
         new(["arguments as data"],
-            "A tool gets its arguments as data, never pasted into a shell command, so model text can't become " +
-            "a new command."),
+            """
+            A tool gets its arguments as data, never pasted into a shell command,
+            so model text can't become a new command.
+            """),
         new(["guard the context"],
-            "A tool result over 50,000 characters is summarised, a cut-off call is never run, " +
-            "and a failure says why it failed."),
+            """
+            A tool result over 50,000 characters is summarised, a cut-off call is never run,
+            and a failure says why it failed.
+            """),
         new(["history is append-only"],
             "Nothing edits the system prompt, the tools or an earlier message. A finished turn is kept whole."),
         new(["measure every request"],

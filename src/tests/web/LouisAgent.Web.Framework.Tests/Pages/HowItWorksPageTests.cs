@@ -35,7 +35,9 @@ public class HowItWorksPageTests
             .Where(name => name.StartsWith(ProjectNames.IdentityPrefix, StringComparison.Ordinal))
     ];
 
-    /// <summary>It answers with its heading, then its five sections, each an address of its own, and the turn drawn.</summary>
+    /// <summary>
+    /// It answers with its heading, then its five sections, each an address of its own, and the turn drawn.
+    /// </summary>
     [Test]
     public void ThePage_HasItsHeading_ItsSections_AndTheTurnDrawn()
     {
