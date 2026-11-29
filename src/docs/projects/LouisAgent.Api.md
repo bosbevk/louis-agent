@@ -323,7 +323,10 @@ mapped by `Sessions/Streaming/StreamErrorKinds`. So a client can tell a replay m
 budget from the agent's own failure. An account limit's words are ours: the agent can't answer until the time it
 lifts, or until its owner raises it. The provider's own sentence, which names its workspace and its limits, stays in
 the log. A budget's words say the same of the site's own limit: a day's or a month's budget can't answer until it
-opens again, at the date and hour given in UTC, and a chat's budget can't answer any more in that chat.
+opens again, at the date and hour given in UTC, and a chat's budget can't answer any more in that chat. A budget
+whose action is ask stops with its own kind, `budget_ask_error` (F7.3), and its words depend on whose chat it is,
+which `TurnStream` hands over: in a visitor's chat, that the site's owner was asked for more and the chat can go on
+once they agree; in the owner's own chat, that they can go on to give it one more of its limit.
 
 The budgets are asked before each of the turn's model requests. When a site takes them (`LouisAgent.Api.Budgets`),
 the message route finds their `IBudgetCheck` among the app's services and `TurnStream` puts it on the turn's
