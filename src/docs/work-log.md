@@ -12,7 +12,7 @@
 
 | Kind | Done | Open in the TODO |
 |---|---|---|
-| Features (`F`) | 175 | 79 |
+| Features (`F`) | 176 | 79 |
 | Fixes (`FX`) | 260 | 4 |
 | Cleanups (`CL`) | 49 | 25 |
 
@@ -29,7 +29,7 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | F183 | A hard budget limit: each request reserves its estimated cost before it is sent | Later, after F7 |
 | F184 | Budgets across copies of a site: one running total every copy reads | Later, before a site scales out |
 | F7 | Cost you can see and stop: budgets set on an admin page; F7.1 the page done, F7.2 warn and stop done, F7.3 ask | Now, F7.3 next |
-| F185 | After hours, a new landing page and a look of its own: a small-town street at night with one lit window where the guide answers, and a theme to match; five children, the theme first | Now |
+| F185 | After hours, a new landing page and a look of its own: a small-town street at night with one lit window where the guide answers, and a theme to match; five children, F185.1 the theme done | Now, F185.2 to F185.5 still to come |
 | F140 | A host names its parts with one builder: `AddLouisAgent(catalog, agent => …)` and `UseLouisAgent()`, the middleware in its safe order; a child makes an agent one package added with one Add method; its own plan | Now, after F7 |
 | F41 | Drafts and approvals | Now, after F140 |
 | F42 | Safety and audit | Now, after F41 |
@@ -131,10 +131,11 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | CL71 | The ACP server on Microsoft's StreamJsonRpc, our read loop and writer gone; after FX4, plan first | Cleanups |
 | CL72 | The CLI's console drawn with Spectre.Console; after FX4, plan first | Cleanups |
 
-## Features (175 done)
+## Features (176 done)
 
 | Id | When | What |
 |---|---|---|
+| F185.1 | 2026-11-29 | After hours, the theme: the framework's third theme, night and dusk, offered third on louis-agent.dev's look switch; a lit-window card that sets its own words and grounds, a sky behind the page, buttons that hang as signs from two strings, three new framework names (`--web-press-radius`, `--web-press-hang` and a card's words and grounds) with glass, flat and retro unchanged, and every word held to 4.5 to 1 by a test that works out the contrast |
 | F7.2 | 2026-11-29 | A budget warns and stops: checked before every model request against a running total kept beside the ledger, a subagent's spending counted once; a warning in the visitor's chat (`budget_warning`), a stop that sends nothing (`budget_error`), an eval run and its judge stopped, each budget's day on the admin page |
 | F7.1 | 2026-11-28 | The budgets page: budgets for everyone, the visitors and each visitor set on each site's admin page, kept with the chats, the day's and the month's spending beside them; a visitor's requests tagged on the ledger by an HMAC of their address, and their own day at the foot of the guide's talk; every page and view drawn with the framework's controls, the showroom's mock kit rebuilt from them (ADR 0125 amended) |
 | F8 | 2026-11-27 | Reliability: a model busy before it said anything is asked again, never after words, up to `LLM_MAX_RETRIES` (an overload inside a stream, which the SDK doesn't retry); an account limit is its own failure (`IModelFailures`, `AccountLimitException`), said to the chat as `account_limit_error` with when it lifts, and stopping an eval run; the fallback model moved out as F180 |

@@ -562,7 +562,7 @@ for itself.
 a sequence, a class chart, a nested or a composite picture, from a `DiagramSource`, by the engine's own renderer, the
 same SVG the docs' pictures are, with a caption under it when the page gives one. It goes into the page inline, its
 styles kept to it, so it wears the page's theme and style, flat or glass, light or dark, by the engine's palette for
-each ([LouisAgent.Diagrams](LouisAgent.Diagrams.md)). It is as wide as the column it stands in. A kind a page needs
+each ([LouisAgent.Diagrams](LouisAgent.Diagrams.md)). The engine keeps a palette for glass and flat only. It is as wide as the column it stands in. A kind a page needs
 that the engine lacks is added to the engine, never drawn in the figure.
 
 A picture drawn for a wide screen and shrunk into a phone's column would have words a quarter of their size, so the
@@ -922,8 +922,8 @@ framework holds only what the two sides agree on, and names no theme of its own.
 which goes into the page and into the selector of its stylesheet's blocks, and the name a person reads on a switch.
 The id is checked when the theme is made, lower-case letters, digits and hyphens only, so nothing in it can break
 out of the attribute or the selector. An area brings a theme in its `Theme` slot, as part 1 says. The themes
-themselves, glass and flat, live above this library in [LouisAgent.Web.Themes](LouisAgent.Web.Themes.md), and
-the starter is the site that offers them today.
+themselves, glass, flat and After hours, live above this library in [LouisAgent.Web.Themes](LouisAgent.Web.Themes.md),
+and a site offers the ones it names among its areas.
 
 The page says which look is on with two attributes on its `<html>`, `data-theme` and `data-style`. A theme's
 stylesheet writes one block of values for each style, under a selector such as
@@ -952,7 +952,7 @@ window or the agent's panel; and a pill (999), round at its ends, such as a doc 
 field's box has a corner of its own, `--web-field-radius`, the small corner a box always had until a theme says
 otherwise: a theme that draws a field as a pill sets the pill, so the ring round a field in use follows its
 drawing, and a box of several lines keeps the small corner whatever the theme. A button's corner is `--web-press-radius`, the
-pill a button always was until a theme says otherwise, and glass and flat set the pill. The space just
+pill a button always was until a theme says otherwise, and glass, flat and retro set the pill. The space just
 above a button is drawn from `--web-press-hang`, a background that is `none` until a theme says otherwise. A theme
 may hang two thin lines there, written in the sheet in the current colour. That colour is the fill's on a filled
 button and the words' own on an outlined one. Glass, flat and retro set `none`.
@@ -973,8 +973,12 @@ card those grounds would stay the page's dark ones under the card's dark words. 
 each ground such a piece reads: `--web-pane-page-fill`, `--web-pane-panel-fill`, `--web-pane-menu-fill` and
 `--web-pane-inset-fill`. The same tool sets the page's `--bs-body-bg`, `--bs-secondary-bg`, `--bs-tertiary-bg` and
 `--web-inset-fill` again from them inside the card, and draws no ground itself, since the card's fill is the pane's.
-A float does both, its words and its grounds, only while it wears a card's fill. Each of the fifteen names is the
-page's own until a theme says otherwise. Glass, flat and retro set the page's own through one mixin of values in the
+A float does both, its words and its grounds, only while it wears a card's fill.
+
+A plain tag has a name for its words too. Its chip is drawn on the menu's ground, which a lit card makes light, so
+the tag can't simply keep the colour of what holds it. It writes in `--web-tag-ink`, which is `currentColor` until a
+theme says otherwise, and a card sets that name again from `--web-pane-tag-ink`, as it does its other words. Each of
+the sixteen card names is the page's own until a theme says otherwise. Glass, flat and retro set the page's own through one mixin of values in the
 themes project, `page-own`, so no card in them changes.
 
 A step's number has its six names, the main button at rest drawn as a circle until a theme says otherwise. The line
@@ -1280,7 +1284,7 @@ one, and ask the agent from the last row.
 A look's contract has `SiteThemeTests` and `SiteStyleTests` in `Components/Areas/Themes/`, `ThemeSheetTests`,
 `SurfaceNamesTests` and `ThePagesGroundTests` (nothing laid over a page) in `Rules/Styles/Themes/`,
 `DepthIsTheThemesTests` in `Rules/Styles/Surfaces/Depth/` (every shadow and blur of the windows and a talk read from
-a theme's name, and the working line's light), and `FirstPaintLookTests` and `SitesSayTheirLookTests` in
+a theme's name, and the working line's light), `APressesCornerIsTheThemesTests` and `APressHangsFromTheThemeTests` in `Rules/Styles/Surfaces/Presses/` (a button reads the theme's corner and its hang, and each theme sets both), `ACardSetsItsOwnTextTests`, `ACardSetsItsOwnGroundsTests` and `APieceOnItsOwnGroundHasWordsTests` in `Rules/Styles/Surfaces/Panes/` (a card sets its words and grounds again from the theme's names, and a piece that draws a ground of its own writes in the body's words), and `FirstPaintLookTests` and `SitesSayTheirLookTests` in
 `Rules/Sites/`. The first-paint test reads the script, taking its words from `SiteLook`, so the script and the C#
 can't drift apart. `TypeAndEdgesTests`, in `Rules/Styles/TypeAndEdges/`, holds a docs page's type and edges as the
 sheets write them: the three heading sizes and the part's title in the base rule, each corner reading its name and

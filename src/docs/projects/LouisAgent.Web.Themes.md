@@ -23,7 +23,7 @@ The rest of this doc says how a site names a theme, what a theme is, and then th
 page behind to the mark. It goes on to the drawings a theme hands over as values, and how the tests hold every theme
 to the framework's names. It ends with the files, to look things up, and the tests.
 
-*Decided in:* F151.2, [ADR 0124](../adr/0124-a-sites-look-is-a-theme-and-a-style.md).
+*Decided in:* F151.2, F185.1, [ADR 0124](../adr/0124-a-sites-look-is-a-theme-and-a-style.md).
 
 ## How it works
 
@@ -102,16 +102,17 @@ the right. At dusk it is `after-hours/light/sky.svg`, the page's pale lilac runn
 foot, with a white moon and a soft white glow in the same place. Both are SVGs written by hand, a few kilobytes each,
 and each says in a comment how it is drawn, the stars' pattern too, so it can be drawn again.
 
-Words stand on the sky wherever the page shows through, and the sky stays still, so a word may stand on any part of
-it. `AfterHoursInksTests` reads each sky's colours from its file and holds every word the page writes, and the
+Words stand on the sky wherever the page shows through, and the sky does not scroll with them, so a word may stand
+on any part of it. `AfterHoursInksTests` reads each sky's colours from its file and holds every word the page writes, and the
 purple of a topic line, to 4.5 to 1 on all of them, from the top to the foot. At night they pass on the deepest
 violet at the foot. At dusk the foot is a real lilac, so the dusk sheet's purple is the brand's deep violet,
 `#3a22c4`, and its error words a deep red, `#9a2f29`, and the faint words are the closest to the line there, at
 4.82. The moon and its glow are lighter than the page, so words read on them better still. The moon is the one
-bright thing in the sky. It stands high on the right, below where a site's header lies and outside the column where
-a page's words run on a wide screen. The page lays the picture a little larger than the screen and lets it drift,
-so the moon is drawn in from the picture's edge. Stretched to cover, the picture shows only its middle on a
-phone, so there the moon is out of sight and only the stars show.
+bright thing in the sky. It stands high on the right, at 1700 across a picture 1920 wide, drawn in from the picture's
+edge. The layer that holds the picture fills the screen and holds still while the page scrolls. On a site that lets
+the page's lights drift, as louis-agent.dev does, the layer is laid a little larger than the screen and moves slowly,
+so the picture's edges stay out of sight. Stretched to cover, the picture shows only its middle on a phone, so there
+the moon is out of sight and only the stars show.
 
 Glass bends what is behind a pane as real glass does, in the pane under the pointer and in the one picked or
 shown. Its glass is 52 pixels thick at the edge and its middle stands 70 higher, the cards of the design page.
@@ -164,12 +165,12 @@ small corner, since flat's only ball is its mark. Glass draws it as its main but
 press's fill, as a circle with the number in the sans face: a purple glass circle. Code review's retro does the same
 as glass, so its steps look as they always did.
 
-Every theme sets four corners beside a card's, by what wears them, and today all three themes give them the same
+Every theme sets four corners beside a card's, by what wears them, and glass, flat and retro give them the same
 values: small 6, such as a menu's row, a code word or flat's step number; a block 10, such as a listing of code or a
 card of the page turn; a window 18, such as the search window or the agent's panel; and a pill 999, round at its
 ends, such as a doc link. A card's own corner is where the themes differ: 22 in glass and flat, 4 in retro. After
 hours squares everything off: a card and a window 6, a block and a field 4, a small corner 6 and a pill 999, and a
-button takes the small corner where glass and flat keep the pill.
+button takes the small corner, through `--web-press-radius`, where glass, flat and retro keep the pill.
 
 Glass in the light keeps the brand's deep violet, `#3a22c4`, as its purple, where flat in the light keeps the
 middle one, `#6b4dff`. Glass's light page is itself a violet wash, and the middle violet on it read at less than
@@ -315,10 +316,19 @@ There's nothing to set. A site references the project and names the themes it of
 
 ## Extending it
 
-A new theme is a new folder: a class like `GlassTheme`, with its own id, name and area. The project holds values
-only. A change to how a component looks is made in the component, reading the framework's names, never here. A
-name a theme should set is added in the framework first, in its settings, and then given a value in every theme,
-for each style.
+A new theme is a new folder: a class like `GlassTheme`, with its own id, name and area, and a sheet of values for
+each style. The project holds values only. A change to how a component looks is made in the component, reading the
+framework's names, never here. A name a theme should set is added in the framework first, in its settings, and then
+given a value in every theme, for each style.
+
+What a theme has to set today is listed in `SurfaceNamesTests`, and the steps to add one, with what to copy for a
+button's corner and hang, a card's words and grounds, the page's picture and the contrast test, are in
+[Add a theme](../../../demos/louis-agent/docs/guides/change-the-web-app.md#add-a-theme). A theme whose card sits on
+the page as a panel does, as glass, flat and retro do, includes the shared `page-own()` mixin of
+`Styles/_theme-card.scss` for the card's words and grounds. A theme with a lit card, as After hours has, writes the
+sixteen names itself. The sixteenth is `--web-pane-tag-ink`, the words of a plain tag inside a card. A plain tag
+writes in `--web-tag-ink`, which every theme here sets to `currentColor`, the words of what holds the tag. After
+hours gives the card's own name a soft dark violet, `#3d3670`, at night, since the tag's chip is light there.
 
 *Decided in:* [ADR 0124](../adr/0124-a-sites-look-is-a-theme-and-a-style.md).
 
@@ -345,6 +355,10 @@ themselves, and a picture on a flat page drawing flat's own line.
 ## Limits
 
 The gauge and the dial have no drawing here: they show a number, which a drawing held as a value can't be given.
+
+After hours has limits of its own, kept as facts about today in the TODO's
+[known limitations](../../../TODO.md#known-limitations): a diagram drawn into a page keeps its own palette, a few
+pieces no theme reaches, and a phone shows no moon.
 
 ## Related docs
 

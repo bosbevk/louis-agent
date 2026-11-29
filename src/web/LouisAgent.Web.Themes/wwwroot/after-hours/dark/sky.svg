@@ -1,8 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
 <!-- After hours at night (F185.1): the sky behind every page, stars and a crescent moon, from the approved mockup.
      The sky runs from the page's own colour at the top to a deeper violet at the foot, and every word on the page
-     still reads on its foot. The moon stands high on the right, below where a site's header lies and away from where words run: the page lays
-     the picture a little larger than the screen, so its edges are out of sight. The stars are the
+     still reads on its foot. The moon stands high on the right, below where a site's header lies and away from
+     where words run. A site that lets the page's lights drift lays the picture a little larger than the screen,
+     so its edges are out of sight. The stars are the
      mockup's, i from 0 to 69: cx = i * 577 mod 1920, cy = i * 311 mod 600, r = 0.6 + (i mod 4) * 0.35,
      opacity = 0.25 + (i mod 5) * 0.12. Raise the version in the sheet's address when this file changes. -->
 <defs>

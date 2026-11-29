@@ -185,4 +185,4 @@ theme's.
 simple steps and Opus the hard ones. F185.1 names which.
 
 ---
-[Docs index](../README.md) · Related: [Plans](README.md) · [F185.1, the first child](F185.1-the-theme.md)
+[Docs index](../README.md) · Related: [Plans](README.md)
