@@ -26,12 +26,16 @@
 @mixin film-choice() { border: 1px solid color-mix(in srgb, var(--web-on-primary) 18%, transparent); color: var(--web-on-primary); }
 @mixin film-choice-lit() { background: var(--bs-primary); box-shadow: 0 0 30px var(--bs-primary); }
 
-/* What the agent called, as a pill: its name in the code face after a lit dot. */
-@mixin call() {
+/* What the agent called, as a pill: its name in the code face after a lit dot, in the strongest words of what holds
+   it, such as a card. */
+@mixin call($ink: var(--bs-emphasis-color)) {
     border: 1px solid color-mix(in srgb, var(--bs-primary) 40%, transparent);
     background: color-mix(in srgb, var(--bs-primary) 10%, transparent);
-    color: var(--bs-emphasis-color);
+    color: $ink;
 }
+
+/* The same pill standing on a film, which is dark in every style, so it writes in the film's marks. */
+@mixin call-on-film() { @include call(var(--web-on-primary)); }
 @mixin call-dot() { border-radius: 50%; background: var(--bs-primary); box-shadow: 0 0 10px var(--bs-primary); }
 
 /* The rail cards stand under, with a beam of the theme's colour running along it. */

@@ -25,6 +25,16 @@
         ]
       },
       {
+        "id": "afterhours",
+        "name": "AfterHoursTheme",
+        "kind": "static, AfterHours/",
+        "members": [
+          "+AreaName = \"theme-after-hours\"",
+          "+Theme SiteTheme",
+          "+AfterHours(this SiteAreasBuilder) SiteAreasBuilder"
+        ]
+      },
+      {
         "id": "builder",
         "name": "SiteAreasBuilder",
         "kind": "class, the framework's web",
@@ -62,8 +72,10 @@
     "relations": [
       { "from": "glass", "to": "builder", "kind": "uses", "word": "adds its area" },
       { "from": "flat", "to": "builder", "kind": "uses", "word": "adds its area" },
+      { "from": "afterhours", "to": "builder", "kind": "uses", "word": "adds its area" },
       { "from": "glass", "to": "theme", "kind": "holds", "word": "its theme" },
       { "from": "flat", "to": "theme", "kind": "holds", "word": "its theme" },
+      { "from": "afterhours", "to": "theme", "kind": "holds", "word": "its theme" },
       { "from": "builder", "to": "area", "kind": "holds", "word": "collects" },
       { "from": "area", "to": "theme", "kind": "holds", "word": "carries" },
       { "from": "areas", "to": "area", "kind": "uses", "word": "lists the themes of" }

@@ -12,13 +12,13 @@
 
 | Kind | Done | Open in the TODO |
 |---|---|---|
-| Features (`F`) | 178 | 79 |
+| Features (`F`) | 179 | 80 |
 | Fixes (`FX`) | 266 | 4 |
 | Cleanups (`CL`) | 50 | 27 |
 
 A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per item.
 
-## Open (110 in the TODO)
+## Open (111 in the TODO)
 
 | Id | What | Phase |
 |---|---|---|
@@ -28,6 +28,7 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | F181 | A usage unit of the site's own, its name and rate, the margin in it | Later, after F7 |
 | F183 | A hard budget limit: each request reserves its estimated cost before it is sent | Later, after F7 |
 | F184 | Budgets across copies of a site: one running total every copy reads | Later, before a site scales out |
+| F185 | After hours, a new landing page and a look of its own: a small-town street at night with one lit window where the guide answers, and a theme to match; five children, F185.1 the theme done | Now, F185.2 to F185.5 still to come |
 | F6 | Cost estimates before a run | Later, after F7 |
 | F11 | The usage tab and the ledger checked against the bill | Later, after F7 |
 | F140 | A host names its parts with one builder: `AddLouisAgent(catalog, agent => …)` and `UseLouisAgent()`, the middleware in its safe order; a child makes an agent one package added with one Add method; its own plan | Now, after F7 |
@@ -133,11 +134,12 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | CL75 | Record the turn film again, with the budgets' layer | Cleanups |
 | CL76 | Split `FrameworkFeatures` by area before 200 lines | Cleanups |
 
-## Features (178 done)
+## Features (179 done)
 
 | Id | When | What |
 |---|---|---|
 | F140.1 | 2026-11-29 | The builder, and every console host on it: `AddLouisAgent` on .NET's host builder, bare parts and Add for the catalogue held by a rule test, a pack by instance or type with no new(), the stdout gate, and the CLI, ACP and MCP programs on it |
+| F185.1 | 2026-11-29 | After hours, the theme: the framework's third theme, night and dusk, offered third on louis-agent.dev's look switch; a lit-window card that sets its own words and grounds, a sky behind the page, buttons that hang as signs from two strings, three new framework names (`--web-press-radius`, `--web-press-hang` and a card's words and grounds) with glass, flat and retro unchanged, and every word held to 4.5 to 1 by a test that works out the contrast |
 | F7 | 2026-11-29 | Cost you can see and stop, closed: its three children built (F7.1 the budgets page, F7.2 a budget warns and stops, F7.3 ask to continue); budgets for everyone, the visitors and each visitor, per chat, task, run, day or month, set on each site's admin page, checked before every model request, best effort on one copy of a site (F183, F184 later) |
 | F7.3 | 2026-11-29 | Ask to continue: a chat at an ask budget stops with `budget_ask_error`; the owner's own chat goes on at a tap, one more of the limit each time, and a visitor's waits, checking every 15 seconds for up to 15 minutes, while the owner approves or refuses on the budgets page, whose home card counts the asks; going on is a permission, then a message that carries the answer on; asks kept in MongoDB beside the budgets; an eval run stops at one |
 | F7.2 | 2026-11-29 | A budget warns and stops: checked before every model request against a running total kept beside the ledger, a subagent's spending counted once; a warning in the visitor's chat (`budget_warning`), a stop that sends nothing (`budget_error`), an eval run and its judge stopped, each budget's day on the admin page |

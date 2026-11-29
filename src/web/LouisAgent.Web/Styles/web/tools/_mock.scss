@@ -18,8 +18,10 @@
 }
 
 /* The website wears its brand: the names the surface tool reads, set to the business's colours, for a card, a bar
-   and the main button, with no drawing of a theme's laid on them. */
+   and the main button, with no drawing of a theme's laid on them. A word placed straight in a card writes in the
+   website's own ink: a card's own colour beats a colour the website only hands down, so the card's name is set. */
 @mixin wears() {
+    --web-pane-words: currentColor;
     --web-pane-fill: #{shade(90%)};
     --web-pane-edge: 0 solid transparent;
     --web-pane-radius: .8em;

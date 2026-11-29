@@ -26,6 +26,17 @@ public class ContrastTests
     public void AColourInPercentages_ReadsAsItsHexForm() =>
         Assert.That(Contrast.Between("rgb(100%, 100%, 100%)", "rgb(0%, 0%, 0%)"), Is.EqualTo(21).Within(0.001));
 
+    /// <summary>
+    /// A see-through colour laid over a ground, such as a menu's picked row tinted with the brand's colour, is the mix
+    /// of the two by its strength: none of it leaves the ground, all of it the colour, half of white on black the
+    /// grey between.
+    /// </summary>
+    [TestCase(0.0, "#000000")]
+    [TestCase(1.0, "#ffffff")]
+    [TestCase(0.5, "#808080")]
+    public void AColourLaidOverAGround_IsTheirMixByItsStrength(double strength, string mixed) =>
+        Assert.That(Contrast.Blend("#ffffff", strength, "#000000"), Is.EqualTo(mixed));
+
     /// <summary>Which colour is the words and which the ground makes no difference.</summary>
     [Test]
     public void TheOrder_MakesNoDifference() =>

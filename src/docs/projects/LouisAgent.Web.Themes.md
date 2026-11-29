@@ -5,29 +5,32 @@
 > code-review app (glass and flat, beside its own retro) and LouisAgent.Starter, and so what `dotnet new louis-site`
 > makes
 
-![The themes: one project a site names its looks from, glass and flat, each a folder holding its theme's id and name, and nothing else](diagrams/LouisAgent.Web.Themes.svg)
+![The themes: one project a site names its looks from, glass, flat and After hours, each a folder holding its theme's id and name, and nothing else](diagrams/LouisAgent.Web.Themes.svg)
 
 ## Purpose
 
-A site on the framework can wear a theme, a look a visitor picks. This project holds the themes: glass and flat,
-each in a folder of its own. A theme is only values, so nothing here holds a component or a rule for one. Each
+A site on the framework can wear a theme, a look a visitor picks. This project holds the themes: glass, flat and
+After hours, each in a folder of its own. After hours has both its sheets, night and dusk, and louis-agent.dev offers it, third after glass and flat.
+A theme is only values, so nothing here holds a component or a rule for one. Each
 theme tells a site it is there, and holds the values it sets.
 
-A site offers a theme by naming it among its areas, `.Glass()` or `.Flat()`, the way it names its admin or its
-showroom. The first theme a site names is its default.
+A site offers a theme by naming it among its areas, `.Glass()`, `.Flat()` or `.AfterHours()`, the way it names its admin or its
+showroom. The first theme a site names is its default. louis-agent.dev names all three, glass first, so a first visit
+is glass and the switch lists Glass, Flat and After hours in that order. The framework's own site and the starter
+name only glass and flat, and a site that wants After hours adds the one word.
 
 The rest of this doc says how a site names a theme, what a theme is, and then the values each theme sets, from the
 page behind to the mark. It goes on to the drawings a theme hands over as values, and how the tests hold every theme
 to the framework's names. It ends with the files, to look things up, and the tests.
 
-*Decided in:* F151.2, [ADR 0124](../adr/0124-a-sites-look-is-a-theme-and-a-style.md).
+*Decided in:* F151.2, F185.1, [ADR 0124](../adr/0124-a-sites-look-is-a-theme-and-a-style.md).
 
 ## How it works
 
 ### 1. A site names a theme
 
-Each theme is an extension on the framework's `SiteAreasBuilder`: `GlassTheme.Glass()` and `FlatTheme.Flat()`.
-Each adds one area, `theme-glass` or `theme-flat`, that carries its theme and nothing else: it registers no service
+Each theme is an extension on the framework's `SiteAreasBuilder`: `GlassTheme.Glass()`, `FlatTheme.Flat()` and `AfterHoursTheme.AfterHours()`.
+Each adds one area, `theme-glass`, `theme-flat` or `theme-after-hours`, that carries its theme and nothing else: it registers no service
 and brings no page. The site's areas then list the themes in the order the site named them, so a site that names
 glass and then flat opens in glass. A theme named twice still counts once, as any area does.
 
@@ -42,7 +45,7 @@ or in the framework knows of it.
 ### 2. What a theme is
 
 Each theme holds a `SiteTheme`: its id, which goes into the page's `data-theme` and into the selector of its
-stylesheet's blocks, and the name a switch shows a person. Glass is `glass` and Glass, flat is `flat` and Flat. The
+stylesheet's blocks, and the name a switch shows a person. Glass is `glass` and Glass, flat is `flat` and Flat, After hours is `after-hours` and After hours. The
 framework checks the id when the theme is made.
 
 ![The types: a class per theme adds its area through the framework's builder, the area carries the theme, and the site's areas list it](diagrams/LouisAgent.Web.Themes-interface.svg)
@@ -90,6 +93,26 @@ visitor reads; under the agent's bar the page's content fades into that same pic
 project serves beside the drawings, `glass/dark/silk.webp` and `glass/light/silk.webp`. Glass draws no lines of its
 own. Flat draws no lines either and no lights: its page is one solid colour, a white a tad darker than white in the
 light (`#f7f7f8`) and a very dark grey, almost black, in the dark (`#0c0c0e`).
+
+After hours lays the sky behind the page, the same way glass lays its silk: a picture this project serves,
+stretched to cover the screen and held still on that same layer. It names no business, so any site can wear it.
+At night it is `after-hours/dark/sky.svg`, a sky that runs from the page's own near black violet at the top to a
+deeper violet at the foot, with seventy small, faint stars across its upper part and a pale crescent moon high on
+the right. At dusk it is `after-hours/light/sky.svg`, the page's pale lilac running to a deeper lilac, `#cfc9ff`, at the
+foot, with a white moon and a soft white glow in the same place. Both are SVGs written by hand, a few kilobytes each,
+and each says in a comment how it is drawn, the stars' pattern too, so it can be drawn again.
+
+Words stand on the sky wherever the page shows through, and the sky does not scroll with them, so a word may stand
+on any part of it. `AfterHoursInksTests` reads each sky's colours from its file and holds every word the page writes, and the
+purple of a topic line, to 4.5 to 1 on all of them, from the top to the foot. At night they pass on the deepest
+violet at the foot. At dusk the foot is a real lilac, so the dusk sheet's purple is the brand's deep violet,
+`#3a22c4`, and its error words a deep red, `#9a2f29`, and the faint words are the closest to the line there, at
+4.82. The moon and its glow are lighter than the page, so words read on them better still. The moon is the one
+bright thing in the sky. It stands high on the right, at 1700 across a picture 1920 wide, drawn in from the picture's
+edge. The layer that holds the picture fills the screen and holds still while the page scrolls. On a site that lets
+the page's lights drift, as louis-agent.dev does, the layer is laid a little larger than the screen and moves slowly,
+so the picture's edges stay out of sight. Stretched to cover, the picture shows only its middle on a phone, so there
+the moon is out of sight and only the stars show.
 
 Glass bends what is behind a pane as real glass does, in the pane under the pointer and in the one picked or
 shown. Its glass is 52 pixels thick at the edge and its middle stands 70 higher, the cards of the design page.
@@ -142,10 +165,12 @@ small corner, since flat's only ball is its mark. Glass draws it as its main but
 press's fill, as a circle with the number in the sans face: a purple glass circle. Code review's retro does the same
 as glass, so its steps look as they always did.
 
-Every theme sets four corners beside a card's, by what wears them, and today all three themes give them the same
+Every theme sets four corners beside a card's, by what wears them, and glass, flat and retro give them the same
 values: small 6, such as a menu's row, a code word or flat's step number; a block 10, such as a listing of code or a
 card of the page turn; a window 18, such as the search window or the agent's panel; and a pill 999, round at its
-ends, such as a doc link. A card's own corner is where the themes differ: 22 in glass and flat, 4 in retro.
+ends, such as a doc link. A card's own corner is where the themes differ: 22 in glass and flat, 4 in retro. After
+hours squares everything off: a card and a window 6, a block and a field 4, a small corner 6 and a pill 999, and a
+button takes the small corner, through `--web-press-radius`, where glass, flat and retro keep the pill.
 
 Glass in the light keeps the brand's deep violet, `#3a22c4`, as its purple, where flat in the light keeps the
 middle one, `#6b4dff`. Glass's light page is itself a violet wash, and the middle violet on it read at less than
@@ -188,12 +213,66 @@ theme's `--web-working-light`. Glass and retro set it to the strongest ink, so t
 words' own grey, so the band has nothing to show and the words stand still, while the small ring beside them keeps
 turning to say the agent is at work.
 
+After hours is the third theme, and its dark style is night and its light style dusk. At night the page is a deep
+violet, almost black (`#07051c`), with pale violet words, and a panel or the menu a step lighter (`#0d0930`). At
+dusk the page is a pale lilac (`#f6f5ff`) with deep violet words, and a band, a panel or the menu a step deeper
+(`#ebe8ff`). The only colour is Ultraviolet in its five steps, so the lines, the scrollbar, a hover's edge and
+your own message are violets too, and only the red, amber, blue and green keep a hue of their own, since each of
+them means something. Every corner is small and square, 6 pixels for a card or a window and 4 for a block or a
+field. Its mark is flat's violet disc, served from flat's own files.
+
+A card in After hours is a lit window in both styles: a bright fill (`#f4f2ff` at night, white at dusk), no edge,
+and a soft violet glow round it. At night that makes a bright card on a dark page, so the card sets the page's text
+names again inside itself from the theme's names for a card, as every card in the framework does, and After hours
+gives everything in it dark words
+(`#110a40`, `#3d3670` and the faint `#55516e`) with a deep violet link. At dusk the card's words are simply the
+page's own, since both are dark on light.
+
+A piece inside a card that draws a small ground of its own reads it from the page's ground names, and the card sets
+those again too. So at night After hours gives a card light grounds in the violet family: the page's is nearly white
+(`#faf9ff`), a panel's and the menu's are the lilac a step and two deeper (`#ebe8ff` and `#e2dfff`), and what is set
+into the card, such as a field, is white. A status pill, a well, a chat's bubble or a room then stands light under
+the card's dark words. At dusk those grounds are the page's own lilacs, where the dark words already read. A tile's
+status writes its words in its own colour over a faint wash of it, and on a white or near white card the page's
+green and amber come out too pale. So inside a card, in both styles, what is in place is a deep green (`#146439`) and
+what is still open a deep amber (`#704f00`). What is done is written in the card's dark words.
+
+Only a card sets its own words and grounds, so anything else that floats over the page keeps the page's, and at night it
+has to stay dark for them to read. The search window, a veil on the showroom's stage and a frosted float such as the
+agent's answer are a panel's deep violet at night, and white at dusk. Two small pieces show up both on the page and
+inside a card, so they carry their own words instead of the page's. A step's number is a small lit label with dark
+words wherever it stands, and at night a code word is a deep violet chip with pale words of its own. The main
+button is the brand's violet with white words at night, and the deepest violet, `#3a22c4`, with white words at
+dusk.
+
+A button in After hours is a door's sign, the kind a shop hangs at closing time. Its corner is the small one, 6
+pixels, through `--web-press-radius`. And it hangs from two thin strings, through `--web-press-hang`. The framework
+draws that name as the background of a box 50 pixels wide and 14 high just above every `.btn`, and After hours
+fills it with two slanted lines that run from the button's top edge up to a point in the middle, as a sign hangs
+from a nail. Each line is a gradient across its half of the box, 1.5 pixels thick with half a pixel of softening on
+each side, so the slant draws smooth instead of stepped. Its colour is `currentColor`, so the theme names no colour
+for the strings: a filled button's strings take its fill, and an outlined button's take its words' colour, which
+inside a lit card at night are the card's dark words. Both styles set the same two values. Only what wears `.btn`
+hangs. A picked menu item, the look switch or a chip borrow a button's drawing from the press mixins on classes of
+their own, so they keep their own corner and hang nothing.
+
+`AfterHoursInksTests` holds every one of those words to 4.5 to 1 or more on what it stands on, in both styles,
+worked out and never rounded up. It checks the page's words on the page, a panel, the menu, the search window, an
+inset, the bar, a chip, a veil, a frosted float and a code listing. It checks a card's words on the card and on each
+of the four grounds a piece inside the card draws, and a tile's status, in place or still open, over its wash on a
+card. It checks a step's
+number, a code word, the main button, the second button under the pointer and your own message on their fills, both
+on the page and inside a card, and a listing's numbers and comments on the code's ground. It also checks the purple
+of a topic line on the page, and the picked row of a menu over the tint of the brand's colour it is laid on. That
+last one needs a colour laid over another, so the shared `Contrast` can also blend a see-through colour over a
+ground, the way a browser does.
+
 ### 4. Drawings, handed over as values
 
 A glass piece is a drawing laid over what is behind it, seen sharp. The framework names one drawing for each part and state,
 34 of them, `--web-art-pane-rest`, `--web-art-press-hover`, `--web-art-toggle-on` and the rest, each `none` as its
 own value, since the framework draws no glass. Glass sets each to the address of its drawing. Flat sets every one
-to `none` but three, its mark and the bar's ball, which carry the brand's l on a disc the size of glass's ball, since flat has no bubble round it, and the name's o, the disc alone. A browser keeps a drawing for an hour by its address, so flat's addresses carry a version, `?v=3`, which goes up whenever one of its drawings changes. Glass's drawings and its silk carry theirs the same way, `?v=1`. So a theme still hands over only values,
+to `none` but three, its mark and the bar's ball, which carry the brand's l on a disc the size of glass's ball, since flat has no bubble round it, and the name's o, the disc alone. A browser keeps a drawing for an hour by its address, so flat's addresses carry a version, `?v=3`, which goes up whenever one of its drawings changes. Glass's drawings and its silk carry theirs the same way, `?v=1`, and so does After hours' sky. So a theme still hands over only values,
 and no component names a theme.
 
 The drawings are SVGs with no size of their own: their shapes are written against their own edges, so the browser
@@ -220,10 +299,14 @@ framework really sets.
 |---|---|
 | `Glass/GlassTheme.cs` | The glass theme, its area's name, and `Glass()`, the extension a site names |
 | `Flat/FlatTheme.cs` | The flat theme, its area's name, and `Flat()` |
+| `AfterHours/AfterHoursTheme.cs` | The After hours theme, its area's name, and `AfterHours()` |
+| `Styles/theme-after-hours/_dark.scss`, `_light.scss` | After hours at night and at dusk: a deep violet page with pale words, or a pale lilac one with deep violet words, and in both a card that is a bright lit window with dark words, no edge and a violet glow. A button is a sign with the small corner, hung from two strings. Its mark is flat's disc, served from flat's files, and the page behind is its sky |
 | `Styles/theme-glass/_dark.scss`, `_light.scss` | Glass's values in the dark style and in the light |
 | `Styles/theme-flat/_dark.scss`, `_light.scss` | Flat's values in the dark style and in the light |
 | `Styles/_theme-art.scss` | The list of drawings, written once, and the three ways a theme names them: each to its drawing, each to none, or none but the mark's |
+| `Styles/_theme-card.scss` | A card that is the page's own: the theme's names for a card's words and grounds, each set to the page's, which glass, flat and retro include |
 | `wwwroot/glass/dark/`, `wwwroot/glass/light/` | Glass's drawings, one SVG for each part and state, and the page behind, `silk.webp`, served at `_content/LouisAgent.Web.Themes/` |
+| `wwwroot/after-hours/dark/`, `wwwroot/after-hours/light/` | After hours' page behind, `sky.svg`: stars and a crescent moon at night, a pale sky and a white moon at dusk |
 | `wwwroot/flat/dark/`, `wwwroot/flat/light/` | Flat's three drawings: the mark and the bar's ball, each a disc with the brand's stepped l, and the name's o |
 | `Styles/app.scss`, `sasscompiler.json` | The sheet the build compiles for the tests, the framework's names and every theme's sheets, and the compiler's settings (`obj/css/`, not served) |
 
@@ -233,18 +316,43 @@ There's nothing to set. A site references the project and names the themes it of
 
 ## Extending it
 
-A new theme is a new folder: a class like `GlassTheme`, with its own id, name and area. The project holds values
-only. A change to how a component looks is made in the component, reading the framework's names, never here. A
-name a theme should set is added in the framework first, in its settings, and then given a value in every theme,
-for each style.
+A new theme is a new folder: a class like `GlassTheme`, with its own id, name and area, and a sheet of values for
+each style. The project holds values only. A change to how a component looks is made in the component, reading the
+framework's names, never here. A name a theme should set is added in the framework first, in its settings, and then
+given a value in every theme, for each style.
+
+What a theme has to set today is listed in `SurfaceNamesTests`, and the steps to add one, with what to copy for a
+button's corner and hang, a card's words and grounds, the page's picture and the contrast test, are in
+[Add a theme](../../../demos/louis-agent/docs/guides/change-the-web-app.md#add-a-theme). A theme whose card sits on
+the page as a panel does, as glass, flat and retro do, includes the shared `page-own()` mixin of
+`Styles/_theme-card.scss` for the card's words and grounds. It is one mixin of values, as `theme-art`'s are, so a
+name a card gains is added once and every page-like theme has it. A theme with a lit card, as After hours has at
+night, writes the names itself. At dusk After hours includes `page-own()` too and sets again only what differs: a
+deeper green and amber for a status, and a plain tag and a word with no rule of its own in the card's own words.
+
+Among a card's names are a few that are easy to miss. `--web-pane-tag-ink` is the words of a plain tag inside a card.
+A plain tag writes in `--web-tag-ink`, which every theme here sets to `currentColor`, the words of what holds the tag,
+and After hours gives the card's name a soft dark violet, `#3d3670`, at night, since the tag's chip is light there.
+`--web-pane-words` is the colour of a word placed straight in a card with no rule of its own, the same soft dark
+violet at night in After hours. A piece's own colour beats it, but a colour handed down from what holds the card does
+not, so a holder with words of its own, such as a demo's mocked site, sets the name itself.
+
+A card can also be given a glass colour, white or grey, and a share of it, as the home page's window takes 40% grey.
+The theme gives the two colours, `--web-glass-white` and `--web-glass-grey`, and the least share a card shows,
+`--web-glass-least`. Glass, flat and retro say 0%, so a card shows exactly the share it asks for. At night After hours
+says 100% and makes its two colours the lit card's own pale fills, `#faf9ff` and `#ebe8ff`, because its card words
+are dark: a see-through card over the deep violet page would put them dark on dark. So at night a tinted card is a
+lit window like every other card, and `AfterHoursInksTests` holds each card word on both colours at the least share. And the status colours and three grounds have a number form, such
+as `--web-pane-panel-fill-rgb`, which a see-through colour reads. After hours writes those with the colours tool's
+`both()`, so the two forms come from one value.
 
 *Decided in:* [ADR 0124](../adr/0124-a-sites-look-is-a-theme-and-a-style.md).
 
 ## Tests
 
 The tests are in `src/tests/web/LouisAgent.Web.Themes.Tests`, on NUnit, a folder per theme as the project has.
-`GlassThemeTests` and `FlatThemeTests` name each theme on a site's areas and check that they list it by its id and
-its name, once, even when it is named twice, and that glass named before flat comes first. `GlassSheetTests` and
+`GlassThemeTests`, `FlatThemeTests` and `AfterHoursThemeTests` name each theme on a site's areas and check that they list it by its id and
+its name, once, even when it is named twice, and that glass named before flat comes first, and After hours after both. `AfterHoursSheetTests` holds each of its sheets to be one block that sets every name the framework does, and at night a card to be bright with dark words and the mark to be flat's files. `AfterHoursInksTests` measures every word After hours writes on what it stands on, in both styles, as section 3 tells. `AfterHoursSkyTests` holds its page behind, in each style, to be its sky, laid over the whole screen, there on disk, with its version in its address. `AfterHoursSignTests` holds a button, in each style, to have the small corner and to hang from the two strings. `GlassSheetTests` and
 `FlatSheetTests` read the compiled `app.css`, through `CompiledThemes`, and ask `ThemeSheet` which of the
 framework's names their theme leaves unset, in each style; the answer must be none. `ThemesArtTests` reads the
 values: each of glass's drawing names is its drawing's address, and the file is there, and each of flat's is none
@@ -263,6 +371,10 @@ themselves, and a picture on a flat page drawing flat's own line.
 ## Limits
 
 The gauge and the dial have no drawing here: they show a number, which a drawing held as a value can't be given.
+
+After hours has limits of its own, kept as facts about today in the TODO's
+[known limitations](../../../TODO.md#known-limitations): a diagram drawn into a page keeps its own palette, a few
+pieces no theme reaches, and a phone shows no moon.
 
 ## Related docs
 

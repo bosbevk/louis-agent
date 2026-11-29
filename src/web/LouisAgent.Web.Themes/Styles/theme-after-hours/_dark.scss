@@ -1,0 +1,231 @@
+/* After hours, at night (F185.1, ADR 0124): a deep violet page with pale words, and a card that is a lit window: a
+   bright fill with dark words on it, a soft violet glow round it and no edge, with small square corners. The bar, an
+   inset and a chip sit on the page with a violet line. What floats over the page with the page's words in it, the
+   search window, a veil and the agent's answer, is a panel's deep violet, since only a card sets its own words and
+   the light grounds a piece inside it draws. A
+   step's number is a small lit label with dark words wherever it stands, and a code word a deep violet chip with
+   pale words, so both read on the page and inside a card. The one colour is Ultraviolet. The mark is flat's violet
+   disc. Behind the page is the night sky, stars and a crescent moon. A button is a door's sign, with a small corner,
+   hung from two thin strings. The red, amber, blue and green, the caption on a photo's mat and the hover grey are the
+   framework's own, and the faces and the easing the framework's. Every word here is held to 4.5 to 1 on what it
+   stands on by AfterHoursInksTests. */
+
+@use "web/tools/colours";
+@use "theme-art";
+
+:root[data-theme="after-hours"][data-style="dark"] {
+    // Written once each: the build makes the number form from the same value.
+    @include colours.both(bs-primary, #6b4dff);          // the violet: what is the brand's to press
+    @include colours.both(bs-danger, #d9675f);
+    @include colours.both(bs-warning, #d4a72c);
+    @include colours.both(bs-info, #7fa8e8);
+    @include colours.both(web-ok, #6cbf94);
+    @include colours.both(web-purple, #9282ff);          // the purple accent, light enough to read on the page
+    // The page a deep violet, almost black.
+    @include colours.both(bs-body-bg, #07051c);          // the page
+    @include colours.both(bs-secondary-bg, #0d0930);     // a panel
+    @include colours.both(bs-tertiary-bg, #0d0930);      // the menu
+    @include colours.both(bs-success-text-emphasis, #dcdce6, web-success-text);
+    @include colours.both(web-menu-bg, #0d0930);
+
+    // Only ever see-through.
+    @include colours.numbers(web-overlay, #ffffff);
+    @include colours.numbers(web-shadow, #000000);
+    @include colours.numbers(web-failed, #d9675f);
+    @include colours.numbers(web-backdrop, #000000);
+    @include colours.numbers(web-hover, #7f7f7f);
+
+    --web-primary-deep: #3a22c4;
+    --bs-primary-bg-subtle: #110a40;
+    --bs-primary-text-emphasis: #e2dfff;
+    --bs-success: #2a1f86;                                // your messages, under the same white ink as a press
+    --web-success-deep: var(--bs-success);                // one solid colour: your message has no fade
+    --bs-success-bg-subtle: #0d0930;
+    --web-sidebar-foot: #0d0930;
+    --web-sidebar-foot-deep: #07051c;
+    --bs-link-color: #e2dfff;                             // a link the palest violet, brighter than the words
+
+    --web-on-primary: #ffffff;
+    --web-bright: #f4f2ff;
+    --web-soft-text: #c9c3f5;
+    --web-settings-text: #c9c3f5;
+    --web-error-text: #e8a39c;
+    --web-photo-text: #333333;
+    --web-border-hover: #6b4dff;
+    --web-scrollbar: #2a1f86;
+    --web-dialog-bg: #0d0930;                             // the search window: a panel, so the page's words read in it
+    --web-code-number: #c9c3f5;
+    --web-code-comment: #9a93cf;
+    --web-live-dot: #9282ff;
+
+    --bs-emphasis-color: #f4f2ff;
+    --bs-body-color: #c9c3f5;
+    --bs-secondary-color: #c9c3f5;
+    --bs-tertiary-color: #9a93cf;                         // the faint words
+    --bs-border-color: #2a1f86;
+    --web-code-bg: #0d0930;
+    --web-cta: #6b4dff;
+    --bs-box-shadow-sm: none;
+    --bs-box-shadow: none;
+    --web-glow: 0 0 0 2px #6b4dff;
+    --bs-font-sans-serif: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --bs-font-monospace: "Geist Mono", ui-monospace, Menlo, Consolas, monospace;
+    --web-ease: cubic-bezier(.2, .8, .2, 1);
+    --web-spring: cubic-bezier(.34, 1.56, .64, 1);
+
+    // A card is a lit window: a bright fill, no edge, a violet glow round it.
+    --web-pane-fill: #f4f2ff;
+    --web-pane-edge: none;
+    --web-pane-rim: none;
+    --web-pane-light: none;
+    --web-pane-shadow: 0 0 0 6px rgba(107, 77, 255, .16), 0 0 70px rgba(107, 77, 255, .32);
+    --web-pane-blur: none;
+    --web-pane-radius: 6px;
+    // The four other corners (F169.2): a menu's row or a label, a block, a window, and a pill.
+    --web-small-radius: 6px;
+    --web-block-radius: 4px;
+    --web-window-radius: 6px;
+    --web-pill-radius: 999px;
+    // A field's corner is small and square.
+    --web-field-radius: 4px;
+    // A button is a door's sign: the small square corner of a menu's row, hung from two thin strings that meet above
+    // it as on a nail. Each string is a slanted line 1.5px thick across its half of the space, in the button's own
+    // colour, softened at its edges so the slant draws smooth.
+    --web-press-radius: var(--web-small-radius);
+    --web-press-hang:
+        linear-gradient(to top left, transparent calc(50% - 1.25px), currentColor calc(50% - .75px) calc(50% + .75px),
+            transparent calc(50% + 1.25px)) left / 50% 100% no-repeat,
+        linear-gradient(to top right, transparent calc(50% - 1.25px), currentColor calc(50% - .75px) calc(50% + .75px),
+            transparent calc(50% + 1.25px)) right / 50% 100% no-repeat;
+    // A card is bright, so the words on it are dark.
+    --web-pane-ink: #110a40;
+    --web-pane-bright: #110a40;
+    --web-pane-text: #3d3670;
+    --web-pane-soft-text: #3d3670;
+    --web-pane-quiet-text: #3d3670;
+    --web-pane-faint-text: #55516e;
+    --web-pane-link: #3a22c4;
+    --web-pane-line: #cfc9ff;
+    // A status on it writes in a deep green and a deep amber, and what is done in the dark words.
+    // Each in both forms, so a wash of one reads the same colour.
+    @include colours.both(web-pane-done-text, #3d3670);
+    @include colours.both(web-pane-ok, #146439);
+    @include colours.both(web-pane-warning, #704f00);
+    // A piece in it draws its small ground light: the page's nearly white, a panel's and the menu's the lilac a step
+    // and two deeper, and what is set into it white. The first three in both forms, for a ground laid see-through.
+    @include colours.both(web-pane-page-fill, #faf9ff);
+    @include colours.both(web-pane-panel-fill, #ebe8ff);
+    @include colours.both(web-pane-menu-fill, #e2dfff);
+    --web-pane-inset-fill: #ffffff;
+    // Under the pointer it stays where it is: no shading, so no shadow.
+    --web-pane-hover-lift: 0px;
+    --web-pane-hover-edge: inset 0 0 0 1px #6b4dff;
+    --web-pane-hover-shadow: 0 0 transparent;
+    // The lens: nothing bends.
+    --web-lens-wall: 0;
+    --web-lens-rise: 0;
+    --web-lens-frost: 0;
+    --web-lens-water: 0;
+    --web-glass-white: #faf9ff;
+    --web-glass-grey: #ebe8ff;
+    --web-glass-least: 100%;
+    --web-tilt: 0;
+
+    // What floats over the page takes the card's glow. A frosted float, such as the agent's answer, does not set its
+    // own words as a card does, so it is a panel's deep violet and the page's pale words read on it.
+    --web-float-shadow: var(--web-pane-shadow);
+    --web-frost-fill: #0d0930;
+    --web-frost-blur: var(--web-pane-blur);
+
+    // A veil, a panel on the stage: solid, as a pane is, and deep violet, since it holds the page's words.
+    --web-veil-fill: #0d0930;
+    --web-veil-edge: 1px solid #2a1f86;
+    --web-veil-blur: none;
+
+    // An inset, set into the page: a panel's colour and the violet line.
+    --web-inset-fill: #0d0930;
+    --web-inset-edge: 1px solid #2a1f86;
+    // A bar: the page's own colour, one violet line towards it.
+    --web-bar-fill: #07051c;
+    --web-bar-edge: 1px solid #2a1f86;
+    --web-bar-blur: none;
+
+    // A press: solid violet, white words; the second an outline in the colour of its own words, so it is pale on the
+    // page and dark on a lit card.
+    --web-press-fill: #6b4dff;
+    --web-press-ink: #ffffff;
+    --web-press-edge: 1.5px solid currentColor;
+    --web-press-shadow: none;
+
+    // The agent's bar is a bar, the box in it an inset that lights with a ring when it is typed in, no glow, and a
+    // chip a panel's colour with the violet line.
+    --web-dock-fill: var(--web-bar-fill);
+    --web-dock-edge: var(--web-bar-edge);
+    --web-dock-blur: var(--web-bar-blur);
+    --web-sunk-fill: var(--web-inset-fill);
+    --web-sunk-shadow: none;
+    --web-sunk-lit: inset 0 0 0 1.5px rgba(var(--web-overlay-rgb), .85);
+    --web-chip-fill: #0d0930;
+    --web-chip-edge: 1px solid #2a1f86;
+    --web-chip-blur: var(--web-pane-blur);
+
+    // The page behind: the night sky, stars and a crescent moon, a picture this project serves over the whole
+    // screen, which holds still as glass's silk does, and no lines of its own. Its version goes up when it changes.
+    --web-page-lines: none;
+    --web-page-lights: url("/_content/LouisAgent.Web.Themes/after-hours/dark/sky.svg?v=1") center / cover no-repeat;
+    // The mark as a letter of the name: the header's share of the letters, wherever the name stands.
+    --web-wordmark-o: .41em;
+
+    // Under the pointer: the main button one small step lighter, the most that keeps its white words at 4.5 to 1, the
+    // second filled white with dark words, and a chip's line white.
+    --web-press-hover-fill: #7458ff;
+    --web-quiet-hover-fill: #ffffff;
+    --web-quiet-hover-ink: #110a40;
+    --web-chip-hover-edge: 1px solid #ffffff;
+    // A tile's icon stands on the palest violet, a step darker than its lit card, with no shadow.
+    --web-icon-fill: #e2dfff;
+    --web-icon-shadow: none;
+
+    // The mark: flat's violet disc carrying the brand's l with a violet step under it, drawn whole; so nothing fills
+    // under it and the letter handed to the orb gets no ink.
+    --web-mark-fill: transparent;
+    --web-mark-gloss: none;
+    --web-mark-ink: transparent;
+
+    // You, and the agent.
+    --web-you: #ffffff;
+    --web-agent: #9282ff;
+
+    // Ultraviolet, light to dark.
+    --web-violet-0: #e2dfff;
+    --web-violet-1: #9282ff;
+    --web-violet-2: #6b4dff;
+    --web-violet-3: #3a22c4;
+    --web-violet-4: #110a40;
+
+    // A code word: a deep violet chip with pale words of its own and the line it stands among, so it reads on the page
+    // and inside a lit card alike.
+    --web-code-word-fill: var(--web-code-bg);
+    --web-code-word-ink: #c9c3f5;
+    --web-code-word-edge: 1px solid var(--bs-border-color);
+
+    // A step's number: a squared label, lit as a card is, with dark words of its own wherever it stands, in a
+    // hairline, the number in the code face.
+    --web-step-fill: var(--web-pane-fill);
+    --web-step-ink: #110a40;
+    // A plain tag's words: those of what holds it on the page, and a card's soft dark words on its lit chip.
+    --web-tag-ink: currentColor;
+    --web-pane-tag-ink: #3d3670;
+    // A word placed straight in a card, with no rule of its own: the card's soft dark words.
+    --web-pane-words: #3d3670;
+    --web-step-edge: 1px solid var(--bs-border-color);
+    --web-step-shadow: none;
+    --web-step-radius: var(--web-small-radius);
+    --web-step-face: var(--bs-font-monospace);
+    --web-working-light: var(--bs-secondary-color);        // the working line is plain words: no band of light
+
+    // The mark is flat's, so this serves flat's files and adds none of its own; flat's version is the address's.
+    @include theme-art.marks-only(flat, dark, 3);
+
+    color-scheme: dark;
+}

@@ -59,6 +59,9 @@ The step's test passes. This takes it to a commit. Four stops come first.
 
 - **Before a commit: only the tests of what the step touched.** `LouisAgent.Core.Tests` is among them when the
   step moves files or adds names. `/do-a-step` says which tests a step reaches.
+- **After a Sass change, the sheet is compiled again before a test reads it.** A theme's tests read the CSS that
+  the build of `LouisAgent.Web.Themes` wrote, the framework's names among it. So a step that changed a `.scss`
+  file, the framework's too, builds that project and then runs `LouisAgent.Web.Themes.Tests` without `--no-build`.
 - **Before a pull request: `main` is merged in first, then the full suite of unit tests passes.** The commands
   are in `/ship-it`, *Before a pull request*.
 

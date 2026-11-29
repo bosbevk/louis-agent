@@ -11,6 +11,7 @@
 @use "sass:color";
 @use "web/tools/colours";
 @use "theme-art";
+@use "theme-card";
 
 // The page: the second violet step, a little over half way into white, deep enough for a white rim to stand on.
 $page: color.mix(#9282ff, #ffffff, 54%);
@@ -99,6 +100,12 @@ $page: color.mix(#9282ff, #ffffff, 54%);
     --web-pill-radius: 999px;
     // A field is drawn as a pill, so its box is one, and the ring round it in use follows the drawing (FX264).
     --web-field-radius: var(--web-pill-radius);
+    // A button is a pill, as it has always been drawn.
+    --web-press-radius: var(--web-pill-radius);
+    // Nothing hangs above a button.
+    --web-press-hang: none;
+    // A card's words, and the grounds a piece in it draws, are the page's own.
+    @include theme-card.page-own();
     // Under the pointer it lifts, and its light is in the hover drawing: no edge, and the shadow it always throws.
     --web-pane-hover-lift: -3px;
     --web-pane-hover-edge: 0 0 transparent;
@@ -113,6 +120,7 @@ $page: color.mix(#9282ff, #ffffff, 54%);
     // The colours a panel's glass may take, white and the grey of the second button, as much as the panel says.
     --web-glass-white: #ffffff;
     --web-glass-grey: #8a8a98;
+    --web-glass-least: 0%;
     // And it leans towards the pointer, seven degrees across, as the design's cards.
     --web-tilt: 7;
 
@@ -198,6 +206,7 @@ $page: color.mix(#9282ff, #ffffff, 54%);
     // A step's number: the main button's drawing at rest, as a circle, "a purple glass circle" (F169.2).
     --web-step-fill: var(--web-art-press-rest) center / 100% 100% no-repeat, var(--web-press-fill);
     --web-step-ink: var(--web-press-ink);
+    --web-tag-ink: currentColor;                          // a plain tag's words: those of what holds it
     --web-step-edge: 0 solid transparent;
     --web-step-shadow: var(--web-press-shadow);
     --web-step-radius: 50%;

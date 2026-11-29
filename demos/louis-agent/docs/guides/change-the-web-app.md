@@ -52,6 +52,38 @@ value. Every name has to be set in both sheets, or another theme's value shows t
 `Styles/app.scss` beside retro's. The folder's name must not start with `theme-`, since that is how the framework's
 own themes are told apart.
 
+Besides the colours, the sheet sets four things that are easy to forget. `SurfaceNamesTests` lists every name a theme
+sets, and the framework's own themes are held to all of them by `GlassSheetTests`, `FlatSheetTests` and
+`AfterHoursSheetTests`.
+
+A button's corner and what hangs above it. `--web-press-radius` is the corner a button takes: set
+`var(--web-pill-radius)` to keep the pill, or a small value for a square sign. `--web-press-hang` is a CSS background
+drawn in the 50 by 14 pixel space just above a button: set `none` for nothing, or two gradients written in
+`currentColor`, as After hours' sheet does, so the strings take the button's fill or its words' colour.
+
+A card's own words and grounds. A card sets the page's text, line and ground names again for everything inside it,
+from names of its own: `--web-pane-ink`, `-bright`, `-text`, `-soft-text`, `-quiet-text`, `-faint-text`, `-link`,
+`-line`, `-done-text`, `-ok`, `-warning`, `-tag-ink` for a plain tag's words, `-words` for a word with no rule of its
+own, the four grounds `-page-fill`, `-panel-fill`, `-menu-fill` and `-inset-fill`, and the number form of the status
+colours and three grounds, such as `-panel-fill-rgb`. If your card sits on the page as a panel does, add
+`@use "theme-card";` at the top of each sheet and `@include theme-card.page-own();` in its block, as retro does, and
+every name is the page's own. If your card is lit, a bright card on a dark page, write them yourself with words and
+grounds that read on the card's fill, as `theme-after-hours/_dark.scss` does, and write each one that has a number
+form with `@include colours.both(web-pane-panel-fill, #ebe8ff);` so both forms come from one value. `-words` loses
+to a piece's own colour but not to one handed down, so a part of your app that gives its cards words of its own sets
+`--web-pane-words` there too. A card can be given a see-through glass colour, so set `--web-glass-least` as well: 0%
+lets a card show the share it asks for, and 100% keeps a tinted card solid, which a lit card with dark words needs.
+`SurfaceNamesTests` lists every name a theme must set.
+
+The page's picture. `--web-page-lights` is what lies behind every page and `--web-page-lines` its lines: set each to
+`none`, to a gradient, or to the address of a file a library serves, with its version in the address.
+
+The contrast. Copy `AfterHoursInksTests` in `src/tests/web/LouisAgent.Web.Themes.Tests/AfterHours/` for your theme.
+It works the contrast out with the shared `Contrast.Between` of `LouisAgent.Web.Testing`, never rounded up, and holds
+each word to 4.5 to 1 on what it stands on, in both styles: the page's words on the page and the panels, a card's words
+on the card and on each of its four grounds, the main button's words on its fill, and, if you lay a picture behind the
+page, every word on the picture's colours. `FlatInksTests` is the smaller one to copy for a plain theme.
+
 Then copy `RetroTheme.cs` to a class for your theme, with its id and the name the switch shows, and name it in
 `CodeReviewAreas`, after `.Retro()`. The first theme named is the default. Ids are lowercase letters, digits and
 dashes. The frame's switch offers the new theme with no other change.
