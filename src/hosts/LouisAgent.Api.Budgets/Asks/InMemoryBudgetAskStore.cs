@@ -15,6 +15,9 @@ internal sealed class InMemoryBudgetAskStore : IBudgetAskStore
 {
     private readonly ConcurrentDictionary<(string Session, string BudgetId), BudgetAsk> _asks = new();
 
+    /// <summary>Makes an answer's or a grant's check and change one step (FX273).</summary>
+    private readonly Lock _answering = new();
+
     /// <inheritdoc/>
     public Task<BudgetAsk?> FindAsync(string session, string budgetId, CancellationToken cancellationToken = default) =>
         Task.FromResult(_asks.GetValueOrDefault((session, budgetId)));
@@ -24,6 +27,40 @@ internal sealed class InMemoryBudgetAskStore : IBudgetAskStore
     {
         _asks[(ask.Session, ask.BudgetId)] = ask;
         return Task.CompletedTask;
+    }
+
+    /// <inheritdoc/>
+    public Task<BudgetAsk?> TryAnswerAsync(string session, string budgetId, BudgetAskAnswer answer,
+        CancellationToken cancellationToken = default)
+    {
+        // The check and the change are one step under the lock, as MongoDB's conditional update is one write.
+        lock (_answering)
+        {
+            if (_asks.GetValueOrDefault((session, budgetId)) is not { Answer: BudgetAskAnswer.Waiting } waiting)
+                return Task.FromResult<BudgetAsk?>(null);
+
+            var answered = waiting with
+            {
+                Answer = answer,
+                Grants = waiting.Grants + (answer == BudgetAskAnswer.Approved ? 1 : 0)
+            };
+            _asks[(session, budgetId)] = answered;
+            return Task.FromResult<BudgetAsk?>(answered);
+        }
+    }
+
+    /// <inheritdoc/>
+    public Task<bool> TryGrantAsync(string session, string budgetId, int grantsSeen, DateTimeOffset at,
+        CancellationToken cancellationToken = default)
+    {
+        lock (_answering)
+        {
+            int grants = _asks.GetValueOrDefault((session, budgetId))?.Grants ?? 0;
+            if (grants != grantsSeen) return Task.FromResult(false);
+
+            _asks[(session, budgetId)] = new BudgetAsk(session, budgetId, BudgetAskAnswer.Approved, grants + 1, at);
+            return Task.FromResult(true);
+        }
     }
 
     /// <inheritdoc/>

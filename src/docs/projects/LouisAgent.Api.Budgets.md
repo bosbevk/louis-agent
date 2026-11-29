@@ -159,7 +159,9 @@ At the limit, a stop budget stops the request, and so does an ask budget until a
 spent past a limit an admin set. The first budget at its limit names the stop, with what its total has spent, its
 limit, and, for a day or a month, when it opens again, at the next UTC midnight or on the first of the next month. A
 warn budget at its limit doesn't stop: it warns a last time at the whole limit and lets the request go. A host that
-keeps no ledger has no running total, and then nothing is stopped.
+keeps no ledger has no running total, and then nothing is stopped. The check says which it is (`Counted`), so the
+budgets' list carries it (`BudgetsReply.Counted`) and the budgets page shows a line over the budgets saying they stop
+nothing, and the host warns once in its log as it maps the routes, naming `USAGE_LEDGER` and `LOG_DIRECTORY`.
 
 As it answers, the check counts what each budget did today for the admin's page (`BudgetsToday`): each warning it
 gave and each request it stopped. The list route hands the counts back beside the budgets, as `BudgetToday`, one for
@@ -204,7 +206,9 @@ owner again. A visitor's chat the owner approved at any ask budget may go on too
 
 Going on is `POST /v1/sessions/{id}/budget/ask/go-on`. In the owner's own chat it grants one more of the limit of
 the ask budget that stops it, kept as an approved ask with one more grant. A grant is given only while a budget
-stops the chat, so a second tap is refused with "nothing to go on from" rather than piling up grants. A visitor's
+stops the chat, so a second tap is refused with "nothing to go on from" rather than piling up grants. Two taps at
+once can't both be given one either: the store adds the grant only while the chat's grants are still the ones read
+(`TryGrantAsync`), one conditional update in MongoDB and one step under a lock in memory. A visitor's
 chat may go on once the owner approved it; before that the route refuses, saying the site's owner hasn't agreed.
 Both refusals are a conflict, 409, in words.
 
@@ -219,7 +223,9 @@ The owner answers behind the admin key. `GET /v1/admin/budgets/asks` lists the a
 spent at that budget, which the check works out from the running total (none when the budget has since been
 removed). `POST /v1/admin/budgets/asks/{session}/{budget}/approve` gives the chat one more of the limit, so it may go
 on, and `…/refuse` keeps it at its limit, its grants as they were. An ask is answered once: answering one that no
-longer waits is a conflict, so a second approval can't pile up grants. An ask nobody made isn't found. An unanswered
+longer waits is a conflict, so a second approval can't pile up grants. The store checks that the ask waits and
+answers it in one step (`TryAnswerAsync`, a MongoDB `FindOneAndUpdate` whose filter says it waits), so of two
+answers at once, two admins' or a double click's, only one is kept. An ask nobody made isn't found. An unanswered
 ask stays until its chat is gone: whenever the list or an answer meets an ask whose chat `IChatFacts` no longer
 knows, that ask is dropped, and an answer to it isn't found.
 
@@ -233,7 +239,7 @@ src/hosts/LouisAgent.Api.Budgets/
 ├── Asks/
 │   ├── BudgetAskHandlers.cs      # a chat's ask routes: where it stands, and going on
 │   ├── BudgetAskAdminHandlers.cs # the admin's: the waiting asks, approve, refuse; a gone chat's dropped
-│   ├── IBudgetAskStore.cs        # the seam: find by chat and budget, save, the waiting ones, delete
+│   ├── IBudgetAskStore.cs        # the seam: find, save, answer or grant once, the waiting ones, delete
 │   ├── InMemoryBudgetAskStore.cs # asks in this process's memory
 │   └── Mongo/
 │       ├── MongoBudgetAskStore.cs  # asks in MongoDB's `budget_asks` collection
@@ -269,7 +275,7 @@ src/tests/hosts/LouisAgent.Api.Budgets.IntegrationTests/  # the contract on a re
 | `BudgetTotal` | Which running total a budget reads for a turn, and when a day's or a month's opens again |
 | `WarningsGiven` | The warnings given, each threshold once per budget and total, forgotten when the month turns |
 | `BudgetsToday` | Each budget's warnings and stopped requests today, started again when the day turns |
-| `IBudgetAskStore` | Where a host keeps the chats' asks: find by chat and budget, save, the waiting ones, delete |
+| `IBudgetAskStore` | Where a host keeps the chats' asks: find by chat and budget, save, answer or grant in one step, the waiting ones, delete |
 | `InMemoryBudgetAskStore`, `MongoBudgetAskStore` | The asks in memory, or in MongoDB's `budget_asks` |
 | `BudgetAskHandlers` | A chat's ask routes: where it stands at its ask budgets, and going on, granted for the owner's own chat and approved first for a visitor's |
 | `BudgetAskAdminHandlers` | The admin's ask routes: the asks waiting, with what each chat spent; approve or refuse one, once; a gone chat's ask dropped |

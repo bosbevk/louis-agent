@@ -136,5 +136,8 @@ public enum BudgetsPart
     Refuse,
 
     /// <summary>The card's figure naming the asks that wait.</summary>
-    AsksWaiting
+    AsksWaiting,
+
+    /// <summary>The line over the budgets on a host that keeps no ledger, so they stop nothing (FX275).</summary>
+    NoLedger
 }

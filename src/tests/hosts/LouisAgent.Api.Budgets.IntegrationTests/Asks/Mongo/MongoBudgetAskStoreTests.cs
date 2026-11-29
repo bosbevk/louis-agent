@@ -57,6 +57,19 @@ public class MongoBudgetAskStoreTests
     [Test]
     public Task ADelete_ForgetsTheAsk() => BudgetAskStoreContract.ADelete_ForgetsTheAsk(Store());
 
+    /// <summary>An ask is answered once, two answers at once, by MongoDB's conditional update.</summary>
+    [Test]
+    public Task AnAsk_IsAnsweredOnce() => BudgetAskStoreContract.AnAsk_IsAnsweredOnce(Store());
+
+    /// <summary>Only a waiting ask is answered.</summary>
+    [Test]
+    public Task OnlyAWaitingAsk_IsAnswered() => BudgetAskStoreContract.OnlyAWaitingAsk_IsAnswered(Store());
+
+    /// <summary>A grant is given once for the grants seen.</summary>
+    [Test]
+    public Task AGrant_IsGivenOnce_ForTheGrantsSeen() =>
+        BudgetAskStoreContract.AGrant_IsGivenOnce_ForTheGrantsSeen(Store());
+
     /// <summary>A host that registered the sessions' database keeps the chats' asks in it, in MongoDB.</summary>
     [Test]
     public void WithTheSessionsDatabase_TheAsksAreKeptInMongo() =>

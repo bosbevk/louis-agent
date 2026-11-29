@@ -180,7 +180,7 @@ internal sealed class SessionHandlers(AgentHostContext host)
     /// an unknown session.
     /// </summary>
     public async Task<TurnAnswer> SendMessage(string id, SendMessageRequest request, AgentSessions sessions,
-        HttpContext http)
+        OpenDoor door, HttpContext http)
     {
         // A chat this instance no longer holds is read back from the store and opened again (F43.1).
         if (await sessions.GetAsync(id) is not { } session) return RefuseUnknownSession(id);
@@ -212,8 +212,11 @@ internal sealed class SessionHandlers(AgentHostContext host)
 
         // The site's budgets, when it takes them, are asked before each of the turn's model requests (F7.2).
         var budgets = http.RequestServices.GetService<IBudgetCheck>();
+        // The chat's tags for this turn, a visitor's day worked out now, which the budgets and the ledger both read
+        // (FX274), so a chat open across midnight counts toward the new day everywhere.
+        var turnTags = door.TagsForTurn(session.Id, session.Tags);
         return TypedResults.ServerSentEvents(TurnStream.StreamTurnAsync(session.Engine, session, prompt, turn, _turns,
-            sessions.TurnSaveFor(session, request), budgets));
+            sessions.TurnSaveFor(session, request), budgets, turnTags));
     }
 
     /// <summary>

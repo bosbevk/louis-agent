@@ -76,7 +76,8 @@ public sealed class ChatRunner(
 
     /// <summary>
     /// Takes up the newest talk this browser saved, when the runner holds none: after a reload the visitor carries
-    /// on where they were. A talk the server has let go is left, so they start afresh.
+    /// on where they were, and a talk that stopped at a budget that asks checks its ask again. A talk the server has
+    /// let go is left, so they start afresh.
     /// </summary>
     public async Task ResumeAsync()
     {
@@ -90,6 +91,8 @@ public sealed class ChatRunner(
 
         Chat = newest;
         Changed?.Invoke();
+        // A talk that stopped at a budget that asks checks its ask again, since its state isn't saved (FX272).
+        if (newest.Turns is [.., { AsksToGoOn: true } last]) Asks.Watch(newest.SessionId, last);
     }
 
     /// <summary>Sends the draft with its attachments, and clears both.</summary>
