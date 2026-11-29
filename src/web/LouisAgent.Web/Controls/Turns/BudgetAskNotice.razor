@@ -1,0 +1,17 @@
+@* Where a chat stopped at its spending limit stands (F7.3): Go on when it may go on, a quiet line while the site's
+   owner hasn't answered, and the owner's no. Nothing when there is nothing to ask. *@
+@using LouisAgent.Api.Contracts.Budgets.Asks
+@inject ChatText Text
+
+@switch (State)
+{
+    case BudgetAskState.GoOn:
+        <div class="budget-ask mt-2"><ActionButton Text="@Text.GoOn" OnClick="OnGoOn"/></div>
+        break;
+    case BudgetAskState.Waiting:
+        <div class="budget-ask mt-2 small text-body-secondary">@Text.WaitingForTheOwner</div>
+        break;
+    case BudgetAskState.Refused:
+        <div class="budget-ask mt-2 small text-body-secondary">@Text.NotThisTime</div>
+        break;
+}

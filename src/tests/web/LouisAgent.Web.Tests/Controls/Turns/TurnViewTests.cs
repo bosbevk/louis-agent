@@ -1,3 +1,4 @@
+using LouisAgent.Api.Contracts.Budgets.Asks;
 using LouisAgent.Web.Scripts;
 using LouisAgent.Web.Chats;
 using LouisAgent.Web.Controls.Turns;
@@ -108,5 +109,75 @@ public class TurnViewTests
             Assert.That(cut.FindAll(".assistant-message .notice"), Is.Empty);
             Assert.That(turn.Warning, Is.Null, "gone from the turn the page holds");
         });
+    }
+
+    /// <summary>
+    /// A chat that may go on past its budget shows Go on (F7.3), and its tap tells the page which turn.
+    /// </summary>
+    [Test]
+    public async Task AnAskThatMayGoOn_ShowsGoOn_AndItsTapTellsThePage()
+    {
+        var turn = new Turn
+        {
+            AsksToGoOn = true,
+            Ask = BudgetAskState.GoOn
+        };
+        Turn? tapped = null;
+        await using var ctx = new BunitContext();
+        ctx.JSInterop.Mode = JSRuntimeMode.Loose;
+        ctx.Services.AddSingleton(new ChatText());
+
+        var cut = ctx.Render<TurnView>(p => p.Add(x => x.Turn, turn).Add(x => x.GoOn, asked => tapped = asked));
+        await cut.Find(".budget-ask button").ClickAsync(new());
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(cut.Find(".budget-ask button").TextContent, Does.Contain(new ChatText().GoOn));
+            Assert.That(tapped, Is.SameAs(turn));
+        });
+    }
+
+    /// <summary>
+    /// A waiting ask says so quietly, and an answer read after the turn finished draws it once more (F7.3), here the
+    /// owner's no.
+    /// </summary>
+    [Test]
+    public async Task AWaitingAsk_SaysSo_AndALaterAnswerRedrawsTheFinishedTurn()
+    {
+        var turn = new Turn
+        {
+            AsksToGoOn = true,
+            Ask = BudgetAskState.Waiting
+        };
+        var text = new ChatText();
+        await using var ctx = new BunitContext();
+        ctx.JSInterop.Mode = JSRuntimeMode.Loose;
+        ctx.Services.AddSingleton(text);
+
+        var cut = ctx.Render<TurnView>(p => p.Add(x => x.Turn, turn));
+        string waiting = cut.Find(".budget-ask").TextContent;
+        // The chat hands a finished turn the same parameters again, after which it keeps what it drew.
+        cut.Render(p => p.Add(x => x.Turn, turn));
+        turn.Ask = BudgetAskState.Refused;
+        cut.Render(p => p.Add(x => x.Turn, turn));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(waiting, Does.Contain(text.WaitingForTheOwner));
+            Assert.That(cut.Find(".budget-ask").TextContent, Does.Contain(text.NotThisTime));
+        });
+    }
+
+    /// <summary>A turn with no ask shows nothing of one.</summary>
+    [Test]
+    public async Task ATurnWithNoAsk_ShowsNone()
+    {
+        await using var ctx = new BunitContext();
+        ctx.JSInterop.Mode = JSRuntimeMode.Loose;
+        ctx.Services.AddSingleton(new ChatText());
+
+        var cut = ctx.Render<TurnView>(p => p.Add(x => x.Turn, new Turn { Ask = BudgetAskState.None }));
+
+        Assert.That(cut.FindAll(".budget-ask"), Is.Empty);
     }
 }

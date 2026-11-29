@@ -323,6 +323,15 @@ public sealed record ChatText
     /// <summary>A chat at its spending limit that was refused going on (F7.3), as when nobody has agreed yet.</summary>
     public string CantGoOnYet { get; init; } = "This chat can't go on yet.";
 
+    /// <summary>The button that carries the answer on past a spending limit the chat may now go past (F7.3).</summary>
+    public string GoOn { get; init; } = "Go on";
+
+    /// <summary>The quiet line under a visitor's chat at its limit while the site's owner hasn't answered.</summary>
+    public string WaitingForTheOwner { get; init; } = "Waiting for the site's owner to answer.";
+
+    /// <summary>The line under a visitor's chat the site's owner kept at its limit.</summary>
+    public string NotThisTime { get; init; } = "Not this time. The site's owner kept this chat at its limit.";
+
     public string Currency { get; init; } = "Currency";
     public string AsCharged { get; init; } = "As charged";
 

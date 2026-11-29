@@ -1,3 +1,4 @@
+using LouisAgent.Api.Contracts.Budgets.Asks;
 using LouisAgent.Web.Chats;
 using LouisAgent.Web.Scripts;
 using LouisAgent.Web.Usage;
@@ -28,6 +29,16 @@ public partial class TurnView : IAsyncDisposable
         // A finished turn keeps what it drew (ShouldRender), so it is let draw this once.
         _shouldRender = true;
     }
+
+    /// <summary>
+    /// What a tap on Go on does, when the chat may go on past its budget (F7.3): the page's runner carries the answer
+    /// on. A chat that wires none still shows where its ask stands.
+    /// </summary>
+    [Parameter]
+    public EventCallback<Turn> GoOn { get; set; }
+
+    /// <summary>The visitor tapped Go on: the page is told which turn stopped.</summary>
+    private Task GoOnAsync() => GoOn.InvokeAsync(Turn);
 
     /// <summary>A site's actions under the user's message, such as copy and edit; none by default.</summary>
     [Parameter]
@@ -82,19 +93,21 @@ public partial class TurnView : IAsyncDisposable
     private bool _wasStreaming;
     private bool _shouldRender = true;
     private CurrencyChoice? _renderedCurrency;
+    private BudgetAskState? _renderedAsk;
 
     /// <summary>
     /// Finished turns don't change, so only the streaming one (and its final render) is redrawn; markdown isn't
     /// re-parsed for the whole conversation on every streamed word. A finished turn draws once more when the visitor
-    /// answers it, so the cards it offered fold.
+    /// answers it, so the cards it offered fold, and when its ask to go on past a budget has a new answer (F7.3).
     /// </summary>
     protected override void OnParametersSet()
     {
         _shouldRender = Streaming || _wasStreaming || !ReferenceEquals(Turn, _renderedTurn) ||
-                        Currency != _renderedCurrency || Answer != _renderedAnswer;
+                        Currency != _renderedCurrency || Answer != _renderedAnswer || Turn.Ask != _renderedAsk;
         _renderedTurn = Turn;
         _renderedAnswer = Answer;
         _renderedCurrency = Currency;
+        _renderedAsk = Turn.Ask;
         _wasStreaming = Streaming;
     }
 

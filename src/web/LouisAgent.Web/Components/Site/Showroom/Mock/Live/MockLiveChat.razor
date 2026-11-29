@@ -8,7 +8,8 @@
         @* A customer never sees tokens on a business's website: no work, no usage line (Louis: "hide it in the
            demo"). *@
         <MessageList Chat="Runner.Chat" Streaming="Busy" Currency="Currency.Current" ShowWork="false"
-                     ShowUsage="false" Chosen="ChooseAsync" ShowCardAnswers="Settings.ShowCardAnswers">
+                     ShowUsage="false" Chosen="ChooseAsync" GoOn="Runner.CarryOnAsync"
+                     ShowCardAnswers="Settings.ShowCardAnswers">
             <Empty>
                 <PromptButton Lead="@Words.TapToAsk" Text="@Hint" OnClick="AskHintAsync"/>
             </Empty>

@@ -152,7 +152,11 @@ it. The close isn't saved with the chat: a reload shows the warning again, as it
 API ends it with a `budget_ask_error`, and `TurnStream` marks the turn as asking (`AsksToGoOn`) beside its error's
 words. The runner then hands the turn to `ChatAsks`, which checks quietly where the chat's ask stands, through
 `BudgetAskWatch`: at once, then every 15 seconds while the chat waits for the site's owner, for up to 15 minutes.
-Each answer it reads is kept on the turn (`Ask`) and the page redraws. The owner's own chat reads "go on" at once.
+Each answer it reads is kept on the turn (`Ask`) and the page redraws. `TurnView` draws it with `BudgetAskNotice`
+under the stop's words: a Go on button, a quiet line while the site's owner hasn't answered, or the owner's no. A
+finished turn keeps what it drew, so a new answer lets it draw once more. Every chat with a runner, the chat shell,
+the widget, the guide's bar and the showroom's live chat, hands its `MessageList` the runner's `CarryOnAsync` as Go
+on, and a recording hands none. The owner's own chat reads "go on" at once.
 A visitor's reads "waiting" until the owner answers, then "go on" or "refused". An answer the API couldn't give
 changes nothing and is read again next time. The answer isn't saved with the chat, since it is only true while the
 chat is open, and a new turn ends the check. After 15 minutes the chat stops checking. An approval after that still
