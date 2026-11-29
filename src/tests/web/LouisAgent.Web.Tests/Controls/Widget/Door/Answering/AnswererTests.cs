@@ -250,6 +250,54 @@ public class AnswererTests
         });
     }
 
+    /// <summary>
+    /// FX280, two places on one page: A takes over, then B; A scrolls away while B answers, then B does. Neither is in
+    /// view, so the site's widget answers, never A.
+    /// </summary>
+    [Test]
+    public void TwoPlaces_TheEarlierScrollsAwayFirst_TheSitesWidgetAnswers()
+    {
+        var door = new GuideDoor();
+        var kept = Kept();
+        var site = Widget.Joining(kept, door);
+        var first = Widget.Joining(kept, door);
+        var second = Widget.Joining(kept, door);
+
+        first.Place.Take();
+        second.Place.Take();
+        first.Place.LetGo();
+        second.Place.LetGo();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(site.Place.Answers, Is.True, "no place is in view");
+            Assert.That(first.Place.Answers, Is.False, "the place that scrolled away first");
+        });
+    }
+
+    /// <summary>
+    /// FX280: A takes over, then B; B scrolls away while A is still in view, so A answers again, not the site's widget.
+    /// </summary>
+    [Test]
+    public void TwoPlaces_TheLaterScrollsAway_TheEarlierStillInViewAnswers()
+    {
+        var door = new GuideDoor();
+        var kept = Kept();
+        var site = Widget.Joining(kept, door);
+        var first = Widget.Joining(kept, door);
+        var second = Widget.Joining(kept, door);
+
+        first.Place.Take();
+        second.Place.Take();
+        second.Place.LetGo();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(first.Place.Answers, Is.True, "still in view");
+            Assert.That(site.Place.Answers, Is.False);
+        });
+    }
+
     /// <summary>A widget that waits lets go or goes, and the one answering is not disturbed.</summary>
     [Test]
     public void AWaitingWidgetLetsGo_TheOneAnsweringIsNotDisturbed()

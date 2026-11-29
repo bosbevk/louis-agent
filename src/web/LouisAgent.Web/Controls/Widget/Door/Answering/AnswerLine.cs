@@ -3,7 +3,8 @@ namespace LouisAgent.Web.Controls.Widget.Door.Answering;
 /// <summary>
 /// The widgets of one guide in line to answer (F185.2): the one at the top answers the door's questions and the
 /// guide's page moves, and only it. The first widget answers, as a lone one always has. One that takes over goes on
-/// top, and one that lets go steps to the back, so the one before it answers again. A widget that comes later waits
+/// top, and one that lets go steps to the back, answering or not, so the one before it that is still in view answers
+/// again. A widget that comes later waits
 /// just behind the one answering, so when that one goes, as the site's widget does on a page change, the newer one
 /// answers next. A take-over also folds the guide, and that fold is kept here, past a page change, until the guide is
 /// opened again.
@@ -48,11 +49,13 @@ internal sealed class AnswerLine
     /// <summary>A widget of the guide was opened, and the fold is let go.</summary>
     public void Unfold() => Change(() => Folded = false);
 
-    /// <summary>The place answering steps to the back of the line; one that only waits stays where it is.</summary>
+    /// <summary>
+    /// A place left the screen and steps to the back of the line, whether it answers or only waits (FX280). So the
+    /// line keeps the places still in view ahead of those gone from it: when the one answering lets go, the place
+    /// that took over most recently and is still in view answers, and when none is, the site's widget does.
+    /// </summary>
     public void LetGo(Answerer place) => Change(() =>
     {
-        if (!ReferenceEquals(Answering, place)) return;
-
         _places.Remove(place);
         _places.Insert(0, place);
     });

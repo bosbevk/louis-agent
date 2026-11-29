@@ -1298,6 +1298,17 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX280 · A line that forgets an event hands the turn to the wrong one
+
+The guides in place on one page wait in a line, and the one on top answers. A place that scrolled away stepped to the
+back only if it was answering then. So with two places, A then B, A scrolling away while B answered changed nothing,
+and when B scrolled away too, A came back on top though it was off screen. The line had dropped what A told it. Now
+every place that leaves the screen steps to the back, answering or not, so the order of the line always says what is
+in view: the most recent place still showing answers, and with none, the site's own widget. Two tests pin it, one
+where neither place shows and one where A still does, so neither can pass by always falling back to the site's
+widget. A coordinator has to hear every change of state, not only the ones that move the answer today. Skill 9
+(sessions and state: state kept for many parts records each part's news, even when it changes nothing yet).
+
 ## FX279 · A signal keeps the meaning its platform gives it
 
 The console host's lifetime took SIGQUIT on every platform to stop gracefully, as .NET's own console lifetime does.

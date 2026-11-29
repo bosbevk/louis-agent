@@ -13,7 +13,7 @@
 | Kind | Done | Open in the TODO |
 |---|---|---|
 | Features (`F`) | 180 | 80 |
-| Fixes (`FX`) | 268 | 4 |
+| Fixes (`FX`) | 269 | 4 |
 | Cleanups (`CL`) | 50 | 27 |
 
 A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per item.
@@ -319,10 +319,11 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (268 done)
+## Fixes (269 done)
 
 | Id | When | What |
 |---|---|---|
+| FX280 | 2026-11-29 | With two guides in place on a page, every place that scrolls away steps back, so one off screen never answers |
 | FX279 | 2026-11-29 | SIGQUIT is a console host's graceful stop on Windows alone, so Unix keeps its core dump |
 | FX278 | 2026-11-29 | A console host's stop cancels its run, joins it, then a five-second grace before the host is disposed |
 | FX277 | 2026-11-29 | A visitor's child chat takes its parent's key, so after a restart from another address both still count for the same visitor |
