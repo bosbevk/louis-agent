@@ -1,0 +1,73 @@
+{
+  "kind": "classes",
+  "title": "LouisAgent.Api.Budgets: the check",
+  "caption": "The engine asks its own seam; the budgets' check answers it from the budgets it keeps and the host's running total, which total each budget reads worked out apart.",
+  "classes": {
+    "types": [
+      {
+        "id": "seam",
+        "name": "IBudgetCheck",
+        "kind": "interface, LouisAgent.Core",
+        "members": [ "ValueTask<BudgetVerdict> BeforeAsync(UsageScope scope, CancellationToken ct)" ]
+      },
+      {
+        "id": "check",
+        "name": "BudgetCheck",
+        "kind": "class",
+        "members": [
+          "IReadOnlyList<Budget> InForce",
+          "ValueTask<BudgetVerdict> BeforeAsync(scope, ct)",
+          "Task ReloadAsync()"
+        ]
+      },
+      {
+        "id": "total",
+        "name": "BudgetTotal",
+        "kind": "static",
+        "members": [
+          "static SpendKey? For(Budget budget, UsageScope scope, DateOnly today)",
+          "static DateTimeOffset? OpensAgain(BudgetScope scope, DateOnly today)"
+        ]
+      },
+      {
+        "id": "given",
+        "name": "WarningsGiven",
+        "kind": "class",
+        "members": [ "bool FirstTime(budgetId, total, fraction, today)" ]
+      },
+      {
+        "id": "tally",
+        "name": "SpendTally",
+        "kind": "class, LouisAgent.Core",
+        "members": [ "decimal Spent(SpendKey key)" ]
+      },
+      {
+        "id": "store",
+        "name": "IBudgetStore",
+        "kind": "interface",
+        "members": [ "Task<IReadOnlyList<Budget>> ListAsync()" ]
+      },
+      {
+        "id": "verdict",
+        "name": "BudgetVerdict",
+        "kind": "record, LouisAgent.Core",
+        "members": [ "BudgetReached? Stop", "IReadOnlyList<BudgetWarning> Warnings" ]
+      },
+      {
+        "id": "handlers",
+        "name": "BudgetHandlers",
+        "kind": "class",
+        "members": [ "PutAsync(id, body)", "DeleteAsync(id)" ]
+      }
+    ],
+    "relations": [
+      { "from": "check", "to": "seam", "kind": "implements" },
+      { "from": "check", "to": "store", "kind": "uses", "word": "read once, again after a change" },
+      { "from": "check", "to": "tally", "kind": "uses", "word": "what was spent" },
+      { "from": "check", "to": "total", "kind": "uses" },
+      { "from": "check", "to": "given", "kind": "holds" },
+      { "from": "check", "to": "verdict", "kind": "creates" },
+      { "from": "handlers", "to": "check", "kind": "uses", "word": "ReloadAsync" }
+    ]
+  }
+}

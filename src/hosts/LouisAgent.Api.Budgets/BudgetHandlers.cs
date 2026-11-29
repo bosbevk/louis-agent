@@ -1,4 +1,5 @@
 using System.Text.Json;
+using LouisAgent.Api.Budgets.Check;
 using LouisAgent.Api.Budgets.Messages;
 using LouisAgent.Api.Budgets.Messages.Holes;
 using LouisAgent.Api.Budgets.Store;
@@ -32,6 +33,7 @@ namespace LouisAgent.Api.Budgets;
 /// problems (<c>Budget.FindProblems</c>, Fowler's Notification), all at once, and this words them for the answer.
 /// </remarks>
 /// <param name="store">Where the budgets are kept.</param>
+/// <param name="check">The check the turns ask, told to read the budgets again after each change.</param>
 /// <param name="ledgerFolder">The host's log folder, where the ledger is; none when the host keeps no ledger.</param>
 /// <param name="door">
 /// The open door: its salt, which a budget for each visitor needs, and the visitor each session it opened counts for.
@@ -39,7 +41,12 @@ namespace LouisAgent.Api.Budgets;
 /// <param name="clock">Today, in UTC.</param>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0045-typed-answers-and-a-shared-contract.md">ADR 0045: typed answers and a shared contract</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0051-flat-conditionals-and-named-endpoints.md">ADR 0051: flat conditionals and named endpoints</seealso>
-internal sealed class BudgetHandlers(IBudgetStore store, string? ledgerFolder, OpenDoor door, TimeProvider clock)
+internal sealed class BudgetHandlers(
+    IBudgetStore store,
+    BudgetCheck check,
+    string? ledgerFolder,
+    OpenDoor door,
+    TimeProvider clock)
 {
     /// <summary>
     /// A visitor's own day, by the session the door opened for them: their day's limit and what they spent; not found
@@ -85,6 +92,7 @@ internal sealed class BudgetHandlers(IBudgetStore store, string? ledgerFolder, O
         }
 
         await store.SaveAsync(budget);
+        await check.ReloadAsync();
         return TypedResults.NoContent();
     }
 
@@ -92,6 +100,7 @@ internal sealed class BudgetHandlers(IBudgetStore store, string? ledgerFolder, O
     public async Task<NoContent> DeleteAsync(string id)
     {
         await store.DeleteAsync(id);
+        await check.ReloadAsync();
         return TypedResults.NoContent();
     }
 

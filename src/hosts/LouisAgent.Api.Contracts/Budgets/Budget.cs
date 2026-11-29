@@ -34,6 +34,13 @@ public sealed record Budget(
     [JsonIgnore]
     public bool LimitsEachVisitorsDay => For == BudgetFor.EachVisitor && Scope == BudgetScope.Day;
 
+    /// <summary>
+    /// Whether a visitor sees its warnings in their chat: one on a chat, or on each visitor's day, is theirs; one on
+    /// everyone's or all the visitors' day or month is the admin's. Worked out, not sent.
+    /// </summary>
+    [JsonIgnore]
+    public bool IsTheVisitorsOwn => Scope == BudgetScope.Session || For == BudgetFor.EachVisitor;
+
     /// <summary>Everything wrong with this budget, each named once; none when it can be kept.</summary>
     public IReadOnlyList<BudgetProblem> FindProblems()
     {

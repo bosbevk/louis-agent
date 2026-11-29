@@ -15,11 +15,12 @@ visitor), what it covers (a chat, a task, a run, a day or a month), how many US 
 what it does at the limit. A site's API program takes this library to keep those budgets, show an admin what has
 been spent beside them, and let them be set over its own API.
 
-Today it holds three things: one seam that lists, saves and removes budgets, with a store that keeps them in this
-process's memory and one that keeps them in MongoDB; what has been spent, from the ledger; and the routes an admin
-uses. The doc walks a budget being saved and listed, says why the seam is shaped as it is, then how MongoDB keeps a
-budget, how the spending is added up, and how the routes refuse a budget before they keep one, and ends with the
-lookup tables.
+Today it holds four things: one seam that lists, saves and removes budgets, with a store that keeps them in this
+process's memory and one that keeps them in MongoDB; what has been spent, from the ledger; the routes an admin
+uses; and the check the engine asks before each model request. The doc walks a budget being saved and listed, says
+why the seam is shaped as it is, then how MongoDB keeps a budget, how the spending is added up, how the routes refuse
+a budget before they keep one, and how the check reads a budget against what was spent, and ends with the lookup
+tables.
 
 ## How it works
 
@@ -124,13 +125,48 @@ visitor's day (`Budget.LimitsEachVisitorsDay`, worked out and never sent), or no
 they spent is the ledger's requests under their tag today: 0 when they asked nothing, unknown when none of them was
 priced, never 0 for unknown.
 
+### 8. The check before each request
+
+The engine asks before every model request whether it may go, through its own seam, `IBudgetCheck`, which knows
+nothing of whose budgets they are. `BudgetCheck` answers it for the admin's budgets. `AddLouisAgentBudgets`
+registers it twice over, as itself and as that seam, so the turns ask the very check the routes keep up to date.
+
+![The check: the engine's seam, answered from the budgets kept in memory and the host's running total](diagrams/LouisAgent.Api.Budgets-check.svg)
+
+It reads the budgets from the store once, the first time it's asked, and keeps them. A put or a delete on the
+routes saves the change and then asks the check to read them again, so a budget the admin has just set is obeyed at
+the next request, with no restart.
+
+For each budget, in order of id, it first works out which total that budget reads for this turn (`BudgetTotal`). A
+budget's *for* says whose sessions it covers. A budget for everyone covers every session; one for the visitors
+covers only the sessions the open door let in, which carry its `open-door` tag, so the admin's own chats are left
+alone; one for each visitor covers a session that carries a visitor's day tag. Its *scope* then names the total. A
+chat's, a task's or a run's budget reads that chat's, task's or run's own total, so one chat's spending stops no
+other. A day's or a month's reads everything, the visitors' together, or the one visitor's day, by its *for*.
+
+It reads that total from the host's running total (`AgentHostContext.Spending`), a lookup rather than a read of the
+ledger. Each warning the total has passed is given once (`WarningsGiven`): it remembers the budget, the total and the
+threshold, so a chat isn't told "80%" at every request after it, and a day's total names its day, so tomorrow's
+warning is a new one. A warning says whether it's the visitor's own to see (`Budget.IsTheVisitorsOwn`): a chat's
+budget, or each visitor's day, is theirs, while everyone's or all the visitors' day or month is the admin's.
+
+At the limit, a stop budget stops the request, and so does an ask budget until asking to go on is built: nothing is
+spent past a limit an admin set. The first budget at its limit names the stop, with what its total has spent, its
+limit, and, for a day or a month, when it opens again, at the next UTC midnight or on the first of the next month. A
+warn budget at its limit doesn't stop: it warns a last time at the whole limit and lets the request go. A host that
+keeps no ledger has no running total, and then nothing is stopped.
+
 ## Structure
 
 ```
 src/hosts/LouisAgent.Api.Budgets/
-├── BudgetsStartup.cs             # AddLouisAgentBudgets, MapLouisAgentBudgets: the store picked, the routes mapped
-├── BudgetHandlers.cs             # the list, a put's refusals first, a delete
+├── BudgetsStartup.cs             # AddLouisAgentBudgets, MapLouisAgentBudgets: the store and check, the routes mapped
+├── BudgetHandlers.cs             # the list, a put's refusals first, a delete; the check told after a change
 ├── BudgetUse.cs                  # what was spent today and this month, from the ledger's records
+├── Check/
+│   ├── BudgetCheck.cs            # the engine's question before each request, answered from the budgets
+│   ├── BudgetTotal.cs            # which total a budget reads for a turn, and when it opens again
+│   └── WarningsGiven.cs          # each threshold warned once per total
 ├── Store/
 │   ├── IBudgetStore.cs           # the seam: list by id, save by id, delete
 │   ├── InMemoryBudgetStore.cs    # budgets in this process's memory
@@ -139,7 +175,7 @@ src/hosts/LouisAgent.Api.Budgets/
 │       └── BudgetDocument.cs     # a budget as the collection keeps it
 └── Messages/                     # BudgetMessage and its Holes/
 src/tests/hosts/LouisAgent.Api.Budgets.Testing/           # BudgetStoreContract: what every store keeps
-src/tests/hosts/LouisAgent.Api.Budgets.Tests/             # the contract on memory, the document's round trip
+src/tests/hosts/LouisAgent.Api.Budgets.Tests/             # the contract on memory, the document's round trip, the check
 src/tests/hosts/LouisAgent.Api.Budgets.IntegrationTests/  # the contract on a real MongoDB
 ```
 
@@ -153,6 +189,9 @@ src/tests/hosts/LouisAgent.Api.Budgets.IntegrationTests/  # the contract on a re
 | `BudgetUse` | What was spent today and this month, by everyone, by the visitors, and by the busiest visitor |
 | `BudgetsStartup` | How a site's API takes the budgets: their services, and their routes behind the admin key |
 | `BudgetHandlers` | The routes: the list with what was spent, a put that refuses in words, a delete, and a visitor's own day by their session |
+| `BudgetCheck` | The engine's `IBudgetCheck`: before each request, every budget that covers the turn against its total, a warning once, a stop at the limit |
+| `BudgetTotal` | Which running total a budget reads for a turn, and when a day's or a month's opens again |
+| `WarningsGiven` | The warnings given, each threshold once per budget and total, forgotten when the month turns |
 
 ## Tests
 
@@ -172,13 +211,21 @@ with no requests reading as nothing, never as unknown.
 routes refused without the admin key; a budget with problems refused with every reason and not kept; a body that
 isn't a budget, or isn't this one, refused; a budget for each visitor refused on a host with no salt; and a host
 with no database keeping its budgets in memory. The MongoDB side of that choice is in the integration tests, beside the
-store's contract, since only there may a test build a MongoDB client.
+store's contract, since only there may a test build a MongoDB client. It also holds that a budget put or removed is
+what the check obeys from then on, and that the check the turns ask is the same one.
+`BudgetCheckTests` hands the check a store of budgets and a running total with spending in it, and asks it about a
+turn: under every limit the request goes; a stop budget and an ask budget at the limit stop it, naming the budget,
+the spent and the limit; a warn budget warns at the whole limit and goes on; a threshold warns once; one chat's
+total stops no other; a day's and a month's budget say when they open again; a budget for the visitors leaves the
+admin's chat alone; each visitor's warning is theirs and the month's isn't; a run's budget adds up every session of
+the run; a budget saved later applies once the check reads the store again; and a host with no ledger stops nothing.
 
 ## Limits and plans
 
 louis-agent.dev, the framework's own site and the code-review demo take the budgets, and their admins show them on
-the budgets' page (`LouisAgent.Web.Budgets`). A budget is shown, never yet enforced: nothing checks a request against
-one, and its warnings and its action at the limit wait for that. The project is not a
+the budgets' page (`LouisAgent.Web.Budgets`). The check answers the engine's question, but no turn asks it yet: the
+API doesn't yet put it on a turn's scope, nor send a warning or a stop to the chat, so a budget is still shown
+rather than obeyed. The project is not a
 package ([ADR 0130](../adr/0130-the-framework-is-published-as-packages-one-tag-each.md)).
 
 ## Related docs

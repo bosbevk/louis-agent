@@ -1,0 +1,93 @@
+using LouisAgent.Api.Budgets.Store;
+using LouisAgent.Api.Contracts.Budgets;
+using LouisAgent.Core.Usage.Budgets;
+using LouisAgent.Core.Usage.Records;
+using LouisAgent.Core.Usage.Sinks;
+
+namespace LouisAgent.Api.Budgets.Check;
+
+/// <summary>
+/// What the admin's budgets say before each model request of a turn. For every budget that covers the turn, it reads
+/// that budget's total so far, warns once at each threshold passed, and at the limit stops a stop or an ask budget's
+/// request, or warns a last time for a warn budget and lets it go. The budgets are read from their store once and
+/// kept, and read again whenever the admin saves or removes one.
+/// </summary>
+/// <remarks>
+/// <para>
+/// The engine's <see cref="IBudgetCheck"/>, answered here so the engine never knows whose budgets they are (ADR 0027).
+/// It reads the running total, Louis's pick (F7.2) over reading the ledger at every request, so a check is a lookup;
+/// and it keeps the budgets in memory, exact in the one process each site runs on Azure.
+/// </para>
+/// <para>
+/// An ask budget stops as a stop budget does until asking to go on is built (F7.3), Louis's pick over going on with a
+/// warning and over refusing to keep one: nothing is spent past a limit an admin set.
+/// </para>
+/// </remarks>
+/// <param name="store">Where the admin's budgets are kept.</param>
+/// <param name="spending">
+/// What the ledger has counted so far; none when the host keeps no ledger, and then nothing stops.
+/// </param>
+/// <param name="clock">What today is, in UTC.</param>
+/// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0027-engine-identities-and-packs.md">ADR 0027: engine, identities and packs</seealso>
+/// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0007-measure-every-request.md">ADR 0007: measure every request</seealso>
+internal sealed class BudgetCheck(IBudgetStore store, SpendTally? spending, TimeProvider clock) : IBudgetCheck
+{
+    private readonly WarningsGiven _given = new();
+    private IReadOnlyList<Budget>? _budgets;
+
+    /// <summary>The budgets it obeys now, by id; none until it has first read them.</summary>
+    public IReadOnlyList<Budget> InForce => _budgets ?? [];
+
+    /// <summary>Every budget that covers the turn, asked in order of id; the first at its limit stops it.</summary>
+    public async ValueTask<BudgetVerdict> BeforeAsync(UsageScope scope, CancellationToken cancellationToken)
+    {
+        if (spending is null) return BudgetVerdict.Go;
+
+        var budgets = _budgets ?? await ReadAsync();
+        var today = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
+        var warnings = new List<BudgetWarning>();
+        BudgetReached? stop = null;
+        foreach (var budget in budgets)
+        {
+            if (BudgetTotal.For(budget, scope, today) is not { } total) continue;
+
+            var spent = spending.Spent(total);
+            warnings.AddRange(WarningsOf(budget, total, spent, today));
+            if (stop is null && Stops(budget, spent))
+                stop = new BudgetReached(budget.Id, spent, budget.LimitUsd,
+                    BudgetTotal.OpensAgain(budget.Scope, today));
+        }
+
+        return new BudgetVerdict(stop, warnings);
+    }
+
+    /// <summary>Reads the budgets from their store again, after the admin saved or removed one.</summary>
+    public async Task ReloadAsync() => await ReadAsync();
+
+    /// <summary>Reads the budgets from their store and keeps them.</summary>
+    private async Task<IReadOnlyList<Budget>> ReadAsync()
+    {
+        var budgets = await store.ListAsync();
+        _budgets = budgets;
+        return budgets;
+    }
+
+    /// <summary>Whether this budget stops the request: a stop or an ask budget whose total is at its limit.</summary>
+    private static bool Stops(Budget budget, decimal spent) =>
+        budget.Action != BudgetAction.Warn && spent >= budget.LimitUsd;
+
+    /// <summary>
+    /// The warnings this budget gives now, each threshold passed for the first time; a warn budget at its limit also
+    /// warns at the whole limit, since it doesn't stop.
+    /// </summary>
+    private IEnumerable<BudgetWarning> WarningsOf(Budget budget, SpendKey total, decimal spent, DateOnly today)
+    {
+        var thresholds = budget.Action == BudgetAction.Warn ? budget.WarnAt.Append(1m) : budget.WarnAt;
+        return thresholds
+            .Where(fraction => spent >= fraction * budget.LimitUsd)
+            .Order()
+            .Where(fraction => _given.FirstTime(budget.Id, total, fraction, today))
+            .Select(fraction => new BudgetWarning(budget.Id, fraction, spent, budget.LimitUsd, budget.IsTheVisitorsOwn))
+            .ToList();
+    }
+}

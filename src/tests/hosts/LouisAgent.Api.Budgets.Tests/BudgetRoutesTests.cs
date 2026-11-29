@@ -2,11 +2,13 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
+using LouisAgent.Api.Budgets.Check;
 using LouisAgent.Api.Budgets.Store;
 using LouisAgent.Api.Config;
 using LouisAgent.Api.Contracts.Budgets;
 using LouisAgent.Api.Contracts.Budgets.Replies;
 using LouisAgent.Api.Testing;
+using LouisAgent.Core.Usage.Budgets;
 using LouisAgent.SessionStream.Wire.Replies;
 using LouisAgent.SessionStream.Wire.Requests;
 using Microsoft.AspNetCore.Builder;
@@ -76,6 +78,29 @@ public class BudgetRoutesTests
         });
     }
 
+    /// <summary>
+    /// A budget put or removed is what the check obeys from then on, with no restart; the check the turns ask is the
+    /// same one.
+    /// </summary>
+    [Test]
+    public async Task ABudgetPutOrRemoved_IsWhatTheCheckObeys()
+    {
+        await using var app = Host();
+        var client = await ClientOf(app);
+        var check = app.Services.GetRequiredService<BudgetCheck>();
+
+        using var put = await PutAsync(client, "visitor-day", VisitorDay);
+        var afterPut = check.InForce.Select(budget => budget.Id).ToList();
+        using var removed = await client.DeleteAsync("/v1/admin/budgets/visitor-day");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(app.Services.GetRequiredService<IBudgetCheck>(), Is.SameAs(check));
+            Assert.That(afterPut, Is.EqualTo(new[] { "visitor-day" }));
+            Assert.That(check.InForce, Is.Empty);
+        });
+    }
+
     /// <summary>Without the admin key, the budgets aren't there to read or change.</summary>
     [Test]
     public async Task WithoutTheAdminKey_TheBudgetsAreRefused()
@@ -96,7 +121,12 @@ public class BudgetRoutesTests
         var client = await ClientOf(app);
 
         using var refused = await PutAsync(client, "visitor-day",
-            VisitorDay with { LimitUsd = 0, WarnAt = [1m], Scope = BudgetScope.Month });
+            VisitorDay with
+            {
+                LimitUsd = 0,
+                WarnAt = [1m],
+                Scope = BudgetScope.Month
+            });
 
         string reason = await refused.Content.ReadAsStringAsync();
         Assert.Multiple(async () =>
