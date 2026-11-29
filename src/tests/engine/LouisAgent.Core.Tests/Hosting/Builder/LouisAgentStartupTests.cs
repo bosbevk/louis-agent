@@ -2,6 +2,7 @@ using LouisAgent.Composition.Packs;
 using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Hosting.Builder;
+using LouisAgent.Core.Telemetry;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;
@@ -21,15 +22,17 @@ public class LouisAgentStartupTests
     {
         var whole = new AgentCatalog([], []);
         var builder = Host.CreateApplicationBuilder([]);
-        builder.AddLouisAgent(agent => agent.AddCatalog(whole));
+        builder.AddLouisAgent(agent => agent.AddCatalog(whole).Telemetry(NoTelemetry.Instance));
 
         using var host = builder.Build();
+        var first = host.Services.GetRequiredService<HostServices>();
+        var second = host.Services.GetRequiredService<HostServices>();
 
         Assert.Multiple(() =>
         {
             Assert.That(host.Services.GetRequiredService<AgentCatalog>(), Is.SameAs(whole));
-            Assert.That(host.Services.GetRequiredService<HostServices>(),
-                Is.SameAs(host.Services.GetRequiredService<HostServices>()));
+            Assert.That(second, Is.SameAs(first), "one HostServices");
+            Assert.That(first.Telemetry, Is.SameAs(NoTelemetry.Instance), "the builder's own");
         });
     }
 
