@@ -1,3 +1,4 @@
+using LouisAgent.Web.Controls.Bands.Body;
 using Microsoft.AspNetCore.Components;
 
 namespace LouisAgent.Web.Controls.Bands;
@@ -71,11 +72,23 @@ public partial class Band : IDisposable
     /// </summary>
     [Parameter] public bool Paged { get; set; } = true;
 
+    /// <summary>
+    /// How the band's content stands (F185.2): at its own height by default, or filling the band's height, as a guide
+    /// in a place of its own does.
+    /// </summary>
+    [Parameter] public BandBody Body { get; set; }
+
     /// <summary>The section's mark for the frame's module: present only on a band that stays whole.</summary>
     private string? Whole => Paged ? null : "";
 
-    /// <summary>The section's classes: always a band, then the site's.</summary>
-    private string Classes => string.IsNullOrWhiteSpace(Class) ? "band" : $"band {Class.Trim()}";
+    /// <summary>The section's classes: always a band, then how its body stands, then the site's.</summary>
+    private string Classes => string.Join(' ', new[] { "band", BodyClass, Class?.Trim() }.Where(IsNamed));
+
+    /// <summary>The class a body that fills wears; none for one at its own height.</summary>
+    private string? BodyClass => Body == BandBody.Fill ? "is-filled" : null;
+
+    /// <summary>Whether a class is there to write.</summary>
+    private static bool IsNamed(string? name) => !string.IsNullOrWhiteSpace(name);
 
     /// <summary>Puts the band on the page's list, by its short label, its topic or its id.</summary>
     protected override void OnParametersSet() => Areas?.Add(Id, Short ?? Topic ?? Id);

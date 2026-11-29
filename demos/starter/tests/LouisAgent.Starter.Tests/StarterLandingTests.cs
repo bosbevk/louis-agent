@@ -57,6 +57,7 @@ public class StarterLandingTests
             Assert.That(widget.Layout, Is.EqualTo(WidgetLayout.InPlace));
             Assert.That(widget.Identity, Is.Null);
             Assert.That(cut.Find(".start-guide .widget-panel").ClassList, Does.Contain("is-in-place"));
+            Assert.That(cut.Find(".start-guide").ClassList, Does.Contain("is-filled"), "the guide fills its box");
             Assert.That(cut.FindAll("#composer-input"), Has.Count.EqualTo(1));
         });
     }
