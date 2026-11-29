@@ -1298,6 +1298,15 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX275 · A guard that can't work says so where it is set
+
+On a host that keeps no usage ledger there is nothing to add up, so every budget lets every request through. That
+was right, and the design doc said it, but the budgets page let an admin save and list budgets as if they worked. A
+silent no-op is the worst kind of guard, since the person trusting it has no reason to look. The check, which is
+the part that knows whether it counts anything, now says so, the page shows a line over the budgets, and the log
+warns once at start-up. Louis picked saying it over refusing to save a budget or refusing to start, since a host may
+turn its ledger on later. Skill 17 (observability: a control that is off says it is off, where people look).
+
 ## FX274 · Two readers of one fact get it from one place
 
 A visitor's day tag was set when their chat opened, and every turn took the chat's tags as they were, so a chat

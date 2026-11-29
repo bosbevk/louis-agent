@@ -360,6 +360,24 @@ public class BudgetCheckTests
         Assert.That((await AskAsync(check)).Stop?.Asks, Is.False);
     }
 
+    /// <summary>
+    /// The check says whether it counts what is spent (FX275): with a ledger's running total it does, and with none
+    /// its budgets stop nothing, which the page and the log say.
+    /// </summary>
+    [Test]
+    public async Task TheCheck_SaysWhetherItCountsWhatIsSpent()
+    {
+        var counting = await CheckWithAsync([ChatCap]);
+        var clock = new FixedClock(Now);
+        var blind = new BudgetCheck(new InMemoryBudgetStore(), null, clock);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(counting.Counted, Is.True);
+            Assert.That(blind.Counted, Is.False);
+        });
+    }
+
     /// <summary>A host that keeps no ledger has nothing to add up, so nothing is stopped.</summary>
     [Test]
     public async Task WithNoLedger_NothingIsStopped()

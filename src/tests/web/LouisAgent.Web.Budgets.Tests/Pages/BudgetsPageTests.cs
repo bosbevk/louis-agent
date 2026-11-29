@@ -288,6 +288,26 @@ public class BudgetsPageTests
         Assert.That(page.FindAll("button").Where(button => button.TextContent == "Approve"), Is.Empty);
     }
 
+    /// <summary>
+    /// A host that keeps no ledger says over its budgets that they stop nothing (FX275); one that keeps one says
+    /// nothing of it.
+    /// </summary>
+    [Test]
+    public void AHostWithNoLedger_SaysItsBudgetsStopNothing()
+    {
+        using var blindContext = new BunitContext();
+        using var countingContext = new BunitContext();
+
+        var blind = Render(blindContext, new BudgetsApiStub(Use, VisitorDay) { Counted = false });
+        var counting = Render(countingContext, new BudgetsApiStub(Use, VisitorDay));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(blind.Markup, Does.Contain("keeps no usage ledger"));
+            Assert.That(counting.Markup, Does.Not.Contain("keeps no usage ledger"));
+        });
+    }
+
     /// <summary>The box or the choice of the field with this label.</summary>
     private static IElement Box(IRenderedComponent<BudgetsPage> page, string label) =>
         page.FindAll("label.field").Single(field => field.QuerySelector(".field-label")?.TextContent == label)

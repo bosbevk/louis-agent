@@ -49,5 +49,9 @@ public enum BudgetMessage
     OwnerHasNotAgreed,
 
     [Description("This ask isn't waiting, so it has been answered already.")]
-    AskNotWaiting
+    AskNotWaiting,
+
+    [Description("The budgets stop nothing on this host: it keeps no usage ledger, since USAGE_LEDGER is off or " +
+                 "LOG_DIRECTORY isn't set, so nothing spent is counted.")]
+    NoLedgerNothingStops
 }

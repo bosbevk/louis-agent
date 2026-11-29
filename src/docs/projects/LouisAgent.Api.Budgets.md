@@ -159,7 +159,9 @@ At the limit, a stop budget stops the request, and so does an ask budget until a
 spent past a limit an admin set. The first budget at its limit names the stop, with what its total has spent, its
 limit, and, for a day or a month, when it opens again, at the next UTC midnight or on the first of the next month. A
 warn budget at its limit doesn't stop: it warns a last time at the whole limit and lets the request go. A host that
-keeps no ledger has no running total, and then nothing is stopped.
+keeps no ledger has no running total, and then nothing is stopped. The check says which it is (`Counted`), so the
+budgets' list carries it (`BudgetsReply.Counted`) and the budgets page shows a line over the budgets saying they stop
+nothing, and the host warns once in its log as it maps the routes, naming `USAGE_LEDGER` and `LOG_DIRECTORY`.
 
 As it answers, the check counts what each budget did today for the admin's page (`BudgetsToday`): each warning it
 gave and each request it stopped. The list route hands the counts back beside the budgets, as `BudgetToday`, one for

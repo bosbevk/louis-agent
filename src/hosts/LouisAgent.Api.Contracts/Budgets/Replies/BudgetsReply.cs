@@ -11,8 +11,13 @@ namespace LouisAgent.Api.Contracts.Budgets.Replies;
 /// Since when <paramref name="Today"/> was counted, when the host started today, since the counts live in memory
 /// (FX271); none when they cover the whole day.
 /// </param>
+/// <param name="Counted">
+/// Whether the host counts what is spent, as one that keeps a usage ledger does; without it the budgets stop nothing,
+/// and the page says so (FX275).
+/// </param>
 public sealed record BudgetsReply(
     IReadOnlyList<Budget> Budgets,
     BudgetUseReply Use,
     IReadOnlyList<BudgetToday> Today,
-    DateTimeOffset? TodaySince);
+    DateTimeOffset? TodaySince,
+    bool Counted);
