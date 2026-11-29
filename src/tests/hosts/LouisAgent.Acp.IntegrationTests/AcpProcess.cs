@@ -52,6 +52,8 @@ internal sealed class AcpProcess : IDisposable
             UseShellExecute = false,
         };
         start.ArgumentList.Add(Path.Combine(AppContext.BaseDirectory, "LouisAgent.Acp.TestHost.dll"));
+        // On Windows a group of its own, so Ctrl+Break can be aimed at it and not at the tests.
+        if (OperatingSystem.IsWindows()) start.CreateNewProcessGroup = true;
 
         var running = new AcpProcess(new Process { StartInfo = start });
         running.Listen();
@@ -76,12 +78,16 @@ internal sealed class AcpProcess : IDisposable
     public Task ErrorLineAsync(string line) => WaitUntilAsync(() => Errors.Contains(line), line);
 
     /// <summary>
-    /// Asks the process to stop the way the operating system does: SIGTERM, as Docker and systemd send it.
+    /// Asks the process to stop the way its operating system does: SIGTERM on Linux and macOS, as Docker and systemd
+    /// send it, and Ctrl+Break on Windows, where no other process can send SIGTERM.
     /// </summary>
     public void AskToStop()
     {
-        Outside.Tool(OperatingSystem.IsLinux() || OperatingSystem.IsMacOS(),
-            "sending SIGTERM to another process needs Linux or macOS");
+        if (OperatingSystem.IsWindows())
+        {
+            Outside.Tool(ConsoleBreak.TrySend(_process.Id), "Ctrl+Break needs a console the tests and the server share");
+            return;
+        }
 
         var kill = new ProcessStartInfo("kill") { UseShellExecute = false };
         kill.ArgumentList.Add("-TERM");
