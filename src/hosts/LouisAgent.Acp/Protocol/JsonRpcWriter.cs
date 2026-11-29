@@ -18,8 +18,9 @@ internal sealed class JsonRpcWriter(TextWriter output)
     private const string Version = "2.0";
 
     /// <summary>
-    /// How long a reply handed a cancelled token may still wait for the pipe: long enough for one line, short enough
-    /// to sit well inside the host's grace for its run to finish.
+    /// How long any message handed a cancelled token may still wait for the pipe, a prompt's last reply above all:
+    /// long enough for one line, and shorter than core's <c>AgentHostRun.ShutdownGrace</c>, five seconds today, so the
+    /// server can still end inside the host's grace.
     /// </summary>
     private static readonly TimeSpan LastReplyWindow = TimeSpan.FromSeconds(2);
 

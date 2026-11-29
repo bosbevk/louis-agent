@@ -1303,9 +1303,9 @@ real browser, not by reading the rules. Skill 18 (testing and shipping: what a v
 The console host's lifetime took SIGQUIT on every platform to stop gracefully, as .NET's own console lifetime does.
 On Windows SIGQUIT is Ctrl+Break, and a graceful stop is right for it. On Unix it means something else: end and leave
 a core dump, where the system's core limit allows one, which is how a hung process is diagnosed, and taking it threw
-that away. Now it is taken on Windows alone, a step away from .NET's own lifetime that the code says. A signal is a contract the platform
-wrote, so a program that handles one keeps what it means there. Skill 18 (testing and shipping: a process behaves as
-its platform's tools expect).
+that away. Now it is taken on Windows alone. That parts from .NET's own lifetime, and the code's summary says so. A
+signal is a contract the platform wrote, so a program that handles one keeps what it means there. Skill 18 (testing
+and shipping: a process behaves as its platform's tools expect).
 
 ## FX278 · A stop asks, waits, and then goes on
 

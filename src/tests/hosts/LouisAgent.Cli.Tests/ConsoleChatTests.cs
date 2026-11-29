@@ -13,6 +13,9 @@ namespace LouisAgent.Cli.Tests;
 /// </summary>
 public class ConsoleChatTests
 {
+    /// <summary>What the model answers when it is let finish: a word no banner or prompt of the chat holds.</summary>
+    private const string Answer = "Melktert";
+
     /// <summary>A chat whose host is already stopping ends before its first prompt, reading nothing.</summary>
     [Test]
     public async Task AChatOnAStoppingHost_EndsBeforeItsPrompt()
@@ -42,6 +45,27 @@ public class ConsoleChatTests
     }
 
     /// <summary>
+    /// A reply the stop catches is cancelled with it: the reply's own token is joined to the host's, so the model
+    /// stops, the chat says so, and the loop ends.
+    /// </summary>
+    [Test]
+    public async Task AReplyTheStopCatches_IsCancelled_SaidAsStopped()
+    {
+        using var stopping = new CancellationTokenSource();
+        var output = new StringWriter();
+        var input = new StopAfterFirstLine(stopping, "hello", "never read");
+
+        await new ConsoleChat(Engine(), input, output).RunAsync(stopping.Token);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(output.ToString(), Does.Contain(MessageText.Format(CliUserText.Stopped)));
+            Assert.That(output.ToString(), Does.Not.Contain(Answer), "the model never answered");
+            Assert.That(input.LinesRead, Is.EqualTo(1));
+        });
+    }
+
+    /// <summary>
     /// A single prompt the host's stop cancels ends cleanly, said as stopped: it never reaches the error path, which
     /// ends the process before the host can stop.
     /// </summary>
@@ -59,14 +83,14 @@ public class ConsoleChatTests
     /// <summary>An engine on a model that honours its cancellation, as a real one's client does.</summary>
     private static AgentEngine Engine() => new(new CompositeSkillProvider(), new CancellableModel(), TestPaths.Agent());
 
-    /// <summary>A model that stops with the cancellation it is handed, and otherwise answers "hi".</summary>
+    /// <summary>A model that stops with the cancellation it is handed, and otherwise answers <see cref="Answer"/>.</summary>
     private sealed class CancellableModel : IChatClient
     {
         public Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null,
             CancellationToken cancellationToken = default)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            return Task.FromResult(new ChatResponse(new ChatMessage(ChatRole.Assistant, "hi")));
+            return Task.FromResult(new ChatResponse(new ChatMessage(ChatRole.Assistant, Answer)));
         }
 
         public async IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(IEnumerable<ChatMessage> messages,
@@ -76,7 +100,7 @@ public class ConsoleChatTests
         {
             cancellationToken.ThrowIfCancellationRequested();
             await Task.Yield();
-            yield return new ChatResponseUpdate(ChatRole.Assistant, "hi");
+            yield return new ChatResponseUpdate(ChatRole.Assistant, Answer);
         }
 
         public object? GetService(Type serviceType, object? serviceKey = null) => null;
