@@ -35,7 +35,7 @@ public class SurfaceNamesTests
         "--web-press-radius", "--web-press-hang",
         "--web-pane-hover-lift", "--web-pane-hover-edge", "--web-pane-hover-shadow",
         "--web-lens-wall", "--web-lens-rise", "--web-lens-frost", "--web-lens-water",
-        "--web-glass-white", "--web-glass-grey", "--web-tilt",
+        "--web-glass-white", "--web-glass-grey", "--web-glass-least", "--web-tilt",
         "--web-pane-ink", "--web-pane-bright", "--web-pane-text", "--web-pane-soft-text", "--web-pane-quiet-text",
         "--web-pane-faint-text", "--web-pane-link", "--web-pane-line",
         "--web-pane-done-text", "--web-pane-ok", "--web-pane-warning", "--web-pane-tag-ink",

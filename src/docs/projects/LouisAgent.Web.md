@@ -974,7 +974,9 @@ field's box has a corner of its own, `--web-field-radius`, the small corner a bo
 otherwise: a theme that draws a field as a pill sets the pill, so the ring round a field in use follows its
 drawing, and a box of several lines keeps the small corner whatever the theme. A button's corner is `--web-press-radius`, the
 pill a button always was until a theme says otherwise, and glass, flat and retro set the pill. The space just
-above a button is drawn from `--web-press-hang`, a background that is `none` until a theme says otherwise. A theme
+above a `.btn` is drawn from `--web-press-hang`, a background that is `none` until a theme says otherwise. Only the
+`.btn` family hangs: a piece drawn by the surface tool's press under a class of its own, such as the form's submit
+button, the guide's door or the bar's chips, doesn't. A theme
 may hang two thin lines there, written in the sheet in the current colour. That colour is the fill's on a filled
 button and the words' own on an outlined one. Glass, flat and retro set `none`.
 
@@ -1014,6 +1016,11 @@ too. A colour that only comes down from what holds the card never beats a rule o
 holder with words of its own sets `--web-pane-words` too, as a demo's mocked site does in the mock tool's `wears()`,
 and its cards write in the business's ink. It is `currentColor` until a theme says otherwise, the colour such a word
 always had.
+
+A card given a glass colour (a piece's `GlassLook`, written on it as `data-glass` with its share) fills itself with
+that colour at the share it asks for, the rest see-through. The share is never less than the theme's
+`--web-glass-least`, which is 0% until a theme says otherwise. A theme whose cards are lit sets it to 100%, so a
+tinted card stays lit under the card's dark words instead of letting the page show through.
 
 Each of the card's twenty-three names is the page's own until a theme says otherwise. Glass, flat and retro set the
 page's own through one mixin of values in the themes project, `page-own`, so no card in them changes.

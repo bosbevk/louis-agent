@@ -126,8 +126,9 @@
     --web-lens-rise: 0;
     --web-lens-frost: 0;
     --web-lens-water: 0;
-    --web-glass-white: var(--bs-body-bg);
-    --web-glass-grey: var(--bs-tertiary-bg);
+    --web-glass-white: #faf9ff;
+    --web-glass-grey: #ebe8ff;
+    --web-glass-least: 100%;
     --web-tilt: 0;
 
     // What floats over the page takes the card's glow. A frosted float, such as the agent's answer, does not set its

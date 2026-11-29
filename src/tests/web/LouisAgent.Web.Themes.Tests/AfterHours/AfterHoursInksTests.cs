@@ -1,3 +1,4 @@
+using System.Globalization;
 using LouisAgent.Choices;
 using LouisAgent.Web.Components.Areas.Themes;
 using LouisAgent.Web.Testing.Styles;
@@ -135,6 +136,18 @@ public class AfterHoursInksTests
         from ground in CardGrounds
         select new TestCaseData(style, ink, ground).SetArgDisplayNames(style.Wire(), ink, ground);
 
+    /// <summary>The two glass colours a card may be given, and a share written as a percentage's whole.</summary>
+    private static readonly string[] Tints = ["--web-glass-white", "--web-glass-grey"];
+
+    private const double WholeShare = 100;
+
+    /// <summary>Every word a card writes on each glass colour it may be given, in each style.</summary>
+    private static IEnumerable<TestCaseData> OnATint() =>
+        from style in Styles
+        from ink in CardInks
+        from tint in Tints
+        select new TestCaseData(style, ink, tint).SetArgDisplayNames(style.Wire(), ink, tint);
+
     /// <summary>Each status's word over its wash on a card, in each style.</summary>
     private static IEnumerable<TestCaseData> AStatusInACard() =>
         from style in Styles
@@ -248,6 +261,23 @@ public class AfterHoursInksTests
 
         Assert.That(Contrast.Between(words, ground), Is.GreaterThanOrEqualTo(Contrast.ForWords),
             $"a lit cue's {words} on {ground}");
+    }
+
+    /// <summary>
+    /// A card given a white or grey glass shows at least the theme's least of it over the page, however little the
+    /// card asks for (Louis's pick "Tint from the lit card"). So every word the card writes reads on that least.
+    /// </summary>
+    [TestCaseSource(nameof(OnATint))]
+    public void ACardsWord_ReadsOnItsTintAtTheLeast(SiteStyle style, string ink, string tint)
+    {
+        var values = Values(style);
+        string least = Value(values, "--web-glass-least", inACard: false);
+        double share = double.Parse(least.TrimEnd('%'), CultureInfo.InvariantCulture) / WholeShare;
+        string ground = Contrast.Blend(Colour(values, tint, inACard: false), share, Colour(values, Page, false));
+        string words = Colour(values, ink, inACard: true);
+
+        Assert.That(Contrast.Between(words, ground), Is.GreaterThanOrEqualTo(Contrast.ForWords),
+            $"{ink} {words} on {tint} at {least}, {ground}");
     }
 
     /// <summary>A piece's word reads on its own fill, on the page and inside a card.</summary>

@@ -120,6 +120,7 @@ $page: color.mix(#9282ff, #ffffff, 54%);
     // The colours a panel's glass may take, white and the grey of the second button, as much as the panel says.
     --web-glass-white: #ffffff;
     --web-glass-grey: #8a8a98;
+    --web-glass-least: 0%;
     // And it leans towards the pointer, seven degrees across, as the design's cards.
     --web-tilt: 7;
 

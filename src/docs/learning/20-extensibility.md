@@ -1374,7 +1374,9 @@ and glass, flat and the code-review app's retro were set to what they show today
 is `--web-press-radius`, the pill it always was. The space above a button is `--web-press-hang`, which is `none` until
 a theme draws something there. That one is a value, not a file: After hours writes its two strings as two gradients in
 the button's own colour, so a filled button's strings take its fill and an outlined one's take its words. Louis's picks
-were "Every button, a framework name" and "A, two lines as a value".
+were "Every button, a framework name" and "A, two lines as a value". An outside review later pointed out that the
+form's submit button and the guide's door are presses drawn under classes of their own, not `.btn`, so they never
+hang. Louis's pick was "Narrow it to .btn": the strings belong to the sign-shaped buttons, and the docs say so.
 
 The third name was the interesting one. A card that is bright on a dark page must write dark words, but every piece
 inside a card reads the page's text names, so a bright card at night would carry pale words. The answer is the one
@@ -1446,6 +1448,15 @@ sheet the scope still adds its one attribute, and a colour that only comes down 
 a rule on the card itself. A demo's mocked site hands its business's ink down that way, so at night its plain words
 turned violet. The fix is that the mock tool's `wears()` sets `--web-pane-words` to the website's own ink as well:
 whoever has words of their own says so with the card's name.
+
+The same outside review found a second way to put dark words on the dark page. A card can be given a see-through
+glass colour, white or grey, and at night After hours' glass colours were the page's own deep violet, so a tinted
+card would have shown the page through under the card's dark words, about 1.9 to 1. Nothing on the site hit it,
+since the home window's tinted frame holds no words, but Louis's pick was "Tint from the lit card". The framework
+got one more name, `--web-glass-least`, the least share of the glass a card shows. At night After hours sets it to
+100% and its glass colours to the lit card's fills, so a tinted card is a lit window too. The home window's frame
+is now pale lilac at night instead of see-through, and a new contrast case holds every card word on both glass
+colours at that least share.
 
 A proof that nothing changed has to ignore the page's own motion. The card's words first turned pale in glass on a
 change that was meant to touch nothing, and the check that caught it became a part of its own skill. Pictures are taken

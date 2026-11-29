@@ -335,7 +335,14 @@ A plain tag writes in `--web-tag-ink`, which every theme here sets to `currentCo
 and After hours gives the card's name a soft dark violet, `#3d3670`, at night, since the tag's chip is light there.
 `--web-pane-words` is the colour of a word placed straight in a card with no rule of its own, the same soft dark
 violet at night in After hours. A piece's own colour beats it, but a colour handed down from what holds the card does
-not, so a holder with words of its own, such as a demo's mocked site, sets the name itself. And the status colours and three grounds have a number form, such
+not, so a holder with words of its own, such as a demo's mocked site, sets the name itself.
+
+A card can also be given a glass colour, white or grey, and a share of it, as the home page's window takes 40% grey.
+The theme gives the two colours, `--web-glass-white` and `--web-glass-grey`, and the least share a card shows,
+`--web-glass-least`. Glass, flat and retro say 0%, so a card shows exactly the share it asks for. At night After hours
+says 100% and makes its two colours the lit card's own pale fills, `#faf9ff` and `#ebe8ff`, because its card words
+are dark: a see-through card over the deep violet page would put them dark on dark. So at night a tinted card is a
+lit window like every other card, and `AfterHoursInksTests` holds each card word on both colours at the least share. And the status colours and three grounds have a number form, such
 as `--web-pane-panel-fill-rgb`, which a see-through colour reads. After hours writes those with the colours tool's
 `both()`, so the two forms come from one value.
 

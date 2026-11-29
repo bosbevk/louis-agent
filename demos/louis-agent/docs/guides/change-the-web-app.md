@@ -71,7 +71,8 @@ every name is the page's own. If your card is lit, a bright card on a dark page,
 grounds that read on the card's fill, as `theme-after-hours/_dark.scss` does, and write each one that has a number
 form with `@include colours.both(web-pane-panel-fill, #ebe8ff);` so both forms come from one value. `-words` loses
 to a piece's own colour but not to one handed down, so a part of your app that gives its cards words of its own sets
-`--web-pane-words` there too.
+`--web-pane-words` there too. A card can be given a see-through glass colour, so set `--web-glass-least` as well: 0%
+lets a card show the share it asks for, and 100% keeps a tinted card solid, which a lit card with dark words needs.
 `SurfaceNamesTests` lists every name a theme must set.
 
 The page's picture. `--web-page-lights` is what lies behind every page and `--web-page-lines` its lines: set each to
