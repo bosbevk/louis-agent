@@ -16,15 +16,17 @@ namespace LouisAgent.Core.Logging;
 
 /// <summary>
 /// Logging for every host: <see cref="Microsoft.Extensions.Logging.ILogger"/> with Serilog behind it, configured once
-/// per process by <c>AgentHost</c> (src/docs/CLAUDE.md, *Messages and logging*). Everything goes to <b>stderr</b>, never
-/// stdout, which carries the ACP and MCP protocols. With a log directory, events marked as records
+/// per process by <c>AgentHost</c> (src/docs/CLAUDE.md, *Messages and logging*). Everything goes to <b>stderr</b>,
+/// never stdout, which carries the ACP and MCP protocols. With a log directory, events marked as records
 /// (<see cref="RecordProperty"/>) go to their own JSON-lines files instead of the console. With
 /// <c>OTEL_EXPORTER_OTLP_ENDPOINT</c> set, every line also goes to that OpenTelemetry collector, named for its host
 /// (F52, ADR 0064).
 /// </summary>
 public static class AgentLogging
 {
-    /// <summary>Console lines read as they always have: <c>[INFO] …</c>, <c>[ERROR] …</c>, <c>[MCP] …</c>.</summary>
+    /// <summary>
+    /// Console lines read as they always have: <c>[INFO] …</c>, <c>[ERROR] …</c>, <c>[MCP] …</c>.
+    /// </summary>
     internal const string ConsoleTemplate = "[{Tag}] {Message:lj}{NewLine}{Exception}";
 
     /// <summary>
@@ -181,7 +183,9 @@ public static class AgentLogging
     internal static string ServiceName =>
         KebabOf((Assembly.GetEntryAssembly()?.GetName().Name ?? "agent").Replace("LouisAgent.", ""));
 
-    /// <summary>A PascalCase name in small letters, a dash where each new word starts: <c>CodingApi</c> is <c>coding-api</c>.</summary>
+    /// <summary>
+    /// A PascalCase name in small letters, a dash where each new word starts: <c>CodingApi</c> is <c>coding-api</c>.
+    /// </summary>
     private static string KebabOf(string name)
     {
         var kebab = new StringBuilder(name.Length + 4);
