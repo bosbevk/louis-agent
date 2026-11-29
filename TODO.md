@@ -25,7 +25,7 @@ first step ([src/docs/CLAUDE.md](src/docs/CLAUDE.md), rule 3), never here; the n
 tag `pre-work-log` (2026-11-07). When an item is finished its row moves to the [work log](src/docs/work-log.md). The
 known limitations below are facts about today, not tasks.
 
-## Open (109)
+## Open (110)
 
 | Id | What | Phase | Detail |
 |---|---|---|---|
@@ -85,6 +85,7 @@ known limitations below are facts about today, not tasks.
 | FX61 | A site whose host has no `ACCOUNTS_SQL_URL` still calls `/account/me` and `/account/providers`, gets `index.html` back and dies on the JSON (the starter's login and chat pages show Blazor's error bar); the client should take a host without accounts as "nobody signed in" (found in CL58) | Fixes | — |
 | FX252 | The coding agent's chat page lost its Stop button during a ten-minute turn (587 s, two builds) and took messages the server refused as "still answering" (409); not reproduced on 2026-11-27 (a 400 s silent turn kept its stream through curl and Chrome), so a cut stream now says so on the turn and each refusal is logged with its turn's age and whether it was cancelled; open until it happens again | Waiting for evidence | — |
 | FX259 | `EvalRoutesTests.ARunCutByTheHostsShutdown_IsLeftAsItWas` failed once in CI on PR #586 (2026-11-28) and passes here: `Expected: String containing ""status": "running""`, but the run's file said `"status": "could-not-finish"` with `"stoppedBecause": ""` and no conversations, so something wrote the run as it was cut, which FX251 meant to stop; the lead, not proved, is that the sessions call fails at shutdown with an error that isn't a cancellation, and `RunWork.KeepAsync` keeps it as a failure | Now | — |
+| FX267 | The admin's Overview card and page say "unknown" cost for a day with no talks (seen on `:5080/admin`, 2026-11-29: "0 talks today, unknown cost"), the mistake FX261 fixed for the Budgets page alone: core's `UsageReport.Total` gives a null cost for no records as it does for unpriced ones, and `OverviewReader` reads it; where the rule lives, in core's total for every host or in each reader, is Louis's pick | Now | — |
 | F90 | WhatsApp as a host | Later | — |
 | F92 | Voice: the person talks, our API turns it into text behind the chat's seam, the text lands in the box to check (Louis's pick B, 2026-11-11) | Later | [draft](src/docs/plans/F92-voice-input.md) |
 | F45 | Knowledge and retrieval | Later | — |

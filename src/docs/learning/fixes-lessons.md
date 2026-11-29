@@ -1298,6 +1298,19 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX266 · "Started" is not "done", and a flag that says done must wait for it
+
+The admin's home asked for its key though the key was saved. Two of its four cards read fine and two were refused,
+with one key, on one page load. Every page and card does the same thing before it asks the API: is the store
+loaded, and if not, load it. The store set its flag at the top of the load, before the browser had answered. In
+a browser that answer takes a moment, so the first card waited for the keys and every card after it saw "loaded",
+skipped the wait and asked the API with no key at all. The refusal put the key box up, saving a key reloaded the
+page, and the race ran again. It was found by reading which cards failed, not which key: the same key can't be
+right for two and wrong for two. Now the store keeps the read that is going and hands the same one to whoever
+asks meanwhile, and says loaded only when it is through, so twenty call sites are right without one of them
+changing. The pattern has a name, single flight: many callers, one piece of work, one result. Skill 18 (testing
+and shipping: the test's browser answered at once, so the test never met the race the real one always has).
+
 ## FX265 · A rule about words needs a test that reads the words
 
 "Not read: the admin key, or the API." stood on five admin cards, and four admin pages and a pack's panel opened

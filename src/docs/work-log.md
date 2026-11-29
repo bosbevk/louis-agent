@@ -13,12 +13,12 @@
 | Kind | Done | Open in the TODO |
 |---|---|---|
 | Features (`F`) | 174 | 75 |
-| Fixes (`FX`) | 253 | 5 |
+| Fixes (`FX`) | 254 | 6 |
 | Cleanups (`CL`) | 49 | 25 |
 
 A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per item.
 
-## Open (104 in the TODO)
+## Open (105 in the TODO)
 
 | Id | What | Phase |
 |---|---|---|
@@ -78,6 +78,7 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | FX61 | A site whose host has no `ACCOUNTS_SQL_URL` still calls `/account/me` and `/account/providers`, gets `index.html` back and dies on the JSON (the starter's login and chat pages show Blazor's error bar); the client should take a host without accounts as "nobody signed in" (found in CL58) | Fixes |
 | FX252 | The coding agent's chat page lost its Stop button during a ten-minute turn and took messages the server refused as "still answering"; logged since 2026-11-27, waiting for evidence | Waiting for evidence |
 | FX259 | An eval run cut by its host's shutdown was once kept as could not finish, failing `ARunCutByTheHostsShutdown_IsLeftAsItWas` in CI | Now |
+| FX267 | The admin's Overview says "unknown" cost for a day with no talks, as the Budgets page did before FX261 | Now |
 | F90 | WhatsApp as a host | Later |
 | F92 | Voice: the person talks, our API turns it into text behind the chat's seam, the text lands in the box to check (Louis's pick B, 2026-11-11) | Later |
 | F45 | Knowledge and retrieval | Later |
@@ -307,10 +308,11 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (253 done)
+## Fixes (254 done)
 
 | Id | When | What |
 |---|---|---|
+| FX266 | 2026-11-29 | The admin's home no longer asks for a key that is saved: the browser's store hands one read of the saved keys to everyone who asks while it is going, and says loaded only once it is through |
 | FX265 | 2026-11-29 | No colon in the admin's words: "Not read: the admin key, or the API." on five cards, four pages' opening lines and a pack's hint reworded as sentences; a test refuses a colon or a semicolon in the fixed words markup hands a control |
 | FX264 | 2026-11-29 | A field's box has the corner its theme draws (`--web-field-radius`, a pill in glass), so the ring round a field in use follows the drawing and no corner sticks out |
 | FX263 | 2026-11-29 | A choice field's open list is the theme's where the browser can hand it over (`appearance: base-select`): a float on the menu's colour, the chosen item tinted and ticked; a field that can't be changed looks it |
