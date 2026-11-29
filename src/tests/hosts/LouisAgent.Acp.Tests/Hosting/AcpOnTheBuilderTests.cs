@@ -43,6 +43,41 @@ public class AcpOnTheBuilderTests
     }
 
     /// <summary>
+    /// The server owns the host it runs on (Louis's pick C2 of #604's review): a hosted service registered on the
+    /// builder is started before the server answers and stopped once Rider closes the pipe.
+    /// </summary>
+    [Test]
+    public async Task TheServer_StartsAndStopsTheHostsServices()
+    {
+        var steps = new List<string>();
+        var builder = Host.CreateApplicationBuilder([]);
+        builder.AddLouisAgent(_ => { });
+        builder.Services.AddSingleton(AgentHost.Build(new LlmOptions(), TestPaths.Agent(), new NoModelFactory()));
+        builder.Services.AddHostedService(_ => new RecordingService(steps));
+        var host = builder.Build();
+
+        await StdoutOfAsync(() => host.RunAcpAsync());
+
+        Assert.That(steps, Is.EqualTo(new[] { "start", "stop" }));
+    }
+
+    /// <summary>A hosted service that writes down its start and its stop.</summary>
+    private sealed class RecordingService(List<string> steps) : IHostedService
+    {
+        public Task StartAsync(CancellationToken cancellationToken)
+        {
+            steps.Add("start");
+            return Task.CompletedTask;
+        }
+
+        public Task StopAsync(CancellationToken cancellationToken)
+        {
+            steps.Add("stop");
+            return Task.CompletedTask;
+        }
+    }
+
+    /// <summary>
     /// What a server writes to stdout when Rider sends it the one initialize line and closes the pipe.
     /// </summary>
     private static async Task<string> StdoutOfAsync(Func<Task> run)

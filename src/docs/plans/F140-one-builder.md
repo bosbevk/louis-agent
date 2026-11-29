@@ -232,7 +232,19 @@ order that was a comment into an order the code holds. It sits under skill 20, E
 
 ## Approved during the build
 
-Nothing yet.
+**2026-11-29, from #604's review (F140.1).** Four picks that reach past F140.1:
+
+- **C1, the .env files load inside `AddLouisAgent`**, before the program's lambda runs, and the host's configuration is
+  reloaded in place: "That is the correct lifecycle point, and it fixes both the settings-pack problem and F140's
+  admin-key contract without sacrificing lazy context construction." So the admin key F140.2's API part reads in its
+  register phase sees the `.env` files.
+- **C2, a console host owns the host's lifecycle**: the CLI and the ACP server start the host, run, then stop and
+  dispose it, even on a failure. The MCP server's second host stays as a named exception in F140.1, and **F140.2 must
+  remove it**, in his words: "Make removing this second host an explicit F140.2 requirement. Its registration phase must
+  allow the MCP SDK to register its services on the original builder, so the MCP server can run from the same host."
+- **C3, `AddLouisAgent` owns the host's logging**: a provider added before it is removed, one added after it stays, and
+  in F140.2 the ASP.NET hosts' lines go through core's pipeline too.
+- **C4, MCP's run is tested through a seam**, the function that serves.
 
 ## Sources
 

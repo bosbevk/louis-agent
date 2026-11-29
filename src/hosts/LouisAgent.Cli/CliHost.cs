@@ -1,6 +1,6 @@
 using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Hosting;
-using Microsoft.Extensions.DependencyInjection;
+using LouisAgent.Core.Hosting.Builder;
 using Microsoft.Extensions.Hosting;
 
 namespace LouisAgent.Cli;
@@ -21,9 +21,12 @@ public static class CliHost
     public static Task RunAsync(string[] args, AgentCatalog catalog, HostServices? services = null) =>
         ChatAsync(args, AgentHost.Build(catalog, services ?? HostServices.None));
 
-    /// <summary>The same, on the host the builder made: its context, built the first time it is asked for.</summary>
+    /// <summary>
+    /// The same, on the host the builder made: it starts the host, chats on its context, then stops and disposes the
+    /// host, even when the chat fails (Louis's pick C2 of #604's review).
+    /// </summary>
     public static Task RunCliAsync(this IHost host, string[] args) =>
-        ChatAsync(args, host.Services.GetRequiredService<AgentHostContext>());
+        host.RunAgentAsync(context => ChatAsync(args, context));
 
     /// <summary>Answers the one prompt given, or opens a chat on the host's engine.</summary>
     private static async Task ChatAsync(string[] args, AgentHostContext host)

@@ -34,9 +34,31 @@ public static class McpHost
     /// The same, on the host the builder made (F140.1): its catalogue and its services, and never its context, since a
     /// tool host has no model.
     /// </summary>
-    public static Task RunMcpAsync(this IHost host, string[] args) =>
-        RunAsync(args, host.Services.GetRequiredService<AgentCatalog>(),
-            host.Services.GetRequiredService<HostServices>());
+    /// <remarks>
+    /// For now the outer host is only where the parts were composed: the MCP SDK's transport runs on a second host of
+    /// its own, built in <see cref="RunAsync(string[], AgentCatalog, HostServices?)"/>, which logs to stderr by its own
+    /// setting, not through core's logger. The outer host is disposed when the server finishes. Louis's pick C2 of
+    /// #604's review: F140.2's register phase lets the SDK register on the program's own builder, and this second host
+    /// goes then.
+    /// </remarks>
+    public static Task RunMcpAsync(this IHost host, string[] args) => RunMcpAsync(host, args, RunAsync);
+
+    /// <summary>
+    /// The same, with the function that serves, so a test can hold that the host's own parts are what it serves.
+    /// </summary>
+    internal static async Task RunMcpAsync(this IHost host, string[] args,
+        Func<string[], AgentCatalog, HostServices?, Task> serve)
+    {
+        try
+        {
+            await serve(args, host.Services.GetRequiredService<AgentCatalog>(),
+                host.Services.GetRequiredService<HostServices>());
+        }
+        finally
+        {
+            host.Dispose();
+        }
+    }
 
     /// <summary>Serves the tools from your catalogue, over whichever transport the settings name.</summary>
     public static async Task RunAsync(string[] args, AgentCatalog catalog, HostServices? services = null)

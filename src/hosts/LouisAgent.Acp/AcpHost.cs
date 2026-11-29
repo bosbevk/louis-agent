@@ -2,6 +2,7 @@ using LouisAgent.Composition.Logging;
 using LouisAgent.Acp.Messages;
 using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Hosting;
+using LouisAgent.Core.Hosting.Builder;
 using LouisAgent.Core.Logging;
 using LouisAgent.Core.Messages;
 using Microsoft.Extensions.DependencyInjection;
@@ -23,23 +24,26 @@ public static class AcpHost
 {
     /// <summary>Runs the server. If it fails, the reason goes to the log and the process exits with an error.</summary>
     public static Task RunAsync(AgentCatalog catalog, HostServices? services = null) =>
-        RunAsync(() => AgentHost.Build(catalog, services ?? HostServices.None));
+        GuardAsync(() => ServeAsync(AgentHost.Build(catalog, services ?? HostServices.None)));
 
     /// <summary>
-    /// Runs the server on the host the builder made (F140.1): its context, built the first time it is asked for. If it
-    /// fails, the reason goes to the log and the process exits with an error, as <see cref="RunAsync(AgentCatalog,
+    /// Runs the server on the host the builder made (F140.1): it starts the host, serves on its context, then stops
+    /// and disposes the host (Louis's pick C2 of #604's review). If anything fails, starting the host among it, the
+    /// reason goes to the log and the process exits with an error, as <see cref="RunAsync(AgentCatalog,
     /// HostServices?)"/> does.
     /// </summary>
-    public static Task RunAcpAsync(this IHost host) =>
-        RunAsync(host.Services.GetRequiredService<AgentHostContext>);
+    public static Task RunAcpAsync(this IHost host) => GuardAsync(() => host.RunAgentAsync(ServeAsync));
 
-    /// <summary>Builds the host's context, runs the server on it, and logs why if either fails.</summary>
-    private static async Task RunAsync(Func<AgentHostContext> build)
+    /// <summary>Serves Rider on the host's engine until it closes the pipe.</summary>
+    private static Task ServeAsync(AgentHostContext host) =>
+        new AcpServer(host.Engine, usageInChat: host.Agent.UsageInChat).RunAsync();
+
+    /// <summary>Runs the server, and logs why if it fails.</summary>
+    private static async Task GuardAsync(Func<Task> serve)
     {
         try
         {
-            var host = build();
-            await new AcpServer(host.Engine, usageInChat: host.Agent.UsageInChat).RunAsync();
+            await serve();
         }
         catch (Exception ex)
         {
