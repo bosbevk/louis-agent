@@ -207,6 +207,12 @@ stops the chat, so a second tap is refused with "nothing to go on from" rather t
 chat may go on once the owner approved it; before that the route refuses, saying the site's owner hasn't agreed.
 Both refusals are a conflict, 409, in words.
 
+Going on is a permission, not the turn itself. Once it is given, the chat sends an ordinary message with
+`carryOn` and no words, and the API's own message route asks the model, in its own words, to carry on from where
+it stopped. So the answer runs the one path every turn takes, with its files, its pacing, its save and the budgets'
+check, and the budgets library never starts a turn. A `carryOn` sent without the permission does no harm: the check
+stops it again at the same budget.
+
 The owner answers behind the admin key. `GET /v1/admin/budgets/asks` lists the asks waiting, oldest first, as
 `WaitingBudgetAsksReply`: each ask's chat, its budget, the grants it already had, when it asked, and what the chat has
 spent at that budget, which the check works out from the running total (none when the budget has since been

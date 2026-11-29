@@ -29,6 +29,27 @@ public class TurnStreamPromptTests
                                        "The page says:\nA few lines of your own.]"));
     }
 
+    /// <summary>
+    /// A message that carries on past a budget (F7.3) asks the model, in our words, to carry on from where it stopped.
+    /// </summary>
+    [Test]
+    public void ACarryOn_AsksTheModelToCarryOn()
+    {
+        var request = new SendMessageRequest(null, null, CarryOn: true);
+
+        Assert.That(TurnStream.BuildPrompt(request), Is.EqualTo(MessageText.Format(ApiModelText.CarryOn)));
+    }
+
+    /// <summary>A carry-on with words of its own puts them after ours.</summary>
+    [Test]
+    public void ACarryOn_WithWords_PutsThemAfterOurs()
+    {
+        var request = new SendMessageRequest("and the price?", null, CarryOn: true);
+
+        Assert.That(TurnStream.BuildPrompt(request),
+            Is.EqualTo($"{MessageText.Format(ApiModelText.CarryOn)}\n\nand the price?"));
+    }
+
     /// <summary>A long page is cut at 6,000 characters and the block says so.</summary>
     [Test]
     public void ALongPage_IsCut_AndSaysSo()

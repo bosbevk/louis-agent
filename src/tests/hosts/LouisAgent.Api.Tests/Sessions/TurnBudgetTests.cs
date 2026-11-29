@@ -203,4 +203,33 @@ public class TurnBudgetTests
             Assert.That(model.Requests, Is.Empty);
         });
     }
+
+    /// <summary>
+    /// A message that carries on past a budget (F7.3), <c>carryOn</c> and no words of its own, isn't refused as
+    /// empty: it streams the model's answer to our words asking it to carry on from where it stopped.
+    /// </summary>
+    [Test]
+    public async Task ACarryOn_StreamsTheAnswer_ToOurWordsAskingToCarryOn()
+    {
+        var model = new FakeChatClient(_ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "As I was saying")));
+        await using var app = ApiTestHost.Build(model: model);
+        await app.StartAsync();
+        var client = app.GetTestClient();
+        var open = new CreateSessionRequest(null, null, null, [TestToolset.Files.Wire()]);
+        using var opened = await client.PostAsJsonAsync("/v1/sessions", open, SessionJson.SnakeCase);
+        using var body = JsonDocument.Parse(await opened.Content.ReadAsStringAsync());
+        string id = body.RootElement.GetProperty("session_id").GetString()!;
+
+        // The field as the web's chat writes it, camelCase.
+        using var carryOn = new StringContent("""{"carryOn":true}""", System.Text.Encoding.UTF8, "application/json");
+        using var sent = await client.PostAsync($"/v1/sessions/{id}/messages", carryOn);
+        string stream = await sent.Content.ReadAsStringAsync();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(stream, Does.Contain("As I was saying"));
+            Assert.That(model.Requests.SelectMany(asked => asked.Messages).Select(message => message.Text),
+                Has.Some.Contains(MessageText.Format(ApiModelText.CarryOn)));
+        });
+    }
 }
