@@ -1,3 +1,4 @@
+using LouisAgent.Choices;
 using LouisAgent.Web.Components.Areas.Themes;
 using LouisAgent.Web.Testing.Styles;
 using LouisAgent.Web.Themes.AfterHours;
@@ -5,40 +6,42 @@ using LouisAgent.Web.Themes.AfterHours;
 namespace LouisAgent.Web.Themes.Tests.AfterHours;
 
 /// <summary>
-/// F185.1: the night sheet of After hours is one block that sets every name the framework sets, and a card at night
-/// is a lit window: a bright fill with dark words (Louis's pick "A, lit windows"). Read from what the themes
-/// project's build compiles. Only the dark style has a sheet so far.
+/// F185.1: each sheet of After hours, night and dusk, is one block that sets every name the framework sets, and a card
+/// at night is a lit window: a bright fill with dark words (Louis's pick "A, lit windows"). Read from what the themes
+/// project's build compiles.
 /// </summary>
 public class AfterHoursSheetTests
 {
-    /// <summary>The night block's selector, as Sass writes it.</summary>
-    private const string Night = ":root[data-theme=after-hours][data-style=dark]";
-
     /// <summary>The values After hours sets at night.</summary>
     private static IReadOnlyDictionary<string, string> Values() =>
         ThemeSheet.Values(CompiledThemes.Css(), AfterHoursTheme.Theme, SiteStyle.Dark);
 
-    /// <summary>The night sheet is one block, so the values a test reads are all of them.</summary>
-    [Test]
-    public void TheNightSheet_IsOneBlock()
+    /// <summary>Each style's sheet is one block, so the values a test reads are all of them.</summary>
+    [TestCase(SiteStyle.Dark)]
+    [TestCase(SiteStyle.Light)]
+    public void EachStylesSheet_IsOneBlock(SiteStyle style)
     {
         string css = CompiledThemes.Css();
+        string block = $":root[data-theme={AfterHoursTheme.Theme.Id}][data-style={style.Wire()}]";
 
-        Assert.That(css.Split(Night).Length - 1, Is.EqualTo(1));
+        Assert.That(css.Split(block).Length - 1, Is.EqualTo(1));
     }
 
-    /// <summary>At night, After hours leaves none of the framework's names unset.</summary>
-    [Test]
-    public void AtNight_SetsEveryNameTheFrameworkDoes()
+    /// <summary>In each style, After hours leaves none of the framework's names unset.</summary>
+    [TestCase(SiteStyle.Dark)]
+    [TestCase(SiteStyle.Light)]
+    public void EachStyle_SetsEveryNameTheFrameworkDoes(SiteStyle style)
     {
         string css = CompiledThemes.Css();
         var names = ThemeSheet.NamesToSet(css);
         Assert.That(names, Has.Count.GreaterThan(50), "the framework's names were read");
 
-        Assert.That(ThemeSheet.Missing(css, AfterHoursTheme.Theme, SiteStyle.Dark, names), Is.Empty);
+        Assert.That(ThemeSheet.Missing(css, AfterHoursTheme.Theme, style, names), Is.Empty);
     }
 
-    /// <summary>A card is a lit window: a bright fill, and the words on it the dark ones, not the page's pale ones.</summary>
+    /// <summary>
+    /// A card is a lit window: a bright fill, and the words on it the dark ones, not the page's pale ones.
+    /// </summary>
     [Test]
     public void ACard_IsBright_WithDarkWordsOnIt() => Assert.Multiple(() =>
     {
@@ -109,7 +112,9 @@ public class AfterHoursSheetTests
         Assert.That(values["--web-chip-edge"], Is.EqualTo("1px solid #2a1f86"));
     });
 
-    /// <summary>The mark is flat's violet disc: the three marks are flat's files and no other drawing is named.</summary>
+    /// <summary>
+    /// The mark is flat's violet disc: the three marks are flat's files and no other drawing is named.
+    /// </summary>
     [Test]
     public void TheMark_IsFlatsDisc()
     {

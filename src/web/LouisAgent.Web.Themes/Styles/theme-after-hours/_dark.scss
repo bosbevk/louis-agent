@@ -1,9 +1,12 @@
 /* After hours, at night (F185.1, ADR 0124): a deep violet page with pale words, and a card that is a lit window: a
    bright fill with dark words on it, a soft violet glow round it and no edge, with small square corners. The bar, an
-   inset and a chip sit on the page with a violet line. The one colour is Ultraviolet. The mark is flat's violet disc.
-   What this sheet does not name is flat's dark value, so a press, the page's lights, the button's corner and its hang
-   wait for the steps that set them. The red, amber, blue and green, the caption on a photo's mat and the hover grey are
-   the framework's own, and the faces and the easing the framework's. */
+   inset and a chip sit on the page with a violet line. What floats over the page with the page's words in it, the
+   search window, a veil and the agent's answer, is a panel's deep violet, since only a card sets its own words. A
+   step's number is a small lit label with dark words wherever it stands, and a code word a deep violet chip with
+   pale words, so both read on the page and inside a card. The one colour is Ultraviolet. The mark is flat's violet
+   disc. The page's lights, the button's corner and its hang wait for the steps that set them. The red, amber, blue
+   and green, the caption on a photo's mat and the hover grey are the framework's own, and the faces and the easing
+   the framework's. Every word here is held to 4.5 to 1 on what it stands on by AfterHoursInksTests. */
 
 @use "web/tools/colours";
 @use "theme-art";
@@ -33,24 +36,24 @@
     --web-primary-deep: #3a22c4;
     --bs-primary-bg-subtle: #110a40;
     --bs-primary-text-emphasis: #e2dfff;
-    --bs-success: #2b2b33;                                // your messages, under the same white ink as a press
+    --bs-success: #2a1f86;                                // your messages, under the same white ink as a press
     --web-success-deep: var(--bs-success);                // one solid colour: your message has no fade
-    --bs-success-bg-subtle: #1a1a1f;
-    --web-sidebar-foot: #141418;
-    --web-sidebar-foot-deep: #000000;
-    --bs-link-color: #f4f4f6;
+    --bs-success-bg-subtle: #0d0930;
+    --web-sidebar-foot: #0d0930;
+    --web-sidebar-foot-deep: #07051c;
+    --bs-link-color: #e2dfff;                             // a link the palest violet, brighter than the words
 
     --web-on-primary: #ffffff;
     --web-bright: #f4f2ff;
     --web-soft-text: #c9c3f5;
-    --web-settings-text: #c9c9d1;
+    --web-settings-text: #c9c3f5;
     --web-error-text: #e8a39c;
     --web-photo-text: #333333;
-    --web-border-hover: #55555f;
-    --web-scrollbar: #404048;
-    --web-dialog-bg: #141418;
-    --web-code-number: #c9c9d1;
-    --web-code-comment: #8c8c98;
+    --web-border-hover: #6b4dff;
+    --web-scrollbar: #2a1f86;
+    --web-dialog-bg: #0d0930;                             // the search window: a panel, so the page's words read in it
+    --web-code-number: #c9c3f5;
+    --web-code-comment: #9a93cf;
     --web-live-dot: #9282ff;
 
     --bs-emphasis-color: #f4f2ff;
@@ -58,7 +61,7 @@
     --bs-secondary-color: #c9c3f5;
     --bs-tertiary-color: #9a93cf;                         // the faint words
     --bs-border-color: #2a1f86;
-    --web-code-bg: #1a1a1f;
+    --web-code-bg: #0d0930;
     --web-cta: #6b4dff;
     --bs-box-shadow-sm: none;
     --bs-box-shadow: none;
@@ -98,7 +101,7 @@
     --web-pane-line: #cfc9ff;
     // Under the pointer it stays where it is: no shading, so no shadow.
     --web-pane-hover-lift: 0px;
-    --web-pane-hover-edge: inset 0 0 0 1px #55555f;
+    --web-pane-hover-edge: inset 0 0 0 1px #6b4dff;
     --web-pane-hover-shadow: 0 0 transparent;
     // The lens: nothing bends.
     --web-lens-wall: 0;
@@ -109,14 +112,15 @@
     --web-glass-grey: var(--bs-tertiary-bg);
     --web-tilt: 0;
 
-    // What floats over the page takes the card's glow.
+    // What floats over the page takes the card's glow. A frosted float, such as the agent's answer, does not set its
+    // own words as a card does, so it is a panel's deep violet and the page's pale words read on it.
     --web-float-shadow: var(--web-pane-shadow);
-    --web-frost-fill: var(--web-pane-fill);
+    --web-frost-fill: #0d0930;
     --web-frost-blur: var(--web-pane-blur);
 
-    // A veil, a panel on the stage: solid, as a pane is.
-    --web-veil-fill: var(--web-pane-fill);
-    --web-veil-edge: 1px solid #404048;
+    // A veil, a panel on the stage: solid, as a pane is, and deep violet, since it holds the page's words.
+    --web-veil-fill: #0d0930;
+    --web-veil-edge: 1px solid #2a1f86;
     --web-veil-blur: none;
 
     // An inset, set into the page: a panel's colour and the violet line.
@@ -155,10 +159,10 @@
     // line white.
     --web-press-hover-fill: #9282ff;
     --web-quiet-hover-fill: #ffffff;
-    --web-quiet-hover-ink: #0c0c0e;
+    --web-quiet-hover-ink: #110a40;
     --web-chip-hover-edge: 1px solid #ffffff;
-    // A tile's icon stands on black, darker than its card, with no shadow.
-    --web-icon-fill: #0c0c0e;
+    // A tile's icon stands on the palest violet, a step darker than its lit card, with no shadow.
+    --web-icon-fill: #e2dfff;
     --web-icon-shadow: none;
 
     // The mark: flat's violet disc carrying the brand's l with a violet step under it, drawn whole; so nothing fills
@@ -178,14 +182,16 @@
     --web-violet-3: #3a22c4;
     --web-violet-4: #110a40;
 
-    // A code word: the page's words on the code grey with the page's line.
+    // A code word: a deep violet chip with pale words of its own and the line it stands among, so it reads on the page
+    // and inside a lit card alike.
     --web-code-word-fill: var(--web-code-bg);
-    --web-code-word-ink: var(--bs-body-color);
+    --web-code-word-ink: #c9c3f5;
     --web-code-word-edge: 1px solid var(--bs-border-color);
 
-    // A step's number: a squared label, the pane's colour in a hairline, the number in the code face.
+    // A step's number: a squared label, lit as a card is, with dark words of its own wherever it stands, in a
+    // hairline, the number in the code face.
     --web-step-fill: var(--web-pane-fill);
-    --web-step-ink: var(--bs-emphasis-color);
+    --web-step-ink: #110a40;
     --web-step-edge: 1px solid var(--bs-border-color);
     --web-step-shadow: none;
     --web-step-radius: var(--web-small-radius);

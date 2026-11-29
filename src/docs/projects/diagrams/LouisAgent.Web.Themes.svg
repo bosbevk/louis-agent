@@ -270,8 +270,8 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <text class="crd-name" x="523" y="263" text-anchor="start">After hours</text>
       <text class="pic-text" x="477" y="298" text-anchor="start">A site writes .AfterHours(),</text>
       <text class="pic-text" x="477" y="316" text-anchor="start">and its areas list the After</text>
-      <text class="pic-text" x="477" y="334" text-anchor="start">hours theme; it has its</text>
-      <text class="pic-text" x="477" y="352" text-anchor="start">night sheet so far.</text>
+      <text class="pic-text" x="477" y="334" text-anchor="start">hours theme, at night and at</text>
+      <text class="pic-text" x="477" y="352" text-anchor="start">dusk.</text>
       <rect class="mrq-glass" x="688.5" y="222" width="207.5" height="174" rx="14" />
       <rect class="mrq-edge" x="716.5" y="221.5" width="151.5" height="1.6" rx="0" />
       <rect class="crd-tint" x="706.5" y="240" width="34" height="34" rx="10" />
