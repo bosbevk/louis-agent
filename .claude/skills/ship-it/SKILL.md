@@ -93,10 +93,10 @@ the unit tests, then the integration tests. A push to a branch with no pull requ
 
 - **Louis merges.** On his "merge", it is a merge commit, so each step stays its own commit on `main`.
 - **The code review comes first, and its findings are resolved** (Louis, 2026-11-29: "this code review skill
-  must run before each merge, and the findings must be resolved, then merged"). Run `/review-the-code` on the
-  pull request's last push, a docs-only one too. The reviewer only reports. A finding is resolved when the
-  thread that built the work fixed it, or when he said to leave it. A fix is a new push, so the reviewer reads
-  the changed lines again and the checks run again before the merge.
+  must run before each merge, and the findings must be resolved, then merged"). Ask him whether
+  `/review-the-code` runs on the pull request's last push, a docs-only one too, and after the fixes whether it
+  reviews them again (his pick "Both", 2026-11-30). The reviewer only reports. A finding is resolved when the
+  thread that built the work fixed it, or when he said to leave it. A fix is a new push, so its checks run again.
 - **A change with code is reviewed by a fresh thread** (Louis, 2026-11-29: "add that line to ship-it"), since
   `/review-the-code` holds that code is reviewed by a thread that didn't write it. So on "merge", the thread that
   built a branch with code merges `main` in, runs the full suite, pushes, opens the pull request and hands the
