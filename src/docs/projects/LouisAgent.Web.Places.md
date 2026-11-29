@@ -93,7 +93,7 @@ src/web/LouisAgent.Web.Places/
 src/tests/web/LouisAgent.Web.Places.Tests/   # PlaceLayoutTests
 ```
 
-The rule itself, `SiteAddresses`, stays in the framework's web (`Components/Site/Addresses/`), since the guide, the
+The rule itself, `SiteAddresses`, stays in the framework's web (`Controls/Site/Addresses/`), since the guide, the
 section index and the address bar read it too.
 
 ## Configuration

@@ -32,7 +32,7 @@ CI (`.github/workflows/ci.yml`) runs on Ubuntu, on each pull request and each me
 solution with `--filter "Category!=Integration"`, then with `--filter "Category=Integration"` and
 `INTEGRATION_REQUIRED=1`.
 
-Two ratchets in `core.tests/Categories/` keep this honest. `IntegrationTestsAreMarkedTests` checks that a test that
+Two ratchets in `LouisAgent.Core.Tests/Categories/` keep this honest. `IntegrationTestsAreMarkedTests` checks that a test that
 asks for the outside, or uses a process, Mongo or the runner, is marked, with no raw skip. `IntegrationPlacementTests`
 checks that the mark and the project agree.
 
@@ -96,8 +96,8 @@ core naming no product.
 
 A handful more each guard one boundary. `SolutionLayoutTests` holds the folders on disk to what ships: `src/` holds
 only the framework, and anything that names a product is under `demos/`. `SiteBoundaryTests` holds that nothing else
-in `src/` references the site. `PackWebBoundaryTests` keeps a pack and its web views apart. `ChoicesProjectTests`,
-`EvalProtocolProjectTests` and `DiagramsProjectTests` keep those three projects leaves. `EngineAsksItsTypesTests`
+in `src/` references the site. `PackWebBoundaryTests` keeps a pack and its web views apart. `ChoicesProjectTests` and
+`DiagramsProjectTests` keep those two projects leaves. `EngineAsksItsTypesTests`
 holds the diagram engine to asking its types. `PromptFolderTests` holds that the prompts' folder is named in one place,
 and `SkillsLayoutTests` that skill files follow the levels.
 
@@ -194,7 +194,7 @@ way `dotnet new louis-site` does.
 The framework as a product installs it is tested from outside the repository. `LouisAgent.Packages.IntegrationTests`,
 in `src/tests/packages/`, packs the framework's packages into a folder at a version of its own, checks that a package names its
 framework dependencies at the versions it was packed with, and writes a console project in a temporary folder that
-knows only that folder and nuget.org, then runs an agent from it. `PackagesTests` in `core.tests` holds which projects
+knows only that folder and nuget.org, then runs an agent from it. `PackagesTests` in `LouisAgent.Core.Tests` holds which projects
 are packages, and `PublishWorkflowTests` and `ConsumeWorkflowTests` hold the two workflows that publish them and
 restore them from GitHub Packages ([Publish the framework](../guides/publish-the-framework.md)).
 

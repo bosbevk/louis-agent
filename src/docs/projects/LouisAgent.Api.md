@@ -413,7 +413,7 @@ The day's tag is made from the visitor's stable key, and the chat keeps that key
 across a restart. The door remembers the chats it let in only in memory, so the session store keeps the key beside
 the identity the chat was admitted as (`StoredSession.VisitorKey`, `visitor_key` in MongoDB). After a restart the
 door lets a stored visitor's chat in again under that key, never under the address that resumes it, so a chat opened
-from one address and resumed from another still counts for the first. A chat stored with no key, one kept before
+from one address and resumed from another still counts for the first. The day's cap is the one count that follows the address: the door remembers the resumed chat under the address that resumed it, so a child it opens counts against that address's cap, while its tags stay the stored key's. A chat stored with no key, one kept before
 keys were, counts as no visitor's: its turns drop the day tag it opened with rather than keep a stale one, and keep
 its visitors' service tag, so it still counts toward the visitors' budgets but toward no one visitor's. A child a
 visitor's chat opens, asking another agent, takes its parent's key, never one made from the address that resumed the
