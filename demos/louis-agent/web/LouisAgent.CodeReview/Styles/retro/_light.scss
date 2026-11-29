@@ -85,6 +85,8 @@
     --web-field-radius: var(--bs-border-radius);
     // A button is a pill, as it has always been drawn.
     --web-press-radius: var(--web-pill-radius);
+    // Nothing hangs above a button.
+    --web-press-hang: none;
 
     // Under the pointer it stays where it is and its line turns to the colour you press.
     --web-pane-hover-lift: 0px;

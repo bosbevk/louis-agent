@@ -101,6 +101,8 @@ $page: color.mix(#9282ff, #ffffff, 54%);
     --web-field-radius: var(--web-pill-radius);
     // A button is a pill, as it has always been drawn.
     --web-press-radius: var(--web-pill-radius);
+    // Nothing hangs above a button.
+    --web-press-hang: none;
     // Under the pointer it lifts, and its light is in the hover drawing: no edge, and the shadow it always throws.
     --web-pane-hover-lift: -3px;
     --web-pane-hover-edge: 0 0 transparent;

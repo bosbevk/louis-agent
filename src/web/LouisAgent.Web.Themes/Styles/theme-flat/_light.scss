@@ -92,6 +92,8 @@
     --web-field-radius: var(--bs-border-radius);
     // A button is a pill, as it has always been drawn.
     --web-press-radius: var(--web-pill-radius);
+    // Nothing hangs above a button.
+    --web-press-hang: none;
     // Under the pointer it stays where it is: flat has no shading, so no shadow.
     --web-pane-hover-lift: 0px;
     --web-pane-hover-edge: inset 0 0 0 1px #5d6072;

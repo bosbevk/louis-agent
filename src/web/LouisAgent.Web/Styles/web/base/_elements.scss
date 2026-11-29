@@ -25,8 +25,9 @@ button:disabled { cursor: default; opacity: .4; }
 }
 .btn:hover { transform: translateY(-2px); }
 /* A button's focus is the theme's focus ring, drawn outside it (FX162, the design's "Focus"). */
-.btn { position: relative; @include surface.focus-drawn(); }
+.btn { position: relative; @include surface.focus-drawn(); @include surface.press-hang(); }
 .btn-fill, .btn-solid { @include surface.press(); }
+.btn-fill, .btn-solid { @include surface.press-hang-fill(); }
 .btn-line, .btn-whatsapp, .btn-linkedin { @include surface.quiet-press(); }
 .btn-solid, .btn-small { height: 40px; padding: 0 16px; font-size: 14px; }
 /* A panel on any site is the theme's pane (FX162, Louis: "that should be in the theme"): its fill, edge and drawing.
