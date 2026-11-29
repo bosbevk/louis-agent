@@ -40,7 +40,9 @@ public partial class GettingStartedPageTests
     [GeneratedRegex(@"new (\w+(?:Pack|Identity))\(")]
     private static partial Regex Built();
 
-    /// <summary>It answers at its address with its heading, then its five sections, each an address of its own.</summary>
+    /// <summary>
+    /// It answers at its address with its heading, then its five sections, each an address of its own.
+    /// </summary>
     [Test]
     public void ThePage_HasItsHeading_AndItsSections()
     {
