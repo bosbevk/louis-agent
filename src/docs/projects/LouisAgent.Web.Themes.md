@@ -200,8 +200,8 @@ accent is pale, and its fill runs into a paler shade still, so glass and flat se
 hours sets it to its deepest violet. A demo's play button, the showroom's pill, the chip of the demo on screen, an
 offer's bar, a lit chapter's number and a note's mark all write in it. The button on an offer's bar is filled with
 it and written in the brightest words, so it stands out on the bar as the bar's words do. `WordsOnAnAccentTests`
-holds the name to at least 4.5 to 1 on each of the five accents and on the paler shade its fill runs into, in
-every theme and both looks.
+holds the name to at least 4.5 to 1 on each of the five accents and on the shade its fill runs into, paler at
+night and deeper by day, in every theme and both looks.
 
 Flat's mark is a flat violet disc with the brand's white l on it, and a hard step of deeper violet under the l. The
 l is a drawing, as glass's is, so the letter a site hands the orb gets no ink. As a letter of the site's name each
@@ -346,8 +346,9 @@ the page as a panel does, as glass, flat and retro do, includes the shared `page
 `Styles/_theme-card.scss` for the card's words and grounds. It is one mixin of values, as `theme-art`'s are, so a
 name a card gains is added once and every page-like theme has it. A theme with a lit card, as After hours has at
 night, writes the names itself: After hours keeps them in a mixin of its own, `own()` in
-`Styles/theme-after-hours/_lit-card.scss`, which its night block includes. At dusk After hours includes `page-own()` too and sets again only what differs: a
-deeper green and amber for a status, and a plain tag and a word with no rule of its own in the card's own words.
+`Styles/theme-after-hours/_lit-card.scss`, which its night block includes. At dusk After hours includes
+`page-own()` too and sets again only what differs: a deeper green and amber for a status, and a plain tag and a
+word with no rule of its own in the card's own words.
 
 Among a card's names are a few that are easy to miss. `--web-pane-tag-ink` is the words of a plain tag inside a card.
 A plain tag writes in `--web-tag-ink`, which every theme here sets to `currentColor`, the words of what holds the tag,
@@ -384,9 +385,9 @@ or more, and the theme's purple on the page in every theme and style; the sum is
 shared `Contrast`. `GlassValuesTests` holds glass to its design page in the same way: a pane and a
 button their drawing alone, nothing blurred, the silk behind, and the header's band. `GlassMarkDrawingTests` holds
 the mark's drifting lights inside its blur, so none is cut. `LightAccentsTests` holds the light accents' contrast,
-`WordsOnAnAccentTests` the words on a piece filled with one,
-and `PicturesWearTheThemesTests` holds the theme names a picture on a page wears equal to the ids the themes give
-themselves, and a picture on a flat page drawing flat's own line.
+`WordsOnAnAccentTests` the words on a piece filled with one, and `PicturesWearTheThemesTests` holds the theme
+names a picture on a page wears equal to the ids the themes give themselves, and a picture on a flat page drawing
+flat's own line.
 
 ## Limits
 

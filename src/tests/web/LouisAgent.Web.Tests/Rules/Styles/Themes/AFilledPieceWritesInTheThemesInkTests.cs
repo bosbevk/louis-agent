@@ -18,7 +18,7 @@ public class AFilledPieceWritesInTheThemesInkTests
     /// <summary>The folders of the framework's web that hold its sheets: a control's own, and the shared.</summary>
     private static readonly string[] SheetFolders = ["Controls", "Styles"];
 
-    /// <summary>The two ways the glow tool fills a piece with a colour: run into its lighter shade, and a dot.</summary>
+    /// <summary>The two ways the glow tool fills a piece with a colour: run into its shade, and as a dot.</summary>
     private static readonly string[] Fills = ["glow.fill(", "glow.dot("];
 
     /// <summary>What starts the line that says a rule's words' colour.</summary>

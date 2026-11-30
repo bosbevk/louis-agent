@@ -25,9 +25,10 @@
     color: transparent;
 }
 
-// The marks below are the showroom's light laid on a piece (F151.4): each draws in the one colour it is given, the
-// demo's on screen, so a sheet says what a piece is and never paints it by hand. They read no theme's name: a demo's
-// colour is the demo's own, in every theme.
+// The marks below are the showroom's light laid on a piece: each draws in the one colour it is given, the demo's
+// on screen, so a sheet says what a piece is and never paints it by hand. That colour is no theme's: a demo's
+// colour is the demo's own, in every theme. Only the button on a bar reads a theme's names, for the bar's own
+// words' colour and the brightest words.
 
 // A piece filled with the colour, run into its lighter shade: the showroom's pill, the chip on screen, an offer.
 @mixin fill($colour, $angle: 135deg) {
