@@ -60,8 +60,8 @@ public class AgentEngineTests
         var context = new ToolsetContext(options, WebAccess.Create(options));
         var toolsets = ToolsetCatalog.BuildTools(TestTools.Catalog.Toolsets, context);
 
-        var engine = new AgentEngine(new CompositeSkillProvider(), new FakeChatClient(), options,
-            toolsets: toolsets, selfExtension: true);
+        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(), options)
+            .WithToolsets(toolsets).WithSelfExtension(true).Build();
 
         var duplicates = engine.Tools.GroupBy(t => t.Name).Where(g => g.Count() > 1).Select(g => g.Key);
         Assert.That(duplicates, Is.Empty);
@@ -78,7 +78,7 @@ public class AgentEngineTests
 
     /// <summary>An engine whose one tool of its own is <see cref="PingTools"/>.</summary>
     private static AgentEngine PingEngine(IChatClient client) =>
-        new(HelloSkills(), client, TestPaths.Agent(), toolsets: [new PingTools()]);
+        AgentEngine.CreateBuilder(HelloSkills(), client, TestPaths.Agent()).WithToolsets([new PingTools()]).Build();
 
     /// <summary>
     /// An engine whose toolsets are all safe to run together runs a round's calls at once; any other keeps them in
@@ -91,7 +91,7 @@ public class AgentEngineTests
         async Task<int> MostAtOnce(bool concurrent)
         {
             // In parallel, each call is held until all three have started, so a busy machine can't let one finish
-            // before the last begins (FX220); in order, each just takes a moment.
+            // before the last begins; in order, each just takes a moment.
             var tools = new SlowTools(concurrent ? TimeSpan.FromSeconds(5) : TimeSpan.FromMilliseconds(150));
             var client = new FakeChatClient(
                 _ => new ChatResponse(new ChatMessage(ChatRole.Assistant,
@@ -100,8 +100,8 @@ public class AgentEngineTests
                     new FunctionCallContent("c3", "Slow")
                 ])),
                 _ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "done")));
-            var engine = new AgentEngine(HelloSkills(), client, TestPaths.Agent(), toolsets: [tools],
-                concurrentToolCalls: concurrent);
+            var engine = AgentEngine.CreateBuilder(HelloSkills(), client, TestPaths.Agent()).WithToolsets([tools])
+                .WithConcurrentToolCalls(concurrent).Build();
             await engine.ProcessPromptAsync(engine.StartConversation(), "go");
             return tools.MostAtOnce;
         }
@@ -367,7 +367,8 @@ public class AgentEngineTests
     {
         var client = new FakeChatClient(_ => new ChatResponse(new ChatMessage(ChatRole.Assistant,
             [new TextReasoningContent("Considering the request."), new TextContent("Answer.")])));
-        var engine = new AgentEngine(HelloSkills(), client, TestPaths.Agent()) { Thinking = ReasoningEffort.Medium };
+        var engine = AgentEngine.CreateBuilder(HelloSkills(), client, TestPaths.Agent())
+            .WithThinking(ReasoningEffort.Medium).Build();
 
         var contents = new List<AIContent>();
         await foreach (var update in engine.StreamPromptAsync(engine.StartConversation(), "think about it"))

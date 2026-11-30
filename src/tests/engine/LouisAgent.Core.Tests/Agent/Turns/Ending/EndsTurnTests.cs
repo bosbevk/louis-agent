@@ -6,9 +6,9 @@ using Microsoft.Extensions.AI;
 namespace LouisAgent.Core.Tests.Agent.Turns.Ending;
 
 /// <summary>
-/// FX138, from Louis on louis-agent.dev: the guide offered the next stop as cards, then ran on to the stop after it
-/// and offered again, with no click from the visitor. A tool that asks the visitor ends the turn once it succeeds, so
-/// the model waits for their answer; a refused call doesn't, so the model can put it right.
+/// A tool that asks the visitor ends the turn once it succeeds, so the model waits for their answer instead of running
+/// on to the next stop and offering again with no click from them; a refused call doesn't, so the model can put it
+/// right.
 /// </summary>
 public class EndsTurnTests
 {
@@ -33,8 +33,8 @@ public class EndsTurnTests
     /// <summary>A turn of an engine with the asking tool; all its text.</summary>
     private static async Task<string> TurnAsync(IChatClient client)
     {
-        var engine = new AgentEngine(new CompositeSkillProvider(), client, TestPaths.Agent(),
-            toolsets: [new AskingTools()]);
+        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), client, TestPaths.Agent())
+            .WithToolsets([new AskingTools()]).Build();
         var text = new System.Text.StringBuilder();
         await foreach (var update in engine.StreamPromptAsync(engine.StartConversation(), "Walk me through"))
             text.Append(update.Text);

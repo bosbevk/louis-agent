@@ -158,9 +158,8 @@ public class AgentEngineUsageTests
     public async Task ProcessPrompt_NoSink_RecordsNothingAndStillAnswers()
     {
         var client = new FakeChatClient(_ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "hi")));
-        var engine = new AgentEngine(
-            new MarkdownSkillProvider(TestPaths.SampleSkills), client,
-            TestPaths.Agent());
+        var engine = AgentEngine.CreateBuilder(new MarkdownSkillProvider(TestPaths.SampleSkills), client,
+            TestPaths.Agent()).Build();
 
         Assert.That(await engine.ProcessPromptAsync(engine.StartConversation(), "hi"), Is.EqualTo("hi"));
     }
