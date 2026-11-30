@@ -1,0 +1,96 @@
+{
+  "kind": "flow",
+  "type": "activity",
+  "title": "Ship an agent: from a package to one line in a host",
+  "caption": "The host's instances come only for packs that take settings; the rest is the same for every agent.",
+  "flow": {
+    "nodes": [
+      {
+        "id": "you",
+        "label": "You",
+        "icon": "user",
+        "tone": "blue",
+        "shape": "terminal"
+      },
+      {
+        "id": "pkg",
+        "label": "The agent's\npackage",
+        "icon": "box",
+        "tone": "green"
+      },
+      {
+        "id": "add",
+        "label": "Its Add method,\npacks by type",
+        "icon": "code",
+        "tone": "green"
+      },
+      {
+        "id": "test",
+        "label": "Its test: the packs\nits identity names",
+        "icon": "checks",
+        "tone": "green"
+      },
+      {
+        "id": "need",
+        "label": "A pack takes\nsettings?",
+        "tone": "green",
+        "shape": "decision"
+      },
+      {
+        "id": "inst",
+        "label": "The host adds\nthat pack's instance",
+        "icon": "settings",
+        "tone": "violet"
+      },
+      {
+        "id": "line",
+        "label": "The host adds\nthe agent, one line",
+        "icon": "terminal",
+        "tone": "violet"
+      },
+      {
+        "id": "ship",
+        "label": "Packed, and\ninstalled outside",
+        "icon": "cloud",
+        "tone": "amber",
+        "shape": "terminal"
+      }
+    ],
+    "edges": [
+      {
+        "from": "you",
+        "to": "pkg"
+      },
+      {
+        "from": "pkg",
+        "to": "add"
+      },
+      {
+        "from": "add",
+        "to": "test"
+      },
+      {
+        "from": "test",
+        "to": "need"
+      },
+      {
+        "from": "need",
+        "to": "inst",
+        "word": "yes"
+      },
+      {
+        "from": "need",
+        "to": "line",
+        "word": "no"
+      },
+      {
+        "from": "inst",
+        "to": "line"
+      },
+      {
+        "from": "line",
+        "to": "ship"
+      }
+    ]
+  }
+}
