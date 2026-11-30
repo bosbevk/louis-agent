@@ -101,7 +101,8 @@ It finds every using, whether plain, global, an alias or static, plus the namesp
 `LouisAgent…` name written out in code with no using. A string or a comment isn't part of the tree, so a name one
 only mentions never counts. A branch under `#if` is read in every build that could compile it: `CompiledBranches`
 parses the file once for each combination of the symbols its `#if` and `#elif` lines name, and a file naming more
-than six fails and says so. A file keeps every namespace a build could give it, and the layout rule checks each. A nested block namespace is read in full, as the compiler names it. `ProjectFile` reads a project file as XML: each project and
+than six fails and says so. A file keeps every namespace a build could give it, a sibling block's as much as the first's, and the layout rule
+checks each. A nested block namespace is read in full, as the compiler names it. `ProjectFile` reads a project file as XML: each project and
 package reference and each `Using` item, whatever its quotes or the order of its attributes. It adds what the nearest
 `Directory.Build.props` and `Directory.Build.targets` above the project bring in. Both hand back `Dependency`
 records, which answer the rules' questions: whether a dependency `Reaches` a namespace, which core folder it is
