@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using LouisAgent.Composition.Tools;
 using System.Text.Json;
 using LouisAgent.Core.Agent.Turns;
 using LouisAgent.Core.Prompting.Headers.Agent.Drafting;
@@ -6,7 +7,7 @@ using LouisAgent.Core.Prompting.Headers.Agent.Drafting;
 namespace LouisAgent.Core.Agent.EngineTools.Skills;
 
 /// <summary>
-/// The model's tool for making a skill (F97.1): <c>CreateSkill</c> drafts it, kept only once its example has run, and
+/// The model's tool for making a skill: <c>CreateSkill</c> drafts it, kept only once its example has run, and
 /// the chat whose turn is running notes it as its own, so it can use it at once through <c>UseSkill</c> and no other
 /// chat can until the person approves it.
 /// </summary>
@@ -25,6 +26,7 @@ internal sealed class SkillMakingTools(Func<SkillDrafting> drafting)
                  from stdin and prints its answer. It is kept only if the example call runs cleanly; otherwise nothing
                  is kept and the answer says what to fix.
                  """)]
+    [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
     public string CreateSkill(
         [Description("The skill's name: lowercase letters, digits and hyphens, such as word-count.")]
         string name,

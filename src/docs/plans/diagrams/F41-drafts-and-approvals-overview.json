@@ -1,0 +1,39 @@
+{
+  "kind": "cards",
+  "title": "F41 Drafts and approvals",
+  "caption": "Each tool says what it does to the world; the host's policy reads that to run it, ask the person in the chat, or refuse; and an agent's proposal is a typed draft code checks before anyone approves it.",
+  "cards": {
+    "rows": [
+      {
+        "cards": [
+          {
+            "id": "effect",
+            "icon": "tag",
+            "title": "F41.1 Each tool declares its effect",
+            "code": "[ToolEffect(ReadOnly = true)]",
+            "look": "highlight",
+            "text": "MCP's four hints on every tool, carried on the function; none declared counts as destructive and open-world."
+          }
+        ]
+      },
+      {
+        "cards": [
+          {
+            "id": "approve",
+            "icon": "shield",
+            "title": "F41.2 Approval in the chat",
+            "code": "ApprovalRequiredAIFunction",
+            "text": "The host's policy, per effect and identity: run, ask or refuse. An ask stops before the tool runs; the chat's person approves the exact call."
+          },
+          {
+            "id": "drafts",
+            "icon": "checks",
+            "title": "F41.3 Typed drafts",
+            "code": "every problem at once",
+            "text": "An agent proposes a typed draft; code checks it and lists every problem with the valid options, before a person approves it."
+          }
+        ]
+      }
+    ]
+  }
+}

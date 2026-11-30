@@ -1,8 +1,11 @@
 using System.ComponentModel;
+using LouisAgent.Composition.Tools;
 using System.Text;
 using LouisAgent.Composition.Guardrails.Workspace;
 using LouisAgent.Composition.Messages;
 using LouisAgent.Packs.Docs.Messages;
+using LouisAgent.Packs.Docs.Messages.Holes.Paths;
+using LouisAgent.Packs.Docs.Messages.Holes.Search;
 
 namespace LouisAgent.Packs.Docs.Tools;
 
@@ -39,37 +42,41 @@ public sealed class DocsTools
     [Description(
         "Lists the folders and the docs directly in one folder of the docs. Start with no folder for the top, where " +
         "README.md is the index of everything.")]
+    [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string ListDocs(
         [Description("A folder under the docs root, such as 'adr' or 'architecture'; empty for the top.")]
         string folder = "")
     {
         string path = Resolve(folder, out string? refused);
         if (refused is not null) return refused;
-        if (!Directory.Exists(path)) return MessageText.Format(DocsToolMessage.FolderNotFound, new { Path = folder });
+        var missing = new FolderNotFoundHoles(folder);
+        if (!Directory.Exists(path)) return MessageText.Format(DocsToolMessage.FolderNotFound, missing);
 
         // Folders first, then the docs, each as its path from the root, so the model can pass one straight back.
         var entries = Directory.EnumerateDirectories(path).Order(StringComparer.Ordinal).Select(d => Relative(d) + "/")
             .Concat(Directory.EnumerateFiles(path).Where(IsDoc).Order(StringComparer.Ordinal).Select(Relative))
             .ToList();
-        return entries.Count == 0
-            ? MessageText.Format(DocsToolMessage.FolderEmpty, new { Path = folder })
-            : string.Join('\n', entries);
+        var empty = new FolderEmptyHoles(folder);
+        return entries.Count == 0 ? MessageText.Format(DocsToolMessage.FolderEmpty, empty) : string.Join('\n', entries);
     }
 
     /// <summary>
     /// One doc, whole, with LF line endings whatever the checkout wrote, so it reads the same everywhere.
     /// </summary>
     [Description("Reads one doc of the docs, whole, as text. The path is the one ListDocs or SearchDocs showed.")]
+    [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string ReadDoc(
         [Description("The doc's path from the docs root, such as 'adr/0027-engine-identities-and-packs.md'.")]
         string path)
     {
         string full = Resolve(path, out string? refused);
         if (refused is not null) return refused;
-        if (!File.Exists(full)) return MessageText.Format(DocsToolMessage.DocNotFound, new { Path = path });
-        if (!IsDoc(full)) return MessageText.Format(DocsToolMessage.NotADoc, new { Path = path });
-        if (new FileInfo(full).Length > MostBytes)
-            return MessageText.Format(DocsToolMessage.DocTooLarge, new { Path = path });
+        var missing = new DocNotFoundHoles(path);
+        if (!File.Exists(full)) return MessageText.Format(DocsToolMessage.DocNotFound, missing);
+        var notADoc = new NotADocHoles(path);
+        if (!IsDoc(full)) return MessageText.Format(DocsToolMessage.NotADoc, notADoc);
+        var tooLarge = new DocTooLargeHoles(path);
+        if (new FileInfo(full).Length > MostBytes) return MessageText.Format(DocsToolMessage.DocTooLarge, tooLarge);
 
         return File.ReadAllText(full, Encoding.UTF8).ReplaceLineEndings("\n");
     }
@@ -78,6 +85,7 @@ public sealed class DocsTools
     [Description(
         "Searches every doc for a word or phrase, case ignored, and returns each matching line as path:line: text, " +
         "so you know which doc to read next.")]
+    [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string SearchDocs(
         [Description("The text to find.")] string query,
         [Description("The most matching lines to return (1-100).")]
@@ -104,9 +112,8 @@ public sealed class DocsTools
             if (matches.Count == maxResults) break;
         }
 
-        return matches.Count == 0
-            ? MessageText.Format(DocsToolMessage.NothingFound, new { Query = query })
-            : string.Join('\n', matches);
+        var nothing = new NothingFoundHoles(query);
+        return matches.Count == 0 ? MessageText.Format(DocsToolMessage.NothingFound, nothing) : string.Join('\n', matches);
     }
 
     /// <summary>A doc is markdown or plain text; anything else (an image, a film) is not read.</summary>
@@ -130,7 +137,8 @@ public sealed class DocsTools
         catch (ArgumentException)
         {
             // The boundary says why in its own words; the model only needs to know it was the path.
-            refused = MessageText.Format(DocsToolMessage.OutsideTheDocs, new { Path = relative });
+            var outside = new OutsideTheDocsHoles(relative);
+            refused = MessageText.Format(DocsToolMessage.OutsideTheDocs, outside);
             return _root;
         }
     }

@@ -10,13 +10,13 @@ using LouisAgent.Packs.Site.Tools.Forms;
 namespace LouisAgent.Packs.Site.Tools;
 
 /// <summary>
-/// The <c>site</c> toolset's cards (F127.4.1): a read-only card the agent draws itself, such as a booking request,
-/// and (step 6) choices offered as cards. Like <see cref="SiteTools"/>, the tools draw nothing: they check what the
+/// The <c>site</c> toolset's cards: a read-only card the agent draws itself, such as a booking request, and choices
+/// offered as cards. Like <see cref="SiteTools"/>, the tools draw nothing: they check what the
 /// agent wrote and say it is shown, and the web's widget hears the call and draws it with the diagrams library.
 /// </summary>
 /// <remarks>
-/// A tool for what the page draws (ADR 0080): a card that wouldn't draw comes back to the model with the reason
-/// (Louis's picks 3 and 5, Q1). The check is <see cref="CardCheck"/>, the library's rules held equal by the pack's
+/// A tool for what the page draws (ADR 0080): a card that wouldn't draw comes back to the model with the reason. The
+/// check is <see cref="CardCheck"/>, the library's rules held equal by the pack's
 /// tests, since a pack references no web (ADR 0086), so the card this calls shown is the card the visitor sees.
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0080-a-tool-when-it-improves-the-prompt.md">ADR 0080: a tool when it improves the prompt</seealso>
@@ -30,6 +30,7 @@ public sealed class CardTools
                  note. The visitor can't change it; to ask them something, offer choices after it. Then say one line,
                  not the card again.
                  """)]
+    [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string ShowCard(
         [Description("A few words in capitals over the title, such as BOOKING REQUEST.")]
         string topic,
@@ -55,7 +56,7 @@ public sealed class CardTools
 
     /// <summary>
     /// Offers the visitor two to four choices as cards; their click comes back as their message. Offering ends the
-    /// turn, so the agent waits for the pick instead of running on (FX138).
+    /// turn, so the agent waits for the pick instead of running on.
     /// </summary>
     [EndsTurn]
     [Description("""
@@ -65,6 +66,7 @@ public sealed class CardTools
                  It ends your answer the moment it is called, so call it last, after your words in the same reply. A
                  reply with no words before it sends the visitor a card and nothing else.
                  """)]
+    [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string Offer(
         [Description("What the choices answer, as a short question, such as Shall I send it to the guesthouse?")]
         string question,
@@ -97,6 +99,7 @@ public sealed class CardTools
                  on: a short title saying what happened and one line on what comes next. Call it only after it really
                  went; the card the visitor filled in already shows the details, so never repeat them here.
                  """)]
+    [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string ShowReceipt(
         [Description("What happened, up to 40 characters, such as Sent to the owner.")]
         string title,
@@ -120,6 +123,7 @@ public sealed class CardTools
                  as their next message, each field by its label. Never offer a choice that only says to type; ask with
                  this. It ends your answer the moment it is called, so call it last, after your words in the same reply.
                  """)]
+    [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string AskFor(
         [Description("What the form asks for, as a short question, such as Who shall I put the request under?")]
         string question,

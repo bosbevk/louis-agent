@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using LouisAgent.Composition.Tools;
 using System.Globalization;
 using LouisAgent.Choices;
 using LouisAgent.Composition.Messages;
@@ -31,6 +32,7 @@ public sealed class RunTools(
     [Description(
         "Reads the run back: every step so far, one line each, with who did it, what and why, and how the run " +
         "ended if it has. Use it to explain what is happening in a run, or to see what came before you.")]
+    [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public async Task<string> ReadTriageRun(
         [Description("The run id.")] string runId,
         CancellationToken cancellationToken = default)
@@ -51,6 +53,7 @@ public sealed class RunTools(
     [Description(
         "Raises a case to a person instead of fixing it: when the investigator isn't sure, when the fix would touch " +
         "money or data, or when no rule allows an automatic fix. Say what the case is and why a person is needed.")]
+    [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = false)]
     public async Task<string> RaiseToPerson(
         [Description("The run id you were given.")]
         string runId,
@@ -87,7 +90,7 @@ public sealed class RunTools(
 
     /// <summary>
     /// The run by its id. In an eval's trial a run the recorder doesn't know yet is new and empty, as it is for a
-    /// role's tool (Louis's pick A, FX257); outside one it is none, so a mistyped id makes no stray run.
+    /// role's tool; outside one it is none, so a mistyped id makes no stray run.
     /// </summary>
     private async Task<TriageRun?> RunOfAsync(string runId, CancellationToken cancellationToken)
     {

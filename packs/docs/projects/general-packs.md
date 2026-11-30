@@ -30,6 +30,39 @@ summarise it.
 so a pack can't reach an internal address or skip a site's `robots.txt`. It keeps its own small PDF reader, because a pack
 references no other pack.
 
+**Each tool declares what it does to the world**, MCP's four hints in a `[ToolEffect]` on its method, so the
+approval policy and the MCP server read the same thing ([Build a pack](../../../src/docs/guides/build-a-pack.md)). The
+web pack only reads. `WebSearch`, `FetchUrl`, `ReadRenderedPage` and `VerifyQuote` fetch pages from the internet and
+change nothing there, so each is read-only, idempotent and open-world. `ConvertCurrency` works out a sum from the rates
+the host already loaded, so it is read-only and reaches nothing outside the machine.
+
+The files pack works in the workspace on this machine, so every tool is closed-world. Its reads, `ReadWorkspaceFile`,
+the listings, `SearchWorkspace`, `FindFiles` and the documents' `ReadDocument` and `ReadTable`, are read-only and
+idempotent. `WriteWorkspaceFile` replaces a whole file, so it is destructive; writing the same content twice leaves the
+same file, so it is idempotent. `DeleteFile` and `DeleteDirectory` are destructive, and a second call leaves the same
+state. `AppendToFile` adds and destroys nothing, but each call adds again, so it is not idempotent. `CreateDirectory`
+does nothing to a folder that is already there, and `RenameFileOrDirectory` and `CopyFile` refuse when the target
+exists, so they overwrite nothing: none of the three is destructive, and a repeat leaves the same state.
+
+The git pack's tools all start git, and git runs the repository's hooks: a commit runs `pre-commit` and
+`commit-msg`, a checkout or a switch `post-checkout`, a merge or a pull `post-merge`, anything that moves a branch or
+a tag `reference-transaction`, and anything that writes the index `post-index-change` (git's own `githooks` page). A
+hook is code the workspace holds, which the model could have written, so it can do anything, the network included. So
+every git tool that writes is declared destructive, open-world and not idempotent: the staging, the commits, the
+branches, tags and stashes, the merge, rebase and cherry-pick, the discards and the hard reset, the config and remote
+it sets, and `Push`, `Pull` and `Fetch`, which reach a remote besides. The reads, the status, the diffs, the log, a
+commit, blame, a file's history, the branches, tags, stashes and remotes listed, and a config value, fire no hook:
+`GitRunner` runs every git call with `GIT_OPTIONAL_LOCKS=0`, so a status never rewrites the index on its own, as a
+plain `git status` would after a file changed. So the reads are read-only, idempotent and closed-world, and
+`GetStatus_RunsNoHook_AfterAFileChanged` holds that on real git.
+
+The .NET and shell packs start processes, and a process can do more than its description says: a build or a test runs
+the project's own code, a restore reaches package feeds, and a script can do anything its interpreter can. So every
+tool of theirs that starts a process is declared destructive, open-world and not idempotent, whatever command it
+means to run. That holds for the info probes too, `DotNetSdkInfo`, `BashInfo`, `PowerShellInfo` and `PythonInfo`,
+though each runs only a fixed command. The one exception is `DotNetListProjects`, which starts no process and only
+lists the workspace's files, so it is read-only, idempotent and closed-world.
+
 ## How it works
 
 A toolset opened, then a call, step by step.

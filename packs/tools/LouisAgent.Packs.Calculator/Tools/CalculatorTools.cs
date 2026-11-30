@@ -1,6 +1,8 @@
 using LouisAgent.Composition.Messages;
+using LouisAgent.Composition.Tools;
 using System.ComponentModel;
 using LouisAgent.Packs.Calculator.Messages;
+using LouisAgent.Packs.Calculator.Messages.Holes;
 using LouisAgent.Packs.Calculator.Sums;
 
 namespace LouisAgent.Packs.Calculator.Tools;
@@ -19,6 +21,7 @@ public sealed class CalculatorTools
     [Description(
         "Works out sums exactly, one line per sum. Put every sum you need in one call, and use the results as they " +
         "come back instead of working anything out yourself.")]
+    [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string Calculate(
         [Description(
             "The sums, using only numbers, + - * / and brackets, with a point for decimals and a division for a " +
@@ -26,23 +29,20 @@ public sealed class CalculatorTools
         string[] sums)
     {
         if (sums.Length == 0) return MessageText.Format(CalculatorToolMessage.NoSums);
-        if (sums.Length > MostSums)
-            return MessageText.Format(CalculatorToolMessage.TooManySums, new
-            {
-                Most = MostSums,
-                Count = sums.Length
-            });
+        var tooMany = new TooManySumsHoles(MostSums, sums.Length);
+        if (sums.Length > MostSums) return MessageText.Format(CalculatorToolMessage.TooManySums, tooMany);
 
         return string.Join('\n', sums.Select(Line));
     }
 
     /// <summary>One sum with its result, or with why it has none.</summary>
-    private static string Line(string sum) =>
-        Arithmetic.TryWorkOut(sum, out string result)
-            ? MessageText.Format(CalculatorToolMessage.SumWorkedOut, new
-            {
-                Sum = sum,
-                Result = result
-            })
-            : MessageText.Format(CalculatorToolMessage.SumRefused, new { Sum = sum });
+    private static string Line(string sum)
+    {
+        bool workedOut = Arithmetic.TryWorkOut(sum, out string result);
+        var answer = new SumWorkedOutHoles(sum, result);
+        var refused = new SumRefusedHoles(sum);
+        return workedOut
+            ? MessageText.Format(CalculatorToolMessage.SumWorkedOut, answer)
+            : MessageText.Format(CalculatorToolMessage.SumRefused, refused);
+    }
 }

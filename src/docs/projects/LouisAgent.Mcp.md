@@ -52,8 +52,15 @@ the start-up.
 skill is approved or the skills are reloaded, `UseSkill`'s list of skills changes, and clients get told with
 `notifications/tools/list_changed`.
 
+Each tool goes out with MCP's four annotations, read from the effect the engine put on its function
+(`ToolEffect.Of`): `readOnlyHint`, `destructiveHint`, `idempotentHint` and `openWorldHint`. So a client sees that
+`GetStatus` only reads, that `ResetHard` destroys work and may run the repository's hooks, and that `Push` reaches a
+remote and may overwrite it, and can ask its person before the risky ones. A tool with no declaration, such as a host's own tool
+class without a `[ToolEffect]`, goes out as MCP's defaults, destructive and open-world.
+
 `SkillsToolProvider` adds one read-only tool of its own, `GetSkillDocumentation`, which hands a client the
-guidance the agent itself reads. The skills the agent keeps reach a client through the engine's `UseSkill`, published
+guidance the agent itself reads. Its `[McpServerTool]` says so with the same four annotations: read-only,
+idempotent and closed-world. The skills the agent keeps reach a client through the engine's `UseSkill`, published
 with the other tools: its description lists the approved skills, and a call reads one by name or runs it. MCP has a
 standard of its own for skills, SEP-2640, which serves a skill's files as `skill://` resources with `skills/list` and
 `skills/get`; the SDK this host is on (2.2.0) doesn't have it.
@@ -122,7 +129,8 @@ by themselves. A tool only for MCP is an `[McpServerToolType]` class, registered
 ## Tests
 
 The tests are in `src/tests/hosts/LouisAgent.Mcp.Tests`. They run the SDK's real client against the server's setup,
-over two in-memory pipes, and check the feeds as resources with the tools beside them. The key rule is core's
+over two in-memory pipes, and check the feeds as resources with the tools beside them. `EngineToolSyncTests` reads a
+published tool's annotations back through that client, a declared one and an undeclared one. The key rule is core's
 `HostAuth`, tested in `HostAuthTests`, and the tools it publishes are tested where they live. To try it by hand,
 [Change the MCP server](../guides/change-the-mcp-server.md#check-it-with-a-client) shows how: over HTTP, no key
 gives 401 and the right key 200.

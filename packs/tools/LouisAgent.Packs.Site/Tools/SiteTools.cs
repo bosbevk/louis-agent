@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using LouisAgent.Composition.Tools;
 using LouisAgent.Composition.Messages;
 using LouisAgent.Composition.Sites;
 using LouisAgent.Packs.Site.Messages;
@@ -7,7 +8,7 @@ using LouisAgent.Packs.Site.Messages.Holes.Pages;
 namespace LouisAgent.Packs.Site.Tools;
 
 /// <summary>
-/// The <c>site</c> toolset (F117): one tool that takes the visitor to a page of the site, and to an area of it. The
+/// The <c>site</c> toolset: one tool that takes the visitor to a page of the site, and to an area of it. The
 /// tool itself moves nothing: the web's widget hears the call in the turn's stream and moves the browser; here the
 /// path is checked, so the model only ever names a page of this site.
 /// </summary>
@@ -25,13 +26,14 @@ public sealed class SiteTools(ISitePlaces? places = null)
     private const int MostPlaces = 5;
 
     /// <summary>
-    /// Finds places on any page of the site by the visitor's words (F127.7), so the guide can show one next: the
+    /// Finds places on any page of the site by the visitor's words, so the guide can show one next: the
     /// site's own pages are the index, never a list in the prompt.
     /// </summary>
     [Description(
         "Finds places on any page of this site by a few words: its sections, cards and pieces, each with its own " +
         "address, the best first. Use it when what they ask about may be on another page, then show the right one " +
         "with ShowPage.")]
+    [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public async Task<string> FindPlace(
         [Description("A few words for what they ask about, such as prompt caching or the guesthouse.")]
         string words,
@@ -58,6 +60,7 @@ public sealed class SiteTools(ISitePlaces? places = null)
         "of one, a card, which opens, or a page of a section paged sideways, which turns to it. Use it when the " +
         "right place exists for what they ask; then say in one line what to look at. The page you are on lists its " +
         "places by their addresses.")]
+    [ToolEffect(Destructive = false, Idempotent = true, OpenWorld = false)]
     public string ShowPage(
         [Description(
             "The place's address as the page lists it, such as /framework/packs, /framework/identities/levels, " +

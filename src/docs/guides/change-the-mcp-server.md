@@ -18,7 +18,9 @@ one of core's own, or an agent-built tool once it's approved. Clients are told w
 `notifications/tools/list_changed`. So add the tool where it belongs, which is nearly always a pack
 ([Build a pack](build-a-pack.md), and [Change the engine](change-the-engine.md#add-a-tool) for what holds for any
 tool). A pack's tools are already held to MCP's shapes by `PackConvertibilityTests`
-([ADR 0028](../adr/0028-packs-stay-convertible-to-mcp.md)).
+([ADR 0028](../adr/0028-packs-stay-convertible-to-mcp.md)). Each goes out with MCP's four annotations, read from
+the `[ToolEffect]` on its method ([Build a pack](build-a-pack.md#say-what-each-tool-does-to-the-world)), so declare
+the effect there. An MCP-only tool says it on its own `[McpServerTool]`, as `GetSkillDocumentation` does.
 
 ## Publish a feed
 
@@ -75,6 +77,7 @@ In code, `src/tests/hosts/LouisAgent.Mcp.Tests` runs a real client against the s
 
 - [ ] A new tool lives in core or a pack, unless only MCP clients need it.
 - [ ] An MCP-only tool class is registered in both transports, outside `McpHost.cs`.
+- [ ] An MCP-only tool says its four annotations on its `[McpServerTool]`.
 - [ ] Nothing writes to stdout in stdio mode.
 
 ---

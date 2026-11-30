@@ -107,6 +107,26 @@ without it, the engine asks the model once more for that tool alone. It doesn't 
 identity's stops, when another tool already ended the turn, or when the answer asked another agent, who may be
 waiting for the person.
 
+Every tool also says what it does to the world, in MCP's four words: whether it only reads, whether it can destroy
+something, whether calling it twice leaves the same state as once, and whether it reaches past this machine. A pack's
+tool says it with `[ToolEffect]` on its method, from `LouisAgent.Composition`, and the engine's own tools do the same.
+When the engine makes a tool's function, it reads that once into a `ToolEffect` and puts it in the function's
+`AdditionalProperties`, under a key named for the type. So anything later, the MCP server's annotations or a policy
+that asks before a risky call, asks the function with `ToolEffect.Of(tool)` and never looks at an attribute. The
+effect survives a wrapper too, as on the skill door. A tool found at run time, such as one of Rider's, or a host's
+own tool class that declares nothing, reads as `ToolEffect.Undeclared`: destructive and open-world, so what was never
+said gets more care, not less. A toolset's `ParallelSafe` answers a different question, whether calls may run at
+once, and implies nothing about a tool's effect.
+
+The engine's own eight tools are declared from what each does. `GetToday` and `ReadSkill` only read, on this machine:
+read-only, idempotent and closed-world. `ReadAgentWork` only reads too, but it may ask another agent's server for that
+agent's work, so it is open-world. `FindTool` and `ReloadSkills` change what the chat can call, the tools it found or
+the skills read again from disk, but destroy nothing, so they are neither read-only nor destructive, and a repeat
+leaves the same state. `UseSkill` runs a skill's script when it is given arguments, and `CreateSkill` runs the new
+skill's example, so both start a process and count as destructive and open-world, as the shell's tools do. `AskAgent`
+hands work to another agent that may call any of its tools, on this server or another, so it is destructive,
+open-world and not idempotent. `EveryEngineToolDeclaresItsEffectTests` holds every one of them declared.
+
 A model sends its words in bursts: sometimes a word, sometimes a sentence at once. A host can ask the engine to
 even them out, with `STREAM_PACE=on`. Then `StreamPromptAsync` hands the turn out through `turn.Paced(clock)`, a
 stream operator that changes when the text comes, not what comes.
@@ -563,7 +583,8 @@ This part is for looking things up: every folder and file of core, and what's in
 | `Agent/EngineTools/Skills/SkillDoorTools.cs`, `SkillMakingTools.cs`, `SkillReloadTools.cs`, `AgentSkillTools.cs`, `ListedSkillsFunction.cs` | `UseSkill`, the one door to every skill, `CreateSkill`, which drafts one proved by its example and notes it as the chat's own, and `ReloadSkills`, which reads the skills folder again so a skill dropped in by hand is reachable at once and listed in the next chat, in a chat whose agent has the `skills` toolset (F97.1), registered together as `AgentSkillTools`: each acts for the chat whose turn is running, which the turn's `TurnTools` scope names; `ListedSkillsFunction`, a Decorator on its function, puts the approved skills after its description, frozen with the chat's tools |
 | `Agent/Commands/UserCommands.cs` | `/skills`, `/approve`, `/reject`, `/usage`: answered without the model, from the skills the agent made (`/skills` lists the drafts with their examples and the approved skills, and `/approve` and `/reject` reach a draft first and leave a note for the model of the chat they were typed in, F97.1), the skill files and the session's usage |
 | `Agent/Tools/ToolRegistry.cs` | The tools in name order (one name each), public methods as tools, discovered tools |
-| `Agent/Tools/ToolFunctionOptions.cs` | How a tool method is described to the model, for the catalogue's tools and the engine's own: its name, its description and every description in its parameters' schema with LF line endings, whatever the checkout (FX254) |
+| `Agent/Tools/ToolFunctionOptions.cs` | How a tool method is described to the model, for the catalogue's tools and the engine's own: its name, its description and every description in its parameters' schema with LF line endings, whatever the checkout, and its effect in the function's `AdditionalProperties` |
+| `Agent/Tools/ToolEffect.cs`, and `LouisAgent.Composition`'s `Tools/ToolEffectAttribute.cs` | What a tool does to the world, MCP's four hints: the attribute a tool's method carries, and the record the engine reads from it once and every reader asks of a function (`Of(tool)`), `Undeclared` (destructive and open-world) when nothing was said |
 | `Agent/Conversation.cs` | One chat: its messages, opening with the system prompt, which a host reads and adds to but never changes (Encapsulate Collection, ADR 0008), the tools it was started with, for a chat resumed from a store whether those tools moved since its turns were saved, and the names of the skills it drafted, by which only it finds them, and the notes for its model's next turn of what the person did outside the chat, such as `/approve`, put before their next words in a `<system-reminder>` and told once (F97.1) |
 | `Agent/Tools/FrozenTool.cs` | A tool as a conversation first sent it (a Decorator on `DelegatingAIFunction`): its name, description and schema kept, and a call to one the engine no longer offers, after a `/reject`, answered rather than run |
 | `Agent/Tools/ToolsFingerprint.cs` | A tool list's mark: each tool's name, description and schema in order, hashed, so a resumed chat knows whether its tools changed |

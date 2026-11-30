@@ -1,3 +1,5 @@
+using LouisAgent.Composition.Messages;
+using LouisAgent.Packs.Leads.Messages.Holes;
 using System.ComponentModel;
 
 namespace LouisAgent.Packs.Leads.Messages;
@@ -16,24 +18,29 @@ public enum LeadsToolMessage
     NoWants,
 
     [Description("Sent to the owner at {At}: {Name}, {Contact}, about {Wants}. Tell them they will hear back.")]
+    [Holes(typeof(SentHoles))]
     Sent,
 
     [Description(
         "Not sent: the mail service answered {Reason}. Tell them to use the contact page, and try once more later.")]
+    [Holes(typeof(FailedHoles))]
     Failed,
 
     [Description(
         "Not mailed: this instance has no mail key, so the lead went to the log only ({Name}, {Contact}, about " +
         "{Wants}). Tell them to use the contact page.")]
+    [Holes(typeof(LoggedHoles))]
     Logged,
 
     [Description(
         "Sent at {At}: {Name}, {Contact}, about {Wants}. This is a demonstration business, so it went to the people " +
         "behind the demonstration, not to a real owner. Tell them so, plainly, in one sentence.")]
+    [Holes(typeof(SentDemoHoles))]
     SentDemo,
 
     [Description(
         "Not mailed: this instance has no mail key, so the lead went to the log only ({Name}, {Contact}, about " +
         "{Wants}). This is a demonstration business, so no real owner would have had it. Tell them so.")]
+    [Holes(typeof(LoggedDemoHoles))]
     LoggedDemo,
 }

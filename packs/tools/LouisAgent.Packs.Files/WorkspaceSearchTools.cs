@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using LouisAgent.Composition.Tools;
 using System.Text;
 using LouisAgent.Composition.Guardrails.Workspace;
 using LouisAgent.Composition.Messages;
@@ -38,8 +39,8 @@ public sealed class WorkspaceSearchTools
     }
 
     /// <summary>
-    /// Every line under a folder of the workspace holding the text, case ignored, up to the most asked for (FX244: a
-    /// folder, so an agent searches the repository it was given and not the whole tree).
+    /// Every line under a folder of the workspace holding the text, case ignored, up to the most asked for: a folder,
+    /// so an agent searches the repository it was given and not the whole tree.
     /// </summary>
     [Description(
         """
@@ -51,6 +52,7 @@ public sealed class WorkspaceSearchTools
         exist, so a "no matches" result does not prove the term is absent from excluded files. Use FindFiles instead
         when you're matching file names rather than file content.
         """)]
+    [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string SearchWorkspace(
         [Description("Text to find.")] string query,
         [Description("Maximum number of matching lines to return (1-100).")]
@@ -96,6 +98,7 @@ public sealed class WorkspaceSearchTools
         directories (.git, node_modules, bin, obj, etc.) are skipped and results are capped at 500 files. Use
         SearchWorkspace instead when you're looking for a piece of text inside files rather than files by name.
         """)]
+    [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string FindFiles(
         [Description("File name pattern (e.g., '*.cs', 'test*.txt'). Use '*' for all files.")]
         string pattern,

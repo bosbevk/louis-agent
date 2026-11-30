@@ -9,13 +9,20 @@ using static LouisAgent.Packs.Git.Running.GitArguments;
 using LouisAgent.Packs.Git.Running;
 
 namespace LouisAgent.Packs.Git;
-/// <summary>The git toolset's reading of history (S, CL15: one of its five classes): the log, a commit, the historian's tools (F22) and the repository overview. Every value from the model passes <see cref="GitArguments"/> (FX19) and runs on <see cref="GitRunner"/> (ADR 0004).</summary>
+/// <summary>
+/// The git toolset's reading of history, one of its five classes: the log, a commit, the historian's tools and the
+/// repository overview. Every value from the model passes <see cref="GitArguments"/> and runs on
+/// <see cref="GitRunner"/> (ADR 0004).
+/// </summary>
 public sealed class GitHistoryTools(GitRunner git)
 {
+    /// <summary>One line a commit: its short hash, date, author and subject.</summary>
     private const string HistoryFormat = "--format=%h  %ad  %an  %s";
 
+    /// <summary>The latest commits, one line each.</summary>
     [Description(
         "Return the most recent commits as a one-line-per-commit summary of hash and message (git log --oneline). Read-only, and does not show the full diff of each commit — use ShowCommit for that on a specific commit. The count parameter caps how many commits are returned (default 10); raise it for a longer history or lower it to save context.")]
+    [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string GetLog(
         [Description("Number of recent commits to show (default 10)")]
         int count = 10)
@@ -23,8 +30,10 @@ public sealed class GitHistoryTools(GitRunner git)
         return git.Run(["log", "--oneline", "-n", count.ToString(CultureInfo.InvariantCulture)]);
     }
 
+    /// <summary>One commit's message, author and the files it changed.</summary>
     [Description(
         "Show the full details of one commit — its message, author, and a per-file change summary, not a full diff (git show --stat) — for the given reference. Read-only. Use this to inspect a specific commit found via GetLog; use DiffStaged or DiffUnstaged instead if you want the current uncommitted changes rather than a historical commit.")]
+    [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string ShowCommit(
         [Description("Commit hash or reference (e.g., HEAD, HEAD~1)")]
         string commitRef)
@@ -32,8 +41,10 @@ public sealed class GitHistoryTools(GitRunner git)
         return Refused(nameof(commitRef), commitRef) ?? git.Run(["show", "--stat", EndOfOptions, commitRef]);
     }
 
+    /// <summary>The branch, the remotes and the status together, for a quick look.</summary>
     [Description(
         "Return a combined summary of the repository — current branch, configured remotes, and working-tree status — by calling GetCurrentBranch, ListRemotes, and GetStatus together. Read-only. Use this for a quick overview instead of calling those three tools separately; call them individually if you only need one piece of information.")]
+    [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string GetRepositoryInfo()
     {
         var sb = new StringBuilder();
@@ -44,12 +55,15 @@ public sealed class GitHistoryTools(GitRunner git)
         return sb.ToString();
     }
 
-    // ---- The historian's tools (F22): who wrote a line, a file's history, commits by text, author or date. Every value
-    // from the model is its own argument (ProcessRunner's list), and "--" ends the options, so none can become a flag. ----
+    // ---- The historian's tools: who wrote a line, a file's history, commits by text, author or date. Every value
+    // from the model is its own argument (ProcessRunner's list), and "--" ends the options, so none can become a
+    // flag. ----
 
+    /// <summary>Who last changed each line of a file, or of part of it.</summary>
     [Description(
         "Who last changed each line of a file, with the commit and date (git blame). Give a line range for part of " +
         "a long file. Read-only.")]
+    [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string Blame(
         [Description("Workspace-relative file path.")]
         string relativePath,
@@ -64,9 +78,11 @@ public sealed class GitHistoryTools(GitRunner git)
         return git.Run(args, GitToolMessage.GitNoCommits);
     }
 
+    /// <summary>The commits that changed one file, across its renames.</summary>
     [Description(
         "The commits that changed one file, newest first, following renames: hash, date, author and message. " +
         "Read-only. Use ShowCommit for one commit's details.")]
+    [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string FileHistory(
         [Description("Workspace-relative file path.")]
         string relativePath,
@@ -79,9 +95,11 @@ public sealed class GitHistoryTools(GitRunner git)
         ], GitToolMessage.GitNoCommits);
     }
 
+    /// <summary>Commits found by their words, their author or their dates.</summary>
     [Description(
         "Find commits by words in their message, by author, or by date range (any combination), newest first: hash, " +
         "date, author and message. Dates like 2026-10-01 or '2 weeks ago'. Read-only.")]
+    [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string SearchCommits(
         [Description("Words in the commit message (case-insensitive), or empty")]
         string text = "",

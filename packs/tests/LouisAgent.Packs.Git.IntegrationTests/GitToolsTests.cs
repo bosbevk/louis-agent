@@ -75,6 +75,27 @@ public class GitToolsTests
 
     private string Outside(string name) => Path.Combine(_root, name);
 
+    // ---- The reads run no hook: git writes no optional index, so the repository's code doesn't run ----
+
+    /// <summary>
+    /// A status after a file changed would refresh the index and fire <c>post-index-change</c>, the repository's own
+    /// code; the git pack's reads take no optional lock, so the hook never runs and the read stays a read.
+    /// </summary>
+    [Test]
+    public void GetStatus_RunsNoHook_AfterAFileChanged()
+    {
+        string hook = Path.Combine(_repo, ".git", "hooks", "post-index-change");
+        string ran = Outside("hook-ran.txt");
+        File.WriteAllText(hook, $"#!/bin/sh\necho ran > '{ran.Replace('\\', '/')}'\n");
+        if (!OperatingSystem.IsWindows())
+            File.SetUnixFileMode(hook, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        File.SetLastWriteTimeUtc(Path.Combine(_repo, "readme.md"), DateTime.UtcNow.AddMinutes(5));
+
+        _changes.GetStatus();
+
+        Assert.That(File.Exists(ran), Is.False, "git status ran the repository's post-index-change hook");
+    }
+
     // ---- The doors: a value that starts with "-" never reaches git as an option ----
 
     [Test]

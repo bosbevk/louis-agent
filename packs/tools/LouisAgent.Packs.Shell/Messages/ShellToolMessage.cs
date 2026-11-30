@@ -1,13 +1,15 @@
 
 using LouisAgent.Composition.Messages;
+using LouisAgent.Packs.Shell.Messages.Holes;
 using System.ComponentModel;
 
 namespace LouisAgent.Packs.Shell.Messages;
-// The message enums (src/docs/CLAUDE.md, *Messages and logging*). Each member is named for what happened, and its
-// [Description] is the text, with named holes filled by MessageText.Format (or by the structured logger). Members are added
-// as code is written or moved; the refactor after F4 moves the existing messages here.
 
-/// <summary>Strings for the shell toolset, returned to the model: what went wrong and what to do instead.</summary>
+/// <summary>
+/// What the shell toolset tells the model: what went wrong and what to do instead. Each member is named for what
+/// happened, its <c>[Description]</c> is the text, and its named holes are the record it names, filled by
+/// <c>MessageText.Format</c>.
+/// </summary>
 public enum ShellToolMessage
 {
     [Description("Error: pass exactly one of 'script' or 'scriptPath'.")]
@@ -17,6 +19,7 @@ public enum ShellToolMessage
     PassCodeOrScriptPath,
 
     [Description("Error: script '{Path}' not found.")]
+    [Holes(typeof(ScriptNotFoundHoles))]
     ScriptNotFound,
 
     [Description("Error: scriptPath must be a .ps1 file.")]
@@ -26,22 +29,27 @@ public enum ShellToolMessage
     PackagesRequired,
 
     [Description("Error: '{Specifier}' is not a valid package specifier.")]
+    [Holes(typeof(PackageSpecifierInvalidHoles))]
     PackageSpecifierInvalid,
 
     [Description(
         "Error: could not create the virtual environment at {Directory} (on Debian/Ubuntu install the 'python3-venv' package).\n{Output}")]
+    [Holes(typeof(VenvNotCreatedHoles))]
     VenvNotCreated,
 
     [Description("Script was still running after {Seconds}s and was killed.")]
+    [Holes(typeof(ScriptKilledHoles))]
     ScriptKilled,
 
     [Description("\nHint: the script has Windows (CRLF) line endings; convert it to LF.")]
     BashCrlfHint,
 
     [Description("pip install timed out.\n{Output}")]
+    [Holes(typeof(PipTimedOutHoles))]
     PipTimedOut,
 
     [Description("pip install FAILED (exit code {ExitCode}).\n{Output}")]
+    [Holes(typeof(PipFailedHoles))]
     PipFailed,
 
     [Description("created")] VenvCreated,

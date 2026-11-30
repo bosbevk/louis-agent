@@ -1,7 +1,9 @@
 using LouisAgent.Composition.Logging;
 using LouisAgent.Core.Agent;
+using LouisAgent.Core.Agent.Tools;
 using LouisAgent.Core.Logging;
 using LouisAgent.Mcp.Messages;
+using LouisAgent.Mcp.Messages.Holes;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Logging;
 using ModelContextProtocol.Server;
@@ -52,11 +54,16 @@ public static class EngineToolSync
                 {
                     if (published.ContainsKey(name)) continue;
 
-                    var tool = McpServerTool.Create(function);
-                    if (collection.TryAdd(tool)) published[name] = (function, tool, function.Description);
-                    else
-                        AgentLogging.LoggerFactory.CreateLogger("LouisAgent.Mcp").Log(LogLevel.Information,
-                            McpLogMessage.ToolNameTaken, new { Name = name }, tag: "MCP");
+                    var tool = McpServerTool.Create(function, AnnotatedFrom(ToolEffect.Of(function)));
+                    if (collection.TryAdd(tool))
+                    {
+                        published[name] = (function, tool, function.Description);
+                        continue;
+                    }
+
+                    var taken = new ToolNameTakenHoles(name);
+                    AgentLogging.LoggerFactory.CreateLogger("LouisAgent.Mcp").Log(LogLevel.Information,
+                        McpLogMessage.ToolNameTaken, taken, tag: "MCP");
                 }
             }
         }
@@ -64,4 +71,16 @@ public static class EngineToolSync
         Sync();
         engine.ToolsChanged += Sync;
     }
+
+    /// <summary>
+    /// A tool's options with MCP's four annotations from what it does to the world, so a client sees the same effect
+    /// the engine's policy reads.
+    /// </summary>
+    private static McpServerToolCreateOptions AnnotatedFrom(ToolEffect effect) => new()
+    {
+        ReadOnly = effect.ReadOnly,
+        Destructive = effect.Destructive,
+        Idempotent = effect.Idempotent,
+        OpenWorld = effect.OpenWorld,
+    };
 }
