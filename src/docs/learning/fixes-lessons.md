@@ -1306,10 +1306,10 @@ colour. At night an accent is pale so that it reads on a dark page, the button's
 still, and the white words measured 1.5 to 1 on it. A pair of colours that must read together is one decision, and
 design systems write it as a pair: Material names an "on" colour beside each fill, the colour of anything drawn on
 top of it. So an accent now has its own, `--web-on-accent`, which a theme sets beside each style's accents: white
-in the light, near black in the dark. A test works the sum out for every accent, at both ends of the fill, in
-every theme and style, so a new accent or a new theme can't bring the old pair back. The button on an offer's bar
-was filled with the same borrowed white and written in the brightest words, white on white in the dark, and the
-one name mended it too. Skill 18 (testing and shipping: a colour pair is measured in every look it is drawn in).
+in the light, near black in the dark. A test works the sum out at both ends of the fill, for the five accents and
+the three themes it lists, in both styles. A new accent or a new theme is added to that list by hand, and until it
+is, the test says nothing about it. The button on an offer's bar was filled with the same borrowed white and
+written in the brightest words, white on white in the dark, and the one name mended it too. Skill 18 (testing and shipping: a colour pair is measured in every look it is drawn in).
 
 ## FX295 · A fix for one state is a question about every state
 
