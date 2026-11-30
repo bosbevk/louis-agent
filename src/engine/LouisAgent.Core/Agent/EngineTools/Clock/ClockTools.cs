@@ -6,6 +6,7 @@ using LouisAgent.Core.Sessions;
 using System.Globalization;
 using LouisAgent.Core.Messages;
 using LouisAgent.Core.Agent.EngineTools.Clock.Messages;
+using LouisAgent.Core.Agent.EngineTools.Clock.Messages.Holes;
 
 namespace LouisAgent.Core.Agent.EngineTools.Clock;
 
@@ -22,6 +23,7 @@ public sealed class ClockTools(TimeProvider? time = null, string? hostTimeZone =
     // A setting that names no zone this machine knows falls back to the machine's own, not to a crash at start-up.
     private readonly TimeZoneInfo _host = UserPlace.FindTimeZone(hostTimeZone) ?? TimeZoneInfo.Local;
 
+    /// <summary>Today and the time now where the user is, with the week and the part of the day.</summary>
     [Description(
         "Today's date and the time now where the user is (the host's time zone unless they shared another), with " +
         "the weekday, the week number and the part of the day. Use it for anything relative to today: 'this week', " +
@@ -32,17 +34,11 @@ public sealed class ClockTools(TimeProvider? time = null, string? hostTimeZone =
         TimeZoneInfo zone = UserPlace.FindTimeZone(UserPlace.Current?.TimeZone) ?? _host;
         DateTimeOffset now = TimeZoneInfo.ConvertTime(_time.GetUtcNow(), zone);
         var invariant = CultureInfo.InvariantCulture;
-        return MessageText.Format(ClockToolMessage.Today, new
-        {
-            Weekday = now.ToString("dddd", invariant),
-            Date = now.ToString("d MMMM yyyy", invariant),
-            Time = now.ToString("HH:mm", invariant),
-            Zone = zone.Id,
-            Offset = now.ToString("zzz", invariant),
-            Iso = now.ToString("yyyy-MM-dd'T'HH:mm:sszzz", invariant),
-            Week = ISOWeek.GetWeekOfYear(now.DateTime),
-            Part = PartOf(now.Hour).Wire(),
-        });
+        var today = new TodayHoles(now.ToString("dddd", invariant), now.ToString("d MMMM yyyy", invariant),
+            now.ToString("HH:mm", invariant), zone.Id, now.ToString("zzz", invariant),
+            now.ToString("yyyy-MM-dd'T'HH:mm:sszzz", invariant), ISOWeek.GetWeekOfYear(now.DateTime),
+            PartOf(now.Hour).Wire());
+        return MessageText.Format(ClockToolMessage.Today, today);
     }
 
     /// <summary>

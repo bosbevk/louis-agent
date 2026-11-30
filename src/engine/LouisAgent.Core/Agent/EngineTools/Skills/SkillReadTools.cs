@@ -28,6 +28,7 @@ public sealed class SkillReadTools(IEnumerable<IdentitySkill> skills)
     /// </summary>
     internal bool HasAny => _onDemand.Count > 0;
 
+    /// <summary>One of the identity's on-demand skills, read whole, or the names there are when it isn't one.</summary>
     [Description(
         "Reads one of your skills that isn't in your prompt: the list 'Skills you read when you need them' names " +
         "each and says when it's needed. Read it before you answer what it covers.")]
