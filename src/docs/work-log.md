@@ -14,11 +14,11 @@
 |---|---|---|
 | Features (`F`) | 188 | 78 |
 | Fixes (`FX`) | 292 | 4 |
-| Cleanups (`CL`) | 53 | 28 |
+| Cleanups (`CL`) | 54 | 27 |
 
 A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per item.
 
-## Open (111 in the TODO)
+## Open (110 in the TODO)
 
 | Id | What | Phase |
 |---|---|---|
@@ -131,7 +131,6 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | CL72 | The CLI's console drawn with Spectre.Console; after FX4, plan first | Cleanups |
 | CL75 | Record the turn film again, with the budgets' layer | Cleanups |
 | CL76 | Split `FrameworkFeatures` by area before 200 lines | Cleanups |
-| CL80 | A clean engine factory | Now, inside F41.2's PR |
 
 ## Features (188 done)
 
@@ -623,13 +622,14 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | FX2 | 2026-10-10 | The usage probe says which model to pull on an Ollama 404 |
 | FX1 | 2026-10-10 | Keep the tools on the request after the 10-round limit |
 
-## Cleanups (53 done)
+## Cleanups (54 done)
 
 | Id | When | What |
 |---|---|---|
 | CL77 | 2026-11-30 | The architecture tests read the code: Roslyn's syntax tree for C#, XML for project files, one `Dependency` record the rules ask, a fixture for each bypass |
 | CL78 | 2026-11-30 | A comment and a doc say what is, never what made it: ADR 0050 amended, the summaries' and docs' rules, rule 11, put-a-finding and write-the-docs; an ADR keeps its history |
 | CL79 | 2026-11-30 | The engine, one way in and one job each: the builder the only way to make an engine, its parts one record (`AgentEngineParts`), its skills and tool search classes of their own |
+| CL80 | 2026-11-30 | A clean engine factory: its parts one record the host fills, the engines' defaults composed in it whole, `ProfileEngineBuilder` for one engine; ADR 0040's construction rule |
 | CL74 | 2026-11-29 | Every doc and the framework's site true again: the comparison read at its sources, every page held to the code by a test, every doc's names looked up against the repo; long words as raw strings |
 | CL73 | 2026-11-25 | Every licence of the framework's to MIT (ADR 0135 supersedes 0127): LICENSE, the packages' SPDX name, the README, the notices, the guide's voice; earlier versions keep theirs |
 | CL61 | 2026-11-25 | Agent/Turns split, inside FX4 (Louis's pick): the guards in Guards/, the oversized-result summary its own class (Extract Class), their holes named records, the turn ended through TurnEnding.Ends |

@@ -64,8 +64,12 @@ calls the program's function with those models, or takes the catalogue it was ha
 the catalogue's identities and packs, and checks that every role named in `ROLES_ENABLED` and the default mode can
 be found. A missing identity stops the host here, not at its first chat.
 
-Then it builds the `AgentEngineFactory`, given the same ledger and the same recordings, and from it the host's own
-engine, with every toolset this instance can load. That's the engine the CLI and Rider use. The engine loads the tools the agent built for itself that you've
+Then it assembles, once, what every engine of the instance shares: one `AgentEngineFactoryParts`, which takes the
+model and the settings through its constructor and holds the engines' defaults as one `AgentEngineParts`, whole as
+it hands them over: the tool support, the ledger, the usage mapping, the display currency, the thinking, the
+provider's stale-thinking and tool-search strategies, the approval policy, and the same recordings store with one
+clock over it. The catalogue and the LLM profiles sit beside them. It builds the `AgentEngineFactory` from it, and
+from that the host's own engine, with every toolset this instance can load. That's the engine the CLI and Rider use. The engine loads the tools the agent built for itself that you've
 already approved. Last, it starts whatever tool discovery the program handed it. Today that's Rider's, which comes
 from the ACP server.
 
@@ -281,9 +285,18 @@ ledger, to help you pick the lifetime.
 ### 9. Toolsets per session, and asking another agent
 
 Nothing loads at start-up. Instead, a session names its toolsets when it opens, and keeps them for its whole life.
-`AgentEngineFactory` builds one engine per sorted list of toolsets and keeps up to 16 of them, all sharing the chat
-client, the ledger and the settings. The system prompt only carries the guides of that session's toolsets
+`AgentEngineFactory` keeps one engine per sorted list of toolsets, up to 16 of them, all sharing the chat client,
+the ledger and the settings. The system prompt only carries the guides of that session's toolsets
 (`ToolsetCatalog`). A session that names no toolsets gets `skills`.
+
+The factory is the coordinator. It checks a request (the role's file, the LLM profile, a lookup agent's tool), keeps
+the engines, and hands the build of one it doesn't have to `ProfileEngineBuilder`. That builder starts from the
+instance's defaults. On a session's own LLM profile, five parts come from that model (its tool support, its usage
+mapping and its thinking, with no stale-thinking or tool-search strategy of the instance's provider) and three stay
+the instance's (the ledger, the display currency and the approval policy), the host's objects carried by reference.
+It makes the engine through the engine's own builder and logs the profile with an estimate of its fixed prefix. A
+build that fails stays in the cache, so the next request for that profile fails the same way without building
+again; the factory checks a request before the build for that reason, so a bad request never sticks.
 
 Core itself offers two toolsets. `skills` holds the self-extension tools: the door that uses a skill, the tool
 that makes one as a draft, and the reload that reads the skills from disk again. `agents` holds the tools for asking
@@ -613,7 +626,8 @@ This part is for looking things up: every folder and file of core, and what's in
 | `Hosting/Prompts/SkillLoader.cs` | The system prompt assembled from skill files: the principles, the role, the guides of the session's toolsets, each one as its body from `PromptCatalog` (no header, CL27); `ToolsetsOf`, the toolsets a role's header always loads (F33, ADR 0025), which the API's sessions add |
 | `Hosting/SessionLlms/SessionLlmLoader.cs`, `SessionLlm.cs` | The models a session may name (F30): their profiles from `LLM_SESSION_PROFILES` read, each with the client, usage mapping, tool support and thinking its provider needs, and the lookup agents' choices checked |
 | `Hosting/SessionLlms/ToolModels.cs` | F171.1: the models a pack's tool may be given, the instance's (`Instance`) and each profile's (`Named`, which throws `SessionLlmException` naming the profiles for one that isn't there), each wrapped once by `ChatPipeline.BuildToolClient`; the host hands them to the program's catalogue function |
-| `Hosting/AgentEngineFactory.cs` | One engine per toolsets + role + level (F5, F21, CL8), shared by the sessions that ask for the same; checks the request and builds the engine, and keeps the cache in `Engines/` |
+| `Hosting/AgentEngineFactory.cs` | One engine per toolsets + role + level, shared by the sessions that ask for the same: the coordinator that checks a request, keeps the cache in `Engines/`, hands a build to `ProfileEngineBuilder`, and answers what the host can offer; its constructor is internal and takes one `AgentEngineFactoryParts` |
+| `Hosting/Engines/AgentEngineFactoryParts.cs`, `ProfileEngineBuilder.cs` | What the factory is made of, which `AgentHost` assembles (the model and settings through the constructor, the engines' defaults as one whole `AgentEngineParts`, recordings and clock among them, the catalogue, the LLM profiles), and what makes one profile's engine from those defaults through the engine's builder |
 | `Hosting/Engines/EngineCache.cs`, `ProfileKey.cs` | The factory's cache (a class: built once on first use, outside the lock; the least recently used of 16 is dropped) and the key it holds engines by (a record: toolsets, role, level, LLM profile, tool; its `Text` is what `Profiles` shows) |
 | `Hosting/Discovery/IToolDiscovery.cs`, `NoToolDiscovery.cs` | The seam for tools found outside the engine (CL57): a host hands its discovery in through `HostServices.Discovery` and `AgentHost` starts it once the engine is built; none looks nowhere. Rider's is the ACP server's ([LouisAgent.Acp](LouisAgent.Acp.md)) |
 | `Logging/ForwardingSink.cs`, `LevelTagEnricher.cs` | The root logger's one sink, which passes each line to the current configuration, so a logger made before the host configured logging still writes there; and the tag the console prints in brackets |
