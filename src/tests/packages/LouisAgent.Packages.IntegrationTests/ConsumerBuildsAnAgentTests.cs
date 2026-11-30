@@ -13,7 +13,7 @@ namespace LouisAgent.Packages.IntegrationTests;
 public class ConsumerBuildsAnAgentTests
 {
     /// <summary>How many packages the framework ships (PackagesTests holds which).</summary>
-    private const int PackageCount = 25;
+    private const int PackageCount = 26;
 
     /// <summary>What the outside project's agent answers, through the fake chat client.</summary>
     private const string Answer = "hello from the packages";
@@ -26,7 +26,7 @@ public class ConsumerBuildsAnAgentTests
     private string _feed = null!;
 
     /// <summary>
-    /// The 25 packed once for the class into a folder of its own, at a version no other run has.
+    /// The 26 packed once for the class into a folder of its own, at a version no other run has.
     /// </summary>
     [OneTimeSetUp]
     public void Pack()
@@ -43,7 +43,7 @@ public class ConsumerBuildsAnAgentTests
     public void Tidy() => Directory.Delete(_root, recursive: true);
 
     /// <summary>
-    /// The 25 pack; a package's framework dependency names the version of the project it referenced, as "this one or
+    /// The 26 pack; a package's framework dependency names the version of the project it referenced, as "this one or
     /// higher"; and a project outside restores the packages from the folder and runs an agent that answers.
     /// </summary>
     [Test]
