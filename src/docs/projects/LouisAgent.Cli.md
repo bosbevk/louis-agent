@@ -21,10 +21,9 @@ that never reach the model, the cost line after each answer, and how it finds it
 Your program makes .NET's host builder with `Host.CreateApplicationBuilder(args)`, names its providers, its parts
 and its catalogue in one `builder.AddLouisAgent(agent => …)` call, and runs the host it made with
 `builder.Build().RunCliAsync(args)`. That asks the host for its context, which core builds with `AgentHost.Build` the
-first time it is asked, and hands the engine to a `ConsoleChat`. A program that wants to hand the parts over by hand
-calls `CliHost.RunAsync(args, catalog, services)` instead, which does the same from a catalogue and a
-`HostServices`. If you passed a prompt, the chat answers that one prompt and stops (`RunSinglePromptAsync`).
-Otherwise it opens the interactive loop (`RunAsync`). The library never picks a pack itself: your program names its
+first time it is asked, and hands the engine to a `ConsoleChat`. That is the one way in. If you passed a prompt, the
+chat answers that one prompt and stops (`RunSinglePromptAsync`). Otherwise it opens the interactive loop
+(`RunAsync`). The library never picks a pack itself: your program names its
 identities and packs in the catalogue it hands over, because a library can't reference someone else's project.
 
 `ConsoleChat` only turns the engine's stream into text on the terminal. The turn itself is core's
@@ -97,7 +96,7 @@ These are the types involved:
 
 | File | What's in it |
 |---|---|
-| `CliHost.cs` | The one call a program makes: `RunCliAsync` on the host the builder made, or `RunAsync` with a catalogue by hand; then one-shot or interactive |
+| `CliHost.cs` | The one call a program makes: `RunCliAsync` on the host the builder made; then one-shot or interactive |
 | `ConsoleChat.cs` | The chat on the console: the loop, a single prompt, the stream drawn as text, the usage line |
 | `Messages/CliUserText.cs` | The screen's words: the banner, the prompts, the status lines (ADR 0009) |
 | `Messages/Holes/` | The records that fill those words' holes: an error's reason, a tool call and how it ended (ADR 0119) |
