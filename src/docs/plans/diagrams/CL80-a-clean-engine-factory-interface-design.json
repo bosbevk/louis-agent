@@ -1,0 +1,25 @@
+{
+  "kind": "classes",
+  "title": "CL80: the interface design",
+  "caption": "AgentHost fills the parts; the factory keeps the cache and asks the profile builder for an engine it doesn't have; the builder makes it through the engine's own builder.",
+  "classes": {
+    "types": [
+      { "id": "AgentHost", "name": "AgentHost", "members": [ "+Build(...)" ] },
+      { "id": "Parts", "name": "AgentEngineFactoryParts (new, step 3)", "members": [ "+Model", "+Options", "+Usage", "+Display", "+Thinking", "+Approvals", "+Catalog", "+…" ] },
+      { "id": "Factory", "name": "AgentEngineFactory", "members": [ "+GetOrCreate(toolsets, role, level, llm, tool)", "+Available", "+AvailableRoles(level)", "+SessionLlms" ] },
+      { "id": "Profile", "name": "ProfileEngineBuilder (new, step 2)", "members": [ "+Build(resolved, key, model)" ] },
+      { "id": "Cache", "name": "EngineCache", "members": [ "+GetOrAdd(key, build)" ] },
+      { "id": "EngineBuilder", "name": "AgentEngineBuilder" },
+      { "id": "Engine", "name": "AgentEngine" }
+    ],
+    "relations": [
+      { "from": "AgentHost", "to": "Parts", "kind": "creates", "word": "fills" },
+      { "from": "AgentHost", "to": "Factory", "kind": "creates" },
+      { "from": "Factory", "to": "Parts", "kind": "uses", "word": "reads" },
+      { "from": "Factory", "to": "Cache", "kind": "holds" },
+      { "from": "Factory", "to": "Profile", "kind": "holds", "word": "hands the build to" },
+      { "from": "Profile", "to": "EngineBuilder", "kind": "uses" },
+      { "from": "EngineBuilder", "to": "Engine", "kind": "creates" }
+    ]
+  }
+}
