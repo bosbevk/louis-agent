@@ -44,6 +44,15 @@ state. `AppendToFile` adds and destroys nothing, but each call adds again, so it
 does nothing to a folder that is already there, and `RenameFileOrDirectory` and `CopyFile` refuse when the target
 exists, so they overwrite nothing: none of the three is destructive, and a repeat leaves the same state.
 
+The git pack works on the repository on this machine, except for three tools. `Push`, `Pull` and `Fetch` reach a
+remote, so they are open-world; a push may force with `--force-with-lease`, so it is destructive too. The reads, the
+status, the diffs, the log, a commit, blame, a file's history, the branches, tags, stashes and remotes listed, and a
+config value, are read-only and idempotent. What throws work away or rewrites history is destructive: `ResetHard`,
+`DiscardUnstaged`, `AmendCommit`, `Rebase`, `DeleteBranch` (which may force with `-D`), `DeleteTag`, `ApplyStash`
+(which may pop the stash it applies) and `SetConfig`, which overwrites `user.name` or `user.email`. What only adds,
+a commit, a branch, a tag, a merge, a cherry-pick, a stash, staging, a new remote, is not destructive; a commit, a
+merge, a cherry-pick and a stash are not idempotent, since a second call adds again.
+
 ## How it works
 
 A toolset opened, then a call, step by step.

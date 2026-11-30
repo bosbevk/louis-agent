@@ -3,7 +3,6 @@ using LouisAgent.Choices;
 using LouisAgent.Composition.Packs;
 using LouisAgent.Composition.Tools;
 using LouisAgent.Packs.DotNet;
-using LouisAgent.Packs.Git;
 using LouisAgent.Packs.Shell;
 using Microsoft.Extensions.FileProviders;
 
@@ -22,7 +21,7 @@ public class EveryToolDeclaresItsEffectTests
     /// </summary>
     private static readonly HashSet<string> NotYetMoved =
     [
-        DotNetToolset.DotNet.Wire(), GitToolset.Git.Wire(), ShellPackName.Shell.Wire()
+        DotNetToolset.DotNet.Wire(), ShellPackName.Shell.Wire()
     ];
 
     /// <summary>Every tool of a pack that has moved declares its effect.</summary>
