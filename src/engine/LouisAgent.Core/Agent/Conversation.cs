@@ -160,8 +160,16 @@ public sealed class Conversation
     /// <summary>Adds one message at the end.</summary>
     public void Add(ChatMessage message) => _messages.Add(message);
 
-    /// <summary>Adds messages at the end, in order, such as a turn brought back from the store.</summary>
-    public void AddRange(IEnumerable<ChatMessage> messages) => _messages.AddRange(messages);
+    /// <summary>
+    /// Adds messages at the end, in order, such as a turn's opening or a turn brought back from the store; an answer
+    /// among them that approves its call for this chat is remembered from then on.
+    /// </summary>
+    public void AddRange(IEnumerable<ChatMessage> messages)
+    {
+        var added = messages.ToList();
+        _messages.AddRange(added);
+        Answers.RememberFrom(added);
+    }
 
     /// <summary>Adds a streamed reply at the end, its updates joined into whole messages.</summary>
     internal void AddMessages(IEnumerable<ChatResponseUpdate> updates) => _messages.AddMessages(updates);

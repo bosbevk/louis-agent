@@ -9,11 +9,13 @@ using Microsoft.Extensions.AI;
 namespace LouisAgent.Core.Tests.Agent.Approvals.Answers;
 
 /// <summary>
-/// "Approved for this chat" is a decision the chat's history holds: it counts only once its set goes on, a set the
-/// person's new words cancel leaves nothing standing, and a chat brought back from its saved history remembers it for
-/// the same tool with exactly the same arguments, while a set left half answered is asked again.
+/// The person's answers are the chat's history, and survive a restart as it does. "Approved for this chat" counts only
+/// once its set goes on, a set the person's new words cancel leaves nothing standing, and a chat brought back from its
+/// saved history remembers it for the same tool with exactly the same arguments, while a set left half answered is
+/// asked again. A host keeps the answers before any call they approve runs, and a call approved but cut off before its
+/// result came back is never run again.
 /// </summary>
-public class ThisChatAcrossARestartTests
+public class ApprovalsAcrossARestartTests
 {
     /// <summary>
     /// A call approved for this chat in a set the person's new message cancels is no standing approval: the same call
@@ -78,6 +80,91 @@ public class ThisChatAcrossARestartTests
             Assert.That(restored.Answers.Remembers(RequestsIn(asked)[0]), Is.False);
         });
     }
+
+    /// <summary>
+    /// The host keeps the answers before any call they approve runs: what it is handed is the set's answers, and
+    /// nothing has been paid yet.
+    /// </summary>
+    [Test]
+    public async Task TheAnswers_AreKeptBeforeAnyCallRuns()
+    {
+        var (engine, tools, chat) = Chat(Pays(5), Says());
+        var asked = await StreamAsync(engine.StreamPromptAsync(chat, "pay 5"));
+        engine.AnswerApproval(chat, RequestsIn(asked).Single().RequestId, ApprovalChoice.Approved);
+        int paidWhenKept = -1;
+        ChatMessage? kept = null;
+
+        await StreamAsync(engine.StreamAnswersAsync(chat, keepFirst: (answers, _) =>
+        {
+            (paidWhenKept, kept) = (tools.Paid.Count, answers);
+            return Task.CompletedTask;
+        }));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(paidWhenKept, Is.Zero, "a call ran before its answers were kept");
+            Assert.That(kept?.Contents.OfType<ToolApprovalResponseContent>().Count(), Is.EqualTo(1));
+            Assert.That(tools.Paid, Is.EqualTo(new[] { 5 }));
+        });
+    }
+
+    /// <summary>
+    /// When the host can't keep the answers, nothing they approve runs, nothing is remembered, and the set waits to be
+    /// answered again.
+    /// </summary>
+    [Test]
+    public async Task AnswersTheHostCantKeep_RunNothing_AndTheSetWaitsAgain()
+    {
+        var (engine, tools, chat) = Chat(Pays(5), Says());
+        var asked = await StreamAsync(engine.StreamPromptAsync(chat, "pay 5"));
+        engine.AnswerApproval(chat, RequestsIn(asked).Single().RequestId, ApprovalChoice.ApprovedForThisChat);
+
+        Assert.That(async () => await StreamAsync(engine.StreamAnswersAsync(chat,
+            keepFirst: (_, _) => throw new IOException("the store is down"))), Throws.InstanceOf<IOException>());
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(tools.Paid, Is.Empty);
+            Assert.That(chat.ApprovalsOutstanding, Is.EqualTo(1));
+            Assert.That(chat.Answers.Remembers(RequestsIn(asked)[0]), Is.False);
+        });
+    }
+
+    /// <summary>
+    /// A chat saved with a call's approval but not its result, as a restart mid-call leaves it, never runs the call
+    /// again: the call is closed with a result that says it may have run, and the model reads it.
+    /// </summary>
+    [Test]
+    public async Task ACallCutOffAfterItsApproval_IsNeverRunAgainAfterARestore()
+    {
+        var (engine, tools, chat) = Chat(Pays(5), Says(), Says());
+        var asked = await StreamAsync(engine.StreamPromptAsync(chat, "pay 5"));
+        engine.AnswerApproval(chat, RequestsIn(asked).Single().RequestId, ApprovalChoice.Approved);
+        int keptUpTo = 0;
+        await StreamAsync(engine.StreamAnswersAsync(chat, keepFirst: (_, _) =>
+        {
+            keptUpTo = chat.Messages.Count + 1;
+            return Task.CompletedTask;
+        }));
+
+        // What a store holds when the host stopped after keeping the answers, before the call's result was kept.
+        var cutOff = engine.ResumeConversation(chat.Messages[0].Text, savedTools: null,
+            [.. Written(chat.Messages.Take(keptUpTo).Skip(1))]);
+        await StreamAsync(engine.StreamPromptAsync(cutOff, "hello again"));
+
+        var said = cutOff.Messages.SelectMany(message => message.Contents).OfType<FunctionResultContent>()
+            .Select(result => result.Result?.ToString()).ToList();
+        Assert.Multiple(() =>
+        {
+            Assert.That(tools.Paid, Is.EqualTo(new[] { 5 }), "the call ran again after the restore");
+            Assert.That(said, Has.One.Contains("may or may not have run"));
+        });
+    }
+
+    /// <summary>The messages written and read as JSON, as the store keeps them.</summary>
+    private static List<ChatMessage> Written(IEnumerable<ChatMessage> messages) =>
+        JsonSerializer.Deserialize<List<ChatMessage>>(
+            JsonSerializer.Serialize(messages, AIJsonUtilities.DefaultOptions), AIJsonUtilities.DefaultOptions) ?? [];
 
     /// <summary>The chat brought back from its messages written and read as JSON, as the store keeps them.</summary>
     private static Conversation Restored(AgentEngine engine, Conversation chat)

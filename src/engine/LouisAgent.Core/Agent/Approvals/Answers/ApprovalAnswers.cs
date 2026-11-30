@@ -155,8 +155,29 @@ internal sealed class ApprovalAnswers
     }
 
     /// <summary>
-    /// Brings back, from a chat's saved history, the calls its answers approved for this chat; a set left half
-    /// answered left no answer in the history, so it remembers nothing.
+    /// The results that close each call a chat's history approved but holds no result for, as a host stopped mid-call
+    /// leaves it, so the tool loop never runs it again; none when every approved call has its result.
+    /// </summary>
+    public static IReadOnlyList<ChatMessage> Interrupted(IReadOnlyList<ChatMessage> history)
+    {
+        var contents = history.SelectMany(message => message.Contents).ToList();
+        var resulted = contents.OfType<FunctionResultContent>().Select(result => result.CallId)
+            .ToHashSet(StringComparer.Ordinal);
+        var cutOff = contents.OfType<ToolApprovalResponseContent>().Where(answer => answer.Approved)
+            .Select(answer => answer.ToolCall).OfType<FunctionCallContent>()
+            .Where(call => !resulted.Contains(call.CallId))
+            .Select(call => new FunctionResultContent(call.CallId, InterruptedResult))
+            .ToList<AIContent>();
+        return cutOff.Count == 0 ? [] : [new ChatMessage(ChatRole.Tool, cutOff)];
+    }
+
+    /// <summary>What the model reads of a call cut off after its approval.</summary>
+    private static string InterruptedResult => MessageText.Format(AgentToolMessage.ApprovalInterrupted);
+
+    /// <summary>
+    /// Remembers the calls the answers among these messages approved for this chat, as they join the chat's history,
+    /// a saved history brought back after a restart among them; a set left half answered left no answer in the
+    /// history, so it remembers nothing.
     /// </summary>
     public void RememberFrom(IReadOnlyList<ChatMessage> history)
     {
@@ -170,8 +191,8 @@ internal sealed class ApprovalAnswers
     }
 
     /// <summary>
-    /// A kept answer as its set goes on: one that approves its call for this chat is marked so in the history, and
-    /// the call remembered from now on. Asked under the lock.
+    /// A kept answer as its set goes on: one that approves its call for this chat is marked so, and the chat
+    /// remembers the call once the answer joins its history. Asked under the lock.
     /// </summary>
     private ToolApprovalResponseContent Committed(ToolApprovalRequestContent request)
     {
@@ -179,7 +200,6 @@ internal sealed class ApprovalAnswers
         if (!_forThisChat.Contains(request.RequestId)) return answer;
         answer.AdditionalProperties ??= [];
         answer.AdditionalProperties[ForThisChatMark] = true;
-        _approvedForThisChat.Add(CallKey.Of((FunctionCallContent)request.ToolCall));
         return answer;
     }
 

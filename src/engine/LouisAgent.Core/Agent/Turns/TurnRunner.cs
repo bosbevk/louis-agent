@@ -140,7 +140,8 @@ internal sealed class TurnRunner(
     {
         // A whole set of answers goes on first, as its own turn; the person's words are the turn after it.
         if (conversation.Answers.Whole(conversation.Messages))
-            await foreach (var update in StreamAnswersAsync(conversation, cancellationToken))
+            await foreach (var update in StreamAnswersAsync(conversation,
+                               conversation.Answers.Take(conversation.Messages), cancellationToken))
                 yield return update;
         var said = StreamTurnAsync(conversation, () => conversation.Saying(userInput), userInput, cancellationToken);
         await foreach (var update in said)
@@ -148,13 +149,12 @@ internal sealed class TurnRunner(
     }
 
     /// <summary>
-    /// The turn the chat's kept answers to its requests for approval send, streamed as a prompt's turn is; refused,
-    /// as it starts, while a request still waits.
+    /// The turn the person's answers to the chat's requests for approval send, taken from the chat's kept answers,
+    /// streamed as a prompt's turn is.
     /// </summary>
-    public IAsyncEnumerable<ChatResponseUpdate> StreamAnswersAsync(Conversation conversation,
+    public IAsyncEnumerable<ChatResponseUpdate> StreamAnswersAsync(Conversation conversation, ChatMessage answers,
         CancellationToken cancellationToken = default) =>
-        StreamTurnAsync(conversation, () => [conversation.Answers.Take(conversation.Messages)], string.Empty,
-            cancellationToken);
+        StreamTurnAsync(conversation, () => [answers], string.Empty, cancellationToken);
 
     /// <summary>
     /// One streamed turn, opened by the messages it sends, made as the stream starts; the person's words, when they

@@ -222,6 +222,12 @@ internal sealed class AgentSession(
     }
 
     /// <summary>
+    /// Numbers what the running turn saves from here on as the next turn: the person's answers were kept under its
+    /// number before their calls ran, so the rest of it is kept under a number of its own.
+    /// </summary>
+    public void NumberNextTurn() => Turns++;
+
+    /// <summary>
     /// Does this while no turn runs, holding the turn's lock, so it never meets a turn halfway and two of them take
     /// turns; false, and nothing done, while a turn runs. It isn't a turn, so the count of turns stays as it is.
     /// </summary>

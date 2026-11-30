@@ -92,7 +92,12 @@ internal static class TurnStream
             // turn's tags, which its ledger records carry too.
             usage = UsageScope.Begin(host: "api", session: session.Id, turn: session.Turns, tags: tags ?? session.Tags,
                 check: check);
-            await using var updates = input.UpdatesFrom(engine, session.Conversation, turn.Token)
+            // The person's answers are kept as a turn of their own before any call they approve runs, and the rest
+            // of the turn is saved after them.
+            Func<ChatMessage, CancellationToken, Task>? keepAnswersFirst = save is null
+                ? null
+                : async (answers, token) => save = await save.KeepAnswersFirstAsync(session, answers, token);
+            await using var updates = input.UpdatesFrom(engine, session.Conversation, keepAnswersFirst, turn.Token)
                 .GetAsyncEnumerator(turn.Token);
             string stopReason = "end_turn";
             string? error = null;

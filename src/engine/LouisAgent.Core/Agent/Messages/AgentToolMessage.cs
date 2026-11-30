@@ -100,4 +100,9 @@ public enum AgentToolMessage
     [Description(
         "The person wrote instead of answering, so this call was not run; don't make it again unless they ask.")]
     ApprovalNotAnswered,
+
+    [Description("""
+                 This call was approved, but the chat stopped before its result came back, so it may or may not have run. Check what it did before making it again, and tell the person.
+                 """)]
+    ApprovalInterrupted,
 }

@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using LouisAgent.Api.Sessions;
+using LouisAgent.Api.Sessions.Store;
 using LouisAgent.Api.Testing;
 using LouisAgent.Choices;
 using LouisAgent.SessionStream;
@@ -37,6 +38,9 @@ public class ApprovalHandlersTests
 
         /// <summary>The session as the API holds it.</summary>
         public AgentSession Held => app.Services.GetRequiredService<AgentSessions>().Get(id)!;
+
+        /// <summary>The chat as the host's store keeps it.</summary>
+        public Task<SavedSession?> SavedAsync() => app.Services.GetRequiredService<ISessionStore>().LoadAsync(id);
 
         /// <summary>The file a call wrote, when it ran.</summary>
         public bool Wrote(string file) => File.Exists(Path.Combine(workspace, file));
@@ -150,6 +154,37 @@ public class ApprovalHandlersTests
     /// <summary>
     /// The same answer sent again, or the other answer, is refused and keeps the first, before going on and after.
     /// </summary>
+    /// <summary>
+    /// The answers are kept in the store as a turn of their own, before the turn in which their calls run, so a host
+    /// that stops mid-call still has them; the calls' turn doesn't keep them twice.
+    /// </summary>
+    [Test]
+    public async Task TheAnswers_AreKeptAsATurnOfTheirOwn_BeforeTheTurnTheirCallsRunIn()
+    {
+        var (chat, asked) = await AskedAsync();
+        await using var _ = chat;
+        using var yes = await chat.AnswerAsync(asked[0].RequestId!, approved: true);
+        using var no = await chat.AnswerAsync(asked[1].RequestId!, approved: false);
+
+        using var goingOn = await chat.ContinueAsync();
+        await goingOn.Content.ReadAsStringAsync();
+        var turns = (await chat.SavedAsync())!.Turns;
+
+        var answers = turns.Where(turn => Holds<ToolApprovalResponseContent>(turn)).ToList();
+        var results = turns.Where(turn => Holds<FunctionResultContent>(turn)).ToList();
+        Assert.Multiple(() =>
+        {
+            Assert.That(answers, Has.Count.EqualTo(1), "the answers weren't kept once, on their own");
+            Assert.That(answers.Single().Messages, Has.Count.EqualTo(1));
+            Assert.That(results, Has.Count.EqualTo(1));
+            Assert.That(answers.Single().Number, Is.LessThan(results.Single().Number));
+        });
+    }
+
+    /// <summary>The kept turn holds a piece of this kind.</summary>
+    private static bool Holds<T>(StoredTurn turn) =>
+        turn.Messages.SelectMany(message => message.Contents).OfType<T>().Any();
+
     [Test]
     public async Task ARetriedAnswer_IsRefused_AndTheFirstStands()
     {

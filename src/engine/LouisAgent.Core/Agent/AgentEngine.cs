@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using LouisAgent.Composition.Logging;
 using LouisAgent.Core.Agent.Approvals.Answers;
 using LouisAgent.SessionStream.Wire.Replies.Approvals;
@@ -204,8 +205,8 @@ public sealed class AgentEngine
         // Thinking saved under other tools may no longer match them; the provider's strategy says what to send.
         var said = conversation.ToolsChangedSinceSaved ? _staleThinking.Restore(savedMessages) : savedMessages;
         conversation.AddRange(said);
-        // The calls its finished answers approved for this chat, which its history keeps.
-        conversation.Answers.RememberFrom(conversation.Messages);
+        // A call approved but cut off before its result was kept is closed, so the tool loop never runs it again.
+        conversation.AddRange(ApprovalAnswers.Interrupted(conversation.Messages));
         return conversation;
     }
 
@@ -227,7 +228,8 @@ public sealed class AgentEngine
     {
         var turn = RememberedCalls.AnsweredAsync(conversation,
             () => _turns.StreamAsync(conversation, userInput, cancellationToken),
-            () => _turns.StreamAnswersAsync(conversation, cancellationToken), cancellationToken);
+            () => _turns.StreamAnswersAsync(conversation, conversation.Answers.Take(conversation.Messages),
+                cancellationToken), cancellationToken);
         return _paced ? turn.Paced(_clock, cancellationToken) : turn;
     }
 
@@ -253,15 +255,32 @@ public sealed class AgentEngine
 
     /// <summary>
     /// The turn the kept answers send, once every request has its answer, streamed as a prompt's is: the approved
-    /// calls run, each as it was asked about, and the model reads what the rejected ones came to.
+    /// calls run, each as it was asked about, and the model reads what the rejected ones came to. A host that keeps
+    /// its chats hands <paramref name="keepFirst"/>, which is given the answers before any call they approve runs; when
+    /// it fails, nothing runs and the set waits to be answered again.
     /// </summary>
     public IAsyncEnumerable<ChatResponseUpdate> StreamAnswersAsync(Conversation conversation,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default, Func<ChatMessage, CancellationToken, Task>? keepFirst = null)
     {
         var turn = RememberedCalls.AnsweredAsync(conversation,
-            () => _turns.StreamAnswersAsync(conversation, cancellationToken),
-            () => _turns.StreamAnswersAsync(conversation, cancellationToken), cancellationToken);
+            () => KeptFirstAsync(conversation, keepFirst, cancellationToken),
+            () => _turns.StreamAnswersAsync(conversation, conversation.Answers.Take(conversation.Messages),
+                cancellationToken), cancellationToken);
         return _paced ? turn.Paced(_clock, cancellationToken) : turn;
+    }
+
+    /// <summary>
+    /// The person's answers taken as the turn starts, handed to the host to keep, and only then sent, so no call they
+    /// approve runs before they are kept.
+    /// </summary>
+    private async IAsyncEnumerable<ChatResponseUpdate> KeptFirstAsync(Conversation conversation,
+        Func<ChatMessage, CancellationToken, Task>? keepFirst,
+        [EnumeratorCancellation] CancellationToken cancellationToken)
+    {
+        var answers = conversation.Answers.Take(conversation.Messages);
+        if (keepFirst is not null) await keepFirst(answers, cancellationToken);
+        await foreach (var update in _turns.StreamAnswersAsync(conversation, answers, cancellationToken))
+            yield return update;
     }
 
     /// <summary>
