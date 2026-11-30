@@ -102,8 +102,12 @@ The whole site is named in one place, `LouisAgentDevAreas.Name`. It turns on the
 demos. It names the part of the site each page is, so the guide knows how to lead: it sells on every page, and
 guides on `/demos` and on each demo's page. It gives the guide's bar its four chips, and opens the bar when the
 pointer is on it. It turns on the admin with the overview counting leads, and adds the CV's area. It gives every
-place on the pages its own address. And it offers the framework's three themes, glass first, so glass is what a first visit gets, then flat, then After
-hours, which a visitor picks on the look switch and the browser remembers.
+place on the pages its own address. It offers the framework's three themes, After hours first, so After hours is
+what a first visit gets, then glass, then flat, which a visitor picks on the look switch and the browser remembers.
+And it names its style by the visitor's clock, `StyleByClock()`: until a visitor picks a style, the page opens dark,
+the street at night, from five in the afternoon until eight in the morning, and light, at dusk, by day. Its
+`index.html` says the same on its `<html>`, `data-theme="after-hours" data-style="light" data-style-by="clock"`, and
+the site's `IndexLookTests` holds the page to the areas.
 
 That one method is the site's Composition Root, the one place where it says which parts it uses. The browser's
 program and the host both hand it to `AddSiteAreas`, and the tests hand it there too, so all of them draw what the

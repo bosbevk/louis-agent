@@ -181,7 +181,10 @@ Each of these registers the prompts its identity or pack brings in a `[SetUpFixt
 `TurnStream` (the recorded turn, kept in `LouisAgent.SessionStream.Tests/Fixtures/`, with a case per event it
 folds), `Delegation` and `WorkStatus` (the states a card goes through), `UsageFormat` (priced, unpriced, the display
 currency) and `Markdown` (a table, links, images, raw HTML). Its components run on bUnit, each rendered from the
-recorded turn and held to the `.html` golden beside its test.
+recorded turn and held to the `.html` golden beside its test. And one browser script is run, not only read:
+`first-paint.js` runs as it ships in Jint, a JavaScript engine for .NET, against a fake page with its clock held
+still, so a test can say what a visitor at 20:00 sees before anything is drawn. Jint is referenced by this project
+alone.
 
 It also holds the web's rule that a `.razor` file holds markup only. `RazorHasNoCodeTests` scans every `.razor` under
 `src/` for an `@code` block. And under `Rules/` it holds every site to the framework's site rules.

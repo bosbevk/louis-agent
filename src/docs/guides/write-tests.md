@@ -89,6 +89,13 @@ Puls turn), `SessionStreamFixture`, `Snapshots` and `RecordingJSRuntime`. Compon
 interop in loose mode where a component calls the page's scripts, so a call is answered with nothing and listed,
 never a failure. A test that needs a clock uses Microsoft's `FakeTimeProvider`.
 
+A browser script that must be run, not only read, runs in Jint (BSD-2-Clause), a JavaScript engine for .NET that
+`LouisAgent.Web.Tests` alone references. The test hands the script, as it ships, a fake of only what it touches and
+a clock held still through Jint's own time system, then reads back what the script left. `FirstPaintPage` and
+`HeldClock`, in `Rules/Sites/FirstPaint/`, do this for `first-paint.js`; copy them for the next script. It runs in
+the unit tests on every machine, but it is not a real browser, so what a visitor sees is still looked at with
+`/check-a-page`.
+
 ## Regenerate a golden file
 
 Some tests compare what is produced with a file in the repo, so a change to what the model reads, or to a page's
