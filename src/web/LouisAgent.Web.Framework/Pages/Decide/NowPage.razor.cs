@@ -1,8 +1,8 @@
 using LouisAgent.Composition.Words;
 using LouisAgent.Web.Framework.Content.Now;
 using LouisAgent.Web.Framework.Content.Now.Parts;
-using LouisAgent.Web.Framework.Reading;
 using LouisAgent.Web.Now;
+using LouisAgent.Web.Now.Reading;
 using Microsoft.AspNetCore.Components;
 
 namespace LouisAgent.Web.Framework.Pages.Decide;

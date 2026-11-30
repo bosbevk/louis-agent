@@ -1,9 +1,8 @@
 using System.Net.Http.Json;
 using System.Text.Json;
-using LouisAgent.Web.Now;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace LouisAgent.Web.Framework.Reading;
+namespace LouisAgent.Web.Now.Reading;
 
 /// <summary>
 /// Asks the site's own host for the now report, as the browser's app does. When the host can't answer with one,
@@ -11,7 +10,7 @@ namespace LouisAgent.Web.Framework.Reading;
 /// so a page says so rather than show one made up.
 /// </summary>
 /// <remarks>
-/// A Gateway (Fowler) over the one route, so the page and the Overview's band ask the same way and read the answer
+/// A Gateway (Fowler) over the one route, so every page that shows the report asks the same way and reads the answer
 /// with the wire's own options. The client is taken from the page's services if it is there: a page drawn on the
 /// server, or in a test of something else, has no client with an address and asks nothing.
 /// </remarks>
