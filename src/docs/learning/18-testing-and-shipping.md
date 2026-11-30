@@ -1953,6 +1953,34 @@ content files the work touched were converted whole.
 Concept: *18 Testing and shipping* in the [goal](../GOAL.md): a claim on a page is only as true as the test that ties
 it to the code, and a doc's names go stale fastest where nothing checks them.
 
+## The architecture tests read the code (CL77, 2026-11-30)
+
+Architecture tests are fitness functions, a term from Ford, Parsons and Kua's *Building Evolutionary Architectures*:
+checks that keep a design from drifting as the code grows. Ours held core's layers, kept packs apart and kept products
+out of the engine. They did it by reading files as text with regular expressions, and a review found the gap that
+leaves. A pattern holds only the spellings it knows. `^using\s+LouisAgent\.Core\.(\w+)` sees `using X;` at a line's
+start, and misses a `global using`, an alias, a `using static`, a project's `<Using Include>` and a type written out
+in full. The reference regex missed a reference in single quotes or with an attribute before `Include`, and it counted
+one inside an XML comment.
+
+So the rules stopped reading text. Two readers turn a file into a list of `Dependency` records, and the rules ask only
+that list. `CodeFile` parses C# with Roslyn's syntax tree: no compile and no references, just the tree the compiler
+would build. In that tree every using is one node whatever its form, and a string or a comment is no node at all.
+`ProjectFile` reads a project as XML, where an item is an element whatever its quotes and a comment is no element.
+That is a Gateway in Fowler's sense: the one place that knows the outside shape. The rules know nothing of Roslyn or
+XML, and a test can plant a bypass and run it through a rule's own logic.
+
+Two things came out of the switch that a text check had hidden. The Prompting rule had compared a file's dependency
+with the file's whole folder path, a slip that never showed while the regex only saw usings one level down. Read
+properly, 36 deeper usings came into view, and the rule now compares with the subfolder the file sits in, which is
+what it always said. And the project reader evaluates no MSBuild condition, so the shared build file's versioning
+package seems to reach every project. The rule about a project's own items reads just that project. In the repo
+today the deeper read found no real violation: no alias, static, global or written-out name breaks a rule. Every
+bypass now has a fixture, so the next one will be caught.
+
+What it teaches: a check is only as good as what it can see. Give a fitness function the structure, not the
+spelling, and test it against the ways around it, not only the way through.
+
 ## A comment says what is, never what made it (CL78, 2026-11-30)
 
 A review of `main` counted the history in the code's comments: a fix's id in a summary, "Louis's pick C2 of #604's
