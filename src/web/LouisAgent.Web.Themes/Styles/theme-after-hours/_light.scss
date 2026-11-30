@@ -14,12 +14,13 @@
 :root[data-theme="after-hours"][data-style="light"] {
     // Written once each: the build makes the number form from the same value.
     @include colours.both(bs-primary, #6b4dff);          // the violet: what is the brand's
-    // The accents, each deep enough for white words on it and to stand out on the pale page.
-    @include colours.both(bs-danger, #c23b31);
-    @include colours.both(bs-warning, #8a6200);
-    @include colours.both(bs-info, #2563c9);
-    @include colours.both(web-ok, #1d7a4c);
-    @include colours.both(web-purple, #3a22c4);          // the purple accent, deep enough to read on the sky's foot
+    // The accents, each deep enough for white words on it, and for a word written in it to read anywhere on the
+    // sky, down to its foot.
+    @include colours.both(bs-danger, #a12a22);
+    @include colours.both(bs-warning, #6b4c00);
+    @include colours.both(bs-info, #1c4fa8);
+    @include colours.both(web-ok, #146439);
+    @include colours.both(web-purple, #3a22c4);
     // The page a pale lilac, a band and the menu a step deeper.
     @include colours.both(bs-body-bg, #f6f5ff);          // the page
     @include colours.both(bs-secondary-bg, #ebe8ff);     // a band or a panel

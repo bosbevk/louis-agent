@@ -1298,6 +1298,19 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX299 · A rule made for one of a family is a question about the rest
+
+At dusk the small line over a demo's title, written in the demo's own colour, measured 3.85 to 1 on a phone, and
+"current" on the CV 4.09. The web's guidelines ask 4.5 for words that size (WCAG 1.4.3). The page at dusk is not
+one colour. It shows a sky that runs from near white down to a lilac, and a word may stand anywhere on it. The
+purple accent had already been made deeper for that, and its line in the sheet said so. Red, amber, blue and
+green had not: they were the values the other themes use in the light, where no lilac sky stands behind. And the
+test that holds every word to the sky, from its top to its foot, asked the purple and none of the others. So the
+rule was known and written down, for one member of a family of five. The fix gives the other four a deeper value
+at dusk, and the test now asks all five. When a value is changed for a reason, the reason is asked of everything
+that shares its kind, and the test takes the whole kind and not the one that was caught. Skill 18 (testing and
+shipping: a test names the family, not the member that failed).
+
 ## FX298 · Taking a default away is a promise to put something in its place
 
 With the Tab key on it, a button in After hours or flat looked exactly as it does at rest. Nothing said where the
