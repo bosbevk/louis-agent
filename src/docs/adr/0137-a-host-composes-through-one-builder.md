@@ -24,6 +24,16 @@ framework: every host library and every program on it.
   and each is an extension method in its own project. What goes into the catalogue takes `Add`, as `AddCatalog`,
   `AddPack`, `AddIdentity` and an agent's own `Add…()` do. `BuilderNamesTests` holds every method and extension on the
   builder to it.
+- **A library adds its part through the builder's `Services`**, the host's own container, as ASP.NET's
+  `AuthenticationBuilder` carries its own. Core owns the container and the host's lifecycle and never names a library;
+  each library's part is an extension method that registers its services there while `AddLouisAgent` runs, and never
+  changes them after the host is built.
+- **A web host's parts run in stages.** Each names its stage, `HostStage`: who you are, the key, files, pages, routes.
+  `UseLouisAgent()` runs them in that fixed order, and within a stage in the order they were named, so no program
+  orders its middleware itself and the accounts always come before the key. `HostPart` and `HostStage` sit in the API
+  layer, not in core, since a stage runs on a `WebApplication`. A site's own pages and routes are `Pages(…)` and
+  `Routes(…)` parts, run at their stages, and a routes part is handed the API's own `/v1` group, so the API's key rule
+  and its errors hold for it.
 - **A pack's settings are the host's.** A host adds a pack that takes settings as an instance it builds with them. An
   agent only asks for a pack by its type and passes no settings. `AddPack<T>()` has no `new()` constraint: a type is
   the host's instance of it, else one built from its parameterless constructor, else start-up stops and names it. The
@@ -50,7 +60,8 @@ framework: every host library and every program on it.
   setup of a pack another agent shares can't have one; that case is planned when a real agent brings it.
 - Core references `Microsoft.Extensions.Hosting.Abstractions`, and the CLI's and ACP's libraries
   `Microsoft.Extensions.Hosting`.
-- A web host's parts that must run in an order name their stage, which F140.2 builds under this decision.
+- A web program is one `AddLouisAgent` and one `UseLouisAgent`; a part a library adds runs in the stage it names,
+  with no change to core.
 
 ## Links
 
