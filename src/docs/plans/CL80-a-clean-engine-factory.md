@@ -102,5 +102,14 @@ pick "Keep both internal": both records and the factory's constructor stay inter
 `LouisAgent.Identities.Framework.Tests`, none packable) join core's `InternalsVisibleTo`. The record is built before
 the profile builder, since the builder reads it.
 
+**2026-11-30, the defaults whole at the source.** Louis, of `ProfileEngineBuilder(parts, defaults, context)`: "why have
+both there when factory contains the other". His pick, "Host completes defaults": `AgentHost` opens the recordings
+store and its clock and puts them in `EngineDefaults`, so the defaults are whole when the host hands them over; the
+factory parts drop `Recordings`, the factory derives nothing, and the builder takes the parts and the tools' context.
+A test that records opens its store and clock itself, as the host does.
+
+**2026-11-30, a construction rule.** Louis: "this should be a rule", with its text: required for existence through
+the constructor, optional configuration as init properties with defaults. ADR 0040 is amended with it.
+
 ---
 [Plans](README.md) · Related: [CL79's write-up](../learning/20-extensibility.md) · [ADR 0137](../adr/0137-a-host-composes-through-one-builder.md)

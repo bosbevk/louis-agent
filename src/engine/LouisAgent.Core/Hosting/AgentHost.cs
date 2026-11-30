@@ -59,9 +59,11 @@ public static class AgentHost
         agent.DefaultVoice ??= catalog.DefaultVoice;
         RoleFiles.Check(agent, agent.DefaultVoice);
         var host = services ?? HostServices.None;
+        var defaults = new AgentEngineParts { Approvals = host.ApprovalsOrDefault }
+            .WithRecordings(ReplayStore.From(agent));
         var parts = new AgentEngineFactoryParts(new ToolsOnlyChatClient(), agent)
         {
-            EngineDefaults = new AgentEngineParts { Approvals = host.ApprovalsOrDefault },
+            EngineDefaults = defaults,
             Services = host,
             Catalog = catalog
         };
@@ -152,7 +154,8 @@ public static class AgentHost
         SkillFileSource.Use(catalog.Prompts);
         agent.DefaultVoice ??= catalog.DefaultVoice;
         RoleFiles.Check(agent, agent.DefaultVoice);
-        // What every engine of this instance starts from, and what only the factory needs, assembled here once.
+        // What every engine of this instance starts from, whole, recording to the store the models a pack's tool is
+        // given record to, and what only the factory needs, assembled here once.
         var host = services ?? HostServices.None;
         var defaults = new AgentEngineParts
         {
@@ -164,15 +167,14 @@ public static class AgentHost
             StaleThinking = clientFactory.CreateStaleThinking(llm),
             ToolSearch = clientFactory.CreateToolSearch(llm),
             Approvals = host.ApprovalsOrDefault
-        };
+        }.WithRecordings(recordings);
         var parts = new AgentEngineFactoryParts(chatClient, agent)
         {
             EngineDefaults = defaults,
             Services = host,
             Rates = rates,
             SessionLlms = sessionLlms,
-            Catalog = catalog,
-            Recordings = recordings
+            Catalog = catalog
         };
         var engines = new AgentEngineFactory(parts);
         var engine = engines.GetOrCreate(engines.Available);

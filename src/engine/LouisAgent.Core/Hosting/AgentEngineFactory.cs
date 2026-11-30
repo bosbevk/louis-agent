@@ -4,8 +4,6 @@ using LouisAgent.Core.Hosting.SessionLlms;
 using LouisAgent.Core.Agent.Toolsets;
 using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Agent;
-using LouisAgent.Core.Sessions.Replay;
-using LouisAgent.Core.Sessions.Replay.Store;
 using LouisAgent.Core.Hosting.Messages;
 using LouisAgent.Core.Hosting.Messages.Holes;
 using LouisAgent.Core.Prompting;
@@ -24,8 +22,8 @@ namespace LouisAgent.Core.Hosting;
 /// <remarks>
 /// The coordinator: the host, the composition root, assembles one <see cref="AgentEngineFactoryParts"/>; the factory
 /// checks a request, keeps one engine per profile and answers what the host can offer;
-/// <see cref="ProfileEngineBuilder"/> makes an engine it doesn't have yet. In <c>Hosting/</c>, not <c>Agent/</c>: it loads the skills through
-/// <see cref="AgentHost"/>, a layer above the engine.
+/// <see cref="ProfileEngineBuilder"/> makes an engine it doesn't have yet. In <c>Hosting/</c>, not <c>Agent/</c>: it
+/// loads the skills through <see cref="AgentHost"/>, a layer above the engine.
 /// </remarks>
 public sealed class AgentEngineFactory
 {
@@ -57,21 +55,14 @@ public sealed class AgentEngineFactory
         parts.Options.DefaultVoice ??= Catalog.DefaultVoice;
         _engines = new EngineCache(parts.Capacity);
         _sessionLlms = parts.SessionLlms.ToDictionary(l => l.Name, StringComparer.Ordinal);
-        // One store where recordings are kept for every engine of this process, the one the host opened for the models
-        // a pack's tool is given too, and one clock, so a trial's frozen time is shared by every engine and
-        // sub-session. The web (one browser, one robots policy, the search provider) is the host's to build from them;
-        // without a host's web library it isn't set up.
-        var replay = parts.Recordings ?? ReplayStore.From(parts.Options);
-        var clock = replay is null ? null : new ReplayClock(replay);
-        var defaults = parts.EngineDefaults with
-        {
-            Replay = replay,
-            Clock = clock
-        };
-        Context = new ToolsetContext(parts.Options, parts.Services.WebOrNone(parts.Options, replay), parts.Rates,
-            defaults.UsageSink, replay)
+        // The tools read the instance's one recordings store and ledger, the ones its engines get. The web (one
+        // browser, one robots policy, the search provider) is the host's to build from them; without a host's web
+        // library it isn't set up.
+        var defaults = parts.EngineDefaults;
+        Context = new ToolsetContext(parts.Options, parts.Services.WebOrNone(parts.Options, defaults.Replay),
+            parts.Rates, defaults.UsageSink, defaults.Replay)
         { Identities = Catalog.Identities };
-        _profiles = new ProfileEngineBuilder(parts, defaults, Context);
+        _profiles = new ProfileEngineBuilder(parts, Context);
     }
 
     /// <summary>What the catalogue builds this instance's tools from (settings, the search provider).</summary>

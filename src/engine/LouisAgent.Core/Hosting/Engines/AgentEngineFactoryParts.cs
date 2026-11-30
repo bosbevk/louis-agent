@@ -3,7 +3,6 @@ using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Hosting.SessionLlms;
 using LouisAgent.Core.Pricing.Rates;
-using LouisAgent.Core.Sessions.Replay.Store;
 using Microsoft.Extensions.AI;
 
 namespace LouisAgent.Core.Hosting.Engines;
@@ -11,7 +10,7 @@ namespace LouisAgent.Core.Hosting.Engines;
 /// <summary>
 /// What the engine factory of one instance is made of, which the host assembles once: the model and the settings,
 /// the defaults every engine starts from, and what only the factory needs, its services, its cache's size, the rates,
-/// the LLM profiles a session may name, the catalogue and the recordings.
+/// the LLM profiles a session may name and the catalogue.
 /// </summary>
 /// <remarks>
 /// The two parts it can't be without come through its constructor, and every other part is an init property with its
@@ -37,9 +36,10 @@ internal sealed record AgentEngineFactoryParts(IChatClient Model, AgentOptions O
     public AgentOptions Options { get; } = Options;
 
     /// <summary>
-    /// The configuration every engine of the instance starts from: its tool support, ledger, usage mapping, display
-    /// currency, thinking, stale-thinking and tool-search strategies, and approval policy. It is always whole, since
-    /// every part of <see cref="AgentEngineParts"/> has its default; none named is an engine's own defaults.
+    /// The configuration every engine of the instance starts from, whole as the host hands it over: its tool support,
+    /// ledger, usage mapping, display currency, thinking, stale-thinking and tool-search strategies, approval policy,
+    /// and the instance's one recordings store with its one clock. Every part of <see cref="AgentEngineParts"/> has its
+    /// default, so none named is an engine's own defaults, with nothing recorded.
     /// </summary>
     public AgentEngineParts EngineDefaults { get; init; } = new();
 
@@ -57,7 +57,4 @@ internal sealed record AgentEngineFactoryParts(IChatClient Model, AgentOptions O
 
     /// <summary>The identities and packs this instance can load; core alone when the host names none.</summary>
     public AgentCatalog Catalog { get; init; } = AgentCatalog.CoreOnly;
-
-    /// <summary>The store the host opened for recordings; none reads it from the settings.</summary>
-    public ReplayStore? Recordings { get; init; }
 }

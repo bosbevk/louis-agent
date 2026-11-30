@@ -27,13 +27,11 @@ namespace LouisAgent.Core.Hosting.Engines;
 /// It neither checks nor caches: a request reaches it only once the factory has done both.
 /// </remarks>
 /// <seealso href="https://refactoring.com/catalog/extractClass.html">Fowler: Extract Class</seealso>
-/// <param name="parts">What the factory is made of: the model, the settings and the catalogue.</param>
-/// <param name="defaults">What every engine starts from, with the instance's store and clock.</param>
+/// <param name="parts">
+/// What the factory is made of: the model, the settings, the catalogue, and the defaults every engine starts from.
+/// </param>
 /// <param name="context">What the catalogue builds the instance's tools from.</param>
-internal sealed class ProfileEngineBuilder(
-    AgentEngineFactoryParts parts,
-    AgentEngineParts defaults,
-    ToolsetContext context)
+internal sealed class ProfileEngineBuilder(AgentEngineFactoryParts parts, ToolsetContext context)
 {
     /// <summary>The builder's own lines: a profile built, with its size.</summary>
     private static readonly ILogger Log = AgentLogging.For<ProfileEngineBuilder>();
@@ -47,8 +45,8 @@ internal sealed class ProfileEngineBuilder(
     /// provider, the ledger, the display currency and the approval policy staying the instance's.
     /// </summary>
     public AgentEngineParts PartsFor(SessionLlm? model) => model is null
-        ? defaults
-        : defaults with
+        ? parts.EngineDefaults
+        : parts.EngineDefaults with
         {
             SupportsTools = model.SupportsTools,
             UsageMapper = model.UsageMapper,

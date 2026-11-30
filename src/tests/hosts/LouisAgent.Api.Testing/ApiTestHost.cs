@@ -11,6 +11,7 @@ using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Hosting.Engines;
 using LouisAgent.Core.Pricing.Prices;
 using LouisAgent.Core.Pricing.Rates;
+using LouisAgent.Core.Sessions.Replay.Store;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
@@ -122,11 +123,14 @@ internal static class ApiTestHost
         // A test may add an identity beside the test agent (a session names its identity), and its packs.
         var catalog = new AgentCatalog([TestAgent.Identity, .. moreIdentities ?? []],
             [.. TestAgent.Packs, TestTools.Pack, .. morePacks ?? []]);
-        // As a host's composition root does: the web, and core's default policy, since the test names none.
+        // As a host's composition root does: the web, core's default policy, since the test names none, and the
+        // recordings store the settings name.
         var services = new HostServices(WebAccess.Create);
+        var defaults = new AgentEngineParts { Approvals = services.ApprovalsOrDefault }
+            .WithRecordings(ReplayStore.From(options));
         var parts = new AgentEngineFactoryParts(model, options)
         {
-            EngineDefaults = new AgentEngineParts { Approvals = services.ApprovalsOrDefault },
+            EngineDefaults = defaults,
             Services = services,
             Catalog = catalog
         };

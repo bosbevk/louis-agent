@@ -4,6 +4,7 @@ using LouisAgent.Core.Llm.ToolSearch;
 using LouisAgent.Core.Llm.UsageMapping;
 using LouisAgent.Core.Logging;
 using LouisAgent.Core.Pricing.Rates;
+using LouisAgent.Core.Sessions.Replay;
 using LouisAgent.Core.Sessions.Replay.Store;
 using LouisAgent.Core.Usage.Sinks;
 using Microsoft.Extensions.AI;
@@ -89,4 +90,14 @@ internal sealed record AgentEngineParts
     /// skills of its own.
     /// </summary>
     public string? SkillsDirectory { get; init; }
+
+    /// <summary>
+    /// These parts recording to this store, with the one clock over it, so a trial's frozen time is shared by every
+    /// engine and sub-session that starts from them; no store records nothing and keeps the system's clock.
+    /// </summary>
+    public AgentEngineParts WithRecordings(ReplayStore? store) => this with
+    {
+        Replay = store,
+        Clock = store is null ? null : new ReplayClock(store)
+    };
 }

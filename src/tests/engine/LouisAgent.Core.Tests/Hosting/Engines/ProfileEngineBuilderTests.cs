@@ -44,7 +44,7 @@ public class ProfileEngineBuilderTests
         };
         var parts = new AgentEngineFactoryParts(new FakeChatClient(), options) { EngineDefaults = Defaults };
         var context = new ToolsetContext(options, NoWebAccess.Instance);
-        return new ProfileEngineBuilder(parts, Defaults, context);
+        return new ProfileEngineBuilder(parts, context);
     }
 
     /// <summary>On the instance's own model, an engine starts from the defaults whole.</summary>

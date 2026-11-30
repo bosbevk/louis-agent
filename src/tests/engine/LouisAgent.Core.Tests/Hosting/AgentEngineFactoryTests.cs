@@ -10,6 +10,7 @@ using LouisAgent.Core.Prompting;
 using Microsoft.Extensions.AI;
 using LouisAgent.Core.Prompting.Roles;
 using LouisAgent.Core.Sessions.Replay;
+using LouisAgent.Core.Sessions.Replay.Store;
 
 namespace LouisAgent.Core.Tests.Hosting;
 
@@ -19,13 +20,17 @@ namespace LouisAgent.Core.Tests.Hosting;
 /// </summary>
 public class AgentEngineFactoryTests
 {
-    /// <summary>A factory over this model and settings, with the catalogue, cache size and profiles given.</summary>
+    /// <summary>
+    /// A factory over this model and settings, with the catalogue, cache size and profiles given, recording, as the
+    /// host does, to the store its settings name.
+    /// </summary>
     private static AgentEngineFactory FactoryOver(IChatClient model, AgentOptions options,
         AgentCatalog? catalog = null, int capacity = AgentEngineFactory.DefaultCapacity,
         IReadOnlyList<SessionLlm>? sessionLlms = null)
     {
         var parts = new AgentEngineFactoryParts(model, options)
         {
+            EngineDefaults = new AgentEngineParts().WithRecordings(ReplayStore.From(options)),
             Catalog = catalog ?? AgentCatalog.CoreOnly,
             Capacity = capacity,
             SessionLlms = sessionLlms ?? []
@@ -105,7 +110,8 @@ public class AgentEngineFactoryTests
     [Test]
     public void TheContextHoldsAStoreOnlyWhereARecordingDirectoryIsSet()
     {
-        // One store per process, built from REPLAY_DIRECTORY in one place (ReplayStore.From) and handed to the context.
+        // One store per process, built from REPLAY_DIRECTORY in one place (ReplayStore.From) by the host, and handed to
+        // the context with the engines' defaults.
         var without = FactoryOver(new FakeChatClient(), Options());
         var with = FactoryOver(new FakeChatClient(),
             new AgentOptions
@@ -123,8 +129,8 @@ public class AgentEngineFactoryTests
     [Test]
     public async Task TheEnginesGetToday_IsRecordedAndReplayedThroughTheFactorysClock()
     {
-        // One ReplayClock per factory (so per process) reaches the engine's own GetToday. A second factory over the
-        // same folder stands in for a later process: it replays the saved time, not its own.
+        // The defaults' one ReplayClock (so one per process) reaches the engine's own GetToday. A second factory over
+        // the same folder stands in for a later process: it replays the saved time, not its own.
         string folder = Path.Combine(Path.GetTempPath(), $"louis-replay-{Guid.NewGuid():N}");
         try
         {
@@ -162,7 +168,7 @@ public class AgentEngineFactoryTests
     [Test]
     public async Task TheEnginesModelAnswers_AreRecordedAndReplayedThroughTheFactorysStore()
     {
-        // The factory hands its one store to every engine, so a recording run's answers replay on a later factory (a
+        // Every engine starts from the defaults' one store, so a recording run's answers replay on a later factory (a
         // later process) over the same folder, with a client that throws if the model is asked.
         string folder = Path.Combine(Path.GetTempPath(), $"louis-replay-{Guid.NewGuid():N}");
         try
