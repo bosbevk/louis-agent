@@ -21,10 +21,10 @@ public class AgentEngineUsageTests
 {
     /// <summary>An engine on the model given, recording into the sink given, with the mapper if one is given.</summary>
     private static AgentEngine Engine(IChatClient client, IUsageSink sink, IUsageMapper? mapper = null) =>
-        new(new MarkdownSkillProvider(TestPaths.SampleSkills), client,
-            TestPaths.Agent(),
-            toolsets: TestPaths.Toolsets(TestPaths.Agent(), [TestToolset.Files.Wire()]), usageSink: sink,
-            usageMapper: mapper);
+        AgentEngine.CreateBuilder(new MarkdownSkillProvider(TestPaths.SampleSkills), client, TestPaths.Agent())
+            .WithToolsets(TestPaths.Toolsets(TestPaths.Agent(), [TestToolset.Files.Wire()]))
+            .WithUsage(sink, mapper)
+            .Build();
 
     /// <summary>The model's answer that asks the clock, a tool every engine has, under the call id given.</summary>
     private static ChatResponse CallTheClock(string callId) =>

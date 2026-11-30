@@ -1,4 +1,3 @@
-using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Llm.Thinking;
 using LouisAgent.Core.Llm.ToolSearch;
@@ -13,40 +12,31 @@ using Microsoft.Extensions.AI;
 namespace LouisAgent.Core.Agent;
 
 /// <summary>
-/// Builds one <see cref="AgentEngine"/>. The three things every agent needs (its skills, its model and its settings)
-/// are given to <see cref="AgentEngine.CreateBuilder"/>; each other part is a fluent call, and its default is the one
-/// the constructor always used, so an engine built with no call is the same as one built with none of them. Each call
-/// returns the builder, so a call site reads as the list of what differs from the defaults.
+/// The one way to make an <see cref="AgentEngine"/>. The three things every agent needs (its skills, its model and its
+/// settings) are given to <see cref="AgentEngine.CreateBuilder"/>; each other part is a fluent call, and a part not
+/// called keeps its default, so a call site reads as the list of what differs from the defaults.
 /// </summary>
 /// <remarks>
-/// The Gang of Four's Builder (F97.1, Louis's pick, 2026-11-26): the engine's constructor takes a dozen optional parts,
-/// which a call site passed by position or set afterwards, so a reader couldn't see which differed from the defaults.
-/// Each call here names its part. Chosen over the constructor and its properties alone, as Microsoft's guidelines keep
-/// optional settings, since the engine has too many for one call to read well. A call that sets a part twice keeps the
-/// last one, and the builder keeps no state after <see cref="Build"/>: a second Build makes another engine.
+/// The Gang of Four's Builder: an engine has a dozen optional parts, and a call that named them by position or set
+/// them afterwards left a reader unable to see which differed from the defaults. Each call here names its part and
+/// writes it into one <see cref="AgentEngineParts"/>, which <see cref="Build"/> hands the engine's constructor, the
+/// only one there is. A call that sets a part twice keeps the last one, and the builder keeps nothing of what it built:
+/// a second Build makes another engine.
 /// </remarks>
 /// <seealso href="https://refactoring.guru/design-patterns/builder">Refactoring.Guru: Builder</seealso>
 public sealed class AgentEngineBuilder
 {
+    /// <summary>Where the system prompt's skills are read from.</summary>
     private readonly ISkillProvider _skillProvider;
+
+    /// <summary>The model.</summary>
     private readonly IChatClient _chatClient;
+
+    /// <summary>The agent's settings.</summary>
     private readonly AgentOptions _options;
 
-    private bool _supportsTools = true;
-    private IEnumerable<object>? _toolsets;
-    private IUsageSink? _usageSink;
-    private IUsageMapper? _usageMapper;
-    private bool _selfExtension;
-    private bool _concurrentToolCalls;
-    private TimeProvider? _clock;
-    private ReplayStore? _replay;
-    private IStaleThinking? _staleThinking;
-    private IToolSearch? _toolSearch;
-    private IReadOnlySet<string>? _kept;
-    private string? _name;
-    private ReasoningEffort? _thinking;
-    private DisplayCurrency? _display;
-    private string? _skillsDirectory;
+    /// <summary>The parts named so far, each other at its default.</summary>
+    private AgentEngineParts _parts = new();
 
     /// <summary>Starts a builder; <see cref="AgentEngine.CreateBuilder"/> is the way to get one.</summary>
     internal AgentEngineBuilder(ISkillProvider skillProvider, IChatClient chatClient, AgentOptions options)
@@ -59,7 +49,7 @@ public sealed class AgentEngineBuilder
     /// <summary>Whether the model takes tools; without, it gets none and is told so. Default: true.</summary>
     public AgentEngineBuilder WithSupportsTools(bool supportsTools)
     {
-        _supportsTools = supportsTools;
+        _parts = _parts with { SupportsTools = supportsTools };
         return this;
     }
 
@@ -68,7 +58,7 @@ public sealed class AgentEngineBuilder
     /// </summary>
     public AgentEngineBuilder WithToolsets(IEnumerable<object>? toolsets)
     {
-        _toolsets = toolsets;
+        _parts = _parts with { Toolsets = toolsets };
         return this;
     }
 
@@ -78,8 +68,11 @@ public sealed class AgentEngineBuilder
     /// </summary>
     public AgentEngineBuilder WithUsage(IUsageSink? usageSink, IUsageMapper? usageMapper = null)
     {
-        _usageSink = usageSink;
-        _usageMapper = usageMapper;
+        _parts = _parts with
+        {
+            UsageSink = usageSink,
+            UsageMapper = usageMapper
+        };
         return this;
     }
 
@@ -89,30 +82,28 @@ public sealed class AgentEngineBuilder
     /// </summary>
     public AgentEngineBuilder WithSelfExtension(bool selfExtension)
     {
-        _selfExtension = selfExtension;
+        _parts = _parts with { SelfExtension = selfExtension };
         return this;
     }
 
-    /// <summary>
-    /// Whether a round's tool calls run at once (F34); only for toolsets that allow it. Default: false.
-    /// </summary>
+    /// <summary>Whether a round's tool calls run at once; only for toolsets that allow it. Default: false.</summary>
     public AgentEngineBuilder WithConcurrentToolCalls(bool concurrentToolCalls)
     {
-        _concurrentToolCalls = concurrentToolCalls;
+        _parts = _parts with { ConcurrentToolCalls = concurrentToolCalls };
         return this;
     }
 
     /// <summary>The clock the engine reads time from; null uses the system clock.</summary>
     public AgentEngineBuilder WithClock(TimeProvider? clock)
     {
-        _clock = clock;
+        _parts = _parts with { Clock = clock };
         return this;
     }
 
     /// <summary>Where recordings are kept and replayed from; null when nothing is recorded.</summary>
     public AgentEngineBuilder WithReplay(ReplayStore? replay)
     {
-        _replay = replay;
+        _parts = _parts with { Replay = replay };
         return this;
     }
 
@@ -122,39 +113,42 @@ public sealed class AgentEngineBuilder
     /// </summary>
     public AgentEngineBuilder WithStaleThinking(IStaleThinking? staleThinking)
     {
-        _staleThinking = staleThinking;
+        _parts = _parts with { StaleThinking = staleThinking };
         return this;
     }
 
     /// <summary>
-    /// The provider's way of letting tools wait to be found (F97.3), and the tools the toolsets keep loaded; none
-    /// sends every tool as before.
+    /// The provider's way of letting tools wait to be found, and the tools the toolsets keep loaded; none sends every
+    /// tool.
     /// </summary>
     public AgentEngineBuilder WithToolSearch(IToolSearch? toolSearch, IReadOnlySet<string> kept)
     {
-        _toolSearch = toolSearch;
-        _kept = kept;
+        _parts = _parts with
+        {
+            ToolSearch = toolSearch,
+            Kept = kept
+        };
         return this;
     }
 
     /// <summary>The name a trace gives this agent; null uses the host's service name.</summary>
     public AgentEngineBuilder WithName(string? name)
     {
-        _name = name;
+        _parts = _parts with { Name = name ?? AgentLogging.ServiceName };
         return this;
     }
 
     /// <summary>Reasoning effort for each turn; null disables thinking.</summary>
     public AgentEngineBuilder WithThinking(ReasoningEffort? thinking)
     {
-        _thinking = thinking;
+        _parts = _parts with { Thinking = thinking };
         return this;
     }
 
     /// <summary>The currency usage lines and /usage show costs in; null shows them as charged.</summary>
     public AgentEngineBuilder WithDisplay(DisplayCurrency? display)
     {
-        _display = display;
+        _parts = _parts with { Display = display };
         return this;
     }
 
@@ -164,18 +158,10 @@ public sealed class AgentEngineBuilder
     /// </summary>
     public AgentEngineBuilder WithSkillsDirectory(string? skillsDirectory)
     {
-        _skillsDirectory = skillsDirectory;
+        _parts = _parts with { SkillsDirectory = skillsDirectory };
         return this;
     }
 
-    /// <summary>Builds the engine from the parts given so far.</summary>
-    public AgentEngine Build() =>
-        new(_skillProvider, _chatClient, _options, _supportsTools, _toolsets, _usageSink, _usageMapper,
-            _selfExtension, _concurrentToolCalls, _clock, _replay, _staleThinking, _toolSearch, _kept)
-        {
-            Name = _name ?? AgentLogging.ServiceName,
-            Thinking = _thinking,
-            Display = _display,
-            SkillsDirectory = _skillsDirectory,
-        };
+    /// <summary>Builds the engine from the parts named so far.</summary>
+    public AgentEngine Build() => new(_skillProvider, _chatClient, _options, _parts);
 }

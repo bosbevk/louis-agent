@@ -16,8 +16,8 @@ namespace LouisAgent.Core.Agent.EngineTools;
 /// </summary>
 /// <remarks>
 /// Extract Class (Fowler): the engine's constructor hands this one concern to its own class, as it hands a turn to
-/// <c>TurnRunner</c>. The folder and the display currency are asked for when used, not when this is made, since an
-/// engine's skills folder is set after its constructor runs.
+/// <c>TurnRunner</c>. The library is read when first used, not when this is made, so an engine that never reaches a
+/// skill never reads the folder.
 /// </remarks>
 /// <seealso href="https://refactoring.com/catalog/extractClass.html">Fowler: Extract Class</seealso>
 internal sealed class EngineSkills
@@ -33,18 +33,19 @@ internal sealed class EngineSkills
 
     /// <summary>Sets up the skills for an engine whose scripts run in this folder.</summary>
     /// <param name="workspaceRoot">Where a skill's script runs.</param>
-    /// <param name="skillsDirectory">The skills folder, asked for when first needed; none leaves no skills.</param>
-    /// <param name="display">The currency the user commands show a cost in, asked for each time.</param>
-    public EngineSkills(string workspaceRoot, Func<string?> skillsDirectory, Func<DisplayCurrency?> display)
+    /// <param name="skillsDirectory">The skills folder; none leaves no skills.</param>
+    /// <param name="display">The currency the user commands show a cost in; none shows it as charged.</param>
+    public EngineSkills(string workspaceRoot, string? skillsDirectory, DisplayCurrency? display)
     {
-        _library = new Lazy<SkillLibrary>(() => SkillLibrary.Read(skillsDirectory() ?? ""));
+        string folder = skillsDirectory ?? "";
+        _library = new Lazy<SkillLibrary>(() => SkillLibrary.Read(folder));
         var runner = SkillRunner.For(new PythonRunner(workspaceRoot), new PowerShellRunner(workspaceRoot),
             new BashRunner(workspaceRoot));
         var door = new Lazy<SkillDoor>(() => new SkillDoor(_library.Value, runner));
         _door = new SkillDoorTools(() => door.Value);
-        _making = new SkillMakingTools(() => new SkillDrafting(skillsDirectory() ?? "", runner));
+        _making = new SkillMakingTools(() => new SkillDrafting(folder, runner));
         Reload = new SkillReloadTools(() => _library.Value.Reload());
-        Commands = new UserCommands(() => _library.Value, display);
+        Commands = new UserCommands(() => _library.Value, () => display);
     }
 
     /// <summary>The skills folder's library, read on this first call.</summary>
@@ -56,7 +57,9 @@ internal sealed class EngineSkills
     /// <summary>The reload of the skills folder, the model's <c>ReloadSkills</c> and the engine's.</summary>
     public SkillReloadTools Reload { get; }
 
-    /// <summary>The skill tools the engine registers: the door, with the approved skills listed, drafting and reload.</summary>
+    /// <summary>
+    /// The skill tools the engine registers: the door, with the approved skills listed, drafting and reload.
+    /// </summary>
     public AgentSkillTools Tools() =>
         OwnTools.AgentSkills(_door, () => SkillListing.LinesFor(Library.Approved), _making, Reload);
 }

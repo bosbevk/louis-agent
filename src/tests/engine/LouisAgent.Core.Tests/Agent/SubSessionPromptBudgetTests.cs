@@ -22,13 +22,13 @@ public class SubSessionPromptBudgetTests
     /// </summary>
     private static AgentEngine Engine(IChatClient client, IUsageSink sink, int budget)
     {
-        // FX14: a sub-session's subagent read 74 files and its prompt grew to 298k tokens, past the long-prompt
-        // price.
+        // A sub-session's subagent that reads many files can grow its prompt past the long-prompt price.
         AgentOptions options = TestPaths.Agent();
         options.SubSessionPromptBudget = budget;
-        return new(new MarkdownSkillProvider(TestPaths.SampleSkills), client,
-            options,
-            toolsets: TestPaths.Toolsets(options, [TestToolset.Files.Wire()]), usageSink: sink);
+        return AgentEngine.CreateBuilder(new MarkdownSkillProvider(TestPaths.SampleSkills), client, options)
+            .WithToolsets(TestPaths.Toolsets(options, [TestToolset.Files.Wire()]))
+            .WithUsage(sink)
+            .Build();
     }
 
     /// <summary>Rounds 1–4 call a tool, each prompt 300 tokens bigger than the last; round 5 answers.</summary>
@@ -72,7 +72,7 @@ public class SubSessionPromptBudgetTests
     [Test]
     public async Task ARollUpInTheScope_DoesNotCountTowardTheBudget()
     {
-        // F5 follow-up: a sub-session's roll-up record carries the subagent's tokens, not this prompt's size.
+        // A sub-session's roll-up record carries the subagent's tokens, not this prompt's size.
         // Counted, its 5,000 input tokens would already be over the budget before the first request.
         var client = await RunAsync(budget: 1_000, parent: "sess_puls#1", before: scope => scope.Add(new UsageRecord(
             DateTimeOffset.UtcNow, 0, UsagePurpose.SubSession, "api", "sess_child", 1, null, null, null,
@@ -86,8 +86,8 @@ public class SubSessionPromptBudgetTests
     }
 
     /// <summary>
-    /// A tool's reading of a file doesn't count against this prompt's size either (F171.1, Louis's pick, "Like a
-    /// summary"): it runs outside the loop, on its own prompt.
+    /// A tool's reading of a file doesn't count against this prompt's size either: like a summary, it runs outside the
+    /// loop, on its own prompt.
     /// </summary>
     [Test]
     public async Task AToolsRequestInTheScope_DoesNotCountTowardTheBudget()

@@ -23,7 +23,7 @@ public class TurnReplayTests
         public string WhichTrial() => SessionReplay.Current is { } replay ? $"{replay.Web}:{replay.Of}" : "none";
     }
 
-    /// <summary>Streams one turn of a session with this replay, which asks the tool, and gives back the stream.</summary>
+    /// <summary>One turn of a session with this replay, which asks the tool, streamed and given back.</summary>
     private static async Task<string> RunTurnAsync(SessionReplay? replay)
     {
         var model = new FakeChatClient(

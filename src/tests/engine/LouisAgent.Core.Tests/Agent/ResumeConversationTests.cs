@@ -14,7 +14,8 @@ public class ResumeConversationTests
 {
     /// <summary>An engine on the sample skills, offering its own tools.</summary>
     private static AgentEngine Engine() =>
-        new(new MarkdownSkillProvider(TestPaths.SampleSkills), new FakeChatClient(), TestPaths.Agent());
+        AgentEngine.CreateBuilder(new MarkdownSkillProvider(TestPaths.SampleSkills), new FakeChatClient(),
+            TestPaths.Agent()).Build();
 
     /// <summary>
     /// A saved turn: the question, the model's thinking, its words and a call, the result, the answer.

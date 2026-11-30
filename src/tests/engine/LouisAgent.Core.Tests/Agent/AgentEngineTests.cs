@@ -29,8 +29,11 @@ public class AgentEngineTests
     {
         var options = TestPaths.Agent();
         string[] toolsets = [TestToolset.Files.Wire()];
-        return new(HelloSkills(), client, options, supportsTools, toolsets: TestPaths.Toolsets(options, toolsets),
-            selfExtension: true);
+        return AgentEngine.CreateBuilder(HelloSkills(), client, options)
+            .WithSupportsTools(supportsTools)
+            .WithToolsets(TestPaths.Toolsets(options, toolsets))
+            .WithSelfExtension(true)
+            .Build();
     }
 
     /// <summary>

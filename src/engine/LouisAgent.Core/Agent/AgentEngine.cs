@@ -68,7 +68,7 @@ public class AgentEngine
     /// Which agent this is, as a trace names it: the factory gives a role's engine its role and a session's
     /// engine the default mode; one built by hand is named for its host.
     /// </summary>
-    public string Name { get; init; } = AgentLogging.ServiceName;
+    public string Name { get; }
 
     /// <summary>The folder the agent's file and git tools work in.</summary>
     public string WorkspaceRoot { get; }
@@ -83,10 +83,10 @@ public class AgentEngine
     public bool RecordsUsage { get; }
 
     /// <summary>
-    /// The currency usage lines and /usage show costs in, set by <c>AgentHost.Build</c>; null shows them as
-    /// charged. Hosts give it to their <see cref="UsageSession"/>s.
+    /// The currency usage lines and /usage show costs in; null shows them as charged. Hosts give it to their
+    /// <see cref="UsageSession"/>s.
     /// </summary>
-    public DisplayCurrency? Display { get; set; }
+    public DisplayCurrency? Display { get; }
 
     /// <summary>The tools the model is offered now, agent-built ones included.</summary>
     public IReadOnlyList<AITool> Tools => _registry.Live;
@@ -108,87 +108,64 @@ public class AgentEngine
     /// The skills folder: the approved skills <c>UseSkill</c> reaches, and the drafts <c>CreateSkill</c> writes into
     /// its <c>drafts/</c>; null leaves the agent no skills of its own.
     /// </summary>
-    public string? SkillsDirectory { get; init; }
+    public string? SkillsDirectory { get; }
 
     /// <summary>
     /// Reasoning effort for each turn (the model's thinking is streamed to hosts); null disables thinking.
     /// </summary>
-    public ReasoningEffort? Thinking { get; init; }
+    public ReasoningEffort? Thinking { get; }
 
-    /// <summary>Builds the agent's parts once and registers its tools; a model without tools gets none.</summary>
+    /// <summary>
+    /// Builds the agent's parts once and registers its tools; a model without tools gets none. Only the builder calls
+    /// it, with the parts it was given.
+    /// </summary>
     /// <param name="skillProvider">Where the system prompt's skills are read from.</param>
     /// <param name="chatClient">The model.</param>
     /// <param name="options">The agent's settings.</param>
-    /// <param name="supportsTools">Whether the model takes tools; without, it gets none and is told so.</param>
-    /// <param name="toolsets">
-    /// Objects whose public methods become the agent's tools (plus the clock): a session's catalogue toolsets
-    /// (<c>AgentEngineFactory</c>), or another agent's own tools, such as the orchestrator's. Null registers no tool
-    /// object, only the clock and the self-extension tools.
-    /// </param>
-    /// <param name="usageSink">Where one usage record per model request goes; null records nothing.</param>
-    /// <param name="usageMapper">
-    /// The provider's usage mapping (<c>LlmClientFactory.CreateUsageMapper</c>); null uses the standard one.
-    /// </param>
-    /// <param name="concurrentToolCalls">
-    /// Run a round's tool calls at once; only for toolsets that allow it.
-    /// </param>
-    /// <param name="clock">The clock the agent's GetToday reads and a paced turn waits on; none is the system's.</param>
-    /// <param name="replay">An eval run's saved answers: a recording run writes them, a replay answers from them.</param>
-    /// <param name="staleThinking">
-    /// The provider's way with a resumed chat's thinking once its tools moved
-    /// (<c>LlmClientFactory.CreateStaleThinking</c>); null strips it, which every provider takes.
-    /// </param>
-    /// <param name="selfExtension">
-    /// On a toolsets engine, also register the self-extension tools (UseSkill, CreateSkill, ReloadSkills): the
-    /// <c>skills</c> toolset. Ignored when <paramref name="toolsets"/> is null, which always
-    /// registers them.
-    /// </param>
-    /// <param name="toolSearch">
-    /// The provider's way of letting tools wait to be found; null sends every tool, as a provider without one.
-    /// </param>
-    /// <param name="kept">The tools the toolsets keep loaded when the rest wait (<c>metadata.loaded</c>).</param>
-    public AgentEngine(ISkillProvider skillProvider, IChatClient chatClient, AgentOptions options,
-        bool supportsTools = true,
-        IEnumerable<object>? toolsets = null,
-        IUsageSink? usageSink = null, IUsageMapper? usageMapper = null, bool selfExtension = false,
-        bool concurrentToolCalls = false, TimeProvider? clock = null, Sessions.Replay.Store.ReplayStore? replay = null,
-        IStaleThinking? staleThinking = null, IToolSearch? toolSearch = null, IReadOnlySet<string>? kept = null)
+    /// <param name="parts">Every other part, each at its default where it wasn't named.</param>
+    internal AgentEngine(ISkillProvider skillProvider, IChatClient chatClient, AgentOptions options,
+        AgentEngineParts parts)
     {
-        var search = new ToolSearchSetup(toolSearch, options.ToolSearch, kept);
+        Name = parts.Name;
+        Thinking = parts.Thinking;
+        Display = parts.Display;
+        SkillsDirectory = parts.SkillsDirectory;
+        SupportsTools = parts.SupportsTools;
+        RecordsUsage = parts.UsageSink is not null;
+        WorkspaceRoot = Path.GetFullPath(options.WorkspaceRoot);
+        SkillDocumentation = Normalise(skillProvider.Documentation);
+
+        var search = new ToolSearchSetup(parts.ToolSearch, options.ToolSearch, parts.Kept);
         // Below the replay, so what the provider marks never reaches the history or the recordings' keys.
         chatClient = search.Around(chatClient);
-        SupportsTools = supportsTools;
-        _staleThinking = staleThinking ?? StripStaleThinking.Instance;
-        WorkspaceRoot = Path.GetFullPath(options.WorkspaceRoot);
-        _registry = new ToolRegistry(supportsTools, replay);
-        SkillDocumentation = Normalise(skillProvider.Documentation);
-        // The folder and the currency are asked for when used, since both are set after this constructor runs.
-        _skills = new EngineSkills(WorkspaceRoot, () => SkillsDirectory, () => Display);
+        _staleThinking = parts.StaleThinking ?? StripStaleThinking.Instance;
+        _registry = new ToolRegistry(SupportsTools, parts.Replay);
+        _skills = new EngineSkills(WorkspaceRoot, SkillsDirectory, Display);
 
-        RecordsUsage = usageSink is not null;
         _guards = new ToolCallGuards(_registry,
-            ChatPipeline.BuildSummaryClient(chatClient, usageSink, usageMapper, replay),
+            ChatPipeline.BuildSummaryClient(chatClient, parts.UsageSink, parts.UsageMapper, parts.Replay),
             options.SubSessionPromptBudget);
         _paced = options.StreamPace;
-        _clock = clock ?? TimeProvider.System;
+        _clock = parts.Clock ?? TimeProvider.System;
         _turns = new TurnRunner(
-            ChatPipeline.Build(chatClient, _guards, usageSink, usageMapper, concurrentToolCalls, replay), _registry,
-            () => SkillDocumentation, () => Thinking, supportsTools, () => Name, _staleThinking);
+            ChatPipeline.Build(chatClient, _guards, parts.UsageSink, parts.UsageMapper, parts.ConcurrentToolCalls,
+                parts.Replay), _registry,
+            () => SkillDocumentation, () => Thinking, SupportsTools, () => Name, _staleThinking);
 
-        if (!supportsTools)
+        if (!SupportsTools)
         {
             Log.Log(LogLevel.Warning, AgentLogMessage.ModelWithoutTools);
             return;
         }
 
-        OwnTools.Register(_registry, _skills.Tools(), options, toolsets, selfExtension, clock);
+        OwnTools.Register(_registry, _skills.Tools(), options, parts.Toolsets, parts.SelfExtension, parts.Clock);
         // Once the tools are in: which of them wait to be found, and the search that finds them.
         search.Decide(_registry);
     }
 
     /// <summary>
-    /// Starts a builder for an agent: its skills, its model and its settings are given here, and each other part is a
-    /// fluent call on <see cref="AgentEngineBuilder"/>. Prefer it to the constructor, which it calls with the defaults.
+    /// Starts a builder, the one way to make an engine: its skills, its model and its settings are given here, and each
+    /// other part is a fluent call on <see cref="AgentEngineBuilder"/>.
     /// </summary>
     public static AgentEngineBuilder CreateBuilder(ISkillProvider skillProvider, IChatClient chatClient,
         AgentOptions options) =>
