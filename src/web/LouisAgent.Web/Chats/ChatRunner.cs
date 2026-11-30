@@ -24,7 +24,7 @@ public sealed class ChatRunner(
     ChatStore store,
     ChatText text,
     Func<Task<string>> openSession,
-    TimeProvider? clock = null)
+    TimeProvider? clock = null) : IAsyncDisposable
 {
     /// <summary>The largest file a person may attach, read as text.</summary>
     public const long MaxAttachmentBytes = 1_000_000;
@@ -338,4 +338,7 @@ public sealed class ChatRunner(
         await store.SaveApiKeyAsync(apiKey);
         Notice = null;
     }
+
+    /// <summary>Stops what the runner still does in the background, asking about approvals, as the page goes.</summary>
+    public ValueTask DisposeAsync() => _approvals?.DisposeAsync() ?? ValueTask.CompletedTask;
 }

@@ -153,7 +153,9 @@ minutes (`BusyBackoff`, Microsoft's Retry pattern with exponential backoff). Onl
 chat the API let go (404) or a network that failed is asked once, and its cards stay as they are, and so do they when
 the two minutes run out, until the next answer or message brings the API's word. The chat draws at once while this
 goes on, and a card changes only when the API answers. One asking runs at a time: opening another chat, or a new one,
-stops the asking for the one before, so a late answer never lands on the wrong chat.
+stops the asking for the one before, so a late answer never lands on the wrong chat. Leaving the chat page stops it
+too: the shell's `DisposeAsync` lets the runner go, and the runner lets its approvals go, which cancel the asking and
+dispose its cancellation source.
 
 A skill the agent made in a turn comes as a `skill_drafted` event, which becomes a `DraftedSkill` on the turn, and
 `TurnView` draws a `SkillCard` for it, its name and what it does, with three buttons: Approve for every chat, Only

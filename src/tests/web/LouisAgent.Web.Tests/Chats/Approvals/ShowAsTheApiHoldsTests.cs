@@ -156,6 +156,28 @@ public class ShowAsTheApiHoldsTests
     }
 
     /// <summary>
+    /// Let go while the API is busy, as when the person leaves the chat page, it stops asking at once, and asks
+    /// nothing more however long the API stays busy.
+    /// </summary>
+    [Test]
+    public async Task LetGoWhileBusy_StopsAsking()
+    {
+        var h = new Harness(Answer(HttpStatusCode.Conflict, Busy));
+        var showing = h.Approvals.ShowAsTheApiHoldsAsync(h.Chat);
+        await Task.Delay(5);
+
+        await h.Approvals.DisposeAsync();
+        await h.RunAsync(showing, TimeSpan.FromMinutes(3));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(showing.IsCompleted, Is.True);
+            Assert.That(h.Asked, Is.EqualTo(1), "the chat kept asking after it was let go");
+            Assert.That(h.Card.State, Is.EqualTo(ApprovalState.Waiting));
+        });
+    }
+
+    /// <summary>
     /// Another chat opened while the API is busy stops the asking for this one: the API's later answer never reaches
     /// this chat's card.
     /// </summary>

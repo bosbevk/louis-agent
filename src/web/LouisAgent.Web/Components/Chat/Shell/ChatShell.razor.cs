@@ -205,11 +205,15 @@ public partial class ChatShell : IAsyncDisposable
         await _modules.Shell.InvokeVoidAsync("countCosts");
     }
 
-    /// <summary>Stops listening when the frame goes, and lets the modules go, the page's listeners first.</summary>
+    /// <summary>
+    /// Stops listening when the frame goes, stops what the runner still does in the background, and lets the modules
+    /// go, the page's listeners first.
+    /// </summary>
     public async ValueTask DisposeAsync()
     {
         Runner.Changed -= Redraw;
         Currency.Changed -= Redraw;
+        await Runner.DisposeAsync();
         await _modules.DisposeAsync();
     }
 
