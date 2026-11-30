@@ -12,7 +12,7 @@ using Microsoft.Extensions.AI;
 namespace LouisAgent.Core.Telemetry.Tests;
 
 /// <summary>
-/// With an OTLP endpoint set the standard way, a process's spans leave it for that collector (F52 step 2, ADR 0064):
+/// With an OTLP endpoint set the standard way, a process's spans leave it for that collector (ADR 0064):
 /// every model request Microsoft.Extensions.AI traces, and anything opened on our own source, named for the host,
 /// with the environment's service name winning over ours. Started once per process; with no endpoint, nothing
 /// listens, so a host with no collector pays nothing for its spans.
@@ -137,7 +137,7 @@ public class OtlpTelemetryTests
     }
 
     /// <summary>
-    /// A call to the collector itself is no span of ours (F52 step 4b, H1): the log sink sends its batches on its own
+    /// A call to the collector itself is no span of ours: the log sink sends its batches on its own
     /// client, and without the filter every batch of log lines would be a span. Any other call stays.
     /// </summary>
     [Test]
@@ -149,7 +149,7 @@ public class OtlpTelemetryTests
         using (var http = new ActivitySource(HttpSource))
         {
             using (var own = http.StartActivity("collector-call"))
-                own?.SetTag("url.full", _receiver.Endpoint + "/v1/logs");
+                own?.SetTag("url.full", $"{_receiver.Endpoint}/v1/logs");
             using (var other = http.StartActivity("other-call"))
                 other?.SetTag("url.full", "http://example.test/other");
         }
@@ -164,10 +164,10 @@ public class OtlpTelemetryTests
     private static async Task RunOneTurnAsync()
     {
         var client = new FakeChatClient(_ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "Hallo")));
-        var engine = new AgentEngine(
-            new MarkdownSkillProvider(TestPaths.SampleSkills), client,
-            TestPaths.Agent(), toolsets: TestPaths.Toolsets(TestPaths.Agent(), [TestToolset.Files.Wire()]),
-            usageSink: new ListUsageSink());
+        var engine = AgentEngine.CreateBuilder(new MarkdownSkillProvider(TestPaths.SampleSkills), client,
+                TestPaths.Agent())
+            .WithToolsets(TestPaths.Toolsets(TestPaths.Agent(), [TestToolset.Files.Wire()]))
+            .WithUsage(new ListUsageSink()).Build();
 
         using (UsageScope.Begin())
             await engine.ProcessPromptAsync(engine.StartConversation(), "Hallo?");

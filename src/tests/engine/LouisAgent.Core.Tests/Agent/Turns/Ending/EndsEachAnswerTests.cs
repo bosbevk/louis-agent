@@ -7,10 +7,9 @@ using Microsoft.Extensions.AI;
 namespace LouisAgent.Core.Tests.Agent.Turns.Ending;
 
 /// <summary>
-/// FX139, Louis: "the guide should always display options, even to go to another page after it was done", and "it
-/// does not alwys offer offers". An identity that ends each answer with a tool (the guide's Offer) gets it: when its
-/// answer ends without it, the engine asks once more with that tool required and thinking off, and the tool ends the
-/// turn (FX138). An answer that offered already, or an identity that asks for nothing, costs no extra request.
+/// An identity that ends each answer with a tool (the guide's Offer) gets it, so a visitor always has a next step to
+/// pick: when its answer ends without it, the engine asks once more with that tool required and thinking off, and the
+/// tool ends the turn. An answer that offered already, or an identity that asks for nothing, costs no extra request.
 /// </summary>
 public class EndsEachAnswerTests
 {
@@ -54,9 +53,8 @@ public class EndsEachAnswerTests
     /// </summary>
     private static async Task RunTurnAsync(IChatClient client, string? endsWith, string message = "Walk me through")
     {
-        var engine = new AgentEngine(new CompositeSkillProvider(), client, TestPaths.Agent(),
-            toolsets: [new AskingTools()])
-        { Thinking = ReasoningEffort.Low };
+        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), client, TestPaths.Agent())
+            .WithToolsets([new AskingTools()]).WithThinking(ReasoningEffort.Low).Build();
         var guide = new TurnIdentity("guide", false, endsWith, Stops);
         using var _ = TurnIdentity.Use(guide);
         await foreach (var __ in engine.StreamPromptAsync(engine.StartConversation(), message))
@@ -105,8 +103,8 @@ public class EndsEachAnswerTests
     }
 
     /// <summary>
-    /// FX141, Louis: "you see it is waiting for my name, so now no card should display". An answer that asked another
-    /// agent owes no choices: that agent may be waiting for the person, in its own window.
+    /// An answer that asked another agent owes no choices: that agent may be waiting for the person, in its own
+    /// window, and a card beside it would talk over its question.
     /// </summary>
     [Test]
     public async Task AnAnswerThatAskedAnotherAgent_OwesNoChoices()
@@ -125,8 +123,8 @@ public class EndsEachAnswerTests
     }
 
     /// <summary>
-    /// F127.4.3, Louis: "and then only that card". An answer that ended with another tool that ends the turn (a form)
-    /// is closed: it owes no choices beside it.
+    /// An answer that ended with another tool that ends the turn (a form) is closed: that card is the only one, and it
+    /// owes no choices beside it.
     /// </summary>
     [Test]
     public async Task AnAnswerThatEndedWithAForm_OwesNoChoices()

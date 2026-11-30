@@ -12,10 +12,10 @@ using Microsoft.Extensions.AI;
 namespace LouisAgent.Core.Tests.Agent.Turns;
 
 /// <summary>
-/// A turn's trace (F18 step 4d): a span per model request and per tool call, under the turn's own span (F52 step 3),
-/// with nothing of the conversation on them. The spans are Microsoft.Extensions.AI's own, named by the OpenTelemetry
-/// GenAI conventions (the span name is "{gen_ai.operation.name} {target}", so the tests read the operation tag, not
-/// the name); an <see cref="ActivityListener"/> stands in for an exporter.
+/// A turn's trace: a span per model request and per tool call, under the turn's own span, with nothing of the
+/// conversation on them. The spans are Microsoft.Extensions.AI's own, named by the OpenTelemetry GenAI conventions (the
+/// span name is "{gen_ai.operation.name} {target}", so the tests read the operation tag, not the name); an
+/// <see cref="ActivityListener"/> stands in for an exporter.
 /// </summary>
 public class ChatPipelineTests
 {
@@ -34,9 +34,10 @@ public class ChatPipelineTests
 
     /// <summary>An engine on the fake model with the file tools, recording into the sink given.</summary>
     private static AgentEngine Engine(IChatClient client, IUsageSink sink) =>
-        new(new MarkdownSkillProvider(TestPaths.SampleSkills), client,
-            TestPaths.Agent(),
-            toolsets: TestPaths.Toolsets(TestPaths.Agent(), [TestToolset.Files.Wire()]), usageSink: sink);
+        AgentEngine.CreateBuilder(new MarkdownSkillProvider(TestPaths.SampleSkills), client, TestPaths.Agent())
+            .WithToolsets(TestPaths.Toolsets(TestPaths.Agent(), [TestToolset.Files.Wire()]))
+            .WithUsage(sink)
+            .Build();
 
     /// <summary>The model asks to read one file.</summary>
     private static ChatResponse Read(string relative, string callId) =>
@@ -115,7 +116,7 @@ public class ChatPipelineTests
 
             var chats = WithOperation(spans, "chat");
             var tools = WithOperation(spans, "execute_tool");
-            // The turn's own span (F52 step 3) is the loop: under an invoke_agent, MEAI opens no orchestrate_tools.
+            // The turn's own span is the loop: under an invoke_agent, MEAI opens no orchestrate_tools.
             var loop = WithOperation(spans, "invoke_agent").Single();
             Assert.That(chats, Has.Count.EqualTo(2));
             Assert.That(chats.Select(a => a.Kind), Is.All.EqualTo(ActivityKind.Client));
@@ -174,7 +175,7 @@ public class ChatPipelineTests
             "the capture variable is on for this process (TelemetryCapture)");
 
         string[] markers = ["MARKER-USER-WORDS", "MARKER-FILE-NAME", "MARKER-FILE-CONTENT", "MARKER-REPLY"];
-        string path = WriteFile("MARKER-FILE-CONTENT" + new string('x', OversizedResults.MaxToolResultChars + 1),
+        string path = WriteFile($"MARKER-FILE-CONTENT{new string('x', OversizedResults.MaxToolResultChars + 1)}",
             out string relative, "MARKER-FILE-NAME");
         try
         {

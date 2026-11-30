@@ -7,15 +7,19 @@ using Microsoft.Extensions.AI;
 
 namespace LouisAgent.Acp.Tests.Turns;
 
-// F18 step 4f.2: Rider's host logged the raw parameters of every prompt and its first 300 characters. What a developer types into an IDE
-// chat is still personal data once the host runs for anyone else, so by default the lines say that a prompt arrived and how long it was,
-// as a keyed hash and a length; LOG_CONTENT=full shows the text on the developer's own machine, as before. Played through the scripted
-// console of AcpTranscriptTests; the protocol on stdout is unchanged (AcpTranscript.json).
+/// <summary>
+/// What a developer types into an IDE chat is personal data once the host runs for anyone else, so by default Rider's
+/// host logs that a prompt arrived and how long it was, its raw parameters and its text each a keyed hash and a length;
+/// LOG_CONTENT=full shows the text, on the developer's own machine. Played through the scripted console of
+/// AcpTranscriptTests; the protocol on stdout is AcpTranscript.json's.
+/// </summary>
 [NonParallelizable]
 public class PromptHandlerLogTests
 {
+    /// <summary>What the developer types, words a log must not show by default.</summary>
     private const string Words = "Ek is in Malmesbury, wat kan ek kook?";
 
+    /// <summary>What the host writes to stderr for one prompt, under this log mode.</summary>
     private static async Task<string> StderrOfAPromptAsync(LogContentMode mode)
     {
         TextWriter original = Console.Error;
@@ -25,9 +29,9 @@ public class PromptHandlerLogTests
         try
         {
             AgentLogging.Configure(null, mode);
-            var engine = new AgentEngine(new CompositeSkillProvider(),
+            var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(),
                 new FakeChatClient(_ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "Melktert."))),
-                TestPaths.Agent());
+                TestPaths.Agent()).Build();
             var console = new ScriptedConsole();
             Task run = new AcpServer(engine, usageInChat: false, console.Input, console.Output).RunAsync();
 
@@ -51,6 +55,7 @@ public class PromptHandlerLogTests
         }
     }
 
+    /// <summary>By default the prompt and its raw parameters are each a hash and a length.</summary>
     [Test]
     public async Task ByDefault_ThePromptAndItsRawParameters_AreHashesAndLengths()
     {
@@ -62,6 +67,7 @@ public class PromptHandlerLogTests
             "the count of characters stays; the text is a hash");
     }
 
+    /// <summary>Under LOG_CONTENT=full the log shows the raw parameters and the words.</summary>
     [Test]
     public async Task UnderFull_TheyAreAsBefore()
     {

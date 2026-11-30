@@ -9,7 +9,7 @@ namespace LouisAgent.Api.Tests.Sessions;
 
 /// <summary>
 /// The engine's commands, <c>/skills</c>, <c>/approve</c>, <c>/reject</c> and <c>/usage</c>, are the operator's: a site
-/// visitor's chat, which the open door admitted and tagged, sends them to the model as words (FX255).
+/// visitor's chat, which the open door admitted and tagged, sends them to the model as words.
 /// </summary>
 public class TurnCommandsTests
 {
@@ -27,8 +27,8 @@ public class TurnCommandsTests
             asked = true;
             return new ChatResponse(new ChatMessage(ChatRole.Assistant, "The model's answer."));
         });
-        var engine = new AgentEngine(new CompositeSkillProvider(), model, TestPaths.Agent(), toolsets: [],
-            usageSink: new ListUsageSink());
+        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent())
+            .WithToolsets([]).WithUsage(new ListUsageSink()).Build();
         var session = new AgentSession("sess_commands", engine, [], 0, tags);
         Assert.That(session.TryStartTurn(CancellationToken.None, out var turn), Is.True);
 

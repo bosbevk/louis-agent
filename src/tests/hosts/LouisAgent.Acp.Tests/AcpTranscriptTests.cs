@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Prompting.Providers;
@@ -6,24 +7,30 @@ using Microsoft.Extensions.AI;
 
 namespace LouisAgent.Acp.Tests;
 
-// S (CL15), the ACP server's step 0: a recorded Rider conversation (a bad line, an unknown method, initialize,
-// session/new, one prompt with a file attached that the model answers with a thought, a tool call and a reply) is
-// played through AcpServer with the scripted model, and everything it writes to stdout is pinned to AcpTranscript.json:
-// the proof the split by responsibility changes nothing the client sees. Session and message ids, which are new every
-// run, are numbered; this machine's temporary folder is <tmp>.
-public class AcpTranscriptTests
+/// <summary>
+/// A recorded Rider conversation (a bad line, an unknown method, initialize, session/new, one prompt with a file
+/// attached that the model answers with a thought, a tool call and a reply) is played through AcpServer with the
+/// scripted model, and everything it writes to stdout is pinned to AcpTranscript.json, so a change inside the server
+/// that changes what the client sees shows here. Session and message ids, which are new every run, are numbered; this
+/// machine's temporary folder is <c>&lt;tmp&gt;</c>.
+/// </summary>
+public partial class AcpTranscriptTests
 {
+    /// <summary>The golden file the transcript is held to.</summary>
     private static readonly string GoldenFile =
         Path.Combine(TestPaths.RepoRoot, "src/tests/hosts/LouisAgent.Acp.Tests", "AcpTranscript.json");
 
+    /// <summary>Pretty JSON, with the client's characters left as they are.</summary>
     private static readonly JsonSerializerOptions Json = new()
     {
         WriteIndented = true,
         Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
     };
 
+    /// <summary>This test's own folder, the session's working folder.</summary>
     private string _tmp = null!;
 
+    /// <summary>A folder with a note in it, for the prompt to attach.</summary>
     [SetUp]
     public void SetUp()
     {
@@ -31,17 +38,20 @@ public class AcpTranscriptTests
         File.WriteAllText(Path.Combine(_tmp, "notes.md"), "# Notes\n\nMelktert on Sunday.\n");
     }
 
+    /// <summary>Removes the folder.</summary>
     [TearDown]
     public void TearDown() => Directory.Delete(_tmp, recursive: true);
 
     /// <summary>The subagent's one tool in this conversation: a note by name, so the card is a "read".</summary>
     private sealed class NoteTools
     {
+        /// <summary>The note's words.</summary>
         [System.ComponentModel.Description("Reads a note by name")]
         public string ReadNote([System.ComponentModel.Description("The note's name")] string name) =>
             $"note {name}: melktert, Sunday";
     }
 
+    /// <summary>A model that thinks, says it will look, reads the note, then answers.</summary>
     private static FakeChatClient Model() => new(
         _ => new ChatResponse(new ChatMessage(ChatRole.Assistant,
         [
@@ -51,11 +61,12 @@ public class AcpTranscriptTests
         ])),
         _ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "The note says: melktert on Sunday.")));
 
+    /// <summary>Plays the conversation through the server and gives back what the client saw, normalised.</summary>
     private async Task<string> TranscriptAsync()
     {
         var model = Model();
-        var engine = new AgentEngine(new CompositeSkillProvider(), model, TestPaths.Agent(),
-            toolsets: [new NoteTools()]);
+        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent())
+            .WithToolsets([new NoteTools()]).Build();
         var console = new ScriptedConsole();
         var server = new AcpServer(engine, usageInChat: false, console.Input, console.Output);
         Task run = server.RunAsync();
@@ -87,27 +98,45 @@ public class AcpTranscriptTests
     }
 
     /// <summary>
-    /// The transcript as pretty JSON, with the ids numbered by first appearance and the temp folder named.
+    /// The transcript as pretty JSON, with the ids numbered by first appearance, each kind on its own, and the temp
+    /// folder named.
     /// </summary>
     private string Normalise(IReadOnlyList<string> lines, string prompt)
     {
-        var transcript = new
-        {
-            client = lines.Select(l => JsonDocument.Parse(l).RootElement).ToList(),
-            prompt
-        };
-        string text = JsonSerializer.Serialize(transcript, Json);
-        text = text.Replace(_tmp, "<tmp>");
-        foreach (string prefix in new[] { "sess", "msg" })
-        {
-            var seen = new Dictionary<string, int>();
-            text = Regex.Replace(text, prefix + "_[0-9a-f]{32}",
-                m => $"{prefix}_{(seen.TryGetValue(m.Value, out int n) ? n : seen[m.Value] = seen.Count + 1)}");
-        }
+        var transcript = new Transcript([.. lines.Select(line => JsonDocument.Parse(line).RootElement)], prompt);
+        string text = JsonSerializer.Serialize(transcript, Json).Replace(_tmp, "<tmp>");
 
-        return text.ReplaceLineEndings("\n") + "\n";
+        // Each id is numbered the first time it appears, counting sessions and messages apart.
+        var numbers = new Dictionary<string, int>();
+        var counts = new Dictionary<string, int>();
+        text = RunId().Replace(text, match =>
+        {
+            string kind = match.Groups["kind"].Value;
+            if (!numbers.TryGetValue(match.Value, out int number))
+            {
+                number = counts[kind] = counts.GetValueOrDefault(kind) + 1;
+                numbers[match.Value] = number;
+            }
+
+            return $"{kind}_{number}";
+        });
+
+        return $"{text.ReplaceLineEndings("\n")}\n";
     }
 
+    /// <summary>
+    /// A session's or a message's id, new every run: matches <c>sess_0123456789abcdef0123456789abcdef</c>, not
+    /// <c>sess_12</c>.
+    /// </summary>
+    [GeneratedRegex("(?<kind>sess|msg)_[0-9a-f]{32}")]
+    private static partial Regex RunId();
+
+    /// <summary>What the golden file holds: every line the client was sent, and what the model was asked.</summary>
+    private sealed record Transcript(
+        [property: JsonPropertyName("client")] List<JsonElement> Client,
+        [property: JsonPropertyName("prompt")] string Prompt);
+
+    /// <summary>What Rider sees is what the golden file holds.</summary>
     [Test]
     public async Task WhatRiderSees_MatchesTheGoldenFile()
     {
@@ -121,7 +150,6 @@ public class AcpTranscriptTests
         Assert.That(File.Exists(GoldenFile), $"No golden file; run with LOUIS_UPDATE_GOLDEN=1 to write {GoldenFile}.");
         string expected = File.ReadAllText(GoldenFile).ReplaceLineEndings("\n");
         Assert.That(actual, Is.EqualTo(expected),
-            "What the ACP client sees changed. If that is intended, rerun with LOUIS_UPDATE_GOLDEN=1 and review the " +
-            "diff.");
+            "What the ACP client sees changed; if intended, rerun with LOUIS_UPDATE_GOLDEN=1 and review the diff.");
     }
 }

@@ -10,7 +10,7 @@ using Microsoft.Extensions.AI;
 namespace LouisAgent.Core.Tests.Telemetry;
 
 /// <summary>
-/// A turn is a span (F52 step 3, ADR 0064): one <c>invoke_agent</c> span per turn, whole or streamed, named for the
+/// A turn is a span (ADR 0064): one <c>invoke_agent</c> span per turn, whole or streamed, named for the
 /// agent and tagged with the session, host, turn, run and task of its usage scope, holding the tool loop's spans and
 /// never a word of the conversation; a failed turn is an error span with the exception on it. The spans are read in
 /// the process with a listener, as <c>ChatPipelineTests</c> reads them, so no collector is needed.
@@ -135,10 +135,11 @@ public class TurnSpansTests
 
     /// <summary>An engine on the fake model with the file tools, named for these tests.</summary>
     private static AgentEngine Engine(IChatClient client) =>
-        new(new MarkdownSkillProvider(TestPaths.SampleSkills), client,
-            TestPaths.Agent(), toolsets: TestPaths.Toolsets(TestPaths.Agent(), [TestToolset.Files.Wire()]),
-            usageSink: new ListUsageSink())
-        { Name = Agent };
+        AgentEngine.CreateBuilder(new MarkdownSkillProvider(TestPaths.SampleSkills), client, TestPaths.Agent())
+            .WithToolsets(TestPaths.Toolsets(TestPaths.Agent(), [TestToolset.Files.Wire()]))
+            .WithUsage(new ListUsageSink())
+            .WithName(Agent)
+            .Build();
 
     /// <summary>The model asks to read one file.</summary>
     private static ChatResponse Read(string relative, string callId) =>

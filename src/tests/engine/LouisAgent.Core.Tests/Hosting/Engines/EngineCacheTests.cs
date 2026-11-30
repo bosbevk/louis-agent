@@ -8,18 +8,24 @@ using LouisAgent.Core.Prompting.Providers;
 
 namespace LouisAgent.Core.Tests.Hosting.Engines;
 
-// The factory's cache (F5), moved out of AgentEngineFactory: one engine per key, built once outside the lock, and past
-// the capacity the least recently used goes. Written first: EngineCache didn't exist on the red run.
+/// <summary>
+/// The engine factory's cache: one engine per key, built once outside the lock, and past the capacity the least
+/// recently used goes.
+/// </summary>
 public class EngineCacheTests
 {
+    /// <summary>The key of an agent-level engine with one toolset of this name.</summary>
     private static ProfileKey Key(string name) =>
         ProfileKey.Of(
             [new ToolsetDefinition(name, "a toolset", Skill: null, MissingSettings: _ => [], CreateTools: _ => [])],
             null, RoleLevel.Agent, null, null);
 
-    private static AgentEngine Engine() => new(new CompositeSkillProvider(), new FakeChatClient(),
-        new AgentOptions { WorkspaceRoot = Path.GetTempPath() }, toolsets: []);
+    /// <summary>An engine with no toolsets, on a model that is never asked.</summary>
+    private static AgentEngine Engine() =>
+        AgentEngine.CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(),
+            new AgentOptions { WorkspaceRoot = Path.GetTempPath() }).WithToolsets([]).Build();
 
+    /// <summary>Twenty callers asking at once for the same key get one engine, built once.</summary>
     [Test]
     public void ABuild_RunsOncePerKey_EvenForTwentyParallelCallsWithTheSameKey()
     {
@@ -38,6 +44,7 @@ public class EngineCacheTests
         Assert.That(engines.Distinct().Count(), Is.EqualTo(1), "every caller got the one engine");
     }
 
+    /// <summary>Past the capacity, the engine used least recently goes, not the one made first.</summary>
     [Test]
     public void PastTheCapacity_TheLeastRecentlyUsedGoes_NotTheOldest()
     {
@@ -55,6 +62,7 @@ public class EngineCacheTests
                 () => throw new InvalidOperationException("kept, so not built again")), Is.SameAs(files));
     }
 
+    /// <summary>The engine being added is never the one the cache drops to make room.</summary>
     [Test]
     public void TheKeyBeingAdded_IsNeverTheOneDropped()
     {
@@ -68,6 +76,7 @@ public class EngineCacheTests
             Is.SameAs(git));
     }
 
+    /// <summary>The cache lists each key as its text: toolsets, identity, level and model.</summary>
     [Test]
     public void Keys_ListTheKeysText()
     {

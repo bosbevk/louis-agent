@@ -7,12 +7,13 @@ using Microsoft.Extensions.AI;
 namespace LouisAgent.Core.Tests.Agent;
 
 /// <summary>
-/// F4 step 2: a byte-stable prefix. The prompt cache is keyed by the exact bytes of the tools and the system prompt, so
+/// A byte-stable prefix. The prompt cache is keyed by the exact bytes of the tools and the system prompt, so
 /// two engines built from the same options must send the same tools in the same order, whatever order reflection
 /// returns methods in.
 /// </summary>
 public class ToolOrderTests
 {
+    /// <summary>This test's own skills folder.</summary>
     private string _skillsDir = null!;
 
     /// <summary>A skills folder of its own for each test.</summary>
@@ -54,23 +55,26 @@ public class ToolOrderTests
         var options = Options();
 
         Assert.That(
-            () => new AgentEngine(SkillLoader.Load(options), new FakeChatClient(), options,
-                toolsets: [new Clash(), new Clash()]),
+            () => AgentEngine.CreateBuilder(SkillLoader.Load(options), new FakeChatClient(), options)
+                .WithToolsets([new Clash(), new Clash()]).Build(),
             Throws.InvalidOperationException.With.Message.Contain("Two tools are named 'Ping'"));
     }
 
     /// <summary>The engine's settings, over this test's folder.</summary>
     private AgentOptions Options() =>
-        new() { WorkspaceRoot = _skillsDir, SkillsDirectory = _skillsDir, RatesUrl = null };
+        new()
+        {
+            WorkspaceRoot = _skillsDir,
+            SkillsDirectory = _skillsDir,
+            RatesUrl = null
+        };
 
     /// <summary>An engine over this test's folder.</summary>
     private AgentEngine Engine()
     {
         var options = Options();
-        return new AgentEngine(SkillLoader.Load(options), new FakeChatClient(), options)
-        {
-            SkillsDirectory = _skillsDir
-        };
+        return AgentEngine.CreateBuilder(SkillLoader.Load(options), new FakeChatClient(), options)
+            .WithSkillsDirectory(_skillsDir).Build();
     }
 
     /// <summary>What the provider is sent for the tools: each one's name, description and schema, in order.</summary>

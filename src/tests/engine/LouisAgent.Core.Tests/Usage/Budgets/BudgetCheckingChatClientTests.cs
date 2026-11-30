@@ -8,17 +8,22 @@ using Microsoft.Extensions.AI;
 namespace LouisAgent.Core.Tests.Usage.Budgets;
 
 /// <summary>
-/// The check before each model request (F7.2 step 2): a budget at its limit sends nothing to the model and ends the
+/// The check before each model request: a budget at its limit sends nothing to the model and ends the
 /// turn; a warning lets the request go and is kept on the turn's scope; with no check every request goes; and inside
 /// a tool loop each round is checked, not only the first.
 /// </summary>
 public class BudgetCheckingChatClientTests
 {
+    /// <summary>A chat's cap of ten cents, passed.</summary>
     private static readonly BudgetReached ChatCap = new("chat-cap", 0.103m, 0.10m, null);
+
+    /// <summary>The same cap at eighty percent, a warning the visitor sees.</summary>
     private static readonly BudgetWarning EightyPercent = new("chat-cap", 0.8m, 0.084m, 0.10m, ToTheVisitor: true);
 
+    /// <summary>The model saying this.</summary>
     private static ChatResponse Say(string text) => new(new ChatMessage(ChatRole.Assistant, text));
 
+    /// <summary>A person saying hello.</summary>
     private static ChatMessage[] Hello => [new(ChatRole.User, "hello")];
 
     /// <summary>A check that answers each request, numbered from 1, with the verdict given, and counts them.</summary>
@@ -88,8 +93,8 @@ public class BudgetCheckingChatClientTests
     public void InAToolLoop_EachRoundIsChecked()
     {
         var model = new FakeChatClient(_ => ReadAFile(), _ => Say("never"));
-        var engine = new AgentEngine(new MarkdownSkillProvider(TestPaths.SampleSkills), model, TestPaths.Agent(),
-            toolsets: TestPaths.Toolsets(TestPaths.Agent(), [TestToolset.Files.Wire()]));
+        var engine = AgentEngine.CreateBuilder(new MarkdownSkillProvider(TestPaths.SampleSkills), model,
+            TestPaths.Agent()).WithToolsets(TestPaths.Toolsets(TestPaths.Agent(), [TestToolset.Files.Wire()])).Build();
         var check = new ScriptedCheck(asked => asked == 1 ? BudgetVerdict.Go : new BudgetVerdict(ChatCap, []));
         using var turn = UsageScope.Begin(check: check);
 

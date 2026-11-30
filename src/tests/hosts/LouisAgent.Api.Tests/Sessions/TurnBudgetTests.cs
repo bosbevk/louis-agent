@@ -21,7 +21,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace LouisAgent.Api.Tests.Sessions;
 
 /// <summary>
-/// A turn over its budget (F7.2 step 4): the API puts the budgets' check on the turn, so a request at a limit is never
+/// A turn over its budget: the API puts the budgets' check on the turn, so a request at a limit is never
 /// sent, and the turn ends with <c>budget_error</c> in our words: a day's or a month's says when it opens again, a
 /// chat's that it can answer no more.
 /// </summary>
@@ -45,8 +45,8 @@ public class TurnBudgetTests
     /// <summary>Streams one turn under the check given, and hands back the stream's data.</summary>
     private static async Task<string> TurnAsync(FakeChatClient model, IBudgetCheck check, UsageTags? tags = null)
     {
-        var engine = new AgentEngine(new CompositeSkillProvider(), model, TestPaths.Agent(), toolsets: [],
-            usageSink: new ListUsageSink());
+        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent())
+            .WithToolsets([]).WithUsage(new ListUsageSink()).Build();
         var session = new AgentSession("sess_budget", engine, [TestToolset.Web.Wire()], 0, tags ?? UsageTags.None);
         Assert.That(session.TryStartTurn(CancellationToken.None, out var turn), Is.True);
 
@@ -83,11 +83,11 @@ public class TurnBudgetTests
         Assert.That(stream, Does.Contain(MessageText.Format(ApiUserText.BudgetReachedInThisChat)));
     }
 
-    /// <summary>A chat's budget at its limit that asks to go on (F7.3).</summary>
+    /// <summary>A chat's budget at its limit that asks to go on.</summary>
     private static readonly BudgetReached AskCap = new("chat-cap", 0.11m, 0.10m, null, Asks: true);
 
     /// <summary>
-    /// An ask budget's stop in a visitor's chat streams its own kind and says the site's owner was asked (F7.3).
+    /// An ask budget's stop in a visitor's chat streams its own kind and says the site's owner was asked.
     /// </summary>
     [Test]
     public async Task AnAskBudget_InAVisitorsChat_SaysTheOwnerWasAsked()
@@ -123,17 +123,16 @@ public class TurnBudgetTests
     }
 
     /// <summary>
-    /// The turn's tags are the one value both the budgets and the ledger read (FX274, Louis: "make sure every budget
-    /// lookup and ledger write uses the same per-turn tag"): a chat opened with yesterday's visitor tag, run with
-    /// today's, is checked under today's and its request is written under today's.
+    /// The turn's tags are the one value both the budgets and the ledger read: a chat opened with yesterday's visitor
+    /// tag, run with today's, is checked under today's and its request is written under today's.
     /// </summary>
     [Test]
     public async Task TheTurnsTags_AreWhatTheCheckAndTheLedgerRead()
     {
         var model = new FakeChatClient(_ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "Hallo")));
         var ledger = new ListUsageSink();
-        var engine = new AgentEngine(new CompositeSkillProvider(), model, TestPaths.Agent(), toolsets: [],
-            usageSink: ledger);
+        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent())
+            .WithToolsets([]).WithUsage(ledger).Build();
         var opened = new UsageTags(null, null, OpenDoor.LedgerService, Visitor: "yesterday");
         var session = new AgentSession("sess_visitor", engine, [TestToolset.Web.Wire()], 0, opened);
         Assert.That(session.TryStartTurn(CancellationToken.None, out var turn), Is.True);
@@ -251,7 +250,7 @@ public class TurnBudgetTests
     }
 
     /// <summary>
-    /// A message that carries on past a budget (F7.3), <c>carryOn</c> and no words of its own, isn't refused as
+    /// A message that carries on past a budget, <c>carryOn</c> and no words of its own, isn't refused as
     /// empty: it streams the model's answer to our words asking it to carry on from where it stopped.
     /// </summary>
     [Test]

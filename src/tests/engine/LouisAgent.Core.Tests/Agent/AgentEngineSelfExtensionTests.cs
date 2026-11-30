@@ -7,14 +7,15 @@ using LouisAgent.Testing;
 namespace LouisAgent.Core.Tests.Agent;
 
 /// <summary>
-/// F5 step 3: the self-extension tools are registered only when asked for on a toolsets engine; and, since F97.1, the
-/// door to the skills an agent keeps, <c>UseSkill</c>, comes with them, so no other chat's tools grow.
+/// The self-extension tools are registered only when asked for on a toolsets engine, and the door to the skills an
+/// agent keeps, <c>UseSkill</c>, comes with them, so no other chat's tools grow.
 /// </summary>
 public sealed class AgentEngineSelfExtensionTests
 {
+    /// <summary>The self-extension tools, the <c>skills</c> toolset.</summary>
     private static readonly string[] SelfExtensionTools = ["UseSkill", "CreateSkill", "ReloadSkills"];
 
-    /// <summary>The tools every session has, whatever its toolsets: since F97.1 only the clock.</summary>
+    /// <summary>The tools every session has, whatever its toolsets: only the clock.</summary>
     private static readonly string[] EverySessionsTools = ["GetToday"];
 
     /// <summary>The files toolset's objects.</summary>
@@ -71,8 +72,9 @@ public sealed class AgentEngineSelfExtensionTests
 
     /// <summary>An engine with these toolsets, on a model that is never asked.</summary>
     private static AgentEngine Build(IEnumerable<object>? toolsets, bool selfExtension) =>
-        new(new CompositeSkillProvider(), new FakeChatClient(),
-            new AgentOptions { WorkspaceRoot = Path.GetTempPath() }, toolsets: toolsets, selfExtension: selfExtension);
+        AgentEngine.CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(),
+                new AgentOptions { WorkspaceRoot = Path.GetTempPath() })
+            .WithToolsets(toolsets).WithSelfExtension(selfExtension).Build();
 
     /// <summary>The engine's tools, by name.</summary>
     private static string[] Names(AgentEngine engine) => engine.Tools.Select(t => t.Name).ToArray();
