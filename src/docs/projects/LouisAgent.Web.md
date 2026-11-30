@@ -1071,6 +1071,13 @@ button, the guide's door or the bar's chips, doesn't. A theme
 may hang two thin lines there, written in the sheet in the current colour. That colour is the fill's on a filled
 button and the words' own on an outlined one. Glass, flat and retro set `none`.
 
+A button or a switch the keyboard is on shows a ring round it, so someone who moves with the Tab key sees where
+they are. A theme may draw that ring itself, as a drawing laid just outside the piece. Where a theme draws none,
+the piece keeps the plain ring a link gets: an outline in the brand's colour, two pixels clear of the piece. How
+thick it is comes from `--web-plain-ring-width`, two pixels until a theme says otherwise. A theme that draws its
+own ring sets 0, so the two never show together. The surface tool's `focus-drawn` says the outline in full,
+because Bootstrap's own rule turns a focused button's outline off.
+
 A card has names for its words, so a theme can light a card at night and still write on it. There are eleven, one
 for each text and line colour a piece inside a card reads: `--web-pane-ink`, `--web-pane-bright`,
 `--web-pane-text`, `--web-pane-soft-text`, `--web-pane-quiet-text`, `--web-pane-faint-text`, `--web-pane-link` and

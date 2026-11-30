@@ -4,7 +4,7 @@
 **Recorded:** 2026-10-19 · **Amended:** 2026-11-30 (F41.1, Louis's pick "Amend ADR 0028": every tool declares its
 effect; then, from the review of PR #632, his pick "Reads hook-free, writes risky": the process sentence names code
 the model or the workspace chooses, a git command that fires hooks among it; and with FX297, on his pick "Harden
-the reads", the git reads turn off every program the repository could name; FX298, on his pick "Blank the drivers,
+the reads", the git reads turn off every program the repository could name; FX299, on his pick "Blank the drivers,
 drop attr-source", does that for every attribute source by blanking the driver programs)
 
 ## Context

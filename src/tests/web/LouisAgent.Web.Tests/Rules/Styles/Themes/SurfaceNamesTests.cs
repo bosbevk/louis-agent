@@ -61,7 +61,8 @@ public class SurfaceNamesTests
         "--web-step-radius",
         "--web-step-face", "--web-working-light",
         "--web-sign-fill", "--web-sign-ink",
-        .. Art.Select(drawing => $"--web-art-{drawing}")
+        .. Art.Select(drawing => $"--web-art-{drawing}"),
+        "--web-plain-ring-width"
     ];
 
     private const string Colours = "web/settings/colours";
