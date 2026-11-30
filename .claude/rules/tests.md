@@ -27,7 +27,7 @@ each.
 - **In an integration project when it leaves its process.** A test that starts a process, opens Mongo or needs a
   tool lives in a `{name}.integration-tests` project, and its class is `[Category("Integration")]`.
   `IntegrationTestsAreMarkedTests` and `IntegrationPlacementTests` hold it.
-- **No test project references another.** `ArchitectureTests` holds it.
+- **No test project references another.** `ProjectReferenceTests` holds it.
 
 ## Which tests run, and when
 

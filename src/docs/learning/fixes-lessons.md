@@ -1298,6 +1298,15 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX289 · A union is only whole if every field joins it
+
+FX287 read a file once for every build and merged what each parse found, its dependencies, its types and whether it
+builds a command line, but took the namespace from the first parse alone. So a file could sit in the right
+namespace by default and another under `#if DEBUG`, and the layout rule saw only the first. The reader now keeps
+every namespace a build could give a file, none among them, and the rule checks each, with a planted case run
+through the rule itself. When a change says "every build counts", check that every field the rules read follows
+it, not only the one the change was about. Skill 18 (testing and shipping).
+
 ## FX288 · Name a thing the way the compiler does
 
 The code reader took a file's namespace from the first declaration's own name, which is right for the file-scoped
