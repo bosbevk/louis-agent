@@ -1,6 +1,7 @@
 using LouisAgent.Api.Contracts.Budgets.Asks;
 using LouisAgent.Web.Chats;
 using LouisAgent.Web.Chats.Approvals;
+using LouisAgent.Web.Chats.Approvals.Skills;
 using LouisAgent.Web.Scripts;
 using LouisAgent.Web.Usage;
 using Microsoft.AspNetCore.Components;
@@ -124,7 +125,7 @@ public partial class TurnView : IAsyncDisposable
     /// <summary>
     /// How many of the turn's requests for approval have their answer now, and of its skills their decision.
     /// </summary>
-    private int Answers => Turn.Approvals.Count(request => request.Answer is not null) +
+    private int Answers => Turn.Approvals.Count(request => request.State != ApprovalState.Waiting) +
                            Turn.DraftedSkills.Count(skill => skill.Decision is not null);
 
     /// <summary>

@@ -29,6 +29,9 @@ public sealed record ApprovalText
     /// <summary>The line on a card the person rejected.</summary>
     public string Rejected { get; init; } = "Rejected.";
 
+    /// <summary>A request the person's new message wrote over before every request of its set had an answer.</summary>
+    public string WrittenOver { get; init; } = "Not answered. You wrote instead.";
+
     /// <summary>{0} the skill the agent made, which waits for the person's decision.</summary>
     public string MadeASkill { get; init; } = "The agent made a skill, {0}. It can't be used until you decide.";
 

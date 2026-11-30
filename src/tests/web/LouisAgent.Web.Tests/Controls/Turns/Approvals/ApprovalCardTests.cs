@@ -54,7 +54,7 @@ public class ApprovalCardTests
         var turn = Waiting();
         var cut = ctx.Render<TurnView>(p => p.Add(x => x.Turn, turn).Add(x => x.Streaming, false));
 
-        turn.Approvals[0].Answer = ApprovalChoice.ApprovedForThisChat;
+        turn.Approvals[0].TakeAnswer(ApprovalChoice.ApprovedForThisChat);
         cut.Render(p => p.Add(x => x.Turn, turn).Add(x => x.Streaming, false));
 
         Assert.Multiple(() =>
@@ -62,6 +62,26 @@ public class ApprovalCardTests
             Assert.That(cut.FindAll(".approval-card button"), Is.Empty);
             Assert.That(cut.Find(".approval-card").TextContent,
                 Does.Contain(new ChatText().Approvals.ApprovedForThisChat));
+        });
+    }
+
+    /// <summary>
+    /// A request the person's new message wrote over says so, with no buttons, so an old card can't answer again.
+    /// </summary>
+    [Test]
+    public void AWrittenOverCall_SaysSo_WithNoButtons()
+    {
+        using var ctx = Context();
+        var turn = Waiting();
+        turn.Approvals[0].State = ApprovalState.WrittenOver;
+
+        var cut = ctx.Render<TurnView>(p => p.Add(x => x.Turn, turn).Add(x => x.Streaming, false));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(cut.FindAll(".approval-card button"), Is.Empty);
+            Assert.That(cut.Find(".approval-card").TextContent,
+                Does.Contain(new ChatText().Approvals.WrittenOver));
         });
     }
 

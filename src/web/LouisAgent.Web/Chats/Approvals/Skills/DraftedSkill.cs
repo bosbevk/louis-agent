@@ -1,6 +1,6 @@
 using LouisAgent.SessionStream.Wire.Requests.Skills;
 
-namespace LouisAgent.Web.Chats.Approvals;
+namespace LouisAgent.Web.Chats.Approvals.Skills;
 
 /// <summary>
 /// A skill the agent made in a turn, which no chat may use until the person decides: its name, what it does, and the

@@ -1,5 +1,6 @@
 using LouisAgent.SessionStream.Wire.Requests.Skills;
 using LouisAgent.Web.Chats.Approvals;
+using LouisAgent.Web.Chats.Approvals.Skills;
 using Microsoft.AspNetCore.Components;
 
 namespace LouisAgent.Web.Controls.Turns.Approvals;

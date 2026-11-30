@@ -2,6 +2,7 @@ using System.Text.Json;
 using LouisAgent.Choices;
 using LouisAgent.SessionStream;
 using LouisAgent.Web.Chats.Approvals;
+using LouisAgent.Web.Chats.Approvals.Skills;
 using LouisAgent.Web.Text;
 using LouisAgent.Web.Usage;
 

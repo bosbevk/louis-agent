@@ -75,6 +75,8 @@ public class ChatRunnerApprovalTests
         {
             string path = request.RequestUri!.AbsolutePath;
             if (path == $"/v1/sessions/{Session}/approvals/continue") return GoOnStream();
+            // The person's new message: its turn streams as the answers' turn does.
+            if (path == $"/v1/sessions/{Session}/messages") return GoOnStream();
             if (_refusal is { } refused)
                 return Text(refused, """{"type":"error","error":{"type":"conflict","message":"Answered already."}}""",
                     "application/json");
@@ -97,17 +99,18 @@ public class ChatRunnerApprovalTests
             Assert.That(waiting.RequestId, Is.EqualTo("r1"));
             Assert.That(waiting.ToolName, Is.EqualTo("WriteWorkspaceFile"));
             Assert.That(waiting.Input, Does.Contain("notes.md"));
-            Assert.That(waiting.Answer, Is.Null);
+            Assert.That(waiting.State, Is.EqualTo(ApprovalState.Waiting));
         });
     }
 
     /// <summary>
     /// Answering one of two sends that answer, by its name, and plays nothing; the request shows its answer.
     /// </summary>
-    [TestCase(ApprovalChoice.Approved, "approved")]
-    [TestCase(ApprovalChoice.ApprovedForThisChat, "approved_for_this_chat")]
-    [TestCase(ApprovalChoice.Rejected, "rejected")]
-    public async Task AnsweringOneOfTwo_SendsIt_AndPlaysNothing(ApprovalChoice choice, string named)
+    [TestCase(ApprovalChoice.Approved, "approved", ApprovalState.Approved)]
+    [TestCase(ApprovalChoice.ApprovedForThisChat, "approved_for_this_chat", ApprovalState.ApprovedForThisChat)]
+    [TestCase(ApprovalChoice.Rejected, "rejected", ApprovalState.Rejected)]
+    public async Task AnsweringOneOfTwo_SendsIt_AndPlaysNothing(ApprovalChoice choice, string named,
+        ApprovalState shown)
     {
         var h = new Harness([1]);
 
@@ -117,7 +120,7 @@ public class ChatRunnerApprovalTests
         {
             Assert.That(h.Handler.Requests.Single().Url, Does.EndWith($"/v1/sessions/{Session}/approvals/r1"));
             Assert.That(h.Handler.Requests.Single().Body, Does.Contain($"\"answer\":\"{named}\""));
-            Assert.That(h.Asked.Approvals[0].Answer, Is.EqualTo(choice));
+            Assert.That(h.Asked.Approvals[0].State, Is.EqualTo(shown));
             Assert.That(h.Chat.Turns, Has.Count.EqualTo(1), "a turn was played before the last answer");
         });
     }
@@ -144,10 +147,32 @@ public class ChatRunnerApprovalTests
         });
     }
 
-    /// <summary>An answer the API refuses says why, and the request still waits for one it takes.</summary>
+    /// <summary>
+    /// The person's new message, while a request of the set still waits, writes over every request of it, the one
+    /// already answered too, as the engine rejects the whole set; an old card then sends nothing.
+    /// </summary>
+    [Test]
+    public async Task ANewMessage_WritesOverTheWholeSet_AndAnOldCardSendsNothing()
+    {
+        var h = new Harness([1]);
+        await h.Runner.AnswerApprovalAsync(new ApprovalAnswer(h.Asked.Approvals[0], ApprovalChoice.Approved));
+
+        h.Runner.Draft = "never mind";
+        await h.Runner.SendAsync();
+        int sentBefore = h.Handler.Requests.Count;
+        await h.Runner.AnswerApprovalAsync(new ApprovalAnswer(h.Asked.Approvals[1], ApprovalChoice.Rejected));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(h.Asked.Approvals.Select(request => request.State),
+                Is.EqualTo(new[] { ApprovalState.WrittenOver, ApprovalState.WrittenOver }));
+            Assert.That(h.Handler.Requests, Has.Count.EqualTo(sentBefore), "a written-over card sent an answer");
+        });
+    }
+
     /// <summary>
     /// A chat saved in the browser with a card still waiting and a skill still undecided comes back as it was, so a
-    /// reload shows the same buttons.
+    /// reload shows the same buttons; a card's state, written over among them, comes back with it.
     /// </summary>
     [Test]
     public void AChatWithAWaitingCard_ComesBackAsItWasSaved()
@@ -159,21 +184,22 @@ public class ChatRunnerApprovalTests
             ["description"] = "Counts lines."
         };
         TurnStream.Apply(h.Asked, SessionEvent.From("skill_drafted", JsonSerializer.SerializeToElement(drafted)));
-        h.Asked.Approvals[1].Answer = ApprovalChoice.Rejected;
+        h.Asked.Approvals[1].State = ApprovalState.WrittenOver;
         var web = new JsonSerializerOptions(JsonSerializerDefaults.Web);
 
         var read = JsonSerializer.Deserialize<ChatModel>(JsonSerializer.Serialize(h.Chat, web), web)!.Turns.Single();
 
         Assert.Multiple(() =>
         {
-            Assert.That(read.Approvals.Select(request => (request.RequestId, request.ToolName, request.Answer)),
-                Is.EqualTo(h.Asked.Approvals.Select(request => (request.RequestId, request.ToolName, request.Answer))));
+            Assert.That(read.Approvals.Select(request => (request.RequestId, request.ToolName, request.State)),
+                Is.EqualTo(h.Asked.Approvals.Select(request => (request.RequestId, request.ToolName, request.State))));
             Assert.That(read.Approvals[0].Input, Is.EqualTo(h.Asked.Approvals[0].Input));
             Assert.That(read.DraftedSkills.Select(skill => (skill.Name, skill.Description, skill.Decision)),
                 Is.EqualTo(new[] { ("line-count", (string?)"Counts lines.", (SkillDecision?)null) }));
         });
     }
 
+    /// <summary>An answer the API refuses says why, and the request still waits for one it takes.</summary>
     [Test]
     public async Task ARefusedAnswer_SaysWhy_AndTheRequestStillWaits()
     {
@@ -184,7 +210,7 @@ public class ChatRunnerApprovalTests
         Assert.Multiple(() =>
         {
             Assert.That(h.Runner.Notice, Is.Not.Null.And.Not.Empty);
-            Assert.That(h.Asked.Approvals[0].Answer, Is.Null);
+            Assert.That(h.Asked.Approvals[0].State, Is.EqualTo(ApprovalState.Waiting));
             Assert.That(h.Chat.Turns, Has.Count.EqualTo(1));
         });
     }

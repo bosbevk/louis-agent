@@ -7,6 +7,7 @@ using LouisAgent.Testing;
 using LouisAgent.Web.Api;
 using LouisAgent.Web.Chats;
 using LouisAgent.Web.Chats.Approvals;
+using LouisAgent.Web.Chats.Approvals.Skills;
 using LouisAgent.Web.Storage;
 using LouisAgent.Web.Text;
 using Microsoft.Extensions.Time.Testing;

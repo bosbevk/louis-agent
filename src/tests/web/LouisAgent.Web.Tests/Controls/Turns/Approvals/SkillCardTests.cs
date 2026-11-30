@@ -1,6 +1,7 @@
 using LouisAgent.SessionStream.Wire.Requests.Skills;
 using LouisAgent.Web.Chats;
 using LouisAgent.Web.Chats.Approvals;
+using LouisAgent.Web.Chats.Approvals.Skills;
 using LouisAgent.Web.Controls.Turns;
 using LouisAgent.Web.Text;
 using Microsoft.Extensions.DependencyInjection;

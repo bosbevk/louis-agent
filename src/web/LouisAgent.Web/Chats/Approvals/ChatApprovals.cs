@@ -1,5 +1,6 @@
 using LouisAgent.SessionStream;
 using LouisAgent.Web.Api.Approvals;
+using LouisAgent.Web.Chats.Approvals.Skills;
 using LouisAgent.Web.Chats.Words;
 
 namespace LouisAgent.Web.Chats.Approvals;
@@ -18,7 +19,7 @@ public sealed class ChatApprovals(ApprovalApi approvals, ChatWords words)
         try
         {
             var receipt = await approvals.AnswerAsync(sessionId, answer.Request.RequestId, answer.Choice);
-            answer.Request.Answer = answer.Choice;
+            answer.Request.TakeAnswer(answer.Choice);
             return new DecisionSent(receipt.Outstanding == 0, Refusal: null);
         }
         catch (Exception ex)
@@ -40,6 +41,18 @@ public sealed class ChatApprovals(ApprovalApi approvals, ChatWords words)
         {
             return new DecisionSent(GoesOn: false, words.Describe(ex));
         }
+    }
+
+    /// <summary>
+    /// What the person's new message does to a set of requests not every one of which has its answer: the engine
+    /// rejects the whole set, so each of its requests, an answered one too, shows it was written over.
+    /// </summary>
+    public static void WriteOverWaiting(Chat chat)
+    {
+        var cancelled = chat.Turns
+            .Where(turn => turn.Approvals.Any(request => request.State == ApprovalState.Waiting))
+            .SelectMany(turn => turn.Approvals);
+        foreach (var request in cancelled) request.State = ApprovalState.WrittenOver;
     }
 
     /// <summary>The events of the turn the answers send.</summary>

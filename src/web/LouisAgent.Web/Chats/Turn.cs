@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using LouisAgent.Api.Contracts.Budgets.Asks;
 using LouisAgent.Web.Chats.Approvals;
+using LouisAgent.Web.Chats.Approvals.Skills;
 using LouisAgent.Web.Usage;
 
 namespace LouisAgent.Web.Chats;

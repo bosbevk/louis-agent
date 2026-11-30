@@ -21,11 +21,12 @@ public partial class ApprovalCard
     /// <summary>What the card asks, in the app's words.</summary>
     private string Asks => string.Format(Text.Approvals.WantsToRun, Request.ToolName);
 
-    /// <summary>The line that shows the answer once given, in the app's words.</summary>
-    private string Answered => Request.Answer switch
+    /// <summary>The line that shows how the request ended, in the app's words.</summary>
+    private string Answered => Request.State switch
     {
-        ApprovalChoice.Approved => Text.Approvals.Approved,
-        ApprovalChoice.ApprovedForThisChat => Text.Approvals.ApprovedForThisChat,
+        ApprovalState.Approved => Text.Approvals.Approved,
+        ApprovalState.ApprovedForThisChat => Text.Approvals.ApprovedForThisChat,
+        ApprovalState.WrittenOver => Text.Approvals.WrittenOver,
         _ => Text.Approvals.Rejected
     };
 

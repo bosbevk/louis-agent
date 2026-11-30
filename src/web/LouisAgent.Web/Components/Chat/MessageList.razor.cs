@@ -1,5 +1,6 @@
 using LouisAgent.Web.Chats;
 using LouisAgent.Web.Chats.Approvals;
+using LouisAgent.Web.Chats.Approvals.Skills;
 using LouisAgent.Web.Chats.Calls.Answers;
 using LouisAgent.Web.Controls.Frames;
 using LouisAgent.Web.Scripts;

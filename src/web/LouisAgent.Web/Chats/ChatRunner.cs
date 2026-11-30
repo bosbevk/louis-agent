@@ -3,6 +3,7 @@ using LouisAgent.Web.Api;
 using LouisAgent.Web.Api.Approvals;
 using LouisAgent.Web.Api.Budgets;
 using LouisAgent.Web.Chats.Approvals;
+using LouisAgent.Web.Chats.Approvals.Skills;
 using LouisAgent.Web.Chats.Asks;
 using LouisAgent.Web.Chats.Playing;
 using LouisAgent.Web.Chats.Words;
@@ -177,6 +178,8 @@ public sealed class ChatRunner(
         }
 
         var chat = Chat;
+        // The person wrote instead of answering: the engine rejects every set still waiting, and the cards say so.
+        ChatApprovals.WriteOverWaiting(chat);
         var turn = new Turn
         {
             UserText = message,
@@ -219,6 +222,8 @@ public sealed class ChatRunner(
     public async Task AnswerApprovalAsync(ApprovalAnswer answer)
     {
         if (Chat is not { } chat || Streaming) return;
+        // A request already answered, or written over by a later message, has nothing left to send.
+        if (answer.Request.State != ApprovalState.Waiting) return;
         var sent = await Approvals.AnswerAsync(chat.SessionId, answer);
         Notice = sent.Refusal;
         Changed?.Invoke();
