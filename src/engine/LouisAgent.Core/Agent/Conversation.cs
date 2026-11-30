@@ -52,17 +52,46 @@ public sealed class Conversation
     private static AITool Frozen(AITool tool, Func<string, bool> stillOffered) =>
         tool is AIFunction function ? new FrozenTool(function, stillOffered) : tool;
 
-    /// <summary>The skills this chat drafted, by name.</summary>
+    /// <summary>The skills this chat drafted that the person kept for it, by name.</summary>
     private readonly HashSet<string> _drafts = new(StringComparer.Ordinal);
 
     /// <summary>
-    /// The names of the skills this chat drafted, which only it may use until one is approved; the library
-    /// finds a draft for a chat only by these, so another chat's draft is never reached.
+    /// The names of the drafts the person kept for this chat, which only it may use; the library finds a draft for a
+    /// chat only by these, so another chat's draft, or one still waiting, is never reached.
     /// </summary>
     public IReadOnlySet<string> Drafts => _drafts;
 
-    /// <summary>Notes a skill this chat drafted; drafting it again changes nothing here.</summary>
-    internal void Drafted(string name) => _drafts.Add(name);
+    /// <summary>The skills this chat drafted that wait for the person's decision.</summary>
+    private readonly HashSet<string> _awaiting = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// Notes a skill this chat drafted: it waits for the person's decision, and can't be used until it comes; drafted
+    /// again, it is new words, so it waits again.
+    /// </summary>
+    internal void Drafted(string name)
+    {
+        _drafts.Remove(name);
+        _awaiting.Add(name);
+    }
+
+    /// <summary>
+    /// The skills this chat drafted that wait for the person's decision, which none may use until it comes.
+    /// </summary>
+    public IReadOnlySet<string> DraftsAwaitingDecision => _awaiting;
+
+    /// <summary>The person kept the draft for this chat only: it is usable here, and nowhere else.</summary>
+    internal void KeptForThisChat(string name)
+    {
+        _awaiting.Remove(name);
+        _drafts.Add(name);
+    }
+
+    /// <summary>The person approved the draft for every chat, or dropped it: it is no longer this chat's own.</summary>
+    internal void Decided(string name)
+    {
+        _awaiting.Remove(name);
+        _drafts.Remove(name);
+    }
 
     /// <summary>What changed outside the model's view since its last turn, to tell it on the next.</summary>
     private readonly List<string> _notes = [];

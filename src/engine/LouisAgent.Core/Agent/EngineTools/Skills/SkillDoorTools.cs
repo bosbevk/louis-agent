@@ -2,13 +2,17 @@ using System.ComponentModel;
 using LouisAgent.Composition.Tools;
 using System.Text.Json;
 using LouisAgent.Core.Agent.Turns;
+using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Prompting.Headers.Agent.Door;
+using LouisAgent.Core.Prompting.Messages;
+using LouisAgent.Core.Prompting.Messages.Holes.Door;
 
 namespace LouisAgent.Core.Agent.EngineTools.Skills;
 
 /// <summary>
 /// The one door to every skill, as a tool in every chat: <c>UseSkill</c> reads a skill by its name, or runs it
-/// with arguments, for the chat whose turn is running, so it reaches that chat's drafts and no other's.
+/// with arguments, for the chat whose turn is running, so it reaches that chat's drafts and no other's, and none of
+/// them while it waits for the person's decision.
 /// </summary>
 /// <remarks>
 /// The chat comes from the running turn's scope (<see cref="TurnTools"/>, an Ambient Context, as the round limit's
@@ -25,8 +29,9 @@ internal sealed class SkillDoorTools(Func<SkillDoor> door)
     [Description("""
                  Uses one of your skills. Give its name alone to read it: what it does, how to use it, its parameters
                  and the call it was proved with. Give its name and arguments, a JSON object of its parameters, to run
-                 it and get its answer. A skill you made in this chat is yours to use now, before it is approved. A name
-                 you can't use gets the list of every skill you can.
+                 it and get its answer. A skill you made in this chat waits for the person to say whether it may be
+                 used; once they keep it for this chat or approve it, it is yours to use. A name you can't use gets the
+                 list of every skill you can.
                  The approved skills:
                  """)]
     [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
@@ -34,6 +39,15 @@ internal sealed class SkillDoorTools(Func<SkillDoor> door)
         [Description("The skill's name, as listed, or as you made it in this chat.")]
         string name,
         [Description("A JSON object of the skill's parameters, to run it; leave it out to read the skill.")]
-        JsonElement? arguments = null) =>
-        door().Use(name, arguments, TurnTools.Current?.Drafts ?? NoDrafts);
+        JsonElement? arguments = null)
+    {
+        // A draft this chat made can't be used until the person decides about it.
+        if (door().Awaits(name, TurnTools.Current?.Chat.DraftsAwaitingDecision ?? NoDrafts))
+        {
+            var waiting = new DraftDecidedHoles(name);
+            return MessageText.Format(SkillToolMessage.DraftAwaitsDecision, waiting);
+        }
+
+        return door().Use(name, arguments, TurnTools.Current?.Drafts ?? NoDrafts);
+    }
 }

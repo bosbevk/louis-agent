@@ -10,7 +10,7 @@ using LouisAgent.Core.Prompting.Languages;
 namespace LouisAgent.Core.Tests.Agent.EngineTools.Skills;
 
 /// <summary>
-/// F97.1 step 14a: <c>CreateSkill</c>, the model's tool that makes a skill: it drafts it, proved by its example, and
+/// <c>CreateSkill</c>, the model's tool that makes a skill: it drafts it, proved by its example, and
 /// the chat whose turn is running notes the draft as its own, so it can use it at once and no other chat can.
 /// </summary>
 public class CreateSkillTests
@@ -33,9 +33,12 @@ public class CreateSkillTests
     [TearDown]
     public void RemoveTheSkillsFolder() => Directory.Delete(_skills, recursive: true);
 
-    /// <summary>A proved skill is drafted, and the chat whose turn is running notes it as its own.</summary>
+    /// <summary>
+    /// A proved skill is drafted, and the chat whose turn is running notes it as its own, waiting for the person's
+    /// decision.
+    /// </summary>
     [Test]
-    public void AProvedSkill_IsDrafted_AsThisChats()
+    public void AProvedSkill_IsDrafted_AsThisChats_AndWaits()
     {
         var chat = new Conversation([]);
         using var turn = TurnTools.Begin([], chat);
@@ -45,7 +48,7 @@ public class CreateSkillTests
         Assert.Multiple(() =>
         {
             Assert.That(reply, Does.Contain("word-count is drafted"));
-            Assert.That(chat.Drafts, Does.Contain("word-count"));
+            Assert.That(chat.DraftsAwaitingDecision, Does.Contain("word-count"));
         });
     }
 
@@ -58,12 +61,16 @@ public class CreateSkillTests
 
         Tools().CreateSkill("Word Count", SkillFile, Parameters, "print(2)", Example);
 
-        Assert.That(chat.Drafts, Is.Empty);
+        Assert.Multiple(() =>
+        {
+            Assert.That(chat.DraftsAwaitingDecision, Is.Empty);
+            Assert.That(chat.Drafts, Is.Empty);
+        });
     }
 
     /// <summary>The tool over this test's skills folder, every script answering 2.</summary>
-    private SkillMakingTools Tools() => new(() => new SkillDrafting(_skills, new SkillRunner(
-        (ScriptLanguage _, string _, string _, TimeSpan _, out string? notInstalled) =>
+    private SkillMakingTools Tools() => new(() => new SkillDrafting(_skills,
+        new SkillRunner((ScriptLanguage _, string _, string _, TimeSpan _, out string? notInstalled) =>
         {
             notInstalled = null;
             return new ProcessRunner.Result(0, "2", false);

@@ -1,13 +1,14 @@
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Hosting.Prompts;
+using LouisAgent.SessionStream.Wire.Requests.Skills;
 using LouisAgent.Testing;
 using Microsoft.Extensions.AI;
 
 namespace LouisAgent.Core.Tests.Agent.EngineTools.Skills;
 
 /// <summary>
-/// F97.1 step 10b: every chat has the one door, <c>UseSkill</c>, from its first turn; its description lists the
+/// Every chat has the one door, <c>UseSkill</c>, from its first turn; its description lists the
 /// approved skills, and no skill is a tool of its own, so the tools a chat sends don't grow with its skills. Inside a
 /// turn the door knows the chat, so a chat reaches its own drafts and never another's.
 /// </summary>
@@ -46,7 +47,7 @@ public class UseSkillTests
     }
 
     /// <summary>
-    /// F97.1 step 13: a skill dropped in by hand is found after a reload, listed in the next chat, and an open chat's
+    /// A skill dropped in by hand is found after a reload, listed in the next chat, and an open chat's
     /// door stays as it was sent.
     /// </summary>
     [Test]
@@ -91,7 +92,7 @@ public class UseSkillTests
     }
 
     /// <summary>
-    /// F97.1 step 14e: a reload is the skills folder's alone, so the model is told it worked on any engine, with no
+    /// A reload is the skills folder's alone, so the model is told it worked on any engine, with no
     /// prompt reloader to set up.
     /// </summary>
     [Test]
@@ -124,6 +125,7 @@ public class UseSkillTests
         {
             var chat = engine.StartConversation();
             chat.Drafted("line-count");
+            engine.DecideSkill(chat, "line-count", SkillDecision.ThisChatOnly);
             return chat;
         });
         string theirs = await Read("line-count", engine => engine.StartConversation());
@@ -150,7 +152,11 @@ public class UseSkillTests
     /// <summary>An engine on this test's skills folder.</summary>
     private AgentEngine Engine(IChatClient model)
     {
-        var options = new AgentOptions { WorkspaceRoot = _skills, SkillsDirectory = _skills };
+        var options = new AgentOptions
+        {
+            WorkspaceRoot = _skills,
+            SkillsDirectory = _skills
+        };
         return AgentEngine.CreateBuilder(SkillLoader.Load(options), model, options)
             .WithSkillsDirectory(_skills)
             .Build();

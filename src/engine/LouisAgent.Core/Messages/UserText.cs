@@ -1,5 +1,6 @@
 using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Messages.Holes.Drafts;
+using LouisAgent.Core.Messages.Holes.Drafts.Decisions;
 using LouisAgent.Core.Messages.Holes.UsageFigures;
 using LouisAgent.Core.Messages.Holes.UsageLines;
 using System.ComponentModel;
@@ -86,6 +87,14 @@ public enum UserText
     [Description("Rejected {Name}: its draft is deleted, and no chat can use it.")]
     [Holes(typeof(DraftRejectedHoles))]
     DraftRejected,
+
+    [Description("Kept {Name} for this chat: it can use it now through UseSkill, and no other chat sees it.")]
+    [Holes(typeof(DraftKeptForThisChatHoles))]
+    DraftKeptForThisChat,
+
+    [Description("{Name} was made in another chat, so only that chat can keep it for itself.")]
+    [Holes(typeof(DraftNotThisChatsHoles))]
+    DraftNotThisChats,
 
     [Description("Drafts waiting for /approve or /reject:")]
     DraftsHeading,

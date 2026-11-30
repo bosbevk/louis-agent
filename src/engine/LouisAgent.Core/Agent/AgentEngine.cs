@@ -1,5 +1,7 @@
 using LouisAgent.Composition.Logging;
 using LouisAgent.SessionStream.Wire.Replies.Approvals;
+using LouisAgent.SessionStream.Wire.Replies.Skills;
+using LouisAgent.SessionStream.Wire.Requests.Skills;
 using LouisAgent.Core.Agent.Commands;
 using LouisAgent.Core.Agent.EngineTools;
 using LouisAgent.Core.Agent.EngineTools.ToolSearch;
@@ -229,6 +231,13 @@ public sealed class AgentEngine
     /// </summary>
     public ApprovalAnswerReceipt AnswerApproval(Conversation conversation, string requestId, bool approved) =>
         conversation.Answers.Record(conversation.Messages, requestId, approved);
+
+    /// <summary>
+    /// The person's decision about a skill the agent made: every chat, only the chat that made it, or none; the typed
+    /// /approve and /reject decide through the same operation.
+    /// </summary>
+    public SkillDecisionReceipt DecideSkill(Conversation conversation, string name, SkillDecision decision) =>
+        _skills.Decisions.Decide(conversation, name, decision);
 
     /// <summary>
     /// The turn the kept answers send, once every request has its answer, streamed as a prompt's is: the approved
