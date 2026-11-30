@@ -1,12 +1,16 @@
-# 14 · Reliability: what F8 taught
+# 14 · Reliability: what F8 and F172 taught
 
-> **Skill:** #14 in the [goal](../GOAL.md)'s map · **Stages:** F8 *Reliability* (2026-11-27) · **Written by** Claude,
-> for Louis to read · **Next:** F180, a second model that takes over when the first keeps failing
+> **Skill:** #14 in the [goal](../GOAL.md)'s map, with #5 (structured outputs) and #18 (testing and shipping) for
+> F172 · **Stages:** F8 *Reliability* (2026-11-27), F172 *What we are building, and what just landed* (2026-11-30) ·
+> **Written by** Claude, for Louis to read · **Next:** F180, a second model that takes over when the first keeps
+> failing
 
-![Reliability: a busy moment retried before any words, an account limit said plainly, both found by a probe first](diagrams/14-reliability.svg)
+![Reliability: a busy moment retried before any words, an account limit said plainly, and a slow source kept behind a cache](diagrams/14-reliability.svg)
 
 What this answers: how the agent rides out a provider's busy moment without ever saying an answer twice, why an
-account limit is treated as the opposite of a busy moment, and what a free probe saved us from building.
+account limit is treated as the opposite of a busy moment, and what a free probe saved us from building. Then, from
+F172, how a page that reads a slow outside source with a small limit stays up when that source says no, and why
+counting the calls changed the design.
 
 ## F8: a busy moment retried, an account limit said plainly (2026-11-27)
 
@@ -42,6 +46,96 @@ when the first keeps failing was left for its own feature, F180, at Louis's pick
 
 Concept: *14 Reliability* in the [goal](../GOAL.md): retry what passes, never what is final, and never after the
 answer has started; and measure what a library already does before building around it.
+
+## F172: a cache in front of a source that says no (2026-11-30)
+
+F172 gave both sites a `/now` page: what we're busy with, what landed in the last three weeks, and where the roadmap
+goes next. Nobody writes it. The project already says all of that every day, in the TODO, the work log, the roadmap
+and the scope of every commit (`feat(f169)`), so the page only had to read them. They live on GitHub, and that is
+where the reliability lesson is: GitHub is slow next to a page, it can fail, and it lets an address without a token
+make only 60 API calls an hour, counted per IP address
+([GitHub's rate limits](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api), read
+that day). A page that asked GitHub for every visitor would be slow for each of them and spent within the hour.
+
+The answer is the Cache-Aside pattern ([Microsoft's description](https://learn.microsoft.com/azure/architecture/patterns/cache-aside)):
+the host asks its cache first, and only when what it holds has run out does it go to the source, then keeps what
+came back. Here that is `NowCache` in `LouisAgent.SiteNow`. It keeps two things apart: the last good report, which
+never runs out, and a wait, which runs out 15 minutes after a round ends. While the wait is on, every visitor gets
+the kept report and GitHub hears nothing. When it runs out, the next visitor still gets the kept report at once,
+and the cache reads GitHub behind them, in the background. That is stale-while-revalidate, the idea HTTP caches
+name in [RFC 5861](https://www.rfc-editor.org/rfc/rfc5861#section-3) (read that day): serve what you have, and
+fetch the new one without making anyone wait for it. Only the very first visitor, with no report in memory at all,
+waits for GitHub, behind a lock, and a second visitor arriving in the same moment waits for that same round rather
+than starting another. One refresh runs at a time, so a crowd after the wait costs one round, not one each.
+
+The part I like best is what a failure does. If GitHub errors, times out, answers JSON we can't read, or sends
+something nobody planned for, the cache logs it, sets the wait anyway and keeps serving the last good report, and
+the report carries the time it was read, so the page says when it was read, a time that has honestly stopped
+moving. It never pretends to be fresh. Only when no report was ever read does the route answer 503, and the page
+then says GitHub couldn't be reached and links the work log and the TODO instead. And when GitHub says the limit is
+spent (a 403 or 429 with `x-ratelimit-remaining` at 0), the wait runs until the moment `x-ratelimit-reset` names,
+if that is later than 15 minutes, because GitHub's own page says not to ask again before it.
+
+The code review found three ways the first version could still spend GitHub's limit, and each is a lesson about
+whose a piece of work is. The round ran on the visitor's cancellation, so a visitor who closed the tab stopped it
+part way, set no wait, and the next visitor started the whole round again; on an open route that was a cheap way to
+burn the limit. Now the round runs on a token the cache owns, and the visitor's only stops their own waiting. The
+cache caught only the failures it expected, so a surprise, such as a commit with no message, skipped the wait and
+let every visitor start a round; now any failure waits. And the wait was counted from when a round started, so a
+round slower than 15 minutes left a wait that had already run out; now it counts from when the round ends. The
+shared lesson: work that many people benefit from belongs to the thing that shares it, not to whichever person
+happened to start it, and a guard against a flood has to hold for the failure you didn't foresee too.
+
+Then the counting. The plan reckoned a refresh at six calls at most, so two hosts refreshing every 15 minutes would
+stay under 60 an hour. Measured against the real repository, listing
+three weeks of commits took about 24 calls a refresh, because the project commits a lot and GitHub hands them over
+a hundred to a page. Four refreshes an hour would be about 96 calls, well past 60 for one host alone. So each host now
+takes an optional read-only token, `NOW_GITHUB_TOKEN`, sent only on the commits calls, which then count against the
+token's own, larger limit; the raw files never carry it. Without a token the page still works, it just meets the limit
+sooner and leans on its kept report more. Whether the raw files count against the 60 at all, GitHub's page doesn't
+say, but their answers do: a raw file comes back with no `x-ratelimit-*` headers, so by its headers it sits outside
+the limit, and with `cache-control: max-age=300`, so GitHub may hand out a copy up to five minutes old. Every round
+also reads at most 50 pages of commits, about twice what three weeks took, so a round stays bounded even if GitHub
+kept sending full pages. The lesson is the one F8 taught from the other side: measure the real thing before
+trusting the plan's arithmetic.
+
+The second skill here is #5, structured outputs, without a model. The TODO, the work log and the roadmap are Markdown
+tables written for people, so each source has a small reader that turns its rows into typed records, the
+`NowReport` the page draws: the open rows, the dated rows of the last 21 days grouped by day, the commit scopes, the
+roadmap's milestones. Each reader is a pure function with today passed in, so its tests read copies of the real files
+taken on one day, with that day as today, and the three-week window falls exactly where it fell. That is the same
+move an agent's tool makes when it reads a page's own data before its words
+([ADR 0067](../adr/0067-a-pages-own-data-before-its-text.md)): read the structure in code, and keep the model, or the
+page, away from the raw text. Text written for people kept pushing back. A headline ran past its colon into notes
+like "the parent" or "all three children done", so the headline reader learned to cut at those too, and to end a long
+one at its last whole clause. And the parts bar counts only the ids a row names, so the open rows that named their
+children in words (F151, F131, F43) were written again with ids.
+
+And #18, testing and shipping: the page is the project's own release notes, made from the records it already keeps,
+in the spirit of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) (for people, newest first, dated) and of
+Derek Sivers's [/now page](https://sive.rs/now2), with what is busy and what shipped kept apart, as
+[Fider](https://www.fider.io/blog/feedback-board-vs-roadmap-vs-changelog) separates a roadmap from a changelog. Two
+things the rule tests caught on the way. A plain library that references the framework's web was taken for a site
+with no page, so a site is now a Blazor WebAssembly app that references the framework. And the two pages, one per
+site, were asking, waiting and drawing in the same lines, so that became one framework control, `LiveNowBoard`, that
+each page hands its own words.
+
+What it cost: no eval measured this feature, since nothing in it calls a model. But the guide and the framework Orbi
+both list the site's pages, and `/now` joined that list, so their recorded evals no longer replayed. Each was run
+live once: Orbi's for about $0.03 and the guide's for about $0.04, all 12 conversations passing in each, and those
+runs are the new recordings. What I couldn't see from here: whether the two Azure apps share one outbound address,
+which would put both hosts' calls on one 60, and the feature's last promise, that a merge shows on the page with
+nobody touching it, which can only be watched on the live sites. The plan said within 15 minutes; with the raw
+files' five minutes and the wait, it is within about twenty, plus a round's own time, and it shows once a visitor
+past the wait has started the refresh and it has ended.
+
+What comes next is not planned: a tool for the guide and Orbi over the same report, so "what are you working on?" is
+answered from the facts rather than the prompt. That is skill 4, tool design, and
+[ADR 0080](../adr/0080-a-tool-when-it-improves-the-prompt.md)'s rule that a tool beats another prompt line.
+
+Concept: *14 Reliability* in the [goal](../GOAL.md): put a slow, limited source behind a cache that serves the last
+good answer with its time, wait as long as the source asks, and count the calls before trusting the budget; with *5*,
+read text written for people into typed records in code, and *18*, a page made from the records the project keeps.
 
 ---
 [Docs index](../README.md) · [Learning](README.md) · [Goal](../GOAL.md)

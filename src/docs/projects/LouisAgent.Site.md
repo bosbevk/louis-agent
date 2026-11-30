@@ -2,7 +2,7 @@
 
 > **Kind:** web app (Blazor WebAssembly), and its host `LouisAgent.SiteApi` · **Path:** `src/site/` · **References:**
 > `LouisAgent.Web`, `LouisAgent.Web.Themes`, `LouisAgent.Web.Places`, the guide (`LouisAgent.Identities.Guide`); the
-> host also the framework's API, core's web, telemetry and Anthropic, the showroom's identities
+> host also the framework's API, core's web, telemetry and Anthropic, `LouisAgent.SiteNow`, the showroom's identities
 > (`LouisAgent.Identities.Showroom`), and the docs, leads and site packs · **Runs:** louis-agent.dev, the review copy
 > on 127.0.0.1:5080, and Rider's run profile on 127.0.0.1:5083
 > **Also shows:** `component`, `sequence`
@@ -39,8 +39,10 @@ showroom's three businesses, the restaurant, the law practice and the guesthouse
 identity and asks for its packs by type, so the three packs the agents share, the docs, the leads and the site, are
 held once. The docs and the leads packs take settings, so the program builds their instances first and adds them.
 
-The program serves three things. It serves the site's pages as HTML. It serves the API the guide's chat runs on,
-behind the key check. And it serves the CV's two routes, which part 18 tells. Nothing else: no accounts, no eval
+The program serves four things. It serves the site's pages as HTML. It serves the API the guide's chat runs on,
+behind the key check. It serves the CV's two routes, which part 18 tells. And it serves the report the *What's new*
+page reads, what we are building, with one line, `SiteNow(...)`, from
+[LouisAgent.SiteNow](LouisAgent.SiteNow.md), which part 10 tells. Nothing else: no accounts, no eval
 studio, and no coding agent with a shell. `SiteAgentsTests` holds both sides of that.
 
 The key check has an open door. `OPEN_IDENTITIES` names the guide and the three businesses, so a visitor talks to any
@@ -156,7 +158,7 @@ The films aren't on the site any more either, which leaves their export tool stu
 ### 8. The landing: selling first, the framework as proof
 
 The site sells first, and the framework is the proof, told on the framework's own site. The menu reads Home, Demos,
-Framework, Theme, Work with us and Contact. Home is there so every page has a plain way back to the landing, since
+Framework, Theme, What's new, Work with us and Contact. Home is there so every page has a plain way back to the landing, since
 the name in the corner doesn't look like a link. Demos opens a short menu: all demos, then each of the three
 businesses. Framework leads to framework.louis-agent.dev. Theme leads to `/framework/theme`, where every button,
 switch and card the site is built from stands working, to press and try, in the look the visitor picked. At the
@@ -312,6 +314,16 @@ The facts are data in `Content/Trust/`, and every one in place names the file of
 opens. So the page can only say what the code does. One `FactBand` draws each part from its list. The footer links
 Trust right after Privacy, and the guide sends someone who asks about security or backups there.
 
+Right after Trust, the footer links *What's new* at `/now`, and the menu has it too, between Theme and Work with us.
+It shows the work going on behind the site as it happens: what we're working on and how far each piece is, what we
+finished in the last three weeks, day by day, and what comes next. Nobody writes it. The page is the framework's
+live now board under the page's heading, and the board asks the site's own host for the report, which the host read
+from the project's TODO, work log and roadmap on GitHub. When the host has no report, the page says so and links the
+work log and the TODO on GitHub. Its words are the site's own, in `Content/Now/`: `NowPageWords` for the page, and
+`NowBoardWords` for the board's headings in the site's plainer words, such as "What we're working on" and "Just
+finished", while the board still shows each piece's id. How the board works is in [LouisAgent.Web](LouisAgent.Web.md),
+and how the report is read and kept in [LouisAgent.SiteNow](LouisAgent.SiteNow.md).
+
 ### 11. The showroom's three businesses
 
 `/demos` shows the showroom's three businesses first, with the guesthouse leading. Their pages are
@@ -451,7 +463,7 @@ title, greeting and placeholder from `GuideWords`, so the bar and the window can
 
 On a screen wide enough, Louis's LinkedIn stands in the screen's bottom-right corner as a small link, the framework's
 `CornerLink`. The address comes from `SiteFacts`, which also tells search engines about it. The footer names the
-site, links LinkedIn, Privacy and Trust, and closes with the slogan.
+site, links LinkedIn, Privacy, Trust and What's new, and closes with the slogan.
 
 *Decided in:* F123, [ADR 0113](../adr/0113-the-guide-is-louis-and-says-it-is-the-ai.md).
 
@@ -538,13 +550,13 @@ The place to look a file up. The site is `src/site/LouisAgent.Site/`, and its ho
 
 | Path | What's in it |
 |---|---|
-| `Pages/` | The site's pages: the home page, contact and Work with us; under `About/`, the CV, the privacy page and the trust page; under `Framework/`, the theme's component guide; under `Agents/`, the showroom's start and, under `Showroom/`, the three businesses' demos, whose recordings are in `wwwroot/recordings/showroom/` |
+| `Pages/` | The site's pages: the home page, contact and Work with us; under `About/`, the CV, the privacy page, the trust page and What's new (`NowPage`); under `Framework/`, the theme's component guide; under `Agents/`, the showroom's start and, under `Showroom/`, the three businesses' demos, whose recordings are in `wwwroot/recordings/showroom/` |
 | `Errors/NotFound.razor` | The page for an address the site has no page for, outside `Pages/` so the page rules don't count it |
 | `Layout/` | `SiteLayout`, the site's frame on the framework's `SiteShell` and the router's default; `ShowroomLayout`, the demos' frame on `ShowroomShell`; `AdminLayout`, the admin's |
 | `Components/` | `Cv/` (the CV's view, its parts and its print), `Guide/` (`ExpertChat`, the framework's `ChatWidget` with the guide as the bar, and the corner's LinkedIn; `WindowGuide`, the same guide in place; `GuideWords`, the words both say), `Landing/` (the hero on its street, the contact strip, who builds it, which the Work with us page shows, and under `Offer/` the landing's other sections: the morning after, the demos, how it works and where it runs), `Showroom/` (`SiteDemos`, a business's demo, each business's mock website in `Websites/`, and the three windows on the start in `Windows/`), `Trust/` (`FactBand`, one part of the trust page), `WorkWithUs/` (`WorkTiles`, one list of the Work with us page as tiles) |
 | `Resumes/` | The CV's records by concern (`Basics/`, `History/`, `Skills/`, `Privacy/`), `ResumeReader`, `ResumeDates`, where a page gets it (`Sources/`) and the editor's draft (`Drafts/`) |
 | `Admin/` | The site's own area of the admin: `ResumeArea`, its link and card, `ResumeEditor` at `/admin/resume`, the page inside it (`ResumeSheet`) and `Forms/OffPageForm`; outside `Pages/`, so the page rules don't count it |
-| `Content/` | `SiteFacts`, the site's facts for search engines; `Cv` and `cv.json`, the CV the site is built with; `Trust/` (`TrustFact`, `TrustFacts`, `DataHandlers`), what the trust page says; `WorkWithUs/` (`WorkWithUsWords`, `WorkTile`, `PaymentShare`, and their parts' enums in `Parts/`), what the Work with us page says; `Landing/` (`LandingWords`, `DrawnStep`, and its parts' enums in `Parts/`), what the landing's lists say |
+| `Content/` | `SiteFacts`, the site's facts for search engines; `Cv` and `cv.json`, the CV the site is built with; `Trust/` (`TrustFact`, `TrustFacts`, `DataHandlers`), what the trust page says; `WorkWithUs/` (`WorkWithUsWords`, `WorkTile`, `PaymentShare`, and their parts' enums in `Parts/`), what the Work with us page says; `Landing/` (`LandingWords`, `DrawnStep`, and its parts' enums in `Parts/`), what the landing's lists say; `Now/` (`NowPageWords`, `NowBoardWords`, and the page's parts' enum in `Parts/`), what What's new says |
 | `LouisAgentDevAreas.cs` | The site's areas: the showroom, the focuses, the guide's chips, the bar opening under the pointer, the admin and the CV's area, its places, and glass, flat and After hours |
 | `Styles/app.scss` | The framework's Sass, the three themes, the paper sheets and the landing's street, `landing/_street.scss` ([ADR 0085](../adr/0085-styles-are-written-in-sass.md)); the build makes `wwwroot/css/app.css` |
 | `wwwroot/` | `index.html` with its link card, the brand, the icons, the showroom's photos and the demos' website pictures, the landing's streets and step drawings in `images/landing/`, the recordings, `sitemap.xml` and `robots.txt`; the CSS is built, and isn't in git |
@@ -575,6 +587,7 @@ file the model comes from `.env.anthropic`. These are the site's own:
 | `HOST_TIME_ZONE`, `HOST_CULTURE` | Africa/Johannesburg and en-ZA in the compose file, so costs show in rand |
 | `DOCS_ROOT` | Where the docs the guide reads are: the repo in the run profile, `/app/docs` in the image |
 | `SITE_PORT` | The review copy's port, 5080 by default |
+| `NOW_GITHUB_TOKEN` | Optional, from `.env.secrets`: a read-only GitHub token the host sends only when it lists the commits for `/now`; without it, GitHub is read as anyone reads it |
 
 ## Extending it
 
@@ -597,6 +610,14 @@ recordings and their identities, and `Layout/*Tests` the frames and the router.
 `Components/Landing/LandingStoryTests` holds the landing's six sections in their order, their words, the guide in the
 lit window and that every picture they name is on disk. `Content/Landing/LandingWordsTests` holds that every part of
 the landing's lists has its words, and `Components/Guide/WindowGuideTests` the guide in place.
+
+`Pages/About/NowPageTests` give the What's new page a sample report through a stand-in host, and hold that it draws
+the report in the site's words with each part of the board at its own address, that a refusal says so and links the
+records, and that on the server it draws its heading and says it is fetching. `Content/Now/NowPageWordsTests` and
+`NowBoardWordsTests` hold that every part has its words, that no words hold a colon or a semicolon or name a person,
+that the headings are the site's own while the board still shows the ids, and that the page's title is its menu name,
+then the site's. `Layout/SiteLayoutTests` hold the menu link and the footer link right after Trust, and
+`Pages/Meta/PageTitlesTests` and `Pages/SitePagesTests` the page's title and heading.
 
 `Components/Guide/GuideKnowsTheSiteTests` holds the guide's voice to every page, and holds this doc to the offer in
 part 9. `Guide/*Tests` hold the guide's identity, skills, focuses and bar. `Styles/StylesheetTests` reads what the

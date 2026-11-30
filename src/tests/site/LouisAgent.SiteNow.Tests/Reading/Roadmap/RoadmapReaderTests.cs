@@ -1,0 +1,52 @@
+using LouisAgent.SiteNow.Reading.Roadmap;
+using LouisAgent.Web.Now;
+
+namespace LouisAgent.SiteNow.Tests.Reading.Roadmap;
+
+/// <summary>
+/// The roadmap's dates table turns into its milestones: each one's number, its name and when it is expected, in the
+/// roadmap's own words. It reads a copy of the real roadmap.
+/// </summary>
+public class RoadmapReaderTests
+{
+    /// <summary>
+    /// The four rows of the dates table are read, in the table's order, and nothing else: not its header, not its
+    /// separator, and no other table of the roadmap.
+    /// </summary>
+    [Test]
+    public void TheDatesTable_IsRead_AndNothingElse()
+    {
+        var milestones = RoadmapReader.Read(RepositoryCopies.Roadmap);
+
+        Assert.That(milestones.Select(milestone => milestone.Number), Is.EqualTo(new[] { 1, 2, 3, 4 }));
+    }
+
+    /// <summary>
+    /// A milestone reads as its name, without its number, and when it is expected, as the table says it.
+    /// </summary>
+    [Test]
+    public void TheFirstMilestone_ReadsAsItsNameAndWhenItIsExpected()
+    {
+        var milestones = RoadmapReader.Read(RepositoryCopies.Roadmap);
+
+        Assert.That(milestones[0], Is.EqualTo(new Milestone(1, "The engine and the API", "Around 2026-12-21")));
+    }
+
+    /// <summary>The last milestone is read whole too, with words that are no date at all.</summary>
+    [Test]
+    public void TheLastMilestone_ReadsAsItsNameAndWhenItIsExpected()
+    {
+        var milestones = RoadmapReader.Read(RepositoryCopies.Roadmap);
+
+        Assert.That(milestones[^1], Is.EqualTo(new Milestone(4, "The hosted platform", "From March 2027")));
+    }
+
+    /// <summary>A roadmap without the dates table has no milestones, rather than an error.</summary>
+    [Test]
+    public void ARoadmapWithoutTheDatesTable_HasNoMilestones()
+    {
+        var milestones = RoadmapReader.Read("# Roadmap\n\n| 1. A table | elsewhere | 2 | Around 2026-12-21 |\n");
+
+        Assert.That(milestones, Is.Empty);
+    }
+}

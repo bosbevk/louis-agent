@@ -1,6 +1,8 @@
 using LouisAgent.Choices;
 using LouisAgent.Web.Docs;
 using LouisAgent.Web.Framework.Content;
+using LouisAgent.Web.Framework.Content.Now;
+using LouisAgent.Web.Framework.Content.Now.Parts;
 using LouisAgent.Web.Framework.Pages;
 using LouisAgent.Web.Text;
 using Microsoft.Extensions.DependencyInjection;
@@ -22,6 +24,8 @@ public class OverviewPageTests
         ctx.Services.AddSingleton(DocsAddress.GitHub("bosbevk/louis-agent", "main"));
         // The site's words: the code listing's copy button reads them.
         ctx.Services.AddSingleton(new ChatText());
+        // A client with no address, as the host draws the page with: the band asks nothing.
+        ctx.Services.AddSingleton(new HttpClient());
         return ctx;
     }
 
@@ -190,6 +194,42 @@ public class OverviewPageTests
             Assert.That(page, Does.Not.Contain("demos/puls"));
             Assert.That(page, Does.Contain("href=\"https://github.com/bosbevk/puls\""));
         });
+    }
+
+    /// <summary>
+    /// The band of what we're building draws the first three busy tiles of the report its host serves, and links to
+    /// the whole of it at <c>/now</c>.
+    /// </summary>
+    [Test]
+    public void TheBuildingBand_DrawsTheFirstBusyTiles_AndLinksToNow()
+    {
+        using var ctx = Context();
+        ctx.Services.AddSingleton(SampleNow.Browser(SampleNow.Serving()));
+
+        var cut = ctx.Render<OverviewPage>();
+
+        cut.WaitForAssertion(() =>
+            Assert.That(cut.FindAll("section#built-in-the-open .now-busy article"), Has.Count.EqualTo(3)));
+        Assert.Multiple(() =>
+        {
+            var band = cut.Find("section#built-in-the-open");
+            Assert.That(band.QuerySelector("h2")!.TextContent.Trim(),
+                Is.EqualTo(NowPageWords.Words[NowPagePart.BandTitle]));
+            Assert.That(band.QuerySelectorAll(".now-shipped"), Is.Empty, "a band shows the busy work only");
+            Assert.That(band.QuerySelectorAll("a[href='/now']"), Has.Length.EqualTo(1));
+        });
+    }
+
+    /// <summary>What we're building follows what is built on the framework, which it carries on from.</summary>
+    [Test]
+    public void TheBuildingBand_FollowsWhatIsBuiltOnIt()
+    {
+        using var ctx = Context();
+
+        var cut = ctx.Render<OverviewPage>();
+
+        var bands = cut.FindAll("section[id]").Select(band => band.Id).ToList();
+        Assert.That(bands.IndexOf("built-in-the-open"), Is.EqualTo(bands.IndexOf("built-on-it") + 1));
     }
 
     /// <summary>A section ends with the docs it was written from, each a file in the repo.</summary>

@@ -1,0 +1,17 @@
+@page "/now"
+
+<PageTitle>@NowPageWords.PageTitle</PageTitle>
+<PageHead Description="@Words[NowPagePart.Description]" />
+
+@* What we are building: the page's heading, then the report its host read from GitHub on the framework's live now
+   board, in the page's words. When the host has no report the board shows the page's links to the records there. *@
+<Band Id="top" Topic="@Words[NowPagePart.Topic]" Title="@Words[NowPagePart.Title]" Summary="@Words[NowPagePart.Summary]">
+    <LiveNowBoard Words="NowPageWords.Reading">
+        <Records>
+            <DocLinks>
+                <DocLink Path="src/docs/work-log.md">@Words[NowPagePart.WorkLog]</DocLink>
+                <DocLink Path="TODO.md">@Words[NowPagePart.Todo]</DocLink>
+            </DocLinks>
+        </Records>
+    </LiveNowBoard>
+</Band>

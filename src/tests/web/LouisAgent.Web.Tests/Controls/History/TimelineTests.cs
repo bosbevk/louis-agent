@@ -48,6 +48,23 @@ public class TimelineTests
         Assert.That(Entry(ctx, null).FindAll(".when em"), Is.Empty);
     }
 
+    /// <summary>An entry with no title, such as a day of what shipped, draws no empty heading.</summary>
+    [Test]
+    public void AnEntryWithNoTitle_HasNoHeading()
+    {
+        using var ctx = new BunitContext();
+
+        var entry = ctx.Render<TimelineEntry>(parameters => parameters
+            .Add(timelineEntry => timelineEntry.When, "22 Nov 2026")
+            .AddChildContent("<ul><li>Shipped it.</li></ul>"));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(entry.FindAll(".timeline-words h3"), Is.Empty);
+            Assert.That(entry.Find(".timeline-words ul li").TextContent, Is.EqualTo("Shipped it."));
+        });
+    }
+
     /// <summary>A ruled timeline lines its entries; one of close rows doesn't.</summary>
     [TestCase(true, "timeline is-ruled")]
     [TestCase(false, "timeline")]

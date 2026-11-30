@@ -138,6 +138,12 @@ glass, and in flat the page's own colour with no shadow.
 A veil, the thin sheet the showroom lays over its stage, is a pane's own glass in the glass theme: see-through,
 with the pane's colour change, no blur and no edge. In flat it is the pane's fill with a hairline and no blur.
 
+A tray is what holds a group of things together, such as the days of what shipped on the now board. In glass only a
+card is glass, so glass draws a tray as a card's glass, in both styles: the card's drawing over its still bend and its
+light, the card's edge, its shadow and what it does to the page behind, with 1rem of room inside. Flat has no depth,
+and After hours draws none either, so both set the tray to nothing, in both styles: no fill, edge, shadow or blur,
+and no room inside. What a tray holds then sits on the page in line with the rest.
+
 Glass in the light turns white and black over and keeps the purple. The page is a wash of the violet, mixed from
 its second step a little over half way into white, so it follows the purple and is deep enough for a white rim to
 stand against. The words are black, and a visitor's mark is black. A pane is its drawing here too, with the page
@@ -387,11 +393,11 @@ values: each of glass's drawing names is its drawing's address, and the file is 
 but its mark's three, which are there too. `FlatFollowsItsDesignTests` holds flat to its design: the mark, no lights
 and no glow, the solid headline, the smaller o, the pane's line that only changes colour under the pointer, the
 presses' hovers, the icon's plate, in the dark every line the firmer grey, your message one solid colour, and the
-working line plain words. `FlatInksTests` measures flat's
+working line plain words, and a tray no card. `FlatInksTests` measures flat's
 three inks against the page, a pane and a dialog, the two firmer inks on the menu too, and a listing's comment against its grey, at 4.5 to 1
 or more, and the theme's purple on the page in every theme and style; the sum is the W3C's, in the web tests'
 shared `Contrast`. `GlassValuesTests` holds glass to its design page in the same way: a pane and a
-button their drawing alone, nothing blurred, the silk behind, and the header's band. `GlassMarkDrawingTests` holds
+button their drawing alone, nothing blurred, the silk behind, the header's band, and a tray a card's glass. `GlassMarkDrawingTests` holds
 the mark's drifting lights inside its blur, so none is cut. `LightAccentsTests` holds the light accents' contrast,
 `WordsOnAnAccentTests` the words on a piece filled with one, and `PicturesWearTheThemesTests` holds the theme
 names a picture on a page wears equal to the ids the themes give themselves, and a picture on a flat page drawing

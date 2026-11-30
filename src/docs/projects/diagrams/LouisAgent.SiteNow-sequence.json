@@ -1,0 +1,46 @@
+{
+  "kind": "sequence",
+  "title": "LouisAgent.SiteNow: a visitor opens /now",
+  "caption": "The page asks its own host, never GitHub. With a report kept, it comes back at once, and once the wait has run out one round refreshes it behind the visitor. Only when no report was ever read does the visitor wait for the round.",
+  "sequence": {
+    "participants": [
+      { "id": "V", "label": "A visitor", "actor": true, "tone": "blue" },
+      { "id": "P", "label": "The /now page\nLiveNowBoard", "icon": "browser", "tone": "violet" },
+      { "id": "H", "label": "NowHandlers", "icon": "server", "tone": "green" },
+      { "id": "C", "label": "NowCache", "icon": "stack", "tone": "green" },
+      { "id": "R", "label": "GitHubRepo", "icon": "code", "tone": "green" },
+      { "id": "G", "label": "GitHub", "icon": "cloud", "tone": "red" }
+    ],
+    "steps": [
+      { "step": "message", "from": "V", "to": "P", "text": "opens /now" },
+      { "step": "message", "from": "P", "to": "H", "text": "GET v1/site/now" },
+      { "step": "message", "from": "H", "to": "C", "text": "ReportAsync" },
+      { "step": "block", "block": "alt", "label": "a report is kept",
+        "steps": [
+          { "step": "reply", "from": "C", "to": "H", "text": "the kept report, at once" }
+        ],
+        "else": [ { "label": "none was ever read",
+          "steps": [
+            { "step": "note", "over": ["C"], "text": "the visitor waits its turn on the round's lock" }
+          ] } ] },
+      { "step": "block", "block": "opt", "label": "the wait has run out",
+        "steps": [
+          { "step": "message", "from": "C", "to": "R", "text": "ReadAsync(the last 21 days), on the cache's own token" },
+          { "step": "message", "from": "R", "to": "G", "text": "TODO.md, work-log.md, ROADMAP.md, raw from main" },
+          { "step": "block", "block": "loop", "label": "while a page holds 100, up to 50 pages",
+            "steps": [
+              { "step": "message", "from": "R", "to": "G", "text": "commits on main since the first day, the token if set" }
+            ] },
+          { "step": "reply", "from": "R", "to": "C", "text": "RepositoryCopy" },
+          { "step": "note", "over": ["C"], "text": "the report kept with the moment the round ended, and the wait counted from it" }
+        ] },
+      { "step": "block", "block": "opt", "label": "the visitor waited for the round",
+        "steps": [
+          { "step": "reply", "from": "C", "to": "H", "text": "the new report, or none" }
+        ] },
+      { "step": "reply", "from": "H", "to": "P", "text": "200 with the report, or 503" },
+      { "step": "reply", "from": "P", "to": "V", "text": "the board and when it was read, or the records' links" }
+    ],
+    "numbered": false
+  }
+}

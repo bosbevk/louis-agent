@@ -1,0 +1,18 @@
+@page "/now"
+
+<PageTitle>@NowPageWords.PageTitle</PageTitle>
+<PageHead Description="@Words[NowPagePart.Description]" />
+
+@* The work going on behind the site: the page's heading, then the report its host read from GitHub on the
+   framework's live now board, in the site's words. When the host has no report the board shows the page's links to
+   the records on GitHub. *@
+<Band Id="top" Topic="@Words[NowPagePart.Topic]" Title="@Words[NowPagePart.Title]" Summary="@Words[NowPagePart.Summary]">
+    <LiveNowBoard Words="NowPageWords.Reading" BoardWords="NowBoardWords.Words">
+        <Records>
+            <ChipLinks Label="@Words[NowPagePart.Records]">
+                <ChipLink Href="@NowPageWords.WorkLogOnGitHub">@Words[NowPagePart.WorkLog]</ChipLink>
+                <ChipLink Href="@NowPageWords.TodoOnGitHub">@Words[NowPagePart.Todo]</ChipLink>
+            </ChipLinks>
+        </Records>
+    </LiveNowBoard>
+</Band>

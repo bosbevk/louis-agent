@@ -133,6 +133,13 @@
     // An inset, set into the page: a panel's colour and the violet line.
     --web-inset-fill: #ebe8ff;
     --web-inset-edge: 1px solid #cfc9ff;
+    // A tray, what holds a group of things together, is no card: only glass draws one, so what it holds sits on the
+    // page in line with the rest.
+    --web-tray-fill: none;
+    --web-tray-edge: none;
+    --web-tray-shadow: none;
+    --web-tray-blur: none;
+    --web-tray-space: 0;
     // A bar: the page's own colour, one violet line towards it.
     --web-bar-fill: #f6f5ff;
     --web-bar-edge: 1px solid #cfc9ff;

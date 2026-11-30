@@ -177,4 +177,22 @@ public class FlatFollowsItsDesignTests
     [TestCase(SiteStyle.Light)]
     public void TheWorkingLine_IsPlainWords(SiteStyle style) =>
         Assert.That(Value(style, "--web-working-light"), Is.EqualTo("var(--bs-secondary-color)"));
+
+    /// <summary>
+    /// A tray, what holds a group of things together, is no card, since flat has no depth: no fill, no edge, no
+    /// shadow, no blur and no room inside it, so what it holds sits on the page in line with the rest.
+    /// </summary>
+    [TestCase(SiteStyle.Dark)]
+    [TestCase(SiteStyle.Light)]
+    public void ATray_IsNoCard(SiteStyle style)
+    {
+        Assert.Multiple(() =>
+        {
+            Assert.That(Value(style, "--web-tray-fill"), Is.EqualTo("none"));
+            Assert.That(Value(style, "--web-tray-edge"), Is.EqualTo("none"));
+            Assert.That(Value(style, "--web-tray-shadow"), Is.EqualTo("none"));
+            Assert.That(Value(style, "--web-tray-blur"), Is.EqualTo("none"));
+            Assert.That(Value(style, "--web-tray-space"), Is.EqualTo("0"));
+        });
+    }
 }

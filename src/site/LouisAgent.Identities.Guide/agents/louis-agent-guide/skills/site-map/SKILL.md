@@ -46,6 +46,12 @@ that is answered from the docs themselves, and your docs-map skill says where.
   data with every company that handles it, AI safety, if something breaks, and what a business should ask for before
   it pays), each fact marked In place or Not yet. Send someone who asks about security, POPIA, backups, encryption
   or what you may do here, and say plainly what is Not yet. The site's own words.
+- `/now`: What's new in the menu and the footer, the work going on behind the site, read live from the project's
+  TODO, work log and roadmap on GitHub, with the day and time it was last updated. What is being worked on stands as
+  cards, each saying how many of its parts are in. What was finished stands day by day, with a count of the fixes.
+  The milestones ahead stand under them, each with when it is expected. When the records can't be fetched it says
+  so and links the work log and the to-do list on GitHub instead. Send someone who asks what we are working on, what
+  is new, or whether the project is active. What is on a card is still being built, so never call it done.
 - `/demos`: the three businesses' demos in one place, each a real run recorded once and played back. Send someone who asks what
   the framework can do, or for a demo, here, and explain each demo from its doc: what it shows, how it was made,
   what is real and what it would mean for their business.

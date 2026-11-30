@@ -183,4 +183,23 @@ public class GlassValuesTests
             Assert.That(Value(style, "--web-pane-shadow"), Does.Contain("inset 14px 16px 18px -14px"));
         });
     }
+
+    /// <summary>
+    /// A tray, what holds a group of things together, is a card's glass: the card's drawing over its still bend, its
+    /// edge, its shadow and what it does to the page behind, with room inside it, since on glass only a card is glass.
+    /// </summary>
+    [TestCase(SiteStyle.Dark)]
+    [TestCase(SiteStyle.Light)]
+    public void ATray_IsACardsGlass(SiteStyle style)
+    {
+        Assert.Multiple(() =>
+        {
+            Assert.That(Value(style, "--web-tray-fill"),
+                Does.StartWith("var(--web-art-pane-rest)").And.Contain("var(--web-pane-light)"));
+            Assert.That(Value(style, "--web-tray-edge"), Is.EqualTo("var(--web-pane-edge)"));
+            Assert.That(Value(style, "--web-tray-shadow"), Is.EqualTo("var(--web-pane-shadow)"));
+            Assert.That(Value(style, "--web-tray-blur"), Is.EqualTo("var(--web-pane-blur)"));
+            Assert.That(Value(style, "--web-tray-space"), Is.Not.EqualTo("0"));
+        });
+    }
 }

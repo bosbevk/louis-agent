@@ -10,7 +10,7 @@
 
 This library is the framework told to a developer, page by page. It walks someone from what the framework is to
 building on it: what it is, how to start, how a turn works, everything it does, how to build your own and run it,
-what it costs, what already runs on it, and how it compares. Each section hands the reader on to the docs it was written from.
+what it costs, what already runs on it, how it compares, and what is being built on it now. Each section hands the reader on to the docs it was written from.
 
 It is a package a site turns on, the way a site turns on the account pages. The framework's own site names it with
 `.Framework()`, and any other site could do the same. So the pages are the framework's, and a site holds only its
@@ -25,7 +25,7 @@ from records in `Content/`, and tests hold those records to the repo, so a page 
 
 ## How it works
 
-The story is a developer reading straight through, from the Overview to the Comparison. Part 1 is how the pages
+The story is a developer reading straight through, from the Overview to the Comparison and the Now page. Part 1 is how the pages
 reach a site, part 2 the order they read in, part 3 how a page is put together, part 4 how what it says is held to
 the repo, and part 5 its pictures.
 
@@ -55,7 +55,7 @@ address under its page.
 
 | Group | Page | Address | What it tells |
 |---|---|---|---|
-| Start | Overview | `/` | What it is, at a glance, with the real program, then each of the five families and every project it ships, the sites, demos and packs built on them, why C#, and that it runs on your own hardware |
+| Start | Overview | `/` | What it is, at a glance, with the real program, then each of the five families and every project it ships, the sites, demos and packs built on them, a taste of what is being built now, why C#, and that it runs on your own hardware |
 | Start | Getting started | `/getting-started` | The coding agent's whole program, what it loads, whose is what, the steps that run it, and the guides that come next |
 | Understand | How it works | `/how-it-works` | One turn through every layer, the web with the backend, every identity and every pack, and the rules every turn keeps |
 | Understand | Features | `/features` | The 39 things it does, in seven areas: the engine, the models, where it runs, the web, its guards, what it measures and the code |
@@ -64,6 +64,7 @@ address under its page.
 | Decide | Cost and evals | `/cost-and-evals` | The ledger and the price table, one request worked through to rand, and the evals' places, each saying what the evals' redesign plans, with its plan linked |
 | Decide | Examples | `/examples` | Puls (built elsewhere, linked to its repository), the coding agent and the guide, by their identities, and what's coming |
 | Decide | Comparison | `/comparison` | louis-agent beside Microsoft Agent Framework and Semantic Kernel |
+| Decide | Now | `/now` | What we are building, read live from the repository on GitHub: the work busy now and how far each piece is, what landed day by day in the last three weeks, and where the roadmap goes next |
 
 `FrameworkContents.All` is that table's first three columns, as the docs' `DocsContents`, so the menu groups the pages
 and the foot of each page leads to the one before and after.
@@ -75,7 +76,7 @@ its `DocLinks`, the docs it was written from. The Overview is the fullest exampl
 the brand's mark, the framework's orb handed to the band's `Mark` slot, over the topic: 64 across on a desktop and
 48 on a phone. No other section of any page has one, and `OverviewPageTests` holds it.
 
-![The Overview: a band at a glance, a band with the real program and its docs, one band for each family, read from FrameworkFamily, and why C#](diagrams/LouisAgent.Web.Framework-components-overview.svg)
+![The Overview: a band at a glance, a band with the real program and its docs, one band for each family, read from FrameworkFamily, the band of what is being built now, and why C#](diagrams/LouisAgent.Web.Framework-components-overview.svg)
 
 Its first band opens with the framework at a glance, a picture. The next shows the call that starts the coding agent,
 in a `CodeListing`, the real lines from its program. Then come the five families, the engine, the hosts, the web, the
@@ -86,6 +87,19 @@ it is named. The five are parts of one section, the whole framework's, so each f
 that section and its heading is an h3 under the section's h2. A screen reader then hears one section with five parts
 under it, and the docs layout draws a family's heading a size smaller than a section's. The first band takes its
 heading as its title, as every other band does, so the page's h1 stands over its summary.
+
+After the band of what is built on the framework comes a band of what is being built now, "Built in the open,
+every day." The page asks its host for the now report as it opens, through the framework web's `NowApi`, and when it
+has one the band draws the report's first three busy tiles in a row, the framework's `NowBoard` in a band. A button,
+"See everything we're building", leads to `/now`. With no report, because GitHub couldn't be read or the page can't
+ask its host, the band keeps its heading and its way to `/now`, and the tiles are left out. The page keeps no copy
+of the report of its own; what it shows is what the host read.
+
+`/now` itself is the framework web's `LiveNowBoard` under the page's heading, given the page's words. With no report
+it says GitHub couldn't be reached and links the work log and the TODO by their paths, as any doc link here is. Its
+words, and the band's, are one dictionary keyed by their parts, `NowPageWords` in `Content/Now/`, and the board says
+the framework's own. How the board and the live board work is in [LouisAgent.Web](LouisAgent.Web.md), and where the
+report comes from in [LouisAgent.SiteNow](LouisAgent.SiteNow.md).
 
 The other pages are built the same way. Features opens on its areas at a glance and gives each area a section of
 its own. Comparison sets three columns side by side in a `ComparisonTable`. Cost and evals opens on a request's path
@@ -141,9 +155,11 @@ src/web/LouisAgent.Web.Framework/
 ├── FrameworkContents.cs    # the pages in reading order, under their groups
 ├── FrameworkLibrary.cs     # the pages' assembly, for the router
 ├── Pages/                  # OverviewPage, GettingStartedPage, HowItWorksPage, FeaturesPage;
-│                           # Build/ (BuildYourOwnPage, RunItPage); Decide/ (CostAndEvalsPage, ExamplesPage, ComparisonPage)
+│                           # Build/ (BuildYourOwnPage, RunItPage);
+│                           # Decide/ (CostAndEvalsPage, ExamplesPage, ComparisonPage, NowPage)
 ├── Content/                # what the pages say: FrameworkFamily, FrameworkProject, BuiltOnIt, GettingStarted,
-│                           # HowItWorks, ProgramListings; Build/, Features/, Cost/, Examples/, Comparison/
+│                           # HowItWorks, ProgramListings; Build/, Features/, Cost/, Examples/, Comparison/;
+│                           # Now/ (NowPageWords, and Parts/NowPagePart, the keys of its words)
 ├── Graphs/                 # the pictures' data: FrameworkAtAGlance, FamilyOverview, OneTurn, WhatItLoads,
 │                           # FeaturesAtAGlance; Decide/ (CostPath, ExamplesAtAGlance)
 └── _Imports.razor
@@ -166,6 +182,14 @@ of picture the engine lacks is added to the diagram engine, never drawn another 
 The tests are in `src/tests/web/LouisAgent.Web.Framework.Tests`, on NUnit with bUnit. Each page's test renders it and
 holds its heading, its sections in order and what it says to the repo, as the table in part 4 shows.
 `FrameworkAreaTests` hold that the area brings the pages and their contents, each entry a page of it.
+
+The now page's tests give it a sample report (`SampleNow`) through a stand-in host. `NowPageTests` hold that the page
+draws the report in its words with each part of the board at its own address, that a refusal says GitHub couldn't be
+reached and links the records, that on the server it draws its heading and says it is reading, and that it is in the
+menu. `NowPageWordsTests` hold that every part has its words, that none holds a colon or a semicolon, that the read
+line says the moment in the visitor's zone, and that the page's title is its menu name, then the site's.
+`OverviewPageTests` hold that the band draws the first busy tiles and links to `/now`, and that it follows the band of
+what is built on the framework.
 
 ## Limits
 

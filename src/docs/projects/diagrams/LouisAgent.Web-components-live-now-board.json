@@ -1,0 +1,49 @@
+{
+  "kind": "nested",
+  "title": "The live now board: what it is made of",
+  "caption": "One thing held: the report the host gave. The live board hands it down to the board, which lays it out with the framework's tiles, timeline, tags and steps; the page gives the words and the links to the records.",
+  "nested": {
+    "subtitle": "LouisAgent.Web, Controls / Now / LiveNowBoard",
+    "root": {
+      "id": "live", "name": "LiveNowBoard", "kind": "general part", "tone": "green",
+      "in": [ "Words", "BoardWords", "Records" ],
+      "state": {
+        "says": "the report, once the host answered",
+        "down": [ "board.Report" ]
+      },
+      "holds": [
+        { "id": "line", "name": "NoteLine", "kind": "general part", "tone": "green",
+          "note": "when it was read, that it waits, or that there is none", "in": [ "Text" ] },
+        { "id": "board", "name": "NowBoard", "kind": "general part", "tone": "green",
+          "note": "three parts, each at its own address on a page",
+          "in": [ "Report", "Words", "PartsHaveAddresses" ],
+          "holds": [
+            { "id": "tiles", "name": "TileRow", "kind": "general part", "tone": "green", "aside": "busy",
+              "holds": [
+                { "id": "tile", "name": "Tile", "kind": "general part", "tone": "green",
+                  "note": "a badge, the headline, the id and the day, the parts bar",
+                  "in": [ "Title", "StatusText", "Parts" ] }
+              ] },
+            { "id": "timeline", "name": "Timeline", "kind": "general part", "tone": "green", "aside": "shipped, in the tray",
+              "holds": [
+                { "id": "entry", "name": "TimelineEntry", "kind": "general part", "tone": "green",
+                  "note": "a day, no title: its headlines and its chips", "in": [ "When" ] }
+              ] },
+            { "id": "steps", "name": "Steps", "kind": "general part", "tone": "green", "aside": "ahead",
+              "note": "the milestones, in the roadmap's order", "in": [ "Items" ] }
+          ] },
+        { "id": "records", "name": "Records", "kind": "slot", "tone": "green",
+          "note": "the page's links to the records, when there is no report", "ghost": true }
+      ]
+    },
+    "around": [
+      { "id": "page", "name": "NowPage", "side": "before", "kind": "page", "tone": "blue",
+        "heading": "The site's page", "gives": [ "Words", "BoardWords", "Records" ] },
+      { "id": "words", "name": "NowWords", "side": "before", "to": "board", "tone": "teal",
+        "heading": "What it reads", "note": "the framework's words, when the site gives none", "reads": true },
+      { "id": "api", "name": "NowApi", "side": "after", "tone": "violet",
+        "heading": "Asks the host", "code": "GET v1/site/now",
+        "note": "once, as the board opens", "calls": "ReadAsync", "back": "NowReport?" }
+    ]
+  }
+}

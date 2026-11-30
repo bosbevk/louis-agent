@@ -2,7 +2,7 @@
 @use "talk" as *;
 
 /* The surface tool's panes (F151.4): what holds other things. A card or a panel, what is set into the page, a
-   field, a bar, and what floats over the page, each with its states. */
+   field, a bar, what floats over the page and what holds a group of things, each with its states. */
 
 /* A card or a panel: its fill and its drawing, its edge and corner, the shadow it throws and the blur behind it. A
    piece that has its own corner or look today passes it, and the theme's names stand in for the rest. It sets its
@@ -163,6 +163,19 @@
     -webkit-backdrop-filter: var(--web-veil-blur);
     backdrop-filter: var(--web-veil-blur);
     @include drawn(pane-rest, var(--web-veil-fill));
+}
+
+/* What holds a group of things together, such as the days on a list of what shipped: the theme's tray, a card where
+   the theme has depth and nothing where it has none, with the room inside it the theme gives, so what it holds sits
+   in line with the page when no card is drawn. It sets no words of its own, since what it holds is the page's. */
+@mixin tray($radius: var(--web-pane-radius)) {
+    border: var(--web-tray-edge);
+    border-radius: $radius;
+    box-shadow: var(--web-tray-shadow);
+    -webkit-backdrop-filter: var(--web-tray-blur);
+    backdrop-filter: var(--web-tray-blur);
+    background: var(--web-tray-fill);
+    padding: var(--web-tray-space);
 }
 
 /* A flat part inside a piece, such as a window's title or one of its panes: one of the theme's colours, no edge and

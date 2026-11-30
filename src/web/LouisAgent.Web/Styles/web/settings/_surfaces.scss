@@ -33,6 +33,10 @@
    rail's today.
    An inset is a piece set into the page, such as the chat's card and a field (F151.4): its fill and its edge, the
    page's colour and the hairline today.
+   A tray is what holds a group of things together, such as the days on a list of what shipped: a card in a theme
+   with depth and nothing in one without, so what it holds then sits on the page in line with the rest. Its fill is
+   its whole ground, a drawing and what lies under it, then its edge, the shadow it throws, its blur and the room
+   inside it. Today it is nothing, as such a group has always sat on the page.
    A bar is the header and the footer: its fill, its edge and its blur, as the site's header has them today.
    A dock is the agent's bar at the page's foot (F151.6): its fill, its edge and its blur, a bar's today. What is
    sunk into it is where the words go: its fill, the shadow that sinks it and the one it has while it is typed in,
@@ -131,6 +135,12 @@
 
     --web-inset-fill: var(--bs-body-bg);
     --web-inset-edge: 1px solid var(--bs-border-color);
+
+    --web-tray-fill: none;
+    --web-tray-edge: none;
+    --web-tray-shadow: none;
+    --web-tray-blur: none;
+    --web-tray-space: 0;
 
     --web-bar-fill: rgba(var(--bs-body-bg-rgb), .86);
     --web-bar-edge: 1px solid var(--bs-border-color);

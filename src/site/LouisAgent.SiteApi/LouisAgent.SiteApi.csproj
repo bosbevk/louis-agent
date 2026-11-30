@@ -28,6 +28,8 @@
         <ProjectReference Include="..\..\..\packs\tools\LouisAgent.Packs.Leads\LouisAgent.Packs.Leads.csproj" />
         <!-- The web app this program serves. Its files reach this project's output through this reference. -->
         <ProjectReference Include="..\LouisAgent.Site\LouisAgent.Site.csproj" />
+        <!-- The /now report, read from the repository on GitHub, and its route. -->
+        <ProjectReference Include="..\LouisAgent.SiteNow\LouisAgent.SiteNow.csproj" />
     </ItemGroup>
 
     <ItemGroup>

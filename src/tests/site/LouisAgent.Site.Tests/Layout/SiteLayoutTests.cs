@@ -1,5 +1,7 @@
 using LouisAgent.Site.Components.Landing;
 using LouisAgent.Site.Content;
+using LouisAgent.Site.Content.Now;
+using LouisAgent.Site.Content.Now.Parts;
 using LouisAgent.Web.Storage;
 using LouisAgent.Web.Text;
 using LouisAgent.Web.Usage;
@@ -92,6 +94,7 @@ public class SiteLayoutTests
     [TestCase("/work-with-us")]
     [TestCase("/")]
     [TestCase("/framework/theme")]
+    [TestCase("/now")]
     public void TheMenu_LeadsToThePage(string address)
     {
         using var ctx = Context();
@@ -102,12 +105,11 @@ public class SiteLayoutTests
     }
 
     /// <summary>
-    /// The menu leads with what the site sells (F128.1, Louis's pick 5A): Demos, Theme and Contact; no Pricing (Louis:
-    /// "remove pricing"), no What we build (FX171, Louis: "remove this page and everything of it"), and no framework
-    /// group, since the framework's pages left for their own site (F164.1); a link of its own leads there instead,
-    /// between Demos and Theme (F164.3, Louis's pick B of three). Home comes first (Louis, 2026-11-18, on the privacy
-    /// page: "there is no clear way from here back to main layout"), since the name alone isn't seen as a way home.
-    /// Work with us stands before Contact (F177, Louis's pick of three), the page before the step it ends on.
+    /// The menu leads with what the site sells: Demos, Theme and Contact, with no Pricing, no What we build, and no
+    /// framework group, since the framework's pages have a site of their own; a link of its own leads there instead,
+    /// between Demos and Theme. Home comes first, since the name alone isn't seen as a way home. Work with us stands
+    /// before Contact, the page before the step it ends on. What's new, the work going on behind the site, closes
+    /// what a visitor looks at, before what they do.
     /// </summary>
     [Test]
     public void TheMenu_LeadsWithWhatWeSell()
@@ -118,7 +120,10 @@ public class SiteLayoutTests
 
         var items = cut.Find(".site-nav").Children
             .Select(item => (item.QuerySelector(".site-drop-label") ?? item).TextContent.Trim());
-        Assert.That(items, Is.EqualTo(new[] { "Home", "Demos", "Framework", "Theme", "Work with us", "Contact" }));
+        Assert.That(items, Is.EqualTo(new[]
+        {
+            "Home", "Demos", "Framework", "Theme", "What's new", "Work with us", "Contact"
+        }));
     }
 
     /// <summary>
@@ -150,7 +155,10 @@ public class SiteLayoutTests
 
         var shown = cut.Find(".site-nav").Children.Where(item => !item.HasAttribute("hidden"))
             .Select(item => (item.QuerySelector(".site-drop-label") ?? item).TextContent.Trim());
-        Assert.That(shown, Is.EqualTo(new[] { "Home", "Demos", "Framework", "Theme", "Work with us", "Contact" }));
+        Assert.That(shown, Is.EqualTo(new[]
+        {
+            "Home", "Demos", "Framework", "Theme", "What's new", "Work with us", "Contact"
+        }));
     }
 
     /// <summary>No page of the site answers at /what-we-build any more (FX171).</summary>
@@ -225,6 +233,27 @@ public class SiteLayoutTests
         var links = cut.FindAll(".site-footer a.footer-link").Select(found => found.GetAttribute("href")).ToList();
         Assert.That(links, Does.Contain("/trust"));
         Assert.That(links.IndexOf("/trust"), Is.EqualTo(links.IndexOf("/privacy") + 1), "right after Privacy");
+    }
+
+    /// <summary>
+    /// Every page's footer leads to the work going on behind the site, right after Trust, by the page's own name.
+    /// </summary>
+    [Test]
+    public void TheFooter_LeadsToTheNowPage_BesideTrust()
+    {
+        using var ctx = Context();
+
+        var cut = ctx.Render<SiteLayout>();
+
+        var links = cut.FindAll(".site-footer a.footer-link").ToList();
+        var hrefs = links.Select(found => found.GetAttribute("href")).ToList();
+        Assert.Multiple(() =>
+        {
+            Assert.That(hrefs, Does.Contain("/now"));
+            Assert.That(hrefs.IndexOf("/now"), Is.EqualTo(hrefs.IndexOf("/trust") + 1), "right after Trust");
+            Assert.That(links.Single(found => found.GetAttribute("href") == "/now").TextContent.Trim(),
+                Is.EqualTo(NowPageWords.Words[NowPagePart.Name]));
+        });
     }
 
     /// <summary>The footer carries the same slogan as the header, so the site says one thing.</summary>

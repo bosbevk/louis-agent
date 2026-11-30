@@ -1,0 +1,18 @@
+@* The body of a /now page (ADR 0125): the report its site's host read, on the now board, with when it was read, each
+   of the board's parts at its own address. While it waits it says so, and when the host has no report it says so in
+   the page's words and shows the page's links to the records, so a report is never made up. *@
+@using LouisAgent.Web.Controls.Now.Parts
+@if (_report is not null)
+{
+    <NoteLine Text="@ReadLine" />
+    <NowBoard Report="_report" Words="BoardWords" PartsHaveAddresses="true" />
+}
+else if (Unreachable)
+{
+    <NoteLine Text="@Words[LiveNowPart.Unreachable]" />
+    @Records
+}
+else
+{
+    <NoteLine Text="@Words[LiveNowPart.Waiting]" />
+}
