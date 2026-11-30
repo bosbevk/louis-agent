@@ -190,10 +190,15 @@ In the middle stands the brand, "Meet Orbi.": the violet ball at the foot of the
 owner's agent gets a name and a look of its own. The mark stands large with the name on black, white, violet and
 glass, and the looks beside it lead to the theme's page. None of its panels can be picked to ask the guide about.
 
-Then come the demos, three photographs fanned out, each in a glass window with its business's made-up address in the
-bar. The one a visitor picks, or the guide shows, comes to the front. Custom agents come next. A product window plays
-the guesthouse, the restaurant and the law practice in turn. Each is its own page, with its agent answering a visitor
-from its recorded talk, drawing the request and sending it on a yes.
+Then come the demos, "Three businesses. Watch their agents work.", with the line "The businesses are made up. The
+agents are real. Watch a recorded run, then try one yourself." Three photographs are fanned out on the framework's
+`ShotFan`, the law practice, the guesthouse and the restaurant, each in a glass window with its business's made-up
+address in the bar. Each photograph is that business's own website as its demo page draws it, its header, its hero
+and its facts, so a visitor sees the kind of site they would get before they open the demo. The one a visitor
+picks, or the guide shows, comes to the front, and pressing it opens the demo's page, where its agent answers a
+visitor from its recorded talk, draws the request and sends it on a yes. The three are `LandingWords.Demos`, a
+dictionary keyed by `LandingDemo` (ADR 0132), each the framework's `Shot`, so the section's markup only configures
+the band and the fan.
 
 Then comes who builds it, the one place on the landing that names Louis. It's the framework's profile hero in a band,
 with his photo, "Built by Louis Marais in Malmesbury.", a line on what he does for the owner, and a button to his CV.
@@ -302,6 +307,14 @@ under its licence, chosen with no recognisable person or brand in them. The thre
 where they came from. Two of them are cut from the bottom of the original, which takes a real business's sign and a
 flag out of the stoep, and a painting of people out of the study. Where the other photos came from isn't recorded in
 the repo.
+
+Three of the files are not photos from Pexels but pictures of the demos' own websites, which the landing's demos
+show: `koringland-site.webp`, `seemeeu-site.webp` and `wheatfield-site.webp`. Each is the mock website's header,
+hero and facts, without its agent's column, taken from its demo page in a browser window of 1440 by 1100 at twice the
+pixels, and saved as WebP at 1200 by 760. That shape, 1.58 wide to 1 tall, sits between the fan's window on a
+wide screen (1.70) and on a phone (1.46), and the fan fills its window with the middle of the picture, so the
+business's name in its header shows at both sizes. A change to a demo's website shows on the
+landing only once its picture is taken again.
 
 | Photo | What it shows | Its page on Pexels |
 |---|---|---|

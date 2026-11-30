@@ -1,5 +1,6 @@
 using LouisAgent.Composition.Words;
 using LouisAgent.Site.Content.Landing.Parts;
+using LouisAgent.Web.Controls.Showcase;
 using LouisAgent.Web.Controls.Site.Product.Page;
 
 namespace LouisAgent.Site.Content.Landing;
@@ -7,7 +8,8 @@ namespace LouisAgent.Site.Content.Landing;
 /// <summary>
 /// What the landing's lists say (F185.3). The morning's request is the one the guesthouse demo sends once its guest
 /// says yes: Marike Botha, who asked about a sea-view room for a weekend with her dog and booked the garden room, the
-/// one room that takes dogs.
+/// one room that takes dogs. The demos are the showroom's three businesses, each shown by a picture of its own
+/// website.
 /// </summary>
 /// <remarks>
 /// The landing's lists as data, so its sections only configure the framework's panels and facts (ADR 0125). Each
@@ -27,5 +29,18 @@ public static class LandingWords
             MorningFact.WhatFor => new("What for", "The garden room, Friday and Saturday night, for two and a dog"),
             MorningFact.HowToReach => new("How to reach them", "marike@example.com"),
             _ => throw new ArgumentOutOfRangeException(nameof(fact))
+        });
+
+    /// <summary>The showroom's three businesses, each a way into its demo.</summary>
+    public static readonly PartWords<LandingDemo, Shot> Demos =
+        PartWords<LandingDemo, Shot>.Of(demo => demo switch
+        {
+            LandingDemo.LawPractice => new("A law practice", "It knows what it may not answer, and says so.",
+                "images/showroom/koringland-site.webp", "/law-practice-demo", "koringland.example"),
+            LandingDemo.Guesthouse => new("A guesthouse", "It opens the room that fits, not just the one asked for.",
+                "images/showroom/seemeeu-site.webp", "/guesthouse-demo", "seemeeu.example"),
+            LandingDemo.Restaurant => new("A restaurant", "It still answers at ten at night.",
+                "images/showroom/wheatfield-site.webp", "/restaurant-demo", "wheatfieldkitchen.example"),
+            _ => throw new ArgumentOutOfRangeException(nameof(demo))
         });
 }

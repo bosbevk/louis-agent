@@ -18,6 +18,12 @@ public class LandingStoryTests
     /// <summary>The street by day, where the site keeps it.</summary>
     private const string MorningPicture = "src/site/LouisAgent.Site/wwwroot/images/landing/street-morning.svg";
 
+    /// <summary>Where the site's pictures are served from, so a picture's address finds its file.</summary>
+    private const string SiteRoot = "src/site/LouisAgent.Site/wwwroot";
+
+    /// <summary>The most a demo's photograph may weigh, in bytes, so the landing stays light.</summary>
+    private const long LargestPhotograph = 150 * 1024;
+
     /// <summary>
     /// The hero is the street after closing time (F185.3, Louis's pick 2, "The window is its own piece"): the hero
     /// stands on the street as its ground, named by the site's class, and the guesthouse's lit window stands beside
@@ -157,6 +163,53 @@ public class LandingStoryTests
 
         Assert.That(band.QuerySelectorAll(".shot-fan a").Select(shot => shot.GetAttribute("href")),
             Is.EqualTo(new[] { "/law-practice-demo", "/guesthouse-demo", "/restaurant-demo" }));
+    }
+
+    /// <summary>
+    /// Watch one work (F185.3, Louis's pick 5, the demos keep today's words): its heading and line stay as they
+    /// were, and each demo in the fan is a photograph of its business's own website, from the landing's words.
+    /// </summary>
+    [Test]
+    public void TheDemosBand_KeepsItsWords_AndShowsEachDemosWebsite()
+    {
+        using var ctx = SitePageContext.Create();
+
+        var band = ctx.Render<HomePage>().Find("section#demos");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(band.QuerySelector("h2")!.TextContent,
+                Is.EqualTo("Three businesses. Watch their agents work."));
+            Assert.That(band.QuerySelector("p.summary")!.TextContent, Is.EqualTo(
+                "The businesses are made up. The agents are real. Watch a recorded run, then try one yourself."));
+            Assert.That(band.QuerySelectorAll(".shot-fan img").Select(photo => photo.GetAttribute("src")),
+                Is.EqualTo(new[]
+                {
+                    "images/showroom/koringland-site.webp", "images/showroom/seemeeu-site.webp",
+                    "images/showroom/wheatfield-site.webp"
+                }));
+        });
+    }
+
+    /// <summary>
+    /// Each demo's photograph is a file the site ships, small enough for the landing, so the fan never draws a
+    /// broken image or a heavy one.
+    /// </summary>
+    [Test]
+    public void EachDemosPhotograph_IsOnDisk_AndSmall()
+    {
+        var files = LandingWords.Demos.InOrder
+            .Select(shot => new FileInfo(Path.Combine(TestPaths.RepoRoot, SiteRoot, shot.Image)))
+            .ToList();
+
+        Assert.Multiple(() =>
+        {
+            foreach (var file in files)
+            {
+                Assert.That(file.Exists, Is.True, file.Name);
+                Assert.That(file.Exists ? file.Length : 0, Is.LessThan(LargestPhotograph), file.Name);
+            }
+        });
     }
 
     /// <summary>
