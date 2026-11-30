@@ -12,7 +12,7 @@
 
 | Kind | Done | Open in the TODO |
 |---|---|---|
-| Features (`F`) | 187 | 78 |
+| Features (`F`) | 188 | 78 |
 | Fixes (`FX`) | 280 | 4 |
 | Cleanups (`CL`) | 52 | 27 |
 
@@ -30,7 +30,7 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | F184 | Budgets across copies of a site: one running total every copy reads | Later, before a site scales out |
 | F6 | Cost estimates before a run | Later, after F7 |
 | F11 | The usage tab and the ledger checked against the bill | Later, after F7 |
-| F41 | Drafts and approvals: each tool's effect, approval per effect in the chat, typed drafts; three children, plan first | Now, after F140 |
+| F41 | Drafts and approvals: each tool's effect, approval per effect in the chat, typed drafts; three children | Now, F41.1 done; F41.2 next |
 | F42 | Safety and audit | Now, after F41 |
 | F157 | The Google integration suite: connect Google per tenant, read a sheet, a booking request, an Integrations section; four children | Next, after F171 |
 | F172 | What we are building, and what just landed: a `/now` page on both sites, read live from GitHub's TODO, work log and commit scopes; ten steps | Now |
@@ -132,10 +132,11 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | CL75 | Record the turn film again, with the budgets' layer | Cleanups |
 | CL76 | Split `FrameworkFeatures` by area before 200 lines | Cleanups |
 
-## Features (187 done)
+## Features (188 done)
 
 | Id | When | What |
 |---|---|---|
+| F41.1 | 2026-11-30 | Each tool declares its effect: MCP's four hints in a `[ToolEffect]` on every tool's method, 104 tools each classified from its code, read once onto the tool's function, published by the MCP server as its annotations, none declared reading as destructive and open-world, held by a rule for every pack and a test in core |
 | F140 | 2026-11-30 | A host names its parts with one builder, closed: its three children built, every host's program one `AddLouisAgent(agent => …)` call, the web host's parts run in their stages by `UseLouisAgent()`, and an agent one package a host adds with one line |
 | F140.3 | 2026-11-30 | An agent is one package a host adds with one line: `AddGuide()`, the showroom's three and `AddFrameworkOrbi()` in packages of their own, packs asked for by type and the host's instances for the ones with settings, a sample agent installed from outside the repository, and the guide *Ship an agent as a package* |
 | F185 | 2026-11-30 | After hours, a new landing page and a look of its own, closed: its five children built (F185.1 the theme, F185.2 the guide in place, F185.3 the landing, F185.4 the look by the clock, F185.5 the card, the brand and the close); louis-agent.dev opens on a small-town street after closing time with the guide answering in its one lit window, at night or at dusk by the visitor's clock, with glass and flat still on the switch |

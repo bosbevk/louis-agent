@@ -4,7 +4,7 @@
 
 > **Plan, waiting for Louis's approval.** A parent with three children, each its own plan, branch, pull request,
 > done-when and write-up. This page holds what every child keeps, Louis's picks, and the children. Each child's plan
-> is written when it starts; [F41.1's](F41.1-each-tool-declares-its-effect.md) is written beside this one.
+> is written when it starts. F41.1 is done, and its row in the [work log](../work-log.md) is its record.
 
 ## Context
 
@@ -72,7 +72,7 @@ reads, to git's 38, which read, change and push.
 
 | Child | What | Done when |
 |---|---|---|
-| [F41.1](F41.1-each-tool-declares-its-effect.md) | Each tool declares its effect | Every tool of every pack and of core declares its effect; a tool without one reads as destructive and open-world; the function carries it, and the MCP server publishes it as annotations |
+| F41.1, done | Each tool declares its effect | Every tool of every pack and of core declares its effect; a tool without one reads as destructive and open-world; the function carries it, and the MCP server publishes it as annotations |
 | F41.2 | Approval per effect, in the chat | Its plan opens with the proof of Microsoft.Extensions.AI's approval types in isolation, the seven behaviours above, and stops there if they don't hold; then the host's policy, the stop before the tool, the chat's approve card, and the answer bound to the call |
 | F41.3 | Typed drafts, checked in code | An agent's proposal outside the workspace is a typed draft code checks, listing every problem at once; which real draft comes first is its plan's first finding |
 

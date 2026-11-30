@@ -72,6 +72,7 @@ Tools are the public methods of a class: each method becomes one tool, named aft
 ```csharp
 using System.ComponentModel;
 using LouisAgent.Composition.Messages;
+using LouisAgent.Composition.Tools;
 using LouisAgent.Packs.Units.Messages;
 using LouisAgent.Packs.Units.Messages.Holes;
 
@@ -81,6 +82,7 @@ namespace LouisAgent.Packs.Units.Tools;
 public sealed class UnitTools
 {
     [Description("Converts a value from one unit to another of the same kind (length, mass, volume): 'km' to 'mi'.")]
+    [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string ConvertUnits(
         [Description("The value to convert")] double value,
         [Description("The unit it is in: km, mi, kg, lb, l, cup")] string from,
@@ -116,6 +118,29 @@ What a pack's tools must do, and why:
 | Use a tool name that is unique across every toolset, at most 64 letters, digits, `_` or `-` | The catalogue stops start-up on a clash; providers reject longer names |
 
 A big toolset is several classes, one concern each (the 200-line limit, [ADR 0034](../adr/0034-code-a-person-can-maintain.md)).
+
+### Say what each tool does to the world
+
+Every tool carries a `[ToolEffect]` on its method, as `ConvertUnits` does above. It answers MCP's four questions
+about a tool. `ReadOnly`: does the tool leave the state it looks at unchanged? `Destructive`: can it delete,
+overwrite or otherwise cause a harmful change? `Idempotent`: does calling it twice with the same arguments leave the
+same state as calling it once? `OpenWorld`: can it reach or affect anything outside its own machine, such as a web
+page, a remote, a package feed or another agent's server? Each property's default is MCP's: not read-only,
+destructive, not idempotent and open-world. A read is never destructive, whatever it says.
+
+Answer from what the code really does, side effects included, and when in doubt take the riskier answer. A tool that
+starts a process counts as destructive and open-world, whatever command it means to run, because a process can do
+more than its description says. So the shell's tools and the .NET builds are declared that way, while a converter
+that works out a sum, like `ConvertUnits`, is read-only and closed-world. Say why in the pack's design doc, one
+paragraph a pack, so the next reader can check each answer.
+
+The engine reads the attribute once, when it makes the tool's function, and puts a `ToolEffect` on the function. The
+MCP server publishes it as the tool's four annotations, and an approval policy reads the same thing; neither looks at
+the attribute itself. A tool with no `[ToolEffect]` reads as MCP's defaults, destructive and open-world, so a
+forgotten declaration gets more care, never less. `EveryToolDeclaresItsEffectTests` fails on such a tool all the same.
+
+`ParallelSafe`, on the toolset in step 4, answers a different question: whether a round's calls may run at once. It
+says nothing about what a tool does to the world, and no code reads one from the other.
 
 ## 3. Write the guide
 
@@ -189,7 +214,7 @@ What each part of a `PackToolset` is for:
 | `MissingSettings` | The settings this instance lacks, by name; empty when the toolset can load. The recipes pack returns `RECIPE_SOURCES` until a site is named, and `BROWSER_URL` until there is a browser |
 | `ToolTypes` | The tool classes, so the catalogue knows the tool names without building anything |
 | `CreateTools` | Builds one object per tool class for an engine. The `IPackContext` it receives holds what the engine shares: `WorkspaceRoot`, `Browser`, `WebSearch`, `Renderer`, `CurrencyRates`, and `NewFetcher()` for a fetcher with the guards around it |
-| `ParallelSafe` | True when the calls only read and don't depend on each other's order, so a round's calls run at once |
+| `ParallelSafe` | True when the calls only read and don't depend on each other's order, so a round's calls run at once. It says nothing of a tool's effect, which is its `[ToolEffect]` |
 
 A pack of general tools also says `ComesBeforeTheEngine => true`: a session's tools keep their order, general ones, then the engine's, then a product's, because the order is part of the prefix the model's cache keys on.
 
@@ -344,9 +369,11 @@ Last is a golden of the pack's texts, so a changed word the model reads is a cha
 (`Messages/CalculatorToolMessageSnapshotTests.cs` and its JSON). Regenerate it with `LOUIS_UPDATE_GOLDEN=1`, and
 review the diff.
 
-Two checks come for free once the pack is in `EveryPack`: `PackConvertibilityTests`
-(`packs/tests/LouisAgent.Packs.Rules.Tests`) checks the shapes in step 2 against the MCP SDK, and
-`EveryPromptHasAHeaderTests` there checks that its guide opens with its header. `ArchitectureTests` checks its
+Three checks come for free once the pack is in `EveryPack`, all in `packs/tests/LouisAgent.Packs.Rules.Tests`.
+`PackConvertibilityTests` checks the shapes in step 2 against the MCP SDK, `EveryToolDeclaresItsEffectTests` fails
+on a tool with no `[ToolEffect]`, and `EveryPromptHasAHeaderTests` checks that its guide opens with its header. A
+test in the pack's own tests that holds the effects that matter most is worth writing too, as git's holds `Push`
+open-world and destructive (`GitEffectsTests`). `ArchitectureTests` checks its
 references. Run them with the rest:
 
 ```bash
@@ -387,6 +414,8 @@ eval is one file of conversations beside the identity it proves: facts told in c
 - [ ] References `LouisAgent.Composition`; no other pack, no identity, nothing under `src/evals/`, and not our engine
   or a provider: a tool that needs a model takes `IChatClient`.
 - [ ] Tools take plain data and return text; a failure is text with its reason; a waiting tool takes a `CancellationToken`.
+- [ ] Every tool declares its `[ToolEffect]` from what its code does, a process as destructive and open-world, and
+  the pack's design doc says why.
 - [ ] Session input (the user's place) also arrives as a parameter.
 - [ ] Outside data is framed as data; output is bounded.
 - [ ] Every text is a message enum member, with a golden of the model-facing ones.
