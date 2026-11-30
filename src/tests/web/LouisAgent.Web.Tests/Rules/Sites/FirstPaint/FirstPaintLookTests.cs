@@ -1,10 +1,10 @@
 using LouisAgent.Choices;
 using LouisAgent.Web.Components.Areas.Themes;
 
-namespace LouisAgent.Web.Tests.Rules.Sites;
+namespace LouisAgent.Web.Tests.Rules.Sites.FirstPaint;
 
 /// <summary>
-/// F151.1: before the first paint, the script every site lists in its head applies the look the visitor picked, so a
+/// Before the first paint, the script every site lists in its head applies the look the visitor picked, so a
 /// returning visitor never sees the default flash by. Read from the script, with the words it must use taken from
 /// <see cref="SiteLook"/> and <see cref="SiteStyle"/>, so the browser side and the C# side cannot disagree.
 /// </summary>
