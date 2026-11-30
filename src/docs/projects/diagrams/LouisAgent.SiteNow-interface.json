@@ -13,7 +13,7 @@
       { "id": "cache", "name": "NowCache", "kind": "class",
         "members": [ "TimeSpan KeptFor = 15 minutes", "Task<NowReport?> ReportAsync(ct)" ] },
       { "id": "repo", "name": "GitHubRepo", "kind": "class",
-        "members": [ "Task<RepositoryCopy> ReadAsync(RecentDays, ct)" ] },
+        "members": [ "int MostCommitPages = 50", "NowOptions Options { init }", "Task<RepositoryCopy> ReadAsync(RecentDays, ct)" ] },
       { "id": "limit", "name": "RateLimit", "kind": "record",
         "members": [ "DateTimeOffset ResetAt", "bool TryRead(response, out limit)" ] },
       { "id": "copy", "name": "RepositoryCopy", "kind": "record",

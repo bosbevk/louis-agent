@@ -105,13 +105,11 @@ public class SiteLayoutTests
     }
 
     /// <summary>
-    /// The menu leads with what the site sells (F128.1, Louis's pick 5A): Demos, Theme and Contact; no Pricing (Louis:
-    /// "remove pricing"), no What we build (FX171, Louis: "remove this page and everything of it"), and no framework
-    /// group, since the framework's pages left for their own site (F164.1); a link of its own leads there instead,
-    /// between Demos and Theme (F164.3, Louis's pick B of three). Home comes first (Louis, 2026-11-18, on the privacy
-    /// page: "there is no clear way from here back to main layout"), since the name alone isn't seen as a way home.
-    /// Work with us stands before Contact (F177, Louis's pick of three), the page before the step it ends on. What's
-    /// new, the work going on behind the site, closes what a visitor looks at, before what they do.
+    /// The menu leads with what the site sells: Demos, Theme and Contact, with no Pricing, no What we build, and no
+    /// framework group, since the framework's pages have a site of their own; a link of its own leads there instead,
+    /// between Demos and Theme. Home comes first, since the name alone isn't seen as a way home. Work with us stands
+    /// before Contact, the page before the step it ends on. What's new, the work going on behind the site, closes
+    /// what a visitor looks at, before what they do.
     /// </summary>
     [Test]
     public void TheMenu_LeadsWithWhatWeSell()

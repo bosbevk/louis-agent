@@ -75,7 +75,7 @@ public class NowHandlersTests
 
     /// <summary>A cache over this fake GitHub, at a fixed time.</summary>
     private static NowCache CacheOver(FakeGitHub gitHub) =>
-        new(new GitHubRepo(gitHub.Client(), NowOptions.Unset), new FakeTimeProvider(Start),
+        new(new GitHubRepo(gitHub.Client(), NullLogger<GitHubRepo>.Instance), new FakeTimeProvider(Start),
             NullLogger<NowCache>.Instance);
 
     /// <summary>What an answer writes to the response, as a host would send it.</summary>

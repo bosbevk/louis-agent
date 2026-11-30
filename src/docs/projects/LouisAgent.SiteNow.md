@@ -36,7 +36,8 @@ Each site's program adds the library on its builder, beside its other parts:
 ```
 
 `SiteNow`, in `Hosting/NowPart`, registers three things through the builder's services. There's one `NowCache` for
-the host's whole life. There's the `GitHubRepo` it reads with, over an `HttpClient` of its own. And there's the
+the host's whole life. There's the `GitHubRepo` it reads with, over an `HttpClient` of its own and with the host's
+log, its options set on it by name, since it reads GitHub without a token too. And there's the
 route, added through the builder's routes door, so it lands on the API's group in the routes stage
 ([LouisAgent.Api](LouisAgent.Api.md)). The host's own `TimeProvider` is used when it has one, and the system's
 otherwise, so the cache and the rest of the host read the same time.
@@ -70,7 +71,7 @@ so there is no report of what we're busy with. Try again in a few minutes." A re
 says it couldn't reach GitHub and links the records instead
 ([LouisAgent.Web](LouisAgent.Web.md) tells the page's side).
 
-![A visitor opens /now: the page asks its host, and the host reads GitHub only when its wait has run out](diagrams/LouisAgent.SiteNow-sequence.svg)
+![A visitor opens /now: the page asks its host, which answers with the report it keeps at once and reads GitHub behind the visitor once its wait has run out](diagrams/LouisAgent.SiteNow-sequence.svg)
 
 *Decided in:* [ADR 0039](../adr/0039-api-routes-under-v1.md), [ADR 0045](../adr/0045-typed-answers-and-a-shared-contract.md),
 [ADR 0051](../adr/0051-flat-conditionals-and-named-endpoints.md).
@@ -81,32 +82,51 @@ GitHub is slow next to memory, and it limits how often an address may call it. S
 answers every visitor from memory. Only an ask that comes after the wait has run out reads GitHub. That's the
 Cache-Aside pattern: look in the cache first, and fill it from the source on a miss.
 
-![One ask for the report, step by step: the wait, the round's lock, GitHub, and the 200 or the 503](diagrams/LouisAgent.SiteNow-flow.svg)
+![One ask for the report, step by step: the wait, a kept report answered at once with a refresh behind it, the round's lock for a visitor with none, GitHub, and the 200 or the 503](diagrams/LouisAgent.SiteNow-flow.svg)
 
-The cache holds two entries. The first is the last good report, kept with the moment it was read. It never runs
+The cache holds two entries. The first is the last good report, kept with the moment its round ended. It never runs
 out, and it's set never to be pushed out. The second is the wait, which runs out when GitHub may be asked again.
-After a round that's fifteen minutes on, `NowCache.KeptFor`.
+That's fifteen minutes after a round ends, `NowCache.KeptFor`. The wait counts from the end of the round, not its
+start, since a round reads three files and then page after page of commits, one call after another. A round that
+took longer than fifteen minutes would otherwise leave a wait that had already run out, and the next visitor would
+start another round at once.
+
+Once the cache holds a report, nobody waits for GitHub. A visitor who comes after the wait has run out gets the
+kept report at once, and the cache starts one round behind them, in the background, to refresh it. That's
+stale-while-revalidate, the idea HTTP caches name in RFC 5861: serve what you have, and fetch the new one behind it.
+The next visitor after that round ends gets the new report. Only a visitor who finds no report at all, because no
+round has ever read one, waits for the round to answer.
+
+One round runs at a time, behind a lock. A refresh takes the lock without waiting for it, and when another round
+already holds it, the visitor simply gets the kept report and starts nothing. So visitors who come together after
+the wait has run out cost one refresh, not many. A visitor with no report waits their turn for the lock instead, and
+checks the wait again once they hold it, since another visitor's round may have just read GitHub. Their request's
+cancellation only stops that waiting.
+
+A round never runs on a visitor's cancellation. It runs on a token the cache owns, so a visitor who closes the tab
+can't cut the round off part way and leave the next visitor to start it all again. Each call is still bounded by
+the client's own timeout, and only the cache going away stops a round, when the host disposes it.
 
 A failed round waits too. So when GitHub is down, an outage costs one round in fifteen minutes, not one a visitor.
-The failure is logged at Warning through `ILogger`, with when GitHub will be asked again and the reason, and the
-last good report stays as it was. The cache counts these as GitHub's failures: a refusal or a server error, a
-network that's down, an answer that isn't the JSON it reads, and a call that timed out. A visitor who cancels isn't
-a failure of GitHub's, so that sets no wait, and the next ask tries again.
+Every failure counts: a refusal or a server error, a network that's down, a call that timed out, an answer that
+isn't the JSON it reads, or something nobody planned for, such as a commit GitHub sends with no message. Each is
+logged at Warning through `ILogger`, with when GitHub will be asked again and the reason, and the last good report
+stays as it was.
 
 When GitHub says its rate limit is spent, the wait runs until the limit resets, if that's later than fifteen
-minutes. Part 4 says how that refusal is read. So the cache never asks while a call would only be refused again.
-
-One round runs at a time, behind a lock. Visitors who come together after the wait has run out cost one round, not
-many. Each one checks the wait again once it holds the lock, since another visitor's round may have just read GitHub.
+minutes after the round ended. Part 4 says how that refusal is read. So the cache never asks while a call would
+only be refused again.
 
 The cache keeps its own memory, a `MemoryCache` of its own rather than the host's shared one. Nothing the host sets
 on its cache, such as a size limit, can then push the report out. That memory runs on the time the cache is given,
 through a small adapter, `CacheClock`, so an entry runs out by the same clock the cache reads, in a host and in a
-test that moves a fake time. The cache owns that memory and its lock, and lets both go when the host disposes it.
+test that moves a fake time. The cache owns that memory, its lock, its token and the refresh that may be out. When
+the host disposes it, it stops that refresh, waits for it to end, and lets the rest go.
 
 When no round has ever read a report, there is none, and the route answers 503, as part 2 says.
 
 *Decided in:* [Microsoft's Cache-Aside pattern](https://learn.microsoft.com/azure/architecture/patterns/cache-aside),
+[RFC 5861's stale-while-revalidate](https://www.rfc-editor.org/rfc/rfc5861#section-3),
 [ADR 0046](../adr/0046-dates-are-utc.md).
 
 ### 4. One round of reading GitHub
@@ -119,9 +139,12 @@ A round reads three files first, one after the other, as `main` holds them: `TOD
 
 Then it lists the commits on `main` through GitHub's REST API, at `api.github.com`. It asks for every commit since
 midnight UTC on the first of the last 21 days, a hundred to a page, newest first. It reads page after page while a
-page comes back full, and stops at the first page with fewer than a hundred. Each call asks for GitHub's own media
-type and the API's version `2022-11-28`. Of each commit it keeps only two things: the first line of its message, its
-subject, and the day it was committed in UTC, which is when it reached `main`.
+page comes back full, and stops at the first page with fewer than a hundred. It reads 50 pages at most,
+`GitHubRepo.MostCommitPages`, about twice what three weeks took when it was measured, so a round stays bounded even
+if GitHub kept sending full pages. Should it reach that bound, it keeps the newest commits it read and logs at
+Warning that it stopped. Each call asks for GitHub's own media type and the API's version `2022-11-28`. Of each
+commit it keeps only two things: the first line of its message, its subject, and the day it was committed, in UTC.
+A commit that came in through a merge keeps the day it was made on its branch, the day the work was done.
 
 GitHub allows an address 60 calls an hour without a token, counted per address. Three weeks of commits took about 24
 calls to list when it was measured, so a host can't refresh every fifteen minutes on that alone. That's why the
@@ -148,7 +171,7 @@ What a round read is one record, `RepositoryCopy`: the three files' text and the
 
 ### 5. The readers make the report
 
-`RepositoryCopy.ToReport` turns a copy into the framework's `NowReport`, dated the moment it was read. Its three
+`RepositoryCopy.ToReport` turns a copy into the framework's `NowReport`, dated the moment its round ended. Its three
 weeks end that day in UTC. Every reader is a plain function on text, and today is handed in rather than read from a
 clock. So each is tested on a copy of the real file, with no network and no time that moves.
 
@@ -213,13 +236,13 @@ The place to look a file up.
 |---|---|
 | `Hosting/NowPart.cs` | `SiteNow(options)` on the builder: the cache, the reader's client and the route |
 | `Hosting/NowEndpoints.cs`, `NowHandlers.cs` | `MapSiteNow`, `GET /v1/site/now` open to anyone; the handler, the report or a 503 |
-| `NowCache.cs`, `CacheClock.cs` | The cache, kept fifteen minutes, with its own memory on the time it's given |
+| `NowCache.cs`, `CacheClock.cs` | The cache, kept fifteen minutes and refreshed behind the visitor, with its own memory on the time it's given |
 | `NowOptions.cs` | The one setting, `NOW_GITHUB_TOKEN`, printed only as whether it's set |
 | `GitHubRepo.cs`, `RepositoryCopy.cs` | One round of reading GitHub, and what it read, which turns itself into the report |
 | `GitHub/` | GitHub's answers as records (`GitHubCommit`, `GitHubCommitDetail`, `GitHubSignature`, read with `GitHubJson`), `RateLimit` and `GitHubLimitedException` |
 | `Reading/` | What every reader shares: `RecentDays`, `TableRow`, `ItemId`, `HeadlineReader` |
 | `Reading/WorkLog/`, `Todo/`, `Commits/`, `Busy/`, `Roadmap/` | A folder a source: `WorkLogReader` and `WorkLogRow`; `TodoReader` and `OpenRow`; `Commit` and `CommitScopes`; `BusyRule`; `RoadmapReader` |
-| `Messages/` | Its words as enum templates (ADR 0009): `NowLogMessage.GitHubUnread` and its holes, `NowErrorMessage.RateLimitSpent`, and `NowUserText.NoReportYet`, the 503's words |
+| `Messages/` | Its words as enum templates (ADR 0009): `NowLogMessage.GitHubUnread` and `NowLogMessage.CommitsCutShort` with their holes, `NowErrorMessage.RateLimitSpent`, and `NowUserText.NoReportYet`, the 503's words |
 
 The report's records, `NowReport`, `BusyItem`, `ShippedDay`, `ShippedItem` and `Milestone`, with `NowJson`, are in
 `LouisAgent.Web`'s `Now/` folder.
@@ -256,16 +279,25 @@ busy, a child's commit counting on the dot boundary only, the newest work first,
 without the table.
 
 GitHub is faked by `FakeGitHub`, a handler that serves the real files and pages of commits and records every call.
-`GitHubRepoTests` hold the files read from `main`, the commits paged, a commit as its first line on its day in UTC,
-a spent limit read with its reset, a 403 with calls left as a plain failure, the token on the API's calls only, and
-a failure that never says the token. `NowCacheTests` move a fake time and hold one round in fifteen minutes, the
-report made by the readers, the last good report kept with its time on a server error, no call before the limit's
-reset and one after it, no report when none was ever read, and the memory gone once disposed. `NowOptionsTests` hold
-the token read and trimmed, a blank setting as none, and the token never written out.
+`GitHubRepoTests` hold the files read from `main`, the commits paged, the paging stopped at its bound with what was
+read kept, a commit as its first line on its day in UTC, a spent limit read with its reset, a 403 with calls left as
+a plain failure, the token on the API's calls only, and a failure that never says the token.
+
+`NowCacheTests` move a fake time, and some hold the fake's calls until the test lets them through, so a test can ask
+while a round is still out. They hold one round in fifteen minutes, the report made by the readers, the last good
+report kept with its time on a server error, no call before the limit's reset and one after it, no report when
+none was ever read, and the memory gone once disposed. They hold the refresh behind a kept report: a visitor past
+the wait answered at once while GitHub is still answering, many such visitors starting one refresh, the visitor
+after it getting the new report, and a refresh that fails keeping the old one and waiting. They hold the lock too,
+two visitors with no report costing one round, and that a visitor who leaves doesn't stop the round. A server error,
+a timeout and a failure nobody planned for each set the wait. A round that takes longer than fifteen minutes counts
+its wait from its end. And disposing the cache stops a refresh still out.
+
+`NowOptionsTests` hold the token read and trimmed, a blank setting as none, and the token never written out.
 
 `Hosting/NowHandlersTests` hold a 200 with the report in its own JSON, its body as the page reads it, and a 503 in the
 API's error shape. `Hosting/NowPartTests` hold one cache for the host, the route added in the routes stage, and the
-route as `GET /v1/site/now` open to anyone. `Messages/NowMessageHolesTests` hold the log line's holes.
+route as `GET /v1/site/now` open to anyone. `Messages/NowMessageHolesTests` hold the log lines' holes.
 
 ## Limits and plans
 
@@ -273,9 +305,14 @@ Without a token, the commits alone can spend an address's 60 calls an hour in un
 weeks of commits took about 24 calls when they were measured. The cache then waits for the reset and shows the last
 good report, so the page stays up but falls behind. The token removes that.
 
-GitHub's page on rate limits doesn't say whether a raw file counts against the REST API's limit, so that isn't known.
-Nor is it known whether the two sites' apps in Azure share one outbound address. Each host keeps a cache of its own,
-so the two sites may show reports read up to fifteen minutes apart.
+GitHub's page on rate limits doesn't say whether a raw file counts against the REST API's limit. A raw file's answer
+carries no `x-ratelimit-*` headers, so by its headers it sits outside that limit, and it carries
+`cache-control: max-age=300`, so GitHub may hand out a copy of a file up to five minutes old. Put together with the
+fifteen-minute wait, a merge reaches the page within about twenty minutes, plus the time a round takes. It shows
+only once a visitor has come after the wait: that visitor still gets the older report and starts the refresh, and
+the visitors after the refresh ends see the merge. It isn't known whether the two sites' apps
+in Azure share one outbound address. Each host keeps a cache of its own, so the two sites may show reports read up
+to fifteen minutes apart.
 
 ## Related docs
 

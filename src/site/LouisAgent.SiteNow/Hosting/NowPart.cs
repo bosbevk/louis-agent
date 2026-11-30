@@ -2,6 +2,7 @@ using LouisAgent.Api.Hosting;
 using LouisAgent.Core.Hosting.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
 
 namespace LouisAgent.SiteNow.Hosting;
 
@@ -36,9 +37,17 @@ public static class NowPart
     {
         // The host's own clock when it has one, so the cache and the rest of the host read the same time.
         agent.Services.TryAddSingleton(TimeProvider.System);
-        agent.Services.AddSingleton(_ => new GitHubRepo(GitHubClient(), options));
+        agent.Services.AddSingleton(services => Reader(options, services));
         agent.Services.AddSingleton<NowCache>();
         return agent.Routes(v1 => v1.MapSiteNow());
+    }
+
+    /// <summary>The reader of GitHub, on a client of its own, with the host's log and these options.</summary>
+    private static GitHubRepo Reader(NowOptions options, IServiceProvider services)
+    {
+        var log = services.GetRequiredService<ILogger<GitHubRepo>>();
+        var reader = new GitHubRepo(GitHubClient(), log) { Options = options };
+        return reader;
     }
 
     /// <summary>The reader's client: honest about who it is, its connections renewed as they age.</summary>

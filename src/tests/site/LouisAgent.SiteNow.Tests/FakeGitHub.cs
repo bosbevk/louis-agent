@@ -7,7 +7,8 @@ namespace LouisAgent.SiteNow.Tests;
 
 /// <summary>
 /// Plays GitHub for the tests, with no network: it answers the raw files with copies of the real ones and the commits
-/// a page at a time, or, once a test sets one, answers every call with a failure.
+/// a page at a time, or, once a test sets one, answers every call with a failure. A test can hold every call until it
+/// lets them through, to ask the cache while a round is still out.
 /// </summary>
 internal sealed class FakeGitHub
 {
@@ -36,11 +37,23 @@ internal sealed class FakeGitHub
     /// <summary>Set, every call is answered by it, or throws as a network that is down would.</summary>
     public Func<HttpResponseMessage>? Failure { get; set; }
 
+    /// <summary>Set, it runs as each call is answered, as a test's clock moving while GitHub answers.</summary>
+    public Action? WhileAnswering { get; set; }
+
+    /// <summary>Set, every call waits until the test completes it, as a GitHub that is slow to answer would.</summary>
+    public TaskCompletionSource? Hold { get; set; }
+
+    /// <summary>Done once a call is waiting on the hold, so the test knows a round is out.</summary>
+    public TaskCompletionSource Held { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
     /// <summary>How many rounds were read: each round asks for the TODO once.</summary>
     public int Rounds => Handler.Requests.Count(request => request.Url.EndsWith(TodoFile, StringComparison.Ordinal));
 
-    /// <summary>A client over this fake, as a host would hand it to the reader.</summary>
-    public HttpClient Client() => new(Handler);
+    /// <summary>A client over this fake, as a host would hand it to the reader, its calls held on a hold.</summary>
+    public HttpClient Client() => new(new HeldCalls(this));
+
+    /// <summary>A hold the test lets go of by hand, its waiters carried on off the test's own thread.</summary>
+    public static TaskCompletionSource NewHold() => new(TaskCreationOptions.RunContinuationsAsynchronously);
 
     /// <summary>A page of commits, as GitHub writes it.</summary>
     public static string Page(params string[] commits) => $"[{string.Join(",", commits)}]";
@@ -80,6 +93,7 @@ internal sealed class FakeGitHub
     {
         string address = request.RequestUri!.ToString();
         Authorizations.Add((address, request.Headers.Authorization?.ToString()));
+        WhileAnswering?.Invoke();
         if (Failure is not null) return Failure();
 
         string body = address switch
@@ -97,4 +111,24 @@ internal sealed class FakeGitHub
     private static int PageOf(string address) =>
         int.Parse(address[(address.LastIndexOf(PageQuery, StringComparison.Ordinal) + PageQuery.Length)..],
             CultureInfo.InvariantCulture);
+
+    /// <summary>
+    /// Stands in front of the stub and keeps each call waiting while the fake has a hold set. The call's own token
+    /// still cancels the wait, so a round that is cancelled stops here as it would on a real network.
+    /// </summary>
+    private sealed class HeldCalls(FakeGitHub gitHub) : DelegatingHandler(gitHub.Handler)
+    {
+        /// <summary>Waits on the hold, if there is one, then lets the stub answer.</summary>
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,
+            CancellationToken cancellationToken)
+        {
+            if (gitHub.Hold is { } hold)
+            {
+                gitHub.Held.TrySetResult();
+                await hold.Task.WaitAsync(cancellationToken);
+            }
+
+            return await base.SendAsync(request, cancellationToken);
+        }
+    }
 }

@@ -3,6 +3,7 @@ using LouisAgent.SiteNow.GitHub;
 using LouisAgent.SiteNow.Reading;
 using LouisAgent.SiteNow.Reading.Commits;
 using LouisAgent.SiteNow.Tests.Reading;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace LouisAgent.SiteNow.Tests;
 
@@ -14,6 +15,9 @@ public class GitHubRepoTests
 {
     /// <summary>The three weeks up to the day the copies were taken, from 10 November.</summary>
     private static readonly RecentDays Recent = RecentDays.For(RepositoryCopies.Taken);
+
+    /// <summary>The token a host with one set reads GitHub with.</summary>
+    private const string Token = "a-read-only-token";
 
     /// <summary>The three files come back as main holds them.</summary>
     [Test]
@@ -57,6 +61,28 @@ public class GitHubRepoTests
                 $"{FakeGitHub.CommitsAddress}sha=main&since=2026-11-10T00:00:00Z&per_page=100&page=1",
                 $"{FakeGitHub.CommitsAddress}sha=main&since=2026-11-10T00:00:00Z&per_page=100&page=2"
             }));
+        });
+    }
+
+    /// <summary>
+    /// If GitHub kept sending full pages, a round stops at its bound and keeps every commit it read.
+    /// </summary>
+    [Test]
+    public async Task TheCommits_StopAtTheBound_KeepingWhatWasRead()
+    {
+        var gitHub = new FakeGitHub();
+        string aStep = FakeGitHub.Commit("docs(f172): a step", "2026-11-28T08:00:00Z");
+        string fullPage = FakeGitHub.Page([.. Enumerable.Repeat(aStep, 100)]);
+        gitHub.CommitPages.Clear();
+        gitHub.CommitPages.AddRange(Enumerable.Repeat(fullPage, GitHubRepo.MostCommitPages + 1));
+
+        var copy = await Unauthenticated(gitHub).ReadAsync(Recent, CancellationToken.None);
+
+        int pagesAsked = gitHub.Handler.Requests.Count(request => IsApiCall(request.Url));
+        Assert.Multiple(() =>
+        {
+            Assert.That(pagesAsked, Is.EqualTo(GitHubRepo.MostCommitPages));
+            Assert.That(copy.Commits, Has.Count.EqualTo(GitHubRepo.MostCommitPages * 100));
         });
     }
 
@@ -110,15 +136,14 @@ public class GitHubRepoTests
     public async Task WithAToken_OnlyTheApiCallsCarryIt()
     {
         var gitHub = new FakeGitHub();
-        var withToken = new NowOptions { GitHubToken = "a-read-only-token" };
 
-        await new GitHubRepo(gitHub.Client(), withToken).ReadAsync(Recent, CancellationToken.None);
+        await WithAToken(gitHub).ReadAsync(Recent, CancellationToken.None);
 
         var api = gitHub.Authorizations.Where(call => IsApiCall(call.Url));
         var raw = gitHub.Authorizations.Where(call => !IsApiCall(call.Url));
         Assert.Multiple(() =>
         {
-            Assert.That(api.Select(call => call.Authorization), Is.EqualTo(new[] { "Bearer a-read-only-token" }));
+            Assert.That(api.Select(call => call.Authorization), Is.EqualTo(new[] { $"Bearer {Token}" }));
             Assert.That(raw.Select(call => call.Authorization), Has.Exactly(3).Null);
         });
     }
@@ -140,18 +165,26 @@ public class GitHubRepoTests
     [Test]
     public void AFailureWithAToken_DoesNotSayTheToken()
     {
-        var withToken = new NowOptions { GitHubToken = "a-read-only-token" };
         var refused = new FakeGitHub { Failure = () => new HttpResponseMessage(HttpStatusCode.Unauthorized) };
 
         var failed = Assert.ThrowsAsync<HttpRequestException>(() =>
-            new GitHubRepo(refused.Client(), withToken).ReadAsync(Recent, CancellationToken.None));
+            WithAToken(refused).ReadAsync(Recent, CancellationToken.None));
 
-        Assert.That(failed!.ToString(), Does.Not.Contain("a-read-only-token"));
+        Assert.That(failed!.ToString(), Does.Not.Contain(Token));
     }
 
     /// <summary>A call to the REST API, where the commits are; every other call is for a raw file.</summary>
     private static bool IsApiCall(string url) => url.StartsWith(FakeGitHub.CommitsAddress, StringComparison.Ordinal);
 
     /// <summary>A reader with no token, as a host with none set has.</summary>
-    private static GitHubRepo Unauthenticated(FakeGitHub gitHub) => new(gitHub.Client(), NowOptions.Unset);
+    private static GitHubRepo Unauthenticated(FakeGitHub gitHub) =>
+        new(gitHub.Client(), NullLogger<GitHubRepo>.Instance);
+
+    /// <summary>A reader with a read-only token set, as a host with one in its settings has.</summary>
+    private static GitHubRepo WithAToken(FakeGitHub gitHub)
+    {
+        var withToken = new NowOptions { GitHubToken = Token };
+        var reader = new GitHubRepo(gitHub.Client(), NullLogger<GitHubRepo>.Instance) { Options = withToken };
+        return reader;
+    }
 }

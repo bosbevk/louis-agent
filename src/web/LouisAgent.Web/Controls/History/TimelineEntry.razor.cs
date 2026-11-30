@@ -4,7 +4,8 @@ namespace LouisAgent.Web.Controls.History;
 
 /// <summary>
 /// One entry of a <see cref="Timeline"/>: when, with a word such as "current" under the dates while it still runs,
-/// then its title when it has one, where it was, and what a site says of it. Buttons that change the entry sit under its dates.
+/// then its title when it has one, where it was, and what a site says of it. Buttons that change the entry sit under
+/// its dates.
 /// </summary>
 /// <remarks>
 /// Template Method, in Razor, as <see cref="Hero.SiteHero"/> is: the layout is fixed here and a site fills the

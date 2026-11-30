@@ -14,4 +14,11 @@ public enum NowLogMessage
         """)]
     [Holes(typeof(GitHubUnreadHoles))]
     GitHubUnread,
+
+    [Description(
+        """
+        GitHub still had commits after {Pages} pages, so /now keeps only the newest {Commits} of the last three weeks
+        """)]
+    [Holes(typeof(CommitsCutShortHoles))]
+    CommitsCutShort,
 }

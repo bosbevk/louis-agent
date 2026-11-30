@@ -1,9 +1,13 @@
 using System.Globalization;
 using System.Net.Http.Headers;
 using System.Text.Json;
+using LouisAgent.Composition.Logging;
 using LouisAgent.SiteNow.GitHub;
+using LouisAgent.SiteNow.Messages;
+using LouisAgent.SiteNow.Messages.Holes;
 using LouisAgent.SiteNow.Reading;
 using LouisAgent.SiteNow.Reading.Commits;
+using Microsoft.Extensions.Logging;
 
 namespace LouisAgent.SiteNow;
 
@@ -18,13 +22,24 @@ namespace LouisAgent.SiteNow;
 /// throws <see cref="GitHubLimitedException"/> with when it resets, and any other failure throws as
 /// <see cref="HttpClient"/> does. The host gives the client its User-Agent, which GitHub requires. With a token in its
 /// options, the REST API's calls carry it as a bearer token, so they count against the token's limit and not the
-/// address's; a raw file needs none, so it never carries it.
+/// address's; a raw file needs none, so it never carries it. The client and the log are what it can't read without;
+/// the options are a setting with a default, set by name.
 /// </remarks>
 /// <seealso href="https://docs.github.com/en/rest/commits/commits#list-commits">GitHub's REST API: list commits</seealso>
 /// <seealso href="https://docs.github.com/en/rest/authentication/authenticating-to-the-rest-api">GitHub's REST API: authenticating</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0041-json-through-records-by-hand-only-for-bytes.md">ADR 0041: JSON through records</seealso>
-public sealed class GitHubRepo(HttpClient http, NowOptions options)
+/// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0040-records-for-values-classes-for-things.md">ADR 0040: records for values, classes for things</seealso>
+public sealed class GitHubRepo(HttpClient http, ILogger<GitHubRepo> log)
 {
+    /// <summary>
+    /// The most pages of commits one round reads: about twice what three weeks took when it was measured, so a round
+    /// stays bounded even if GitHub kept sending full pages.
+    /// </summary>
+    public const int MostCommitPages = 50;
+
+    /// <summary>The token to send, when one is set. None by default, and GitHub is read as anyone reads it.</summary>
+    public NowOptions Options { get; init; } = NowOptions.Unset;
+
     /// <summary>The repository the page reads, and the branch whose state it shows.</summary>
     private const string Repository = "bosbevk/louis-agent";
 
@@ -73,16 +88,23 @@ public sealed class GitHubRepo(HttpClient http, NowOptions options)
         return await AnswerAsync(request, cancellationToken);
     }
 
-    /// <summary>Every commit on main since the moment given, a page at a time, newest first.</summary>
+    /// <summary>
+    /// Every commit on main since the moment given, a page at a time, newest first, up to the most pages a round
+    /// reads. Past that it keeps the newest it read and logs that it stopped.
+    /// </summary>
     private async Task<IReadOnlyList<Commit>> CommitsAsync(DateTimeOffset since, CancellationToken cancellationToken)
     {
         var commits = new List<Commit>();
-        for (int page = 1; ; page++)
+        for (int page = 1; page <= MostCommitPages; page++)
         {
             var read = await CommitPageAsync(since, page, cancellationToken);
             commits.AddRange(read.Select(commit => commit.ToCommit()));
             if (read.Count < PageSize) return commits;
         }
+
+        var cutShort = new CommitsCutShortHoles(MostCommitPages, commits.Count);
+        log.Log(LogLevel.Warning, NowLogMessage.CommitsCutShort, cutShort);
+        return commits;
     }
 
     /// <summary>One page of the commits on main since the moment given.</summary>
@@ -97,7 +119,7 @@ public sealed class GitHubRepo(HttpClient http, NowOptions options)
         request.Headers.Accept.ParseAdd(ApiMediaType);
         request.Headers.Add(ApiVersionHeader, ApiVersion);
         // With a token the commits count against its own limit, not the address's sixty calls an hour.
-        if (options.GitHubToken is { } token)
+        if (Options.GitHubToken is { } token)
             request.Headers.Authorization = new AuthenticationHeaderValue(Bearer, token);
 
         string answer = await AnswerAsync(request, cancellationToken);

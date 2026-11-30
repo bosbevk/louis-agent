@@ -234,9 +234,12 @@ taken on one day and kept in each reader's `Fixtures/` folder, answers the commi
 to fail every call. The readers' tests read those copies with the day they were taken as today, so the three-week
 window falls where it fell that day, and hold each reader to what it keeps and what it leaves. `GitHubRepoTests` hold
 the gateway: the files read from `main`, the commits paged, a spent limit read as a time to wait until, and the
-token sent only on the commits calls and never written into a failure. `NowCacheTests` move a fake clock to hold that
-GitHub is asked once in 15 minutes, that a failure keeps the last good report with its time, that nothing is asked
-before a spent limit resets, and that with no report ever read there is none. The `Hosting/` tests hold the route,
+token sent only on the commits calls and never written into a failure. `NowCacheTests` move a fake clock, and can hold
+the fake's calls until they let them through, to hold that GitHub is asked once in 15 minutes counted from a round's
+end, that a visitor with a report kept gets it at once while one refresh runs behind, that visitors together cost
+one round, that a visitor who leaves doesn't stop it, that any failure keeps the last good report with its time and
+waits, that nothing is asked before a spent limit resets, and that with no report ever read there is none. The
+`Hosting/` tests hold the route,
 open to anyone and answering 503 when there is no report, and `NowOptionsTests` that the token is never printed.
 
 *Decided in:* F18, F59.10.

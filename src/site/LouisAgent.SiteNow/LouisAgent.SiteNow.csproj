@@ -16,6 +16,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The tests wait for a refresh the cache runs behind its kept report, through the one internal it shows them. -->
+    <InternalsVisibleTo Include="LouisAgent.SiteNow.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- The report's records the page draws, so the reader fills the very types the host sends. -->
     <ProjectReference Include="..\..\web\LouisAgent.Web\LouisAgent.Web.csproj" />
     <!-- The API, for the builder's door to a host's own routes, the open mark a public route carries, and the error

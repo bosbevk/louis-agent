@@ -60,19 +60,31 @@ that day). A page that asked GitHub for every visitor would be slow for each of 
 The answer is the Cache-Aside pattern ([Microsoft's description](https://learn.microsoft.com/azure/architecture/patterns/cache-aside)):
 the host asks its cache first, and only when what it holds has run out does it go to the source, then keeps what
 came back. Here that is `NowCache` in `LouisAgent.SiteNow`. It keeps two things apart: the last good report, which
-never runs out, and a wait, which runs out 15 minutes after a round. While the wait is on, every visitor gets the
-kept report and GitHub hears nothing. When it runs out, the next visitor's request reads GitHub once, behind a lock,
-and a second visitor arriving in the same moment finds the wait set again once the lock is free and doesn't read it
-a second time.
+never runs out, and a wait, which runs out 15 minutes after a round ends. While the wait is on, every visitor gets
+the kept report and GitHub hears nothing. When it runs out, the next visitor still gets the kept report at once,
+and the cache reads GitHub behind them, in the background. That is stale-while-revalidate, the idea HTTP caches
+name in [RFC 5861](https://www.rfc-editor.org/rfc/rfc5861#section-3) (read that day): serve what you have, and
+fetch the new one without making anyone wait for it. Only the very first visitor, with no report in memory at all,
+waits for GitHub, behind a lock, and a second visitor arriving in the same moment waits for that same round rather
+than starting another. One refresh runs at a time, so a crowd after the wait costs one round, not one each.
 
-The part I like best is what a failure does. If GitHub errors, times out or answers JSON we can't read, the cache
-logs it, sets the wait anyway and keeps serving the last good report, and the report carries the time it was read,
-so the page says when it was read, a time that has honestly stopped moving. It never pretends to be
-fresh. Only when no report was ever read does the route answer 503, and the page then says GitHub couldn't be
-reached and links the work log and the TODO instead. A request the visitor cancelled is not GitHub's failure, so it
-sets no wait. And when GitHub says the limit is spent (a 403 or 429 with `x-ratelimit-remaining` at 0), the wait
-runs until the moment `x-ratelimit-reset` names, if that is later than 15 minutes, because GitHub's own page says
-not to ask again before it.
+The part I like best is what a failure does. If GitHub errors, times out, answers JSON we can't read, or sends
+something nobody planned for, the cache logs it, sets the wait anyway and keeps serving the last good report, and
+the report carries the time it was read, so the page says when it was read, a time that has honestly stopped
+moving. It never pretends to be fresh. Only when no report was ever read does the route answer 503, and the page
+then says GitHub couldn't be reached and links the work log and the TODO instead. And when GitHub says the limit is
+spent (a 403 or 429 with `x-ratelimit-remaining` at 0), the wait runs until the moment `x-ratelimit-reset` names,
+if that is later than 15 minutes, because GitHub's own page says not to ask again before it.
+
+The code review found three ways the first version could still spend GitHub's limit, and each is a lesson about
+whose a piece of work is. The round ran on the visitor's cancellation, so a visitor who closed the tab stopped it
+part way, set no wait, and the next visitor started the whole round again; on an open route that was a cheap way to
+burn the limit. Now the round runs on a token the cache owns, and the visitor's only stops their own waiting. The
+cache caught only the failures it expected, so a surprise, such as a commit with no message, skipped the wait and
+let every visitor start a round; now any failure waits. And the wait was counted from when a round started, so a
+round slower than 15 minutes left a wait that had already run out; now it counts from when the round ends. The
+shared lesson: work that many people benefit from belongs to the thing that shares it, not to whichever person
+happened to start it, and a guard against a flood has to hold for the failure you didn't foresee too.
 
 Then the counting. The plan reckoned a refresh at six calls at most, so two hosts refreshing every 15 minutes would
 stay under 60 an hour. Measured against the real repository, listing
@@ -81,7 +93,10 @@ a hundred to a page. Four refreshes an hour would be about 96 calls, well past 6
 takes an optional read-only token, `NOW_GITHUB_TOKEN`, sent only on the commits calls, which then count against the
 token's own, larger limit; the raw files never carry it. Without a token the page still works, it just meets the limit
 sooner and leans on its kept report more. Whether the raw files count against the 60 at all, GitHub's page doesn't
-say, and I couldn't confirm it. The lesson is the one F8 taught from the other side: measure the real thing before
+say, but their answers do: a raw file comes back with no `x-ratelimit-*` headers, so by its headers it sits outside
+the limit, and with `cache-control: max-age=300`, so GitHub may hand out a copy up to five minutes old. Every round
+also reads at most 50 pages of commits, about twice what three weeks took, so a round stays bounded even if GitHub
+kept sending full pages. The lesson is the one F8 taught from the other side: measure the real thing before
 trusting the plan's arithmetic.
 
 The second skill here is #5, structured outputs, without a model. The TODO, the work log and the roadmap are Markdown
@@ -109,8 +124,10 @@ What it cost: no eval measured this feature, since nothing in it calls a model. 
 both list the site's pages, and `/now` joined that list, so their recorded evals no longer replayed. Each was run
 live once: Orbi's for about $0.03 and the guide's for about $0.04, all 12 conversations passing in each, and those
 runs are the new recordings. What I couldn't see from here: whether the two Azure apps share one outbound address,
-which would put both hosts' calls on one 60, and the feature's last promise, that a merge shows on the page within
-15 minutes of its deploy with nobody touching it, which can only be watched on the live sites.
+which would put both hosts' calls on one 60, and the feature's last promise, that a merge shows on the page with
+nobody touching it, which can only be watched on the live sites. The plan said within 15 minutes; with the raw
+files' five minutes and the wait, it is within about twenty, plus a round's own time, and it shows once a visitor
+past the wait has started the refresh and it has ended.
 
 What comes next is not planned: a tool for the guide and Orbi over the same report, so "what are you working on?" is
 answered from the facts rather than the prompt. That is skill 4, tool design, and
