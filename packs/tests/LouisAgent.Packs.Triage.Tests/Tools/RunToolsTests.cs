@@ -1,3 +1,5 @@
+using System.Reflection;
+using LouisAgent.Composition.Tools;
 using LouisAgent.Packs.Triage.Runs;
 using LouisAgent.Packs.Triage.Runs.Steps;
 using LouisAgent.Packs.Triage.Tools;
@@ -6,7 +8,7 @@ using Microsoft.Extensions.Time.Testing;
 namespace LouisAgent.Packs.Triage.Tests.Tools;
 
 /// <summary>
-/// The run read back and a case raised (F106.3.1): a run reads as one line per step with how it ended; raising
+/// The run read back and a case raised: a run reads as one line per step with how it ended; raising
 /// writes the case where people read and records the step; the refusals say why.
 /// </summary>
 public class RunToolsTests
@@ -89,8 +91,8 @@ public class RunToolsTests
     }
 
     /// <summary>
-    /// In an eval's trial a run the recorder doesn't know yet is new, as for a role's tool (Louis's pick A): it reads
-    /// as empty, and raising it starts it with the raise; a bad id is still refused (FX257).
+    /// In an eval's trial a run the recorder doesn't know yet is new, as for a role's tool: it reads as empty, and
+    /// raising it starts it with the raise; a bad id is still refused.
     /// </summary>
     [Test]
     public async Task InATrial_ANewRunReadsEmpty_AndRaisingItStartsIt()
@@ -108,6 +110,28 @@ public class RunToolsTests
             Assert.That(raised, Does.StartWith("Raised run trial-7 to a person").And.Contain("step 1"));
             Assert.That(run?.Steps.Single().Kind, Is.EqualTo(TriageStepKind.Raised));
             Assert.That(bad, Does.Contain("not a run id"));
+        });
+    }
+
+    /// <summary>
+    /// Raising a case again in the same run writes its file over the first, so the tool says it can destroy what was
+    /// there.
+    /// </summary>
+    [Test]
+    public async Task RaisingACaseAgain_OverwritesItsFile_SoItIsDeclaredDestructive()
+    {
+        await _tools.RaiseToPerson("run-1", "The first summary.", "The first reason.");
+        await _tools.RaiseToPerson("run-1", "The second summary.", "The second reason.");
+
+        string file = await File.ReadAllTextAsync(Path.Combine(_root, "people", "run-1.md"));
+        var effect = typeof(RunTools).GetMethod(nameof(RunTools.RaiseToPerson))!
+            .GetCustomAttribute<ToolEffectAttribute>();
+        Assert.Multiple(() =>
+        {
+            Assert.That(file, Does.Contain("**Why a person:** The second reason."));
+            Assert.That(file, Does.Not.Contain("**Why a person:** The first reason."));
+            Assert.That(effect, Is.Not.Null);
+            Assert.That(effect!.Destructive, Is.True);
         });
     }
 }

@@ -113,10 +113,19 @@ tool says it with `[ToolEffect]` on its method, from `LouisAgent.Composition`, a
 When the engine makes a tool's function, it reads that once into a `ToolEffect` and puts it in the function's
 `AdditionalProperties`, under a key named for the type. So anything later, the MCP server's annotations or a policy
 that asks before a risky call, asks the function with `ToolEffect.Of(tool)` and never looks at an attribute. The
-effect survives a wrapper too, as on the skill door. A tool with nothing to say, a script the agent built or a tool
-found at run time, reads as `ToolEffect.Undeclared`: destructive and open-world, so what was never said gets more
-care, not less. A toolset's `ParallelSafe` answers a different question, whether calls may run at once, and implies
-nothing about a tool's effect.
+effect survives a wrapper too, as on the skill door. A tool found at run time, such as one of Rider's, or a host's
+own tool class that declares nothing, reads as `ToolEffect.Undeclared`: destructive and open-world, so what was never
+said gets more care, not less. A toolset's `ParallelSafe` answers a different question, whether calls may run at
+once, and implies nothing about a tool's effect.
+
+The engine's own eight tools are declared from what each does. `GetToday` and `ReadSkill` only read, on this machine:
+read-only, idempotent and closed-world. `ReadAgentWork` only reads too, but it may ask another agent's server for that
+agent's work, so it is open-world. `FindTool` and `ReloadSkills` change what the chat can call, the tools it found or
+the skills read again from disk, but destroy nothing, so they are neither read-only nor destructive, and a repeat
+leaves the same state. `UseSkill` runs a skill's script when it is given arguments, and `CreateSkill` runs the new
+skill's example, so both start a process and count as destructive and open-world, as the shell's tools do. `AskAgent`
+hands work to another agent that may call any of its tools, on this server or another, so it is destructive,
+open-world and not idempotent. `EveryEngineToolDeclaresItsEffectTests` holds every one of them declared.
 
 A model sends its words in bursts: sometimes a word, sometimes a sentence at once. A host can ask the engine to
 even them out, with `STREAM_PACE=on`. Then `StreamPromptAsync` hands the turn out through `turn.Paced(clock)`, a

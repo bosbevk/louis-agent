@@ -53,7 +53,7 @@ public sealed class RunTools(
     [Description(
         "Raises a case to a person instead of fixing it: when the investigator isn't sure, when the fix would touch " +
         "money or data, or when no rule allows an automatic fix. Say what the case is and why a person is needed.")]
-    [ToolEffect(Destructive = false, Idempotent = false, OpenWorld = false)]
+    [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = false)]
     public async Task<string> RaiseToPerson(
         [Description("The run id you were given.")]
         string runId,

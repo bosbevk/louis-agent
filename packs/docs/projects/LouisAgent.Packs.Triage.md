@@ -32,10 +32,11 @@ are the workflow's to read, not the model's, so they are records and readers, ne
 ## What its tools do to the world
 
 `ReadTriageRun` reads a run back, so its `[ToolEffect]` says read-only, idempotent and closed-world. The other five
-write on this machine: `SortCase`, `ReportInvestigation`, `ReportReview` and `DecideCase` each add a step to the run,
-and `RaiseToPerson` writes a case file and adds a step too. Each adds and overwrites nothing, so none is destructive,
-and none is idempotent, since a second call adds a second step. None reaches outside the machine: raising a case to a
-person writes a file a person reads, and sends nothing.
+write on this machine. `SortCase`, `ReportInvestigation`, `ReportReview` and `DecideCase` each add a step to the run
+and overwrite nothing, so none of them is destructive. `RaiseToPerson` writes a case file and adds a step too, but a
+case raised again in the same run rewrites its file, the summary and the reason a person is needed replaced, so it is
+declared destructive. None is idempotent, since a second call adds a second step. None reaches outside the machine:
+raising a case to a person writes a file a person reads, and sends nothing.
 
 ## The settings
 

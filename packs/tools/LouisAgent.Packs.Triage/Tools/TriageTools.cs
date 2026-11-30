@@ -149,8 +149,8 @@ public sealed class TriageTools(
     {
         var badId = new BadRunIdHoles(runId);
         if (!PlainId.Is(runId)) return MessageText.Format(TriageToolMessage.BadRunId, badId);
-        // An eval's trial has no run behind its fresh session, so there an unknown run starts with this step (Louis's
-        // pick A); a real chat's unknown run is a mistyped id, refused so no stray run appears.
+        // An eval's trial has no run behind its fresh session, so there an unknown run starts with this step; a real
+        // chat's unknown run is a mistyped id, refused so no stray run appears.
         var run = await recorder.ReadAsync(runId, cancellationToken);
         if (run is null && inATrial?.Invoke() == true) run = TriageRun.Of(runId, []);
         var noSuchRun = new NoSuchRunHoles(runId);

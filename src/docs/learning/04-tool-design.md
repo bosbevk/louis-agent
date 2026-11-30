@@ -99,8 +99,8 @@ one. Louis's warning set the bar: "I would not let the migration become an exerc
 to satisfy a test." So each one was read in its code, and each pack's design doc says why each is declared as it is.
 His rule for processes decided the hardest group: a tool that starts a process counts as destructive and open-world,
 whatever command it means to run, since a process can do more than its description says. That made every shell tool
-and every .NET build destructive. It also caught three info probes, `DotNetSdkInfo`, `BashInfo` and `PythonInfo`,
-which run one fixed command that the model can't change. That is the cost of a rule that fails safe: a policy built
+and every .NET build destructive. It also caught four info probes, `DotNetSdkInfo`, `BashInfo`, `PowerShellInfo` and
+`PythonInfo`, which run one fixed command that the model can't change. That is the cost of a rule that fails safe: a policy built
 on it will ask before an SDK version check. The other judgements were about idempotence. A whole-file write is
 idempotent, since writing the same content twice leaves the same file; an append is not, and neither is a commit.
 And a push is destructive, because it may force.

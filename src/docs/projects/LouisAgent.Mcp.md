@@ -55,8 +55,8 @@ skill is approved or the skills are reloaded, `UseSkill`'s list of skills change
 Each tool goes out with MCP's four annotations, read from the effect the engine put on its function
 (`ToolEffect.Of`): `readOnlyHint`, `destructiveHint`, `idempotentHint` and `openWorldHint`. So a client sees that
 `GetStatus` only reads, that `ResetHard` destroys work on this machine, and that `Push` reaches a remote and may
-overwrite it, and can ask its person before the risky ones. A tool with no declaration, such as a script the agent
-built, goes out as MCP's defaults, destructive and open-world.
+overwrite it, and can ask its person before the risky ones. A tool with no declaration, such as a host's own tool
+class without a `[ToolEffect]`, goes out as MCP's defaults, destructive and open-world.
 
 `SkillsToolProvider` adds one read-only tool of its own, `GetSkillDocumentation`, which hands a client the
 guidance the agent itself reads. Its `[McpServerTool]` says so with the same four annotations: read-only,
