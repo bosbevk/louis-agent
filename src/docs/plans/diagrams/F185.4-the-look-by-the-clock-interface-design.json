@@ -1,0 +1,33 @@
+{
+  "kind": "classes",
+  "title": "F185.4 The look by the clock: the interface design",
+  "caption": "A site turns the clock on with one call on its builder. SiteLook names the attribute and the two hours both sides read, and IndexLook holds the page's file to the areas.",
+  "classes": {
+    "types": [
+      { "id": "builder", "name": "SiteAreasBuilder", "kind": "class, step 3 adds a call",
+        "members": [ "SiteAreasBuilder Add(SiteArea area)", "SiteAreasBuilder StyleByClock()  (step 3)" ], "tone": "violet" },
+      { "id": "clock", "name": "StyleByClock", "kind": "record, step 3",
+        "members": [ "registered once, by its area" ] },
+      { "id": "areas", "name": "SiteAreas", "kind": "unchanged",
+        "members": [ "IReadOnlyList<SiteTheme> Themes", "SiteTheme? DefaultTheme" ], "tone": "violet" },
+      { "id": "look", "name": "SiteLook", "kind": "static, step 2 adds names",
+        "members": [ "string ThemeKey, StyleKey", "string ThemeAttribute, StyleAttribute", "SiteStyle DefaultStyle",
+          "string ClockAttribute  (step 2)", "int NightFrom, DayFrom  (step 2)" ], "tone": "violet" },
+      { "id": "index", "name": "IndexLook", "kind": "record, step 3 adds a field",
+        "members": [ "string? Theme", "string? Style", "bool ByClock  (step 3)",
+          "static IndexLook Of(string siteFolder)", "static IndexLook For(Action<SiteAreasBuilder> areas)" ], "tone": "teal" },
+      { "id": "switch", "name": "LookSwitch", "kind": "component, unchanged",
+        "members": [ "reads current() off the page", "PickTheme, PickStyle" ] },
+      { "id": "dev", "name": "LouisAgentDevAreas", "kind": "static, step 4",
+        "members": [ "void Name(SiteAreasBuilder areas)" ], "tone": "green" }
+    ],
+    "relations": [
+      { "from": "dev", "to": "builder", "kind": "uses", "word": "AfterHours().Glass().Flat().StyleByClock()" },
+      { "from": "builder", "to": "clock", "kind": "creates" },
+      { "from": "builder", "to": "areas", "kind": "creates", "word": "at start-up" },
+      { "from": "index", "to": "builder", "kind": "uses", "word": "For" },
+      { "from": "index", "to": "look", "kind": "uses", "word": "the attribute" },
+      { "from": "switch", "to": "look", "kind": "uses" }
+    ]
+  }
+}

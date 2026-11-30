@@ -1,0 +1,27 @@
+{
+  "kind": "cards",
+  "title": "F185.4 The look by the clock",
+  "caption": "The framework's first paint reads the visitor's clock when a site asks, louis-agent.dev asks and names After hours first, and a test holds the clock still.",
+  "cards": {
+    "rows": [
+      { "cards": [
+        { "id": "goal", "icon": "clock", "title": "Night after five, dusk by day", "code": "louis-agent.dev", "look": "highlight",
+          "text": "A first visit opens in After hours, in the style the visitor's clock says. A pick still wins." }
+      ] },
+      { "cards": [
+        { "id": "s1", "icon": "checks", "title": "Step 1 The script, run", "text": "A test runs first-paint.js with a fake page." },
+        { "id": "s2", "icon": "clock", "title": "Step 2 The clock", "text": "Dark from 17:00 until the morning, when nothing is remembered." },
+        { "id": "s3", "icon": "settings", "title": "Step 3 The switch", "text": "A site names its style by the clock." },
+        { "id": "s4", "icon": "home", "title": "Step 4 The site", "text": "After hours first, the clock on." },
+        { "id": "s5", "icon": "book", "title": "Step 5 The close", "text": "ADR 0124, the docs, the write-up." }
+      ] }
+    ],
+    "links": [
+      { "from": "goal", "to": "s1" },
+      { "from": "goal", "to": "s2" },
+      { "from": "goal", "to": "s3" },
+      { "from": "goal", "to": "s4" },
+      { "from": "goal", "to": "s5" }
+    ]
+  }
+}

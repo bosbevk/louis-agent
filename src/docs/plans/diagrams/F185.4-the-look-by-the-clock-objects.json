@@ -1,0 +1,23 @@
+{
+  "kind": "flow",
+  "type": "object",
+  "title": "F185.4 The look by the clock: objects in memory",
+  "caption": "In the browser the first paint reads three things, the page's html, the storage and the clock. In the test each is a stand-in, the clock fixed at 20:00.",
+  "flow": {
+    "nodes": [
+      { "id": "fp", "label": "first-paint.js", "icon": "chip", "tone": "violet" },
+      { "id": "html", "label": "<html>\ndata-theme after-hours\ndata-style light, then dark\ndata-style-by clock", "icon": "world", "tone": "blue" },
+      { "id": "store", "label": "localStorage\nno site.style", "icon": "box", "tone": "teal" },
+      { "id": "date", "label": "Date\nthe device's local time", "icon": "clock", "tone": "teal" },
+      { "id": "test", "label": "FirstPaintClockTests", "icon": "checks", "tone": "teal" },
+      { "id": "page", "label": "FirstPaintPage\nfake html, fake storage,\nDate fixed at 20:00", "icon": "box", "tone": "teal" }
+    ],
+    "edges": [
+      { "from": "fp", "to": "html", "word": "reads and writes" },
+      { "from": "fp", "to": "store", "word": "reads" },
+      { "from": "fp", "to": "date", "word": "getHours" },
+      { "from": "test", "to": "page", "word": "builds" },
+      { "from": "page", "to": "fp", "word": "runs, in the engine", "style": "dashed" }
+    ]
+  }
+}

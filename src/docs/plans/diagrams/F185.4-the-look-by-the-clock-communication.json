@@ -1,0 +1,30 @@
+{
+  "kind": "sequence",
+  "title": "F185.4 The look by the clock: a first visit at 20:00",
+  "caption": "The file says After hours at dusk. Before anything is drawn the first paint finds no pick, reads the clock and writes night. Nothing is kept until the visitor picks.",
+  "sequence": {
+    "participants": [
+      { "id": "v", "label": "A visitor", "actor": true, "tone": "blue" },
+      { "id": "b", "label": "The browser", "icon": "world", "tone": "blue" },
+      { "id": "s", "label": "louis-agent.dev", "icon": "server", "tone": "green" },
+      { "id": "f", "label": "first-paint.js", "icon": "chip", "tone": "violet" },
+      { "id": "l", "label": "localStorage", "icon": "box", "tone": "teal" },
+      { "id": "w", "label": "The look switch", "icon": "settings", "tone": "violet" }
+    ],
+    "steps": [
+      { "step": "message", "from": "v", "to": "b", "text": "opens the site at 20:00" },
+      { "step": "message", "from": "b", "to": "s", "text": "asks for the page" },
+      { "step": "reply", "from": "s", "to": "b", "text": "html: after-hours, light, data-style-by clock" },
+      { "step": "message", "from": "b", "to": "f", "text": "runs it in the head, before the body" },
+      { "step": "message", "from": "f", "to": "l", "text": "site.style?" },
+      { "step": "reply", "from": "l", "to": "f", "text": "nothing kept" },
+      { "step": "note", "over": [ "f" ], "text": "the page asks for the clock; new Date().getHours() is 20 (step 2)" },
+      { "step": "reply", "from": "f", "to": "b", "text": "data-style dark: night, nothing written" },
+      { "step": "message", "from": "w", "to": "b", "text": "current(), once drawn" },
+      { "step": "reply", "from": "b", "to": "w", "text": "after-hours, dark: Dark is pressed" },
+      { "step": "message", "from": "v", "to": "w", "text": "picks Light" },
+      { "step": "message", "from": "w", "to": "l", "text": "site.style = light, which wins from now on" }
+    ],
+    "numbered": false
+  }
+}
