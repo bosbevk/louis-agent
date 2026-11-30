@@ -219,7 +219,30 @@ from the facts rather than the prompt (ADR 0080).
 
 ## Approved during the build
 
-Nothing yet.
+**2026-11-30, Louis: "implement F172 now", "with the roadmap".** His word to build it now is his exception to the
+frontend freeze of the same day. On the card that followed he picked "Read live from ROADMAP.md": the page gains a
+third part, *Where it's going*, the roadmap's milestones with when each is expected, read from the dates table in
+`ROADMAP.md` (*When, at the pace so far*) on `main` like the TODO and the work log, so it never falls behind the
+roadmap. That adds one step after step 5, and the plan has eleven:
+
+- **Step 1** also holds `Milestone`: its number, its name and when it is expected, as the roadmap writes it
+  ("Around 2026-12-21"), since that column is words, not a date.
+- **New step 6, where it's going.** `RoadmapReader` in `LouisAgent.SiteNow.Reading` reads the dates table's rows
+  into milestones. Test: from a copy of today's table, four milestones, the first "The engine and the API",
+  expected "Around 2026-12-21".
+- **Steps 6 to 10 become 7 to 11.** The GitHub round reads `ROADMAP.md` too, one raw file more a refresh, and the
+  board (step 3) draws the milestones as its third part.
+
+**The folders moved since the plan was written.** The controls the plan names (`Band`, `Tile`, `TileStatus`,
+`Timeline`, `TimelineEntry`) now live under `src/web/LouisAgent.Web/Controls/`, and `Components/Site/` is gone. On
+the card Louis picked "Now/ beside Usage/ (data apart)": the report's records go in `src/web/LouisAgent.Web/Now/`
+(`LouisAgent.Web.Now`), apart from the controls that draw them as `Usage/` is, with `NowJson` holding the one
+options object their wire is written and read with. `PartsProgress` goes beside `Tile` in `Controls/Tiles/`, and
+`NowBoard` with `NowPart` in `Controls/Now/`.
+
+**Built by workers, unattended (Louis, 2026-11-30: "implement delegated unattended").** Each step from step 2 on is
+built by one subagent worker, one at a time, and checked by the lead before it is committed as Louis. The shipping
+stops are lifted; a design choice, a package, an ADR or a paid run still goes to Louis on a card.
 
 ## The records
 
