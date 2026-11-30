@@ -65,14 +65,23 @@ public static class HeadlineReader
         clause.EndsWith(ChildrenDoneNote, StringComparison.Ordinal) ||
         clause.Split(' ').Any(word => ItemId.LengthAtStart(word) > 0);
 
-    /// <summary>A headline too long for a tile ends at the last whole word that fits.</summary>
+    /// <summary>
+    /// A headline too long for a tile ends at the last whole clause that fits, so it never stops on a dangling word,
+    /// and only when its first clause alone is too long, at the last whole word.
+    /// </summary>
+    /// <remarks>Guard clauses, one per way it can end, from the whole headline down to a cut word.</remarks>
     private static string Shortened(string words)
     {
         string trimmed = words.Trim();
         if (trimmed.Length <= Limit) return trimmed;
 
+        // The last clause break that leaves the headline within the limit.
+        int lastClause = trimmed.LastIndexOf(ClauseBreak, Limit - 1, StringComparison.Ordinal);
+        if (lastClause > 0) return trimmed[..lastClause];
+
         int lastSpace = trimmed.LastIndexOf(' ', Limit);
-        string cut = lastSpace > 0 ? trimmed[..lastSpace] : trimmed[..Limit];
-        return cut.TrimEnd(',', ' ');
+        if (lastSpace > 0) return trimmed[..lastSpace].TrimEnd(',');
+
+        return trimmed[..Limit];
     }
 }
