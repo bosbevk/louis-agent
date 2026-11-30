@@ -67,6 +67,6 @@ framework: every host library and every program on it.
 
 - [LouisAgent.Core, part 18](../projects/LouisAgent.Core.md#18-a-host-names-its-parts-with-one-builder), how the
   builder works
-- [F140's plan](../plans/F140-one-builder.md), with Louis's picks, while F140 is open
+- [F140's plan](https://github.com/bosbevk/louis-agent/blob/c44925627/src/docs/plans/F140-one-builder.md), with Louis's picks, as it stood when F140 closed
 - [ADR 0120](0120-nothing-is-hand-wired-from-the-framework.md), [ADR 0009](0009-message-text-as-enum-templates.md)
 - [Microsoft, .NET generic host](https://learn.microsoft.com/en-us/dotnet/core/extensions/generic-host)

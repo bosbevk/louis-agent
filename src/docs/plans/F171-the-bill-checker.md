@@ -348,7 +348,7 @@ its row in the work log's open table with the count. Louis, 2026-11-22: "save me
 - **The bill checker is added to its host with one Add method** (Louis, 2026-11-29: "we have to make it easy for
   devs to work with, to add an agent and to configure a host", "we have to make everything in this builder
   pattern"). The builder (F140) is built right after F7, and a child of it makes an agent one package a host adds
-  with one line ([draft](F140-an-agent-is-one-add-method.md)). So F171.4's identity ships as a package whose Add
+  with one line ([Ship an agent as a package](../guides/ship-an-agent.md)). So F171.4's identity ships as a package whose Add
   method brings the bills pack with it, and the bill checker's API names it on the builder. F171.4's plan takes
   this in when it is written.
 - **Three social features** (Louis, 2026-11-29: "we should include a social feature in the billchecker app", "All

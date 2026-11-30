@@ -1359,6 +1359,36 @@ What was left out: the MCP standard's own skills (SEP-2640, F178) and tool searc
 Concept: *20 Extensibility* in the [goal](../GOAL.md): an agent that extends itself needs one stable door and a
 standard shape, so what it makes is usable at once, readable by a person, and approved before it spreads.
 
+## F140.3: an agent is one package a host adds with one line (2026-11-30)
+
+The last child of the builder took the catalogue out of the hosts' hands. louis-agent.dev's program used to call
+`SiteCatalog.Create()`, a class that knew every identity on the site and every pack each needed, and the framework
+site had its own `FrameworkCatalog`. Now each agent has a package of its own, `LouisAgent.Agents.Guide`,
+`.Agents.Showroom` and `.Agents.Framework`, holding one extension method that knows what the agent needs. The host
+writes `.AddGuide()` and is done. The idea comes from a talk Louis sent, Justin Schroeder's on domain-specific
+agents: the thing you hand someone should be a whole small agent, its prompt, tools and context together.
+
+The method is a facade over an identity and its packs, and the interesting part is the packs. It asks for each by
+type, never with settings. A pack with no settings, the site pack, is then built once however many agents ask, so
+the guide and three businesses hold one. A pack with settings, the docs or the leads, is the host's to build: the
+host adds its instance, which wins over every request by type, and a host that forgets stops at start-up with a
+message naming the pack and the call that fixes it. That keeps a secret, a mailbox or a folder where it belongs, in
+the host, and lets two agents share a pack without arguing over its settings.
+
+The proof had to come from outside. A test-only sample agent asks for the framework's real calculator pack, and a
+console project outside the repository installs it from a local feed, adds it with one line, and asks it a
+question; the test reads NuGet's own record of the restore to check both came as packages, not as a reference to a
+project here. Two lessons came on the way. The site boundary rule read every project under `src/`, so a test fixture
+standing on a real pack broke it: its scope was split, the shipped framework held as before and the tests' folder
+left out of the pack rule only. And core keeps one prompt source a process, which takes every agent's prompts
+before the first is read, so a host built in the middle of another test run registers too late: the sample's run
+got a test project, and a process, of its own.
+
+What it teaches: extensibility is not only a plug-in point but who owns what. The agent owns the list of what it
+needs, the host owns the settings, and the builder's two rules, a type resolves to the host's instance and a type
+asked twice is one, let the two meet without either knowing the other's details. The how-to is
+[Ship an agent as a package](../guides/ship-an-agent.md).
+
 ## F140.2: the web host's parts in their stages (2026-11-30)
 
 F140.1 put the console hosts on the builder. This child did the same for the four web programs, which were the long

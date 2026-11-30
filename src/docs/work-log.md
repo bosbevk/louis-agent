@@ -12,13 +12,13 @@
 
 | Kind | Done | Open in the TODO |
 |---|---|---|
-| Features (`F`) | 183 | 80 |
+| Features (`F`) | 185 | 79 |
 | Fixes (`FX`) | 278 | 4 |
 | Cleanups (`CL`) | 52 | 27 |
 
 A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per item.
 
-## Open (111 in the TODO)
+## Open (110 in the TODO)
 
 | Id | What | Phase |
 |---|---|---|
@@ -31,7 +31,6 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | F185 | After hours, a new landing page and a look of its own: a small-town street at night with one lit window where the guide answers, and a theme to match; five children, F185.1 the theme, F185.2 the guide in place, F185.3 the landing and F185.4 the look by the clock done | Now, F185.5 still to come |
 | F6 | Cost estimates before a run | Later, after F7 |
 | F11 | The usage tab and the ledger checked against the bill | Later, after F7 |
-| F140 | A host names its parts with one builder: `AddLouisAgent(catalog, agent => …)` and `UseLouisAgent()`, the middleware in its safe order; a child makes an agent one package added with one Add method; its own plan | Now, after F7 |
 | F41 | Drafts and approvals | Now, after F140 |
 | F42 | Safety and audit | Now, after F41 |
 | F157 | The Google integration suite: connect Google per tenant, read a sheet, a booking request, an Integrations section; four children | Next, after F171 |
@@ -134,10 +133,12 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | CL75 | Record the turn film again, with the budgets' layer | Cleanups |
 | CL76 | Split `FrameworkFeatures` by area before 200 lines | Cleanups |
 
-## Features (183 done)
+## Features (185 done)
 
 | Id | When | What |
 |---|---|---|
+| F140 | 2026-11-30 | A host names its parts with one builder, closed: its three children built, every host's program one `AddLouisAgent(agent => …)` call, the web host's parts run in their stages by `UseLouisAgent()`, and an agent one package a host adds with one line |
+| F140.3 | 2026-11-30 | An agent is one package a host adds with one line: `AddGuide()`, the showroom's three and `AddFrameworkOrbi()` in packages of their own, packs asked for by type and the host's instances for the ones with settings, a sample agent installed from outside the repository, and the guide *Ship an agent as a package* |
 | F185.4 | 2026-11-30 | The look by the clock: louis-agent.dev opens on After hours, and until a visitor picks a style the first paint follows their own clock, night from 17:00 until 08:00 and dusk by day, never kept; `StyleByClock()` on a site's areas and `data-style-by="clock"` on its page, held together by `IndexLook`; `first-paint.js` run as it ships in a unit test, in Jint with a fake page and a clock held still; ADR 0124's point 6 amended |
 | F185.3 | 2026-11-30 | The landing, the After hours street: six sections for a small business owner, the street with the site's guide answering in the guesthouse's lit window, the morning after with the request waiting, the demos as their own websites' pictures, how it works in three steps, where it runs, and the next step in a second lit window; the brand, custom agents, who builds it, what it does and the tape off the page; `ShopWindow` in the framework, a `Ground` and a `Class` on `SiteHero`, a `Class` on `MarkImage`, a sign's two theme names; the landing's lists as `PartWords` and the guide's words in `GuideWords` |
 | F140.2 | 2026-11-30 | The web host's parts in their stages: `Api()`, `Accounts(…)`, `Evals()`, `Budgets()`, `Site<App>()`, `Pages(…)` and `Routes(…)` registered through the builder's `Services`, run by `UseLouisAgent` stage by stage; the four web programs one `AddLouisAgent` and one `UseLouisAgent`; the MCP server on its one host |
