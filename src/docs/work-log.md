@@ -13,7 +13,7 @@
 | Kind | Done | Open in the TODO |
 |---|---|---|
 | Features (`F`) | 183 | 80 |
-| Fixes (`FX`) | 277 | 4 |
+| Fixes (`FX`) | 278 | 4 |
 | Cleanups (`CL`) | 52 | 27 |
 
 A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per item.
@@ -322,10 +322,11 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (277 done)
+## Fixes (278 done)
 
 | Id | When | What |
 |---|---|---|
+| FX289 | 2026-11-30 | The code reader keeps every namespace a build could compile a file into, and the layout rule checks each |
 | FX288 | 2026-11-30 | The architecture tests' code reader names a nested block namespace in full |
 | FX287 | 2026-11-30 | The architecture tests' code reader reads every branch a build could compile, a using under `#if DEBUG` too |
 | FX286 | 2026-11-30 | The API client lets an error's reply go when its read is cancelled; the hosts' interface pictures show the builder's run |

@@ -16,7 +16,10 @@ namespace LouisAgent.Core.Tests.Layout.Reading;
 /// held by the project's rules.
 /// </remarks>
 /// <param name="Where">The file's path, as a failure names it.</param>
-/// <param name="Namespace">The namespace it declares in full, file-scoped, a block or blocks nested, or none.</param>
+/// <param name="Namespaces">
+/// Every namespace a build of the file could compile it into, each in full, file-scoped, a block or blocks nested, and
+/// each once; none among them when a build declares no namespace.
+/// </param>
 /// <param name="TopLevelTypes">The types declared outside any other type, by name.</param>
 /// <param name="Dependencies">Every using, then every name of ours written out in code, in the file's order.</param>
 /// <param name="SetsProcessArguments">
@@ -26,7 +29,7 @@ namespace LouisAgent.Core.Tests.Layout.Reading;
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0123-ask-the-type.md">ADR 0123: ask the type</seealso>
 public sealed record CodeFile(
     string Where,
-    string? Namespace,
+    IReadOnlyList<string?> Namespaces,
     IReadOnlyList<string> TopLevelTypes,
     IReadOnlyList<Dependency> Dependencies,
     bool SetsProcessArguments)
@@ -46,7 +49,7 @@ public sealed record CodeFile(
     public static CodeFile Parse(string source, string where)
     {
         var reads = CompiledBranches.Of(source, where).Select(root => Read(root, where)).ToList();
-        return new CodeFile(where, reads[0].Namespace,
+        return new CodeFile(where, [.. reads.SelectMany(read => read.Namespaces).Distinct()],
             [.. reads.SelectMany(read => read.TopLevelTypes).Distinct()],
             [.. reads.SelectMany(read => read.Dependencies).Distinct()],
             reads.Any(read => read.SetsProcessArguments))
@@ -74,7 +77,7 @@ public sealed record CodeFile(
         var codeTypes = root.DescendantNodes().OfType<TypeDeclarationSyntax>()
             .Select(type => type.Identifier.Text)
             .ToList();
-        return new CodeFile(where, declared, types, [.. usings, .. written], SetsArguments(root))
+        return new CodeFile(where, [declared], types, [.. usings, .. written], SetsArguments(root))
         {
             CodeTypes = codeTypes,
         };
