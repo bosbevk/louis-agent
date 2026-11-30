@@ -80,6 +80,23 @@ public sealed class KeptGuide
     public Answerer Join(GuideDoor? door, Action<string?> asked, Action<Block> moved, Action changed) =>
         new(_line, Runner ?? throw new InvalidOperationException(nameof(Runner)), door, asked, moved, changed);
 
+    /// <summary>The piece of the page the visitor selected, as it was set.</summary>
+    private PageArea? _piece;
+
+    /// <summary>
+    /// The piece of the page the visitor selected, which every message carries until it is let go. It is the guide's
+    /// and not one widget's, so each widget draws again when it changes and the chip stands where the visitor is.
+    /// </summary>
+    public PageArea? Piece
+    {
+        get => _piece;
+        set
+        {
+            _piece = value;
+            _line.Redraw();
+        }
+    }
+
     /// <summary>The page its last message carried, so a new page's words go once.</summary>
     public string? PageSentFor { get; set; }
 

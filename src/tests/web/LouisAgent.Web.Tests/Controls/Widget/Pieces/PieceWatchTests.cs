@@ -6,8 +6,8 @@ using Microsoft.Extensions.DependencyInjection;
 namespace LouisAgent.Web.Tests.Controls.Widget.Pieces;
 
 /// <summary>
-/// The pieces of a page carry the design's tag while the guide is there (FX163, Louis: "read the headings implement
-/// what it does"): the watcher hands its module the site's three words, one for each state a piece is in.
+/// The pieces of a page carry the design's tag while the guide is there. The watch hands its module the site's
+/// three words, one for each state a piece is in, and hands back its ticket when it goes.
 /// </summary>
 public class PieceWatchTests
 {
@@ -32,9 +32,27 @@ public class PieceWatchTests
     }
 
     /// <summary>
-    /// A click away from the pieces lets the pick go (Louis: "I clicked away and the fucker is still ticked"): the
-    /// module says so, and the widget hears it.
+    /// A page can hold two widgets of one guide, each with its own watch. One that goes hands back only its own
+    /// ticket, so the module keeps listening for the other.
     /// </summary>
+    [Test]
+    public async Task TheWatchGoes_AndHandsBackItsOwnTicket()
+    {
+        const int ticket = 7;
+        await using var ctx = new BunitContext();
+        ctx.JSInterop.Mode = JSRuntimeMode.Loose;
+        ctx.Services.AddSingleton(new ChatText());
+        var module = ctx.JSInterop.SetupModule(FrameworkScripts.PieceWatch);
+        module.Setup<int>("watch", _ => true).SetResult(ticket);
+        var cut = ctx.Render<PieceWatch>();
+
+        await cut.Instance.DisposeAsync();
+
+        var unwatch = module.Invocations.Single(call => call.Identifier == "unwatch");
+        Assert.That(unwatch.Arguments, Is.EqualTo(new object[] { ticket }));
+    }
+
+    /// <summary>A click away from the pieces lets the pick go. The module says so, and the widget hears it.</summary>
     [Test]
     public async Task AClickAway_LetsThePickGo()
     {

@@ -16,7 +16,7 @@
         <AgentBar Runner="Runner" Title="@Title" Placeholder="@Placeholder" Currency="Currency.Current"
                   ShowWork="ShowWork"
                   ShowCardAnswers="Settings.ShowCardAnswers" OnSend="SendAsync" OnChoose="ChooseAsync"
-                  Piece="@(_piece is null ? null : PieceLabel)" OnClearPiece="ClearPieceAsync"/>
+                  Piece="@(Piece is null ? null : PieceLabel)" OnClearPiece="ClearPieceAsync"/>
     }
     else
     {
@@ -48,7 +48,7 @@
                 </MessageList>
                 <Notice Text="@Runner.Notice" OnClose="() => Runner.Notice = null"/>
                 <div class="widget-composer">
-                    @if (_piece is not null)
+                    @if (Piece is not null)
                     {
                         <div class="piece-chip">
                             <span>@PieceLabel</span>
@@ -103,5 +103,5 @@
             </button>
         }
     }
-    <PieceWatch @ref="_watch" Picked="PickPieceAsync" Shown="MarkPiece" LetGo="ClearPieceAsync"/>
+    <PieceWatch @ref="_watch" Picked="PickPiece" Shown="MarkPiece" LetGo="ClearPieceAsync"/>
 </div>
