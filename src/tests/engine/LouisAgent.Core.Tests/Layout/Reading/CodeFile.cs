@@ -84,19 +84,24 @@ public sealed record CodeFile(
     }
 
     /// <summary>
-    /// Every namespace the file declares, each in full as the compiler names it: each innermost declaration, a sibling
-    /// block as much as the first, a nested block joined to the blocks around it; and none when code also sits outside
-    /// every namespace, or the file declares none.
+    /// Every namespace the file declares, each in full as the compiler names it: a sibling block as much as the first,
+    /// a nested block joined to the blocks around it, and an enclosing block that holds a member of its own beside
+    /// them; a block that holds only other namespaces is none of the file's own. None counts when code also sits
+    /// outside every namespace, or the file declares none.
     /// </summary>
     private static IReadOnlyList<string?> NamespacesOf(CompilationUnitSyntax root)
     {
-        var innermost = root.DescendantNodes().OfType<BaseNamespaceDeclarationSyntax>()
-            .Where(declaration => !declaration.ChildNodes().OfType<BaseNamespaceDeclarationSyntax>().Any())
+        var declared = root.DescendantNodes().OfType<BaseNamespaceDeclarationSyntax>()
+            .Where(declaration => !OnlyNests(declaration))
             .Select(FullNameOf)
             .ToList();
-        bool outside = innermost.Count == 0 || root.Members.Any(member => member is not BaseNamespaceDeclarationSyntax);
-        return outside ? [.. innermost, null] : [.. innermost];
+        bool outside = declared.Count == 0 || root.Members.Any(member => member is not BaseNamespaceDeclarationSyntax);
+        return outside ? [.. declared, null] : [.. declared];
     }
+
+    /// <summary>Whether a namespace block holds other namespaces and nothing of its own.</summary>
+    private static bool OnlyNests(BaseNamespaceDeclarationSyntax declaration) =>
+        declaration.Members.Count > 0 && declaration.Members.All(member => member is BaseNamespaceDeclarationSyntax);
 
     /// <summary>
     /// A namespace declaration's full name: the names of the blocks around it, outermost first, then its own.
