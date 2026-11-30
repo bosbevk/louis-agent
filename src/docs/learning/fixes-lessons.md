@@ -1298,6 +1298,31 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX308 · Whatever starts work in the background owes a way to stop it
+
+When a turn keeps the API busy, the chat asks again where its approvals stand, for up to two minutes. Opening
+another chat stopped that asking, because the next call cancelled the one before. But leaving the page started no
+next call, so the old page kept asking the API until its two minutes ran out, about a page nobody was looking at.
+The asking had a start and a replacement, and no end. A review found it by asking what happens to the loop when the
+page goes, not when the next one comes. Blazor tells a component it is going through `DisposeAsync`, so that is the
+stop: the shell lets the runner go, the runner lets its approvals go, and they cancel the asking and dispose its
+cancellation source. A finished asking disposes its own source too, unless a stop already took it, so each source is
+let go exactly once. The test drops the page while the API stays busy and checks that no second ask comes, which
+the old code failed a second later. Skill 18 (testing and shipping: a loop's stop is tested by leaving, not only by
+replacing).
+
+## FX306 · The Docs tests are not every test a doc can break
+
+The roadmap gained an overview picture, and its pull request merged once the Docs tests passed, as a docs-only
+change may. But the rule that every picture is shown by a doc lives in the diagrams tool's tests, not in the Docs
+tests, and it read only the docs under its roots and, by name, the README at the repo's root. So the roadmap's
+picture counted as shown by nobody, and the next code change would have gone red on a test it never touched. A
+docs-only change that adds a picture also runs `LouisAgent.DocDiagrams.Tests`. The list of docs named the one
+top-level doc that had a picture when it was written, instead of saying what it meant, so the tests now read every
+`.md` at the repo's top, and the test beside it, which checks the pictures the docs ask for, reads the same list.
+Skill 18 (testing and shipping: the tests a change can break are found by what reads its files, not by the kind of
+change, and a rule lists places by what they are, not by the ones there today).
+
 ## FX304 · What an await gives you is not yours until it comes back
 
 The click watch gets a ticket from the page when it starts, and hands it back when it goes. The ticket was kept in

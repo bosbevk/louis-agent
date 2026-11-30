@@ -1,4 +1,5 @@
 using LouisAgent.Composition.Messages;
+using LouisAgent.Core.Agent.Messages.Holes.Approvals;
 using LouisAgent.Core.Agent.Messages.Holes.Catalog;
 using LouisAgent.Core.Agent.Messages.Holes.Replay;
 using System.ComponentModel;
@@ -6,8 +7,7 @@ using LouisAgent.Core.Agent.Messages.Holes.Toolsets;
 
 namespace LouisAgent.Core.Agent.Messages;
 // The message enums (src/docs/CLAUDE.md, *Messages and logging*). Each member is named for what happened, and its
-// [Description] is the text, with named holes filled by MessageText.Format (or by the structured logger). Members are
-// added as code is written or moved; the refactor after F4 moves the existing messages here.
+// [Description] is the text, with named holes filled by MessageText.Format (or by the structured logger).
 
 /// <summary>Exception texts for the agent area: what is wrong and how to fix it.</summary>
 public enum AgentErrorMessage
@@ -45,9 +45,20 @@ public enum AgentErrorMessage
     [Holes(typeof(CatalogToolNameIsTheEnginesHoles))]
     CatalogToolNameIsTheEngines,
 
-    // A tool's answers replayed (FX235). A miss never runs the tool.
+    // A tool's answers replayed: a miss never runs the tool.
     [Description(
         "No recorded answer for the tool '{Tool}' with these arguments in trial '{Trial}'. The tool was not run.")]
     [Holes(typeof(ToolReplayMissHoles))]
     ToolReplayMiss,
+
+    [Description(
+        "{Outstanding} request(s) for approval still wait for an answer; the turn goes on once each has one.")]
+    [Holes(typeof(ApprovalsStillWaitingHoles))]
+    ApprovalsStillWaiting,
+
+    [Description("No answer to a request for approval is kept, so there is no turn to go on with.")]
+    NoApprovalAnswers,
+
+    [Description("The chat's history can't say which call a request for approval is for, so no answer is sent.")]
+    ApprovalHistoryUnreadable,
 }

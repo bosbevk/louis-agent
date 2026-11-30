@@ -159,6 +159,18 @@ public class LeadToolsTests
             Is.EqualTo(("louis-agent-guide", false)));
     }
 
+    /// <summary>A turn that runs under no identity's name sends its lead under none, never an empty name.</summary>
+    [Test]
+    public async Task ANamelessTurnsLead_HasNoIdentity()
+    {
+        var sender = new RecordingSender();
+
+        using (TurnIdentity.Use(new TurnIdentity(string.Empty, false) { IsVisitor = true }))
+            await Tools(sender).SendLead("Thandi", "082 000 0000", "a bakery site");
+
+        Assert.That(sender.Sent.Single().Identity, Is.Null);
+    }
+
     /// <summary>A demonstration's lead that only went to the log says so, and that it was a demonstration.</summary>
     [Test]
     public async Task TheLogSender_SaysADemoWasNotMailed()

@@ -8,9 +8,9 @@ using LouisAgent.Identities.Triage;
 namespace LouisAgent.Coding.Tests.Evals;
 
 /// <summary>
-/// The triage manager's eval, replayed from the recordings kept in git (F126.5.3): every fact of every turn is met,
-/// the routing facts among them, with no key and no model. The roles' tools are played back too (FX235), so the
-/// replay reads nothing of the sample and writes no run of its own anywhere but a temp folder.
+/// The triage manager's eval, replayed from the recordings kept in git: every fact of every turn is met, the routing
+/// facts among them, with no key and no model. The roles' tools are played back too, so the replay reads nothing of
+/// the sample and writes no run of its own anywhere but a temp folder.
 /// </summary>
 public class TriageEvalReplayTests
 {
@@ -37,7 +37,8 @@ public class TriageEvalReplayTests
         ["LEADS_FROM"] = "guide@louis-agent.dev",
         ["TRIAGE_RUNS"] = Path.Combine(Kept.Value, "runs"),
         ["TRIAGE_PEOPLE"] = Path.Combine(Kept.Value, "people"),
-        ["TRIAGE_DEPARTMENTS"] = Path.Combine(TestPaths.RepoRoot, "demos", "louis-agent", "config", "departments.yaml"),
+        ["TRIAGE_DEPARTMENTS"] =
+            Path.Combine(TestPaths.RepoRoot, "demos", "louis-agent", "config", "departments.yaml"),
         ["OPEN_IDENTITIES"] = "louis-agent-guide",
         ["AGENT_PEERS"] = "self=http://localhost:8080",
         ["OPEN_SESSIONS_PER_DAY"] = "50",
@@ -45,8 +46,12 @@ public class TriageEvalReplayTests
         ["RATES_FILE"] = Path.Combine(TestPaths.RepoRoot, "demos", "louis-agent", "config", "rates.json")
     };
 
-    /// <summary>What the demo's program composes besides its catalogue: the web and the team's provider.</summary>
-    private static readonly HostServices Services = new(WebAccess.Create, Providers: [AnthropicProvider.Instance]);
+    /// <summary>
+    /// What the demo's program composes besides its catalogue: the web, the team's provider and the demo's rule for
+    /// its tools.
+    /// </summary>
+    private static readonly HostServices Services = new(WebAccess.Create, Providers: [AnthropicProvider.Instance],
+        Approvals: AskBeforePush.Instance);
 
     /// <summary>
     /// Every fact of every turn of the triage manager's eval is met in the replay, and every conversation of the eval

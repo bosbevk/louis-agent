@@ -45,11 +45,17 @@ internal sealed class EngineSkills
         _door = new SkillDoorTools(() => door.Value);
         _making = new SkillMakingTools(() => new SkillDrafting(folder, runner));
         Reload = new SkillReloadTools(() => _library.Value.Reload());
-        Commands = new UserCommands(() => _library.Value, () => display);
+        Decisions = new SkillDecisions(() => _library.Value);
+        Commands = new UserCommands(() => _library.Value, Decisions, () => display);
     }
 
     /// <summary>The skills folder's library, read on this first call.</summary>
     public SkillLibrary Library => _library.Value;
+
+    /// <summary>
+    /// The person's decision about a skill the agent made, for the chat's buttons and the typed commands.
+    /// </summary>
+    public SkillDecisions Decisions { get; }
 
     /// <summary>What the user types that the model never sees.</summary>
     public UserCommands Commands { get; }

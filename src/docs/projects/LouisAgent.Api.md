@@ -201,6 +201,33 @@ go. Each refusal is logged with how long the running turn has gone on and whethe
 tells a chat that is stuck from one that is only busy. Idle sessions are dropped from memory after 4 hours, each time
 a new one opens.
 
+When a turn ends with requests for approval, the person answers each on its own with `POST
+/v1/sessions/{id}/approvals/{requestId}/answer` and `{"answer": "approved"}`, `"approved_for_this_chat"` or
+`"rejected"`, read by its wire name. That only records the answer, under the
+session's turn lock so it never meets a turn halfway, and says how many requests still wait; a retried answer is
+refused and the first one stands. Once none waits, `POST /v1/sessions/{id}/approvals/continue` takes a turn of its
+own and streams it as a message's turn: the approved calls run, the rejected ones are told to the model. It is refused
+while a request waits, so recording an answer never runs a call. The two are `ApprovalHandlers`, and the turn is the
+same `TurnStream` a message's is, opened by `TurnInput.Answers` instead of the person's words.
+
+The API owns where each request stands, and a client shows it. `GET /v1/sessions/{id}/approvals` gives every request
+the chat ever asked, in order, with its stage (waiting, answered while its set waits, or done once settled in the
+history) and what it came to (approved, approved for this chat, rejected, or written over by a message). It is read
+under the session's turn lock, so a turn never shows halfway, and answers 409 while one runs. Done is the decision's,
+not the tool's: whether a call went well is its result's to say. When a message writes an incomplete set over, its
+stream says so first, with an `approvals_written_over` event naming each request, and a typed command, answered here
+without the engine, writes nothing over.
+
+A skill the agent makes in a turn waits for the person's decision, and the turn's stream ends with a `skill_drafted`
+event for it, its name and what it does, before the turn's own end. The person decides with `POST
+/v1/sessions/{id}/skills/{name}/decide` and `approved`, `this_chat_only` or `rejected`, read by its wire name; it
+is the engine's one decision, the one the typed `/approve` and `/reject` take, under the same turn lock as an answer.
+A visitor's chat may decide nothing, neither about a skill nor about a call, and each of the three routes answers it
+with a 403. It is never asked either. A session the open door tagged as its own, or one another agent opened under
+it, which carries the same tag, runs its turns with `IsVisitor` on its `TurnIdentity`, set once when the session is
+made. Core's gate then refuses, in that turn, any call the host's policy would ask about, so no question waits in a
+visitor's chat for an answer the visitor may not give.
+
 Beside memory, every session is written to a store, so a restart doesn't end it. The store is one seam,
 `ISessionStore`, with two implementations: `InMemorySessionStore`, for tests and a developer's machine, and
 `MongoSessionStore`, for a site. `SESSION_STORE` picks one when the host starts, and a store the host registers itself
@@ -220,7 +247,14 @@ its old id, so it comes back with exactly the toolsets, identity and role it had
 system prompt it was saved with, not today's, because the model checks the thinking in its earlier turns against the
 prompt it was sent, and a release may have changed it since. It takes today's tools, and compares their fingerprint
 with the one its last turn was saved with, so it knows whether a release moved them. Then it puts the turns' messages
-back after the system prompt, with their attachments, and the turn goes on as if nothing happened. Its turn count
+back after the system prompt, with their attachments, and the turn goes on as if nothing happened. The calls the
+person approved for this chat come back with it, since the answers in its history carry that mark. Answers kept
+before their set went on are not in the history yet, so a set left half answered is asked again. A turn that sends
+the answers on, the continue route's or a message's over a whole set, keeps them first, as a stored turn of their own
+under the turn's number, with anything the chat added just before them, before any call they approve runs, and saves
+the rest of the turn under the next number (`TurnSave.KeepAnswersFirstAsync`). So a host that stops mid-call
+still has the answers, and the engine closes a call whose result it never kept before the chat's next turn, rather
+than run it again. Its turn count
 goes on from the number of its newest kept turn, not from how many are kept: a command such as `/tools` takes a
 number and keeps nothing, and a turn is written once under its number, so counting the kept turns would reuse one.
 Saving a turn happens just before the turn lets the session go, and a save that fails is logged and lets it go all the
@@ -333,7 +367,10 @@ format is `Claude/ClaudeStreamFormat`. `"stream"` on `POST /v1/sessions` picks t
 default), and the session keeps it.
 
 The engine's updates become `message_start`, then `content_block_start`, `delta` and `stop` (for thinking, text,
-tool_use and tool_result), then `message_delta` (the stop reason and the turn's `usage`), and `message_stop`.
+tool_use and tool_result), then `message_delta` (the stop reason and the turn's `usage`), and `message_stop`. A call
+the host's policy asks about first doesn't run: it comes as an `approval_request` event of its own, with the
+request's id the person answers by, the call's id, the tool's name and its arguments, after any open block is
+closed. It isn't one of Claude's events, so a client made for Claude skips it.
 
 A failure becomes an `error` event in Claude's shape, with the turn's `usage` if a request had come back. The error's
 `type` says what kind of failure it was (`StreamErrorKind`, in `LouisAgent.SessionStream`). It's `api_error` for any
@@ -477,6 +514,8 @@ These are the types involved:
 | `ApiStartup.cs` | The calls a part makes, and a host built by hand: `AddLouisAgentApi` (the services), `UseLouisAgentKey` (the key check, FX18), `MapLouisAgentApi` (every route and the admin routes) and `MapLouisAgentHostGroup` (the `/v1` group for a host's own routes), the last two refusing to map without the key check |
 | `Endpoints/Info/InfoEndpoints.cs` | `/health`, `/v1/prices`, `/v1/rates`, `/v1/rates/display`, `/v1/feeds`, `/v1/feeds/{name}`, `/v1/feeds/{name}/{id}`, `/v1/toolsets`, `/v1/model`, `/v1/roles`, `/v1/llm-profiles`: what this instance is and has |
 | `Endpoints/Sessions/SessionEndpoints.cs` | `POST /v1/sessions` (`201` with `Location`; with `"stream"`, the format, refused as a 400 when unknown), `GET` and `DELETE /v1/sessions/{id}`, `GET /v1/sessions/{id}/work` (its steps from its history, without its thinking; `Sessions/Work/SessionWorkReplyFactory`, F127.4.2), `POST /v1/sessions/{id}/cancel` and `/messages` (the turn as SSE, through `TurnStream`) |
+| `Endpoints/Sessions/ApprovalHandlers.cs` | `GET /v1/sessions/{id}/approvals` (where each request stands, read under the turn lock), `POST /v1/sessions/{id}/approvals/{requestId}/answer` (records one answer, a JSON receipt, runs nothing), `POST /v1/sessions/{id}/approvals/continue` (the turn the answers send, as SSE, refused while a request waits) and `POST /v1/sessions/{id}/skills/{name}/decide` (a decision about a skill the agent made); a visitor's chat gets a 403 from each |
+| `Sessions/Requests/TurnInput.cs` | What opens a turn: the person's words, or their kept answers, and the engine's stream for it |
 | `Endpoints/ApiErrors.cs` | The one error body every endpoint returns |
 | `Site/` | A site's pages as HTML (F121): `SitePages.MapLouisAgentSite`, the one call; `SiteRoutes`, the page an address names, among the site's pages and those its areas bring through `SitePageAssemblies` (F164.1) (an address under `/admin` names none: a site's own admin page is never rendered for a search engine or listed for the guide, F142; nor does a page with `[Authorize]`, F164.1); `SitePageHandler`, the endpoint with the rendered pages it keeps; `PageShell`, the page put into `index.html`; `Cards/`, a page's own share card found by where its file is (`PageCards`, `PageCard`, F169.6); `Rendering/`, the page rendered with `HtmlRenderer` and a `HeadOutlet` (`PagePrerenderer`, `PrerenderRoot`, `RenderedPage`, and the stand-ins for navigation and scripts); `Places/` (F127.7, ADR 0121), every section, card and piece of the site's pages, read from those renders (`SitePlaces`, rendered once when first asked; `PlaceReader` and `HtmlTag`, plain string reading; `PlaceSearch`, word matching), which `MapLouisAgentSite` hands the engines' context for the site pack's `FindPlace`, and `SitePlaceSearch`, the open route a visitor's search asks (F164.2); `MarkupText`, the words of some markup both readers ask; `Reading/` (F126.3.3), a page as a message carries it (`PageReader`, `PageLinks`, `VisibleMarkup`, `ReadPages`, and `SitePageRoute`, the open route an eval's run asks) |
 | `Endpoints/Workspace/WorkspaceEndpoints.cs` | `GET /v1/workspace/entries`, `GET /v1/workspace/file` (text ≤ 1 MB; secret files listed but not readable) |

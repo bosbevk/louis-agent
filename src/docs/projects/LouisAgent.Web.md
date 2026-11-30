@@ -117,15 +117,58 @@ browser's settings, choosing a language, a chat's costs. `ChatShell` holds these
 
 Follow one message through four steps.
 
-**One runner holds the turn's life.** `ChatRunner` holds what every chat page does with a message. It keeps the
-draft and its attachments, and the page the visitor is reading when one is set, which is sent once and then
-forgotten. It opens the session on the first message, streams the answer, can stop it, saves the chat, and puts
-errors in the app's own words, through `ChatWords`, which also writes a new chat's title.
+**One runner holds the chat's life, and one player plays each turn.** `ChatRunner` holds what every chat page does
+with a message. It keeps the draft and its attachments, and the page the visitor is reading when one is set, which
+is sent once and then forgotten. It opens the session on the first message, adds the turn, can stop it, and puts
+errors in the app's own words, through `ChatWords`, which also writes a new chat's title. The answer itself it hands
+to `TurnPlayer`, which plays the stream's events into the turn and saves the chat when the stream ends, however it
+ends, telling the turn's end once.
+
+A turn can end waiting on calls the host's policy asks about. Each `approval_request` becomes a `PendingApproval` on
+the turn, kept with the chat, and `TurnView` draws an `ApprovalCard` for it, the tool and what it would be called
+with, and three buttons: Approve, Approve for this chat, which lets a later identical call in the chat run unasked,
+and Reject. A press goes to `ChatRunner.AnswerApprovalAsync`, which sends that one answer by its name through
+`ChatApprovals` and the API's record route, and runs nothing. A refused answer, a stale button among
+them, says why in the notice and the request still waits. Once the API says no request waits, the runner adds a new
+turn and hands the API's continue stream to the same `TurnPlayer`, so the turn the answers send is played exactly as
+a message's is. The chat page wires the buttons; a site's widget, whose visitor is never asked, doesn't.
+
+Each request has a state, `ApprovalState`: waiting, approved, approved for this chat, rejected, or written over. The
+last is what the person's new message does to a set not every request of which had its answer. The engine rejects
+the whole set and says so first on the message's stream, an `approvals_written_over` event naming each request, an
+answered one too. The chat marks exactly those, and only when the event arrives (`ChatApprovals.WriteOver`, from
+`TurnPlayer`), so a message the API refuses, or a typed command, which cancels nothing, leaves the cards as they
+were. A written-over card says "Not answered. You wrote instead." with no buttons, the state is saved with the turn
+so a reload shows the same, and an answer to a request no longer waiting sends nothing.
+
+The browser never keeps a decision of its own, though: what it saved is only what it last showed. When the chat page
+opens a chat, after an answer the API refuses (a stale card), and after an answers' turn that couldn't go on, the
+runner asks the API where each request stands (`GET .../approvals`) and shows every card as the API holds it
+(`ChatApprovals.ShowAsTheApiHoldsAsync`). So an answer the API kept before a reload shows on its card, and a set the
+API waits on again, after a failed turn or an API restart that lost a half-answered set, shows its buttons again.
+
+The API won't say while a turn runs, since the chat is changing under it, and answers 409. That passes when the turn
+ends, so the runner asks again: after a second, then two, four and eight, then every ten seconds, for up to two
+minutes (`BusyBackoff`, Microsoft's Retry pattern with exponential backoff). Only that busy answer is asked again. A
+chat the API let go (404) or a network that failed is asked once, and its cards stay as they are, and so do they when
+the two minutes run out, until the next answer or message brings the API's word. The chat draws at once while this
+goes on, and a card changes only when the API answers. One asking runs at a time: opening another chat, or a new one,
+stops the asking for the one before, so a late answer never lands on the wrong chat. Leaving the chat page stops it
+too: the shell's `DisposeAsync` lets the runner go, and the runner lets its approvals go, which cancel the asking and
+dispose its cancellation source.
+
+A skill the agent made in a turn comes as a `skill_drafted` event, which becomes a `DraftedSkill` on the turn, and
+`TurnView` draws a `SkillCard` for it, its name and what it does, with three buttons: Approve for every chat, Only
+this chat, and Reject. Until one is pressed no chat can use the skill. A press goes to `ChatRunner.DecideSkillAsync`,
+which sends the decision by its name through `ChatApprovals` to the API's decision route, the same one the typed
+`/approve` and `/reject` take, and plays no turn: the agent hears of it on the next message. Both kinds of card say a
+refusal the same way, through `DecisionSent`, so a stale button or a decision taken elsewhere shows why in the
+notice.
 
 Every turn the API ends says why it stopped, a cancelled one too. So a stream that closes without that has been cut
-short, and the runner says so on the turn, with how long it ran, instead of passing it off as a whole answer.
+short, and the player says so on the turn, with how long it ran, instead of passing it off as a whole answer.
 
-While the answer streams, it raises a redraw at most every 50 ms and always draws the last update. The last
+While the answer streams, the player raises a redraw at most every 50 ms and always draws the last update. The last
 update matters. Without it, an update that comes just after a redraw would wait for the next event, which can
 be half a minute away while a tool runs. The page would sit behind and then seem to print everything at once.
 
@@ -1374,7 +1417,7 @@ This section is for looking a file up, not for reading through. Each row is a fo
 |---|---|
 | `Api/` | `AgentApi`, `AgentApiException` (an error with its status). The events are the session-stream reader's `SessionEvent`s (`LouisAgent.SessionStream`). `Api/Budgets/`: `BudgetApi`, a chat's calls to the site's budgets (its visitor's day, its ask, going on) |
 | `Api/AskedToolset.cs`, `Api/ScriptLanguage.cs` | The browser side's own copies of the names it uses (it cannot reference core); a test in `api.tests` checks them against core's, so they cannot drift (ADR 0043) |
-| `Chats/` | The records (`Chat`, `Turn`, `Block`, `BlockKind`, `Attachment`), the stream's folding (`TurnStream`, `Delegation`, `WorkStatus`, `RolePhases`, `SubagentAnswer`) and `ChatRunner`. `Chats/Asks/`: `ChatAsks` and `BudgetAskWatch`, a stopped chat's ask checked and going on. `Chats/Words/`: `ChatWords`, a new chat's title and an error in the app's words |
+| `Chats/` | The records (`Chat`, `Turn`, `Block`, `BlockKind`, `Attachment`), the stream's folding (`TurnStream`, `Delegation`, `WorkStatus`, `RolePhases`, `SubagentAnswer`) and `ChatRunner`. `Chats/Playing/`: `TurnPlayer`, a stream of events played into a turn, the same for every way a turn starts. `Chats/Approvals/`: `PendingApproval` with its `ApprovalState`, `ApprovalAnswer`, `DecisionSent` and `ChatApprovals`, a turn's requests for approval and the answers sent to them, and in `Skills/` `DraftedSkill` and `SkillAnswer`, the skills made and the decisions sent; the calls are `Api/Approvals/ApprovalApi`, the cards `Controls/Turns/Approvals/ApprovalCard` and `SkillCard`, its words `Text/Approvals/ApprovalText` on `ChatText`. `Chats/Asks/`: `ChatAsks` and `BudgetAskWatch`, a stopped chat's ask checked and going on. `Chats/Words/`: `ChatWords`, a new chat's title and an error in the app's words |
 | `Chats/Calls/` | `CardCall`, `OfferCall`, `Offered`, `OfferChoice`, `CardsLast`: the tool calls the chat draws (F127.4.1); `WatchedAsk`, an ask shown in its agent's window (F127.4.2) |
 | `Components/` | `CurrencySwitcher`, its C# in its `.razor.cs`. The turn's views, `TurnView`, `BlocksView` and `DelegationCard`, are controls in `Controls/Turns/`, `DrawnCard` is in `Controls/Graphs/` and `OfferCards` in `Controls/Questions/` |
 | `Components/Areas/` | `SiteAreasServices` (`AddSiteAreas`), `SiteAreasBuilder`, `SiteArea` and `SiteAreas`: how a site names its areas (F127.6) |

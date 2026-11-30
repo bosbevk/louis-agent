@@ -4,6 +4,7 @@ using LouisAgent.Api.Site.Rendering;
 using LouisAgent.Composition.Sites;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Hosting;
+using LouisAgent.Core.Hosting.Engines;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Hosting;
@@ -14,8 +15,8 @@ using Microsoft.AspNetCore.Components.Rendering;
 namespace LouisAgent.Api.Tests.Site.Places;
 
 /// <summary>
-/// F127.7, Louis: "they should also get Page Urls all of them inorder for the agent to go from one page to another and
-/// selct it"; his question, "is there not a better way" than a hand-kept map. The site's own pages, rendered as the
+/// The agent gets the address of every place, so it can go from one page to another and pick a place, with no
+/// hand-kept map. The site's own pages, rendered as the
 /// prerender renders them, are read into an index of every place: each section, card and piece at its own address
 /// (ADR 0107), with its heading and its first words, so the guide can find one on any page.
 /// </summary>
@@ -64,8 +65,9 @@ public class SitePlacesTests
     [Test]
     public async Task MappingASite_GivesTheAgentItsPlaces()
     {
-        var engines = new AgentEngineFactory(new FakeChatClient(),
-            new AgentOptions { WorkspaceRoot = Path.GetTempPath() });
+        var options = new AgentOptions { WorkspaceRoot = Path.GetTempPath() };
+        var parts = new AgentEngineFactoryParts(new FakeChatClient(), options);
+        var engines = new AgentEngineFactory(parts);
         var builder = WebApplication.CreateBuilder();
         builder.WebHost.UseTestServer();
         builder.Services.AddSingleton(engines);

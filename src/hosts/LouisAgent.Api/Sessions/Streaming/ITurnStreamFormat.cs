@@ -6,7 +6,7 @@ using Microsoft.Extensions.AI;
 namespace LouisAgent.Api.Sessions.Streaming;
 
 /// <summary>
-/// The writer of one turn's events (F18 step 1f). The turn and the session view call only this: a format renders what
+/// The writer of one turn's events. The turn and the session view call only this: a format renders what
 /// the turn is in its own shape, and the turn's usage is computed once (<see cref="TurnUsage"/>) and only rendered
 /// here.
 /// </summary>
@@ -21,14 +21,19 @@ public interface ITurnStreamFormat
     /// <summary>Plain text the turn writes itself, outside the model's answer.</summary>
     IEnumerable<SseItem<string>> Text(string text);
 
-    /// <summary>A sub-session's event, nested under the call that opened it (F5).</summary>
+    /// <summary>A sub-session's event, nested under the call that opened it.</summary>
     SseItem<string> SubSession(SubSessionEvent sub);
 
     /// <summary>
-    /// One of the site's budgets passed a warning (F7.2), in the words the chat shows, beside the answer, which goes
-    /// on.
+    /// One of the site's budgets passed a warning, in the words the chat shows, beside the answer, which goes on.
     /// </summary>
     SseItem<string> Warning(string words);
+
+    /// <summary>
+    /// A skill the agent made in this turn, waiting for the person's decision, with what it does: after any open
+    /// block is closed.
+    /// </summary>
+    IEnumerable<SseItem<string>> SkillDrafted(string name, string? description);
 
     /// <summary>The turn's end: its stop reason, and its usage when one was recorded (null otherwise).</summary>
     IEnumerable<SseItem<string>> Stop(string stopReason, TurnUsage? usage);

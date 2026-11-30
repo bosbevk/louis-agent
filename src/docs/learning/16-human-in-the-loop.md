@@ -226,5 +226,60 @@ reads but the carry-on line.
 minutes, and an approval after that reaches it only on its next message. A waiting ask of a budget the admin has
 since removed still shows on the list, with no spending beside it, until it is answered or its chat is gone.
 
+## F41.2: a call waits for a person, bound to its answer (2026-11-30)
+
+Until F41.2 the agent ran every call the model made. A person could only stop a skill the agent had written, by
+typing `/approve` or `/reject`. Now a tool can wait for a person. The host's policy reads each tool's declared effect,
+the four MCP hints F41.1 put on every tool, and says run, ask or refuse. A call to ask about ends the turn unrun, and
+the person answers it: once, for the rest of this chat, or no. The web chat draws a card with three buttons, the CLI
+asks a one-letter question in the console, and Rider shows its own permission dialog. A skill the agent makes asks
+at once too, on a card of its own. ADR 0138 holds the rules, so later work keeps them.
+
+**The proof came first.** Microsoft.Extensions.AI has the pieces, `ApprovalRequiredAIFunction` and the request and
+response contents, but its docs say plainly that enforcing the approval is the caller's job. So the plan's first six
+steps were tests only, over the real pipeline, before a line of integration. Most of the library's promises held. A
+waiting call never ran, an approval ran it once with its own arguments, a rejection told the model why, and a chat
+written to the store and read back could still be answered. Three did not hold, and each became one of Louis's picks.
+The tool loop trusted the call inside the answer: an approval with the right id but `Pay(500)` paid 500. So an answer
+is now only an id and a choice, and the engine builds the call from what it asked. The loop marked a call in the
+history it was handed, changing an earlier message. So it gets the turn's own copies, and the history stays as sent.
+And a request left unanswered made the next turn throw. So a new message now rejects the whole waiting set, kept
+answers too. The lesson is the one F41.2 was planned around: a library's promise that a design rests on is proved
+where it can fail, before anything is built on it (skill 18).
+
+**One lifecycle, in the engine.** Recording an answer and going on are two operations, `AnswerApproval` and
+`StreamAnswersAsync`, so a retried request can't run a call twice and recording never runs anything (Command–Query
+Separation). The policy is a Strategy, one small class per host, as the providers are, and the coding demo's
+`AskBeforePush` asks only before a push. "Approved for this chat" is a Decorator on the turn's stream,
+`RememberedCalls`, which answers the same call with the same arguments itself and counts those turns against the
+message's tool-round limit, so a model repeating it can't run on alone. On the web side the loop that plays a turn
+was pulled out of `ChatRunner` into `TurnPlayer` (Fowler's Extract Class), so the turn the answers send is played
+exactly as a message's turn, not by a second copy of it. And every host goes through the same engine operations, so
+a typed command can never do what a button may not.
+
+**A visitor approves nothing.** Building the sites' half turned up two things. A visitor's chat may not answer, since
+the answer routes refuse it with 403. So a site with a destructive tool would have put a question to someone who
+could never answer it, and the turn would wait forever. Louis's pick put the rule in core, as an authorization
+invariant: the host marks a visitor's turn once, from how the session was opened, and the gate turns any ask into a
+refusal, whatever the host's policy. The second thing was that the guide asks the showroom's agents with `AskAgent`,
+then marked destructive, so the live demo would have been refused. Asking another agent changes nothing itself,
+though. The asked agent runs in its own session, with its own tools and its own host's policy, and as a visitor's
+session too, since it carries its parent's tag. So `AskAgent` is now not destructive, and delegating can't win the
+asked agent anything the visitor couldn't approve. The split ADR 0138 writes down is the useful idea here: the policy
+is the host's to configure, and the guarantees around it, binding, the whole set and the visitor rule, are not.
+
+**What was measured.** The skill door's new description changed what the model reads, so two eval recordings were
+made again live, for about $0.05. The coding agent passed 8 of 8, and triage 5 of 6, its one miss a judge's criterion
+on wording, not a fact, which is Louis's to flip or leave. Nothing else was measured: the change adds no model
+request to a turn that asks nothing.
+
+**What wasn't checked, and what was left.** The skill card was held by its tests, not looked at in a browser, since no
+running chat had a drafted skill to show. Rider's permission dialog was proved against the protocol's own examples
+in a scripted test, not in Rider itself, and the CLI's question was not tried by hand. The tool-round limit the
+remembered calls count against is still a constant, ten, which CL81 makes a host setting with the other limits.
+
+**Side lesson for #18.** One step's commit went in with a red test, because a pipe hid the test's own exit code behind
+`grep`'s. Since then a commit goes only on the test command's own result, with `set -o pipefail`.
+
 ---
 [Write-ups](README.md) · [Goal](../GOAL.md) · [12 · Evaluation](12-evaluation.md)

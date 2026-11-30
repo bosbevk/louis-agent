@@ -3,9 +3,9 @@ using LouisAgent.Composition.Packs;
 namespace LouisAgent.Composition.Sessions;
 
 /// <summary>
-/// Who a turn runs as, as the tools in it can read it (F127.2, Louis's pick "the identity says so"): the session's
-/// identity, by name, and whether that identity is a demonstration, so a tool that acts for a business (the leads
-/// pack's) can tell a demonstration's request from a real one without being told by the model.
+/// Who a turn runs as, as the tools in it can read it: the session's identity, by name, whether that identity is a
+/// demonstration, so a tool that acts for a business (the leads pack's) can tell a demonstration's request from a
+/// real one without being told by the model, and whether the turn is a visitor's, who may approve nothing.
 /// </summary>
 /// <remarks>
 /// Ambient context, held in an <see cref="AsyncLocal{T}"/> as the visitor's place (<c>UserPlace</c>) is: the host
@@ -17,8 +17,7 @@ namespace LouisAgent.Composition.Sessions;
 /// Whether the identity says it's a demonstration (<see cref="IAgentIdentity.IsDemonstration"/>).
 /// </param>
 /// <param name="EndsEachAnswerWith">
-/// The tool each answer ends with (<see cref="IAgentIdentity.EndsEachAnswerWith"/>, FX139), if the identity names
-/// one.
+/// The tool each answer ends with (<see cref="IAgentIdentity.EndsEachAnswerWith"/>), if the identity names one.
 /// </param>
 /// <param name="StopsOn">
 /// The messages after which an answer owes no closing tool (<see cref="IAgentIdentity.StopsOn"/>), if any.
@@ -30,6 +29,12 @@ public sealed record TurnIdentity(
     IReadOnlyList<string>? StopsOn = null)
 {
     private static readonly AsyncLocal<TurnIdentity?> CurrentIdentity = new();
+
+    /// <summary>
+    /// The turn is a visitor's: someone the host let in without a key, who may approve nothing an owner controls. The
+    /// host sets it once, from how the session was opened, never from a name or the screen.
+    /// </summary>
+    public bool IsVisitor { get; init; }
 
     /// <summary>Who the running turn runs as; none outside a turn.</summary>
     public static TurnIdentity? Current => CurrentIdentity.Value;

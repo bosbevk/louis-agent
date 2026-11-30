@@ -1657,3 +1657,50 @@ was the same, but the lines ran far past 120, so that file was restored and give
 Concept: *20 Extensibility* in the [goal](../GOAL.md), one way to make a thing, so another agent on core and every
 host are built the same way and a new part is named in one place. Also *18 Testing and shipping*, a refactoring held
 by the tests already there, with a test first only for the part a caller sees.
+
+## CL80: a clean engine factory (2026-11-30)
+
+The engine was clean, and the factory that makes one for each chat was not. During F41.2's step 8, which gave it
+the host's approval policy, Louis wrote "we should clean up this factory, factories should be clean", then "now". It
+took fifteen constructor parameters into fourteen fields, checked a request, kept a cache, built each engine part by
+part, and worked out a size estimate for its log line. He picked CL79's shape with one refinement: "don't
+automatically make every extracted responsibility a class. Keep the design proportional to what each responsibility
+actually does." His picture of the target was a chain: the host assembles, it passes one parts object, the factory
+manages reuse, and a builder makes one profile's engine.
+
+**The baseline came first.** Before anything moved, four tests pinned what the cache did: twenty requests at once for
+one profile build it once; a build that fails is kept, so the next request fails the same way without building again;
+two profiles' engines are apart but write to one ledger; and an engine the cache dropped keeps working for whoever
+holds it. The second is not obviously right. A `Lazy` that throws keeps its exception, so a failed profile stays
+broken until the cache drops it. But the job of a refactoring is to keep behaviour, and a test that writes down what
+the code does today is how you know you kept it. The first run of those tests counted three builds where one was
+expected, which looked like a race. It wasn't: NUnit runs every test of a class on one instance, so a counter field
+carried other tests' builds. Reset before each test, three cold runs built once each.
+
+**Then the parts, and four questions on the way.** The factory's inputs became one record, `AgentEngineFactoryParts`,
+which `AgentHost`, the composition root, fills. Louis asked whether it and `AgentEngineParts`, which share eight parts,
+could share an interface. An interface would only name the overlap; the eight declarations would stay twice. He
+picked composition: the factory's parts hold one `AgentEngineParts` as `EngineDefaults`, and a profile changes only
+its own with `with`. A session on its own LLM profile takes five parts from that model and keeps three of the
+instance's, and a test holds both sides of that line, with the host's objects carried by reference. He kept both
+records internal, so no engine configuration became public API; three test projects that make a factory were let
+see core's internals instead. He asked whether the records should be built through a constructor, and the answer
+became a rule in ADR 0040: what a type can't exist without comes through its constructor, and options are init
+properties with defaults. And seeing the profile builder take both the parts and a copy of their defaults, he asked
+why. The factory had been completing the defaults with the recordings store and its clock. Now the host completes
+them, so they arrive whole, through `AgentEngineParts.WithRecordings`, the one place that knows a store comes with one
+clock.
+
+**What it is now.** The factory checks a request, keeps the engines, hands a build to `ProfileEngineBuilder` and
+answers what the host can offer, in 154 lines where there were 274. The size estimate stayed a few lines inside the
+builder, not a class of its own, by the refinement.
+
+**What went wrong.** The cleanup grew questions as it went, each a good one, and each changed a step already made: the
+record was reshaped twice after it was first written. Asking about the shape of a parameter object before writing it,
+how it is constructed and what it shares with the records beside it, would have saved two rounds.
+
+**No eval measured it, and no paid run was made.** The proof is the baseline, the profile builder's tests and the
+full unit suite, 8,176 tests.
+
+Concept: *20 Extensibility*, the composition root that assembles, the coordinator that reuses and the builder that
+constructs. Also *18 Testing and shipping*, characterisation tests before a refactor, for behaviour no test held yet.

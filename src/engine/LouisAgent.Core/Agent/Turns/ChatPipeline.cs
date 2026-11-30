@@ -12,7 +12,7 @@ namespace LouisAgent.Core.Agent.Turns;
 /// <summary>
 /// The chat client a turn runs on (S, CL15, from AgentEngine): the middleware in its order, the one place to read
 /// when a request looks wrong. Outermost first: the tool loop with the guards, the tools kept on the final request,
-/// the turn's budgets asked (F7.2), usage recorded (inside the tool loop, so each round is its own request and
+/// the turn's budgets asked, usage recorded (inside the tool loop, so each round is its own request and
 /// record), truncated tool calls marked,
 /// the request traced, then, innermost and next to the provider, the model's recorded answers where the process keeps
 /// a store (<see cref="ModelReplayChatClient"/>, F18 step 4e): below the marking, so a replayed cut-off answer is
@@ -22,9 +22,15 @@ namespace LouisAgent.Core.Agent.Turns;
 /// </summary>
 internal static class ChatPipeline
 {
+    /// <summary>
+    /// How many rounds of tool calls a message may run: the tool loop's own, and the turns that go on by themselves
+    /// after a call approved for the chat.
+    /// </summary>
+    internal const int MaxToolRounds = 10;
+
     /// <summary>Builds the turn's client, its middleware in the order above.</summary>
     /// <param name="concurrentToolCalls">
-    /// Run a round's tool calls at once (F34); only for toolsets that allow it.
+    /// Run a round's tool calls at once; only for toolsets that allow it.
     /// </param>
     public static IChatClient Build(IChatClient chatClient, ToolCallGuards guards, IUsageSink? usageSink,
         IUsageMapper? usageMapper, bool concurrentToolCalls,
@@ -33,8 +39,8 @@ internal static class ChatPipeline
         var pipeline = new ChatClientBuilder(chatClient)
             .UseFunctionInvocation(configure: c =>
             {
-                c.MaximumIterationsPerRequest = 10;
-                // F34: a round's calls at once, for an engine whose toolsets all allow it
+                c.MaximumIterationsPerRequest = MaxToolRounds;
+                // A round's calls at once, for an engine whose toolsets all allow it
                 // (ToolsetCatalog.RunsInParallel).
                 c.AllowConcurrentInvocation = concurrentToolCalls;
                 c.FunctionInvoker = guards.InvokeAsync;
@@ -42,7 +48,7 @@ internal static class ChatPipeline
                 c.IncludeDetailedErrors = true;
             })
             .Use(guards.KeepToolsOnFinalRequestAsync, guards.KeepToolsOnFinalRequestStreamingAsync)
-            // Each round is checked against the turn's budgets before it is sent (F7.2); a refused one is never
+            // Each round is checked against the turn's budgets before it is sent; a refused one is never
             // recorded, since it never reached the model.
             .Use(inner => new BudgetCheckingChatClient(inner));
         // Inside the tool loop, so each round is its own request and record; outside it would see one call per turn.
@@ -70,12 +76,12 @@ internal static class ChatPipeline
         var recorded = usageSink is null
             ? traced
             : new UsageRecordingChatClient(traced, usageSink, mapper: usageMapper);
-        // A summary or a tool's model spends too, so it is checked against the turn's budgets first (F7.2).
+        // A summary or a tool's model spends too, so it is checked against the turn's budgets first.
         return new BudgetCheckingChatClient(recorded);
     }
 
     /// <summary>
-    /// A model a pack's tool was given (F171.1): the summaries' layers, and over them a scope whose purpose is
+    /// A model a pack's tool was given: the summaries' layers, and over them a scope whose purpose is
     /// <c>tool</c>, so its ledger row is the tool's and keeps the turn it ran in.
     /// </summary>
     public static IChatClient BuildToolClient(IChatClient chatClient, IUsageSink? usageSink,

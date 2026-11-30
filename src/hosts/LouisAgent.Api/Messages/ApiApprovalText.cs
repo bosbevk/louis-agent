@@ -1,0 +1,40 @@
+using System.ComponentModel;
+using LouisAgent.Api.Messages.Holes.Approvals;
+using LouisAgent.Composition.Messages;
+
+namespace LouisAgent.Api.Messages;
+
+/// <summary>
+/// What the API answers a person deciding what the agent may do: an answer to a request for approval, going on once
+/// none waits, and a decision about a skill the agent made, each refusal saying why.
+/// </summary>
+/// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0009-message-text-as-enum-templates.md">ADR 0009: message text as enum templates</seealso>
+public enum ApiApprovalText
+{
+    [Description("Send the answer: 'approved', 'approved_for_this_chat' or 'rejected'.")]
+    ApprovalAnswerMissing,
+
+    [Description("This chat asked for no approval '{RequestId}'.")]
+    [Holes(typeof(ApprovalRequestUnknownHoles))]
+    ApprovalRequestUnknown,
+
+    [Description("The approval '{RequestId}' has its answer already, and the first answer stands.")]
+    [Holes(typeof(ApprovalAlreadyAnsweredHoles))]
+    ApprovalAlreadyAnswered,
+
+    [Description("This chat's history can't say which call an approval is for, so no answer is taken.")]
+    ApprovalHistoryUnreadable,
+
+    [Description("{Outstanding} approval(s) still wait for an answer; the chat goes on once each has one.")]
+    [Holes(typeof(ApprovalsOutstandingHoles))]
+    ApprovalsOutstanding,
+
+    [Description("No approval waits for this chat to go on.")]
+    NoApprovalsToGoOn,
+
+    [Description("Send the decision: 'approved', 'this_chat_only' or 'rejected'.")]
+    SkillDecisionMissing,
+
+    [Description("Only the chat's owner decides what the agent may do; a visitor's chat can't.")]
+    VisitorMayNotDecide,
+}

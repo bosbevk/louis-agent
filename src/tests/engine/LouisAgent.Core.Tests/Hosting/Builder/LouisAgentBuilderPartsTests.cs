@@ -1,3 +1,6 @@
+using LouisAgent.Composition.Sessions;
+using LouisAgent.Core.Agent.Approvals;
+using LouisAgent.Core.Agent.Tools;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Hosting.Builder;
@@ -13,8 +16,8 @@ using Microsoft.Extensions.AI;
 namespace LouisAgent.Core.Tests.Hosting.Builder;
 
 /// <summary>
-/// F140.1: the host's parts on the builder, its model providers, its web, its telemetry and its tool
-/// discovery, become the <see cref="HostServices"/> a host is built with, and none of each where none was named.
+/// The host's parts on the builder, its model providers, its web, its telemetry, its tool discovery and its
+/// approval policy, become the <see cref="HostServices"/> a host is built with, and none of each where none was named.
 /// </summary>
 public class LouisAgentBuilderPartsTests
 {
@@ -52,6 +55,31 @@ public class LouisAgentBuilderPartsTests
             Assert.That(services.Telemetry, Is.SameAs(NoTelemetry.Instance));
             Assert.That(services.Discovery, Is.SameAs(NoToolDiscovery.Instance));
         });
+    }
+
+    /// <summary>
+    /// A host's approval policy is the one the services hold; a host that names none asks before anything destructive.
+    /// </summary>
+    [Test]
+    public void TheApprovalPolicy_IsTheHostsOrAskBeforeDestructive()
+    {
+        var ownPolicy = new RunEverything();
+
+        var named = new LouisAgentBuilder().Approvals(ownPolicy).BuildServices();
+        var unnamed = new LouisAgentBuilder().BuildServices();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(named.ApprovalsOrDefault, Is.SameAs(ownPolicy));
+            Assert.That(unnamed.ApprovalsOrDefault, Is.SameAs(AskBeforeDestructive.Instance));
+        });
+    }
+
+    /// <summary>A host's own policy that lets every tool run.</summary>
+    private sealed class RunEverything : IApprovalPolicy
+    {
+        /// <summary>Every tool runs.</summary>
+        public ToolApproval Decide(ToolEffect effect, string tool, TurnIdentity? identity) => ToolApproval.Run;
     }
 
     /// <summary>A provider that hands out the fake model.</summary>

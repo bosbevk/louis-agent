@@ -27,7 +27,7 @@ internal sealed record MessageStartBody(
     IReadOnlyList<string> Toolsets,
     string? SessionRole);
 
-/// <summary>A subagent's own event, nested under the call that opened its session (F5).</summary>
+/// <summary>A subagent's own event, nested under the call that opened its session.</summary>
 internal sealed record SubSessionEventData(string? ToolUseId, string Agent, string Event, JsonElement Data)
 {
     /// <summary>The event's name inside its data.</summary>
@@ -57,14 +57,52 @@ internal sealed record MessageStopEvent
 }
 
 /// <summary>
-/// One of the site's budgets passed a warning (F7.2). Not one of Claude's events: its clients skip a type they don't
-/// know, and ours show the words.
+/// One of the site's budgets passed a warning. Not one of Claude's events: its clients skip a type they don't know,
+/// and ours show the words.
 /// </summary>
 internal sealed record BudgetWarningEvent(string Message)
 {
     /// <summary>The event's name inside its data.</summary>
     [JsonPropertyOrder(-1)]
     public string Type => "budget_warning";
+}
+
+/// <summary>
+/// The agent wants to make a call the host asks about first: the request's id the person answers by, the call's id,
+/// the tool's name and what it would be called with. Not one of Claude's events: its clients skip a type they don't
+/// know, and ours show a card.
+/// </summary>
+internal sealed record ApprovalRequestEvent(
+    string RequestId,
+    string ToolUseId,
+    string Name,
+    IDictionary<string, object?> Input)
+{
+    /// <summary>The event's name inside its data.</summary>
+    [JsonPropertyOrder(-1)]
+    public string Type => "approval_request";
+}
+
+/// <summary>
+/// The requests the person's new message wrote over: their set wasn't whole, so every one of them was rejected and
+/// nothing from it ran. Not one of Claude's events: its clients skip a type they don't know, and ours mark the cards.
+/// </summary>
+internal sealed record ApprovalsWrittenOverEvent(IReadOnlyList<string> RequestIds)
+{
+    /// <summary>The event's name inside its data.</summary>
+    [JsonPropertyOrder(-1)]
+    public string Type => "approvals_written_over";
+}
+
+/// <summary>
+/// The agent made a skill in this turn, which waits for the person's decision: its name and what it does. Not one of
+/// Claude's events: its clients skip a type they don't know, and ours show a card with the three choices.
+/// </summary>
+internal sealed record SkillDraftedEvent(string Name, string? Description)
+{
+    /// <summary>The event's name inside its data.</summary>
+    [JsonPropertyOrder(-1)]
+    public string Type => "skill_drafted";
 }
 
 /// <summary>

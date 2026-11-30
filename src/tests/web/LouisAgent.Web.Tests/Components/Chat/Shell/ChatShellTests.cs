@@ -1,5 +1,7 @@
+using LouisAgent.Testing;
 using LouisAgent.Web.Api;
 using LouisAgent.Web.Chats;
+using LouisAgent.Web.Chats.Approvals;
 using LouisAgent.Web.Components.Areas;
 using LouisAgent.Web.Components.Areas.Themes;
 using LouisAgent.Web.Components.Chat.Header;
@@ -116,6 +118,51 @@ public class ChatShellTests
         cut.WaitForAssertion(() =>
             Assert.That(cut.Find(".notice").TextContent, Does.Contain("isn't saved in this browser")));
     }
+
+    /// <summary>
+    /// Opening a chat with approval cards asks the API where their requests stand, so a reload shows the API's truth
+    /// rather than what the browser last saved.
+    /// </summary>
+    [Test]
+    public async Task OpeningAChatWithCards_AsksTheApiWhereTheyStand()
+    {
+        using var ctx = Context(out _, out var asked);
+        // The browser's store, read as a page reads it, holding a chat whose card waits.
+        var store = ctx.Services.GetRequiredService<ChatStore>();
+        await store.LoadAsync();
+        var waiting = new Turn { Approvals = [new PendingApproval("r1", "WriteWorkspaceFile")] };
+        store.Chats.Add(new LouisAgent.Web.Chats.Chat { SessionId = FixtureApi.SessionId, Turns = [waiting] });
+
+        var cut = Render(ctx, parameters => parameters.Add(shell => shell.SessionId, FixtureApi.SessionId));
+
+        cut.WaitForAssertion(() => Assert.That(asked.Requests.Select(request => request.Url),
+            Has.Some.EndsWith($"/v1/sessions/{FixtureApi.SessionId}/approvals")));
+    }
+
+    /// <summary>
+    /// Leaving the chat page while a turn keeps the API busy stops the asking: the chat would ask again a second
+    /// later, and it doesn't.
+    /// </summary>
+    [Test]
+    public async Task LeavingThePageWhileTheApiIsBusy_StopsTheAsking()
+    {
+        using var ctx = Context(out _, out var asked, approvalsBusy: true);
+        var store = ctx.Services.GetRequiredService<ChatStore>();
+        await store.LoadAsync();
+        var waiting = new Turn { Approvals = [new PendingApproval("r1", "WriteWorkspaceFile")] };
+        store.Chats.Add(new LouisAgent.Web.Chats.Chat { SessionId = FixtureApi.SessionId, Turns = [waiting] });
+        var cut = Render(ctx, parameters => parameters.Add(shell => shell.SessionId, FixtureApi.SessionId));
+        cut.WaitForAssertion(() => Assert.That(AskedForApprovals(asked), Is.EqualTo(1)));
+
+        await ctx.DisposeComponentsAsync();
+        await Task.Delay(TimeSpan.FromSeconds(1.5));
+
+        Assert.That(AskedForApprovals(asked), Is.EqualTo(1), "the chat kept asking after the page went");
+    }
+
+    /// <summary>How many times the chat asked the API where its approvals stand.</summary>
+    private static int AskedForApprovals(StubHandler asked) =>
+        asked.Requests.Count(request => request.Url.EndsWith($"/v1/sessions/{FixtureApi.SessionId}/approvals"));
 
     /// <summary>A message opens the session the site's way, with the voice, then goes to its address.</summary>
     [Test]
@@ -275,12 +322,15 @@ public class ChatShellTests
     }
 
     /// <summary>A bUnit context with everything the shell asks for, over the stub API.</summary>
-    private static BunitContext Context(out AgentApi api)
+    private static BunitContext Context(out AgentApi api) => Context(out api, out _);
+
+    /// <summary>The same, with the stub's log of what was asked, its approvals busy when the test says.</summary>
+    private static BunitContext Context(out AgentApi api, out StubHandler asked, bool approvalsBusy = false)
     {
         var ctx = new BunitContext();
         ctx.JSInterop.Mode = JSRuntimeMode.Loose;
         var settings = new ChatSettings();
-        api = FixtureApi.Client(settings);
+        api = FixtureApi.Client(settings, out asked, approvalsBusy: approvalsBusy);
         ctx.Services.AddSingleton(settings);
         ctx.Services.AddSingleton(new ChatStore(ctx.JSInterop.JSRuntime, settings));
         ctx.Services.AddSingleton(api);

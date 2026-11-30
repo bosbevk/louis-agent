@@ -23,15 +23,18 @@ public static class FixtureApi
 
     /// <summary>
     /// The same, with the stub's request log, for a test that checks what was asked of the API; a turn's answer says
-    /// the server paced it when the test asks (F156); and the first message stops at a budget that asks to go on
-    /// when the test asks (F7.3), the ones after it answered as recorded.
+    /// the server paced it when the test asks; the first message stops at a budget that asks to go on when the test
+    /// asks, the ones after it answered as recorded; and the chat's approvals are busy, as while a turn runs, when the
+    /// test asks.
     /// </summary>
     public static AgentApi Client(ChatSettings settings, out StubHandler handler, bool sessionGone = false,
-        bool paced = false, bool cutShort = false, bool asksToGoOn = false)
+        bool paced = false, bool cutShort = false, bool asksToGoOn = false, bool approvalsBusy = false)
     {
         int messages = 0;
         handler = new StubHandler(request =>
         {
+            if (approvalsBusy && request.RequestUri!.AbsolutePath == $"/v1/sessions/{SessionId}/approvals")
+                return ApprovalsBusy();
             bool message = request.RequestUri!.AbsolutePath == $"/v1/sessions/{SessionId}/messages";
             bool firstAsks = asksToGoOn && message && messages++ == 0;
             var answer = (sessionGone, cutShort, firstAsks) switch
@@ -49,6 +52,14 @@ public static class FixtureApi
     }
 
     /// <summary>As the API answers after a restart: the session a chat remembers is gone (404 on a message).</summary>
+    /// <summary>The API's 409 for the chat's approvals while a turn runs.</summary>
+    private static HttpResponseMessage ApprovalsBusy() => new(HttpStatusCode.Conflict)
+    {
+        Content = new StringContent(
+            """{"type":"error","error":{"type":"conflict","message":"A turn is running."}}""",
+            Encoding.UTF8, "application/json"),
+    };
+
     private static HttpResponseMessage AnswerSessionGone(HttpRequestMessage request) =>
         request.RequestUri!.AbsolutePath == $"/v1/sessions/{SessionId}/messages"
             ? new HttpResponseMessage(HttpStatusCode.NotFound)

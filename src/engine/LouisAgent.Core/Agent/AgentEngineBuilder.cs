@@ -1,3 +1,4 @@
+using LouisAgent.Core.Agent.Approvals;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Llm.Thinking;
 using LouisAgent.Core.Llm.ToolSearch;
@@ -17,7 +18,7 @@ namespace LouisAgent.Core.Agent;
 /// called keeps its default, so a call site reads as the list of what differs from the defaults.
 /// </summary>
 /// <remarks>
-/// The Gang of Four's Builder: an engine has fifteen optional parts, and named one call each, a call site reads as the
+/// The Gang of Four's Builder: an engine has many optional parts, and named one call each, a call site reads as the
 /// list of what differs from the defaults. Each call writes its part into one <see cref="AgentEngineParts"/>, which
 /// <see cref="Build"/> hands the engine's constructor, the only one there is. A call that sets a part twice keeps the
 /// last one, and the builder keeps nothing of what it built: a second Build makes another engine.
@@ -158,6 +159,26 @@ public sealed class AgentEngineBuilder
     public AgentEngineBuilder WithSkillsDirectory(string? skillsDirectory)
     {
         _parts = _parts with { SkillsDirectory = skillsDirectory };
+        return this;
+    }
+
+    /// <summary>
+    /// The host's rule for which tools run, are asked about first or are refused; null runs every tool, as an engine
+    /// built outside a host does.
+    /// </summary>
+    public AgentEngineBuilder WithApprovals(IApprovalPolicy? approvals)
+    {
+        _parts = _parts with { Approvals = approvals };
+        return this;
+    }
+
+    /// <summary>
+    /// Every part at once, from a whole configuration: the engine factory starts each profile's engine from the
+    /// instance's defaults this way, and a call after it still changes one part.
+    /// </summary>
+    internal AgentEngineBuilder WithParts(AgentEngineParts parts)
+    {
+        _parts = parts;
         return this;
     }
 

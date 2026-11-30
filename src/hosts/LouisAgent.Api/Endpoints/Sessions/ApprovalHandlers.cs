@@ -1,0 +1,181 @@
+using LouisAgent.Api.Contracts;
+using LouisAgent.Api.Endpoints.Routing;
+using LouisAgent.Api.Messages;
+using LouisAgent.Api.Messages.Holes.Approvals;
+using LouisAgent.Api.Messages.Holes.Sessions;
+using LouisAgent.Api.Sessions;
+using LouisAgent.Api.Sessions.Log;
+using LouisAgent.Choices;
+using LouisAgent.Composition.Messages;
+using LouisAgent.Core.Hosting;
+using LouisAgent.Core.Usage.Budgets;
+using LouisAgent.SessionStream.Wire.Replies;
+using LouisAgent.SessionStream.Wire.Replies.Approvals;
+using LouisAgent.SessionStream.Wire.Replies.Skills;
+using LouisAgent.SessionStream.Wire.Requests.Approvals;
+using LouisAgent.SessionStream.Wire.Requests.Skills;
+using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.Extensions.DependencyInjection;
+using AnswerAnswer = Microsoft.AspNetCore.Http.HttpResults.Results<
+    Microsoft.AspNetCore.Http.HttpResults.JsonHttpResult<
+        LouisAgent.SessionStream.Wire.Replies.Approvals.ApprovalAnswerReceipt>,
+    Microsoft.AspNetCore.Http.HttpResults.JsonHttpResult<LouisAgent.Api.Contracts.ApiError>>;
+using DecisionAnswer = Microsoft.AspNetCore.Http.HttpResults.Results<
+    Microsoft.AspNetCore.Http.HttpResults.JsonHttpResult<
+        LouisAgent.SessionStream.Wire.Replies.Skills.SkillDecisionReceipt>,
+    Microsoft.AspNetCore.Http.HttpResults.JsonHttpResult<LouisAgent.Api.Contracts.ApiError>>;
+using StatesAnswer = Microsoft.AspNetCore.Http.HttpResults.Results<
+    Microsoft.AspNetCore.Http.HttpResults.JsonHttpResult<
+        LouisAgent.SessionStream.Wire.Replies.Approvals.ApprovalStatesReply>,
+    Microsoft.AspNetCore.Http.HttpResults.JsonHttpResult<LouisAgent.Api.Contracts.ApiError>>;
+using TurnAnswer = Microsoft.AspNetCore.Http.HttpResults.Results<
+    Microsoft.AspNetCore.Http.HttpResults.ServerSentEventsResult<string>,
+    Microsoft.AspNetCore.Http.HttpResults.JsonHttpResult<LouisAgent.Api.Contracts.ApiError>>;
+
+namespace LouisAgent.Api.Endpoints.Sessions;
+
+/// <summary>
+/// What the person decides about what the agent may do. Their answers to a chat's requests for approval come in two
+/// routes, as the engine keeps them apart: one records an answer to one request and runs nothing, saying how many
+/// still wait; the other goes on once none waits, streaming the turn as a message's is. A third takes their decision
+/// about a skill the agent made, the same operation the typed /approve and /reject call. A retried answer or decision
+/// is refused and changes nothing, each is taken only while no turn runs, and a visitor's chat decides nothing.
+/// </summary>
+/// <remarks>
+/// Recording an answer is not running a call, so the route that records never resumes the model, and the route that
+/// goes on takes no decision. All three sit under the session's address, so whoever may send it a message may decide,
+/// but for a visitor, who never decides what the owner's agent may do.
+/// </remarks>
+/// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0045-typed-answers-and-a-shared-contract.md">ADR 0045: typed answers and a shared contract</seealso>
+/// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0051-flat-conditionals-and-named-endpoints.md">ADR 0051: flat conditionals and named endpoints</seealso>
+internal sealed class ApprovalHandlers(AgentHostContext host)
+{
+    /// <summary>A line per turn beside the ledger, for the admin's overview; none when the ledger is off.</summary>
+    private readonly TurnLog _turns = new(host.Agent.UsageLedger ? host.Agent.LogDirectory : null);
+
+    /// <summary>
+    /// Every request for approval the chat asked, each with where it stands and what it came to, the engine's truth a
+    /// client's cards show: 404 for an unknown session, 409 while a turn runs.
+    /// </summary>
+    public async Task<StatesAnswer> States(string id, AgentSessions sessions)
+    {
+        if (await sessions.GetAsync(id) is not { } session) return RefuseUnknownSession(id);
+        // Read under the turn's lock, so a snapshot never shows a turn halfway through changing it.
+        if (!session.TryWhileIdle(() => session.Engine.ApprovalStates(session.Conversation), out var states))
+            return SessionHandlers.RefuseBusy(session);
+        return TypedResults.Json(states, SessionJson.SnakeCase);
+    }
+
+    /// <summary>
+    /// Records the person's answer to one request: 404 for an unknown session or a request the chat never made, 403
+    /// for a visitor's chat, 400 for a body that says neither yes nor no, 409 while a turn runs or for a request that
+    /// has its answer already.
+    /// </summary>
+    public async Task<AnswerAnswer> Answer(string id, string requestId, ApprovalAnswerRequest request,
+        AgentSessions sessions)
+    {
+        if (await sessions.GetAsync(id) is not { } session) return RefuseUnknownSession(id);
+        if (session.FromAVisitor) return RefuseVisitor();
+        // The answer is parsed once, where it enters, by its wire name.
+        if (!SettingChoice.TryParse(request.Answer, out ApprovalChoice? named) || named is not { } choice)
+            return ApiErrors.BadRequest(MessageText.Format(ApiApprovalText.ApprovalAnswerMissing));
+        // Held under the turn's lock, so an answer never meets a turn halfway, and two answers take turns.
+        if (!session.TryWhileIdle(() => session.Engine.AnswerApproval(session.Conversation, requestId, choice),
+                out var receipt))
+            return SessionHandlers.RefuseBusy(session);
+
+        return receipt.Status switch
+        {
+            ApprovalAnswerStatus.Recorded => TypedResults.Json(receipt, SessionJson.SnakeCase),
+            ApprovalAnswerStatus.UnknownRequest => RefuseUnknownRequest(requestId),
+            ApprovalAnswerStatus.AlreadyAnswered => RefuseAnsweredAlready(requestId),
+            _ => ApiErrors.Conflict(MessageText.Format(ApiApprovalText.ApprovalHistoryUnreadable))
+        };
+    }
+
+    /// <summary>
+    /// Goes on with the chat once every request has its answer, streaming the turn as a message's is: 404 for an
+    /// unknown session, 403 for a visitor's chat, 409 while a turn runs, while a request waits, or when none does.
+    /// </summary>
+    public async Task<TurnAnswer> GoOn(string id, AgentSessions sessions, OpenDoor door, HttpContext http)
+    {
+        if (await sessions.GetAsync(id) is not { } session) return RefuseUnknownSession(id);
+        if (session.FromAVisitor) return RefuseVisitor();
+        if (!session.TryStartTurn(http.RequestAborted, out var turn)) return SessionHandlers.RefuseBusy(session);
+        // Asked while the turn's lock is held, so two requests to go on can't both find the answers whole.
+        if (!session.Conversation.ApprovalsAnswered)
+        {
+            int outstanding = session.Conversation.ApprovalsOutstanding;
+            session.GiveBackTurn(turn);
+            return RefuseNotWhole(outstanding);
+        }
+
+        // As a message's turn: the words paced by the engine said before the first, the site's budgets asked before
+        // each model request, under the chat's tags for this turn, a visitor's day worked out now.
+        if (host.Agent.StreamPace) http.Response.Headers[ApiHeaders.StreamPaced] = ApiHeaders.StreamPacedOn;
+        var budgets = http.RequestServices.GetService<IBudgetCheck>();
+        var turnTags = door.TagsForTurn(session.Id, session.Tags);
+        var save = sessions.TurnSaveFor(session);
+        return TypedResults.ServerSentEvents(TurnStream.StreamAnswersAsync(session.Engine, session, turn, _turns, save,
+            budgets, turnTags));
+    }
+
+    /// <summary>
+    /// Takes the person's decision about a skill the agent made: 404 for an unknown session or a name no draft has,
+    /// 403 for a visitor's chat, 400 for a body with no decision, 409 while a turn runs or for keeping another chat's
+    /// draft for this one.
+    /// </summary>
+    public async Task<DecisionAnswer> Decide(string id, string name, SkillDecisionRequest request,
+        AgentSessions sessions)
+    {
+        if (await sessions.GetAsync(id) is not { } session) return RefuseUnknownSession(id);
+        if (session.FromAVisitor) return RefuseVisitor();
+        // The decision is parsed once, where it enters, by its wire name.
+        if (!SettingChoice.TryParse(request.Decision, out SkillDecision? named) || named is not { } decision)
+            return ApiErrors.BadRequest(MessageText.Format(ApiApprovalText.SkillDecisionMissing));
+        // Held under the turn's lock, as an answer is, so a decision never meets a turn halfway.
+        if (!session.TryWhileIdle(() => session.Engine.DecideSkill(session.Conversation, name, decision),
+                out var receipt))
+            return SessionHandlers.RefuseBusy(session);
+
+        return receipt.Status switch
+        {
+            SkillDecisionStatus.Decided => TypedResults.Json(receipt, SessionJson.SnakeCase),
+            SkillDecisionStatus.NoDraft => ApiErrors.NotFound(receipt.Reply),
+            _ => ApiErrors.Conflict(receipt.Reply)
+        };
+    }
+
+    /// <summary>The 404 for a session this instance doesn't have.</summary>
+    private static JsonHttpResult<ApiError> RefuseUnknownSession(string id)
+    {
+        var unknown = new UnknownSessionHoles(id);
+        return ApiErrors.NotFound(MessageText.Format(ApiUserText.UnknownSession, unknown));
+    }
+
+    /// <summary>The 403 for a visitor's chat, which never decides what the owner's agent may do.</summary>
+    private static JsonHttpResult<ApiError> RefuseVisitor() =>
+        ApiErrors.Forbidden(MessageText.Format(ApiApprovalText.VisitorMayNotDecide));
+
+    /// <summary>The 404 for a request the chat never made.</summary>
+    private static JsonHttpResult<ApiError> RefuseUnknownRequest(string requestId)
+    {
+        var unknown = new ApprovalRequestUnknownHoles(requestId);
+        return ApiErrors.NotFound(MessageText.Format(ApiApprovalText.ApprovalRequestUnknown, unknown));
+    }
+
+    /// <summary>The 409 for a request that has its answer already; the first one stands.</summary>
+    private static JsonHttpResult<ApiError> RefuseAnsweredAlready(string requestId)
+    {
+        var answered = new ApprovalAlreadyAnsweredHoles(requestId);
+        return ApiErrors.Conflict(MessageText.Format(ApiApprovalText.ApprovalAlreadyAnswered, answered));
+    }
+
+    /// <summary>The 409 for a chat asked to go on while a request waits, or with none to answer.</summary>
+    private static JsonHttpResult<ApiError> RefuseNotWhole(int outstanding)
+    {
+        if (outstanding == 0) return ApiErrors.Conflict(MessageText.Format(ApiApprovalText.NoApprovalsToGoOn));
+        var waiting = new ApprovalsOutstandingHoles(outstanding);
+        return ApiErrors.Conflict(MessageText.Format(ApiApprovalText.ApprovalsOutstanding, waiting));
+    }
+}

@@ -47,7 +47,7 @@ internal sealed class SkillMakingTools(Func<SkillDrafting> drafting)
         JsonElement example)
     {
         var answer = drafting().Draft(name, skillFile, parameters, script, example);
-        if (answer.Succeeded) TurnTools.Current?.Chat.Drafted(name);
+        if (answer.Succeeded) TurnTools.Current?.Chat.AwaitDecision(name);
         return answer.Text;
     }
 }

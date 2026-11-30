@@ -1,4 +1,5 @@
 using LouisAgent.Composition.Messages;
+using LouisAgent.Core.Agent.Approvals.Answers;
 using LouisAgent.Core.Agent.Tools;
 using LouisAgent.Core.Messages;
 using LouisAgent.Core.Prompting.Messages;
@@ -51,33 +52,84 @@ public sealed class Conversation
     private static AITool Frozen(AITool tool, Func<string, bool> stillOffered) =>
         tool is AIFunction function ? new FrozenTool(function, stillOffered) : tool;
 
-    /// <summary>The skills this chat drafted, by name.</summary>
+    /// <summary>The skills this chat drafted that the person kept for it, by name.</summary>
     private readonly HashSet<string> _drafts = new(StringComparer.Ordinal);
 
     /// <summary>
-    /// The names of the skills this chat drafted, which only it may use until one is approved (F97.1); the library
-    /// finds a draft for a chat only by these, so another chat's draft is never reached.
+    /// The names of the drafts the person kept for this chat, which only it may use; the library finds a draft for a
+    /// chat only by these, so another chat's draft, or one still waiting, is never reached.
     /// </summary>
     public IReadOnlySet<string> Drafts => _drafts;
 
-    /// <summary>Notes a skill this chat drafted; drafting it again changes nothing here.</summary>
-    internal void Drafted(string name) => _drafts.Add(name);
+    /// <summary>The skills this chat drafted that wait for the person's decision.</summary>
+    private readonly HashSet<string> _awaiting = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// Notes a skill this chat drafted: it waits for the person's decision, and can't be used until it comes; drafted
+    /// again, it is new words, so it waits again.
+    /// </summary>
+    internal void AwaitDecision(string name)
+    {
+        _drafts.Remove(name);
+        _awaiting.Add(name);
+    }
+
+    /// <summary>
+    /// The skills this chat drafted that wait for the person's decision, which none may use until it comes.
+    /// </summary>
+    public IReadOnlySet<string> DraftsAwaitingDecision => _awaiting;
+
+    /// <summary>The person kept the draft for this chat only: it is usable here, and nowhere else.</summary>
+    internal void KeepForThisChat(string name)
+    {
+        _awaiting.Remove(name);
+        _drafts.Add(name);
+    }
+
+    /// <summary>The person approved the draft for every chat, or dropped it: it is no longer this chat's own.</summary>
+    internal void ForgetDraft(string name)
+    {
+        _awaiting.Remove(name);
+        _drafts.Remove(name);
+    }
 
     /// <summary>What changed outside the model's view since its last turn, to tell it on the next.</summary>
     private readonly List<string> _notes = [];
 
     /// <summary>
-    /// Keeps a note for the model's next turn (F97.1): what the person did outside the chat, such as /approve, which
-    /// the host answers itself.
+    /// Keeps a note for the model's next turn: what the person did outside the chat, such as /approve, which the host
+    /// answers itself.
     /// </summary>
     internal void Note(string note) => _notes.Add(note);
+
+    /// <summary>
+    /// The person's answers to this chat's requests for approval, kept outside what has been said until every request
+    /// has one.
+    /// </summary>
+    internal ApprovalAnswers Answers { get; } = new();
+
+    /// <summary>Every request for approval that waits has the person's answer, so the turn can go on.</summary>
+    public bool ApprovalsAnswered => Answers.IsWhole(_messages);
+
+    /// <summary>The requests for approval that wait with no answer from the person yet.</summary>
+    public int ApprovalsOutstanding => Answers.CountOutstanding(_messages);
+
+    /// <summary>
+    /// What the person's new message sends: the rejection of any request for approval they wrote over instead of
+    /// answering, then their words with the notes kept since the last turn.
+    /// </summary>
+    internal List<ChatMessage> MessagesFor(string userInput) =>
+    [
+        .. Answers.RejectWaiting(_messages),
+        new(ChatRole.User, WithNotes(userInput))
+    ];
 
     /// <summary>
     /// The person's words, after a system-reminder of the notes kept since the last turn, as Claude Code tells its
     /// model what changed outside its view; each note is told once. Appended as part of the new message, so nothing
     /// already sent changes (ADR 0008).
     /// </summary>
-    internal string WithNotes(string userInput)
+    private string WithNotes(string userInput)
     {
         if (_notes.Count == 0) return userInput;
 
@@ -108,8 +160,49 @@ public sealed class Conversation
     /// <summary>Adds one message at the end.</summary>
     public void Add(ChatMessage message) => _messages.Add(message);
 
-    /// <summary>Adds messages at the end, in order, such as a turn brought back from the store.</summary>
-    public void AddRange(IEnumerable<ChatMessage> messages) => _messages.AddRange(messages);
+    /// <summary>
+    /// Adds messages at the end, in order, such as a turn's opening or a turn brought back from the store; an answer
+    /// among them that approves its call for this chat is remembered from then on.
+    /// </summary>
+    public void AddRange(IEnumerable<ChatMessage> messages)
+    {
+        var added = messages.ToList();
+        _messages.AddRange(added);
+        Answers.RememberFrom(added);
+    }
+
+    /// <summary>
+    /// Opens a turn with the messages it sends. An approved call whose result the chat never got, as a turn cut off by
+    /// a cancel, a failure or a restart leaves it, is closed first, with a result that says it may have run, so the
+    /// tool loop never runs it again.
+    /// </summary>
+    internal void OpenTurn(IReadOnlyList<ChatMessage> opening)
+    {
+        CloseInterruptedCalls();
+        AddRange(opening);
+    }
+
+    /// <summary>
+    /// Closes each approved call whose result the chat never got, with a result that says it may have run; nothing
+    /// when every approved call has its result.
+    /// </summary>
+    internal void CloseInterruptedCalls() => AddRange(ApprovalAnswers.CloseInterrupted(_messages));
+
+    /// <summary>
+    /// Writes over the set still waiting when the person writes instead of answering: every request of it rejected in
+    /// the history now, a kept answer too, so whoever is told of it is told what has already happened. Gives the ids
+    /// written over; none when nothing waits.
+    /// </summary>
+    internal IReadOnlyList<string> WriteOverWaiting()
+    {
+        var waiting = Answers.WaitingRequestIds(_messages);
+        if (waiting.Count == 0) return [];
+
+        // A call cut off earlier is closed first, so the history keeps the order a turn opening would give it.
+        CloseInterruptedCalls();
+        AddRange(Answers.RejectWaiting(_messages));
+        return waiting;
+    }
 
     /// <summary>Adds a streamed reply at the end, its updates joined into whole messages.</summary>
     internal void AddMessages(IEnumerable<ChatResponseUpdate> updates) => _messages.AddMessages(updates);

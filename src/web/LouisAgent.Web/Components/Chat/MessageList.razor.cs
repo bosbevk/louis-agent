@@ -1,4 +1,6 @@
 using LouisAgent.Web.Chats;
+using LouisAgent.Web.Chats.Approvals;
+using LouisAgent.Web.Chats.Approvals.Skills;
 using LouisAgent.Web.Chats.Calls.Answers;
 using LouisAgent.Web.Controls.Frames;
 using LouisAgent.Web.Scripts;
@@ -14,7 +16,7 @@ public partial class MessageList : IAsyncDisposable
 {
     private JsModule? _list;
 
-    /// <summary>The list's own module, beside it (CL31): the scrolling.</summary>
+    /// <summary>The list's own module, beside it: the scrolling.</summary>
     private JsModule List => _list ??= new JsModule(JS, FrameworkScripts.MessageList);
 
     [Parameter] public ChatModel? Chat { get; set; }
@@ -40,23 +42,37 @@ public partial class MessageList : IAsyncDisposable
     [Parameter]
     public bool ShowWork { get; set; } = true;
 
-    /// <summary>Whether a finished answer shows what it used and cost; off on a business's website (F127.2).</summary>
+    /// <summary>Whether a finished answer shows what it used and cost; off on a business's website.</summary>
     [Parameter]
     public bool ShowUsage { get; set; } = true;
 
     /// <summary>
-    /// What a click on a card the agent offered does with its label (F127.4.1): the chat that owns a runner sends it;
+    /// What a click on a card the agent offered does with its label: the chat that owns a runner sends it;
     /// a recording gives none, and its cards wait.
     /// </summary>
     [Parameter]
     public EventCallback<string> Chosen { get; set; }
 
     /// <summary>
-    /// What a tap on Go on does, under a turn stopped at a budget that asks (F7.3): the chat that owns a runner
-    /// carries the answer on; a recording gives none.
+    /// What a tap on Go on does, under a turn stopped at a budget that asks: the chat that owns a runner carries the
+    /// answer on; a recording gives none.
     /// </summary>
     [Parameter]
     public EventCallback<Turn> GoOn { get; set; }
+
+    /// <summary>
+    /// What a button on a request for approval does: the chat that owns a runner sends the answer; a recording gives
+    /// none.
+    /// </summary>
+    [Parameter]
+    public EventCallback<ApprovalAnswer> Answered { get; set; }
+
+    /// <summary>
+    /// What a button on a skill the agent made does: the chat that owns a runner sends the decision; a recording
+    /// gives none.
+    /// </summary>
+    [Parameter]
+    public EventCallback<SkillAnswer> Decided { get; set; }
 
     private ScrollArea _messages = null!;
     private ChatModel? _shown;
@@ -70,7 +86,7 @@ public partial class MessageList : IAsyncDisposable
     {
         if (!ReferenceEquals(Chat, _shown)) _scrollToEnd = true;
         if (Streaming && !_wasStreaming) _scrollToEnd = true;
-        // The draw after the stream ends adds the cost line and takes the caret away (FX98): follow it to the end too.
+        // The draw after the stream ends adds the cost line and takes the caret away: follow it to the end too.
         if (!Streaming && _wasStreaming) _streamEnded = true;
         if (_lastClass == "hidden" && Class != "hidden") _scrollToEnd = true;
         _shown = Chat;
@@ -98,15 +114,14 @@ public partial class MessageList : IAsyncDisposable
 
     /// <summary>
     /// Whether a message that answers a card or form the turn before drew is a bubble too: the chat's
-    /// <see cref="LouisAgent.Web.Storage.ChatSettings.ShowCardAnswers"/>, passed down by a chat that draws cards
-    /// (FX142).
+    /// <see cref="LouisAgent.Web.Storage.ChatSettings.ShowCardAnswers"/>, passed down by a chat that draws cards.
     /// </summary>
     [Parameter]
     public bool ShowCardAnswers { get; set; }
 
     /// <summary>
     /// Whether a turn's message is a bubble: always, unless the chat leaves out an answer the card or form before it
-    /// already shows (FX142).
+    /// already shows.
     /// </summary>
     private bool BubbleFor(Turn turn)
     {

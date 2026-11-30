@@ -47,6 +47,9 @@ The design decisions every change keeps, one line each: the *why* is its ADR in 
 - **The browser says what it is, and takes a site's no** — Chrome's own user agent or an honest name, never a disguise;
   every fetch obeys `robots.txt` and the page's no-AI signals, in code; a page's own data (JSON-LD) is read in code
   before its text. [ADR 0038](../../src/docs/adr/0038-the-browser-says-what-it-is.md), [0068](../../src/docs/adr/0068-every-fetch-obeys-robots-txt.md), [0067](../../src/docs/adr/0067-a-pages-own-data-before-its-text.md).
+- **A call waits for a person, bound to its answer** — the host's policy says run, ask or refuse, and core enforces it;
+  an approval reaches only its exact call, recording runs nothing, a set goes on whole; a visitor approves nothing;
+  every host answers through the same engine operations. [ADR 0138](../../src/docs/adr/0138-a-call-waits-for-a-person-bound-to-its-answer.md).
 - **Measure every request, and show it** — the usage ledger is the only source of cost, priced by a dated table;
   unknown is `null`, never 0; every host shows the same totals. [ADR 0007](../../src/docs/adr/0007-measure-every-request.md).
 - **The sites' Azure is one Bicep file a person deploys** — `src/site/deploy/azure/main.bicep` on Microsoft's
@@ -77,7 +80,8 @@ The design decisions every change keeps, one line each: the *why* is its ADR in 
 - **Choices are enums, not strings**, parsed once with `SettingChoice.TryParse`, written with `.Wire()`; a repeated
   name is an enum too; a setting that decides whether data is kept fails loud, one that opens access fails shut. [ADR 0024](../../src/docs/adr/0024-choices-are-enums.md), [ADR 0043](../../src/docs/adr/0043-repeated-names-are-enums.md).
 - **Records for values, classes for things; JSON and MongoDB through records**, never an anonymous object, a static
-  `Of` to build one from another; **dates are UTC**. [ADR 0040](../../src/docs/adr/0040-records-for-values-classes-for-things.md),
+  `Of` to build one from another; **required for existence, optional for configuration**: the constructor takes what
+  a type can't be without, an option is an init property with a default; **dates are UTC**. [ADR 0040](../../src/docs/adr/0040-records-for-values-classes-for-things.md),
   [0041](../../src/docs/adr/0041-json-through-records-by-hand-only-for-bytes.md), [0048](../../src/docs/adr/0048-mongo-through-records.md),
   [0046](../../src/docs/adr/0046-dates-are-utc.md).
 - **Separate by concern**: 200 lines of code per file (tests 400), one concern per folder, namespace = folder path,

@@ -12,9 +12,9 @@ using LouisAgent.Core.Telemetry;
 using LouisAgent.Core.Web;
 
 // The coding agent's API. It loads what this demo's catalogue names, and serves the code-review app, with the
-// framework's accounts (F61) when ACCOUNTS_SQL_URL is set, its agents' evals, the triage team's among them, and the
-// budgets. The parts run in their stages (F140.2): the accounts, so a signed-in person passes in place of the key, then
-// the key check, before any file, page or route, since the agent can run shell commands and write files.
+// framework's accounts when ACCOUNTS_SQL_URL is set, its agents' evals, the triage team's among them, and the budgets.
+// The parts run in their stages: the accounts, so a signed-in person passes in place of the key, then the key check,
+// before any file, page or route, since the agent can run shell commands and write files. A push waits for a person.
 var builder = WebApplication.CreateBuilder(args);
 builder.AddLouisAgent(agent => agent
     .Anthropic().Ollama().OpenAi()
@@ -26,6 +26,7 @@ builder.AddLouisAgent(agent => agent
         services.AddSingleton(new LouisAgent.Web.Text.ChatText());
         services.AddSingleton(new HttpClient());
     })
+    .Approvals(AskBeforePush.Instance)
     .AddCatalog(CodingCatalog.Create()));
 var app = builder.Build();
 app.UseLouisAgent();

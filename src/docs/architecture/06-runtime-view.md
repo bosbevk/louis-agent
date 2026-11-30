@@ -39,7 +39,7 @@ core's two in `Agent/Toolsets/ToolsetCatalog.cs`, and every other in its pack. T
 names, and the engine registers only those tools:
 
 ```csharp
-// AgentEngineFactory: the session's toolset names → their tool objects
+// ProfileEngineBuilder, for the factory: the session's toolset names → their tool objects
 var resolved = Catalog.Resolve(toolsets, Context);                         // e.g. "files", "git"
 bool selfExtension = resolved.Any(t => t.IsEngineProvided);
 var tools = ToolsetCatalog.BuildTools(resolved, Context);
