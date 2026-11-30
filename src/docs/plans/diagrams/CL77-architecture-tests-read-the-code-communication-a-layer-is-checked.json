@@ -1,0 +1,101 @@
+{
+  "kind": "sequence",
+  "title": "CL77 the architecture tests read the code: a layer is checked",
+  "caption": "The layer rule reads each file of core through CodeFile, adds what core's project file gives every file, and asks each dependency which folder it reaches.",
+  "sequence": {
+    "participants": [
+      {
+        "id": "R",
+        "icon": "checks",
+        "tone": "amber",
+        "label": "ArchitectureTests"
+      },
+      {
+        "id": "P",
+        "icon": "box",
+        "tone": "green",
+        "label": "ProjectFile"
+      },
+      {
+        "id": "C",
+        "icon": "code",
+        "tone": "green",
+        "label": "CodeFile"
+      },
+      {
+        "id": "S",
+        "icon": "chip",
+        "tone": "violet",
+        "label": "CSharpSyntaxTree"
+      },
+      {
+        "id": "D",
+        "icon": "branch",
+        "tone": "green",
+        "label": "Dependency"
+      }
+    ],
+    "steps": [
+      {
+        "step": "message",
+        "from": "R",
+        "to": "P",
+        "text": "Parse(core's csproj and the props above it)"
+      },
+      {
+        "step": "reply",
+        "from": "P",
+        "to": "R",
+        "text": "its Using items, as ProjectUsing dependencies"
+      },
+      {
+        "step": "message",
+        "from": "R",
+        "to": "C",
+        "text": "Parse(a file's source, its path)"
+      },
+      {
+        "step": "message",
+        "from": "C",
+        "to": "S",
+        "text": "ParseText(source)"
+      },
+      {
+        "step": "reply",
+        "from": "S",
+        "to": "C",
+        "text": "the syntax tree"
+      },
+      {
+        "step": "message",
+        "from": "C",
+        "to": "C",
+        "text": "usings, the namespace, top-level types, LouisAgent names in code (strings and comments are not nodes it walks)"
+      },
+      {
+        "step": "reply",
+        "from": "C",
+        "to": "R",
+        "text": "Namespace, TopLevelTypes, Dependencies"
+      },
+      {
+        "step": "message",
+        "from": "R",
+        "to": "D",
+        "text": "FolderUnder(\"LouisAgent.Core\") for each, with the project's usings"
+      },
+      {
+        "step": "reply",
+        "from": "D",
+        "to": "R",
+        "text": "Config, Agent, Hosting… or none"
+      },
+      {
+        "step": "message",
+        "from": "R",
+        "to": "R",
+        "text": "a folder above the file's layer is a violation"
+      }
+    ]
+  }
+}

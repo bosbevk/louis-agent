@@ -31,7 +31,7 @@ first step ([src/docs/CLAUDE.md](src/docs/CLAUDE.md), rule 3), never here; the n
 tag `pre-work-log` (2026-11-07). When an item is finished its row moves to the [work log](src/docs/work-log.md). The
 known limitations below are facts about today, not tasks.
 
-## Open (111)
+## Open (112)
 
 | Id | What | Phase | Detail |
 |---|---|---|---|
@@ -146,6 +146,7 @@ known limitations below are facts about today, not tasks.
 | CL72 | The CLI's console drawn with Spectre.Console: thinking, answer and tool status through it, the cursor's state out of `ConsoleChat`; prove first that it streams text piece by piece and writes to stderr, and escape every model text; after FX4, plan first | Cleanups | — |
 | CL75 | Record the turn film again: the film `src/docs/films/detail.webp` and its alt text in `06-runtime-view.md` show six layers, and the pipeline now has seven, the budgets among them (found in the review of #602) | Cleanups | — |
 | CL76 | Split `FrameworkFeatures` by area before it passes 200 lines of code: at 190 with its forty features, so a few more rows force it (found in the review of #602) | Cleanups | — |
+| CL77 | The architecture tests read the code: Roslyn's syntax trees for C# and `XDocument` for project files, one `Dependency` record the rules ask, a fixture for each bypass | Cleanups | [plan](src/docs/plans/CL77-architecture-tests-read-the-code.md) |
 
 ## Known limitations
 

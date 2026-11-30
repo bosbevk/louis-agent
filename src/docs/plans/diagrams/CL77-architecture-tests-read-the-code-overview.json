@@ -1,0 +1,50 @@
+{
+  "kind": "cards",
+  "title": "The architecture tests read the code",
+  "caption": "Two readers turn a C# file and a project file into one list of what each depends on, and the architecture rules ask that list, never the text.",
+  "cards": {
+    "rows": [
+      {
+        "cards": [
+          {
+            "id": "rules",
+            "icon": "checks",
+            "title": "The architecture rules",
+            "code": "ArchitectureTests",
+            "look": "highlight",
+            "text": "Core's layers, one type per file, no pack in core, what a pack or a framework project may reference. They ask the list, and know nothing of Roslyn or XML."
+          }
+        ]
+      },
+      {
+        "cards": [
+          {
+            "id": "code",
+            "icon": "code",
+            "title": "A C# file, read by Roslyn",
+            "code": "CodeFile.Parse(source)",
+            "text": "Every using (plain, global, alias, static), the namespace, the top-level types, and every LouisAgent name written out in code. Strings and comments never count (steps 2, 3)."
+          },
+          {
+            "id": "project",
+            "icon": "box",
+            "title": "A project file, read as XML",
+            "code": "ProjectFile.Parse(xml)",
+            "text": "Its project and package references and its Using items, whatever the quotes or the order, a comment never counted (step 1)."
+          }
+        ]
+      },
+      {
+        "cards": [
+          {
+            "id": "dep",
+            "icon": "branch",
+            "title": "One dependency record",
+            "code": "Dependency(Target, Kind, Where)",
+            "text": "What both readers give back: what is reached, how, and from where. The rules ask it whether it reaches a namespace (step 1)."
+          }
+        ]
+      }
+    ]
+  }
+}
