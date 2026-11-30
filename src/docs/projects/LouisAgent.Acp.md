@@ -133,7 +133,7 @@ These are the types involved:
 | `Paths/` | `ContainerPaths` (a Windows path from the IDE as the file in the container: `ACP_MOUNT_MAPPINGS`, the mount roots, the drive letter), `GitRoots` (the repository the active file is in) |
 | `Turns/` | `PromptHandler` (one prompt's turn: the git root, a command or the model, the usage scope, the stop reason), `TurnRelay` (thinking, text and tool cards as `session/update`, and the calls waiting on the person put to Rider), `PermissionAsk` (one call put to Rider with three choices, and the answer read), `ToolCards` (a card's kind and output preview), `AcpSession` |
 | `Rider/` | `RiderToolsPart` (`RiderTools()` on the builder, F140.1), `RiderToolDiscovery` (Rider's tools found and registered), `RiderMcpClient` (the MCP call to Rider), `RiderOptions` (the `RIDER_MCP_*` settings), `DiscoveredTool` |
-| `Messages/` | The log lines, the words the model reads about an attachment, and the words the person sees (ADR 0009); in `Holes/` the records that fill them, by the enum they belong to, the log lines' in `Log/` by what they hold: the repository, the turn, a failure (ADR 0119) |
+| `Messages/` | The log lines, the words the model reads about an attachment, and the words the person sees (ADR 0009); in `Holes/` the records that fill them, by the enum they belong to, the log lines' in `Log/`, one record per line named for it, by what the line is about: the repository, the turn, a failure (ADR 0119) |
 
 ## Tests
 

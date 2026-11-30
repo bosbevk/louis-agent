@@ -21,6 +21,11 @@ So the rule keeps every lock where none of that can happen.
 - **Hold it short**: the read or the change it guards, and nothing else. Never a call out to the network or a model
   while it is held.
 
+**What the test holds, and what it doesn't yet.** `LocksStaySynchronousTests` finds a `lock` statement in an async
+method, an async local function or an async lambda. It does not yet see a lock in top-level statements that await,
+a `Monitor.Enter` or `Monitor.TryEnter` in async code, or a blocking `SemaphoreSlim.Wait()` there: those parts of
+the rule are held by review until FX310 adds them to the test.
+
 ## An example
 
 The eval run desk keeps a run's end and frees its slot in one step, so whoever reads the run as ended can start the

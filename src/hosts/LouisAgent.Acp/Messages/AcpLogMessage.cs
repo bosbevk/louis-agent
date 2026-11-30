@@ -9,31 +9,31 @@ namespace LouisAgent.Acp.Messages;
 /// <summary>
 /// The ACP server's log lines ([ACP] …): written to stderr, never stdout, which carries the protocol.
 /// </summary>
-/// <remarks>Each line's holes are a record named for what they hold, shared by the lines that hold the same.</remarks>
+/// <remarks>Each line's holes are a record named for it, in <c>Holes/Log/</c> by what the line is about.</remarks>
 public enum AcpLogMessage
 {
     [Description("Resource link path extracted: {Path}")]
-    [Holes(typeof(ActiveFileHoles))]
+    [Holes(typeof(ResourceLinkPathHoles))]
     ResourceLinkPath,
 
     [Description("Searching for git root from: {Path}")]
-    [Holes(typeof(ActiveFileHoles))]
+    [Holes(typeof(SearchingGitRootHoles))]
     SearchingGitRoot,
 
     [Description("FindGitRoot returned: {Root}")]
-    [Holes(typeof(GitRootHoles))]
+    [Holes(typeof(FindGitRootReturnedHoles))]
     FindGitRootReturned,
 
     [Description("✓ Detected git root from resource_link: {Root}")]
-    [Holes(typeof(GitRootHoles))]
+    [Holes(typeof(GitRootDetectedHoles))]
     GitRootDetected,
 
     [Description("✓ Set AGENT_WORKING_DIRECTORY to: {Root}")]
-    [Holes(typeof(GitRootHoles))]
+    [Holes(typeof(WorkingDirectorySetHoles))]
     WorkingDirectorySet,
 
     [Description("✗ No git root found for: {Path}")]
-    [Holes(typeof(ActiveFileHoles))]
+    [Holes(typeof(NoGitRootHoles))]
     NoGitRoot,
 
     [Description("✗ No resource_link found in parameters")]
@@ -52,11 +52,11 @@ public enum AcpLogMessage
     UsageLine,
 
     [Description("Agent operation cancelled: {Reason}")]
-    [Holes(typeof(CancelledHoles))]
+    [Holes(typeof(OperationCancelledHoles))]
     OperationCancelled,
 
     [Description("Inner exception: {ErrorType}: {Reason}")]
-    [Holes(typeof(FailureHoles))]
+    [Holes(typeof(InnerExceptionHoles))]
     InnerException,
 
     [Description("Stack trace: {Trace}")]
@@ -64,7 +64,7 @@ public enum AcpLogMessage
     StackTrace,
 
     [Description("Unexpected error in PromptAsync: {ErrorType}: {Reason}")]
-    [Holes(typeof(FailureHoles))]
+    [Holes(typeof(PromptFailedHoles))]
     PromptFailed,
 
     [Description("Embedded resource {Uri}: {Chars} chars")]

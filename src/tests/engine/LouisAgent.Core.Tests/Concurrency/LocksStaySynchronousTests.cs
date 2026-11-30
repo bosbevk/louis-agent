@@ -18,9 +18,10 @@ public class LocksStaySynchronousTests
     private static readonly string[] Roots = ["src", "packs", "demos"];
 
     /// <summary>What the test says when it finds one.</summary>
-    private const string Hint =
-        "a lock sits only in a synchronous method: move the locked step into a small synchronous method of its own, "
-        + "or, when the guarded work awaits, take a SemaphoreSlim(1, 1) with WaitAsync (.claude/rules/csharp.md)";
+    private const string Hint = """
+        a lock sits only in a synchronous method: move the locked step into a small synchronous method of its own, or,
+        when the guarded work awaits, take a SemaphoreSlim(1, 1) with WaitAsync (.claude/rules/csharp-locks.md)
+        """;
 
     /// <summary>No lock statement sits in an async method, local function or lambda anywhere in our code.</summary>
     [Test]
@@ -34,9 +35,12 @@ public class LocksStaySynchronousTests
         Assert.That(found, Is.Empty, Hint);
     }
 
-    /// <summary>It finds a lock in an async method, and leaves one in a synchronous lambda inside it alone.</summary>
+    /// <summary>
+    /// It finds a lock in an async method, an async lambda or an async local function, and leaves one in a synchronous
+    /// lambda inside an async method, or in a synchronous method, alone.
+    /// </summary>
     [Test]
-    public void TheReader_FindsALockInAnAsyncMethod_NotInASynchronousLambdaInsideIt()
+    public void TheReader_FindsALockInAsyncCode_NotInSynchronousCode()
     {
         const string source = """
             class Sample
@@ -44,10 +48,13 @@ public class LocksStaySynchronousTests
                 async Task Bad() { lock (this) { } await Task.Yield(); }
                 async Task Fine() { Action step = () => { lock (this) { } }; step(); await Task.Yield(); }
                 void AlsoFine() { lock (this) { } }
+                void AsyncLambda() { Func<Task> step = async () => { lock (this) { } await Task.Yield(); }; }
+                void AsyncLocal() { async Task Step() { lock (this) { } await Task.Yield(); } }
             }
             """;
 
-        Assert.That(LocksInAsyncCode(source, "Sample.cs"), Is.EqualTo(new[] { "Sample.cs:3" }));
+        Assert.That(LocksInAsyncCode(source, "Sample.cs"),
+            Is.EqualTo(new[] { "Sample.cs:3", "Sample.cs:6", "Sample.cs:7" }));
     }
 
     /// <summary>Each lock in the file whose nearest enclosing method, local function or lambda is async.</summary>

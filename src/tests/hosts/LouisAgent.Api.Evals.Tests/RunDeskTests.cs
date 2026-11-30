@@ -37,7 +37,31 @@ public class RunDeskTests
         Assert.That(desk.ReadRun(() => stored), Is.SameAs(stored));
     }
 
-    /// <summary>F126.3.4: stopping the going run by its id cancels its work, and says it did.</summary>
+    /// <summary>
+    /// A run going here but not yet saved reads as itself by its id, from the same step as the store's read, so a read
+    /// never answers one run's id with another run that took the desk in between; another id reads as none.
+    /// </summary>
+    [Test]
+    public async Task ARunGoingButNotYetKept_ReadsAsItself_AndOnlyByItsId()
+    {
+        using var desk = await StartedDeskAsync();
+        var cancelled = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        desk.TryStart(Run(), signals => WaitAsync(signals, cancelled));
+        await Until(() => desk.Current is not null);
+
+        var going = desk.ReadRunOrGoing(Run().Id, () => null);
+        var other = desk.ReadRunOrGoing("20261123-050000-greets", () => null);
+        desk.TryStop(Run().Id);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(going?.Id, Is.EqualTo(Run().Id));
+            Assert.That(going?.Status, Is.EqualTo(RunStatus.Running));
+            Assert.That(other, Is.Null);
+        });
+    }
+
+    /// <summary>Stopping the going run by its id cancels its work, and says it did.</summary>
     [Test]
     public async Task TryStop_WithTheGoingRunsId_CancelsItsWork()
     {
@@ -82,7 +106,6 @@ public class RunDeskTests
         Assert.That(desk.TryStart(Run() with { Id = "20261123-050000-greets" }, _ => Task.CompletedTask), Is.True);
     }
 
-    /// <summary>A desk started as the host starts it.</summary>
     /// <summary>
     /// A run's end is kept and the desk freed as one step: while the last save is still being written, a new start
     /// waits, so nobody can read the run as ended and still find the desk taken; once it is written, the start goes.
@@ -92,7 +115,7 @@ public class RunDeskTests
     {
         using var desk = await StartedDeskAsync();
         var saving = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var saved = new ManualResetEventSlim();
+        using var saved = new ManualResetEventSlim();
         desk.TryStart(Run(), signals =>
         {
             signals.End(() =>
@@ -125,7 +148,7 @@ public class RunDeskTests
         using var desk = await StartedDeskAsync();
         var inTheFile = Run();
         var saving = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var saved = new ManualResetEventSlim();
+        using var saved = new ManualResetEventSlim();
         desk.TryStart(Run(), signals =>
         {
             signals.End(() =>
@@ -178,6 +201,7 @@ public class RunDeskTests
         desk.TryStop(next.Id);
     }
 
+    /// <summary>A desk started as the host starts it.</summary>
     private static async Task<RunDesk> StartedDeskAsync()
     {
         var desk = new RunDesk(NullLogger<RunDesk>.Instance);

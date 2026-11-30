@@ -5,7 +5,7 @@ namespace LouisAgent.Core.Tests.Sizes;
 /// A bigger class is split by what it does (src/docs/CLAUDE.md, *Separate by concern*).
 /// </summary>
 /// <remarks>
-/// A ratchet (S, CL15): the files over their limit today are listed in Oversized, a new one fails the test, and a
+/// A ratchet: the files over their limit today are listed in Oversized, a new one fails the test, and a
 /// listed file that has come under its limit fails too, so the list can only shrink until it is deleted and the test
 /// is a plain rule. Counted from the source files, bin/ and obj/ skipped.
 /// </remarks>
@@ -21,8 +21,7 @@ public class FileSizeTests
     ];
 
     /// <summary>
-    /// Repo-relative, forward slashes, generated from the tree on 2026-10-20; remove a file's line in the commit that
-    /// splits it.
+    /// Repo-relative, forward slashes; a file's line goes in the commit that splits it.
     /// </summary>
     private static readonly HashSet<string> Oversized =
     [

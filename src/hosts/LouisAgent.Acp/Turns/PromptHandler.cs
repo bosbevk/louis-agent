@@ -14,6 +14,7 @@ using LouisAgent.Core.Agent;
 using LouisAgent.Core.Logging;
 using LouisAgent.Core.Usage.Records;
 using Microsoft.Extensions.Logging;
+using PromptFailedText = LouisAgent.Acp.Messages.Holes.UserText.PromptFailedHoles;
 
 namespace LouisAgent.Acp.Turns;
 
@@ -69,12 +70,13 @@ internal sealed class PromptHandler(
         }
         catch (Exception failed)
         {
-            var failure = new FailureHoles(failed.GetType().Name, failed.Message);
+            var failure = new PromptFailedHoles(failed.GetType().Name, failed.Message);
             Log.Log(LogLevel.Error, AcpLogMessage.PromptFailed, failure, tag: Tag);
             var trace = new StackTraceHoles(failed.StackTrace);
             Log.Log(LogLevel.Error, AcpLogMessage.StackTrace, trace, tag: Tag);
+            var told = new PromptFailedText(failed.GetType().Name, failed.Message);
             await writer.WriteErrorAsync(id, JsonRpcErrorCodes.InternalError,
-                MessageText.Format(AcpUserText.PromptFailed, failure), serverCancellationToken);
+                MessageText.Format(AcpUserText.PromptFailed, told), serverCancellationToken);
         }
         finally
         {
@@ -88,7 +90,7 @@ internal sealed class PromptHandler(
     /// </summary>
     private void UseTheRepositoryOf(AcpSession session, string? activeFile)
     {
-        var linked = new ActiveFileHoles(activeFile ?? "(null)");
+        var linked = new ResourceLinkPathHoles(activeFile ?? "(null)");
         Log.Log(LogLevel.Information, AcpLogMessage.ResourceLinkPath, linked, tag: Tag);
         if (string.IsNullOrEmpty(activeFile))
         {
@@ -98,23 +100,25 @@ internal sealed class PromptHandler(
             return;
         }
 
-        var searched = new ActiveFileHoles(activeFile);
+        var searched = new SearchingGitRootHoles(activeFile);
         Log.Log(LogLevel.Information, AcpLogMessage.SearchingGitRoot, searched, tag: Tag);
         string gitRoot = gitRoots.Find(activeFile);
-        var returned = new GitRootHoles(gitRoot ?? "(empty)");
+        var returned = new FindGitRootReturnedHoles(gitRoot ?? "(empty)");
         Log.Log(LogLevel.Information, AcpLogMessage.FindGitRootReturned, returned, tag: Tag);
         if (string.IsNullOrEmpty(gitRoot))
         {
-            Log.Log(LogLevel.Warning, AcpLogMessage.NoGitRoot, searched, tag: Tag);
+            var none = new NoGitRootHoles(activeFile);
+            Log.Log(LogLevel.Warning, AcpLogMessage.NoGitRoot, none, tag: Tag);
             return;
         }
 
         session.WorkingDirectory = gitRoot;
-        var root = new GitRootHoles(gitRoot);
-        Log.Log(LogLevel.Information, AcpLogMessage.GitRootDetected, root, tag: Tag);
+        var detected = new GitRootDetectedHoles(gitRoot);
+        Log.Log(LogLevel.Information, AcpLogMessage.GitRootDetected, detected, tag: Tag);
         // The tools that run a process read this variable for the folder to run it in.
         Environment.SetEnvironmentVariable(WorkingDirectoryVariable, gitRoot);
-        Log.Log(LogLevel.Information, AcpLogMessage.WorkingDirectorySet, root, tag: Tag);
+        var set = new WorkingDirectorySetHoles(gitRoot);
+        Log.Log(LogLevel.Information, AcpLogMessage.WorkingDirectorySet, set, tag: Tag);
     }
 
     /// <summary>
@@ -162,12 +166,12 @@ internal sealed class PromptHandler(
     /// <summary>Logs a cancelled turn, and what lay under the cancellation when something did.</summary>
     private static void LogCancelled(OperationCanceledException cancelled)
     {
-        var reason = new CancelledHoles(cancelled.Message);
+        var reason = new OperationCancelledHoles(cancelled.Message);
         Log.Log(LogLevel.Warning, AcpLogMessage.OperationCancelled, reason, tag: Tag);
         if (cancelled.InnerException is not { } inner) return;
 
-        var failure = new FailureHoles(inner.GetType().Name, inner.Message);
-        Log.Log(LogLevel.Warning, AcpLogMessage.InnerException, failure, tag: Tag);
+        var under = new InnerExceptionHoles(inner.GetType().Name, inner.Message);
+        Log.Log(LogLevel.Warning, AcpLogMessage.InnerException, under, tag: Tag);
         var trace = new StackTraceHoles(inner.StackTrace);
         Log.Log(LogLevel.Warning, AcpLogMessage.StackTrace, trace, tag: Tag);
     }

@@ -103,7 +103,42 @@ public class RunWorkCutTests
         Assert.That(kept.Status, Is.EqualTo(RunStatus.Stopped));
     }
 
-    /// <summary>The same break with no shutdown and no stop is a failure, kept as could not finish.</summary>
+    /// <summary>
+    /// A run that finishes keeps its end through the desk's end step, once, and nothing before its end goes through
+    /// it: the path a finished run's next start depends on.
+    /// </summary>
+    [Test]
+    public async Task AFinishedRunsEnd_IsKeptThroughTheDesksEndStep()
+    {
+        var store = new RunStore(_folder);
+        var keptAtTheEnd = new List<RunStatus>();
+        var graded = new EvalRun("20261128-214933-greets", "greets", "an-eval-agent", RunKind.Live, 1, Started, [])
+        {
+            Status = RunStatus.Finished
+        };
+        var regrade = new EvalRun("20261128-215000-greets", "greets", "an-eval-agent", RunKind.Regrade, 1, Started,
+            [])
+        { RegradeOf = graded.Id };
+        var signals = new RunSignals(CancellationToken.None, CancellationToken.None)
+        {
+            End = keep =>
+            {
+                keep();
+                keptAtTheEnd.Add(store.Find(regrade.Id)!.Status);
+            }
+        };
+        var work = new RunWork(store, new FakeChatClient([]), () => SessionsApi(Stream.Null), recordings: null,
+            TimeProvider.System);
+
+        await work.ForRegrade(regrade, graded, Greets())(signals);
+
+        Assert.That(keptAtTheEnd, Is.EqualTo(new[] { RunStatus.Finished }));
+    }
+
+    /// <summary>The eval every test here plays: one conversation that says hello.</summary>
+    private static EvalFile Greets() =>
+        new(new AgentAddress("an-eval-agent", null), [new Conversation("greets", [new Turn("Hello")])]);
+
     /// <summary>
     /// A run that ends, stopped by a person or unable to finish, keeps its end through the desk's end step, once, so
     /// the desk is freed in the same step as the end is written.
@@ -129,6 +164,7 @@ public class RunWorkCutTests
         Assert.That(keptAtTheEnd, Is.EqualTo(new[] { ended }));
     }
 
+    /// <summary>The same break with no shutdown and no stop is a failure, kept as could not finish.</summary>
     [Test]
     public async Task ACallThatDiesOfNothingOfOurs_IsKeptAsCouldNotFinish()
     {

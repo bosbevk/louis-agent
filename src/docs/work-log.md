@@ -13,17 +13,18 @@
 | Kind | Done | Open in the TODO |
 |---|---|---|
 | Features (`F`) | 189 | 79 |
-| Fixes (`FX`) | 296 | 5 |
+| Fixes (`FX`) | 296 | 6 |
 | Cleanups (`CL`) | 54 | 28 |
 
 A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per item.
 
-## Open (112 in the TODO)
+## Open (113 in the TODO)
 
 | Id | What | Phase |
 |---|---|---|
 | F41 | Drafts and approvals: each tool's effect, approval per effect in the chat, typed drafts; three children | Now, F41.1 and F41.2 done; F41.3 after CL81 |
 | FX305 | A chat answers only to who opened it: every chat route checks the caller against its opener | Now, after F41 |
+| FX310 | The lock rule's test sees all of the rule: top-level statements, Monitor, a blocking SemaphoreSlim.Wait() | Now, after FX309 |
 | F42 | Safety and audit; its audit line the one record of what an agent did | Now, after F41, before F39 |
 | F39 | Orchestration, Part A: delegation, typed results, a decision in code, hand-off, one policy | Now, after F42 |
 | F106 | The framework's track, before the agents | Now |

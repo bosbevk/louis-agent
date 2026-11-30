@@ -48,8 +48,8 @@ public sealed class ChromeWebBrowser(
     /// <summary>What connecting, opening and reading a page may add to the load and the settle.</summary>
     private static readonly TimeSpan Margin = TimeSpan.FromSeconds(20);
 
-    /// <summary>A normal screen, so a page lays out as it would for a person.</summary>
-    private static readonly ViewPortOptions Screen = new() { Width = 1920, Height = 1080 };
+    /// <summary>A normal screen, so a page lays out as it would for a person; a new one for each page.</summary>
+    private static ViewPortOptions Screen() => new() { Width = 1920, Height = 1080 };
 
     /// <summary>
     /// The most a whole visit may take: the load and the settle have timeouts of their own, connecting, opening the
@@ -119,7 +119,7 @@ public sealed class ChromeWebBrowser(
         // own; the automation marker is left as Chrome reports it, so a site that refuses automated readers refuses
         // this one.
         if (userAgent is not null) await page.SetUserAgentAsync(userAgent);
-        await page.SetViewportAsync(Screen);
+        await page.SetViewportAsync(Screen());
         if (session is { Cookies.Count: > 0 }) await page.SetCookieAsync([.. session.Cookies.Select(CookieOf)]);
 
         // A cancelled turn closes its page, which ends the load or the wait at once and frees its slot: the library's
@@ -163,13 +163,14 @@ public sealed class ChromeWebBrowser(
         else await PageSettle.QuietAsync(page);
         string? scriptResult = script is null ? null : await RunScriptAsync(page, url, script);
 
-        var bodies = await captured.AllAsync();
+        await captured.ReadAsync();
         string html = await page.GetContentAsync();
         // The cookies the site set, only from a context of the visit's own: the default context's are other visits'.
         IReadOnlyList<BrowserCookie>? cookies = ownContext
             ? [.. (await page.GetCookiesAsync()).Select(c => new BrowserCookie(c.Name, c.Value, c.Domain))]
             : null;
-        return new BrowserVisit(page.Url, html, [.. bodies], scriptResult, cookies);
+        // The bodies taken last, so one read while the page and its cookies were read is kept too.
+        return new BrowserVisit(page.Url, html, captured.Bodies(), scriptResult, cookies);
     }
 
     /// <summary>

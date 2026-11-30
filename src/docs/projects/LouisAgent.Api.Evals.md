@@ -75,7 +75,9 @@ and isn't its own as could not finish, so no clean-up job is needed.
 
 A run's end and the free slot are one step. When the work keeps its end, finished, stopped or could not finish, it
 does so through the desk's end step, which writes the file and frees the slot under the same lock a start takes. A
-read of a run takes that lock too: `ReadRun` and `ReadRuns` read the store and judge what they find in one step. So
+read of a run takes that lock too: `ReadRun` and `ReadRuns` read the store and judge what they find in one step, and
+`ReadRunOrGoing`, for a run whose first save may still be to come, falls back to the run going by its id in that
+same step, so a read never answers one run's id with another that took the desk in between. So
 whoever reads a run as ended can start the next at once, and a read that comes while the end is written waits for
 it, rather than seeing the run as it was and judging it against a slot already free, which would call it cut off.
 Only a run's own end frees the slot, so an old run's clean-up never frees it from under the next. The lock is only

@@ -46,6 +46,7 @@
   "BadRunId": "'<RunId>' is not a run id: letters, digits, dashes and underscores only, up to 64 of them.",
   "BashCrlfHint": "\nHint: the script has Windows (CRLF) line endings; convert it to LF.",
   "BashNotInstalled": "Bash is not available. On Windows install Git for Windows (https://git-scm.com, includes Git Bash) or set BASH_PATH to bash.exe. WSL's bash.exe in System32 is deliberately not used.",
+  "BrowserNamesNoWebSocket": "its version answer names no DevTools WebSocket",
   "BrowserNotConfigured": "PAGE_RENDERER=chrome needs BROWSER_URL: the headless Chrome's DevTools address (the compose file names it).",
   "BrowserScriptFailed": "The page at <Url> couldn't run the browser's script: <Reason>.",
   "BrowserUnreachable": "The browser at <Url> didn't answer (<Reason>). Is the browser container running?",

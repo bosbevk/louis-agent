@@ -36,11 +36,13 @@ internal sealed class CapturedResponses
             Started(KeepAsync(e.Response));
         };
 
-    /// <summary>Every body kept, once every read started has finished.</summary>
-    public async Task<IReadOnlyList<string>> AllAsync()
+    /// <summary>Waits for every read started so far to finish.</summary>
+    public Task ReadAsync() => Task.WhenAll(ReadsSoFar());
+
+    /// <summary>Every body read so far.</summary>
+    public List<string> Bodies()
     {
-        await Task.WhenAll(ReadsSoFar());
-        return BodiesSoFar();
+        lock (_bodies) return [.. _bodies];
     }
 
     /// <summary>Reads one response's body; one that can't be read, the page moved on, is logged and left out.</summary>
@@ -74,11 +76,5 @@ internal sealed class CapturedResponses
     private Task[] ReadsSoFar()
     {
         lock (_reads) return [.. _reads];
-    }
-
-    /// <summary>The bodies read so far.</summary>
-    private List<string> BodiesSoFar()
-    {
-        lock (_bodies) return [.. _bodies];
     }
 }

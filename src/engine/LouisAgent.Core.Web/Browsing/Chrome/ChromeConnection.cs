@@ -33,7 +33,10 @@ internal sealed class ChromeConnection(Uri browserUrl, Func<string, Cancellation
             var resolved = await ByAddressAsync(cancellationToken);
             var version = await Http.GetFromJsonAsync<ChromeVersion>(new Uri(resolved, "/json/version"),
                 JsonSerializerOptions.Web, cancellationToken);
-            var named = new Uri(version!.WebSocketDebuggerUrl);
+            // A version answer with no WebSocket can't be connected to; the failure below says so in plain words.
+            if (version?.WebSocketDebuggerUrl is not { Length: > 0 } webSocket)
+                throw new InvalidOperationException(MessageText.Format(WebToolMessage.BrowserNamesNoWebSocket));
+            var named = new Uri(webSocket);
 
             // Chrome writes its own idea of its host into that address; the WebSocket must go to the one we resolved.
             var reachable = new UriBuilder(named)

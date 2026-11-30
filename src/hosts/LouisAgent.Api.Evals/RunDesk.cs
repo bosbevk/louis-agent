@@ -16,7 +16,7 @@ namespace LouisAgent.Api.Evals;
 /// <remarks>
 /// A hosted service (Microsoft's <c>BackgroundService</c>), the queued background tasks of its guidance cut to one
 /// slot that refuses instead of waiting, chosen over the guidance's general queue and over a bare
-/// <c>Task.Run</c> that nobody awaits (Louis, 2026-11-23). Taking the slot is one step under a lock, so two starts
+/// <c>Task.Run</c> that nobody awaits. Taking the slot is one step under a lock, so two starts
 /// at the same moment can't both win. A run's end is kept and the slot freed as one step under the same lock, and a
 /// read takes it too, so whoever reads a run as ended can start the next at once. A run cut off by a shutdown stays
 /// running in its file, and <see cref="ReadRun"/> says it could not finish, so no clean-up job is needed.
@@ -42,7 +42,6 @@ public sealed class RunDesk(ILogger<RunDesk> log) : BackgroundService
         }
     }
 
-    /// <summary>Takes the slot for this run and hands its work to the background, unless a run is going.</summary>
     /// <summary>
     /// Stops the run going here when it has this id: its work's person's signal is cancelled, and the work keeps the
     /// run as stopped. False when no run, or another, is going.
@@ -59,6 +58,7 @@ public sealed class RunDesk(ILogger<RunDesk> log) : BackgroundService
         }
     }
 
+    /// <summary>Takes the slot for this run and hands its work to the background, unless a run is going.</summary>
     public bool TryStart(EvalRun started, Func<RunSignals, Task> work)
     {
         lock (_gate)
@@ -78,6 +78,20 @@ public sealed class RunDesk(ILogger<RunDesk> log) : BackgroundService
     public EvalRun? ReadRun(Func<EvalRun?> kept)
     {
         lock (_gate) return kept() is { } stored ? AsItIs(stored) : null;
+    }
+
+    /// <summary>
+    /// The same, falling back to the run going here when the store has none yet, its first save still to come: the
+    /// store's read, the run going and its id are taken in one step, so a read never answers one run's id with
+    /// another that took the desk in between.
+    /// </summary>
+    public EvalRun? ReadRunOrGoing(string id, Func<EvalRun?> kept)
+    {
+        lock (_gate)
+        {
+            var found = kept() ?? (_going?.Run.Id == id ? _going.Run : null);
+            return found is null ? null : AsItIs(found);
+        }
     }
 
     /// <summary>Kept runs read as they really are, all in one step under the gate.</summary>

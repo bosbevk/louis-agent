@@ -1,5 +1,4 @@
 using System.ComponentModel;
-using LouisAgent.Acp.Messages.Holes.Log.Failures;
 using LouisAgent.Acp.Messages.Holes.UserText;
 using LouisAgent.Composition.Messages;
 
@@ -32,7 +31,7 @@ public enum AcpUserText
     MissingProperty,
 
     [Description("{ErrorType}: {Reason}")]
-    [Holes(typeof(FailureHoles))]
+    [Holes(typeof(PromptFailedHoles))]
     PromptFailed,
 
     [Description("Allow once")]

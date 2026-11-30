@@ -87,7 +87,7 @@ public sealed class RunWork(
             await work(run =>
             {
                 last = run;
-                // A run's end, finished, is kept through the desk's end step, which frees the desk with it.
+                // A run's end, whatever it is, is kept through the desk's end step, which frees the desk with it.
                 if (run.Status == RunStatus.Running) store.Save(run);
                 else signals.End(() => store.Save(run));
                 return Task.CompletedTask;
