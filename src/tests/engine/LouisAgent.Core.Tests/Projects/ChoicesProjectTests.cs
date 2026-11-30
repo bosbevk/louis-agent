@@ -1,4 +1,5 @@
-using System.Text.RegularExpressions;
+using LouisAgent.Core.Tests.Layout.Reading;
+using LouisAgent.Core.Tests.RepeatedNames.Scanning;
 
 namespace LouisAgent.Core.Tests.Projects;
 
@@ -10,18 +11,23 @@ namespace LouisAgent.Core.Tests.Projects;
 /// </summary>
 public class ChoicesProjectTests
 {
-    /// <summary>A project file's text, from its path under the repo.</summary>
-    private static string Csproj(params string[] parts) =>
-        File.ReadAllText(Path.Combine([TestPaths.RepoRoot, .. parts]));
+    /// <summary>
+    /// A project file's own items, from its path under the repo; what the shared build files add to every packable
+    /// project, the build-only versioning, is not the project's.
+    /// </summary>
+    private static ProjectFile Project(params string[] parts)
+    {
+        string path = Path.Combine([TestPaths.RepoRoot, .. parts]);
+        return ProjectFile.Parse(File.ReadAllText(path), SourceTree.Relative(path));
+    }
 
     /// <summary>The project references nothing.</summary>
     [Test]
     public void TheChoicesProject_ReferencesNothing()
     {
-        string csproj = Csproj("src", "engine", "LouisAgent.Choices", "LouisAgent.Choices.csproj");
-
-        var references = Regex.Matches(csproj, "<(ProjectReference|PackageReference) Include=\"([^\"]+)\"")
-            .Select(m => $"{m.Groups[1].Value} {m.Groups[2].Value}").ToList();
+        var references = Project("src", "engine", "LouisAgent.Choices", "LouisAgent.Choices.csproj").Dependencies
+            .Where(dependency => dependency.Kind is DependencyKind.ProjectReference or DependencyKind.PackageReference)
+            .Select(dependency => dependency.ToString());
 
         Assert.That(references, Is.Empty,
             "a project that everyone can use references nothing in the solution and no package");
@@ -31,15 +37,15 @@ public class ChoicesProjectTests
     [Test]
     public void Core_ReferencesIt_SoPacksAndIdentitiesGetItThroughCore()
     {
-        Assert.That(Csproj("src", "engine", "LouisAgent.Core", "LouisAgent.Core.csproj"),
-            Does.Contain(@"LouisAgent.Choices\LouisAgent.Choices.csproj"));
+        Assert.That(Project("src", "engine", "LouisAgent.Core", "LouisAgent.Core.csproj").References
+            .Select(reference => reference.Target), Does.Contain("LouisAgent.Choices"));
     }
 
     /// <summary>The browser side references it directly, since it can't reach core.</summary>
     [Test]
     public void TheBrowserSide_ReferencesItDirectly_SinceItCannotReachCore()
     {
-        Assert.That(Csproj("src/web/LouisAgent.Web", "LouisAgent.Web.csproj"),
-            Does.Contain(@"LouisAgent.Choices\LouisAgent.Choices.csproj"));
+        Assert.That(Project("src/web/LouisAgent.Web", "LouisAgent.Web.csproj").References
+            .Select(reference => reference.Target), Does.Contain("LouisAgent.Choices"));
     }
 }
