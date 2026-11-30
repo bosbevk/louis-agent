@@ -1298,6 +1298,25 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX309 · Two steps that must be seen together are one step, for readers too
+
+The eval desk runs one run at a time. A run kept its end in its file, and a moment later the desk freed its slot.
+Each step was right, but between them a client could read the run as finished, start the next one, and be told a
+run was still going. CI hit that gap now and then. Making the end and the freeing one step under the desk's lock
+closed it for starts, and moved it to reads: a read that took the file's "running" just before the end, then asked
+the desk after it was freed, called a finished run cut off. So a read takes the same lock and does both of its
+halves in it. The lesson is that an invariant like "ended means free" holds only if every reader sees the two facts
+in one step, not just every writer. The test for each half holds the end's save open in the middle of the lock and
+shows that a start, and a read, wait for it and then see it whole; a race that a sleep only makes rarer would never
+show that.
+
+Louis asked on the way whether a lock belongs in async code at all, and the answer became a rule. A `lock` is tied
+to the thread that took it, so it must never span an await, and the .NET `Lock` type isn't allowed in an async
+method even without one. So a lock sits only in a synchronous method, a small step the async code calls, and work
+that must await while guarded takes a `SemaphoreSlim(1, 1)` with `WaitAsync`. A Roslyn test now reads every C# file
+for a lock in an async method; it found fourteen, all moved into synchronous steps in the same fix. Skill 18
+(testing and shipping: an invariant between two steps is tested with the gap held open).
+
 ## FX308 · Whatever starts work in the background owes a way to stop it
 
 When a turn keeps the API busy, the chat asks again where its approvals stand, for up to two minutes. Opening

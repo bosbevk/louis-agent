@@ -5,7 +5,7 @@ namespace LouisAgent.Core.Tests.Sizes;
 /// A bigger class is split by what it does (src/docs/CLAUDE.md, *Separate by concern*).
 /// </summary>
 /// <remarks>
-/// A ratchet (S, CL15): the files over their limit today are listed in Oversized, a new one fails the test, and a
+/// A ratchet: the files over their limit today are listed in Oversized, a new one fails the test, and a
 /// listed file that has come under its limit fails too, so the list can only shrink until it is deleted and the test
 /// is a plain rule. Counted from the source files, bin/ and obj/ skipped.
 /// </remarks>
@@ -21,13 +21,11 @@ public class FileSizeTests
     ];
 
     /// <summary>
-    /// Repo-relative, forward slashes, generated from the tree on 2026-10-20; remove a file's line in the commit that
-    /// splits it.
+    /// Repo-relative, forward slashes; a file's line goes in the commit that splits it.
     /// </summary>
     private static readonly HashSet<string> Oversized =
     [
         "packs/tools/LouisAgent.Packs.DotNet/DotNetTools.cs",
-        "src/engine/LouisAgent.Core.Web/Browsing/ChromeWebBrowser.cs",
         "src/tools/LouisAgent.UsageProbe/Program.cs",
     ];
 
@@ -67,8 +65,8 @@ public class FileSizeTests
     }
 
     /// <summary>
-    /// A file's size for the rule: C# and markup by their code lines, a stylesheet by the lines with a rule on them
-    /// (CL26); any other file isn't sized.
+    /// A file's size for the rule: C# and markup by their code lines, a stylesheet by the lines with a rule on them;
+    /// any other file isn't sized.
     /// </summary>
     /// <remarks>A switch on the file's type, one arm per kind, instead of a chain of ifs.</remarks>
     private static int? Lines(string file) => Path.GetExtension(file) switch
@@ -114,7 +112,7 @@ public class FileSizeTests
 
     /// <summary>
     /// A web app on Sass gets its CSS from the build, themes too, and a component's own <c>X.razor.css</c> from its
-    /// <c>X.razor.scss</c> beside it (CL58); its Sass is what's sized.
+    /// <c>X.razor.scss</c> beside it; its Sass is what's sized.
     /// </summary>
     private static bool IsMadeFromSass(string path)
     {
@@ -127,7 +125,7 @@ public class FileSizeTests
     }
 
     /// <summary>
-    /// A demo's sample is a customer's repository the agents work on, never ours to shape (F106.3.1), so its files
+    /// A demo's sample is a customer's repository the agents work on, never ours to shape, so its files
     /// aren't sized; a file merely under a folder named samples elsewhere still is.
     /// </summary>
     [TestCase("demos/louis-agent/samples/order-service/src/OrderService/Program.cs", true)]
@@ -138,7 +136,7 @@ public class FileSizeTests
 
     /// <summary>
     /// What a tool wrote (bin/, obj/, the CSS it makes from Sass, an EF Core migration and its snapshot) isn't ours to
-    /// size: nobody maintains it by hand (F61.1), and nor is a demo's sample (F106.3.1).
+    /// size: nobody maintains it by hand, and nor is a demo's sample.
     /// </summary>
     private static bool InBuildOutput(string path) =>
         IsMadeFromSass(path)

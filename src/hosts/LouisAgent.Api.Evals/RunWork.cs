@@ -47,7 +47,7 @@ public sealed class RunWork(
         signals => KeepAsync(started, signals, (kept, playing) => PlayAsync(started, file, replayed, kept, playing));
 
     /// <summary>
-    /// The work that re-grades a kept run's answers against this eval file, asking no agent (F126.4); it is kept,
+    /// The work that re-grades a kept run's answers against this eval file, asking no agent; it is kept,
     /// stopped and failed as a run is.
     /// </summary>
     public Func<RunSignals, Task> ForRegrade(EvalRun started, EvalRun graded, EvalFile file) =>
@@ -60,7 +60,7 @@ public sealed class RunWork(
         CancellationToken playing)
     {
         using var http = agentApi();
-        // The page a conversation names is asked of the same API and kept with the judge's answers (F126.3.3).
+        // The page a conversation names is asked of the same API and kept with the judge's answers.
         var pages = new PageClient(http, recordings);
         var player = new ConversationPlayer(new SessionClient(http), pages, new Judge(judgeModel), clock, budgets);
         await new EvalRunner(player, clock).RunAsync(started, file, kept, replayed, playing);
@@ -71,7 +71,7 @@ public sealed class RunWork(
     /// and left as it was when the host shut down, so it then reads as cut off.
     /// </summary>
     /// <remarks>
-    /// What ended the work is read from the signals, not from the kind of error (FX259). A stop or a shutdown doesn't
+    /// What ended the work is read from the signals, not from the kind of error. A stop or a shutdown doesn't
     /// always arrive as a cancellation: the answer's stream can break first, with an <see cref="IOException"/>, and
     /// which comes first is a race. So one catch per cause, the person's stop first, then the shutdown, then a real
     /// failure, each asking its signal (ADR 0051).
@@ -87,7 +87,9 @@ public sealed class RunWork(
             await work(run =>
             {
                 last = run;
-                store.Save(run);
+                // A run's end, whatever it is, is kept through the desk's end step, which frees the desk with it.
+                if (run.Status == RunStatus.Running) store.Save(run);
+                else signals.End(() => store.Save(run));
                 return Task.CompletedTask;
             }, signals.Playing);
         }
@@ -101,7 +103,7 @@ public sealed class RunWork(
                 EndedAt = clock.GetUtcNow(),
                 StoppedBecause = MessageText.Format(EvalsApiMessage.StoppedByAPerson)
             };
-            store.Save(stoppedByAPerson);
+            signals.End(() => store.Save(stoppedByAPerson));
         }
         catch (Exception cut) when (cut is not OperationCanceledException && signals.Playing.IsCancellationRequested)
         {
@@ -117,7 +119,7 @@ public sealed class RunWork(
                 EndedAt = clock.GetUtcNow(),
                 StoppedBecause = failed.Message
             };
-            store.Save(stopped);
+            signals.End(() => store.Save(stopped));
             throw;
         }
     }

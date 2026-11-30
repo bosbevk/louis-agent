@@ -4,7 +4,7 @@ using System.Net.Sockets;
 namespace LouisAgent.Core.Tests.TestHttp;
 
 /// <summary>
-/// A tiny HTTP server for tests (F52): it listens on a free local port, keeps the headers of every request it gets and
+/// A tiny HTTP server for tests: it listens on a free local port, keeps the headers of every request it gets and
 /// answers 200 with an empty body, so a test can see what a real <see cref="HttpClient"/> put on the wire.
 /// </summary>
 /// <remarks>
@@ -65,10 +65,16 @@ public sealed class HeaderEcho : IDisposable
             var headers = context.Request.Headers;
             var kept = headers.AllKeys.OfType<string>()
                 .ToDictionary(name => name.ToLowerInvariant(), name => headers[name] ?? "");
-            lock (_lock) _received.Add(kept);
+            Keep(kept);
             context.Response.StatusCode = 200;
             context.Response.Close();
         }
+    }
+
+    /// <summary>Keeps one request's headers, under the lock in a step of its own.</summary>
+    private void Keep(Dictionary<string, string> headers)
+    {
+        lock (_lock) _received.Add(headers);
     }
 
     /// <summary>A port nothing listens on right now, from the system.</summary>

@@ -30,6 +30,10 @@ public enum AcpUserText
     [Holes(typeof(MissingPropertyHoles))]
     MissingProperty,
 
+    [Description("{ErrorType}: {Reason}")]
+    [Holes(typeof(PromptFailedHoles))]
+    PromptFailed,
+
     [Description("Allow once")]
     AllowOnce,
 

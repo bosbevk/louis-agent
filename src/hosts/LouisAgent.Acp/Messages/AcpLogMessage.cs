@@ -1,50 +1,70 @@
-
 using System.ComponentModel;
+using LouisAgent.Acp.Messages.Holes.Log.Failures;
+using LouisAgent.Acp.Messages.Holes.Log.Repository;
+using LouisAgent.Acp.Messages.Holes.Log.Turns;
+using LouisAgent.Composition.Messages;
 
 namespace LouisAgent.Acp.Messages;
-/// <summary>The ACP server's log lines ([ACP] …); written to stderr, never stdout, which carries the protocol.</summary>
+
+/// <summary>
+/// The ACP server's log lines ([ACP] …): written to stderr, never stdout, which carries the protocol.
+/// </summary>
+/// <remarks>Each line's holes are a record named for it, in <c>Holes/Log/</c> by what the line is about.</remarks>
 public enum AcpLogMessage
 {
     [Description("Resource link path extracted: {Path}")]
+    [Holes(typeof(ResourceLinkPathHoles))]
     ResourceLinkPath,
 
     [Description("Searching for git root from: {Path}")]
+    [Holes(typeof(SearchingGitRootHoles))]
     SearchingGitRoot,
 
     [Description("FindGitRoot returned: {Root}")]
+    [Holes(typeof(FindGitRootReturnedHoles))]
     FindGitRootReturned,
 
     [Description("✓ Detected git root from resource_link: {Root}")]
+    [Holes(typeof(GitRootDetectedHoles))]
     GitRootDetected,
 
     [Description("✓ Set AGENT_WORKING_DIRECTORY to: {Root}")]
+    [Holes(typeof(WorkingDirectorySetHoles))]
     WorkingDirectorySet,
 
     [Description("✗ No git root found for: {Path}")]
+    [Holes(typeof(NoGitRootHoles))]
     NoGitRoot,
 
     [Description("✗ No resource_link found in parameters")]
     NoResourceLink,
 
     [Description("Raw parameters:\n{Parameters}\n")]
+    [Holes(typeof(RawParametersHoles))]
     RawParameters,
 
     [Description("Prompt: {Chars} chars: {Prompt}")]
+    [Holes(typeof(PromptReceivedHoles))]
     PromptReceived,
 
     [Description("Usage: {Line}")]
+    [Holes(typeof(UsageLineHoles))]
     UsageLine,
 
     [Description("Agent operation cancelled: {Reason}")]
+    [Holes(typeof(OperationCancelledHoles))]
     OperationCancelled,
 
     [Description("Inner exception: {ErrorType}: {Reason}")]
+    [Holes(typeof(InnerExceptionHoles))]
     InnerException,
 
     [Description("Stack trace: {Trace}")]
+    [Holes(typeof(StackTraceHoles))]
     StackTrace,
 
     [Description("Unexpected error in PromptAsync: {ErrorType}: {Reason}")]
+    [Holes(typeof(PromptFailedHoles))]
     PromptFailed,
 
     [Description("Embedded resource {Uri}: {Chars} chars")]

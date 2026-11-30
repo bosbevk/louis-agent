@@ -14,7 +14,7 @@ needed, and the ones that must never be missed are loaded always.
 | Layer | Files | When Claude Code loads it |
 |---|---|---|
 | Always | `src/docs/CLAUDE.md`, which the root `CLAUDE.md` imports. `rules/design-rules.md` and `rules/repo-map.md`, which have no `paths`. | Every session, whole |
-| With a kind of file | `rules/csharp.md`, `rules/csharp-summaries.md`, `rules/razor.md`, `rules/css.md`, `rules/docs.md`, `rules/prompts.md`, `rules/tests.md`, `rules/hosts-and-web.md`, each with `paths`. Core's own `CLAUDE.md`, in its folder. | When a matching file, or a file in that folder, is read or edited |
+| With a kind of file | `rules/csharp.md`, `rules/csharp-summaries.md`, `rules/csharp-locks.md`, `rules/razor.md`, `rules/css.md`, `rules/docs.md`, `rules/prompts.md`, `rules/tests.md`, `rules/hosts-and-web.md`, each with `paths`. Core's own `CLAUDE.md`, in its folder. | When a matching file, or a file in that folder, is read or edited |
 | For a job | `skills/{name}/SKILL.md` | Its description is always in view. Its body loads when Claude judges the job matches, or when someone types `/name`. |
 
 Two rules follow from the last row.
@@ -41,6 +41,7 @@ as Claude, or a commit or a pull request with a line that names Claude other tha
 | [src/engine/LouisAgent.Core/CLAUDE.md](../src/engine/LouisAgent.Core/CLAUDE.md) | `src/engine/LouisAgent.Core/` | Adding a C# tool or a toolset, the project layout, messages and logging, changing the LLM |
 | `rules/csharp.md` | `**/*.cs` | The how of every C# rule: conditionals, endpoints, records, enums, size, formatting |
 | `rules/csharp-summaries.md` | `**/*.cs` | How a summary is written, with its examples |
+| `rules/csharp-locks.md` | `**/*.cs` | A lock guards synchronous work only; a SemaphoreSlim when the guarded work awaits |
 | `rules/tests.md` | `src/tests/**`, `packs/tests/**`, `demos/*/tests/**` | What every test is, which tests run when, the golden files |
 | `rules/razor.md` | `**/*.razor`, `**/*.razor.cs` | Markup only, split by a hundred lines, the live results |
 | `rules/css.md` | `**/*.css`, `**/*.scss` | 200 lines of rules a file, `app.css` the import list in cascade order, the byte-checked move |

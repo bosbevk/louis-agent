@@ -131,6 +131,9 @@ public enum WebToolMessage
     [Holes(typeof(BrowserUnreachableHoles))]
     BrowserUnreachable,
 
+    [Description("its version answer names no DevTools WebSocket")]
+    BrowserNamesNoWebSocket,
+
     [Description("The page at {Url} couldn't run the browser's script: {Reason}.")]
     [Holes(typeof(BrowserScriptFailedHoles))]
     BrowserScriptFailed,

@@ -126,13 +126,14 @@ These are the types involved:
 | `AcpServer.cs` | The message loop and the dispatch (S, CL15: the flow only); its reader and writer are constructor arguments (stdin and stdout in Rider, a script and a buffer in the transcript test) |
 | `Protocol/` | `JsonRpcWriter` (one JSON-RPC message per line on stdout, under a lock; a reply decided after the host's stop is still written, on a short token of its own), `AcpCapabilities` (the `initialize` reply), `NewSessionReply` (the `session/new` reply), `JsonRpcErrorCodes` (the codes JSON-RPC 2.0 sets aside, by their names), `ClientRequests` (the server's own requests to Rider, each waiting for the reply that names its id) |
 | `Protocol/Envelopes/` | The four shapes a JSON-RPC message takes on the wire, each a record the writer serializes: `JsonRpcResult`, `JsonRpcError` with its `JsonRpcFailure`, `JsonRpcNotification`, and `JsonRpcRequest` for a request of the server's own |
+| `Protocol/Prompts/` | Our answer to `session/prompt`: `PromptReply`, with its `StopReason`, `end_turn` or `cancelled` |
 | `Protocol/Permissions/` | What `session/request_permission` carries: `RequestPermissionParams`, the `PermissionToolCall` it asks about, and the `PermissionOption`s with their `PermissionKind` |
 | `Protocol/Updates/` | What a `session/update` carries: `SessionUpdateNotification`, and `SessionUpdate`, a union whose kind travels in `sessionUpdate` (`AgentThoughtChunk`, `AgentMessageChunk`, and in `ToolCalls/` the card's `ToolCall` and `ToolCallUpdate` with its `ToolCallStatus` and `ToolCardContent`), with `TextBlock` for text |
 | `Prompting/PromptBuilder.cs` | The model's prompt from the content blocks: text, embedded resources, attached files read and capped, the file open in the IDE left out |
 | `Paths/` | `ContainerPaths` (a Windows path from the IDE as the file in the container: `ACP_MOUNT_MAPPINGS`, the mount roots, the drive letter), `GitRoots` (the repository the active file is in) |
 | `Turns/` | `PromptHandler` (one prompt's turn: the git root, a command or the model, the usage scope, the stop reason), `TurnRelay` (thinking, text and tool cards as `session/update`, and the calls waiting on the person put to Rider), `PermissionAsk` (one call put to Rider with three choices, and the answer read), `ToolCards` (a card's kind and output preview), `AcpSession` |
 | `Rider/` | `RiderToolsPart` (`RiderTools()` on the builder, F140.1), `RiderToolDiscovery` (Rider's tools found and registered), `RiderMcpClient` (the MCP call to Rider), `RiderOptions` (the `RIDER_MCP_*` settings), `DiscoveredTool` |
-| `Messages/` | The log lines, the words the model reads about an attachment, and the words the person sees (ADR 0009); in `Holes/` the records that fill them, by the enum they belong to (ADR 0119) |
+| `Messages/` | The log lines, the words the model reads about an attachment, and the words the person sees (ADR 0009); in `Holes/` the records that fill them, by the enum they belong to, the log lines' in `Log/`, one record per line named for it, by what the line is about: the repository, the turn, a failure (ADR 0119) |
 
 ## Tests
 

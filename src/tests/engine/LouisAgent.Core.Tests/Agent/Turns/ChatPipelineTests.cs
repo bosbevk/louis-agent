@@ -79,7 +79,13 @@ public class ChatPipelineTests
                 await engine.ProcessPromptAsync(engine.StartConversation(), prompt);
         }
 
-        lock (spans) return (root, spans.Where(a => a.TraceId == root.TraceId).ToList());
+        return (root, TheTurns(root, spans));
+    }
+
+    /// <summary>The spans of this turn's trace, read under the list's lock in a step of its own.</summary>
+    private static List<Activity> TheTurns(Activity root, List<Activity> spans)
+    {
+        lock (spans) return spans.Where(a => a.TraceId == root.TraceId).ToList();
     }
 
     /// <summary>The spans whose GenAI operation is the one named.</summary>

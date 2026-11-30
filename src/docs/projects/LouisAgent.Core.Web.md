@@ -49,6 +49,13 @@ shared by everything that reads a page, the page renderer and the shops among th
 `RenderPolicy` decides what a visit is allowed to do. `LostContexts` names the errors Chrome's library loses by
 design, so the crash handler is told to expect them.
 
+`ChromeWebBrowser` keeps a visit's flow, and four parts in `Browsing/Chrome/` do one job each. `ChromeConnection`
+reaches Chrome by address, since it answers its DevTools only by IP or as localhost, and reads where its WebSocket
+is from Chrome's own version answer. `RequestGuard` puts every request the page makes to `RenderPolicy` and stops
+WebSockets before the page's scripts run. `CapturedResponses` keeps the responses a caller asked for, each read by a
+task of its own and all awaited before the visit ends. `PageSettle` gives a loaded page up to ten seconds to go
+quiet, or to answer when the visit captures.
+
 *Decided in:* F33, [ADR 0038](../adr/0038-the-browser-says-what-it-is.md).
 
 ### 3. Search
@@ -105,7 +112,7 @@ These are the types involved:
 src/engine/LouisAgent.Core.Web/
 ├── WebAccess.cs          # Create: the host's entry, core's IWebAccess made real
 ├── WebPart.cs            # Web() on the builder (F140.1)
-├── Browsing/             # ChromeWebBrowser, RobotsWebBrowser, WebBrowserFactory, LostContexts, RedirectBodies; Policy/ (RenderPolicy, RenderVerdict)
+├── Browsing/             # ChromeWebBrowser, RobotsWebBrowser, WebBrowserFactory, LostContexts, RedirectBodies; Policy/ (RenderPolicy, RenderVerdict); Chrome/ (ChromeConnection, ChromeVersion, RequestGuard, CapturedResponses, PageSettle)
 ├── Fetching/             # PageFetcher, RobotsFileFetch
 ├── Messages/             # WebLogMessage (ADR 0009)
 ├── Rendering/            # PageRendererFactory, PageRendererKind; Providers/ (Chrome, Tavily), Setups/ (one per renderer)
