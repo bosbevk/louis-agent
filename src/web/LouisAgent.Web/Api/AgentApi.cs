@@ -29,9 +29,9 @@ namespace LouisAgent.Web.Api;
 public sealed class AgentApi(HttpClient http, ChatSettings settings)
 {
     /// <summary>
-    /// Opens a session with the toolsets it keeps (F5): one site asks for every available toolset, another only
-    /// <c>subagents</c>, since it delegates. The role is its voice (F21; none is the API's default), and the
-    /// place is where the user is, only when they shared it (F22).
+    /// Opens a session with the toolsets it keeps: one site asks for every available toolset, another only
+    /// <c>subagents</c>, since it delegates. The role is its voice (none is the API's default), and the place is
+    /// where the user is, only when they shared it.
     /// </summary>
     public async Task<string> CreateSessionAsync(IEnumerable<string> toolsets, string? role = null,
         string? location = null, string? timeZone = null, string? identity = null)
@@ -47,7 +47,7 @@ public sealed class AgentApi(HttpClient http, ChatSettings settings)
     }
 
     /// <summary>
-    /// When this browser holds the admin key, tells the API the new session is the admin's own (FX207), so the
+    /// When this browser holds the admin key, tells the API the new session is the admin's own, so the
     /// overview can tell the admin's talks from visitors'. A visitor's browser holds no key and says nothing.
     /// </summary>
     private async Task MarkMineAsync(string sessionId)
@@ -91,10 +91,10 @@ public sealed class AgentApi(HttpClient http, ChatSettings settings)
         }
     }
 
-    /// <summary>The exchange rates the API loaded (F14).</summary>
+    /// <summary>The exchange rates the API loaded.</summary>
     public Task<RatesTable> GetRatesAsync() => GetAsync<RatesTable>("v1/rates");
 
-    /// <summary>The server's display currency and a symbol for each currency (F14).</summary>
+    /// <summary>The server's display currency and a symbol for each currency.</summary>
     public Task<RatesDisplay> GetRatesDisplayAsync() => GetAsync<RatesDisplay>("v1/rates/display");
 
     /// <summary>Reads JSON from one of a site's own routes.</summary>
@@ -110,8 +110,8 @@ public sealed class AgentApi(HttpClient http, ChatSettings settings)
     }
 
     /// <summary>
-    /// Sends a message, with the page the visitor is reading when there is one (F115), and hands back the answer's
-    /// events as they arrive; says once, before the first, when the server already paced the answer's words (F156).
+    /// Sends a message, with the page the visitor is reading when there is one, and hands back the answer's events
+    /// as they arrive; says once, before the first, when the server already paced the answer's words.
     /// </summary>
     public async IAsyncEnumerable<SessionEvent> StreamMessageAsync(
         string sessionId, string message, IReadOnlyList<Attachment> attachments, Page? page = null,
@@ -127,7 +127,7 @@ public sealed class AgentApi(HttpClient http, ChatSettings settings)
         request.SetBrowserResponseStreamingEnabled(true);
 
         using var response = await SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
-        // The server says before the first word whether it already paced them, so the page paces them once (F156).
+        // The server says before the first word whether it already paced them, so the page paces them once.
         if (response.Headers.TryGetValues(ApiHeaders.StreamPaced, out var paced) &&
             paced.Contains(ApiHeaders.StreamPacedOn))
             onServerPaced?.Invoke();
@@ -137,7 +137,7 @@ public sealed class AgentApi(HttpClient http, ChatSettings settings)
             yield return streamEvent;
     }
 
-    /// <summary>Reads plain text: the admin portal's saved stream events (F27).</summary>
+    /// <summary>Reads plain text: the admin portal's saved stream events.</summary>
     public async Task<string> GetTextAsync(string url)
     {
         using var response = await SendAsync(new HttpRequestMessage(HttpMethod.Get, url));
@@ -145,8 +145,8 @@ public sealed class AgentApi(HttpClient http, ChatSettings settings)
     }
 
     /// <summary>
-    /// Reads a file's bytes, such as the people's labels as a zip (F18 step 6a.3): through the client, because it
-    /// carries the admin key and a plain link can't.
+    /// Reads a file's bytes, such as the people's labels as a zip: through the client, because it carries the admin
+    /// key and a plain link can't.
     /// </summary>
     public async Task<byte[]> GetBytesAsync(string url)
     {
@@ -154,7 +154,7 @@ public sealed class AgentApi(HttpClient http, ChatSettings settings)
         return await response.Content.ReadAsByteArrayAsync();
     }
 
-    /// <summary>Posts to one of an app's own routes and hands back its JSON (the admin portal's runs, F27).</summary>
+    /// <summary>Posts to one of an app's own routes and hands back its JSON (the admin portal's runs).</summary>
     public async Task<JsonElement> PostAsync(string url, object body)
     {
         using var response = await SendAsync(new HttpRequestMessage(HttpMethod.Post, url)
@@ -166,7 +166,7 @@ public sealed class AgentApi(HttpClient http, ChatSettings settings)
 
     /// <summary>
     /// Posts a record to one of an app's own routes and reads the reply as its record, both on the wire's options
-    /// (the admin portal's snake_case, such as an upload's preview, F55).
+    /// (the admin portal's snake_case, such as an upload's preview).
     /// </summary>
     public Task<T> PostAsync<T>(string url, object body, JsonSerializerOptions options) =>
         SendJsonAsync<T>(HttpMethod.Post, url, body, options);
@@ -202,7 +202,7 @@ public sealed class AgentApi(HttpClient http, ChatSettings settings)
     }
 
     /// <summary>
-    /// Follows a stream of server-sent events whose data is plain text, such as the admin portal's run lines (F27):
+    /// Follows a stream of server-sent events whose data is plain text, such as the admin portal's run lines:
     /// each event's type and data.
     /// </summary>
     public async IAsyncEnumerable<(string Type, string Data)> StreamLinesAsync(string url,
@@ -225,18 +225,20 @@ public sealed class AgentApi(HttpClient http, ChatSettings settings)
         HttpCompletionOption completion = HttpCompletionOption.ResponseContentRead,
         CancellationToken cancellationToken = default)
     {
-        // The admin portal's requests carry its own key, the chat's carry the chat's (F31); and every request says it
-        // is the app's own, which is what lets a signed-in person's cookie count in place of a key (F61.2).
+        // The admin portal's requests carry its own key, the chat's carry the chat's; and every request says it is
+        // the app's own, which is what lets a signed-in person's cookie count in place of a key.
         if (settings.KeyFor(request.RequestUri) is { } key && !string.IsNullOrWhiteSpace(key))
             request.Headers.Add("x-api-key", key);
         request.Headers.Add(ApiHeaders.RequestedWith, ApiHeaders.RequestedWithWeb);
         var response = await http.SendAsync(request, completion, cancellationToken);
         if (response.IsSuccessStatusCode) return response;
 
-        string message = await ReadErrorMessageAsync(response, cancellationToken);
-        var status = response.StatusCode;
-        response.Dispose();
-        throw new AgentApiException(status, message);
+        // An error's reply is let go of however the read of its body ends, a cancellation included.
+        using (response)
+        {
+            string message = await ReadErrorMessageAsync(response, cancellationToken);
+            throw new AgentApiException(response.StatusCode, message);
+        }
     }
 
     /// <summary>
