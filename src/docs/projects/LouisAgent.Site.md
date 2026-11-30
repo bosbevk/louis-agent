@@ -217,9 +217,16 @@ sentence.
 
 Then comes who builds it, the one place on the landing that names Louis. It's the framework's profile hero in a band,
 with his photo, "Built by Louis Marais in Malmesbury.", a line on what he does for the owner, and a button to his CV.
-A small owner buys from a person, which is why it's there. The last strip asks Orbi to take the visitor's details, or
-"Write to us" leads to the contact page, and says each business is quoted after a short call. The framework itself
-has no band on the landing: its pages are on its own site.
+A small owner buys from a person, which is why it's there.
+
+The landing ends on the next step, "Ask for a website like this one.", with the line that each business is quoted
+after a short call. Its two buttons stand in a second lit window, the framework's `ShopWindow` again with "Seemeeu
+Guesthouse" on its sign, so the page closes on the same lit guesthouse it opened on. "Leave your details" asks Orbi
+to take the visitor's details, and "Write to us" leads to the contact page. The window carries the site's class
+`landing-ask-window`, which gives it the street's window's width in the street's partial. It stands in line with
+the words on their left, and when its buttons wrap on a phone they get more room between them, so a button's
+hanging strings don't touch the one above. The framework itself has no
+band on the landing: its pages are on its own site.
 
 *Decided in:* F165, F145.1, [ADR 0112](../adr/0112-the-site-sells-first.md), F128.1,
 [ADR 0100](../adr/0100-the-site-tells-the-whole-architecture.md), F110.

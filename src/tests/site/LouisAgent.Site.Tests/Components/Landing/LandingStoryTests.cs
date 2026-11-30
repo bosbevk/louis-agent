@@ -37,8 +37,8 @@ public class LandingStoryTests
         var cut = ctx.Render<HomePage>();
 
         var windows = cut.FindComponents<ShopWindow>();
-        Assert.That(windows, Has.Count.EqualTo(1), "one lit window on the street");
-        var window = windows.Single();
+        Assert.That(windows, Has.Count.EqualTo(2), "the street's lit window, and the next step's");
+        var window = windows[0];
         var guides = window.FindComponents<ChatWidget>();
         Assert.That(guides, Has.Count.EqualTo(1), "the guide stands in the window");
         Assert.Multiple(() =>
@@ -275,23 +275,28 @@ public class LandingStoryTests
     }
 
     /// <summary>
-    /// The last strip speaks to a business with no price on it (Louis: "a request to the ai to take their details and
-    /// a link to our contact page, I do quotes on request"): a button that asks the agent to take the visitor's
-    /// details, and a link to the contact page.
+    /// The next step (F185.3, Louis's words "Ask for a website like this one.", with today's two buttons) speaks to a
+    /// business with no price on it (Louis: "a request to the ai to take their details and a link to our contact
+    /// page, I do quotes on request"). Its two buttons, one that asks the agent to take the visitor's details and a
+    /// link to the contact page, stand in a second lit window, the guesthouse's again.
     /// </summary>
     [Test]
-    public void TheLastStrip_AsksTheAgent_OrLeadsToContact()
+    public void TheNextStep_AsksForAWebsite_FromASecondLitWindow()
     {
         using var ctx = SitePageContext.Create();
 
         var strip = ctx.Render<HomePage>().Find("section#contact");
 
+        var pane = strip.QuerySelector(".shop-window.landing-ask-window .shop-window-pane");
+        Assert.That(pane, Is.Not.Null, "the buttons stand in a lit window");
         Assert.Multiple(() =>
         {
+            Assert.That(strip.QuerySelector("h2")!.TextContent, Is.EqualTo("Ask for a website like this one."));
             Assert.That(strip.TextContent, Does.Contain("business").And.Contain("after a short call"));
             Assert.That(strip.TextContent, Does.Not.Contain("R500").And.Not.Contain("Louis"));
-            Assert.That(strip.QuerySelector("button.btn")!.TextContent, Is.EqualTo("Leave your details"));
-            Assert.That(strip.QuerySelector("a[href='/contact']")!.TextContent, Is.EqualTo("Write to us"));
+            Assert.That(strip.QuerySelector(".shop-window-sign")!.TextContent, Is.EqualTo("Seemeeu Guesthouse"));
+            Assert.That(pane!.QuerySelector("button.btn")!.TextContent, Is.EqualTo("Leave your details"));
+            Assert.That(pane.QuerySelector("a[href='/contact']")!.TextContent, Is.EqualTo("Write to us"));
         });
     }
 }
