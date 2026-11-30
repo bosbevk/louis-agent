@@ -1,6 +1,7 @@
 using System.Text.Json;
 using LouisAgent.Choices;
 using LouisAgent.SessionStream;
+using LouisAgent.Web.Chats.Approvals;
 using LouisAgent.Web.Text;
 using LouisAgent.Web.Usage;
 
@@ -18,9 +19,9 @@ public static class TurnStream
         switch (streamEvent)
         {
             case MessageStarted started:
-                // F34: what the session loaded, which an ask never names: the asked agent's own file decides it.
+                // What the session loaded, which an ask never names: the asked agent's own file decides it.
                 if (started.Toolsets.Count > 0) turn.Toolsets = [.. started.Toolsets];
-                // FX17: its role, which an ask never names either, so the work line knows what the child is doing.
+                // Its role, which an ask never names either, so the work line knows what the child is doing.
                 if (started.Role is not null) turn.Role = started.Role;
                 break;
 
@@ -51,17 +52,27 @@ public static class TurnStream
                 ApplySubSession(turn, sub);
                 break;
 
+            case ApprovalRequested { RequestId: { } requestId } asked:
+                // A call that waits for the person's yes or no, which the card asks for.
+                turn.Approvals.Add(new PendingApproval
+                {
+                    RequestId = requestId,
+                    ToolName = asked.Name ?? "",
+                    Input = asked.Input.ValueKind == JsonValueKind.Object ? FormatInput(asked.Input) : null
+                });
+                break;
+
             case BudgetWarned warned:
-                // F7.2: the newest warning takes the older one's place; the answer's blocks go on around it.
+                // The newest warning takes the older one's place; the answer's blocks go on around it.
                 turn.Warning = warned.Message ?? turn.Warning;
                 break;
 
             case ErrorReported error:
                 var reported = error.Data.GetProperty("error");
                 turn.Error = reported.GetProperty("message").GetString();
-                // F7.3: a stop at a budget that asks to go on, so the chat asks where that ask stands.
+                // A stop at a budget that asks to go on, so the chat asks where that ask stands.
                 turn.AsksToGoOn = reported.GetProperty("type").GetString() == StreamErrorKind.BudgetAsk.Wire();
-                // FX6: a failed turn still reports what its requests used, so the chat total matches the server's.
+                // A failed turn still reports what its requests used, so the chat total matches the server's.
                 if (error.Data.TryGetProperty("usage", out var used) && used.ValueKind == JsonValueKind.Object)
                     turn.Usage = ReadUsage(used);
                 break;
@@ -94,7 +105,7 @@ public static class TurnStream
                 {
                     tool.ToolResult = block.GetProperty("content").GetString() ?? "";
                     tool.ToolFailed = block.GetProperty("is_error").GetBoolean();
-                    // FX22: the images a tool read, taken now, before the saved chat cuts the text. A delegation call's
+                    // The images a tool read, taken now, before the saved chat cuts the text. A delegation call's
                     // result is the asked agent's own answer, written by a model, so it proves nothing.
                     if (!tool.ToolFailed && !Delegation.IsDelegationTool(tool.ToolName))
                         tool.Images = [.. ImageLinks.Of(tool.ToolResult)];
@@ -118,7 +129,7 @@ public static class TurnStream
         if (call is null || sub.Inner is UnknownEvent { EventType: "" }) return;
         call.SubTurn ??= new Turn();
         if (sub.Data.TryGetProperty("agent", out var peer)) call.SubAgent ??= peer.GetString();
-        // The asked agent's own session, so a page's window can carry the conversation on (F127.4.2).
+        // The asked agent's own session, so a page's window can carry the conversation on.
         if (sub.Inner is MessageStarted started && SessionIdOf(started.Data) is { } session)
             call.SubSessionId ??= session;
         Apply(call.SubTurn, sub.Inner);

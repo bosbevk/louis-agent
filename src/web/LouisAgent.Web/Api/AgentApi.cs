@@ -118,11 +118,23 @@ public sealed class AgentApi(HttpClient http, ChatSettings settings)
         IReadOnlyList<WindowPage>? windows = null, Action? onServerPaced = null, bool carryOn = false,
         [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
-        // The browser buffers a reply unless told to stream it, which would hold the whole turn back until its end.
         var body = new MessageBody(message, attachments, page, windows is { Count: > 0 } ? windows : null, carryOn);
-        var request = new HttpRequestMessage(HttpMethod.Post, $"v1/sessions/{sessionId}/messages")
+        await foreach (var streamEvent in StreamPostAsync($"v1/sessions/{sessionId}/messages", body, onServerPaced,
+                           cancellationToken))
+            yield return streamEvent;
+    }
+
+    /// <summary>
+    /// A turn's events as the API streams them for a POST to this address, with this body or none; the page is told
+    /// when the server already paced the words.
+    /// </summary>
+    public async IAsyncEnumerable<SessionEvent> StreamPostAsync(string url, object? body, Action? onServerPaced,
+        [EnumeratorCancellation] CancellationToken cancellationToken = default)
+    {
+        // The browser buffers a reply unless told to stream it, which would hold the whole turn back until its end.
+        var request = new HttpRequestMessage(HttpMethod.Post, url)
         {
-            Content = JsonContent.Create(body),
+            Content = body is null ? null : JsonContent.Create(body, body.GetType()),
         };
         request.SetBrowserResponseStreamingEnabled(true);
 

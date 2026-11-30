@@ -1,6 +1,8 @@
 using LouisAgent.Api.Contracts.Budgets.Replies;
 using LouisAgent.Web.Api;
+using LouisAgent.Web.Api.Approvals;
 using LouisAgent.Web.Api.Budgets;
+using LouisAgent.Web.Chats.Approvals;
 using LouisAgent.Web.Chats.Asks;
 using LouisAgent.Web.Chats.Playing;
 using LouisAgent.Web.Chats.Words;
@@ -42,6 +44,12 @@ public sealed class ChatRunner(
 
     /// <summary>What plays each turn's events, made when first needed.</summary>
     private TurnPlayer? _player;
+
+    /// <summary>The chat's answers to its requests for approval, made when first needed.</summary>
+    private ChatApprovals? _approvals;
+
+    /// <summary>The chat's answers to its requests for approval, through the API's two routes.</summary>
+    private ChatApprovals Approvals => _approvals ??= new ChatApprovals(new ApprovalApi(api));
 
     /// <summary>The chat's asks to go on past its budget, each answer redrawing the page.</summary>
     private ChatAsks Asks => _asks ??= new ChatAsks(_budgets, _clock, () => Changed?.Invoke());
@@ -202,6 +210,36 @@ public sealed class ChatRunner(
 
         Notice = text.CantGoOnYet;
         Changed?.Invoke();
+    }
+
+    /// <summary>
+    /// The person's answer to one request: sent, and, once every request of the turn has its answer, the turn they
+    /// send played as a message's turn is.
+    /// </summary>
+    public async Task AnswerApprovalAsync(ApprovalAnswer answer)
+    {
+        if (Chat is not { } chat || Streaming) return;
+        Notice = null;
+        bool everyOneAnswered;
+        try
+        {
+            everyOneAnswered = await Approvals.AnswerAsync(chat.SessionId, answer);
+        }
+        catch (Exception ex)
+        {
+            // A refused answer, a stale button among them, says why, and its request still waits.
+            Notice = _words.Describe(ex);
+            Changed?.Invoke();
+            return;
+        }
+
+        Changed?.Invoke();
+        if (!everyOneAnswered) return;
+
+        var turn = new Turn();
+        chat.Turns.Add(turn);
+        chat.UpdatedAt = DateTimeOffset.Now;
+        await Player.PlayAsync(chat, turn, Approvals.GoOn(chat.SessionId, () => turn.ServerPaced = true));
     }
 
     /// <summary>Asks the API to cancel the turn; if it refuses, the notice says why.</summary>

@@ -1,0 +1,187 @@
+using System.Net;
+using System.Text;
+using System.Text.Json;
+using LouisAgent.SessionStream;
+using LouisAgent.Testing;
+using LouisAgent.Web.Api;
+using LouisAgent.Web.Chats;
+using LouisAgent.Web.Chats.Approvals;
+using LouisAgent.Web.Storage;
+using LouisAgent.Web.Text;
+using Microsoft.Extensions.Time.Testing;
+using ChatModel = LouisAgent.Web.Chats.Chat;
+
+namespace LouisAgent.Web.Tests.Chats.Approvals;
+
+/// <summary>
+/// The chat's side of a request for approval: the request shows on its turn as one waiting for an answer, a button
+/// sends the answer and runs nothing, the last one plays the turn that goes on as a message's turn is played, and an
+/// answer the API refuses says why and leaves the request waiting.
+/// </summary>
+public class ChatRunnerApprovalTests
+{
+    /// <summary>The session every request goes to.</summary>
+    private const string Session = "sess_approvals";
+
+    /// <summary>A runner on a chat with a turn waiting on two requests, over an API that answers as told.</summary>
+    private sealed class Harness
+    {
+        /// <summary>How many requests still wait after each answer the API takes, in order.</summary>
+        private readonly Queue<int> _outstanding;
+
+        /// <summary>The API's answer to an answer, when it refuses one.</summary>
+        private readonly HttpStatusCode? _refusal;
+
+        /// <summary>The calls the API got.</summary>
+        public readonly StubHandler Handler;
+
+        /// <summary>The runner under test.</summary>
+        public readonly ChatRunner Runner;
+
+        /// <summary>The chat the runner holds.</summary>
+        public readonly ChatModel Chat = new() { SessionId = Session };
+
+        /// <summary>The turn that ended waiting on the two requests.</summary>
+        public readonly Turn Asked = new() { UserText = "write two files" };
+
+        /// <summary>The ends of turns told.</summary>
+        public int Ended;
+
+        /// <summary>A runner whose API takes answers leaving these many waiting, or refuses them.</summary>
+        public Harness(int[] outstanding, HttpStatusCode? refusal = null)
+        {
+            _outstanding = new Queue<int>(outstanding);
+            _refusal = refusal;
+            Handler = new StubHandler(AnswerOf);
+            var settings = new ChatSettings();
+            var api = new AgentApi(new HttpClient(Handler) { BaseAddress = new Uri("http://localhost/") }, settings);
+            var clock = new FakeTimeProvider(new DateTimeOffset(2026, 11, 30, 12, 0, 0, TimeSpan.Zero));
+            Runner = new ChatRunner(api, new ChatStore(new RecordingJSRuntime(), settings), new ChatText(),
+                () => Task.FromResult(Session), clock)
+            { Chat = Chat };
+            Runner.TurnEnded += () => Ended++;
+            TurnStream.Apply(Asked, Requested("r1", "c1", "approved.md"));
+            TurnStream.Apply(Asked, Requested("r2", "c2", "rejected.md"));
+            Chat.Turns.Add(Asked);
+        }
+
+        /// <summary>The API's answer to one call.</summary>
+        private HttpResponseMessage AnswerOf(HttpRequestMessage request)
+        {
+            string path = request.RequestUri!.AbsolutePath;
+            if (path == $"/v1/sessions/{Session}/approvals/continue") return GoOnStream();
+            if (_refusal is { } refused)
+                return Text(refused, """{"type":"error","error":{"type":"conflict","message":"Answered already."}}""",
+                    "application/json");
+            return Text(HttpStatusCode.OK, $$"""{"status":"recorded","outstanding":{{_outstanding.Dequeue()}}}""",
+                "application/json");
+        }
+    }
+
+    /// <summary>A request in the turn's stream shows on the turn, waiting, with the call it is for.</summary>
+    [Test]
+    public void ARequestInTheStream_ShowsOnTheTurn_Waiting()
+    {
+        var turn = new Turn();
+
+        TurnStream.Apply(turn, Requested("r1", "c1", "notes.md"));
+
+        var waiting = turn.Approvals.Single();
+        Assert.Multiple(() =>
+        {
+            Assert.That(waiting.RequestId, Is.EqualTo("r1"));
+            Assert.That(waiting.ToolName, Is.EqualTo("WriteWorkspaceFile"));
+            Assert.That(waiting.Input, Does.Contain("notes.md"));
+            Assert.That(waiting.Approved, Is.Null);
+        });
+    }
+
+    /// <summary>Answering one of two sends that answer and plays nothing; the request shows its answer.</summary>
+    [Test]
+    public async Task AnsweringOneOfTwo_SendsIt_AndPlaysNothing()
+    {
+        var h = new Harness([1]);
+
+        await h.Runner.AnswerApprovalAsync(new ApprovalAnswer(h.Asked.Approvals[0], Approved: true));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(h.Handler.Requests.Single().Url, Does.EndWith($"/v1/sessions/{Session}/approvals/r1"));
+            Assert.That(h.Handler.Requests.Single().Body, Does.Contain("\"approved\":true"));
+            Assert.That(h.Asked.Approvals[0].Approved, Is.True);
+            Assert.That(h.Chat.Turns, Has.Count.EqualTo(1), "a turn was played before the last answer");
+        });
+    }
+
+    /// <summary>The last answer plays the turn that goes on, into a turn of its own, its end told once.</summary>
+    [Test]
+    public async Task TheLastAnswer_PlaysTheTurnThatGoesOn()
+    {
+        var h = new Harness([1, 0]);
+
+        await h.Runner.AnswerApprovalAsync(new ApprovalAnswer(h.Asked.Approvals[0], Approved: true));
+        await h.Runner.AnswerApprovalAsync(new ApprovalAnswer(h.Asked.Approvals[1], Approved: false));
+
+        var goneOn = h.Chat.Turns[^1];
+        Assert.Multiple(() =>
+        {
+            Assert.That(h.Handler.Requests[^1].Url, Does.EndWith($"/v1/sessions/{Session}/approvals/continue"));
+            Assert.That(h.Chat.Turns, Has.Count.EqualTo(2));
+            Assert.That(goneOn.Blocks.Single().Text, Is.EqualTo("Written."));
+            Assert.That(goneOn.StopReason, Is.EqualTo("end_turn"));
+            Assert.That(h.Ended, Is.EqualTo(1));
+            Assert.That(h.Runner.Streaming, Is.False);
+        });
+    }
+
+    /// <summary>An answer the API refuses says why, and the request still waits for one it takes.</summary>
+    [Test]
+    public async Task ARefusedAnswer_SaysWhy_AndTheRequestStillWaits()
+    {
+        var h = new Harness([], HttpStatusCode.Conflict);
+
+        await h.Runner.AnswerApprovalAsync(new ApprovalAnswer(h.Asked.Approvals[0], Approved: true));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(h.Runner.Notice, Is.Not.Null.And.Not.Empty);
+            Assert.That(h.Asked.Approvals[0].Approved, Is.Null);
+            Assert.That(h.Chat.Turns, Has.Count.EqualTo(1));
+        });
+    }
+
+    /// <summary>A request for approval to write this file, as the API streams it.</summary>
+    private static SessionEvent Requested(string requestId, string callId, string file)
+    {
+        var input = new Dictionary<string, string> { ["relativePath"] = file, ["content"] = "written" };
+        var data = new Dictionary<string, object>
+        {
+            ["type"] = "approval_request",
+            ["request_id"] = requestId,
+            ["tool_use_id"] = callId,
+            ["name"] = "WriteWorkspaceFile",
+            ["input"] = input
+        };
+        return SessionEvent.From("approval_request", JsonSerializer.SerializeToElement(data));
+    }
+
+    /// <summary>The turn that goes on, as the API streams it: one line of text, ended as a turn ends.</summary>
+    private static HttpResponseMessage GoOnStream()
+    {
+        (string Type, string Data)[] events =
+        [
+            ("message_start", """{"type":"message_start","message":{"toolsets":[]}}"""),
+            ("content_block_start", """{"index":0,"content_block":{"type":"text","text":""}}"""),
+            ("content_block_delta", """{"index":0,"delta":{"type":"text_delta","text":"Written."}}"""),
+            ("content_block_stop", """{"index":0}"""),
+            ("message_delta", """{"delta":{"stop_reason":"end_turn"}}"""),
+            ("message_stop", """{"type":"message_stop"}""")
+        ];
+        string stream = string.Concat(events.Select(e => $"event: {e.Type}\ndata: {e.Data}\n\n"));
+        return Text(HttpStatusCode.OK, stream, "text/event-stream");
+    }
+
+    /// <summary>An answer with this status and body.</summary>
+    private static HttpResponseMessage Text(HttpStatusCode status, string body, string mediaType) =>
+        new(status) { Content = new StringContent(body, Encoding.UTF8, mediaType) };
+}

@@ -32,7 +32,7 @@
                      ApiKeyDraft="@Store.ApiKeyDraft" OnSaveApiKey="SaveApiKey" ChatPath="@ChatPath"
                      BrandTitle="@BrandTitle" Brand="Logo" Tagline="@Tagline" Views="Views" Profile="Profile"
                      Features="Features">
-            @* The look switch first (F151.3), which draws nothing where the site offers no theme, then the site's own. *@
+            @* The look switch first, which draws nothing where the site offers no theme, then the site's own. *@
             <Settings>
                 <LookSwitch/>
                 @Settings
@@ -55,7 +55,8 @@
             @Background
         }
         <MessageList Chat="Runner.Chat" Streaming="Runner.Streaming" Currency="Currency.Current" Content="ViewContent"
-                     UserActions="UserActionsOf" AnswerActions="AnswerActionsOf" GoOn="Runner.CarryOnAsync">
+                     UserActions="UserActionsOf" AnswerActions="AnswerActionsOf" GoOn="Runner.CarryOnAsync"
+                     Answered="Runner.AnswerApprovalAsync">
             <Empty>
                 @if (Empty is null)
                 {

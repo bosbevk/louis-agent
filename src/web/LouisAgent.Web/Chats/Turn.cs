@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using LouisAgent.Api.Contracts.Budgets.Asks;
+using LouisAgent.Web.Chats.Approvals;
 using LouisAgent.Web.Usage;
 
 namespace LouisAgent.Web.Chats;
@@ -13,29 +14,29 @@ public sealed class Turn
     public string? StopReason { get; set; }
     public string? Error { get; set; }
 
-    /// <summary>The toolsets the session loaded, from <c>message_start</c> (F34); null from an older API.</summary>
+    /// <summary>The toolsets the session loaded, from <c>message_start</c>; null from an older API.</summary>
     public List<string>? Toolsets { get; set; }
 
     /// <summary>
-    /// The session's role, from <c>message_start</c> (FX17): on a subagent's sub-turn its role, on the chat's own
+    /// The session's role, from <c>message_start</c>: on a subagent's sub-turn its role, on the chat's own
     /// turn its mode; null without one, or from an older API.
     /// </summary>
     public string? Role { get; set; }
 
     /// <summary>
-    /// The newest warning of the site's budgets this turn gave, in its words (F7.2); closed by the visitor, it's gone
+    /// The newest warning of the site's budgets this turn gave, in its words; closed by the visitor, it's gone
     /// until the chat is read back again.
     /// </summary>
     public string? Warning { get; set; }
 
     /// <summary>
-    /// Whether the turn stopped at a budget that asks to go on (F7.3), from its error's kind, so the chat asks where
+    /// Whether the turn stopped at a budget that asks to go on, from its error's kind, so the chat asks where
     /// that ask stands.
     /// </summary>
     public bool AsksToGoOn { get; set; }
 
     /// <summary>
-    /// Where the turn's ask stands, as the chat last read it while it checks (F7.3); none before the first read. It
+    /// Where the turn's ask stands, as the chat last read it while it checks; none before the first read. It
     /// isn't saved, since it is only true while the chat is open: a reload shows the stop's own words.
     /// </summary>
     [JsonIgnore]
@@ -45,26 +46,32 @@ public sealed class Turn
     public TurnUsage? Usage { get; set; }
 
     /// <summary>
-    /// Whether the visitor closed this answer's caption (FX161): saved with the chat, so a reload keeps it closed.
+    /// Whether the visitor closed this answer's caption: saved with the chat, so a reload keeps it closed.
     /// </summary>
     public bool PutAway { get; set; }
 
     /// <summary>
-    /// Whether the server already paced this answer's words (F156): its answer said <c>Stream-Paced: on</c>, so the
+    /// Whether the server already paced this answer's words: its answer said <c>Stream-Paced: on</c>, so the
     /// page leaves its own pacer off and the words are paced once.
     /// </summary>
     public bool ServerPaced { get; set; }
 
     /// <summary>
-    /// The answer's words are what came last (F134.3): the turn ends in text, not in thinking or a tool call. The
+    /// The calls the turn ended waiting on, each for the person's yes or no; kept, so the cards still ask after a
+    /// reload.
+    /// </summary>
+    public List<PendingApproval> Approvals { get; init; } = [];
+
+    /// <summary>
+    /// The answer's words are what came last: the turn ends in text, not in thinking or a tool call. The
     /// agent's orb speaks while they arrive.
     /// </summary>
     public bool EndsInWords => Blocks is [.., { Kind: BlockKind.Text, Text.Length: > 0 }];
 
-    /// <summary>The agent showed a place on the page in this turn (F134.4): its answer then stands beside it.</summary>
+    /// <summary>The agent showed a place on the page in this turn: its answer then stands beside it.</summary>
     public bool ShowedAPlace => Blocks.Any(block => ShowPageCall.PathOf(block) is not null);
 
-    /// <summary>What the agent said in this turn, its text blocks in order, a blank line between (F134.4).</summary>
+    /// <summary>What the agent said in this turn, its text blocks in order, a blank line between.</summary>
     public string Words => string.Join("\n\n",
         Blocks.Where(block => block is { Kind: BlockKind.Text, Text.Length: > 0 }).Select(block => block.Text));
 }

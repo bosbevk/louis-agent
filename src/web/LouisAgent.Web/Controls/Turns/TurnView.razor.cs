@@ -1,5 +1,6 @@
 using LouisAgent.Api.Contracts.Budgets.Asks;
 using LouisAgent.Web.Chats;
+using LouisAgent.Web.Chats.Approvals;
 using LouisAgent.Web.Scripts;
 using LouisAgent.Web.Usage;
 using Microsoft.AspNetCore.Components;
@@ -12,14 +13,14 @@ public partial class TurnView : IAsyncDisposable
 {
     private JsModule? _code;
 
-    /// <summary>The turn's own module, beside it (CL31): the code blocks' highlighting.</summary>
+    /// <summary>The turn's own module, beside it: the code blocks' highlighting.</summary>
     private JsModule Code => _code ??= new JsModule(JS, FrameworkScripts.TurnView);
 
     [Parameter, EditorRequired] public Turn Turn { get; set; } = default!;
     [Parameter] public bool Streaming { get; set; }
 
     /// <summary>
-    /// The visitor closed the budget's warning (F7.2): the turn draws once more without it, finished or not. It isn't
+    /// The visitor closed the budget's warning: the turn draws once more without it, finished or not. It isn't
     /// saved, so a reload shows it again, as it shows the turn's error (Louis's pick, over saving it with the chat
     /// through the chat's runner and over a warning with no close).
     /// </summary>
@@ -31,7 +32,7 @@ public partial class TurnView : IAsyncDisposable
     }
 
     /// <summary>
-    /// What a tap on Go on does, when the chat may go on past its budget (F7.3): the page's runner carries the answer
+    /// What a tap on Go on does, when the chat may go on past its budget: the page's runner carries the answer
     /// on. A chat that wires none still shows where its ask stands.
     /// </summary>
     [Parameter]
@@ -39,6 +40,17 @@ public partial class TurnView : IAsyncDisposable
 
     /// <summary>The visitor tapped Go on: the page is told which turn stopped.</summary>
     private Task GoOnAsync() => GoOn.InvokeAsync(Turn);
+
+    /// <summary>Told of the person's answer to a call the turn waits on.</summary>
+    [Parameter]
+    public EventCallback<ApprovalAnswer> Answered { get; set; }
+
+    /// <summary>Passes an answer on; the finished turn draws again, so the card shows it.</summary>
+    private Task AnswerAsync(ApprovalAnswer answer)
+    {
+        _shouldRender = true;
+        return Answered.InvokeAsync(answer);
+    }
 
     /// <summary>A site's actions under the user's message, such as copy and edit; none by default.</summary>
     [Parameter]
@@ -48,19 +60,19 @@ public partial class TurnView : IAsyncDisposable
     [Parameter]
     public RenderFragment<Turn>? AnswerActions { get; set; }
 
-    /// <summary>The currency costs are shown in (F14); a change re-draws finished turns too.</summary>
+    /// <summary>The currency costs are shown in; a change re-draws finished turns too.</summary>
     [Parameter]
     public CurrencyChoice? Currency { get; set; }
 
     /// <summary>
-    /// Whether the answer shows what it thought and the tools it called; off, its words alone (F128.1).
+    /// Whether the answer shows what it thought and the tools it called; off, its words alone.
     /// </summary>
     [Parameter]
     public bool ShowWork { get; set; } = true;
 
     /// <summary>
     /// Whether a finished answer shows what it used and cost; off on a business's website, where a customer never
-    /// sees tokens (F127.2).
+    /// sees tokens.
     /// </summary>
     [Parameter]
     public bool ShowUsage { get; set; } = true;
@@ -74,7 +86,7 @@ public partial class TurnView : IAsyncDisposable
     public EventCallback<string> Chosen { get; set; }
 
     /// <summary>
-    /// Whether the visitor's message is a bubble; not when a card before it already shows it (FX142).
+    /// Whether the visitor's message is a bubble; not when a card before it already shows it.
     /// </summary>
     [Parameter]
     public bool ShowUserText { get; set; } = true;
@@ -95,19 +107,28 @@ public partial class TurnView : IAsyncDisposable
     private CurrencyChoice? _renderedCurrency;
     private BudgetAskState? _renderedAsk;
 
+    /// <summary>How many of the turn's requests for approval had their answer when it last drew.</summary>
+    private int _renderedAnswers;
+
+    /// <summary>How many of the turn's requests for approval have their answer now.</summary>
+    private int Answers => Turn.Approvals.Count(request => request.Approved is not null);
+
     /// <summary>
     /// Finished turns don't change, so only the streaming one (and its final render) is redrawn; markdown isn't
     /// re-parsed for the whole conversation on every streamed word. A finished turn draws once more when the visitor
-    /// answers it, so the cards it offered fold, and when its ask to go on past a budget has a new answer (F7.3).
+    /// answers it, so the cards it offered fold, when its ask to go on past a budget has a new answer, and when one of
+    /// its requests for approval has its answer.
     /// </summary>
     protected override void OnParametersSet()
     {
         _shouldRender = Streaming || _wasStreaming || !ReferenceEquals(Turn, _renderedTurn) ||
-                        Currency != _renderedCurrency || Answer != _renderedAnswer || Turn.Ask != _renderedAsk;
+                        Currency != _renderedCurrency || Answer != _renderedAnswer || Turn.Ask != _renderedAsk ||
+                        Answers != _renderedAnswers;
         _renderedTurn = Turn;
         _renderedAnswer = Answer;
         _renderedCurrency = Currency;
         _renderedAsk = Turn.Ask;
+        _renderedAnswers = Answers;
         _wasStreaming = Streaming;
     }
 
@@ -115,7 +136,7 @@ public partial class TurnView : IAsyncDisposable
     protected override bool ShouldRender() => _shouldRender;
 
     /// <summary>
-    /// The images the turn's tools gave, its subagents' included (FX22): drawn as images wherever the turn's text or
+    /// The images the turn's tools gave, its subagents' included: drawn as images wherever the turn's text or
     /// a delegation card's answer shows them.
     /// </summary>
     private IReadOnlySet<string> Shown => ImageSources.Of(Turn);

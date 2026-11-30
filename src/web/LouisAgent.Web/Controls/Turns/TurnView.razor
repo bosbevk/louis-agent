@@ -49,6 +49,10 @@
         {
             <BudgetAskNotice State="ask" OnGoOn="GoOnAsync"/>
         }
+        @foreach (var request in Turn.Approvals)
+        {
+            <ApprovalCard Request="request" OnAnswer="AnswerAsync"/>
+        }
         @if (ShowUsage && Turn.Usage is { } usage)
         {
             <div class="usage" title="@UsageFormat.Detail(usage, Currency)">@UsageFormat.Line(usage, Currency)</div>

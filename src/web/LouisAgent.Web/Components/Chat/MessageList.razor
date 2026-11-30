@@ -20,7 +20,7 @@
             <TurnView Turn="turn" Streaming="@(Streaming && turn == Chat.Turns[^1])" Currency="Currency"
                       UserActions="UserActions" AnswerActions="AnswerActions" ShowWork="ShowWork"
                       ShowUsage="ShowUsage" Answer="@AnswerTo(turn)" Chosen="Chosen" GoOn="GoOn"
-                      ShowUserText="@BubbleFor(turn)"/>
+                      Answered="Answered" ShowUserText="@BubbleFor(turn)"/>
         }
     }
 </ScrollArea>
