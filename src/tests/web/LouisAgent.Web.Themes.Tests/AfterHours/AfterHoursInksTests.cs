@@ -81,13 +81,15 @@ public class AfterHoursInksTests
     private const string Page = "--bs-body-bg";
 
     /// <summary>
-    /// A word on a piece that carries its own ink and fill, wherever it stands: a step's number, a code word, the
-    /// main button at rest and under the pointer, the second button under the pointer, and your message.
+    /// A word on a piece that carries its own ink and fill, wherever it stands: a step's number, a code word, a
+    /// shop window's sign, the main button at rest and under the pointer, the second button under the pointer, and
+    /// your message.
     /// </summary>
     private static readonly (string Ink, string Ground)[] PieceInks =
     [
         ("--web-step-ink", "--web-step-fill"),
         ("--web-code-word-ink", "--web-code-word-fill"),
+        ("--web-sign-ink", "--web-sign-fill"),
         ("--web-press-ink", "--web-press-fill"),
         ("--web-press-ink", "--web-press-hover-fill"),
         ("--web-quiet-hover-ink", "--web-quiet-hover-fill"),

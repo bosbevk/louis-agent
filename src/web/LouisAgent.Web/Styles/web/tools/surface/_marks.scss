@@ -132,3 +132,11 @@
     box-shadow: var(--web-step-shadow);
     font-family: var(--web-step-face);
 }
+
+/* A shop window's sign (F185.3): its plate and its words from the two names a theme sets for it (Louis's pick "A new
+   --web-sign name"), so After hours paints a deep violet plate with pale words, and glass and flat a plain tag's chip
+   in the words of what holds the window. Its corner is the window's own. */
+@mixin sign() {
+    color: var(--web-sign-ink);
+    background: var(--web-sign-fill);
+}

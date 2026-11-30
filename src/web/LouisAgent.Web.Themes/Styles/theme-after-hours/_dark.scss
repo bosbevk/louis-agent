@@ -81,12 +81,11 @@
     --web-pane-shadow: 0 0 0 6px rgba(107, 77, 255, .16), 0 0 70px rgba(107, 77, 255, .32);
     --web-pane-blur: none;
     --web-pane-radius: 6px;
-    // The four other corners (F169.2): a menu's row or a label, a block, a window, and a pill.
+    // The other corners (F169.2): a menu's row or a label, a block, a window, a pill, and a field's, small and square.
     --web-small-radius: 6px;
     --web-block-radius: 4px;
     --web-window-radius: 6px;
     --web-pill-radius: 999px;
-    // A field's corner is small and square.
     --web-field-radius: 4px;
     // A button is a door's sign: the small square corner of a menu's row, hung from two thin strings that meet above
     // it as on a nail. Each string is a slanted line 1.5px thick across its half of the space, in the button's own
@@ -223,6 +222,8 @@
     --web-step-radius: var(--web-small-radius);
     --web-step-face: var(--bs-font-monospace);
     --web-working-light: var(--bs-secondary-color);        // the working line is plain words: no band of light
+    --web-sign-fill: var(--web-violet-3);                  // a shop window's sign: a deep violet plate,
+    --web-sign-ink: var(--web-violet-0);                   // with pale words, as the guesthouse hangs its name
 
     // The mark is flat's, so this serves flat's files and adds none of its own; flat's version is the address's.
     @include theme-art.marks-only(flat, dark, 3);

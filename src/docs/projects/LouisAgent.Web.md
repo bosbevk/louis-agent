@@ -576,8 +576,11 @@ a framed window under it, and whatever the page puts inside, such as the site's 
 under the window when the site gives one. The window holds no words of its own: the site gives the sign, a label a
 screen reader calls the window by, the content and the note, and a class for a look of its own. The window is a
 pane, so it wears the theme's card. Under After hours that card is lit, a bright window with a violet glow round it
-and dark words inside, at night and at dusk. Under glass it is a card of glass, and under flat a plain framed card. The sign is a label as the theme draws one,
-with a sign's small corner. Its column, gaps and padding are Bootstrap's classes in its markup. It is a Template
+and dark words inside, at night and at dusk. Under glass it is a card of glass, and under flat a plain framed card.
+The sign has colours of its own, its plate and its words, which the surface tool's `sign()` reads from the two names
+a theme sets for them, and it keeps a sign's small corner. Under After hours it is a deep violet plate with pale
+words, as the guesthouse hangs its name, and under glass and flat it is a plain tag's chip in the words of what holds
+the window. Its column, gaps and padding are Bootstrap's classes in its markup. It is a Template
 Method with a slot, as the hero is: the frame is fixed in the control, and the page fills the one part that differs.
 
 Last in the words, after the buttons, a site may put an announcement. The framework draws it with
@@ -1088,7 +1091,9 @@ tinted card stays lit under the card's dark words instead of letting the page sh
 Each of the card's twenty-three names is the page's own until a theme says otherwise. Glass, flat and retro set the
 page's own through one mixin of values in the themes project, `page-own`, so no card in them changes.
 
-A step's number has its six names, the main button at rest drawn as a circle until a theme says otherwise. The line
+A step's number has its six names, the main button at rest drawn as a circle until a theme says otherwise. A shop
+window's sign has two, its plate and its words, `--web-sign-fill` and `--web-sign-ink`, a plain tag's chip in the
+words of what holds the window until a theme says otherwise. The line
 that says the agent is working has its light, the strongest ink until a theme says otherwise. Last come
 the drawings a theme may lay on a piece, one name for each part and state, such as `--web-art-pane-rest` and
 `--web-art-press-hover`, which a theme sets to a drawing's address; the framework draws none, so each is `none`.

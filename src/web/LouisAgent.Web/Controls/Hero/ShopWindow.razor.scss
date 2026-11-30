@@ -1,10 +1,11 @@
 @use "web/tools/surface";
 
-/* A shop's lit window: the sign is a label as the theme draws one, with a sign's small corner, and the window is a
-   pane, so it wears the theme's card: a lit window with its glow in After hours, a card of glass in glass and a
-   plain framed card in flat. The layout is Bootstrap's, in the markup. */
+/* A shop's lit window: the sign is painted in the theme's colours for a sign, with a sign's small corner, so After
+   hours hangs a deep violet plate while glass and flat keep a label's chip. The window is a pane, so it wears the
+   theme's card: a lit window with its glow in After hours, a card of glass in glass and a plain framed card in flat.
+   The layout is Bootstrap's, in the markup. */
 .shop-window-sign {
-    @include surface.tag();
+    @include surface.sign();
     border-radius: var(--web-small-radius);
 }
 

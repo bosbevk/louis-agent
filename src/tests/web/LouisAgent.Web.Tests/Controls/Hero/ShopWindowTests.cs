@@ -1,5 +1,6 @@
 using LouisAgent.Web.Controls.Hero;
 using LouisAgent.Web.Testing;
+using LouisAgent.Web.Testing.Styles.Sheets;
 using Microsoft.AspNetCore.Components;
 
 namespace LouisAgent.Web.Tests.Controls.Hero;
@@ -68,6 +69,26 @@ public class ShopWindowTests
         var cut = Render(ctx, note: "Press the light to ask.");
 
         Snapshots.Match("Controls/Hero/ShopWindow.html", cut.Markup);
+    }
+
+    /// <summary>
+    /// The sign over the window wears the theme's own colours for a sign, its plate and its words (Louis's pick "A new
+    /// --web-sign name"), so After hours can hang a deep violet plate while glass and flat keep a label's look.
+    /// </summary>
+    [Test]
+    public void TheSign_WearsTheThemesColoursForASign()
+    {
+        string sheet = FoldedSheet.Read("src/web/LouisAgent.Web/Controls/Hero/ShopWindow.razor.scss");
+        string marks = FoldedSheet.Read("src/web/LouisAgent.Web/Styles/web/tools/surface/_marks.scss");
+        string rule = FoldedSheet.Mixin(sheet, ".shop-window-sign {");
+        string tool = FoldedSheet.Mixin(marks, "@mixin sign() {");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(rule, Does.Contain("@include surface.sign();"));
+            Assert.That(tool, Does.Contain("color: var(--web-sign-ink);"));
+            Assert.That(tool, Does.Contain("background: var(--web-sign-fill);"));
+        });
     }
 
     /// <summary>The guesthouse's window, with a guest's line inside it and the note given.</summary>
