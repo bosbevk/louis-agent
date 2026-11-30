@@ -2,6 +2,7 @@ using System.Net;
 using System.Text;
 using System.Text.Json;
 using LouisAgent.SessionStream;
+using LouisAgent.SessionStream.Wire.Requests.Approvals;
 using LouisAgent.Testing;
 using LouisAgent.Web.Api;
 using LouisAgent.Web.Chats;
@@ -92,23 +93,27 @@ public class ChatRunnerApprovalTests
             Assert.That(waiting.RequestId, Is.EqualTo("r1"));
             Assert.That(waiting.ToolName, Is.EqualTo("WriteWorkspaceFile"));
             Assert.That(waiting.Input, Does.Contain("notes.md"));
-            Assert.That(waiting.Approved, Is.Null);
+            Assert.That(waiting.Answer, Is.Null);
         });
     }
 
-    /// <summary>Answering one of two sends that answer and plays nothing; the request shows its answer.</summary>
-    [Test]
-    public async Task AnsweringOneOfTwo_SendsIt_AndPlaysNothing()
+    /// <summary>
+    /// Answering one of two sends that answer, by its name, and plays nothing; the request shows its answer.
+    /// </summary>
+    [TestCase(ApprovalChoice.Approved, "approved")]
+    [TestCase(ApprovalChoice.ApprovedForThisChat, "approved_for_this_chat")]
+    [TestCase(ApprovalChoice.Rejected, "rejected")]
+    public async Task AnsweringOneOfTwo_SendsIt_AndPlaysNothing(ApprovalChoice choice, string named)
     {
         var h = new Harness([1]);
 
-        await h.Runner.AnswerApprovalAsync(new ApprovalAnswer(h.Asked.Approvals[0], Approved: true));
+        await h.Runner.AnswerApprovalAsync(new ApprovalAnswer(h.Asked.Approvals[0], choice));
 
         Assert.Multiple(() =>
         {
             Assert.That(h.Handler.Requests.Single().Url, Does.EndWith($"/v1/sessions/{Session}/approvals/r1"));
-            Assert.That(h.Handler.Requests.Single().Body, Does.Contain("\"answer\":\"approved\""));
-            Assert.That(h.Asked.Approvals[0].Approved, Is.True);
+            Assert.That(h.Handler.Requests.Single().Body, Does.Contain($"\"answer\":\"{named}\""));
+            Assert.That(h.Asked.Approvals[0].Answer, Is.EqualTo(choice));
             Assert.That(h.Chat.Turns, Has.Count.EqualTo(1), "a turn was played before the last answer");
         });
     }
@@ -119,8 +124,8 @@ public class ChatRunnerApprovalTests
     {
         var h = new Harness([1, 0]);
 
-        await h.Runner.AnswerApprovalAsync(new ApprovalAnswer(h.Asked.Approvals[0], Approved: true));
-        await h.Runner.AnswerApprovalAsync(new ApprovalAnswer(h.Asked.Approvals[1], Approved: false));
+        await h.Runner.AnswerApprovalAsync(new ApprovalAnswer(h.Asked.Approvals[0], ApprovalChoice.Approved));
+        await h.Runner.AnswerApprovalAsync(new ApprovalAnswer(h.Asked.Approvals[1], ApprovalChoice.Rejected));
 
         var goneOn = h.Chat.Turns[^1];
         Assert.Multiple(() =>
@@ -140,12 +145,12 @@ public class ChatRunnerApprovalTests
     {
         var h = new Harness([], HttpStatusCode.Conflict);
 
-        await h.Runner.AnswerApprovalAsync(new ApprovalAnswer(h.Asked.Approvals[0], Approved: true));
+        await h.Runner.AnswerApprovalAsync(new ApprovalAnswer(h.Asked.Approvals[0], ApprovalChoice.Approved));
 
         Assert.Multiple(() =>
         {
             Assert.That(h.Runner.Notice, Is.Not.Null.And.Not.Empty);
-            Assert.That(h.Asked.Approvals[0].Approved, Is.Null);
+            Assert.That(h.Asked.Approvals[0].Answer, Is.Null);
             Assert.That(h.Chat.Turns, Has.Count.EqualTo(1));
         });
     }

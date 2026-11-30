@@ -1,3 +1,5 @@
+using LouisAgent.SessionStream.Wire.Requests.Approvals;
+
 namespace LouisAgent.Web.Chats.Approvals;
 
 /// <summary>
@@ -16,6 +18,6 @@ public sealed class PendingApproval
     /// <summary>What the tool would be called with, as the card shows it; none when the call gives nothing.</summary>
     public string? Input { get; init; }
 
-    /// <summary>The person's answer: yes, no, or none while it waits.</summary>
-    public bool? Approved { get; set; }
+    /// <summary>The person's answer: this once, for this chat, no, or none while it waits.</summary>
+    public ApprovalChoice? Answer { get; set; }
 }

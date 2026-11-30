@@ -1,5 +1,5 @@
-@* A call the agent wants to make, waiting for the person's yes or no: the tool, what it would be called with, and
-   the two buttons, then the answer once given. *@
+@* A call the agent wants to make, waiting for the person's answer: the tool, what it would be called with, and the
+   three buttons, then the answer once given. *@
 @inject ChatText Text
 
 <div class="approval-card border rounded p-2 mt-2">
@@ -8,19 +8,16 @@
     {
         <pre class="small mb-2">@input</pre>
     }
-    @switch (Request.Approved)
+    @if (Request.Answer is null)
     {
-        case null:
-            <div class="d-flex gap-2">
-                <ActionButton Text="@Text.Approvals.Approve" OnClick="ApproveAsync"/>
-                <ActionButton Text="@Text.Approvals.Reject" OnClick="RejectAsync"/>
-            </div>
-            break;
-        case true:
-            <div class="small text-body-secondary">@Text.Approvals.Approved</div>
-            break;
-        default:
-            <div class="small text-body-secondary">@Text.Approvals.Rejected</div>
-            break;
+        <div class="d-flex flex-wrap gap-2">
+            <ActionButton Text="@Text.Approvals.Approve" OnClick="ApproveAsync"/>
+            <ActionButton Text="@Text.Approvals.ApproveForThisChat" OnClick="ApproveForThisChatAsync"/>
+            <ActionButton Text="@Text.Approvals.Reject" OnClick="RejectAsync"/>
+        </div>
+    }
+    else
+    {
+        <div class="small text-body-secondary">@Answered</div>
     }
 </div>

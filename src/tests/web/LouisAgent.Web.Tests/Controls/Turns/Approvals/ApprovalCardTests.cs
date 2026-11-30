@@ -1,3 +1,4 @@
+using LouisAgent.SessionStream.Wire.Requests.Approvals;
 using LouisAgent.Web.Chats;
 using LouisAgent.Web.Chats.Approvals;
 using LouisAgent.Web.Controls.Turns;
@@ -19,9 +20,13 @@ public class ApprovalCardTests
         Approvals = [new PendingApproval { RequestId = "r1", ToolName = "WriteWorkspaceFile", Input = "notes.md" }]
     };
 
-    /// <summary>A waiting call draws its tool and two buttons, and Approve hands on a yes for that request.</summary>
-    [Test]
-    public void AWaitingCall_DrawsTwoButtons_AndApproveHandsOnAYes()
+    /// <summary>
+    /// A waiting call draws its tool and three buttons, and each hands on its own answer for that request.
+    /// </summary>
+    [TestCase(0, ApprovalChoice.Approved)]
+    [TestCase(1, ApprovalChoice.ApprovedForThisChat)]
+    [TestCase(2, ApprovalChoice.Rejected)]
+    public void AWaitingCall_DrawsThreeButtons_EachHandingOnItsAnswer(int button, ApprovalChoice choice)
     {
         using var ctx = Context();
         var turn = Waiting();
@@ -30,14 +35,14 @@ public class ApprovalCardTests
             .Add(x => x.Answered, answer => given = answer));
 
         var buttons = cut.FindAll(".approval-card button");
-        buttons.First(button => button.TextContent.Contains("Approve")).Click();
+        buttons[button].Click();
 
         Assert.Multiple(() =>
         {
             Assert.That(cut.Find(".approval-card").TextContent, Does.Contain("WriteWorkspaceFile"));
-            Assert.That(buttons, Has.Count.EqualTo(2));
+            Assert.That(buttons, Has.Count.EqualTo(3));
             Assert.That(given?.Request, Is.SameAs(turn.Approvals[0]));
-            Assert.That(given?.Approved, Is.True);
+            Assert.That(given?.Choice, Is.EqualTo(choice));
         });
     }
 
@@ -49,13 +54,14 @@ public class ApprovalCardTests
         var turn = Waiting();
         var cut = ctx.Render<TurnView>(p => p.Add(x => x.Turn, turn).Add(x => x.Streaming, false));
 
-        turn.Approvals[0].Approved = false;
+        turn.Approvals[0].Answer = ApprovalChoice.ApprovedForThisChat;
         cut.Render(p => p.Add(x => x.Turn, turn).Add(x => x.Streaming, false));
 
         Assert.Multiple(() =>
         {
             Assert.That(cut.FindAll(".approval-card button"), Is.Empty);
-            Assert.That(cut.Find(".approval-card").TextContent, Does.Contain(new ChatText().Approvals.Rejected));
+            Assert.That(cut.Find(".approval-card").TextContent,
+                Does.Contain(new ChatText().Approvals.ApprovedForThisChat));
         });
     }
 

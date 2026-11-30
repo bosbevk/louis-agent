@@ -111,7 +111,7 @@ public partial class TurnView : IAsyncDisposable
     private int _renderedAnswers;
 
     /// <summary>How many of the turn's requests for approval have their answer now.</summary>
-    private int Answers => Turn.Approvals.Count(request => request.Approved is not null);
+    private int Answers => Turn.Approvals.Count(request => request.Answer is not null);
 
     /// <summary>
     /// Finished turns don't change, so only the streaming one (and its final render) is redrawn; markdown isn't

@@ -13,9 +13,9 @@ namespace LouisAgent.Web.Api.Approvals;
 public sealed class ApprovalApi(AgentApi api)
 {
     /// <summary>Records the answer to one request; the receipt says how many still wait. A refusal throws.</summary>
-    public Task<ApprovalAnswerReceipt> AnswerAsync(string sessionId, string requestId, bool approved)
+    public Task<ApprovalAnswerReceipt> AnswerAsync(string sessionId, string requestId, ApprovalChoice choice)
     {
-        var answer = new ApprovalAnswerRequest((approved ? ApprovalChoice.Approved : ApprovalChoice.Rejected).Wire());
+        var answer = new ApprovalAnswerRequest(choice.Wire());
         return api.PostAsync<ApprovalAnswerReceipt>(
             $"v1/sessions/{sessionId}/approvals/{Uri.EscapeDataString(requestId)}", answer, SessionJson.SnakeCase);
     }

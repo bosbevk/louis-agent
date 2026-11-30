@@ -12,11 +12,19 @@ public sealed record ApprovalText
     /// <summary>The button that lets the call run.</summary>
     public string Approve { get; init; } = "Approve";
 
+    /// <summary>
+    /// The button that lets the call run, and the same call with the same arguments for the rest of the chat.
+    /// </summary>
+    public string ApproveForThisChat { get; init; } = "Approve for this chat";
+
     /// <summary>The button that keeps the call from running.</summary>
     public string Reject { get; init; } = "Reject";
 
     /// <summary>The line on a card the person approved.</summary>
     public string Approved { get; init; } = "Approved.";
+
+    /// <summary>The line on a card the person approved for the rest of the chat.</summary>
+    public string ApprovedForThisChat { get; init; } = "Approved for this chat.";
 
     /// <summary>The line on a card the person rejected.</summary>
     public string Rejected { get; init; } = "Rejected.";

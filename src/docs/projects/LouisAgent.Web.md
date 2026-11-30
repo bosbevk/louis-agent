@@ -126,8 +126,9 @@ ends, telling the turn's end once.
 
 A turn can end waiting on calls the host's policy asks about. Each `approval_request` becomes a `PendingApproval` on
 the turn, kept with the chat, and `TurnView` draws an `ApprovalCard` for it, the tool and what it would be called
-with, and an Approve and a Reject button. A press goes to `ChatRunner.AnswerApprovalAsync`, which sends that one
-answer through `ChatApprovals` and the API's record route, and runs nothing. A refused answer, a stale button among
+with, and three buttons: Approve, Approve for this chat, which lets a later identical call in the chat run unasked,
+and Reject. A press goes to `ChatRunner.AnswerApprovalAsync`, which sends that one answer by its name through
+`ChatApprovals` and the API's record route, and runs nothing. A refused answer, a stale button among
 them, says why in the notice and the request still waits. Once the API says no request waits, the runner adds a new
 turn and hands the API's continue stream to the same `TurnPlayer`, so the turn the answers send is played exactly as
 a message's is. The chat page wires the buttons; a site's widget, whose visitor is never asked, doesn't.

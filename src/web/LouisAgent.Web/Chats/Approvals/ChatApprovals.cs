@@ -15,8 +15,8 @@ public sealed class ChatApprovals(ApprovalApi approvals)
     /// </summary>
     public async Task<bool> AnswerAsync(string sessionId, ApprovalAnswer answer)
     {
-        var receipt = await approvals.AnswerAsync(sessionId, answer.Request.RequestId, answer.Approved);
-        answer.Request.Approved = answer.Approved;
+        var receipt = await approvals.AnswerAsync(sessionId, answer.Request.RequestId, answer.Choice);
+        answer.Request.Answer = answer.Choice;
         return receipt.Outstanding == 0;
     }
 
