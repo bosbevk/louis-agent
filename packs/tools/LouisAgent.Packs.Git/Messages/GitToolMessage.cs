@@ -34,6 +34,11 @@ public enum GitToolMessage
     [Description("[Timeout] Git command exceeded 30s limit.")]
     GitTimeout,
 
+    [Description(
+        "Not run: git's configuration couldn't be read, so this read couldn't be kept from the programs a repository can name. Git said: {Output}")]
+    [Holes(typeof(GitConfigUnreadableHoles))]
+    GitConfigUnreadable,
+
     [Description("No uncommitted changes.")]
     NoUncommittedChanges,
 

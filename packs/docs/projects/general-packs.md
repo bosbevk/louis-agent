@@ -52,14 +52,21 @@ every git tool that writes is declared destructive, open-world and not idempoten
 branches, tags and stashes, the merge, rebase and cherry-pick, the discards and the hard reset, the config and remote
 it sets, and `Push`, `Pull` and `Fetch`, which reach a remote besides. The reads, the status, the diffs, the log, a
 commit, blame, a file's history, the branches, tags, stashes and remotes listed, and a config value, run nothing the
-repository names. Git would: its configuration and the repository's `.gitattributes` can name a filesystem monitor,
-a clean filter, an external diff driver, a textconv and a signature program, and a plain `git status` or `git diff`
-runs some of them. So every read goes through `GitRunner.Read`, which runs git with no optional lock (a status never
-rewrites the index, so no `post-index-change`), with `core.fsmonitor` and `log.showSignature` off, and with the
-attributes read from git's empty tree, so no filter or driver is named; the reads shaped like a diff add
-`--no-ext-diff --no-textconv`. The cost is that a read ignores the repository's `.gitattributes`, so a line-ending
-rule there doesn't shape what a status or a diff shows. So the reads are read-only, idempotent and closed-world, and
-`GitReadsRunNoCodeTests` plants every route on real git and holds that each read runs none of them.
+repository names. Git would: its configuration can name a filesystem monitor, an external diff and a signature
+program, and its attributes can send a file through a filter or diff driver whose programs the configuration names,
+and a plain `git status` or `git diff` runs some of them. So every read goes through `GitRunner.Read`. It runs git
+with no optional lock (a status never rewrites the index, so no `post-index-change`), with `core.fsmonitor` and
+`log.showSignature` off, and with every driver program blanked. Attributes come from four places,
+`.git/info/attributes`, a `.gitattributes`, the file `core.attributesFile` names and the system's, but an attribute
+only names a driver: the program always comes from configuration, under exactly five key families, `filter.*.clean`,
+`filter.*.smudge`, `filter.*.process`, `diff.*.textconv` and `diff.*.command` (`GitRunner.DriverProgramKeys`).
+Before each read, git lists every one of them that is set, and each is passed empty as its own argument, so whatever
+source names a driver, it has nothing to run, while the repository's other attributes, its line endings among them,
+still apply. A merge driver runs only on a write, so it stays out. When git can't list its configuration the read
+doesn't run and says so. The reads shaped like a diff add `--no-ext-diff --no-textconv`. So the reads are read-only,
+idempotent and closed-world, a new read goes through `Read` and never `Run`, and `GitReadsRunNoCodeTests` plants all
+five families in each of three attribute sources, with the monitor and the external diff, on real git, and holds that
+each read gives its usual answer and runs none of them.
 
 The .NET and shell packs start processes, and a process can do more than its description says: a build or a test runs
 the project's own code, a restore reaches package feeds, and a script can do anything its interpreter can. So every
