@@ -2,6 +2,7 @@ using System.Net;
 using LouisAgent.Api.Budgets;
 using LouisAgent.Api.Config;
 using LouisAgent.Api.Evals;
+using LouisAgent.Api.Evals.Hosting;
 using LouisAgent.Api.Hosting;
 using LouisAgent.Core.Hosting.Builder;
 using Microsoft.AspNetCore.Builder;
@@ -67,11 +68,12 @@ public class HostStagesTests
     }
 
     /// <summary>The evals' and the budgets' routes answer the admin key, and refuse the agent's.</summary>
-    [TestCase("/v1/admin/evals")]
-    [TestCase("/v1/admin/budgets")]
-    public async Task AnAdminRoute_AnswersTheAdminKey_AndRefusesTheAgents(string route)
+    [TestCase("/v1/admin/evals", HostBuiltBy.TodaysWay)]
+    [TestCase("/v1/admin/budgets", HostBuiltBy.TodaysWay)]
+    [TestCase("/v1/admin/evals", HostBuiltBy.TheBuilder)]
+    public async Task AnAdminRoute_AnswersTheAdminKey_AndRefusesTheAgents(string route, HostBuiltBy built)
     {
-        await using var app = await StartAsync(HostBuiltBy.TodaysWay);
+        await using var app = await StartAsync(built);
         using var client = app.GetTestClient();
 
         var agents = await client.SendAsync(Get(route, AgentKey));
@@ -108,7 +110,7 @@ public class HostStagesTests
     {
         var builder = WebApplication.CreateBuilder();
         builder.WebHost.UseTestServer();
-        builder.AddLouisAgent(agent => agent.Api());
+        builder.AddLouisAgent(agent => agent.Api().Evals());
         builder.Services.AddSingleton(ApiTestHost.BareHost());
         var app = builder.Build();
 
