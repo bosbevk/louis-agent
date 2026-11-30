@@ -135,7 +135,7 @@ public class SiteHeroTests
     }
 
     /// <summary>
-    /// A hero may stand on a ground (F185.3, Louis's pick "A Ground parameter, named by a class"): the section says
+    /// A hero may stand on a ground (Louis's pick "A Ground parameter, named by a class"): the section says
     /// so, so it runs edge to edge with room under its words, and the ground is drawn between the words and the aside
     /// with the site's class on it, as a picture a screen reader passes over. On a phone that order is the strip's.
     /// </summary>

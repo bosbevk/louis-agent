@@ -2,7 +2,7 @@ namespace LouisAgent.Site.Tests.Styles;
 
 /// <summary>
 /// The framework's site's stylesheet is Sass: <c>app.scss</c> lists the framework's rules and the three themes, so it
-/// keeps no copy (F124), and of the site's own only the landing's street (F185.3). What's checked is what the build
+/// keeps no copy (F124), and of the site's own only the landing's street. What's checked is what the build
 /// really made.
 /// </summary>
 public class StylesheetTests
@@ -12,7 +12,7 @@ public class StylesheetTests
 
     /// <summary>
     /// The site decides no look of its own but its street (FX162, Louis: "remove all custom css from .site we should
-    /// just use the theme"; F185.3, his pick "A site partial, _street.scss"): it lists one partial of its own, the
+    /// just use the theme"; his pick "A site partial, _street.scss"): it lists one partial of its own, the
     /// street behind the landing's hero, and no component of it has a sheet beside it.
     /// </summary>
     [Test]
@@ -33,7 +33,7 @@ public class StylesheetTests
     }
 
     /// <summary>
-    /// The street behind the landing's hero follows the page's style (F185.3): the street at night in dark, at dusk
+    /// The street behind the landing's hero follows the page's style: the street at night in dark, at dusk
     /// in light, each a picture the browser finds from where the CSS sits.
     /// </summary>
     [TestCase("dark", "street-night.svg")]

@@ -10,8 +10,8 @@ using LouisAgent.Web.Controls.Widget;
 namespace LouisAgent.Site.Tests.Components.Landing;
 
 /// <summary>
-/// The landing tells one story to the owner of a small business, with one next step, to ask for a website (F185.3):
-/// the hero, the demos, where it runs, and a last strip that speaks to a business.
+/// The landing tells one story to the owner of a small business, with one next step, to ask for a website:
+/// the street, the morning after, the demos, how it works, where it runs, and the next step.
 /// </summary>
 public class LandingStoryTests
 {
@@ -25,7 +25,7 @@ public class LandingStoryTests
     private const long LargestPhotograph = 150 * 1024;
 
     /// <summary>
-    /// The hero is the street after closing time (F185.3, Louis's pick 2, "The window is its own piece"): the hero
+    /// The hero is the street after closing time (Louis's pick 2, "The window is its own piece"): the hero
     /// stands on the street as its ground, named by the site's class, and the guesthouse's lit window stands beside
     /// the words with the guide in place inside it, always open, and the guesthouse demo's own first question under it.
     /// </summary>
@@ -54,12 +54,12 @@ public class LandingStoryTests
     }
 
     /// <summary>
-    /// The sections, in the order a buyer meets them (F185.3, Louis's pick 1, "The five, plus where it runs"): the
+    /// The sections, in the order a buyer meets them (Louis's pick 1, "The five, plus where it runs"): the
     /// street, the morning after, the demos, how it works, where it runs and the last strip. The guide's panel in the
     /// lit window is a dialog, not a section of the page, so it is left out.
     /// </summary>
     [Test]
-    public void TheLanding_TellsItsStory_OfferFirst()
+    public void TheLanding_TellsOneStory_InSixSections()
     {
         using var ctx = SitePageContext.Create();
 
@@ -70,7 +70,7 @@ public class LandingStoryTests
     }
 
     /// <summary>
-    /// How it works (F185.3, Louis's words "Three steps, and you try it first."): three tiles, each a drawing from
+    /// How it works (Louis's words "Three steps, and you try it first."): three tiles, each a drawing from
     /// its file and its sentence, in the order the work goes.
     /// </summary>
     [Test]
@@ -104,7 +104,7 @@ public class LandingStoryTests
         });
 
     /// <summary>
-    /// The morning after (F185.3, Louis's words "In the morning, the request is waiting."): the same street by day,
+    /// The morning after (Louis's words "In the morning, the request is waiting."): the same street by day,
     /// drawn from its file, and the guesthouse's request on a panel, one fact for each part of it, in its order.
     /// </summary>
     [Test]
@@ -162,7 +162,7 @@ public class LandingStoryTests
         Assert.That(File.Exists(Path.Combine(TestPaths.RepoRoot, MorningPicture)), Is.True);
 
     /// <summary>
-    /// The hero no longer draws the agent's mark in its four states (F185.3, Louis's pick 6, "On the theme page,
+    /// The hero no longer draws the agent's mark in its four states (Louis's pick 6, "On the theme page,
     /// beside the looks"): the theme page shows them, and the landing's tape is gone with them.
     /// </summary>
     [Test]
@@ -228,7 +228,7 @@ public class LandingStoryTests
     }
 
     /// <summary>
-    /// Watch one work (F185.3, Louis's pick 5, the demos keep today's words): its heading and line stay as they
+    /// Watch one work (Louis's pick 5, the demos keep today's words): its heading and line stay as they
     /// were, and each demo in the fan is a photograph of its business's own website, from the landing's words.
     /// </summary>
     [Test]
@@ -275,7 +275,7 @@ public class LandingStoryTests
     }
 
     /// <summary>
-    /// The next step (F185.3, Louis's words "Ask for a website like this one.", with today's two buttons) speaks to a
+    /// The next step (Louis's words "Ask for a website like this one.", with today's two buttons) speaks to a
     /// business with no price on it (Louis: "a request to the ai to take their details and a link to our contact
     /// page, I do quotes on request"). Its two buttons, one that asks the agent to take the visitor's details and a
     /// link to the contact page, stand in a second lit window, the guesthouse's again.

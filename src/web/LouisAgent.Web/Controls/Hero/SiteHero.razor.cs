@@ -16,7 +16,7 @@ namespace LouisAgent.Web.Controls.Hero;
 /// fills the steps that differ through slots the compiler checks. A slot left empty draws nothing, and with no aside
 /// the text takes the whole width, so a plain landing needs no second column.
 /// <para>
-/// The ground is one more step the site fills (F185.3, Louis's pick "A Ground parameter, named by a class"): the
+/// The ground is one more step the site fills (Louis's pick "A Ground parameter, named by a class"): the
 /// site names a class, its own sheet sets the picture on it, and the hero decides where the ground stands. On a wide
 /// screen it fills the hero behind the words and the aside, and the hero runs edge to edge with room under its words;
 /// on a phone it is a strip in the flow between them. Bootstrap's position classes are not responsive, so that switch

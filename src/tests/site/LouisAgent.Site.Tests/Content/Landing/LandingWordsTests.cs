@@ -7,7 +7,7 @@ namespace LouisAgent.Site.Tests.Content.Landing;
 /// <summary>
 /// The landing's lists of words come from a dictionary factory (ADR 0132), each keyed by an enum of its parts in a
 /// <c>Parts</c> folder beside them, so every part has its words. The morning's request is the guesthouse demo's own:
-/// the couple who asked about a weekend with their dog, booked into the one room that takes dogs.
+/// the guest who asked about a weekend with her dog, booked into the one room that takes dogs.
 /// </summary>
 public class LandingWordsTests
 {

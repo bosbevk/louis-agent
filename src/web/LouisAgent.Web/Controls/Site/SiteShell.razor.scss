@@ -6,7 +6,7 @@
    one. ---- */
 .site { min-height: 100vh; display: flex; flex-direction: column; }
 /* A hero on a ground runs edge to edge at the screen's width, which counts a scrollbar where the system draws one,
-   so on that page the frame clips its sides (F185.3). Clip is no scroll container, so the sticky header still holds,
+   so on that page the frame clips its sides. Clip is no scroll container, so the sticky header still holds,
    and other pages keep showing anything that would scroll sideways. */
 .site:has(.hero.has-ground) { overflow-x: clip; }
 

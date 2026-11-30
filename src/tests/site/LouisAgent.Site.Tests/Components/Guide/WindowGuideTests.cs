@@ -11,7 +11,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace LouisAgent.Site.Tests.Components.Guide;
 
 /// <summary>
-/// The site's guide in a place of its own (F185.3): the same guide as the bar at the page's foot, standing always
+/// The site's guide in a place of its own: the same guide as the bar at the page's foot, standing always
 /// open where the page puts it, such as the landing's lit window, and speaking the bar's own words.
 /// </summary>
 public class WindowGuideTests

@@ -4,7 +4,7 @@ using LouisAgent.Identities.Guide;
 namespace LouisAgent.Site.Components.Guide;
 
 /// <summary>
-/// The site's guide standing in a place a page gives it (F185.3), such as the guesthouse's lit window on the
+/// The site's guide standing in a place a page gives it, such as the guesthouse's lit window on the
 /// landing: the framework's <c>ChatWidget</c> in place, always open, as the same guide the bar at the page's foot is,
 /// with the same words.
 /// </summary>

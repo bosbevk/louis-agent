@@ -43,7 +43,7 @@ public class WorkWithUsPageTests
 
     /// <summary>
     /// The page shows who builds it, with his face and his name (Louis's pick, 2026-11-18, "Face and name, once"): a
-    /// small owner buys from a person. It leads to his CV. It stood on the landing until F185.3 took it off there.
+    /// small owner buys from a person. It leads to his CV.
     /// </summary>
     [Test]
     public void ThePage_ShowsWhoBuildsIt_WithHisFace()

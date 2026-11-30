@@ -579,7 +579,7 @@ pane, so it wears the theme's card. Under After hours that card is lit, a bright
 and dark words inside, at night and at dusk. Under glass it is a card of glass, and under flat a plain framed card.
 The sign has colours of its own, its plate and its words, which the surface tool's `sign()` reads from the two names
 a theme sets for them, and it keeps a sign's small corner. Under After hours it is a deep violet plate with pale
-words, as the guesthouse hangs its name, and under glass and flat it is a plain tag's chip in the words of what holds
+words, and under glass and flat it is a plain tag's chip in the words of what holds
 the window. Its column, gaps and padding are Bootstrap's classes in its markup. It is a Template
 Method with a slot, as the hero is: the frame is fixed in the control, and the page fills the one part that differs.
 

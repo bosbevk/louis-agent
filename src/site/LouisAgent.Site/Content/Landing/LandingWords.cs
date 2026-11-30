@@ -6,7 +6,7 @@ using LouisAgent.Web.Controls.Site.Product.Page;
 namespace LouisAgent.Site.Content.Landing;
 
 /// <summary>
-/// What the landing's lists say (F185.3). The morning's request is the one the guesthouse demo sends once its guest
+/// What the landing's lists say. The morning's request is the one the guesthouse demo sends once its guest
 /// says yes: Marike Botha, who asked about a sea-view room for a weekend with her dog and booked the garden room, the
 /// one room that takes dogs. The demos are the showroom's three businesses, each shown by a picture of its own
 /// website. How it works is three steps, each a small drawing and its sentence, and nothing is paid until the owner

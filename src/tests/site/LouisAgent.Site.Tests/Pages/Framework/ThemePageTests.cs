@@ -27,7 +27,7 @@ public class ThemePageTests
     }
 
     /// <summary>
-    /// The agent's mark in its four states is shown here, beside the looks (F185.3, Louis's pick 6, "On the theme
+    /// The agent's mark in its four states is shown here, beside the looks (Louis's pick 6, "On the theme
     /// page, beside the looks"), now that the landing's hero no longer draws it.
     /// </summary>
     [Test]
