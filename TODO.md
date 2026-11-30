@@ -146,6 +146,7 @@ known limitations below are facts about today, not tasks.
 | CL72 | The CLI's console drawn with Spectre.Console: thinking, answer and tool status through it, the cursor's state out of `ConsoleChat`; prove first that it streams text piece by piece and writes to stderr, and escape every model text; after FX4, plan first | Cleanups | — |
 | CL75 | Record the turn film again: the film `src/docs/films/detail.webp` and its alt text in `06-runtime-view.md` show six layers, and the pipeline now has seven, the budgets among them (found in the review of #602) | Cleanups | — |
 | CL76 | Split `FrameworkFeatures` by area before it passes 200 lines of code: at 190 with its forty features, so a few more rows force it (found in the review of #602) | Cleanups | — |
+| CL79 | The engine, one way in and one job each: the builder the only way to make an engine, its parts one object, the constructor's body split by concern | Now, before F41.2 goes on | [plan](src/docs/plans/CL79-engine-one-way-in.md) |
 
 ## Known limitations
 

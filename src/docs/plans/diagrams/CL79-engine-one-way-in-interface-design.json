@@ -1,0 +1,51 @@
+{
+  "kind": "classes",
+  "title": "CL79: the interface design",
+  "caption": "The builder fills one parts object and makes the engine with it; the engine hands the skills' wiring and the tool search to a class each, as it already hands the turn to TurnRunner.",
+  "classes": {
+    "types": [
+      {
+        "id": "AgentEngineBuilder",
+        "name": "AgentEngineBuilder",
+        "members": [ "+With…(part)", "+Build()" ]
+      },
+      {
+        "id": "AgentEngineParts",
+        "name": "AgentEngineParts (new, step 4)",
+        "members": [ "+Toolsets", "+Usage", "+Replay", "+ToolSearch", "+Clock", "+…" ]
+      },
+      {
+        "id": "AgentEngine",
+        "name": "AgentEngine",
+        "members": [ "~AgentEngine(skills, model, options, parts)" ]
+      },
+      {
+        "id": "EngineSkills",
+        "name": "EngineSkills (new, step 1)",
+        "members": [ "+Library", "+Commands", "+Tools(listing)" ]
+      },
+      {
+        "id": "ToolSearchSetup",
+        "name": "ToolSearchSetup (new, step 2)",
+        "members": [ "+Around(model)", "+Decide(registry)" ]
+      },
+      {
+        "id": "TurnRunner",
+        "name": "TurnRunner"
+      },
+      {
+        "id": "OwnTools",
+        "name": "OwnTools"
+      }
+    ],
+    "relations": [
+      { "from": "AgentEngineBuilder", "to": "AgentEngineParts", "kind": "creates", "word": "fills" },
+      { "from": "AgentEngineBuilder", "to": "AgentEngine", "kind": "creates", "word": "the only way in" },
+      { "from": "AgentEngine", "to": "AgentEngineParts", "kind": "uses", "word": "reads" },
+      { "from": "AgentEngine", "to": "EngineSkills", "kind": "holds" },
+      { "from": "AgentEngine", "to": "ToolSearchSetup", "kind": "uses" },
+      { "from": "AgentEngine", "to": "TurnRunner", "kind": "holds" },
+      { "from": "AgentEngine", "to": "OwnTools", "kind": "uses", "word": "registers with" }
+    ]
+  }
+}
