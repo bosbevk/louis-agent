@@ -1,10 +1,10 @@
 # Roadmap
 
-> **Plan.** Where louis-agent is going and in what order: what it is, where it ends, what exists, the road to its
-> releases, the rest of the work by area, and what could go wrong. **Elsewhere:** what is open, one row each, in
-> [TODO.md](TODO.md); what was finished in the [work log](src/docs/work-log.md); the why of each lasting choice in the
-> [ADRs](src/docs/adr/README.md); the goal it all serves in [GOAL.md](src/docs/GOAL.md). The long plan this replaced
-> (Louis, 2026-11-07) is at the tag `pre-roadmap`; the feature plans are drafts in
+> **Plan.** Where louis-agent is going and in what order: what it is, what it stands for, where it ends, what
+> exists, the road to its releases, the rest of the work by area, and what could go wrong. **Elsewhere:** what is
+> open, one row each, in [TODO.md](TODO.md); what was finished in the [work log](src/docs/work-log.md); the why of
+> each lasting choice in the [ADRs](src/docs/adr/README.md); the goal it all serves in [GOAL.md](src/docs/GOAL.md).
+> The long plan this replaced (Louis, 2026-11-07) is at the tag `pre-roadmap`; the feature plans are drafts in
 > [src/docs/plans/](src/docs/plans/README.md).
 
 ![The roadmap at a glance: four milestones, the engine and the API as packages, the web and phone shell, the first app, and the hosted platform](src/docs/diagrams/ROADMAP-overview.svg)
@@ -27,6 +27,34 @@ then: it moves only when core work needs it or to fix a defect. Puls, the South 
 is sidelined until further notice (Louis, 2026-11-30). It lives in its own repository on the packages, and nothing
 here waits for it.
 
+## Build agents, not infrastructure
+
+That is the framework's slogan (Louis, 2026-11-30), and it names the problem the framework is here to solve. A
+developer starts with an idea, say an agent that checks a municipal bill, finds the charges that look wrong and
+drafts a dispute letter. Before they get to that idea, they have to put together a lot of machinery. They connect
+and configure the models, register the tools and run them, keep the conversations and sessions, write the agent's
+identity and instructions, and manage its memory and context. They add approvals and who may do what, read
+documents and images, store what must last, and log, trace and evaluate it all. Then come the API, the screens,
+the deployment and the security. Only then do they build the app itself. Some of that work can't be avoided, but
+no developer should have to work it all out again and write it again.
+
+Three principles say how the framework changes that. First, the framework handles the machinery, so a developer
+doesn't need to understand every part inside it to build an agent. Second, the developer defines the agent: its
+identity, what it can do, what it is responsible for and how its work flows. That is where their attention goes.
+Third, the app solves the real problem, and the framework makes the distance from an idea to a working agent much
+shorter. The split into an engine, identities and packs serves this
+([ADR 0027](src/docs/adr/0027-engine-identities-and-packs.md)): it gives a developer a way to think about an agent,
+instead of a pile of unrelated settings files and service registrations.
+
+The framework is judged by one question. How much code does a developer write that is about their own agent,
+against code they write only to make an agent work? The first should be nearly all of it. The bill checker is the
+first real test. If it can be built without going back to louis-agent again and again for another missing
+abstraction, another way to plug something in or another piece of infrastructure, that is evidence the idea works.
+
+The slogan is also a promise to keep as the framework grows. A framework meant to cut the bloat of the others can
+become bloated itself, so a new feature starts only for a need that was shown, a defect, something that blocks a
+release or a learning goal Louis names, and anything else waits as *Later* in the TODO.
+
 ## Where it ends
 
 The framework's end goal is to become a tool over MCP, so that you can ask an AI "build me a system" and the
@@ -38,6 +66,25 @@ An app can be built two ways, both over MCP. The AI writes a description, data t
 parts tested by hand, and that is the way we call safe. Or it writes code on the framework's packages, for what no
 description can say yet, and a person reviews that code. Either way a person confirms what goes live
 ([ADR 0136](src/docs/adr/0136-an-app-is-built-from-a-description-or-code.md)).
+
+Templates are what make that reliable (Louis, 2026-11-30). A template is a whole starting project a person wrote and
+tested, kept as an asset of the framework, so the AI doesn't invent boilerplate of its own each time. The kinds he
+named are a mobile app with an agent (on the MAUI Blazor shell of the second milestone), a web app with an agent, an
+API for a business's agent, an agent that processes documents and a customer support agent.
+
+A developer would describe the app, say "a mobile app that checks municipal bills and prepares disputes", and pick
+a template. Their coding agent then asks the framework's MCP server what it has: the templates, the identities, the
+packs, what each connects to and the settings each takes. Four kinds of tool would do the work there: one finds the
+templates, one says what a template needs, one generates the project, and one checks the result. The project comes
+out with the agent registered, the API configured, the screens made and the packs connected. It is then built,
+tested and run against its evals, and the developer configures, tests and deploys it from there.
+
+MCP is only the way in, and the templates and the tools that generate from them are what make the project's shape
+dependable. A template is hand-tested like the parts a description is built from; the code a developer or their AI
+writes on top of it is reviewed like any code, as ADR 0136 says. This is how louis-agent becomes more than a
+framework for agents: a platform for building apps around them, where developers spend their time on the product
+and the framework carries the machinery. Today there is one template, the starter site (`dotnet new louis-site`),
+made with .NET's own template tool, and the MCP server hands a client the packs' tools but has no template tools yet.
 
 It comes one kind of description at a time. The first is a diagram, drawn from its JSON by a tool on the MCP host, as
 the docs already draw theirs. The second is a website with an agent, from one record per business (F133). The third
@@ -179,6 +226,10 @@ against the provider's bill (F11). And a second model that takes over when the f
 plan was written for a business's own Google, its sheets and booking requests, so what the bill checker takes from
 it is settled when its plan is read again.
 
+This milestone is also the slogan's first test. Every time the bill checker has to wait for something new in the
+framework, that shows a part of the machinery a developer still has to build themselves (see
+[Build agents, not infrastructure](#build-agents-not-infrastructure)).
+
 ### 4. The hosted platform
 
 Businesses and their customers on our hosting, on the accounts and tenants the bill checker brought (F43), with
@@ -234,6 +285,7 @@ convertible to MCP until then (ADR 0028).
 | Risk | What answers it |
 |---|---|
 | The framework is built and never used | The release focus (Louis, 2026-11-30): a new feature starts only for a shown need, a defect, a release blocker or a learning goal he names; the bill checker is the first app on the packages |
+| The framework grows as bloated as the ones it means to replace | The slogan's measure: the code a developer writes about their own agent against the code that only makes an agent work, tested first on the bill checker; a feature starts only for a shown need |
 | AI costs grow with use | Every request costed; caching cut a run by 80%; budgets warn, ask or stop |
 | Wrong answers | Checked in code; every agent measured by its evals before release |
 | The tool loop belongs to Microsoft.Extensions.AI | F41.2's proof tests hold each behaviour the approvals rely on, on every build; an engine loop of our own (F186) starts if an upgrade breaks them |
