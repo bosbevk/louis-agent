@@ -10,6 +10,12 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- A library the hosts reference, so ASP.NET comes as a framework reference: HttpClient to read GitHub,
+         IMemoryCache to keep the report and ILogger to say why GitHub couldn't be read. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- The report's records the page draws, so the reader fills the very types the host sends. -->
     <ProjectReference Include="..\..\web\LouisAgent.Web\LouisAgent.Web.csproj" />
   </ItemGroup>

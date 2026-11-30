@@ -16,10 +16,14 @@
     <PackageReference Include="NUnit" Version="4.3.2" />
     <PackageReference Include="NUnit.Analyzers" Version="4.7.0" />
     <PackageReference Include="NUnit3TestAdapter" Version="5.0.0" />
+    <!-- A clock the cache's tests move by hand, so fifteen minutes pass in no time. -->
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" Version="10.10.0" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\site\LouisAgent.SiteNow\LouisAgent.SiteNow.csproj" />
+    <!-- The shared fakes: the HTTP stub that plays GitHub, and the check of a message's holes. -->
+    <ProjectReference Include="..\..\shared\LouisAgent.Testing\LouisAgent.Testing.csproj" />
   </ItemGroup>
 
   <ItemGroup>

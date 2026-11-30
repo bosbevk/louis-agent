@@ -12,6 +12,9 @@ public sealed record RecentDays(DateOnly First, DateOnly Last)
     /// <summary>Today and the twenty days before it.</summary>
     public static RecentDays For(DateOnly today) => new(today.AddDays(1 - Length), today);
 
+    /// <summary>The first moment of these weeks, midnight in UTC on their first day.</summary>
+    public DateTimeOffset Start => new(First.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
+
     /// <summary>The day falls in these weeks.</summary>
     public bool Holds(DateOnly day) => day >= First && day <= Last;
 }
