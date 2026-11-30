@@ -51,10 +51,15 @@ hook is code the workspace holds, which the model could have written, so it can 
 every git tool that writes is declared destructive, open-world and not idempotent: the staging, the commits, the
 branches, tags and stashes, the merge, rebase and cherry-pick, the discards and the hard reset, the config and remote
 it sets, and `Push`, `Pull` and `Fetch`, which reach a remote besides. The reads, the status, the diffs, the log, a
-commit, blame, a file's history, the branches, tags, stashes and remotes listed, and a config value, fire no hook:
-`GitRunner` runs every git call with `GIT_OPTIONAL_LOCKS=0`, so a status never rewrites the index on its own, as a
-plain `git status` would after a file changed. So the reads are read-only, idempotent and closed-world, and
-`GetStatus_RunsNoHook_AfterAFileChanged` holds that on real git.
+commit, blame, a file's history, the branches, tags, stashes and remotes listed, and a config value, run nothing the
+repository names. Git would: its configuration and the repository's `.gitattributes` can name a filesystem monitor,
+a clean filter, an external diff driver, a textconv and a signature program, and a plain `git status` or `git diff`
+runs some of them. So every read goes through `GitRunner.Read`, which runs git with no optional lock (a status never
+rewrites the index, so no `post-index-change`), with `core.fsmonitor` and `log.showSignature` off, and with the
+attributes read from git's empty tree, so no filter or driver is named; the reads shaped like a diff add
+`--no-ext-diff --no-textconv`. The cost is that a read ignores the repository's `.gitattributes`, so a line-ending
+rule there doesn't shape what a status or a diff shows. So the reads are read-only, idempotent and closed-world, and
+`GitReadsRunNoCodeTests` plants every route on real git and holds that each read runs none of them.
 
 The .NET and shell packs start processes, and a process can do more than its description says: a build or a test runs
 the project's own code, a restore reaches package feeds, and a script can do anything its interpreter can. So every

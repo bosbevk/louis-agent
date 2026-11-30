@@ -25,8 +25,8 @@ public sealed class GitConfigTools(GitRunner git)
         [Description("Config key (e.g., 'user.name'); if empty, shows all config")]
         string key = "")
     {
-        if (string.IsNullOrWhiteSpace(key)) return git.Run(["config", "--list"]);
-        return Refused(nameof(key), key) ?? git.Run(["config", "--get", EndOfOptions, key]);
+        if (string.IsNullOrWhiteSpace(key)) return git.Read(["config", "--list"]);
+        return Refused(nameof(key), key) ?? git.Read(["config", "--get", EndOfOptions, key]);
     }
 
     /// <summary>

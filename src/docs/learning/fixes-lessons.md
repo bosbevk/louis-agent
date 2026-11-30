@@ -1298,6 +1298,20 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX297 · A read is only a read if nothing it starts can run someone else's code
+
+F41.1 declared the git pack's reads read-only and closed-world, and a review then showed that git doesn't keep that
+promise on its own. Git reads its configuration and the repository's `.gitattributes`, and both can name programs.
+In a scratch repository with each one planted, a plain `git status` ran the filesystem monitor (`core.fsmonitor`)
+and the clean filter, `git diff` ran the clean filter and an external diff driver, and `git blame` ran a clean filter
+and a textconv. Turning off optional locks, the F41.1 fix for `post-index-change`, stopped only one route. The
+fix turns them all off for a read: the monitor and signature checks off, the attributes read from git's empty tree
+so none names a filter or a driver, and `--no-ext-diff --no-textconv` on the reads shaped like a diff. A test plants
+every route and calls each read, so a route git adds later shows up as a mark rather than as a surprise. The lesson
+is in the order of things: a declaration that something is safe is a claim about every way it can run, so it is
+proved against a hostile set-up, not a normal one. Skill 15 (safety and security: a tool is classified by what it
+can be made to do, not by what it usually does).
+
 ## FX296 · The words on a colour belong to that colour, not to the brand's
 
 A demo's play button is filled with the demo's colour, and its words were white. White is what every theme sets for
