@@ -1,4 +1,5 @@
 using LouisAgent.Core.Agent.Approvals;
+using LouisAgent.Core.Agent.Approvals.Answers;
 using LouisAgent.Core.Delegation;
 using LouisAgent.Core.Delegation.Agents;
 using LouisAgent.Composition.Logging;
@@ -96,11 +97,11 @@ internal sealed class TurnRunner(
         using var span = TurnSpans.Start(agentName);
         try
         {
-            ChatOptions chatOptions = Begin(conversation, userInput);
+            ChatOptions chatOptions = Begin(conversation, Said(conversation, userInput));
             // The loop's final request puts back these tools, the conversation's, never the engine's live list.
             using var tools = TurnTools.Begin(conversation.Tools ?? [], conversation);
-            ChatResponse response =
-                await chatClient.GetResponseAsync(conversation.Messages, chatOptions, cancellationToken);
+            ChatResponse response = await chatClient.GetResponseAsync(ToolLoopHistory.From(conversation.Messages),
+                chatOptions, cancellationToken);
 
             // Includes assistant tool-call and tool-result messages so follow-up turns keep their context.
             conversation.AddRange(response.Messages);
@@ -122,11 +123,28 @@ internal sealed class TurnRunner(
     /// (<see cref="FunctionCallContent"/>) and its outcome (<see cref="FunctionResultContent"/>). The completed turn is
     /// recorded in <paramref name="conversation"/> once the stream ends.
     /// </summary>
-    public async IAsyncEnumerable<ChatResponseUpdate> StreamAsync(Conversation conversation, string userInput,
-        [EnumeratorCancellation] CancellationToken cancellationToken = default)
+    public IAsyncEnumerable<ChatResponseUpdate> StreamAsync(Conversation conversation, string userInput,
+        CancellationToken cancellationToken = default) =>
+        StreamTurnAsync(conversation, () => Said(conversation, userInput), userInput, cancellationToken);
+
+    /// <summary>
+    /// The turn the chat's kept answers to its requests for approval send, streamed as a prompt's turn is; refused,
+    /// as it starts, while a request still waits.
+    /// </summary>
+    public IAsyncEnumerable<ChatResponseUpdate> StreamAnswersAsync(Conversation conversation,
+        CancellationToken cancellationToken = default) =>
+        StreamTurnAsync(conversation, () => conversation.Answers.Take(conversation.Messages), string.Empty,
+            cancellationToken);
+
+    /// <summary>
+    /// One streamed turn, opened by the message it sends, made as the stream starts; the person's words, when they
+    /// typed any, say whether they asked to stop.
+    /// </summary>
+    private async IAsyncEnumerable<ChatResponseUpdate> StreamTurnAsync(Conversation conversation,
+        Func<ChatMessage> opening, string userInput, [EnumeratorCancellation] CancellationToken cancellationToken)
     {
         using var span = TurnSpans.Start(agentName);
-        ChatOptions chatOptions = Begin(conversation, userInput);
+        ChatOptions chatOptions = Begin(conversation, opening());
         using var tools = TurnTools.Begin(conversation.Tools ?? [], conversation);
         bool owedAsked = false;
         for (int continuation = 0; ; continuation++)
@@ -134,7 +152,7 @@ internal sealed class TurnRunner(
             var updates = new List<ChatResponseUpdate>();
             // Read by hand: C# allows no yield inside a try with a catch, and the catch records a failure on the span.
             await using var stream = chatClient
-                .GetStreamingResponseAsync(conversation.Messages, chatOptions, cancellationToken)
+                .GetStreamingResponseAsync(ToolLoopHistory.From(conversation.Messages), chatOptions, cancellationToken)
                 .GetAsyncEnumerator(cancellationToken);
             while (await NextAsync(stream, span, tools))
             {
@@ -243,13 +261,18 @@ internal sealed class TurnRunner(
     }
 
     /// <summary>
-    /// Starts a turn: the user's words added, and the request's options (the output limit, thinking, the
+    /// The person's words, after anything they did outside the chat that the model hasn't heard of.
+    /// </summary>
+    private static ChatMessage Said(Conversation conversation, string userInput) =>
+        new(ChatRole.User, conversation.WithNotes(userInput));
+
+    /// <summary>
+    /// Starts a turn: the message it sends added, and the request's options (the output limit, thinking, the
     /// conversation's tools). Nothing already sent is changed, the system prompt included.
     /// </summary>
-    private ChatOptions Begin(Conversation conversation, string userInput)
+    private ChatOptions Begin(Conversation conversation, ChatMessage opening)
     {
-        // The person's words, after anything they did outside the chat that the model hasn't heard of.
-        conversation.Add(new ChatMessage(ChatRole.User, conversation.WithNotes(userInput)));
+        conversation.Add(opening);
 
         var chatOptions = new ChatOptions { MaxOutputTokens = MaxOutputTokens };
         if (thinking is { } effort)

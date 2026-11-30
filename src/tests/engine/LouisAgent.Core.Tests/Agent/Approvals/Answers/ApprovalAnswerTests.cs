@@ -1,0 +1,120 @@
+using LouisAgent.Core.Agent.Approvals.Answers;
+
+namespace LouisAgent.Core.Tests.Agent.Approvals.Answers;
+
+/// <summary>
+/// A person answers each request for approval on its own, by its id and yes or no. An answer is recorded and runs
+/// nothing; the turn goes on only once every request has its answer, and then only the approved calls run, each with
+/// its request's own arguments. An answer to a request that doesn't wait is refused.
+/// </summary>
+public class ApprovalAnswerTests
+{
+    /// <summary>
+    /// Of two calls, the approved one runs, with its own amount, and the rejected one doesn't, whichever is answered
+    /// first.
+    /// </summary>
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task TwoCalls_OneApprovedOneRejected_OnlyTheApprovedRuns(bool approvedFirst)
+    {
+        var chat = new PayingChat(5, 9);
+        await chat.AskAsync();
+
+        if (approvedFirst)
+        {
+            chat.Answer("c1", approved: true);
+            chat.Answer("c2", approved: false);
+        }
+        else
+        {
+            chat.Answer("c2", approved: false);
+            chat.Answer("c1", approved: true);
+        }
+
+        await chat.ResumeAsync();
+
+        Assert.That(chat.Paid, Is.EqualTo(new[] { 5 }));
+    }
+
+    /// <summary>An answer to one of two is recorded, says one still waits, and runs nothing.</summary>
+    [Test]
+    public async Task AnAnswerToOneOfTwo_IsRecorded_OneStillWaits_AndNothingRuns()
+    {
+        var chat = new PayingChat(5, 9);
+        await chat.AskAsync();
+
+        var receipt = chat.Answer("c1", approved: true);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(receipt, Is.EqualTo(new ApprovalAnswerReceipt(ApprovalAnswerStatus.Recorded, Outstanding: 1)));
+            Assert.That(chat.Paid, Is.Empty, "recording an approval ran the tool");
+        });
+    }
+
+    /// <summary>The turn can't go on while a request still waits, and nothing runs.</summary>
+    [Test]
+    public async Task ResumingWhileARequestWaits_IsRefused_AndNothingRuns()
+    {
+        var chat = new PayingChat(5, 9);
+        await chat.AskAsync();
+        chat.Answer("c1", approved: true);
+
+        Assert.ThrowsAsync<InvalidOperationException>(chat.ResumeAsync);
+        Assert.That(chat.Paid, Is.Empty);
+    }
+
+    /// <summary>The last request's answer leaves none waiting.</summary>
+    [Test]
+    public async Task TheLastAnswer_LeavesNoneWaiting()
+    {
+        var chat = new PayingChat(5, 9);
+        await chat.AskAsync();
+        chat.Answer("c2", approved: false);
+
+        var receipt = chat.Answer("c1", approved: true);
+
+        Assert.That(receipt, Is.EqualTo(new ApprovalAnswerReceipt(ApprovalAnswerStatus.Recorded, Outstanding: 0)));
+    }
+
+    /// <summary>
+    /// The same request answered again, before the turn goes on or after it, is refused and doesn't change the first
+    /// answer, and the call runs once.
+    /// </summary>
+    [Test]
+    public async Task ARepeatedAnswer_IsRefused_AndTheCallRunsOnce()
+    {
+        var chat = new PayingChat(5);
+        await chat.AskAsync();
+        chat.Answer("c1", approved: true);
+
+        var changed = chat.Answer("c1", approved: false);
+        await chat.ResumeAsync();
+        var afterwards = chat.Answer("c1", approved: true);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(changed.Status, Is.EqualTo(ApprovalAnswerStatus.AlreadyAnswered));
+            Assert.That(afterwards.Status, Is.EqualTo(ApprovalAnswerStatus.AlreadyAnswered));
+            Assert.That(chat.Paid, Is.EqualTo(new[] { 5 }));
+            Assert.ThrowsAsync<InvalidOperationException>(chat.ResumeAsync, "a second resume with nothing recorded");
+        });
+    }
+
+    /// <summary>An answer to a request the chat never made is refused, and nothing runs.</summary>
+    [Test]
+    public async Task AnAnswerToAnUnknownRequest_IsRefused_AndRunsNothing()
+    {
+        var chat = new PayingChat(5);
+        await chat.AskAsync();
+
+        var receipt = chat.Engine.AnswerApproval(chat.Conversation, "never-asked", approved: true);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(receipt,
+                Is.EqualTo(new ApprovalAnswerReceipt(ApprovalAnswerStatus.UnknownRequest, Outstanding: 1)));
+            Assert.That(chat.Paid, Is.Empty);
+        });
+    }
+}

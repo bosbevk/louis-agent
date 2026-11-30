@@ -92,4 +92,8 @@ public enum AgentToolMessage
         "and don't call it again in this chat.")]
     [Holes(typeof(ToolRefusedHoles))]
     ToolRefused,
+
+    [Description(
+        "The person said no to this call, so it was not run. Tell them, and don't make it again unless they ask.")]
+    ApprovalRejected,
 }

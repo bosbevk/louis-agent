@@ -1,4 +1,5 @@
 using LouisAgent.Composition.Logging;
+using LouisAgent.Core.Agent.Approvals.Answers;
 using LouisAgent.Core.Agent.Commands;
 using LouisAgent.Core.Agent.EngineTools;
 using LouisAgent.Core.Agent.EngineTools.ToolSearch;
@@ -219,6 +220,24 @@ public sealed class AgentEngine
         CancellationToken cancellationToken = default)
     {
         var turn = _turns.StreamAsync(conversation, userInput, cancellationToken);
+        return _paced ? turn.Paced(_clock, cancellationToken) : turn;
+    }
+
+    /// <summary>
+    /// A person's answer to one request for approval, by the request's id: kept for the turn that goes on, never run
+    /// here, with how many requests still wait. An answer to a request that doesn't wait is refused.
+    /// </summary>
+    public ApprovalAnswerReceipt AnswerApproval(Conversation conversation, string requestId, bool approved) =>
+        conversation.Answers.Record(conversation.Messages, requestId, approved);
+
+    /// <summary>
+    /// The turn the kept answers send, once every request has its answer, streamed as a prompt's is: the approved
+    /// calls run, each as it was asked about, and the model reads what the rejected ones came to.
+    /// </summary>
+    public IAsyncEnumerable<ChatResponseUpdate> StreamAnswersAsync(Conversation conversation,
+        CancellationToken cancellationToken = default)
+    {
+        var turn = _turns.StreamAnswersAsync(conversation, cancellationToken);
         return _paced ? turn.Paced(_clock, cancellationToken) : turn;
     }
 

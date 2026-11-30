@@ -1,10 +1,8 @@
-using LouisAgent.Composition.Tools;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Approvals;
 using LouisAgent.Core.Prompting.Providers;
 using LouisAgent.Testing;
 using Microsoft.Extensions.AI;
-using DescriptionAttribute = System.ComponentModel.DescriptionAttribute;
 
 namespace LouisAgent.Core.Tests.Agent.Approvals;
 
@@ -61,21 +59,5 @@ public class EngineApprovalTests
         await foreach (var update in engine.StreamPromptAsync(engine.StartConversation(), "pay 5"))
             updates.Add(update);
         return updates;
-    }
-
-    /// <summary>A destructive tool that keeps the amounts it paid.</summary>
-    private sealed class PayTools
-    {
-        /// <summary>The amounts paid, in order.</summary>
-        public List<int> Paid { get; } = [];
-
-        /// <summary>Pays the amount.</summary>
-        [Description("Pays an amount.")]
-        [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
-        public string Pay([Description("The amount.")] int amount)
-        {
-            Paid.Add(amount);
-            return $"paid {amount}";
-        }
     }
 }

@@ -22,6 +22,7 @@
   "AgentYouMayAsk": "- `<Address>`",
   "AgentsYouMayAskHeading": "# Agents you may ask",
   "AgentsYouMayAskIntro": "These are the addresses you may pass to `AskAgent`. Any other is refused.",
+  "ApprovalRejected": "The person said no to this call, so it was not run. Tell them, and don't make it again unless they ask.",
   "ArgumentMissing": "- <Name>: <Meaning>",
   "ArgumentUnknown": "'<Parameter>' isn't one of this skill's parameters, which are <Known>.",
   "ArgumentWrongType": "'<Parameter>' must be <Expected>, and the call gave <Given>.",

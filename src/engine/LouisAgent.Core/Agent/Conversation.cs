@@ -1,4 +1,5 @@
 using LouisAgent.Composition.Messages;
+using LouisAgent.Core.Agent.Approvals.Answers;
 using LouisAgent.Core.Agent.Tools;
 using LouisAgent.Core.Messages;
 using LouisAgent.Core.Prompting.Messages;
@@ -55,7 +56,7 @@ public sealed class Conversation
     private readonly HashSet<string> _drafts = new(StringComparer.Ordinal);
 
     /// <summary>
-    /// The names of the skills this chat drafted, which only it may use until one is approved (F97.1); the library
+    /// The names of the skills this chat drafted, which only it may use until one is approved; the library
     /// finds a draft for a chat only by these, so another chat's draft is never reached.
     /// </summary>
     public IReadOnlySet<string> Drafts => _drafts;
@@ -67,10 +68,16 @@ public sealed class Conversation
     private readonly List<string> _notes = [];
 
     /// <summary>
-    /// Keeps a note for the model's next turn (F97.1): what the person did outside the chat, such as /approve, which
-    /// the host answers itself.
+    /// Keeps a note for the model's next turn: what the person did outside the chat, such as /approve, which the host
+    /// answers itself.
     /// </summary>
     internal void Note(string note) => _notes.Add(note);
+
+    /// <summary>
+    /// The person's answers to this chat's requests for approval, kept outside what has been said until every request
+    /// has one.
+    /// </summary>
+    internal ApprovalAnswers Answers { get; } = new();
 
     /// <summary>
     /// The person's words, after a system-reminder of the notes kept since the last turn, as Claude Code tells its
