@@ -87,4 +87,35 @@ public class LandingWordsTests
             Assert.That(shot.Line, Is.Not.Empty);
         });
     }
+
+    /// <summary>How it works is a dictionary factory over the landing's own parts too.</summary>
+    [Test]
+    public void HowItWorks_IsAPartWordsOverItsOwnParts()
+    {
+        var type = typeof(LandingWords).GetField(nameof(LandingWords.HowItWorks))!.FieldType;
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(type.IsGenericType && type.GetGenericTypeDefinition() == typeof(PartWords<,>), Is.True);
+            Assert.That(type.GetGenericArguments()[0].Namespace, Is.EqualTo("LouisAgent.Site.Content.Landing.Parts"));
+        });
+    }
+
+    /// <summary>
+    /// Each step of how it works has its drawing and its sentence, in Louis's words (card 5, 2026-11-30): you tell
+    /// us how you work, we build it and you test it before you pay, and it goes live as yours.
+    /// </summary>
+    [TestCase(HowStep.YouTellUs, "step-sheet", "You tell us your hours, your prices and your rules.")]
+    [TestCase(HowStep.WeBuildIt, "step-window", "We build the site and its agent, and you test it before you pay.")]
+    [TestCase(HowStep.ItGoesLive, "step-yours", "It goes live, and it is yours.")]
+    public void EachStep_HasItsDrawing_AndItsSentence(HowStep step, string drawing, string sentence)
+    {
+        var words = LandingWords.HowItWorks[step];
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(words.Drawing, Is.EqualTo($"images/landing/{drawing}.svg"));
+            Assert.That(words.Text, Is.EqualTo(sentence));
+        });
+    }
 }

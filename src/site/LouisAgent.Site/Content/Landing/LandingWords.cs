@@ -9,7 +9,8 @@ namespace LouisAgent.Site.Content.Landing;
 /// What the landing's lists say (F185.3). The morning's request is the one the guesthouse demo sends once its guest
 /// says yes: Marike Botha, who asked about a sea-view room for a weekend with her dog and booked the garden room, the
 /// one room that takes dogs. The demos are the showroom's three businesses, each shown by a picture of its own
-/// website.
+/// website. How it works is three steps, each a small drawing and its sentence, and nothing is paid until the owner
+/// has tested the site, as the Work with us page says.
 /// </summary>
 /// <remarks>
 /// The landing's lists as data, so its sections only configure the framework's panels and facts (ADR 0125). Each
@@ -42,5 +43,17 @@ public static class LandingWords
             LandingDemo.Restaurant => new("A restaurant", "It still answers at ten at night.",
                 "images/showroom/wheatfield-site.webp", "/restaurant-demo", "wheatfieldkitchen.example"),
             _ => throw new ArgumentOutOfRangeException(nameof(demo))
+        });
+
+    /// <summary>The three steps from the first word to a site that is yours, each a drawing and a sentence.</summary>
+    public static readonly PartWords<HowStep, DrawnStep> HowItWorks =
+        PartWords<HowStep, DrawnStep>.Of(step => step switch
+        {
+            HowStep.YouTellUs => new("images/landing/step-sheet.svg",
+                "You tell us your hours, your prices and your rules."),
+            HowStep.WeBuildIt => new("images/landing/step-window.svg",
+                "We build the site and its agent, and you test it before you pay."),
+            HowStep.ItGoesLive => new("images/landing/step-yours.svg", "It goes live, and it is yours."),
+            _ => throw new ArgumentOutOfRangeException(nameof(step))
         });
 }

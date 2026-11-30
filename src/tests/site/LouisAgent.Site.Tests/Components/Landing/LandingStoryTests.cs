@@ -55,8 +55,8 @@ public class LandingStoryTests
 
     /// <summary>
     /// The sections, in the order a buyer meets them (F185.3, Louis's pick 1, "The five, plus where it runs"): the
-    /// street, the morning after, the demos, where it runs and the last strip. The guide's panel in the lit window
-    /// is a dialog, not a section of the page, so it is left out.
+    /// street, the morning after, the demos, how it works, where it runs and the last strip. The guide's panel in the
+    /// lit window is a dialog, not a section of the page, so it is left out.
     /// </summary>
     [Test]
     public void TheLanding_TellsItsStory_OfferFirst()
@@ -66,8 +66,42 @@ public class LandingStoryTests
         var cut = ctx.Render<HomePage>();
 
         Assert.That(cut.FindAll("section:not([role=dialog])").Select(section => section.Id),
-            Is.EqualTo(new[] { "top", "morning", "demos", "for-you", "contact" }));
+            Is.EqualTo(new[] { "top", "morning", "demos", "how", "for-you", "contact" }));
     }
+
+    /// <summary>
+    /// How it works (F185.3, Louis's words "Three steps, and you try it first."): three tiles, each a drawing from
+    /// its file and its sentence, in the order the work goes.
+    /// </summary>
+    [Test]
+    public void HowItWorks_IsThreeSteps_EachADrawingAndItsSentence()
+    {
+        using var ctx = SitePageContext.Create();
+
+        var band = ctx.Render<HomePage>().Find("section#how");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(band.QuerySelector("h2")!.TextContent, Is.EqualTo("Three steps, and you try it first."));
+            Assert.That(band.QuerySelectorAll(".tiles article img.mark-image.landing-step")
+                    .Select(img => img.GetAttribute("src")),
+                Is.EqualTo(LandingWords.HowItWorks.InOrder.Select(step => step.Drawing)));
+            Assert.That(band.QuerySelectorAll(".tiles article p").Select(p => p.TextContent.Trim()),
+                Is.EqualTo(LandingWords.HowItWorks.InOrder.Select(step => step.Text)));
+        });
+    }
+
+    /// <summary>Each step's drawing is a file the site ships, so the tiles never draw a broken image.</summary>
+    [Test]
+    public void EachStepsDrawing_IsOnDisk() =>
+        Assert.Multiple(() =>
+        {
+            foreach (var step in LandingWords.HowItWorks.InOrder)
+            {
+                Assert.That(File.Exists(Path.Combine(TestPaths.RepoRoot, SiteRoot, step.Drawing)), Is.True,
+                    step.Drawing);
+            }
+        });
 
     /// <summary>
     /// The morning after (F185.3, Louis's words "In the morning, the request is waiting."): the same street by day,

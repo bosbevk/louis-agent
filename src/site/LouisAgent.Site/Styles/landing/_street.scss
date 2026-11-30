@@ -37,3 +37,10 @@
         object-position: 81% 100%;
     }
 }
+
+/* The three small drawings of how it works, each over its sentence in a tile. The mark's own sheet fills the place
+   it is put in, and inside a tile's words that place is only as tall as the tile allows, so the sentence would spill
+   out under it. Here the drawing keeps its own shape instead. */
+img.mark-image.landing-step {
+    height: auto;
+}

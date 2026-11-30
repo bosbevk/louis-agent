@@ -203,6 +203,15 @@ visitor from its recorded talk, draws the request and sends it on a yes. The thr
 dictionary keyed by `LandingDemo` (ADR 0132), each the framework's `Shot`, so the section's markup only configures
 the band and the fan.
 
+Next comes how it works, "Three steps, and you try it first." Three tiles stand in a row, each a small drawing over
+its sentence. A sheet being filled in says "You tell us your hours, your prices and your rules." The lit window says
+"We build the site and its agent, and you test it before you pay." A sign that reads YOURS says "It goes live, and it
+is yours." The second step keeps the Work with us page's promise that nothing is paid until the owner has tested the
+site. Each drawing is a file in `images/landing/` drawn by the framework's `MarkImage` inside the framework's `Tile`,
+with the site's class `landing-step`, which lets it keep its own shape in the tile. The steps are
+`LandingWords.HowItWorks`, a dictionary keyed by `HowStep` (ADR 0132), each a `DrawnStep`, its drawing and its
+sentence.
+
 Then comes who builds it, the one place on the landing that names Louis. It's the framework's profile hero in a band,
 with his photo, "Built by Louis Marais in Malmesbury.", a line on what he does for the owner, and a button to his CV.
 A small owner buys from a person, which is why it's there. The last strip asks Orbi to take the visitor's details, or
