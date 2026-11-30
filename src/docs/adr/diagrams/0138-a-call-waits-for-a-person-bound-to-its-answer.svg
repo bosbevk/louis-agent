@@ -1,5 +1,5 @@
-<svg viewBox="-24 -24 944 573" width="944" height="573" role="img" aria-label="F41.2 Approval per effect, in the chat" xmlns="http://www.w3.org/2000/svg">
-  <title>F41.2 Approval per effect, in the chat</title>
+<svg viewBox="-24 -24 944 500" width="944" height="500" role="img" aria-label="0138 at a glance: a call waits for a person, bound to its answer" xmlns="http://www.w3.org/2000/svg">
+  <title>0138 at a glance: a call waits for a person, bound to its answer</title>
   <style>svg {
   --ground: #ffffff; --line: #d9dce0; --text: #15171a; --quiet: #5f656d; --chip: #eceef1; --accent: #3b6fc4; --blue-fill: #e3ecfa; --blue-line: #3b78e7; --blue-ink: #1d4ea6; --green-fill: #e2f3e7; --green-line: #2fa354; --green-ink: #17703a; --violet-fill: #e2dfff; --violet-line: #6b4dff; --violet-ink: #3a22c4; --teal-fill: #def2ef; --teal-line: #22a596; --teal-ink: #116f64; --red-fill: #f9e1e6; --red-line: #e2456c; --red-ink: #a51d42; --amber-fill: #fbeedd; --amber-line: #ef9a2d; --amber-ink: #a35d0c;
   --mono: var(--bs-font-monospace, "Geist Mono", ui-monospace, Menlo, Consolas, monospace);
@@ -170,6 +170,9 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
     <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
       <path class="arrow" d="M 0 0 L 10 5 L 0 10 z" />
     </marker>
+    <marker id="arrow-violet" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path class="arrow tone-violet" d="M 0 0 L 10 5 L 0 10 z" />
+    </marker>
     <radialGradient id="mrq-light">
       <stop class="mrq-light-0" offset="0" />
       <stop class="mrq-light-1" offset="0.5" />
@@ -195,65 +198,73 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <stop class="mrq-glass-1" offset="1" />
     </linearGradient>
   </defs>
-  <rect class="ground" x="-24" y="-24" width="944" height="573" rx="14" />
+  <rect class="ground" x="-24" y="-24" width="944" height="500" rx="14" />
   <g class="drawing" transform="translate(0 0)">
     <path class="mrq-light" d="M-22 126a470 210 0 1 0 940 0a470 210 0 1 0 -940 0Z" />
-    <text class="mrq-title" x="16" y="14" text-anchor="start">F41.2 Approval per effect, in the chat</text>
+    <text class="mrq-title" x="16" y="14" text-anchor="start">0138 at a glance: a call waits for a person, bound to its answer</text>
     <text class="pic-group" x="880" y="14" text-anchor="end">Overview</text>
     <rect class="mrq-rule" x="0" y="26" width="896" height="1" rx="0" />
     <g class="crd-cards" transform="translate(0 38)">
+      <rect class="crd-rail-glow" x="58" y="186" width="780" height="8" rx="0" />
+      <rect class="crd-rail" x="58" y="189.3" width="780" height="1.5" rx="0" />
+      <path class="crd-line" d="M448 174V190" />
+      <path class="pic-march" d="M448 174V190" />
+      <path class="crd-line" d="M142 190V222" marker-end="url(#arrow-violet)" />
+      <path class="pic-march" d="M142 190V222" />
+      <path class="crd-line" d="M448 190V222" marker-end="url(#arrow-violet)" />
+      <path class="pic-march" d="M448 190V222" />
+      <path class="crd-line" d="M754 190V222" marker-end="url(#arrow-violet)" />
+      <path class="pic-march" d="M754 190V222" />
+      <circle class="mrq-node" cx="448" cy="190" r="4.5" />
+      <circle class="mrq-node" cx="142" cy="190" r="4.5" />
+      <circle class="mrq-node" cx="448" cy="190" r="4.5" />
+      <circle class="mrq-node" cx="754" cy="190" r="4.5" />
       <rect class="crd-badge" x="424" y="0" width="48" height="48" rx="14" />
       <g class="crd-badge-icon" transform="translate(436 12) scale(1)">
+        <path d="M7 8l-4 4l4 4" />
+        <path d="M17 8l4 4l-4 4" />
+        <path d="M14 4l-4 16" />
+      </g>
+      <text class="crd-headline" x="448" y="92" text-anchor="middle">The host's policy</text>
+      <rect class="mrq-pill" x="361.2" y="108" width="173.6" height="24" rx="12" />
+      <text class="mrq-code" x="448" y="124" text-anchor="middle">IApprovalPolicy.Decide</text>
+      <text class="crd-summary" x="448" y="160" text-anchor="middle">Run, ask or refuse, for each tool by its effect and the turn's identity. Core enforces the result.</text>
+      <rect class="mrq-glass" x="0" y="222" width="284" height="132" rx="14" />
+      <rect class="mrq-edge" x="28" y="221.5" width="228" height="1.6" rx="0" />
+      <rect class="crd-tint" x="18" y="240" width="34" height="34" rx="10" />
+      <g class="crd-icon" transform="translate(26 248) scale(0.75)">
         <path d="M7 12l5 5l10 -10" />
         <path d="M2 12l5 5m5 -5l5 -5" />
       </g>
-      <text class="crd-headline" x="448" y="92" text-anchor="middle">The proof, steps 1 to 6</text>
-      <rect class="mrq-pill" x="347.6" y="108" width="200.8" height="24" rx="12" />
-      <text class="mrq-code" x="448" y="124" text-anchor="middle">ApprovalRequiredAIFunction</text>
-      <text class="crd-summary" x="448" y="160" text-anchor="middle">The real tool loop and our invoker, a fake model: a call that needs approval is asked about and never runs, an</text>
-      <text class="crd-summary" x="448" y="179" text-anchor="middle">answer resumes or rejects that exact call, and nothing hangs.</text>
-      <rect class="mrq-glass" x="0" y="215" width="437" height="142" rx="14" />
-      <rect class="mrq-edge" x="28" y="214.5" width="381" height="1.6" rx="0" />
-      <rect class="crd-tint" x="18" y="233" width="34" height="34" rx="10" />
-      <g class="crd-icon" transform="translate(26 241) scale(0.75)">
-        <path d="M14 3v4a1 1 0 0 0 1 1h4" />
-        <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z" />
-        <path d="M9 9l1 0" />
-        <path d="M9 13l6 0" />
-        <path d="M9 17l6 0" />
-      </g>
-      <text class="crd-name" x="64" y="256" text-anchor="start">What held, written down</text>
-      <rect class="mrq-pill" x="18" y="273" width="190" height="22" rx="11" />
-      <text class="mrq-code" x="28" y="288" text-anchor="start">Approved during the build</text>
-      <text class="pic-text" x="18" y="319" text-anchor="start">Each of the seven behaviours held or not, with the integration</text>
-      <text class="pic-text" x="18" y="337" text-anchor="start">steps proposed for Louis's word.</text>
-      <rect class="mrq-glass" x="459" y="215" width="437" height="142" rx="14" />
-      <rect class="mrq-edge" x="487" y="214.5" width="381" height="1.6" rx="0" />
-      <rect class="crd-tint" x="477" y="233" width="34" height="34" rx="10" />
-      <g class="crd-icon" transform="translate(485 241) scale(0.75)">
+      <text class="crd-name" x="64" y="263" text-anchor="start">Bound to its call</text>
+      <text class="pic-text" x="18" y="298" text-anchor="start">An answer reaches only its request's</text>
+      <text class="pic-text" x="18" y="316" text-anchor="start">call. Recording runs nothing; the set</text>
+      <text class="pic-text" x="18" y="334" text-anchor="start">goes on whole.</text>
+      <rect class="mrq-glass" x="306" y="222" width="284" height="132" rx="14" />
+      <rect class="mrq-edge" x="334" y="221.5" width="228" height="1.6" rx="0" />
+      <rect class="crd-tint" x="324" y="240" width="34" height="34" rx="10" />
+      <g class="crd-icon" transform="translate(332 248) scale(0.75)">
         <path d="M12 3a12 12 0 0 0 8.5 3a12 12 0 0 1 -8.5 15a12 12 0 0 1 -8.5 -15a12 12 0 0 0 8.5 -3" />
       </g>
-      <text class="crd-name" x="523" y="256" text-anchor="start">Then, grown into this plan</text>
-      <rect class="mrq-pill" x="477" y="273" width="142.4" height="22" rx="11" />
-      <text class="mrq-code" x="487" y="288" text-anchor="start">run, ask or refuse</text>
-      <text class="pic-text" x="477" y="319" text-anchor="start">The host's policy per effect and identity, the stop before the</text>
-      <text class="pic-text" x="477" y="337" text-anchor="start">tool, the API's answer and the chat's approve card.</text>
+      <text class="crd-name" x="370" y="263" text-anchor="start">Owners only</text>
+      <text class="pic-text" x="324" y="298" text-anchor="start">A visitor approves nothing: in their</text>
+      <text class="pic-text" x="324" y="316" text-anchor="start">turn core turns an ask into a refusal,</text>
+      <text class="pic-text" x="324" y="334" text-anchor="start">whatever the policy.</text>
+      <rect class="mrq-glass" x="612" y="222" width="284" height="132" rx="14" />
+      <rect class="mrq-edge" x="640" y="221.5" width="228" height="1.6" rx="0" />
+      <rect class="crd-tint" x="630" y="240" width="34" height="34" rx="10" />
+      <g class="crd-icon" transform="translate(638 248) scale(0.75)">
+        <path d="M5 7l5 5l-5 5" />
+        <path d="M12 19l7 0" />
+      </g>
+      <text class="crd-name" x="676" y="263" text-anchor="start">Every host the same</text>
+      <text class="pic-text" x="630" y="298" text-anchor="start">Buttons, typed commands, the CLI and</text>
+      <text class="pic-text" x="630" y="316" text-anchor="start">Rider answer through the same engine</text>
+      <text class="pic-text" x="630" y="334" text-anchor="start">operations.</text>
     </g>
-    <rect class="mrq-rule" x="0" y="421" width="896" height="1" rx="0" />
+    <rect class="mrq-rule" x="0" y="418" width="896" height="1" rx="0" />
     <g class="pic-brand" transform="translate(0 0)">
-      <text class="pic-name" x="880" y="443" text-anchor="end" aria-label="louis-agent">l<tspan class="pic-mark" dy="1.5">•</tspan><tspan dy="-1.5">uis-agent</tspan></text>
+      <text class="pic-name" x="880" y="440" text-anchor="end" aria-label="louis-agent">l<tspan class="pic-mark" dy="1.5">•</tspan><tspan dy="-1.5">uis-agent</tspan></text>
     </g>
   </g>
-  <rect class="notebar" x="0" y="471" width="896" height="54" rx="8" />
-  <g class="note-icon" transform="translate(12 481) scale(0.6667)">
-    <path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" />
-    <path d="M12 9h.01" />
-    <path d="M11 12h1v4h1" />
-  </g>
-  <text class="notes" x="38" y="493">
-    <tspan class="note-rest">First a proof, in tests only, that Microsoft.Extensions.AI's approval types keep the seven promises; then, on Louis's</tspan>
-  </text>
-  <text class="notes" x="38" y="510">
-    <tspan class="note-rest">word, the host's policy, the stop before the tool and the chat's card, written from what the proof showed.</tspan>
-  </text>
 </svg>

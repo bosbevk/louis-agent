@@ -47,6 +47,9 @@ The design decisions every change keeps, one line each: the *why* is its ADR in 
 - **The browser says what it is, and takes a site's no** — Chrome's own user agent or an honest name, never a disguise;
   every fetch obeys `robots.txt` and the page's no-AI signals, in code; a page's own data (JSON-LD) is read in code
   before its text. [ADR 0038](../../src/docs/adr/0038-the-browser-says-what-it-is.md), [0068](../../src/docs/adr/0068-every-fetch-obeys-robots-txt.md), [0067](../../src/docs/adr/0067-a-pages-own-data-before-its-text.md).
+- **A call waits for a person, bound to its answer** — the host's policy says run, ask or refuse, and core enforces it;
+  an approval reaches only its exact call, recording runs nothing, a set goes on whole; a visitor approves nothing;
+  every host answers through the same engine operations. [ADR 0138](../../src/docs/adr/0138-a-call-waits-for-a-person-bound-to-its-answer.md).
 - **Measure every request, and show it** — the usage ledger is the only source of cost, priced by a dated table;
   unknown is `null`, never 0; every host shows the same totals. [ADR 0007](../../src/docs/adr/0007-measure-every-request.md).
 - **The sites' Azure is one Bicep file a person deploys** — `src/site/deploy/azure/main.bicep` on Microsoft's
