@@ -44,7 +44,9 @@ supplies a policy, and core enforces its result.
 - **"Approved for this chat" is the same call again, and no more.** It covers a later call in the chat to the same
   tool with exactly the same arguments, and the engine answers such a call itself only within the message's
   tool-round limit, counted in rounds, so a model that repeats it can't run on alone; past the limit it is asked
-  like any other.
+  like any other. It counts only once its set goes on, and the history holds it, marked on the answer, so a set the
+  person cancels leaves nothing standing and a chat brought back after a restart still remembers it; a set left half
+  answered is asked again.
 - **A visitor approves nothing.** The host marks a visitor's turn on its `TurnIdentity` once, from how the session was
   opened, never from a name, a demonstration flag or the screen, and a session another agent opens under it carries
   the mark. In such a turn core turns any ask into a refusal, whatever the policy, so no question waits for someone

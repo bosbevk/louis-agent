@@ -644,6 +644,13 @@ the turn's stream, holds such a request back, answers it as approved, and goes o
 count against the message's tool-round limit, in rounds, so a model that repeats the call can't run on alone; once
 the limit is spent, the next one is asked like any other.
 
+That decision lives in the chat's history, not beside it. An answer for this chat counts only once its set goes on:
+then it is marked so on the answer the history keeps, under `ApprovalAnswers.ForThisChatMark`, and the call is
+remembered from then on. A set the person's new words cancel leaves nothing standing. And a chat brought back from its
+saved history, after a restart, remembers the calls its finished answers marked, through `ResumeConversation`, for
+the same tool with exactly the same arguments. Answers kept before their set went on aren't in the history yet, so a
+chat brought back asks that set again.
+
 A skill the agent makes waits for a decision too. `SkillDecisions` takes it, approved for every chat, kept for this
 chat only, or rejected, and both the chat's buttons, through `AgentEngine.DecideSkill`, and the typed `/approve` and
 `/reject` reach the same decision. Every host answers through these same operations: the API's routes and the web

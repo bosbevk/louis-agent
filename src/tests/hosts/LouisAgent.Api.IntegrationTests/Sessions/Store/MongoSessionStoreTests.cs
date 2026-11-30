@@ -6,8 +6,9 @@ using MongoDB.Driver;
 namespace LouisAgent.Api.IntegrationTests.Sessions.Store;
 
 /// <summary>
-/// The MongoDB session store keeps the contract every store keeps (F43.1, <see cref="SessionStoreContract" />), on a
-/// real MongoDB, and its two collections forget a chat by a TTL index on its last activity, after the retention given.
+/// The MongoDB session store keeps the contract every store keeps (<see cref="SessionStoreContract" />, and what
+/// <see cref="ApprovalStoreContract" /> asks of an approval), on a real MongoDB, and its two collections forget a
+/// chat by a TTL index on its last activity, after the retention given.
 /// Runs where <c>SESSIONS_MONGO_TEST_URL</c> names a MongoDB (CI's throwaway one); each test has a database of its
 /// own, dropped after it.
 /// </summary>
@@ -62,6 +63,11 @@ public class MongoSessionStoreTests
     /// <summary>A turn number the chat already keeps is refused.</summary>
     [Test]
     public Task ATurnNumberAlreadyKept_IsRefused() => SessionStoreContract.ATurnNumberAlreadyKept_IsRefused(Store());
+
+    /// <summary>A call approved for this chat is remembered by the chat loaded back from MongoDB.</summary>
+    [Test]
+    public Task ACallApprovedForThisChat_IsRememberedFromTheStore() =>
+        ApprovalStoreContract.ACallApprovedForThisChat_IsRememberedFromTheStore(Store());
 
     /// <summary>
     /// Both collections carry a TTL index on the last activity, with the retention given, so MongoDB deletes a chat

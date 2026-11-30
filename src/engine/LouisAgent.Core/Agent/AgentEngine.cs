@@ -204,6 +204,8 @@ public sealed class AgentEngine
         // Thinking saved under other tools may no longer match them; the provider's strategy says what to send.
         var said = conversation.ToolsChangedSinceSaved ? _staleThinking.Restore(savedMessages) : savedMessages;
         conversation.AddRange(said);
+        // The calls its finished answers approved for this chat, which its history keeps.
+        conversation.Answers.RememberFrom(conversation.Messages);
         return conversation;
     }
 

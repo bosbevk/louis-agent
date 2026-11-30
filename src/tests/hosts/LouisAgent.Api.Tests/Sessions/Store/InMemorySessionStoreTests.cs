@@ -4,8 +4,8 @@ using LouisAgent.Api.Testing.Sessions;
 namespace LouisAgent.Api.Tests.Sessions.Store;
 
 /// <summary>
-/// The in-memory session store keeps the contract every store keeps (F43.1, <see cref="SessionStoreContract" />): the
-/// store a test and a host with no database use.
+/// The in-memory session store keeps the contract every store keeps (<see cref="SessionStoreContract" />, and what
+/// <see cref="ApprovalStoreContract" /> asks of an approval): the store a test and a host with no database use.
 /// </summary>
 public class InMemorySessionStoreTests
 {
@@ -33,4 +33,9 @@ public class InMemorySessionStoreTests
     [Test]
     public Task ADelete_ForgetsTheChatAndItsTurns() =>
         SessionStoreContract.ADelete_ForgetsTheChatAndItsTurns(new InMemorySessionStore());
+
+    /// <summary>A call approved for this chat is remembered by the chat loaded back from the store.</summary>
+    [Test]
+    public Task ACallApprovedForThisChat_IsRememberedFromTheStore() =>
+        ApprovalStoreContract.ACallApprovedForThisChat_IsRememberedFromTheStore(new InMemorySessionStore());
 }

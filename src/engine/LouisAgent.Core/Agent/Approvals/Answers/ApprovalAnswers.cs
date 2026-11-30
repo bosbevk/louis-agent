@@ -1,3 +1,4 @@
+using System.Text.Json;
 using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Agent.Messages;
 using LouisAgent.Core.Agent.Messages.Holes.Approvals;
@@ -27,13 +28,24 @@ internal sealed class ApprovalAnswers
     /// <summary>Held while the kept answers are read or changed, so two answers at once never both count.</summary>
     private readonly Lock _gate = new();
 
+    /// <summary>
+    /// The mark an answer that approves its call for this chat carries in the history, so a chat brought back from
+    /// its saved history remembers it.
+    /// </summary>
+    public const string ForThisChatMark = "approved_for_this_chat";
+
     /// <summary>The calls approved for the rest of this chat, each its tool and its exact arguments.</summary>
     private readonly HashSet<CallKey> _approvedForThisChat = [];
 
     /// <summary>
+    /// The kept answers, by their request's id, that approve their call for this chat once the set goes on.
+    /// </summary>
+    private readonly HashSet<string> _forThisChat = new(StringComparer.Ordinal);
+
+    /// <summary>
     /// Keeps the person's answer to a request that waits, and says how many still wait; any other answer is refused
-    /// and the first answer stands. An approval for this chat remembers the call too, so the same call next time is
-    /// the engine's to answer.
+    /// and the first answer stands. An approval for this chat is kept with it, and remembers the call only once its
+    /// set goes on, so a set the person's new words cancel leaves nothing standing.
     /// </summary>
     public ApprovalAnswerReceipt Record(IReadOnlyList<ChatMessage> history, string requestId, ApprovalChoice choice)
     {
@@ -50,8 +62,7 @@ internal sealed class ApprovalAnswers
             _kept[requestId] = choice == ApprovalChoice.Rejected
                 ? AnswerTo(request, approved: false, AgentToolMessage.ApprovalRejected)
                 : AnswerTo(request, approved: true, reason: null);
-            if (choice == ApprovalChoice.ApprovedForThisChat)
-                _approvedForThisChat.Add(CallKey.Of((FunctionCallContent)request.ToolCall));
+            if (choice == ApprovalChoice.ApprovedForThisChat) _forThisChat.Add(requestId);
             return new ApprovalAnswerReceipt(ApprovalAnswerStatus.Recorded, Outstanding(pending));
         }
     }
@@ -109,6 +120,7 @@ internal sealed class ApprovalAnswers
             if (pending.Waiting.Count == 0) return [];
 
             _kept.Clear();
+            _forThisChat.Clear();
             var rejections = pending.Waiting
                 .Select(request => AnswerTo(request, approved: false, AgentToolMessage.ApprovalNotAnswered));
             return [new ChatMessage(ChatRole.User, [.. rejections])];
@@ -135,12 +147,48 @@ internal sealed class ApprovalAnswers
                     MessageText.Format(AgentErrorMessage.ApprovalsStillWaiting, stillWaiting));
             }
 
-            var answers = new ChatMessage(ChatRole.User,
-                [.. pending.Waiting.Select(request => _kept[request.RequestId])]);
+            var answers = new ChatMessage(ChatRole.User, [.. pending.Waiting.Select(Committed)]);
             _kept.Clear();
+            _forThisChat.Clear();
             return answers;
         }
     }
+
+    /// <summary>
+    /// Brings back, from a chat's saved history, the calls its answers approved for this chat; a set left half
+    /// answered left no answer in the history, so it remembers nothing.
+    /// </summary>
+    public void RememberFrom(IReadOnlyList<ChatMessage> history)
+    {
+        lock (_gate)
+        {
+            var marked = history.SelectMany(message => message.Contents).OfType<ToolApprovalResponseContent>()
+                .Where(answer => answer.Approved && IsMarked(answer))
+                .Select(answer => answer.ToolCall).OfType<FunctionCallContent>();
+            foreach (var call in marked) _approvedForThisChat.Add(CallKey.Of(call));
+        }
+    }
+
+    /// <summary>
+    /// A kept answer as its set goes on: one that approves its call for this chat is marked so in the history, and
+    /// the call remembered from now on. Asked under the lock.
+    /// </summary>
+    private ToolApprovalResponseContent Committed(ToolApprovalRequestContent request)
+    {
+        var answer = _kept[request.RequestId];
+        if (!_forThisChat.Contains(request.RequestId)) return answer;
+        answer.AdditionalProperties ??= [];
+        answer.AdditionalProperties[ForThisChatMark] = true;
+        _approvedForThisChat.Add(CallKey.Of((FunctionCallContent)request.ToolCall));
+        return answer;
+    }
+
+    /// <summary>
+    /// The answer carries the mark: as written, or as read back from JSON, where the value comes back a JSON true.
+    /// </summary>
+    private static bool IsMarked(ToolApprovalResponseContent answer) =>
+        answer.AdditionalProperties?.TryGetValue(ForThisChatMark, out var mark) == true &&
+        mark is true or JsonElement { ValueKind: JsonValueKind.True };
 
     /// <summary>The requests that wait with no answer kept.</summary>
     private int Outstanding(PendingApprovals pending) =>
