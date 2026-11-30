@@ -8,7 +8,7 @@
         "id": "startup",
         "name": "BudgetsStartup",
         "kind": "static",
-        "members": [ "AddLouisAgentBudgets(builder, host)", "MapLouisAgentBudgets(v1, adminKey)" ]
+        "members": [ "Budgets(LouisAgentBuilder)", "AddBudgets(services)", "MapLouisAgentBudgets(v1, adminKey)" ]
       },
       {
         "id": "handlers",

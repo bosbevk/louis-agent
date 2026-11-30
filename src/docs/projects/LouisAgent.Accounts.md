@@ -28,17 +28,20 @@ password, mail and storage. It ends with the files, the settings and the tests, 
 
 ## How it works
 
-A program adds accounts with three calls, before the API's key check. The key check then reads the person the cookie
-names.
+A program names the accounts as one part of its web host, `.Accounts(AccountsOptions.FromEnvironment())` among the
+others in `AddLouisAgent`. The part lives in `LouisAgent.Accounts.Hosting`, a small bridge between this library,
+which references no engine, and the API, whose stages it runs in. It does what three calls did by hand, each in its
+place:
 
 ```csharp
-builder.AddLouisAgentAccounts(AccountsOptions.FromEnvironment());   // Identity, the tenant, the cookie, the database
-app.UseLouisAgentAccounts();     // migrate, then: the tenant from the host, who the cookie says, what they may do
-app.MapLouisAgentAccounts();     // /account/*: Identity's routes and ours
+services.AddAccounts(options);   // while AddLouisAgent runs: Identity, the tenant, the cookie, the database
+app.UseLouisAgentAccounts();     // the who-you-are stage: migrate, then the tenant, who the cookie says, what they may do
+app.MapLouisAgentAccounts();     // the routes stage: /account/*, Identity's routes and ours
 ```
 
-Without `ACCOUNTS_SQL_URL`, each call quietly does nothing: one warning, no accounts, no `/account` route. With it,
-here's what you get.
+The who-you-are stage runs before the API's key stage, whatever order the program names the parts in, so the key
+check reads the person the cookie names. Without `ACCOUNTS_SQL_URL`, each quietly does nothing: one warning, no
+accounts, no `/account` route. With it, here's what you get.
 
 ### 1. Identity is the identity server
 
@@ -156,7 +159,7 @@ These are the types involved:
 
 ```
 src/hosts/LouisAgent.Accounts/
-├── AccountsStartup.cs   # AddLouisAgentAccounts, UseLouisAgentAccounts, MapLouisAgentAccounts
+├── AccountsStartup.cs   # AddAccounts (and AddLouisAgentAccounts by hand), UseLouisAgentAccounts, MapLouisAgentAccounts
 ├── Config/              # AccountsOptions (the settings), AccountCookies (the cookie's rules)
 ├── Endpoints/           # AccountHandlers (named static methods), AccountRoutes (the map), AccountProblems (a refusal in Identity's shape);
 │                        # Confirmation/ (the link's landing), External/ (ExternalLoginHandlers: the challenge, the callback, unlink, a first password; LocalPath),

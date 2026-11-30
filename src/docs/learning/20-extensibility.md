@@ -1359,6 +1359,40 @@ What was left out: the MCP standard's own skills (SEP-2640, F178) and tool searc
 Concept: *20 Extensibility* in the [goal](../GOAL.md): an agent that extends itself needs one stable door and a
 standard shape, so what it makes is usable at once, readable by a person, and approved before it spreads.
 
+## F140.2: the web host's parts in their stages (2026-11-30)
+
+F140.1 put the console hosts on the builder. This child did the same for the four web programs, which were the long
+ones: each built its context by hand, added the API, the accounts, the evals and the budgets call by call, then
+mapped its files, its pages and its routes in an order a comment held, and read the admin key itself. Now each is one
+`AddLouisAgent` call naming its parts and one `UseLouisAgent`, and louis-agent.dev's program, the longest, is a dozen
+lines.
+
+The question that shaped the rest was how a library outside core adds a part to a builder core owns. Louis picked
+the shape ASP.NET's own authentication builder has: the builder carries the host's `IServiceCollection` as
+`Services`, and each library's part is an extension method that registers there. Core keeps the container and the
+host's lifecycle, each library keeps its own registration, and core never learns which libraries exist. A part does
+its work in two phases. While `AddLouisAgent` runs it registers its services, and it hands in a `HostPart` that names
+a stage; after the build, `UseLouisAgent` runs every part stage by stage, who you are, the key, files, pages, routes,
+and within a stage in the order named. The order a comment used to hold is now the code's: the accounts come before
+the key whatever order a program writes them in.
+
+Most of the work was making each library's services lazy. The old calls took a built context, and the builder builds
+it the first time something asks, so the API's, the evals' and the budgets' registrations now take it from the
+container inside their factories. A site's own pages and routes became `Pages(…)` and `Routes(…)`, by Louis's pick,
+with his rule that a site's routes are handed the API's own group, so its key check and its errors hold for them. The
+accounts needed a project of their own, a small bridge, because the accounts library holds no engine on purpose and
+the API shouldn't carry their database into every host. And the MCP server lost its second host, which F140.1 had
+left as the named exception: `McpHost.CreateBuilder` gives it the builder its transport needs, and the SDK registers
+on that one host.
+
+Each part was tested from outside core, through `Services`, and each test was seen failing with the part's piece taken
+out. The stage tests run on a host built the old way and on the builder's, and both site containers were rebuilt and
+checked by hand: pages, files, moved addresses, the key, the admin's routes. The lesson is that a framework is easy
+to start only once the order of its parts is the framework's: a host that names its parts can't get them wrong.
+
+Concept: *20 Extensibility* in the [goal](../GOAL.md): parts a library adds from outside, each naming the stage it
+belongs to, run in an order the framework holds.
+
 ## F140.1: the builder, and every console host on it (2026-11-29)
 
 Every program that started an agent used to say the same things by hand: the three model providers listed in a

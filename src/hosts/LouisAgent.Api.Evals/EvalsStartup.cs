@@ -13,6 +13,7 @@ using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using LouisAgent.Api.Evals.Conversations;
 
 namespace LouisAgent.Api.Evals;
@@ -42,25 +43,41 @@ public static class EvalsStartup
     public static WebApplicationBuilder AddLouisAgentEvals(this WebApplicationBuilder builder, AgentHostContext host,
         IChatClient judgeModel, EvalsOptions options, Func<IServiceProvider, HttpClient>? agentApi = null)
     {
-        var catalog = EvalCatalog.Read(host.Engines.Catalog);
+        builder.Services.TryAddSingleton(host);
+        builder.Services.AddEvals(_ => judgeModel, options, agentApi);
+        return builder;
+    }
+
+    /// <summary>
+    /// The same services, from the host's context in the container, read when a service first asks for it, as the
+    /// builder registers it (F140.2). The eval files are still read as the host starts, when its routes are mapped.
+    /// </summary>
+    public static IServiceCollection AddEvals(this IServiceCollection services,
+        Func<IServiceProvider, IChatClient> judgeModel, EvalsOptions options,
+        Func<IServiceProvider, HttpClient>? agentApi = null)
+    {
         var api = agentApi ?? (provider => OwnApi(provider, options));
 
-        builder.Services.AddSingleton<RunDesk>();
-        builder.Services.AddHostedService(provider => provider.GetRequiredService<RunDesk>());
-        builder.Services.AddSingleton(provider =>
+        services.AddSingleton(provider =>
+            EvalCatalog.Read(provider.GetRequiredService<AgentHostContext>().Engines.Catalog));
+        services.AddSingleton<RunDesk>();
+        services.AddHostedService(provider => provider.GetRequiredService<RunDesk>());
+        services.AddSingleton(provider =>
         {
+            var host = provider.GetRequiredService<AgentHostContext>();
             // The site's budgets, when it takes them, are asked before each of the judge's requests too (F7.2).
             var work = options.RunsFolder is { } folder
-                ? new RunWork(new RunStore(folder), judgeModel, () => api(provider), ReplayStore.From(host.Agent),
-                    TimeProvider.System, provider.GetService<IBudgetCheck>())
+                ? new RunWork(new RunStore(folder), judgeModel(provider), () => api(provider),
+                    ReplayStore.From(host.Agent), TimeProvider.System, provider.GetService<IBudgetCheck>())
                 : null;
-            return new EvalHandlers(catalog, provider.GetRequiredService<RunDesk>(), work, host.Agent.KeepsRecordings,
-                TimeProvider.System);
+            return new EvalHandlers(provider.GetRequiredService<EvalCatalog>(), provider.GetRequiredService<RunDesk>(),
+                work, host.Agent.KeepsRecordings, TimeProvider.System);
         });
         // A conversation's routes change a kept run through the same store the eval routes keep it in.
-        builder.Services.AddSingleton(provider => new ConversationHandlers(provider.GetRequiredService<RunDesk>(),
-            provider.GetRequiredService<EvalHandlers>().Work, catalog, TimeProvider.System));
-        return builder;
+        services.AddSingleton(provider => new ConversationHandlers(provider.GetRequiredService<RunDesk>(),
+            provider.GetRequiredService<EvalHandlers>().Work, provider.GetRequiredService<EvalCatalog>(),
+            TimeProvider.System));
+        return services;
     }
 
     /// <summary>

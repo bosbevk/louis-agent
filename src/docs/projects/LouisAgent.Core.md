@@ -497,6 +497,11 @@ the web access, `Telemetry()` the tracer, and the ACP server's `RiderTools()` Ri
 bare name, and what goes into the catalogue takes `Add`, and a rule test holds every method and extension on the
 builder to that.
 
+The builder carries the host's own services as `Services`, the way ASP.NET's authentication builder carries its own,
+so a library's part registers what it needs there as the lambda names it. `Console()` registers its lifetime that
+way, and a web library's part does the same, so core owns the container and the host's lifecycle and never learns
+which libraries exist.
+
 The catalogue comes from one source: `AddCatalog(…)` hands over a whole one built elsewhere, or `AddPack` and
 `AddIdentity` build one part by part, and a builder given both stops at start-up. A pack is added by its instance or
 by its type. A host adds a pack that has settings as an instance it builds with them, and an agent only ever asks by
@@ -533,10 +538,11 @@ default, to end with a core dump where the system's core limit allows one, which
 since that one takes SIGQUIT on every platform but WASI. A web host never names `agent.Console()`, so it keeps
 .NET's lifetime, which Docker's graceful stop relies on.
 
-The MCP server is, for now, the one exception to all of this. `RunMcpAsync` hands the catalogue and the services to
-a second host of the MCP SDK's own, which runs the transport and logs to stderr by its own setting rather than
-through core's logger, and the outer host is disposed when it finishes. `AgentHost.Build`, `AgentCatalog` and
-`HostServices` stay public for a host that wants its parts by hand.
+The MCP server runs on the program's one host too. Its program asks `McpHost.CreateBuilder` for the builder its
+transport needs, .NET's console host for stdio or a web host for HTTP, and `Mcp()` registers the MCP SDK's server, the
+tool host and the catalogue's tools and feeds on that builder's services, so nothing builds a second host and its
+lines go through core's logger like every host's. `AgentHost.Build`, `AgentCatalog` and `HostServices` stay public
+for a host that wants its parts by hand.
 
 *Decided in:* F140.1, [ADR 0137](../adr/0137-a-host-composes-through-one-builder.md),
 [ADR 0120](../adr/0120-nothing-is-hand-wired-from-the-framework.md),

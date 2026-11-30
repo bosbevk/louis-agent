@@ -9,8 +9,9 @@
         "name": "EvalsStartup",
         "kind": "static",
         "members": [
-          "AddLouisAgentEvals(builder, host,",
-          "  judgeModel, options, agentApi)",
+          "Evals(LouisAgentBuilder)",
+          "AddEvals(services, judgeModel,",
+          "  options, agentApi)",
           "MapLouisAgentEvals(v1, adminKey)",
           "IChatClient JudgeClient(host, clients, options)"
         ]

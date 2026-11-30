@@ -36,14 +36,17 @@ public class MovedPagesTests
         Assert.That(MovedPages.Moves.Values, Is.SubsetOf(pages));
     }
 
-    /// <summary>The site's host sends the old addresses on before the pages answer.</summary>
+    /// <summary>
+    /// The site's host sends the old addresses on before the pages answer: its moved pages are a pages part named
+    /// before the site, and within the pages stage the order named is the order run (F140.2).
+    /// </summary>
     [Test]
     public void TheProgram_MapsTheMovedPages()
     {
         string program = File.ReadAllText(Path.Combine(TestPaths.RepoRoot,
             "src/site/LouisAgent.SiteApi/Program.cs"));
 
-        Assert.That(program.IndexOf("app.MapMovedPages()", StringComparison.Ordinal),
-            Is.GreaterThan(0).And.LessThan(program.IndexOf("app.MapLouisAgentSite(", StringComparison.Ordinal)));
+        Assert.That(program.IndexOf(".Pages(app => app.MapMovedPages())", StringComparison.Ordinal),
+            Is.GreaterThan(0).And.LessThan(program.IndexOf(".Site<LouisAgent.Site.App>(", StringComparison.Ordinal)));
     }
 }

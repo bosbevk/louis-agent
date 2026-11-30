@@ -246,6 +246,42 @@ order that was a comment into an order the code holds. It sits under skill 20, E
   in F140.2 the ASP.NET hosts' lines go through core's pipeline too.
 - **C4, MCP's run is tested through a seam**, the function that serves.
 
+**2026-11-30, at F140.2's start.** Two picks on what the design left open:
+
+- **A library extends the builder through `Services`**, as ASP.NET's `AuthenticationBuilder` does: "core owns the
+  host lifecycle and dependency-injection container, while each library owns its own registration API."
+  `LouisAgentBuilder` carries the host's `IServiceCollection` as `Services`, and `Api()`, `Accounts(…)`, `Evals()`,
+  `Budgets()` and `Site<App>()` are extension methods in their own libraries that register their services and their
+  `HostPart` there. His three constraints: `HostPart` and `HostStage` stay in the API layer, not core; `UseLouisAgent`
+  runs the parts in the fixed stage order, and within a stage in the order they were registered; and a test from
+  outside core registers a part through `builder.Services` and proves `UseLouisAgent` runs it, with registration
+  before `Build()` and no part changing the services afterwards. The private registrations queue goes: `Console()`
+  and every web part register through the same `Services`.
+- **A site's own pages and routes are `Pages(…)` and `Routes(…)` parts**: `.Pages(app => app.MapMovedPages())` in
+  the pages stage, `.Routes(v1 => v1.MapSiteResume(store, adminKey))` in the routes stage, and `Site<App>()` keeps the
+  site's page services and its home. His two rules: the callbacks run at their stages, never while the builder is
+  configured; and the route callback is handed the API's own host group, not a new one, so the API's authentication
+  and error conventions hold. A site's own `HostPart` class is for when a site's capability becomes a library of its
+  own.
+
+**2026-11-30, during F140.2.** Four more picks, each from a card, and what they change in the namespace map above:
+
+- **The accounts' part lives in a bridge project**, `LouisAgent.Accounts.Hosting` (`AccountsPart`, namespace
+  `LouisAgent.Accounts.Hosting`), which references the accounts and the API, over the accounts referencing the API
+  (it would carry the engine into a project that holds none on purpose) and over the API referencing the accounts (it
+  would carry EF Core and SQL Server into every host). By his pick C2 of #612's review it is a package, as the accounts
+  and the API are.
+- **The MCP program asks `McpHost.CreateBuilder(args)` for its builder**: it loads the `.env` files, reads
+  `MCP_TRANSPORT`, and returns .NET's console builder for stdio or a web builder for HTTP; `Mcp()` (`McpPart`, in the
+  MCP library's root) registers the SDK on it, and `RunMcpAsync()` runs that one host. Over a program that branches
+  on the transport and over always a web builder. By his pick C1 of #612's review the run keeps a test-only seam.
+- **The evals' and the budgets' parts sit in a `Hosting/` folder of their own**, `LouisAgent.Api.Evals.Hosting`
+  (`EvalsPart`) and `LouisAgent.Api.Budgets.Hosting` (`BudgetsPart`), not in their libraries' roots, since the evals'
+  root already held six source files. `Api()` and `Site<App>()` are `ApiPart` and `SitePart`, with `HostStages`
+  (`UseLouisAgent`) and `HostStageContext`, in `LouisAgent.Api.Hosting`.
+- **Both C2 changes of #606's review in one pull request**: every way out of the ACP server's read loop waits for its
+  requests, and a JSON line that is no request gets -32600 (FX281).
+
 ## Sources
 
 - [Microsoft, .NET generic host](https://learn.microsoft.com/en-us/dotnet/core/extensions/generic-host)

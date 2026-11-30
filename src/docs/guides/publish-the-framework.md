@@ -9,7 +9,7 @@
 
 ![Publish the framework: tag a release, push more than three tags, the guard, and checking a release from outside](diagrams/publish-the-framework.svg)
 
-The framework ships as 25 NuGet packages on GitHub Packages, at `https://nuget.pkg.github.com/bosbevk/index.json`.
+The framework ships as 26 NuGet packages on GitHub Packages, at `https://nuget.pkg.github.com/bosbevk/index.json`.
 They are the projects a product built on the framework needs: the engine, the API and accounts, the web,
 the diagrams, the general packs, and the two test helpers. Each package has a version of its own, so releasing
 `LouisAgent.Core` doesn't move `LouisAgent.Web`. A product such as Puls takes them like any other NuGet package.
@@ -58,7 +58,7 @@ The first release of all 31 at `0.1.0` went out exactly this way.
 
 ## What stops a release
 
-**A tag that names no package.** The name before the first dash must be one of the 25 packable projects. A tag such
+**A tag that names no package.** The name before the first dash must be one of the 26 packable projects. A tag such
 as `LouisAgent.Site-1.0.0` names a project that isn't a package, and the run stops, naming it.
 
 **A dependency that isn't published.** A project reference becomes a package dependency on "this version or higher"
@@ -82,7 +82,7 @@ it.
 GitHub Packages asks for a token even for a public package. In a workflow, the run's `GITHUB_TOKEN` with
 `packages: read` is enough. On a PC, a personal access token with `read:packages` goes in the project's `nuget.config`.
 
-The repository's own tests make the same check without the feed: `LouisAgent.Packages.IntegrationTests` packs the 25
+The repository's own tests make the same check without the feed: `LouisAgent.Packages.IntegrationTests` packs the 26
 into a folder at a version of its own and runs an agent from them, on every pull request. The same tests check that
 the packages carry what a product needs besides their code, which the next part is about.
 

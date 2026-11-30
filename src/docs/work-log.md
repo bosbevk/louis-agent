@@ -12,8 +12,8 @@
 
 | Kind | Done | Open in the TODO |
 |---|---|---|
-| Features (`F`) | 181 | 80 |
-| Fixes (`FX`) | 270 | 4 |
+| Features (`F`) | 182 | 80 |
+| Fixes (`FX`) | 272 | 4 |
 | Cleanups (`CL`) | 50 | 27 |
 
 A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per item.
@@ -139,6 +139,7 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | Id | When | What |
 |---|---|---|
 | F185.3 | 2026-11-30 | The landing, the After hours street: six sections for a small business owner, the street with the site's guide answering in the guesthouse's lit window, the morning after with the request waiting, the demos as their own websites' pictures, how it works in three steps, where it runs, and the next step in a second lit window; the brand, custom agents, who builds it, what it does and the tape off the page; `ShopWindow` in the framework, a `Ground` and a `Class` on `SiteHero`, a `Class` on `MarkImage`, a sign's two theme names; the landing's lists as `PartWords` and the guide's words in `GuideWords` |
+| F140.2 | 2026-11-30 | The web host's parts in their stages: `Api()`, `Accounts(…)`, `Evals()`, `Budgets()`, `Site<App>()`, `Pages(…)` and `Routes(…)` registered through the builder's `Services`, run by `UseLouisAgent` stage by stage; the four web programs one `AddLouisAgent` and one `UseLouisAgent`; the MCP server on its one host |
 | F185.2 | 2026-11-29 | The guide, in place: a fourth way for the framework's widget to stand, always open in a box a page gives it, sharing the site's guide's talk; one widget answers the door and the page moves at a time, the one in place while it is on screen, and the site's guide folds to a button until opened; a widget may name no identity, and the starter's landing shows its guide in place |
 | F140.1 | 2026-11-29 | The builder, and every console host on it: `AddLouisAgent` on .NET's host builder, bare parts and Add for the catalogue held by a rule test, a pack by instance or type with no new(), the stdout gate, and the CLI, ACP and MCP programs on it |
 | F185.1 | 2026-11-29 | After hours, the theme: the framework's third theme, night and dusk, offered third on louis-agent.dev's look switch; a lit-window card that sets its own words and grounds, a sky behind the page, buttons that hang as signs from two strings, three new framework names (`--web-press-radius`, `--web-press-hang` and a card's words and grounds) with glass, flat and retro unchanged, and every word held to 4.5 to 1 by a test that works out the contrast |
@@ -320,10 +321,12 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (270 done)
+## Fixes (272 done)
 
 | Id | When | What |
 |---|---|---|
+| FX282 | 2026-11-30 | The framework Orbi explains a listing's lines and never what its calls do inside; measured live, 12 of 12 |
+| FX283 | 2026-11-30 | The framework Orbi's explain-code case shows the builder's listing, and its recordings are a live run's again |
 | FX281 | 2026-11-30 | The ACP server stops waiting for stdin on a stop and joins its requests on every way out; -32600 for a line that is no request |
 | FX280 | 2026-11-29 | With two guides in place on a page, every place that scrolls away steps back, so one off screen never answers |
 | FX279 | 2026-11-29 | SIGQUIT is a console host's graceful stop on Windows alone, so Unix keeps its core dump |

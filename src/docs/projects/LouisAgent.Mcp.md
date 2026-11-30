@@ -26,15 +26,20 @@ it, the tools it keeps in step, the feeds it serves as resources, the key over H
 
 ### 1. Starting up without a model
 
-A program names its parts and its catalogue on the builder and calls `RunMcpAsync`, which takes only the catalogue
-and the services, never the context, and starts with `AgentHost.BuildToolHost(catalog, services)`. That gives it the same engine and skills as every other host. The only difference is the chat client: it's a stand-in that refuses to be called, since the model is
-the client's.
+A program asks `McpHost.CreateBuilder(args)` for its builder, names its parts and its catalogue on it with `Mcp()`
+among them, and calls `RunMcpAsync()`. The server runs on that one host: `Mcp()` registers the MCP SDK's server on
+the builder's own services, with a tool host made from the host's catalogue and services the first time a tool asks,
+never from the context, by `AgentHost.BuildToolHost(catalog, services)`. That gives it the same engine and skills as
+every other host. The only difference is the chat client: it's a stand-in that refuses to be called, since the model
+is the client's.
 
 ### 2. Stdio or HTTP
 
-`MCP_TRANSPORT` picks how clients reach it. `stdio` is the default: the client starts the server as a child process
-and talks to it over its input and output. `http` is Streamable HTTP, through `MapMcp()`, for clients on another
-machine. In the container that's port 8080, which shows up as `127.0.0.1:${MCP_PORT:-5090}` on your PC.
+`MCP_TRANSPORT` picks how clients reach it, and so which host it runs on. `stdio` is the default: the client starts
+the server as a child process and talks to it over its input and output, on .NET's console host. `http` is
+Streamable HTTP, through `MapMcp()` on a web host behind the key, for clients on another machine. `CreateBuilder` loads
+the `.env` files before it reads the setting, so the setting may sit in them. In the container HTTP is port 8080,
+which shows up as `127.0.0.1:${MCP_PORT:-5090}` on your PC.
 
 The setting is read once, as the `McpTransport` enum (`McpTransportSetting`, in `Transport/`). Any other value stops
 the start-up.
@@ -89,7 +94,9 @@ These are the types involved:
 
 | File | What's in it |
 |---|---|
-| `McpHost.cs` | The one call a program makes, `RunMcpAsync` on the built host or `RunAsync` by hand: transport choice, `RunStdioAsync`, `RunHttpAsync` (with the key middleware) |
+| `McpHost.cs` | What a program calls: `CreateBuilder` (the builder for the transport), `RunMcpAsync` (that one host built and run), or `RunAsync` by hand |
+| `McpPart.cs` | `Mcp()`, the MCP SDK's server, the tool host and the published tools on the builder's services |
+| `McpKeyGate.cs` | The key every HTTP request presents, and the refusal to start with none |
 | `McpPrimitives.cs` | What both transports publish, in one call: the engine's tools and the feeds |
 | `Tools/` | `EngineToolSync` (engine tools → MCP tools, kept in sync), `SkillsToolProvider` (the agent's guidance, `GetSkillDocumentation`) |
 | `Resources/` | `FeedResources` (feeds → resources), `ResourceScheme` (`feeds`) |

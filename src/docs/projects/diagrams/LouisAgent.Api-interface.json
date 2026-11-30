@@ -1,18 +1,27 @@
 {
   "kind": "classes",
   "title": "LouisAgent.Api: the interface design",
-  "caption": "Sessions over HTTP: a program adds the API with the host's context, a session per conversation streams its turn in a format it picks and is kept in a store a restart can't reach, and the open door counts the public's.",
+  "caption": "Sessions over HTTP: a program names the API as a part on its builder, which runs in its stages, a session per conversation streams its turn in a format it picks and is kept in a store a restart can't reach, and the open door counts the public's.",
   "classes": {
     "types": [
       {
         "id": "startup",
-        "name": "ApiStartup",
-        "kind": "static, what a program calls",
+        "name": "ApiPart, SitePart",
+        "kind": "static, what a program names",
         "members": [
-          "+AddLouisAgentApi(builder, AgentHostContext)",
-          "+UseLouisAgentKey(app)",
-          "+MapLouisAgentApi(app, AgentHostContext)",
-          "+MapLouisAgentHostGroup(app) RouteGroupBuilder"
+          "+Api(LouisAgentBuilder)",
+          "+Site<App>(pageServices?, home?)",
+          "+Pages(app => …)",
+          "+Routes(v1 => …)"
+        ]
+      },
+      {
+        "id": "stages",
+        "name": "HostStages",
+        "kind": "static",
+        "members": [
+          "+UseLouisAgent(app)",
+          "each HostPart in its HostStage"
         ]
       },
       {
@@ -143,6 +152,7 @@
     ],
     "relations": [
       { "from": "startup", "to": "map", "kind": "uses", "word": "adds" },
+      { "from": "stages", "to": "startup", "kind": "uses", "word": "runs its parts" },
       { "from": "map", "to": "handlers", "kind": "uses", "word": "maps" },
       { "from": "map", "to": "door", "kind": "creates" },
       { "from": "handlers", "to": "sessions", "kind": "uses" },

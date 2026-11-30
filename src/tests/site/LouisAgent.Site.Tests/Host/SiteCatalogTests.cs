@@ -78,11 +78,10 @@ public class SiteCatalogTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(program, Does.Contain("MapLouisAgentSite(typeof(LouisAgent.Site.App).Assembly"));
-            Assert.That(program, Does.Contain("MapLouisAgentApi(host)").And.Contain("SiteCatalog.Create()"));
-            Assert.That(program, Does.Contain("AddLouisAgentEvals(host").And.Contain("MapLouisAgentEvals(adminKey)"));
-            Assert.That(program,
-                Does.Contain("AddLouisAgentBudgets(host)").And.Contain("MapLouisAgentBudgets(adminKey)"));
+            Assert.That(program, Does.Contain(".Site<LouisAgent.Site.App>("));
+            Assert.That(program, Does.Contain(".Api()").And.Contain("AddCatalog(SiteCatalog.Create())"));
+            Assert.That(program, Does.Contain(".Evals()").And.Contain(".Budgets()"));
+            Assert.That(program, Does.Contain("app.UseLouisAgent();"));
             Assert.That(program, Does.Not.Contain("Accounts"));
         });
     }

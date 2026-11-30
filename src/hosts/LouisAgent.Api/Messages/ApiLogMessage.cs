@@ -24,6 +24,16 @@ public enum ApiLogMessage
                  + "and write files, so they won't map without the key check.")]
     KeyCheckMissing,
 
+    [Description(
+        """
+        UseLouisAgent found no part to run: name the host's parts in builder.AddLouisAgent(agent => agent.Api()…)
+        before builder.Build().
+        """)]
+    NoHostParts,
+
+    [Description("The API's group is handed only to a part in the routes stage.")]
+    GroupOutsideRoutes,
+
     [Description("Turn failed in {Session}")]
     [Holes(typeof(TurnFailedHoles))]
     TurnFailed,

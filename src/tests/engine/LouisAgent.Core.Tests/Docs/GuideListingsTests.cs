@@ -9,30 +9,31 @@ namespace LouisAgent.Core.Tests.Docs;
 public class GuideListingsTests
 {
     private static string Guide =>
-        File.ReadAllText(Path.Combine(TestPaths.RepoRoot, "src/docs/guides/change-the-api.md"));
+        File.ReadAllText(Path.Combine(TestPaths.RepoRoot, "src/docs/guides/change-the-api.md"))
+            .ReplaceLineEndings("\n");
 
     /// <summary>
-    /// The API guide has one complete program in a C# block: the host, the API, the key check, the web app, the
-    /// routes, the run.
+    /// The API guide has one complete program in a C# block, on the builder (F140.2): its parts named once, the API
+    /// and the web app among them, then the stages run, then the run.
     /// </summary>
     [Test]
     public void TheApiGuide_HoldsTheWholeProgram_AsCSharp()
     {
         string guide = Guide;
-        int start = guide.IndexOf("```csharp", StringComparison.Ordinal);
-        Assert.That(start, Is.GreaterThanOrEqualTo(0), "a C# block");
+        int start = guide.IndexOf("```csharp\nusing", StringComparison.Ordinal);
+        Assert.That(start, Is.GreaterThanOrEqualTo(0), "a C# block with its usings");
         string listing = guide[start..guide.IndexOf("```", start + 9, StringComparison.Ordinal)];
 
         Assert.Multiple(() =>
         {
             foreach (string line in new[]
                      {
-                         "AgentHost.Build(", "builder.AddLouisAgentApi(host)", "app.UseLouisAgentKey()",
-                         "app.MapStaticAssets()", "app.MapLouisAgentSite(", "app.MapLouisAgentApi(host)", "app.Run()"
+                         "builder.AddLouisAgent(agent => agent", ".Api()", ".Site<", "AddCatalog(",
+                         "app.UseLouisAgent();", "app.Run();"
                      })
                 Assert.That(listing, Does.Contain(line));
-            Assert.That(listing, Does.Contain("using LouisAgent.Api.Site;"), "the site's pages as HTML");
-            Assert.That(listing, Does.Contain("using LouisAgent.Api;"), "the usings a paste needs");
+            Assert.That(listing, Does.Contain("using LouisAgent.Api.Hosting;"), "the API's and the site's parts");
+            Assert.That(listing, Does.Contain("using LouisAgent.Core.Hosting.Builder;"), "the usings a paste needs");
         });
     }
 }

@@ -10,7 +10,7 @@
             "id": "top",
             "icon": "server",
             "title": "LouisAgent.Api.Evals",
-            "code": "AddLouisAgentEvals, MapLouisAgentEvals",
+            "code": "Evals(), AddEvals, MapLouisAgentEvals",
             "text": "A site's evals, started, followed and stopped over its own API.",
             "look": "highlight"
           }
