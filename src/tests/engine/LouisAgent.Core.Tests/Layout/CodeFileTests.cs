@@ -178,9 +178,12 @@ public class CodeFileTests
         Assert.That(file.SetsProcessArguments, Is.EqualTo(sets));
     }
 
-    /// <summary>A file-scoped and a block namespace are both read, and a file without one has none.</summary>
+    /// <summary>
+    /// A file-scoped, a block and a nested block namespace are read in full, and a file without one has none.
+    /// </summary>
     [TestCase("namespace LouisAgent.Core.Agent;", "LouisAgent.Core.Agent")]
     [TestCase("namespace LouisAgent.Core.Agent { class A { } }", "LouisAgent.Core.Agent")]
+    [TestCase("namespace LouisAgent { namespace Core.Agent { class A { } } }", "LouisAgent.Core.Agent")]
     [TestCase("class A { }", null)]
     public void TheNamespace_IsRead_FileScopedOrBlock(string source, string? expected)
     {

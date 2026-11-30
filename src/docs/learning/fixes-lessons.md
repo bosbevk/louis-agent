@@ -1298,6 +1298,14 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX288 · Name a thing the way the compiler does
+
+The code reader took a file's namespace from the first declaration's own name, which is right for the file-scoped
+form every file here uses and wrong for a block nested in another: `namespace LouisAgent { namespace Core.Agent }`
+read as `LouisAgent`. The reader now joins nested names, outermost first, so it says what the compiler says. A reader
+that a rule trusts has to agree with the compiler on every legal shape, not only on the house style, or the rule
+holds only while the style does. Skill 18 (testing and shipping).
+
 ## FX287 · Read every build, not just the one you parse
 
 The architecture tests' code reader moved from regular expressions to Roslyn so that how a line is spelled couldn't
