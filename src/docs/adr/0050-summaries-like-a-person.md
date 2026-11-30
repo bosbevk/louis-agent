@@ -2,7 +2,8 @@
 
 **Status:** Accepted (Louis, 2026-10-27) · **Date:** 2026-10-27 (Louis, reviewing the summaries a step had added:
 "write them like a person, not a robot"; the same day, on the steps inside a method and the blank line between
-groups) · **Recorded:** 2026-10-29 (CL25, from the rule text in `docs/CLAUDE.md`)
+groups) · **Recorded:** 2026-10-29 (CL25, from the rule text in `docs/CLAUDE.md`) · **Amended:** 2026-11-30 (CL78,
+Louis: "it should be a comment rule to only comment on what is, not what made it")
 
 ## Context
 
@@ -27,6 +28,11 @@ the pattern and the ADRs in their own parts, on every class and method.
   naming which one and **why it was chosen here** (the problem it solves for this class, and what we'd lose without
   it); and one `<seealso>` per ADR that shaped the class (not every ADR that applies), linked on GitHub as
   `ADR 0024: choices are enums`. A method has its `<summary>`, and a `<remarks>` when it carries a pattern of its own.
+- **A comment says what is, never what made it.** A summary, a remarks or a `//` line says what the code is and why
+  it is so: the pattern, the problem it solves, what a reader would lose without it. It never says how it came to
+  be: no feature or fix id, no review, no date, no who picked it, no quote from the discussion, no list of what lost.
+  That history is the commit's and the plan's, and a decision later work must follow is an ADR's, which the class
+  links with its `<seealso>`.
 - **Inside a method, a step a reader can't follow at a glance gets one plain `//` line above it:** what it does and
   why, written like a person. Obvious lines (`_busy = true;`) stay bare, so the comments never drown the code.
   **Steps that belong together sit together, with one blank line between groups**, like paragraphs: each group does

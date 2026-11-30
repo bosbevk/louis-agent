@@ -263,6 +263,7 @@ EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "write-the-docs", "write-the-docs", "{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C75}"
 	ProjectSection(SolutionItems) = preProject
 		.claude\skills\write-the-docs\SKILL.md = .claude\skills\write-the-docs\SKILL.md
+		.claude\skills\write-the-docs\tests.md = .claude\skills\write-the-docs\tests.md
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "write-the-framework", "write-the-framework", "{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C76}"
