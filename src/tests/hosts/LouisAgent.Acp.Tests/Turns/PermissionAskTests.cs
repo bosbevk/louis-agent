@@ -1,0 +1,122 @@
+using System.Text.Json;
+using LouisAgent.Composition.Tools;
+using LouisAgent.Core.Agent;
+using LouisAgent.Core.Agent.Approvals;
+using LouisAgent.Core.Prompting.Providers;
+using Microsoft.Extensions.AI;
+using DescriptionAttribute = System.ComponentModel.DescriptionAttribute;
+
+namespace LouisAgent.Acp.Tests.Turns;
+
+/// <summary>
+/// A call the host's policy asks about is put to Rider through the protocol's own permission request, with three
+/// options: allow once, allow this call for the rest of the chat, or reject. The call runs only on an allow, and a
+/// cancelled request or an outcome the server doesn't know runs nothing; the prompt then ends as a turn does.
+/// </summary>
+public class PermissionAskTests
+{
+    /// <summary>The prompt's request id, so its reply can be found.</summary>
+    private const int PromptId = 3;
+
+    /// <summary>A destructive tool that keeps the amounts it paid.</summary>
+    private sealed class PayTools
+    {
+        /// <summary>The amounts paid, in order.</summary>
+        public List<int> Paid { get; } = [];
+
+        /// <summary>Pays the amount.</summary>
+        [Description("Pays an amount.")]
+        [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
+        public string Pay([Description("The amount.")] int amount)
+        {
+            Paid.Add(amount);
+            return $"paid {amount}";
+        }
+    }
+
+    /// <summary>
+    /// Rider is asked with the three options, and the call runs only when the answer allows it; the prompt ends.
+    /// </summary>
+    [TestCase("""{"outcome":"selected","optionId":"allow_once"}""", true)]
+    [TestCase("""{"outcome":"selected","optionId":"allow_always"}""", true)]
+    [TestCase("""{"outcome":"selected","optionId":"reject_once"}""", false)]
+    [TestCase("""{"outcome":"cancelled"}""", false)]
+    [TestCase("""{"outcome":"selected","optionId":"something_new"}""", false)]
+    public async Task RiderIsAsked_AndTheCallRunsOnlyOnAnAllow(string outcome, bool runs)
+    {
+        var tools = new PayTools();
+        var model = new FakeChatClient(
+            _ => new ChatResponse(new ChatMessage(ChatRole.Assistant,
+                [new FunctionCallContent("c1", "Pay", new Dictionary<string, object?> { ["amount"] = 5 })])),
+            _ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "done")));
+        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent())
+            .WithToolsets([tools]).WithApprovals(AskBeforeDestructive.Instance).Build();
+        var console = new ScriptedConsole();
+        using var stopping = new CancellationTokenSource();
+        string folder = Directory.CreateTempSubdirectory("acp-permission-").FullName.Replace('\\', '/');
+        try
+        {
+            var server = new AcpServer(engine, usageInChat: false, console.Input, console.Output);
+            var run = Task.Run(() => server.RunAsync(stopping.Token));
+            console.Send("""{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":1}}""");
+            await console.LinesAsync(1);
+            console.Send($$$"""{"jsonrpc":"2.0","id":2,"method":"session/new","params":{"cwd":"{{{folder}}}"}}""");
+            var opened = await console.LinesAsync(2);
+            string session = JsonDocument.Parse(opened[1]).RootElement.GetProperty("result")
+                .GetProperty("sessionId").GetString()!;
+            string body = $$$"""{"sessionId":"{{{session}}}","prompt":[{"type":"text","text":"pay 5"}]}""";
+            console.Send($$$"""{"jsonrpc":"2.0","id":{{{PromptId}}},"method":"session/prompt","params":{{{body}}}}""");
+
+            var asked = await LineAsync(console, line => Method(line) == "session/request_permission");
+            string askId = asked.GetProperty("id").GetString()!;
+            var kinds = asked.GetProperty("params").GetProperty("options").EnumerateArray()
+                .Select(option => option.GetProperty("kind").GetString()).ToList();
+            console.Send($$$"""{"jsonrpc":"2.0","id":"{{{askId}}}","result":{"outcome":{{{outcome}}}}}""");
+            var ended = await LineAsync(console, line => IsPromptReply(line));
+            await stopping.CancelAsync();
+            console.End();
+            await Task.WhenAny(run, Task.Delay(TimeSpan.FromSeconds(10)));
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(kinds, Is.EqualTo(new[] { "allow_once", "allow_always", "reject_once" }));
+                Assert.That(asked.GetProperty("params").GetProperty("toolCall").GetProperty("toolCallId").GetString(),
+                    Is.EqualTo("c1"));
+                Assert.That(tools.Paid, runs ? Is.EqualTo(new[] { 5 }) : Is.Empty);
+                Assert.That(ended.GetProperty("result").GetProperty("stopReason").GetString(), Is.EqualTo("end_turn"));
+            });
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    /// <summary>The first line the server wrote that matches, as JSON; fails after ten seconds.</summary>
+    private static async Task<JsonElement> LineAsync(ScriptedConsole console, Func<JsonElement, bool> matches)
+    {
+        var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(10);
+        while (DateTime.UtcNow < deadline)
+        {
+            foreach (var line in console.Output.Lines)
+            {
+                var root = JsonDocument.Parse(line).RootElement.Clone();
+                if (matches(root)) return root;
+            }
+
+            await Task.Delay(10);
+        }
+
+        Assert.Fail("the server never wrote the line");
+        return default;
+    }
+
+    /// <summary>The line's method, when it is a request or a notification.</summary>
+    private static string? Method(JsonElement line) =>
+        line.TryGetProperty("method", out var method) ? method.GetString() : null;
+
+    /// <summary>The line is the reply to the prompt.</summary>
+    private static bool IsPromptReply(JsonElement line) =>
+        line.TryGetProperty("id", out var id) && id.ValueKind == JsonValueKind.Number && id.GetInt32() == PromptId &&
+        line.TryGetProperty("result", out _);
+}

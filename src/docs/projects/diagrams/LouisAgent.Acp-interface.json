@@ -1,7 +1,7 @@
 {
   "kind": "classes",
   "title": "LouisAgent.Acp: the interface design",
-  "caption": "A JSON-RPC server for Rider's chat: a session per chat, a handler per prompt, the engine's turn relayed back, and Rider's own tools found over MCP.",
+  "caption": "A JSON-RPC server for Rider's chat: a session per chat, a handler per prompt, the engine's turn relayed back, a call that waits on the person put to Rider, and Rider's own tools found over MCP.",
   "classes": {
     "types": [
       {
@@ -71,6 +71,23 @@
         "id": "writer",
         "name": "JsonRpcWriter",
         "kind": "one line a message"
+      },
+      {
+        "id": "ask",
+        "name": "PermissionAsk",
+        "kind": "session/request_permission",
+        "members": [
+          "+AskAsync(sessionId, request) ApprovalChoice"
+        ]
+      },
+      {
+        "id": "requests",
+        "name": "ClientRequests",
+        "kind": "the server's own requests",
+        "members": [
+          "+AskAsync(method, parameters) JsonElement?",
+          "+TryAnswer(line) bool"
+        ]
       },
       {
         "id": "discovery",
@@ -156,6 +173,23 @@
         "from": "relay",
         "to": "writer",
         "kind": "holds"
+      },
+      {
+        "from": "relay",
+        "to": "ask",
+        "kind": "uses",
+        "word": "a call that waits"
+      },
+      {
+        "from": "ask",
+        "to": "requests",
+        "kind": "holds"
+      },
+      {
+        "from": "server",
+        "to": "requests",
+        "kind": "uses",
+        "word": "hands it Rider's replies"
       },
       {
         "from": "discovery",

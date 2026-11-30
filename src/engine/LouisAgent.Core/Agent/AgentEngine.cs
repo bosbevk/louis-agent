@@ -1,4 +1,11 @@
+using System.Runtime.CompilerServices;
 using LouisAgent.Composition.Logging;
+using LouisAgent.Core.Agent.Approvals;
+using LouisAgent.Core.Agent.Approvals.Answers;
+using LouisAgent.SessionStream.Wire.Replies.Approvals;
+using LouisAgent.SessionStream.Wire.Replies.Skills;
+using LouisAgent.SessionStream.Wire.Requests.Approvals;
+using LouisAgent.SessionStream.Wire.Requests.Skills;
 using LouisAgent.Core.Agent.Commands;
 using LouisAgent.Core.Agent.EngineTools;
 using LouisAgent.Core.Agent.EngineTools.ToolSearch;
@@ -147,7 +154,7 @@ public sealed class AgentEngine
         _turns = new TurnRunner(
             ChatPipeline.Build(chatClient, _guards, parts.UsageSink, parts.UsageMapper, parts.ConcurrentToolCalls,
                 parts.Replay), _registry,
-            SkillDocumentation, Thinking, SupportsTools, Name, _staleThinking);
+            SkillDocumentation, Thinking, SupportsTools, Name, _staleThinking, parts.Approvals);
 
         if (!SupportsTools)
         {
@@ -204,7 +211,9 @@ public sealed class AgentEngine
 
     /// <summary>
     /// One prompt, the reply whole (<see cref="TurnRunner.ProcessAsync"/>): the turn, tool calls included, lands in
-    /// <paramref name="conversation"/>.
+    /// <paramref name="conversation"/>. It's for a host with no approval policy, such as another agent built on core:
+    /// it doesn't answer a call approved for this chat itself, and a turn that ends waiting on a person returns
+    /// without saying so, so a host whose policy asks streams instead.
     /// </summary>
     public Task<string> ProcessPromptAsync(Conversation conversation, string userInput,
         CancellationToken cancellationToken = default) =>
@@ -213,13 +222,105 @@ public sealed class AgentEngine
     /// <summary>
     /// One prompt, the reply streamed (<see cref="TurnRunner.StreamAsync"/>): text, each tool call and its outcome as
     /// they happen; the text at a steady pace in whole words when the host turned STREAM_PACE on, the turn
-    /// itself and its conversation untouched by it.
+    /// itself and its conversation untouched by it. A whole set of answers still waiting goes on first, kept first
+    /// through <paramref name="keepFirst"/> as the answers' own turn keeps it, then the person's words.
     /// </summary>
     public IAsyncEnumerable<ChatResponseUpdate> StreamPromptAsync(Conversation conversation, string userInput,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default, Func<ChatMessage, CancellationToken, Task>? keepFirst = null)
     {
-        var turn = _turns.StreamAsync(conversation, userInput, cancellationToken);
+        var turn = RememberedCalls.AnsweredAsync(conversation,
+            () => SaidAfterAnswersAsync(conversation, userInput, keepFirst, cancellationToken),
+            () => _turns.StreamAnswersAsync(conversation, conversation.Answers.Take(conversation.Messages),
+                cancellationToken), cancellationToken);
         return _paced ? turn.Paced(_clock, cancellationToken) : turn;
+    }
+
+    /// <summary>
+    /// A person's answer to one request for approval, by the request's id: kept for the turn that goes on, never run
+    /// here, with how many requests still wait. An answer to a request that doesn't wait is refused.
+    /// </summary>
+    public ApprovalAnswerReceipt AnswerApproval(Conversation conversation, string requestId, ApprovalChoice choice) =>
+        conversation.Answers.Record(conversation.Messages, requestId, choice);
+
+    /// <summary>
+    /// Every request for approval the chat asked, with where it stands and what it came to: the engine's truth, which
+    /// a host's client shows rather than keeps its own. The host reads it while no turn runs.
+    /// </summary>
+    public ApprovalStatesReply ApprovalStates(Conversation conversation) =>
+        conversation.Answers.StatesOf(conversation.Messages);
+
+    /// <summary>
+    /// The person's decision about a skill the agent made: every chat, only the chat that made it, or none; the typed
+    /// /approve and /reject decide through the same operation.
+    /// </summary>
+    public SkillDecisionReceipt DecideSkill(Conversation conversation, string name, SkillDecision decision) =>
+        _skills.Decisions.Decide(conversation, name, decision);
+
+    /// <summary>
+    /// What a draft does, as its maker wrote it, for the card that asks about it; none when no draft has the name.
+    /// </summary>
+    public string? DescribeDraft(string name) =>
+        _skills.Library.Drafts.FirstOrDefault(draft => draft.Name == name)?.Description;
+
+    /// <summary>
+    /// The turn the kept answers send, once every request has its answer, streamed as a prompt's is: the approved
+    /// calls run, each as it was asked about, and the model reads what the rejected ones came to. A host that keeps
+    /// its chats hands <paramref name="keepFirst"/>, which is given the answers before any call they approve runs; when
+    /// it fails, nothing runs and the set waits to be answered again.
+    /// </summary>
+    public IAsyncEnumerable<ChatResponseUpdate> StreamAnswersAsync(Conversation conversation,
+        CancellationToken cancellationToken = default, Func<ChatMessage, CancellationToken, Task>? keepFirst = null)
+    {
+        var turn = RememberedCalls.AnsweredAsync(conversation,
+            () => KeptFirstAsync(conversation, keepFirst, cancellationToken),
+            () => _turns.StreamAnswersAsync(conversation, conversation.Answers.Take(conversation.Messages),
+                cancellationToken), cancellationToken);
+        return _paced ? turn.Paced(_clock, cancellationToken) : turn;
+    }
+
+    /// <summary>
+    /// The person's answers taken as the turn starts, handed to the host to keep, and only then sent, so no call they
+    /// approve runs before they are kept. A call cut off before is closed first, so what the host keeps is the
+    /// history in its order, up to and including the answers.
+    /// </summary>
+    private async IAsyncEnumerable<ChatResponseUpdate> KeptFirstAsync(Conversation conversation,
+        Func<ChatMessage, CancellationToken, Task>? keepFirst,
+        [EnumeratorCancellation] CancellationToken cancellationToken)
+    {
+        conversation.CloseInterruptedCalls();
+        var answers = conversation.Answers.Take(conversation.Messages);
+        if (keepFirst is not null) await keepFirst(answers, cancellationToken);
+        await foreach (var update in _turns.StreamAnswersAsync(conversation, answers, cancellationToken))
+            yield return update;
+    }
+
+    /// <summary>
+    /// The person's words, after a whole set of answers they left waiting goes on, kept first, as its own turn; over a
+    /// set not yet whole, the words write it over, and the stream names its requests first.
+    /// </summary>
+    private async IAsyncEnumerable<ChatResponseUpdate> SaidAfterAnswersAsync(Conversation conversation,
+        string userInput, Func<ChatMessage, CancellationToken, Task>? keepFirst,
+        [EnumeratorCancellation] CancellationToken cancellationToken)
+    {
+        if (conversation.ApprovalsAnswered)
+            await foreach (var update in KeptFirstAsync(conversation, keepFirst, cancellationToken))
+                yield return update;
+        else if (WrittenOverBy(conversation) is { } writtenOver)
+            yield return writtenOver;
+        await foreach (var update in _turns.StreamAsync(conversation, userInput, cancellationToken))
+            yield return update;
+    }
+
+    /// <summary>
+    /// Writes over the set a message finds waiting, then gives the update that names its requests: told only once it
+    /// has happened, so a client that reads it and goes leaves the chat as the update says. None when nothing waits.
+    /// </summary>
+    private static ChatResponseUpdate? WrittenOverBy(Conversation conversation)
+    {
+        var writtenOver = conversation.WriteOverWaiting();
+        if (writtenOver.Count == 0) return null;
+        List<AIContent> named = [new ApprovalsWrittenOverContent(writtenOver)];
+        return new ChatResponseUpdate(ChatRole.Assistant, named);
     }
 
     /// <summary>

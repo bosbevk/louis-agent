@@ -4,11 +4,14 @@ using LouisAgent.Api.Endpoints.Admin;
 using LouisAgent.Api.Config;
 using LouisAgent.Api.Endpoints.Routing;
 using LouisAgent.Composition.Packs;
+using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Hosting;
+using LouisAgent.Core.Hosting.Engines;
 using LouisAgent.Core.Pricing.Prices;
 using LouisAgent.Core.Pricing.Rates;
+using LouisAgent.Core.Sessions.Replay.Store;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
@@ -30,7 +33,7 @@ internal static class ApiTestHost
         TestPaths.RepoRoot;
 
     /// <summary>
-    /// The skills folder the test agent writes to, an empty one of the tests' own (F166.1: not a product's), made once
+    /// The skills folder the test agent writes to, an empty one of the tests' own, not a product's, made once
     /// for the run.
     /// </summary>
     private static string SkillsFolder { get; } = Directory.CreateTempSubdirectory("api-test-skills-").FullName;
@@ -100,9 +103,9 @@ internal static class ApiTestHost
     public static AgentHostContext BareHost() => HostContext(RepoRoot, new NoModel());
 
     /// <summary>
-    /// The agent the test API runs: the test agent and any identity a test adds (F166.1: no product), on the test
-    /// agent's packs, the tests' own tools and any a test adds, with this workspace and model, the peers a test names
-    /// (none by default), its words paced when a test says so (F156), and its recordings kept where a test says.
+    /// The agent the test API runs: the test agent and any identity a test adds, no product, on the test agent's
+    /// packs, the tests' own tools and any a test adds, with this workspace and model, the peers a test names (none by
+    /// default), its words paced when a test says so, and its recordings kept where a test says.
     /// </summary>
     private static AgentHostContext HostContext(string workspaceRoot, IChatClient model,
         IReadOnlyList<IAgentPack>? morePacks = null, IReadOnlyList<IAgentIdentity>? moreIdentities = null,
@@ -117,11 +120,21 @@ internal static class ApiTestHost
             StreamPace = streamPace,
             ReplayDirectory = replayDirectory
         };
-        // A test may add an identity beside the test agent (F109.3: a session names its identity), and its packs.
+        // A test may add an identity beside the test agent (a session names its identity), and its packs.
         var catalog = new AgentCatalog([TestAgent.Identity, .. moreIdentities ?? []],
             [.. TestAgent.Packs, TestTools.Pack, .. morePacks ?? []]);
-        var engines = new AgentEngineFactory(model, options, services: new HostServices(WebAccess.Create),
-            catalog: catalog);
+        // As a host's composition root does: the web, core's default policy, since the test names none, and the
+        // recordings store the settings name.
+        var services = new HostServices(WebAccess.Create);
+        var defaults = new AgentEngineParts { Approvals = services.ApprovalsOrDefault }
+            .WithRecordings(ReplayStore.From(options));
+        var parts = new AgentEngineFactoryParts(model, options)
+        {
+            EngineDefaults = defaults,
+            Services = services,
+            Catalog = catalog
+        };
+        var engines = new AgentEngineFactory(parts);
         var engine = engines.GetOrCreate(engines.Available);
         return new AgentHostContext(engine, new LlmOptions(), options, PriceTable.Empty, ExchangeRates.Empty,
             DisplayCurrency.Charged("USD"), engines);

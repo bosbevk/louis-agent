@@ -4,7 +4,9 @@ using LouisAgent.Composition.Messages;
 
 namespace LouisAgent.Cli.Messages;
 
-/// <summary>The CLI's screen text: the banner, the prompts, a reply's status lines.</summary>
+/// <summary>
+/// The CLI's screen text: the banner, the prompts, a reply's status lines, and a call put to the person.
+/// </summary>
 public enum CliUserText
 {
     [Description("=== Louis Agent CLI ===")]
@@ -41,4 +43,8 @@ public enum CliUserText
     [Description("done")] ToolDone,
 
     [Description("failed")] ToolFailed,
+
+    [Description("  ? Run {Name} {Arguments}? [y] yes, [a] yes for this chat, [n] no: ")]
+    [Holes(typeof(AskToRunHoles))]
+    AskToRun,
 }

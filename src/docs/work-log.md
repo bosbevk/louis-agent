@@ -12,17 +12,17 @@
 
 | Kind | Done | Open in the TODO |
 |---|---|---|
-| Features (`F`) | 188 | 79 |
+| Features (`F`) | 189 | 79 |
 | Fixes (`FX`) | 294 | 5 |
-| Cleanups (`CL`) | 53 | 27 |
+| Cleanups (`CL`) | 54 | 28 |
 
 A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per item.
 
-## Open (111 in the TODO)
+## Open (112 in the TODO)
 
 | Id | What | Phase |
 |---|---|---|
-| F41 | Drafts and approvals: each tool's effect, approval per effect in the chat, typed drafts; three children | Now, F41.1 done; F41.2 being built |
+| F41 | Drafts and approvals: each tool's effect, approval per effect in the chat, typed drafts; three children | Now, F41.1 and F41.2 done; F41.3 after CL81 |
 | FX305 | A chat answers only to who opened it: every chat route checks the caller against its opener | Now, after F41 |
 | F42 | Safety and audit; its audit line the one record of what an agent did | Now, after F41, before F39 |
 | F39 | Orchestration, Part A: delegation, typed results, a decision in code, hand-off, one policy | Now, after F42 |
@@ -132,12 +132,14 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | CL71 | The ACP server on Microsoft's StreamJsonRpc, our read loop and writer gone; after FX4, plan first | Cleanups |
 | CL72 | The CLI's console drawn with Spectre.Console; after FX4, plan first | Cleanups |
 | CL75 | Record the turn film again, with the budgets' layer | Cleanups |
+| CL81 | Every hard-coded limit a host should tune made a setting | Now, after F41.2 |
 | CL76 | Split `FrameworkFeatures` by area before 200 lines | Cleanups |
 
-## Features (188 done)
+## Features (189 done)
 
 | Id | When | What |
 |---|---|---|
+| F41.2 | 2026-11-30 | Approval per effect, in the chat: the host's policy reads each tool's effect and says run, ask or refuse; an asked call ends the turn unrun and the person answers it once, for this chat or no, bound to that exact call, by the web chat's card, the CLI's question or Rider's permission request; a set settled whole, a visitor approving nothing, a skill the agent makes asked at once; ADR 0138 |
 | F41.1 | 2026-11-30 | Each tool declares its effect: MCP's four hints in a `[ToolEffect]` on every tool's method, 104 tools each classified from its code, read once onto the tool's function, published by the MCP server as its annotations, none declared reading as destructive and open-world, held by a rule for every pack and a test in core |
 | F140 | 2026-11-30 | A host names its parts with one builder, closed: its three children built, every host's program one `AddLouisAgent(agent => …)` call, the web host's parts run in their stages by `UseLouisAgent()`, and an agent one package a host adds with one line |
 | F140.3 | 2026-11-30 | An agent is one package a host adds with one line: `AddGuide()`, the showroom's three and `AddFrameworkOrbi()` in packages of their own, packs asked for by type and the host's instances for the ones with settings, a sample agent installed from outside the repository, and the guide *Ship an agent as a package* |
@@ -331,7 +333,7 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 
 | Id | When | What |
 |---|---|---|
-| FX306 | 2026-11-30 | The roadmap's picture counts as shown: the diagrams' test reads the roadmap beside the README |
+| FX306 | 2026-11-30 | The roadmap's picture counts as shown: the picture tests read every doc at the repo's top |
 | FX304 | 2026-11-30 | A click watch that goes while it is still starting waits for its ticket and hands it back |
 | FX303 | 2026-11-30 | A click on a card is still heard after the lit window is left behind: the click watch keeps every widget's watch |
 | FX302 | 2026-11-30 | A click on a card is answered where the visitor is: the pick goes through the guide's line, and its chip is the guide's |
@@ -626,13 +628,14 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | FX2 | 2026-10-10 | The usage probe says which model to pull on an Ollama 404 |
 | FX1 | 2026-10-10 | Keep the tools on the request after the 10-round limit |
 
-## Cleanups (53 done)
+## Cleanups (54 done)
 
 | Id | When | What |
 |---|---|---|
 | CL77 | 2026-11-30 | The architecture tests read the code: Roslyn's syntax tree for C#, XML for project files, one `Dependency` record the rules ask, a fixture for each bypass |
 | CL78 | 2026-11-30 | A comment and a doc say what is, never what made it: ADR 0050 amended, the summaries' and docs' rules, rule 11, put-a-finding and write-the-docs; an ADR keeps its history |
 | CL79 | 2026-11-30 | The engine, one way in and one job each: the builder the only way to make an engine, its parts one record (`AgentEngineParts`), its skills and tool search classes of their own |
+| CL80 | 2026-11-30 | A clean engine factory: its parts one record the host fills, the engines' defaults composed in it whole, `ProfileEngineBuilder` for one engine; ADR 0040's construction rule |
 | CL74 | 2026-11-29 | Every doc and the framework's site true again: the comparison read at its sources, every page held to the code by a test, every doc's names looked up against the repo; long words as raw strings |
 | CL73 | 2026-11-25 | Every licence of the framework's to MIT (ADR 0135 supersedes 0127): LICENSE, the packages' SPDX name, the README, the notices, the guide's voice; earlier versions keep theirs |
 | CL61 | 2026-11-25 | Agent/Turns split, inside FX4 (Louis's pick): the guards in Guards/, the oversized-result summary its own class (Extract Class), their holes named records, the turn ended through TurnEnding.Ends |

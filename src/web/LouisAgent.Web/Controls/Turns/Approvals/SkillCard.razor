@@ -1,0 +1,23 @@
+@* A skill the agent made, waiting for the person's decision: its name, what it does, and the three buttons, then the
+   decision once taken. *@
+@inject ChatText Text
+
+<div class="skill-card border rounded p-2 mt-2">
+    <div class="small">@Asks</div>
+    @if (Skill.Description is { } description)
+    {
+        <div class="small text-body-secondary mb-2">@description</div>
+    }
+    @if (Skill.Decision is null && CanDecide)
+    {
+        <div class="d-flex flex-wrap gap-2">
+            <ActionButton Text="@Text.Approvals.ApproveForEveryChat" OnClick="ApproveAsync"/>
+            <ActionButton Text="@Text.Approvals.KeepForThisChat" OnClick="KeepAsync"/>
+            <ActionButton Text="@Text.Approvals.Reject" OnClick="RejectAsync"/>
+        </div>
+    }
+    else if (Skill.Decision is not null)
+    {
+        <div class="small text-body-secondary">@Decided</div>
+    }
+</div>

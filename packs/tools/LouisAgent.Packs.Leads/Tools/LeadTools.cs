@@ -41,9 +41,10 @@ public sealed class LeadTools(ILeadSender sender, TimeProvider time)
         if (string.IsNullOrWhiteSpace(wants)) return MessageText.Format(LeadsToolMessage.NoWants);
 
         // Who it's for: the identity the turn runs as, and whether that's a demonstration, so a try-out's
-        // booking is marked a demo; outside a turn, no one's and no demo.
+        // booking is marked a demo; outside a turn, or in one under no identity's name, no one's and no demo.
         var who = TurnIdentity.Current;
-        var lead = new Lead(name.Trim(), contact.Trim(), wants.Trim(), time.GetUtcNow(), who?.Name,
+        string? identity = who?.Name is { Length: > 0 } named ? named : null;
+        var lead = new Lead(name.Trim(), contact.Trim(), wants.Trim(), time.GetUtcNow(), identity,
             who?.IsDemonstration == true);
         try
         {

@@ -13,6 +13,7 @@ using LouisAgent.Core.Agent.Toolsets;
 using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Hosting;
+using LouisAgent.Core.Hosting.Engines;
 using LouisAgent.Core.Sessions.Replay;
 using LouisAgent.Core.Delegation;
 using LouisAgent.Core.Prompting.Roles;
@@ -29,11 +30,10 @@ public class AgentSessionsTests
     /// <summary>
     /// The repo's root folder, so the sessions find the real skills.
     /// </summary>
-    private static string RepoRoot { get; } =
-        TestPaths.RepoRoot;
+    private static string RepoRoot { get; } = TestPaths.RepoRoot;
 
     /// <summary>
-    /// What the sessions run with: the test agent and its packs (the web and the calculator, F166.1), the tests' own
+    /// What the sessions run with: the test agent and its packs (the web and the calculator), the tests' own
     /// tools, and a pack whose toolset is known but off on this instance, as a pack that misses its setting is.
     /// </summary>
     private static AgentCatalog TestCatalog() =>
@@ -61,8 +61,19 @@ public class AgentSessionsTests
     {
         var options = TestOptions();
         options.AgentMaxDepth = maxDepth;
-        return new AgentSessions(new AgentEngineFactory(new NoModel(), options,
-            services: new HostServices(WebAccess.Create), sessionLlms: llms, catalog: TestCatalog()));
+        return new AgentSessions(Engines(options, llms));
+    }
+
+    /// <summary>An engine factory on a model that's never called, over these settings and the test catalogue.</summary>
+    private static AgentEngineFactory Engines(AgentOptions options, IReadOnlyList<SessionLlm>? llms = null)
+    {
+        var parts = new AgentEngineFactoryParts(new NoModel(), options)
+        {
+            Services = new HostServices(WebAccess.Create),
+            SessionLlms = llms ?? [],
+            Catalog = TestCatalog()
+        };
+        return new AgentEngineFactory(parts);
     }
 
     /// <summary>A skills folder of the tests' own, so no session reads or writes a demo's.</summary>
@@ -72,18 +83,14 @@ public class AgentSessionsTests
     /// The settings the sessions run with: the repo as the workspace, a peer for the lookup agents (this instance
     /// itself) and a lookup agent on the instance's own model.
     /// </summary>
-    private static AgentOptions TestOptions() =>
-        new()
-        {
-            WorkspaceRoot = RepoRoot,
-            SkillsDirectory = SkillsFolder,
-            RatesUrl = null,
-            AgentPeers = new Dictionary<string, Uri> { [TestAgent.Name] = new("http://testagent:8080/") },
-            LookupLlms = new Dictionary<string, IReadOnlyList<string>>
-            {
-                [TestAgent.OtherLookup] = [LookupAsk.InstanceLlm]
-            }
-        };
+    private static AgentOptions TestOptions() => new()
+    {
+        WorkspaceRoot = RepoRoot,
+        SkillsDirectory = SkillsFolder,
+        RatesUrl = null,
+        AgentPeers = new Dictionary<string, Uri> { [TestAgent.Name] = new("http://testagent:8080/") },
+        LookupLlms = new Dictionary<string, IReadOnlyList<string>> { [TestAgent.OtherLookup] = [LookupAsk.InstanceLlm] }
+    };
 
     /// <summary>
     /// The names of the tools a session's model can call.
@@ -160,7 +167,7 @@ public class AgentSessionsTests
     [Test]
     public async Task AnOptionalToolset_ThisInstanceLacks_IsLeftOut_AndTheSessionSaysWhatItLoaded()
     {
-        // F33 step 4: a parent may hand an optional toolset; here its pack misses its setting, so the session gets
+        // A parent may hand an optional toolset; here its pack misses its setting, so the session gets
         // the web alone.
         var session =
             (await Sessions().CreateAsync(new SessionRequest([TestToolset.Web.Wire(), OffPack + "?"], Depth: 1)));
@@ -176,7 +183,7 @@ public class AgentSessionsTests
     [Test]
     public async Task ASubagent_LoadsTheToolsetsItsRoleNames()
     {
-        // F35.2 and F50.2: a role's header names its toolsets, so they come with the role, beside what the parent
+        // A role's header names its toolsets, so they come with the role, beside what the parent
         // passed.
         var subagent = await Sessions()
             .CreateAsync(new SessionRequest([TestToolset.Files.Wire()], Depth: 1, Role: TestAgent.Researcher));
@@ -207,7 +214,7 @@ public class AgentSessionsTests
     [Test]
     public async Task ASubSession_HasNoRouter_ATopLevelOneHas()
     {
-        // F21: default.md picks toolsets and delegates; a sub-session's toolsets were chosen for it and it can't
+        // default.md picks toolsets and delegates; a sub-session's toolsets were chosen for it and it can't
         // delegate.
         var sessions = Sessions();
 
@@ -236,7 +243,7 @@ public class AgentSessionsTests
     [Test]
     public async Task ARole_OpensOnlyAtItsOwnLevel()
     {
-        // At the top only a voice; below it, the role's own folder (F127.5, Louis: "depth decides" only how deep).
+        // At the top only a voice; below it, the role's own folder: the depth decides only how deep it may go.
         var sessions = Sessions();
 
         Assert.ThrowsAsync<RoleException>(async () =>
@@ -272,7 +279,7 @@ public class AgentSessionsTests
     [Test]
     public async Task ASession_RemembersItsAttachments_ByName_Capped()
     {
-        // F22: a later turn can still hand an earlier attachment to a subagent.
+        // A later turn can still hand an earlier attachment to a subagent.
         var session = (await Sessions().CreateAsync(new SessionRequest([TestToolset.Files.Wire()])));
 
         session.Remember("Verslag.txt", "eerste");
@@ -289,7 +296,7 @@ public class AgentSessionsTests
     [Test]
     public async Task ThePlace_HasTheLocationWhenShared_AndTheTimeZoneAlways()
     {
-        // F22 step 2b, and PR #28's review: a time zone sent without a location is kept (GetToday in the user's time).
+        // A time zone sent without a location is kept (GetToday in the user's time).
         Assert.That(
             new CreateSessionRequest(null, null, null, Location: " Pretoria ", TimeZone: "Africa/Johannesburg").Place(),
             Is.EqualTo(new LouisAgent.Core.Sessions.UserPlace("Pretoria", "Africa/Johannesburg")));
@@ -308,7 +315,7 @@ public class AgentSessionsTests
     [Test]
     public async Task ASessionKeepsTheReplayItWasOpenedWith()
     {
-        // F18 step 4a: resolved once when the session opens (ReplayResolution), then kept for its turns.
+        // Resolved once when the session opens (ReplayResolution), then kept for its turns.
         var replay =
             new SessionReplay(WebReplayMode.Record,
                 "run_1:cook:1/bobotie", false);
@@ -358,14 +365,8 @@ public class AgentSessionsTests
     [Test]
     public void TheRolesBody_HasTheDefaultAndTheRolesPerLevel()
     {
-        // The roles body, served at GET /v1/roles (CL14's word; the /personalities alias went with CL20, ADR 0039).
-        var engines = new AgentEngineFactory(new NoModel(),
-            new AgentOptions
-            {
-                WorkspaceRoot = RepoRoot,
-                SkillsDirectory = SkillsFolder,
-                RatesUrl = null
-            }, services: new HostServices(WebAccess.Create), catalog: TestCatalog());
+        // The roles body, served at GET /v1/roles (ADR 0039).
+        var engines = Engines(TestOptions());
 
         string roles = System.Text.Json.JsonSerializer.Serialize(RolesReply.Of(engines), InfoJson.SnakeCase);
 
@@ -392,7 +393,7 @@ public class AgentSessionsTests
     [Test]
     public async Task RemovingASession_ClosesTheSubSessionsItKept()
     {
-        // F26 step 3 (F26-S3): the chat is deleted, so its subagents are deleted on the peer too.
+        // The chat is deleted, so its subagents are deleted on the peer too.
         var sessions = Sessions();
         var session =
             (await sessions.CreateAsync(new SessionRequest([
@@ -431,7 +432,7 @@ public class AgentSessionsTests
     [Test]
     public async Task ASubSessionWithoutARole_GetsNone_AndAGivenOneIsKept()
     {
-        // CL10: a role is named by the parent, never derived from the toolsets; with none, the default mode's voice
+        // A role is named by the parent, never derived from the toolsets; with none, the default mode's voice
         // only.
         var sessions = Sessions();
 
@@ -453,7 +454,7 @@ public class AgentSessionsTests
     [Test]
     public async Task ASessionNamingAnLlmProfile_KeepsIt_AndOneWithout_HasNone()
     {
-        // F30: a price lookup runs on the local model, the chat that asked for it on the instance's.
+        // A price lookup runs on the local model, the chat that asked for it on the instance's.
         var sessions = Sessions([new SessionLlm("ollama-puls", new NoModel())]);
 
         var local = (await sessions.CreateAsync(new SessionRequest([TestToolset.Web.Wire()], Depth: 1,
@@ -489,7 +490,7 @@ public class AgentSessionsTests
     [Test]
     public async Task ALookupAgent_OpensAtDepthTwo_WithOneToolItsParentHas()
     {
-        // F30 step 4: a subagent hands a lookup agent one task and one of its own tools; the peer checks the tool
+        // A subagent hands a lookup agent one task and one of its own tools; the peer checks the tool
         // against the parent session it finds here (lookup agents run on the subagent's own instance).
         var sessions = Sessions();
         var cook = (await sessions.CreateAsync(new SessionRequest([TestToolset.Web.Wire()], Depth: 1,
@@ -514,10 +515,10 @@ public class AgentSessionsTests
     public async Task ALookupAgent_GetsOnlyAToolItsParentHas_AndOneThatIsEverHandedDown()
     {
         // Capability delegation: a lookup agent can never do more than the subagent that sent it. The parent's toolbox
-        // is the only list (Louis: "the specialist must give him its tools"); delegation and self-extension never go
+        // is the only list, the subagent giving the lookup agent its tools; delegation and self-extension never go
         // down.
         var sessions = Sessions();
-        // The reader, which declares no toolsets of its own: the cook's header brings the web (F127.3.1).
+        // The reader, which declares no toolsets of its own: the cook's header brings the web.
         var withFiles =
             (await sessions.CreateAsync(
                 new SessionRequest([TestToolset.Files.Wire()], Depth: 1, Role: TestAgent.Reader)));
@@ -596,8 +597,8 @@ public class AgentSessionsTests
     [Test]
     public async Task ALookupAgentSession_DerivesItsToolsetFromItsTool()
     {
-        // F30 step 5: AskAgent sends a lookup agent no toolsets, only the tool; the peer finds the toolset that builds
-        // it. F127.5: the lookup agents toolset is gone, since AskAgent asks lookup agents too.
+        // AskAgent sends a lookup agent no toolsets, only the tool; the peer finds the toolset that builds it. There is
+        // no lookup agents toolset, since AskAgent asks lookup agents too.
         var sessions = Sessions();
         var cook = (await sessions.CreateAsync(new SessionRequest([TestToolset.Web.Wire()], Depth: 1,
             Role: TestAgent.Researcher)));

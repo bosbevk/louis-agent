@@ -246,7 +246,9 @@ asks for.
 
 `AgentEngineFactory` (`Hosting/`) builds one engine per profile, cached by its sorted toolset list, its role and its
 level. Past 16 engines, the one used longest ago is dropped. Each engine has only its own tools, and only their
-guides go in its system prompt. The factory logs each profile's tool count and an estimate of its fixed prefix. The
+guides go in its system prompt. The factory checks a request and keeps the engines; `ProfileEngineBuilder` makes
+one from the instance's defaults, which `AgentHost` assembles once, and logs its tool count and an estimate of its
+fixed prefix. The
 CLI, the ACP server and the MCP server use every toolset the instance can load; the API's sessions choose theirs.
 
 *Decided in:* F21, CL8.

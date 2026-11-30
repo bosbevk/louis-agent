@@ -10,7 +10,7 @@ using LouisAgent.Core.Prompting.Messages.Holes.Door;
 namespace LouisAgent.Core.Prompting.Headers.Agent.Door;
 
 /// <summary>
-/// The one door to every skill a chat may use (F97.1): with a name alone it reads the skill, what it does, how to use
+/// The one door to every skill a chat may use: with a name alone it reads the skill, what it does, how to use
 /// it, its parameters and the call it was proved with; with arguments it checks them, then runs the skill. A call that
 /// doesn't fit says each problem and gives the parameters, and a name the chat can't use lists the ones it can.
 /// </summary>
@@ -23,6 +23,12 @@ namespace LouisAgent.Core.Prompting.Headers.Agent.Door;
 /// <seealso href="https://agentskills.io/specification">Agent Skills: the specification</seealso>
 public sealed class SkillDoor(SkillLibrary library, SkillRunner runner)
 {
+    /// <summary>
+    /// This chat's draft still waits for the person's decision: the chat is waiting on it, and it is still a draft,
+    /// not approved or dropped since from another chat.
+    /// </summary>
+    public bool Awaits(string name, IReadOnlySet<string> awaiting) => awaiting.Contains(name) && library.IsDraft(name);
+
     /// <summary>The skill read, when no arguments are given, or run with them.</summary>
     /// <param name="name">The skill's name.</param>
     /// <param name="arguments">The call's arguments; none to read the skill instead.</param>

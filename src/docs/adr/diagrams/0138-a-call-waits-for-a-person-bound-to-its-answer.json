@@ -1,0 +1,26 @@
+{
+  "kind": "cards",
+  "title": "0138 at a glance: a call waits for a person, bound to its answer",
+  "cards": {
+    "rows": [
+      { "cards": [
+        { "id": "policy", "icon": "code", "title": "The host's policy", "code": "IApprovalPolicy.Decide",
+          "look": "highlight",
+          "text": "Run, ask or refuse, for each tool by its effect and the turn's identity. Core enforces the result." }
+      ] },
+      { "cards": [
+        { "id": "binding", "icon": "checks", "title": "Bound to its call",
+          "text": "An answer reaches only its request's call. Recording runs nothing; the set goes on whole." },
+        { "id": "visitor", "icon": "shield", "title": "Owners only",
+          "text": "A visitor approves nothing: in their turn core turns an ask into a refusal, whatever the policy." },
+        { "id": "hosts", "icon": "terminal", "title": "Every host the same",
+          "text": "Buttons, typed commands, the CLI and Rider answer through the same engine operations." }
+      ] }
+    ],
+    "links": [
+      { "from": "policy", "to": "binding" },
+      { "from": "policy", "to": "visitor" },
+      { "from": "policy", "to": "hosts" }
+    ]
+  }
+}

@@ -1919,7 +1919,7 @@
     },
     {
       "Name": "UseSkill",
-      "Description": "Uses one of your skills. Give its name alone to read it: what it does, how to use it, its parameters\nand the call it was proved with. Give its name and arguments, a JSON object of its parameters, to run\nit and get its answer. A skill you made in this chat is yours to use now, before it is approved. A name\nyou can't use gets the list of every skill you can.\nThe approved skills:\nNo skills are approved yet.",
+      "Description": "Uses one of your skills. Give its name alone to read it: what it does, how to use it, its parameters\nand the call it was proved with. Give its name and arguments, a JSON object of its parameters, to run\nit and get its answer. A skill you made in this chat waits for the person to say whether it may be\nused; once they keep it for this chat or approve it, it is yours to use. A name you can't use gets the\nlist of every skill you can.\nThe approved skills:\nNo skills are approved yet.",
       "Schema": {
         "type": "object",
         "properties": {

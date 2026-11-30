@@ -99,7 +99,11 @@ public sealed class AskAgentTools(
         PeerSession.For(http ?? PeerHttp.Shared, apiKey, usageSink, time ?? TimeProvider.System,
             PeerHttp.KeysByPeer(peers, peerKeys ?? new Dictionary<string, string>()));
 
-    /// <summary>Asks the agent at an address and gives back its answer.</summary>
+    /// <summary>
+    /// Asks the agent at an address and gives back its answer. Asking changes nothing itself, so it isn't destructive:
+    /// the asked agent runs in a session of its own, under its own host's policy, and a visitor's ask stays a
+    /// visitor's there, so it can't win the asked agent anything the visitor couldn't approve.
+    /// </summary>
     [Description(
         "Asks another agent by its address and waits for its answer: an agent in its own voice (\"acme\") or one " +
         "of its subagents (\"acme.cook\"), on another server after its name (\"partner:acme\"), only one the agents " +
@@ -107,7 +111,7 @@ public sealed class AskAgentTools(
         "name, never this conversation; asked again in this chat, it carries on the conversation you have with it. " +
         "At most 3 asks per turn, 5 minutes each. A lookup agent's address (\"acme.lookup\") also takes one of your " +
         "own tools, and answers once: at most 16 a user turn, 2 minutes each.")]
-    [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
+    [ToolEffect(Destructive = false, Idempotent = false, OpenWorld = true)]
     public async Task<string> AskAgent(
         [Description("Who answers: the agent's address, as the agents guide lists it.")]
         string address,

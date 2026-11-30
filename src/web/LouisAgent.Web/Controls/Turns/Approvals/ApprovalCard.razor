@@ -1,0 +1,23 @@
+@* A call the agent wants to make, waiting for the person's answer: the tool, what it would be called with, and the
+   three buttons, then the answer once given. *@
+@inject ChatText Text
+
+<div class="approval-card border rounded p-2 mt-2">
+    <div class="small">@Asks</div>
+    @if (Request.Input is { } input)
+    {
+        <pre class="small mb-2">@input</pre>
+    }
+    @if (Request.State == ApprovalState.Waiting && CanAnswer)
+    {
+        <div class="d-flex flex-wrap gap-2">
+            <ActionButton Text="@Text.Approvals.Approve" OnClick="ApproveAsync"/>
+            <ActionButton Text="@Text.Approvals.ApproveForThisChat" OnClick="ApproveForThisChatAsync"/>
+            <ActionButton Text="@Text.Approvals.Reject" OnClick="RejectAsync"/>
+        </div>
+    }
+    else if (Request.State != ApprovalState.Waiting)
+    {
+        <div class="small text-body-secondary">@Answered</div>
+    }
+</div>

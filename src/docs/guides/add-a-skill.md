@@ -47,20 +47,23 @@ whose arguments don't fit the parameters is refused before anything runs.
 
 ## How the agent makes one
 
-![The agent makes a draft its own chat can use; you approve it for every chat or reject it](diagrams/add-a-skill-flow.svg)
+![The agent makes a draft that waits for your answer; you approve it for every chat, keep it for its own chat, or reject it](diagrams/add-a-skill-flow.svg)
 
 In a chat with the `skills` toolset, the agent reads the standard with `UseSkill("write-a-skill")` and calls
 `CreateSkill` with the skill's name, its `SKILL.md`, its parameters, its script and one example call. `CreateSkill`
 runs the example, and keeps the skill only if it runs cleanly; otherwise nothing is kept and the answer says what to
-fix. A kept skill is a draft, in `drafts/{name}/`, which git ignores. The chat that made it can use it at once with
-`UseSkill`, and no other chat can.
+fix. A kept skill is a draft, in `drafts/{name}/`, which git ignores. It waits for your answer, and no chat can use
+it until you give one: `UseSkill` tells the agent it waits. You can approve it for every chat, keep it for the chat
+that made it and no other, or reject it.
 
 ## Approve or reject it
 
 1. Type `/skills` in the chat to see the drafts waiting, each with the call it was proved with, and the skills
    already approved.
 2. Type `/approve {name}` to move the draft up a level, so every chat has it, or `/reject {name}` to delete it. The
-   model can't do either: a person widens what the agent made.
+   model can't do either: a person widens what the agent made. A host can also offer the same choice as buttons,
+   with a third, keeping it for the chat that made it; the buttons and the typed commands are one decision, so a
+   second one, typed or pressed, is refused the same way.
 3. Carry on. The chat you typed it in is told on its next message, and every chat after lists the skill in
    `UseSkill`'s description.
 

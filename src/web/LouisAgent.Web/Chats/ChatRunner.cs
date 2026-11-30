@@ -1,8 +1,11 @@
-using System.Net;
 using LouisAgent.Api.Contracts.Budgets.Replies;
 using LouisAgent.Web.Api;
+using LouisAgent.Web.Api.Approvals;
 using LouisAgent.Web.Api.Budgets;
+using LouisAgent.Web.Chats.Approvals;
+using LouisAgent.Web.Chats.Approvals.Skills;
 using LouisAgent.Web.Chats.Asks;
+using LouisAgent.Web.Chats.Playing;
 using LouisAgent.Web.Chats.Words;
 using LouisAgent.Web.Storage;
 using LouisAgent.Web.Text;
@@ -11,11 +14,10 @@ using Microsoft.AspNetCore.Components.Forms;
 namespace LouisAgent.Web.Chats;
 
 /// <summary>
-/// A turn's life, the same for every chat page (W2): the draft and its attachments, the session opened on the first
-/// message, the stream folded into the turn with a redraw raised no more than every 50 ms, stop, the chat saved at
-/// the end, and the errors in the app's words. The page keeps the layout: it hands the runner how to open a session
-/// (which toolsets, which role, where the user is), navigates when <see cref="SessionOpened"/> fires, and redraws on
-/// <see cref="Changed"/>.
+/// A chat's life, the same for every chat page: the draft and its attachments, the session opened on the first
+/// message, each turn started and handed to <see cref="TurnPlayer"/> to play, stop, and the errors in the app's words.
+/// The page keeps the layout: it hands the runner how to open a session (which toolsets, which role, where the user
+/// is), navigates when <see cref="SessionOpened"/> fires, and redraws on <see cref="Changed"/>.
 /// </summary>
 public sealed class ChatRunner(
     AgentApi api,
@@ -24,40 +26,68 @@ public sealed class ChatRunner(
     Func<Task<string>> openSession,
     TimeProvider? clock = null)
 {
+    /// <summary>The largest file a person may attach, read as text.</summary>
     public const long MaxAttachmentBytes = 1_000_000;
-    private static readonly TimeSpan RedrawEvery = TimeSpan.FromMilliseconds(50);
 
+    /// <summary>
+    /// The clock the turns' redraws and the asks' watch run on; the system's unless a test gives its own.
+    /// </summary>
     private readonly TimeProvider _clock = clock ?? TimeProvider.System;
+
+    /// <summary>The site's budgets as the API answers them.</summary>
     private readonly BudgetApi _budgets = new(api);
+
+    /// <summary>How a failure and a chat's title are said in the app's words.</summary>
     private readonly ChatWords _words = new(text);
+
+    /// <summary>The chat's asks to go on past its budget, made when first needed.</summary>
     private ChatAsks? _asks;
 
-    /// <summary>The chat's asks to go on past its budget (F7.3), each answer redrawing the page.</summary>
+    /// <summary>What plays each turn's events, made when first needed.</summary>
+    private TurnPlayer? _player;
+
+    /// <summary>The chat's answers to its requests for approval, made when first needed.</summary>
+    private ChatApprovals? _approvals;
+
+    /// <summary>The chat's answers to its requests for approval, through the API's two routes.</summary>
+    private ChatApprovals Approvals => _approvals ??= new ChatApprovals(new ApprovalApi(api), _words, _clock);
+
+    /// <summary>The chat's asks to go on past its budget, each answer redrawing the page.</summary>
     private ChatAsks Asks => _asks ??= new ChatAsks(_budgets, _clock, () => Changed?.Invoke());
+
+    /// <summary>What plays each turn's events, telling this runner's listeners as it goes.</summary>
+    private TurnPlayer Player => _player ??= new TurnPlayer(store, text, _words, _clock, () => Changed?.Invoke(),
+        call => ToolCalled?.Invoke(call), () => TurnEnded?.Invoke());
 
     /// <summary>
     /// The chat the page shows; the page sets it from its route, the runner sets it when a session opens.
     /// </summary>
     public Chat? Chat { get; set; }
 
+    /// <summary>What the person is writing, sent with the next message.</summary>
     public string Draft { get; set; } = "";
+
+    /// <summary>The files attached to the next message.</summary>
     public List<Attachment> Attachments { get; } = [];
 
-    /// <summary>The page the visitor is reading, sent with the next message and then forgotten (F115).</summary>
+    /// <summary>The page the visitor is reading, sent with the next message and then forgotten.</summary>
     public Page? Page { get; set; }
 
     /// <summary>
-    /// The pages of the agents' windows on the visitor's screen, sent with every message (FX134), so an ask to one of
-    /// those agents sends it its page.
+    /// The pages of the agents' windows on the visitor's screen, sent with every message, so an ask to one of those
+    /// agents sends it its page.
     /// </summary>
     public IReadOnlyList<WindowPage>? Windows { get; set; }
 
-    public bool Streaming { get; private set; }
+    /// <summary>A turn is playing now.</summary>
+    public bool Streaming => _player?.Playing == true;
+
+    /// <summary>What went wrong outside a turn, in the app's words; none when nothing did.</summary>
     public string? Notice { get; set; }
 
     /// <summary>
     /// Raised when the page should redraw: the turn started, text arrived (throttled), the turn ended, files were
-    /// attached, or a send or stop failed with a notice (FX29).
+    /// attached, or a send or stop failed with a notice.
     /// </summary>
     public event Action? Changed;
 
@@ -68,10 +98,11 @@ public sealed class ChatRunner(
     public event Action? TurnEnded;
 
     /// <summary>
-    /// A tool call arrived in the turn (F117), once per call, so a page can act on it while the turn still streams.
+    /// A tool call arrived in the turn, once per call, so a page can act on it while the turn still streams.
     /// </summary>
     public event Action<Block>? ToolCalled;
 
+    /// <summary>A message can go: no turn plays, the chat hasn't ended, and there are words or a file.</summary>
     public bool CanSend => !Streaming && Chat?.Ended != true && (Draft.Trim().Length > 0 || Attachments.Count > 0);
 
     /// <summary>
@@ -91,7 +122,7 @@ public sealed class ChatRunner(
 
         Chat = newest;
         Changed?.Invoke();
-        // A talk that stopped at a budget that asks checks its ask again, since its state isn't saved (FX272).
+        // A talk that stopped at a budget that asks checks its ask again, since its state isn't saved.
         if (newest.Turns is [.., { AsksToGoOn: true } last]) Asks.Watch(newest.SessionId, last);
     }
 
@@ -114,7 +145,7 @@ public sealed class ChatRunner(
     /// the turn is added and streamed, and the chat saved when the stream ends, however it ends.
     /// </summary>
     /// <param name="carryOn">
-    /// Whether the turn carries the answer on past an ask budget (F7.3), with no words of the person's own.
+    /// Whether the turn carries the answer on past an ask budget, with no words of the person's own.
     /// </param>
     public async Task StartTurnAsync(string message, List<Attachment> attachments, Page? page = null,
         string? title = null, bool carryOn = false)
@@ -136,7 +167,7 @@ public sealed class ChatRunner(
             }
             catch (Exception ex)
             {
-                // The draft goes back and the page is told to redraw, or the notice never shows (FX29).
+                // The draft goes back and the page is told to redraw, or the notice never shows.
                 Draft = message;
                 Attachments.AddRange(attachments);
                 Page ??= page;
@@ -153,56 +184,19 @@ public sealed class ChatRunner(
             AttachmentNames = attachments.Select(a => a.Name).ToList()
         };
         chat.Turns.Add(turn);
-        chat.UpdatedAt = DateTimeOffset.Now;
-        Streaming = true;
-        Changed?.Invoke();
+        chat.UpdatedAt = _clock.GetUtcNow();
 
-        // Text arrives a few words at a time; redrawing every 50 ms is smooth, and not on every token.
-        var redraw = new RedrawThrottle(_clock, RedrawEvery, () => Changed?.Invoke());
-        var started = _clock.GetUtcNow();
-        try
-        {
-            // A turn the server paced is marked so, for its caption to leave the page's own pacer off (F156).
-            await foreach (var streamEvent in api.StreamMessageAsync(chat.SessionId, message, attachments, page,
-                               Windows, onServerPaced: () => turn.ServerPaced = true, carryOn: carryOn))
-            {
-                // A tool call is one new block the moment it starts; its result later changes that block, adding none.
-                int blocks = turn.Blocks.Count;
-                TurnStream.Apply(turn, streamEvent);
-                if (turn.Blocks.Count > blocks && turn.Blocks[^1] is { Kind: BlockKind.Tool } call)
-                    ToolCalled?.Invoke(call);
-                redraw.Request();
-            }
+        // A turn the server paced is marked so, for its caption to leave the page's own pacer off.
+        var events = api.StreamMessageAsync(chat.SessionId, message, attachments, page, Windows,
+            onServerPaced: () => turn.ServerPaced = true, carryOn: carryOn);
+        await Player.PlayAsync(chat, turn, events);
 
-            // Every turn the API ends, a cancelled one too, says why it stopped; a stream that closed without it was
-            // cut short, and says so with how long it ran, instead of passing for a whole answer (FX252).
-            if (turn.StopReason is null && turn.Error is null)
-                turn.Error = string.Format(text.AnswerCutShort, (int)(_clock.GetUtcNow() - started).TotalSeconds);
-        }
-        catch (AgentApiException ex) when (ex.Status == HttpStatusCode.NotFound)
-        {
-            chat.Ended = true;
-            turn.Error = text.SessionGone;
-        }
-        catch (Exception ex)
-        {
-            turn.Error = _words.Describe(ex);
-        }
-        finally
-        {
-            redraw.Stop();
-            Streaming = false;
-            TurnEnded?.Invoke();
-            await store.SaveAsync();
-            Changed?.Invoke();
-        }
-
-        // A stop at a budget that asks to go on: the chat checks where its ask stands (F7.3).
+        // A stop at a budget that asks to go on: the chat checks where its ask stands.
         if (turn.AsksToGoOn) Asks.Watch(chat.SessionId, turn);
     }
 
     /// <summary>
-    /// Carries the answer on past an ask budget (F7.3), in two calls as Louis picked: the chat asks to go on, which
+    /// Carries the answer on past an ask budget, in two calls: the chat asks to go on, which
     /// the owner's own chat is granted and a visitor's is allowed once approved, then sends a message that asks the
     /// model to carry on, with no words of the person's own. Refused, the notice says it can't go on yet.
     /// </summary>
@@ -219,6 +213,53 @@ public sealed class ChatRunner(
         Changed?.Invoke();
     }
 
+    /// <summary>
+    /// The person's answer to one request: sent, and, once every request of the turn has its answer, the turn they
+    /// send played as a message's turn is.
+    /// </summary>
+    public async Task AnswerApprovalAsync(ApprovalAnswer answer)
+    {
+        if (Chat is not { } chat || Streaming) return;
+        // A request already answered, or written over by a later message, has nothing left to send.
+        if (answer.Request.State != ApprovalState.Waiting) return;
+        var sent = await Approvals.AnswerAsync(chat.SessionId, answer);
+        Notice = sent.Refusal;
+        // A refused answer may be a stale card: it shows what the API holds instead.
+        if (sent.Refusal is not null) await ShowApprovalsAsTheApiHoldsThemAsync();
+        Changed?.Invoke();
+        if (!sent.GoesOn) return;
+
+        var turn = new Turn();
+        chat.Turns.Add(turn);
+        chat.UpdatedAt = _clock.GetUtcNow();
+        await Player.PlayAsync(chat, turn, Approvals.GoOn(chat.SessionId, () => turn.ServerPaced = true));
+        // A turn that couldn't go on leaves the set as the API holds it, perhaps waiting again.
+        if (turn.Error is not null) await ShowApprovalsAsTheApiHoldsThemAsync();
+    }
+
+    /// <summary>
+    /// Shows the open chat's cards as the API holds their requests, as a chat opens and after a turn that couldn't go
+    /// on: the browser shows the engine's decisions, never its own. A busy API is asked again for a while; opening
+    /// another chat, or none, stops that.
+    /// </summary>
+    public async Task ShowApprovalsAsTheApiHoldsThemAsync()
+    {
+        await Approvals.ShowAsTheApiHoldsAsync(Chat);
+        Changed?.Invoke();
+    }
+
+    /// <summary>
+    /// The person's decision about a skill the agent made: sent, shown on the skill, and no turn played; a refused one
+    /// says why.
+    /// </summary>
+
+    public async Task DecideSkillAsync(SkillAnswer answer)
+    {
+        if (Chat is not { } chat || Streaming) return;
+        Notice = (await Approvals.DecideAsync(chat.SessionId, answer)).Refusal;
+        Changed?.Invoke();
+    }
+
     /// <summary>Asks the API to cancel the turn; if it refuses, the notice says why.</summary>
     public async Task StopAsync()
     {
@@ -229,7 +270,7 @@ public sealed class ChatRunner(
         }
         catch (Exception ex)
         {
-            // The stop button can sit in a child component; the page is told to redraw so the notice shows (FX29).
+            // The stop button can sit in a child component; the page is told to redraw so the notice shows.
             Notice = _words.Describe(ex);
             Changed?.Invoke();
         }
@@ -237,7 +278,7 @@ public sealed class ChatRunner(
 
     /// <summary>
     /// Attaches the chosen text files, each capped at 1 MB; a larger one is refused with a notice, and the page is
-    /// told to redraw so the notice shows (FX29).
+    /// told to redraw so the notice shows.
     /// </summary>
     public async Task AddFilesAsync(InputFileChangeEventArgs e)
     {
@@ -257,7 +298,7 @@ public sealed class ChatRunner(
     }
 
     /// <summary>
-    /// Marks an answer closed and saves the chat (FX161), so the answer stays closed after a reload, in another tab
+    /// Marks an answer closed and saves the chat, so the answer stays closed after a reload, in another tab
     /// and in the whole chat alike.
     /// </summary>
     public async Task PutAwayAsync(Turn turn)
@@ -266,7 +307,7 @@ public sealed class ChatRunner(
         await store.SaveAsync();
     }
 
-    /// <summary>The visitor's day, by this chat's session (F7.1); none without a session or budgets.</summary>
+    /// <summary>The visitor's day, by this chat's session; none without a session or budgets.</summary>
     public Task<VisitorBudgetReply?> ReadVisitorDayAsync() =>
         Chat?.SessionId is { Length: > 0 } session
             ? _budgets.GetVisitorDayAsync(session)

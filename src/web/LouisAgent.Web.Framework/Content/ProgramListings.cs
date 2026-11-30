@@ -22,13 +22,13 @@ public static class ProgramListings
          using LouisAgent.Core.Web;
          using Microsoft.Extensions.Hosting;
 
-         // Usage: LouisAgent.CodingCli [prompt]. It loads what this demo's catalogue names.
+         // Usage: LouisAgent.CodingCli [prompt]. It loads what this demo's catalogue names, and a push waits for a person.
          {RunTheCodingAgent}
          """;
 
     /// <summary>
     /// The lines that start the coding agent in the terminal, from its own <c>Program.cs</c>: the host's parts and its
-    /// catalogue named once on the builder (F140.1), then the host it made run as a chat.
+    /// catalogue named once on the builder, then the host it made run as a chat.
     /// </summary>
     public const string RunTheCodingAgent =
         """
@@ -37,6 +37,7 @@ public static class ProgramListings
         builder.AddLouisAgent(agent => agent
             .Anthropic().Ollama().OpenAi()
             .Web().Telemetry().Console()
+            .Approvals(AskBeforePush.Instance)
             .AddCatalog(CodingCatalog.Create()));
         await builder.Build().RunCliAsync(args);
         """;

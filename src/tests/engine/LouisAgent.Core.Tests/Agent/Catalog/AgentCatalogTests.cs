@@ -6,6 +6,7 @@ using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Hosting;
+using LouisAgent.Core.Hosting.Engines;
 using LouisAgent.Core.Prompting;
 using LouisAgent.Core.Prompting.Roles;
 
@@ -19,13 +20,17 @@ namespace LouisAgent.Core.Tests.Agent.Catalog;
 public class AgentCatalogTests
 {
     /// <summary>A toolset context from a real engine factory, for resolving toolsets.</summary>
-    private static ToolsetContext Context() => new AgentEngineFactory(new FakeChatClient(),
-        new AgentOptions
+    private static ToolsetContext Context()
+    {
+        var options = new AgentOptions
         {
             WorkspaceRoot = TestPaths.RepoRoot,
             SkillsDirectory = TestPaths.Skills,
             RatesUrl = null
-        }).Context;
+        };
+        var parts = new AgentEngineFactoryParts(new FakeChatClient(), options);
+        return new AgentEngineFactory(parts).Context;
+    }
 
     /// <summary>A catalogue of the identities and packs given, none if left out.</summary>
     private static AgentCatalog Catalog(IReadOnlyList<IAgentIdentity>? identities = null,
@@ -106,7 +111,7 @@ public class AgentCatalogTests
 
     /// <summary>
     /// The packs' imports are gathered in the packs' order and found by name, case ignored; a pack that takes none adds
-    /// none (F55).
+    /// none.
     /// </summary>
     [Test]
     public void ThePacksImports_AreGathered_AndFoundByName()
@@ -215,7 +220,7 @@ public class AgentCatalogTests
     }
 
     /// <summary>
-    /// One provider several identities share, as the showroom's three businesses do (CL68.1), is read once: each
+    /// One provider several identities share, as the showroom's three businesses do, is read once: each
     /// voice appears once, and the catalogue holds the provider once.
     /// </summary>
     [Test]
@@ -375,7 +380,7 @@ public class AgentCatalogTests
     }
 
     /// <summary>
-    /// A session names an identity by its name, case ignored; one the catalogue lacks is nobody (F109.3).
+    /// A session names an identity by its name, case ignored; one the catalogue lacks is nobody.
     /// </summary>
     [Test]
     public void AnIdentity_IsFoundByName_CaseIgnored()

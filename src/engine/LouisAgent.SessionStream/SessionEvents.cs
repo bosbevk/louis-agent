@@ -40,8 +40,8 @@ public sealed record SubSessionStreamed(JsonElement Data, string ToolUseId, Sess
     : SessionEvent("sub_session", Data);
 
 /// <summary>
-/// A failed turn's error: the message, and what kind of failure it was (FX26); no kind when the event names none this
-/// reader knows.
+/// A failed turn's error: the message, and what kind of failure it was; no kind when the event names none this reader
+/// knows.
 /// </summary>
 public sealed record ErrorReported(JsonElement Data) : SessionEvent("error", Data)
 {
@@ -63,8 +63,8 @@ public sealed record ErrorReported(JsonElement Data) : SessionEvent("error", Dat
 }
 
 /// <summary>
-/// One of the site's budgets passed a warning on the way to its limit (F7.2): the words the chat shows, while the
-/// answer goes on.
+/// One of the site's budgets passed a warning on the way to its limit: the words the chat shows, while the answer goes
+/// on.
 /// </summary>
 public sealed record BudgetWarned(JsonElement Data) : SessionEvent("budget_warning", Data)
 {
@@ -72,6 +72,60 @@ public sealed record BudgetWarned(JsonElement Data) : SessionEvent("budget_warni
     public string? Message =>
         Data.TryGetProperty("message", out var message) && message.ValueKind == JsonValueKind.String
             ? message.GetString()
+            : null;
+}
+
+/// <summary>
+/// The requests a person's new message wrote over: their set wasn't whole, so the engine rejected every request of it,
+/// an answered one too, and nothing from it ran. It comes before anything else of the turn.
+/// </summary>
+public sealed record ApprovalsWrittenOver(JsonElement Data) : SessionEvent("approvals_written_over", Data)
+{
+    /// <summary>Each written-over request's id, in the order asked; none when the event carries none.</summary>
+    public IReadOnlyList<string> RequestIds =>
+        Data.TryGetProperty("request_ids", out var ids) && ids.ValueKind == JsonValueKind.Array
+            ? [.. ids.EnumerateArray().Where(id => id.ValueKind == JsonValueKind.String).Select(id => id.GetString()!)]
+            : [];
+}
+
+/// <summary>
+/// The agent wants to make a call the host asks about first: the request's id the person answers by, the call's id,
+/// the tool's name and what it would be called with. The call waits, unrun, until the person answers.
+/// </summary>
+public sealed record ApprovalRequested(JsonElement Data) : SessionEvent("approval_request", Data)
+{
+    /// <summary>The id the person's answer names; none when the event carries none.</summary>
+    public string? RequestId => Text("request_id");
+
+    /// <summary>The id of the call that waits.</summary>
+    public string? ToolUseId => Text("tool_use_id");
+
+    /// <summary>The tool the call is to.</summary>
+    public string? Name => Text("name");
+
+    /// <summary>What the tool would be called with; undefined when the event carries none.</summary>
+    public JsonElement Input => Data.TryGetProperty("input", out var input) ? input : default;
+
+    /// <summary>The event's text under this name; none when it carries no text there.</summary>
+    private string? Text(string name) =>
+        Data.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
+}
+
+/// <summary>
+/// The agent made a skill in this turn, and it waits for the person's decision: its name and what it does, for the
+/// card that asks.
+/// </summary>
+public sealed record SkillDrafted(JsonElement Data) : SessionEvent("skill_drafted", Data)
+{
+    /// <summary>The skill's name, which the decision names; none when the event carries none.</summary>
+    public string? Name => Data.TryGetProperty("name", out var name) && name.ValueKind == JsonValueKind.String
+        ? name.GetString()
+        : null;
+
+    /// <summary>What the skill does, as its maker wrote it; none when the event carries none.</summary>
+    public string? Description =>
+        Data.TryGetProperty("description", out var description) && description.ValueKind == JsonValueKind.String
+            ? description.GetString()
             : null;
 }
 

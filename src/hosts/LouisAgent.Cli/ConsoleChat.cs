@@ -12,13 +12,13 @@ namespace LouisAgent.Cli;
 
 /// <summary>
 /// The CLI's chat on the console: the interactive loop and single-prompt mode. It maps the engine's stream to the
-/// terminal (the answer on stdout, thinking and tool status in grey, the usage line on stderr); the engine holds no
-/// console code (src/docs/CLAUDE.md, Project layout, rule 4: hosts stay thin).
+/// terminal (the answer on stdout, thinking and tool status in grey, the usage line on stderr), and puts a call the
+/// host's policy asks about to the person; the engine holds no console code, as hosts stay thin.
 /// </summary>
 /// <remarks>
 /// It reads and writes through a <see cref="TextReader"/> and a <see cref="TextWriter"/>, the console's unless a test
-/// hands its own, as <c>AcpServer</c> does, so a test can hold what it does with the host's stop (Louis's pick C3 of
-/// #605's review).
+/// hands its own, as <c>AcpServer</c> does, so a test can hold what it does with the host's stop and with a call put to
+/// the person.
 /// </remarks>
 /// <param name="engine">The agent it chats with.</param>
 /// <param name="input">Where the user's lines come from: the console's, unless a test hands its own.</param>
@@ -34,12 +34,18 @@ internal sealed class ConsoleChat(AgentEngine engine, TextReader? input = null, 
     /// <summary>How long a tool's status line may be before it is cut, so one call can't fill the screen.</summary>
     private const int MaxStatusChars = 160;
 
+    /// <summary>Where the person's lines come from.</summary>
     private readonly TextReader _input = input ?? Console.In;
+
+    /// <summary>Where the reply goes.</summary>
     private readonly TextWriter _output = output ?? Console.Out;
+
+    /// <summary>Puts a call waiting on the person to them, on the same lines as the chat.</summary>
+    private ConsoleAsk Asker => field ??= new ConsoleAsk(_input, _output);
 
     /// <summary>
     /// Run the interactive chat loop, until the user ends it or <paramref name="stopping"/> is cancelled, which the
-    /// loop notices before each prompt and a reply in progress at once (FX278). A read already waiting at the prompt
+    /// loop notices before each prompt and a reply in progress at once. A read already waiting at the prompt
     /// can't be interrupted, so the host's grace period covers it.
     /// </summary>
     public async Task RunAsync(CancellationToken stopping = default)
@@ -117,7 +123,7 @@ internal sealed class ConsoleChat(AgentEngine engine, TextReader? input = null, 
 
     /// <summary>
     /// Run a single prompt and exit (non-interactive mode). The host stopping cancels it, and that is a normal end, so
-    /// the host still stops and is disposed (FX278); any other failure exits with an error.
+    /// the host still stops and is disposed; any other failure exits with an error.
     /// </summary>
     public async Task RunSinglePromptAsync(string userInput, CancellationToken stopping = default)
     {
@@ -156,18 +162,52 @@ internal sealed class ConsoleChat(AgentEngine engine, TextReader? input = null, 
         Console.ForegroundColor = previous;
     }
 
-    /// <summary>Writes the reply as it streams (thinking in grey), with a one-line status for each tool call.</summary>
+    /// <summary>
+    /// Writes the reply as it streams. A reply that ends waiting on calls puts each to the person, and once every one
+    /// has its answer, writes the reply they send the same way.
+    /// </summary>
     private async Task StreamToConsoleAsync(Conversation conversation, string userInput,
         CancellationToken cancellationToken = default)
     {
+        var turn = engine.StreamPromptAsync(conversation, userInput, cancellationToken);
+        while (true)
+        {
+            var asked = await WriteTurnAsync(turn);
+            if (asked.Count == 0) return;
+
+            AnswerEach(conversation, asked);
+            cancellationToken.ThrowIfCancellationRequested();
+            if (!conversation.ApprovalsAnswered) return;
+            turn = engine.StreamAnswersAsync(conversation, cancellationToken);
+        }
+    }
+
+    /// <summary>Puts each waiting call to the person, and keeps the answer, which runs nothing yet.</summary>
+    private void AnswerEach(Conversation conversation, List<ToolApprovalRequestContent> asked)
+    {
+        foreach (var request in asked)
+            engine.AnswerApproval(conversation, request.RequestId, Asker.Ask(request));
+    }
+
+    /// <summary>
+    /// Writes one turn as it streams (thinking in grey), with a one-line status for each tool call, and gives back
+    /// the calls it ended waiting on.
+    /// </summary>
+    private async Task<List<ToolApprovalRequestContent>> WriteTurnAsync(IAsyncEnumerable<ChatResponseUpdate> turn)
+    {
+        var asked = new List<ToolApprovalRequestContent>();
         bool midLine = false, inThinking = false;
         // Every piece of every update, in the order they came, as one stream.
-        var contents = engine.StreamPromptAsync(conversation, userInput, cancellationToken)
-            .SelectMany(update => update.Contents);
-        await foreach (var content in contents)
+        await foreach (var content in turn.SelectMany(update => update.Contents))
         {
             switch (content)
             {
+                case ToolApprovalRequestContent request:
+                    // The question starts on a line of its own, once the turn has ended.
+                    if (midLine) _output.WriteLine();
+                    midLine = false;
+                    asked.Add(request);
+                    break;
                 case TextReasoningContent { Text.Length: > 0 } thinking:
                     var previous = Console.ForegroundColor;
                     Console.ForegroundColor = ConsoleColor.DarkGray;
@@ -186,8 +226,8 @@ internal sealed class ConsoleChat(AgentEngine engine, TextReader? input = null, 
                 case FunctionCallContent call:
                     if (midLine) _output.WriteLine();
                     inThinking = false;
-                    var asked = new ToolCallStatusHoles(call.Name, ToolCallText.Describe(call.Arguments));
-                    WriteStatus(MessageText.Format(CliUserText.ToolCallStatus, asked));
+                    var called = new ToolCallStatusHoles(call.Name, ToolCallText.Describe(call.Arguments));
+                    WriteStatus(MessageText.Format(CliUserText.ToolCallStatus, called));
                     midLine = false;
                     break;
                 case FunctionResultContent result:
@@ -198,6 +238,8 @@ internal sealed class ConsoleChat(AgentEngine engine, TextReader? input = null, 
                     break;
             }
         }
+
+        return asked;
 
         // The first line of a tool's answer, trimmed; nothing when it gave none.
         static string FirstLine(string? text) => (text ?? string.Empty).Split('\n', 2)[0].Trim();

@@ -64,8 +64,12 @@ calls the program's function with those models, or takes the catalogue it was ha
 the catalogue's identities and packs, and checks that every role named in `ROLES_ENABLED` and the default mode can
 be found. A missing identity stops the host here, not at its first chat.
 
-Then it builds the `AgentEngineFactory`, given the same ledger and the same recordings, and from it the host's own
-engine, with every toolset this instance can load. That's the engine the CLI and Rider use. The engine loads the tools the agent built for itself that you've
+Then it assembles, once, what every engine of the instance shares: one `AgentEngineFactoryParts`, which takes the
+model and the settings through its constructor and holds the engines' defaults as one `AgentEngineParts`, whole as
+it hands them over: the tool support, the ledger, the usage mapping, the display currency, the thinking, the
+provider's stale-thinking and tool-search strategies, the approval policy, and the same recordings store with one
+clock over it. The catalogue and the LLM profiles sit beside them. It builds the `AgentEngineFactory` from it, and
+from that the host's own engine, with every toolset this instance can load. That's the engine the CLI and Rider use. The engine loads the tools the agent built for itself that you've
 already approved. Last, it starts whatever tool discovery the program handed it. Today that's Rider's, which comes
 from the ACP server.
 
@@ -124,8 +128,18 @@ agent's work, so it is open-world. `FindTool` and `ReloadSkills` change what the
 the skills read again from disk, but destroy nothing, so they are neither read-only nor destructive, and a repeat
 leaves the same state. `UseSkill` runs a skill's script when it is given arguments, and `CreateSkill` runs the new
 skill's example, so both start a process and count as destructive and open-world, as the shell's tools do. `AskAgent`
-hands work to another agent that may call any of its tools, on this server or another, so it is destructive,
-open-world and not idempotent. `EveryEngineToolDeclaresItsEffectTests` holds every one of them declared.
+hands work to another agent, on this server or another, so it is open-world and not idempotent. But asking changes
+nothing itself, so it isn't destructive. Whatever the asked agent then does runs in a session of its own, where its
+own tools meet its own host's policy, and a visitor's ask stays a visitor's there, so delegating can't win the asked
+agent anything the visitor couldn't approve. `EveryEngineToolDeclaresItsEffectTests` holds every one of them declared.
+
+A host's approval policy reads those effects. Each turn, `ToolGate` asks the policy about every tool, for the turn's
+identity, and the policy answers run, ask or refuse. A tool to ask about stops the turn before it runs, and waits for
+a person's answer. One rule sits above every policy: a visitor may approve nothing. The host marks a visitor's turn
+on its `TurnIdentity` (`IsVisitor`), from how the session was opened and never from a name or the screen, and in
+such a turn a tool the policy would ask about is refused instead. The call never runs, the model reads the refusal as
+its result, and no question is left waiting for someone who may not answer it. No host's policy can loosen this, so a
+new site doesn't have to remember it.
 
 A model sends its words in bursts: sometimes a word, sometimes a sentence at once. A host can ask the engine to
 even them out, with `STREAM_PACE=on`. Then `StreamPromptAsync` hands the turn out through `turn.Paced(clock)`, a
@@ -281,9 +295,18 @@ ledger, to help you pick the lifetime.
 ### 9. Toolsets per session, and asking another agent
 
 Nothing loads at start-up. Instead, a session names its toolsets when it opens, and keeps them for its whole life.
-`AgentEngineFactory` builds one engine per sorted list of toolsets and keeps up to 16 of them, all sharing the chat
-client, the ledger and the settings. The system prompt only carries the guides of that session's toolsets
+`AgentEngineFactory` keeps one engine per sorted list of toolsets, up to 16 of them, all sharing the chat client,
+the ledger and the settings. The system prompt only carries the guides of that session's toolsets
 (`ToolsetCatalog`). A session that names no toolsets gets `skills`.
+
+The factory is the coordinator. It checks a request (the role's file, the LLM profile, a lookup agent's tool), keeps
+the engines, and hands the build of one it doesn't have to `ProfileEngineBuilder`. That builder starts from the
+instance's defaults. On a session's own LLM profile, five parts come from that model (its tool support, its usage
+mapping and its thinking, with no stale-thinking or tool-search strategy of the instance's provider) and three stay
+the instance's (the ledger, the display currency and the approval policy), the host's objects carried by reference.
+It makes the engine through the engine's own builder and logs the profile with an estimate of its fixed prefix. A
+build that fails stays in the cache, so the next request for that profile fails the same way without building
+again; the factory checks a request before the build for that reason, so a bad request never sticks.
 
 Core itself offers two toolsets. `skills` holds the self-extension tools: the door that uses a skill, the tool
 that makes one as a draft, and the reload that reads the skills from disk again. `agents` holds the tools for asking
@@ -578,6 +601,77 @@ for a host that wants its parts by hand.
 [ADR 0120](../adr/0120-nothing-is-hand-wired-from-the-framework.md),
 [ADR 0009](../adr/0009-message-text-as-enum-templates.md).
 
+### 19. A call that waits for a person
+
+Some calls a person should agree to first. A push sends the agent's commits to another machine, and a shell command
+can delete files. So before each turn the engine asks the host's policy about every tool, and the policy answers run,
+ask or refuse. Everything after that answer is the engine's, the same whichever host the person uses.
+
+The policy is the host's, one small class behind `IApprovalPolicy`, named on the builder with `Approvals(…)`. It is
+asked with the tool's declared effect, its name, and the turn's identity. A host that names none gets
+`AskBeforeDestructive`, which runs anything that only reads or changes without destroying, and asks about anything
+destructive, a tool that declares nothing among them. The coding demo names its own, which asks only before a push,
+since asking before every file the coding agent writes would stop it at every step.
+
+`ToolGate` puts the answer on the turn's tools. A tool to run is left as it is. A tool to ask about is wrapped in
+Microsoft.Extensions.AI's `ApprovalRequiredAIFunction`, so the tool loop stops before it and the turn ends with a
+`ToolApprovalRequestContent` for the call, and the call unrun. A refused tool stays in the chat's list, and answers
+every call with a refusal the model reads, `RefusedTool`, so the model learns it may not use it here rather than
+finding it gone. A decision the gate doesn't know, such as a number a host's own policy cast by mistake, is refused
+too: authorization fails closed, never into a run.
+
+One rule sits above every policy: a visitor may approve nothing. The host marks a visitor's turn on its
+`TurnIdentity`, with `IsVisitor`, once, from how the session was opened. In such a turn the gate turns any ask into a
+refusal, whatever the policy said, so no question is ever put to someone who may not answer it.
+
+The answer comes in two operations, never one. `AgentEngine.AnswerApproval` keeps the person's answer to one request,
+by its id, and runs nothing. The answers wait on the chat, in `ApprovalAnswers`, apart from its history, until every
+request the turn ended with has one. Only then does `StreamAnswersAsync` go on: it sends the answers as one message,
+the tool loop runs each approved call once with its own arguments, tells the model which were rejected, and the turn
+carries on as any turn does. An answer to a request the chat never made, or one already answered, is refused. And a
+set is settled whole: a new message while a request still waits rejects every request of the set, the answers already
+kept among them, and the model reads that none was answered before the person's new words. The rejections go into
+the chat's history first, and only then does the turn's first update, an `ApprovalsWrittenOverContent`, name the
+requests written over. So the update tells of what has already happened: a host that streams it and loses its client
+at once still holds the set as written over, and keeps it with the turn.
+
+A host that keeps its chats keeps the answers before any call they approve runs. `StreamAnswersAsync` takes a
+`keepFirst` step: the engine takes the answers, hands them to the host to keep, and only then adds them to the chat
+and starts the tool loop. `StreamPromptAsync` takes the same step, since a person can answer every request and then
+write instead of going on: the whole set goes on first, kept first, and then their words. When the host can't keep them, nothing runs, nothing is remembered, and the set waits to be
+answered again. A turn cut off after an approved call ran, by a cancel, a failure of the model's next request or a
+host that stopped, can still leave a chat whose history holds the call's approval but not its result, and the tool
+loop would run such a call again. So every turn, as it opens (`Conversation.OpenTurn`), first closes each such call,
+with a result that tells the model it may or may not have run (`ApprovalAnswers.CloseInterrupted`), and no approved
+call ever runs twice, in a live chat or in one brought back after a restart.
+
+The library marks a request in the history it reads, so the engine never hands the tool loop its own messages.
+`ToolLoopHistory` gives it a copy of each message that holds a request or an answer, made with `FunctionCallCopy`, and
+the chat's history stays as it was sent, which keeps it append-only. `PendingApprovals` reads that history to say
+which requests were asked, which have their answers, and which still wait, and refuses a history that can't say which
+call a request is for.
+
+A person can also approve a call for the rest of the chat. Then the same tool with exactly the same arguments,
+compared by `CallKey` with every object's keys in order, isn't asked about again: `RememberedCalls`, a decorator on
+the turn's stream, holds such a request back, answers it as approved, and goes on in the same stream. Those turns
+count against the message's tool-round limit, in rounds, so a model that repeats the call can't run on alone; once
+the limit is spent, the next one is asked like any other.
+
+That decision lives in the chat's history, not beside it. An answer for this chat counts only once its set goes on:
+then it is marked so on the answer the history keeps, under `ApprovalAnswers.ForThisChatMark`, and the call is
+remembered from then on. A set the person's new words cancel leaves nothing standing. And a chat brought back from its
+saved history, after a restart, remembers the calls its finished answers marked, through `ResumeConversation`, for
+the same tool with exactly the same arguments. Answers kept before their set went on aren't in the history yet, so a
+chat brought back asks that set again.
+
+A skill the agent makes waits for a decision too. `SkillDecisions` takes it, approved for every chat, kept for this
+chat only, or rejected, and both the chat's buttons, through `AgentEngine.DecideSkill`, and the typed `/approve` and
+`/reject` reach the same decision. Every host answers through these same operations: the API's routes and the web
+chat's buttons, the CLI's question in the console, and Rider's permission request.
+
+*Decided in:* F41.2, [ADR 0138](../adr/0138-a-call-waits-for-a-person-bound-to-its-answer.md),
+[ADR 0008](../adr/0008-history-is-append-only.md).
+
 ## Structure
 
 This part is for looking things up: every folder and file of core, and what's in it.
@@ -594,6 +688,9 @@ This part is for looking things up: every folder and file of core, and what's in
 | `Agent/EngineTools/OwnTools.cs` | The tools an engine registers itself: the clock in every session, the toolsets' objects, and the self-extension tools as the `skills` toolset, the door to the skills the agent keeps among them (F97.1) |
 | `Agent/EngineTools/Skills/SkillDoorTools.cs`, `SkillMakingTools.cs`, `SkillReloadTools.cs`, `AgentSkillTools.cs`, `ListedSkillsFunction.cs` | `UseSkill`, the one door to every skill, `CreateSkill`, which drafts one proved by its example and notes it as the chat's own, and `ReloadSkills`, which reads the skills folder again so a skill dropped in by hand is reachable at once and listed in the next chat, in a chat whose agent has the `skills` toolset (F97.1), registered together as `AgentSkillTools`: each acts for the chat whose turn is running, which the turn's `TurnTools` scope names; `ListedSkillsFunction`, a Decorator on its function, puts the approved skills after its description, frozen with the chat's tools |
 | `Agent/Commands/UserCommands.cs` | `/skills`, `/approve`, `/reject`, `/usage`: answered without the model, from the skills the agent made (`/skills` lists the drafts with their examples and the approved skills, and `/approve` and `/reject` reach a draft first and leave a note for the model of the chat they were typed in, F97.1), the skill files and the session's usage |
+| `Agent/Commands/SkillDecisions.cs` | The decision about a skill the agent made, approved for every chat, kept for this chat only, or rejected: one decision the chat's buttons (`AgentEngine.DecideSkill`) and the typed `/approve` and `/reject` both reach |
+| `Agent/Approvals/` | What the host's policy says of each tool (ADR 0138): `IApprovalPolicy` and its answer `ToolApproval` (run, ask, refuse), the default `AskBeforeDestructive`, `ToolGate` (each turn's tools wrapped as the policy says, an ask refused in a visitor's turn), `RefusedTool` (a call answered with a refusal, never run) |
+| `Agent/Approvals/Answers/` | What happens to an answer: `ApprovalAnswers` (a chat's answers kept apart from its history until the set is whole, or rejected whole by a new message), `PendingApprovals` (which requests the history asked and which still wait), `ToolLoopHistory` and `FunctionCallCopy` (the tool loop's own copies, so the history stays as sent), `CallKey` (what makes two calls the same) and `RememberedCalls` (a call approved for this chat answered by the engine, within the tool-round limit) |
 | `Agent/Tools/ToolRegistry.cs` | The tools in name order (one name each), public methods as tools, discovered tools |
 | `Agent/Tools/ToolFunctionOptions.cs` | How a tool method is described to the model, for the catalogue's tools and the engine's own: its name, its description and every description in its parameters' schema with LF line endings, whatever the checkout, and its effect in the function's `AdditionalProperties` |
 | `Agent/Tools/ToolEffect.cs`, and `LouisAgent.Composition`'s `Tools/ToolEffectAttribute.cs` | What a tool does to the world, MCP's four hints: the attribute a tool's method carries, and the record the engine reads from it once and every reader asks of a function (`Of(tool)`), `Undeclared` (destructive and open-world) when nothing was said |
@@ -613,7 +710,8 @@ This part is for looking things up: every folder and file of core, and what's in
 | `Hosting/Prompts/SkillLoader.cs` | The system prompt assembled from skill files: the principles, the role, the guides of the session's toolsets, each one as its body from `PromptCatalog` (no header, CL27); `ToolsetsOf`, the toolsets a role's header always loads (F33, ADR 0025), which the API's sessions add |
 | `Hosting/SessionLlms/SessionLlmLoader.cs`, `SessionLlm.cs` | The models a session may name (F30): their profiles from `LLM_SESSION_PROFILES` read, each with the client, usage mapping, tool support and thinking its provider needs, and the lookup agents' choices checked |
 | `Hosting/SessionLlms/ToolModels.cs` | F171.1: the models a pack's tool may be given, the instance's (`Instance`) and each profile's (`Named`, which throws `SessionLlmException` naming the profiles for one that isn't there), each wrapped once by `ChatPipeline.BuildToolClient`; the host hands them to the program's catalogue function |
-| `Hosting/AgentEngineFactory.cs` | One engine per toolsets + role + level (F5, F21, CL8), shared by the sessions that ask for the same; checks the request and builds the engine, and keeps the cache in `Engines/` |
+| `Hosting/AgentEngineFactory.cs` | One engine per toolsets + role + level, shared by the sessions that ask for the same: the coordinator that checks a request, keeps the cache in `Engines/`, hands a build to `ProfileEngineBuilder`, and answers what the host can offer; its constructor is internal and takes one `AgentEngineFactoryParts` |
+| `Hosting/Engines/AgentEngineFactoryParts.cs`, `ProfileEngineBuilder.cs` | What the factory is made of, which `AgentHost` assembles (the model and settings through the constructor, the engines' defaults as one whole `AgentEngineParts`, recordings and clock among them, the catalogue, the LLM profiles), and what makes one profile's engine from those defaults through the engine's builder |
 | `Hosting/Engines/EngineCache.cs`, `ProfileKey.cs` | The factory's cache (a class: built once on first use, outside the lock; the least recently used of 16 is dropped) and the key it holds engines by (a record: toolsets, role, level, LLM profile, tool; its `Text` is what `Profiles` shows) |
 | `Hosting/Discovery/IToolDiscovery.cs`, `NoToolDiscovery.cs` | The seam for tools found outside the engine (CL57): a host hands its discovery in through `HostServices.Discovery` and `AgentHost` starts it once the engine is built; none looks nowhere. Rider's is the ACP server's ([LouisAgent.Acp](LouisAgent.Acp.md)) |
 | `Logging/ForwardingSink.cs`, `LevelTagEnricher.cs` | The root logger's one sink, which passes each line to the current configuration, so a logger made before the host configured logging still writes there; and the tag the console prints in brackets |

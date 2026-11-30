@@ -1302,11 +1302,13 @@ real browser, not by reading the rules. Skill 18 (testing and shipping: what a v
 
 The roadmap gained an overview picture, and its pull request merged once the Docs tests passed, as a docs-only
 change may. But the rule that every picture is shown by a doc lives in the diagrams tool's tests, not in the Docs
-tests, and it reads only the docs under its roots and the README at the repo's root. So the roadmap's picture
-counted as shown by nobody, and the next code change would have gone red on a test it never touched. A docs-only
-change that adds a picture also runs `LouisAgent.DocDiagrams.Tests`, and the test now reads the roadmap beside the
-README. Skill 18 (testing and shipping: the tests a change can break are found by what reads its files, not by
-the kind of change).
+tests, and it read only the docs under its roots and, by name, the README at the repo's root. So the roadmap's
+picture counted as shown by nobody, and the next code change would have gone red on a test it never touched. A
+docs-only change that adds a picture also runs `LouisAgent.DocDiagrams.Tests`. The list of docs named the one
+top-level doc that had a picture when it was written, instead of saying what it meant, so the tests now read every
+`.md` at the repo's top, and the test beside it, which checks the pictures the docs ask for, reads the same list.
+Skill 18 (testing and shipping: the tests a change can break are found by what reads its files, not by the kind of
+change, and a rule lists places by what they are, not by the ones there today).
 
 ## FX304 · What an await gives you is not yours until it comes back
 

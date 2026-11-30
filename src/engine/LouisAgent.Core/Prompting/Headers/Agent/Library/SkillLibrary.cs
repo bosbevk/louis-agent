@@ -13,7 +13,7 @@ using Microsoft.Extensions.Logging;
 namespace LouisAgent.Core.Prompting.Headers.Agent.Library;
 
 /// <summary>
-/// The skills an engine has (F97.1): every skill folder in the skills folder but <c>drafts/</c>, approved, in name
+/// The skills an engine has: every skill folder in the skills folder but <c>drafts/</c>, approved, in name
 /// order, so what a chat is shown is the same on every run and its cached prompt holds. A folder with no
 /// <c>SKILL.md</c> isn't a skill and is passed over; a skill that won't read is logged with its reason and left out, so
 /// one broken skill never keeps the others from a chat.
@@ -41,7 +41,7 @@ public sealed class SkillLibrary
     public event Action? Changed;
 
     /// <summary>
-    /// The skill a chat may use by this name (F97.1): an approved one, or a draft only when the chat made it, read
+    /// The skill a chat may use by this name: an approved one, or a draft only when the chat keeps it, read
     /// fresh from its folder, so another chat's draft is never found.
     /// </summary>
     /// <param name="name">The skill's name.</param>
@@ -60,9 +60,12 @@ public sealed class SkillLibrary
         SkillsIn(Path.Combine(_skillsFolder, SkillFiles.DraftsFolder), SkillState.Drafted);
 
     /// <summary>
-    /// Approves a draft (F97.1): its folder moves up a level, replacing an approved skill of its name, so it is
+    /// Approves a draft: its folder moves up a level, replacing an approved skill of its name, so it is
     /// approved at once, for every chat; none when there is no draft by this name.
     /// </summary>
+    /// <summary>A draft by this name waits in the folder, not yet approved or rejected.</summary>
+    public bool IsDraft(string name) => Directory.Exists(Path.Combine(_skillsFolder, SkillFiles.DraftSkill(name)));
+
     public string? Approve(string name)
     {
         string draft = Path.Combine(_skillsFolder, SkillFiles.DraftSkill(name));
@@ -89,7 +92,7 @@ public sealed class SkillLibrary
     }
 
     /// <summary>
-    /// Reads the approved skills again, for a skill dropped in by hand or changed on disk (F97.1): reachable at once
+    /// Reads the approved skills again, for a skill dropped in by hand or changed on disk: reachable at once
     /// through the door, and listed in the next chat.
     /// </summary>
     public void Reload()
