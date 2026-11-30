@@ -57,6 +57,17 @@ internal sealed class ClaudeStreamFormat(
     public SseItem<string> Warning(string words) => Event("budget_warning", new BudgetWarningEvent(words));
 
     /// <summary>
+    /// A skill the agent made in this turn, as an event of its own, after any open block is closed so the blocks stay
+    /// whole.
+    /// </summary>
+    public IEnumerable<SseItem<string>> SkillDrafted(string name, string? description)
+    {
+        foreach (var item in CloseBlock()) yield return item;
+        var drafted = new SkillDraftedEvent(name, description);
+        yield return Event("skill_drafted", drafted);
+    }
+
+    /// <summary>
     /// The turn's start, with the toolsets the session loaded (an asked agent's card shows what it has) and its role
     /// (a follow-up's work line knows the role while it works); <c>session_role</c>, since <c>role</c> is Claude's
     /// speaker.

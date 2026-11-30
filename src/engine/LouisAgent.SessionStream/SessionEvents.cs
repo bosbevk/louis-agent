@@ -98,5 +98,23 @@ public sealed record ApprovalRequested(JsonElement Data) : SessionEvent("approva
         Data.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
 }
 
+/// <summary>
+/// The agent made a skill in this turn, and it waits for the person's decision: its name and what it does, for the
+/// card that asks.
+/// </summary>
+public sealed record SkillDrafted(JsonElement Data) : SessionEvent("skill_drafted", Data)
+{
+    /// <summary>The skill's name, which the decision names; none when the event carries none.</summary>
+    public string? Name => Data.TryGetProperty("name", out var name) && name.ValueKind == JsonValueKind.String
+        ? name.GetString()
+        : null;
+
+    /// <summary>What the skill does, as its maker wrote it; none when the event carries none.</summary>
+    public string? Description =>
+        Data.TryGetProperty("description", out var description) && description.ValueKind == JsonValueKind.String
+            ? description.GetString()
+            : null;
+}
+
 /// <summary>A type the reader doesn't know yet: kept, never dropped.</summary>
 public sealed record UnknownEvent(string EventType, JsonElement Data) : SessionEvent(EventType, Data);

@@ -72,6 +72,8 @@ internal static class TurnStream
         try
         {
             yield return stream.Start();
+            // The drafts already waiting, so the turn's end tells the chat only of a skill this turn made.
+            var waitingBefore = session.Conversation.DraftsAwaitingDecision.ToHashSet(StringComparer.Ordinal);
 
             // /tools, /approve, /reject and /usage are answered directly, never by the model (so they have no usage).
             // They are the operator's: a site visitor's chat sends them to the model as words.
@@ -147,6 +149,9 @@ internal static class TurnStream
             // A warning given before the request that ended the turn, a stopped one too, is still said.
             foreach (var item in WarningsOf(usage, stream, session)) yield return item;
 
+            // Each skill the turn made waits for the person's decision, so the chat shows its card.
+            foreach (var item in DraftsOf(engine, session, waitingBefore, stream)) yield return item;
+
             // The stream has ended (or thrown), so every request of the turn, a cancelled or failed one too, is in the
             // scope. None when no request returned (e.g. the first one failed): there is nothing to report.
             IReadOnlyList<UsageRecord> turnRecords = usage.Records;
@@ -196,6 +201,15 @@ internal static class TurnStream
             }
         }
     }
+
+    /// <summary>
+    /// The skills the turn made, the ones waiting now that weren't before it, each as the event its card is drawn
+    /// from, with what it does.
+    /// </summary>
+    private static IEnumerable<SseItem<string>> DraftsOf(AgentEngine engine, AgentSession session,
+        IReadOnlySet<string> waitingBefore, ITurnStreamFormat stream) =>
+        session.Conversation.DraftsAwaitingDecision.Except(waitingBefore)
+            .SelectMany(name => stream.SkillDrafted(name, engine.DescribeDraft(name)));
 
     /// <summary>
     /// The budgets' warnings given since the last step: each one logged for the admin, and the visitor's own

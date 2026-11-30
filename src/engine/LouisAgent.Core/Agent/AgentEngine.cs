@@ -240,6 +240,12 @@ public sealed class AgentEngine
         _skills.Decisions.Decide(conversation, name, decision);
 
     /// <summary>
+    /// What a draft does, as its maker wrote it, for the card that asks about it; none when no draft has the name.
+    /// </summary>
+    public string? DescribeDraft(string name) =>
+        _skills.Library.Drafts.FirstOrDefault(draft => draft.Name == name)?.Description;
+
+    /// <summary>
     /// The turn the kept answers send, once every request has its answer, streamed as a prompt's is: the approved
     /// calls run, each as it was asked about, and the model reads what the rejected ones came to.
     /// </summary>
