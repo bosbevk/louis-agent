@@ -1,25 +1,59 @@
 # Roadmap
 
-> **Plan.** Where this is going and in what order: what we sell, what exists, the phases with their ids, how it earns
-> money, what we watch and what could go wrong. **Elsewhere:** what is open, one row each, in [TODO.md](TODO.md);
-> what was finished in the [work log](src/docs/work-log.md); the why of each lasting choice in the
-> [ADRs](src/docs/adr/README.md); the goal it all serves in [GOAL.md](src/docs/GOAL.md). The long plan this replaced
-> (Louis, 2026-11-07) is at the tag `pre-roadmap`; the feature plans it carried are drafts in
+> **Plan.** Where louis-agent is going and in what order: what it is, what it stands for, where it ends, what
+> exists, the road to its releases, the rest of the work by area, and what could go wrong. **Elsewhere:** what is
+> open, one row each, in [TODO.md](TODO.md); what was finished in the [work log](src/docs/work-log.md); the why of
+> each lasting choice in the [ADRs](src/docs/adr/README.md); the goal it all serves in [GOAL.md](src/docs/GOAL.md).
+> The long plan this replaced (Louis, 2026-11-07) is at the tag `pre-roadmap`; the feature plans are drafts in
 > [src/docs/plans/](src/docs/plans/README.md).
+
+![The roadmap at a glance: four milestones, the engine and the API as packages, the web and phone shell, the first app, and the hosted platform](src/docs/diagrams/ROADMAP-overview.svg)
 
 ## In one minute
 
-Puls is a South African AI assistant that knows your town. Ask it for tonight's braai and it answers in one go with a
-local recipe, which nearby shops stock the ingredients and what they cost in rand. It runs on louis-agent, our own
-agent engine in C# on .NET, built so Louis learns AI engineering: a learning choice, not the moat.
+louis-agent is an application framework for AI agents, in C# on .NET. Louis builds it to learn AI engineering, so
+the learning comes first and selling second (Louis, 2026-10-19). It rests on four ideas (Louis, 2026-11-07). The
+engine is how an agent runs, an identity is who it is, a pack is what it can do, and a workflow is how one agent
+delegates to another and decides on what comes back. The framework is open source under MIT
+([ADR 0135](src/docs/adr/0135-licence-mit.md)) and ships as NuGet packages.
 
-The problem. General assistants know the world, not your town; a local, priced, buyable answer takes many follow-ups,
-and the prices they give are guessed.
+Nobody needs us for the loop itself: Microsoft's `FunctionInvokingChatClient` runs a model's tool calls for free.
+What the framework adds is the control layer around it. You see what every request costs and can stop it, answers
+are checked in code, guards are in code, and every agent is measured by evals that replay for free.
 
-Our edge. Local data read in code rather than guessed by the model, a South African voice (English and Afrikaans), and
-the control layer around the agent.
+The focus now is the framework, and getting it ready for the bill checker, its first app (Louis, 2026-11-30). January
+to February 2027 is the move from building louis-agent to using it to build things, so the frontend is frozen until
+then: it moves only when core work needs it or to fix a defect. Puls, the South African assistant this started as,
+is sidelined until further notice (Louis, 2026-11-30). It lives in its own repository on the packages, and nothing
+here waits for it.
 
-Learning first, selling second (Louis, 2026-10-19). When a sale and the learning pull apart, the learning wins.
+## Build agents, not infrastructure
+
+That is the framework's slogan (Louis, 2026-11-30), and it names the problem the framework is here to solve. A
+developer starts with an idea, say an agent that checks a municipal bill, finds the charges that look wrong and
+drafts a dispute letter. Before they get to that idea, they have to put together a lot of machinery. They connect
+and configure the models, register the tools and run them, keep the conversations and sessions, write the agent's
+identity and instructions, and manage its memory and context. They add approvals and who may do what, read
+documents and images, store what must last, and log, trace and evaluate it all. Then come the API, the screens,
+the deployment and the security. Only then do they build the app itself. Some of that work can't be avoided, but
+no developer should have to work it all out again and write it again.
+
+Three principles say how the framework changes that. First, the framework handles the machinery, so a developer
+doesn't need to understand every part inside it to build an agent. Second, the developer defines the agent: its
+identity, what it can do, what it is responsible for and how its work flows. That is where their attention goes.
+Third, the app solves the real problem, and the framework makes the distance from an idea to a working agent much
+shorter. The split into an engine, identities and packs serves this
+([ADR 0027](src/docs/adr/0027-engine-identities-and-packs.md)): it gives a developer a way to think about an agent,
+instead of a pile of unrelated settings files and service registrations.
+
+The framework is judged by one question. How much code does a developer write that is about their own agent,
+against code they write only to make an agent work? The first should be nearly all of it. The bill checker is the
+first real test. If it can be built without going back to louis-agent again and again for another missing
+abstraction, another way to plug something in or another piece of infrastructure, that is evidence the idea works.
+
+The slogan is also a promise to keep as the framework grows. A framework meant to cut the bloat of the others can
+become bloated itself, so a new feature starts only for a need that was shown, a defect, something that blocks a
+release or a learning goal Louis names, and anything else waits as *Later* in the TODO.
 
 ## Where it ends
 
@@ -33,277 +67,237 @@ parts tested by hand, and that is the way we call safe. Or it writes code on the
 description can say yet, and a person reviews that code. Either way a person confirms what goes live
 ([ADR 0136](src/docs/adr/0136-an-app-is-built-from-a-description-or-code.md)).
 
+Templates are what make that reliable (Louis, 2026-11-30). A template is a whole starting project a person wrote and
+tested, kept as an asset of the framework, so the AI doesn't invent boilerplate of its own each time. The kinds he
+named are a mobile app with an agent (on the MAUI Blazor shell of the second milestone), a web app with an agent, an
+API for a business's agent, an agent that processes documents and a customer support agent.
+
+A developer would describe the app, say "a mobile app that checks municipal bills and prepares disputes", and pick
+a template. Their coding agent then asks the framework's MCP server what it has: the templates, the identities, the
+packs, what each connects to and the settings each takes. Four kinds of tool would do the work there: one finds the
+templates, one says what a template needs, one generates the project, and one checks the result. The project comes
+out with the agent registered, the API configured, the screens made and the packs connected. It is then built,
+tested and run against its evals, and the developer configures, tests and deploys it from there.
+
+MCP is only the way in, and the templates and the tools that generate from them are what make the project's shape
+dependable. A template is hand-tested like the parts a description is built from; the code a developer or their AI
+writes on top of it is reviewed like any code, as ADR 0136 says. This is how louis-agent becomes more than a
+framework for agents: a platform for building apps around them, where developers spend their time on the product
+and the framework carries the machinery. Today there is one template, the starter site (`dotnet new louis-site`),
+made with .NET's own template tool, and the MCP server hands a client the packs' tools but has no template tools yet.
+
 It comes one kind of description at a time. The first is a diagram, drawn from its JSON by a tool on the MCP host, as
 the docs already draw theirs. The second is a website with an agent, from one record per business (F133). The third
 is records with an agent, with a maintenance system as its test. None of these is built yet. Each product we make,
 such as the bill checker, is also proof that the framework can carry it.
 
-## What we sell
-
-Four offers on one engine. Nobody pays for the loop (Microsoft's `FunctionInvokingChatClient` is free); they pay for
-the **control layer** around it: cost they can see and stop, answers checked in code, guards in code, every agent
-measured, their data on their own model, their systems plugged in without code, configured rather than coded.
-
-| Offer | Who buys | What they get | How it is paid | When |
-|---|---|---|---|---|
-| **A website with an agent** | A small business in South Africa | Its website, hosted, with an agent in the corner that knows the business and takes bookings and questions; a custom agent quoted on a call | Two monthly plans: R500 and R1,000 | Now: louis-agent.dev sells it (Louis, 2026-11-09) |
-| **Puls** | The public in South Africa; local businesses listed beside its answers | A local guide on cloud models, with sources and dates | Credits per question (F23), to be decided | After hosting; a hobby and the showpiece (Louis, 2026-10-30) |
-| **A configured agent, hosted** | A business with no developers | Its own identity and packs, hosted and measured; every request priced by the usage ledger | A monthly fee per agent plus usage | First sale after Phase 9 |
-| **The engine** | A team building its own agents on .NET | The application framework for AI agents in .NET: the package, the two contracts, the control layer, the evals (being rebuilt, F126) | A licence per instance per year | First: the framework before the agents (Louis, 2026-11-07) |
-
-**The site sells first** (Louis, 2026-11-09: "Our goal is to sell websites with agents, and custom agents, for now.
-The framework takes second place to that."; [ADR 0112](src/docs/adr/0112-the-site-sells-first.md)). louis-agent.dev
-offers a website with an agent today, and the framework is its proof. What follows was written two days earlier and
-still orders the engine's own work.
-
-**The framework first, then the agents** (Louis, 2026-11-07: "focus on the framework first then build the agents").
-The framework's track ([draft](src/docs/plans/F106-framework-track.md)) comes before the configured agents: a builder
-for the common path, its own docs, an example outside Puls, a measured side-by-side with Microsoft Agent Framework and
-the package. Configured agents (we run them, so we see every failure) are then built on that framework, as a
-developer would. No pilot or sale starts before Phase 9: until then an agent is only shown (the playground's simulations) and priced (the ten
-conversations). A buyer compares us with free, so the loop is not the reason to buy; the control layer, on .NET,
-fitted to South African buyers (POPIA, rand, local models), with simulations that show after every change whether an
-agent still does its task, is.
-
 ## What exists
 
-Phases 0 to 3 are done: the docs, three security doors closed, and the engine cut apart from Puls into identities
-and packs. Their evals, and 3b's after them, are deleted, to be rebuilt from scratch (F126.1,
-[ADR 0134](src/docs/adr/0134-an-eval-is-one-file-of-conversations.md)). Since then (2026-10-30 to 2026-11-13):
+The engine runs an agent's tool loop on Microsoft.Extensions.AI, streams every answer, and talks to Anthropic, OpenAI
+and Ollama through one interface. Every request is priced in the usage ledger and traced through OpenTelemetry (F52).
+A chat keeps the system prompt and tools it started with (FX4), a model that is busy before it says anything is asked
+again (F8), and a chat survives a restart of the API (F43.1). Budgets warn, ask or stop, per chat, task, run, day or
+month (F7). Each tool declares its effect as MCP's four hints, such as whether it only reads (F41.1), and a chat finds
+a tool it needs instead of carrying them all (F97.3). A photo or a PDF reaches a pack's tool (F171.1).
 
-- **The cook** (F35, F48.1 to F48.3): 45 South African recipe sites read as data under every site's robots.txt and
-  no-AI signals, a search over many sites at once, a find-recipe minion, a recipe library of its own with a counter,
-  and the maths (`ScaleRecipe`, yields, a recipe or a meal). The hand-built shop reader was removed on 2026-11-04 when
-  no retailer answered; prices now come from Stats SA's published averages, uploaded in the admin portal (F55), and
-  branches from OpenStreetMap (F50.2); the packs' feeds are MCP resources (F56).
-- **The engine, measured and shown**: every request traced through OpenTelemetry (F52); the engine's own website with
-  two films (F54, F57); the hosts are libraries and core ships no agent (ADR 0076); the packs are one area (CL32).
-- **Every site on the framework's web** (F59): the admin and chat frames, described screens, the pack web projects, a
-  starter template (`dotnet new louis-site`); the coding agent's landing page.
-- **Accounts** (F61.1 to F61.5): ASP.NET Core Identity on SQL Server, a tenant from the host name, social logins,
-  passkeys and a second factor, as a library a site opts into (CL30).
-- **The framework's website, louis-agent.dev** (F109, F115 to F124, F128): its own project and host in `src/site`
-  (ADR 0111), live in Azure and deployed from GitHub on every merge with no stored password (ADR 0097). A guide in
-  its corner knows the page a visitor reads, takes them to a section, and draws cards and forms in the chat. Every
-  page is served as HTML with its own description, so a search engine can read it (F121, F123). Since 2026-11-09 it
-  sells first and the framework is the proof (ADR 0112).
-- **A site's areas in the framework** (F127, F144): a showroom of three made-up businesses whose agents a visitor
-  tries live; a site names its areas with one builder and wires nothing by hand (ADR 0120); the admin is a frame its
-  areas plug into, with an overview of the talks and what they cost.
-- **One address for every agent call** (F127.3, F127.5, ADR 0117): `AskAgent("puls.cook", …)` asks a subagent, a
-  one-task lookup agent on a cheap model, or an agent on another server, and an identity lists in code whom it may ask.
-- **A triage team, the example outside Puls** (F106.3.1, F106.3.2, F106.3.4): a manager with a sorter, an
-  investigator and a reviewer on a triage pack, each ending its work with a typed tool checked in code; one real
-  triage of a sample service, recorded, plays on the site.
-- **Smaller prompts and pictures from data**: an identity's skills load always or on demand, the guide's fixed
-  prefix 14% smaller, measured live (F129, ADR 0114); every diagram in the docs is data our own renderer draws
-  (CL60, ADR 0118).
+An agent asks another by one address, on the same server or another one (F127.3), and an identity may run a fixed
+sequence of the agents it calls (F176). A host names its parts with one builder, and an agent is one package a host
+adds with one line (F140, [Ship an agent as a package](src/docs/guides/ship-an-agent.md)). An eval is one file of
+conversations beside its agent, graded by facts in code and a judge, and replayed for free
+([ADR 0134](src/docs/adr/0134-an-eval-is-one-file-of-conversations.md)). A triage team, the example outside our own
+agents, has its service, its pack, its identity and one recorded run on the site (F106.3.1, F106.3.2, F106.3.4).
 
-The [work log](src/docs/work-log.md) has the counts and every row.
+Every site is built on the framework's web: an admin its areas plug into, accounts a site opts into, and three themes,
+glass, flat and After hours (F59, F61, F144, F185). Two sites run in Azure, deployed from GitHub on every merge:
+louis-agent.dev, which sells AI work for a business with Orbi in its corner, and framework.louis-agent.dev, which
+shows the framework (F109, F164, [ADR 0112](src/docs/adr/0112-the-site-sells-first.md)). The [work
+log](src/docs/work-log.md) has every row.
 
 | What | Result | Measured |
 |---|---|---|
-| Puls's cook: a local recipe with shop prices (the shop reader since removed) | 31 of 31 answers right: 26 ingredients priced with sources, 5 correctly left unpriced where no supported shop is | Run of 2026-10-18, $0.118 |
-| Shop data read in code, not pages read by the model | Sourced prices from 0 of 32 to 31 of 31 | Three runs, 2026-10-17 to 2026-10-18 |
-| Recipes read as a page's own data, not its text | 45 of 74 South African recipe sites allow a reader; 14 publish Recipe data, 31 are read from their text | Checked 2026-11-04 (F35.1) |
 | Prompt caching | A demo run from $0.66 to $0.13, all 10 fixes still correct | Engine benchmark |
 | Tool sets per conversation | The fixed part of each request from about 48,500 to 24,400 tokens | Engine benchmark |
-| Puls's agents tested by the old evals in C# | The cook 23 of 24, the routing 72 of 72, $0.37 together; a replay costs $0 | 2026-10-29 |
+| Skills loaded only when asked | The guide's fixed prefix 14% smaller | Measured live (F129) |
 
-Puls is not yet open to the public: the shops refuse automated readers, so the cook gives estimates from Stats SA's
-averages and says where to buy until a retailer says yes (F85). Puls ran from Azure on mypuls.co.za from 2026-11-07
-(F61.4) until 2026-11-09, when the free SQL offer ran out and took the site down (FX122): since then only
-louis-agent.dev is deployed, with no VM and no databases, and mypuls.co.za shows a coming-soon page. Puls is paused
-while the site and the framework come first; the final cook's paid measure is still owed.
+## The road to the releases
 
-## The phases
+The framework reaches people in four milestones, one after the other (Louis, 2026-11-30). Each is something a person
+can pick up and use without waiting for the next. The first is the developer framework, and it needs nothing of our
+website or our hosting. The second gives it a web and a phone face. The third is the first app built on it, and the
+fourth opens a hosted service to many businesses. The framework's own website and the showroom stay public the whole
+way: they show the framework, and they aren't the hosted service.
 
-One at a time, in this order; Puls's own track takes its turns between them. Since 2026-11-07 the framework's track comes first, and the [TODO](TODO.md)'s rows are the build order. An id links the TODO's row; a phase is
-done when Claude has written its learning write-up and Louis has read it.
+### When, at the pace so far
 
-| Phase | What | The selling point | Status | Ids |
+The dates below come from how fast the work has gone, measured in git on `main` from 2026-11-02 to 2026-11-30.
+Something was committed on 28 of those 29 days. A child of about ten steps took one day of work: F41.1, F43.1, F8,
+and each of F140's three children. A parent of three or four children took two to three days (F7, F140, F166), and a
+big one of eight took four (F127). So a step is worth about a tenth of a day, and a week holds about six days of
+work. These are estimates, not promises. They are checked again each time a milestone closes, and they leave out any
+days off in December.
+
+| Milestone | Work left | Days of work | Expected |
+|---|---|---|---|
+| 1. The engine and the API | F41.2's last six steps and F41.3 (2), FX305 (half a day), F42 in four parts (4), F39 Part A with its draft rewritten first (3), F106.3.3 and F106.3.5 (2), F106.2 (1, plus a tester's own time), F106.4 (3), F74's six jobs (3) | About 18 | Around 2026-12-21 |
+| 2. The web and the phone | The shell part of F171.6, and its package | 2 to 3 | Early January 2027 |
+| 3. The first app | F171.2 to F171.8, about 51 steps by their plans (7); with them what the bill checker needs of the framework: F43's accounts and tenants, not planned yet (4), F157's four children (3), F181's usage unit (2), F11's usage view checked against the bill (2), F183's hard limit (2), F6's estimates (1), F180's second model (1) and F184's shared budgets (1) | About 23, plus each store's review | In the stores in mid-February 2027 |
+| 4. The hosted platform | F42 at a hosted service's level, F108, F51 | Estimated when the first app is out | From March 2027 |
+
+The paid runs on the way, such as F42's injection simulations and F106.4's measured side-by-side, each wait for
+Louis's go, and the dates assume he gives it within the day.
+
+### What is out today
+
+The framework is already a set of NuGet packages. Since 2026-11-21, 27 of its projects are packages on GitHub
+Packages. Each reads its version from a tag of its own name, such as `LouisAgent.Core-0.1.0`, and Puls installs
+them from there ([ADR 0130](src/docs/adr/0130-the-framework-is-published-as-packages-one-tag-each.md)). The feed stays
+GitHub Packages while the versions are `0.x`, and moves to nuget.org at the first stable 1.0. But Core is still at
+0.1.0, the version tagged that day. So the builder, the budgets, reliability, durable sessions and the tools' effects
+reach no one outside this repository yet, and the 0.1.0 packages still carry the old PolyForm licence. The next
+release of each carries MIT ([ADR 0135](src/docs/adr/0135-licence-mit.md)).
+
+So from now on a package is tagged again as each feature lands (Louis's pick, 2026-11-30). The apps on the framework
+get the work as it comes, the versions stay `0.x`, and a version on GitHub Packages can be withdrawn while the
+framework settles. Before the first of those releases, the workflow that proves the packages from outside
+(`consume-packages.yml`) moves to the builder: it still makes an engine with its constructor, which is no longer
+public since the builder became the only way in.
+
+### 1. The engine and the API, as packages
+
+A developer installs the packages, writes an identity, adds packs, names a host's parts with one builder and runs an
+agent, without our site or our servers. The API comes with it as a headless host they run on their own machines and
+reach from their own web page, phone app or other client. It doesn't need our tenants or subscriptions. It does need
+proper sign-in, safe settings, and no way for one user to carry on another user's chat. A single install keeps its
+own users safe with the host's own security. Today a chat remembers who opened it, but no route checks a later caller
+against that, so that fix is the API's first job (FX305).
+
+What comes first, in order. F41 closes: approval in the chat, then typed drafts. Then comes F42, safety and audit. It
+holds one untrusted-content frame for pages, documents, tools and delegated answers, and the audit log of every action
+with an effect and who approved it. It adds the browser's guard against an address that turns internal, and the
+injection simulations. Its audit line is the one record of what an agent did: when a workflow later recovers from bad
+data, each attempt is an audit line too, never a file of its own (Louis's pick, 2026-11-30). F42's controls for a
+service with many customers, such as rate limits per customer, wait for the fourth milestone.
+
+Then F39 Part A, the workflow. It brings one delegation function, typed results checked in code and a decision made in
+code. A hand-off carries the conversation across, and one policy limits the whole tree of delegations. Its typed
+results read a delegated answer inside F42's frame, which is why F42 comes first. Then the triage example gets its
+real workflow and its second department (F106.3.3, F106.3.5). Someone who has never seen this repository tries the
+docs (F106.2). And the same app is built in Microsoft Agent Framework and measured beside ours (F106.4).
+
+Then the packages are hardened, the six jobs of the [Phase 10 draft](src/docs/plans/phase-10-engine-package.md)'s
+Stage A (F74), and the engine release is tagged.
+
+| Job | What it proves | Where it stands |
+|---|---|---|
+| Core lends its internals to no host | A developer gets only the contracts we support | Core still opens its internals to the API and the orchestrator |
+| The public surface declared with PublicApiAnalyzers | A change to what developers call is seen and meant | Not started |
+| A build anyone can repeat | The same source makes the same package, and a debugger steps into it | Source Link is on, but the symbols never reach the feed: GitHub Packages takes no symbols package, so the PDB goes inside the package. Lock files and central package management are still to come |
+| Each package validated against its last release, with a hash of every embedded prompt | A broken contract or a changed prompt can't slip into a version | Versions come from tags today; the validation and `prompts.sha256` are still to come |
+| A consumer outside the repository | The packages work with nothing of this repository around them | A project outside restores the packages and runs an agent; it gains a recorded run replayed for free |
+| A publish Louis approves | Nothing reaches the feed by accident or through a borrowed action | The run's own token and a guard against a dependency nobody can restore; a release environment, actions pinned by their SHA and a provenance record are still to come |
+
+NuGet's audit of packages with known holes needs nothing new: on .NET 10 it runs on every restore, and checks the
+packages ours depend on too
+([Microsoft](https://learn.microsoft.com/en-us/dotnet/core/compatibility/sdk/10.0/nugetaudit-transitive-packages)).
+F44 no longer has a licence or a feed to settle; it keeps the engine's speed on every ledger row, and its traces and
+metrics leaving the process.
+
+### 2. The web and the phone
+
+`LouisAgent.Web`'s components are packages already, and the chat is among them. Beside them comes
+`LouisAgent.Web.App`, a .NET MAUI Blazor Hybrid shell: a native Android and iPhone app that shows the same Razor
+components through a web view inside the app, and talks to an agent API. Any phone app of ours runs on it, and an
+app's own screens stay in its own repository. It is planned in [F171.6](src/docs/plans/F171-the-bill-checker.md), on
+MAUI 11, which shipped on 2026-11-10 and is supported until 2028-05-09; MAUI 10's support ends on 2027-05-11
+([Microsoft's MAUI support policy](https://dotnet.microsoft.com/en-us/platform/support/policy/maui)). An iPhone
+build needs a Mac with Xcode. The frontend freeze allows it, since the first app needs it.
+
+### 3. The first app
+
+The bill checker, in its own repository, on the released packages ([F171](src/docs/plans/F171-the-bill-checker.md),
+from F171.2 on). Each person's account owns their bills, with their consent, their subscription and deletion, and
+their bills are kept apart from everyone else's (F171.5).
+
+The bill checker needs more of the framework than that, and it comes in this milestone, beside F171's children
+(Louis, 2026-11-30). Accounts and tenants (F43). The Google suite (F157). Cost the app can see and price: a usage
+unit of its own with its margin in it (F181), estimates before a run (F6), a hard limit that reserves a request's
+cost before it is sent (F183), budgets one total every copy of the API reads (F184), and the usage view checked
+against the provider's bill (F11). And a second model that takes over when the first keeps failing (F180). F157's
+plan was written for a business's own Google, its sheets and booking requests, so what the bill checker takes from
+it is settled when its plan is read again.
+
+This milestone is also the slogan's first test. Every time the bill checker has to wait for something new in the
+framework, that shows a part of the machinery a developer still has to build themselves (see
+[Build agents, not infrastructure](#build-agents-not-infrastructure)).
+
+### 4. The hosted platform
+
+Businesses and their customers on our hosting, on the accounts and tenants the bill checker brought (F43), with
+every chat, every row of usage, every budget and the admin each belonging to one tenant. F42 is brought to the level
+a hosted service needs, with rate limits and abuse protection across customers. Retention, deletion and data
+protection are handled for each business, the admin becomes a role of a signed-in person (F108), and the hosting
+takes public traffic (F51).
+
+### Later: the engine's own repository
+
+Stage B of the Phase 10 draft moves the engine and its general packs to a repository of their own, history kept.
+It waits for the engine features: knowledge and retrieval (F45), long chats (F9), settings per role (F10), a tool
+changed mid-chat, planning and a self-check (F98), computer use (F101), images for the coding agent (F179), and what
+is left of the coding identity (CL17). The engine running its own tool loop (F186) gates no release: it stays Later
+and starts only for a shown need.
+
+## The rest of the work, by area
+
+The [TODO](TODO.md)'s rows are the build order, and this table groups them by area. The road to the releases above
+says which come first.
+
+| Area | What | Why it matters | Status | Ids |
 |---|---|---|---|---|
-| 0 to 3 | Docs and ADRs; three doors closed; the cut into engine, identities and packs; evals in C# | Measured | Done | — |
-| 3b | Evals as content: an eval is files beside its identity, a pack ships its checks, a studio in the admin portal | Measured | Done, then deleted to be rebuilt (F126.1) | F49 |
-| 3c | The cook: recipe sources read as data, then the cook as a home cook and teacher | Measured | Next, after the framework's first children; F48.1 to F48.3 done | [Puls's TODO](https://github.com/bosbevk/puls/blob/main/TODO.md) |
-| 3d | Localisation: every text from a resource file beside its enum | Configured, not coded | Next, after the framework | F46 |
-| 3e | Puls's local specialists: the where-to-buy, shop-prices and weather packs, then one specialist at a time | Measured | Next, after the framework; F50.2 done | [Puls's TODO](https://github.com/bosbevk/puls/blob/main/TODO.md) |
-| 4 | The sales playground: the demo identity, each pitch a simulation over made-up data, cost on screen | Measured | Next, after the framework | F40 |
-| 5 | Cost you can see and stop: estimates, budgets that warn, ask or stop, cost per customer, the bill check | Cost | Now, F8 done (2026-11-27) | F7 |
-| 6 | Orchestration, the engine's workflow: one delegation function, hand-off, typed results checked in code (the orchestrator as an identity dropped, 2026-11-07) | Checked, not trusted | Now, after the builder | F39 |
-| 7 | Checked and guarded: append-only history, drafts a person approves, safety and audit | Guards in code | Now: FX4 after durable sessions, F41 and F42 after the builder, F140 (2026-11-29) | FX4, F41, F42 |
-| 8 | Their systems, no code: someone else's MCP server plugged in as a pack, our guards around it | Their systems | Next | F36 |
-| 9 | What a sale needs: accounts and tenants, reliability, local models, the engine as a product, hosting | Your data, your model | Next; F61.1 to F61.5 built the accounts and F61.4 put Puls in Azure, taken down again on 2026-11-09 (louis-agent.dev runs alone); F43's first child, durable sessions, comes after F171.1 and before F157, and F8's reliability follows FX4 (2026-11-22) | F43, F8, F15, F44, F51, F61 |
-| Framework | The framework's track: a builder for the common path, its own docs, an example outside Puls, a side-by-side with Microsoft Agent Framework, packaging in place; its own repo after the engine features | The engine | Now; the example outside Puls has its service, pack, identity and recorded demo (F106.3.1, F106.3.2, F106.3.4), its workflow and second department remain; the builder comes after F42 (F140, 2026-11-22) | F106, F140, F74, F44, F47, F126 |
-| The site | louis-agent.dev: a website that sells websites with agents, its guide, its showroom, then the chat on any website and a site set up by talking to it | The offer, shown | Now, first since 2026-11-09 (ADR 0112); F124, F127, F128 and F144 done | F146, F147, F145, F139, F141, F138, F125, F131, F132, F130, F133, F134, F137, F143 |
-| Puls | Places, local businesses, sources as data, credits, vision, the cook's waves | Puls | Between the phases | [Puls's TODO](https://github.com/bosbevk/puls/blob/main/TODO.md) |
-| Later | Knowledge and retrieval, long chats, settings per role, the coding identity, and the rest | — | Later | the TODO's *Later* rows |
+| The framework's track | The builder, the docs, the example outside our own agents, the side-by-side with Microsoft Agent Framework, the packages hardened, the evals | The framework, proved | Now, the road to the releases; the builder and the evals are built | F106, F140, F74, F44, F126 |
+| Checked and guarded | Chats that keep their tools, drafts a person approves, safety and audit | Guards in code | Now: FX4 done; F41 being built, then F42 | FX4, F41, F42, FX305 |
+| Orchestration | The workflow: one delegation function, hand-off, typed results checked in code, one policy over the tree | Checked, not trusted | Now, after F42 | F39 |
+| The first app | The bill checker: a photo or a PDF of a municipal bill checked against the tariffs, the dispute drafted, a phone app with a subscription | The framework carries a real product | Now, after the engine release; F171.1 done | F171, F43, F157 |
+| Cost | Budgets that warn, ask or stop are built; estimates, the usage view checked against the bill, a hard limit and budgets shared across copies remain | Cost you can see and stop | F7 done; F181, F6, F183, F184 and F11 with the first app | F7, F181, F6, F11, F183, F184 |
+| Models | Retries are built; a second model when the first keeps failing, model limits and local models remain | Your data, your model | F8 done; F180 with the first app, F15 Next | F8, F180, F15 |
+| Their systems, no code | Someone else's MCP server plugged in as a pack, with our guards around it | Their systems | Next | F36 |
+| The hosted platform | F42 for many customers, the admin as a role, hosting for public traffic | Safe for many businesses | After the first app | F108, F51 |
+| The sites | louis-agent.dev and framework.louis-agent.dev: their guide, their pages and the chat on any website | The offer, shown | Frozen until core work needs them (Louis, 2026-11-30) | F146, F147, F145, F139, F141, F138, F125, F131, F132, F130, F133, F137, F143 |
+| Later | Knowledge and retrieval, long chats, settings per role, the CLI and Rider on the agent API, the engine's own loop, and the rest | The engine's own repository waits for them | Later | F45, F9, F10, F47, F186 |
 
-**Production ready first.** Louis, 2026-11-22: "to get it ready production ready for apps to be built on it", "The
-framework production ready". So the rows that make the framework safe to build on come before the products, whatever
-phase they sit in. After the old words are renamed (CL69) come the evals (F126), so every later change can be proved
-to have kept an agent working. Then a photo or a PDF reaches a tool (F171.1), which is engine work though the bill
-checker asked for it, and then durable sessions (F43's first child), so a restart no longer ends a conversation.
-Five rows from Phases 5, 7 and 9 follow, in the order of what hurts a person using an agent first: append-only
-history (FX4), reliability (F8) and budgets (F7). Then came the builder (F140), moved up on 2026-11-29 to right
-after the budgets (Louis: "we have to make it easy for devs to work with, to add an agent and to configure a host",
-"after f7"), and now built: every host's program is one call on .NET's host builder, so the first product host
-outside this repository is written on it, and an agent is one package a host adds with one line. Drafts and approvals (F41) and safety and audit (F42) close the run. The bill checker's
-other children and the Google suite (F157) come after. The order follows what others name for production, read on
-2026-11-22: evals early and a regression suite
-([Anthropic](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)), sessions that survive a
-restart ([Microsoft](https://learn.microsoft.com/en-us/azure/durable-task/sdks/durable-agents-microsoft-agent-framework),
-[LangGraph](https://docs.langchain.com/oss/python/langgraph/persistence)), a person approving a high-risk action
-([OpenAI](https://openai.com/business/guides-and-resources/a-practical-guide-to-building-ai-agents/)), and prompt
-injection, excessive agency and unbounded consumption on
-[OWASP's 2025 list](https://genai.owasp.org/llm-top-10/).
+**Checked and guarded** ([draft plan](src/docs/plans/phase-7-checked-and-guarded.md)). F41 makes each tool's
+declared effect the thing a host's policy reads, to run a call, ask a person first or refuse it, and turns what an
+agent proposes into a typed draft code checks. F42 then adds the untrusted-content frame, the audit log, rate
+limits and the injection simulations as the red-team suite. F42's audit line is the one record of what an agent
+did, so nothing else keeps a log of its own (Louis, 2026-11-30); its controls for a service with many customers
+belong to the hosted platform.
 
-**3b to 3e.** 3b was built (F49.1 to F49.5: the checks catalogue, evals as files, checks in packs, the studio), and
-is deleted with the old evals (F126.1). 3c: F35's
-recipe sources, library and minion are built and F48's maths too (`ScaleRecipe`, yields, a recipe or a meal); the rest
-of `WriteRecipe` (the list and its prices, F48.4), the pantry and the teaching answers (F48.5) and the cook's first wave
-(F48.6) remain, in that order ([plan](https://github.com/bosbevk/louis-agent/blob/puls-moved-out/demos/puls/docs/plans/F48-cook-and-teacher.md)). 3d is one feature, F46. 3e is
-F50: the where-to-buy and shop-prices packs are built (F50.2: branches from OpenStreetMap, Stats SA's average prices
-in Mongo, uploaded in the admin portal), the weather pack is next, then gardener, farmer, stargazer, braaimaster and
-the rest, each a role on the packs it names with its eval, run before it is shown.
+**Orchestration** ([draft plan](src/docs/plans/F39-orchestration.md)) builds the workflow, an engine capability and
+never an identity (Louis, 2026-11-07: "abandon the workflow identity idea"). It comes after F42, since its typed
+results read a delegated answer inside F42's frame. The draft's recovery contract was in its dropped Part B; when
+the triage workflow needs it, each recovery attempt is one of F42's audit lines.
 
-**4, the sales playground** ([draft plan](src/docs/plans/F40-sales-playground.md)). The demo identity: each pitch is a
-mode, a role and a small pack over made-up data, born as a simulation, so a pitch is also a measurement. The first
-three are the business plan's top ideas: the practice's invoice clerk, "get paid", the area guide; a pitch that sells
-moves to a real identity or pack in its own feature. It never touches the engine or Puls.
-
-**5, cost.** Budgets that warn, ask or stop, set on each site's admin page (F7, built:
-[LouisAgent.Api.Budgets](src/docs/projects/LouisAgent.Api.Budgets.md)); estimates (F6); the room's cost view and the
-ledger checked against the bill (F11); a customer on every ledger row with tenants (F43). OWASP LLM10:2025 is the
-standard.
-
-**6, orchestration** ([draft plan](src/docs/plans/F39-orchestration.md)), which builds the framework's fourth concept, the
-**workflow**: how one agent delegates to another, hands off, and decides on what comes back, an engine capability, never
-an identity (Louis, 2026-11-07: "abandon the workflow identity idea"). Part A: one delegation function in the engine,
-transport, credentials per peer, policy and limiter, hand-off to a named peer, typed results checked in code. Part B's
-`voorman` orchestrator as an identity is dropped; what remains is a demo of the engine's workflow, triaging a
-service's errors. With F43's saved conversations it is pulled up the TODO to right after the builder.
-
-**7, checked and guarded** ([draft plan](src/docs/plans/phase-7-checked-and-guarded.md)). FX4 first: each
-conversation's prompt and tools frozen, so an approval no longer breaks an open chat. Then F41, drafts validated in code
-and approved by a person, approval per risk from each tool's declared effect; and F42, the untrusted-content frame,
-the audit log, rate limits, injection simulations as the red-team suite.
-
-**8, their systems** ([draft plan](src/docs/plans/F36-mcp-packs.md)). An MCP client with our guards around someone
-else's tools, listed once when the host starts; annotations that only tighten approval. Every pack stays convertible
-to MCP until then (ADR 0028).
-
-**9, what a sale needs** ([draft plan](src/docs/plans/phase-9-what-a-sale-needs.md)). F61 built sign-in, tenants,
-social logins and passkeys; Puls ran from Azure (F61.4, [ADR 0095](src/docs/adr/0095-puls-runs-from-azure-and-nothing-points-at-the-pc.md))
-until FX122 took its app down on 2026-11-09, and the framework's site runs there alone, without accounts. F43's durable sessions and the tenant on every ledger row, F8's
-reliability (retries, a fallback model, timeouts), F15's local models given their whole prompt, F44's speed, metrics
-and packages, F51's gateway and uptime remain.
-
-**The framework's track** ([draft](src/docs/plans/F106-framework-track.md)). Louis, 2026-11-07: "focus on the framework
-first then build the agents", so this track runs now, and the configured agents of Phases 4 to 9 are built on it. The
-positioning: the application framework for AI agents in .NET, in four concepts (the engine is how an agent runs, an
-identity is who it is, a pack is what it can do, a workflow is how one agent delegates to another and decides on the result; Louis, 2026-11-07),
-judged by one question, does it make an agent application easier to build, extend, test or operate. Its first children: a
-builder so a first agent takes a few lines (F106.1), the framework's own docs (F106.2), an example outside Puls
-(F106.3), the same application built in Microsoft Agent Framework and compared (F106.4), and packaging in place
-(F74, the [Phase 10 draft](src/docs/plans/phase-10-engine-package.md)'s Stage A). The engine's own repo (Stage B) still
-waits for the engine features; a developer's product, never a business's. Built so far: the example's service and
-pack (F106.3.1), its identity (F106.3.2) and its recorded demo (F106.3.4); its workflow in code (F106.3.3) and its
-second department (F106.3.5) remain. The builder returned as F140 and is built: one builder a host names its parts with, and an agent one package a host
-adds with one Add method ([Ship an agent as a package](src/docs/guides/ship-an-agent.md)). The evals
-were redesigned in F126: one file of conversations beside each agent, replayed free
-([ADR 0134](src/docs/adr/0134-an-eval-is-one-file-of-conversations.md)).
-
-**The site** ([ADR 0112](src/docs/adr/0112-the-site-sells-first.md)). Louis, 2026-11-09: "Our goal is to sell websites
-with agents, and custom agents, for now. The framework takes second place to that." louis-agent.dev is that offer,
-shown: its guide, its showroom and its admin are built (F124, F127, F128, F144). Next, in the TODO's order: a
-business's agent that reports back to the guide (F146), page suggestions (F147), who a talk was with and a privacy
-page (F145), a site's own cards (F139), every part of the web ready for an agent (F141), the guide explaining with
-drawings (F138); then an agentic site ([F125](src/docs/plans/F125-an-agentic-site.md)), the chat on any website from
-one script tag ([F131](src/docs/plans/F131-the-chat-on-any-website.md)), the subdomains (F130), and a website with
-an agent set up by talking to it ([F133 draft](src/docs/plans/F133-self-serve-sites.md)).
-
-**Puls's track** ([draft](https://github.com/bosbevk/puls/blob/main/docs/plans/puls-track.md)). Every source that knows the place answers through a few tools
-whose sites are data: businesses that join, open place data, a site's own JSON-LD, a few hand-built readers where terms
-allow, the open web cited last. Listings and credits are sold only with Phase 9's accounts.
-
-## How it makes money
-
-> Written 2026-10-30, before the site began selling websites with agents (2026-11-09). The ideas, the path and the
-> prices below are from then and have not been revised.
-
-Every idea is the same product in different clothes: a hosted assistant that does one admin job inside a business's
-own systems, with answers checked in code, cost in rand and a person approving what matters. Ten ideas scored for
-South Africa (2026-10-30; the research is in the project files), the top four:
-
-| Idea | Who pays | Why |
-|---|---|---|
-| **A practice assistant for bookkeepers and tax practitioners** | The practice | 19,000+ SAIPA and SAIT members; 79% use AI already; nobody does the work between systems (email, WhatsApp, PDFs, SARS letters) with checks |
-| **"Get paid", a debtors agent for small businesses** | The business, through its accountant | 91% of SA SMEs are paid late; first-party collection stays outside the Debt Collectors Act |
-| **A FICA agent for small law firms and estate agencies** | The firm | 25,000 practitioners and agencies registered with the FIC; one firm fined R7.7 million |
-| **.NET agent engineering for companies**, services first, the licence later | A company on .NET | Money now, no new build, and the road to the engine licence |
-
-**The path.** One product for practices (idea 1) whose first job is chasing late payments for the practice's clients
-(idea 2): one product, two buyers, a practice a channel to 20 to 80 businesses, sold mostly in writing. .NET agent
-work alongside, capped at two days a week. FICA as the second product once the first has three paying clients. Puls
-stays the hobby and the showpiece: its measured numbers go on the CV and on a public results page.
-
-| Step | Done when |
-|---|---|
-| Now (F62): one-question emails to 20 people, three one-page service offers, a public results page | 3 or more replies |
-| Before the first invoice: (Pty) Ltd, SARS representative, bank account, B-BBEE affidavit, one attorney hour (POPIA) | Done |
-| Phase 4: the invoice clerk and "get paid" as simulations with cost on screen, a four-minute video | 3 of 10 practices name a price |
-| Phases 5 to 8: a price sheet (R1,500, R3,500, R6,000 a month), Xero and Sage developer accounts | Listed |
-| After Phase 9: three 60-day pilots at R1,500, setup waived | 2 of 3 renew at full price |
-| After the pilots: full price, a practice resells "get paid", FICA as product two | Ten paying clients |
-
-**The money, one practice at full price:** fee R3,500; model about R600 (2,000 conversations at R0.30); hosting about
-R130 (Azure South Africa North, shared over five clients); EFT R10; **about R2,760 left before Louis's time (79%)**.
-Pricing rules: a fixed fee that covers expected usage three times over, the ledger shown to the client, a budget that
-warns and stops, rand prices with a 20% buffer for the dollar.
-
-**Rules before the first invoice** (general information, not legal advice): we are the operator for a client's data
-under POPIA (a written operator agreement; the model runs abroad under section 72, Bedrock in `af-south-1` for clients
-who want their data in SA); debt collection first-party only, never for a cut; a FICA agent fills the forms and a person
-signs; health data not before a partner carries the compliance; (Pty) Ltd before invoicing.
-
-## The numbers we watch
-
-| Number | Target | If missed |
-|---|---|---|
-| Replies to the 20 emails | 3 or more | Change the subject line and the job named, not the product |
-| Practices that name a price | 3 of 10 | Change the kind of business before Phase 4 |
-| Cost per business conversation (the ledger) | Under R1 | Check the prompt's size |
-| Pilots that renew at full price | 2 of 3 | Fix the job, not the price |
-| Support hours per client a month | Under 4 | Fix checks, budgets and audit before the next client |
-| Gross margin per client | Above 70% | Raise the fee or cap usage |
-| Churn | Under 3% a month | Ask every leaver why |
+**Their systems** ([draft plan](src/docs/plans/F36-mcp-packs.md)). An MCP client with our guards around someone
+else's tools, listed once when the host starts, and annotations that only tighten approval. Every pack stays
+convertible to MCP until then (ADR 0028).
 
 ## Risks
 
 | Risk | What answers it |
 |---|---|
-| Local data is hard to get: one hand-built shop reader took 45 commits and was removed when no retailer answered (2026-11-04) | Published data first (Stats SA's averages, OpenStreetMap's branches); a retailer's own prices only with its permission or feed (F85); businesses that join supply their own |
+| The framework is built and never used | The release focus (Louis, 2026-11-30): a new feature starts only for a shown need, a defect, a release blocker or a learning goal he names; the bill checker is the first app on the packages |
+| The framework grows as bloated as the ones it means to replace | The slogan's measure: the code a developer writes about their own agent against the code that only makes an agent work, tested first on the bill checker; a feature starts only for a shown need |
+| AI costs grow with use | Every request costed; caching cut a run by 80%; budgets warn, ask or stop |
+| Wrong answers | Checked in code; every agent measured by its evals before release |
+| The tool loop belongs to Microsoft.Extensions.AI | F41.2's proof tests hold each behaviour the approvals rely on, on every build; an engine loop of our own (F186) starts if an upgrade breaks them |
 | Website terms forbid reading | A source is turned on only after its terms are read (ADR 0023); every fetch obeys robots.txt (ADR 0068) |
-| The grocers' own AI cooks and Google's local search | Puls competes on cross-shop, local, sourced answers, not a better chatbot |
-| AI costs grow with use | Every request costed; caching cut a run by 80%; budgets that stop come in Phase 5 |
-| Wrong answers | Checked in code; every agent measured before release |
-| Nobody pays what we hoped | The 20 emails and ten conversations first; a pilot price first; services carry the bills |
-| Xero or Sage builds it in | Sell the work between systems, outside their product |
-| The framework comes before the agents that earn money | The framework's children are small and measured (a builder, docs, an example, the side-by-side); the demand check (F62) runs meanwhile, and its replies decide how long the framework goes first |
-| One person | Ten clients is the first ceiling; checks, budgets and audit keep support under four hours a client; services capped at two days a week; no phase hurried for a sale |
-| A data breach or a POPIA complaint | No hosting for a client before Phase 9's tenants and Phase 7's audit |
-| The pace | One commit a step, reviewed; a phase is done only when its write-up is written and Louis has read it |
-
-## What we are looking for
-
-To be filled in by Louis: the ask (an amount, a partnership or a pilot business), what it pays for, and how to reach him.
+| A data breach or a POPIA complaint | No hosting for a business before F43's tenants and F42's audit; the bill checker keeps each person's bills apart (F171.5) |
+| One person | One commit a step, reviewed; the frontend frozen while the framework gets ready |
 
 ## How we work through it
 
 The repo's rules ([the development guide](src/docs/CLAUDE.md)): one step at a time, test first, each step a commit
 Louis reviews; a feature holds about ten steps, bigger work is a parent with children; every paid run waits for his
-go; every phase ends with a learning write-up. The TODO says which row comes next.
+go; every feature ends with a learning write-up. The TODO says which row comes next.
 
 ---
 [Docs index](src/docs/README.md) · Related: [TODO](TODO.md) · [Work log](src/docs/work-log.md) · [Plans](src/docs/plans/README.md)

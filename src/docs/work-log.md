@@ -12,27 +12,32 @@
 
 | Kind | Done | Open in the TODO |
 |---|---|---|
-| Features (`F`) | 189 | 78 |
-| Fixes (`FX`) | 292 | 4 |
+| Features (`F`) | 189 | 79 |
+| Fixes (`FX`) | 293 | 5 |
 | Cleanups (`CL`) | 54 | 28 |
 
 A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per item.
 
-## Open (111 in the TODO)
+## Open (112 in the TODO)
 
 | Id | What | Phase |
 |---|---|---|
-| F171 | The bill checker (Louis, 2026-11-21; 2026-11-22: "this feature is next"): a phone app that reads a Western Cape municipal account from a photo or a PDF, checks every line against Cape Town's, Swartland's and Overstrand's own tariffs and drafts the dispute, free to download with one subscription; the product in its own private `bill-checker` repository on the framework's packages, the framework's parts here: F171.1 a photo or PDF reaches a tool (done 2026-11-24); F171.2 the bills pack reads and checks; F171.3 the dispute letter; F171.4 the identity and evals; F171.5 the account, consent and our own subscriptions part; F171.6 the phone app; F171.7 the stores; F171.8 the monthly report | Now, F171.2 on after F140 |
-| F43 | Accounts, tenants and durable sessions; its first child, durable sessions, after F171.1 and before F157 | Now, F43.1 done; accounts and tenants not yet planned |
-| F180 | A second model takes over when the first keeps failing | Later |
-| F181 | A usage unit of the site's own, its name and rate, the margin in it | Later, after F7 |
-| F183 | A hard budget limit: each request reserves its estimated cost before it is sent | Later, after F7 |
-| F184 | Budgets across copies of a site: one running total every copy reads | Later, before a site scales out |
-| F6 | Cost estimates before a run | Later, after F7 |
-| F11 | The usage tab and the ledger checked against the bill | Later, after F7 |
 | F41 | Drafts and approvals: each tool's effect, approval per effect in the chat, typed drafts; three children | Now, F41.1 and F41.2 done; F41.3 after CL81 |
-| F42 | Safety and audit | Now, after F41 |
-| F157 | The Google integration suite: connect Google per tenant, read a sheet, a booking request, an Integrations section; four children | Next, after F171 |
+| FX305 | A chat answers only to who opened it: every chat route checks the caller against its opener | Now, after F41 |
+| F42 | Safety and audit; its audit line the one record of what an agent did | Now, after F41, before F39 |
+| F39 | Orchestration, Part A: delegation, typed results, a decision in code, hand-off, one policy | Now, after F42 |
+| F106 | The framework's track, before the agents | Now |
+| F74 | The packages hardened for the engine release (Stage A); a release as each feature lands; its own repo after the engine features | Now, after F106's example, docs and side-by-side |
+| F44 | The engine as a product: speed, traces and metrics | Now |
+| F171 | The bill checker (Louis, 2026-11-21; 2026-11-22: "this feature is next"): a phone app that reads a Western Cape municipal account from a photo or a PDF, checks every line against Cape Town's, Swartland's and Overstrand's own tariffs and drafts the dispute, free to download with one subscription; the product in its own private `bill-checker` repository on the framework's packages, the framework's parts here: F171.1 a photo or PDF reaches a tool (done 2026-11-24); F171.2 the bills pack reads and checks; F171.3 the dispute letter; F171.4 the identity and evals; F171.5 the account, consent and our own subscriptions part; F171.6 the phone app; F171.7 the stores; F171.8 the monthly report | Now, F171.2 on as the first app, after the engine release and the phone shell (Louis, 2026-11-30) |
+| F180 | A second model takes over when the first keeps failing | Now, with the bill checker (Louis, 2026-11-30) |
+| F181 | A usage unit of the site's own, its name and rate, the margin in it | Now, with the bill checker (Louis, 2026-11-30) |
+| F183 | A hard budget limit: each request reserves its estimated cost before it is sent | Now, with the bill checker (Louis, 2026-11-30) |
+| F184 | Budgets across copies of a site: one running total every copy reads | Now, with the bill checker (Louis, 2026-11-30) |
+| F6 | Cost estimates before a run | Now, with the bill checker (Louis, 2026-11-30) |
+| F11 | The usage tab and the ledger checked against the bill | Now, with the bill checker (Louis, 2026-11-30) |
+| F157 | The Google integration suite: connect Google per tenant, read a sheet, a booking request, an Integrations section; four children | Now, with the bill checker (Louis, 2026-11-30) |
+| F43 | Accounts, tenants and durable sessions; its first child, durable sessions, after F171.1 and before F157 | Now, F43.1 done; accounts and tenants, not yet planned, come with the bill checker (Louis, 2026-11-30) |
 | F172 | What we are building, and what just landed: a `/now` page on both sites, read live from GitHub's TODO, work log and commit scopes; ten steps | Now |
 | F158 | A chart kind in the docs' diagram tool (Louis, 2026-11-17, of the stream probe's fluency graph, his pick B of three): a line and bar chart drawn from JSON in the pictures' own look, so a measured graph is drawn like every other picture (ADR 0118) | Next |
 | F159 | The stream probe as a tool (Louis, 2026-11-17: "and the probe under tools", "store test results"): `src/tools/LouisAgent.StreamProbe` asks a site's guide with pacing on and off, stores each run's timings and the fluency chart's JSON in the docs, drawn by the tool; after F158 | Next |
@@ -48,10 +53,6 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | F138 | The guide explains with drawings: a tool gives the model a docs diagram's JSON and the widget draws it in the chat with `LouisAgent.Diagrams`; its own plan, after F127.4 | Now |
 | F132 | Found for the searches business owners make (Louis, 2026-11-10, of a search for "ai agents for my website": "is our seo geared for a search like this?"; his pick of three): a page for "AI agent for your website" (South Africa, from R500, what it does, an FAQ with FAQPage and Service data), the three demos titled for their business searches ("AI agent for a guesthouse website"), and "AI" in the landing's title; the long and local searches first, since the head term is ads and big brands; its own plan | Next, after F127.2 |
 | F130 | The subdomains, together (Louis, 2026-11-10: "demos. and framework. together, with a redesign of the framework website"), a parent with three children: F130.1 the host by name (one app answering several host names: DNS and certificates, a page per host, canonical links, sitemap and robots per host, old addresses redirected for good; about 4 steps), F130.2 `demos.louis-agent.dev` (F127.1's showroom at its root, the guide's page index and the links moved; about 3 steps), F130.3 `framework.louis-agent.dev` redesigned (what the framework is, how it works and how to build on it, for developers, while `louis-agent.dev` sells; the framework's sections move there; research, mockups and Louis's picks first); each child its own plan | Next |
-| F106 | The framework's track, before the agents | Now |
-| F74 | Packaging the engine in place, then its own repo after the engine features | Now |
-| F44 | The engine as a product | Now |
-| F39 | Orchestration | Now |
 | F62 | Validate demand | Now |
 | F63 | The reference transcripts in git | Now |
 | F64 | The judge check can't see pages | Now |
@@ -106,6 +107,7 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | F178 | Skills over MCP as SEP-2640 has it | Later |
 | F179 | The coding agent sees an image or a PDF you attach | Next, after F97.1 |
 | F182 | The evals, improved: what the old-against-new comparison found the new evals lack, in one feature | Later |
+| F186 | The engine owns its tool loop, in place of `FunctionInvokingChatClient` | Later, after F41 |
 | CL34 | The work email out of git history | Cleanups |
 | CL35 | `Web/Browsing/RedirectBodies` goes when a PuppeteerSharp release awaits its own redirect body ta… | Cleanups |
 | CL36 | Design docs for the four projects that have none | Cleanups |
@@ -327,10 +329,11 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (292 done)
+## Fixes (293 done)
 
 | Id | When | What |
 |---|---|---|
+| FX304 | 2026-11-30 | A click watch that goes while it is still starting waits for its ticket and hands it back |
 | FX303 | 2026-11-30 | A click on a card is still heard after the lit window is left behind: the click watch keeps every widget's watch |
 | FX302 | 2026-11-30 | A click on a card is answered where the visitor is: the pick goes through the guide's line, and its chip is the guide's |
 | FX301 | 2026-11-30 | The site images take their packages from Azure's mirror, so a release builds while Ubuntu's servers are down |

@@ -317,7 +317,9 @@ A click on a piece of the page asks the guide as well, and it goes the way a but
 brings a click watch of its own, and the page is listened to once for them all. The watch's script keeps each
 watch in the order it came and tells the newest, so the widget that hears the click may not be the one in front
 of the visitor. A widget that goes, as the lit window does when the visitor follows a link to another page, hands
-back the ticket it was given, and the script only takes that watch off its list. The widget that stays is told
+back the ticket it was given, and the script only takes that watch off its list. A widget can go while its
+watch's start is still on its way to the page, so it keeps the start itself, waits for the ticket that comes,
+and hands that one back. The widget that stays is told
 the next click, and the page is let go when no watch is left. The widget that hears a click
 hands the question to the line through its `Answerer`, and the widget that answers
 takes it and opens, as it does for the door. The piece the visitor picked is kept with the guide, on `KeptGuide`,

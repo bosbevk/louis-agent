@@ -21,6 +21,12 @@
 > manager, who checks everyone (a hub, never agent to agent); a branch is left with the fix, **never a PR**. Code for the fixed steps, an agent only where the next step depends
 > on what was found. This is F106.3, the framework's workflow demo.
 
+> **Changed 2026-11-30** (Louis's pick): F39 is built after F42, since A5's typed results read a delegated answer
+> inside F42's untrusted-content frame. B5a's recovery contract keeps no file of its own: when the triage workflow
+> needs it, each recovery attempt is one of F42's audit lines, the one record of what an agent did. Since this draft
+> was written, A2a's key per peer was built as `AGENT_PEER_KEYS` (F127.3.2), and F140's builder replaced
+> `AgentHost.Build`.
+
 ### Phase 6 · F39 Orchestration: one delegation function, and the orchestrator as an identity
 
 Branches `feature/F39-orchestration` (Part A) and `feature/F39-voorman-identity` (Part B). Before step A0 this section is
