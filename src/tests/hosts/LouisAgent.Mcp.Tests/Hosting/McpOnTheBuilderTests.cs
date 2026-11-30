@@ -52,7 +52,10 @@ public class McpOnTheBuilderTests
     {
         Environment.SetEnvironmentVariable("MCP_TRANSPORT", "http");
         string? key = Environment.GetEnvironmentVariable("MCP_API_KEY");
+        string? auth = Environment.GetEnvironmentVariable("AGENT_AUTH");
         Environment.SetEnvironmentVariable("MCP_API_KEY", McpKey);
+        // Cleared, so a machine with AGENT_AUTH=off, which opens the server on purpose, can't make the key's test pass.
+        Environment.SetEnvironmentVariable("AGENT_AUTH", null);
         try
         {
             var builder = (WebApplicationBuilder)McpHost.CreateBuilder([]);
@@ -84,6 +87,7 @@ public class McpOnTheBuilderTests
         finally
         {
             Environment.SetEnvironmentVariable("MCP_API_KEY", key);
+            Environment.SetEnvironmentVariable("AGENT_AUTH", auth);
         }
     }
 
