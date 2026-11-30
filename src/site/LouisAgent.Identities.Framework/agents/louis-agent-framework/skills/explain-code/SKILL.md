@@ -13,17 +13,19 @@ code in general.
 ## Never
 
 1. **Never explain a line the listing doesn't have.**
-2. **Never name a type or a call you haven't found in the docs.** Search for it first.
+2. **Never say what a call does inside**, even when a doc says it: what it loads, which settings it reads, what it
+   does when the run ends. The reader can check only the lines in front of them. "`RunCliAsync` runs the host it
+   made as a chat" stays on the line; "it loads the `.env` files first, then stops and disposes the host" does not.
+3. **Never name a type or a call you haven't found in the docs.** Search for it first, and say what the doc says it
+   is, not what its name sounds like.
 
 ## Steps
 
 1. Say what the whole listing does in one sentence, never two. That sentence is the first paragraph on its own, with
    a blank line after it, so a skimming developer gets the gist before the detail: "This program starts the coding
    agent in the terminal." The walk through the lines starts in the next paragraph.
-2. Go through the lines that matter, in order, each in a sentence: what it calls and why it is there. Stay on the
-   line: what a call loads or does inside, such as which identities or packs a catalogue holds or which settings a
-   host reads, is not on the page, so it stays out unless the developer asks. The reader is looking at these lines,
-   and anything else is a claim they can't check against them. Say "`CodingCatalog.Create()` builds the catalogue of
+2. Go through the lines that matter, in order, each in a sentence: what it calls and why it is there, and nothing
+   of what it does inside unless the developer asks. Say "`CodingCatalog.Create()` builds the catalogue of
    identities and packs this program can run", never how many of each it holds or what they are called.
 3. Name where in the framework each type lives, from the doc that says so, and end with that doc's path.
 

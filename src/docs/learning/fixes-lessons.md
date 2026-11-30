@@ -1298,7 +1298,17 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
-## FX280 · An eval asks about the code people see today
+## FX282 · A rule the model must keep goes where it reads first
+
+The framework Orbi's `explain-code` skill already said to stay on a listing's lines, but in the middle of a step,
+after the Never list. Asked about the builder's `Program.cs`, the agent read the ADR, then explained what two calls do
+inside and got a third one wrong. Moving that rule into the Never, with this very case as its example, fixed it on
+the next live run: all twelve of the eval's conversations passed, for about three cents. One repeat shows the change
+can work, not that it always will, so the next runs with three repeats are what will tell. Where a rule sits in a
+prompt is part of what it says. Skill 3 (prompt design: the rules a model must never break come first, with an
+example).
+
+## FX283 · An eval asks about the code people see today
 
 The framework Orbi's eval had a case that pasted a `Program.cs` and asked the agent to explain it. When F140.1 moved
 every program onto the builder, the page started showing other lines, but the case kept the old ones, so it went on

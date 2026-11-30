@@ -13,7 +13,7 @@
 | Kind | Done | Open in the TODO |
 |---|---|---|
 | Features (`F`) | 180 | 80 |
-| Fixes (`FX`) | 270 | 4 |
+| Fixes (`FX`) | 272 | 4 |
 | Cleanups (`CL`) | 50 | 27 |
 
 A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per item.
@@ -319,11 +319,12 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (270 done)
+## Fixes (272 done)
 
 | Id | When | What |
 |---|---|---|
-| FX280 | 2026-11-30 | The framework Orbi's explain-code case shows the builder's listing, and its recordings are a live run's again |
+| FX282 | 2026-11-30 | The framework Orbi explains a listing's lines and never what its calls do inside; measured live, 12 of 12 |
+| FX283 | 2026-11-30 | The framework Orbi's explain-code case shows the builder's listing, and its recordings are a live run's again |
 | FX281 | 2026-11-30 | The ACP server stops waiting for stdin on a stop and joins its requests on every way out; -32600 for a line that is no request |
 | FX280 | 2026-11-29 | With two guides in place on a page, every place that scrolls away steps back, so one off screen never answers |
 | FX279 | 2026-11-29 | SIGQUIT is a console host's graceful stop on Windows alone, so Unix keeps its core dump |
