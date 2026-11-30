@@ -27,6 +27,9 @@
     <ProjectReference Include="..\..\..\..\src\tests\shared\LouisAgent.Testing\LouisAgent.Testing.csproj" />
     <!-- F18 step 7.6.3: the in-memory API host, the built dlls and the store contracts both the unit and the integration tests use. -->
     <ProjectReference Include="..\LouisAgent.Api.Testing\LouisAgent.Api.Testing.csproj" />
+    <!-- F140.2: the stage tests build a host with the evals and the budgets, as the sites' programs do. -->
+    <ProjectReference Include="..\..\..\..\src\hosts\LouisAgent.Api.Evals\LouisAgent.Api.Evals.csproj" />
+    <ProjectReference Include="..\..\..\..\src\hosts\LouisAgent.Api.Budgets\LouisAgent.Api.Budgets.csproj" />
   </ItemGroup>
 
   <ItemGroup>
