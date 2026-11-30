@@ -196,10 +196,11 @@ public class DocsDiagramsTests
     /// <summary>Every diagram's JSON file in the docs.</summary>
     private static IReadOnlyList<string> Diagrams() => DiagramSync.Find(DiagramSync.Roots(TestPaths.RepoRoot));
 
-    /// <summary>Every doc the tool's roots hold, and the repo's README.</summary>
+    /// <summary>Every doc the tool's roots hold, and the two at the repo's root that show a picture.</summary>
     private static IEnumerable<string> Docs() => DiagramSync.Roots(TestPaths.RepoRoot).Where(Directory.Exists)
         .SelectMany(root => Directory.EnumerateFiles(root, "*.md", SearchOption.AllDirectories))
-        .Append(Path.Combine(TestPaths.RepoRoot, "README.md"));
+        .Append(Path.Combine(TestPaths.RepoRoot, "README.md"))
+        .Append(Path.Combine(TestPaths.RepoRoot, "ROADMAP.md"));
 
     /// <summary>The first line of each Mermaid block in a doc, which names the kind of chart it draws.</summary>
     private static IEnumerable<string> MermaidStarts(string doc)
