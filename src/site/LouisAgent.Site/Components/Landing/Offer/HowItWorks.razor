@@ -1,0 +1,15 @@
+@* How it works: three steps from the first word to a site that is yours, each a tile with its small drawing
+   from its file, drawn by the framework's MarkImage (ADR 0125), and its sentence from LandingWords. The tiles rise
+   one after another. *@
+<Band Id="how" Topic="how it works" Title="Three steps, and you try it first.">
+    <TileRow>
+        @for (var index = 0; index < Steps.Count; index++)
+        {
+            var step = Steps[index];
+            <Tile Delay="index">
+                <MarkImage Src="@step.Drawing" Class="landing-step" />
+                @step.Text
+            </Tile>
+        }
+    </TileRow>
+</Band>

@@ -1,8 +1,9 @@
 namespace LouisAgent.Site.Tests.Styles;
 
 /// <summary>
-/// The framework's site's stylesheet is Sass: <c>app.scss</c> lists the framework's rules and the two themes, so it
-/// keeps no copy (F124), and nothing of the site's own (FX162). What's checked is what the build really made.
+/// The framework's site's stylesheet is Sass: <c>app.scss</c> lists the framework's rules and the three themes, so it
+/// keeps no copy, and of the site's own only the landing's street. What's checked is what the build
+/// really made.
 /// </summary>
 public class StylesheetTests
 {
@@ -10,12 +11,11 @@ public class StylesheetTests
     private static readonly SassStylesheet Css = SassStylesheet.Of("LouisAgent.Site");
 
     /// <summary>
-    /// The site decides no look of its own (FX162, Louis: "remove all custom css from .site we should just use the
-    /// theme", "I need all custom css out immediately"): it lists no partial of its own, and no component of it has
-    /// a sheet beside it.
+    /// The site decides no look of its own but its street, and every other look is the theme's: it lists one
+    /// partial of its own, the street behind the landing's hero, and no component of it has a sheet beside it.
     /// </summary>
     [Test]
-    public void TheSite_HasNoStylesOfItsOwn()
+    public void TheSite_HasNoStylesOfItsOwn_ButTheStreet()
     {
         string site = Path.Combine(TestPaths.RepoRoot, "src/site/LouisAgent.Site");
         var sheets = Directory.EnumerateFiles(site, "*.scss", SearchOption.AllDirectories)
@@ -26,8 +26,31 @@ public class StylesheetTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(Css.Listed().Where(partial => partial.StartsWith("site/")), Is.Empty);
-            Assert.That(sheets, Is.EqualTo(new[] { "Styles/app.scss" }));
+            Assert.That(Css.Forwards(), Is.EqualTo(new[] { "landing/street" }));
+            Assert.That(sheets.Order(), Is.EqualTo(new[] { "Styles/app.scss", "Styles/landing/_street.scss" }));
+        });
+    }
+
+    /// <summary>
+    /// The street behind the landing's hero follows the page's style: the street at night in dark, at dusk
+    /// in light, each a picture the browser finds from where the CSS sits.
+    /// </summary>
+    [TestCase("dark", "street-night.svg")]
+    [TestCase("light", "street-dusk.svg")]
+    public void TheStreet_FollowsTheStyle(string style, string picture)
+    {
+        string css = Css.Read();
+        string selector = $":root[data-style={style}] .landing-street {{";
+        int start = css.IndexOf(selector, StringComparison.Ordinal);
+        Assert.That(start, Is.GreaterThanOrEqualTo(0), $"the build has a rule for {selector}");
+
+        string rule = css[start..css.IndexOf('}', start)];
+        var found = Css.Urls().Where(url => url.Url.EndsWith(picture, StringComparison.Ordinal)).ToList();
+        Assert.Multiple(() =>
+        {
+            Assert.That(rule, Does.Contain($"images/landing/{picture}"));
+            Assert.That(found, Is.Not.Empty, "the sheet points at the picture");
+            Assert.That(found.Where(url => !File.Exists(url.Target)), Is.Empty, "the picture is on disk");
         });
     }
 

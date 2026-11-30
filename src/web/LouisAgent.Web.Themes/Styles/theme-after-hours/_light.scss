@@ -205,6 +205,8 @@
     --web-step-radius: var(--web-small-radius);
     --web-step-face: var(--bs-font-monospace);
     --web-working-light: var(--bs-secondary-color);        // the working line is plain words: no band of light
+    --web-sign-fill: var(--web-violet-3);                  // a shop window's sign: a deep violet plate,
+    --web-sign-ink: var(--web-violet-0);                   // with pale words
 
     // The mark is flat's, so this serves flat's files and adds none of its own; flat's version is the address's.
     @include theme-art.marks-only(flat, light, 3);

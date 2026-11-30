@@ -41,6 +41,29 @@ public class WorkWithUsPageTests
         });
     }
 
+    /// <summary>
+    /// The page shows who builds it, with his face and his name, once, since a small owner buys from a person. It
+    /// leads to his CV.
+    /// </summary>
+    [Test]
+    public void ThePage_ShowsWhoBuildsIt_WithHisFace()
+    {
+        using var ctx = SitePageContext.Create();
+
+        var band = ctx.Render<WorkWithUsPage>().Find("section#who");
+
+        var cv = band.QuerySelectorAll("a").Single(link => link.GetAttribute("href") == "/cv");
+        Assert.Multiple(() =>
+        {
+            Assert.That(band.QuerySelector("h2")!.TextContent, Is.EqualTo("Built by Louis Marais in Malmesbury."));
+            Assert.That(band.QuerySelector("img.profile-photo")!.GetAttribute("src"),
+                Is.EqualTo("images/louis-marais.jpg"));
+            Assert.That(band.QuerySelector("img.profile-photo")!.GetAttribute("alt"), Is.EqualTo("Louis Marais"));
+            Assert.That(cv.TextContent.Trim(), Is.EqualTo("Read his CV"));
+            Assert.That(band.TextContent, Does.Not.Contain(":").And.Not.Contain(";"));
+        });
+    }
+
     /// <summary>What we built can be tried: the demos on this site, and the framework's own site in a new tab.</summary>
     [Test]
     public void SeeItWorking_LeadsToTheDemos_AndTheFrameworksSite()

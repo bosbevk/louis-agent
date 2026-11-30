@@ -1,0 +1,70 @@
+/* The street the landing's hero stands on: the site's one look of its own, on the class it names as
+   SiteHero's ground (ADR 0125). Every shop is shut, and where the guesthouse stood there is a gap, its middle at 69%
+   of the picture, for the lit window to stand in. The hero places the ground, behind it on a wide screen and as a
+   strip under the words on a phone; this sheet only says which picture, and where across it the gap should land, so
+   the gap stands under the window on a wide screen and in the middle of a phone's strip. */
+.landing-street {
+    background-position-x: 84%;
+}
+
+/* Under Bootstrap's lg breakpoint the hero shows its ground as a 16rem strip, the picture at twice the strip's height
+   so the strip holds its lower half. The street is drawn 16 by 9, so at that height it is about 57rem wide, and a
+   strip wider than that, on a tablet, would leave the page bare at its sides. There the street grows to the strip's
+   width instead, still from its foot. Led by the hero's class, so it wins over the hero's own sheet. */
+@media (max-width: 991.98px) {
+    .hero .hero-ground.landing-street {
+        background-size: max(100%, 57rem) auto;
+    }
+}
+
+/* The street at 23:07 in the dark style, and the same street at dusk in the light one. */
+:root[data-style="dark"] .landing-street {
+    background-image: url("../images/landing/street-night.svg");
+}
+
+:root[data-style="light"] .landing-street {
+    background-image: url("../images/landing/street-dusk.svg");
+}
+
+/* The lit window on the street, and the second one the next step's buttons stand in: as wide as a shop front reads
+   well; the street's is centred by Bootstrap's mx-auto in the markup, and the next step's stands in line with its
+   words. The street's pane is as tall as the guide in place needs, since
+   the guide fills the box the page gives it. */
+.landing-window,
+.landing-ask-window {
+    max-width: 28rem;
+}
+
+.landing-ask-window .button-row {
+    row-gap: 1.5rem;
+}
+
+.landing-window .shop-window-pane {
+    height: 30rem;
+}
+
+/* The same street by day, in the morning band, cropped around the guesthouse on a phone. On a wide screen it is
+   the whole street. Under the hero's own breakpoint, Bootstrap's lg, below 992 pixels, the whole street would be a
+   strip too thin to read its signs, so it stands taller and is cropped, the guesthouse (at 69% across the drawing)
+   kept near the middle. The mark's own sheet fills its place, so the class is led by the mark's to win over it. */
+@media (max-width: 991.98px) {
+    img.mark-image.landing-morning {
+        height: 13rem;
+        object-fit: cover;
+        object-position: 81% 100%;
+    }
+}
+
+/* The morning's request on a phone: a fact is as wide as its longest word, and the guest's address is one long word,
+   so on a narrow panel it ran past the panel's edge. A fact here may break anywhere it has to, which only happens
+   when a word can't fit its line. */
+.landing-morning-band .fact {
+    overflow-wrap: anywhere;
+}
+
+/* The three small drawings of how it works, each over its sentence in a tile. The mark's own sheet fills the place
+   it is put in, and inside a tile's words that place is only as tall as the tile allows, so the sentence would spill
+   out under it. Here the drawing keeps its own shape instead. */
+img.mark-image.landing-step {
+    height: auto;
+}

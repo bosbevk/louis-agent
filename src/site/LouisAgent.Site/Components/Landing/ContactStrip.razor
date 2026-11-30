@@ -1,9 +1,13 @@
-@* The landing's last band (F118, FX163): the end of the tour, with a heading like every other section's (Louis: "take
-   the black panel out, give it the same headings as the start and say this is the end of the tour"). It asks the
-   agent, Orbi, to take the visitor's details, or leads to the contact page; a quote follows a short call. *@
-<Band Id="contact" Topic="the end of the tour" Title="Shall we build yours?" Summary="Leave your details with Orbi below, or write to us. We quote each business after a short call.">
-    <ButtonRow>
-        <AskButton Text="Leave your details" Question="I would like a website with an agent for my business. Please take my details so I can get a quote." />
-        <LinkButton Href="/contact" Text="Write to us" Kind="ButtonKind.Quiet" />
-    </ButtonRow>
+@* The landing's last band, the next step: the end of the tour, with a heading like every other section's and no
+   panel of its own. Its two buttons stand in a second lit window, the framework's ShopWindow, the guesthouse's
+   again, as wide as the street's: one asks the agent, Orbi, to take the visitor's details, and one leads to the
+   contact page. A quote follows a short call. *@
+<Band Id="contact" Topic="the end of the tour" Title="Ask for a website like this one." Summary="Leave your details with Orbi below, or write to us. We quote each business after a short call.">
+    <ShopWindow Sign="Seemeeu Guesthouse" Label="The two ways to ask, in the guesthouse's lit window"
+                Class="landing-ask-window">
+        <ButtonRow>
+            <AskButton Text="Leave your details" Question="I would like a website with an agent for my business. Please take my details so I can get a quote." />
+            <LinkButton Href="/contact" Text="Write to us" Kind="ButtonKind.Quiet" />
+        </ButtonRow>
+    </ShopWindow>
 </Band>

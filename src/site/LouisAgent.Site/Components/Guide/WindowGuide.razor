@@ -1,0 +1,6 @@
+@using LouisAgent.Web.Controls.Widget
+@* The site's guide in a place of its own: the same guide as the bar, by the same identity and with
+   GuideWords' words, standing always open in the box the page gives it, such as the landing's lit window. Two
+   widgets of one identity share one kept guide, so what is typed here is there in the bar too. *@
+<ChatWidget Identity="@Identity" Title="@GuideWords.Title" Greeting="@GuideWords.Greeting"
+            Placeholder="@GuideWords.Placeholder" ShowWork="false" Layout="WidgetLayout.InPlace" />

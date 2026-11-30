@@ -1,0 +1,11 @@
+@* A shop's lit window: its sign over a framed pane, the page's own content inside it, and a quiet note under it. The
+   column, its gaps and its padding are Bootstrap's classes (ADR 0085); the sign's label and the pane's light are the
+   theme's, in the sheet beside this file. *@
+<div class="shop-window d-flex flex-column align-items-center gap-3 @Class" role="group" aria-label="@Label">
+    <p class="shop-window-sign mb-0 px-4 py-2 fw-semibold text-center">@Sign</p>
+    <div class="shop-window-pane w-100 p-3 p-md-4">@ChildContent</div>
+    @if (Note is not null)
+    {
+        <p class="shop-window-note mb-0 small font-monospace text-center text-body-secondary">@Note</p>
+    }
+</div>

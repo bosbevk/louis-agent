@@ -35,6 +35,38 @@
 .hero.is-centred .actions { justify-content: center; }
 .hero.is-centred .hero-aside { width: 100%; max-width: 980px; text-align: start; }
 
-@media (max-width: 900px) {
+/* On a ground: the hero runs edge to edge past the page's column, its words keep the gutter, and it leaves
+   room under them for the ground's foot. The ground fills the hero behind the words and the aside, its picture the
+   site's, set on the class it named, standing on the ground's foot and covering the rest. The page's frame clips
+   what a scrollbar would take, so nothing scrolls sideways. */
+.hero.has-ground {
+    position: relative;
+    isolation: isolate;
+    margin-inline: calc(50% - 50vw);
+    padding-bottom: max(24rem, 24vw);
+}
+
+.hero-ground {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position-y: 100%;
+}
+
+/* Under Bootstrap's lg breakpoint, below 992 pixels, the hero is one column, and the ground is a strip in the flow
+   between the words and the aside, edge to edge, showing the lower half of its picture, where a ground's foot is.
+   Bootstrap's position classes are not responsive, so this is here. Bootstrap is loaded as CSS, not Sass, so there
+   is no breakpoint mixin to call: the value is Bootstrap's own for lg. */
+@media (max-width: 991.98px) {
     .hero, .hero.with-aside { grid-template-columns: minmax(0, 1fr); padding-top: 48px; }
+    .hero.has-ground { padding-bottom: 64px; }
+    .hero-ground {
+        position: static;
+        z-index: auto;
+        height: 16rem;
+        margin-inline: calc(-1 * var(--site-gutter, 24px));
+        background-size: auto 200%;
+    }
 }

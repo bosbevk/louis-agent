@@ -165,6 +165,12 @@ small corner, since flat's only ball is its mark. Glass draws it as its main but
 press's fill, as a circle with the number in the sans face: a purple glass circle. Code review's retro does the same
 as glass, so its steps look as they always did.
 
+A shop window's sign, the name a shop hangs over its lit window, is drawn from two names: its plate,
+`--web-sign-fill`, and its words, `--web-sign-ink`. Glass, flat and retro make it a plain tag's chip, the tag's
+drawing over the third grey, in the words of what holds the window, so a sign there looks like any other label.
+After hours paints it as the guesthouse in its street hangs its name, a deep violet plate, `#3a22c4`, with the
+palest violet words, `#e2dfff`, in both styles.
+
 Every theme sets four corners beside a card's, by what wears them, and glass, flat and retro give them the same
 values: small 6, such as a menu's row, a code word or flat's step number; a block 10, such as a listing of code or a
 card of the page turn; a window 18, such as the search window or the agent's panel; and a pill 999, round at its
@@ -261,7 +267,7 @@ worked out and never rounded up. It checks the page's words on the page, a panel
 inset, the bar, a chip, a veil, a frosted float and a code listing. It checks a card's words on the card and on each
 of the four grounds a piece inside the card draws, and a tile's status, in place or still open, over its wash on a
 card. It checks a step's
-number, a code word, the main button, the second button under the pointer and your own message on their fills, both
+number, a code word, a shop window's sign, the main button, the second button under the pointer and your own message on their fills, both
 on the page and inside a card, and a listing's numbers and comments on the code's ground. It also checks the purple
 of a topic line on the page, and the picked row of a menu over the tint of the brand's colour it is laid on. That
 last one needs a colour laid over another, so the shared `Contrast` can also blend a see-through colour over a
