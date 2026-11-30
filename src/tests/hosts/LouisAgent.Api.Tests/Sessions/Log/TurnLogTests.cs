@@ -10,18 +10,19 @@ using Microsoft.Extensions.AI;
 namespace LouisAgent.Api.Tests.Sessions.Log;
 
 /// <summary>
-/// F127.8, for louis-agent.dev's overview (Louis's pick, design A): every turn writes one line beside the ledger with
-/// the page, the part of the site, who answered and the tools it called, and never the visitor's words.
+/// Every turn writes one line beside the ledger, for a site's overview, with the page, the part of the site, who
+/// answered and the tools it called, and never the visitor's words.
 /// </summary>
 public class TurnLogTests
 {
+    /// <summary>This test's own folder, where the turn log is written.</summary>
     private string _folder = "";
 
     /// <summary>A folder of its own for each test.</summary>
     [SetUp]
     public void MakeFolder()
     {
-        _folder = Path.Combine(Path.GetTempPath(), "turn-log-" + Guid.NewGuid().ToString("N"));
+        _folder = Path.Combine(Path.GetTempPath(), $"turn-log-{Guid.NewGuid():N}");
         Directory.CreateDirectory(_folder);
     }
 
@@ -36,8 +37,8 @@ public class TurnLogTests
             _ => new ChatResponse(new ChatMessage(ChatRole.Assistant,
                 [new FunctionCallContent("call_1", "ShowPage", new Dictionary<string, object?> { ["path"] = "/x" })])),
             _ => new ChatResponse(new ChatMessage(ChatRole.Assistant, [new TextContent("There it is.")])));
-        var engine = new AgentEngine(new CompositeSkillProvider(), model, TestPaths.Agent(), toolsets: [],
-            usageSink: new ListUsageSink());
+        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent())
+            .WithToolsets([]).WithUsage(new ListUsageSink()).Build();
         var session = new AgentSession("sess_log", engine, [TestToolset.Web.Wire()], 0, UsageTags.None)
         {
             Page = new PageRequest("/framework/packs", "Packs", "Every pack.", Focus: "framework"),

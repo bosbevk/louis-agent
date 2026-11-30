@@ -21,18 +21,20 @@ namespace LouisAgent.Coding.Tests.Golden;
 /// </summary>
 public class ModelRequestSnapshotTests
 {
+    /// <summary>The golden file what the model is sent is held to.</summary>
     private static readonly string GoldenFile =
         Path.Combine(TestPaths.RepoRoot, "demos/louis-agent/tests/LouisAgent.Coding.Catalog.Tests/Golden",
             "ModelRequestSnapshot.json");
 
+    /// <summary>Pretty JSON, with the texts' characters left as they are.</summary>
     private static readonly JsonSerializerOptions Json = new()
     {
         WriteIndented = true,
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
     };
 
+    /// <summary>This test's own skills folder, also its workspace.</summary>
     private string _skillsDir = null!;
-
 
     /// <summary>Each test gets an empty skills folder of its own.</summary>
     [SetUp]
@@ -55,21 +57,20 @@ public class ModelRequestSnapshotTests
             DefaultVoice = CodingPrompts.Catalog.DefaultVoice,
             SkillsDirectory = _skillsDir,
             RatesUrl = null,
-            // The agents toolset needs a peer; AskAgent asks lookup agents too (F127.5), so no model map is needed for
-            // it.
+            // The agents toolset needs a peer; AskAgent asks lookup agents too, so no model map is needed for it.
             AgentPeers = new Dictionary<string, Uri> { ["coder"] = new("http://coder.test/") },
-            // F33: a browser for the web toolset's renderer; building the engine connects to nothing. (The shops are
-            // a pack, CL15.)
+            // A browser for the web toolset's renderer; building the engine connects to nothing.
             BrowserUrl = "http://browser.test:9222",
         };
-        // Every toolset (F5: an engine has only what it's given), in the catalogue's order, which is the file's.
+        // Every toolset, since an engine has only what it's given, in the catalogue's order, which is the file's.
         var context = new ToolsetContext(options, WebAccess.Create(options));
         var toolsets = CodingPrompts.Catalog.Resolve(CodingPrompts.Catalog.Toolsets.Select(t => t.Name), context);
-        return new AgentEngine(SkillLoader.Load(options, toolsets), new FakeChatClient(), options, supportsTools,
-            toolsets: ToolsetCatalog.BuildTools(toolsets, context), selfExtension: true)
-        {
-            SkillsDirectory = _skillsDir,
-        };
+        return AgentEngine.CreateBuilder(SkillLoader.Load(options, toolsets), new FakeChatClient(), options)
+            .WithSupportsTools(supportsTools)
+            .WithToolsets(ToolsetCatalog.BuildTools(toolsets, context))
+            .WithSelfExtension(true)
+            .WithSkillsDirectory(_skillsDir)
+            .Build();
     }
 
     /// <summary>
@@ -78,28 +79,42 @@ public class ModelRequestSnapshotTests
     private string Snapshot()
     {
         AgentEngine engine = Engine();
-        var snapshot = new
-        {
-            Tools = engine.Tools.OfType<AIFunction>()
-                .Select(t => new
-                {
-                    t.Name,
-                    t.Description,
-                    Schema = JsonDocument.Parse(t.JsonSchema.GetRawText()).RootElement
-                }),
-            SystemPrompt = engine.SkillDocumentation,
-            NoToolsHistory = Engine(supportsTools: false).StartConversation().Messages.Select(m => new
-            {
-                Role = m.Role.Value,
-                m.Text
-            }),
+        var snapshot = new ModelRequest(
+            [.. engine.Tools.OfType<AIFunction>().Select(SnapshotTool.Of)],
+            engine.SkillDocumentation,
+            [.. Engine(supportsTools: false).StartConversation().Messages.Select(SnapshotMessage.Of)],
             ToolCallGuards.TruncatedCallMessage,
-            TurnRunner.ContinueAfterCutOffMessage,
-        };
-        return JsonSerializer.Serialize(snapshot, Json)
+            TurnRunner.ContinueAfterCutOffMessage);
+        string json = JsonSerializer.Serialize(snapshot, Json)
             .Replace(JsonEncodedText.Encode(_skillsDir).ToString(), "<skills>")
             .Replace(_skillsDir, "<skills>")
-            .ReplaceLineEndings("\n") + "\n";
+            .ReplaceLineEndings("\n");
+        return $"{json}\n";
+    }
+
+    /// <summary>
+    /// What the golden file holds: the tools, the system prompt, a no-tools chat's opening and two texts.
+    /// </summary>
+    private sealed record ModelRequest(
+        List<SnapshotTool> Tools,
+        string SystemPrompt,
+        List<SnapshotMessage> NoToolsHistory,
+        string TruncatedCallMessage,
+        string ContinueAfterCutOffMessage);
+
+    /// <summary>A tool as the model reads it: its name, its description and its parameters.</summary>
+    private sealed record SnapshotTool(string Name, string Description, JsonElement Schema)
+    {
+        /// <summary>The tool's three parts, its schema parsed so the file shows it as JSON.</summary>
+        public static SnapshotTool Of(AIFunction tool) =>
+            new(tool.Name, tool.Description, JsonDocument.Parse(tool.JsonSchema.GetRawText()).RootElement);
+    }
+
+    /// <summary>A message of the chat's opening: who says it and what.</summary>
+    private sealed record SnapshotMessage(string Role, string Text)
+    {
+        /// <summary>The message's role and words.</summary>
+        public static SnapshotMessage Of(ChatMessage message) => new(message.Role.Value, message.Text);
     }
 
     /// <summary>What the model is sent matches the golden file.</summary>

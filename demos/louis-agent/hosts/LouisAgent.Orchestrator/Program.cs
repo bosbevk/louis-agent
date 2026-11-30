@@ -68,7 +68,7 @@ void Log(OrchestratorLogMessage message, object? values = null) =>
 void Warn(OrchestratorLogMessage message, object? values = null) => log.Log(LogLevel.Warning, message, values);
 
 // Prices and rates as louis-agent's (in the demo, from demo-api's /v1/prices and /v1/rates), so both agents' costs, and
-// the comms log's sums of them, are in one currency at one rate (F14).
+// the comms log's sums of them, are in one currency at one rate.
 PriceTable prices = PriceTableLoader.Load(agentOptions);
 ExchangeRates rates = ExchangeRatesLoader.Load(agentOptions, prices.Currency);
 DisplayCurrency display = DisplayCurrency.Resolve(agentOptions, prices.Currency, rates);
@@ -80,13 +80,13 @@ var tools = new ServiceTools(options, feed, louisAgent, methods, comms);
 var checks = new FixChecks(options, methods, comms);
 var clientFactory =
     new LlmClientFactory([AnthropicProvider.Instance, OllamaProvider.Instance, OpenAiCompatibleProvider.Instance]);
-var engine = new AgentEngine(skills, clientFactory.Create(llm), agentOptions, llm.ResolveSupportsTools(),
-    toolsets: [tools, checks],
-    usageSink: UsageLedger.Open(agentOptions, prices), usageMapper: clientFactory.CreateUsageMapper(llm))
-{
-    Thinking = llm.ResolveThinking(),
-    Display = display,
-};
+var engine = AgentEngine.CreateBuilder(skills, clientFactory.Create(llm), agentOptions)
+    .WithSupportsTools(llm.ResolveSupportsTools())
+    .WithToolsets([tools, checks])
+    .WithUsage(UsageLedger.Open(agentOptions, prices), clientFactory.CreateUsageMapper(llm))
+    .WithThinking(llm.ResolveThinking())
+    .WithDisplay(display)
+    .Build();
 
 var watching = new WatchingHoles(options.Service, options.ErrorLogPath);
 Log(OrchestratorLogMessage.Watching, watching);
@@ -155,7 +155,7 @@ while (!stop.IsCancellationRequested)
         }
         catch (Exception ex)
         {
-            // Left unprocessed, so the next poll retries it. A timed-out model request ends up here too (FX7).
+            // Left unprocessed, so the next poll retries it. A timed-out model request ends up here too.
             var failed = new TriageFailedHoles(error.Id, ex.Message);
             log.Log(LogLevel.Error, OrchestratorLogMessage.TriageFailed, failed);
             comms.EndEvent(TriageOutcome.Failed, $"triage failed: {ex.Message}", "", TriageUsage());
