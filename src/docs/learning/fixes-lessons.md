@@ -1298,6 +1298,20 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX299 · Close the door every route passes through, not each route
+
+FX297 stopped the clean filter by reading attributes from git's empty tree, and a review found two more ways in:
+`.git/info/attributes`, which outranks every other source, and the file `core.attributesFile` names. Each could
+still send a file through a planted filter, and the `process` filter they named ran on a status. Adding a flag per
+source would have chased routes. Looking one level down found the point they all share: an attribute only names a
+driver, and the program comes from five configuration key families, a filter's clean, smudge and process and a diff
+driver's textconv and command. So a read now asks git for every one of those keys that is set and passes each
+empty, whichever source names the driver, and refuses to run when git can't list them. The empty tree went with it,
+and the repository's line-ending rules came back, a cost FX297 had paid for nothing. The test plants all five
+families in each of the three sources, the monitor and the external diff, and checks each read's answer as well as
+its silence. Skill 15 (safety and security: guard the shared point a capability needs, so a new route to it is
+already closed).
+
 ## FX298 · Taking a default away is a promise to put something in its place
 
 With the Tab key on it, a button in After hours or flat looked exactly as it does at rest. Nothing said where the

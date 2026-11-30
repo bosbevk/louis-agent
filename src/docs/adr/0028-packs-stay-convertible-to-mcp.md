@@ -4,7 +4,8 @@
 **Recorded:** 2026-10-19 · **Amended:** 2026-11-30 (F41.1, Louis's pick "Amend ADR 0028": every tool declares its
 effect; then, from the review of PR #632, his pick "Reads hook-free, writes risky": the process sentence names code
 the model or the workspace chooses, a git command that fires hooks among it; and with FX297, on his pick "Harden
-the reads", the git reads turn off every program the repository could name)
+the reads", the git reads turn off every program the repository could name; FX299, on his pick "Blank the drivers,
+drop attr-source", does that for every attribute source by blanking the driver programs)
 
 ## Context
 
@@ -66,8 +67,10 @@ when a session opens; doing nothing.
   info probes that run one fixed command, such as `DotNetSdkInfo`, stay declared destructive like the rest of their
   packs, so a policy built on the effect asks before them too. And every git command that writes fires the
   repository's hooks, so a policy asks before each commit. The git pack's reads turn off every program the
-  repository could name (no optional lock, no filesystem monitor, no filter, diff driver, textconv or signature
-  check), so they stay read-only, at the cost of ignoring the repository's `.gitattributes` when they read.
+  repository could name: no optional lock, no filesystem monitor, no signature check, no external diff, and every
+  driver program blanked, the five key families `filter.*.clean`, `filter.*.smudge`, `filter.*.process`,
+  `diff.*.textconv` and `diff.*.command`, so a driver any attribute source names has nothing to run. A read that
+  can't list them doesn't run. So the reads stay read-only, and a new read goes through `GitRunner.Read`.
 - A server that is down when the host starts stays off until a refresh or a restart, with its reason shown.
 - An orange pack's guide is configuration read once at start-up, which refines [0018](0018-built-in-prompts-embedded.md)
   for packs that are configuration.
