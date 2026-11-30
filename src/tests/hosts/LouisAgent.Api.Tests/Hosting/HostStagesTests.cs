@@ -1,5 +1,6 @@
 using System.Net;
 using LouisAgent.Api.Budgets;
+using LouisAgent.Api.Budgets.Hosting;
 using LouisAgent.Api.Config;
 using LouisAgent.Api.Evals;
 using LouisAgent.Api.Evals.Hosting;
@@ -71,6 +72,7 @@ public class HostStagesTests
     [TestCase("/v1/admin/evals", HostBuiltBy.TodaysWay)]
     [TestCase("/v1/admin/budgets", HostBuiltBy.TodaysWay)]
     [TestCase("/v1/admin/evals", HostBuiltBy.TheBuilder)]
+    [TestCase("/v1/admin/budgets", HostBuiltBy.TheBuilder)]
     public async Task AnAdminRoute_AnswersTheAdminKey_AndRefusesTheAgents(string route, HostBuiltBy built)
     {
         await using var app = await StartAsync(built);
@@ -110,7 +112,7 @@ public class HostStagesTests
     {
         var builder = WebApplication.CreateBuilder();
         builder.WebHost.UseTestServer();
-        builder.AddLouisAgent(agent => agent.Api().Evals());
+        builder.AddLouisAgent(agent => agent.Api().Evals().Budgets());
         builder.Services.AddSingleton(ApiTestHost.BareHost());
         var app = builder.Build();
 

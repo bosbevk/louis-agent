@@ -13,6 +13,7 @@ using LouisAgent.Core.Usage.Budgets;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using MongoDB.Driver;
 
@@ -35,26 +36,39 @@ public static class BudgetsStartup
     /// </summary>
     public static WebApplicationBuilder AddLouisAgentBudgets(this WebApplicationBuilder builder, AgentHostContext host)
     {
-        builder.Services.AddSingleton(provider => StoreFor(provider.GetService<IMongoDatabase>()));
-        builder.Services.AddSingleton(provider => AskStoreFor(provider.GetService<IMongoDatabase>()));
-        builder.Services.AddSingleton(provider => new BudgetCheck(provider.GetRequiredService<IBudgetStore>(),
-            host.Spending, TimeProvider.System, provider.GetRequiredService<IBudgetAskStore>()));
-        // The engine asks the same check, through its own seam, so a turn obeys what the admin just saved.
-        builder.Services.AddSingleton<IBudgetCheck>(provider => provider.GetRequiredService<BudgetCheck>());
-        // The ledger is read where the host writes it; a host that keeps none reads an empty month.
-        string? ledger = host.Agent.UsageLedger ? host.Agent.LogDirectory : null;
-        builder.Services.AddSingleton(provider => new BudgetHandlers(provider.GetRequiredService<IBudgetStore>(),
-            provider.GetRequiredService<BudgetCheck>(), ledger, provider.GetRequiredService<OpenDoor>(),
-            TimeProvider.System));
-        // A chat's ask routes (F7.3) learn of the chat through the API's one public seam for it.
-        builder.Services.AddSingleton(provider => new BudgetAskHandlers(provider.GetRequiredService<BudgetCheck>(),
-            provider.GetRequiredService<IBudgetAskStore>(), provider.GetRequiredService<IChatFacts>(),
-            TimeProvider.System));
-        builder.Services.AddSingleton(provider => new BudgetAskAdminHandlers(
-            provider.GetRequiredService<BudgetCheck>(), provider.GetRequiredService<IBudgetAskStore>(),
-            provider.GetRequiredService<IChatFacts>()));
+        builder.Services.TryAddSingleton(host);
+        builder.Services.AddBudgets();
         return builder;
     }
+
+    /// <summary>
+    /// The same services, from the host's context in the container, read when a service first asks for it, as the
+    /// builder registers it (F140.2).
+    /// </summary>
+    public static IServiceCollection AddBudgets(this IServiceCollection services)
+    {
+        services.AddSingleton(provider => StoreFor(provider.GetService<IMongoDatabase>()));
+        services.AddSingleton(provider => AskStoreFor(provider.GetService<IMongoDatabase>()));
+        services.AddSingleton(provider => new BudgetCheck(provider.GetRequiredService<IBudgetStore>(),
+            provider.GetRequiredService<AgentHostContext>().Spending, TimeProvider.System,
+            provider.GetRequiredService<IBudgetAskStore>()));
+        // The engine asks the same check, through its own seam, so a turn obeys what the admin just saved.
+        services.AddSingleton<IBudgetCheck>(provider => provider.GetRequiredService<BudgetCheck>());
+        services.AddSingleton(provider => new BudgetHandlers(provider.GetRequiredService<IBudgetStore>(),
+            provider.GetRequiredService<BudgetCheck>(), LedgerOf(provider.GetRequiredService<AgentHostContext>()),
+            provider.GetRequiredService<OpenDoor>(), TimeProvider.System));
+        // A chat's ask routes (F7.3) learn of the chat through the API's one public seam for it.
+        services.AddSingleton(provider => new BudgetAskHandlers(provider.GetRequiredService<BudgetCheck>(),
+            provider.GetRequiredService<IBudgetAskStore>(), provider.GetRequiredService<IChatFacts>(),
+            TimeProvider.System));
+        services.AddSingleton(provider => new BudgetAskAdminHandlers(
+            provider.GetRequiredService<BudgetCheck>(), provider.GetRequiredService<IBudgetAskStore>(),
+            provider.GetRequiredService<IChatFacts>()));
+        return services;
+    }
+
+    /// <summary>The ledger's folder, where the host writes it; a host that keeps none reads an empty month.</summary>
+    private static string? LedgerOf(AgentHostContext host) => host.Agent.UsageLedger ? host.Agent.LogDirectory : null;
 
     /// <summary>
     /// The chats' asks' store for the database the API registered (F7.3): MongoDB's <c>budget_asks</c> when there is
