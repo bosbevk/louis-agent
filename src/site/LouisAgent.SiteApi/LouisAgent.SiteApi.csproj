@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
-    <!-- The framework's site's own host (F124): the site as HTML, and the API its guide's chat runs on. Its catalogue is
-         the guide and its three packs, so the public site reaches nothing else. -->
+    <!-- The framework's site's own host: the site as HTML, and the API its guide's chat runs on. It adds the guide and
+         the showroom's businesses, each with one line, so the public site reaches nothing else. -->
     <PropertyGroup>
         <TargetFramework>net10.0</TargetFramework>
         <RootNamespace>LouisAgent.SiteApi</RootNamespace>
@@ -20,16 +20,14 @@
         <ProjectReference Include="..\..\hosts\LouisAgent.Api.Evals\LouisAgent.Api.Evals.csproj" />
         <!-- F7.1: the budgets and a visitor's own day, mapped beside the API's routes. -->
         <ProjectReference Include="..\..\hosts\LouisAgent.Api.Budgets\LouisAgent.Api.Budgets.csproj" />
-        <!-- The guide and the three packs it answers with. -->
-        <ProjectReference Include="..\LouisAgent.Identities.Guide\LouisAgent.Identities.Guide.csproj" />
-        <ProjectReference Include="..\LouisAgent.Identities.Showroom\LouisAgent.Identities.Showroom.csproj" />
-        <ProjectReference Include="..\..\..\packs\tools\LouisAgent.Packs.Docs\LouisAgent.Packs.Docs.csproj" />
-        <ProjectReference Include="..\..\..\packs\tools\LouisAgent.Packs.Leads\LouisAgent.Packs.Leads.csproj" />
-        <ProjectReference Include="..\..\..\packs\tools\LouisAgent.Packs.Site\LouisAgent.Packs.Site.csproj" />
-        <!-- The web app this program serves. Its files reach this project's output through this reference. -->
-        <ProjectReference Include="..\LouisAgent.Site\LouisAgent.Site.csproj" />
+        <!-- The site's agents, the guide and the showroom's businesses, which bring their identities and the packs
+             they ask for; and the docs and the leads packs, whose instances this program builds with its settings. -->
         <ProjectReference Include="..\LouisAgent.Agents.Guide\LouisAgent.Agents.Guide.csproj" />
         <ProjectReference Include="..\LouisAgent.Agents.Showroom\LouisAgent.Agents.Showroom.csproj" />
+        <ProjectReference Include="..\..\..\packs\tools\LouisAgent.Packs.Docs\LouisAgent.Packs.Docs.csproj" />
+        <ProjectReference Include="..\..\..\packs\tools\LouisAgent.Packs.Leads\LouisAgent.Packs.Leads.csproj" />
+        <!-- The web app this program serves. Its files reach this project's output through this reference. -->
+        <ProjectReference Include="..\LouisAgent.Site\LouisAgent.Site.csproj" />
     </ItemGroup>
 
     <ItemGroup>

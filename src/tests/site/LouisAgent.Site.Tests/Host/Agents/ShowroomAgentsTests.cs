@@ -4,7 +4,7 @@ using LouisAgent.Core.Hosting.Builder;
 using LouisAgent.Identities.Showroom;
 using LouisAgent.Packs.Leads;
 
-namespace LouisAgent.Site.Tests.Showroom;
+namespace LouisAgent.Site.Tests.Host.Agents;
 
 /// <summary>
 /// Each of the showroom's businesses is one line a host adds: only its own identity from the shared library, on the

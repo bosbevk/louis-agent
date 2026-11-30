@@ -5,7 +5,7 @@ using LouisAgent.Identities.Guide;
 using LouisAgent.Packs.Docs;
 using LouisAgent.Packs.Leads;
 
-namespace LouisAgent.Site.Tests.Host;
+namespace LouisAgent.Site.Tests.Host.Agents;
 
 /// <summary>The guide is one package a host adds with one line, on exactly the packs its identity names.</summary>
 public class GuideAgentTests

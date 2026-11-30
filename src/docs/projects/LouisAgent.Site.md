@@ -33,13 +33,15 @@ settings and the tests, to look things up.
 
 ### 1. A host of a few lines
 
-The host is `src/site/LouisAgent.SiteApi/Program.cs`, and it's short. Its catalogue, `SiteCatalog`, holds the guide
-first, so the guide is the default, and then the showroom's three businesses: the guesthouse, the restaurant and the
-law practice. All four run on exactly the three packs the catalogue names: the docs, the leads and the site.
+The host is `src/site/LouisAgent.SiteApi/Program.cs`, and it's short. It writes no catalogue: it adds each agent with
+one line from the agent's own package, the guide first with `AddGuide()`, so the guide is the default, then the
+showroom's three businesses, the restaurant, the law practice and the guesthouse. Each Add method brings its
+identity and asks for its packs by type, so the three packs the agents share, the docs, the leads and the site, are
+held once. The docs and the leads packs take settings, so the program builds their instances first and adds them.
 
 The program serves three things. It serves the site's pages as HTML. It serves the API the guide's chat runs on,
 behind the key check. And it serves the CV's two routes, which part 18 tells. Nothing else: no accounts, no eval
-studio, and no coding agent with a shell. `SiteCatalogTests` holds both sides of that.
+studio, and no coding agent with a shell. `SiteAgentsTests` holds both sides of that.
 
 The key check has an open door. `OPEN_IDENTITIES` names the guide and the three businesses, so a visitor talks to any
 of them without a key. The door counts sessions per address per day across all four: 50 on a PC and 20 in Azure
@@ -547,7 +549,7 @@ The place to look a file up. The site is `src/site/LouisAgent.Site/`, and its ho
 | `Styles/app.scss` | The framework's Sass, the three themes, the paper sheets and the landing's street, `landing/_street.scss` ([ADR 0085](../adr/0085-styles-are-written-in-sass.md)); the build makes `wwwroot/css/app.css` |
 | `wwwroot/` | `index.html` with its link card, the brand, the icons, the showroom's photos and the demos' website pictures, the landing's streets and step drawings in `images/landing/`, the recordings, `sitemap.xml` and `robots.txt`; the CSS is built, and isn't in git |
 | `LouisAgent.SiteApi/Program.cs` | The host |
-| `LouisAgent.SiteApi/SiteCatalog.cs` | What the host runs: the guide and the three businesses, on the docs, leads and site packs |
+| `LouisAgent.Agents.Guide/`, `LouisAgent.Agents.Showroom/` | What the host runs: `AddGuide()` and the three businesses' Add methods, each an identity and the packs it asks for |
 | `LouisAgent.SiteApi/SitePageServices.cs` | What a page the host draws asks for |
 | `LouisAgent.SiteApi/MovedPages.cs` | The two old addresses and where they're sent |
 | `LouisAgent.SiteApi/Resumes/` | The CV's store and its routes, and the source a page drawn on the host reads |

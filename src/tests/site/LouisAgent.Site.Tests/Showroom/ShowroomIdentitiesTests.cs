@@ -3,14 +3,13 @@ using LouisAgent.Composition.Prompts;
 using LouisAgent.Composition.Packs;
 using LouisAgent.Core.Prompting.Roles;
 using LouisAgent.Identities.Showroom;
-using LouisAgent.SiteApi;
+using LouisAgent.Site.Tests.Host.Agents;
 
 namespace LouisAgent.Site.Tests.Showroom;
 
 /// <summary>
-/// Three made-up businesses' agents for the site's demos (F128.2): a restaurant, a law practice and, since F127.1, a
-/// guesthouse in place of the doctor's practice (Louis: "we should just change doctor to something else"), each a
-/// voice with its business's facts and the leads pack to pass a booking on. The practice's agent never advises, the
+/// Three made-up businesses' agents for the site's demos: a restaurant, a law practice and a guesthouse, each a voice
+/// with its business's facts and the leads pack to pass a booking on. The practice's agent never advises, the
 /// guesthouse's never promises a room, every agent says it is an AI, and the site's host loads them after Louis.
 /// </summary>
 public class ShowroomIdentitiesTests
@@ -30,7 +29,7 @@ public class ShowroomIdentitiesTests
 
     /// <summary>
     /// The three share one provider over the project, and each business is named once, its voice at
-    /// <c>agents/{business}/voice.md</c> (CL68.1, Louis: "why does the showroom have this structure").
+    /// <c>agents/{business}/voice.md</c>.
     /// </summary>
     [Test]
     public void TheThree_ShareOneProvider_AndNameEachBusinessOnce()
@@ -51,7 +50,7 @@ public class ShowroomIdentitiesTests
 
     /// <summary>
     /// Each is named for its business, finds its voice, and uses the leads pack to pass a booking on and the site pack
-    /// to show its website (F127.1, Louis: "the agent can navigate the website basically").
+    /// to show its website.
     /// </summary>
     [TestCase(0, "wheatfield-kitchen")]
     [TestCase(1, "koringland-attorneys")]
@@ -70,12 +69,12 @@ public class ShowroomIdentitiesTests
     }
 
     /// <summary>
-    /// A showroom business says it's a demonstration (F127.2, Louis's pick "the identity says so"), so a booking
+    /// A showroom business says it's a demonstration, so a booking
     /// tried on it is marked a demo; the guide isn't one, so its leads stay real.
     /// </summary>
     [Test]
     public void TheBusinesses_AreDemonstrations_AndTheGuideIsNot() =>
-        Assert.That(SiteCatalog.Identities.Select(identity => (identity.Name, identity.IsDemonstration)),
+        Assert.That(SiteCatalogue.ForATest().Identities.Select(identity => (identity.Name, identity.IsDemonstration)),
             Is.EqualTo(new[]
             {
                 ("louis-agent-guide", false), ("wheatfield-kitchen", true), ("koringland-attorneys", true),
@@ -93,7 +92,7 @@ public class ShowroomIdentitiesTests
         Assert.That(Voice(Businesses[at]), Does.Contain("open it with `ShowPage` first"));
 
     /// <summary>
-    /// Every voice knows its website has pages (F127.2): the list marks them "(page)", opening a place takes the
+    /// Every voice knows its website has pages: the list marks them "(page)", opening a place takes the
     /// visitor to its page, and a place on another page is opened when the talk moves there.
     /// </summary>
     [TestCase(0)]
@@ -104,8 +103,8 @@ public class ShowroomIdentitiesTests
             .And.Contain("another page"));
 
     /// <summary>
-    /// Every voice says it is an AI, is made up, and passes a booking on only after the customer's yes: since
-    /// F127.4.1 a click, the request shown as a card and offered to send, change or leave.
+    /// Every voice says it is an AI, is made up, and passes a booking on only after the customer's yes: a click, the
+    /// request shown as a card and offered to send, change or leave.
     /// </summary>
     [TestCase(0)]
     [TestCase(1)]
@@ -126,8 +125,8 @@ public class ShowroomIdentitiesTests
     }
 
     /// <summary>
-    /// F127.4.3, Louis: "can the agent offer a card where I can put my name in?". Every business asks for what it
-    /// still needs to pass a request on in one form, never one thing at a time in words.
+    /// Every business asks for what it still needs to pass a request on in one form, never one thing at a time in
+    /// words.
     /// </summary>
     [TestCase(0)]
     [TestCase(1)]
@@ -157,7 +156,7 @@ public class ShowroomIdentitiesTests
     [Test]
     public void TheSitesCatalogue_HasLouisFirst_ThenTheThree()
     {
-        Assert.That(SiteCatalog.Identities.Select(identity => identity.Name),
+        Assert.That(SiteCatalogue.ForATest().Identities.Select(identity => identity.Name),
             Is.EqualTo(new[]
             {
                 "louis-agent-guide", "wheatfield-kitchen", "koringland-attorneys", "seemeeu-guesthouse"

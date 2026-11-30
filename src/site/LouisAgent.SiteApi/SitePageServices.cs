@@ -7,14 +7,14 @@ using LouisAgent.Web.Text;
 namespace LouisAgent.SiteApi;
 
 /// <summary>
-/// What the site's pages ask for when the host renders them itself (F121): the HTML a search engine reads, before
-/// the app starts in a browser.
+/// What the site's pages ask for when the host renders them itself: the HTML a search engine reads, before the app
+/// starts in a browser.
 /// </summary>
 /// <remarks>
-/// Composition Root, as <see cref="SiteCatalog"/> is. A class of its own so the program and its test share one
-/// list: a page drawn in a test is then drawn with what the host really hands it. That matters because the site's
-/// own program registers the same things for the browser, by hand, and this list once fell behind it: the host drew
-/// the showroom for a search engine with no demos in it (FX155).
+/// Composition Root, as the program is. A class of its own so the program and its test share one list: a page drawn
+/// in a test is then drawn with what the host really hands it. That matters because the site's own program registers
+/// the same things for the browser, by hand, and a list kept twice falls behind: the host would draw the showroom for
+/// a search engine with no demos in it.
 /// </remarks>
 public static class SitePageServices
 {
