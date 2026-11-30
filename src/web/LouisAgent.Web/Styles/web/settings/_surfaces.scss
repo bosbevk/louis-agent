@@ -64,7 +64,11 @@
    drawing: a pane, the main button and the second, a field, a switch, the focus ring, a slider, a well, a tag, the
    live label, a switch's group, the header, the cut stone on a picked piece, and the mark three ways: as it
    stands alone, as the ball in the agent's bar, and as a letter of the site's name. A theme sets each to the address of
-   a drawing or to none; the framework draws no glass, so each is none here. */
+   a drawing or to none; the framework draws no glass, so each is none here.
+
+   The plain ring is the outline round a button or a switch the keyboard is on: how thick it is. A theme that
+   draws its own focus ring sets it to 0, so the two never show together; here it is two pixels, so a piece
+   with no drawing still shows where the keyboard is. */
 
 :root {
     --web-pane-fill: var(--bs-secondary-bg);
@@ -223,4 +227,6 @@
     --web-art-toggle-on-disabled: none;
     --web-art-toggle-on: none;
     --web-art-well: none;
+
+    --web-plain-ring-width: 2px;
 }

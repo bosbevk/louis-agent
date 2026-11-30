@@ -292,6 +292,12 @@ own value, since the framework draws no glass. Glass sets each to the address of
 to `none` but three, its mark and the bar's ball, which carry the brand's l on a disc the size of glass's ball, since flat has no bubble round it, and the name's o, the disc alone. A browser keeps a drawing for an hour by its address, so flat's addresses carry a version, `?v=3`, which goes up whenever one of its drawings changes. Glass's drawings and its silk carry theirs the same way, `?v=1`, and so does After hours' sky. So a theme still hands over only values,
 and no component names a theme.
 
+One of the drawings is the ring round a button or a switch the keyboard is on. A theme that draws it shows no
+other ring. A theme that doesn't still has to show where the keyboard is, so the framework has a plain ring for
+it, an outline in the brand's colour, and a name for how thick it is, `--web-plain-ring-width`. The way a theme
+names its drawings sets that name too. Glass names every drawing, the ring's among them, and so sets 0. Flat and
+After hours name only their mark's, and so set two pixels: a button there shows the plain ring.
+
 The drawings are SVGs with no size of their own: their shapes are written against their own edges, so the browser
 draws one fresh at whatever size the piece is. They are in `wwwroot/glass/dark/` and `wwwroot/glass/light/`, one
 file each, named for the part and the state. The project is built as a Razor class library, though it holds no
@@ -321,7 +327,7 @@ framework really sets.
 | `Styles/theme-after-hours/_lit-card.scss` | The lit card's own values at night: the dark words on it and the light grounds a piece inside it draws, one mixin the night block includes |
 | `Styles/theme-glass/_dark.scss`, `_light.scss` | Glass's values in the dark style and in the light |
 | `Styles/theme-flat/_dark.scss`, `_light.scss` | Flat's values in the dark style and in the light |
-| `Styles/_theme-art.scss` | The list of drawings, written once, and the three ways a theme names them: each to its drawing, each to none, or none but the mark's |
+| `Styles/_theme-art.scss` | The list of drawings, written once, and the three ways a theme names them: each to its drawing, each to none, or none but the mark's; each way also says how thick the plain focus ring is |
 | `Styles/_theme-card.scss` | A card that is the page's own: the theme's names for a card's words and grounds, each set to the page's, which glass, flat and retro include |
 | `wwwroot/glass/dark/`, `wwwroot/glass/light/` | Glass's drawings, one SVG for each part and state, and the page behind, `silk.webp`, served at `_content/LouisAgent.Web.Themes/` |
 | `wwwroot/after-hours/dark/`, `wwwroot/after-hours/light/` | After hours' page behind, `sky.svg`: stars and a crescent moon at night, a pale sky and a white moon at dusk |
@@ -387,7 +393,9 @@ button their drawing alone, nothing blurred, the silk behind, and the header's b
 the mark's drifting lights inside its blur, so none is cut. `LightAccentsTests` holds the light accents' contrast,
 `WordsOnAnAccentTests` the words on a piece filled with one, and `PicturesWearTheThemesTests` holds the theme
 names a picture on a page wears equal to the ids the themes give themselves, and a picture on a flat page drawing
-flat's own line.
+flat's own line. `ThePlainRingTests` holds that each theme, in each style, either draws its own focus ring and
+sets the plain one to 0, or draws none and sets it to two pixels, that only glass draws its own, and that where
+the plain ring shows, the brand's colour stands 3 to 1 or more apart from the page.
 
 ## Limits
 

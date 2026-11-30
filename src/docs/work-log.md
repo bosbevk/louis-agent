@@ -13,7 +13,7 @@
 | Kind | Done | Open in the TODO |
 |---|---|---|
 | Features (`F`) | 188 | 78 |
-| Fixes (`FX`) | 286 | 4 |
+| Fixes (`FX`) | 287 | 4 |
 | Cleanups (`CL`) | 52 | 27 |
 
 A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per item.
@@ -325,10 +325,11 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (286 done)
+## Fixes (287 done)
 
 | Id | When | What |
 |---|---|---|
+| FX298 | 2026-11-30 | A button or a switch the keyboard is on shows a ring in every theme: the plain one where none is drawn |
 | FX297 | 2026-11-30 | The git pack's reads run no program the repository names: no filesystem monitor, filter, diff driver, textconv or signature check |
 | FX296 | 2026-11-30 | The words on a piece filled with an accent read in the dark: a theme names their colour |
 | FX295 | 2026-11-30 | A button keeps its fill, its line and its words with the keyboard on it, and its words while pressed |
