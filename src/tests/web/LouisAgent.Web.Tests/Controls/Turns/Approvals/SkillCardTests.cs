@@ -16,7 +16,7 @@ public class SkillCardTests
     /// <summary>A turn that made one skill, waiting for the decision.</summary>
     private static Turn Made() => new()
     {
-        DraftedSkills = [new DraftedSkill { Name = "line-count", Description = "Counts lines." }]
+        DraftedSkills = [new DraftedSkill("line-count") { Description = "Counts lines." }]
     };
 
     /// <summary>A waiting skill draws three buttons, each handing on its own decision for that skill.</summary>

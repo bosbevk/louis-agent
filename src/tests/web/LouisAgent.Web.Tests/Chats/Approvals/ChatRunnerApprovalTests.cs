@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json;
 using LouisAgent.SessionStream;
 using LouisAgent.SessionStream.Wire.Requests.Approvals;
+using LouisAgent.SessionStream.Wire.Requests.Skills;
 using LouisAgent.Testing;
 using LouisAgent.Web.Api;
 using LouisAgent.Web.Chats;
@@ -144,6 +145,35 @@ public class ChatRunnerApprovalTests
     }
 
     /// <summary>An answer the API refuses says why, and the request still waits for one it takes.</summary>
+    /// <summary>
+    /// A chat saved in the browser with a card still waiting and a skill still undecided comes back as it was, so a
+    /// reload shows the same buttons.
+    /// </summary>
+    [Test]
+    public void AChatWithAWaitingCard_ComesBackAsItWasSaved()
+    {
+        var h = new Harness([]);
+        var drafted = new Dictionary<string, string>
+        {
+            ["name"] = "line-count",
+            ["description"] = "Counts lines."
+        };
+        TurnStream.Apply(h.Asked, SessionEvent.From("skill_drafted", JsonSerializer.SerializeToElement(drafted)));
+        h.Asked.Approvals[1].Answer = ApprovalChoice.Rejected;
+        var web = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+
+        var read = JsonSerializer.Deserialize<ChatModel>(JsonSerializer.Serialize(h.Chat, web), web)!.Turns.Single();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(read.Approvals.Select(request => (request.RequestId, request.ToolName, request.Answer)),
+                Is.EqualTo(h.Asked.Approvals.Select(request => (request.RequestId, request.ToolName, request.Answer))));
+            Assert.That(read.Approvals[0].Input, Is.EqualTo(h.Asked.Approvals[0].Input));
+            Assert.That(read.DraftedSkills.Select(skill => (skill.Name, skill.Description, skill.Decision)),
+                Is.EqualTo(new[] { ("line-count", (string?)"Counts lines.", (SkillDecision?)null) }));
+        });
+    }
+
     [Test]
     public async Task ARefusedAnswer_SaysWhy_AndTheRequestStillWaits()
     {

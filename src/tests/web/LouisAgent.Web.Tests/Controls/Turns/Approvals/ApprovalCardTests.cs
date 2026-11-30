@@ -17,7 +17,7 @@ public class ApprovalCardTests
     /// <summary>A turn that ended waiting on one call to write a file.</summary>
     private static Turn Waiting() => new()
     {
-        Approvals = [new PendingApproval { RequestId = "r1", ToolName = "WriteWorkspaceFile", Input = "notes.md" }]
+        Approvals = [new PendingApproval("r1", "WriteWorkspaceFile") { Input = "notes.md" }]
     };
 
     /// <summary>

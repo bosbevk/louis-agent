@@ -7,13 +7,14 @@ namespace LouisAgent.Web.Chats.Approvals;
 /// and what it would be called with, and the answer once given. Kept with the chat, so a card still asks after a
 /// reload.
 /// </summary>
-public sealed class PendingApproval
+/// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0040-records-for-values-classes-for-things.md">ADR 0040: records for values, classes for things</seealso>
+public sealed class PendingApproval(string requestId, string toolName)
 {
     /// <summary>The id the answer names.</summary>
-    public required string RequestId { get; init; }
+    public string RequestId { get; } = requestId;
 
     /// <summary>The tool the call is to.</summary>
-    public required string ToolName { get; init; }
+    public string ToolName { get; } = toolName;
 
     /// <summary>What the tool would be called with, as the card shows it; none when the call gives nothing.</summary>
     public string? Input { get; init; }

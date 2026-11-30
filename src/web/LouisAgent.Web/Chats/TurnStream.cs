@@ -54,17 +54,17 @@ public static class TurnStream
 
             case ApprovalRequested { RequestId: { } requestId } asked:
                 // A call that waits for the person's yes or no, which the card asks for.
-                turn.Approvals.Add(new PendingApproval
+                var waiting = new PendingApproval(requestId, asked.Name ?? "")
                 {
-                    RequestId = requestId,
-                    ToolName = asked.Name ?? "",
                     Input = asked.Input.ValueKind == JsonValueKind.Object ? FormatInput(asked.Input) : null
-                });
+                };
+                turn.Approvals.Add(waiting);
                 break;
 
             case SkillDrafted { Name: { } skill } drafted:
                 // A skill the agent made, which waits for the person's decision on its card.
-                turn.DraftedSkills.Add(new DraftedSkill { Name = skill, Description = drafted.Description });
+                var made = new DraftedSkill(skill) { Description = drafted.Description };
+                turn.DraftedSkills.Add(made);
                 break;
 
             case BudgetWarned warned:
@@ -90,19 +90,22 @@ public static class TurnStream
         switch (block.GetProperty("type").GetString())
         {
             case "thinking":
-                turn.Blocks.Add(new Block { Kind = BlockKind.Thinking });
+                var thinking = new Block { Kind = BlockKind.Thinking };
+                turn.Blocks.Add(thinking);
                 break;
             case "text":
-                turn.Blocks.Add(new Block { Kind = BlockKind.Text });
+                var text = new Block { Kind = BlockKind.Text };
+                turn.Blocks.Add(text);
                 break;
             case "tool_use":
-                turn.Blocks.Add(new Block
+                var call = new Block
                 {
                     Kind = BlockKind.Tool,
                     ToolUseId = block.GetProperty("id").GetString(),
                     ToolName = block.GetProperty("name").GetString(),
                     ToolInput = FormatInput(block.GetProperty("input"))
-                });
+                };
+                turn.Blocks.Add(call);
                 break;
             case "tool_result":
                 string? toolUseId = block.GetProperty("tool_use_id").GetString();
