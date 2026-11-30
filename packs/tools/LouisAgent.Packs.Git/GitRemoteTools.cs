@@ -12,6 +12,7 @@ namespace LouisAgent.Packs.Git;
 /// </summary>
 public sealed class GitRemoteTools(GitRunner git)
 {
+    /// <summary>Sends this branch's commits to a remote, forcing only with a lease.</summary>
     [Description("Push local commits on the current branch to a remote (git push). Defaults to the origin remote and the current branch if none are specified. The force option pushes with --force-with-lease rather than a bare --force, which refuses if the remote has commits you haven't seen, but it can still overwrite a teammate's pushed work on that branch — only use it when that's clearly intended, such as after an amend or rebase on a branch nobody else is building on.")]
     [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
     public string Push(
@@ -27,6 +28,7 @@ public sealed class GitRemoteTools(GitRunner git)
         return git.Run(args);
     }
 
+    /// <summary>Brings a remote's new commits into this branch.</summary>
     [Description("Fetch and merge the latest commits from a remote branch into the current branch (git pull). Defaults to origin and the current branch's upstream if none are specified. This can create a merge commit or conflict if local and remote history have diverged — use Fetch instead if you want to see what's new on the remote without merging it in yet.")]
     [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
     public string Pull(
@@ -39,6 +41,7 @@ public sealed class GitRemoteTools(GitRunner git)
         return git.Run(args);
     }
 
+    /// <summary>Downloads what a remote has new, without touching the working tree.</summary>
     [Description("Download the latest commits and refs from a remote without merging them into the current branch (git fetch). This updates the repository's view of the remote without touching the working directory. Use Pull instead if you also want those changes merged into your current branch.")]
     [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
     public string Fetch(
@@ -47,6 +50,7 @@ public sealed class GitRemoteTools(GitRunner git)
         return Refused(nameof(remote), remote) ?? git.Run(["fetch", EndOfOptions, remote]);
     }
 
+    /// <summary>Where a remote points.</summary>
     [Description("Return the URL configured for a remote (git remote get-url). Defaults to origin. Read-only; use AddRemote to add a new remote.")]
     [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string GetRemoteUrl(
@@ -55,6 +59,7 @@ public sealed class GitRemoteTools(GitRunner git)
         return Refused(nameof(remoteName), remoteName) ?? git.Run(["remote", "get-url", EndOfOptions, remoteName]);
     }
 
+    /// <summary>The remotes and their addresses.</summary>
     [Description("List all configured remotes and their fetch/push URLs (git remote -v). Read-only.")]
     [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string ListRemotes()
@@ -62,6 +67,7 @@ public sealed class GitRemoteTools(GitRunner git)
         return git.Run(["remote", "-v"]);
     }
 
+    /// <summary>Adds a remote by name and address, never over one already there.</summary>
     [Description("Add a new remote with the given name and URL (git remote add). Fails if a remote with that name already exists. Use GetRemoteUrl or ListRemotes first to check what's already configured.")]
     [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
     public string AddRemote(

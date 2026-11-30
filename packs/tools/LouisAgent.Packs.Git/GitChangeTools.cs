@@ -3,6 +3,7 @@ using LouisAgent.Composition.Messages;
 using LouisAgent.Composition.Tools;
 using System.ComponentModel;
 using LouisAgent.Packs.Git.Messages;
+using LouisAgent.Packs.Git.Messages.Holes;
 using static LouisAgent.Packs.Git.Running.GitArguments;
 using LouisAgent.Packs.Git.Running;
 
@@ -13,6 +14,7 @@ namespace LouisAgent.Packs.Git;
 /// </summary>
 public sealed class GitChangeTools(GitRunner git)
 {
+    /// <summary>What is staged, changed and untracked, in short.</summary>
     [Description(
         "Return the working tree's current state — staged, unstaged, and untracked files — in git's compact one-line-per-file format (git status --short). Read-only; it does not stage or discard anything. Call this before Stage, Commit, or DiscardUnstaged to see exactly what will be affected, and use HasUncommittedChanges instead if you only need a yes/no answer rather than the full file list.")]
     [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
@@ -21,17 +23,20 @@ public sealed class GitChangeTools(GitRunner git)
         return git.Run(["status", "--short"]);
     }
 
+    /// <summary>Whether anything is left uncommitted, and which files if so.</summary>
     [Description(
         "Check whether the working tree has any staged or unstaged changes (git status --porcelain), returning a plain yes/no-style message along with the changed files if any exist. Read-only. Use this instead of GetStatus when you only need to know whether there's anything uncommitted, not the full detailed status.")]
     [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string HasUncommittedChanges()
     {
         string status = git.Run(["status", "--porcelain"], whenEmpty: GitToolMessage.NoUncommittedChanges);
+        var changed = new UncommittedChangesHoles(status);
         return status == MessageText.Format(GitToolMessage.NoUncommittedChanges)
             ? status
-            : MessageText.Format(GitToolMessage.UncommittedChanges, new { Status = status });
+            : MessageText.Format(GitToolMessage.UncommittedChanges, changed);
     }
 
+    /// <summary>Stages changes for the next commit.</summary>
     [Description(
         "Add file changes to the index so they will be included in the next commit (git add). Pass a specific path to stage just that file, or the default '.' to stage every change in the workspace. This does not create a commit by itself — follow with Commit; use Unstage to reverse a staging mistake before committing.")]
     [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
@@ -42,6 +47,7 @@ public sealed class GitChangeTools(GitRunner git)
         return Refused(nameof(pathSpec), pathSpec) ?? git.Run(["add", "--", pathSpec]);
     }
 
+    /// <summary>Takes files out of the next commit and keeps their changes.</summary>
     [Description(
         "Remove files from the index without discarding their changes (git reset). Pass a specific path to unstage just that file, or the default '.' to unstage everything currently staged. The file's actual content is untouched — the changes just move back to unstaged; use DiscardUnstaged instead if you want to throw the changes away entirely, not just unstage them.")]
     [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
@@ -52,6 +58,7 @@ public sealed class GitChangeTools(GitRunner git)
         return Refused(nameof(pathSpec), pathSpec) ?? git.Run(["reset", "--", pathSpec]);
     }
 
+    /// <summary>Commits what is staged, with the message given.</summary>
     [Description(
         "Create a commit from whatever is currently staged, using the given message. It does not stage anything itself — run Stage first, or the commit will fail or be empty if nothing is staged. Use AmendCommit instead if you want to fold new changes into the previous commit rather than creating a new one.")]
     [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
@@ -61,6 +68,7 @@ public sealed class GitChangeTools(GitRunner git)
         return git.Run(["commit", "-m", message]);
     }
 
+    /// <summary>Rewrites the last commit with what is staged now.</summary>
     [Description(
         "Rewrite the most recent commit to include whatever is currently staged (git commit --amend). By default (noEdit: true) the original commit message is kept unchanged; set noEdit: false to open the message for editing instead. This rewrites commit history — only use it on a commit that has not been pushed yet, or on a branch where force-pushing a rewritten history is expected.")]
     [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
@@ -71,6 +79,7 @@ public sealed class GitChangeTools(GitRunner git)
         return git.Run(noEdit ? ["commit", "--amend", "--no-edit"] : ["commit", "--amend"]);
     }
 
+    /// <summary>The changes not staged yet, for one file or all.</summary>
     [Description(
         "Show the diff between the working tree and the index — changes that have not yet been staged (git diff). Pass a file path to scope the diff to one file, or leave it empty for the whole workspace. Use DiffStaged instead to see changes that are staged and about to be committed, not the unstaged ones.")]
     [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
@@ -82,6 +91,7 @@ public sealed class GitChangeTools(GitRunner git)
         return Refused(nameof(filePath), filePath) ?? git.Run(["diff", "--", filePath]);
     }
 
+    /// <summary>The changes staged for the next commit, for one file or all.</summary>
     [Description(
         "Show the diff between the index and the last commit — changes that are staged and will be included in the next commit (git diff --cached). Pass a file path to scope the diff to one file, or leave it empty for everything staged. Use DiffUnstaged instead to see changes that have not been staged yet.")]
     [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
@@ -93,6 +103,7 @@ public sealed class GitChangeTools(GitRunner git)
         return Refused(nameof(filePath), filePath) ?? git.Run(["diff", "--cached", "--", filePath]);
     }
 
+    /// <summary>Throws away the changes not staged, for good.</summary>
     [Description(
         "Permanently discard unstaged changes in the working directory, reverting the given files back to their last-committed state (git checkout --). This cannot be undone — the discarded edits are not recoverable afterward. Pass a specific path to discard just that file, or the default '.' to discard every unstaged change in the workspace; it does not touch staged changes, so run Unstage first if those need discarding too.")]
     [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
@@ -103,6 +114,7 @@ public sealed class GitChangeTools(GitRunner git)
         return Refused(nameof(pathSpec), pathSpec) ?? git.Run(["checkout", "--", pathSpec]);
     }
 
+    /// <summary>Makes the working tree and the index match a commit, throwing away every change since.</summary>
     [Description(
         "Reset the working directory and index to match a given commit or branch, discarding both staged and unstaged changes (git reset --hard). This is destructive and cannot be undone through this tool — uncommitted work matching the reset range is lost. Defaults to resetting to HEAD, discarding all local modifications while staying on the same commit; pass a different target to also move the branch pointer itself.")]
     [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
@@ -113,6 +125,7 @@ public sealed class GitChangeTools(GitRunner git)
         return Refused(nameof(target), target) ?? git.Run(["reset", "--hard", EndOfOptions, target]);
     }
 
+    /// <summary>Puts every change aside in the stash and leaves a clean tree.</summary>
     [Description(
         "Save all staged and unstaged changes to the stash and restore a clean working directory (git stash, or git stash push with a message when one is given). Use this to temporarily set aside in-progress work, for example before switching branches. Use ApplyStash to bring the changes back later; use Commit instead if you actually want to save the changes into history rather than set them aside.")]
     [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
@@ -125,6 +138,7 @@ public sealed class GitChangeTools(GitRunner git)
             : git.Run(["stash", "push", "-m", message]);
     }
 
+    /// <summary>What is in the stash.</summary>
     [Description(
         "List all stashed changes with their index and description (git stash list). Read-only. Use the stashRef values shown here, such as stash@{0}, as the argument to ApplyStash.")]
     [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
@@ -133,6 +147,7 @@ public sealed class GitChangeTools(GitRunner git)
         return git.Run(["stash", "list"]);
     }
 
+    /// <summary>Brings a stashed change back, keeping it in the stash or popping it.</summary>
     [Description(
         "Restore a previously stashed change into the working directory (git stash apply, or git stash pop when pop is true). With pop: false (default) the stash entry is kept in the stash list after applying, so it can be applied again later; with pop: true the entry is removed once applied. Defaults to the most recent stash (stash@{0}) — use ListStashes first to find the reference for an older one.")]
     [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
