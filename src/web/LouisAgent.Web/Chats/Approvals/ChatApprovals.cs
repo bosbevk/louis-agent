@@ -14,7 +14,7 @@ namespace LouisAgent.Web.Chats.Approvals;
 /// runner's to play; a decision about a skill the agent made is sent and shown on the skill. A refusal, a stale button
 /// among them, is said in the app's words, and what it was for still waits.
 /// </summary>
-public sealed class ChatApprovals(ApprovalApi approvals, ChatWords words, TimeProvider clock)
+public sealed class ChatApprovals(ApprovalApi approvals, ChatWords words, TimeProvider clock) : IAsyncDisposable
 {
     /// <summary>Sends the person's answer and shows it on the request; whether the turn may now go on.</summary>
     public async Task<DecisionSent> AnswerAsync(string sessionId, ApprovalAnswer answer)
@@ -62,28 +62,51 @@ public sealed class ChatApprovals(ApprovalApi approvals, ChatWords words, TimePr
     public IAsyncEnumerable<SessionEvent> GoOn(string sessionId, Action onServerPaced) =>
         approvals.GoOnAsync(sessionId, onServerPaced);
 
-    /// <summary>The asking for the chat shown last, which a newer one stops.</summary>
+    /// <summary>The asking going on now, if any, which a newer one or letting go stops.</summary>
     private CancellationTokenSource? _showing;
 
     /// <summary>
     /// Shows each of the chat's cards as the API holds its request, so the browser never keeps an answer of its own:
     /// one the API kept shows, and a set it waits on again shows its buttons again. While a turn keeps the API busy it
-    /// asks again (<see cref="BusyBackoff"/>); a newer call, for this chat or another, or none, stops it. A chat the
-    /// API can say nothing about, or one with no cards, keeps its cards as they are.
+    /// asks again (<see cref="BusyBackoff"/>); a newer call, for this chat or another, or none, stops it, and so does
+    /// letting go of the chat. A chat the API can say nothing about, or one with no cards, keeps its cards as they are.
     /// </summary>
     public async Task ShowAsTheApiHoldsAsync(Chat? chat)
     {
         // One at a time: the chat opened now stops any asking still going on for the one before.
-        if (_showing is not null) await _showing.CancelAsync();
-        var showing = _showing = new CancellationTokenSource();
+        await StopAskingAsync();
         if (chat is null) return;
         var cards = chat.Turns.SelectMany(turn => turn.Approvals)
             .ToDictionary(request => request.RequestId, StringComparer.Ordinal);
         if (cards.Count == 0) return;
-        if (await HeldAsync(chat.SessionId, showing.Token) is not { } held) return;
 
-        var shown = held.Approvals.Where(state => cards.ContainsKey(state.RequestId));
-        foreach (var state in shown) cards[state.RequestId].State = StateOf(state);
+        var showing = new CancellationTokenSource();
+        _showing = showing;
+        try
+        {
+            if (await HeldAsync(chat.SessionId, showing.Token) is not { } held) return;
+            var shown = held.Approvals.Where(state => cards.ContainsKey(state.RequestId));
+            foreach (var state in shown) cards[state.RequestId].State = StateOf(state);
+        }
+        finally
+        {
+            // Done: let the source go, unless a stop already took it, which lets it go itself.
+            if (Interlocked.CompareExchange(ref _showing, null, showing) == showing) showing.Dispose();
+        }
+    }
+
+    /// <summary>Stops the asking, as the chat page goes away.</summary>
+    public async ValueTask DisposeAsync() => await StopAskingAsync();
+
+    /// <summary>
+    /// Stops the asking going on now, if any, and lets its source go: cancelled first, so an asking still running
+    /// sees it stopped before the source is gone.
+    /// </summary>
+    private async Task StopAskingAsync()
+    {
+        if (Interlocked.Exchange(ref _showing, null) is not { } asking) return;
+        await asking.CancelAsync();
+        asking.Dispose();
     }
 
     /// <summary>
