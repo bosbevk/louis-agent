@@ -8,6 +8,8 @@ using LouisAgent.Core.Telemetry;
 using LouisAgent.Core.Web;
 using LouisAgent.Packs.Docs;
 using LouisAgent.SiteFrameworkApi;
+using LouisAgent.SiteNow;
+using LouisAgent.SiteNow.Hosting;
 
 // The framework's own site's host: the framework's API running the framework Orbi, its evals and its budgets behind
 // the admin key, and the site's pages, each drawn here as HTML for a search engine. The key check comes first, with
@@ -19,6 +21,8 @@ builder.AddLouisAgent(agent => agent
     .Api().Evals().Budgets()
     .Site<LouisAgent.SiteFramework.App>(FrameworkPageServices.Register,
         home: LouisAgent.SiteFramework.FrameworkAreas.Home)
+    // What we're busy with and what shipped lately, read from GitHub for /now.
+    .SiteNow(NowOptions.FromEnvironment())
     .AddPack(new DocsPack(DocsOptions.FromEnvironment()))
     .AddFrameworkOrbi());
 var app = builder.Build();

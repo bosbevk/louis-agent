@@ -1,12 +1,14 @@
-/* Glass, in the light (F151.2, ADR 0124): the design page's light values. White and black swap places and the
+/* Glass, in the light (ADR 0124): the design page's light values. White and black swap places and the
    purple stays: the words are black, a visitor's mark is black, and the page is a wash of the violet, mixed from
    its second step so it follows the purple and deep enough for a white rim to stand on. A pane is its drawing
    alone, which holds its rim and its lights: nothing is painted under it, nothing blurs the page seen through
-   it, and it throws a soft shadow. The page behind is a picture of silk ribbons of light. A bar is white glass
-   over a white edge, and a press is its drawing with white words. The red, amber, blue and green are deeper
-   than the dark look's, so a demo's button holds white words and its icon stands out on the violet. The caption on a
-   photo's mat and the hover grey are the framework's own, since the mockup does not show them, and the error words a
-   darker red to read on white. The faces and the easing are the framework's. */
+   it, and it throws a soft shadow. A tray, what holds a group of things together, is a card's glass, since only a
+   card is glass: its drawing over its still bend, its shadow and its brightening, with room inside it. The page
+   behind is a picture of silk ribbons of light. A bar is white glass over a white edge, and a press is its drawing
+   with white words. The red, amber, blue and green are deeper than the dark look's, so a demo's button holds white
+   words and its icon stands out on the violet. The caption on a photo's mat and the hover grey are the framework's
+   own, since the mockup does not show them, and the error words a darker red to read on white. The faces and the
+   easing are the framework's. */
 
 @use "sass:color";
 @use "web/tools/colours";
@@ -140,6 +142,11 @@ $page: color.mix(#9282ff, #ffffff, 54%);
     // An inset, set into the page: as see-through as a pane, its edge drawn by its drawing.
     --web-inset-fill: transparent;
     --web-inset-edge: none;
+    --web-tray-fill: var(--web-art-pane-rest) center / 100% 100% no-repeat, var(--web-pane-light), var(--web-pane-fill);
+    --web-tray-edge: var(--web-pane-edge);
+    --web-tray-shadow: var(--web-pane-shadow);
+    --web-tray-blur: var(--web-pane-blur);
+    --web-tray-space: 1rem;
     // A bar is white glass (FX159, Louis: "make this top part white glass"): white the page shows through, brightest
     // at its top, over a white edge, with no blur, as nothing in glass blurs.
     --web-bar-fill: linear-gradient(180deg, rgba(255, 255, 255, .82), rgba(255, 255, 255, .56));

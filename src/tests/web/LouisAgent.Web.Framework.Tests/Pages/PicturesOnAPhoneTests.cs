@@ -33,6 +33,8 @@ public class PicturesOnAPhoneTests
         ctx.JSInterop.Mode = JSRuntimeMode.Loose;
         ctx.Services.AddSingleton(DocsAddress.GitHub("bosbevk/louis-agent", "main"));
         ctx.Services.AddSingleton(new ChatText());
+        // A client with no address, as the host draws a page with: the Overview's band asks nothing.
+        ctx.Services.AddSingleton(new HttpClient());
 
         var cut = ctx.Render(builder =>
         {

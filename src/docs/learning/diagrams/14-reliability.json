@@ -1,7 +1,7 @@
 {
   "kind": "cards",
-  "title": "14 · Reliability: what F8 taught",
-  "caption": "Retry what passes, never what is final, and never after the answer has started; say a spent account plainly.",
+  "title": "14 · Reliability: what F8 and F172 taught",
+  "caption": "Retry what passes, never what is final, and never after the answer has started; say a spent account plainly; keep a slow, limited source behind a cache that serves its last good answer.",
   "cards": {
     "rows": [
       { "cards": [
@@ -12,12 +12,24 @@
         { "id": "probe", "icon": "info", "title": "The probe", "code": "429, 529, 400", "text": "The SDK retries before a stream; an overload inside one fails at once." },
         { "id": "retry", "icon": "code", "title": "Before any words", "code": "RetryingChatClient", "text": "The empty opening held back, so a retry says nothing twice." },
         { "id": "limit", "icon": "settings", "title": "An account limit", "code": "account_limit_error", "text": "Our words to the chat, and an eval run stops at once." }
+      ] },
+      { "cards": [
+        { "id": "now", "icon": "clock", "title": "A source that says no, behind a cache", "code": "F172", "look": "highlight",
+          "text": "The /now report read from GitHub at most once in 15 minutes." }
+      ] },
+      { "cards": [
+        { "id": "cache", "icon": "code", "title": "Cache-Aside", "code": "NowCache", "text": "The last good report kept with its time; a failure serves it." },
+        { "id": "reset", "icon": "info", "title": "Wait as GitHub asks", "code": "x-ratelimit-reset", "text": "A spent limit: no call before the reset." },
+        { "id": "token", "icon": "settings", "title": "Counted, then a token", "code": "NOW_GITHUB_TOKEN", "text": "About 24 calls a refresh against 60 an hour." }
       ] }
     ],
     "links": [
       { "from": "goal", "to": "probe" },
       { "from": "goal", "to": "retry" },
-      { "from": "goal", "to": "limit" }
+      { "from": "goal", "to": "limit" },
+      { "from": "now", "to": "cache" },
+      { "from": "now", "to": "reset" },
+      { "from": "now", "to": "token" }
     ]
   }
 }

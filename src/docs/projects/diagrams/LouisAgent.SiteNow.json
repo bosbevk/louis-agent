@@ -1,0 +1,34 @@
+{
+  "kind": "cards",
+  "title": "LouisAgent.SiteNow at a glance",
+  "cards": {
+    "rows": [
+      { "cards": [
+        { "id": "now", "icon": "clock", "title": "The /now report", "code": "LouisAgent.SiteNow", "look": "highlight",
+          "text": "What we're busy with, what shipped lately and where it's going, read live from GitHub by each site's host." }
+      ] },
+      { "cards": [
+        { "id": "route", "icon": "server", "title": "The route", "code": "GET /v1/site/now",
+          "text": "Open to anyone: the report, or a 503 when none was ever read." },
+        { "id": "cache", "icon": "stack", "title": "The cache", "code": "NowCache",
+          "text": "GitHub asked at most once in 15 minutes; the last good report kept." },
+        { "id": "github", "icon": "cloud", "title": "The GitHub round", "code": "GitHubRepo",
+          "text": "Three raw files from main, and the commits of three weeks, paged." },
+        { "id": "readers", "icon": "search", "title": "The readers", "code": "Reading/",
+          "text": "Plain functions on text: the work log, the TODO, the commits, the roadmap." }
+      ] },
+      { "cards": [
+        { "id": "options", "icon": "settings", "title": "One setting", "code": "NOW_GITHUB_TOKEN",
+          "text": "An optional read-only token, sent only when the commits are listed." },
+        { "id": "messages", "icon": "message", "title": "Its words", "code": "Messages/",
+          "text": "The log line, the refusal and the 503's words, as enum templates." }
+      ] }
+    ],
+    "links": [
+      { "from": "now", "to": "route" },
+      { "from": "now", "to": "cache" },
+      { "from": "now", "to": "github" },
+      { "from": "now", "to": "readers" }
+    ]
+  }
+}

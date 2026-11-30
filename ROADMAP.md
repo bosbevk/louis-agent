@@ -110,7 +110,8 @@ agents, has its service, its pack, its identity and one recorded run on the site
 Every site is built on the framework's web: an admin its areas plug into, accounts a site opts into, and three themes,
 glass, flat and After hours (F59, F61, F144, F185). Two sites run in Azure, deployed from GitHub on every merge:
 louis-agent.dev, which sells AI work for a business with Orbi in its corner, and framework.louis-agent.dev, which
-shows the framework (F109, F164, [ADR 0112](src/docs/adr/0112-the-site-sells-first.md)). The [work
+shows the framework (F109, F164, [ADR 0112](src/docs/adr/0112-the-site-sells-first.md)). Both have a `/now` page
+that shows what is being built and what just landed, read from this repository on GitHub (F172). The [work
 log](src/docs/work-log.md) has every row.
 
 | What | Result | Measured |

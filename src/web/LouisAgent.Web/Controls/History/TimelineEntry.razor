@@ -1,5 +1,5 @@
 @* One entry of a timeline (ADR 0125): when, with a word under the dates while it still runs and the buttons that
-   change it, then its title, where it was and what a site says of it. *@
+   change it, then its title when it has one, where it was and what a site says of it. *@
 <article class="timeline-entry">
     <div class="when">
         @When
@@ -10,7 +10,10 @@
         @Tools
     </div>
     <div class="timeline-words">
-        <h3>@Title</h3>
+        @if (Title is not null)
+        {
+            <h3>@Title</h3>
+        }
         @if (Place is not null)
         {
             <div class="place">@Place</div>

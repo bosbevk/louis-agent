@@ -25,6 +25,8 @@
         <ProjectReference Include="..\..\..\packs\tools\LouisAgent.Packs.Docs\LouisAgent.Packs.Docs.csproj" />
         <!-- The web app this program serves. Its files reach this project's output through this reference. -->
         <ProjectReference Include="..\LouisAgent.SiteFramework\LouisAgent.SiteFramework.csproj" />
+        <!-- The /now report, read from the repository on GitHub, and its route. -->
+        <ProjectReference Include="..\LouisAgent.SiteNow\LouisAgent.SiteNow.csproj" />
     </ItemGroup>
 
     <ItemGroup>

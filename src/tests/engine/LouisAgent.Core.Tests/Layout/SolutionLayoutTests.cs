@@ -36,9 +36,9 @@ public class SolutionLayoutTests
     [TestCase("src/site", "LouisAgent.Site", "LouisAgent.Identities.Guide", "LouisAgent.SiteApi",
         "LouisAgent.Identities.Showroom", "LouisAgent.SiteFramework", "LouisAgent.SiteFrameworkApi",
         "LouisAgent.Identities.Framework", "LouisAgent.Agents.Framework", "LouisAgent.Agents.Guide",
-        "LouisAgent.Agents.Showroom")]
+        "LouisAgent.Agents.Showroom", "LouisAgent.SiteNow")]
     [TestCase("src/tests/site", "LouisAgent.Site.Tests", "LouisAgent.SiteFramework.Tests",
-        "LouisAgent.Identities.Framework.Tests")]
+        "LouisAgent.Identities.Framework.Tests", "LouisAgent.SiteNow.Tests")]
     [TestCase("demos/louis-agent/web", "LouisAgent.CodeReview")]
     [TestCase("demos/louis-agent/hosts", "LouisAgent.Orchestrator", "LouisAgent.CodingCli",
         "LouisAgent.CodingAcp", "LouisAgent.CodingMcp", "LouisAgent.CodingApi", "LouisAgent.Coding.Catalog")]

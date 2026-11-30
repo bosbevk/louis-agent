@@ -32,6 +32,13 @@
     {
         <p>@ChildContent</p>
     }
+    @if (Parts is { HasParts: true } parts)
+    {
+        <div class="tile-parts" role="meter" aria-valuemin="0" aria-valuemax="@parts.Planned" aria-valuenow="@parts.In"
+             aria-valuetext="@parts.Words">
+            <i class="tile-parts-fill" style="@parts.FillWidth"></i>
+        </div>
+    }
     @if (Actions is not null)
     {
         <ButtonRow Columns="2">@Actions</ButtonRow>

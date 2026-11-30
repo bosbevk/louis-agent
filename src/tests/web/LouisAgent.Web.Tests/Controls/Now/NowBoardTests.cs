@@ -1,0 +1,293 @@
+using LouisAgent.Composition.Words;
+using LouisAgent.Web.Controls.Now;
+using LouisAgent.Web.Controls.Now.Parts;
+using LouisAgent.Web.Now;
+
+namespace LouisAgent.Web.Tests.Controls.Now;
+
+/// <summary>
+/// The now board draws a report: what we are busy with as tiles, each with its badge, its id and the day it was last
+/// worked on, and its parts bar, beside what landed lately, newest day first, each day's headlines and its chips, and
+/// under both the roadmap's milestones. In a band it draws only the first three tiles.
+/// </summary>
+public class NowBoardTests
+{
+    /// <summary>
+    /// A report as a host reads it, its days given oldest first, so the board has to put the newest on top itself.
+    /// </summary>
+    private static readonly NowReport Sample = new(
+        new DateTimeOffset(2026, 11, 22, 12, 10, 0, TimeSpan.Zero),
+        [
+            new BusyItem("F169", "The framework's site, as the design review picked it", new DateOnly(2026, 11, 22),
+                7, 7),
+            new BusyItem("F151", "Two themes a visitor picks between", new DateOnly(2026, 11, 20), 5, 8),
+            new BusyItem("CL68", "Agents and their subagents", new DateOnly(2026, 11, 22), 1, 3),
+            new BusyItem("F171", "The bill checker", new DateOnly(2026, 11, 22), 0, 0)
+        ],
+        [
+            new ShippedDay(new DateOnly(2026, 11, 20), [new ShippedItem("F166.1", "The framework's parts moved")], 3),
+            new ShippedDay(new DateOnly(2026, 11, 22),
+                [
+                    new ShippedItem("F169.7", "The sequence drawn for a phone"),
+                    new ShippedItem("F169.4", "Flat has no depth")
+                ], 5),
+            new ShippedDay(new DateOnly(2026, 11, 21),
+                [new ShippedItem("F167", "Every project named for its namespace")], 1)
+        ],
+        [
+            new Milestone(2, "Agents that build things", "Around 2027-01-25"),
+            new Milestone(1, "The engine and the API", "Around 2026-12-21")
+        ]);
+
+    /// <summary>The board drawn from the sample, whole or in a band, its parts with addresses when asked.</summary>
+    private static IRenderedComponent<NowBoard> Board(BunitContext ctx, bool inABand = false,
+        bool partsHaveAddresses = false) =>
+        ctx.Render<NowBoard>(parameters => parameters
+            .Add(board => board.Report, Sample)
+            .Add(board => board.InABand, inABand)
+            .Add(board => board.PartsHaveAddresses, partsHaveAddresses));
+
+    /// <summary>
+    /// On a page that asks, each of the board's three parts is a place with its own address: the page's and the
+    /// part's id, so <c>/now/busy</c>, <c>/now/shipped</c> and <c>/now/ahead</c> open on that part.
+    /// </summary>
+    [Test]
+    public void EachPart_CarriesItsAddress_WhenThePageAsks()
+    {
+        using var ctx = new BunitContext();
+
+        var places = Board(ctx, partsHaveAddresses: true).FindAll("section[id]").Select(part => part.Id);
+
+        Assert.That(places, Is.EqualTo(new[] { "busy", "shipped", "ahead" }));
+    }
+
+    /// <summary>A board whose page doesn't ask gives no part an address, so it never claims one its page has.</summary>
+    [Test]
+    public void WithoutBeingAsked_NoPartCarriesAnAddress()
+    {
+        using var ctx = new BunitContext();
+
+        Assert.That(Board(ctx).FindAll("section[id]"), Is.Empty);
+    }
+
+    /// <summary>
+    /// In a band the board shows only a taste of the busy work, so no part carries an address, even when asked: the
+    /// band's own section is the place, and an address for what it hides would open on nothing.
+    /// </summary>
+    [Test]
+    public void InABand_NoPartCarriesAnAddress()
+    {
+        using var ctx = new BunitContext();
+
+        Assert.That(Board(ctx, inABand: true, partsHaveAddresses: true).FindAll("section[id]"), Is.Empty);
+    }
+
+    /// <summary>
+    /// Every busy piece of work is a tile with its headline, its badge, its id and day, and a bar when it names
+    /// parts.
+    /// </summary>
+    [Test]
+    public void TheBoard_DrawsATileForEachBusyPiece()
+    {
+        using var ctx = new BunitContext();
+
+        var tiles = Board(ctx).FindAll(".now-busy article");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(tiles.Select(tile => tile.QuerySelector("h3")!.TextContent),
+                Is.EqualTo(new[]
+                {
+                    "The framework's site, as the design review picked it", "Two themes a visitor picks between",
+                    "Agents and their subagents", "The bill checker"
+                }));
+            Assert.That(tiles.Select(tile => tile.QuerySelector(".tile-status")!.TextContent),
+                Is.EqualTo(new[] { "7 of 7 parts in", "5 of 8 parts in", "1 of 3 parts in", "Planned this week" }));
+            Assert.That(tiles[0].QuerySelector("p")!.TextContent, Is.EqualTo("F169, last worked on 22 Nov"));
+            Assert.That(tiles[1].QuerySelector(".tile-parts")!.GetAttribute("aria-valuetext"),
+                Is.EqualTo("5 of 8 parts in"));
+            Assert.That(tiles[3].QuerySelector(".tile-parts"), Is.Null);
+        });
+    }
+
+    /// <summary>What landed is drawn day by day, the newest day first, each day's headlines with their ids.</summary>
+    [Test]
+    public void TheBoard_DrawsTheShippedDays_NewestFirst()
+    {
+        using var ctx = new BunitContext();
+
+        var days = Board(ctx).FindAll(".now-shipped .timeline-entry");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(days.Select(day => day.QuerySelector(".when")!.TextContent.Trim()),
+                Is.EqualTo(new[] { "22 Nov 2026", "21 Nov 2026", "20 Nov 2026" }));
+            Assert.That(days[0].QuerySelectorAll("li").Select(item => item.TextContent),
+                Is.EqualTo(new[] { "The sequence drawn for a phone F169.7", "Flat has no depth F169.4" }));
+        });
+    }
+
+    /// <summary>
+    /// What landed stands in one tray under its title, so a theme with depth draws it as one card and a theme
+    /// without leaves it on the page.
+    /// </summary>
+    [Test]
+    public void TheShippedDays_StandInOneTray_UnderTheirTitle()
+    {
+        using var ctx = new BunitContext();
+
+        var shipped = Board(ctx).Find(".now-shipped");
+        var trays = shipped.QuerySelectorAll(".now-shipped-tray");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(trays, Has.Length.EqualTo(1));
+            Assert.That(trays.Single().QuerySelectorAll(".timeline-entry"), Has.Length.EqualTo(3));
+            Assert.That(trays.Single().QuerySelector("h2"), Is.Null, "the title stands over the tray");
+        });
+    }
+
+    /// <summary>Under each day's headlines its chips count what shipped and the fixes, one fix said as one.</summary>
+    [Test]
+    public void EachShippedDay_HasItsChips()
+    {
+        using var ctx = new BunitContext();
+
+        var days = Board(ctx).FindAll(".now-shipped .timeline-entry");
+
+        Assert.That(days.Select(day => day.QuerySelectorAll(".tag").Select(tag => tag.TextContent).ToArray()),
+            Is.EqualTo(new[]
+            {
+                new[] { "2 shipped", "5 fixes" }, new[] { "1 shipped", "1 fix" }, new[] { "1 shipped", "3 fixes" }
+            }));
+    }
+
+    /// <summary>
+    /// Where it's going is drawn under both columns as numbered steps, the roadmap's milestones in their order, each
+    /// with when it is expected in the roadmap's own words.
+    /// </summary>
+    [Test]
+    public void TheBoard_DrawsTheMilestones_InOrder()
+    {
+        using var ctx = new BunitContext();
+
+        var ahead = Board(ctx).Find(".now-ahead");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(ahead.ClassList, Does.Contain("col-12").And.Not.Contain("col-lg-6"));
+            Assert.That(ahead.QuerySelector("h2")!.TextContent, Is.EqualTo("Where it's going"));
+            Assert.That(ahead.QuerySelectorAll(".steps .step-number").Select(number => number.TextContent),
+                Is.EqualTo(new[] { "1", "2" }));
+            Assert.That(ahead.QuerySelectorAll(".steps .step-words").Select(words => words.TextContent),
+                Is.EqualTo(new[]
+                {
+                    "The engine and the API. Around 2026-12-21.", "Agents that build things. Around 2027-01-25."
+                }));
+        });
+    }
+
+    /// <summary>
+    /// In a band the board draws only the first three busy tiles, nothing of what shipped and no milestones.
+    /// </summary>
+    [Test]
+    public void InABand_TheBoardDrawsOnlyTheFirstThreeTiles()
+    {
+        using var ctx = new BunitContext();
+
+        var board = Board(ctx, inABand: true);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(board.FindAll("article h3").Select(title => title.TextContent),
+                Is.EqualTo(new[]
+                {
+                    "The framework's site, as the design review picked it", "Two themes a visitor picks between",
+                    "Agents and their subagents"
+                }));
+            Assert.That(board.FindAll(".timeline-entry"), Is.Empty);
+            Assert.That(board.FindAll(".steps"), Is.Empty);
+        });
+    }
+
+    /// <summary>A board given no words of a site's says the framework's own.</summary>
+    [Test]
+    public void WithNoWords_TheBoardSaysTheFrameworks()
+    {
+        using var ctx = new BunitContext();
+
+        var cut = Board(ctx);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(cut.FindAll("h2").Select(title => title.TextContent),
+                Is.EqualTo(new[]
+                {
+                    NowWords.Words[NowPart.BusyTitle], NowWords.Words[NowPart.ShippedTitle],
+                    NowWords.Words[NowPart.AheadTitle]
+                }));
+            Assert.That(cut.Find(".now-busy .tile-status").TextContent, Is.EqualTo("7 of 7 parts in"));
+        });
+    }
+
+    /// <summary>
+    /// A site's words replace the framework's, in the headings and in the phrases the board fills in.
+    /// </summary>
+    [Test]
+    public void WithASitesWords_TheBoardSaysThose()
+    {
+        using var ctx = new BunitContext();
+        var sites = PartWords<NowPart, string>.Of(part => part switch
+        {
+            NowPart.BusyTitle => "On the bench",
+            NowPart.ShippedTitle => "Out the door",
+            NowPart.AheadTitle => "Up the road",
+            NowPart.PartsIn => "{0} done of {1}",
+            NowPart.Fixes => "{0} repairs",
+            _ => NowWords.Words[part]
+        });
+
+        var cut = ctx.Render<NowBoard>(parameters => parameters
+            .Add(board => board.Report, Sample)
+            .Add(board => board.Words, sites));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(cut.FindAll("h2").Select(title => title.TextContent),
+                Is.EqualTo(new[] { "On the bench", "Out the door", "Up the road" }));
+            Assert.That(cut.Find(".now-busy .tile-status").TextContent, Is.EqualTo("7 done of 7"));
+            Assert.That(cut.Find(".now-shipped .tag-list").TextContent, Does.Contain("5 repairs"));
+        });
+    }
+
+    /// <summary>
+    /// Every key of the board's words is one the board says, so a site that replaces any of them sees its words on
+    /// the page: each part, marked alone, reaches the board drawn from the sample.
+    /// </summary>
+    [Test]
+    public void EveryPartOfTheWords_IsOneTheBoardSays()
+    {
+        using var ctx = new BunitContext();
+
+        var unsaid = Enum.GetValues<NowPart>().Where(marked =>
+        {
+            string mark = $"marked {marked}";
+            var words = PartWords<NowPart, string>.Of(part => part == marked ? mark : NowWords.Words[part]);
+            var cut = ctx.Render<NowBoard>(parameters => parameters
+                .Add(board => board.Report, Sample)
+                .Add(board => board.Words, words));
+            return !cut.Find(".now-board").TextContent.Contains(mark);
+        });
+
+        Assert.That(unsaid, Is.Empty);
+    }
+
+    /// <summary>The whole board's markup is pinned, so a change to how it draws is seen in its diff.</summary>
+    [Test]
+    public void TheBoard_MatchesItsGolden()
+    {
+        using var ctx = new BunitContext();
+
+        Snapshots.Match("Controls/Now/NowBoard.html", Board(ctx).Markup);
+    }
+}

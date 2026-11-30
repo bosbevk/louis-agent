@@ -3,13 +3,13 @@
 @use "web/tools/pressed";
 @use "web/tools/surface";
 
-/* A tile that shows a measurement (F118, from a site's sections): the number big in the mono face, the note under it
-   close. The panel itself is the site's look. */
+/* A tile that shows a measurement: the number big in the mono face, the note under it close. The panel itself is the
+   site's look. */
 .stat { gap: 8px; }
 .stat-value { font: 700 44px/1 var(--bs-font-monospace); letter-spacing: -.03em; }
 .stat-note { font-size: 14px; line-height: 1.5; color: var(--bs-secondary-color); }
 
-/* A tile of words is the design's card (FX162): its icon in a glass chip, a bold heading in the words' strongest
+/* A tile of words is the design's card: its icon in a glass chip, a bold heading in the words' strongest
    colour, and its few words in their second. An accent only colours a selected tile's press. */
 @include accents.classes;
 .tile-icon {
@@ -20,15 +20,15 @@
     margin-bottom: 10px;
     color: var(--bs-emphasis-color);
     border-radius: 14px;
-    // Solid white glass (Louis: "solid white glass"): the theme's plate for an icon, white by day in glass with a
-    // soft shadow under it, the page's own colour with none in flat (FX186).
+    // Solid white glass: the theme's plate for an icon, white by day in glass with a soft shadow under it, the page's
+    // own colour with none in flat.
     @include surface.icon-plate();
 }
 .tile-icon ::deep svg { width: 22px; height: 22px; }
 article h3 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -.02em; color: var(--bs-emphasis-color); }
 article p { margin: 0; font-size: 16px; line-height: 1.55; color: var(--bs-secondary-color); }
 
-/* Whether what a tile describes is in place (F165): a small badge above its title, in the site's words, green when
+/* Whether what a tile describes is in place: a small badge above its title, in the site's words, green when
    done and amber when still open, both names every theme sets. A tint of the colour behind it keeps the words
    readable on glass and on flat, light and dark. */
 .tile-status {
@@ -44,13 +44,17 @@ article p { margin: 0; font-size: 16px; line-height: 1.55; color: var(--bs-secon
 .tile-status[data-status="done"] { --status: var(--web-ok); }
 .tile-status[data-status="open"] { --status: var(--bs-warning); }
 
-/* The site's brand at the tile's foot (FX180): pushed to the bottom and to the right, small and quiet, so it signs
+/* How many of a tile's named parts are in: a thin bar in the theme's violet over a faint track, filled from the left
+   to the share the tile gives it. */
+.tile-parts { height: 4px; overflow: hidden; border-radius: 999px; @include surface.tint(var(--web-overlay-rgb), .12); }
+.tile-parts-fill { display: block; height: 100%; border-radius: 999px; @include surface.panel(var(--web-violet-2)); }
+
+/* The site's brand at the tile's foot: pushed to the bottom and to the right, small and quiet, so it signs
    the tile without competing with its words. */
 .tile-brand { margin-top: auto; align-self: flex-end; padding-top: 6px; font-size: 15px; opacity: .8; }
 
-/* A tile is a piece the visitor or the guide can select (F127.7): a pointer, the edge and shadow a theme gives a
-   pane under the pointer (F151.4), staying where it is, and pressed once selected, in the tile's own colour where
-   it has one. */
+/* A tile is a piece the visitor or the guide can select: a pointer, the edge and shadow a theme gives a pane under
+   the pointer, staying where it is, and pressed once selected, in the tile's own colour where it has one. */
 [data-piece] { cursor: pointer; @include surface.lifts($lift: 0); }
 [data-piece][data-selected] { @include pressed.look; }
 

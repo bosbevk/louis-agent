@@ -135,6 +135,7 @@ without it, a Chrome for Testing is downloaded once.
 | `TAVILY_API_KEY` | Tavily web search (1,000 free credits a month; the default once set, and the sold endpoint's search) and, with `PAGE_RENDERER=tavily` or no `BROWSER_URL`, `ReadRenderedPage` through Tavily Extract (two credits per five pages) |
 | `GOOGLE_SEARCH_API_KEY`, `GOOGLE_SEARCH_ENGINE_ID` | Google web search (discontinued by Google on 2027-01-01; otherwise DuckDuckGo) |
 | `RIDER_MCP_PROJECT_PATH` | Host path of the project, sent to Rider's MCP server |
+| `NOW_GITHUB_TOKEN` | Optional, read by the framework's sites' hosts through `LouisAgent.SiteNow` for `/now`: a read-only GitHub token sent only on the calls that list the repository's commits, so they count against the token's own limit rather than the 60 calls an hour GitHub allows an address without one; the raw files never carry it; unset or blank, GitHub is read as anyone reads it ([its doc](projects/LouisAgent.SiteNow.md#configuration)) |
 
 After changing a secret, **recreate** the container that uses it with `up -d`; `docker compose restart` keeps the
 container's old environment, so a new key never reaches it that way (found with `TAVILY_API_KEY`, 2026-10-15):

@@ -76,7 +76,9 @@ Every site shares the one API codebase and the framework's web, `LouisAgent.Web`
 program. The code-review app (`LouisAgent.CodeReview`, served by `LouisAgent.CodingApi`) has every toolset. The
 starter (`LouisAgent.Starter`) is the smallest site.
 And the framework's two sites, `LouisAgent.Site` for louis-agent.dev and `LouisAgent.SiteFramework` for the
-framework's own pages, are served by `LouisAgent.SiteApi` and `LouisAgent.SiteFrameworkApi`.
+framework's own pages, are served by `LouisAgent.SiteApi` and `LouisAgent.SiteFrameworkApi`. Both hosts take
+`LouisAgent.SiteNow` with one line, which answers their `/now` pages with a report of what is being built, read from
+the repository on GitHub and kept for 15 minutes.
 
 When the agent asks another agent with `AskAgent`, you see it happen. The asked agent's own events stream to the chat
 as `sub_session` events (from `SubSessionFeed` into the API's turn stream), and the delegation card shows its
