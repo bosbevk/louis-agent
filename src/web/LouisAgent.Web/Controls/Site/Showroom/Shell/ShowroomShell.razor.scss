@@ -59,7 +59,7 @@
     font: 600 11px/1 var(--bs-font-monospace);
     letter-spacing: .14em;
     text-transform: uppercase;
-    color: var(--web-on-primary);
+    color: var(--web-on-accent);
     @include glow.fill(var(--accent), 90deg);
     @include glow.glow(var(--accent), 14px, -2px);
 }

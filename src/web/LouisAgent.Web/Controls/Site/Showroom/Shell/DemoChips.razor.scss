@@ -32,10 +32,10 @@
 .demo-chip.is-current, .demo-chip.is-current:hover:not(:disabled) {
     border-color: transparent;
     font-weight: 600;
-    color: var(--web-on-primary);
+    color: var(--web-on-accent);
     @include glow.fill(var(--accent), 90deg);
 }
-.demo-chip.is-current .chip-icon { color: var(--web-on-primary); }
+.demo-chip.is-current .chip-icon { color: var(--web-on-accent); }
 
 @media (max-width: 900px) {
     .demo-chips { display: flex; }

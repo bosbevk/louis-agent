@@ -104,7 +104,7 @@
 
 // The button on a bar of the colour: the bar's own words' colour as its fill, and a ring under the pointer.
 @mixin counter() {
-    background: var(--web-on-primary);
+    background: var(--web-on-accent);
 
     &:hover { box-shadow: 0 0 0 2px var(--web-bright); }
 }

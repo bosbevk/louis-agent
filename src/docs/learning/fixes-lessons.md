@@ -1298,6 +1298,19 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX296 · The words on a colour belong to that colour, not to the brand's
+
+A demo's play button is filled with the demo's colour, and its words were white. White is what every theme sets for
+the words on the brand's violet, and the button borrowed that name. It worked by day, when an accent is a deep
+colour. At night an accent is pale so that it reads on a dark page, the button's fill runs into a paler shade
+still, and the white words measured 1.5 to 1 on it. A pair of colours that must read together is one decision, and
+design systems write it as a pair: Material names an "on" colour beside each fill, the colour of anything drawn on
+top of it. So an accent now has its own, `--web-on-accent`, which a theme sets beside each style's accents: white
+in the light, near black in the dark. A test works the sum out for every accent, at both ends of the fill, in
+every theme and style, so a new accent or a new theme can't bring the old pair back. The button on an offer's bar
+was filled with the same borrowed white and written in the brightest words, white on white in the dark, and the
+one name mended it too. Skill 18 (testing and shipping: a colour pair is measured in every look it is drawn in).
+
 ## FX295 · A fix for one state is a question about every state
 
 FX293 gave a button its white words back under the pointer. The cause was Bootstrap's own rule for a button under

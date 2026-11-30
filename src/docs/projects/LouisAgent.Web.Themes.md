@@ -194,6 +194,15 @@ itself: deep enough for white words on it, as on a demo's button, and to stand o
 purple already had a light value of its own. `LightAccentsTests` holds every accent in both light looks to at least
 4.5 to 1 against white.
 
+The words on a piece filled with an accent have a name of their own, `--web-on-accent`, because no one colour reads
+on an accent in both looks. In the light an accent is deep, so every theme sets the name to white. In the dark an
+accent is pale, and its fill runs into a paler shade still, so glass and flat set the name to near black and After
+hours sets it to its deepest violet. A demo's play button, the showroom's pill, the chip of the demo on screen, an
+offer's bar, a lit chapter's number and a note's mark all write in it. The button on an offer's bar is filled with
+it and written in the brightest words, so it stands out on the bar as the bar's words do. `WordsOnAnAccentTests`
+holds the name to at least 4.5 to 1 on each of the five accents and on the paler shade its fill runs into, in
+every theme and both looks.
+
 Flat's mark is a flat violet disc with the brand's white l on it, and a hard step of deeper violet under the l. The
 l is a drawing, as glass's is, so the letter a site hands the orb gets no ink. As a letter of the site's name each
 theme says the ball's share of the name's letters with `--web-wordmark-o`, and the name's orb takes the name's own
@@ -373,6 +382,7 @@ or more, and the theme's purple on the page in every theme and style; the sum is
 shared `Contrast`. `GlassValuesTests` holds glass to its design page in the same way: a pane and a
 button their drawing alone, nothing blurred, the silk behind, and the header's band. `GlassMarkDrawingTests` holds
 the mark's drifting lights inside its blur, so none is cut. `LightAccentsTests` holds the light accents' contrast,
+`WordsOnAnAccentTests` the words on a piece filled with one,
 and `PicturesWearTheThemesTests` holds the theme names a picture on a page wears equal to the ids the themes give
 themselves, and a picture on a flat page drawing flat's own line.
 

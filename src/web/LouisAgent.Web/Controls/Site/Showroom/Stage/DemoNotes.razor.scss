@@ -46,7 +46,7 @@
     border-radius: 50%;
     font: 700 15px/20px var(--bs-font-sans-serif);
     text-align: center;
-    color: var(--web-on-primary);
+    color: var(--web-on-accent);
     @include glow.dot(var(--accent));
 }
 .note-title { margin: 0; font-size: 14px; font-weight: 700; line-height: 1.3; color: var(--bs-emphasis-color); }

@@ -13,7 +13,7 @@
 | Kind | Done | Open in the TODO |
 |---|---|---|
 | Features (`F`) | 187 | 78 |
-| Fixes (`FX`) | 284 | 4 |
+| Fixes (`FX`) | 285 | 4 |
 | Cleanups (`CL`) | 52 | 27 |
 
 A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per item.
@@ -324,10 +324,11 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (284 done)
+## Fixes (285 done)
 
 | Id | When | What |
 |---|---|---|
+| FX296 | 2026-11-30 | The words on a piece filled with an accent read in the dark: a theme names their colour |
 | FX295 | 2026-11-30 | A button keeps its fill, its line and its words with the keyboard on it, and its words while pressed |
 | FX294 | 2026-11-30 | The words on a demo's photograph on the landing read over a pale photograph: the caption's fade is at full strength above its foot |
 | FX293 | 2026-11-30 | A purple button and a menu's item keep their white words under the pointer: the press says its ink again in its hover rule |
