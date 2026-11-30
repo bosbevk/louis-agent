@@ -5,9 +5,10 @@ using static LouisAgent.Web.Tests.Controls.Widget.Layouts.ChatWidgetInPlaceTests
 namespace LouisAgent.Web.Tests.Controls.Widget.Layouts;
 
 /// <summary>
-/// Back as a button (F185.2 step 5): while the guide in place answers, the site's own widget is the corner's folded
-/// button, whatever way the site placed it, so the guide is never twice on one screen. Let go, it stays that button
-/// until the visitor opens it, and only then is it a bar, a corner's panel or docked again.
+/// Back as a button: while the guide in place answers, the site's own widget is the corner's folded button, whatever
+/// way the site placed it, so the guide is never twice on one screen. Let go, it stays that button until the visitor
+/// opens it or the guide's own page move takes the place away, and only then is it a bar, a corner's panel or docked
+/// again.
 /// </summary>
 public class ChatWidgetBackAsAButtonTests
 {
@@ -69,21 +70,41 @@ public class ChatWidgetBackAsAButtonTests
         site.WaitForAssertion(() => AssertTheFoldedButton(site));
     }
 
-    /// <summary>The place scrolls away, and the site's widget answers again, still as the folded button.</summary>
+    /// <summary>
+    /// The visitor scrolls away from the place with nothing asked, and the site's widget answers again, still as the
+    /// folded button.
+    /// </summary>
     [TestCase(WidgetLayout.Bar)]
     [TestCase(WidgetLayout.Corner)]
     public void ThePlaceScrollsAway_TheSitesWidget_StaysTheFoldedButton(WidgetLayout layout)
+    {
+        using var ctx = SharedContext(new GuideDoor(), out _, out var module);
+        var (site, inPlace) = TwoWidgets(ctx, module, layout);
+        PlaceSeen(inPlace, module, inView: true);
+
+        PlaceSeen(inPlace, module, inView: false);
+
+        site.WaitForAssertion(() => AssertTheFoldedButton(site));
+    }
+
+    /// <summary>
+    /// The guide in place answers by showing a place, and its own move takes it off the screen: the site's widget
+    /// stands as the site placed it again, open, so the answer is in front of the visitor where the page went.
+    /// </summary>
+    [TestCase(WidgetLayout.Bar, ".agent-bar")]
+    [TestCase(WidgetLayout.Corner, ".chat-widget.is-open .widget-panel")]
+    public void TheGuidesOwnMoveTakesThePlaceAway_TheSitesWidgetOpens(WidgetLayout layout, string standing)
     {
         var door = new GuideDoor();
         using var ctx = SharedContext(door, out _, out var module);
         var (site, inPlace) = TwoWidgets(ctx, module, layout);
         PlaceSeen(inPlace, module, inView: true);
-        inPlace.InvokeAsync(() => door.Ask("Walk me through this site."));
+        inPlace.InvokeAsync(() => door.Ask("where are the levels?"));
         WaitForTheAnswer(inPlace);
 
         PlaceSeen(inPlace, module, inView: false);
 
-        site.WaitForAssertion(() => AssertTheFoldedButton(site));
+        site.WaitForAssertion(() => Assert.That(site.FindAll(standing), Has.Count.EqualTo(1)));
     }
 
     /// <summary>

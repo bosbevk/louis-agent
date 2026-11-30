@@ -1,6 +1,6 @@
 @use "drawn" as *;
 
-/* The surface tool's presses (F151.4): what a visitor presses, and the labels that sit on a piece. */
+/* The surface tool's presses: what a visitor presses, and the labels that sit on a piece. */
 
 /* The main button: what the brand gives you to press, with its words, hover, pressed and off. */
 @mixin press() {
@@ -9,18 +9,32 @@
     box-shadow: var(--web-press-shadow);
     @include drawn(press-rest, var(--web-press-fill));
 
-    // Under the pointer: the theme's drawing over its hover colour, the lighter violet in flat (FX185).
-    &:hover:not(:disabled) { @include drawn(press-hover, var(--web-press-hover-fill)); }
+    // With the keyboard on it a press stands as it does at rest, and the focus ring says where the keyboard is.
+    // It says its ink and its fill again: Bootstrap's own rules for a button under the pointer, under the keyboard
+    // and while pressed read names a bare .btn never sets, which leaves the words in the page's text colour and
+    // the fill see-through.
+    &:focus-visible {
+        color: var(--web-press-ink);
+        @include drawn(press-rest, var(--web-press-fill));
+    }
+
+    // Under the pointer: the theme's drawing over its hover colour, the lighter violet in flat. It says its ink
+    // again there too, where a link in a rail also has a hover colour of its own.
+    &:hover:not(:disabled) {
+        color: var(--web-press-ink);
+        @include drawn(press-hover, var(--web-press-hover-fill));
+    }
     &:active:not(:disabled) {
+        color: var(--web-press-ink);
         transform: $pressed;
         @include drawn(press-pressed, var(--web-press-fill));
     }
     &:disabled { cursor: default; @include drawn(press-disabled, var(--web-press-fill)); }
 }
 
-/* What hangs above a button, drawn from the theme's name (F185.1, Louis's pick "A, two lines as a value"): a theme may
-   put two thin strings there, written in the sheet in the current colour, and the framework's own value is none. It
-   stands as the button's ::before, since its ::after is the focus ring, and never catches a click. */
+/* What hangs above a button, drawn from the theme's name: a theme may put two thin strings there, written in the
+   sheet in the current colour, and the framework's own value is none. It stands as the button's ::before, since its
+   ::after is the focus ring, and never catches a click. */
 $hang-width: 50px; // Wide enough for the two strings a small sign hangs from.
 $hang-height: 14px; // As high as the strings run, from the button's top edge up.
 @mixin press-hang() {
@@ -43,7 +57,7 @@ $hang-height: 14px; // As high as the strings run, from the button's top edge up
 }
 
 /* Only the shadow a theme gives a press, for a press that keeps its own fill, such as the chat's send: none in a
-   theme with no depth (F169.4, Louis's pick "A: the names there are"). */
+   theme with no depth. */
 @mixin press-shadow() {
     box-shadow: var(--web-press-shadow);
 }
@@ -61,8 +75,11 @@ $hang-height: 14px; // As high as the strings run, from the button's top edge up
     box-shadow: var(--web-press-shadow);
     @include drawn(quiet-press-rest, transparent);
 
-    // Under the pointer: the theme's drawing over its hover colour and words, filled with the words' colour in flat
-    // (FX185).
+    // With the keyboard on it the second button keeps its line and its words: Bootstrap's own focus rule for a
+    // button makes the line see-through and writes the words in the colour the button inherits.
+    &:focus-visible { border: var(--web-press-edge); color: var(--bs-body-color); }
+
+    // Under the pointer: the theme's drawing over its hover colour and words, filled with the words' colour in flat.
     &:hover:not(:disabled) {
         color: var(--web-quiet-hover-ink);
         @include drawn(quiet-press-hover, var(--web-quiet-hover-fill));
@@ -74,12 +91,14 @@ $hang-height: 14px; // As high as the strings run, from the button's top edge up
     &:disabled { cursor: default; @include drawn(quiet-press-disabled, transparent); }
 }
 
-/* A chip: drawn as the second button, but with the chip's own line, the hairline in flat (F169.1, Louis's pick A of
-   the design review's finding 6: a small quiet control takes the hairline, and only the second button the outline),
-   and picked when it says it is pressed. */
+/* A chip: drawn as the second button, but with the chip's own line, the hairline in flat, since a small quiet
+   control takes the hairline and only the second button the outline, and picked when it says it is pressed. */
 @mixin chip() {
     @include quiet-press();
     border: var(--web-chip-edge);
+
+    // With the keyboard on it a chip keeps its own line, not the second button's.
+    &:focus-visible { border: var(--web-chip-edge); }
 
     // A chip does not fill under the pointer as the second button may: it keeps its words, and its line takes the
     // theme's hover line, as a floating chip's does.
@@ -91,7 +110,7 @@ $hang-height: 14px; // As high as the strings run, from the button's top edge up
     &[aria-pressed="true"] { @include drawn(quiet-press-picked, transparent); }
 }
 
-/* A chip that floats over the page, such as a question over the agent's bar (F151.6): the second button's drawing
+/* A chip that floats over the page, such as a question over the agent's bar: the second button's drawing
    over the body a theme gives a chip, since it floats over anything and must stay readable, with the chip's own
    line and blur. */
 @mixin floating-chip() {
@@ -101,15 +120,15 @@ $hang-height: 14px; // As high as the strings run, from the button's top edge up
     backdrop-filter: var(--web-chip-blur);
     @include drawn(quiet-press-rest, var(--web-chip-fill));
 
-    // Under the pointer its line takes the theme's hover line, the words' colour in flat (FX185).
+    // Under the pointer its line takes the theme's hover line, the words' colour in flat.
     &:hover {
         border: var(--web-chip-hover-edge);
         @include drawn(quiet-press-hover, var(--web-chip-fill));
     }
 }
 
-/* A word in a rail of choices, such as a site's menu (FX162, Louis's pick C): quiet at rest, and under the pointer the
-   quiet button's hover glass, over a light tint that is all a theme with no drawing shows. */
+/* A word in a rail of choices, such as a site's menu: quiet at rest, and under the pointer the quiet button's hover
+   glass, over a light tint that is all a theme with no drawing shows. */
 @mixin rail-choice() {
     border-radius: 999px;
     color: var(--bs-secondary-color);
