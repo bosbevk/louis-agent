@@ -97,8 +97,10 @@ core naming no product.
 Those rules read the code the way the compiler does, not as text. Two readers in `Layout/Reading/` turn a file into a
 list of what it depends on, and the rules only ask that list. `CodeFile` parses a C# file with Roslyn's syntax tree.
 It finds every using, whether plain, global, an alias or static, plus the namespace, the top-level types, and every
-`LouisAgent…` name written out in code with no using. A string, a comment or a disabled `#if` block isn't part of
-the tree, so a name one only mentions never counts. `ProjectFile` reads a project file as XML: each project and
+`LouisAgent…` name written out in code with no using. A string or a comment isn't part of the tree, so a name one
+only mentions never counts. A branch under `#if` is read in every build that could compile it: `CompiledBranches`
+parses the file once for each combination of the symbols its `#if` and `#elif` lines name, and a file naming more
+than six fails and says so. A nested block namespace is read in full, as the compiler names it. `ProjectFile` reads a project file as XML: each project and
 package reference and each `Using` item, whatever its quotes or the order of its attributes. It adds what the nearest
 `Directory.Build.props` and `Directory.Build.targets` above the project bring in. Both hand back `Dependency`
 records, which answer the rules' questions: whether a dependency `Reaches` a namespace, which core folder it is
@@ -303,7 +305,7 @@ The folders of `src/tests/engine/LouisAgent.Core.Tests`, to look things up.
 | `Projects/` | Core's packages (`CorePackagesTests`), and `ChoicesProjectTests`: the choices' parser references nothing |
 | `Sizes/` | How big a file or a folder may be: `FileSizeTests`, `CodeLineCountTests`, `FolderSizeTests` |
 | `Layout/` | Where code lives and what it may use: `ArchitectureTests`, `SolutionLayoutTests`, `EngineAsksItsTypesTests`, and the readers' own tests, `CodeFileTests` and `ProjectFileTests` |
-| `Layout/Reading/` | The readers the dependency rules ask: `CodeFile` (Roslyn), `ProjectFile` (XML), `Dependency` and `DependencyKind` |
+| `Layout/Reading/` | The readers the dependency rules ask: `CodeFile` (Roslyn) with `CompiledBranches`, `ProjectFile` (XML), `Dependency` and `DependencyKind` |
 | `Boundaries/` | What one project may reference: `SiteBoundaryTests`, `PackWebBoundaryTests`, `DiagramsProjectTests` |
 | `Testing/`, `TestHttp/` | The tests of the shared `Outside` and `TestPaths`, and a header-echo handler |
 | `Prompting/` | Among the prompts' tests, `PromptFolderTests` and `SkillsLayoutTests` (part 5) |

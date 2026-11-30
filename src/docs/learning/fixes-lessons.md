@@ -1298,6 +1298,25 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX288 · Name a thing the way the compiler does
+
+The code reader took a file's namespace from the first declaration's own name, which is right for the file-scoped
+form every file here uses and wrong for a block nested in another: `namespace LouisAgent { namespace Core.Agent }`
+read as `LouisAgent`. The reader now joins nested names, outermost first, so it says what the compiler says. A reader
+that a rule trusts has to agree with the compiler on every legal shape, not only on the house style, or the rule
+holds only while the style does. Skill 18 (testing and shipping).
+
+## FX287 · Read every build, not just the one you parse
+
+The architecture tests' code reader moved from regular expressions to Roslyn so that how a line is spelled couldn't
+get around a rule, and it left a door open: Roslyn parses with no preprocessor symbols unless it is given some. A
+using under `#if DEBUG` was disabled text, so a Config file could use Hosting in every Debug build and the layer rule
+would pass. The reader now parses a file once for each combination of the symbols its `#if` and `#elif` lines name,
+each on or off, and keeps what any of those parses finds. A file with no conditional lines, every file in the repo
+today, is still one parse. A file naming more than six symbols fails and says so, rather than passing on branches it
+never read. A check that reads the code must ask which code: every build that could compile, not the one its
+defaults happen to describe. Skill 18 (testing and shipping: a fitness function sees every way in).
+
 ## FX286 · Let go of a resource on every way out
 
 The fix that let a cancellation through the API client left a leak behind it: the error's reply was disposed only
