@@ -1,0 +1,52 @@
+@* The now board (ADR 0125): the busy work as tiles beside what shipped lately, day by day, in Bootstrap's two columns
+   that stack on a phone, busy first, and the roadmap's milestones as steps across the width under them. In a band,
+   only the first busy tiles, in a row. *@
+@using LouisAgent.Web.Controls.Now.Parts
+@using LouisAgent.Web.Now
+<div class="now-board row g-4">
+    <section class="now-busy @BusyColumn">
+        @if (!InABand)
+        {
+            <h2 class="h4 mb-3">@NowWords.Words[NowPart.BusyTitle]</h2>
+        }
+        <TileRow Columns="@TilesAcross">
+            @foreach (var (delay, item) in BusyTiles.Index())
+            {
+                <Tile Title="@item.Headline" Status="TileStatus.Open" StatusText="@NowWords.SayBadge(item)"
+                      Parts="@PartsOf(item)"
+                      Delay="@delay"><span class="@IdClasses">@item.Id</span>, @NowWords.SayLastWorkedOn(item)</Tile>
+            }
+        </TileRow>
+    </section>
+    @if (!InABand)
+    {
+        <section class="now-shipped col-12 col-lg-6">
+            <h2 class="h4 mb-3">@NowWords.Words[NowPart.ShippedTitle]</h2>
+            <Timeline>
+                @foreach (var day in ShippedDays)
+                {
+                    <TimelineEntry>
+                        <When>@NowWords.FormatDay(day.Day)</When>
+                        <Title></Title>
+                        <ChildContent>
+                            <ul>
+                                @foreach (var shipped in day.Items)
+                                {
+                                    <li>@shipped.Headline <span class="@IdClasses">@shipped.Id</span></li>
+                                }
+                            </ul>
+                            <TagList Tags="@NowWords.SayChips(day)"/>
+                        </ChildContent>
+                    </TimelineEntry>
+                }
+            </Timeline>
+        </section>
+    }
+    @if (ShowsMilestones)
+    {
+        <section class="now-ahead col-12">
+            <h2 class="h4 mb-3">@NowWords.Words[NowPart.AheadTitle]</h2>
+            <Steps Items="@Milestones"/>
+        </section>
+    }
+</div>
