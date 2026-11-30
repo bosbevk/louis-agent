@@ -1298,6 +1298,22 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX301 · What a build fetches is part of what a release depends on
+
+Two releases in a row failed, and nothing in the code had changed between the last good one and the first bad one.
+The log said why: while the site's image builds, it installs one small program, curl, and it fetches that from
+Ubuntu's two package servers. That afternoon neither answered for about three quarters of an hour. A build that reaches out to
+the internet depends on whatever it reaches, each time it runs, because nothing of that step is kept between
+releases. So the list of what a release needs to succeed is longer than the repo and Azure. It includes every
+server a docker file names, and the ones its base image names for it, which nobody had written down. The cause was
+proved before anything was changed: the last good release's log showed the same step fetching from the same two
+servers, and a request to each from another machine timed out while Azure's copy of the same packages answered.
+The fix names that copy in the image before the install. The packages are still Ubuntu's: apt checks each list
+against Ubuntu's key, whichever server hands it over. The release still leans on one outside server, Azure's now,
+and the guide to deploying says so. The first move in a failure like this is to ask whether the failing step
+talks to something outside, and to test that thing directly, before reading our own diff for a bug that isn't
+there. Skill 18 (testing and shipping: a release's outside dependencies are found and named).
+
 ## FX300 · A rule made for one of a family is a question about the rest
 
 At dusk the small line over a demo's title, written in the demo's own colour, measured 3.85 to 1 on a phone, and
