@@ -1,4 +1,4 @@
-/* The surface tool's films and shots (FX162): the design page's small screens that play what the agent does, the pill
+/* The surface tool's films and shots: the design page's small screens that play what the agent does, the pill
    that names the tool it called, the beam along their rail, and the photographs fanned out in a row. Each is the
    design's rule as it stands, its colours read from the theme's names: a screen is dark in every style, its marks
    the ink a main button carries, and the accent is the theme's own. */
@@ -43,12 +43,15 @@
 @mixin rail-beam() { background: linear-gradient(90deg, transparent, var(--bs-primary), var(--web-on-primary)); }
 
 /* A photograph's window in the fan, come out: it casts its shadow at one angle, down and to the right from a light at
-   the top left, in three layers, close and dark, then wider and fainter, and glows in no colour (FX167, Louis: "an
-   angled shadow not a glow"). The blurs stay modest, since a shadow is drawn once and moves with its window. Its
-   caption fades up from dark. The window's own glass is its frame's. */
+   the top left, in three layers, close and dark, then wider and fainter, and glows in no colour. The blurs stay
+   modest, since a shadow is drawn once and moves with its window. The window's own glass is its frame's. */
 @mixin shot-lifted() {
     box-shadow: 6px 12px 18px -6px rgba(var(--web-shadow-rgb), .35),
         18px 36px 48px -18px rgba(var(--web-shadow-rgb), .32),
         36px 70px 90px -40px rgba(var(--web-shadow-rgb), .28);
 }
-@mixin shot-caption() { background: linear-gradient(transparent, rgba(var(--web-shadow-rgb), .94)); }
+
+/* A photograph's caption fades up from dark, and the fade is at full strength above the caption's foot: its words
+   stand in its lower part, and over a pale photograph an even fade left them on half a fade, too light to read. */
+$caption-full: 80%; // How far down the caption the fade reaches its full strength.
+@mixin shot-caption() { background: linear-gradient(transparent, rgba(var(--web-shadow-rgb), .94) $caption-full); }

@@ -1298,6 +1298,19 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX294 · Words over a picture read on the picture, not on the colour you wrote
+
+The line under a demo's name, in the fan of photographs on the landing, measured 4.01 to 1 where 4.5 is asked. The
+sheet looked safe: white words, and a caption that fades to a dark that is 94% solid. But a fade is only that dark at
+its foot. The words stand higher, where the fade is about half as strong, and what shows through there is the
+photograph. Over the guesthouse's sea it read well, and over the law practice's cream page it did not. So the
+contrast of words over a picture isn't a pair of colours in a sheet. It is whatever is drawn under each word, and it
+changes with the picture. It was found by making the words see-through in a browser, taking a picture of the screen
+and reading the pixels where the words stand, which is the only way to see a fade over a photograph as a visitor
+does. The fade now reaches its full strength at 80% of the caption, above the words' last line, and the line reads
+at 6 to 1 or better over all three photographs. Skill 18 (testing and shipping: what stands over a picture is
+measured on the screen, over every picture it may meet).
+
 ## FX293 · A colour you set at rest is not set under the pointer
 
 A purple button's white words went dark when the pointer came over it, at 2.11 to 1 against its fill where 4.5 is
