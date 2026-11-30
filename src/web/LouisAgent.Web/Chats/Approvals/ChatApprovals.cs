@@ -1,5 +1,7 @@
+using System.Net;
 using LouisAgent.SessionStream;
 using LouisAgent.SessionStream.Wire.Replies.Approvals;
+using LouisAgent.Web.Api;
 using LouisAgent.Web.Api.Approvals;
 using LouisAgent.Web.Chats.Approvals.Skills;
 using LouisAgent.Web.Chats.Words;
@@ -12,7 +14,7 @@ namespace LouisAgent.Web.Chats.Approvals;
 /// runner's to play; a decision about a skill the agent made is sent and shown on the skill. A refusal, a stale button
 /// among them, is said in the app's words, and what it was for still waits.
 /// </summary>
-public sealed class ChatApprovals(ApprovalApi approvals, ChatWords words)
+public sealed class ChatApprovals(ApprovalApi approvals, ChatWords words, TimeProvider clock)
 {
     /// <summary>Sends the person's answer and shows it on the request; whether the turn may now go on.</summary>
     public async Task<DecisionSent> AnswerAsync(string sessionId, ApprovalAnswer answer)
@@ -60,29 +62,75 @@ public sealed class ChatApprovals(ApprovalApi approvals, ChatWords words)
     public IAsyncEnumerable<SessionEvent> GoOn(string sessionId, Action onServerPaced) =>
         approvals.GoOnAsync(sessionId, onServerPaced);
 
+    /// <summary>The asking for the chat shown last, which a newer one stops.</summary>
+    private CancellationTokenSource? _showing;
+
     /// <summary>
     /// Shows each of the chat's cards as the API holds its request, so the browser never keeps an answer of its own:
-    /// one the API kept shows, and a set it waits on again shows its buttons again. A chat the API can say nothing
-    /// about, or one with no cards, keeps its cards as they are.
+    /// one the API kept shows, and a set it waits on again shows its buttons again. While a turn keeps the API busy it
+    /// asks again (<see cref="BusyBackoff"/>); a newer call, for this chat or another, or none, stops it. A chat the
+    /// API can say nothing about, or one with no cards, keeps its cards as they are.
     /// </summary>
-    public async Task ShowAsTheApiHoldsAsync(Chat chat)
+    public async Task ShowAsTheApiHoldsAsync(Chat? chat)
     {
+        // One at a time: the chat opened now stops any asking still going on for the one before.
+        if (_showing is not null) await _showing.CancelAsync();
+        var showing = _showing = new CancellationTokenSource();
+        if (chat is null) return;
         var cards = chat.Turns.SelectMany(turn => turn.Approvals)
             .ToDictionary(request => request.RequestId, StringComparer.Ordinal);
         if (cards.Count == 0) return;
-        ApprovalStatesReply held;
-        try
-        {
-            held = await approvals.StatesAsync(chat.SessionId);
-        }
-        catch (Exception)
-        {
-            // Nothing to show it by: a chat the API let go, or a network that failed, keeps its cards as they are.
-            return;
-        }
+        if (await HeldAsync(chat.SessionId, showing.Token) is not { } held) return;
 
         var shown = held.Approvals.Where(state => cards.ContainsKey(state.RequestId));
         foreach (var state in shown) cards[state.RequestId].State = StateOf(state);
+    }
+
+    /// <summary>
+    /// What the API holds of the chat's requests, asked again while a turn keeps it busy. None when the API let the
+    /// chat go, the network failed, it stayed busy past two minutes, or a newer call stopped the asking.
+    /// </summary>
+    private async Task<ApprovalStatesReply?> HeldAsync(string sessionId, CancellationToken stop)
+    {
+        var giveUpAt = clock.GetUtcNow() + BusyBackoff.GiveUpAfter;
+        var backoff = BusyBackoff.First;
+        while (!stop.IsCancellationRequested)
+        {
+            try
+            {
+                var held = await approvals.StatesAsync(sessionId);
+                return stop.IsCancellationRequested ? null : held;
+            }
+            catch (AgentApiException busy)
+                when (busy.Status == HttpStatusCode.Conflict && clock.GetUtcNow() + backoff.Wait <= giveUpAt)
+            {
+                // A turn runs, so the API can't say yet: asked again below, once it may be done.
+            }
+            catch (Exception)
+            {
+                // A chat the API let go, a network that failed, or busy past the time: the cards stay as they are.
+                return null;
+            }
+
+            if (!await WaitedAsync(backoff.Wait, stop)) return null;
+            backoff = backoff.Next();
+        }
+
+        return null;
+    }
+
+    /// <summary>Waits on the chat's clock; false when a newer call stopped the asking first.</summary>
+    private async Task<bool> WaitedAsync(TimeSpan wait, CancellationToken stop)
+    {
+        try
+        {
+            await Task.Delay(wait, clock, stop);
+            return true;
+        }
+        catch (OperationCanceledException)
+        {
+            return false;
+        }
     }
 
     /// <summary>The card's state for what the API holds of its request.</summary>

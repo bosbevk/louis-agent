@@ -50,7 +50,7 @@ public sealed class ChatRunner(
     private ChatApprovals? _approvals;
 
     /// <summary>The chat's answers to its requests for approval, through the API's two routes.</summary>
-    private ChatApprovals Approvals => _approvals ??= new ChatApprovals(new ApprovalApi(api), _words);
+    private ChatApprovals Approvals => _approvals ??= new ChatApprovals(new ApprovalApi(api), _words, _clock);
 
     /// <summary>The chat's asks to go on past its budget, each answer redrawing the page.</summary>
     private ChatAsks Asks => _asks ??= new ChatAsks(_budgets, _clock, () => Changed?.Invoke());
@@ -238,13 +238,13 @@ public sealed class ChatRunner(
     }
 
     /// <summary>
-    /// Shows the chat's cards as the API holds their requests, as a chat opens and after a turn that couldn't go on:
-    /// the browser shows the engine's decisions, never its own.
+    /// Shows the open chat's cards as the API holds their requests, as a chat opens and after a turn that couldn't go
+    /// on: the browser shows the engine's decisions, never its own. A busy API is asked again for a while; opening
+    /// another chat, or none, stops that.
     /// </summary>
     public async Task ShowApprovalsAsTheApiHoldsThemAsync()
     {
-        if (Chat is not { } chat) return;
-        await Approvals.ShowAsTheApiHoldsAsync(chat);
+        await Approvals.ShowAsTheApiHoldsAsync(Chat);
         Changed?.Invoke();
     }
 

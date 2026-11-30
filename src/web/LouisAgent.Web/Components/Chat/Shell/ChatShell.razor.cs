@@ -169,7 +169,7 @@ public partial class ChatShell : IAsyncDisposable
 
     /// <summary>
     /// Opens the chat the address names, its approval cards shown as the API holds their requests, not as this browser
-    /// last saved them.
+    /// last saved them. The chat draws at once, and its cards change when the API answers.
     /// </summary>
     protected override async Task OnParametersSetAsync()
     {
@@ -180,7 +180,8 @@ public partial class ChatShell : IAsyncDisposable
         var chat = Store.Find(SessionId);
         Runner.Chat = chat;
         if (SessionId is not null && chat is null && !Runner.Streaming) Runner.Notice = Text.ChatNotSaved;
-        if (chat is not null) await Runner.ShowApprovalsAsTheApiHoldsThemAsync();
+        // Every chat opened, a new one too, so the asking for the one before stops.
+        await Runner.ShowApprovalsAsTheApiHoldsThemAsync();
     }
 
     /// <summary>Does what had to wait for the draw, such as putting the cursor in the message box.</summary>
