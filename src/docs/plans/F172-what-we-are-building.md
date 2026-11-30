@@ -244,6 +244,24 @@ options object their wire is written and read with. `PartsProgress` goes beside 
 built by one subagent worker, one at a time, and checked by the lead before it is committed as Louis. The shipping
 stops are lifted; a design choice, a package, an ADR or a paid run still goes to Louis on a card.
 
+**The look of the board, picked on cards while steps 2 and 3 were built.** The milestones are a row under the two
+columns, across the whole width, drawn by the framework's `Steps` control. A tile's parts bar fills in the theme's
+mid violet, `--web-violet-2`. *Shipped lately* stands in a card, and that card is a new surface the themes set, the
+tray: glass draws it as a card's glass, and every other theme draws nothing, so the days sit on the page in line
+with the busy column. A `TimelineEntry`'s title becomes optional, and an entry with none draws no heading, so a day
+of what shipped has no empty one.
+
+**The readers, picked before step 5.** `LouisAgent.SiteNow`'s `Reading/` gets a subfolder per source, `WorkLog/`,
+`Todo/`, `Commits/` and `Roadmap/`, and step 5 moves step 4's two files into `WorkLog/`. A headline is cut at more
+places than its first colon: also at the opening bracket of an aside (" ("), and at a note about the parent or its
+children ("the parent", "all three children done"). When a parent's children landed in the window, the parent's own
+closing row is dropped, so the same work isn't shown twice.
+
+**What a site is, picked when step 4 broke four web tests.** The rule tests found a site as any project under a web
+folder or `src/site` that references `LouisAgent.Web`, so `LouisAgent.SiteNow`, a plain library, was taken for a
+site with no page. A site is now a Blazor WebAssembly app that references the framework. The fix of #643's broken
+diagrams test, found on the way, went as its own small pull request, FX306.
+
 ## The records
 
 Its row in [the plans' index](README.md), in `TODO.md` and in the work log's open table, added with this plan.
