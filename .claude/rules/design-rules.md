@@ -35,7 +35,8 @@ The design decisions every change keeps, one line each: the *why* is its ADR in 
   tree; the orchestrator is an identity on core. [ADR 0031](../../src/docs/adr/0031-orchestration-is-an-engine-function.md).
 - **A host composes through one builder** — `builder.AddLouisAgent(agent => …)` on .NET's `IHostApplicationBuilder`;
   a part of the host is bare, what goes into the catalogue takes `Add`; a pack's settings are the host's, an agent
-  asks only by type; an agent ships as one package with one Add method; the catalogue from one source. [ADR 0137](../../src/docs/adr/0137-a-host-composes-through-one-builder.md).
+  asks only by type; an agent ships as one package with one Add method; an engine is made only through
+  `AgentEngine.CreateBuilder`, its parts one `AgentEngineParts`; the catalogue from one source. [ADR 0137](../../src/docs/adr/0137-a-host-composes-through-one-builder.md).
 
 **Safety and measurement**
 
