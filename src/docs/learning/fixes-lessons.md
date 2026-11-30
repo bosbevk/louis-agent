@@ -1298,6 +1298,15 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX291 · Write the contract down, not the next case
+
+Four reviews in a row found a namespace shape the code reader skipped: a nested block, a branch under `#if`, a
+sibling block, and now an enclosing block that holds a class beside the namespace nested in it. Each fix added one
+case. This one also wrote the whole contract as one table of eleven shapes, from a file-scoped namespace to an empty
+file, each with the namespaces it must read as. A block counts unless it holds nothing but other namespaces, which
+is what the compiler means by where a type lives. When a reader keeps missing shapes one at a time, stop fixing the
+shape and write the contract: then a missing case is a missing row, plain to see. Skill 18 (testing and shipping).
+
 ## FX290 · Read the siblings, not only the first
 
 The code reader named a file's namespace by following the first namespace declaration at each level. A file may
