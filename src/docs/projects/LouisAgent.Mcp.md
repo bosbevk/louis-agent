@@ -94,7 +94,7 @@ These are the types involved:
 
 | File | What's in it |
 |---|---|
-| `McpHost.cs` | What a program calls: `CreateBuilder` (the builder for the transport), `RunMcpAsync` (that one host built and run), or `RunAsync` by hand |
+| `McpHost.cs` | What a program calls: `CreateBuilder` (the builder for the transport), `RunMcpAsync` (that one host built and run) |
 | `McpPart.cs` | `Mcp()`, the MCP SDK's server, the tool host and the published tools on the builder's services |
 | `McpKeyGate.cs` | The key every HTTP request presents, and the refusal to start with none |
 | `McpPrimitives.cs` | What both transports publish, in one call: the engine's tools and the feeds |

@@ -109,7 +109,7 @@ These are the types involved:
 
 | File | What's in it |
 |---|---|
-| `AcpHost.cs` | The one call a program makes: `RunAcpAsync` on the host the builder made, which asks it for its context, or `RunAsync` with a catalogue and `HostServices` by hand; then `new AcpServer(engine).RunAsync()` |
+| `AcpHost.cs` | The one call a program makes: `RunAcpAsync` on the host the builder made, which asks it for its context; then `new AcpServer(engine).RunAsync()` |
 | `AcpServer.cs` | The message loop and the dispatch (S, CL15: the flow only); its reader and writer are constructor arguments (stdin and stdout in Rider, a script and a buffer in the transcript test) |
 | `Protocol/` | `JsonRpcWriter` (one JSON-RPC message per line on stdout, under a lock; a reply decided after the host's stop is still written, on a short token of its own), `AcpCapabilities` (the `initialize` reply), `NewSessionReply` (the `session/new` reply), `JsonRpcErrorCodes` (the codes JSON-RPC 2.0 sets aside, by their names) |
 | `Protocol/Envelopes/` | The three shapes a JSON-RPC message takes on the wire, each a record the writer serializes: `JsonRpcResult`, `JsonRpcError` with its `JsonRpcFailure`, and `JsonRpcNotification` |
