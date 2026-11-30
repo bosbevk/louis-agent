@@ -172,6 +172,16 @@ public sealed class AgentEngineBuilder
         return this;
     }
 
+    /// <summary>
+    /// Every part at once, from a whole configuration: the engine factory starts each profile's engine from the
+    /// instance's defaults this way, and a call after it still changes one part.
+    /// </summary>
+    internal AgentEngineBuilder WithParts(AgentEngineParts parts)
+    {
+        _parts = parts;
+        return this;
+    }
+
     /// <summary>Builds the engine from the parts named so far.</summary>
     public AgentEngine Build() => new(_skillProvider, _chatClient, _options, _parts);
 }

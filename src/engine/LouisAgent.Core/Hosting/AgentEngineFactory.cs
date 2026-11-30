@@ -1,21 +1,14 @@
 using LouisAgent.Composition.Logging;
 using LouisAgent.Composition.Messages;
 using LouisAgent.Choices;
-using LouisAgent.Core.Agent.Approvals;
 using LouisAgent.Core.Hosting.Engines;
 using LouisAgent.Core.Hosting.Prompts;
 using LouisAgent.Core.Hosting.SessionLlms;
-using LouisAgent.Core.Llm.Thinking;
-using LouisAgent.Core.Llm.ToolSearch;
-using LouisAgent.Core.Llm.UsageMapping;
-using LouisAgent.Core.Pricing.Rates;
-using LouisAgent.Core.Usage.Sinks;
 using LouisAgent.Core.Agent.Toolsets;
 using LouisAgent.Core.Agent.Catalog;
 using System.Text.Json;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.EngineTools.Skills;
-using LouisAgent.Core.Config;
 using LouisAgent.Core.Logging;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Logging;
@@ -51,26 +44,14 @@ public sealed class AgentEngineFactory
     /// <summary>The factory's own lines: a profile built, with its size.</summary>
     private static readonly ILogger Log = AgentLogging.For<AgentEngineFactory>();
 
-    /// <summary>The instance's model client.</summary>
-    private readonly IChatClient _chatClient;
+    /// <summary>What the factory is made of, as the host assembled it.</summary>
+    private readonly AgentEngineFactoryParts _parts;
 
-    /// <summary>The instance's settings.</summary>
-    private readonly AgentOptions _agent;
-
-    /// <summary>Whether the instance's model takes tools.</summary>
-    private readonly bool _supportsTools;
-
-    /// <summary>The usage ledger every engine records into; none records nothing.</summary>
-    private readonly IUsageSink? _usageSink;
-
-    /// <summary>How the instance's provider reports usage; none uses the standard mapping.</summary>
-    private readonly IUsageMapper? _usageMapper;
-
-    /// <summary>The currency every engine shows costs in.</summary>
-    private readonly DisplayCurrency? _display;
-
-    /// <summary>The instance's thinking, for engines on its own model.</summary>
-    private readonly ReasoningEffort? _thinking;
+    /// <summary>
+    /// What every engine of this instance starts from: the host's defaults, with the instance's one store of
+    /// recordings and its one clock.
+    /// </summary>
+    private readonly AgentEngineParts _defaults;
 
     /// <summary>The LLM profiles a session may name, by name.</summary>
     private readonly Dictionary<string, SessionLlm> _sessionLlms;
@@ -78,65 +59,33 @@ public sealed class AgentEngineFactory
     /// <summary>The engines built so far, least recently used dropped first.</summary>
     private readonly EngineCache _engines;
 
-    /// <summary>The replay's clock, shared by every engine of the process; none outside a replay.</summary>
-    private readonly TimeProvider? _clock;
-
-    /// <summary>Where recordings are kept and replayed from; none when nothing is recorded.</summary>
-    private readonly ReplayStore? _replay;
-
-    /// <summary>
-    /// The instance's provider's way with a resumed chat's thinking once its tools moved; an engine on a session's
-    /// own model profile strips it, which every provider takes.
-    /// </summary>
-    private readonly IStaleThinking? _staleThinking;
-
-    /// <summary>
-    /// The instance's provider's way of letting tools wait to be found; an engine on a session's own model profile
-    /// sends every tool.
-    /// </summary>
-    private readonly IToolSearch? _toolSearch;
-
-    /// <summary>The host's rule for which tools run, are asked about first or are refused, in every engine.</summary>
-    private readonly IApprovalPolicy _approvals;
-
     /// <summary>About how many characters make a token, for the estimate of a profile's fixed prefix.</summary>
     private const int CharsPerToken = 4;
 
     /// <summary>
-    /// The factory over the instance's model, settings, ledger, prices and packs: one store, one browser and one
-    /// clock for every engine it builds.
+    /// The factory over what the host assembled: one store, one browser and one clock for every engine it builds.
     /// </summary>
-    public AgentEngineFactory(IChatClient chatClient, AgentOptions agent, bool supportsTools = true,
-        IUsageSink? usageSink = null, IUsageMapper? usageMapper = null, DisplayCurrency? display = null,
-        ReasoningEffort? thinking = null, HostServices? services = null, int capacity = DefaultCapacity,
-        ExchangeRates? rates = null, IReadOnlyList<SessionLlm>? sessionLlms = null, AgentCatalog? catalog = null,
-        ReplayStore? recordings = null, IStaleThinking? staleThinking = null, IToolSearch? toolSearch = null)
+    internal AgentEngineFactory(AgentEngineFactoryParts parts)
     {
-        Catalog = catalog ?? AgentCatalog.CoreOnly;
-        _staleThinking = staleThinking;
-        _toolSearch = toolSearch;
-        _chatClient = chatClient;
-        _agent = agent;
-        _agent.DefaultVoice ??= Catalog.DefaultVoice;
-        _supportsTools = supportsTools;
-        _usageSink = usageSink;
-        _usageMapper = usageMapper;
-        _display = display;
-        _thinking = thinking;
-        _engines = new EngineCache(capacity);
-        _sessionLlms = (sessionLlms ?? []).ToDictionary(l => l.Name, StringComparer.Ordinal);
-        var host = services ?? HostServices.None;
-        _approvals = host.ApprovalsOrDefault;
+        _parts = parts;
+        Catalog = parts.Catalog;
+        parts.Options.DefaultVoice ??= Catalog.DefaultVoice;
+        _engines = new EngineCache(parts.Capacity);
+        _sessionLlms = parts.SessionLlms.ToDictionary(l => l.Name, StringComparer.Ordinal);
         // One store where recordings are kept for every engine of this process, the one the host opened for the models
         // a pack's tool is given too, and one clock, so a trial's frozen time is shared by every engine and
         // sub-session. The web (one browser, one robots policy, the search provider) is the host's to build from them;
         // without a host's web library it isn't set up.
-        var replay = _replay = recordings ?? ReplayStore.From(agent);
-        _clock = replay is null ? null : new ReplayClock(replay);
-        Context = new ToolsetContext(agent, host.WebOrNone(agent, replay), rates, usageSink, replay)
+        var replay = parts.Recordings ?? ReplayStore.From(parts.Options);
+        var clock = replay is null ? null : new ReplayClock(replay);
+        _defaults = parts.EngineDefaults with
         {
-            Identities = Catalog.Identities
+            Replay = replay,
+            Clock = clock
         };
+        Context = new ToolsetContext(parts.Options, parts.Services.WebOrNone(parts.Options, replay), parts.Rates,
+            _defaults.UsageSink, replay)
+        { Identities = Catalog.Identities };
     }
 
     /// <summary>What the catalogue builds this instance's tools from (settings, the search provider).</summary>
@@ -158,10 +107,10 @@ public sealed class AgentEngineFactory
     public IReadOnlyList<string> SessionLlms => [.. _sessionLlms.Keys];
 
     /// <summary>The named roles a session at <paramref name="level"/> can choose, all built in.</summary>
-    public IReadOnlyList<string> AvailableRoles(RoleLevel level) => RoleFiles.Enabled(_agent, level);
+    public IReadOnlyList<string> AvailableRoles(RoleLevel level) => RoleFiles.Enabled(_parts.Options, level);
 
     /// <summary>The mode of a level-0 session that names none: <c>GET /v1/roles</c>' <c>default</c>.</summary>
-    public string? DefaultVoice => _agent.DefaultVoice;
+    public string? DefaultVoice => _parts.Options.DefaultVoice;
 
     /// <summary>
     /// The profiles built so far: each its toolsets joined with commas, then |role, |level below level 0,
@@ -197,7 +146,7 @@ public sealed class AgentEngineFactory
         var resolved = Catalog.Resolve(toolsets, Context);
         var key = ProfileKey.Of(resolved, role, level, llm, tool);
         // Checked here, not in Build: a Lazy that throws keeps the exception, and the key would stay broken.
-        RoleFiles.FileOf(_agent, key.Role, key.Level);
+        RoleFiles.FileOf(_parts.Options, key.Role, key.Level);
         var model = FindLlm(key.Llm);
         if (key.Tool is not null && !Catalog.ToolNamesOf(resolved).Contains(key.Tool))
             throw new ToolsetException(MessageText.Format(HostingErrorMessage.ToolNotInToolsets,
@@ -231,26 +180,35 @@ public sealed class AgentEngineFactory
         // prices, display currency and approval policy are the instance's.
         // ReadSkill comes only with an identity that has a skill to read on demand, and holds only its skills.
         var tools = ToolsetCatalog.BuildTools(resolved, Context);
-        var skills = new SkillReadTools(SkillLoader.SkillsOf(_agent, role, level));
+        var skills = new SkillReadTools(SkillLoader.SkillsOf(_parts.Options, role, level));
         // Whom a mode may ask: its identity's Calls; below level 0 nobody, since agents is refused there.
         var calls = level == RoleLevel.Agent ? Catalog.IdentityOf(role ?? DefaultVoice)?.Calls : null;
-        var engine = AgentEngine.CreateBuilder(SkillLoader.Load(_agent, guided, role, level, calls),
-                model?.Client ?? _chatClient, _agent)
-            .WithSupportsTools(model?.SupportsTools ?? _supportsTools)
-            .WithToolsets(skills.HasAny ? [.. tools, skills] : tools)
-            .WithUsage(_usageSink, model is null ? _usageMapper : model.UsageMapper)
-            .WithSelfExtension(selfExtension)
-            .WithConcurrentToolCalls(ToolsetCatalog.RunsInParallel(resolved))
-            .WithClock(_clock)
-            .WithReplay(_replay)
-            .WithStaleThinking(model is null ? _staleThinking : null)
-            .WithToolSearch(model is null ? _toolSearch : null, resolved.SelectMany(t => t.Loaded).ToHashSet())
-            .WithSkillsDirectory(SkillFolder.Find(_agent))
-            .WithThinking(model is null ? _thinking : model.Thinking)
-            .WithDisplay(_display)
-            .WithApprovals(_approvals)
+        // The instance's defaults; a session's own model brings its tool support, usage mapping and thinking, and no
+        // stale-thinking or tool-search strategy of the instance's provider. The ledger, the display currency and the
+        // approval policy stay the instance's.
+        var onItsModel = model is null
+            ? _defaults
+            : _defaults with
+            {
+                SupportsTools = model.SupportsTools,
+                UsageMapper = model.UsageMapper,
+                Thinking = model.Thinking,
+                StaleThinking = null,
+                ToolSearch = null
+            };
+        var parts = onItsModel with
+        {
+            Toolsets = skills.HasAny ? [.. tools, skills] : tools,
+            SelfExtension = selfExtension,
+            ConcurrentToolCalls = ToolsetCatalog.RunsInParallel(resolved),
+            Kept = resolved.SelectMany(t => t.Loaded).ToHashSet(),
+            SkillsDirectory = SkillFolder.Find(_parts.Options),
             // A trace names the agent: the role it plays, or the mode a session without one runs.
-            .WithName(role ?? DefaultVoice ?? AgentLogging.ServiceName)
+            Name = role ?? DefaultVoice ?? AgentLogging.ServiceName
+        };
+        var engine = AgentEngine.CreateBuilder(SkillLoader.Load(_parts.Options, guided, role, level, calls),
+                model?.Client ?? _parts.Model, _parts.Options)
+            .WithParts(parts)
             .Build();
         if (tool is not null) engine.KeepOnlyTool(tool);
 

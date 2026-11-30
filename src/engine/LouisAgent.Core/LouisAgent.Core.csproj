@@ -46,6 +46,10 @@
       <InternalsVisibleTo Include="LouisAgent.Orchestrator" />
       <InternalsVisibleTo Include="LouisAgent.Orchestrator.Tests" />
       <InternalsVisibleTo Include="LouisAgent.Orchestrator.IntegrationTests" />
+      <!-- The tests that make an engine factory of their own, whose parts and constructor are core's. -->
+      <InternalsVisibleTo Include="LouisAgent.Api.Testing" />
+      <InternalsVisibleTo Include="LouisAgent.Api.Tests" />
+      <InternalsVisibleTo Include="LouisAgent.Identities.Framework.Tests" />
       <PackageReference Include="dotenv.net" Version="4.2.0" />
       <PackageReference Include="Microsoft.Extensions.AI" Version="10.10.0" />
       <PackageReference Include="Microsoft.Extensions.FileProviders.Composite" Version="10.0.13" />

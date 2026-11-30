@@ -90,5 +90,17 @@ testing and shipping: characterisation tests before a refactor, for the behaviou
 
 **2026-11-30, the plan approved** by Louis's picks above, built unattended.
 
+**2026-11-30, the defaults composed.** Louis asked whether the two parts records, which share eight parts, could share
+an interface. His pick, "Compose: defaults record": `AgentEngineFactoryParts` holds one `AgentEngineParts` as
+`EngineDefaults`, beside what only the factory needs, and `ProfileEngineBuilder` starts from it with `with` and hands
+the whole record to the engine's builder. "An interface would describe the overlap without actually eliminating the
+duplicated property declarations." His safeguards: "EngineDefaults must be a complete, valid default configuration";
+"Profile resolution must explicitly override the five profile-controlled parts while retaining the other three. Add
+tests for both sides of that boundary"; "The copied record must not imply copied ownership." And on visibility, his
+pick "Keep both internal": both records and the factory's constructor stay internal, a host gets its factory through
+`AgentHost`, and the three test projects that make one (`LouisAgent.Api.Testing`, `LouisAgent.Api.Tests`,
+`LouisAgent.Identities.Framework.Tests`, none packable) join core's `InternalsVisibleTo`. The record is built before
+the profile builder, since the builder reads it.
+
 ---
 [Plans](README.md) · Related: [CL79's write-up](../learning/20-extensibility.md) · [ADR 0137](../adr/0137-a-host-composes-through-one-builder.md)

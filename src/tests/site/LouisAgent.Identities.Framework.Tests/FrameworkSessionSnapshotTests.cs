@@ -4,6 +4,7 @@ using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Hosting;
+using LouisAgent.Core.Hosting.Engines;
 using LouisAgent.Packs.Docs;
 using LouisAgent.Packs.Site;
 using Microsoft.Extensions.AI;
@@ -11,7 +12,7 @@ using Microsoft.Extensions.AI;
 namespace LouisAgent.Identities.Framework.Tests;
 
 /// <summary>
-/// Pins what the model is sent in a session of the framework Orbi (F164.2): its tools with their schemas and its
+/// Pins what the model is sent in a session of the framework Orbi: its tools with their schemas and its
 /// system prompt, as a visitor at the door opens it, in its own voice on its own two packs. A deliberate change
 /// regenerates it with LOUIS_UPDATE_GOLDEN=1: run, review the diff, commit.
 /// </summary>
@@ -34,6 +35,7 @@ public class FrameworkSessionSnapshotTests
     /// <summary>What the model is sent: its tools and its system prompt.</summary>
     private sealed record SessionView(IReadOnlyList<ToolView> Tools, string SystemPrompt);
 
+    /// <summary>This test's own skills folder, also its workspace.</summary>
     private string _skillsDir = null!;
 
     /// <summary>Gives each test a folder of its own for the skills, so no test sees another's files.</summary>
@@ -58,7 +60,8 @@ public class FrameworkSessionSnapshotTests
             SkillsDirectory = _skillsDir,
             RatesUrl = null
         };
-        var factory = new AgentEngineFactory(new FakeChatClient(), options, catalog: catalog);
+        var parts = new AgentEngineFactoryParts(new FakeChatClient(), options) { Catalog = catalog };
+        var factory = new AgentEngineFactory(parts);
 
         var engine = factory.GetOrCreate(catalog.ToolsetsOf(orbi), orbi.DefaultVoice);
         var tools = engine.Tools.OfType<AIFunction>()

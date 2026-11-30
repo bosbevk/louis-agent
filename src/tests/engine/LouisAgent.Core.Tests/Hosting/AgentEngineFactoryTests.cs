@@ -3,19 +3,36 @@ using LouisAgent.Core.Hosting.SessionLlms;
 using LouisAgent.Core.Agent.Toolsets;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Hosting;
+using LouisAgent.Core.Hosting.Engines;
 using LouisAgent.Core.Prompting;
+using Microsoft.Extensions.AI;
 using LouisAgent.Core.Prompting.Roles;
 using LouisAgent.Core.Sessions.Replay;
 
 namespace LouisAgent.Core.Tests.Hosting;
 
 /// <summary>
-/// One engine per toolset profile (F5 step 5), cached by its normalised list, its role, level, model and tool, with
-/// only its tools and its guides, and named for the agent it is (F52).
+/// One engine per toolset profile, cached by its normalised list, its role, level, model and tool, with only its tools
+/// and its guides, and named for the agent it is.
 /// </summary>
 public class AgentEngineFactoryTests
 {
+    /// <summary>A factory over this model and settings, with the catalogue, cache size and profiles given.</summary>
+    private static AgentEngineFactory FactoryOver(IChatClient model, AgentOptions options,
+        AgentCatalog? catalog = null, int capacity = AgentEngineFactory.DefaultCapacity,
+        IReadOnlyList<SessionLlm>? sessionLlms = null)
+    {
+        var parts = new AgentEngineFactoryParts(model, options)
+        {
+            Catalog = catalog ?? AgentCatalog.CoreOnly,
+            Capacity = capacity,
+            SessionLlms = sessionLlms ?? []
+        };
+        return new AgentEngineFactory(parts);
+    }
+
     /// <summary>Settings over the repo, its skills, a peer if given, and no rates download.</summary>
     private static AgentOptions Options(Uri? peer = null) => new()
     {
@@ -29,27 +46,27 @@ public class AgentEngineFactoryTests
     /// <summary>A factory on the fake model, with the cache size given.</summary>
     private static AgentEngineFactory Factory(int capacity = AgentEngineFactory.DefaultCapacity,
         Uri? peer = null) =>
-        new(new FakeChatClient(), Options(peer), capacity: capacity, catalog: TestTools.Catalog);
+        FactoryOver(new FakeChatClient(), Options(peer), TestTools.Catalog, capacity);
 
     /// <summary>The names of an engine's tools.</summary>
     private static string[] ListToolNames(AgentEngine engine) => engine.Tools.Select(t => t.Name).ToArray();
 
     /// <summary>
-    /// A factory with only <paramref name="enabled"/> roles on (F29); every one is built in (CL8 step 4).
+    /// A factory with only <paramref name="enabled"/> roles on; every one is built in.
     /// </summary>
     private static AgentEngineFactory FactoryEnabling(IReadOnlyList<string> enabled)
     {
         var options = Options();
         options.RolesEnabled = enabled;
-        return new AgentEngineFactory(new FakeChatClient(), options, catalog: TestTools.Catalog);
+        return FactoryOver(new FakeChatClient(), options, TestTools.Catalog);
     }
 
     /// <summary>Only the enabled roles are offered, per level, and one that isn't is refused before a build.</summary>
     [Test]
     public void OnlyTheEnabledRoles_AreOffered_AndAnotherIsRefused()
     {
-        // F29: Louis switched every subagent but the cook off until it has passed a check like the cook's. The gate
-        // is a setting the API enforces, so a prompt slip that names the researcher fails at the peer, not quietly.
+        // A subagent can be switched off until it has passed a check like the cook's. The gate is a setting the API
+        // enforces, so a prompt slip that names the researcher fails at the peer, not quietly.
         var factory = FactoryEnabling(["testprod/voice-af", "testprod.researcher"]);
 
         Assert.That(factory.AvailableRoles(RoleLevel.Agent), Is.EqualTo(new[] { "testprod/voice-af" }),
@@ -69,7 +86,7 @@ public class AgentEngineFactoryTests
     }
 
     /// <summary>
-    /// An engine is named for the agent it is (F52 step 3, G1), so a trace tells Puls from its cook: a role's engine
+    /// An engine is named for the agent it is, so a trace tells Puls from its cook: a role's engine
     /// after its role, a session with none after the default mode.
     /// </summary>
     [Test]
@@ -88,10 +105,9 @@ public class AgentEngineFactoryTests
     [Test]
     public void TheContextHoldsAStoreOnlyWhereARecordingDirectoryIsSet()
     {
-        // F18 step 4b.1: one store per process, built from REPLAY_DIRECTORY in one place (ReplayStore.From) and handed
-        // to the context.
-        var without = new AgentEngineFactory(new FakeChatClient(), Options());
-        var with = new AgentEngineFactory(new FakeChatClient(),
+        // One store per process, built from REPLAY_DIRECTORY in one place (ReplayStore.From) and handed to the context.
+        var without = FactoryOver(new FakeChatClient(), Options());
+        var with = FactoryOver(new FakeChatClient(),
             new AgentOptions
             {
                 WorkspaceRoot = TestPaths.RepoRoot,
@@ -107,24 +123,24 @@ public class AgentEngineFactoryTests
     [Test]
     public async Task TheEnginesGetToday_IsRecordedAndReplayedThroughTheFactorysClock()
     {
-        // F18 step 4b.4: one ReplayClock per factory (so per process) reaches the engine's own GetToday. A second
-        // factory over the same folder stands in for a later process: it replays the saved time, not its own.
-        string folder = Path.Combine(Path.GetTempPath(), "louis-replay-" + Guid.NewGuid().ToString("N"));
+        // One ReplayClock per factory (so per process) reaches the engine's own GetToday. A second factory over the
+        // same folder stands in for a later process: it replays the saved time, not its own.
+        string folder = Path.Combine(Path.GetTempPath(), $"louis-replay-{Guid.NewGuid():N}");
         try
         {
-            AgentEngineFactory Factory() => new(new FakeChatClient(),
+            AgentEngineFactory Factory() => FactoryOver(new FakeChatClient(),
                 new AgentOptions
                 {
                     WorkspaceRoot = TestPaths.RepoRoot,
                     RatesUrl = null,
                     ReplayDirectory = folder,
                     HostTimeZone = "Africa/Johannesburg"
-                }, catalog: TestTools.Catalog);
+                }, TestTools.Catalog);
 
             async Task<string> TodayAsync() =>
                 (await Factory().GetOrCreate([TestToolset.Files.Wire()]).Tools
-                    .OfType<Microsoft.Extensions.AI.AIFunction>().Single(t => t.Name == "GetToday")
-                    .InvokeAsync(new Microsoft.Extensions.AI.AIFunctionArguments()))!.ToString()!;
+                    .OfType<AIFunction>().Single(t => t.Name == "GetToday")
+                    .InvokeAsync(new AIFunctionArguments()))!.ToString()!;
 
             string recorded, replayed;
             using (SessionReplay.Use(new SessionReplay(WebReplayMode.Record, "t", Model: false)))
@@ -146,13 +162,13 @@ public class AgentEngineFactoryTests
     [Test]
     public async Task TheEnginesModelAnswers_AreRecordedAndReplayedThroughTheFactorysStore()
     {
-        // F18 step 4e.3: the factory hands its one store to every engine, so a recording run's answers replay on a
-        // later factory (a later process) over the same folder, with a client that throws if the model is asked.
-        string folder = Path.Combine(Path.GetTempPath(), "louis-replay-" + Guid.NewGuid().ToString("N"));
+        // The factory hands its one store to every engine, so a recording run's answers replay on a later factory (a
+        // later process) over the same folder, with a client that throws if the model is asked.
+        string folder = Path.Combine(Path.GetTempPath(), $"louis-replay-{Guid.NewGuid():N}");
         try
         {
-            AgentEngineFactory Factory(Microsoft.Extensions.AI.IChatClient client) =>
-                new(client,
+            AgentEngineFactory Factory(IChatClient client) =>
+                FactoryOver(client,
                     new AgentOptions
                     {
                         WorkspaceRoot = TestPaths.RepoRoot,
@@ -183,18 +199,17 @@ public class AgentEngineFactoryTests
     }
 
     /// <summary>The model says something.</summary>
-    private static Microsoft.Extensions.AI.ChatResponse Answer(string text) =>
-        new(new Microsoft.Extensions.AI.ChatMessage(Microsoft.Extensions.AI.ChatRole.Assistant, text));
+    private static ChatResponse Answer(string text) => new(new ChatMessage(ChatRole.Assistant, text));
 
     /// <summary>A session naming an LLM profile runs on its model; one naming none, on the instance's.</summary>
     [Test]
     public async Task ASessionNamingAnLlmProfile_RunsOnItsModel_AndOneWithout_OnTheInstances()
     {
-        // F30 (Louis: "can we switch it on session?"): one instance serves Haiku to the cook and a local model to a
-        // price lookup, so the model is chosen when a session opens, not per container.
+        // One instance serves Haiku to the cook and a local model to a price lookup, so the model is chosen when a
+        // session opens, not per container.
         var own = new FakeChatClient(_ => Answer("haiku"));
         var local = new FakeChatClient(_ => Answer("qwen"));
-        var factory = new AgentEngineFactory(own, Options(), sessionLlms: [new SessionLlm("ollama-puls", local)]);
+        var factory = FactoryOver(own, Options(), sessionLlms: [new SessionLlm("ollama-puls", local)]);
 
         var onLocal = factory.GetOrCreate([], llm: "ollama-puls");
         Assert.That(await onLocal.ProcessPromptAsync(onLocal.StartConversation(), "prices?"), Is.EqualTo("qwen"));
@@ -212,7 +227,7 @@ public class AgentEngineFactoryTests
     [Test]
     public void AnUnknownLlmProfile_IsRefused_BeforeAnythingIsBuilt()
     {
-        var factory = new AgentEngineFactory(new FakeChatClient(), Options(),
+        var factory = FactoryOver(new FakeChatClient(), Options(),
             sessionLlms: [new SessionLlm("ollama-puls", new FakeChatClient())]);
 
         var refused = Assert.Throws<SessionLlmException>(() => factory.GetOrCreate([], llm: "gpt-local"))!;
@@ -275,8 +290,7 @@ public class AgentEngineFactoryTests
     [Test]
     public void ARole_IsItsOwnProfile_WithItsOwnPrompt()
     {
-        // F21: the same toolsets with another role, or at another level (CL8: no router below level 0), is another
-        // engine.
+        // The same toolsets with another role, or at another level (no router below level 0), is another engine.
         var factory = Factory();
 
         var plain = factory.GetOrCreate([TestToolset.Files.Wire()]);
@@ -354,7 +368,7 @@ public class AgentEngineFactoryTests
     [Test]
     public void AFullCache_DropsTheLeastRecentlyUsed_NotTheNewList()
     {
-        // PR #27 review: on a subagent the model chooses the lists; refusing the 17th would stop it until a restart.
+        // On a subagent the model chooses the lists; refusing the 17th would stop it until a restart.
         var factory = Factory(capacity: 2);
         var files = factory.GetOrCreate([TestToolset.Files.Wire()]);
         factory.GetOrCreate([TestToolset.Git.Wire()]);
@@ -382,7 +396,7 @@ public class AgentEngineFactoryTests
 
     /// <summary>
     /// With no toolsets an engine has only the tools every session gets, and ReadSkill, since the test product has a
-    /// skill to read on demand (F129).
+    /// skill to read on demand.
     /// </summary>
     [Test]
     public void NoToolsets_GivesOnlyTheEnginesOwnTools()
@@ -398,8 +412,8 @@ public class AgentEngineFactoryTests
     [Test]
     public void ALookupAgentsEngine_HasOneTool_TheRoleOnTheBase_NoGuides_AndItsOwnKey()
     {
-        // F30 step 4 (Louis: a subagent hands a lookup agent one task and one of its own tools): the engine is the role
-        // on the lookup agent base with that one tool, no toolset guide and no router, so a 4B model reads a prompt it
+        // A subagent hands a lookup agent one task and one of its own tools: the engine is the role on the lookup agent
+        // base with that one tool, no toolset guide and no router, so a 4B model reads a prompt it
         // can follow.
         var factory = Factory();
 

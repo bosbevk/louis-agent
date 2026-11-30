@@ -1,5 +1,7 @@
 using LouisAgent.Choices;
+using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Catalog;
+using LouisAgent.Core.Hosting.Engines;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Prompting.Providers;
@@ -54,11 +56,18 @@ public class AgentEngineFactoryCacheTests
     /// <summary>The model's answer to anything.</summary>
     private static ChatResponse Hello() => new(new ChatMessage(ChatRole.Assistant, "Hello."));
 
-    /// <summary>A factory over that catalogue, on a model that answers twice, recording into the ledger given.</summary>
+    /// <summary>A factory over that catalogue, on a model that answers twice, writing to the ledger given.</summary>
     private AgentEngineFactory Factory(bool failing = false, int capacity = AgentEngineFactory.DefaultCapacity,
-        ListUsageSink? ledger = null) =>
-        new(new FakeChatClient(_ => Hello(), _ => Hello()), Options(), usageSink: ledger, capacity: capacity,
-            catalog: Catalog(failing));
+        ListUsageSink? ledger = null)
+    {
+        var parts = new AgentEngineFactoryParts(new FakeChatClient(_ => Hello(), _ => Hello()), Options())
+        {
+            EngineDefaults = new AgentEngineParts { UsageSink = ledger },
+            Capacity = capacity,
+            Catalog = Catalog(failing)
+        };
+        return new AgentEngineFactory(parts);
+    }
 
     /// <summary>Twenty requests at once for one profile get one engine, built once.</summary>
     [Test]
@@ -97,7 +106,7 @@ public class AgentEngineFactoryCacheTests
         });
     }
 
-    /// <summary>Two profiles' engines are apart, each with its own tools, and record into the instance's one ledger.</summary>
+    /// <summary>Two profiles' engines are apart, each with its tools, writing to the instance's one ledger.</summary>
     [Test]
     public async Task TwoProfiles_AreApart_ButShareTheInstancesLedger()
     {
