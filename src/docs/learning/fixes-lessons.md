@@ -1298,6 +1298,25 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX285 · One way in is one way to keep working
+
+Each console host kept a hand-built `RunAsync` beside the builder's run, from before the builder existed. No program
+called them any more, but each was still a way in that had to keep working, be tested and be explained, and a reader
+couldn't tell which one was meant. With every program on the builder, they went: each host now offers only the
+builder's run, and a test in each host's project holds that its public calls are exactly those. Core's own types stay
+public for anyone who builds a host fully by hand. Code nothing calls still costs, every time someone reads it. Skill
+20 (extensibility: one way to extend a thing, held by a test).
+
+## FX284 · Catch what you can handle, and let cancellation through
+
+The web's API client read the body of an error to show the API's own words, and caught every exception so a proxy's
+page or an empty body fell back to the status text. Every exception included the cancellation, so a page that had
+stopped waiting while the body was read was told the API had failed. The catch now names what it can handle, a body
+that isn't JSON, a content type it can't read, a body that breaks off, and a cancellation always comes through. The
+test had to reach the right place: an ordinary call buffers the whole reply before it looks at the status, so the
+cancellation came from the send and the test passed on the broken code; a streamed message reads its error's body
+after the status, where the bug was. Skill 14 (reliability: a cancellation is the caller's, never an error of yours).
+
 ## FX282 · A rule the model must keep goes where it reads first
 
 The framework Orbi's `explain-code` skill already said to stay on a listing's lines, but in the middle of a step,
