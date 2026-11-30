@@ -1,6 +1,8 @@
 /* Glass, in the dark (F151.2, ADR 0124): the design page's dark values. Black is the base, white carries the words,
    and the purple is Ultraviolet. A pane is its drawing alone, which holds its rim and its lights: nothing is
-   painted under it, nothing blurs the page seen through it, and it throws a shadow. The page behind is a picture
+   painted under it, nothing blurs the page seen through it, and it throws a shadow. A tray, what holds a group of
+   things together, is a card's glass, since only a card is glass: its drawing over its still bend, its shadow and
+   its brightening, with room inside it. The page behind is a picture
    of silk ribbons of light. A bar is a plain band with a hairline, and a press is its drawing with white
    words. The red, amber, blue and green of errors, warnings and the eval screens, the caption on a photo's
    mat and the hover grey are the framework's own, since the mockup does not show them. The faces and the easing are
@@ -133,6 +135,11 @@
     // An inset, set into the page: as see-through as a pane, its edge drawn by its drawing.
     --web-inset-fill: transparent;
     --web-inset-edge: none;
+    --web-tray-fill: var(--web-art-pane-rest) center / 100% 100% no-repeat, var(--web-pane-light), var(--web-pane-fill);
+    --web-tray-edge: var(--web-pane-edge);
+    --web-tray-shadow: var(--web-pane-shadow);
+    --web-tray-blur: var(--web-pane-blur);
+    --web-tray-space: 1rem;
     // A bar is never glass: a plain band of deep violet over a hairline, since it is the one thing that stays put.
     --web-bar-fill: #120e26;
     --web-bar-edge: 1px solid rgba(255, 255, 255, .12);

@@ -125,6 +125,13 @@
     // An inset, set into the page: the page's own white and a firmer grey line.
     --web-inset-fill: #f7f7f8;
     --web-inset-edge: 1px solid #a7aaba;
+    // A tray, what holds a group of things together, is no card, since flat has no depth: what it holds sits on the
+    // page in line with the rest.
+    --web-tray-fill: none;
+    --web-tray-edge: none;
+    --web-tray-shadow: none;
+    --web-tray-blur: none;
+    --web-tray-space: 0;
     // A bar: the page's own white, one hairline towards it.
     --web-bar-fill: #f7f7f8;
     --web-bar-edge: 1px solid #a7aaba;

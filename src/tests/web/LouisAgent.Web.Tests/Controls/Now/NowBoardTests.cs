@@ -88,6 +88,26 @@ public class NowBoardTests
         });
     }
 
+    /// <summary>
+    /// What landed stands in one tray under its title, so a theme with depth draws it as one card and a theme
+    /// without leaves it on the page.
+    /// </summary>
+    [Test]
+    public void TheShippedDays_StandInOneTray_UnderTheirTitle()
+    {
+        using var ctx = new BunitContext();
+
+        var shipped = Board(ctx).Find(".now-shipped");
+        var trays = shipped.QuerySelectorAll(".now-shipped-tray");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(trays, Has.Length.EqualTo(1));
+            Assert.That(trays.Single().QuerySelectorAll(".timeline-entry"), Has.Length.EqualTo(3));
+            Assert.That(trays.Single().QuerySelector("h2"), Is.Null, "the title stands over the tray");
+        });
+    }
+
     /// <summary>Under each day's headlines its chips count what shipped and the fixes, one fix said as one.</summary>
     [Test]
     public void EachShippedDay_HasItsChips()

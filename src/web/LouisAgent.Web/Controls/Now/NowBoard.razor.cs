@@ -15,7 +15,9 @@ namespace LouisAgent.Web.Controls.Now;
 /// Composite, in Razor, as <see cref="TileRow"/> and <see cref="History.Timeline"/> are: the board only lays out the
 /// report, and the framework's tile, timeline, tags and steps draw each piece, so the board's look is theirs and a
 /// theme reaches it without the board naming one. Its two columns are Bootstrap's grid, side by side on a wide screen
-/// and one under the other on a phone, busy first, with the milestones across the whole width under them.
+/// and one under the other on a phone, busy first, with the milestones across the whole width under them. What
+/// shipped stands in the surface tool's tray, so a theme with depth draws it as one card and one without leaves it on
+/// the page.
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0125-a-site-is-configured-framework-components.md">ADR 0125: a site is configured framework components</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0132-words-come-from-a-dictionary-factory.md">ADR 0132: words come from a dictionary factory</seealso>

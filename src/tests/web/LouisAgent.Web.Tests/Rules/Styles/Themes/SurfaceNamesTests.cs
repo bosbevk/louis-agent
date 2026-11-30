@@ -45,6 +45,7 @@ public class SurfaceNamesTests
         "--web-float-shadow", "--web-frost-fill", "--web-frost-blur",
         "--web-veil-fill", "--web-veil-edge", "--web-veil-blur",
         "--web-inset-fill", "--web-inset-edge",
+        "--web-tray-fill", "--web-tray-edge", "--web-tray-shadow", "--web-tray-blur", "--web-tray-space",
         "--web-bar-fill", "--web-bar-edge", "--web-bar-blur",
         "--web-press-fill", "--web-press-ink", "--web-press-edge", "--web-press-shadow",
         "--web-dock-fill", "--web-dock-edge", "--web-dock-blur",

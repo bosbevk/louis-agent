@@ -1,0 +1,5 @@
+@use "web/tools/surface";
+
+/* What shipped, day by day, held together in the theme's tray: one card in a theme with depth, and in one without the
+   days sit on the page in line with the busy column beside them. */
+.now-shipped-tray { @include surface.tray(); }
