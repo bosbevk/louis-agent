@@ -36,7 +36,8 @@ The goal and the skill map are in [GOAL.md](GOAL.md).
     hold a rule) is never "your call" and never the first pattern that comes to mind: look up the patterns that fit
     (Refactoring.Guru, the Gang of Four, Fowler, Microsoft's .NET guidance), then put three options to Louis as rule
     10 says, each naming its pattern in plain words, with the sources and the one you recommend. The pick is named in
-    the commit, the explanation and the `<remarks>` of each class that carries it ([ADR 0050](adr/0050-summaries-like-a-person.md)).
+    the commit and the explanation, and one later work must follow in an ADR; a comment says only what the code is and
+    why, never who picked it ([ADR 0050](adr/0050-summaries-like-a-person.md)).
 
 ## The loop of a step
 
