@@ -14,7 +14,7 @@
       },
       {
         "id": "program",
-        "label": "A demo's API program\nAddLouisAgentAccounts",
+        "label": "A demo's API program\n.Accounts(…)",
         "icon": "terminal",
         "tone": "green",
         "group": "app"

@@ -6,10 +6,11 @@
     "types": [
       {
         "id": "startup",
-        "name": "AccountsStartup",
-        "kind": "static, what a program calls",
+        "name": "AccountsStartup, AccountsPart",
+        "kind": "static, what a program names",
         "members": [
-          "+AddLouisAgentAccounts(builder, AccountsOptions)"
+          "+Accounts(LouisAgentBuilder, AccountsOptions)",
+          "+AddAccounts(services, AccountsOptions)"
         ]
       },
       {

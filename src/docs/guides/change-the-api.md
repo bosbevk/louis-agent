@@ -41,9 +41,9 @@ refuses to start, unless `AGENT_AUTH=off` says you mean it
 4. **Protect it.** A route under `/v1` needs the key unless the code marks it otherwise, so a new one is closed until
    you open it. Mark it `.WithAccess(RouteAccess.Open)` only when it holds nothing private, and say why in a comment,
    as the prices and the rates do. The admin endpoints have their own key, on the admin group (`AdminGroup`, `RouteAccess.AdminKey`).
-   A host with a route of its own (louis-agent.dev keeps its CV) doesn't add it here: its program calls
-   `app.MapLouisAgentHostGroup()` after `UseLouisAgentKey` and maps onto the group it gets, which is the same `/v1`
-   with the same key check, so the host's routes are closed until opened, like the framework's own.
+   A host with a route of its own (louis-agent.dev keeps its CV) doesn't add it here: its program names it as a part,
+   `.Routes(v1 => v1.MapSiteResume(resumes))`, which is handed the API's own `/v1` group in the routes stage, with the
+   same key check, so the host's routes are closed until opened, like the framework's own.
 5. **Regenerate the route golden** (`LOUIS_UPDATE_GOLDEN=1 dotnet test src/tests/hosts/LouisAgent.Api.Tests --filter
    ApiRoutesSnapshotTests`) and review its diff: one line per route, with its method and who may call it.
    `ApiRouteRuleTests` checks the rule on the real table.
@@ -91,59 +91,53 @@ StreamGoldenTests`. Read the golden's diff before you commit it. A new format is
 ## Serve another web app
 
 The API serves whatever web app the program references, and nothing in the API names one, so keep it that way. A
-program calls `AddLouisAgentApi`, `UseLouisAgentKey`, its own `MapStaticAssets` and `MapLouisAgentSite`, then
-`MapLouisAgentApi`, which refuses to map without the key check.
+program names the API and its web app as parts, `.Api()` and `.Site<App>(…)`, and `UseLouisAgent()` runs them in
+their stages: the key check first, then the app's files, its pages, and the routes. Pages of the site's own, such as
+louis-agent.dev's moved addresses, are a `.Pages(…)` part named before the site, so they come before its fallback.
 
-`MapLouisAgentSite` takes the web app's assembly and the services its pages inject, and serves each page as HTML
-(F121). A page that declares a `PageHead` is rendered once per process and served with its own title, description,
-structured data, canonical link and words. Any other page gets the plain `index.html`.
+`Site<App>()` takes the web app's assembly from its app's type, the services its pages inject, and the word its
+landing's sections sit under, and serves each page as HTML through `MapLouisAgentSite` (F121). A page that declares a
+`PageHead` is rendered once per process and served with its own title, description, structured data, canonical link
+and words. Any other page gets the plain `index.html`.
 
 ## The whole program
 
 This is the API's `Program.cs`, the one the coding agent's API runs (`demos/louis-agent/hosts/LouisAgent.CodingApi`),
-complete, so a developer can paste it and change the catalogue and the web app for their own (FX96). The accounts are
-the optional lines; leave them out and the API runs without them.
+complete, so a developer can paste it and change the catalogue and the web app for their own (FX96). The accounts,
+the evals and the budgets are optional parts; leave any out and the API runs without it.
 
 ```csharp
-using LouisAgent.Core.Web;
+using LouisAgent.Accounts.Config;
+using LouisAgent.Accounts.Hosting;
+using LouisAgent.Api.Budgets.Hosting;
+using LouisAgent.Api.Evals.Hosting;
+using LouisAgent.Api.Hosting;
+using LouisAgent.Coding;
 using LouisAgent.Core.Anthropic;
+using LouisAgent.Core.Hosting.Builder;
 using LouisAgent.Core.Ollama;
 using LouisAgent.Core.OpenAi;
 using LouisAgent.Core.Telemetry;
-using LouisAgent.Accounts;
-using LouisAgent.Accounts.Config;
-using LouisAgent.Api;
-using LouisAgent.Api.Site;
-using LouisAgent.Coding;
-using LouisAgent.Core.Hosting;
+using LouisAgent.Core.Web;
 
 // The coding agent's API. It loads what this demo's catalogue names, and serves the code-review app, with the
-// framework's accounts (F61) when ACCOUNTS_SQL_URL is set.
-var host = AgentHost.Build(CodingCatalog.Create(), new HostServices(WebAccess.Create, OtlpTelemetry.Instance,
-    Providers: [AnthropicProvider.Instance, OllamaProvider.Instance, OpenAiCompatibleProvider.Instance]));
+// framework's accounts (F61) when ACCOUNTS_SQL_URL is set, its agents' evals, the triage team's among them, and the
+// budgets. The parts run in their stages (F140.2): the accounts, so a signed-in person passes in place of the key, then
+// the key check, before any file, page or route, since the agent can run shell commands and write files.
 var builder = WebApplication.CreateBuilder(args);
-builder.AddLouisAgentApi(host);
-builder.AddLouisAgentAccounts(AccountsOptions.FromEnvironment());   // optional: sign-in, tenants (F61)
+builder.AddLouisAgent(agent => agent
+    .Anthropic().Ollama().OpenAi()
+    .Web().Telemetry()
+    .Api().Accounts(AccountsOptions.FromEnvironment()).Evals().Budgets()
+    // The code-review app: the chat and the admin, none meant for search, so each answers the plain shell.
+    .Site<LouisAgent.CodeReview.App>(services =>
+    {
+        services.AddSingleton(new LouisAgent.Web.Text.ChatText());
+        services.AddSingleton(new HttpClient());
+    })
+    .AddCatalog(CodingCatalog.Create()));
 var app = builder.Build();
-
-// The accounts first (the tenant from the host, who the cookie says), then the key check, which takes a signed-in
-// person in place of the key. The agent can run shell commands and write files, so the key check comes before any
-// route.
-app.UseLouisAgentAccounts();                                         // optional, with the line above
-app.UseLouisAgentKey();
-
-// The code-review app's files, and any path that isn't an API route loads it, such as /chat/{sessionId}. Its pages are
-// the chat and the admin, none meant for search, so each answers the plain shell; the framework's site has its own
-// host since F124.
-app.MapStaticAssets();
-app.MapLouisAgentSite(typeof(LouisAgent.CodeReview.App).Assembly, services =>
-{
-    services.AddSingleton(new LouisAgent.Web.Text.ChatText());
-    services.AddSingleton(new HttpClient());
-});
-
-app.MapLouisAgentAccounts();                                         // optional, with the two above
-app.MapLouisAgentApi(host);
+app.UseLouisAgent();
 app.Run();
 ```
 

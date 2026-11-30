@@ -232,8 +232,8 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
         <path d="M4 16l8 4l8 -4" />
       </g>
       <text class="crd-headline" x="448" y="92" text-anchor="middle">LouisAgent.Api.Budgets</text>
-      <rect class="mrq-pill" x="293.2" y="108" width="309.6" height="24" rx="12" />
-      <text class="mrq-code" x="448" y="124" text-anchor="middle">AddLouisAgentBudgets, MapLouisAgentBudgets</text>
+      <rect class="mrq-pill" x="289.8" y="108" width="316.4" height="24" rx="12" />
+      <text class="mrq-code" x="448" y="124" text-anchor="middle">Budgets(), AddBudgets, MapLouisAgentBudgets</text>
       <text class="crd-summary" x="448" y="160" text-anchor="middle">The budgets an admin sets, kept, added up and served over the site's API.</text>
       <rect class="mrq-glass" x="0" y="222" width="161.6" height="199" rx="14" />
       <rect class="mrq-edge" x="28" y="221.5" width="105.6" height="1.6" rx="0" />

@@ -10,7 +10,7 @@
             "id": "top",
             "icon": "stack",
             "title": "LouisAgent.Api.Budgets",
-            "code": "AddLouisAgentBudgets, MapLouisAgentBudgets",
+            "code": "Budgets(), AddBudgets, MapLouisAgentBudgets",
             "text": "The budgets an admin sets, kept, added up and served over the site's API.",
             "look": "highlight"
           }

@@ -96,26 +96,22 @@ layout, the door, the code listing's Ask and the search work is in [LouisAgent.W
 `LouisAgent.SiteFrameworkApi` is the program that serves the site:
 
 ```csharp
-var services = new HostServices(WebAccess.Create, OtlpTelemetry.Instance, Providers: [AnthropicProvider.Instance]);
-var host = AgentHost.Build(FrameworkCatalog.Create(), services);
 var builder = WebApplication.CreateBuilder(args);
-builder.AddLouisAgentApi(host);
-var evals = EvalsOptions.FromEnvironment();
-builder.AddLouisAgentEvals(host, EvalsStartup.JudgeClient(host, services.ClientFactory(), evals), evals);
+builder.AddLouisAgent(agent => agent
+    .Anthropic().Web().Telemetry()
+    .Api().Evals().Budgets()
+    .Site<LouisAgent.SiteFramework.App>(FrameworkPageServices.Register,
+        home: LouisAgent.SiteFramework.FrameworkAreas.Home)
+    .AddCatalog(FrameworkCatalog.Create()));
 var app = builder.Build();
-app.UseLouisAgentKey();
-app.MapStaticAssets();
-app.MapLouisAgentSite(typeof(LouisAgent.SiteFramework.App).Assembly, FrameworkPageServices.Register,
-    home: LouisAgent.SiteFramework.FrameworkAreas.Home);
-app.MapLouisAgentApi(host);
-string? adminKey = AdminOptions.FromEnvironment().AdminKey;
-app.MapLouisAgentHostGroup().MapLouisAgentEvals(adminKey);
+app.UseLouisAgent();
 app.Run();
 ```
 
-It takes the framework Orbi's evals the way louis-agent.dev's host takes its agents': `AddLouisAgentEvals` reads the
-eval file beside Orbi's voice when the host starts, so a wrong one stops it, and `MapLouisAgentEvals` puts the eval
-routes on the API's group behind the admin key ([LouisAgent.Api.Evals](LouisAgent.Api.Evals.md)). The site's
+It takes the framework Orbi's evals the way louis-agent.dev's host takes its agents': `Evals()` reads the eval file
+beside Orbi's voice when the host starts, so a wrong one stops it, and puts the eval routes on the API's group behind
+the admin key ([LouisAgent.Api.Evals](LouisAgent.Api.Evals.md)). `UseLouisAgent` runs the parts in their stages: the
+key check, the site's files, its pages, then the routes ([LouisAgent.Api](LouisAgent.Api.md)). The site's
 `/admin` is the framework's admin frame with this site's name, from its own `Layout/AdminLayout.razor`, and holds the
 framework's eval pages, which `FrameworkAreas` names with `.Admin(typeof(AdminLayout)).Evals()`. A run is started and
 read there or over the API, and kept in the host's data folder.

@@ -12,7 +12,7 @@
 
 | Kind | Done | Open in the TODO |
 |---|---|---|
-| Features (`F`) | 180 | 80 |
+| Features (`F`) | 181 | 80 |
 | Fixes (`FX`) | 272 | 4 |
 | Cleanups (`CL`) | 50 | 27 |
 
@@ -134,10 +134,11 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | CL75 | Record the turn film again, with the budgets' layer | Cleanups |
 | CL76 | Split `FrameworkFeatures` by area before 200 lines | Cleanups |
 
-## Features (180 done)
+## Features (181 done)
 
 | Id | When | What |
 |---|---|---|
+| F140.2 | 2026-11-30 | The web host's parts in their stages: `Api()`, `Accounts(…)`, `Evals()`, `Budgets()`, `Site<App>()`, `Pages(…)` and `Routes(…)` registered through the builder's `Services`, run by `UseLouisAgent` stage by stage; the four web programs one `AddLouisAgent` and one `UseLouisAgent`; the MCP server on its one host |
 | F185.2 | 2026-11-29 | The guide, in place: a fourth way for the framework's widget to stand, always open in a box a page gives it, sharing the site's guide's talk; one widget answers the door and the page moves at a time, the one in place while it is on screen, and the site's guide folds to a button until opened; a widget may name no identity, and the starter's landing shows its guide in place |
 | F140.1 | 2026-11-29 | The builder, and every console host on it: `AddLouisAgent` on .NET's host builder, bare parts and Add for the catalogue held by a rule test, a pack by instance or type with no new(), the stdout gate, and the CLI, ACP and MCP programs on it |
 | F185.1 | 2026-11-29 | After hours, the theme: the framework's third theme, night and dusk, offered third on louis-agent.dev's look switch; a lit-window card that sets its own words and grounds, a sky behind the page, buttons that hang as signs from two strings, three new framework names (`--web-press-radius`, `--web-press-hang` and a card's words and grounds) with glass, flat and retro unchanged, and every word held to 4.5 to 1 by a test that works out the contrast |
