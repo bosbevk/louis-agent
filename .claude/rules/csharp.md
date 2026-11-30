@@ -56,15 +56,15 @@ input. An existing one is replaced as the code is touched, never in a sweep.
 
 - **Records for values, classes for things.** A request, an answer, a key or a line of a file is a record. What
   owns a lock, a client or a file, or changes over time, is a class. A record holds no resource. Both are sealed.
+- **Required for existence, optional for configuration.** The constructor takes what a type can't be without; an
+  option is an init property with a default, never `required` in a constructor's place; all defaulted, parameterless.
 - **JSON goes through records.** A known shape is a record the serializer writes and reads, with one options
-  object per wire, never changed for one caller.
-  - `JsonObject` is only for a shape decided at run time.
-  - `JsonElement` is for input we don't own. A string is read with `GetString()`, never `GetRawText()`.
-  - `Utf8JsonWriter` is only for when the bytes are the contract.
+  object per wire, never changed for one caller. `JsonObject` is only for a shape decided at run time,
+  `JsonElement` for input we don't own (a string read with `GetString()`, never `GetRawText()`), and
+  `Utf8JsonWriter` only when the bytes are the contract.
 - **Never an anonymous object for anything serialized**, such as `Results.Json(new { … })`. A reply, a body or a
   stored document is a named record, and a message's holes are too.
-- **A record built from another type has a static `Of`**, as in `ToolsetRow.Of(toolset, context)`. So a reply reads
-  as a few calls, never rows built inline in a lambda.
+- **A record built from another type has a static `Of`** (`ToolsetRow.Of(toolset, context)`), never inline in a lambda.
 - **MongoDB goes through records.** A collection of a known shape is a typed `IMongoCollection<T>` over a document
   record beside its store. Stored names are `[BsonElement]`, enums are stored by wire name, and dates as UTC BSON
   dates. Filters, sorts and indexes are typed. `BsonDocument` is only for a shape decided at run time.

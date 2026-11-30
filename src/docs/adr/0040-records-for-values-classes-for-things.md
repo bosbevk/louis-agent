@@ -1,7 +1,8 @@
 # 0040. Records for values, classes for things
 
 **Status:** Accepted · **Date:** 2026-10-25 (Louis: "why are we using records instead of classes?", then "should it not
-be recorded as an ADR") · **Recorded:** 2026-10-25
+be recorded as an ADR") · **Recorded:** 2026-10-25 · **Amended:** 2026-11-30 (CL80, Louis: "this should be a rule", "a
+general construction rule": how a type is constructed)
 
 ## Context
 
@@ -38,7 +39,24 @@ These were considered:
   should change on the way: a request, an answer, a key, a settings snapshot, a line of a file, an event. If two
   instances with the same contents should count as the same thing, the type is a record. Positional
   (`record WebSearchResult(string Title, string Url, string Snippet)`) by default; init-only properties where JSON binding
-  or many optional fields need them.
+  or many optional fields need them, as the next rule says.
+- **Required for existence, optional for configuration.** A record's or a class's constructor takes the minimum it
+  can't be valid or do its job without; every optional dependency or setting is an init property with a sensible
+  default, set by name. `required` is never a stand-in for a constructor parameter when the value is fundamental to
+  the type's existence or purpose. A type whose every part has a valid default keeps a parameterless constructor. A
+  large set of configuration is named init properties, never a positional constructor that lists them all. A
+  constructor or a configuration record is never made public only to make testing easier.
+
+  | What it is | How it comes in |
+  |---|---|
+  | An essential dependency | The constructor |
+  | An optional dependency | An init property with a default |
+  | An optional setting of behaviour | An init property with a default |
+  | Everything has a valid default | A parameterless constructor |
+  | A large configuration record | Named init properties, never a giant constructor |
+
+  So `AgentEngineFactoryParts(model, options) { Catalog = … }` takes the two a factory can't be without, and
+  `AgentEngineParts`, whose every part has a default, is `new AgentEngineParts { … }`.
 - **A class is a thing.** It owns a resource (a lock, an `HttpClient`, a stream, a file), changes over time, or has
   behaviour that matters more than its data: a service, a tool, a host, a decorator. Two of them are two things, even
   when they hold the same.
@@ -63,6 +81,8 @@ These were considered:
     value written as a class hierarchy;
   - `MarkdownSkillLoader.SkillDef` and seven classes aren't sealed. Each is sealed when a step touches it, unless
     something inherits it (`AnthropicUsageMapper` inherits `StandardUsageMapper`).
+- **A type built a second way changes when touched.** Construction follows the rule above as a step touches a type;
+  nothing is swept. A must-have marked `required` moves to the constructor and stays read-only after it.
 - **Two things come free.** A `with` copy changes one field safely. Value equality makes a record work as a dictionary
   key and in a test's `Is.EqualTo`.
 - **A record prints every field.** Its generated `ToString` shows them all in a log line or a debugger, so a value that
@@ -74,6 +94,8 @@ These were considered:
 - [0010](0010-folders-by-concern.md) and [0034](0034-code-a-person-can-maintain.md): one concern per class. This record
   says which kind of type that concern is.
 - [0024](0024-choices-are-enums.md): a choice is an enum, which is what a record's key holds.
+- Microsoft, [Constructor design](https://learn.microsoft.com/en-us/dotnet/standard/design-guidelines/constructor):
+  constructor parameters for the main properties, one way to set each optional one.
 - [0007](0007-measure-every-request.md): unknown is null, never 0, so a value's missing field is null.
 - [F18 Evaluation](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/features/F18-evaluation.md): the replay's asks are compared as values, and its answers are a
   closed set of cases.
