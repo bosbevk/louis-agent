@@ -43,6 +43,10 @@ public partial class Tile
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
+    /// <summary>How many of the tile's named parts are in, drawn as a thin bar under its words; none draws no bar.</summary>
+    [Parameter]
+    public PartsProgress? Parts { get; set; }
+
     /// <summary>The tile's own buttons, in two even columns under its words; none by default.</summary>
     /// <remarks>FX180, Louis: "2 columns buttons".</remarks>
     [Parameter]

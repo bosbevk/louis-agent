@@ -44,6 +44,11 @@ article p { margin: 0; font-size: 16px; line-height: 1.55; color: var(--bs-secon
 .tile-status[data-status="done"] { --status: var(--web-ok); }
 .tile-status[data-status="open"] { --status: var(--bs-warning); }
 
+/* How many of a tile's named parts are in: a thin bar in the theme's violet over a faint track, filled from the left
+   to the share the tile gives it. */
+.tile-parts { height: 4px; overflow: hidden; border-radius: 999px; @include surface.tint(var(--web-overlay-rgb), .12); }
+.tile-parts-fill { display: block; height: 100%; border-radius: 999px; @include surface.panel(var(--web-violet-2)); }
+
 /* The site's brand at the tile's foot (FX180): pushed to the bottom and to the right, small and quiet, so it signs
    the tile without competing with its words. */
 .tile-brand { margin-top: auto; align-self: flex-end; padding-top: 6px; font-size: 15px; opacity: .8; }
