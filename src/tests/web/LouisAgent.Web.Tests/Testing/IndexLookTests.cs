@@ -1,3 +1,5 @@
+using LouisAgent.Choices;
+using LouisAgent.Web.Components.Areas.Themes;
 using LouisAgent.Web.Testing.Sites;
 
 namespace LouisAgent.Web.Tests.Testing;
@@ -28,7 +30,8 @@ public class IndexLookTests
     {
         Page("""<html lang="en" data-theme="after-hours" data-style="light" data-style-by="clock">""");
 
-        Assert.That(IndexLook.Of(_site), Is.EqualTo(new IndexLook("after-hours", "light", ByClock: true)));
+        Assert.That(IndexLook.Of(_site),
+            Is.EqualTo(new IndexLook("after-hours", SiteStyle.Light.Wire(), ByClock: true)));
     }
 
     /// <summary>A page without the attribute is not by the clock.</summary>
@@ -37,10 +40,12 @@ public class IndexLookTests
     {
         Page("""<html lang="en" data-theme="glass" data-style="light">""");
 
-        Assert.That(IndexLook.Of(_site), Is.EqualTo(new IndexLook("glass", "light", ByClock: false)));
+        Assert.That(IndexLook.Of(_site), Is.EqualTo(new IndexLook("glass", SiteStyle.Light.Wire(), ByClock: false)));
     }
 
-    /// <summary>Areas that name the style by the clock want a page that says so, and areas that don't, one that doesn't.</summary>
+    /// <summary>
+    /// Areas that name the style by the clock want a page that says so, and areas that don't, one that doesn't.
+    /// </summary>
     [Test]
     public void TheAreas_SayWhetherThePageIsByTheClock()
     {
