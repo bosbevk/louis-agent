@@ -178,7 +178,10 @@ states is on the theme page, `/framework/theme`, beside the looks.
 
 Under the hero comes the morning after, "In the morning, the request is waiting.", with the line "Who asked, what
 for and how to reach them, sent once they said yes." It's the same street by day, every sign turned to OPEN and the
-guesthouse back in its place, a file drawn by the framework's `MarkImage`. Under the picture a panel holds the
+guesthouse back in its place, a file drawn by the framework's `MarkImage`. On a wide screen the whole street shows.
+On a phone, at the hero's own breakpoint of 900 pixels, the whole street would be a strip too thin to read its signs,
+so the picture stands about 13rem tall and is cropped around the guesthouse, by the site's class `landing-morning`
+in the street's partial. Under the picture a panel holds the
 guesthouse's booking request as three facts: who asked, what for and how to reach them. They are the request the
 guesthouse demo sends once its guest says yes, Marike Botha and the garden room for Friday and Saturday night for two
 and a dog, so the guest in the window at night is the one whose request waits in the morning. The three facts are

@@ -94,6 +94,20 @@ public class LandingStoryTests
         });
     }
 
+    /// <summary>
+    /// The morning street carries the site's class (Louis's pick "Crop around the guesthouse", 2026-11-30), so on a
+    /// phone the landing's partial can crop it around the guesthouse instead of shrinking it to an unreadable strip.
+    /// </summary>
+    [Test]
+    public void TheMorningsPicture_CarriesItsClass()
+    {
+        using var ctx = SitePageContext.Create();
+
+        var picture = ctx.Render<HomePage>().Find("section#morning img.mark-image");
+
+        Assert.That(picture.ClassList, Does.Contain("landing-morning"));
+    }
+
     /// <summary>The morning's picture is a file the site ships, so the page never draws a broken image.</summary>
     [Test]
     public void TheMorningsPicture_IsOnDisk() =>

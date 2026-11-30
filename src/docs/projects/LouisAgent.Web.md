@@ -1188,7 +1188,8 @@ Some parts know nothing of chats, demos or admins, so any page of any site can u
 size of the words around it. A screen reader passes over it. The icons are the diagrams library's one set, so a
 page and a diagram never hold two copies of a drawing. A site's own drawing, such as a business's mark, is a file
 in the site's `wwwroot`, and `MarkImage` draws it, filling the place it is put in, which a screen reader passes over
-too since the name beside it says whose it is.
+too since the name beside it says whose it is. It takes the site's own class after its own, so a site gives one
+picture a look of its own in its partial, such as a crop on a phone.
 
 **A stage, and what stands on it** (`Controls/Staging/`). There are four parts here, and each can be used alone.
 
