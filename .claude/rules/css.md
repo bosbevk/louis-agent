@@ -94,6 +94,8 @@ A rule has one of two homes: beside the component that draws its element, or a g
 - **A class name says what it is and can't clash.** A state or a kind on a shared element takes a prefix, as
   `is-replay` and `is-recorded` do. A bare `.replay` was already the landing page's button.
 - **A path in `url(…)` is from where the CSS ends up**, `wwwroot/css/app.css`, whichever partial holds the rule.
+- **A comment says what the rule is and why, never what made it**: no feature or fix id, no date, no pick and no
+  quote, as a C# comment (`csharp-summaries.md`, ADR 0050). Those stay in the commit.
 
 ## On paper
 
