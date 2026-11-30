@@ -15,21 +15,20 @@ parts; a method its `<summary>`, and a `<remarks>` when it carries a pattern of 
 - `<summary>`: what it does, written like a person (below).
 - `<remarks>`: when it carries a pattern, which one and **why it was chosen here**: the problem it solves for this
   class, and what we'd lose without it.
+- `<seealso>`: one per ADR that shaped this class (not every ADR that applies), linked on GitHub, as
+  `ADR 0024: choices are enums`.
 
 ## What is, never what made it
 
-Louis, 2026-11-30: "it should be a comment rule to only comment on what is, not what made it". A summary, a remarks
-or a `//` line says what the code is and why. It never says how it came to be: no feature or fix id (`F140.2`,
-`(FX284)`), no review (`C2 of #604's review`), no date, no "Louis's pick", no quote from the discussion, no list of
-what was turned down. That is the commit's and the plan's, and a decision later work must follow is an ADR's, linked
-with `<seealso>`.
+A summary, a remarks or a `//` line says what the code is and why (ADR 0050). It never says how it came to be: no
+feature or fix id (`F140.2`, `(FX284)`), no review (`C2 of #604's review`), no date, no "Louis's pick", no quote
+from the discussion, no list of what was turned down. That is the commit's and the plan's, and a decision later
+work must follow is an ADR's, linked with `<seealso>`.
 
 | Made it | Is |
 |---|---|
 | *Louis's pick C2 of #604's review: the console hosts own the host's lifecycle (F140.1).* | *It starts the host, runs, then stops and disposes it, even when the run fails.* |
 | *A cancellation is the caller's, and always comes through (FX284).* | *A cancellation is the caller's, and always comes through.* |
-- `<seealso>`: one per ADR that shaped this class (not every ADR that applies), linked on GitHub, as
-  `ADR 0024: choices are enums`.
 
 ## Like a person, not a robot
 

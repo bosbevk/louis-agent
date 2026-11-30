@@ -71,8 +71,9 @@ records, links, and how big a file that Claude loads may be.
   or an architecture page says what the thing is, how it works and why. It never says how the work went: who
   picked what, "Claude's picks", "unattended", what a build found or settled on a date. That is in git, in the
   commit and its pull request. A decision that later work must follow is an ADR, stated as the rule and its
-  reason, not as the story of the build. Louis, 2026-11-30: "we only document what is now, not who made the
-  decision, that is for ADR's". The same holds for a code comment ([ADR 0050](../../src/docs/adr/0050-summaries-like-a-person.md)).
+  reason, not as the story of the build. The same holds for a code comment
+  ([ADR 0050](../../src/docs/adr/0050-summaries-like-a-person.md)). An ADR is the exception by its kind: it is the
+  decision record, so it keeps who accepted it, when, and what was weighed, and a change to it keeps its history.
 
 ## Where a doc goes
 
