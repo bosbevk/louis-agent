@@ -246,14 +246,16 @@ public sealed class AgentApi(HttpClient http, ChatSettings settings)
         CancellationToken cancellationToken)
     {
         string fallback = response.ReasonPhrase ?? response.StatusCode.ToString();
-        // A proxy's page or an empty body isn't the API's error shape; the status text will do then.
+        // A proxy's page or an empty body isn't the API's error shape, and a body that breaks off can't be read; the
+        // status text will do then. A cancellation is the caller's, and always comes through (FX284).
         try
         {
             var error = await response.Content.ReadFromJsonAsync<ApiError>(JsonSerializerOptions.Web,
                 cancellationToken);
             return error?.Error?.Message ?? fallback;
         }
-        catch (Exception)
+        catch (Exception unreadable) when (unreadable is JsonException or NotSupportedException or IOException
+                                               or HttpRequestException)
         {
             return fallback;
         }
