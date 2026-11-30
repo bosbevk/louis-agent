@@ -20,6 +20,7 @@ public class SitePagesTests
     [TestCase(typeof(PrivacyPage), "/privacy", "What happens to what you type.")]
     [TestCase(typeof(TrustPage), "/trust", "What keeps your business safe here, and what doesn't yet.")]
     [TestCase(typeof(WorkWithUsPage), "/work-with-us", "AI built into your website or business.")]
+    [TestCase(typeof(NowPage), "/now", "What we're building right now, and what we just finished.")]
     public void APage_IsAtItsAddress_WithItsHeading(Type page, string address, string heading)
     {
         using var ctx = SitePageContext.Create();
@@ -61,6 +62,7 @@ public class SitePagesTests
     [TestCase(typeof(HomePage))]
     [TestCase(typeof(ContactPage))]
     [TestCase(typeof(WorkWithUsPage))]
+    [TestCase(typeof(NowPage))]
     public void EverySection_IsANamedArea(Type page)
     {
         using var ctx = SitePageContext.Create();
