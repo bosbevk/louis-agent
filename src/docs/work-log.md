@@ -30,7 +30,7 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | F184 | Budgets across copies of a site: one running total every copy reads | Later, before a site scales out |
 | F6 | Cost estimates before a run | Later, after F7 |
 | F11 | The usage tab and the ledger checked against the bill | Later, after F7 |
-| F41 | Drafts and approvals | Now, after F140 |
+| F41 | Drafts and approvals: each tool's effect, approval per effect in the chat, typed drafts; three children, plan first | Now, after F140 |
 | F42 | Safety and audit | Now, after F41 |
 | F157 | The Google integration suite: connect Google per tenant, read a sheet, a booking request, an Integrations section; four children | Next, after F171 |
 | F172 | What we are building, and what just landed: a `/now` page on both sites, read live from GitHub's TODO, work log and commit scopes; ten steps | Now |

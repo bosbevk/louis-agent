@@ -1,0 +1,105 @@
+{
+  "kind": "classes",
+  "title": "F41.1 each tool declares its effect: the interface design",
+  "caption": "The attribute sits with the contracts a pack takes; the engine reads it once into the function's properties; the policy (F41.2) and the MCP server ask the function.",
+  "classes": {
+    "types": [
+      {
+        "id": "attr",
+        "name": "ToolEffectAttribute",
+        "kind": "LouisAgent.Composition.Tools (step 1)",
+        "members": [
+          "ReadOnly = false",
+          "Destructive = true",
+          "Idempotent = false",
+          "OpenWorld = true"
+        ]
+      },
+      {
+        "id": "effect",
+        "name": "ToolEffect",
+        "kind": "record, LouisAgent.Core.Agent.Tools (step 1)",
+        "members": [
+          "ReadOnly, Destructive, Idempotent, OpenWorld",
+          "+Undeclared (static)",
+          "+Of(MethodInfo)",
+          "+Of(AITool)"
+        ]
+      },
+      {
+        "id": "opts",
+        "name": "ToolFunctionOptions",
+        "kind": "LouisAgent.Core.Agent.Tools (changed, step 2)",
+        "members": [
+          "+For(method, name?) adds the effect"
+        ]
+      },
+      {
+        "id": "fn",
+        "name": "AIFunction",
+        "kind": "Microsoft.Extensions.AI",
+        "tone": "violet",
+        "members": [
+          "AdditionalProperties"
+        ]
+      },
+      {
+        "id": "mcp",
+        "name": "EngineToolSync",
+        "kind": "LouisAgent.Mcp (changed, step 3)",
+        "members": [
+          "McpServerToolCreateOptions from the effect"
+        ]
+      },
+      {
+        "id": "policy",
+        "name": "the approval policy",
+        "kind": "F41.2",
+        "tone": "amber"
+      },
+      {
+        "id": "tools",
+        "name": "a pack's tool class",
+        "kind": "each pack (steps 5 to 8)",
+        "tone": "amber"
+      }
+    ],
+    "relations": [
+      {
+        "from": "tools",
+        "to": "attr",
+        "kind": "uses",
+        "word": "declares with"
+      },
+      {
+        "from": "effect",
+        "to": "attr",
+        "kind": "uses",
+        "word": "reads"
+      },
+      {
+        "from": "opts",
+        "to": "effect",
+        "kind": "uses",
+        "word": "attaches"
+      },
+      {
+        "from": "opts",
+        "to": "fn",
+        "kind": "creates"
+      },
+      {
+        "from": "mcp",
+        "to": "effect",
+        "kind": "uses",
+        "word": "Of(function)"
+      },
+      {
+        "from": "policy",
+        "to": "effect",
+        "kind": "uses",
+        "word": "Of(function)"
+      }
+    ]
+  }
+}
