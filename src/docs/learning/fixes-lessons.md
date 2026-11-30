@@ -1298,6 +1298,19 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX306 · A list of places written by name misses the next place
+
+The picture tests check that every picture a doc shows is there, and that every picture is shown by some doc. To
+know which docs there are, they read the tool's folders and, by name, the `README.md` at the repo's top, since that
+one shows the framework's picture from `src/docs/diagrams`. Then the roadmap moved to the top as `ROADMAP.md`, with
+its own picture in the same folder, and the tests said no doc showed it. Nothing was wrong with the roadmap. The
+list was: it named the one top-level doc that had a picture when it was written, instead of saying what it meant,
+every doc at the top. The pull request that added the roadmap ran the docs tests, as a docs-only change does, and
+those don't include the picture tests, so `main` went red where nobody looked until a full suite ran. The fix reads
+every `.md` at the top, and the test beside it, which checks the pictures the docs ask for, reads the same list now
+instead of its own. Skill 18 (testing and shipping: a rule that lists places should list them by what they are,
+not by the ones there today).
+
 ## FX304 · What an await gives you is not yours until it comes back
 
 The click watch gets a ticket from the page when it starts, and hands it back when it goes. The ticket was kept in

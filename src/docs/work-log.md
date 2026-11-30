@@ -13,7 +13,7 @@
 | Kind | Done | Open in the TODO |
 |---|---|---|
 | Features (`F`) | 189 | 79 |
-| Fixes (`FX`) | 293 | 5 |
+| Fixes (`FX`) | 294 | 5 |
 | Cleanups (`CL`) | 54 | 28 |
 
 A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per item.
@@ -329,10 +329,11 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (293 done)
+## Fixes (294 done)
 
 | Id | When | What |
 |---|---|---|
+| FX306 | 2026-11-30 | The picture tests read every doc at the repo's top, so the roadmap's picture counts as shown |
 | FX304 | 2026-11-30 | A click watch that goes while it is still starting waits for its ticket and hands it back |
 | FX303 | 2026-11-30 | A click on a card is still heard after the lit window is left behind: the click watch keeps every widget's watch |
 | FX302 | 2026-11-30 | A click on a card is answered where the visitor is: the pick goes through the guide's line, and its chip is the guide's |

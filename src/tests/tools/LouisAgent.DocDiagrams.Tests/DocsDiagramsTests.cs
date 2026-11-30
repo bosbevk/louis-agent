@@ -12,7 +12,7 @@ using LouisAgent.DocDiagrams.Tests.Docs;
 namespace LouisAgent.DocDiagrams.Tests;
 
 /// <summary>
-/// The docs' pictures stay what their JSON draws, and shown (CL60.1): every SVG in a <c>diagrams</c> folder is what
+/// The docs' pictures stay what their JSON draws, and shown: every SVG in a <c>diagrams</c> folder is what
 /// its JSON draws today, a doc beside the folder shows it, and every picture a doc shows is there.
 /// </summary>
 public class DocsDiagramsTests
@@ -34,8 +34,8 @@ public class DocsDiagramsTests
 
     /// <summary>
     /// Every picture is shown by a doc: one beside its <c>diagrams</c> folder, or one elsewhere that links it by its
-    /// path, as the repo's README shows the framework's picture from <c>src/docs/diagrams</c> (CL60.2, so the top
-    /// level keeps only <c>src</c>, <c>demos</c> and <c>packs</c>).
+    /// path, as the repo's README and roadmap show theirs from <c>src/docs/diagrams</c>, so the top level keeps only
+    /// <c>src</c>, <c>demos</c> and <c>packs</c>.
     /// </summary>
     [Test]
     public void EveryPicture_IsShownByADoc()
@@ -55,9 +55,7 @@ public class DocsDiagramsTests
     [Test]
     public void EveryPictureADocShows_IsThere()
     {
-        var missing = DiagramSync.Roots(TestPaths.RepoRoot).Where(Directory.Exists)
-            .SelectMany(root => Directory.EnumerateFiles(root, "*.md", SearchOption.AllDirectories))
-            .SelectMany(doc => DocLinks.Pictures(File.ReadAllText(doc))
+        var missing = Docs().SelectMany(doc => DocLinks.Pictures(File.ReadAllText(doc))
                 .Where(target => target.Contains($"{DiagramSync.Folder}/", StringComparison.Ordinal))
                 .Where(target => !File.Exists(Path.Combine(Path.GetDirectoryName(doc)!, target)))
                 .Select(target => $"{Relative(doc)} -> {target}"));
@@ -66,7 +64,7 @@ public class DocsDiagramsTests
     }
 
     /// <summary>
-    /// The flow a picture is placed as: its own, a class chart's (CL60.4) or a composite's (F134.13), each through
+    /// The flow a picture is placed as: its own, a class chart's or a composite's, each through
     /// its adapter. Nothing for a kind that has a layout of its own.
     /// </summary>
     private static GraphSpec? FlowOf(DiagramSource source) => source.Kind switch
@@ -78,7 +76,7 @@ public class DocsDiagramsTests
     };
 
     /// <summary>
-    /// A composite structure diagram is placed by the flow's layout (F134.13), so the docs hold it to what they
+    /// A composite structure diagram is placed by the flow's layout, so the docs hold it to what they
     /// hold a flow to: clear words and lines, and no two lines on one another. And the docs have one to hold.
     /// </summary>
     [Test]
@@ -95,9 +93,9 @@ public class DocsDiagramsTests
     }
 
     /// <summary>
-    /// In every flow picture, a class chart's too (CL60.4, drawn as a flow), no word leaves the drawing or sits on a
-    /// box, and no line crosses a box it doesn't join. Each is laid out as it is drawn: straight and level
-    /// (F134.8), and a class chart with its names wrapped and a badge's room beside each (F134.11).
+    /// In every flow picture, a class chart's too, since it is drawn as a flow, no word leaves the drawing or sits on
+    /// a box, and no line crosses a box it doesn't join. Each is laid out as it is drawn: straight and level, and a
+    /// class chart with its names wrapped and a badge's room beside each.
     /// </summary>
     [Test]
     public void EveryFlow_KeepsItsWordsAndLinesClear()
@@ -114,9 +112,9 @@ public class DocsDiagramsTests
     }
 
     /// <summary>
-    /// Laid out by the rules a flow gets (F134.8), arrows apart and boxes level, no flow in the docs has two lines
-    /// from different boxes lying on one another: each line can be followed from its box to where it arrives. A
-    /// class chart is laid out the same way now (F134.11), so it is held to the same.
+    /// Laid out by the rules a flow gets, arrows apart and boxes level, no flow in the docs has two lines from
+    /// different boxes lying on one another: each line can be followed from its box to where it arrives. A class
+    /// chart is laid out the same way, so it is held to the same.
     /// </summary>
     [Test]
     public void EveryFlow_LaidOutApart_HasNoTwoLinesOnOneAnother()
@@ -133,8 +131,8 @@ public class DocsDiagramsTests
 
     /// <summary>
     /// In every sequence picture, no message's words, no note and no block's frame reaches past the drawing's edges
-    /// (CL60.3, Claude's pick Q4: the same guard the flows have), by the measures a sequence is drawn with
-    /// (F134.10): a head with no box, words above their line and a frame that reaches left for its tab.
+    /// (the same guard the flows have), by the measures a sequence is drawn with: a head with no box, words above
+    /// their line and a frame that reaches left for its tab.
     /// </summary>
     [Test]
     public void EverySequence_KeepsItsWordsInsideTheDrawing()
@@ -164,7 +162,7 @@ public class DocsDiagramsTests
     }
 
     /// <summary>
-    /// No doc holds Mermaid of any kind (CL60.4, the rule, Claude's pick Q4): every diagram is a JSON our renderer
+    /// No doc holds Mermaid of any kind: every diagram is a JSON our renderer
     /// draws, so a new one goes the same way instead of slipping back in as a block GitHub draws its own way.
     /// </summary>
     [Test]
@@ -181,7 +179,7 @@ public class DocsDiagramsTests
 
     /// <summary>
     /// Every picture's JSON in the repo is one the tool draws and these tests check, wherever its doc sits: a
-    /// demo's deploy notes keep their pictures beside them (CL60.2, the Azure architecture's two).
+    /// demo's deploy notes keep their pictures beside them, as the Azure architecture's two are.
     /// </summary>
     [Test]
     public void EveryDiagramsFolder_IsOneTheToolDraws()
@@ -196,10 +194,13 @@ public class DocsDiagramsTests
     /// <summary>Every diagram's JSON file in the docs.</summary>
     private static IReadOnlyList<string> Diagrams() => DiagramSync.Find(DiagramSync.Roots(TestPaths.RepoRoot));
 
-    /// <summary>Every doc the tool's roots hold, and the repo's README.</summary>
+    /// <summary>
+    /// Every doc the tool's roots hold, and every doc at the repo's top, the README and the roadmap among them, since
+    /// a doc there shows its picture from <c>src/docs/diagrams</c>.
+    /// </summary>
     private static IEnumerable<string> Docs() => DiagramSync.Roots(TestPaths.RepoRoot).Where(Directory.Exists)
         .SelectMany(root => Directory.EnumerateFiles(root, "*.md", SearchOption.AllDirectories))
-        .Append(Path.Combine(TestPaths.RepoRoot, "README.md"));
+        .Concat(Directory.EnumerateFiles(TestPaths.RepoRoot, "*.md", SearchOption.TopDirectoryOnly));
 
     /// <summary>The first line of each Mermaid block in a doc, which names the kind of chart it draws.</summary>
     private static IEnumerable<string> MermaidStarts(string doc)
