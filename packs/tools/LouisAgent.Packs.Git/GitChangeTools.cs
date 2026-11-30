@@ -20,7 +20,7 @@ public sealed class GitChangeTools(GitRunner git)
     [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string GetStatus()
     {
-        return git.Run(["status", "--short"]);
+        return git.Read(["status", "--short"]);
     }
 
     /// <summary>Whether anything is left uncommitted, and which files if so.</summary>
@@ -29,7 +29,7 @@ public sealed class GitChangeTools(GitRunner git)
     [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string HasUncommittedChanges()
     {
-        string status = git.Run(["status", "--porcelain"], whenEmpty: GitToolMessage.NoUncommittedChanges);
+        string status = git.Read(["status", "--porcelain"], whenEmpty: GitToolMessage.NoUncommittedChanges);
         var changed = new UncommittedChangesHoles(status);
         return status == MessageText.Format(GitToolMessage.NoUncommittedChanges)
             ? status
@@ -87,8 +87,8 @@ public sealed class GitChangeTools(GitRunner git)
         [Description("Optional file path to show diff for a specific file")]
         string filePath = "")
     {
-        if (string.IsNullOrWhiteSpace(filePath)) return git.Run(["diff"]);
-        return Refused(nameof(filePath), filePath) ?? git.Run(["diff", "--", filePath]);
+        if (string.IsNullOrWhiteSpace(filePath)) return git.Read(["diff", .. NoDrivers]);
+        return Refused(nameof(filePath), filePath) ?? git.Read(["diff", .. NoDrivers, "--", filePath]);
     }
 
     /// <summary>The changes staged for the next commit, for one file or all.</summary>
@@ -99,8 +99,8 @@ public sealed class GitChangeTools(GitRunner git)
         [Description("Optional file path to show diff for a specific file")]
         string filePath = "")
     {
-        if (string.IsNullOrWhiteSpace(filePath)) return git.Run(["diff", "--cached"]);
-        return Refused(nameof(filePath), filePath) ?? git.Run(["diff", "--cached", "--", filePath]);
+        if (string.IsNullOrWhiteSpace(filePath)) return git.Read(["diff", "--cached", .. NoDrivers]);
+        return Refused(nameof(filePath), filePath) ?? git.Read(["diff", "--cached", .. NoDrivers, "--", filePath]);
     }
 
     /// <summary>Throws away the changes not staged, for good.</summary>
@@ -144,7 +144,7 @@ public sealed class GitChangeTools(GitRunner git)
     [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string ListStashes()
     {
-        return git.Run(["stash", "list"]);
+        return git.Read(["stash", "list"]);
     }
 
     /// <summary>Brings a stashed change back, keeping it in the stash or popping it.</summary>
