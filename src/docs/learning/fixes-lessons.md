@@ -1298,6 +1298,16 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX306 · The Docs tests are not every test a doc can break
+
+The roadmap gained an overview picture, and its pull request merged once the Docs tests passed, as a docs-only
+change may. But the rule that every picture is shown by a doc lives in the diagrams tool's tests, not in the Docs
+tests, and it reads only the docs under its roots and the README at the repo's root. So the roadmap's picture
+counted as shown by nobody, and the next code change would have gone red on a test it never touched. A docs-only
+change that adds a picture also runs `LouisAgent.DocDiagrams.Tests`, and the test now reads the roadmap beside the
+README. Skill 18 (testing and shipping: the tests a change can break are found by what reads its files, not by
+the kind of change).
+
 ## FX304 · What an await gives you is not yours until it comes back
 
 The click watch gets a ticket from the page when it starts, and hands it back when it goes. The ticket was kept in
