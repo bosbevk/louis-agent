@@ -1,0 +1,71 @@
+{
+  "kind": "cards",
+  "title": "The roadmap: four milestones",
+  "caption": "The developer framework comes first and needs nothing of our website or hosting; the first app builds on it; the hosted platform for many businesses comes last.",
+  "cards": {
+    "rows": [
+      {
+        "cards": [
+          {
+            "id": "roadmap",
+            "icon": "branch",
+            "title": "The roadmap",
+            "code": "four milestones",
+            "look": "highlight",
+            "text": "What we release, in order, and what each one waits for."
+          }
+        ]
+      },
+      {
+        "cards": [
+          {
+            "id": "engine",
+            "icon": "chip",
+            "title": "1. Engine and API",
+            "code": "NuGet packages",
+            "text": "Install it, write an identity, add packs, run an agent or a headless API on your own machines."
+          },
+          {
+            "id": "shell",
+            "icon": "browser",
+            "title": "2. Web and phone",
+            "code": "LouisAgent.Web.App",
+            "text": "The Razor components, and a MAUI Blazor Hybrid shell any phone app of ours runs on."
+          },
+          {
+            "id": "app",
+            "icon": "checks",
+            "title": "3. The first app",
+            "code": "the bill checker",
+            "text": "On the released packages, with the accounts, tenants and cost controls it needs."
+          },
+          {
+            "id": "hosted",
+            "icon": "cloud",
+            "title": "4. Hosted platform",
+            "code": "many businesses",
+            "text": "Businesses and their customers on our hosting, with the guards a shared service needs."
+          }
+        ]
+      }
+    ],
+    "links": [
+      {
+        "from": "roadmap",
+        "to": "engine"
+      },
+      {
+        "from": "roadmap",
+        "to": "shell"
+      },
+      {
+        "from": "roadmap",
+        "to": "app"
+      },
+      {
+        "from": "roadmap",
+        "to": "hosted"
+      }
+    ]
+  }
+}
