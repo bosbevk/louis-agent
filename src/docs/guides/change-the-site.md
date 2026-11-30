@@ -75,8 +75,11 @@ which are gone, so the tool can't make an export until it is fixed. Its other jo
 
 ## Draw the share card again
 
-The card a link to the site shows carries the glass orb, photographed from the site itself, in the landing's brand
-section at `/home/brand`. After the orb's look changes, draw it again and commit the pictures it writes:
+The card a link to the site shows carries the glass orb, photographed from the site itself. The tool looks for it
+in the landing's brand section, at `/home/brand`, where the orb stood large. That section is no longer on the landing,
+so the tool can't draw the card again until it's pointed at a page that shows the orb large. Until then, the card
+in the repo is the one a link shows. Once it's fixed, after the orb's look changes, draw it again and commit the
+pictures it writes:
 
 ```bash
 dotnet run --project src/tools/LouisAgent.FilmExport -- social-card

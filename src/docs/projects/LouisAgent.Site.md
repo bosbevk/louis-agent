@@ -150,17 +150,25 @@ The films aren't on the site any more either, which leaves their export tool stu
 ### 8. The landing: selling first, the framework as proof
 
 The site sells first, and the framework is the proof, told on the framework's own site. The menu reads Home, Demos,
-Framework, Theme and Contact. Home is there so every page has a plain way back to the landing, since the name in the
-corner doesn't look like a link. Demos opens a short menu: all demos, then each of the three businesses. Framework
-leads to framework.louis-agent.dev. Theme leads to `/framework/theme`, where every button, switch and card the site is
-built from stands working, to press and try, in the look the visitor picked. At the header's end a three-line button
-opens the settings, a thin glass bar under the header that holds the look switches alone. The CV is reached from the
-landing's band about who builds it.
+Framework, Theme, Work with us and Contact. Home is there so every page has a plain way back to the landing, since
+the name in the corner doesn't look like a link. Demos opens a short menu: all demos, then each of the three
+businesses. Framework leads to framework.louis-agent.dev. Theme leads to `/framework/theme`, where every button,
+switch and card the site is built from stands working, to press and try, in the look the visitor picked. At the
+header's end a three-line button opens the settings, a thin glass bar under the header that holds the look switches
+alone. The CV is reached from the Work with us page's band about who builds it.
 
-`/` is one page that moves, with the offer first. The hero is a small-town main street after closing time. Every
-shop has CLOSED on its door, and one window is lit, the guesthouse's, where the site's guide is answering. The street
-is the hero's ground, a picture under its words: the street at night in the dark style and at dusk in the light one.
-On a wide screen it runs edge to edge behind the whole hero, the words stand in the sky above the rooftops, and the
+`/` is one page that moves, and it tells one story to one reader, the owner of a small business, with one next step:
+to ask for a website. It has six sections, in this order. The street after closing time, with the guide answering
+in the one lit window. The morning after, when the request is waiting. The demos, three businesses with their agents
+at work. How it works, in three steps. Where it runs. And the next step, in a second lit window. Each section is a
+framework control with an id in words, so each has its own address, and the page's markup only configures them
+(ADR 0125). `LandingStoryTests` holds the six in that order, with their words.
+
+The hero is a small-town main street after closing time. Every shop has CLOSED on its door, and one window is lit,
+the guesthouse's, where the site's guide is answering. The street is the hero's ground, a picture under its words:
+the street at night in the dark style and at dusk in the light one. The site hands the framework's `SiteHero` its
+class `landing-street` as the hero's `Ground`, and the street's partial says which picture that class shows. On a
+wide screen it runs edge to edge behind the whole hero, the words stand in the sky above the rooftops, and the
 lit window stands beside them over the gap in the street where the guesthouse is. On a phone the street is a strip
 under the words, with the lit gap in the middle of it, and the window comes next as the visitor scrolls.
 
@@ -181,20 +189,14 @@ for and how to reach them, sent once they said yes." It's the same street by day
 guesthouse back in its place, a file drawn by the framework's `MarkImage`. On a wide screen the whole street shows.
 On a phone, at the hero's own breakpoint of 900 pixels, the whole street would be a strip too thin to read its signs,
 so the picture stands about 13rem tall and is cropped around the guesthouse, by the site's class `landing-morning`
-in the street's partial. Under the picture a panel holds the
-guesthouse's booking request as three facts: who asked, what for and how to reach them. A fact is as wide as its
+in the street's partial. Under the picture a panel holds the guesthouse's booking request as three facts: who asked, what for and how to reach them. A fact is as wide as its
 longest word, and the guest's address is one long word, so the band carries the site's class `landing-morning-band`
 and the street's partial lets a fact there break anywhere it has to. On a phone the address breaks inside the panel
 instead of running past its edge, and on a wide screen, where it fits, nothing changes. The facts are the request the
 guesthouse demo sends once its guest says yes, Marike Botha and the garden room for Friday and Saturday night for two
 and a dog, so the guest in the window at night is the one whose request waits in the morning. The three facts are
 `LandingWords.Morning`, a dictionary keyed by `MorningFact` (ADR 0132), so the section's markup only configures the
-framework's band, panel and facts. Where it runs comes later, "Your data stays in South Africa.": we host it in
-Azure's South African region, a bigger business may keep it on its own servers, and the data stays where it's put.
-
-In the middle stands the brand, "Meet Orbi.": the violet ball at the foot of the page is the agent, Orbi, and the
-owner's agent gets a name and a look of its own. The mark stands large with the name on black, white, violet and
-glass, and the looks beside it lead to the theme's page. None of its panels can be picked to ask the guide about.
+framework's band, panel and facts.
 
 Then come the demos, "Three businesses. Watch their agents work.", with the line "The businesses are made up. The
 agents are real. Watch a recorded run, then try one yourself." Three photographs are fanned out on the framework's
@@ -213,11 +215,13 @@ is yours." The second step keeps the Work with us page's promise that nothing is
 site. Each drawing is a file in `images/landing/` drawn by the framework's `MarkImage` inside the framework's `Tile`,
 with the site's class `landing-step`, which lets it keep its own shape in the tile. The steps are
 `LandingWords.HowItWorks`, a dictionary keyed by `HowStep` (ADR 0132), each a `DrawnStep`, its drawing and its
-sentence.
+sentence. The three drawings, like the three streets, are SVG files kept in the repo as they are. The script they
+were drawn with isn't in the repo, so a changed picture is a new file.
 
-Then comes who builds it, the one place on the landing that names Louis. It's the framework's profile hero in a band,
-with his photo, "Built by Louis Marais in Malmesbury.", a line on what he does for the owner, and a button to his CV.
-A small owner buys from a person, which is why it's there.
+Where it runs comes next, "Your data stays in South Africa.", with the line that we host it in Azure's South African
+region and a bigger business can run it on its own servers instead. Three tiles say it: we host it, in one sealed
+box that sees only what the owner hands it; or on your own servers, with a model of its own; and your data, which
+stays where it's put. The last tile has a button to the privacy page, "What this site keeps".
 
 The landing ends on the next step, "Ask for a website like this one.", with the line that each business is quoted
 after a short call. Its two buttons stand in a second lit window, the framework's `ShopWindow` again with "Seemeeu
@@ -225,11 +229,13 @@ Guesthouse" on its sign, so the page closes on the same lit guesthouse it opened
 to take the visitor's details, and "Write to us" leads to the contact page. The window carries the site's class
 `landing-ask-window`, which gives it the street's window's width in the street's partial. It stands in line with
 the words on their left, and when its buttons wrap on a phone they get more room between them, so a button's
-hanging strings don't touch the one above. The framework itself has no
-band on the landing: its pages are on its own site.
+hanging strings don't touch the one above. The framework itself has no band on the landing: its pages are on its
+own site.
 
 *Decided in:* F165, F145.1, [ADR 0112](../adr/0112-the-site-sells-first.md), F128.1,
-[ADR 0100](../adr/0100-the-site-tells-the-whole-architecture.md), F110.
+[ADR 0100](../adr/0100-the-site-tells-the-whole-architecture.md), F110, F185.3,
+[ADR 0125](../adr/0125-a-site-is-configured-framework-components.md),
+[ADR 0132](../adr/0132-words-come-from-a-dictionary-factory.md).
 
 ### 9. What the site sells, and how to reach Louis
 
@@ -449,7 +455,7 @@ The tab and the link preview speak to the same owner. The page's title is "louis
 Its description says what it does for their business in two short sentences. A shared link shows the hero's own line,
 "Your doors close at five. Your website doesn't." Developers find the framework from the framework's pages.
 
-The startup runs on one rule, first principles, and the landing says so under the hero. Every decision starts from
+The startup runs on one rule, first principles. Every decision starts from
 what's certainly true and builds up from there, not from what everyone else does. Measure before you assume. Write
 down why. Adopt what's proven, and build only what nobody has. The decision records (`src/docs/adr/`) are the rule at
 work: each one says what was true, what was chosen, and why.
@@ -525,13 +531,13 @@ The place to look a file up. The site is `src/site/LouisAgent.Site/`, and its ho
 | `Pages/` | The site's pages: the home page, contact and Work with us; under `About/`, the CV, the privacy page and the trust page; under `Framework/`, the theme's component guide; under `Agents/`, the showroom's start and, under `Showroom/`, the three businesses' demos, whose recordings are in `wwwroot/recordings/showroom/` |
 | `Errors/NotFound.razor` | The page for an address the site has no page for, outside `Pages/` so the page rules don't count it |
 | `Layout/` | `SiteLayout`, the site's frame on the framework's `SiteShell` and the router's default; `ShowroomLayout`, the demos' frame on `ShowroomShell`; `AdminLayout`, the admin's |
-| `Components/` | `Cv/` (the CV's view, its parts and its print), `Guide/` (`ExpertChat`, the framework's `ChatWidget` with the guide as the bar, and the corner's LinkedIn; `WindowGuide`, the same guide in place; `GuideWords`, the words both say), `Landing/` (the hero on its street, who builds it, the contact strip, and under `Offer/` the bands of the offer), `Showroom/` (`SiteDemos`, a business's demo, each business's mock website in `Websites/`, and the three windows on the start in `Windows/`), `Trust/` (`FactBand`, one part of the trust page), `WorkWithUs/` (`WorkTiles`, one list of the Work with us page as tiles) |
+| `Components/` | `Cv/` (the CV's view, its parts and its print), `Guide/` (`ExpertChat`, the framework's `ChatWidget` with the guide as the bar, and the corner's LinkedIn; `WindowGuide`, the same guide in place; `GuideWords`, the words both say), `Landing/` (the hero on its street, the contact strip, who builds it, which the Work with us page shows, and under `Offer/` the landing's other sections: the morning after, the demos, how it works and where it runs), `Showroom/` (`SiteDemos`, a business's demo, each business's mock website in `Websites/`, and the three windows on the start in `Windows/`), `Trust/` (`FactBand`, one part of the trust page), `WorkWithUs/` (`WorkTiles`, one list of the Work with us page as tiles) |
 | `Resumes/` | The CV's records by concern (`Basics/`, `History/`, `Skills/`, `Privacy/`), `ResumeReader`, `ResumeDates`, where a page gets it (`Sources/`) and the editor's draft (`Drafts/`) |
 | `Admin/` | The site's own area of the admin: `ResumeArea`, its link and card, `ResumeEditor` at `/admin/resume`, the page inside it (`ResumeSheet`) and `Forms/OffPageForm`; outside `Pages/`, so the page rules don't count it |
-| `Content/` | `SiteFacts`, the site's facts for search engines; `Cv` and `cv.json`, the CV the site is built with; `Trust/` (`TrustFact`, `TrustFacts`, `DataHandlers`), what the trust page says; `WorkWithUs/` (`WorkWithUsWords`, `WorkTile`, `PaymentShare`, and their parts' enums in `Parts/`), what the Work with us page says; `Landing/` (`LandingWords`, and its parts' enums in `Parts/`), what the landing's lists say |
+| `Content/` | `SiteFacts`, the site's facts for search engines; `Cv` and `cv.json`, the CV the site is built with; `Trust/` (`TrustFact`, `TrustFacts`, `DataHandlers`), what the trust page says; `WorkWithUs/` (`WorkWithUsWords`, `WorkTile`, `PaymentShare`, and their parts' enums in `Parts/`), what the Work with us page says; `Landing/` (`LandingWords`, `DrawnStep`, and its parts' enums in `Parts/`), what the landing's lists say |
 | `LouisAgentDevAreas.cs` | The site's areas: the showroom, the focuses, the guide's chips, the bar opening under the pointer, the admin and the CV's area, its places, and glass, flat and After hours |
 | `Styles/app.scss` | The framework's Sass, the three themes, the paper sheets and the landing's street, `landing/_street.scss` ([ADR 0085](../adr/0085-styles-are-written-in-sass.md)); the build makes `wwwroot/css/app.css` |
-| `wwwroot/` | `index.html` with its link card, the brand, the icons, the showroom's photos, the recordings, `sitemap.xml` and `robots.txt`; the CSS is built, and isn't in git |
+| `wwwroot/` | `index.html` with its link card, the brand, the icons, the showroom's photos and the demos' website pictures, the landing's streets and step drawings in `images/landing/`, the recordings, `sitemap.xml` and `robots.txt`; the CSS is built, and isn't in git |
 | `LouisAgent.SiteApi/Program.cs` | The host |
 | `LouisAgent.SiteApi/SiteCatalog.cs` | What the host runs: the guide and the three businesses, on the docs, leads and site packs |
 | `LouisAgent.SiteApi/SitePageServices.cs` | What a page the host draws asks for |
@@ -564,7 +570,9 @@ file the model comes from `.env.anthropic`. These are the site's own:
 
 A new page goes under `Pages/`, built from the framework's controls given the site's words, with its own heading and
 its sections as `Band`s, so its places get addresses. A part the site needs is named among its areas in
-`LouisAgentDevAreas`. A look of the site's own doesn't go in `Styles/`: the site keeps to the themes. The how-to is
+`LouisAgentDevAreas`. The site keeps to the themes, and a look of its own is rare: it's the site's class on a
+framework control, styled in a partial under `Styles/`, as the landing's street is in `landing/_street.scss`
+(ADR 0125). The how-to is
 [Change the site](../guides/change-the-site.md).
 
 ## Tests
@@ -575,6 +583,10 @@ The tests are in `src/tests/site/LouisAgent.Site.Tests`, on NUnit with bUnit.
 every link on the site to a place on it, `Pages/Meta/` each page's title, description, heading and the sitemap, and
 `Pages/Claims/WhatIsTrueTests` what the pages claim. `Showroom/*Tests` hold the three businesses' demos, their
 recordings and their identities, and `Layout/*Tests` the frames and the router.
+
+`Components/Landing/LandingStoryTests` holds the landing's six sections in their order, their words, the guide in the
+lit window and that every picture they name is on disk. `Content/Landing/LandingWordsTests` holds that every part of
+the landing's lists has its words, and `Components/Guide/WindowGuideTests` the guide in place.
 
 `Components/Guide/GuideKnowsTheSiteTests` holds the guide's voice to every page, and holds this doc to the offer in
 part 9. `Guide/*Tests` hold the guide's identity, skills, focuses and bar. `Styles/StylesheetTests` reads what the
@@ -593,6 +605,10 @@ The framework's site rules, in `LouisAgent.Web.Tests` under `Rules/`, hold this 
 The films are no longer on the site. `src/tools/LouisAgent.FilmExport` and its exports in `src/docs/films/` still
 name the old pages, `/framework/architecture` and `/framework/how-it-works`, and the films' files, which are gone. So
 the tool can't make an export until it's fixed.
+
+The same tool draws the share card by photographing the orb in the landing's brand section, `/home/brand`. That
+section is no longer on the landing, so the card can't be drawn again until the tool is pointed at a page that shows
+the orb large. The card in `wwwroot/social-card.png` is still the one a link shows.
 
 ## Related docs
 
