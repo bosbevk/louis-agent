@@ -24,9 +24,9 @@ namespace LouisAgent.Core.Hosting.Builder;
 /// of host. A library adds its own part from outside as an extension method, since core can't name it. What goes into
 /// the catalogue is named with <c>Add</c>, a part of the host is bare (Louis, 2026-11-29). The catalogue comes from
 /// one source, whole or part by part, never both, so nothing is quietly merged. A library extends it through
-/// <see cref="Services"/>, the host's own collection, as ASP.NET's <c>AuthenticationBuilder</c> carries its own (Louis's
-/// pick, 2026-11-30), over a part interface in core and over a registration callback: core owns the container and
-/// the lifecycle, each library its own registration, and core never learns which libraries exist.
+/// <see cref="Services"/>, the host's own collection, as ASP.NET's <c>AuthenticationBuilder</c> carries its own
+/// (Louis's pick, 2026-11-30), over a part interface in core and over a registration callback: core owns the
+/// container and the lifecycle, each library its own registration, and core never learns which libraries exist.
 /// </remarks>
 /// <param name="services">The host's services, which every part registers on.</param>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0137-a-host-composes-through-one-builder.md">ADR 0137: a host composes through one builder</seealso>
