@@ -116,6 +116,34 @@ public class ProjectFileTests
     }
 
     /// <summary>
+    /// A project read from disk says where each reference points, from the repo's root, however the include climbs up
+    /// to it and whichever slash it uses.
+    /// </summary>
+    [Test]
+    public void AReferenceReadFromDisk_SaysTheFileItPointsAt()
+    {
+        string root = Directory.CreateTempSubdirectory("project-file-").FullName;
+        try
+        {
+            string folder = Directory.CreateDirectory(Path.Combine(root, "src", "A")).FullName;
+            File.WriteAllText(Path.Combine(folder, "A.csproj"),
+                """
+                <Project Sdk="Microsoft.NET.Sdk">
+                  <ItemGroup><ProjectReference Include="..\..\packs\B\B.csproj" /></ItemGroup>
+                </Project>
+                """);
+
+            var project = ProjectFile.For(Path.Combine(folder, "A.csproj"));
+
+            Assert.That(project.References.Single().File, Does.EndWith("/packs/B/B.csproj"));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    /// <summary>
     /// A namespace reaches itself and what is under it, on a dot, and nothing that only starts the same.
     /// </summary>
     [TestCase("LouisAgent.Packs", true)]
@@ -127,6 +155,20 @@ public class ProjectFileTests
         var used = new Dependency("LouisAgent.Packs.Web", DependencyKind.Using, "A.cs:1");
 
         Assert.That(used.Reaches(prefix), Is.EqualTo(reaches));
+    }
+
+    /// <summary>
+    /// A name names a word when one of its dotted parts is that word, and not when a part only starts with it.
+    /// </summary>
+    [TestCase("LouisAgent.Evals.Contracts", "Evals", true)]
+    [TestCase("LouisAgent.Packs.Web.Checks", "Checks", true)]
+    [TestCase("LouisAgent.EvalReplay", "Evals", false)]
+    [TestCase("LouisAgent.EvalsExtra", "Evals", false)]
+    public void ADependency_NamesAWord_AsOneOfItsParts(string target, string part, bool names)
+    {
+        var used = new Dependency(target, DependencyKind.ProjectReference, "A.csproj:3");
+
+        Assert.That(used.Names(part), Is.EqualTo(names));
     }
 
     /// <summary>

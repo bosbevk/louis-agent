@@ -42,7 +42,7 @@ public partial class ArchitectureTests
     };
 
     // The layout's known violations, a ratchet: a new violation fails, and so does an entry that no longer violates,
-    // so the list can only shrink. Empty since CL1 moved the last folder.
+    // so the list can only shrink.
     private static readonly HashSet<string> Pending =
     [
     ];
@@ -54,7 +54,7 @@ public partial class ArchitectureTests
         List<string> unexpected = Violations().Where(v => !Pending.Contains(v)).ToList();
 
         Assert.That(unexpected, Is.Empty,
-            "Layout violations (src/docs/CLAUDE.md, Project layout):\n" + string.Join("\n", unexpected));
+            $"Layout violations (src/docs/CLAUDE.md, Project layout):\n{string.Join("\n", unexpected)}");
     }
 
     /// <summary>A fixed violation leaves the known list, so the list only ever shrinks.</summary>
@@ -65,7 +65,7 @@ public partial class ArchitectureTests
         List<string> fixedAlready = Pending.Where(p => !current.Contains(p)).ToList();
 
         Assert.That(fixedAlready, Is.Empty,
-            "No longer violations; remove them from Pending:\n" + string.Join("\n", fixedAlready));
+            $"No longer violations; remove them from Pending:\n{string.Join("\n", fixedAlready)}");
     }
 
     /// <summary>A global using of a layer above breaks the layers, as a plain one does.</summary>
@@ -199,8 +199,8 @@ public partial class ArchitectureTests
     /// other, so no cycle hides under the layers.
     /// </summary>
     /// <remarks>
-    /// SkillFiles once used RoleCatalog while RoleCatalog read SkillFileSource, a cycle the layer rule can't see
-    /// (CL13). Two folders every part may use: Messages/, because its enums are texts, not code under test, and
+    /// Two subfolders that use each other make a cycle the layer rule can't see, since both sit in one layer. Two
+    /// folders every part may use: Messages/, because its enums are texts, not code under test, and
     /// Languages/, a leaf that uses nothing of core (the script languages a skill may be in). This is for Prompting
     /// only: elsewhere a factory at a seam's top (Tools/Shops) may create its providers.
     /// </remarks>
@@ -217,8 +217,10 @@ public partial class ArchitectureTests
             .ToList();
 
         Assert.That(found, Is.Empty,
-            "Prompting/: the top uses nothing below it except Messages/ and Languages/; " +
-            "Providers/ and Roles/ use only the top, Messages/ and Languages/");
+            """
+            Prompting/: the top uses nothing below it but Messages/ and Languages/;
+            a subfolder uses only itself, the top, Messages/ and Languages/
+            """);
     }
 
     /// <summary>
@@ -226,21 +228,21 @@ public partial class ArchitectureTests
     /// be split into extra arguments.
     /// </summary>
     /// <remarks>
-    /// Setting ProcessStartInfo.Arguments is the one way to build such a string, so this fails on it anywhere in core
-    /// (FX19). Other types have an Arguments property too, so only a file that starts a process is read.
+    /// Setting ProcessStartInfo.Arguments is the one way to build such a string, so this fails on it anywhere in core.
+    /// Other types have an Arguments property too, so only a file that names a process's start counts.
     /// </remarks>
     /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0004-arguments-as-data.md">ADR 0004: arguments as data</seealso>
     [Test]
     public void NoFileInCore_BuildsAProcessCommandLineAsOneString()
     {
         var found = CoreCode.Value.Where(code => code.SetsProcessArguments).Select(code => code.Where).ToList();
+        string files = string.Join("\n", found);
 
         Assert.That(found, Is.Empty,
-            "Builds a command line as one string (ADR 0004); use ProcessRunner's argument list:\n" +
-            string.Join("\n", found));
+            $"Builds a command line as one string (ADR 0004); use ProcessRunner's argument list:\n{files}");
     }
 
-    // ---- CL15: the cut. Core is the engine and names no identity, pack or product; a pack references no other pack
+    // ---- The cut. Core is the engine and names no identity, pack or product; a pack references no other pack
     // and no identity (ADR 0027); and core's model-visible text names no product, held by a ratchet like
     // Pending's. ----
 
@@ -273,23 +275,23 @@ public partial class ArchitectureTests
                 <ProjectReference Include="..\..\LouisAgent.Core\LouisAgent.Core.csproj" />
                 <ProjectReference Include="..\LouisAgent.Packs.Files\LouisAgent.Packs.Files.csproj" />
                 <ProjectReference Include="..\..\identities\LouisAgent.Identities.An\LouisAgent.Identities.An.csproj" />
+                <ProjectReference Include='..\LouisAgent.Packs.Git\LouisAgent.Packs.Git.csproj' />
+                <ProjectReference PrivateAssets="all" Include="..\LouisAgent.Packs.Web\LouisAgent.Packs.Web.csproj" />
               </ItemGroup>
             </Project>
             """;
-        Assert.That(ForbiddenReferences(offending),
+        Assert.That(PackOrIdentity(ProjectFile.Parse(offending, "A.csproj").References).Select(found => found.Target),
             Is.EqualTo(new[]
             {
-                @"..\LouisAgent.Packs.Files\LouisAgent.Packs.Files.csproj",
-                @"..\..\identities\LouisAgent.Identities.An\LouisAgent.Identities.An.csproj"
+                "LouisAgent.Packs.Files", "LouisAgent.Identities.An", "LouisAgent.Packs.Git", "LouisAgent.Packs.Web"
             }));
 
-        string packs = Path.Combine(TestPaths.RepoRoot, "packs/tools");
         var found = PackProjects()
-            .SelectMany(f =>
-                ForbiddenReferences(File.ReadAllText(f)).Select(r => $"{Path.GetRelativePath(packs, f)}: {r}"))
+            .SelectMany(project => PackOrIdentity(project.References))
+            .Select(reference => reference.ToString())
             .ToList();
         Assert.That(found, Is.Empty,
-            "a pack references another pack or an identity (ADR 0027):\n" + string.Join("\n", found));
+            $"a pack references another pack or an identity (ADR 0027):\n{string.Join("\n", found)}");
     }
 
     /// <summary>
@@ -301,8 +303,8 @@ public partial class ArchitectureTests
     public void NoPack_ReferencesTheEvals()
     {
         var found = PackProjects()
-            .Where(f => ReferencesOf(File.ReadAllText(f)).Any(r => r.StartsWith("LouisAgent.Evals")))
-            .Select(Path.GetFileName);
+            .SelectMany(project => project.References.Where(reference => reference.Reaches("LouisAgent.Evals")))
+            .Select(reference => reference.ToString());
 
         Assert.That(found, Is.Empty);
     }
@@ -315,10 +317,11 @@ public partial class ArchitectureTests
     [Test]
     public void TheCatalogue_ReferencesNoChecksOrEvalsProject()
     {
-        string csproj = File.ReadAllText(Path.Combine(TestPaths.RepoRoot, "demos/louis-agent/hosts",
+        var catalogue = ProjectFile.For(Path.Combine(TestPaths.RepoRoot, "demos/louis-agent/hosts",
             "LouisAgent.Coding.Catalog", "LouisAgent.Coding.Catalog.csproj"));
 
-        Assert.That(ReferencesOf(csproj).Where(r => r.Contains(".Checks.") || r.Contains(".Evals")), Is.Empty);
+        Assert.That(catalogue.References.Where(reference => reference.Names("Checks") || reference.Names("Evals")),
+            Is.Empty);
     }
 
     /// <summary>
@@ -329,10 +332,10 @@ public partial class ArchitectureTests
     [Test]
     public void TheComposition_NamesNoPackOrIdentity()
     {
-        string csproj = File.ReadAllText(Directory.EnumerateFiles(Path.Combine(TestPaths.RepoRoot, "src"),
+        var composition = ProjectFile.For(Directory.EnumerateFiles(Path.Combine(TestPaths.RepoRoot, "src"),
             "LouisAgent.Composition.csproj", SearchOption.AllDirectories).Single());
 
-        Assert.That(ReferencesOf(csproj).Where(r => r.Contains(".Packs.") || r.Contains(".Identities.")), Is.Empty);
+        Assert.That(PackOrIdentity(composition.References), Is.Empty);
     }
 
     /// <summary>
@@ -352,17 +355,10 @@ public partial class ArchitectureTests
         Assert.That(found, Is.Empty);
     }
 
-    /// <summary>Every project that is a pack.</summary>
-    private static IEnumerable<string> PackProjects() =>
+    /// <summary>Every project that is a pack, read.</summary>
+    private static IEnumerable<ProjectFile> PackProjects() =>
         Directory.EnumerateFiles(Path.Combine(TestPaths.RepoRoot, "packs/tools"), "*.csproj",
-            SearchOption.AllDirectories);
-
-    /// <summary>
-    /// The project files a csproj references, by file name, so a test reads the same on Linux, where a backslash isn't
-    /// a folder separator.
-    /// </summary>
-    private static IEnumerable<string> ReferencesOf(string csproj) =>
-        ProjectReference().Matches(csproj).Select(m => Path.GetFileName(m.Groups[1].Value.Replace('\\', '/')));
+            SearchOption.AllDirectories).Select(ProjectFile.For);
 
     /// <summary>
     /// A demo's identity, which its hosts load, leans only on the contracts, so it can follow the engine into a
@@ -374,10 +370,11 @@ public partial class ArchitectureTests
     [TestCase("LouisAgent.Identities.Triage")]
     public void ADemosIdentity_ReferencesOnlyTheContracts(string identity)
     {
-        string csproj = File.ReadAllText(Path.Combine(TestPaths.RepoRoot, "demos/louis-agent/identity", identity,
+        var project = ProjectFile.For(Path.Combine(TestPaths.RepoRoot, "demos/louis-agent/identity", identity,
             $"{identity}.csproj"));
 
-        Assert.That(ReferencesOf(csproj), Is.EquivalentTo(new[] { "LouisAgent.Composition.csproj" }));
+        Assert.That(project.References.Select(reference => reference.Target),
+            Is.EquivalentTo(new[] { "LouisAgent.Composition" }));
     }
 
     /// <summary>
@@ -398,7 +395,7 @@ public partial class ArchitectureTests
                 .Select(x => $"{Path.GetRelativePath(core, f).Replace('\\', '/')}:{x.Number}: {x.Line.Trim()}"))
             .ToList();
         Assert.That(found, Is.Empty,
-            "core's source names a product, a shop or a country (CL15 step 5):\n" + string.Join("\n", found));
+            $"core's source names a product, a shop or a country:\n{string.Join("\n", found)}");
     }
 
     /// <summary>
@@ -415,8 +412,10 @@ public partial class ArchitectureTests
         var leaning = SourceTree.Roots.Select(root => Path.Combine(TestPaths.RepoRoot, root))
             .Where(Directory.Exists)
             .SelectMany(root => Directory.EnumerateFiles(root, "*.csproj", SearchOption.AllDirectories))
-            .Where(f => File.ReadAllText(f).Contains("LouisAgent.Core.Tests.csproj", StringComparison.Ordinal))
-            .Select(f => Path.GetRelativePath(TestPaths.RepoRoot, f).Replace('\\', '/'))
+            .Where(project => !project.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}"))
+            .Select(ProjectFile.For)
+            .Where(project => project.References.Any(reference => reference.Target == "LouisAgent.Core.Tests"))
+            .Select(project => project.Where)
             .ToList();
         Assert.That(leaning, Is.Empty, "a test project references core.tests; its fakes belong in LouisAgent.Testing");
         Assert.That(File.ReadAllText(Path.Combine(TestPaths.RepoRoot,
@@ -425,15 +424,15 @@ public partial class ArchitectureTests
     }
 
     /// <summary>
-    /// The framework projects that still reference a demo or a pack. CL29.2 takes them off one at a time, and the list
-    /// goes with its last entry.
+    /// The framework projects that still reference a demo or a pack, a ratchet that only shrinks; empty, it holds the
+    /// rule whole.
     /// </summary>
     private static readonly HashSet<string> StillPointsOutside = [];
 
     /// <summary>
     /// A framework project ships as a package, and a package can't point at someone's project: the program that uses it
     /// names the packs, never the framework. A project that has stopped pointing out comes off the list. The
-    /// framework's own site (<c>src/site/</c>, F124) ships no package and may use packs; <c>SiteBoundaryTests</c>
+    /// framework's own site (<c>src/site/</c>) ships no package and may use packs; <c>SiteBoundaryTests</c>
     /// holds it.
     /// </summary>
     /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0074-the-folders-say-what-ships.md">ADR 0074: framework and implementation are split</seealso>
@@ -445,7 +444,7 @@ public partial class ArchitectureTests
             .Where(file => !TestPaths.InTestProject(Path.GetRelativePath(src, file).Replace('\\', '/')))
             .Where(file => !Path.GetRelativePath(src, file).Replace('\\', '/')
                 .StartsWith("site/", StringComparison.Ordinal))
-            .Where(file => File.ReadAllLines(file).Any(PointsOutsideTheFramework))
+            .Where(file => ProjectFile.For(file).ReferencedFiles.Any(PointsOutsideTheFramework))
             .Select(file => Path.GetFileNameWithoutExtension(file))
             .ToHashSet();
 
@@ -456,15 +455,12 @@ public partial class ArchitectureTests
         });
     }
 
-    /// <summary>Whether a project file's line references a project in a demo or among the packs.</summary>
-    private static bool PointsOutsideTheFramework(string line)
-    {
-        string plain = line.Replace('\\', '/');
-        return plain.Contains("<ProjectReference", StringComparison.Ordinal)
-               && (plain.Contains("/demos/", StringComparison.Ordinal)
-                   || plain.Contains("/packs/", StringComparison.Ordinal)
-                   || plain.Contains("/packs/evals/", StringComparison.Ordinal));
-    }
+    /// <summary>
+    /// Whether a referenced project lives in a demo or among the packs, by its folder from the repo's root.
+    /// </summary>
+    private static bool PointsOutsideTheFramework(string referencedFile) =>
+        referencedFile.StartsWith("demos/", StringComparison.Ordinal) ||
+        referencedFile.StartsWith("packs/", StringComparison.Ordinal);
 
     /// <summary>
     /// A pack is just tools: it takes the contracts and nothing of the engine, so it ships as a package of its own.
@@ -473,10 +469,9 @@ public partial class ArchitectureTests
     [Test]
     public void APack_ReferencesTheContracts_NotTheEngine()
     {
-        var found = Directory.EnumerateFiles(Path.Combine(TestPaths.RepoRoot, "packs/tools"), "*.csproj",
-                SearchOption.AllDirectories)
-            .Where(file => File.ReadAllText(file).Contains("LouisAgent.Core.csproj", StringComparison.Ordinal))
-            .Select(file => Path.GetFileName(file));
+        var found = PackProjects()
+            .Where(project => project.References.Any(reference => reference.Target == "LouisAgent.Core"))
+            .Select(project => project.Where);
 
         Assert.That(found, Is.Empty);
     }
@@ -495,8 +490,10 @@ public partial class ArchitectureTests
         foreach (var (used, dependency) in reached)
         {
             if (Layers.TryGetValue(used!, out int usedLayer) && usedLayer > layer)
-                yield return $"{file}: {concern} (layer {layer}) uses {used} (layer {usedLayer}), " +
-                             $"{dependency.Kind} {dependency.Target}";
+            {
+                string how = $"{dependency.Kind} {dependency.Target}";
+                yield return $"{file}: {concern} (layer {layer}) uses {used} (layer {usedLayer}), {how}";
+            }
             if (concern is "Delegation" or "Web" && used is "Llm" or "Agent")
                 yield return $"{file}: Tools uses {used}";
         }
@@ -530,23 +527,12 @@ public partial class ArchitectureTests
     private static partial Regex ProductName();
 
     /// <summary>
-    /// The references a csproj makes into <c>packs/</c> or <c>identities/</c>; core, a pack and the check contract
-    /// may make none.
-    /// </summary>
-    internal static IReadOnlyList<string> ForbiddenReferences(string csproj) =>
-        ProjectReference().Matches(csproj).Select(m => m.Groups[1].Value)
-            .Where(include => PackOrIdentityPath().IsMatch(include))
-            .ToList();
-
-    /// <summary>
     /// The product words still in what the model reads from core, each "file: what": a new one fails, and so does one
     /// that's gone, so the list only ever shrinks.
     /// </summary>
     private static readonly HashSet<string> PendingProductText =
     [
-        // CL15 step 3 moved Puls's files to its identity, split its protocol out of the shared guides, and took the
-        // Puls names out of ToolMessage and the lookup agents' tools and South Africa out of GetToday (20 pieces); step
-        // 4 moved the shops, whose area text named Puls, to its pack. Empty since: the cut held.
+        // Empty: core's model-visible text names no product.
     ];
 
     /// <summary>
@@ -565,7 +551,7 @@ public partial class ArchitectureTests
     {
         List<string> unexpected = ProductText().Where(v => !PendingProductText.Contains(v)).ToList();
         Assert.That(unexpected, Is.Empty,
-            "Core's model-visible text names a product (CL15):\n" + string.Join("\n", unexpected));
+            $"Core's model-visible text names a product:\n{string.Join("\n", unexpected)}");
     }
 
     /// <summary>A piece that's gone leaves the known list, so that list only shrinks too.</summary>
@@ -575,7 +561,7 @@ public partial class ArchitectureTests
         HashSet<string> current = ProductText().ToHashSet();
         List<string> gone = PendingProductText.Where(p => !current.Contains(p)).ToList();
         Assert.That(gone, Is.Empty,
-            "No longer there; remove them from PendingProductText:\n" + string.Join("\n", gone));
+            $"No longer there; remove them from PendingProductText:\n{string.Join("\n", gone)}");
     }
 
     /// <summary>
@@ -607,14 +593,6 @@ public partial class ArchitectureTests
                     pieces.Add($"{file.Replace('\\', '/')}: {label}");
         }
     }
-
-    /// <summary>The path a csproj's ProjectReference points at.</summary>
-    [GeneratedRegex(@"<ProjectReference\s+Include=""([^""]+)""")]
-    private static partial Regex ProjectReference();
-
-    /// <summary>A path into <c>packs/</c> or <c>identities/</c>, or to a sibling pack or identity.</summary>
-    [GeneratedRegex(@"[\\/](packs|identities)[\\/]|^\.\.[\\/]LouisAgent\.(Packs|Identities)\.")]
-    private static partial Regex PackOrIdentityPath();
 
     /// <summary>
     /// Everything inside a [Description(…)]: one literal, literals joined with +, or a multi-line raw string.
