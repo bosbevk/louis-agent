@@ -22,15 +22,6 @@ public enum NowPagePart
     /// <summary>The words under the heading.</summary>
     Summary,
 
-    /// <summary>When the report was read from GitHub, its day and its time.</summary>
-    ReadAt,
-
-    /// <summary>What the page says while it waits for its host's answer.</summary>
-    Waiting,
-
-    /// <summary>What the page says when its host couldn't answer with a report.</summary>
-    Unreachable,
-
     /// <summary>The link to the work log on GitHub, when there is no report.</summary>
     WorkLog,
 

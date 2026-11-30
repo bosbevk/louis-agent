@@ -4,25 +4,15 @@
 <PageHead Description="@Words[NowPagePart.Description]" />
 
 @* The work going on behind the site: the page's heading, then the report its host read from GitHub on the
-   framework's now board, with when it was read, each of the board's parts at its own address. While it waits it
-   says so, and when the host has no report it says the work couldn't be fetched and links the records on GitHub,
-   so a report is never made up. *@
+   framework's live now board, in the site's words. When the host has no report the board shows the page's links to
+   the records on GitHub. *@
 <Band Id="top" Topic="@Words[NowPagePart.Topic]" Title="@Words[NowPagePart.Title]" Summary="@Words[NowPagePart.Summary]">
-    @if (_report is not null)
-    {
-        <NoteLine Text="@ReadLineOf(_report)" />
-        <NowBoard Report="_report" Words="NowBoardWords.Words" PartsHaveAddresses="true" />
-    }
-    else if (Unreachable)
-    {
-        <NoteLine Text="@Words[NowPagePart.Unreachable]" />
-        <ChipLinks Label="@Words[NowPagePart.Records]">
-            <ChipLink Href="@NowPageWords.WorkLogOnGitHub">@Words[NowPagePart.WorkLog]</ChipLink>
-            <ChipLink Href="@NowPageWords.TodoOnGitHub">@Words[NowPagePart.Todo]</ChipLink>
-        </ChipLinks>
-    }
-    else
-    {
-        <NoteLine Text="@Words[NowPagePart.Waiting]" />
-    }
+    <LiveNowBoard Words="NowPageWords.Reading" BoardWords="NowBoardWords.Words">
+        <Records>
+            <ChipLinks Label="@Words[NowPagePart.Records]">
+                <ChipLink Href="@NowPageWords.WorkLogOnGitHub">@Words[NowPagePart.WorkLog]</ChipLink>
+                <ChipLink Href="@NowPageWords.TodoOnGitHub">@Words[NowPagePart.Todo]</ChipLink>
+            </ChipLinks>
+        </Records>
+    </LiveNowBoard>
 </Band>

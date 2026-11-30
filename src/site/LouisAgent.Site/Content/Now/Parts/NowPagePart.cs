@@ -21,15 +21,6 @@ public enum NowPagePart
     /// <summary>The words under the heading.</summary>
     Summary,
 
-    /// <summary>When the report was read, its day and its time.</summary>
-    ReadAt,
-
-    /// <summary>What the page says while it waits for its host's answer.</summary>
-    Waiting,
-
-    /// <summary>What the page says when its host couldn't answer with a report.</summary>
-    Unreachable,
-
     /// <summary>The name a screen reader says for the links to the records, when there is no report.</summary>
     Records,
 

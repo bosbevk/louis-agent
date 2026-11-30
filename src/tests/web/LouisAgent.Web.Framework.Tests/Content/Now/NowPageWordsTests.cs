@@ -1,3 +1,4 @@
+using LouisAgent.Web.Controls.Now;
 using LouisAgent.Web.Framework.Content.Now;
 using LouisAgent.Web.Framework.Content.Now.Parts;
 
@@ -9,17 +10,18 @@ namespace LouisAgent.Web.Framework.Tests.Content.Now;
 /// </summary>
 public class NowPageWordsTests
 {
+    /// <summary>The page's words and what it says around the live board, in one list.</summary>
+    private static IEnumerable<string> AllWords() => NowPageWords.Words.InOrder.Concat(NowPageWords.Reading.InOrder);
+
     /// <summary>Every part has words, and none of them is empty.</summary>
     [Test]
     public void EveryPart_HasItsWords() =>
-        Assert.That(Enum.GetValues<NowPagePart>().Where(part => string.IsNullOrWhiteSpace(NowPageWords.Words[part])),
-            Is.Empty);
+        Assert.That(AllWords().Where(string.IsNullOrWhiteSpace), Is.Empty);
 
     /// <summary>No part's words hold a colon or a semicolon: two clauses are two sentences.</summary>
     [Test]
     public void NoPart_HoldsAColonOrASemicolon() =>
-        Assert.That(Enum.GetValues<NowPagePart>()
-            .Where(part => NowPageWords.Words[part].Contains(':') || NowPageWords.Words[part].Contains(';')), Is.Empty);
+        Assert.That(AllWords().Where(text => text.Contains(':') || text.Contains(';')), Is.Empty);
 
     /// <summary>The moment it was read is said in the visitor's zone, two hours ahead of UTC here.</summary>
     [Test]
@@ -28,7 +30,8 @@ public class NowPageWordsTests
         var twoHoursAhead = TimeZoneInfo.CreateCustomTimeZone("Two ahead", TimeSpan.FromHours(2), "Two ahead",
             "Two ahead");
 
-        string line = NowPageWords.SayReadAt(new DateTimeOffset(2026, 11, 22, 12, 10, 0, TimeSpan.Zero), twoHoursAhead);
+        string line = LiveNowWords.SayReadAt(NowPageWords.Reading,
+            new DateTimeOffset(2026, 11, 22, 12, 10, 0, TimeSpan.Zero), twoHoursAhead);
 
         Assert.That(line, Is.EqualTo("Read from GitHub on 22 Nov 2026 at 14:10."));
     }

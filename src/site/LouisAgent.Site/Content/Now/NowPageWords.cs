@@ -1,6 +1,6 @@
-using System.Globalization;
 using LouisAgent.Composition.Words;
 using LouisAgent.Site.Content.Now.Parts;
+using LouisAgent.Web.Controls.Now.Parts;
 
 namespace LouisAgent.Site.Content.Now;
 
@@ -10,8 +10,9 @@ namespace LouisAgent.Site.Content.Now;
 /// where the records are kept on GitHub.
 /// </summary>
 /// <remarks>
-/// The page's words as data, so the page only configures the framework's parts (ADR 0125), a dictionary factory keyed
-/// by its parts (ADR 0132). The words the page gives the board are in <see cref="NowBoardWords"/>.
+/// The page's words as data, so the page only configures the framework's parts (ADR 0125), each a dictionary factory
+/// keyed by its parts (ADR 0132): the page's own, and the live board's parts for what the page says around it. The
+/// words the page gives the board are in <see cref="NowBoardWords"/>.
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0125-a-site-is-configured-framework-components.md">ADR 0125: a site is configured framework components</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0132-words-come-from-a-dictionary-factory.md">ADR 0132: words come from a dictionary factory</seealso>
@@ -25,12 +26,6 @@ public static class NowPageWords
 
     /// <summary>The TODO on GitHub, what is still open.</summary>
     public const string TodoOnGitHub = $"{Records}/TODO.md";
-
-    /// <summary>How the day it was read is written, "22 Nov 2026", as the board writes a shipped day.</summary>
-    private const string DayFormat = "d MMM yyyy";
-
-    /// <summary>How the time it was read is written, on the 24-hour clock.</summary>
-    private const string TimeFormat = "HH:mm";
 
     /// <summary>The site's name, which ends every page's title.</summary>
     private const string SiteName = "louis-agent";
@@ -49,27 +44,27 @@ public static class NowPageWords
             """
             This is the work going on behind this site, as it happens. You can see what we're busy with, what we finished in the last three weeks and what comes next. It keeps itself up to date, so nobody writes this page by hand.
             """,
-        NowPagePart.ReadAt => "Updated on {0} at {1}.",
-        NowPagePart.Waiting => "Fetching the latest work.",
-        NowPagePart.Unreachable =>
-            """
-            We couldn't fetch the latest work just now, so there's nothing to show here yet. Our records on GitHub list what we finished and what's still to do.
-            """,
         NowPagePart.Records => "Our records on GitHub",
         NowPagePart.WorkLog => "The work log on GitHub",
         NowPagePart.Todo => "The to-do list on GitHub",
         _ => throw new ArgumentOutOfRangeException(nameof(part), part, null)
     });
 
+    /// <summary>
+    /// What the page says around the live board: while it waits, when the work was last read, and when there is none.
+    /// </summary>
+    public static readonly PartWords<LiveNowPart, string> Reading = PartWords<LiveNowPart, string>.Of(part =>
+        part switch
+        {
+            LiveNowPart.Waiting => "Fetching the latest work.",
+            LiveNowPart.ReadAt => "Updated on {0} at {1}.",
+            LiveNowPart.Unreachable =>
+                """
+                We couldn't fetch the latest work just now, so there's nothing to show here yet. Our records on GitHub list what we finished and what's still to do.
+                """,
+            _ => throw new ArgumentOutOfRangeException(nameof(part), part, null)
+        });
+
     /// <summary>The page's title: its name, then the site's, as the site's other pages end.</summary>
     public static string PageTitle => $"{Words[NowPagePart.Name]} · {SiteName}";
-
-    /// <summary>When the work was last read, its day and time in the visitor's own zone.</summary>
-    public static string SayReadAt(DateTimeOffset readAt, TimeZoneInfo zone)
-    {
-        var there = TimeZoneInfo.ConvertTime(readAt, zone);
-        return string.Format(CultureInfo.InvariantCulture, Words[NowPagePart.ReadAt],
-            there.ToString(DayFormat, CultureInfo.InvariantCulture),
-            there.ToString(TimeFormat, CultureInfo.InvariantCulture));
-    }
 }

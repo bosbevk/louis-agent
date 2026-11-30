@@ -1,17 +1,19 @@
+using LouisAgent.Web.Controls.Now;
+using LouisAgent.Web.Controls.Now.Parts;
+using LouisAgent.Web.Controls.Site.Addresses;
 using LouisAgent.Web.Docs;
 using LouisAgent.Web.Docs.Contents;
 using LouisAgent.Web.Framework.Content.Now;
 using LouisAgent.Web.Framework.Content.Now.Parts;
-using LouisAgent.Web.Controls.Site.Addresses;
 using LouisAgent.Web.Framework.Pages.Decide;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace LouisAgent.Web.Framework.Tests.Pages.Decide;
 
 /// <summary>
-/// What we are building, at <c>/now</c>: the page asks its own host for the report and draws it on the now board with
-/// when it was read; when the host can't answer, it says GitHub couldn't be reached and draws no board, so a report
-/// is never made up.
+/// What we are building, at <c>/now</c>: the page's heading, then the framework's live now board in the page's words,
+/// its parts at addresses under the page's own; when the host can't answer, the page's words say GitHub couldn't be
+/// reached and its links lead to the docs there. How the board reads, waits and draws is the board's own test.
 /// </summary>
 public class NowPageTests
 {
@@ -24,16 +26,12 @@ public class NowPageTests
         return ctx;
     }
 
-    /// <summary>
-    /// The page opens with its heading, asks its host for the report, and draws it: the busy tiles, the shipped days,
-    /// and the line that says when it was read.
-    /// </summary>
+    /// <summary>The page opens with its heading, and says when the report was read in its own words.</summary>
     [Test]
-    public void ThePage_DrawsTheReport_ItsHostServes()
+    public void ThePage_DrawsTheReport_InItsWords()
     {
         using var ctx = Context();
-        var host = SampleNow.Serving();
-        ctx.Services.AddSingleton(SampleNow.Browser(host));
+        ctx.Services.AddSingleton(SampleNow.Browser(SampleNow.Serving()));
 
         var cut = ctx.Render<NowPage>();
 
@@ -41,11 +39,8 @@ public class NowPageTests
         Assert.Multiple(() =>
         {
             Assert.That(cut.Find("h1").TextContent.Trim(), Is.EqualTo(NowPageWords.Words[NowPagePart.Title]));
-            Assert.That(cut.FindAll(".now-busy article"), Has.Count.EqualTo(4));
-            Assert.That(cut.FindAll(".now-shipped .timeline-entry"), Has.Count.EqualTo(2));
-            Assert.That(cut.Markup, Does.Contain(NowPageWords.SayReadAt(SampleNow.ReadAt, TimeZoneInfo.Local)));
-            Assert.That(host.Requests.Select(request => request.Url),
-                Is.EqualTo(new[] { "http://localhost/v1/site/now" }));
+            Assert.That(cut.Markup,
+                Does.Contain(LiveNowWords.SayReadAt(NowPageWords.Reading, SampleNow.ReadAt, TimeZoneInfo.Local)));
         });
     }
 
@@ -74,10 +69,11 @@ public class NowPageTests
     }
 
     /// <summary>
-    /// A refusal from the host says GitHub couldn't be reached, links the records there, and draws no board.
+    /// A refusal from the host says GitHub couldn't be reached, in the page's words, and links the work log and the
+    /// TODO where the site's docs live.
     /// </summary>
     [Test]
-    public void ARefusal_SaysGitHubCouldNotBeReached_AndDrawsNoBoard()
+    public void ARefusal_SaysGitHubCouldNotBeReached_AndLinksTheRecords()
     {
         using var ctx = Context();
         ctx.Services.AddSingleton(SampleNow.Browser(SampleNow.Refusing()));
@@ -85,34 +81,30 @@ public class NowPageTests
         var cut = ctx.Render<NowPage>();
 
         cut.WaitForAssertion(() =>
-            Assert.That(cut.Markup, Does.Contain(NowPageWords.Words[NowPagePart.Unreachable])));
-        Assert.Multiple(() =>
+            Assert.That(cut.Markup, Does.Contain(NowPageWords.Reading[LiveNowPart.Unreachable])));
+        Assert.That(cut.FindAll("a.doc-link").Select(link => link.GetAttribute("href")), Is.EqualTo(new[]
         {
-            Assert.That(cut.FindAll(".now-board"), Is.Empty);
-            Assert.That(cut.FindAll("a.doc-link").Select(link => link.GetAttribute("href")),
-                Has.Some.EndsWith("src/docs/work-log.md"));
-        });
+            "https://github.com/bosbevk/louis-agent/blob/main/src/docs/work-log.md",
+            "https://github.com/bosbevk/louis-agent/blob/main/TODO.md"
+        }));
     }
 
     /// <summary>
-    /// Drawn on the server, whose client has no address to ask, the page asks nothing and draws its heading with no
-    /// board and no failure, so a search engine reads the page and its share card its words.
+    /// Drawn on the server, whose client has no address to ask, the page draws its heading and says, in its words,
+    /// that it is reading, so a search engine reads the page and its share card its words.
     /// </summary>
     [Test]
-    public void OnTheServer_ItAsksNothing_AndSaysNoFailure()
+    public void OnTheServer_ItDrawsItsHeading_AndSaysItIsReading()
     {
         using var ctx = Context();
-        var host = SampleNow.Serving();
-        ctx.Services.AddSingleton(new HttpClient(host));
+        ctx.Services.AddSingleton(new HttpClient(SampleNow.Serving()));
 
         var cut = ctx.Render<NowPage>();
 
         Assert.Multiple(() =>
         {
             Assert.That(cut.Find("h1").TextContent.Trim(), Is.EqualTo(NowPageWords.Words[NowPagePart.Title]));
-            Assert.That(cut.FindAll(".now-board"), Is.Empty);
-            Assert.That(cut.Markup, Does.Not.Contain(NowPageWords.Words[NowPagePart.Unreachable]));
-            Assert.That(host.Requests, Is.Empty);
+            Assert.That(cut.Markup, Does.Contain(NowPageWords.Reading[LiveNowPart.Waiting]));
         });
     }
 
