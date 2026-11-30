@@ -28,6 +28,7 @@
         <ProjectReference Include="..\..\..\packs\tools\LouisAgent.Packs.Site\LouisAgent.Packs.Site.csproj" />
         <!-- The web app this program serves. Its files reach this project's output through this reference. -->
         <ProjectReference Include="..\LouisAgent.Site\LouisAgent.Site.csproj" />
+        <ProjectReference Include="..\LouisAgent.Agents.Guide\LouisAgent.Agents.Guide.csproj" />
     </ItemGroup>
 
     <ItemGroup>
