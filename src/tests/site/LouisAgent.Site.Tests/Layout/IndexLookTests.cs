@@ -5,8 +5,8 @@ using Microsoft.Extensions.DependencyInjection;
 namespace LouisAgent.Site.Tests.Layout;
 
 /// <summary>
-/// F151.1: louis-agent.dev's page opens in the look its areas give, the default theme they name (or none) and the
-/// default style, written on its &lt;html&gt; before any script runs.
+/// louis-agent.dev's page opens in the look its areas give, the default theme they name, the default style and the
+/// visitor's clock, written on its &lt;html&gt; before any script runs.
 /// </summary>
 public class IndexLookTests
 {
@@ -17,15 +17,23 @@ public class IndexLookTests
             Is.EqualTo(IndexLook.For(LouisAgentDevAreas.Name)));
 
     /// <summary>
-    /// The site offers the framework's three themes, glass first, so glass is what a first visit gets (F151.6), then
-    /// flat, then After hours, which a visitor picks on the switch (F185.1).
+    /// The site's style follows the visitor's clock, so a first visit opens at night in the evening and at dusk by
+    /// day, until the visitor picks a style.
     /// </summary>
     [Test]
-    public void TheSite_OffersGlassThenFlatThenAfterHours()
+    public void TheSitesStyle_FollowsTheVisitorsClock() =>
+        Assert.That(IndexLook.For(LouisAgentDevAreas.Name).ByClock, Is.True);
+
+    /// <summary>
+    /// The site offers the framework's three themes, After hours first, so After hours is what a first visit gets,
+    /// then glass, then flat, which a visitor picks on the switch.
+    /// </summary>
+    [Test]
+    public void TheSite_OffersAfterHoursThenGlassThenFlat()
     {
         var areas = new ServiceCollection().AddSiteAreas(LouisAgentDevAreas.Name).BuildServiceProvider()
             .GetRequiredService<SiteAreas>();
 
-        Assert.That(areas.Themes.Select(theme => theme.Id), Is.EqualTo(new[] { "glass", "flat", "after-hours" }));
+        Assert.That(areas.Themes.Select(theme => theme.Id), Is.EqualTo(new[] { "after-hours", "glass", "flat" }));
     }
 }

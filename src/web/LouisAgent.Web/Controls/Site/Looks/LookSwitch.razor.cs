@@ -10,12 +10,12 @@ using Microsoft.JSInterop;
 namespace LouisAgent.Web.Controls.Site.Looks;
 
 /// <summary>
-/// The switch a visitor picks the look with (F151.3): the site's themes, by name, when it offers two or more, and the
-/// two styles, Dark and Light, when it offers any. A site that offers none gets nothing, so its header is as it was.
+/// The switch a visitor picks the look with: the site's themes, by name, when it offers two or more, and the two
+/// styles, Dark and Light, when it offers any. A site that offers none gets nothing, so its header is as it was.
 /// The themes come from the site's areas, in the order the site named them, and the words from its
 /// <see cref="ChatText"/>. A press writes the pick on the page and the browser keeps it, through the switch's module;
-/// nothing is sent to the host. Drawn, it shows the look the page is already in, and it follows a pick made in
-/// another tab.
+/// nothing is sent to the host. Drawn, it shows the look the page is already in, the style the visitor's clock gave
+/// it too on a site that names the clock, and it follows a pick made in another tab.
 /// </summary>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0124-a-sites-look-is-a-theme-and-a-style.md">ADR 0124: a site's look is a theme and a style</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0093-a-script-is-a-module-beside-its-component.md">ADR 0093: a script is a module beside its component</seealso>
@@ -58,7 +58,7 @@ public partial class LookSwitch
     /// <summary>
     /// Once drawn, learns the look the first paint already put the page in, and starts following other tabs. A theme
     /// the browser remembers that this site doesn't offer is put back to the site's first, so a site that offers one
-    /// theme always opens in it (Louis: "this must always load flat"). A site with no theme draws no switch and asks
+    /// theme always opens in it. A site with no theme draws no switch and asks
     /// nothing.
     /// </summary>
     protected override async Task OnAfterRenderAsync(bool firstRender)

@@ -4,7 +4,9 @@
 theme, it defaults to glass, light", "2 themes, 2 styles light and dark. each theme in it's own package which then
 gets wired into core.web", "we should just have the user pick", "the user picks and the browser rememebrs"; and the same day, of where the
 themes live: "we should only have one project called themes and add them there not seperately") ·
-**Recorded:** 2026-11-15
+**Recorded:** 2026-11-15 · **Amended:** 2026-11-30, point 6 (Louis, 2026-11-29, of how a first visit to the After
+hours site opens: "By the visitor's clock", night after five in the afternoon and dusk by day; and on 2026-11-30 his
+picks "17:00 until 08:00", "The style, until the visitor picks" and "Amend point 6")
 
 **It binds** the framework's web, the libraries above it, and every site built on it.
 
@@ -42,7 +44,9 @@ look of its own: `tools/_themed.scss` reads a look "by setting values, never by 
    the themes it offers where it names its other areas. The first one named is its default.
 6. **The visitor picks, and the browser remembers.** The theme and the style are chosen with a switch on the
    page and kept in the visitor's own browser. Nothing about the choice is sent to the host. A first visit gets
-   the site's default theme in the light style, whatever the device's own setting is.
+   the site's default theme in the light style, whatever the device's own setting is, unless the site names its
+   style by the visitor's clock: then it is dark from five in the afternoon until eight in the morning and light
+   by day. A visitor's pick always wins, and the clock's answer is never kept.
 
 ## Consequences
 
@@ -54,7 +58,10 @@ own by setting names after the theme's, as it always did, and then has to set ea
 
 Because the choice lives in the browser, a host cannot know it when it renders a page for a search engine, so
 that page is rendered in the site's default. The script that applies what the browser remembers runs before the
-first paint, so a returning visitor does not see the default first.
+first paint, so a returning visitor does not see the default first. The visitor's clock is read by the same
+script, since only the browser knows the visitor's hour: the page's file still says light, so a page that runs no
+script, such as a search engine's, sees the light style, and the hours are the framework's, the same for every site
+that names the clock.
 
 Remembering the choice needs no consent notice by itself: it is the visitor's own setting, it is kept only in
 their browser, and it is about no one.

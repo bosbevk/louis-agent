@@ -4,6 +4,7 @@ using LouisAgent.Web.Components.Admin;
 using LouisAgent.Web.Components.Admin.Overview;
 using LouisAgent.Web.Components.Areas.Focuses;
 using LouisAgent.Web.Components.Areas.Overview;
+using LouisAgent.Web.Components.Areas.Themes;
 using LouisAgent.Web.Components.Chat.Shell;
 using LouisAgent.Web.Components.Frames;
 using LouisAgent.Web.Components.Packs;
@@ -22,14 +23,13 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 namespace LouisAgent.Web.Components.Areas;
 
 /// <summary>
-/// Collects the areas a site names (F127.6): the chat portal, the admin portal and the showroom are the framework's
-/// web's own, and a library above it adds its own area through <see cref="Add"/>. An area named twice counts once.
+/// Collects the areas a site names: the chat portal, the admin portal and the showroom are the framework's web's
+/// own, and a library above it adds its own area through <see cref="Add"/>. An area named twice counts once.
 /// </summary>
 /// <remarks>
 /// Builder (Gang of Four), open from outside as .NET's own setup calls are: the accounts' area is an extension method
-/// in its own library, since the framework's web can't name it (dependencies point one way). Of three (a record of flags each part looks up; each site keeping its wiring by hand, with a test listing it),
-/// the one where a new site is a few lines that can't forget a part. A name twice counts once, as <c>TryAdd</c> does,
-/// so nothing is thrown (Claude's pick, of three, after Louis's "let's replan this").
+/// in its own library, since the framework's web can't name it (dependencies point one way). With it a new site is a
+/// few lines that can't forget a part. A name twice counts once, as <c>TryAdd</c> does, so nothing is thrown.
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0084-every-site-is-built-on-the-frameworks-web.md">ADR 0084: every site is built on the framework's web</seealso>
 /// <seealso href="https://refactoring.guru/design-patterns/builder">Builder (Refactoring.Guru)</seealso>
@@ -43,7 +43,7 @@ public sealed class SiteAreasBuilder
         Add(new SiteArea("chat", services => services.TryAddSingleton(new ChatHandoff(handoff)), []));
 
     /// <summary>
-    /// The admin's frame (F144): the admin pages drawn inside <paramref name="layout"/>, which the admin's areas (the
+    /// The admin's frame: the admin pages drawn inside <paramref name="layout"/>, which the admin's areas (the
     /// overview and the packs) plug into.
     /// </summary>
     public SiteAreasBuilder Admin(Type layout)
@@ -55,8 +55,8 @@ public sealed class SiteAreasBuilder
     }
 
     /// <summary>
-    /// The packs' screens and uploads (an area since F144), with their page, their menu in the sidebar and their card
-    /// on the home; each pack's own view is set by <paramref name="views"/>.
+    /// The packs' screens and uploads, with their page, their menu in the sidebar and their card on the home; each
+    /// pack's own view is set by <paramref name="views"/>.
     /// </summary>
     public SiteAreasBuilder Packs(Action<PackViews>? views = null)
     {
@@ -67,8 +67,8 @@ public sealed class SiteAreasBuilder
     }
 
     /// <summary>
-    /// The admin's overview (F127.8, an area since F144): what the site's agents did, with its link in the sidebar
-    /// and its card on the home, and the tools it counts, named by <paramref name="counts"/>.
+    /// The admin's overview: what the site's agents did, with its link in the sidebar and its card on the home, and
+    /// the tools it counts, named by <paramref name="counts"/>.
     /// </summary>
     public SiteAreasBuilder Overview(Action<OverviewCountsBuilder>? counts = null)
     {
@@ -82,7 +82,7 @@ public sealed class SiteAreasBuilder
 
     /// <summary>
     /// The showroom (ADR 0115): the site's demos and the demos' windows; the guide's way in, its door, and the guide
-    /// kept across the site's layouts are every site's (F164.2, F185.2).
+    /// kept across the site's layouts are every site's.
     /// </summary>
     public SiteAreasBuilder Showroom(ShowroomDemos demos) =>
         Add(new SiteArea("showroom", services =>
@@ -93,7 +93,7 @@ public sealed class SiteAreasBuilder
         }, []));
 
     /// <summary>
-    /// What the site's guide offers to be asked (F134.3): the questions its bar shows as chips while it waits.
+    /// What the site's guide offers to be asked: the questions its bar shows as chips while it waits.
     /// </summary>
     public SiteAreasBuilder Suggestions(params string[] questions)
     {
@@ -102,7 +102,7 @@ public sealed class SiteAreasBuilder
     }
 
     /// <summary>
-    /// How the site's guide's bar opens (FX172): on a press of its orb, or while the pointer is over it.
+    /// How the site's guide's bar opens: on a press of its orb, or while the pointer is over it.
     /// </summary>
     public SiteAreasBuilder BarOpens(BarOpens opens)
     {
@@ -111,7 +111,17 @@ public sealed class SiteAreasBuilder
     }
 
     /// <summary>
-    /// Each part's focus (F127.7): the focus a page takes from its address, which the guide's widget sends with the
+    /// The site's style follows the visitor's clock until they pick one: dark from five in the afternoon until eight
+    /// in the morning, light by day. Its page says the same on its <c>&lt;html&gt;</c>.
+    /// </summary>
+    public SiteAreasBuilder StyleByClock()
+    {
+        var byClock = new StyleByClock();
+        return Add(new SiteArea("style-by-clock", services => services.TryAddSingleton(byClock), []));
+    }
+
+    /// <summary>
+    /// Each part's focus: the focus a page takes from its address, which the guide's widget sends with the
     /// page, so the site's agent reads that part's rules.
     /// </summary>
     public SiteAreasBuilder Focuses(Action<SiteFocusesBuilder> focuses)
@@ -134,7 +144,7 @@ public sealed class SiteAreasBuilder
     /// </summary>
     internal void Register(IServiceCollection services)
     {
-        // An area that plugs into the admin needs its frame (F144): refused here, at start-up, with the cure.
+        // An area that plugs into the admin needs its frame: refused here, at start-up, with the cure.
         if (_adminLayout is null && _areas.FirstOrDefault(area => area.InTheAdmin) is { } stray)
         {
             var withoutFrame = new AdminAreaWithoutFrameHoles(stray.Name);
@@ -150,7 +160,7 @@ public sealed class SiteAreasBuilder
             services.TryAddSingleton(new SiteFrames(admin, accountLayout ?? admin));
         var areas = new SiteAreas(_areas);
         services.TryAddSingleton(areas);
-        // The host draws the areas' pages for a search engine too, told through the API's contract (F164.1).
+        // The host draws the areas' pages for a search engine too, told through the API's contract.
         var pages = new SitePageAssemblies(areas.PageAssemblies);
         services.TryAddSingleton(pages);
     }

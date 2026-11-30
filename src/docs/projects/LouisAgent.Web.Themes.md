@@ -10,14 +10,16 @@
 ## Purpose
 
 A site on the framework can wear a theme, a look a visitor picks. This project holds the themes: glass, flat and
-After hours, each in a folder of its own. After hours has both its sheets, night and dusk, and louis-agent.dev offers it, third after glass and flat.
-A theme is only values, so nothing here holds a component or a rule for one. Each
+After hours, each in a folder of its own. After hours has both its sheets, night and dusk, and louis-agent.dev
+offers it first, before glass and flat. A theme is only values, so nothing here holds a component or a rule for one. Each
 theme tells a site it is there, and holds the values it sets.
 
 A site offers a theme by naming it among its areas, `.Glass()`, `.Flat()` or `.AfterHours()`, the way it names its admin or its
-showroom. The first theme a site names is its default. louis-agent.dev names all three, glass first, so a first visit
-is glass and the switch lists Glass, Flat and After hours in that order. The framework's own site and the starter
-name only glass and flat, and a site that wants After hours adds the one word.
+showroom. The first theme a site names is its default. louis-agent.dev names all three, After hours first, so a first
+visit is After hours and the switch lists After hours, Glass and Flat in that order. Its style follows the visitor's
+clock too, so that first visit opens at night in the evening and at dusk by day; that is the framework's web's,
+not a theme's, and works with any theme ([LouisAgent.Web](LouisAgent.Web.md)). The framework's own site and the
+starter name only glass and flat, and a site that wants After hours adds the one word.
 
 The rest of this doc says how a site names a theme, what a theme is, and then the values each theme sets, from the
 page behind to the mark. It goes on to the drawings a theme hands over as values, and how the tests hold every theme

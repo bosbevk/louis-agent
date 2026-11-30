@@ -1953,6 +1953,52 @@ content files the work touched were converted whole.
 Concept: *18 Testing and shipping* in the [goal](../GOAL.md): a claim on a page is only as true as the test that ties
 it to the code, and a doc's names go stale fastest where nothing checks them.
 
+## The look by the clock, and a script run in a test (F185.4, 2026-11-30)
+
+louis-agent.dev now opens on After hours, and a first visit follows the visitor's own clock: at 20:00 the street is
+at night, at 10:00 it is at dusk. The rule is small. If the page's `<html>` says `data-style-by="clock"` and the
+visitor has never picked a style, the page goes dark from five in the afternoon until eight in the morning and stays
+light the rest of the day. A pick on the switch always wins, and the clock never writes anything down, so its answer
+can't turn into a pick nobody made.
+
+The interesting part was where the rule could live at all. The visitor's hour is only known in their browser. The
+host never sees it, and a static `index.html` can't hold it. And it has to be read before anything is drawn, or the
+page would flash dusk and then turn to night. There is exactly one place that runs that early: `first-paint.js`, the
+framework's little script every site lists in its head. So the rule went there, the hours fixed in the framework,
+and a site turns it on with one call where it names its parts, `StyleByClock()`. That call is a feature toggle in
+Fowler's sense, kept as configuration in the site's composition root. `IndexLook`, the helper each site's tests use,
+now also checks that the page's file and the areas agree on the clock, as it already did for the theme.
+
+The lesson is about testing. Until now the repo only ever read its scripts as text: a test could say that
+`first-paint.js` contains the words `localStorage.getItem("site.style")`, but not what a visitor at 20:00 would see.
+The done-when asked for exactly that, with the clock held still. So the web's tests took one package, Jint, a
+JavaScript engine written in .NET, and now run the script as it ships. The test builds a fake page with only what the
+script touches: an `<html>` whose attributes are a dictionary, a storage that notes every word written, and a clock.
+That is a test double, a stand-in for the world, while the code under test stays real. The clock is held through
+Jint's own seam for time (`ITimeSystem`), on a clock that reads UTC, so 20:00 in the test is 20:00 to the script on
+any machine, whatever its own time zone.
+
+Running the script before writing the rule paid off at once. The first step only proved the engine runs today's
+script unchanged, with its empty `catch`, its `??` and its `includes`. That was the one thing the plan could not
+confirm from the docs, and the plan said it would stop there if it didn't hold. It held. Then the clock's tests came
+first and failed for the right reason: the five night cases asked for dark and got light, while the day cases and the
+picks already passed, as they should before the rule exists. The edges each got their own case, 17:00 and 16:59,
+08:00 and 07:59, plus midnight, because an off-by-one in `>=` against `>` is exactly the bug a rule about hours
+grows.
+
+There is one honest gap. Jint is not a browser, so the test proves what the script decides, not that the browser
+paints it in time. That part was looked at instead, in Playwright with the browser's own clock fixed: at 20:00 the
+first paint had already written `after-hours dark` by the time the document loaded, at 10:00 `after-hours light`,
+and at 20:00 with a stored light pick, light. Nothing was written to storage in any of them, and the switch showed
+what the page had on.
+
+The cost was one test package, BSD-2-Clause, in one test project, and a sentence in ADR 0124: a first visit is still
+light, unless the site names its style by the clock. The page's file still says light, so a search engine or a link
+preview, which runs no script, keeps seeing dusk.
+
+Concept: *18 Testing and shipping* in the [goal](../GOAL.md): run the code you ship, not a reading of it, with its
+world faked and its clock held still; and test a rule about time at its edges, each edge its own case.
+
 ## The architecture tests read the code (CL77, 2026-11-30)
 
 Architecture tests are fitness functions, a term from Ford, Parsons and Kua's *Building Evolutionary Architectures*:
