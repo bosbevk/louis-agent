@@ -18,7 +18,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace LouisAgent.Web.Tests.Components.Areas;
 
 /// <summary>
-/// F127.6: a site names the areas it uses in one call, and each area registers what it needs: its services, its
+/// A site names the areas it uses in one call, and each area registers what it needs: its services, its
 /// frame and its pages. The chat plumbing is every site's, since a guide in a corner runs on it with no chat portal.
 /// </summary>
 public class SiteAreasTests
@@ -52,7 +52,7 @@ public class SiteAreasTests
 
     /// <summary>
     /// With no area named, the chat plumbing is there, as the guide in a corner needs it, the door a button asks the
-    /// chat through with it (F164.2), and a site's own words stay.
+    /// chat through with it, and a site's own words stay.
     /// </summary>
     [Test]
     public void WithNoArea_TheChatPlumbingIsThere_AndASitesOwnWordsStay()
@@ -75,8 +75,8 @@ public class SiteAreasTests
     }
 
     /// <summary>
-    /// Every site keeps its guide, the showroom named or not (F185.2, Louis's pick "B"), and keeps one per visitor: two
-    /// visitors' scopes, as the API host's prerender opens, never share a talk.
+    /// Every site keeps its guide, the showroom named or not, and keeps one per visitor: two visitors' scopes, as the
+    /// API host's prerender opens, never share a talk.
     /// </summary>
     [Test]
     public void WithNoArea_TheGuideIsKept_OnePerVisitor()
@@ -148,8 +148,8 @@ public class SiteAreasTests
     }
 
     /// <summary>
-    /// A site names what its guide offers to be asked (F134.3) through the builder, as it names its other parts, and
-    /// the guide's bar reads it.
+    /// A site names what its guide offers to be asked through the builder, as it names its other parts, and the
+    /// guide's bar reads it.
     /// </summary>
     [Test]
     public void TheGuidesSuggestions_AreNamedThroughTheBuilder()
@@ -161,8 +161,8 @@ public class SiteAreasTests
     }
 
     /// <summary>
-    /// FX172: a site picks how its guide's bar opens, on a press or under the pointer, through the builder (Louis:
-    /// "site picks it"), and the bar reads it.
+    /// A site picks how its guide's bar opens, on a press or under the pointer, through the builder, and the bar
+    /// reads it.
     /// </summary>
     [Test]
     public void HowTheBarOpens_IsNamedThroughTheBuilder()
@@ -172,11 +172,32 @@ public class SiteAreasTests
         Assert.That(One<BarOpening>(services).Opens, Is.EqualTo(BarOpens.Hover));
     }
 
-    /// <summary>An area that carries a theme, as a theme's package adds one (F151.1).</summary>
+    /// <summary>
+    /// A site names its style by the visitor's clock through the builder, and that is registered once, however often
+    /// it is named.
+    /// </summary>
+    [Test]
+    public void AStyleByTheClock_IsNamedThroughTheBuilder_Once()
+    {
+        var services = Named(areas => areas.StyleByClock().StyleByClock());
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(services.Count(d => d.ServiceType == typeof(StyleByClock)), Is.EqualTo(1));
+            Assert.That(One<StyleByClock>(services), Is.Not.Null);
+        });
+    }
+
+    /// <summary>A site that doesn't name it has no style by the clock.</summary>
+    [Test]
+    public void WithoutTheCall_ThereIsNoStyleByTheClock() =>
+        Assert.That(Has<StyleByClock>(Named(areas => areas.Chat())), Is.False);
+
+    /// <summary>An area that carries a theme, as a theme's package adds one.</summary>
     private static SiteArea ThemeArea(string name, SiteTheme theme) => new(name, _ => { }, [], Theme: theme);
 
     /// <summary>
-    /// F151.1: the areas give back the themes in the order the site named them, leaving out the areas that carry
+    /// The areas give back the themes in the order the site named them, leaving out the areas that carry
     /// none, and the first one named is the site's default.
     /// </summary>
     [Test]
@@ -198,7 +219,7 @@ public class SiteAreasTests
         });
     }
 
-    /// <summary>F151.1: a site that names no theme has none, and no default.</summary>
+    /// <summary>A site that names no theme has none, and no default.</summary>
     [Test]
     public void WithNoThemeNamed_ThereAreNoThemes_AndNoDefault()
     {
@@ -211,7 +232,7 @@ public class SiteAreasTests
         });
     }
 
-    /// <summary>F151.1: a theme's area named twice still counts once, so its theme is listed once.</summary>
+    /// <summary>A theme's area named twice still counts once, so its theme is listed once.</summary>
     [Test]
     public void AThemesAreaNamedTwice_ListsItsThemeOnce()
     {
@@ -224,7 +245,7 @@ public class SiteAreasTests
     }
 
     /// <summary>
-    /// F164.1: the areas' pages are told to the host through the API's contract, so the host draws a package's pages
+    /// The areas' pages are told to the host through the API's contract, so the host draws a package's pages
     /// for a search engine without knowing the web: turning a package on is enough.
     /// </summary>
     [Test]
