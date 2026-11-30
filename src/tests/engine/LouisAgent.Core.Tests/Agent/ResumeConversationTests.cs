@@ -14,7 +14,8 @@ public class ResumeConversationTests
 {
     /// <summary>An engine on the sample skills, offering its own tools.</summary>
     private static AgentEngine Engine() =>
-        new(new MarkdownSkillProvider(TestPaths.SampleSkills), new FakeChatClient(), TestPaths.Agent());
+        AgentEngine.CreateBuilder(new MarkdownSkillProvider(TestPaths.SampleSkills), new FakeChatClient(),
+            TestPaths.Agent()).Build();
 
     /// <summary>
     /// A saved turn: the question, the model's thinking, its words and a call, the result, the answer.
@@ -78,8 +79,8 @@ public class ResumeConversationTests
     public async Task ARequestOfAChatResumedOnMovedTools_IsPreparedByTheStrategy(bool moved)
     {
         var client = new FakeChatClient(_ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "Wednesday.")));
-        var engine = new AgentEngine(new MarkdownSkillProvider(TestPaths.SampleSkills), client, TestPaths.Agent(),
-            staleThinking: new Marking());
+        var engine = AgentEngine.CreateBuilder(new MarkdownSkillProvider(TestPaths.SampleSkills), client,
+            TestPaths.Agent()).WithStaleThinking(new Marking()).Build();
         var saved = moved ? new ToolsFingerprint("older tools") : ToolsFingerprint.Of(engine.Tools);
         var conversation = engine.ResumeConversation("You tell the time.", saved, SavedTurn());
 

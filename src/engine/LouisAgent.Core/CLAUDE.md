@@ -86,7 +86,7 @@ This table is for looking a folder up.
 
 | Folder (core) | Concern |
 |---|---|
-| `Agent/` | The engine (`AgentEngine`, the facade that wires one agent, and its builder) and the conversation at the top; one folder per thing it does, one layer: `Tools/` (what a tool is to the engine: the registry, how a method is described to the model, a tool frozen as a chat first sent it, and a tool list's fingerprint), `Turns/` (one turn: `TurnRunner`, the `ChatPipeline` middleware order, a call's text for displays; in `Guards/` the tool-call guards and the oversized-result summary that calls the model), `Commands/` (what the user types that the model never sees: `/skills`, `/approve`, `/reject`, `/usage`), `EngineTools/` (what the engine registers itself: the skill tools, the agent-built tools with their `Scripts/`, and the `Clock/`), `Toolsets/` (a toolset's definition, context and core's catalogue), `EngineTools/ToolSearch/` (`FindTool`, F97.3), `Replay/` (each tool recorded around, so a free replay plays back what the tools answered), `Catalog/` (the contracts an identity or a pack implements, and the catalogue built from them: the seam a later contracts project would be cut from) |
+| `Agent/` | The engine (`AgentEngine`, the facade that wires one agent, its builder and `AgentEngineParts`, the one record of its parts) and the conversation at the top; one folder per thing it does, one layer: `Tools/` (what a tool is to the engine: the registry, how a method is described to the model, a tool frozen as a chat first sent it, and a tool list's fingerprint), `Turns/` (one turn: `TurnRunner`, the `ChatPipeline` middleware order, a call's text for displays; in `Guards/` the tool-call guards and the oversized-result summary that calls the model), `Commands/` (what the user types that the model never sees: `/skills`, `/approve`, `/reject`, `/usage`), `EngineTools/` (what the engine registers itself: `EngineSkills`, the skills' wiring in one place, the skill tools in `Skills/`, and the `Clock/`), `Toolsets/` (a toolset's definition, context and core's catalogue), `EngineTools/ToolSearch/` (`ToolSearchSetup`, the engine's tool search in one place, and `FindTool`), `Replay/` (each tool recorded around, so a free replay plays back what the tools answered), `Catalog/` (the contracts an identity or a pack implements, and the catalogue built from them: the seam a later contracts project would be cut from) |
 | `Llm/` | The model: the client factory at the top (`ILlmClientFactory`, `LlmClientFactory`, the registry of the providers a host gave) and `Providers/` (the `ILlmProvider` seam and `LlmLimits`; each SDK is a library on core, CL57); `Caching/` (how a provider marks a request for its prompt cache: the strategy, the no-op default, the middleware); `UsageMapping/` (a provider's usage into our record: the mapper and the recording middleware); `Thinking/` (what a resumed chat does with saved thinking once its tools moved: the strategy and the default that strips it); `ToolSearch/` (how a provider lets tools wait to be found, F97.3: the strategy and the default that sends every tool); `Failures/` (what a model's failure means, F8: the strategy that names it, the client that asks again before any words, the account limit's exception) |
 | `Delegation/` | Asking another agent by its address or handing work to a lookup agent: `Agents/` (`AskAgent`, `ReadAgentWork`), `Addresses/` (an address resolved), `Sequences/` (an identity's fixed order of agents: its rules and the runner that asks each step, F176), the lookup agents' runner (`LookupAsk`), the sub-sessions (`SubSessions/`: their usage roll-up at the top, `Streams/` what passes between parent and child, `Peers/` a sub-session on another instance) and the usage they roll up. The engine's own (ADR 0031, ADR 0117) |
 | `Web/` | The seam for what the engine needs from the web (CL33): `IWebAccess` (the search provider, the browser if any, the renderer, a fetcher per call), `NoWebAccess` (every part says it isn't set up) and `WebParts` (web access from parts given). The browser, search, rendering, robots and the recorders are `LouisAgent.Core.Web`'s, which a host hands in through `HostServices` |
@@ -171,13 +171,13 @@ Only a demo's own project under `demos/` knows its identities and packs.
 
 ## Building another agent on core
 
-- **Its tools.** Pass `toolsets:` to the `AgentEngine` constructor to give an agent only your tool objects (plus
-  `GetToday`), instead of the toolsets a catalogue names.
+- **One way in.** `AgentEngine.CreateBuilder(skills, model, options)`, a `With…` call per part, then `Build()`; a
+  new part is a property of `AgentEngineParts` and a call on the builder. `.WithToolsets(…)` gives an agent only
+  your tool objects (plus `GetToday`), instead of the toolsets a catalogue names.
 - **Its prompt.** Build its system prompt from your own skill files, with `CompositeSkillProvider` and
   `MarkdownSkillProvider`.
-- **Its usage.** To record it, pass `usageSink: UsageLedger.Open(options)` and
-  `usageMapper: clientFactory.CreateUsageMapper(llm)`, and open a `UsageScope` per turn, with a `UsageTags` run id
-  if it has one.
+- **Its usage.** To record it, call `.WithUsage(UsageLedger.Open(options), clientFactory.CreateUsageMapper(llm))`,
+  and open a `UsageScope` per turn, with a `UsageTags` run id if it has one.
 
 `LouisAgent.Orchestrator` does exactly this, and its `Program.cs` is the example.
 

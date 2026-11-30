@@ -9,17 +9,20 @@ using Microsoft.Extensions.Time.Testing;
 namespace LouisAgent.Api.Tests.Sessions;
 
 /// <summary>
-/// What a session knows of its running turn, for the line the API logs when it refuses a message as still answering
-/// (FX252): when the turn began and whether it was already cancelled, so the next time a chat is stuck the log says
-/// whether its turn was still working or only finishing a tool after the page let go.
+/// What a session knows of its running turn, for the line the API logs when it refuses a message as still answering:
+/// when the turn began and whether it was already cancelled, so the next time a chat is stuck the log says whether its
+/// turn was still working or only finishing a tool after the page let go.
 /// </summary>
 [NonParallelizable]
 public class SessionTurnStateTests
 {
     /// <summary>A session on an engine that never needs its model here.</summary>
-    private static AgentSession Session(TimeProvider clock) =>
-        new("sess_busy", new AgentEngine(new CompositeSkillProvider(), new FakeChatClient(), TestPaths.Agent(),
-            toolsets: []), [], 0, UsageTags.None, clock: clock);
+    private static AgentSession Session(TimeProvider clock)
+    {
+        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(), TestPaths.Agent())
+            .WithToolsets([]).Build();
+        return new AgentSession("sess_busy", engine, [], 0, UsageTags.None, clock: clock);
+    }
 
     /// <summary>A turn records when it began, and whether it was cancelled; ending it forgets both.</summary>
     [Test]

@@ -105,10 +105,12 @@ foot, with a white moon and a soft white glow in the same place. Both are SVGs w
 and each says in a comment how it is drawn, the stars' pattern too, so it can be drawn again.
 
 Words stand on the sky wherever the page shows through, and the sky does not scroll with them, so a word may stand
-on any part of it. `AfterHoursInksTests` reads each sky's colours from its file and holds every word the page writes, and the
-purple of a topic line, to 4.5 to 1 on all of them, from the top to the foot. At night they pass on the deepest
-violet at the foot. At dusk the foot is a real lilac, so the dusk sheet's purple is the brand's deep violet,
-`#3a22c4`, and its error words a deep red, `#9a2f29`, and the faint words are the closest to the line there, at
+on any part of it. `AfterHoursInksTests` reads each sky's colours from its file and holds every word the page writes, and a
+word in each of the five accents, such as the line over a demo's title, to 4.5 to 1 on all of them, from the top
+to the foot. At night they pass on the deepest violet at the foot. At dusk the foot is a real lilac, so the dusk
+sheet's accents are deeper than the ones glass and flat use in the light: its red is `#a12a22`, its amber
+`#6b4c00`, its blue `#1c4fa8`, its green `#146439` and its purple the brand's deep violet, `#3a22c4`. Its error
+words are a deep red, `#9a2f29`, and the faint words are the closest to the line there, at
 4.82. The moon and its glow are lighter than the page, so words read on them better still. The moon is the one
 bright thing in the sky. It stands high on the right, at 1700 across a picture 1920 wide, drawn in from the picture's
 edge. The layer that holds the picture fills the screen and holds still while the page scrolls. On a site that lets

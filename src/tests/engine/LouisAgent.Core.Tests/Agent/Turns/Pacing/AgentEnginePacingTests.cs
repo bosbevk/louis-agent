@@ -8,7 +8,7 @@ using Microsoft.Extensions.Time.Testing;
 namespace LouisAgent.Core.Tests.Agent.Turns.Pacing;
 
 /// <summary>
-/// F155: the engine paces a turn's text when its host turns <c>STREAM_PACE</c> on, and leaves the stream as it was when
+/// The engine paces a turn's text when its host turns <c>STREAM_PACE</c> on, and leaves the stream as it was when
 /// it is off, the default; the history holds the whole answer either way, since the pacing is outside the turn.
 /// </summary>
 public class AgentEnginePacingTests
@@ -24,7 +24,8 @@ public class AgentEnginePacingTests
         var options = TestPaths.Agent();
         options.StreamPace = paced;
         var model = new FakeChatClient(_ => new ChatResponse(new ChatMessage(ChatRole.Assistant, Answer)));
-        return new AgentEngine(new MarkdownSkillProvider(TestPaths.SampleSkills), model, options, clock: clock);
+        return AgentEngine.CreateBuilder(new MarkdownSkillProvider(TestPaths.SampleSkills), model, options)
+            .WithClock(clock).Build();
     }
 
     /// <summary>

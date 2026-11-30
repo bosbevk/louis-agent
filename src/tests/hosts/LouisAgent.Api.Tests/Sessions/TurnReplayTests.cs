@@ -9,23 +9,29 @@ using Microsoft.Extensions.AI;
 
 namespace LouisAgent.Api.Tests.Sessions;
 
-// F18 step 4a.2: a session's replay is the one in force while its turn runs, as its place is (the browser reads SessionReplay.Current
-// on every call). A tool that reports it shows what the turn saw. Written first: TurnStream didn't set it on the red run.
+/// <summary>
+/// A session's replay is the one in force while its turn runs, as its place is, since the browser reads
+/// SessionReplay.Current on every call. A tool that reports it shows what the turn saw.
+/// </summary>
 public class TurnReplayTests
 {
+    /// <summary>A tool that says which recorded trial the turn is in.</summary>
     private sealed class WhichTrialTools
     {
+        /// <summary>The replay in force, or none.</summary>
         [System.ComponentModel.Description("Says which recorded trial this turn reads or writes")]
         public string WhichTrial() => SessionReplay.Current is { } replay ? $"{replay.Web}:{replay.Of}" : "none";
     }
 
+    /// <summary>One turn of a session with this replay, which asks the tool, streamed and given back.</summary>
     private static async Task<string> RunTurnAsync(SessionReplay? replay)
     {
-        var engine = new AgentEngine(new CompositeSkillProvider(), new FakeChatClient(
-                _ => new ChatResponse(new ChatMessage(ChatRole.Assistant,
-                    [new FunctionCallContent("call_1", "WhichTrial", new Dictionary<string, object?>())])),
-                _ => new ChatResponse(new ChatMessage(ChatRole.Assistant, [new TextContent("done")]))),
-            TestPaths.Agent(), toolsets: [new WhichTrialTools()], usageSink: new ListUsageSink());
+        var model = new FakeChatClient(
+            _ => new ChatResponse(new ChatMessage(ChatRole.Assistant,
+                [new FunctionCallContent("call_1", "WhichTrial", new Dictionary<string, object?>())])),
+            _ => new ChatResponse(new ChatMessage(ChatRole.Assistant, [new TextContent("done")])));
+        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent())
+            .WithToolsets([new WhichTrialTools()]).WithUsage(new ListUsageSink()).Build();
         var session = new AgentSession("sess_replay", engine, [TestToolset.Web.Wire()], 0, UsageTags.None,
             replay: replay);
         Assert.That(session.TryStartTurn(CancellationToken.None, out var turn), Is.True);
@@ -37,6 +43,7 @@ public class TurnReplayTests
         return string.Join("\n", written);
     }
 
+    /// <summary>A session's replay is the one its turn's tool sees.</summary>
     [Test]
     public async Task ASessionsReplay_IsInForceWhileItsTurnRuns()
     {
@@ -45,6 +52,7 @@ public class TurnReplayTests
         Assert.That(stream, Does.Contain("Record:run_1:puls-cook:1/bobotie"));
     }
 
+    /// <summary>A session with no replay runs its turn with none.</summary>
     [Test]
     public async Task ASessionWithNoReplay_RunsItsTurnWithNone()
     {

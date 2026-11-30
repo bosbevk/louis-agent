@@ -61,7 +61,9 @@ site needed nothing new in Azure but the app.
 `deploy.ps1 release -App <app>` does three things, in this order. It makes the folders the app's entry names on the
 share, so a first release finds them. It builds the image with Docker where it runs, tagged with the date and time,
 and pushes it to the registry: on the release's runner that build costs nothing, where a build in the registry is
-paid by the minute. So a release from your PC needs Docker running. And it fills in the app's yaml and creates or updates the app as the next
+paid by the minute. So a release from your PC needs Docker running. While an image builds it installs one package,
+curl, for its own health check, and it takes that from Azure's mirror of Ubuntu's packages,
+`azure.archive.ubuntu.com`, so a release builds while Ubuntu's own servers are down. And it fills in the app's yaml and creates or updates the app as the next
 revision, `vNNN`, one more than the highest it has ever had (FX123).
 
 ![A release: the folders its entry names, the image built in the registry, then the yaml filled in and the app updated as its next revision, until /health answers](diagrams/deploy-the-sites-flow.svg)

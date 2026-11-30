@@ -1,4 +1,4 @@
-<svg viewBox="-24 -24 1712 1003" width="1712" height="1003" role="img" aria-label="AgentEngine: what it is made of" xmlns="http://www.w3.org/2000/svg">
+<svg viewBox="-24 -24 1806 1003" width="1806" height="1003" role="img" aria-label="AgentEngine: what it is made of" xmlns="http://www.w3.org/2000/svg">
   <title>AgentEngine: what it is made of</title>
   <style>svg {
   --ground: #ffffff; --line: #d9dce0; --text: #15171a; --quiet: #5f656d; --chip: #eceef1; --accent: #3b6fc4; --blue-fill: #e3ecfa; --blue-line: #3b78e7; --blue-ink: #1d4ea6; --green-fill: #e2f3e7; --green-line: #2fa354; --green-ink: #17703a; --violet-fill: #e2dfff; --violet-line: #6b4dff; --violet-ink: #3a22c4; --teal-fill: #def2ef; --teal-line: #22a596; --teal-ink: #116f64; --red-fill: #f9e1e6; --red-line: #e2456c; --red-ink: #a51d42; --amber-fill: #fbeedd; --amber-line: #ef9a2d; --amber-ink: #a35d0c;
@@ -157,113 +157,95 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <stop class="mrq-edge-2" offset="1" />
     </linearGradient>
   </defs>
-  <rect class="ground" x="-24" y="-24" width="1712" height="1003" rx="14" />
+  <rect class="ground" x="-24" y="-24" width="1806" height="1003" rx="14" />
   <g class="drawing" transform="translate(0 0)">
-    <path class="mrq-light" d="M-24 74a856 190 0 1 0 1712 0a856 190 0 1 0 -1712 0Z" />
+    <path class="mrq-light" d="M-24 74a903 190 0 1 0 1806 0a903 190 0 1 0 -1806 0Z" />
     <text class="mrq-title" x="16" y="14" text-anchor="start">AgentEngine: what it is made of</text>
-    <text class="pic-group" x="1648" y="14" text-anchor="end">Composite structure diagram</text>
-    <rect class="mrq-rule" x="0" y="26" width="1664" height="1" rx="0" />
+    <text class="pic-group" x="1742" y="14" text-anchor="end">Composite structure diagram</text>
+    <rect class="mrq-rule" x="0" y="26" width="1758" height="1" rx="0" />
     <g class="cps" transform="translate(0 44)">
-      <rect class="pic-panel" x="265.1" y="0" width="1194.7" height="770" rx="14" />
+      <rect class="pic-panel" x="265.1" y="0" width="1174.7" height="752" rx="14" />
       <text class="pic-name" x="287.1" y="23" text-anchor="start">AgentEngine</text>
       <rect class="pic-tint tone-green" x="394.1" y="10" width="46.5" height="18" rx="9" />
       <text class="cmp-chip-text pic-ink tone-green" x="402.1" y="22.5" text-anchor="start">class</text>
-      <text class="pic-note" x="1443.8" y="23" text-anchor="end">LouisAgent.Core, Agent</text>
-      <path class="cps-wire" d="M599.3 290L705.4 290Q729.4 290 729.4 266L729.4 99Q729.4 78 750.4 78L771.4 78" />
-      <path class="cps-wire" d="M599.3 290L705.4 290Q729.4 290 729.4 266L729.4 196Q729.4 175 750.4 175L771.4 175L1065.4 175L1125.5 175" />
-      <path class="cps-wire" d="M1065.4 78L1080.4 78Q1095.5 78 1095.5 93L1095.5 142Q1095.5 157 1110.5 157L1125.5 157" />
-      <path class="cps-wire" d="M1065.4 290L1080.4 290Q1095.5 290 1095.5 275L1095.5 226Q1095.5 211 1110.5 211L1125.5 211" />
-      <path class="cps-wire" d="M599.3 502L687.4 502Q711.4 502 711.4 478L711.4 323Q711.4 299 735.4 299L771.4 299" />
-      <path class="cps-wire" d="M599.3 502L687.4 502Q711.4 502 711.4 526L711.4 681Q711.4 705 735.4 705L771.4 705" />
-      <path class="pic-line pic-edge tone-green" d="M301.4 290L313.6 290L373.7 290" marker-end="url(#arrow-green)" />
-      <path class="pic-march" d="M301.4 290L313.6 290L373.7 290" />
-      <path class="pic-line pic-edge tone-green" d="M295.3 502L313.6 502L373.7 502" marker-end="url(#arrow-green)" />
-      <path class="pic-march" d="M295.3 502L313.6 502L373.7 502" />
-      <path class="pic-line pic-edge tone-green" d="M307.5 184L313.6 184L373.7 184L599.3 184L723.4 184Q747.4 184 747.4 208L747.4 269Q747.4 281 759.4 281L771.4 281" marker-end="url(#arrow-green)" />
-      <path class="pic-march" d="M307.5 184L313.6 184L373.7 184L599.3 184L723.4 184Q747.4 184 747.4 208L747.4 269Q747.4 281 759.4 281L771.4 281" />
-      <path class="pic-line pic-edge tone-green" d="M298.4 608L313.6 608L328.6 608Q343.7 608 343.7 623L343.7 708Q343.7 723 358.7 723L373.7 723L599.3 723L771.4 723" marker-end="url(#arrow-green)" />
-      <path class="pic-march" d="M298.4 608L313.6 608L328.6 608Q343.7 608 343.7 623L343.7 708Q343.7 723 358.7 723L373.7 723L599.3 723L771.4 723" />
-      <path class="pic-line pic-edge tone-green" d="M313.6 396L313.6 396L328.6 396Q343.7 396 343.7 381L343.7 208Q343.7 193 358.7 193L373.7 193L599.3 193L771.4 193L1065.4 193L1125.5 193" marker-end="url(#arrow-green)" />
-      <path class="pic-march" d="M313.6 396L313.6 396L328.6 396Q343.7 396 343.7 381L343.7 208Q343.7 193 358.7 193L373.7 193L599.3 193L771.4 193L1065.4 193L1125.5 193" />
-      <path class="pic-line pic-edge tone-teal" d="M599.3 290L705.4 290Q729.4 290 729.4 314L729.4 481Q729.4 502 750.4 502L771.4 502L1065.4 502L1125.5 502L1351.1 502L1411.2 502L1429.5 502" marker-end="url(#arrow-teal)" />
-      <path class="pic-march" d="M599.3 290L705.4 290Q729.4 290 729.4 314L729.4 481Q729.4 502 750.4 502L771.4 502L1065.4 502L1125.5 502L1351.1 502L1411.2 502L1429.5 502" />
-      <path class="pic-line pic-edge tone-teal" d="M599.3 290L705.4 290Q729.4 290 729.4 314L729.4 587Q729.4 608 750.4 608L771.4 608L1065.4 608L1125.5 608L1351.1 608L1411.2 608L1429.5 608" marker-end="url(#arrow-teal)" />
-      <path class="pic-march" d="M599.3 290L705.4 290Q729.4 290 729.4 314L729.4 587Q729.4 608 750.4 608L771.4 608L1065.4 608L1125.5 608L1351.1 608L1411.2 608L1429.5 608" />
-      <path class="pic-line pic-edge tone-teal" d="M1065.4 714L1125.5 714L1351.1 714L1411.2 714L1411.2 714" marker-end="url(#arrow-teal)" />
-      <path class="pic-march" d="M1065.4 714L1125.5 714L1351.1 714L1411.2 714L1411.2 714" />
-      <rect class="pic-pill pic-edge" x="618.3" y="281" width="92" height="18" rx="9" />
-      <text class="pic-pill-word pic-ink" x="664.3" y="293" text-anchor="middle">the pipeline</text>
-      <rect class="pic-panel" x="373.7" y="258" width="225.6" height="64" rx="10" />
-      <text class="pic-name" x="389.7" y="286" text-anchor="start">TurnRunner</text>
-      <rect class="pic-tint tone-green" x="530.7" y="273" width="52.6" height="18" rx="9" />
-      <text class="cmp-chip-text pic-ink tone-green" x="538.7" y="285.5" text-anchor="start">_turns</text>
-      <text class="pic-note" x="389.7" y="302" text-anchor="start">one turn on the pipeline</text>
-      <rect class="pic-panel" x="373.7" y="464" width="225.6" height="76" rx="10" />
-      <text class="pic-name" x="389.7" y="492" text-anchor="start">UserCommands</text>
-      <rect class="pic-tint tone-green" x="512.4" y="479" width="70.9" height="18" rx="9" />
-      <text class="cmp-chip-text pic-ink tone-green" x="520.4" y="491.5" text-anchor="start">_commands</text>
-      <text class="pic-note" x="389.7" y="508" text-anchor="start">what the user types that</text>
-      <text class="pic-note" x="389.7" y="520" text-anchor="start">the model never sees</text>
-      <rect class="pic-panel" x="771.4" y="34" width="294" height="88" rx="10" />
-      <text class="pic-name" x="787.4" y="62" text-anchor="start">ToolCallGuards</text>
-      <rect class="pic-tint tone-green" x="990.7" y="49" width="58.7" height="18" rx="9" />
-      <text class="cmp-chip-text pic-ink tone-green" x="998.7" y="61.5" text-anchor="start">_guards</text>
-      <text class="pic-note" x="787.4" y="78" text-anchor="start">stops a cut-off call,</text>
-      <text class="pic-note" x="787.4" y="90" text-anchor="start">sums up an oversized</text>
-      <text class="pic-note" x="787.4" y="102" text-anchor="start">result</text>
-      <rect class="pic-panel" x="771.4" y="252" width="294" height="76" rx="10" />
-      <text class="pic-name" x="787.4" y="280" text-anchor="start">AgentBuiltTools</text>
-      <rect class="pic-tint tone-green" x="935.8" y="267" width="113.6" height="18" rx="9" />
-      <text class="cmp-chip-text pic-ink tone-green" x="943.8" y="279.5" text-anchor="start">_agentBuiltTools</text>
-      <text class="pic-note" x="787.4" y="296" text-anchor="start">the tools the agent wrote</text>
-      <text class="pic-note" x="787.4" y="308" text-anchor="start">itself</text>
-      <rect class="pic-panel" x="771.4" y="670" width="294" height="88" rx="10" />
-      <text class="pic-name" x="787.4" y="698" text-anchor="start">SkillTools</text>
-      <rect class="pic-tint tone-green" x="966.3" y="685" width="83.1" height="18" rx="9" />
-      <text class="cmp-chip-text pic-ink tone-green" x="974.3" y="697.5" text-anchor="start">_skillTools</text>
-      <text class="pic-note" x="787.4" y="714" text-anchor="start">the system prompt,</text>
-      <text class="pic-note" x="787.4" y="726" text-anchor="start">running and writing</text>
-      <text class="pic-note" x="787.4" y="738" text-anchor="start">skills</text>
-      <rect class="pic-panel" x="1125.5" y="142" width="225.6" height="84" rx="10" />
-      <text class="pic-name" x="1141.5" y="170" text-anchor="start">ToolRegistry</text>
-      <rect class="pic-tint tone-green" x="1264.2" y="157" width="70.9" height="18" rx="9" />
-      <text class="cmp-chip-text pic-ink tone-green" x="1272.2" y="169.5" text-anchor="start">_registry</text>
-      <text class="pic-note" x="1141.5" y="186" text-anchor="start">the tools the model is</text>
-      <text class="pic-note" x="1141.5" y="198" text-anchor="start">offered</text>
-      <rect class="cmp-pin pic-edge pic-tint tone-green" x="228.7" y="281" width="72.7" height="18" rx="9" />
-      <path class="pic-fill tone-green" d="M236.7 287L240.7 293L244.7 287Z" />
-      <text class="cmp-pin-text pic-ink tone-green" x="249.7" y="293.5" text-anchor="start">prompts</text>
-      <text class="cps-words pic-ink tone-green" x="218.7" y="294" text-anchor="end">ProcessPromptAsync</text>
-      <rect class="cmp-pin pic-edge pic-tint tone-green" x="234.8" y="493" width="60.5" height="18" rx="9" />
-      <path class="pic-fill tone-green" d="M242.8 499L246.8 505L250.8 499Z" />
-      <text class="cmp-pin-text pic-ink tone-green" x="255.8" y="505.5" text-anchor="start">typed</text>
-      <text class="cps-words pic-ink tone-green" x="224.8" y="506" text-anchor="end">HandleUserCommand</text>
-      <rect class="cmp-pin pic-edge pic-tint tone-green" x="222.6" y="175" width="84.9" height="18" rx="9" />
-      <path class="pic-fill tone-green" d="M230.6 181L234.6 187L238.6 181Z" />
-      <text class="cmp-pin-text pic-ink tone-green" x="243.6" y="187.5" text-anchor="start">own tools</text>
-      <text class="cps-words pic-ink tone-green" x="212.6" y="188" text-anchor="end">CreateTool</text>
-      <rect class="cmp-pin pic-edge pic-tint tone-green" x="231.8" y="599" width="66.6" height="18" rx="9" />
-      <path class="pic-fill tone-green" d="M239.8 605L243.8 611L247.8 605Z" />
-      <text class="cmp-pin-text pic-ink tone-green" x="252.8" y="611.5" text-anchor="start">skills</text>
-      <text class="cps-words pic-ink tone-green" x="221.8" y="612" text-anchor="end">ExecuteSkill</text>
-      <rect class="cmp-pin pic-edge pic-tint tone-green" x="216.5" y="387" width="97.1" height="18" rx="9" />
-      <path class="pic-fill tone-green" d="M224.5 393L228.5 399L232.5 393Z" />
-      <text class="cmp-pin-text pic-ink tone-green" x="237.5" y="399.5" text-anchor="start">found tools</text>
-      <text class="cps-words pic-ink tone-green" x="206.5" y="400" text-anchor="end">RegisterDiscoveredTool</text>
-      <rect class="cmp-pin pic-edge tone-teal up" x="1429.5" y="493" width="60.5" height="18" rx="9" />
-      <path class="pic-fill tone-teal" d="M1437.5 504.5L1441.5 498.5L1445.5 504.5Z" />
-      <text class="cmp-pin-text pic-ink tone-teal" x="1450.5" y="505.5" text-anchor="start">model</text>
-      <text class="cps-words pic-ink tone-teal" x="1500" y="506" text-anchor="start">IChatClient</text>
-      <rect class="cmp-pin pic-edge tone-teal up" x="1429.5" y="599" width="60.5" height="18" rx="9" />
-      <path class="pic-fill tone-teal" d="M1437.5 610.5L1441.5 604.5L1445.5 610.5Z" />
-      <text class="cmp-pin-text pic-ink tone-teal" x="1450.5" y="611.5" text-anchor="start">usage</text>
-      <text class="cps-words pic-ink tone-teal" x="1500" y="612" text-anchor="start">IUsageSink, if given</text>
-      <rect class="cmp-pin pic-edge tone-teal up" x="1411.2" y="705" width="97.1" height="18" rx="9" />
-      <path class="pic-fill tone-teal" d="M1419.2 716.5L1423.2 710.5L1427.2 716.5Z" />
-      <text class="cmp-pin-text pic-ink tone-teal" x="1432.2" y="717.5" text-anchor="start">skill files</text>
-      <text class="cps-words pic-ink tone-teal" x="1518.3" y="718" text-anchor="start">ISkillProvider</text>
+      <text class="pic-note" x="1423.8" y="23" text-anchor="end">LouisAgent.Core, Agent</text>
+      <path class="cps-wire" d="M584.1 184L764.2 184Q788.2 184 788.2 160L788.2 90Q788.2 78 800.2 78L812.2 78" />
+      <path class="cps-wire" d="M584.1 184L812.2 184L1045.4 184L1105.5 184" />
+      <path class="cps-wire" d="M1045.4 78L1060.4 78Q1075.5 78 1075.5 93L1075.5 151Q1075.5 166 1090.5 166L1105.5 166" />
+      <path class="cps-wire" d="M584.1 396L728.2 396Q752.2 396 752.2 372L752.2 226Q752.2 202 776.2 202L812.2 202L1045.4 202L1105.5 202" />
+      <path class="pic-line pic-edge tone-green" d="M301.4 184L313.6 184L373.7 184" marker-end="url(#arrow-green)" />
+      <path class="pic-march" d="M301.4 184L313.6 184L373.7 184" />
+      <path class="pic-line pic-edge tone-green" d="M295.3 290L313.6 290L328.6 290Q343.7 290 343.7 305L343.7 363Q343.7 378 358.7 378L373.7 378" marker-end="url(#arrow-green)" />
+      <path class="pic-march" d="M295.3 290L313.6 290L328.6 290Q343.7 290 343.7 305L343.7 363Q343.7 378 358.7 378L373.7 378" />
+      <path class="pic-line pic-edge tone-green" d="M298.4 396L313.6 396L373.7 396" marker-end="url(#arrow-green)" />
+      <path class="pic-march" d="M298.4 396L313.6 396L373.7 396" />
+      <path class="pic-line pic-edge tone-green" d="M313.6 502L313.6 502L373.7 502L584.1 502L746.2 502Q770.2 502 770.2 478L770.2 241Q770.2 220 791.2 220L812.2 220L1045.4 220L1105.5 220" marker-end="url(#arrow-green)" />
+      <path class="pic-march" d="M313.6 502L313.6 502L373.7 502L584.1 502L746.2 502Q770.2 502 770.2 478L770.2 241Q770.2 220 791.2 220L812.2 220L1045.4 220L1105.5 220" />
+      <path class="pic-line pic-edge tone-teal" d="M584.1 184L764.2 184Q788.2 184 788.2 208L788.2 490Q788.2 502 800.2 502L812.2 502L1045.4 502L1105.5 502L1331.1 502L1391.2 502L1409.5 502" marker-end="url(#arrow-teal)" />
+      <path class="pic-march" d="M584.1 184L764.2 184Q788.2 184 788.2 208L788.2 490Q788.2 502 800.2 502L812.2 502L1045.4 502L1105.5 502L1331.1 502L1391.2 502L1409.5 502" />
+      <path class="pic-line pic-edge tone-teal" d="M584.1 184L764.2 184Q788.2 184 788.2 208L788.2 596Q788.2 608 800.2 608L812.2 608L1045.4 608L1105.5 608L1331.1 608L1391.2 608L1409.5 608" marker-end="url(#arrow-teal)" />
+      <path class="pic-march" d="M584.1 184L764.2 184Q788.2 184 788.2 208L788.2 596Q788.2 608 800.2 608L812.2 608L1045.4 608L1105.5 608L1331.1 608L1391.2 608L1409.5 608" />
+      <path class="pic-line pic-edge tone-teal" d="M584.1 396L728.2 396Q752.2 396 752.2 420L752.2 690Q752.2 714 776.2 714L812.2 714L1045.4 714L1105.5 714L1331.1 714L1391.2 714L1391.2 714" marker-end="url(#arrow-teal)" />
+      <path class="pic-march" d="M584.1 396L728.2 396Q752.2 396 752.2 420L752.2 690Q752.2 714 776.2 714L812.2 714L1045.4 714L1105.5 714L1331.1 714L1391.2 714L1391.2 714" />
+      <rect class="pic-pill pic-edge" x="640.1" y="175" width="92" height="18" rx="9" />
+      <text class="pic-pill-word pic-ink" x="686.1" y="187" text-anchor="middle">the pipeline</text>
+      <rect class="pic-pill pic-edge" x="597.6" y="387" width="141" height="18" rx="9" />
+      <text class="pic-pill-word pic-ink" x="668.1" y="399" text-anchor="middle">registers its tools</text>
+      <rect class="pic-panel" x="373.7" y="152" width="210.4" height="64" rx="10" />
+      <text class="pic-name" x="389.7" y="180" text-anchor="start">TurnRunner</text>
+      <rect class="pic-tint tone-green" x="515.5" y="167" width="52.6" height="18" rx="9" />
+      <text class="cmp-chip-text pic-ink tone-green" x="523.5" y="179.5" text-anchor="start">_turns</text>
+      <text class="pic-note" x="389.7" y="196" text-anchor="start">one turn on the pipeline</text>
+      <rect class="pic-panel" x="812.2" y="34" width="233.2" height="88" rx="10" />
+      <text class="pic-name" x="828.2" y="62" text-anchor="start">ToolCallGuards</text>
+      <rect class="pic-tint tone-green" x="970.7" y="49" width="58.7" height="18" rx="9" />
+      <text class="cmp-chip-text pic-ink tone-green" x="978.7" y="61.5" text-anchor="start">_guards</text>
+      <text class="pic-note" x="828.2" y="78" text-anchor="start">stops a cut-off call,</text>
+      <text class="pic-note" x="828.2" y="90" text-anchor="start">sums up an oversized</text>
+      <text class="pic-note" x="828.2" y="102" text-anchor="start">result</text>
+      <rect class="pic-panel" x="1105.5" y="142" width="225.6" height="84" rx="10" />
+      <text class="pic-name" x="1121.5" y="170" text-anchor="start">ToolRegistry</text>
+      <rect class="pic-tint tone-green" x="1244.2" y="157" width="70.9" height="18" rx="9" />
+      <text class="cmp-chip-text pic-ink tone-green" x="1252.2" y="169.5" text-anchor="start">_registry</text>
+      <text class="pic-note" x="1121.5" y="186" text-anchor="start">the tools the model is</text>
+      <text class="pic-note" x="1121.5" y="198" text-anchor="start">offered</text>
+      <rect class="pic-panel" x="373.7" y="352" width="210.4" height="88" rx="10" />
+      <text class="pic-name" x="389.7" y="380" text-anchor="start">EngineSkills</text>
+      <rect class="pic-tint tone-green" x="509.4" y="367" width="58.7" height="18" rx="9" />
+      <text class="cmp-chip-text pic-ink tone-green" x="517.4" y="379.5" text-anchor="start">_skills</text>
+      <text class="pic-note" x="389.7" y="396" text-anchor="start">the skills folder, its</text>
+      <text class="pic-note" x="389.7" y="408" text-anchor="start">door, drafting, reload</text>
+      <text class="pic-note" x="389.7" y="420" text-anchor="start">and the typed commands</text>
+      <rect class="cmp-pin pic-edge pic-tint tone-green" x="228.7" y="175" width="72.7" height="18" rx="9" />
+      <path class="pic-fill tone-green" d="M236.7 181L240.7 187L244.7 181Z" />
+      <text class="cmp-pin-text pic-ink tone-green" x="249.7" y="187.5" text-anchor="start">prompts</text>
+      <text class="cps-words pic-ink tone-green" x="218.7" y="188" text-anchor="end">StreamPromptAsync</text>
+      <rect class="cmp-pin pic-edge pic-tint tone-green" x="234.8" y="281" width="60.5" height="18" rx="9" />
+      <path class="pic-fill tone-green" d="M242.8 287L246.8 293L250.8 287Z" />
+      <text class="cmp-pin-text pic-ink tone-green" x="255.8" y="293.5" text-anchor="start">typed</text>
+      <text class="cps-words pic-ink tone-green" x="224.8" y="294" text-anchor="end">HandleUserCommand</text>
+      <rect class="cmp-pin pic-edge pic-tint tone-green" x="231.8" y="387" width="66.6" height="18" rx="9" />
+      <path class="pic-fill tone-green" d="M239.8 393L243.8 399L247.8 393Z" />
+      <text class="cmp-pin-text pic-ink tone-green" x="252.8" y="399.5" text-anchor="start">reload</text>
+      <text class="cps-words pic-ink tone-green" x="221.8" y="400" text-anchor="end">ReloadSkills</text>
+      <rect class="cmp-pin pic-edge pic-tint tone-green" x="216.5" y="493" width="97.1" height="18" rx="9" />
+      <path class="pic-fill tone-green" d="M224.5 499L228.5 505L232.5 499Z" />
+      <text class="cmp-pin-text pic-ink tone-green" x="237.5" y="505.5" text-anchor="start">found tools</text>
+      <text class="cps-words pic-ink tone-green" x="206.5" y="506" text-anchor="end">RegisterDiscoveredTool</text>
+      <rect class="cmp-pin pic-edge tone-teal up" x="1409.5" y="493" width="60.5" height="18" rx="9" />
+      <path class="pic-fill tone-teal" d="M1417.5 504.5L1421.5 498.5L1425.5 504.5Z" />
+      <text class="cmp-pin-text pic-ink tone-teal" x="1430.5" y="505.5" text-anchor="start">model</text>
+      <text class="cps-words pic-ink tone-teal" x="1480" y="506" text-anchor="start">IChatClient, behind the tool search</text>
+      <rect class="cmp-pin pic-edge tone-teal up" x="1409.5" y="599" width="60.5" height="18" rx="9" />
+      <path class="pic-fill tone-teal" d="M1417.5 610.5L1421.5 604.5L1425.5 610.5Z" />
+      <text class="cmp-pin-text pic-ink tone-teal" x="1430.5" y="611.5" text-anchor="start">usage</text>
+      <text class="cps-words pic-ink tone-teal" x="1480" y="612" text-anchor="start">IUsageSink, if given</text>
+      <rect class="cmp-pin pic-edge tone-teal up" x="1391.2" y="705" width="97.1" height="18" rx="9" />
+      <path class="pic-fill tone-teal" d="M1399.2 716.5L1403.2 710.5L1407.2 716.5Z" />
+      <text class="cmp-pin-text pic-ink tone-teal" x="1412.2" y="717.5" text-anchor="start">skill files</text>
+      <text class="cps-words pic-ink tone-teal" x="1498.3" y="718" text-anchor="start">the skills folder</text>
     </g>
-    <rect class="mrq-rule" x="0" y="840" width="1664" height="1" rx="0" />
+    <rect class="mrq-rule" x="0" y="840" width="1758" height="1" rx="0" />
     <text class="pic-group" x="0" y="862" text-anchor="start">How to read it</text>
     <rect class="cmp-key cmp-pin pic-edge pic-tint tone-green" x="0" y="879" width="66.6" height="18" rx="9" />
     <path class="pic-fill tone-green" d="M8 885L12 891L16 885Z" />
@@ -278,17 +260,17 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
     <path class="cps-key pic-line pic-edge" d="M685.8 888H715.8" marker-end="url(#arrow)" />
     <text class="pic-means" x="725.8" y="892.5" text-anchor="start">passed on</text>
     <g class="pic-brand" transform="translate(0 0)">
-      <text class="pic-name" x="1648" y="862" text-anchor="end" aria-label="louis-agent">l<tspan class="pic-mark" dy="1.5">•</tspan><tspan dy="-1.5">uis-agent</tspan></text>
+      <text class="pic-name" x="1742" y="862" text-anchor="end" aria-label="louis-agent">l<tspan class="pic-mark" dy="1.5">•</tspan><tspan dy="-1.5">uis-agent</tspan></text>
     </g>
   </g>
-  <rect class="notebar" x="0" y="918" width="1664" height="37" rx="8" />
+  <rect class="notebar" x="0" y="918" width="1758" height="37" rx="8" />
   <g class="note-icon" transform="translate(12 928) scale(0.6667)">
     <path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" />
     <path d="M12 9h.01" />
     <path d="M11 12h1v4h1" />
   </g>
   <text class="notes" x="38" y="940">
-    <tspan class="note-head">One engine, six parts:</tspan>
-    <tspan class="note-rest">it builds them once, hands each what it needs, and passes what it is asked on to the part that does it.</tspan>
+    <tspan class="note-head">One engine, four parts:</tspan>
+    <tspan class="note-rest">it builds them once from what its builder hands it, and passes what it is asked on to the part that does it.</tspan>
   </text>
 </svg>

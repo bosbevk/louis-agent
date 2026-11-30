@@ -51,8 +51,8 @@ public class EngineToolSyncTests
     /// </summary>
     private static async Task<ToolAnnotations?> PublishedAnnotationsOf(string name)
     {
-        var engine = new AgentEngine(new CompositeSkillProvider(), new FakeChatClient(), TestPaths.Agent(),
-            toolsets: [new EffectTools()]);
+        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(), TestPaths.Agent())
+            .WithToolsets([new EffectTools()]).Build();
         var options = new McpServerOptions();
         McpPrimitives.Add(options, engine, AgentCatalog.CoreOnly);
         await using var mcp = await InMemoryMcp.StartAsync(options);

@@ -1298,6 +1298,64 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX303 · Something shared is given back by its owner, not cleared by whoever leaves
+
+A script beside a component is one module for the whole page, however many copies of the component are drawn. The
+click watch kept one listener in it, and each copy that started watching threw the last one out and set its own.
+That worked while a page had one guide. With two, the lit window's and the site's, the copy that left took the
+listener with it, and the copy that stayed had no way to know. So after a link from the landing, a click on a card
+did nothing, while the same page loaded directly worked, which is what made it hard to see. The same shape is in
+any shared thing with a "stop" that takes no argument: stop what, and whose? The fix gives each watch a ticket when
+it starts. The script keeps a list, tells the newest, and takes off only the ticket handed back. The ticket is
+needed because a reference to a .NET object arrives in the script as a new object on each call, so a copy can't be
+found again by what it is. The test runs the script as it ships, in a JavaScript engine inside the test project,
+with a made-up page and two made-up widgets. A test that only read the script's text could not have shown the
+order of who comes and who goes. Skill 18 (testing and shipping: state that outlives a component is tested with
+two of them, one leaving).
+
+## FX302 · A rule at the front door is asked of every other way in
+
+The guide on the landing is drawn twice, in the lit window at the top and at the page's foot, and one small part,
+the line, says which of the two answers. A button's question has gone through the line since the second widget
+came. A click on a card did not. It called straight into whichever widget's click watch heard it, and that was the
+lit window's. The lit window is always open, so it answered into itself, 3,500 pixels above the screen, and nothing
+told the folded guide at the foot to open. An earlier fix for the same symptom had closed one route, the guide's
+own page move, and its test asked about that route only. When a second copy of a thing is added, the question is
+what all the ways in are, and whether each one passes the one place that decides. Written as a list (a button, a
+typed message, a choice card, a click on a piece), the click stands out as the one that skipped it. The fix sends
+the click through the line, so the widget that answers takes it and opens. And it moves the picked piece from the
+widget to the guide's kept state, so its chip and the next typed message follow the visitor too. Skill 18 (testing
+and shipping: a rule is tested at every way in, not only the one that was reported).
+
+## FX301 · What a build fetches is part of what a release depends on
+
+Two releases in a row failed, and nothing in the code had changed between the last good one and the first bad one.
+The log said why: while the site's image builds, it installs one small program, curl, and it fetches that from
+Ubuntu's two package servers. That afternoon neither answered for about three quarters of an hour. A build that reaches out to
+the internet depends on whatever it reaches, each time it runs, because nothing of that step is kept between
+releases. So the list of what a release needs to succeed is longer than the repo and Azure. It includes every
+server a docker file names, and the ones its base image names for it, which nobody had written down. The cause was
+proved before anything was changed: the last good release's log showed the same step fetching from the same two
+servers, and a request to each from another machine timed out while Azure's copy of the same packages answered.
+The fix names that copy in the image before the install. The packages are still Ubuntu's: apt checks each list
+against Ubuntu's key, whichever server hands it over. The release still leans on one outside server, Azure's now,
+and the guide to deploying says so. The first move in a failure like this is to ask whether the failing step
+talks to something outside, and to test that thing directly, before reading our own diff for a bug that isn't
+there. Skill 18 (testing and shipping: a release's outside dependencies are found and named).
+
+## FX300 · A rule made for one of a family is a question about the rest
+
+At dusk the small line over a demo's title, written in the demo's own colour, measured 3.85 to 1 on a phone, and
+"current" on the CV 4.09. The web's guidelines ask 4.5 for words that size (WCAG 1.4.3). The page at dusk is not
+one colour. It shows a sky that runs from near white down to a lilac, and a word may stand anywhere on it. The
+purple accent had already been made deeper for that, and its line in the sheet said so. Red, amber, blue and
+green had not: they were the values the other themes use in the light, where no lilac sky stands behind. And the
+test that holds every word to the sky, from its top to its foot, asked the purple and none of the others. So the
+rule was known and written down, for one member of a family of five. The fix gives the other four a deeper value
+at dusk, and the test now asks all five. When a value is changed for a reason, the reason is asked of everything
+that shares its kind, and the test takes the whole kind and not the one that was caught. Skill 18 (testing and
+shipping: a test names the family, not the member that failed).
+
 ## FX299 · Close the door every route passes through, not each route
 
 FX297 stopped the clean filter by reading attributes from git's empty tree, and a review found two more ways in:

@@ -22,8 +22,13 @@ internal sealed class AnswerLine
     /// <summary>The places in line, the one that answers last.</summary>
     private readonly List<Answerer> _places = [];
 
-    /// <summary>Tells every place in line that another one answers now.</summary>
+    /// <summary>
+    /// Tells every place in line that another one answers now, or that something they all draw has changed.
+    /// </summary>
     public event Action? Changed;
+
+    /// <summary>Has every widget of the guide draw again, when what they share has changed.</summary>
+    public void Redraw() => Changed?.Invoke();
 
     /// <summary>The place that answers now; none while no widget is here.</summary>
     public Answerer? Answering => _places.Count > 0 ? _places[^1] : null;

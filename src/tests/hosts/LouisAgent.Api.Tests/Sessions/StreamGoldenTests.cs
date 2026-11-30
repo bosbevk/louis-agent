@@ -14,13 +14,15 @@ using LouisAgent.Core.Prompting.Providers;
 
 namespace LouisAgent.Api.Tests.Sessions;
 
-// F18 step 1e, the stream's golden before the seam (CL18 step 0): one scripted turn of each kind (a model's thinking,
-// text and tool call, a sub-session's event, a command reply, a cancel and an error, with usage on the turns that call
-// the model, and a failure with a text block open) is written through the endpoint's own SseFormatter, from
-// TurnStream.StreamTurnAsync, and pinned to StreamGolden.sse byte for byte. The golden is the proof a later change to
-// the writer (the stream format seam, F18 step 1f) moves no byte. Regenerate with LOUIS_UPDATE_GOLDEN=1.
+/// <summary>
+/// One scripted turn of each kind (a model's thinking, text and tool call, a sub-session's event, a command reply, a
+/// cancel and an error, with usage on the turns that call the model, and a failure with a text block open) is written
+/// through the endpoint's own SseFormatter, from TurnStream.StreamTurnAsync, and pinned to StreamGolden.sse byte for
+/// byte, so a change to how the stream is written that moves a byte shows here. Regenerate with LOUIS_UPDATE_GOLDEN=1.
+/// </summary>
 public class StreamGoldenTests
 {
+    /// <summary>The golden file the stream is held to.</summary>
     private static readonly string GoldenFile = Path.Combine(TestPaths.RepoRoot,
         "src/tests/hosts/LouisAgent.Api.Tests",
         "Sessions", "StreamGolden.sse");
@@ -28,6 +30,7 @@ public class StreamGoldenTests
     /// <summary>The one tool of the scripted turns: a note by name, as the ACP transcript's tool is.</summary>
     private sealed class NoteTools
     {
+        /// <summary>The note's words.</summary>
         [System.ComponentModel.Description("Reads a note by name")]
         public string ReadNote([System.ComponentModel.Description("The note's name")] string name) =>
             $"note {name}: melktert, Sunday";
@@ -39,12 +42,15 @@ public class StreamGoldenTests
     /// </summary>
     private sealed class DropsAfterText(IChatClient first) : IChatClient
     {
+        /// <summary>How many streams were asked for.</summary>
         private int _streams;
 
+        /// <summary>The first model's answer.</summary>
         public Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null,
             CancellationToken cancellationToken = default) =>
             first.GetResponseAsync(messages, options, cancellationToken);
 
+        /// <summary>The first stream as the first model streams it; the second some text, then the drop.</summary>
         public async IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(IEnumerable<ChatMessage> messages,
             ChatOptions? options = null, [EnumeratorCancellation] CancellationToken cancellationToken = default)
         {
@@ -59,13 +65,16 @@ public class StreamGoldenTests
             throw new InvalidOperationException("the connection dropped");
         }
 
+        /// <summary>No services.</summary>
         public object? GetService(Type serviceType, object? serviceKey = null) => null;
 
+        /// <summary>Holds nothing to let go of.</summary>
         public void Dispose()
         {
         }
     }
 
+    /// <summary>The bytes a client gets are the golden file's.</summary>
     [Test]
     public async Task TheStreamMatchesItsGolden()
     {
@@ -76,6 +85,7 @@ public class StreamGoldenTests
         Assert.That(written, Is.EqualTo(await File.ReadAllBytesAsync(GoldenFile)));
     }
 
+    /// <summary>The golden file read back through the stream's reader gives the same events, in order.</summary>
     [Test]
     public async Task TheGoldenReadBackThroughTheReaderGivesTheEventsInOrder()
     {
@@ -146,8 +156,9 @@ public class StreamGoldenTests
         IEnumerable<object>? toolsets = null)
     {
         CancellationTokenSource? active = null;
-        var engine = new AgentEngine(new CompositeSkillProvider(), model(() => active!.Cancel()), TestPaths.Agent(),
-            toolsets: toolsets?.ToList() ?? [], usageSink: new ListUsageSink());
+        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), model(() => active!.Cancel()),
+                TestPaths.Agent())
+            .WithToolsets(toolsets?.ToList() ?? []).WithUsage(new ListUsageSink()).Build();
         var session = new AgentSession("sess_golden", engine, [TestToolset.Web.Wire()], 0, UsageTags.None);
         Assert.That(session.TryStartTurn(CancellationToken.None, out active), Is.True);
 
@@ -176,6 +187,7 @@ public class StreamGoldenTests
         return stream.ToArray();
     }
 
+    /// <summary>The events as the stream the formatter takes.</summary>
     private static async IAsyncEnumerable<SseItem<string>> AsAsync(IEnumerable<SseItem<string>> events)
     {
         foreach (var item in events) yield return item;

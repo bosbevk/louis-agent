@@ -2,22 +2,31 @@ using LouisAgent.Core.Agent;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Logging;
 using LouisAgent.Core.Prompting.Providers;
-using LouisAgent.Testing;
 using Microsoft.Extensions.AI;
 
 namespace LouisAgent.Core.Tests.Agent;
 
 /// <summary>
-/// F97.1 step 4b: an engine is built from the three things every agent needs, its skills, its model and its settings,
-/// and a call for each other part; a part not called keeps the constructor's default, so a builder with no calls makes
-/// the same engine the constructor does.
+/// An engine is made only through its builder, from the three things every agent needs, its skills, its model and its
+/// settings, and a call for each other part; a part not called keeps its default, so a builder with no calls makes the
+/// same engine as parts with nothing set.
 /// </summary>
 public class AgentEngineBuilderTests
 {
+    /// <summary>Settings over this folder.</summary>
     private static readonly AgentOptions Options = new() { WorkspaceRoot = Environment.CurrentDirectory };
 
     /// <summary>
-    /// With no calls, the engine is the constructor's: its tools, its name, its thinking and the rest.
+    /// Outside core and the projects it opens its internals to, the builder is the only way to make an engine.
+    /// </summary>
+    [Test]
+    public void AnEngine_IsMadeOnlyThroughItsBuilder()
+    {
+        Assert.That(typeof(AgentEngine).GetConstructors(), Is.Empty, "a public constructor of AgentEngine");
+    }
+
+    /// <summary>
+    /// With no calls, the engine is one of parts with nothing set: its tools, its name, its thinking and the rest.
     /// </summary>
     [Test]
     public void ABuilderWithNoCalls_MakesTheConstructorsEngine()
@@ -25,7 +34,7 @@ public class AgentEngineBuilderTests
         var skills = new CompositeSkillProvider();
 
         var built = AgentEngine.CreateBuilder(skills, new FakeChatClient(), Options).Build();
-        var constructed = new AgentEngine(skills, new FakeChatClient(), Options);
+        var constructed = new AgentEngine(skills, new FakeChatClient(), Options, new AgentEngineParts());
 
         Assert.Multiple(() =>
         {

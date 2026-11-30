@@ -10,7 +10,7 @@ using Microsoft.Extensions.AI;
 namespace LouisAgent.Core.Tests.Agent.Replay;
 
 /// <summary>
-/// FX235: an engine that keeps recordings plays back what its tools answered. A turn that reads a file is recorded,
+/// An engine that keeps recordings plays back what its tools answered. A turn that reads a file is recorded,
 /// the file is then deleted, and the free replay still answers as the live run did, the model never asked: the tool's
 /// answer came from the recording, not from the file, which is gone.
 /// </summary>
@@ -32,9 +32,10 @@ public class ToolReplayThroughTheEngineTests
 
     /// <summary>An engine with the files toolset over this model, keeping recordings in the test's store.</summary>
     private AgentEngine Engine(IChatClient client) =>
-        new(new MarkdownSkillProvider(TestPaths.SampleSkills), client, TestPaths.Agent(),
-            toolsets: TestPaths.Toolsets(TestPaths.Agent(), [TestToolset.Files.Wire()]),
-            replay: _folder.Store);
+        AgentEngine.CreateBuilder(new MarkdownSkillProvider(TestPaths.SampleSkills), client, TestPaths.Agent())
+            .WithToolsets(TestPaths.Toolsets(TestPaths.Agent(), [TestToolset.Files.Wire()]))
+            .WithReplay(_folder.Store)
+            .Build();
 
     /// <summary>The session's replay for the duration of a block.</summary>
     private static IDisposable Flow(WebReplayMode web, bool model) =>

@@ -19,25 +19,22 @@ using Microsoft.Extensions.Logging;
 namespace LouisAgent.Core.Agent.Turns;
 
 /// <summary>
-/// One chat turn (S, CL15, from AgentEngine): the conversation started and added to, the prompt sent on the pipeline,
-/// the reply read whole or streamed, and a reply cut off by the output limit continued. Each turn is one span,
-/// named for the agent (F52).
+/// One chat turn: the conversation started and added to, the prompt sent on the pipeline, the reply read whole or
+/// streamed, and a reply cut off by the output limit continued. Each turn is one span, named for the agent.
 /// </summary>
-/// <param name="systemPrompt">
-/// The system prompt as it is now, which a new conversation opens with; skills reloaded later reach the next one.
-/// </param>
-/// <param name="thinking">Reasoning effort for each turn, as the engine has it; null disables thinking.</param>
-/// <param name="agentName">The agent a trace names the turn for, as the engine has it.</param>
+/// <param name="systemPrompt">The system prompt a new conversation opens with.</param>
+/// <param name="thinking">Reasoning effort for each turn; null disables thinking.</param>
+/// <param name="agentName">The agent a trace names the turn for.</param>
 /// <param name="staleThinking">
 /// The provider's way with a chat resumed on moved tools: what its saved turns send, and each of its requests.
 /// </param>
 internal sealed class TurnRunner(
     IChatClient chatClient,
     ToolRegistry registry,
-    Func<string> systemPrompt,
-    Func<ReasoningEffort?> thinking,
+    string systemPrompt,
+    ReasoningEffort? thinking,
     bool supportsTools,
-    Func<string> agentName,
+    string agentName,
     IStaleThinking staleThinking)
 {
     /// <summary>The turn's own lines: a reply cut off by the output limit.</summary>
@@ -60,7 +57,7 @@ internal sealed class TurnRunner(
     /// <summary>
     /// A new chat, opening with the system prompt, and the no-tools notice when the model takes none.
     /// </summary>
-    public Conversation NewConversation() => new(Opening(systemPrompt()));
+    public Conversation NewConversation() => new(Opening(systemPrompt));
 
     /// <summary>
     /// A saved chat brought back: its saved system prompt, and today's tools, knowing whether they moved since.
@@ -91,7 +88,7 @@ internal sealed class TurnRunner(
         CancellationToken cancellationToken = default)
     {
         // The turn's span holds the tool loop's; a failure is recorded on it and still reaches the host.
-        using var span = TurnSpans.Start(agentName());
+        using var span = TurnSpans.Start(agentName);
         try
         {
             ChatOptions chatOptions = Begin(conversation, userInput);
@@ -123,7 +120,7 @@ internal sealed class TurnRunner(
     public async IAsyncEnumerable<ChatResponseUpdate> StreamAsync(Conversation conversation, string userInput,
         [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
-        using var span = TurnSpans.Start(agentName());
+        using var span = TurnSpans.Start(agentName);
         ChatOptions chatOptions = Begin(conversation, userInput);
         using var tools = TurnTools.Begin(conversation.Tools ?? [], conversation);
         bool owedAsked = false;
@@ -158,7 +155,7 @@ internal sealed class TurnRunner(
                           ChatFinishReason.Length;
             if (!cutOff)
             {
-                // An identity whose answers end with a tool (the guide's choices, FX139) gets it once, if missing.
+                // An identity whose answers end with a tool (the guide's choices) gets it once, if missing.
                 if (owedAsked || OwedTool(updates, chatOptions, userInput) is not { } owed) yield break;
                 owedAsked = true;
                 // A request must end with the user's message (no prefill), so a notice asks for it, as after a cut-off.
@@ -181,8 +178,8 @@ internal sealed class TurnRunner(
     }
 
     /// <summary>
-    /// The tool the running identity ends each answer with, when this answer didn't call it and the turn has it
-    /// (FX139); none otherwise.
+    /// The tool the running identity ends each answer with, when this answer didn't call it and the turn has it; none
+    /// otherwise.
     /// </summary>
     private static string? OwedTool(List<ChatResponseUpdate> updates, ChatOptions options, string userInput)
     {
@@ -192,16 +189,16 @@ internal sealed class TurnRunner(
         var answer = updates.SelectMany(u => u.Contents).ToList();
         var calls = answer.OfType<FunctionCallContent>().ToList();
         if (calls.Any(call => call.Name == tool)) return null;
-        // An answer that ended the turn with another tool, such as a form, is closed: nothing beside it (F127.4.3).
+        // An answer that ended the turn with another tool, such as a form, is closed: nothing beside it.
         if (TurnEnding.Ended(answer, options.Tools)) return null;
-        // An answer that asked another agent owes nothing: that agent may be waiting for the person (FX141).
+        // An answer that asked another agent owes nothing: that agent may be waiting for the person.
         if (calls.Any(call => call.Name == nameof(AskAgentTools.AskAgent))) return null;
         return options.Tools?.Any(t => t.Name == tool) == true ? tool : null;
     }
 
     /// <summary>
     /// The turn's options with the owed tool required and thinking off, since a model can't think and be made to call
-    /// one tool in the same request; the tool ends the turn (FX138).
+    /// one tool in the same request; the tool ends the turn.
     /// </summary>
     private static ChatOptions Requiring(ChatOptions options, string tool)
     {
@@ -246,11 +243,11 @@ internal sealed class TurnRunner(
     /// </summary>
     private ChatOptions Begin(Conversation conversation, string userInput)
     {
-        // The person's words, after anything they did outside the chat that the model hasn't heard of (F97.1).
+        // The person's words, after anything they did outside the chat that the model hasn't heard of.
         conversation.Add(new ChatMessage(ChatRole.User, conversation.WithNotes(userInput)));
 
         var chatOptions = new ChatOptions { MaxOutputTokens = MaxOutputTokens };
-        if (thinking() is { } effort)
+        if (thinking is { } effort)
             chatOptions.Reasoning = new ReasoningOptions
             {
                 Effort = effort,

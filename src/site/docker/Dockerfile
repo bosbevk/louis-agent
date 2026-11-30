@@ -5,7 +5,11 @@ RUN dotnet publish "src/site/LouisAgent.SiteApi/LouisAgent.SiteApi.csproj" -c Re
 
 # The framework's site's host (F124) needs only the runtime: the guide reads docs and sends mail, it runs no build.
 FROM mcr.microsoft.com/dotnet/aspnet:10.0
-RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
+# The packages come from Azure's mirror of Ubuntu's, so the image builds while Ubuntu's own servers don't answer;
+# apt checks each list against Ubuntu's key, whichever server hands it over.
+RUN sed -i -E 's#http://(archive|security)\.ubuntu\.com/ubuntu/#http://azure.archive.ubuntu.com/ubuntu/#' \
+        /etc/apt/sources.list.d/ubuntu.sources \
+    && apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=build /app/publish/ .
 # The docs the guide reads (F109.3), laid out as the repo lays them so their links hold: the framework's, each demo's

@@ -6,9 +6,8 @@ using Microsoft.Extensions.AI;
 namespace LouisAgent.Acp.Tests.Turns;
 
 /// <summary>
-/// Every way out of the server's read loop waits for the requests it started (Louis's pick C2 of #606's review), a
-/// failure too: if stdin breaks while a prompt is answering, the prompt still answers before the server's run ends
-/// with the failure.
+/// Every way out of the server's read loop waits for the requests it started, a failure too: if stdin breaks while a
+/// prompt is answering, the prompt still answers before the server's run ends with the failure.
 /// </summary>
 public class RequestsJoinedOnEveryWayOutTests
 {
@@ -27,7 +26,7 @@ public class RequestsJoinedOnEveryWayOutTests
             Thread.Sleep(300);
             return new ChatResponse(new ChatMessage(ChatRole.Assistant, "Done."));
         });
-        var engine = new AgentEngine(new CompositeSkillProvider(), model, TestPaths.Agent());
+        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent()).Build();
         var console = new ScriptedConsole();
         string folder = Directory.CreateTempSubdirectory("acp-break-").FullName.Replace('\\', '/');
         var input = new StdinThatBreaks(

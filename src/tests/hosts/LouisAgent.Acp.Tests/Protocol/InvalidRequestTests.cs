@@ -7,8 +7,8 @@ namespace LouisAgent.Acp.Tests.Protocol;
 
 /// <summary>
 /// A line that is JSON but not a request, not an object or without a method that is a string, is answered with
-/// JSON-RPC's Invalid Request, -32600, and an id of null, and the server goes on reading (Louis's pick C2 of #606's
-/// review, and his P2 of its second review: no method is Invalid Request too, never Method not found).
+/// JSON-RPC's Invalid Request, -32600, and an id of null, and the server goes on reading. A line with no method is
+/// Invalid Request too, never Method not found.
 /// </summary>
 public class InvalidRequestTests
 {
@@ -20,7 +20,8 @@ public class InvalidRequestTests
     [TestCase("""{"jsonrpc":"2.0","id":5}""")]
     public async Task ALineThatIsNotARequest_IsAnsweredInvalidRequest_AndTheServerGoesOn(string notARequest)
     {
-        var engine = new AgentEngine(new CompositeSkillProvider(), new FakeChatClient(), TestPaths.Agent());
+        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(), TestPaths.Agent())
+            .Build();
         var console = new ScriptedConsole();
         var run = Task.Run(() => new AcpServer(engine, usageInChat: false, console.Input, console.Output).RunAsync());
 

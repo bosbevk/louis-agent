@@ -14,7 +14,7 @@ using Microsoft.Extensions.AI;
 namespace LouisAgent.Api.Tests.Sessions;
 
 /// <summary>
-/// A failed turn's error event says what kind of failure it was (FX26): a replay with no recorded answer streams
+/// A failed turn's error event says what kind of failure it was: a replay with no recorded answer streams
 /// <c>replay_miss_error</c>, so a reader can mark the turn a replay miss; any other failure still streams
 /// <c>api_error</c>, as before.
 /// </summary>
@@ -23,8 +23,8 @@ public class TurnFailureKindTests
     /// <summary>Streams one turn whose model request throws this, and hands back the stream's data.</summary>
     private static async Task<string> FailedTurnAsync(Exception thrown)
     {
-        var engine = new AgentEngine(new CompositeSkillProvider(), new FakeChatClient(_ => throw thrown),
-            TestPaths.Agent(), toolsets: [], usageSink: new ListUsageSink());
+        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(_ => throw thrown),
+            TestPaths.Agent()).WithToolsets([]).WithUsage(new ListUsageSink()).Build();
         var session = new AgentSession("sess_fail", engine, [TestToolset.Web.Wire()], 0, UsageTags.None);
         Assert.That(session.TryStartTurn(CancellationToken.None, out var turn), Is.True);
 
@@ -55,19 +55,16 @@ public class TurnFailureKindTests
     }
 
     /// <summary>
-    /// The API's own failure streams a plain sentence a visitor can read, never the exception's name or text (FX239:
-    /// a rejected model key showed a visitor <c>AnthropicUnauthorizedException</c> and the provider's answer).
-    /// </summary>
-    /// <summary>
-    /// An account limit streams its own kind (F8), in our words with when the agent answers again, never the
-    /// provider's sentence, which names its workspace and its limits (FX239).
+    /// An account limit streams its own kind, in our words with when the agent answers again, never the provider's
+    /// sentence, which names its workspace and its limits.
     /// </summary>
     [Test]
     public async Task AnAccountLimit_StreamsItsKind_InOurWords_WithWhenItLifts()
     {
-        var limit = ModelFailure.AccountLimit(
-            "You have reached your specified workspace API usage limits. You will regain access on 2026-12-01 at " +
-            "00:00 UTC.", new DateTimeOffset(2026, 12, 1, 0, 0, 0, TimeSpan.Zero));
+        const string reached = "You have reached your specified workspace API usage limits.";
+        const string regained = "You will regain access on 2026-12-01 at 00:00 UTC.";
+        var limit = ModelFailure.AccountLimit($"{reached} {regained}",
+            new DateTimeOffset(2026, 12, 1, 0, 0, 0, TimeSpan.Zero));
 
         string stream = await FailedTurnAsync(new AccountLimitException(limit));
 
@@ -94,6 +91,10 @@ public class TurnFailureKindTests
         });
     }
 
+    /// <summary>
+    /// The API's own failure streams a plain sentence a visitor can read, never the exception's name or text, such as
+    /// a rejected model key's.
+    /// </summary>
     [Test]
     public async Task TheApisFailure_StreamsAPlainSentence_NotTheException()
     {
