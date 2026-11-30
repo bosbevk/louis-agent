@@ -60,6 +60,7 @@ public class SurfaceNamesTests
         "--web-step-fill", "--web-step-ink", "--web-tag-ink", "--web-step-edge", "--web-step-shadow",
         "--web-step-radius",
         "--web-step-face", "--web-working-light",
+        "--web-sign-fill", "--web-sign-ink",
         .. Art.Select(drawing => $"--web-art-{drawing}")
     ];
 

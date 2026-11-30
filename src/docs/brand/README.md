@@ -61,7 +61,9 @@ The social card is drawn by the repo's own tool, `film-export`, with `social-car
 landing's brand section in glass and light, and photographs the ball alone on nothing, so the card's glass is
 exactly the site's. It lays that photograph into the card's page, a template beside the tool
 (`Cards/social-card.html`) with Geist and Geist Mono loaded as the site loads them, and photographs the card at twice
-its size. Run it again whenever the ball's look changes; the guide to changing the site says how.
+its size. The brand section is no longer on the landing, so the tool can't draw the card again until it's pointed at
+a page that shows the ball large; the card here is still the one a link shows. The guide to changing the site says
+how to run it.
 
 framework.louis-agent.dev has cards of its own, kept with that site rather than here, in
 `src/site/LouisAgent.SiteFramework/wwwroot/`: `social-card.png`, the name large with "The C# AI agent framework" under

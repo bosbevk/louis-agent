@@ -19,9 +19,17 @@ that is answered from the docs themselves, and your docs-map skill says where.
 
 ## The pages
 
-- `/`, the landing, offer first: a website with an agent, then what the agent does for a business, where it runs,
-  three businesses' agents at work, custom agents, who builds it (Louis, with his photo and a way to his CV), and at the end of the tour a way to leave their
-  details for a quote.
+- `/`, the landing, one story for the owner of a small business, in six sections. First a small-town street after
+  closing time, "Your doors close at five. Your website doesn't.", every shop shut but the guesthouse, where you
+  stand answering in its lit window, with the guest's first question under it. Then the morning after, "In the
+  morning, the request is waiting.": the same street by day, and the guesthouse's booking request waiting for its
+  owner, who asked, what for and how to reach them. Then the demos, "Three businesses. Watch their agents work.",
+  each a picture of the business's own website that opens its demo. Then how it works, "Three steps, and you try it
+  first.": they tell us their hours, their prices and their rules; we build the site and its agent, and they test
+  it before they pay; it goes live, and it is theirs. Then where it runs, "Your data stays in South Africa.", hosted
+  in Azure's South African region or on a bigger business's own servers. And last the next step, "Ask for a website
+  like this one.", where they leave their details with you or write to us, quoted after a short call. Louis and
+  his CV are on `/work-with-us`, not here.
 - `/framework/theme`: Theme in the menu. Every button, switch and card a website is built from, working, in the
   look the visitor picked; a visitor can press and try each one.
 - `/work-with-us`: Work with us in the menu, laid out as slides, one section a screen. What we build (an assistant

@@ -116,6 +116,65 @@ public class SiteHeroTests
         });
     }
 
+    /// <summary>
+    /// A site may give its hero a class of its own, so its own sheet can draw a look such as a street behind it, and
+    /// the class stands on the section after the layout's.
+    /// </summary>
+    [Test]
+    public void ASitesClass_StandsOnTheSection_AfterTheLayouts()
+    {
+        using var ctx = new BunitContext();
+
+        RenderFragment window = builder => builder.AddMarkupContent(0, "<div class=\"window\">Lit</div>");
+        var cut = ctx.Render<SiteHero>(parameters => parameters
+            .Add(hero => hero.Headline, "One")
+            .Add(hero => hero.Aside, window)
+            .Add(hero => hero.Class, "landing-street"));
+
+        Assert.That(cut.Find("section").ClassList, Is.EqualTo(new[] { "hero", "with-aside", "landing-street" }));
+    }
+
+    /// <summary>
+    /// A hero may stand on a ground, named by a class: the section says so, so it runs edge to edge with room under
+    /// its words, and the ground is drawn between the words and the aside with the site's class on it, as a picture a
+    /// screen reader passes over. On a phone that order is the strip's.
+    /// </summary>
+    [Test]
+    public void AGround_StandsBetweenTheWordsAndTheAside_WithTheSitesClass()
+    {
+        using var ctx = new BunitContext();
+
+        RenderFragment window = builder => builder.AddMarkupContent(0, "<div class=\"window\">Lit</div>");
+        var cut = ctx.Render<SiteHero>(parameters => parameters
+            .Add(hero => hero.Headline, "One")
+            .Add(hero => hero.Aside, window)
+            .Add(hero => hero.Ground, "street"));
+
+        var section = cut.Find("section");
+        Assert.Multiple(() =>
+        {
+            Assert.That(section.ClassList, Is.EqualTo(new[] { "hero", "with-aside", "has-ground" }));
+            Assert.That(section.Children.Select(child => child.ClassName),
+                Is.EqualTo(new[] { "hero-text", "hero-ground street", "hero-aside" }));
+            Assert.That(cut.FindAll(".hero-ground[aria-hidden='true']"), Has.Count.EqualTo(1));
+        });
+    }
+
+    /// <summary>Without a ground the hero stays in the page's column, and draws none.</summary>
+    [Test]
+    public void WithoutAGround_TheHeroDrawsNone()
+    {
+        using var ctx = new BunitContext();
+
+        var cut = ctx.Render<SiteHero>(parameters => parameters.Add(hero => hero.Headline, "One"));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(cut.Find("section").ClassList, Does.Not.Contain("has-ground"));
+            Assert.That(cut.FindAll(".hero-ground"), Is.Empty);
+        });
+    }
+
     /// <summary>An announcement, such as an offer, stands last in the words, after the buttons.</summary>
     [Test]
     public void AnAnnouncement_StandsAfterTheButtons()

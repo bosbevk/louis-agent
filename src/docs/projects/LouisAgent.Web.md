@@ -555,7 +555,33 @@ badge. A trust page marks every fact this way, so a gap is said plainly beside w
 A `SiteHero` is the first thing on a landing: a topic, the headline, a summary, a quiet note and the actions, each a
 slot the site fills, with something alive beside the words when the site has it. A site may also open the words with
 a piece of art, such as the agent's mark drawn large, and may ask for the hero centred, and then what stood beside
-the words goes below them.
+the words goes below them. A site may also give the hero a class of its own, which stands on its section after the
+layout's, for a look of the site's own.
+
+A hero may also stand on a ground, a picture under its words such as a street. The site names a class as the hero's
+`Ground`, and its own sheet sets the picture on that class. The hero decides where the ground stands. On a wide screen
+it fills the hero behind the words and what stands beside them, standing on its foot. The hero then runs edge to edge
+past the page's 1280-pixel column, its words keep the site's gutter, and it leaves room under them, 24rem or 24% of
+the screen's width, whichever is more, so the words stand above the ground's foot. On a narrower screen, under Bootstrap's lg
+breakpoint, below 992 pixels, the hero turns to one column and the ground is a strip 16rem tall in the flow between the words and the aside, edge to edge, showing the lower half of its
+picture, where a ground's foot is. Bootstrap's position classes are not responsive, so this switch is a rule in the
+hero's own sheet. The ground is its own element, not the section's background, because a background could never stand
+between the words and the aside on a phone. It is drawing only, so a screen reader passes over it. Running edge to edge
+counts the screen's full width, scrollbar and all, so the site's frame clips its sides on a page whose hero has a
+ground. The clip is no scroll container, so the sticky header still holds, and other pages still show anything that
+would scroll sideways.
+
+What stands beside the words may be a `ShopWindow`, a shop front any site can draw. It is the shop's name on a sign,
+a framed window under it, and whatever the page puts inside, such as the site's guide answering, with a quiet note
+under the window when the site gives one. The window holds no words of its own: the site gives the sign, a label a
+screen reader calls the window by, the content and the note, and a class for a look of its own. The window is a
+pane, so it wears the theme's card. Under After hours that card is lit, a bright window with a violet glow round it
+and dark words inside, at night and at dusk. Under glass it is a card of glass, and under flat a plain framed card.
+The sign has colours of its own, its plate and its words, which the surface tool's `sign()` reads from the two names
+a theme sets for them, and it keeps a sign's small corner. Under After hours it is a deep violet plate with pale
+words, and under glass and flat it is a plain tag's chip in the words of what holds
+the window. Its column, gaps and padding are Bootstrap's classes in its markup. It is a Template
+Method with a slot, as the hero is: the frame is fixed in the control, and the page fills the one part that differs.
 
 Last in the words, after the buttons, a site may put an announcement. The framework draws it with
 `AnnouncementStrip`: one line that is a single link, a status pill such as "Entries open", a sentence, and the words
@@ -1065,7 +1091,9 @@ tinted card stays lit under the card's dark words instead of letting the page sh
 Each of the card's twenty-three names is the page's own until a theme says otherwise. Glass, flat and retro set the
 page's own through one mixin of values in the themes project, `page-own`, so no card in them changes.
 
-A step's number has its six names, the main button at rest drawn as a circle until a theme says otherwise. The line
+A step's number has its six names, the main button at rest drawn as a circle until a theme says otherwise. A shop
+window's sign has two, its plate and its words, `--web-sign-fill` and `--web-sign-ink`, a plain tag's chip in the
+words of what holds the window until a theme says otherwise. The line
 that says the agent is working has its light, the strongest ink until a theme says otherwise. Last come
 the drawings a theme may lay on a piece, one name for each part and state, such as `--web-art-pane-rest` and
 `--web-art-press-hover`, which a theme sets to a drawing's address; the framework draws none, so each is `none`.
@@ -1165,7 +1193,8 @@ Some parts know nothing of chats, demos or admins, so any page of any site can u
 size of the words around it. A screen reader passes over it. The icons are the diagrams library's one set, so a
 page and a diagram never hold two copies of a drawing. A site's own drawing, such as a business's mark, is a file
 in the site's `wwwroot`, and `MarkImage` draws it, filling the place it is put in, which a screen reader passes over
-too since the name beside it says whose it is.
+too since the name beside it says whose it is. It takes the site's own class after its own, so a site gives one
+picture a look of its own in its partial, such as a crop on a phone.
 
 **A stage, and what stands on it** (`Controls/Staging/`). There are four parts here, and each can be used alone.
 
@@ -1303,7 +1332,7 @@ This section is for looking a file up, not for reading through. Each row is a fo
 | `Controls/Site/Looks/` | `LookSwitch`, the switch a visitor picks the look with, and its module `LookSwitch.razor.js`; `PageLook`, the look the module reads off the page (F151.3) |
 | `Controls/History/` | `Timeline` and `TimelineEntry`, entries newest first with their dates in a column of their own, ruled or close rows (FX191) |
 | `Controls/Facts/` | `FactStrip` and `Fact`, a few figures over what they count on one of the theme's panes (FX191) |
-| `Controls/Hero/`, `Controls/Cards/`, `Controls/Labels/` | Beside `SiteHero`, `CardDeck` and `Tag`: `ProfileHero`, a person's hero beside their photo; `Panel`, a still pane with label words and a heading, the one panel every page uses; `TagList`, a row of plain tags (FX191) |
+| `Controls/Hero/`, `Controls/Cards/`, `Controls/Labels/` | Beside `SiteHero`, `CardDeck` and `Tag`: `ProfileHero`, a person's hero beside their photo; `ShopWindow`, a shop's lit window with its sign over it and a slot inside; `Panel`, a still pane with label words and a heading, the one panel every page uses; `TagList`, a row of plain tags (FX191) |
 | `Controls/Code/`, `Controls/Tables/`, `Controls/Site/Docs/` | `CodeListing`, code shown as text with a button that asks the site's agent about it and one that copies it, and its module; `ComparisonTable` and `ComparisonRow`, topics against columns; `DocsColumns`, the docs layout's three columns, and `PageAsk`, what a page offers to ask about itself |
 | `Controls/Site/Search/` | `SiteSearch`, a site's search window over its own places, with the agent asked last |
 | `Controls/Widget/Layouts/`, `Widget/Door/` | `WidgetLook`, what each `WidgetLayout` adds to the widget; `GuideDoor`, the door, `OpenAgentButton`, a header's button that opens the chat with Ctrl+I, and `GuideKeeper`, the guide a site keeps across layouts |
