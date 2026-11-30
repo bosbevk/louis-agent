@@ -25,9 +25,9 @@ public class LandingStoryTests
     private const long LargestPhotograph = 150 * 1024;
 
     /// <summary>
-    /// The hero is the street after closing time (Louis's pick 2, "The window is its own piece"): the hero
-    /// stands on the street as its ground, named by the site's class, and the guesthouse's lit window stands beside
-    /// the words with the guide in place inside it, always open, and the guesthouse demo's own first question under it.
+    /// The hero is the street after closing time, with the window as its own piece: the hero stands on the street as
+    /// its ground, named by the site's class, and the guesthouse's lit window stands beside the words with the guide
+    /// in place inside it, always open, and the guesthouse demo's own first question under it.
     /// </summary>
     [Test]
     public void TheHero_IsTheStreet_WithTheGuideInTheLitWindow()
@@ -54,9 +54,9 @@ public class LandingStoryTests
     }
 
     /// <summary>
-    /// The sections, in the order a buyer meets them (Louis's pick 1, "The five, plus where it runs"): the
-    /// street, the morning after, the demos, how it works, where it runs and the last strip. The guide's panel in the
-    /// lit window is a dialog, not a section of the page, so it is left out.
+    /// The sections, in the order a buyer meets them: the street, the morning after, the demos, how it works, where
+    /// it runs and the last strip. The guide's panel in the lit window is a dialog, not a section of the page, so it
+    /// is left out.
     /// </summary>
     [Test]
     public void TheLanding_TellsOneStory_InSixSections()
@@ -70,8 +70,7 @@ public class LandingStoryTests
     }
 
     /// <summary>
-    /// How it works (Louis's words "Three steps, and you try it first."): three tiles, each a drawing from
-    /// its file and its sentence, in the order the work goes.
+    /// How it works: three tiles, each a drawing from its file and its sentence, in the order the work goes.
     /// </summary>
     [Test]
     public void HowItWorks_IsThreeSteps_EachADrawingAndItsSentence()
@@ -104,8 +103,8 @@ public class LandingStoryTests
         });
 
     /// <summary>
-    /// The morning after (Louis's words "In the morning, the request is waiting."): the same street by day,
-    /// drawn from its file, and the guesthouse's request on a panel, one fact for each part of it, in its order.
+    /// The morning after: the same street by day, drawn from its file, and the guesthouse's request on a panel, one
+    /// fact for each part of it, in its order.
     /// </summary>
     [Test]
     public void TheMorning_ShowsTheStreetByDay_AndTheRequestWaiting()
@@ -129,8 +128,8 @@ public class LandingStoryTests
     }
 
     /// <summary>
-    /// The morning street carries the site's class (Louis's pick "Crop around the guesthouse", 2026-11-30), so on a
-    /// phone the landing's partial can crop it around the guesthouse instead of shrinking it to an unreadable strip.
+    /// The morning street carries the site's class, so on a phone the landing's partial can crop it around the
+    /// guesthouse instead of shrinking it to an unreadable strip.
     /// </summary>
     [Test]
     public void TheMorningsPicture_CarriesItsClass()
@@ -162,8 +161,8 @@ public class LandingStoryTests
         Assert.That(File.Exists(Path.Combine(TestPaths.RepoRoot, MorningPicture)), Is.True);
 
     /// <summary>
-    /// The hero no longer draws the agent's mark in its four states (Louis's pick 6, "On the theme page,
-    /// beside the looks"): the theme page shows them, and the landing's tape is gone with them.
+    /// The hero no longer draws the agent's mark in its four states: the theme page shows them, beside the looks,
+    /// and the landing's tape is gone with them.
     /// </summary>
     [Test]
     public void TheHero_NoLongerDrawsTheMarksStates()
@@ -181,8 +180,8 @@ public class LandingStoryTests
     }
 
     /// <summary>
-    /// FX227: the offer of two free websites is closed (Louis, 2026-11-23: "remove this then asap"), so the hero ends
-    /// at its two buttons and no line under them leads anywhere.
+    /// The offer of two free websites is closed, so the hero ends at its two buttons and no line under them leads
+    /// anywhere.
     /// </summary>
     [Test]
     public void TheHero_EndsAtItsButtons_WithNoLineUnderThem()
@@ -228,8 +227,8 @@ public class LandingStoryTests
     }
 
     /// <summary>
-    /// Watch one work (Louis's pick 5, the demos keep today's words): its heading and line stay as they
-    /// were, and each demo in the fan is a photograph of its business's own website, from the landing's words.
+    /// Watch one work: its heading and line stay as they were, and each demo in the fan is a photograph of its
+    /// business's own website, from the landing's words.
     /// </summary>
     [Test]
     public void TheDemosBand_KeepsItsWords_AndShowsEachDemosWebsite()
@@ -275,10 +274,9 @@ public class LandingStoryTests
     }
 
     /// <summary>
-    /// The next step (Louis's words "Ask for a website like this one.", with today's two buttons) speaks to a
-    /// business with no price on it (Louis: "a request to the ai to take their details and a link to our contact
-    /// page, I do quotes on request"). Its two buttons, one that asks the agent to take the visitor's details and a
-    /// link to the contact page, stand in a second lit window, the guesthouse's again.
+    /// The next step speaks to a business with no price on it, since each is quoted on request. Its two buttons,
+    /// one that asks the agent to take the visitor's details and a link to the contact page, stand in a second lit
+    /// window, the guesthouse's again.
     /// </summary>
     [Test]
     public void TheNextStep_AsksForAWebsite_FromASecondLitWindow()

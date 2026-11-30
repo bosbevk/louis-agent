@@ -102,8 +102,8 @@ public class LandingWordsTests
     }
 
     /// <summary>
-    /// Each step of how it works has its drawing and its sentence, in Louis's words (card 5, 2026-11-30): you tell
-    /// us how you work, we build it and you test it before you pay, and it goes live as yours.
+    /// Each step of how it works has its drawing and its sentence: you tell us how you work, we build it and you test
+    /// it before you pay, and it goes live as yours.
     /// </summary>
     [TestCase(HowStep.YouTellUs, "step-sheet", "You tell us your hours, your prices and your rules.")]
     [TestCase(HowStep.WeBuildIt, "step-window", "We build the site and its agent, and you test it before you pay.")]

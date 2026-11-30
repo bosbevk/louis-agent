@@ -72,8 +72,8 @@ public class ShopWindowTests
     }
 
     /// <summary>
-    /// The sign over the window wears the theme's own colours for a sign, its plate and its words (Louis's pick "A new
-    /// --web-sign name"), so After hours can hang a deep violet plate while glass and flat keep a label's look.
+    /// The sign over the window wears the theme's own colours for a sign, its plate and its words, so After hours
+    /// can hang a deep violet plate while glass and flat keep a label's look.
     /// </summary>
     [Test]
     public void TheSign_WearsTheThemesColoursForASign()

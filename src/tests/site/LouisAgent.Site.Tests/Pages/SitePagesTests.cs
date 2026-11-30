@@ -159,8 +159,8 @@ public class SitePagesTests
     /// "replace the red with the green", and of the line above the headline, "take this out"), then "Ask for yours"
     /// and "See what it does", with nothing under them. Since the brand research of 2026-11-18 the owner's problem is
     /// the headline, and the second button leads to the demos, "Watch one work", so they see it before they ask. No
-    /// tour button: the guide's bar is at the foot of every page (F151.6, Louis: "these button must go"). The
-    /// words stand on the left and the guesthouse's lit window beside them, over the street's gap.
+    /// tour button: the guide's bar is at the foot of every page. The words stand on the left and the guesthouse's
+    /// lit window beside them, over the street's gap.
     /// </summary>
     [Test]
     public void TheHero_SellsTheWebsiteWithAnAgent()

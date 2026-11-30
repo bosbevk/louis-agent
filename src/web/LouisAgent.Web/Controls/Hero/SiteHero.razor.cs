@@ -16,12 +16,12 @@ namespace LouisAgent.Web.Controls.Hero;
 /// fills the steps that differ through slots the compiler checks. A slot left empty draws nothing, and with no aside
 /// the text takes the whole width, so a plain landing needs no second column.
 /// <para>
-/// The ground is one more step the site fills (Louis's pick "A Ground parameter, named by a class"): the
-/// site names a class, its own sheet sets the picture on it, and the hero decides where the ground stands. On a wide
-/// screen it fills the hero behind the words and the aside, and the hero runs edge to edge with room under its words;
-/// on a phone it is a strip in the flow between them. Bootstrap's position classes are not responsive, so that switch
-/// is a rule in this component's own sheet. A background on the section could not stand between the words and the
-/// aside on a phone, which is why the ground is an element of its own.
+/// The ground is one more step the site fills, through a parameter: the site names a class, its own sheet sets the
+/// picture on it, and the hero decides where the ground stands. On a wide screen it fills the hero behind the words
+/// and the aside, and the hero runs edge to edge with room under its words; on a phone it is a strip in the flow
+/// between them. Bootstrap's position classes are not responsive, so that switch is a rule in this component's own
+/// sheet. A background on the section could not stand between the words and the aside on a phone, which is why the
+/// ground is an element of its own.
 /// </para>
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0106-the-landing-is-a-business-website-from-the-framework.md">ADR 0106: the landing is a business website from the framework</seealso>

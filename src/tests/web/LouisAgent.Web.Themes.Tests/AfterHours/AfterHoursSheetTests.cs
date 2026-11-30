@@ -101,7 +101,7 @@ public class AfterHoursSheetTests
 
     /// <summary>
     /// A shop window's sign is a deep violet plate with pale words, at night and at dusk, as the mockup's guesthouse
-    /// hangs it (Louis's pick "A new --web-sign name"): the brand's deep Ultraviolet step under its palest one.
+    /// hangs it: the brand's deep Ultraviolet step under its palest one.
     /// </summary>
     [TestCase(SiteStyle.Dark)]
     [TestCase(SiteStyle.Light)]

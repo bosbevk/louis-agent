@@ -3,9 +3,9 @@ using System.Globalization;
 namespace LouisAgent.Web.Controls.Widget.Orb.States;
 
 /// <summary>
-/// The agent's mark in its states (F151.6), as the theme guide shows it: the framework's orb drawn large, the name of
-/// the state it is in with a line on what that means, and a button for each state. It plays the states in turn, and
-/// a press holds the one pressed, so a visitor can look at it as long as they like.
+/// The agent's mark in its states, as the theme guide shows it: the framework's orb drawn large, the name of the
+/// state it is in with a line on what that means, and a button for each state. It plays the states in turn, and a
+/// press holds the one pressed, so a visitor can look at it as long as they like.
 /// </summary>
 /// <remarks>
 /// The mark it draws is the framework's orb. What the states are, and their pace, it asks <see cref="MarkSteps"/>.
