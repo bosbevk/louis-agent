@@ -24,17 +24,25 @@ internal sealed class TurnRelay(AgentEngine agent, JsonRpcWriter writer, Permiss
             var asked = await RelayAsync(sessionId, turn, serverCancellationToken);
             if (asked.Count == 0) return;
 
-            // Each call the turn ended waiting on is put to Rider, and the answer kept, which runs nothing yet.
-            foreach (var request in asked)
-            {
-                var choice = await permissions.AskAsync(sessionId, request, turnCancellationToken);
-                agent.AnswerApproval(session.Conversation, request.RequestId, choice);
-            }
+            await AnswerEachAsync(sessionId, session, asked, turnCancellationToken);
 
             // Once every request has its answer, the turn they send is relayed the same way.
             turnCancellationToken.ThrowIfCancellationRequested();
             if (!session.Conversation.ApprovalsAnswered) return;
             turn = agent.StreamAnswersAsync(session.Conversation, turnCancellationToken);
+        }
+    }
+
+    /// <summary>
+    /// Puts each call the turn ended waiting on to Rider, and keeps the answer, which runs nothing yet.
+    /// </summary>
+    private async Task AnswerEachAsync(string sessionId, AcpSession session, List<ToolApprovalRequestContent> asked,
+        CancellationToken turnCancellationToken)
+    {
+        foreach (var request in asked)
+        {
+            var choice = await permissions.AskAsync(sessionId, request, turnCancellationToken);
+            agent.AnswerApproval(session.Conversation, request.RequestId, choice);
         }
     }
 

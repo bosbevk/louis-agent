@@ -1,4 +1,4 @@
-<svg viewBox="-24 -24 1232 599" width="1232" height="599" role="img" aria-label="LouisAgent.Cli: the interface design" xmlns="http://www.w3.org/2000/svg">
+<svg viewBox="-24 -24 1360 616" width="1360" height="616" role="img" aria-label="LouisAgent.Cli: the interface design" xmlns="http://www.w3.org/2000/svg">
   <title>LouisAgent.Cli: the interface design</title>
   <style>svg {
   --ground: #ffffff; --line: #d9dce0; --text: #15171a; --quiet: #5f656d; --chip: #eceef1; --accent: #3b6fc4; --blue-fill: #e3ecfa; --blue-line: #3b78e7; --blue-ink: #1d4ea6; --green-fill: #e2f3e7; --green-line: #2fa354; --green-ink: #17703a; --violet-fill: #e2dfff; --violet-line: #6b4dff; --violet-ink: #3a22c4; --teal-fill: #def2ef; --teal-line: #22a596; --teal-ink: #116f64; --red-fill: #f9e1e6; --red-line: #e2456c; --red-ink: #a51d42; --amber-fill: #fbeedd; --amber-line: #ef9a2d; --amber-ink: #a35d0c;
@@ -201,21 +201,23 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <stop class="mrq-glass-1" offset="1" />
     </linearGradient>
   </defs>
-  <rect class="ground" x="-24" y="-24" width="1232" height="599" rx="14" />
+  <rect class="ground" x="-24" y="-24" width="1360" height="616" rx="14" />
   <g class="drawing" transform="translate(0 0)">
-    <path class="mrq-light" d="M-24 74a616 190 0 1 0 1232 0a616 190 0 1 0 -1232 0Z" />
+    <path class="mrq-light" d="M-24 74a680 190 0 1 0 1360 0a680 190 0 1 0 -1360 0Z" />
     <text class="mrq-title" x="16" y="14" text-anchor="start">LouisAgent.Cli: the interface design</text>
-    <text class="pic-group" x="1168" y="14" text-anchor="end">Class diagram</text>
-    <rect class="mrq-rule" x="0" y="26" width="1184" height="1" rx="0" />
+    <text class="pic-group" x="1296" y="14" text-anchor="end">Class diagram</text>
+    <rect class="mrq-rule" x="0" y="26" width="1312" height="1" rx="0" />
     <g class="cls-drawing" transform="translate(0 44)">
       <path class="cls-line uses" d="M238 183L438 183" marker-end="url(#open)" />
       <path class="cls-line uses" d="M238 183L250 183Q262 183 262 195L262 287Q262 311 286 311L438 311" marker-end="url(#open)" />
-      <path class="cls-line creates" d="M683 311L883 311" marker-end="url(#arrow-blue)" />
-      <path class="pic-march" d="M683 311L883 311" />
+      <path class="cls-line creates" d="M683 311L1011 311" marker-end="url(#arrow-blue)" />
+      <path class="pic-march" d="M683 311L1011 311" />
       <path class="cls-line creates" d="M238 183L250 183Q262 183 262 171L262 79Q262 55 286 55L438 55" marker-end="url(#arrow-blue)" />
       <path class="pic-march" d="M238 183L250 183Q262 183 262 171L262 79Q262 55 286 55L438 55" />
-      <path class="cls-line holds" d="M683 55L883 55" marker-start="url(#diamond-violet)" marker-end="url(#arrow-violet)" />
-      <path class="pic-march" d="M683 55L883 55" />
+      <path class="cls-line holds" d="M683 55L1011 55" marker-start="url(#diamond-violet)" marker-end="url(#arrow-violet)" />
+      <path class="pic-march" d="M683 55L1011 55" />
+      <path class="cls-line holds" d="M683 55L835 55Q859 55 859 79L859 159Q859 183 883 183L1011 183" marker-start="url(#diamond-violet)" marker-end="url(#arrow-violet)" />
+      <path class="pic-march" d="M683 55L835 55Q859 55 859 79L859 159Q859 183 883 183L1011 183" />
       <rect class="pic-pill cls-chip uses" x="321.5" y="174" width="57" height="18" rx="9" />
       <text class="pic-pill-word cls-word quiet" x="350" y="186" text-anchor="middle">runs on</text>
       <rect class="pic-pill cls-chip uses" x="276" y="302" width="148" height="18" rx="9" />
@@ -224,8 +226,10 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <text class="pic-pill-word cls-word" x="771" y="314" text-anchor="middle">built the first time</text>
       <rect class="pic-pill cls-chip creates" x="321.5" y="46" width="57" height="18" rx="9" />
       <text class="pic-pill-word cls-word" x="350" y="58" text-anchor="middle">creates</text>
-      <rect class="pic-pill cls-chip holds" x="749.5" y="46" width="43" height="18" rx="9" />
-      <text class="pic-pill-word cls-word" x="771" y="58" text-anchor="middle">holds</text>
+      <rect class="pic-pill cls-chip holds" x="871.5" y="46" width="127" height="18" rx="9" />
+      <text class="pic-pill-word cls-word" x="935" y="58" text-anchor="middle">a call that waits</text>
+      <rect class="pic-pill cls-chip holds" x="913.5" y="174" width="43" height="18" rx="9" />
+      <text class="pic-pill-word cls-word" x="935" y="186" text-anchor="middle">holds</text>
       <rect class="cls-cover" x="0" y="129" width="238" height="108" rx="14" />
       <rect class="mrq-glass" x="0" y="129" width="238" height="108" rx="14" />
       <rect class="cls-badge tone-green" x="14" y="153" width="28" height="28" rx="9" />
@@ -258,25 +262,33 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <text class="pic-note" x="490" y="307" text-anchor="start">static, LouisAgent.Core</text>
       <path class="cls-divide" d="M452 327H669" />
       <text class="cls-member" x="452" y="345" text-anchor="start">RunAgentAsync(this IHost, run)</text>
-      <rect class="cls-cover" x="883" y="7" width="301" height="96" rx="14" />
-      <rect class="mrq-glass" x="883" y="7" width="301" height="96" rx="14" />
-      <rect class="cls-badge tone-violet" x="897" y="25" width="28" height="28" rx="9" />
-      <text class="cls-mark" x="911" y="43.5" text-anchor="middle">C</text>
-      <text class="pic-name" x="935" y="35" text-anchor="start">AgentEngine</text>
-      <text class="pic-note" x="935" y="51" text-anchor="start">LouisAgent.Core</text>
-      <path class="cls-divide" d="M897 71H1170" />
-      <text class="cls-member" x="897" y="89" text-anchor="start">StreamPromptAsync(conversation, input)</text>
-      <rect class="cls-cover" x="883" y="263" width="301" height="96" rx="14" />
-      <rect class="mrq-glass" x="883" y="263" width="301" height="96" rx="14" />
-      <rect class="cls-badge tone-violet" x="897" y="281" width="28" height="28" rx="9" />
-      <text class="cls-mark" x="911" y="299.5" text-anchor="middle">C</text>
-      <text class="pic-name" x="935" y="291" text-anchor="start">AgentHostContext</text>
-      <text class="pic-note" x="935" y="307" text-anchor="start">LouisAgent.Core</text>
-      <path class="cls-divide" d="M897 327H1170" />
-      <text class="cls-member" x="897" y="345" text-anchor="start">Engine</text>
+      <rect class="cls-cover" x="1011" y="7" width="301" height="96" rx="14" />
+      <rect class="mrq-glass" x="1011" y="7" width="301" height="96" rx="14" />
+      <rect class="cls-badge tone-green" x="1025" y="25" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="1039" y="43.5" text-anchor="middle">C</text>
+      <text class="pic-name" x="1063" y="35" text-anchor="start">ConsoleAsk</text>
+      <text class="pic-note" x="1063" y="51" text-anchor="start">a call put to you</text>
+      <path class="cls-divide" d="M1025 71H1298" />
+      <text class="cls-member" x="1025" y="89" text-anchor="start">Ask(request) ApprovalChoice</text>
+      <rect class="cls-cover" x="1011" y="135" width="301" height="96" rx="14" />
+      <rect class="mrq-glass" x="1011" y="135" width="301" height="96" rx="14" />
+      <rect class="cls-badge tone-violet" x="1025" y="153" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="1039" y="171.5" text-anchor="middle">C</text>
+      <text class="pic-name" x="1063" y="163" text-anchor="start">AgentEngine</text>
+      <text class="pic-note" x="1063" y="179" text-anchor="start">LouisAgent.Core</text>
+      <path class="cls-divide" d="M1025 199H1298" />
+      <text class="cls-member" x="1025" y="217" text-anchor="start">StreamPromptAsync(conversation, input)</text>
+      <rect class="cls-cover" x="1011" y="263" width="301" height="96" rx="14" />
+      <rect class="mrq-glass" x="1011" y="263" width="301" height="96" rx="14" />
+      <rect class="cls-badge tone-violet" x="1025" y="281" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="1039" y="299.5" text-anchor="middle">C</text>
+      <text class="pic-name" x="1063" y="291" text-anchor="start">AgentHostContext</text>
+      <text class="pic-note" x="1063" y="307" text-anchor="start">LouisAgent.Core</text>
+      <path class="cls-divide" d="M1025 327H1298" />
+      <text class="cls-member" x="1025" y="345" text-anchor="start">Engine</text>
     </g>
     <g class="cls-legend" transform="translate(0 436)">
-      <rect class="mrq-rule" x="0" y="0" width="1184" height="1" rx="0" />
+      <rect class="mrq-rule" x="0" y="0" width="1312" height="1" rx="0" />
       <text class="pic-group" x="0" y="22" text-anchor="start">How to read it</text>
       <rect class="cls-badge tone-green" x="0" y="39" width="18" height="18" rx="6" />
       <text class="pic-means" x="28" y="52.5" text-anchor="start">this project</text>
@@ -296,17 +308,20 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <text class="pic-means" x="806" y="52.5" text-anchor="start">uses</text>
     </g>
     <g class="pic-brand" transform="translate(0 0)">
-      <text class="pic-name" x="1168" y="458" text-anchor="end" aria-label="louis-agent">l<tspan class="pic-mark" dy="1.5">•</tspan><tspan dy="-1.5">uis-agent</tspan></text>
+      <text class="pic-name" x="1296" y="458" text-anchor="end" aria-label="louis-agent">l<tspan class="pic-mark" dy="1.5">•</tspan><tspan dy="-1.5">uis-agent</tspan></text>
     </g>
   </g>
-  <rect class="notebar" x="0" y="514" width="1184" height="37" rx="8" />
+  <rect class="notebar" x="0" y="514" width="1312" height="54" rx="8" />
   <g class="note-icon" transform="translate(12 524) scale(0.6667)">
     <path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" />
     <path d="M12 9h.01" />
     <path d="M11 12h1v4h1" />
   </g>
   <text class="notes" x="38" y="536">
-    <tspan class="note-head">Two types of its own:</tspan>
-    <tspan class="note-rest">the run your program calls on the host it built, and the chat that reads a line and streams the engine's answer.</tspan>
+    <tspan class="note-head">Its main types:</tspan>
+    <tspan class="note-rest">the run your program calls on the host it built, the chat that reads a line and streams the engine's answer, and the question it puts to you about a call that</tspan>
+  </text>
+  <text class="notes" x="38" y="553">
+    <tspan class="note-rest">waits.</tspan>
   </text>
 </svg>

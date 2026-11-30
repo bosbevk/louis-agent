@@ -45,6 +45,15 @@ it from the thinking. Each tool call gets one grey status line, `> Name args`, a
 `failed:` with the first line of what the tool said. A status line longer than 160 characters is cut, with `...` at
 the end. Blank lines you type are ignored.
 
+Some calls wait for you. When the host's approval policy asks about a call before it runs, a destructive one by
+default, the reply stops there, and the chat asks you on a line of its own: `? Run Pay amount=5? [y] yes, [a] yes for
+this chat, [n] no:`. Type `y` and it runs this once. Type `a` and it runs, and so does the same tool with exactly the
+same arguments for the rest of the chat, without asking again. Type `n` and it doesn't run, and the model is told
+you said no. Anything else, a blank line or the end of the input among them, counts as no, so nothing runs on an
+answer the chat didn't understand. When a reply waits on several calls, each is asked in turn, and once every one
+has its answer the reply goes on, written the same way. Each answer goes to the engine the way the API's answer
+route and the web chat's buttons send theirs, so a call is approved the same way whichever host you use.
+
 ### 3. Stopping and quitting
 
 **Ctrl+C** stops the reply that's running, and the chat shows `[stopped]`. If no reply is running, it exits. Typing
@@ -97,9 +106,11 @@ These are the types involved:
 | File | What's in it |
 |---|---|
 | `CliHost.cs` | The one call a program makes: `RunCliAsync` on the host the builder made; then one-shot or interactive |
-| `ConsoleChat.cs` | The chat on the console: the loop, a single prompt, the stream drawn as text, the usage line |
-| `Messages/CliUserText.cs` | The screen's words: the banner, the prompts, the status lines (ADR 0009) |
-| `Messages/Holes/` | The records that fill those words' holes: an error's reason, a tool call and how it ended (ADR 0119) |
+| `ConsoleChat.cs` | The chat on the console: the loop, a single prompt, the stream drawn as text, the usage line, and the calls waiting on you asked about before the reply goes on |
+| `ConsoleAsk.cs` | One call put to you, and the line you type read as an answer |
+| `ConsoleAnswer.cs` | The three letters you can answer with, `y`, `a` and `n` (ADR 0024) |
+| `Messages/CliUserText.cs` | The screen's words: the banner, the prompts, the status lines, the question about a call (ADR 0009) |
+| `Messages/Holes/` | The records that fill those words' holes: an error's reason, a tool call and how it ended, a call asked about (ADR 0119) |
 | `LouisAgent.Cli.csproj` | References core only |
 
 The program that starts it is your own. The coding agent's is `demos/louis-agent/hosts/LouisAgent.CodingCli`, which names no
@@ -124,7 +135,9 @@ bootstrap that does nothing but start it.
 The loop and the commands are covered through `AgentEngine`, in `src/tests/engine/LouisAgent.Core.Tests`. What the
 chat does with the host's stop has tests of its own, in `src/tests/hosts/LouisAgent.Cli.Tests`. `ConsoleChat` reads
 and writes through a reader and a writer, the console's unless a test hands its own, so `ConsoleChatTests` can play a
-chat whose host is stopping and read what it wrote.
+chat whose host is stopping and read what it wrote. `ConsoleAskTests` plays a model that calls a destructive tool
+under a policy that asks, types each kind of answer, and holds that the call runs only on `y` or `a`, never on `n`, a
+blank line, a word it doesn't know or a closed input, and that the reply ends either way.
 
 ## Limits and plans
 

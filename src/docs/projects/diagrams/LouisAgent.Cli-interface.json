@@ -1,7 +1,7 @@
 {
   "kind": "classes",
   "title": "LouisAgent.Cli: the interface design",
-  "caption": "Two types of its own: the run your program calls on the host it built, and the chat that reads a line and streams the engine's answer.",
+  "caption": "Its main types: the run your program calls on the host it built, the chat that reads a line and streams the engine's answer, and the question it puts to you about a call that waits.",
   "classes": {
     "types": [
       {
@@ -19,6 +19,14 @@
         "members": [
           "+RunAsync()",
           "+RunSinglePromptAsync(input)"
+        ]
+      },
+      {
+        "id": "ask",
+        "name": "ConsoleAsk",
+        "kind": "a call put to you",
+        "members": [
+          "+Ask(request) ApprovalChoice"
         ]
       },
       {
@@ -78,6 +86,12 @@
         "from": "host",
         "to": "chat",
         "kind": "creates"
+      },
+      {
+        "from": "chat",
+        "to": "ask",
+        "kind": "holds",
+        "word": "a call that waits"
       },
       {
         "from": "chat",
