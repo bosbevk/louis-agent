@@ -160,7 +160,9 @@ Nothing is applied until a person approves it in the control room.
 - **Already elsewhere:** the place and the user's text are taken out of the logs in Phase 3, step 4f (Part 3, row 14);
   a retention setting and a delete path come with F43's accounts.
 
-**Recovery, audited and approved** (Phase 6's recovery contract, B5a). F42's audit log takes in Phase 6's recovery
+**Recovery, audited and approved** (Phase 6's recovery contract, B5a; changed 2026-11-30, Louis's pick: F42 comes
+before F39, its audit line is the one record of what an agent did, and the workflow's recovery attempts are written
+as audit lines when the triage workflow is built, so `recovery.jsonl` never exists). F42's audit log takes in Phase 6's recovery
 records: each `RecoveryRecord` becomes an audit line with who ran the workflow, the tenant once F43 exists, the
 `RecoveryPolicy` version and any person's approval, and `recovery.jsonl` goes. A recovery that would change something
 outside the app (a `Compensate`, or a retry after a side effect) is never run by the workflow on its own: it is a draft

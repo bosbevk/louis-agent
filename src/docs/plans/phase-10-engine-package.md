@@ -5,6 +5,13 @@
 > **Changed 2026-11-07** (Louis: "focus on the framework first then build the agents"): *When* below no longer
 > holds for Stage A. Packaging in place (F74) is part of [the framework's track](F106-framework-track.md) and can start
 > before the engine features are done; Stage B, the engine's own repo, still waits for them.
+>
+> **Changed 2026-11-30** (Louis's milestones and picks; [the roadmap](../../../ROADMAP.md#the-road-to-the-releases)):
+> the packages are published already (F166.2, [ADR 0130](../adr/0130-the-framework-is-published-as-packages-one-tag-each.md)),
+> each versioned from a tag of its own name, so the `core-v*` tags below are superseded; the licence is MIT
+> ([ADR 0135](../adr/0135-licence-mit.md)), so the free and paid versions below are superseded too. Stage A is now
+> the hardening of those packages for the engine release, and meanwhile a package is tagged again as each feature
+> lands. Of Stage B's list, F38 (tool search) is built, as F97.3.
 
 ### Phase 10 · The engine as a developer package, after every engine feature (Louis, 2026-10-20)
 
