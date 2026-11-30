@@ -1,10 +1,11 @@
 @* The now board (ADR 0125): the busy work as tiles beside what shipped lately, day by day, in Bootstrap's two columns
    that stack on a phone, busy first, and the roadmap's milestones as steps across the width under them. What
-   shipped stands in one tray under its title. In a band, only the first busy tiles, in a row. *@
+   shipped stands in one tray under its title. On a page that asks, each part is a place with its own address. In a
+   band, only the first busy tiles, in a row, and no part with an address. *@
 @using LouisAgent.Web.Controls.Now.Parts
 @using LouisAgent.Web.Now
 <div class="now-board row g-4">
-    <section class="now-busy @BusyColumn">
+    <section id="@PlaceOf(BusyPlace)" class="now-busy @BusyColumn">
         @if (!InABand)
         {
             <h2 class="h4 mb-3">@NowWords.Words[NowPart.BusyTitle]</h2>
@@ -20,7 +21,7 @@
     </section>
     @if (!InABand)
     {
-        <section class="now-shipped col-12 col-lg-6">
+        <section id="@PlaceOf(ShippedPlace)" class="now-shipped col-12 col-lg-6">
             <h2 class="h4 mb-3">@NowWords.Words[NowPart.ShippedTitle]</h2>
             <div class="now-shipped-tray">
                 <Timeline>
@@ -45,7 +46,7 @@
     }
     @if (ShowsMilestones)
     {
-        <section class="now-ahead col-12">
+        <section id="@PlaceOf(AheadPlace)" class="now-ahead col-12">
             <h2 class="h4 mb-3">@NowWords.Words[NowPart.AheadTitle]</h2>
             <Steps Items="@Milestones"/>
         </section>

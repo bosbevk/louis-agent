@@ -37,11 +37,48 @@ public class NowBoardTests
             new Milestone(1, "The engine and the API", "Around 2026-12-21")
         ]);
 
-    /// <summary>The board drawn from the sample, whole or in a band.</summary>
-    private static IRenderedComponent<NowBoard> Board(BunitContext ctx, bool inABand = false) =>
+    /// <summary>The board drawn from the sample, whole or in a band, its parts with addresses when asked.</summary>
+    private static IRenderedComponent<NowBoard> Board(BunitContext ctx, bool inABand = false,
+        bool partsHaveAddresses = false) =>
         ctx.Render<NowBoard>(parameters => parameters
             .Add(board => board.Report, Sample)
-            .Add(board => board.InABand, inABand));
+            .Add(board => board.InABand, inABand)
+            .Add(board => board.PartsHaveAddresses, partsHaveAddresses));
+
+    /// <summary>
+    /// On a page that asks, each of the board's three parts is a place with its own address: the page's and the
+    /// part's id, so <c>/now/busy</c>, <c>/now/shipped</c> and <c>/now/ahead</c> open on that part.
+    /// </summary>
+    [Test]
+    public void EachPart_CarriesItsAddress_WhenThePageAsks()
+    {
+        using var ctx = new BunitContext();
+
+        var places = Board(ctx, partsHaveAddresses: true).FindAll("section[id]").Select(part => part.Id);
+
+        Assert.That(places, Is.EqualTo(new[] { "busy", "shipped", "ahead" }));
+    }
+
+    /// <summary>A board whose page doesn't ask gives no part an address, so it never claims one its page has.</summary>
+    [Test]
+    public void WithoutBeingAsked_NoPartCarriesAnAddress()
+    {
+        using var ctx = new BunitContext();
+
+        Assert.That(Board(ctx).FindAll("section[id]"), Is.Empty);
+    }
+
+    /// <summary>
+    /// In a band the board shows only a taste of the busy work, so no part carries an address, even when asked: the
+    /// band's own section is the place, and an address for what it hides would open on nothing.
+    /// </summary>
+    [Test]
+    public void InABand_NoPartCarriesAnAddress()
+    {
+        using var ctx = new BunitContext();
+
+        Assert.That(Board(ctx, inABand: true, partsHaveAddresses: true).FindAll("section[id]"), Is.Empty);
+    }
 
     /// <summary>
     /// Every busy piece of work is a tile with its headline, its badge, its id and day, and a bar when it names

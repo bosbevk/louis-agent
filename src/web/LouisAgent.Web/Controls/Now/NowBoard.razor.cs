@@ -8,8 +8,9 @@ namespace LouisAgent.Web.Controls.Now;
 /// <summary>
 /// What we are busy with and what landed lately, drawn from a now report: the busy work as tiles, each with its badge,
 /// its id and the day it was last worked on and a bar for its parts, beside what shipped, newest day first, each
-/// day's headlines and its chips, and under both where it's going, the roadmap's milestones as numbered steps. In a
-/// band it draws only the first three tiles, in a row, as a taste of the page.
+/// day's headlines and its chips, and under both where it's going, the roadmap's milestones as numbered steps. On a
+/// page that asks, each of the three parts has its own address. In a band it draws only the first three tiles, in a
+/// row, as a taste of the page.
 /// </summary>
 /// <remarks>
 /// Composite, in Razor, as <see cref="TileRow"/> and <see cref="History.Timeline"/> are: the board only lays out the
@@ -17,8 +18,10 @@ namespace LouisAgent.Web.Controls.Now;
 /// theme reaches it without the board naming one. Its two columns are Bootstrap's grid, side by side on a wide screen
 /// and one under the other on a phone, busy first, with the milestones across the whole width under them. What
 /// shipped stands in the surface tool's tray, so a theme with depth draws it as one card and one without leaves it on
-/// the page.
+/// the page. A part's address is its section's id after the page's own, as every place on a page has one, so a link
+/// or the guide can open the page on what shipped.
 /// </remarks>
+/// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0107-every-section-has-an-address.md">ADR 0107: every section has an address</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0125-a-site-is-configured-framework-components.md">ADR 0125: a site is configured framework components</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0132-words-come-from-a-dictionary-factory.md">ADR 0132: words come from a dictionary factory</seealso>
 public partial class NowBoard
@@ -29,11 +32,29 @@ public partial class NowBoard
     /// <summary>The look of an id beside its words: small and quiet, in the code face.</summary>
     private const string IdClasses = "font-monospace text-body-tertiary small";
 
+    /// <summary>The busy part's id, the last word of its address, as in <c>/now/busy</c>.</summary>
+    public const string BusyPlace = "busy";
+
+    /// <summary>The shipped part's id, the last word of its address, as in <c>/now/shipped</c>.</summary>
+    public const string ShippedPlace = "shipped";
+
+    /// <summary>The milestones' id, the last word of their address, as in <c>/now/ahead</c>.</summary>
+    public const string AheadPlace = "ahead";
+
     /// <summary>The report to draw, as the site's host read it.</summary>
     [Parameter, EditorRequired] public NowReport Report { get; set; } = default!;
 
     /// <summary>Whether the board stands in another page's band, showing only the first three busy tiles.</summary>
     [Parameter] public bool InABand { get; set; }
+
+    /// <summary>Whether each part of the board is a place with its own address on the page.</summary>
+    [Parameter] public bool PartsHaveAddresses { get; set; }
+
+    /// <summary>
+    /// A part's id when its page asked for one. A band shows only a taste of the busy work, so none of its parts
+    /// claims an address: the band's own section is the place.
+    /// </summary>
+    private string? PlaceOf(string place) => PartsHaveAddresses && !InABand ? place : null;
 
     /// <summary>The busy work the board shows as tiles: all of it, or the first few in a band.</summary>
     private IEnumerable<BusyItem> BusyTiles => InABand ? Report.Busy.Take(TilesInABand) : Report.Busy;

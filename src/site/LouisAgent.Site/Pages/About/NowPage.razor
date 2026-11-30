@@ -4,13 +4,14 @@
 <PageHead Description="@Words[NowPagePart.Description]" />
 
 @* The work going on behind the site: the page's heading, then the report its host read from GitHub on the
-   framework's now board, with when it was read. While it waits it says so, and when the host has no report it says
-   the work couldn't be fetched and links the records on GitHub, so a report is never made up. *@
+   framework's now board, with when it was read, each of the board's parts at its own address. While it waits it
+   says so, and when the host has no report it says the work couldn't be fetched and links the records on GitHub,
+   so a report is never made up. *@
 <Band Id="top" Topic="@Words[NowPagePart.Topic]" Title="@Words[NowPagePart.Title]" Summary="@Words[NowPagePart.Summary]">
     @if (_report is not null)
     {
         <NoteLine Text="@ReadLineOf(_report)" />
-        <NowBoard Report="_report" />
+        <NowBoard Report="_report" PartsHaveAddresses="true" />
     }
     else if (Unreachable)
     {

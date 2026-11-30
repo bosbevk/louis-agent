@@ -1,6 +1,7 @@
 using LouisAgent.Site.Content.Now;
 using LouisAgent.Site.Content.Now.Parts;
 using LouisAgent.Site.Pages.About;
+using LouisAgent.Web.Controls.Site.Addresses;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace LouisAgent.Site.Tests.Pages.About;
@@ -34,6 +35,31 @@ public class NowPageTests
             Assert.That(cut.Markup, Does.Contain(NowPageWords.SayReadAt(SampleNow.ReadAt, TimeZoneInfo.Local)));
             Assert.That(host.Requests.Select(request => request.Url),
                 Is.EqualTo(new[] { "http://localhost/v1/site/now" }));
+        });
+    }
+
+    /// <summary>
+    /// With the report drawn, every section is still a named area, and each part of the board is a place with its own
+    /// address under the page's, so a link or the guide opens the page on what was just finished.
+    /// </summary>
+    [Test]
+    public void WithTheReport_EachPartOfTheBoard_HasItsOwnAddress()
+    {
+        using var ctx = SitePageContext.Create();
+        ctx.Services.AddSingleton(SampleNow.Browser(SampleNow.Serving()));
+        var addresses = SiteAddresses.From("home", typeof(NowPage).Assembly);
+
+        var cut = ctx.Render<NowPage>();
+
+        cut.WaitForAssertion(() => Assert.That(cut.FindAll(".now-board"), Has.Count.EqualTo(1)));
+        var ids = cut.FindAll("section:not([role=dialog])").Select(section => section.GetAttribute("id") ?? "")
+            .ToList();
+        Assert.Multiple(() =>
+        {
+            Assert.That(ids, Is.EqualTo(new[] { "top", "busy", "shipped", "ahead" }));
+            Assert.That(ids.Skip(1).Select(id => addresses.Address("/now", id)),
+                Is.EqualTo(new[] { "/now/busy", "/now/shipped", "/now/ahead" }));
+            Assert.That(addresses.Read("/now/shipped"), Is.EqualTo(new SiteAddress("/now", "shipped")));
         });
     }
 
