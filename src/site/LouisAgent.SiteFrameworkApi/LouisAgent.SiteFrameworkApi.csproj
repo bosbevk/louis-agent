@@ -19,10 +19,10 @@
         <ProjectReference Include="..\..\hosts\LouisAgent.Api.Evals\LouisAgent.Api.Evals.csproj" />
         <!-- The budgets and a visitor's own day (F7.1), as louis-agent.dev's host takes them. -->
         <ProjectReference Include="..\..\hosts\LouisAgent.Api.Budgets\LouisAgent.Api.Budgets.csproj" />
-        <!-- Who its agent is, and the two packs it names: this program's catalogue is the one place that knows them. -->
-        <ProjectReference Include="..\LouisAgent.Identities.Framework\LouisAgent.Identities.Framework.csproj" />
+        <!-- Its agent, the framework Orbi, which brings its identity and the packs it asks for; and the docs pack,
+             whose instance this program builds with its own settings. -->
+        <ProjectReference Include="..\LouisAgent.Agents.Framework\LouisAgent.Agents.Framework.csproj" />
         <ProjectReference Include="..\..\..\packs\tools\LouisAgent.Packs.Docs\LouisAgent.Packs.Docs.csproj" />
-        <ProjectReference Include="..\..\..\packs\tools\LouisAgent.Packs.Site\LouisAgent.Packs.Site.csproj" />
         <!-- The web app this program serves. Its files reach this project's output through this reference. -->
         <ProjectReference Include="..\LouisAgent.SiteFramework\LouisAgent.SiteFramework.csproj" />
     </ItemGroup>

@@ -1,16 +1,20 @@
+using LouisAgent.Agents.Framework;
 using LouisAgent.Api.Evals.Testing;
 using LouisAgent.Core.Anthropic;
+using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Hosting;
+using LouisAgent.Core.Hosting.Builder;
+using LouisAgent.Core.Hosting.EnvFiles;
 using LouisAgent.Core.Web;
 using LouisAgent.Evals.Files.Json;
 using LouisAgent.Identities.Framework;
-using LouisAgent.SiteFrameworkApi;
+using LouisAgent.Packs.Docs;
 
 namespace LouisAgent.SiteFramework.Tests.Evals;
 
 /// <summary>
-/// The framework Orbi's eval, replayed from the recordings kept in git (F126.5.2): every fact of every turn is met,
-/// with no key and no model, and over no docs, since the tools' answers are played back too (FX235). A change to its
+/// The framework Orbi's eval, replayed from the recordings kept in git: every fact of every turn is met, with no
+/// key and no model, and over no docs, since the tools' answers are played back too. A change to its
 /// prompt or its tools asks the recording something it doesn't hold, and this turns red until a live run records
 /// again.
 /// </summary>
@@ -41,6 +45,17 @@ public class FrameworkEvalReplayTests
         ["RATES_FILE"] = Path.Combine(TestPaths.RepoRoot, "src", "site", "config", "rates.json")
     };
 
+    /// <summary>
+    /// The catalogue the framework site's program builds: the .env files loaded, the docs pack's instance from the
+    /// settings, then the framework Orbi with one line.
+    /// </summary>
+    private static AgentCatalog FrameworkCatalogue()
+    {
+        HostEnvironment.Load();
+        return new LouisAgentBuilder().AddPack(new DocsPack(DocsOptions.FromEnvironment())).AddFrameworkOrbi()
+            .BuildCatalog();
+    }
+
     /// <summary>What the framework site's program composes besides its catalogue: the web and one provider.</summary>
     private static readonly HostServices Services = new(WebAccess.Create, Providers: [AnthropicProvider.Instance]);
 
@@ -51,7 +66,7 @@ public class FrameworkEvalReplayTests
     [Test]
     public async Task TheFrameworksEval_ReplayedFromItsRecordings_MeetsEveryFact_InEveryConversation_OverNoDocs()
     {
-        var replayed = await EvalReplay.AssertFactsMetAsync(FrameworkCatalog.Create, Services, FrameworkSettings,
+        var replayed = await EvalReplay.AssertFactsMetAsync(FrameworkCatalogue, Services, FrameworkSettings,
             "framework", Recordings);
 
         using var file = new StreamReader(new FrameworkIdentity().Prompts
