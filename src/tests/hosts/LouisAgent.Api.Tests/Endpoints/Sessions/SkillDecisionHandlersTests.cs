@@ -46,7 +46,7 @@ public class SkillDecisionHandlersTests
 
                             """;
         File.WriteAllText(Path.Combine(folder, "SKILL.md"), skillFile);
-        session.Conversation.Drafted(name);
+        session.Conversation.AwaitDecision(name);
         return name;
     }
 

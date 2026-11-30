@@ -26,7 +26,7 @@ public class SkillDraftedEventTests
         [System.ComponentModel.Description("Drafts the skill.")]
         public string Draft()
         {
-            TurnTools.Current!.Chat.Drafted("line-count");
+            TurnTools.Current!.Chat.AwaitDecision("line-count");
             return "drafted";
         }
     }

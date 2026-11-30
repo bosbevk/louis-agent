@@ -68,7 +68,7 @@ public sealed class Conversation
     /// Notes a skill this chat drafted: it waits for the person's decision, and can't be used until it comes; drafted
     /// again, it is new words, so it waits again.
     /// </summary>
-    internal void Drafted(string name)
+    internal void AwaitDecision(string name)
     {
         _drafts.Remove(name);
         _awaiting.Add(name);
@@ -80,14 +80,14 @@ public sealed class Conversation
     public IReadOnlySet<string> DraftsAwaitingDecision => _awaiting;
 
     /// <summary>The person kept the draft for this chat only: it is usable here, and nowhere else.</summary>
-    internal void KeptForThisChat(string name)
+    internal void KeepForThisChat(string name)
     {
         _awaiting.Remove(name);
         _drafts.Add(name);
     }
 
     /// <summary>The person approved the draft for every chat, or dropped it: it is no longer this chat's own.</summary>
-    internal void Decided(string name)
+    internal void ForgetDraft(string name)
     {
         _awaiting.Remove(name);
         _drafts.Remove(name);
@@ -109,18 +109,18 @@ public sealed class Conversation
     internal ApprovalAnswers Answers { get; } = new();
 
     /// <summary>Every request for approval that waits has the person's answer, so the turn can go on.</summary>
-    public bool ApprovalsAnswered => Answers.Whole(_messages);
+    public bool ApprovalsAnswered => Answers.IsWhole(_messages);
 
     /// <summary>The requests for approval that wait with no answer from the person yet.</summary>
-    public int ApprovalsOutstanding => Answers.Outstanding(_messages);
+    public int ApprovalsOutstanding => Answers.CountOutstanding(_messages);
 
     /// <summary>
     /// What the person's new message sends: the rejection of any request for approval they wrote over instead of
     /// answering, then their words with the notes kept since the last turn.
     /// </summary>
-    internal List<ChatMessage> Saying(string userInput) =>
+    internal List<ChatMessage> MessagesFor(string userInput) =>
     [
-        .. Answers.WrittenOver(_messages),
+        .. Answers.RejectWaiting(_messages),
         new(ChatRole.User, WithNotes(userInput))
     ];
 

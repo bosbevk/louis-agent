@@ -39,8 +39,8 @@ internal sealed class PendingApprovals
     public static PendingApprovals In(IReadOnlyList<ChatMessage> history) => new(history);
 
     /// <summary>The chat asked for this id.</summary>
-    public bool Asked(string requestId) => _asked.ContainsKey(requestId);
+    public bool HasAsked(string requestId) => _asked.ContainsKey(requestId);
 
     /// <summary>The history holds this id's answer.</summary>
-    public bool Answered(string requestId) => _answered.Contains(requestId);
+    public bool HasAnswered(string requestId) => _answered.Contains(requestId);
 }

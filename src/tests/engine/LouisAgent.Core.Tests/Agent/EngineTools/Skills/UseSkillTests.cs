@@ -124,7 +124,7 @@ public class UseSkillTests
         string mine = await Read("line-count", engine =>
         {
             var chat = engine.StartConversation();
-            chat.Drafted("line-count");
+            chat.AwaitDecision("line-count");
             engine.DecideSkill(chat, "line-count", SkillDecision.ThisChatOnly);
             return chat;
         });

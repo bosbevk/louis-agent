@@ -29,7 +29,7 @@ internal sealed class SkillDecisions(Func<SkillLibrary> library)
             SkillToolMessage.DraftApprovedNote),
         SkillDecision.Rejected => FromTheLibrary(library().Reject(name), chat, name,
             SkillToolMessage.DraftRejectedNote),
-        _ => KeptForThisChat(chat, name)
+        _ => KeepForThisChat(chat, name)
     };
 
     /// <summary>
@@ -40,15 +40,15 @@ internal sealed class SkillDecisions(Func<SkillLibrary> library)
     {
         if (reply is null) return NoDraft(name);
 
-        chat?.Decided(name);
-        Told(chat, name, note);
+        chat?.ForgetDraft(name);
+        Tell(chat, name, note);
         return new SkillDecisionReceipt(SkillDecisionStatus.Decided, reply);
     }
 
     /// <summary>
     /// The draft kept for the chat that made it; refused when no draft has the name, or when this chat didn't make it.
     /// </summary>
-    private SkillDecisionReceipt KeptForThisChat(Conversation? chat, string name)
+    private SkillDecisionReceipt KeepForThisChat(Conversation? chat, string name)
     {
         if (!library().IsDraft(name)) return NoDraft(name);
         if (chat is null || !(chat.DraftsAwaitingDecision.Contains(name) || chat.Drafts.Contains(name)))
@@ -58,15 +58,15 @@ internal sealed class SkillDecisions(Func<SkillLibrary> library)
                 MessageText.Format(UserText.DraftNotThisChats, elsewhere));
         }
 
-        chat.KeptForThisChat(name);
-        Told(chat, name, SkillToolMessage.DraftKeptForThisChatNote);
+        chat.KeepForThisChat(name);
+        Tell(chat, name, SkillToolMessage.DraftKeptForThisChatNote);
         var kept = new DraftKeptForThisChatHoles(name);
         return new SkillDecisionReceipt(SkillDecisionStatus.Decided,
             MessageText.Format(UserText.DraftKeptForThisChat, kept));
     }
 
     /// <summary>A note for the chat's model, which never sees the decision itself, on its next turn.</summary>
-    private static void Told(Conversation? chat, string name, SkillToolMessage note)
+    private static void Tell(Conversation? chat, string name, SkillToolMessage note)
     {
         var decided = new DraftDecidedHoles(name);
         chat?.Note(MessageText.Format(note, decided));

@@ -60,7 +60,7 @@ public class SkillDecisionsTests
     {
         var engine = Engine();
         var chat = engine.StartConversation();
-        chat.Drafted(Draft);
+        chat.AwaitDecision(Draft);
 
         string read = await ReadAsync(engine, chat);
 
@@ -78,7 +78,7 @@ public class SkillDecisionsTests
     {
         var engine = Engine();
         var chat = engine.StartConversation();
-        chat.Drafted(Draft);
+        chat.AwaitDecision(Draft);
 
         var receipt = engine.DecideSkill(chat, Draft, SkillDecision.ThisChatOnly);
         string mine = await ReadAsync(engine, chat);
@@ -99,7 +99,7 @@ public class SkillDecisionsTests
     {
         var engine = Engine();
         var chat = engine.StartConversation();
-        chat.Drafted(Draft);
+        chat.AwaitDecision(Draft);
 
         var receipt = engine.DecideSkill(chat, Draft, SkillDecision.Approved);
         string theirs = await ReadAsync(engine, engine.StartConversation());
@@ -118,7 +118,7 @@ public class SkillDecisionsTests
     {
         var engine = Engine();
         var chat = engine.StartConversation();
-        chat.Drafted(Draft);
+        chat.AwaitDecision(Draft);
 
         var receipt = engine.DecideSkill(chat, Draft, SkillDecision.Rejected);
         string mine = await ReadAsync(engine, chat);
@@ -140,7 +140,7 @@ public class SkillDecisionsTests
     {
         var engine = Engine();
         var chat = engine.StartConversation();
-        chat.Drafted(Draft);
+        chat.AwaitDecision(Draft);
 
         engine.HandleUserCommand($"/approve {Draft}", null, chat);
         var pressedAfter = engine.DecideSkill(chat, Draft, SkillDecision.Rejected);
@@ -160,7 +160,7 @@ public class SkillDecisionsTests
     {
         var engine = Engine();
         var chat = engine.StartConversation();
-        chat.Drafted(Draft);
+        chat.AwaitDecision(Draft);
 
         var receipt = engine.DecideSkill(engine.StartConversation(), Draft, SkillDecision.ThisChatOnly);
 

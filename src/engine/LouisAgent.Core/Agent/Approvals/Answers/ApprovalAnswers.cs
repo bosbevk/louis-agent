@@ -53,17 +53,17 @@ internal sealed class ApprovalAnswers
         {
             var pending = PendingApprovals.In(history);
             if (!pending.Readable) return new ApprovalAnswerReceipt(ApprovalAnswerStatus.UnreadableHistory, 0);
-            if (!pending.Asked(requestId))
-                return new ApprovalAnswerReceipt(ApprovalAnswerStatus.UnknownRequest, Outstanding(pending));
-            if (_kept.ContainsKey(requestId) || pending.Answered(requestId))
-                return new ApprovalAnswerReceipt(ApprovalAnswerStatus.AlreadyAnswered, Outstanding(pending));
+            if (!pending.HasAsked(requestId))
+                return new ApprovalAnswerReceipt(ApprovalAnswerStatus.UnknownRequest, CountOutstanding(pending));
+            if (_kept.ContainsKey(requestId) || pending.HasAnswered(requestId))
+                return new ApprovalAnswerReceipt(ApprovalAnswerStatus.AlreadyAnswered, CountOutstanding(pending));
 
             var request = pending.Waiting.Single(waiting => waiting.RequestId == requestId);
             _kept[requestId] = choice == ApprovalChoice.Rejected
                 ? AnswerTo(request, approved: false, AgentToolMessage.ApprovalRejected)
                 : AnswerTo(request, approved: true, reason: null);
             if (choice == ApprovalChoice.ApprovedForThisChat) _forThisChat.Add(requestId);
-            return new ApprovalAnswerReceipt(ApprovalAnswerStatus.Recorded, Outstanding(pending));
+            return new ApprovalAnswerReceipt(ApprovalAnswerStatus.Recorded, CountOutstanding(pending));
         }
     }
 
@@ -91,26 +91,26 @@ internal sealed class ApprovalAnswers
         request.ToolCall is FunctionCallContent call && _approvedForThisChat.Contains(CallKey.Of(call));
 
     /// <summary>Every request that waits has its answer kept, so the set can go on.</summary>
-    public bool Whole(IReadOnlyList<ChatMessage> history)
+    public bool IsWhole(IReadOnlyList<ChatMessage> history)
     {
         lock (_gate)
         {
             var pending = PendingApprovals.In(history);
-            return pending.Readable && pending.Waiting.Count > 0 && Outstanding(pending) == 0;
+            return pending.Readable && pending.Waiting.Count > 0 && CountOutstanding(pending) == 0;
         }
     }
 
     /// <summary>The requests that wait with no answer kept.</summary>
-    public int Outstanding(IReadOnlyList<ChatMessage> history)
+    public int CountOutstanding(IReadOnlyList<ChatMessage> history)
     {
-        lock (_gate) return Outstanding(PendingApprovals.In(history));
+        lock (_gate) return CountOutstanding(PendingApprovals.In(history));
     }
 
     /// <summary>
     /// What the person's new message closes, sent before it: every request that waits, answered as a rejection that
     /// says they wrote instead, with the kept answers dropped; nothing when no request waits.
     /// </summary>
-    public IReadOnlyList<ChatMessage> WrittenOver(IReadOnlyList<ChatMessage> history)
+    public IReadOnlyList<ChatMessage> RejectWaiting(IReadOnlyList<ChatMessage> history)
     {
         lock (_gate)
         {
@@ -140,14 +140,14 @@ internal sealed class ApprovalAnswers
                 throw new InvalidOperationException(MessageText.Format(AgentErrorMessage.ApprovalHistoryUnreadable));
             if (pending.Waiting.Count == 0 || _kept.Count == 0)
                 throw new InvalidOperationException(MessageText.Format(AgentErrorMessage.NoApprovalAnswers));
-            if (Outstanding(pending) is var outstanding and > 0)
+            if (CountOutstanding(pending) is var outstanding and > 0)
             {
                 var stillWaiting = new ApprovalsStillWaitingHoles(outstanding);
                 throw new InvalidOperationException(
                     MessageText.Format(AgentErrorMessage.ApprovalsStillWaiting, stillWaiting));
             }
 
-            var answers = new ChatMessage(ChatRole.User, [.. pending.Waiting.Select(Committed)]);
+            var answers = new ChatMessage(ChatRole.User, [.. pending.Waiting.Select(Commit)]);
             _kept.Clear();
             _forThisChat.Clear();
             return answers;
@@ -158,7 +158,7 @@ internal sealed class ApprovalAnswers
     /// The results that close each call a chat's history approved but holds no result for, as a host stopped mid-call
     /// leaves it, so the tool loop never runs it again; none when every approved call has its result.
     /// </summary>
-    public static IReadOnlyList<ChatMessage> Interrupted(IReadOnlyList<ChatMessage> history)
+    public static IReadOnlyList<ChatMessage> CloseInterrupted(IReadOnlyList<ChatMessage> history)
     {
         var contents = history.SelectMany(message => message.Contents).ToList();
         var resulted = contents.OfType<FunctionResultContent>().Select(result => result.CallId)
@@ -194,7 +194,7 @@ internal sealed class ApprovalAnswers
     /// A kept answer as its set goes on: one that approves its call for this chat is marked so, and the chat
     /// remembers the call once the answer joins its history. Asked under the lock.
     /// </summary>
-    private ToolApprovalResponseContent Committed(ToolApprovalRequestContent request)
+    private ToolApprovalResponseContent Commit(ToolApprovalRequestContent request)
     {
         var answer = _kept[request.RequestId];
         if (!_forThisChat.Contains(request.RequestId)) return answer;
@@ -211,7 +211,7 @@ internal sealed class ApprovalAnswers
         mark is true or JsonElement { ValueKind: JsonValueKind.True };
 
     /// <summary>The requests that wait with no answer kept.</summary>
-    private int Outstanding(PendingApprovals pending) =>
+    private int CountOutstanding(PendingApprovals pending) =>
         pending.Waiting.Count(request => !_kept.ContainsKey(request.RequestId));
 
     /// <summary>

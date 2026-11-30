@@ -637,7 +637,7 @@ A host that keeps its chats keeps the answers before any call they approve runs.
 and starts the tool loop. When the host can't keep them, nothing runs, nothing is remembered, and the set waits to be
 answered again. A host that stops mid-call can still leave a chat whose history holds a call's approval but not its
 result, and the tool loop would run such a call again. So `ResumeConversation` closes each one, with a result that
-tells the model it may or may not have run (`ApprovalAnswers.Interrupted`), and no approved call ever runs twice.
+tells the model it may or may not have run (`ApprovalAnswers.CloseInterrupted`), and no approved call ever runs twice.
 
 The library marks a request in the history it reads, so the engine never hands the tool loop its own messages.
 `ToolLoopHistory` gives it a copy of each message that holds a request or an answer, made with `FunctionCallCopy`, and

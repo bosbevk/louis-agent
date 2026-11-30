@@ -15,9 +15,9 @@ public class ConversationDraftsTests
         var chat = new Conversation([]);
         var other = new Conversation([]);
 
-        chat.Drafted("word-count");
-        chat.Drafted("line-count");
-        chat.Drafted("word-count");
+        chat.AwaitDecision("word-count");
+        chat.AwaitDecision("line-count");
+        chat.AwaitDecision("word-count");
 
         Assert.Multiple(() =>
         {

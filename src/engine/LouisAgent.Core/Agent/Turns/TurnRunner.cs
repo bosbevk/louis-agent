@@ -94,11 +94,11 @@ internal sealed class TurnRunner(
         CancellationToken cancellationToken = default)
     {
         // A whole set of answers goes on first, as its own turn; the person's words are the turn after it.
-        string answered = conversation.Answers.Whole(conversation.Messages)
+        string answered = conversation.Answers.IsWhole(conversation.Messages)
             ? await ProcessTurnAsync(conversation, [conversation.Answers.Take(conversation.Messages)],
                 cancellationToken)
             : string.Empty;
-        return answered + await ProcessTurnAsync(conversation, conversation.Saying(userInput), cancellationToken);
+        return answered + await ProcessTurnAsync(conversation, conversation.MessagesFor(userInput), cancellationToken);
     }
 
     /// <summary>One turn, opened by the messages it sends, its reply read whole.</summary>
@@ -139,12 +139,12 @@ internal sealed class TurnRunner(
         [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
         // A whole set of answers goes on first, as its own turn; the person's words are the turn after it.
-        if (conversation.Answers.Whole(conversation.Messages))
+        if (conversation.Answers.IsWhole(conversation.Messages))
             await foreach (var update in StreamAnswersAsync(conversation,
                                conversation.Answers.Take(conversation.Messages), cancellationToken))
                 yield return update;
-        var said = StreamTurnAsync(conversation, () => conversation.Saying(userInput), userInput, cancellationToken);
-        await foreach (var update in said)
+        await foreach (var update in StreamTurnAsync(conversation, () => conversation.MessagesFor(userInput),
+                           userInput, cancellationToken))
             yield return update;
     }
 

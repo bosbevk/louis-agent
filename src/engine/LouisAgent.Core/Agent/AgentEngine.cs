@@ -206,7 +206,7 @@ public sealed class AgentEngine
         var said = conversation.ToolsChangedSinceSaved ? _staleThinking.Restore(savedMessages) : savedMessages;
         conversation.AddRange(said);
         // A call approved but cut off before its result was kept is closed, so the tool loop never runs it again.
-        conversation.AddRange(ApprovalAnswers.Interrupted(conversation.Messages));
+        conversation.AddRange(ApprovalAnswers.CloseInterrupted(conversation.Messages));
         return conversation;
     }
 
