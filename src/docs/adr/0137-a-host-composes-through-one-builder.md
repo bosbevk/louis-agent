@@ -36,10 +36,8 @@ framework: every host library and every program on it.
 - **A console host owns the host it was given**: it starts it, runs, then stops and disposes it, even when the run
   fails. Asked to stop, it cancels the run and waits for it, at most a named grace period, before it stops and
   disposes the host, so a run never outlives the services it uses unseen; a run still going after the grace is left
-  behind, and the log says so. The MCP server is the one exception for now. Its transport runs on a second host of
-  the MCP SDK's own, which logs to stderr by its own setting, and the program's host is only where the parts were
-  composed, disposed when the server finishes. F140.2's register phase moves the SDK onto the program's own builder,
-  and the exception ends then.
+  behind, and the log says so. The MCP server runs on the program's one host too: its SDK registers on the
+  builder's own services, and the builder is the one its transport needs.
 
 `AgentHost.Build`, `AgentCatalog` and `HostServices` stay public, for a host that wants its parts by hand.
 

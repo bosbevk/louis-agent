@@ -538,10 +538,11 @@ default, to end with a core dump where the system's core limit allows one, which
 since that one takes SIGQUIT on every platform but WASI. A web host never names `agent.Console()`, so it keeps
 .NET's lifetime, which Docker's graceful stop relies on.
 
-The MCP server is, for now, the one exception to all of this. `RunMcpAsync` hands the catalogue and the services to
-a second host of the MCP SDK's own, which runs the transport and logs to stderr by its own setting rather than
-through core's logger, and the outer host is disposed when it finishes. `AgentHost.Build`, `AgentCatalog` and
-`HostServices` stay public for a host that wants its parts by hand.
+The MCP server runs on the program's one host too. Its program asks `McpHost.CreateBuilder` for the builder its
+transport needs, .NET's console host for stdio or a web host for HTTP, and `Mcp()` registers the MCP SDK's server, the
+tool host and the catalogue's tools and feeds on that builder's services, so nothing builds a second host and its
+lines go through core's logger like every host's. `AgentHost.Build`, `AgentCatalog` and `HostServices` stay public
+for a host that wants its parts by hand.
 
 *Decided in:* F140.1, [ADR 0137](../adr/0137-a-host-composes-through-one-builder.md),
 [ADR 0120](../adr/0120-nothing-is-hand-wired-from-the-framework.md),
