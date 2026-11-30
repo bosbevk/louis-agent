@@ -63,7 +63,7 @@ tool (`/draw-a-diagram`), never Mermaid, and a rewrite keeps every picture the d
 | How-to | An `activity` flow of its steps, beside them; none when it has no steps, such as a table of fixes |
 | Reference | A `classes` or `package` picture of what it lists, where it lists types or projects |
 | Explanation | The story's pictures, each beside its part: a `component` flow, a `sequence`, an `object` flow; a project doc shows what its kind asks (`ProjectDocsTests`) |
-| Plan | Its four pictures (`/plan-a-feature`) |
+| Plan | Those of its four pictures that fit (`/plan-a-feature`) |
 
 ## The sentence rules
 

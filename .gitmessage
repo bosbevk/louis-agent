@@ -17,7 +17,8 @@
 #           fix(fx14): the prompt budget counts cached tokens
 #
 # ---- Never ----------------------------------------------------------
-#   No Co-Authored-By, and no other line that names Claude.
+#   No line that names Claude, but for the last line of a commit Claude
+#   wrote: Co-Authored-By: Claude <noreply@anthropic.com>
 #   No author but Louis Marais <84603591+bosbevk@users.noreply.github.com>.
 #
 # Lines starting with # are dropped by git. The rest is in /ship-it.

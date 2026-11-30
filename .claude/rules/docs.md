@@ -99,7 +99,7 @@ records, links, and how big a file that Claude loads may be.
   change Louis approves during the build goes under *Approved during the build*. It holds at most about ten
   steps (Louis, 2026-10-28). Bigger work is a parent with dotted children (`F49.1`), each with its own plan,
   branch, PR, done-when and write-up, so `main` moves every few days. A done plan is deleted in the PR that
-  finishes its work, after its lasting parts are in an ADR, a project doc or a write-up. Its sections and its four
+  finishes its work, after its lasting parts are in an ADR, a project doc or a write-up. Its sections and its
   diagrams are in `/plan-a-feature` and in [the plans' README](../../src/docs/plans/README.md).
 - **A feature doc and a fix doc** (`src/docs/features/`, `src/docs/fixes/`) say what and why. A fix doc has
   *Symptom* (the exact error), *Cause* (proved), *Fix*, *Tests*, *Confirmed* and *Lesson*. When the work is done,
