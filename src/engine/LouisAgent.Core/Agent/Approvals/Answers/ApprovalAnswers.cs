@@ -1,6 +1,7 @@
 using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Agent.Messages;
 using LouisAgent.Core.Agent.Messages.Holes.Approvals;
+using LouisAgent.SessionStream.Wire.Replies.Approvals;
 using Microsoft.Extensions.AI;
 
 namespace LouisAgent.Core.Agent.Approvals.Answers;
@@ -22,31 +23,46 @@ internal sealed class ApprovalAnswers
     /// <summary>The answers kept so far, by their request's id.</summary>
     private readonly Dictionary<string, ToolApprovalResponseContent> _kept = new(StringComparer.Ordinal);
 
+    /// <summary>Held while the kept answers are read or changed, so two answers at once never both count.</summary>
+    private readonly Lock _gate = new();
+
     /// <summary>
     /// Keeps the person's answer to a request that waits, and says how many still wait; any other answer is refused
     /// and the first answer stands.
     /// </summary>
     public ApprovalAnswerReceipt Record(IReadOnlyList<ChatMessage> history, string requestId, bool approved)
     {
-        var pending = PendingApprovals.In(history);
-        if (!pending.Readable) return new ApprovalAnswerReceipt(ApprovalAnswerStatus.UnreadableHistory, 0);
-        if (!pending.Asked(requestId))
-            return new ApprovalAnswerReceipt(ApprovalAnswerStatus.UnknownRequest, Outstanding(pending));
-        if (_kept.ContainsKey(requestId) || pending.Answered(requestId))
-            return new ApprovalAnswerReceipt(ApprovalAnswerStatus.AlreadyAnswered, Outstanding(pending));
+        lock (_gate)
+        {
+            var pending = PendingApprovals.In(history);
+            if (!pending.Readable) return new ApprovalAnswerReceipt(ApprovalAnswerStatus.UnreadableHistory, 0);
+            if (!pending.Asked(requestId))
+                return new ApprovalAnswerReceipt(ApprovalAnswerStatus.UnknownRequest, Outstanding(pending));
+            if (_kept.ContainsKey(requestId) || pending.Answered(requestId))
+                return new ApprovalAnswerReceipt(ApprovalAnswerStatus.AlreadyAnswered, Outstanding(pending));
 
-        var request = pending.Waiting.Single(waiting => waiting.RequestId == requestId);
-        _kept[requestId] = approved
-            ? AnswerTo(request, approved, reason: null)
-            : AnswerTo(request, approved, AgentToolMessage.ApprovalRejected);
-        return new ApprovalAnswerReceipt(ApprovalAnswerStatus.Recorded, Outstanding(pending));
+            var request = pending.Waiting.Single(waiting => waiting.RequestId == requestId);
+            _kept[requestId] = approved
+                ? AnswerTo(request, approved, reason: null)
+                : AnswerTo(request, approved, AgentToolMessage.ApprovalRejected);
+            return new ApprovalAnswerReceipt(ApprovalAnswerStatus.Recorded, Outstanding(pending));
+        }
     }
 
     /// <summary>Every request that waits has its answer kept, so the set can go on.</summary>
     public bool Whole(IReadOnlyList<ChatMessage> history)
     {
-        var pending = PendingApprovals.In(history);
-        return pending.Readable && pending.Waiting.Count > 0 && Outstanding(pending) == 0;
+        lock (_gate)
+        {
+            var pending = PendingApprovals.In(history);
+            return pending.Readable && pending.Waiting.Count > 0 && Outstanding(pending) == 0;
+        }
+    }
+
+    /// <summary>The requests that wait with no answer kept.</summary>
+    public int Outstanding(IReadOnlyList<ChatMessage> history)
+    {
+        lock (_gate) return Outstanding(PendingApprovals.In(history));
     }
 
     /// <summary>
@@ -55,15 +71,18 @@ internal sealed class ApprovalAnswers
     /// </summary>
     public IReadOnlyList<ChatMessage> WrittenOver(IReadOnlyList<ChatMessage> history)
     {
-        var pending = PendingApprovals.In(history);
-        if (!pending.Readable)
-            throw new InvalidOperationException(MessageText.Format(AgentErrorMessage.ApprovalHistoryUnreadable));
-        if (pending.Waiting.Count == 0) return [];
+        lock (_gate)
+        {
+            var pending = PendingApprovals.In(history);
+            if (!pending.Readable)
+                throw new InvalidOperationException(MessageText.Format(AgentErrorMessage.ApprovalHistoryUnreadable));
+            if (pending.Waiting.Count == 0) return [];
 
-        _kept.Clear();
-        var rejections = pending.Waiting
-            .Select(request => AnswerTo(request, approved: false, AgentToolMessage.ApprovalNotAnswered));
-        return [new ChatMessage(ChatRole.User, [.. rejections])];
+            _kept.Clear();
+            var rejections = pending.Waiting
+                .Select(request => AnswerTo(request, approved: false, AgentToolMessage.ApprovalNotAnswered));
+            return [new ChatMessage(ChatRole.User, [.. rejections])];
+        }
     }
 
     /// <summary>
@@ -72,21 +91,25 @@ internal sealed class ApprovalAnswers
     /// </summary>
     public ChatMessage Take(IReadOnlyList<ChatMessage> history)
     {
-        var pending = PendingApprovals.In(history);
-        if (!pending.Readable)
-            throw new InvalidOperationException(MessageText.Format(AgentErrorMessage.ApprovalHistoryUnreadable));
-        if (pending.Waiting.Count == 0 || _kept.Count == 0)
-            throw new InvalidOperationException(MessageText.Format(AgentErrorMessage.NoApprovalAnswers));
-        if (Outstanding(pending) is var outstanding and > 0)
+        lock (_gate)
         {
-            var stillWaiting = new ApprovalsStillWaitingHoles(outstanding);
-            throw new InvalidOperationException(
-                MessageText.Format(AgentErrorMessage.ApprovalsStillWaiting, stillWaiting));
-        }
+            var pending = PendingApprovals.In(history);
+            if (!pending.Readable)
+                throw new InvalidOperationException(MessageText.Format(AgentErrorMessage.ApprovalHistoryUnreadable));
+            if (pending.Waiting.Count == 0 || _kept.Count == 0)
+                throw new InvalidOperationException(MessageText.Format(AgentErrorMessage.NoApprovalAnswers));
+            if (Outstanding(pending) is var outstanding and > 0)
+            {
+                var stillWaiting = new ApprovalsStillWaitingHoles(outstanding);
+                throw new InvalidOperationException(
+                    MessageText.Format(AgentErrorMessage.ApprovalsStillWaiting, stillWaiting));
+            }
 
-        var answers = new ChatMessage(ChatRole.User, [.. pending.Waiting.Select(request => _kept[request.RequestId])]);
-        _kept.Clear();
-        return answers;
+            var answers = new ChatMessage(ChatRole.User,
+                [.. pending.Waiting.Select(request => _kept[request.RequestId])]);
+            _kept.Clear();
+            return answers;
+        }
     }
 
     /// <summary>The requests that wait with no answer kept.</summary>

@@ -201,6 +201,14 @@ go. Each refusal is logged with how long the running turn has gone on and whethe
 tells a chat that is stuck from one that is only busy. Idle sessions are dropped from memory after 4 hours, each time
 a new one opens.
 
+When a turn ends with requests for approval, the person answers each on its own with `POST
+/v1/sessions/{id}/approvals/{requestId}` and `{"approved": true}` or `false`. That only records the answer, under the
+session's turn lock so it never meets a turn halfway, and says how many requests still wait; a retried answer is
+refused and the first one stands. Once none waits, `POST /v1/sessions/{id}/approvals/continue` takes a turn of its
+own and streams it as a message's turn: the approved calls run, the rejected ones are told to the model. It is refused
+while a request waits, so recording an answer never runs a call. The two are `ApprovalHandlers`, and the turn is the
+same `TurnStream` a message's is, opened by `TurnInput.Answers` instead of the person's words.
+
 Beside memory, every session is written to a store, so a restart doesn't end it. The store is one seam,
 `ISessionStore`, with two implementations: `InMemorySessionStore`, for tests and a developer's machine, and
 `MongoSessionStore`, for a site. `SESSION_STORE` picks one when the host starts, and a store the host registers itself
@@ -480,6 +488,8 @@ These are the types involved:
 | `ApiStartup.cs` | The calls a part makes, and a host built by hand: `AddLouisAgentApi` (the services), `UseLouisAgentKey` (the key check, FX18), `MapLouisAgentApi` (every route and the admin routes) and `MapLouisAgentHostGroup` (the `/v1` group for a host's own routes), the last two refusing to map without the key check |
 | `Endpoints/Info/InfoEndpoints.cs` | `/health`, `/v1/prices`, `/v1/rates`, `/v1/rates/display`, `/v1/feeds`, `/v1/feeds/{name}`, `/v1/feeds/{name}/{id}`, `/v1/toolsets`, `/v1/model`, `/v1/roles`, `/v1/llm-profiles`: what this instance is and has |
 | `Endpoints/Sessions/SessionEndpoints.cs` | `POST /v1/sessions` (`201` with `Location`; with `"stream"`, the format, refused as a 400 when unknown), `GET` and `DELETE /v1/sessions/{id}`, `GET /v1/sessions/{id}/work` (its steps from its history, without its thinking; `Sessions/Work/SessionWorkReplyFactory`, F127.4.2), `POST /v1/sessions/{id}/cancel` and `/messages` (the turn as SSE, through `TurnStream`) |
+| `Endpoints/Sessions/ApprovalHandlers.cs` | `POST /v1/sessions/{id}/approvals/{requestId}` (records one answer, a JSON receipt, runs nothing) and `POST /v1/sessions/{id}/approvals/continue` (the turn the answers send, as SSE, refused while a request waits) |
+| `Sessions/Requests/TurnInput.cs` | What opens a turn: the person's words, or their kept answers, and the engine's stream for it |
 | `Endpoints/ApiErrors.cs` | The one error body every endpoint returns |
 | `Site/` | A site's pages as HTML (F121): `SitePages.MapLouisAgentSite`, the one call; `SiteRoutes`, the page an address names, among the site's pages and those its areas bring through `SitePageAssemblies` (F164.1) (an address under `/admin` names none: a site's own admin page is never rendered for a search engine or listed for the guide, F142; nor does a page with `[Authorize]`, F164.1); `SitePageHandler`, the endpoint with the rendered pages it keeps; `PageShell`, the page put into `index.html`; `Cards/`, a page's own share card found by where its file is (`PageCards`, `PageCard`, F169.6); `Rendering/`, the page rendered with `HtmlRenderer` and a `HeadOutlet` (`PagePrerenderer`, `PrerenderRoot`, `RenderedPage`, and the stand-ins for navigation and scripts); `Places/` (F127.7, ADR 0121), every section, card and piece of the site's pages, read from those renders (`SitePlaces`, rendered once when first asked; `PlaceReader` and `HtmlTag`, plain string reading; `PlaceSearch`, word matching), which `MapLouisAgentSite` hands the engines' context for the site pack's `FindPlace`, and `SitePlaceSearch`, the open route a visitor's search asks (F164.2); `MarkupText`, the words of some markup both readers ask; `Reading/` (F126.3.3), a page as a message carries it (`PageReader`, `PageLinks`, `VisibleMarkup`, `ReadPages`, and `SitePageRoute`, the open route an eval's run asks) |
 | `Endpoints/Workspace/WorkspaceEndpoints.cs` | `GET /v1/workspace/entries`, `GET /v1/workspace/file` (text ≤ 1 MB; secret files listed but not readable) |

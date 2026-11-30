@@ -10,9 +10,9 @@ using LouisAgent.Core.Hosting;
 namespace LouisAgent.Api.Sessions;
 
 /// <summary>
-/// The sessions this instance is serving, in memory, each written through a store so a restart doesn't end it
-/// (F43.1); idle ones are dropped from memory so it doesn't grow forever. Each session gets the engine of the toolsets
-/// it asks for (F5), from <see cref="AgentEngineFactory"/>.
+/// The sessions this instance is serving, in memory, each written through a store so a restart doesn't end it; idle
+/// ones are dropped from memory so it doesn't grow forever. Each session gets the engine of the toolsets it asks for,
+/// from <see cref="AgentEngineFactory"/>.
 /// </summary>
 internal sealed class AgentSessions(AgentEngineFactory engines, ISessionStore? store = null)
 {
@@ -21,12 +21,11 @@ internal sealed class AgentSessions(AgentEngineFactory engines, ISessionStore? s
     /// </summary>
     private readonly ISessionStore _store = store ?? new InMemorySessionStore();
 
-    /// <summary>What a session created without <c>toolsets</c> loads (F5 decision: self-extension only).</summary>
+    /// <summary>What a session created without <c>toolsets</c> loads: self-extension only.</summary>
     public static readonly IReadOnlyList<string> DefaultToolsets = [CoreToolset.Skills.Wire()];
 
     /// <summary>
-    /// The toolset that asks another agent (F127.3.1); every session may load it but a lookup agent's, which asks no
-    /// one (F127.5).
+    /// The toolset that asks another agent; every session may load it but a lookup agent's, which asks no one.
     /// </summary>
     public static readonly string AgentsToolset = CoreToolset.Agents.Wire();
 
@@ -39,13 +38,13 @@ internal sealed class AgentSessions(AgentEngineFactory engines, ISessionStore? s
 
     /// <summary>
     /// Opens the session the request asks for (<see cref="SessionOpening"/> holds its steps and its refusals), then
-    /// keeps it, in memory and in the store (F43.1); idle sessions are dropped from memory first, so it doesn't grow.
+    /// keeps it, in memory and in the store; idle sessions are dropped from memory first, so it doesn't grow.
     /// An eval trial's session is never stored: it replays from its recordings and has no next day.
     /// </summary>
     /// <param name="request">What the session is asked to open with.</param>
     /// <param name="admittedAs">The identity the open door opened it as, for a visitor; none with the key.</param>
     /// <param name="visitorKey">
-    /// The visitor's stable key, which the store keeps so a restart can't give the chat to someone else (FX274).
+    /// The visitor's stable key, which the store keeps so a restart can't give the chat to someone else.
     /// </param>
     /// <param name="cancellationToken">Stops the store's write.</param>
     public async Task<AgentSession> CreateAsync(SessionRequest request, string? admittedAs = null,
@@ -71,7 +70,7 @@ internal sealed class AgentSessions(AgentEngineFactory engines, ISessionStore? s
     public AgentSession? Get(string id) => _sessions.GetValueOrDefault(id);
 
     /// <summary>
-    /// The session by its id: from memory, or read back from the store after a restart or an idle drop (F43.1), opened
+    /// The session by its id: from memory, or read back from the store after a restart or an idle drop, opened
     /// again from the request it opened with, under the same id, its turns restored; none when neither has it.
     /// </summary>
     public async Task<AgentSession?> GetAsync(string id, CancellationToken cancellationToken = default)
@@ -87,7 +86,7 @@ internal sealed class AgentSessions(AgentEngineFactory engines, ISessionStore? s
 
     /// <summary>
     /// Whether this instance has the chat, in memory or in its store, and the identity a visitor's chat was admitted
-    /// as and their stable key, for the open door (F43.1, FX274).
+    /// as and their stable key, for the open door.
     /// </summary>
     public async Task<SessionHolding> HoldingAsync(string id, CancellationToken cancellationToken = default)
     {
@@ -108,19 +107,19 @@ internal sealed class AgentSessions(AgentEngineFactory engines, ISessionStore? s
     }
 
     /// <summary>
-    /// How a turn of this session is saved when it ends (F43.1): from the history as it stands now, with the message's
-    /// text attachments; none for an eval trial's session, which is never stored.
+    /// How a turn of this session is saved when it ends: from the history as it stands now, with the message's text
+    /// attachments, none for a turn no message opened; none for an eval trial's session, which is never stored.
     /// </summary>
-    public TurnSave? TurnSaveFor(AgentSession session, SendMessageRequest request)
+    public TurnSave? TurnSaveFor(AgentSession session, SendMessageRequest? request = null)
     {
         if (session.Replay is not null) return null;
-        var text = (request.Attachments ?? []).Where(attachment => attachment.Bytes is null)
+        var text = (request?.Attachments ?? []).Where(attachment => attachment.Bytes is null)
             .ToDictionary(attachment => attachment.Name, attachment => attachment.Content ?? string.Empty);
         return new TurnSave(_store, session.Conversation.Messages.Count, text);
     }
 
     /// <summary>
-    /// Drops every session idle at <paramref name="now"/> (F26: with the sub-sessions it kept); returns how many.
+    /// Drops every session idle at <paramref name="now"/>, with the sub-sessions it kept; returns how many.
     /// </summary>
     internal int DropIdle(DateTimeOffset now)
     {

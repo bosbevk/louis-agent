@@ -1,5 +1,5 @@
 using LouisAgent.Composition.Logging;
-using LouisAgent.Core.Agent.Approvals.Answers;
+using LouisAgent.SessionStream.Wire.Replies.Approvals;
 using LouisAgent.Core.Agent.Commands;
 using LouisAgent.Core.Agent.EngineTools;
 using LouisAgent.Core.Agent.EngineTools.ToolSearch;

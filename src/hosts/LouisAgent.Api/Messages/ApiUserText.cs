@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using LouisAgent.Api.Messages.Holes.Admin;
+using LouisAgent.Api.Messages.Holes.Approvals;
 using LouisAgent.Api.Messages.Holes.Budgets;
 using LouisAgent.Api.Messages.Holes.Door;
 using LouisAgent.Api.Messages.Holes.Files;
@@ -247,4 +248,25 @@ public enum ApiUserText
     [Description("This chat has used {Percent}% of its spending limit.")]
     [Holes(typeof(BudgetWarnedInThisChatHoles))]
     BudgetWarnedInThisChat,
+
+    [Description("Send whether the call is approved: 'approved', true or false.")]
+    ApprovalAnswerMissing,
+
+    [Description("This chat asked for no approval '{RequestId}'.")]
+    [Holes(typeof(ApprovalRequestUnknownHoles))]
+    ApprovalRequestUnknown,
+
+    [Description("The approval '{RequestId}' has its answer already, and the first answer stands.")]
+    [Holes(typeof(ApprovalAlreadyAnsweredHoles))]
+    ApprovalAlreadyAnswered,
+
+    [Description("This chat's history can't say which call an approval is for, so no answer is taken.")]
+    ApprovalHistoryUnreadable,
+
+    [Description("{Outstanding} approval(s) still wait for an answer; the chat goes on once each has one.")]
+    [Holes(typeof(ApprovalsOutstandingHoles))]
+    ApprovalsOutstanding,
+
+    [Description("No approval waits for this chat to go on.")]
+    NoApprovalsToGoOn,
 }

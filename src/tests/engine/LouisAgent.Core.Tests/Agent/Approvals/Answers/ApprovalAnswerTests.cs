@@ -1,4 +1,4 @@
-using LouisAgent.Core.Agent.Approvals.Answers;
+using LouisAgent.SessionStream.Wire.Replies.Approvals;
 
 namespace LouisAgent.Core.Tests.Agent.Approvals.Answers;
 

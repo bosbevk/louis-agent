@@ -1,4 +1,4 @@
-namespace LouisAgent.Core.Agent.Approvals.Answers;
+namespace LouisAgent.SessionStream.Wire.Replies.Approvals;
 
 /// <summary>
 /// What became of a person's answer to a request for approval: kept until every request has its answer, or refused,

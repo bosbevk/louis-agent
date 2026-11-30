@@ -1,6 +1,6 @@
 using System.Text.Json;
 using LouisAgent.Composition.Messages;
-using LouisAgent.Core.Agent.Approvals.Answers;
+using LouisAgent.SessionStream.Wire.Replies.Approvals;
 using LouisAgent.Core.Agent.Messages;
 using Microsoft.Extensions.AI;
 

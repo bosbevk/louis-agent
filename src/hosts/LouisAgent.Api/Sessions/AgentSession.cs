@@ -17,8 +17,8 @@ using Microsoft.Extensions.AI;
 namespace LouisAgent.Api.Sessions;
 
 /// <summary>
-/// One conversation: its engine (the toolsets it chose, fixed for its lifetime, F5), its history and the turn in
-/// progress, if any.
+/// One conversation: its engine (the toolsets it chose, fixed for its lifetime), its history and the turn in progress,
+/// if any.
 /// </summary>
 internal sealed class AgentSession(
     string id,
@@ -36,41 +36,44 @@ internal sealed class AgentSession(
     TurnIdentity? who = null,
     TimeProvider? clock = null)
 {
-    /// <summary>The clock a turn's start is read from (FX252); the system's unless a test gives its own.</summary>
+    /// <summary>The clock a turn's start is read from; the system's unless a test gives its own.</summary>
     private readonly TimeProvider _clock = clock ?? TimeProvider.System;
 
     /// <summary>
-    /// When the running turn began (FX252), for the line logged when a message is refused while it runs; none between
-    /// turns.
+    /// When the running turn began, for the line logged when a message is refused while it runs; none between turns.
     /// </summary>
     public DateTimeOffset? TurnStartedAt { get; private set; }
 
-    /// <summary>Whether the running turn was asked to stop (FX252); a refusal logs it.</summary>
+    /// <summary>Whether the running turn was asked to stop; a refusal logs it.</summary>
     public bool TurnCancelled => Volatile.Read(ref _activeTurn) is { IsCancellationRequested: true };
 
     /// <summary>How long the running turn has run, in whole seconds; none between turns.</summary>
     public int? TurnSeconds => TurnStartedAt is { } began ? (int)(_clock.GetUtcNow() - began).TotalSeconds : null;
 
     /// <summary>
-    /// Who this session is (F109.3): the identity it named, or the one its role belongs to, and whether it's a
-    /// demonstration (F127.2); each turn runs as it.
+    /// Who this session is: the identity it named, or the one its role belongs to, and whether it's a demonstration;
+    /// each turn runs as it.
     /// </summary>
     public TurnIdentity? Who { get; } = who;
 
     /// <summary>Who this session is, by name.</summary>
     public string? Identity => Who?.Name;
 
+    /// <summary>Held while a turn runs, or an answer is recorded, so only one of them happens at a time.</summary>
     private readonly SemaphoreSlim _turnLock = new(1, 1);
+
+    /// <summary>The running turn's cancellation, so a cancel reaches it; none between turns.</summary>
     private CancellationTokenSource? _activeTurn;
 
+    /// <summary>The session's id, in its address.</summary>
     public string Id { get; } = id;
 
-    /// <summary>The signed-in person who opened it (F61.2), or null for a session a key opened.</summary>
+    /// <summary>The signed-in person who opened it, or null for a session a key opened.</summary>
     public SessionOpener? Opener { get; } = opener;
 
     /// <summary>
-    /// Whether the admin's own browser opened it (FX207). The browser says so right after opening, behind the admin
-    /// key, so the overview can tell the admin's talks from visitors'.
+    /// Whether the admin's own browser opened it. The browser says so right after opening, behind the admin key, so
+    /// the overview can tell the admin's talks from visitors'.
     /// </summary>
     public bool FromTheAdmin { get; private set; }
 
@@ -78,13 +81,13 @@ internal sealed class AgentSession(
     public void MarkFromTheAdmin() => FromTheAdmin = true;
 
     /// <summary>
-    /// Whether a site visitor opened it: the open door admitted it and tagged it as the door's (F109.3). An operator's
-    /// run through the door goes untagged, so it isn't one. A visitor never gets the operator's commands (FX255).
+    /// Whether a site visitor opened it: the open door admitted it and tagged it as the door's. An operator's run
+    /// through the door goes untagged, so it isn't one. A visitor never gets the operator's commands.
     /// </summary>
     public bool FromAVisitor => Tags.Service == OpenDoor.LedgerService;
 
     /// <summary>
-    /// The format this session's events are written in, chosen when it opened and kept for its lifetime (F18 step 1f).
+    /// The format this session's events are written in, chosen when it opened and kept for its lifetime.
     /// </summary>
     public StreamFormat StreamFormat { get; } = format;
 
@@ -96,68 +99,66 @@ internal sealed class AgentSession(
     /// <summary>The toolsets the session loaded, normalised (sorted, lowercase).</summary>
     public IReadOnlyList<string> Toolsets { get; } = toolsets;
 
-    /// <summary>0 for a session a client opened; one more for each agent asked below it (F5-S5, F127.5).</summary>
+    /// <summary>0 for a session a client opened; one more for each agent asked below it.</summary>
     public int Depth { get; } = depth;
 
     /// <summary>
-    /// The agents this session was asked through, the first one first, and its own last (F127.5): an ask from it is
-    /// refused for an agent already here.
+    /// The agents this session was asked through, the first one first, and its own last: an ask from it is refused
+    /// for an agent already here.
     /// </summary>
     public IReadOnlyList<string> Chain { get; init; } = [];
 
     /// <summary>
-    /// The pages of the agents' windows on the visitor's screen, from their last message (FX134): an ask to one of
-    /// those agents sends it its page.
+    /// The pages of the agents' windows on the visitor's screen, from their last message: an ask to one of those
+    /// agents sends it its page.
     /// </summary>
     public IReadOnlyList<WindowPageRequest> Windows { get; set; } = [];
 
-    /// <summary>
-    /// The page the latest message came from (F127.8): its address and part of the site go in the turn log.
-    /// </summary>
+    /// <summary>The page the latest message came from: its address and part of the site go in the turn log.</summary>
     public PageRequest? Page { get; set; }
 
-    /// <summary>The role the session chose (F21), or null for the default voice (CL9).</summary>
+    /// <summary>The role the session chose, or null for the default voice.</summary>
     public string? Role { get; } = role;
 
-    /// <summary>Where the user is, when they shared it (F22): set for every turn; the first message says it.</summary>
+    /// <summary>Where the user is, when they shared it: set for every turn; the first message says it.</summary>
     public UserPlace? Place { get; } = place;
 
     /// <summary>
-    /// What the session does with the web (F18 step 4a), resolved when it opened; null for a live chat and for an eval
-    /// that leaves the web live.
+    /// What the session does with the web, resolved when it opened; null for a live chat and for an eval that leaves
+    /// the web live.
     /// </summary>
     public SessionReplay? Replay { get; } = replay;
 
-    /// <summary>The LLM profile the session runs on (F30), or null for the instance's own model.</summary>
+    /// <summary>The LLM profile the session runs on, or null for the instance's own model.</summary>
     public string? Llm { get; } = llm;
 
-    /// <summary>A lookup agent's one tool (F30, depth 2); null for every other session, which has toolsets.</summary>
+    /// <summary>A lookup agent's one tool (at depth 2); null for every other session, which has toolsets.</summary>
     public string? Tool { get; } = tool;
 
     /// <summary>The longest attachment kept, as in the prompt: one file can't fill an asked agent's context.</summary>
     public const int MaxAttachmentChars = 100_000;
 
+    /// <summary>The text attachments kept, by name, whatever the case of its letters.</summary>
     private readonly ConcurrentDictionary<string, string> _attachments = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
-    /// The files attached in this conversation, by name, for an agent it asks (F22, <see cref="SessionAttachments"/>).
+    /// The files attached in this conversation, by name, for an agent it asks (<see cref="SessionAttachments"/>).
     /// </summary>
     public IReadOnlyDictionary<string, string> Attachments => _attachments;
 
     /// <summary>
-    /// The agents this chat keeps open for a follow-up (F26): current for each turn, so <c>AskAgent</c> keeps them and
-    /// finds them again by address; closed on the peer when the chat is removed or dropped as idle.
+    /// The agents this chat keeps open for a follow-up: current for each turn, so <c>AskAgent</c> keeps them and finds
+    /// them again by address; closed on the peer when the chat is removed or dropped as idle.
     /// </summary>
     public SubSessionRegistry SubSessions { get; } = new();
 
     /// <summary>
-    /// The photos and PDFs sent in this chat, by name, for a tool that reads one (F171.1); checked before they are
-    /// kept.
+    /// The photos and PDFs sent in this chat, by name, for a tool that reads one; checked before they are kept.
     /// </summary>
     public SessionFileStore Files { get; } = new();
 
     /// <summary>
-    /// Brings back a chat read from the store (F43.1): the system prompt it was saved with, today's tools and whether
+    /// Brings back a chat read from the store: the system prompt it was saved with, today's tools and whether
     /// they moved since its turns were sent, its turns' messages in order, their text attachments, and its turn count
     /// from its newest kept turn's number, so its next turn runs as if nothing happened and is kept under a new number.
     /// </summary>
@@ -187,16 +188,20 @@ internal sealed class AgentSession(
     /// </summary>
     public UsageTags Tags { get; } = tags;
 
+    /// <summary>When the session opened.</summary>
     public DateTimeOffset CreatedAt { get; } = DateTimeOffset.UtcNow;
+
+    /// <summary>When a turn last started or ended, so an idle session can be dropped.</summary>
     public DateTimeOffset LastActivity { get; private set; } = DateTimeOffset.UtcNow;
+
+    /// <summary>A turn is running, or an answer is being recorded.</summary>
     public bool IsBusy => _turnLock.CurrentCount == 0;
 
     /// <summary>Messages started in this session; the current one's number is the usage ledger's turn.</summary>
     public int Turns { get; private set; }
 
     /// <summary>
-    /// The usage of the session's finished turns, for /usage and GET /v1/sessions/{id} (F3), in the display currency
-    /// (F14).
+    /// The usage of the session's finished turns, for /usage and GET /v1/sessions/{id}, in the display currency.
     /// </summary>
     public UsageSession Usage { get; } = new(engine.Display);
 
@@ -212,6 +217,25 @@ internal sealed class AgentSession(
         Turns++;
         LastActivity = DateTimeOffset.UtcNow;
         return true;
+    }
+
+    /// <summary>
+    /// Does this while no turn runs, holding the turn's lock, so it never meets a turn halfway and two of them take
+    /// turns; false, and nothing done, while a turn runs. It isn't a turn, so the count of turns stays as it is.
+    /// </summary>
+    public bool TryWhileIdle<T>(Func<T> work, out T result)
+    {
+        result = default!;
+        if (!_turnLock.Wait(0)) return false;
+        try
+        {
+            result = work();
+            return true;
+        }
+        finally
+        {
+            _turnLock.Release();
+        }
     }
 
     /// <summary>Ends the turn this session began, so the next one may start.</summary>

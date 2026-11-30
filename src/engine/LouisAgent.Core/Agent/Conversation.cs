@@ -79,6 +79,12 @@ public sealed class Conversation
     /// </summary>
     internal ApprovalAnswers Answers { get; } = new();
 
+    /// <summary>Every request for approval that waits has the person's answer, so the turn can go on.</summary>
+    public bool ApprovalsAnswered => Answers.Whole(_messages);
+
+    /// <summary>The requests for approval that wait with no answer from the person yet.</summary>
+    public int ApprovalsOutstanding => Answers.Outstanding(_messages);
+
     /// <summary>
     /// What the person's new message sends: the rejection of any request for approval they wrote over instead of
     /// answering, then their words with the notes kept since the last turn.

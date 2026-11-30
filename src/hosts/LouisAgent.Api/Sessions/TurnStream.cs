@@ -8,6 +8,7 @@ using LouisAgent.Api.Messages.Holes.Turns;
 using LouisAgent.Api.Sessions.Budgets;
 using LouisAgent.Api.Sessions.Log;
 using LouisAgent.Api.Sessions.Prompts;
+using LouisAgent.Api.Sessions.Requests;
 using LouisAgent.SessionStream.Wire.Requests;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Logging;
@@ -33,19 +34,37 @@ internal static class TurnStream
     public static string BuildPrompt(SendMessageRequest request) => TurnPrompt.Of(request);
 
     /// <summary>
-    /// Runs one turn and streams it: a user's command answered at once, or the engine's updates as the session's
-    /// format writes them, a sub-session's events among them, and the turn's end or its failure with its kind.
+    /// Runs the turn a message opens and streams it: a user's command answered at once, or the engine's updates as the
+    /// session's format writes them, a sub-session's events among them, and the turn's end or its failure with its
+    /// kind.
     /// </summary>
     /// <param name="check">
     /// The site's budgets, asked before each of the turn's model requests; with none, nothing is asked.
     /// </param>
     /// <param name="tags">
-    /// The chat's tags for this turn, a visitor's day tag worked out for it (FX274); the tags it opened with when none
-    /// are given.
+    /// The chat's tags for this turn, a visitor's day tag worked out for it; the tags it opened with when none are
+    /// given.
     /// </param>
-    public static async IAsyncEnumerable<SseItem<string>> StreamTurnAsync(
+    public static IAsyncEnumerable<SseItem<string>> StreamTurnAsync(
         AgentEngine engine, AgentSession session, string prompt, CancellationTokenSource turn, TurnLog? log = null,
-        TurnSave? save = null, IBudgetCheck? check = null, UsageTags? tags = null)
+        TurnSave? save = null, IBudgetCheck? check = null, UsageTags? tags = null) =>
+        StreamAsync(engine, session, TurnInput.Of(prompt), turn, log, save, check, tags);
+
+    /// <summary>
+    /// Runs the turn the person's answers to the chat's requests for approval send, streamed as a message's turn is.
+    /// </summary>
+    public static IAsyncEnumerable<SseItem<string>> StreamAnswersAsync(
+        AgentEngine engine, AgentSession session, CancellationTokenSource turn, TurnLog? log = null,
+        TurnSave? save = null, IBudgetCheck? check = null, UsageTags? tags = null) =>
+        StreamAsync(engine, session, TurnInput.Answers, turn, log, save, check, tags);
+
+    /// <summary>
+    /// One turn, opened by the person's words or their answers, streamed in the session's format; what the turn used
+    /// counts toward the session, and what it added is saved, however it ends.
+    /// </summary>
+    private static async IAsyncEnumerable<SseItem<string>> StreamAsync(
+        AgentEngine engine, AgentSession session, TurnInput input, CancellationTokenSource turn, TurnLog? log,
+        TurnSave? save, IBudgetCheck? check, UsageTags? tags)
     {
         var stream = StreamFormats.Create(session.StreamFormat, session.Id, session.Toolsets, session.Role);
         UsageScope? usage = null;
@@ -55,8 +74,8 @@ internal static class TurnStream
             yield return stream.Start();
 
             // /tools, /approve, /reject and /usage are answered directly, never by the model (so they have no usage).
-            // They are the operator's: a site visitor's chat sends them to the model as words (FX255).
-            if (!session.FromAVisitor &&
+            // They are the operator's: a site visitor's chat sends them to the model as words.
+            if (input.Prompt is { } prompt && !session.FromAVisitor &&
                 engine.HandleUserCommand(prompt, engine.RecordsUsage ? session.Usage.Records : null,
                     session.Conversation) is { } commandReply)
             {
@@ -67,16 +86,16 @@ internal static class TurnStream
 
             // This is an async iterator, so a scope it makes current is lost at its first yield: the scope is activated
             // around each step of the engine's stream instead, which is where the model requests run.
-            // The site's budgets ride on the turn's scope, so each of its model requests asks them first (F7.2), under
-            // the turn's tags, which its ledger records carry too (FX274).
+            // The site's budgets ride on the turn's scope, so each of its model requests asks them first, under the
+            // turn's tags, which its ledger records carry too.
             usage = UsageScope.Begin(host: "api", session: session.Id, turn: session.Turns, tags: tags ?? session.Tags,
                 check: check);
-            await using var updates = engine.StreamPromptAsync(session.Conversation, prompt, turn.Token)
+            await using var updates = input.UpdatesFrom(engine, session.Conversation, turn.Token)
                 .GetAsyncEnumerator(turn.Token);
             string stopReason = "end_turn";
             string? error = null;
             var errorKind = StreamErrorKind.Api;
-            // F5: a sub-session's events (AskAgent) arrive while its tool call runs, so the next update is
+            // A sub-session's events (AskAgent) arrive while its tool call runs, so the next update is
             // awaited alongside them and they are sent as they come: the chat shows the subagent's work live. The
             // model still gets only the sub-session's answer.
             var subSessions = Channel.CreateUnbounded<SubSessionEvent>();
@@ -108,8 +127,8 @@ internal static class TurnStream
                     var failed = new TurnFailedHoles(session.Id);
                     AgentLogging.LoggerFactory.CreateLogger("LouisAgent.Api").Log(LogLevel.Error,
                         ApiLogMessage.TurnFailed, failed, exception: ex, tag: "API");
-                    // The exception is in the log line above; the chat gets a plain sentence, never its text (FX239).
-                    // A replay with no recorded answer is streamed as its own kind, so a reader can tell it (FX26).
+                    // The exception is in the log line above; the chat gets a plain sentence, never its text.
+                    // A replay with no recorded answer is streamed as its own kind, so a reader can tell it.
                     error = StreamErrorKinds.MessageFor(ex, session.FromAVisitor);
                     errorKind = StreamErrorKinds.Of(ex);
                     break;
@@ -117,7 +136,7 @@ internal static class TurnStream
 
                 foreach (var content in updates.Current.Contents)
                 {
-                    // The turn log keeps each tool the turn called, by name, once (F127.8).
+                    // The turn log keeps each tool the turn called, by name, once.
                     if (content is FunctionCallContent call && !tools.Contains(call.Name)) tools.Add(call.Name);
                     foreach (var item in stream.Content(content)) yield return item;
                 }
@@ -159,8 +178,8 @@ internal static class TurnStream
             }
 
             // What the turn added to the history goes to the store before the turn's lock is let go, so the chat's
-            // next message, even on another instance after a restart, finds it (F43.1). A save that fails is logged
-            // and the lock is let go all the same, so a store's refusal never leaves the chat busy (FX256).
+            // next message, even on another instance after a restart, finds it. A save that fails is logged and the
+            // lock is let go all the same, so a store's refusal never leaves the chat busy.
             try
             {
                 if (save is not null) await save.AppendAsync(session);
@@ -179,7 +198,7 @@ internal static class TurnStream
     }
 
     /// <summary>
-    /// The budgets' warnings given since the last step (F7.2): each one logged for the admin, and the visitor's own
+    /// The budgets' warnings given since the last step: each one logged for the admin, and the visitor's own
     /// said in the chat.
     /// </summary>
     private static IEnumerable<SseItem<string>> WarningsOf(UsageScope usage, ITurnStreamFormat stream,

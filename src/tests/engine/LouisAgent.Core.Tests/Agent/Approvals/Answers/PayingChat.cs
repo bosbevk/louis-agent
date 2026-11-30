@@ -1,6 +1,6 @@
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Approvals;
-using LouisAgent.Core.Agent.Approvals.Answers;
+using LouisAgent.SessionStream.Wire.Replies.Approvals;
 using LouisAgent.Core.Prompting.Providers;
 using LouisAgent.Testing;
 using Microsoft.Extensions.AI;

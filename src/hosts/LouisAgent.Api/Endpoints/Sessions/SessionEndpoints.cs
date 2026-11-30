@@ -3,8 +3,9 @@ using LouisAgent.Core.Hosting;
 namespace LouisAgent.Api.Endpoints.Sessions;
 
 /// <summary>
-/// A chat's sessions: opened with the toolsets, role and LLM profile they keep (F5, F21, F30), read, cancelled,
-/// deleted, and each message answered as a stream of events. The work is <c>SessionHandlers</c>'.
+/// A chat's sessions: opened with the toolsets, role and LLM profile they keep, read, cancelled, deleted, and each
+/// message answered as a stream of events, the work <c>SessionHandlers</c>'; and the person's answers to the chat's
+/// requests for approval, each recorded on its own and the chat gone on with once none waits, <c>ApprovalHandlers</c>'.
 /// </summary>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0039-api-routes-under-v1.md">ADR 0039: the API routes live under /v1</seealso>
 internal static class SessionEndpoints
@@ -20,5 +21,9 @@ internal static class SessionEndpoints
         routes.MapDelete("/sessions/{id}", handlers.DeleteSession);
         routes.MapPost("/sessions/{id}/cancel", handlers.CancelSession);
         routes.MapPost("/sessions/{id}/messages", handlers.SendMessage);
+
+        var approvals = new ApprovalHandlers(host);
+        routes.MapPost("/sessions/{id}/approvals/continue", approvals.GoOn);
+        routes.MapPost("/sessions/{id}/approvals/{requestId}", approvals.Answer);
     }
 }
