@@ -209,6 +209,44 @@ public class ApprovalHandlersTests
         });
     }
 
+    /// <summary>
+    /// A message over a set not yet whole writes every request of it over, and the stream names them, the answered
+    /// one too, so a client marks exactly those.
+    /// </summary>
+    [Test]
+    public async Task AMessageOverAnIncompleteSet_NamesEveryRequestItWritesOver()
+    {
+        var (chat, asked) = await AskedAsync();
+        await using var _ = chat;
+        using var yes = await chat.AnswerAsync(asked[0].RequestId!, approved: true);
+
+        using var sent = await chat.Client.PostAsJsonAsync($"{chat.Session}/messages",
+            new SendMessageRequest("never mind", null));
+        var events = await EventsOf(sent);
+
+        Assert.That(events.OfType<ApprovalsWrittenOver>().Single().RequestIds,
+            Is.EqualTo(asked.Select(request => request.RequestId)));
+    }
+
+    /// <summary>A typed command over a set not yet whole writes nothing over, and the set still waits.</summary>
+    [Test]
+    public async Task ACommandOverAnIncompleteSet_WritesNothingOver()
+    {
+        var (chat, asked) = await AskedAsync();
+        await using var _ = chat;
+        using var yes = await chat.AnswerAsync(asked[0].RequestId!, approved: true);
+
+        using var sent = await chat.Client.PostAsJsonAsync($"{chat.Session}/messages",
+            new SendMessageRequest("/usage", null));
+        var events = await EventsOf(sent);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(events.OfType<ApprovalsWrittenOver>(), Is.Empty);
+            Assert.That(chat.Held.Conversation.ApprovalsOutstanding, Is.EqualTo(1));
+        });
+    }
+
     /// <summary>The kept turn holds a piece of this kind.</summary>
     private static bool Holds<T>(StoredTurn turn) =>
         turn.Messages.SelectMany(message => message.Contents).OfType<T>().Any();

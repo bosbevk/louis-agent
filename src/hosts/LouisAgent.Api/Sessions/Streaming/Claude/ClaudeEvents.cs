@@ -84,6 +84,17 @@ internal sealed record ApprovalRequestEvent(
 }
 
 /// <summary>
+/// The requests the person's new message wrote over: their set wasn't whole, so every one of them was rejected and
+/// nothing from it ran. Not one of Claude's events: its clients skip a type they don't know, and ours mark the cards.
+/// </summary>
+internal sealed record ApprovalsWrittenOverEvent(IReadOnlyList<string> RequestIds)
+{
+    /// <summary>The event's name inside its data.</summary>
+    [JsonPropertyOrder(-1)]
+    public string Type => "approvals_written_over";
+}
+
+/// <summary>
 /// The agent made a skill in this turn, which waits for the person's decision: its name and what it does. Not one of
 /// Claude's events: its clients skip a type they don't know, and ours show a card with the three choices.
 /// </summary>

@@ -1,6 +1,7 @@
 using System.Net;
 using LouisAgent.SessionStream;
 using LouisAgent.Web.Api;
+using LouisAgent.Web.Chats.Approvals;
 using LouisAgent.Web.Chats.Words;
 using LouisAgent.Web.Storage;
 using LouisAgent.Web.Text;
@@ -47,6 +48,9 @@ public sealed class TurnPlayer(
         {
             await foreach (var streamEvent in events)
             {
+                // The requests the person's message wrote over sit on earlier turns, so the chat marks them.
+                if (streamEvent is ApprovalsWrittenOver writtenOver)
+                    ChatApprovals.WriteOver(chat, writtenOver.RequestIds);
                 // A tool call is one new block the moment it starts; its result later changes that block, adding none.
                 int blocks = turn.Blocks.Count;
                 TurnStream.Apply(turn, streamEvent);

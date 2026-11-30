@@ -76,6 +76,19 @@ public sealed record BudgetWarned(JsonElement Data) : SessionEvent("budget_warni
 }
 
 /// <summary>
+/// The requests a person's new message wrote over: their set wasn't whole, so the engine rejected every request of it,
+/// an answered one too, and nothing from it ran. It comes before anything else of the turn.
+/// </summary>
+public sealed record ApprovalsWrittenOver(JsonElement Data) : SessionEvent("approvals_written_over", Data)
+{
+    /// <summary>Each written-over request's id, in the order asked; none when the event carries none.</summary>
+    public IReadOnlyList<string> RequestIds =>
+        Data.TryGetProperty("request_ids", out var ids) && ids.ValueKind == JsonValueKind.Array
+            ? [.. ids.EnumerateArray().Where(id => id.ValueKind == JsonValueKind.String).Select(id => id.GetString()!)]
+            : [];
+}
+
+/// <summary>
 /// The agent wants to make a call the host asks about first: the request's id the person answers by, the call's id,
 /// the tool's name and what it would be called with. The call waits, unrun, until the person answers.
 /// </summary>

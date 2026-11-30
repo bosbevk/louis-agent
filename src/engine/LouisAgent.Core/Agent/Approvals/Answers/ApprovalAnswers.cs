@@ -100,6 +100,19 @@ internal sealed class ApprovalAnswers
         }
     }
 
+    /// <summary>
+    /// The id of every request the history still waits on, answered or not, in the order asked: the set a new
+    /// message writes over when it isn't whole. None when the history can't be read.
+    /// </summary>
+    public IReadOnlyList<string> WaitingRequestIds(IReadOnlyList<ChatMessage> history)
+    {
+        lock (_gate)
+        {
+            var pending = PendingApprovals.In(history);
+            return pending.Readable ? [.. pending.Waiting.Select(request => request.RequestId)] : [];
+        }
+    }
+
     /// <summary>The requests that wait with no answer kept.</summary>
     public int CountOutstanding(IReadOnlyList<ChatMessage> history)
     {

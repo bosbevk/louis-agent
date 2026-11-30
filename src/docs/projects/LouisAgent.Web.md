@@ -135,10 +135,11 @@ a message's is. The chat page wires the buttons; a site's widget, whose visitor 
 
 Each request has a state, `ApprovalState`: waiting, approved, approved for this chat, rejected, or written over. The
 last is what the person's new message does to a set not every request of which had its answer. The engine rejects
-the whole set, so before the message's turn starts the runner marks every request of such a set written over, an
-answered one too (`ChatApprovals.WriteOverWaiting`). Its card then says "Not answered. You wrote instead." with no
-buttons, the state is saved with the turn so a reload shows the same, and an answer to a request no longer waiting
-sends nothing.
+the whole set and says so first on the message's stream, an `approvals_written_over` event naming each request, an
+answered one too. The chat marks exactly those, and only when the event arrives (`ChatApprovals.WriteOver`, from
+`TurnPlayer`), so a message the API refuses, or a typed command, which cancels nothing, leaves the cards as they
+were. A written-over card says "Not answered. You wrote instead." with no buttons, the state is saved with the turn
+so a reload shows the same, and an answer to a request no longer waiting sends nothing.
 
 A skill the agent made in a turn comes as a `skill_drafted` event, which becomes a `DraftedSkill` on the turn, and
 `TurnView` draws a `SkillCard` for it, its name and what it does, with three buttons: Approve for every chat, Only

@@ -44,15 +44,15 @@ public sealed class ChatApprovals(ApprovalApi approvals, ChatWords words)
     }
 
     /// <summary>
-    /// What the person's new message does to a set of requests not every one of which has its answer: the engine
-    /// rejects the whole set, so each of its requests, an answered one too, shows it was written over.
+    /// Marks the requests the API says the person's new message wrote over, each by its id, an answered one too,
+    /// and no other: the engine decides what a message cancels, and the chat shows it.
     /// </summary>
-    public static void WriteOverWaiting(Chat chat)
+    public static void WriteOver(Chat chat, IReadOnlyList<string> requestIds)
     {
-        var cancelled = chat.Turns
-            .Where(turn => turn.Approvals.Any(request => request.State == ApprovalState.Waiting))
-            .SelectMany(turn => turn.Approvals);
-        foreach (var request in cancelled) request.State = ApprovalState.WrittenOver;
+        var named = requestIds.ToHashSet(StringComparer.Ordinal);
+        var writtenOver = chat.Turns.SelectMany(turn => turn.Approvals)
+            .Where(request => named.Contains(request.RequestId));
+        foreach (var request in writtenOver) request.State = ApprovalState.WrittenOver;
     }
 
     /// <summary>The events of the turn the answers send.</summary>

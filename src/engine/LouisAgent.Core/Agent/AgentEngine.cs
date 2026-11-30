@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using LouisAgent.Composition.Logging;
+using LouisAgent.Core.Agent.Approvals;
 using LouisAgent.Core.Agent.Approvals.Answers;
 using LouisAgent.SessionStream.Wire.Replies.Approvals;
 using LouisAgent.SessionStream.Wire.Replies.Skills;
@@ -287,7 +288,8 @@ public sealed class AgentEngine
     }
 
     /// <summary>
-    /// The person's words, after a whole set of answers they left waiting goes on, kept first, as its own turn.
+    /// The person's words, after a whole set of answers they left waiting goes on, kept first, as its own turn; over a
+    /// set not yet whole, the words write it over, and the stream names its requests first.
     /// </summary>
     private async IAsyncEnumerable<ChatResponseUpdate> SaidAfterAnswersAsync(Conversation conversation,
         string userInput, Func<ChatMessage, CancellationToken, Task>? keepFirst,
@@ -296,8 +298,19 @@ public sealed class AgentEngine
         if (conversation.ApprovalsAnswered)
             await foreach (var update in KeptFirstAsync(conversation, keepFirst, cancellationToken))
                 yield return update;
+        else if (WrittenOverBy(conversation) is { } writtenOver)
+            yield return writtenOver;
         await foreach (var update in _turns.StreamAsync(conversation, userInput, cancellationToken))
             yield return update;
+    }
+
+    /// <summary>The update that names the requests a message is about to write over; none when nothing waits.</summary>
+    private static ChatResponseUpdate? WrittenOverBy(Conversation conversation)
+    {
+        var waiting = conversation.Answers.WaitingRequestIds(conversation.Messages);
+        if (waiting.Count == 0) return null;
+        List<AIContent> writtenOver = [new ApprovalsWrittenOverContent(waiting)];
+        return new ChatResponseUpdate(ChatRole.Assistant, writtenOver);
     }
 
     /// <summary>

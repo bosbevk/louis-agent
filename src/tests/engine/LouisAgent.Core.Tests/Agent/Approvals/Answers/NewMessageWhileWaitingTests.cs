@@ -1,5 +1,6 @@
 using LouisAgent.Composition.Messages;
 using LouisAgent.SessionStream.Wire.Replies.Approvals;
+using LouisAgent.Core.Agent.Approvals;
 using LouisAgent.Core.Agent.Messages;
 using Microsoft.Extensions.AI;
 
@@ -101,6 +102,37 @@ public class NewMessageWhileWaitingTests
             Assert.That(beforeIt.Select(message => message.Text), Has.None.EndsWith("thanks"),
                 "the message went with the set's turn, not after it");
         });
+    }
+
+    /// <summary>
+    /// A new message over an incomplete set names every request of it the engine writes over, an answered one too,
+    /// before anything else of the turn, so a host can show it the moment it happens.
+    /// </summary>
+    [Test]
+    public async Task ANewMessageOverAnIncompleteSet_NamesEveryRequestItWritesOver_First()
+    {
+        var chat = new PayingChat(5, 9);
+        await chat.AskAsync();
+        chat.Answer("c1", approved: true);
+
+        var updates = await chat.SayAsync("never mind");
+
+        var named = updates.First().Contents.OfType<ApprovalsWrittenOverContent>().Single().RequestIds;
+        Assert.That(named, Is.EqualTo(new[] { chat.RequestFor("c1"), chat.RequestFor("c2") }));
+    }
+
+    /// <summary>A new message over a whole set sends it on, and writes nothing over.</summary>
+    [Test]
+    public async Task ANewMessageOverAWholeSet_WritesNothingOver()
+    {
+        var chat = new PayingChat(5, 9);
+        await chat.AskAsync();
+        chat.Answer("c1", approved: true);
+        chat.Answer("c2", approved: false);
+
+        var updates = await chat.SayAsync("thanks");
+
+        Assert.That(updates.SelectMany(update => update.Contents).OfType<ApprovalsWrittenOverContent>(), Is.Empty);
     }
 
     /// <summary>

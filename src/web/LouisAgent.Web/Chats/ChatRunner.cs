@@ -178,8 +178,6 @@ public sealed class ChatRunner(
         }
 
         var chat = Chat;
-        // The person wrote instead of answering: the engine rejects every set still waiting, and the cards say so.
-        ChatApprovals.WriteOverWaiting(chat);
         var turn = new Turn
         {
             UserText = message,

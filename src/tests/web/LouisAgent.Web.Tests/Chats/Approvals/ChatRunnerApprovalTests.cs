@@ -53,11 +53,18 @@ public class ChatRunnerApprovalTests
         public readonly FakeTimeProvider Clock =
             new(new DateTimeOffset(2026, 11, 30, 12, 0, 0, TimeSpan.Zero));
 
-        /// <summary>A runner whose API takes answers leaving these many waiting, or refuses them.</summary>
-        public Harness(int[] outstanding, HttpStatusCode? refusal = null)
+        /// <summary>The API refuses the person's new message.</summary>
+        private readonly bool _messageRefused;
+
+        /// <summary>
+        /// A runner whose API takes answers leaving these many waiting, or refuses them, and takes or refuses a
+        /// message.
+        /// </summary>
+        public Harness(int[] outstanding, HttpStatusCode? refusal = null, bool messageRefused = false)
         {
             _outstanding = new Queue<int>(outstanding);
             _refusal = refusal;
+            _messageRefused = messageRefused;
             Handler = new StubHandler(AnswerOf);
             var settings = new ChatSettings();
             var api = new AgentApi(new HttpClient(Handler) { BaseAddress = new Uri("http://localhost/") }, settings);
@@ -75,8 +82,12 @@ public class ChatRunnerApprovalTests
         {
             string path = request.RequestUri!.AbsolutePath;
             if (path == $"/v1/sessions/{Session}/approvals/continue") return GoOnStream();
-            // The person's new message: its turn streams as the answers' turn does.
-            if (path == $"/v1/sessions/{Session}/messages") return GoOnStream();
+            // The person's new message: refused, or a turn that first names the set the API wrote over.
+            if (path == $"/v1/sessions/{Session}/messages" && _messageRefused)
+                return Text(HttpStatusCode.ServiceUnavailable,
+                    """{"type":"error","error":{"type":"overloaded","message":"Try again soon."}}""",
+                    "application/json");
+            if (path == $"/v1/sessions/{Session}/messages") return GoOnStream(writtenOver: ["r1", "r2"]);
             if (_refusal is { } refused)
                 return Text(refused, """{"type":"error","error":{"type":"conflict","message":"Answered already."}}""",
                     "application/json");
@@ -171,6 +182,23 @@ public class ChatRunnerApprovalTests
     }
 
     /// <summary>
+    /// A message the API refuses wrote nothing over, so the cards stay as they were: the API, not the browser, says
+    /// what a message cancelled.
+    /// </summary>
+    [Test]
+    public async Task AMessageTheApiRefuses_LeavesTheCardsAsTheyWere()
+    {
+        var h = new Harness([1], messageRefused: true);
+        await h.Runner.AnswerApprovalAsync(new ApprovalAnswer(h.Asked.Approvals[0], ApprovalChoice.Approved));
+
+        h.Runner.Draft = "never mind";
+        await h.Runner.SendAsync();
+
+        Assert.That(h.Asked.Approvals.Select(request => request.State),
+            Is.EqualTo(new[] { ApprovalState.Approved, ApprovalState.Waiting }));
+    }
+
+    /// <summary>
     /// A chat saved in the browser with a card still waiting and a skill still undecided comes back as it was, so a
     /// reload shows the same buttons; a card's state, written over among them, comes back with it.
     /// </summary>
@@ -231,11 +259,17 @@ public class ChatRunnerApprovalTests
     }
 
     /// <summary>The turn that goes on, as the API streams it: one line of text, ended as a turn ends.</summary>
-    private static HttpResponseMessage GoOnStream()
+    private static HttpResponseMessage GoOnStream(string[]? writtenOver = null)
     {
+        // The requests the API wrote over, named first, when it wrote any over.
+        string named = string.Join(",", (writtenOver ?? []).Select(id => $"\"{id}\""));
+        (string Type, string Data)[] over = writtenOver is null
+            ? []
+            : [("approvals_written_over", $$"""{"type":"approvals_written_over","request_ids":[{{named}}]}""")];
         (string Type, string Data)[] events =
         [
             ("message_start", """{"type":"message_start","message":{"toolsets":[]}}"""),
+            .. over,
             ("content_block_start", """{"index":0,"content_block":{"type":"text","text":""}}"""),
             ("content_block_delta", """{"index":0,"delta":{"type":"text_delta","text":"Written."}}"""),
             ("content_block_stop", """{"index":0}"""),

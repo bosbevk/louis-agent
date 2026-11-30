@@ -2,6 +2,7 @@ using System.Net.ServerSentEvents;
 using System.Text.Json;
 using LouisAgent.Api.Contracts;
 using LouisAgent.Choices;
+using LouisAgent.Core.Agent.Approvals;
 using LouisAgent.Core.Pricing.Rates;
 using LouisAgent.Core.Sessions.SubSessions;
 using LouisAgent.Core.Usage.Reports;
@@ -84,6 +85,7 @@ internal sealed class ClaudeStreamFormat(
     public IEnumerable<SseItem<string>> Content(AIContent content) => content switch
     {
         ToolApprovalRequestContent { ToolCall: FunctionCallContent call } request => Asked(request.RequestId, call),
+        ApprovalsWrittenOverContent writtenOver => WrittenOver(writtenOver.RequestIds),
         TextReasoningContent { Text.Length: > 0 } thinking => Delta("thinking", new ThinkingDelta(thinking.Text)),
         TextContent { Text.Length: > 0 } text => Text(text.Text),
         FunctionCallContent call => Block(new ToolUseBlock(call.CallId, call.Name,
@@ -204,6 +206,17 @@ internal sealed class ClaudeStreamFormat(
         var asked = new ApprovalRequestEvent(requestId, call.CallId, call.Name,
             call.Arguments ?? new Dictionary<string, object?>());
         yield return Event("approval_request", asked);
+    }
+
+    /// <summary>
+    /// The requests the person's new message wrote over, after any open block is closed, so a client marks exactly
+    /// those.
+    /// </summary>
+    private IEnumerable<SseItem<string>> WrittenOver(IReadOnlyList<string> requestIds)
+    {
+        foreach (var item in CloseBlock()) yield return item;
+        var writtenOver = new ApprovalsWrittenOverEvent(requestIds);
+        yield return Event("approvals_written_over", writtenOver);
     }
 
     /// <summary>A tool call or its result: they arrive whole, so each is a complete block, opened and closed.</summary>
