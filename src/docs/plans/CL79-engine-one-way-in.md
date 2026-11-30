@@ -2,7 +2,7 @@
 
 ![CL79: an engine made only through its builder, its parts as one object, and its constructor putting in order what three classes set up](diagrams/CL79-engine-one-way-in-overview.svg)
 
-> **Plan, waiting for Louis's approval.** A cleanup, on `refactor/CL79-engine-one-way-in`, six steps and one pull
+> **Plan, approved by Louis on 2026-11-30** ("finish unattended"). A cleanup, on `refactor/CL79-engine-one-way-in`, six steps and one pull
 > request to `main`. F41.2 waits on its branch until this merges, its step 8 stashed.
 
 ## Context
@@ -85,7 +85,8 @@ so a new part is named in one place. The refactorings are Fowler's, each held by
 
 ## Approved during the build
 
-Nothing yet.
+**2026-11-30, the plan approved.** Louis: "finish unattended". The six steps are built without a stop between them,
+pushed and merged on green; a design choice goes to him on a card.
 
 ---
 [Plans](README.md) · Related: [ADR 0034](../adr/0034-code-a-person-can-maintain.md) · [ADR 0055](../adr/0055-keep-it-simple.md)
