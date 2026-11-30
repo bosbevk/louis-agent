@@ -17,20 +17,27 @@ $drawings: (
    under _content, so an address written from the site's css folder led nowhere from there. */
 $served: "/_content/LouisAgent.Web.Themes/";
 
+/* How thick the plain ring is round a button or a switch the keyboard is on, in a theme that draws no focus ring of
+   its own. */
+$plain-ring: 2px;
+
 /* Every drawing named, each to the file of this theme and style. A browser keeps a drawing for an hour by its
    address, so the address carries the drawings' version, raised whenever one changes, and every browser fetches the
-   new one (FX189). */
+   new one (FX189). The focus ring is among them, so the plain ring is nothing thick and the two never show together. */
 @mixin drawn($theme, $style, $version) {
     @each $drawing in $drawings {
         --web-art-#{$drawing}: url("#{$served}#{$theme}/#{$style}/#{$drawing}.svg?v=#{$version}");
     }
+    --web-plain-ring-width: 0;
 }
 
-/* Every drawing named none: a theme that lays no drawing on any piece. */
+/* Every drawing named none: a theme that lays no drawing on any piece. With no focus ring drawn, a button or a
+   switch the keyboard is on shows the plain ring. */
 @mixin none() {
     @each $drawing in $drawings {
         --web-art-#{$drawing}: none;
     }
+    --web-plain-ring-width: #{$plain-ring};
 }
 
 /* Only the marks drawn, the mark, the bar's ball and the name's o, each to the file of this theme and style, and

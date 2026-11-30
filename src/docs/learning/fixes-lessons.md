@@ -1298,6 +1298,21 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX297 · Taking a default away is a promise to put something in its place
+
+With the Tab key on it, a button in After hours or flat looked exactly as it does at rest. Nothing said where the
+keyboard was. A browser draws an outline round whatever the keyboard is on, and that outline is the default sign.
+The button's rule turned it off, because the theme was meant to draw a ring of its own there. Glass does. Flat
+and After hours draw nothing, so their buttons had the default taken away and nothing given back. The web's
+guidelines ask that the keyboard's place can always be seen (WCAG 2.4.7), and they list an outline styled away
+with nothing in its place as a failure by name (F78). So the rule no longer turns the outline off. It draws the
+plain ring a link gets, as thick as the theme says in `--web-plain-ring-width`: two pixels, unless the theme draws
+its own ring, and then 0. The way a theme names its drawings sets that width, so a theme that names no ring gets
+the plain one with it. A test holds that pair for each theme and style, and that the ring's colour stands 3 to 1 apart
+from the page, which is what the guidelines ask of a sign you must see (WCAG 1.4.11). It was found by pressing
+Tab in a browser, not by reading the sheet. Skill 18 (testing and shipping: a control is checked with the keyboard
+in every theme, not only the one it was designed in).
+
 ## FX296 · The words on a colour belong to that colour, not to the brand's
 
 A demo's play button is filled with the demo's colour, and its words were white. White is what every theme sets for

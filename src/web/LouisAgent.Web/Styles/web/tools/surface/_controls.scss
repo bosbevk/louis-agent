@@ -1,4 +1,5 @@
 @use "drawn" as *;
+@use "lines";
 
 /* The surface tool's controls (FX162): the design page's switch, slider, field, well, tags, status and focus ring
    ("Every control, cut from the same glass"), its rules taken as they stand, each drawing the theme's own name for it.
@@ -61,10 +62,12 @@
     box-shadow: 0 0 8px var(--web-ok);
 }
 
-/* The focus ring: its own drawing laid 7 pixels outside the piece, so it goes with any state. The piece holds it as its
-   ::after while the keyboard is on it. */
+/* The focus ring: the theme's own drawing laid 7 pixels outside the piece, so it goes with any state. The piece holds
+   it as its ::after while the keyboard is on it. A theme that draws none still shows where the keyboard is: the
+   piece keeps the plain ring every link has, as thick as the theme says, and a theme that draws its own says 0.
+   Said in full here, since Bootstrap turns a focused button's outline off. */
 @mixin focus-drawn() {
-    &:focus-visible { outline: 0; }
+    &:focus-visible { @include lines.focus-ring(var(--bs-primary), 2px); outline-width: var(--web-plain-ring-width); }
     &:focus-visible::after {
         content: "";
         position: absolute;
