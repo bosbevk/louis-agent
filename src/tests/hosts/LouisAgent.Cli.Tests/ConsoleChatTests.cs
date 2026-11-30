@@ -7,7 +7,7 @@ using Microsoft.Extensions.AI;
 namespace LouisAgent.Cli.Tests;
 
 /// <summary>
-/// FX278: the CLI's chat honours the host's stop. It ends before its next prompt once the host is stopping, never reads
+/// The CLI's chat honours the host's stop. It ends before its next prompt once the host is stopping, never reads
 /// another line, and a single prompt the stop cancels ends cleanly, said as stopped, so the host still stops and is
 /// disposed rather than the process ending on an error.
 /// </summary>
@@ -81,7 +81,8 @@ public class ConsoleChatTests
     }
 
     /// <summary>An engine on a model that honours its cancellation, as a real one's client does.</summary>
-    private static AgentEngine Engine() => new(new CompositeSkillProvider(), new CancellableModel(), TestPaths.Agent());
+    private static AgentEngine Engine() =>
+        AgentEngine.CreateBuilder(new CompositeSkillProvider(), new CancellableModel(), TestPaths.Agent()).Build();
 
     /// <summary>
     /// A model that stops with the cancellation it is handed, and otherwise answers <see cref="Answer"/>.

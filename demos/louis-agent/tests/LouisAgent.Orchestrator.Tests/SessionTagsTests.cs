@@ -14,8 +14,7 @@ using LouisAgent.Packs.Triage.Feed;
 namespace LouisAgent.Orchestrator.Tests;
 
 /// <summary>
-/// The orchestrator tags each fix session, so louis-agent's usage records carry the fix, the run and the service
-/// (F1-S3).
+/// The orchestrator tags each fix session, so louis-agent's usage records carry the fix, the run and the service.
 /// </summary>
 public class SessionTagsTests
 {
@@ -49,7 +48,7 @@ public class SessionTagsTests
         Assert.That(body.RootElement.GetProperty("service").GetString(), Is.EqualTo("order-service"));
     }
 
-    /// <summary>A fix loads the coding toolsets only, and they go with the session (F5-S4).</summary>
+    /// <summary>A fix loads the coding toolsets only, and they go with the session.</summary>
     [Test]
     public async Task CreateSession_WithToolsets_SendsThem()
     {
@@ -99,9 +98,8 @@ public class SessionTagsTests
     [Test]
     public void RunId_IsNotATool()
     {
-        var engine = new AgentEngine(new CompositeSkillProvider(), new NoModel(),
-            new AgentOptions { WorkspaceRoot = _dir },
-            toolsets: [Tools()]);
+        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), new NoModel(),
+            new AgentOptions { WorkspaceRoot = _dir }).WithToolsets([Tools()]).Build();
 
         Assert.That(engine.Tools.Select(t => t.Name), Has.None.Contains("RunId"));
     }

@@ -19,6 +19,7 @@ namespace LouisAgent.Core.Tests.Usage.Records;
 /// </summary>
 public class UsageScopeTotalsTests
 {
+    /// <summary>A price table with the test model in it.</summary>
     private const string Prices = """
                                   {
                                     "as_of": "2026-10-10",
@@ -210,11 +211,10 @@ public class UsageScopeTotalsTests
                 _ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "a file full of x")),
                 _ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "It's all x.")),
                 _ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "Yes.")));
-            var engine = new AgentEngine(
-                new MarkdownSkillProvider(TestPaths.SampleSkills), client,
-                TestPaths.Agent(),
-                toolsets: TestPaths.Toolsets(TestPaths.Agent(), [TestToolset.Files.Wire()]),
-                usageSink: new ListUsageSink());
+            var engine = AgentEngine.CreateBuilder(new MarkdownSkillProvider(TestPaths.SampleSkills), client,
+                    TestPaths.Agent())
+                .WithToolsets(TestPaths.Toolsets(TestPaths.Agent(), [TestToolset.Files.Wire()]))
+                .WithUsage(new ListUsageSink()).Build();
             var history = engine.StartConversation();
 
             IReadOnlyList<UsageRecord> first, second;

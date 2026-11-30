@@ -5,6 +5,8 @@ using LouisAgent.Composition.Sessions;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Prompting.Providers;
 using LouisAgent.Core.Usage.Records;
+using LouisAgent.SessionStream.Wire.Replies;
+using LouisAgent.SessionStream.Wire.Requests;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.DependencyInjection;
@@ -12,7 +14,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace LouisAgent.Api.Tests.Sessions;
 
 /// <summary>
-/// F127.2 (Louis's pick "the identity says so"): a session knows its identity and whether it is a demonstration, and
+/// A session knows its identity and whether it is a demonstration, and
 /// each of its turns runs as that identity, so a tool in the turn (the leads pack's) can tell a demonstration's
 /// booking from a real one.
 /// </summary>
@@ -28,7 +30,8 @@ public class TurnIdentityTests
         await using var app = ApiTestHost.Build(moreIdentities: [Shop]);
         await app.StartAsync();
 
-        using var opened = await app.GetTestClient().PostAsJsonAsync("/v1/sessions", new { identity = "shop" });
+        var asking = new CreateSessionRequest(null, null, null, Identity: "shop");
+        using var opened = await app.GetTestClient().PostAsJsonAsync("/v1/sessions", asking, SessionJson.SnakeCase);
         string id = JsonDocument.Parse(await opened.Content.ReadAsStringAsync()).RootElement
             .GetProperty("session_id").GetString()!;
 
@@ -46,8 +49,8 @@ public class TurnIdentityTests
             seen = TurnIdentity.Current;
             return new ChatResponse(new ChatMessage(ChatRole.Assistant, "Hello."));
         });
-        var engine = new AgentEngine(new CompositeSkillProvider(), model, TestPaths.Agent(), toolsets: [],
-            usageSink: new ListUsageSink());
+        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent())
+            .WithToolsets([]).WithUsage(new ListUsageSink()).Build();
         var session = new AgentSession("sess_who", engine, [], 0, UsageTags.None,
             who: new TurnIdentity("shop", true));
         Assert.That(session.TryStartTurn(CancellationToken.None, out var turn), Is.True);

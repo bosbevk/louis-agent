@@ -9,12 +9,13 @@ using static LouisAgent.Core.Tests.Delegation.FakePeer;
 namespace LouisAgent.Core.Tests.Agent.Turns;
 
 /// <summary>
-/// An identity can have the answer of an agent it asks shown as it is (F127.3.1, Louis's pick A), the way an instance
-/// showed a subagent's report (ADR 0079): whole, the line under it left off, the turn ended there. One that doesn't,
-/// such as a guide that speaks for itself, keeps the last word.
+/// An identity can have the answer of an agent it asks shown as it is, the way an instance showed a subagent's report
+/// (ADR 0079): whole, the line under it left off, the turn ended there. One that doesn't, such as a guide that speaks
+/// for itself, keeps the last word.
 /// </summary>
 public class ShowTheAskedAnswerTests
 {
+    /// <summary>What the asked agent answers.</summary>
     private const string Answer = "Fixed the null check; 14/14 tests pass.";
 
     /// <summary>A model that asks testprod, and would retype the answer if it were asked again.</summary>
@@ -36,8 +37,8 @@ public class ShowTheAskedAnswerTests
     {
         var asker = new FakeIdentity("asker", calls: ["testprod"], relaysAnswersWhole: relays);
         IReadOnlyList<IAgentIdentity> identities = [asker, new FakeIdentity("testprod", voice: "testprod/voice-en")];
-        var engine = new AgentEngine(new CompositeSkillProvider(), client, TestPaths.Agent(),
-            toolsets: [new AskAgentTools(Peers, identities, "the-key", new HttpClient(Peer()))]);
+        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), client, TestPaths.Agent())
+            .WithToolsets([new AskAgentTools(Peers, identities, "the-key", new HttpClient(Peer()))]).Build();
 
         using var _ = TurnIdentity.Use(TurnIdentity.Of(asker));
         var text = new System.Text.StringBuilder();

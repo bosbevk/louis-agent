@@ -35,7 +35,7 @@ public class UsageSessionTests
     [Test]
     public void EndTurn_ATurnThatDelegated_CountsTheSubagentsRequests()
     {
-        // F5 follow-up: the roll-up is one of the turn's records, so the line and the session total include the
+        // The roll-up is one of the turn's records, so the line and the session total include the
         // subagent's 3 requests, 10,200 tokens and $0.0123 without this class knowing about sub-sessions.
         var session = new UsageSession();
         UsageRecord rollUp = Record(0.0123m) with
@@ -90,9 +90,8 @@ public class UsageSessionTests
             },
         };
 
-        var engine = new AgentEngine(
-            new MarkdownSkillProvider(TestPaths.SampleSkills),
-            new FakeChatClient(_ => Reply(), _ => Reply()), TestPaths.Agent(), usageSink: new ListUsageSink());
+        var engine = AgentEngine.CreateBuilder(new MarkdownSkillProvider(TestPaths.SampleSkills),
+            new FakeChatClient(_ => Reply(), _ => Reply()), TestPaths.Agent()).WithUsage(new ListUsageSink()).Build();
         var history = engine.StartConversation();
         var session = new UsageSession();
 
@@ -116,7 +115,7 @@ public class UsageSessionTests
     [TestCase("yes", false)]
     public void UsageInChatSetting_IsOffUnlessTrue(string? value, bool expected)
     {
-        // Step 6: Rider's chat gets the usage line only when asked for; anything but "true" leaves it out.
+        // Rider's chat gets the usage line only when asked for; anything but "true" leaves it out.
         var options =
             LouisAgent.Core.Config.AgentOptions.FromEnvironment(name => name == "USAGE_IN_CHAT" ? value : null);
 
@@ -129,9 +128,11 @@ public class UsageSessionTests
     {
         var skills = new MarkdownSkillProvider(TestPaths.SampleSkills);
 
-        Assert.That(
-            new AgentEngine(skills, new FakeChatClient(), TestPaths.Agent(), usageSink: new ListUsageSink())
-                .RecordsUsage, Is.True);
-        Assert.That(new AgentEngine(skills, new FakeChatClient(), TestPaths.Agent()).RecordsUsage, Is.False);
+        var recorded = AgentEngine.CreateBuilder(skills, new FakeChatClient(), TestPaths.Agent())
+            .WithUsage(new ListUsageSink()).Build();
+        var unrecorded = AgentEngine.CreateBuilder(skills, new FakeChatClient(), TestPaths.Agent()).Build();
+
+        Assert.That(recorded.RecordsUsage, Is.True);
+        Assert.That(unrecorded.RecordsUsage, Is.False);
     }
 }

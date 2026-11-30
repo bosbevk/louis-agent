@@ -6,8 +6,8 @@ using Microsoft.Extensions.AI;
 namespace LouisAgent.Acp.Tests.Turns;
 
 /// <summary>
-/// FX278, Louis's pick C1 of #605's review: a prompt the host's stop catches mid-turn still gets its answer, a
-/// "cancelled" stop reason, so Rider is told how its request ended rather than left waiting on a closed pipe.
+/// A prompt the host's stop catches mid-turn still gets its answer, a "cancelled" stop reason, so Rider is told how its
+/// request ended rather than left waiting on a closed pipe.
 /// </summary>
 public class PromptStoppedByTheHostTests
 {
@@ -19,14 +19,14 @@ public class PromptStoppedByTheHostTests
 
     /// <summary>
     /// A stop while the model is thinking ends the prompt with a cancelled reply, and the server's run ends normally,
-    /// only once every request it started has answered (FX281). The server is waiting on a read no token can end, as
+    /// only once every request it started has answered. The server is waiting on a read no token can end, as
     /// it is on stdin, so it must stop waiting for that read without skipping its join.
     /// </summary>
     [Test]
     public async Task APromptTheStopCatchesMidTurn_IsAnsweredCancelled()
     {
         var model = new ModelThatWaitsForTheStop();
-        var engine = new AgentEngine(new CompositeSkillProvider(), model, TestPaths.Agent());
+        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent()).Build();
         var console = new ScriptedConsole();
         using var input = new ReaderThatIgnoresTheStop();
         using var stopping = new CancellationTokenSource();

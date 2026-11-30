@@ -21,7 +21,10 @@ namespace LouisAgent.Core.Tests.Agent.Turns;
 /// </summary>
 public class ChatPipelineReplayTests
 {
+    /// <summary>The trial the turns are recorded under.</summary>
     private const string Trial = "r1:a:1/t1";
+
+    /// <summary>This test's own replay folder.</summary>
     private ReplayFolder _folder = null!;
 
     /// <summary>Each test records into a replay folder of its own.</summary>
@@ -36,17 +39,17 @@ public class ChatPipelineReplayTests
     /// An engine on the model given, its requests priced into the ledger given, replaying from the folder.
     /// </summary>
     private AgentEngine Engine(IChatClient client, ListUsageSink ledger) =>
-        new(new MarkdownSkillProvider(TestPaths.SampleSkills), client,
-            TestPaths.Agent(),
-            toolsets: TestPaths.Toolsets(TestPaths.Agent(), [TestToolset.Files.Wire()]),
+        AgentEngine.CreateBuilder(new MarkdownSkillProvider(TestPaths.SampleSkills), client, TestPaths.Agent())
+            .WithToolsets(TestPaths.Toolsets(TestPaths.Agent(), [TestToolset.Files.Wire()]))
             // Priced the way the ledger is, from a table that knows no model: a hit must still be a known 0, and a
             // live request unknown.
-            usageSink: new PricingUsageSink(ledger, new PriceTable
+            .WithUsage(new PricingUsageSink(ledger, new PriceTable
             {
                 AsOf = "2026-10-25",
                 Currency = "USD"
-            }),
-            replay: _folder.Store);
+            }))
+            .WithReplay(_folder.Store)
+            .Build();
 
     /// <summary>The model's answer that reads a workspace file.</summary>
     private static ChatResponse Read(string relative) =>

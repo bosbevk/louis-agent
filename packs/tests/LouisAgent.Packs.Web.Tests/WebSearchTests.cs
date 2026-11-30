@@ -20,10 +20,13 @@ using static LouisAgent.Packs.Web.Tests.FakeWeb;
 
 namespace LouisAgent.Packs.Web.Tests;
 
-// WebSearch and the engines behind it (F5, F25, F32): an injected provider, the one picked from configuration, Tavily, Google and DuckDuckGo as stubs.
+/// <summary>
+/// WebSearch and the engines behind it: an injected provider, the one picked from configuration, and Tavily, Google
+/// and DuckDuckGo as stubs.
+/// </summary>
 public class WebSearchTests
 {
-    // --- WebTools with an injected provider ---
+    /// <summary>The search asks the injected provider and lists at most the results asked for.</summary>
     [Test]
     public async Task WebSearch_UsesInjectedProviderAndFormatsResults()
     {
@@ -41,6 +44,7 @@ public class WebSearchTests
         Assert.That(result, Does.Not.Contain("Third"), "never more than maxResults, even if the provider returns more");
     }
 
+    /// <summary>No results, and a provider that can't search, each say so.</summary>
     [Test]
     public async Task WebSearch_ReportsNoResultsAndProviderErrors()
     {
@@ -51,23 +55,27 @@ public class WebSearchTests
             Is.EqualTo("Error: needs a key"));
     }
 
+    /// <summary>An empty query is turned away.</summary>
     [TestCase("")]
     [TestCase("   ")]
     public async Task WebSearch_RejectsEmptyQuery(string query) =>
         Assert.That(await WebToolsOn(_ => Html("")).WebSearch(query), Does.Contain("cannot be empty"));
 
+    /// <summary>A freshness the search doesn't know names the ones it does.</summary>
     [Test]
     public async Task WebSearch_RejectsUnknownFreshness() =>
         Assert.That(await WebToolsOn(_ => Html("")).WebSearch("x", freshness: "decade"),
             Does.Contain("day, week, month or year"));
 
+    /// <summary>The web toolset on an engine searches with the provider its web parts were given.</summary>
     [Test]
     public async Task WebToolset_UsesInjectedSearchProvider()
     {
         var fake = new FakeSearch(new WebSearchResult("Injected", "https://injected.example", ""));
-        var engine = new AgentEngine(new CompositeSkillProvider(), new FakeChatClient(), TestPaths.Agent(),
-            toolsets: new WebPack().Toolsets.Single()
-                .CreateTools(new ToolsetContext(TestPaths.Agent(), new WebParts(fake))));
+        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(), TestPaths.Agent())
+            .WithToolsets(new WebPack().Toolsets.Single()
+                .CreateTools(new ToolsetContext(TestPaths.Agent(), new WebParts(fake))))
+            .Build();
         var webSearch = engine.Tools.OfType<AIFunction>().Single(t => t.Name == "WebSearch");
 
         var result = await webSearch.InvokeAsync(new AIFunctionArguments { ["query"] = "anything" });
@@ -75,7 +83,7 @@ public class WebSearchTests
         Assert.That(result?.ToString(), Does.Contain("Injected").And.Contain("via FakeSearch"));
     }
 
-    // --- Provider selection from configuration ---
+    /// <summary>The provider is the one named, else Google when both its keys are set, else DuckDuckGo.</summary>
     [TestCase(null, "key", "cx", typeof(GoogleSearchProvider))]
     [TestCase(null, null, null, typeof(DuckDuckGoSearchProvider))]
     [TestCase(null, "key", null, typeof(DuckDuckGoSearchProvider))]
@@ -95,8 +103,10 @@ public class WebSearchTests
         Assert.That(WebSearchProviderFactory.Create(options), Is.TypeOf(expected));
     }
 
-    // F25 step 6 (Louis: "use tavily"): a Tavily key alone picks Tavily; with Google's keys too, Tavily wins (the
-    // Custom Search API ends on 2027-01-01); an explicit choice still wins over any key.
+    /// <summary>
+    /// A Tavily key alone picks Tavily; with Google's keys too, Tavily wins, since Google's Custom Search API ends on
+    /// 2027-01-01; a provider named still wins over any key.
+    /// </summary>
     [TestCase(null, "tvly-key", null, typeof(TavilySearchProvider))]
     [TestCase(null, "tvly-key", "key", typeof(TavilySearchProvider))]
     [TestCase("tavily", "tvly-key", null, typeof(TavilySearchProvider))]
@@ -115,6 +125,7 @@ public class WebSearchTests
         Assert.That(WebSearchProviderFactory.Create(options), Is.TypeOf(expected));
     }
 
+    /// <summary>Tavily named with no key says which setting to set.</summary>
     [Test]
     public void Factory_ExplainsAMissingTavilyKey()
     {
@@ -125,6 +136,7 @@ public class WebSearchTests
         Assert.That(WebSearchProviderFactory.SupportedProviders, Does.Contain("tavily"));
     }
 
+    /// <summary>Tavily is asked with the key in the header, the site and the time range in the body.</summary>
     [Test]
     public async Task Tavily_PostsTheQueryWithTheKey_Domains_AndTimeRange()
     {
@@ -157,6 +169,7 @@ public class WebSearchTests
         Assert.That(results[0].Snippet, Is.EqualTo("Beef Mince 500g R64.99"));
     }
 
+    /// <summary>A query with no site and no freshness sends Tavily neither.</summary>
     [Test]
     public async Task Tavily_WithoutSiteOrRecency_SendsNeither()
     {
@@ -171,6 +184,7 @@ public class WebSearchTests
         Assert.That(body, Does.Not.Contain("include_domains").And.Not.Contain("time_range"));
     }
 
+    /// <summary>Tavily's refusal says what to check, with Tavily's own words.</summary>
     [TestCase(HttpStatusCode.Unauthorized, "Check TAVILY_API_KEY")]
     [TestCase(HttpStatusCode.Forbidden, "Check TAVILY_API_KEY")]
     [TestCase(HttpStatusCode.TooManyRequests, "limit")]
@@ -189,6 +203,7 @@ public class WebSearchTests
                 .Contains("missing or invalid API key"));
     }
 
+    /// <summary>Google with no keys, and a provider we don't know, each say what to set.</summary>
     [Test]
     public void Factory_ExplainsMisconfiguration()
     {
@@ -203,7 +218,7 @@ public class WebSearchTests
                 .Contains("Supported: tavily, google, searxng, duckduckgo"));
     }
 
-    // --- Google ---
+    /// <summary>Google is asked with its key, its engine id, the site and the freshness.</summary>
     [Test]
     public async Task Google_SendsKeyEngineIdAndFilters()
     {
@@ -227,6 +242,7 @@ public class WebSearchTests
             Is.EqualTo(new WebSearchResult("What's new in .NET 10", "https://learn.microsoft.com/a", "Runtime & SDK")));
     }
 
+    /// <summary>A Google answer with no items is no results.</summary>
     [Test]
     public async Task Google_NoItemsMeansNoResults()
     {
@@ -235,6 +251,7 @@ public class WebSearchTests
         Assert.That(await google.SearchAsync(new WebSearchQuery("x", 5)), Is.Empty);
     }
 
+    /// <summary>Google's refusal says what to check, with Google's own words.</summary>
     [TestCase(HttpStatusCode.Forbidden, "Check GOOGLE_SEARCH_API_KEY")]
     [TestCase(HttpStatusCode.BadRequest, "Check GOOGLE_SEARCH_API_KEY")]
     [TestCase(HttpStatusCode.TooManyRequests, "quota exceeded")]
@@ -251,7 +268,9 @@ public class WebSearchTests
                 .Contains("API key not valid."));
     }
 
-    // --- DuckDuckGo ---
+    /// <summary>
+    /// DuckDuckGo's page is read without its ads, its entities decoded and its redirect links unwrapped.
+    /// </summary>
     [Test]
     public void DuckDuckGo_ParseSkipsAdsDecodesEntitiesAndRedirectLinks()
     {
@@ -263,6 +282,7 @@ public class WebSearchTests
         Assert.That(results[0].Snippet, Is.EqualTo("New features for the runtime & SDK."));
     }
 
+    /// <summary>DuckDuckGo is asked with the site in the query and the freshness as its own field.</summary>
     [Test]
     public async Task DuckDuckGo_AppliesSiteAndFreshness()
     {
@@ -280,14 +300,15 @@ public class WebSearchTests
         Assert.That(results, Has.Count.EqualTo(1));
     }
 
+    /// <summary>DuckDuckGo turning the request away points to the providers to use instead.</summary>
     [Test]
     public void DuckDuckGo_ExplainsWhenItBlocksTheRequest()
     {
         var ddg = new DuckDuckGoSearchProvider(Http(_ =>
             Html("<div class=\"anomaly-modal\">Unfortunately, bots use DuckDuckGo too.</div>")));
         Assert.That(() => ddg.SearchAsync(new WebSearchQuery("x", 1)),
-            // F32 step 3: Google's Custom Search is closed to new customers; the advice is SearXNG for development
-            // and a licensed API (Tavily) for the sold endpoint (ADR 0023).
+            // Google's Custom Search is closed to new customers; the advice is SearXNG for development and a licensed
+            // API (Tavily) for the sold endpoint (ADR 0023).
             Throws.TypeOf<WebSearchException>().With.Message.Contains("WEB_SEARCH_PROVIDER=searxng")
                 .And.Message.Contains("TAVILY_API_KEY").And.Message.Not.Contains("google"));
     }

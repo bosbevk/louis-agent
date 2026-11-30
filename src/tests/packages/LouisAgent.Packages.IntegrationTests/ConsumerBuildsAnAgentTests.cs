@@ -25,8 +25,13 @@ public class ConsumerBuildsAnAgentTests
     /// <summary>The Sass compiler the framework's sites use, the version they name.</summary>
     private const string SassCompilerVersion = "1.107.1";
 
+    /// <summary>This class's own folder, the feed and the consumers in it.</summary>
     private string _root = null!;
+
+    /// <summary>The version this run packs at, one no other run has.</summary>
     private string _version = null!;
+
+    /// <summary>The folder the packages are packed into, the consumers' only feed of ours.</summary>
     private string _feed = null!;
 
     /// <summary>
@@ -64,10 +69,6 @@ public class ConsumerBuildsAnAgentTests
     }
 
     /// <summary>
-    /// The web test helpers' package carries the recorded turns as content a consumer's build copies beside its
-    /// tests, where SessionStreamFixture reads them.
-    /// </summary>
-    /// <summary>
     /// A project outside the repository installs an agent's package from the feed and adds it with one line: the
     /// agent answers with its own pack's tool, and a second agent that shares the calculator loads beside it with the
     /// calculator held once. The agent and the calculator it depends on are restored from the feed as packages, at
@@ -89,6 +90,10 @@ public class ConsumerBuildsAnAgentTests
         });
     }
 
+    /// <summary>
+    /// The web test helpers' package carries the recorded turns as content a consumer's build copies beside its
+    /// tests, where SessionStreamFixture reads them.
+    /// </summary>
     [Test]
     public void TheWebTestHelpers_CarryTheirRecordings_IntoAConsumersOutput()
     {
@@ -177,14 +182,14 @@ public class ConsumerBuildsAnAgentTests
             var answer = new ChatMessage(ChatRole.Assistant, "{{Answer}}");
             var model = new FakeChatClient(_ => new ChatResponse(answer));
             var options = new AgentOptions { WorkspaceRoot = Environment.CurrentDirectory };
-            var agent = new AgentEngine(new CompositeSkillProvider(), model, options, supportsTools: false);
+            var agent = AgentEngine.CreateBuilder(new CompositeSkillProvider(), model, options)
+                .WithSupportsTools(false).Build();
             Console.WriteLine(await agent.ProcessPromptAsync(agent.StartConversation(), "hello"));
             """;
         File.WriteAllText(Path.Combine(project, "Program.cs"), program);
         return project;
     }
 
-    /// <summary>A nuget.config that knows only the folder of packages and nuget.org.</summary>
     /// <summary>
     /// A console program outside the repository that installs the sample agent's package, adds both sample agents with
     /// one line each, and asks the first on a scripted model that calls its own pack's tool.
@@ -252,6 +257,7 @@ public class ConsumerBuildsAnAgentTests
         ];
     }
 
+    /// <summary>A nuget.config that knows only the folder of packages and nuget.org.</summary>
     private static void WriteSources(string project, string feed)
     {
         var sources = new XElement("packageSources", new XElement("clear"),

@@ -37,7 +37,8 @@ public class ToolCallLogTests
                     [new FunctionCallContent("call_1", "Ping", new Dictionary<string, object?> { ["to"] = "Louis" })])),
                 _ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "done")));
             var skills = new MarkdownSkillProvider(TestPaths.SampleSkills);
-            var engine = new AgentEngine(skills, client, TestPaths.Agent(), toolsets: [new PingTools()]);
+            var engine = AgentEngine.CreateBuilder(skills, client, TestPaths.Agent()).WithToolsets([new PingTools()])
+                .Build();
 
             await engine.ProcessPromptAsync(engine.StartConversation(), "ping Louis");
         }
@@ -91,8 +92,8 @@ public class ToolCallLogTests
                 _ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "a file full of x")),
                 _ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "done")));
             var skills = new MarkdownSkillProvider(TestPaths.SampleSkills);
-            var engine = new AgentEngine(skills, client, TestPaths.Agent(),
-                toolsets: TestPaths.Toolsets(TestPaths.Agent(), [TestToolset.Files.Wire()]));
+            var engine = AgentEngine.CreateBuilder(skills, client, TestPaths.Agent())
+                .WithToolsets(TestPaths.Toolsets(TestPaths.Agent(), [TestToolset.Files.Wire()])).Build();
 
             await engine.ProcessPromptAsync(engine.StartConversation(), "Ek is in Malmesbury, wat kan ek kook?");
         }
@@ -132,7 +133,8 @@ public class ToolCallLogTests
                 _ => new ChatResponse(new ChatMessage(ChatRole.Assistant, [Call("call_2")])),
                 _ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "done")));
             var skills = new MarkdownSkillProvider(TestPaths.SampleSkills);
-            var engine = new AgentEngine(skills, client, TestPaths.Agent(), toolsets: [new PlaceTools()]);
+            var engine = AgentEngine.CreateBuilder(skills, client, TestPaths.Agent()).WithToolsets([new PlaceTools()])
+                .Build();
 
             await engine.ProcessPromptAsync(engine.StartConversation(), "Ek is in Malmesbury, wat kan ek kook?");
         }

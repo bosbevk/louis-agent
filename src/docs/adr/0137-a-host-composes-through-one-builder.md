@@ -1,7 +1,8 @@
 # 0137. A host composes through one builder
 
 **Status:** Accepted · **Date:** 2026-11-29 · **Recorded:** 2026-11-29 · **Amended:** 2026-11-30 (F140.3, Louis's pick
-"Amend ADR 0137": an agent ships as one package)
+"Amend ADR 0137": an agent ships as one package); 2026-11-30 (CL79, Louis: "yes to the ADR line": an engine is made
+only through its builder)
 
 ![A host composes through one builder: one AddLouisAgent call on .NET's host builder, bare names for the host's parts and Add for the catalogue, a pack's settings the host's, and the catalogue from one source](diagrams/0137-a-host-composes-through-one-builder.svg)
 
@@ -44,6 +45,12 @@ framework: every host library and every program on it.
   identity names by its type and adds the identity. The identity's project stays on the contracts alone, and the packs
   stay packages of their own the agent's package depends on. A host adds the agent with that one line and writes no
   catalogue for it; an agent's eval file travels with its identity, and a recorded run stays with the host.
+- **An engine is made only through its builder.** `AgentEngine.CreateBuilder(skills, model, options)`, a `With…` call
+  for each part that differs from its default, then `Build()`, is the one way to make an engine, for a host's engine
+  factory and for another agent built on core alike. Every part beside the three every agent needs is a property of
+  one record, `AgentEngineParts`, with its default; the engine's constructor is internal and takes that record, so a
+  new part is one property and one builder call, never another parameter. `AnEngine_IsMadeOnlyThroughItsBuilder`
+  holds it.
 - **The catalogue comes from one source**: a whole one with `AddCatalog`, or one built with the `Add…` calls, never both.
 - **The `.env` files load first**, inside `AddLouisAgent` and before the program's lambda runs, and the host's
   configuration is reloaded in place, so a pack built with its settings in the lambda reads them.
@@ -68,11 +75,14 @@ framework: every host library and every program on it.
   `Microsoft.Extensions.Hosting`.
 - A web program is one `AddLouisAgent` and one `UseLouisAgent`; a part a library adds runs in the stage it names,
   with no change to core.
+- Every engine reads the same way where it is made, and a part added to the engine reaches every caller through one
+  builder call. A published package from before the builder still has its public constructor, so a workflow that
+  proves an old release keeps calling it until a release brings the builder.
 
 ## Links
 
 - [LouisAgent.Core, part 18](../projects/LouisAgent.Core.md#18-a-host-names-its-parts-with-one-builder), how the
-  builder works
+  builder works, and [part 14](../projects/LouisAgent.Core.md#14-the-engine-from-the-inside), how an engine is made
 - [F140's plan](https://github.com/bosbevk/louis-agent/blob/c44925627/src/docs/plans/F140-one-builder.md), with Louis's picks, as it stood when F140 closed
 - [ADR 0120](0120-nothing-is-hand-wired-from-the-framework.md), [ADR 0009](0009-message-text-as-enum-templates.md)
 - [Microsoft, .NET generic host](https://learn.microsoft.com/en-us/dotnet/core/extensions/generic-host)

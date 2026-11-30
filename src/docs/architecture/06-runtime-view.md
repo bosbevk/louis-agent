@@ -43,7 +43,8 @@ names, and the engine registers only those tools:
 var resolved = Catalog.Resolve(toolsets, Context);                         // e.g. "files", "git"
 bool selfExtension = resolved.Any(t => t.IsEngineProvided);
 var tools = ToolsetCatalog.BuildTools(resolved, Context);
-var engine = new AgentEngine(SkillLoader.Load(...), chatClient, options, supportsTools, toolsets: tools, ...);
+var engine = AgentEngine.CreateBuilder(SkillLoader.Load(...), chatClient, options)
+    .WithSupportsTools(supportsTools).WithToolsets(tools).WithSelfExtension(selfExtension) /* ... */ .Build();
 
 // OwnTools.Register, which the engine's constructor calls (simplified)
 registry.AddPublicMethods(new ClockTools(clock, options.HostTimeZone));            // every session: today's date (F22)
@@ -55,8 +56,8 @@ Every **public** instance method becomes a tool, named after the method, with it
 documentation. Keep helpers `internal` or `private`. `ToolRegistry` keeps every tool in name order, so the start of
 every request is the same bytes and the prompt cache holds (F4). A toolset whose settings are missing (Paymo or DevOps
 without its API key, or `agents` without `AGENT_PEERS`) can't be loaded. When an identity has skills to read on
-demand, its session also gets `ReadSkill`, which reads only those. An agent built on core, like the orchestrator, passes its own tool objects as
-`toolsets:` the same way (the guide's [Building another agent on core](../../engine/LouisAgent.Core/CLAUDE.md#building-another-agent-on-core)).
+demand, its session also gets `ReadSkill`, which reads only those. An agent built on core, like the orchestrator, passes its own tool objects
+through the builder's `WithToolsets` the same way (the guide's [Building another agent on core](../../engine/LouisAgent.Core/CLAUDE.md#building-another-agent-on-core)).
 
 ### How skills are loaded
 

@@ -1,20 +1,23 @@
 using LouisAgent.Core.Usage.Records;
 using LouisAgent.Core.Usage.Reports;
-using LouisAgent.Core.Prompting;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Prompting.Providers;
 
 namespace LouisAgent.Core.Tests.Usage.Reports;
 
-// F3 step 2: the usage line after an answer (F3-S1, S3, S4) and the /usage reply (F3-S3), one format for every host.
+/// <summary>
+/// The usage line after an answer and the /usage reply, one format for every host.
+/// </summary>
 public class UsageTextTests
 {
-    private static UsageRecord Record(long input, long cacheRead, long output, decimal? cost, string purpose = UsagePurpose.Turn,
-        string currency = "USD") => new(
-        At: DateTimeOffset.UtcNow, Round: 1, Purpose: purpose, Host: "cli", Session: "s", Turn: 1, Task: null, Run: null,
-        Service: null, Model: "claude-haiku-5-5", Tokens: new UsageTokens(input, 0, cacheRead, output, null), DurationMs: 1,
-        Stop: "stop", Cost: cost is null ? null : new UsageCost(currency, cost.Value, "2026-10-10"));
+    /// <summary>One request's record, its tokens and its cost; no cost is an unpriced request.</summary>
+    private static UsageRecord Record(long input, long cacheRead, long output, decimal? cost,
+        string purpose = UsagePurpose.Turn, string currency = "USD") => new(
+        At: DateTimeOffset.UtcNow, Round: 1, Purpose: purpose, Host: "cli", Session: "s", Turn: 1, Task: null,
+        Run: null, Service: null, Model: "claude-haiku-5-5", Tokens: new UsageTokens(input, 0, cacheRead, output, null),
+        DurationMs: 1, Stop: "stop", Cost: cost is null ? null : new UsageCost(currency, cost.Value, "2026-10-10"));
 
+    /// <summary>The line gives the turn's requests, tokens, cached tokens and cost, then the session's cost.</summary>
     [Test]
     public void Line_TurnAndSession()
     {
@@ -30,20 +33,25 @@ public class UsageTextTests
             Is.EqualTo("turn: 3 requests · 28k tokens (26k cached) · $0.006 · session $0.04"));
     }
 
+    /// <summary>With no session given, the line leaves the session out.</summary>
     [Test]
     public void Line_NoSession_LeavesItOut()
     {
-        Assert.That(UsageText.Line([Record(1_000, 0, 100, 0.0015m)]), Is.EqualTo("turn: 1 request · 1.1k tokens · $0.0015"));
+        Assert.That(UsageText.Line([Record(1_000, 0, 100, 0.0015m)]),
+            Is.EqualTo("turn: 1 request · 1.1k tokens · $0.0015"));
     }
 
+    /// <summary>A model with no price says the price is unknown, never zero.</summary>
     [Test]
     public void Line_ModelNotPriced_SaysPriceUnknownNotZero()
     {
         UsageRecord[] turn = [Record(1_000, 0, 100, cost: null)];
 
-        Assert.That(UsageText.Line(turn, turn), Is.EqualTo("turn: 1 request · 1.1k tokens · price unknown · session price unknown"));
+        Assert.That(UsageText.Line(turn, turn),
+            Is.EqualTo("turn: 1 request · 1.1k tokens · price unknown · session price unknown"));
     }
 
+    /// <summary>A request priced at nothing costs nothing.</summary>
     [Test]
     public void Line_PricedAtZero_IsZero()
     {
@@ -51,6 +59,7 @@ public class UsageTextTests
         Assert.That(UsageText.Line([Record(2_050, 0, 3, 0m)]), Is.EqualTo("turn: 1 request · 2.1k tokens · $0"));
     }
 
+    /// <summary>Some requests unpriced: the line says how many.</summary>
     [Test]
     public void Line_SomeUnpriced_SaysHowMany()
     {
@@ -59,6 +68,7 @@ public class UsageTextTests
             Is.EqualTo("turn: 2 requests · 2k tokens · $0.002 + 1 unpriced"));
     }
 
+    /// <summary>A turn with no requests says so.</summary>
     [Test]
     public void Line_NoRequests_SaysSo()
     {
@@ -66,6 +76,7 @@ public class UsageTextTests
         Assert.That(UsageText.Line([]), Is.EqualTo("turn: 0 requests · 0 tokens · price unknown"));
     }
 
+    /// <summary>A count of tokens is shortened to thousands or millions, to two figures.</summary>
     [TestCase(0, "0")]
     [TestCase(412, "412")]
     [TestCase(999, "999")]
@@ -83,6 +94,7 @@ public class UsageTextTests
         Assert.That(UsageText.Tokens(count), Is.EqualTo(expected));
     }
 
+    /// <summary>Below a dollar a cost shows two significant digits; from a dollar up, cents.</summary>
     [TestCase("0", "$0")]
     [TestCase("0.006", "$0.006")]
     [TestCase("0.0365", "$0.037")]
@@ -97,12 +109,14 @@ public class UsageTextTests
             Is.EqualTo(expected));
     }
 
+    /// <summary>A cost in another currency names it.</summary>
     [Test]
     public void Money_OtherCurrency_NamesIt()
     {
         Assert.That(UsageText.Money(0.04m, "EUR"), Is.EqualTo("0.04 EUR"));
     }
 
+    /// <summary>/usage totals the session, then each purpose, then each kind of token.</summary>
     [Test]
     public void Summary_TotalsByPurposeAndKind()
     {
@@ -113,30 +127,38 @@ public class UsageTextTests
             Record(1_000, 0, 100, 0.0015m),
         ];
 
-        Assert.That(UsageText.Summary(session), Is.EqualTo(
-            "Session usage: 3 requests · 4.3k tokens · $0.0053\n" +
-            "- turn: 2 requests · 2.2k tokens · $0.003\n" +
-            "- summary: 1 request · 2.1k tokens · $0.0023\n" +
-            "- tokens: 4k input · 0 cache write · 0 cache read · 250 output"));
+        Assert.That(UsageText.Summary(session), Is.EqualTo(string.Join("\n",
+            "Session usage: 3 requests · 4.3k tokens · $0.0053",
+            "- turn: 2 requests · 2.2k tokens · $0.003",
+            "- summary: 1 request · 2.1k tokens · $0.0023",
+            "- tokens: 4k input · 0 cache write · 0 cache read · 250 output")));
     }
 
+    /// <summary>
+    /// /usage shows what delegation cost next to the chat's own requests, as its own purpose, weighted by the
+    /// roll-up's count of requests.
+    /// </summary>
     [Test]
     public void Summary_ListsASubSessionsRollUp_AsItsOwnPurpose()
     {
-        // F5 follow-up: /usage shows what delegation cost next to the chat's own requests, weighted by the roll-up's count.
         UsageRecord[] session =
         [
             Record(1_000, 0, 100, 0.0015m),
-            Record(1_000, 9_000, 200, 0.0123m, UsagePurpose.SubSession) with { Requests = 3, Model = "sub-session:puls" },
+            Record(1_000, 9_000, 200, 0.0123m, UsagePurpose.SubSession) with
+            {
+                Requests = 3,
+                Model = "sub-session:puls"
+            },
         ];
 
-        Assert.That(UsageText.Summary(session), Is.EqualTo(
-            "Session usage: 4 requests · 11k tokens (9k cached) · $0.014\n" +
-            "- turn: 1 request · 1.1k tokens · $0.0015\n" +
-            "- sub_session: 3 requests · 10k tokens (9k cached) · $0.012\n" +
-            "- tokens: 2k input · 0 cache write · 9k cache read · 300 output"));
+        Assert.That(UsageText.Summary(session), Is.EqualTo(string.Join("\n",
+            "Session usage: 4 requests · 11k tokens (9k cached) · $0.014",
+            "- turn: 1 request · 1.1k tokens · $0.0015",
+            "- sub_session: 3 requests · 10k tokens (9k cached) · $0.012",
+            "- tokens: 2k input · 0 cache write · 9k cache read · 300 output")));
     }
 
+    /// <summary>An unpriced request in /usage says why its price is unknown.</summary>
     [Test]
     public void Summary_Unpriced_ExplainsWhy()
     {
@@ -144,15 +166,19 @@ public class UsageTextTests
             Does.EndWith("\n- price unknown for 1 request: the model isn't in the price table"));
     }
 
+    /// <summary>A session with no requests says there are none yet.</summary>
     [Test]
     public void Summary_NoRequests_SaysNothingYet()
     {
         Assert.That(UsageText.Summary([]), Is.EqualTo("No model requests in this session yet."));
     }
 
+    /// <summary>An engine on the sample skills and the model given.</summary>
     private static AgentEngine Engine(FakeChatClient client) =>
-        new(new MarkdownSkillProvider(TestPaths.SampleSkills), client, TestPaths.Agent());
+        AgentEngine.CreateBuilder(new MarkdownSkillProvider(TestPaths.SampleSkills), client, TestPaths.Agent())
+            .Build();
 
+    /// <summary>/usage is answered from the session's records, never by the model.</summary>
     [Test]
     public void UsageCommand_AnswersFromTheSessionRecords_WithoutTheModel()
     {
@@ -165,15 +191,19 @@ public class UsageTextTests
         Assert.That(client.Requests, Is.Empty);
     }
 
+    /// <summary>/usage is known in any case and with spaces around it.</summary>
     [Test]
     public void UsageCommand_CaseAndSpacesDontMatter()
     {
-        Assert.That(Engine(new FakeChatClient()).HandleUserCommand("  /USAGE ", []), Is.EqualTo("No model requests in this session yet."));
+        Assert.That(Engine(new FakeChatClient()).HandleUserCommand("  /USAGE ", []),
+            Is.EqualTo("No model requests in this session yet."));
     }
 
+    /// <summary>A host that doesn't track usage says so.</summary>
     [Test]
     public void UsageCommand_HostWithoutUsage_SaysSo()
     {
-        Assert.That(Engine(new FakeChatClient()).HandleUserCommand("/usage"), Is.EqualTo("Usage isn't tracked in this session."));
+        Assert.That(Engine(new FakeChatClient()).HandleUserCommand("/usage"),
+            Is.EqualTo("Usage isn't tracked in this session."));
     }
 }
