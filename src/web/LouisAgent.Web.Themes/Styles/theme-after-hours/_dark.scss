@@ -12,6 +12,7 @@
 
 @use "web/tools/colours";
 @use "theme-art";
+@use "lit-card";
 
 :root[data-theme="after-hours"][data-style="dark"] {
     // Written once each: the build makes the number form from the same value.
@@ -97,26 +98,8 @@
             transparent calc(50% + 1.25px)) left / 50% 100% no-repeat,
         linear-gradient(to top right, transparent calc(50% - 1.25px), currentColor calc(50% - .75px) calc(50% + .75px),
             transparent calc(50% + 1.25px)) right / 50% 100% no-repeat;
-    // A card is bright, so the words on it are dark.
-    --web-pane-ink: #110a40;
-    --web-pane-bright: #110a40;
-    --web-pane-text: #3d3670;
-    --web-pane-soft-text: #3d3670;
-    --web-pane-quiet-text: #3d3670;
-    --web-pane-faint-text: #55516e;
-    --web-pane-link: #3a22c4;
-    --web-pane-line: #cfc9ff;
-    // A status on it writes in a deep green and a deep amber, and what is done in the dark words.
-    // Each in both forms, so a wash of one reads the same colour.
-    @include colours.both(web-pane-done-text, #3d3670);
-    @include colours.both(web-pane-ok, #146439);
-    @include colours.both(web-pane-warning, #704f00);
-    // A piece in it draws its small ground light: the page's nearly white, a panel's and the menu's the lilac a step
-    // and two deeper, and what is set into it white. The first three in both forms, for a ground laid see-through.
-    @include colours.both(web-pane-page-fill, #faf9ff);
-    @include colours.both(web-pane-panel-fill, #ebe8ff);
-    @include colours.both(web-pane-menu-fill, #e2dfff);
-    --web-pane-inset-fill: #ffffff;
+    // A card is bright, so the words on it are dark and the grounds a piece inside it draws are light.
+    @include lit-card.own();
     // Under the pointer it stays where it is: no shading, so no shadow.
     --web-pane-hover-lift: 0px;
     --web-pane-hover-edge: inset 0 0 0 1px #6b4dff;
@@ -213,11 +196,8 @@
     // hairline, the number in the code face.
     --web-step-fill: var(--web-pane-fill);
     --web-step-ink: #110a40;
-    // A plain tag's words: those of what holds it on the page, and a card's soft dark words on its lit chip.
+    // A plain tag's words on the page: those of what holds it.
     --web-tag-ink: currentColor;
-    --web-pane-tag-ink: #3d3670;
-    // A word placed straight in a card, with no rule of its own: the card's soft dark words.
-    --web-pane-words: #3d3670;
     --web-step-edge: 1px solid var(--bs-border-color);
     --web-step-shadow: none;
     --web-step-radius: var(--web-small-radius);

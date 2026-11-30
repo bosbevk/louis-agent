@@ -1,0 +1,33 @@
+/* After hours' card at night: a lit window, so the words on it are dark and the small grounds a piece inside it
+   draws are light. These are the theme's names for a card's words and for those grounds, the names a theme whose
+   card sits on the page takes from theme-card's page-own(), given the lit card's own values here. Values only, as
+   a theme's sheet is (ADR 0124); the night's block includes it. */
+
+@use "web/tools/colours";
+
+@mixin own() {
+    // A card is bright, so the words on it are dark.
+    --web-pane-ink: #110a40;
+    --web-pane-bright: #110a40;
+    --web-pane-text: #3d3670;
+    --web-pane-soft-text: #3d3670;
+    --web-pane-quiet-text: #3d3670;
+    --web-pane-faint-text: #55516e;
+    --web-pane-link: #3a22c4;
+    --web-pane-line: #cfc9ff;
+    // A status on it writes in a deep green and a deep amber, and what is done in the dark words.
+    // Each in both forms, so a wash of one reads the same colour.
+    @include colours.both(web-pane-done-text, #3d3670);
+    @include colours.both(web-pane-ok, #146439);
+    @include colours.both(web-pane-warning, #704f00);
+    // A piece in it draws its small ground light: the page's nearly white, a panel's and the menu's the lilac a step
+    // and two deeper, and what is set into it white. The first three in both forms, for a ground laid see-through.
+    @include colours.both(web-pane-page-fill, #faf9ff);
+    @include colours.both(web-pane-panel-fill, #ebe8ff);
+    @include colours.both(web-pane-menu-fill, #e2dfff);
+    --web-pane-inset-fill: #ffffff;
+    // A plain tag on its lit chip writes in the card's soft dark words.
+    --web-pane-tag-ink: #3d3670;
+    // A word placed straight in a card, with no rule of its own: the card's soft dark words.
+    --web-pane-words: #3d3670;
+}

@@ -318,6 +318,7 @@ framework really sets.
 | `Flat/FlatTheme.cs` | The flat theme, its area's name, and `Flat()` |
 | `AfterHours/AfterHoursTheme.cs` | The After hours theme, its area's name, and `AfterHours()` |
 | `Styles/theme-after-hours/_dark.scss`, `_light.scss` | After hours at night and at dusk: a deep violet page with pale words, or a pale lilac one with deep violet words, and in both a card that is a bright lit window with dark words, no edge and a violet glow. A button is a sign with the small corner, hung from two strings. Its mark is flat's disc, served from flat's files, and the page behind is its sky |
+| `Styles/theme-after-hours/_lit-card.scss` | The lit card's own values at night: the dark words on it and the light grounds a piece inside it draws, one mixin the night block includes |
 | `Styles/theme-glass/_dark.scss`, `_light.scss` | Glass's values in the dark style and in the light |
 | `Styles/theme-flat/_dark.scss`, `_light.scss` | Flat's values in the dark style and in the light |
 | `Styles/_theme-art.scss` | The list of drawings, written once, and the three ways a theme names them: each to its drawing, each to none, or none but the mark's |
@@ -344,7 +345,8 @@ button's corner and hang, a card's words and grounds, the page's picture and the
 the page as a panel does, as glass, flat and retro do, includes the shared `page-own()` mixin of
 `Styles/_theme-card.scss` for the card's words and grounds. It is one mixin of values, as `theme-art`'s are, so a
 name a card gains is added once and every page-like theme has it. A theme with a lit card, as After hours has at
-night, writes the names itself. At dusk After hours includes `page-own()` too and sets again only what differs: a
+night, writes the names itself: After hours keeps them in a mixin of its own, `own()` in
+`Styles/theme-after-hours/_lit-card.scss`, which its night block includes. At dusk After hours includes `page-own()` too and sets again only what differs: a
 deeper green and amber for a status, and a plain tag and a word with no rule of its own in the card's own words.
 
 Among a card's names are a few that are easy to miss. `--web-pane-tag-ink` is the words of a plain tag inside a card.
