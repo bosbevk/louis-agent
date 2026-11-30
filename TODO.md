@@ -20,6 +20,11 @@ checker's other children and the Google suite come after them. The work log's op
 Puls's own work, and the few framework rows only Puls needs, are in [Puls's TODO](https://github.com/bosbevk/puls/blob/main/TODO.md),
 with the ids they had here.
 
+**The frontend is frozen** (Louis, 2026-11-30). A frontend row moves only when core work needs it or to fix a
+defect; architecture is added only for a purpose tied to what the framework is meant to do; and every major row
+picked next moves the framework closer to ready, so January to February 2027 can be the move from building
+louis-agent to using it to build things. The rule is in [src/docs/CLAUDE.md](src/docs/CLAUDE.md#hard-stops).
+
 **How this list works.** Every open item is one row with an id (`F` a feature, `FX` a fix, `CL` a cleanup); a child
 (`F61.4`) is named in its parent's plan. The detail of an item lives in its plan or feature doc, written before its
 first step ([src/docs/CLAUDE.md](src/docs/CLAUDE.md), rule 3), never here; the notes the old list carried are at the

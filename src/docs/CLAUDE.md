@@ -96,6 +96,13 @@ covers the stop after each step, the commit, the push, the pull request and the 
 a new package, a paid run or a design choice. Each of those goes to him on a card, and the work that doesn't
 depend on it carries on.
 
+**The frontend is frozen while the framework gets ready** (Louis, 2026-11-30: "AI has reduced the cost of doing
+more, but it hasn't removed the need to decide what is worth doing"). No new frontend feature, theme, component or
+page is started because it is interesting; the frontend is touched only when core work needs it or to fix a defect.
+No new architecture goes in without a purpose tied to what the framework is meant to do, and every major piece of
+work moves the framework closer to being ready. January to February 2027 is the move from building louis-agent to
+using it to build things. When a request would expand the frontend, say so and ask before planning it.
+
 Five more ways of working, in his words:
 
 - **Research first.** Louis, 2026-11-13: "do research first", and of planning, "the research also applies".
