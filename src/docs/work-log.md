@@ -112,7 +112,7 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | CL35 | `Web/Browsing/RedirectBodies` goes when a PuppeteerSharp release awaits its own redirect body ta… | Cleanups |
 | CL36 | Design docs for the four projects that have none | Cleanups |
 | CL37 | The orchestrator's `Program.cs` up to the rules | Cleanups |
-| F16 | F16-S1: the oversized-results report, and the worst offenders paged | Cleanups |
+| F16 | The oversized-results report, and the worst offenders paged (F16-S1) | Cleanups |
 | CL38 | `VerifyQuote`'s prices in the host's currency | Cleanups |
 | CL39 | Remove CL14's last aliases now, with no deploy to wait for | Cleanups |
 | CL40 | Typed peer bodies | Cleanups |
