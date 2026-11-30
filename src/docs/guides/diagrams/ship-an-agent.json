@@ -1,0 +1,46 @@
+{
+  "kind": "cards",
+  "title": "Ship an agent as a package",
+  "caption": "An agent is one package a host adds with one line: its identity, the packs it asks for by type, and its eval, which travels with it.",
+  "cards": {
+    "rows": [
+      {
+        "cards": [
+          {
+            "id": "host",
+            "icon": "terminal",
+            "title": "The host's program",
+            "code": ".AddPack(new DocsPack(options)).AddGuide()",
+            "look": "highlight",
+            "text": "Gives the packs that take settings, then adds each agent with one line."
+          }
+        ]
+      },
+      {
+        "cards": [
+          {
+            "id": "add",
+            "icon": "settings",
+            "title": "The agent's Add method",
+            "code": "AddGuide()",
+            "text": "In the agent's own package and namespace: asks for its packs by type and adds its identity."
+          },
+          {
+            "id": "packs",
+            "icon": "box",
+            "title": "Its packs",
+            "code": "AddPack<DocsPack>()",
+            "text": "Packages the agent depends on. A pack two agents ask for is held once; one with settings is the host's instance."
+          },
+          {
+            "id": "eval",
+            "icon": "checks",
+            "title": "Its eval",
+            "code": "guide.eval.json",
+            "text": "Embedded beside the identity's voice, so it travels with the agent. A recorded run stays with the host."
+          }
+        ]
+      }
+    ]
+  }
+}

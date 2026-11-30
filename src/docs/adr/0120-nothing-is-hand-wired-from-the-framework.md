@@ -45,7 +45,7 @@ until each was edited.
   pack: a pack's settings are the host's, so two agents that ask for one pack mean the same pack. Over
   a contract a package's one class implements, and over a host that finds installed agents by scanning. This binds
   the framework and every host built on it, from the day F140's builder and this child are built; until then a
-  host still writes its catalogue by hand ([the draft](../plans/F140-an-agent-is-one-add-method.md)).
+  host still writes its catalogue by hand ([the draft](https://github.com/bosbevk/louis-agent/blob/c44925627/src/docs/plans/F140-an-agent-is-one-add-method.md)).
 - **A new part is a new area or a new builder method**, added to the framework once, and every site that names the area
   gets it.
 - **louis-agent.dev is an implementation too.** It lives in `src/site/` (ADR 0111), beside the framework, but it is a

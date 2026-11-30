@@ -33,7 +33,8 @@ builder.AddLouisAgent(agent => agent
     .Anthropic().Web().Telemetry()
     .Api().Evals().Budgets()
     .Site<LouisAgent.SiteFramework.App>(FrameworkPageServices.Register, home: FrameworkAreas.Home)
-    .AddCatalog(FrameworkCatalog.Create()));
+    .AddPack(new DocsPack(DocsOptions.FromEnvironment()))
+    .AddFrameworkOrbi());
 var app = builder.Build();
 app.UseLouisAgent();
 app.Run();

@@ -94,8 +94,11 @@ places. Each recording moves between pages and sections. `ONLY=business` records
 
 ### 6. Trying them live, and the guide asking them
 
-The site's host lists the three after the guide, Louis's agent, so the guide stays the default
-(`SiteCatalog`). The door also opens them to visitors (`OPEN_IDENTITIES`), so a visitor can try a business's agent live, under the same daily cap as the guide.
+The site's host adds the three after the guide, Louis's agent, so the guide stays the default. Each is one line in
+its program, from the package `LouisAgent.Agents.Showroom`: `AddWheatfieldKitchen()`, `AddKoringlandAttorneys()` and
+`AddSeemeeuGuesthouse()`. Each adds only its own business's identity from this shared library, and asks for the
+leads and the site packs; the host gives the leads pack's instance. The door also opens them to visitors
+(`OPEN_IDENTITIES`), so a visitor can try a business's agent live, under the same daily cap as the guide.
 
 The guide can ask one of them on a visitor's behalf, such as `AskAgent("seemeeu-guesthouse", …)`. The business then
 opens one level down, in its own voice, with its own packs, and with nothing it could ask further. That's because a

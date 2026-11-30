@@ -35,7 +35,8 @@ public class SolutionLayoutTests
     [TestCase("demos/louis-agent/identity", "LouisAgent.Identities.Coding", "LouisAgent.Identities.Triage")]
     [TestCase("src/site", "LouisAgent.Site", "LouisAgent.Identities.Guide", "LouisAgent.SiteApi",
         "LouisAgent.Identities.Showroom", "LouisAgent.SiteFramework", "LouisAgent.SiteFrameworkApi",
-        "LouisAgent.Identities.Framework")]
+        "LouisAgent.Identities.Framework", "LouisAgent.Agents.Framework", "LouisAgent.Agents.Guide",
+        "LouisAgent.Agents.Showroom")]
     [TestCase("src/tests/site", "LouisAgent.Site.Tests", "LouisAgent.SiteFramework.Tests",
         "LouisAgent.Identities.Framework.Tests")]
     [TestCase("demos/louis-agent/web", "LouisAgent.CodeReview")]
@@ -59,7 +60,8 @@ public class SolutionLayoutTests
     [TestCase("src/tests/shared", "LouisAgent.Testing")]
     [TestCase("src/tools", "LouisAgent.UsageProbe", "LouisAgent.FilmExport", "LouisAgent.DocDiagrams")]
     [TestCase("src/tests/tools", "LouisAgent.FilmExport.Tests", "LouisAgent.DocDiagrams.Tests")]
-    [TestCase("src/tests/packages", "LouisAgent.Packages.IntegrationTests")]
+    [TestCase("src/tests/packages", "LouisAgent.Packages.IntegrationTests", "LouisAgent.Agents.Sample",
+        "LouisAgent.Agents.Sample.Tests")]
     [TestCase("demos/louis-agent/tests", "LouisAgent.Coding.Catalog.Tests",
         "LouisAgent.CodeReview.Tests", "LouisAgent.Identities.Triage.Tests",
         "LouisAgent.Orchestrator.Tests", "LouisAgent.Orchestrator.IntegrationTests")]
@@ -194,9 +196,8 @@ public class SolutionLayoutTests
     }
 
     /// <summary>
-    /// Every file that instructs Claude is in the solution (CL63, Louis: "it should be attached to the solution"),
-    /// so Rider's tree shows them as it shows the docs: the README of the instructions, the rules files and each
-    /// skill. Only <c>src/docs/CLAUDE.md</c> used to be there.
+    /// Every file that instructs Claude is in the solution, so Rider's tree shows them as it shows the docs: the
+    /// README of the instructions, the rules files and each skill.
     /// </summary>
     [Test]
     public void EveryInstructionFile_IsASolutionItem()
@@ -221,9 +222,8 @@ public class SolutionLayoutTests
     /// <summary>
     /// The folders at the top and the solution's groups at the top are the same list. Dot folders are not part of the
     /// code, what a run leaves behind sits in its demo, and a folder holding only build output is what a past move
-    /// left. One dot folder is in the solution by name: <c>.claude</c>, which holds Claude's instructions (CL63,
-    /// Louis's pick of three, after "it should be attached to the solution"), so Rider shows the rules and the skills
-    /// where they are on disk.
+    /// left. One dot folder is in the solution by name: <c>.claude</c>, which holds Claude's instructions, so Rider
+    /// shows the rules and the skills where they are on disk.
     /// </summary>
     [Test]
     public void TheTopLevelFolders_AreTheSolutionsGroups()

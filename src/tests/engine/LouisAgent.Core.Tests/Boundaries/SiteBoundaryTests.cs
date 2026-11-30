@@ -16,11 +16,14 @@ public class SiteBoundaryTests
 {
     private static readonly string[] SiteFolders = ["src/site/", "src/tests/site/"];
 
-    /// <summary>No project of the framework references the site: the site leans on the framework, never back.</summary>
+    /// <summary>
+    /// No project in <c>src/</c> but the site's references the site, the framework's tests included: the site leans on
+    /// the framework, never back.
+    /// </summary>
     [Test]
     public void NothingElseInSrc_ReferencesTheSite()
     {
-        var found = FrameworkProjects()
+        var found = NonSiteProjects()
             .SelectMany(project => Targets(project)
                 .Where(target => target.StartsWith("src/site/", StringComparison.Ordinal))
                 .Select(target => $"{RepoPath(project)} -> {target}"));
@@ -29,13 +32,16 @@ public class SiteBoundaryTests
     }
 
     /// <summary>
-    /// Only the site may use a pack or an identity in <c>src/</c>: the framework ships no agent (ADR 0076), and its own
-    /// site is the one place in it that runs one.
+    /// Only the site may use a pack or an identity among the framework's projects in <c>src/</c>: the framework ships
+    /// no agent (ADR 0076), and its own site is the one place in it that runs one. The test projects under
+    /// <c>src/tests/</c> are no framework project, so a test fixture may stand on a real pack, as the sample agent
+    /// stands on the calculator.
     /// </summary>
     [Test]
     public void OnlyTheSite_ReferencesAPackOrAnIdentity()
     {
-        var found = FrameworkProjects()
+        var found = NonSiteProjects()
+            .Where(project => !TestPaths.UnderTheTests(RepoPath(project)))
             .SelectMany(project => ProjectFile.For(project).References
                 .Where(reference => reference.File!.StartsWith("packs/", StringComparison.Ordinal) ||
                                     reference.Reaches("LouisAgent.Identities"))
@@ -45,7 +51,7 @@ public class SiteBoundaryTests
     }
 
     /// <summary>Every project under <c>src/</c> but the site's own and its tests'.</summary>
-    private static IEnumerable<string> FrameworkProjects() =>
+    private static IEnumerable<string> NonSiteProjects() =>
         Directory.EnumerateFiles(Path.Combine(TestPaths.RepoRoot, "src"), "*.csproj", SearchOption.AllDirectories)
             .Where(project =>
                 !SiteFolders.Any(folder => RepoPath(project).StartsWith(folder, StringComparison.Ordinal)))

@@ -145,10 +145,10 @@ phase they sit in. After the old words are renamed (CL69) come the evals (F126),
 to have kept an agent working. Then a photo or a PDF reaches a tool (F171.1), which is engine work though the bill
 checker asked for it, and then durable sessions (F43's first child), so a restart no longer ends a conversation.
 Five rows from Phases 5, 7 and 9 follow, in the order of what hurts a person using an agent first: append-only
-history (FX4), reliability (F8) and budgets (F7). Then comes the builder (F140), moved up on 2026-11-29 to right
+history (FX4), reliability (F8) and budgets (F7). Then came the builder (F140), moved up on 2026-11-29 to right
 after the budgets (Louis: "we have to make it easy for devs to work with, to add an agent and to configure a host",
-"after f7"), so the first product host outside this repository is written on it and an agent is one package a host
-adds with one line. Drafts and approvals (F41) and safety and audit (F42) close the run. The bill checker's
+"after f7"), and now built: every host's program is one call on .NET's host builder, so the first product host
+outside this repository is written on it, and an agent is one package a host adds with one line. Drafts and approvals (F41) and safety and audit (F42) close the run. The bill checker's
 other children and the Google suite (F157) come after. The order follows what others name for production, read on
 2026-11-22: evals early and a regression suite
 ([Anthropic](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)), sessions that survive a
@@ -209,8 +209,8 @@ builder so a first agent takes a few lines (F106.1), the framework's own docs (F
 (F74, the [Phase 10 draft](src/docs/plans/phase-10-engine-package.md)'s Stage A). The engine's own repo (Stage B) still
 waits for the engine features; a developer's product, never a business's. Built so far: the example's service and
 pack (F106.3.1), its identity (F106.3.2) and its recorded demo (F106.3.4); its workflow in code (F106.3.3) and its
-second department (F106.3.5) remain. The builder returns as F140, one builder a host names its parts with, and one of its children makes an agent one
-package a host adds with one Add method ([draft](src/docs/plans/F140-an-agent-is-one-add-method.md)). The evals
+second department (F106.3.5) remain. The builder returned as F140 and is built: one builder a host names its parts with, and an agent one package a host
+adds with one Add method ([Ship an agent as a package](src/docs/guides/ship-an-agent.md)). The evals
 were redesigned in F126: one file of conversations beside each agent, replayed free
 ([ADR 0134](src/docs/adr/0134-an-eval-is-one-file-of-conversations.md)).
 

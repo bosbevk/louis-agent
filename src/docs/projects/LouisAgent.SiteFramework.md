@@ -102,7 +102,8 @@ builder.AddLouisAgent(agent => agent
     .Api().Evals().Budgets()
     .Site<LouisAgent.SiteFramework.App>(FrameworkPageServices.Register,
         home: LouisAgent.SiteFramework.FrameworkAreas.Home)
-    .AddCatalog(FrameworkCatalog.Create()));
+    .AddPack(new DocsPack(DocsOptions.FromEnvironment()))
+    .AddFrameworkOrbi());
 var app = builder.Build();
 app.UseLouisAgent();
 app.Run();
@@ -116,9 +117,11 @@ key check, the site's files, its pages, then the routes ([LouisAgent.Api](LouisA
 framework's eval pages, which `FrameworkAreas` names with `.Admin(typeof(AdminLayout)).Evals()`. A run is started and
 read there or over the API, and kept in the host's data folder.
 
-It is the framework's API and the site's files. What it runs is its catalogue, `FrameworkCatalog`: the framework Orbi
-alone, on two packs, the docs it answers from and the site it shows places with. Nothing else, so a visitor reaches
-no shell, no file or git tool, and no lead. The identity is the catalogue's first, so it is the default. The door
+It is the framework's API and the site's files. What it runs is one agent, the framework Orbi, added with one line,
+`AddFrameworkOrbi()`, from its own package, `LouisAgent.Agents.Framework`. That method brings the Orbi's identity and
+asks for the two packs it names: the docs it answers from and the site it shows places with. The docs pack takes
+settings, so the program builds its instance from its own and adds it first; the site pack takes none and is built
+once. Nothing else, so a visitor reaches no shell, no file or git tool, and no lead. The identity is the catalogue's first, so it is the default. The door
 for visitors without a key, `OPEN_IDENTITIES=louis-agent-framework`, opens to it alone. It lets one address open at
 most `OPEN_SESSIONS_PER_DAY` sessions a day, 20 in the compose file and the run profile, the same cap as
 louis-agent.dev in Azure.
@@ -175,7 +178,7 @@ The place to look a file up.
 | `LouisAgent.SiteFramework/Styles/app.scss`, `layout/_footer.scss` | The framework's Sass and the flat theme, then the site's one partial, its footer's links; the build makes `wwwroot/css/app.css` |
 | `LouisAgent.SiteFramework/wwwroot/` | `index.html` with its first paint, the icon, `sitemap.xml` and `robots.txt`; `social-card.png`, the site's own share card, and `social-cards/`, each page's card and its words, drawn by the card tool |
 | `LouisAgent.SiteFrameworkApi/Program.cs` | The host |
-| `LouisAgent.SiteFrameworkApi/FrameworkCatalog.cs` | What the host runs: the framework Orbi, and the docs and site packs |
+| `LouisAgent.Agents.Framework/FrameworkAgent.cs` | What the host runs: `AddFrameworkOrbi()`, the framework Orbi's identity and the docs and site packs it asks for by type |
 | `LouisAgent.SiteFrameworkApi/FrameworkPageServices.cs` | What a page the host draws asks for |
 | `docker/Dockerfile.framework`, `docker/docker-compose.yml` | The image, and the `framework` service |
 | `deploy/azure/louis-agent-framework-app.yaml` | The Container App framework.louis-agent.dev runs |

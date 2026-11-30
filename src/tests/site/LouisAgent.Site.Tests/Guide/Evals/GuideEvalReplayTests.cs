@@ -4,15 +4,14 @@ using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Web;
 using LouisAgent.Evals.Files.Json;
 using LouisAgent.Identities.Guide;
-using LouisAgent.SiteApi;
+using LouisAgent.Site.Tests.Host.Agents;
 
 namespace LouisAgent.Site.Tests.Guide.Evals;
 
 /// <summary>
 /// The guide's eval, replayed from the recordings kept in git: every fact of every turn is met, with no key and no
 /// model. A change to the guide's prompt or its tools asks the recording something it doesn't hold, and this turns red
-/// until a live run records again. A change to what a tool reads doesn't: the tools' answers are played back too
-/// (FX235).
+/// until a live run records again. A change to what a tool reads doesn't: the tools' answers are played back too.
 /// </summary>
 public class GuideEvalReplayTests
 {
@@ -22,7 +21,7 @@ public class GuideEvalReplayTests
 
     /// <summary>
     /// A docs folder with nothing in it: the replay plays back what the docs tools answered on the live run, so the
-    /// guide must never need a doc here (FX235: a docs edit once turned this red).
+    /// guide must never need a doc here, or a docs edit would turn this red.
     /// </summary>
     private static readonly Lazy<string> NoDocs = new(() =>
         Directory.CreateTempSubdirectory("guide-no-docs-").FullName);
@@ -56,13 +55,13 @@ public class GuideEvalReplayTests
     /// <summary>
     /// Every fact of every turn of the guide's eval is met in the replay, and every conversation of the eval is
     /// replayed, over no docs at all: the baseline's first repeat of each is kept, so a conversation with no recording
-    /// fails here (F126.5.1), and so does one whose tools' answers weren't recorded (FX235).
+    /// fails here, and so does one whose tools' answers weren't recorded.
     /// </summary>
     [Test]
     public async Task TheGuidesEval_ReplayedFromItsRecordings_MeetsEveryFact_InEveryConversation_OverNoDocs()
     {
-        var replayed = await EvalReplay.AssertFactsMetAsync(SiteCatalog.Create, Services, SiteSettings, "guide",
-            Recordings);
+        var replayed = await EvalReplay.AssertFactsMetAsync(SiteCatalogue.FromEnvironment, Services, SiteSettings,
+            "guide", Recordings);
 
         using var file = new StreamReader(new GuideIdentity().Prompts
             .GetFileInfo("agents/louis-agent-guide/guide.eval.json").CreateReadStream());

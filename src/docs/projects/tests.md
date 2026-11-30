@@ -214,7 +214,12 @@ way `dotnet new louis-site` does.
 The framework as a product installs it is tested from outside the repository. `LouisAgent.Packages.IntegrationTests`,
 in `src/tests/packages/`, packs the framework's packages into a folder at a version of its own, checks that a package names its
 framework dependencies at the versions it was packed with, and writes a console project in a temporary folder that
-knows only that folder and nuget.org, then runs an agent from it. `PackagesTests` in `LouisAgent.Core.Tests` holds which projects
+knows only that folder and nuget.org, then runs an agent from it. A second console project installs an agent the
+way a host would: `LouisAgent.Agents.Sample`, a test-only package beside it with two sample agents, one pack of their
+own and the framework's calculator, which the outside project restores from the folder as packages and adds with one
+line each. The sample's own run, a scripted model calling its pack's tool, is `LouisAgent.Agents.Sample.Tests`, a
+project of its own, since a process takes every prompt before the first is read. `PackagesTests` in
+`LouisAgent.Core.Tests` holds which projects
 are packages, and `PublishWorkflowTests` and `ConsumeWorkflowTests` hold the two workflows that publish them and
 restore them from GitHub Packages ([Publish the framework](../guides/publish-the-framework.md)).
 

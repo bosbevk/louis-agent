@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The framework Orbi as one agent a host adds with one line: its identity and the packs it asks for, the docs and
+       the site. The docs pack takes settings, so the host adds its instance. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>LouisAgent.Agents.Framework</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\engine\LouisAgent.Core\LouisAgent.Core.csproj" />
+    <ProjectReference Include="..\LouisAgent.Identities.Framework\LouisAgent.Identities.Framework.csproj" />
+    <ProjectReference Include="..\..\..\packs\tools\LouisAgent.Packs.Docs\LouisAgent.Packs.Docs.csproj" />
+    <ProjectReference Include="..\..\..\packs\tools\LouisAgent.Packs.Site\LouisAgent.Packs.Site.csproj" />
+  </ItemGroup>
+
+</Project>

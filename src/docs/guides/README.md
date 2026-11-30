@@ -23,6 +23,7 @@ project, for when you change that project's code.
 | [Publish the framework](publish-the-framework.md) | Release a package of the framework to GitHub Packages with a tag, several together, what stops a release, and checking it from outside |
 | [Deploy the sites](deploy-the-sites.md) | Release louis-agent.dev and framework.louis-agent.dev to Azure: a merge's release, one from the PC, secrets, a domain, rolling back |
 | [Build an identity](build-an-identity.md) | Make a new agent: its voice and routing, its subagents, the packs it names, its tests, running it; the rules for modes, subagents and lookup agents |
+| [Ship an agent as a package](ship-an-agent.md) | Turn an identity and its packs into one package a host adds with one line: the package, its Add method, the host's instances, its test, its eval |
 | [Write and run tests](write-tests.md) | Run the tests, write one first, use the shared fakes, regenerate a golden, add a test project |
 | [Get started](get-started.md) | Build and run the agent on your machine for the first time: the settings files, the build, the tests, the CLI, the Docker stacks |
 | [Add a skill](add-a-skill.md) | Give the agent a function skill: the file, the pending folder and `/approve`, the `## Skill:` shape |

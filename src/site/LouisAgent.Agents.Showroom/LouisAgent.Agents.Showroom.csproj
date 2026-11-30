@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The showroom's three made-up businesses, each one agent a host adds with one line: its own business's identity
+       from the shared library, and the packs every business asks for, the leads and the site. The leads pack takes
+       settings, so the host adds its instance. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>LouisAgent.Agents.Showroom</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\engine\LouisAgent.Core\LouisAgent.Core.csproj" />
+    <ProjectReference Include="..\LouisAgent.Identities.Showroom\LouisAgent.Identities.Showroom.csproj" />
+    <ProjectReference Include="..\..\..\packs\tools\LouisAgent.Packs.Leads\LouisAgent.Packs.Leads.csproj" />
+    <ProjectReference Include="..\..\..\packs\tools\LouisAgent.Packs.Site\LouisAgent.Packs.Site.csproj" />
+  </ItemGroup>
+
+</Project>

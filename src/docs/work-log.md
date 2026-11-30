@@ -12,7 +12,7 @@
 
 | Kind | Done | Open in the TODO |
 |---|---|---|
-| Features (`F`) | 185 | 79 |
+| Features (`F`) | 187 | 78 |
 | Fixes (`FX`) | 280 | 4 |
 | Cleanups (`CL`) | 52 | 27 |
 
@@ -30,7 +30,6 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | F184 | Budgets across copies of a site: one running total every copy reads | Later, before a site scales out |
 | F6 | Cost estimates before a run | Later, after F7 |
 | F11 | The usage tab and the ledger checked against the bill | Later, after F7 |
-| F140 | A host names its parts with one builder: `AddLouisAgent(catalog, agent => …)` and `UseLouisAgent()`, the middleware in its safe order; a child makes an agent one package added with one Add method; its own plan | Now, after F7 |
 | F41 | Drafts and approvals | Now, after F140 |
 | F42 | Safety and audit | Now, after F41 |
 | F157 | The Google integration suite: connect Google per tenant, read a sheet, a booking request, an Integrations section; four children | Next, after F171 |
@@ -133,10 +132,12 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | CL75 | Record the turn film again, with the budgets' layer | Cleanups |
 | CL76 | Split `FrameworkFeatures` by area before 200 lines | Cleanups |
 
-## Features (185 done)
+## Features (187 done)
 
 | Id | When | What |
 |---|---|---|
+| F140 | 2026-11-30 | A host names its parts with one builder, closed: its three children built, every host's program one `AddLouisAgent(agent => …)` call, the web host's parts run in their stages by `UseLouisAgent()`, and an agent one package a host adds with one line |
+| F140.3 | 2026-11-30 | An agent is one package a host adds with one line: `AddGuide()`, the showroom's three and `AddFrameworkOrbi()` in packages of their own, packs asked for by type and the host's instances for the ones with settings, a sample agent installed from outside the repository, and the guide *Ship an agent as a package* |
 | F185 | 2026-11-30 | After hours, a new landing page and a look of its own, closed: its five children built (F185.1 the theme, F185.2 the guide in place, F185.3 the landing, F185.4 the look by the clock, F185.5 the card, the brand and the close); louis-agent.dev opens on a small-town street after closing time with the guide answering in its one lit window, at night or at dusk by the visitor's clock, with glass and flat still on the switch |
 | F185.5 | 2026-11-30 | The card, the brand and the close: a link to louis-agent.dev shows the street after hours on its card, the landing's opening line over the night street with the guesthouse's lit window, drawn by `film-export social-card` from the landing's own street picture with no site started, the name's o a plain dot; the brand guide says what the site shows; the guide's always-loaded `site-pages` tells the landing's six sections, its eval recorded live once for all of F185 and replayed free; and the guide checked live in the landing's lit window |
 | F185.4 | 2026-11-30 | The look by the clock: louis-agent.dev opens on After hours, and until a visitor picks a style the first paint follows their own clock, night from 17:00 until 08:00 and dusk by day, never kept; `StyleByClock()` on a site's areas and `data-style-by="clock"` on its page, held together by `IndexLook`; `first-paint.js` run as it ships in a unit test, in Jint with a fake page and a clock held still; ADR 0124's point 6 amended |

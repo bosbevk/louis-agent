@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- A sample agent as a package, for the proofs that a host adds a whole agent with one line: two agents, their
+       identities, one pack of their own, and the framework's calculator pack, which both ask for and which arrives
+       as a package of its own. Only the tests use it. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>LouisAgent.Agents.Sample</RootNamespace>
+    <!-- Packed, so a project outside the repository installs it from the feed, with the calculator as the package it
+         depends on. -->
+    <IsPackable>true</IsPackable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\engine\LouisAgent.Core\LouisAgent.Core.csproj" />
+    <ProjectReference Include="..\..\..\..\packs\tools\LouisAgent.Packs.Calculator\LouisAgent.Packs.Calculator.csproj" />
+  </ItemGroup>
+
+</Project>

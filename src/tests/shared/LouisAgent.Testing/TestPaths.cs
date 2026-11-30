@@ -15,7 +15,7 @@ public static class TestPaths
 {
     /// <summary>
     /// The folder holding the solution, found upward from the test's build output, so a test project can sit at any
-    /// depth, in this repository or in a product's of its own (F166.3).
+    /// depth, in this repository or in a product's of its own.
     /// </summary>
     public static string RepoRoot { get; } = RootAbove(TestContext.CurrentContext.TestDirectory);
 
@@ -47,6 +47,13 @@ public static class TestPaths
     }
 
     /// <summary>
+    /// Whether a repo-relative path lies under the framework's tests, <c>src/tests/</c>: a test project or a fixture
+    /// such as a sample agent, which no rule about the framework's own projects covers.
+    /// </summary>
+    public static bool UnderTheTests(string relativePath) =>
+        relativePath.Replace('\\', '/').StartsWith("src/tests/", StringComparison.Ordinal);
+
+    /// <summary>
     /// Whether a repo-relative path lies in a test project. Tests sit with what they prove, under <c>src/tests</c>, a
     /// demo or <c>packs/tests</c>, so it's the project's name that says so and not a top-level folder.
     /// </summary>
@@ -60,7 +67,7 @@ public static class TestPaths
     /// <summary>
     /// The demos, one folder each under <c>demos/</c> (or under <paramref name="folder"/>), in order of name. A folder
     /// whose name starts with a dot is what a run leaves there for a moment (the starter's spawn test makes
-    /// <c>demos/.spawn-…</c>), never a demo, so a test counting demos at the same time doesn't count it (FX131).
+    /// <c>demos/.spawn-…</c>), never a demo, so a test counting demos at the same time doesn't count it.
     /// </summary>
     public static IReadOnlyList<string> Demos(string? folder = null) =>
     [
@@ -78,20 +85,20 @@ public static class TestPaths
         Path.Combine(RepoRoot, "src/tests/shared/LouisAgent.Testing/Fixtures/skills");
 
     /// <summary>
-    /// Core's project folder, where its built-in prompts' folders sit (CL8 step 4, CL68.1), embedded and read only
+    /// Core's project folder, where its built-in prompts' folders sit, embedded and read only
     /// from the assembly.
     /// </summary>
     public static string Prompts { get; } = Path.Combine(RepoRoot, "src", "engine", "LouisAgent.Core");
 
-    /// <summary>The start of the line a project embeds its prompt folders with (CL68.1).</summary>
+    /// <summary>The start of the line a project embeds its prompt folders with.</summary>
     private const string EmbeddedLine = "<EmbeddedResource Include=\"";
 
     /// <summary>The end of each folder's pattern on that line: <c>agents\**\*.md</c>.</summary>
     private const string FolderPattern = "\\**\\*.md";
 
     /// <summary>
-    /// A project's prompt folders, as its project file embeds them (CL68.1: the project file names them, so they are
-    /// read from there, never listed twice): <c>agents</c>, <c>toolsets</c>, <c>shared</c> and the like. None for a
+    /// A project's prompt folders, as its project file embeds them (the project file names them, so they are read
+    /// from there, never listed twice): <c>agents</c>, <c>toolsets</c>, <c>shared</c> and the like. None for a
     /// project that embeds no prompts.
     /// </summary>
     public static IReadOnlyList<string> PromptFolders(string project)
@@ -120,7 +127,7 @@ public static class TestPaths
     public static AgentOptions Agent() => new()
     {
         WorkspaceRoot = RepoRoot,
-        // No network in tests: AgentHost.Build would otherwise fetch exchange rates from Frankfurter (F14).
+        // No network in tests: AgentHost.Build would otherwise fetch exchange rates from Frankfurter.
         RatesUrl = null,
     };
 

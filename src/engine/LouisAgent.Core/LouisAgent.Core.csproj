@@ -38,6 +38,7 @@
       <InternalsVisibleTo Include="LouisAgent.Core.OpenAi.Tests" />
     <InternalsVisibleTo Include="LouisAgent.Packs.Web.Tests" />
       <InternalsVisibleTo Include="LouisAgent.Coding.Catalog.Tests" />
+      <InternalsVisibleTo Include="LouisAgent.Agents.Sample.Tests" />
       <InternalsVisibleTo Include="LouisAgent.Core.IntegrationTests" />
       <!-- The API's file browser applies the same workspace and secret-file rules as the agent's tools. -->
       <InternalsVisibleTo Include="LouisAgent.Api" />
