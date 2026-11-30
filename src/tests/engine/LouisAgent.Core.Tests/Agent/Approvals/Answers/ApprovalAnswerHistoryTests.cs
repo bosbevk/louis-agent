@@ -1,6 +1,7 @@
 using System.Text.Json;
 using LouisAgent.Composition.Messages;
 using LouisAgent.SessionStream.Wire.Replies.Approvals;
+using LouisAgent.SessionStream.Wire.Requests.Approvals;
 using LouisAgent.Core.Agent.Messages;
 using Microsoft.Extensions.AI;
 
@@ -107,7 +108,7 @@ public class ApprovalAnswerHistoryTests
         ];
         chat.Conversation = chat.Engine.ResumeConversation("prompt", null, saved);
 
-        var receipt = chat.Engine.AnswerApproval(chat.Conversation, "r1", approved: true);
+        var receipt = chat.Engine.AnswerApproval(chat.Conversation, "r1", ApprovalChoice.Approved);
 
         Assert.That(receipt.Status, Is.EqualTo(ApprovalAnswerStatus.UnreadableHistory));
     }

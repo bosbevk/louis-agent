@@ -107,7 +107,7 @@ public class ChatRunnerApprovalTests
         Assert.Multiple(() =>
         {
             Assert.That(h.Handler.Requests.Single().Url, Does.EndWith($"/v1/sessions/{Session}/approvals/r1"));
-            Assert.That(h.Handler.Requests.Single().Body, Does.Contain("\"approved\":true"));
+            Assert.That(h.Handler.Requests.Single().Body, Does.Contain("\"answer\":\"approved\""));
             Assert.That(h.Asked.Approvals[0].Approved, Is.True);
             Assert.That(h.Chat.Turns, Has.Count.EqualTo(1), "a turn was played before the last answer");
         });

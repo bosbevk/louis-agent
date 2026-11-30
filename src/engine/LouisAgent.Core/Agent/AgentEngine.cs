@@ -1,6 +1,8 @@
 using LouisAgent.Composition.Logging;
+using LouisAgent.Core.Agent.Approvals.Answers;
 using LouisAgent.SessionStream.Wire.Replies.Approvals;
 using LouisAgent.SessionStream.Wire.Replies.Skills;
+using LouisAgent.SessionStream.Wire.Requests.Approvals;
 using LouisAgent.SessionStream.Wire.Requests.Skills;
 using LouisAgent.Core.Agent.Commands;
 using LouisAgent.Core.Agent.EngineTools;
@@ -221,7 +223,9 @@ public sealed class AgentEngine
     public IAsyncEnumerable<ChatResponseUpdate> StreamPromptAsync(Conversation conversation, string userInput,
         CancellationToken cancellationToken = default)
     {
-        var turn = _turns.StreamAsync(conversation, userInput, cancellationToken);
+        var turn = RememberedCalls.AnsweredAsync(conversation,
+            () => _turns.StreamAsync(conversation, userInput, cancellationToken),
+            () => _turns.StreamAnswersAsync(conversation, cancellationToken), cancellationToken);
         return _paced ? turn.Paced(_clock, cancellationToken) : turn;
     }
 
@@ -229,8 +233,8 @@ public sealed class AgentEngine
     /// A person's answer to one request for approval, by the request's id: kept for the turn that goes on, never run
     /// here, with how many requests still wait. An answer to a request that doesn't wait is refused.
     /// </summary>
-    public ApprovalAnswerReceipt AnswerApproval(Conversation conversation, string requestId, bool approved) =>
-        conversation.Answers.Record(conversation.Messages, requestId, approved);
+    public ApprovalAnswerReceipt AnswerApproval(Conversation conversation, string requestId, ApprovalChoice choice) =>
+        conversation.Answers.Record(conversation.Messages, requestId, choice);
 
     /// <summary>
     /// The person's decision about a skill the agent made: every chat, only the chat that made it, or none; the typed
@@ -252,7 +256,9 @@ public sealed class AgentEngine
     public IAsyncEnumerable<ChatResponseUpdate> StreamAnswersAsync(Conversation conversation,
         CancellationToken cancellationToken = default)
     {
-        var turn = _turns.StreamAnswersAsync(conversation, cancellationToken);
+        var turn = RememberedCalls.AnsweredAsync(conversation,
+            () => _turns.StreamAnswersAsync(conversation, cancellationToken),
+            () => _turns.StreamAnswersAsync(conversation, cancellationToken), cancellationToken);
         return _paced ? turn.Paced(_clock, cancellationToken) : turn;
     }
 

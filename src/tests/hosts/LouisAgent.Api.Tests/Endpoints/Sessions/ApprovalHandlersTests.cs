@@ -42,8 +42,16 @@ public class ApprovalHandlersTests
         public bool Wrote(string file) => File.Exists(Path.Combine(workspace, file));
 
         /// <summary>The person answers the request for this call.</summary>
-        public Task<HttpResponseMessage> AnswerAsync(string requestId, bool? approved) =>
-            Client.PostAsJsonAsync($"{Session}/approvals/{requestId}", new ApprovalAnswerRequest(approved));
+        public Task<HttpResponseMessage> AnswerAsync(string requestId, bool? approved)
+        {
+            var answer = new ApprovalAnswerRequest(approved switch
+            {
+                true => ApprovalChoice.Approved.Wire(),
+                false => ApprovalChoice.Rejected.Wire(),
+                null => null
+            });
+            return Client.PostAsJsonAsync($"{Session}/approvals/{requestId}", answer);
+        }
 
         /// <summary>The person asks the turn to go on.</summary>
         public Task<HttpResponseMessage> ContinueAsync() => Client.PostAsync($"{Session}/approvals/continue", null);

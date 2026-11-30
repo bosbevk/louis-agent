@@ -59,10 +59,11 @@ internal sealed class ApprovalHandlers(AgentHostContext host)
     {
         if (await sessions.GetAsync(id) is not { } session) return RefuseUnknownSession(id);
         if (session.FromAVisitor) return RefuseVisitor();
-        if (request.Approved is not { } approved)
+        // The answer is parsed once, where it enters, by its wire name.
+        if (!SettingChoice.TryParse(request.Answer, out ApprovalChoice? named) || named is not { } choice)
             return ApiErrors.BadRequest(MessageText.Format(ApiApprovalText.ApprovalAnswerMissing));
         // Held under the turn's lock, so an answer never meets a turn halfway, and two answers take turns.
-        if (!session.TryWhileIdle(() => session.Engine.AnswerApproval(session.Conversation, requestId, approved),
+        if (!session.TryWhileIdle(() => session.Engine.AnswerApproval(session.Conversation, requestId, choice),
                 out var receipt))
             return SessionHandlers.RefuseBusy(session);
 

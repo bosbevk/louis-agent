@@ -1,6 +1,7 @@
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Approvals;
 using LouisAgent.SessionStream.Wire.Replies.Approvals;
+using LouisAgent.SessionStream.Wire.Requests.Approvals;
 using LouisAgent.Core.Prompting.Providers;
 using LouisAgent.Testing;
 using Microsoft.Extensions.AI;
@@ -45,7 +46,8 @@ internal sealed class PayingChat
 
     /// <summary>The person answers the request for this call, through the engine, by the request's id.</summary>
     public ApprovalAnswerReceipt Answer(string callId, bool approved) =>
-        Engine.AnswerApproval(Conversation, RequestFor(callId), approved);
+        Engine.AnswerApproval(Conversation, RequestFor(callId),
+            approved ? ApprovalChoice.Approved : ApprovalChoice.Rejected);
 
     /// <summary>The turn the recorded answers send, streamed whole.</summary>
     public async Task<List<ChatResponseUpdate>> ResumeAsync()

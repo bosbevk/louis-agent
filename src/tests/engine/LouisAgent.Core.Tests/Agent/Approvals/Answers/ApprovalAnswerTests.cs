@@ -1,4 +1,5 @@
 using LouisAgent.SessionStream.Wire.Replies.Approvals;
+using LouisAgent.SessionStream.Wire.Requests.Approvals;
 
 namespace LouisAgent.Core.Tests.Agent.Approvals.Answers;
 
@@ -108,7 +109,7 @@ public class ApprovalAnswerTests
         var chat = new PayingChat(5);
         await chat.AskAsync();
 
-        var receipt = chat.Engine.AnswerApproval(chat.Conversation, "never-asked", approved: true);
+        var receipt = chat.Engine.AnswerApproval(chat.Conversation, "never-asked", ApprovalChoice.Approved);
 
         Assert.Multiple(() =>
         {

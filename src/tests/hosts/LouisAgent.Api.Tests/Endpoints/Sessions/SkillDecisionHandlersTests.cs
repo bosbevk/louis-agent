@@ -148,7 +148,8 @@ public class SkillDecisionHandlersTests
 
         using var skill = await DecideAsync(client, visitor, name, SkillDecision.Approved);
         using var answer = await client.PostAsJsonAsync($"/v1/sessions/{visitor.Id}/approvals/r1",
-            new SessionStream.Wire.Requests.Approvals.ApprovalAnswerRequest(true));
+            new SessionStream.Wire.Requests.Approvals.ApprovalAnswerRequest(
+                SessionStream.Wire.Requests.Approvals.ApprovalChoice.Approved.Wire()));
         using var goOn = await client.PostAsync($"/v1/sessions/{visitor.Id}/approvals/continue", null);
 
         Assert.Multiple(() =>

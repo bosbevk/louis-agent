@@ -11,7 +11,7 @@ namespace LouisAgent.Api.Messages;
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0009-message-text-as-enum-templates.md">ADR 0009: message text as enum templates</seealso>
 public enum ApiApprovalText
 {
-    [Description("Send whether the call is approved: 'approved', true or false.")]
+    [Description("Send the answer: 'approved', 'approved_for_this_chat' or 'rejected'.")]
     ApprovalAnswerMissing,
 
     [Description("This chat asked for no approval '{RequestId}'.")]

@@ -2,6 +2,7 @@ using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Agent.Messages;
 using LouisAgent.Core.Agent.Messages.Holes.Approvals;
 using LouisAgent.SessionStream.Wire.Replies.Approvals;
+using LouisAgent.SessionStream.Wire.Requests.Approvals;
 using Microsoft.Extensions.AI;
 
 namespace LouisAgent.Core.Agent.Approvals.Answers;
@@ -26,11 +27,15 @@ internal sealed class ApprovalAnswers
     /// <summary>Held while the kept answers are read or changed, so two answers at once never both count.</summary>
     private readonly Lock _gate = new();
 
+    /// <summary>The calls approved for the rest of this chat, each its tool and its exact arguments.</summary>
+    private readonly HashSet<CallKey> _approvedForThisChat = [];
+
     /// <summary>
     /// Keeps the person's answer to a request that waits, and says how many still wait; any other answer is refused
-    /// and the first answer stands.
+    /// and the first answer stands. An approval for this chat remembers the call too, so the same call next time is
+    /// the engine's to answer.
     /// </summary>
-    public ApprovalAnswerReceipt Record(IReadOnlyList<ChatMessage> history, string requestId, bool approved)
+    public ApprovalAnswerReceipt Record(IReadOnlyList<ChatMessage> history, string requestId, ApprovalChoice choice)
     {
         lock (_gate)
         {
@@ -42,12 +47,37 @@ internal sealed class ApprovalAnswers
                 return new ApprovalAnswerReceipt(ApprovalAnswerStatus.AlreadyAnswered, Outstanding(pending));
 
             var request = pending.Waiting.Single(waiting => waiting.RequestId == requestId);
-            _kept[requestId] = approved
-                ? AnswerTo(request, approved, reason: null)
-                : AnswerTo(request, approved, AgentToolMessage.ApprovalRejected);
+            _kept[requestId] = choice == ApprovalChoice.Rejected
+                ? AnswerTo(request, approved: false, AgentToolMessage.ApprovalRejected)
+                : AnswerTo(request, approved: true, reason: null);
+            if (choice == ApprovalChoice.ApprovedForThisChat)
+                _approvedForThisChat.Add(CallKey.Of((FunctionCallContent)request.ToolCall));
             return new ApprovalAnswerReceipt(ApprovalAnswerStatus.Recorded, Outstanding(pending));
         }
     }
+
+    /// <summary>The request is for a call the person approved for the rest of this chat.</summary>
+    public bool Remembers(ToolApprovalRequestContent request)
+    {
+        lock (_gate) return IsRemembered(request);
+    }
+
+    /// <summary>Answers as approved every waiting request for a call the person approved for this chat.</summary>
+    public void AnswerRemembered(IReadOnlyList<ChatMessage> history)
+    {
+        lock (_gate)
+        {
+            var pending = PendingApprovals.In(history);
+            if (!pending.Readable) return;
+            var remembered = pending.Waiting
+                .Where(request => !_kept.ContainsKey(request.RequestId) && IsRemembered(request)).ToList();
+            foreach (var request in remembered) _kept[request.RequestId] = AnswerTo(request, true, reason: null);
+        }
+    }
+
+    /// <summary>The request is for a call approved for this chat; asked under the lock.</summary>
+    private bool IsRemembered(ToolApprovalRequestContent request) =>
+        request.ToolCall is FunctionCallContent call && _approvedForThisChat.Contains(CallKey.Of(call));
 
     /// <summary>Every request that waits has its answer kept, so the set can go on.</summary>
     public bool Whole(IReadOnlyList<ChatMessage> history)

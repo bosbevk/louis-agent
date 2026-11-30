@@ -202,7 +202,8 @@ tells a chat that is stuck from one that is only busy. Idle sessions are dropped
 a new one opens.
 
 When a turn ends with requests for approval, the person answers each on its own with `POST
-/v1/sessions/{id}/approvals/{requestId}` and `{"approved": true}` or `false`. That only records the answer, under the
+/v1/sessions/{id}/approvals/{requestId}` and `{"answer": "approved"}`, `"approved_for_this_chat"` or `"rejected"`,
+read by its wire name. That only records the answer, under the
 session's turn lock so it never meets a turn halfway, and says how many requests still wait; a retried answer is
 refused and the first one stands. Once none waits, `POST /v1/sessions/{id}/approvals/continue` takes a turn of its
 own and streams it as a message's turn: the approved calls run, the rejected ones are told to the model. It is refused
