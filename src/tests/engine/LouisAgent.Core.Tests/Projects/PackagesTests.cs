@@ -8,9 +8,13 @@ namespace LouisAgent.Core.Tests.Projects;
 /// </summary>
 public class PackagesTests
 {
-    /// <summary>The projects published as packages: what Puls's projects reach, read from their references.</summary>
+    /// <summary>
+    /// The projects packed as packages: what a product outside the repository builds on, and the sample agent that
+    /// proves an agent installs from them.
+    /// </summary>
     private static readonly string[] Packages =
     [
+        "LouisAgent.Agents.Sample",
         "LouisAgent.Choices", "LouisAgent.Composition", "LouisAgent.Core", "LouisAgent.Core.Anthropic",
         "LouisAgent.Core.Ollama", "LouisAgent.Core.OpenAi", "LouisAgent.Core.Telemetry", "LouisAgent.Core.Web",
         "LouisAgent.SessionStream", "LouisAgent.Accounts", "LouisAgent.Accounts.Contracts",

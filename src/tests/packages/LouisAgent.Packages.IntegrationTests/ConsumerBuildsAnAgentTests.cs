@@ -1,22 +1,26 @@
 using System.Diagnostics;
 using System.IO.Compression;
+using System.Text.Json;
 using System.Xml.Linq;
 
 namespace LouisAgent.Packages.IntegrationTests;
 
 /// <summary>
-/// F166.2 step 3, the proof the plan rests on: the framework packed into a folder is all a project outside the
-/// repository needs to build an agent. Each run packs a version of its own, so NuGet's cache on this machine never
+/// The framework packed into a folder is all a project outside the repository needs to build an agent, or to
+/// install one. Each run packs a version of its own, so NuGet's cache on this machine never
 /// hands back an older copy.
 /// </summary>
 [Category("Integration")]
 public class ConsumerBuildsAnAgentTests
 {
     /// <summary>How many packages the framework ships (PackagesTests holds which).</summary>
-    private const int PackageCount = 26;
+    private const int PackageCount = 27;
 
     /// <summary>What the outside project's agent answers, through the fake chat client.</summary>
     private const string Answer = "hello from the packages";
+
+    /// <summary>What the sample agent's own pack answers, so the output shows its tool ran.</summary>
+    private const string AgentAnswer = "hello from the sample agent's own pack";
 
     /// <summary>The Sass compiler the framework's sites use, the version they name.</summary>
     private const string SassCompilerVersion = "1.107.1";
@@ -26,7 +30,7 @@ public class ConsumerBuildsAnAgentTests
     private string _feed = null!;
 
     /// <summary>
-    /// The 26 packed once for the class into a folder of its own, at a version no other run has.
+    /// The 27 packed once for the class into a folder of its own, at a version no other run has.
     /// </summary>
     [OneTimeSetUp]
     public void Pack()
@@ -43,7 +47,7 @@ public class ConsumerBuildsAnAgentTests
     public void Tidy() => Directory.Delete(_root, recursive: true);
 
     /// <summary>
-    /// The 26 pack; a package's framework dependency names the version of the project it referenced, as "this one or
+    /// The 27 pack; a package's framework dependency names the version of the project it referenced, as "this one or
     /// higher"; and a project outside restores the packages from the folder and runs an agent that answers.
     /// </summary>
     [Test]
@@ -61,8 +65,30 @@ public class ConsumerBuildsAnAgentTests
 
     /// <summary>
     /// The web test helpers' package carries the recorded turns as content a consumer's build copies beside its
-    /// tests, where SessionStreamFixture reads them (F166.3's finding 8).
+    /// tests, where SessionStreamFixture reads them.
     /// </summary>
+    /// <summary>
+    /// A project outside the repository installs an agent's package from the feed and adds it with one line: the
+    /// agent answers with its own pack's tool, and a second agent that shares the calculator loads beside it with the
+    /// calculator held once. The agent and the calculator it depends on are restored from the feed as packages, at
+    /// this run's version, never as a reference to a project here.
+    /// </summary>
+    [Test]
+    public void AProjectOutside_InstallsAnAgent_AndAddsItWithOneLine()
+    {
+        string consumer = WriteAgentConsumer(_feed);
+        string output = Dotnet(consumer, "run");
+
+        var restored = RestoredPackages(consumer);
+        Assert.Multiple(() =>
+        {
+            Assert.That(output, Does.Contain(AgentAnswer));
+            Assert.That(output, Does.Contain("calculators held: 1"));
+            Assert.That(restored, Does.Contain($"LouisAgent.Agents.Sample/{_version}"));
+            Assert.That(restored, Does.Contain($"LouisAgent.Packs.Calculator/{_version}"));
+        });
+    }
+
     [Test]
     public void TheWebTestHelpers_CarryTheirRecordings_IntoAConsumersOutput()
     {
@@ -80,8 +106,8 @@ public class ConsumerBuildsAnAgentTests
     }
 
     /// <summary>
-    /// A site outside compiles the framework's own Sass from the package, as Puls's styles do: the package unpacks it
-    /// into the site's <c>obj/framework-sass/</c>, which the site names as its include path (F166.3's finding 6).
+    /// A site outside compiles the framework's own Sass from the package, as a product's styles do: the package unpacks
+    /// it into the site's <c>obj/framework-sass/</c>, which the site names as its include path.
     /// </summary>
     [Test]
     public void ASiteOutside_CompilesTheFrameworksSass_FromThePackage()
@@ -159,6 +185,73 @@ public class ConsumerBuildsAnAgentTests
     }
 
     /// <summary>A nuget.config that knows only the folder of packages and nuget.org.</summary>
+    /// <summary>
+    /// A console program outside the repository that installs the sample agent's package, adds both sample agents with
+    /// one line each, and asks the first on a scripted model that calls its own pack's tool.
+    /// </summary>
+    private string WriteAgentConsumer(string feed)
+    {
+        string project = Path.Combine(_root, "agent-consumer");
+        Directory.CreateDirectory(project);
+        WriteSources(project, feed);
+
+        var properties = new XElement("PropertyGroup", new XElement("OutputType", "Exe"),
+            new XElement("TargetFramework", "net10.0"), new XElement("ImplicitUsings", "enable"),
+            new XElement("Nullable", "enable"));
+        var references = new XElement("ItemGroup",
+            new XElement("PackageReference", new XAttribute("Include", "LouisAgent.Agents.Sample"),
+                new XAttribute("Version", _version)),
+            new XElement("PackageReference", new XAttribute("Include", "LouisAgent.Testing"),
+                new XAttribute("Version", _version)));
+        new XElement("Project", new XAttribute("Sdk", "Microsoft.NET.Sdk"), properties, references)
+            .Save(Path.Combine(project, "AgentConsumer.csproj"));
+
+        File.WriteAllText(Path.Combine(project, "Program.cs"), """
+            using LouisAgent.Agents.Sample;
+            using LouisAgent.Core.Config;
+            using LouisAgent.Core.Hosting;
+            using LouisAgent.Core.Hosting.Builder;
+            using LouisAgent.Core.Llm;
+            using LouisAgent.Testing;
+            using Microsoft.Extensions.AI;
+
+            var catalog = new LouisAgentBuilder().AddSampleAgent().AddSecondSampleAgent().BuildCatalog();
+
+            var greet = new FunctionCallContent("call_1", "Greet", new Dictionary<string, object?>());
+            var model = new FakeChatClient(
+                _ => new ChatResponse(new ChatMessage(ChatRole.Assistant, [greet])),
+                messages => new ChatResponse(new ChatMessage(ChatRole.Assistant,
+                    messages.SelectMany(m => m.Contents).OfType<FunctionResultContent>().Last().Result?.ToString())));
+            var options = new AgentOptions { WorkspaceRoot = Environment.CurrentDirectory, RatesUrl = null };
+            var host = AgentHost.Build(new LlmOptions(), options, new GivenModel(model), catalog);
+
+            var engine = host.Engines.GetOrCreate(catalog.ToolsetsOf(catalog.Identity("sample")!));
+            Console.WriteLine(await engine.ProcessPromptAsync(engine.StartConversation(), "hello"));
+            Console.WriteLine($"calculators held: {catalog.Packs.Count(pack => pack.Name == "calculator")}");
+
+            sealed class GivenModel(IChatClient model) : ILlmClientFactory
+            {
+                public IChatClient Create(LlmOptions options) => model;
+            }
+            """);
+        return project;
+    }
+
+    /// <summary>
+    /// The packages a project restored, each as "id/version", read from its <c>obj/project.assets.json</c>, where NuGet
+    /// writes every library it resolved and whether it came as a package or a project.
+    /// </summary>
+    private static IReadOnlyList<string> RestoredPackages(string project)
+    {
+        using var assets = JsonDocument.Parse(File.ReadAllText(Path.Combine(project, "obj", "project.assets.json")));
+        return
+        [
+            .. assets.RootElement.GetProperty("libraries").EnumerateObject()
+                .Where(library => library.Value.GetProperty("type").GetString() == "package")
+                .Select(library => library.Name)
+        ];
+    }
+
     private static void WriteSources(string project, string feed)
     {
         var sources = new XElement("packageSources", new XElement("clear"),
