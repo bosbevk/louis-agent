@@ -8,21 +8,21 @@
     <section id="@PlaceOf(BusyPlace)" class="now-busy @BusyColumn">
         @if (!InABand)
         {
-            <h2 class="h4 mb-3">@NowWords.Words[NowPart.BusyTitle]</h2>
+            <h2 class="h4 mb-3">@Said[NowPart.BusyTitle]</h2>
         }
         <TileRow Columns="@TilesAcross">
             @foreach (var (delay, item) in BusyTiles.Index())
             {
-                <Tile Title="@item.Headline" Status="TileStatus.Open" StatusText="@NowWords.SayBadge(item)"
+                <Tile Title="@item.Headline" Status="TileStatus.Open" StatusText="@BadgeOf(item)"
                       Parts="@PartsOf(item)"
-                      Delay="@delay"><span class="@IdClasses">@item.Id</span>, @NowWords.SayLastWorkedOn(item)</Tile>
+                      Delay="@delay"><span class="@IdClasses">@item.Id</span>, @LastWorkedOnOf(item)</Tile>
             }
         </TileRow>
     </section>
     @if (!InABand)
     {
         <section id="@PlaceOf(ShippedPlace)" class="now-shipped col-12 col-lg-6">
-            <h2 class="h4 mb-3">@NowWords.Words[NowPart.ShippedTitle]</h2>
+            <h2 class="h4 mb-3">@Said[NowPart.ShippedTitle]</h2>
             <div class="now-shipped-tray">
                 <Timeline>
                     @foreach (var day in ShippedDays)
@@ -36,7 +36,7 @@
                                         <li>@shipped.Headline <span class="@IdClasses">@shipped.Id</span></li>
                                     }
                                 </ul>
-                                <TagList Tags="@NowWords.SayChips(day)"/>
+                                <TagList Tags="@NowWords.SayChips(Said, day)"/>
                             </ChildContent>
                         </TimelineEntry>
                     }
@@ -47,7 +47,7 @@
     @if (ShowsMilestones)
     {
         <section id="@PlaceOf(AheadPlace)" class="now-ahead col-12">
-            <h2 class="h4 mb-3">@NowWords.Words[NowPart.AheadTitle]</h2>
+            <h2 class="h4 mb-3">@Said[NowPart.AheadTitle]</h2>
             <Steps Items="@Milestones"/>
         </section>
     }

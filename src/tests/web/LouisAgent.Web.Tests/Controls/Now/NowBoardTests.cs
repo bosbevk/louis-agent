@@ -1,4 +1,6 @@
+using LouisAgent.Composition.Words;
 using LouisAgent.Web.Controls.Now;
+using LouisAgent.Web.Controls.Now.Parts;
 using LouisAgent.Web.Now;
 
 namespace LouisAgent.Web.Tests.Controls.Now;
@@ -206,6 +208,78 @@ public class NowBoardTests
             Assert.That(board.FindAll(".timeline-entry"), Is.Empty);
             Assert.That(board.FindAll(".steps"), Is.Empty);
         });
+    }
+
+    /// <summary>A board given no words of a site's says the framework's own.</summary>
+    [Test]
+    public void WithNoWords_TheBoardSaysTheFrameworks()
+    {
+        using var ctx = new BunitContext();
+
+        var cut = Board(ctx);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(cut.FindAll("h2").Select(title => title.TextContent),
+                Is.EqualTo(new[]
+                {
+                    NowWords.Words[NowPart.BusyTitle], NowWords.Words[NowPart.ShippedTitle],
+                    NowWords.Words[NowPart.AheadTitle]
+                }));
+            Assert.That(cut.Find(".now-busy .tile-status").TextContent, Is.EqualTo("7 of 7 parts in"));
+        });
+    }
+
+    /// <summary>
+    /// A site's words replace the framework's, in the headings and in the phrases the board fills in.
+    /// </summary>
+    [Test]
+    public void WithASitesWords_TheBoardSaysThose()
+    {
+        using var ctx = new BunitContext();
+        var sites = PartWords<NowPart, string>.Of(part => part switch
+        {
+            NowPart.BusyTitle => "On the bench",
+            NowPart.ShippedTitle => "Out the door",
+            NowPart.AheadTitle => "Up the road",
+            NowPart.PartsIn => "{0} done of {1}",
+            NowPart.Fixes => "{0} repairs",
+            _ => NowWords.Words[part]
+        });
+
+        var cut = ctx.Render<NowBoard>(parameters => parameters
+            .Add(board => board.Report, Sample)
+            .Add(board => board.Words, sites));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(cut.FindAll("h2").Select(title => title.TextContent),
+                Is.EqualTo(new[] { "On the bench", "Out the door", "Up the road" }));
+            Assert.That(cut.Find(".now-busy .tile-status").TextContent, Is.EqualTo("7 done of 7"));
+            Assert.That(cut.Find(".now-shipped .tag-list").TextContent, Does.Contain("5 repairs"));
+        });
+    }
+
+    /// <summary>
+    /// Every key of the board's words is one the board says, so a site that replaces any of them sees its words on
+    /// the page: each part, marked alone, reaches the board drawn from the sample.
+    /// </summary>
+    [Test]
+    public void EveryPartOfTheWords_IsOneTheBoardSays()
+    {
+        using var ctx = new BunitContext();
+
+        var unsaid = Enum.GetValues<NowPart>().Where(marked =>
+        {
+            string mark = $"marked {marked}";
+            var words = PartWords<NowPart, string>.Of(part => part == marked ? mark : NowWords.Words[part]);
+            var cut = ctx.Render<NowBoard>(parameters => parameters
+                .Add(board => board.Report, Sample)
+                .Add(board => board.Words, words));
+            return !cut.Find(".now-board").TextContent.Contains(mark);
+        });
+
+        Assert.That(unsaid, Is.Empty);
     }
 
     /// <summary>The whole board's markup is pinned, so a change to how it draws is seen in its diff.</summary>

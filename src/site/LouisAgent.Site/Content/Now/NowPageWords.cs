@@ -11,7 +11,7 @@ namespace LouisAgent.Site.Content.Now;
 /// </summary>
 /// <remarks>
 /// The page's words as data, so the page only configures the framework's parts (ADR 0125), a dictionary factory keyed
-/// by its parts (ADR 0132). The board's own words are the board's.
+/// by its parts (ADR 0132). The words the page gives the board are in <see cref="NowBoardWords"/>.
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0125-a-site-is-configured-framework-components.md">ADR 0125: a site is configured framework components</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0132-words-come-from-a-dictionary-factory.md">ADR 0132: words come from a dictionary factory</seealso>

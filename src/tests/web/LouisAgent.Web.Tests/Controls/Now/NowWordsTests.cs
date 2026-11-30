@@ -30,8 +30,8 @@ public class NowWordsTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(NowWords.SayChips(onlyFixes), Is.EqualTo(new[] { "2 fixes" }));
-            Assert.That(NowWords.SayChips(noFixes), Is.EqualTo(new[] { "1 shipped" }));
+            Assert.That(NowWords.SayChips(NowWords.Words, onlyFixes), Is.EqualTo(new[] { "2 fixes" }));
+            Assert.That(NowWords.SayChips(NowWords.Words, noFixes), Is.EqualTo(new[] { "1 shipped" }));
         });
     }
 }

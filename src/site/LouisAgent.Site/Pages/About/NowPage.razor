@@ -11,7 +11,7 @@
     @if (_report is not null)
     {
         <NoteLine Text="@ReadLineOf(_report)" />
-        <NowBoard Report="_report" PartsHaveAddresses="true" />
+        <NowBoard Report="_report" Words="NowBoardWords.Words" PartsHaveAddresses="true" />
     }
     else if (Unreachable)
     {

@@ -1,4 +1,6 @@
+using LouisAgent.Composition.Words;
 using LouisAgent.Web.Controls.Lists;
+using LouisAgent.Web.Controls.Now.Parts;
 using LouisAgent.Web.Controls.Tiles;
 using LouisAgent.Web.Now;
 using Microsoft.AspNetCore.Components;
@@ -47,6 +49,9 @@ public partial class NowBoard
     /// <summary>Whether the board stands in another page's band, showing only the first three busy tiles.</summary>
     [Parameter] public bool InABand { get; set; }
 
+    /// <summary>The words the board says: a site's own, or none for the framework's.</summary>
+    [Parameter] public PartWords<NowPart, string>? Words { get; set; }
+
     /// <summary>Whether each part of the board is a place with its own address on the page.</summary>
     [Parameter] public bool PartsHaveAddresses { get; set; }
 
@@ -56,6 +61,9 @@ public partial class NowBoard
     /// </summary>
     private string? PlaceOf(string place) => PartsHaveAddresses && !InABand ? place : null;
 
+    /// <summary>What the board says: the site's words when it gave some, else the framework's.</summary>
+    private PartWords<NowPart, string> Said => Words ?? NowWords.Words;
+
     /// <summary>The busy work the board shows as tiles: all of it, or the first few in a band.</summary>
     private IEnumerable<BusyItem> BusyTiles => InABand ? Report.Busy.Take(TilesInABand) : Report.Busy;
 
@@ -64,7 +72,8 @@ public partial class NowBoard
 
     /// <summary>The roadmap's milestones as numbered steps, in the roadmap's order, whatever the report's.</summary>
     private IReadOnlyList<Step> Milestones =>
-        Report.Milestones.OrderBy(milestone => milestone.Number).Select(NowWords.SayMilestone).ToList();
+        Report.Milestones.OrderBy(milestone => milestone.Number)
+            .Select(milestone => NowWords.SayMilestone(Said, milestone)).ToList();
 
     /// <summary>Where it's going shows on the whole board only, and only when the roadmap has a milestone.</summary>
     private bool ShowsMilestones => !InABand && Report.Milestones.Count > 0;
@@ -76,6 +85,11 @@ public partial class NowBoard
     private int TilesAcross => InABand ? TilesInABand : 1;
 
     /// <summary>A busy tile's parts bar, which says the same as its badge to a screen reader.</summary>
-    private static PartsProgress PartsOf(BusyItem item) =>
-        new(item.PartsIn, item.PartsPlanned, NowWords.SayBadge(item));
+    private PartsProgress PartsOf(BusyItem item) => new(item.PartsIn, item.PartsPlanned, BadgeOf(item));
+
+    /// <summary>A busy tile's badge, in the board's words.</summary>
+    private string BadgeOf(BusyItem item) => NowWords.SayBadge(Said, item);
+
+    /// <summary>The words after a busy tile's id, in the board's words.</summary>
+    private string LastWorkedOnOf(BusyItem item) => NowWords.SayLastWorkedOn(Said, item);
 }
