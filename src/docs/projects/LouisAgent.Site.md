@@ -614,9 +614,12 @@ The films are no longer on the site. `src/tools/LouisAgent.FilmExport` and its e
 name the old pages, `/framework/architecture` and `/framework/how-it-works`, and the films' files, which are gone. So
 the tool can't make an export until it's fixed.
 
-The same tool draws the share card by photographing the orb in the landing's brand section, `/home/brand`. That
-section is no longer on the landing, so the card can't be drawn again until the tool is pointed at a page that shows
-the orb large. The card in `wwwroot/social-card.png` is still the one a link shows.
+The same tool draws the share card, `wwwroot/social-card.png`, with `social-card`, and that part needs no site
+running. It reads the landing's own street at night, `wwwroot/images/landing/street-night.svg`, and lays it into the
+card's template under the landing's opening line, with the guesthouse's lit window and the address. So when the
+street is drawn again, drawing the card again picks the change up. The page's head says in words what the card
+shows, in `og:image:alt`, and the tool's `SocialCardPageTests` holds those words to the card. The brand guide has
+the card's two looks and their contrast.
 
 ## Related docs
 

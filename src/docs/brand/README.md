@@ -3,6 +3,8 @@
 > **Reference.** What the mark is, how the name is written with it, which colours and type go with it, and where
 > each file is used, so the site, the docs and anything we hand out agree.
 
+![The louis-agent brand: the mark and the name, what the site shows, the files, then colour, type and voice](diagrams/brand.svg)
+
 ## The mark: the ball with the l
 
 <img src="mark.svg" width="96" alt="The louis-agent mark: a violet disc with a white l" />
@@ -12,8 +14,8 @@ little curve at its foot. On the site it is the agent: the same mark sits in the
 waits, and it follows the look the visitor picked. In glass it is a glass bubble with the l in it, or a violet ball
 inside clear glass. In flat, and everywhere the mark is small or printed, it is a flat disc in the brand's violet
 with a white l. That flat disc is the one in this folder, and the one in the browser's tab and on a phone's home
-screen. The card a link shows when it is shared is large, so it carries the glass ball, in the site's default look,
-glass and light.
+screen. The card a link shows when it is shared carries no ball: its name's o is the plain violet dot, as the
+next part says.
 
 There is a one-ink version for paper and for anything that can only print one colour: a black disc with a white l.
 
@@ -22,11 +24,12 @@ There is a one-ink version for paper and for anything that can only print one co
 The name is `louis-agent`, always lowercase and always with its hyphen. Where there is room, it is written in
 Geist at weight 650, set tight, with the mark standing in for its o: `l`, the ball, then `uis-agent`. The ball
 sits on the line, like a letter, and it has one size wherever the name stands, in the header, the footer or a
-slide: a share of the name's own letters that each look says. Flat's ball is 0.41 of the letters, about the
-height of a small letter, and glass's and retro's is 0.62. The site's header draws it that way with the framework's
-`Wordmark`, which takes the letters before the mark and after it, and tells a screen reader the whole name once.
-The name under every picture in the docs is one line of Geist, its ball Geist's own bullet at 0.41 of the
-letters, the same share as flat's, sitting on the line.
+slide: a share of the name's own letters that each look says. In flat and in After hours the o is a plain violet
+dot with no l in it, 0.41 of the letters, about the height of a small letter. Glass's and retro's ball is 0.62 and
+shows its l. The site's header draws it that way with the framework's `Wordmark`, which takes the letters before the
+mark and after it, and tells a screen reader the whole name once. The name under every picture in the docs is one
+line of Geist, its ball Geist's own bullet at 0.41 of the letters, the same share as flat's, sitting on the line.
+The share card's name has the plain dot too, at a small letter's size.
 
 The mark on its own stands where the agent is. On the framework's site it opens the Overview, 64 pixels across
 on a desktop and 48 on a phone. Orbi wears it too: 20 across on its button in the header, 22 in its panel's head,
@@ -37,6 +40,21 @@ Give the name or the mark clear space of half the mark's height on every side. T
 than 16 pixels. Don't recolour the disc, tilt or stretch it, set the name in another font ("Louis Agent"), or put
 the mark beside the name as well as inside it.
 
+## What the site shows
+
+louis-agent.dev opens on After hours, a small-town street after closing time. Every shop wears a CLOSED sign but one,
+the guesthouse, whose window is lit, with its name on a violet sign above it. The site's guide answers in that window,
+and that is the whole story the brand tells in one picture: the doors close at five, the website doesn't. The street
+is drawn in three lights, all in the one purple. At night the sky is near black with a moon and stars, and that is
+After hours' dark style. At dusk the sky turns pale, and that is its light style. The morning picture, further down the
+landing, is the same street by day, when the request is waiting for the owner.
+
+A first visit takes the look from the visitor's own clock: night from five in the afternoon until eight in the
+morning, dusk the rest of the day. A visitor can still pick glass or flat, light or dark, on the look switch, and
+their pick always wins. The pictures are the site's own files, `street-night.svg`, `street-dusk.svg` and
+`street-morning.svg` in `wwwroot/images/landing/`, and the share card is drawn from the first two, so the card
+and the page can't drift apart.
+
 ## The files
 
 | File | What it is | Where it goes |
@@ -45,8 +63,8 @@ the mark beside the name as well as inside it.
 | [mark-light.svg](mark-light.svg) | The one-ink mark: a black disc with a white l | Print, and anything that can only take one colour |
 | [nuget-icon.png](nuget-icon.png) | 128 by 128, the disc on a clear ground | The NuGet packages' `PackageIcon`, when they ship (F74) |
 | [avatar.png](avatar.png) | 512 by 512, the disc on a violet square, so a round crop shows it whole | The GitHub avatar, any square profile picture |
-| [social-card.png](social-card.png) | 2400 by 1260, drawn at twice its 1200 by 630 points, the size a link preview asks for: the name with the glass ball as its o, the only ball on the card, then the slogan "The website that answers." and the site's address, on a light ground | The site's `og:image`, link previews |
-| [social-card-light.png](social-card-light.png), [social-card-dark.png](social-card-dark.png) | The same card on a light ground and on a dark one | To choose between, and anything that wants the dark one |
+| [social-card.png](social-card.png) | 2400 by 1260, drawn at twice its 1200 by 630 points, the size a link preview asks for: the street at night with the guesthouse's lit window, the name with the plain dot as its o, the landing's opening line "Your doors close at five. Your website doesn't." and the site's address | The site's `og:image`, link previews |
+| [social-card-light.png](social-card-light.png), [social-card-dark.png](social-card-dark.png) | The same card on the street at dusk, with dark words, and at night, with white ones | To choose between; the dark one is the site's |
 
 The framework's site keeps its own copies, since a site references no docs folder: `wwwroot/favicon.svg` and
 `wwwroot/brand/mark.svg` are `mark.svg`, `apple-touch-icon.png` is the disc at 180 by 180 on violet with no
@@ -57,13 +75,13 @@ at weight 650, moved with `translate(44 92) scale(.09 -.09)` to the middle of th
 `mark.svg` by headless Chromium, the browser Playwright drives: the SVG laid at the size wanted on a page of that
 size, over the ground each row of the table names, and the page photographed.
 
-The social card is drawn by the repo's own tool, `film-export`, with `social-card`. It starts the site, opens the
-landing's brand section in glass and light, and photographs the ball alone on nothing, so the card's glass is
-exactly the site's. It lays that photograph into the card's page, a template beside the tool
-(`Cards/social-card.html`) with Geist and Geist Mono loaded as the site loads them, and photographs the card at twice
-its size. The brand section is no longer on the landing, so the tool can't draw the card again until it's pointed at
-a page that shows the ball large; the card here is still the one a link shows. The guide to changing the site says
-how to run it.
+The social card is drawn by the repo's own tool, `film-export`, with `social-card`. It reads the site's street
+picture, at night for the dark card and at dusk for the light one, and lays it into the card's page, a template beside
+the tool (`Cards/social-card.html`) with Geist and Geist Mono loaded as the site loads them. Then it photographs the
+card at twice its size, and writes it to the site's web root and to this folder. It starts no site, so it needs only
+a browser. Every word on the card passes WCAG's 4.5 to 1: on the dark card the line is 16.6 to 1 on the sky's
+lightest part and the address 10.0 to 1, and on the light one the line is 11.8 to 1 and the address 9.6 to 1. Each
+card is under 400 KB, inside what WhatsApp's link preview takes. The guide to changing the site says how to run it.
 
 framework.louis-agent.dev has cards of its own, kept with that site rather than here, in
 `src/site/LouisAgent.SiteFramework/wwwroot/`: `social-card.png`, the name large with "The C# AI agent framework" under
@@ -73,8 +91,8 @@ from that site's header, so its o is flat's violet dot. The same tool draws them
 ## Colour
 
 The brand's colour is one purple, Ultraviolet, in five steps from light to dark. The middle one, `#6b4dff`, is the
-disc and the main button. Both themes set the five as the framework's violet names, `--web-violet-0` to
-`--web-violet-4`.
+disc and the main button. The framework's three themes, glass, flat and After hours, set the five as its violet
+names, `--web-violet-0` to `--web-violet-4`.
 
 | Step | Hex | Used for |
 |---|---|---|
@@ -108,8 +126,10 @@ or a small button.
 
 ## Voice
 
-The slogan is "The website that answers." It stands under the name in the header, in the footer and on the
-social card, and it speaks to a business owner. Say things like "Every number here comes from the ledger or an eval run" and "Build agents, not infrastructure."
+The slogan is "The website that answers." It stands under the name in the header and in the footer, and it speaks
+to a business owner. The landing and the share card open with the line that tells the story, "Your doors close at
+five. Your website doesn't." Say things like "Every number here comes from the ledger or an eval run" and "Build
+agents, not infrastructure."
 Use plain words, explain a term the first time, and only talk about what works today. Stay away from
 "revolutionary", "magical" and "next-gen", from any number nobody measured, and from robots, brains and sparkles.
 

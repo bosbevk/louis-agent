@@ -1,0 +1,30 @@
+{
+  "kind": "cards",
+  "title": "The louis-agent brand",
+  "caption": "The mark and the name, what the site shows, the files, and the colour, type, corners and voice that go with them.",
+  "cards": {
+    "rows": [
+      { "cards": [
+        { "id": "brand", "icon": "tag", "title": "louis-agent", "code": "src/docs/brand", "look": "highlight",
+          "text": "One mark, one purple, one street after hours." }
+      ] },
+      { "cards": [
+        { "id": "mark", "icon": "info", "title": "The mark", "text": "A violet ball with the l of louis." },
+        { "id": "name", "icon": "file", "title": "The name", "text": "Lowercase, its o the mark or a plain dot." },
+        { "id": "street", "icon": "home", "title": "What the site shows", "text": "The street after hours, one lit window." },
+        { "id": "files", "icon": "folder", "title": "The files", "text": "The mark, the icons and the share card." }
+      ] },
+      { "cards": [
+        { "id": "colour", "icon": "chart", "title": "Colour", "text": "Ultraviolet in five steps, no rainbow." },
+        { "id": "type", "icon": "book", "title": "Type", "text": "Geist for words, Geist Mono for numbers." },
+        { "id": "voice", "icon": "message", "title": "Voice", "text": "Plain words to a business owner." }
+      ] }
+    ],
+    "links": [
+      { "from": "brand", "to": "mark" },
+      { "from": "brand", "to": "name" },
+      { "from": "brand", "to": "street" },
+      { "from": "brand", "to": "files" }
+    ]
+  }
+}
