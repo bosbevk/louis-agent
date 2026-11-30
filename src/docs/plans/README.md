@@ -12,7 +12,6 @@ built or comes next, and every plan as it was is at the tag
 
 | Plan | For | Approved | Notes |
 |---|---|---|---|
-| [CL79-engine-one-way-in.md](CL79-engine-one-way-in.md) | *CL79 The engine, one way in and one job each* | not yet | Louis's pick 2026-11-30: the builder the only way in, its parts one object, the constructor's body split by concern (Fowler's Introduce Parameter Object and Extract Class) |
 | [F41-drafts-and-approvals.md](F41-drafts-and-approvals.md) | *F41 Drafts and approvals* (a parent with three children) | not yet | Louis's picks 2026-11-30: three children, an effect per tool as MCP's four hints, the person in the chat approves as the host's policy allows, Microsoft.Extensions.AI's approval types proved first |
 | [F40-sales-playground.md](F40-sales-playground.md) | Draft: *F40 The sales playground* (Phase 4) | not yet | Moved whole out of the old platform plan on 2026-11-07 (CL56); rewritten into the plan Louis approves when it starts |
 | [F39-orchestration.md](F39-orchestration.md) | Draft: *F39 Orchestration* (Phase 6) | not yet | The same |

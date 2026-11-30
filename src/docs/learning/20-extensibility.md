@@ -1604,3 +1604,55 @@ Concept: *20 Extensibility* in the [goal](../GOAL.md), a design token, a look he
 and a value set again for one part of a page so what is inside it needs no change. Also *18 Testing and shipping*, a
 rule held by a test that works out the number, and the look as a proof a test cannot give, and *10 Multi-agent
 orchestration*, a build handed to workers a step at a time with the lead checking each result.
+
+## CL79: the engine, one way in and one job each (2026-11-30)
+
+Halfway through F41.2, about to give the engine one more optional part, Louis pasted the body of `AgentEngine`'s
+constructor into the chat and wrote "we should cleanup this mess", then "now". Two things had gone wrong with it,
+slowly, the way they do. The builder from F97.1 existed so that each of an engine's parts would be named at the call,
+but the constructor still took eleven of them as optional parameters, and more than sixty places called it
+directly. So a
+new part meant one more parameter, one more field on the builder, and the same default written twice. And the body
+did five jobs one after another: the tool search, the skills' wiring, the guards, the turn's pipeline and the tools'
+registration. Of three options, he picked both cures at once.
+
+The first cure is two of Fowler's refactorings. *Extract Class* moved the skills' wiring into `EngineSkills` (the
+three script runners, the library read when first used, the door, drafting, reload and the commands a person types)
+and the tool search into `ToolSearchSetup`, which wraps the model at the top of the constructor and decides, once the
+tools are in, which of them wait to be found. The tool search had been the awkward one, since its two halves happen
+at two moments of the constructor and share the decision of which tools wait. A class of its own holds that shared
+state between them, which a pair of local variables in a long method only did by accident. The constructor now reads
+as a short list: take the parts, set up the skills, the search, the guards and the turn, then register the tools.
+
+The second cure is *Introduce Parameter Object*, as CL70 did for opening a session. `AgentEngineParts` is one record
+of everything an engine is made of besides its skills, its model and its settings, each with the default an engine
+has always had. The builder holds one, and each `With…` call writes its part with `with`; `Build` hands it to the
+constructor, which is now internal. That makes the builder the only way in, and a test holds it by asserting the
+engine has no public constructor. That test came first and failed on the old one, because hiding a constructor
+changes what a caller sees, and that part of a refactoring is behaviour. `Name`, `Thinking`, `Display` and
+`SkillsDirectory` were init-only properties the builder set after the constructor ran, which is why the skills had to
+ask for the folder through a callback; now they come from the parts, are set once, and `EngineSkills` takes plain
+values.
+
+**What went wrong.** A search for `new AgentEngine(` found 45 callers, and steps 3 and 4 moved them all to the
+builder. Making the constructor internal then found sixteen more, all written as target-typed `new(...)` in a method
+that returns an `AgentEngine`, which never spells the class's name. The compiler found what the text search could
+not. The lesson: before a change that hides a member, let the compiler list its callers, by marking it obsolete or
+making it internal on a scratch branch, rather than trusting a search for how it is usually written.
+
+One caller stays on the constructor on purpose. The workflow that proves the published packages restores
+`LouisAgent.Core` 0.1.0 from GitHub's feed, and that release has no builder. Its program can't change until a release
+brings one, and the test that reads the workflow still holds.
+
+The rule that a touched file is fixed whole made this cleanup touch more than call sites. Each of the fifty-odd
+files lost its feature ids and quotes in comments and gained the summaries it lacked. Two golden files were built from
+anonymous objects, which became named records, and both goldens held byte for byte, which is the proof that nothing
+moved. Rider's formatter, run on one of them, pushed its raw-string programs sixty columns to the right. The meaning
+was the same, but the lines ran far past 120, so that file was restored and given `dotnet format` alone.
+
+**No eval measured it, and no paid run was made.** Nothing a model reads changed. The proof is the tests: core's
+1,586 and every host's, the golden files, and the whole solution building.
+
+Concept: *20 Extensibility* in the [goal](../GOAL.md), one way to make a thing, so another agent on core and every
+host are built the same way and a new part is named in one place. Also *18 Testing and shipping*, a refactoring held
+by the tests already there, with a test first only for the part a caller sees.
