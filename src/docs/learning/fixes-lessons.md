@@ -1298,6 +1298,18 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX295 · A fix for one state is a question about every state
+
+FX293 gave a button its white words back under the pointer. The cause was Bootstrap's own rule for a button under
+the pointer, which reads names our bare `.btn` never sets. Bootstrap has the same rule for a button under the
+keyboard and for one being pressed, and nobody had pressed Tab. With the keyboard on it a purple button lost its
+whole fill and stood as dark words on the card, and the second button lost its line, since Bootstrap's name for the
+line of a focused button is see-through. The states of a control are a short, known list: at rest, under the
+pointer, under the keyboard, pressed, switched off. A cause found in one of them is looked for in each of the
+others in the same sitting, and each is looked at in a browser, with the Tab key for the keyboard's. The press now
+says its ink and fill again under the keyboard and its ink while pressed, and the second button its line and its
+words. Skill 18 (testing and shipping: a control is checked in every state, the keyboard's too).
+
 ## FX294 · Words over a picture read on the picture, not on the colour you wrote
 
 The line under a demo's name, in the fan of photographs on the landing, measured 4.01 to 1 where 4.5 is asked. The

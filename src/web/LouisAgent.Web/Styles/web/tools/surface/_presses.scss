@@ -9,14 +9,23 @@
     box-shadow: var(--web-press-shadow);
     @include drawn(press-rest, var(--web-press-fill));
 
+    // With the keyboard on it a press stands as it does at rest, and the focus ring says where the keyboard is.
+    // It says its ink and its fill again: Bootstrap's own rules for a button under the pointer, under the keyboard
+    // and while pressed read names a bare .btn never sets, which leaves the words in the page's text colour and
+    // the fill see-through.
+    &:focus-visible {
+        color: var(--web-press-ink);
+        @include drawn(press-rest, var(--web-press-fill));
+    }
+
     // Under the pointer: the theme's drawing over its hover colour, the lighter violet in flat. It says its ink
-    // again: Bootstrap's own hover rule for a button reads a colour name a bare .btn never sets, which leaves the
-    // words in the page's text colour, and a link in a rail has a hover colour of its own.
+    // again there too, where a link in a rail also has a hover colour of its own.
     &:hover:not(:disabled) {
         color: var(--web-press-ink);
         @include drawn(press-hover, var(--web-press-hover-fill));
     }
     &:active:not(:disabled) {
+        color: var(--web-press-ink);
         transform: $pressed;
         @include drawn(press-pressed, var(--web-press-fill));
     }
@@ -66,6 +75,10 @@ $hang-height: 14px; // As high as the strings run, from the button's top edge up
     box-shadow: var(--web-press-shadow);
     @include drawn(quiet-press-rest, transparent);
 
+    // With the keyboard on it the second button keeps its line and its words: Bootstrap's own focus rule for a
+    // button makes the line see-through and writes the words in the colour the button inherits.
+    &:focus-visible { border: var(--web-press-edge); color: var(--bs-body-color); }
+
     // Under the pointer: the theme's drawing over its hover colour and words, filled with the words' colour in flat.
     &:hover:not(:disabled) {
         color: var(--web-quiet-hover-ink);
@@ -83,6 +96,9 @@ $hang-height: 14px; // As high as the strings run, from the button's top edge up
 @mixin chip() {
     @include quiet-press();
     border: var(--web-chip-edge);
+
+    // With the keyboard on it a chip keeps its own line, not the second button's.
+    &:focus-visible { border: var(--web-chip-edge); }
 
     // A chip does not fill under the pointer as the second button may: it keeps its words, and its line takes the
     // theme's hover line, as a floating chip's does.
