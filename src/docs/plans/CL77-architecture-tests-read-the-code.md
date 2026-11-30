@@ -2,7 +2,7 @@
 
 ![The architecture tests read the code: two readers turn a C# file and a project file into one list of dependencies, and the rules ask that list](diagrams/CL77-architecture-tests-read-the-code-overview.svg)
 
-> **Plan, waiting for Louis's approval.** A cleanup of six steps on one branch,
+> **Plan, approved by Louis on 2026-11-30** ("finish unattended and merge without review"). A cleanup of six steps on one branch,
 > `refactor/CL77-architecture-tests-read-the-code`, with one pull request to `main`. It changes only core's test
 > project and the docs that describe its tests.
 
