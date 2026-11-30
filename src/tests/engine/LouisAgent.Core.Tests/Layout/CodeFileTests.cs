@@ -223,15 +223,28 @@ public class CodeFileTests
     }
 
     /// <summary>
-    /// A file-scoped, a block and a nested block namespace are read in full, and a file without one has none.
+    /// The reader's contract for namespaces: every namespace that holds a member counts, in full as the compiler names
+    /// it, each once. A block that holds only other namespaces is no namespace of the file's own, and none counts when
+    /// code sits outside every namespace or the file declares none.
     /// </summary>
-    [TestCase("namespace LouisAgent.Core.Agent;", "LouisAgent.Core.Agent")]
-    [TestCase("namespace LouisAgent.Core.Agent { class A { } }", "LouisAgent.Core.Agent")]
-    [TestCase("namespace LouisAgent { namespace Core.Agent { class A { } } }", "LouisAgent.Core.Agent")]
-    [TestCase("class A { }", null)]
-    public void TheNamespace_IsRead_FileScopedOrBlock(string source, string? expected)
+    [TestCase("namespace A.B;", new[] { "A.B" }, TestName = "file-scoped")]
+    [TestCase("namespace A.B; class X { }", new[] { "A.B" }, TestName = "file-scoped with a type")]
+    [TestCase("namespace A.B { class X { } }", new[] { "A.B" }, TestName = "a block")]
+    [TestCase("namespace A { namespace B { class X { } } }", new[] { "A.B" },
+        TestName = "nested, the outer only nests")]
+    [TestCase("namespace A { class X { } namespace B { } }", new[] { "A", "A.B" },
+        TestName = "nested, the outer holds a type")]
+    [TestCase("namespace A { enum E { One } namespace B { } }", new[] { "A", "A.B" },
+        TestName = "nested, the outer holds an enum")]
+    [TestCase("namespace A { } namespace B { class X { } }", new[] { "A", "B" }, TestName = "siblings")]
+    [TestCase("namespace A { namespace B { } } namespace C { }", new[] { "A.B", "C" },
+        TestName = "nested beside a sibling")]
+    [TestCase("class X { } namespace A { }", new[] { "A", null }, TestName = "a type outside beside a namespace")]
+    [TestCase("class X { }", new string?[] { null }, TestName = "no namespace")]
+    [TestCase("", new string?[] { null }, TestName = "an empty file")]
+    public void TheNamespaceReader_ReadsEveryLegalShape(string source, string?[] expected)
     {
-        Assert.That(CodeFile.Parse(source, "A.cs").Namespaces, Is.EqualTo(new[] { expected }));
+        Assert.That(CodeFile.Parse(source, "A.cs").Namespaces, Is.EquivalentTo(expected));
     }
 
     /// <summary>

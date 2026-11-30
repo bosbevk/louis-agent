@@ -17,8 +17,8 @@ namespace LouisAgent.Core.Tests.Layout.Reading;
 /// </remarks>
 /// <param name="Where">The file's path, as a failure names it.</param>
 /// <param name="Namespaces">
-/// Every namespace a build of the file could compile it into, each in full, file-scoped, a block or blocks nested, and
-/// each once; none among them when a build declares no namespace.
+/// Every namespace a build of the file could compile it into, each in full, file-scoped, a block, a sibling block or
+/// blocks nested, and each once; none among them when a build puts code outside every namespace.
 /// </param>
 /// <param name="TopLevelTypes">The types declared outside any other type, by name.</param>
 /// <param name="Dependencies">Every using, then every name of ours written out in code, in the file's order.</param>
@@ -68,7 +68,7 @@ public sealed record CodeFile(
         var written = root.DescendantNodes()
             .Where(IsAWrittenOutNameOfOurs)
             .Select(name => new Dependency(Plain(name), DependencyKind.QualifiedName, $"{where}:{LineOf(name)}"));
-        string? declared = NamespaceOf(root);
+        var declared = NamespacesOf(root);
         var types = root.DescendantNodes().OfType<MemberDeclarationSyntax>()
             .Where(member => member.Parent is CompilationUnitSyntax or BaseNamespaceDeclarationSyntax)
             .Select(NameOf)
@@ -77,28 +77,38 @@ public sealed record CodeFile(
         var codeTypes = root.DescendantNodes().OfType<TypeDeclarationSyntax>()
             .Select(type => type.Identifier.Text)
             .ToList();
-        return new CodeFile(where, [declared], types, [.. usings, .. written], SetsArguments(root))
+        return new CodeFile(where, declared, types, [.. usings, .. written], SetsArguments(root))
         {
             CodeTypes = codeTypes,
         };
     }
 
     /// <summary>
-    /// The namespace the file's first declaration names in full, as the compiler does: a block nested in another
-    /// joins the outer's name, outermost first; none when the file declares none.
+    /// Every namespace the file declares, each in full as the compiler names it: a sibling block as much as the first,
+    /// a nested block joined to the blocks around it, and an enclosing block that holds a member of its own beside
+    /// them; a block that holds only other namespaces is none of the file's own. None counts when code also sits
+    /// outside every namespace, or the file declares none.
     /// </summary>
-    private static string? NamespaceOf(CompilationUnitSyntax root)
+    private static IReadOnlyList<string?> NamespacesOf(CompilationUnitSyntax root)
     {
-        var names = new List<string>();
-        SyntaxNode holder = root;
-        while (holder.ChildNodes().OfType<BaseNamespaceDeclarationSyntax>().FirstOrDefault() is { } inner)
-        {
-            names.Add(Plain(inner.Name));
-            holder = inner;
-        }
-
-        return names.Count == 0 ? null : string.Join('.', names);
+        var declared = root.DescendantNodes().OfType<BaseNamespaceDeclarationSyntax>()
+            .Where(declaration => !OnlyNests(declaration))
+            .Select(FullNameOf)
+            .ToList();
+        bool outside = declared.Count == 0 || root.Members.Any(member => member is not BaseNamespaceDeclarationSyntax);
+        return outside ? [.. declared, null] : [.. declared];
     }
+
+    /// <summary>Whether a namespace block holds other namespaces and nothing of its own.</summary>
+    private static bool OnlyNests(BaseNamespaceDeclarationSyntax declaration) =>
+        declaration.Members.Count > 0 && declaration.Members.All(member => member is BaseNamespaceDeclarationSyntax);
+
+    /// <summary>
+    /// A namespace declaration's full name: the names of the blocks around it, outermost first, then its own.
+    /// </summary>
+    private static string FullNameOf(BaseNamespaceDeclarationSyntax declaration) =>
+        string.Join('.', declaration.AncestorsAndSelf().OfType<BaseNamespaceDeclarationSyntax>().Reverse()
+            .Select(block => Plain(block.Name)));
 
     /// <summary>How a using reaches: a global one reaches every file, so it is named first of the four.</summary>
     private static DependencyKind KindOf(UsingDirectiveSyntax directive) => directive switch

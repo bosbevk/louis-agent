@@ -286,6 +286,12 @@ site gave it, so a bar is never the guide twice on one screen. The line keeps th
 the place scrolls away the site's widget stays a small button until it is opened. `WidgetLook.On` gives every
 layout but in place the corner while the guide is folded, and opening the widget, or asking it anything, unfolds it.
 
+A box on a page is short, and an answer that ends in choice cards can be taller than it. The message list follows
+an answer to its end, as every chat does, with one stop: when the last answer ends in choice cards, the list goes no
+further than that answer's first line. So in a short box the visitor reads the answer's words first, with the
+cards under them, and in a box that holds the whole answer nothing changes. The rule is in the list's own script,
+`MessageList.razor.js`, so every chat built on the list keeps it.
+
 In the corner and docked, the open panel's head wears the agent's orb before its title, 22 across, with the title's
 first letter on it, as the bar's orb has. `Orb.InitialOf` gives both that letter, so the bar and the head agree.
 These orbs on a button and in a head stand still, with their rings hidden, since they are a mark and not an agent

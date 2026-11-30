@@ -23,7 +23,9 @@ with the ids they had here.
 **The frontend is frozen** (Louis, 2026-11-30). A frontend row moves only when core work needs it or to fix a
 defect; architecture is added only for a purpose tied to what the framework is meant to do; and every major row
 picked next moves the framework closer to ready, so January to February 2027 can be the move from building
-louis-agent to using it to build things. F185 is the one exception: it finishes its last open child, F185.5, as the close of the current theme. The rule is in [src/docs/CLAUDE.md](src/docs/CLAUDE.md#hard-stops).
+louis-agent to using it to build things. F185, After hours, was the one exception, finished as the close of the
+current theme, and it is done; no frontend row is open under an exception. The rule is in
+[src/docs/CLAUDE.md](src/docs/CLAUDE.md#hard-stops).
 
 **How this list works.** Every open item is one row with an id (`F` a feature, `FX` a fix, `CL` a cleanup); a child
 (`F61.4`) is named in its parent's plan. The detail of an item lives in its plan or feature doc, written before its
@@ -41,7 +43,6 @@ known limitations below are facts about today, not tasks.
 | F181 | A usage unit of the site's own (Louis, 2026-11-27, out of F7.1: "like for instance my own currency will give me the ability to say for every $1 anthopic usage spent I charge $0.25 dollar something like that but they will see like loui-agent token usage", "Its own feature, planned"): a unit with its own name and a rate against the real cost, the site's margin in it, that a visitor sees their usage in while the ledger keeps real USD; research how others price credits first | Later, after F7 | — |
 | F183 | A hard budget limit (Louis's pick, 2026-11-29, FX268: "best effort, said" now, a hard limit planned): each request reserves its estimated cost against its budgets before it is sent and settles to the real cost after, a failed one giving its reservation back, so requests in flight together can't overshoot; F6's estimates first, planned with F43's tenants | Later, after F7 | — |
 | F184 | Budgets across copies of a site (Louis's pick, 2026-11-29, FX269): the running total a budget reads shared by every copy, such as atomic increments in the chats' database, before any site runs more than one copy (`maxReplicas: 1` holds it today) | Later, before a site scales out | — |
-| F185 | After hours, a new landing page and a look of its own (Louis, 2026-11-29: "think of a new theme totally new", "redesign the home page and text", "yes new theme and new landing desing"; his pick "After hours": a small-town street at 23:07 with one lit window, the guesthouse's, where the guide answers); five children, each with its done-when: F185.1 the theme (done 2026-11-29: a visitor can switch to After hours on every page, in both styles, and glass and flat look as they did), F185.2 the guide in place (done 2026-11-29: the starter can show its guide in a place a page names, and the three old ways work as before), F185.3 the landing (done 2026-11-30: the new page in all three looks at 1920 by 1080 and 390 wide, and `PagesHoldNoHtmlTests` passes), F185.4 the look by the clock (done 2026-11-30: a first visit at 20:00 opens at night and one at 10:00 at dusk, proved with a fixed clock), F185.5 the card, the brand and the close (a shared link shows the new card, the brand guide says what the site shows, the guide's always-loaded `site-pages` skill tells the new landing with its eval recorded live once for all of F185, a paid live check of the guide in the landing's lit window that answers a small owner's question, says what the site does and sends a visitor to the right page, and the plan is deleted) | Now, F185.1 to F185.4 done; F185.5 finishes under the freeze as the current theme's close (Louis's pick, 2026-11-30), the last frontend feature before it | [plan](src/docs/plans/F185-after-hours.md) |
 | F6 | Cost estimates before a run (Louis's pick, 2026-11-27, in F7's plan: F6 and F11 "stay in the TODO as their own features"): what a run or a fix will cost, from the ledger's history, before it starts | Later, after F7 | [feature doc](src/docs/features/F06-estimates.md) |
 | F11 | The usage tab and the ledger checked against the bill (Louis's pick, 2026-11-27, with F6): a usage view over the ledger, and its totals reconciled with the provider's own cost reports | Later, after F7 | [feature doc](src/docs/features/F11-usage-tab-and-reconciliation.md) |
 | F41 | Drafts and approvals | Now, after F140 | — |
@@ -173,7 +174,8 @@ above that removes it.
    → [**F15** Model limits and local models](src/docs/features/F15-model-limits.md) (sends `num_ctx`; takes in F13).
 8. **The docs' diagrams keep their own palette in After hours.** A picture drawn into a page has a palette for glass
    and flat only (`PagePalettes`), so in After hours it keeps its own. The site has no page with a diagram today.
-9. **The film boxes on the home cards are a fixed grey** that no theme reaches.
+9. **The film boxes on the framework's feature cards (`FeatureCards`) are a fixed grey** that no theme reaches. No
+   page draws those cards today: they stood on the landing's *what it does*, which is off the page.
 10. **On a phone the sky shows no moon.** The picture is stretched to cover the screen, so a narrow screen shows only
     its middle, where the stars are.
 11. **A row of buttons that wraps lets a hung button's strings touch the button above.** The strings stand 14 pixels

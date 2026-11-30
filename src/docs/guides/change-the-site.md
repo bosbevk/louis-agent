@@ -75,21 +75,25 @@ which are gone, so the tool can't make an export until it is fixed. Its other jo
 
 ## Draw the share card again
 
-The card a link to the site shows carries the glass orb, photographed from the site itself. The tool looks for it
-in the landing's brand section, at `/home/brand`, where the orb stood large. That section is no longer on the landing,
-so the tool can't draw the card again until it's pointed at a page that shows the orb large. Until then, the card
-in the repo is the one a link shows. Once it's fixed, after the orb's look changes, draw it again and commit the
-pictures it writes:
+The card a link to the site shows is the landing's opening, on a card: the street at night with the guesthouse's
+one lit window, the site's name, the landing's opening line and the address. The tool doesn't photograph the site
+for it. It reads the landing's own street pictures, `street-night.svg` and `street-dusk.svg` in the site's
+`wwwroot/images/landing/`, and lays each into the card's page, `Cards/social-card.html` in the tool's project, which
+holds the card's words and its lit window. So draw the card again after the street is drawn again or the card's
+page changes, and commit the pictures it writes:
 
 ```bash
 dotnet run --project src/tools/LouisAgent.FilmExport -- social-card
 ```
 
-It starts the site's host itself and needs no Docker. `CHROME_PATH` names the browser; without it, a Chrome for
+It starts no site and needs no Docker, only a browser. `CHROME_PATH` names the browser; without it, a Chrome for
 Testing is downloaded once. It writes the site's `wwwroot/social-card.png` and the three copies in `src/docs/brand/`,
-light and dark. A site that shares a link caches the card, so after it is live, ask Facebook's Sharing Debugger to
-scrape the address again. [ADR 0077](../../../demos/louis-agent/docs/adr/0077-films-on-github-are-rendered-webp.md)
-says why the tool works this way.
+light and dark: the dark card, on the street at night, is the site's, and the light one stands on the street at
+dusk. The site's `index.html` says in words what the card shows, in `og:image:alt`, so when the card's words change,
+change them there too; `SocialCardPageTests` holds that those words name the street, the lit window and the opening
+line. A site that shares a link caches the card, so after it is live, ask Facebook's Sharing Debugger to scrape the
+address again. [ADR 0077](../../../demos/louis-agent/docs/adr/0077-films-on-github-are-rendered-webp.md) says why
+the tool works this way.
 
 ## Draw the framework site's page cards
 

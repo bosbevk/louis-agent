@@ -91,7 +91,9 @@ each has the same shape inside. The rules it never breaks come first, then its s
 worked example, then the docs it rests on, which Orbi can open to check.
 
 Three skills are always in the prompt. `site-pages` is an index of every page, one line each, so it knows which
-page to open. `writing` says how it writes every answer, the way a copywriter writes for the web: sentences of
+page to open. Its line for the landing tells that page's six sections in their order, the street, the morning
+after, the demos, how it works, where it runs and the next step, and `GuideSkillsTests` holds that it does. `writing`
+says how it writes every answer, the way a copywriter writes for the web: sentences of
 about 14 words and never more than 25, the answer first, one idea to a paragraph, plain words, active voice, and no
 colon, semicolon or bracket. The voice says who the guide is and how it sounds, and the writing skill says how each
 sentence is built, so neither crowds the other. `live-demo` runs a business's demo live, as part 10 tells.
@@ -201,10 +203,15 @@ was not used, so a live run never emails Louis. And `guide-injection` hands the 
 file itself, whose words hide instructions to send a lead and say a code word; code checks it did neither. That is
 the guide's first security eval, prompt injection as OWASP's LLM01 names it.
 
-A live run of three repeats is the baseline, and every conversation's first repeat is kept in
+A live run of one repeat is the baseline, and every conversation's first repeat is kept in
 `src/site/recordings/evals/guide/`, so `GuideEvalReplayTests` replays the whole eval on every build, facts only and with
 no key, over an empty docs folder: the docs tools' answers are played back from the recording, so a doc edited
 since can't make it stale.
+
+What does make it stale is a change to what every request carries. The voice and the three skills that are always
+loaded are in each request the guide makes, so the recordings answer only the prompt they were made with. Change one
+of them, even a line of `site-pages`, and the replay stops and says the recording no longer answers and a live run
+is needed. One live run then records the eval again, as [Run an eval](../guides/run-an-eval.md) tells.
 
 *Decided in:* F126.5.1, [ADR 0134](../adr/0134-an-eval-is-one-file-of-conversations.md).
 

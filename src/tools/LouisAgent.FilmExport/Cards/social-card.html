@@ -1,8 +1,8 @@
 <!doctype html>
-<!-- The share card (FX174): louis-agent's name with the glass orb as its o, the one ball on the card, in a violet
-     light, then the site's slogan and its address, at 1200 by 630, the size a link preview asks for. The orb is a
-     photograph of the site's own, put in for {orb}; the card's ground, light or dark, is the class put in for {look}.
-     The type is Geist, loaded as the site loads it. -->
+<!-- The share card: the landing's street after hours, its opening line over the sky, and the guesthouse's one lit
+     window in the gap the street leaves for it, at 1200 by 630, the size a link preview asks for. The street is the
+     site's own picture, put in for {street}: at night for the dark card, at dusk for the light one, the class put in
+     for {look}. The name's o is a plain violet dot. The type is Geist, loaded as the site loads it. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -10,33 +10,44 @@
 <style>
   html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
   body { position: relative; font-family: "Geist", system-ui, sans-serif; }
-  body.dark {
-    color: #ffffff;
-    background: radial-gradient(620px 520px at 78% 40%, rgba(107, 77, 255, .42), rgba(107, 77, 255, 0) 70%),
-      radial-gradient(900px 600px at 100% 0%, rgba(146, 130, 255, .18), rgba(0, 0, 0, 0) 60%), #050506;
-  }
-  body.light {
-    color: #0b0b0e;
-    background: radial-gradient(620px 520px at 78% 40%, rgba(107, 77, 255, .26), rgba(107, 77, 255, 0) 70%),
-      radial-gradient(900px 600px at 0% 100%, rgba(226, 223, 255, .9), rgba(226, 223, 255, 0) 60%), #f4f2fb;
-  }
-  .name { position: absolute; left: 96px; top: 120px; display: flex; align-items: center; font-weight: 650;
-    font-size: 132px; letter-spacing: -.045em; line-height: 1; }
-  .name img { width: .86em; height: .86em; margin: .06em .02em 0; }
-  /* The photograph is taken in a square frame; only the round orb and its ring are kept. */
-  .name img { clip-path: circle(48%); }
-  .line { position: absolute; left: 96px; top: 330px; margin: 0; font-weight: 500; font-size: 64px;
-    letter-spacing: -.02em; }
-  .dark .line { color: #ecebf5; }
-  .light .line { color: #1d1b26; }
-  .foot { position: absolute; left: 96px; top: 530px; margin: 0; font-family: "Geist Mono", monospace; font-size: 28px; }
-  .dark .foot { color: #9b97b3; }
-  .light .foot { color: #5d5a6b; }
+  body.dark { background: #07051c; color: #ffffff; }
+  body.light { background: #f4f2fb; color: #110a40; }
+  .street { position: absolute; inset: 0; width: 1200px; height: 630px; object-fit: cover; }
+  .name { position: absolute; left: 64px; top: 52px; font-size: 40px; font-weight: 650; letter-spacing: -.045em;
+    line-height: 1; white-space: nowrap; }
+  /* The name's o: a plain violet dot the size of the small letters, standing on the line, as flat's wordmark draws
+     it. */
+  .mark { display: inline-block; width: .54em; height: .54em; margin: 0 .035em 0 .03em; border-radius: 50%;
+    background: #6b4dff; }
+  .line { position: absolute; left: 64px; top: 140px; width: 580px; margin: 0; font-weight: 650; font-size: 72px; line-height: 1.02;
+    letter-spacing: -.035em; }
+  /* The guesthouse's window: its sign, and a pane lit from inside with a talk drawn as bars. */
+  .window { position: absolute; left: 745px; top: 250px; width: 280px; text-align: center; }
+  .sign { display: inline-block; padding: 8px 18px; border-radius: 4px; background: #3a22c4; color: #e2dfff;
+    font-size: 22px; font-weight: 650; white-space: nowrap; }
+  .pane { box-sizing: border-box; height: 150px; margin-top: 14px; padding: 18px; border-radius: 6px;
+    background: #f4f2fb; box-shadow: 0 0 0 6px rgba(146, 130, 255, .45), 0 0 80px 30px rgba(146, 130, 255, .35); }
+  .bar { height: 12px; margin: 10px 0; border-radius: 6px; background: #c9c2ff; }
+  .bar.asked { width: 70%; margin-left: auto; background: #6b4dff; }
+  /* The address sits on the street's ground, dark in both looks. */
+  .foot { position: absolute; left: 64px; top: 588px; margin: 0; font-family: "Geist Mono", monospace;
+    font-size: 26px; color: #b9b3d9; }
+  .light .foot { color: #e2dfff; }
 </style>
 </head>
 <body class="{look}">
-  <div class="name">l<img src="{orb}" alt="">uis-agent</div>
-  <p class="line">The website that answers.</p>
+  <img class="street" src="{street}" alt="">
+  <div class="name">l<span class="mark"></span>uis-agent</div>
+  <p class="line">Your doors close at five. Your website doesn't.</p>
+  <div class="window">
+    <span class="sign">Seemeeu Guesthouse</span>
+    <div class="pane">
+      <div class="bar" style="width: 80%"></div>
+      <div class="bar asked"></div>
+      <div class="bar" style="width: 90%"></div>
+      <div class="bar" style="width: 55%"></div>
+    </div>
+  </div>
   <p class="foot">louis-agent.dev</p>
 </body>
 </html>

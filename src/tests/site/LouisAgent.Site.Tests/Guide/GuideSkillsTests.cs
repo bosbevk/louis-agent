@@ -65,6 +65,32 @@ public class GuideSkillsTests
     }
 
     /// <summary>
+    /// The landing's line in the index he always has names its six sections in the order a visitor meets them, and
+    /// none of the parts the landing no longer has, so he never sends someone to look for them there.
+    /// </summary>
+    [Test]
+    public void TheLandingsLine_NamesItsSixSections_InOrder()
+    {
+        // A row that runs on is indented under its dash, so it is joined back into one line first.
+        string line = Skill("site-pages").Body.Replace("\n  ", " ", StringComparison.Ordinal).Split('\n')
+            .Single(row => row.StartsWith("- `/`:", StringComparison.Ordinal));
+        string[] sections =
+        [
+            "street after closing time", "lit window", "morning after", "demos", "how it works", "where it runs",
+            "next step"
+        ];
+
+        var places = sections.Select(section => line.IndexOf(section, StringComparison.Ordinal)).ToList();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(places, Is.All.GreaterThanOrEqualTo(0), line);
+            Assert.That(places, Is.Ordered, line);
+            Assert.That(line, Does.Not.Contain("custom agents").And.Not.Contain("who builds it"));
+        });
+    }
+
+    /// <summary>
     /// Running a demo live is a skill he always has (F127.4.2): it names every business he may ask with its demo's
     /// page, and how it goes: offered as cards, asked in the visitor's own words, answered in the business's window,
     /// and retold from its work.
