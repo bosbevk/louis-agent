@@ -6,8 +6,8 @@ namespace LouisAgent.Core.Tests.Layout.Reading;
 
 /// <summary>
 /// A C# file read as a syntax tree: its namespace, its top-level types and what it depends on, a using or a name of
-/// ours written out in code. A string, a comment or a disabled block is no node of the tree, so what one only says
-/// never counts.
+/// ours written out in code. A string or a comment is no node of the tree, so what one only says never counts; a
+/// branch under <c>#if</c> is read in every build that could compile it (<see cref="CompiledBranches"/>).
 /// </summary>
 /// <remarks>
 /// A Gateway: the one place that knows a C# file is read by Roslyn. The rules ask its <see cref="Dependency"/>
@@ -16,7 +16,10 @@ namespace LouisAgent.Core.Tests.Layout.Reading;
 /// held by the project's rules.
 /// </remarks>
 /// <param name="Where">The file's path, as a failure names it.</param>
-/// <param name="Namespace">The namespace it declares, file-scoped or a block, or none.</param>
+/// <param name="Namespaces">
+/// Every namespace a build of the file could compile it into, each in full, file-scoped, a block or blocks nested, and
+/// each once; none among them when a build declares no namespace.
+/// </param>
 /// <param name="TopLevelTypes">The types declared outside any other type, by name.</param>
 /// <param name="Dependencies">Every using, then every name of ours written out in code, in the file's order.</param>
 /// <param name="SetsProcessArguments">
@@ -26,7 +29,7 @@ namespace LouisAgent.Core.Tests.Layout.Reading;
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0123-ask-the-type.md">ADR 0123: ask the type</seealso>
 public sealed record CodeFile(
     string Where,
-    string? Namespace,
+    IReadOnlyList<string?> Namespaces,
     IReadOnlyList<string> TopLevelTypes,
     IReadOnlyList<Dependency> Dependencies,
     bool SetsProcessArguments)
@@ -40,11 +43,24 @@ public sealed record CodeFile(
     /// <summary>The first name of every namespace of ours, which a name written out in code starts with.</summary>
     private const string OurRoot = "LouisAgent";
 
-    /// <summary>Reads a C# file's text.</summary>
+    /// <summary>
+    /// Reads a C# file's text, every branch a build could compile: what any of them holds counts, once.
+    /// </summary>
     public static CodeFile Parse(string source, string where)
     {
-        var root = CSharpSyntaxTree.ParseText(source).GetCompilationUnitRoot();
+        var reads = CompiledBranches.Of(source, where).Select(root => Read(root, where)).ToList();
+        return new CodeFile(where, [.. reads.SelectMany(read => read.Namespaces).Distinct()],
+            [.. reads.SelectMany(read => read.TopLevelTypes).Distinct()],
+            [.. reads.SelectMany(read => read.Dependencies).Distinct()],
+            reads.Any(read => read.SetsProcessArguments))
+        {
+            CodeTypes = [.. reads.SelectMany(read => read.CodeTypes).Distinct()],
+        };
+    }
 
+    /// <summary>What one tree of the file holds.</summary>
+    private static CodeFile Read(CompilationUnitSyntax root, string where)
+    {
         var usings = root.DescendantNodes().OfType<UsingDirectiveSyntax>()
             .Where(directive => directive.NamespaceOrType is not null)
             .Select(directive => new Dependency(Plain(directive.NamespaceOrType!), KindOf(directive),
@@ -52,9 +68,7 @@ public sealed record CodeFile(
         var written = root.DescendantNodes()
             .Where(IsAWrittenOutNameOfOurs)
             .Select(name => new Dependency(Plain(name), DependencyKind.QualifiedName, $"{where}:{LineOf(name)}"));
-        string? declared = root.DescendantNodes().OfType<BaseNamespaceDeclarationSyntax>().FirstOrDefault() is { } block
-            ? Plain(block.Name)
-            : null;
+        string? declared = NamespaceOf(root);
         var types = root.DescendantNodes().OfType<MemberDeclarationSyntax>()
             .Where(member => member.Parent is CompilationUnitSyntax or BaseNamespaceDeclarationSyntax)
             .Select(NameOf)
@@ -63,10 +77,27 @@ public sealed record CodeFile(
         var codeTypes = root.DescendantNodes().OfType<TypeDeclarationSyntax>()
             .Select(type => type.Identifier.Text)
             .ToList();
-        return new CodeFile(where, declared, types, [.. usings, .. written], SetsArguments(root))
+        return new CodeFile(where, [declared], types, [.. usings, .. written], SetsArguments(root))
         {
             CodeTypes = codeTypes,
         };
+    }
+
+    /// <summary>
+    /// The namespace the file's first declaration names in full, as the compiler does: a block nested in another
+    /// joins the outer's name, outermost first; none when the file declares none.
+    /// </summary>
+    private static string? NamespaceOf(CompilationUnitSyntax root)
+    {
+        var names = new List<string>();
+        SyntaxNode holder = root;
+        while (holder.ChildNodes().OfType<BaseNamespaceDeclarationSyntax>().FirstOrDefault() is { } inner)
+        {
+            names.Add(Plain(inner.Name));
+            holder = inner;
+        }
+
+        return names.Count == 0 ? null : string.Join('.', names);
     }
 
     /// <summary>How a using reaches: a global one reaches every file, so it is named first of the four.</summary>

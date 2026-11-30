@@ -40,7 +40,91 @@ public class CodeFileTests
         Assert.That(file.Dependencies.Single().Where, Is.EqualTo("Agent/A.cs:2"));
     }
 
-    /// <summary>A using a string holds, or a comment, a doc comment or a disabled block, is no dependency.</summary>
+    /// <summary>
+    /// A using in any branch a build could compile counts: the one under a symbol, its <c>#else</c>, and one that
+    /// needs one symbol on and another off.
+    /// </summary>
+    [Test]
+    public void AUsingInAnyConditionalBranch_Counts()
+    {
+        var file = CodeFile.Parse(
+            """
+            #if DEBUG
+            using LouisAgent.Core.Hosting;
+            #else
+            using LouisAgent.Core.Agent;
+            #endif
+            #if DEBUG && !TRACE
+            using LouisAgent.Packs.Web;
+            #endif
+
+            namespace LouisAgent.Core.Config;
+            """, "Config/Sample.cs");
+
+        Assert.That(file.Dependencies.Select(dependency => dependency.Target), Is.EquivalentTo(new[]
+        {
+            "LouisAgent.Core.Hosting", "LouisAgent.Core.Agent", "LouisAgent.Packs.Web"
+        }));
+    }
+
+    /// <summary>An <c>#elif</c> branch is read too, beside its <c>#if</c> and its <c>#else</c>.</summary>
+    [Test]
+    public void AUsingUnderAnElif_Counts()
+    {
+        var file = CodeFile.Parse(
+            """
+            #if RELEASE
+            using LouisAgent.Core.Hosting;
+            #elif STAGING
+            using LouisAgent.Core.Agent;
+            #else
+            using LouisAgent.Core.Config;
+            #endif
+
+            namespace LouisAgent.Core.Config;
+            """, "Config/Sample.cs");
+
+        Assert.That(file.Dependencies.Select(dependency => dependency.Target), Is.EquivalentTo(new[]
+        {
+            "LouisAgent.Core.Hosting", "LouisAgent.Core.Agent", "LouisAgent.Core.Config"
+        }));
+    }
+
+    /// <summary>
+    /// A namespace under a branch is read in every build: each distinct one counts, and a build that declares none
+    /// gives none.
+    /// </summary>
+    [Test]
+    public void ANamespaceUnderEachBranch_IsRead()
+    {
+        var file = CodeFile.Parse(
+            """
+            #if DEBUG
+            namespace LouisAgent.Core.Hosting;
+            #elif TRACE
+            #else
+            namespace LouisAgent.Core.Agent;
+            #endif
+            """, "Agent/Sample.cs");
+
+        Assert.That(file.Namespaces,
+            Is.EquivalentTo(new[] { "LouisAgent.Core.Agent", "LouisAgent.Core.Hosting", null }));
+    }
+
+    /// <summary>
+    /// A file whose branches name more symbols than can be read in every combination fails, and says so, rather than
+    /// passing on the branches it did not read.
+    /// </summary>
+    [Test]
+    public void AFileWithTooManySymbols_Fails_AndSaysSo()
+    {
+        string source = string.Join("\n", Enumerable.Range(1, 7).Select(n => $"#if S{n}\n#endif"));
+
+        Assert.That(() => CodeFile.Parse(source, "A.cs"),
+            Throws.InvalidOperationException.With.Message.Contains("A.cs"));
+    }
+
+    /// <summary>A using a string holds, or a comment or a doc comment, is no dependency.</summary>
     [Test]
     public void AUsingInAStringOrAComment_IsNoDependency()
     {
@@ -48,9 +132,6 @@ public class CodeFileTests
             """
             // using LouisAgent.Packs.Web;
             /* using LouisAgent.Packs.Git; */
-            #if NEVER
-            using LouisAgent.Packs.Docs;
-            #endif
 
             namespace LouisAgent.Core.Agent;
 
@@ -66,7 +147,7 @@ public class CodeFileTests
 
     /// <summary>
     /// A name written out in full counts wherever code names a type: a field, a new, a typeof, an attribute, a generic
-    /// argument and a static call, each once, by the whole name as written.
+    /// argument and a static call, each once a line, by the whole name as written.
     /// </summary>
     [Test]
     public void ANameWrittenOutInCode_Counts_WithNoUsing()
@@ -88,8 +169,8 @@ public class CodeFileTests
         Assert.That(file.Dependencies.Where(d => d.Kind == DependencyKind.QualifiedName).Select(d => d.Target),
             Is.EqualTo(new[]
             {
-                "LouisAgent.Packs.Site.Marked", "LouisAgent.Packs.Web.Pages.Reader",
-                "LouisAgent.Packs.Web.Pages.Reader", "LouisAgent.Packs.Git.GitTools", "LouisAgent.Packs.Leads.Lead",
+                "LouisAgent.Packs.Site.Marked", "LouisAgent.Packs.Web.Pages.Reader", "LouisAgent.Packs.Git.GitTools",
+                "LouisAgent.Packs.Leads.Lead",
                 "LouisAgent.Packs.Docs.DocTools.Read",
             }));
     }
@@ -141,13 +222,16 @@ public class CodeFileTests
         Assert.That(file.SetsProcessArguments, Is.EqualTo(sets));
     }
 
-    /// <summary>A file-scoped and a block namespace are both read, and a file without one has none.</summary>
+    /// <summary>
+    /// A file-scoped, a block and a nested block namespace are read in full, and a file without one has none.
+    /// </summary>
     [TestCase("namespace LouisAgent.Core.Agent;", "LouisAgent.Core.Agent")]
     [TestCase("namespace LouisAgent.Core.Agent { class A { } }", "LouisAgent.Core.Agent")]
+    [TestCase("namespace LouisAgent { namespace Core.Agent { class A { } } }", "LouisAgent.Core.Agent")]
     [TestCase("class A { }", null)]
     public void TheNamespace_IsRead_FileScopedOrBlock(string source, string? expected)
     {
-        Assert.That(CodeFile.Parse(source, "A.cs").Namespace, Is.EqualTo(expected));
+        Assert.That(CodeFile.Parse(source, "A.cs").Namespaces, Is.EqualTo(new[] { expected }));
     }
 
     /// <summary>

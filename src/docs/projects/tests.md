@@ -55,7 +55,7 @@ project shares: `FakeChatClient`, `FailingStreamClient`, `StubHandler`, `ListUsa
 `FakeIdentity`, `FakePack`, `TestPaths` and more, and under `Replay/` the web's fakes, `FakeBrowser` and
 `CountingSearch`. Each test project that uses them has a global using for it.
 
-No test project references another test project. `ArchitectureTests` holds that (`NoTestProject_LeansOnCoresTests`).
+No test project references another test project. `ProjectReferenceTests` holds that (`NoTestProject_LeansOnCoresTests`).
 `InternalsVisibleTo` gives the test projects access to the `internal` types in core and the orchestrator.
 
 `LouisAgent.Testing` also has neutral sample names (`SampleToolset`, `SampleMode`, `SampleEval`, `SampleRole`,
@@ -90,15 +90,18 @@ Core's tests also hold the ratchets that keep the whole repo in shape. A ratchet
 exceptions that may only shrink: a new offender fails it, and so does a listed one that's fixed and not taken off.
 `FileSizeTests` holds a file to 200 lines of code, a test file to 400, and `CodeLineCountTests` pins what counts:
 code only, never a summary or a blank line. `FolderSizeTests` holds a folder to six source files, a component's
-markup and code-behind counting as one. `ArchitectureTests` holds the layout and the references: namespace = folder,
-dependencies one way, no pack referencing another pack or an identity, no framework project referencing a demo, and
-core naming no product.
+markup and code-behind counting as one. `ArchitectureTests` holds core's layout: namespace = folder, dependencies one
+way, and core naming no product, pack or identity. `ProjectReferenceTests` holds the references between projects: no
+pack referencing another pack or an identity, no framework project referencing a demo, and no test project leaning
+on core's tests.
 
 Those rules read the code the way the compiler does, not as text. Two readers in `Layout/Reading/` turn a file into a
 list of what it depends on, and the rules only ask that list. `CodeFile` parses a C# file with Roslyn's syntax tree.
 It finds every using, whether plain, global, an alias or static, plus the namespace, the top-level types, and every
-`LouisAgent…` name written out in code with no using. A string, a comment or a disabled `#if` block isn't part of
-the tree, so a name one only mentions never counts. `ProjectFile` reads a project file as XML: each project and
+`LouisAgent…` name written out in code with no using. A string or a comment isn't part of the tree, so a name one
+only mentions never counts. A branch under `#if` is read in every build that could compile it: `CompiledBranches`
+parses the file once for each combination of the symbols its `#if` and `#elif` lines name, and a file naming more
+than six fails and says so. A file keeps every namespace a build could give it, and the layout rule checks each. A nested block namespace is read in full, as the compiler names it. `ProjectFile` reads a project file as XML: each project and
 package reference and each `Using` item, whatever its quotes or the order of its attributes. It adds what the nearest
 `Directory.Build.props` and `Directory.Build.targets` above the project bring in. Both hand back `Dependency`
 records, which answer the rules' questions: whether a dependency `Reaches` a namespace, which core folder it is
@@ -303,8 +306,8 @@ The folders of `src/tests/engine/LouisAgent.Core.Tests`, to look things up.
 | `Projects/` | Core's packages (`CorePackagesTests`), and `ChoicesProjectTests`: the choices' parser references nothing |
 | `Sizes/` | How big a file or a folder may be: `FileSizeTests`, `CodeLineCountTests`, `FolderSizeTests` |
 | `Layout/` | Where code lives and what it may use: `ArchitectureTests`, `SolutionLayoutTests`, `EngineAsksItsTypesTests`, and the readers' own tests, `CodeFileTests` and `ProjectFileTests` |
-| `Layout/Reading/` | The readers the dependency rules ask: `CodeFile` (Roslyn), `ProjectFile` (XML), `Dependency` and `DependencyKind` |
-| `Boundaries/` | What one project may reference: `SiteBoundaryTests`, `PackWebBoundaryTests`, `DiagramsProjectTests` |
+| `Layout/Reading/` | The readers the dependency rules ask: `CodeFile` (Roslyn) with `CompiledBranches`, `ProjectFile` (XML), `Dependency` and `DependencyKind` |
+| `Boundaries/` | What one project may reference: `ProjectReferenceTests`, `SiteBoundaryTests`, `PackWebBoundaryTests`, `DiagramsProjectTests` |
 | `Testing/`, `TestHttp/` | The tests of the shared `Outside` and `TestPaths`, and a header-echo handler |
 | `Prompting/` | Among the prompts' tests, `PromptFolderTests` and `SkillsLayoutTests` (part 5) |
 | The root | `TestPrompts`, the `[SetUpFixture]` that registers the tests' own prompts (`agents/` with a subagent and a lookup agent inside: a product, a subagent, a lookup agent and its base) before the first is read |
