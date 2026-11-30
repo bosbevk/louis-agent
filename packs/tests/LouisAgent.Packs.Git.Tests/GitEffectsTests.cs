@@ -4,38 +4,51 @@ using LouisAgent.Composition.Tools;
 namespace LouisAgent.Packs.Git.Tests;
 
 /// <summary>
-/// The git pack's tools say what they do to the world: what reaches a remote is open-world, what throws work away or
-/// rewrites history is destructive, and what only reads changes nothing, so an approval policy asks before a push or a
-/// hard reset and never before a status.
+/// The git pack's tools say what they do to the world. A git command that writes fires the repository's hooks, code
+/// the workspace holds, so every write is destructive and open-world; the reads take no optional lock and fire none,
+/// so they stay read-only and closed-world. An approval policy then asks before a commit or a push and never before a
+/// status.
 /// </summary>
 public class GitEffectsTests
 {
-    /// <summary>The effect a git tool declares, read from its method.</summary>
-    private static ToolEffectAttribute EffectOf(Type tools, string name) =>
-        tools.GetMethod(name)!.GetCustomAttribute<ToolEffectAttribute>()!;
+    /// <summary>The git pack's five tool classes.</summary>
+    private static readonly Type[] ToolClasses =
+    [
+        typeof(GitBranchTools), typeof(GitChangeTools), typeof(GitConfigTools), typeof(GitHistoryTools),
+        typeof(GitRemoteTools),
+    ];
 
-    /// <summary>The tools that reach a remote, and so leave the machine.</summary>
-    [TestCase(nameof(GitRemoteTools.Push))]
-    [TestCase(nameof(GitRemoteTools.Pull))]
-    [TestCase(nameof(GitRemoteTools.Fetch))]
-    public void WhatReachesARemote_IsOpenWorld(string name) =>
-        Assert.That(EffectOf(typeof(GitRemoteTools), name).OpenWorld, Is.True);
-
-    /// <summary>A push may force, so it can overwrite the remote's history.</summary>
+    /// <summary>Every git tool is a read or a write, and each kind says so in full.</summary>
     [Test]
-    public void APush_IsDestructive() =>
-        Assert.That(EffectOf(typeof(GitRemoteTools), nameof(GitRemoteTools.Push)).Destructive, Is.True);
+    public void EveryGitTool_IsAClosedWorldRead_OrADestructiveOpenWorldWrite()
+    {
+        var neither = ToolClasses
+            .SelectMany(type => type.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly))
+            .Where(method => method.GetCustomAttribute<ToolEffectAttribute>() is not { } effect || !IsReadOrWrite(effect))
+            .Select(method => method.Name);
 
-    /// <summary>The tools that throw work away or rewrite history.</summary>
+        Assert.That(neither, Is.Empty);
+    }
+
+    /// <summary>The tools that write, and so fire the repository's hooks.</summary>
+    [TestCase(typeof(GitChangeTools), nameof(GitChangeTools.Commit))]
+    [TestCase(typeof(GitChangeTools), nameof(GitChangeTools.Stage))]
+    [TestCase(typeof(GitBranchTools), nameof(GitBranchTools.SwitchBranch))]
     [TestCase(typeof(GitChangeTools), nameof(GitChangeTools.ResetHard))]
-    [TestCase(typeof(GitChangeTools), nameof(GitChangeTools.DiscardUnstaged))]
-    [TestCase(typeof(GitChangeTools), nameof(GitChangeTools.AmendCommit))]
-    [TestCase(typeof(GitBranchTools), nameof(GitBranchTools.DeleteBranch))]
-    [TestCase(typeof(GitBranchTools), nameof(GitBranchTools.Rebase))]
-    public void WhatThrowsWorkAwayOrRewritesHistory_IsDestructive(Type tools, string name) =>
-        Assert.That(EffectOf(tools, name).Destructive, Is.True);
+    [TestCase(typeof(GitRemoteTools), nameof(GitRemoteTools.Push))]
+    [TestCase(typeof(GitRemoteTools), nameof(GitRemoteTools.Pull))]
+    public void AWrite_IsDestructive_AndOpenWorld(Type tools, string name)
+    {
+        var effect = EffectOf(tools, name);
 
-    /// <summary>The tools that only read the repository on this machine.</summary>
+        Assert.Multiple(() =>
+        {
+            Assert.That(effect.Destructive, Is.True);
+            Assert.That(effect.OpenWorld, Is.True);
+        });
+    }
+
+    /// <summary>The tools that only read the repository, with no optional lock and so no hook.</summary>
     [TestCase(typeof(GitChangeTools), nameof(GitChangeTools.GetStatus))]
     [TestCase(typeof(GitHistoryTools), nameof(GitHistoryTools.GetLog))]
     [TestCase(typeof(GitChangeTools), nameof(GitChangeTools.DiffStaged))]
@@ -49,4 +62,18 @@ public class GitEffectsTests
             Assert.That(effect.OpenWorld, Is.False);
         });
     }
+
+    /// <summary>
+    /// The effect a git tool declares, read from its method; a missing one fails with the tool's name.
+    /// </summary>
+    private static ToolEffectAttribute EffectOf(Type tools, string name)
+    {
+        var effect = tools.GetMethod(name)!.GetCustomAttribute<ToolEffectAttribute>();
+        Assert.That(effect, Is.Not.Null, $"{name} declares no effect");
+        return effect!;
+    }
+
+    /// <summary>A read changes nothing and stays on the machine; a write may destroy and reach out.</summary>
+    private static bool IsReadOrWrite(ToolEffectAttribute effect) =>
+        effect is { ReadOnly: true, OpenWorld: false } or { ReadOnly: false, Destructive: true, OpenWorld: true };
 }

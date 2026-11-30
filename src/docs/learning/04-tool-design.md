@@ -100,10 +100,18 @@ to satisfy a test." So each one was read in its code, and each pack's design doc
 His rule for processes decided the hardest group: a tool that starts a process counts as destructive and open-world,
 whatever command it means to run, since a process can do more than its description says. That made every shell tool
 and every .NET build destructive. It also caught four info probes, `DotNetSdkInfo`, `BashInfo`, `PowerShellInfo` and
-`PythonInfo`, which run one fixed command that the model can't change. That is the cost of a rule that fails safe: a policy built
-on it will ask before an SDK version check. The other judgements were about idempotence. A whole-file write is
-idempotent, since writing the same content twice leaves the same file; an append is not, and neither is a commit.
-And a push is destructive, because it may force.
+`PythonInfo`, which run one fixed command that the model can't change. That is the cost of a rule that fails safe: a
+policy built on it will ask before an SDK version check. The other judgements were about idempotence. A whole-file
+write is idempotent, since writing the same content twice leaves the same file; an append is not.
+
+The review found the judgement I got wrong, and it is the lesson of the feature. I had declared most git tools
+closed-world, since git works on the repository on this machine. But git runs the repository's hooks, code the
+workspace holds and the model could have written: a commit runs `pre-commit`, a switch runs `post-checkout`, and
+anything that writes the index runs `post-index-change`. A test in a scratch repository showed even a plain
+`git status` firing that last one after a file changed, and `git --no-optional-locks status` firing none. So, on
+Louis's pick, every git write is now destructive and open-world, and the git runner takes no optional lock, so the
+reads fire no hook and stay plain reads; ADR 0028's process rule now names code the model or the workspace chooses,
+not only a process. A tool that looks local is only local if nothing it starts can run someone else's code.
 
 The check that mattered was from outside. The coding demo's MCP server, run over stdio with `initialize` and
 `tools/list` piped in, published 87 tools. Every one carried its four annotations, as declared, except the server's

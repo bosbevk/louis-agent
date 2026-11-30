@@ -44,14 +44,17 @@ state. `AppendToFile` adds and destroys nothing, but each call adds again, so it
 does nothing to a folder that is already there, and `RenameFileOrDirectory` and `CopyFile` refuse when the target
 exists, so they overwrite nothing: none of the three is destructive, and a repeat leaves the same state.
 
-The git pack works on the repository on this machine, except for three tools. `Push`, `Pull` and `Fetch` reach a
-remote, so they are open-world; a push may force with `--force-with-lease`, so it is destructive too. The reads, the
-status, the diffs, the log, a commit, blame, a file's history, the branches, tags, stashes and remotes listed, and a
-config value, are read-only and idempotent. What throws work away or rewrites history is destructive: `ResetHard`,
-`DiscardUnstaged`, `AmendCommit`, `Rebase`, `DeleteBranch` (which may force with `-D`), `DeleteTag`, `ApplyStash`
-(which may pop the stash it applies) and `SetConfig`, which overwrites `user.name` or `user.email`. What only adds,
-a commit, a branch, a tag, a merge, a cherry-pick, a stash, staging, a new remote, is not destructive; a commit, a
-merge, a cherry-pick and a stash are not idempotent, since a second call adds again.
+The git pack's tools all start git, and git runs the repository's hooks: a commit runs `pre-commit` and
+`commit-msg`, a checkout or a switch `post-checkout`, a merge or a pull `post-merge`, anything that moves a branch or
+a tag `reference-transaction`, and anything that writes the index `post-index-change` (git's own `githooks` page). A
+hook is code the workspace holds, which the model could have written, so it can do anything, the network included. So
+every git tool that writes is declared destructive, open-world and not idempotent: the staging, the commits, the
+branches, tags and stashes, the merge, rebase and cherry-pick, the discards and the hard reset, the config and remote
+it sets, and `Push`, `Pull` and `Fetch`, which reach a remote besides. The reads, the status, the diffs, the log, a
+commit, blame, a file's history, the branches, tags, stashes and remotes listed, and a config value, fire no hook:
+`GitRunner` runs every git call with `GIT_OPTIONAL_LOCKS=0`, so a status never rewrites the index on its own, as a
+plain `git status` would after a file changed. So the reads are read-only, idempotent and closed-world, and
+`GetStatus_RunsNoHook_AfterAFileChanged` holds that on real git.
 
 The .NET and shell packs start processes, and a process can do more than its description says: a build or a test runs
 the project's own code, a restore reaches package feeds, and a script can do anything its interpreter can. So every

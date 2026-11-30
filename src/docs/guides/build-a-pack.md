@@ -129,9 +129,10 @@ page, a remote, a package feed or another agent's server? Each property's defaul
 destructive, not idempotent and open-world. A read is never destructive, whatever it says.
 
 Answer from what the code really does, side effects included, and when in doubt take the riskier answer. A tool that
-starts a process counts as destructive and open-world, whatever command it means to run, because a process can do
-more than its description says. So the shell's tools and the .NET builds are declared that way, while a converter
-that works out a sum, like `ConvertUnits`, is read-only and closed-world. Say why in the pack's design doc, one
+runs code the model or the workspace chooses counts as destructive and open-world, since that code can do more than
+the tool's description says: a command, a script, a build, a test, or a git command that fires the repository's
+hooks. So the shell's tools, the .NET builds and every git write are declared that way, while a converter that works
+out a sum, like `ConvertUnits`, is read-only and closed-world. Say why in the pack's design doc, one
 paragraph a pack, so the next reader can check each answer.
 
 The engine reads the attribute once, when it makes the tool's function, and puts a `ToolEffect` on the function. The

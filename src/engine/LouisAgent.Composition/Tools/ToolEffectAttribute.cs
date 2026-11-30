@@ -9,9 +9,10 @@ namespace LouisAgent.Composition.Tools;
 /// The four, as each tool is classified: <see cref="ReadOnly"/>, does it leave the state it observes unchanged;
 /// <see cref="Destructive"/>, can it delete, overwrite or otherwise cause a harmful change; <see cref="Idempotent"/>,
 /// does calling it twice with the same arguments leave the same state as calling it once; <see cref="OpenWorld"/>, can
-/// it affect or reach anything outside its local environment. A tool that runs a process counts as destructive and
-/// open-world, whatever the command it means to run, since a process can do more than its description says. Parallel
-/// safety is another question and implies nothing here.
+/// it affect or reach anything outside its local environment. A tool that runs code the model or the workspace chooses,
+/// a command, a script, a build, a test, or a git command that fires the repository's hooks, counts as destructive and
+/// open-world, since that code can do more than the tool's description says. Parallel safety is another question and
+/// implies nothing here.
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0028-packs-stay-convertible-to-mcp.md">ADR 0028: packs stay convertible to MCP</seealso>
 [AttributeUsage(AttributeTargets.Method)]

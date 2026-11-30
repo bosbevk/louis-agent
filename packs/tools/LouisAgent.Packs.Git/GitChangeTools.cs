@@ -34,7 +34,7 @@ public sealed class GitChangeTools(GitRunner git)
 
     [Description(
         "Add file changes to the index so they will be included in the next commit (git add). Pass a specific path to stage just that file, or the default '.' to stage every change in the workspace. This does not create a commit by itself — follow with Commit; use Unstage to reverse a staging mistake before committing.")]
-    [ToolEffect(Destructive = false, Idempotent = true, OpenWorld = false)]
+    [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
     public string Stage(
         [Description("File path(s) to stage (use '.' for all changes)")]
         string pathSpec = ".")
@@ -44,7 +44,7 @@ public sealed class GitChangeTools(GitRunner git)
 
     [Description(
         "Remove files from the index without discarding their changes (git reset). Pass a specific path to unstage just that file, or the default '.' to unstage everything currently staged. The file's actual content is untouched — the changes just move back to unstaged; use DiscardUnstaged instead if you want to throw the changes away entirely, not just unstage them.")]
-    [ToolEffect(Destructive = false, Idempotent = true, OpenWorld = false)]
+    [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
     public string Unstage(
         [Description("File path(s) to unstage (use '.' for all staged changes)")]
         string pathSpec = ".")
@@ -54,7 +54,7 @@ public sealed class GitChangeTools(GitRunner git)
 
     [Description(
         "Create a commit from whatever is currently staged, using the given message. It does not stage anything itself — run Stage first, or the commit will fail or be empty if nothing is staged. Use AmendCommit instead if you want to fold new changes into the previous commit rather than creating a new one.")]
-    [ToolEffect(Destructive = false, Idempotent = false, OpenWorld = false)]
+    [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
     public string Commit(
         [Description("Commit message")] string message)
     {
@@ -63,7 +63,7 @@ public sealed class GitChangeTools(GitRunner git)
 
     [Description(
         "Rewrite the most recent commit to include whatever is currently staged (git commit --amend). By default (noEdit: true) the original commit message is kept unchanged; set noEdit: false to open the message for editing instead. This rewrites commit history — only use it on a commit that has not been pushed yet, or on a branch where force-pushing a rewritten history is expected.")]
-    [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = false)]
+    [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
     public string AmendCommit(
         [Description("If true, keep the previous commit message; if false, allow editing")]
         bool noEdit = true)
@@ -95,7 +95,7 @@ public sealed class GitChangeTools(GitRunner git)
 
     [Description(
         "Permanently discard unstaged changes in the working directory, reverting the given files back to their last-committed state (git checkout --). This cannot be undone — the discarded edits are not recoverable afterward. Pass a specific path to discard just that file, or the default '.' to discard every unstaged change in the workspace; it does not touch staged changes, so run Unstage first if those need discarding too.")]
-    [ToolEffect(Destructive = true, Idempotent = true, OpenWorld = false)]
+    [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
     public string DiscardUnstaged(
         [Description("File path(s) to discard (use '.' for all changes)")]
         string pathSpec = ".")
@@ -105,7 +105,7 @@ public sealed class GitChangeTools(GitRunner git)
 
     [Description(
         "Reset the working directory and index to match a given commit or branch, discarding both staged and unstaged changes (git reset --hard). This is destructive and cannot be undone through this tool — uncommitted work matching the reset range is lost. Defaults to resetting to HEAD, discarding all local modifications while staying on the same commit; pass a different target to also move the branch pointer itself.")]
-    [ToolEffect(Destructive = true, Idempotent = true, OpenWorld = false)]
+    [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
     public string ResetHard(
         [Description("Commit/branch to reset to (default HEAD)")]
         string target = "HEAD")
@@ -115,7 +115,7 @@ public sealed class GitChangeTools(GitRunner git)
 
     [Description(
         "Save all staged and unstaged changes to the stash and restore a clean working directory (git stash, or git stash push with a message when one is given). Use this to temporarily set aside in-progress work, for example before switching branches. Use ApplyStash to bring the changes back later; use Commit instead if you actually want to save the changes into history rather than set them aside.")]
-    [ToolEffect(Destructive = false, Idempotent = false, OpenWorld = false)]
+    [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
     public string Stash(
         [Description("Optional description for the stash")]
         string message = "")
@@ -135,7 +135,7 @@ public sealed class GitChangeTools(GitRunner git)
 
     [Description(
         "Restore a previously stashed change into the working directory (git stash apply, or git stash pop when pop is true). With pop: false (default) the stash entry is kept in the stash list after applying, so it can be applied again later; with pop: true the entry is removed once applied. Defaults to the most recent stash (stash@{0}) — use ListStashes first to find the reference for an older one.")]
-    [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = false)]
+    [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
     public string ApplyStash(
         [Description("Stash reference (e.g., stash@{0}); if empty, applies most recent")]
         string stashRef = "stash@{0}",

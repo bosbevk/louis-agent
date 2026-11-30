@@ -28,7 +28,7 @@ public sealed class GitConfigTools(GitRunner git)
 
     [Description(
         "Set user.name or user.email in the repository's local config (git config), so commits from this workspace carry that identity. Only those two keys: others (core.fsmonitor, core.sshCommand, core.hooksPath, alias.*) can make git run commands, so they are refused. Use GetConfig first to check the current value before overwriting it.")]
-    [ToolEffect(Destructive = true, Idempotent = true, OpenWorld = false)]
+    [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
     public string SetConfig(
         [Description("Config key: user.name or user.email")]
         string key,

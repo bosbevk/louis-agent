@@ -27,7 +27,7 @@ public sealed class GitBranchTools(GitRunner git)
     }
 
     [Description("Create a new branch starting from the current HEAD and switch to it in one step (git checkout -b). There is no option to create without switching. Fails if a branch with the given name already exists; use SwitchBranch instead if the branch already exists and you just want to move onto it.")]
-    [ToolEffect(Destructive = false, Idempotent = true, OpenWorld = false)]
+    [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
     public string CreateBranch(
         [Description("Name for the new branch")] string branchName)
     {
@@ -36,7 +36,7 @@ public sealed class GitBranchTools(GitRunner git)
     }
 
     [Description("Switch to an existing branch (git switch), changing the working tree to match that branch's state. Uncommitted changes that conflict with the switch will block it rather than being silently discarded. Use CreateBranch instead if the branch does not exist yet.")]
-    [ToolEffect(Destructive = false, Idempotent = true, OpenWorld = false)]
+    [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
     public string SwitchBranch(
         [Description("Name of the branch to switch to")] string branchName)
     {
@@ -46,7 +46,7 @@ public sealed class GitBranchTools(GitRunner git)
     }
 
     [Description("Delete a local branch (git branch -d, or -D when force is true). The safe default (force: false) refuses to delete a branch with unmerged commits; set force: true only when you specifically intend to discard that branch's unmerged work, since it cannot be recovered afterward through this tool. This only deletes the local branch reference — it does not touch any remote branch of the same name.")]
-    [ToolEffect(Destructive = true, Idempotent = true, OpenWorld = false)]
+    [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
     public string DeleteBranch(
         [Description("Name of the branch to delete")] string branchName,
         [Description("If true, force delete even if not merged")] bool force = false)
@@ -55,7 +55,7 @@ public sealed class GitBranchTools(GitRunner git)
     }
 
     [Description("Merge the given branch or commit into the current branch (git merge), creating a merge commit if the histories have diverged, or fast-forwarding if possible. Conflicting changes will leave the merge unresolved and require manual conflict resolution — this tool does not resolve conflicts itself. Use Rebase instead if you want to replay the current branch's commits on top of another branch rather than merging them together.")]
-    [ToolEffect(Destructive = false, Idempotent = false, OpenWorld = false)]
+    [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
     public string Merge(
         [Description("Branch name or commit to merge")] string source,
         [Description("Commit message for the merge; if empty, uses default")] string message = "")
@@ -67,7 +67,7 @@ public sealed class GitBranchTools(GitRunner git)
     }
 
     [Description("Replay the current branch's commits on top of another branch or commit (git rebase), rewriting the current branch's history in the process. Set abort: true to cancel an in-progress rebase and return to the pre-rebase state instead of performing a new one — conflicts during a rebase will leave it in progress until resolved or aborted. Only rebase a branch that has not been pushed yet, or that nobody else is building on, since rebasing rewrites commits that may already be shared.")]
-    [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = false)]
+    [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
     public string Rebase(
         [Description("Branch or commit to rebase onto")] string onto,
         [Description("If true, abort an in-progress rebase")] bool abort = false)
@@ -77,7 +77,7 @@ public sealed class GitBranchTools(GitRunner git)
     }
 
     [Description("Apply the changes from a specific commit onto the current branch as a new commit (git cherry-pick). This can conflict if the target branch doesn't have the context the commit was originally made against — conflicts are left unresolved for manual handling, same as Merge and Rebase. Use this to bring in one specific commit from another branch without merging or rebasing the whole branch.")]
-    [ToolEffect(Destructive = false, Idempotent = false, OpenWorld = false)]
+    [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
     public string CherryPick(
         [Description("Commit hash or reference to cherry-pick")] string commitRef)
     {
@@ -85,7 +85,7 @@ public sealed class GitBranchTools(GitRunner git)
     }
 
     [Description("Create a tag pointing at the current commit (git tag). Without a message this creates a lightweight tag with just a name; with a message it creates an annotated tag with name, message, and tagger metadata (git tag -a). This only creates the tag locally — it is not pushed to the remote by this tool.")]
-    [ToolEffect(Destructive = false, Idempotent = true, OpenWorld = false)]
+    [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
     public string CreateTag(
         [Description("Tag name")] string tagName,
         [Description("Optional message for an annotated tag")] string message = "")
@@ -104,7 +104,7 @@ public sealed class GitBranchTools(GitRunner git)
     }
 
     [Description("Delete a local tag by name (git tag -d). This only removes the tag locally — if it was already pushed to a remote, the remote copy is untouched and must be deleted separately.")]
-    [ToolEffect(Destructive = true, Idempotent = true, OpenWorld = false)]
+    [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
     public string DeleteTag(
         [Description("Tag name to delete")] string tagName)
     {

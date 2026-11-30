@@ -13,7 +13,7 @@ namespace LouisAgent.Packs.Git;
 public sealed class GitRemoteTools(GitRunner git)
 {
     [Description("Push local commits on the current branch to a remote (git push). Defaults to the origin remote and the current branch if none are specified. The force option pushes with --force-with-lease rather than a bare --force, which refuses if the remote has commits you haven't seen, but it can still overwrite a teammate's pushed work on that branch — only use it when that's clearly intended, such as after an amend or rebase on a branch nobody else is building on.")]
-    [ToolEffect(Destructive = true, Idempotent = true, OpenWorld = true)]
+    [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
     public string Push(
         [Description("Remote name (default 'origin')")] string remote = "origin",
         [Description("Branch name; if empty, pushes current branch")] string branch = "",
@@ -28,7 +28,7 @@ public sealed class GitRemoteTools(GitRunner git)
     }
 
     [Description("Fetch and merge the latest commits from a remote branch into the current branch (git pull). Defaults to origin and the current branch's upstream if none are specified. This can create a merge commit or conflict if local and remote history have diverged — use Fetch instead if you want to see what's new on the remote without merging it in yet.")]
-    [ToolEffect(Destructive = false, Idempotent = false, OpenWorld = true)]
+    [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
     public string Pull(
         [Description("Remote name (default 'origin')")] string remote = "origin",
         [Description("Branch name; if empty, pulls current branch")] string branch = "")
@@ -40,7 +40,7 @@ public sealed class GitRemoteTools(GitRunner git)
     }
 
     [Description("Download the latest commits and refs from a remote without merging them into the current branch (git fetch). This updates the repository's view of the remote without touching the working directory. Use Pull instead if you also want those changes merged into your current branch.")]
-    [ToolEffect(Destructive = false, Idempotent = true, OpenWorld = true)]
+    [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
     public string Fetch(
         [Description("Remote name (default 'origin')")] string remote = "origin")
     {
@@ -63,7 +63,7 @@ public sealed class GitRemoteTools(GitRunner git)
     }
 
     [Description("Add a new remote with the given name and URL (git remote add). Fails if a remote with that name already exists. Use GetRemoteUrl or ListRemotes first to check what's already configured.")]
-    [ToolEffect(Destructive = false, Idempotent = true, OpenWorld = false)]
+    [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
     public string AddRemote(
         [Description("Name for the remote (e.g., 'origin')")] string name,
         [Description("URL for the remote")] string url)
