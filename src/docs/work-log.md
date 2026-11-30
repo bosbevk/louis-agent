@@ -333,7 +333,7 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 
 | Id | When | What |
 |---|---|---|
-| FX306 | 2026-11-30 | The picture tests read every doc at the repo's top, so the roadmap's picture counts as shown |
+| FX306 | 2026-11-30 | The roadmap's picture counts as shown: the picture tests read every doc at the repo's top |
 | FX304 | 2026-11-30 | A click watch that goes while it is still starting waits for its ticket and hands it back |
 | FX303 | 2026-11-30 | A click on a card is still heard after the lit window is left behind: the click watch keeps every widget's watch |
 | FX302 | 2026-11-30 | A click on a card is answered where the visitor is: the pick goes through the guide's line, and its chip is the guide's |
