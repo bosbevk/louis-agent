@@ -154,10 +154,9 @@ public class AgentEngine
         bool concurrentToolCalls = false, TimeProvider? clock = null, Sessions.Replay.Store.ReplayStore? replay = null,
         IStaleThinking? staleThinking = null, IToolSearch? toolSearch = null, IReadOnlySet<string>? kept = null)
     {
-        var search = toolSearch ?? NoToolSearch.Instance;
-        var deferral = new ToolDeferral(options.ToolSearch, kept ?? new HashSet<string>());
+        var search = new ToolSearchSetup(toolSearch, options.ToolSearch, kept);
         // Below the replay, so what the provider marks never reaches the history or the recordings' keys.
-        chatClient = search.Around(chatClient, () => deferral.Deferred);
+        chatClient = search.Around(chatClient);
         SupportsTools = supportsTools;
         _staleThinking = staleThinking ?? StripStaleThinking.Instance;
         WorkspaceRoot = Path.GetFullPath(options.WorkspaceRoot);
@@ -184,8 +183,7 @@ public class AgentEngine
 
         OwnTools.Register(_registry, _skills.Tools(), options, toolsets, selfExtension, clock);
         // Once the tools are in: which of them wait to be found, and the search that finds them.
-        deferral.Decide(_registry.Live.Select(tool => tool.Name), search.Available);
-        if (deferral.On) _registry.AddPublicMethods(new ToolSearchTools(() => TurnTools.Current?.Tools ?? []));
+        search.Decide(_registry);
     }
 
     /// <summary>
