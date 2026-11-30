@@ -1,6 +1,7 @@
 @* A site's hero (F118, ADR 0106): the words on the left, in the slots a site fills, and what the site puts beside them
-   on the right. It marks its place in the section index. The topic, chrome, summary and muted classes are the site's own
-   words' look, as a band's topic is; the layout is this component's and sits beside it. *@
+   on the right, on a ground of the site's when it names one. It marks its place in the section index. The
+   topic, chrome, summary and muted classes are the site's own words' look, as a band's topic is; the layout is this
+   component's and sits beside it. *@
 <section id="@Id" class="@Classes">
     <AreaMark Id="@Id" Label="@Label" />
     <div class="hero-text">
@@ -47,6 +48,13 @@
             <div class="hero-announcement">@Announcement</div>
         }
     </div>
+    @* The ground a site stands its hero on: behind the whole hero on a wide screen, a strip between the words and
+       the aside on a phone. Its picture is the site's class, so it is a drawing only, passed over by a screen
+       reader. *@
+    @if (Ground is not null)
+    {
+        <div class="hero-ground @Ground" aria-hidden="true"></div>
+    }
     @if (Aside is not null)
     {
         <div class="hero-aside">@Aside</div>

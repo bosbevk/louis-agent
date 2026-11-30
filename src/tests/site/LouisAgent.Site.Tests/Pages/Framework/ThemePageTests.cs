@@ -25,4 +25,22 @@ public class ThemePageTests
             Assert.That(cut.FindComponents<ThemeGuide>(), Has.Count.EqualTo(1));
         });
     }
+
+    /// <summary>
+    /// The agent's mark in its four states is shown here, beside the looks, now that the landing's hero no longer
+    /// draws it.
+    /// </summary>
+    [Test]
+    public void ThePage_ShowsTheMarksFourStates()
+    {
+        using var ctx = SitePageContext.Create();
+
+        var cut = ctx.Render<ThemePage>();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(cut.FindAll(".mark-states .orb"), Has.Count.EqualTo(1));
+            Assert.That(cut.FindAll(".mark-states .mark-steps button"), Has.Count.EqualTo(4));
+        });
+    }
 }

@@ -20,7 +20,7 @@ namespace LouisAgent.Mcp;
 /// MCP_API_KEY is apart from AGENT_API_KEY, the API's, so access to one can be rotated or revoked without the other;
 /// it falls back to AGENT_API_KEY when unset or blank (a bare <c>MCP_API_KEY=</c> in an env file is no key), so one
 /// shared key still works. With neither, the server refuses to start before it listens, unless AGENT_AUTH=off says it
-/// is open on purpose (FX18, <c>HostAuth</c>, core's one rule for this and for the API).
+/// is open on purpose (<c>HostAuth</c>, core's one rule for this and for the API).
 /// </remarks>
 internal static class McpKeyGate
 {

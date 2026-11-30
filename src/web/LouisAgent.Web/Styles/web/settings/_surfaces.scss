@@ -58,6 +58,8 @@
    rest, drawn as a circle, the number in the sans face: a theme may make it a label instead.
    A plain tag has an ink (F185.1), the words on its chip. Today it is the words of what holds the tag, and a pane
    sets it again from a name of its own, as it does its other words.
+   A shop window's sign has a fill, the plate it is painted on, and an ink, its words. Today it is a plain
+   tag's drawing over the third grey, in the words of what holds the window.
    The art is a drawing a theme may lay on a piece (F151.4), one name for each part and state, named for the
    drawing: a pane, the main button and the second, a field, a switch, the focus ring, a slider, a well, a tag, the
    live label, a switch's group, the header, the cut stone on a picked piece, and the mark three ways: as it
@@ -184,6 +186,8 @@
     --web-step-radius: 50%;
     --web-step-face: var(--bs-font-sans-serif);
     --web-working-light: var(--bs-emphasis-color);
+    --web-sign-fill: var(--web-art-tag) center / 100% 100% no-repeat, var(--bs-tertiary-bg);
+    --web-sign-ink: currentColor;
 
     --web-art-field-focus: none;
     --web-art-field-rest: none;

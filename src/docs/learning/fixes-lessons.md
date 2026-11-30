@@ -1298,6 +1298,53 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX288 · Name a thing the way the compiler does
+
+The code reader took a file's namespace from the first declaration's own name, which is right for the file-scoped
+form every file here uses and wrong for a block nested in another: `namespace LouisAgent { namespace Core.Agent }`
+read as `LouisAgent`. The reader now joins nested names, outermost first, so it says what the compiler says. A reader
+that a rule trusts has to agree with the compiler on every legal shape, not only on the house style, or the rule
+holds only while the style does. Skill 18 (testing and shipping).
+
+## FX287 · Read every build, not just the one you parse
+
+The architecture tests' code reader moved from regular expressions to Roslyn so that how a line is spelled couldn't
+get around a rule, and it left a door open: Roslyn parses with no preprocessor symbols unless it is given some. A
+using under `#if DEBUG` was disabled text, so a Config file could use Hosting in every Debug build and the layer rule
+would pass. The reader now parses a file once for each combination of the symbols its `#if` and `#elif` lines name,
+each on or off, and keeps what any of those parses finds. A file with no conditional lines, every file in the repo
+today, is still one parse. A file naming more than six symbols fails and says so, rather than passing on branches it
+never read. A check that reads the code must ask which code: every build that could compile, not the one its
+defaults happen to describe. Skill 18 (testing and shipping: a fitness function sees every way in).
+
+## FX286 · Let go of a resource on every way out
+
+The fix that let a cancellation through the API client left a leak behind it: the error's reply was disposed only
+after its message was read, so when the read threw, nothing let the reply go. A `using` around the read and the
+throw lets it go on every way out, a cancellation among them. The first test hadn't seen it, since its body threw
+the cancellation on its own. The test now waits on a real token, cancels it once the read has begun, and checks
+the body was let go. A test that fakes the failure in one line can hide what the code does around it. Skill 14
+(reliability: every resource let go of on every path).
+
+## FX285 · One way in is one way to keep working
+
+Each console host kept a hand-built `RunAsync` beside the builder's run, from before the builder existed. No program
+called them any more, but each was still a way in that had to keep working, be tested and be explained, and a reader
+couldn't tell which one was meant. With every program on the builder, they went: each host now offers only the
+builder's run, and a test in each host's project holds that its public calls are exactly those. Core's own types stay
+public for anyone who builds a host fully by hand. Code nothing calls still costs, every time someone reads it. Skill
+20 (extensibility: one way to extend a thing, held by a test).
+
+## FX284 · Catch what you can handle, and let cancellation through
+
+The web's API client read the body of an error to show the API's own words, and caught every exception so a proxy's
+page or an empty body fell back to the status text. Every exception included the cancellation, so a page that had
+stopped waiting while the body was read was told the API had failed. The catch now names what it can handle, a body
+that isn't JSON, a content type it can't read, a body that breaks off, and a cancellation always comes through. The
+test had to reach the right place: an ordinary call buffers the whole reply before it looks at the status, so the
+cancellation came from the send and the test passed on the broken code; a streamed message reads its error's body
+after the status, where the bug was. Skill 14 (reliability: a cancellation is the caller's, never an error of yours).
+
 ## FX282 · A rule the model must keep goes where it reads first
 
 The framework Orbi's `explain-code` skill already said to stay on a listing's lines, but in the middle of a step,

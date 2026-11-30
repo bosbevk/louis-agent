@@ -1,35 +1,37 @@
+using LouisAgent.Core.Tests.Layout.Reading;
+
 namespace LouisAgent.Core.Tests.Projects;
 
 /// <summary>
-/// Core ships no browser binary and no tracer (CL33): its project file names neither PuppeteerSharp nor an
-/// OpenTelemetry package; those are <c>LouisAgent.Core.Web</c>'s and <c>LouisAgent.Core.Telemetry</c>'s, which a
-/// host opts into.
+/// Core ships no browser binary and no tracer: its project file names neither PuppeteerSharp nor an OpenTelemetry
+/// package; those are <c>LouisAgent.Core.Web</c>'s and <c>LouisAgent.Core.Telemetry</c>'s, which a host opts into.
 /// </summary>
 public class CorePackagesTests
 {
-    private static string Project(string path) =>
-        File.ReadAllText(Path.Combine(TestPaths.RepoRoot, path));
-
     /// <summary>
-    /// How a package is named in a project file. Only that counts: a friend assembly such as
-    /// <c>LouisAgent.Core.Anthropic</c> may carry a package's word in its name.
+    /// The packages a project file names, its own items only. A package counts by its id, so a friend assembly such
+    /// as <c>LouisAgent.Core.Anthropic</c>, which carries a package's word in its name, is no package.
     /// </summary>
-    private static string PackageReference(string package) => $"<PackageReference Include=\"{package}";
+    private static IEnumerable<Dependency> PackagesOf(string path) =>
+        ProjectFile.Parse(File.ReadAllText(Path.Combine(TestPaths.RepoRoot, path)), path).Dependencies
+            .Where(dependency => dependency.Kind == DependencyKind.PackageReference);
 
+    /// <summary>Core names no package of a provider, a browser or a tracer, nor one under its id.</summary>
     [TestCase("PuppeteerSharp")]
     [TestCase("OpenTelemetry")]
     [TestCase("Anthropic")]
     [TestCase("OllamaSharp")]
     [TestCase("Microsoft.Extensions.AI.OpenAI")]
     public void Core_NamesNoPackageOf(string package) =>
-        Assert.That(Project("src/engine/LouisAgent.Core/LouisAgent.Core.csproj"),
-            Does.Not.Contain(PackageReference(package)));
+        Assert.That(PackagesOf("src/engine/LouisAgent.Core/LouisAgent.Core.csproj")
+            .Where(dependency => dependency.Reaches(package)), Is.Empty);
 
+    /// <summary>Each such package lives in the library on core that a host opts into.</summary>
     [TestCase("src/engine/LouisAgent.Core.Web/LouisAgent.Core.Web.csproj", "PuppeteerSharp")]
     [TestCase("src/engine/LouisAgent.Core.Telemetry/LouisAgent.Core.Telemetry.csproj", "OpenTelemetry")]
     [TestCase("src/engine/LouisAgent.Core.Anthropic/LouisAgent.Core.Anthropic.csproj", "Anthropic")]
     [TestCase("src/engine/LouisAgent.Core.Ollama/LouisAgent.Core.Ollama.csproj", "OllamaSharp")]
     [TestCase("src/engine/LouisAgent.Core.OpenAi/LouisAgent.Core.OpenAi.csproj", "Microsoft.Extensions.AI.OpenAI")]
     public void TheLibraryOnCore_IsWhereThePackageLives(string project, string package) =>
-        Assert.That(Project(project), Does.Contain(PackageReference(package)));
+        Assert.That(PackagesOf(project).Where(dependency => dependency.Reaches(package)), Is.Not.Empty);
 }

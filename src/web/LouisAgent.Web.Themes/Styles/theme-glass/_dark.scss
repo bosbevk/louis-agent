@@ -204,6 +204,9 @@
     --web-step-radius: 50%;
     --web-step-face: var(--bs-font-sans-serif);
     --web-working-light: var(--bs-emphasis-color);         // a band of light runs along the working line
+    // A shop window's sign: a plain tag's glass chip, in the words of what holds the window.
+    --web-sign-fill: var(--web-art-tag) center / 100% 100% no-repeat, var(--bs-tertiary-bg);
+    --web-sign-ink: currentColor;
 
     // Each part's drawing, and each of its states, served by this project (F151.4), at their version, raised whenever
     // a drawing or the silk changes so no browser keeps the old one (FX189).

@@ -99,6 +99,21 @@ public class AfterHoursSheetTests
         Assert.That(values["--web-purple"], Is.EqualTo("#9282ff"));
     });
 
+    /// <summary>
+    /// A shop window's sign is a deep violet plate with pale words, at night and at dusk, as the mockup's guesthouse
+    /// hangs it: the brand's deep Ultraviolet step under its palest one.
+    /// </summary>
+    [TestCase(SiteStyle.Dark)]
+    [TestCase(SiteStyle.Light)]
+    public void AShopWindowsSign_IsADeepVioletPlate_WithPaleWords(SiteStyle style) => Assert.Multiple(() =>
+    {
+        var values = ThemeSheet.Values(CompiledThemes.Css(), AfterHoursTheme.Theme, style);
+        Assert.That(values["--web-sign-fill"], Is.EqualTo("var(--web-violet-3)"));
+        Assert.That(values["--web-sign-ink"], Is.EqualTo("var(--web-violet-0)"));
+        Assert.That(values["--web-violet-3"], Is.EqualTo("#3a22c4"));
+        Assert.That(values["--web-violet-0"], Is.EqualTo("#e2dfff"));
+    });
+
     /// <summary>The bar, an inset and a chip sit on the page with a violet line.</summary>
     [Test]
     public void TheBar_TheInsetAndTheChip_HaveTheVioletLine() => Assert.Multiple(() =>

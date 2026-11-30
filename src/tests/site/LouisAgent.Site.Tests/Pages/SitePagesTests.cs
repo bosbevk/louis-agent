@@ -22,7 +22,7 @@ public class SitePagesTests
     [TestCase(typeof(WorkWithUsPage), "/work-with-us", "AI built into your website or business.")]
     public void APage_IsAtItsAddress_WithItsHeading(Type page, string address, string heading)
     {
-        using var ctx = new BunitContext();
+        using var ctx = SitePageContext.Create();
 
         var routes = page.GetCustomAttributes(typeof(RouteAttribute), false).Cast<RouteAttribute>()
             .Select(route => route.Template);
@@ -55,14 +55,15 @@ public class SitePagesTests
 
     /// <summary>
     /// Every page is made of named areas (F117, Louis: "all pages must have areas"): each section carries an id in
-    /// words, unique on its page, so the guide can send a visitor to it and the section index can name it.
+    /// words, unique on its page, so the guide can send a visitor to it and the section index can name it. A guide
+    /// placed on a page draws its panel as a dialog, which is not one of the page's areas, so it is left out.
     /// </summary>
     [TestCase(typeof(HomePage))]
     [TestCase(typeof(ContactPage))]
     [TestCase(typeof(WorkWithUsPage))]
     public void EverySection_IsANamedArea(Type page)
     {
-        using var ctx = new BunitContext();
+        using var ctx = SitePageContext.Create();
 
         var cut = ctx.Render(builder =>
         {
@@ -70,7 +71,8 @@ public class SitePagesTests
             builder.CloseComponent();
         });
 
-        var ids = cut.FindAll("section").Select(section => section.GetAttribute("id") ?? "").ToList();
+        var ids = cut.FindAll("section:not([role=dialog])").Select(section => section.GetAttribute("id") ?? "")
+            .ToList();
         Assert.Multiple(() =>
         {
             Assert.That(ids, Is.Not.Empty);
@@ -83,7 +85,7 @@ public class SitePagesTests
     [TestCase(typeof(HomePage), "60+ ADRs")]
     public void APage_DropsTheOldStructure(Type page, string old)
     {
-        using var ctx = new BunitContext();
+        using var ctx = SitePageContext.Create();
 
         var cut = ctx.Render(builder =>
         {
@@ -96,8 +98,6 @@ public class SitePagesTests
 
     /// <summary>What's new is on the page: what the site sells, where it runs, and how to reach us.</summary>
     [TestCase(typeof(HomePage), "South Africa")]
-    [TestCase(typeof(HomePage), "id=\"custom\"")]
-    [TestCase(typeof(HomePage), "Custom agents")]
     [TestCase(typeof(HomePage), "Leave your details with Orbi below")]
     [TestCase(typeof(HomePage), "sealed box that sees only what you hand it")]
     [TestCase(typeof(HomePage), "href=\"/privacy\"")]
@@ -118,7 +118,7 @@ public class SitePagesTests
     [TestCase(typeof(ContactPage), "</svg> 066 391 2470</a>")]
     public void APage_TellsTheNewStructure(Type page, string words)
     {
-        using var ctx = new BunitContext();
+        using var ctx = SitePageContext.Create();
 
         var cut = ctx.Render(builder =>
         {
@@ -136,7 +136,7 @@ public class SitePagesTests
     [Test]
     public void EveryWhatsAppButton_SaysTheNumber()
     {
-        using var ctx = new BunitContext();
+        using var ctx = SitePageContext.Create();
 
         var cut = ctx.Render<ContactPage>();
         var labels = cut.FindAll("a.btn-whatsapp").Select(button => button.TextContent.Trim()).ToList();
@@ -148,38 +148,24 @@ public class SitePagesTests
         });
     }
 
-    /// <summary>
-    /// The custom agents' section opens with a paragraph under its heading (FX119, Louis: "otherwise we must just put
-    /// a paragraph there"): its cards are too tall to sit under the heading at 1080p, so the first page says what
-    /// they hold instead of showing a heading alone.
-    /// </summary>
-    [Test]
-    public void TheCustomAgents_OpenWithAParagraph()
-    {
-        using var ctx = new BunitContext();
-
-        var cut = ctx.Render<HomePage>();
-
-        var summary = cut.Find("#custom h2 + p.summary");
-        Assert.That(summary.TextContent, Does.Contain("your own"));
-        Assert.That(summary.TextContent, Does.Not.Contain(";"));
-    }
+    /// <summary>The first half of the hero's words under its headline, as the design has them.</summary>
+    private const string SummaryAsked = "It answers the question someone asks at 11 at night,";
 
     /// <summary>The hero's words under its headline, as the design has them.</summary>
-    private const string Summary = "It answers the question someone asks at 11 at night, and has their details waiting " +
-                                "for you in the morning.";
+    private const string Summary = $"{SummaryAsked} and has their details waiting for you in the morning.";
 
     /// <summary>
     /// The hero sells (F128.1, Louis's pick 1A): the website with an agent, in the design's words (FX160, Louis:
     /// "replace the red with the green", and of the line above the headline, "take this out"), then "Ask for yours"
     /// and "See what it does", with nothing under them. Since the brand research of 2026-11-18 the owner's problem is
-    /// the headline, and the second button leads to the demos, "Watch one work", so they see it before they ask. No tour button: the guide's bar is at the foot of every page (F151.6, Louis: "these button must
-    /// go").
+    /// the headline, and the second button leads to the demos, "Watch one work", so they see it before they ask. No
+    /// tour button: the guide's bar is at the foot of every page. The words stand on the left and the guesthouse's
+    /// lit window beside them, over the street's gap.
     /// </summary>
     [Test]
     public void TheHero_SellsTheWebsiteWithAnAgent()
     {
-        using var ctx = new BunitContext();
+        using var ctx = SitePageContext.Create();
 
         var cut = ctx.Render<HomePage>();
 
@@ -187,11 +173,10 @@ public class SitePagesTests
         Assert.Multiple(() =>
         {
             Assert.That(cut.FindAll(".hero .topic"), Is.Empty, "no line above the headline");
-            Assert.That(cut.Find(".hero h1").TextContent, Is.EqualTo("Your doors close at five. Your website doesn't."));
+            Assert.That(cut.Find(".hero h1").TextContent,
+                Is.EqualTo("Your doors close at five. Your website doesn't."));
             Assert.That(cut.FindAll(".hero h1 .headline-line"), Has.Count.EqualTo(2), "one sentence to a line");
-            Assert.That(cut.Find(".hero").ClassList, Does.Contain("is-centred"));
-            Assert.That(cut.FindAll(".hero .hero-art .mark-states .orb"), Has.Count.EqualTo(1),
-                "the mark, above the words");
+            Assert.That(cut.Find(".hero").ClassList, Does.Contain("with-aside").And.Not.Contain("is-centred"));
             Assert.That(actions, Has.Count.EqualTo(2));
             Assert.That(actions[0].TextContent.Trim(), Is.EqualTo("Ask for yours"));
             Assert.That(actions[1].TextContent.Trim(), Is.EqualTo("Watch one work"));
@@ -199,7 +184,7 @@ public class SitePagesTests
             Assert.That(actions[1].GetAttribute("href"), Is.EqualTo("/demos"));
             Assert.That(cut.Find(".hero .summary").TextContent, Is.EqualTo(Summary));
             Assert.That(cut.FindAll(".hero p.muted"), Is.Empty, "no note under the words");
-            Assert.That(cut.FindAll(".hero .hero-aside"), Is.Empty, "nothing under the buttons");
+            Assert.That(cut.FindAll(".hero .hero-aside .shop-window"), Has.Count.EqualTo(1), "the lit window beside");
             Assert.That(cut.FindAll(".hero .guide-button"), Is.Empty);
         });
     }
@@ -212,7 +197,7 @@ public class SitePagesTests
     [Test]
     public void TheLanding_ListsItsSections_OnTheFramesIndex()
     {
-        using var ctx = new BunitContext();
+        using var ctx = SitePageContext.Create();
         var areas = new PageAreas();
 
         RenderFragment page = builder =>
@@ -224,7 +209,7 @@ public class SitePagesTests
             parameters.Add(c => c.Value, areas).AddChildContent(page));
         var targets = areas.Items.Select(entry => entry.Id).ToList();
 
-        Assert.That(targets, Has.Count.GreaterThanOrEqualTo(5), "the sections list themselves");
+        Assert.That(targets, Has.Count.GreaterThanOrEqualTo(4), "the sections list themselves");
         Assert.That(areas.Items, Does.Contain(new IndexEntry("top", "Top")));
         Assert.That(targets.Where(target => cut.FindAll($"[id='{target}']").Count != 1), Is.Empty);
     }
@@ -292,11 +277,11 @@ public class SitePagesTests
     [Test]
     public void TheLanding_RevealsItsBlocks()
     {
-        using var ctx = new BunitContext();
+        using var ctx = SitePageContext.Create();
 
         var cut = ctx.Render<HomePage>();
 
         Assert.That(cut.FindAll("h2.reveal"), Has.Count.GreaterThanOrEqualTo(3));
-        Assert.That(cut.FindAll(".panel.reveal"), Has.Count.GreaterThanOrEqualTo(6));
+        Assert.That(cut.FindAll(".panel.reveal"), Has.Count.GreaterThanOrEqualTo(3));
     }
 }

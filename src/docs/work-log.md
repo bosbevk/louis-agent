@@ -12,9 +12,9 @@
 
 | Kind | Done | Open in the TODO |
 |---|---|---|
-| Features (`F`) | 181 | 80 |
-| Fixes (`FX`) | 272 | 4 |
-| Cleanups (`CL`) | 50 | 27 |
+| Features (`F`) | 182 | 80 |
+| Fixes (`FX`) | 277 | 4 |
+| Cleanups (`CL`) | 52 | 27 |
 
 A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per item.
 
@@ -28,7 +28,7 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | F181 | A usage unit of the site's own, its name and rate, the margin in it | Later, after F7 |
 | F183 | A hard budget limit: each request reserves its estimated cost before it is sent | Later, after F7 |
 | F184 | Budgets across copies of a site: one running total every copy reads | Later, before a site scales out |
-| F185 | After hours, a new landing page and a look of its own: a small-town street at night with one lit window where the guide answers, and a theme to match; five children, F185.1 the theme and F185.2 the guide in place done | Now, F185.3 to F185.5 still to come |
+| F185 | After hours, a new landing page and a look of its own: a small-town street at night with one lit window where the guide answers, and a theme to match; five children, F185.1 the theme, F185.2 the guide in place and F185.3 the landing done | Now, F185.4 and F185.5 still to come |
 | F6 | Cost estimates before a run | Later, after F7 |
 | F11 | The usage tab and the ledger checked against the bill | Later, after F7 |
 | F140 | A host names its parts with one builder: `AddLouisAgent(catalog, agent => …)` and `UseLouisAgent()`, the middleware in its safe order; a child makes an agent one package added with one Add method; its own plan | Now, after F7 |
@@ -138,6 +138,7 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 
 | Id | When | What |
 |---|---|---|
+| F185.3 | 2026-11-30 | The landing, the After hours street: six sections for a small business owner, the street with the site's guide answering in the guesthouse's lit window, the morning after with the request waiting, the demos as their own websites' pictures, how it works in three steps, where it runs, and the next step in a second lit window; the brand, custom agents, who builds it, what it does and the tape off the page; `ShopWindow` in the framework, a `Ground` and a `Class` on `SiteHero`, a `Class` on `MarkImage`, a sign's two theme names; the landing's lists as `PartWords` and the guide's words in `GuideWords` |
 | F140.2 | 2026-11-30 | The web host's parts in their stages: `Api()`, `Accounts(…)`, `Evals()`, `Budgets()`, `Site<App>()`, `Pages(…)` and `Routes(…)` registered through the builder's `Services`, run by `UseLouisAgent` stage by stage; the four web programs one `AddLouisAgent` and one `UseLouisAgent`; the MCP server on its one host |
 | F185.2 | 2026-11-29 | The guide, in place: a fourth way for the framework's widget to stand, always open in a box a page gives it, sharing the site's guide's talk; one widget answers the door and the page moves at a time, the one in place while it is on screen, and the site's guide folds to a button until opened; a widget may name no identity, and the starter's landing shows its guide in place |
 | F140.1 | 2026-11-29 | The builder, and every console host on it: `AddLouisAgent` on .NET's host builder, bare parts and Add for the catalogue held by a rule test, a pack by instance or type with no new(), the stdout gate, and the CLI, ACP and MCP programs on it |
@@ -320,10 +321,15 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (272 done)
+## Fixes (277 done)
 
 | Id | When | What |
 |---|---|---|
+| FX288 | 2026-11-30 | The architecture tests' code reader names a nested block namespace in full |
+| FX287 | 2026-11-30 | The architecture tests' code reader reads every branch a build could compile, a using under `#if DEBUG` too |
+| FX286 | 2026-11-30 | The API client lets an error's reply go when its read is cancelled; the hosts' interface pictures show the builder's run |
+| FX285 | 2026-11-30 | Each console host has one way in, the builder's: the hand-built `RunAsync` of the CLI, ACP and MCP hosts removed |
+| FX284 | 2026-11-30 | A cancellation while the API client reads an error's body comes through as itself, never as an API error |
 | FX282 | 2026-11-30 | The framework Orbi explains a listing's lines and never what its calls do inside; measured live, 12 of 12 |
 | FX283 | 2026-11-30 | The framework Orbi's explain-code case shows the builder's listing, and its recordings are a live run's again |
 | FX281 | 2026-11-30 | The ACP server stops waiting for stdin on a stop and joins its requests on every way out; -32600 for a line that is no request |
@@ -597,10 +603,12 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | FX2 | 2026-10-10 | The usage probe says which model to pull on an Ollama 404 |
 | FX1 | 2026-10-10 | Keep the tools on the request after the 10-round limit |
 
-## Cleanups (50 done)
+## Cleanups (52 done)
 
 | Id | When | What |
 |---|---|---|
+| CL77 | 2026-11-30 | The architecture tests read the code: Roslyn's syntax tree for C#, XML for project files, one `Dependency` record the rules ask, a fixture for each bypass |
+| CL78 | 2026-11-30 | A comment and a doc say what is, never what made it: ADR 0050 amended, the summaries' and docs' rules, rule 11, put-a-finding and write-the-docs; an ADR keeps its history |
 | CL74 | 2026-11-29 | Every doc and the framework's site true again: the comparison read at its sources, every page held to the code by a test, every doc's names looked up against the repo; long words as raw strings |
 | CL73 | 2026-11-25 | Every licence of the framework's to MIT (ADR 0135 supersedes 0127): LICENSE, the packages' SPDX name, the README, the notices, the guide's voice; earlier versions keep theirs |
 | CL61 | 2026-11-25 | Agent/Turns split, inside FX4 (Louis's pick): the guards in Guards/, the oversized-result summary its own class (Extract Class), their holes named records, the turn ended through TurnEnding.Ends |

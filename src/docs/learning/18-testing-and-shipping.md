@@ -1953,6 +1953,51 @@ content files the work touched were converted whole.
 Concept: *18 Testing and shipping* in the [goal](../GOAL.md): a claim on a page is only as true as the test that ties
 it to the code, and a doc's names go stale fastest where nothing checks them.
 
+## The architecture tests read the code (CL77, 2026-11-30)
+
+Architecture tests are fitness functions, a term from Ford, Parsons and Kua's *Building Evolutionary Architectures*:
+checks that keep a design from drifting as the code grows. Ours held core's layers, kept packs apart and kept products
+out of the engine. They did it by reading files as text with regular expressions, and a review found the gap that
+leaves. A pattern holds only the spellings it knows. `^using\s+LouisAgent\.Core\.(\w+)` sees `using X;` at a line's
+start, and misses a `global using`, an alias, a `using static`, a project's `<Using Include>` and a type written out
+in full. The reference regex missed a reference in single quotes or with an attribute before `Include`, and it counted
+one inside an XML comment.
+
+So the rules stopped reading text. Two readers turn a file into a list of `Dependency` records, and the rules ask only
+that list. `CodeFile` parses C# with Roslyn's syntax tree: no compile and no references, just the tree the compiler
+would build. In that tree every using is one node whatever its form, and a string or a comment is no node at all.
+`ProjectFile` reads a project as XML, where an item is an element whatever its quotes and a comment is no element.
+That is a Gateway in Fowler's sense: the one place that knows the outside shape. The rules know nothing of Roslyn or
+XML, and a test can plant a bypass and run it through a rule's own logic.
+
+Two things came out of the switch that a text check had hidden. The Prompting rule had compared a file's dependency
+with the file's whole folder path, a slip that never showed while the regex only saw usings one level down. Read
+properly, 36 deeper usings came into view, and the rule now compares with the subfolder the file sits in, which is
+what it always said. And the project reader evaluates no MSBuild condition, so the shared build file's versioning
+package seems to reach every project. The rule about a project's own items reads just that project. In the repo
+today the deeper read found no real violation: no alias, static, global or written-out name breaks a rule. Every
+bypass now has a fixture, so the next one will be caught.
+
+What it teaches: a check is only as good as what it can see. Give a fitness function the structure, not the
+spelling, and test it against the ways around it, not only the way through.
+
+## A comment says what is, never what made it (CL78, 2026-11-30)
+
+A review of `main` counted the history in the code's comments: a fix's id in a summary, "Louis's pick C2 of #604's
+review" in a remarks, a quote and a date beside a line of code. None of it helps the next person read the code.
+It tells them how the code came to be, which the commit and the plan already say, and it goes stale the moment the
+code moves on. So the rule changed in the places that shape every later change. ADR 0050 says a summary, a remarks
+or a `//` line says what the code is and why, never how it came to be. The summaries' rules file shows the two side
+by side. Rule 11 and the finding skill name a pick in the commit and the explanation, and a lasting one in an ADR.
+The docs rule and the documentation skill say a doc documents what is now.
+
+The first wording went too far, and a second review caught it. "A doc says only what is now" read as if it held
+for an ADR too, and an ADR is the decision record: it keeps who accepted it, when, and what was weighed. The rule
+now names the docs it covers and says an ADR keeps its history, and the skill's test jobs include amending an ADR
+without losing it. The lesson for a rule: write its test jobs at the edge where it stops, not only where it
+holds. About 2,800 pieces of history are still in the code's comments. They go as each file is touched, by the rule
+that fixes a touched file whole, so no sweep risks a change no test can check.
+
 ---
 [Learning write-ups](README.md) · [Goal](../GOAL.md) · [Plans](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/plans/CL15-engine-identities-packs.md), [CL19](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/plans/CL19-config-by-place.md) · [Deploying to Azure](../guides/deploy-the-sites.md) ·
 [Write and run tests](../guides/write-tests.md) · [ADR 0027](../adr/0027-engine-identities-and-packs.md) · [ADR 0066](../../../demos/louis-agent/docs/adr/0066-the-site-is-static-razor.md) · [The site, now the app's](../../../demos/louis-agent/docs/projects/LouisAgent.CodeReview.md)

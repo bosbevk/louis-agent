@@ -1,4 +1,4 @@
-using System.Xml.Linq;
+using LouisAgent.Core.Tests.Layout.Reading;
 
 namespace LouisAgent.Core.Tests.Boundaries;
 
@@ -13,19 +13,9 @@ public class PackWebBoundaryTests
     private static IEnumerable<string> ProjectsIn(string folder) =>
         Directory.EnumerateFiles(Path.Combine(TestPaths.RepoRoot, folder), "*.csproj", SearchOption.AllDirectories);
 
-    /// <summary>What this project references, as paths from the top of the repository.</summary>
-    private static IEnumerable<string> ReferencesOf(string project)
-    {
-        var folder = Path.GetDirectoryName(project)!;
-        return XDocument.Load(project).Descendants("ProjectReference")
-            .Select(reference => reference.Attribute("Include")!.Value.Replace('\\', '/'))
-            .Select(path => Path.GetFullPath(Path.Combine(folder, path)))
-            .Select(path => Path.GetRelativePath(TestPaths.RepoRoot, path).Replace('\\', '/'));
-    }
-
     /// <summary>Each offending reference, as "project -> what it references".</summary>
     private static IEnumerable<string> Offending(string folder, Func<string, bool> isForbidden) =>
-        ProjectsIn(folder).SelectMany(project => ReferencesOf(project).Where(isForbidden)
+        ProjectsIn(folder).SelectMany(project => ProjectFile.For(project).ReferencedFiles.Where(isForbidden)
             .Select(reference => $"{Path.GetFileName(project)} -> {reference}"));
 
     /// <summary>A pack knows nothing of the web: not the framework's, nor its own views.</summary>
