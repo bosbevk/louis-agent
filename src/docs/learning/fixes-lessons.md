@@ -1298,6 +1298,19 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX293 · A colour you set at rest is not set under the pointer
+
+A purple button's white words went dark when the pointer came over it, at 2.11 to 1 against its fill where 4.5 is
+asked. Our press set its ink once, at rest, and trusted it to stay. But the button is drawn on Bootstrap's `.btn`,
+and Bootstrap has a hover rule of its own that sets the colour from a variable. A bare `.btn`, with no `btn-primary`
+beside it, never gives that variable a value. In CSS a `var()` with no value doesn't fall back to the rule before it:
+the declaration is thrown away at the last moment and the property takes what it inherits, here the page's text
+colour. So nothing in the sheet said "dark", and nothing in our Sass looked wrong. A link in the menu lost its ink
+the same way to the rail's own hover colour, which had the same weight and came later. The fix says the ink again
+in the press's hover rule, where it outweighs both. Every state a library styles is a state our rule must speak for
+too, and a contrast check that looks only at rest sees half of a button. Skill 18 (testing and shipping: a control
+is measured in each of its states, at rest and under the pointer).
+
 ## FX292 · A rule made for the visitor's move also meets the agent's
 
 The guide in the landing's window folds the site's own guide to a small button, so the guide is never twice on one
