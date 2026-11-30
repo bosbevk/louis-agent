@@ -64,6 +64,83 @@ public class CodeFileTests
         Assert.That(file.Dependencies, Is.Empty);
     }
 
+    /// <summary>
+    /// A name written out in full counts wherever code names a type: a field, a new, a typeof, an attribute, a generic
+    /// argument and a static call, each once, by the whole name as written.
+    /// </summary>
+    [Test]
+    public void ANameWrittenOutInCode_Counts_WithNoUsing()
+    {
+        var file = CodeFile.Parse(
+            """
+            namespace LouisAgent.Core.Agent;
+
+            [LouisAgent.Packs.Site.Marked]
+            public sealed class Sample
+            {
+                private LouisAgent.Packs.Web.Pages.Reader _reader = new LouisAgent.Packs.Web.Pages.Reader();
+                private readonly Type _type = typeof(LouisAgent.Packs.Git.GitTools);
+                private readonly List<LouisAgent.Packs.Leads.Lead> _leads = [];
+                public string Read() => LouisAgent.Packs.Docs.DocTools.Read();
+            }
+            """, "Agent/Sample.cs");
+
+        Assert.That(file.Dependencies.Where(d => d.Kind == DependencyKind.QualifiedName).Select(d => d.Target),
+            Is.EqualTo(new[]
+            {
+                "LouisAgent.Packs.Site.Marked", "LouisAgent.Packs.Web.Pages.Reader",
+                "LouisAgent.Packs.Web.Pages.Reader", "LouisAgent.Packs.Git.GitTools", "LouisAgent.Packs.Leads.Lead",
+                "LouisAgent.Packs.Docs.DocTools.Read",
+            }));
+    }
+
+    /// <summary>
+    /// A name a string, a doc comment's cref, a using or the namespace holds is no written-out name in code, and
+    /// neither is one that only starts like ours.
+    /// </summary>
+    [Test]
+    public void ANameInAStringOrACref_IsNoDependency()
+    {
+        var file = CodeFile.Parse(
+            """
+            using LouisAgent.Core.Config;
+
+            namespace LouisAgent.Core.Agent;
+
+            /// <summary>Reads <see cref="LouisAgent.Packs.Web.Pages.Reader"/>.</summary>
+            public sealed class Sample
+            {
+                public string[] Names = ["LouisAgent.Packs.Web", $"LouisAgent.Packs.{nameof(Sample)}"];
+                public System.Text.StringBuilder Text = new();
+                public Louis.Agent.Thing Other = null!;
+            }
+            """, "Agent/Sample.cs");
+
+        Assert.That(file.Dependencies.Where(d => d.Kind == DependencyKind.QualifiedName), Is.Empty);
+    }
+
+    /// <summary>
+    /// A file that names ProcessStartInfo and sets an Arguments property builds a command line as one string; a
+    /// comparison isn't a set, and an Arguments in a file with no process is someone else's.
+    /// </summary>
+    [TestCase("var start = new ProcessStartInfo { Arguments = line };", true)]
+    [TestCase("var start = new ProcessStartInfo(); start.Arguments = line;", true)]
+    [TestCase("var start = new ProcessStartInfo(); bool same = start.Arguments == line;", false)]
+    [TestCase("var call = new ToolCall { Arguments = line };", false)]
+    public void SettingAProcessArguments_IsFound(string statement, bool sets)
+    {
+        var file = CodeFile.Parse($$"""
+            namespace LouisAgent.Core.Agent;
+
+            public static class Runner
+            {
+                public static void Run(string line) { {{statement}} }
+            }
+            """, "Agent/Runner.cs");
+
+        Assert.That(file.SetsProcessArguments, Is.EqualTo(sets));
+    }
+
     /// <summary>A file-scoped and a block namespace are both read, and a file without one has none.</summary>
     [TestCase("namespace LouisAgent.Core.Agent;", "LouisAgent.Core.Agent")]
     [TestCase("namespace LouisAgent.Core.Agent { class A { } }", "LouisAgent.Core.Agent")]
