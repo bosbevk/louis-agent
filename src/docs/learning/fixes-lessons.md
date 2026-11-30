@@ -1298,6 +1298,19 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX292 · A rule made for the visitor's move also meets the agent's
+
+The guide in the landing's window folds the site's own guide to a small button, so the guide is never twice on one
+screen, and that fold was kept after the window scrolled away. The rule was made with one picture in mind: a visitor
+who scrolls on, done with the talk. But the guide scrolls the page too. Asked for a tour, it showed a card five
+screens down, and the visitor stood there with the card lit, no answer and no next choices, since the answer was in a
+window above the screen. Each rule was right alone, and nobody had played them together: the live check asked one
+question and looked at the first move only. Now the widget that answers asks, as it leaves, whether the guide's last
+answer showed a place, and if so the guide opens where the page went, once for that answer. When an agent can do what
+a person does to the page, every rule about "the visitor did this" needs a second look for "the agent did this", and
+a check of an agent that moves the page follows it through more than one move. Skill 9 (sessions and state: one talk
+drawn in two places, and which of them the visitor can see).
+
 ## FX291 · Write the contract down, not the next case
 
 Four reviews in a row found a namespace shape the code reader skipped: a nested block, a branch under `#if`, a

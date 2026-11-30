@@ -13,7 +13,7 @@
 | Kind | Done | Open in the TODO |
 |---|---|---|
 | Features (`F`) | 187 | 78 |
-| Fixes (`FX`) | 280 | 4 |
+| Fixes (`FX`) | 281 | 4 |
 | Cleanups (`CL`) | 52 | 27 |
 
 A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per item.
@@ -324,10 +324,11 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (280 done)
+## Fixes (281 done)
 
 | Id | When | What |
 |---|---|---|
+| FX292 | 2026-11-30 | The guide's answer follows the visitor when its own page move takes its window off screen: the folded guide opens where the page went, once per answer |
 | FX291 | 2026-11-30 | The code reader's namespace contract: every legal shape in one table, an enclosing namespace that holds a type among them |
 | FX290 | 2026-11-30 | The code reader reads every namespace a file declares, a sibling block as much as the first |
 | FX289 | 2026-11-30 | The code reader keeps every namespace a build could compile a file into, and the layout rule checks each |

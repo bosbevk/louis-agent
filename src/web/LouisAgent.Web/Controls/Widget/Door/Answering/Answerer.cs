@@ -3,9 +3,10 @@ using LouisAgent.Web.Chats;
 namespace LouisAgent.Web.Controls.Widget.Door.Answering;
 
 /// <summary>
-/// One widget's place among the widgets of a guide (F185.2). It hears the door's questions and the guide's page
-/// moves for its widget, and hands them on only while its widget is the one that answers. When the widget goes, its
-/// place leaves the line and stops listening, so nothing it heard reaches a widget that is gone.
+/// One widget's place among the widgets of a guide. It hears the door's questions and the guide's page moves for its
+/// widget, and hands them on only while its widget is the one that answers. When the widget goes, its place leaves
+/// the line and stops listening, so nothing it heard reaches a widget that is gone. When the guide's own page move is
+/// what takes its widget out of sight, it tells the line, so the guide follows the visitor with its answer.
 /// </summary>
 /// <remarks>
 /// The Mediator's colleague: <see cref="AnswerLine"/> decides, this object listens and asks it. A widget holds its
@@ -54,23 +55,57 @@ public sealed class Answerer : IDisposable
 
     /// <summary>
     /// Its widget left the screen and steps to the back of the line, so a place still in view answers before it; a
-    /// gone one has left.
+    /// gone one has left. An answer that carried it off is followed.
     /// </summary>
     public void LetGo()
     {
-        if (!_gone) _line.LetGo(this);
+        if (_gone) return;
+
+        var carriedOffBy = AnswerThatCarriesItOff;
+        _line.LetGo(this);
+        Follow(carriedOffBy);
     }
 
-    /// <summary>Its widget goes: it stops listening first, then leaves the line, so another widget answers.</summary>
+    /// <summary>
+    /// Its widget goes: it stops listening first, then leaves the line, so another widget answers. An answer that
+    /// took the visitor to another page, and its widget with it, is followed there.
+    /// </summary>
     public void Dispose()
     {
         if (_gone) return;
 
+        var carriedOffBy = AnswerThatCarriesItOff;
         _gone = true;
         _runner.ToolCalled -= OnToolCalled;
         if (_door is not null) _door.Asked -= OnAsked;
         _line.Changed -= _changed;
         _line.Leave(this);
+        Follow(carriedOffBy);
+    }
+
+    /// <summary>The answer the guide followed last, so one answer opens the guide once.</summary>
+    private Turn? _followed;
+
+    /// <summary>
+    /// The answer whose page move takes its widget out of sight, when that is what is happening: its widget is the
+    /// one that answers, and the guide's last answer showed a place and has not been followed yet. A widget the
+    /// visitor scrolls away from themselves has none.
+    /// </summary>
+    private Turn? AnswerThatCarriesItOff =>
+        Answers && _runner.Chat?.Turns is [.., { ShowedAPlace: true } answer] && !ReferenceEquals(answer, _followed)
+            ? answer
+            : null;
+
+    /// <summary>
+    /// Follows the answer that carried its widget off, once: the line opens a guide it had folded, so the answer is
+    /// in front of the visitor where the page went.
+    /// </summary>
+    private void Follow(Turn? carriedOffBy)
+    {
+        if (carriedOffBy is null) return;
+
+        _followed = carriedOffBy;
+        _line.Follow();
     }
 
     /// <summary>A button asked the guide: its widget takes it only while it answers.</summary>
