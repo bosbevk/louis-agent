@@ -1,13 +1,17 @@
 
 using LouisAgent.Composition.Guardrails.Workspace;
 using LouisAgent.Composition.Messages;
+using LouisAgent.Composition.Tools;
 using System.ComponentModel;
 using System.Text;
 using LouisAgent.Composition.Tools.Listing;
 using LouisAgent.Packs.Files.Messages;
 
 namespace LouisAgent.Packs.Files;
-/// <summary>Looking around one place (the files toolset, S: one of its five classes): a folder's entries, its tree, whether a path exists, a file's details.</summary>
+/// <summary>
+/// Looking around one place, one of the files toolset's five classes: a folder's entries, its tree, whether a path
+/// exists, a file's details.
+/// </summary>
 public sealed class WorkspaceBrowseTools
 {
     private readonly WorkspaceBoundary _boundary;
@@ -21,6 +25,7 @@ public sealed class WorkspaceBrowseTools
 
     [Description(
         "List the immediate files and directories inside one workspace folder, each entry marked [file] or [dir]. This is not recursive — it only shows one level deep, and results are capped at 200 entries with a truncation notice beyond that. Paths must be relative to the workspace root. Use FindFiles for a recursive filename-pattern search or ListDirectoryTree for a recursive visual tree; use this when you just need the contents of a single known folder.")]
+    [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string ListWorkspaceFiles(
         [Description("Relative directory path to list; use '.' for the project root.")]
         string relativePath = ".")
@@ -55,6 +60,7 @@ public sealed class WorkspaceBrowseTools
 
     [Description(
         "Return a file's metadata — size in bytes and a human-readable unit, creation time, last-modified time, and OS attributes — without reading its content. Use ReadWorkspaceFile instead when you need what's actually inside the file. Returns an error message if the path doesn't exist.")]
+    [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string GetFileInfo(
         [Description("Workspace-relative file path.")]
         string relativePath)
@@ -75,6 +81,7 @@ public sealed class WorkspaceBrowseTools
 
     [Description(
         "Render a visual tree of a directory's structure, recursively, down to a maximum depth (1-5, default 3) — useful for getting an overview of a folder's layout at a glance. Excluded directories (.git, node_modules, bin, obj, etc.) are skipped, the same as the other listing tools. Use ListWorkspaceFiles instead for a flat, single-level listing, or FindFiles when you need the actual matching file paths rather than a visual layout.")]
+    [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string ListDirectoryTree(
         [Description("Workspace-relative path; use '.' for the project root.")]
         string relativePath = ".",
@@ -97,6 +104,7 @@ public sealed class WorkspaceBrowseTools
 
     [Description(
         "Check whether a workspace-relative path exists and report back whether it's a file, a directory, or doesn't exist at all. This is a cheap existence check only — it returns no metadata. Use GetFileInfo instead once you know a path exists and need its size or timestamps.")]
+    [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string PathExists(
         [Description("Workspace-relative path to check.")]
         string relativePath)

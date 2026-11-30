@@ -7,7 +7,10 @@ using System.Text;
 using LouisAgent.Packs.Files.Documents.Messages;
 
 namespace LouisAgent.Packs.Files.Documents;
-/// <summary>Documents and spreadsheets in the workspace (the files toolset, S: one of its five classes; F22): their text in parts, a sheet as a table.</summary>
+/// <summary>
+/// Documents and spreadsheets in the workspace, one of the files toolset's five classes: their text in parts, a sheet
+/// as a table.
+/// </summary>
 public sealed class DocumentTools
 {
     private const int MaxDocumentBytes = 10_000_000;
@@ -23,6 +26,7 @@ public sealed class DocumentTools
         "Read the text of a PDF, Word document (.docx) or spreadsheet (.xlsx, .xls, .csv) in the workspace, with " +
         "page and sheet markers. Long documents come in parts: pass the startIndex the result gives to read on. Scanned " +
         "PDFs (images only) have no text. Use ReadWorkspaceFile for plain text files.")]
+    [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string ReadDocument(
         [Description("Workspace-relative file path.")]
         string relativePath,
@@ -71,6 +75,7 @@ public sealed class DocumentTools
         "Read a spreadsheet (.xlsx, .xls) or CSV as a table: one sheet's rows, the first as the header, a page at a " +
         "time. Says how many rows and columns there are and which sheets exist. For counting or calculating over the rows, " +
         "use it to see the shape, then a script.")]
+    [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string ReadTable(
         [Description("Workspace-relative file path.")]
         string relativePath,

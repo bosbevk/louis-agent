@@ -36,6 +36,14 @@ web pack only reads. `WebSearch`, `FetchUrl`, `ReadRenderedPage` and `VerifyQuot
 change nothing there, so each is read-only, idempotent and open-world. `ConvertCurrency` works out a sum from the rates
 the host already loaded, so it is read-only and reaches nothing outside the machine.
 
+The files pack works in the workspace on this machine, so every tool is closed-world. Its reads, `ReadWorkspaceFile`,
+the listings, `SearchWorkspace`, `FindFiles` and the documents' `ReadDocument` and `ReadTable`, are read-only and
+idempotent. `WriteWorkspaceFile` replaces a whole file, so it is destructive; writing the same content twice leaves the
+same file, so it is idempotent. `DeleteFile` and `DeleteDirectory` are destructive, and a second call leaves the same
+state. `AppendToFile` adds and destroys nothing, but each call adds again, so it is not idempotent. `CreateDirectory`
+does nothing to a folder that is already there, and `RenameFileOrDirectory` and `CopyFile` refuse when the target
+exists, so they overwrite nothing: none of the three is destructive, and a repeat leaves the same state.
+
 ## How it works
 
 A toolset opened, then a call, step by step.

@@ -1,12 +1,13 @@
 
 using LouisAgent.Composition.Guardrails.Workspace;
 using LouisAgent.Composition.Messages;
+using LouisAgent.Composition.Tools;
 using System.ComponentModel;
 using System.Text;
 using LouisAgent.Packs.Files.Messages;
 
 namespace LouisAgent.Packs.Files;
-/// <summary>A file's content in and out (the files toolset, S: one of its five classes): read, write, append.</summary>
+/// <summary>A file's content in and out, one of the files toolset's five classes: read, write, append.</summary>
 public sealed class WorkspaceFileTools
 {
     private readonly WorkspaceBoundary _boundary;
@@ -20,6 +21,7 @@ public sealed class WorkspaceFileTools
 
     [Description(
         "Read the full UTF-8 text content of one file in the workspace. Reading is blocked for secret files (.env*, *.pem, *.key, *.pfx, credentials.json, private SSH keys, etc.) and for any file over 1 MB — both return an explanatory message instead of content rather than an error. Use SearchWorkspace instead when you only need to find where a term appears without reading an entire file.")]
+    [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string ReadWorkspaceFile(
         [Description("Workspace-relative file path.")]
         string relativePath)
@@ -45,6 +47,7 @@ public sealed class WorkspaceFileTools
 
     [Description(
         "Create a file or fully overwrite an existing one with the given UTF-8 content — this replaces the whole file, it does not merge or patch. Writing is blocked for secret files (.env*, *.pem, *.key, etc.), and parent directories are created automatically if missing. For a file longer than ~300 lines, write only the first chunk here and add the rest with AppendToFile in order; calling this again on the same path discards whatever was written before. Only use this to make changes requested by the user; never write outside the workspace.")]
+    [ToolEffect(Destructive = true, Idempotent = true, OpenWorld = false)]
     public string WriteWorkspaceFile(
         [Description("Workspace-relative file path to create or update.")]
         string relativePath,
@@ -71,6 +74,7 @@ public sealed class WorkspaceFileTools
 
     [Description(
         "Append text to the end of an existing file, or create it if it doesn't exist yet, without touching what's already there. This is the companion to WriteWorkspaceFile for files too long to send in one call: write the first ~300-line chunk with WriteWorkspaceFile, then add further chunks in order with this tool. Writing is blocked for secret files (.env*, *.pem, *.key, etc.), the same as the other write tools.")]
+    [ToolEffect(Destructive = false, Idempotent = false, OpenWorld = false)]
     public string AppendToFile(
         [Description("Workspace-relative file path.")]
         string relativePath,
