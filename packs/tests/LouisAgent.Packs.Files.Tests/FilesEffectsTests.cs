@@ -11,9 +11,15 @@ namespace LouisAgent.Packs.Files.Tests;
 /// </summary>
 public class FilesEffectsTests
 {
-    /// <summary>The effect a files tool declares, read from its method.</summary>
-    private static ToolEffectAttribute EffectOf(Type tools, string name) =>
-        tools.GetMethod(name)!.GetCustomAttribute<ToolEffectAttribute>()!;
+    /// <summary>
+    /// The effect a files tool declares, read from its method; a missing one fails with the tool's name.
+    /// </summary>
+    private static ToolEffectAttribute EffectOf(Type tools, string name)
+    {
+        var effect = tools.GetMethod(name)!.GetCustomAttribute<ToolEffectAttribute>();
+        Assert.That(effect, Is.Not.Null, $"{name} declares no effect");
+        return effect!;
+    }
 
     /// <summary>
     /// The tools that can destroy what was there: the deletes, and a write that replaces a whole file.

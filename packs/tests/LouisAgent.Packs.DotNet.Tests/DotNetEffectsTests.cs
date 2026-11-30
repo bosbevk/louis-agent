@@ -10,9 +10,15 @@ namespace LouisAgent.Packs.DotNet.Tests;
 /// </summary>
 public class DotNetEffectsTests
 {
-    /// <summary>The effect a .NET tool declares, read from its method.</summary>
-    private static ToolEffectAttribute EffectOf(string name) =>
-        typeof(DotNetTools).GetMethod(name)!.GetCustomAttribute<ToolEffectAttribute>()!;
+    /// <summary>
+    /// The effect a .NET tool declares, read from its method; a missing one fails with the tool's name.
+    /// </summary>
+    private static ToolEffectAttribute EffectOf(string name)
+    {
+        var effect = typeof(DotNetTools).GetMethod(name)!.GetCustomAttribute<ToolEffectAttribute>();
+        Assert.That(effect, Is.Not.Null, $"{name} declares no effect");
+        return effect!;
+    }
 
     /// <summary>The tools that start a process.</summary>
     [TestCase(nameof(DotNetTools.DotNetBuild))]

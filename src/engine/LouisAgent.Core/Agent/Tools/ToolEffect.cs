@@ -17,6 +17,7 @@ namespace LouisAgent.Core.Agent.Tools;
 /// <param name="Destructive">Whether it can delete, overwrite or cause a harmful change; never, when read-only.</param>
 /// <param name="Idempotent">Whether a repeat with the same arguments leaves the same state.</param>
 /// <param name="OpenWorld">Whether it can affect or reach anything outside its local environment.</param>
+/// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0028-packs-stay-convertible-to-mcp.md">ADR 0028: packs stay convertible to MCP</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0123-ask-the-type.md">ADR 0123: ask the type</seealso>
 public sealed record ToolEffect(bool ReadOnly, bool Destructive, bool Idempotent, bool OpenWorld)
 {

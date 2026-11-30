@@ -23,6 +23,7 @@ public class SkillsToolProviderTests
         Assert.Multiple(() =>
         {
             Assert.That(published.ReadOnly, Is.True);
+            Assert.That(published.Destructive, Is.False);
             Assert.That(published.Idempotent, Is.True);
             Assert.That(published.OpenWorld, Is.False);
         });

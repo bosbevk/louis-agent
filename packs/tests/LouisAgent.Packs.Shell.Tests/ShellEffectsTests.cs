@@ -19,11 +19,12 @@ public class ShellEffectsTests
     [TestCase(typeof(PythonTools), nameof(PythonTools.PythonInfo))]
     public void EveryShellTool_IsDestructive_AndOpenWorld(Type tools, string name)
     {
-        var effect = tools.GetMethod(name)!.GetCustomAttribute<ToolEffectAttribute>()!;
+        var effect = tools.GetMethod(name)!.GetCustomAttribute<ToolEffectAttribute>();
+        Assert.That(effect, Is.Not.Null, $"{name} declares no effect");
 
         Assert.Multiple(() =>
         {
-            Assert.That(effect.ReadOnly, Is.False);
+            Assert.That(effect!.ReadOnly, Is.False);
             Assert.That(effect.Destructive, Is.True);
             Assert.That(effect.OpenWorld, Is.True);
         });
