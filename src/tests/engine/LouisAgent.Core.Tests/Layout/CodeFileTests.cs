@@ -67,6 +67,50 @@ public class CodeFileTests
         }));
     }
 
+    /// <summary>An <c>#elif</c> branch is read too, beside its <c>#if</c> and its <c>#else</c>.</summary>
+    [Test]
+    public void AUsingUnderAnElif_Counts()
+    {
+        var file = CodeFile.Parse(
+            """
+            #if RELEASE
+            using LouisAgent.Core.Hosting;
+            #elif STAGING
+            using LouisAgent.Core.Agent;
+            #else
+            using LouisAgent.Core.Config;
+            #endif
+
+            namespace LouisAgent.Core.Config;
+            """, "Config/Sample.cs");
+
+        Assert.That(file.Dependencies.Select(dependency => dependency.Target), Is.EquivalentTo(new[]
+        {
+            "LouisAgent.Core.Hosting", "LouisAgent.Core.Agent", "LouisAgent.Core.Config"
+        }));
+    }
+
+    /// <summary>
+    /// A namespace under a branch is read in every build: each distinct one counts, and a build that declares none
+    /// gives none.
+    /// </summary>
+    [Test]
+    public void ANamespaceUnderEachBranch_IsRead()
+    {
+        var file = CodeFile.Parse(
+            """
+            #if DEBUG
+            namespace LouisAgent.Core.Hosting;
+            #elif TRACE
+            #else
+            namespace LouisAgent.Core.Agent;
+            #endif
+            """, "Agent/Sample.cs");
+
+        Assert.That(file.Namespaces,
+            Is.EquivalentTo(new[] { "LouisAgent.Core.Agent", "LouisAgent.Core.Hosting", null }));
+    }
+
     /// <summary>
     /// A file whose branches name more symbols than can be read in every combination fails, and says so, rather than
     /// passing on the branches it did not read.
@@ -187,7 +231,7 @@ public class CodeFileTests
     [TestCase("class A { }", null)]
     public void TheNamespace_IsRead_FileScopedOrBlock(string source, string? expected)
     {
-        Assert.That(CodeFile.Parse(source, "A.cs").Namespace, Is.EqualTo(expected));
+        Assert.That(CodeFile.Parse(source, "A.cs").Namespaces, Is.EqualTo(new[] { expected }));
     }
 
     /// <summary>
