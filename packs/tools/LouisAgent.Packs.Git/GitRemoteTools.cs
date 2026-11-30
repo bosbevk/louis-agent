@@ -56,7 +56,7 @@ public sealed class GitRemoteTools(GitRunner git)
     public string GetRemoteUrl(
         [Description("Remote name (default 'origin')")] string remoteName = "origin")
     {
-        return Refused(nameof(remoteName), remoteName) ?? git.Run(["remote", "get-url", EndOfOptions, remoteName]);
+        return Refused(nameof(remoteName), remoteName) ?? git.Read(["remote", "get-url", EndOfOptions, remoteName]);
     }
 
     /// <summary>The remotes and their addresses.</summary>
@@ -64,7 +64,7 @@ public sealed class GitRemoteTools(GitRunner git)
     [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string ListRemotes()
     {
-        return git.Run(["remote", "-v"]);
+        return git.Read(["remote", "-v"]);
     }
 
     /// <summary>Adds a remote by name and address, never over one already there.</summary>

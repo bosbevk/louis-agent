@@ -3,7 +3,8 @@
 **Status:** Accepted · **Date:** 2026-10-19 (decided in the [platform plan](../../../ROADMAP.md)) ·
 **Recorded:** 2026-10-19 · **Amended:** 2026-11-30 (F41.1, Louis's pick "Amend ADR 0028": every tool declares its
 effect; then, from the review of PR #632, his pick "Reads hook-free, writes risky": the process sentence names code
-the model or the workspace chooses, a git command that fires hooks among it)
+the model or the workspace chooses, a git command that fires hooks among it; and with FX297, on his pick "Harden
+the reads", the git reads turn off every program the repository could name)
 
 ## Context
 
@@ -64,8 +65,9 @@ when a session opens; doing nothing.
   `EveryEngineToolDeclaresItsEffectTests` on any of core's. A classification that fails safe costs something: the
   info probes that run one fixed command, such as `DotNetSdkInfo`, stay declared destructive like the rest of their
   packs, so a policy built on the effect asks before them too. And every git command that writes fires the
-  repository's hooks, so a policy asks before each commit; the git pack's reads run with no optional lock, so they
-  fire no hook and stay read-only.
+  repository's hooks, so a policy asks before each commit. The git pack's reads turn off every program the
+  repository could name (no optional lock, no filesystem monitor, no filter, diff driver, textconv or signature
+  check), so they stay read-only, at the cost of ignoring the repository's `.gitattributes` when they read.
 - A server that is down when the host starts stays off until a refresh or a restart, with its reason shown.
 - An orange pack's guide is configuration read once at start-up, which refines [0018](0018-built-in-prompts-embedded.md)
   for packs that are configuration.

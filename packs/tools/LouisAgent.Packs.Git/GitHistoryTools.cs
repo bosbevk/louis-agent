@@ -27,7 +27,7 @@ public sealed class GitHistoryTools(GitRunner git)
         [Description("Number of recent commits to show (default 10)")]
         int count = 10)
     {
-        return git.Run(["log", "--oneline", "-n", count.ToString(CultureInfo.InvariantCulture)]);
+        return git.Read(["log", "--oneline", "-n", count.ToString(CultureInfo.InvariantCulture)]);
     }
 
     /// <summary>One commit's message, author and the files it changed.</summary>
@@ -38,7 +38,8 @@ public sealed class GitHistoryTools(GitRunner git)
         [Description("Commit hash or reference (e.g., HEAD, HEAD~1)")]
         string commitRef)
     {
-        return Refused(nameof(commitRef), commitRef) ?? git.Run(["show", "--stat", EndOfOptions, commitRef]);
+        return Refused(nameof(commitRef), commitRef) ??
+               git.Read(["show", "--stat", .. NoDrivers, EndOfOptions, commitRef]);
     }
 
     /// <summary>The branch, the remotes and the status together, for a quick look.</summary>
@@ -49,9 +50,9 @@ public sealed class GitHistoryTools(GitRunner git)
     {
         var sb = new StringBuilder();
         sb.AppendLine("=== Repository Info ===");
-        sb.AppendLine($"Current Branch: {git.Run(["rev-parse", "--abbrev-ref", "HEAD"])}");
-        sb.AppendLine($"Remote(s): {git.Run(["remote", "-v"])}");
-        sb.AppendLine($"Status:\n{git.Run(["status", "--short"])}");
+        sb.AppendLine($"Current Branch: {git.Read(["rev-parse", "--abbrev-ref", "HEAD"])}");
+        sb.AppendLine($"Remote(s): {git.Read(["remote", "-v"])}");
+        sb.AppendLine($"Status:\n{git.Read(["status", "--short"])}");
         return sb.ToString();
     }
 
@@ -72,10 +73,10 @@ public sealed class GitHistoryTools(GitRunner git)
         [Description("Last line (default: the whole file)")]
         int endLine = 0)
     {
-        var args = new List<string> { "blame", "--date=short", "-w" };
+        var args = new List<string> { "blame", "--date=short", "-w", "--no-textconv" };
         if (startLine > 0 && endLine >= startLine) args.AddRange(["-L", $"{startLine},{endLine}"]);
         args.AddRange(["--", relativePath]);
-        return git.Run(args, GitToolMessage.GitNoCommits);
+        return git.Read(args, GitToolMessage.GitNoCommits);
     }
 
     /// <summary>The commits that changed one file, across its renames.</summary>
@@ -89,8 +90,8 @@ public sealed class GitHistoryTools(GitRunner git)
         [Description("How many commits (1-100, default 20)")]
         int count = 20)
     {
-        return git.Run([
-            "log", "--follow", "-n", Math.Clamp(count, 1, 100).ToString(CultureInfo.InvariantCulture), "--date=short",
+        return git.Read([
+            "log", "--follow", .. NoDrivers, "-n", Math.Clamp(count, 1, 100).ToString(CultureInfo.InvariantCulture), "--date=short",
             HistoryFormat, "--", relativePath
         ], GitToolMessage.GitNoCommits);
     }
@@ -125,6 +126,6 @@ public sealed class GitHistoryTools(GitRunner git)
         if (!string.IsNullOrWhiteSpace(author)) args.Add("--author=" + author.Trim());
         if (!string.IsNullOrWhiteSpace(since)) args.Add("--since=" + since.Trim());
         if (!string.IsNullOrWhiteSpace(until)) args.Add("--until=" + until.Trim());
-        return git.Run(args, GitToolMessage.GitNoCommits);
+        return git.Read(args, GitToolMessage.GitNoCommits);
     }
 }

@@ -16,7 +16,7 @@ public sealed class GitBranchTools(GitRunner git)
     [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string GetCurrentBranch()
     {
-        return git.Run(["rev-parse", "--abbrev-ref", "HEAD"]);
+        return git.Read(["rev-parse", "--abbrev-ref", "HEAD"]);
     }
 
     /// <summary>The branches, the local ones or the remotes' too.</summary>
@@ -25,7 +25,7 @@ public sealed class GitBranchTools(GitRunner git)
     public string ListBranches(
         [Description("If true, show all branches (local + remote); if false, show only local")] bool all = false)
     {
-        return git.Run(all ? ["branch", "-a"] : ["branch"]);
+        return git.Read(all ? ["branch", "-a"] : ["branch"]);
     }
 
     /// <summary>Makes a branch from where we are and switches to it.</summary>
@@ -110,7 +110,7 @@ public sealed class GitBranchTools(GitRunner git)
     [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string ListTags()
     {
-        return git.Run(["tag"]);
+        return git.Read(["tag"]);
     }
 
     /// <summary>Deletes a tag here; a remote's copy stays.</summary>

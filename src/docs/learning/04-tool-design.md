@@ -113,6 +113,12 @@ Louis's pick, every git write is now destructive and open-world, and the git run
 reads fire no hook and stay plain reads; ADR 0028's process rule now names code the model or the workspace chooses,
 not only a process. A tool that looks local is only local if nothing it starts can run someone else's code.
 
+That still wasn't the whole of it, and a second review after the merge said so. Hooks are only one way git runs
+code: its configuration and `.gitattributes` can also name a filesystem monitor, a clean filter, an external diff
+driver and a textconv, and a plain status or diff ran them. So FX297 made the reads turn every one of them off, and a
+test plants each route and calls each read. My test had checked the one route I knew of; the next one should plant
+every route the tool's own docs name.
+
 The check that mattered was from outside. The coding demo's MCP server, run over stdio with `initialize` and
 `tools/list` piped in, published 87 tools. Every one carried its four annotations, as declared, except the server's
 own `get_skill_documentation`, which no `[ToolEffect]` could reach. It got its four hints on its `[McpServerTool]`,
