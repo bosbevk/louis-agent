@@ -2,8 +2,8 @@
 
 > **Skill:** #4 in the [goal](../GOAL.md)'s map, with #11 (MCP) for the convertibility rule · **Stage:** the platform
 > plan's Phase 2, CL15 *Engine, identities and packs* (2026-10-19) · **Written by** Claude, for Louis to read
-> (2026-10-19) · **Next:** results as tool calls between agents (F39, Phase 6); each tool's declared effect and errors
-> that list every problem at once (F41, Phase 7); MCP servers as packs (F36, Phase 8)
+> (2026-10-19) · **Next:** results as tool calls between agents (F39, Phase 6); approval per effect in the chat and
+> typed drafts (F41.2, F41.3); MCP servers as packs (F36, Phase 8)
 
 What this answers: what changed in how a tool reaches the model when the shops left core for a pack, why a pack has a
 contract and a test instead of a convention, and what "convertible to MCP" buys before anything is converted.
@@ -78,6 +78,53 @@ and what an MCP server would have to do for itself.
 
 Reuse before building held. The SDK's own `McpServerTool.Create` checks what a server would publish, instead of a
 hand-written mirror of its rules; it is a test-only package, kept in step with the MCP server's.
+
+## F41.1: each tool says what it does to the world (2026-11-30)
+
+Before this, nothing in the code said whether a tool only reads or can destroy something. A person could tell
+`GetStatus` from `ResetHard` by its name, but a policy that should ask before the risky call could not, and the MCP
+server published every tool with no annotation, so a client read each one as MCP's worst case. F41 is about asking a
+person before a risky call, and that needs each tool to say what it does first. So F41.1 gave every tool a declaration.
+
+The vocabulary is MCP's own four hints, Louis's pick: read-only, destructive, idempotent and open-world. Each is a
+property of `[ToolEffect]` on the tool's method, with MCP's defaults, so a tool that says nothing is treated as
+destructive and open-world, the riskier reading. The engine reads the attribute once, when it makes the tool's
+function, and leaves a `ToolEffect` record on the function under a key named for the type. Every later reader, the
+MCP server today and the approval policy in F41.2, asks the function. Nobody looks at the attribute again. That is
+the descriptor pattern: discovery reads metadata once and attaches it, so the readers can't disagree about what a
+tool is. A rule test then holds that every tool of every pack declares one, and a test in core holds core's own.
+
+The work was the classification. There are 104 tools: 95 across the packs, 8 of core's, and the MCP server's own
+one. Louis's warning set the bar: "I would not let the migration become an exercise in decorating 104 methods just
+to satisfy a test." So each one was read in its code, and each pack's design doc says why each is declared as it is.
+His rule for processes decided the hardest group: a tool that starts a process counts as destructive and open-world,
+whatever command it means to run, since a process can do more than its description says. That made every shell tool
+and every .NET build destructive. It also caught four info probes, `DotNetSdkInfo`, `BashInfo`, `PowerShellInfo` and
+`PythonInfo`, which run one fixed command that the model can't change. That is the cost of a rule that fails safe: a
+policy built on it will ask before an SDK version check. The other judgements were about idempotence. A whole-file
+write is idempotent, since writing the same content twice leaves the same file; an append is not.
+
+The review found the judgement I got wrong, and it is the lesson of the feature. I had declared most git tools
+closed-world, since git works on the repository on this machine. But git runs the repository's hooks, code the
+workspace holds and the model could have written: a commit runs `pre-commit`, a switch runs `post-checkout`, and
+anything that writes the index runs `post-index-change`. A test in a scratch repository showed even a plain
+`git status` firing that last one after a file changed, and `git --no-optional-locks status` firing none. So, on
+Louis's pick, every git write is now destructive and open-world, and the git runner takes no optional lock, so the
+reads fire no hook and stay plain reads; ADR 0028's process rule now names code the model or the workspace chooses,
+not only a process. A tool that looks local is only local if nothing it starts can run someone else's code.
+
+The check that mattered was from outside. The coding demo's MCP server, run over stdio with `initialize` and
+`tools/list` piped in, published 87 tools. Every one carried its four annotations, as declared, except the server's
+own `get_skill_documentation`, which no `[ToolEffect]` could reach. It got its four hints on its `[McpServerTool]`,
+and a test now holds them.
+
+What didn't go to plan was the counting. The plan said 21 tools for the files pack and 21 for .NET and the shell, and
+the code had 16 and 17, so the plan's numbers came from a guess and should have come from a count. No package was
+added and nothing the model reads changed, so no golden file moved and no eval ran.
+
+Concept: *4 Tool design* in the [goal](../GOAL.md): a tool says what it does where it is written, in a vocabulary
+other programs read too; a default fails safe, so what was never said gets more care; and a classification is only
+worth what its reasoning is, so the reasoning is written down beside it.
 
 ## F97.3: a chat finds a tool when it needs it (2026-11-27)
 

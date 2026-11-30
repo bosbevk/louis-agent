@@ -39,6 +39,9 @@ Do this first, and write the plan from what you found.
 - **How others solved it**, for anything new to this repo. Look for two or three who built the same thing, and
   say what each did and what it cost them.
 - **What a mockup or a brief leaves open.** Each gap is a finding for Louis, not a detail for the build.
+- **An older draft, for its ideas only.** A draft written before the code moved, as Phase 7's was before the packs
+  left core, names files, types and counts that may be gone. Take its ideas, and every path, type and count from
+  today's code, opened that day. The plan's *Context* says the draft was stale where it was.
 
 The plan's *Context* says what was looked up. What could not be confirmed is said plainly, with the step that
 will confirm it.

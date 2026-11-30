@@ -3,6 +3,8 @@ using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Delegation.Messages.Holes.Addresses;
 using LouisAgent.Core.Delegation.Messages.Holes.Asks;
 using LouisAgent.Core.Delegation.Messages.Holes.Lookups;
+using LouisAgent.Core.Delegation.Messages.Holes.Work.Reading;
+using LouisAgent.Core.Delegation.Messages.Holes.Work.Steps;
 
 namespace LouisAgent.Core.Delegation.Messages;
 
@@ -189,21 +191,31 @@ public enum SubSessionToolMessage
     SubSessionBusy,
 
     [Description("--- Answer {Number} ---")]
+    [Holes(typeof(AgentWorkBeganHoles))]
     AgentWorkBegan,
 
-    [Description("Asked: {Text}")] AgentWorkAsked,
+    [Description("Asked: {Text}")]
+    [Holes(typeof(AgentWorkAskedHoles))]
+    AgentWorkAsked,
 
-    [Description("Said: {Text}")] AgentWorkSaid,
+    [Description("Said: {Text}")]
+    [Holes(typeof(AgentWorkSaidHoles))]
+    AgentWorkSaid,
 
     [Description("Called {Tool} with {Input}")]
+    [Holes(typeof(AgentWorkCalledHoles))]
     AgentWorkCalled,
 
     [Description("{Tool} returned: {Text}")]
+    [Holes(typeof(AgentWorkReturnedHoles))]
     AgentWorkReturned,
 
-    [Description("{Tool} failed: {Text}")] AgentWorkFailed,
+    [Description("{Tool} failed: {Text}")]
+    [Holes(typeof(AgentWorkFailedHoles))]
+    AgentWorkFailed,
 
     [Description("[The earliest {Cut} characters are left out. What follows is the latest part.]")]
+    [Holes(typeof(AgentWorkCutHoles))]
     AgentWorkCut,
 
     [Description("Error: no agent was asked in this chat, so there is no work to read.")]
@@ -211,6 +223,7 @@ public enum SubSessionToolMessage
 
     [Description(
         "Error: no agent was asked at '{Address}' in this chat, so it has no work to read. Asked: {Asked}.")]
+    [Holes(typeof(AgentWorkNotAskedHoles))]
     AgentWorkNotAsked,
 
     [Description("# Agents you may ask")] AgentsYouMayAskHeading,

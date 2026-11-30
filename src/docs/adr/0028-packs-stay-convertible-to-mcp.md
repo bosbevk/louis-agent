@@ -1,7 +1,9 @@
 # 0028. Packs stay convertible to MCP; MCP plugs in at the toolset
 
 **Status:** Accepted · **Date:** 2026-10-19 (decided in the [platform plan](../../../ROADMAP.md)) ·
-**Recorded:** 2026-10-19
+**Recorded:** 2026-10-19 · **Amended:** 2026-11-30 (F41.1, Louis's pick "Amend ADR 0028": every tool declares its
+effect; then, from the review of PR #632, his pick "Reads hook-free, writes risky": the process sentence names code
+the model or the workspace chooses, a git command that fires hooks among it)
 
 ## Context
 
@@ -32,6 +34,15 @@ when a session opens; doing nothing.
   session also arrives as a parameter; no description names an identity. A pack frames the outside data it returns,
   bounds its own output, keeps its guides as prose, reads its own settings and core's shared services, and names other
   packs instead of referencing them.
+- **Every tool declares what it does to the world**, a pack's and core's alike, as MCP's four hints in a
+  `[ToolEffect]` on its method: read-only, destructive, idempotent and open-world. Each answer comes from what the
+  tool's code does, side effects included, and the reasoning is written in its pack's design doc. A tool that runs
+  code the model or the workspace chooses (a command, a script, a build, a test, or a git command that fires the
+  repository's hooks) counts as destructive and open-world, since that code can do more than the tool's description
+  says. A tool with no declaration reads as MCP's defaults, destructive and open-world, so what was
+  never said gets more care, not less. The engine reads the declaration once onto the tool's function, and every
+  reader, the MCP server's annotations and an approval policy, asks the function, never the attribute.
+  `ParallelSafe` implies nothing about a tool's effect.
 - **A tool that needs a model takes `IChatClient`** (Microsoft.Extensions.AI) in its constructor, never a provider
   of ours, so someone using the tool on its own hands in their own model and our hosts hand in theirs. No pack
   references `LouisAgent.Core` or a provider (`.Anthropic`, `.Ollama`, `.OpenAi`); the pack that needs a model takes
@@ -49,6 +60,12 @@ when a session opens; doing nothing.
 - `PackConvertibilityTests` holds the shapes, through the SDK's own `McpServerTool.Create` (a test-only
   `ModelContextProtocol.Core`), and that no pack's project reaches our engine or a provider; a review checklist holds
   the behaviour the test can't see.
+- `EveryToolDeclaresItsEffectTests` fails on any pack's tool with no `[ToolEffect]`, and
+  `EveryEngineToolDeclaresItsEffectTests` on any of core's. A classification that fails safe costs something: the
+  info probes that run one fixed command, such as `DotNetSdkInfo`, stay declared destructive like the rest of their
+  packs, so a policy built on the effect asks before them too. And every git command that writes fires the
+  repository's hooks, so a policy asks before each commit; the git pack's reads run with no optional lock, so they
+  fire no hook and stay read-only.
 - A server that is down when the host starts stays off until a refresh or a restart, with its reason shown.
 - An orange pack's guide is configuration read once at start-up, which refines [0018](0018-built-in-prompts-embedded.md)
   for packs that are configuration.

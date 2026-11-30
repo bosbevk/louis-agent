@@ -59,6 +59,12 @@ is a demonstration, one of the showroom's businesses, the lead names it, the mai
 
 ![The types: one tool, a lead record and the sender seam with its two senders](diagrams/LouisAgent.Packs.Leads-interface.svg)
 
+## What its tool does to the world
+
+`SendLead` sends a message out of the machine to the owner, so its `[ToolEffect]` says it changes something and is
+open-world. It adds a message and deletes nothing, so it isn't destructive, and it isn't idempotent: a second call
+sends a second message.
+
 ## Settings
 
 | Setting | Means |

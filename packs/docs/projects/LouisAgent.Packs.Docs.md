@@ -26,6 +26,11 @@ A path that reaches outside the root, a file that isn't a doc (a picture, a film
 with no text are each refused with their reason, as `DocsToolMessage` says it. The same `WorkspaceBoundary` the
 files pack uses keeps every path under the root.
 
+## What its tools do to the world
+
+They only read. `ListDocs`, `ReadDoc` and `SearchDocs` read the docs folder on this machine and write nothing, so each
+`[ToolEffect]` says read-only, idempotent and closed-world.
+
 ## The setting
 
 `DOCS_ROOT`: the folder the docs are under. Unset, the toolset reports it missing and stays off, so an instance

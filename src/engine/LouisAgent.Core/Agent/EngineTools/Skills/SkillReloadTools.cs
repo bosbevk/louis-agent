@@ -1,11 +1,12 @@
 using System.ComponentModel;
+using LouisAgent.Composition.Tools;
 using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Agent.Messages;
 
 namespace LouisAgent.Core.Agent.EngineTools.Skills;
 
 /// <summary>
-/// The model's tool for reading the skills folder again (F97.1): a skill added or changed by hand is reached through
+/// The model's tool for reading the skills folder again: a skill added or changed by hand is reached through
 /// <c>UseSkill</c> at once, and the next chat lists it.
 /// </summary>
 /// <remarks>
@@ -19,6 +20,7 @@ internal sealed class SkillReloadTools(Action reloadLibrary)
                  Reads the skills folder from disk again. Use it after a skill was added or edited outside the agent
                  (by the user, or by another tool): UseSkill reaches it now, and the next chat lists it.
                  """)]
+    [ToolEffect(Destructive = false, Idempotent = true, OpenWorld = false)]
     public string ReloadSkills()
     {
         reloadLibrary();

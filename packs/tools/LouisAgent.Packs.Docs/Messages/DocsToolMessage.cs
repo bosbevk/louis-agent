@@ -1,3 +1,6 @@
+using LouisAgent.Composition.Messages;
+using LouisAgent.Packs.Docs.Messages.Holes.Paths;
+using LouisAgent.Packs.Docs.Messages.Holes.Search;
 using System.ComponentModel;
 
 namespace LouisAgent.Packs.Docs.Messages;
@@ -7,25 +10,33 @@ namespace LouisAgent.Packs.Docs.Messages;
 public enum DocsToolMessage
 {
     [Description("There is no doc at '{Path}'. ListDocs shows what is there.")]
+    [Holes(typeof(DocNotFoundHoles))]
     DocNotFound,
 
     [Description("There is no folder '{Path}' in the docs. ListDocs with no folder shows the top.")]
+    [Holes(typeof(FolderNotFoundHoles))]
     FolderNotFound,
 
     [Description("'{Path}' is outside the docs: only a path under the docs root, with no '..', can be read.")]
+    [Holes(typeof(OutsideTheDocsHoles))]
     OutsideTheDocs,
 
     [Description("'{Path}' is not a doc: only .md and .txt files are read here.")]
+    [Holes(typeof(NotADocHoles))]
     NotADoc,
 
     [Description("'{Path}' is over 1 MB; a doc that size is not read whole. Search it instead.")]
+    [Holes(typeof(DocTooLargeHoles))]
     DocTooLarge,
 
     [Description("SearchDocs needs some text to look for.")]
     QueryEmpty,
 
     [Description("Nothing in the docs contains '{Query}'. Try another word, or ListDocs to see what is there.")]
+    [Holes(typeof(NothingFoundHoles))]
     NothingFound,
 
-    [Description("'{Path}' is empty.")] FolderEmpty,
+    [Description("'{Path}' is empty.")]
+    [Holes(typeof(FolderEmptyHoles))]
+    FolderEmpty,
 }
