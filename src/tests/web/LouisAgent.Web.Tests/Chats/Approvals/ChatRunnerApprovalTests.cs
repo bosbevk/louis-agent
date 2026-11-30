@@ -56,6 +56,12 @@ public class ChatRunnerApprovalTests
         /// <summary>The API refuses the person's new message.</summary>
         private readonly bool _messageRefused;
 
+        /// <summary>The API can't go on with the answers' turn.</summary>
+        public bool ContinueFails { get; init; }
+
+        /// <summary>What the API says of the chat's approvals, as its JSON; empty for a chat with none.</summary>
+        public string States { get; init; } = """{"approvals":[]}""";
+
         /// <summary>
         /// A runner whose API takes answers leaving these many waiting, or refuses them, and takes or refuses a
         /// message.
@@ -81,6 +87,12 @@ public class ChatRunnerApprovalTests
         private HttpResponseMessage AnswerOf(HttpRequestMessage request)
         {
             string path = request.RequestUri!.AbsolutePath;
+            if (path == $"/v1/sessions/{Session}/approvals" && request.Method == HttpMethod.Get)
+                return Text(HttpStatusCode.OK, States, "application/json");
+            if (path == $"/v1/sessions/{Session}/approvals/continue" && ContinueFails)
+                return Text(HttpStatusCode.ServiceUnavailable,
+                    """{"type":"error","error":{"type":"overloaded","message":"Try again soon."}}""",
+                    "application/json");
             if (path == $"/v1/sessions/{Session}/approvals/continue") return GoOnStream();
             // The person's new message: refused, or a turn that first names the set the API wrote over.
             if (path == $"/v1/sessions/{Session}/messages" && _messageRefused)
@@ -179,6 +191,50 @@ public class ChatRunnerApprovalTests
                 Is.EqualTo(new[] { ApprovalState.WrittenOver, ApprovalState.WrittenOver }));
             Assert.That(h.Handler.Requests, Has.Count.EqualTo(sentBefore), "a written-over card sent an answer");
         });
+    }
+
+    /// <summary>
+    /// A chat opened from the browser's store shows its cards as the API holds them, not as the browser saved them:
+    /// an answer the API kept shows on its card, though the browser was reloaded before it saved.
+    /// </summary>
+    [Test]
+    public async Task OpeningAChat_ShowsItsCardsAsTheApiHoldsThem()
+    {
+        var h = new Harness([])
+        {
+            States = """
+                     {"approvals":[{"request_id":"r1","stage":"answered","outcome":"approved"},
+                     {"request_id":"r2","stage":"waiting","outcome":null}]}
+                     """
+        };
+
+        await h.Runner.ShowApprovalsAsTheApiHoldsThemAsync();
+
+        Assert.That(h.Asked.Approvals.Select(request => request.State),
+            Is.EqualTo(new[] { ApprovalState.Approved, ApprovalState.Waiting }));
+    }
+
+    /// <summary>
+    /// When the answers' turn can't go on, the cards show what the API still holds: a set it waits on again shows
+    /// its buttons again, rather than answers that never ran.
+    /// </summary>
+    [Test]
+    public async Task AContinueThatFails_ShowsTheCardsAsTheApiHoldsThem()
+    {
+        var h = new Harness([1, 0])
+        {
+            ContinueFails = true,
+            States = """
+                     {"approvals":[{"request_id":"r1","stage":"waiting","outcome":null},
+                     {"request_id":"r2","stage":"waiting","outcome":null}]}
+                     """
+        };
+
+        await h.Runner.AnswerApprovalAsync(new ApprovalAnswer(h.Asked.Approvals[0], ApprovalChoice.Approved));
+        await h.Runner.AnswerApprovalAsync(new ApprovalAnswer(h.Asked.Approvals[1], ApprovalChoice.Rejected));
+
+        Assert.That(h.Asked.Approvals.Select(request => request.State),
+            Is.EqualTo(new[] { ApprovalState.Waiting, ApprovalState.Waiting }));
     }
 
     /// <summary>

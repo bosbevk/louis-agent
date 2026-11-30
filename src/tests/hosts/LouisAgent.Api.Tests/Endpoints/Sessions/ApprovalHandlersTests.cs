@@ -247,6 +247,43 @@ public class ApprovalHandlersTests
         });
     }
 
+    /// <summary>
+    /// The chat's approvals say where each request stands, as the engine holds it: one answered while its partner
+    /// waits, the other waiting, so a client's cards can show the truth after a reload.
+    /// </summary>
+    [Test]
+    public async Task TheApprovals_SayWhereEachRequestStands()
+    {
+        var (chat, asked) = await AskedAsync();
+        await using var _ = chat;
+        using var yes = await chat.AnswerAsync(asked[0].RequestId!, approved: true);
+
+        using var read = await chat.Client.GetAsync($"{chat.Session}/approvals");
+        var states = await read.Content.ReadFromJsonAsync<ApprovalStatesReply>(SessionJson.SnakeCase);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(read.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            Assert.That(states?.Approvals, Is.EqualTo(new[]
+            {
+                new ApprovalRequestState(asked[0].RequestId!, ApprovalStage.Answered, ApprovalOutcome.Approved),
+                new ApprovalRequestState(asked[1].RequestId!, ApprovalStage.Waiting, null)
+            }));
+        });
+    }
+
+    /// <summary>The approvals of a chat the API doesn't hold are not found.</summary>
+    [Test]
+    public async Task TheApprovalsOfAnUnknownChat_AreNotFound()
+    {
+        var (chat, _) = await AskedAsync();
+        await using var _ = chat;
+
+        using var read = await chat.Client.GetAsync("/v1/sessions/sess_never/approvals");
+
+        Assert.That(read.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
+    }
+
     /// <summary>The kept turn holds a piece of this kind.</summary>
     private static bool Holds<T>(StoredTurn turn) =>
         turn.Messages.SelectMany(message => message.Contents).OfType<T>().Any();

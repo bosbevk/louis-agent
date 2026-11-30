@@ -34,6 +34,12 @@ internal sealed class ApprovalAnswers
     /// </summary>
     public const string ForThisChatMark = "approved_for_this_chat";
 
+    /// <summary>
+    /// The mark a rejection carries in the history when the person's new message wrote its set over, so it reads
+    /// back as written over rather than a no.
+    /// </summary>
+    public const string WrittenOverMark = "written_over";
+
     /// <summary>The calls approved for the rest of this chat, each its tool and its exact arguments.</summary>
     private readonly HashSet<CallKey> _approvedForThisChat = [];
 
@@ -135,7 +141,8 @@ internal sealed class ApprovalAnswers
             _kept.Clear();
             _forThisChat.Clear();
             var rejections = pending.Waiting
-                .Select(request => AnswerTo(request, approved: false, AgentToolMessage.ApprovalNotAnswered));
+                .Select(request => AnswerTo(request, approved: false, AgentToolMessage.ApprovalNotAnswered))
+                .Select(rejection => Marked(rejection, WrittenOverMark));
             return [new ChatMessage(ChatRole.User, [.. rejections])];
         }
     }
@@ -197,7 +204,7 @@ internal sealed class ApprovalAnswers
         lock (_gate)
         {
             var marked = history.SelectMany(message => message.Contents).OfType<ToolApprovalResponseContent>()
-                .Where(answer => answer.Approved && IsMarked(answer))
+                .Where(answer => answer.Approved && IsMarked(answer, ForThisChatMark))
                 .Select(answer => answer.ToolCall).OfType<FunctionCallContent>();
             foreach (var call in marked) _approvedForThisChat.Add(CallKey.Of(call));
         }
@@ -210,18 +217,65 @@ internal sealed class ApprovalAnswers
     private ToolApprovalResponseContent Commit(ToolApprovalRequestContent request)
     {
         var answer = _kept[request.RequestId];
-        if (!_forThisChat.Contains(request.RequestId)) return answer;
+        return _forThisChat.Contains(request.RequestId) ? Marked(answer, ForThisChatMark) : answer;
+    }
+
+    /// <summary>The answer, carrying the mark in the history.</summary>
+    private static ToolApprovalResponseContent Marked(ToolApprovalResponseContent answer, string mark)
+    {
         answer.AdditionalProperties ??= [];
-        answer.AdditionalProperties[ForThisChatMark] = true;
+        answer.AdditionalProperties[mark] = true;
         return answer;
     }
 
     /// <summary>
     /// The answer carries the mark: as written, or as read back from JSON, where the value comes back a JSON true.
     /// </summary>
-    private static bool IsMarked(ToolApprovalResponseContent answer) =>
-        answer.AdditionalProperties?.TryGetValue(ForThisChatMark, out var mark) == true &&
-        mark is true or JsonElement { ValueKind: JsonValueKind.True };
+    private static bool IsMarked(ToolApprovalResponseContent answer, string mark) =>
+        answer.AdditionalProperties?.TryGetValue(mark, out var value) == true &&
+        value is true or JsonElement { ValueKind: JsonValueKind.True };
+
+    /// <summary>
+    /// Every request the history asked, in the order asked, with where it stands: settled in the history, an answer
+    /// kept while its set waits, or no answer yet.
+    /// </summary>
+    public ApprovalStatesReply StatesOf(IReadOnlyList<ChatMessage> history)
+    {
+        lock (_gate)
+        {
+            var contents = history.SelectMany(message => message.Contents).ToList();
+            var settled = contents.OfType<ToolApprovalResponseContent>().DistinctBy(answer => answer.RequestId)
+                .ToDictionary(answer => answer.RequestId, StringComparer.Ordinal);
+            var states = contents.OfType<ToolApprovalRequestContent>().DistinctBy(request => request.RequestId)
+                .Select(request => StateOf(request.RequestId, settled)).ToList();
+            return new ApprovalStatesReply(states);
+        }
+    }
+
+    /// <summary>Where one request stands; asked under the lock.</summary>
+    /// <remarks>Guard clauses (ADR 0051): settled, then kept, then waiting.</remarks>
+    private ApprovalRequestState StateOf(string requestId,
+        IReadOnlyDictionary<string, ToolApprovalResponseContent> settled)
+    {
+        if (settled.TryGetValue(requestId, out var done))
+            return new ApprovalRequestState(requestId, ApprovalStage.Done,
+                OutcomeOf(done, IsMarked(done, ForThisChatMark)));
+        if (_kept.TryGetValue(requestId, out var kept))
+            return new ApprovalRequestState(requestId, ApprovalStage.Answered,
+                OutcomeOf(kept, _forThisChat.Contains(requestId)));
+        return new ApprovalRequestState(requestId, ApprovalStage.Waiting, Outcome: null);
+    }
+
+    /// <summary>What an answer came to.</summary>
+    /// <remarks>A switch on the answer's shape (ADR 0051), one arm an outcome.</remarks>
+    private static ApprovalOutcome OutcomeOf(ToolApprovalResponseContent answer, bool forThisChat) =>
+        (answer.Approved, forThisChat, IsMarked(answer, WrittenOverMark)) switch
+        {
+            (true, true, _) => ApprovalOutcome.ApprovedForThisChat,
+            (true, false, _) => ApprovalOutcome.Approved,
+            (false, _, true) => ApprovalOutcome.WrittenOver,
+            _ => ApprovalOutcome.Rejected
+        };
 
     /// <summary>The requests that wait with no answer kept.</summary>
     private int CountOutstanding(PendingApprovals pending) =>

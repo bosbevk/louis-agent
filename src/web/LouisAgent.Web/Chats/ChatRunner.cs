@@ -224,6 +224,8 @@ public sealed class ChatRunner(
         if (answer.Request.State != ApprovalState.Waiting) return;
         var sent = await Approvals.AnswerAsync(chat.SessionId, answer);
         Notice = sent.Refusal;
+        // A refused answer may be a stale card: it shows what the API holds instead.
+        if (sent.Refusal is not null) await ShowApprovalsAsTheApiHoldsThemAsync();
         Changed?.Invoke();
         if (!sent.GoesOn) return;
 
@@ -231,12 +233,26 @@ public sealed class ChatRunner(
         chat.Turns.Add(turn);
         chat.UpdatedAt = _clock.GetUtcNow();
         await Player.PlayAsync(chat, turn, Approvals.GoOn(chat.SessionId, () => turn.ServerPaced = true));
+        // A turn that couldn't go on leaves the set as the API holds it, perhaps waiting again.
+        if (turn.Error is not null) await ShowApprovalsAsTheApiHoldsThemAsync();
+    }
+
+    /// <summary>
+    /// Shows the chat's cards as the API holds their requests, as a chat opens and after a turn that couldn't go on:
+    /// the browser shows the engine's decisions, never its own.
+    /// </summary>
+    public async Task ShowApprovalsAsTheApiHoldsThemAsync()
+    {
+        if (Chat is not { } chat) return;
+        await Approvals.ShowAsTheApiHoldsAsync(chat);
+        Changed?.Invoke();
     }
 
     /// <summary>
     /// The person's decision about a skill the agent made: sent, shown on the skill, and no turn played; a refused one
     /// says why.
     /// </summary>
+
     public async Task DecideSkillAsync(SkillAnswer answer)
     {
         if (Chat is not { } chat || Streaming) return;

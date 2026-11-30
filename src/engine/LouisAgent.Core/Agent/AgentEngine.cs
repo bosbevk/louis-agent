@@ -243,6 +243,13 @@ public sealed class AgentEngine
         conversation.Answers.Record(conversation.Messages, requestId, choice);
 
     /// <summary>
+    /// Every request for approval the chat asked, with where it stands and what it came to: the engine's truth, which
+    /// a host's client shows rather than keeps its own. The host reads it while no turn runs.
+    /// </summary>
+    public ApprovalStatesReply ApprovalStates(Conversation conversation) =>
+        conversation.Answers.StatesOf(conversation.Messages);
+
+    /// <summary>
     /// The person's decision about a skill the agent made: every chat, only the chat that made it, or none; the typed
     /// /approve and /reject decide through the same operation.
     /// </summary>

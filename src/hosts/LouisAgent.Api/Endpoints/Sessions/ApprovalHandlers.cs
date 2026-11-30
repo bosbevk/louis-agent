@@ -24,6 +24,10 @@ using DecisionAnswer = Microsoft.AspNetCore.Http.HttpResults.Results<
     Microsoft.AspNetCore.Http.HttpResults.JsonHttpResult<
         LouisAgent.SessionStream.Wire.Replies.Skills.SkillDecisionReceipt>,
     Microsoft.AspNetCore.Http.HttpResults.JsonHttpResult<LouisAgent.Api.Contracts.ApiError>>;
+using StatesAnswer = Microsoft.AspNetCore.Http.HttpResults.Results<
+    Microsoft.AspNetCore.Http.HttpResults.JsonHttpResult<
+        LouisAgent.SessionStream.Wire.Replies.Approvals.ApprovalStatesReply>,
+    Microsoft.AspNetCore.Http.HttpResults.JsonHttpResult<LouisAgent.Api.Contracts.ApiError>>;
 using TurnAnswer = Microsoft.AspNetCore.Http.HttpResults.Results<
     Microsoft.AspNetCore.Http.HttpResults.ServerSentEventsResult<string>,
     Microsoft.AspNetCore.Http.HttpResults.JsonHttpResult<LouisAgent.Api.Contracts.ApiError>>;
@@ -48,6 +52,19 @@ internal sealed class ApprovalHandlers(AgentHostContext host)
 {
     /// <summary>A line per turn beside the ledger, for the admin's overview; none when the ledger is off.</summary>
     private readonly TurnLog _turns = new(host.Agent.UsageLedger ? host.Agent.LogDirectory : null);
+
+    /// <summary>
+    /// Every request for approval the chat asked, each with where it stands and what it came to, the engine's truth a
+    /// client's cards show: 404 for an unknown session, 409 while a turn runs.
+    /// </summary>
+    public async Task<StatesAnswer> States(string id, AgentSessions sessions)
+    {
+        if (await sessions.GetAsync(id) is not { } session) return RefuseUnknownSession(id);
+        // Read under the turn's lock, so a snapshot never shows a turn halfway through changing it.
+        if (!session.TryWhileIdle(() => session.Engine.ApprovalStates(session.Conversation), out var states))
+            return SessionHandlers.RefuseBusy(session);
+        return TypedResults.Json(states, SessionJson.SnakeCase);
+    }
 
     /// <summary>
     /// Records the person's answer to one request: 404 for an unknown session or a request the chat never made, 403

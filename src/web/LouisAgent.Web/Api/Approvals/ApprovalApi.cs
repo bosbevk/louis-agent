@@ -24,6 +24,10 @@ public sealed class ApprovalApi(AgentApi api)
             SessionJson.SnakeCase);
     }
 
+    /// <summary>Every request for approval the chat asked, with where it stands, as the API holds it.</summary>
+    public Task<ApprovalStatesReply> StatesAsync(string sessionId) =>
+        api.GetAsync<ApprovalStatesReply>($"v1/sessions/{sessionId}/approvals", SessionJson.SnakeCase);
+
     /// <summary>Takes the person's decision about a skill the agent made. A refusal throws.</summary>
     public Task<SkillDecisionReceipt> DecideAsync(string sessionId, string name, SkillDecision decision)
     {

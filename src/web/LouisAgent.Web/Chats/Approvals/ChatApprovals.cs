@@ -1,4 +1,5 @@
 using LouisAgent.SessionStream;
+using LouisAgent.SessionStream.Wire.Replies.Approvals;
 using LouisAgent.Web.Api.Approvals;
 using LouisAgent.Web.Chats.Approvals.Skills;
 using LouisAgent.Web.Chats.Words;
@@ -58,4 +59,40 @@ public sealed class ChatApprovals(ApprovalApi approvals, ChatWords words)
     /// <summary>The events of the turn the answers send.</summary>
     public IAsyncEnumerable<SessionEvent> GoOn(string sessionId, Action onServerPaced) =>
         approvals.GoOnAsync(sessionId, onServerPaced);
+
+    /// <summary>
+    /// Shows each of the chat's cards as the API holds its request, so the browser never keeps an answer of its own:
+    /// one the API kept shows, and a set it waits on again shows its buttons again. A chat the API can say nothing
+    /// about, or one with no cards, keeps its cards as they are.
+    /// </summary>
+    public async Task ShowAsTheApiHoldsAsync(Chat chat)
+    {
+        var cards = chat.Turns.SelectMany(turn => turn.Approvals)
+            .ToDictionary(request => request.RequestId, StringComparer.Ordinal);
+        if (cards.Count == 0) return;
+        ApprovalStatesReply held;
+        try
+        {
+            held = await approvals.StatesAsync(chat.SessionId);
+        }
+        catch (Exception)
+        {
+            // Nothing to show it by: a chat the API let go, or a network that failed, keeps its cards as they are.
+            return;
+        }
+
+        var shown = held.Approvals.Where(state => cards.ContainsKey(state.RequestId));
+        foreach (var state in shown) cards[state.RequestId].State = StateOf(state);
+    }
+
+    /// <summary>The card's state for what the API holds of its request.</summary>
+    /// <remarks>A switch on the stage and the outcome (ADR 0051), one arm a state.</remarks>
+    private static ApprovalState StateOf(ApprovalRequestState held) => (held.Stage, held.Outcome) switch
+    {
+        (ApprovalStage.Waiting, _) => ApprovalState.Waiting,
+        (_, ApprovalOutcome.Approved) => ApprovalState.Approved,
+        (_, ApprovalOutcome.ApprovedForThisChat) => ApprovalState.ApprovedForThisChat,
+        (_, ApprovalOutcome.WrittenOver) => ApprovalState.WrittenOver,
+        _ => ApprovalState.Rejected
+    };
 }

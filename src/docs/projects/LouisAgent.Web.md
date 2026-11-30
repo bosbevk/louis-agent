@@ -141,6 +141,12 @@ answered one too. The chat marks exactly those, and only when the event arrives 
 were. A written-over card says "Not answered. You wrote instead." with no buttons, the state is saved with the turn
 so a reload shows the same, and an answer to a request no longer waiting sends nothing.
 
+The browser never keeps a decision of its own, though: what it saved is only what it last showed. When the chat page
+opens a chat, after an answer the API refuses (a stale card), and after an answers' turn that couldn't go on, the
+runner asks the API where each request stands (`GET .../approvals`) and shows every card as the API holds it
+(`ChatApprovals.ShowAsTheApiHoldsAsync`). So an answer the API kept before a reload shows on its card, and a set the
+API waits on again, after a failed turn or an API restart that lost a half-answered set, shows its buttons again.
+
 A skill the agent made in a turn comes as a `skill_drafted` event, which becomes a `DraftedSkill` on the turn, and
 `TurnView` draws a `SkillCard` for it, its name and what it does, with three buttons: Approve for every chat, Only
 this chat, and Reject. Until one is pressed no chat can use the skill. A press goes to `ChatRunner.DecideSkillAsync`,

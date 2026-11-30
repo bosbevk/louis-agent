@@ -167,8 +167,11 @@ public partial class ChatShell : IAsyncDisposable
         }
     }
 
-    /// <summary>Opens the chat the address names.</summary>
-    protected override void OnParametersSet()
+    /// <summary>
+    /// Opens the chat the address names, its approval cards shown as the API holds their requests, not as this browser
+    /// last saved them.
+    /// </summary>
+    protected override async Task OnParametersSetAsync()
     {
         // A site's page redraws for its own reasons, which sets these again: only a new address opens another chat.
         if (SessionId == _shownSession) return;
@@ -177,6 +180,7 @@ public partial class ChatShell : IAsyncDisposable
         var chat = Store.Find(SessionId);
         Runner.Chat = chat;
         if (SessionId is not null && chat is null && !Runner.Streaming) Runner.Notice = Text.ChatNotSaved;
+        if (chat is not null) await Runner.ShowApprovalsAsTheApiHoldsThemAsync();
     }
 
     /// <summary>Does what had to wait for the draw, such as putting the cursor in the message box.</summary>

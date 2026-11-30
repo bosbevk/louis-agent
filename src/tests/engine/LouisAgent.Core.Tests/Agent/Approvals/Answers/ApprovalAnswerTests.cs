@@ -118,4 +118,55 @@ public class ApprovalAnswerTests
             Assert.That(chat.Paid, Is.Empty);
         });
     }
+
+    /// <summary>
+    /// The engine says where each request stands: an answer kept while another request of its set waits is
+    /// answered, the other waiting; once the set goes on, each is done with what it came to.
+    /// </summary>
+    [Test]
+    public async Task EachRequestsState_IsWaitingAnsweredOrDone_WithWhatItCameTo()
+    {
+        var chat = new PayingChat(5, 9);
+        await chat.AskAsync();
+        chat.Engine.AnswerApproval(chat.Conversation, chat.RequestFor("c1"), ApprovalChoice.ApprovedForThisChat);
+        var halfway = chat.Engine.ApprovalStates(chat.Conversation).Approvals;
+        chat.Answer("c2", approved: false);
+        await chat.ResumeAsync();
+
+        var settled = chat.Engine.ApprovalStates(chat.Conversation).Approvals;
+        Assert.Multiple(() =>
+        {
+            Assert.That(halfway, Is.EqualTo(new[]
+            {
+                new ApprovalRequestState(chat.RequestFor("c1"), ApprovalStage.Answered,
+                    ApprovalOutcome.ApprovedForThisChat),
+                new ApprovalRequestState(chat.RequestFor("c2"), ApprovalStage.Waiting, null)
+            }));
+            Assert.That(settled.Select(state => (state.Stage, state.Outcome)),
+                Is.EqualTo(new (ApprovalStage, ApprovalOutcome?)[]
+                {
+                    (ApprovalStage.Done, ApprovalOutcome.ApprovedForThisChat),
+                    (ApprovalStage.Done, ApprovalOutcome.Rejected)
+                }));
+        });
+    }
+
+    /// <summary>A set the person's message wrote over is done, every request of it written over.</summary>
+    [Test]
+    public async Task ASetWrittenOver_IsDone_EveryRequestWrittenOver()
+    {
+        var chat = new PayingChat(5, 9);
+        await chat.AskAsync();
+        chat.Answer("c1", approved: true);
+
+        await chat.SayAsync("never mind");
+
+        var states = chat.Engine.ApprovalStates(chat.Conversation).Approvals;
+        Assert.That(states.Select(state => (state.Stage, state.Outcome)),
+            Is.EqualTo(new (ApprovalStage, ApprovalOutcome?)[]
+            {
+                (ApprovalStage.Done, ApprovalOutcome.WrittenOver),
+                (ApprovalStage.Done, ApprovalOutcome.WrittenOver)
+            }));
+    }
 }
