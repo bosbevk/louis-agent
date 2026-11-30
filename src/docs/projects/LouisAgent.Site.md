@@ -176,10 +176,15 @@ window and the bar at the foot of the page are one guide: what a visitor types i
 while the window is in view it answers and the bar stands folded as a small button. The agent's mark in its four
 states is on the theme page, `/framework/theme`, beside the looks.
 
-Under the hero runs the tape, one line of what the agents did that never stops. Then comes what
-it does, as four glass cards, "It does more than chat.", each card something the owner can watch happen. Where it
-runs comes next, "Your data stays in South Africa.": we host it in Azure's South African region, a bigger business may
-keep it on its own servers, and the data stays where it's put.
+Under the hero comes the morning after, "In the morning, the request is waiting.", with the line "Who asked, what
+for and how to reach them, sent once they said yes." It's the same street by day, every sign turned to OPEN and the
+guesthouse back in its place, a file drawn by the framework's `MarkImage`. Under the picture a panel holds the
+guesthouse's booking request as three facts: who asked, what for and how to reach them. They are the request the
+guesthouse demo sends once its guest says yes, Marike Botha and the garden room for Friday and Saturday night for two
+and a dog, so the guest in the window at night is the one whose request waits in the morning. The three facts are
+`LandingWords.Morning`, a dictionary keyed by `MorningFact` (ADR 0132), so the section's markup only configures the
+framework's band, panel and facts. Where it runs comes later, "Your data stays in South Africa.": we host it in
+Azure's South African region, a bigger business may keep it on its own servers, and the data stays where it's put.
 
 In the middle stands the brand, "Meet Orbi.": the violet ball at the foot of the page is the agent, Orbi, and the
 owner's agent gets a name and a look of its own. The mark stands large with the name on black, white, violet and
@@ -488,7 +493,7 @@ The place to look a file up. The site is `src/site/LouisAgent.Site/`, and its ho
 | `Components/` | `Cv/` (the CV's view, its parts and its print), `Guide/` (`ExpertChat`, the framework's `ChatWidget` with the guide as the bar, and the corner's LinkedIn; `WindowGuide`, the same guide in place; `GuideWords`, the words both say), `Landing/` (the hero on its street, who builds it, the contact strip, and under `Offer/` the bands of the offer), `Showroom/` (`SiteDemos`, a business's demo, each business's mock website in `Websites/`, and the three windows on the start in `Windows/`), `Trust/` (`FactBand`, one part of the trust page), `WorkWithUs/` (`WorkTiles`, one list of the Work with us page as tiles) |
 | `Resumes/` | The CV's records by concern (`Basics/`, `History/`, `Skills/`, `Privacy/`), `ResumeReader`, `ResumeDates`, where a page gets it (`Sources/`) and the editor's draft (`Drafts/`) |
 | `Admin/` | The site's own area of the admin: `ResumeArea`, its link and card, `ResumeEditor` at `/admin/resume`, the page inside it (`ResumeSheet`) and `Forms/OffPageForm`; outside `Pages/`, so the page rules don't count it |
-| `Content/` | `SiteFacts`, the site's facts for search engines; `Cv` and `cv.json`, the CV the site is built with; `Trust/` (`TrustFact`, `TrustFacts`, `DataHandlers`), what the trust page says; `WorkWithUs/` (`WorkWithUsWords`, `WorkTile`, `PaymentShare`, and their parts' enums in `Parts/`), what the Work with us page says |
+| `Content/` | `SiteFacts`, the site's facts for search engines; `Cv` and `cv.json`, the CV the site is built with; `Trust/` (`TrustFact`, `TrustFacts`, `DataHandlers`), what the trust page says; `WorkWithUs/` (`WorkWithUsWords`, `WorkTile`, `PaymentShare`, and their parts' enums in `Parts/`), what the Work with us page says; `Landing/` (`LandingWords`, and its parts' enums in `Parts/`), what the landing's lists say |
 | `LouisAgentDevAreas.cs` | The site's areas: the showroom, the focuses, the guide's chips, the bar opening under the pointer, the admin and the CV's area, its places, and glass, flat and After hours |
 | `Styles/app.scss` | The framework's Sass, the three themes, the paper sheets and the landing's street, `landing/_street.scss` ([ADR 0085](../adr/0085-styles-are-written-in-sass.md)); the build makes `wwwroot/css/app.css` |
 | `wwwroot/` | `index.html` with its link card, the brand, the icons, the showroom's photos, the recordings, `sitemap.xml` and `robots.txt`; the CSS is built, and isn't in git |

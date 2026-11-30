@@ -1,6 +1,7 @@
 using LouisAgent.Choices;
 using LouisAgent.Identities.Guide;
 using LouisAgent.Site.Components.Showroom.Windows;
+using LouisAgent.Site.Content.Landing;
 using LouisAgent.Site.Pages;
 using LouisAgent.Site.Tests.Pages;
 using LouisAgent.Web.Controls.Hero;
@@ -14,6 +15,9 @@ namespace LouisAgent.Site.Tests.Components.Landing;
 /// </summary>
 public class LandingStoryTests
 {
+    /// <summary>The street by day, where the site keeps it.</summary>
+    private const string MorningPicture = "src/site/LouisAgent.Site/wwwroot/images/landing/street-morning.svg";
+
     /// <summary>
     /// The hero is the street after closing time (F185.3, Louis's pick 2, "The window is its own piece"): the hero
     /// stands on the street as its ground, named by the site's class, and the guesthouse's lit window stands beside
@@ -45,8 +49,8 @@ public class LandingStoryTests
 
     /// <summary>
     /// The sections, in the order a buyer meets them (F185.3, Louis's pick 1, "The five, plus where it runs"): the
-    /// brand, custom agents, who builds it, what it does and the tape have left the landing. The guide's panel in
-    /// the lit window is a dialog, not a section of the page, so it is left out.
+    /// street, the morning after, the demos, where it runs and the last strip. The guide's panel in the lit window
+    /// is a dialog, not a section of the page, so it is left out.
     /// </summary>
     [Test]
     public void TheLanding_TellsItsStory_OfferFirst()
@@ -56,8 +60,38 @@ public class LandingStoryTests
         var cut = ctx.Render<HomePage>();
 
         Assert.That(cut.FindAll("section:not([role=dialog])").Select(section => section.Id),
-            Is.EqualTo(new[] { "top", "demos", "for-you", "contact" }));
+            Is.EqualTo(new[] { "top", "morning", "demos", "for-you", "contact" }));
     }
+
+    /// <summary>
+    /// The morning after (F185.3, Louis's words "In the morning, the request is waiting."): the same street by day,
+    /// drawn from its file, and the guesthouse's request on a panel, one fact for each part of it, in its order.
+    /// </summary>
+    [Test]
+    public void TheMorning_ShowsTheStreetByDay_AndTheRequestWaiting()
+    {
+        using var ctx = SitePageContext.Create();
+
+        var band = ctx.Render<HomePage>().Find("section#morning");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(band.QuerySelector("h2")!.TextContent, Is.EqualTo("In the morning, the request is waiting."));
+            Assert.That(band.QuerySelector("p.summary")!.TextContent,
+                Is.EqualTo("Who asked, what for and how to reach them, sent once they said yes."));
+            Assert.That(band.QuerySelector("img.mark-image")?.GetAttribute("src"),
+                Is.EqualTo("images/landing/street-morning.svg"));
+            Assert.That(band.QuerySelectorAll(".panel .fact b").Select(fact => fact.TextContent),
+                Is.EqualTo(LandingWords.Morning.InOrder.Select(fact => fact.Value)));
+            Assert.That(band.QuerySelectorAll(".panel .fact span").Select(fact => fact.TextContent),
+                Is.EqualTo(LandingWords.Morning.InOrder.Select(fact => fact.Label)));
+        });
+    }
+
+    /// <summary>The morning's picture is a file the site ships, so the page never draws a broken image.</summary>
+    [Test]
+    public void TheMorningsPicture_IsOnDisk() =>
+        Assert.That(File.Exists(Path.Combine(TestPaths.RepoRoot, MorningPicture)), Is.True);
 
     /// <summary>
     /// The hero no longer draws the agent's mark in its four states (F185.3, Louis's pick 6, "On the theme page,

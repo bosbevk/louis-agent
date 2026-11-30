@@ -1,0 +1,23 @@
+@* The morning after (F185.3): the same street by day, every sign turned to OPEN, drawn from its file by the
+   framework's MarkImage (ADR 0125), and the guesthouse's booking request waiting on a panel, one fact for who asked,
+   what for and how to reach them, in the demo's own words from LandingWords. *@
+<Band Id="morning" Topic="the morning after" Title="In the morning, the request is waiting." Summary="Who asked, what for and how to reach them, sent once they said yes.">
+    <MarkImage Src="images/landing/street-morning.svg" />
+    <Panel Part="morning-request">
+        <Topic>booking request</Topic>
+        <Title>Seemeeu Guesthouse</Title>
+        <ChildContent>
+            <Grid Columns="3">
+                @foreach (var fact in Request)
+                {
+                    <GridCell>
+                        <Fact>
+                            <Value>@fact.Value</Value>
+                            <Label>@fact.Label</Label>
+                        </Fact>
+                    </GridCell>
+                }
+            </Grid>
+        </ChildContent>
+    </Panel>
+</Band>
