@@ -53,6 +53,10 @@
         {
             <ApprovalCard Request="request" OnAnswer="AnswerAsync"/>
         }
+        @foreach (var skill in Turn.DraftedSkills)
+        {
+            <SkillCard Skill="skill" OnDecide="DecideAsync"/>
+        }
         @if (ShowUsage && Turn.Usage is { } usage)
         {
             <div class="usage" title="@UsageFormat.Detail(usage, Currency)">@UsageFormat.Line(usage, Currency)</div>

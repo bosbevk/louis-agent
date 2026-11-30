@@ -2,13 +2,16 @@ using LouisAgent.Choices;
 using LouisAgent.SessionStream;
 using LouisAgent.SessionStream.Wire.Replies;
 using LouisAgent.SessionStream.Wire.Replies.Approvals;
+using LouisAgent.SessionStream.Wire.Replies.Skills;
 using LouisAgent.SessionStream.Wire.Requests.Approvals;
+using LouisAgent.SessionStream.Wire.Requests.Skills;
 
 namespace LouisAgent.Web.Api.Approvals;
 
 /// <summary>
-/// The API's two routes for the person's answers to a chat's requests for approval: one records an answer and runs
-/// nothing, the other streams the turn the answers send once none waits.
+/// The API's routes for what the person decides the agent may do: one records an answer to a request for approval and
+/// runs nothing, one streams the turn the answers send once none waits, and one takes a decision about a skill the
+/// agent made.
 /// </summary>
 public sealed class ApprovalApi(AgentApi api)
 {
@@ -18,6 +21,14 @@ public sealed class ApprovalApi(AgentApi api)
         var answer = new ApprovalAnswerRequest(choice.Wire());
         return api.PostAsync<ApprovalAnswerReceipt>(
             $"v1/sessions/{sessionId}/approvals/{Uri.EscapeDataString(requestId)}", answer, SessionJson.SnakeCase);
+    }
+
+    /// <summary>Takes the person's decision about a skill the agent made. A refusal throws.</summary>
+    public Task<SkillDecisionReceipt> DecideAsync(string sessionId, string name, SkillDecision decision)
+    {
+        var decided = new SkillDecisionRequest(decision.Wire());
+        return api.PostAsync<SkillDecisionReceipt>(
+            $"v1/sessions/{sessionId}/skills/{Uri.EscapeDataString(name)}/decision", decided, SessionJson.SnakeCase);
     }
 
     /// <summary>

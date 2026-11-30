@@ -56,7 +56,7 @@
         }
         <MessageList Chat="Runner.Chat" Streaming="Runner.Streaming" Currency="Currency.Current" Content="ViewContent"
                      UserActions="UserActionsOf" AnswerActions="AnswerActionsOf" GoOn="Runner.CarryOnAsync"
-                     Answered="Runner.AnswerApprovalAsync">
+                     Answered="Runner.AnswerApprovalAsync" Decided="Runner.DecideSkillAsync">
             <Empty>
                 @if (Empty is null)
                 {

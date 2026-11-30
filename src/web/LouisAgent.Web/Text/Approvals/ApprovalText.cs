@@ -28,4 +28,19 @@ public sealed record ApprovalText
 
     /// <summary>The line on a card the person rejected.</summary>
     public string Rejected { get; init; } = "Rejected.";
+
+    /// <summary>{0} the skill the agent made, which waits for the person's decision.</summary>
+    public string MadeASkill { get; init; } = "The agent made a skill, {0}. It can't be used until you decide.";
+
+    /// <summary>The button that lets every chat use the skill.</summary>
+    public string ApproveForEveryChat { get; init; } = "Approve for every chat";
+
+    /// <summary>The button that lets this chat use the skill, and no other.</summary>
+    public string KeepForThisChat { get; init; } = "Only this chat";
+
+    /// <summary>The line on a skill's card approved for every chat.</summary>
+    public string ApprovedForEveryChat { get; init; } = "Approved for every chat.";
+
+    /// <summary>The line on a skill's card kept for this chat.</summary>
+    public string KeptForThisChat { get; init; } = "Kept for this chat only.";
 }

@@ -45,6 +45,17 @@ public partial class TurnView : IAsyncDisposable
     [Parameter]
     public EventCallback<ApprovalAnswer> Answered { get; set; }
 
+    /// <summary>Told of the person's decision about a skill the agent made in the turn.</summary>
+    [Parameter]
+    public EventCallback<SkillAnswer> Decided { get; set; }
+
+    /// <summary>Passes a decision on; the finished turn draws again, so the card shows it.</summary>
+    private Task DecideAsync(SkillAnswer answer)
+    {
+        _shouldRender = true;
+        return Decided.InvokeAsync(answer);
+    }
+
     /// <summary>Passes an answer on; the finished turn draws again, so the card shows it.</summary>
     private Task AnswerAsync(ApprovalAnswer answer)
     {
@@ -110,8 +121,11 @@ public partial class TurnView : IAsyncDisposable
     /// <summary>How many of the turn's requests for approval had their answer when it last drew.</summary>
     private int _renderedAnswers;
 
-    /// <summary>How many of the turn's requests for approval have their answer now.</summary>
-    private int Answers => Turn.Approvals.Count(request => request.Answer is not null);
+    /// <summary>
+    /// How many of the turn's requests for approval have their answer now, and of its skills their decision.
+    /// </summary>
+    private int Answers => Turn.Approvals.Count(request => request.Answer is not null) +
+                           Turn.DraftedSkills.Count(skill => skill.Decision is not null);
 
     /// <summary>
     /// Finished turns don't change, so only the streaming one (and its final render) is redrawn; markdown isn't

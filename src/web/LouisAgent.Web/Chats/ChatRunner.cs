@@ -49,7 +49,7 @@ public sealed class ChatRunner(
     private ChatApprovals? _approvals;
 
     /// <summary>The chat's answers to its requests for approval, through the API's two routes.</summary>
-    private ChatApprovals Approvals => _approvals ??= new ChatApprovals(new ApprovalApi(api));
+    private ChatApprovals Approvals => _approvals ??= new ChatApprovals(new ApprovalApi(api), _words);
 
     /// <summary>The chat's asks to go on past its budget, each answer redrawing the page.</summary>
     private ChatAsks Asks => _asks ??= new ChatAsks(_budgets, _clock, () => Changed?.Invoke());
@@ -219,27 +219,26 @@ public sealed class ChatRunner(
     public async Task AnswerApprovalAsync(ApprovalAnswer answer)
     {
         if (Chat is not { } chat || Streaming) return;
-        Notice = null;
-        bool everyOneAnswered;
-        try
-        {
-            everyOneAnswered = await Approvals.AnswerAsync(chat.SessionId, answer);
-        }
-        catch (Exception ex)
-        {
-            // A refused answer, a stale button among them, says why, and its request still waits.
-            Notice = _words.Describe(ex);
-            Changed?.Invoke();
-            return;
-        }
-
+        var sent = await Approvals.AnswerAsync(chat.SessionId, answer);
+        Notice = sent.Refusal;
         Changed?.Invoke();
-        if (!everyOneAnswered) return;
+        if (!sent.GoesOn) return;
 
         var turn = new Turn();
         chat.Turns.Add(turn);
         chat.UpdatedAt = DateTimeOffset.Now;
         await Player.PlayAsync(chat, turn, Approvals.GoOn(chat.SessionId, () => turn.ServerPaced = true));
+    }
+
+    /// <summary>
+    /// The person's decision about a skill the agent made: sent, shown on the skill, and no turn played; a refused one
+    /// says why.
+    /// </summary>
+    public async Task DecideSkillAsync(SkillAnswer answer)
+    {
+        if (Chat is not { } chat) return;
+        Notice = (await Approvals.DecideAsync(chat.SessionId, answer)).Refusal;
+        Changed?.Invoke();
     }
 
     /// <summary>Asks the API to cancel the turn; if it refuses, the notice says why.</summary>

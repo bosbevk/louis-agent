@@ -66,6 +66,13 @@ public partial class MessageList : IAsyncDisposable
     [Parameter]
     public EventCallback<ApprovalAnswer> Answered { get; set; }
 
+    /// <summary>
+    /// What a button on a skill the agent made does: the chat that owns a runner sends the decision; a recording
+    /// gives none.
+    /// </summary>
+    [Parameter]
+    public EventCallback<SkillAnswer> Decided { get; set; }
+
     private ScrollArea _messages = null!;
     private ChatModel? _shown;
     private bool _wasStreaming;

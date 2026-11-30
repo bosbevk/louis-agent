@@ -63,6 +63,12 @@ public sealed class Turn
     public List<PendingApproval> Approvals { get; init; } = [];
 
     /// <summary>
+    /// The skills the agent made in this turn, each waiting for the person's decision; kept, so the cards still ask
+    /// after a reload.
+    /// </summary>
+    public List<DraftedSkill> DraftedSkills { get; init; } = [];
+
+    /// <summary>
     /// The answer's words are what came last: the turn ends in text, not in thinking or a tool call. The
     /// agent's orb speaks while they arrive.
     /// </summary>

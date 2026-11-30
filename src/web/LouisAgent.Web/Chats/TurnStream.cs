@@ -62,6 +62,11 @@ public static class TurnStream
                 });
                 break;
 
+            case SkillDrafted { Name: { } skill } drafted:
+                // A skill the agent made, which waits for the person's decision on its card.
+                turn.DraftedSkills.Add(new DraftedSkill { Name = skill, Description = drafted.Description });
+                break;
+
             case BudgetWarned warned:
                 // The newest warning takes the older one's place; the answer's blocks go on around it.
                 turn.Warning = warned.Message ?? turn.Warning;
