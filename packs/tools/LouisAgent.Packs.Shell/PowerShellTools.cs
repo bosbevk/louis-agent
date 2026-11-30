@@ -30,6 +30,7 @@ public sealed class PowerShellTools
         "the process is killed after timeoutSeconds (default 60, max 600). Use this for Windows-specific automation, " +
         ".NET object pipelines, or PowerShell cmdlets; for portable shell scripting or Unix text tools use BashRun " +
         "instead.")]
+    [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
     public string PowerShellRun(
         [Description("Inline PowerShell script to run (leave empty when using scriptPath)")]
         string script = "",
@@ -77,6 +78,7 @@ public sealed class PowerShellTools
                  "PowerShellRun failure caused by a missing interpreter before retrying the same script, or to confirm which " +
                  "PowerShell edition's cmdlets are actually available. It makes no changes and runs only a fixed version probe, " +
                  "not arbitrary commands.")]
+    [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
     public string PowerShellInfo()
     {
         var result = _runner.RunScript("""

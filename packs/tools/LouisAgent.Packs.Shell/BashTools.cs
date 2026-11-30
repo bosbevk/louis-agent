@@ -32,6 +32,7 @@ public sealed class BashTools
                  "scripting, piping, and Unix-style text processing (grep/sed/awk/jq); for dotnet build/test/run use the " +
                  "dedicated DotNet tools instead, and for file reads/writes use the WorkspaceTools file tools rather than " +
                  "cat/echo through bash.")]
+    [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
     public string BashRun(
         [Description("Inline bash script to run (leave empty when using scriptPath)")]
         string script = "",
@@ -83,6 +84,7 @@ public sealed class BashTools
         "present on PATH. Use this to diagnose a BashRun failure caused by a missing interpreter or missing tool before " +
         "retrying the same script. It makes no changes and has no side effects; it runs only a fixed version/tool-" +
         "presence probe, never arbitrary commands.")]
+    [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
     public string BashInfo()
     {
         if (BashRunner.FindBash() is not { } bash) return BashRunner.NotInstalledMessage;

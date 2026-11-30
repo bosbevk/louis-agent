@@ -53,6 +53,13 @@ config value, are read-only and idempotent. What throws work away or rewrites hi
 a commit, a branch, a tag, a merge, a cherry-pick, a stash, staging, a new remote, is not destructive; a commit, a
 merge, a cherry-pick and a stash are not idempotent, since a second call adds again.
 
+The .NET and shell packs start processes, and a process can do more than its description says: a build or a test runs
+the project's own code, a restore reaches package feeds, and a script can do anything its interpreter can. So every
+tool of theirs that starts a process is declared destructive, open-world and not idempotent, whatever command it
+means to run. That holds for the info probes too, `DotNetSdkInfo`, `BashInfo`, `PowerShellInfo` and `PythonInfo`,
+though each runs only a fixed command. The one exception is `DotNetListProjects`, which starts no process and only
+lists the workspace's files, so it is read-only, idempotent and closed-world.
+
 ## How it works
 
 A toolset opened, then a call, step by step.

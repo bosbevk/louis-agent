@@ -1,48 +1,19 @@
 using System.Reflection;
-using LouisAgent.Choices;
 using LouisAgent.Composition.Packs;
 using LouisAgent.Composition.Tools;
-using LouisAgent.Packs.DotNet;
-using LouisAgent.Packs.Shell;
 using Microsoft.Extensions.FileProviders;
 
 namespace LouisAgent.Packs.Rules.Tests;
 
 /// <summary>
 /// Every tool of every pack declares what it does to the world, so the approval policy and the MCP server read a
-/// declaration, never a forgotten default. The packs move one by one: a pack still on the list may have tools that
-/// declare nothing, and the list only shrinks.
+/// declaration, never a forgotten default.
 /// </summary>
 public class EveryToolDeclaresItsEffectTests
 {
-    /// <summary>
-    /// The packs whose tools don't all declare their effect yet; a pack leaves when its tools do, and the list goes
-    /// when it is empty.
-    /// </summary>
-    private static readonly HashSet<string> NotYetMoved =
-    [
-        DotNetToolset.DotNet.Wire(), ShellPackName.Shell.Wire()
-    ];
-
-    /// <summary>Every tool of a pack that has moved declares its effect.</summary>
+    /// <summary>Every tool of every pack declares its effect.</summary>
     [Test]
-    public void EveryTool_OfAMovedPack_DeclaresItsEffect() =>
-        Assert.That(Undeclared(EveryPack.All.Where(pack => !NotYetMoved.Contains(pack.Name))), Is.Empty);
-
-    /// <summary>Every name on the list is a pack, so a typo or a stale name can't keep one outside the rule.</summary>
-    [Test]
-    public void EveryPackNotYetMoved_IsAPack() =>
-        Assert.That(NotYetMoved, Is.SubsetOf(EveryPack.All.Select(pack => pack.Name)));
-
-    /// <summary>A pack on the list still has a tool to declare; one whose tools all declare leaves it.</summary>
-    [Test]
-    public void EveryPackNotYetMoved_StillHasAToolToDeclare()
-    {
-        var done = EveryPack.All.Where(pack => NotYetMoved.Contains(pack.Name) && !Undeclared([pack]).Any())
-            .Select(pack => pack.Name);
-
-        Assert.That(done, Is.Empty, "its tools all declare their effect: take it off the list");
-    }
+    public void EveryTool_OfEveryPack_DeclaresItsEffect() => Assert.That(Undeclared(EveryPack.All), Is.Empty);
 
     /// <summary>A tool that declares nothing is found, named by its pack, its class and its method.</summary>
     [Test]

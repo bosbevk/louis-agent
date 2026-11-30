@@ -17,7 +17,9 @@ public sealed partial class PythonTools
     private readonly PythonRunner _runner;
 
     /// <param name="workspaceRoot">Where scripts run.</param>
-    /// <param name="venvDirectory">Virtual environment for installed packages; defaults to PYTHON_VENV or a per-user folder.</param>
+    /// <param name="venvDirectory">
+    /// Virtual environment for installed packages; defaults to PYTHON_VENV or a per-user folder.
+    /// </param>
     public PythonTools(string workspaceRoot, string? venvDirectory = null) =>
         _runner = new PythonRunner(workspaceRoot, venvDirectory);
 
@@ -33,6 +35,7 @@ public sealed partial class PythonTools
                  "timeoutSeconds (default 60, max 600) with its exit code and any traceback included in the result. Use this " +
                  "for data processing, calculations, or anything needing a Python package; for simple file reads/writes " +
                  "prefer the WorkspaceTools file tools, and for shell commands prefer BashRun.")]
+    [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
     public string PythonRun(
         [Description("Inline Python source to run (leave empty when using scriptPath)")]
         string code = "",
@@ -79,6 +82,7 @@ public sealed partial class PythonTools
         "pattern before anything runs. Installation can take up to 5 minutes for large packages; call PythonInfo " +
         "afterward to confirm what actually got installed. Use this before PythonRun needs a package that isn't " +
         "already present — check PythonInfo first if unsure what's installed.")]
+    [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
     public string PythonInstallPackages(
         [Description("Space-separated pip requirement specifiers, e.g. 'requests' or 'numpy>=2 pandas==2.2.2'")]
         string packages)
@@ -109,6 +113,7 @@ public sealed partial class PythonTools
                  "package is already available before calling PythonInstallPackages, or to diagnose a PythonRun failure caused " +
                  "by a missing interpreter or package. It makes no changes and runs only version/package-listing probes, not " +
                  "arbitrary commands.")]
+    [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
     public string PythonInfo()
     {
         if (_runner.ResolveInterpreter() is not { } python) return PythonRunner.NotInstalledMessage;
