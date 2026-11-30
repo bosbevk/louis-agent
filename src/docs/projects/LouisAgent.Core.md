@@ -128,8 +128,18 @@ agent's work, so it is open-world. `FindTool` and `ReloadSkills` change what the
 the skills read again from disk, but destroy nothing, so they are neither read-only nor destructive, and a repeat
 leaves the same state. `UseSkill` runs a skill's script when it is given arguments, and `CreateSkill` runs the new
 skill's example, so both start a process and count as destructive and open-world, as the shell's tools do. `AskAgent`
-hands work to another agent that may call any of its tools, on this server or another, so it is destructive,
-open-world and not idempotent. `EveryEngineToolDeclaresItsEffectTests` holds every one of them declared.
+hands work to another agent, on this server or another, so it is open-world and not idempotent. But asking changes
+nothing itself, so it isn't destructive. Whatever the asked agent then does runs in a session of its own, where its
+own tools meet its own host's policy, and a visitor's ask stays a visitor's there, so delegating can't win the asked
+agent anything the visitor couldn't approve. `EveryEngineToolDeclaresItsEffectTests` holds every one of them declared.
+
+A host's approval policy reads those effects. Each turn, `ToolGate` asks the policy about every tool, for the turn's
+identity, and the policy answers run, ask or refuse. A tool to ask about stops the turn before it runs, and waits for
+a person's answer. One rule sits above every policy: a visitor may approve nothing. The host marks a visitor's turn
+on its `TurnIdentity` (`IsVisitor`), from how the session was opened and never from a name or the screen, and in
+such a turn a tool the policy would ask about is refused instead. The call never runs, the model reads the refusal as
+its result, and no question is left waiting for someone who may not answer it. No host's policy can loosen this, so a
+new site doesn't have to remember it.
 
 A model sends its words in bursts: sometimes a word, sometimes a sentence at once. A host can ask the engine to
 even them out, with `STREAM_PACE=on`. Then `StreamPromptAsync` hands the turn out through `turn.Paced(clock)`, a

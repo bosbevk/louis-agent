@@ -1,5 +1,6 @@
 using System.Net.Http.Json;
 using System.Text.Json;
+using LouisAgent.Api.Endpoints.Routing;
 using LouisAgent.Api.Sessions;
 using LouisAgent.Composition.Sessions;
 using LouisAgent.Core.Agent;
@@ -64,5 +65,24 @@ public class TurnIdentityTests
             Assert.That(seen, Is.EqualTo(new TurnIdentity("shop", true)));
             Assert.That(TurnIdentity.Current, Is.Null, "only for the turn");
         });
+    }
+
+    /// <summary>
+    /// A session the visitor's door opened runs its turns as a visitor's, and so does one opened under it by another
+    /// agent, since it carries its parent's tag; an owner's doesn't. The mark comes from how the session was opened.
+    /// </summary>
+    [TestCase(OpenDoor.LedgerService, 0, true)]
+    [TestCase(OpenDoor.LedgerService, 1, true)]
+    [TestCase(null, 0, false)]
+    [TestCase("eval", 1, false)]
+    public void ASessionsTurns_AreAVisitors_OnlyWhenTheDoorOpenedIt(string? service, int depth, bool visitor)
+    {
+        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(), TestPaths.Agent())
+            .WithToolsets([]).Build();
+        var tags = new UsageTags(null, null, service);
+
+        var session = new AgentSession("sess_who", engine, [], depth, tags, who: new TurnIdentity("shop", true));
+
+        Assert.That(session.Who, Is.EqualTo(new TurnIdentity("shop", true) { IsVisitor = visitor }));
     }
 }

@@ -51,10 +51,12 @@ internal sealed class AgentSession(
     public int? TurnSeconds => TurnStartedAt is { } began ? (int)(_clock.GetUtcNow() - began).TotalSeconds : null;
 
     /// <summary>
-    /// Who this session is: the identity it named, or the one its role belongs to, and whether it's a demonstration;
-    /// each turn runs as it.
+    /// Who this session is: the identity it named, or the one its role belongs to, whether it's a demonstration, and
+    /// whether it's a visitor's, by the tag the door gave it, which a session another agent opens under it carries
+    /// too; each turn runs as it, so a visitor's turn approves nothing.
     /// </summary>
-    public TurnIdentity? Who { get; } = who;
+    public TurnIdentity? Who { get; } =
+        who is null ? null : who with { IsVisitor = tags.Service == OpenDoor.LedgerService };
 
     /// <summary>Who this session is, by name.</summary>
     public string? Identity => Who?.Name;

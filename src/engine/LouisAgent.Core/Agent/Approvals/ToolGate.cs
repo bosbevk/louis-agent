@@ -6,7 +6,8 @@ namespace LouisAgent.Core.Agent.Approvals;
 
 /// <summary>
 /// A turn's tools, each as the host's policy wants it for this chat: left as it is to run, marked for approval so the
-/// tool loop stops before it runs, or answering every call with a refusal.
+/// tool loop stops before it runs, or answering every call with a refusal. A visitor may approve nothing, so in a
+/// visitor's turn a tool the policy would ask about is refused instead, whatever the policy; no host can loosen that.
 /// </summary>
 internal static class ToolGate
 {
@@ -20,14 +21,18 @@ internal static class ToolGate
     /// <summary>
     /// One tool as the policy decides it; a tool the engine doesn't run itself, only declares, is left as it is.
     /// </summary>
-    /// <remarks>A switch on the decision (ADR 0051), one arm a way the tool can go.</remarks>
+    /// <remarks>A switch on the decision and who the turn is (ADR 0051), one arm a way the tool can go.</remarks>
     private static AITool Gated(AITool tool, IApprovalPolicy policy, TurnIdentity? identity)
     {
         if (tool is not AIFunction function) return tool;
-        return policy.Decide(ToolEffect.Of(function), function.Name, identity) switch
+        var decided = policy.Decide(ToolEffect.Of(function), function.Name, identity);
+        bool visitor = identity?.IsVisitor ?? false;
+        return (decided, visitor) switch
         {
-            ToolApproval.Ask => new ApprovalRequiredAIFunction(function),
-            ToolApproval.Refuse => new RefusedTool(function),
+            // Nobody in a visitor's turn may answer the question, so it is never put.
+            (ToolApproval.Ask, true) => new RefusedTool(function),
+            (ToolApproval.Ask, false) => new ApprovalRequiredAIFunction(function),
+            (ToolApproval.Refuse, _) => new RefusedTool(function),
             _ => function,
         };
     }

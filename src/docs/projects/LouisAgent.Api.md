@@ -215,7 +215,10 @@ event for it, its name and what it does, before the turn's own end. The person d
 /v1/sessions/{id}/skills/{name}/decision` and `approved`, `this_chat_only` or `rejected`, read by its wire name; it
 is the engine's one decision, the one the typed `/approve` and `/reject` take, under the same turn lock as an answer.
 A visitor's chat may decide nothing, neither about a skill nor about a call, and each of the three routes answers it
-with a 403.
+with a 403. It is never asked either. A session the open door tagged as its own, or one another agent opened under
+it, which carries the same tag, runs its turns with `IsVisitor` on its `TurnIdentity`, set once when the session is
+made. Core's gate then refuses, in that turn, any call the host's policy would ask about, so no question waits in a
+visitor's chat for an answer the visitor may not give.
 
 Beside memory, every session is written to a store, so a restart doesn't end it. The store is one seam,
 `ISessionStore`, with two implementations: `InMemorySessionStore`, for tests and a developer's machine, and
