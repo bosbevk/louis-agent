@@ -9,7 +9,16 @@
         "name": "McpHost",
         "kind": "static, what your program calls",
         "members": [
-          "+RunAsync(args, AgentCatalog, HostServices?)"
+          "+CreateBuilder(args) IHostApplicationBuilder",
+          "+RunMcpAsync(this IHostApplicationBuilder)"
+        ]
+      },
+      {
+        "id": "part",
+        "name": "McpPart",
+        "kind": "static, on the builder",
+        "members": [
+          "+Mcp(this LouisAgentBuilder)"
         ]
       },
       {
@@ -71,14 +80,58 @@
       }
     ],
     "relations": [
-      { "from": "host", "to": "transport", "kind": "uses", "word": "reads" },
-      { "from": "host", "to": "primitives", "kind": "uses", "word": "adds" },
-      { "from": "primitives", "to": "sync", "kind": "uses", "word": "the tools" },
-      { "from": "primitives", "to": "feeds", "kind": "uses", "word": "the feeds" },
-      { "from": "primitives", "to": "skills", "kind": "creates" },
-      { "from": "sync", "to": "engine", "kind": "uses", "word": "on ToolsChanged" },
-      { "from": "skills", "to": "engine", "kind": "holds" },
-      { "from": "feeds", "to": "feed", "kind": "uses", "word": "one resource each" }
+      {
+        "from": "host",
+        "to": "transport",
+        "kind": "uses",
+        "word": "reads"
+      },
+      {
+        "from": "part",
+        "to": "transport",
+        "kind": "uses",
+        "word": "serves over"
+      },
+      {
+        "from": "part",
+        "to": "primitives",
+        "kind": "uses",
+        "word": "adds"
+      },
+      {
+        "from": "primitives",
+        "to": "sync",
+        "kind": "uses",
+        "word": "the tools"
+      },
+      {
+        "from": "primitives",
+        "to": "feeds",
+        "kind": "uses",
+        "word": "the feeds"
+      },
+      {
+        "from": "primitives",
+        "to": "skills",
+        "kind": "creates"
+      },
+      {
+        "from": "sync",
+        "to": "engine",
+        "kind": "uses",
+        "word": "on ToolsChanged"
+      },
+      {
+        "from": "skills",
+        "to": "engine",
+        "kind": "holds"
+      },
+      {
+        "from": "feeds",
+        "to": "feed",
+        "kind": "uses",
+        "word": "one resource each"
+      }
     ]
   }
 }

@@ -9,7 +9,16 @@
         "name": "AcpHost",
         "kind": "static, what your program calls",
         "members": [
-          "+RunAsync(AgentCatalog, HostServices?)"
+          "+RunAcpAsync(this IHost)"
+        ]
+      },
+      {
+        "id": "run",
+        "name": "AgentHostRun",
+        "kind": "static, LouisAgent.Core",
+        "tone": "violet",
+        "members": [
+          "+RunAgentAsync(this IHost, run)"
         ]
       },
       {
@@ -93,17 +102,71 @@
       }
     ],
     "relations": [
-      { "from": "host", "to": "server", "kind": "creates" },
-      { "from": "host", "to": "discovery", "kind": "uses", "word": "AgentHost.Build starts it" },
-      { "from": "server", "to": "session", "kind": "holds", "word": "one per chat" },
-      { "from": "server", "to": "handler", "kind": "holds" },
-      { "from": "handler", "to": "builder", "kind": "uses", "word": "the prompt's text" },
-      { "from": "builder", "to": "paths", "kind": "holds" },
-      { "from": "handler", "to": "relay", "kind": "uses", "word": "runs the turn" },
-      { "from": "relay", "to": "engine", "kind": "holds" },
-      { "from": "relay", "to": "writer", "kind": "holds" },
-      { "from": "discovery", "to": "idiscovery", "kind": "implements" },
-      { "from": "discovery", "to": "mcp", "kind": "holds" }
+      {
+        "from": "host",
+        "to": "server",
+        "kind": "creates"
+      },
+      {
+        "from": "host",
+        "to": "run",
+        "kind": "uses",
+        "word": "asks for the context"
+      },
+      {
+        "from": "run",
+        "to": "discovery",
+        "kind": "uses",
+        "word": "starts it"
+      },
+      {
+        "from": "server",
+        "to": "session",
+        "kind": "holds",
+        "word": "one per chat"
+      },
+      {
+        "from": "server",
+        "to": "handler",
+        "kind": "holds"
+      },
+      {
+        "from": "handler",
+        "to": "builder",
+        "kind": "uses",
+        "word": "the prompt's text"
+      },
+      {
+        "from": "builder",
+        "to": "paths",
+        "kind": "holds"
+      },
+      {
+        "from": "handler",
+        "to": "relay",
+        "kind": "uses",
+        "word": "runs the turn"
+      },
+      {
+        "from": "relay",
+        "to": "engine",
+        "kind": "holds"
+      },
+      {
+        "from": "relay",
+        "to": "writer",
+        "kind": "holds"
+      },
+      {
+        "from": "discovery",
+        "to": "idiscovery",
+        "kind": "implements"
+      },
+      {
+        "from": "discovery",
+        "to": "mcp",
+        "kind": "holds"
+      }
     ]
   }
 }

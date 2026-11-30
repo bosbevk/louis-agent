@@ -1298,6 +1298,15 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX286 · Let go of a resource on every way out
+
+The fix that let a cancellation through the API client left a leak behind it: the error's reply was disposed only
+after its message was read, so when the read threw, nothing let the reply go. A `using` around the read and the
+throw lets it go on every way out, a cancellation among them. The first test hadn't seen it, since its body threw
+the cancellation on its own. The test now waits on a real token, cancels it once the read has begun, and checks
+the body was let go. A test that fakes the failure in one line can hide what the code does around it. Skill 14
+(reliability: every resource let go of on every path).
+
 ## FX285 · One way in is one way to keep working
 
 Each console host kept a hand-built `RunAsync` beside the builder's run, from before the builder existed. No program
