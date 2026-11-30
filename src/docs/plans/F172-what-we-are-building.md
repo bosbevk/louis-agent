@@ -273,6 +273,25 @@ sits in `LouisAgent.SiteNow`'s `Hosting/` folder (`NowPart`, `NowEndpoints`, `No
 own, in place of the plan's `NowRoute`. The fix of #643's broken
 diagrams test, found on the way, went as its own small pull request, FX306.
 
+**The two pages, picked while steps 9 and 10 were built.** The framework's `/now` is one of its own pages, in
+`LouisAgent.Web.Framework`, last in the menu under *Decide*. `NowApi`, what a page asks its host with, moves to
+`LouisAgent.Web/Now/Reading/`, beside the report it reads. On the Overview the band of what we're building follows
+the band of the sites and demos built on the framework. Each part of a page's board has its own address (`busy`,
+`shipped`, `ahead`), a parameter on the board that a band leaves off, and the page holds no index of them. On
+louis-agent.dev the menu names the page *What's new*, and a site may hand the board its own words, so the site
+speaks in its voice on the framework's board.
+
+**One control for both pages, picked when step 10 repeated step 9.** Both pages asked their host, waited, drew the
+board or said why not, in the same lines. That is now one framework control, `LiveNowBoard`, which each page gives
+its words, and the names stay as built (`NowBoard` draws a report, `LiveNowBoard` reads one and draws it). Each page
+keeps its own links to the records, which the control shows when there is no report.
+
+**The two evals, recorded again.** The pages both agents name now include `/now`, so the replays of Orbi's eval and
+the guide's no longer matched. Orbi's was run live on Louis's pick, and the guide's under his standing word that a
+test call of the guide may run. Each ran once, one repeat of its twelve conversations, and
+its first repeats replace the kept recordings: Orbi's about $0.03 and the guide's about $0.04, every conversation
+passing.
+
 ## The records
 
 Its row in [the plans' index](README.md), in `TODO.md` and in the work log's open table, added with this plan.
