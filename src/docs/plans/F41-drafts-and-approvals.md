@@ -2,8 +2,8 @@
 
 ![F41 Drafts and approvals: each tool declares its effect, the host's policy reads it to run, ask or refuse, and an agent's proposal is a typed draft code checks](diagrams/F41-drafts-and-approvals-overview.svg)
 
-> **Plan, waiting for Louis's approval.** A parent with three children, each its own plan, branch, pull request,
-> done-when and write-up. This page holds what every child keeps, Louis's picks, and the children. Each child's plan
+> **Plan, approved; two of its three children done.** A parent with three children, each its own plan, branch, pull
+> request, done-when and write-up. This page holds what every child keeps, Louis's picks, and the children. Each child's plan
 > is written when it starts. F41.1 and F41.2 are done; their rows in the [work log](../work-log.md) are their
 > record, and F41.2's rules are [ADR 0138](../adr/0138-a-call-waits-for-a-person-bound-to-its-answer.md).
 

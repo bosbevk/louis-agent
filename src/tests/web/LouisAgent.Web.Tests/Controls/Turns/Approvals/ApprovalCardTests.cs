@@ -66,6 +66,24 @@ public class ApprovalCardTests
     }
 
     /// <summary>
+    /// A chat nobody answers through, such as a recording, draws its waiting card with no buttons, since a press could
+    /// go nowhere.
+    /// </summary>
+    [Test]
+    public void AWaitingCall_InAChatNobodyAnswers_DrawsNoButtons()
+    {
+        using var ctx = Context();
+
+        var cut = ctx.Render<TurnView>(p => p.Add(x => x.Turn, Waiting()).Add(x => x.Streaming, false));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(cut.Find(".approval-card").TextContent, Does.Contain("WriteWorkspaceFile"));
+            Assert.That(cut.FindAll(".approval-card button"), Is.Empty);
+        });
+    }
+
+    /// <summary>
     /// A request the person's new message wrote over says so, with no buttons, so an old card can't answer again.
     /// </summary>
     [Test]

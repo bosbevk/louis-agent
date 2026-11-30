@@ -19,6 +19,10 @@ public partial class SkillCard
     [Parameter]
     public EventCallback<SkillAnswer> OnDecide { get; set; }
 
+    /// <summary>Someone decides through this chat; a recording, say, has nobody, and draws no buttons.</summary>
+    [Parameter]
+    public bool CanDecide { get; set; } = true;
+
     /// <summary>What the card asks, in the app's words.</summary>
     private string Asks => string.Format(Text.Approvals.MadeASkill, Skill.Name);
 

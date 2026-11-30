@@ -44,6 +44,21 @@ public class SkillCardTests
         });
     }
 
+    /// <summary>A chat nobody decides through, such as a recording, draws the skill with no buttons.</summary>
+    [Test]
+    public void AnUndecidedSkill_InAChatNobodyDecides_DrawsNoButtons()
+    {
+        using var ctx = Context();
+
+        var cut = ctx.Render<TurnView>(p => p.Add(x => x.Turn, Made()).Add(x => x.Streaming, false));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(cut.Find(".skill-card").TextContent, Does.Contain("line-count"));
+            Assert.That(cut.FindAll(".skill-card button"), Is.Empty);
+        });
+    }
+
     /// <summary>Once decided, the finished turn draws again with the decision and no buttons.</summary>
     [Test]
     public void ADecidedSkill_ShowsItsDecision_InAFinishedTurn()

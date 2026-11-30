@@ -212,7 +212,9 @@ public sealed class AgentEngine
 
     /// <summary>
     /// One prompt, the reply whole (<see cref="TurnRunner.ProcessAsync"/>): the turn, tool calls included, lands in
-    /// <paramref name="conversation"/>.
+    /// <paramref name="conversation"/>. It's for a host with no approval policy, such as another agent built on core:
+    /// it doesn't answer a call approved for this chat itself, and a turn that ends waiting on a person returns
+    /// without saying so, so a host whose policy asks streams instead.
     /// </summary>
     public Task<string> ProcessPromptAsync(Conversation conversation, string userInput,
         CancellationToken cancellationToken = default) =>

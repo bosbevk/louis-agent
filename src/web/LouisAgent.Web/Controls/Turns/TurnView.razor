@@ -51,11 +51,11 @@
         }
         @foreach (var request in Turn.Approvals)
         {
-            <ApprovalCard Request="request" OnAnswer="AnswerAsync"/>
+            <ApprovalCard Request="request" OnAnswer="AnswerAsync" CanAnswer="@Answered.HasDelegate"/>
         }
         @foreach (var skill in Turn.DraftedSkills)
         {
-            <SkillCard Skill="skill" OnDecide="DecideAsync"/>
+            <SkillCard Skill="skill" OnDecide="DecideAsync" CanDecide="@Decided.HasDelegate"/>
         }
         @if (ShowUsage && Turn.Usage is { } usage)
         {

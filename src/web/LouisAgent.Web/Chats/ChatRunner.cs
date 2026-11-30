@@ -241,7 +241,7 @@ public sealed class ChatRunner(
     /// </summary>
     public async Task DecideSkillAsync(SkillAnswer answer)
     {
-        if (Chat is not { } chat) return;
+        if (Chat is not { } chat || Streaming) return;
         Notice = (await Approvals.DecideAsync(chat.SessionId, answer)).Refusal;
         Changed?.Invoke();
     }

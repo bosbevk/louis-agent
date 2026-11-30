@@ -8,7 +8,7 @@
     {
         <pre class="small mb-2">@input</pre>
     }
-    @if (Request.State == ApprovalState.Waiting)
+    @if (Request.State == ApprovalState.Waiting && CanAnswer)
     {
         <div class="d-flex flex-wrap gap-2">
             <ActionButton Text="@Text.Approvals.Approve" OnClick="ApproveAsync"/>
@@ -16,7 +16,7 @@
             <ActionButton Text="@Text.Approvals.Reject" OnClick="RejectAsync"/>
         </div>
     }
-    else
+    else if (Request.State != ApprovalState.Waiting)
     {
         <div class="small text-body-secondary">@Answered</div>
     }

@@ -18,6 +18,10 @@ public partial class ApprovalCard
     [Parameter]
     public EventCallback<ApprovalAnswer> OnAnswer { get; set; }
 
+    /// <summary>Someone answers through this chat; a recording, say, has nobody, and draws no buttons.</summary>
+    [Parameter]
+    public bool CanAnswer { get; set; } = true;
+
     /// <summary>What the card asks, in the app's words.</summary>
     private string Asks => string.Format(Text.Approvals.WantsToRun, Request.ToolName);
 

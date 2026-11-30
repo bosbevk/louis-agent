@@ -53,13 +53,23 @@ internal sealed class AgentSession(
     /// <summary>
     /// Who this session is: the identity it named, or the one its role belongs to, whether it's a demonstration, and
     /// whether it's a visitor's, by the tag the door gave it, which a session another agent opens under it carries
-    /// too; each turn runs as it, so a visitor's turn approves nothing.
+    /// too; each turn runs as it, so a visitor's turn approves nothing. A visitor's session that names no identity
+    /// still runs as a visitor's, under no identity's name, so the mark never rests on one.
     /// </summary>
-    public TurnIdentity? Who { get; } =
-        who is null ? null : who with { IsVisitor = tags.Service == OpenDoor.LedgerService };
+    public TurnIdentity? Who { get; } = WhoOf(who, tags);
 
-    /// <summary>Who this session is, by name.</summary>
-    public string? Identity => Who?.Name;
+    /// <summary>Who this session is, by name; none when it names no identity.</summary>
+    public string? Identity => Who?.Name is { Length: > 0 } name ? name : null;
+
+    /// <summary>The session's turn identity, marked a visitor's by the door's tag, with an identity or none.</summary>
+    /// <remarks>Guard clauses (ADR 0051): an identity, a visitor's session without one, then none.</remarks>
+    private static TurnIdentity? WhoOf(TurnIdentity? who, UsageTags tags)
+    {
+        bool visitor = tags.Service == OpenDoor.LedgerService;
+        if (who is not null) return who with { IsVisitor = visitor };
+        if (visitor) return new TurnIdentity(string.Empty, IsDemonstration: false) { IsVisitor = true };
+        return null;
+    }
 
     /// <summary>Held while a turn runs, or an answer is recorded, so only one of them happens at a time.</summary>
     private readonly SemaphoreSlim _turnLock = new(1, 1);

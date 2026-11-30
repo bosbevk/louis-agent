@@ -85,4 +85,24 @@ public class TurnIdentityTests
 
         Assert.That(session.Who, Is.EqualTo(new TurnIdentity("shop", true) { IsVisitor = visitor }));
     }
+
+    /// <summary>
+    /// A session the door opened still runs as a visitor's when it names no identity, so the mark never rests on one;
+    /// it has no identity's name to give, and an owner's session with none has no turn identity at all.
+    /// </summary>
+    [TestCase(OpenDoor.LedgerService, true)]
+    [TestCase(null, false)]
+    public void ASessionWithNoIdentity_IsAVisitorsOnlyWhenTheDoorOpenedIt(string? service, bool visitor)
+    {
+        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(), TestPaths.Agent())
+            .WithToolsets([]).Build();
+
+        var session = new AgentSession("sess_none", engine, [], 0, new UsageTags(null, null, service));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(session.Who?.IsVisitor ?? false, Is.EqualTo(visitor));
+            Assert.That(session.Identity, Is.Null);
+        });
+    }
 }
