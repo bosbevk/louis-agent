@@ -87,10 +87,11 @@ Never without Louis's word, each time. His yes for one is not a yes for the next
 - **A commit.** Show the step first, and wait for his ok.
 - **The next step.** Stop after each one (rule 5).
 
-**Every commit is Louis's, and no line names Claude** (Louis, 2026-10-19 and 2026-11-17). The author is
-`Louis Marais <84603591+bosbevk@users.noreply.github.com>`, a merge of `main` too, and no commit or pull request
-carries a `Co-Authored-By` or any other line that names Claude. The how is in `/ship-it`, and two hooks in
-`.claude/hooks/` hold it where Claude Code runs them.
+**Every commit is Louis's, and one Claude wrote says so in one line** (Louis, 2026-10-19, and his pick,
+2026-11-30). The author is `Louis Marais <84603591+bosbevk@users.noreply.github.com>`, a merge of `main` too. A
+commit Claude wrote ends with `Co-Authored-By: Claude <noreply@anthropic.com>`, and no commit or pull request
+carries any other line that names Claude. The how is in `/ship-it`, and two hooks in `.claude/hooks/` hold it
+where Claude Code runs them.
 
 **"Finish unattended" lifts the shipping stops only** (Louis's pick, 2026-11-21). For the work he named, it
 covers the stop after each step, the commit, the push, the pull request and the merge. It never covers a new ADR,

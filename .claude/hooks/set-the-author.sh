@@ -22,4 +22,5 @@ case "$email" in
 esac
 
 echo "Commits in this repo are authored as $(git config user.name) <$(git config user.email)>." \
-    "No line in a commit or a pull request names Claude (/ship-it)."
+    "A commit Claude wrote ends with Co-Authored-By: Claude <noreply@anthropic.com>, and no other line in a" \
+    "commit or a pull request names Claude (/ship-it)."

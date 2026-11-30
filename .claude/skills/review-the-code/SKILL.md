@@ -97,7 +97,7 @@ breaks most often, with where each is.
 | A prompt | A name or a date in a text the model reads, a golden file not regenerated | `rules/prompts.md` |
 | A test | A test that only runs on Windows, a file added to a ratchet list to get green | ADR 0014, `rules/tests.md` |
 | A doc | A statement the code doesn't hold, build history, a list where a doc should talk | ADR 0013, `rules/docs.md` |
-| Git | A commit not authored as Louis, a line that names Claude, a message not in `/ship-it`'s shape | `src/docs/CLAUDE.md`, `/ship-it` |
+| Git | A commit not authored as Louis, a line that names Claude other than the co-author line, a message not in `/ship-it`'s shape | `src/docs/CLAUDE.md`, `/ship-it` |
 | The records | The TODO row, the work-log row, the plan, the project's design doc, the write-up | `/finish-a-step`, `/finish-a-feature` |
 
 ## What is run
