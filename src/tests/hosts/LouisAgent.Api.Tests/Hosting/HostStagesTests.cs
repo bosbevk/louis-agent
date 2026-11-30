@@ -1,10 +1,12 @@
 using System.Net;
+using System.Security.Claims;
 using LouisAgent.Api.Budgets;
 using LouisAgent.Api.Budgets.Hosting;
 using LouisAgent.Api.Config;
 using LouisAgent.Api.Evals;
 using LouisAgent.Api.Evals.Hosting;
 using LouisAgent.Api.Hosting;
+using LouisAgent.Core.Guardrails.Auth;
 using LouisAgent.Core.Hosting.Builder;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -66,6 +68,34 @@ public class HostStagesTests
             Assert.That(without.StatusCode, Is.EqualTo(HttpStatusCode.Unauthorized));
             Assert.That(with.StatusCode, Is.EqualTo(HttpStatusCode.OK));
         });
+    }
+
+    /// <summary>
+    /// Who you are runs before the key: a person signed in by a who-you-are part, named after the API, passes the key
+    /// check on the app's own call, as a signed-in person does through the accounts. A stand-in signs them in, so the
+    /// test needs no database.
+    /// </summary>
+    [Test]
+    public async Task ASignedInPerson_PassesTheKey_ThoughTheirPartIsNamedAfterTheApi()
+    {
+        var builder = WebApplication.CreateBuilder();
+        builder.WebHost.UseTestServer();
+        builder.AddLouisAgent(agent => agent.Api().Services.AddSingleton(new HostPart(HostStage.WhoYouAre,
+            stage => stage.App.Use((context, next) =>
+            {
+                context.User = new ClaimsPrincipal(new ClaimsIdentity("signed-in"));
+                return next(context);
+            }))));
+        builder.Services.AddSingleton(ApiTestHost.BareHost());
+        await using var app = builder.Build();
+        app.UseLouisAgent();
+        await app.StartAsync();
+
+        var request = new HttpRequestMessage(HttpMethod.Get, "/v1/toolsets");
+        request.Headers.Add(HostAuth.RequestedWithHeader, HostAuth.RequestedWithWeb);
+        var answer = await app.GetTestClient().SendAsync(request);
+
+        Assert.That(answer.StatusCode, Is.EqualTo(HttpStatusCode.OK));
     }
 
     /// <summary>The evals' and the budgets' routes answer the admin key, and refuse the agent's.</summary>

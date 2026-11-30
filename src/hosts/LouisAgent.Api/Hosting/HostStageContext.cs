@@ -6,8 +6,9 @@ using Microsoft.AspNetCore.Routing;
 namespace LouisAgent.Api.Hosting;
 
 /// <summary>
-/// What a part is handed at its stage: the built host, and in the routes stage the API's own <c>/v1</c> group for a
-/// host's routes, the one group every part maps on, so the API's key rule and its errors hold for them too.
+/// What a part is handed at its stage: the built host, and in the routes stage the API's own <c>/v1</c> group for the
+/// routes a part keeps beside the API's, as the evals', the budgets' and a site's own are, so the API's key rule and
+/// its errors hold for them too. The API maps its own routes, and the accounts theirs, on the host itself.
 /// </summary>
 /// <param name="App">The built host.</param>
 /// <param name="Routes">

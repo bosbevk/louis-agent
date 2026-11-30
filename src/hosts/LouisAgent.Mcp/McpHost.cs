@@ -41,19 +41,26 @@ public static class McpHost
     /// Builds the host and serves the tools on it until the client goes: over HTTP behind the key, over stdio as the
     /// client's child process. The host is stopped and disposed when the server ends.
     /// </summary>
-    public static async Task RunMcpAsync(this IHostApplicationBuilder builder)
+    public static Task RunMcpAsync(this IHostApplicationBuilder builder) =>
+        RunMcpAsync(builder, host => host.RunAsync());
+
+    /// <summary>
+    /// The same, with the function that runs the built host, so a test can serve it on a test server and see what it
+    /// answers (Louis's pick C4 of #604's review, a seam for MCP's run, kept by his pick C1 of #612's review).
+    /// </summary>
+    internal static async Task RunMcpAsync(this IHostApplicationBuilder builder, Func<IHost, Task> run)
     {
         if (builder is WebApplicationBuilder web)
         {
             await using var app = web.Build();
             McpKeyGate.Use(app);
             app.MapMcp();
-            await app.RunAsync();
+            await run(app);
             return;
         }
 
         using var host = ((HostApplicationBuilder)builder).Build();
-        await host.RunAsync();
+        await run(host);
     }
 
     /// <summary>

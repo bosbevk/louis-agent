@@ -1,7 +1,10 @@
+using System.Net;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Hosting.Builder;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
@@ -17,6 +20,9 @@ namespace LouisAgent.Mcp.Tests.Hosting;
 [NonParallelizable]
 public class McpOnTheBuilderTests
 {
+    /// <summary>The MCP key the HTTP test's server takes.</summary>
+    private const string McpKey = "mcp-key-for-the-tests";
+
     private string? _transport;
 
     /// <summary>Keeps the transport the machine had.</summary>
@@ -35,6 +41,50 @@ public class McpOnTheBuilderTests
         Environment.SetEnvironmentVariable("MCP_TRANSPORT", transport);
 
         Assert.That(McpHost.CreateBuilder([]), Is.InstanceOf(builder));
+    }
+
+    /// <summary>
+    /// Over HTTP the server is behind the key before it maps MCP: a call without the key is turned away and one with
+    /// it reaches the server; and the host is disposed once the run ends.
+    /// </summary>
+    [Test]
+    public async Task OverHttp_TheKeyComesFirst_AndTheHostIsDisposedAfter()
+    {
+        Environment.SetEnvironmentVariable("MCP_TRANSPORT", "http");
+        string? key = Environment.GetEnvironmentVariable("MCP_API_KEY");
+        Environment.SetEnvironmentVariable("MCP_API_KEY", McpKey);
+        try
+        {
+            var builder = (WebApplicationBuilder)McpHost.CreateBuilder([]);
+            builder.WebHost.UseTestServer();
+            builder.AddLouisAgent(agent => agent.Mcp().AddCatalog(AgentCatalog.CoreOnly));
+            var disposed = new DisposeRecord();
+            builder.Services.AddSingleton(_ => disposed);
+            HttpStatusCode? without = null, with = null;
+
+            await builder.RunMcpAsync(async host =>
+            {
+                host.Services.GetRequiredService<DisposeRecord>();
+                await host.StartAsync();
+                using var client = ((WebApplication)host).GetTestClient();
+                without = (await client.PostAsync("/", new StringContent("{}"))).StatusCode;
+                var keyed = new HttpRequestMessage(HttpMethod.Post, "/") { Content = new StringContent("{}") };
+                keyed.Headers.Add("x-api-key", McpKey);
+                with = (await client.SendAsync(keyed)).StatusCode;
+                await host.StopAsync();
+            });
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(without, Is.EqualTo(HttpStatusCode.Unauthorized));
+                Assert.That(with, Is.Not.EqualTo(HttpStatusCode.Unauthorized), "the key reaches the server");
+                Assert.That(disposed.Done, Is.True, "the host was disposed");
+            });
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("MCP_API_KEY", key);
+        }
     }
 
     /// <summary>
@@ -58,5 +108,15 @@ public class McpOnTheBuilderTests
             Assert.That(tools!.Select(tool => tool.ProtocolTool.Name),
                 Is.SupersetOf(engine.Tools.Select(tool => tool.Name)), "from this host's own tool host");
         });
+    }
+
+    /// <summary>Something the host holds, which notes when the host disposes it.</summary>
+    private sealed class DisposeRecord : IDisposable
+    {
+        /// <summary>Whether the host has let it go.</summary>
+        public bool Done { get; private set; }
+
+        /// <summary>Notes that the host let it go.</summary>
+        public void Dispose() => Done = true;
     }
 }

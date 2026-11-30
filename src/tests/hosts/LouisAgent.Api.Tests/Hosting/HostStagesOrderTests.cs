@@ -76,6 +76,21 @@ public class HostStagesOrderTests
         }
     }
 
+    /// <summary>
+    /// A routes part is handed the API's own group, whose rule is the key's (Louis's pick, 2026-11-30): on a host
+    /// with no key stage it is refused, saying the key check is missing, so a routes part never maps open by accident.
+    /// </summary>
+    [Test]
+    public void ARoutesPart_OnAHostWithNoKeyStage_IsRefused()
+    {
+        var app = HostWith(agent => agent.Services.AddSingleton(new HostPart(HostStage.Routes,
+            stage => stage.Group.MapGet("/hello", () => Results.Ok()))));
+
+        var refused = Assert.Throws<InvalidOperationException>(() => app.UseLouisAgent());
+
+        Assert.That(refused!.Message, Does.Contain("UseLouisAgentKey"));
+    }
+
     /// <summary>A part, as a library would register one, that writes down when it runs.</summary>
     private static void Part(LouisAgentBuilder agent, HostStage stage, string name, List<string> ran) =>
         agent.Services.AddSingleton(new HostPart(stage, _ => ran.Add(name)));
