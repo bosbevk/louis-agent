@@ -45,9 +45,9 @@ public static class LouisAgentStartup
         HostEnvironment.Load();
         (builder.Configuration as IConfigurationRoot)?.Reload();
 
-        var agent = new LouisAgentBuilder();
+        // Every part registers straight on the host's services as the lambda names it.
+        var agent = new LouisAgentBuilder(builder.Services);
         build(agent);
-        agent.Register(builder.Services);
 
         // The catalogue is built now, so one that breaks a rule stops the program before anything runs.
         var catalog = agent.BuildCatalog();

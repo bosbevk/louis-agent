@@ -497,6 +497,11 @@ the web access, `Telemetry()` the tracer, and the ACP server's `RiderTools()` Ri
 bare name, and what goes into the catalogue takes `Add`, and a rule test holds every method and extension on the
 builder to that.
 
+The builder carries the host's own services as `Services`, the way ASP.NET's authentication builder carries its own,
+so a library's part registers what it needs there as the lambda names it. `Console()` registers its lifetime that
+way, and a web library's part does the same, so core owns the container and the host's lifecycle and never learns
+which libraries exist.
+
 The catalogue comes from one source: `AddCatalog(…)` hands over a whole one built elsewhere, or `AddPack` and
 `AddIdentity` build one part by part, and a builder given both stops at start-up. A pack is added by its instance or
 by its type. A host adds a pack that has settings as an instance it builds with them, and an agent only ever asks by
