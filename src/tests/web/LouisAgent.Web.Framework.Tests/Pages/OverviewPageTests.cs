@@ -220,6 +220,18 @@ public class OverviewPageTests
         });
     }
 
+    /// <summary>What we're building follows what is built on the framework, which it carries on from.</summary>
+    [Test]
+    public void TheBuildingBand_FollowsWhatIsBuiltOnIt()
+    {
+        using var ctx = Context();
+
+        var cut = ctx.Render<OverviewPage>();
+
+        var bands = cut.FindAll("section[id]").Select(band => band.Id).ToList();
+        Assert.That(bands.IndexOf("built-in-the-open"), Is.EqualTo(bands.IndexOf("built-on-it") + 1));
+    }
+
     /// <summary>A section ends with the docs it was written from, each a file in the repo.</summary>
     [Test]
     public void TheSections_EndWithTheirDocs()

@@ -44,6 +44,18 @@
     </DocLinks>
 </Band>
 
+@* What we're building, as a taste of /now, after what is built on the framework: the first busy tiles of the report
+   the site's host read from GitHub, when it has one, and the way to the whole of it. *@
+<Band Id="built-in-the-open" Topic="@NowPageWords.Words[NowPagePart.BandTopic]" Title="@NowPageWords.Words[NowPagePart.BandTitle]" Summary="@NowPageWords.Words[NowPagePart.BandSummary]">
+    @if (_now is not null)
+    {
+        <NowBoard Report="_now" InABand="true" />
+    }
+    <ButtonRow>
+        <LinkButton Href="/now" Text="@NowPageWords.Words[NowPagePart.BandLink]" Kind="ButtonKind.Quiet" Small="true" />
+    </ButtonRow>
+</Band>
+
 <Band Id="why-csharp" Topic="Why C#" Title="One language, end to end." Summary="The engine, the hosts, the tools and the tests are all C#. The websites are Blazor, so C# runs in the browser too. Underneath is Microsoft.Extensions.AI, one chat client for Anthropic, OpenAI-compatible endpoints and Ollama, and the engine runs its own loop over it.">
     <DocLinks>
         <DocLink Path="src/docs/adr/0002-messages-api-tier-with-our-own-loop.md">Our own loop</DocLink>
@@ -55,16 +67,4 @@
     <DocLinks>
         <DocLink Path="src/docs/SETUP.md">Set it up</DocLink>
     </DocLinks>
-</Band>
-
-@* What we're building, as a taste of /now: the first busy tiles of the report the site's host read from GitHub, when
-   it has one, and the way to the whole of it. *@
-<Band Id="built-in-the-open" Topic="@NowPageWords.Words[NowPagePart.BandTopic]" Title="@NowPageWords.Words[NowPagePart.BandTitle]" Summary="@NowPageWords.Words[NowPagePart.BandSummary]">
-    @if (_now is not null)
-    {
-        <NowBoard Report="_now" InABand="true" />
-    }
-    <ButtonRow>
-        <LinkButton Href="/now" Text="@NowPageWords.Words[NowPagePart.BandLink]" Kind="ButtonKind.Quiet" Small="true" />
-    </ButtonRow>
 </Band>
