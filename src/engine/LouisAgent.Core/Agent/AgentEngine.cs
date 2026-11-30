@@ -7,8 +7,6 @@ using LouisAgent.Core.Agent.Turns;
 using LouisAgent.Core.Agent.Turns.Pacing;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Llm.Thinking;
-using LouisAgent.Core.Llm.ToolSearch;
-using LouisAgent.Core.Llm.UsageMapping;
 using LouisAgent.Core.Logging;
 using LouisAgent.Core.Pricing.Rates;
 using LouisAgent.Core.Agent.Tools;
@@ -16,7 +14,6 @@ using LouisAgent.Core.Agent.Turns.Guards;
 using LouisAgent.Core.Prompting;
 using LouisAgent.Core.Usage.Records;
 using LouisAgent.Core.Usage.Sessions;
-using LouisAgent.Core.Usage.Sinks;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Logging;
 
@@ -32,7 +29,7 @@ namespace LouisAgent.Core.Agent;
 /// Facade (Gang of Four): a host talks to this one class, and the constructor only puts in order what the parts it
 /// holds set up, so a change to how a turn runs or how skills are reached stays in that part's class.
 /// </remarks>
-public class AgentEngine
+public sealed class AgentEngine
 {
     /// <summary>The engine's own lines: a model without tools.</summary>
     private static readonly ILogger Log = AgentLogging.For<AgentEngine>();
@@ -150,7 +147,7 @@ public class AgentEngine
         _turns = new TurnRunner(
             ChatPipeline.Build(chatClient, _guards, parts.UsageSink, parts.UsageMapper, parts.ConcurrentToolCalls,
                 parts.Replay), _registry,
-            () => SkillDocumentation, () => Thinking, SupportsTools, () => Name, _staleThinking);
+            SkillDocumentation, Thinking, SupportsTools, Name, _staleThinking);
 
         if (!SupportsTools)
         {

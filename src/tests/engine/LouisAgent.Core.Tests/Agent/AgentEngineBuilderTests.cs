@@ -2,7 +2,6 @@ using LouisAgent.Core.Agent;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Logging;
 using LouisAgent.Core.Prompting.Providers;
-using LouisAgent.Testing;
 using Microsoft.Extensions.AI;
 
 namespace LouisAgent.Core.Tests.Agent;
@@ -17,7 +16,9 @@ public class AgentEngineBuilderTests
     /// <summary>Settings over this folder.</summary>
     private static readonly AgentOptions Options = new() { WorkspaceRoot = Environment.CurrentDirectory };
 
-    /// <summary>Code outside core can't call the engine's constructor: the builder is the one way in.</summary>
+    /// <summary>
+    /// Outside core and the projects it opens its internals to, the builder is the only way to make an engine.
+    /// </summary>
     [Test]
     public void AnEngine_IsMadeOnlyThroughItsBuilder()
     {

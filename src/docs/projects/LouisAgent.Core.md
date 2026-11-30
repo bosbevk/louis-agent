@@ -418,8 +418,8 @@ There is one way to make an engine. A host, or another agent built on core, call
 `AgentEngine.CreateBuilder(skills, model, options)`, makes one `With…` call for each part that differs from its
 default (its toolsets, its usage ledger, its clock, its name and the rest), then `Build()`. Each call writes its
 part into one record, `AgentEngineParts`, and that record is all the engine's constructor takes beside the three
-things every agent needs. The constructor is internal, so nothing outside core can make an engine another way, and
-a new part is a property of that record and one call on the builder.
+things every agent needs. The constructor is internal, so a program or a package outside the framework can make an
+engine only through the builder, and a new part is a property of that record and one call on the builder.
 
 Inside, the engine builds four parts once, in its constructor, and the constructor only puts them in order. First
 it lets the tool search wrap the model, below the replay, so what the provider marks never reaches the history.
@@ -428,7 +428,7 @@ its tools, and the tool search decides which of them wait to be found. In the pi
 a host asks of the engine, each passed on to the part that does the work. The right side is what it's handed from
 outside. A plain line joins two parts where one is built with the other.
 
-![AgentEngine from the inside: what is asked of it on the left, its six parts and which is built with which, and what it is handed on the right](diagrams/LouisAgent.Core-agent-engine.svg)
+![AgentEngine from the inside: what is asked of it on the left, its four parts and which is built with which, and what it is handed on the right](diagrams/LouisAgent.Core-agent-engine.svg)
 
 ### 15. A photo or a PDF a tool reads
 

@@ -17,11 +17,10 @@ namespace LouisAgent.Core.Agent;
 /// called keeps its default, so a call site reads as the list of what differs from the defaults.
 /// </summary>
 /// <remarks>
-/// The Gang of Four's Builder: an engine has a dozen optional parts, and a call that named them by position or set
-/// them afterwards left a reader unable to see which differed from the defaults. Each call here names its part and
-/// writes it into one <see cref="AgentEngineParts"/>, which <see cref="Build"/> hands the engine's constructor, the
-/// only one there is. A call that sets a part twice keeps the last one, and the builder keeps nothing of what it built:
-/// a second Build makes another engine.
+/// The Gang of Four's Builder: an engine has fifteen optional parts, and named one call each, a call site reads as the
+/// list of what differs from the defaults. Each call writes its part into one <see cref="AgentEngineParts"/>, which
+/// <see cref="Build"/> hands the engine's constructor, the only one there is. A call that sets a part twice keeps the
+/// last one, and the builder keeps nothing of what it built: a second Build makes another engine.
 /// </remarks>
 /// <seealso href="https://refactoring.guru/design-patterns/builder">Refactoring.Guru: Builder</seealso>
 public sealed class AgentEngineBuilder

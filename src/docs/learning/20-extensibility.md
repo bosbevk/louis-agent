@@ -1611,10 +1611,9 @@ Halfway through F41.2, about to give the engine one more optional part, Louis pa
 constructor into the chat and wrote "we should cleanup this mess", then "now". Two things had gone wrong with it,
 slowly, the way they do. The builder from F97.1 existed so that each of an engine's parts would be named at the call,
 but the constructor still took eleven of them as optional parameters, and more than sixty places called it
-directly. So a
-new part meant one more parameter, one more field on the builder, and the same default written twice. And the body
-did five jobs one after another: the tool search, the skills' wiring, the guards, the turn's pipeline and the tools'
-registration. Of three options, he picked both cures at once.
+directly. So a new part meant one more parameter, one more field on the builder, and the same default written twice.
+And the body did five jobs one after another: the tool search, the skills' wiring, the guards, the turn's pipeline
+and the tools' registration. Of three options, he picked both cures at once.
 
 The first cure is two of Fowler's refactorings. *Extract Class* moved the skills' wiring into `EngineSkills` (the
 three script runners, the library read when first used, the door, drafting, reload and the commands a person types)
@@ -1629,10 +1628,12 @@ of everything an engine is made of besides its skills, its model and its setting
 has always had. The builder holds one, and each `With…` call writes its part with `with`; `Build` hands it to the
 constructor, which is now internal. That makes the builder the only way in, and a test holds it by asserting the
 engine has no public constructor. That test came first and failed on the old one, because hiding a constructor
-changes what a caller sees, and that part of a refactoring is behaviour. `Name`, `Thinking`, `Display` and
-`SkillsDirectory` were init-only properties the builder set after the constructor ran, which is why the skills had to
-ask for the folder through a callback; now they come from the parts, are set once, and `EngineSkills` takes plain
-values.
+changes what a caller sees, and that part of a refactoring is behaviour. `Name`, `Thinking` and
+`SkillsDirectory` were init-only properties, and `Display` a settable one, that the builder set after the
+constructor ran, which is why the skills and the turn had to ask for them through callbacks. Now they come from the
+parts, are set once, and `EngineSkills` and `TurnRunner` take plain values. `internal` keeps every program and
+package outside the framework on the builder; the framework's own projects that core opens its internals to could
+still call the constructor, and none does.
 
 **What went wrong.** A search for `new AgentEngine(` found 45 callers, and steps 3 and 4 moved them all to the
 builder. Making the constructor internal then found sixteen more, all written as target-typed `new(...)` in a method

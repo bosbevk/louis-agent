@@ -14,9 +14,12 @@ namespace LouisAgent.Core.Agent;
 /// takes when it isn't named. The builder fills one, a call for each part, and the engine's constructor reads it.
 /// </summary>
 /// <remarks>
-/// Introduce Parameter Object (Fowler): the constructor took these as fifteen optional parameters and properties, and
-/// the builder listed them again to pass them on; one record carries them, so a new part is named here, set by one
-/// builder call and read in one place.
+/// Introduce Parameter Object (Fowler): fifteen optional parts as parameters would be a call nobody could read, and the
+/// builder would list them again; one record carries them, so a new part is named here, set by one builder call and
+/// read in one place. It is a record so each builder call is one <c>with</c>. Some parts are references to things that
+/// hold a resource, such as the usage sink that writes a file and the replay store: the record carries them to the
+/// engine for its one construction, owns none of them, never disposes of them or manages how long they live, and is
+/// never compared, so it holds no resource in ADR 0040's sense.
 /// </remarks>
 /// <seealso href="https://refactoring.com/catalog/introduceParameterObject.html">Fowler: Introduce Parameter Object</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0040-records-for-values-classes-for-things.md">ADR 0040: records for values, classes for things</seealso>

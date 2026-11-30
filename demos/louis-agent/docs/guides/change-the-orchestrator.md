@@ -31,7 +31,7 @@ into the build, so rebuild after a change.
 5. Tell the model when to use it: the runbooks' `service.md` or the method runbooks.
 
 `ServiceTools.cs` is at the 200-line limit: a new group of tools goes in a class of its own, passed to the engine
-beside it, as the checks of a fix are in `Tools/Checks/FixChecks.cs` (`toolsets: [tools, checks]` in `Program.cs`).
+beside it, as the checks of a fix are in `Tools/Checks/FixChecks.cs` (`.WithToolsets([tools, checks])` in `Program.cs`).
 
 ## Add a setting
 
