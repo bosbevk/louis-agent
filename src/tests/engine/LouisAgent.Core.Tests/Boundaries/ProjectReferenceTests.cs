@@ -164,7 +164,8 @@ public class ProjectReferenceTests
     /// A framework project ships as a package, and a package can't point at someone's project: the program that uses it
     /// names the packs, never the framework. A project that has stopped pointing out comes off the list. The
     /// framework's own site (<c>src/site/</c>) ships no package and may use packs; <c>SiteBoundaryTests</c>
-    /// holds it.
+    /// holds it. The test projects under <c>src/tests/</c> are no framework project, so a test fixture may stand on a
+    /// real pack.
     /// </summary>
     /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0074-the-folders-say-what-ships.md">ADR 0074: framework and implementation are split</seealso>
     [Test]
@@ -172,7 +173,7 @@ public class ProjectReferenceTests
     {
         string src = Path.Combine(TestPaths.RepoRoot, "src");
         var pointing = Directory.EnumerateFiles(src, "*.csproj", SearchOption.AllDirectories)
-            .Where(file => !TestPaths.InTestProject(Path.GetRelativePath(src, file).Replace('\\', '/')))
+            .Where(file => !TestPaths.UnderTheTests(Path.GetRelativePath(TestPaths.RepoRoot, file).Replace('\\', '/')))
             .Where(file => !Path.GetRelativePath(src, file).Replace('\\', '/')
                 .StartsWith("site/", StringComparison.Ordinal))
             .Where(file => ProjectFile.For(file).ReferencedFiles.Any(PointsOutsideTheFramework))

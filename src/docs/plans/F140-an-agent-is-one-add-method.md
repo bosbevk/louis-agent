@@ -2,8 +2,8 @@
 
 ![An agent is one package a host adds with one Add method: the host names each agent once and gives the packs that take settings, and each agent's package adds its identity and asks for its packs by type](diagrams/F140-an-agent-is-one-add-method-overview.svg)
 
-> **Plan, waiting for Louis's approval.** This is the third and last child of [F140](F140-one-builder.md), the
-> builder. Nothing is built before his word.
+> **Plan, approved by Louis on 2026-11-30** ("finish F140.3 unattended"). This is the third and last child of
+> [F140](F140-one-builder.md), the builder.
 
 ## Context
 
@@ -206,7 +206,16 @@ orchestration, since an agent that is easy to install is easy to ask.
 
 ## Approved during the build
 
-Nothing yet.
+**2026-11-30, step 1: the sample's real calculator pack and the site boundary.** `SiteBoundaryTests` read every
+project under `src/` but the site's, so the sample in `src/tests/packages/` asking for the calculator pack would fail
+`OnlyTheSite_ReferencesAPackOrAnIdentity`. Louis's pick: option 1, with the scopes split. "Keep all non-site test
+projects in the check that ensures nothing else references the framework's site. Exclude all test projects under
+src/tests/ only from the check that restricts shipped framework projects from referencing packs and identities.
+Follow the existing test-project exclusion pattern in AFrameworkProject_ReferencesNoDemoOrPack. Keep the sample
+agent's real Calculator pack dependency and prove it through the outside-package test. Update the test descriptions
+to make the different scopes explicit." And: "the outside consumer must actually restore the sample agent and its
+Calculator dependency from the temporary NuGet feed. Merely seeing a ProjectReference in the sample project isn't
+sufficient proof."
 
 ## Sources
 
