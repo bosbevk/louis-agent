@@ -40,7 +40,7 @@ public class AgentApiUnreadableReplyTests
 
     /// <summary>
     /// A cancellation while an error's body is read is the caller's cancellation, never an API error: it comes
-    /// through as itself, so a page that stopped waiting isn't told the API failed (FX284).
+    /// through as itself, so a page that stopped waiting isn't told the API failed.
     /// </summary>
     [Test]
     public void ACancellationWhileAnErrorIsRead_ComesThrough_NotAsAnApiError()
