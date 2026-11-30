@@ -3,6 +3,7 @@ using LouisAgent.Composition.Messages;
 using LouisAgent.Composition.Packs;
 using System.Text.RegularExpressions;
 using LouisAgent.Core.Tests.RepeatedNames.Scanning;
+using LouisAgent.Core.Tests.Layout.Reading;
 
 namespace LouisAgent.Core.Tests.Layout;
 
@@ -67,46 +68,131 @@ public partial class ArchitectureTests
             "No longer violations; remove them from Pending:\n" + string.Join("\n", fixedAlready));
     }
 
+    /// <summary>A global using of a layer above breaks the layers, as a plain one does.</summary>
+    [Test]
+    public void AGlobalUsingOfAHigherLayer_BreaksTheLayers()
+    {
+        var code = CodeFile.Parse(
+            """
+            global using LouisAgent.Core.Hosting;
+
+            namespace LouisAgent.Core.Config;
+
+            public sealed class Sample;
+            """, "Config/Sample.cs");
+
+        Assert.That(LayerBreaks("Config/Sample.cs", code, []), Has.One.Contains("uses Hosting (layer 4)"));
+    }
+
+    /// <summary>A project's Using item of a layer above reaches every file, and breaks the layers in each.</summary>
+    [Test]
+    public void AProjectUsingOfAHigherLayer_BreaksTheLayers()
+    {
+        var code = CodeFile.Parse("namespace LouisAgent.Core.Config;\n\npublic sealed class Sample;",
+            "Config/Sample.cs");
+        Dependency[] projectUsings = [new("LouisAgent.Core.Agent", DependencyKind.ProjectUsing, "Core.csproj:9")];
+
+        Assert.That(LayerBreaks("Config/Sample.cs", code, projectUsings), Has.One.Contains("uses Agent (layer 3)"));
+    }
+
+    /// <summary>A name of a layer above written out in full, with no using, breaks the layers too.</summary>
+    [Test]
+    public void AWrittenOutNameOfAHigherLayer_BreaksTheLayers()
+    {
+        var code = CodeFile.Parse(
+            """
+            namespace LouisAgent.Core.Config;
+
+            public sealed class Sample
+            {
+                private LouisAgent.Core.Hosting.AgentHost? _host;
+            }
+            """, "Config/Sample.cs");
+
+        Assert.That(LayerBreaks("Config/Sample.cs", code, []), Has.One.Contains("uses Hosting (layer 4)"));
+    }
+
+    /// <summary>An alias of one of Prompting's subfolders, at Prompting's top, uses what is below it.</summary>
+    [Test]
+    public void AnAliasOfAPromptingSubfolder_AtTheTop_IsFound()
+    {
+        var code = CodeFile.Parse(
+            """
+            using Roles = LouisAgent.Core.Prompting.Roles;
+
+            namespace LouisAgent.Core.Prompting;
+
+            public sealed class Sample;
+            """, "Sample.cs");
+
+        Assert.That(PromptingBreaks("Sample.cs", code, [], new HashSet<string> { "Roles", "Messages" }),
+            Is.EqualTo(new[] { "Prompting/Sample.cs uses Prompting.Roles" }));
+    }
+
+    /// <summary>A pack's name written out in core, or a static using of one, is a pack in core.</summary>
+    [Test]
+    public void APackNamedInCore_WithNoPlainUsing_IsFound()
+    {
+        var code = CodeFile.Parse(
+            """
+            using static LouisAgent.Identities.Coding.CodingIdentity;
+
+            namespace LouisAgent.Core.Agent;
+
+            public sealed class Sample
+            {
+                private LouisAgent.Packs.Web.Pages.Reader? _reader;
+            }
+            """, "Agent/Sample.cs");
+
+        Assert.That(PackOrIdentity(code.Dependencies).Select(dependency => dependency.Target),
+            Is.EqualTo(new[] { "LouisAgent.Identities.Coding.CodingIdentity", "LouisAgent.Packs.Web.Pages.Reader" }));
+    }
+
     /// <summary>
     /// Walks every file in core and says what's out of place: the wrong namespace, two types in one file, a folder
     /// that isn't a concern, or a folder that uses one above it.
     /// </summary>
     private static IEnumerable<string> Violations()
     {
-        string core = Path.Combine(TestPaths.RepoRoot, "src", "engine", "LouisAgent.Core");
-        IEnumerable<string> files = Directory.EnumerateFiles(core, "*.cs", SearchOption.AllDirectories)
-            .Select(f => Path.GetRelativePath(core, f).Replace('\\', '/'))
-            .Where(f => !f.StartsWith("bin/") && !f.StartsWith("obj/"))
-            .Order(StringComparer.Ordinal);
-
-        foreach (string file in files)
+        foreach (var code in CoreCode.Value)
         {
-            string source = File.ReadAllText(Path.Combine(core, file));
-            string folder = Path.GetDirectoryName(file)!.Replace('\\', '/');
+            string folder = FolderOf(code.Where);
             string concern = folder.Split('/')[0];
 
             string expected = folder.Length == 0 ? RootNamespace : $"{RootNamespace}.{folder.Replace('/', '.')}";
-            string? actual = Namespace().Match(source) is { Success: true } m ? m.Groups[1].Value : null;
-            if (actual != expected) yield return $"{file}: namespace {actual ?? "(none)"}, expected {expected}";
+            if (code.Namespace != expected)
+                yield return $"{code.Where}: namespace {code.Namespace ?? "(none)"}, expected {expected}";
 
-            int types = TopLevelType().Count(source);
-            if (types > 1) yield return $"{file}: {types} top-level types, one per file";
+            if (code.TopLevelTypes.Count > 1)
+                yield return $"{code.Where}: {code.TopLevelTypes.Count} top-level types, one per file";
 
-            if (!Layers.TryGetValue(concern, out int layer))
-            {
-                yield return $"{file}: '{(folder.Length == 0 ? "(root)" : concern)}' isn't a concern folder";
-                continue;
-            }
+            if (!Layers.ContainsKey(concern))
+                yield return $"{code.Where}: '{(folder.Length == 0 ? "(root)" : concern)}' isn't a concern folder";
 
-            foreach (string used in CoreUsing().Matches(source).Select(u => u.Groups[1].Value).Distinct())
-            {
-                if (Layers.TryGetValue(used, out int usedLayer) && usedLayer > layer)
-                    yield return $"{file}: {concern} (layer {layer}) uses {used} (layer {usedLayer})";
-                if (concern is "Delegation" or "Web" && used is "Llm" or "Agent")
-                    yield return $"{file}: Tools uses {used}";
-            }
+            foreach (string layerBreak in LayerBreaks(code.Where, code, CoreProject.Value.Usings))
+                yield return layerBreak;
         }
     }
+
+    /// <summary>Every C# file of core, each read once for all the rules that ask it, by its path inside core.</summary>
+    private static readonly Lazy<IReadOnlyList<CodeFile>> CoreCode = new(() =>
+        Directory.EnumerateFiles(CorePath, "*.cs", SearchOption.AllDirectories)
+            .Select(path => Path.GetRelativePath(CorePath, path).Replace('\\', '/'))
+            .Where(file => !file.StartsWith("bin/") && !file.StartsWith("obj/"))
+            .Order(StringComparer.Ordinal)
+            .Select(file => CodeFile.Parse(File.ReadAllText(Path.Combine(CorePath, file)), file))
+            .ToList());
+
+    /// <summary>Core's project file, with the build files above it, for the usings it gives every file.</summary>
+    private static readonly Lazy<ProjectFile> CoreProject =
+        new(() => ProjectFile.For(Path.Combine(CorePath, "LouisAgent.Core.csproj")));
+
+    /// <summary>Where core's source is.</summary>
+    private static string CorePath => Path.Combine(TestPaths.RepoRoot, "src", "engine", "LouisAgent.Core");
+
+    /// <summary>The folder a file inside core sits in, with forward slashes; the root is empty.</summary>
+    private static string FolderOf(string file) => Path.GetDirectoryName(file)!.Replace('\\', '/');
 
     /// <summary>
     /// Inside Prompting/, the top never uses its subfolders, and Providers/ and Roles/ use only the top, never each
@@ -121,17 +207,14 @@ public partial class ArchitectureTests
     [Test]
     public void InsidePrompting_TheTopUsesNothingBelow_AndItsFoldersOnlyTheTop()
     {
-        string prompting = Path.Combine(TestPaths.RepoRoot, "src", "engine", "LouisAgent.Core", "Prompting");
-        var found = new List<string>();
-        foreach (string path in Directory.EnumerateFiles(prompting, "*.cs", SearchOption.AllDirectories))
-        {
-            string file = Path.GetRelativePath(prompting, path).Replace('\\', '/');
-            string folder = Path.GetDirectoryName(file)!.Replace('\\', '/');
-            foreach (string used in PromptingUsing().Matches(File.ReadAllText(path)).Select(u => u.Groups[1].Value)
-                         .Distinct())
-                if (used != folder && used is not ("Messages" or "Languages"))
-                    found.Add($"Prompting/{file} uses Prompting.{used}");
-        }
+        string prompting = Path.Combine(CorePath, "Prompting");
+        var subfolders = Directory.EnumerateDirectories(prompting).Select(Path.GetFileName).OfType<string>()
+            .ToHashSet();
+        var found = CoreCode.Value
+            .Where(code => code.Where.StartsWith("Prompting/", StringComparison.Ordinal))
+            .SelectMany(code => PromptingBreaks(code.Where["Prompting/".Length..], code, CoreProject.Value.Usings,
+                subfolders))
+            .ToList();
 
         Assert.That(found, Is.Empty,
             "Prompting/: the top uses nothing below it except Messages/ and Languages/; " +
@@ -150,22 +233,12 @@ public partial class ArchitectureTests
     [Test]
     public void NoFileInCore_BuildsAProcessCommandLineAsOneString()
     {
-        string core = Path.Combine(TestPaths.RepoRoot, "src", "engine", "LouisAgent.Core");
-        var found = Directory.EnumerateFiles(core, "*.cs", SearchOption.AllDirectories)
-            .Select(f => Path.GetRelativePath(core, f).Replace('\\', '/'))
-            .Where(f => !f.StartsWith("bin/") && !f.StartsWith("obj/"))
-            .Where(f => File.ReadAllText(Path.Combine(core, f)) is { } source && source.Contains("ProcessStartInfo") &&
-                        ArgumentsString().IsMatch(source))
-            .ToList();
+        var found = CoreCode.Value.Where(code => code.SetsProcessArguments).Select(code => code.Where).ToList();
 
         Assert.That(found, Is.Empty,
             "Builds a command line as one string (ADR 0004); use ProcessRunner's argument list:\n" +
             string.Join("\n", found));
     }
-
-    /// <summary>Finds an assignment to an Arguments property (not a comparison).</summary>
-    [GeneratedRegex(@"(^|[\s.])Arguments\s*=[^=]", RegexOptions.Multiline)]
-    private static partial Regex ArgumentsString();
 
     // ---- CL15: the cut. Core is the engine and names no identity, pack or product; a pack references no other pack
     // and no identity (ADR 0027); and core's model-visible text names no product, held by a ratchet like
@@ -178,17 +251,13 @@ public partial class ArchitectureTests
     [Test]
     public void Core_ReferencesNoIdentityOrPack()
     {
-        string core = Path.Combine(TestPaths.RepoRoot, "src", "engine", "LouisAgent.Core");
-        Assert.That(ForbiddenReferences(File.ReadAllText(Path.Combine(core, "LouisAgent.Core.csproj"))), Is.Empty,
-            "core's csproj references an identity or a pack");
+        Assert.That(PackOrIdentity(CoreProject.Value.Dependencies).Select(found => found.ToString()), Is.Empty,
+            "core's csproj references an identity or a pack, or gives every file a using of one");
 
-        var usings = Directory.EnumerateFiles(core, "*.cs", SearchOption.AllDirectories)
-            .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}") &&
-                        !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}"))
-            .Where(f => OutsideCoreUsing().IsMatch(File.ReadAllText(f)))
-            .Select(f => Path.GetRelativePath(core, f))
+        var named = CoreCode.Value.SelectMany(code => PackOrIdentity(code.Dependencies))
+            .Select(found => found.ToString())
             .ToList();
-        Assert.That(usings, Is.Empty, "core uses an identity's or a pack's namespace");
+        Assert.That(named, Is.Empty, "core names an identity's or a pack's namespace");
     }
 
     /// <summary>A pack stands on its own: it never references another pack or an identity.</summary>
@@ -412,6 +481,50 @@ public partial class ArchitectureTests
         Assert.That(found, Is.Empty);
     }
 
+    /// <summary>The breaks of core's layers a file's dependencies make, with the usings its project gives it.</summary>
+    internal static IEnumerable<string> LayerBreaks(string file, CodeFile code, IEnumerable<Dependency> projectUsings)
+    {
+        string concern = FolderOf(file).Split('/')[0];
+        if (!Layers.TryGetValue(concern, out int layer)) yield break;
+
+        // Each folder of core the file reaches, once, by the first dependency that reaches it.
+        var reached = code.Dependencies.Concat(projectUsings)
+            .Select(dependency => (Folder: dependency.FolderUnder(RootNamespace), Dependency: dependency))
+            .Where(reach => reach.Folder is not null)
+            .DistinctBy(reach => reach.Folder);
+        foreach (var (used, dependency) in reached)
+        {
+            if (Layers.TryGetValue(used!, out int usedLayer) && usedLayer > layer)
+                yield return $"{file}: {concern} (layer {layer}) uses {used} (layer {usedLayer}), " +
+                             $"{dependency.Kind} {dependency.Target}";
+            if (concern is "Delegation" or "Web" && used is "Llm" or "Agent")
+                yield return $"{file}: Tools uses {used}";
+        }
+    }
+
+    /// <summary>
+    /// The Prompting subfolders a file reaches that it may not: one other than the subfolder it sits in, however deep.
+    /// A part of a name counts only when it is a folder on disk, since a name written out in full may end in a type
+    /// at Prompting's top.
+    /// </summary>
+    internal static IEnumerable<string> PromptingBreaks(string file, CodeFile code,
+        IEnumerable<Dependency> projectUsings, IReadOnlySet<string> subfolders)
+    {
+        string folder = FolderOf(file).Split('/')[0];
+        return code.Dependencies.Concat(projectUsings)
+            .Select(dependency => dependency.FolderUnder($"{RootNamespace}.Prompting"))
+            .OfType<string>()
+            .Where(subfolders.Contains)
+            .Distinct()
+            .Where(used => used != folder && used is not ("Messages" or "Languages"))
+            .Select(used => $"Prompting/{file} uses Prompting.{used}");
+    }
+
+    /// <summary>The dependencies that reach a pack or an identity, which core and a pack may not.</summary>
+    internal static IEnumerable<Dependency> PackOrIdentity(IEnumerable<Dependency> dependencies) =>
+        dependencies.Where(dependency =>
+            dependency.Reaches("LouisAgent.Packs") || dependency.Reaches("LouisAgent.Identities"));
+
     /// <summary>A product, a shop or a country that core must never name.</summary>
     [GeneratedRegex(@"\b(puls|checkers|south\s+africa|johannesburg)\b", RegexOptions.IgnoreCase)]
     private static partial Regex ProductName();
@@ -503,37 +616,9 @@ public partial class ArchitectureTests
     [GeneratedRegex(@"[\\/](packs|identities)[\\/]|^\.\.[\\/]LouisAgent\.(Packs|Identities)\.")]
     private static partial Regex PackOrIdentityPath();
 
-    /// <summary>A using of an identity's, a pack's or the composition's namespace.</summary>
-    [GeneratedRegex(@"^using\s+LouisAgent\.(Identities|Packs)\b", RegexOptions.Multiline)]
-    private static partial Regex OutsideCoreUsing();
-
     /// <summary>
     /// Everything inside a [Description(…)]: one literal, literals joined with +, or a multi-line raw string.
     /// </summary>
     [GeneratedRegex(@"\[Description\((.*?)\)\]", RegexOptions.Singleline)]
     private static partial Regex DescriptionText();
-
-    /// <summary>
-    /// The Prompting/ subfolder a using reaches into: <c>using LouisAgent.Core.Prompting.Roles;</c> gives Roles;
-    /// <c>using LouisAgent.Core.Prompting;</c> matches nothing.
-    /// </summary>
-    [GeneratedRegex(@"^using\s+LouisAgent\.Core\.Prompting\.(\w+)\s*;", RegexOptions.Multiline)]
-    private static partial Regex PromptingUsing();
-
-    /// <summary>A file's file-scoped namespace.</summary>
-    [GeneratedRegex(@"^namespace\s+([\w.]+)\s*;", RegexOptions.Multiline)]
-    private static partial Regex Namespace();
-
-    /// <summary>
-    /// A top-level type: it starts at column 0 (file-scoped namespaces), while nested types are indented.
-    /// </summary>
-    [GeneratedRegex(
-        @"^(?:(?:public|internal|file|static|sealed|abstract|partial|readonly)\s+)*" +
-        @"(?:class|record|enum|interface|struct)\s+\w",
-        RegexOptions.Multiline)]
-    private static partial Regex TopLevelType();
-
-    /// <summary>The core folder a using reaches into.</summary>
-    [GeneratedRegex(@"^using\s+LouisAgent\.Core\.(\w+)", RegexOptions.Multiline)]
-    private static partial Regex CoreUsing();
 }
