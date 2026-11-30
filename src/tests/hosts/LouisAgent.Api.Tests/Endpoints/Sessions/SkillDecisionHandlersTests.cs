@@ -72,7 +72,7 @@ public class SkillDecisionHandlersTests
     /// <summary>The person decides about this skill in this session.</summary>
     private static Task<HttpResponseMessage> DecideAsync(HttpClient client, AgentSession session, string name,
         SkillDecision? decision) =>
-        client.PostAsJsonAsync($"/v1/sessions/{session.Id}/skills/{name}/decision",
+        client.PostAsJsonAsync($"/v1/sessions/{session.Id}/skills/{name}/decide",
             new SkillDecisionRequest(decision?.Wire()), SessionJson.SnakeCase);
 
     /// <summary>Only this chat keeps the draft for the chat, and says it was decided.</summary>
@@ -147,7 +147,7 @@ public class SkillDecisionHandlersTests
         string name = DraftIn(visitor);
 
         using var skill = await DecideAsync(client, visitor, name, SkillDecision.Approved);
-        using var answer = await client.PostAsJsonAsync($"/v1/sessions/{visitor.Id}/approvals/r1",
+        using var answer = await client.PostAsJsonAsync($"/v1/sessions/{visitor.Id}/approvals/r1/answer",
             new SessionStream.Wire.Requests.Approvals.ApprovalAnswerRequest(
                 SessionStream.Wire.Requests.Approvals.ApprovalChoice.Approved.Wire()));
         using var goOn = await client.PostAsync($"/v1/sessions/{visitor.Id}/approvals/continue", null);

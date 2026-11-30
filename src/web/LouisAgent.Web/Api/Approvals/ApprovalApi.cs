@@ -20,7 +20,8 @@ public sealed class ApprovalApi(AgentApi api)
     {
         var answer = new ApprovalAnswerRequest(choice.Wire());
         return api.PostAsync<ApprovalAnswerReceipt>(
-            $"v1/sessions/{sessionId}/approvals/{Uri.EscapeDataString(requestId)}", answer, SessionJson.SnakeCase);
+            $"v1/sessions/{sessionId}/approvals/{Uri.EscapeDataString(requestId)}/answer", answer,
+            SessionJson.SnakeCase);
     }
 
     /// <summary>Takes the person's decision about a skill the agent made. A refusal throws.</summary>
@@ -28,7 +29,7 @@ public sealed class ApprovalApi(AgentApi api)
     {
         var decided = new SkillDecisionRequest(decision.Wire());
         return api.PostAsync<SkillDecisionReceipt>(
-            $"v1/sessions/{sessionId}/skills/{Uri.EscapeDataString(name)}/decision", decided, SessionJson.SnakeCase);
+            $"v1/sessions/{sessionId}/skills/{Uri.EscapeDataString(name)}/decide", decided, SessionJson.SnakeCase);
     }
 
     /// <summary>

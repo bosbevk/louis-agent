@@ -24,7 +24,7 @@ internal static class SessionEndpoints
 
         var approvals = new ApprovalHandlers(host);
         routes.MapPost("/sessions/{id}/approvals/continue", approvals.GoOn);
-        routes.MapPost("/sessions/{id}/approvals/{requestId}", approvals.Answer);
-        routes.MapPost("/sessions/{id}/skills/{name}/decision", approvals.Decide);
+        routes.MapPost("/sessions/{id}/approvals/{requestId}/answer", approvals.Answer);
+        routes.MapPost("/sessions/{id}/skills/{name}/decide", approvals.Decide);
     }
 }

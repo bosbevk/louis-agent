@@ -86,7 +86,7 @@ public class ChatRunnerSkillTests
         Assert.Multiple(() =>
         {
             Assert.That(h.Handler.Requests.Single().Url,
-                Does.EndWith($"/v1/sessions/{Session}/skills/line-count/decision"));
+                Does.EndWith($"/v1/sessions/{Session}/skills/line-count/decide"));
             Assert.That(h.Handler.Requests.Single().Body, Does.Contain($"\"decision\":\"{named}\""));
             Assert.That(h.Made.DraftedSkills[0].Decision, Is.EqualTo(decision));
             Assert.That(h.Chat.Turns, Has.Count.EqualTo(1));

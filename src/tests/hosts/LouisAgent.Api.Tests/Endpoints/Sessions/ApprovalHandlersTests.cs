@@ -54,7 +54,7 @@ public class ApprovalHandlersTests
                 false => ApprovalChoice.Rejected.Wire(),
                 null => null
             });
-            return Client.PostAsJsonAsync($"{Session}/approvals/{requestId}", answer);
+            return Client.PostAsJsonAsync($"{Session}/approvals/{requestId}/answer", answer);
         }
 
         /// <summary>The person asks the turn to go on.</summary>
