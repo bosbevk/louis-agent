@@ -91,6 +91,18 @@ public class CodeFileTests
     }
 
     /// <summary>
+    /// Every namespace a file declares counts, in full: sibling blocks each, the innermost of a nested block, and none
+    /// when code also sits outside any namespace.
+    /// </summary>
+    [TestCase("namespace A.B { }\nnamespace C.D { class X { } }", new[] { "A.B", "C.D" })]
+    [TestCase("namespace A { namespace B { } }\nnamespace C { }", new[] { "A.B", "C" })]
+    [TestCase("class X { }\nnamespace A { }", new[] { "A", null })]
+    public void EveryNamespaceAFileDeclares_IsRead(string source, string?[] expected)
+    {
+        Assert.That(CodeFile.Parse(source, "A.cs").Namespaces, Is.EquivalentTo(expected));
+    }
+
+    /// <summary>
     /// A namespace under a branch is read in every build: each distinct one counts, and a build that declares none
     /// gives none.
     /// </summary>

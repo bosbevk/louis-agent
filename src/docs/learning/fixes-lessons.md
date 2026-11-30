@@ -1298,6 +1298,14 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX290 · Read the siblings, not only the first
+
+The code reader named a file's namespace by following the first namespace declaration at each level. A file may
+declare several, side by side, so an empty first block in the right namespace hid a class in a second one, and the
+layout rule passed. The reader now reads every innermost declaration, each joined to the blocks around it, and none
+when code sits outside every namespace. It is the third time a review found a legal shape the reader skipped: a
+reader a rule trusts has to walk every node of a kind, never stop at the first. Skill 18 (testing and shipping).
+
 ## FX289 · A union is only whole if every field joins it
 
 FX287 read a file once for every build and merged what each parse found, its dependencies, its types and whether it
