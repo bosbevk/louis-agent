@@ -41,6 +41,7 @@ public sealed class WebTools
         _renderer = renderer ?? new UnavailablePageRenderer(MessageText.Format(WebToolMessage.RenderNotConfigured));
     }
 
+    /// <summary>Searches the web and gives back the results' titles, addresses and snippets.</summary>
     [Description("""
                  Searches the web through the configured provider (Google Custom Search if configured, otherwise keyless
                  DuckDuckGo) and returns up to maxResults (1-10, default 5) results as title, URL and a short snippet —
@@ -105,6 +106,7 @@ public sealed class WebTools
         }
     }
 
+    /// <summary>A page as a browser draws it, its scripts run, as readable text.</summary>
     [Description("""
                  Reads a page the way a browser shows it and returns its readable text framed as untrusted data, like
                  FetchUrl. Use it only when FetchUrl came back with '(no readable text)' or without the part you need:
@@ -153,6 +155,7 @@ public sealed class WebTools
         }
     }
 
+    /// <summary>A page's main text, fetched behind the guards, without running its scripts.</summary>
     [Description("""
                  Fetches an absolute http(s) URL and returns its main readable text — converted from HTML to a
                  markdown-like form with headings, lists, links and code blocks, with scripts/styles/navigation stripped

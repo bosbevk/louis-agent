@@ -23,6 +23,7 @@ public sealed class QuoteTools(IPageFetcher fetcher, IPageRenderer? renderer = n
     private readonly IPageRenderer _renderer =
         renderer ?? new UnavailablePageRenderer(MessageText.Format(WebToolMessage.RenderNotConfigured));
 
+    /// <summary>Whether the exact words a value came from are on the page it is said to come from.</summary>
     [Description("""
                  Checks that the exact words a price (or any fact) came from are on the page itself: fetches the page
                  with FetchUrl's address rules and looks for the quote with spacing and case ignored. With product, the

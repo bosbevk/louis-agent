@@ -3,6 +3,7 @@ using LouisAgent.Composition.Tools;
 using LouisAgent.Composition.Messages;
 using LouisAgent.Composition.Sessions;
 using LouisAgent.Packs.Leads.Messages;
+using LouisAgent.Packs.Leads.Messages.Holes;
 using LouisAgent.Packs.Leads.Sending;
 
 namespace LouisAgent.Packs.Leads.Tools;
@@ -51,30 +52,20 @@ public sealed class LeadTools(ILeadSender sender, TimeProvider time)
         catch (Exception failure) when (failure is HttpRequestException or InvalidOperationException)
         {
             // The service said no, or couldn't be reached: the model hears why and tells the visitor the other way in.
-            return MessageText.Format(LeadsToolMessage.Failed, new { Reason = failure.Message });
+            var failed = new FailedHoles(failure.Message);
+            return MessageText.Format(LeadsToolMessage.Failed, failed);
         }
 
         // The truth to the model: a lead that only went to the log was not mailed to anyone, and a demonstration's
-        // went to no real owner, so the visitor hears that from it.
-        bool demo = lead.Demonstration;
-        if (!sender.Mails)
-        {
-            return MessageText.Format(demo ? LeadsToolMessage.LoggedDemo : LeadsToolMessage.Logged,
-                new
-                {
-                    lead.Name,
-                    lead.Contact,
-                    lead.Wants
-                });
-        }
-
-        return MessageText.Format(demo ? LeadsToolMessage.SentDemo : LeadsToolMessage.Sent,
-            new
-            {
-                At = lead.At.ToString("u"),
-                lead.Name,
-                lead.Contact,
-                lead.Wants
-            });
+        // went to no real owner, so the visitor hears that from it. One guard clause a way it can end.
+        string at = lead.At.ToString("u");
+        var loggedDemo = new LoggedDemoHoles(lead.Name, lead.Contact, lead.Wants);
+        if (!sender.Mails && lead.Demonstration) return MessageText.Format(LeadsToolMessage.LoggedDemo, loggedDemo);
+        var logged = new LoggedHoles(lead.Name, lead.Contact, lead.Wants);
+        if (!sender.Mails) return MessageText.Format(LeadsToolMessage.Logged, logged);
+        var sentDemo = new SentDemoHoles(at, lead.Name, lead.Contact, lead.Wants);
+        if (lead.Demonstration) return MessageText.Format(LeadsToolMessage.SentDemo, sentDemo);
+        var sent = new SentHoles(at, lead.Name, lead.Contact, lead.Wants);
+        return MessageText.Format(LeadsToolMessage.Sent, sent);
     }
 }

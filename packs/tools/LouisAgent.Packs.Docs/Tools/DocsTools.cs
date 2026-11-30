@@ -4,6 +4,8 @@ using System.Text;
 using LouisAgent.Composition.Guardrails.Workspace;
 using LouisAgent.Composition.Messages;
 using LouisAgent.Packs.Docs.Messages;
+using LouisAgent.Packs.Docs.Messages.Holes.Paths;
+using LouisAgent.Packs.Docs.Messages.Holes.Search;
 
 namespace LouisAgent.Packs.Docs.Tools;
 
@@ -47,15 +49,15 @@ public sealed class DocsTools
     {
         string path = Resolve(folder, out string? refused);
         if (refused is not null) return refused;
-        if (!Directory.Exists(path)) return MessageText.Format(DocsToolMessage.FolderNotFound, new { Path = folder });
+        var missing = new FolderNotFoundHoles(folder);
+        if (!Directory.Exists(path)) return MessageText.Format(DocsToolMessage.FolderNotFound, missing);
 
         // Folders first, then the docs, each as its path from the root, so the model can pass one straight back.
         var entries = Directory.EnumerateDirectories(path).Order(StringComparer.Ordinal).Select(d => Relative(d) + "/")
             .Concat(Directory.EnumerateFiles(path).Where(IsDoc).Order(StringComparer.Ordinal).Select(Relative))
             .ToList();
-        return entries.Count == 0
-            ? MessageText.Format(DocsToolMessage.FolderEmpty, new { Path = folder })
-            : string.Join('\n', entries);
+        var empty = new FolderEmptyHoles(folder);
+        return entries.Count == 0 ? MessageText.Format(DocsToolMessage.FolderEmpty, empty) : string.Join('\n', entries);
     }
 
     /// <summary>
@@ -69,10 +71,12 @@ public sealed class DocsTools
     {
         string full = Resolve(path, out string? refused);
         if (refused is not null) return refused;
-        if (!File.Exists(full)) return MessageText.Format(DocsToolMessage.DocNotFound, new { Path = path });
-        if (!IsDoc(full)) return MessageText.Format(DocsToolMessage.NotADoc, new { Path = path });
-        if (new FileInfo(full).Length > MostBytes)
-            return MessageText.Format(DocsToolMessage.DocTooLarge, new { Path = path });
+        var missing = new DocNotFoundHoles(path);
+        if (!File.Exists(full)) return MessageText.Format(DocsToolMessage.DocNotFound, missing);
+        var notADoc = new NotADocHoles(path);
+        if (!IsDoc(full)) return MessageText.Format(DocsToolMessage.NotADoc, notADoc);
+        var tooLarge = new DocTooLargeHoles(path);
+        if (new FileInfo(full).Length > MostBytes) return MessageText.Format(DocsToolMessage.DocTooLarge, tooLarge);
 
         return File.ReadAllText(full, Encoding.UTF8).ReplaceLineEndings("\n");
     }
@@ -108,9 +112,8 @@ public sealed class DocsTools
             if (matches.Count == maxResults) break;
         }
 
-        return matches.Count == 0
-            ? MessageText.Format(DocsToolMessage.NothingFound, new { Query = query })
-            : string.Join('\n', matches);
+        var nothing = new NothingFoundHoles(query);
+        return matches.Count == 0 ? MessageText.Format(DocsToolMessage.NothingFound, nothing) : string.Join('\n', matches);
     }
 
     /// <summary>A doc is markdown or plain text; anything else (an image, a film) is not read.</summary>
@@ -134,7 +137,8 @@ public sealed class DocsTools
         catch (ArgumentException)
         {
             // The boundary says why in its own words; the model only needs to know it was the path.
-            refused = MessageText.Format(DocsToolMessage.OutsideTheDocs, new { Path = relative });
+            var outside = new OutsideTheDocsHoles(relative);
+            refused = MessageText.Format(DocsToolMessage.OutsideTheDocs, outside);
             return _root;
         }
     }

@@ -1,3 +1,5 @@
+using LouisAgent.Composition.Messages;
+using LouisAgent.Packs.Calculator.Messages.Holes;
 using System.ComponentModel;
 
 namespace LouisAgent.Packs.Calculator.Messages;
@@ -12,13 +14,16 @@ public enum CalculatorToolMessage
     NoSums,
 
     [Description("At most {Most} sums in one call; this one had {Count}. Split them into two calls.")]
+    [Holes(typeof(TooManySumsHoles))]
     TooManySums,
 
     [Description("{Sum} = {Result}")]
+    [Holes(typeof(SumWorkedOutHoles))]
     SumWorkedOut,
 
     [Description(
         "{Sum}: can't be worked out. Use only numbers, + - * / and brackets, with a point for decimals and a division " +
         "for a fraction (2/3).")]
+    [Holes(typeof(SumRefusedHoles))]
     SumRefused,
 }
