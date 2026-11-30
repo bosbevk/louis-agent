@@ -9,7 +9,7 @@ namespace LouisAgent.Api.Evals.Tests.Runs;
 
 /// <summary>
 /// A run whose call to the agent dies because the host is shutting down is left in its file as it was, whatever the
-/// call died of (FX259). A shutdown doesn't always reach the run as a cancellation: the answer's stream can break
+/// call died of. A shutdown doesn't always reach the run as a cancellation: the answer's stream can break
 /// first, with an <see cref="IOException"/>, and the run was then kept as could not finish with no reason. Which of
 /// the two came first was a race, so <c>ARunCutByTheHostsShutdown_IsLeftAsItWas</c> failed once in a while.
 /// </summary>
@@ -104,6 +104,31 @@ public class RunWorkCutTests
     }
 
     /// <summary>The same break with no shutdown and no stop is a failure, kept as could not finish.</summary>
+    /// <summary>
+    /// A run that ends, stopped by a person or unable to finish, keeps its end through the desk's end step, once, so
+    /// the desk is freed in the same step as the end is written.
+    /// </summary>
+    [TestCase(true, RunStatus.Stopped)]
+    [TestCase(false, RunStatus.CouldNotFinish)]
+    public async Task ARunsEnd_IsKeptThroughTheDesksEndStep(bool byAPerson, RunStatus ended)
+    {
+        using var cut = new CancellationTokenSource();
+        var keptAtTheEnd = new List<RunStatus>();
+        var store = new RunStore(_folder);
+        var signals = new RunSignals(cut.Token, byAPerson ? cut.Token : CancellationToken.None)
+        {
+            End = keep =>
+            {
+                keep();
+                keptAtTheEnd.Add(store.Find("20261128-214933-greets")!.Status);
+            }
+        };
+
+        await PlayedUnderAsync(new BrokenByShutdown(byAPerson ? cut : new CancellationTokenSource()), signals);
+
+        Assert.That(keptAtTheEnd, Is.EqualTo(new[] { ended }));
+    }
+
     [Test]
     public async Task ACallThatDiesOfNothingOfOurs_IsKeptAsCouldNotFinish()
     {

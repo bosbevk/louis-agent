@@ -106,9 +106,9 @@ public sealed class EvalHandlers(
     {
         if (!RunId.TryParse(id, out _)) return NoSuchRun(id);
         // Kept, or the run going here before its first save.
-        if ((work?.Store.Find(id) ?? GoingAs(id)) is not { } run) return NoSuchRun(id);
+        if ((desk.ReadRun(() => work?.Store.Find(id)) ?? GoingAs(id)) is not { } run) return NoSuchRun(id);
 
-        return TypedResults.Json(desk.Read(run), RunJson.Options);
+        return TypedResults.Json(run, RunJson.Options);
     }
 
     /// <summary>
@@ -138,10 +138,10 @@ public sealed class EvalHandlers(
             return ApiErrors.BadRequest(MessageText.Format(EvalsApiMessage.NowhereToKeep, setting));
         }
 
-        if (!RunId.TryParse(id, out _) || work.Store.Find(id) is not { } kept) return NoSuchRun(id);
-        if (catalog.Find(kept.Eval) is not { } file) return Unknown(kept.Eval);
+        if (!RunId.TryParse(id, out _) || desk.ReadRun(() => work.Store.Find(id)) is not { } graded)
+            return NoSuchRun(id);
+        if (catalog.Find(graded.Eval) is not { } file) return Unknown(graded.Eval);
 
-        var graded = desk.Read(kept);
         var at = work.Store.NextId(graded.Eval, clock.GetUtcNow());
         var started = new EvalRun(at.Text, graded.Eval, file.Agent.ToString(), RunKind.Regrade, graded.Repeats,
             at.StartedAt, [])
@@ -200,7 +200,7 @@ public sealed class EvalHandlers(
     }
 
     /// <summary>The eval's runs as they really are, the newest first; none without a data folder.</summary>
-    private IEnumerable<EvalRun> RunsIn(string name) => (work?.Store.Of(name) ?? []).Select(desk.Read);
+    private IEnumerable<EvalRun> RunsIn(string name) => desk.ReadRuns(() => work?.Store.Of(name) ?? []);
 
     /// <summary>The run as it starts: its id the store's next for the eval, from the time to the second.</summary>
     private EvalRun Started(string name, EvalFile file, StartRunRequest request, EvalRun? replayed, RunStore store)
@@ -215,7 +215,7 @@ public sealed class EvalHandlers(
     }
 
     /// <summary>The eval's newest live run that finished, the one a replay plays back, or none.</summary>
-    private EvalRun? LastLiveRun(RunStore store, string name) => store.Of(name).Select(desk.Read)
+    private EvalRun? LastLiveRun(RunStore store, string name) => desk.ReadRuns(() => store.Of(name))
         .FirstOrDefault(run => run is { Kind: RunKind.Live, Status: RunStatus.Finished });
 
     /// <summary>The refusal of an eval this host doesn't have.</summary>

@@ -73,6 +73,14 @@ waits for the run when it shuts down. A failure inside the work is logged, and t
 happened. A run cut off by a shutdown stays running in its file, and the desk reads a stored run that says running
 and isn't its own as could not finish, so no clean-up job is needed.
 
+A run's end and the free slot are one step. When the work keeps its end, finished, stopped or could not finish, it
+does so through the desk's end step, which writes the file and frees the slot under the same lock a start takes. A
+read of a run takes that lock too: `ReadRun` and `ReadRuns` read the store and judge what they find in one step. So
+whoever reads a run as ended can start the next at once, and a read that comes while the end is written waits for
+it, rather than seeing the run as it was and judging it against a slot already free, which would call it cut off.
+Only a run's own end frees the slot, so an old run's clean-up never frees it from under the next. The lock is only
+ever held around those synchronous steps, each a small method of its own, never across an await.
+
 ### 4. A person stops a run
 
 A run can be stopped while it plays, and the stop takes effect at once. The `DELETE` route asks the desk to stop the

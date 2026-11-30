@@ -13,7 +13,7 @@
 | Kind | Done | Open in the TODO |
 |---|---|---|
 | Features (`F`) | 189 | 79 |
-| Fixes (`FX`) | 295 | 5 |
+| Fixes (`FX`) | 296 | 5 |
 | Cleanups (`CL`) | 54 | 28 |
 
 A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per item.
@@ -329,10 +329,11 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (295 done)
+## Fixes (296 done)
 
 | Id | When | What |
 |---|---|---|
+| FX309 | 2026-12-01 | A run read as ended frees the eval desk at once; a lock guards synchronous work only, every lock in an async method moved out |
 | FX308 | 2026-12-01 | The chat stops asking about its approvals when its page goes, and lets each asking's source go |
 | FX306 | 2026-11-30 | The roadmap's picture counts as shown: the picture tests read every doc at the repo's top |
 | FX304 | 2026-11-30 | A click watch that goes while it is still starting waits for its ticket and hands it back |

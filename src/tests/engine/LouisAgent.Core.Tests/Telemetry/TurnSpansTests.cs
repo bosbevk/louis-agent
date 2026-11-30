@@ -195,10 +195,16 @@ public class TurnSpansTests
         }
         finally
         {
-            lock (spans) ofTrace.AddRange(spans.Where(a => a.TraceId == root.TraceId));
+            ofTrace.AddRange(OfTheTrace(root, spans));
         }
 
         return (root, ofTrace);
+    }
+
+    /// <summary>The spans of the root's trace, read under the list's lock in a step of its own.</summary>
+    private static List<Activity> OfTheTrace(Activity root, List<Activity> spans)
+    {
+        lock (spans) return [.. spans.Where(a => a.TraceId == root.TraceId)];
     }
 
     /// <summary>The spans whose GenAI operation is the one named.</summary>

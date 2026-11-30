@@ -1,16 +1,17 @@
 using System.Diagnostics;
 using System.Net.Http.Json;
-using System.Text.Json;
 using LouisAgent.Choices;
 using LouisAgent.Core.Agent.Toolsets;
 using LouisAgent.Core.Telemetry;
+using LouisAgent.SessionStream.Wire.Replies;
+using LouisAgent.SessionStream.Wire.Requests;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.AI;
 
 namespace LouisAgent.Api.Tests.Sessions;
 
 /// <summary>
-/// The peer's half of a sub-session's trace (F52 step 4): a message that arrives with a W3C <c>traceparent</c> runs
+/// The peer's half of a sub-session's trace: a message that arrives with a W3C <c>traceparent</c> runs
 /// its turn in that trace, so a subagent's <c>invoke_agent</c> sits under the parent's tool call that sent it.
 /// ASP.NET Core reads the header on its own and makes its request span a child of it; this proves the turn's span
 /// is a child of that request.
@@ -50,9 +51,10 @@ public class PeerTraceTests
         string id = await OpenSessionAsync(client);
 
         // The message as the parent's HttpClient sends it: the test client writes no traceparent, so the test does.
+        var said = new SendMessageRequest("Hallo?", null);
         using var message = new HttpRequestMessage(HttpMethod.Post, $"/v1/sessions/{id}/messages")
         {
-            Content = JsonContent.Create(new { message = "Hallo?" })
+            Content = JsonContent.Create(said, options: SessionJson.SnakeCase)
         };
         message.Headers.Add("traceparent", $"00-{TraceId}-{ParentSpanId}-01");
         using var response = await client.SendAsync(message, HttpCompletionOption.ResponseHeadersRead);
@@ -67,10 +69,16 @@ public class PeerTraceTests
     /// <summary>Opens a session with the file tools and hands back its id.</summary>
     private static async Task<string> OpenSessionAsync(HttpClient client)
     {
-        using var opened =
-            await client.PostAsJsonAsync("/v1/sessions", new { toolsets = new[] { TestToolset.Files.Wire() } });
-        using var body = JsonDocument.Parse(await opened.Content.ReadAsStringAsync());
-        return body.RootElement.GetProperty("session_id").GetString()!;
+        var asking = new CreateSessionRequest(null, null, null, [TestToolset.Files.Wire()]);
+        using var opened = await client.PostAsJsonAsync("/v1/sessions", asking, SessionJson.SnakeCase);
+        var created = await opened.Content.ReadFromJsonAsync<SessionCreatedReply>(SessionJson.SnakeCase);
+        return created!.SessionId;
+    }
+
+    /// <summary>The spans of the parent's trace, read under the list's lock in a step of its own.</summary>
+    private static List<Activity> InTheTrace(List<Activity> spans)
+    {
+        lock (spans) return [.. spans.Where(a => a.TraceId.ToHexString() == TraceId)];
     }
 
     /// <summary>
@@ -81,8 +89,7 @@ public class PeerTraceTests
     {
         for (int i = 0; i < 200; i++)
         {
-            List<Activity> inTrace;
-            lock (spans) inTrace = [.. spans.Where(a => a.TraceId.ToHexString() == TraceId)];
+            var inTrace = InTheTrace(spans);
             var turn = inTrace.FirstOrDefault(a =>
                 a.GetTagItem(SpanTag.OperationName.Wire()) as string == "invoke_agent");
             var request = inTrace.FirstOrDefault(a => a.Source.Name == "Microsoft.AspNetCore");
