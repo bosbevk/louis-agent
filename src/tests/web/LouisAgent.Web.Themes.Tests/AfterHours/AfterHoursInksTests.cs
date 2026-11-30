@@ -298,11 +298,17 @@ public class AfterHoursInksTests
         Reads(Values(style), "--web-purple", Page, inACard: false);
 
     /// <summary>
-    /// Every word of the page, and the topic line's purple, in each style: what can stand on the bare sky.
+    /// The five accents a tile, a status or a demo may write a word in, such as the line over a demo's title.
+    /// </summary>
+    private static readonly string[] Accents =
+        ["--bs-danger", "--bs-warning", "--bs-info", "--web-ok", "--web-purple"];
+
+    /// <summary>
+    /// Every word of the page, and a word in each accent, in each style: what can stand on the bare sky.
     /// </summary>
     private static IEnumerable<TestCaseData> OnTheSky() =>
         from style in Styles
-        from ink in PageInks.Append("--web-purple")
+        from ink in PageInks.Concat(Accents)
         select new TestCaseData(style, ink).SetArgDisplayNames(style.Wire(), ink);
 
     /// <summary>
