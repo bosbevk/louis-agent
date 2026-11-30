@@ -1,7 +1,7 @@
 {
   "kind": "cards",
   "title": "An agent is one package a host adds with one Add method",
-  "caption": "The host names the agent once. The agent's Add method brings its identity and its packs, and its eval file travels inside the identity's package.",
+  "caption": "The host names each agent once and gives the packs that take settings. Each agent's package holds its one Add method, which adds its identity and asks for its packs by type; a pack two agents ask for is held once.",
   "cards": {
     "rows": [
       {
@@ -10,9 +10,9 @@
             "id": "host",
             "icon": "server",
             "title": "A host's program",
-            "code": "agent.AddPuls()",
+            "code": "agent.AddGuide().AddWheatfieldKitchen()",
             "look": "highlight",
-            "text": "One line per agent on the builder (F140). The host no longer lists every identity and every pack by hand."
+            "text": "One line per agent on the builder, and an instance of each pack that takes settings. No catalogue written by hand."
           }
         ]
       },
@@ -21,23 +21,23 @@
           {
             "id": "method",
             "icon": "code",
-            "title": "The agent's Add method",
-            "code": "in the agent's own package",
-            "text": "The one place that knows what this agent needs. It adds the identity and each pack."
+            "title": "The agent's package",
+            "code": "LouisAgent.Agents.Guide",
+            "text": "Holds the one Add method, in its own namespace, beside the identity and the packs it depends on."
           },
           {
             "id": "packs",
             "icon": "box",
             "title": "Its packs",
-            "code": "packages it depends on",
-            "text": "Installed with the agent. A pack two agents share is added once."
+            "code": "AddPack<DocsPack>()",
+            "text": "Asked for by type, with no settings. The host's instance wins, and a pack asked for twice is held once."
           },
           {
             "id": "eval",
             "icon": "checks",
             "title": "Its eval file",
             "code": "*.eval.json",
-            "text": "Already embedded beside the prompts, so the proof travels with the agent."
+            "text": "The definition travels, embedded beside the voice. A recorded run stays with the host that made it."
           }
         ]
       }

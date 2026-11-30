@@ -1,0 +1,27 @@
+{
+  "kind": "flow",
+  "type": "object",
+  "title": "F140.3: louis-agent.dev's catalogue in memory",
+  "caption": "Four identities, three packs. The guide and the three businesses each asked for the leads and the site packs, and the catalogue holds one of each; the docs and leads packs are the instances the host built with its settings.",
+  "flow": {
+    "nodes": [
+      { "id": "cat", "icon": "book", "tone": "violet", "label": "AgentCatalog" },
+      { "id": "guide", "icon": "user", "tone": "teal", "label": "GuideIdentity" },
+      { "id": "rest", "icon": "user", "tone": "teal", "label": "RestaurantIdentity" },
+      { "id": "law", "icon": "user", "tone": "teal", "label": "LawPracticeIdentity" },
+      { "id": "guest", "icon": "user", "tone": "teal", "label": "GuesthouseIdentity" },
+      { "id": "docs", "icon": "box", "tone": "green", "label": "DocsPack\n(the host's instance)" },
+      { "id": "leads", "icon": "box", "tone": "green", "label": "LeadsPack\n(the host's instance, once)" },
+      { "id": "site", "icon": "box", "tone": "green", "label": "SitePack\n(built once)" }
+    ],
+    "edges": [
+      { "from": "cat", "to": "guide" },
+      { "from": "cat", "to": "rest" },
+      { "from": "cat", "to": "law" },
+      { "from": "cat", "to": "guest" },
+      { "from": "cat", "to": "docs" },
+      { "from": "cat", "to": "leads" },
+      { "from": "cat", "to": "site" }
+    ]
+  }
+}

@@ -1,166 +1,220 @@
-# Draft: an agent is one Add method, a child of F140
+# F140.3: an agent is one Add method
 
-![An agent is one package a host adds with one Add method: the host names the agent once, and the Add method brings its identity, its packs and its eval file](diagrams/F140-an-agent-is-one-add-method-overview.svg)
+![An agent is one package a host adds with one Add method: the host names each agent once and gives the packs that take settings, and each agent's package adds its identity and asks for its packs by type](diagrams/F140-an-agent-is-one-add-method-overview.svg)
 
-> **Plan draft, not yet approved** (2026-11-29). This is what one child of F140, the builder, will hold. A child's
-> plan is written when the child starts, and F140 has no plan yet, so this page keeps Louis's picks and the research
-> until then. It has only its overview picture: the interface picture is drawn from real signatures, and the
-> builder's don't exist yet. When F140 is planned, this page becomes that child's plan or is folded into the
-> parent's.
+> **Plan, waiting for Louis's approval.** This is the third and last child of [F140](F140-one-builder.md), the
+> builder. Nothing is built before his word.
 
 ## Context
 
 **What Louis asked.** On 2026-11-29 he sent Justin Schroeder's talk "Why Domain-specific Agents Are the Future" and
-said "like this". After the picks below he set the aim: "this must be the goal for our agents, we have to make it
+said "like this". After his first picks he set the aim: "this must be the goal for our agents, we have to make it
 easy for devs to work with, to add an agent and to configure a host", and "we have to make everything in this
-builder pattern". He placed the builder "after f7".
+builder pattern". F140.1 built the builder and F140.2 put every web host on it, so a host names its parts once. What
+is left is the agent: today a host still writes its catalogue by hand, knowing every identity and every pack each one
+needs. louis-agent.dev's `SiteCatalog` news up four identities and three packs, and the framework site's
+`FrameworkCatalog` one identity and two packs.
 
-**What it means.** The talk's point is that the thing you hand to someone else should be a whole small agent, with
-its own prompt, tools and context. Its line for it is "a Gmail agent beats a Gmail skill". In this framework the
-parts are there already. An identity is who the agent is, a pack is what it can do, and a subagent is asked by its
-address (ADR 0027, 0133, 0117). What is missing is the handing over. Our packs are NuGet packages (ADR 0130), but
-an agent is not one thing a host can install.
+**What it means.** The talk's point is that the thing you hand someone should be a whole small agent, its own prompt,
+tools and context: "a Gmail agent beats a Gmail skill". The framework has the parts. An identity is who the agent is,
+a pack what it can do (ADR 0027). What is missing is the handing over: an agent isn't one thing a host can install.
 
-**What a host does today.** It writes its catalogue by hand, and so it has to know every identity and every pack
-that identity needs. The coding demo does it in `demos/louis-agent/hosts/LouisAgent.Coding.Catalog/CodingCatalog.cs`,
-which news up nine packs and three identities. Puls does the same in its own repository, with an enum and a switch
-per pack.
+**What was read.**
+- The code: `LouisAgentBuilder` (`AddPack(IAgentPack)`, `AddPack<T>()`, `AddIdentity<T>()`), whose `CatalogEntries`
+  already holds F140.1's rules: the host's instance of a pack wins, a type asked for twice is one pack, two instances
+  of one type stop start-up. `SiteCatalog`, `FrameworkCatalog` and the identities they name: `GuideIdentity` (packs
+  docs, leads, site), `RestaurantIdentity`, `LawPracticeIdentity` and `GuesthouseIdentity` on their shared
+  `ShowroomIdentity` (leads, site), and `FrameworkIdentity` (docs, site). Each identity names its packs by their wire
+  names in `IAgentIdentity.Packs`.
+- The rules that reach it: an identity project references only `LouisAgent.Composition`
+  (`ArchitectureTests.ADemosIdentity_ReferencesOnlyTheContracts`, ADR 0027); a project is named for its namespace
+  (ADR 0129); a package says `IsPackable` and is in `PackagesTests`' list, and `ConsumerBuildsAnAgentTests` packs
+  them all for a project outside the repo (ADR 0130); `BuilderNamesTests` holds that what adds to the catalogue is
+  named `Add…`.
+- Outside the repo, read on 2026-11-29 for the draft: the Standard Agent Specification 0.2.0, where an agent is a
+  package that does nothing until a host composes it; Microsoft's guidance to "use a single `Add{GROUP NAME}`
+  extension method to register all of the services required by a framework feature"; and its options guidance for
+  library authors, where the library registers and the consumer configures.
 
-**What was read.** The Standard Agent Specification, version 0.2.0, where an agent is an npm package whose
-`package.json` names its entry agents and where installing a package does nothing until a host composes it. The
-repo's two contracts, `IAgentIdentity` and `IAgentPack`. The catalogue above. ADR 0130. And the older builder plan,
-F106.1's plan, which sketched `AddPack` and `AddIdentity`, since built in F140.1. Each identity project also
-embeds its `*.eval.json` beside its prompts, so an agent's eval already travels in its package and needed no choice.
+## Louis's picks
 
-## Louis's picks, 2026-11-29
+**2026-11-29, for the draft.**
+- **A host adds a whole agent with one Add method**, such as `agent.AddGuide()`, over a plugin contract a package's
+  class implements and over a host that scans for agents.
+- **An agent's packs stay separate packages that its package depends on**, and its Add method adds each, over packs
+  inside the agent's package (it would end a pack taken or served over MCP alone, ADR 0028) and over packs by name.
+- **A pack's settings belong to the host, never to an agent.** An agent asks for a pack by type with no settings; a
+  host adds an instance of a pack that takes settings, built with its own (F140.1 built this).
 
-Four choices went to him one at a time, each with three options.
+**2026-11-30, for this plan.**
+- **An agent package per agent**, such as `LouisAgent.Agents.Guide`, referencing the identity, the agent's packs and
+  core's builder, and holding only its Add method, over the Add method in the identity project (it would break ADR
+  0027's rule that an identity references only the contracts) and over one in the host's catalogue (no one outside
+  could install it).
+- **The Add method takes its own package's namespace**, `LouisAgent.Agents.Guide`: "The namespace should tell the
+  developer where the capability comes from", and "Don't make an exception to ADR 0010 for convenience when the
+  existing builder API already has a clear convention".
+- **The eval definition travels; a recorded run doesn't**: "definition travels with the agent; evidence travels with
+  the host or its tests", over shipping the first repeats and over a recordings package per agent.
+- **The two sites' agents move**: the guide, the showroom's three businesses and the framework Orbi, so real agents
+  show a pack asked for twice held once, with a sample agent for the proof from outside the repo. The coding agent
+  and the triage team follow later. The showroom's three keep their shared identity library: "Each Add method should
+  register only its own business identity, while reusing the existing shared identity library."
 
-**A host adds a whole agent with one Add method**, such as `agent.AddPuls()`. He picked it over a contract in
-`LouisAgent.Composition` that a package's one class would implement (Fowler's Plugin pattern), and over a host that
-finds every installed agent by scanning. It is Microsoft's own convention for a library: "use a single
-`Add{GROUP NAME}` extension method to register all of the services required by a framework feature".
+## Design
 
-**An agent's packs stay separate packages that its package depends on**, and its Add method adds each one. A pack
-added twice is added once. He picked it over packs kept inside the agent's package, which would end a pack being
-taken or served over MCP on its own (ADR 0028), and over packs by name only, which leaves the host knowing every
-pack as it does today.
+### What a program becomes
 
-**The work is a child of F140**, planned with the builder. He picked it over a feature of its own and over doing it
-inside the bill checker.
-
-**A pack's settings belong to the host, never to an agent.** An agent's Add method asks for a pack and passes no
-settings, and the host sets each pack once. So two agents that ask for the same pack always mean the same pack, and
-there is no conflict to detect. The question came from a review Louis brought on the same day: "You cannot simply
-deduplicate by type if configuration is meaningful", and "I would avoid silently taking whichever registration
-happened first". He picked this over comparing two agents' settings and stopping the host when they differ, which
-needs every pack's settings to become a record, and over an instance of a pack per agent, which changes how the
-catalogue and MCP name a pack. It follows Microsoft's guidance for library authors, where the library registers and
-the consumer provides the configuration. The catalogue today refuses a pack's name twice, so nothing is taken
-silently now either. An agent that truly needs its own setup of a shared pack can't have one under this pick, and
-that case is planned when a real agent brings it.
-
-## What it would look like
-
-A host's program, once the builder exists, names each agent once:
-
-```csharp
-builder.Services.AddLouisAgent(agent => agent
-    .AddAnthropic()
-    .AddPuls()
-    .AddBillChecker());
-```
-
-Inside Puls's own package sits the one method that knows what Puls needs:
+louis-agent.dev's program gives the packs that take settings, then adds each agent with one line:
 
 ```csharp
-public static LouisAgentBuilder AddPuls(this LouisAgentBuilder agent) => agent
-    .AddPack<RecipesPack>()
-    .AddPack<ShopPricesPack>()
-    .AddPack<WhereToBuyPack>()
-    .AddPack<WebPack>()
-    .AddPack<CalculatorPack>()
-    .AddIdentity<PulsIdentity>();
+builder.AddLouisAgent(agent =>
+{
+    var resumes = ResumeStore.FromEnvironment();
+    agent.Anthropic().Web().Telemetry()
+        .Api().Evals().Budgets()
+        .Pages(app => app.MapMovedPages())
+        .Site<LouisAgent.Site.App>(services => SitePageServices.Register(services, resumes),
+            home: LouisAgent.Site.LouisAgentDevAreas.Home)
+        .Routes(v1 => v1.MapSiteResume(resumes))
+        // The packs that take settings, as instances the host builds with its own.
+        .AddPack(new DocsPack(DocsOptions.FromEnvironment()))
+        .AddPack(new LeadsPack(LeadsOptions.FromEnvironment()))
+        .AddGuide()
+        .AddWheatfieldKitchen().AddKoringlandAttorneys().AddSeemeeuGuesthouse();
+});
 ```
 
-The method passes no settings. The recipes pack and the shop-prices pack take settings today, read from the host's
-environment, and under the pick above they stay the host's: how the builder hands a pack its settings is for
-F140's plan. `LouisAgentBuilder`, `AddPack` and `AddIdentity` are built, by F140.1.
+And inside the guide's package sits the one method that knows what the guide needs:
 
-## What an agent package holds
+```csharp
+namespace LouisAgent.Agents.Guide;
 
-"An agent is one package" needs saying exactly, so here is what is in it and what is not.
+public static class GuideAgent
+{
+    public static LouisAgentBuilder AddGuide(this LouisAgentBuilder agent) => agent
+        .AddPack<DocsPack>()
+        .AddPack<LeadsPack>()
+        .AddPack<SitePack>()
+        .AddIdentity<GuideIdentity>();
+}
+```
 
-| In the package | What it is | Where it is today |
-|---|---|---|
-| Its identity | Who the agent is: its voice, its skills and its subagents, as embedded prompts, and the class that names its packs and whom it may ask | An identity project, such as `LouisAgent.Identities.Triage` |
-| Its entry point | The one Add method a host calls | New with this child |
-| Its pack dependencies | The packs it needs, as NuGet dependencies on their packages | Named as strings in `IAgentIdentity.Packs` today, and added by the host |
-| Its eval definition | The `*.eval.json` beside its voice: the conversations, the facts and the criteria that prove it | Embedded in the identity's assembly already |
-| Its metadata and version | The package's name, licence and version, the version read from a tag of the package's own name | As every framework package has them (ADR 0130) |
+The method passes no settings. `AddPack<DocsPack>()` is resolved to the host's instance; `SitePack` takes none, so it
+is built once. If a host forgets the docs pack's instance, start-up stops and names the pack and the settings it needs,
+as F140.1's rule says. The showroom's three Add methods sit in one package, `LouisAgent.Agents.Showroom`, since the
+three businesses share one identity library, and each adds only its own business. The framework Orbi's is
+`AddFrameworkOrbi()`.
 
-What is not in it is as important. A recorded eval run is not part of the package today: a run is evidence from
-one model on one day, kept apart from the definition (ADR 0134), and whether one ever ships is still open below.
-A pack's code is not in it either, only the dependency on the pack's package. And a pack's settings are not in it:
-they belong to the host, as *Louis's picks* says, so an agent package carries defaults only for what is its own,
-such as its default voice.
+An identity names its packs as strings; its Add method adds them by type. The two must agree, so each agent's test
+holds that its Add method asks for exactly the packs its identity names, and nothing else.
 
-## Steps, as they look today
+### The pictures
 
-Each is one commit with its test written first. They come after the builder's own `AddPack` and `AddIdentity`.
+![The interface design](diagrams/F140-an-agent-is-one-add-method-interface-design.svg)
 
-1. **A pack asked for twice is held once, and an agent can't set it.** Two agents that both ask for the web pack
-   give a catalogue with one. The test asks for the same pack twice and counts one, and a second test holds that
-   the builder's call for an agent's pack takes no settings.
-2. **A sample agent with its Add method**, as a package in the tests: an identity, one pack of its own and one
-   shared pack. The test builds a host with only that one call and asks the agent a question on a fake model.
-3. **The proof from outside the repository.** `LouisAgent.Packages.IntegrationTests` installs the sample agent's
-   package into a project outside the repo and runs it, as ADR 0130 asks of every package.
-4. **The starter uses it.** `demos/starter` adds its agent with one call, so `dotnet new louis-site` shows the
-   pattern to whoever starts a site.
-5. **The guide.** A page in `src/docs/guides/`, "Ship an agent as a package": the Add method, the pack
-   dependencies, the eval file that travels with it, and the name the method takes.
+![The architecture](diagrams/F140-an-agent-is-one-add-method-architecture.svg)
 
-## Done when
+![Communication: louis-agent.dev names its agents](diagrams/F140-an-agent-is-one-add-method-communication.svg)
 
-A project outside the repository installs one agent package and adds it with one line. The agent answers with its
-own packs. A second agent that shares a pack loads beside it, with that pack held once.
+![Objects: louis-agent.dev's catalogue in memory](diagrams/F140-an-agent-is-one-add-method-objects.svg)
 
-## Left open for the plan
+### Namespace map
 
-Four things are not settled, and each is a finding for Louis when the child's plan is written.
+| Type | Folder | Namespace | Step |
+|---|---|---|---|
+| `SampleAgents` (`AddSampleAgent()`, `AddSecondSampleAgent()`), `SampleIdentity`, `SamplePack` | `src/tests/packages/LouisAgent.Agents.Sample/` | `LouisAgent.Agents.Sample` | 1 |
+| `AgentPackageTests` | `src/tests/engine/LouisAgent.Core.Tests/Hosting/Builder/` | `LouisAgent.Core.Tests.Hosting.Builder` | 1 |
+| `ConsumerBuildsAnAgentTests` (an agent installed from outside) | `src/tests/packages/LouisAgent.Packages.IntegrationTests/` | `LouisAgent.Packages.IntegrationTests` | 2 |
+| `FrameworkAgent` (`AddFrameworkOrbi()`) | `src/site/LouisAgent.Agents.Framework/` | `LouisAgent.Agents.Framework` | 3 |
+| `GuideAgent` (`AddGuide()`) | `src/site/LouisAgent.Agents.Guide/` | `LouisAgent.Agents.Guide` | 4 |
+| `ShowroomAgents` (`AddWheatfieldKitchen()`, `AddKoringlandAttorneys()`, `AddSeemeeuGuesthouse()`) | `src/site/LouisAgent.Agents.Showroom/` | `LouisAgent.Agents.Showroom` | 5 |
+| each agent's tests (its packs match its identity's) | `src/tests/site/` beside the site's tests | as their folders | 3 to 5 |
+| `SiteCatalog`, `FrameworkCatalog` | gone | — | 6, 3 |
 
-The first is the Add method's namespace. Microsoft recommends the `Microsoft.Extensions.DependencyInjection`
-namespace for such methods, and ADR 0010 says a namespace is its folder path.
+### Folder trees
 
-The second is how the host gives a pack its settings on the builder, now that an agent passes none: from the
-environment as today, or named on the builder.
+```
+src/site/                                   src/site/
+├── LouisAgent.Identities.Framework         ├── LouisAgent.Agents.Framework      (new, step 3)
+├── LouisAgent.Identities.Guide             ├── LouisAgent.Agents.Guide          (new, step 4)
+├── LouisAgent.Identities.Showroom          ├── LouisAgent.Agents.Showroom       (new, step 5)
+├── LouisAgent.SiteApi (SiteCatalog)        ├── LouisAgent.Identities.Framework  (unchanged)
+└── LouisAgent.SiteFrameworkApi             ├── LouisAgent.Identities.Guide      (unchanged)
+    (FrameworkCatalog)                      ├── LouisAgent.Identities.Showroom   (unchanged)
+                                            ├── LouisAgent.SiteApi               (no catalogue)
+                                            └── LouisAgent.SiteFrameworkApi      (no catalogue)
+src/tests/packages/
+└── LouisAgent.Agents.Sample                (new, step 1: a test-only package)
+```
 
-The third is whether a host's `IDENTITIES` and `PACKS` settings stay, now that an Add method names its packs in
-code.
+### What is reused
 
-The fourth is whether a recorded eval run ships with the package, so whoever installs an agent can replay its proof
-for free. The same review's view was that the definition belongs in the package and a recorded run "may be
-environment-specific evidence".
+The builder's `AddPack`, `AddPack<T>()` and `AddIdentity<T>()` and their catalogue rules, from F140.1, unchanged. The
+identities and the packs, unchanged. The packages' proof from outside the repo, `ConsumerBuildsAnAgentTests`, which
+already packs every package into a folder and builds an outside project from it. No new package from outside.
 
-One thing is left out on purpose. An agent on another server asked by its address (F127.3.2) is not part of this:
-this is one host.
+The site's three agent packages aren't published (ADR 0130): they are louis-agent.dev's and the framework site's, and
+nothing outside builds on them. The sample agent is a test-only package, packed by the outside test as
+`LouisAgent.Testing` is. The agent packages get no design doc of their own; the site's and the identities' docs say
+what each holds.
+
+## Steps
+
+Each is one commit with its test written first and seen failing, then a stop.
+
+1. **A sample agent package with its Add methods**, in `src/tests/packages/LouisAgent.Agents.Sample`: a sample
+   identity, one pack of its own, and two Add methods that both ask for the framework's calculator pack. The test, in
+   core's tests, builds a host with only `AddSampleAgent()` and asks the agent a question on a fake model; a second
+   test adds both agents and counts the calculator pack once.
+2. **The proof from outside the repository.** `ConsumerBuildsAnAgentTests` packs the sample with the framework's
+   packages, and a project outside the repo installs it and adds it with one line; its agent answers with its own
+   pack, and the second sample agent loads beside it with the shared pack held once. `PackagesTests` and the count
+   say 27.
+3. **The framework Orbi's package.** `LouisAgent.Agents.Framework` with `AddFrameworkOrbi()`; its test holds that the
+   method asks for exactly the packs `FrameworkIdentity` names. The framework site's program adds the docs pack's
+   instance and calls it, and `FrameworkCatalog` goes; the tests that read the program follow.
+4. **The guide's package.** `LouisAgent.Agents.Guide` with `AddGuide()`, its test as in step 3.
+5. **The showroom's package.** `LouisAgent.Agents.Showroom` with its three methods, each adding only its business's
+   identity from the shared library, its test as in step 3 for each.
+6. **louis-agent.dev's program adds its agents.** The docs and leads packs' instances, then the four Add methods;
+   `SiteCatalog` goes. A test builds the site's catalogue as the program does and holds four identities and three
+   packs, each held once, the docs and leads packs the host's instances.
+7. **The guide for developers.** A how-to in `src/docs/guides/`, "Ship an agent as a package": the agent package,
+   its Add method in its own namespace, its packs as dependencies asked for by type, the host's instances for packs
+   with settings, the eval file that travels and the run that doesn't.
+8. **F140 finishes.** The docs and pictures of every project touched, the records, the write-up, and F140 closed: its
+   lasting parts into ADR 0137 and the design docs, its two plans and their pictures deleted.
+
+## Verification
+
+Each step runs the tests of what it touched; the full suite of unit tests runs before the pull request, with `main`
+merged in. No golden file may change: nothing the model reads moves. By hand: both site containers rebuilt from the
+branch, the guide and a showroom business answer a first message, and the framework Orbi answers on its site; each is a
+small paid call on the sites' model, reported with its cost. The outside proof runs in CI's integration tests.
+
+**Done when:** a project outside the repository installs one agent package and adds it with one line, and the agent
+answers with its own packs; a second agent that shares a pack loads beside it with the pack held once; and
+louis-agent.dev's and the framework site's programs add their agents with one Add method each and write no catalogue.
 
 ## Concepts
 
-The idea behind it is the composition root: the one place where a program says what it is made of. Today that
-place is a hand-written catalogue per host, and after this it is one line per agent. It sits under skill 20,
-Extensibility, in [GOAL.md](../GOAL.md), and it serves skill 10, Multi-agent orchestration, since an agent that is
-easy to install is easy to ask.
+The composition root again, Mark Seemann's name for the one place a program says what it is made of: after F140.3 it
+is one line per agent. An agent package is a **facade** over an identity and its packs, the one method that knows what
+the agent needs. It sits under skill 20, Extensibility, in [GOAL.md](../GOAL.md), and serves skill 10, Multi-agent
+orchestration, since an agent that is easy to install is easy to ask.
+
+## Approved during the build
+
+Nothing yet.
 
 ## Sources
 
 - [Standard Agent Specification 0.2.0](https://standardagentspec.org), its packaging page
 - [Microsoft, register groups of services with extension methods](https://learn.microsoft.com/aspnet/core/fundamentals/dependency-injection)
-- [Microsoft, service registration](https://learn.microsoft.com/en-us/dotnet/core/extensions/dependency-injection/service-registration), `TryAdd` and `TryAddEnumerable`
 - [Microsoft, options pattern guidance for library authors](https://learn.microsoft.com/dotnet/core/extensions/options-library-authors)
 - [Fowler, Plugin](https://martinfowler.com/eaaCatalog/plugin.html)
 - [The talk, as the conference wrote it up](https://ai.engineer/talks/the-future-is-domain-specific-agents)
 
 ---
-[Plans](README.md) · [TODO](../../../TODO.md)
+[Plans](README.md) · [F140's plan](F140-one-builder.md) · [TODO](../../../TODO.md)

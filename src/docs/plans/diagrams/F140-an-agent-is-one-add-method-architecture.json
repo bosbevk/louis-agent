@@ -1,0 +1,41 @@
+{
+  "kind": "flow",
+  "type": "component",
+  "title": "F140.3 an agent is one Add method: the architecture",
+  "caption": "Each agent's package references its identity, the packs it asks for and core's builder. The two sites' programs add their agents with one line each, and a project outside the repository installs the sample agent's package.",
+  "flow": {
+    "nodes": [
+      { "id": "siteapi", "icon": "browser", "tone": "blue", "label": "LouisAgent.SiteApi\nAddGuide() and the showroom's\nthree (step 6)", "group": "programs" },
+      { "id": "fwapi", "icon": "browser", "tone": "blue", "label": "LouisAgent.SiteFrameworkApi\nAddFrameworkOrbi() (step 3)", "group": "programs" },
+      { "id": "outside", "icon": "terminal", "tone": "blue", "label": "a project outside the repo\nAddSampleAgent() (step 2)", "group": "programs" },
+      { "id": "agfw", "icon": "box", "tone": "teal", "label": "LouisAgent.Agents.Framework\n(step 3)", "group": "agents" },
+      { "id": "agguide", "icon": "box", "tone": "teal", "label": "LouisAgent.Agents.Guide\n(step 4)", "group": "agents" },
+      { "id": "agshow", "icon": "box", "tone": "teal", "label": "LouisAgent.Agents.Showroom\n(step 5)", "group": "agents" },
+      { "id": "agsample", "icon": "box", "tone": "teal", "label": "the sample agent's package\n(step 1, tests)", "group": "agents" },
+      { "id": "ids", "icon": "user", "tone": "violet", "label": "the identities, unchanged:\nGuide, Showroom, Framework", "group": "parts" },
+      { "id": "packs", "icon": "box", "tone": "green", "label": "the packs, unchanged:\nDocs, Leads, Site", "group": "parts" },
+      { "id": "core", "icon": "settings", "tone": "violet", "label": "LouisAgent.Core\nLouisAgentBuilder (F140.1)", "group": "parts" }
+    ],
+    "edges": [
+      { "from": "siteapi", "to": "agguide" },
+      { "from": "siteapi", "to": "agshow" },
+      { "from": "fwapi", "to": "agfw" },
+      { "from": "outside", "to": "agsample" },
+      { "from": "agfw", "to": "ids" },
+      { "from": "agguide", "to": "ids" },
+      { "from": "agshow", "to": "ids" },
+      { "from": "agfw", "to": "packs" },
+      { "from": "agguide", "to": "packs" },
+      { "from": "agshow", "to": "packs" },
+      { "from": "agguide", "to": "core", "style": "dashed" },
+      { "from": "agshow", "to": "core", "style": "dashed" },
+      { "from": "agfw", "to": "core", "style": "dashed" },
+      { "from": "agsample", "to": "core", "style": "dashed" }
+    ],
+    "groups": [
+      { "id": "programs", "label": "the programs that add agents" },
+      { "id": "agents", "label": "one package per agent" },
+      { "id": "parts", "label": "what an agent package depends on" }
+    ]
+  }
+}

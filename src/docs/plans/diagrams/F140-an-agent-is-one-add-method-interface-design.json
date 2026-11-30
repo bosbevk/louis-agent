@@ -1,0 +1,67 @@
+{
+  "kind": "classes",
+  "title": "F140.3 an agent is one Add method: the interface design",
+  "caption": "Each agent's package extends the builder with one Add method, which adds its identity and asks for its packs by type. The builder's catalogue rules are F140.1's: the host's instance wins, a type asked for twice is one pack.",
+  "classes": {
+    "types": [
+      {
+        "id": "LouisAgentBuilder",
+        "name": "LouisAgentBuilder",
+        "members": [
+          "+AddPack(IAgentPack) LouisAgentBuilder (F140.1)",
+          "+AddPack<T>() LouisAgentBuilder (F140.1)",
+          "+AddIdentity<T>() LouisAgentBuilder (F140.1)",
+          "+BuildCatalog() AgentCatalog (F140.1)"
+        ]
+      },
+      {
+        "id": "Sample",
+        "name": "SampleAgent (tests)",
+        "kind": "static",
+        "members": [ "+AddSampleAgent(LouisAgentBuilder) (step 1)" ]
+      },
+      {
+        "id": "Framework",
+        "name": "FrameworkAgent",
+        "kind": "static, LouisAgent.Agents.Framework",
+        "members": [ "+AddFrameworkOrbi(LouisAgentBuilder) (step 3)" ]
+      },
+      {
+        "id": "Guide",
+        "name": "GuideAgent",
+        "kind": "static, LouisAgent.Agents.Guide",
+        "members": [ "+AddGuide(LouisAgentBuilder) (step 4)" ]
+      },
+      {
+        "id": "Showroom",
+        "name": "ShowroomAgents",
+        "kind": "static, LouisAgent.Agents.Showroom",
+        "members": [
+          "+AddWheatfieldKitchen(LouisAgentBuilder) (step 5)",
+          "+AddKoringlandAttorneys(LouisAgentBuilder) (step 5)",
+          "+AddSeemeeuGuesthouse(LouisAgentBuilder) (step 5)"
+        ]
+      },
+      {
+        "id": "IAgentIdentity",
+        "name": "IAgentIdentity",
+        "kind": "interface",
+        "members": [ "+Name string", "+Packs IReadOnlyList<string>" ]
+      },
+      {
+        "id": "IAgentPack",
+        "name": "IAgentPack",
+        "kind": "interface",
+        "members": [ "+Name string" ]
+      }
+    ],
+    "relations": [
+      { "from": "Sample", "to": "LouisAgentBuilder", "kind": "uses", "word": "adds its identity and packs" },
+      { "from": "Framework", "to": "LouisAgentBuilder", "kind": "uses", "word": "adds its identity and packs" },
+      { "from": "Guide", "to": "LouisAgentBuilder", "kind": "uses", "word": "adds its identity and packs" },
+      { "from": "Showroom", "to": "LouisAgentBuilder", "kind": "uses", "word": "adds its identity and packs" },
+      { "from": "LouisAgentBuilder", "to": "IAgentIdentity", "kind": "holds" },
+      { "from": "LouisAgentBuilder", "to": "IAgentPack", "kind": "holds" }
+    ]
+  }
+}

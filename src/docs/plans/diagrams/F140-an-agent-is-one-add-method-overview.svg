@@ -1,4 +1,4 @@
-<svg viewBox="-24 -24 944 598" width="944" height="598" role="img" aria-label="An agent is one package a host adds with one Add method" xmlns="http://www.w3.org/2000/svg">
+<svg viewBox="-24 -24 944 617" width="944" height="617" role="img" aria-label="An agent is one package a host adds with one Add method" xmlns="http://www.w3.org/2000/svg">
   <title>An agent is one package a host adds with one Add method</title>
   <style>svg {
   --ground: #ffffff; --line: #d9dce0; --text: #15171a; --quiet: #5f656d; --chip: #eceef1; --accent: #3b6fc4; --blue-fill: #e3ecfa; --blue-line: #3b78e7; --blue-ink: #1d4ea6; --green-fill: #e2f3e7; --green-line: #2fa354; --green-ink: #17703a; --violet-fill: #e2dfff; --violet-line: #6b4dff; --violet-ink: #3a22c4; --teal-fill: #def2ef; --teal-line: #22a596; --teal-ink: #116f64; --red-fill: #f9e1e6; --red-line: #e2456c; --red-ink: #a51d42; --amber-fill: #fbeedd; --amber-line: #ef9a2d; --amber-ink: #a35d0c;
@@ -198,27 +198,27 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <stop class="mrq-glass-1" offset="1" />
     </linearGradient>
   </defs>
-  <rect class="ground" x="-24" y="-24" width="944" height="598" rx="14" />
+  <rect class="ground" x="-24" y="-24" width="944" height="617" rx="14" />
   <g class="drawing" transform="translate(0 0)">
     <path class="mrq-light" d="M-22 126a470 210 0 1 0 940 0a470 210 0 1 0 -940 0Z" />
     <text class="mrq-title" x="16" y="14" text-anchor="start">An agent is one package a host adds with one Add method</text>
     <text class="pic-group" x="880" y="14" text-anchor="end">Overview</text>
     <rect class="mrq-rule" x="0" y="26" width="896" height="1" rx="0" />
     <g class="crd-cards" transform="translate(0 38)">
-      <rect class="crd-rail-glow" x="58" y="186" width="780" height="8" rx="0" />
-      <rect class="crd-rail" x="58" y="189.3" width="780" height="1.5" rx="0" />
-      <path class="crd-line" d="M448 174V190" />
-      <path class="pic-march" d="M448 174V190" />
-      <path class="crd-line" d="M142 190V222" marker-end="url(#arrow-violet)" />
-      <path class="pic-march" d="M142 190V222" />
-      <path class="crd-line" d="M448 190V222" marker-end="url(#arrow-violet)" />
-      <path class="pic-march" d="M448 190V222" />
-      <path class="crd-line" d="M754 190V222" marker-end="url(#arrow-violet)" />
-      <path class="pic-march" d="M754 190V222" />
-      <circle class="mrq-node" cx="448" cy="190" r="4.5" />
-      <circle class="mrq-node" cx="142" cy="190" r="4.5" />
-      <circle class="mrq-node" cx="448" cy="190" r="4.5" />
-      <circle class="mrq-node" cx="754" cy="190" r="4.5" />
+      <rect class="crd-rail-glow" x="58" y="205" width="780" height="8" rx="0" />
+      <rect class="crd-rail" x="58" y="208.3" width="780" height="1.5" rx="0" />
+      <path class="crd-line" d="M448 193V209" />
+      <path class="pic-march" d="M448 193V209" />
+      <path class="crd-line" d="M142 209V241" marker-end="url(#arrow-violet)" />
+      <path class="pic-march" d="M142 209V241" />
+      <path class="crd-line" d="M448 209V241" marker-end="url(#arrow-violet)" />
+      <path class="pic-march" d="M448 209V241" />
+      <path class="crd-line" d="M754 209V241" marker-end="url(#arrow-violet)" />
+      <path class="pic-march" d="M754 209V241" />
+      <circle class="mrq-node" cx="448" cy="209" r="4.5" />
+      <circle class="mrq-node" cx="142" cy="209" r="4.5" />
+      <circle class="mrq-node" cx="448" cy="209" r="4.5" />
+      <circle class="mrq-node" cx="754" cy="209" r="4.5" />
       <rect class="crd-badge" x="424" y="0" width="48" height="48" rx="14" />
       <g class="crd-badge-icon" transform="translate(436 12) scale(1)">
         <path d="M3 4m0 3a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v2a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3z" />
@@ -227,65 +227,68 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
         <path d="M7 16l0 .01" />
       </g>
       <text class="crd-headline" x="448" y="92" text-anchor="middle">A host's program</text>
-      <rect class="mrq-pill" x="385" y="108" width="126" height="24" rx="12" />
-      <text class="mrq-code" x="448" y="124" text-anchor="middle">agent.AddPuls()</text>
-      <text class="crd-summary" x="448" y="160" text-anchor="middle">One line per agent on the builder (F140). The host no longer lists every identity and every pack by hand.</text>
-      <rect class="mrq-glass" x="0" y="222" width="284" height="160" rx="14" />
-      <rect class="mrq-edge" x="28" y="221.5" width="228" height="1.6" rx="0" />
-      <rect class="crd-tint" x="18" y="240" width="34" height="34" rx="10" />
-      <g class="crd-icon" transform="translate(26 248) scale(0.75)">
+      <rect class="mrq-pill" x="303.4" y="108" width="289.2" height="24" rx="12" />
+      <text class="mrq-code" x="448" y="124" text-anchor="middle">agent.AddGuide().AddWheatfieldKitchen()</text>
+      <text class="crd-summary" x="448" y="160" text-anchor="middle">One line per agent on the builder, and an instance of each pack that takes settings. No catalogue written by</text>
+      <text class="crd-summary" x="448" y="179" text-anchor="middle">hand.</text>
+      <rect class="mrq-glass" x="0" y="241" width="284" height="160" rx="14" />
+      <rect class="mrq-edge" x="28" y="240.5" width="228" height="1.6" rx="0" />
+      <rect class="crd-tint" x="18" y="259" width="34" height="34" rx="10" />
+      <g class="crd-icon" transform="translate(26 267) scale(0.75)">
         <path d="M7 8l-4 4l4 4" />
         <path d="M17 8l4 4l-4 4" />
         <path d="M14 4l-4 16" />
       </g>
-      <text class="crd-name" x="64" y="263" text-anchor="start">The agent's Add method</text>
-      <rect class="mrq-pill" x="18" y="280" width="196.8" height="22" rx="11" />
-      <text class="mrq-code" x="28" y="295" text-anchor="start">in the agent's own package</text>
-      <text class="pic-text" x="18" y="326" text-anchor="start">The one place that knows what this agent</text>
-      <text class="pic-text" x="18" y="344" text-anchor="start">needs. It adds the identity and each</text>
-      <text class="pic-text" x="18" y="362" text-anchor="start">pack.</text>
-      <rect class="mrq-glass" x="306" y="222" width="284" height="160" rx="14" />
-      <rect class="mrq-edge" x="334" y="221.5" width="228" height="1.6" rx="0" />
-      <rect class="crd-tint" x="324" y="240" width="34" height="34" rx="10" />
-      <g class="crd-icon" transform="translate(332 248) scale(0.75)">
+      <text class="crd-name" x="64" y="282" text-anchor="start">The agent's package</text>
+      <rect class="mrq-pill" x="18" y="299" width="176.4" height="22" rx="11" />
+      <text class="mrq-code" x="28" y="314" text-anchor="start">LouisAgent.Agents.Guide</text>
+      <text class="pic-text" x="18" y="345" text-anchor="start">Holds the one Add method, in its own</text>
+      <text class="pic-text" x="18" y="363" text-anchor="start">namespace, beside the identity and the</text>
+      <text class="pic-text" x="18" y="381" text-anchor="start">packs it depends on.</text>
+      <rect class="mrq-glass" x="306" y="241" width="284" height="160" rx="14" />
+      <rect class="mrq-edge" x="334" y="240.5" width="228" height="1.6" rx="0" />
+      <rect class="crd-tint" x="324" y="259" width="34" height="34" rx="10" />
+      <g class="crd-icon" transform="translate(332 267) scale(0.75)">
         <path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5" />
         <path d="M12 12l8 -4.5" />
         <path d="M12 12l0 9" />
         <path d="M12 12l-8 -4.5" />
       </g>
-      <text class="crd-name" x="370" y="263" text-anchor="start">Its packs</text>
-      <rect class="mrq-pill" x="324" y="280" width="169.6" height="22" rx="11" />
-      <text class="mrq-code" x="334" y="295" text-anchor="start">packages it depends on</text>
-      <text class="pic-text" x="324" y="326" text-anchor="start">Installed with the agent. A pack two</text>
-      <text class="pic-text" x="324" y="344" text-anchor="start">agents share is added once.</text>
-      <rect class="mrq-glass" x="612" y="222" width="284" height="160" rx="14" />
-      <rect class="mrq-edge" x="640" y="221.5" width="228" height="1.6" rx="0" />
-      <rect class="crd-tint" x="630" y="240" width="34" height="34" rx="10" />
-      <g class="crd-icon" transform="translate(638 248) scale(0.75)">
+      <text class="crd-name" x="370" y="282" text-anchor="start">Its packs</text>
+      <rect class="mrq-pill" x="324" y="299" width="149.2" height="22" rx="11" />
+      <text class="mrq-code" x="334" y="314" text-anchor="start">AddPack&lt;DocsPack&gt;()</text>
+      <text class="pic-text" x="324" y="345" text-anchor="start">Asked for by type, with no settings. The</text>
+      <text class="pic-text" x="324" y="363" text-anchor="start">host's instance wins, and a pack asked</text>
+      <text class="pic-text" x="324" y="381" text-anchor="start">for twice is held once.</text>
+      <rect class="mrq-glass" x="612" y="241" width="284" height="160" rx="14" />
+      <rect class="mrq-edge" x="640" y="240.5" width="228" height="1.6" rx="0" />
+      <rect class="crd-tint" x="630" y="259" width="34" height="34" rx="10" />
+      <g class="crd-icon" transform="translate(638 267) scale(0.75)">
         <path d="M7 12l5 5l10 -10" />
         <path d="M2 12l5 5m5 -5l5 -5" />
       </g>
-      <text class="crd-name" x="676" y="263" text-anchor="start">Its eval file</text>
-      <rect class="mrq-pill" x="630" y="280" width="94.8" height="22" rx="11" />
-      <text class="mrq-code" x="640" y="295" text-anchor="start">*.eval.json</text>
-      <text class="pic-text" x="630" y="326" text-anchor="start">Already embedded beside the prompts, so</text>
-      <text class="pic-text" x="630" y="344" text-anchor="start">the proof travels with the agent.</text>
+      <text class="crd-name" x="676" y="282" text-anchor="start">Its eval file</text>
+      <rect class="mrq-pill" x="630" y="299" width="94.8" height="22" rx="11" />
+      <text class="mrq-code" x="640" y="314" text-anchor="start">*.eval.json</text>
+      <text class="pic-text" x="630" y="345" text-anchor="start">The definition travels, embedded beside</text>
+      <text class="pic-text" x="630" y="363" text-anchor="start">the voice. A recorded run stays with the</text>
+      <text class="pic-text" x="630" y="381" text-anchor="start">host that made it.</text>
     </g>
-    <rect class="mrq-rule" x="0" y="446" width="896" height="1" rx="0" />
+    <rect class="mrq-rule" x="0" y="465" width="896" height="1" rx="0" />
     <g class="pic-brand" transform="translate(0 0)">
-      <text class="pic-name" x="880" y="468" text-anchor="end" aria-label="louis-agent">l<tspan class="pic-mark" dy="1.5">•</tspan><tspan dy="-1.5">uis-agent</tspan></text>
+      <text class="pic-name" x="880" y="487" text-anchor="end" aria-label="louis-agent">l<tspan class="pic-mark" dy="1.5">•</tspan><tspan dy="-1.5">uis-agent</tspan></text>
     </g>
   </g>
-  <rect class="notebar" x="0" y="496" width="896" height="54" rx="8" />
-  <g class="note-icon" transform="translate(12 506) scale(0.6667)">
+  <rect class="notebar" x="0" y="515" width="896" height="54" rx="8" />
+  <g class="note-icon" transform="translate(12 525) scale(0.6667)">
     <path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" />
     <path d="M12 9h.01" />
     <path d="M11 12h1v4h1" />
   </g>
-  <text class="notes" x="38" y="518">
-    <tspan class="note-rest">The host names the agent once. The agent's Add method brings its identity and its packs, and its eval file travels</tspan>
+  <text class="notes" x="38" y="537">
+    <tspan class="note-rest">The host names each agent once and gives the packs that take settings. Each agent's package holds its one Add method,</tspan>
   </text>
-  <text class="notes" x="38" y="535">
-    <tspan class="note-rest">inside the identity's package.</tspan>
+  <text class="notes" x="38" y="554">
+    <tspan class="note-rest">which adds its identity and asks for its packs by type; a pack two agents ask for is held once.</tspan>
   </text>
 </svg>
