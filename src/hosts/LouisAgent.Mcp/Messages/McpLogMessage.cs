@@ -1,5 +1,7 @@
 
 using System.ComponentModel;
+using LouisAgent.Composition.Messages;
+using LouisAgent.Mcp.Messages.Holes;
 
 namespace LouisAgent.Mcp.Messages;
 /// <summary>The MCP server's log lines; written to stderr, never stdout, which carries the protocol.</summary>
@@ -9,5 +11,6 @@ public enum McpLogMessage
     NoApiKey,
 
     [Description("Tool name '{Name}' is already published; skipping.")]
+    [Holes(typeof(ToolNameTakenHoles))]
     ToolNameTaken,
 }
