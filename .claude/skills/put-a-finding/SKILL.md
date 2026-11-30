@@ -58,8 +58,8 @@ Offer these first, where they fit.
 
 ## After his pick
 
-- **Name the pick** in the commit, in the explanation of the step, and in the `<remarks>` of each class that
-  carries it, with what it was chosen over (ADR 0050).
+- **Name the pick** in the commit and in the explanation of the step, with what it was chosen over. The class's
+  `<remarks>` say what the code is and why, never who picked it or what lost (ADR 0050).
 - **If it changes an approved plan**, add it under the plan's *Approved during the build*, with the date and his
   words.
 - **If later work must follow it**, it wants an ADR. Propose the ADR in a few lines, the rule and its reason, and

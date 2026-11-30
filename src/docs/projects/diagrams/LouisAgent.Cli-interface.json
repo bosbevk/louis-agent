@@ -1,7 +1,7 @@
 {
   "kind": "classes",
   "title": "LouisAgent.Cli: the interface design",
-  "caption": "Two types of its own: the host your program calls, and the chat that reads a line and streams the engine's answer.",
+  "caption": "Two types of its own: the run your program calls on the host it built, and the chat that reads a line and streams the engine's answer.",
   "classes": {
     "types": [
       {
@@ -9,7 +9,7 @@
         "name": "CliHost",
         "kind": "static, what your program calls",
         "members": [
-          "+RunAsync(args, AgentCatalog, HostServices?)"
+          "+RunCliAsync(this IHost, args)"
         ]
       },
       {
@@ -22,25 +22,28 @@
         ]
       },
       {
-        "id": "agenthost",
-        "name": "AgentHost",
-        "kind": "LouisAgent.Core",
+        "id": "ihost",
+        "name": "IHost",
+        "kind": ".NET's generic host",
+        "tone": "violet"
+      },
+      {
+        "id": "run",
+        "name": "AgentHostRun",
+        "kind": "static, LouisAgent.Core",
         "tone": "violet",
         "members": [
-          "+Build(catalog, services) AgentHostContext"
+          "+RunAgentAsync(this IHost, run)"
         ]
       },
       {
-        "id": "catalog",
-        "name": "AgentCatalog",
+        "id": "context",
+        "name": "AgentHostContext",
         "kind": "LouisAgent.Core",
-        "tone": "violet"
-      },
-      {
-        "id": "services",
-        "name": "HostServices",
-        "kind": "record, LouisAgent.Core",
-        "tone": "violet"
+        "tone": "violet",
+        "members": [
+          "+Engine"
+        ]
       },
       {
         "id": "engine",
@@ -53,11 +56,34 @@
       }
     ],
     "relations": [
-      { "from": "host", "to": "catalog", "kind": "uses", "word": "takes" },
-      { "from": "host", "to": "services", "kind": "uses", "word": "takes" },
-      { "from": "host", "to": "agenthost", "kind": "uses", "word": "builds the context" },
-      { "from": "host", "to": "chat", "kind": "creates" },
-      { "from": "chat", "to": "engine", "kind": "holds" }
+      {
+        "from": "host",
+        "to": "ihost",
+        "kind": "uses",
+        "word": "runs on"
+      },
+      {
+        "from": "host",
+        "to": "run",
+        "kind": "uses",
+        "word": "asks for the context"
+      },
+      {
+        "from": "run",
+        "to": "context",
+        "kind": "creates",
+        "word": "built the first time"
+      },
+      {
+        "from": "host",
+        "to": "chat",
+        "kind": "creates"
+      },
+      {
+        "from": "chat",
+        "to": "engine",
+        "kind": "holds"
+      }
     ]
   }
 }

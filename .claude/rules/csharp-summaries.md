@@ -18,6 +18,18 @@ parts; a method its `<summary>`, and a `<remarks>` when it carries a pattern of 
 - `<seealso>`: one per ADR that shaped this class (not every ADR that applies), linked on GitHub, as
   `ADR 0024: choices are enums`.
 
+## What is, never what made it
+
+A summary, a remarks or a `//` line says what the code is and why (ADR 0050). It never says how it came to be: no
+feature or fix id (`F140.2`, `(FX284)`), no review (`C2 of #604's review`), no date, no "Louis's pick", no quote
+from the discussion, no list of what was turned down. That is the commit's and the plan's, and a decision later
+work must follow is an ADR's, linked with `<seealso>`.
+
+| Made it | Is |
+|---|---|
+| *Louis's pick C2 of #604's review: the console hosts own the host's lifecycle (F140.1).* | *It starts the host, runs, then stops and disposes it, even when the run fails.* |
+| *A cancellation is the caller's, and always comes through (FX284).* | *A cancellation is the caller's, and always comes through.* |
+
 ## Like a person, not a robot
 
 **Write them like a person, not a robot:** say what it does for you, the way you'd tell a colleague at your desk, in

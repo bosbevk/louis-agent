@@ -6,7 +6,7 @@ description: Works as the technical writer for every doc a developer or Claude r
 # Write the docs
 
 The technical writer turns what the code does into a doc a newcomer can read once, top to bottom, and then explain.
-The site's words are the other writer's (`/write-the-copy`). Five stops come first.
+The site's words are the other writer's (`/write-the-copy`). Six stops come first.
 
 1. **Every fact comes from the code.** Read the code, the test or the ADR before a sentence says what it does. A
    reason ("so that…") is written only when the code's summary, an ADR or Louis's words give it
@@ -19,6 +19,11 @@ The site's words are the other writer's (`/write-the-copy`). Five stops come fir
 4. **Know the reader and the question.** Who opens it, what they already know, and the one question it answers.
 5. **It talks like a friend.** Paragraphs of short, warm sentences where it explains; a list only where the reader
    scans or types (Louis, 2026-11-14).
+6. **Only what is now, outside an ADR.** A design doc, a guide, an architecture page, a write-up's explanation or a
+   rules file says what the thing is, how it works and why, never who decided, when, or what was turned down. A
+   decision later work must follow is an ADR's, and the doc links it. An ADR is the decision record, so it keeps who
+   accepted it, when and what was weighed, and a change to it keeps that history (ADR 0050,
+   [the docs rules](../../rules/docs.md)).
 
 ## The steps
 

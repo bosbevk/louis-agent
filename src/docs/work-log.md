@@ -13,7 +13,7 @@
 | Kind | Done | Open in the TODO |
 |---|---|---|
 | Features (`F`) | 182 | 80 |
-| Fixes (`FX`) | 274 | 4 |
+| Fixes (`FX`) | 275 | 4 |
 | Cleanups (`CL`) | 50 | 27 |
 
 A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per item.
@@ -321,10 +321,11 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (274 done)
+## Fixes (275 done)
 
 | Id | When | What |
 |---|---|---|
+| FX286 | 2026-11-30 | The API client lets an error's reply go when its read is cancelled; the hosts' interface pictures show the builder's run |
 | FX285 | 2026-11-30 | Each console host has one way in, the builder's: the hand-built `RunAsync` of the CLI, ACP and MCP hosts removed |
 | FX284 | 2026-11-30 | A cancellation while the API client reads an error's body comes through as itself, never as an API error |
 | FX282 | 2026-11-30 | The framework Orbi explains a listing's lines and never what its calls do inside; measured live, 12 of 12 |
