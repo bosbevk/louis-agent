@@ -42,6 +42,7 @@ internal static class SessionEventMapper
         "error" => new ErrorReported(data),
         "sub_session" => MapSubSession(data),
         "budget_warning" => new BudgetWarned(data),
+        "approval_request" => new ApprovalRequested(data),
         _ => new UnknownEvent(type, data),
     };
 

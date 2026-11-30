@@ -12,7 +12,7 @@ namespace LouisAgent.Api.Sessions.Streaming.Claude;
 
 /// <summary>
 /// Writes a turn as Claude writes its stream: the same events, in the same JSON, so a client made for Claude reads
-/// ours (F18 step 1f). It was the API's first stream format.
+/// ours. It was the API's first stream format.
 /// </summary>
 /// <remarks>
 /// Strategy: one of the turn's stream formats behind <see cref="ITurnStreamFormat"/>, so the turn never asks which
@@ -40,7 +40,7 @@ internal sealed class ClaudeStreamFormat(
     public static SseItem<string> Event(string type, object data) => new(JsonSerializer.Serialize(data, Json), type);
 
     /// <summary>
-    /// A sub-session's event (F5), nested: the <c>AskAgent</c> call it belongs to, the peer, and the peer's own
+    /// A sub-session's event, nested: the <c>AskAgent</c> call it belongs to, the peer, and the peer's own
     /// event (Claude's shape), so a client can fold it into that call the way it folds the turn's own events.
     /// </summary>
     public SseItem<string> SubSession(SubSessionEvent sub)
@@ -57,9 +57,9 @@ internal sealed class ClaudeStreamFormat(
     public SseItem<string> Warning(string words) => Event("budget_warning", new BudgetWarningEvent(words));
 
     /// <summary>
-    /// The turn's start, with the toolsets the session loaded (F34: an asked agent's card shows what it has) and its
-    /// role (FX17: a follow-up's work line knows the role while it works); <c>session_role</c>, since <c>role</c> is
-    /// Claude's speaker.
+    /// The turn's start, with the toolsets the session loaded (an asked agent's card shows what it has) and its role
+    /// (a follow-up's work line knows the role while it works); <c>session_role</c>, since <c>role</c> is Claude's
+    /// speaker.
     /// </summary>
     public SseItem<string> Start() =>
         Event("message_start",
@@ -67,10 +67,12 @@ internal sealed class ClaudeStreamFormat(
 
     /// <summary>
     /// One piece of what the agent said or did: thinking and text arrive as deltas, a tool call and its result each as
-    /// a whole block. Anything else isn't shown.
+    /// a whole block, and a call that waits for the person's approval as an event of its own. Anything else isn't
+    /// shown.
     /// </summary>
     public IEnumerable<SseItem<string>> Content(AIContent content) => content switch
     {
+        ToolApprovalRequestContent { ToolCall: FunctionCallContent call } request => Asked(request.RequestId, call),
         TextReasoningContent { Text.Length: > 0 } thinking => Delta("thinking", new ThinkingDelta(thinking.Text)),
         TextContent { Text.Length: > 0 } text => Text(text.Text),
         FunctionCallContent call => Block(new ToolUseBlock(call.CallId, call.Name,
@@ -99,7 +101,7 @@ internal sealed class ClaudeStreamFormat(
     public IEnumerable<SseItem<string>> Fail(StreamErrorKind kind, string error, TurnUsage? usage)
     {
         foreach (var item in CloseBlock()) yield return item;
-        // The error names its kind as Claude's does, in error.type (a replay miss its own, FX26).
+        // The error names its kind as Claude's does, in error.type (a replay miss its own).
         var detail = new ApiErrorDetail(kind.Wire(), error);
         object? rendered = RenderUsage(usage);
         yield return Event("error", rendered is null
@@ -110,7 +112,7 @@ internal sealed class ClaudeStreamFormat(
     /// <summary>
     /// What a turn (or a session) used, as the usage object on Claude's <c>message_delta</c>: the same four token
     /// fields, summed over every model request of the turn, plus our <c>requests</c>, <c>cost</c> and
-    /// <c>currency</c>. The four kinds don't overlap (F1), as in Claude's own usage: <c>input_tokens</c> is the
+    /// <c>currency</c>. The four kinds don't overlap, as in Claude's own usage: <c>input_tokens</c> is the
     /// uncached input. Cost is null when no request was priced ("price unknown", never 0); <c>unpriced</c> counts the
     /// requests without a price.
     /// </summary>
@@ -119,7 +121,7 @@ internal sealed class ClaudeStreamFormat(
         if (usage is null) return null;
         UsageTotal total = usage.Total;
         string? currency = usage.Currency;
-        // F14: the cost in the display currency too, beside what was charged; the same as the charged cost when not
+        // The cost in the display currency too, beside what was charged; the same as the charged cost when not
         // converting, so a client can always show display_* and never needs the rates itself.
         DisplayCurrency? converted = usage.Display is { Converts: true } display &&
                                      string.Equals(currency, display.Base, StringComparison.OrdinalIgnoreCase)
@@ -180,6 +182,17 @@ internal sealed class ClaudeStreamFormat(
         }
 
         yield return Event("content_block_delta", new ContentBlockDeltaEvent(_index, delta));
+    }
+
+    /// <summary>
+    /// A call that waits for the person's approval, after any open block is closed, so the blocks around it stay whole.
+    /// </summary>
+    private IEnumerable<SseItem<string>> Asked(string requestId, FunctionCallContent call)
+    {
+        foreach (var item in CloseBlock()) yield return item;
+        var asked = new ApprovalRequestEvent(requestId, call.CallId, call.Name,
+            call.Arguments ?? new Dictionary<string, object?>());
+        yield return Event("approval_request", asked);
     }
 
     /// <summary>A tool call or its result: they arrive whole, so each is a complete block, opened and closed.</summary>

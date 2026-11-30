@@ -333,7 +333,10 @@ format is `Claude/ClaudeStreamFormat`. `"stream"` on `POST /v1/sessions` picks t
 default), and the session keeps it.
 
 The engine's updates become `message_start`, then `content_block_start`, `delta` and `stop` (for thinking, text,
-tool_use and tool_result), then `message_delta` (the stop reason and the turn's `usage`), and `message_stop`.
+tool_use and tool_result), then `message_delta` (the stop reason and the turn's `usage`), and `message_stop`. A call
+the host's policy asks about first doesn't run: it comes as an `approval_request` event of its own, with the
+request's id the person answers by, the call's id, the tool's name and its arguments, after any open block is
+closed. It isn't one of Claude's events, so a client made for Claude skips it.
 
 A failure becomes an `error` event in Claude's shape, with the turn's `usage` if a request had come back. The error's
 `type` says what kind of failure it was (`StreamErrorKind`, in `LouisAgent.SessionStream`). It's `api_error` for any

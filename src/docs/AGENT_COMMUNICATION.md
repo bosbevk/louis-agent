@@ -133,6 +133,7 @@ data: {"type":"message_stop"}
 | `message_delta` | The stop reason (`end_turn` or `cancelled`) and the turn's `usage` (below) |
 | `message_stop` | The stream is complete |
 | `budget_warning` | One of the site's budgets that is the visitor's own, a chat's or their day's, passed a warning on the way to its limit (F7.2); the data's `message` is the words to show, such as "This chat has used 80% of its spending limit.", and the answer goes on. It sits beside the blocks, so an open text block stays open. Not one of Claude's events: a client that doesn't know it skips it |
+| `approval_request` | A call the host's policy asks about first, which waits unrun for the person's answer; the data has the `request_id` the answer names, the call's `tool_use_id`, the tool's `name` and its `input` |
 | `error` | The turn failed; the data is the error shape above (type `api_error`, `account_limit_error` when the model's account reached its limit, F8, `budget_error` when one of the site's own budgets reached its limit before the request was sent, F7.2, or `budget_ask_error` when that budget asks to go on, F7.3), plus the turn's `usage` when a model request had returned before the failure ([FX6](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/fixes/FX06-usage-on-failed-turns.md)) |
 
 **In another currency** (F14): the usage object keeps `cost` and `currency` as charged and adds `display_cost`,

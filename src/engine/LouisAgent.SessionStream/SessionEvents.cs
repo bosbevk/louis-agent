@@ -40,8 +40,8 @@ public sealed record SubSessionStreamed(JsonElement Data, string ToolUseId, Sess
     : SessionEvent("sub_session", Data);
 
 /// <summary>
-/// A failed turn's error: the message, and what kind of failure it was (FX26); no kind when the event names none this
-/// reader knows.
+/// A failed turn's error: the message, and what kind of failure it was; no kind when the event names none this reader
+/// knows.
 /// </summary>
 public sealed record ErrorReported(JsonElement Data) : SessionEvent("error", Data)
 {
@@ -63,8 +63,8 @@ public sealed record ErrorReported(JsonElement Data) : SessionEvent("error", Dat
 }
 
 /// <summary>
-/// One of the site's budgets passed a warning on the way to its limit (F7.2): the words the chat shows, while the
-/// answer goes on.
+/// One of the site's budgets passed a warning on the way to its limit: the words the chat shows, while the answer goes
+/// on.
 /// </summary>
 public sealed record BudgetWarned(JsonElement Data) : SessionEvent("budget_warning", Data)
 {
@@ -73,6 +73,29 @@ public sealed record BudgetWarned(JsonElement Data) : SessionEvent("budget_warni
         Data.TryGetProperty("message", out var message) && message.ValueKind == JsonValueKind.String
             ? message.GetString()
             : null;
+}
+
+/// <summary>
+/// The agent wants to make a call the host asks about first: the request's id the person answers by, the call's id,
+/// the tool's name and what it would be called with. The call waits, unrun, until the person answers.
+/// </summary>
+public sealed record ApprovalRequested(JsonElement Data) : SessionEvent("approval_request", Data)
+{
+    /// <summary>The id the person's answer names; none when the event carries none.</summary>
+    public string? RequestId => Text("request_id");
+
+    /// <summary>The id of the call that waits.</summary>
+    public string? ToolUseId => Text("tool_use_id");
+
+    /// <summary>The tool the call is to.</summary>
+    public string? Name => Text("name");
+
+    /// <summary>What the tool would be called with; undefined when the event carries none.</summary>
+    public JsonElement Input => Data.TryGetProperty("input", out var input) ? input : default;
+
+    /// <summary>The event's text under this name; none when it carries no text there.</summary>
+    private string? Text(string name) =>
+        Data.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
 }
 
 /// <summary>A type the reader doesn't know yet: kept, never dropped.</summary>
