@@ -1,6 +1,7 @@
 using LouisAgent.Api.Messages;
 using LouisAgent.Composition.Messages;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace LouisAgent.Api.Hosting;
@@ -26,14 +27,14 @@ public static class HostStages
         var parts = app.Services.GetServices<HostPart>().ToList();
         if (parts.Count == 0) throw new InvalidOperationException(MessageText.Format(ApiLogMessage.NoHostParts));
 
+        // The API's group, made once, by the first routes part that asks, after the key stage has run.
+        var group = new Lazy<RouteGroupBuilder>(app.MapLouisAgentHostGroup);
         foreach (var stage in Enum.GetValues<HostStage>())
         {
             var inStage = parts.Where(part => part.Stage == stage).ToList();
             if (inStage.Count == 0) continue;
 
-            // The routes stage is handed the API's group, made once and only once the key stage has run.
-            var routes = stage == HostStage.Routes ? app.MapLouisAgentHostGroup() : null;
-            var context = new HostStageContext(app, routes);
+            var context = new HostStageContext(app, stage == HostStage.Routes ? group : null);
             foreach (var part in inStage) part.Use(context);
         }
 

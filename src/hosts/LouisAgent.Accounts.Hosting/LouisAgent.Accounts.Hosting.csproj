@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- F140.2, Louis's pick: the accounts as a part of a web host's builder, a bridge between the accounts, which
+       reference no engine, and the API, whose HostPart the part hands in. A web program references it to name its
+       accounts with Accounts(…). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>LouisAgent.Accounts.Hosting</RootNamespace>
+    <!-- Not a package yet (ADR 0130), as the evals' and the budgets' routes aren't. -->
+    <IsPackable>false</IsPackable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- A library, so ASP.NET comes as a framework reference, as the API's does. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The accounts' services, middleware and routes, and the API's stages they run in. -->
+    <ProjectReference Include="..\LouisAgent.Accounts\LouisAgent.Accounts.csproj" />
+    <ProjectReference Include="..\LouisAgent.Api\LouisAgent.Api.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- This project's design doc, shown under docs/ in the IDE's solution explorer; nothing is built or copied. -->
+    <None Include="..\..\docs\projects\LouisAgent.Accounts.md" Link="docs\LouisAgent.Accounts.md" />
+  </ItemGroup>
+
+</Project>

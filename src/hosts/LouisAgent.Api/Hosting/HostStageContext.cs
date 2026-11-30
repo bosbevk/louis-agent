@@ -10,10 +10,13 @@ namespace LouisAgent.Api.Hosting;
 /// host's routes, the one group every part maps on, so the API's key rule and its errors hold for them too.
 /// </summary>
 /// <param name="App">The built host.</param>
-/// <param name="Routes">The API's group for a host's own routes, in the routes stage; none before it.</param>
-public sealed record HostStageContext(WebApplication App, RouteGroupBuilder? Routes)
+/// <param name="Routes">
+/// The API's group for a host's own routes in the routes stage, made the first time a part asks, since it needs the
+/// key check; none before that stage.
+/// </param>
+public sealed record HostStageContext(WebApplication App, Lazy<RouteGroupBuilder>? Routes)
 {
     /// <summary>The API's group, which only a routes part asks for.</summary>
     public RouteGroupBuilder Group =>
-        Routes ?? throw new InvalidOperationException(MessageText.Format(ApiLogMessage.GroupOutsideRoutes));
+        Routes?.Value ?? throw new InvalidOperationException(MessageText.Format(ApiLogMessage.GroupOutsideRoutes));
 }

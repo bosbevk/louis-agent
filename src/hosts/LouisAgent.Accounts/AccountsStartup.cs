@@ -41,9 +41,17 @@ public static class AccountsStartup
     public static WebApplicationBuilder AddLouisAgentAccounts(this WebApplicationBuilder builder,
         AccountsOptions options)
     {
-        var services = builder.Services;
+        builder.Services.AddAccounts(options);
+        return builder;
+    }
+
+    /// <summary>
+    /// The same services, on a host's collection, as the builder's accounts part registers them (F140.2).
+    /// </summary>
+    public static IServiceCollection AddAccounts(this IServiceCollection services, AccountsOptions options)
+    {
         services.AddSingleton(options);
-        if (!options.Enabled) return builder;
+        if (!options.Enabled) return services;
 
         // The database, with a retry for a server that's waking up (Azure SQL's serverless tier pauses). EF Core logs
         // every statement at Information; the host's log keeps its warnings and errors.
@@ -81,7 +89,7 @@ public static class AccountsStartup
         services.AddTransient<IEmailSender<AccountUser>, LogEmailSender>();
         services.AddScoped<IUserClaimsPrincipalFactory<AccountUser>, AccountClaimsFactory>();
         services.TryAddSingleton(TimeProvider.System);
-        return builder;
+        return services;
     }
 
     /// <summary>
