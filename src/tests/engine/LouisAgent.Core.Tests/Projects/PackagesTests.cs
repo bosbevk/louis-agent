@@ -1,8 +1,10 @@
+using LouisAgent.Core.Tests.Layout.Reading;
+
 namespace LouisAgent.Core.Tests.Projects;
 
 /// <summary>
-/// F166.2: the framework ships as packages, the projects a product builds on and no other (Louis's pick C), each
-/// versioned by tags of its own name (MinVer, his pick A), all under the framework's licence (ADR 0127).
+/// The framework ships as packages, the projects a product builds on and no other, each versioned by tags of its own
+/// name (MinVer), all under the framework's licence.
 /// </summary>
 public class PackagesTests
 {
@@ -81,14 +83,15 @@ public class PackagesTests
                 Does.Contain("<PackageLicenseExpression>MIT</PackageLicenseExpression>"));
             Assert.That(props, Does.Contain("<MinVerIgnoreHeight>true</MinVerIgnoreHeight>"));
             Assert.That(targets, Does.Contain("Condition=\"'$(IsPackable)' == 'true'\""));
-            Assert.That(targets, Does.Contain("<PackageReference Include=\"MinVer\""));
+            Assert.That(ProjectFile.Parse(targets, "Directory.Build.targets").Dependencies
+                .Where(dependency => dependency.Kind == DependencyKind.PackageReference)
+                .Select(dependency => dependency.Target), Does.Contain("MinVer"));
         });
     }
 
     /// <summary>
     /// A package that holds Sass carries it, under <c>sass/</c>, with the shared build file a site's build runs, so a
-    /// site outside this repository compiles the framework's Sass as one inside does (Louis's pick A of F166.3's
-    /// finding 6).
+    /// site outside this repository compiles the framework's Sass as one inside does.
     /// </summary>
     [Test]
     public void APackageWithSass_CarriesIt_AndTheFileThatUnpacksIt()

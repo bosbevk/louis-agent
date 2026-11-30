@@ -151,7 +151,8 @@ public class CodeFileTests
     }
 
     /// <summary>
-    /// Every type outside another counts, a record, an enum and a delegate too, and a nested one doesn't.
+    /// Every type outside another counts, a record, an enum and a delegate too, and a nested one doesn't; the types
+    /// that hold code are the classes, records, structs and interfaces, the nested one among them.
     /// </summary>
     [Test]
     public void TheTopLevelTypes_AreTheOnesOutsideAnother()
@@ -172,6 +173,10 @@ public class CodeFileTests
             file readonly record struct Point(int X);
             """, "Agent/Outer.cs");
 
-        Assert.That(file.TopLevelTypes, Is.EqualTo(new[] { "Outer", "Kind", "Ran", "Point" }));
+        Assert.Multiple(() =>
+        {
+            Assert.That(file.TopLevelTypes, Is.EqualTo(new[] { "Outer", "Kind", "Ran", "Point" }));
+            Assert.That(file.CodeTypes, Is.EqualTo(new[] { "Outer", "Inner", "Point" }));
+        });
     }
 }

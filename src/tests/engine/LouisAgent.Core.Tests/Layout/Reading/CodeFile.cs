@@ -31,6 +31,12 @@ public sealed record CodeFile(
     IReadOnlyList<Dependency> Dependencies,
     bool SetsProcessArguments)
 {
+    /// <summary>
+    /// Every type the file declares that holds code, a class, a record, a struct or an interface, a nested one too,
+    /// by name, in the file's order; an enum names a choice and a delegate a call's shape, so neither is one.
+    /// </summary>
+    public IReadOnlyList<string> CodeTypes { get; init; } = [];
+
     /// <summary>The first name of every namespace of ours, which a name written out in code starts with.</summary>
     private const string OurRoot = "LouisAgent";
 
@@ -54,7 +60,13 @@ public sealed record CodeFile(
             .Select(NameOf)
             .OfType<string>()
             .ToList();
-        return new CodeFile(where, declared, types, [.. usings, .. written], SetsArguments(root));
+        var codeTypes = root.DescendantNodes().OfType<TypeDeclarationSyntax>()
+            .Select(type => type.Identifier.Text)
+            .ToList();
+        return new CodeFile(where, declared, types, [.. usings, .. written], SetsArguments(root))
+        {
+            CodeTypes = codeTypes,
+        };
     }
 
     /// <summary>How a using reaches: a global one reaches every file, so it is named first of the four.</summary>
