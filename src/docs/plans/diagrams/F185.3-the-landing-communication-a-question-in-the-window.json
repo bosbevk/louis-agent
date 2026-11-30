@@ -1,0 +1,27 @@
+{
+  "kind": "sequence",
+  "title": "F185.3 The landing: a question in the lit window",
+  "caption": "The page draws the street and the window, the guide in place takes the answering while the window is in view, and the answer streams back into it.",
+  "sequence": {
+    "participants": [
+      { "id": "v", "label": "A visitor", "actor": true, "tone": "blue" },
+      { "id": "h", "label": "HomePage", "icon": "browser", "tone": "green" },
+      { "id": "s", "label": "ShopWindow", "icon": "box", "tone": "violet" },
+      { "id": "g", "label": "The guide in place", "icon": "message", "tone": "violet" },
+      { "id": "k", "label": "The kept guide", "icon": "stack", "tone": "violet" },
+      { "id": "a", "label": "The site's API", "icon": "server", "tone": "green" }
+    ],
+    "steps": [
+      { "step": "message", "from": "v", "to": "h", "text": "opens louis-agent.dev" },
+      { "step": "message", "from": "h", "to": "s", "text": "the sign and the guide, in the hero's aside" },
+      { "step": "message", "from": "s", "to": "g", "text": "draws it in the lit pane" },
+      { "step": "message", "from": "g", "to": "k", "text": "its place is in view: take the answering" },
+      { "step": "message", "from": "v", "to": "g", "text": "a question, typed in the window" },
+      { "step": "message", "from": "g", "to": "a", "text": "the message, on the guide's one session" },
+      { "step": "reply", "from": "a", "to": "g", "text": "the answer, streamed" },
+      { "step": "message", "from": "v", "to": "h", "text": "scrolls to the morning after" },
+      { "step": "reply", "from": "k", "to": "v", "text": "the site's guide answers again, a small button" }
+    ],
+    "numbered": false
+  }
+}

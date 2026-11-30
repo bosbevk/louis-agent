@@ -1,0 +1,25 @@
+{
+  "kind": "flow",
+  "type": "object",
+  "title": "F185.3 The landing: objects in memory, the first screen",
+  "caption": "One page, one hero holding the shop window, two widgets of the guide on one kept guide, and the words read once from their dictionaries.",
+  "flow": {
+    "nodes": [
+      { "id": "page", "label": "HomePage", "icon": "browser", "tone": "teal" },
+      { "id": "hero", "label": "SiteHero\nClass landing-street", "icon": "box", "tone": "teal" },
+      { "id": "shop", "label": "ShopWindow\nSign Seemeeu Guesthouse", "icon": "box", "tone": "teal" },
+      { "id": "w2", "label": "ChatWidget, InPlace\nin the lit pane", "icon": "message", "tone": "teal" },
+      { "id": "w1", "label": "ChatWidget, Bar\nthe site's own", "icon": "message", "tone": "teal" },
+      { "id": "kept", "label": "KeptGuide \"louis-agent-guide\"", "icon": "stack", "tone": "teal" },
+      { "id": "words", "label": "LandingWords\nthree PartWords", "icon": "book", "tone": "teal" }
+    ],
+    "edges": [
+      { "from": "page", "to": "hero" },
+      { "from": "hero", "to": "shop", "word": "Aside" },
+      { "from": "shop", "to": "w2" },
+      { "from": "w2", "to": "kept" },
+      { "from": "w1", "to": "kept" },
+      { "from": "page", "to": "words", "style": "dashed", "word": "reads" }
+    ]
+  }
+}
