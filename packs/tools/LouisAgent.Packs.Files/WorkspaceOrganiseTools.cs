@@ -2,8 +2,13 @@
 using LouisAgent.Composition.Guardrails.Workspace;
 using LouisAgent.Composition.Messages;
 using LouisAgent.Composition.Tools;
+using LouisAgent.Composition.Messages.Holes.Files;
 using System.ComponentModel;
 using LouisAgent.Packs.Files.Messages;
+using LouisAgent.Packs.Files.Messages.Holes.Directories;
+using LouisAgent.Packs.Files.Messages.Holes.Files;
+using LouisAgent.Packs.Files.Messages.Holes.Moves;
+using LouisAgent.Packs.Files.Messages.Holes.Paths;
 
 namespace LouisAgent.Packs.Files;
 /// <summary>
@@ -14,12 +19,14 @@ public sealed class WorkspaceOrganiseTools
     private readonly WorkspaceBoundary _boundary;
     private readonly string _root;
 
+    /// <summary>The tools that shape the workspace's tree at this root, which no path may leave.</summary>
     public WorkspaceOrganiseTools(string root)
     {
         _boundary = new WorkspaceBoundary(root);
         _root = _boundary.Root;
     }
 
+    /// <summary>Makes a folder and any it sits in; one that is already there is left as it is.</summary>
     [Description(
         "Create a new directory at the given workspace-relative path, including any missing parent directories. If the directory already exists this is a no-op that reports it already exists rather than an error. Use this before writing files into a path that may not exist yet, though WriteWorkspaceFile and AppendToFile already create missing parent directories on their own.")]
     [ToolEffect(Destructive = false, Idempotent = true, OpenWorld = false)]
@@ -28,16 +35,18 @@ public sealed class WorkspaceOrganiseTools
         string relativePath)
     {
         string path = ResolvePath(relativePath);
+        var there = new DirectoryExistsAlreadyHoles(relativePath);
         if (Directory.Exists(path))
         {
-            return MessageText.Format(WorkspaceToolMessage.DirectoryExistsAlready, new { Path = relativePath });
+            return MessageText.Format(WorkspaceToolMessage.DirectoryExistsAlready, there);
         }
 
         Directory.CreateDirectory(path);
-        return MessageText.Format(WorkspaceToolMessage.DirectoryCreated,
-            new { Path = Path.GetRelativePath(_root, path) });
+        var created = new DirectoryCreatedHoles(Path.GetRelativePath(_root, path));
+        return MessageText.Format(WorkspaceToolMessage.DirectoryCreated, created);
     }
 
+    /// <summary>Deletes one file for good, unless it holds a secret.</summary>
     [Description(
         "Permanently delete a single file from the workspace — there is no undo and the file is not moved to a trash or recycle bin. Deletion is blocked for secret files (.env*, *.pem, *.key, etc.). Use DeleteDirectory instead to remove a whole directory and everything inside it.")]
     [ToolEffect(Destructive = true, Idempotent = true, OpenWorld = false)]
@@ -51,15 +60,18 @@ public sealed class WorkspaceOrganiseTools
             return MessageText.Format(WorkspaceToolMessage.SensitiveDelete);
         }
 
+        var missing = new FileNotFoundHoles(relativePath);
         if (!File.Exists(path))
         {
-            return MessageText.Format(ToolMessage.FileNotFound, new { Path = relativePath });
+            return MessageText.Format(ToolMessage.FileNotFound, missing);
         }
 
         File.Delete(path);
-        return MessageText.Format(WorkspaceToolMessage.FileDeleted, new { Path = relativePath });
+        var deleted = new FileDeletedHoles(relativePath);
+        return MessageText.Format(WorkspaceToolMessage.FileDeleted, deleted);
     }
 
+    /// <summary>Deletes a folder and all it holds for good, unless a secret is anywhere inside it.</summary>
     [Description(
         "Permanently delete a directory and everything inside it, recursively — there is no undo and no confirmation prompt. Deletion is blocked if the directory contains any secret file anywhere inside it (.env*, *.pem, *.key, etc.), the same protection DeleteFile applies to a single file. Use this only when the user has clearly asked to remove an entire folder; prefer DeleteFile for a single file so sibling files aren't lost by accident.")]
     [ToolEffect(Destructive = true, Idempotent = true, OpenWorld = false)]
@@ -68,9 +80,10 @@ public sealed class WorkspaceOrganiseTools
         string relativePath)
     {
         string path = ResolvePath(relativePath);
+        var missing = new DirectoryNotFoundHoles(relativePath);
         if (!Directory.Exists(path))
         {
-            return MessageText.Format(WorkspaceToolMessage.DirectoryNotFound, new { Path = relativePath });
+            return MessageText.Format(WorkspaceToolMessage.DirectoryNotFound, missing);
         }
 
         foreach (string file in Directory.EnumerateFiles(path, "*", SearchOption.AllDirectories))
@@ -82,9 +95,11 @@ public sealed class WorkspaceOrganiseTools
         }
 
         Directory.Delete(path, recursive: true);
-        return MessageText.Format(WorkspaceToolMessage.DirectoryDeleted, new { Path = relativePath });
+        var deleted = new DirectoryDeletedHoles(relativePath);
+        return MessageText.Format(WorkspaceToolMessage.DirectoryDeleted, deleted);
     }
 
+    /// <summary>Renames or moves a file or a folder inside the workspace, never over something already there.</summary>
     [Description(
         "Rename or move a file or directory within the workspace by resolving both the current and new path and performing the move. It fails if the destination path already exists (no overwrite) or if the source is a blocked sensitive file; missing parent directories for the destination are created automatically. Works on both files and directories — the same tool handles either.")]
     [ToolEffect(Destructive = false, Idempotent = true, OpenWorld = false)]
@@ -102,14 +117,16 @@ public sealed class WorkspaceOrganiseTools
             return MessageText.Format(WorkspaceToolMessage.SensitiveRename);
         }
 
+        var missing = new PathNotFoundHoles(currentPath);
         if (!File.Exists(oldPath) && !Directory.Exists(oldPath))
         {
-            return MessageText.Format(WorkspaceToolMessage.PathNotFound, new { Path = currentPath });
+            return MessageText.Format(WorkspaceToolMessage.PathNotFound, missing);
         }
 
+        var taken = new DestinationExistsHoles(newPath);
         if (File.Exists(renamedPath) || Directory.Exists(renamedPath))
         {
-            return MessageText.Format(WorkspaceToolMessage.DestinationExists, new { Path = newPath });
+            return MessageText.Format(WorkspaceToolMessage.DestinationExists, taken);
         }
 
         string? parentDir = Path.GetDirectoryName(renamedPath);
@@ -127,11 +144,14 @@ public sealed class WorkspaceOrganiseTools
             File.Move(oldPath, renamedPath);
         }
 
-        return MessageText.Format(
-            Directory.Exists(renamedPath) ? WorkspaceToolMessage.DirectoryRenamed : WorkspaceToolMessage.FileRenamed,
-            new { From = currentPath, To = newPath });
+        var folderRenamed = new DirectoryRenamedHoles(currentPath, newPath);
+        var fileRenamed = new FileRenamedHoles(currentPath, newPath);
+        return Directory.Exists(renamedPath)
+            ? MessageText.Format(WorkspaceToolMessage.DirectoryRenamed, folderRenamed)
+            : MessageText.Format(WorkspaceToolMessage.FileRenamed, fileRenamed);
     }
 
+    /// <summary>Copies one file to a new place in the workspace, never over a file already there.</summary>
     [Description(
         "Copy a single file to a new workspace-relative location, creating missing parent directories for the destination automatically. It fails if the destination already exists (no overwrite) or if the source file is missing. Copying is blocked if either the source or the destination is a secret file (.env*, *.pem, *.key, etc.), the same protection the other write tools apply. This only copies files, not directories — there is no recursive directory-copy tool.")]
     [ToolEffect(Destructive = false, Idempotent = true, OpenWorld = false)]
@@ -149,14 +169,16 @@ public sealed class WorkspaceOrganiseTools
             return MessageText.Format(WorkspaceToolMessage.SensitiveCopy);
         }
 
+        var missing = new SourceFileNotFoundHoles(sourcePath);
         if (!File.Exists(source))
         {
-            return MessageText.Format(WorkspaceToolMessage.SourceFileNotFound, new { Path = sourcePath });
+            return MessageText.Format(WorkspaceToolMessage.SourceFileNotFound, missing);
         }
 
+        var taken = new DestinationExistsHoles(destinationPath);
         if (File.Exists(destination))
         {
-            return MessageText.Format(WorkspaceToolMessage.DestinationExists, new { Path = destinationPath });
+            return MessageText.Format(WorkspaceToolMessage.DestinationExists, taken);
         }
 
         string? parentDir = Path.GetDirectoryName(destination);
@@ -166,9 +188,10 @@ public sealed class WorkspaceOrganiseTools
         }
 
         File.Copy(source, destination);
-        return MessageText.Format(WorkspaceToolMessage.FileCopied,
-            new { Source = sourcePath, Destination = destinationPath });
+        var copied = new FileCopiedHoles(sourcePath, destinationPath);
+        return MessageText.Format(WorkspaceToolMessage.FileCopied, copied);
     }
 
+    /// <summary>The full path of a workspace-relative one, refused if it would leave the workspace.</summary>
     private string ResolvePath(string relativePath) => _boundary.Resolve(relativePath);
 }
