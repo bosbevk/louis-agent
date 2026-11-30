@@ -104,9 +104,9 @@ public partial class DiagramsProjectTests
     {
         var astray = ProjectSources.Of(Engine)
             .Select(source => CodeFile.Parse(source.Text, source.Path))
-            .Where(code => code.Namespace is null ||
-                           !new Dependency(code.Namespace, DependencyKind.Using, code.Where)
-                               .Reaches("LouisAgent.Diagrams.Engine"))
+            .Where(code => code.Namespaces.Any(declared => declared is null ||
+                                                           !new Dependency(declared, DependencyKind.Using, code.Where)
+                                                               .Reaches("LouisAgent.Diagrams.Engine")))
             .Select(code => code.Where).ToList();
 
         Assert.That(astray, Is.Empty, string.Join('\n', astray));

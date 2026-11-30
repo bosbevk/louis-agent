@@ -5,9 +5,10 @@ using LouisAgent.Web.Testing.Sites;
 namespace LouisAgent.Web.Tests.Rules.Sites;
 
 /// <summary>
-/// F151.1: every site's page opens in the default style, written on its <c>&lt;html&gt;</c> before any script runs,
-/// so a first visit is light whatever the device says. The theme it writes is each site's own test's to hold, since
-/// only a site's tests can call its areas (Louis's pick A of three).
+/// Every site's page opens in the default style, written on its <c>&lt;html&gt;</c> before any script runs, so a
+/// first visit is light whatever the device says, and a page that runs no script sees light even on a site whose
+/// style follows the visitor's clock, since only the first paint reads the clock. The theme it writes, and whether
+/// it follows the clock, are each site's own test's to hold, since only a site's tests can call its areas.
 /// </summary>
 public class SitesSayTheirLookTests
 {

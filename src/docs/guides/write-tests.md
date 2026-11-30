@@ -89,6 +89,13 @@ Puls turn), `SessionStreamFixture`, `Snapshots` and `RecordingJSRuntime`. Compon
 interop in loose mode where a component calls the page's scripts, so a call is answered with nothing and listed,
 never a failure. A test that needs a clock uses Microsoft's `FakeTimeProvider`.
 
+A browser script that must be run, not only read, runs in Jint (BSD-2-Clause), a JavaScript engine for .NET that
+`LouisAgent.Web.Tests` alone references. The test hands the script, as it ships, a fake of only what it touches and
+a clock held still through Jint's own time system, then reads back what the script left. `FirstPaintPage` and
+`HeldClock`, in `Rules/Sites/FirstPaint/`, do this for `first-paint.js`; copy them for the next script. It runs in
+the unit tests on every machine, but it is not a real browser, so what a visitor sees is still looked at with
+`/check-a-page`.
+
 ## Regenerate a golden file
 
 Some tests compare what is produced with a file in the repo, so a change to what the model reads, or to a page's
@@ -152,7 +159,7 @@ test.
 
 | Test | Holds |
 |---|---|
-| `ArchitectureTests` | Namespace = folder, core's layers used one way, no command line built as one string, core names no product or pack, no pack references another, no test project leans on core's tests. It reads code with Roslyn and project files as XML (`Layout/Reading/`), so every form of a using and a name written out in full counts, and a string or a comment never does |
+| `ArchitectureTests` | Namespace = folder, core's layers used one way, no command line built as one string, core names no product or pack. `ProjectReferenceTests` beside it: no pack references another, no test project leans on core's tests. Both read code with Roslyn and project files as XML (`Layout/Reading/`), so every form of a using and a name written out in full counts, and a string or a comment never does |
 | `FileSizeTests` | At most 200 lines a file (400 a test file); its `Oversized` list can only shrink ([ADR 0034](../adr/0034-code-a-person-can-maintain.md)) |
 | `RazorHasNoCodeTests` | No `@code` block in a `.razor`; its `PendingCode` list can only shrink |
 | `SkillsLayoutTests` | Every built-in prompt in its level's folder, embedded, a guide per toolset |

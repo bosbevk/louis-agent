@@ -16,14 +16,14 @@ using LouisAgent.Web.Themes.Glass;
 namespace LouisAgent.Site;
 
 /// <summary>
-/// What louis-agent.dev is made of (F127.6): its showroom, with the site's own demos, the part of the site each
-/// page is (F127.7), what its guide offers to be asked as the showroom's bar (F134.3), that bar opening under the
-/// pointer (FX172), and its admin with the
-/// overview counting the guide's leads (F127.8) and the site's own Resume area, where Louis edits his CV (F142),
-/// named through the framework's builder, every place on its pages with an address of its own (ADR 0107); the guide in
-/// its corner runs on the chat's plumbing, which every site gets.
-/// It offers the framework's three themes, glass first, so glass is what a first visit gets (F151.6), then flat, then
-/// After hours (F185.1), which a visitor picks on the switch.
+/// What louis-agent.dev is made of: its showroom, with the site's own demos, the part of the site each page is, what
+/// its guide offers to be asked as the showroom's bar, that bar opening under the pointer, and its admin with the
+/// overview counting the guide's leads and the site's own Resume area, where Louis edits his CV, named through the
+/// framework's builder, every place on its pages with an address of its own (ADR 0107); the guide in its corner runs
+/// on the chat's plumbing, which every site gets.
+/// It offers the framework's three themes, After hours first, so After hours is what a first visit gets, then glass,
+/// then flat, which a visitor picks on the switch; and its style follows the visitor's clock until they pick one,
+/// night in the evening and dusk by day.
 /// </summary>
 /// <remarks>
 /// Composition Root (Seemann): the one place the site says which parts it uses. The program hands it to
@@ -34,19 +34,19 @@ public static class LouisAgentDevAreas
 {
     /// <summary>
     /// Names the site's areas: the showroom, the rail and the covers drawn from its demos, and the part of the site
-    /// each page is, which tells the guide how to lead (F127.7).
+    /// each page is, which tells the guide how to lead.
     /// </summary>
     public static void Name(SiteAreasBuilder areas) => areas.Showroom(SiteDemos.All).Focuses(Focuses)
         .Suggestions(GuideSuggestions).BarOpens(BarOpens.Hover)
         .Admin(typeof(AdminLayout)).Overview(count => count.Tool(LeadTool, "leads")).Add(ResumeArea.Area).Evals()
-        .Budgets().Places(Home, typeof(App).Assembly).Glass().Flat().AfterHours();
+        .Budgets().Places(Home, typeof(App).Assembly).AfterHours().Glass().Flat().StyleByClock();
 
     /// <summary>The word the landing's places sit under, as in <c>/home/welcome</c>.</summary>
     public const string Home = "home";
 
     /// <summary>
     /// What the guide's bar offers to be asked, as chips, the first the one suggested, the last a way into the
-    /// framework (FX173, Louis: "add a framework chip"). The same four stand on the showroom's start and on every
+    /// framework. The same four stand on the showroom's start and on every
     /// demo's page, so the walk is of "this page", which is true on each of them.
     /// </summary>
     private static readonly string[] GuideSuggestions =
@@ -55,7 +55,7 @@ public static class LouisAgentDevAreas
         "Tell me about the framework"
     ];
 
-    /// <summary>The tool the guide sends a lead with, which the admin's overview counts as leads (F127.8).</summary>
+    /// <summary>The tool the guide sends a lead with, which the admin's overview counts as leads.</summary>
     private const string LeadTool = "SendLead";
 
     /// <summary>

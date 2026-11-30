@@ -68,6 +68,27 @@ public partial class ArchitectureTests
             $"No longer violations; remove them from Pending:\n{string.Join("\n", fixedAlready)}");
     }
 
+    /// <summary>
+    /// A namespace only a Debug build gives a file breaks the layout, though the default build's is right.
+    /// </summary>
+    [Test]
+    public void ANamespaceOnlyOneBuildGives_BreaksTheLayout()
+    {
+        var code = CodeFile.Parse(
+            """
+            #if DEBUG
+            namespace LouisAgent.Core.Hosting;
+            #else
+            namespace LouisAgent.Core.Agent;
+            #endif
+
+            public sealed class Sample;
+            """, "Agent/Sample.cs");
+
+        Assert.That(NamespaceBreaks(code),
+            Is.EqualTo(new[] { "Agent/Sample.cs: namespace LouisAgent.Core.Hosting, expected LouisAgent.Core.Agent" }));
+    }
+
     /// <summary>A global using of a layer above breaks the layers, as a plain one does.</summary>
     [Test]
     public void AGlobalUsingOfAHigherLayer_BreaksTheLayers()
@@ -145,7 +166,8 @@ public partial class ArchitectureTests
             }
             """, "Agent/Sample.cs");
 
-        Assert.That(PackOrIdentity(code.Dependencies).Select(dependency => dependency.Target),
+        Assert.That(code.Dependencies.Where(dependency => dependency.ReachesAPackOrAnIdentity)
+                .Select(dependency => dependency.Target),
             Is.EqualTo(new[] { "LouisAgent.Identities.Coding.CodingIdentity", "LouisAgent.Packs.Web.Pages.Reader" }));
     }
 
@@ -160,9 +182,8 @@ public partial class ArchitectureTests
             string folder = FolderOf(code.Where);
             string concern = folder.Split('/')[0];
 
-            string expected = folder.Length == 0 ? RootNamespace : $"{RootNamespace}.{folder.Replace('/', '.')}";
-            if (code.Namespace != expected)
-                yield return $"{code.Where}: namespace {code.Namespace ?? "(none)"}, expected {expected}";
+            foreach (string namespaceBreak in NamespaceBreaks(code))
+                yield return namespaceBreak;
 
             if (code.TopLevelTypes.Count > 1)
                 yield return $"{code.Where}: {code.TopLevelTypes.Count} top-level types, one per file";
@@ -253,128 +274,15 @@ public partial class ArchitectureTests
     [Test]
     public void Core_ReferencesNoIdentityOrPack()
     {
-        Assert.That(PackOrIdentity(CoreProject.Value.Dependencies).Select(found => found.ToString()), Is.Empty,
+        Assert.That(CoreProject.Value.Dependencies.Where(found => found.ReachesAPackOrAnIdentity)
+                .Select(found => found.ToString()), Is.Empty,
             "core's csproj references an identity or a pack, or gives every file a using of one");
 
-        var named = CoreCode.Value.SelectMany(code => PackOrIdentity(code.Dependencies))
+        var named = CoreCode.Value.SelectMany(code => code.Dependencies)
+            .Where(found => found.ReachesAPackOrAnIdentity)
             .Select(found => found.ToString())
             .ToList();
         Assert.That(named, Is.Empty, "core names an identity's or a pack's namespace");
-    }
-
-    /// <summary>A pack stands on its own: it never references another pack or an identity.</summary>
-    [Test]
-    public void NoPack_ReferencesAnotherPack_OrAnIdentity()
-    {
-        // The rule on a fixture, read as text (never a loose csproj the build would pick up), then on every pack on
-        // disk.
-        const string offending =
-            """
-            <Project Sdk="Microsoft.NET.Sdk">
-              <ItemGroup>
-                <ProjectReference Include="..\..\LouisAgent.Core\LouisAgent.Core.csproj" />
-                <ProjectReference Include="..\LouisAgent.Packs.Files\LouisAgent.Packs.Files.csproj" />
-                <ProjectReference Include="..\..\identities\LouisAgent.Identities.An\LouisAgent.Identities.An.csproj" />
-                <ProjectReference Include='..\LouisAgent.Packs.Git\LouisAgent.Packs.Git.csproj' />
-                <ProjectReference PrivateAssets="all" Include="..\LouisAgent.Packs.Web\LouisAgent.Packs.Web.csproj" />
-              </ItemGroup>
-            </Project>
-            """;
-        Assert.That(PackOrIdentity(ProjectFile.Parse(offending, "A.csproj").References).Select(found => found.Target),
-            Is.EqualTo(new[]
-            {
-                "LouisAgent.Packs.Files", "LouisAgent.Identities.An", "LouisAgent.Packs.Git", "LouisAgent.Packs.Web"
-            }));
-
-        var found = PackProjects()
-            .SelectMany(project => PackOrIdentity(project.References))
-            .Select(reference => reference.ToString())
-            .ToList();
-        Assert.That(found, Is.Empty,
-            $"a pack references another pack or an identity (ADR 0027):\n{string.Join("\n", found)}");
-    }
-
-    /// <summary>
-    /// A pack references nothing under <c>evals/</c>, so it can follow the engine into a package without the evals
-    /// coming along. What proves a pack lives in its own checks project, which points at the pack, never the reverse.
-    /// </summary>
-    /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0073-packs-reference-no-evals.md">ADR 0073: packs reference no evals</seealso>
-    [Test]
-    public void NoPack_ReferencesTheEvals()
-    {
-        var found = PackProjects()
-            .SelectMany(project => project.References.Where(reference => reference.Reaches("LouisAgent.Evals")))
-            .Select(reference => reference.ToString());
-
-        Assert.That(found, Is.Empty);
-    }
-
-    /// <summary>
-    /// Every host loads the project that picks the packs, so it names no checks or evals project: those reach the
-    /// runner alone, and a host carries none of them.
-    /// </summary>
-    /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0073-packs-reference-no-evals.md">ADR 0073: packs reference no evals</seealso>
-    [Test]
-    public void TheCatalogue_ReferencesNoChecksOrEvalsProject()
-    {
-        var catalogue = ProjectFile.For(Path.Combine(TestPaths.RepoRoot, "demos/louis-agent/hosts",
-            "LouisAgent.Coding.Catalog", "LouisAgent.Coding.Catalog.csproj"));
-
-        Assert.That(catalogue.References.Where(reference => reference.Names("Checks") || reference.Names("Evals")),
-            Is.Empty);
-    }
-
-    /// <summary>
-    /// The composition is what everything agrees on, so it names no pack and no identity: a tool author takes it and
-    /// no product comes along. The host picks the packs.
-    /// </summary>
-    /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0027-engine-identities-and-packs.md">ADR 0027: engine, identities and packs</seealso>
-    [Test]
-    public void TheComposition_NamesNoPackOrIdentity()
-    {
-        var composition = ProjectFile.For(Directory.EnumerateFiles(Path.Combine(TestPaths.RepoRoot, "src"),
-            "LouisAgent.Composition.csproj", SearchOption.AllDirectories).Single());
-
-        Assert.That(PackOrIdentity(composition.References), Is.Empty);
-    }
-
-    /// <summary>
-    /// Someone can take the tools without the evals, or not own the evals at all, so what proves a pack is never in the
-    /// packs' folder: it sits in <c>packs/evals/</c>.
-    /// </summary>
-    /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0073-packs-reference-no-evals.md">ADR 0073: packs reference no evals</seealso>
-    [Test]
-    public void ThePacksFolder_HoldsNoEvalsProject()
-    {
-        var found = Directory.EnumerateFiles(Path.Combine(TestPaths.RepoRoot, "packs/tools"), "*.csproj",
-                SearchOption.AllDirectories)
-            .Select(Path.GetFileName)
-            .Where(name => name!.EndsWith(".Checks.csproj") || name.EndsWith(".Evals.csproj") ||
-                           name.EndsWith(".Judges.csproj"));
-
-        Assert.That(found, Is.Empty);
-    }
-
-    /// <summary>Every project that is a pack, read.</summary>
-    private static IEnumerable<ProjectFile> PackProjects() =>
-        Directory.EnumerateFiles(Path.Combine(TestPaths.RepoRoot, "packs/tools"), "*.csproj",
-            SearchOption.AllDirectories).Select(ProjectFile.For);
-
-    /// <summary>
-    /// A demo's identity, which its hosts load, leans only on the contracts, so it can follow the engine into a
-    /// package with nothing else coming along.
-    /// </summary>
-    /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0027-engine-identities-and-packs.md">ADR 0027: engine, identities and packs</seealso>
-    /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0073-packs-reference-no-evals.md">ADR 0073: packs reference no evals</seealso>
-    [TestCase("LouisAgent.Identities.Coding")]
-    [TestCase("LouisAgent.Identities.Triage")]
-    public void ADemosIdentity_ReferencesOnlyTheContracts(string identity)
-    {
-        var project = ProjectFile.For(Path.Combine(TestPaths.RepoRoot, "demos/louis-agent/identity", identity,
-            $"{identity}.csproj"));
-
-        Assert.That(project.References.Select(reference => reference.Target),
-            Is.EquivalentTo(new[] { "LouisAgent.Composition" }));
     }
 
     /// <summary>
@@ -398,82 +306,13 @@ public partial class ArchitectureTests
             $"core's source names a product, a shop or a country:\n{string.Join("\n", found)}");
     }
 
-    /// <summary>
-    /// The shared fakes live in src/tests/shared/LouisAgent.Testing, so no test project leans on core's tests, and
-    /// core's tests open their internals to nobody.
-    /// </summary>
-    /// <remarks>
-    /// Without it, one test project's fakes (FakeChatClient, StubHandler, FakePrompts, TestPaths) quietly become
-    /// another project's dependency.
-    /// </remarks>
-    [Test]
-    public void NoTestProject_LeansOnCoresTests()
+    /// <summary>Each namespace a build could give a file of core that isn't its folder's.</summary>
+    internal static IEnumerable<string> NamespaceBreaks(CodeFile code)
     {
-        var leaning = SourceTree.Roots.Select(root => Path.Combine(TestPaths.RepoRoot, root))
-            .Where(Directory.Exists)
-            .SelectMany(root => Directory.EnumerateFiles(root, "*.csproj", SearchOption.AllDirectories))
-            .Where(project => !project.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}"))
-            .Select(ProjectFile.For)
-            .Where(project => project.References.Any(reference => reference.Target == "LouisAgent.Core.Tests"))
-            .Select(project => project.Where)
-            .ToList();
-        Assert.That(leaning, Is.Empty, "a test project references core.tests; its fakes belong in LouisAgent.Testing");
-        Assert.That(File.ReadAllText(Path.Combine(TestPaths.RepoRoot,
-                "src/tests/engine/LouisAgent.Core.Tests/LouisAgent.Core.Tests.csproj")),
-            Does.Not.Contain("InternalsVisibleTo"));
-    }
-
-    /// <summary>
-    /// The framework projects that still reference a demo or a pack, a ratchet that only shrinks; empty, it holds the
-    /// rule whole.
-    /// </summary>
-    private static readonly HashSet<string> StillPointsOutside = [];
-
-    /// <summary>
-    /// A framework project ships as a package, and a package can't point at someone's project: the program that uses it
-    /// names the packs, never the framework. A project that has stopped pointing out comes off the list. The
-    /// framework's own site (<c>src/site/</c>) ships no package and may use packs; <c>SiteBoundaryTests</c>
-    /// holds it.
-    /// </summary>
-    /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0074-the-folders-say-what-ships.md">ADR 0074: framework and implementation are split</seealso>
-    [Test]
-    public void AFrameworkProject_ReferencesNoDemoOrPack()
-    {
-        string src = Path.Combine(TestPaths.RepoRoot, "src");
-        var pointing = Directory.EnumerateFiles(src, "*.csproj", SearchOption.AllDirectories)
-            .Where(file => !TestPaths.InTestProject(Path.GetRelativePath(src, file).Replace('\\', '/')))
-            .Where(file => !Path.GetRelativePath(src, file).Replace('\\', '/')
-                .StartsWith("site/", StringComparison.Ordinal))
-            .Where(file => ProjectFile.For(file).ReferencedFiles.Any(PointsOutsideTheFramework))
-            .Select(file => Path.GetFileNameWithoutExtension(file))
-            .ToHashSet();
-
-        Assert.Multiple(() =>
-        {
-            Assert.That(pointing.Except(StillPointsOutside), Is.Empty, "it references a demo or a pack");
-            Assert.That(StillPointsOutside.Except(pointing), Is.Empty, "it no longer does: take it off the list");
-        });
-    }
-
-    /// <summary>
-    /// Whether a referenced project lives in a demo or among the packs, by its folder from the repo's root.
-    /// </summary>
-    private static bool PointsOutsideTheFramework(string referencedFile) =>
-        referencedFile.StartsWith("demos/", StringComparison.Ordinal) ||
-        referencedFile.StartsWith("packs/", StringComparison.Ordinal);
-
-    /// <summary>
-    /// A pack is just tools: it takes the contracts and nothing of the engine, so it ships as a package of its own.
-    /// </summary>
-    /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0074-the-folders-say-what-ships.md">ADR 0074: framework and implementation are split</seealso>
-    [Test]
-    public void APack_ReferencesTheContracts_NotTheEngine()
-    {
-        var found = PackProjects()
-            .Where(project => project.References.Any(reference => reference.Target == "LouisAgent.Core"))
-            .Select(project => project.Where);
-
-        Assert.That(found, Is.Empty);
+        string folder = FolderOf(code.Where);
+        string expected = folder.Length == 0 ? RootNamespace : $"{RootNamespace}.{folder.Replace('/', '.')}";
+        return code.Namespaces.Where(declared => declared != expected)
+            .Select(declared => $"{code.Where}: namespace {declared ?? "(none)"}, expected {expected}");
     }
 
     /// <summary>The breaks of core's layers a file's dependencies make, with the usings its project gives it.</summary>
@@ -516,11 +355,6 @@ public partial class ArchitectureTests
             .Where(used => used != folder && used is not ("Messages" or "Languages"))
             .Select(used => $"Prompting/{file} uses Prompting.{used}");
     }
-
-    /// <summary>The dependencies that reach a pack or an identity, which core and a pack may not.</summary>
-    internal static IEnumerable<Dependency> PackOrIdentity(IEnumerable<Dependency> dependencies) =>
-        dependencies.Where(dependency =>
-            dependency.Reaches("LouisAgent.Packs") || dependency.Reaches("LouisAgent.Identities"));
 
     /// <summary>A product, a shop or a country that core must never name.</summary>
     [GeneratedRegex(@"\b(puls|checkers|south\s+africa|johannesburg)\b", RegexOptions.IgnoreCase)]

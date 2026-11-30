@@ -28,7 +28,7 @@ Two rules follow from the last row.
 A rule a program can check is held by a hook as well, since a hook runs whether or not a skill loaded. Two are in
 `hooks/`, named in `settings.json`: `set-the-author.sh` runs when a session starts and makes Louis the author
 where none is set or Claude is, and `refuse-claude-lines.sh` runs before every shell command and refuses a commit
-as Claude, or a commit or a pull request with a line that names Claude.
+as Claude, or a commit or a pull request with a line that names Claude other than a commit's co-author line.
 
 ## One step, and what is loaded when
 

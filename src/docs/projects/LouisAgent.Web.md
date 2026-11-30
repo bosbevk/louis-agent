@@ -1016,8 +1016,19 @@ The page says which look is on with two attributes on its `<html>`, `data-theme`
 stylesheet writes one block of values for each style, under a selector such as
 `:root[data-theme="glass"][data-style="dark"]`, so the two attributes pick the block. Every site's `index.html`
 writes `data-style="light"`, since a first visit is light whatever the device prefers, and it writes the theme its
-areas give first: `data-theme="glass"` on the starter, and none on a site that offers no theme. `SiteLook` holds the words both sides use: the two attributes, the two keys
-the browser keeps a visitor's pick under, `site.theme` and `site.style`, and the default style.
+areas give first: `data-theme="glass"` on the starter, `data-theme="after-hours"` on louis-agent.dev, and none on a
+site that offers no theme. `SiteLook` holds the words both sides use: the two attributes, the two keys the browser
+keeps a visitor's pick under, `site.theme` and `site.style`, and the default style.
+
+**A site can let the visitor's clock pick the style.** Light is the default, but a site can say that its style
+follows the visitor's own clock until they pick one: dark from five in the afternoon until eight in the morning,
+light the rest of the day. It says so with one more call where it names its areas, `StyleByClock()`, which
+registers a small `StyleByClock` record and nothing else, and its `index.html` says the same with a third attribute,
+`data-style-by="clock"`. The file still writes `data-style="light"`, so a page that runs no script, such as a
+search engine's or a link preview's, sees light. The clock is read only in the browser, by the first paint (part 7),
+since the host never learns the visitor's hour. The two hours are the framework's, the same for every site, and
+`SiteLook` names them beside the attribute and its word, so the tests read them from one place. louis-agent.dev
+turns it on; the starter, the code review and the framework's own site don't, and open light at any hour.
 
 **What a theme sets.** A colour can't say "glass", so beside the colours `web/settings/_surfaces.scss` names the
 surfaces too. A pane, which is a card or a panel, has a fill, an edge, a rim drawn as its edge line, a light inside
@@ -1179,7 +1190,12 @@ One script is listed by the site itself, `first-paint.js`. It applies what the b
 paint, so nothing jumps: the theme and the style a visitor picked, the sidebar's width, whether it or the work panel
 is hidden, and whether the page may move although the system asks for less. A remembered style is applied only
 when it is `light` or `dark`, and a remembered theme only when its id is made as a theme's is. With nothing
-remembered, the page keeps what its `index.html` wrote.
+remembered, the page keeps what its `index.html` wrote, with one exception. When the page's `<html>` says
+`data-style-by="clock"` and no style is remembered, the script reads the hour on the visitor's own clock and writes
+`data-style="dark"` from 17:00 until 08:00 and `light` the rest of the day. A remembered style is read first, so a
+visitor's pick always wins, and the clock writes nothing into the browser's storage, so its answer never becomes a
+pick: a visitor who never picks sees night in the evening and dusk by day on every visit. It sets the style only,
+whatever the theme. The look switch reads what is on the page when it is drawn, so it shows the clock's style too.
 
 *Decided in:* CL31, CL58, F151.1, [ADR 0093](../adr/0093-a-script-is-a-module-beside-its-component.md),
 [ADR 0094](../adr/0094-a-components-styles-sit-beside-it.md),
@@ -1328,7 +1344,7 @@ This section is for looking a file up, not for reading through. Each row is a fo
 | `Chats/Calls/` | `CardCall`, `OfferCall`, `Offered`, `OfferChoice`, `CardsLast`: the tool calls the chat draws (F127.4.1); `WatchedAsk`, an ask shown in its agent's window (F127.4.2) |
 | `Components/` | `CurrencySwitcher`, its C# in its `.razor.cs`. The turn's views, `TurnView`, `BlocksView` and `DelegationCard`, are controls in `Controls/Turns/`, `DrawnCard` is in `Controls/Graphs/` and `OfferCards` in `Controls/Questions/` |
 | `Components/Areas/` | `SiteAreasServices` (`AddSiteAreas`), `SiteAreasBuilder`, `SiteArea` and `SiteAreas`: how a site names its areas (F127.6) |
-| `Components/Areas/Themes/` | `SiteTheme`, a theme's id and name; `SiteStyle`, light or dark; `SiteLook`, the attributes, the remembered keys and the default style both sides share (F151.1) |
+| `Components/Areas/Themes/` | `SiteTheme`, a theme's id and name; `SiteStyle`, light or dark; `SiteLook`, the attributes, the remembered keys, the default style and the clock's attribute and hours both sides share; `StyleByClock`, what a site registers when its style follows the visitor's clock |
 | `Controls/Site/Looks/` | `LookSwitch`, the switch a visitor picks the look with, and its module `LookSwitch.razor.js`; `PageLook`, the look the module reads off the page (F151.3) |
 | `Controls/History/` | `Timeline` and `TimelineEntry`, entries newest first with their dates in a column of their own, ruled or close rows (FX191) |
 | `Controls/Facts/` | `FactStrip` and `Fact`, a few figures over what they count on one of the theme's panes (FX191) |
@@ -1402,9 +1418,14 @@ one, and ask the agent from the last row.
 A look's contract has `SiteThemeTests` and `SiteStyleTests` in `Components/Areas/Themes/`, `ThemeSheetTests`,
 `SurfaceNamesTests` and `ThePagesGroundTests` (nothing laid over a page) in `Rules/Styles/Themes/`,
 `DepthIsTheThemesTests` in `Rules/Styles/Surfaces/Depth/` (every shadow and blur of the windows and a talk read from
-a theme's name, and the working line's light), `APressesCornerIsTheThemesTests` and `APressHangsFromTheThemeTests` in `Rules/Styles/Surfaces/Presses/` (a button reads the theme's corner and its hang, and each theme sets both), `ACardSetsItsOwnTextTests`, `ACardSetsItsOwnGroundsTests` and `APieceOnItsOwnGroundHasWordsTests` in `Rules/Styles/Surfaces/Panes/` (a card sets its words and grounds again from the theme's names, and a piece that draws a ground of its own writes in the body's words), and `FirstPaintLookTests` and `SitesSayTheirLookTests` in
-`Rules/Sites/`. The first-paint test reads the script, taking its words from `SiteLook`, so the script and the C#
-can't drift apart. `TypeAndEdgesTests`, in `Rules/Styles/TypeAndEdges/`, holds a docs page's type and edges as the
+a theme's name, and the working line's light), `APressesCornerIsTheThemesTests` and `APressHangsFromTheThemeTests` in `Rules/Styles/Surfaces/Presses/` (a button reads the theme's corner and its hang, and each theme sets both), `ACardSetsItsOwnTextTests`, `ACardSetsItsOwnGroundsTests` and `APieceOnItsOwnGroundHasWordsTests` in `Rules/Styles/Surfaces/Panes/` (a card sets its words and grounds again from the theme's names, and a piece that draws a ground of its own writes in the body's words), and `SitesSayTheirLookTests` in
+`Rules/Sites/`. The first paint's tests are in `Rules/Sites/FirstPaint/`. `FirstPaintLookTests` reads the script,
+taking its words from `SiteLook`, so the script and the C# can't drift apart. `FirstPaintClockTests` runs it: the
+script as it ships, in Jint, a JavaScript engine for .NET, against `FirstPaintPage`, a fake page with only what the
+script touches (its `<html>`'s attributes, the browser's storage, which notes every word written, and the
+visitor's clock), with the clock held still by `HeldClock` on a clock that reads UTC, so a test's hour is the
+script's hour on any machine. It holds 20:00 dark and 10:00 light, the edges either side of 17:00 and 08:00, a
+remembered pick winning at night and by day, a page without the clock staying light at night, and nothing kept. `TypeAndEdgesTests`, in `Rules/Styles/TypeAndEdges/`, holds a docs page's type and edges as the
 sheets write them: the three heading sizes and the part's title in the base rule, each corner reading its name and
 writing no number, a step's number drawn by `step()`, a list of terms as wide as a list of steps, the page turn in
 the gutter and the menu's line on the page's column. `BandTitleTests` holds a part's h3. The switch has `LookSwitchTests`, which draws it with no, one and two themes, presses it and pins
@@ -1413,7 +1434,8 @@ its markup, and `LookSwitchScriptTests`, which holds its module to `SiteLook` th
 
 `src/tests/web/LouisAgent.Web.Testing` holds the fakes
 the web test projects share. It also holds `ThemeSheet`, which says which names a theme's block for one style leaves
-unset, and `IndexLook`, which each site's own tests use to hold its `index.html` to the look its areas give.
+unset, and `IndexLook`, which each site's own tests use to hold its `index.html` to the look its areas give, the
+clock included; `IndexLookTests`, in `Testing/`, holds how it reads a page and the areas.
 
 *Decided in:* CL57.
 
