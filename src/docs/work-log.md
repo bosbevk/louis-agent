@@ -13,7 +13,7 @@
 | Kind | Done | Open in the TODO |
 |---|---|---|
 | Features (`F`) | 185 | 79 |
-| Fixes (`FX`) | 278 | 4 |
+| Fixes (`FX`) | 280 | 4 |
 | Cleanups (`CL`) | 52 | 27 |
 
 A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per item.
@@ -323,10 +323,12 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (278 done)
+## Fixes (280 done)
 
 | Id | When | What |
 |---|---|---|
+| FX291 | 2026-11-30 | The code reader's namespace contract: every legal shape in one table, an enclosing namespace that holds a type among them |
+| FX290 | 2026-11-30 | The code reader reads every namespace a file declares, a sibling block as much as the first |
 | FX289 | 2026-11-30 | The code reader keeps every namespace a build could compile a file into, and the layout rule checks each |
 | FX288 | 2026-11-30 | The architecture tests' code reader names a nested block namespace in full |
 | FX287 | 2026-11-30 | The architecture tests' code reader reads every branch a build could compile, a using under `#if DEBUG` too |

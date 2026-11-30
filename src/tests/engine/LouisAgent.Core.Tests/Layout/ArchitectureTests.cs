@@ -89,6 +89,56 @@ public partial class ArchitectureTests
             Is.EqualTo(new[] { "Agent/Sample.cs: namespace LouisAgent.Core.Hosting, expected LouisAgent.Core.Agent" }));
     }
 
+    /// <summary>
+    /// A type in a second, sibling namespace breaks the layout, though the file's first namespace is its folder's.
+    /// </summary>
+    [Test]
+    public void ATypeInASiblingNamespace_BreaksTheLayout()
+    {
+        var code = CodeFile.Parse(
+            """
+            namespace LouisAgent.Core.Agent
+            {
+            }
+
+            namespace LouisAgent.Core.Hosting
+            {
+                public sealed class Sample
+                {
+                }
+            }
+            """, "Agent/Sample.cs");
+
+        Assert.That(NamespaceBreaks(code),
+            Is.EqualTo(new[] { "Agent/Sample.cs: namespace LouisAgent.Core.Hosting, expected LouisAgent.Core.Agent" }));
+    }
+
+    /// <summary>
+    /// A type in an enclosing namespace breaks the layout, though the block nested in it is the folder's namespace.
+    /// </summary>
+    [Test]
+    public void ATypeInAnEnclosingNamespace_BreaksTheLayout()
+    {
+        var code = CodeFile.Parse(
+            """
+            namespace LouisAgent.Core.Hosting
+            {
+                public sealed class Sample
+                {
+                }
+
+                namespace Agent
+                {
+                }
+            }
+            """, "Hosting/Agent/Sample.cs");
+
+        Assert.That(NamespaceBreaks(code), Is.EqualTo(new[]
+        {
+            "Hosting/Agent/Sample.cs: namespace LouisAgent.Core.Hosting, expected LouisAgent.Core.Hosting.Agent"
+        }));
+    }
+
     /// <summary>A global using of a layer above breaks the layers, as a plain one does.</summary>
     [Test]
     public void AGlobalUsingOfAHigherLayer_BreaksTheLayers()

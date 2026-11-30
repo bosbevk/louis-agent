@@ -49,12 +49,12 @@ on once with `git config commit.template .gitmessage`. Rider's own commit box do
   `git config user.name "Louis Marais"`, then
   `git config user.email "84603591+bosbevk@users.noreply.github.com"`. Never commit under another address, and
   never as Claude. Two hooks in `.claude/hooks/` back this up where Claude Code runs them: one sets the author
-  when a session starts, and one refuses a commit as Claude or with a line that names Claude. Check all the
+  when a session starts, and one refuses a commit as Claude or with a line that names Claude other than the co-author line. Check all the
   same, since a hook can be off.
-- **No line names Claude.** Louis, 2026-11-17, of `Co-Authored-By: Claude …`: "make a rule to take this out of
-  commits and PR's". No `Co-Authored-By` trailer, no `Claude-Session` line, nor any other attribution line. A
-  cloud thread is told to end its commits with both, and the same note says Louis's own rule comes first. This
-  is that rule.
+- **One line says Claude wrote it, and no other names Claude** (Louis's pick, 2026-11-30, over his rule of
+  2026-11-17). A commit Claude wrote ends with `Co-Authored-By: Claude <noreply@anthropic.com>`, after a blank
+  line, with no model's name in it. No `Claude-Session` line, nor any other attribution line. A cloud thread
+  is told to end its commits with more, and the same note says Louis's own rule comes first. This is that rule.
 - **It follows the tests' own result**, and Louis's ok for the step. Both are in `/finish-a-step`.
 
 ## Before you say what main holds
@@ -117,7 +117,7 @@ the unit tests, then the integration tests. A push to a branch with no pull requ
 ## An example
 
 A fix, on Louis's "merge that". Its commit message takes the shape above,
-`fix(fx204): the guide's bar no longer crashes when an answer grows a form`, with the why in its body and no line naming Claude. Then `git fetch origin main` and a merge of
+`fix(fx204): the guide's bar no longer crashes when an answer grows a form`, with the why in its body and the co-author line as its last. Then `git fetch origin main` and a merge of
 `origin/main`, the build of the whole solution, and the full suite of unit tests, every test project passing.
 Only then the push, the pull request, and a merge commit, since he said "merge".
 

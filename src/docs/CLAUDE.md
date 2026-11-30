@@ -87,10 +87,11 @@ Never without Louis's word, each time. His yes for one is not a yes for the next
 - **A commit.** Show the step first, and wait for his ok.
 - **The next step.** Stop after each one (rule 5).
 
-**Every commit is Louis's, and no line names Claude** (Louis, 2026-10-19 and 2026-11-17). The author is
-`Louis Marais <84603591+bosbevk@users.noreply.github.com>`, a merge of `main` too, and no commit or pull request
-carries a `Co-Authored-By` or any other line that names Claude. The how is in `/ship-it`, and two hooks in
-`.claude/hooks/` hold it where Claude Code runs them.
+**Every commit is Louis's, and one Claude wrote says so in one line** (Louis, 2026-10-19, and his pick,
+2026-11-30). The author is `Louis Marais <84603591+bosbevk@users.noreply.github.com>`, a merge of `main` too. A
+commit Claude wrote ends with `Co-Authored-By: Claude <noreply@anthropic.com>`, and no commit or pull request
+carries any other line that names Claude. The how is in `/ship-it`, and two hooks in `.claude/hooks/` hold it
+where Claude Code runs them.
 
 **"Finish unattended" lifts the shipping stops only** (Louis's pick, 2026-11-21). For the work he named, it
 covers the stop after each step, the commit, the push, the pull request and the merge. It never covers a new ADR,
@@ -101,7 +102,10 @@ depend on it carries on.
 more, but it hasn't removed the need to decide what is worth doing"). No new frontend feature, theme, component or
 page is started because it is interesting; the frontend is touched only when core work needs it or to fix a defect.
 No new architecture goes in without a purpose tied to what the framework is meant to do, and every major piece of
-work moves the framework closer to being ready. January to February 2027 is the move from building louis-agent to
+work moves the framework closer to being ready. A new feature, in core too, starts only for a need that was shown,
+a defect, something that blocks a release or a learning goal he named; anything else is a row in the TODO with the
+phase *Later* (his pick, 2026-11-30). Where the framework already does what it is meant to, testing it, its docs
+and proving it from outside come before more building. January to February 2027 is the move from building louis-agent to
 using it to build things. When a request would expand the frontend, say so and ask before planning it.
 
 Five more ways of working, in his words:
