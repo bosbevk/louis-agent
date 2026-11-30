@@ -116,6 +116,24 @@ public class SiteHeroTests
         });
     }
 
+    /// <summary>
+    /// A site may give its hero a class of its own, so its own sheet can draw a look such as a street behind it, and
+    /// the class stands on the section after the layout's.
+    /// </summary>
+    [Test]
+    public void ASitesClass_StandsOnTheSection_AfterTheLayouts()
+    {
+        using var ctx = new BunitContext();
+
+        RenderFragment window = builder => builder.AddMarkupContent(0, "<div class=\"window\">Lit</div>");
+        var cut = ctx.Render<SiteHero>(parameters => parameters
+            .Add(hero => hero.Headline, "One")
+            .Add(hero => hero.Aside, window)
+            .Add(hero => hero.Class, "landing-street"));
+
+        Assert.That(cut.Find("section").ClassList, Is.EqualTo(new[] { "hero", "with-aside", "landing-street" }));
+    }
+
     /// <summary>An announcement, such as an offer, stands last in the words, after the buttons.</summary>
     [Test]
     public void AnAnnouncement_StandsAfterTheButtons()

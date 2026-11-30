@@ -58,11 +58,17 @@ public partial class SiteHero
     /// <summary>The words stand centred, and what would stand beside them goes below.</summary>
     [Parameter] public bool Centred { get; set; }
 
+    /// <summary>The site's own classes for its hero's look, after the layout's; none for none.</summary>
+    [Parameter] public string? Class { get; set; }
+
     /// <summary>The headline's classes: the site's look, and a mark when it stands in lines.</summary>
     private string HeadlineClasses => Lines is null ? "chrome" : "chrome in-lines";
 
+    /// <summary>The section's classes: its layout's, then the site's own when it gives some.</summary>
+    private string Classes => Class is null ? LayoutClasses : $"{LayoutClasses} {Class}";
+
     /// <summary>Two columns only when there is something for the second one, centred when the site says so.</summary>
-    private string Classes => (Aside, Centred) switch
+    private string LayoutClasses => (Aside, Centred) switch
     {
         (null, false) => "hero",
         (null, true) => "hero is-centred",

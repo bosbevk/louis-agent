@@ -555,7 +555,17 @@ badge. A trust page marks every fact this way, so a gap is said plainly beside w
 A `SiteHero` is the first thing on a landing: a topic, the headline, a summary, a quiet note and the actions, each a
 slot the site fills, with something alive beside the words when the site has it. A site may also open the words with
 a piece of art, such as the agent's mark drawn large, and may ask for the hero centred, and then what stood beside
-the words goes below them.
+the words goes below them. A site may also give the hero a class of its own, which stands on its section after the
+layout's, so the site's own sheet can draw a look behind it, such as a street.
+
+What stands beside the words may be a `ShopWindow`, a shop front any site can draw. It is the shop's name on a sign,
+a framed window under it, and whatever the page puts inside, such as the site's guide answering, with a quiet note
+under the window when the site gives one. The window holds no words of its own: the site gives the sign, a label a
+screen reader calls the window by, the content and the note, and a class for a look of its own. The window is a
+pane, so it wears the theme's card. Under After hours that card is lit, a bright window with a violet glow round it
+and dark words inside, at night and at dusk. Under glass it is a card of glass, and under flat a plain framed card. The sign is a label as the theme draws one,
+with a sign's small corner. Its column, gaps and padding are Bootstrap's classes in its markup. It is a Template
+Method with a slot, as the hero is: the frame is fixed in the control, and the page fills the one part that differs.
 
 Last in the words, after the buttons, a site may put an announcement. The framework draws it with
 `AnnouncementStrip`: one line that is a single link, a status pill such as "Entries open", a sentence, and the words
@@ -1303,7 +1313,7 @@ This section is for looking a file up, not for reading through. Each row is a fo
 | `Controls/Site/Looks/` | `LookSwitch`, the switch a visitor picks the look with, and its module `LookSwitch.razor.js`; `PageLook`, the look the module reads off the page (F151.3) |
 | `Controls/History/` | `Timeline` and `TimelineEntry`, entries newest first with their dates in a column of their own, ruled or close rows (FX191) |
 | `Controls/Facts/` | `FactStrip` and `Fact`, a few figures over what they count on one of the theme's panes (FX191) |
-| `Controls/Hero/`, `Controls/Cards/`, `Controls/Labels/` | Beside `SiteHero`, `CardDeck` and `Tag`: `ProfileHero`, a person's hero beside their photo; `Panel`, a still pane with label words and a heading, the one panel every page uses; `TagList`, a row of plain tags (FX191) |
+| `Controls/Hero/`, `Controls/Cards/`, `Controls/Labels/` | Beside `SiteHero`, `CardDeck` and `Tag`: `ProfileHero`, a person's hero beside their photo; `ShopWindow`, a shop's lit window with its sign over it and a slot inside; `Panel`, a still pane with label words and a heading, the one panel every page uses; `TagList`, a row of plain tags (FX191) |
 | `Controls/Code/`, `Controls/Tables/`, `Controls/Site/Docs/` | `CodeListing`, code shown as text with a button that asks the site's agent about it and one that copies it, and its module; `ComparisonTable` and `ComparisonRow`, topics against columns; `DocsColumns`, the docs layout's three columns, and `PageAsk`, what a page offers to ask about itself |
 | `Controls/Site/Search/` | `SiteSearch`, a site's search window over its own places, with the agent asked last |
 | `Controls/Widget/Layouts/`, `Widget/Door/` | `WidgetLook`, what each `WidgetLayout` adds to the widget; `GuideDoor`, the door, `OpenAgentButton`, a header's button that opens the chat with Ctrl+I, and `GuideKeeper`, the guide a site keeps across layouts |
