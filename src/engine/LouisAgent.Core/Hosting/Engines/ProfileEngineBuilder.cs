@@ -98,8 +98,7 @@ internal sealed class ProfileEngineBuilder(AgentEngineFactoryParts parts, Toolse
     private static void LogSize(AgentEngine engine, IReadOnlyList<ToolsetDefinition> resolved, ProfileKey key,
         SessionLlm? model)
     {
-        string toolsJson = JsonSerializer.Serialize(engine.Tools.OfType<AIFunction>()
-            .Select(t => new PrefixTool(t.Name, t.Description, t.JsonSchema)));
+        string toolsJson = JsonSerializer.Serialize(engine.Tools.OfType<AIFunction>().Select(PrefixTool.Of));
         string roleText = key.Role is null ? "" : $" · role {key.Role}";
         string levelText = key.Level == RoleLevel.Agent ? "" : $" · {key.Level.Wire()}";
         string llmText = model is null ? "" : $" · llm {model.Name}";

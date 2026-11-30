@@ -39,5 +39,9 @@ public partial class SkillCard
     private Task RejectAsync() => DecideAsync(SkillDecision.Rejected);
 
     /// <summary>Hands the decision on for this skill.</summary>
-    private Task DecideAsync(SkillDecision decision) => OnDecide.InvokeAsync(new SkillAnswer(Skill, decision));
+    private Task DecideAsync(SkillDecision decision)
+    {
+        var answer = new SkillAnswer(Skill, decision);
+        return OnDecide.InvokeAsync(answer);
+    }
 }

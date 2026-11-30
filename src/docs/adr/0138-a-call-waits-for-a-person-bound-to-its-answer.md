@@ -53,10 +53,10 @@ supplies a policy, and core enforces its result.
   opened, never from a name, a demonstration flag or the screen, and a session another agent opens under it carries
   the mark. In such a turn core turns any ask into a refusal, whatever the policy, so no question waits for someone
   who may not answer it, and the answer routes refuse a visitor too.
-- **Every host answers through the same engine operations.** The web chat's buttons, the typed `/approve` and
-  `/reject`, the CLI's question in the console and Rider's permission request all record through `AnswerApproval`
-  and go on through `StreamAnswersAsync`, and a skill the agent makes is decided through `DecideSkill`, so no way in
-  can do what another may not.
+- **Every host answers through the same engine operations.** The web chat's buttons, the CLI's question in the
+  console and Rider's permission request all record through `AnswerApproval` and go on through
+  `StreamAnswersAsync`; a skill the agent makes is decided through `DecideSkill`, which the chat's skill card and the
+  typed `/approve` and `/reject` both reach, so no way in can do what another may not.
 
 **What a host may configure, and what it may not.** The policy is the host's: which tools run, which are asked about
 and which are refused, for which identity. Everything else above is core's, and a policy can't reach it: an answer's

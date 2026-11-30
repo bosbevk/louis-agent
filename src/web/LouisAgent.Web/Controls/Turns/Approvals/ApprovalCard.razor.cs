@@ -39,5 +39,9 @@ public partial class ApprovalCard
     private Task RejectAsync() => AnswerAsync(ApprovalChoice.Rejected);
 
     /// <summary>Hands the answer on for this request.</summary>
-    private Task AnswerAsync(ApprovalChoice choice) => OnAnswer.InvokeAsync(new ApprovalAnswer(Request, choice));
+    private Task AnswerAsync(ApprovalChoice choice)
+    {
+        var answer = new ApprovalAnswer(Request, choice);
+        return OnAnswer.InvokeAsync(answer);
+    }
 }

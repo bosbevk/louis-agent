@@ -48,6 +48,10 @@ public class ChatRunnerApprovalTests
         /// <summary>The ends of turns told.</summary>
         public int Ended;
 
+        /// <summary>The runner's clock, at a moment no machine's local time could be mistaken for.</summary>
+        public readonly FakeTimeProvider Clock =
+            new(new DateTimeOffset(2026, 11, 30, 12, 0, 0, TimeSpan.Zero));
+
         /// <summary>A runner whose API takes answers leaving these many waiting, or refuses them.</summary>
         public Harness(int[] outstanding, HttpStatusCode? refusal = null)
         {
@@ -56,9 +60,8 @@ public class ChatRunnerApprovalTests
             Handler = new StubHandler(AnswerOf);
             var settings = new ChatSettings();
             var api = new AgentApi(new HttpClient(Handler) { BaseAddress = new Uri("http://localhost/") }, settings);
-            var clock = new FakeTimeProvider(new DateTimeOffset(2026, 11, 30, 12, 0, 0, TimeSpan.Zero));
             Runner = new ChatRunner(api, new ChatStore(new RecordingJSRuntime(), settings), new ChatText(),
-                () => Task.FromResult(Session), clock)
+                () => Task.FromResult(Session), Clock)
             { Chat = Chat };
             Runner.TurnEnded += () => Ended++;
             TurnStream.Apply(Asked, Requested("r1", "c1", "approved.md"));
@@ -136,6 +139,7 @@ public class ChatRunnerApprovalTests
             Assert.That(goneOn.StopReason, Is.EqualTo("end_turn"));
             Assert.That(h.Ended, Is.EqualTo(1));
             Assert.That(h.Runner.Streaming, Is.False);
+            Assert.That(h.Chat.UpdatedAt, Is.EqualTo(h.Clock.GetUtcNow()), "the chat's time isn't the runner's clock");
         });
     }
 

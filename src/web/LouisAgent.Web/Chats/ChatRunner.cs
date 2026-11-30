@@ -183,7 +183,7 @@ public sealed class ChatRunner(
             AttachmentNames = attachments.Select(a => a.Name).ToList()
         };
         chat.Turns.Add(turn);
-        chat.UpdatedAt = DateTimeOffset.Now;
+        chat.UpdatedAt = _clock.GetUtcNow();
 
         // A turn the server paced is marked so, for its caption to leave the page's own pacer off.
         var events = api.StreamMessageAsync(chat.SessionId, message, attachments, page, Windows,
@@ -226,7 +226,7 @@ public sealed class ChatRunner(
 
         var turn = new Turn();
         chat.Turns.Add(turn);
-        chat.UpdatedAt = DateTimeOffset.Now;
+        chat.UpdatedAt = _clock.GetUtcNow();
         await Player.PlayAsync(chat, turn, Approvals.GoOn(chat.SessionId, () => turn.ServerPaced = true));
     }
 

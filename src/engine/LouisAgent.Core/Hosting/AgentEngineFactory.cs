@@ -126,8 +126,10 @@ public sealed class AgentEngineFactory
         RoleFiles.FileOf(_parts.Options, key.Role, key.Level);
         var model = FindLlm(key.Llm);
         if (key.Tool is not null && !Catalog.ToolNamesOf(resolved).Contains(key.Tool))
-            throw new ToolsetException(MessageText.Format(HostingErrorMessage.ToolNotInToolsets,
-                new ToolNotInToolsetsHoles(key.Tool, ProfileEngineBuilder.NamesOf(resolved))));
+        {
+            var notInToolsets = new ToolNotInToolsetsHoles(key.Tool, ProfileEngineBuilder.NamesOf(resolved));
+            throw new ToolsetException(MessageText.Format(HostingErrorMessage.ToolNotInToolsets, notInToolsets));
+        }
 
         return _engines.GetOrAdd(key, () => _profiles.Build(resolved, key, model));
     }
