@@ -113,6 +113,7 @@
   "FolderEmpty": "'<Path>' is empty.",
   "FolderNotFound": "There is no folder '<Path>' in the docs. ListDocs with no folder shows the top.",
   "GitConfigKeyRefused": "SetConfig sets only <Allowed>; '<Key>' was not set. Other keys (core.fsmonitor, core.sshCommand, core.hooksPath, alias.*) can make git run commands. GetConfig can read any key.",
+  "GitConfigUnreadable": "Not run: git's configuration couldn't be read, so this read couldn't be kept from the programs a repository can name. Git said: <Output>",
   "GitNoCommits": "No commits match.",
   "GitRefspecRefused": "<Parameter> '<Value>' is a refspec, not a branch name: '+' would force the push and ':' would push to or delete another ref. Give the branch name alone, and use force for a forced push.",
   "GitSearchNeedsCriteria": "Give at least one of text, author, since or until to search the commits.",

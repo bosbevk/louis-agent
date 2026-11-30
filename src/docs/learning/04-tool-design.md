@@ -119,6 +119,13 @@ driver and a textconv, and a plain status or diff ran them. So FX297 made the re
 test plants each route and calls each read. My test had checked the one route I knew of; the next one should plant
 every route the tool's own docs name.
 
+And the next review proved the point again. FX297 read attributes from git's empty tree, which replaces only the
+working tree's `.gitattributes`: `.git/info/attributes` and the file `core.attributesFile` names still sent a file
+through a planted filter. The lasting fix looked one level down. An attribute only names a driver, and the program
+always comes from five configuration key families, so FX298 blanks every one of them before a read, whichever source
+names the driver, and drops the empty tree, which also gives the repository its line-ending rules back. A safety
+rule holds best at the point every route passes through, not at each route.
+
 The check that mattered was from outside. The coding demo's MCP server, run over stdio with `initialize` and
 `tools/list` piped in, published 87 tools. Every one carried its four annotations, as declared, except the server's
 own `get_skill_documentation`, which no `[ToolEffect]` could reach. It got its four hints on its `[McpServerTool]`,

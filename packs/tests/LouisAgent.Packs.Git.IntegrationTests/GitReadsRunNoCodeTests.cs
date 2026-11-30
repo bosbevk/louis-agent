@@ -5,13 +5,22 @@ namespace LouisAgent.Packs.Git.IntegrationTests;
 
 /// <summary>
 /// The git pack's reads are declared read-only and closed-world, so no read may run a program the repository's
-/// configuration names. A repository is planted with every route git offers a read: a filesystem monitor, a clean
-/// filter, an external diff driver and a textconv, each a script that leaves a mark when it runs. Every read then
-/// runs on real git, and no mark may appear.
+/// configuration names. A repository is planted with every route: a filesystem monitor, an external diff, and in each
+/// of the three places attributes come from (the tracked <c>.gitattributes</c>, <c>.git/info/attributes</c> and the
+/// file <c>core.attributesFile</c> names) a filter with its clean, smudge and process programs and a diff driver with
+/// its textconv and command, each a script that leaves its name when it runs. Every read runs on real git, gives its
+/// usual answer, and leaves no name.
 /// </summary>
 [Category("Integration")]
 public class GitReadsRunNoCodeTests
 {
+    /// <summary>Where attributes come from, each naming the drivers of its own file.</summary>
+    private static readonly string[] Sources = ["tracked", "info", "global"];
+
+    /// <summary>The program keys of a filter driver and of a diff driver.</summary>
+    private static readonly string[] DriverKeys =
+        ["filter.{0}.clean", "filter.{0}.smudge", "filter.{0}.process", "diff.{0}.textconv", "diff.{0}.command"];
+
     private string _root = null!;
     private string _repo = null!;
     private string _marks = null!;
@@ -19,7 +28,7 @@ public class GitReadsRunNoCodeTests
     private GitHistoryTools _history = null!;
 
     /// <summary>
-    /// A repository with each route planted, a file to hash and a file changed, staged and changed again.
+    /// A repository with every route planted, a file per source changed in the working tree, and one staged.
     /// </summary>
     [SetUp]
     public void PlantTheRoutes()
@@ -36,24 +45,32 @@ public class GitReadsRunNoCodeTests
                  })
             Git("config", key, value);
 
-        // The files and the attributes that send every file through the planted filter and diff driver.
-        Write("same.txt", "a\n");
-        Write("changed.txt", "one\n");
-        Write(".gitattributes", "* filter=planted diff=planted\n");
+        // A file for each source, a tracked .gitattributes naming the tracked one's drivers, and a line-ending rule.
+        foreach (string source in Sources) Write($"{source}.txt", "one\n");
+        Write("ending.txt", "a\n");
+        Write(".gitattributes", "tracked.txt filter=tracked diff=tracked\nending.txt text eol=lf\n");
         Git("add", ".");
         Git("commit", "-q", "-m", "Begin");
 
-        // Each route runs a script that leaves its name in the marks file.
-        Git("config", "core.fsmonitor", Script("fsmonitor"));
-        Git("config", "filter.planted.clean", Script("clean"));
-        Git("config", "diff.external", Script("external-diff"));
-        Git("config", "diff.planted.textconv", Script("textconv"));
+        // The other two sources, each naming its own file's drivers.
+        Directory.CreateDirectory(Path.Combine(_repo, ".git", "info"));
+        File.WriteAllText(Path.Combine(_repo, ".git", "info", "attributes"), "info.txt filter=info diff=info\n");
+        string global = Path.Combine(_root, "global-attributes");
+        File.WriteAllText(global, "global.txt filter=global diff=global\n");
+        Git("config", "core.attributesFile", global.Replace('\\', '/'));
 
-        // A staged change and a change on top of it, and a file whose time moved so git must hash it again.
-        Write("changed.txt", "two\n");
-        Git("add", "changed.txt");
-        Write("changed.txt", "three\n");
-        File.SetLastWriteTimeUtc(Path.Combine(_repo, "same.txt"), DateTime.UtcNow.AddMinutes(5));
+        // Every program each source's drivers can run, the monitor and the external diff.
+        foreach (string source in Sources)
+            foreach (string key in DriverKeys)
+                Git("config", string.Format(key, source), Script($"{source}-{key.Split('.')[^1]}"));
+        Git("config", "core.fsmonitor", Script("fsmonitor"));
+        Git("config", "diff.external", Script("external-diff"));
+
+        // Each file changed to text of the same length, so git has to read it through its filter to compare, and the
+        // tracked one staged first.
+        Write("tracked.txt", "two\n");
+        Git("add", "tracked.txt");
+        foreach (string source in Sources) Write($"{source}.txt", "two\n");
 
         // The set-up's own git calls ran the routes too; only the read's marks count.
         File.Delete(_marks);
@@ -72,43 +89,76 @@ public class GitReadsRunNoCodeTests
         Directory.Delete(_root, recursive: true);
     }
 
-    /// <summary>Each read of the git pack, by name.</summary>
-    [TestCase(nameof(GitChangeTools.GetStatus))]
-    [TestCase(nameof(GitChangeTools.HasUncommittedChanges))]
-    [TestCase(nameof(GitChangeTools.DiffUnstaged))]
-    [TestCase(nameof(GitChangeTools.DiffStaged))]
-    [TestCase(nameof(GitHistoryTools.GetLog))]
-    [TestCase(nameof(GitHistoryTools.ShowCommit))]
-    [TestCase(nameof(GitHistoryTools.GetRepositoryInfo))]
-    [TestCase(nameof(GitHistoryTools.Blame))]
-    [TestCase(nameof(GitHistoryTools.FileHistory))]
-    [TestCase(nameof(GitHistoryTools.SearchCommits))]
-    public void ARead_RunsNoProgramTheRepositoryNames(string read)
+    /// <summary>Each read of the git pack, by name, and words its usual answer holds.</summary>
+    [TestCase(nameof(GitChangeTools.GetStatus), "info.txt")]
+    [TestCase(nameof(GitChangeTools.HasUncommittedChanges), "global.txt")]
+    [TestCase(nameof(GitChangeTools.DiffUnstaged), "+two")]
+    [TestCase(nameof(GitChangeTools.DiffStaged), "tracked.txt")]
+    [TestCase(nameof(GitHistoryTools.GetLog), "Begin")]
+    [TestCase(nameof(GitHistoryTools.ShowCommit), "Begin")]
+    [TestCase(nameof(GitHistoryTools.GetRepositoryInfo), "info.txt")]
+    [TestCase(nameof(GitHistoryTools.Blame), "two")]
+    [TestCase(nameof(GitHistoryTools.FileHistory), "Begin")]
+    [TestCase(nameof(GitHistoryTools.SearchCommits), "Begin")]
+    public void ARead_GivesItsAnswer_AndRunsNoProgramTheRepositoryNames(string read, string answerHolds)
     {
-        Read(read);
+        string answer = Read(read);
 
         string ran = File.Exists(_marks) ? File.ReadAllText(_marks).Trim() : "";
-        Assert.That(ran, Is.Empty, $"{read} ran the repository's planted programs");
+        Assert.Multiple(() =>
+        {
+            Assert.That(ran, Is.Empty, $"{read} ran the repository's planted programs");
+            Assert.That(answer, Does.Contain(answerHolds), $"{read} didn't give its usual answer");
+        });
+    }
+
+    /// <summary>
+    /// The repository's own line-ending rule still shapes a read: a file written with CRLF that the rule stores as LF
+    /// has no difference to show.
+    /// </summary>
+    [Test]
+    public void ADiff_FollowsTheRepositorysLineEndingRule()
+    {
+        Write("ending.txt", "a\r\n");
+
+        string diff = _changes.DiffUnstaged("ending.txt");
+
+        Assert.That(diff, Does.Not.Contain("diff --git"));
+    }
+
+    /// <summary>
+    /// When git can't read its configuration, the driver programs can't be listed to turn off, so the read doesn't run
+    /// and says why; no key being set is not such a failure.
+    /// </summary>
+    [Test]
+    public void AConfigurationGitCantRead_StopsTheRead()
+    {
+        File.AppendAllText(Path.Combine(_repo, ".git", "config"), "[broken\n");
+
+        string status = _changes.GetStatus();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(status, Does.StartWith("Not run: git's configuration couldn't be read"));
+            Assert.That(File.Exists(_marks), Is.False, "the read ran the repository's planted programs");
+        });
     }
 
     /// <summary>The read asked for, with the arguments that reach every planted route.</summary>
-    private void Read(string read)
+    private string Read(string read) => read switch
     {
-        _ = read switch
-        {
-            nameof(GitChangeTools.GetStatus) => _changes.GetStatus(),
-            nameof(GitChangeTools.HasUncommittedChanges) => _changes.HasUncommittedChanges(),
-            nameof(GitChangeTools.DiffUnstaged) => _changes.DiffUnstaged(),
-            nameof(GitChangeTools.DiffStaged) => _changes.DiffStaged(),
-            nameof(GitHistoryTools.GetLog) => _history.GetLog(),
-            nameof(GitHistoryTools.ShowCommit) => _history.ShowCommit("HEAD"),
-            nameof(GitHistoryTools.GetRepositoryInfo) => _history.GetRepositoryInfo(),
-            nameof(GitHistoryTools.Blame) => _history.Blame("changed.txt"),
-            nameof(GitHistoryTools.FileHistory) => _history.FileHistory("changed.txt"),
-            nameof(GitHistoryTools.SearchCommits) => _history.SearchCommits(text: "Begin"),
-            _ => throw new ArgumentOutOfRangeException(nameof(read), read, "not a read of the git pack"),
-        };
-    }
+        nameof(GitChangeTools.GetStatus) => _changes.GetStatus(),
+        nameof(GitChangeTools.HasUncommittedChanges) => _changes.HasUncommittedChanges(),
+        nameof(GitChangeTools.DiffUnstaged) => _changes.DiffUnstaged(),
+        nameof(GitChangeTools.DiffStaged) => _changes.DiffStaged(),
+        nameof(GitHistoryTools.GetLog) => _history.GetLog(),
+        nameof(GitHistoryTools.ShowCommit) => _history.ShowCommit("HEAD"),
+        nameof(GitHistoryTools.GetRepositoryInfo) => _history.GetRepositoryInfo(),
+        nameof(GitHistoryTools.Blame) => _history.Blame("info.txt"),
+        nameof(GitHistoryTools.FileHistory) => _history.FileHistory("info.txt"),
+        nameof(GitHistoryTools.SearchCommits) => _history.SearchCommits(text: "Begin"),
+        _ => throw new ArgumentOutOfRangeException(nameof(read), read, "not a read of the git pack"),
+    };
 
     /// <summary>A script that writes its name into the marks file when git runs it, and passes its input on.</summary>
     private string Script(string name)
