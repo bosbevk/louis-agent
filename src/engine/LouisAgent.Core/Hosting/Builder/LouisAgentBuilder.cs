@@ -23,21 +23,35 @@ namespace LouisAgent.Core.Hosting.Builder;
 /// pick of three (2026-11-13: areas in one lambda), over Microsoft's chained <c>Add…</c> calls and a preset per kind
 /// of host. A library adds its own part from outside as an extension method, since core can't name it. What goes into
 /// the catalogue is named with <c>Add</c>, a part of the host is bare (Louis, 2026-11-29). The catalogue comes from
-/// one source, whole or part by part, never both, so nothing is quietly merged.
+/// one source, whole or part by part, never both, so nothing is quietly merged. A library extends it through
+/// <see cref="Services"/>, the host's own collection, as ASP.NET's <c>AuthenticationBuilder</c> carries its own
+/// (Louis's pick, 2026-11-30), over a part interface in core and over a registration callback: core owns the
+/// container and the lifecycle, each library its own registration, and core never learns which libraries exist.
 /// </remarks>
+/// <param name="services">The host's services, which every part registers on.</param>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0137-a-host-composes-through-one-builder.md">ADR 0137: a host composes through one builder</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0120-nothing-is-hand-wired-from-the-framework.md">ADR 0120: nothing is hand-wired from the framework</seealso>
 /// <seealso href="https://refactoring.guru/design-patterns/builder">Builder (Refactoring.Guru)</seealso>
-public sealed class LouisAgentBuilder
+public sealed class LouisAgentBuilder(IServiceCollection services)
 {
     private readonly CatalogEntries<IAgentIdentity> _identities = new(CatalogPart.Identity);
     private readonly CatalogEntries<IAgentPack> _packs = new(CatalogPart.Pack);
     private readonly List<ILlmProvider> _providers = [];
-    private readonly List<Action<IServiceCollection>> _registrations = [];
     private AgentCatalog? _whole;
     private Func<AgentOptions, ReplayStore?, IWebAccess>? _web;
     private IHostTelemetry? _telemetry;
     private IToolDiscovery? _discovery;
+
+    /// <summary>
+    /// A builder with a collection of its own, for asking it for its catalogue or its services with no host around
+    /// it, as a part's own test does.
+    /// </summary>
+    public LouisAgentBuilder() : this(new ServiceCollection())
+    {
+    }
+
+    /// <summary>The host's services, where a library outside core registers its part.</summary>
+    public IServiceCollection Services { get; } = services;
 
     /// <summary>Adds a whole catalogue built elsewhere, in place of adding its parts one by one.</summary>
     public LouisAgentBuilder AddCatalog(AgentCatalog catalog)
@@ -111,15 +125,8 @@ public sealed class LouisAgentBuilder
     /// </summary>
     public LouisAgentBuilder Console()
     {
-        _registrations.Add(services => services.AddSingleton<IHostLifetime, ConsoleOwnedLifetime>());
+        Services.AddSingleton<IHostLifetime, ConsoleOwnedLifetime>();
         return this;
-    }
-
-    /// <summary>Adds what the parts named to the host's services, once the program's lambda has run.</summary>
-    internal void Register(IServiceCollection services)
-    {
-        foreach (var register in _registrations)
-            register(services);
     }
 
     /// <summary>The services the host is built with: what was named, and none of each where nothing was.</summary>

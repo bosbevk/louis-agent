@@ -24,10 +24,12 @@ its settings are.
 
 ### 1. A site takes the evals
 
-A site's program calls `AddLouisAgentEvals` among its services and `MapLouisAgentEvals` on the API's group, beside
-its own routes. The first reads the host's eval files from its catalogue there and then, so a wrong one stops the
-host at start-up with its reason, and it registers the run desk and the routes' handlers. The second maps the
-routes, all behind the admin key:
+A site's program names the evals as one part of its web host, `.Evals()` in `AddLouisAgent` (F140.2). The part reads
+the evals' settings once, registers their services, `AddEvals`, with the judge on the host's provider and its ledger,
+and maps their routes on the API's group in the routes stage, behind the admin key the API's part read. The services
+read the host's eval files from its catalogue as the routes are mapped, so a wrong one still stops the host at
+start-up with its reason, and they hold the run desk and the routes' handlers. The routes are all behind the admin
+key:
 
 | Route | What it answers |
 |---|---|
@@ -152,7 +154,8 @@ doesn't keep it.
 
 ```
 src/hosts/LouisAgent.Api.Evals/
-├── EvalsStartup.cs     # AddLouisAgentEvals, MapLouisAgentEvals, the judge's client
+├── EvalsStartup.cs     # AddEvals (AddLouisAgentEvals by hand), MapLouisAgentEvals, the judge's client
+├── Hosting/EvalsPart.cs # Evals(), the evals as a part of a web host (F140.2)
 ├── EvalHandlers.cs     # the evals' and their runs' routes, a start's and a re-grade's refusals first
 ├── RunDesk.cs          # the one run going, as a hosted service, and its stop
 ├── RunSignals.cs       # a person's stop, and the stop the play runs under

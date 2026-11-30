@@ -79,6 +79,9 @@ public class BuilderNamesTests
     [TestCase("public static LouisAgentBuilder Anthropic(this LouisAgentBuilder a) => a.Provider(p);", null)]
     [TestCase("public static LouisAgentBuilder AddPuls(this LouisAgentBuilder a) => a.AddPack<P>().AddIdentity<I>();",
         null)]
+    [TestCase("public static LouisAgentBuilder Api(this LouisAgentBuilder a) { a.Services.AddApi(); return a; }", null)]
+    [TestCase("public static LouisAgentBuilder AddApi(this LouisAgentBuilder a) { a.Services.AddApi(); return a; }",
+        "AddApi")]
     public void TheRule_CatchesEachBreach(string method, string? breach)
     {
         var found = Breaches($"static class Parts {{ {method} }}");
@@ -117,10 +120,15 @@ public class BuilderNamesTests
                            || (access.Name.Identifier.Text.StartsWith("Add") && StartsAt(access, builder)));
     }
 
-    /// <summary>Whether a chain of calls starts at the named parameter, the builder the method was given.</summary>
+    /// <summary>
+    /// Whether a chain of calls starts at the named parameter, the builder the method was given. A chain that goes
+    /// through the builder's <c>Services</c> registers on the host's container, never in the catalogue (Louis's pick,
+    /// 2026-11-30: a library adds its part through <c>Services</c>), so it doesn't count.
+    /// </summary>
     private static bool StartsAt(ExpressionSyntax expression, string parameter) => expression switch
     {
         IdentifierNameSyntax name => name.Identifier.Text == parameter,
+        MemberAccessExpressionSyntax { Name.Identifier.Text: nameof(LouisAgentBuilder.Services) } => false,
         MemberAccessExpressionSyntax access => StartsAt(access.Expression, parameter),
         InvocationExpressionSyntax call => StartsAt(call.Expression, parameter),
         _ => false

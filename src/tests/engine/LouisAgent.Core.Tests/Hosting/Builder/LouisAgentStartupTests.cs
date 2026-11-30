@@ -190,6 +190,30 @@ public class LouisAgentStartupTests
     }
 
     /// <summary>
+    /// A library outside core adds its part through the builder's <c>Services</c>, the host's own collection (Louis's
+    /// pick, 2026-11-30, as ASP.NET's AuthenticationBuilder): what it registers is in the host once it is built, and
+    /// <c>Console()</c> registers there the same way.
+    /// </summary>
+    [Test]
+    public void APartALibraryRegistersThroughServices_IsInTheHost()
+    {
+        var builder = Host.CreateApplicationBuilder([]);
+        var part = new LibrarysPart("from a library");
+
+        builder.AddLouisAgent(agent => agent.Console().Services.AddSingleton(part));
+        using var host = builder.Build();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(host.Services.GetService<LibrarysPart>(), Is.SameAs(part));
+            Assert.That(host.Services.GetService<IHostLifetime>(), Is.InstanceOf<ConsoleOwnedLifetime>());
+        });
+    }
+
+    /// <summary>What a library outside core registers for its part.</summary>
+    private sealed record LibrarysPart(string From);
+
+    /// <summary>
     /// An identity type, which a whole catalogue beside it refuses before it is ever built.
     /// </summary>
     private sealed class NoIdentity : IAgentIdentity

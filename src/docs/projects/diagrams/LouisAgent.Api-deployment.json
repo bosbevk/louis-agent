@@ -21,7 +21,7 @@
       },
       {
         "id": "api",
-        "label": "LouisAgent.Api\nAddLouisAgentApi, MapLouisAgentApi",
+        "label": "LouisAgent.Api\nApi(), UseLouisAgent()",
         "icon": "server",
         "tone": "green",
         "group": "box"

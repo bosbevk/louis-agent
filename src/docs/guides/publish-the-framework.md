@@ -58,7 +58,7 @@ The first release of all 31 at `0.1.0` went out exactly this way.
 
 ## What stops a release
 
-**A tag that names no package.** The name before the first dash must be one of the 25 packable projects. A tag such
+**A tag that names no package.** The name before the first dash must be one of the 26 packable projects. A tag such
 as `LouisAgent.Site-1.0.0` names a project that isn't a package, and the run stops, naming it.
 
 **A dependency that isn't published.** A project reference becomes a package dependency on "this version or higher"

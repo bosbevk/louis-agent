@@ -95,11 +95,12 @@ the routes read the month's ledger and call it.
 
 ### 6. The routes
 
-A site's API program takes the budgets with two lines, as it takes the evals: `AddLouisAgentBudgets` among its
-services and `MapLouisAgentBudgets` on the API's group. The first picks the store. When the API keeps its chats in
-MongoDB it registers that database as a service, and the budgets take it, so both live in one database on one setting;
-otherwise they're kept in memory. It also finds the ledger where the host writes it, in its log folder, or none when
-the host keeps no ledger. The second maps three routes, all behind the admin key:
+A site's API program takes the budgets as one part of its web host, `.Budgets()` in `AddLouisAgent`, as it takes the
+evals. The part registers the budgets' services, `AddBudgets`, while `AddLouisAgent` runs, and maps their routes on
+the API's group in the routes stage, behind the admin key the API's part read once (F140.2). The services pick the
+store. When the API keeps its chats in MongoDB it registers that database as a service, and the budgets take it, so
+both live in one database on one setting; otherwise they're kept in memory. They also find the ledger where the host
+writes it, in its log folder, or none when the host keeps no ledger. The routes are three, all behind the admin key:
 
 | Route | What it answers |
 |---|---|
@@ -133,7 +134,7 @@ priced, never 0 for unknown.
 ### 8. The check before each request
 
 The engine asks before every model request whether it may go, through its own seam, `IBudgetCheck`, which knows
-nothing of whose budgets they are. `BudgetCheck` answers it for the admin's budgets. `AddLouisAgentBudgets`
+nothing of whose budgets they are. `BudgetCheck` answers it for the admin's budgets. `AddBudgets`
 registers it twice over, as itself and as that seam, so the turns ask the very check the routes keep up to date.
 
 ![The check: the engine's seam, answered from the budgets kept in memory and the host's running total](diagrams/LouisAgent.Api.Budgets-check.svg)
@@ -184,7 +185,7 @@ record, because the owner's list gathers asks from every chat and the session st
 store finds an ask by its chat and budget, keeps one by that pair (a second save takes the first one's place),
 lists only the waiting ones, the oldest first, and forgets one once its chat is gone. In MongoDB the pair is the
 document's id, `{session}/{budget}`, and the answer is kept by its wire name; an answer nobody knows fails loud with
-the ask's id and the word. `AddLouisAgentBudgets` picks the store as it picks the budgets' (`AskStoreFor`) and hands
+the ask's id and the word. `AddBudgets` picks the store as it picks the budgets' (`AskStoreFor`) and hands
 it to the check.
 
 The check reads a chat's ask for each ask budget that covers it. The budget's limit for that chat is its limit times
@@ -233,7 +234,8 @@ knows, that ask is dropped, and an answer to it isn't found.
 
 ```
 src/hosts/LouisAgent.Api.Budgets/
-├── BudgetsStartup.cs             # AddLouisAgentBudgets, MapLouisAgentBudgets: the store and check, the routes mapped
+├── BudgetsStartup.cs             # AddBudgets (AddLouisAgentBudgets by hand), MapLouisAgentBudgets: the store, the routes
+├── Hosting/BudgetsPart.cs        # Budgets(), the budgets as a part of a web host (F140.2)
 ├── BudgetHandlers.cs             # the list, a put's refusals first, a delete; the check told after a change
 ├── BudgetUse.cs                  # what was spent today and this month, from the ledger's records
 ├── Asks/

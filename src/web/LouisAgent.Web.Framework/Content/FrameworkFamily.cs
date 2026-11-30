@@ -51,7 +51,8 @@ public sealed record FrameworkFamily(
             new("LouisAgent.Api.Budgets", "The budget routes a site's API maps, and what was spent."),
             new("LouisAgent.Mcp", "The tools over MCP, with no model."),
             new("LouisAgent.Accounts", "Sign-in, registration and a profile."),
-            new("LouisAgent.Accounts.Contracts", "The accounts' records.")
+            new("LouisAgent.Accounts.Contracts", "The accounts' records."),
+            new("LouisAgent.Accounts.Hosting", "The accounts as a part a web host names on its builder.")
         ]);
 
     /// <summary>The web, what every site is built on.</summary>

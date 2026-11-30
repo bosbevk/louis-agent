@@ -240,15 +240,16 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <text class="pic-pill-word cls-word quiet" x="1196" y="99" text-anchor="middle">uses</text>
       <rect class="pic-pill cls-chip holds" x="1186" y="507" width="43" height="18" rx="9" />
       <text class="pic-pill-word cls-word" x="1207.5" y="519" text-anchor="middle">holds</text>
-      <rect class="cls-cover" x="0" y="251" width="343" height="110" rx="14" />
-      <rect class="mrq-glass" x="0" y="251" width="343" height="110" rx="14" />
-      <rect class="cls-badge tone-green" x="14" y="269" width="28" height="28" rx="9" />
-      <text class="cls-mark" x="28" y="287.5" text-anchor="middle">S</text>
-      <text class="pic-name" x="52" y="279" text-anchor="start">BudgetsStartup</text>
-      <text class="pic-note" x="52" y="295" text-anchor="start">static</text>
-      <path class="cls-divide" d="M14 315H329" />
-      <text class="cls-member" x="14" y="333" text-anchor="start">AddLouisAgentBudgets(builder, host)</text>
-      <text class="cls-member" x="14" y="347" text-anchor="start">MapLouisAgentBudgets(v1, adminKey)</text>
+      <rect class="cls-cover" x="0" y="244" width="343" height="124" rx="14" />
+      <rect class="mrq-glass" x="0" y="244" width="343" height="124" rx="14" />
+      <rect class="cls-badge tone-green" x="14" y="262" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="28" y="280.5" text-anchor="middle">S</text>
+      <text class="pic-name" x="52" y="272" text-anchor="start">BudgetsStartup</text>
+      <text class="pic-note" x="52" y="288" text-anchor="start">static</text>
+      <path class="cls-divide" d="M14 308H329" />
+      <text class="cls-member" x="14" y="326" text-anchor="start">Budgets(LouisAgentBuilder)</text>
+      <text class="cls-member" x="14" y="340" text-anchor="start">AddBudgets(services)</text>
+      <text class="cls-member" x="14" y="354" text-anchor="start">MapLouisAgentBudgets(v1, adminKey)</text>
       <rect class="cls-cover" x="0" y="468" width="343" height="96" rx="14" />
       <rect class="mrq-glass" x="0" y="468" width="343" height="96" rx="14" />
       <rect class="cls-badge tone-green" x="14" y="486" width="28" height="28" rx="9" />

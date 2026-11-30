@@ -23,28 +23,48 @@ Other programs and agents, such as the orchestrator, use it to hand louis-agent 
 
 ### 1. Starting up
 
-The API is a library, and a program puts it together in three calls, the way ASP.NET itself is put together. Four
-programs here do: the coding demo's `LouisAgent.CodingApi`, the starter's
-`LouisAgent.Starter.Api`, and the two sites' `LouisAgent.SiteApi` and `LouisAgent.SiteFrameworkApi`.
+The API is a library, and a program names it as one part of its web host, in the one call every host makes. Four
+programs here do: the coding demo's `LouisAgent.CodingApi`, the starter's `LouisAgent.Starter.Api`, and the two
+sites' `LouisAgent.SiteApi` and `LouisAgent.SiteFrameworkApi`. Each is a few lines:
 
-First the program builds its agent with `AgentHost.Build(...)`, from its own catalogue and services. It hands the
-result to `builder.AddLouisAgentApi(host)`. That adds the services the routes need, through `ApiMap.AddApi`: the open
-door, the engine and its engines, `AgentSessions`, and a `WorkspaceBoundary` for checking paths.
+```csharp
+var builder = WebApplication.CreateBuilder(args);
+builder.AddLouisAgent(agent => agent
+    .Anthropic().Web().Telemetry()
+    .Api().Evals().Budgets()
+    .Site<LouisAgent.SiteFramework.App>(FrameworkPageServices.Register, home: FrameworkAreas.Home)
+    .AddCatalog(FrameworkCatalog.Create()));
+var app = builder.Build();
+app.UseLouisAgent();
+app.Run();
+```
 
-Then `app.UseLouisAgentKey()` decides on the key, with core's `HostAuth`. Without `AGENT_API_KEY`, the start-up
-stops before it listens, unless `AGENT_AUTH=off` says the API is open on purpose, which is logged as a warning. With
-a key, it adds `AgentKeyGate`, which asks the open door first.
+A web host's parts do their work in two phases. While `AddLouisAgent` runs, before the host is built, each part
+registers its services on the builder's `Services`. `Api()` adds the services the routes need, through `ApiMap.AddApi`:
+the open door, the engine and its engines, `AgentSessions`, and a `WorkspaceBoundary` for checking paths, each taken
+from the host's context the first time a service asks, since the builder makes the context lazily. It reads the admin
+key once, too, as `AdminOptions`, after the `.env` files are loaded, for every part whose routes are the admin's. Then
+it hands in two `HostPart`s for after the build.
 
-Between the key and the routes, the program serves its own web app: its static files and, usually, its site's pages
-(part 3). Last, `app.MapLouisAgentApi(host)` maps every route with `ApiMap.MapApi`, and the API's admin routes on the
-group that returns. A program that has routes of its own asks for the same `/v1` group with
-`MapLouisAgentHostGroup()`, as the site's host does for its résumé.
+Once the host is built, `UseLouisAgent()` runs every part in its stage, in a fixed order: who you are (the accounts),
+the key, the files, the pages, then the routes, and within a stage in the order the program named them. So a program
+writes no order of its own, and the accounts come before the key whatever order it names them in. In the key stage
+`Api()`'s part calls `UseLouisAgentKey()`, which decides on the key with core's `HostAuth`. Without `AGENT_API_KEY`,
+the start-up stops before it listens, unless `AGENT_AUTH=off` says the API is open on purpose, which is logged as a
+warning. With a key, it adds `AgentKeyGate`, which asks the open door first.
 
-A program could forget the key check, so the routes fail closed. `MapLouisAgentApi` and `MapLouisAgentHostGroup`
-refuse to map, and the start-up stops, if `UseLouisAgentKey` never ran. That's all start-up does; the routes and the
-turn's stream live in `Endpoints/` and `Sessions/`.
+The files and the pages are the site's (part 3). In the routes stage `Api()`'s part maps every route with
+`ApiMap.MapApi`, and the API's admin routes on the group that returns. A part whose routes sit beside the API's, as
+the evals', the budgets' and a site's own do through `Routes(…)`, is handed the same `/v1` group, made once, the first
+time one asks.
 
-*Decided in:* FX18, CL57, [ADR 0074](../adr/0074-the-folders-say-what-ships.md).
+The routes fail closed. `MapLouisAgentApi` and `MapLouisAgentHostGroup` refuse to map, and the start-up stops, if
+`UseLouisAgentKey` never ran; a host built by hand, with those calls in place of the parts, keeps the same rule.
+`UseLouisAgent` on a host that named no part is refused too, saying what to call. That's all start-up does; the
+routes and the turn's stream live in `Endpoints/` and `Sessions/`.
+
+*Decided in:* FX18, CL57, F140.2, [ADR 0074](../adr/0074-the-folders-say-what-ships.md),
+[ADR 0137](../adr/0137-a-host-composes-through-one-builder.md).
 
 ### 2. The routes
 
@@ -452,7 +472,8 @@ These are the types involved:
 
 | File | What's in it |
 |---|---|
-| `ApiStartup.cs` | The calls a program makes (part 1): `AddLouisAgentApi` (the services), `UseLouisAgentKey` (the key check, FX18), `MapLouisAgentApi` (every route and the admin routes) and `MapLouisAgentHostGroup` (the `/v1` group for a host's own routes), the last two refusing to map without the key check |
+| `Hosting/` | The API as a part of a web host (part 1, F140.2): `HostStage` (who you are, the key, files, pages, routes), `HostPart` (a part's stage and what it adds to the built host), `HostStageContext` (the host, and the API's group in the routes stage), `HostStages.UseLouisAgent` (every part run in its stage), `ApiPart` (`Api()`) and `SitePart` (`Site<App>()`, `Pages(…)`, `Routes(…)`) |
+| `ApiStartup.cs` | The calls a part makes, and a host built by hand: `AddLouisAgentApi` (the services), `UseLouisAgentKey` (the key check, FX18), `MapLouisAgentApi` (every route and the admin routes) and `MapLouisAgentHostGroup` (the `/v1` group for a host's own routes), the last two refusing to map without the key check |
 | `Endpoints/Info/InfoEndpoints.cs` | `/health`, `/v1/prices`, `/v1/rates`, `/v1/rates/display`, `/v1/feeds`, `/v1/feeds/{name}`, `/v1/feeds/{name}/{id}`, `/v1/toolsets`, `/v1/model`, `/v1/roles`, `/v1/llm-profiles`: what this instance is and has |
 | `Endpoints/Sessions/SessionEndpoints.cs` | `POST /v1/sessions` (`201` with `Location`; with `"stream"`, the format, refused as a 400 when unknown), `GET` and `DELETE /v1/sessions/{id}`, `GET /v1/sessions/{id}/work` (its steps from its history, without its thinking; `Sessions/Work/SessionWorkReplyFactory`, F127.4.2), `POST /v1/sessions/{id}/cancel` and `/messages` (the turn as SSE, through `TurnStream`) |
 | `Endpoints/ApiErrors.cs` | The one error body every endpoint returns |

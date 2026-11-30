@@ -21,6 +21,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\hosts\LouisAgent.Accounts\LouisAgent.Accounts.csproj" />
+    <!-- F140.2: the accounts as a part of the builder's host, the bridge to the API's stages. -->
+    <ProjectReference Include="..\..\..\hosts\LouisAgent.Accounts.Hosting\LouisAgent.Accounts.Hosting.csproj" />
     <!-- The fakes every test project shares (CL15 step 5). -->
     <ProjectReference Include="..\..\shared\LouisAgent.Testing\LouisAgent.Testing.csproj" />
   </ItemGroup>

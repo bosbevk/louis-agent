@@ -43,6 +43,16 @@ internal static class ApiMap
     public static IServiceCollection AddApi(this IServiceCollection services, AgentHostContext host,
         OpenDoorOptions? openDoor = null)
     {
+        services.AddSingleton(host);
+        return services.AddApi(openDoor);
+    }
+
+    /// <summary>
+    /// The services the endpoints take, from the host's context in the container, read the first time a service asks
+    /// for it, as the builder registers it (F140.2).
+    /// </summary>
+    public static IServiceCollection AddApi(this IServiceCollection services, OpenDoorOptions? openDoor = null)
+    {
         // The guide's door (F109.3): shut unless the settings name an identity and a cap. It asks the sessions
         // whether one is there, so a visitor's session lost to a restart is told it is gone (FX157).
         var doorOptions = openDoor ?? OpenDoorOptions.FromEnvironment();
@@ -50,8 +60,8 @@ internal static class ApiMap
             holds: id => provider.GetRequiredService<AgentSessions>().HoldingAsync(id)));
         // host.Engine (every toolset this instance can load) serves /v1/workspace and /v1/git; sessions get their own
         // (F5).
-        services.AddSingleton(host.Engine);
-        services.AddSingleton(host.Engines);
+        services.AddSingleton(provider => provider.GetRequiredService<AgentHostContext>().Engine);
+        services.AddSingleton(provider => provider.GetRequiredService<AgentHostContext>().Engines);
         // Where the sessions are kept beyond this process (F43.1): a store the host registered first, else the one
         // the settings pick, read now so a setting that can't be read stops the host as it starts.
         var storeOptions = SessionStoreOptions.FromEnvironment();
@@ -68,7 +78,8 @@ internal static class ApiMap
         services.AddSingleton<AgentSessions>();
         // What a library outside the API may know of a chat (F7.3), the sessions staying the API's own.
         services.AddSingleton<IChatFacts, SessionChatFacts>();
-        services.AddSingleton(new WorkspaceBoundary(host.Engine.WorkspaceRoot));
+        services.AddSingleton(provider =>
+            new WorkspaceBoundary(provider.GetRequiredService<AgentHostContext>().Engine.WorkspaceRoot));
         return services;
     }
 
