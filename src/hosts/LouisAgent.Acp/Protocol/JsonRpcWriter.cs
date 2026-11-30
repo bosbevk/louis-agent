@@ -4,12 +4,12 @@ using LouisAgent.Acp.Protocol.Envelopes;
 namespace LouisAgent.Acp.Protocol;
 
 /// <summary>
-/// Stdout is a protocol (S, CL15, from AcpServer): one JSON-RPC message per line, written under a lock and flushed.
+/// Stdout is a protocol: one JSON-RPC message per line, written under a lock and flushed, whether a reply, a
+/// notification or a request of the server's own.
 /// </summary>
 /// <remarks>
 /// A reply handed a token that is already cancelled, as one decided after the host's stop is, is still written, on a
-/// short token of its own, so Rider is told how its request ended; only the wait for the pipe is bounded (Louis's pick
-/// C1 of #605's review, FX278).
+/// short token of its own, so Rider is told how its request ended; only the wait for the pipe is bounded.
 /// </remarks>
 /// <param name="output">Stdout, or a test's writer.</param>
 internal sealed class JsonRpcWriter(TextWriter output)
@@ -40,6 +40,13 @@ internal sealed class JsonRpcWriter(TextWriter output)
         var failure = new JsonRpcFailure(code, message);
         var reply = new JsonRpcError(Version, id, failure);
         return WriteAsync(reply, cancellationToken);
+    }
+
+    /// <summary>A request of the server's own to Rider, whose reply names this id.</summary>
+    public Task WriteRequestAsync(string id, string method, object parameters, CancellationToken cancellationToken)
+    {
+        var request = new JsonRpcRequest(Version, id, method, parameters);
+        return WriteAsync(request, cancellationToken);
     }
 
     /// <summary>Tells the client something, with no id, since nothing answers a notification.</summary>

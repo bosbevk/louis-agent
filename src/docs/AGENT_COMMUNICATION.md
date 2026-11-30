@@ -238,6 +238,7 @@ JSON-RPC over its stdin/stdout:
 | Rider → agent | `session/prompt` | A message, with attached files as `resource_link` or `resource` blocks |
 | Rider → agent | `session/cancel` | Stop the reply |
 | agent → Rider | `session/update` | `agent_thought_chunk` (thinking), `agent_message_chunk` (text), `tool_call` and `tool_call_update` (in progress → completed or failed) |
+| agent → Rider | `session/request_permission` | A call the host's policy asks about first, with three choices: `allow_once`, `allow_always` (this call, with the same arguments, for the rest of the chat) and `reject_once`; Rider's reply names the option, and a `cancelled` outcome or an option the server never offered runs nothing |
 
 The file open in Rider's editor arrives as a `resource_link` too: the server uses it to find that file's git repository
 and works there, but reads into the prompt only the files you attached. As in the API, `/tools`, `/approve <Name>`,

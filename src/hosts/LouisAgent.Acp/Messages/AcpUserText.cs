@@ -4,7 +4,7 @@ using LouisAgent.Composition.Messages;
 
 namespace LouisAgent.Acp.Messages;
 
-/// <summary>Texts the ACP server sends to Rider: protocol errors.</summary>
+/// <summary>Texts the ACP server sends to Rider: protocol errors, and the choices of a permission request.</summary>
 public enum AcpUserText
 {
     [Description("Parse error: {Reason}")]
@@ -29,4 +29,13 @@ public enum AcpUserText
     [Description("Missing required property '{Property}'.")]
     [Holes(typeof(MissingPropertyHoles))]
     MissingProperty,
+
+    [Description("Allow once")]
+    AllowOnce,
+
+    [Description("Allow this call in this chat")]
+    AllowForThisChat,
+
+    [Description("Reject")]
+    RejectOnce,
 }

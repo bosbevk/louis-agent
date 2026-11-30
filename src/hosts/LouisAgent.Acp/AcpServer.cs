@@ -18,7 +18,7 @@ namespace LouisAgent.Acp;
 
 /// <summary>
 /// The Agent Client Protocol server Rider talks to: the loop that reads one JSON-RPC message per line and the dispatch
-/// to what each method does (S, CL15: the flow only). The replies go through <see cref="JsonRpcWriter"/>, a prompt's
+/// to what each method does, the flow only. The replies go through <see cref="JsonRpcWriter"/>, a prompt's
 /// turn through <see cref="PromptHandler"/>, the prompt itself through <see cref="PromptBuilder"/> and the paths in it
 /// through <see cref="ContainerPaths"/> and <see cref="GitRoots"/>.
 /// </summary>
@@ -39,6 +39,9 @@ internal sealed class AcpServer
     /// <summary>Where our replies and notifications go out.</summary>
     private readonly JsonRpcWriter _writer;
 
+    /// <summary>The server's own requests to Rider, each waiting for the reply that names it.</summary>
+    private readonly ClientRequests _clientRequests;
+
     /// <summary>What runs a <c>session/prompt</c>.</summary>
     private readonly PromptHandler _prompts;
 
@@ -52,7 +55,7 @@ internal sealed class AcpServer
     /// Sets the server up on the engine, reading from stdin and writing to stdout unless a test gives others.
     /// </summary>
     /// <param name="agent">The engine every session shares.</param>
-    /// <param name="usageInChat">USAGE_IN_CHAT: add each turn's usage line to the chat after the answer (F3).</param>
+    /// <param name="usageInChat">USAGE_IN_CHAT: add each turn's usage line to the chat after the answer.</param>
     /// <param name="input">
     /// The client's messages, one JSON-RPC message per line; stdin in Rider, a script in a test.
     /// </param>
@@ -65,13 +68,14 @@ internal sealed class AcpServer
         _lines = new StoppableLineReader(input ?? Console.In);
         _writer = new JsonRpcWriter(output ?? Console.Out);
         var paths = ContainerPaths.FromEnvironment();
-        var relay = new TurnRelay(agent, _writer);
+        _clientRequests = new ClientRequests(_writer);
+        var relay = new TurnRelay(agent, _writer, new PermissionAsk(_clientRequests));
         _prompts = new PromptHandler(agent, usageInChat, _writer, new PromptBuilder(paths), new GitRoots(paths), relay);
     }
 
     /// <summary>
     /// Reads Rider's messages until the line closes or the host stops, and starts each request as it comes; a cancel
-    /// is handled at once. Either way it waits for every request it started to answer before it ends (FX281).
+    /// is handled at once. Either way it waits for every request it started to answer before it ends.
     /// </summary>
     public async Task RunAsync(CancellationToken cancellationToken = default)
     {
@@ -122,6 +126,9 @@ internal sealed class AcpServer
         using (document)
         {
             JsonElement root = document.RootElement;
+            // Rider's reply to a request of the server's own goes to the request that waits for it.
+            if (_clientRequests.TryAnswer(root)) return;
+
             if (!IsARequest(root))
             {
                 await _writer.WriteErrorAsync(null, JsonRpcErrorCodes.InvalidRequest,

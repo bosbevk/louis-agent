@@ -77,6 +77,19 @@ tool's name starts, so Rider can show a fitting icon: `Read`, `Get`, `List` and 
 are search, `Write`, `Create` and `Update` are edit, `Fetch` is fetch, and a shell or `DotNet` tool is execute.
 Anything else is other.
 
+A call the host's approval policy asks about first doesn't run when the model makes it. The turn ends waiting on it,
+and `TurnRelay` puts each such call to Rider through the protocol's own `session/request_permission`, which is the one
+request the server sends Rider rather than answers. Rider shows the call with three choices: allow once, allow this
+call in this chat, or reject. The second is the engine's approval for this chat: the same tool with exactly the same
+arguments runs unasked for the rest of the chat. Each answer is kept on the chat as the API's answer route keeps it,
+and once every call has one, the turn they send is relayed like any other, the allowed calls run and the rejected
+ones told to the model. `PermissionAsk` reads Rider's reply carefully: a cancelled request, an error, or a choice it
+never offered is a rejection, as the protocol asks, so nothing runs on an answer the server doesn't understand.
+
+The server's own requests carry string ids, `agent_` and a fresh guid, so `ClientRequests` can tell Rider's reply to
+one apart from Rider's own requests, which have a method, and hand it to the request that waits. A `session/cancel`
+while Rider is still asking stops the wait: the call is rejected, and the prompt ends cancelled.
+
 ### 7. Commands, and usage
 
 `/skills`, `/approve`, `/reject` and `/usage` are answered by the engine without the model.
@@ -111,12 +124,13 @@ These are the types involved:
 |---|---|
 | `AcpHost.cs` | The one call a program makes: `RunAcpAsync` on the host the builder made, which asks it for its context; then `new AcpServer(engine).RunAsync()` |
 | `AcpServer.cs` | The message loop and the dispatch (S, CL15: the flow only); its reader and writer are constructor arguments (stdin and stdout in Rider, a script and a buffer in the transcript test) |
-| `Protocol/` | `JsonRpcWriter` (one JSON-RPC message per line on stdout, under a lock; a reply decided after the host's stop is still written, on a short token of its own), `AcpCapabilities` (the `initialize` reply), `NewSessionReply` (the `session/new` reply), `JsonRpcErrorCodes` (the codes JSON-RPC 2.0 sets aside, by their names) |
-| `Protocol/Envelopes/` | The three shapes a JSON-RPC message takes on the wire, each a record the writer serializes: `JsonRpcResult`, `JsonRpcError` with its `JsonRpcFailure`, and `JsonRpcNotification` |
+| `Protocol/` | `JsonRpcWriter` (one JSON-RPC message per line on stdout, under a lock; a reply decided after the host's stop is still written, on a short token of its own), `AcpCapabilities` (the `initialize` reply), `NewSessionReply` (the `session/new` reply), `JsonRpcErrorCodes` (the codes JSON-RPC 2.0 sets aside, by their names), `ClientRequests` (the server's own requests to Rider, each waiting for the reply that names its id) |
+| `Protocol/Envelopes/` | The four shapes a JSON-RPC message takes on the wire, each a record the writer serializes: `JsonRpcResult`, `JsonRpcError` with its `JsonRpcFailure`, `JsonRpcNotification`, and `JsonRpcRequest` for a request of the server's own |
+| `Protocol/Permissions/` | What `session/request_permission` carries: `RequestPermissionParams`, the `PermissionToolCall` it asks about, and the `PermissionOption`s with their `PermissionKind` |
 | `Protocol/Updates/` | What a `session/update` carries: `SessionUpdateNotification`, and `SessionUpdate`, a union whose kind travels in `sessionUpdate` (`AgentThoughtChunk`, `AgentMessageChunk`, and in `ToolCalls/` the card's `ToolCall` and `ToolCallUpdate` with its `ToolCallStatus` and `ToolCardContent`), with `TextBlock` for text |
 | `Prompting/PromptBuilder.cs` | The model's prompt from the content blocks: text, embedded resources, attached files read and capped, the file open in the IDE left out |
 | `Paths/` | `ContainerPaths` (a Windows path from the IDE as the file in the container: `ACP_MOUNT_MAPPINGS`, the mount roots, the drive letter), `GitRoots` (the repository the active file is in) |
-| `Turns/` | `PromptHandler` (one prompt's turn: the git root, a command or the model, the usage scope, the stop reason), `TurnRelay` (thinking, text and tool cards as `session/update`), `ToolCards` (a card's kind and output preview), `AcpSession` |
+| `Turns/` | `PromptHandler` (one prompt's turn: the git root, a command or the model, the usage scope, the stop reason), `TurnRelay` (thinking, text and tool cards as `session/update`, and the calls waiting on the person put to Rider), `PermissionAsk` (one call put to Rider with three choices, and the answer read), `ToolCards` (a card's kind and output preview), `AcpSession` |
 | `Rider/` | `RiderToolsPart` (`RiderTools()` on the builder, F140.1), `RiderToolDiscovery` (Rider's tools found and registered), `RiderMcpClient` (the MCP call to Rider), `RiderOptions` (the `RIDER_MCP_*` settings), `DiscoveredTool` |
 | `Messages/` | The log lines, the words the model reads about an attachment, and the words the person sees (ADR 0009); in `Holes/` the records that fill them, by the enum they belong to (ADR 0119) |
 
@@ -129,7 +143,9 @@ have tests of their own: `ToolCards`, `PromptBuilder`, `ContainerPaths`, `GitRoo
 thinking and the server waits for its next line, on a reader that blocks and ignores its token as `Console.In` does,
 and holds that the server's run ends normally and only after the prompt's cancelled reply.
 `RequestsJoinedOnEveryWayOutTests` breaks stdin mid-prompt and holds that the prompt still answers first, and
-`InvalidRequestTests` holds the -32600 answer. `AcpStopTests`, in `src/tests/hosts/LouisAgent.Acp.IntegrationTests`,
+`InvalidRequestTests` holds the -32600 answer. `PermissionAskTests` plays a model that calls a destructive tool under
+a policy that asks, answers Rider's permission request five ways, and holds that the call runs only on one of the two
+allows, never on a reject, a cancel or a choice the server never offered, and that the prompt ends either way. `AcpStopTests`, in `src/tests/hosts/LouisAgent.Acp.IntegrationTests`,
 starts the server as a process on piped stdin and stops it with the operating system's signal mid-prompt
 ([tests](tests.md#11-the-acp-servers-tests)).
 
