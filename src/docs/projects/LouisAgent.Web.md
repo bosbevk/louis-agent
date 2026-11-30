@@ -286,6 +286,14 @@ site gave it, so a bar is never the guide twice on one screen. The line keeps th
 the place scrolls away the site's widget stays a small button until it is opened. `WidgetLook.On` gives every
 layout but in place the corner while the guide is folded, and opening the widget, or asking it anything, unfolds it.
 
+There is one more way the fold goes, and it is the guide's own doing. An answer can show a place, and the place may
+be far down the page or on another page, so the guide's own move takes the widget in place out of sight. A visitor
+left with a folded button would see the place lit and no answer beside it. So when the widget that answers lets go
+or goes, its `Answerer` asks one thing first: did the guide's last answer show a place, one it has not followed
+yet? If so it tells the line, the line tells the kept guide, and the guide opens as the site placed it, a bar with
+its caption or a corner's open panel. One answer is followed once. Back at the place the guide folds again, and a
+visitor who then scrolls away on their own, with no new answer, keeps the small button.
+
 A box on a page is short, and an answer that ends in choice cards can be taller than it. The message list follows
 an answer to its end, as every chat does, with one stop: when the last answer ends in choice cards, the list goes no
 further than that answer's first line. So in a short box the visitor reads the answer's words first, with the

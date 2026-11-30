@@ -1,10 +1,11 @@
 using LouisAgent.Web.Controls.Showcase;
+using LouisAgent.Web.Testing.Styles.Sheets;
 
 namespace LouisAgent.Web.Tests.Controls.Showcase;
 
 /// <summary>
-/// The fan of photographs shows its reflections only when a site switches them on, as every glass panel does (Louis:
-/// "then we can take out reflections from the home page").
+/// The fan of photographs: each in a glass window with its caption, the one picked at the front, and its reflections
+/// only when a site switches them on, as every glass panel does.
 /// </summary>
 public class ShotFanTests
 {
@@ -16,9 +17,12 @@ public class ShotFanTests
         new Shot("A restaurant", "It answers at ten at night.", "/c.webp", "/restaurant-demo", "wheatfieldkitchen.example")
     ];
 
+    /// <summary>The surface tool's films and shots, folded.</summary>
+    private static string Films() => FoldedSheet.Read("src/web/LouisAgent.Web/Styles/web/tools/surface/_films.scss");
+
     /// <summary>
     /// Each photograph stands in a glass window, its bar with the three dots and the business's address, and the window
-    /// holds the photograph and its caption alone, no chat (Louis: "just glass frames with the 3 dots, no chats").
+    /// holds the photograph and its caption alone, no chat.
     /// </summary>
     [Test]
     public void EachShot_IsAGlassWindow_WithItsAddress_AndNoChat()
@@ -43,15 +47,12 @@ public class ShotFanTests
 
     /// <summary>
     /// A window that comes out casts its shadow at an angle, down and to the right from a light at the top left, and
-    /// glows in no colour (Louis: "come out with an angled shadow not a glow").
+    /// glows in no colour.
     /// </summary>
     [Test]
     public void AWindowThatComesOut_CastsAnAngledShadow_NotAGlow()
     {
-        string films = File.ReadAllText(Path.Combine(TestPaths.RepoRoot,
-            "src/web/LouisAgent.Web/Styles/web/tools/surface/_films.scss"));
-        string lifted = films[films.IndexOf("@mixin shot-lifted()", StringComparison.Ordinal)..];
-        lifted = lifted[..(lifted.IndexOf('}') + 1)];
+        string lifted = FoldedSheet.Mixin(Films(), "@mixin shot-lifted()");
 
         Assert.Multiple(() =>
         {
@@ -62,8 +63,25 @@ public class ShotFanTests
     }
 
     /// <summary>
+    /// A caption's fade is at full strength above its foot, so its words, which stand in its lower part, read over a
+    /// pale photograph too. Faded evenly down to the foot, the words stood on half a fade.
+    /// </summary>
+    [Test]
+    public void ACaptionsFade_IsAtFullStrength_AboveItsFoot()
+    {
+        string films = Films();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(films, Does.Contain("$caption-full: 80%;"));
+            Assert.That(FoldedSheet.Mixin(films, "@mixin shot-caption()"),
+                Does.Contain("linear-gradient(transparent, rgba(var(--web-shadow-rgb), .94) $caption-full)"));
+        });
+    }
+
+    /// <summary>
     /// The window the visitor picked, or the one the agent shows, comes to the front, and the middle one steps back
-    /// for it (Louis: "when one is selected it must go to the front").
+    /// for it.
     /// </summary>
     [Test]
     public void APickedShot_ComesToTheFront()
@@ -94,10 +112,7 @@ public class ShotFanTests
         });
     }
 
-    /// <summary>
-    /// Each photograph is a piece the visitor can ask about (Louis: "each of these 3 also ask about this"), by an id
-    /// from its title.
-    /// </summary>
+    /// <summary>Each photograph is a piece the visitor can ask about, by an id from its title.</summary>
     [Test]
     public void EachShot_IsAPiece()
     {

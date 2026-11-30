@@ -1298,6 +1298,57 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX295 · A fix for one state is a question about every state
+
+FX293 gave a button its white words back under the pointer. The cause was Bootstrap's own rule for a button under
+the pointer, which reads names our bare `.btn` never sets. Bootstrap has the same rule for a button under the
+keyboard and for one being pressed, and nobody had pressed Tab. With the keyboard on it a purple button lost its
+whole fill and stood as dark words on the card, and the second button lost its line, since Bootstrap's name for the
+line of a focused button is see-through. The states of a control are a short, known list: at rest, under the
+pointer, under the keyboard, pressed, switched off. A cause found in one of them is looked for in each of the
+others in the same sitting, and each is looked at in a browser, with the Tab key for the keyboard's. The press now
+says its ink and fill again under the keyboard and its ink while pressed, and the second button its line and its
+words. Skill 18 (testing and shipping: a control is checked in every state, the keyboard's too).
+
+## FX294 · Words over a picture read on the picture, not on the colour you wrote
+
+The line under a demo's name, in the fan of photographs on the landing, measured 4.01 to 1 where 4.5 is asked. The
+sheet looked safe: white words, and a caption that fades to a dark that is 94% solid. But a fade is only that dark at
+its foot. The words stand higher, where the fade is about half as strong, and what shows through there is the
+photograph. Over the guesthouse's sea it read well, and over the law practice's cream page it did not. So the
+contrast of words over a picture isn't a pair of colours in a sheet. It is whatever is drawn under each word, and it
+changes with the picture. It was found by making the words see-through in a browser, taking a picture of the screen
+and reading the pixels where the words stand, which is the only way to see a fade over a photograph as a visitor
+does. The fade now reaches its full strength at 80% of the caption, above the words' last line, and the line reads
+at 6 to 1 or better over all three photographs. Skill 18 (testing and shipping: what stands over a picture is
+measured on the screen, over every picture it may meet).
+
+## FX293 · A colour you set at rest is not set under the pointer
+
+A purple button's white words went dark when the pointer came over it, at 2.11 to 1 against its fill where 4.5 is
+asked. Our press set its ink once, at rest, and trusted it to stay. But the button is drawn on Bootstrap's `.btn`,
+and Bootstrap has a hover rule of its own that sets the colour from a variable. A bare `.btn`, with no `btn-primary`
+beside it, never gives that variable a value. In CSS a `var()` with no value doesn't fall back to the rule before it:
+the declaration is thrown away at the last moment and the property takes what it inherits, here the page's text
+colour. So nothing in the sheet said "dark", and nothing in our Sass looked wrong. A link in the menu lost its ink
+the same way to the rail's own hover colour, which had the same weight and came later. The fix says the ink again
+in the press's hover rule, where it outweighs both. Every state a library styles is a state our rule must speak for
+too, and a contrast check that looks only at rest sees half of a button. Skill 18 (testing and shipping: a control
+is measured in each of its states, at rest and under the pointer).
+
+## FX292 · A rule made for the visitor's move also meets the agent's
+
+The guide in the landing's window folds the site's own guide to a small button, so the guide is never twice on one
+screen, and that fold was kept after the window scrolled away. The rule was made with one picture in mind: a visitor
+who scrolls on, done with the talk. But the guide scrolls the page too. Asked for a tour, it showed a card five
+screens down, and the visitor stood there with the card lit, no answer and no next choices, since the answer was in a
+window above the screen. Each rule was right alone, and nobody had played them together: the live check asked one
+question and looked at the first move only. Now the widget that answers asks, as it leaves, whether the guide's last
+answer showed a place, and if so the guide opens where the page went, once for that answer. When an agent can do what
+a person does to the page, every rule about "the visitor did this" needs a second look for "the agent did this", and
+a check of an agent that moves the page follows it through more than one move. Skill 9 (sessions and state: one talk
+drawn in two places, and which of them the visitor can see).
+
 ## FX291 · Write the contract down, not the next case
 
 Four reviews in a row found a namespace shape the code reader skipped: a nested block, a branch under `#if`, a
