@@ -617,7 +617,8 @@ since asking before every file the coding agent writes would stop it at every st
 Microsoft.Extensions.AI's `ApprovalRequiredAIFunction`, so the tool loop stops before it and the turn ends with a
 `ToolApprovalRequestContent` for the call, and the call unrun. A refused tool stays in the chat's list, and answers
 every call with a refusal the model reads, `RefusedTool`, so the model learns it may not use it here rather than
-finding it gone.
+finding it gone. A decision the gate doesn't know, such as a number a host's own policy cast by mistake, is refused
+too: authorization fails closed, never into a run.
 
 One rule sits above every policy: a visitor may approve nothing. The host marks a visitor's turn on its
 `TurnIdentity`, with `IsVisitor`, once, from how the session was opened. In such a turn the gate turns any ask into a

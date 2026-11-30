@@ -65,6 +65,25 @@ public class ToolGateTests
     }
 
     /// <summary>The policy is asked with the tool's effect, its name and the chat's identity.</summary>
+    /// <summary>
+    /// A decision the gate doesn't know, such as a number a host's own policy cast by mistake, refuses the tool:
+    /// authorization fails closed, never into a run.
+    /// </summary>
+    [Test]
+    public async Task AnUnknownDecision_RefusesTheTool()
+    {
+        const ToolApproval unknown = (ToolApproval)42;
+        var gated = (AIFunction)ToolGate.Gate([Counting()], new Always(unknown), identity: null).Single();
+
+        object? answer = await gated.InvokeAsync(new AIFunctionArguments());
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(answer?.ToString(), Does.Contain("'Act' was NOT run: this chat may not use it"));
+            Assert.That(_runs, Is.Zero);
+        });
+    }
+
     [Test]
     public void ThePolicy_IsAskedWithTheEffectTheNameAndTheIdentity()
     {

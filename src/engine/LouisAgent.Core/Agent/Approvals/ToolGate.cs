@@ -32,8 +32,9 @@ internal static class ToolGate
             // Nobody in a visitor's turn may answer the question, so it is never put.
             (ToolApproval.Ask, true) => new RefusedTool(function),
             (ToolApproval.Ask, false) => new ApprovalRequiredAIFunction(function),
-            (ToolApproval.Refuse, _) => new RefusedTool(function),
-            _ => function,
+            (ToolApproval.Run, _) => function,
+            // A decision the gate doesn't know refuses: authorization fails closed, never into a run.
+            _ => new RefusedTool(function),
         };
     }
 }
