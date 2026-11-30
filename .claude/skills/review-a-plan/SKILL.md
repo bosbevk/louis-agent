@@ -50,7 +50,7 @@ Each finding names where it is (section or line) and what is true instead.
 | A choice called open that is settled, or settled that is open | "Which package: to be decided" after his pick |
 | A step without a test written first, or bigger than about ten minutes to review | "Step 6: the sender, the retries and the deploy" |
 | More than about ten steps, or no review stop | Split into dotted children (`/plan-a-feature`) |
-| A missing part of the shape | No *Verification*, no *Concepts*, no overview or one of the four pictures |
+| A missing part of the shape | No *Verification*, no *Concepts*, no overview, or one of the four pictures neither drawn nor named with why it is left out |
 | A record out of step | The branch, the TODO row, the work-log row, the plans index |
 | A rule of the repo broken by the design | A pack that references another pack; a choice held as a string (`.claude/rules/design-rules.md`) |
 | A sentence that reads badly, or a list where a doc should talk | `.claude/rules/docs.md` |
