@@ -302,6 +302,7 @@
   "Today": "<Weekday> <Date>, <Time> in <Zone> (UTC<Offset>). ISO: <Iso>. Week <Week>. Part of the day: <Part>.",
   "ToolNoLongerOffered": "Error: '<Name>' was NOT run: the user rejected it, or it is no longer offered. Don't call it again in this chat.",
   "ToolOnlyForLookup": "Error: only a lookup agent takes a tool, and '<Address>' is no lookup agent. Ask it without a tool, or give a lookup agent's address.",
+  "ToolRefused": "Error: '<Name>' was NOT run: this chat may not use it. Tell the person it isn't something you can do here, and don't call it again in this chat.",
   "TruncatedCall": "Error: this tool call was cut off by the output limit before its arguments were complete, so it was NOT run. Retrying the same call will fail the same way. Split large content into chunks of at most ~300 lines: WriteWorkspaceFile with the first chunk, then AppendToFile for each following chunk, one call at a time, until done.",
   "UncommittedChanges": "Uncommitted changes found:\n<Status>",
   "UnknownPageRenderer": "Unknown PAGE_RENDERER '<Renderer>'. Supported: <Supported>.",

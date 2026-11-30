@@ -1,3 +1,4 @@
+using LouisAgent.Core.Agent.Approvals;
 using LouisAgent.Core.Llm.Thinking;
 using LouisAgent.Core.Llm.ToolSearch;
 using LouisAgent.Core.Llm.UsageMapping;
@@ -14,8 +15,8 @@ namespace LouisAgent.Core.Agent;
 /// takes when it isn't named. The builder fills one, a call for each part, and the engine's constructor reads it.
 /// </summary>
 /// <remarks>
-/// Introduce Parameter Object (Fowler): fifteen optional parts as parameters would be a call nobody could read, and the
-/// builder would list them again; one record carries them, so a new part is named here, set by one builder call and
+/// Introduce Parameter Object (Fowler): this many optional parts as parameters would be a call nobody could read, and
+/// the builder would list them again; one record carries them, so a new part is named here, set by one builder call and
 /// read in one place. It is a record so each builder call is one <c>with</c>. Some parts are references to things that
 /// hold a resource, such as the usage sink that writes a file and the replay store: the record carries them to the
 /// engine for its one construction, owns none of them, never disposes of them or manages how long they live, and is
@@ -67,6 +68,12 @@ internal sealed record AgentEngineParts
 
     /// <summary>The tools the toolsets keep loaded when the rest wait (<c>metadata.loaded</c>).</summary>
     public IReadOnlySet<string>? Kept { get; init; }
+
+    /// <summary>
+    /// The host's rule for which tools run, are asked about first or are refused; none runs every tool, as an engine
+    /// built outside a host does.
+    /// </summary>
+    public IApprovalPolicy? Approvals { get; init; }
 
     /// <summary>Which agent this is, as a trace names it; the host's service name when none is given.</summary>
     public string Name { get; init; } = AgentLogging.ServiceName;

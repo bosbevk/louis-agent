@@ -1,3 +1,4 @@
+using LouisAgent.Core.Agent.Approvals;
 using LouisAgent.Core.Delegation;
 using LouisAgent.Core.Delegation.Agents;
 using LouisAgent.Composition.Logging;
@@ -28,6 +29,9 @@ namespace LouisAgent.Core.Agent.Turns;
 /// <param name="staleThinking">
 /// The provider's way with a chat resumed on moved tools: what its saved turns send, and each of its requests.
 /// </param>
+/// <param name="approvals">
+/// The host's rule for which tools run, are asked about first or are refused; none runs every tool.
+/// </param>
 internal sealed class TurnRunner(
     IChatClient chatClient,
     ToolRegistry registry,
@@ -35,7 +39,8 @@ internal sealed class TurnRunner(
     ReasoningEffort? thinking,
     bool supportsTools,
     string agentName,
-    IStaleThinking staleThinking)
+    IStaleThinking staleThinking,
+    IApprovalPolicy? approvals)
 {
     /// <summary>The turn's own lines: a reply cut off by the output limit.</summary>
     private static readonly ILogger Log = AgentLogging.For<TurnRunner>();
@@ -256,7 +261,11 @@ internal sealed class TurnRunner(
         if (supportsTools)
         {
             // The chat's own copy, taken at its first turn: a change to the engine's tools reaches the next chat.
-            chatOptions.Tools = [.. conversation.FreezeTools(registry.Live, name => registry.Contains(name))];
+            var frozen = conversation.FreezeTools(registry.Live, name => registry.Contains(name));
+            // The host's rule for this chat's identity, each turn: a tool it asks about stops the loop before it runs.
+            chatOptions.Tools = approvals is null
+                ? [.. frozen]
+                : [.. ToolGate.Gate(frozen, approvals, TurnIdentity.Current)];
             chatOptions.ToolMode = ChatToolMode.Auto;
         }
 

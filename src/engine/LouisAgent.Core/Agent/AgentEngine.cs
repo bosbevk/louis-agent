@@ -147,7 +147,7 @@ public sealed class AgentEngine
         _turns = new TurnRunner(
             ChatPipeline.Build(chatClient, _guards, parts.UsageSink, parts.UsageMapper, parts.ConcurrentToolCalls,
                 parts.Replay), _registry,
-            SkillDocumentation, Thinking, SupportsTools, Name, _staleThinking);
+            SkillDocumentation, Thinking, SupportsTools, Name, _staleThinking, parts.Approvals);
 
         if (!SupportsTools)
         {

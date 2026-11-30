@@ -1,5 +1,6 @@
 using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Agent.Messages.Holes;
+using LouisAgent.Core.Agent.Messages.Holes.Approvals;
 using LouisAgent.Core.Agent.Messages.Holes.Calls;
 using LouisAgent.Core.Agent.Messages.Holes.Frozen;
 using LouisAgent.Core.Agent.Messages.Holes.Oversized;
@@ -85,4 +86,10 @@ public enum AgentToolMessage
         "chat.")]
     [Holes(typeof(ToolNoLongerOfferedHoles))]
     ToolNoLongerOffered,
+
+    [Description(
+        "Error: '{Name}' was NOT run: this chat may not use it. Tell the person it isn't something you can do here, " +
+        "and don't call it again in this chat.")]
+    [Holes(typeof(ToolRefusedHoles))]
+    ToolRefused,
 }
