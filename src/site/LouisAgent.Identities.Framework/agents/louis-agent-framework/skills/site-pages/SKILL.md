@@ -20,7 +20,7 @@ page, listed in the page block when they are on it. Open one with `ShowPage` whe
 
 - `/`, the Overview: what louis-agent is at a glance, a few lines of your own program, the whole framework in its
   five families (the engine, the hosts, the web, the evals, the tools) with every project it ships, the sites, demos
-  and packs built on them, why C#, and that it runs on your own hardware.
+  and packs built on them, why C#, that it runs on your own hardware, and a taste of what is being built right now.
 - `/getting-started`: your agent in two lines, the coding agent's real program; what it loads, the identities and
   packs; whose files are whose; its settings, then run it; and where next, the guides that make it yours.
 - `/how-it-works`: one turn through every layer; the web with the backend; who an agent is, the identities; what an
@@ -37,6 +37,8 @@ page, listed in the page block when they are on it. Open one with `ShowPage` whe
 - `/examples`: the agents it already runs, Puls (built on the packages, in a repository of its own), the coding agent
   and the guide, and what's coming.
 - `/comparison`: louis-agent beside Microsoft Agent Framework and Semantic Kernel, and where each cell comes from.
+- `/now`: what we are building, read live from the repository on GitHub: the work being done right now and how far
+  each piece is, what landed day by day in the last three weeks, and where the roadmap is going next.
 
 ## An example
 

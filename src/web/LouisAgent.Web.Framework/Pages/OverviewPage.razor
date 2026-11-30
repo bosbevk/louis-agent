@@ -56,3 +56,15 @@
         <DocLink Path="src/docs/SETUP.md">Set it up</DocLink>
     </DocLinks>
 </Band>
+
+@* What we're building, as a taste of /now: the first busy tiles of the report the site's host read from GitHub, when
+   it has one, and the way to the whole of it. *@
+<Band Id="built-in-the-open" Topic="@NowPageWords.Words[NowPagePart.BandTopic]" Title="@NowPageWords.Words[NowPagePart.BandTitle]" Summary="@NowPageWords.Words[NowPagePart.BandSummary]">
+    @if (_now is not null)
+    {
+        <NowBoard Report="_now" InABand="true" />
+    }
+    <ButtonRow>
+        <LinkButton Href="/now" Text="@NowPageWords.Words[NowPagePart.BandLink]" Kind="ButtonKind.Quiet" Small="true" />
+    </ButtonRow>
+</Band>

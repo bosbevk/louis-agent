@@ -41,6 +41,8 @@ public class SiteMapTests
         using var ctx = new BunitContext();
         ctx.JSInterop.Mode = JSRuntimeMode.Loose;
         ctx.Services.AddSiteAreas(FrameworkAreas.Name);
+        // A client with no address, as the host draws the pages with: the pages that read the now report ask nothing.
+        ctx.Services.AddSingleton(new HttpClient());
         var pages = FrameworkLibrary.Assembly.GetTypes()
             .Where(type => type.GetCustomAttributes<RouteAttribute>().Any());
 

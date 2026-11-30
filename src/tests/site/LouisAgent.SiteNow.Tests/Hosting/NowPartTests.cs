@@ -44,10 +44,11 @@ public class NowPartTests
     }
 
     /// <summary>
-    /// On the API's group, the report is <c>GET /v1/now</c>, open to anyone, since the page is public.
+    /// On the API's group, the report is <c>GET /v1/site/now</c>, beside the site's other open routes, open to anyone,
+    /// since the page is public.
     /// </summary>
     [Test]
-    public async Task TheRoute_IsGetNow_OpenToAnyone()
+    public async Task TheRoute_IsGetSiteNow_OpenToAnyone()
     {
         var web = WebApplication.CreateBuilder();
         new LouisAgentBuilder(web.Services).SiteNow(NowOptions.Unset);
@@ -57,7 +58,7 @@ public class NowPartTests
         app.MapGroup("/v1").MapSiteNow();
 
         var routes = ((IEndpointRouteBuilder)app).DataSources.SelectMany(source => source.Endpoints)
-            .OfType<RouteEndpoint>().Where(route => route.RoutePattern.RawText == "/v1/now").ToList();
+            .OfType<RouteEndpoint>().Where(route => route.RoutePattern.RawText == "/v1/site/now").ToList();
         Assert.Multiple(() =>
         {
             Assert.That(routes.SelectMany(route => route.Metadata.GetMetadata<HttpMethodMetadata>()!.HttpMethods),

@@ -1,0 +1,27 @@
+@page "/now"
+
+<PageTitle>@NowPageWords.PageTitle</PageTitle>
+<PageHead Description="@Words[NowPagePart.Description]" />
+
+@* What we are building: the page's heading, then the report its host read from GitHub on the now board, with when it
+   was read. While it waits it says so, and when the host has no report it says GitHub couldn't be reached and links
+   the records there, so a report is never made up. *@
+<Band Id="top" Topic="@Words[NowPagePart.Topic]" Title="@Words[NowPagePart.Title]" Summary="@Words[NowPagePart.Summary]">
+    @if (_report is not null)
+    {
+        <NoteLine Text="@ReadLineOf(_report)" />
+        <NowBoard Report="_report" />
+    }
+    else if (Unreachable)
+    {
+        <NoteLine Text="@Words[NowPagePart.Unreachable]" />
+        <DocLinks>
+            <DocLink Path="src/docs/work-log.md">@Words[NowPagePart.WorkLog]</DocLink>
+            <DocLink Path="TODO.md">@Words[NowPagePart.Todo]</DocLink>
+        </DocLinks>
+    }
+    else
+    {
+        <NoteLine Text="@Words[NowPagePart.Waiting]" />
+    }
+</Band>

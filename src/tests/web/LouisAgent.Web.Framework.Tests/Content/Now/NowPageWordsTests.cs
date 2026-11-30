@@ -1,0 +1,40 @@
+using LouisAgent.Web.Framework.Content.Now;
+using LouisAgent.Web.Framework.Content.Now.Parts;
+
+namespace LouisAgent.Web.Framework.Tests.Content.Now;
+
+/// <summary>
+/// The /now page's words and its band's on the Overview: every part has its words, none breaks a sentence with a colon
+/// or a semicolon, and the moment the report was read is said in the visitor's own time.
+/// </summary>
+public class NowPageWordsTests
+{
+    /// <summary>Every part has words, and none of them is empty.</summary>
+    [Test]
+    public void EveryPart_HasItsWords() =>
+        Assert.That(Enum.GetValues<NowPagePart>().Where(part => string.IsNullOrWhiteSpace(NowPageWords.Words[part])),
+            Is.Empty);
+
+    /// <summary>No part's words hold a colon or a semicolon: two clauses are two sentences.</summary>
+    [Test]
+    public void NoPart_HoldsAColonOrASemicolon() =>
+        Assert.That(Enum.GetValues<NowPagePart>()
+            .Where(part => NowPageWords.Words[part].Contains(':') || NowPageWords.Words[part].Contains(';')), Is.Empty);
+
+    /// <summary>The moment it was read is said in the visitor's zone, two hours ahead of UTC here.</summary>
+    [Test]
+    public void TheReadLine_SaysTheMoment_InTheVisitorsZone()
+    {
+        var twoHoursAhead = TimeZoneInfo.CreateCustomTimeZone("Two ahead", TimeSpan.FromHours(2), "Two ahead",
+            "Two ahead");
+
+        string line = NowPageWords.SayReadAt(new DateTimeOffset(2026, 11, 22, 12, 10, 0, TimeSpan.Zero), twoHoursAhead);
+
+        Assert.That(line, Is.EqualTo("Read from GitHub on 22 Nov 2026 at 14:10."));
+    }
+
+    /// <summary>The page's title is its menu name, then the site's, as the framework's other pages end.</summary>
+    [Test]
+    public void ThePagesTitle_IsItsMenuName_ThenTheSites() =>
+        Assert.That(NowPageWords.PageTitle, Is.EqualTo($"{NowPageWords.Words[NowPagePart.Name]} · louis-agent"));
+}
