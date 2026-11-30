@@ -1,4 +1,5 @@
 using LouisAgent.Choices;
+using LouisAgent.Composition.Tools;
 using LouisAgent.Composition.Messages;
 using System.ComponentModel;
 using LouisAgent.Core.Sessions;
@@ -9,11 +10,10 @@ using LouisAgent.Core.Agent.EngineTools.Clock.Messages;
 namespace LouisAgent.Core.Agent.EngineTools.Clock;
 
 /// <summary>
-/// Today's date and the time (F22): a model doesn't know what day it is, so "this week", "recent" or "how long ago"
-/// would be guesses. Registered for every session by the engine, since a chat's sessions may load no toolset that
-/// has it. In the user's time zone when they shared it (<see cref="UserPlace"/>), else the host's
-/// (<c>HOST_TIME_ZONE</c>, CL15; core names no country), else the machine's own. Since FX127 it names the part of
-/// the day too, so a greeting follows the clock.
+/// Today's date and the time: a model doesn't know what day it is, so "this week", "recent" or "how long ago" would
+/// be guesses. Registered for every session by the engine, since a chat's sessions may load no toolset that has it.
+/// In the user's time zone when they shared it (<see cref="UserPlace"/>), else the host's (<c>HOST_TIME_ZONE</c>;
+/// core names no country), else the machine's own. It names the part of the day too, so a greeting follows the clock.
 /// </summary>
 public sealed class ClockTools(TimeProvider? time = null, string? hostTimeZone = null)
 {
@@ -26,6 +26,7 @@ public sealed class ClockTools(TimeProvider? time = null, string? hostTimeZone =
         "Today's date and the time now where the user is (the host's time zone unless they shared another), with " +
         "the weekday, the week number and the part of the day. Use it for anything relative to today: 'this week', " +
         "'recent', 'how long ago', a deadline, a greeting.")]
+    [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string GetToday()
     {
         TimeZoneInfo zone = UserPlace.FindTimeZone(UserPlace.Current?.TimeZone) ?? _host;
@@ -45,7 +46,7 @@ public sealed class ClockTools(TimeProvider? time = null, string? hostTimeZone =
     }
 
     /// <summary>
-    /// The part of the day an hour falls in (FX127), said for the model so it never judges 01:40 itself.
+    /// The part of the day an hour falls in, said for the model so it never judges 01:40 itself.
     /// </summary>
     /// <remarks>Guard arms from the night's end, read like the table in <see cref="PartOfDay"/>.</remarks>
     private static PartOfDay PartOf(int hour) => hour switch

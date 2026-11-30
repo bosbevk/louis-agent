@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using LouisAgent.Composition.Tools;
 using System.Text.Json;
 using LouisAgent.Core.Agent.Turns;
 using LouisAgent.Core.Prompting.Headers.Agent.Door;
@@ -6,7 +7,7 @@ using LouisAgent.Core.Prompting.Headers.Agent.Door;
 namespace LouisAgent.Core.Agent.EngineTools.Skills;
 
 /// <summary>
-/// The one door to every skill, as a tool in every chat (F97.1): <c>UseSkill</c> reads a skill by its name, or runs it
+/// The one door to every skill, as a tool in every chat: <c>UseSkill</c> reads a skill by its name, or runs it
 /// with arguments, for the chat whose turn is running, so it reaches that chat's drafts and no other's.
 /// </summary>
 /// <remarks>
@@ -28,6 +29,7 @@ internal sealed class SkillDoorTools(Func<SkillDoor> door)
                  you can't use gets the list of every skill you can.
                  The approved skills:
                  """)]
+    [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
     public string UseSkill(
         [Description("The skill's name, as listed, or as you made it in this chat.")]
         string name,

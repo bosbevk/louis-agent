@@ -1,4 +1,5 @@
 using LouisAgent.Core.Delegation.Messages.Holes.Asks;
+using LouisAgent.Composition.Tools;
 using LouisAgent.Core.Delegation.Messages.Holes.Addresses;
 using System.ComponentModel;
 using LouisAgent.Composition.Agents;
@@ -22,17 +23,17 @@ using Microsoft.Extensions.AI;
 namespace LouisAgent.Core.Delegation.Agents;
 
 /// <summary>
-/// The <c>agents</c> toolset (F127.3.1): asks another agent by its address, an identity in its own voice
+/// The <c>agents</c> toolset: asks another agent by its address, an identity in its own voice
 /// (<c>acme</c>) or one of its roles (<c>acme.cook</c>), and gives back its answer under a line that names it.
 /// </summary>
 /// <remarks>
 /// Every check is in code, before anything is sent: the address is read once (<see cref="AgentAddress"/>), the asker
 /// must name it in its <c>Calls</c> (<see cref="AgentCalls"/>), and it must reach an agent here
 /// (<see cref="AgentAddresses"/>). The child opens one level down, on the same path as a subagent
-/// (<see cref="PeerSession"/>): the key from AGENT_API_KEY, the limit of three a turn, the timeout, the roll-up and the
-/// live events. A lookup agent's address takes one of the asker's tools and goes to <see cref="LookupAsk"/>, on its own
-/// limits (F127.5: one tool for every call an agent makes). The first step of one of the asker's sequences runs the
-/// whole sequence through <see cref="SequenceRunner"/>, for one ask; a later step is refused
+/// (<see cref="PeerSession"/>): the key from AGENT_API_KEY, the limit of three a turn, the timeout, the roll-up and
+/// the live events. A lookup agent's address takes one of the asker's tools and goes to <see cref="LookupAsk"/>, on
+/// its own limits, so one tool serves every call an agent makes. The first step of one of the asker's sequences runs
+/// the whole sequence through <see cref="SequenceRunner"/>, for one ask; a later step is refused
 /// (<see cref="IdentitySequences"/>).
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0117-one-address-for-every-agent-call.md">ADR 0117: one address for every agent call</seealso>
@@ -62,7 +63,7 @@ public sealed class AskAgentTools(
     private readonly PeerSession _session = SessionOf(http, apiKey, usageSink, time, peers, peerKeys);
 
     /// <summary>
-    /// A lookup agent's address goes here (F127.5), on a path built the same way, with this instance's models for
+    /// A lookup agent's address goes here, on a path built the same way, with this instance's models for
     /// lookup agents.
     /// </summary>
     private readonly LookupAsk _lookups = new(SessionOf(http, apiKey, usageSink, time, peers, peerKeys),
@@ -74,10 +75,10 @@ public sealed class AskAgentTools(
     private readonly SequenceRunner _sequences = new(peers, identities, apiKey, http, timeout, time, usageSink,
         peerKeys, maxDepth);
 
-    /// <summary>The name this instance goes by among its peers, when the host names more than one (F127.3.1).</summary>
+    /// <summary>The name this instance goes by among its peers, when the host names more than one.</summary>
     public const string Self = "self";
 
-    /// <summary>Another server's identities, read with its key before an address on it is asked (F127.3.2).</summary>
+    /// <summary>Another server's identities, read with its key before an address on it is asked.</summary>
     private readonly PeerIdentities _identities = new(
         new PeerHttp(http ?? PeerHttp.Shared, apiKey,
             PeerHttp.KeysByPeer(peers, peerKeys ?? new Dictionary<string, string>())),
@@ -106,6 +107,7 @@ public sealed class AskAgentTools(
         "name, never this conversation; asked again in this chat, it carries on the conversation you have with it. " +
         "At most 3 asks per turn, 5 minutes each. A lookup agent's address (\"acme.lookup\") also takes one of your " +
         "own tools, and answers once: at most 16 a user turn, 2 minutes each.")]
+    [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
     public async Task<string> AskAgent(
         [Description("Who answers: the agent's address, as the agents guide lists it.")]
         string address,
@@ -208,7 +210,7 @@ public sealed class AskAgentTools(
     }
 
     /// <summary>
-    /// The agent an address reaches for this asker, a lookup agent when the address names one here (F127.5), or the
+    /// The agent an address reaches for this asker, a lookup agent when the address names one here, or the
     /// reason the model reads instead.
     /// </summary>
     /// <remarks>
@@ -250,7 +252,7 @@ public sealed class AskAgentTools(
     private IAgentIdentity? Asker() => AgentAsks.AskerOf(identities);
 
     /// <summary>
-    /// The answer under the line that names who gave it and what this reply did; never what it used (FX27).
+    /// The answer under the line that names who gave it and what this reply did; never what it used.
     /// </summary>
     private static string Answer(SubSessionToolMessage footer, string address,
         SubSessionMessenger.SubSessionReply reply) =>

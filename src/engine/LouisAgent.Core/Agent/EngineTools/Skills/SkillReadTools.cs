@@ -1,4 +1,5 @@
 using LouisAgent.Composition.Messages;
+using LouisAgent.Composition.Tools;
 using System.ComponentModel;
 using LouisAgent.Core.Agent.EngineTools.Skills.Messages;
 using LouisAgent.Core.Agent.EngineTools.Skills.Messages.Holes;
@@ -9,7 +10,7 @@ using LouisAgent.Core.Prompting.Headers.Identities;
 namespace LouisAgent.Core.Agent.EngineTools.Skills;
 
 /// <summary>
-/// Hands the model one of its identity's on-demand skills (F129), by the name its prompt lists. A session only has
+/// Hands the model one of its identity's on-demand skills, by the name its prompt lists. A session only has
 /// this when its identity has such a skill, and only that identity's, so it can't read another identity's skills.
 /// </summary>
 /// <remarks>
@@ -30,6 +31,7 @@ public sealed class SkillReadTools(IEnumerable<IdentitySkill> skills)
     [Description(
         "Reads one of your skills that isn't in your prompt: the list 'Skills you read when you need them' names " +
         "each and says when it's needed. Read it before you answer what it covers.")]
+    [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string ReadSkill(
         [Description("The skill's name as the list writes it, such as identity/skill.")]
         string name)

@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using LouisAgent.Composition.Tools;
 using LouisAgent.Composition.Agents;
 using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Config;
@@ -10,13 +11,13 @@ using LouisAgent.Core.Sessions.SubSessions;
 namespace LouisAgent.Core.Delegation.Agents;
 
 /// <summary>
-/// Part of the <c>agents</c> toolset (F127.3.1): reads back what an agent asked in this chat did, step by step, so the
-/// asker can say what happened and why when the line under an answer isn't enough.
+/// Part of the <c>agents</c> toolset: reads back what an agent asked in this chat did, step by step, so the asker can
+/// say what happened and why when the line under an answer isn't enough.
 /// </summary>
 /// <remarks>
 /// Only a conversation this chat keeps can be read, so who may ask whom was settled when it was asked. The text is
-/// held to the toolsets' usual cap with the oldest part cut (Louis's pick A): what is asked about is mostly the latest
-/// work, and the result stays in the asker's history for every later turn.
+/// held to the toolsets' usual cap with the oldest part cut: what is asked about is mostly the latest work, and the
+/// result stays in the asker's history for every later turn.
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0005-guard-the-context.md">ADR 0005: guard the context</seealso>
 public sealed class AgentWorkTools(
@@ -27,13 +28,13 @@ public sealed class AgentWorkTools(
     /// <summary>The most it gives back: the toolsets' usual cap, the latest part kept.</summary>
     public const int MaxChars = 12_000;
 
-    /// <summary>The toolset as the engine builds it, from the instance's key and its peers' own (F127.3.2).</summary>
+    /// <summary>The toolset as the engine builds it, from the instance's key and its peers' own.</summary>
     public AgentWorkTools(AgentOptions options)
         : this(options.AgentApiKey, peerKeys: PeerHttp.KeysByPeer(options.AgentPeers, options.AgentPeerKeys))
     {
     }
 
-    /// <summary>Asks the asked session's server for its whole work (F127.4.2).</summary>
+    /// <summary>Asks the asked session's server for its whole work.</summary>
     private readonly SessionWorkReader _server =
         new(new PeerHttp(http ?? PeerHttp.Shared, apiKey, peerKeys), SessionWorkReader.DefaultTimeout);
 
@@ -46,6 +47,7 @@ public sealed class AgentWorkTools(
         "Reads what an agent you asked in this chat did, step by step: what it was asked, also by the visitor in its " +
         "own window, what it said, each tool it called with what it sent, and what came back, without its thinking. " +
         "The latest 12,000 characters when it is longer.")]
+    [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = true)]
     public async Task<string> ReadAgentWork(
         [Description("The address you asked it at, as in AskAgent.")]
         string address)
