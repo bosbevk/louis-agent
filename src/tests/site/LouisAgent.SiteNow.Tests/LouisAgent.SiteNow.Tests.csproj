@@ -28,7 +28,7 @@
 
   <ItemGroup>
     <!-- Copies of the repository's real files, read by the tests beside them. -->
-    <None Update="Reading\Fixtures\**" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Reading\**\Fixtures\**" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
