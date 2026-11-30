@@ -255,7 +255,7 @@ public partial class ChatWidget : IAsyncDisposable
     /// </summary>
     private async Task ShowPlaceAsync(string page, string? place, SiteAddresses addresses)
     {
-        if (_piece is not null && _piece.Id != place)
+        if (Piece is not null && Piece.Id != place)
         {
             await ClearPieceAsync();
             StateHasChanged();
@@ -304,33 +304,36 @@ public partial class ChatWidget : IAsyncDisposable
     /// <summary>The watch for a piece the visitor selects (F127.7).</summary>
     private PieceWatch? _watch;
 
-    /// <summary>The piece the visitor selected, which every message carries until the chip is closed.</summary>
-    private PageArea? _piece;
+    /// <summary>
+    /// The piece the visitor selected, which every message carries until the chip is closed. It is kept with the
+    /// guide, so every widget of the guide draws its chip and sends it.
+    /// </summary>
+    private PageArea? Piece { get => _kept.Piece; set => _kept.Piece = value; }
 
     /// <summary>The chip's words: what the guide is being asked about.</summary>
-    private string PieceLabel => string.Format(Text.AboutPiece, _piece?.Heading);
+    private string PieceLabel => string.Format(Text.AboutPiece, Piece?.Heading);
 
     /// <summary>
-    /// A piece picked on the page (F127.7, Louis's pick: the guide explains it at once): the panel opens and the guide
-    /// is asked about it, as the door asks.
+    /// A piece picked on the page: the guide is asked about it at once, as the door asks. The page has one click
+    /// watch however many widgets the guide has, so the question goes to the widget that answers now, which opens.
     /// </summary>
-    private async Task PickPieceAsync(PageArea piece)
+    private void PickPiece(PageArea piece)
     {
-        _piece = piece;
+        Piece = piece;
         if (Runner.Streaming) return;
-        await AskAsync(string.Format(Text.ExplainPiece, piece.Heading));
+        _answerer.Ask(string.Format(Text.ExplainPiece, piece.Heading));
     }
 
     /// <summary>
-    /// Where the visitor is looking (F127.7): a piece the guide showed, or a card the visitor opened, is selected with
+    /// Where the visitor is looking: a piece the guide showed, or a card the visitor opened, is selected with
     /// nothing sent, and the visitor's next message carries it.
     /// </summary>
-    private void MarkPiece(PageArea piece) => _piece = piece;
+    private void MarkPiece(PageArea piece) => Piece = piece;
 
     /// <summary>The chip closed: the piece is let go, its ring taken off the page.</summary>
     private async Task ClearPieceAsync()
     {
-        _piece = null;
+        Piece = null;
         if (_watch is not null) await _watch.ClearAsync();
     }
 
@@ -381,14 +384,14 @@ public partial class ChatWidget : IAsyncDisposable
             page = (await Module.InvokeAsync<Page?>("pageText"))?.Seen(inView, open);
             _kept.PageSentFor = here;
         }
-        else if (inView is not null || open is not null || _piece is not null)
+        else if (inView is not null || open is not null || Piece is not null)
         {
             page = new Page(here, "", "", [], inView, open);
         }
 
         // The part of the site the page is in, and the piece the visitor selected on it (F127.7).
         if (page is not null && Focuses is { } focuses) page = page with { Focus = focuses.Of(here) };
-        if (page is not null && _piece is not null) page = page with { Selected = _piece };
+        if (page is not null && Piece is not null) page = page with { Selected = Piece };
         // Every place by its own address (ADR 0107), so the guide names what it sends the visitor to as it reads it.
         Runner.Page = page is not null && Addresses is { } addresses
             ? GuidePlaces.Addressed(page, addresses, here)

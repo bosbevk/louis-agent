@@ -7,19 +7,26 @@ using Microsoft.JSInterop;
 namespace LouisAgent.Web.Controls.Widget.Pieces;
 
 /// <summary>
-/// Watches the page for a piece the visitor selects (F127.7, Louis: "each part on the page becomes a piece the agent
-/// can elaborate on, and focus on. like select it"): a click on a piece, not on a link or a button inside it, rings the
-/// piece and tells the widget which one, by its id and heading.
+/// Watches the page for a piece the visitor selects. A click on a piece, not on a link or a button inside it, rings
+/// the piece and tells the widget which one, by its id and heading.
 /// </summary>
 /// <remarks>
-/// A module beside its component (ADR 0093), holding the page's click listener for as long as the widget is on the
-/// page; the widget decides what a pick does, through <see cref="Picked"/>, as a card's click goes up to its chat.
+/// A module beside its component, which listens to the page's clicks for as long as a widget is on the page. Where
+/// a page holds two widgets of one guide the module keeps both watches and tells the newest, so one that goes
+/// leaves the other listening. The widget decides what a pick does, through <see cref="Picked"/>, as a card's
+/// click goes up to its chat.
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0093-a-script-is-a-module-beside-its-component.md">ADR 0093: a script is a module beside its component</seealso>
 public partial class PieceWatch : IAsyncDisposable
 {
     private JsModule? _module;
     private DotNetObjectReference<PieceWatch>? _self;
+
+    /// <summary>
+    /// What the module gave this watch when it started, and takes back when it goes. A page can hold two widgets
+    /// of one guide, and the ticket says which watch is leaving.
+    /// </summary>
+    private int _ticket;
 
     [Inject] private IJSRuntime JS { get; set; } = null!;
 
@@ -39,7 +46,7 @@ public partial class PieceWatch : IAsyncDisposable
         _self = DotNetObjectReference.Create(this);
         // The tag a piece wears in each state, in the site's words; the module lays it on the pieces it meets.
         var tags = new PieceTags(Text.PieceAsk, Text.PiecePicked, Text.PieceShown);
-        await _module.InvokeVoidAsync("watch", _self, tags);
+        _ticket = await _module.InvokeAsync<int>("watch", _self, tags);
     }
 
     /// <summary>The module's call: the visitor picked this piece.</summary>
@@ -80,12 +87,12 @@ public partial class PieceWatch : IAsyncDisposable
         if (_module is not null) await _module.InvokeVoidAsync("clear");
     }
 
-    /// <summary>Stops listening and lets the module go.</summary>
+    /// <summary>Hands its ticket back, so the module stops telling this watch, and lets the module go.</summary>
     public async ValueTask DisposeAsync()
     {
         if (_module is not null)
         {
-            await _module.InvokeVoidAsync("unwatch");
+            await _module.InvokeVoidAsync("unwatch", _ticket);
             await _module.DisposeAsync();
         }
 
