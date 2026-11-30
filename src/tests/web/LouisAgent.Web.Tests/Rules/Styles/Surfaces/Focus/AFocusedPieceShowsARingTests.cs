@@ -4,10 +4,8 @@ namespace LouisAgent.Web.Tests.Rules.Styles.Surfaces.Focus;
 
 /// <summary>
 /// A button or a switch the keyboard is on always shows where the keyboard is. A theme may draw its own ring round
-/// such a piece, and the piece used to turn the browser's outline off for it. A theme that draws no ring then
-/// showed nothing at all, and the piece looked as it does at rest. So the piece keeps the plain ring a link gets,
-/// as thick as the theme says: a theme that draws its own ring says nothing thick, and every other theme the
-/// framework's two pixels.
+/// such a piece. Where a theme draws none, the piece shows the plain ring a link gets, as thick as the theme says:
+/// nothing thick in a theme that draws its own ring, and the framework's two pixels in every other.
 /// </summary>
 /// <remarks>Plain string checks on the sheet, its spaces and line ends folded to one space (ADR 0057).</remarks>
 /// <seealso href="https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html">WCAG 2.4.7: focus visible</seealso>

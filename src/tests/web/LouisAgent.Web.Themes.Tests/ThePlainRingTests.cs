@@ -49,6 +49,13 @@ public class ThePlainRingTests
         from style in Styles
         select new TestCaseData(theme, style).SetArgDisplayNames(theme.Id, style.Wire());
 
+    /// <summary>Each style of each theme that draws no ring of its own, where the plain one shows.</summary>
+    private static IEnumerable<TestCaseData> WhereThePlainRingShows() =>
+        from theme in Themes
+        where theme != GlassTheme.Theme
+        from style in Styles
+        select new TestCaseData(theme, style).SetArgDisplayNames(theme.Id, style.Wire());
+
     /// <summary>What a theme's block for one style sets, by name.</summary>
     private static IReadOnlyDictionary<string, string> Values(SiteTheme theme, SiteStyle style) =>
         ThemeSheet.Values(CompiledThemes.Css(), theme, style);
@@ -76,14 +83,10 @@ public class ThePlainRingTests
     }
 
     /// <summary>Where the plain ring shows, the brand's colour stands apart from the page.</summary>
-    [TestCaseSource(nameof(InAStyle))]
-    public void WhereThePlainRingShows_ItStandsApartFromThePage(SiteTheme theme, SiteStyle style)
+    [TestCaseSource(nameof(WhereThePlainRingShows))]
+    public void ThePlainRing_StandsApartFromThePage(SiteTheme theme, SiteStyle style)
     {
         var values = Values(theme, style);
-        if (values[Drawing] != NoDrawing)
-        {
-            Assert.Pass($"{theme.Id} draws its own ring");
-        }
 
         Assert.That(Contrast.Between(values[Brand], values[Page]), Is.GreaterThanOrEqualTo(Contrast.ForARing),
             $"{Brand} {values[Brand]} on {Page} {values[Page]}");
