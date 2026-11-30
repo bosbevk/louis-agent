@@ -7,11 +7,12 @@ namespace LouisAgent.Core.Agent.Tools;
 
 /// <summary>
 /// How a tool method is described to the model: its name, its <c>[Description]</c> and every parameter's, each with
-/// LF line endings whatever the checkout, so the model is sent the same bytes on every machine.
+/// LF line endings whatever the checkout, so the model is sent the same bytes on every machine; and what the tool does
+/// to the world, its <see cref="ToolEffect"/>, carried on the function for every reader.
 /// </summary>
 /// <remarks>
 /// One factory that both the catalogue's tools and the engine's own go through, so neither can leave the parameters
-/// out, as both did until FX254. The parameters are rewritten with Microsoft.Extensions.AI's own hook,
+/// or the effect out. The parameters are rewritten with Microsoft.Extensions.AI's own hook,
 /// <see cref="AIJsonSchemaCreateOptions.TransformSchemaNode"/>, which runs on each schema as it is built, rather than
 /// with a wrapper around the finished function.
 /// </remarks>
@@ -30,7 +31,9 @@ internal static class ToolFunctionOptions
         JsonSchemaCreateOptions = new AIJsonSchemaCreateOptions
         {
             TransformSchemaNode = (_, node) => WithLfDescription(node)
-        }
+        },
+        // What the tool does to the world, read once here, so every reader asks the function and never the method.
+        AdditionalProperties = new Dictionary<string, object?> { [ToolEffect.Key] = ToolEffect.Of(method) }
     };
 
     /// <summary>A schema with its description, if it has one, in LF line endings.</summary>

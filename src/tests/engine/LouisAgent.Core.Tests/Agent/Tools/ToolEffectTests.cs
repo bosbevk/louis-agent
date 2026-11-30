@@ -1,4 +1,6 @@
 using LouisAgent.Composition.Tools;
+using LouisAgent.Core.Agent.Catalog;
+using LouisAgent.Core.Agent.EngineTools.Skills;
 using LouisAgent.Core.Agent.Tools;
 using Microsoft.Extensions.AI;
 
@@ -43,6 +45,44 @@ public class ToolEffectTests
         var function = AIFunctionFactory.Create(() => "made elsewhere", "Elsewhere");
 
         Assert.That(ToolEffect.Of(function), Is.EqualTo(ToolEffect.Undeclared));
+    }
+
+    /// <summary>
+    /// A pack's tool, made into its function as the catalogue makes it, carries the effect its method declares.
+    /// </summary>
+    [Test]
+    public void ACataloguesTool_CarriesTheEffectItsMethodDeclares()
+    {
+        var function = AgentCatalog.FunctionOf(typeof(SampleTools).GetMethod(nameof(SampleTools.Read))!,
+            _ => new SampleTools());
+
+        Assert.That(ToolEffect.Of(function), Is.EqualTo(new ToolEffect(ReadOnly: true, Destructive: false,
+            Idempotent: true, OpenWorld: false)));
+    }
+
+    /// <summary>A tool whose method declares nothing carries the undeclared effect, not none at all.</summary>
+    [Test]
+    public void ACataloguesUndeclaredTool_CarriesTheDefault()
+    {
+        var function = AgentCatalog.FunctionOf(typeof(SampleTools).GetMethod(nameof(SampleTools.Undeclared))!,
+            _ => new SampleTools());
+
+        Assert.That(function.AdditionalProperties[ToolEffect.Key], Is.EqualTo(ToolEffect.Undeclared));
+    }
+
+    /// <summary>
+    /// A function another wraps, as the skill door is wrapped to list the skills, carries the same effect: a reader
+    /// asks whatever function it is given.
+    /// </summary>
+    [Test]
+    public void TheEffect_SurvivesADecoratedFunction()
+    {
+        var door = AgentCatalog.FunctionOf(typeof(SampleTools).GetMethod(nameof(SampleTools.Read))!,
+            _ => new SampleTools());
+
+        var listed = new ListedSkillsFunction(door, () => "the skills");
+
+        Assert.That(ToolEffect.Of(listed), Is.EqualTo(ToolEffect.Of(door)));
     }
 
     /// <summary>The key the effect sits under is named for its type, so no other part's key can take it.</summary>
