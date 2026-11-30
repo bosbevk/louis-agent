@@ -17,12 +17,12 @@ internal sealed record TurnInput(string? Prompt)
     public static TurnInput Of(string prompt) => new(prompt);
 
     /// <summary>
-    /// The engine's stream for this turn, in the chat's conversation; the answers' turn hands the engine how to keep
-    /// the answers before any call they approve runs.
+    /// The engine's stream for this turn, in the chat's conversation; either kind hands the engine how to keep the
+    /// person's answers before any call they approve runs, since a message can send a whole set on too.
     /// </summary>
     public IAsyncEnumerable<ChatResponseUpdate> UpdatesFrom(AgentEngine engine, Conversation conversation,
         Func<ChatMessage, CancellationToken, Task>? keepAnswersFirst, CancellationToken cancellationToken) =>
         Prompt is { } prompt
-            ? engine.StreamPromptAsync(conversation, prompt, cancellationToken)
+            ? engine.StreamPromptAsync(conversation, prompt, cancellationToken, keepAnswersFirst)
             : engine.StreamAnswersAsync(conversation, cancellationToken, keepAnswersFirst);
 }

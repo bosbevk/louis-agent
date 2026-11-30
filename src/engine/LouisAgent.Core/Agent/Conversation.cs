@@ -178,9 +178,15 @@ public sealed class Conversation
     /// </summary>
     internal void OpenTurn(IReadOnlyList<ChatMessage> opening)
     {
-        AddRange(ApprovalAnswers.CloseInterrupted(_messages));
+        CloseInterruptedCalls();
         AddRange(opening);
     }
+
+    /// <summary>
+    /// Closes each approved call whose result the chat never got, with a result that says it may have run; nothing
+    /// when every approved call has its result.
+    /// </summary>
+    internal void CloseInterruptedCalls() => AddRange(ApprovalAnswers.CloseInterrupted(_messages));
 
     /// <summary>Adds a streamed reply at the end, its updates joined into whole messages.</summary>
     internal void AddMessages(IEnumerable<ChatResponseUpdate> updates) => _messages.AddMessages(updates);

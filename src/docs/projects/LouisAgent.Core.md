@@ -634,7 +634,8 @@ kept among them, and the model reads that none was answered before the person's 
 
 A host that keeps its chats keeps the answers before any call they approve runs. `StreamAnswersAsync` takes a
 `keepFirst` step: the engine takes the answers, hands them to the host to keep, and only then adds them to the chat
-and starts the tool loop. When the host can't keep them, nothing runs, nothing is remembered, and the set waits to be
+and starts the tool loop. `StreamPromptAsync` takes the same step, since a person can answer every request and then
+write instead of going on: the whole set goes on first, kept first, and then their words. When the host can't keep them, nothing runs, nothing is remembered, and the set waits to be
 answered again. A turn cut off after an approved call ran, by a cancel, a failure of the model's next request or a
 host that stopped, can still leave a chat whose history holds the call's approval but not its result, and the tool
 loop would run such a call again. So every turn, as it opens (`Conversation.OpenTurn`), first closes each such call,

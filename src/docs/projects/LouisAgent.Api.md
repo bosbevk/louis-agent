@@ -241,9 +241,10 @@ prompt it was sent, and a release may have changed it since. It takes today's to
 with the one its last turn was saved with, so it knows whether a release moved them. Then it puts the turns' messages
 back after the system prompt, with their attachments, and the turn goes on as if nothing happened. The calls the
 person approved for this chat come back with it, since the answers in its history carry that mark. Answers kept
-before their set went on are not in the history yet, so a set left half answered is asked again. The turn the answers
-send keeps them first, as a stored turn of their own under the turn's number, before any call they approve runs, and
-saves the rest of the turn under the next number (`TurnSave.KeepAnswersFirstAsync`). So a host that stops mid-call
+before their set went on are not in the history yet, so a set left half answered is asked again. A turn that sends
+the answers on, the continue route's or a message's over a whole set, keeps them first, as a stored turn of their own
+under the turn's number, with anything the chat added just before them, before any call they approve runs, and saves
+the rest of the turn under the next number (`TurnSave.KeepAnswersFirstAsync`). So a host that stops mid-call
 still has the answers, and the engine closes a call whose result it never kept before the chat's next turn, rather
 than run it again. Its turn count
 goes on from the number of its newest kept turn, not from how many are kept: a command such as `/tools` takes a

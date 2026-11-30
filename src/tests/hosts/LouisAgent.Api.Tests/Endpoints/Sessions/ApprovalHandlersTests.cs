@@ -181,6 +181,34 @@ public class ApprovalHandlersTests
         });
     }
 
+    /// <summary>
+    /// A whole set the person sends on with a new message, never going on first, is kept before its calls run too:
+    /// every path into the answers keeps them first.
+    /// </summary>
+    [Test]
+    public async Task AWholeSetSentOnByANewMessage_IsKeptBeforeItsCallsRun()
+    {
+        var (chat, asked) = await AskedAsync();
+        await using var _ = chat;
+        using var yes = await chat.AnswerAsync(asked[0].RequestId!, approved: true);
+        using var no = await chat.AnswerAsync(asked[1].RequestId!, approved: false);
+
+        using var sent = await chat.Client.PostAsJsonAsync($"{chat.Session}/messages",
+            new SendMessageRequest("and now?", null));
+        await sent.Content.ReadAsStringAsync();
+        var turns = (await chat.SavedAsync())!.Turns;
+
+        var answers = turns.Where(turn => Holds<ToolApprovalResponseContent>(turn)).ToList();
+        var results = turns.Where(turn => Holds<FunctionResultContent>(turn)).ToList();
+        Assert.Multiple(() =>
+        {
+            Assert.That(chat.Wrote("approved.txt"), Is.True);
+            Assert.That(answers, Has.Count.EqualTo(1), "the answers weren't kept once, on their own");
+            Assert.That(answers.Single().Messages, Has.Count.EqualTo(1));
+            Assert.That(results.Select(turn => turn.Number), Has.All.GreaterThan(answers.Single().Number));
+        });
+    }
+
     /// <summary>The kept turn holds a piece of this kind.</summary>
     private static bool Holds<T>(StoredTurn turn) =>
         turn.Messages.SelectMany(message => message.Contents).OfType<T>().Any();

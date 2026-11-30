@@ -221,13 +221,14 @@ public sealed class AgentEngine
     /// <summary>
     /// One prompt, the reply streamed (<see cref="TurnRunner.StreamAsync"/>): text, each tool call and its outcome as
     /// they happen; the text at a steady pace in whole words when the host turned STREAM_PACE on, the turn
-    /// itself and its conversation untouched by it.
+    /// itself and its conversation untouched by it. A whole set of answers still waiting goes on first, kept first
+    /// through <paramref name="keepFirst"/> as the answers' own turn keeps it, then the person's words.
     /// </summary>
     public IAsyncEnumerable<ChatResponseUpdate> StreamPromptAsync(Conversation conversation, string userInput,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default, Func<ChatMessage, CancellationToken, Task>? keepFirst = null)
     {
         var turn = RememberedCalls.AnsweredAsync(conversation,
-            () => _turns.StreamAsync(conversation, userInput, cancellationToken),
+            () => SaidAfterAnswersAsync(conversation, userInput, keepFirst, cancellationToken),
             () => _turns.StreamAnswersAsync(conversation, conversation.Answers.Take(conversation.Messages),
                 cancellationToken), cancellationToken);
         return _paced ? turn.Paced(_clock, cancellationToken) : turn;
@@ -271,15 +272,31 @@ public sealed class AgentEngine
 
     /// <summary>
     /// The person's answers taken as the turn starts, handed to the host to keep, and only then sent, so no call they
-    /// approve runs before they are kept.
+    /// approve runs before they are kept. A call cut off before is closed first, so what the host keeps is the
+    /// history in its order, up to and including the answers.
     /// </summary>
     private async IAsyncEnumerable<ChatResponseUpdate> KeptFirstAsync(Conversation conversation,
         Func<ChatMessage, CancellationToken, Task>? keepFirst,
         [EnumeratorCancellation] CancellationToken cancellationToken)
     {
+        conversation.CloseInterruptedCalls();
         var answers = conversation.Answers.Take(conversation.Messages);
         if (keepFirst is not null) await keepFirst(answers, cancellationToken);
         await foreach (var update in _turns.StreamAnswersAsync(conversation, answers, cancellationToken))
+            yield return update;
+    }
+
+    /// <summary>
+    /// The person's words, after a whole set of answers they left waiting goes on, kept first, as its own turn.
+    /// </summary>
+    private async IAsyncEnumerable<ChatResponseUpdate> SaidAfterAnswersAsync(Conversation conversation,
+        string userInput, Func<ChatMessage, CancellationToken, Task>? keepFirst,
+        [EnumeratorCancellation] CancellationToken cancellationToken)
+    {
+        if (conversation.ApprovalsAnswered)
+            await foreach (var update in KeptFirstAsync(conversation, keepFirst, cancellationToken))
+                yield return update;
+        await foreach (var update in _turns.StreamAsync(conversation, userInput, cancellationToken))
             yield return update;
     }
 

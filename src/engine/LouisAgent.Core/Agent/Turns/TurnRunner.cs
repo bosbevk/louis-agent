@@ -133,20 +133,12 @@ internal sealed class TurnRunner(
     /// <summary>
     /// Streaming form of <see cref="ProcessAsync"/>: yields text as the model writes it, each tool call as it is made
     /// (<see cref="FunctionCallContent"/>) and its outcome (<see cref="FunctionResultContent"/>). The completed turn is
-    /// recorded in <paramref name="conversation"/> once the stream ends.
+    /// recorded in <paramref name="conversation"/> once the stream ends. A whole set of answers left waiting is the
+    /// engine's to send on first, kept first, before it streams the person's words here.
     /// </summary>
-    public async IAsyncEnumerable<ChatResponseUpdate> StreamAsync(Conversation conversation, string userInput,
-        [EnumeratorCancellation] CancellationToken cancellationToken = default)
-    {
-        // A whole set of answers goes on first, as its own turn; the person's words are the turn after it.
-        if (conversation.Answers.IsWhole(conversation.Messages))
-            await foreach (var update in StreamAnswersAsync(conversation,
-                               conversation.Answers.Take(conversation.Messages), cancellationToken))
-                yield return update;
-        await foreach (var update in StreamTurnAsync(conversation, () => conversation.MessagesFor(userInput),
-                           userInput, cancellationToken))
-            yield return update;
-    }
+    public IAsyncEnumerable<ChatResponseUpdate> StreamAsync(Conversation conversation, string userInput,
+        CancellationToken cancellationToken = default) =>
+        StreamTurnAsync(conversation, () => conversation.MessagesFor(userInput), userInput, cancellationToken);
 
     /// <summary>
     /// The turn the person's answers to the chat's requests for approval send, taken from the chat's kept answers,

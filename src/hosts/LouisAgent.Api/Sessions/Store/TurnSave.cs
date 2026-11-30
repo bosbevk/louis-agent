@@ -26,15 +26,19 @@ internal sealed record TurnSave(ISessionStore Store, int HistoryFrom, IReadOnlyD
 
     /// <summary>
     /// Keeps the person's answers as a turn of their own, under the turn's number, before they join the chat and any
-    /// call they approve runs, and gives the save of what the turn adds after them, under the next number.
+    /// call they approve runs, with whatever the chat added since the turn began ahead of them, such as the closing of
+    /// a call cut off before, so the store keeps the history in its order; and gives the save of what the turn adds
+    /// after them, under the next number.
     /// </summary>
     public async Task<TurnSave> KeepAnswersFirstAsync(AgentSession session, ChatMessage answers,
         CancellationToken cancellationToken = default)
     {
-        var kept = new StoredTurn(session.Turns, DateTimeOffset.UtcNow, [answers], Attachments,
+        var added = session.Conversation.Messages.Skip(HistoryFrom).ToList();
+        var kept = new StoredTurn(session.Turns, DateTimeOffset.UtcNow, [.. added, answers], Attachments,
             session.Conversation.ToolsFingerprint);
         await Store.AppendTurnAsync(session.Id, kept, cancellationToken);
         session.NumberNextTurn();
-        return this with { HistoryFrom = HistoryFrom + 1 };
+        // The answers join the chat right after this, so what the turn adds later starts past them.
+        return this with { HistoryFrom = session.Conversation.Messages.Count + 1 };
     }
 }
