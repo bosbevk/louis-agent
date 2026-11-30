@@ -52,8 +52,9 @@ landing, is the same street by day, when the request is waiting for the owner.
 A first visit takes the look from the visitor's own clock: night from five in the afternoon until eight in the
 morning, dusk the rest of the day. A visitor can still pick glass or flat, light or dark, on the look switch, and
 their pick always wins. The pictures are the site's own files, `street-night.svg`, `street-dusk.svg` and
-`street-morning.svg` in `wwwroot/images/landing/`, and the share card is drawn from the first two, so the card
-and the page can't drift apart.
+`street-morning.svg` in `wwwroot/images/landing/`, and the share card is drawn from the first two, so the card's
+street and the page's can't drift apart. The card's opening line, its sign and its lit window are the card
+template's own copies, so the card is drawn again when the landing's opening line changes.
 
 ## The files
 
@@ -81,7 +82,7 @@ the tool (`Cards/social-card.html`) with Geist and Geist Mono loaded as the site
 card at twice its size, and writes it to the site's web root and to this folder. It starts no site, so it needs only
 a browser. Every word on the card passes WCAG's 4.5 to 1: on the dark card the line is 16.6 to 1 on the sky's
 lightest part and the address 10.0 to 1, and on the light one the line is 11.8 to 1 and the address 9.6 to 1. Each
-card is under 400 KB, inside what WhatsApp's link preview takes. The guide to changing the site says how to run it.
+card is under 400 KB. The guide to changing the site says how to run it.
 
 framework.louis-agent.dev has cards of its own, kept with that site rather than here, in
 `src/site/LouisAgent.SiteFramework/wwwroot/`: `social-card.png`, the name large with "The C# AI agent framework" under

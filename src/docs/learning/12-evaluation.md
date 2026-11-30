@@ -771,9 +771,13 @@ cost?", it said every quote is made on request after a short call, and offered t
 to show the contact page. It opened no page for that one, which is what its `what-we-sell` skill tells it to do.
 
 The check cost about $0.009 over four conversations. It also showed something no eval would: in the window's small
-box, an answer that ends in choice cards scrolls its own words out of sight, so a visitor sees the cards and has to
-scroll up for the sentence. And the guide said "Good morning" on a night street, because only the browser's clock
-was held and the server's was not. The screenshots were kept with the project's files, not in the repository.
+box, an answer that ends in choice cards scrolled its own words out of sight, so a visitor saw the cards and had to
+scroll up for the sentence. That was fixed in the same pull request, on Louis's pick "Fix it inside #628": the
+message list still follows an answer to its end, but an answer that ends in cards stops it at the answer's first
+line. The rule lives in the list's script, and its test runs that script as it ships, in the engine F185.4 brought
+in, against a list that is only numbers: how tall, how much shows, where the answer starts. And the guide said "Good
+morning" on a night street, because only the browser's clock was held and the server's was not. The screenshots
+were kept with the project's files, not in the repository.
 
 **A picture drawn from data.** The old card was a photograph. The tool started the site, opened the landing's brand
 section and photographed the glass orb there. F185.3 took that section off the landing, and the tool could draw

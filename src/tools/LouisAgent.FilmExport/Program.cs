@@ -54,8 +54,7 @@ if (names.Contains(socialCard))
     });
     var card = new CardRenderer(cardBrowser);
     string template = File.ReadAllText(Path.Combine(repoRoot, SocialCardPage.TemplatePath));
-    // The site's card is the street at night, as the landing opens it; the brand's folder keeps both, to choose
-    // between.
+    // The site's card is the street at night, the dark one; the brand's folder keeps both, to choose between.
     var places = new (string Place, CardLook Look)[]
     {
         ("src/site/LouisAgent.Site/wwwroot/social-card.png", CardLook.Dark),
