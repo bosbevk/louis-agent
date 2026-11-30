@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Reads what the repository says we are busy with and what landed lately, for both sites' /now page. It reads our
+       own TODO and work log, so it stays in src/site beside the hosts that use it, out of the framework's packages. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>LouisAgent.SiteNow</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The report's records the page draws, so the reader fills the very types the host sends. -->
+    <ProjectReference Include="..\..\web\LouisAgent.Web\LouisAgent.Web.csproj" />
+  </ItemGroup>
+
+</Project>
