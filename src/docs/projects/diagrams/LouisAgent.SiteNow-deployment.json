@@ -1,0 +1,30 @@
+{
+  "kind": "flow",
+  "type": "deployment",
+  "title": "LouisAgent.SiteNow: where it runs",
+  "caption": "Each site's host is the only caller of GitHub, each with a cache of its own; the page in the visitor's browser asks its own host. The token, when set, goes only to the REST API.",
+  "flow": {
+    "direction": "down",
+    "nodes": [
+      { "id": "fwpage", "label": "framework.louis-agent.dev\n/now and the Overview's band", "icon": "browser", "tone": "blue", "group": "browser" },
+      { "id": "pubpage", "label": "louis-agent.dev\n/now, What's new", "icon": "browser", "tone": "blue", "group": "browser" },
+      { "id": "fwhost", "label": "LouisAgent.SiteFrameworkApi\n.SiteNow(NowOptions.FromEnvironment())", "icon": "server", "tone": "green", "group": "azure" },
+      { "id": "pubhost", "label": "LouisAgent.SiteApi\n.SiteNow(NowOptions.FromEnvironment())", "icon": "server", "tone": "green", "group": "azure" },
+      { "id": "raw", "label": "raw.githubusercontent.com\nTODO.md, work-log.md, ROADMAP.md", "icon": "folder", "tone": "red", "shape": "data", "group": "github" },
+      { "id": "api", "label": "api.github.com\nthe commits on main, paged", "icon": "cloud", "tone": "red", "group": "github" }
+    ],
+    "edges": [
+      { "from": "fwpage", "to": "fwhost", "word": "GET v1/site/now" },
+      { "from": "pubpage", "to": "pubhost", "word": "GET v1/site/now" },
+      { "from": "fwhost", "to": "raw", "word": "no token" },
+      { "from": "fwhost", "to": "api", "word": "token if set" },
+      { "from": "pubhost", "to": "raw", "word": "no token" },
+      { "from": "pubhost", "to": "api", "word": "token if set" }
+    ],
+    "groups": [
+      { "id": "browser", "label": "The visitor's browser" },
+      { "id": "azure", "label": "Each site's Container App, or the compose file on the PC" },
+      { "id": "github", "label": "GitHub" }
+    ]
+  }
+}

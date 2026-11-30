@@ -12,13 +12,13 @@
 
 | Kind | Done | Open in the TODO |
 |---|---|---|
-| Features (`F`) | 189 | 79 |
+| Features (`F`) | 190 | 78 |
 | Fixes (`FX`) | 295 | 5 |
 | Cleanups (`CL`) | 54 | 28 |
 
 A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per item.
 
-## Open (112 in the TODO)
+## Open (111 in the TODO)
 
 | Id | What | Phase |
 |---|---|---|
@@ -38,7 +38,6 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | F11 | The usage tab and the ledger checked against the bill | Now, with the bill checker (Louis, 2026-11-30) |
 | F157 | The Google integration suite: connect Google per tenant, read a sheet, a booking request, an Integrations section; four children | Now, with the bill checker (Louis, 2026-11-30) |
 | F43 | Accounts, tenants and durable sessions; its first child, durable sessions, after F171.1 and before F157 | Now, F43.1 done; accounts and tenants, not yet planned, come with the bill checker (Louis, 2026-11-30) |
-| F172 | What we are building, and what just landed: a `/now` page on both sites, read live from GitHub's TODO, work log and commit scopes; ten steps | Now |
 | F158 | A chart kind in the docs' diagram tool (Louis, 2026-11-17, of the stream probe's fluency graph, his pick B of three): a line and bar chart drawn from JSON in the pictures' own look, so a measured graph is drawn like every other picture (ADR 0118) | Next |
 | F159 | The stream probe as a tool (Louis, 2026-11-17: "and the probe under tools", "store test results"): `src/tools/LouisAgent.StreamProbe` asks a site's guide with pacing on and off, stores each run's timings and the fluency chart's JSON in the docs, drawn by the tool; after F158 | Next |
 | F151 | Two themes a visitor picks between, glass and flat, each light and dark, remembered by the browser; each theme a package of values a site opts into, worn by every page and component we have, with the agent bar on it (Louis, 2026-11-15: "you will be able to choose your theme, it defaults to glass, light", "2 themes, 2 styles light and dark", "we should just have the user pick"); eight children: the contract, the two packages, the two switches, the framework's components, the libraries and the other sites, louis-agent.dev's pages, the pictures, and the demos recorded again | Now, next |
@@ -135,10 +134,11 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | CL81 | Every hard-coded limit a host should tune made a setting | Now, after F41.2 |
 | CL76 | Split `FrameworkFeatures` by area before 200 lines | Cleanups |
 
-## Features (189 done)
+## Features (190 done)
 
 | Id | When | What |
 |---|---|---|
+| F172 | 2026-11-30 | What we are building, and what just landed: a `/now` page on both sites, what is busy as tiles with their parts, what shipped in the last three weeks by day and where the roadmap goes, read by each host from GitHub's TODO, work log, roadmap and commit scopes and kept 15 minutes behind a cache that serves its last good report; an optional read-only token for the commits; a band on the framework's Overview |
 | F41.2 | 2026-11-30 | Approval per effect, in the chat: the host's policy reads each tool's effect and says run, ask or refuse; an asked call ends the turn unrun and the person answers it once, for this chat or no, bound to that exact call, by the web chat's card, the CLI's question or Rider's permission request; a set settled whole, a visitor approving nothing, a skill the agent makes asked at once; ADR 0138 |
 | F41.1 | 2026-11-30 | Each tool declares its effect: MCP's four hints in a `[ToolEffect]` on every tool's method, 104 tools each classified from its code, read once onto the tool's function, published by the MCP server as its annotations, none declared reading as destructive and open-world, held by a rule for every pack and a test in core |
 | F140 | 2026-11-30 | A host names its parts with one builder, closed: its three children built, every host's program one `AddLouisAgent(agent => …)` call, the web host's parts run in their stages by `UseLouisAgent()`, and an agent one package a host adds with one line |

@@ -38,9 +38,10 @@ own agents.
 | **Evals:** one file of conversations beside the identity it proves, facts in code and criteria a judge marks; a run kept as one file and replayed for free; started, followed and stopped from the admin, where a person flips a mark and compares a run with the one before | More evals: the framework's guide and the triage team |
 | The guide's eval: twelve conversations, a prompt-injection case among them, with a live baseline of 9 of 12 | A host that names its parts with one builder, so a first agent takes a few lines |
 | An admin that is a frame its areas plug into: an overview of the talks and what they cost, the evals, and the packs' pages | The rest of the bill checker, then the Google integration suite |
-| Cost on every answer, from a usage ledger priced by date; every turn and tool call traced with OpenTelemetry | A `/now` page on both sites: what is being built, and what just shipped |
+| Cost on every answer, from a usage ledger priced by date; every turn and tool call traced with OpenTelemetry | |
 | **louis-agent.dev**, on the framework's web: a guide in the corner that knows the page you are on, takes you to a section and draws cards and forms in the chat; a showroom of three made-up businesses whose agents you can try live; every page served as HTML so a search engine can read it | |
-| **framework.louis-agent.dev**, the framework's own seven pages, Overview to Comparison, with its own guide docked beside them | |
+| **framework.louis-agent.dev**, the framework's own ten pages, Overview to Now, with its own guide docked beside them | |
+| **A `/now` page on both sites:** what is being built and what just landed, read live from the project's TODO, work log and roadmap on GitHub and kept for 15 minutes | |
 | **A showroom the agent runs:** the guide sits in an agent bar under the page, lights the part it explains, and opens each made-up business's own website in a window with that business's chat beside it | |
 | Louis's CV as a page on the site (`/cv`), edited in place in the admin and printed to PDF from the same page | |
 | Every diagram in the docs drawn from JSON by our own renderer, from flows and sequences to component and composite structure pictures | |

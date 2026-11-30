@@ -1,0 +1,51 @@
+{
+  "kind": "classes",
+  "title": "LouisAgent.SiteNow: the interface design",
+  "caption": "A host takes the part with one line; the route asks the cache, the cache asks the gateway to GitHub, and the copy it reads is turned into the framework's report by plain readers.",
+  "classes": {
+    "types": [
+      { "id": "part", "name": "NowPart", "kind": "static",
+        "members": [ "SiteNow(this LouisAgentBuilder, NowOptions)" ] },
+      { "id": "options", "name": "NowOptions", "kind": "record",
+        "members": [ "string? GitHubToken", "bool HasGitHubToken", "FromEnvironment(getVariable)" ] },
+      { "id": "handlers", "name": "NowHandlers", "kind": "class",
+        "members": [ "ReportAsync(ct): report or 503" ] },
+      { "id": "cache", "name": "NowCache", "kind": "class",
+        "members": [ "TimeSpan KeptFor = 15 minutes", "Task<NowReport?> ReportAsync(ct)" ] },
+      { "id": "repo", "name": "GitHubRepo", "kind": "class",
+        "members": [ "Task<RepositoryCopy> ReadAsync(RecentDays, ct)" ] },
+      { "id": "limit", "name": "RateLimit", "kind": "record",
+        "members": [ "DateTimeOffset ResetAt", "bool TryRead(response, out limit)" ] },
+      { "id": "copy", "name": "RepositoryCopy", "kind": "record",
+        "members": [ "string Todo, WorkLog, Roadmap", "IReadOnlyList<Commit> Commits", "NowReport ToReport(readAt)" ] },
+      { "id": "busy", "name": "BusyRule", "kind": "static",
+        "members": [ "Find(todo, workLog, commits, today)" ] },
+      { "id": "worklog", "name": "WorkLogReader", "kind": "static",
+        "members": [ "Read(workLog, today)" ] },
+      { "id": "roadmap", "name": "RoadmapReader", "kind": "static",
+        "members": [ "Read(roadmap)" ] },
+      { "id": "headline", "name": "HeadlineReader", "kind": "static",
+        "members": [ "int Limit = 60", "string Read(what)" ] },
+      { "id": "id", "name": "ItemId", "kind": "record",
+        "members": [ "bool IsFix", "bool HasPart(other)", "bool Holds(other)" ] },
+      { "id": "report", "name": "NowReport", "kind": "record, LouisAgent.Web", "tone": "violet",
+        "members": [ "ReadAt, Busy, Shipped, Milestones" ] }
+    ],
+    "relations": [
+      { "from": "part", "to": "options", "kind": "uses" },
+      { "from": "part", "to": "cache", "kind": "creates" },
+      { "from": "handlers", "to": "cache", "kind": "uses" },
+      { "from": "cache", "to": "repo", "kind": "holds" },
+      { "from": "repo", "to": "options", "kind": "holds" },
+      { "from": "repo", "to": "limit", "kind": "uses" },
+      { "from": "repo", "to": "copy", "kind": "creates" },
+      { "from": "copy", "to": "busy", "kind": "uses" },
+      { "from": "copy", "to": "worklog", "kind": "uses" },
+      { "from": "copy", "to": "roadmap", "kind": "uses" },
+      { "from": "worklog", "to": "headline", "kind": "uses" },
+      { "from": "busy", "to": "id", "kind": "uses" },
+      { "from": "copy", "to": "report", "kind": "creates" }
+    ],
+    "direction": "right"
+  }
+}

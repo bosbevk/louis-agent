@@ -2,8 +2,8 @@
 
 > **Kind:** web app (Blazor WebAssembly), and its host `LouisAgent.SiteFrameworkApi` · **Path:** `src/site/` ·
 > **References:** LouisAgent.Web, LouisAgent.Web.Themes, LouisAgent.Web.Framework, LouisAgent.Web.Places; the
-> host also the framework's API, core's web, telemetry and Anthropic, the framework Orbi's identity, and the docs and
-> site packs · **Runs:** framework.louis-agent.dev, the Azure app `louis-agent-framework-app`, and the review copy
+> host also the framework's API, core's web, telemetry and Anthropic, LouisAgent.SiteNow, the framework Orbi's
+> identity, and the docs and site packs · **Runs:** framework.louis-agent.dev, the Azure app `louis-agent-framework-app`, and the review copy
 > on 127.0.0.1:5084
 
 ![The framework's own site: what it is made of, its frame and its host](diagrams/LouisAgent.SiteFramework.svg)
@@ -102,6 +102,7 @@ builder.AddLouisAgent(agent => agent
     .Api().Evals().Budgets()
     .Site<LouisAgent.SiteFramework.App>(FrameworkPageServices.Register,
         home: LouisAgent.SiteFramework.FrameworkAreas.Home)
+    .SiteNow(NowOptions.FromEnvironment())
     .AddPack(new DocsPack(DocsOptions.FromEnvironment()))
     .AddFrameworkOrbi());
 var app = builder.Build();
@@ -125,6 +126,11 @@ once. Nothing else, so a visitor reaches no shell, no file or git tool, and no l
 for visitors without a key, `OPEN_IDENTITIES=louis-agent-framework`, opens to it alone. It lets one address open at
 most `OPEN_SESSIONS_PER_DAY` sessions a day, 20 in the compose file and the run profile, the same cap as
 louis-agent.dev in Azure.
+
+The host also answers the question the Now page and the Overview's band ask: what we are building. One line,
+`SiteNow(...)`, puts `GET /v1/site/now` on the API's group, open to any visitor, and the report behind it is read
+from the repository on GitHub and kept for 15 minutes. louis-agent.dev's host takes the same line, so both sites
+tell the same story. How the report is read and kept is in [LouisAgent.SiteNow](LouisAgent.SiteNow.md).
 
 `MapLouisAgentSite` draws each page as HTML before the app starts in the browser, so a search engine and a reader with
 no script both get the page's words. `FrameworkPageServices` registers what a page drawn there asks for, the site's
@@ -156,7 +162,8 @@ same image, from `src/site/deploy/azure/louis-agent-framework-app.yaml`. Every m
 louis-agent.dev. It reads the vault with louis-agent.dev's identity and keeps its logs and usage ledger in
 `framework/logs/` on louis-agent.dev's file share, so it added nothing to Azure but the app. Its own two keys come
 from `config/.env.secrets.framework`, under the vault suffix `-framework`, and the model's key is the one both sites
-share. Like louis-agent.dev, it sleeps when nobody visits. The how-to is the
+share, as is the GitHub token `/now` may send, `now-github-token`, named in the yaml only once the vault holds it.
+Like louis-agent.dev, it sleeps when nobody visits. The how-to is the
 [deploy guide](../guides/deploy-the-sites.md).
 
 These are the types involved:
@@ -182,7 +189,7 @@ The place to look a file up.
 | `LouisAgent.SiteFrameworkApi/FrameworkPageServices.cs` | What a page the host draws asks for |
 | `docker/Dockerfile.framework`, `docker/docker-compose.yml` | The image, and the `framework` service |
 | `deploy/azure/louis-agent-framework-app.yaml` | The Container App framework.louis-agent.dev runs |
-| `config/.env.secrets.framework.example` | The site's own two keys in Azure, to copy to the git-ignored `.env.secrets.framework` |
+| `config/.env.secrets.framework.example` | The site's own two keys in Azure, and the optional `/now` GitHub token, to copy to the git-ignored `.env.secrets.framework` |
 
 ## Configuration
 
@@ -197,7 +204,9 @@ repo. `SITE_DATA_DIRECTORY` and `REPLAY_DIRECTORY` say where the evals keep thei
 share's `framework/data`; the run profile points both at the same folder on the PC. `SESSION_STORE` and
 `SESSION_STORE_URL` keep Orbi's chats in MongoDB, in the same database as louis-agent.dev's, so a restart doesn't end
 one: the compose file's `sessions-mongo`, and in Azure the free cluster `louis-agent-chats` once the vault holds its
-address. The run profile keeps them in memory. `FRAMEWORK_PORT` picks the review copy's port.
+address. The run profile keeps them in memory. `FRAMEWORK_PORT` picks the review copy's port. `NOW_GITHUB_TOKEN`
+is optional: a read-only GitHub token the host sends only when it lists the commits for `/now`, from `.env.secrets`
+in the compose file and `.env.secrets.framework` in Azure. Without it, `/now` reads GitHub as anyone does.
 
 ## Extending it
 
@@ -222,7 +231,8 @@ Overview has a card where the host looks, with words that are the page's name an
 today, that every picture is 2400 by 1260, as the head says, and under WhatsApp's 600 KB, and that the head names the
 site's own picture. `Pages/PlacesTests` hold a family's address to
 the Overview at its section, and the router to the catch-all. `Pages/SiteMapTests` hold that every project the
-framework ships is named on some page of the site.
+framework ships is named on some page of the site, drawing the pages with a client that has no address, as the host
+does, so the pages that read the now report ask nothing.
 
 ## Limits and plans
 

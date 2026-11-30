@@ -1,0 +1,287 @@
+# LouisAgent.SiteNow — design
+
+> **Kind:** library (`net10.0`) · **Path:** `src/site/LouisAgent.SiteNow/` · **References:** LouisAgent.Web,
+> LouisAgent.Api, and ASP.NET Core as a framework reference · **Used by:** LouisAgent.SiteApi and
+> LouisAgent.SiteFrameworkApi, the hosts of louis-agent.dev and framework.louis-agent.dev
+> **Also shows:** `deployment`
+
+![The /now report, and its parts: the route, the cache, the GitHub round and the readers, with its one setting and its words](diagrams/LouisAgent.SiteNow.svg)
+
+## Purpose
+
+Both sites have a `/now` page. It shows what the project is busy with, what shipped in the last three weeks, and
+where the roadmap is going next. Nobody writes that page. Each site's host reads it live from the repository on
+GitHub, and this library is how it does that.
+
+The repository already says all three things. The TODO lists every open item, the work log gets a dated row each
+time something finishes, and each commit names its item in its scope, as in `feat(f172): …`. The roadmap has a
+table of its milestones and when each is expected. So this library only reads: it fetches those files and the
+recent commits, turns them into one report, and keeps it for fifteen minutes.
+
+The report itself, and the board that draws it, belong to the framework's web, in
+[LouisAgent.Web](LouisAgent.Web.md). This library fills the framework's records from our own records. It reads our
+TODO and our work log, so it stays in `src/site` beside the hosts that use it, out of the framework's packages.
+
+The rest of this doc follows one visit to `/now` from the outside in: how a host takes the library, the route the
+page asks, the cache in front of GitHub, one round of reading GitHub, and the readers that make the report.
+
+## How it works
+
+### 1. A host takes it with one line
+
+Each site's program adds the library on its builder, beside its other parts:
+
+```csharp
+.SiteNow(NowOptions.FromEnvironment())
+```
+
+`SiteNow`, in `Hosting/NowPart`, registers three things through the builder's services. There's one `NowCache` for
+the host's whole life. There's the `GitHubRepo` it reads with, over an `HttpClient` of its own. And there's the
+route, added through the builder's routes door, so it lands on the API's group in the routes stage
+([LouisAgent.Api](LouisAgent.Api.md)). The host's own `TimeProvider` is used when it has one, and the system's
+otherwise, so the cache and the rest of the host read the same time.
+
+The client says who it is. Its `User-Agent` names our product, the repository's address, and that it reads its own
+repository for the `/now` page, the form GitHub asks for, and it never passes for a browser (ADR 0038). The client
+lives as long as the host, so its connections are renewed every fifteen minutes, as Microsoft advises for a
+long-lived client, to follow a change of GitHub's addresses.
+
+The host reads the options once and hands them in, the way it does a pack's. They hold one thing, an optional
+GitHub token, which part 4 explains.
+
+*Decided in:* [ADR 0137](../adr/0137-a-host-composes-through-one-builder.md),
+[ADR 0038](../adr/0038-the-browser-says-what-it-is.md).
+
+### 2. The page asks its own host
+
+The page in the visitor's browser never talks to GitHub. It asks its own host for `GET /v1/site/now`, beside the
+sites' other open routes. The route is marked open, so the key check lets a visitor through, and the API's error
+shape holds for it too.
+
+![Where it runs: each site's host is the only caller of GitHub, and the page asks its own host](diagrams/LouisAgent.SiteNow-deployment.svg)
+
+The handler, `NowHandlers.ReportAsync`, is a named method that returns typed results. It asks the cache for the
+report. With one, it answers 200 with the report, written with the report's own options, `NowJson.Options`, the same
+ones the page reads it with. Those options refuse a field the page doesn't know and a field that's missing, so the
+host and the page can't drift apart without a test seeing it.
+
+With no report, the handler answers 503 in the API's own error shape, with the words "GitHub couldn't be read yet,
+so there is no report of what we're busy with. Try again in a few minutes." A report is never made up. The page then
+says it couldn't reach GitHub and links the records instead
+([LouisAgent.Web](LouisAgent.Web.md) tells the page's side).
+
+![A visitor opens /now: the page asks its host, and the host reads GitHub only when its wait has run out](diagrams/LouisAgent.SiteNow-sequence.svg)
+
+*Decided in:* [ADR 0039](../adr/0039-api-routes-under-v1.md), [ADR 0045](../adr/0045-typed-answers-and-a-shared-contract.md),
+[ADR 0051](../adr/0051-flat-conditionals-and-named-endpoints.md).
+
+### 3. The cache in front of GitHub
+
+GitHub is slow next to memory, and it limits how often an address may call it. So the host keeps the report and
+answers every visitor from memory. Only an ask that comes after the wait has run out reads GitHub. That's the
+Cache-Aside pattern: look in the cache first, and fill it from the source on a miss.
+
+![One ask for the report, step by step: the wait, the round's lock, GitHub, and the 200 or the 503](diagrams/LouisAgent.SiteNow-flow.svg)
+
+The cache holds two entries. The first is the last good report, kept with the moment it was read. It never runs
+out, and it's set never to be pushed out. The second is the wait, which runs out when GitHub may be asked again.
+After a round that's fifteen minutes on, `NowCache.KeptFor`.
+
+A failed round waits too. So when GitHub is down, an outage costs one round in fifteen minutes, not one a visitor.
+The failure is logged at Warning through `ILogger`, with when GitHub will be asked again and the reason, and the
+last good report stays as it was. The cache counts these as GitHub's failures: a refusal or a server error, a
+network that's down, an answer that isn't the JSON it reads, and a call that timed out. A visitor who cancels isn't
+a failure of GitHub's, so that sets no wait, and the next ask tries again.
+
+When GitHub says its rate limit is spent, the wait runs until the limit resets, if that's later than fifteen
+minutes. Part 4 says how that refusal is read. So the cache never asks while a call would only be refused again.
+
+One round runs at a time, behind a lock. Visitors who come together after the wait has run out cost one round, not
+many. Each one checks the wait again once it holds the lock, since another visitor's round may have just read GitHub.
+
+The cache keeps its own memory, a `MemoryCache` of its own rather than the host's shared one. Nothing the host sets
+on its cache, such as a size limit, can then push the report out. That memory runs on the time the cache is given,
+through a small adapter, `CacheClock`, so an entry runs out by the same clock the cache reads, in a host and in a
+test that moves a fake time. The cache owns that memory and its lock, and lets both go when the host disposes it.
+
+When no round has ever read a report, there is none, and the route answers 503, as part 2 says.
+
+*Decided in:* [Microsoft's Cache-Aside pattern](https://learn.microsoft.com/azure/architecture/patterns/cache-aside),
+[ADR 0046](../adr/0046-dates-are-utc.md).
+
+### 4. One round of reading GitHub
+
+`GitHubRepo` is the one class that knows GitHub's addresses and the shape of its answers, so the cache and the
+readers only ever see our own records. It reads the repository `bosbevk/louis-agent` on its branch `main`.
+
+A round reads three files first, one after the other, as `main` holds them: `TODO.md`, `src/docs/work-log.md` and
+`ROADMAP.md`. They come raw from `raw.githubusercontent.com`, as plain text.
+
+Then it lists the commits on `main` through GitHub's REST API, at `api.github.com`. It asks for every commit since
+midnight UTC on the first of the last 21 days, a hundred to a page, newest first. It reads page after page while a
+page comes back full, and stops at the first page with fewer than a hundred. Each call asks for GitHub's own media
+type and the API's version `2022-11-28`. Of each commit it keeps only two things: the first line of its message, its
+subject, and the day it was committed in UTC, which is when it reached `main`.
+
+GitHub allows an address 60 calls an hour without a token, counted per address. Three weeks of commits took about 24
+calls to list when it was measured, so a host can't refresh every fifteen minutes on that alone. That's why the
+host takes an optional read-only token, `NOW_GITHUB_TOKEN`. With it, the calls that list the commits carry the token
+as a bearer token, and they count against the token's own limit, which GitHub sets at 5,000 an hour for a personal
+token. A raw file needs no token, so it never carries one. Unset, GitHub is read as anyone reads it.
+
+The token is guarded. `NowOptions` is a record, and a record prints every property, so it prints only whether a
+token is set, never the token, and it can't reach a log that way. Blank or missing, there's no token, and the value
+read is trimmed of spaces.
+
+GitHub refuses with a 403 or a 429 when the hour's calls are spent, and says so with `x-ratelimit-remaining: 0`. It
+gives the reset in `x-ratelimit-reset`, in seconds since the epoch in UTC, and asks a client not to call again
+before then. `RateLimit.TryRead` reads exactly that: one of those two codes, nothing left, and a reset it can read.
+Such a refusal throws `GitHubLimitedException` with when the limit resets, and the cache waits for it. That
+exception is an `HttpRequestException`, since a refused call is a failed request. A refusal that doesn't say both
+headers isn't a spent limit, and fails like any other answer that isn't a success.
+
+What a round read is one record, `RepositoryCopy`: the three files' text and the commits.
+
+*Decided in:* [ADR 0041](../adr/0041-json-through-records-by-hand-only-for-bytes.md);
+[GitHub's rate limits](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api) and
+[its list of commits](https://docs.github.com/en/rest/commits/commits#list-commits), read 2026-11-30.
+
+### 5. The readers make the report
+
+`RepositoryCopy.ToReport` turns a copy into the framework's `NowReport`, dated the moment it was read. Its three
+weeks end that day in UTC. Every reader is a plain function on text, and today is handed in rather than read from a
+clock. So each is tested on a copy of the real file, with no network and no time that moves.
+
+The three weeks are `RecentDays`: today and the twenty days before it, 21 days in all. What landed in them is shown,
+and an open item worked on in them is busy.
+
+Every reader asks the same small types what it needs. `TableRow` reads one line of a Markdown table as its cells
+between the pipes. A separator, a line outside a table, or a row of another width isn't one. `ItemId` knows what an
+id is: a feature `F169`, its child `F169.4`, a cleanup `CL68` or a fix `FX220`. It knows which ids are an item's own
+parts too, so `F169.7` belongs to `F169`, and `F16` has nothing to do with `F169`. No reader compares the text of two
+ids itself. They're read with plain string methods, not patterns (ADR 0057).
+
+**What shipped lately.** `WorkLogReader` reads every dated row of the work log, a row of three cells whose first is
+an id and whose second a day written `yyyy-MM-dd`. That takes in the features, the fixes and the cleanups alike.
+It keeps the rows of the last 21 days and groups them by day, newest first. A day lists its features and cleanups by
+their headlines, with their ids. Its fixes are only counted, since their rows are whole sentences. A closed parent's
+own row is left out when one of its children landed in the same weeks, since the children's rows already show that
+work.
+
+**A headline.** `HeadlineReader` cuts a row's words down to the few a visitor reads, so a row reads "Flat has no
+depth" and not the whole sentence. It cuts in four steps. First it takes the words before the row's first colon or
+semicolon, or before an aside's opening bracket if that comes sooner. Then it drops the note that follows a comma:
+a clause that says the item is the parent, that it closed, that its children are done, or that names another item.
+A comma that belongs to the headline, as in "The card, the brand and the close", stays. Last, it keeps the headline
+to 60 characters, `HeadlineReader.Limit`, what a tile's title holds. A longer one ends at its last whole clause that
+fits, and only when its first clause alone is too long, at its last whole word. The TODO's rows are cut the same way.
+
+**What's open.** `TodoReader` reads the TODO's open table, the rows under the heading that starts `## Open`, up to
+the next section. Each row has four cells, and becomes an `OpenRow`: its id, its headline, and its parts. The parts
+are the ids its words name that are its own children, so F171's row, which names F171.1 to F171.8, has eight. A row
+that names no child has none, and a mention of another item's child isn't counted.
+
+**What each commit was for.** A commit's scope names its item, as Conventional Commits writes a subject:
+`feat(f169.7): …`. `Commit.Scope` reads the type as the letters before the bracket, the scope between the brackets,
+and a colon after it, with an optional `!` before the colon. It reads the scope upper-cased, as the TODO writes an
+id. A subject with no scope, a merge, or a scope that is no item's id, such as `docs(roadmap)`, names none.
+`CommitScopes` then keeps each named item's latest day, whatever order the commits come in.
+
+**What we're busy with.** `BusyRule` puts those readers together and holds the one rule between them. An open row is
+busy when, in the last three weeks, it or one of its children landed in the work log, or a commit's scope named it
+or one of its children. A commit for `F169.7` counts for `F169` because the id says it's one of F169's parts, never
+because its text starts the same way. Each busy item carries the last day it was worked on, and the newest work comes
+first. Its parts in are its named children that have a row anywhere in the work log, not only in the last three
+weeks, out of the parts it names.
+
+**Where it's going.** `RoadmapReader` reads the roadmap's dates table, the rows under the heading
+`### When, at the pace so far`, up to the next heading. A row has four cells. Its first is the milestone, a number
+and a name either side of the first `. `, as in "1. The engine and the API". Its fourth is when it's expected, kept in
+the roadmap's own words, such as "Around 2026-12-21", since it's an estimate and not a date. A roadmap without that
+table has no milestones, rather than an error.
+
+![The interface design: the part a host takes, the route, the cache, the gateway to GitHub and the readers that make the framework's report](diagrams/LouisAgent.SiteNow-interface.svg)
+
+*Decided in:* [ADR 0057](../adr/0057-regex-is-the-last-option.md), [ADR 0123](../adr/0123-ask-the-type.md),
+[ADR 0040](../adr/0040-records-for-values-classes-for-things.md).
+
+## Structure
+
+The place to look a file up.
+
+| Path | What's in it |
+|---|---|
+| `Hosting/NowPart.cs` | `SiteNow(options)` on the builder: the cache, the reader's client and the route |
+| `Hosting/NowEndpoints.cs`, `NowHandlers.cs` | `MapSiteNow`, `GET /v1/site/now` open to anyone; the handler, the report or a 503 |
+| `NowCache.cs`, `CacheClock.cs` | The cache, kept fifteen minutes, with its own memory on the time it's given |
+| `NowOptions.cs` | The one setting, `NOW_GITHUB_TOKEN`, printed only as whether it's set |
+| `GitHubRepo.cs`, `RepositoryCopy.cs` | One round of reading GitHub, and what it read, which turns itself into the report |
+| `GitHub/` | GitHub's answers as records (`GitHubCommit`, `GitHubCommitDetail`, `GitHubSignature`, read with `GitHubJson`), `RateLimit` and `GitHubLimitedException` |
+| `Reading/` | What every reader shares: `RecentDays`, `TableRow`, `ItemId`, `HeadlineReader` |
+| `Reading/WorkLog/`, `Todo/`, `Commits/`, `Busy/`, `Roadmap/` | A folder a source: `WorkLogReader` and `WorkLogRow`; `TodoReader` and `OpenRow`; `Commit` and `CommitScopes`; `BusyRule`; `RoadmapReader` |
+| `Messages/` | Its words as enum templates (ADR 0009): `NowLogMessage.GitHubUnread` and its holes, `NowErrorMessage.RateLimitSpent`, and `NowUserText.NoReportYet`, the 503's words |
+
+The report's records, `NowReport`, `BusyItem`, `ShippedDay`, `ShippedItem` and `Milestone`, with `NowJson`, are in
+`LouisAgent.Web`'s `Now/` folder.
+
+## Configuration
+
+One setting, optional. `NOW_GITHUB_TOKEN` is a read-only GitHub token, sent only on the calls that list the
+commits. It goes in the site's `config/.env.secrets`, and the framework's site's own `.env.secrets.framework` names
+it too. In the compose file both services read it from `.env.secrets`. In Azure the release script carries it as the
+vault secret `now-github-token`, one both apps share, and an app gets it only when the vault holds it. Unset, `/now`
+still works, reading GitHub as anyone does. [Setup](../SETUP.md) lists it with the other secrets, and the sites'
+[config README](../../site/config/README.md) says where it goes.
+
+## Extending it
+
+The library knows one repository and one branch, as constants in `GitHubRepo`. A new source would be a reader of
+its own under `Reading/`, a plain function on text with a copy of the real file as its test's fixture, and one more
+file read in the round. What the page shows of it is a record in `LouisAgent.Web`'s `Now/`, since the framework owns
+the report and the board.
+
+## Tests
+
+The tests are in `src/tests/site/LouisAgent.SiteNow.Tests`, on NUnit, in folders that mirror the library's.
+
+The readers are tested on copies of the real work log, TODO and roadmap, kept beside their tests in `Fixtures/`, on
+the day the copies were taken. `WorkLogReaderTests` hold a day's items and its fixes counted, a row read as its
+headline, no headline past sixty characters, a parent's own row going when a child is in the window and staying
+without its note when none is, and only the last 21 days read, newest first. `HeadlineReaderTests` hold a long row
+ending at its last whole clause, a long first clause at its last whole word, and a short one staying whole.
+`TodoReaderTests` hold the open table read and nothing else. `CommitScopesTests` hold a scope naming its item, a
+subject with no item naming nothing, and an item keeping its latest day. `BusyRuleTests` hold which open rows are
+busy, a child's commit counting on the dot boundary only, the newest work first, and a row's parts. And
+`RoadmapReaderTests` hold the dates table read and nothing else, the first and last milestones, and no milestones
+without the table.
+
+GitHub is faked by `FakeGitHub`, a handler that serves the real files and pages of commits and records every call.
+`GitHubRepoTests` hold the files read from `main`, the commits paged, a commit as its first line on its day in UTC,
+a spent limit read with its reset, a 403 with calls left as a plain failure, the token on the API's calls only, and
+a failure that never says the token. `NowCacheTests` move a fake time and hold one round in fifteen minutes, the
+report made by the readers, the last good report kept with its time on a server error, no call before the limit's
+reset and one after it, no report when none was ever read, and the memory gone once disposed. `NowOptionsTests` hold
+the token read and trimmed, a blank setting as none, and the token never written out.
+
+`Hosting/NowHandlersTests` hold a 200 with the report in its own JSON, its body as the page reads it, and a 503 in the
+API's error shape. `Hosting/NowPartTests` hold one cache for the host, the route added in the routes stage, and the
+route as `GET /v1/site/now` open to anyone. `Messages/NowMessageHolesTests` hold the log line's holes.
+
+## Limits and plans
+
+Without a token, the commits alone can spend an address's 60 calls an hour in under three refreshes, since three
+weeks of commits took about 24 calls when they were measured. The cache then waits for the reset and shows the last
+good report, so the page stays up but falls behind. The token removes that.
+
+GitHub's page on rate limits doesn't say whether a raw file counts against the REST API's limit, so that isn't known.
+Nor is it known whether the two sites' apps in Azure share one outbound address. Each host keeps a cache of its own,
+so the two sites may show reports read up to fifteen minutes apart.
+
+## Related docs
+
+[LouisAgent.Web](LouisAgent.Web.md) · [LouisAgent.SiteFramework](LouisAgent.SiteFramework.md) ·
+[LouisAgent.Site](LouisAgent.Site.md) · [LouisAgent.Api](LouisAgent.Api.md) ·
+[14 · Reliability](../learning/14-reliability.md)
+
+---
+[Docs index](../README.md) · Related: [Projects](README.md) · [Plans](../plans/README.md)

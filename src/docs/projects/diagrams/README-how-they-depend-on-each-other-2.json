@@ -9,7 +9,13 @@
         "id": "ApiPrograms",
         "icon": "terminal",
         "tone": "blue",
-        "label": "The programs that serve a site\npuls-api, coding-api,\nstarter-api, site-api,\nsite-framework-api"
+        "label": "The programs that serve a site\ncoding-api, starter-api,\nsite-api, site-framework-api"
+      },
+      {
+        "id": "SiteNow",
+        "icon": "clock",
+        "tone": "green",
+        "label": "LouisAgent.SiteNow\nthe /now report, for\nsite-api and site-framework-api"
       },
       {
         "id": "Sites",
@@ -43,6 +49,18 @@
       },
       {
         "from": "ApiPrograms",
+        "to": "Api"
+      },
+      {
+        "from": "ApiPrograms",
+        "to": "SiteNow"
+      },
+      {
+        "from": "SiteNow",
+        "to": "Web"
+      },
+      {
+        "from": "SiteNow",
         "to": "Api"
       },
       {

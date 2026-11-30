@@ -1,0 +1,39 @@
+{
+  "kind": "flow",
+  "type": "activity",
+  "title": "LouisAgent.SiteNow: one ask for the report, step by step",
+  "caption": "GitHub is read only when the wait has run out, by one round at a time. A failed round keeps the last good report and waits too, until the limit resets when GitHub says it is spent. With no report ever read the route answers 503.",
+  "flow": {
+    "direction": "down",
+    "nodes": [
+      { "id": "ask", "label": "GET /v1/site/now\nNowHandlers.ReportAsync", "icon": "browser", "tone": "blue", "shape": "terminal" },
+      { "id": "waiting", "label": "Is the wait\nstill on?", "tone": "green", "shape": "decision" },
+      { "id": "lock", "label": "Take the round's lock\none round at a time", "icon": "shield", "tone": "green" },
+      { "id": "again", "label": "Did another visitor's\nround just read it?", "tone": "green", "shape": "decision" },
+      { "id": "read", "label": "GitHubRepo.ReadAsync\nthree files, then the commits", "icon": "cloud", "tone": "red" },
+      { "id": "ok", "label": "Did GitHub\nanswer?", "tone": "green", "shape": "decision" },
+      { "id": "keep", "label": "Keep the new report\nthe readers' work, with its time", "icon": "stack", "tone": "green" },
+      { "id": "fail", "label": "Log why at Warning\nthe last report left as it was", "icon": "file", "tone": "amber" },
+      { "id": "wait", "label": "Set the wait\n15 minutes, or the limit's reset\nwhen that is later", "icon": "clock", "tone": "green" },
+      { "id": "any", "label": "Was a report\never read?", "tone": "green", "shape": "decision" },
+      { "id": "found", "label": "200 with the report\nin its own JSON", "icon": "checks", "tone": "teal", "shape": "terminal" },
+      { "id": "none", "label": "503 in the API's\nerror shape", "icon": "info", "tone": "teal", "shape": "terminal" }
+    ],
+    "edges": [
+      { "from": "ask", "to": "waiting" },
+      { "from": "waiting", "to": "any", "word": "yes" },
+      { "from": "waiting", "to": "lock", "word": "no" },
+      { "from": "lock", "to": "again" },
+      { "from": "again", "to": "any", "word": "yes" },
+      { "from": "again", "to": "read", "word": "no" },
+      { "from": "read", "to": "ok" },
+      { "from": "ok", "to": "keep", "word": "yes" },
+      { "from": "ok", "to": "fail", "word": "no" },
+      { "from": "keep", "to": "wait" },
+      { "from": "fail", "to": "wait" },
+      { "from": "wait", "to": "any" },
+      { "from": "any", "to": "found", "word": "yes" },
+      { "from": "any", "to": "none", "word": "no" }
+    ]
+  }
+}

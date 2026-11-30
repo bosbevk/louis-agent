@@ -604,7 +604,8 @@ to reach them as buttons and their photo beside it all, above the words on a pho
 paper under both columns. A `FactStrip` holds a few `Fact`s on one of the theme's panes, each a figure big over what
 it counts, four across and two on a phone. A `Timeline` holds `TimelineEntry`s, each its dates in a column of their
 own beside its title, where it was and what a site says of it, with a word such as "current" under the dates while
-it still runs. A ruled one lines its entries, as jobs are, and one of close rows doesn't, as courses are. A `Panel`
+it still runs. An entry's title is optional, and an entry with none draws no heading, as a day of what shipped has
+none. A ruled one lines its entries, as jobs are, and one of close rows doesn't, as courses are. A `Panel`
 is a still pane with small label words over its heading and anything under it, where a `Tile` is a selling card that
 moves and takes only words. A `TagList` is a row of plain `Tag`s. Every slot of these takes a fragment, not a
 string, so a site may fill it with words edited in place, and each control keeps its own layout on paper.
@@ -621,6 +622,62 @@ words for it, such as "In place" or "Not yet", so the framework names nothing. T
 above its title, in the theme's green for done and its amber for open, two names every theme already sets, tinted
 through the glow tool's wash like any painted surface. A tile with no status, or with no words for it, draws no
 badge. A trust page marks every fact this way, so a gap is said plainly beside what is built (F165).
+
+A tile can show how far a piece of work has come, too. Its `Parts` take a `PartsProgress`: how many of the work's
+named parts are in, how many it names, and the words a screen reader says, such as "5 of 8 parts in", which the site
+gives as it gives a status's words. The tile draws a thin bar under its words, 4 pixels high, filled from the left to
+that share in the theme's mid violet, `--web-violet-2`, over a faint track. To a screen reader it's a meter, with its
+least, its most, its value and those words. More parts in than planned fill the bar full, and a piece that names no
+parts draws no bar.
+
+**What we are building, on a board.** Both sites have a `/now` page that shows the work going on behind them, and
+the framework draws it. The report is data in `Now/`. A `NowReport` holds the moment it was read, the busy work as
+`BusyItem`s, what shipped day by day as `ShippedDay`s with their `ShippedItem`s, and the roadmap's milestones as
+`Milestone`s. A milestone's expected time stays in the roadmap's own words, since it's an estimate and not a date.
+The report has one wire, `NowJson.Options`: names in camelCase, and a field the page doesn't know, or one that's
+missing, is an error, so the host and the page can't drift apart without a test seeing it. Our own library,
+[LouisAgent.SiteNow](LouisAgent.SiteNow.md), fills these records from the repository on GitHub.
+
+`NowBoard` draws a report. It's a Composite of the framework's own parts, so its look is theirs, and a theme reaches
+it without the board naming one. The busy work stands in one column of `Tile`s. Each has an open status whose badge
+says "5 of 8 parts in", or "Planned this week" when the work names no parts. Its headline is its title, and under it
+stand its id, small and quiet in the code face, and the day it was last worked on, then the parts bar. Beside that
+column, under "Shipped lately", the days stand on a `Timeline`, newest first. Each day is a list of its headlines
+with their ids, and a `TagList` of chips such as "6 shipped" and "5 fixes"; one fix says "1 fix", and a count of none
+has no chip. The two columns are Bootstrap's grid, side by side on a large screen and one under the other below it,
+busy first. Under both, across the whole width, "Where it's going" draws the milestones as numbered `Steps` in the
+roadmap's order, each its name and when it's expected. It shows only when the roadmap has a milestone.
+
+What shipped stands in a tray, a surface the themes set (part 7). Glass draws it as a card's glass, and every other
+theme draws nothing, so the days sit on the page in line with the busy column.
+
+In a band, such as the framework's Overview, the board draws only the first three busy tiles, in a row of three,
+with no headings, no days and no milestones. On a page that asks for it, with `PartsHaveAddresses`, each of the
+board's three parts is a place with its own address, `busy`, `shipped` and `ahead`, as in `/now/shipped`. A band's
+parts claim none, since the band's own section is the place.
+
+The board's words are a dictionary keyed by its parts, `NowPart`, with the framework's own in `NowWords.Words`. A site
+may hand the board its own dictionary of the same parts, and then every phrase the board fills in, a badge, a chip or
+a heading, is said in the site's words. Dates read the same in every culture: a shipped day as "22 Nov 2026", and a
+day last worked on as "22 Nov".
+
+`LiveNowBoard` is the body of a `/now` page. It asks the site's own host for the report once, as it opens, through
+`NowApi` in `Now/Reading/`. That's a Gateway over the one route, `v1/site/now`, read with the wire's own options, so
+every page that shows the report asks the same way. With a report, the live board draws a line that says when it was
+read, its day and its time on the 24-hour clock in the visitor's own zone, then the board, each part at its own
+address. While it waits, it says so. When the host has no report, because it refused, is down or sent something that
+isn't a report, the live board says so in the page's words and shows the page's own links to the records, a slot the
+page fills. So a report is never made up. Drawn on the server, where the client has no address to ask, it asks
+nothing and says it is reading, and the browser's app fills it in. The page gives it the words it says around the
+board, keyed by `LiveNowPart`, and may give the board's words too. It keeps no copy of its own: the host keeps the
+report fresh.
+
+![The live board holds the report its host gave. It hands it down to the board, which draws the busy tiles, the shipped days in their tray and the milestones; the page gives its words and its links, and NowApi asks the host](diagrams/LouisAgent.Web-components-live-now-board.svg)
+
+*Decided in:* F172, [ADR 0042](../adr/0042-the-web-shows-the-live-results.md),
+[ADR 0107](../adr/0107-every-section-has-an-address.md),
+[ADR 0125](../adr/0125-a-site-is-configured-framework-components.md),
+[ADR 0132](../adr/0132-words-come-from-a-dictionary-factory.md).
 
 A `SiteHero` is the first thing on a landing: a topic, the headline, a summary, a quiet note and the actions, each a
 slot the site fills, with something alive beside the words when the site has it. A site may also open the words with
@@ -1106,7 +1163,10 @@ its corners, a shadow, a blur and a corner. A pane that answers the pointer, suc
 pick, has a hover of its own: how far it lifts, an edge and a shadow, the last two written as shadows. A pane that
 floats over the page, such as a menu's list or the way back up, has the shadow it throws. A veil, a thin sheet
 laid over what is behind it such as the showroom's rail and its dock, has a fill, an edge and a blur. An inset, a piece set into the page such as the chat's card or a field,
-has a fill and an edge, the page's colour and the hairline. A bar, which is the header or the footer, has a fill, an
+has a fill and an edge, the page's colour and the hairline. A tray, what holds a group of things together such as
+the days of what shipped on the now board, has a fill, an edge, a shadow, a blur and the room inside it. The
+framework sets none of them, so such a group sits on the page, and a theme with depth may draw a card there; the
+surface tool's `tray` draws it from those five names. A bar, which is the header or the footer, has a fill, an
 edge and a blur. A dock, which is the agent's bar at the page's foot, has a fill, an edge and a blur of its own, a
 bar's until a theme says otherwise; where the words go in it is sunk, with a fill, the shadow that sinks it and
 the shadow it has while it is typed in; and a chip that floats over the page has a fill, an edge and a blur, a
@@ -1423,7 +1483,9 @@ This section is for looking a file up, not for reading through. Each row is a fo
 | `Components/Areas/` | `SiteAreasServices` (`AddSiteAreas`), `SiteAreasBuilder`, `SiteArea` and `SiteAreas`: how a site names its areas (F127.6) |
 | `Components/Areas/Themes/` | `SiteTheme`, a theme's id and name; `SiteStyle`, light or dark; `SiteLook`, the attributes, the remembered keys, the default style and the clock's attribute and hours both sides share; `StyleByClock`, what a site registers when its style follows the visitor's clock |
 | `Controls/Site/Looks/` | `LookSwitch`, the switch a visitor picks the look with, and its module `LookSwitch.razor.js`; `PageLook`, the look the module reads off the page (F151.3) |
-| `Controls/History/` | `Timeline` and `TimelineEntry`, entries newest first with their dates in a column of their own, ruled or close rows (FX191) |
+| `Controls/History/` | `Timeline` and `TimelineEntry`, entries newest first with their dates in a column of their own, ruled or close rows, an entry's title optional (FX191) |
+| `Now/`, `Now/Reading/` | The now report's records, `NowReport`, `BusyItem`, `ShippedDay`, `ShippedItem` and `Milestone`, with `NowJson`, their wire's one options object; `NowApi`, how a page asks its host for the report (F172) |
+| `Controls/Now/`, `Controls/Tiles/PartsProgress.cs` | `NowBoard`, a report drawn as busy tiles, shipped days in a tray and the milestones; `LiveNowBoard`, a `/now` page's body that asks the host and draws it; `NowWords` and `LiveNowWords`, their words and sayings, keyed by `NowPart` and `LiveNowPart` in `Parts/`; `PartsProgress`, a tile's parts bar (F172) |
 | `Controls/Facts/` | `FactStrip` and `Fact`, a few figures over what they count on one of the theme's panes (FX191) |
 | `Controls/Hero/`, `Controls/Cards/`, `Controls/Labels/` | Beside `SiteHero`, `CardDeck` and `Tag`: `ProfileHero`, a person's hero beside their photo; `ShopWindow`, a shop's lit window with its sign over it and a slot inside; `Panel`, a still pane with label words and a heading, the one panel every page uses; `TagList`, a row of plain tags (FX191) |
 | `Controls/Code/`, `Controls/Tables/`, `Controls/Site/Docs/` | `CodeListing`, code shown as text with a button that asks the site's agent about it and one that copies it, and its module; `ComparisonTable` and `ComparisonRow`, topics against columns; `DocsColumns`, the docs layout's three columns, and `PageAsk`, what a page offers to ask about itself |
@@ -1444,7 +1506,7 @@ This section is for looking a file up, not for reading through. Each row is a fo
 | `Shell/` | The frame's state as plain classes: `ChatRenaming`, `ChatPreferences` (with `Location/`: `LocatedPlace`, `LocationProblem`), `ChatLanguages`, `ChatCosts`, `ModelNames` |
 | `Search/`, `Content/` | `ChatFinder`, which matches the search; `Source` and `Sources`, a turn's sources |
 | `Styles/web/` | The globals: `settings/_colours.scss` and `settings/_surfaces.scss` (the names a theme sets, F151.1), `tools/` (`_colours.scss`, both forms of a colour from one value; `_mock.scss`, how a mocked business's website is drawn in the business's own colours; `_surface.scss`, which hands on the files of `tools/surface/` under one name (the panes, the presses, the marks, the lines and washes, and what only a conversation draws, such as what you said and the line that says the agent is working), a mixin for each kind of surface, a pane, an inset set into the page, a field, a bar, a press, a quiet press, a chip, a tag, a well and a switch's group, a pane that lifts, is open or floats, a slab, a tint, an accent line, a marker and a progress line, the agent's mark with its rings, a bar that floats, a field lit from outside, a wash of a piece's own ink, a visitor's tag, a press that must be seen and the light that crosses it, a piece's own line and its colour under the pointer, a ring, a badge, a line in the brand's two colours, a pane lit while it is typed in, a veil, a panel, a chat bubble, a rule along one side, a hairline, an outline and a track, a word of code in running words, and the picked and showing drawings laid on a piece, each drawing its piece from the names a theme sets, its drawing over its fill, F151.4; `_window.scss`, `_chat-card.scss`, `_field.scss` and `_pressed.scss` draw through it; `_glow.scss`, the showroom's light in the one colour a demo has, with a mark for each piece it lights, which reads no theme's name; `_screen-answer.scss`, a mixin two screen components include), and the shared rules by concern in `base/`, `layout/`, `chat/` and `paper/` (the printed sheet, FX191); a component's own rules sit beside it (`Controls/Frames/AdminShell.razor.scss`, `Controls/Sidebars/Sidebar.razor.scss`, CL58) |
-| `Controls/` | The one place a raw element stands (ADR 0125), a folder per shape: `Fields/` (`TextField` and its `TextKind`, `NumberField`, `ChoiceField`, `CheckField`, `PasswordField`), `Forms/`, `Tables/`, `Figures/`, `Text/`, `Prose/` (`Sentence`, `ItemList`, `ListItem`, `Quote`, `TextPiece`, `PartGroup`), `Lists/`, `Layout/` (`PageTop`, `Grid`), `Actions/` (`ActionButton`, `ActionLink`, `LinkButton`, `ButtonKind`, `ButtonRow`; `Buttons/`: `PressButton`, `ButtonKinds`), `Links/`, `Rows/`, `Checks/`, `Switches/`, `Charts/` (`TrendBars`, `UseMeter`), `Inputs/`, `Labels/`, `Questions/`, `Turns/`, `Recorded/`, `Workspace/`, `Explorer/`, `Frames/`, `Shells/`, `Sidebars/`, `Search/`, `Editing/`, `Widget/` (with `Bar/Talk/`: `AgentTalk`, `TalkDay`), and the site's shapes: `Bands/`, `Brand/` (`BrandBar`), `Cards/` (`PhotoCard`), `Sections/` (`PhotoSection`, `PageView`), `Hero/` (`PhotoHero`), `Menu/` (`MenuButtons`), `Facts/` (`FactList`), `Prices/`, `Compose/` (`ChatColumn`, `PromptButton`), `Icons/`, `Staging/`, `Paper/`, `Code/`, `History/`, `Marks/`, `Showcase/`, `Strip/`, `Ticker/`, `Tiles/`, `Trails/`, `Graphs/`, `Site/`; the fields' look is the global `web/base/fields`. What stays in `Components/Site/` is built for one feature: the showroom and its mock kit, which draws with these controls |
+| `Controls/` | The one place a raw element stands (ADR 0125), a folder per shape: `Fields/` (`TextField` and its `TextKind`, `NumberField`, `ChoiceField`, `CheckField`, `PasswordField`), `Forms/`, `Tables/`, `Figures/`, `Text/`, `Prose/` (`Sentence`, `ItemList`, `ListItem`, `Quote`, `TextPiece`, `PartGroup`), `Lists/`, `Layout/` (`PageTop`, `Grid`), `Actions/` (`ActionButton`, `ActionLink`, `LinkButton`, `ButtonKind`, `ButtonRow`; `Buttons/`: `PressButton`, `ButtonKinds`), `Links/`, `Rows/`, `Checks/`, `Switches/`, `Charts/` (`TrendBars`, `UseMeter`), `Inputs/`, `Labels/`, `Questions/`, `Turns/`, `Recorded/`, `Workspace/`, `Explorer/`, `Frames/`, `Shells/`, `Sidebars/`, `Search/`, `Editing/`, `Widget/` (with `Bar/Talk/`: `AgentTalk`, `TalkDay`), and the site's shapes: `Bands/`, `Brand/` (`BrandBar`), `Cards/` (`PhotoCard`), `Sections/` (`PhotoSection`, `PageView`), `Hero/` (`PhotoHero`), `Menu/` (`MenuButtons`), `Facts/` (`FactList`), `Prices/`, `Compose/` (`ChatColumn`, `PromptButton`), `Icons/`, `Staging/`, `Paper/`, `Code/`, `History/`, `Marks/`, `Now/`, `Showcase/`, `Strip/`, `Ticker/`, `Tiles/`, `Trails/`, `Graphs/`, `Site/`; the fields' look is the global `web/base/fields`. What stays in `Components/Site/` is built for one feature: the showroom and its mock kit, which draws with these controls |
 | `Components/Editing/`, `Controls/Editing/` | Pieces for a page a person edits (F142). The framework decides nothing about how a site edits its pages. louis-agent.dev builds its CV's editor from them ([ADR 0122](../adr/0122-the-sites-cv-is-edited-on-its-own-page.md), the site's own). The controls in `Controls/Editing/` are `FieldGroup` (a few fields under a heading; the fields themselves are the controls'), `TagInput` (words as chips), and for a page edited where it stands `InlineEdit` (click the words, a box with a tick and a cross, Enter keeps, Escape drops, and plain words when nobody listens), `InlineForm` (the same for an item of several fields), `ItemTools` and `ItemAdd` (move, remove, open and add for a list on the page). The plain classes stay in `Components/Editing/`: `ListEdits` (add, take out, replace, move, each a new list), `EditedItem` (an item with the way to hand back a changed copy), and in `Inline/`, `PartChanges`, which gives a part a listener exactly when the whole has one |
 | `Controls/Icons/` | `LineIconView`, a line icon from the framework's one set; `MarkImage`, a site's own drawing from its file (part 8) |
 | `Styles/web/showroom/` | The mocked websites' look on the controls, one partial per part (`window`, `head`, `hero`, `places`, `pages`, `menu`, `foot`, `widget`, `live`), each led by the mock's own class |
@@ -1494,8 +1556,18 @@ replacing, and the module's watch read from its script. `AnswererTests` hold the
 header button has `OpenAgentButtonTests`, and the site's search `SiteSearchTests`, which draw the places found, open
 one, and ask the agent from the last row.
 
+The now board has its own. `NowReportTests`, in `Now/`, hold a report going to JSON and back unchanged, its days as
+ISO days and its read time in UTC, and an unknown field refused. In `Controls/Now/`, `NowBoardTests` hold a tile for
+each busy piece, the shipped days newest first in one tray under their title with their chips, the milestones in
+order, only the first three tiles in a band, each part's address only when the page asks and never in a band, the
+framework's words or a site's, and the board against its golden, `NowBoard.html`. `LiveNowBoardTests` hold the report
+its host serves drawn, a page's board words reaching the board, no report said so with the records shown, nothing
+asked on the server, and the read line in the visitor's zone. `NowWordsTests` hold every part's words and a day's
+chips. `TilePartsProgressTests`, in `Controls/Tiles/`, hold the bar filled to its share, none without parts, and full
+past the plan, and `TimelineTests` an entry with no title drawing no heading.
+
 A look's contract has `SiteThemeTests` and `SiteStyleTests` in `Components/Areas/Themes/`, `ThemeSheetTests`,
-`SurfaceNamesTests` and `ThePagesGroundTests` (nothing laid over a page) in `Rules/Styles/Themes/`,
+`SurfaceNamesTests` (the tray's five names among them) and `ThePagesGroundTests` (nothing laid over a page) in `Rules/Styles/Themes/`,
 `DepthIsTheThemesTests` in `Rules/Styles/Surfaces/Depth/` (every shadow and blur of the windows and a talk read from
 a theme's name, and the working line's light), `APressesCornerIsTheThemesTests` and `APressHangsFromTheThemeTests` in `Rules/Styles/Surfaces/Presses/` (a button reads the theme's corner and its hang, and each theme sets both), `ACardSetsItsOwnTextTests`, `ACardSetsItsOwnGroundsTests` and `APieceOnItsOwnGroundHasWordsTests` in `Rules/Styles/Surfaces/Panes/` (a card sets its words and grounds again from the theme's names, and a piece that draws a ground of its own writes in the body's words), and `SitesSayTheirLookTests` in
 `Rules/Sites/`. The first paint's tests are in `Rules/Sites/FirstPaint/`. `FirstPaintLookTests` reads the script,

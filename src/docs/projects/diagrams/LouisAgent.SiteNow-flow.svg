@@ -1,0 +1,330 @@
+<svg viewBox="-24 -24 968 1538" width="968" height="1538" role="img" aria-label="LouisAgent.SiteNow: one ask for the report, step by step" xmlns="http://www.w3.org/2000/svg">
+  <title>LouisAgent.SiteNow: one ask for the report, step by step</title>
+  <style>svg {
+  --ground: #ffffff; --line: #d9dce0; --text: #15171a; --quiet: #5f656d; --chip: #eceef1; --accent: #3b6fc4; --blue-fill: #e3ecfa; --blue-line: #3b78e7; --blue-ink: #1d4ea6; --green-fill: #e2f3e7; --green-line: #2fa354; --green-ink: #17703a; --violet-fill: #e2dfff; --violet-line: #6b4dff; --violet-ink: #3a22c4; --teal-fill: #def2ef; --teal-line: #22a596; --teal-ink: #116f64; --red-fill: #f9e1e6; --red-line: #e2456c; --red-ink: #a51d42; --amber-fill: #fbeedd; --amber-line: #ef9a2d; --amber-ink: #a35d0c;
+  --mono: var(--bs-font-monospace, "Geist Mono", ui-monospace, Menlo, Consolas, monospace);
+}
+@media (prefers-color-scheme: dark) {
+  svg { --ground: #070708; --line: #2c2f35; --text: #e6e8eb; --quiet: #9aa0a8; --chip: #15171a; --accent: #7fa8e8; --blue-fill: #15213a; --blue-line: #6b9cf0; --blue-ink: #b9d0fa; --green-fill: #13281b; --green-line: #4cc173; --green-ink: #b6ebc6; --violet-fill: #110a40; --violet-line: #9282ff; --violet-ink: #e2dfff; --teal-fill: #0f2a27; --teal-line: #3cc4b3; --teal-ink: #b3ece4; --red-fill: #2e141c; --red-line: #ef6f8f; --red-ink: #f8c2d0; --amber-fill: #2c2010; --amber-line: #f2ad52; --amber-ink: #f8dcb4; }
+}
+[data-style="dark"] svg { --ground: #070708; --line: #2c2f35; --text: #e6e8eb; --quiet: #9aa0a8; --chip: #15171a; --accent: #7fa8e8; --blue-fill: #15213a; --blue-line: #6b9cf0; --blue-ink: #b9d0fa; --green-fill: #13281b; --green-line: #4cc173; --green-ink: #b6ebc6; --violet-fill: #110a40; --violet-line: #9282ff; --violet-ink: #e2dfff; --teal-fill: #0f2a27; --teal-line: #3cc4b3; --teal-ink: #b3ece4; --red-fill: #2e141c; --red-line: #ef6f8f; --red-ink: #f8c2d0; --amber-fill: #2c2010; --amber-line: #f2ad52; --amber-ink: #f8dcb4; }
+[data-style="light"] svg { --ground: #ffffff; --line: #d9dce0; --text: #15171a; --quiet: #5f656d; --chip: #eceef1; --accent: #3b6fc4; --blue-fill: #e3ecfa; --blue-line: #3b78e7; --blue-ink: #1d4ea6; --green-fill: #e2f3e7; --green-line: #2fa354; --green-ink: #17703a; --violet-fill: #e2dfff; --violet-line: #6b4dff; --violet-ink: #3a22c4; --teal-fill: #def2ef; --teal-line: #22a596; --teal-ink: #116f64; --red-fill: #f9e1e6; --red-line: #e2456c; --red-ink: #a51d42; --amber-fill: #fbeedd; --amber-line: #ef9a2d; --amber-ink: #a35d0c; }
+.ground { fill: var(--ground); }
+.arrow { fill: var(--quiet); }
+.caption {
+  fill: var(--quiet); font: 600 10.5px var(--mono); letter-spacing: 1.4px; text-transform: uppercase;
+}
+.arrow.tone-blue { fill: var(--blue-line); }
+.arrow.tone-green { fill: var(--green-line); }
+.arrow.tone-violet { fill: var(--violet-line); }
+.arrow.tone-teal { fill: var(--teal-line); }
+.arrow.tone-red { fill: var(--red-line); }
+.arrow.tone-amber { fill: var(--amber-line); }
+svg {
+  --sans: var(--bs-font-sans-serif, "Geist", system-ui, -apple-system, "Segoe UI", sans-serif);
+}
+.notebar { fill: var(--chip); stroke: var(--line); stroke-width: 1; }
+.note-icon {
+  fill: none; stroke: var(--accent); stroke-width: 2;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.notes { fill: var(--quiet); font: 400 12px var(--sans); }
+.note-head { fill: var(--text); font-weight: 700; }
+</style>
+  <style>
+svg {
+  --pic-body: rgba(27, 42, 74, .065); --pic-hair: rgba(27, 42, 74, .2); --pic-march: rgba(255, 255, 255, .95);
+  --pic-sans: var(--bs-font-sans-serif, "Geist", system-ui, -apple-system, "Segoe UI", sans-serif);
+}
+@media (prefers-color-scheme: dark) {
+  svg { --pic-body: rgba(255, 255, 255, .045); --pic-hair: rgba(255, 255, 255, .1); --pic-march: rgba(255, 255, 255, .75); }
+}
+[data-style="dark"] svg { --pic-body: rgba(255, 255, 255, .045); --pic-hair: rgba(255, 255, 255, .1); --pic-march: rgba(255, 255, 255, .75); }
+[data-style="light"] svg { --pic-body: rgba(27, 42, 74, .065); --pic-hair: rgba(27, 42, 74, .2); --pic-march: rgba(255, 255, 255, .95); }
+.pic-edge { stroke: var(--quiet); }
+.pic-tint { fill: var(--chip); }
+.pic-fill { fill: var(--quiet); }
+.pic-ink { fill: var(--text); }
+.pic-edge.tone-blue { stroke: var(--blue-line); }
+.pic-tint.tone-blue { fill: var(--blue-fill); }
+.pic-fill.tone-blue { fill: var(--blue-line); }
+.pic-ink.tone-blue { fill: var(--blue-ink); }
+.pic-edge.tone-green { stroke: var(--green-line); }
+.pic-tint.tone-green { fill: var(--green-fill); }
+.pic-fill.tone-green { fill: var(--green-line); }
+.pic-ink.tone-green { fill: var(--green-ink); }
+.pic-edge.tone-violet { stroke: var(--violet-line); }
+.pic-tint.tone-violet { fill: var(--violet-fill); }
+.pic-fill.tone-violet { fill: var(--violet-line); }
+.pic-ink.tone-violet { fill: var(--violet-ink); }
+.pic-edge.tone-teal { stroke: var(--teal-line); }
+.pic-tint.tone-teal { fill: var(--teal-fill); }
+.pic-fill.tone-teal { fill: var(--teal-line); }
+.pic-ink.tone-teal { fill: var(--teal-ink); }
+.pic-edge.tone-red { stroke: var(--red-line); }
+.pic-tint.tone-red { fill: var(--red-fill); }
+.pic-fill.tone-red { fill: var(--red-line); }
+.pic-ink.tone-red { fill: var(--red-ink); }
+.pic-edge.tone-amber { stroke: var(--amber-line); }
+.pic-tint.tone-amber { fill: var(--amber-fill); }
+.pic-fill.tone-amber { fill: var(--amber-line); }
+.pic-ink.tone-amber { fill: var(--amber-ink); }
+.pic-panel { fill: var(--pic-body); stroke: var(--pic-hair); stroke-width: 1; }
+.pic-group {
+  fill: var(--quiet); font: 600 10px var(--mono); letter-spacing: 1.4px; text-transform: uppercase;
+}
+.pic-name { fill: var(--text); font: 700 14px var(--pic-sans); letter-spacing: -.1px; }
+.pic-note { fill: var(--quiet); font: 11.5px var(--pic-sans); }
+.pic-means { fill: var(--text); font: 12px var(--pic-sans); }
+.pic-text { fill: var(--quiet); font: 12px var(--pic-sans); }
+.pic-word { fill: var(--quiet); font: 500 10px var(--mono); }
+.pic-pill { fill: var(--ground); stroke-width: 1; stroke-opacity: .6; }
+.pic-pill-word { font: 500 10px var(--mono); }
+.pic-badge-icon {
+  fill: none; stroke: var(--ground); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
+.pic-port { fill: var(--ground); stroke-width: 1.25; }
+.pic-line { fill: none; stroke-width: 2; stroke-linecap: round; }
+.pic-line.reads { stroke-dasharray: 3 5; }
+.pic-march {
+  fill: none; stroke: var(--pic-march); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1 13;
+  animation: pic-march 1.1s linear infinite;
+}
+@keyframes pic-march { to { stroke-dashoffset: -14; } }
+@media (prefers-reduced-motion: reduce) {
+  .pic-march { display: none; }
+}
+svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top: .06; --mrq-sheet-end: .035; --mrq-hair: rgba(27, 42, 74, .18); }
+@media (prefers-color-scheme: dark) {
+  svg { --mrq-glow: .34; --mrq-glow-far: .1; --mrq-sheet: #ffffff; --mrq-sheet-top: .07; --mrq-sheet-end: .02; --mrq-hair: rgba(255, 255, 255, .1); }
+}
+[data-style="dark"] svg { --mrq-glow: .34; --mrq-glow-far: .1; --mrq-sheet: #ffffff; --mrq-sheet-top: .07; --mrq-sheet-end: .02; --mrq-hair: rgba(255, 255, 255, .1); }
+[data-style="light"] svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top: .06; --mrq-sheet-end: .035; --mrq-hair: rgba(27, 42, 74, .18); }
+.mrq-title { fill: var(--text); font: 600 13px var(--pic-sans); }
+.mrq-light { fill: url(#mrq-light); }
+.mrq-light-0 { stop-color: var(--violet-line); stop-opacity: var(--mrq-glow); }
+.mrq-light-1 { stop-color: var(--blue-line); stop-opacity: var(--mrq-glow-far); }
+.mrq-light-2 { stop-color: var(--blue-line); stop-opacity: 0; }
+.mrq-glass { fill: url(#mrq-glass); stroke: var(--mrq-hair); stroke-width: 1; }
+.mrq-glass-0 { stop-color: var(--mrq-sheet); stop-opacity: var(--mrq-sheet-top); }
+.mrq-glass-1 { stop-color: var(--mrq-sheet); stop-opacity: var(--mrq-sheet-end); }
+.mrq-edge { fill: url(#mrq-edge); }
+.mrq-edge-0 { stop-color: var(--violet-line); stop-opacity: 0; }
+.mrq-edge-1 { stop-color: var(--violet-line); }
+.mrq-edge-2 { stop-color: var(--violet-line); stop-opacity: 0; }
+.mrq-rule { fill: url(#mrq-edge); opacity: .7; }
+.mrq-pill { fill: none; stroke: var(--violet-line); stroke-width: 1; stroke-opacity: .6; }
+.mrq-code { fill: var(--violet-ink); font: 11px var(--mono); }
+.mrq-node { fill: var(--ground); stroke: var(--violet-line); stroke-width: 1.5; }
+.flow-shape { stroke: var(--quiet); stroke-width: 1.25; stroke-opacity: .8; stroke-linejoin: round; }.pic-name { fill: var(--text); font: 650 15px var(--pic-sans); letter-spacing: -.035em; }
+.pic-mark { fill: #6b4dff; font-size: 1.41em; }
+</style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path class="arrow" d="M 0 0 L 10 5 L 0 10 z" />
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path class="arrow tone-blue" d="M 0 0 L 10 5 L 0 10 z" />
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path class="arrow tone-green" d="M 0 0 L 10 5 L 0 10 z" />
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path class="arrow tone-red" d="M 0 0 L 10 5 L 0 10 z" />
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path class="arrow tone-amber" d="M 0 0 L 10 5 L 0 10 z" />
+    </marker>
+    <radialGradient id="mrq-light">
+      <stop class="mrq-light-0" offset="0" />
+      <stop class="mrq-light-1" offset="0.5" />
+      <stop class="mrq-light-2" offset="1" />
+    </radialGradient>
+    <linearGradient id="mrq-edge" x1="0" y1="0" x2="1" y2="0">
+      <stop class="mrq-edge-0" offset="0" />
+      <stop class="mrq-edge-1" offset="0.5" />
+      <stop class="mrq-edge-2" offset="1" />
+    </linearGradient>
+  </defs>
+  <rect class="ground" x="-24" y="-24" width="968" height="1538" rx="14" />
+  <g class="drawing" transform="translate(0 0)">
+    <path class="mrq-light" d="M-24 74a484 190 0 1 0 968 0a484 190 0 1 0 -968 0Z" />
+    <text class="mrq-title" x="16" y="14" text-anchor="start">LouisAgent.SiteNow: one ask for the report, step by step</text>
+    <text class="pic-group" x="904" y="14" text-anchor="end">Activity diagram</text>
+    <rect class="mrq-rule" x="0" y="26" width="920" height="1" rx="0" />
+    <g class="flow" transform="translate(0 44)">
+      <path class="pic-line pic-edge tone-blue" d="M481.8 68L481.8 128" marker-end="url(#arrow-blue)" />
+      <path class="pic-march" d="M481.8 68L481.8 128" />
+      <path class="pic-line pic-edge tone-green" d="M481.8 196L481.8 208Q481.8 220 493.8 220L788 220Q809 220 809 241L809 262L809 330L809 390L809 458L809 524L809 592L809 652L809 720L809 786L809 854L809 914L809 998L809 1058" marker-end="url(#arrow-green)" />
+      <path class="pic-march" d="M481.8 196L481.8 208Q481.8 220 493.8 220L788 220Q809 220 809 241L809 262L809 330L809 390L809 458L809 524L809 592L809 652L809 720L809 786L809 854L809 914L809 998L809 1058" />
+      <path class="pic-line pic-edge tone-green" d="M481.8 196L481.8 262" marker-end="url(#arrow-green)" />
+      <path class="pic-march" d="M481.8 196L481.8 262" />
+      <path class="pic-line pic-edge tone-green" d="M481.8 330L481.8 390" marker-end="url(#arrow-green)" />
+      <path class="pic-march" d="M481.8 330L481.8 390" />
+      <path class="pic-line pic-edge tone-green" d="M481.8 458L481.8 470Q481.8 482 493.8 482L806 482Q827 482 827 503L827 524L827 592L827 652L827 720L827 786L827 854L827 914L827 998L827 1058" marker-end="url(#arrow-green)" />
+      <path class="pic-march" d="M481.8 458L481.8 470Q481.8 482 493.8 482L806 482Q827 482 827 503L827 524L827 592L827 652L827 720L827 786L827 854L827 914L827 998L827 1058" />
+      <path class="pic-line pic-edge tone-green" d="M481.8 458L481.8 470Q481.8 482 469.8 482L175.6 482Q154.6 482 154.6 503L154.6 524" marker-end="url(#arrow-green)" />
+      <path class="pic-march" d="M481.8 458L481.8 470Q481.8 482 469.8 482L175.6 482Q154.6 482 154.6 503L154.6 524" />
+      <path class="pic-line pic-edge tone-red" d="M154.6 592L154.6 652" marker-end="url(#arrow-red)" />
+      <path class="pic-march" d="M154.6 592L154.6 652" />
+      <path class="pic-line pic-edge tone-green" d="M154.6 720L154.6 786" marker-end="url(#arrow-green)" />
+      <path class="pic-march" d="M154.6 720L154.6 786" />
+      <path class="pic-line pic-edge tone-green" d="M154.6 720L154.6 732Q154.6 744 166.6 744L460.8 744Q481.8 744 481.8 765L481.8 786" marker-end="url(#arrow-green)" />
+      <path class="pic-march" d="M154.6 720L154.6 732Q154.6 744 166.6 744L460.8 744Q481.8 744 481.8 765L481.8 786" />
+      <path class="pic-line pic-edge tone-green" d="M154.6 854L154.6 869Q154.6 884 169.6 884L448.8 884Q463.8 884 463.8 899L463.8 914" marker-end="url(#arrow-green)" />
+      <path class="pic-march" d="M154.6 854L154.6 869Q154.6 884 169.6 884L448.8 884Q463.8 884 463.8 899L463.8 914" />
+      <path class="pic-line pic-edge tone-amber" d="M481.8 854L481.8 914" marker-end="url(#arrow-amber)" />
+      <path class="pic-march" d="M481.8 854L481.8 914" />
+      <path class="pic-line pic-edge tone-green" d="M481.8 998L481.8 1013Q481.8 1028 496.8 1028L776 1028Q791 1028 791 1043L791 1058" marker-end="url(#arrow-green)" />
+      <path class="pic-march" d="M481.8 998L481.8 1013Q481.8 1028 496.8 1028L776 1028Q791 1028 791 1043L791 1058" />
+      <path class="pic-line pic-edge tone-green" d="M809 1126L809 1138Q809 1150 797 1150L502.8 1150Q481.8 1150 481.8 1171L481.8 1192" marker-end="url(#arrow-green)" />
+      <path class="pic-march" d="M809 1126L809 1138Q809 1150 797 1150L502.8 1150Q481.8 1150 481.8 1171L481.8 1192" />
+      <path class="pic-line pic-edge tone-green" d="M809 1126L809 1192" marker-end="url(#arrow-green)" />
+      <path class="pic-march" d="M809 1126L809 1192" />
+      <rect class="pic-pill pic-edge tone-green" x="815" y="224" width="29" height="18" rx="9" />
+      <text class="pic-pill-word pic-ink tone-green" x="829.5" y="236" text-anchor="middle">yes</text>
+      <rect class="pic-pill pic-edge tone-green" x="487.8" y="224" width="22" height="18" rx="9" />
+      <text class="pic-pill-word pic-ink tone-green" x="498.8" y="236" text-anchor="middle">no</text>
+      <rect class="pic-pill pic-edge tone-green" x="833" y="486" width="29" height="18" rx="9" />
+      <text class="pic-pill-word pic-ink tone-green" x="847.5" y="498" text-anchor="middle">yes</text>
+      <rect class="pic-pill pic-edge tone-green" x="160.6" y="486" width="22" height="18" rx="9" />
+      <text class="pic-pill-word pic-ink tone-green" x="171.6" y="498" text-anchor="middle">no</text>
+      <rect class="pic-pill pic-edge tone-green" x="160.6" y="748" width="29" height="18" rx="9" />
+      <text class="pic-pill-word pic-ink tone-green" x="175.1" y="760" text-anchor="middle">yes</text>
+      <rect class="pic-pill pic-edge tone-green" x="487.8" y="748" width="22" height="18" rx="9" />
+      <text class="pic-pill-word pic-ink tone-green" x="498.8" y="760" text-anchor="middle">no</text>
+      <rect class="pic-pill pic-edge tone-green" x="487.8" y="1154" width="29" height="18" rx="9" />
+      <text class="pic-pill-word pic-ink tone-green" x="502.3" y="1166" text-anchor="middle">yes</text>
+      <rect class="pic-pill pic-edge tone-green" x="815" y="1154" width="22" height="18" rx="9" />
+      <text class="pic-pill-word pic-ink tone-green" x="826" y="1166" text-anchor="middle">no</text>
+      <rect class="pic-panel flow-shape pic-edge tone-blue" x="344.4" y="0" width="274.8" height="68" rx="34" />
+      <rect class="pic-fill tone-blue" x="372.4" y="20" width="28" height="28" rx="9" />
+      <g class="pic-badge-icon" transform="translate(378.4 26) scale(0.6667)">
+        <path d="M4 4m0 1a1 1 0 0 1 1 -1h14a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-14a1 1 0 0 1 -1 -1z" />
+        <path d="M4 8h16" />
+        <path d="M8 4v4" />
+      </g>
+      <text class="pic-name" x="408.4" y="31" text-anchor="start">GET /v1/site/now</text>
+      <text class="pic-name" x="408.4" y="47" text-anchor="start">NowHandlers.ReportAsync</text>
+      <path class="pic-panel flow-shape pic-edge tone-green" d="M385.8 162L407.8 128L555.8 128L577.8 162L555.8 196L407.8 196Z" />
+      <rect class="pic-fill tone-green" x="470.8" y="135" width="22" height="4" rx="2" />
+      <text class="pic-name" x="481.8" y="159" text-anchor="middle">Is the wait</text>
+      <text class="pic-name" x="481.8" y="175" text-anchor="middle">still on?</text>
+      <rect class="pic-panel" x="369" y="262" width="225.6" height="68" rx="10" />
+      <rect class="pic-fill tone-green" x="385" y="282" width="28" height="28" rx="9" />
+      <g class="pic-badge-icon" transform="translate(391 288) scale(0.6667)">
+        <path d="M12 3a12 12 0 0 0 8.5 3a12 12 0 0 1 -8.5 15a12 12 0 0 1 -8.5 -15a12 12 0 0 0 8.5 -3" />
+      </g>
+      <text class="pic-name" x="421" y="293" text-anchor="start">Take the round's lock</text>
+      <text class="pic-name" x="421" y="309" text-anchor="start">one round at a time</text>
+      <path class="pic-panel flow-shape pic-edge tone-green" d="M377 424L399 390L564.6 390L586.6 424L564.6 458L399 458Z" />
+      <rect class="pic-fill tone-green" x="470.8" y="397" width="22" height="4" rx="2" />
+      <text class="pic-name" x="481.8" y="421" text-anchor="middle">Did another visitor's</text>
+      <text class="pic-name" x="481.8" y="437" text-anchor="middle">round just read it?</text>
+      <rect class="pic-panel" x="11.4" y="524" width="286.4" height="68" rx="10" />
+      <rect class="pic-fill tone-red" x="27.4" y="544" width="28" height="28" rx="9" />
+      <g class="pic-badge-icon" transform="translate(33.4 550) scale(0.6667)">
+        <path d="M6.657 18c-2.572 0 -4.657 -2.007 -4.657 -4.483c0 -2.475 2.085 -4.482 4.657 -4.482c.393 -1.762 1.794 -3.2 3.675 -3.773c1.88 -.572 3.956 -.193 5.444 1c1.488 1.19 2.162 3.007 1.77 4.769h.99c1.913 0 3.464 1.56 3.464 3.486c0 1.927 -1.551 3.487 -3.465 3.487h-11.878" />
+      </g>
+      <text class="pic-name" x="63.4" y="555" text-anchor="start">GitHubRepo.ReadAsync</text>
+      <text class="pic-name" x="63.4" y="571" text-anchor="start">three files, then the commits</text>
+      <path class="pic-panel flow-shape pic-edge tone-green" d="M58.6 686L80.6 652L228.6 652L250.6 686L228.6 720L80.6 720Z" />
+      <rect class="pic-fill tone-green" x="143.6" y="659" width="22" height="4" rx="2" />
+      <text class="pic-name" x="154.6" y="683" text-anchor="middle">Did GitHub</text>
+      <text class="pic-name" x="154.6" y="699" text-anchor="middle">answer?</text>
+      <rect class="pic-panel" x="0" y="786" width="309.2" height="68" rx="10" />
+      <rect class="pic-fill tone-green" x="16" y="806" width="28" height="28" rx="9" />
+      <g class="pic-badge-icon" transform="translate(22 812) scale(0.6667)">
+        <path d="M12 4l-8 4l8 4l8 -4l-8 -4" />
+        <path d="M4 12l8 4l8 -4" />
+        <path d="M4 16l8 4l8 -4" />
+      </g>
+      <text class="pic-name" x="52" y="817" text-anchor="start">Keep the new report</text>
+      <text class="pic-name" x="52" y="833" text-anchor="start">the readers' work, with its time</text>
+      <rect class="pic-panel" x="334.8" y="786" width="294" height="68" rx="10" />
+      <rect class="pic-fill tone-amber" x="350.8" y="806" width="28" height="28" rx="9" />
+      <g class="pic-badge-icon" transform="translate(356.8 812) scale(0.6667)">
+        <path d="M14 3v4a1 1 0 0 0 1 1h4" />
+        <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z" />
+        <path d="M9 9l1 0" />
+        <path d="M9 13l6 0" />
+        <path d="M9 17l6 0" />
+      </g>
+      <text class="pic-name" x="386.8" y="817" text-anchor="start">Log why at Warning</text>
+      <text class="pic-name" x="386.8" y="833" text-anchor="start">the last report left as it was</text>
+      <rect class="pic-panel" x="327.2" y="914" width="309.2" height="84" rx="10" />
+      <rect class="pic-fill tone-green" x="343.2" y="942" width="28" height="28" rx="9" />
+      <g class="pic-badge-icon" transform="translate(349.2 948) scale(0.6667)">
+        <path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" />
+        <path d="M12 7v5l3 3" />
+      </g>
+      <text class="pic-name" x="379.2" y="945" text-anchor="start">Set the wait</text>
+      <text class="pic-name" x="379.2" y="961" text-anchor="start">15 minutes, or the limit's reset</text>
+      <text class="pic-name" x="379.2" y="977" text-anchor="start">when that is later</text>
+      <path class="pic-panel flow-shape pic-edge tone-green" d="M713 1092L735 1058L883 1058L905 1092L883 1126L735 1126Z" />
+      <rect class="pic-fill tone-green" x="798" y="1065" width="22" height="4" rx="2" />
+      <text class="pic-name" x="809" y="1089" text-anchor="middle">Was a report</text>
+      <text class="pic-name" x="809" y="1105" text-anchor="middle">ever read?</text>
+      <rect class="pic-panel flow-shape pic-edge tone-teal" x="359.6" y="1192" width="244.4" height="68" rx="34" />
+      <rect class="pic-fill tone-teal" x="387.6" y="1212" width="28" height="28" rx="9" />
+      <g class="pic-badge-icon" transform="translate(393.6 1218) scale(0.6667)">
+        <path d="M7 12l5 5l10 -10" />
+        <path d="M2 12l5 5m5 -5l5 -5" />
+      </g>
+      <text class="pic-name" x="423.6" y="1223" text-anchor="start">200 with the report</text>
+      <text class="pic-name" x="423.6" y="1239" text-anchor="start">in its own JSON</text>
+      <rect class="pic-panel flow-shape pic-edge tone-teal" x="698.2" y="1192" width="221.6" height="68" rx="34" />
+      <rect class="pic-fill tone-teal" x="726.2" y="1212" width="28" height="28" rx="9" />
+      <g class="pic-badge-icon" transform="translate(732.2 1218) scale(0.6667)">
+        <path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" />
+        <path d="M12 9h.01" />
+        <path d="M11 12h1v4h1" />
+      </g>
+      <text class="pic-name" x="762.2" y="1223" text-anchor="start">503 in the API's</text>
+      <text class="pic-name" x="762.2" y="1239" text-anchor="start">error shape</text>
+      <circle class="pic-port pic-edge tone-blue" cx="481.8" cy="68" r="4" />
+      <circle class="pic-port pic-edge tone-green" cx="481.8" cy="196" r="4" />
+      <circle class="pic-port pic-edge tone-green" cx="481.8" cy="330" r="4" />
+      <circle class="pic-port pic-edge tone-green" cx="481.8" cy="458" r="4" />
+      <circle class="pic-port pic-edge tone-red" cx="154.6" cy="592" r="4" />
+      <circle class="pic-port pic-edge tone-green" cx="154.6" cy="720" r="4" />
+      <circle class="pic-port pic-edge tone-green" cx="154.6" cy="854" r="4" />
+      <circle class="pic-port pic-edge tone-amber" cx="481.8" cy="854" r="4" />
+      <circle class="pic-port pic-edge tone-green" cx="481.8" cy="998" r="4" />
+      <circle class="pic-port pic-edge tone-green" cx="809" cy="1126" r="4" />
+    </g>
+    <rect class="mrq-rule" x="0" y="1330" width="920" height="1" rx="0" />
+    <text class="pic-group" x="0" y="1352" text-anchor="start">How to read it</text>
+    <rect class="pic-fill tone-blue" x="0" y="1369" width="18" height="18" rx="6" />
+    <text class="pic-means" x="28" y="1382.5" text-anchor="start">starts it</text>
+    <rect class="pic-fill tone-green" x="117.4" y="1369" width="18" height="18" rx="6" />
+    <text class="pic-means" x="145.4" y="1382.5" text-anchor="start">this project</text>
+    <rect class="pic-fill tone-teal" x="254.6" y="1369" width="18" height="18" rx="6" />
+    <text class="pic-means" x="282.6" y="1382.5" text-anchor="start">contracts and state</text>
+    <rect class="pic-fill tone-red" x="438" y="1369" width="18" height="18" rx="6" />
+    <text class="pic-means" x="466" y="1382.5" text-anchor="start">outside the process</text>
+    <rect class="pic-fill tone-amber" x="621.4" y="1369" width="18" height="18" rx="6" />
+    <text class="pic-means" x="649.4" y="1382.5" text-anchor="start">files and data</text>
+    <path class="pic-panel flow-shape pic-edge" d="M771.8 1378L779.8 1370L793.8 1370L801.8 1378L793.8 1386L779.8 1386Z" />
+    <text class="pic-means" x="811.8" y="1382.5" text-anchor="start">a decision</text>
+    <rect class="pic-panel flow-shape pic-edge" x="0" y="1398" width="30" height="16" rx="8" />
+    <text class="pic-means" x="40" y="1410.5" text-anchor="start">a start or an end</text>
+    <path class="flow-key pic-line pic-edge" d="M182.2 1406H212.2" marker-end="url(#arrow)" />
+    <text class="pic-means" x="222.2" y="1410.5" text-anchor="start">a line has the colour of the box it leaves</text>
+    <g class="pic-brand" transform="translate(0 0)">
+      <text class="pic-name" x="904" y="1352" text-anchor="end" aria-label="louis-agent">l<tspan class="pic-mark" dy="1.5">•</tspan><tspan dy="-1.5">uis-agent</tspan></text>
+    </g>
+  </g>
+  <rect class="notebar" x="0" y="1436" width="920" height="54" rx="8" />
+  <g class="note-icon" transform="translate(12 1446) scale(0.6667)">
+    <path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" />
+    <path d="M12 9h.01" />
+    <path d="M11 12h1v4h1" />
+  </g>
+  <text class="notes" x="38" y="1458">
+    <tspan class="note-rest">GitHub is read only when the wait has run out, by one round at a time. A failed round keeps the last good report and</tspan>
+  </text>
+  <text class="notes" x="38" y="1475">
+    <tspan class="note-rest">waits too, until the limit resets when GitHub says it is spent. With no report ever read the route answers 503.</tspan>
+  </text>
+</svg>

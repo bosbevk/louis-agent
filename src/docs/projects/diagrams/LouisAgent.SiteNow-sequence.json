@@ -1,0 +1,35 @@
+{
+  "kind": "sequence",
+  "title": "LouisAgent.SiteNow: a visitor opens /now",
+  "caption": "The page asks its own host, never GitHub. The host reads GitHub only when its wait has run out; otherwise the kept report comes back at once.",
+  "sequence": {
+    "participants": [
+      { "id": "V", "label": "A visitor", "actor": true, "tone": "blue" },
+      { "id": "P", "label": "The /now page\nLiveNowBoard", "icon": "browser", "tone": "violet" },
+      { "id": "H", "label": "NowHandlers", "icon": "server", "tone": "green" },
+      { "id": "C", "label": "NowCache", "icon": "stack", "tone": "green" },
+      { "id": "R", "label": "GitHubRepo", "icon": "code", "tone": "green" },
+      { "id": "G", "label": "GitHub", "icon": "cloud", "tone": "red" }
+    ],
+    "steps": [
+      { "step": "message", "from": "V", "to": "P", "text": "opens /now" },
+      { "step": "message", "from": "P", "to": "H", "text": "GET v1/site/now" },
+      { "step": "message", "from": "H", "to": "C", "text": "ReportAsync" },
+      { "step": "block", "block": "opt", "label": "the wait has run out",
+        "steps": [
+          { "step": "message", "from": "C", "to": "R", "text": "ReadAsync(the last 21 days)" },
+          { "step": "message", "from": "R", "to": "G", "text": "TODO.md, work-log.md, ROADMAP.md, raw from main" },
+          { "step": "block", "block": "loop", "label": "while a page holds 100",
+            "steps": [
+              { "step": "message", "from": "R", "to": "G", "text": "commits on main since the first day, the token if set" }
+            ] },
+          { "step": "reply", "from": "R", "to": "C", "text": "RepositoryCopy" },
+          { "step": "note", "over": ["C"], "text": "the readers make the report, kept with its time" }
+        ] },
+      { "step": "reply", "from": "C", "to": "H", "text": "the last good report, or none" },
+      { "step": "reply", "from": "H", "to": "P", "text": "200 with the report, or 503" },
+      { "step": "reply", "from": "P", "to": "V", "text": "the board and when it was read, or the records' links" }
+    ],
+    "numbered": false
+  }
+}

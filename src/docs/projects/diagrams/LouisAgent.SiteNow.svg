@@ -1,5 +1,5 @@
-<svg viewBox="-24 -24 944 658" width="944" height="658" role="img" aria-label="F172 what we are building: the overview" xmlns="http://www.w3.org/2000/svg">
-  <title>F172 what we are building: the overview</title>
+<svg viewBox="-24 -24 944 671" width="944" height="671" role="img" aria-label="LouisAgent.SiteNow at a glance" xmlns="http://www.w3.org/2000/svg">
+  <title>LouisAgent.SiteNow at a glance</title>
   <style>svg {
   --ground: #ffffff; --line: #d9dce0; --text: #15171a; --quiet: #5f656d; --chip: #eceef1; --accent: #3b6fc4; --blue-fill: #e3ecfa; --blue-line: #3b78e7; --blue-ink: #1d4ea6; --green-fill: #e2f3e7; --green-line: #2fa354; --green-ink: #17703a; --violet-fill: #e2dfff; --violet-line: #6b4dff; --violet-ink: #3a22c4; --teal-fill: #def2ef; --teal-line: #22a596; --teal-ink: #116f64; --red-fill: #f9e1e6; --red-line: #e2456c; --red-ink: #a51d42; --amber-fill: #fbeedd; --amber-line: #ef9a2d; --amber-ink: #a35d0c;
   --mono: var(--bs-font-monospace, "Geist Mono", ui-monospace, Menlo, Consolas, monospace);
@@ -198,10 +198,10 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <stop class="mrq-glass-1" offset="1" />
     </linearGradient>
   </defs>
-  <rect class="ground" x="-24" y="-24" width="944" height="658" rx="14" />
+  <rect class="ground" x="-24" y="-24" width="944" height="671" rx="14" />
   <g class="drawing" transform="translate(0 0)">
     <path class="mrq-light" d="M-22 126a470 210 0 1 0 940 0a470 210 0 1 0 -940 0Z" />
-    <text class="mrq-title" x="16" y="14" text-anchor="start">F172 what we are building: the overview</text>
+    <text class="mrq-title" x="16" y="14" text-anchor="start">LouisAgent.SiteNow at a glance</text>
     <text class="pic-group" x="880" y="14" text-anchor="end">Overview</text>
     <rect class="mrq-rule" x="0" y="26" width="896" height="1" rx="0" />
     <g class="crd-cards" transform="translate(0 38)">
@@ -224,95 +224,91 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <circle class="mrq-node" cx="792.3" cy="190" r="4.5" />
       <rect class="crd-badge" x="424" y="0" width="48" height="48" rx="14" />
       <g class="crd-badge-icon" transform="translate(436 12) scale(1)">
-        <path d="M4 4m0 1a1 1 0 0 1 1 -1h14a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-14a1 1 0 0 1 -1 -1z" />
-        <path d="M4 8h16" />
-        <path d="M8 4v4" />
+        <path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" />
+        <path d="M12 7v5l3 3" />
       </g>
-      <text class="crd-headline" x="448" y="92" text-anchor="middle">F172 What we are building, and what just landed</text>
+      <text class="crd-headline" x="448" y="92" text-anchor="middle">The /now report</text>
       <rect class="mrq-pill" x="374.8" y="108" width="146.4" height="24" rx="12" />
-      <text class="mrq-code" x="448" y="124" text-anchor="middle">/now on both sites</text>
-      <text class="crd-summary" x="448" y="160" text-anchor="middle">Busy with on the left, shipped by day on the right, read live from GitHub, with nobody writing it by hand.</text>
-      <rect class="mrq-glass" x="0" y="222" width="207.5" height="220" rx="14" />
+      <text class="mrq-code" x="448" y="124" text-anchor="middle">LouisAgent.SiteNow</text>
+      <text class="crd-summary" x="448" y="160" text-anchor="middle">What we're busy with, what shipped lately and where it's going, read live from GitHub by each site's host.</text>
+      <rect class="mrq-glass" x="0" y="222" width="207.5" height="160" rx="14" />
       <rect class="mrq-edge" x="28" y="221.5" width="151.5" height="1.6" rx="0" />
       <rect class="crd-tint" x="18" y="240" width="34" height="34" rx="10" />
       <g class="crd-icon" transform="translate(26 248) scale(0.75)">
-        <path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5" />
-        <path d="M12 12l8 -4.5" />
-        <path d="M12 12l0 9" />
-        <path d="M12 12l-8 -4.5" />
-      </g>
-      <text class="crd-name" x="64" y="263" text-anchor="start">The now board</text>
-      <rect class="mrq-pill" x="18" y="280" width="183.2" height="22" rx="11" />
-      <text class="mrq-code" x="28" y="295" text-anchor="start">LouisAgent.Web: NowBoard</text>
-      <text class="pic-text" x="18" y="326" text-anchor="start">Two columns from records:</text>
-      <text class="pic-text" x="18" y="344" text-anchor="start">status tiles with a parts</text>
-      <text class="pic-text" x="18" y="362" text-anchor="start">bar, and the Timeline by</text>
-      <text class="pic-text" x="18" y="380" text-anchor="start">day.</text>
-      <rect class="mrq-glass" x="229.5" y="222" width="207.5" height="220" rx="14" />
-      <rect class="mrq-edge" x="257.5" y="221.5" width="151.5" height="1.6" rx="0" />
-      <rect class="crd-tint" x="247.5" y="240" width="34" height="34" rx="10" />
-      <g class="crd-icon" transform="translate(255.5 248) scale(0.75)">
-        <path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065z" />
-        <path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" />
-      </g>
-      <text class="crd-name" x="293.5" y="263" text-anchor="start">The reader</text>
-      <rect class="mrq-pill" x="247.5" y="280" width="142.4" height="22" rx="11" />
-      <text class="mrq-code" x="257.5" y="295" text-anchor="start">LouisAgent.SiteNow</text>
-      <text class="pic-text" x="247.5" y="326" text-anchor="start">The work log's headlines,</text>
-      <text class="pic-text" x="247.5" y="344" text-anchor="start">the TODO's open rows and the</text>
-      <text class="pic-text" x="247.5" y="362" text-anchor="start">commit scopes, made into one</text>
-      <text class="pic-text" x="247.5" y="380" text-anchor="start">report.</text>
-      <rect class="mrq-glass" x="459" y="222" width="207.5" height="220" rx="14" />
-      <rect class="mrq-edge" x="487" y="221.5" width="151.5" height="1.6" rx="0" />
-      <rect class="crd-tint" x="477" y="240" width="34" height="34" rx="10" />
-      <g class="crd-icon" transform="translate(485 248) scale(0.75)">
         <path d="M3 4m0 3a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v2a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3z" />
         <path d="M3 12m0 3a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v2a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3z" />
         <path d="M7 8l0 .01" />
         <path d="M7 16l0 .01" />
       </g>
-      <text class="crd-name" x="477" y="298" text-anchor="start">Read live, kept 15</text>
-      <text class="crd-name" x="477" y="319" text-anchor="start">minutes</text>
-      <rect class="mrq-pill" x="477" y="322" width="94.8" height="22" rx="11" />
-      <text class="mrq-code" x="487" y="337" text-anchor="start">GET /v1/now</text>
-      <text class="pic-text" x="477" y="368" text-anchor="start">Each host asks GitHub at</text>
-      <text class="pic-text" x="477" y="386" text-anchor="start">most every 15 minutes and</text>
-      <text class="pic-text" x="477" y="404" text-anchor="start">keeps the last good answer</text>
-      <text class="pic-text" x="477" y="422" text-anchor="start">if GitHub fails.</text>
-      <rect class="mrq-glass" x="688.5" y="222" width="207.5" height="220" rx="14" />
+      <text class="crd-name" x="64" y="263" text-anchor="start">The route</text>
+      <rect class="mrq-pill" x="18" y="280" width="128.8" height="22" rx="11" />
+      <text class="mrq-code" x="28" y="295" text-anchor="start">GET /v1/site/now</text>
+      <text class="pic-text" x="18" y="326" text-anchor="start">Open to anyone: the report,</text>
+      <text class="pic-text" x="18" y="344" text-anchor="start">or a 503 when none was ever</text>
+      <text class="pic-text" x="18" y="362" text-anchor="start">read.</text>
+      <rect class="mrq-glass" x="229.5" y="222" width="207.5" height="160" rx="14" />
+      <rect class="mrq-edge" x="257.5" y="221.5" width="151.5" height="1.6" rx="0" />
+      <rect class="crd-tint" x="247.5" y="240" width="34" height="34" rx="10" />
+      <g class="crd-icon" transform="translate(255.5 248) scale(0.75)">
+        <path d="M12 4l-8 4l8 4l8 -4l-8 -4" />
+        <path d="M4 12l8 4l8 -4" />
+        <path d="M4 16l8 4l8 -4" />
+      </g>
+      <text class="crd-name" x="293.5" y="263" text-anchor="start">The cache</text>
+      <rect class="mrq-pill" x="247.5" y="280" width="74.4" height="22" rx="11" />
+      <text class="mrq-code" x="257.5" y="295" text-anchor="start">NowCache</text>
+      <text class="pic-text" x="247.5" y="326" text-anchor="start">GitHub asked at most once in</text>
+      <text class="pic-text" x="247.5" y="344" text-anchor="start">15 minutes; the last good</text>
+      <text class="pic-text" x="247.5" y="362" text-anchor="start">report kept.</text>
+      <rect class="mrq-glass" x="459" y="222" width="207.5" height="160" rx="14" />
+      <rect class="mrq-edge" x="487" y="221.5" width="151.5" height="1.6" rx="0" />
+      <rect class="crd-tint" x="477" y="240" width="34" height="34" rx="10" />
+      <g class="crd-icon" transform="translate(485 248) scale(0.75)">
+        <path d="M6.657 18c-2.572 0 -4.657 -2.007 -4.657 -4.483c0 -2.475 2.085 -4.482 4.657 -4.482c.393 -1.762 1.794 -3.2 3.675 -3.773c1.88 -.572 3.956 -.193 5.444 1c1.488 1.19 2.162 3.007 1.77 4.769h.99c1.913 0 3.464 1.56 3.464 3.486c0 1.927 -1.551 3.487 -3.465 3.487h-11.878" />
+      </g>
+      <text class="crd-name" x="523" y="263" text-anchor="start">The GitHub round</text>
+      <rect class="mrq-pill" x="477" y="280" width="88" height="22" rx="11" />
+      <text class="mrq-code" x="487" y="295" text-anchor="start">GitHubRepo</text>
+      <text class="pic-text" x="477" y="326" text-anchor="start">Three raw files from main,</text>
+      <text class="pic-text" x="477" y="344" text-anchor="start">and the commits of three</text>
+      <text class="pic-text" x="477" y="362" text-anchor="start">weeks, paged.</text>
+      <rect class="mrq-glass" x="688.5" y="222" width="207.5" height="160" rx="14" />
       <rect class="mrq-edge" x="716.5" y="221.5" width="151.5" height="1.6" rx="0" />
       <rect class="crd-tint" x="706.5" y="240" width="34" height="34" rx="10" />
       <g class="crd-icon" transform="translate(714.5 248) scale(0.75)">
-        <path d="M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0" />
-        <path d="M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0" />
-        <path d="M3 6l0 13" />
-        <path d="M12 6l0 13" />
-        <path d="M21 6l0 13" />
+        <path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" />
+        <path d="M21 21l-6 -6" />
       </g>
-      <text class="crd-name" x="706.5" y="298" text-anchor="start">Two /now pages and a</text>
-      <text class="crd-name" x="706.5" y="319" text-anchor="start">band</text>
-      <rect class="mrq-pill" x="706.5" y="322" width="149.2" height="22" rx="11" />
-      <text class="mrq-code" x="716.5" y="337" text-anchor="start">SiteFramework, Site</text>
-      <text class="pic-text" x="706.5" y="368" text-anchor="start">Each site's own page from</text>
-      <text class="pic-text" x="706.5" y="386" text-anchor="start">its menu; the framework's</text>
-      <text class="pic-text" x="706.5" y="404" text-anchor="start">Overview shows the first</text>
-      <text class="pic-text" x="706.5" y="422" text-anchor="start">three.</text>
+      <text class="crd-name" x="752.5" y="263" text-anchor="start">The readers</text>
+      <rect class="mrq-pill" x="706.5" y="280" width="74.4" height="22" rx="11" />
+      <text class="mrq-code" x="716.5" y="295" text-anchor="start">Reading/</text>
+      <text class="pic-text" x="706.5" y="326" text-anchor="start">Plain functions on text: the</text>
+      <text class="pic-text" x="706.5" y="344" text-anchor="start">work log, the TODO, the</text>
+      <text class="pic-text" x="706.5" y="362" text-anchor="start">commits, the roadmap.</text>
+      <rect class="crd-quiet" x="0" y="408" width="437" height="117" rx="14" />
+      <g class="crd-icon quiet" transform="translate(20 428) scale(0.75)">
+        <path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065z" />
+        <path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" />
+      </g>
+      <text class="crd-name quiet" x="50" y="442" text-anchor="start">One setting</text>
+      <rect class="mrq-pill" x="20" y="452" width="128.8" height="22" rx="11" />
+      <text class="mrq-code" x="30" y="467" text-anchor="start">NOW_GITHUB_TOKEN</text>
+      <text class="pic-text" x="20" y="494" text-anchor="start">An optional read-only token, sent only when the commits are</text>
+      <text class="pic-text" x="20" y="511" text-anchor="start">listed.</text>
+      <rect class="crd-quiet" x="459" y="408" width="437" height="117" rx="14" />
+      <g class="crd-icon quiet" transform="translate(479 428) scale(0.75)">
+        <path d="M8 9h8" />
+        <path d="M8 13h6" />
+        <path d="M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-5l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12z" />
+      </g>
+      <text class="crd-name quiet" x="509" y="442" text-anchor="start">Its words</text>
+      <rect class="mrq-pill" x="479" y="452" width="81.2" height="22" rx="11" />
+      <text class="mrq-code" x="489" y="467" text-anchor="start">Messages/</text>
+      <text class="pic-text" x="479" y="494" text-anchor="start">The log line, the refusal and the 503's words, as enum templates.</text>
     </g>
-    <rect class="mrq-rule" x="0" y="506" width="896" height="1" rx="0" />
+    <rect class="mrq-rule" x="0" y="589" width="896" height="1" rx="0" />
     <g class="pic-brand" transform="translate(0 0)">
-      <text class="pic-name" x="880" y="528" text-anchor="end" aria-label="louis-agent">l<tspan class="pic-mark" dy="1.5">•</tspan><tspan dy="-1.5">uis-agent</tspan></text>
+      <text class="pic-name" x="880" y="611" text-anchor="end" aria-label="louis-agent">l<tspan class="pic-mark" dy="1.5">•</tspan><tspan dy="-1.5">uis-agent</tspan></text>
     </g>
   </g>
-  <rect class="notebar" x="0" y="556" width="896" height="54" rx="8" />
-  <g class="note-icon" transform="translate(12 566) scale(0.6667)">
-    <path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" />
-    <path d="M12 9h.01" />
-    <path d="M11 12h1v4h1" />
-  </g>
-  <text class="notes" x="38" y="578">
-    <tspan class="note-rest">Each site's host reads the TODO, the work log and the commits from GitHub, keeps the answer for 15 minutes, and both</tspan>
-  </text>
-  <text class="notes" x="38" y="595">
-    <tspan class="note-rest">sites draw it with one framework control.</tspan>
-  </text>
 </svg>
