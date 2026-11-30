@@ -12,8 +12,8 @@ using PuppeteerSharp;
 
 // Renders the site's films to animated WebP for the README, with a still of each for people who asked for less motion,
 // and records a hash of what each was made of. Run it after changing a film, and commit what it writes (Change the
-// site). With social-card, it draws the site's share card instead, the glass orb photographed from the site (FX174).
-// With framework-cards, it draws a share card for each of the framework's site's pages (F169.6).
+// site). With social-card, it draws the site's share card instead, from the landing's street after hours, with no
+// site started. With framework-cards, it draws a share card for each of the framework's site's pages.
 //
 //   dotnet run --project src/tools/LouisAgent.FilmExport [short] [detail] [--out <folder>]
 //   dotnet run --project src/tools/LouisAgent.FilmExport social-card
@@ -43,31 +43,30 @@ if (names.Contains(FrameworkCards.Command))
     return 0;
 }
 
-// The share card: the site's own glass orb, photographed, laid into the card's page, written where the site serves it
-// and where the brand's files are kept.
+// The share card: the site's own street after hours, laid into the card's page, written where the site serves it and
+// where the brand's files are kept.
 if (names.Contains(socialCard))
 {
-    using var cardSite = await SiteProcess.StartAsync(repoRoot, SiteProcess.BusinessSite);
     await using var cardBrowser = await Puppeteer.LaunchAsync(new LaunchOptions
     {
         Headless = true,
         ExecutablePath = await ChromeAsync()
     });
-    var card = new CardRenderer(cardBrowser, cardSite.Address);
-    byte[] orb = await card.OrbAsync();
+    var card = new CardRenderer(cardBrowser);
     string template = File.ReadAllText(Path.Combine(repoRoot, SocialCardPage.TemplatePath));
-    // The site's card is light, its default look; the brand's folder keeps both, to choose between.
+    // The site's card is the street at night, the dark one; the brand's folder keeps both, to choose between.
     var places = new (string Place, CardLook Look)[]
     {
-        ("src/site/LouisAgent.Site/wwwroot/social-card.png", CardLook.Light),
-        ("src/docs/brand/social-card.png", CardLook.Light),
+        ("src/site/LouisAgent.Site/wwwroot/social-card.png", CardLook.Dark),
+        ("src/docs/brand/social-card.png", CardLook.Dark),
         ("src/docs/brand/social-card-light.png", CardLook.Light),
         ("src/docs/brand/social-card-dark.png", CardLook.Dark)
     };
     foreach (var (place, look) in places)
     {
         string path = Path.Combine(repoRoot, place);
-        await card.WriteAsync(template, orb, look, path);
+        byte[] street = File.ReadAllBytes(Path.Combine(repoRoot, SocialCardPage.StreetOf(look)));
+        await card.WriteAsync(template, street, look, path);
         var written = new CardWrittenHoles(path);
         Console.WriteLine(MessageText.Format(FilmExportUserText.CardWritten, written));
     }

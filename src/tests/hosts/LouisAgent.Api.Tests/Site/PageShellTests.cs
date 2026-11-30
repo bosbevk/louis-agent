@@ -5,7 +5,7 @@ using LouisAgent.Api.Site.Rendering;
 namespace LouisAgent.Api.Tests.Site;
 
 /// <summary>
-/// The site's own index.html takes a rendered page (F121): its title, description, link card and canonical address in
+/// The site's own index.html takes a rendered page: its title, description, link card and canonical address in
 /// the head, and its words inside the app's element, which the app replaces when it starts.
 /// </summary>
 public class PageShellTests
@@ -39,9 +39,8 @@ public class PageShellTests
     }
 
     /// <summary>
-    /// The page's words sit inside the app's element, hidden after the loading screen (F128.1, Louis: "we used to have
-    /// a loader that showed"): a visitor sees the loader until the app starts and replaces both, a crawler reads the
-    /// words in the HTML; the rest stays.
+    /// The page's words sit inside the app's element, hidden after the loading screen: a visitor sees the loader
+    /// until the app starts and replaces both, a crawler reads the words in the HTML; the rest stays.
     /// </summary>
     [Test]
     public void TheWords_SitInsideTheApp_HiddenBehindTheLoader()
@@ -104,12 +103,12 @@ public class PageShellTests
             Assert.That(html, Does.Contain(
                 "<meta property=\"og:image\" content=\"https://louis-agent.dev/social-card.png\""));
             Assert.That(html, Does.Contain(
-                "<meta property=\"og:image:alt\" content=\"The name louis-agent with a glass ball as its o"));
+                "<meta property=\"og:image:alt\" content=\"A small-town street at night, every shop shut"));
         });
     }
 
     /// <summary>
-    /// The page's structured data goes into the head (F123), and every page under the landing gets a breadcrumb of
+    /// The page's structured data goes into the head, and every page under the landing gets a breadcrumb of
     /// the site, then the page, at the page's own address; the landing gets none.
     /// </summary>
     [Test]

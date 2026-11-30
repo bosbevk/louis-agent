@@ -16,7 +16,8 @@ your `louis-agent-guide/site-map` skill: read it before you explain a page or wa
 
 ## The pages
 
-- `/`: the landing, a website with an agent, what it does, the demos, custom agents and who builds it.
+- `/`: the landing, one story for a small business owner: a street after closing time with you in its one lit window,
+  the morning after with the request waiting, the three demos, how it works, where it runs, and the next step.
 - `/work-with-us`: Work with us in the menu, how a job with a client goes, from the first call to the handover, as slides.
 - `/contact`: how to reach Louis.
 - `/framework/theme`: Theme in the menu, every button, switch and card a website is built from, working, to try.
