@@ -1,4 +1,5 @@
 using LouisAgent.Composition.Messages.Holes.Errors;
+using LouisAgent.Composition.Tools;
 using LouisAgent.Composition.Web.Messages.Holes.Quotes;
 using LouisAgent.Composition.Web.Messages.Holes.Fetch;
 using LouisAgent.Composition.Web.Rendering;
@@ -12,7 +13,7 @@ using System.Net;
 namespace LouisAgent.Packs.Web.Quotes;
 
 /// <summary>
-/// The web toolset's check of a price's provenance (F30, FX16; S: one of its three classes): the exact words a value
+/// The web toolset's check of a price's provenance, one of its three classes: the exact words a value
 /// came from must be on the page, by <see cref="QuoteMatch"/>'s rules, with no model reading the page.
 /// </summary>
 public sealed class QuoteTools(IPageFetcher fetcher, IPageRenderer? renderer = null)
@@ -31,6 +32,7 @@ public sealed class QuoteTools(IPageFetcher fetcher, IPageRenderer? renderer = n
                  model reads the page, so a check costs nothing but the fetch. Use it on every quote a lookup agent
                  returns before you use its value.
                  """)]
+    [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = true)]
     public async Task<string> VerifyQuote(
         [Description("Absolute http(s) URL of the page the value came from")]
         string url,
@@ -50,7 +52,7 @@ public sealed class QuoteTools(IPageFetcher fetcher, IPageRenderer? renderer = n
         string? named = string.IsNullOrWhiteSpace(product)
             ? null
             : QuoteMatch.Normalise(product.Trim().Trim('"', '“', '”', '\''));
-        // FX16: R22.99 is on a page of eggs, milk and butter for the eggs and the milk; alone it says nothing of whose
+        // R22.99 is on a page of eggs, milk and butter for the eggs and the milk; alone it says nothing of whose
         // it is.
         if (named is null && QuoteMatch.IsOnlyAPrice(wanted))
         {

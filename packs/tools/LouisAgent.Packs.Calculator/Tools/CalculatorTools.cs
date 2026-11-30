@@ -1,4 +1,5 @@
 using LouisAgent.Composition.Messages;
+using LouisAgent.Composition.Tools;
 using System.ComponentModel;
 using LouisAgent.Packs.Calculator.Messages;
 using LouisAgent.Packs.Calculator.Sums;
@@ -19,6 +20,7 @@ public sealed class CalculatorTools
     [Description(
         "Works out sums exactly, one line per sum. Put every sum you need in one call, and use the results as they " +
         "come back instead of working anything out yourself.")]
+    [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string Calculate(
         [Description(
             "The sums, using only numbers, + - * / and brackets, with a point for decimals and a division for a " +

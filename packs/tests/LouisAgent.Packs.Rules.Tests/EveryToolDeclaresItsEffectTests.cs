@@ -2,16 +2,10 @@ using System.Reflection;
 using LouisAgent.Choices;
 using LouisAgent.Composition.Packs;
 using LouisAgent.Composition.Tools;
-using LouisAgent.Packs.Calculator;
-using LouisAgent.Packs.Docs;
 using LouisAgent.Packs.DotNet;
 using LouisAgent.Packs.Files;
 using LouisAgent.Packs.Git;
-using LouisAgent.Packs.Leads;
 using LouisAgent.Packs.Shell;
-using LouisAgent.Packs.Site;
-using LouisAgent.Packs.Triage;
-using LouisAgent.Packs.Web;
 using Microsoft.Extensions.FileProviders;
 
 namespace LouisAgent.Packs.Rules.Tests;
@@ -29,9 +23,7 @@ public class EveryToolDeclaresItsEffectTests
     /// </summary>
     private static readonly HashSet<string> NotYetMoved =
     [
-        CalculatorToolset.Calculator.Wire(), DocsToolset.Docs.Wire(), DotNetToolset.DotNet.Wire(),
-        FilesToolset.Files.Wire(), GitToolset.Git.Wire(), LeadsToolset.Leads.Wire(), ShellPackName.Shell.Wire(),
-        SiteToolset.Site.Wire(), TriageToolset.Triage.Wire(), WebToolset.Web.Wire()
+        DotNetToolset.DotNet.Wire(), FilesToolset.Files.Wire(), GitToolset.Git.Wire(), ShellPackName.Shell.Wire()
     ];
 
     /// <summary>Every tool of a pack that has moved declares its effect.</summary>

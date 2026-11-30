@@ -1,4 +1,5 @@
 using LouisAgent.Composition.Messages.Holes.Errors;
+using LouisAgent.Composition.Tools;
 using LouisAgent.Composition.Web.Messages.Holes.Rendering;
 using LouisAgent.Composition.Web.Messages.Holes.Search;
 using LouisAgent.Composition.Web.Messages.Holes.Fetch;
@@ -49,6 +50,7 @@ public sealed class WebTools
                  relying on or citing it. Use this to find candidate pages when you don't already have a URL; if you
                  already have the URL, call FetchUrl directly instead.
                  """)]
+    [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = true)]
     public async Task<string> WebSearch(
         [Description("Search query, e.g. 'dotnet 10 breaking changes System.Text.Json'")]
         string query,
@@ -110,6 +112,7 @@ public sealed class WebTools
                  It is slower than FetchUrl, so never call it first. Same address rules as FetchUrl, for every request
                  the page makes; results longer than maxChars continue with startIndex.
                  """)]
+    [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = true)]
     public async Task<string> ReadRenderedPage(
         [Description("Absolute http(s) URL of the page to render")]
         string url,
@@ -162,6 +165,7 @@ public sealed class WebTools
                  what it contains. Use this once you have a specific URL — from WebSearch results, a prior fetch, or
                  given directly — not for finding pages in the first place.
                  """)]
+    [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = true)]
     public async Task<string> FetchUrl(
         [Description("Absolute http(s) URL to fetch")]
         string url,

@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using LouisAgent.Composition.Tools;
 using LouisAgent.Composition.Messages;
 using LouisAgent.Composition.Sessions;
 using LouisAgent.Packs.Leads.Messages;
@@ -7,7 +8,7 @@ using LouisAgent.Packs.Leads.Sending;
 namespace LouisAgent.Packs.Leads.Tools;
 
 /// <summary>
-/// The <c>leads</c> toolset (F112): one tool that tells the owner someone is interested. It refuses an incomplete
+/// The <c>leads</c> toolset: one tool that tells the owner someone is interested. It refuses an incomplete
 /// lead, so the guide asks for what is missing instead of sending half a message.
 /// </summary>
 /// <remarks>
@@ -24,6 +25,7 @@ public sealed class LeadTools(ILeadSender sender, TimeProvider time)
         "Tells the owner what this person wants and how to reach them: a lead, a booking request, a call back. Call " +
         "it once, only after they gave their name, a way to reach them and what they want, and said yes to " +
         "sending it.")]
+    [ToolEffect(Destructive = false, Idempotent = false, OpenWorld = true)]
     public async Task<string> SendLead(
         [Description("The person's name, as they gave it.")]
         string name,
@@ -37,7 +39,7 @@ public sealed class LeadTools(ILeadSender sender, TimeProvider time)
         if (string.IsNullOrWhiteSpace(contact)) return MessageText.Format(LeadsToolMessage.NoContact);
         if (string.IsNullOrWhiteSpace(wants)) return MessageText.Format(LeadsToolMessage.NoWants);
 
-        // Who it's for (F127.2): the identity the turn runs as, and whether that's a demonstration, so a try-out's
+        // Who it's for: the identity the turn runs as, and whether that's a demonstration, so a try-out's
         // booking is marked a demo; outside a turn, no one's and no demo.
         var who = TurnIdentity.Current;
         var lead = new Lead(name.Trim(), contact.Trim(), wants.Trim(), time.GetUtcNow(), who?.Name,
@@ -53,7 +55,7 @@ public sealed class LeadTools(ILeadSender sender, TimeProvider time)
         }
 
         // The truth to the model: a lead that only went to the log was not mailed to anyone, and a demonstration's
-        // went to no real owner (F127.2), so the visitor hears that from it.
+        // went to no real owner, so the visitor hears that from it.
         bool demo = lead.Demonstration;
         if (!sender.Mails)
         {

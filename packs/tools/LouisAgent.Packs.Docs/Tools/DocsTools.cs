@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using LouisAgent.Composition.Tools;
 using System.Text;
 using LouisAgent.Composition.Guardrails.Workspace;
 using LouisAgent.Composition.Messages;
@@ -39,6 +40,7 @@ public sealed class DocsTools
     [Description(
         "Lists the folders and the docs directly in one folder of the docs. Start with no folder for the top, where " +
         "README.md is the index of everything.")]
+    [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string ListDocs(
         [Description("A folder under the docs root, such as 'adr' or 'architecture'; empty for the top.")]
         string folder = "")
@@ -60,6 +62,7 @@ public sealed class DocsTools
     /// One doc, whole, with LF line endings whatever the checkout wrote, so it reads the same everywhere.
     /// </summary>
     [Description("Reads one doc of the docs, whole, as text. The path is the one ListDocs or SearchDocs showed.")]
+    [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string ReadDoc(
         [Description("The doc's path from the docs root, such as 'adr/0027-engine-identities-and-packs.md'.")]
         string path)
@@ -78,6 +81,7 @@ public sealed class DocsTools
     [Description(
         "Searches every doc for a word or phrase, case ignored, and returns each matching line as path:line: text, " +
         "so you know which doc to read next.")]
+    [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string SearchDocs(
         [Description("The text to find.")] string query,
         [Description("The most matching lines to return (1-100).")]

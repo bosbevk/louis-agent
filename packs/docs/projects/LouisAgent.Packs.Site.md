@@ -106,6 +106,15 @@ naming a selected piece is about that piece, and to find a place on another page
 
 ![The types: one pack, tools that move and draw nothing, their checks, and the web's readers](diagrams/LouisAgent.Packs.Site-interface.svg)
 
+## What its tools do to the world
+
+Almost nothing, and nothing outside the visitor's own page. `FindPlace` reads the site's places, and `ShowCard`,
+`Offer`, `ShowReceipt` and `AskFor` show something in the chat, so each `[ToolEffect]` says read-only, idempotent and
+closed-world. `ShowPage` moves the visitor's browser to another page of the same site: it changes what they see, so it
+isn't read-only, but it destroys nothing, a second call lands on the same page, and it reaches nothing beyond the
+site, so it is idempotent and closed-world. A form's answer reaches the owner only through the leads pack's tool,
+which says so itself.
+
 ## Rules it keeps
 
 References the composition only, names no identity and no other pack (ADR 0027); stays convertible to MCP: text and

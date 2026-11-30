@@ -54,6 +54,11 @@ first.
 
 ![The types: one toolset, one tool, and the sums worked out in plain C#](diagrams/LouisAgent.Packs.Calculator-interface.svg)
 
+## What it does to the world
+
+Nothing. `Calculate` works out sums in memory and changes no state, so its `[ToolEffect]` says read-only, idempotent
+and closed-world: a policy runs it without asking, and the MCP server says the same to a client.
+
 ## Who uses it
 
 Puls's cook, for scaling a recipe's amounts: its role file asks for the `calculator` toolset, and Puls names the pack. The

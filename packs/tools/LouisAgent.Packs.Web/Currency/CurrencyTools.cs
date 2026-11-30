@@ -7,7 +7,7 @@ using LouisAgent.Packs.Web.Currency.Messages;
 
 namespace LouisAgent.Packs.Web.Currency;
 /// <summary>
-/// Converting amounts at the day's rates (F22 step 5; S, CL15, from WebTools): listed by the web toolset, since a
+/// Converting amounts at the day's rates: listed by the web toolset, since a
 /// price found on the web is what gets converted, but no web of its own.
 /// </summary>
 public sealed class CurrencyTools(ICurrencyRates? rates = null)
@@ -17,6 +17,7 @@ public sealed class CurrencyTools(ICurrencyRates? rates = null)
     [Description(
         "Convert an amount between currencies at the day's reference rates (the same rates the app shows costs in). " +
         "Codes like ZAR, USD, EUR, GBP.")]
+    [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string ConvertCurrency(
         [Description("The amount to convert")] decimal amount,
         [Description("The currency it's in, e.g. ZAR")]

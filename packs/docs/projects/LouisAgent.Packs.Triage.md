@@ -29,6 +29,14 @@ are the workflow's to read, not the model's, so they are records and readers, ne
 | `PlainId` | The one rule for an id from outside: letters, digits, dashes and underscores, up to 64, since ids end up in branch names, commit messages and file names |
 | `TriagePack`, `TriageToolset`, `TriageOptions`, `Messages/TriageToolMessage`, `skills/triage/SKILL.md` | The pack: one toolset, `triage`, both tool classes over one recorder, off until its two settings are set, its calls one at a time since they write; the guide; the texts, pinned by a golden |
 
+## What its tools do to the world
+
+`ReadTriageRun` reads a run back, so its `[ToolEffect]` says read-only, idempotent and closed-world. The other five
+write on this machine: `SortCase`, `ReportInvestigation`, `ReportReview` and `DecideCase` each add a step to the run,
+and `RaiseToPerson` writes a case file and adds a step too. Each adds and overwrites nothing, so none is destructive,
+and none is idempotent, since a second call adds a second step. None reaches outside the machine: raising a case to a
+person writes a file a person reads, and sends nothing.
+
 ## The settings
 
 | Setting | Means |

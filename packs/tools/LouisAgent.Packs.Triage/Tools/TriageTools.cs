@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using LouisAgent.Composition.Tools;
 using System.Text.Json;
 using LouisAgent.Choices;
 using LouisAgent.Composition.Messages;
@@ -22,7 +23,7 @@ namespace LouisAgent.Packs.Triage.Tools;
 /// record the code can check. Every value is a plain string parsed once into its enum (ADR 0024); a bad one is
 /// refused as text with the choices, never a thrown exception (the pack contract). The run id arrives as a
 /// parameter, since a tool reads nothing from the session. In an eval's trial (<c>inATrial</c>, read on every call)
-/// an unknown run starts with its first step, so a scenario needs no run made first (F106.3.2 step 7).
+/// an unknown run starts with its first step, so a scenario needs no run made first.
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0080-a-tool-when-it-improves-the-prompt.md">ADR 0080: a tool when it improves the prompt</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0024-choices-are-enums.md">ADR 0024: choices are enums</seealso>
@@ -32,11 +33,12 @@ public sealed class TriageTools(
     TimeProvider time,
     Func<bool>? inATrial = null)
 {
-    /// <summary>The sorter's ending: which department the error belongs to (F106.3.2).</summary>
+    /// <summary>The sorter's ending: which department the error belongs to.</summary>
     [Description("""
                  Ends the sorting of an error with the department it belongs to. Call it once, as the last thing you
                  do: the department's name, one of those you were given, and why, in a sentence.
                  """)]
+    [ToolEffect(Destructive = false, Idempotent = false, OpenWorld = false)]
     public async Task<string> SortCase(
         [Description("The run id you were given.")]
         string runId,
@@ -62,6 +64,7 @@ public sealed class TriageTools(
                  (a file and method, or a component), what the cause is in one sentence, whose area it is and how sure
                  you are.
                  """)]
+    [ToolEffect(Destructive = false, Idempotent = false, OpenWorld = false)]
     public async Task<string> ReportInvestigation(
         [Description("The run id you were given.")]
         string runId,
@@ -93,6 +96,7 @@ public sealed class TriageTools(
                  Ends a review. Call it once, as the last thing you do: whether the fix is good enough to keep, and
                  your reasons, one per line. A review that isn't happy goes back to the coder through the manager.
                  """)]
+    [ToolEffect(Destructive = false, Idempotent = false, OpenWorld = false)]
     public async Task<string> ReportReview(
         [Description("The run id you were given.")]
         string runId,
@@ -120,6 +124,7 @@ public sealed class TriageTools(
                  address for them and deliver nothing yourself. A person needs RaiseToPerson as well, which writes the
                  case where people read. Ignore, investigate and auto-fix record what you decided.
                  """)]
+    [ToolEffect(Destructive = false, Idempotent = false, OpenWorld = false)]
     public async Task<string> DecideCase(
         [Description("The run id you were given.")]
         string runId,
