@@ -33,10 +33,10 @@
 }
 
 /* The same street by day, in the morning band (Louis's pick "Crop around the guesthouse"). On a wide screen it is
-   the whole street. On a phone, at the hero's own breakpoint, the whole street would be a strip too thin to read its
-   signs, so it stands taller and is cropped, the guesthouse (at 69% across the drawing) kept near the middle. The
-   mark's own sheet fills its place, so the class is led by the mark's to win over it. */
-@media (max-width: 900px) {
+   the whole street. Under the hero's own breakpoint, Bootstrap's lg, below 992 pixels, the whole street would be a
+   strip too thin to read its signs, so it stands taller and is cropped, the guesthouse (at 69% across the drawing)
+   kept near the middle. The mark's own sheet fills its place, so the class is led by the mark's to win over it. */
+@media (max-width: 991.98px) {
     img.mark-image.landing-morning {
         height: 13rem;
         object-fit: cover;

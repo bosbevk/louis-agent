@@ -55,9 +55,11 @@
     background-position-y: 100%;
 }
 
-/* On a phone the ground is a strip in the flow between the words and the aside, edge to edge, showing the lower
-   half of its picture, where a ground's foot is. Bootstrap's position classes are not responsive, so this is here. */
-@media (max-width: 900px) {
+/* Under Bootstrap's lg breakpoint, below 992 pixels, the hero is one column, and the ground is a strip in the flow
+   between the words and the aside, edge to edge, showing the lower half of its picture, where a ground's foot is.
+   Bootstrap's position classes are not responsive, so this is here. Bootstrap is loaded as CSS, not Sass, so there
+   is no breakpoint mixin to call: the value is Bootstrap's own for lg. */
+@media (max-width: 991.98px) {
     .hero, .hero.with-aside { grid-template-columns: minmax(0, 1fr); padding-top: 48px; }
     .hero.has-ground { padding-bottom: 64px; }
     .hero-ground {

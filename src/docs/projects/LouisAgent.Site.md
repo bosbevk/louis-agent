@@ -187,7 +187,7 @@ states is on the theme page, `/framework/theme`, beside the looks.
 Under the hero comes the morning after, "In the morning, the request is waiting.", with the line "Who asked, what
 for and how to reach them, sent once they said yes." It's the same street by day, every sign turned to OPEN and the
 guesthouse back in its place, a file drawn by the framework's `MarkImage`. On a wide screen the whole street shows.
-On a phone, at the hero's own breakpoint of 900 pixels, the whole street would be a strip too thin to read its signs,
+On a narrower screen, under the hero's own breakpoint, Bootstrap's lg breakpoint, below 992 pixels, the whole street would be a strip too thin to read its signs,
 so the picture stands about 13rem tall and is cropped around the guesthouse, by the site's class `landing-morning`
 in the street's partial. Under the picture a panel holds the guesthouse's booking request as three facts: who asked, what for and how to reach them. A fact is as wide as its
 longest word, and the guest's address is one long word, so the band carries the site's class `landing-morning-band`

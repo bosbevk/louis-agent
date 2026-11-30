@@ -562,8 +562,8 @@ A hero may also stand on a ground, a picture under its words such as a street. T
 `Ground`, and its own sheet sets the picture on that class. The hero decides where the ground stands. On a wide screen
 it fills the hero behind the words and what stands beside them, standing on its foot. The hero then runs edge to edge
 past the page's 1280-pixel column, its words keep the site's gutter, and it leaves room under them, 24rem or 24% of
-the screen's width, whichever is more, so the words stand above the ground's foot. On a phone, at 900 pixels and under, the
-ground is a strip 16rem tall in the flow between the words and the aside, edge to edge, showing the lower half of its
+the screen's width, whichever is more, so the words stand above the ground's foot. On a narrower screen, under Bootstrap's lg
+breakpoint, below 992 pixels, the hero turns to one column and the ground is a strip 16rem tall in the flow between the words and the aside, edge to edge, showing the lower half of its
 picture, where a ground's foot is. Bootstrap's position classes are not responsive, so this switch is a rule in the
 hero's own sheet. The ground is its own element, not the section's background, because a background could never stand
 between the words and the aside on a phone. It is drawing only, so a screen reader passes over it. Running edge to edge
