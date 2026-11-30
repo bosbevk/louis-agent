@@ -182,7 +182,10 @@ guesthouse back in its place, a file drawn by the framework's `MarkImage`. On a 
 On a phone, at the hero's own breakpoint of 900 pixels, the whole street would be a strip too thin to read its signs,
 so the picture stands about 13rem tall and is cropped around the guesthouse, by the site's class `landing-morning`
 in the street's partial. Under the picture a panel holds the
-guesthouse's booking request as three facts: who asked, what for and how to reach them. They are the request the
+guesthouse's booking request as three facts: who asked, what for and how to reach them. A fact is as wide as its
+longest word, and the guest's address is one long word, so the band carries the site's class `landing-morning-band`
+and the street's partial lets a fact there break anywhere it has to. On a phone the address breaks inside the panel
+instead of running past its edge, and on a wide screen, where it fits, nothing changes. The facts are the request the
 guesthouse demo sends once its guest says yes, Marike Botha and the garden room for Friday and Saturday night for two
 and a dog, so the guest in the window at night is the one whose request waits in the morning. The three facts are
 `LandingWords.Morning`, a dictionary keyed by `MorningFact` (ADR 0132), so the section's markup only configures the

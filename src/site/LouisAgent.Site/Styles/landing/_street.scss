@@ -38,6 +38,13 @@
     }
 }
 
+/* The morning's request on a phone: a fact is as wide as its longest word, and the guest's address is one long word,
+   so on a narrow panel it ran past the panel's edge. A fact here may break anywhere it has to, which only happens
+   when a word can't fit its line. */
+.landing-morning-band .fact {
+    overflow-wrap: anywhere;
+}
+
 /* The three small drawings of how it works, each over its sentence in a tile. The mark's own sheet fills the place
    it is put in, and inside a tile's words that place is only as tall as the tile allows, so the sentence would spill
    out under it. Here the drawing keeps its own shape instead. */

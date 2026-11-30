@@ -142,6 +142,20 @@ public class LandingStoryTests
         Assert.That(picture.ClassList, Does.Contain("landing-morning"));
     }
 
+    /// <summary>
+    /// The morning's band carries the site's class, so on a phone the landing's partial can let a long fact, such as
+    /// the guest's address, break inside its panel instead of running past the panel's edge.
+    /// </summary>
+    [Test]
+    public void TheMorningsBand_CarriesItsClass()
+    {
+        using var ctx = SitePageContext.Create();
+
+        var band = ctx.Render<HomePage>().Find("section#morning");
+
+        Assert.That(band.ClassList, Does.Contain("landing-morning-band"));
+    }
+
     /// <summary>The morning's picture is a file the site ships, so the page never draws a broken image.</summary>
     [Test]
     public void TheMorningsPicture_IsOnDisk() =>
