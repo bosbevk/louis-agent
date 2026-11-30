@@ -1298,6 +1298,20 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX304 · What an await gives you is not yours until it comes back
+
+The click watch gets a ticket from the page when it starts, and hands it back when it goes. The ticket was kept in
+a field, set on the line after the `await`. That reads as one step, and it is two: the call leaves, and some time
+later its answer comes back. Blazor may dispose a component in between. Microsoft's page on disposal says so
+plainly, that disposal "can be triggered before or after" awaited work completes and that the timing is not to be
+relied on. A watch disposed in that gap handed back 0, which matches nothing, and the start then landed and left
+the page telling a widget that was gone. Nobody saw it happen. A review found it by reading the two methods side
+by side and asking what each one knows at the moment the other runs. The fix keeps the start itself, the task, and
+not only what it brings. The going waits for it and hands back the ticket that comes. A browser that is gone took
+its listeners with it, so that one case is caught and nothing is handed back. The test holds the start open, lets
+the watch go, and only then lets the start finish, which is the order no ordinary test produces by itself. Skill 18
+(testing and shipping: a component's start and stop are tested overlapping, not only one after the other).
+
 ## FX303 · Something shared is given back by its owner, not cleared by whoever leaves
 
 A script beside a component is one module for the whole page, however many copies of the component are drawn. The

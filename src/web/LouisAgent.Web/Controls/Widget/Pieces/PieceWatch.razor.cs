@@ -23,10 +23,11 @@ public partial class PieceWatch : IAsyncDisposable
     private DotNetObjectReference<PieceWatch>? _self;
 
     /// <summary>
-    /// What the module gave this watch when it started, and takes back when it goes. A page can hold two widgets
-    /// of one guide, and the ticket says which watch is leaving.
+    /// The start of this watch, which comes back with the ticket the module gave it and takes back when it goes. A
+    /// page can hold two widgets of one guide, and the ticket says which watch is leaving. The start itself is
+    /// kept, not only its ticket, because a widget can go while the start is still on its way to the page.
     /// </summary>
-    private int _ticket;
+    private Task<int>? _watching;
 
     [Inject] private IJSRuntime JS { get; set; } = null!;
 
@@ -46,7 +47,8 @@ public partial class PieceWatch : IAsyncDisposable
         _self = DotNetObjectReference.Create(this);
         // The tag a piece wears in each state, in the site's words; the module lays it on the pieces it meets.
         var tags = new PieceTags(Text.PieceAsk, Text.PiecePicked, Text.PieceShown);
-        _ticket = await _module.InvokeAsync<int>("watch", _self, tags);
+        _watching = _module.InvokeAsync<int>("watch", _self, tags).AsTask();
+        await _watching;
     }
 
     /// <summary>The module's call: the visitor picked this piece.</summary>
@@ -90,9 +92,20 @@ public partial class PieceWatch : IAsyncDisposable
     /// <summary>Hands its ticket back, so the module stops telling this watch, and lets the module go.</summary>
     public async ValueTask DisposeAsync()
     {
-        if (_module is not null)
+        if (_module is not null && _watching is not null)
         {
-            await _module.InvokeVoidAsync("unwatch", _ticket);
+            // The start may not be back from the page yet. Its ticket is waited for, so the watch that is about to
+            // be set is the one taken off, and the module is never left telling a widget that is gone. A browser
+            // that is gone took its listeners with it, and there is nothing to hand back.
+            try
+            {
+                int ticket = await _watching;
+                await _module.InvokeVoidAsync("unwatch", ticket);
+            }
+            catch (JSDisconnectedException)
+            {
+            }
+
             await _module.DisposeAsync();
         }
 
