@@ -311,13 +311,16 @@ public sealed class AgentEngine
             yield return update;
     }
 
-    /// <summary>The update that names the requests a message is about to write over; none when nothing waits.</summary>
+    /// <summary>
+    /// Writes over the set a message finds waiting, then gives the update that names its requests: told only once it
+    /// has happened, so a client that reads it and goes leaves the chat as the update says. None when nothing waits.
+    /// </summary>
     private static ChatResponseUpdate? WrittenOverBy(Conversation conversation)
     {
-        var waiting = conversation.Answers.WaitingRequestIds(conversation.Messages);
-        if (waiting.Count == 0) return null;
-        List<AIContent> writtenOver = [new ApprovalsWrittenOverContent(waiting)];
-        return new ChatResponseUpdate(ChatRole.Assistant, writtenOver);
+        var writtenOver = conversation.WriteOverWaiting();
+        if (writtenOver.Count == 0) return null;
+        List<AIContent> named = [new ApprovalsWrittenOverContent(writtenOver)];
+        return new ChatResponseUpdate(ChatRole.Assistant, named);
     }
 
     /// <summary>

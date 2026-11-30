@@ -188,6 +188,22 @@ public sealed class Conversation
     /// </summary>
     internal void CloseInterruptedCalls() => AddRange(ApprovalAnswers.CloseInterrupted(_messages));
 
+    /// <summary>
+    /// Writes over the set still waiting when the person writes instead of answering: every request of it rejected in
+    /// the history now, a kept answer too, so whoever is told of it is told what has already happened. Gives the ids
+    /// written over; none when nothing waits.
+    /// </summary>
+    internal IReadOnlyList<string> WriteOverWaiting()
+    {
+        var waiting = Answers.WaitingRequestIds(_messages);
+        if (waiting.Count == 0) return [];
+
+        // A call cut off earlier is closed first, so the history keeps the order a turn opening would give it.
+        CloseInterruptedCalls();
+        AddRange(Answers.RejectWaiting(_messages));
+        return waiting;
+    }
+
     /// <summary>Adds a streamed reply at the end, its updates joined into whole messages.</summary>
     internal void AddMessages(IEnumerable<ChatResponseUpdate> updates) => _messages.AddMessages(updates);
 }

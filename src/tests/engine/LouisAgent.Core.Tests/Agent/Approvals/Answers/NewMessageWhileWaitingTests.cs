@@ -121,6 +121,29 @@ public class NewMessageWhileWaitingTests
         Assert.That(named, Is.EqualTo(new[] { chat.RequestFor("c1"), chat.RequestFor("c2") }));
     }
 
+    /// <summary>
+    /// The written-over update says what has happened, not what will: a client that reads it and goes, the stream
+    /// dropped at once, still leaves the engine holding the set as written over.
+    /// </summary>
+    [Test]
+    public async Task TheWrittenOverUpdate_ComesAfterTheSetIsWrittenOver()
+    {
+        var chat = new PayingChat(5, 9);
+        await chat.AskAsync();
+        chat.Answer("c1", approved: true);
+
+        await using (var turn = chat.Engine.StreamPromptAsync(chat.Conversation, "never mind").GetAsyncEnumerator())
+            await turn.MoveNextAsync();
+
+        var states = chat.Engine.ApprovalStates(chat.Conversation).Approvals;
+        Assert.That(states.Select(state => (state.Stage, state.Outcome)),
+            Is.EqualTo(new (ApprovalStage, ApprovalOutcome?)[]
+            {
+                (ApprovalStage.Done, ApprovalOutcome.WrittenOver),
+                (ApprovalStage.Done, ApprovalOutcome.WrittenOver)
+            }));
+    }
+
     /// <summary>A new message over a whole set sends it on, and writes nothing over.</summary>
     [Test]
     public async Task ANewMessageOverAWholeSet_WritesNothingOver()

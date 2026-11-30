@@ -630,7 +630,10 @@ request the turn ended with has one. Only then does `StreamAnswersAsync` go on: 
 the tool loop runs each approved call once with its own arguments, tells the model which were rejected, and the turn
 carries on as any turn does. An answer to a request the chat never made, or one already answered, is refused. And a
 set is settled whole: a new message while a request still waits rejects every request of the set, the answers already
-kept among them, and the model reads that none was answered before the person's new words.
+kept among them, and the model reads that none was answered before the person's new words. The rejections go into
+the chat's history first, and only then does the turn's first update, an `ApprovalsWrittenOverContent`, name the
+requests written over. So the update tells of what has already happened: a host that streams it and loses its client
+at once still holds the set as written over, and keeps it with the turn.
 
 A host that keeps its chats keeps the answers before any call they approve runs. `StreamAnswersAsync` takes a
 `keepFirst` step: the engine takes the answers, hands them to the host to keep, and only then adds them to the chat
