@@ -170,7 +170,9 @@ the street at night in the dark style and at dusk in the light one. The site han
 class `landing-street` as the hero's `Ground`, and the street's partial says which picture that class shows. On a
 wide screen it runs edge to edge behind the whole hero, the words stand in the sky above the rooftops, and the
 lit window stands beside them over the gap in the street where the guesthouse is. On a phone the street is a strip
-under the words, with the lit gap in the middle of it, and the window comes next as the visitor scrolls.
+under the words, with the lit gap in the middle of it, and the window comes next as the visitor scrolls. The
+strip shows the lower half of the street, which is drawn 16 by 9, so on a tablet wider than the picture at that
+height the street grows to the strip's width instead, and the page is never bare at its sides.
 
 The words open on the headline "Your doors close at five. Your website doesn't.", one sentence to a line. It opens
 on the owner's problem rather than on what we sell. A line under it says what changes for them: the question asked at
@@ -194,7 +196,9 @@ longest word, and the guest's address is one long word, so the band carries the 
 and the street's partial lets a fact there break anywhere it has to. On a phone the address breaks inside the panel
 instead of running past its edge, and on a wide screen, where it fits, nothing changes. The facts are the request the
 guesthouse demo sends once its guest says yes, Marike Botha and the garden room for Friday and Saturday night for two
-and a dog, so the guest in the window at night is the one whose request waits in the morning. The three facts are
+and a dog, so the guest in the window at night is the one whose request waits in the morning. They are the words
+the demo's agent sends, word for word, and a test reads them from the demo's own recording of that turn, so the
+landing and the demo can't drift apart. The three facts are
 `LandingWords.Morning`, a dictionary keyed by `MorningFact` (ADR 0132), so the section's markup only configures the
 framework's band, panel and facts.
 

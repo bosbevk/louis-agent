@@ -7,6 +7,16 @@
     background-position-x: 84%;
 }
 
+/* Under Bootstrap's lg breakpoint the hero shows its ground as a 16rem strip, the picture at twice the strip's height
+   so the strip holds its lower half. The street is drawn 16 by 9, so at that height it is about 57rem wide, and a
+   strip wider than that, on a tablet, would leave the page bare at its sides. There the street grows to the strip's
+   width instead, still from its foot. Led by the hero's class, so it wins over the hero's own sheet. */
+@media (max-width: 991.98px) {
+    .hero .hero-ground.landing-street {
+        background-size: max(100%, 57rem) auto;
+    }
+}
+
 /* The street at 23:07 in the dark style, and the same street at dusk in the light one. */
 :root[data-style="dark"] .landing-street {
     background-image: url("../images/landing/street-night.svg");
@@ -17,7 +27,8 @@
 }
 
 /* The lit window on the street, and the second one the next step's buttons stand in: as wide as a shop front reads
-   well, centred by Bootstrap's mx-auto in the markup. The street's pane is as tall as the guide in place needs, since
+   well; the street's is centred by Bootstrap's mx-auto in the markup, and the next step's stands in line with its
+   words. The street's pane is as tall as the guide in place needs, since
    the guide fills the box the page gives it. */
 .landing-window,
 .landing-ask-window {

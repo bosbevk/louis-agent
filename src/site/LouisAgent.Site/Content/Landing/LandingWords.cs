@@ -27,7 +27,8 @@ public static class LandingWords
         PartWords<MorningFact, SlipRow>.Of(fact => fact switch
         {
             MorningFact.WhoAsked => new("Who asked", "Marike Botha"),
-            MorningFact.WhatFor => new("What for", "The garden room, Friday and Saturday night, for two and a dog"),
+            MorningFact.WhatFor =>
+                new("What for", "Garden room for this Friday and Saturday night, two guests and a dog."),
             MorningFact.HowToReach => new("How to reach them", "marike@example.com"),
             _ => throw new ArgumentOutOfRangeException(nameof(fact))
         });

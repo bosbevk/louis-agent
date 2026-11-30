@@ -1,3 +1,4 @@
+using System.Text.Json;
 using LouisAgent.Composition.Words;
 using LouisAgent.Site.Content.Landing;
 using LouisAgent.Site.Content.Landing.Parts;
@@ -38,19 +39,48 @@ public class LandingWordsTests
     }
 
     /// <summary>
-    /// The request waiting in the morning is the one the guesthouse demo sends on a yes: Marike Botha, the garden
-    /// room for Friday and Saturday night for two and a dog, and the address she gave.
+    /// The request waiting in the morning is the one the guesthouse demo sends on a yes, word for word: read from the
+    /// demo's own recording of that turn, so the landing and the demo can't tell two different stories.
     /// </summary>
     [Test]
-    public void TheMorningsRequest_IsTheGuesthouseDemosOwn()
+    public void TheMorningsRequest_IsTheOneTheGuesthouseDemoSends()
     {
+        var sent = RecordedLead();
+
         Assert.Multiple(() =>
         {
-            Assert.That(LandingWords.Morning[MorningFact.WhoAsked].Value, Is.EqualTo("Marike Botha"));
+            Assert.That(LandingWords.Morning[MorningFact.WhoAsked].Value,
+                Is.EqualTo(sent.GetProperty("name").GetString()));
             Assert.That(LandingWords.Morning[MorningFact.WhatFor].Value,
-                Does.Contain("garden room").And.Contain("Friday and Saturday").And.Contain("dog"));
-            Assert.That(LandingWords.Morning[MorningFact.HowToReach].Value, Is.EqualTo("marike@example.com"));
+                Is.EqualTo(sent.GetProperty("wants").GetString()));
+            Assert.That(LandingWords.Morning[MorningFact.HowToReach].Value,
+                Is.EqualTo(sent.GetProperty("contact").GetString()));
         });
+    }
+
+    /// <summary>
+    /// The lead the guesthouse demo's agent sends in its last recorded turn, once the guest says yes: the input of its
+    /// one SendLead call, read from the stream the demo plays.
+    /// </summary>
+    private static JsonElement RecordedLead()
+    {
+        // The demo's turn as the model streamed it, one event to a "data:" line.
+        var recording = Path.Combine(TestPaths.RepoRoot, "src", "site", "LouisAgent.Site", "wwwroot", "recordings",
+            "showroom", "seemeeu-guesthouse-4.sse");
+        const string dataPrefix = "data: ";
+
+        // A recording is input we don't own, so it is read as JSON elements, not records.
+        var toolCalls = File.ReadLines(recording)
+            .Where(line => line.StartsWith(dataPrefix, StringComparison.Ordinal))
+            .Select(line => JsonDocument.Parse(line[dataPrefix.Length..]).RootElement)
+            .Where(item => item.TryGetProperty("content_block", out var block)
+                           && block.GetProperty("type").GetString() == "tool_use"
+                           && block.GetProperty("name").GetString() == "SendLead")
+            .Select(item => item.GetProperty("content_block").GetProperty("input").Clone())
+            .ToList();
+
+        Assert.That(toolCalls, Has.Count.EqualTo(1), "the demo's last turn sends one lead");
+        return toolCalls[0];
     }
 
     /// <summary>The demos are a dictionary factory over the landing's own parts too.</summary>
