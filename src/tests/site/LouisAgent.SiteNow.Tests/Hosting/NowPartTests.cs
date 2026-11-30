@@ -1,0 +1,68 @@
+using LouisAgent.Api.Endpoints.Routing;
+using LouisAgent.Api.Hosting;
+using LouisAgent.Core.Hosting.Builder;
+using LouisAgent.SiteNow.Hosting;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace LouisAgent.SiteNow.Tests.Hosting;
+
+/// <summary>
+/// One line on a host's builder gives it the /now report: the cache and what it reads GitHub with, ready to be asked,
+/// and the route, open to anyone, on the API's group in the routes stage. Nothing here calls GitHub.
+/// </summary>
+public class NowPartTests
+{
+    /// <summary>
+    /// The part gives the host a cache it can build, with what the cache needs, and one cache for all.
+    /// </summary>
+    [Test]
+    public async Task ThePart_GivesTheHostOneCache()
+    {
+        var web = WebApplication.CreateBuilder();
+        new LouisAgentBuilder(web.Services).SiteNow(NowOptions.Unset);
+
+        await using var app = web.Build();
+
+        var first = app.Services.GetRequiredService<NowCache>();
+        var second = app.Services.GetRequiredService<NowCache>();
+        Assert.That(second, Is.SameAs(first));
+    }
+
+    /// <summary>The part's route is added in the routes stage, where the API's group is handed out.</summary>
+    [Test]
+    public void ThePart_AddsItsRoute_InTheRoutesStage()
+    {
+        var services = new ServiceCollection();
+
+        new LouisAgentBuilder(services).SiteNow(NowOptions.Unset);
+
+        var stages = services.Where(service => service.ServiceType == typeof(HostPart))
+            .Select(service => ((HostPart)service.ImplementationInstance!).Stage);
+        Assert.That(stages, Is.EqualTo(new[] { HostStage.Routes }));
+    }
+
+    /// <summary>
+    /// On the API's group, the report is <c>GET /v1/now</c>, open to anyone, since the page is public.
+    /// </summary>
+    [Test]
+    public async Task TheRoute_IsGetNow_OpenToAnyone()
+    {
+        var web = WebApplication.CreateBuilder();
+        new LouisAgentBuilder(web.Services).SiteNow(NowOptions.Unset);
+        await using var app = web.Build();
+
+        // On a /v1 group, as the API hands the routes stage one.
+        app.MapGroup("/v1").MapSiteNow();
+
+        var routes = ((IEndpointRouteBuilder)app).DataSources.SelectMany(source => source.Endpoints)
+            .OfType<RouteEndpoint>().Where(route => route.RoutePattern.RawText == "/v1/now").ToList();
+        Assert.Multiple(() =>
+        {
+            Assert.That(routes.SelectMany(route => route.Metadata.GetMetadata<HttpMethodMetadata>()!.HttpMethods),
+                Is.EqualTo(new[] { "GET" }));
+            Assert.That(routes.Select(RouteAccessExtensions.AccessOf), Is.EqualTo(new[] { RouteAccess.Open }));
+        });
+    }
+}

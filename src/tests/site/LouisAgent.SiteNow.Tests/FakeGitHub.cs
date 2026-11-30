@@ -30,6 +30,9 @@ internal sealed class FakeGitHub
     /// <summary>Each page of commits, as GitHub's JSON, the first page first.</summary>
     public List<string> CommitPages { get; } = [Page(Commit("feat(f169.7): the last label", "2026-11-29T10:00:00Z"))];
 
+    /// <summary>Each call's address, with the authorization it carried, if any, in the order they came.</summary>
+    public List<(string Url, string? Authorization)> Authorizations { get; } = [];
+
     /// <summary>Set, every call is answered by it, or throws as a network that is down would.</summary>
     public Func<HttpResponseMessage>? Failure { get; set; }
 
@@ -75,9 +78,10 @@ internal sealed class FakeGitHub
     /// <summary>A failure when one is set; otherwise the file or the page the address asks for.</summary>
     private HttpResponseMessage Answer(HttpRequestMessage request)
     {
+        string address = request.RequestUri!.ToString();
+        Authorizations.Add((address, request.Headers.Authorization?.ToString()));
         if (Failure is not null) return Failure();
 
-        string address = request.RequestUri!.ToString();
         string body = address switch
         {
             _ when address.EndsWith(TodoFile, StringComparison.Ordinal) => RepositoryCopies.Todo,

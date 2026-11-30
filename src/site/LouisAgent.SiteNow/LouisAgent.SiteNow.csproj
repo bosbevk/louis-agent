@@ -18,6 +18,9 @@
   <ItemGroup>
     <!-- The report's records the page draws, so the reader fills the very types the host sends. -->
     <ProjectReference Include="..\..\web\LouisAgent.Web\LouisAgent.Web.csproj" />
+    <!-- The API, for the builder's door to a host's own routes, the open mark a public route carries, and the error
+         a route answers with, so /now is gated and answers as the API's own routes do. -->
+    <ProjectReference Include="..\..\hosts\LouisAgent.Api\LouisAgent.Api.csproj" />
   </ItemGroup>
 
 </Project>

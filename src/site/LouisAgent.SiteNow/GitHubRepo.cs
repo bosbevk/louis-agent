@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Net.Http.Headers;
 using System.Text.Json;
 using LouisAgent.SiteNow.GitHub;
 using LouisAgent.SiteNow.Reading;
@@ -15,11 +16,14 @@ namespace LouisAgent.SiteNow;
 /// only ever see our own records. The files come raw from raw.githubusercontent.com; the commits from the REST API, a
 /// hundred to a page, newest first, read while a page comes back full. A refusal that says the rate limit is spent
 /// throws <see cref="GitHubLimitedException"/> with when it resets, and any other failure throws as
-/// <see cref="HttpClient"/> does. The host gives the client its User-Agent, which GitHub requires.
+/// <see cref="HttpClient"/> does. The host gives the client its User-Agent, which GitHub requires. With a token in its
+/// options, the REST API's calls carry it as a bearer token, so they count against the token's limit and not the
+/// address's; a raw file needs none, so it never carries it.
 /// </remarks>
 /// <seealso href="https://docs.github.com/en/rest/commits/commits#list-commits">GitHub's REST API: list commits</seealso>
+/// <seealso href="https://docs.github.com/en/rest/authentication/authenticating-to-the-rest-api">GitHub's REST API: authenticating</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0041-json-through-records-by-hand-only-for-bytes.md">ADR 0041: JSON through records</seealso>
-public sealed class GitHubRepo(HttpClient http)
+public sealed class GitHubRepo(HttpClient http, NowOptions options)
 {
     /// <summary>The repository the page reads, and the branch whose state it shows.</summary>
     private const string Repository = "bosbevk/louis-agent";
@@ -48,6 +52,9 @@ public sealed class GitHubRepo(HttpClient http)
 
     private const string ApiVersionHeader = "X-GitHub-Api-Version";
     private const string ApiVersion = "2022-11-28";
+
+    /// <summary>How a token is sent to the REST API: the scheme GitHub takes for every kind of token.</summary>
+    private const string Bearer = "Bearer";
 
     /// <summary>One round: the three files, then every commit on main since the three weeks began.</summary>
     public async Task<RepositoryCopy> ReadAsync(RecentDays recent, CancellationToken cancellationToken)
@@ -89,6 +96,9 @@ public sealed class GitHubRepo(HttpClient http)
         using var request = new HttpRequestMessage(HttpMethod.Get, address);
         request.Headers.Accept.ParseAdd(ApiMediaType);
         request.Headers.Add(ApiVersionHeader, ApiVersion);
+        // With a token the commits count against its own limit, not the address's sixty calls an hour.
+        if (options.GitHubToken is { } token)
+            request.Headers.Authorization = new AuthenticationHeaderValue(Bearer, token);
 
         string answer = await AnswerAsync(request, cancellationToken);
         return JsonSerializer.Deserialize<List<GitHubCommit>>(answer, GitHubJson.Options) ?? [];

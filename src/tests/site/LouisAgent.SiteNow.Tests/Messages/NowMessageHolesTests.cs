@@ -12,5 +12,6 @@ public class NowMessageHolesTests
     /// <summary>Each of the reader's texts with holes has a matching record.</summary>
     [Test]
     public void EveryMessageWithHoles_NamesItsRecord() =>
-        Assert.That(MessageHoles.Problems([typeof(NowLogMessage), typeof(NowErrorMessage)]), Is.Empty);
+        Assert.That(MessageHoles.Problems([typeof(NowLogMessage), typeof(NowErrorMessage), typeof(NowUserText)]),
+            Is.Empty);
 }

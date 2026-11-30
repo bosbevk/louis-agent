@@ -1,5 +1,3 @@
-using LouisAgent.Web.Now;
-using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Time.Testing;
 
@@ -132,15 +130,30 @@ public class NowCacheTests
         });
     }
 
-    /// <summary>A cache over a fake GitHub, with a memory cache and a clock that read the same fake time.</summary>
+    /// <summary>
+    /// The cache owns its memory, so once it is disposed it can't be asked again: its memory went with it.
+    /// </summary>
+    [Test]
+    public async Task OnceDisposed_ItsMemoryIsGone()
+    {
+        var (_, _, cache) = Built();
+        await cache.ReportAsync(CancellationToken.None);
+
+        cache.Dispose();
+
+        Assert.ThrowsAsync<ObjectDisposedException>(() => cache.ReportAsync(CancellationToken.None));
+    }
+
+    /// <summary>
+    /// A cache over a fake GitHub and the fake time alone: the cache's own memory reads its time from the same clock.
+    /// </summary>
     private static Setup Built()
     {
         var gitHub = new FakeGitHub();
         var time = new FakeTimeProvider(Start);
-        var memoryOptions = new MemoryCacheOptions { Clock = new CacheClock(time) };
-        var memory = new MemoryCache(memoryOptions);
 
-        var cache = new NowCache(new GitHubRepo(gitHub.Client()), memory, time, NullLogger<NowCache>.Instance);
+        var cache = new NowCache(new GitHubRepo(gitHub.Client(), NowOptions.Unset), time,
+            NullLogger<NowCache>.Instance);
         return new Setup(gitHub, time, cache);
     }
 }

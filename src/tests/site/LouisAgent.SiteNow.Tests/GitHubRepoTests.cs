@@ -21,7 +21,7 @@ public class GitHubRepoTests
     {
         var gitHub = new FakeGitHub();
 
-        var copy = await new GitHubRepo(gitHub.Client()).ReadAsync(Recent, CancellationToken.None);
+        var copy = await Unauthenticated(gitHub).ReadAsync(Recent, CancellationToken.None);
 
         Assert.Multiple(() =>
         {
@@ -45,7 +45,7 @@ public class GitHubRepoTests
         gitHub.CommitPages.Add(FakeGitHub.Page(fullPage));
         gitHub.CommitPages.Add(FakeGitHub.Page(FakeGitHub.Commit("fix(fx306): the last one", "2026-11-10T00:00:38Z")));
 
-        var copy = await new GitHubRepo(gitHub.Client()).ReadAsync(Recent, CancellationToken.None);
+        var copy = await Unauthenticated(gitHub).ReadAsync(Recent, CancellationToken.None);
 
         var pages = gitHub.Handler.Requests.Select(request => request.Url)
             .Where(url => url.StartsWith(FakeGitHub.CommitsAddress, StringComparison.Ordinal)).ToList();
@@ -71,7 +71,7 @@ public class GitHubRepoTests
         gitHub.CommitPages[0] = FakeGitHub.Page(
             FakeGitHub.Commit("feat(f172.7): read live\\n\\nThe body says more.", "2026-11-29T23:30:00-02:00"));
 
-        var copy = await new GitHubRepo(gitHub.Client()).ReadAsync(Recent, CancellationToken.None);
+        var copy = await Unauthenticated(gitHub).ReadAsync(Recent, CancellationToken.None);
 
         var readLive = new Commit("feat(f172.7): read live", new DateOnly(2026, 11, 30));
         Assert.That(copy.Commits, Is.EqualTo(new[] { readLive }));
@@ -85,7 +85,7 @@ public class GitHubRepoTests
         var gitHub = new FakeGitHub { Failure = () => FakeGitHub.LimitSpent(resetAt) };
 
         var spent = Assert.ThrowsAsync<GitHubLimitedException>(() =>
-            new GitHubRepo(gitHub.Client()).ReadAsync(Recent, CancellationToken.None));
+            Unauthenticated(gitHub).ReadAsync(Recent, CancellationToken.None));
 
         Assert.That(spent.Limit.ResetAt, Is.EqualTo(resetAt));
     }
@@ -97,8 +97,61 @@ public class GitHubRepoTests
         var gitHub = new FakeGitHub { Failure = () => new HttpResponseMessage(HttpStatusCode.Forbidden) };
 
         var failed = Assert.ThrowsAsync(Is.TypeOf<HttpRequestException>(), () =>
-            new GitHubRepo(gitHub.Client()).ReadAsync(Recent, CancellationToken.None));
+            Unauthenticated(gitHub).ReadAsync(Recent, CancellationToken.None));
 
         Assert.That(failed, Is.Not.Null);
     }
+
+    /// <summary>
+    /// With a token, every call to the REST API carries it as a bearer token, and no raw file call does: a raw file
+    /// needs none, and the token goes nowhere it isn't needed.
+    /// </summary>
+    [Test]
+    public async Task WithAToken_OnlyTheApiCallsCarryIt()
+    {
+        var gitHub = new FakeGitHub();
+        var withToken = new NowOptions(GitHubToken: "a-read-only-token");
+
+        await new GitHubRepo(gitHub.Client(), withToken).ReadAsync(Recent, CancellationToken.None);
+
+        var api = gitHub.Authorizations.Where(call => IsApiCall(call.Url));
+        var raw = gitHub.Authorizations.Where(call => !IsApiCall(call.Url));
+        Assert.Multiple(() =>
+        {
+            Assert.That(api.Select(call => call.Authorization), Is.EqualTo(new[] { "Bearer a-read-only-token" }));
+            Assert.That(raw.Select(call => call.Authorization), Has.Exactly(3).Null);
+        });
+    }
+
+    /// <summary>Without a token, no call carries one, and GitHub is read as anyone reads it.</summary>
+    [Test]
+    public async Task WithoutAToken_NoCallCarriesOne()
+    {
+        var gitHub = new FakeGitHub();
+
+        await Unauthenticated(gitHub).ReadAsync(Recent, CancellationToken.None);
+
+        Assert.That(gitHub.Authorizations.Select(call => call.Authorization), Has.Exactly(4).Null);
+    }
+
+    /// <summary>
+    /// A refusal the token was sent with says nothing of the token: the failure's words reach the host's log.
+    /// </summary>
+    [Test]
+    public void AFailureWithAToken_DoesNotSayTheToken()
+    {
+        var withToken = new NowOptions(GitHubToken: "a-read-only-token");
+        var refused = new FakeGitHub { Failure = () => new HttpResponseMessage(HttpStatusCode.Unauthorized) };
+
+        var failed = Assert.ThrowsAsync<HttpRequestException>(() =>
+            new GitHubRepo(refused.Client(), withToken).ReadAsync(Recent, CancellationToken.None));
+
+        Assert.That(failed!.ToString(), Does.Not.Contain("a-read-only-token"));
+    }
+
+    /// <summary>A call to the REST API, where the commits are; every other call is for a raw file.</summary>
+    private static bool IsApiCall(string url) => url.StartsWith(FakeGitHub.CommitsAddress, StringComparison.Ordinal);
+
+    /// <summary>A reader with no token, as a host with none set has.</summary>
+    private static GitHubRepo Unauthenticated(FakeGitHub gitHub) => new(gitHub.Client(), NowOptions.Unset);
 }
