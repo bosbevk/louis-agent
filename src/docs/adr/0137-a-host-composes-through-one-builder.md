@@ -1,6 +1,7 @@
 # 0137. A host composes through one builder
 
-**Status:** Accepted · **Date:** 2026-11-29 · **Recorded:** 2026-11-29
+**Status:** Accepted · **Date:** 2026-11-29 · **Recorded:** 2026-11-29 · **Amended:** 2026-11-30 (F140.3, Louis's pick
+"Amend ADR 0137": an agent ships as one package)
 
 ![A host composes through one builder: one AddLouisAgent call on .NET's host builder, bare names for the host's parts and Add for the catalogue, a pack's settings the host's, and the catalogue from one source](diagrams/0137-a-host-composes-through-one-builder.svg)
 
@@ -38,6 +39,11 @@ framework: every host library and every program on it.
   agent only asks for a pack by its type and passes no settings. `AddPack<T>()` has no `new()` constraint: a type is
   the host's instance of it, else one built from its parameterless constructor, else start-up stops and names it. The
   same type asked for twice is one pack, and two instances of one type stop start-up.
+- **An agent ships as one package.** Its project, `LouisAgent.Agents.{Agent}`, holds one extension method on the
+  builder, in the package's own namespace, named `Add` and the agent (`AddGuide()`): it asks for each pack the
+  identity names by its type and adds the identity. The identity's project stays on the contracts alone, and the packs
+  stay packages of their own the agent's package depends on. A host adds the agent with that one line and writes no
+  catalogue for it; an agent's eval file travels with its identity, and a recorded run stays with the host.
 - **The catalogue comes from one source**: a whole one with `AddCatalog`, or one built with the `Add…` calls, never both.
 - **The `.env` files load first**, inside `AddLouisAgent` and before the program's lambda runs, and the host's
   configuration is reloaded in place, so a pack built with its settings in the lambda reads them.
@@ -56,7 +62,7 @@ framework: every host library and every program on it.
 - A program is a few lines, and a part a library adds is one method a host calls, with no change to core.
 - A name can't drift from what the method does: a bare method that adds to the catalogue, or an `Add…` one that
   doesn't, fails the build's tests.
-- A host must know which of its agents' packs take settings, since it adds those itself. An agent that needs its own
+- A host adds an agent with one line and knows only which of its packs take settings, since it adds those itself. An agent that needs its own
   setup of a pack another agent shares can't have one; that case is planned when a real agent brings it.
 - Core references `Microsoft.Extensions.Hosting.Abstractions`, and the CLI's and ACP's libraries
   `Microsoft.Extensions.Hosting`.
