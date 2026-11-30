@@ -8,11 +8,14 @@ namespace LouisAgent.Core.Agent.Approvals.Answers;
 /// <summary>
 /// A chat's answers to its requests for approval, kept apart from its history until every request has one. Keeping
 /// an answer runs nothing; the answers leave together, as the one message the turn that goes on sends, and only then
-/// does the tool loop run the approved calls.
+/// does the tool loop run the approved calls. The set is resolved whole: when the person writes before every request
+/// has its answer, each request of the set is rejected, a kept approval too, and nothing from it runs.
 /// </summary>
 /// <remarks>
 /// An answer is a request's id and yes or no, never a call: the call an approval runs is a copy of the one the chat
-/// asked about, found in its own history, so an answer can't carry other arguments or a call never asked about.
+/// asked about, found in its own history, so an answer can't carry other arguments or a call never asked about. A kept
+/// approval is only a recorded answer in a set not yet whole, never a decision that has run, so new words from the
+/// person, who may be saying "wait", come before it.
 /// </remarks>
 internal sealed class ApprovalAnswers
 {
@@ -33,8 +36,34 @@ internal sealed class ApprovalAnswers
             return new ApprovalAnswerReceipt(ApprovalAnswerStatus.AlreadyAnswered, Outstanding(pending));
 
         var request = pending.Waiting.Single(waiting => waiting.RequestId == requestId);
-        _kept[requestId] = AnswerTo(request, approved);
+        _kept[requestId] = approved
+            ? AnswerTo(request, approved, reason: null)
+            : AnswerTo(request, approved, AgentToolMessage.ApprovalRejected);
         return new ApprovalAnswerReceipt(ApprovalAnswerStatus.Recorded, Outstanding(pending));
+    }
+
+    /// <summary>Every request that waits has its answer kept, so the set can go on.</summary>
+    public bool Whole(IReadOnlyList<ChatMessage> history)
+    {
+        var pending = PendingApprovals.In(history);
+        return pending.Readable && pending.Waiting.Count > 0 && Outstanding(pending) == 0;
+    }
+
+    /// <summary>
+    /// What the person's new message closes, sent before it: every request that waits, answered as a rejection that
+    /// says they wrote instead, with the kept answers dropped; nothing when no request waits.
+    /// </summary>
+    public IReadOnlyList<ChatMessage> WrittenOver(IReadOnlyList<ChatMessage> history)
+    {
+        var pending = PendingApprovals.In(history);
+        if (!pending.Readable)
+            throw new InvalidOperationException(MessageText.Format(AgentErrorMessage.ApprovalHistoryUnreadable));
+        if (pending.Waiting.Count == 0) return [];
+
+        _kept.Clear();
+        var rejections = pending.Waiting
+            .Select(request => AnswerTo(request, approved: false, AgentToolMessage.ApprovalNotAnswered));
+        return [new ChatMessage(ChatRole.User, [.. rejections])];
     }
 
     /// <summary>
@@ -65,14 +94,15 @@ internal sealed class ApprovalAnswers
         pending.Waiting.Count(request => !_kept.ContainsKey(request.RequestId));
 
     /// <summary>
-    /// The answer to a request, on a copy of its call; a rejection tells the model the person said no.
+    /// The answer to a request, on a copy of its call, with what the model is told of a rejection.
     /// </summary>
-    private static ToolApprovalResponseContent AnswerTo(ToolApprovalRequestContent request, bool approved)
+    private static ToolApprovalResponseContent AnswerTo(ToolApprovalRequestContent request, bool approved,
+        AgentToolMessage? reason)
     {
         var copy = FunctionCallCopy.Of((FunctionCallContent)request.ToolCall);
         return new ToolApprovalResponseContent(request.RequestId, approved, copy)
         {
-            Reason = approved ? null : MessageText.Format(AgentToolMessage.ApprovalRejected)
+            Reason = reason is { } said ? MessageText.Format(said) : null
         };
     }
 }

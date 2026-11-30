@@ -96,4 +96,8 @@ public enum AgentToolMessage
     [Description(
         "The person said no to this call, so it was not run. Tell them, and don't make it again unless they ask.")]
     ApprovalRejected,
+
+    [Description(
+        "The person wrote instead of answering, so this call was not run; don't make it again unless they ask.")]
+    ApprovalNotAnswered,
 }

@@ -93,11 +93,23 @@ internal sealed class TurnRunner(
     public async Task<string> ProcessAsync(Conversation conversation, string userInput,
         CancellationToken cancellationToken = default)
     {
+        // A whole set of answers goes on first, as its own turn; the person's words are the turn after it.
+        string answered = conversation.Answers.Whole(conversation.Messages)
+            ? await ProcessTurnAsync(conversation, [conversation.Answers.Take(conversation.Messages)],
+                cancellationToken)
+            : string.Empty;
+        return answered + await ProcessTurnAsync(conversation, conversation.Saying(userInput), cancellationToken);
+    }
+
+    /// <summary>One turn, opened by the messages it sends, its reply read whole.</summary>
+    private async Task<string> ProcessTurnAsync(Conversation conversation, IReadOnlyList<ChatMessage> opening,
+        CancellationToken cancellationToken)
+    {
         // The turn's span holds the tool loop's; a failure is recorded on it and still reaches the host.
         using var span = TurnSpans.Start(agentName);
         try
         {
-            ChatOptions chatOptions = Begin(conversation, Said(conversation, userInput));
+            ChatOptions chatOptions = Begin(conversation, opening);
             // The loop's final request puts back these tools, the conversation's, never the engine's live list.
             using var tools = TurnTools.Begin(conversation.Tools ?? [], conversation);
             ChatResponse response = await chatClient.GetResponseAsync(ToolLoopHistory.From(conversation.Messages),
@@ -123,9 +135,17 @@ internal sealed class TurnRunner(
     /// (<see cref="FunctionCallContent"/>) and its outcome (<see cref="FunctionResultContent"/>). The completed turn is
     /// recorded in <paramref name="conversation"/> once the stream ends.
     /// </summary>
-    public IAsyncEnumerable<ChatResponseUpdate> StreamAsync(Conversation conversation, string userInput,
-        CancellationToken cancellationToken = default) =>
-        StreamTurnAsync(conversation, () => Said(conversation, userInput), userInput, cancellationToken);
+    public async IAsyncEnumerable<ChatResponseUpdate> StreamAsync(Conversation conversation, string userInput,
+        [EnumeratorCancellation] CancellationToken cancellationToken = default)
+    {
+        // A whole set of answers goes on first, as its own turn; the person's words are the turn after it.
+        if (conversation.Answers.Whole(conversation.Messages))
+            await foreach (var update in StreamAnswersAsync(conversation, cancellationToken))
+                yield return update;
+        var said = StreamTurnAsync(conversation, () => conversation.Saying(userInput), userInput, cancellationToken);
+        await foreach (var update in said)
+            yield return update;
+    }
 
     /// <summary>
     /// The turn the chat's kept answers to its requests for approval send, streamed as a prompt's turn is; refused,
@@ -133,15 +153,16 @@ internal sealed class TurnRunner(
     /// </summary>
     public IAsyncEnumerable<ChatResponseUpdate> StreamAnswersAsync(Conversation conversation,
         CancellationToken cancellationToken = default) =>
-        StreamTurnAsync(conversation, () => conversation.Answers.Take(conversation.Messages), string.Empty,
+        StreamTurnAsync(conversation, () => [conversation.Answers.Take(conversation.Messages)], string.Empty,
             cancellationToken);
 
     /// <summary>
-    /// One streamed turn, opened by the message it sends, made as the stream starts; the person's words, when they
+    /// One streamed turn, opened by the messages it sends, made as the stream starts; the person's words, when they
     /// typed any, say whether they asked to stop.
     /// </summary>
     private async IAsyncEnumerable<ChatResponseUpdate> StreamTurnAsync(Conversation conversation,
-        Func<ChatMessage> opening, string userInput, [EnumeratorCancellation] CancellationToken cancellationToken)
+        Func<IReadOnlyList<ChatMessage>> opening, string userInput,
+        [EnumeratorCancellation] CancellationToken cancellationToken)
     {
         using var span = TurnSpans.Start(agentName);
         ChatOptions chatOptions = Begin(conversation, opening());
@@ -261,18 +282,12 @@ internal sealed class TurnRunner(
     }
 
     /// <summary>
-    /// The person's words, after anything they did outside the chat that the model hasn't heard of.
-    /// </summary>
-    private static ChatMessage Said(Conversation conversation, string userInput) =>
-        new(ChatRole.User, conversation.WithNotes(userInput));
-
-    /// <summary>
-    /// Starts a turn: the message it sends added, and the request's options (the output limit, thinking, the
+    /// Starts a turn: the messages it sends added, and the request's options (the output limit, thinking, the
     /// conversation's tools). Nothing already sent is changed, the system prompt included.
     /// </summary>
-    private ChatOptions Begin(Conversation conversation, ChatMessage opening)
+    private ChatOptions Begin(Conversation conversation, IReadOnlyList<ChatMessage> opening)
     {
-        conversation.Add(opening);
+        conversation.AddRange(opening);
 
         var chatOptions = new ChatOptions { MaxOutputTokens = MaxOutputTokens };
         if (thinking is { } effort)

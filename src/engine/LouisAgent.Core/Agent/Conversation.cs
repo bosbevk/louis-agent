@@ -80,11 +80,21 @@ public sealed class Conversation
     internal ApprovalAnswers Answers { get; } = new();
 
     /// <summary>
+    /// What the person's new message sends: the rejection of any request for approval they wrote over instead of
+    /// answering, then their words with the notes kept since the last turn.
+    /// </summary>
+    internal List<ChatMessage> Saying(string userInput) =>
+    [
+        .. Answers.WrittenOver(_messages),
+        new(ChatRole.User, WithNotes(userInput))
+    ];
+
+    /// <summary>
     /// The person's words, after a system-reminder of the notes kept since the last turn, as Claude Code tells its
     /// model what changed outside its view; each note is told once. Appended as part of the new message, so nothing
     /// already sent changes (ADR 0008).
     /// </summary>
-    internal string WithNotes(string userInput)
+    private string WithNotes(string userInput)
     {
         if (_notes.Count == 0) return userInput;
 

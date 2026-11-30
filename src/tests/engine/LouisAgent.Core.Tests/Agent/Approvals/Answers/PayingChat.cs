@@ -18,11 +18,11 @@ internal sealed class PayingChat
     private readonly PayTools _tools = new();
 
     /// <summary>
-    /// A chat whose model pays these amounts in its first answer, and says it is done to the next two.
+    /// A chat whose model pays these amounts in its first answer, and says it is done to the next three.
     /// </summary>
     public PayingChat(params int[] amounts)
     {
-        Model = new FakeChatClient(_ => PayEach(amounts), _ => Done(), _ => Done());
+        Model = new FakeChatClient(_ => PayEach(amounts), _ => Done(), _ => Done(), _ => Done());
         Engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), Model, TestPaths.Agent())
             .WithToolsets([_tools]).WithApprovals(AskBeforeDestructive.Instance).Build();
         Conversation = Engine.StartConversation();
@@ -57,13 +57,20 @@ internal sealed class PayingChat
     }
 
     /// <summary>The person writes again, and the turn is streamed whole.</summary>
-    public async Task<List<ChatResponseUpdate>> SayAsync(string words)
+    public async Task<List<ChatResponseUpdate>> SayAsync(string words,
+        CancellationToken cancellationToken = default)
     {
         var updates = new List<ChatResponseUpdate>();
-        await foreach (var update in Engine.StreamPromptAsync(Conversation, words))
+        await foreach (var update in Engine.StreamPromptAsync(Conversation, words, cancellationToken))
             updates.Add(update);
         return updates;
     }
+
+    /// <summary>What the model was told for this call, in the last request it was sent.</summary>
+    public string? ResultSentFor(string callId) => Model.Requests[^1].Messages
+        .SelectMany(message => message.Contents)
+        .OfType<FunctionResultContent>()
+        .SingleOrDefault(result => result.CallId == callId)?.Result?.ToString();
 
     /// <summary>The model says it is done.</summary>
     private static ChatResponse Done() => new(new ChatMessage(ChatRole.Assistant, "done"));
