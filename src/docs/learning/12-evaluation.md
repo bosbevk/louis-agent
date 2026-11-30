@@ -2,8 +2,9 @@
 
 > **Skill:** #12 in the [goal](../GOAL.md)'s map, with #16 (human in the loop), a nod to #15 (least privilege) and side
 > lessons for #17, #4 and #3 · **Stages:** F18 steps 6.3 to 6a.5, the judge calibrated and then checked from the portal
-> (2026-10-26 to 27); the rest of F18 and its first v2 baseline (2026-10-29); F49.2b, the generic checks (2026-10-31); F126.1, the old evals deleted, and F126.2, the file and the grading (2026-11-22); F126.3.1, runs, F126.3.2, the run pages, and F126.3.3, the page a conversation names (2026-11-23)
-> · **Written by** Claude, for Louis to read (2026-10-27, extended 2026-10-29, 2026-10-31, 2026-11-22 and 2026-11-23)
+> (2026-10-26 to 27); the rest of F18 and its first v2 baseline (2026-10-29); F49.2b, the generic checks (2026-10-31); F126.1, the old evals deleted, and F126.2, the file and the grading (2026-11-22); F126.3.1, runs, F126.3.2, the run pages, and F126.3.3, the page a conversation names (2026-11-23);
+> F185.5, one live recording for a changed prompt, and F185 closed (2026-11-30)
+> · **Written by** Claude, for Louis to read (2026-10-27, extended 2026-10-29, 2026-10-31, 2026-11-22, 2026-11-23 and 2026-11-30)
 
 What this answers: how we know the model that grades the cook's answers sees what you see, what it took to get it there, and
 why the check is now a button in the admin portal instead of four commands in a terminal.
@@ -729,6 +730,107 @@ facts that code checks and criteria a judge marks, a person's flip when the judg
 an admin page, re-grades that ask the judge only what changed, and replays that play back the model's and the tools'
 answers for nothing. Three agents on three hosts are measured by it, each with a baseline that every pull request
 replays.
+
+## The card, one live recording for a changed prompt, and F185 closed (F185.5, 2026-11-30)
+
+F185.5 is the last child of F185, After hours. It draws the card a shared link shows, brings the brand guide up to
+what the site shows, and teaches the guide the new landing. It sits in this write-up because of the third job. The
+guide's list of pages is in every request it makes, so changing one line of it meant paying for a live run. That is
+a lesson about what a recording is a recording of.
+
+**A recording is of the whole prompt.** The guide's eval replays for nothing because each recorded answer is kept
+with the request that got it. `site-pages`, the guide's index of the site's pages, is always loaded, so it is part
+of every one of those requests. F185.3 rebuilt the landing and left that index alone for exactly this reason. Its
+line for the landing went on saying "a website with an agent, what it does, the demos, custom agents and who builds
+it", when custom agents and who builds it had left the page. Louis's pick then was "Wait for F185.5, record once",
+so all of F185 shares one paid run. Here the line changed to the page's six sections in their order, with a test
+that holds them, and the replay went red at once, as it should: "The recording no longer answers, so it is out of
+date and a live run is needed", and the reason, "the system prompt changed". Until the new recording landed, one
+of the site's tests failed on purpose. A replay that says when it is stale is worth more than one that stays green,
+because a green replay of an old prompt measures an agent nobody ships.
+
+**The one live run.** The guide's first baseline, in F126.5.1 above, was three repeats of twelve conversations for
+$0.090. This one, `20261130-084834-guide`, was one repeat of the same twelve. It took a little over two minutes and
+cost $0.0278, the agent's part $0.0195 and the judge's $0.0083, and all twelve conversations passed, so it found
+nothing to fix. Its twelve trials and the 92 answers they name took the old run's place in
+`src/site/recordings/evals/guide/`, and `GuideEvalReplayTests` passed again with no key.
+
+**The live check in the lit window.** Louis asked, on the morning of the build, that "in .5 we must make sure the
+guide works on the new design". An eval can't answer that. A run plays its conversations over the sessions API
+and never draws a page, so it can't see whether the widget standing in the landing's lit window answers there. So
+the check was made by hand and paid for once: the site run with a model key, and the guide in the lit window asked
+three things. They were a small owner's question, what the site does, and a question whose answer is on another
+page. The page's clock was held at 20:00, so the street was at night, and it was asked at 1920 by 1080 and again at
+390 wide.
+
+Asked "I run a guesthouse and miss enquiries at night, can this help?", it said yes, that is exactly what this is
+for, moved the page to the morning-after card where the request waits, and offered the guesthouse demo. Asked "What
+does this site do?", it said the site sells a website with an AI agent in its corner for small businesses, that the
+agent answers customers day and night, and that Louis builds it, hosts it and keeps it running. Asked "What does it
+cost?", it said every quote is made on request after a short call, and offered to pass the visitor's details on or
+to show the contact page. It opened no page for that one, which is what its `what-we-sell` skill tells it to do.
+
+The check cost about $0.009 over four conversations. It also showed something no eval would: in the window's small
+box, an answer that ends in choice cards scrolls its own words out of sight, so a visitor sees the cards and has to
+scroll up for the sentence. And the guide said "Good morning" on a night street, because only the browser's clock
+was held and the server's was not. The screenshots were kept with the project's files, not in the repository.
+
+**A picture drawn from data.** The old card was a photograph. The tool started the site, opened the landing's brand
+section and photographed the glass orb there. F185.3 took that section off the landing, and the tool could draw
+nothing. The new card photographs no site. It reads the landing's own street picture from the site's web root and
+lays it into the card's page as a data address, so nothing has to start, and drawing the card again picks up a
+change to the street. Three options were drawn at full size and at 400 wide, since a link preview is small: the
+landing's opening on a card, a guest's question at 23:07 with the start of the answer, and the old card at night.
+Louis picked the first, the landing's opening line over the street with the guesthouse's lit window. The first
+drawing carried the name's o as the flat disc with the l in it. Of that he said "small o without the l is
+better", so on the card the o is a plain violet dot the size of a small letter, and the site's own name is
+unchanged. The card is 1200 by 630 points drawn at twice that, and the file is about 360 KB where the photograph
+was about 690 KB. The contrast of its words was worked out, as it is for the theme's: the line reads at 16.6 to 1
+on the night card and 11.8 to 1 on the dusk one, and the address at 10.0 and 9.6.
+
+**What couldn't be checked.** Facebook's, LinkedIn's and WhatsApp's own pages on what a link preview takes
+couldn't be opened from the cloud container, so their figures weren't read that day, and the card keeps the size
+and shape the old one had. How a real preview shows it was not seen from there either. That is a look in a preview
+tool, on a machine that can reach them.
+
+**F185 in one piece.** It began with a design Louis turned down. He had asked for a new theme, and the first one
+drawn was a card shaped as an answer, in pale violet: "this theme is too bland, this is not what I want it has to
+explain what we are about, I do not even see images beingh used." Then: "think of a new theme totally new",
+"redesign the home page and text". The idea he picked is one picture. It is 23:07 on a small-town main street,
+every shop has CLOSED on its door, and one window is lit, the guesthouse's, where the guide is answering. It says
+what the site's heading says: your doors close at five, your website doesn't. His picks, one card each:
+
+| The choice | His pick |
+|---|---|
+| Which idea, of After hours and The roster | "After hours" |
+| The example in the picture | "guesthouse as an example": the lit building is Seemeeu Guesthouse, with its demo's own words |
+| Whose theme it is | "louis-agent.dev's own", then changed during the build to "In the framework, beside glass" |
+| What a first visit sees | "By the visitor's clock": night after five in the afternoon, dusk by day |
+| Glass and flat on this site | "Keep all three" |
+| The orb and the guide | "B": the orb sits in the lit window and the guide opens there |
+| How the guide gets there | "A fourth way to stand, in place", in the framework |
+| The buttons that hang like door signs | "Every button, a framework name" |
+| A card at night | "A, lit windows": bright in both styles |
+| The picture behind every page | "Sky only": the street is the landing's own picture |
+| The sign's two strings | "A, two lines as a value" |
+
+Five children built it, each with its own write-up. F185.1 made the look a theme that is only values
+([skill 20](20-extensibility.md)). F185.2 taught the guide to stand in a place a page gives it, one talk drawn in
+two places ([skill 9](09-sessions-and-state.md)). F185.3 built the landing, with the product working where the page
+explains it ([skill 3](03-prompt-design.md)). F185.4 opens the site by the visitor's clock, proved with a clock
+held still ([skill 18](18-testing-and-shipping.md)). F185.5 is this section. The plan drew five sections and the
+page was built with six: where it runs is on it too. The mockup the plan was drawn from is at
+https://claude.ai/artifact/E7xybbLmfbuqqEj9dWofiT, kept with its pictures and the scripts that drew them in the
+project's files, in `designs/new-theme-2/`. What After hours still doesn't do is in the TODO's known limitations:
+a diagram keeps its own palette there, and there is no moon on a phone, among others.
+
+Louis froze the frontend on 2026-11-30 and kept F185.5 inside the freeze, as the close of the current theme. With
+F185 closed, no frontend feature is open under that exception.
+
+**In the field's words:** Fowler's *self-initializing fake*, which here fails loudly when it is stale; *context
+engineering*, since what is always loaded is paid for in every request and pinned by every recording; an
+*end-to-end check* against the real model, for what a harness can't see; and *Open Graph*, the tags a link preview
+reads.
 
 ## The limits, said plainly
 
