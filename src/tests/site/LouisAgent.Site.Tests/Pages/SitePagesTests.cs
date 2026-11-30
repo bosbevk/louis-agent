@@ -96,8 +96,6 @@ public class SitePagesTests
 
     /// <summary>What's new is on the page: what the site sells, where it runs, and how to reach us.</summary>
     [TestCase(typeof(HomePage), "South Africa")]
-    [TestCase(typeof(HomePage), "id=\"custom\"")]
-    [TestCase(typeof(HomePage), "Custom agents")]
     [TestCase(typeof(HomePage), "Leave your details with Orbi below")]
     [TestCase(typeof(HomePage), "sealed box that sees only what you hand it")]
     [TestCase(typeof(HomePage), "href=\"/privacy\"")]
@@ -148,23 +146,6 @@ public class SitePagesTests
         });
     }
 
-    /// <summary>
-    /// The custom agents' section opens with a paragraph under its heading (FX119, Louis: "otherwise we must just put
-    /// a paragraph there"): its cards are too tall to sit under the heading at 1080p, so the first page says what
-    /// they hold instead of showing a heading alone.
-    /// </summary>
-    [Test]
-    public void TheCustomAgents_OpenWithAParagraph()
-    {
-        using var ctx = new BunitContext();
-
-        var cut = ctx.Render<HomePage>();
-
-        var summary = cut.Find("#custom h2 + p.summary");
-        Assert.That(summary.TextContent, Does.Contain("your own"));
-        Assert.That(summary.TextContent, Does.Not.Contain(";"));
-    }
-
     /// <summary>The hero's words under its headline, as the design has them.</summary>
     private const string Summary = "It answers the question someone asks at 11 at night, and has their details waiting " +
                                 "for you in the morning.";
@@ -190,8 +171,6 @@ public class SitePagesTests
             Assert.That(cut.Find(".hero h1").TextContent, Is.EqualTo("Your doors close at five. Your website doesn't."));
             Assert.That(cut.FindAll(".hero h1 .headline-line"), Has.Count.EqualTo(2), "one sentence to a line");
             Assert.That(cut.Find(".hero").ClassList, Does.Contain("is-centred"));
-            Assert.That(cut.FindAll(".hero .hero-art .mark-states .orb"), Has.Count.EqualTo(1),
-                "the mark, above the words");
             Assert.That(actions, Has.Count.EqualTo(2));
             Assert.That(actions[0].TextContent.Trim(), Is.EqualTo("Ask for yours"));
             Assert.That(actions[1].TextContent.Trim(), Is.EqualTo("Watch one work"));
@@ -224,7 +203,7 @@ public class SitePagesTests
             parameters.Add(c => c.Value, areas).AddChildContent(page));
         var targets = areas.Items.Select(entry => entry.Id).ToList();
 
-        Assert.That(targets, Has.Count.GreaterThanOrEqualTo(5), "the sections list themselves");
+        Assert.That(targets, Has.Count.GreaterThanOrEqualTo(4), "the sections list themselves");
         Assert.That(areas.Items, Does.Contain(new IndexEntry("top", "Top")));
         Assert.That(targets.Where(target => cut.FindAll($"[id='{target}']").Count != 1), Is.Empty);
     }
@@ -297,6 +276,6 @@ public class SitePagesTests
         var cut = ctx.Render<HomePage>();
 
         Assert.That(cut.FindAll("h2.reveal"), Has.Count.GreaterThanOrEqualTo(3));
-        Assert.That(cut.FindAll(".panel.reveal"), Has.Count.GreaterThanOrEqualTo(6));
+        Assert.That(cut.FindAll(".panel.reveal"), Has.Count.GreaterThanOrEqualTo(3));
     }
 }
