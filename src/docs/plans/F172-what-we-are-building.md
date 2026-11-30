@@ -259,7 +259,18 @@ closing row is dropped, so the same work isn't shown twice.
 
 **What a site is, picked when step 4 broke four web tests.** The rule tests found a site as any project under a web
 folder or `src/site` that references `LouisAgent.Web`, so `LouisAgent.SiteNow`, a plain library, was taken for a
-site with no page. A site is now a Blazor WebAssembly app that references the framework. The fix of #643's broken
+site with no page. A site is now a Blazor WebAssembly app that references the framework.
+
+**Reading GitHub, picked when step 7 measured it.** Listing three weeks of commits is about 24 calls a refresh, not
+the few the plan counted, so a refresh can't live on the 60 calls an hour GitHub allows an address alone. Each host
+takes an optional read-only GitHub token, `NOW_GITHUB_TOKEN`, sent only on the call that lists the commits, kept in
+`.env.secrets` and taken to Azure by `deploy.ps1` as the vault secret `now-github-token`. A long headline ends at its
+last whole clause that fits, and only at a word when its first clause alone is too long. The open rows that named
+their children in words now name them by id (F151, F131, F43), since the parts bar counts the ids a row names, and
+F16's row starts with its headline. The cache keeps its own `MemoryCache` over the clock it is given, so a host's
+cache settings can't reach it. The route is `GET /v1/site/now`, beside the sites' other open routes, and its code
+sits in `LouisAgent.SiteNow`'s `Hosting/` folder (`NowPart`, `NowEndpoints`, `NowHandlers`), as the API keeps its
+own, in place of the plan's `NowRoute`. The fix of #643's broken
 diagrams test, found on the way, went as its own small pull request, FX306.
 
 ## The records
