@@ -110,7 +110,7 @@ public class GitHubRepoTests
     public async Task WithAToken_OnlyTheApiCallsCarryIt()
     {
         var gitHub = new FakeGitHub();
-        var withToken = new NowOptions(GitHubToken: "a-read-only-token");
+        var withToken = new NowOptions { GitHubToken = "a-read-only-token" };
 
         await new GitHubRepo(gitHub.Client(), withToken).ReadAsync(Recent, CancellationToken.None);
 
@@ -140,7 +140,7 @@ public class GitHubRepoTests
     [Test]
     public void AFailureWithAToken_DoesNotSayTheToken()
     {
-        var withToken = new NowOptions(GitHubToken: "a-read-only-token");
+        var withToken = new NowOptions { GitHubToken = "a-read-only-token" };
         var refused = new FakeGitHub { Failure = () => new HttpResponseMessage(HttpStatusCode.Unauthorized) };
 
         var failed = Assert.ThrowsAsync<HttpRequestException>(() =>

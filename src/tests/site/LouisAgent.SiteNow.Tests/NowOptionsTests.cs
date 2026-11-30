@@ -32,7 +32,7 @@ public class NowOptionsTests
     [Test]
     public void WrittenOut_TheTokenIsNotShown()
     {
-        var options = new NowOptions(GitHubToken: "a-read-only-token");
+        var options = new NowOptions { GitHubToken = "a-read-only-token" };
 
         Assert.That(options.ToString(), Does.Not.Contain("a-read-only-token"));
     }
