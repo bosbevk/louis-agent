@@ -1298,6 +1298,21 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX303 · Something shared is given back by its owner, not cleared by whoever leaves
+
+A script beside a component is one module for the whole page, however many copies of the component are drawn. The
+click watch kept one listener in it, and each copy that started watching threw the last one out and set its own.
+That worked while a page had one guide. With two, the lit window's and the site's, the copy that left took the
+listener with it, and the copy that stayed had no way to know. So after a link from the landing, a click on a card
+did nothing, while the same page loaded directly worked, which is what made it hard to see. The same shape is in
+any shared thing with a "stop" that takes no argument: stop what, and whose? The fix gives each watch a ticket when
+it starts. The script keeps a list, tells the newest, and takes off only the ticket handed back. The ticket is
+needed because a reference to a .NET object arrives in the script as a new object on each call, so a copy can't be
+found again by what it is. The test runs the script as it ships, in a JavaScript engine inside the test project,
+with a made-up page and two made-up widgets. A test that only read the script's text could not have shown the
+order of who comes and who goes. Skill 18 (testing and shipping: state that outlives a component is tested with
+two of them, one leaving).
+
 ## FX302 · A rule at the front door is asked of every other way in
 
 The guide on the landing is drawn twice, in the lit window at the top and at the page's foot, and one small part,

@@ -294,9 +294,13 @@ yet? If so it tells the line, the line tells the kept guide, and the guide opens
 its caption or a corner's open panel. One answer is followed once. Back at the place the guide folds again, and a
 visitor who then scrolls away on their own, with no new answer, keeps the small button.
 
-A click on a piece of the page asks the guide as well, and it goes the way a button's question does. The page has
-one click watch, however many widgets draw the guide, so the widget whose watch hears the click may not be the one
-in front of the visitor. It hands the question to the line through its `Answerer`, and the widget that answers
+A click on a piece of the page asks the guide as well, and it goes the way a button's question does. Every widget
+brings a click watch of its own, and the page is listened to once for them all. The watch's script keeps each
+watch in the order it came and tells the newest, so the widget that hears the click may not be the one in front
+of the visitor. A widget that goes, as the lit window does when the visitor follows a link to another page, hands
+back the ticket it was given, and the script only takes that watch off its list. The widget that stays is told
+the next click, and the page is let go when no watch is left. The widget that hears a click
+hands the question to the line through its `Answerer`, and the widget that answers
 takes it and opens, as it does for the door. The piece the visitor picked is kept with the guide, on `KeptGuide`,
 and not on one widget. So its chip stands on whichever widget is drawn where the visitor is, and the next message
 typed there still carries it.
@@ -1440,7 +1444,8 @@ of one identity answering a door's question and a page move exactly once, throug
 replacing, and the module's watch read from its script. `AnswererTests` hold the line on its own,
 `PlaceWatchTests` the watch's callback and its start and stop, and
 `ChatWidgetBackAsAButtonTests` the site's widget folding to a button and staying one, and
-`PickedPieceWithTwoGuidesTests` a pick either widget's watch hears being answered where the visitor is. The door's
+`PickedPieceWithTwoGuidesTests` a pick either widget's watch hears being answered where the visitor is.
+`PieceWatchScriptTests` run the click watch's script as it ships, with two widgets watching and one going. The door's
 header button has `OpenAgentButtonTests`, and the site's search `SiteSearchTests`, which draw the places found, open
 one, and ask the agent from the last row.
 
