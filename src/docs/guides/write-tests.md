@@ -152,7 +152,7 @@ test.
 
 | Test | Holds |
 |---|---|
-| `ArchitectureTests` | Namespace = folder, core's layers used one way, no command line built as one string, core names no product or pack, no pack references another, no test project leans on core's tests |
+| `ArchitectureTests` | Namespace = folder, core's layers used one way, no command line built as one string, core names no product or pack, no pack references another, no test project leans on core's tests. It reads code with Roslyn and project files as XML (`Layout/Reading/`), so every form of a using and a name written out in full counts, and a string or a comment never does |
 | `FileSizeTests` | At most 200 lines a file (400 a test file); its `Oversized` list can only shrink ([ADR 0034](../adr/0034-code-a-person-can-maintain.md)) |
 | `RazorHasNoCodeTests` | No `@code` block in a `.razor`; its `PendingCode` list can only shrink |
 | `SkillsLayoutTests` | Every built-in prompt in its level's folder, embedded, a guide per toolset |

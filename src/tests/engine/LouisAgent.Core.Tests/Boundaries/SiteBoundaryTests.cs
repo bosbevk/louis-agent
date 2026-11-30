@@ -1,9 +1,9 @@
-using System.Xml.Linq;
+using LouisAgent.Core.Tests.Layout.Reading;
 
 namespace LouisAgent.Core.Tests.Boundaries;
 
 /// <summary>
-/// The framework's own website sits in <c>src/site/</c> (F124), built on the framework the way a customer's site is:
+/// The framework's own website sits in <c>src/site/</c>, built on the framework the way a customer's site is:
 /// it may use packs and an identity, which nothing else in <c>src/</c> does, and nothing else in <c>src/</c> uses it,
 /// so the engine, the hosts and the web can leave for their own repository without it.
 /// </summary>
@@ -36,10 +36,10 @@ public class SiteBoundaryTests
     public void OnlyTheSite_ReferencesAPackOrAnIdentity()
     {
         var found = FrameworkProjects()
-            .SelectMany(project => Targets(project)
-                .Where(target => target.StartsWith("packs/", StringComparison.Ordinal) ||
-                                 target.Contains(".Identities.", StringComparison.Ordinal))
-                .Select(target => $"{RepoPath(project)} -> {target}"));
+            .SelectMany(project => ProjectFile.For(project).References
+                .Where(reference => reference.File!.StartsWith("packs/", StringComparison.Ordinal) ||
+                                    reference.Reaches("LouisAgent.Identities"))
+                .Select(reference => $"{RepoPath(project)} -> {reference.File}"));
 
         Assert.That(found, Is.Empty);
     }
@@ -53,14 +53,7 @@ public class SiteBoundaryTests
                               !RepoPath(project).Contains("/obj/", StringComparison.Ordinal));
 
     /// <summary>Where each of a project's references points, from the repository's root.</summary>
-    private static IEnumerable<string> Targets(string project)
-    {
-        string folder = Path.GetDirectoryName(project)!;
-        return XDocument.Load(project).Descendants("ProjectReference")
-            .Select(reference => (string?)reference.Attribute("Include"))
-            .OfType<string>()
-            .Select(include => RepoPath(Path.GetFullPath(Path.Combine(folder, include.Replace('\\', '/')))));
-    }
+    private static IEnumerable<string> Targets(string project) => ProjectFile.For(project).ReferencedFiles;
 
     /// <summary>A path from the repository's root, with forward slashes, so the test reads the same on Linux.</summary>
     private static string RepoPath(string path) =>

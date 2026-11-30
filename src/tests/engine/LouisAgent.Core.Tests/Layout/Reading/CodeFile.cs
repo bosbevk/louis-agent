@@ -1,0 +1,131 @@
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace LouisAgent.Core.Tests.Layout.Reading;
+
+/// <summary>
+/// A C# file read as a syntax tree: its namespace, its top-level types and what it depends on, a using or a name of
+/// ours written out in code. A string, a comment or a disabled block is no node of the tree, so what one only says
+/// never counts.
+/// </summary>
+/// <remarks>
+/// A Gateway: the one place that knows a C# file is read by Roslyn. The rules ask its <see cref="Dependency"/>
+/// records, so a using is the same question whichever of its four forms it takes, and a rule never parses text.
+/// A type reached only through <c>var</c> has no name in the file, and the project reference that lets it in is
+/// held by the project's rules.
+/// </remarks>
+/// <param name="Where">The file's path, as a failure names it.</param>
+/// <param name="Namespace">The namespace it declares, file-scoped or a block, or none.</param>
+/// <param name="TopLevelTypes">The types declared outside any other type, by name.</param>
+/// <param name="Dependencies">Every using, then every name of ours written out in code, in the file's order.</param>
+/// <param name="SetsProcessArguments">
+/// Whether it names <c>ProcessStartInfo</c> and sets an <c>Arguments</c> property, which builds a process's command
+/// line as one string.
+/// </param>
+/// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0123-ask-the-type.md">ADR 0123: ask the type</seealso>
+public sealed record CodeFile(
+    string Where,
+    string? Namespace,
+    IReadOnlyList<string> TopLevelTypes,
+    IReadOnlyList<Dependency> Dependencies,
+    bool SetsProcessArguments)
+{
+    /// <summary>
+    /// Every type the file declares that holds code, a class, a record, a struct or an interface, a nested one too,
+    /// by name, in the file's order; an enum names a choice and a delegate a call's shape, so neither is one.
+    /// </summary>
+    public IReadOnlyList<string> CodeTypes { get; init; } = [];
+
+    /// <summary>The first name of every namespace of ours, which a name written out in code starts with.</summary>
+    private const string OurRoot = "LouisAgent";
+
+    /// <summary>Reads a C# file's text.</summary>
+    public static CodeFile Parse(string source, string where)
+    {
+        var root = CSharpSyntaxTree.ParseText(source).GetCompilationUnitRoot();
+
+        var usings = root.DescendantNodes().OfType<UsingDirectiveSyntax>()
+            .Where(directive => directive.NamespaceOrType is not null)
+            .Select(directive => new Dependency(Plain(directive.NamespaceOrType!), KindOf(directive),
+                $"{where}:{LineOf(directive)}"));
+        var written = root.DescendantNodes()
+            .Where(IsAWrittenOutNameOfOurs)
+            .Select(name => new Dependency(Plain(name), DependencyKind.QualifiedName, $"{where}:{LineOf(name)}"));
+        string? declared = root.DescendantNodes().OfType<BaseNamespaceDeclarationSyntax>().FirstOrDefault() is { } block
+            ? Plain(block.Name)
+            : null;
+        var types = root.DescendantNodes().OfType<MemberDeclarationSyntax>()
+            .Where(member => member.Parent is CompilationUnitSyntax or BaseNamespaceDeclarationSyntax)
+            .Select(NameOf)
+            .OfType<string>()
+            .ToList();
+        var codeTypes = root.DescendantNodes().OfType<TypeDeclarationSyntax>()
+            .Select(type => type.Identifier.Text)
+            .ToList();
+        return new CodeFile(where, declared, types, [.. usings, .. written], SetsArguments(root))
+        {
+            CodeTypes = codeTypes,
+        };
+    }
+
+    /// <summary>How a using reaches: a global one reaches every file, so it is named first of the four.</summary>
+    private static DependencyKind KindOf(UsingDirectiveSyntax directive) => directive switch
+    {
+        _ when directive.GlobalKeyword.IsKind(SyntaxKind.GlobalKeyword) => DependencyKind.GlobalUsing,
+        { Alias: not null } => DependencyKind.AliasUsing,
+        _ when directive.StaticKeyword.IsKind(SyntaxKind.StaticKeyword) => DependencyKind.StaticUsing,
+        _ => DependencyKind.Using,
+    };
+
+    /// <summary>
+    /// A whole dotted name in code that starts with ours: the outermost of its chain, never one inside a using or
+    /// the namespace's own name, which are counted as what they are.
+    /// </summary>
+    private static bool IsAWrittenOutNameOfOurs(SyntaxNode node) =>
+        node is QualifiedNameSyntax or MemberAccessExpressionSyntax
+        && node.Parent is not (QualifiedNameSyntax or MemberAccessExpressionSyntax or BaseNamespaceDeclarationSyntax)
+        && !node.Ancestors().OfType<UsingDirectiveSyntax>().Any()
+        && StartsWithOurs(node);
+
+    /// <summary>Whether the leftmost part of a dotted name is ours, <c>global::</c> or not.</summary>
+    private static bool StartsWithOurs(SyntaxNode node) => node switch
+    {
+        QualifiedNameSyntax name => StartsWithOurs(name.Left),
+        MemberAccessExpressionSyntax access => StartsWithOurs(access.Expression),
+        AliasQualifiedNameSyntax alias => StartsWithOurs(alias.Name),
+        IdentifierNameSyntax identifier => identifier.Identifier.Text == OurRoot,
+        _ => false,
+    };
+
+    /// <summary>Whether the file names a process's start and sets an Arguments property, a comparison aside.</summary>
+    private static bool SetsArguments(CompilationUnitSyntax root) =>
+        root.DescendantNodes().OfType<IdentifierNameSyntax>()
+            .Any(identifier => identifier.Identifier.Text == "ProcessStartInfo")
+        && root.DescendantNodes().OfType<AssignmentExpressionSyntax>()
+            .Any(set => set.IsKind(SyntaxKind.SimpleAssignmentExpression) && SetName(set.Left) == "Arguments");
+
+    /// <summary>The name of what an assignment sets: a property in an initializer, or a member of an object.</summary>
+    private static string? SetName(ExpressionSyntax left) => left switch
+    {
+        IdentifierNameSyntax name => name.Identifier.Text,
+        MemberAccessExpressionSyntax access => access.Name.Identifier.Text,
+        _ => null,
+    };
+
+    /// <summary>A type declaration's name, or none for a member that declares no type.</summary>
+    private static string? NameOf(MemberDeclarationSyntax member) => member switch
+    {
+        BaseTypeDeclarationSyntax type => type.Identifier.Text,
+        DelegateDeclarationSyntax type => type.Identifier.Text,
+        _ => null,
+    };
+
+    /// <summary>A name as one plain string, with no space inside and no <c>global::</c> in front.</summary>
+    private static string Plain(SyntaxNode name) =>
+        string.Concat(name.ToString().Where(letter => !char.IsWhiteSpace(letter))).Replace("global::", "");
+
+    /// <summary>The line a node starts on, counted from one.</summary>
+    private static int LineOf(SyntaxNode node) =>
+        node.SyntaxTree.GetLineSpan(node.Span).StartLinePosition.Line + 1;
+}

@@ -14,7 +14,7 @@
 |---|---|---|
 | Features (`F`) | 182 | 80 |
 | Fixes (`FX`) | 275 | 4 |
-| Cleanups (`CL`) | 50 | 27 |
+| Cleanups (`CL`) | 52 | 27 |
 
 A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per item.
 
@@ -601,10 +601,12 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | FX2 | 2026-10-10 | The usage probe says which model to pull on an Ollama 404 |
 | FX1 | 2026-10-10 | Keep the tools on the request after the 10-round limit |
 
-## Cleanups (50 done)
+## Cleanups (52 done)
 
 | Id | When | What |
 |---|---|---|
+| CL77 | 2026-11-30 | The architecture tests read the code: Roslyn's syntax tree for C#, XML for project files, one `Dependency` record the rules ask, a fixture for each bypass |
+| CL78 | 2026-11-30 | A comment and a doc say what is, never what made it: ADR 0050 amended, the summaries' and docs' rules, rule 11, put-a-finding and write-the-docs; an ADR keeps its history |
 | CL74 | 2026-11-29 | Every doc and the framework's site true again: the comparison read at its sources, every page held to the code by a test, every doc's names looked up against the repo; long words as raw strings |
 | CL73 | 2026-11-25 | Every licence of the framework's to MIT (ADR 0135 supersedes 0127): LICENSE, the packages' SPDX name, the README, the notices, the guide's voice; earlier versions keep theirs |
 | CL61 | 2026-11-25 | Agent/Turns split, inside FX4 (Louis's pick): the guards in Guards/, the oversized-result summary its own class (Extract Class), their holes named records, the turn ended through TurnEnding.Ends |

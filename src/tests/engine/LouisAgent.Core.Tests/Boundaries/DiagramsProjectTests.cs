@@ -1,52 +1,56 @@
 using System.Text.RegularExpressions;
+using LouisAgent.Core.Tests.Layout.Reading;
 
 namespace LouisAgent.Core.Tests.Boundaries;
 
 /// <summary>
-/// The diagrams are two projects (CL65.1, Louis: ".diagrams must be split into a diagrams --> and what builds the
-/// diagrams"). <c>LouisAgent.Diagrams</c> says what a diagram is, so a pack's tool or an agent that only writes
-/// or reads one takes it and no drawing code. That only holds while it never reaches for what builds one.
+/// The diagrams are two projects: what a diagram is, and what builds one. <c>LouisAgent.Diagrams</c> says what a
+/// diagram is, so a pack's tool or an agent that only writes or reads one takes it and no drawing code. That only
+/// holds while it never reaches for what builds one.
 /// </summary>
 public partial class DiagramsProjectTests
 {
     private const string Diagrams = "src/web/LouisAgent.Diagrams", Engine = "src/web/LouisAgent.Diagrams.Engine";
 
-    /// <summary>The separator a project file writes in a path, on every platform.</summary>
-    private const char Backslash = (char)92;
+    /// <summary>The endings of a type's name that say it builds a diagram, as <c>GraphLayout</c> does.</summary>
+    private static readonly string[] BuilderEndings =
+        ["Layout", "Renderer", "Renderers", "Drawing", "Router", "Style", "Look"];
 
     /// <summary>
-    /// A type that builds a diagram, by its name. It finds <c>GraphLayout</c> in "class GraphLayout" and
-    /// <c>SvgWriter</c> in "class SvgWriter", and nothing in "record GraphSpec".
+    /// Whether a type builds a diagram, by its name: <c>GraphLayout</c> and <c>SvgWriter</c> do, and
+    /// <c>GraphSpec</c> doesn't.
     /// </summary>
-    [GeneratedRegex(
-        @"\b(?:class|record|interface)\s+(\w*(?:Layout|Renderer|Renderers|Drawing|Router|Style|Look)|SvgWriter)\b",
-        RegexOptions.NonBacktracking)]
-    private static partial Regex Builder();
+    private static bool IsABuilder(string type) => type == "SvgWriter" || BuilderEndings.Any(type.EndsWith);
 
-    /// <summary>A project's references, each as its kind and what it names.</summary>
+    /// <summary>
+    /// A project's own references, each as its kind and the project or package it names; what the shared build files
+    /// add to every packable project is not the project's.
+    /// </summary>
     private static List<string> References(string project)
     {
         string name = project[(project.LastIndexOf('/') + 1)..];
-        string csproj = File.ReadAllText(Path.Combine(TestPaths.RepoRoot, project, $"{name}.csproj"));
-        return [.. Regex.Matches(csproj, "<(ProjectReference|PackageReference) Include=\"([^\"]+)\"")
-            .Select(m => $"{m.Groups[1].Value} {m.Groups[2].Value.Replace(Backslash, '/')}")];
+        string path = Path.Combine(TestPaths.RepoRoot, project, $"{name}.csproj");
+        return
+        [
+            .. ProjectFile.Parse(File.ReadAllText(path), project).Dependencies
+                .Where(IsAReference)
+                .Select(reference => $"{reference.Kind} {reference.Target}")
+        ];
     }
+
+    /// <summary>Whether a dependency is a reference to a project or a package, not a using.</summary>
+    private static bool IsAReference(Dependency dependency) =>
+        dependency.Kind is DependencyKind.ProjectReference or DependencyKind.PackageReference;
 
     /// <summary>What a diagram is references the enum-name parser and nothing else: no project, no package.</summary>
     [Test]
     public void TheDiagramsProject_ReferencesOnlyTheEnumNameParser() =>
-        Assert.That(References(Diagrams), Is.EqualTo(new[]
-        {
-            "ProjectReference ../../engine/LouisAgent.Choices/LouisAgent.Choices.csproj"
-        }));
+        Assert.That(References(Diagrams), Is.EqualTo(new[] { "ProjectReference LouisAgent.Choices" }));
 
     /// <summary>What builds a diagram references what a diagram is, and no package.</summary>
     [Test]
     public void TheEngine_ReferencesTheDiagrams_AndNoPackage() =>
-        Assert.That(References(Engine), Is.EqualTo(new[]
-        {
-            "ProjectReference ../LouisAgent.Diagrams/LouisAgent.Diagrams.csproj"
-        }));
+        Assert.That(References(Engine), Is.EqualTo(new[] { "ProjectReference LouisAgent.Diagrams" }));
 
     /// <summary>
     /// What a diagram is holds no layout, no renderer, no drawing, no look and no writer, and names nothing of
@@ -55,11 +59,12 @@ public partial class DiagramsProjectTests
     [Test]
     public void TheDiagramsProject_HoldsNothingThatBuildsADiagram()
     {
-        var sources = ProjectSources.Of(Diagrams);
-        var builders = sources.SelectMany(source => Builder().Matches(source.Text)
-            .Select(match => $"{source.Path}: {match.Groups[1].Value}")).ToList();
-        var reaching = sources.Where(source => source.Text.Contains("LouisAgent.Diagrams.Engine"))
-            .Select(source => source.Path).ToList();
+        var sources = ProjectSources.Of(Diagrams).Select(source => CodeFile.Parse(source.Text, source.Path)).ToList();
+        var builders = sources.SelectMany(code => code.CodeTypes.Where(IsABuilder)
+            .Select(type => $"{code.Where}: {type}")).ToList();
+        var reaching = sources.SelectMany(code => code.Dependencies)
+            .Where(dependency => dependency.Reaches("LouisAgent.Diagrams.Engine"))
+            .Select(dependency => dependency.ToString()).ToList();
 
         Assert.Multiple(() =>
         {
@@ -70,7 +75,7 @@ public partial class DiagramsProjectTests
     }
 
     /// <summary>
-    /// One builder puts every picture together (CL65.2), so no drawing writes a title, a light behind its top or
+    /// One builder puts every picture together, so no drawing writes a title, a light behind its top or
     /// a caption of its own. A cards picture keeps its own lights, one behind each highlighted card, and the
     /// ticket is a card in a chat with a look of its own.
     /// </summary>
@@ -98,8 +103,11 @@ public partial class DiagramsProjectTests
     public void EveryFileOfTheEngine_IsInItsNamespace()
     {
         var astray = ProjectSources.Of(Engine)
-            .Where(source => !source.Text.Contains("namespace LouisAgent.Diagrams.Engine"))
-            .Select(source => source.Path).ToList();
+            .Select(source => CodeFile.Parse(source.Text, source.Path))
+            .Where(code => code.Namespace is null ||
+                           !new Dependency(code.Namespace, DependencyKind.Using, code.Where)
+                               .Reaches("LouisAgent.Diagrams.Engine"))
+            .Select(code => code.Where).ToList();
 
         Assert.That(astray, Is.Empty, string.Join('\n', astray));
     }
@@ -120,8 +128,8 @@ public partial class DiagramsProjectTests
 
     /// <summary>
     /// Every rule of the style every picture carries, and of the docs' frame's, is for a class some drawing writes
-    /// (CL65.4). Every picture's file holds that style, so a rule for a look no kind is drawn in any more is in
-    /// all of them. Each kind was redone in turn, and the rules of the look before stayed behind.
+    /// Every picture's file holds that style, so a rule for a look no kind is drawn in any more would be in all of
+    /// them.
     /// </summary>
     [Test]
     public void EveryRuleOfTheStyleEveryPictureCarries_IsForAClassADrawingWrites()
@@ -140,8 +148,7 @@ public partial class DiagramsProjectTests
 
     /// <summary>
     /// A fade is named once, with the way it runs and where its stops are, beside the style that colours it
-    /// (CL65.4). A drawing asks for a fade by its name and writes none of that itself. The look's glass and its
-    /// accent were written out, with the same stops, in five drawings.
+    /// A drawing asks for a fade by its name and writes none of that itself, so no two drawings hold the same stops.
     /// </summary>
     [Test]
     public void NoDrawing_WritesHowAFadeRuns()
