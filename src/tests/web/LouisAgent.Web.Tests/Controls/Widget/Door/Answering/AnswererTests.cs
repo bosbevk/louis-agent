@@ -78,6 +78,46 @@ public class AnswererTests
         });
     }
 
+    /// <summary>
+    /// A question one widget heard from the page goes to the widget that answers, whichever of them heard it.
+    /// </summary>
+    [Test]
+    public void AQuestionAWaitingWidgetHeard_GoesToTheOneThatAnswers()
+    {
+        var door = new GuideDoor();
+        var kept = Kept();
+        var site = Widget.Joining(kept, door);
+        var inPlace = Widget.Joining(kept, door);
+
+        inPlace.Place.Ask("Tell me about the levels.");
+        site.Place.Ask("And the modes?");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(site.Heard, Is.EqualTo(new[] { "Tell me about the levels.", "And the modes?" }));
+            Assert.That(inPlace.Heard, Is.Empty);
+        });
+    }
+
+    /// <summary>The piece the visitor selected is the guide's, so every widget is told to draw again with it.</summary>
+    [Test]
+    public void APieceIsSelected_EveryWidgetIsToldToDrawAgain()
+    {
+        var door = new GuideDoor();
+        var kept = Kept();
+        var site = Widget.Joining(kept, door);
+        var inPlace = Widget.Joining(kept, door);
+        var levels = new PageArea("levels", "The levels");
+
+        kept.Piece = levels;
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(kept.Piece, Is.EqualTo(levels));
+            Assert.That((site.Redrawn, inPlace.Redrawn), Is.EqualTo((1, 1)));
+        });
+    }
+
     /// <summary>A widget that takes over hears the door alone, and both widgets are told to draw again once.</summary>
     [Test]
     public void AWidgetTakesOver_ItAloneHearsTheDoor_AndBothAreToldOnce()

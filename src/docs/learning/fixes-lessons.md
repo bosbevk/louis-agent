@@ -1298,6 +1298,20 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX302 · A rule at the front door is asked of every other way in
+
+The guide on the landing is drawn twice, in the lit window at the top and at the page's foot, and one small part,
+the line, says which of the two answers. A button's question has gone through the line since the second widget
+came. A click on a card did not. It called straight into whichever widget's click watch heard it, and that was the
+lit window's. The lit window is always open, so it answered into itself, 3,500 pixels above the screen, and nothing
+told the folded guide at the foot to open. An earlier fix for the same symptom had closed one route, the guide's
+own page move, and its test asked about that route only. When a second copy of a thing is added, the question is
+what all the ways in are, and whether each one passes the one place that decides. Written as a list (a button, a
+typed message, a choice card, a click on a piece), the click stands out as the one that skipped it. The fix sends
+the click through the line, so the widget that answers takes it and opens. And it moves the picked piece from the
+widget to the guide's kept state, so its chip and the next typed message follow the visitor too. Skill 18 (testing
+and shipping: a rule is tested at every way in, not only the one that was reported).
+
 ## FX301 · What a build fetches is part of what a release depends on
 
 Two releases in a row failed, and nothing in the code had changed between the last good one and the first bad one.

@@ -13,7 +13,7 @@
 | Kind | Done | Open in the TODO |
 |---|---|---|
 | Features (`F`) | 188 | 78 |
-| Fixes (`FX`) | 290 | 4 |
+| Fixes (`FX`) | 291 | 4 |
 | Cleanups (`CL`) | 52 | 27 |
 
 A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per item.
@@ -325,10 +325,11 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (290 done)
+## Fixes (291 done)
 
 | Id | When | What |
 |---|---|---|
+| FX302 | 2026-11-30 | A click on a card is answered where the visitor is: the pick goes through the guide's line, and its chip is the guide's |
 | FX301 | 2026-11-30 | The site images take their packages from Azure's mirror, so a release builds while Ubuntu's servers are down |
 | FX300 | 2026-11-30 | A word in an accent colour reads on the sky at dusk: After hours' four other accents are deeper there |
 | FX299 | 2026-11-30 | The git pack's reads blank every driver program, whichever attribute source names it, and keep the line-ending rules |

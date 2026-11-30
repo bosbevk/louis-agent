@@ -108,6 +108,12 @@ public sealed class Answerer : IDisposable
         _line.Follow();
     }
 
+    /// <summary>
+    /// Its widget heard a question for the guide that came from the page and not through the door, such as a pick.
+    /// The widget that answers now takes it, which may be another one, so the answer comes up where the visitor is.
+    /// </summary>
+    public void Ask(string question) => _line.Answering?._asked(question);
+
     /// <summary>A button asked the guide: its widget takes it only while it answers.</summary>
     private void OnAsked(string? question)
     {
