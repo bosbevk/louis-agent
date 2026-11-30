@@ -10,9 +10,9 @@ using Microsoft.Extensions.DependencyInjection;
 namespace LouisAgent.Api.Tests.Hosting;
 
 /// <summary>
-/// A site and its own pages and routes as parts (Louis's pick, 2026-11-30): <c>Site&lt;App&gt;()</c> serves its files
-/// then its pages, <c>Pages(…)</c> named before it comes before its fallback, and <c>Routes(…)</c> maps on the API's
-/// own group, so its route answers under <c>/v1</c>.
+/// A site and its own pages and routes as parts (Louis's pick, 2026-11-30): <c>Site&lt;App&gt;()</c> serves its
+/// files then its pages, <c>Pages(…)</c> named before it comes before its fallback, and <c>Routes(…)</c> maps on the
+/// API's own group, so its route answers under <c>/v1</c>.
 /// </summary>
 [NonParallelizable]
 public class SitePartTests

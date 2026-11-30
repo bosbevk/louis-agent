@@ -20,8 +20,9 @@
         <ProjectReference Include="..\..\..\..\src\hosts\LouisAgent.Api.Evals\LouisAgent.Api.Evals.csproj" />
         <!-- The budgets and a visitor's own day (F7.1), as the sites' hosts take them. -->
         <ProjectReference Include="..\..\..\..\src\hosts\LouisAgent.Api.Budgets\LouisAgent.Api.Budgets.csproj" />
-        <!-- The framework's accounts (F61): sign-in, registration and profiles, on when ACCOUNTS_SQL_URL is set. -->
-        <ProjectReference Include="..\..\..\..\src\hosts\LouisAgent.Accounts\LouisAgent.Accounts.csproj" />
+        <!-- The framework's accounts (F61): sign-in, registration and profiles, on when ACCOUNTS_SQL_URL is set, named
+             on the builder through their part (F140.2), which brings the accounts with it. -->
+        <ProjectReference Include="..\..\..\..\src\hosts\LouisAgent.Accounts.Hosting\LouisAgent.Accounts.Hosting.csproj" />
         <!-- The web app this program serves. Its files reach this project's output through this reference. -->
         <ProjectReference Include="..\..\web\LouisAgent.CodeReview\LouisAgent.CodeReview.csproj" />
         <ProjectReference Include="..\LouisAgent.Coding.Catalog\LouisAgent.Coding.Catalog.csproj" />

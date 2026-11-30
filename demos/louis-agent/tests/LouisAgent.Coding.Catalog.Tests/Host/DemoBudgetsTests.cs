@@ -15,6 +15,6 @@ public class DemoBudgetsTests
         string program = File.ReadAllText(Path.Combine(TestPaths.RepoRoot,
             "demos/louis-agent/hosts/LouisAgent.CodingApi/Program.cs"));
 
-        Assert.That(program, Does.Contain("AddLouisAgentBudgets(host)").And.Contain("MapLouisAgentBudgets(adminKey)"));
+        Assert.That(program, Does.Contain(".Budgets()").And.Contain("app.UseLouisAgent();"));
     }
 }

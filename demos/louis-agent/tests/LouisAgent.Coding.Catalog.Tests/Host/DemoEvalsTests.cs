@@ -21,10 +21,9 @@ public class DemoEvalsTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(program, Does.Contain("AddLouisAgentEvals(host"));
-            Assert.That(program, Does.Contain("EvalsOptions.FromEnvironment()"));
-            Assert.That(program, Does.Contain("AdminOptions.FromEnvironment().AdminKey"));
-            Assert.That(program, Does.Contain("MapLouisAgentEvals(adminKey)"));
+            Assert.That(program, Does.Contain(".Evals()"));
+            Assert.That(program, Does.Contain(".Api()"), "the API's part reads the admin key the evals' routes take");
+            Assert.That(program, Does.Contain("app.UseLouisAgent();"));
         });
     }
 
