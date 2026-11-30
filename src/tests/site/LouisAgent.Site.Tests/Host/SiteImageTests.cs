@@ -8,6 +8,13 @@ namespace LouisAgent.Site.Tests.Host;
 /// <remarks>Plain string checks on the files' lines, no regex (ADR 0057).</remarks>
 public class SiteImageTests
 {
+    /// <summary>Azure's mirror of Ubuntu's packages, as the image's line swaps it in.</summary>
+    private const string AzuresMirror = "#http://azure.archive.ubuntu.com/ubuntu/#";
+
+    /// <summary>The file the base image lists its package servers in, as the image's next line names it.</summary>
+    private const string UbuntusSources = @"/etc/apt/sources.list.d/ubuntu.sources \";
+
+    /// <summary>A file's lines, each trimmed.</summary>
     private static string[] Lines(string path) =>
         File.ReadAllLines(Path.Combine(TestPaths.RepoRoot, path)).Select(line => line.Trim()).ToArray();
 
@@ -23,6 +30,25 @@ public class SiteImageTests
     [TestCase("ENTRYPOINT [\"dotnet\", \"LouisAgent.SiteApi.dll\"]")]
     public void TheImage_CarriesTheSite(string line) =>
         Assert.That(Lines("src/site/docker/Dockerfile"), Does.Contain(line));
+
+    /// <summary>
+    /// The image takes its packages from Azure's mirror of Ubuntu's, named before anything is installed, so it
+    /// builds while Ubuntu's own servers don't answer.
+    /// </summary>
+    [Test]
+    public void TheImage_InstallsItsPackages_FromAzuresMirror()
+    {
+        string[] image = Lines("src/site/docker/Dockerfile");
+        int mirror = Array.FindIndex(image, line => line.Contains(AzuresMirror, StringComparison.Ordinal));
+        int install = Array.FindIndex(image, line => line.Contains("apt-get update", StringComparison.Ordinal));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(mirror, Is.GreaterThanOrEqualTo(0), "the image names Azure's mirror");
+            Assert.That(image.ElementAtOrDefault(mirror + 1), Is.EqualTo(UbuntusSources), "in the list apt reads");
+            Assert.That(install, Is.GreaterThan(mirror), "before it installs anything");
+        });
+    }
 
     /// <summary>On the PC the site answers on 127.0.0.1:5080, the review copy's address, and nowhere else.</summary>
     [Test]
