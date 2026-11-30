@@ -6,8 +6,9 @@ namespace LouisAgent.Web.Tests.Rules;
 internal static class FrameworkWebSites
 {
     /// <summary>
-    /// Every project under a demo's <c>web</c> folder, and the framework's own site under <c>src/site</c> (F124), that
-    /// references <c>LouisAgent.Web</c>.
+    /// Every Blazor WebAssembly app under a demo's <c>web</c> folder, and under <c>src/site</c>, that references
+    /// <c>LouisAgent.Web</c>. A plain library there that uses the framework, such as the one that reads what we are
+    /// busy with, serves no page, so it is no site.
     /// </summary>
     public static IReadOnlyList<string> Folders() =>
     [
@@ -16,15 +17,22 @@ internal static class FrameworkWebSites
             .Append(Path.Combine(TestPaths.RepoRoot, "src", "site"))
             .Where(Directory.Exists)
             .SelectMany(Directory.EnumerateDirectories)
-            .Where(ReferencesTheFramework)
+            .Where(IsASiteOnTheFramework)
             .Order()
     ];
 
     /// <summary>A site's own name, from its folder: <c>LouisAgent.Starter</c> is <c>starter</c>.</summary>
     public static string NameOf(string folder) => ProjectNames.ShortName(Path.GetFileName(folder), ProjectNames.Prefix);
 
-    /// <summary>A project is on the framework if its project file points at the framework's.</summary>
-    private static bool ReferencesTheFramework(string folder) =>
+    /// <summary>A site is a Blazor WebAssembly app whose project file points at the framework's.</summary>
+    private static bool IsASiteOnTheFramework(string folder) =>
         Directory.EnumerateFiles(folder, "*.csproj")
-            .Any(project => File.ReadAllText(project).Contains("LouisAgent.Web.csproj"));
+            .Select(File.ReadAllText)
+            .Any(project => project.Contains(BlazorAppSdk) && project.Contains(FrameworkProject));
+
+    /// <summary>The SDK a Blazor WebAssembly app's project file names.</summary>
+    private const string BlazorAppSdk = "Microsoft.NET.Sdk.BlazorWebAssembly";
+
+    /// <summary>The framework's web, as a project file that references it names it.</summary>
+    private const string FrameworkProject = "LouisAgent.Web.csproj";
 }
