@@ -1312,6 +1312,19 @@ is in the order of things: a declaration that something is safe is a claim about
 proved against a hostile set-up, not a normal one. Skill 15 (safety and security: a tool is classified by what it
 can be made to do, not by what it usually does).
 
+## FX296 · The words on a colour belong to that colour, not to the brand's
+
+A demo's play button is filled with the demo's colour, and its words were white. White is what every theme sets for
+the words on the brand's violet, and the button borrowed that name. It worked by day, when an accent is a deep
+colour. At night an accent is pale so that it reads on a dark page, the button's fill runs into a paler shade
+still, and the white words measured 1.5 to 1 on it. A pair of colours that must read together is one decision, and
+design systems write it as a pair: Material names an "on" colour beside each fill, the colour of anything drawn on
+top of it. So an accent now has its own, `--web-on-accent`, which a theme sets beside each style's accents: white
+in the light, near black in the dark. A test works the sum out at both ends of the fill, for the five accents and
+the three themes it lists, in both styles. A new accent or a new theme is added to that list by hand, and until it
+is, the test says nothing about it. The button on an offer's bar was filled with the same borrowed white and
+written in the brightest words, white on white in the dark, and the one name mended it too. Skill 18 (testing and shipping: a colour pair is measured in every look it is drawn in).
+
 ## FX295 · A fix for one state is a question about every state
 
 FX293 gave a button its white words back under the pointer. The cause was Bootstrap's own rule for a button under

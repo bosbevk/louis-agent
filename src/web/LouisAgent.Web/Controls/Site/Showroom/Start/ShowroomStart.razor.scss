@@ -76,7 +76,7 @@
     padding: 12px 20px;
     border-radius: 12px;
     font-weight: 700;
-    color: var(--web-on-primary);
+    color: var(--web-on-accent);
     text-decoration: none;
     transition: transform .2s var(--web-ease, ease-out), box-shadow .2s;
     @include glow.fill(var(--accent), 100deg);

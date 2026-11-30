@@ -194,6 +194,15 @@ itself: deep enough for white words on it, as on a demo's button, and to stand o
 purple already had a light value of its own. `LightAccentsTests` holds every accent in both light looks to at least
 4.5 to 1 against white.
 
+The words on a piece filled with an accent have a name of their own, `--web-on-accent`, because no one colour reads
+on an accent in both looks. In the light an accent is deep, so every theme sets the name to white. In the dark an
+accent is pale, and its fill runs into a paler shade still, so glass and flat set the name to near black and After
+hours sets it to its deepest violet. A demo's play button, the showroom's pill, the chip of the demo on screen, an
+offer's bar, a lit chapter's number and a note's mark all write in it. The button on an offer's bar is filled with
+it and written in the brightest words, so it stands out on the bar as the bar's words do. `WordsOnAnAccentTests`
+holds the name to at least 4.5 to 1 on each of the five accents and on the shade its fill runs into, paler at
+night and deeper by day, in every theme and both looks.
+
 Flat's mark is a flat violet disc with the brand's white l on it, and a hard step of deeper violet under the l. The
 l is a drawing, as glass's is, so the letter a site hands the orb gets no ink. As a letter of the site's name each
 theme says the ball's share of the name's letters with `--web-wordmark-o`, and the name's orb takes the name's own
@@ -309,6 +318,7 @@ framework really sets.
 | `Flat/FlatTheme.cs` | The flat theme, its area's name, and `Flat()` |
 | `AfterHours/AfterHoursTheme.cs` | The After hours theme, its area's name, and `AfterHours()` |
 | `Styles/theme-after-hours/_dark.scss`, `_light.scss` | After hours at night and at dusk: a deep violet page with pale words, or a pale lilac one with deep violet words, and in both a card that is a bright lit window with dark words, no edge and a violet glow. A button is a sign with the small corner, hung from two strings. Its mark is flat's disc, served from flat's files, and the page behind is its sky |
+| `Styles/theme-after-hours/_lit-card.scss` | The lit card's own values at night: the dark words on it and the light grounds a piece inside it draws, one mixin the night block includes |
 | `Styles/theme-glass/_dark.scss`, `_light.scss` | Glass's values in the dark style and in the light |
 | `Styles/theme-flat/_dark.scss`, `_light.scss` | Flat's values in the dark style and in the light |
 | `Styles/_theme-art.scss` | The list of drawings, written once, and the three ways a theme names them: each to its drawing, each to none, or none but the mark's |
@@ -335,8 +345,10 @@ button's corner and hang, a card's words and grounds, the page's picture and the
 the page as a panel does, as glass, flat and retro do, includes the shared `page-own()` mixin of
 `Styles/_theme-card.scss` for the card's words and grounds. It is one mixin of values, as `theme-art`'s are, so a
 name a card gains is added once and every page-like theme has it. A theme with a lit card, as After hours has at
-night, writes the names itself. At dusk After hours includes `page-own()` too and sets again only what differs: a
-deeper green and amber for a status, and a plain tag and a word with no rule of its own in the card's own words.
+night, writes the names itself: After hours keeps them in a mixin of its own, `own()` in
+`Styles/theme-after-hours/_lit-card.scss`, which its night block includes. At dusk After hours includes
+`page-own()` too and sets again only what differs: a deeper green and amber for a status, and a plain tag and a
+word with no rule of its own in the card's own words.
 
 Among a card's names are a few that are easy to miss. `--web-pane-tag-ink` is the words of a plain tag inside a card.
 A plain tag writes in `--web-tag-ink`, which every theme here sets to `currentColor`, the words of what holds the tag,
@@ -373,8 +385,9 @@ or more, and the theme's purple on the page in every theme and style; the sum is
 shared `Contrast`. `GlassValuesTests` holds glass to its design page in the same way: a pane and a
 button their drawing alone, nothing blurred, the silk behind, and the header's band. `GlassMarkDrawingTests` holds
 the mark's drifting lights inside its blur, so none is cut. `LightAccentsTests` holds the light accents' contrast,
-and `PicturesWearTheThemesTests` holds the theme names a picture on a page wears equal to the ids the themes give
-themselves, and a picture on a flat page drawing flat's own line.
+`WordsOnAnAccentTests` the words on a piece filled with one, and `PicturesWearTheThemesTests` holds the theme
+names a picture on a page wears equal to the ids the themes give themselves, and a picture on a flat page drawing
+flat's own line.
 
 ## Limits
 
