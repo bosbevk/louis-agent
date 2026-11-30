@@ -1,0 +1,33 @@
+{
+  "kind": "sequence",
+  "title": "F41.2: one call that needs approval",
+  "caption": "What the proof holds: the tool loop hands back a request instead of calling the tool, the person's answer comes in the next request bound to that call, and only an approval runs it.",
+  "sequence": {
+    "participants": [
+      { "id": "test", "label": "The proof's test\n(the host, later)", "icon": "checks", "tone": "blue" },
+      { "id": "loop", "label": "FunctionInvokingChatClient", "icon": "chip", "tone": "violet" },
+      { "id": "guards", "label": "ToolCallGuards\n(our invoker)", "icon": "shield", "tone": "violet" },
+      { "id": "model", "label": "The model\n(a fake)", "icon": "message", "tone": "green" },
+      { "id": "tool", "label": "A tool that\nneeds approval", "icon": "box", "tone": "green" }
+    ],
+    "steps": [
+      { "step": "message", "from": "test", "to": "loop", "text": "the person's message" },
+      { "step": "message", "from": "loop", "to": "model", "text": "the request, with the tools" },
+      { "step": "reply", "from": "model", "to": "loop", "text": "a call to the tool, with its arguments" },
+      { "step": "reply", "from": "loop", "to": "test", "text": "ToolApprovalRequestContent, the tool not run" },
+      { "step": "note", "over": ["test", "loop"], "text": "the turn pauses; the history keeps the request" },
+      { "step": "message", "from": "test", "to": "loop", "text": "ToolApprovalResponseContent for that request" },
+      { "step": "block", "block": "alt", "label": "approved",
+        "steps": [
+          { "step": "message", "from": "loop", "to": "guards", "text": "the original call" },
+          { "step": "message", "from": "guards", "to": "tool", "text": "run, once" },
+          { "step": "reply", "from": "tool", "to": "loop", "text": "its result" }
+        ],
+        "else": [ { "label": "rejected",
+          "steps": [ { "step": "note", "over": ["loop", "tool"], "text": "the tool never runs; the call gets a result that says rejected" } ] } ] },
+      { "step": "message", "from": "loop", "to": "model", "text": "the call's result" },
+      { "step": "reply", "from": "model", "to": "test", "text": "the answer" }
+    ],
+    "numbered": true
+  }
+}
