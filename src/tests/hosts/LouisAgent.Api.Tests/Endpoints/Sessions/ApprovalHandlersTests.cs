@@ -119,6 +119,7 @@ public class ApprovalHandlersTests
         var (chat, asked) = await AskedAsync();
         await using var _ = chat;
         using var answered = await chat.AnswerAsync(asked[0].RequestId!, approved: true);
+        int turnsBefore = chat.Held.Turns;
 
         using var goingOn = await chat.ContinueAsync();
 
@@ -126,6 +127,7 @@ public class ApprovalHandlersTests
         {
             Assert.That(goingOn.StatusCode, Is.EqualTo(HttpStatusCode.Conflict));
             Assert.That(chat.Wrote("approved.txt"), Is.False);
+            Assert.That(chat.Held.Turns, Is.EqualTo(turnsBefore), "a refused continue took a turn's number");
         });
     }
 

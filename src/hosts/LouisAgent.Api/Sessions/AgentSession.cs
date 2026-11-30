@@ -266,6 +266,16 @@ internal sealed class AgentSession(
         _turnLock.Release();
     }
 
+    /// <summary>
+    /// Ends a turn refused before anything of it ran, such as a continue while a request still waits: the lock goes
+    /// back, and so does its number, so a refusal never counts as a turn.
+    /// </summary>
+    public void GiveBackTurn(CancellationTokenSource turn)
+    {
+        Turns--;
+        EndTurn(turn);
+    }
+
     /// <summary>Stops the turn in progress; returns false when there is none.</summary>
     public bool Cancel()
     {

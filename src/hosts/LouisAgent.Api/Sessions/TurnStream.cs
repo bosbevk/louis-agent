@@ -69,6 +69,9 @@ internal static class TurnStream
         var stream = StreamFormats.Create(session.StreamFormat, session.Id, session.Toolsets, session.Role);
         UsageScope? usage = null;
         var tools = new List<string>();
+        // The turn's number as it starts: its usage and its log line carry it, though the answers kept first move
+        // the stored turns' numbers on.
+        int number = session.Turns;
         try
         {
             yield return stream.Start();
@@ -90,7 +93,7 @@ internal static class TurnStream
             // around each step of the engine's stream instead, which is where the model requests run.
             // The site's budgets ride on the turn's scope, so each of its model requests asks them first, under the
             // turn's tags, which its ledger records carry too.
-            usage = UsageScope.Begin(host: "api", session: session.Id, turn: session.Turns, tags: tags ?? session.Tags,
+            usage = UsageScope.Begin(host: "api", session: session.Id, turn: number, tags: tags ?? session.Tags,
                 check: check);
             // The person's answers are kept as a turn of their own before any call they approve runs, and the rest
             // of the turn is saved after them.
@@ -181,7 +184,7 @@ internal static class TurnStream
                 session.Usage.EndTurn(usage.Records);
                 usage.Dispose();
                 // A line for the admin's overview: where the turn came from and what it did, none of what was said.
-                var finished = new TurnLogRecord(DateTimeOffset.UtcNow, session.Id, session.Turns, session.Identity,
+                var finished = new TurnLogRecord(DateTimeOffset.UtcNow, session.Id, number, session.Identity,
                     session.Page?.Url, session.Page?.Focus, tools,
                     session.FromTheAdmin);
                 log?.Write(finished);

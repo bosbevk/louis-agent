@@ -106,7 +106,7 @@ internal sealed class ApprovalHandlers(AgentHostContext host)
         if (!session.Conversation.ApprovalsAnswered)
         {
             int outstanding = session.Conversation.ApprovalsOutstanding;
-            session.EndTurn(turn);
+            session.GiveBackTurn(turn);
             return RefuseNotWhole(outstanding);
         }
 
