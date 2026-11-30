@@ -1,8 +1,8 @@
 using LouisAgent.Testing;
 using Microsoft.Extensions.AI;
-using static LouisAgent.Core.Tests.Agent.Approvals.ApprovalScript;
+using static LouisAgent.Core.Tests.Agent.Approvals.Proof.ApprovalScript;
 
-namespace LouisAgent.Core.Tests.Agent.Approvals;
+namespace LouisAgent.Core.Tests.Agent.Approvals.Proof;
 
 /// <summary>
 /// The seventh promise: cancellation and failure leave no call hanging. Every call the model is sent has its result,

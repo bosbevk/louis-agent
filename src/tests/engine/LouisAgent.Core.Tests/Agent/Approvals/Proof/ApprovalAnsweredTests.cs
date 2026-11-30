@@ -1,8 +1,8 @@
 using LouisAgent.Testing;
 using Microsoft.Extensions.AI;
-using static LouisAgent.Core.Tests.Agent.Approvals.ApprovalScript;
+using static LouisAgent.Core.Tests.Agent.Approvals.Proof.ApprovalScript;
 
-namespace LouisAgent.Core.Tests.Agent.Approvals;
+namespace LouisAgent.Core.Tests.Agent.Approvals.Proof;
 
 /// <summary>
 /// The second and third promises: an approval resumes the original call, once, with its own arguments, and the model

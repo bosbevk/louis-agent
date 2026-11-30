@@ -4,7 +4,7 @@ using LouisAgent.Core.Agent.Turns.Guards;
 using LouisAgent.Testing;
 using Microsoft.Extensions.AI;
 
-namespace LouisAgent.Core.Tests.Agent.Approvals;
+namespace LouisAgent.Core.Tests.Agent.Approvals.Proof;
 
 /// <summary>
 /// The proof's pieces: a tool that needs approval and one that doesn't, each counting its runs and keeping the

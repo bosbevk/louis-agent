@@ -1,5 +1,6 @@
 using LouisAgent.Composition.Messages;
 using LouisAgent.Composition.Packs;
+using LouisAgent.Core.Agent.Approvals;
 using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Hosting.Builder.Messages;
@@ -41,6 +42,7 @@ public sealed class LouisAgentBuilder(IServiceCollection services)
     private Func<AgentOptions, ReplayStore?, IWebAccess>? _web;
     private IHostTelemetry? _telemetry;
     private IToolDiscovery? _discovery;
+    private IApprovalPolicy? _approvals;
 
     /// <summary>
     /// A builder with a collection of its own, for asking it for its catalogue or its services with no host around
@@ -120,6 +122,16 @@ public sealed class LouisAgentBuilder(IServiceCollection services)
     }
 
     /// <summary>
+    /// Names the host's approval policy: which tools run, which are asked about first and which are refused. A host
+    /// that names none asks before anything destructive.
+    /// </summary>
+    public LouisAgentBuilder Approvals(IApprovalPolicy policy)
+    {
+        _approvals = policy;
+        return this;
+    }
+
+    /// <summary>
     /// Names a console host's lifetime, which leaves Ctrl+C to the chat and still stops gracefully on SIGTERM. Only a
     /// console host names it: a web host keeps .NET's own.
     /// </summary>
@@ -130,7 +142,7 @@ public sealed class LouisAgentBuilder(IServiceCollection services)
     }
 
     /// <summary>The services the host is built with: what was named, and none of each where nothing was.</summary>
-    public HostServices BuildServices() => new(_web, _telemetry, _discovery, [.. _providers]);
+    public HostServices BuildServices() => new(_web, _telemetry, _discovery, [.. _providers], _approvals);
 
     /// <summary>
     /// The catalogue the host runs: the whole one given, else one of the parts added, checked as every catalogue is;

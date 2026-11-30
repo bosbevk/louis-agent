@@ -1,9 +1,9 @@
 using System.Text.Json;
 using LouisAgent.Testing;
 using Microsoft.Extensions.AI;
-using static LouisAgent.Core.Tests.Agent.Approvals.ApprovalScript;
+using static LouisAgent.Core.Tests.Agent.Approvals.Proof.ApprovalScript;
 
-namespace LouisAgent.Core.Tests.Agent.Approvals;
+namespace LouisAgent.Core.Tests.Agent.Approvals.Proof;
 
 /// <summary>
 /// The sixth promise: the history survives the pause. A chat that waits for an answer is stored, as the API stores a

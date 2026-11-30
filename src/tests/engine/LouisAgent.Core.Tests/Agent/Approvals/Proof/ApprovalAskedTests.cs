@@ -1,9 +1,9 @@
 using LouisAgent.Core.Agent.Tools;
 using LouisAgent.Testing;
 using Microsoft.Extensions.AI;
-using static LouisAgent.Core.Tests.Agent.Approvals.ApprovalScript;
+using static LouisAgent.Core.Tests.Agent.Approvals.Proof.ApprovalScript;
 
-namespace LouisAgent.Core.Tests.Agent.Approvals;
+namespace LouisAgent.Core.Tests.Agent.Approvals.Proof;
 
 /// <summary>
 /// The first promise: a call to a tool that needs approval comes back as a request, and the tool never runs, on every
