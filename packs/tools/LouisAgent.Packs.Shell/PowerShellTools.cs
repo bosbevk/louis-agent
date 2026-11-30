@@ -4,7 +4,10 @@ using LouisAgent.Composition.Messages;
 using System.ComponentModel;
 using LouisAgent.Composition.Tools.Scripts;
 using System.Text;
+using LouisAgent.Composition.Messages.Holes.Files;
+using LouisAgent.Composition.Messages.Holes.Processes;
 using LouisAgent.Packs.Shell.Messages;
+using LouisAgent.Packs.Shell.Messages.Holes;
 
 namespace LouisAgent.Packs.Shell;
 /// <summary>
@@ -13,14 +16,20 @@ namespace LouisAgent.Packs.Shell;
 /// </summary>
 public sealed class PowerShellTools
 {
+    /// <summary>Finds PowerShell and runs a script with it in the workspace.</summary>
     private readonly PowerShellRunner _runner;
 
+    /// <summary>The PowerShell tools for scripts that run in this workspace.</summary>
     /// <param name="workspaceRoot">Where scripts run.</param>
     public PowerShellTools(string workspaceRoot) => _runner = new PowerShellRunner(workspaceRoot);
 
+    /// <summary>The most a result holds, so a script's output can't flood the context.</summary>
     private const int MaxOutputChars = 12_000;
+
+    /// <summary>How long the interpreter's probe may take.</summary>
     private static readonly TimeSpan ProbeTimeout = TimeSpan.FromSeconds(20);
 
+    /// <summary>Runs a PowerShell script, written here or a .ps1 file in the workspace, with its arguments.</summary>
     [Description(
         "Runs a PowerShell script, either inline via 'script' or an existing workspace-relative '.ps1' file via " +
         "'scriptPath' — pass exactly one of the two. Prefers PowerShell 7 (pwsh) when installed and falls back to " +
@@ -52,8 +61,8 @@ public sealed class PowerShellTools
         if (hasPath)
         {
             if (!TryResolveWorkspacePath(scriptPath, out target, out var error)) return error;
-            if (!File.Exists(target))
-                return MessageText.Format(ShellToolMessage.ScriptNotFound, new { Path = scriptPath });
+            var missing = new ScriptNotFoundHoles(scriptPath);
+            if (!File.Exists(target)) return MessageText.Format(ShellToolMessage.ScriptNotFound, missing);
             if (!target.EndsWith(".ps1", StringComparison.OrdinalIgnoreCase))
                 return MessageText.Format(ShellToolMessage.ScriptPathNotPs1);
         }
@@ -64,15 +73,18 @@ public sealed class PowerShellTools
             standardInput, TimeSpan.FromSeconds(Math.Clamp(timeoutSeconds, 1, 600)), out string? notInstalled);
         if (notInstalled is not null) return notInstalled;
 
+        var killed = new ScriptKilledHoles(timeoutSeconds);
+        var exited = new ProcessExitCodeHoles(result!.ExitCode);
         var sb = new StringBuilder();
-        sb.AppendLine(result!.TimedOut
-            ? MessageText.Format(ShellToolMessage.ScriptKilled, new { Seconds = timeoutSeconds })
-            : MessageText.Format(ToolMessage.ProcessExitCode, new { result.ExitCode }));
+        sb.AppendLine(result.TimedOut
+            ? MessageText.Format(ShellToolMessage.ScriptKilled, killed)
+            : MessageText.Format(ToolMessage.ProcessExitCode, exited));
         sb.AppendLine("--- output ---");
         sb.Append(result.Output.Trim());
         return ProcessRunner.Truncate(sb.ToString(), MaxOutputChars);
     }
 
+    /// <summary>Which PowerShell a script runs with, and its edition and version.</summary>
     [Description("Reports which PowerShell interpreter PowerShellRun will use — pwsh (PowerShell 7, preferred) or " +
                  "Windows PowerShell 5.1 — along with its edition, version, and operating system. Use this to diagnose a " +
                  "PowerShellRun failure caused by a missing interpreter before retrying the same script, or to confirm which " +
@@ -90,6 +102,9 @@ public sealed class PowerShellTools
         return $"Executable: {_runner.ResolveInterpreter()!.FileName}\n{result!.Output.Trim()}";
     }
 
+    /// <summary>
+    /// The full path of a workspace-relative one, or why it is refused when it would leave the workspace.
+    /// </summary>
     internal bool TryResolveWorkspacePath(string relativePath, out string fullPath, out string error)
     {
         string root = Path.GetFullPath(_runner.WorkingDirectory);
@@ -102,7 +117,8 @@ public sealed class PowerShellTools
             fullPath.StartsWith(rootWithSeparator, StringComparison.OrdinalIgnoreCase))
             return true;
 
-        error = MessageText.Format(ToolMessage.PathOutsideWorkspaceNamed, new { Path = relativePath });
+        var outside = new PathOutsideWorkspaceNamedHoles(relativePath);
+        error = MessageText.Format(ToolMessage.PathOutsideWorkspaceNamed, outside);
         return false;
     }
 }

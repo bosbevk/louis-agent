@@ -4,7 +4,10 @@ using LouisAgent.Composition.Messages;
 using System.ComponentModel;
 using LouisAgent.Composition.Tools.Scripts;
 using System.Text;
+using LouisAgent.Composition.Messages.Holes.Files;
+using LouisAgent.Composition.Messages.Holes.Processes;
 using LouisAgent.Packs.Shell.Messages;
+using LouisAgent.Packs.Shell.Messages.Holes;
 
 namespace LouisAgent.Packs.Shell;
 /// <summary>
@@ -13,16 +16,23 @@ namespace LouisAgent.Packs.Shell;
 /// </summary>
 public sealed class BashTools
 {
+    /// <summary>Finds bash and runs a script with it in the workspace.</summary>
     private readonly BashRunner _runner;
 
+    /// <summary>The bash tools for scripts that run in this workspace.</summary>
     /// <param name="workspaceRoot">Where scripts run.</param>
     public BashTools(string workspaceRoot) => _runner = new BashRunner(workspaceRoot);
 
+    /// <summary>The most a result holds, so a script's output can't flood the context.</summary>
     private const int MaxOutputChars = 12_000;
 
+    /// <summary>The commands BashInfo says are there or missing, the ones a script most often needs.</summary>
     private static readonly string[] CommonCommands =
         ["git", "curl", "jq", "grep", "find", "sed", "awk", "python3", "pwsh", "dotnet"];
 
+    /// <summary>
+    /// Runs a bash script, written here or a file in the workspace, with its arguments as $1, $2 and on.
+    /// </summary>
     [Description("Runs a bash script, either inline via 'script' or an existing workspace-relative '.sh' file via " +
                  "'scriptPath' — pass exactly one of the two. On Windows this always runs Git Bash, never the WSL bash.exe in " +
                  "System32, which starts a separate Linux environment with its own filesystem; on Linux/macOS it runs /bin/bash. " +
@@ -56,18 +66,20 @@ public sealed class BashTools
         if (hasPath)
         {
             if (!TryResolveWorkspacePath(scriptPath, out file, out var error)) return error;
-            if (!File.Exists(file))
-                return MessageText.Format(ShellToolMessage.ScriptNotFound, new { Path = scriptPath });
+            var missing = new ScriptNotFoundHoles(scriptPath);
+            if (!File.Exists(file)) return MessageText.Format(ShellToolMessage.ScriptNotFound, missing);
         }
 
         var result = _runner.RunScript(hasScript ? script : null, file, ProcessRunner.SplitArguments(arguments), standardInput,
             TimeSpan.FromSeconds(Math.Clamp(timeoutSeconds, 1, 600)), strict, out string? notInstalled);
         if (notInstalled is not null) return notInstalled;
 
+        var killed = new ScriptKilledHoles(timeoutSeconds);
+        var exited = new ProcessExitCodeHoles(result!.ExitCode);
         var sb = new StringBuilder();
-        sb.AppendLine(result!.TimedOut
-            ? MessageText.Format(ShellToolMessage.ScriptKilled, new { Seconds = timeoutSeconds })
-            : MessageText.Format(ToolMessage.ProcessExitCode, new { result.ExitCode }));
+        sb.AppendLine(result.TimedOut
+            ? MessageText.Format(ShellToolMessage.ScriptKilled, killed)
+            : MessageText.Format(ToolMessage.ProcessExitCode, exited));
         sb.AppendLine("--- output ---");
         sb.Append(result.Output.Trim());
         // Linux bash treats the \r of Windows line endings as part of each command ("$'\r': command not found",
@@ -77,6 +89,7 @@ public sealed class BashTools
         return ProcessRunner.Truncate(sb.ToString(), MaxOutputChars);
     }
 
+    /// <summary>Which bash a script runs with, its version, and which common commands it has.</summary>
     [Description(
         "Reports which bash executable BashRun will use — Git Bash on Windows (found via BASH_PATH/SKILL_SHELL, " +
         "the Program Files install, or next to git.exe on PATH) or /bin/bash on Linux/macOS — along with its version " +
@@ -96,6 +109,9 @@ public sealed class BashTools
         return $"Executable: {bash}\n{result.Output.Trim()}";
     }
 
+    /// <summary>
+    /// The full path of a workspace-relative one, or why it is refused when it would leave the workspace.
+    /// </summary>
     internal bool TryResolveWorkspacePath(string relativePath, out string fullPath, out string error)
     {
         string root = Path.GetFullPath(_runner.WorkingDirectory);
@@ -108,7 +124,8 @@ public sealed class BashTools
             fullPath.StartsWith(rootWithSeparator, StringComparison.OrdinalIgnoreCase))
             return true;
 
-        error = MessageText.Format(ToolMessage.PathOutsideWorkspaceNamed, new { Path = relativePath });
+        var outside = new PathOutsideWorkspaceNamedHoles(relativePath);
+        error = MessageText.Format(ToolMessage.PathOutsideWorkspaceNamed, outside);
         return false;
     }
 }

@@ -4,7 +4,10 @@ using LouisAgent.Composition.Messages;
 using System.ComponentModel;
 using System.Text;
 using System.Text.RegularExpressions;
+using LouisAgent.Composition.Messages.Holes.Files;
+using LouisAgent.Composition.Messages.Holes.Processes;
 using LouisAgent.Packs.DotNet.Messages;
+using LouisAgent.Packs.DotNet.Messages.Holes;
 
 namespace LouisAgent.Packs.DotNet;
 /// <summary>
@@ -13,22 +16,39 @@ namespace LouisAgent.Packs.DotNet;
 /// </summary>
 public sealed class DotNetTools
 {
+    /// <summary>The most a result holds, so a long build log can't flood the context.</summary>
     private const int MaxOutputChars = 12_000;
+
+    /// <summary>The most compile errors a build's summary lists.</summary>
+    private const int MostErrorsShown = 50;
+
+    /// <summary>The most warnings a build's summary lists, when it lists them.</summary>
+    private const int MostWarningsShown = 30;
+
+    /// <summary>How long a build, a restore or a clean may run.</summary>
     private static readonly TimeSpan BuildTimeout = TimeSpan.FromMinutes(5);
+
+    /// <summary>How long a test run may take.</summary>
     private static readonly TimeSpan TestTimeout = TimeSpan.FromMinutes(10);
 
-    // e.g. C:\src\Foo.cs(12,5): error CS1002: ; expected [C:\src\Foo.csproj]
+    /// <summary>
+    /// One compiler error or warning line, its text and its kind, as in
+    /// <c>C:\src\Foo.cs(12,5): error CS1002: ; expected [C:\src\Foo.csproj]</c>.
+    /// </summary>
     private static readonly Regex DiagnosticLine = new(
         @"^(?<text>.*?:\s*(?<kind>error|warning)\s+(?<code>[A-Za-z]+\d+)\s*:.*?)(?:\s+\[[^\]]+\])?\s*$",
         RegexOptions.Compiled | RegexOptions.Multiline);
 
+    /// <summary>The workspace the tools work in, unless ACP set another folder.</summary>
     private readonly string _workspaceRoot;
 
+    /// <summary>The .NET tools for the workspace at this root.</summary>
     public DotNetTools(string workspaceRoot)
     {
         _workspaceRoot = Path.GetFullPath(workspaceRoot);
     }
 
+    /// <summary>Every solution and project file in the workspace, solutions first.</summary>
     [Description(
         "Lists every .sln/.slnx solution and .csproj/.fsproj project file found anywhere in the workspace, excluding build output directories (bin, obj, node_modules, .git). Solutions are listed before projects, both sorted alphabetically. Use this first to discover a valid target path before calling DotNetBuild, DotNetTest or DotNetRun -- it does not inspect project contents or installed SDKs, only locate files.")]
     [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
@@ -45,6 +65,7 @@ public sealed class DotNetTools
         return files.Count == 0 ? MessageText.Format(DotNetToolMessage.NoDotNetProjects) : string.Join('\n', files);
     }
 
+    /// <summary>The .NET SDKs and runtimes on this machine.</summary>
     [Description(
         "Reports the .NET SDKs and runtimes installed on the machine running the agent, via `dotnet --list-sdks` and `dotnet --list-runtimes`. Use this to check whether a specific SDK or runtime version is available before a build fails with a version-mismatch error, or when asked what .NET version is installed. It reports nothing about the workspace's own projects -- use DotNetListProjects for that.")]
     [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
@@ -55,6 +76,7 @@ public sealed class DotNetTools
         return $"SDKs:\n{sdks.Output.Trim()}\n\nRuntimes:\n{runtimes.Output.Trim()}";
     }
 
+    /// <summary>Builds a solution, a project or a folder, and says in short whether it passed and why not.</summary>
     [Description(
         "Builds a .NET solution, project or folder (or the whole workspace root if `project` is empty) with `dotnet build`, and returns a condensed summary of errors and warnings in `file(line,col): code: message` form, with raw MSBuild noise filtered out. Only the first 50 errors and 30 warnings are included; set `includeWarnings` to false to see errors only. Times out after 5 minutes. Use this to check whether code compiles -- it does not run tests (use DotNetTest) or execute the program (use DotNetRun, which builds internally anyway).")]
     [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
@@ -75,6 +97,7 @@ public sealed class DotNetTools
         return SummarizeBuild(result, includeWarnings);
     }
 
+    /// <summary>Restores a project's packages from their feeds.</summary>
     [Description(
         "Restores NuGet package dependencies for a solution, project or folder via `dotnet restore`, returning the same condensed error/warning summary as DotNetBuild. Needed before a build or test run only when packages have changed or a restore error is suspected -- DotNetBuild and DotNetTest already restore implicitly as part of the build. Times out after 5 minutes.")]
     [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
@@ -87,6 +110,7 @@ public sealed class DotNetTools
         return SummarizeBuild(result, includeWarnings: true);
     }
 
+    /// <summary>Removes a project's build output.</summary>
     [Description(
         "Removes build output (bin/obj) for a solution, project or folder via `dotnet clean`, returning a condensed summary with warnings always omitted. Use this to force a full rebuild when stale build artifacts are suspected of causing incorrect behavior -- it does not rebuild afterward, so follow it with DotNetBuild if fresh output is needed. Times out after 5 minutes.")]
     [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
@@ -101,6 +125,7 @@ public sealed class DotNetTools
         return SummarizeBuild(result, includeWarnings: false);
     }
 
+    /// <summary>Runs the tests, filtered when asked, and says in short what passed and what failed.</summary>
     [Description(
         "Runs the test suite for a solution, test project or folder via `dotnet test`, building first unless `noBuild` is true, and returns the pass/fail summary plus the failure message and stack trace for each failed test (up to 20). If compilation fails before any test runs, the build-error summary is returned instead of a test summary. Use `filter` to scope to specific tests (e.g. `FullyQualifiedName~ParserTests`) rather than running the whole suite. Times out after 10 minutes -- a hanging test is killed and reported as a timeout rather than left to run indefinitely.")]
     [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
@@ -124,6 +149,9 @@ public sealed class DotNetTools
         return SummarizeTests(result);
     }
 
+    /// <summary>
+    /// Builds a program and runs it with these arguments and this input, until it ends or runs out of time.
+    /// </summary>
     [Description(
         "Builds the given project and, if the build succeeds, runs it via `dotnet run --no-build` with the given command-line arguments and standard input, returning the exit code and captured output (or the compile-error summary instead, if the build failed). Use this specifically to reproduce and debug a runtime error or unexpected program output -- for checking whether code merely compiles, use DotNetBuild instead, and for automated tests use DotNetTest. The program is killed and reported as timed out if it runs longer than `timeoutSeconds` (default 60, max 600); stdin is closed after the given input is sent, so a prompt expecting more input will hang until the timeout.")]
     [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
@@ -154,15 +182,18 @@ public sealed class DotNetTools
         if (programArgs.Count > 0) args.AddRange(["--", .. programArgs]);
 
         var result = RunDotNet(args, TimeSpan.FromSeconds(Math.Clamp(timeoutSeconds, 1, 600)), standardInput);
+        var killed = new ProgramKilledHoles(timeoutSeconds);
+        var exited = new ProcessExitCodeHoles(result.ExitCode);
         var sb = new StringBuilder();
         sb.AppendLine(result.TimedOut
-            ? MessageText.Format(ToolMessage.ProgramKilled, new { Seconds = timeoutSeconds })
-            : MessageText.Format(ToolMessage.ProcessExitCode, new { result.ExitCode }));
+            ? MessageText.Format(ToolMessage.ProgramKilled, killed)
+            : MessageText.Format(ToolMessage.ProcessExitCode, exited));
         sb.AppendLine("--- output ---");
         sb.Append(result.Output.Trim());
         return Truncate(sb.ToString());
     }
 
+    /// <summary>A project's packages, or only the outdated or the vulnerable ones.</summary>
     [Description(
         "Lists the NuGet packages referenced by a project via `dotnet list package`, optionally filtered to only outdated packages or only vulnerable ones (the vulnerability scan includes transitive dependencies). Use this to audit dependencies before deciding whether to upgrade or patch a package -- it only reports, it does not change anything (use DotNetAddPackage or DotNetRemovePackage for that).")]
     [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
@@ -187,6 +218,7 @@ public sealed class DotNetTools
         return Truncate(FormatResult(result));
     }
 
+    /// <summary>Adds a package to a project, at a version when one is given.</summary>
     [Description(
         "Adds a NuGet package reference to a project's .csproj via `dotnet add package`, installing the latest stable version unless a specific `version` is given. This modifies the project file and restores the package; use DotNetListPackages first if the current or latest version needs checking before deciding, since this tool does not report available versions.")]
     [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
@@ -204,6 +236,7 @@ public sealed class DotNetTools
         return Truncate(FormatResult(RunDotNet(args, TimeSpan.FromMinutes(2))));
     }
 
+    /// <summary>Takes a package out of a project.</summary>
     [Description(
         "Removes a NuGet package reference from a project's .csproj via `dotnet remove package`. This only removes the reference -- it does not remove any using-directives or code that depends on the package, so a build or test afterward may reveal compile errors that still need fixing by hand.")]
     [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
@@ -216,6 +249,7 @@ public sealed class DotNetTools
         return Truncate(FormatResult(RunDotNet(["remove", .. target, "package", packageId], TimeSpan.FromMinutes(1))));
     }
 
+    /// <summary>Where dotnet runs: the folder ACP set (<c>AGENT_WORKING_DIRECTORY</c>), or the workspace.</summary>
     private string WorkingDirectory =>
         Environment.GetEnvironmentVariable("AGENT_WORKING_DIRECTORY") is { Length: > 0 } dir ? dir : _workspaceRoot;
 
@@ -232,13 +266,15 @@ public sealed class DotNetTools
         if (!full.Equals(root, StringComparison.OrdinalIgnoreCase) &&
             !full.StartsWith(rootWithSeparator, StringComparison.OrdinalIgnoreCase))
         {
-            error = MessageText.Format(ToolMessage.PathOutsideWorkspaceNamed, new { Path = project });
+            var outside = new PathOutsideWorkspaceNamedHoles(project);
+            error = MessageText.Format(ToolMessage.PathOutsideWorkspaceNamed, outside);
             return false;
         }
 
         if (!File.Exists(full) && !Directory.Exists(full))
         {
-            error = MessageText.Format(DotNetToolMessage.DotNetProjectNotFound, new { Project = project });
+            var missing = new DotNetProjectNotFoundHoles(project);
+            error = MessageText.Format(DotNetToolMessage.DotNetProjectNotFound, missing);
             return false;
         }
 
@@ -246,10 +282,14 @@ public sealed class DotNetTools
         return true;
     }
 
+    /// <summary>
+    /// A build told in short: whether it passed, how many errors and warnings, the errors themselves and, when asked,
+    /// the warnings, so the model reads what matters and not MSBuild's noise.
+    /// </summary>
     internal static string SummarizeBuild(ProcessRunner.Result result, bool includeWarnings)
     {
-        if (result.TimedOut)
-            return MessageText.Format(DotNetToolMessage.TimedOutWithOutput, new { Output = Tail(result.Output) });
+        var timedOut = new TimedOutWithOutputHoles(Tail(result.Output));
+        if (result.TimedOut) return MessageText.Format(DotNetToolMessage.TimedOutWithOutput, timedOut);
 
         var diagnostics = DiagnosticLine.Matches(result.Output)
             .Select(m => (Kind: m.Groups["kind"].Value, Text: m.Groups["text"].Value.Trim()))
@@ -258,17 +298,19 @@ public sealed class DotNetTools
         var errors = diagnostics.Where(d => d.Kind == "error").Select(d => d.Text).ToList();
         var warnings = diagnostics.Where(d => d.Kind == "warning").Select(d => d.Text).ToList();
 
+        var failed = new BuildFailedHoles(result.ExitCode);
         var sb = new StringBuilder();
         sb.AppendLine(result.ExitCode == 0
             ? MessageText.Format(DotNetToolMessage.BuildSucceeded)
-            : MessageText.Format(DotNetToolMessage.BuildFailed, new { result.ExitCode }));
+            : MessageText.Format(DotNetToolMessage.BuildFailed, failed));
         sb.AppendLine($"{errors.Count} error(s), {warnings.Count} warning(s).");
-        foreach (var e in errors.Take(50)) sb.AppendLine(e);
+        foreach (var e in errors.Take(MostErrorsShown)) sb.AppendLine(e);
         if (includeWarnings)
         {
-            foreach (var w in warnings.Take(30)) sb.AppendLine(w);
-            if (warnings.Count > 30)
-                sb.AppendLine(MessageText.Format(DotNetToolMessage.MoreWarnings, new { Count = warnings.Count - 30 }));
+            foreach (var w in warnings.Take(MostWarningsShown)) sb.AppendLine(w);
+            var more = new MoreWarningsHoles(warnings.Count - MostWarningsShown);
+            if (warnings.Count > MostWarningsShown)
+                sb.AppendLine(MessageText.Format(DotNetToolMessage.MoreWarnings, more));
         }
 
         // A failure with no parsed diagnostics (e.g. missing SDK, bad path): show the raw tail instead.
@@ -276,17 +318,23 @@ public sealed class DotNetTools
         return Truncate(sb.ToString().TrimEnd());
     }
 
+    /// <summary>
+    /// A test run told in short: the totals and the failures with their stacks, or the build's errors when it never
+    /// got to run.
+    /// </summary>
     internal static string SummarizeTests(ProcessRunner.Result result)
     {
-        if (result.TimedOut)
-            return MessageText.Format(DotNetToolMessage.TestRunTimedOut, new { Output = Tail(result.Output) });
+        var timedOut = new TestRunTimedOutHoles(Tail(result.Output));
+        if (result.TimedOut) return MessageText.Format(DotNetToolMessage.TestRunTimedOut, timedOut);
 
         var lines = result.Output.Split('\n').Select(l => l.TrimEnd('\r')).ToList();
 
         // Compile errors stop the run before any tests execute.
         if (DiagnosticLine.Matches(result.Output).Any(m => m.Groups["kind"].Value == "error"))
-            return MessageText.Format(DotNetToolMessage.BuildFailedBeforeTests,
-                new { Build = SummarizeBuild(result, includeWarnings: false) });
+        {
+            var build = new BuildFailedBeforeTestsHoles(SummarizeBuild(result, includeWarnings: false));
+            return MessageText.Format(DotNetToolMessage.BuildFailedBeforeTests, build);
+        }
 
         var sb = new StringBuilder();
         foreach (var summary in lines.Where(l =>
@@ -327,6 +375,9 @@ public sealed class DotNetTools
         return Truncate(sb.ToString().TrimEnd());
     }
 
+    /// <summary>
+    /// Dotnet without its telemetry, its logo or its live console, so its output is only what happened.
+    /// </summary>
     private static readonly Dictionary<string, string> DotNetEnvironment = new()
     {
         ["DOTNET_CLI_TELEMETRY_OPTOUT"] = "1",
@@ -334,21 +385,30 @@ public sealed class DotNetTools
         ["MSBUILDTERMINALLOGGER"] = "off",
     };
 
+    /// <summary>Runs dotnet with these arguments in the working folder, for at most this long.</summary>
     private ProcessRunner.Result RunDotNet(IEnumerable<string> args, TimeSpan timeout, string? standardInput = null) =>
         ProcessRunner.Run("dotnet", args, WorkingDirectory, timeout, standardInput, DotNetEnvironment);
 
-    private static string FormatResult(ProcessRunner.Result result) =>
-        result.TimedOut ? MessageText.Format(DotNetToolMessage.TimedOutWithOutput, new { Output = Tail(result.Output) })
-        : result.ExitCode == 0 ? (string.IsNullOrWhiteSpace(result.Output)
-            ? MessageText.Format(ToolMessage.SucceededNoOutput)
-            : result.Output.Trim())
-        : MessageText.Format(ToolMessage.ExitCode, new { Code = result.ExitCode, Output = result.Output.Trim() });
+    /// <summary>What a short dotnet command said: its output, or why it failed.</summary>
+    /// <remarks>Guard clauses (Fowler), one a way it can end, so no conditional sits inside another.</remarks>
+    private static string FormatResult(ProcessRunner.Result result)
+    {
+        var timedOut = new TimedOutWithOutputHoles(Tail(result.Output));
+        if (result.TimedOut) return MessageText.Format(DotNetToolMessage.TimedOutWithOutput, timedOut);
+        var failed = new ExitCodeHoles(result.ExitCode, result.Output.Trim());
+        if (result.ExitCode != 0) return MessageText.Format(ToolMessage.ExitCode, failed);
+        if (string.IsNullOrWhiteSpace(result.Output)) return MessageText.Format(ToolMessage.SucceededNoOutput);
+        return result.Output.Trim();
+    }
 
+    /// <summary>Whether a path sits in build output or a folder no project lives in.</summary>
     private static bool IsBuildOutput(string path) =>
         path.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
             .Any(p => p is "bin" or "obj" or "node_modules" or ".git");
 
+    /// <summary>The last of a command's output, where its failure usually is.</summary>
     private static string Tail(string text) => ProcessRunner.Tail(text);
 
+    /// <summary>A result cut to the most the model is handed.</summary>
     private static string Truncate(string text) => ProcessRunner.Truncate(text, MaxOutputChars);
 }
