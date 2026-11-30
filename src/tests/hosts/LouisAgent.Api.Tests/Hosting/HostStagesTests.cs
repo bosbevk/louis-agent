@@ -2,9 +2,12 @@ using System.Net;
 using LouisAgent.Api.Budgets;
 using LouisAgent.Api.Config;
 using LouisAgent.Api.Evals;
+using LouisAgent.Api.Hosting;
+using LouisAgent.Core.Hosting.Builder;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace LouisAgent.Api.Tests.Hosting;
 
@@ -46,10 +49,11 @@ public class HostStagesTests
     }
 
     /// <summary>A call with no key is refused, and one with the key is answered: the key stage runs first.</summary>
-    [Test]
-    public async Task TheKey_RefusesACallWithout_AndAnswersOneWith()
+    [TestCase(HostBuiltBy.TodaysWay)]
+    [TestCase(HostBuiltBy.TheBuilder)]
+    public async Task TheKey_RefusesACallWithout_AndAnswersOneWith(HostBuiltBy built)
     {
-        await using var app = await StartAsync();
+        await using var app = await StartAsync(built);
         using var client = app.GetTestClient();
 
         var without = await client.GetAsync("/v1/toolsets");
@@ -67,7 +71,7 @@ public class HostStagesTests
     [TestCase("/v1/admin/budgets")]
     public async Task AnAdminRoute_AnswersTheAdminKey_AndRefusesTheAgents(string route)
     {
-        await using var app = await StartAsync();
+        await using var app = await StartAsync(HostBuiltBy.TodaysWay);
         using var client = app.GetTestClient();
 
         var agents = await client.SendAsync(Get(route, AgentKey));
@@ -88,11 +92,35 @@ public class HostStagesTests
         return request;
     }
 
+    /// <summary>The host, built either way, started on a test server.</summary>
+    private static async Task<WebApplication> StartAsync(HostBuiltBy built)
+    {
+        var app = built == HostBuiltBy.TodaysWay ? TodaysWay() : TheBuilders();
+        await app.StartAsync();
+        return app;
+    }
+
+    /// <summary>
+    /// A host on the builder: its parts named once in <c>AddLouisAgent</c>, then run by <c>UseLouisAgent</c>, with
+    /// the test's offline context in place of the one the builder would build from this machine's settings.
+    /// </summary>
+    private static WebApplication TheBuilders()
+    {
+        var builder = WebApplication.CreateBuilder();
+        builder.WebHost.UseTestServer();
+        builder.AddLouisAgent(agent => agent.Api());
+        builder.Services.AddSingleton(ApiTestHost.BareHost());
+        var app = builder.Build();
+
+        app.UseLouisAgent();
+        return app;
+    }
+
     /// <summary>
     /// A host built as louis-agent.dev's program builds it today, without its site: the API, the evals and the
     /// budgets, the key check, then the routes, the admin key read from the settings.
     /// </summary>
-    private static async Task<WebApplication> StartAsync()
+    private static WebApplication TodaysWay()
     {
         var host = ApiTestHost.BareHost();
         var builder = WebApplication.CreateBuilder();
@@ -107,7 +135,16 @@ public class HostStagesTests
         app.MapLouisAgentApi(host);
         string? adminKey = AdminOptions.FromEnvironment().AdminKey;
         app.MapLouisAgentHostGroup().MapLouisAgentEvals(adminKey).MapLouisAgentBudgets(adminKey);
-        await app.StartAsync();
         return app;
+    }
+
+    /// <summary>How a test's host was built.</summary>
+    public enum HostBuiltBy
+    {
+        /// <summary>As the programs build theirs today, call by call.</summary>
+        TodaysWay,
+
+        /// <summary>On the builder, with <c>AddLouisAgent</c> and <c>UseLouisAgent</c>.</summary>
+        TheBuilder,
     }
 }
