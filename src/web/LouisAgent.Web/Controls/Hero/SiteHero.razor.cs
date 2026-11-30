@@ -15,8 +15,18 @@ namespace LouisAgent.Web.Controls.Hero;
 /// Template Method, in Razor (Gang of Four), as <see cref="SiteShell"/> is: the layout is fixed here and a site
 /// fills the steps that differ through slots the compiler checks. A slot left empty draws nothing, and with no aside
 /// the text takes the whole width, so a plain landing needs no second column.
+/// <para>
+/// The ground is one more step the site fills (F185.3, Louis's pick "A Ground parameter, named by a class"): the
+/// site names a class, its own sheet sets the picture on it, and the hero decides where the ground stands. On a wide
+/// screen it fills the hero behind the words and the aside, and the hero runs edge to edge with room under its words;
+/// on a phone it is a strip in the flow between them. Bootstrap's position classes are not responsive, so that switch
+/// is a rule in this component's own sheet. A background on the section could not stand between the words and the
+/// aside on a phone, which is why the ground is an element of its own.
+/// </para>
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0106-the-landing-is-a-business-website-from-the-framework.md">ADR 0106: the landing is a business website from the framework</seealso>
+/// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0085-styles-are-written-in-sass.md">ADR 0085: styles are written in Sass</seealso>
+/// <seealso href="https://getbootstrap.com/docs/5.3/utilities/position/">Bootstrap 5.3, position: "not responsive"</seealso>
 public partial class SiteHero
 {
     /// <summary>The area's id, what the index and the guide name it by.</summary>
@@ -61,11 +71,21 @@ public partial class SiteHero
     /// <summary>The site's own classes for its hero's look, after the layout's; none for none.</summary>
     [Parameter] public string? Class { get; set; }
 
+    /// <summary>
+    /// The site's class for the ground the hero stands on, such as a street behind it, whose picture the site's own
+    /// sheet sets. Given one, the hero runs edge to edge past the page's column and leaves room under its words for
+    /// the ground; on a phone the ground is a strip between the words and the aside. None for none.
+    /// </summary>
+    [Parameter] public string? Ground { get; set; }
+
     /// <summary>The headline's classes: the site's look, and a mark when it stands in lines.</summary>
     private string HeadlineClasses => Lines is null ? "chrome" : "chrome in-lines";
 
-    /// <summary>The section's classes: its layout's, then the site's own when it gives some.</summary>
-    private string Classes => Class is null ? LayoutClasses : $"{LayoutClasses} {Class}";
+    /// <summary>The section's classes: its layout's, the ground's mark when it has one, then the site's own.</summary>
+    private string Classes => string.Join(" ", new[] { LayoutClasses, GroundClass, Class }.OfType<string>());
+
+    /// <summary>The mark a hero standing on a ground wears, which its sheet and the page's frame read.</summary>
+    private string? GroundClass => Ground is null ? null : "has-ground";
 
     /// <summary>Two columns only when there is something for the second one, centred when the site says so.</summary>
     private string LayoutClasses => (Aside, Centred) switch

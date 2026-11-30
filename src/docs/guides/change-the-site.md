@@ -12,8 +12,8 @@ The site is Blazor WebAssembly on the framework's web. Its host, `LouisAgent.Sit
 the API the guide's chat runs on, and its catalogue holds the guide and nothing else. The framework's own pages are not
 here any more: they are the framework's site, [LouisAgent.SiteFramework](../projects/LouisAgent.SiteFramework.md).
 
-The thing to know before you change anything is that this site holds no HTML and no styles of its own. A page is the
-framework's controls given the site's words and data
+The thing to know before you change anything is that this site holds no HTML, and of styles only the street its
+landing stands on. A page is the framework's controls given the site's words and data
 ([ADR 0125](../adr/0125-a-site-is-configured-framework-components.md)), and its look is the theme's. So most changes
 here are words, and a new shape or a new look is built in the framework first.
 
@@ -52,9 +52,12 @@ page, `Pages/About/PrivacyPage.razor`, is a good one to copy: a `Band` per secti
 
 ## Change the look
 
-The site decides no look of its own. `Styles/app.scss` lists only the framework's Sass and the two themes, glass and
-flat, and `StylesheetTests.TheSite_HasNoStylesOfItsOwn` fails if a partial of the site's or a sheet beside one of its
-components comes back. The colours are the framework's, in `src/web/LouisAgent.Web/Styles/web/settings/_colours.scss`,
+The site decides one look of its own, the street its landing's hero stands on. `Styles/app.scss` lists the
+framework's Sass, the three themes, glass, flat and After hours, and one partial of the site's, `landing/_street.scss`.
+That partial sets the picture on the class the hero names as its ground, night for the dark style and dusk for the
+light one, and the lit window's size. `StylesheetTests.TheSite_HasNoStylesOfItsOwn_ButTheStreet` fails if any other
+partial of the site's, or a sheet beside one of its components, comes in, and `TheStreet_FollowsTheStyle` holds the
+two pictures and that both are on disk. The colours are the framework's, in `src/web/LouisAgent.Web/Styles/web/settings/_colours.scss`,
 so a change there reaches every site.
 
 So a change of look is a change to the framework or a theme, made in [Change the framework's web](change-the-web.md).

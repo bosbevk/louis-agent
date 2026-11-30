@@ -1,4 +1,10 @@
+using LouisAgent.Choices;
+using LouisAgent.Identities.Guide;
+using LouisAgent.Site.Components.Showroom.Windows;
 using LouisAgent.Site.Pages;
+using LouisAgent.Site.Tests.Pages;
+using LouisAgent.Web.Controls.Hero;
+using LouisAgent.Web.Controls.Widget;
 
 namespace LouisAgent.Site.Tests.Components.Landing;
 
@@ -9,17 +15,47 @@ namespace LouisAgent.Site.Tests.Components.Landing;
 public class LandingStoryTests
 {
     /// <summary>
+    /// The hero is the street after closing time (F185.3, Louis's pick 2, "The window is its own piece"): the hero
+    /// stands on the street as its ground, named by the site's class, and the guesthouse's lit window stands beside
+    /// the words with the guide in place inside it, always open, and the guesthouse demo's own first question under it.
+    /// </summary>
+    [Test]
+    public void TheHero_IsTheStreet_WithTheGuideInTheLitWindow()
+    {
+        using var ctx = SitePageContext.Create();
+
+        var cut = ctx.Render<HomePage>();
+
+        var windows = cut.FindComponents<ShopWindow>();
+        Assert.That(windows, Has.Count.EqualTo(1), "one lit window on the street");
+        var window = windows.Single();
+        var guides = window.FindComponents<ChatWidget>();
+        Assert.That(guides, Has.Count.EqualTo(1), "the guide stands in the window");
+        Assert.Multiple(() =>
+        {
+            Assert.That(cut.FindAll("section#top.has-ground > .hero-ground.landing-street"), Has.Count.EqualTo(1));
+            Assert.That(cut.FindAll("section#top .hero-aside .shop-window"), Has.Count.EqualTo(1));
+            Assert.That(window.Instance.Sign, Is.EqualTo("Seemeeu Guesthouse"));
+            Assert.That(window.Instance.Note, Is.EqualTo(SiteWindowTalks.Seemeeu.Question));
+            Assert.That(guides.Single().Instance.Layout, Is.EqualTo(WidgetLayout.InPlace));
+            Assert.That(guides.Single().Instance.Identity, Is.EqualTo(GuideIdentityName.LouisAgentGuide.Wire()));
+            Assert.That(window.FindAll(".shop-window-pane #composer-input"), Has.Count.EqualTo(1));
+        });
+    }
+
+    /// <summary>
     /// The sections, in the order a buyer meets them (F185.3, Louis's pick 1, "The five, plus where it runs"): the
-    /// brand, custom agents, who builds it, what it does and the tape have left the landing.
+    /// brand, custom agents, who builds it, what it does and the tape have left the landing. The guide's panel in
+    /// the lit window is a dialog, not a section of the page, so it is left out.
     /// </summary>
     [Test]
     public void TheLanding_TellsItsStory_OfferFirst()
     {
-        using var ctx = new BunitContext();
+        using var ctx = SitePageContext.Create();
 
         var cut = ctx.Render<HomePage>();
 
-        Assert.That(cut.FindAll("section").Select(section => section.Id),
+        Assert.That(cut.FindAll("section:not([role=dialog])").Select(section => section.Id),
             Is.EqualTo(new[] { "top", "demos", "for-you", "contact" }));
     }
 
@@ -30,7 +66,7 @@ public class LandingStoryTests
     [Test]
     public void TheHero_NoLongerDrawsTheMarksStates()
     {
-        using var ctx = new BunitContext();
+        using var ctx = SitePageContext.Create();
 
         var cut = ctx.Render<HomePage>();
 
@@ -49,7 +85,7 @@ public class LandingStoryTests
     [Test]
     public void TheHero_EndsAtItsButtons_WithNoLineUnderThem()
     {
-        using var ctx = new BunitContext();
+        using var ctx = SitePageContext.Create();
 
         var hero = ctx.Render<HomePage>().Find("section#top");
 
@@ -63,7 +99,7 @@ public class LandingStoryTests
     [Test]
     public void WhereItRuns_IsHostedHere_OrOnYourOwnServers()
     {
-        using var ctx = new BunitContext();
+        using var ctx = SitePageContext.Create();
 
         var band = ctx.Render<HomePage>().Find("section#for-you");
 
@@ -81,7 +117,7 @@ public class LandingStoryTests
     [Test]
     public void TheDemosBand_LeadsToEachDemo()
     {
-        using var ctx = new BunitContext();
+        using var ctx = SitePageContext.Create();
 
         var band = ctx.Render<HomePage>().Find("section#demos");
 
@@ -97,7 +133,7 @@ public class LandingStoryTests
     [Test]
     public void TheLastStrip_AsksTheAgent_OrLeadsToContact()
     {
-        using var ctx = new BunitContext();
+        using var ctx = SitePageContext.Create();
 
         var strip = ctx.Render<HomePage>().Find("section#contact");
 

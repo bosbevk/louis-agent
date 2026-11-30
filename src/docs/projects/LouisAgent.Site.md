@@ -109,9 +109,11 @@ That one method is the site's Composition Root, the one place where it says whic
 program and the host both hand it to `AddSiteAreas`, and the tests hand it there too, so all of them draw what the
 site draws.
 
-The site has no styles of its own. `Styles/app.scss` lists the framework's Sass, the showroom's mocked websites' look
-from it (`web/showroom/`), the sheets of glass, flat and After hours, and the framework's paper sheets for the CV's print, and
-nothing else. Its pages hold no HTML (ADR 0125): the three showroom websites are the mock kit and the framework's
+The site has one style of its own, the street its landing stands on. `Styles/app.scss` lists the framework's Sass,
+the showroom's mocked websites' look from it (`web/showroom/`), the sheets of glass, flat and After hours, the
+framework's paper sheets for the CV's print, and `landing/street`. That partial says which picture the hero's ground
+shows in each style, where across the picture its gap lands, and how wide and tall the lit window is. Where the street
+stands, behind the hero or as a strip on a phone, is the framework hero's. Its pages hold no HTML (ADR 0125): the three showroom websites are the mock kit and the framework's
 prose controls, and each business's mark is an SVG file in `wwwroot/images/showroom/`, drawn by `MarkImage`.
 
 ### 6. Every place has an address
@@ -155,14 +157,24 @@ built from stands working, to press and try, in the look the visitor picked. At 
 opens the settings, a thin glass bar under the header that holds the look switches alone. The CV is reached from the
 landing's band about who builds it.
 
-`/` is one page that moves, with the offer first. The hero stands centred and opens with the agent's mark, drawn
-large. The mark plays four of its states in turn, resting, listening, thinking and answering, with a line under it
-that says what each one means. A visitor who presses a state's button holds it there.
+`/` is one page that moves, with the offer first. The hero is a small-town main street after closing time. Every
+shop has CLOSED on its door, and one window is lit, the guesthouse's, where the site's guide is answering. The street
+is the hero's ground, a picture under its words: the street at night in the dark style and at dusk in the light one.
+On a wide screen it runs edge to edge behind the whole hero, the words stand in the sky above the rooftops, and the
+lit window stands beside them over the gap in the street where the guesthouse is. On a phone the street is a strip
+under the words, with the lit gap in the middle of it, and the window comes next as the visitor scrolls.
 
-Under the mark comes the headline "Your doors close at five. Your website doesn't.", one sentence to a line. It opens
+The words open on the headline "Your doors close at five. Your website doesn't.", one sentence to a line. It opens
 on the owner's problem rather than on what we sell. A line under it says what changes for them: the question asked at
 11 at night is answered, and the person's details wait for them in the morning. Two buttons follow. "Ask for yours"
 goes to the contact page, and "Watch one work" goes to the demos, so they see it before they ask.
+
+The window is the framework's `ShopWindow` with "Seemeeu Guesthouse" on its sign. Inside it stands the site's guide in
+place, always open, and under it the first thing the guesthouse demo's guest asks, a sea-view room for the weekend
+with their dog, read from `SiteWindowTalks.Seemeeu` so the demo and the landing say the same words. The guide in the
+window and the bar at the foot of the page are one guide: what a visitor types in one is there in the other, and
+while the window is in view it answers and the bar stands folded as a small button. The agent's mark in its four
+states is on the theme page, `/framework/theme`, beside the looks.
 
 Under the hero runs the tape, one line of what the agents did that never stops. Then comes what
 it does, as four glass cards, "It does more than chat.", each card something the owner can watch happen. Where it
@@ -270,7 +282,8 @@ A business's website keeps that one look whatever theme and style the page aroun
 the business's too. Its colours are its demo page's data, a `MockColours`. They're its brand, the words on the brand, its page
 and its ink, and a colour for its small capitals when the brand has one of its own. Each must be six hex digits. The
 framework's mock tool sets them on the mock. It also points the theme's names that the mock's card, bar and main
-button read at those colours, and lays no drawing of a theme's on them. So the site still has no styles of its own.
+button read at those colours, and lays no drawing of a theme's on them. So the mocks need no styles of the site's
+own.
 
 Once the recording ends, *Try it yourself* puts the visitor in a live chat with the business's agent, in the same
 place. The page names its identity and a first question.
@@ -376,6 +389,10 @@ has a button of its own to start a tour: the first chip asks for a walk through 
 "Orbi · AI", and hides its work (`ShowWork="false"`). Its bar opens under the pointer on its orb, and its fourth chip
 leads into the framework.
 
+The landing puts the same guide in a place of its own, the guesthouse's lit window, with `WindowGuide`: the
+framework's widget in place, by the same identity, always open in the box the page gives it. Both tags read their
+title, greeting and placeholder from `GuideWords`, so the bar and the window can never say different things.
+
 On a screen wide enough, Louis's LinkedIn stands in the screen's bottom-right corner as a small link, the framework's
 `CornerLink`. The address comes from `SiteFacts`, which also tells search engines about it. The footer names the
 site, links LinkedIn, Privacy and Trust, and closes with the slogan.
@@ -468,12 +485,12 @@ The place to look a file up. The site is `src/site/LouisAgent.Site/`, and its ho
 | `Pages/` | The site's pages: the home page, contact and Work with us; under `About/`, the CV, the privacy page and the trust page; under `Framework/`, the theme's component guide; under `Agents/`, the showroom's start and, under `Showroom/`, the three businesses' demos, whose recordings are in `wwwroot/recordings/showroom/` |
 | `Errors/NotFound.razor` | The page for an address the site has no page for, outside `Pages/` so the page rules don't count it |
 | `Layout/` | `SiteLayout`, the site's frame on the framework's `SiteShell` and the router's default; `ShowroomLayout`, the demos' frame on `ShowroomShell`; `AdminLayout`, the admin's |
-| `Components/` | `Cv/` (the CV's view, its parts and its print), `Guide/` (`ExpertChat`, the framework's `ChatWidget` with the guide, and the corner's LinkedIn), `Landing/` (the hero, who builds it, the contact strip, and under `Offer/` the bands of the offer), `Showroom/` (`SiteDemos`, a business's demo, each business's mock website in `Websites/`, and the three windows on the start in `Windows/`), `Trust/` (`FactBand`, one part of the trust page), `WorkWithUs/` (`WorkTiles`, one list of the Work with us page as tiles) |
+| `Components/` | `Cv/` (the CV's view, its parts and its print), `Guide/` (`ExpertChat`, the framework's `ChatWidget` with the guide as the bar, and the corner's LinkedIn; `WindowGuide`, the same guide in place; `GuideWords`, the words both say), `Landing/` (the hero on its street, who builds it, the contact strip, and under `Offer/` the bands of the offer), `Showroom/` (`SiteDemos`, a business's demo, each business's mock website in `Websites/`, and the three windows on the start in `Windows/`), `Trust/` (`FactBand`, one part of the trust page), `WorkWithUs/` (`WorkTiles`, one list of the Work with us page as tiles) |
 | `Resumes/` | The CV's records by concern (`Basics/`, `History/`, `Skills/`, `Privacy/`), `ResumeReader`, `ResumeDates`, where a page gets it (`Sources/`) and the editor's draft (`Drafts/`) |
 | `Admin/` | The site's own area of the admin: `ResumeArea`, its link and card, `ResumeEditor` at `/admin/resume`, the page inside it (`ResumeSheet`) and `Forms/OffPageForm`; outside `Pages/`, so the page rules don't count it |
 | `Content/` | `SiteFacts`, the site's facts for search engines; `Cv` and `cv.json`, the CV the site is built with; `Trust/` (`TrustFact`, `TrustFacts`, `DataHandlers`), what the trust page says; `WorkWithUs/` (`WorkWithUsWords`, `WorkTile`, `PaymentShare`, and their parts' enums in `Parts/`), what the Work with us page says |
 | `LouisAgentDevAreas.cs` | The site's areas: the showroom, the focuses, the guide's chips, the bar opening under the pointer, the admin and the CV's area, its places, and glass, flat and After hours |
-| `Styles/app.scss` | The framework's Sass, the three themes and the paper sheets ([ADR 0085](../adr/0085-styles-are-written-in-sass.md)); the build makes `wwwroot/css/app.css` |
+| `Styles/app.scss` | The framework's Sass, the three themes, the paper sheets and the landing's street, `landing/_street.scss` ([ADR 0085](../adr/0085-styles-are-written-in-sass.md)); the build makes `wwwroot/css/app.css` |
 | `wwwroot/` | `index.html` with its link card, the brand, the icons, the showroom's photos, the recordings, `sitemap.xml` and `robots.txt`; the CSS is built, and isn't in git |
 | `LouisAgent.SiteApi/Program.cs` | The host |
 | `LouisAgent.SiteApi/SiteCatalog.cs` | What the host runs: the guide and the three businesses, on the docs, leads and site packs |

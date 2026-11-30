@@ -1,9 +1,19 @@
-@* The landing's hero (F118, F128.1, FX160): the framework's SiteHero with the design's words and its two buttons,
-   configured (ADR 0125). The agent's mark in its four states is on the theme page (F185.3). *@
-<SiteHero Centred="true" Lines="HeroLines">
+@* The landing's hero (F118, F128.1, FX160, F185.3): the framework's SiteHero with the design's words and its two
+   buttons, configured (ADR 0125), standing on the street after closing time. Its ground is the site's class
+   landing-street, the street at night in dark and at dusk in light, from the site's partial landing/_street.scss.
+   Beside the words stands the guesthouse's lit window, the framework's ShopWindow, over the street's gap, with the
+   guide in place inside it and the guesthouse demo's own first question under it. The agent's mark in its four
+   states is on the theme page. *@
+<SiteHero Lines="HeroLines" Ground="landing-street">
     <Summary>It answers the question someone asks at 11 at night, and has their details waiting for you in the morning.</Summary>
     <Actions>
         <LinkButton Href="/contact" Text="Ask for yours" />
         <LinkButton Href="/demos" Text="Watch one work" Kind="ButtonKind.Quiet" />
     </Actions>
+    <Aside>
+        <ShopWindow Sign="Seemeeu Guesthouse" Label="Orbi, answering in the guesthouse's lit window"
+                    Note="@SiteWindowTalks.Seemeeu.Question" Class="landing-window mx-auto">
+            <WindowGuide />
+        </ShopWindow>
+    </Aside>
 </SiteHero>

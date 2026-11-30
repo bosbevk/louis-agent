@@ -1,0 +1,27 @@
+/* The street the landing's hero stands on (F185.3): the site's one look of its own, on the class it names as
+   SiteHero's ground (ADR 0125). Every shop is shut, and where the guesthouse stood there is a gap, its middle at 69%
+   of the picture, for the lit window to stand in. The hero places the ground, behind it on a wide screen and as a
+   strip under the words on a phone; this sheet only says which picture, and where across it the gap should land, so
+   the gap stands under the window on a wide screen and in the middle of a phone's strip. */
+.landing-street {
+    background-position-x: 84%;
+}
+
+/* The street at 23:07 in the dark style, and the same street at dusk in the light one. */
+:root[data-style="dark"] .landing-street {
+    background-image: url("../images/landing/street-night.svg");
+}
+
+:root[data-style="light"] .landing-street {
+    background-image: url("../images/landing/street-dusk.svg");
+}
+
+/* The lit window on the street: as wide as a shop front reads well, centred by Bootstrap's mx-auto in the markup,
+   and its pane as tall as the guide in place needs, since the guide fills the box the page gives it (F185.2). */
+.landing-window {
+    max-width: 28rem;
+}
+
+.landing-window .shop-window-pane {
+    height: 30rem;
+}

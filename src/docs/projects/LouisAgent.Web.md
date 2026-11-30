@@ -556,7 +556,20 @@ A `SiteHero` is the first thing on a landing: a topic, the headline, a summary, 
 slot the site fills, with something alive beside the words when the site has it. A site may also open the words with
 a piece of art, such as the agent's mark drawn large, and may ask for the hero centred, and then what stood beside
 the words goes below them. A site may also give the hero a class of its own, which stands on its section after the
-layout's, so the site's own sheet can draw a look behind it, such as a street.
+layout's, for a look of the site's own.
+
+A hero may also stand on a ground, a picture under its words such as a street. The site names a class as the hero's
+`Ground`, and its own sheet sets the picture on that class. The hero decides where the ground stands. On a wide screen
+it fills the hero behind the words and what stands beside them, standing on its foot. The hero then runs edge to edge
+past the page's 1280-pixel column, its words keep the site's gutter, and it leaves room under them, 24rem or 24% of
+the screen's width, whichever is more, so the words stand above the ground's foot. On a phone, at 900 pixels and under, the
+ground is a strip 16rem tall in the flow between the words and the aside, edge to edge, showing the lower half of its
+picture, where a ground's foot is. Bootstrap's position classes are not responsive, so this switch is a rule in the
+hero's own sheet. The ground is its own element, not the section's background, because a background could never stand
+between the words and the aside on a phone. It is drawing only, so a screen reader passes over it. Running edge to edge
+counts the screen's full width, scrollbar and all, so the site's frame clips its sides on a page whose hero has a
+ground. The clip is no scroll container, so the sticky header still holds, and other pages still show anything that
+would scroll sideways.
 
 What stands beside the words may be a `ShopWindow`, a shop front any site can draw. It is the shop's name on a sign,
 a framed window under it, and whatever the page puts inside, such as the site's guide answering, with a quiet note
