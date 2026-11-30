@@ -205,8 +205,6 @@ public sealed class AgentEngine
         // Thinking saved under other tools may no longer match them; the provider's strategy says what to send.
         var said = conversation.ToolsChangedSinceSaved ? _staleThinking.Restore(savedMessages) : savedMessages;
         conversation.AddRange(said);
-        // A call approved but cut off before its result was kept is closed, so the tool loop never runs it again.
-        conversation.AddRange(ApprovalAnswers.CloseInterrupted(conversation.Messages));
         return conversation;
     }
 

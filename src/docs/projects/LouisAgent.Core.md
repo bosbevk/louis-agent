@@ -635,9 +635,11 @@ kept among them, and the model reads that none was answered before the person's 
 A host that keeps its chats keeps the answers before any call they approve runs. `StreamAnswersAsync` takes a
 `keepFirst` step: the engine takes the answers, hands them to the host to keep, and only then adds them to the chat
 and starts the tool loop. When the host can't keep them, nothing runs, nothing is remembered, and the set waits to be
-answered again. A host that stops mid-call can still leave a chat whose history holds a call's approval but not its
-result, and the tool loop would run such a call again. So `ResumeConversation` closes each one, with a result that
-tells the model it may or may not have run (`ApprovalAnswers.CloseInterrupted`), and no approved call ever runs twice.
+answered again. A turn cut off after an approved call ran, by a cancel, a failure of the model's next request or a
+host that stopped, can still leave a chat whose history holds the call's approval but not its result, and the tool
+loop would run such a call again. So every turn, as it opens (`Conversation.OpenTurn`), first closes each such call,
+with a result that tells the model it may or may not have run (`ApprovalAnswers.CloseInterrupted`), and no approved
+call ever runs twice, in a live chat or in one brought back after a restart.
 
 The library marks a request in the history it reads, so the engine never hands the tool loop its own messages.
 `ToolLoopHistory` gives it a copy of each message that holds a request or an answer, made with `FunctionCallCopy`, and

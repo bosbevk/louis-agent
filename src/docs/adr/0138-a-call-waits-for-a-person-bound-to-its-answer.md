@@ -39,8 +39,9 @@ supplies a policy, and core enforces its result.
 - **Recording an answer never runs a tool.** Answering and going on are two operations: `AgentEngine.AnswerApproval`
   keeps the answer, and `StreamAnswersAsync` runs the turn the answers send, only once every request of the set has
   one. The approved calls then run once each, and the rejected ones are told to the model as rejected. A host that
-  keeps its chats keeps the answers before any call they approve runs, and a call approved but cut off before its
-  result was kept is closed when the chat comes back, never run again.
+  keeps its chats keeps the answers before any call they approve runs, on every path that sends them, and a call
+  approved but cut off before its result was kept, by a cancel, a failure or a restart, is closed before the chat's
+  next turn, never run again.
 - **A set is resolved whole.** A new message before every request has its answer rejects the whole set, the answers
   already kept among them, and the model is told none was answered. Nothing waits half-decided into the next turn.
 - **"Approved for this chat" is the same call again, and no more.** It covers a later call in the chat to the same

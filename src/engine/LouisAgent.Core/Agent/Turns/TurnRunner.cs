@@ -287,7 +287,7 @@ internal sealed class TurnRunner(
     /// </summary>
     private ChatOptions Begin(Conversation conversation, IReadOnlyList<ChatMessage> opening)
     {
-        conversation.AddRange(opening);
+        conversation.OpenTurn(opening);
 
         var chatOptions = new ChatOptions { MaxOutputTokens = MaxOutputTokens };
         if (thinking is { } effort)

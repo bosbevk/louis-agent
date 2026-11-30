@@ -161,6 +161,31 @@ public class ApprovalsAcrossARestartTests
         });
     }
 
+    /// <summary>
+    /// A turn that fails after an approved call ran, its result never kept, doesn't run the call again on the chat's
+    /// next message, with no restart at all: the call is closed before the next turn, with a result that says it may
+    /// have run.
+    /// </summary>
+    [Test]
+    public async Task ACallWhoseTurnFailedAfterIt_IsNeverRunAgain()
+    {
+        var (engine, tools, chat) = Chat(Pays(5), _ => throw new HttpRequestException("the model is down"), Says());
+        var asked = await StreamAsync(engine.StreamPromptAsync(chat, "pay 5"));
+        engine.AnswerApproval(chat, RequestsIn(asked).Single().RequestId, ApprovalChoice.Approved);
+        Assert.That(async () => await StreamAsync(engine.StreamAnswersAsync(chat)),
+            Throws.InstanceOf<HttpRequestException>());
+
+        await StreamAsync(engine.StreamPromptAsync(chat, "did it pay?"));
+
+        var said = chat.Messages.SelectMany(message => message.Contents).OfType<FunctionResultContent>()
+            .Select(result => result.Result?.ToString()).ToList();
+        Assert.Multiple(() =>
+        {
+            Assert.That(tools.Paid, Is.EqualTo(new[] { 5 }), "the call ran again after its turn failed");
+            Assert.That(said, Has.One.Contains("may or may not have run"));
+        });
+    }
+
     /// <summary>The messages written and read as JSON, as the store keeps them.</summary>
     private static List<ChatMessage> Written(IEnumerable<ChatMessage> messages) =>
         JsonSerializer.Deserialize<List<ChatMessage>>(

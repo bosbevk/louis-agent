@@ -244,7 +244,8 @@ person approved for this chat come back with it, since the answers in its histor
 before their set went on are not in the history yet, so a set left half answered is asked again. The turn the answers
 send keeps them first, as a stored turn of their own under the turn's number, before any call they approve runs, and
 saves the rest of the turn under the next number (`TurnSave.KeepAnswersFirstAsync`). So a host that stops mid-call
-still has the answers, and the engine closes a call whose result it never kept, rather than run it again. Its turn count
+still has the answers, and the engine closes a call whose result it never kept before the chat's next turn, rather
+than run it again. Its turn count
 goes on from the number of its newest kept turn, not from how many are kept: a command such as `/tools` takes a
 number and keeps nothing, and a turn is written once under its number, so counting the kept turns would reuse one.
 Saving a turn happens just before the turn lets the session go, and a save that fails is logged and lets it go all the
