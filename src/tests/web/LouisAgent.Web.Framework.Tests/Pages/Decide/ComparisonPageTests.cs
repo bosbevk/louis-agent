@@ -76,7 +76,7 @@ public class ComparisonPageTests
     /// <summary>
     /// louis-agent is an AI bootstrap for .NET, a level above the agent parts the others give, so the page says so at
     /// the top, and the table names what comes with the app around the agent: its users and tenants, limits on what
-    /// it spends, and how it is measured, each held to the file that does it.
+    /// it spends, and how it is measured, the first two held to the file that does it.
     /// </summary>
     [Test]
     public void TheTable_SaysWhatComesWithTheApp()
@@ -93,7 +93,24 @@ public class ComparisonPageTests
             Assert.That(Comparisons.Claims[ComparisonTopic.UsersAndTenants].Proof,
                 Is.EqualTo("src/hosts/LouisAgent.Accounts/Tenants/TenantMiddleware.cs"));
             Assert.That(Comparisons.Claims[ComparisonTopic.LimitsOnSpend].Proof,
-                Is.EqualTo("src/hosts/LouisAgent.Api.Contracts/Budgets/BudgetAction.cs"));
+                Is.EqualTo("src/hosts/LouisAgent.Api.Budgets/Check/BudgetCheck.cs"));
+        });
+    }
+
+    /// <summary>
+    /// Agent Framework measures agents too, its own evaluation page says, so its cell says what that page says and
+    /// the page is among the sources.
+    /// </summary>
+    [Test]
+    public void AgentFrameworksEvaluation_IsFromItsOwnPage()
+    {
+        var measuring = Comparisons.Claims[ComparisonTopic.MeasuringAnAgent];
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(measuring.AgentFramework, Does.Contain("evaluation"));
+            Assert.That(Comparisons.Sources.InOrder.Select(source => source.Address),
+                Does.Contain("https://learn.microsoft.com/en-us/agent-framework/agents/evaluation"));
         });
     }
 

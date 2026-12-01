@@ -1,6 +1,6 @@
 # Louis Agent
 
-**An AI agent framework in C#, and the agents built on it.**
+**An AI bootstrap for .NET: a C# framework where the agent is already part of the app, and the agents built on it.**
 
 ![Louis Agent at a glance: the engine, the hosts, the identities and packs, and the evals and cost that prove them](src/docs/diagrams/README-overview.svg)
 

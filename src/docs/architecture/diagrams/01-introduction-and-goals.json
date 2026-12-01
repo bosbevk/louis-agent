@@ -8,7 +8,7 @@
           {
             "id": "what",
             "icon": "chip",
-            "title": "An AI agent framework in C#",
+            "title": "An AI bootstrap for .NET",
             "code": "louis-agent",
             "look": "highlight",
             "text": "The engine, the hosts that serve it and packs of tools, and the agents built on it."

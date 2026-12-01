@@ -20,8 +20,9 @@ how, an identity is who, a pack is what, a composition root brings them together
 
 ## The positioning
 
-- **In one line:** louis-agent is the application framework for AI agents in .NET. Build, extend, evaluate and run
-  agents on a modular architecture with reusable packs, without assembling the infrastructure yourself.
+- **In one line:** louis-agent is an AI bootstrap for .NET: a C# application framework in which the agent is already
+  part of the app, so a developer builds, extends, evaluates and runs agents with reusable packs, without assembling
+  the infrastructure around them first.
 - **The test for every framework feature:** does this make it easier for a .NET developer to build, extend, test or
   operate an agent application? If it only adds an abstraction, it needs a stronger reason (ADR 0055, keep it simple).
 - **What we don't claim:** that we are the only framework with provider choice, local models, tools, multi-agent,
@@ -30,7 +31,8 @@ how, an identity is who, a pack is what, a composition root brings them together
 - **The comparison that matters** is Microsoft Agent Framework, because it targets the same .NET developers. The
   answer is a measured side-by-side, not a feature list.
 - **"ABP for AI"** (ABP is a known .NET application framework with modules and conventions) describes the direction
-  well, but leans on another product's name. Whether it is used in public is an open choice below.
+  well, but leans on another product's name, and ABP now ships AI modules of its own on Microsoft Agent Framework.
+  It was weighed and not used (choice 3 below).
 
 ## How it compares, and what stays
 
