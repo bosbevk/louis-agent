@@ -96,8 +96,9 @@ to an ADR, a how it works to a project doc and a how-to to a guide.
 
 ### 5. Where its knowledge comes from
 
-Everything it knows comes from the docs toolset, over `DOCS_ROOT`. The site's image carries the docs at `/app/docs`,
-laid out as the repo lays them, and on the PC the host's run profile sets `DOCS_ROOT` to `../../..`, the repo itself, so an answer can always name the doc it
+Everything it knows comes from the docs toolset, over `Packs:Docs:Root`. The site's image carries the docs at
+`/app/docs`, laid out as the repo lays them, and on the PC the host's development settings point it at `../../..`,
+the repo itself, so an answer can always name the doc it
 read ([LouisAgent.SiteFramework](LouisAgent.SiteFramework.md)).
 
 ### 6. Its eval

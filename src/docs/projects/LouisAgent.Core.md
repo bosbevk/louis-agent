@@ -47,21 +47,19 @@ models a pack's tool may be given, and the function builds the catalogue with th
 program picked for it in code. Part 15 tells that story. A program that passes a finished catalogue goes the same
 way, its catalogue simply ignoring the models.
 
-First it reads the settings files (`HostEnvironment.Load`). It looks for `config/.env.secrets` and then
-`config/.env`, searching upward from the folder you started in, then a `.env` in that folder. Then it reads the LLM
-profile `.env` names, such as `config/.env.anthropic`. If a variable is already set in the environment, that one
-wins, so you can always override a file from the outside. Each file only fills what the ones before it left unset.
-
-With the settings read, it fills in `LlmOptions` and `AgentOptions` and starts logging. Only then does it start the
-telemetry, so `OTEL_*` settings from a `.env` file reach the tracer too.
+The settings are already read by then. The program's builder read its `appsettings.json`, its environment's file,
+the developer's user secrets in a local run, and the environment, a later one winning, and `AddLouisAgent` bound
+them once into one `CoreSettings`: the engine's `AgentOptions`, the models' `LlmSettings` and the engine's limits,
+each checked as the host starts. So `AgentHost` starts with finished values, and starts logging, then the telemetry.
 
 Next it creates the chat client (the thing that talks to the model), loads the prices and the exchange rates, and
-picks the display currency. It reads the LLM profiles a session may name, and checks the lookup agents' models.
+picks the display currency. It loads every LLM profile the settings list, which a session may name, and checks the
+lookup agents' models.
 
 Then it opens the usage ledger and the eval's store of recordings, once each, and wraps the instance's model and
 each profile's into the models a pack's tool may be given (`ToolModels`). Only now does it have the catalogue: it
 calls the program's function with those models, or takes the catalogue it was handed. It registers the prompts of
-the catalogue's identities and packs, and checks that every role named in `ROLES_ENABLED` and the default mode can
+the catalogue's identities and packs, and checks that every role named in `Agent:RolesEnabled` and the default mode can
 be found. A missing identity stops the host here, not at its first chat.
 
 Then it assembles, once, what every engine of the instance shares: one `AgentEngineFactoryParts`, which takes the
@@ -142,7 +140,7 @@ its result, and no question is left waiting for someone who may not answer it. N
 new site doesn't have to remember it.
 
 A model sends its words in bursts: sometimes a word, sometimes a sentence at once. A host can ask the engine to
-even them out, with `STREAM_PACE=on`. Then `StreamPromptAsync` hands the turn out through `turn.Paced(clock)`, a
+even them out, with `Agent:StreamPace` on. Then `StreamPromptAsync` hands the turn out through `turn.Paced(clock)`, a
 stream operator that changes when the text comes, not what comes.
 
 Inside it, a reader takes the turn into a queue as fast as it arrives, so the turn is never held back. About thirty
@@ -198,8 +196,9 @@ finishes, it's still written down, with its tokens as unknown rather than 0, bec
 ### 5. Putting a price on it
 
 `PricingUsageSink` wraps the ledger, so each record gets its price at the moment it's written. The price table is
-loaded once, by `AgentHost`. It comes from `PRICES_URL` if that answers within 10 seconds (the API serves its own
-at `GET /v1/prices`), or else from `PRICES_FILE`, or else from the demo's tracked `config/prices.json`.
+loaded once, by `AgentHost`. It comes from `Agent:PricesUrl` if that answers within the host's wait, 10 seconds by default
+(the API serves its own at `GET /v1/prices`), or else from `Agent:PricesFile`; with neither, costs are recorded as
+unknown.
 
 `PriceTable.Find` finds a model's price by the longest matching start of its name. `CostCalculator` then works out
 the cost. It picks the price tier from the whole prompt: the input, the cache reads and the cache writes together.
@@ -246,7 +245,7 @@ turn. When the agent asks another agent, that whole conversation counts toward t
 
 Every host shows the same totals, from `UsageReport.Total`, each in its own place. The API sends them on
 `message_delta`, and on the `error` event when a turn fails. The web apps show them per answer and per chat. The
-CLI shows them after each answer. Rider shows them when `USAGE_IN_CHAT` is on. And `/usage` gives you a session's
+CLI shows them after each answer. Rider shows them when `Agent:UsageInChat` is on. And `/usage` gives you a session's
 total.
 
 A turn's line keeps the four kinds of token apart (in, cache write, cached, out), because each one has its own
@@ -257,14 +256,14 @@ price. It also tells you how many requests it couldn't put a price on.
 ### 7. Showing it in your currency
 
 The ledger always stays in the currency the bill comes in, which is US dollars. A host only converts when it
-shows you a total. It uses `DISPLAY_CURRENCY` if you set it, or else the currency of `HOST_CULTURE`.
+shows you a total. It uses `Agent:DisplayCurrency` if you set it, or else the currency of `Agent:HostCulture`.
 
-`HOST_CULTURE` is written once on your PC by `usage-probe --host-culture`. That's because a container can't see
-which region you're in, and running the whole container in your culture would change the number format of every
-tool.
+`Agent:HostCulture` is named in a program's settings files, and `usage-probe --host-culture` says the line to add.
+That's because a container can't see which region you're in, and running the whole container in your culture would
+change the number format of every tool.
 
-The exchange rates come from `RATES_URL`, which is Frankfurter by default. An `IRatesMapper` turns that reply into
-our own `rates.json` shape. If it can't be reached, the tracked `config/rates.json` is used. If a rate is
+The exchange rates come from `Agent:RatesUrl`, which is Frankfurter by default. An `IRatesMapper` turns that reply
+into our own `rates.json` shape. If it can't be reached, the file `Agent:RatesFile` names is used. If a rate is
 missing, you see the figure as charged, never a guess.
 
 Amounts always use `.` for the decimal point (`R35.00`). And a currency symbol that would be confused with `$` is
@@ -280,14 +279,14 @@ provider's client. It asks the provider's `IPromptCachingStrategy` how to mark t
 for Claude, `NoPromptCaching` everywhere else.
 
 There are two markers. The first goes on a copy of the system prompt's last block. It caches the tools and the
-system prompt, for as long as `LLM_CACHE_TTL` says: 5 minutes by default, or an hour. The second is Anthropic's
+system prompt, for as long as the profile's `CacheTtl` says: 5 minutes by default, or an hour. The second is Anthropic's
 automatic marker for the conversation, which is always 5 minutes. The history we store is never marked itself.
 
 A cache only works if the start of the prompt is the same, byte for byte, every time. Three things keep it that
 way. The tools are sorted by name (and two tools with the same name stop the start-up). The system prompt holds
 nothing that changes per request. And thinking is fixed for each engine.
 
-You can turn it all off with `LLM_CACHE=off`. And `usage-probe --cache-gaps` reads the gaps between requests in a
+You can turn it all off with the profile's `Cache` set to `off`. And `usage-probe --cache-gaps` reads the gaps between requests in a
 ledger, to help you pick the lifetime.
 
 *Decided in:* F4.
@@ -314,12 +313,14 @@ another agent. Every other toolset is a pack's.
 
 An agent can ask another agent, by its address, with `AskAgent` from the `agents` toolset. There are fences
 around that. The address has to be one the asking identity lists in its `Calls`. An address on another server, such
-as `partner:shop`, must be on a peer named in `AGENT_PEERS`, and is checked against that server's list of identities
-first. That list is kept ten minutes, and every request carries the server's key from `AGENT_PEER_KEYS`.
+as `partner:shop`, must be on a peer named in `Agent:AgentPeers`, and is checked against that server's list of
+identities first. That list is kept ten minutes, and every request carries the server's key from `Agent:PeerKeys`,
+or `Agent:DefaultPeerApiKey` for a server with none of its own.
 
-It allows at most 3 asks a turn, 5 minutes each. An agent already in the turn's chain of asks is refused, so two
-agents can't ask each other round in a circle, and so is an ask deeper than `AGENT_MAX_DEPTH`. And the asked agent
-stops using tools once its prompt passes `SUB_SESSION_PROMPT_BUDGET`, 80,000 tokens by default.
+It allows at most 3 asks a turn, 5 minutes each, by default (`Limits:Delegation`). An agent already in the turn's
+chain of asks is refused, so two agents can't ask each other round in a circle, and so is an ask deeper than
+`Limits:Delegation:MaxDepth`. And the asked agent stops using tools once its prompt passes
+`Limits:Delegation:SubSessionPromptBudget`, 80,000 tokens by default.
 
 The chat keeps one conversation per address. So when you ask the same agent again, it carries on where it left
 off. The asked agent's own file says which toolsets it loads.
@@ -349,14 +350,14 @@ page the lookup agent reads never enters the subagent's context. Only its short 
 
 A lookup agent is asked with `AskAgent` too, by its address, which the identity lists in its `Calls`. It lives in
 its agent's `lookups/{name}/voice.md` and loads the agent's `lookup.md` first (ADR 0021). It runs on this instance
-only, one level down, on the model `LOOKUP_LLMS` names, at most 16 a user turn, and is never kept. No prompt tells an
+only, one level down, on the model `Agent:LookupLlms` names, at most 16 a user turn, and is never kept. No prompt tells an
 agent to ask one yet. Measuring the cook with them and without them is the work log's *F30's minions tested*.
 
 A lookup agent's engine is small on purpose: the principles, its agent's base, its voice, and that one tool. If the
 subagent hands it a tool it doesn't hold itself, the request is refused before any HTTP call is made.
 
-An LLM profile takes nothing from the instance except its API key. So a local model never picks up Claude's
-`LLM_THINKING` by accident. The profile goes to the peer as data, and the peer refuses one it doesn't offer
+An LLM profile is whole on its own, its key too. So a local model never picks up Claude's `Thinking` by
+accident. The profile goes to the peer as data, and the peer refuses one it doesn't offer
 (`GET /v1/llm-profiles` lists the ones it does).
 
 *Decided in:* F30, FX16, F127.5.
@@ -374,9 +375,9 @@ protocol).
 
 The browser is locked down. Every request it makes is held to core's address rule (`SsrfGuard`), it can't open
 WebSockets, and it runs on a network apart from the database. It also says honestly what it is
-(`BROWSER_USER_AGENT`).
+(`Agent:BrowserUserAgent`).
 
-`WEB_REPLAY` records the pages a session reads and can play them back. That way an eval reads exactly the same web
+`Agent:WebReplay` records the pages a session reads and can play them back. That way an eval reads exactly the same web
 twice.
 
 Building it taught a few things worth knowing. The browser has to check every request a page makes, not just the
@@ -422,7 +423,7 @@ And the web pack's `FetchUrl` refuses private, loopback and cloud-metadata addre
 can't be talked into reading something inside our own network.
 
 A host that serves the agent over the network fails closed. Without a key it refuses to start, unless
-`AGENT_AUTH=off` says it's open on purpose (`HostAuth`). The API and the MCP server over HTTP both use it.
+its `Auth` setting is `off` on purpose (`HostAuth`). The API and the MCP server over HTTP both use it.
 
 *Decided in:* FX18, [ADR 0004](../adr/0004-arguments-as-data.md).
 
@@ -461,8 +462,8 @@ model to read it into a record. For that a tool needs two things that live for d
 which lives as long as the host, and the file, which lives as long as one chat. So they reach the tool by two
 different roads.
 
-The model comes at start-up. The host wraps the instance's own model, and one for each profile in
-`LLM_SESSION_PROFILES`, into `ToolModels`: `Instance`, and `Named("haiku")` for a profile by its name. Each is
+The model comes at start-up. The host wraps the instance's own model, and one for each profile
+`Llm:Profiles` lists, into `ToolModels`: `Instance`, and `Named("haiku")` for a profile by its name. Each is
 wrapped once, the way the summaries' model is. It is traced, it answers from the eval's recordings when a trial
 replays, and each request writes one ledger row whose purpose is `tool`, inside the turn it ran in, so the turn's
 cost includes the reading and the ledger still tells it apart from the turn's own requests. A name that isn't a
@@ -501,7 +502,7 @@ still sent with every request, so the chat's tool list never changes (FX4). Only
 Which tools stay in sight is the toolsets' own say. Each toolset's built-in skill names its most-used tools in its
 header, under `metadata.loaded`, and `ToolsetDefinition.Loaded` reads them back. The engine's own tools (`FindTool`,
 `GetToday`, `ReadSkill` and the skill tools) always stay. Once an engine's tools are registered, `ToolDeferral`
-decides the rest. Everything else waits, but only when the provider can search and `TOOL_SEARCH` says so: `on`
+decides the rest. Everything else waits, but only when the provider can search and `Agent:ToolSearch` says so: `on`
 always, `off` never, and `auto`, the default, only past ten tools that could wait. So a small chat, like the guide's,
 whose toolsets keep nearly all their tools loaded, sends what it always did.
 
@@ -532,7 +533,7 @@ behaves exactly as before.
 
 Every model the factory makes is wrapped in `RetryingChatClient`. When a request fails in a way the provider calls
 transient, and nothing has been said yet, it waits (half a second, doubling, at most eight) and asks again, up to
-`LLM_MAX_RETRIES` more times, two by default, logging each try. Once any content has gone out it never asks again, so
+the profile's `MaxRetries` more times, two by default, logging each try. Once any content has gone out it never asks again, so
 an answer is never said twice. A stream's opening carries no content, so updates without any are held back until the
 first one with content: a stream that opens and then fails still counts as "before any words", and a retry never shows
 the opening twice. An account limit is never asked again: it becomes an `AccountLimitException`, the provider's own
@@ -691,7 +692,7 @@ This part is for looking things up: every folder and file of core, and what's in
 | `Agent/AgentEngineParts.cs` | Everything an engine is made of besides its skills, its model and its settings, one record that takes the engine's limits and holds each other part's default (Fowler's Introduce Parameter Object): the builder fills it, the constructor reads it |
 | `Agent/EngineTools/EngineSkills.cs` | The engine's own skills set up in one place: the script runners, the skills folder's library read when first used, the door, drafting, reload and the commands a person types |
 | `Agent/Turns/` | `TurnRunner` (one turn: the conversation started and added to, its tools and system prompt as they were at its start, the reply whole or streamed, a cut-off reply continued; it opens the turn's span (F52), made current again after every `yield` of the streamed form), `ChatPipeline` (the middleware in its order, and the summaries' client; every model request traced (OpenTelemetry, no content)), `ToolCallText` (a call's arguments on one line for the CLI and Rider), `TurnEnding` (when a tool ends the turn, and whether the person said stop), `TurnTools` (the running turn's conversation's tools, an ambient scope the guards read for the loop's final request) |
-| `Agent/Turns/Pacing/` | `PacedStream` (the stream operator `turn.Paced(clock)`: a turn's text handed out at `WordPace`'s pace in whole words, everything else in the turn's order, when `STREAM_PACE` is on, F155), `WaitingText` (the text not yet handed out, cut on a whole word) |
+| `Agent/Turns/Pacing/` | `PacedStream` (the stream operator `turn.Paced(clock)`: a turn's text handed out at `WordPace`'s pace in whole words, everything else in the turn's order, when `Agent:StreamPace` is on), `WaitingText` (the text not yet handed out, cut on a whole word) |
 | `Agent/EngineTools/Skills/SkillReadTools.cs` | `ReadSkill`: one of the identity's on-demand skills by its name (F129), only that identity's |
 | `Agent/EngineTools/OwnTools.cs` | The tools an engine registers itself: the clock in every session, the toolsets' objects, and the self-extension tools as the `skills` toolset, the door to the skills the agent keeps among them (F97.1) |
 | `Agent/EngineTools/Skills/SkillDoorTools.cs`, `SkillMakingTools.cs`, `SkillReloadTools.cs`, `AgentSkillTools.cs`, `ListedSkillsFunction.cs` | `UseSkill`, the one door to every skill, `CreateSkill`, which drafts one proved by its example and notes it as the chat's own, and `ReloadSkills`, which reads the skills folder again so a skill dropped in by hand is reachable at once and listed in the next chat, in a chat whose agent has the `skills` toolset (F97.1), registered together as `AgentSkillTools`: each acts for the chat whose turn is running, which the turn's `TurnTools` scope names; `ListedSkillsFunction`, a Decorator on its function, puts the approved skills after its description, frozen with the chat's tools |
@@ -705,48 +706,47 @@ This part is for looking things up: every folder and file of core, and what's in
 | `Agent/Conversation.cs` | One chat: its messages, opening with the system prompt, which a host reads and adds to but never changes (Encapsulate Collection, ADR 0008), the tools it was started with, for a chat resumed from a store whether those tools moved since its turns were saved, and the names of the skills it drafted, by which only it finds them, and the notes for its model's next turn of what the person did outside the chat, such as `/approve`, put before their next words in a `<system-reminder>` and told once (F97.1) |
 | `Agent/Tools/FrozenTool.cs` | A tool as a conversation first sent it (a Decorator on `DelegatingAIFunction`): its name, description and schema kept, and a call to one the engine no longer offers, after a `/reject`, answered rather than run |
 | `Agent/Tools/ToolsFingerprint.cs` | A tool list's mark: each tool's name, description and schema in order, hashed, so a resumed chat knows whether its tools changed |
-| `Agent/Tools/ToolDeferral.cs` | F97.3: which of an engine's tools wait to be found, decided once they are registered: every tool but the ones its toolsets keep loaded and the engine's own, when the provider can search and `TOOL_SEARCH` says so (on, off, auto past ten) |
-| `Agent/Turns/Guards/` | Around each call. `ToolCallGuards`: logging, a call missing an argument never run, cut-off calls never run, a tool that ends the turn ending it, tools kept on the final request, and a sub-session's prompt budget (FX14: past `SUB_SESSION_PROMPT_BUDGET` the next request answers without tools). `OversizedResults`: a result over 50,000 characters condensed by a tool-less model call, or cut short when that fails. `MissingArguments`: what a call left out, in the tool's own words (FX108) |
+| `Agent/Tools/ToolDeferral.cs` | F97.3: which of an engine's tools wait to be found, decided once they are registered: every tool but the ones its toolsets keep loaded and the engine's own, when the provider can search and `Agent:ToolSearch` says so (on, off, auto past ten) |
+| `Agent/Turns/Guards/` | Around each call. `ToolCallGuards`: logging, a call missing an argument never run, cut-off calls never run, a tool that ends the turn ending it, tools kept on the final request, and a sub-session's prompt budget (past `Limits:Delegation:SubSessionPromptBudget` the next request answers without tools). `OversizedResults`: a result over 50,000 characters condensed by a tool-less model call, or cut short when that fails. `MissingArguments`: what a call left out, in the tool's own words (FX108) |
 | `Agent/Toolsets/ToolsetCatalog.cs`, `ToolsetDefinition.cs`, `ToolsetContext.cs` | Every toolset a session can load (F5): name, description, the settings it needs, its tool class and guide; resolves a session's list (`ToolsetException` for an unknown or unavailable one); `SitePlacesSlot`, where a host puts its site's places once it maps the site, so a pack's tool can find them (F127.7) |
 | `Agent/Catalog/AgentCatalog.cs` | The catalogue the composition root builds from the contracts an identity or a pack implements (`IAgentIdentity`, `IAgentPack`, `IDataFeed`; CL15, ADR 0027; they live in `LouisAgent.Composition`'s `Packs/`): core's toolsets then each pack's, every tool name, the packs' read-only feeds (ADR 0070), their data uploads (`Imports/`: `IDataImport` and its records, ADR 0071), the start-up checks (a name nothing provides, a name twice, a `Requires` cycle), refused with `AgentCatalogException` before the host listens |
 | `LouisAgent.Composition`'s `Packs/Files/` | F171.1: what a pack may ask about a chat's files. `ISessionFiles` (`Find` a file by its name, `Forget` one), `SessionFile` (its name, kind and bytes), `FileMediaType` (the five kinds a model reads, by their wire names: `image/jpeg`, `image/png`, `image/gif`, `image/webp`, `application/pdf`) and `NoSessionFiles` (a host that keeps none); `IPackContext.Files` defaults to it, as `Places` defaults to `NoSitePlaces` |
 | `LouisAgent.SessionStream`'s `Wire/Requests/AttachmentRequest.cs` | A file that goes with a message: its name and its text, or, for a photo or a PDF a tool reads, its `Bytes` (base64 in the JSON) and `MediaType`, left out of the JSON when unset (F171.1) |
-| `Guardrails/` | `Network/SsrfGuard` (public addresses only, every hop and at connect time); `Auth/HostAuth` and `HostAuthDecision` (a host on the network fails closed without a key, FX18), with `Config/AuthMode` for `AGENT_AUTH`. `WorkspaceBoundary` (relative, inside the root, no symbolic links) and `SensitiveFiles` are `LouisAgent.Composition`'s `Guardrails/Workspace/` |
+| `Guardrails/` | `Network/SsrfGuard` (public addresses only, every hop and at connect time); `Auth/HostAuth` and `HostAuthDecision` (a host on the network fails closed without a key, FX18), with `Config/AuthMode` for a host's `Auth` setting. `WorkspaceBoundary` (relative, inside the root, no symbolic links) and `SensitiveFiles` are `LouisAgent.Composition`'s `Guardrails/Workspace/` |
 | `Hosting/AgentHost.cs`, `AgentHostContext.cs` | Bootstrap for every host (S, CL15: the flow only): options, client, prices, rates, ledger, the eval's recordings, the tool models, the catalogue (handed in, or built by the program's function from the tool models, F171.1), engine; `UsageLedger` (where the records go), `ToolsOnlyChatClient` (the MCP server's stand-in) |
 | `Hosting/Builder/` | F140.1: `LouisAgentStartup` (`AddLouisAgent` on .NET's `IHostApplicationBuilder`), `LouisAgentBuilder` (the catalogue and the host's parts), `CatalogEntries<T>` (a pack or an identity by its instance or its type), `CatalogPart` (which kind, as a refusal names it), `AgentHostRun` (a console host's start, run, stop and dispose), and `Messages/` (`BuilderErrorMessage` and its holes) |
-| `Hosting/EnvFiles/HostEnvironment.cs` | The .env files a host loads (secrets, .env, the LLM profile), and the profile-name rule |
 | `Hosting/Prompts/SkillLoader.cs` | The system prompt assembled from skill files: the principles, the role, the guides of the session's toolsets, each one as its body from `PromptCatalog` (no header, CL27); `ToolsetsOf`, the toolsets a role's header always loads (F33, ADR 0025), which the API's sessions add |
-| `Hosting/SessionLlms/SessionLlmLoader.cs`, `SessionLlm.cs` | The models a session may name (F30): their profiles from `LLM_SESSION_PROFILES` read, each with the client, usage mapping, tool support and thinking its provider needs, and the lookup agents' choices checked |
+| `Hosting/SessionLlms/SessionLlmLoader.cs`, `SessionLlm.cs` | The models a session may name (F30): every profile `Llm:Profiles` lists, each with the client, usage mapping, tool support and thinking its provider needs, and the lookup agents' choices checked |
 | `Hosting/SessionLlms/ToolModels.cs` | F171.1: the models a pack's tool may be given, the instance's (`Instance`) and each profile's (`Named`, which throws `SessionLlmException` naming the profiles for one that isn't there), each wrapped once by `ChatPipeline.BuildToolClient`; the host hands them to the program's catalogue function |
 | `Hosting/AgentEngineFactory.cs` | One engine per toolsets + role + level, shared by the sessions that ask for the same: the coordinator that checks a request, keeps the cache in `Engines/`, hands a build to `ProfileEngineBuilder`, and answers what the host can offer; its constructor is internal and takes one `AgentEngineFactoryParts` |
 | `Hosting/Engines/AgentEngineFactoryParts.cs`, `ProfileEngineBuilder.cs` | What the factory is made of, which `AgentHost` assembles (the model, the settings and the engines' defaults through the constructor, those defaults one whole `AgentEngineParts` with the limits, recordings and clock among them, the catalogue, the LLM profiles), and what makes one profile's engine from those defaults through the engine's builder |
 | `Hosting/Engines/EngineCache.cs`, `ProfileKey.cs` | The factory's cache (a class: built once on first use, outside the lock; past the host's `Host:Engines`, 16 unless it says otherwise, the least recently used is dropped) and the key it holds engines by (a record: toolsets, role, level, LLM profile, tool; its `Text` is what `Profiles` shows) |
 | `Hosting/Discovery/IToolDiscovery.cs`, `NoToolDiscovery.cs` | The seam for tools found outside the engine (CL57): a host hands its discovery in through `HostServices.Discovery` and `AgentHost` starts it once the engine is built; none looks nowhere. Rider's is the ACP server's ([LouisAgent.Acp](LouisAgent.Acp.md)) |
 | `Logging/ForwardingSink.cs`, `LevelTagEnricher.cs` | The root logger's one sink, which passes each line to the current configuration, so a logger made before the host configured logging still writes there; and the tag the console prints in brackets |
-| `Logging/AgentLogging.cs` | Serilog behind `ILogger`, configured once per process: the console on stderr (`[INFO]`, or a tag such as `[TOOL]`), and with `LOG_DIRECTORY` a run file per process and the JSON-lines records; with `OTEL_EXPORTER_OTLP_ENDPOINT` every line also to that OpenTelemetry collector, named by `ServiceName` unless `OTEL_SERVICE_NAME` says otherwise (F52); its `Configure(logDirectory, content)` also sets what the lines show of values (F18) |
+| `Logging/AgentLogging.cs` | Serilog behind `ILogger`, configured once per process: the console on stderr (`[INFO]`, or a tag such as `[TOOL]`), and with `Agent:LogDirectory` a run file per process and the JSON-lines records; with `OTEL_EXPORTER_OTLP_ENDPOINT` every line also to that OpenTelemetry collector, named by `ServiceName` unless `OTEL_SERVICE_NAME` says otherwise (F52); its `Configure(logDirectory, content)` also sets what the lines show of values (F18) |
 | `Telemetry/IHostTelemetry.cs`, `NoTelemetry.cs` | The seam for what a host does with telemetry (CL33): add the log sinks, start the tracer once the .env files loaded, flush; `NoTelemetry` does nothing but install the crash handler. The tracer and the collector's sink are [LouisAgent.Core.Telemetry](LouisAgent.Core.Telemetry.md)'s, handed in through `Hosting/HostServices` |
 | `Telemetry/TurnSpans.cs`, `SpanTag.cs` | A turn's span (F52), `invoke_agent {agent}` (the GenAI conventions' name), opened by `TurnRunner` around both forms of a turn; tagged with the agent (`AgentEngine.Name`: the profile's role, or the default mode, set by the factory) and, from the usage scope, the session, host, turn, run and task (`SpanTag`, wire names the conventions' or `louis_agent.*`; a missing id left off). Under it Microsoft.Extensions.AI opens no `orchestrate_tools`: the model requests and tool calls are its children. `Fail` sets the error status with no description and records the exception (type, message, stack) as an event. A sub-session's turn nests under the parent's tool call across the HTTP hop with nothing of ours: `HttpClient` writes the W3C `traceparent` and ASP.NET Core reads it (held by `PeerTraceTests` in core and the API) |
 | `Hosting/HostServices.cs` | What a host's program hands `AgentHost.Build` besides its catalogue (CL33): how to build the web access (`WebAccess.Create`) and the telemetry (`OtlpTelemetry.Instance`); what is left out is the Null Object |
 | `Telemetry/LastChance.cs`, `Telemetry/Messages/TelemetryLogMessage.cs` | The process's last word (F52), installed by the host's telemetry (`IHostTelemetry.Start`, collector or not, CL33): an exception nothing caught (`AppDomain.UnhandledException`) is one Critical line with the exception object (type, message, stack), then the logs and the spans flush; a faulted task nobody awaited (`TaskScheduler.UnobservedTaskException`) is marked observed and logged as an Error, no flush Log an exception once, where it is handled |
-| `LouisAgent.Composition`'s `Logging/Content/LogContent.cs`, `LogContentMode.cs` | What a log line shows of a value it was given. `LOG_CONTENT=hashed` (the default): `#` + 12 hex digits of an HMAC-SHA256 under a random per-process key (made at start-up, never written, kept across `Configure`) + the length, e.g. `#3f9c0a1b2d4e (10)`, so equal values match inside a process and a list of towns can't reverse them; `full`: the values. `Of(value, cut)`, `OfArguments(arguments)` (names in order, each value hashed). The mode is read by name as the host starts, and an unknown one stops it. Used by the tool lines, the two records and the shops pack |
+| `LouisAgent.Composition`'s `Logging/Content/LogContent.cs`, `LogContentMode.cs` | What a log line shows of a value it was given. `Agent:LogContent` `hashed` (the default): `#` + 12 hex digits of an HMAC-SHA256 under a random per-process key (made at start-up, never written, kept across `Configure`) + the length, e.g. `#3f9c0a1b2d4e (10)`, so equal values match inside a process and a list of towns can't reverse them; `full`: the values. `Of(value, cut)`, `OfArguments(arguments)` (names in order, each value hashed). The mode is read by name as the host starts, and an unknown one stops it. Used by the tool lines, the two records and the shops pack |
 | `Logging/ToolCallRecords.cs`, `RecordFormatter.cs`, and `LouisAgent.Composition`'s `Logging/MessageLogging.cs` | `logger.Log(level, Member, new { Hole = value })` for a message enum member (`MessageLogging`); the two records (`oversized-tool-results.jsonl`, `truncated-tool-calls.jsonl`), written as `timestamp` and camelCase fields |
-| `Config/LlmOptions.cs`, `CacheLifetime.cs` | `LLM_*`: provider (inferred from the model when unset), model, endpoint, key, tool support, thinking, `LLM_CACHE` and `LLM_CACHE_TTL` |
-| `Config/AgentOptions.cs` | Workspace, skills directory, keys for Paymo / DevOps / web search, the self-hosted web (`SEARXNG_URL`, `BROWSER_URL`, `PAGE_RENDERER`), Rider MCP, `LOG_DIRECTORY`, `LOG_CONTENT`, prices and rates, `AGENT_PEERS`, `SUB_SESSION_PROMPT_BUDGET` |
+| `Config/LlmSettings.cs`, `LlmOptions.cs`, `CacheLifetime.cs` | The `Llm` section: the profile the host runs and the profiles listed, each a provider (`anthropic` by default), model, endpoint, key, tool support, thinking, cache and its lifetime, retries and a request's wait |
+| `Config/AgentOptions.cs` | The `Agent` section: workspace, skills directory, web search and its keys, the self-hosted web, logs, usage, prices and rates, culture and time zone, peers and their keys, roles, lookup models, replay, and the script interpreters under `Scripts`; each text reads blank as none, each choice is an enum |
+| `Config/Settings/`, `Config/Limits/`, `Config/Choices/` | `CoreSettings` (the three bound sections, one parameter), `CoreSettingsBinding` (binds them, for the builder and a host built by hand), `SettingsSection` (bind a section, check it at start, record its `BoundSection` for the golden appsettings files), the post-configure defaults and checks of each section; `EngineLimits` in its four parts, each value in its range; the choices core's settings read, `WebReplayMode` and `RatesFormat` |
 | `Config/` (and `LouisAgent.Choices`) | `SettingChoice`, the one parser for a value that names a member of an enum (in `LouisAgent.Choices`, a project that references nothing, so a pack, an eval set, a host or the browser can all use it; core references it): the member's name or its wire name (`[WireName]`, built on .NET's `JsonStringEnumMemberName`) with the case ignored, an alias, never a number; `Wire(member)` writes the text back, `Names<T>()` lists the wire names (ADR 0024, ADR 0043) |
-| `Config/EnvFile.cs` | Finds the `config/` folder; sets one line in `config/.env` (`usage-probe --host-culture`), keeping the rest of the file |
-| `Config/ToolSearch/` | F97.3: `ToolSearchMode` (auto, on, off) and `ToolSearchSetting`, which reads `TOOL_SEARCH` once and refuses a word it doesn't know |
+| `Config/ToolSearch/` | `ToolSearchMode` (auto, on, off), read by name from `Agent:ToolSearch`, refusing a word it doesn't know |
 | `Messages/` | Core's shared message enums: `ErrorMessage` (`ApiKeyRequired`, the one text two hosts share) and `UserText`, the texts two areas use. `ToolMessage` and `MessageText` (`Format`, `Template`, `Holes`) are `LouisAgent.Composition`'s `Messages/`. An area's own enums sit in its `Messages/` folder beside its code: `Agent/Messages/` (`AgentErrorMessage`, `AgentToolMessage`), `LouisAgent.Core.Web`'s `Messages/` (`WebLogMessage`, with `WebToolMessage` in `LouisAgent.Composition`'s `Web/Messages/`), and so on, each named `{Area}ToolMessage`, `{Area}LogMessage` or `{Area}ErrorMessage` (the split by area, F18) |
-| `Llm/LlmClientFactory.cs`, `ILlmClientFactory.cs`, `Llm/Providers/ILlmProvider.cs`, `Llm/Providers/LlmLimits.cs` | Options → `IChatClient` through the provider `LLM_PROVIDER` names among the ones the host gave (CL57, ADR 0003): `ILlmProvider` is a provider's name, client, usage mapper and prompt caching; the factory is the registry, wraps the client for caching and reads both cache settings for every provider; `LlmLimits.MaxOutputTokens` (16,000) is the one number the turn and a provider share. The providers are [core.anthropic](LouisAgent.Core.Anthropic.md), [core.ollama](LouisAgent.Core.Ollama.md) and [core.openai](LouisAgent.Core.OpenAi.md); core ships no SDK |
+| `Llm/LlmClientFactory.cs`, `ILlmClientFactory.cs`, `Llm/Providers/ILlmProvider.cs`, `Llm/Providers/LlmLimits.cs` | Options → `IChatClient` through the provider a profile's `Provider` names among the ones the host gave (CL57, ADR 0003): `ILlmProvider` is a provider's name, client, usage mapper and prompt caching; the factory is the registry, wraps the client for caching and reads both cache settings for every provider; `LlmLimits.MaxOutputTokens` (16,000) is the one number the turn and a provider share. The providers are [core.anthropic](LouisAgent.Core.Anthropic.md), [core.ollama](LouisAgent.Core.Ollama.md) and [core.openai](LouisAgent.Core.OpenAi.md); core ships no SDK |
 | `Llm/Caching/IPromptCachingStrategy.cs`, `NoPromptCaching.cs`, `PromptCachingChatClient.cs` | F4: how a provider marks a request for its prompt cache, the no-op default, and the client that applies it (skips summary requests and a tool's, F171.1) |
 | `Llm/Thinking/IStaleThinking.cs`, `StripStaleThinking.cs` | What a chat resumed on moved tools does with its saved thinking: a provider's strategy (`ILlmProvider.CreateStaleThinking`), the default stripping it and keeping the words, calls and results |
-| `Llm/Failures/` | F8: what a model's failure means and what is done about it. `ModelFailure` and `ModelFailureKind` (transient, an account limit with its reason and when it lifts, or other), `IModelFailures` and its Null Object `NoModelFailures` (a provider strategy, ADR 0003), `AccountLimitException`, and `RetryingChatClient`, which asks again after a transient failure before any content, up to `LLM_MAX_RETRIES`, and turns an account limit into its exception |
+| `Llm/Failures/` | F8: what a model's failure means and what is done about it. `ModelFailure` and `ModelFailureKind` (transient, an account limit with its reason and when it lifts, or other), `IModelFailures` and its Null Object `NoModelFailures` (a provider strategy, ADR 0003), `AccountLimitException`, and `RetryingChatClient`, which asks again after a transient failure before any content, up to the profile's `MaxRetries`, and turns an account limit into its exception |
 | `Llm/ToolSearch/IToolSearch.cs`, `NoToolSearch.cs` | F97.3: how a provider lets a chat's tools wait to be found, a strategy beside the cache's (ADR 0003): it wraps the engine's client below the replay; the Null Object default can't search, so every tool is sent |
 | `Llm/UsageMapping/IUsageMapper.cs`, `StandardUsageMapper.cs` | Provider usage → input / cache write / cache read / output / reasoning, by the Microsoft.Extensions.AI contract |
 | `Llm/UsageMapping/UsageRecordingChatClient.cs`, `PromptHash.cs` | Middleware that records one `UsageRecord` per model request, streaming or not, with the prompt's hash (`PromptHash.Of`: SHA-256 of the leading system messages, the instructions and the tools as sent, F18); a cancelled request (a stopped stream, or a timed-out non-streaming call, FX9) is recorded as `cancelled`, a provider error isn't |
 | `Llm/UsageMapping/UsagePurposeChatClient.cs` | F171.1: a Decorator that opens a `UsageScope` of one purpose around each request, streamed or not, so the ledger tells a tool's call apart while it keeps the turn's host, session and turn |
 | `Llm/Replay/` | The model's answers recorded and replayed. `ModelReplayChatClient` (MEAI's `CachingChatClient` with streaming coalesced, over the replay store: web `Record` calls the model and saves the answer and never reads; web `Replay` with `Model` answers only from the recording and throws on a miss; anything else passes through; the mode is read from the flow on each request; a hit is tagged `replay_hit` on the response and has no `Usage`), `ModelAsk` (a request as a recording keys it: model, system hash, each tool's name and hash, settings hash, each message's role and hash, never a message's `CreatedAt` or `MessageId`; the recording format) and `ReplayMiss` (a miss names the first part that changed, against the recording that matches longest). Innermost in the pipeline |
 | `Agent/Replay/` | FX235: each tool's answers recorded and replayed. `RecordedTool` (a Decorator on Microsoft.Extensions.AI's `DelegatingAIFunction`, which hands the tool's name, schema and method through) wraps every function `ToolRegistry.Add` takes when the engine keeps recordings: a recording trial runs the tool and saves its answer, or its failure's message, under `ReplayKind.Tool` and a `ToolKey` of the tool's name, the model's id for the call (read from the tool loop's `FunctionInvokingChatClient.CurrentContext`) and its arguments as compact JSON, so a key made on Linux answers on Windows; a replay that replays the model too hands back the recorded model answers whole, ids included, so each call answers from its own recording, two calls with the same arguments each with theirs (FX258), and never runs the tool, a call it never saw a `ToolReplayMissException`; anything else, a replay with a live model included, runs the tool. `ToolRegistry.Remove` takes a tool out by the tool it was given, through `RecordedTool.Wraps` |
-| `LouisAgent.Core.Anthropic` ([its doc](LouisAgent.Core.Anthropic.md)) | `AnthropicUsageMapper` (cache writes, and the 1-hour part from the raw response or the stream's `message_start`) and `AnthropicPromptCaching` (marker 1 on a copy of the system prompt with `LLM_CACHE_TTL`, marker 2 the top-level `cache_control`, 5 minutes) |
+| `LouisAgent.Core.Anthropic` ([its doc](LouisAgent.Core.Anthropic.md)) | `AnthropicUsageMapper` (cache writes, and the 1-hour part from the raw response or the stream's `message_start`) and `AnthropicPromptCaching` (marker 1 on a copy of the system prompt with the profile's `CacheTtl`, marker 2 the top-level `cache_control`, 5 minutes) |
 | `Prompting/Providers/MarkdownSkillProvider.cs`, `CompositeSkillProvider.cs` | Every skill file we control is plain markdown read by `MarkdownSkillProvider`; `CompositeSkillProvider` joins them into the system prompt (CL13: the seam's implementations in `Providers/`) |
 | `Prompting/Languages/ScriptLanguage.cs` | The script languages a skill's script may be in (bash, PowerShell, Python; F18), known from its file's extension (`ScriptExtension`); a leaf folder that uses nothing of core, so the top of `Skills/` and every other folder may use it |
 | `Prompting/Roles/RoleCatalog.cs`, `RoleException.cs`, `RoleFiles.cs` | A session's role (F21; "personality" before CL13 and CL14): its file, a subagent's inside its agent by its address (ADR 0133), valid names, the ones available; `RoleFiles` finds a role's file (the default mode's when none is named) and refuses a name from another level |
@@ -761,11 +761,11 @@ This part is for looking things up: every folder and file of core, and what's in
 | `Web/` | The seam for what the engine needs from the web (CL33): `IWebAccess` (the search provider, the browser if any, the renderer, a fetcher per call), `NoWebAccess` (every part says web access isn't set up, so a tool answers why), `WebParts` (web access from parts given) and `WebSetup` (the search provider's and renderer's names, and whether each is set up, which the eval studio records with a run, CL57). The interfaces `IWebSearchProvider`, `IPageRenderer` and `IWebBrowser` are `LouisAgent.Composition`'s `Web/`. The browser, search, rendering, robots and the recorders are [LouisAgent.Core.Web](LouisAgent.Core.Web.md)'s; the web tools are the web pack's |
 | `Delegation/Sequences/` | `IdentitySequences` (the rules a sequence keeps, which sequence an ask starts, and why a later step is refused), `SequenceRunner` (asks each step in order), `StepAsk` (one step, held to one ask's checks), `StepMessage` (what a step is sent, by `StepInput`), `StepOutcome` and `SequenceAnswer` (the answer and its line, built in code); the texts are `Messages/SequenceToolMessage`, and the record and its two choices are `LouisAgent.Composition`'s `Packs/Sequences/` (F176, ADR 0117) |
 | `Delegation/Addresses/` | `AgentAddresses` (an address resolved against the identities' files), `AddressedAgent` (what kind of agent it reaches, and the role a session for it opens with), `AddressKind`, `AgentCalls` (an identity asks only the agents its `Calls` names, whatever the model writes) |
-| `Delegation/` | `Agents/AskAgentTools.AskAgent` (F127.3.1, ADR 0117): another agent asked by its address (`Addresses/AgentAddresses` resolves it against the identities' files, the asker's `Calls` allow it; an address on another server, `partner:shop`, is checked against that server's `GET /v1/identities` first, read with its own key and kept ten minutes by `Addresses/Peers/PeerIdentities`, every request carrying the server's key from `AGENT_PEER_KEYS` through `SubSessions/Peers/PeerHttp`, F127.3.2), one kept conversation per address per chat (`AgentLine`: a follow-up carries on, a busy one says wait, a gone one starts over in the same call), its answer under a line built in code from its own tool calls (`DidLine`: who answered and what each call gave back, its first line, never what it cost, F127.4.2; FX27: a replay keys on what the model reads), an empty answer asked for once more (FX11); `AgentWorkTools.ReadAgentWork`: what an asked agent did, step by step, without its thinking, the latest 12,000 characters, read from its server's `GET /v1/sessions/{id}/work` so turns a visitor had in its window count (`SubSessions/SessionWorkReader`, F127.4.2), what streamed through the asker when the server can't say; at most 3 asks a turn, 5 minutes each; each reply's usage rolled up as one `sub_session` record into the parent turn and the ledger; `ShownReport`: an answer shown whole for an asker that relays answers (ADR 0079). `LookupAsk` (F30, F127.5, CL68.3): what `AskAgent` does for a lookup agent's address (`acme.lookup`, on this instance only, listed in the identity's `Calls`, resolved by `AgentAddresses.ResolveLookup` to `agents/acme/lookups/lookup/voice.md`): one task and one of the asker's own tools, one level down, on the model `LOOKUP_LLMS` names, at most 16 a user turn, never kept, on the same child path; a tool sent to anyone else is refused, and a mode's prompt lists only the agents among its `Calls`. `AskAgent` also refuses an agent already in the turn's chain of asks (`Sessions/TurnChain`, the agents named by `AgentAddresses.ChainKeyOf`) and an ask past `AGENT_MAX_DEPTH` (`Sessions/TurnDepth`); `AgentTools`: the agent's own tool names, set per turn, for what a lookup agent may be handed; `CallSlots`: the calls a turn may make, with the clock injected. The path both share is `SubSessions/` (S, CL15): `PeerSession` (a sub-session's life on a peer: opened, kept or deleted), `SubSessionMessenger` (one message sent and read, asked again once when empty), `SubSessionStream` (the SSE stream read), `SubSessionUsage` (what it reported, and the line), `UsageRollUp` (one ledger row in the parent's turn), `SubSessionKind` (an asked agent's or a lookup agent's labels), `PeerHttp` (the key on every request, the timeout, the peer named or the only one), `ForwardedAttachments` (the model names the attachments, their contents come from the session) |
-| `Sessions/` | What a host sets for a session's turn: `UserPlace` (where the user is, F22), `SessionAttachments` (files forwarded by name), `WindowPages` (the pages of the agents' windows on the visitor's screen, so an ask to a business sends it the page it sits in, FX134), `TurnChain` and `TurnDepth` (the chain of asks, and how deep it is), `Files/` (F171.1: `SessionFiles`, the turn's photos and PDFs held per flow, and `TurnSessionFiles`, what every pack context hands a tool, reading the running turn's), `SubSessionRegistry` and `OpenSubSession` (the children a chat keeps, F26, each with its `AgentWork`: the events it streamed, for the did line and `ReadAgentWork`), `SubSessionFeed` and `SubSessionEvent` (a child's stream, passed to the host live); `Replay/` (F18): `SessionReplay` (what an eval session does with the web, its trial in `Of`, held per flow like `UserPlace`, and sent on to a sub-session) and `WebReplayMode` (`Off`, `Record`, `Replay`; `WEB_REPLAY` parsed once), `ReplayTrial` (the trial this flow records into or replays from), `ReplayClock` (the clock recorded or replayed, standing still within a trial, F18) and `Store/` (F18): `ReplayStore`, `ReplayAsk`, `ReplayKind`, `ReplayAnswer<T>`, `ReplayIndexLine` and `TrialFileName`, the saved input of every seam |
+| `Delegation/` | `Agents/AskAgentTools.AskAgent` (F127.3.1, ADR 0117): another agent asked by its address (`Addresses/AgentAddresses` resolves it against the identities' files, the asker's `Calls` allow it; an address on another server, `partner:shop`, is checked against that server's `GET /v1/identities` first, read with its own key and kept ten minutes by `Addresses/Peers/PeerIdentities`, every request carrying the server's key from `Agent:PeerKeys` through `SubSessions/Peers/PeerHttp`, F127.3.2), one kept conversation per address per chat (`AgentLine`: a follow-up carries on, a busy one says wait, a gone one starts over in the same call), its answer under a line built in code from its own tool calls (`DidLine`: who answered and what each call gave back, its first line, never what it cost, F127.4.2; FX27: a replay keys on what the model reads), an empty answer asked for once more (FX11); `AgentWorkTools.ReadAgentWork`: what an asked agent did, step by step, without its thinking, the latest 12,000 characters, read from its server's `GET /v1/sessions/{id}/work` so turns a visitor had in its window count (`SubSessions/SessionWorkReader`, F127.4.2), what streamed through the asker when the server can't say; at most 3 asks a turn, 5 minutes each; each reply's usage rolled up as one `sub_session` record into the parent turn and the ledger; `ShownReport`: an answer shown whole for an asker that relays answers (ADR 0079). `LookupAsk` (F30, F127.5, CL68.3): what `AskAgent` does for a lookup agent's address (`acme.lookup`, on this instance only, listed in the identity's `Calls`, resolved by `AgentAddresses.ResolveLookup` to `agents/acme/lookups/lookup/voice.md`): one task and one of the asker's own tools, one level down, on the model `Agent:LookupLlms` names, at most 16 a user turn, never kept, on the same child path; a tool sent to anyone else is refused, and a mode's prompt lists only the agents among its `Calls`. `AskAgent` also refuses an agent already in the turn's chain of asks (`Sessions/TurnChain`, the agents named by `AgentAddresses.ChainKeyOf`) and an ask past `Limits:Delegation:MaxDepth` (`Sessions/TurnDepth`); `AgentTools`: the agent's own tool names, set per turn, for what a lookup agent may be handed; `CallSlots`: the calls a turn may make, with the clock injected. The path both share is `SubSessions/` (S, CL15): `PeerSession` (a sub-session's life on a peer: opened, kept or deleted), `SubSessionMessenger` (one message sent and read, asked again once when empty), `SubSessionStream` (the SSE stream read), `SubSessionUsage` (what it reported, and the line), `UsageRollUp` (one ledger row in the parent's turn), `SubSessionKind` (an asked agent's or a lookup agent's labels), `PeerHttp` (the key on every request, the timeout, the peer named or the only one), `ForwardedAttachments` (the model names the attachments, their contents come from the session) |
+| `Sessions/` | What a host sets for a session's turn: `UserPlace` (where the user is, F22), `SessionAttachments` (files forwarded by name), `WindowPages` (the pages of the agents' windows on the visitor's screen, so an ask to a business sends it the page it sits in, FX134), `TurnChain` and `TurnDepth` (the chain of asks, and how deep it is), `Files/` (F171.1: `SessionFiles`, the turn's photos and PDFs held per flow, and `TurnSessionFiles`, what every pack context hands a tool, reading the running turn's), `SubSessionRegistry` and `OpenSubSession` (the children a chat keeps, F26, each with its `AgentWork`: the events it streamed, for the did line and `ReadAgentWork`), `SubSessionFeed` and `SubSessionEvent` (a child's stream, passed to the host live); `Replay/` (F18): `SessionReplay` (what an eval session does with the web, its trial in `Of`, held per flow like `UserPlace`, and sent on to a sub-session) and `WebReplayMode` (`Off`, `Record`, `Replay`; `Agent:WebReplay` read by name), `ReplayTrial` (the trial this flow records into or replays from), `ReplayClock` (the clock recorded or replayed, standing still within a trial, F18) and `Store/` (F18): `ReplayStore`, `ReplayAsk`, `ReplayKind`, `ReplayAnswer<T>`, `ReplayIndexLine` and `TrialFileName`, the saved input of every seam |
 | `Agent/EngineTools/Clock/` | `ClockTools.GetToday` in every session (F22), in the user's time zone |
 | `Agent/EngineTools/ToolSearch/` | `ToolSearchSetup` (the engine's tool search in one place: the provider's search wrapped around the model, and once the tools are in, which wait and whether `FindTool` joins), `ToolSearchTools.FindTool`, the engine's own search over the tools the running chat sends, offered only when search is on; `ToolScore` (how many of the query's words a tool has, then where: its name weighs more), `ToolWords` (a text's words, a name split at its capitals, no regex), and `FoundTools`, the names it answers |
-| `ProcessRunner` (`LouisAgent.Composition`'s `Tools/`), with the script runners (`BashRunner` reads `BASH_PATH`) | The one way to start processes: argument lists, no shell, timeouts, bounded output; a child that exits before reading its input is not a failure (FX23) |
+| `ProcessRunner` (`LouisAgent.Composition`'s `Tools/`), with the script runners (`BashRunner` takes `Agent:Scripts:BashPath`) | The one way to start processes: argument lists, no shell, timeouts, bounded output; a child that exits before reading its input is not a failure (FX23) |
 | `Usage/Records/UsageScope.cs`, `UsageTags.cs` | The turn's context in an `AsyncLocal`: host, session, turn, purpose, tags (task, run, service, and a visitor's day tag, F7.1); `Activate()` for hosts that stream from an async iterator; `Add` / `Records` / `Total()` collect the turn's stored (priced) records, passing them to the outer scope (F3) |
 | `Usage/Records/UsageRecord.cs`, `UsageTokens.cs`, `UsageCost.cs`, `UsagePurpose.cs` | The record, its token counts and cost, and why it was made (`turn`, `continue`, `summary`, `compaction`, `triage`, `sub_session`, `grading` for a model grader's judge, F18, and `tool` for a pack's tool calling the model it was given, F171.1); a `sub_session` roll-up carries `Requests`, the model requests it stands for (F5); every model request carries `prompt_hash` (null on a roll-up, and on a row written before the ledger recorded it) |
 | `Usage/Sinks/IUsageSink.cs`, `JsonlUsageSink.cs` | Where records go: the monthly JSONL file (shared append, UTC month) |
@@ -775,9 +775,9 @@ This part is for looking things up: every folder and file of core, and what's in
 | `Usage/Periods/UsagePeriod.cs` | A stretch of whole UTC days, one day or a month, that says whether a record falls in it, so "today" and "this month" mean the same wherever a ledger is added up (Fowler's Range, F7.1) |
 | `Usage/Reports/CacheGaps.cs`, `CacheGapGroup.cs`, `LifetimeCost.cs` | The prefix's cache lifetime from a ledger: gaps per host and model, both lifetimes replayed and priced (F4); requests that carry no marker (summaries, compaction, a tool's) and roll-ups left out |
 | `Pricing/Prices/PriceTable.cs`, `ModelPrice.cs`, `TokenPrices.cs`, `LongPromptPrices.cs`, `CostCalculator.cs` | `config/prices.json` (longest-prefix match, a `long_prompt` tier) and a record's cost; no price → `null`, never 0 |
-| `Pricing/Prices/PricingUsageSink.cs`, `PriceTableLoader.cs` | Wraps the ledger in `UsageLedger.Open`: prices each record before it's written; the table from PRICES_URL or the file |
-| `Pricing/Rates/ExchangeRates.cs`, `Mappers/IRatesMapper.cs` and its mappers | Exchange rates in our `rates.json` format, the only one read; a mapper per provider turns its reply into it (`FrankfurterRatesMapper`, `RatesJsonMapper`), chosen by `RATES_FORMAT` (F14) |
-| `Pricing/Rates/DisplayCurrency.cs` | The currency costs are shown in, with its symbol, rate and date: `DISPLAY_CURRENCY` → `HOST_CULTURE`'s region → the process's culture → as charged (F14) |
+| `Pricing/Prices/PricingUsageSink.cs`, `PriceTableLoader.cs` | Wraps the ledger in `UsageLedger.Open`: prices each record before it's written; the table from `Agent:PricesUrl` or `Agent:PricesFile` |
+| `Pricing/Rates/ExchangeRates.cs`, `Mappers/IRatesMapper.cs` and its mappers | Exchange rates in our `rates.json` format, the only one read; a mapper per provider turns its reply into it (`FrankfurterRatesMapper`, `RatesJsonMapper`), chosen by `Agent:RatesFormat` |
+| `Pricing/Rates/DisplayCurrency.cs` | The currency costs are shown in, with its symbol, rate and date: `Agent:DisplayCurrency` → `Agent:HostCulture`'s region → the process's culture → as charged (F14) |
 
 Folders split the code by concern and the namespace is the folder path (`LouisAgent.Core.Llm.Providers`);
 dependencies point one way (hosts → Hosting → Agent → Llm, Delegation, Web, Skills, Usage, Pricing, Guardrails →
@@ -787,9 +787,9 @@ These are the types a host meets most:
 
 | Type | Role |
 |---|---|
-| `AgentHost` | Static bootstrap, the flow: `Build`, `BuildToolHost`; the pieces are `HostEnvironment.Load`, `SkillLoader.Load`, `RoleFiles.Check`, `PriceTableLoader.Load`, `ExchangeRatesLoader.Load`, `UsageLedger.Open` |
+| `AgentHost` | Static bootstrap, the flow: `Build`, `BuildToolHost`; the pieces are `SkillLoader.Load`, `RoleFiles.Check`, `PriceTableLoader.Load`, `ExchangeRatesLoader.Load`, `UsageLedger.Open` |
 | `UsageScope` | Open one per turn in a host (`Begin(host:, session:, turn:, tags:)`); every request inside it is attributed to it |
-| `AgentEngine` | `StreamPromptAsync` (its text paced when `STREAM_PACE` is on, F155), `ProcessPromptAsync`, `StartConversation`, `ResumeConversation` (a saved chat's prompt, today's tools), `HandleUserCommand` (`/skills`, `/approve`, `/reject`, `/usage` from the session records the host passes, with the chat an approval or rejection is noted for), `RecordsUsage`, `Tools` and `ToolsChanged`. Its `toolsets:` are the tool objects it registers: a session's toolsets from `AgentEngineFactory`, or another agent's own tools, such as the orchestrator's |
+| `AgentEngine` | `StreamPromptAsync` (its text paced when `Agent:StreamPace` is on), `ProcessPromptAsync`, `StartConversation`, `ResumeConversation` (a saved chat's prompt, today's tools), `HandleUserCommand` (`/skills`, `/approve`, `/reject`, `/usage` from the session records the host passes, with the chat an approval or rejection is noted for), `RecordsUsage`, `Tools` and `ToolsChanged`. Its `toolsets:` are the tool objects it registers: a session's toolsets from `AgentEngineFactory`, or another agent's own tools, such as the orchestrator's |
 | `ISkillProvider` | `Documentation`, the system prompt's text |
 | `ILlmClientFactory` | Builds the `IChatClient`; tests inject a fake |
 | `WorkspaceBoundary` / `SensitiveFiles` | In `LouisAgent.Composition`, used by the file tools and the API's file and git endpoints, so the same rules apply |
@@ -800,20 +800,23 @@ Helpers must be `internal` or `private`.
 
 ## Configuration
 
-Every setting is read once at start-up, into `LlmOptions` and `AgentOptions`. Tools never read the environment
-themselves. [Setup](../SETUP.md) and [Models](../MODELS.md) have the details.
+Every setting is read once at start-up, from the `Agent`, `Llm` and `Limits` sections of the host's configuration,
+into `AgentOptions`, `LlmSettings` and `EngineLimits`, checked as the host starts. Tools never read the environment
+themselves. A program's `appsettings.json` names every setting at its default, and [Setup](../SETUP.md) and
+[Models](../MODELS.md) say what each does.
 
 | Area | Settings |
 |---|---|
-| The model | `LLM_PROVIDER`, `LLM_MODEL`, `LLM_ENDPOINT`, `LLM_API_KEY` / `ANTHROPIC_API_KEY`, `ANTHROPIC_WORKSPACE_ID`, `LLM_SUPPORTS_TOOLS`, `LLM_THINKING`, `LLM_PROFILE`, `LLM_CACHE`, `LLM_CACHE_TTL`, `LLM_MAX_RETRIES`, `LLM_SESSION_PROFILES`, `LOOKUP_LLMS` |
-| The agent | `WORKSPACE_ROOT`, `SKILLS_DIRECTORY`, `ROLES_ENABLED`, `STREAM_PACE`, `HOST_TIME_ZONE`, `TOOL_SEARCH` |
-| Asking other agents | `AGENT_PEERS`, `AGENT_PEER_KEYS`, `AGENT_MAX_DEPTH`, `SUB_SESSION_PROMPT_BUDGET` |
-| Logs and usage | `LOG_DIRECTORY`, `LOG_CONTENT`, `USAGE_LEDGER`, `USAGE_IN_CHAT` |
-| Prices and currency | `PRICES_FILE`, `PRICES_URL`, `RATES_URL`, `RATES_FORMAT`, `RATES_FILE`, `HOST_CULTURE`, `DISPLAY_CURRENCY` |
-| The web | `WEB_SEARCH_PROVIDER`, `GOOGLE_SEARCH_API_KEY`, `GOOGLE_SEARCH_ENGINE_ID`, `TAVILY_API_KEY`, `SEARXNG_URL`, `BROWSER_URL`, `BROWSER_USER_AGENT`, `PAGE_RENDERER`, `WEB_REPLAY` (the default for eval sessions: off, record or replay) and `REPLAY_DIRECTORY` (where the saved pages are kept: private, never served; unset keeps none) |
-| A host on the network | `AGENT_API_KEY`, `AGENT_AUTH` |
+| The model | `Llm:Profile`, and each profile's `Provider`, `Model`, `Endpoint`, `ApiKey`, `WorkspaceId`, `SupportsTools`, `Thinking`, `Cache`, `CacheTtl`, `MaxRetries` and `Timeout` under `Llm:Profiles:{name}`; `Agent:LookupLlms` |
+| The agent | `Agent:WorkspaceRoot`, `SkillsDirectory`, `RolesEnabled`, `StreamPace`, `HostTimeZone`, `ToolSearch`, and the script interpreters under `Agent:Scripts` |
+| Asking other agents | `Agent:AgentPeers`, `PeerKeys`, `DefaultPeerApiKey`; `Limits:Delegation:MaxDepth` and `SubSessionPromptBudget` |
+| Logs and usage | `Agent:LogDirectory`, `LogContent`, `UsageLedger`, `UsageInChat` |
+| Prices and currency | `Agent:PricesFile`, `PricesUrl`, `RatesUrl`, `RatesFormat`, `RatesFile`, `HostCulture`, `DisplayCurrency` |
+| The web | `Agent:WebSearchProvider`, `GoogleSearchApiKey`, `GoogleSearchEngineId`, `TavilyApiKey`, `SearxngUrl`, `BrowserUrl`, `BrowserUserAgent`, `PageRenderer`, `WebReplay` (the default for eval sessions: off, record or replay) and `ReplayDirectory` (where the saved pages are kept: private, never served; none keeps none) |
+| The limits | `Limits:Turns`, `Limits:Delegation`, `Limits:Host` and `Limits:Web`, each value in its range |
 
-A pack's settings, such as Paymo's and DevOps's keys, are its own, and Rider's `RIDER_MCP_*` are the ACP host's.
+A host on the network reads its own key, `Api:ApiKey` or `Mcp:ApiKey`, and a pack its own section under `Packs`;
+Rider's MCP settings are the ACP host's, under `Acp:Rider`.
 
 ## Extending it
 

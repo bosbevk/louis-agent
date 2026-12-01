@@ -10,9 +10,9 @@ Built as features in [docs/features/](../features/README.md); each planned one i
 | Section | Feature | Status |
 |---|---|---|
 | §4.1, §4.3 Recording | [F1 Usage ledger](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/features/F01-usage-ledger.md) | **done** (2026-10-10): `input` is uncached input (the adapter's count minus cache reads and writes); `reasoning` is null on Claude; triage records are tied to their run, not to a task |
-| §4.2 Prices | [F2 Prices and cost](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/features/F02-prices-and-cost.md) | **done** (2026-10-10): `config/prices.json` is tracked; a `long_prompt` tier (Haiku 5.5); also served at the API's `GET /v1/prices` and read with `PRICES_URL` |
-| §7.2–7.4 Showing it (and the stream in §7.1) | [F3 Show usage](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/features/F03-usage-display.md) | **done** (2026-10-11): the stream's `usage` is Claude's four token fields summed over the turn, plus `requests`, `cost`, `currency` and `unpriced`, also on `error` (FX6); every view totals with `UsageReport.Total`, and the short demo's comms log equals its ledger exactly ($0.252605); Rider's chat line is opt-in (`USAGE_IN_CHAT`); the web line shows cache writes on their own |
-| §4.2, §7 Costs in another currency | [F14 Display currency](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/features/F14-display-currency.md) | **done** (2026-10-11): shown in the PC's region's currency (`HOST_CULTURE`) at a dated rate (Frankfurter, mapped into our `rates.json`; `config/rates.json` as the fallback; `GET /v1/rates`), with the rate and the USD charged beside converted totals; the ledger and the jsonl files stay in USD |
+| §4.2 Prices | [F2 Prices and cost](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/features/F02-prices-and-cost.md) | **done** (2026-10-10): `config/prices.json` is tracked; a `long_prompt` tier (Haiku 5.5); also served at the API's `GET /v1/prices` and read with `Agent:PricesUrl` |
+| §7.2–7.4 Showing it (and the stream in §7.1) | [F3 Show usage](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/features/F03-usage-display.md) | **done** (2026-10-11): the stream's `usage` is Claude's four token fields summed over the turn, plus `requests`, `cost`, `currency` and `unpriced`, also on `error` (FX6); every view totals with `UsageReport.Total`, and the short demo's comms log equals its ledger exactly ($0.252605); Rider's chat line is opt-in (`Agent:UsageInChat`); the web line shows cache writes on their own |
+| §4.2, §7 Costs in another currency | [F14 Display currency](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/features/F14-display-currency.md) | **done** (2026-10-11): shown in the PC's region's currency (`Agent:HostCulture`) at a dated rate (Frankfurter, mapped into our `rates.json`; `config/rates.json` as the fallback; `GET /v1/rates`), with the rate and the USD charged beside converted totals; the ledger and the jsonl files stay in USD |
 | §4 Recording: the prompt's hash, a replayed answer | [F18 Evals in C#](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/features/F18-evaluation.md) | **done** (2026-10-29): `prompt_hash` on every row; an eval's replayed answer is a row with `cache_hit` and a known cost of 0, never blank (the first v2 replays: $0, every request a hit) |
 | §5 Estimates | [F6 Estimates](../features/F06-estimates.md) | planned |
 | §6 Budgets | [LouisAgent.Api.Budgets](../projects/LouisAgent.Api.Budgets.md) (account-limit refusals: F8, done, [write-up](../learning/14-reliability.md)) | **F7 done** (2026-11-29). F7.1: budgets set on each site's admin page, kept with the chats; F7.2: checked before every model request against a running total of what was spent, a warning in the visitor's chat, a stop with `budget_error`, an eval run stopped, the judge's requests counted; F7.3: a budget that asks, the owner's own chat going on at a tap and a visitor's waiting for the owner's approval on the admin page, with `budget_ask_error`. The build differs from §6 as it says there |
@@ -38,7 +38,7 @@ Out of scope: billing users, and anything that changes *how much* a request cost
 [BENCHMARKS.md at `pre-cl10`](https://github.com/bosbevk/louis-agent/blob/pre-cl10/docs/BENCHMARKS.md).
 
 **Shown (F3).** A usage line after every answer (CLI on stderr, the web app with the chat's total, Rider with
-`USAGE_IN_CHAT=true`), `/usage` in every host, `usage` on the API's `message_delta` (Claude's four token fields,
+`Agent:UsageInChat` on), `/usage` in every host, `usage` on the API's `message_delta` (Claude's four token fields,
 summed over the turn, plus `requests`, `cost`, `currency`, `unpriced`) and on `error` when a request had returned, and
 cost per reply, per error and per run in the orchestrator's comms log, which equals the ledger's total for the run. A
 usage tab and API over the whole ledger are F11.
@@ -66,7 +66,7 @@ are no estimates yet (F6).
 
 `UsageRecordingChatClient`, a middleware inside the engine's tool loop, writes one record per model request (including
 the separate summarisation calls), streaming or not. `PricingUsageSink` adds the cost, and `JsonlUsageSink` appends it to
-`{LOG_DIRECTORY}/usage-YYYY-MM.jsonl`: one JSON line, no prompt text, no tool output. Without `LOG_DIRECTORY` the ledger
+`{Agent:LogDirectory}/usage-YYYY-MM.jsonl`: one JSON line, no prompt text, no tool output. Without `Agent:LogDirectory` the ledger
 is off, with a warning.
 
 ```json
@@ -115,7 +115,7 @@ table doesn't price (`CostCalculator`), so a replay's total is $0 and a ledger r
 row (ADR 0007). Rows written before step 4e read back with `cache_hit` null.
 
 A visitor's request (F7.1): a request in a session the open door let in carries `visitor`, who the visitor is for the
-day, when the host sets `VISITOR_SALT`. It is an HMAC-SHA256 of their address and the UTC day, keyed by the salt, as 64
+day, when the host sets `Api:Door:VisitorSalt`. It is an HMAC-SHA256 of their address and the UTC day, keyed by the salt, as 64
 lowercase hex characters, never the address, so one visitor's day adds up and the next day starts a new tag. Every
 other row is unchanged.
 
@@ -129,7 +129,7 @@ and turn, the child's four token counts and charged cost, and a `requests` field
 stands for (`requests` is written on these rows only). It is written to the parent's ledger *and* added to the parent
 turn's in-memory records, so the usage line, the chat total, `/usage` and `GET /v1/sessions/{id}` count the
 specialist's work, weighted by `requests`. The specialist's own rows are in the ledger it ran on (the same file when
-peers share `LOG_DIRECTORY`, as Puls and its specialist do), linked by `parent`, so **ledger reports list roll-ups
+peers share `Agent:LogDirectory`, as Puls and its specialist do), linked by `parent`, so **ledger reports list roll-ups
 without totalling them** (`usage-probe --ledger`, `--cache-gaps`): a turn counts its roll-up, a ledger counts the
 requests. The row stays so a session's full cost, delegation included, can be read back later (credits,
 reconciliation). Two limits: the child's `unpriced` count isn't carried, since a row has one cost or none, so a
@@ -140,7 +140,7 @@ own rows have it).
 ### 4.2 Prices
 
 A price table in `config/prices.json`, **tracked** (prices aren't secret, so every clone and container prices the same
-way; `PRICES_FILE` points elsewhere). A host can also fetch it over HTTP with `PRICES_URL`, e.g. from LouisAgent.Api's
+way; a host names it in `Agent:PricesFile`). A host can also fetch it over HTTP with `Agent:PricesUrl`, e.g. from LouisAgent.Api's
 public `GET /v1/prices`, so several hosts price with one table; if the URL can't be reached at start-up it falls back to the
 file. Comments are allowed in the file:
 
@@ -269,7 +269,7 @@ budget can be passed through as a hint — it never replaces the checks above.
 | `POST /v1/estimates` | `{ "kind": "fix" \| "build" \| "run", "count": n, "service": "…" }` → low / median / high, with the basis |
 | SSE `message_delta` | Adds `usage` (tokens and cost for the turn so far) — Claude's own event shape carries it |
 
-Same `AGENT_API_KEY` rules as the other endpoints.
+Same `Api:ApiKey` rules as the other endpoints.
 
 ### 7.2 Web app
 
@@ -286,7 +286,7 @@ another $0.50?" and buttons, instead of an error.
 
 CLI: one line after each answer (`turn: 3 requests · 31k tokens (26k cached) · $0.006 · chat total $0.04`), and
 `/usage` and `/budget` commands that answer locally, like `/tools`. Rider (ACP): the same one-line summary as a final
-`agent_message_chunk` when enabled (`USAGE_IN_CHAT=true`), since Rider has no dedicated usage UI.
+`agent_message_chunk` when enabled (`Agent:UsageInChat` on), since Rider has no dedicated usage UI.
 
 ### 7.4 Orchestrator and demo
 
@@ -302,12 +302,12 @@ budgets' remaining amounts.
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `USAGE_LEDGER` | `on` | Write `{LOG_DIRECTORY}/usage-YYYY-MM.jsonl` (needs `LOG_DIRECTORY`; off with a warning without it) |
-| `PRICES_FILE` | `config/prices.json` | Price table (missing file → tokens only, with a warning; a malformed one stops the host) |
-| `PRICES_URL` | unset | Fetch the price table over HTTP, e.g. LouisAgent.Api's `GET /v1/prices`; unreachable → `PRICES_FILE` |
-| `BUDGETS_FILE` | `config/budgets.json` | Budgets (missing file → no louis-agent budgets; the account's limits still apply) |
-| `USAGE_IN_CHAT` | `true` web/CLI, `false` Rider | Show the per-answer usage line |
-| `ADMIN_API_KEY` *(secret)* | unset | Enables daily reconciliation with Anthropic's Usage and Cost reports (4.4) |
+| `Agent:UsageLedger` | `true` | Write `{Agent:LogDirectory}/usage-YYYY-MM.jsonl` (needs `Agent:LogDirectory`; off with a warning without it) |
+| `Agent:PricesFile` | none | Price table (none or a missing file → tokens only, with a warning; a malformed one stops the host) |
+| `Agent:PricesUrl` | none | Fetch the price table over HTTP, e.g. LouisAgent.Api's `GET /v1/prices`; unreachable → `Agent:PricesFile` |
+| A budgets file | planned | Budgets (none → no louis-agent budgets; the account's limits still apply) |
+| `Agent:UsageInChat` | `false` | Show the per-answer usage line in Rider; the web and the CLI always show it |
+| `Api:Admin:Key` *(secret)* | none | Enables daily reconciliation with Anthropic's Usage and Cost reports (4.4) |
 
 ## 9. Rollout
 

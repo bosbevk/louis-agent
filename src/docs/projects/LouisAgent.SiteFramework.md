@@ -122,8 +122,8 @@ It is the framework's API and the site's files. What it runs is one agent, the f
 asks for the two packs it names: the docs it answers from and the site it shows places with. The docs pack takes
 settings, so the program builds its instance from its own and adds it first; the site pack takes none and is built
 once. Nothing else, so a visitor reaches no shell, no file or git tool, and no lead. The identity is the catalogue's first, so it is the default. The door
-for visitors without a key, `OPEN_IDENTITIES=louis-agent-framework`, opens to it alone. It lets one address open at
-most `OPEN_SESSIONS_PER_DAY` sessions a day, 20 in the compose file and the run profile, the same cap as
+for visitors without a key, `Api:Door:Identities` naming `louis-agent-framework`, opens to it alone. It lets one
+address open at most `Api:Door:SessionsPerDay` sessions a day, 20 in every environment's file, the same cap as
 louis-agent.dev in Azure.
 
 The host also answers the question the Now page and the Overview's band ask: what we are building. One line,
@@ -135,14 +135,15 @@ tell the same story. How the report is read and kept is in [LouisAgent.SiteNow](
 no script both get the page's words. `FrameworkPageServices` registers what a page drawn there asks for, the site's
 areas among them, so the host draws the framework's pages without being told of the package: the framework's web tells
 it which assemblies the areas brought ([LouisAgent.Api](LouisAgent.Api.md)). The same drawn pages are the index the
-search reads and Orbi's `FindPlace` reads. Like every host of the API, it refuses to start without `AGENT_API_KEY`.
+search reads and Orbi's `FindPlace` reads. Like every host of the API, it refuses to start without `Api:ApiKey`.
 
 It runs in the site's compose file, `src/site/docker/docker-compose.yml`, as the service `framework`, on 127.0.0.1:5084
 by default (`FRAMEWORK_PORT`), from `Dockerfile.framework`. It keeps its logs in `src/site/logs/framework` on the PC. The image is the runtime, the site's own copies of the
 price and rate tables the usage ledger reads, and the docs Orbi reads. Those are laid out under `/app/docs` as the
 repo lays them, so their links hold: the repo's `README.md` and `ROADMAP.md`, the framework's docs
-without the films, each demo's docs and the packs'. `DOCS_ROOT` points at them. In Rider, the host's
-`site-framework` profile runs it on 127.0.0.1:5085, reading the docs from the repo itself (`DOCS_ROOT=../../..`). The site lists every page in `wwwroot/sitemap.xml`, one address each and no section (ADR 0128), and `robots.txt` names it.
+without the films, each demo's docs and the packs'. `Packs:Docs:Root` points at them. In Rider, the host's
+`site-framework` profile runs it on 127.0.0.1:5085, reading the docs from the repo itself (`Packs:Docs:Root` is
+`../../..` in its development settings). The site lists every page in `wwwroot/sitemap.xml`, one address each and no section (ADR 0128), and `robots.txt` names it.
 
 A link to the site shows a share card of its own. The Overview, and any page with no card of its own, wears the
 site's card, `wwwroot/social-card.png`: the name large, "The AI bootstrap for .NET" and the address, which
@@ -160,7 +161,7 @@ In Azure it is the Container App `louis-agent-framework-app`, beside louis-agent
 same image, from `src/site/deploy/azure/louis-agent-framework-app.yaml`. Every merge to `main` releases it, after
 louis-agent.dev. It reads the vault with louis-agent.dev's identity and keeps its logs and usage ledger in
 `framework/logs/` on louis-agent.dev's file share, so it added nothing to Azure but the app. Its own two keys come
-from `config/.env.secrets.framework`, under the vault suffix `-framework`, and the model's key is the one both sites
+from its user-secrets store, `louis-agent-framework`, under the vault suffix `-framework`, and the model's key is the one both sites
 share, as is the GitHub token `/now` may send, `now-github-token`, named in the yaml only once the vault holds it.
 Like louis-agent.dev, it sleeps when nobody visits. The how-to is the
 [deploy guide](../guides/deploy-the-sites.md).
@@ -188,24 +189,26 @@ The place to look a file up.
 | `LouisAgent.SiteFrameworkApi/FrameworkPageServices.cs` | What a page the host draws asks for |
 | `docker/Dockerfile.framework`, `docker/docker-compose.yml` | The image, and the `framework` service |
 | `deploy/azure/louis-agent-framework-app.yaml` | The Container App framework.louis-agent.dev runs |
-| `config/.env.secrets.framework.example` | The site's own two keys in Azure, and the optional `/now` GitHub token, to copy to the git-ignored `.env.secrets.framework` |
+| `LouisAgent.SiteFrameworkApi/appsettings*.json` | Every setting at its default, and what a local run, compose (`Docker`) and Azure (`Production`) change |
+| `docker/settings.ps1` | Writes the git-ignored `config/secrets.framework.env` compose reads, from the site's user secrets |
 
 ## Configuration
 
-The host reads the API's settings ([Setup](../SETUP.md)) from the site's `config/` folder: `AGENT_API_KEY`, and
-`ANTHROPIC_API_KEY` so Orbi can answer, from `.env.secrets`, and anything optional from `.env`. In the compose file
-the model comes from `.env.anthropic`, Claude Haiku 5.5. The run profile loads no model file, and the engine's
-defaults are the same provider and model. `OPEN_IDENTITIES` and `OPEN_SESSIONS_PER_DAY` open the door, at 20 sessions
-a day in the compose file, the run profile and the Azure yaml alike. `DOCS_ROOT` says where the docs are: the image
-and the Azure yaml set it to `/app/docs`, the compose file keeps the image's, and the run profile points it at the
-repo. `Evals:DataFolder` and `REPLAY_DIRECTORY` say where the evals keep their runs and what a live run records:
-`/data` and `/data/recordings` in the compose file, on `src/site/data/framework/`, and in the Azure yaml, on the
-share's `framework/data`; the run profile points both at the same folder on the PC. `SESSION_STORE` and
-`SESSION_STORE_URL` keep Orbi's chats in MongoDB, in the same database as louis-agent.dev's, so a restart doesn't end
-one: the compose file's `sessions-mongo`, and in Azure the free cluster `louis-agent-chats` once the vault holds its
-address. The run profile keeps them in memory. `FRAMEWORK_PORT` picks the review copy's port. `Now:GitHubToken`
-is optional: a read-only GitHub token the host sends only when it lists the commits for `/now`, from `.env.secrets`
-in the compose file and `.env.secrets.framework` in Azure. Without it, `/now` reads GitHub as anyone does.
+The host reads the API's settings ([Setup](../SETUP.md)) from its `appsettings.json`, every setting at its default,
+then its environment's file: `appsettings.Development.json` for a local run, `appsettings.Docker.json` in the compose
+file and `appsettings.Production.json` in Azure. Its secrets, `Api:ApiKey` and `Llm:Profiles:anthropic:ApiKey` so
+Orbi can answer, come from its user-secrets store `louis-agent-framework`: read directly in a local run, written into
+`config/secrets.framework.env` for compose by `docker/settings.ps1`, and in Azure from the vault. The model is the
+file's one profile, Claude Haiku 5.5. `Api:Door:Identities` and `Api:Door:SessionsPerDay` open the door, at 20
+sessions a day in every environment. `Packs:Docs:Root` says where the docs are: `/app/docs`, the image's copy, in
+compose and Azure, and the repo in a local run. `Evals:DataFolder` and `Agent:ReplayDirectory` say where the evals
+keep their runs and what a live run records: `/data` and `/data/recordings` in compose, on `src/site/data/framework/`,
+and in Azure, on the share's `framework/data`; a local run points both at the same folder on the PC.
+`Api:Sessions:Store` and `Api:Sessions:Url` keep Orbi's chats in MongoDB, in the same database as louis-agent.dev's,
+so a restart doesn't end one: compose's `sessions-mongo`, and in Azure the free cluster `louis-agent-chats` once the
+vault holds its address. A local run keeps them in memory. `FRAMEWORK_PORT` picks the review copy's port.
+`Now:GitHubToken` is optional: a read-only GitHub token the host sends only when it lists the commits for `/now`, from
+the store. Without it, `/now` reads GitHub as anyone does.
 
 ## Extending it
 

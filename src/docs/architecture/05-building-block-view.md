@@ -52,7 +52,7 @@ history per session. While it works it streams `session/update` notifications: `
 progress to completed or failed with a preview of its output.
 
 Files you attach in Rider arrive as `resource_link` blocks, and the server reads them into the prompt. Windows paths
-are mapped into the container with `ACP_MOUNT_MAPPINGS`. A file that's only open in the editor isn't sent. Embedded
+are mapped into the container with `Acp:MountMappings`. A file that's only open in the editor isn't sent. Embedded
 `resource` blocks are put inline too, and attachments are cut at the host's `Acp:Limits:AttachmentCharacters`, 100,000 characters by default. Each Rider chat starts its
 own container (`docker compose run --rm -T acp-server`).
 
@@ -67,7 +67,7 @@ of that profile from `AgentEngineFactory`, and keeps it for its whole life. No l
 that's unknown or not available here is a 400 that lists the valid ones. Sessions with the same list share one
 engine, and so one prefix the provider can cache. `GET /v1/toolsets` lists the names, descriptions and whether each
 is available (never the tool definitions), and `GET /v1/sessions/{id}` returns a session's toolsets. A session's
-`depth` runs from 0, the agent a person talks to, to `AGENT_MAX_DEPTH` (4 by default), and a lookup agent may not load
+`depth` runs from 0, the agent a person talks to, to `Limits:Delegation:MaxDepth` (4 by default), and a lookup agent may not load
 `agents`.
 
 *Decided in:* F5.
@@ -102,11 +102,11 @@ git. There are routes for the working tree (`/v1/git/status`, `/v1/git/diff`, `/
 kept and they run one at a time, in the order you clicked, and only the branch being worked on shows as busy
 ("Merging…", "Queued").
 
-Every `/v1` route needs `AGENT_API_KEY`, unless the code marks it open, as it does for the prices, the rates, the
+Every `/v1` route needs `Api:ApiKey`, unless the code marks it open, as it does for the prices, the rates, the
 feeds and a site's search of its places. A host may also open a few identities to the public within a daily cap
-(`OPEN_IDENTITIES`, `OPEN_SESSIONS_PER_DAY`), as louis-agent.dev opens its guide. The
+(`Api:Door:Identities`, `Api:Door:SessionsPerDay`), as louis-agent.dev opens its guide. The
 admin routes take the admin key, and `/health` and the app's own files stay public. Without a key the API refuses to
-start, unless `AGENT_AUTH=off` says you meant it. That's one pure rule in core, `Guardrails/Auth/HostAuth`, which the
+start, unless `Api:Auth` set to `off` says you meant it. That's one pure rule in core, `Guardrails/Auth/HostAuth`, which the
 MCP server shares.
 
 *Decided in:* FX18.
@@ -147,34 +147,35 @@ Dependencies point one way, down this picture; `ArchitectureTests` fails on one 
 
 ### The model's settings: `LlmOptions`
 
-`LlmOptions` (`Config/LlmOptions.cs`) says which model to talk to and how. `LLM_PROVIDER` is `anthropic`, `ollama` or
-`openai-compatible`. If you leave it unset it's worked out from the model's name: a `claude…` model is `anthropic`,
-any other model is `ollama`, and no model at all is `anthropic`. `LLM_MODEL` defaults to `claude-haiku-5-5`. Beside
-it sit `LLM_ENDPOINT`, `LLM_API_KEY` (which falls back to `ANTHROPIC_API_KEY`), and `ANTHROPIC_WORKSPACE_ID` for a key
+`LlmOptions` (`Config/LlmOptions.cs`) is one model profile: which model to talk to and how. A host's `Llm` section,
+`LlmSettings`, lists its profiles under `Llm:Profiles` and names the one it runs in `Llm:Profile`. A profile's
+`Provider` is `anthropic`, the default, `ollama` or `openai-compatible`, and its `Model` defaults to
+`claude-haiku-5-5`. Beside them sit its `Endpoint`, its `ApiKey`, a secret, and `WorkspaceId` for an Anthropic key
 that isn't scoped to a workspace.
 
-Some Ollama models can't take tools. Unless `LLM_SUPPORTS_TOOLS` says otherwise, models whose names start with
-`llama2`, `codellama`, `deepseek-r1`, `deepseek-coder` or `qwen2` run without them. `LLM_THINKING` is `off`, `low`,
+Some Ollama models can't take tools. Unless a profile's `SupportsTools` says otherwise, models whose names start with
+`llama2`, `codellama`, `deepseek-r1`, `deepseek-coder` or `qwen2` run without them. Its `Thinking` is `off`, `low`,
 `medium` or `high`, and defaults to `medium` for Anthropic and `off` for everything else.
 
 ### The agent's settings: `AgentOptions`
 
-`AgentOptions` (`Config/AgentOptions.cs`) holds the rest. `WORKSPACE_ROOT` is the folder the agent works in; without
-it, it's the repository root found from the working directory. `SKILLS_DIRECTORY` is where the agent writes its own
-skills and tools, and `LOG_DIRECTORY` is where logs go. The web search settings live here too: `WEB_SEARCH_PROVIDER`,
-`TAVILY_API_KEY`, `GOOGLE_SEARCH_API_KEY` and `GOOGLE_SEARCH_ENGINE_ID`. For asking other agents there's `AGENT_PEERS`
-(`name=url` pairs), `AGENT_PEER_KEYS` (each peer's own key, by the same names) and `AGENT_API_KEY`, which is sent to a
-peer that has no key of its own. `AGENT_MAX_DEPTH` says how deep a chain of asks may go.
+`AgentOptions` (`Config/AgentOptions.cs`), the `Agent` section, holds the rest. `WorkspaceRoot` is the folder the
+agent works in; without it, it's the repository root found from the working directory. `SkillsDirectory` is where the
+agent writes its own skills and tools, and `LogDirectory` is where logs go. The web search settings live here too:
+`WebSearchProvider`, `TavilyApiKey`, `GoogleSearchApiKey` and `GoogleSearchEngineId`. For asking other agents there's
+`AgentPeers` (each peer's address by its name), `PeerKeys` (each peer's own key, by the same names) and
+`DefaultPeerApiKey`, which is sent to a peer that has no key of its own. How deep a chain of asks may go is a limit,
+`Limits:Delegation:MaxDepth`.
 
-A pack's own settings are the pack's, not core's: the docs pack's `DOCS_ROOT` is read by the docs pack, and
-Rider's MCP settings (`RIDER_MCP_ENDPOINT`, `RIDER_MCP_AUTO_DISCOVER`, `RIDER_MCP_PROJECT_PATH`) by the ACP server.
+A pack's own settings are the pack's, not core's: the docs pack's `Packs:Docs:Root` is read by the docs pack, and
+Rider's MCP settings (`Acp:Rider:Endpoint`, `AutoDiscover`, `ProjectPath`) by the ACP server.
 
 *Decided in:* F5, CL57.
 
 ### Finding the model: `LlmClientFactory`
 
 `LlmClientFactory` (`Llm/LlmClientFactory.cs`) is the registry of the providers a program put together. It finds the
-`ILlmProvider` that `LLM_PROVIDER` names, wraps its client for prompt caching, and asks it for its usage mapper and
+`ILlmProvider` that a profile's `Provider` names, wraps its client for prompt caching, and asks it for its usage mapper and
 its cache markers. Each provider is a small library on core.
 
 `LouisAgent.Core.Anthropic` makes its client with `AnthropicClient.AsIChatClient(model, 16000)`. Models before
@@ -226,7 +227,7 @@ the system prompt, which the host can read and add to but never change. It hands
 calls and their results) and adds the finished turn to the conversation.
 `ProcessPromptAsync` does the same without streaming. `FunctionInvokingChatClient` runs the loop, up to 10 tool rounds
 per request, and gives the model the full error when a tool fails. A reply may be up to 16,000 tokens, and
-`LLM_THINKING` sets `ChatOptions.Reasoning`.
+A profile's `Thinking` sets `ChatOptions.Reasoning`.
 
 The engine gets its tools through `toolsets:`. Each tool object's public methods become tools, plus `GetToday` in
 every session. Those come from a session's toolsets in the catalogue (`AgentEngineFactory`), or from another program's
@@ -237,7 +238,7 @@ own tools, as the orchestrator's `ServiceTools` are. `selfExtension:` adds `UseS
 
 Every toolset is a `ToolsetDefinition`: a name, a one-line description, the settings it needs, its tool classes and
 their factory, and its guide. Core itself offers just two, in `ToolsetCatalog` (`Agent/Toolsets/`): `agents`, for
-asking another agent (it needs `AGENT_PEERS`), and `skills`, which the engine provides. Every other toolset (`files`,
+asking another agent (it needs `Agent:AgentPeers`), and `skills`, which the engine provides. Every other toolset (`files`,
 `git`, `dotnet`, the shells, `web` and the rest) comes with its pack.
 
 `AgentCatalog` (`Agent/Catalog/`) is built once, by the program that composes the host. It lists core's toolsets
@@ -259,7 +260,7 @@ CLI, the ACP server and the MCP server use every toolset the instance can load; 
 When the agent asks another agent with `AskAgent`, a sub-session runs on a peer as the address the parent named:
 an identity in its own voice, or one of its roles, with the toolsets its own file declares. There can be at most 3 in
 a turn, 5 minutes each, and the asked agent may ask the ones its own identity's `Calls` allow, down to
-`AGENT_MAX_DEPTH`; an agent already in the chain of asks is refused. An identity may fix the order of some of those asks with a sequence: asking its first address runs every step in order, in code, as one ask. Only the answer comes back, under a line that says who answered and which tools it called,
+`Limits:Delegation:MaxDepth`; an agent already in the chain of asks is refused. An identity may fix the order of some of those asks with a sequence: asking its first address runs every step in order, in code, as one ask. Only the answer comes back, under a line that says who answered and which tools it called,
 and its usage records carry the parent turn (`parent`). If the answer comes back empty, because the asked agent used
 up all its tool rounds, it's asked once more in the same session. A sub-session gets no routing: its toolsets come
 from its own file.
@@ -291,7 +292,7 @@ Core's own files are in `src/engine/LouisAgent.Core/`'s prompt folders: the prin
 toolsets' built-in skills in `skills/` (`agents`, `skills`, and `write-a-skill`, the standard a skill is written in,
 which `UseSkill` reads on demand). Each identity and pack brings its own, registered with `SkillFileSource.Use` at
 start-up. All of these are read only from their assemblies, so what the model reads is fixed by the build. Only what
-the agent makes lives on disk, in the skills folder: `SKILLS_DIRECTORY`, or else a `skills/` above the working
+the agent makes lives on disk, in the skills folder: `Agent:SkillsDirectory`, or else a `skills/` above the working
 directory, found by its README.
 
 A skill the agent makes is a folder in the Agent Skills shape: a `SKILL.md`, a JSON Schema of its parameters and one
@@ -308,7 +309,7 @@ every chat ([Add a skill](../guides/add-a-skill.md)).
 
 Every session also gets `GetToday` (`Agent/EngineTools/Clock`), because a model doesn't know what day it is. It gives
 the date, the time and the part of the day in the user's time zone when they shared it (`UserPlace`), or else the
-host's (`HOST_TIME_ZONE`), or else the machine's own. A sub-session gets the user's attachments by name
+host's (`Agent:HostTimeZone`), or else the machine's own. A sub-session gets the user's attachments by name
 (`SessionAttachments`) and their place (`UserPlace`), both set by the API for each turn. The files pack's
 `Documents/DocumentText` reads PDF, Word and spreadsheets for `ReadDocument`, `ReadTable` and `FetchUrl`, with
 PdfPig, DocumentFormat.OpenXml and ExcelDataReader.
@@ -337,16 +338,16 @@ call runs, which its own chat uses at once through `UseSkill`. It is every chat'
 The CLI, the ACP server and the API all start with `AgentHost.Build(catalog)`, using the catalogue their program
 handed them.
 
-It starts by loading `config/.env.secrets` and then `config/.env`, searching upward from the working directory, and a
-legacy `./.env`, then the LLM profile's `config/.env.{LLM_PROFILE}`. A variable that's already set in the process
-wins, and each file only fills in what the ones before it left unset.
+The settings are read before it starts: the program's builder reads its `appsettings.json`, its environment's file,
+the developer's user secrets in a local run, and the environment, a later one winning, and `AddLouisAgent` binds them
+once into `CoreSettings`, checked as the host starts ([Setup](../SETUP.md)).
 
-With the settings read, it binds `LlmOptions` and `AgentOptions` and sets up logging
-(`AgentLogging.Configure(LOG_DIRECTORY)`). It registers the identities' and packs' prompts with `SkillFileSource.Use`,
-and checks that every name in `ROLES_ENABLED`, and the default mode, can be found. That way a missing identity stops
+So it sets up logging with finished values (`AgentLogging.Configure(Agent:LogDirectory)`). It registers the
+identities' and packs' prompts with `SkillFileSource.Use`, and checks that every name in `Agent:RolesEnabled`, and
+the default mode, can be found. That way a missing identity stops
 the host here, not at its first chat.
 
-Then it creates the `IChatClient`, the usage ledger and an `AgentEngineFactory`, with `LLM_THINKING` and the display
+Then it creates the `IChatClient`, the usage ledger and an `AgentEngineFactory`, with the profile's `Thinking` and the display
 currency. The host's own engine has every toolset this instance can load, the `skills` toolset's tools among them. Last, it starts whatever tool discovery the program handed it, which under the ACP server is Rider's.
 
 `AgentHost.BuildToolHost()`, for the MCP server, does the same without a model, because the client brings its own.

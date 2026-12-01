@@ -45,10 +45,10 @@ page reads, what we are building, with one line, `SiteNow(...)`, from
 [LouisAgent.SiteNow](LouisAgent.SiteNow.md), which part 10 tells. Nothing else: no accounts, no eval
 studio, and no coding agent with a shell. `SiteAgentsTests` holds both sides of that.
 
-The key check has an open door. `OPEN_IDENTITIES` names the guide and the three businesses, so a visitor talks to any
-of them without a key. The door counts sessions per address per day across all four: 50 on a PC and 20 in Azure
-(`OPEN_SESSIONS_PER_DAY`). The guide asks a business on the same container, through `AGENT_PEERS`, which names the
-host itself.
+The key check has an open door. `Api:Door:Identities` names the guide and the three businesses, so a visitor talks to
+any of them without a key. The door counts sessions per address per day across all four: 50 on a PC and 20 in Azure
+(`Api:Door:SessionsPerDay`). The guide asks a business on the same container, through `Agent:AgentPeers`, which names
+the host itself.
 
 Two old addresses are sent on, for good, before any other route: `/doctors-practice-demo` goes to the guesthouse's
 demo, and `/pricing` to the contact page. A section or a page after the old address comes along, and so does the
@@ -76,7 +76,7 @@ The site's admin is the framework's, named in `LouisAgentDevAreas`, with the sit
 `/admin/overview` shows the guide's talks today and this month, and their cost in rand. It shows the leads, which are
 the guide's `SendLead` calls. It shows the parts of the site and the demo businesses the talks were on. And it shows
 the latest talks, each marked as yours when your browser held the admin key, or as a visitor's. It reads all of that
-from the turn log and the ledger in the log folder. It sits behind `ADMIN_API_KEY`, or `AGENT_API_KEY` when that's
+from the turn log and the ledger in the log folder. It sits behind `Api:Admin:Key`, or `Api:ApiKey` when that's
 not set, and nothing public links there (`SiteAdminTests`).
 
 The site adds one area of its own to the admin, where Louis edits his CV (part 20).
@@ -573,22 +573,24 @@ The place to look a file up. The site is `src/site/LouisAgent.Site/`, and its ho
 
 ## Configuration
 
-The host reads the API's settings ([Setup](../SETUP.md)) from the site's `config/` folder: `AGENT_API_KEY`, and
-`ANTHROPIC_API_KEY` so the guide can answer, from `.env.secrets`, and anything optional from `.env`. In the compose
-file the model comes from `.env.anthropic`. These are the site's own:
+The host reads the API's settings ([Setup](../SETUP.md)) from its `appsettings.json`, every setting at its default,
+then its environment's file: `appsettings.Development.json` for a local run, `appsettings.Docker.json` in the compose
+file and `appsettings.Production.json` in Azure. Its secrets, `Api:ApiKey` and `Llm:Profiles:anthropic:ApiKey` so the
+guide can answer, come from its user-secrets store `louis-agent-site`: read directly in a local run, written into
+`config/secrets.site.env` for compose by `docker/settings.ps1`, and in Azure from the vault. These are the site's own:
 
 | Setting | What it does |
 |---|---|
-| `OPEN_IDENTITIES` | Who answers a visitor with no key: the guide and the three businesses |
-| `OPEN_SESSIONS_PER_DAY` | How many sessions one address opens a day across them: 50 in the compose file and the run profile, 20 in Azure |
-| `AGENT_PEERS` | Where the guide asks a business: the host itself, `self=` its own address |
+| `Api:Door:Identities` | Who answers a visitor with no key: the guide and the three businesses |
+| `Api:Door:SessionsPerDay` | How many sessions one address opens a day across them: 50 on the PC, in a local run and compose, 20 in Azure |
+| `Agent:AgentPeers:self` | Where the guide asks a business: the host itself, its own address |
 | `Site:DataFolder` | Where the saved CV is kept |
 | `Evals:DataFolder` | Where the evals' runs are kept, under `evals/runs`; the same folder on this host |
-| `SESSION_STORE`, `SESSION_STORE_URL` | Where the chats are kept: `mongo` on the compose's `sessions-mongo` in the compose file, memory in the run profile |
-| `LEADS_TO`, `LEADS_FROM` | Where the guide's lead mail goes and who it's from; with `RESEND_API_KEY` it's sent, without it the lead goes to the log |
-| `HOST_TIME_ZONE`, `HOST_CULTURE` | Africa/Johannesburg and en-ZA in the compose file, so costs show in rand |
-| `DOCS_ROOT` | Where the docs the guide reads are: the repo in the run profile, `/app/docs` in the image |
-| `SITE_PORT` | The review copy's port, 5080 by default |
+| `Api:Sessions:Store`, `Api:Sessions:Url` | Where the chats are kept: `mongo` on compose's `sessions-mongo`, the cluster in Azure once the vault holds its address, memory in a local run |
+| `Packs:Leads:To`, `Packs:Leads:From` | Where the guide's lead mail goes and who it's from; with `Packs:Leads:ApiKey` it's sent, without it the lead goes to the log |
+| `Agent:HostTimeZone`, `Agent:HostCulture` | Africa/Johannesburg and en-ZA in compose and Azure, so costs show in rand |
+| `Packs:Docs:Root` | Where the docs the guide reads are: the repo in a local run, `/app/docs`, the image's copy, in compose and Azure |
+| `SITE_PORT` | The review copy's port, 5080 by default, a value compose fills in |
 | `Now:GitHubToken` | Optional, a secret: a read-only GitHub token the host sends only when it lists the commits for `/now`; without it, GitHub is read as anyone reads it |
 
 ## Extending it

@@ -1,5 +1,5 @@
-// Prices for the usage ledger's costs (F2), per million tokens. Tracked: prices aren't secret, and every clone and
-// container prices the same way. PRICES_FILE can point to another table.
+// Prices for the usage ledger's costs, per million tokens. Tracked: prices aren't secret, and every clone and
+// container prices the same way. A host reads the table Agent:PricesFile names.
 //
 // Copied from https://platform.claude.com/docs/en/about-claude/pricing on the as_of date. When prices change, update
 // them and as_of: records keep the cost and the as_of they were written with, so history isn't rewritten.

@@ -1,183 +1,178 @@
 # Configuration: how a host reads its settings
 
-> **Reference.** How the framework finds and loads settings, and every setting its code reads. **Elsewhere:** a demo's own
-> files, commands and settings in [Puls's Setup](https://github.com/bosbevk/louis-agent/blob/puls-moved-out/demos/puls/docs/SETUP.md) and
-> [the coding agent's Setup](../../demos/louis-agent/docs/SETUP.md); choosing a model in [Models](MODELS.md).
+> **Reference.** Where a host's settings come from, and every setting the framework's code reads. **Elsewhere:** a
+> demo's own programs and commands in [the coding agent's Setup](../../demos/louis-agent/docs/SETUP.md); choosing a
+> model in [Models](MODELS.md).
 
-The framework assumes nothing about your folders. Whoever runs a host keeps a `config/` folder of their own, and on this page
-`config/` means that folder. Your settings and secrets in it are git-ignored; the `.example` files are the tracked templates.
+Every program that runs a host has an `appsettings.json` beside it, and that file is the list of what can be set. It
+names every setting the program's composition reads, each at its default, the secrets too with their values left
+empty, so you can open one file and see everything there is. Nothing else decides a setting's name: the other places
+below only change a value.
 
-## How settings are loaded
+## Where a setting comes from
 
-**Each project has its own `config/`**, and the paths below are inside it. `CONFIG_DIRECTORY` tells a host which one; every launch profile and compose service sets it. It comes from the
-process, never a file, since it says which files to read.
+.NET reads a host's configuration from five places, and a later one wins over an earlier one for the same key. So
+the order is the order of precedence, lowest first:
 
-**Outside Docker** (CLI, `dotnet run`): `AgentHost.LoadEnvironment()` uses `CONFIG_DIRECTORY`, or else searches upward
-from the working directory for a `config/` folder, and loads, in order, `config/.env.secrets`, `config/.env`, a legacy `./.env` if present, then the LLM
-profile `config/.env.{LLM_PROFILE}`. A variable that is already set is never overwritten, so the precedence is:
+1. **`appsettings.json`**, beside the program, every setting at its default. It is in git and holds no secret.
+2. **`appsettings.{Environment}.json`**, beside it, only what that environment changes. A local run is `Development`,
+   which its launch profile sets, a container on your PC is `Docker`, which compose sets, and Azure runs
+   `Production`, the default when nothing names one. These are in git too and hold no secret.
+3. **Your user secrets**, read only in `Development`. They live in your user profile, outside the repository, in a
+   store the program's project names with `<UserSecretsId>`.
+4. **The environment**: a shell's variables, compose's lines, Azure's env. A key's colons become double underscores
+   there, so `Llm:Profile` is `Llm__Profile`.
+5. **The command line**, for a host that passes it on.
 
-1. Variables already in the process environment (shell, CI) — highest, so `LLM_PROFILE=ollama dotnet run …` switches
-   one run
-2. `config/.env.secrets`
-3. `config/.env`
-4. `./.env` (legacy)
-5. `config/.env.{LLM_PROFILE}` — lowest, so a `LLM_*` line in `config/.env` pins that setting
+A setting is read once, as the host starts, into the options class of its section, and checked there. A value that
+can't be right, a word a choice doesn't know, a number out of its range, an address that isn't one, stops the host
+with one line that names the key. A blank value is none, as if the key weren't there, so the empty secrets in
+`appsettings.json` change nothing until you give them a value.
 
-**In Docker** compose reads `config/.env.${LLM_PROFILE}`, `config/.env` and `config/.env.secrets` as `env_file`s, in that
-order (a later file overrides the same key in an earlier one), and the service's own `environment:` entries win over all
-of them. `LLM_PROFILE` comes from the `--env-file`, or from the shell for one command. Always pass the env file so compose can
-fill in paths such as `REPOSITORIES_PATH`:
+A local run is started from its program's folder, as Rider does, so the relative paths in its development file,
+`../../logs` and the like, are from there. A console program started from anywhere else finds no `appsettings.json`
+and stops at once, saying so.
 
-A demo's Setup has its own command.
+## Secrets
 
-`.env.example`, `.env.secrets.example` and `.env.local` are never loaded.
+A secret is never in a file of the repository. On your machine it is in a user-secrets store: the coding programs,
+the orchestrator and the usage probe share `louis-agent`, each of the two sites keeps its own, `louis-agent-site` and
+`louis-agent-framework`, and the starter keeps `louis-agent-starter`, so a site copied from it reads none of the
+others' keys.
 
-**Debugging in Rider or with `dotnet run`:** every host has a `Properties/launchSettings.json` (Rider lists each
-profile as a run configuration) that sets what compose sets for its container, as paths relative to the project folder
-(`../../../demos/{demo}/logs`), which is the working directory in Rider and under `dotnet run` alike: `CONFIG_DIRECTORY`,
-`WORKSPACE_ROOT`, `SKILLS_DIRECTORY`, `LOG_DIRECTORY`, `PRICES_FILE`, `RATES_FILE`. The ports sit beside the containers',
-so both can run at once. Secrets still come from `config/.env.secrets`.
+```bash
+dotnet user-secrets set "Llm:Profiles:anthropic:ApiKey" "your key" --id louis-agent
+dotnet user-secrets list --id louis-agent
+```
 
-## Settings
+A container can't see your user profile, so each stack has a `docker/settings.ps1` that writes the secrets its compose
+file reads, `config/secrets.env` and the like, from the store: git ignores those files, and the script never prints a
+value. Run it again after any change to the store. Azure reads the sites' secrets from the vault `puls-keys` through
+each app's yaml, each env line named for the setting it gives (`Llm__Profiles__anthropic__ApiKey`); `deploy.ps1 secrets`
+fills the vault from each site's store ([Deploy the sites](guides/deploy-the-sites.md)).
 
-### `config/.env` (non-secret)
+## Every setting
 
-| Setting | Meaning |
-|---|---|
-| `LLM_PROFILE` | Which LLM profile to load: `anthropic` (`config/.env.anthropic`) or `ollama` (`config/.env.ollama`) |
-| `LLM_PROVIDER`, `LLM_MODEL`, `LLM_ENDPOINT` | Model and where it runs; normally set by the profile, and a line here overrides it ([MODELS.md](MODELS.md)) |
-| `LLM_THINKING` | Visible reasoning: `off` / `low` / `medium` / `high` (default `medium` for Anthropic, `off` otherwise) |
-| `LLM_CACHE`, `LLM_CACHE_TTL` | Prompt caching on Anthropic: `on` (default) / `off`, and the cached prefix's lifetime, `5m` (default) or `1h`, chosen with `usage-probe -- --cache-gaps` ([MODELS.md](MODELS.md)) |
-| `TOOL_SEARCH` | Whether a chat keeps most of its tools out of the model's sight until it searches for them, on a provider that can (Anthropic): `auto` (default, on past ten tools that could wait), `on` or `off`. Each toolset's skill names the tools it keeps loaded |
-| `LLM_MAX_RETRIES` | How many more times a model that was busy before it said anything is asked again: the SDK does it before a stream, the engine inside one, and never after words have gone out or at an account limit. A count, `2` by default; `0` asks once |
-| `LLM_SUPPORTS_TOOLS` | Force tool calling on or off (normally inferred from the model) |
-| `AGENT_PEERS` | Other louis-agent APIs this one may ask agents on (`AskAgent`, the `agents` toolset; the addresses an identity may ask are in its code, `Calls`): `name=url` pairs, comma separated. Empty by default for the code-review api; Puls's compose sets it to itself (`puls=http://puls:8080`): one container, its subagents on the same instance (CL19). With more than one, this instance is `self`, and an address names another server before a colon (`partner:shop`, F127.3.2). A peer is called with its own key from `AGENT_PEER_KEYS`, else this deployment's `AGENT_API_KEY` |
-| `AGENT_PEER_KEYS` | A secret, in `.env.secrets`: each other server's own key, `name=key` pairs by commas, the names those of `AGENT_PEERS` (F127.3.2). A server with none is sent `AGENT_API_KEY` |
-| `AGENT_MAX_DEPTH` | The deepest an agent may be asked (F127.5), 0 being the agent a person talks to. Any agent but a lookup agent may ask the ones its identity's `Calls` allow, never one already in its chain of asks. Default `4` |
-| `ROLES_ENABLED` | The roles this instance may use (F29), comma separated, a subagent by its address (`louis-agent/voice,triage/voice,triage.sorter,triage.investigator,triage.reviewer`); another name is refused as an unknown one, and `GET /v1/roles` lists only these. Empty: every built-in one (the prompt folders of core and of each identity and pack). `PERSONALITIES_ENABLED`, its name before CL14, is read when it's unset, with a warning. Puls's compose sets it, so only a role that has passed its check is reachable |
-| `LOOKUP_LLMS` | The model a lookup agent runs on (F30): `role=profile` entries, each role its address, comma separated, `*` for every one not named, `instance` for this instance's own model, `>` for a cascade cheapest first (`*=ollama-puls>instance`). Every profile must be in `LLM_SESSION_PROFILES` (`instance` needs none), else start-up stops; unset: no `minions` toolset. Puls's compose leaves it unset, since the cook uses no minion ([ADR 0081](https://github.com/bosbevk/louis-agent/blob/puls-moved-out/demos/puls/docs/adr/0081-the-cook-searches-for-itself.md)); a minion always runs a local model |
-| `RECIPES_MONGO_URL` | The MongoDB the recipe library keeps each new read in, for good (ADR 0082); a secret. Unset: nothing is kept and no feed is published |
-| `RECIPES_MONGO_DATABASE` | The database on that server. Default `recipe_library` |
-| `RECIPE_LIBRARY_URL` | The API whose open feed the cook reads the library from, this instance's own in Puls's compose. Unset: the cook reads no library |
-| `LLM_SESSION_PROFILES` | The LLM profiles a session may name besides the instance's own model (F30), comma separated (`ollama-puls`); each is read from `config/.env.{name}` (in a container, the mounted workspace's `config/`), and only its API key settings come from the environment. A session that names another is refused; a listed profile without its file stops start-up. Empty: every session runs on the instance's model |
-| `SUB_SESSION_PROMPT_BUDGET` | The most tokens a sub-session's prompt should reach (FX14): when the next request is expected to pass it, the subagent answers from what it has instead of calling more tools. Default `80000`, under Claude Haiku 5.5's long-prompt price step at 100k; `0` turns it off |
-| `ACP_MOUNT_MAPPINGS` | `HOST_PATH=/container/path` pairs, so Rider's Windows paths (attachments, open file) resolve in the container |
-| `RIDER_MCP_ENDPOINT`, `RIDER_MCP_AUTO_DISCOVER` | Rider MCP discovery, read by the ACP server (CL57; it only logs Rider's tools for now) |
-| `MCP_TRANSPORT`, `MCP_PORT` | Docker's: the MCP server's transport, `stdio` (default) or `http`, which the compose file passes on as `Mcp__Transport`; and its host port in HTTP mode (default `5090`, bound to `127.0.0.1`) |
-| `AGENT_AUTH` | `required` (default) or `off` (FX18): whether the API, and the MCP server over HTTP, may start without a key. `off` is for a development machine whose ports stay on `127.0.0.1`; a key that is set is checked either way. Never set in a compose file |
-| `WEB_SEARCH_PROVIDER` | `tavily`, `google`, `searxng` or `duckduckgo` (default: Tavily when `TAVILY_API_KEY` is set, else Google when its key and engine id are, else SearXNG when `SEARXNG_URL` is, else DuckDuckGo). SearXNG is for development and benchmarks only (ADR 0023) |
-| `PAGE_RENDERER` | `chrome` or `tavily`, for `ReadRenderedPage` (default: Chrome when `BROWSER_URL` is set, else Tavily when its key is) |
-| `BROWSER_URL` | The headless Chrome we run (F32): `http://puls-browser:9222` in the Puls stack (set there); from the host, for its live tests, `http://127.0.0.1:9222` |
-| `BROWSER_USER_AGENT` | What that browser tells every site it reads for a user (FX21): who reads and why, with a public page to learn more, such as `YourAgent/1.0 (+https://example.com/about-the-agent; reads a page on a user's behalf)`. Unset, Chrome's own. Never a person's name or place |
-| `USAGE_LEDGER` | `on` (default) records every model request's tokens and cost to `{LOG_DIRECTORY}/usage-YYYY-MM.jsonl`; `off` disables it, and with it every usage line (CLI, web app, Rider, the API's `usage` fields, the comms log's costs): `/usage` then says usage isn't tracked. No `LOG_DIRECTORY` has the same effect |
-| `PRICES_FILE` | The price table for those costs (default `config/prices.json`, found like `config/.env`; compose sets it for the containers). Without one, costs are recorded as unknown (`null`); a malformed one stops the host |
-| `HOST_CULTURE` | The PC's Windows culture (e.g. `en-ZA`): costs are shown in its region's currency (ZAR, `R0.11`). Containers can't see the PC's region, so write it once with `dotnet run --project src/tools/LouisAgent.UsageProbe -- --host-culture`. Outside a container, the process's own culture is used when it's unset |
-| `DISPLAY_CURRENCY` | Show costs in this currency instead (an ISO code, e.g. `EUR`); the web app can also pick one per browser |
-| `RATES_URL` | Where exchange rates come from (default `https://api.frankfurter.dev/v1/latest?base=USD`, the ECB's reference rates); `off` uses `RATES_FILE` only. If it can't be reached, or answers with rates from another currency, the file is used. The demo's orchestrator reads demo-api's `GET /v1/rates` |
-| `RATES_FORMAT` | The format of `RATES_URL`'s reply, turned into ours by its mapper: `frankfurter` (default) or `rates-json` (another louis-agent's `GET /v1/rates`) |
-| `RATES_FILE` | The fallback rates (default `config/rates.json`; compose sets it). Costs are only converted for display: the ledger always keeps what was charged |
-| `PRICES_URL` | Fetch the price table over HTTP instead, e.g. LouisAgent.Api's public `GET /v1/prices` (the demo's orchestrator uses `http://demo-api:8080/v1/prices`). If it can't be reached at start-up, the host warns and uses the file above |
-| `USAGE_IN_CHAT` | `true` adds each turn's usage line to the chat in Rider (ACP), after the answer; off by default. The CLI and web app always show it beside the answer |
-| `STREAM_PACE` | `on` paces a turn's text on its way out of the engine: a steady pace, in whole words, instead of the model's bursts, for every reader of that host (the API, Rider, the CLI); off by default. The model call, the tool loop, the usage records and the history run as fast as without it. With it on, the API answers each turn with `Stream-Paced: on`, and the framework's web leaves its own pacer off for that turn, so the words are paced once. louis-agent.dev has it on, on the PC and in Azure |
-| `LOG_DIRECTORY` | Run logs and the usage ledger. Compose sets it for the containers (`logs/` on the host); for `dotnet run`, set it (for example `LOG_DIRECTORY=logs`) or the ledger is off, with a warning |
-| `LOG_CONTENT` | What a log line shows of the values it was given: `hashed` (the default: a keyed hash and the length, so a log shows what ran and how it ended, never what it was given) or `full` (the values; only on your own machine, never on a hosted instance). An unknown value stops the host ([Debug and logs](guides/debug-and-logs.md)) |
-| `OTEL_EXPORTER_OTLP_ENDPOINT` | The standard OpenTelemetry setting: when set, the logs and traces also go to that collector (`http://localhost:4317` for the dashboard); the rest of `OTEL_*` is read as the standard says ([Debug and logs](guides/debug-and-logs.md#traces-and-the-dashboard)) |
-| `HOST_TIME_ZONE` | The time zone `GetToday` and the API's place line use when the user shared none, an IANA name (`Africa/Johannesburg`); one the machine doesn't know stops the host. Unset: the machine's own |
-| `WEB_REPLAY` | The default web of a session that sends `replay`, an eval's session: `off` (unset), `record` (save every page the browser reads) or `replay` (answer only from a recording, never opening the network). A live chat is never recorded or replayed |
-| `REPLAY_DIRECTORY` | Where those saved pages live: on the machine that made them, never committed. Unset keeps no recordings, and `record` or `replay` is refused |
+The settings are in sections, one options class each. The sections a program reads depend on what its composition
+adds: an API program reads `Api`, the MCP server `Mcp`, a pack its own section under `Packs`. Its `appsettings.json`
+shows exactly which.
 
-Set by compose for the containers, so normally not in `.env`: `WORKSPACE_ROOT`, `SKILLS_DIRECTORY`, `LOG_DIRECTORY`.
-
-**The script tools' interpreters**, only needed when they can't be found (mostly `dotnet run` on Windows); read from the
-environment by the tools themselves:
+### `Agent`: the engine's own
 
 | Setting | Meaning |
 |---|---|
-| `BASH_PATH` (or `SKILL_SHELL`) | The bash for `BashRun` and bash skills. Default: `/bin/bash`, or Git Bash on Windows (Program Files, or next to `git.exe` on `PATH`); WSL's bash is never used |
-| `POWERSHELL_PATH` | The PowerShell for `PowerShellRun`. Default: `pwsh`, then `powershell.exe` on Windows |
-| `PYTHON_PATH` | The Python for `PythonRun`. Default: `py -3`, `python` or `python3` on Windows; `python3` or `python` elsewhere |
-| `PYTHON_VENV` | Where `PythonRun` keeps the virtual environment for packages it installs. Default: a per-user folder (`%LOCALAPPDATA%/louis-agent/python-venv`, `~/.local/share/louis-agent/python-venv` on Linux) |
-| `AGENT_WORKING_DIRECTORY` | The working directory for bash, PowerShell and Python scripts. Default: the workspace root |
+| `WorkspaceRoot` | The folder the file tools work in. None given, the repository's root, else the folder the host starts in |
+| `SkillsDirectory` | The skills folder the agent reads and writes. None, the working folder, then `/app` |
+| `LogDirectory` | Run logs and the usage ledger, `usage-YYYY-MM.jsonl`. None, no run file and no ledger, with a warning |
+| `LogContent` | What a log line shows of the values it was given: `hashed` (the default, a keyed hash and the length, so a log shows what ran and how it ended, never what it was given) or `full` (the values, only on your own machine) ([Debug and logs](guides/debug-and-logs.md)) |
+| `UsageLedger` | `true` (the default) records every model request's tokens and cost; `false` turns it off, and with it every usage line |
+| `UsageInChat` | `true` adds each turn's usage line to the chat in Rider, after the answer. The CLI and the web always show it |
+| `StreamPace` | `true` paces a turn's text on its way out of the engine, in whole words at a steady pace, for every reader of that host; the API then answers `Stream-Paced: on`, and the framework's web leaves its own pacer off, so the words are paced once |
+| `PricesFile`, `PricesUrl` | The price table: from the address when it answers within the host's wait (an API's `GET /v1/prices`), else from the file. Neither, and costs are recorded as unknown (`null`), with a warning; a table that isn't one stops the host |
+| `RatesUrl`, `RatesFormat`, `RatesFile` | Exchange rates for showing costs in another currency: from the address (Frankfurter's, the ECB's daily rates, by default; an empty value turns it off), read by its format's mapper, `frankfurter` or `rates-json` (another louis-agent's `GET /v1/rates`), else from the file. The ledger always keeps what was charged |
+| `HostCulture`, `DisplayCurrency` | The culture whose region's currency costs are shown in (`en-ZA` shows rand), or a currency named outright (`EUR`), which wins. A container can't see your PC's region, so a program's files name it; `usage-probe -- --host-culture` says the line to add |
+| `HostTimeZone` | The time zone `GetToday` and the API's place line use when the user shared none, an IANA name (`Africa/Johannesburg`); one the machine doesn't know stops the host. None, the machine's own |
+| `WebSearchProvider` | `tavily`, `google`, `searxng` or `duckduckgo` (`ddg` too). None picks Tavily when its key is set, else Google when its key and engine are, else SearXNG when its address is, else DuckDuckGo. SearXNG is for development and benchmarks only |
+| `TavilyApiKey`, `GoogleSearchApiKey`, `GoogleSearchEngineId` | The search engines' keys, secrets. Tavily also reads a rendered page when it is the renderer |
+| `SearxngUrl` | The SearXNG we run ourselves |
+| `PageRenderer`, `BrowserUrl` | `chrome` or `tavily` for `ReadRenderedPage`. None picks Chrome when the headless Chrome's DevTools address is set, else Tavily |
+| `BrowserUserAgent` | What that browser tells every site it reads: who reads and why, with a public page to learn more. None, Chrome's own. Never a person's name or place |
+| `WebReplay`, `ReplayDirectory` | The default web of a session that sends `replay`, an eval's: `off` (the default), `record` or `replay`; and where the saved pages live, on the machine that made them. No folder keeps no recordings, and a recording or a replay is refused. A live chat is never recorded |
+| `ToolSearch` | Whether a chat keeps most of its tools out of the model's sight until it searches for them, on a provider that can (Anthropic): `auto` (the default, on past ten tools that could wait), `on` or `off` |
+| `AgentPeers` | Other louis-agent APIs this one may ask agents on, by name: `"Agent": { "AgentPeers": { "self": "http://localhost:8080" } }`. With more than one, this instance is `self`, and an address names another server before a colon (`partner:shop`). The agents an identity may ask are in its code |
+| `PeerKeys`, `DefaultPeerApiKey` | Secrets: each peer's own key by its name, and the key sent to a peer with none of its own. Neither guards this host |
+| `RolesEnabled` | The roles this instance may use, each a subagent's address (`louis-agent/voice`, `triage.sorter`); another is refused as unknown, and `GET /v1/roles` lists only these. Empty, every built-in one |
+| `LookupLlms` | The model a lookup agent runs on, by its address: a profile, `instance` for the host's own, or a cascade cheapest first, as a list. `*` names every one not named. Every profile must be listed under `Llm:Profiles`, else start-up stops; none, no `minions` toolset |
+| `Scripts:PythonPath`, `Scripts:PythonVenv`, `Scripts:PowerShellPath`, `Scripts:BashPath` | The interpreters every script runs with, a skill's or a shell tool's, so both run the same Python and install into the same virtual environment. Each is found on the machine when none is given; WSL's bash is never used |
 
-**The packs' own settings**; each pack's doc has the detail:
+### `Llm`: the models
 
 | Setting | Meaning |
 |---|---|
-| `Packs:Triage:Runs`, `:People`, `:Departments` | The triage pack: the folder a run's steps are written under, the folder a case raised to a person is written in, and the departments file. Without all three the `triage` toolset is off ([its doc](../../packs/docs/projects/LouisAgent.Packs.Triage.md#the-settings)) |
-| `Packs:Leads:To`, `:From`, `:ApiKey` | The leads pack: where a visitor's lead is mailed (unset, the `leads` toolset is off) and the verified sender (default `guide@louis-agent.dev`). `RESEND_API_KEY`, a secret, sends the mail; without it the lead goes to the log ([its doc](../../packs/docs/projects/LouisAgent.Packs.Leads.md#settings)) |
-| `Packs:Docs:Root` | The docs pack: the folder the docs are under, which its tools never leave. Unset, the `docs` toolset is off; the images set it to the copy they carry ([its doc](../../packs/docs/projects/LouisAgent.Packs.Docs.md#the-setting)) |
+| `Profile` | The profile this host runs, one of those listed below |
+| `Profiles:{name}:Provider`, `:Model`, `:Endpoint` | A model and where it runs: `anthropic`, `ollama` or `openai-compatible` ([Models](MODELS.md)). Every profile listed is loaded at start, and a session may name any of them |
+| `Profiles:{name}:ApiKey`, `:WorkspaceId` | Its key, a secret, and Anthropic's workspace, only if the key isn't scoped to one |
+| `Profiles:{name}:Thinking` | Visible reasoning: `off`, `low`, `medium` or `high` (`medium` for Anthropic, `off` otherwise, by default) |
+| `Profiles:{name}:Cache`, `:CacheTtl` | Prompt caching on Anthropic, on by default, and the cached prefix's lifetime, `5m` or `1h`, chosen with `usage-probe -- --cache-gaps` |
+| `Profiles:{name}:SupportsTools` | Forces tool calling on or off; none, it is inferred from the model |
+| `Profiles:{name}:MaxRetries`, `:Timeout` | How many more times a model that was busy before it said anything is asked again (2), and how long one request may take (10 minutes, for a slow local model) |
 
-**A demo's own settings** are in that demo's Setup: Puls's `IDENTITIES` and `PACKS` in
-[Puls's Setup](https://github.com/bosbevk/louis-agent/blob/puls-moved-out/demos/puls/docs/SETUP.md#pulss-own-settings); the orchestrator's `ORCHESTRATOR_*`,
-`LOUIS_AGENT_URL` and `LOUIS_AGENT_API_KEY` in
-[the coding agent's Setup](../../demos/louis-agent/docs/SETUP.md#the-coding-agents-own-settings).
+### `Limits`: what one turn, one ask and one read may take
 
-**One tool's setting:** `CHROME_PATH` names the browser the film export drives (`src/tools/LouisAgent.FilmExport`);
-without it, a Chrome for Testing is downloaded once.
+`Limits:Turns`, `Limits:Delegation`, `Limits:Host` and `Limits:Web` hold every limit the engine keeps: a turn's tool
+rounds and output tokens, how deep an ask may go and how long a lookup agent may take, a skill script's and a fetch's
+waits, a page's size. Each is at its default in `appsettings.json`, with the range it must fall in; a value outside it
+stops the host, naming its key. Where a tool's description tells the model a limit, it says the host's own number.
 
-### `config/.env.secrets`
+### `Api`: the HTTP API
 
 | Setting | Meaning |
 |---|---|
-| `ANTHROPIC_API_KEY` | Claude API key (required for the default provider) |
-| `ANTHROPIC_WORKSPACE_ID` | Only if the key isn't scoped to a workspace |
-| `AGENT_API_KEY` | The HTTP API's key, required (FX18): every call but `/health`, `/v1/prices`, `/v1/rates`, `/v1/rates/display`, `/v1/limits` and the feeds sends it as `x-api-key` or `Authorization: Bearer`. Without it the API refuses to start, unless `AGENT_AUTH=off` |
-| `MCP_API_KEY` | Key for the MCP server in HTTP mode, same header rules; falls back to `AGENT_API_KEY`. With neither set, HTTP mode refuses to start, unless `AGENT_AUTH=off` |
-| `GIT_AUTHOR_NAME`, `GIT_AUTHOR_EMAIL`, `GIT_COMMITTER_NAME`, `GIT_COMMITTER_EMAIL` | Identity for commits made from the web app's Changes view |
-| `ADMIN_API_KEY` | The admin portal's key (`/v1/admin`, Puls's *Admin* menu); falls back to `AGENT_API_KEY`; with neither the portal is closed |
-| `OPEN_IDENTITIES` | The guide's door (F109.3, ADR 0099; a list since F127.2): the identities, by commas, a visitor may open a session as with no key and no sign-in, with that identity's own toolsets only, under one daily cap across them all; unset, the door is shut |
-| `SITE_ADDRESS` | A site's one address, a whole https address such as `https://louis-agent.dev` (ADR 0128): every page's canonical link is on it, and a page asked for on another host, such as www, answers a 301 there; unset, a page answers on whatever address it was asked at |
-| `OPEN_SESSIONS_PER_DAY` | How many such sessions one address may open a day; 0 or unset shuts the door; past it the API answers 429 |
-| `VISITOR_SALT` | A secret key, kept with the other secrets: with it, a visitor's requests carry a `visitor` tag on the ledger, an HMAC-SHA256 of their address and the UTC day, never the address, so one visitor's day can be added up; unset or blank, no visitor is tagged |
-| `SESSION_STORE` | Where the API keeps its chats (F43.1): `memory`, the default, where a restart ends every chat, or `mongo`, where a chat is read back on its next message after a restart; anything else stops the API as it starts |
-| `SESSION_STORE_URL` | The MongoDB `mongo` keeps the chats in, such as `mongodb://localhost:27017/louis_agent`; the database is the one the address names, else `louis_agent`; `mongo` without it stops the API as it starts |
-| `SESSION_RETENTION` | How long a chat is kept after its last message, as .NET writes a duration (`30.00:00:00` is 30 days, the default); MongoDB deletes the chat and its turns once it has been idle that long |
-| `TAVILY_API_KEY` | Tavily web search (1,000 free credits a month; the default once set, and the sold endpoint's search) and, with `PAGE_RENDERER=tavily` or no `BROWSER_URL`, `ReadRenderedPage` through Tavily Extract (two credits per five pages) |
-| `GOOGLE_SEARCH_API_KEY`, `GOOGLE_SEARCH_ENGINE_ID` | Google web search (discontinued by Google on 2027-01-01; otherwise DuckDuckGo) |
-| `RIDER_MCP_PROJECT_PATH` | Host path of the project, sent to Rider's MCP server |
-| `Now:GitHubToken` (`Now__GitHubToken` in an env file) | Optional, read by the framework's sites' hosts through `LouisAgent.SiteNow` for `/now`: a read-only GitHub token sent only on the calls that list the repository's commits, so they count against the token's own limit rather than the 60 calls an hour GitHub allows an address without one; the raw files never carry it; unset or blank, GitHub is read as anyone reads it ([its doc](projects/LouisAgent.SiteNow.md#configuration)) |
+| `ApiKey`, `Auth` | The API's key, a secret: every call but the open ones sends it as `x-api-key` or `Authorization: Bearer`. Without it the API refuses to start, unless `Auth` is `off`, which is for a development machine whose ports stay on `127.0.0.1`; a key that is set is checked either way |
+| `Admin:Key` | The admin portal's key, a secret; it falls back to `ApiKey`, and with neither the portal is closed |
+| `Door:Identities`, `Door:SessionsPerDay` | The guide's door: the identities a visitor may open a session as with no key and no sign-in, and how many such sessions one address may open a day, under one cap across them all. None, or 0, shuts the door; past it the API answers 429 |
+| `Door:VisitorSalt` | A secret key: with it, a visitor's requests carry a `visitor` tag on the ledger, an HMAC of their address and the UTC day, never the address. None, no visitor is tagged |
+| `Sessions:Store`, `Sessions:Url`, `Sessions:Retention` | Where the chats are kept: `memory`, the default, where a restart ends every chat, or `mongo` at the address given, where a chat is read back on its next message; and how long an idle chat is kept, 30 days by default |
+| `SiteAddress:Address` | A site's one address (`https://louis-agent.dev`): every page's canonical link is on it, and a page asked for on another host answers a 301 there. None, a page answers on whatever address it was asked at |
+| `Limits:…` | The API's own limits: how long an idle chat stays in memory, what a chat may send and keep, what its routes read |
 
-After changing a secret, **recreate** the container that uses it with `up -d`; `docker compose restart` keeps the
-container's old environment, so a new key never reaches it that way (found with `TAVILY_API_KEY`, 2026-10-15):
+### The other sections
 
-A demo's Setup has the command.
+| Section | What it holds |
+|---|---|
+| `Mcp` | The MCP server: `Transport`, `stdio` (the default) or `http`, and over HTTP its own `ApiKey` and `Auth`, as the API's; without its key it refuses to start, unless `Auth` is `off` |
+| `Acp` | Rider's ACP server: `MountMappings`, `HOST_PATH=/container/path` pairs so Rider's paths resolve in a container; `Rider:Endpoint`, `Rider:AutoDiscover` and `Rider:ProjectPath`, for Rider's MCP tools, which it lists in its log; `Limits:AttachmentCharacters` |
+| `Accounts` | Signing in: `SqlUrl`, the accounts' database, a secret; `DefaultTenant`, `CookieDomain`, and each provider's `ClientId` and `ClientSecret` under `Google`, `Microsoft` and `LinkedIn`. A provider with half its keys, or an address that can't be read, stops the start ([Register a sign-in provider](guides/register-a-sign-in-provider.md)) |
+| `Evals` | The evals: `DataFolder`, where their runs are kept, `JudgeModel`, and `TurnTime`, how long the agent may take over one turn ([Run an eval](guides/run-an-eval.md)) |
+| `Now` | The `/now` page's `GitHubToken`, optional and read-only: the calls that list the repository's commits count against its own limit rather than the 60 an hour GitHub allows an address ([its doc](projects/LouisAgent.SiteNow.md#configuration)) |
+| `Site` | A site's own `DataFolder`, where its host keeps what an admin saved, such as the CV |
+| `Packs:Docs` | `Root`, the folder the docs are under, which the tools never leave; none, the `docs` toolset is off ([its doc](../../packs/docs/projects/LouisAgent.Packs.Docs.md#the-setting)) |
+| `Packs:Leads` | `To`, where a visitor's lead is mailed (none, the `leads` toolset is off), `From`, the verified sender, and `ApiKey`, Resend's, a secret; without it the lead goes to the log ([its doc](../../packs/docs/projects/LouisAgent.Packs.Leads.md#settings)) |
+| `Packs:Triage` | `Runs`, `People` and `Departments`: where a run's steps and a case raised to a person are written, and the departments file; without all three the `triage` toolset is off ([its doc](../../packs/docs/projects/LouisAgent.Packs.Triage.md#the-settings)) |
 
-A changed file under a demo's `skills/` needs only a restart: the containers mount the folder and read it when a chat opens.
-
+The orchestrator's own section, `Orchestrator`, is in [the coding agent's
+Setup](../../demos/louis-agent/docs/SETUP.md#the-coding-agents-own-settings). One tool reads a variable of its own:
+`CHROME_PATH` names the browser the film export drives (`src/tools/LouisAgent.FilmExport`); without it, a Chrome for
+Testing is downloaded once.
 
 ## Adding a setting
 
-A setting that isn't secret goes in `config/.env.example`, with a line saying what it does, and in `config/.env`. A
-secret gets a placeholder in `config/.env.secrets.example`, and its real value goes in your own `config/.env.secrets`.
-In the code, read it once in `AgentOptions.FromEnvironment` or `LlmOptions.FromEnvironment` (or a pack's own options
-class), never with a stray `Environment.GetEnvironmentVariable` call inside a tool.
+A setting is a property on its section's options class, with its default, and a range or a check where a value could
+be wrong; a choice is an enum the binder reads by name, a text reads blank as none. Then the golden test of every
+program that binds the section fails until its `appsettings.json` is written again from what the composition binds:
+run the program's tests with `LOUIS_UPDATE_GOLDEN=1` and read the diff. A value a local run, a container or Azure
+needs goes in that environment's file, a secret in the user secrets, never in a file of the repository.
 
 ## CI
 
-Set secrets as environment variables; they take precedence over the files:
+CI sets its secrets as environment variables, which win over the files:
 
 ```yaml
 env:
-  ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+  Llm__Profiles__anthropic__ApiKey: ${{ secrets.ANTHROPIC_API_KEY }}
 ```
 
 The unit tests need no secrets, network or Docker.
 
 ## Security
 
-Never commit `config/.env.secrets`, and don't paste keys into commits, PRs or chat. Secret files are off limits to the
-agent too: it can't read or write `.env*` (except templates such as `.env.example`), or key and credential files.
+Never paste a key into a file of the repository, a commit, a pull request or a chat. Secret files are off limits to the
+agent too: its file tools can't read or write `.env*` files (but a template such as `.env.example`), any file ending
+in `.env`, such as `secrets.env`, `secrets.json`, `appsettings.Development.json`, or key and credential files.
 
 ## Troubleshooting
 
-**"ANTHROPIC_API_KEY (or LLM_API_KEY) is required"** — `config/.env.secrets` is missing or the key is empty. Check with
-`grep ANTHROPIC_API_KEY config/.env.secrets`, then recreate the container with `up -d` (not `restart`, which keeps the
-old environment).
+**"The profile's ApiKey … is required for provider 'anthropic'".** The store holds no key for the profile the host
+runs. `dotnet user-secrets list --id louis-agent` shows the keys it holds, never print them anywhere else; in a
+container, run the stack's `docker/settings.ps1` and recreate the container with `up -d`.
 
-**Wrong settings in Docker** — run compose with `--env-file demos/{demo}/config/.env`, and remember that `environment:` in
-the demo's compose file wins over the env files. `docker compose ... config` shows the resolved values.
+**"There is no appsettings.json in …"**. A console program was started outside its folder. Start it from the
+program's own folder, as Rider does.
 
-**"must include the anthropic-workspace-id header"** — set `ANTHROPIC_WORKSPACE_ID` in `config/.env.secrets`.
+**A container doesn't see a new secret.** `docker compose restart` keeps the container's old environment: run
+`docker/settings.ps1`, then recreate it with `up -d`.
+
+**"must include the anthropic-workspace-id header"**. Set the profile's `WorkspaceId` in the user secrets.
 
 ---
 [Docs index](README.md) · Next: [Models](MODELS.md)

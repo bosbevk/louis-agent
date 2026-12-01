@@ -133,8 +133,8 @@ on another page, it calls `FindPlace` first, then `ShowPage` with the address it
 
 ### 8. Where its knowledge comes from
 
-Everything it knows comes from the `docs` toolset, over `DOCS_ROOT`. The site's image carries the docs at `/app/docs`,
-and on the PC the host's run profile sets `DOCS_ROOT` to `../../..`, the repo itself. So an answer can always name the doc it read. The guide is an identity, not a role, and
+Everything it knows comes from the `docs` toolset, over `Packs:Docs:Root`. The site's image carries the docs at
+`/app/docs`, and on the PC the host's development settings point it at `../../..`, the repo itself. So an answer can always name the doc it read. The guide is an identity, not a role, and
 it reads the docs with a tool, not from an index or a digest.
 
 ### 9. Asking the showroom's businesses

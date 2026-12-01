@@ -90,7 +90,7 @@ just like the guide's widget sends the page that's in view. That website is
 
 The agent learns its places from that page. When a recording plays, its `ShowPage` calls take the mock to those
 places. Each recording moves between pages and sections. `ONLY=business` records just one business, and
-`SEND_MAIL=1` lets its booking really mail the address in `LEADS_TO`, once.
+`SEND_MAIL=1` lets its booking really mail the address in `Packs:Leads:To`, once.
 
 ### 6. Trying them live, and the guide asking them
 

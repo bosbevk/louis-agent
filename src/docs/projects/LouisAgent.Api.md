@@ -49,8 +49,8 @@ it hands in two `HostPart`s for after the build.
 Once the host is built, `UseLouisAgent()` runs every part in its stage, in a fixed order: who you are (the accounts),
 the key, the files, the pages, then the routes, and within a stage in the order the program named them. So a program
 writes no order of its own, and the accounts come before the key whatever order it names them in. In the key stage
-`Api()`'s part calls `UseLouisAgentKey()`, which decides on the key with core's `HostAuth`. Without `AGENT_API_KEY`,
-the start-up stops before it listens, unless `AGENT_AUTH=off` says the API is open on purpose, which is logged as a
+`Api()`'s part calls `UseLouisAgentKey()`, which decides on the key with core's `HostAuth`. Without `Api:ApiKey`,
+the start-up stops before it listens, unless `Api:Auth` set to `off` says the API is open on purpose, which is logged as a
 warning. With a key, it adds `AgentKeyGate`, which asks the open door first.
 
 The files and the pages are the site's (part 3). In the routes stage `Api()`'s part maps every route with
@@ -90,7 +90,7 @@ at every section.
 page that declares no `PageHead`, or fails to draw (logged once), answers the plain shell. An address that names no
 page answers the shell with a 404.
 
-A site names where it lives in `SITE_ADDRESS`, a whole https address such as `https://louis-agent.dev`, or its
+A site names where it lives in `Api:SiteAddress:Address`, a whole https address such as `https://louis-agent.dev`, or its
 program passes one. Every canonical link is on that address, and a page asked for on any other host, such as www,
 answers a permanent redirect (301) to the same path on it. Only pages move this way: a file and an API route answer on
 any host, because Azure's health probes and a chat on another site call them there. With no address named, which is
@@ -151,11 +151,11 @@ its agent gets the page production's agent gets.
 ### 4. Prices and rates, open to anyone
 
 `GET /v1/prices` is public. It gives the price table `AgentHost.Build` loaded for this API's usage ledger, so other
-hosts can point `PRICES_URL` at it and price with the same table. The demo's orchestrator does. Without a table, it's a
+hosts can point `Agent:PricesUrl` at it and price with the same table. The demo's orchestrator does. Without a table, it's a
 `404`.
 
 `GET /v1/rates` is public too. It gives the exchange rates `AgentHost.Build` loaded, in our `rates.json` format, for
-other hosts' `RATES_URL` (with `RATES_FORMAT=rates-json`). `GET /v1/rates/display` gives the web app the server's
+other hosts' `Agent:RatesUrl` (with `Agent:RatesFormat` set to `rates-json`). `GET /v1/rates/display` gives the web app the server's
 display currency and a symbol per currency. `GET /v1/limits`, open as well, gives a client the sizes it checks
 before it sends, in bytes: a chat's file, all of a chat's files, and an admin's upload. They come from the same
 `ApiLimits` the routes enforce, so the web's upload card refuses a file the API would refuse, and the API still checks
@@ -232,8 +232,8 @@ visitor's chat for an answer the visitor may not give.
 
 Beside memory, every session is written to a store, so a restart doesn't end it. The store is one seam,
 `ISessionStore`, with two implementations: `InMemorySessionStore`, for tests and a developer's machine, and
-`MongoSessionStore`, for a site. `SESSION_STORE` picks one when the host starts, and a store the host registers itself
-wins. With `mongo`, the database `SESSION_STORE_URL` names is a service of its own, `IMongoDatabase`, and the session
+`MongoSessionStore`, for a site. `Api:Sessions:Store` picks one when the host starts, and a store the host registers itself
+wins. With `mongo`, the database `Api:Sessions:Url` names is a service of its own, `IMongoDatabase`, and the session
 store is built on it, so whatever else the host keeps there, such as its budgets, uses the same client and setting.
 A session is written as it opens, as how it opened (`StoredSession`): the request it was asked with, when, the
 system prompt it opened with, and the identity the open door admitted it as, for a visitor's chat. Then each finished
@@ -276,7 +276,7 @@ default, so a caller names only what it sets. The store hands that record to an 
 for this one request, which does the work in steps you can read top to bottom.
 
 First it finds the identity, if one is named, and opens in its voice unless a role is named too. Then it checks the
-depth is between 0 and `AGENT_MAX_DEPTH`, and works out the level: a voice at the top, and below it the level the
+depth is between 0 and `Limits:Delegation:MaxDepth`, and works out the level: a voice at the top, and below it the level the
 role is found at. A lookup agent is checked next: it must name its tool and its parent, the parent must run on this
 instance, the tool must be one that may be handed down, and the parent must have it. Those five checks are their own
 small class (`LookupChecks`). Any other session that names a tool is refused. Then come the toolsets, with the role's
@@ -290,7 +290,7 @@ the session made, and the store keeps it.
 
 `POST /v1/sessions` takes `toolsets`; with none, the session gets `skills` only. It gets that profile's engine from
 core's `AgentEngineFactory`, and keeps it for the session's whole life. An unknown or unavailable name, a `depth`
-below 0 or past `AGENT_MAX_DEPTH`, or a lookup agent asking for the `agents` toolset, is a `400`. `parent` tags a
+below 0 or past `Limits:Delegation:MaxDepth`, or a lookup agent asking for the `agents` toolset, is a `400`. `parent` tags a
 sub-session's usage records with the turn that opened it.
 
 `GET /v1/toolsets` lists the names, descriptions and whether each is available, but never the tool definitions. The
@@ -320,7 +320,7 @@ kept with the session, so `GetToday` and "near me" mean the user's day and place
 
 The location is said once, in front of the session's first message, as `ApiModelText.UserPlace`:
 `[The user is in {Location}; their time zone is {TimeZone}.]`. It's not in the system prompt, because engines share
-that. Without a `time_zone`, the note and `GetToday` use the host's zone, `HOST_TIME_ZONE`, and without that the
+that. Without a `time_zone`, the note and `GetToday` use the host's zone, `Agent:HostTimeZone`, and without that the
 machine's own.
 
 Files attached to a message are remembered by name. That way `AskAgent` can forward them to the agent it asks, without
@@ -349,14 +349,14 @@ name to a pack's tool, the tool finds the file through its pack context (core's 
 
 `POST /v1/sessions` takes `replay` (`{ web, of, model }`), but only on a session with a run tag. **Sending it, even as
 an empty `{}`, is what marks a session as an eval.** A run tag alone marks nothing, since the orchestrator sends one
-on every fix session. So with no `replay`, the session is left alone, whatever `WEB_REPLAY` says.
+on every fix session. So with no `replay`, the session is left alone, whatever `Agent:WebReplay` says.
 
 `ReplayResolution` decides before any engine is built, and each refusal is a 400. It refuses a `replay` with no run
 tag, an unknown `web` (listing the supported names), `model: true` with any web but `replay` (the model's answers
 come from a recording, with its web), `record` or `replay` on an instance with no replay folder, and `replay`
 without `of`.
 
-The instance's `WEB_REPLAY` is parsed once at start-up, so a bad value stops the API. It only fills in a `web` the
+The instance's `Agent:WebReplay` is read once at start-up, so a bad value stops the API. It only fills in a `web` the
 eval didn't send. A recording without `of` is written to `{run tag}/{task}`. A sub-session is sent its parent's `of`
 and keeps it, so it never works out a key of its own. A child of a parent that said `off` is sent nothing, and stays
 live. The session keeps the result, and `TurnStream` sets it for each turn, the same way it sets the user's place.
@@ -405,7 +405,7 @@ visitor's chat is the exception: the open door tags it as the door's for the led
 (`AgentSession.FromAVisitor`) sends those words to the model like any other message, so a visitor never sees the
 operator's commands or what they report. An operator's run through the door, an eval's, goes untagged and keeps them.
 
-When the host turns the engine's `STREAM_PACE` on, the engine hands out the turn's text at a steady pace in whole
+When the host turns the engine's `Agent:StreamPace` on, the engine hands out the turn's text at a steady pace in whole
 words, and the API says so: it answers the turn with the header `Stream-Paced: on` (`ApiHeaders.StreamPaced`), before
 the first event. A page that reads it leaves its own pacer off, so the words are paced once. The events themselves are
 the same either way, still Claude's shape; only when their text arrives changes. With the setting off there is no
@@ -440,8 +440,8 @@ A host runs the identities its catalogue holds. A session's request may carry `i
 that identity's default voice, unless it names a role. The replies say who answered, and `GET /v1/identities` lists
 them, the default first.
 
-A host may name some identities as open, with a cap: `OPEN_IDENTITIES` (by commas) and `OPEN_SESSIONS_PER_DAY` (a
-whole number). With no identity named, or a cap that is 0 or not a number, the door stays shut. The key gate asks
+A host may name some identities as open, with a cap: `Api:Door:Identities` (a list) and `Api:Door:SessionsPerDay`
+(a whole number; one that isn't stops the start). With no identity named, or a cap of 0, the door stays shut. The key gate asks
 `OpenDoor` first. A visitor with no key and no sign-in may then open a session with one of
 those identities, a few times a day from one address, counted across them all. The request is narrowed in code to the
 identity the door let in and its own toolsets, and it's tagged `open-door` on the ledger. The calls on that session
@@ -451,7 +451,7 @@ When an admitted session's turn asks for another session (its `parent` tag), tha
 is let in for them, so the visitor's window can carry on in it. Each admitted session remembers which visitor it counts
 for, for 24 hours.
 
-A host that sets `VISITOR_SALT` also tags each visitor's session with who they are for the day, so the ledger can add
+A host that sets `Api:Door:VisitorSalt` also tags each visitor's session with who they are for the day, so the ledger can add
 up one visitor's spending. It is made in two steps, both HMAC-SHA256 keyed by the salt (`VisitorTag`), never from
 the address itself. First the visitor's stable key, a hash of the address the door counted with no date
 (`VisitorTag.KeyOf`); then each day's tag, a hash of that key and the UTC day (`VisitorTag.Of`). The same visitor has
@@ -536,7 +536,7 @@ These are the types involved:
 | `Sessions/AgentSession.cs`, `AgentSessions.cs` | One conversation (id, engine, toolsets, depth, role, place, attachments, files, history, turn lock, cancellation), and the sessions in memory, read back from the store when one isn't there (part 8) |
 | `Sessions/Store/` | Where a session is kept beyond the process (part 8): `ISessionStore`, the seam; `InMemorySessionStore`; `StoredSession`, `StoredTurn`, `SavedSession`, what is kept; `TurnSave`, a turn's append |
 | `Sessions/Store/Mongo/` | `MongoSessionStore`, its two collections and TTL indexes, and their records, `SessionDocument` and `TurnDocument` |
-| `Config/SessionStoreOptions.cs`, `SessionStoreKind.cs` | `SESSION_STORE`, `SESSION_STORE_URL` and `SESSION_RETENTION`; a setting that can't be read stops the host |
+| `Config/SessionStoreOptions.cs`, `SessionStoreKind.cs` | `Api:Sessions`: `Store`, `Url` and `Retention`; a setting that can't be read stops the host |
 | `Sessions/Files/SessionFileStore.cs` | F171.1: a chat's photos and PDFs, kept by name in memory for a tool to read; checks a message's files before it keeps any (a kind a model reads, the host's file size each and its total a chat, 10 MB and 20 MB by default), refusing with its reason; what core's `SessionFiles` hands a tool for the turn |
 | `Sessions/Opening/` | How a session opens (part 8): `SessionRequest`, what is asked for, as one record; `SessionOpening`, its steps in order, from the identity to the engine; `LookupChecks`, a lookup agent's five checks |
 | `Sessions/Streaming/` | The stream formats (F18): `ITurnStreamFormat`, the writer's seam; `StreamFormat`, the enum `"stream"` names; `StreamFormats`, which makes a turn's format; `TurnUsage`, a turn's usage computed once from the ledger; `Claude/ClaudeStreamFormat.cs`, the Claude-style events |
@@ -552,8 +552,8 @@ These are the types involved:
 | `Endpoints/Admin/Screens/` | The packs' described screens (ADR 0086), behind the admin key, naming no pack: `ScreenHandlers` the list and a page of rows, `ScreenRowHandlers` a row's form, `ScreenActionHandlers` an action |
 | `Endpoints/Admin/Prompts/PromptsHandlers.cs` | `GET /v1/admin/prompts` (CL27, ADR 0063), behind the admin key: every built-in prompt from core's `PromptCatalog` as its header says it, a `PromptRow` each (path, name, description, level by its wire name or null, the toolsets it always loads) in the contract's `Admin/Prompts/PromptRows.cs` |
 | `Config/Limits/ApiLimits.cs`, `Config/Settings/ApiLimitsValidator.cs` | The API's own limits, `Api:Limits`, bound on their own and checked at start: how long an idle chat stays in memory, the longest attachment and page a message carries, the longest tag, the sizes of files, uploads and workspace files, how many places a site's search answers, how long git may run and how much of a diff is sent; handed whole to the sessions, the prompt, the routes and the git runner |
-| `Config/SiteAddressOptions.cs` | Where a site lives, `SITE_ADDRESS` (FX216): every canonical link's host, and where a page on another host is sent; only a whole https address counts |
-| `Config/AdminOptions.cs` | The admin key, `ADMIN_API_KEY` else `AGENT_API_KEY`; neither closes the admin routes |
+| `Config/SiteAddressOptions.cs` | Where a site lives, `Api:SiteAddress:Address`: every canonical link's host, and where a page on another host is sent; only a whole https address counts |
+| `Config/AdminOptions.cs` | The admin key, `Api:Admin:Key` else `Api:ApiKey`; neither closes the admin routes |
 | `Endpoints/Admin/AdminGroup.cs`, `AdminGateFilter.cs`, `AdminEndpoints.cs` | The gated `/admin` group the API hands out (CL57): one filter that refuses without the key, a group per library that maps on it; the API's own admin routes are the overview, the prompts, the imports and the screens |
 
 ## Configuration
@@ -562,19 +562,19 @@ The API runs inside the program that adds it, one container per demo, reached on
 
 ![Where the API runs: in the demo's program in its container, reached by a browser on 127.0.0.1, reaching a model, the collector and its mounted folders](diagrams/LouisAgent.Api-deployment.svg)
 
-It uses core's settings, including `WEB_REPLAY` and `REPLAY_DIRECTORY`, which it reads through `ReplayResolution` and
+It uses core's settings, including `Agent:WebReplay` and `Agent:ReplayDirectory`, which it reads through `ReplayResolution` and
 `AgentOptions.KeepsRecordings`. On top of those:
 
-`AGENT_API_KEY` is required on every `/v1` route except the open ones: the prices, the rates and their display, the
+`Api:ApiKey` is required on every `/v1` route except the open ones: the prices, the rates and their display, the
 feeds and a site's search of its places. Without it, the API
-refuses to start, unless `AGENT_AUTH=off`. `API_PORT` is the host port in Docker, bound to `127.0.0.1`.
-`GIT_AUTHOR_*` and `GIT_COMMITTER_*`, set in `.env.secrets`, are who commits and merges from the web app are made
+refuses to start, unless `Api:Auth` is `off`. `API_PORT` is the host port in Docker, bound to `127.0.0.1`.
+`GIT_AUTHOR_*` and `GIT_COMMITTER_*`, in the container's environment, are who commits and merges from the web app are made
 as. Outside Docker,
 `ASPNETCORE_URLS` and `ASPNETCORE_ENVIRONMENT` matter too: an unpublished `dotnet run` only serves the web app in
 `Development`.
 
-The admin routes use `ADMIN_API_KEY`, or `AGENT_API_KEY` when that's not set. `SESSION_STORE` keeps sessions in
-`memory`, the default, or in `mongo`, the MongoDB `SESSION_STORE_URL` names, for `SESSION_RETENTION` after their last
+The admin routes use `Api:Admin:Key`, or `Api:ApiKey` when that's not set. `Api:Sessions:Store` keeps sessions in
+`memory`, the default, or in `mongo`, the MongoDB `Api:Sessions:Url` names, for `Api:Sessions:Retention` after their last
 message; a value that can't be read stops the host as it starts. [SETUP](../SETUP.md) has the full list.
 
 
@@ -602,7 +602,7 @@ session's `201` (`SessionCreatedTests`), and the git resources in a temporary re
 For the site's pages, `PagePrerendererTests` draw a sample page, and `PageShellTests` fill the code-review site's real
 `index.html`. `SitePagesTests` ask the test server for a page, a section, a page with no description, one that throws,
 and an address with no page. They check that a section's canonical link names its page, that with no site address it
-comes from the request's own, and that with `SITE_ADDRESS` a page on another host is sent there while a file and an
+comes from the request's own, and that with `Api:SiteAddress:Address` a page on another host is sent there while a file and an
 API route are not, and that a page whose card is in the web root names it, at a section's address too, while a page
 with none wears the site's own. `PageCardsTests` hold where a card is looked for, and that a picture with no words, the
 root and a page with neither file have none. `SiteAddressOptionsTests` hold which settings count as an address. `SitePlaceSearchTests`
