@@ -185,6 +185,12 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "put-a-finding", "put-a-find
 		.claude\skills\put-a-finding\SKILL.md = .claude\skills\put-a-finding\SKILL.md
 	EndProjectSection
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "investigate-a-finding", "investigate-a-finding", "{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C7F}"
+	ProjectSection(SolutionItems) = preProject
+		.claude\skills\investigate-a-finding\SKILL.md = .claude\skills\investigate-a-finding\SKILL.md
+		.claude\skills\investigate-a-finding\tests.md = .claude\skills\investigate-a-finding\tests.md
+	EndProjectSection
+EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "do-a-step", "do-a-step", "{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C69}"
 	ProjectSection(SolutionItems) = preProject
 		.claude\skills\do-a-step\SKILL.md = .claude\skills\do-a-step\SKILL.md
@@ -2548,6 +2554,7 @@ Global
 		{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C67} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C65}
 		{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C78} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C65}
 		{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C68} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C65}
+		{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C7F} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C65}
 		{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C69} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C65}
 		{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C6A} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C65}
 		{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C6B} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C65}

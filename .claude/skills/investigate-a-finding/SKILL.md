@@ -1,0 +1,95 @@
+---
+name: investigate-a-finding
+description: Investigates a finding Louis brings, often a design question Rider put with numbered options, by researching three layers before recommending one, the codebase as it is, our own rules and his picks, and the best practice for that kind of thing in the wider world. Use when Louis pastes a finding, a question with options or a Recommended pick and asks to investigate, research, check or recommend, or says which option or what do you think. Holds the three layers, checking every claim the options make, the answer with a block to paste back into Rider, and the card.
+---
+
+# Investigate a finding
+
+Louis often brings a finding another session raised, with its options and a pick marked *Recommended*. The job is
+to find out what is true before he picks: in our code, in our rules, and in how the field does this. Five stops
+come first.
+
+1. **Check every claim before the answer leans on it.** An option's text is a claim, not a fact, and so is your
+   own earlier answer. Each claim that the pick rests on is checked against the code or a source, and a false one
+   is said plainly, with its file and line. On 2026-12-01, three of four CL81 findings in one thread carried a claim
+   that was not true ("loads the same sources as both builders", "no reflection", "builds from the host's
+   services"), and one of the three was this skill's author's.
+2. **Research before a word of answer** (Louis, 2026-11-13: "do research first"; 2026-11-21: "do research on the
+   internet first on the subject where needed"). Nothing comes from memory. A source outside the repo is read that
+   day and linked.
+3. **Plan and explain only.** The investigation changes no code and commits nothing. The building session does
+   the work on his pick.
+4. **A design pick stays his** (rules 10 and 11). The answer recommends, and the card waits for his tap.
+5. **Say what could not be read.** An unpushed branch, a page the proxy refuses, a doc that is silent: say so,
+   and say what was read instead.
+
+## The steps
+
+1. **Say what you are doing first**, in one line, naming this skill, before the reading starts.
+2. **Read the codebase.** Find every place the thing lives, not only the one the finding names. `grep` the name
+   across code, compose files, yamls, launch profiles and tests, since a setting or a type is often read in more
+   places than the finding knows. Read each with its lines. Fetch `origin/main` first, and when the work is on
+   Louis's machine, ask for its folder (a plan in `src/docs/plans/` often is). Then look for where the repo already
+   solved the same question, such as a sibling that does it (`AddGuide()` for a catalogue): an answer that is
+   already there is often better than every option given.
+3. **Read our own rules.** The design rules (`.claude/rules/design-rules.md`) for the ADRs the options touch, then
+   those ADRs themselves; the plan and its *Approved during the build*, so an option doesn't undo an earlier pick;
+   the project's design doc. Name each rule an option would keep or break.
+4. **Read the best practice for this kind of thing.** The tool's own docs first (Microsoft Learn for .NET, a
+   package's own docs and repository); then how the platform itself solves it (.NET's builders, an SDK's samples);
+   then the pattern catalogues for the shape (Refactoring.Guru, Fowler, Microsoft's .NET design guidelines). Note
+   where the field's advice and our rules differ, and why ours win here when they do.
+5. **Check each option's claims** against what steps 2 to 4 found. Mark each claim true, false or unconfirmed.
+6. **Recommend one**, or a better one the research turned up, or the recommended one with corrections. Say why
+   it fits here and why each other option doesn't, each reason tied to something read.
+7. **Write the block to paste into Rider**: a short quote that names the pick and every correction or extra test
+   the building session needs, in its own words, so nothing depends on this thread.
+8. **Post the answer, then the card** (*Handing it over*).
+
+## The three layers
+
+| Layer | What it answers | Where to read |
+|---|---|---|
+| The codebase | What is there today, where, and who else reads it | The code with its lines, `grep` across every kind of file, the tests |
+| Our own way | Which of our rules each option keeps or breaks | `design-rules.md`, the ADRs, the plan's picks, `src/docs/CLAUDE.md`, project memory |
+| The field | How this kind of thing is done well elsewhere | The tool's own docs, the platform's own source and samples, the pattern catalogues |
+
+A recommendation that rests on one layer only is half an answer. When the layers disagree, say so.
+
+## Checks
+
+- Every claim the pick rests on is marked true, false or unconfirmed, and a false one is named with its file and
+  line.
+- Every outside source is linked and was read that day. Nothing is from memory.
+- The ADRs an option would break are named.
+- The paste block stands on its own.
+- No code changed.
+
+## Handing it over
+
+Post the answer in plain words: the pick, then why, then what was checked, then the paste block, then the sources.
+Then a card with `request_decision`: the options as Louis put them (corrected where a claim was false), each with
+its pro and its con, the recommended one marked. When he taps, say in one line what follows: the paste block goes
+to Rider, and the pick goes under the plan's *Approved during the build*. The skills line closes the reply.
+
+## An example
+
+CL81, 2026-12-01. Rider asked how the MCP server's transport moves from `MCP_TRANSPORT` to `Mcp:Transport`, and
+recommended a throwaway `Host.CreateApplicationBuilder` to read it ahead, claiming it "loads the same sources in the
+same order as both real builders". The codebase layer found `McpHost.CreateBuilder` and the `mcp-http` launch
+profile setting `ASPNETCORE_ENVIRONMENT`. Our layer found ADR 0049, so no alias for the old name. The field layer
+found Microsoft's configuration doc: the web builder reads `ASPNETCORE_`-prefixed host settings, the generic one
+doesn't. So the claim was false. The answer kept Rider's pick, added two corrections (profiles set
+`DOTNET_ENVIRONMENT`, and a check after the real builder that stops on a mismatch), gave a paste block, and put the
+corrected option first on the card. Louis picked it.
+
+## References
+
+- [`/put-a-finding`](../put-a-finding/SKILL.md), for a finding Claude raises itself during work
+- [ADR 0049](../../../src/docs/adr/0049-nothing-is-compatible-before-a-sale.md),
+  [ADR 0055](../../../src/docs/adr/0055-keep-it-simple.md), [ADR 0074](../../../src/docs/adr/0074-the-folders-say-what-ships.md),
+  the ones this skill's first findings rested on
+- [Refactoring.Guru](https://refactoring.guru/design-patterns), [Fowler's catalog](https://martinfowler.com/eaaCatalog/),
+  [Microsoft's .NET design guidelines](https://learn.microsoft.com/dotnet/standard/design-guidelines/)
+- Anthropic, [Skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices),
+  for the description and the test jobs first

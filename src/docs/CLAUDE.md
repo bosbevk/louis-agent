@@ -149,6 +149,7 @@ A skill is a procedure that loads for its job. Use the one that fits. They are g
 | Plan | A plan is written, changed or finished | `/plan-a-feature` |
 | Plan | A plan is reviewed, proofread or checked for what it misses | `/review-a-plan` |
 | Plan | A choice comes up that the plan or the brief doesn't settle | `/put-a-finding` |
+| Plan | Louis brings a finding, often Rider's options, to investigate and recommend | `/investigate-a-finding` |
 | Build | A step starts | `/do-a-step` |
 | Build | A step's test passes, and it is to be shown and committed | `/finish-a-step` |
 | Build | Something broke, and a fix starts | `/fix-a-bug` |
