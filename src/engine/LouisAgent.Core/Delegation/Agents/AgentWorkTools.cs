@@ -46,7 +46,7 @@ public sealed class AgentWorkTools(
     /// The toolset as the engine builds it, from the instance's key, its peers' own and the host's limits.
     /// </summary>
     public AgentWorkTools(AgentOptions options, DelegationLimits limits)
-        : this(options.AgentApiKey, peerKeys: PeerHttp.KeysByPeer(options.AgentPeers, options.AgentPeerKeys),
+        : this(options.DefaultPeerApiKey, peerKeys: PeerHttp.KeysByPeer(options.AgentPeers, options.PeerKeys),
             limits: limits)
     {
     }

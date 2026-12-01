@@ -30,7 +30,7 @@ internal sealed class AgentOptionsDefaults : IPostConfigureOptions<AgentOptions>
         options.RolesEnabled = Names(options.RolesEnabled);
         options.AgentPeers = options.AgentPeers.ToDictionary(peer => peer.Key.ToLowerInvariant(),
             peer => new Uri($"{peer.Value.ToString().TrimEnd('/')}/"), StringComparer.OrdinalIgnoreCase);
-        options.AgentPeerKeys = options.AgentPeerKeys.ToDictionary(key => key.Key.ToLowerInvariant(),
+        options.PeerKeys = options.PeerKeys.ToDictionary(key => key.Key.ToLowerInvariant(),
             key => key.Value, StringComparer.OrdinalIgnoreCase);
         options.LookupLlms = options.LookupLlms.ToDictionary(lookup => lookup.Key.ToLowerInvariant(),
             lookup => (IReadOnlyList<string>)Names(lookup.Value), StringComparer.Ordinal);

@@ -7,8 +7,8 @@ using LouisAgent.Core.Delegation.Messages.Holes.Asks;
 namespace LouisAgent.Core.Delegation.SubSessions.Peers;
 
 /// <summary>
-/// The one way a request reaches a peer's API: the peer's own key from <c>Agent:AgentPeerKeys</c>, else this
-/// instance's from <c>Agent:AgentApiKey</c>, never from the model's arguments.
+/// The one way a request reaches a peer's API: the peer's own key from <c>Agent:PeerKeys</c>, else the default one
+/// from <c>Agent:DefaultPeerApiKey</c>, never from the model's arguments.
 /// </summary>
 internal sealed class PeerHttp(HttpClient http, string? apiKey, IReadOnlyDictionary<Uri, string>? keys = null)
 {

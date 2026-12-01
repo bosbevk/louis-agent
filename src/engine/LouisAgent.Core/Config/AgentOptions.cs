@@ -149,11 +149,14 @@ public sealed class AgentOptions
     public IReadOnlyDictionary<string, IReadOnlyList<string>> LookupLlms { get; set; } =
         new Dictionary<string, IReadOnlyList<string>>();
 
-    /// <summary>This deployment's API key, a secret, sent to peers as x-api-key, never taken from the model.</summary>
-    public string? AgentApiKey { get; set; }
+    /// <summary>
+    /// The key this host sends a peer that has none of its own in <see cref="PeerKeys"/>, a secret, as x-api-key,
+    /// never taken from the model. It guards nothing here: the servers' own keys are their own settings.
+    /// </summary>
+    public string? DefaultPeerApiKey { get; set; }
 
-    /// <summary>Each peer's own key, a secret, by the peer's name; a peer with none is sent this host's own.</summary>
-    public IReadOnlyDictionary<string, string> AgentPeerKeys { get; set; } = new Dictionary<string, string>();
+    /// <summary>Each peer's own key, a secret, by the peer's name; a peer with none is sent the default one.</summary>
+    public IReadOnlyDictionary<string, string> PeerKeys { get; set; } = new Dictionary<string, string>();
 
     /// <summary>
     /// The zone <c>GetToday</c> and the API's place line use when the user shared none, an IANA name; none is the

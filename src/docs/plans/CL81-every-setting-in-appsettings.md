@@ -173,6 +173,20 @@ behaviour unchanged, one source for every environment. Skill 18 in [GOAL.md](../
   host can set 512 KB or 1.5 MB, and a small `ByteSize` writes it as the model reads it, in 1024-based units without
   misleading rounding: 5 MB, 1.5 MB, 512 KB, and bytes when no unit holds it to two decimals. The fetch tool's
   description and its too-large error both say the fetcher's own size; at 5 MB their words are today's.
+- **2026-12-01, step 6, the API's settings: "Api, a part each".** One `Api` section whose parts are the records the
+  code already reads, `Api:Door`, `Api:Sessions`, `Api:Admin` and `Api:SiteAddress`, and one parent `ApiSettings`;
+  each consumer keeps asking for its own part. Louis: "Existing consumers keep their types", and the door fails shut,
+  a bad session store stops the start, and the admin key falls back to the API's key, as today. A part becomes a
+  bindable options type with its defaults, since the options pattern makes it with no arguments.
+- **2026-12-01, step 6, the keys: "Each server its own".** Three credentials, each rotated without the others:
+  `Api:ApiKey` and `Api:Auth` guard the API, `Mcp:ApiKey` and `Mcp:Auth` guard the MCP server over HTTP (stdio needs
+  none), and `Agent:DefaultPeerApiKey`, renamed from `Agent:AgentApiKey`, is what a host sends a peer, with
+  `Agent:PeerKeys`, renamed from `Agent:AgentPeerKeys`, first for a named peer. `Api:Auth` and `Mcp:Auth` are
+  independent; `Api:Admin:Key` falls back to `Api:ApiKey`. Louis: "an application's incoming API credential, its
+  incoming MCP credential, and its outgoing peer credential are three separate security boundaries."
+- **2026-12-01, step 6, a bad value: "Stop at start".** A setting that can't be bound, or falls outside its range,
+  stops the host as it starts and names its key, the door's cap too; the door never opens on a bad value. A cap of 0
+  keeps its meaning, the door shut. Louis: "fail closed at runtime, fail fast at startup."
 
 ---
 [Docs index](../README.md) · Related: [Plans](README.md) · [TODO](../../../TODO.md)

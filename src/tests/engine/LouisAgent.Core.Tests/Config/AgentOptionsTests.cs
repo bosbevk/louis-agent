@@ -119,12 +119,19 @@ public class AgentOptionsTests
     /// <summary>Each peer's own key is read by its peer's name, lower-cased, the key kept whole.</summary>
     [Test]
     public void PeerKeys_AreReadByName() =>
-        Assert.That(With(("AgentPeerKeys:Partner", "k1=x"), ("AgentPeerKeys:other", "k2")).AgentPeerKeys,
+        Assert.That(With(("PeerKeys:Partner", "k1=x"), ("PeerKeys:other", "k2")).PeerKeys,
             Is.EquivalentTo(new Dictionary<string, string>
             {
                 ["partner"] = "k1=x",
                 ["other"] = "k2"
             }));
+
+    /// <summary>
+    /// The key a host sends a peer that has none of its own is its own setting, apart from its servers' keys.
+    /// </summary>
+    [Test]
+    public void TheDefaultPeerKey_IsReadAsItsOwnSetting() =>
+        Assert.That(With(("DefaultPeerApiKey", "outbound")).DefaultPeerApiKey, Is.EqualTo("outbound"));
 
     /// <summary>Rates set empty are off; tool search reads its mode by name.</summary>
     [Test]
