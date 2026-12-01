@@ -2,8 +2,9 @@
 
 ![CL83 Less to read: the code's comments, one record of the work and short lessons, each cut held by a test or a rule, with the sites' /now page kept working](diagrams/CL83-less-to-read-overview.svg)
 
-> **Plan, a parent with six children, for Louis's approval.** Each child is one pull request to `main` with its own
-> done-when, and a child with more than one step gets its own plan when it starts. **Branch:** a cloud thread's
+> **Plan, a parent with six children, approved by Louis on 2026-12-01 ("plan this and then implement").** Each
+> child is one pull request to `main` with its own done-when, and a child with more than one step gets its own plan
+> when it starts. **Branch:** a cloud thread's
 > given branch, or `refactor/CL83.n-…` in Rider. CL82, the comment cap in ADR 0050, comes first and is not part of
 > this plan.
 

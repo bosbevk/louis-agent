@@ -16,12 +16,12 @@ public class BusyRuleTests
     /// <summary>The day the copies were taken, so the three weeks start on 10 November.</summary>
     private static readonly DateOnly Today = RepositoryCopies.Taken;
 
-    /// <summary>The day of a commit for a child of F106's third child, inside the three weeks.</summary>
+    /// <summary>The day of a commit for a child of <c>F106</c>'s third child, inside the three weeks.</summary>
     private static readonly DateOnly F106ChildCommitted = new(2026, 11, 26);
 
     /// <summary>
-    /// A few commits as GitHub would give them: one for a grandchild of F106, a merge and a scope that is no item,
-    /// which name nothing, and one for F42 that is older than the three weeks.
+    /// A few commits as GitHub would give them: one for a grandchild of <c>F106</c>, a merge and a scope that is no
+    /// item, which name nothing, and one for <c>F42</c> that is older than the three weeks.
     /// </summary>
     private static readonly Commit[] Commits =
     [
@@ -33,7 +33,7 @@ public class BusyRuleTests
 
     /// <summary>
     /// The busy work is milestone 1's work left, each id folded to its open row and each row once, in the roadmap's
-    /// order: F41.2 and F41.3 are F41, and F106's four parts are F106.
+    /// order: <c>F41.2</c> and <c>F41.3</c> are <c>F41</c>, and <c>F106</c>'s four parts are <c>F106</c>.
     /// </summary>
     [Test]
     public void TheBusyWork_IsTheCurrentMilestonesWork_InTheRoadmapsOrder() =>
@@ -41,8 +41,8 @@ public class BusyRuleTests
             Is.EqualTo(new[] { "F41", "FX305", "F42", "F39", "F106", "F74" }));
 
     /// <summary>
-    /// A child's id folds to its own row only, never to a row whose id it merely starts with: F169.7 is F169's, not
-    /// F16's. An id with no open row, here CL68, is left out.
+    /// A child's id folds to its own row only, never to a row whose id it merely starts with: <c>F169.7</c> is
+    /// <c>F169</c>'s, not <c>F16</c>'s. An id with no open row, here <c>CL68</c>, is left out.
     /// </summary>
     [Test]
     public void AnId_FoldsToItsOwnRow_AndOneWithNoOpenRowIsLeftOut()
@@ -57,8 +57,9 @@ public class BusyRuleTests
 
     /// <summary>
     /// A piece carries the last day it was worked on in the three weeks, from the work log or a commit's scope, its
-    /// children's included: F41's first child landed the day the copies were taken, and F106 had a grandchild's
-    /// commit. A piece with no work in the three weeks has no day: FX305 had none, and F42's only commit is older.
+    /// children's included: <c>F41</c>'s first child landed the day the copies were taken, and <c>F106</c> had a
+    /// grandchild's commit. A piece with no work in the three weeks has no day: <c>FX305</c> had none, and
+    /// <c>F42</c>'s only commit is older.
     /// </summary>
     [Test]
     public void APiece_CarriesItsLastDayOfWork_OnlyWhenItHadSome()

@@ -21,7 +21,7 @@ A cleanup (`CL`) finishes by the same list, and so does each child of a parent (
 
 1. **The work log:** delete the feature's open row, and add its done row (id, date, what in a few
    words) under *Features* (or *Cleanups* for a `CL`) in the [work log](../../../src/docs/work-log.md), newest first, with the
-   count above (`WorkLogTests` holds the counts and that nothing open is listed as done).
+   count above (`WorkLogTests` holds the counts).
 2. **The features folder** (`src/docs/features/`): if the feature has a doc there, it is folded and its row leaves that folder's table (step 10).
 3. **Spec:** if a spec in `src/docs/specs/` lists the feature in its *Implementation* map, mark it done there, and
    change anything the build proved different (for example F4's two cache markers instead of three).

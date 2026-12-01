@@ -99,8 +99,9 @@ public class HtmlTextLeadImageTests
         Assert.That(text, Does.Not.Contain("!["));
     }
 
-    // Review of FX24: core names no product or domain (ADR 0027), so the lead image is the page's main JSON-LD entity's, whatever its type: a recipe, an article, a product. The entities
-    // that describe the site, not the page's subject (an organization, a website, a web page, a person, an image), are skipped.
+    // Core names no product or domain (ADR 0027), so the lead image is the page's main JSON-LD entity's, whatever its
+    // type: a recipe, an article, a product. The entities that describe the site, not the page's subject (an
+    // organization, a website, a web page, a person, an image), are skipped.
     [Test]
     public void ANonRecipePage_GivesItsMainEntitiesImage_SkippingTheEntitiesThatDescribeTheSite()
     {

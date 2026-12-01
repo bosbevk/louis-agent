@@ -10,7 +10,7 @@
       ] },
       { "cards": [
         { "id": "lim", "icon": "checks", "title": "Known limitations",
-          "text": "One list in the TODO, each with the feature or fix that removes it." },
+          "text": "One list at the end of the work log, each with the feature or fix that removes it." },
         { "id": "fix", "icon": "shield", "title": "The open fix",
           "text": "FX4: until it lands, changing tools mid-chat can break a Haiku 5.5 chat." },
         { "id": "dec", "icon": "branch", "title": "Open decisions",

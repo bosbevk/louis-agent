@@ -36,7 +36,7 @@ A fix goes alone when it changes behaviour people depend on, or when it needs it
 ## Starting it
 
 1. **Its id** is `FXn`, the next number, in the order the problem was found. Fetch first, since `main` may have
-   taken a number. The fixes table in `src/docs/fixes/README.md` and the TODO show the ones taken.
+   taken a number. The fixes table in `src/docs/fixes/README.md` and the work log show the ones taken.
 2. **Its row in the fixes table**, with *Status* open, and the symptom as it was seen: the exact error, where there
    was one, so a search for the error lands on the row.
 3. **Its doc**, `src/docs/fixes/FXnn-short-name.md`, with *Symptom* (what was seen, with the exact error), *Cause*

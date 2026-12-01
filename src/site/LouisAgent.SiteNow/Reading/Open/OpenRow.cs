@@ -6,7 +6,8 @@ namespace LouisAgent.SiteNow.Reading.Open;
 
 /// <summary>
 /// One open row of the work log: its id, the headline a visitor reads, how many children its words say it has, which
-/// a tile's bar counts to, and its phase. A row that doesn't say how many children, or names no phase we know, has none.
+/// a tile's bar counts to, and its phase. A row that doesn't say how many children, or names no phase we know, has
+/// none.
 /// </summary>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0040-records-for-values-classes-for-things.md">ADR 0040: records for values, classes for things</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0024-choices-are-enums.md">ADR 0024: choices are enums</seealso>

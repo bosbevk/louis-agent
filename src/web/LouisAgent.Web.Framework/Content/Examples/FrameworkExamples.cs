@@ -20,7 +20,7 @@ public static class FrameworkExamples
 {
     /// <summary>
     /// Puls, a South African general assistant, the first product built on the framework from outside: in a
-    /// repository of its own, on the packages (F166.4, Louis's pick A of finding 1).
+    /// repository of its own, on the packages.
     /// </summary>
     public static readonly FrameworkExample Puls = new("Puls",
         ExampleHome.Elsewhere("bosbevk/puls", "src/Puls.Identity"),

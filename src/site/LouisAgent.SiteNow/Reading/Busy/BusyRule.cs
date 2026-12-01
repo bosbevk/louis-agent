@@ -12,8 +12,8 @@ namespace LouisAgent.SiteNow.Reading.Busy;
 /// </summary>
 /// <remarks>
 /// It puts the readers together and holds the one rule between them, so each reader stays a plain function on its
-/// own source. An id folds to the row that holds it, by what the id says, so F41.2 is F41's work and F16 never takes
-/// F169's.
+/// own source. An id folds to the row that holds it, by what the id says, so <c>F41.2</c> is <c>F41</c>'s work and
+/// <c>F16</c> never takes <c>F169</c>'s.
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0123-ask-the-type.md">ADR 0123: ask the type</seealso>
 public static class BusyRule

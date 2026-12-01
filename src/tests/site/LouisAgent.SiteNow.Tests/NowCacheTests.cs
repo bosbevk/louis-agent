@@ -173,7 +173,7 @@ public class NowCacheTests
 
     /// <summary>
     /// The report is built by the readers, from the files and the commits GitHub gave: its busy work is the
-    /// roadmap's first milestone's, F41 first.
+    /// roadmap's first milestone's, <c>F41</c> first.
     /// </summary>
     [Test]
     public async Task TheReport_IsMadeByTheReaders()

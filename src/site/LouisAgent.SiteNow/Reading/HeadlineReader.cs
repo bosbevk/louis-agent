@@ -45,7 +45,7 @@ public static class HeadlineReader
     }
 
     /// <summary>
-    /// Cuts the headline at the first comma whose clause is a note about the item, such as "F169's fourth child",
+    /// Cuts the headline at the first comma whose clause is a note about the item, such as "<c>F169</c>'s fourth child",
     /// "the parent" or "closed", so a comma that belongs to the headline, as in "The card, the brand and the close",
     /// stays.
     /// </summary>

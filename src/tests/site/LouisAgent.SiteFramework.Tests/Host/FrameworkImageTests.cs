@@ -1,7 +1,7 @@
 namespace LouisAgent.SiteFramework.Tests.Host;
 
 /// <summary>
-/// The framework's image carries the docs the framework Orbi reads (F164.2 step 2), laid out as the repo lays them so
+/// The framework's image carries the docs the framework Orbi reads, laid out as the repo lays them so
 /// their links hold, and its host is given the settings the public Orbi's is: the model, the door open to its agent,
 /// and its words paced once, by the server; on the PC as in its run profile.
 /// </summary>
@@ -49,8 +49,8 @@ public class FrameworkImageTests
 
     /// <summary>
     /// The compose service gives the host the model, the open door to the framework Orbi at the cap the live site
-    /// has, 20 sessions a day (F164.3, Louis's pick A of three), and pacing; and a data folder of its own on the PC,
-    /// where its evals keep their runs and their recordings (F126.5.2).
+    /// has, 20 sessions a day, and pacing; and a data folder of its own on the PC,
+    /// where its evals keep their runs and their recordings.
     /// </summary>
     [TestCase("- path: ../config/.env.anthropic")]
     [TestCase("OPEN_IDENTITIES: louis-agent-framework")]

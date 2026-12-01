@@ -168,7 +168,7 @@ public class ReplayResolutionTests
         Assert.That(Resolve(Request(replay: new ReplayRequest(null, null))).Replay, Is.Null);
     }
 
-    // Rule 4: model: true is for web replay only (F18 step 4e).
+    // Rule 4: model: true is for web replay only.
 
     /// <summary>Replaying the web can replay the model's answers too.</summary>
     [Test]

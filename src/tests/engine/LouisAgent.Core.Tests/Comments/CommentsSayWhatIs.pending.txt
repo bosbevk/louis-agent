@@ -206,7 +206,6 @@ src/engine/LouisAgent.Core/Agent/Turns/Pacing/WaitingText.cs
 src/engine/LouisAgent.Core/Agent/Turns/ToolCallText.cs
 src/engine/LouisAgent.Core/Agent/Turns/TurnEnding.cs
 src/engine/LouisAgent.Core/Agent/Turns/TurnTools.cs
-src/engine/LouisAgent.Core/Config/AgentOptions.cs
 src/engine/LouisAgent.Core/Config/AuthMode.cs
 src/engine/LouisAgent.Core/Config/CacheLifetime.cs
 src/engine/LouisAgent.Core/Config/EnvFile.cs
@@ -597,9 +596,6 @@ src/site/LouisAgent.SiteApi/Resumes/ResumeStore.cs
 src/site/LouisAgent.SiteApi/Resumes/StoredResumeSource.cs
 src/site/LouisAgent.SiteFramework/Components/Orbi/OrbiAsks.cs
 src/site/LouisAgent.SiteFramework/FrameworkAreas.cs
-src/site/LouisAgent.SiteNow/Reading/Busy/BusyRule.cs
-src/site/LouisAgent.SiteNow/Reading/HeadlineReader.cs
-src/site/LouisAgent.SiteNow/Reading/ItemId.cs
 src/tests/engine/LouisAgent.Choices.Tests/SettingChoiceErrorTests.cs
 src/tests/engine/LouisAgent.Choices.Tests/SettingChoiceTests.cs
 src/tests/engine/LouisAgent.Choices.Tests/SettingChoiceWireNameTests.cs
@@ -659,7 +655,6 @@ src/tests/engine/LouisAgent.Core.Tests/Composition/Prompts/PromptLayoutTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Composition/Sessions/TurnIdentityTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Composition/Sites/SiteFocusesTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Composition/Words/PartWordsTests.cs
-src/tests/engine/LouisAgent.Core.Tests/Config/AgentOptionsTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Config/EnvFileTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Config/LlmOptionsTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Config/ToolSearch/ToolSearchSettingTests.cs
@@ -755,7 +750,6 @@ src/tests/engine/LouisAgent.Core.Tests/RepeatedNames/Scanning/SourceTree.cs
 src/tests/engine/LouisAgent.Core.Tests/RepeatedNames/Scanning/StringLiterals.cs
 src/tests/engine/LouisAgent.Core.Tests/RepeatedNames/WireTextTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Sessions/Files/TurnSessionFilesTests.cs
-src/tests/engine/LouisAgent.Core.Tests/Sessions/Replay/Store/ReplayStoreTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Sessions/SubSessions/AgentWorkTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Sessions/SubSessions/SubSessionRegistryTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Sizes/CodeLineCountTests.cs
@@ -775,7 +769,6 @@ src/tests/engine/LouisAgent.Core.Tests/Usage/Sinks/SpendTallyTests.cs
 src/tests/engine/LouisAgent.Core.Web.Tests/Browsing/Policy/RenderPolicyTests.cs
 src/tests/engine/LouisAgent.Core.Web.Tests/Browsing/RedirectBodiesTests.cs
 src/tests/engine/LouisAgent.Core.Web.Tests/Browsing/WebBrowserFactoryTests.cs
-src/tests/engine/LouisAgent.Core.Web.Tests/Fetching/HtmlTextLeadImageTests.cs
 src/tests/engine/LouisAgent.Core.Web.Tests/Fetching/HtmlTextTests.cs
 src/tests/engine/LouisAgent.Core.Web.Tests/Fetching/LeadImageOpenToAPackTests.cs
 src/tests/engine/LouisAgent.Core.Web.Tests/Rendering/Providers/ChromePageRendererTests.cs
@@ -885,7 +878,6 @@ src/tests/hosts/LouisAgent.Api.Tests/Sessions/DelegationToolsetsTests.cs
 src/tests/hosts/LouisAgent.Api.Tests/Sessions/Facts/ChatFactsTests.cs
 src/tests/hosts/LouisAgent.Api.Tests/Sessions/Opening/SessionRequestTests.cs
 src/tests/hosts/LouisAgent.Api.Tests/Sessions/Requests/CreateSessionRequestTests.cs
-src/tests/hosts/LouisAgent.Api.Tests/Sessions/Requests/ReplayResolutionTests.cs
 src/tests/hosts/LouisAgent.Api.Tests/Sessions/SessionCreatedTests.cs
 src/tests/hosts/LouisAgent.Api.Tests/Sessions/SessionFilesKeptTests.cs
 src/tests/hosts/LouisAgent.Api.Tests/Sessions/SessionIdentityTests.cs
@@ -997,7 +989,6 @@ src/tests/site/LouisAgent.Site.Tests/Styles/StylesheetTests.cs
 src/tests/site/LouisAgent.SiteFramework.Tests/Admin/FrameworkAdminTests.cs
 src/tests/site/LouisAgent.SiteFramework.Tests/Evals/FrameworkEvalFileTests.cs
 src/tests/site/LouisAgent.SiteFramework.Tests/Host/FrameworkEvalRoutesTests.cs
-src/tests/site/LouisAgent.SiteFramework.Tests/Host/FrameworkImageTests.cs
 src/tests/site/LouisAgent.SiteFramework.Tests/Host/FrameworkSiteTests.cs
 src/tests/site/LouisAgent.SiteFramework.Tests/Layout/FrameworkLayoutTests.cs
 src/tests/site/LouisAgent.SiteFramework.Tests/Meta/SiteCardsTests.cs
@@ -1005,8 +996,6 @@ src/tests/site/LouisAgent.SiteFramework.Tests/Meta/SiteIconsTests.cs
 src/tests/site/LouisAgent.SiteFramework.Tests/Meta/SitemapTests.cs
 src/tests/site/LouisAgent.SiteFramework.Tests/Pages/SiteMapTests.cs
 src/tests/site/LouisAgent.SiteFramework.Tests/Styles/StylesheetTests.cs
-src/tests/site/LouisAgent.SiteNow.Tests/NowCacheTests.cs
-src/tests/site/LouisAgent.SiteNow.Tests/Reading/Busy/BusyRuleTests.cs
 src/tests/site/LouisAgent.SiteNow.Tests/Reading/ItemIdTests.cs
 src/tests/site/LouisAgent.SiteNow.Tests/Reading/WorkLog/WorkLogReaderTests.cs
 src/tests/tools/LouisAgent.DocDiagrams.Tests/BothFamiliesDrawTests.cs
@@ -1565,7 +1554,6 @@ src/web/LouisAgent.Web.Framework/Content/Cost/CostAndEvals.cs
 src/web/LouisAgent.Web.Framework/Content/Cost/CostExample.cs
 src/web/LouisAgent.Web.Framework/Content/Examples/ExampleHome.cs
 src/web/LouisAgent.Web.Framework/Content/Examples/FrameworkExample.cs
-src/web/LouisAgent.Web.Framework/Content/Examples/FrameworkExamples.cs
 src/web/LouisAgent.Web.Framework/Content/Features/FeatureArea.cs
 src/web/LouisAgent.Web.Framework/Content/Features/FrameworkFeature.cs
 src/web/LouisAgent.Web.Framework/Content/Features/FrameworkFeatures.cs
