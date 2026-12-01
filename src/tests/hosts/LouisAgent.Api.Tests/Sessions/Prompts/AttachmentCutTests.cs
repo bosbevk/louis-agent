@@ -6,6 +6,7 @@ using LouisAgent.Api.Sessions.Prompts;
 using LouisAgent.Api.Sessions.Store;
 using LouisAgent.Api.Testing;
 using LouisAgent.Choices;
+using LouisAgent.SessionStream.Wire.Requests;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace LouisAgent.Api.Tests.Sessions.Prompts;
@@ -66,6 +67,23 @@ public class AttachmentCutTests
         var restored = await AgentSessionsTests.Sessions(apiLimits: capped, store: store).GetAsync(opened.Id);
 
         Assert.That(restored!.Attachments["groot.txt"], Has.Length.EqualTo(10));
+    }
+
+    /// <summary>
+    /// A turn is saved with its attachments cut at the host's length too, so the store never keeps more of a file
+    /// than a chat can use.
+    /// </summary>
+    [Test]
+    public async Task ASavedTurn_KeepsItsAttachments_ToTheHostsLength()
+    {
+        var capped = new ApiLimits { AttachmentCharacters = 10 };
+        var sessions = AgentSessionsTests.Sessions(apiLimits: capped);
+        var session = await sessions.CreateAsync(new SessionRequest([TestToolset.Files.Wire()]));
+        var sent = new SendMessageRequest("read it", [new AttachmentRequest("groot.txt", new string('x', 20))]);
+
+        var save = sessions.TurnSaveFor(session, sent);
+
+        Assert.That(save!.Attachments["groot.txt"], Has.Length.EqualTo(10));
     }
 
     /// <summary>

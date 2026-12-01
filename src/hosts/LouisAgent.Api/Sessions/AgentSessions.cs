@@ -1,6 +1,7 @@
 using LouisAgent.Api.Config.Limits;
 using LouisAgent.Api.Endpoints.Routing;
 using LouisAgent.Api.Sessions.Opening;
+using LouisAgent.Api.Sessions.Prompts;
 using LouisAgent.Api.Sessions.Store;
 using LouisAgent.SessionStream.Wire.Requests;
 using LouisAgent.Choices;
@@ -109,13 +110,15 @@ internal sealed class AgentSessions(AgentEngineFactory engines, ApiLimits limits
 
     /// <summary>
     /// How a turn of this session is saved when it ends: from the history as it stands now, with the message's text
-    /// attachments, none for a turn no message opened; none for an eval trial's session, which is never stored.
+    /// attachments cut at the host's length as the chat keeps them; none for an eval trial's session, which is never
+    /// stored.
     /// </summary>
     public TurnSave? TurnSaveFor(AgentSession session, SendMessageRequest? request = null)
     {
         if (session.Replay is not null) return null;
         var text = (request?.Attachments ?? []).Where(attachment => attachment.Bytes is null)
-            .ToDictionary(attachment => attachment.Name, attachment => attachment.Content ?? string.Empty);
+            .ToDictionary(attachment => attachment.Name,
+                attachment => AttachmentCut.Of(attachment.Content ?? string.Empty, limits).Kept);
         return new TurnSave(_store, session.Conversation.Messages.Count, text);
     }
 
