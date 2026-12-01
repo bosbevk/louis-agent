@@ -65,13 +65,14 @@ internal sealed class AcpServer
     /// <param name="output">
     /// Where the replies and notifications go; stdout in Rider (the protocol), a buffer in a test.
     /// </param>
+    /// <param name="settings">The server's settings: where the IDE's folders are mounted; none, no mappings.</param>
     public AcpServer(AgentEngine agent, AcpLimits limits, bool usageInChat = false, TextReader? input = null,
-        TextWriter? output = null)
+        TextWriter? output = null, AcpSettings? settings = null)
     {
         _agent = agent;
         _lines = new StoppableLineReader(input ?? Console.In);
         _writer = new JsonRpcWriter(output ?? Console.Out);
-        var paths = ContainerPaths.FromEnvironment();
+        var paths = ContainerPaths.Of(settings?.MountMappings);
         _clientRequests = new ClientRequests(_writer);
         var relay = new TurnRelay(agent, _writer, new PermissionAsk(_clientRequests));
         _prompts = new PromptHandler(agent, usageInChat, _writer, new PromptBuilder(paths, limits), new GitRoots(paths),

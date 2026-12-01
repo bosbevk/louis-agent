@@ -30,15 +30,18 @@ public static class AcpHost
     public static Task RunAcpAsync(this IHost host) => GuardAsync(() =>
     {
         var limits = host.Services.GetRequiredService<AcpLimits>();
-        return host.RunAgentAsync((context, stopping) => ServeAsync(context, limits, stopping));
+        var settings = host.Services.GetRequiredService<AcpSettings>();
+        return host.RunAgentAsync((context, stopping) => ServeAsync(context, limits, settings, stopping));
     });
 
     /// <summary>
     /// Serves Rider on the host's engine until it closes the pipe, or until the host is stopping, when the server stops
     /// waiting for stdin and waits for the requests it started.
     /// </summary>
-    private static Task ServeAsync(AgentHostContext host, AcpLimits limits, CancellationToken stopping) =>
-        new AcpServer(host.Engine, limits, usageInChat: host.Agent.UsageInChat).RunAsync(stopping);
+    private static Task ServeAsync(AgentHostContext host, AcpLimits limits, AcpSettings settings,
+        CancellationToken stopping) =>
+        new AcpServer(host.Engine, limits, usageInChat: host.Agent.UsageInChat, settings: settings)
+            .RunAsync(stopping);
 
     /// <summary>Runs the server, and logs why if it fails.</summary>
     private static async Task GuardAsync(Func<Task> serve)
