@@ -1,5 +1,5 @@
+using LouisAgent.Composition.Settings;
 // The data annotations' Range, the one the options validator reads.
-
 using SettingRange = System.ComponentModel.DataAnnotations.RangeAttribute;
 
 namespace LouisAgent.Core.Config.Limits;
@@ -13,7 +13,7 @@ public sealed class WebLimits
     private const long Megabyte = 1024 * 1024;
 
     /// <summary>The largest page or file a fetch reads, in bytes: 5 MB.</summary>
-    [SettingRange(typeof(long), "1", "9223372036854775807")]
+    [SettingRange(typeof(long), SettingBounds.OneByte, SettingBounds.MostBytes)]
     public long PageBytes { get; set; } = 5 * Megabyte;
 
     /// <summary>The redirects one fetch follows, each checked again before it is.</summary>
@@ -25,14 +25,14 @@ public sealed class WebLimits
     public int BrowserPages { get; set; } = 4;
 
     /// <summary>How long the browser waits for a page to load.</summary>
-    [SettingRange(typeof(TimeSpan), "00:00:01", "1.00:00:00")]
+    [SettingRange(typeof(TimeSpan), SettingBounds.OneSecond, SettingBounds.OneDay)]
     public TimeSpan PageLoadTimeout { get; set; } = TimeSpan.FromSeconds(30);
 
     /// <summary>The longest the browser waits for a loaded page to stop changing.</summary>
-    [SettingRange(typeof(TimeSpan), "00:00:01", "1.00:00:00")]
+    [SettingRange(typeof(TimeSpan), SettingBounds.OneSecond, SettingBounds.OneDay)]
     public TimeSpan PageSettleTimeout { get; set; } = TimeSpan.FromSeconds(10);
 
     /// <summary>How long one fetch's request may take before the site is given up on.</summary>
-    [SettingRange(typeof(TimeSpan), "00:00:01", "1.00:00:00")]
+    [SettingRange(typeof(TimeSpan), SettingBounds.OneSecond, SettingBounds.OneDay)]
     public TimeSpan FetchTimeout { get; set; } = TimeSpan.FromSeconds(20);
 }

@@ -1,5 +1,5 @@
+using LouisAgent.Composition.Settings;
 // The data annotations' Range, the one the options validator reads.
-
 using SettingRange = System.ComponentModel.DataAnnotations.RangeAttribute;
 
 namespace LouisAgent.Api.Config;
@@ -25,6 +25,6 @@ public sealed class SessionStoreOptions
     public string? Url { get; set; }
 
     /// <summary>How long an idle chat is kept: 30 days, and at least a second.</summary>
-    [SettingRange(typeof(TimeSpan), "00:00:01", "10675199.02:48:05")]
+    [SettingRange(typeof(TimeSpan), SettingBounds.OneSecond, SettingBounds.LongestTime)]
     public TimeSpan Retention { get; set; } = TimeSpan.FromDays(30);
 }

@@ -1,4 +1,5 @@
 using LouisAgent.Composition.Messages;
+using LouisAgent.Composition.Settings;
 using LouisAgent.Core.Config.Messages;
 using LouisAgent.Core.Config.Messages.Holes.Llm;
 using Microsoft.Extensions.AI;
@@ -107,7 +108,7 @@ public sealed class LlmOptions
     /// GPU writes about five tokens a second, so one reply can take minutes; HttpClient's default 100 seconds cancelled
     /// replies Ollama was still writing.
     /// </summary>
-    [SettingRange(typeof(TimeSpan), "00:00:01", "1.00:00:00")]
+    [SettingRange(typeof(TimeSpan), SettingBounds.OneSecond, SettingBounds.OneDay)]
     public TimeSpan Timeout { get; set; } = TimeSpan.FromMinutes(10);
 
     /// <summary>

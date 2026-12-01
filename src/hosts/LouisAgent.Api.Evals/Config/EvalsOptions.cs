@@ -1,7 +1,6 @@
-// The data annotations' Range, the one the options validator reads.
-
 using LouisAgent.Composition.Settings;
 using LouisAgent.Core.Config;
+// The data annotations' Range, the one the options validator reads.
 using SettingRange = System.ComponentModel.DataAnnotations.RangeAttribute;
 
 namespace LouisAgent.Api.Evals.Config;
@@ -41,7 +40,7 @@ public sealed class EvalsOptions
     /// <summary>
     /// How long the agent may take over a turn before its answer starts: 10 minutes, as a slow turn needs.
     /// </summary>
-    [SettingRange(typeof(TimeSpan), "00:00:01", "1.00:00:00")]
+    [SettingRange(typeof(TimeSpan), SettingBounds.OneSecond, SettingBounds.OneDay)]
     public TimeSpan TurnTime { get; set; } = TimeSpan.FromMinutes(10);
 
     /// <summary>The folder a run is kept in, under the data folder; none without one.</summary>
