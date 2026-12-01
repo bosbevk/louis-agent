@@ -34,10 +34,11 @@ first step ([src/docs/CLAUDE.md](src/docs/CLAUDE.md), rule 3), never here; the n
 tag `pre-work-log` (2026-11-07). When an item is finished its row moves to the [work log](src/docs/work-log.md). The
 known limitations below are facts about today, not tasks.
 
-## Open (112)
+## Open (113)
 
 | Id | What | Phase | Detail |
 |---|---|---|---|
+| F188 | A loader a page shows while it waits (Louis, 2026-12-01, of /now: "we must show a loader here, build a loader control we can reuse, and use it here"; his picks that day: the windows light up, named shapes on one control, the light stops after about five seconds): a `Loader` in the framework's web draws the outline of what is coming, `Lines`, `Window` or `Board`, and /now shows it until its report lands | Now | [plan](src/docs/plans/F188-a-loader-while-a-page-waits.md) |
 | F41 | Drafts and approvals: F41.1 each tool's effect (done), F41.2 approval per effect in the chat (done), F41.3 typed drafts | Now, F41.1 and F41.2 done; F41.3 after CL81 | [plan](src/docs/plans/F41-drafts-and-approvals.md) |
 | FX305 | A chat answers only to who opened it (Louis's pick, 2026-11-30, the API release's first job): a chat keeps its opener (`SessionOpener`) but no route compares a later caller with it, so a second signed-in person, or anyone with the key, who has a chat's id can carry it on; every chat route checks the caller against the opener, and the operator's key alone reaches every chat | Now, after F41 | — |
 | FX310 | The lock rule's test sees all of the rule (Louis's pick, 2026-12-01, on FX309's review): `LocksStaySynchronousTests` finds a `lock` statement in async code, but not a lock in top-level statements that await, `Monitor.Enter`/`TryEnter` in async code, or a blocking `SemaphoreSlim.Wait()` there; the last through Roslyn's semantic model, the method's own symbol, not a search for `.Wait(`. Its cases: `Wait()` in an async method fails, `Wait(0)` passes, a synchronous helper with a lock called from async code passes, `Monitor.Enter`/`TryEnter` in async code fail, top-level statements with an await and a lock fail, another type's `Wait()` passes | Now, after FX309 | — |
