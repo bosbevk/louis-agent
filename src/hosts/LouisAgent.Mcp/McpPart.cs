@@ -27,7 +27,7 @@ public static class McpPart
     /// <summary>Serves the agent's tools to an MCP client, over the transport the settings name.</summary>
     public static LouisAgentBuilder Mcp(this LouisAgentBuilder agent)
     {
-        agent.Services.AddSingleton(new BoundSection(McpSettings.Section, typeof(McpSettings)));
+        SettingsSection.Bind<McpSettings>(agent.Services, McpSettings.Section);
         Register(agent.Services, ChosenTransport.On(agent.Services));
         return agent;
     }

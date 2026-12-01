@@ -53,9 +53,8 @@ public static class McpHost
     {
         if (builder is WebApplicationBuilder web)
         {
-            web.Services.AddOptions<McpSettings>().BindConfiguration(McpSettings.Section);
             await using var app = web.Build();
-            McpKeyGate.Use(app, app.Services.GetRequiredService<IOptions<McpSettings>>().Value);
+            McpKeyGate.Use(app, app.Services.GetRequiredService<McpSettings>());
             app.MapMcp();
             await run(app);
             return;

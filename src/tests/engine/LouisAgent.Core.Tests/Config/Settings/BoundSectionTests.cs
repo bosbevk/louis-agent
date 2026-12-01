@@ -9,6 +9,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Options;
 
 namespace LouisAgent.Core.Tests.Config.Settings;
 
@@ -36,6 +37,57 @@ public class BoundSectionTests
             new BoundSection(CoreSettingsBinding.LimitsSection, typeof(EngineLimits)),
             new BoundSection(RecordedOptions.Section, typeof(RecordedOptions))
         }));
+    }
+
+    /// <summary>A section bound the one way is recorded, and its bound value is handed out by type.</summary>
+    [Test]
+    public void ASectionBound_IsRecorded_AndItsValueGivenByType()
+    {
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection([KeyValuePair.Create<string, string?>("Sample:Count", "3")])
+            .Build();
+        var services = new ServiceCollection();
+        services.AddSingleton<IConfiguration>(configuration);
+        SettingsSection.Bind<SampleOptions, SampleChecks>(services, "Sample");
+        using var provider = services.BuildServiceProvider();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(Sections.BoundIn(services),
+                Is.EqualTo(new[] { new BoundSection("Sample", typeof(SampleOptions)) }));
+            Assert.That(provider.GetRequiredService<SampleOptions>().Count, Is.EqualTo(3));
+        });
+    }
+
+    /// <summary>A value its check refuses stops the host as it starts, not at the first reader.</summary>
+    [Test]
+    public void AValueItsCheckRefuses_StopsTheStart()
+    {
+        var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings
+        {
+            Configuration = new ConfigurationManager()
+        });
+        builder.Configuration.AddInMemoryCollection([KeyValuePair.Create<string, string?>("Sample:Count", "0")]);
+        SettingsSection.Bind<SampleOptions, SampleChecks>(builder.Services, "Sample");
+        using var host = builder.Build();
+
+        Assert.That(async () => await host.StartAsync(),
+            Throws.TypeOf<OptionsValidationException>().With.Message.Contains("Sample:Count"));
+    }
+
+    /// <summary>A part's settings, as small as one can be.</summary>
+    public sealed class SampleOptions
+    {
+        /// <summary>A number the check holds above zero.</summary>
+        public int Count { get; set; } = 1;
+    }
+
+    /// <summary>The check of the sample: a count of zero or less is refused, naming its key.</summary>
+    private sealed class SampleChecks : IValidateOptions<SampleOptions>
+    {
+        /// <summary>Refuses a count that isn't above zero.</summary>
+        public ValidateOptionsResult Validate(string? name, SampleOptions options) =>
+            options.Count > 0 ? ValidateOptionsResult.Success : ValidateOptionsResult.Fail("Sample:Count");
     }
 
     /// <summary>A pack's settings, in a section of their own.</summary>

@@ -314,6 +314,11 @@ behaviour unchanged, one source for every environment. Skill 18 in [GOAL.md](../
 - **2026-12-01, second review B2, how a bound choice refuses a number: "A converter on each enum".** A
   `SettingChoiceConverter<TEnum>` in `LouisAgent.Choices` reads what the binder hands it through `SettingChoice`, and
   each choice enum a host binds names it, so the binder refuses a number or an unknown word and names the key.
+- **2026-12-01, second review B6 and N6, the parts that read their section ahead.** Every part binds its section
+  through `SettingsSection.Bind`, which records it, binds it, checks it at start and registers its value. Three read
+  theirs while the host is composed, since what they register depends on it, and record the section the same way:
+  the accounts (no database, no account service), the site's résumé store (its folder), and a pack's settings (the
+  catalogue is built from them).
 
 ---
 [Docs index](../README.md) · Related: [Plans](README.md) · [Work log](../work-log.md)

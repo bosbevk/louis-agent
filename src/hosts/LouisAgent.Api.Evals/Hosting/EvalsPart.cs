@@ -26,10 +26,7 @@ public static class EvalsPart
     public static LouisAgentBuilder Evals(this LouisAgentBuilder agent)
     {
         // Their settings, the host's Evals section, checked as the host starts.
-        agent.Services.AddSingleton(new BoundSection(EvalsOptions.Section, typeof(EvalsOptions)));
-        agent.Services.AddOptionsWithValidateOnStart<EvalsOptions>().BindConfiguration(EvalsOptions.Section);
-        agent.Services.AddSingleton<IValidateOptions<EvalsOptions>, EvalsOptionsValidator>();
-        agent.Services.AddSingleton(provider => provider.GetRequiredService<IOptions<EvalsOptions>>().Value);
+        SettingsSection.Bind<EvalsOptions, EvalsOptionsValidator>(agent.Services, EvalsOptions.Section);
 
         agent.Services.AddEvals(Judge);
         agent.Services.AddSingleton(new HostPart(HostStage.Routes, MapRoutes));

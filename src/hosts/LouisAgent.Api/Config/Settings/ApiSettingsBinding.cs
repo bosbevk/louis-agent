@@ -45,23 +45,16 @@ public static class ApiSettingsBinding
     {
         if (services.Any(s => s.ServiceType == typeof(ApiSettings))) return;
 
-        services.AddSingleton(new BoundSection(Section, typeof(ApiSettings)));
-        services.AddSingleton(new BoundSection(LimitsSection, typeof(ApiLimits)));
-
-        services.AddOptionsWithValidateOnStart<ApiSettings>().BindConfiguration(Section);
+        SettingsSection.Bind<ApiSettings, ApiSettingsValidator>(services, Section);
         services.AddSingleton<IPostConfigureOptions<ApiSettings>, ApiSettingsDefaults>();
-        services.AddSingleton<IValidateOptions<ApiSettings>, ApiSettingsValidator>();
         services.AddSingleton<IValidateOptions<ApiSettings>, ApiSettingsChecks>();
 
-        services.AddSingleton(provider => provider.GetRequiredService<IOptions<ApiSettings>>().Value);
         services.TryAddSingleton(provider => provider.GetRequiredService<ApiSettings>().Door);
         services.AddSingleton(provider => provider.GetRequiredService<ApiSettings>().Sessions);
         services.AddSingleton(provider => provider.GetRequiredService<ApiSettings>().Admin);
         services.AddSingleton(provider => provider.GetRequiredService<ApiSettings>().SiteAddress);
         services.AddSingleton(provider => SessionDatabase.For(provider.GetRequiredService<SessionStoreOptions>()));
 
-        services.AddOptionsWithValidateOnStart<ApiLimits>().BindConfiguration(LimitsSection);
-        services.AddSingleton<IValidateOptions<ApiLimits>, ApiLimitsValidator>();
-        services.AddSingleton(provider => provider.GetRequiredService<IOptions<ApiLimits>>().Value);
+        SettingsSection.Bind<ApiLimits, ApiLimitsValidator>(services, LimitsSection);
     }
 }

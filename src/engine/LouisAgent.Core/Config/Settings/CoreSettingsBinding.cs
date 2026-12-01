@@ -45,20 +45,13 @@ public static class CoreSettingsBinding
     /// <summary>Binds core's settings from the host's configuration, worked out and checked at start.</summary>
     public static void Add(IServiceCollection services)
     {
-        services.AddSingleton(new BoundSection(AgentSection, typeof(AgentOptions)));
-        services.AddSingleton(new BoundSection(LlmSection, typeof(LlmSettings)));
-        services.AddSingleton(new BoundSection(LimitsSection, typeof(EngineLimits)));
-
-        services.AddOptionsWithValidateOnStart<AgentOptions>().BindConfiguration(AgentSection);
+        SettingsSection.Bind<AgentOptions, AgentOptionsChecks>(services, AgentSection);
         services.AddSingleton<IPostConfigureOptions<AgentOptions>, AgentOptionsDefaults>();
-        services.AddSingleton<IValidateOptions<AgentOptions>, AgentOptionsChecks>();
 
-        services.AddOptionsWithValidateOnStart<LlmSettings>().BindConfiguration(LlmSection);
+        SettingsSection.Bind<LlmSettings, LlmSettingsChecks>(services, LlmSection);
         services.AddSingleton<IPostConfigureOptions<LlmSettings>, LlmSettingsDefaults>();
-        services.AddSingleton<IValidateOptions<LlmSettings>, LlmSettingsChecks>();
 
-        services.AddOptionsWithValidateOnStart<EngineLimits>().BindConfiguration(LimitsSection);
-        services.AddSingleton<IValidateOptions<EngineLimits>, EngineLimitsValidator>();
+        SettingsSection.Bind<EngineLimits, EngineLimitsValidator>(services, LimitsSection);
 
         // The host is handed them as one value, read when it is first asked for.
         services.AddSingleton(provider => new CoreSettings(

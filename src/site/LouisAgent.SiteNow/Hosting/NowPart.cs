@@ -41,8 +41,7 @@ public static class NowPart
     public static LouisAgentBuilder SiteNow(this LouisAgentBuilder agent)
     {
         // Its setting, the host's Now section.
-        agent.Services.AddSingleton(new BoundSection(NowOptions.Section, typeof(NowOptions)));
-        agent.Services.AddOptions<NowOptions>().BindConfiguration(NowOptions.Section);
+        SettingsSection.Bind<NowOptions>(agent.Services, NowOptions.Section);
 
         // The host's own clock when it has one, so the cache and the rest of the host read the same time.
         agent.Services.TryAddSingleton(TimeProvider.System);
@@ -57,7 +56,7 @@ public static class NowPart
     {
         var client = services.GetRequiredKeyedService<HttpClient>(ClientKey);
         var log = services.GetRequiredService<ILogger<GitHubRepo>>();
-        var options = services.GetRequiredService<IOptions<NowOptions>>().Value;
+        var options = services.GetRequiredService<NowOptions>();
         return new GitHubRepo(client, log) { Options = options };
     }
 

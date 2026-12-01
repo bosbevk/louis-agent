@@ -1,3 +1,4 @@
+using LouisAgent.Composition.Settings;
 using LouisAgent.Core.Config;
 
 namespace LouisAgent.Mcp.Config;
@@ -16,8 +17,12 @@ public sealed class McpSettings
     /// <summary>The section the settings are read from.</summary>
     public const string Section = "Mcp";
 
-    /// <summary>The key every call to the MCP server over HTTP presents, a secret.</summary>
-    public string? ApiKey { get; set; }
+    /// <summary>The key every call to the MCP server over HTTP presents, a secret; blank is none.</summary>
+    public string? ApiKey
+    {
+        get;
+        set => field = SettingText.Given(value);
+    }
 
     /// <summary>Whether it may serve over HTTP without a key: required, the default, or off on purpose.</summary>
     public AuthMode Auth { get; set; } = AuthMode.Required;
@@ -26,5 +31,9 @@ public sealed class McpSettings
     /// stdio, the default, or http: the transport the server is built for. Read once, before the host's builder is
     /// made, by <c>McpTransportSetting</c>.
     /// </summary>
-    public string? Transport { get; set; }
+    public string? Transport
+    {
+        get;
+        set => field = SettingText.Given(value);
+    }
 }

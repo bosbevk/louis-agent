@@ -1,8 +1,6 @@
 using LouisAgent.Acp.Config;
 using LouisAgent.Core.Config.Settings;
 using LouisAgent.Core.Hosting.Builder;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
 
 namespace LouisAgent.Acp;
 
@@ -16,10 +14,7 @@ public static class AcpPart
     /// <summary>Takes the ACP server's limits from the configuration; one out of range stops the start.</summary>
     public static LouisAgentBuilder Acp(this LouisAgentBuilder agent)
     {
-        agent.Services.AddSingleton(new BoundSection(AcpLimits.Section, typeof(AcpLimits)));
-        agent.Services.AddOptionsWithValidateOnStart<AcpLimits>().BindConfiguration(AcpLimits.Section);
-        agent.Services.AddSingleton<IValidateOptions<AcpLimits>, AcpLimitsValidator>();
-        agent.Services.AddSingleton(provider => provider.GetRequiredService<IOptions<AcpLimits>>().Value);
+        SettingsSection.Bind<AcpLimits, AcpLimitsValidator>(agent.Services, AcpLimits.Section);
         return agent;
     }
 }
