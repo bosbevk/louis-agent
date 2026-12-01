@@ -7,8 +7,9 @@
         <Nullable>enable</Nullable>
         <ImplicitUsings>enable</ImplicitUsings>
         <RootNamespace>LouisAgent.Starter.Api</RootNamespace>
-        <!-- The developer's secrets, outside the repository, which a Development run reads. -->
-        <UserSecretsId>louis-agent</UserSecretsId>
+        <!-- The developer's secrets, outside the repository, which a Development run reads; the starter's own, so a
+             site copied from it never reads another program's keys. -->
+        <UserSecretsId>louis-agent-starter</UserSecretsId>
     </PropertyGroup>
 
     <ItemGroup>

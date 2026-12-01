@@ -24,10 +24,13 @@ public class StarterAppSettingsTests
     [Test]
     public void ALocalRun_SetsOnlyTheSettingsTheFileNames() => Assert.That(UnknownSettings.In(Folder), Is.Empty);
 
-    /// <summary>A local run reads the developer's own secrets, from the one store every program shares.</summary>
+    /// <summary>
+    /// A local run reads the developer's own secrets from a store of the starter's own, so a site copied from it never
+    /// reads this repository's keys.
+    /// </summary>
     [Test]
-    public void TheProgram_ReadsTheDevelopersSecrets() =>
-        Assert.That(DeveloperSecrets.IdOf(typeof(StarterApiComposition)), Is.EqualTo(DeveloperSecrets.Id));
+    public void TheProgram_ReadsSecretsOfItsOwn() =>
+        Assert.That(DeveloperSecrets.IdOf(typeof(StarterApiComposition)), Is.EqualTo("louis-agent-starter"));
 
     /// <summary>The file holds every section the composition binds, every setting at its default.</summary>
     [Test]

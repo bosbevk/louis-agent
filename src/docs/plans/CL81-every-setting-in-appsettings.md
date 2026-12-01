@@ -343,6 +343,24 @@ behaviour unchanged, one source for every environment. Skill 18 in [GOAL.md](../
   core's `Config/Choices`; `WebSearchProviderKind` and `PageRendererKind` in Composition's `Web/Choices`, beside the
   web contracts, with no implementation moved there. An alias is declared on its member, `[SettingAlias("ddg")]`,
   for the parser and the binder alike. The parsers the text needed, and their "unknown" messages, go.
+- **2026-12-01, step 9, how a container gets its settings: "each program reads its own file", which replaces "A
+  script for docker".** Each container program gets `appsettings.Docker.json` and `appsettings.Production.json` with
+  what is fixed for its image (paths, time zone, culture, site address, the door, open identities), copied to its
+  output and image. Compose sets `DOTNET_ENVIRONMENT=Docker` and `ASPNETCORE_ENVIRONMENT=Docker` on each service, the
+  same value; Azure sets neither and runs Production. What compose takes from the shell at up time stays a compose
+  env line under its new key: `Mcp__Transport`, the agent peers, and the model profile `LLM_PROFILE` picks (its new
+  `Llm` key). The Azure yamls keep only `secretRef`s, renamed to the new keys, and the platform's own names
+  (`OTEL_SERVICE_NAME`, `ASPNETCORE_FORWARDEDHEADERS_ENABLED`). `settings.ps1` only writes the git-ignored secrets
+  env file from the user secrets. A test holds that every key in a compose environment block and a yaml env is one
+  the program binds.
+- **2026-12-01, step 9, the vault: "Vault references, renamed".** The container apps keep reading the vault
+  `puls-keys` through their yamls' references, each secret renamed to its new key (`Llm--Profiles--anthropic--ApiKey`);
+  no new package and no start-up dependency on the vault.
+- **2026-12-01, a console program started outside its folder: "Refuse, naming the folder".** A console host that
+  finds no `appsettings.json` where it started stops at once with one line naming that folder and saying to start
+  from the program's folder, rather than failing later on a missing key.
+- **2026-12-01, the starter's secrets: "Its own id".** The starter API carries `louis-agent-starter`, so a site
+  copied from it starts with a store of its own and never reads this repository's keys.
 
 ---
 [Docs index](../README.md) · Related: [Plans](README.md) · [Work log](../work-log.md)

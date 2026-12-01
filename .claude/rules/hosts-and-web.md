@@ -62,9 +62,10 @@ is the library they are built on, and it follows the same rules.
   `DOTNET_ENVIRONMENT` for a console one, so the development file is read, and a setting that differs between two
   profiles, such as the MCP server's transport. The program's settings test fails on a key its appsettings.json
   doesn't name.
-- **A local run's secrets are the developer's user secrets**, one store every program shares
+- **A local run's secrets are the developer's user secrets**, one store this repository's programs share
   (`<UserSecretsId>louis-agent</UserSecretsId>`), set with `dotnet user-secrets set "Llm:Profiles:anthropic:ApiKey"
-  … --id louis-agent`; never in a file of the repository.
+  … --id louis-agent`; never in a file of the repository. The starter keeps its own, `louis-agent-starter`, so a
+  site copied from it never reads this repository's keys.
 - **It listens on a port beside the container's**: 5071, 5081, 5091.
 
 ## Themes
