@@ -25,8 +25,8 @@ The goal and the skill map are in [GOAL.md](GOAL.md).
    A doc talks like a friend, in paragraphs, never a list of dense points; a doc touched that doesn't is rewritten in
    the same change ([the docs rules](../../.claude/rules/docs.md#what-every-doc-is)).
 9. **Source of truth:** [the work log](work-log.md) (what's next and what's done), [plans/](plans/README.md) (how
-   we're building it now), [fixes/](fixes/README.md) (what broke and why), [projects/](projects/README.md) (how each project works) and
-   [adr/](adr/README.md) (why). Update them rather than duplicating them.
+   we're building it now), [fixes/](fixes/README.md) (what broke and why), [projects/](projects/README.md) (how each
+   project works) and [adr/](adr/README.md) (why). Update them rather than duplicating them.
 10. **Ask about every finding, with three options.** When a step turns up a choice the plan or the brief doesn't
     settle (a design point, a rule that clashes with the brief, a layout or naming question, a test that can't be
     written as asked), don't choose: put each finding to Louis on its own, with three options, each with what it
@@ -104,9 +104,9 @@ page is started because it is interesting; the frontend is touched only when cor
 No new architecture goes in without a purpose tied to what the framework is meant to do, and every major piece of
 work moves the framework closer to being ready. A new feature, in core too, starts only for a need that was shown,
 a defect, something that blocks a release or a learning goal he named; anything else is an open row in the work log
-with the phase *Later* (his pick, 2026-11-30). Where the framework already does what it is meant to, testing it, its docs
-and proving it from outside come before more building. January to February 2027 is the move from building louis-agent to
-using it to build things. When a request would expand the frontend, say so and ask before planning it.
+with the phase *Later* (his pick, 2026-11-30). Where the framework already does what it is meant to, testing it, its
+docs and proving it from outside come before more building. January to February 2027 is the move from building
+louis-agent to using it to build things. When a request would expand the frontend, say so and ask before planning it.
 
 Five more ways of working, in his words:
 

@@ -96,8 +96,8 @@ A design choice the plan would have to make is put to Louis before the plan is w
 ## The records that go with it
 
 - Its row in the index of `src/docs/plans/README.md`.
-- Its row in the work log's open table, `src/docs/work-log.md`, and the count in that table's heading. A parent's
-  row says how many children it has and names them.
+- Its row in the work log's open table, `src/docs/work-log.md`, the count in that table's heading, and its kind's
+  Open count in the counts table at the top. A parent's row says how many children it has and names them.
 
 ## When the work is done
 

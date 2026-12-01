@@ -53,8 +53,8 @@ A cleanup (`CL`) finishes by the same list, and so does each child of a parent (
 10. **Fold and delete** (Louis, 2026-10-28): move what lasts in the feature's plan, and in its doc if it has one (how
     it works, its settings, its limits, its open items), into its project's design doc in
     [docs/projects/](../../../src/docs/projects/README.md), its numbers and lessons into the write-up, and any open item into the
-    work log's open table; then delete the plan and the doc, and take the doc's row out of that folder's table. The work log's row (step 1)
-    is what stays.
+    work log's open table; then delete the plan and the doc, and take the doc's row out of that folder's table. The
+    work log's row (step 1) is what stays.
 
 ## Then
 

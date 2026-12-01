@@ -12,9 +12,9 @@ changes only when what I want to learn changes. (The same text, as plain text, i
 
 ## What I'm learning: the whole agent architecture
 
-The map below covers every layer of a production AI agent, not just what the open rows plan today. For each skill it says
-what louis-agent already has, what the open rows plan, and what is **missing**: a missing skill is still part of the goal,
-and gets an open row in *Later* until it is planned. *Planned* names each item's place: its phase in
+The map below covers every layer of a production AI agent, not just what the open rows plan today. For each skill it
+says what louis-agent already has, what the open rows plan, and what is **missing**: a missing skill is still part of
+the goal, and gets an open row in *Later* until it is planned. *Planned* names each item's place: its phase in
 [the roadmap](../../ROADMAP.md), Puls's track, or a feature in *Later*. When the open rows change, update the
 *Planned* and *Missing* columns, not the skill.
 
@@ -68,8 +68,8 @@ The sources of truth are [the work log](work-log.md) for what's next, [src/docs/
 and [src/docs/specs](specs/) for why. Don't copy them here; update them.
 
 Learning comes before finishing. When a choice is between done faster and understood better, pick understood better,
-and say what was learned in the write-up. Work on one feature at a time, in the work log's order, with one step per commit,
-each with its test, and keep the existing suites green.
+and say what was learned in the write-up. Work on one feature at a time, in the work log's order, with one step per
+commit, each with its test, and keep the existing suites green.
 
 Measure, don't assume. Rerun the benchmark for every change that affects cost or quality, keep a change only if
 quality holds, and write the numbers down. When a feature finishes, bring everything along with it by following

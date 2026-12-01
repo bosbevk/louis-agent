@@ -156,7 +156,8 @@ read 2026-11-30, [ADR 0046](../adr/0046-dates-are-utc.md).
 `GitHubRepo` is the one class that knows GitHub's addresses and the shape of its answers, so the cache and the
 readers only ever see our own records. It reads the repository `bosbevk/louis-agent` on its branch `main`.
 
-A round reads two files first, one after the other, as `main` holds them: `src/docs/work-log.md` and `ROADMAP.md`. They come raw from `raw.githubusercontent.com`, as plain text.
+A round reads two files first, one after the other, as `main` holds them: `src/docs/work-log.md` and `ROADMAP.md`.
+They come raw from `raw.githubusercontent.com`, as plain text.
 
 Then it lists the commits on `main` through GitHub's REST API, at `api.github.com`. It asks for every commit since
 midnight UTC on the first of the last 21 days, a hundred to a page, newest first. It reads page after page while a
@@ -317,8 +318,8 @@ the day the copies were taken. `WorkLogReaderTests` hold a day's items and its f
 headline, no headline past sixty characters, a parent's own row going when a child is in the window and staying
 without its note when none is, and only the last 21 days read, newest first. `HeadlineReaderTests` hold a long row
 ending at its last whole clause, a long first clause at its last whole word, and a short one staying whole.
-`OpenReaderTests` hold the work log's open table read and nothing else, every open row's phase, a row with no phase it knows
-having none, and how many children a row's words count. `ChildCountTests` hold a number word or digits before
+`OpenReaderTests` hold the work log's open table read and nothing else, every open row's phase, a row with no phase it
+knows having none, and how many children a row's words count. `ChildCountTests` hold a number word or digits before
 "children", whatever stop follows it, and nothing read from words that state no count. `ItemIdTests` hold a child as
 one level down only. `CommitScopesTests` hold a scope naming its item, a subject with no item naming nothing, and an
 item keeping its latest day. `BusyRuleTests` hold the busy items in the roadmap's order, a child's id folded to its
