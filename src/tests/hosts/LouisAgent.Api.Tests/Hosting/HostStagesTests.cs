@@ -16,21 +16,21 @@ using Microsoft.Extensions.DependencyInjection;
 namespace LouisAgent.Api.Tests.Hosting;
 
 /// <summary>
-/// F140.2's stage regressions, pinned first on a host built the way the programs build theirs today, and later on the
-/// builder's: a call with no key is refused, one with the key is answered, and the admin's routes, the evals' and the
+/// The host's stages, on a host built the way a program builds it by hand and on the builder's: a call with no key is refused, one with the key is answered, and the admin's routes, the evals' and the
 /// budgets', answer only the admin key. Each holds on the old host before any program moves.
 /// </summary>
 [NonParallelizable]
 public class HostStagesTests
 {
-    /// <summary>The agent's key the host is started with, as AGENT_API_KEY.</summary>
+    /// <summary>The API's key the host is started with, as Api:ApiKey.</summary>
     private const string AgentKey = "agent-key-for-the-stage-tests";
 
-    /// <summary>The admin's key the host is started with, as ADMIN_API_KEY.</summary>
+    /// <summary>The admin's key the host is started with, as Api:Admin:Key.</summary>
     private const string AdminKey = "admin-key-for-the-stage-tests";
 
-    /// <summary>The settings the hosts read, set for each test and put back after.</summary>
-    private static readonly string[] Settings = ["AGENT_API_KEY", "ADMIN_API_KEY", "AGENT_AUTH", "OPEN_IDENTITIES"];
+    /// <summary>The settings the hosts read, by their environment names, set for each test and put back after.</summary>
+    private static readonly string[] Settings =
+        ["Api__ApiKey", "Api__Admin__Key", "Api__Auth", "Api__Door__Identities__0"];
 
     private readonly Dictionary<string, string?> _before = [];
 
@@ -39,10 +39,10 @@ public class HostStagesTests
     public void SetTheKeys()
     {
         foreach (string setting in Settings) _before[setting] = Environment.GetEnvironmentVariable(setting);
-        Environment.SetEnvironmentVariable("AGENT_API_KEY", AgentKey);
-        Environment.SetEnvironmentVariable("ADMIN_API_KEY", AdminKey);
-        Environment.SetEnvironmentVariable("AGENT_AUTH", null);
-        Environment.SetEnvironmentVariable("OPEN_IDENTITIES", null);
+        Environment.SetEnvironmentVariable("Api__ApiKey", AgentKey);
+        Environment.SetEnvironmentVariable("Api__Admin__Key", AdminKey);
+        Environment.SetEnvironmentVariable("Api__Auth", null);
+        Environment.SetEnvironmentVariable("Api__Door__Identities__0", null);
     }
 
     /// <summary>Puts the settings back as they were.</summary>
@@ -167,7 +167,7 @@ public class HostStagesTests
 
         app.UseLouisAgentKey();
         app.MapLouisAgentApi(host);
-        string? adminKey = AdminOptions.FromEnvironment().AdminKey;
+        string? adminKey = app.Services.GetRequiredService<AdminOptions>().Key;
         app.MapLouisAgentHostGroup().MapLouisAgentEvals(adminKey).MapLouisAgentBudgets(adminKey);
         return app;
     }

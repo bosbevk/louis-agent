@@ -39,8 +39,8 @@ public class FrameworkEvalReplayTests
         ["Llm:Profiles:anthropic:Model"] = "claude-haiku-5-5",
         ["Llm:Profiles:anthropic:ApiKey"] = "replay-only-never-sent",
         ["Agent:StreamPace"] = "true",
-        ["OPEN_IDENTITIES"] = "louis-agent-framework",
-        ["OPEN_SESSIONS_PER_DAY"] = "20",
+        ["Api:Door:Identities:0"] = "louis-agent-framework",
+        ["Api:Door:SessionsPerDay"] = "20",
         ["DOCS_ROOT"] = NoDocs.Value,
         ["Agent:PricesFile"] = Path.Combine(TestPaths.RepoRoot, "src", "site", "config", "prices.json"),
         ["Agent:RatesFile"] = Path.Combine(TestPaths.RepoRoot, "src", "site", "config", "rates.json")

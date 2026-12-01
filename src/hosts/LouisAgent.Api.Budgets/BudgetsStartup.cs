@@ -7,6 +7,7 @@ using LouisAgent.Api.Budgets.Store.Mongo;
 using LouisAgent.Api.Endpoints.Admin;
 using LouisAgent.Api.Endpoints.Routing;
 using LouisAgent.Api.Sessions.Facts;
+using LouisAgent.Api.Sessions.Store.Mongo;
 using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Usage.Budgets;
@@ -43,12 +44,13 @@ public static class BudgetsStartup
 
     /// <summary>
     /// The same services, from the host's context in the container, read when a service first asks for it, as the
-    /// builder registers it (F140.2).
+    /// builder registers it.
     /// </summary>
     public static IServiceCollection AddBudgets(this IServiceCollection services)
     {
-        services.AddSingleton(provider => StoreFor(provider.GetService<IMongoDatabase>()));
-        services.AddSingleton(provider => AskStoreFor(provider.GetService<IMongoDatabase>()));
+        // Kept where the chats are: the database the API's settings name, memory when they keep chats there.
+        services.AddSingleton(provider => StoreFor(provider.GetRequiredService<SessionDatabase>().Database));
+        services.AddSingleton(provider => AskStoreFor(provider.GetRequiredService<SessionDatabase>().Database));
         services.AddSingleton(provider => new BudgetCheck(provider.GetRequiredService<IBudgetStore>(),
             provider.GetRequiredService<AgentHostContext>().Spending, TimeProvider.System,
             provider.GetRequiredService<IBudgetAskStore>()));
@@ -57,7 +59,7 @@ public static class BudgetsStartup
         services.AddSingleton(provider => new BudgetHandlers(provider.GetRequiredService<IBudgetStore>(),
             provider.GetRequiredService<BudgetCheck>(), LedgerOf(provider.GetRequiredService<AgentHostContext>()),
             provider.GetRequiredService<OpenDoor>(), TimeProvider.System));
-        // A chat's ask routes (F7.3) learn of the chat through the API's one public seam for it.
+        // A chat's ask routes learn of the chat through the API's one public seam for it.
         services.AddSingleton(provider => new BudgetAskHandlers(provider.GetRequiredService<BudgetCheck>(),
             provider.GetRequiredService<IBudgetAskStore>(), provider.GetRequiredService<IChatFacts>(),
             TimeProvider.System));
@@ -71,7 +73,7 @@ public static class BudgetsStartup
     private static string? LedgerOf(AgentHostContext host) => host.Agent.UsageLedger ? host.Agent.LogDirectory : null;
 
     /// <summary>
-    /// The chats' asks' store for the database the API registered (F7.3): MongoDB's <c>budget_asks</c> when there is
+    /// The chats' asks' store for the database the chats are kept in: MongoDB's <c>budget_asks</c> when there is
     /// one, memory otherwise, as the budgets'.
     /// </summary>
     internal static IBudgetAskStore AskStoreFor(IMongoDatabase? database) =>
@@ -79,7 +81,7 @@ public static class BudgetsStartup
 
     /// <summary>
     /// Warns once in the log, as the host starts, when it keeps no ledger: nothing spent is counted, so its budgets
-    /// stop nothing, as the budgets page also says (FX275).
+    /// stop nothing, as the budgets page also says.
     /// </summary>
     internal static void SayWhenNothingIsCounted(IServiceProvider services)
     {
@@ -89,14 +91,14 @@ public static class BudgetsStartup
         log.LogWarning("{Warning}", MessageText.Format(BudgetMessage.NoLedgerNothingStops));
     }
 
-    /// <summary>The store for the database the API registered: MongoDB when there is one, memory otherwise.</summary>
+    /// <summary>The store for the database the chats are kept in: MongoDB when there is one, memory otherwise.</summary>
     internal static IBudgetStore StoreFor(IMongoDatabase? database) =>
         database is null ? new InMemoryBudgetStore() : new MongoBudgetStore(database);
 
     /// <summary>
     /// The routes, on the API's group: behind the admin key, the budgets, one at its own address, and the asks
-    /// waiting for the owner, each approved or refused at its chat's and budget's address (F7.3); beside a session's
-    /// own, a visitor's day, and the chat's ask, where it stands and going on (F7.3), which the open door
+    /// waiting for the owner, each approved or refused at its chat's and budget's address; beside a session's
+    /// own, a visitor's day, and the chat's ask, where it stands and going on, which the open door
     /// passes as it passes every call of a session it opened.
     /// </summary>
     public static IEndpointRouteBuilder MapLouisAgentBudgets(this IEndpointRouteBuilder v1, string? adminKey)

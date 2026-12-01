@@ -9,16 +9,24 @@ using Microsoft.Extensions.Time.Testing;
 namespace LouisAgent.Api.Tests.Endpoints.Routing;
 
 /// <summary>
-/// A chat's tags for one turn (FX274): a visitor's day tag is worked out for the turn, so a chat the door let in at
+/// A chat's tags for one turn: a visitor's day tag is worked out for the turn, so a chat the door let in at
 /// 23:59 counts toward the new day after midnight; a chat the door didn't let in keeps the tags it opened with.
 /// </summary>
 public class OpenDoorTurnTagsTests
 {
+    /// <summary>The door's settings: open to the guide, twice a day, its visitors' day tags salted.</summary>
+    private static OpenDoorOptions GuideDoor() => new()
+    {
+        Identities = ["guide"],
+        SessionsPerDay = 2,
+        VisitorSalt = "a-salt"
+    };
+
     /// <summary>A door open to the guide, salted, on a clock a minute before midnight, UTC.</summary>
     private static (OpenDoor Door, FakeTimeProvider Clock) Door()
     {
         var clock = new FakeTimeProvider(new DateTimeOffset(2026, 11, 29, 23, 59, 0, TimeSpan.Zero));
-        return (new OpenDoor(new OpenDoorOptions(["guide"], 2, "a-salt"), clock), clock);
+        return (new OpenDoor(GuideDoor(), clock), clock);
     }
 
     /// <summary>A visitor's chat the door let in at 23:59 counts toward the new day's tag at 00:01.</summary>
@@ -53,7 +61,7 @@ public class OpenDoorTurnTagsTests
         string? theirs = before.VisitorTagOfSession("sess_visitor");
         string? key = VisitorTag.KeyOf("a-salt", "198.51.100.7");
         var stored = new SessionHolding(true, "guide", key);
-        var after = new OpenDoor(new OpenDoorOptions(["guide"], 2, "a-salt"), clock, _ => Task.FromResult(stored));
+        var after = new OpenDoor(GuideDoor(), clock, _ => Task.FromResult(stored));
 
         await after.ConsiderAsync(Visit("203.0.113.9", "/v1/sessions/sess_visitor/messages"));
 
@@ -66,7 +74,7 @@ public class OpenDoorTurnTagsTests
     {
         var (_, clock) = Door();
         var stored = new SessionHolding(true, "guide", null);
-        var after = new OpenDoor(new OpenDoorOptions(["guide"], 2, "a-salt"), clock, _ => Task.FromResult(stored));
+        var after = new OpenDoor(GuideDoor(), clock, _ => Task.FromResult(stored));
 
         await after.ConsiderAsync(Visit("203.0.113.9", "/v1/sessions/sess_old/messages"));
 
@@ -75,14 +83,14 @@ public class OpenDoorTurnTagsTests
 
     /// <summary>
     /// A stored visitor's chat with no key, re-admitted after a restart, drops the day tag it opened with for the turn
-    /// (FX276), so no stale visitor is counted; its visitors' service tag stays.
+    /// so no stale visitor is counted; its visitors' service tag stays.
     /// </summary>
     [Test]
     public async Task AKeylessVisitorsChat_DropsItsOldTag_KeepingItsService()
     {
         var (_, clock) = Door();
         var stored = new SessionHolding(true, "guide", null);
-        var after = new OpenDoor(new OpenDoorOptions(["guide"], 2, "a-salt"), clock, _ => Task.FromResult(stored));
+        var after = new OpenDoor(GuideDoor(), clock, _ => Task.FromResult(stored));
         var opened = new UsageTags(null, null, OpenDoor.LedgerService, Visitor: "an-old-day-tag");
 
         await after.ConsiderAsync(Visit("203.0.113.9", "/v1/sessions/sess_old/messages"));
@@ -92,7 +100,7 @@ public class OpenDoorTurnTagsTests
     }
 
     /// <summary>
-    /// A child a resumed visitor's chat opens counts for the same visitor (FX277): it takes its parent's key, never
+    /// A child a resumed visitor's chat opens counts for the same visitor: it takes its parent's key, never
     /// the key of the address that resumed the parent.
     /// </summary>
     [Test]
@@ -101,7 +109,7 @@ public class OpenDoorTurnTagsTests
         var (before, clock) = Door();
         before.Admit("sess_visitor", Visit("198.51.100.7"));
         var stored = new SessionHolding(true, "guide", VisitorTag.KeyOf("a-salt", "198.51.100.7"));
-        var after = new OpenDoor(new OpenDoorOptions(["guide"], 2, "a-salt"), clock, _ => Task.FromResult(stored));
+        var after = new OpenDoor(GuideDoor(), clock, _ => Task.FromResult(stored));
         await after.ConsiderAsync(Visit("203.0.113.9", "/v1/sessions/sess_visitor/messages"));
 
         var child = Visit("203.0.113.9");

@@ -2,6 +2,7 @@ using LouisAgent.Composition.Messages;
 using System.ComponentModel;
 using LouisAgent.Api.Messages.Holes.Lookups;
 using LouisAgent.Api.Messages.Holes.Opening;
+using LouisAgent.Api.Messages.Holes.Settings;
 using LouisAgent.Api.Messages.Holes.Turns;
 
 namespace LouisAgent.Api.Messages;
@@ -58,16 +59,14 @@ public enum ApiErrorMessage
     [Holes(typeof(UnknownIdentityHoles))]
     UnknownIdentity,
 
-    [Description("SESSION_STORE is 'memory' or 'mongo': where the chats are kept.")]
-    UnknownSessionStore,
-
-    [Description("SESSION_STORE is 'mongo', so SESSION_STORE_URL must name the MongoDB the chats are kept in.")]
+    [Description("Api:Sessions:Store is Mongo, so Api:Sessions:Url must name the MongoDB the chats are kept in.")]
     SessionStoreUrlMissing,
 
     [Description("""
-                 SESSION_RETENTION is how long an idle chat is kept, a .NET duration above zero, such as 30.00:00:00 for 30 days.
+                 Api:SiteAddress:Address is a site's whole https address with no path, such as https://example.com/; got '{Address}'.
                  """)]
-    SessionRetentionInvalid,
+    [Holes(typeof(SiteAddressNotASitesHoles))]
+    SiteAddressNotASites,
 
     [Description("Turn {Number} of {Session} is already kept; a turn is written once.")]
     [Holes(typeof(KeptTurnHoles))]

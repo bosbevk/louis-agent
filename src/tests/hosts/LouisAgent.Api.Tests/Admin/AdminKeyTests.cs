@@ -1,4 +1,3 @@
-
 using LouisAgent.Web.Storage;
 
 namespace LouisAgent.Api.Tests.Admin;
@@ -10,7 +9,11 @@ namespace LouisAgent.Api.Tests.Admin;
 public class AdminKeyTests
 {
     /// <summary>Settings holding both keys.</summary>
-    private static ChatSettings Both() => new() { ApiKey = "chat-key", AdminKey = "admin-key" };
+    private static ChatSettings Both() => new()
+    {
+        ApiKey = "chat-key",
+        AdminKey = "admin-key"
+    };
 
     /// <summary>Saving an admin key leaves the chat's alone.</summary>
     [Test]
@@ -33,7 +36,7 @@ public class AdminKeyTests
     [Test]
     public void WithoutAnAdminKey_ThePortalSendsTheChatKey()
     {
-        // The server's admin key falls back to AGENT_API_KEY (AdminGate.Key), so the chat's key opens it then.
+        // The server's admin key falls back to the API's key (AdminGate.Key), so the chat's key opens it then.
         var chatOnly = new ChatSettings { ApiKey = "chat-key" };
         Assert.That(chatOnly.KeyFor(new Uri("v1/admin/benchmarks", UriKind.Relative)), Is.EqualTo("chat-key"));
     }

@@ -187,6 +187,11 @@ behaviour unchanged, one source for every environment. Skill 18 in [GOAL.md](../
 - **2026-12-01, step 6, a bad value: "Stop at start".** A setting that can't be bound, or falls outside its range,
   stops the host as it starts and names its key, the door's cap too; the door never opens on a bad value. A cap of 0
   keeps its meaning, the door shut. Louis: "fail closed at runtime, fail fast at startup."
+- **2026-12-01, step 6, where the chats' database is: "A sessions database type".** A `SessionDatabase` the API
+  registers always, worked out from `Api:Sessions` when first asked: none for the memory store, the database for
+  Mongo, and a Mongo store whose settings can't be read stops the start rather than falling back to memory. The
+  budgets ask it instead of looking for an `IMongoDatabase` in the container. Louis: "Don't register IMongoDatabase
+  with a factory that returns null."
 
 ---
 [Docs index](../README.md) · Related: [Plans](README.md) · [TODO](../../../TODO.md)

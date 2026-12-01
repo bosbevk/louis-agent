@@ -40,7 +40,7 @@ public class TriageEvalReplayTests
         ["TRIAGE_PEOPLE"] = Path.Combine(Kept.Value, "people"),
         ["TRIAGE_DEPARTMENTS"] =
             Path.Combine(TestPaths.RepoRoot, "demos", "louis-agent", "config", "departments.yaml"),
-        ["OPEN_IDENTITIES"] = "louis-agent-guide",
+        ["Api:Door:Identities:0"] = "louis-agent-guide",
         ["Agent:AgentPeers:self"] = "http://localhost:8080",
         ["OPEN_SESSIONS_PER_DAY"] = "50",
         ["Agent:PricesFile"] = Path.Combine(TestPaths.RepoRoot, "demos", "louis-agent", "config", "prices.json"),

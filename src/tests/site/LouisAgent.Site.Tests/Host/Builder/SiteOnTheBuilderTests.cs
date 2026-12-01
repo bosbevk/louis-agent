@@ -37,12 +37,12 @@ public class SiteOnTheBuilderTests
     [SetUp]
     public void SetTheKeys()
     {
-        foreach (string setting in new[] { "AGENT_API_KEY", "ADMIN_API_KEY", "AGENT_AUTH", "OPEN_IDENTITIES" })
+        foreach (string setting in new[] { "Api__ApiKey", "Api__Admin__Key", "Api__Auth", "Api__Door__Identities__0" })
             _before[setting] = Environment.GetEnvironmentVariable(setting);
-        Environment.SetEnvironmentVariable("AGENT_API_KEY", AgentKey);
-        Environment.SetEnvironmentVariable("ADMIN_API_KEY", AdminKey);
-        Environment.SetEnvironmentVariable("AGENT_AUTH", null);
-        Environment.SetEnvironmentVariable("OPEN_IDENTITIES", null);
+        Environment.SetEnvironmentVariable("Api__ApiKey", AgentKey);
+        Environment.SetEnvironmentVariable("Api__Admin__Key", AdminKey);
+        Environment.SetEnvironmentVariable("Api__Auth", null);
+        Environment.SetEnvironmentVariable("Api__Door__Identities__0", null);
         _folder = Directory.CreateTempSubdirectory("louis-agent-cv-").FullName;
     }
 

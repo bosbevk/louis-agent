@@ -1,4 +1,5 @@
 using System.Net;
+using LouisAgent.Api.Config.Settings;
 using LouisAgent.Api.Hosting;
 using LouisAgent.Core.Hosting.Builder;
 using Microsoft.AspNetCore.Builder;
@@ -10,9 +11,9 @@ using Microsoft.Extensions.DependencyInjection;
 namespace LouisAgent.Api.Tests.Hosting;
 
 /// <summary>
-/// A site and its own pages and routes as parts (Louis's pick, 2026-11-30): <c>Site&lt;App&gt;()</c> serves its
-/// files then its pages, <c>Pages(…)</c> named before it comes before its fallback, and <c>Routes(…)</c> maps on the
-/// API's own group, so its route answers under <c>/v1</c>.
+/// A site and its own pages and routes as parts: <c>Site&lt;App&gt;()</c> serves its files then its pages,
+/// <c>Pages(…)</c> named before it comes before its fallback, and <c>Routes(…)</c> maps on the API's own group, so
+/// its route answers under <c>/v1</c>.
 /// </summary>
 [NonParallelizable]
 public class SitePartTests
@@ -34,12 +35,13 @@ public class SitePartTests
     [Test]
     public async Task ASitesOwnRoute_AnswersOnTheApisGroup()
     {
-        string? auth = Environment.GetEnvironmentVariable("AGENT_AUTH");
-        Environment.SetEnvironmentVariable("AGENT_AUTH", "off");
+        string? auth = Environment.GetEnvironmentVariable("Api__Auth");
+        Environment.SetEnvironmentVariable("Api__Auth", "off");
         try
         {
             await using var app = HostWith(agent =>
             {
+                ApiSettingsBinding.Add(agent.Services);
                 agent.Services.AddSingleton(new HostPart(HostStage.TheKey, stage => stage.App.UseLouisAgentKey()));
                 agent.Routes(v1 => v1.MapGet("/mine", () => Results.Ok()));
             });
@@ -52,7 +54,7 @@ public class SitePartTests
         }
         finally
         {
-            Environment.SetEnvironmentVariable("AGENT_AUTH", auth);
+            Environment.SetEnvironmentVariable("Api__Auth", auth);
         }
     }
 

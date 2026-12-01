@@ -140,7 +140,11 @@ public class SkillDecisionHandlersTests
     public async Task AVisitor_MayDecideNothing()
     {
         await using var app = ApiTestHost.Build(Key, moreIdentities: [Guide],
-            openDoor: new OpenDoorOptions(["guide"], 2));
+            openDoor: new OpenDoorOptions
+            {
+                Identities = ["guide"],
+                SessionsPerDay = 2
+            });
         await app.StartAsync();
         var client = app.GetTestClient();
         var visitor = await SessionAsync(app, client, new CreateSessionRequest(null, null, null, Identity: "guide"));

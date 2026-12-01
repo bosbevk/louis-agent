@@ -1,34 +1,25 @@
 namespace LouisAgent.Api.Config;
 
 /// <summary>
-/// Where a site lives, from SITE_ADDRESS (FX216): every page names it as the original's host, and a page asked for on
-/// any other host is sent there. Without it, a site answers on whatever address it was asked at, as a developer's
-/// localhost needs.
+/// Where a site lives, <c>Api:SiteAddress:Address</c>: every page names it as the original's host, and a page asked
+/// for on any other host is sent there. Without it, a site answers on whatever address it was asked at, as a
+/// developer's localhost needs. Only a whole https address with no path is a site's; anything else stops the host as it
+/// starts, naming the key, so a typo can't send every visitor somewhere odd.
 /// </summary>
-/// <param name="Address">The site's address, ending in a slash; none when the setting is unset or not a site's.</param>
-/// <remarks>
-/// A plain options record with a reader that takes the variable lookup, as <see cref="OpenDoorOptions"/> is, so a test
-/// or a host's configuration can hand it the setting. Only a whole https address with no path counts: a typo would
-/// otherwise send every visitor somewhere odd, so anything else is taken as no setting.
-/// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0109-a-page-is-served-as-html.md">ADR 0109: a page is served as HTML</seealso>
-public sealed record SiteAddressOptions(Uri? Address)
+public sealed class SiteAddressOptions
 {
-    /// <summary>The setting that names the site's address.</summary>
-    public const string Setting = "SITE_ADDRESS";
+    /// <summary>The key that names the site's address, as a host's configuration names it.</summary>
+    public const string AddressKey = "Api:SiteAddress:Address";
+
+    /// <summary>The site's address, ending in a slash; none answers on whatever address it was asked at.</summary>
+    public Uri? Address { get; set; }
 
     /// <summary>No address: the site answers on whatever address it was asked at.</summary>
-    public static SiteAddressOptions None { get; } = new((Uri?)null);
+    public static SiteAddressOptions None => new();
 
-    /// <summary>Reads the setting; the variable lookup is replaceable for tests and a host's configuration.</summary>
-    public static SiteAddressOptions FromEnvironment(Func<string, string?>? getVariable = null)
-    {
-        getVariable ??= Environment.GetEnvironmentVariable;
-        string setting = (getVariable(Setting) ?? "").Trim();
-
-        // A site's address is https, with nothing after the host but a slash.
-        if (!Uri.TryCreate(setting, UriKind.Absolute, out var address)) return None;
-        if (address.Scheme != Uri.UriSchemeHttps || address.AbsolutePath != "/") return None;
-        return new SiteAddressOptions(new Uri(address.GetLeftPart(UriPartial.Authority) + "/"));
-    }
+    /// <summary>Whether the address is a site's: whole, https, with nothing after the host but a slash.</summary>
+    public bool IsASitesAddress => Address is null
+                                   || (Address.IsAbsoluteUri && Address.Scheme == Uri.UriSchemeHttps
+                                                             && Address.AbsolutePath == "/");
 }

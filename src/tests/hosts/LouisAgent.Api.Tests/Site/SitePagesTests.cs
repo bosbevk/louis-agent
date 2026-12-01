@@ -1,5 +1,6 @@
 using System.Net;
 using LouisAgent.Api.Config;
+using LouisAgent.Api.Config.Settings;
 using LouisAgent.Api.Site;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Components;
@@ -11,7 +12,7 @@ using Microsoft.AspNetCore.TestHost;
 namespace LouisAgent.Api.Tests.Site;
 
 /// <summary>
-/// A site's pages are served as HTML (F121): a page's address answers its own rendered page in the site's
+/// A site's pages are served as HTML: a page's address answers its own rendered page in the site's
 /// index.html, a section's address its page, a page that declares no description the plain shell, an address with no
 /// page a 404, and a page that fails the plain shell, so a crawler always gets a page and a visitor always gets the
 /// site.
@@ -85,7 +86,7 @@ public class SitePagesTests
     }
 
     /// <summary>
-    /// A site that names its address in SITE_ADDRESS (FX216) gets canonical links on it, and a page asked for on any
+    /// A site that names its address in Api:SiteAddress gets canonical links on it, and a page asked for on any
     /// other host, such as www, is sent there for good with its path and question; a file and the API stay where they
     /// are, since a health probe and a chat on another site call them there.
     /// </summary>
@@ -116,7 +117,7 @@ public class SitePagesTests
 
     /// <summary>
     /// A test server with this assembly as the site, its index.html in a web root of its own, an API route beside it,
-    /// and SITE_ADDRESS in its settings when one is given.
+    /// and Api:SiteAddress in its settings when one is given.
     /// </summary>
     private static async Task<(WebApplication App, HttpClient Client, string Root)> StartAsync(
         string? publicUrl = "https://site.test/", string? siteAddress = null)
@@ -126,7 +127,8 @@ public class SitePagesTests
         await File.WriteAllTextAsync(Path.Combine(root, "index.html"), Index);
         var builder = WebApplication.CreateBuilder(new WebApplicationOptions { WebRootPath = root });
         builder.WebHost.UseTestServer();
-        if (siteAddress is not null) builder.Configuration[SiteAddressOptions.Setting] = siteAddress;
+        if (siteAddress is not null) builder.Configuration[SiteAddressOptions.AddressKey] = siteAddress;
+        ApiSettingsBinding.Add(builder.Services);
         var app = builder.Build();
         // A file and an API route beside the pages, as a real host has.
         app.UseStaticFiles();
@@ -159,14 +161,14 @@ public class SitePagesTests
             Assert.That(html, Does.Contain("content=\"A sample page of the site.\""));
             Assert.That(html, Does.Contain("<link rel=\"canonical\" href=\"https://site.test/sample\" />"));
             Assert.That(html, Does.Contain("Loading").And.Contain("<div class=\"prerendered\" hidden>"),
-                "the loader shows, the words wait out of sight (F128.1)");
+                "the loader shows, the words wait out of sight");
             Assert.That(html, Does.Contain("<h2>Sample words</h2>"));
         });
         Directory.Delete(root, recursive: true);
     }
 
     /// <summary>
-    /// A section's address answers its page, and names the page as the original, however it was spelled (FX216:
+    /// A section's address answers its page, and names the page as the original, however it was spelled:
     /// Google folds copies that each claim to be the original into one of its own choosing).
     /// </summary>
     [Test]
@@ -188,7 +190,7 @@ public class SitePagesTests
     }
 
     /// <summary>
-    /// A page whose card is in the web root (F169.6) names it in its head, and so does a section's address under it,
+    /// A page whose card is in the web root names it in its head, and so does a section's address under it,
     /// since the card is looked for by the page's route; a page with none wears the site's own picture.
     /// </summary>
     [Test]

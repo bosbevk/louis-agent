@@ -3,6 +3,7 @@ using LouisAgent.Api.Messages.Holes.Admin;
 using LouisAgent.Api.Messages.Holes.Budgets;
 using LouisAgent.Api.Messages.Holes.Door;
 using LouisAgent.Api.Messages.Holes.Files;
+using LouisAgent.Api.Messages.Holes.Routes;
 using LouisAgent.Api.Messages.Holes.Sessions;
 using LouisAgent.Api.Messages.Holes.Turns;
 using LouisAgent.Composition.Messages;
@@ -31,6 +32,7 @@ public enum ApiUserText
     InvalidApiKey,
 
     [Description("This API has no route /v1/{Path}.")]
+    [Holes(typeof(UnknownRouteHoles))]
     UnknownRoute,
 
     [Description("No price table loaded: set Agent:PricesFile or add config/prices.json.")]
