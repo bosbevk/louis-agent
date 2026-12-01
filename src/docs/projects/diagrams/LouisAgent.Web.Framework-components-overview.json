@@ -1,7 +1,7 @@
 {
   "kind": "nested",
   "title": "The Overview page: what it is made of",
-  "caption": "The page holds only the framework's parts given words and data: its bands, each with a picture, the real program or its docs, one band for each of the five families, read from FrameworkFamily, and a taste of what is being built now, asked of the host.",
+  "caption": "The page holds only the framework's parts given words and data: its bands, each with a picture, the real program or its docs, one band for each of the five families, read from FrameworkFamily, a taste of what is being built now, asked of the host, and the question behind the framework.",
   "nested": {
     "subtitle": "LouisAgent.Web.Framework, Pages / OverviewPage",
     "root": {
@@ -29,7 +29,7 @@
             { "id": "board", "name": "NowBoard", "kind": "general part", "tone": "violet",
               "note": "the first three busy tiles, when the host has a report", "in": [ "Report", "InABand" ] }
           ] },
-        { "id": "why", "name": "Band", "kind": "why-csharp, your-hardware", "tone": "violet",
+        { "id": "why", "name": "Band", "kind": "the-question, why-csharp, your-hardware", "tone": "violet",
           "note": "each ends with its doc links" }
       ]
     },
