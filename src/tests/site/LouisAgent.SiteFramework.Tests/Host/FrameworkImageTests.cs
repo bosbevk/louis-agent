@@ -19,7 +19,7 @@ public class FrameworkImageTests
         File.ReadAllLines(Path.Combine(TestPaths.RepoRoot, path)).Select(line => line.Trim()).ToArray();
 
     /// <summary>The image carries the docs, without the films, and says where they are.</summary>
-    [TestCase("COPY --from=build /src/README.md /src/ROADMAP.md /src/TODO.md /app/docs/")]
+    [TestCase("COPY --from=build /src/README.md /src/ROADMAP.md /app/docs/")]
     [TestCase("COPY --from=build /src/src/docs/ /app/docs/src/docs/")]
     [TestCase("COPY --from=build /src/demos/louis-agent/docs/ /app/docs/demos/louis-agent/docs/")]
     [TestCase("COPY --from=build /src/packs/docs/ /app/docs/packs/docs/")]

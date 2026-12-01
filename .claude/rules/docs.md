@@ -98,10 +98,11 @@ records, links, and how big a file that Claude loads may be.
 - **A plan** (`src/docs/plans/`) is approved before step 1 and committed on its branch. It is never rewritten: a
   change Louis approves during the build goes under *Approved during the build*. It holds at most about ten
   steps (Louis, 2026-10-28). Bigger work is a parent with dotted children (`F49.1`), each with its own plan,
-  branch, PR, done-when and write-up, so `main` moves every few days. A parent's TODO row says how many children
-  it has, in words such as "four children", since that number is what the /now page counts its parts to. A done plan is deleted in the PR that
-  finishes its work, after its lasting parts are in an ADR, a project doc or a write-up. Its sections and its
-  diagrams are in `/plan-a-feature` and in [the plans' README](../../src/docs/plans/README.md).
+  branch, PR, done-when and write-up, so `main` moves every few days. A parent's open row in the work log says
+  how many children it has, in words such as "four children", since that number is what the /now page counts its
+  parts to. A done plan is deleted in the PR that finishes its work, after its lasting parts are in an ADR, a
+  project doc or a write-up. Its sections and its diagrams are in `/plan-a-feature` and in
+  [the plans' README](../../src/docs/plans/README.md).
 - **A feature doc and a fix doc** (`src/docs/features/`, `src/docs/fixes/`) say what and why. A fix doc has
   *Symptom* (the exact error), *Cause* (proved), *Fix*, *Tests*, *Confirmed* and *Lesson*. When the work is done,
   the doc's lasting parts move to the project's design doc and its write-up, the fixes table's row keeps the
@@ -133,12 +134,13 @@ The docs folded on 2026-10-29 are at the tag `pre-cl24`.
 ## The records
 
 - **A record is a table** (Louis, 2026-11-07, of the work log: "we just need something simple as this"): the
-  work log and the TODO are one row per item, with its id and what it is in a few words. Never a prose column,
+  work log is one row per item, with its id and what it is in a few words. Never a prose column,
   and the changelog does not come back. The reasoning goes in the plan or an ADR, written when the work starts.
   A new item takes the next id of its kind (`F`, `FX`, `CL`). It is a fix, never a bug.
-- **Sources of truth.** `TODO.md` says what is next. `src/docs/work-log.md` says what was finished: one row per
-  feature, fix or cleanup, with when and what, the counts, and the open list. It replaced the changelog on
-  2026-11-07. The design docs and the guides are the rest. Update them, rather than duplicating them.
+- **Sources of truth.** `src/docs/work-log.md` is the one record: its open table says what is next, in build
+  order, and below it one row per finished feature, fix or cleanup, with when and what, and the counts. It
+  replaced the changelog on 2026-11-07, and the TODO on 2026-12-01. The design docs and the guides are the rest.
+  Update them, rather than duplicating them.
 
 ## Links
 

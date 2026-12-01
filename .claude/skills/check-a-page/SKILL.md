@@ -43,6 +43,8 @@ line.
   that works a section at a time skips this look (Lakenan, in `/design-a-graphic`'s references).
 - **Nothing cut off, and nothing on top of something else.**
 - **No error in the browser's console.**
+- **A new page, or a changed title, description or address**: what a search engine reads is checked on the
+  HTML the site serves, by `/get-a-page-found`'s *The checks on a served page*.
 - **In dark, a colour that looks made for a light page.** No page sets `data-bs-theme`, so a Bootstrap value the
   theme doesn't set stays Bootstrap's light one, as a code word's pink did. Measure it.
 

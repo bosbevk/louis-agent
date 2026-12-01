@@ -24,9 +24,9 @@ The goal and the skill map are in [GOAL.md](GOAL.md).
    ([learning/](learning/)) and with the docs and diagrams of every project it touched matching the code again.
    A doc talks like a friend, in paragraphs, never a list of dense points; a doc touched that doesn't is rewritten in
    the same change ([the docs rules](../../.claude/rules/docs.md#what-every-doc-is)).
-9. **Source of truth:** [TODO.md](../../TODO.md) (what's next), [plans/](plans/README.md) (how we're building it now),
-   [fixes/](fixes/README.md) (what broke and why), [projects/](projects/README.md) (how each project works) and
-   [adr/](adr/README.md) (why). Update them rather than duplicating them.
+9. **Source of truth:** [the work log](work-log.md) (what's next and what's done), [plans/](plans/README.md) (how
+   we're building it now), [fixes/](fixes/README.md) (what broke and why), [projects/](projects/README.md) (how each
+   project works) and [adr/](adr/README.md) (why). Update them rather than duplicating them.
 10. **Ask about every finding, with three options.** When a step turns up a choice the plan or the brief doesn't
     settle (a design point, a rule that clashes with the brief, a layout or naming question, a test that can't be
     written as asked), don't choose: put each finding to Louis on its own, with three options, each with what it
@@ -103,10 +103,10 @@ more, but it hasn't removed the need to decide what is worth doing"). No new fro
 page is started because it is interesting; the frontend is touched only when core work needs it or to fix a defect.
 No new architecture goes in without a purpose tied to what the framework is meant to do, and every major piece of
 work moves the framework closer to being ready. A new feature, in core too, starts only for a need that was shown,
-a defect, something that blocks a release or a learning goal he named; anything else is a row in the TODO with the
-phase *Later* (his pick, 2026-11-30). Where the framework already does what it is meant to, testing it, its docs
-and proving it from outside come before more building. January to February 2027 is the move from building louis-agent to
-using it to build things. When a request would expand the frontend, say so and ask before planning it.
+a defect, something that blocks a release or a learning goal he named; anything else is an open row in the work log
+with the phase *Later* (his pick, 2026-11-30). Where the framework already does what it is meant to, testing it, its
+docs and proving it from outside come before more building. January to February 2027 is the move from building
+louis-agent to using it to build things. When a request would expand the frontend, say so and ask before planning it.
 
 Five more ways of working, in his words:
 
@@ -149,6 +149,7 @@ A skill is a procedure that loads for its job. Use the one that fits. They are g
 | Plan | A plan is written, changed or finished | `/plan-a-feature` |
 | Plan | A plan is reviewed, proofread or checked for what it misses | `/review-a-plan` |
 | Plan | A choice comes up that the plan or the brief doesn't settle | `/put-a-finding` |
+| Plan | Louis brings a finding, often Rider's options, to investigate and recommend | `/investigate-a-finding` |
 | Build | A step starts | `/do-a-step` |
 | Build | A step's test passes, and it is to be shown and committed | `/finish-a-step` |
 | Build | Something broke, and a fix starts | `/fix-a-bug` |
@@ -165,6 +166,7 @@ A skill is a procedure that loads for its job. Use the one that fits. They are g
 | Site and brand | Words a visitor reads on a site are written or changed, the framework's pages aside (the story and web writer) | `/write-the-copy` |
 | Site and brand | Something a visitor sees changed, or was deployed | `/check-a-page` |
 | Site and brand | A built site's or a theme's design, look and feel is reviewed | `/review-a-design` |
+| Site and brand | A page's or a site's SEO is checked, a page is aimed at a search, or a Search Console report comes back | `/get-a-page-found` |
 | Sell | A product idea is checked for whether it is worth building, or buyers' answers about one come back | `/check-a-product-idea` |
 | Sell | How a product is sold, advertised or launched is planned, or a campaign's numbers come back | `/plan-the-marketing` |
 | Sell | A customer or a prospect sent a message, on Facebook, WhatsApp, a comment or a mail, and a reply is drafted | `/answer-a-message` |
@@ -180,7 +182,7 @@ The how-tos are in [guides/](guides/README.md): [Add a skill](guides/add-a-skill
 [Build an identity](guides/build-an-identity.md#modes-subagents-and-lookup-agents-the-rules),
 [Debug and logs](guides/debug-and-logs.md), [Common errors](guides/common-errors.md).
 
-**Known limitations** are the TODO's [list](../../TODO.md#known-limitations); when work removes one, delete it there.
+**Known limitations** are the work log's [list](work-log.md#known-limitations); when work removes one, delete it there.
 **Further reading:** [the architecture](architecture/README.md), a demo's `config/.env.example` (settings), [the coding agent's mode](../../demos/louis-agent/identity/LouisAgent.Identities.Coding/agents/louis-agent/voice.md).
 
 ---

@@ -15,7 +15,7 @@ answer is a report he can read in ten minutes, with a verdict and a next step. S
    copy of the rival: "start it with AI first thinking not how can I get AI into it. AI is already in and
    everything is AI driven". The product is designed as an agent first (*The AI-first design*), and only then
    held against the rivals.
-3. **No code, no plan, no TODO row.** A study changes nothing in the build order. A verdict of "build it" still
+3. **No code, no plan, no open row.** A study changes nothing in the build order. A verdict of "build it" still
    only proposes, and the plan is `/plan-a-feature`'s on his word.
 4. **A compliment is not demand.** "Sounds great" from a buyer counts for nothing. Only what they did in the
    past, and what they commit now, counts (*The buyer talks*).
@@ -26,9 +26,9 @@ answer is a report he can read in ten minutes, with a verdict and a next step. S
 
 ## The steps
 
-1. **Read memory and the repo.** An earlier study is continued, not run again. Read `TODO.md`, `ROADMAP.md`
-   and `src/docs/GOAL.md` on `origin/main`, for what the framework has, what is planned and what Louis is
-   learning.
+1. **Read memory and the repo.** An earlier study is continued, not run again. Read `src/docs/work-log.md`'s open
+   table, `ROADMAP.md` and `src/docs/GOAL.md` on `origin/main`, for what the framework has, what is planned and what
+   Louis is learning.
 2. **Say the idea as a hypothesis**, in Kevin Hale's three parts: the problem (who has it, and how often), the
    solution (what we would build), and the insight (why it would work, and why us). Say which reading of his
    ask you took. An idea with no problem named is a solution in search of a problem, and the study says so.
@@ -42,7 +42,7 @@ answer is a report he can read in ten minutes, with a verdict and a next step. S
    side, never averaged. A paid report's teaser is called weak. Look for the South African figure, and say
    plainly when there is none.
 6. **Hold the product against the framework.** One row per thing the product needs: what the code has today
-   (name the project or the file), what the TODO plans (its id), and the gap. Check the code, never memory: a
+   (name the project or the file), what the open rows plan (its id), and the gap. Check the code, never memory: a
    `grep` for the part settles it.
 7. **Work the money through**, against Louis's goal (2026-11-23: "the goal is 60k a month after tax"): how many
    paying customers at which price. A price we would choose is called ours, not measured.
@@ -51,7 +51,7 @@ answer is a report he can read in ten minutes, with a verdict and a next step. S
 9. **Give three ways to play it**, each with what is built, what speaks for it and what against, and the one
    recommended to test (rule 10 in `src/docs/CLAUDE.md`).
 10. **Write the verdict and the next step.** The next step is the cheapest thing that could prove the idea
-    wrong, almost always five talks with buyers (*The buyer talks*). Say where it sits in the TODO as it is
+    wrong, almost always five talks with buyers (*The buyer talks*). Say where it sits in the open rows as they are
     (the demand check, F62), and which GOAL.md skills the build would teach.
 11. **When Louis brings back what buyers said**, hold it against the pass mark written in the study, and say
     whether the verdict moves.
@@ -140,5 +140,6 @@ read, and the report listed all three.
 - Gary Klein, [Performing a Project Premortem](https://hbr.org/2007/09/performing-a-project-premortem) (HBR, 2007)
 - NN/g, [competitive usability evaluations](https://www.nngroup.com/articles/competitive-usability-evaluations/):
   "2 to 4 competitors"
-- [GOAL.md](../../../src/docs/GOAL.md), the skill map, and [TODO.md](../../../TODO.md), the build order
+- [GOAL.md](../../../src/docs/GOAL.md), the skill map, and the [work log](../../../src/docs/work-log.md)'s open
+  table, the build order
 - `/research-the-market` for a product we have, `/plan-the-marketing` for selling it, `/plan-a-feature` after a yes

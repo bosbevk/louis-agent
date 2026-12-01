@@ -2,7 +2,7 @@ namespace LouisAgent.SiteNow.Reading;
 
 /// <summary>
 /// Cuts a row's words down to the short headline a visitor reads, so the page shows "Flat has no depth" and not the
-/// whole row. The TODO's rows and the work log's are cut the same way.
+/// whole row. The work log's open rows and its done rows are cut the same way.
 /// </summary>
 /// <remarks>
 /// Plain string methods, one small step each: where the details start, the notes about the item, and the length
@@ -45,7 +45,7 @@ public static class HeadlineReader
     }
 
     /// <summary>
-    /// Cuts the headline at the first comma whose clause is a note about the item, such as "F169's fourth child",
+    /// Cuts the headline at the first comma whose clause is a note about the item, such as "<c>F169</c>'s fourth child",
     /// "the parent" or "closed", so a comma that belongs to the headline, as in "The card, the brand and the close",
     /// stays.
     /// </summary>
@@ -69,7 +69,6 @@ public static class HeadlineReader
     /// A headline too long for a tile ends at the last whole clause that fits, so it never stops on a dangling word,
     /// and only when its first clause alone is too long, at the last whole word.
     /// </summary>
-    /// <remarks>Guard clauses, one per way it can end, from the whole headline down to a cut word.</remarks>
     private static string Shortened(string words)
     {
         string trimmed = words.Trim();

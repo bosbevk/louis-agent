@@ -7,7 +7,7 @@ namespace LouisAgent.SiteFramework.Layout;
 public static class FrameworkWords
 {
     /// <summary>The header's line under the name, and the footer's beside it.</summary>
-    public const string Tagline = "The C# AI agent framework";
+    public const string Tagline = "The AI bootstrap for .NET";
 
     /// <summary>The footer's link to the repository.</summary>
     public const string GitHub = "GitHub";

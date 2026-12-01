@@ -24,7 +24,7 @@ public sealed record Commit(string Subject, DateOnly Day)
     private const char BreakingMark = '!';
 
     /// <summary>
-    /// The item the subject's scope names, upper-cased as the TODO writes it. A subject with no scope, a merge or a
+    /// The item the subject's scope names, upper-cased as the work log writes it. A subject with no scope, a merge or a
     /// scope that is no item's id, such as <c>docs(roadmap)</c>, names none.
     /// </summary>
     public ItemId? Scope

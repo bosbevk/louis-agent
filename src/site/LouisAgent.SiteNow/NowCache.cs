@@ -10,34 +10,13 @@ using Microsoft.Extensions.Logging;
 namespace LouisAgent.SiteNow;
 
 /// <summary>
-/// Hands out the /now report, asking GitHub at most once in fifteen minutes. Once it holds a report, a visitor gets it
-/// at once, and a report past its fifteen minutes is refreshed behind them. When GitHub fails, the last good report
-/// stays, with the time it was read, and when its rate limit is spent, GitHub isn't asked again before it resets.
-/// With no good report ever read, there is none, so the route can say GitHub couldn't be reached.
+/// Hands out the /now report, asking GitHub at most once in fifteen minutes. A visitor gets the last good report at
+/// once, and an old one is refreshed behind them; with none ever read there is none, and the route says so.
 /// </summary>
 /// <remarks>
-/// Cache-Aside in front of a slow source with a small rate limit: a visitor is answered from memory, and only an ask
-/// after the wait reads GitHub. With a report kept, that ask is answered with it and starts one refresh in the
-/// background, stale-while-revalidate, so nobody waits on GitHub while a report is there to show; only when none was
-/// ever read does a visitor wait for the round. Its memory cache is its own, not the host's shared one, so nothing
-/// the host sets on its cache, such as a size limit, can push the report out, and that memory runs on the time this
-/// cache is given, so an entry runs out by the same clock the cache reads. It holds two entries: the last good
-/// report, which never runs out, and the wait, which runs out when GitHub may be asked again, fifteen minutes after a
-/// round ends or at the limit's reset if that is later. A failed round waits too, so an outage costs one round in
-/// fifteen minutes and not one a visitor. One round runs at a time: a round, a first read or a refresh, is one task
-/// the visitors share, so visitors who come together cost one round, not many. A round runs on the cache's own token,
-/// never a visitor's, so a visitor who leaves can't cut it off.
-/// <para>
-/// It is a class, since it owns that memory, that token and the round out, and it lets them go when the host lets it
-/// go. A round is started only behind the gate that letting go takes too, so none starts once the cache is going; the
-/// one out is stopped and waited for before the memory goes, since it writes there, and a round stopped that way logs
-/// nothing, since GitHub didn't fail. It lets go both ways, as Microsoft's guidance on implementing
-/// <c>DisposeAsync</c> advises a class to be ready for either: asynchronously, as a host's container does, and
-/// synchronously, for a host that only knows <see cref="IDisposable"/>. It is sealed, so its cleanup is in the two
-/// methods themselves, with no <c>DisposeAsyncCore</c>. Letting go twice does nothing the second time, and a visitor
-/// who comes once it has gone is told so with an <see cref="ObjectDisposedException"/>, as .NET's design guidelines
-/// ask of a member that can't be used after disposal. One lives in a host for as long as the host does.
-/// </para>
+/// Cache-Aside with stale-while-revalidate, in front of a slow source with a small rate limit: nobody waits on GitHub
+/// while there is a report to show, and an outage costs one round in fifteen minutes, not one a visitor. How a round
+/// is shared, waited for and stopped is told in the project's design doc, *The cache in front of GitHub*.
 /// </remarks>
 /// <seealso href="https://learn.microsoft.com/azure/architecture/patterns/cache-aside">Microsoft: the Cache-Aside pattern</seealso>
 /// <seealso href="https://www.rfc-editor.org/rfc/rfc5861#section-3">RFC 5861: stale-while-revalidate</seealso>
@@ -57,26 +36,19 @@ public sealed class NowCache(GitHubRepo repo, TimeProvider time, ILogger<NowCach
         Wait,
     }
 
-    /// <summary>
-    /// Held while a visitor decides on a round and while the cache is let go, so the two never cross.
-    /// </summary>
+    /// <summary>Held while a visitor decides on a round and while the cache is let go.</summary>
     private readonly object _gate = new();
 
-    /// <summary>The cache's own memory, whose entries run out by the cache's time.</summary>
+    /// <summary>The cache's own memory, not the host's, so nothing the host sets can push the report out.</summary>
     private readonly MemoryCache _cache = MemoryOn(time);
 
-    /// <summary>
-    /// What a round runs on: the cache's own token, which no visitor holds, so only the cache going away stops one.
-    /// </summary>
+    /// <summary>What a round runs on, so a visitor who leaves can't cut it off.</summary>
     private readonly CancellationTokenSource _stopping = new();
 
-    /// <summary>
-    /// The round out, a first read or a refresh, or the last one, ended. It answers with the last good report as the
-    /// round left it.
-    /// </summary>
+    /// <summary>The round out, or the last one, which answers with the last good report.</summary>
     private Task<NowReport?> _round = Task.FromResult<NowReport?>(null);
 
-    /// <summary>The cache is being let go, or was: no round starts, and no visitor is answered.</summary>
+    /// <summary>The cache is being let go, or was.</summary>
     private bool _disposed;
 
     /// <summary>The round still out, if any, so a test can wait for it to end.</summary>
@@ -91,9 +63,7 @@ public sealed class NowCache(GitHubRepo repo, TimeProvider time, ILogger<NowCach
         LetGo();
     }
 
-    /// <summary>
-    /// The same, for a host that lets its parts go synchronously: it blocks until the round has ended.
-    /// </summary>
+    /// <summary>The same, for a host that lets its parts go synchronously.</summary>
     public void Dispose()
     {
         if (!TryStop(out var round)) return;
@@ -103,30 +73,21 @@ public sealed class NowCache(GitHubRepo repo, TimeProvider time, ILogger<NowCach
     }
 
     /// <summary>
-    /// The report: the one kept, at once, refreshed behind the visitor once its wait has run out; or, when none was
-    /// ever read, a fresh one from GitHub, which the visitor waits for. None when no round has read one.
+    /// The kept report at once, or, when none was ever read, the one the next round reads. None when no round has
+    /// read one.
     /// </summary>
-    /// <remarks>
-    /// Guard clauses, one case each, decided behind the gate: a cache that is gone, a wait still on, a report to
-    /// answer with while a round refreshes it, and last the visitor with nothing to show, who waits for the round.
-    /// The visitor's token only lets them stop waiting on a round another visitor started; one they started answers
-    /// them. Either way the round is the cache's, so a visitor who leaves can't cut it off and leave the next to
-    /// start it all again.
-    /// </remarks>
     public async Task<NowReport?> ReportAsync(CancellationToken cancellationToken)
     {
         if (TryAnswerAtOnce(out var report, out var round, out bool another)) return report;
 
+        // The visitor's token only stops them waiting on another visitor's round; a round they started answers them.
         return another ? await round.WaitAsync(cancellationToken) : await round;
     }
 
     /// <summary>
-    /// The part of a visit decided behind the gate: the report to answer with at once, or the round to wait for and
-    /// whether another visitor started it. A round is started here when the wait has run out.
+    /// Decides a visit behind the gate: the report to answer with at once, or the round to wait for. A round starts
+    /// here when the wait has run out.
     /// </summary>
-    /// <remarks>
-    /// Synchronous on purpose: a lock guards synchronous work only, so the async visit calls this between its awaits.
-    /// </remarks>
     private bool TryAnswerAtOnce(out NowReport? report, out Task<NowReport?> round, out bool another)
     {
         lock (_gate)
@@ -142,10 +103,7 @@ public sealed class NowCache(GitHubRepo repo, TimeProvider time, ILogger<NowCach
         }
     }
 
-    /// <summary>
-    /// Starts a round unless one is already out, and gives back the one out. It runs only behind the gate, so no
-    /// round starts once the cache is going, and the cache always knows the round it has to wait for.
-    /// </summary>
+    /// <summary>Starts a round unless one is already out, and gives back the one out.</summary>
     private Task<NowReport?> StartRound()
     {
         if (!_round.IsCompleted) return _round;
@@ -162,10 +120,7 @@ public sealed class NowCache(GitHubRepo repo, TimeProvider time, ILogger<NowCach
         return LastGoodReport;
     }
 
-    /// <summary>
-    /// Marks the cache as going, so no round starts after, and stops the round out; it gives back that round to wait
-    /// for. The second time it is asked there is nothing to stop.
-    /// </summary>
+    /// <summary>Marks the cache as going and stops the round out, giving it back to wait for; once only.</summary>
     private bool TryStop(out Task round)
     {
         lock (_gate)
@@ -201,17 +156,9 @@ public sealed class NowCache(GitHubRepo repo, TimeProvider time, ILogger<NowCach
     private NowReport? LastGoodReport => _cache.Get<NowReport>(Entry.LastGoodReport);
 
     /// <summary>
-    /// One round: GitHub read and the report kept, or the failure logged with the last report left as it was; then
-    /// the wait before the next round, counted from when this one ended, whatever happened.
+    /// One round: GitHub read and the report kept, or the failure logged and the last report left; then the wait
+    /// before the next round, counted from when this one ended.
     /// </summary>
-    /// <remarks>
-    /// It runs on the cache's own token, so the client's timeout bounds a call and only the cache going away stops
-    /// one. A round stopped that way ends there, with nothing logged and no wait set: the cache is going, and GitHub
-    /// didn't fail. Every other failure is caught, a refusal, a server error, a network that is down, a timeout, an
-    /// answer that isn't the JSON we read, or one nobody planned for: any of them sets the wait, so a failure costs
-    /// one round in fifteen minutes and never one a visitor. The wait counts from the round's end, so a slow round
-    /// can't leave a wait that has already run out.
-    /// </remarks>
     private async Task ReadAsync()
     {
         DateTimeOffset askAgainAt;
@@ -226,10 +173,12 @@ public sealed class NowCache(GitHubRepo repo, TimeProvider time, ILogger<NowCach
             _cache.Set(Entry.LastGoodReport, copy.ToReport(readAt), kept);
             askAgainAt = readAt + KeptFor;
         }
+        // Stopped because the cache is going: GitHub didn't fail, so nothing is logged and no wait is set.
         catch (OperationCanceledException) when (_stopping.IsCancellationRequested)
         {
             return;
         }
+        // Any other failure waits too, so an outage costs one round in fifteen minutes.
         catch (Exception failure)
         {
             askAgainAt = AskAgainAt(failure, time.GetUtcNow() + KeptFor);
@@ -241,10 +190,8 @@ public sealed class NowCache(GitHubRepo repo, TimeProvider time, ILogger<NowCach
     }
 
     /// <summary>
-    /// When to ask again after a failure: after the usual wait, or at the rate limit's reset when the limit is spent
-    /// and resets later.
+    /// When to ask again after a failure: after the usual wait, or at the rate limit's reset when that is later.
     /// </summary>
-    /// <remarks>A switch expression on the failure's shape, one arm per case.</remarks>
     private static DateTimeOffset AskAgainAt(Exception failure, DateTimeOffset afterTheWait) =>
         failure switch
         {

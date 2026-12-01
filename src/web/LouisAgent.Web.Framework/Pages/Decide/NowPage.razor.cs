@@ -8,7 +8,7 @@ namespace LouisAgent.Web.Framework.Pages.Decide;
 /// <summary>
 /// What we are building, at <c>/now</c>: the work we are busy with, what landed day by day and where it's going, as
 /// the site's host last read it from GitHub, with when that was. When the host has no report, the page says GitHub
-/// couldn't be reached and links the work log and the TODO.
+/// couldn't be reached and links the work log.
 /// </summary>
 /// <remarks>
 /// The page is its heading and the framework's <see cref="LiveNowBoard"/>, given the page's words and its links to

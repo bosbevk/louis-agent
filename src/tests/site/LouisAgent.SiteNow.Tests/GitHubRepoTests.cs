@@ -19,17 +19,22 @@ public class GitHubRepoTests
     /// <summary>The token a host with one set reads GitHub with.</summary>
     private const string Token = "a-read-only-token";
 
-    /// <summary>The three files come back as main holds them.</summary>
+    /// <summary>
+    /// The two files come back as main holds them, and a round asks for nothing else: the work log holds the open
+    /// items too, so the TODO is never read.
+    /// </summary>
     [Test]
-    public async Task TheFiles_AreReadFromMain()
+    public async Task TheTwoFiles_AreReadFromMain_AndNoTodo()
     {
         var gitHub = new FakeGitHub();
 
         var copy = await Unauthenticated(gitHub).ReadAsync(Recent, CancellationToken.None);
 
+        var files = gitHub.Handler.Requests.Select(request => request.Url)
+            .Where(url => !url.StartsWith(FakeGitHub.CommitsAddress, StringComparison.Ordinal));
         Assert.Multiple(() =>
         {
-            Assert.That(copy.Todo, Is.EqualTo(RepositoryCopies.Todo));
+            Assert.That(files, Has.None.Contains("TODO.md"));
             Assert.That(copy.WorkLog, Is.EqualTo(RepositoryCopies.WorkLog));
             Assert.That(copy.Roadmap, Is.EqualTo(RepositoryCopies.Roadmap));
         });
@@ -144,7 +149,7 @@ public class GitHubRepoTests
         Assert.Multiple(() =>
         {
             Assert.That(api.Select(call => call.Authorization), Is.EqualTo(new[] { $"Bearer {Token}" }));
-            Assert.That(raw.Select(call => call.Authorization), Has.Exactly(3).Null);
+            Assert.That(raw.Select(call => call.Authorization), Has.Exactly(2).Null);
         });
     }
 
@@ -156,7 +161,7 @@ public class GitHubRepoTests
 
         await Unauthenticated(gitHub).ReadAsync(Recent, CancellationToken.None);
 
-        Assert.That(gitHub.Authorizations.Select(call => call.Authorization), Has.Exactly(4).Null);
+        Assert.That(gitHub.Authorizations.Select(call => call.Authorization), Has.Exactly(3).Null);
     }
 
     /// <summary>

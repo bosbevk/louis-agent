@@ -1,24 +1,24 @@
 # Goal
 
 > **Explanation.** What the whole plan is for, and the skill map. **Elsewhere:** what's next in the
-> [TODO](../../TODO.md), how each feature is built in [features](features/README.md).
+> [work log](work-log.md), how each feature is built in [features](features/README.md).
 
 **Become an AI engineer by building louis-agent: learn each AI-engineering skill hands-on, measure what it changes,
 and be able to explain every design decision behind it.**
 
-This is the one fixed aim. The plan to get there changes as I learn: the [TODO](../../TODO.md) says *what's next*,
+This is the one fixed aim. The plan to get there changes as I learn: the [work log](work-log.md) says *what's next*,
 [features](features/README.md) say *how* and [specs](specs/) say *why*, and their targets live there, not here. This page
 changes only when what I want to learn changes. (The same text, as plain text, is used as the coding coordinator's goal.)
 
 ## What I'm learning: the whole agent architecture
 
-The map below covers every layer of a production AI agent, not just what the TODO plans today. For each skill it says
-what louis-agent already has, what the TODO plans, and what is **missing**: a missing skill is still part of the goal,
-and gets a line in the TODO's *Later* until it is planned. *Planned* names each item's place: its phase in
-[the roadmap](../../ROADMAP.md), Puls's track, or a feature in *Later*. When the TODO changes, update the
+The map below covers every layer of a production AI agent, not just what the open rows plan today. For each skill it
+says what louis-agent already has, what the open rows plan, and what is **missing**: a missing skill is still part of
+the goal, and gets an open row in *Later* until it is planned. *Planned* names each item's place: its phase in
+[the roadmap](../../ROADMAP.md), Puls's track, or a feature in *Later*. When the open rows change, update the
 *Planned* and *Missing* columns, not the skill.
 
-| # | Skill | Have today | Planned (TODO) | Missing |
+| # | Skill | Have today | Planned (open rows) | Missing |
 |---|---|---|---|---|
 | 1 | **Models and providers** | One `IChatClient` over Anthropic, Ollama and any server that speaks OpenAI's chat API, each provider its own project behind one seam (`ILlmProvider`, picked in `LlmClientFactory`; CL57, [ADR 0092](adr/0092-a-project-holds-what-is-reused-together.md), [MODELS](MODELS.md)); a local model for the orchestrator's triage (`qwen3:4b-instruct-2507` on a 4 GB GPU), measured against Claude: the same fixes, triage free, 2.4× slower ([Local triage](https://github.com/bosbevk/louis-agent/blob/pre-cl10/docs/BENCHMARKS.md#local-triage-2026-10-12)) | Fallback model (F8, Phase 9); each model's window, output and cache minimum beside its prices, `num_ctx` and `num_gpu` sent per request, local models given their whole prompt, and a capability check per model measured instead of guessed from its name (F15, Phase 9, taking in F13); the model per role, chosen from measured quality and cost (F10, *Later*) | — |
 | 2 | **Reasoning and extended thinking** | Thinking resolved per model (adaptive, or budget for pre-4.6), streamed to every host, kept in history across tool calls; measured once on local triage: thinking, not size, set the speed (`qwen3:4b` thought until it timed out, the instruct model answered) | History kept append-only so earlier thinking stays valid (FX4, first in Phase 7); `think: false` sent to Ollama when thinking is off (F15, Phase 9); the thinking level per role chosen from a simulation run per level, with interleaved thinking measured the same way (F10, *Later*) | — |
@@ -48,7 +48,7 @@ A skill can be added, dropped or reworded at any time; that is a change to this 
 A skill counts as learned when four things are true.
 
 First, it's built. Its *Missing* column is empty, because the work that covers it has shipped and meets its *Done
-when* in the feature doc or the TODO.
+when* in the feature doc or the plan.
 
 Second, it's measured. There are before and after numbers on an eval (skill 12,
 [ADR 0134](adr/0134-an-eval-is-one-file-of-conversations.md)), with quality held. The targets themselves are set in the feature's plan or doc. The first numbers, from the
@@ -64,22 +64,22 @@ open.
 
 ## How to work
 
-The sources of truth are [TODO.md](../../TODO.md) for what's next, [src/docs/features](features/README.md) for how,
+The sources of truth are [the work log](work-log.md) for what's next, [src/docs/features](features/README.md) for how,
 and [src/docs/specs](specs/) for why. Don't copy them here; update them.
 
 Learning comes before finishing. When a choice is between done faster and understood better, pick understood better,
-and say what was learned in the write-up. Work on one feature at a time, in the TODO's order, with one step per commit,
-each with its test, and keep the existing suites green.
+and say what was learned in the write-up. Work on one feature at a time, in the work log's order, with one step per
+commit, each with its test, and keep the existing suites green.
 
 Measure, don't assume. Rerun the benchmark for every change that affects cost or quality, keep a change only if
 quality holds, and write the numbers down. When a feature finishes, bring everything along with it by following
 [Finishing a feature](features/README.md#finishing-a-feature).
 
 Ask first before anything that spends real money (benchmark or demo runs against the API), before pushing, and on the
-open design decisions the TODO lists. Keep core neutral about providers: provider-specific code stays behind
+open design decisions the plans list. Keep core neutral about providers: provider-specific code stays behind
 `LlmClientFactory`, as a strategy per concern where providers differ
 ([Architecture: Provider strategies](architecture/05-building-block-view.md#provider-strategies)). And when a result
 can't be checked, stop and report rather than guess.
 
 ---
-[Docs index](README.md) · [TODO](../../TODO.md) · [Features](features/README.md)
+[Docs index](README.md) · [Work log](work-log.md) · [Features](features/README.md)

@@ -36,7 +36,7 @@ A fix goes alone when it changes behaviour people depend on, or when it needs it
 ## Starting it
 
 1. **Its id** is `FXn`, the next number, in the order the problem was found. Fetch first, since `main` may have
-   taken a number. The fixes table in `src/docs/fixes/README.md` and the TODO show the ones taken.
+   taken a number. The fixes table in `src/docs/fixes/README.md` and the work log show the ones taken.
 2. **Its row in the fixes table**, with *Status* open, and the symptom as it was seen: the exact error, where there
    was one, so a search for the error lands on the row.
 3. **Its doc**, `src/docs/fixes/FXnn-short-name.md`, with *Symptom* (what was seen, with the exact error), *Cause*
@@ -44,7 +44,7 @@ A fix goes alone when it changes behaviour people depend on, or when it needs it
    shows it works) and *Lesson* (the concept behind it and its skill in the goal's map). A fix that is found and
    finished in one pull request is folded at once, by step 5 of the list below, so its row and its lesson are
    what is left.
-4. **An open fix has its row in the TODO too**, and so in the work log's open table, with their counts. A fix that
+4. **An open fix has its row in the work log's open table**, with the counts. A fix that
    removes a known limitation names it.
 5. **A plan**, only when the fix takes more than one step. Use `/plan-a-feature`.
 
@@ -59,11 +59,11 @@ In the commit that fixes it, or the one right after:
 
 1. **The fixes folder** (`src/docs/fixes/`): *Status* to **done** in its README's table and in the doc; fill in *Fix*, *Tests* (the test that reproduced the bug,
    written and seen failing before the fix) and *Confirmed*; add the commit.
-2. **TODO and the work log:** remove its TODO row, and add its row (id, date, what in a few words) under *Fixes*
+2. **The work log:** remove its open row, and add its done row (id, date, what in a few words) under *Fixes*
    in the [work log](../../../src/docs/work-log.md), newest first, with the count above (`WorkLogTests` holds the counts and that
    every fix in the fixes table has a row).
-3. **Limitations:** if it removes a known limitation, delete it from the TODO's
-   [Known limitations](../../../TODO.md#known-limitations).
+3. **Limitations:** if it removes a known limitation, delete it from the work log's
+   [Known limitations](../../../src/docs/work-log.md#known-limitations).
 4. **Docs:** the design doc and the how-to of every project the fix touched, read against the code as it is now, and
    a picture that no longer shows it redrawn from its JSON ([Draw a diagram](../../../src/docs/guides/draw-a-diagram.md)); anything
    the fix changes for users (settings, MODELS, SETUP); and an [ADR](../../../src/docs/adr/README.md) if the fix made a lasting

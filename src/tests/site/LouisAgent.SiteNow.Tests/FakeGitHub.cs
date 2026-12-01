@@ -13,8 +13,6 @@ namespace LouisAgent.SiteNow.Tests;
 internal sealed class FakeGitHub
 {
     /// <summary>What each raw file's address ends with, and what a commits page's address holds.</summary>
-    public const string TodoFile = "/bosbevk/louis-agent/main/TODO.md";
-
     public const string WorkLogFile = "/bosbevk/louis-agent/main/src/docs/work-log.md";
     public const string RoadmapFile = "/bosbevk/louis-agent/main/ROADMAP.md";
     public const string CommitsAddress = "https://api.github.com/repos/bosbevk/louis-agent/commits?";
@@ -52,8 +50,8 @@ internal sealed class FakeGitHub
     /// <summary>Done once a call is waiting on the hold, so the test knows a round is out.</summary>
     public TaskCompletionSource Held { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
-    /// <summary>How many rounds were read: each round asks for the TODO once.</summary>
-    public int Rounds => Handler.Requests.Count(request => request.Url.EndsWith(TodoFile, StringComparison.Ordinal));
+    /// <summary>How many rounds were read: each round asks for the work log once.</summary>
+    public int Rounds => Handler.Requests.Count(request => request.Url.EndsWith(WorkLogFile, StringComparison.Ordinal));
 
     /// <summary>A client over this fake, as a host would hand it to the reader, its calls held on a hold.</summary>
     public HttpClient Client() => new(new HeldCalls(this));
@@ -104,7 +102,6 @@ internal sealed class FakeGitHub
 
         string body = address switch
         {
-            _ when address.EndsWith(TodoFile, StringComparison.Ordinal) => RepositoryCopies.Todo,
             _ when address.EndsWith(WorkLogFile, StringComparison.Ordinal) => RepositoryCopies.WorkLog,
             _ when address.EndsWith(RoadmapFile, StringComparison.Ordinal) => RepositoryCopies.Roadmap,
             _ when address.StartsWith(CommitsAddress, StringComparison.Ordinal) => CommitPages[PageOf(address) - 1],

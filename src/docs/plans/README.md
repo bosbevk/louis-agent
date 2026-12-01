@@ -42,11 +42,13 @@ built or comes next, and every plan as it was is at the tag
 | [F157-google-integration-suite.md](F157-google-integration-suite.md) | *F157 The Google integration suite* (a parent with four children) | for Louis's approval | Louis's picks 2026-11-17: our own packs on Google's .NET client (not Google's preview MCP servers), OAuth per business with an offline token in Identity's table encrypted, Sheets read first then Calendar, the business's Google by its tenant, an Integrations section with a showroom demo and later visitors' own Google; the fix that keeps the host's data-protection keys first; reviewed 2026-11-22, its ten gaps picked the same day and written under *Approved during the build* |
 | [F168-facebook-auto-answers.md](F168-facebook-auto-answers.md) | *F168 Facebook auto-answers* (after F126) | 2026-11-21 | Louis's picks 2026-11-21: the guide answers every Messenger message and steps back when he answers himself; a framework library over the sessions API; the same guide with a `messenger` focus; its own key and a daily cap per person; a data-deletion callback proved live first; F126 first for the eval; failed sends logged and shown on the overview; any echo not ours quiets the guide |
 | [F171-the-bill-checker.md](F171-the-bill-checker.md) | *F171 The bill checker* (a parent with eight children) | 2026-11-21 | Louis's picks 2026-11-21: Cape Town, Swartland and Overstrand; a tool reads the bill into a record; tariffs in MongoDB through the admin's import, refused if a sample bill is a cent off; the product in its own `bill-checker` repository on the packages; the subscription sells the whole check; our own framework subscriptions part, nothing paid; saved as F171 on 2026-11-22, its open findings listed in the plan |
+| [F187-the-guide-explains-now.md](F187-the-guide-explains-now.md) | *F187 The guide explains /now* (after milestone 1) | 2026-12-01 | Louis's pick 2026-12-01, "A tool over the /now report": one read-only tool tells a busy item's TODO row, plan and recent commits from the round the page was read in, in a pack of its own that SiteNow fills; ten steps, the evals recorded again on his go; his seven picks, each the recommended option |
+| [CL83-less-to-read.md](CL83-less-to-read.md) | *CL83 Less to read* (a parent with six children) | 2026-12-01 | Louis's picks 2026-12-01, after two outside reviews: the build history out of the tests with a ratchet, `NowCache` trimmed to the comment cap, the work log the one record and `TODO.md` gone, a row one sentence, a lesson one sentence, a short page per skill |
 
 ## Conventions
 
 - **One file per plan**, named like what it plans: `Fnn-name.md` for a feature, `FXnn-name.md` for a fix, `CLn-name.md` for a
-  cleanup (a TODO line with no feature or fix doc). A fix gets a plan only when it takes more than one step; a one-step
+  cleanup (an open row with no feature or fix doc). A fix gets a plan only when it takes more than one step; a one-step
   fix has its fix doc alone (FX18, FX19 and FX20).
 - **The roadmap** is the one other kind: [ROADMAP.md](../../../ROADMAP.md) says what we build and in which order, and each plan
   says how. It is the one name allowed outside `Fnn`/`FXnn`/`CLn`. It holds only current and future work (Louis,
@@ -54,7 +56,7 @@ built or comes next, and every plan as it was is at the tag
   (Louis, 2026-10-29, replacing the frozen copy of 2026-10-19).
 - **Sub-features** (Louis, 2026-10-28): a plan holds at most about ten steps; bigger work is a parent with dotted
   children (`F49.1-name.md`, `F49.2-name.md`), each its own plan, branch, pull request to `main`, done-when and
-  write-up. The parent's TODO line lists its children and their done-whens; a parent plan file is written when the
+  write-up. The parent's open row says how many children it has and names them; a parent plan file is written when the
   parent starts, and a child's plan when the child starts (Louis, 2026-10-29).
 - **A done plan is deleted** (Louis, 2026-10-28) in the PR that finishes its work, after its lasting parts are in an
   ADR, a project doc or a write-up; git keeps it, and the plans deleted on 2026-10-29 are at the tag `pre-cl24`.

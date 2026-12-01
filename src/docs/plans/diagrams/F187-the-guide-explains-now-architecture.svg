@@ -1,0 +1,287 @@
+<svg viewBox="-24 -24 2401 555" width="2401" height="555" role="img" aria-label="F187 the guide explains /now: the architecture" xmlns="http://www.w3.org/2000/svg">
+  <title>F187 the guide explains /now: the architecture</title>
+  <style>svg {
+  --ground: #ffffff; --line: #d9dce0; --text: #15171a; --quiet: #5f656d; --chip: #eceef1; --accent: #3b6fc4; --blue-fill: #e3ecfa; --blue-line: #3b78e7; --blue-ink: #1d4ea6; --green-fill: #e2f3e7; --green-line: #2fa354; --green-ink: #17703a; --violet-fill: #e2dfff; --violet-line: #6b4dff; --violet-ink: #3a22c4; --teal-fill: #def2ef; --teal-line: #22a596; --teal-ink: #116f64; --red-fill: #f9e1e6; --red-line: #e2456c; --red-ink: #a51d42; --amber-fill: #fbeedd; --amber-line: #ef9a2d; --amber-ink: #a35d0c;
+  --mono: var(--bs-font-monospace, "Geist Mono", ui-monospace, Menlo, Consolas, monospace);
+}
+@media (prefers-color-scheme: dark) {
+  svg { --ground: #070708; --line: #2c2f35; --text: #e6e8eb; --quiet: #9aa0a8; --chip: #15171a; --accent: #7fa8e8; --blue-fill: #15213a; --blue-line: #6b9cf0; --blue-ink: #b9d0fa; --green-fill: #13281b; --green-line: #4cc173; --green-ink: #b6ebc6; --violet-fill: #110a40; --violet-line: #9282ff; --violet-ink: #e2dfff; --teal-fill: #0f2a27; --teal-line: #3cc4b3; --teal-ink: #b3ece4; --red-fill: #2e141c; --red-line: #ef6f8f; --red-ink: #f8c2d0; --amber-fill: #2c2010; --amber-line: #f2ad52; --amber-ink: #f8dcb4; }
+}
+[data-style="dark"] svg { --ground: #070708; --line: #2c2f35; --text: #e6e8eb; --quiet: #9aa0a8; --chip: #15171a; --accent: #7fa8e8; --blue-fill: #15213a; --blue-line: #6b9cf0; --blue-ink: #b9d0fa; --green-fill: #13281b; --green-line: #4cc173; --green-ink: #b6ebc6; --violet-fill: #110a40; --violet-line: #9282ff; --violet-ink: #e2dfff; --teal-fill: #0f2a27; --teal-line: #3cc4b3; --teal-ink: #b3ece4; --red-fill: #2e141c; --red-line: #ef6f8f; --red-ink: #f8c2d0; --amber-fill: #2c2010; --amber-line: #f2ad52; --amber-ink: #f8dcb4; }
+[data-style="light"] svg { --ground: #ffffff; --line: #d9dce0; --text: #15171a; --quiet: #5f656d; --chip: #eceef1; --accent: #3b6fc4; --blue-fill: #e3ecfa; --blue-line: #3b78e7; --blue-ink: #1d4ea6; --green-fill: #e2f3e7; --green-line: #2fa354; --green-ink: #17703a; --violet-fill: #e2dfff; --violet-line: #6b4dff; --violet-ink: #3a22c4; --teal-fill: #def2ef; --teal-line: #22a596; --teal-ink: #116f64; --red-fill: #f9e1e6; --red-line: #e2456c; --red-ink: #a51d42; --amber-fill: #fbeedd; --amber-line: #ef9a2d; --amber-ink: #a35d0c; }
+.ground { fill: var(--ground); }
+.arrow { fill: var(--quiet); }
+.caption {
+  fill: var(--quiet); font: 600 10.5px var(--mono); letter-spacing: 1.4px; text-transform: uppercase;
+}
+.arrow.tone-blue { fill: var(--blue-line); }
+.arrow.tone-green { fill: var(--green-line); }
+.arrow.tone-violet { fill: var(--violet-line); }
+.arrow.tone-teal { fill: var(--teal-line); }
+.arrow.tone-red { fill: var(--red-line); }
+.arrow.tone-amber { fill: var(--amber-line); }
+svg {
+  --sans: var(--bs-font-sans-serif, "Geist", system-ui, -apple-system, "Segoe UI", sans-serif);
+}
+.notebar { fill: var(--chip); stroke: var(--line); stroke-width: 1; }
+.note-icon {
+  fill: none; stroke: var(--accent); stroke-width: 2;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.notes { fill: var(--quiet); font: 400 12px var(--sans); }
+.note-head { fill: var(--text); font-weight: 700; }
+</style>
+  <style>
+svg {
+  --pic-body: rgba(27, 42, 74, .065); --pic-hair: rgba(27, 42, 74, .2); --pic-march: rgba(255, 255, 255, .95);
+  --pic-sans: var(--bs-font-sans-serif, "Geist", system-ui, -apple-system, "Segoe UI", sans-serif);
+}
+@media (prefers-color-scheme: dark) {
+  svg { --pic-body: rgba(255, 255, 255, .045); --pic-hair: rgba(255, 255, 255, .1); --pic-march: rgba(255, 255, 255, .75); }
+}
+[data-style="dark"] svg { --pic-body: rgba(255, 255, 255, .045); --pic-hair: rgba(255, 255, 255, .1); --pic-march: rgba(255, 255, 255, .75); }
+[data-style="light"] svg { --pic-body: rgba(27, 42, 74, .065); --pic-hair: rgba(27, 42, 74, .2); --pic-march: rgba(255, 255, 255, .95); }
+.pic-edge { stroke: var(--quiet); }
+.pic-tint { fill: var(--chip); }
+.pic-fill { fill: var(--quiet); }
+.pic-ink { fill: var(--text); }
+.pic-edge.tone-blue { stroke: var(--blue-line); }
+.pic-tint.tone-blue { fill: var(--blue-fill); }
+.pic-fill.tone-blue { fill: var(--blue-line); }
+.pic-ink.tone-blue { fill: var(--blue-ink); }
+.pic-edge.tone-green { stroke: var(--green-line); }
+.pic-tint.tone-green { fill: var(--green-fill); }
+.pic-fill.tone-green { fill: var(--green-line); }
+.pic-ink.tone-green { fill: var(--green-ink); }
+.pic-edge.tone-violet { stroke: var(--violet-line); }
+.pic-tint.tone-violet { fill: var(--violet-fill); }
+.pic-fill.tone-violet { fill: var(--violet-line); }
+.pic-ink.tone-violet { fill: var(--violet-ink); }
+.pic-edge.tone-teal { stroke: var(--teal-line); }
+.pic-tint.tone-teal { fill: var(--teal-fill); }
+.pic-fill.tone-teal { fill: var(--teal-line); }
+.pic-ink.tone-teal { fill: var(--teal-ink); }
+.pic-edge.tone-red { stroke: var(--red-line); }
+.pic-tint.tone-red { fill: var(--red-fill); }
+.pic-fill.tone-red { fill: var(--red-line); }
+.pic-ink.tone-red { fill: var(--red-ink); }
+.pic-edge.tone-amber { stroke: var(--amber-line); }
+.pic-tint.tone-amber { fill: var(--amber-fill); }
+.pic-fill.tone-amber { fill: var(--amber-line); }
+.pic-ink.tone-amber { fill: var(--amber-ink); }
+.pic-panel { fill: var(--pic-body); stroke: var(--pic-hair); stroke-width: 1; }
+.pic-group {
+  fill: var(--quiet); font: 600 10px var(--mono); letter-spacing: 1.4px; text-transform: uppercase;
+}
+.pic-name { fill: var(--text); font: 700 14px var(--pic-sans); letter-spacing: -.1px; }
+.pic-note { fill: var(--quiet); font: 11.5px var(--pic-sans); }
+.pic-means { fill: var(--text); font: 12px var(--pic-sans); }
+.pic-text { fill: var(--quiet); font: 12px var(--pic-sans); }
+.pic-word { fill: var(--quiet); font: 500 10px var(--mono); }
+.pic-pill { fill: var(--ground); stroke-width: 1; stroke-opacity: .6; }
+.pic-pill-word { font: 500 10px var(--mono); }
+.pic-badge-icon {
+  fill: none; stroke: var(--ground); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
+.pic-port { fill: var(--ground); stroke-width: 1.25; }
+.pic-line { fill: none; stroke-width: 2; stroke-linecap: round; }
+.pic-line.reads { stroke-dasharray: 3 5; }
+.pic-march {
+  fill: none; stroke: var(--pic-march); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1 13;
+  animation: pic-march 1.1s linear infinite;
+}
+@keyframes pic-march { to { stroke-dashoffset: -14; } }
+@media (prefers-reduced-motion: reduce) {
+  .pic-march { display: none; }
+}
+svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top: .06; --mrq-sheet-end: .035; --mrq-hair: rgba(27, 42, 74, .18); }
+@media (prefers-color-scheme: dark) {
+  svg { --mrq-glow: .34; --mrq-glow-far: .1; --mrq-sheet: #ffffff; --mrq-sheet-top: .07; --mrq-sheet-end: .02; --mrq-hair: rgba(255, 255, 255, .1); }
+}
+[data-style="dark"] svg { --mrq-glow: .34; --mrq-glow-far: .1; --mrq-sheet: #ffffff; --mrq-sheet-top: .07; --mrq-sheet-end: .02; --mrq-hair: rgba(255, 255, 255, .1); }
+[data-style="light"] svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top: .06; --mrq-sheet-end: .035; --mrq-hair: rgba(27, 42, 74, .18); }
+.mrq-title { fill: var(--text); font: 600 13px var(--pic-sans); }
+.mrq-light { fill: url(#mrq-light); }
+.mrq-light-0 { stop-color: var(--violet-line); stop-opacity: var(--mrq-glow); }
+.mrq-light-1 { stop-color: var(--blue-line); stop-opacity: var(--mrq-glow-far); }
+.mrq-light-2 { stop-color: var(--blue-line); stop-opacity: 0; }
+.mrq-glass { fill: url(#mrq-glass); stroke: var(--mrq-hair); stroke-width: 1; }
+.mrq-glass-0 { stop-color: var(--mrq-sheet); stop-opacity: var(--mrq-sheet-top); }
+.mrq-glass-1 { stop-color: var(--mrq-sheet); stop-opacity: var(--mrq-sheet-end); }
+.mrq-edge { fill: url(#mrq-edge); }
+.mrq-edge-0 { stop-color: var(--violet-line); stop-opacity: 0; }
+.mrq-edge-1 { stop-color: var(--violet-line); }
+.mrq-edge-2 { stop-color: var(--violet-line); stop-opacity: 0; }
+.mrq-rule { fill: url(#mrq-edge); opacity: .7; }
+.mrq-pill { fill: none; stroke: var(--violet-line); stroke-width: 1; stroke-opacity: .6; }
+.mrq-code { fill: var(--violet-ink); font: 11px var(--mono); }
+.mrq-node { fill: var(--ground); stroke: var(--violet-line); stroke-width: 1.5; }
+.flow-shape { stroke: var(--quiet); stroke-width: 1.25; stroke-opacity: .8; stroke-linejoin: round; }.pic-name { fill: var(--text); font: 650 15px var(--pic-sans); letter-spacing: -.035em; }
+.pic-mark { fill: #6b4dff; font-size: 1.41em; }
+</style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path class="arrow" d="M 0 0 L 10 5 L 0 10 z" />
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path class="arrow tone-blue" d="M 0 0 L 10 5 L 0 10 z" />
+    </marker>
+    <marker id="arrow-violet" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path class="arrow tone-violet" d="M 0 0 L 10 5 L 0 10 z" />
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path class="arrow tone-green" d="M 0 0 L 10 5 L 0 10 z" />
+    </marker>
+    <radialGradient id="mrq-light">
+      <stop class="mrq-light-0" offset="0" />
+      <stop class="mrq-light-1" offset="0.5" />
+      <stop class="mrq-light-2" offset="1" />
+    </radialGradient>
+    <linearGradient id="mrq-edge" x1="0" y1="0" x2="1" y2="0">
+      <stop class="mrq-edge-0" offset="0" />
+      <stop class="mrq-edge-1" offset="0.5" />
+      <stop class="mrq-edge-2" offset="1" />
+    </linearGradient>
+  </defs>
+  <rect class="ground" x="-24" y="-24" width="2401" height="555" rx="14" />
+  <g class="drawing" transform="translate(0 0)">
+    <path class="mrq-light" d="M-24 74a1200.5 190 0 1 0 2401 0a1200.5 190 0 1 0 -2401 0Z" />
+    <text class="mrq-title" x="16" y="14" text-anchor="start">F187 the guide explains /now: the architecture</text>
+    <text class="pic-group" x="2337" y="14" text-anchor="end">Deployment diagram</text>
+    <rect class="mrq-rule" x="0" y="26" width="2353" height="1" rx="0" />
+    <g class="flow" transform="translate(0 44)">
+      <rect class="pic-panel" x="738.6" y="122" width="1055" height="200" rx="14" />
+      <text class="pic-group" x="752.6" y="141" text-anchor="start">Each site's host: louis-agent.dev and framework.louis-agent.dev</text>
+      <path class="pic-line pic-edge tone-blue" d="M221.2 68L281.3 68" marker-end="url(#arrow-blue)" />
+      <path class="pic-march" d="M221.2 68L281.3 68" />
+      <path class="pic-line pic-edge tone-blue" d="M514.5 68L526.6 68Q538.6 68 538.6 80L538.6 166Q538.6 190 562.6 190L750.6 190" marker-end="url(#arrow-blue)" />
+      <path class="pic-march" d="M514.5 68L526.6 68Q538.6 68 538.6 80L538.6 166Q538.6 190 562.6 190L750.6 190" />
+      <path class="pic-line pic-edge tone-blue" d="M514.5 68L526.6 68Q538.6 68 538.6 80L538.6 252Q538.6 276 562.6 276L750.6 276" marker-end="url(#arrow-blue)" />
+      <path class="pic-march" d="M514.5 68L526.6 68Q538.6 68 538.6 80L538.6 252Q538.6 276 562.6 276L750.6 276" />
+      <path class="pic-line pic-edge tone-violet reads" d="M991.4 276L1107.5 276Q1131.5 276 1131.5 252L1131.5 80Q1131.5 68 1143.5 68L1155.6 68" marker-end="url(#arrow-violet)" />
+      <path class="pic-line pic-edge tone-violet" d="M991.4 276L1155.6 276" marker-end="url(#arrow-violet)" />
+      <path class="pic-march" d="M991.4 276L1155.6 276" />
+      <path class="pic-line pic-edge tone-green" d="M991.4 190L1155.6 190L1366 190L1518.1 190" marker-end="url(#arrow-green)" />
+      <path class="pic-march" d="M991.4 190L1155.6 190L1366 190L1518.1 190" />
+      <path class="pic-line pic-edge tone-green" d="M1366 276L1470 276Q1494 276 1494 252L1494 220Q1494 208 1506.1 208L1518.1 208" marker-end="url(#arrow-green)" />
+      <path class="pic-march" d="M1366 276L1470 276Q1494 276 1494 252L1494 220Q1494 208 1506.1 208L1518.1 208" />
+      <path class="pic-line pic-edge tone-green reads" d="M1781.7 190L1977.7 190Q2001.7 190 2001.7 166L2001.7 84.5Q2001.7 68 2018.3 68L2034.8 68" marker-end="url(#arrow-green)" />
+      <rect class="pic-pill pic-edge tone-blue" x="605.6" y="181" width="78" height="18" rx="9" />
+      <text class="pic-pill-word pic-ink tone-blue" x="644.6" y="193" text-anchor="middle">the report</text>
+      <rect class="pic-pill pic-edge tone-blue" x="563.6" y="267" width="162" height="18" rx="9" />
+      <text class="pic-pill-word pic-ink tone-blue" x="644.6" y="279" text-anchor="middle">a message and the page</text>
+      <rect class="pic-pill pic-edge tone-violet" x="1012" y="267" width="99" height="18" rx="9" />
+      <text class="pic-pill-word pic-ink tone-violet" x="1061.5" y="279" text-anchor="middle">the tool call</text>
+      <rect class="pic-pill pic-edge tone-green" x="1377" y="267" width="106" height="18" rx="9" />
+      <text class="pic-pill-word pic-ink tone-green" x="1430" y="279" text-anchor="middle">the kept round</text>
+      <rect class="pic-pill pic-edge tone-green" x="1807.2" y="181" width="169" height="18" rx="9" />
+      <text class="pic-pill-word pic-ink tone-green" x="1891.7" y="193" text-anchor="middle">one round in 15 minutes</text>
+      <rect class="pic-panel flow-shape pic-edge tone-blue" x="0" y="42" width="221.2" height="52" rx="26" />
+      <rect class="pic-fill tone-blue" x="28" y="54" width="28" height="28" rx="9" />
+      <g class="pic-badge-icon" transform="translate(34 60) scale(0.6667)">
+        <path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" />
+        <path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" />
+      </g>
+      <text class="pic-name" x="64" y="73" text-anchor="start">A visitor on /now</text>
+      <rect class="pic-panel" x="281.3" y="34" width="233.2" height="68" rx="10" />
+      <rect class="pic-fill tone-blue" x="297.3" y="54" width="28" height="28" rx="9" />
+      <g class="pic-badge-icon" transform="translate(303.3 60) scale(0.6667)">
+        <path d="M4 4m0 1a1 1 0 0 1 1 -1h14a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-14a1 1 0 0 1 -1 -1z" />
+        <path d="M4 8h16" />
+        <path d="M8 4v4" />
+      </g>
+      <text class="pic-name" x="333.3" y="65" text-anchor="start">The /now page</text>
+      <text class="pic-name" x="333.3" y="81" text-anchor="start">and the agent's widget</text>
+      <rect class="pic-panel" x="750.6" y="156" width="240.8" height="68" rx="10" />
+      <rect class="pic-fill tone-green" x="766.6" y="176" width="28" height="28" rx="9" />
+      <g class="pic-badge-icon" transform="translate(772.6 182) scale(0.6667)">
+        <path d="M3 4m0 3a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v2a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3z" />
+        <path d="M3 12m0 3a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v2a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3z" />
+        <path d="M7 8l0 .01" />
+        <path d="M7 16l0 .01" />
+      </g>
+      <text class="pic-name" x="802.6" y="187" text-anchor="start">GET /v1/site/now</text>
+      <text class="pic-name" x="802.6" y="203" text-anchor="start">unchanged</text>
+      <rect class="pic-panel" x="750.6" y="242" width="240.8" height="68" rx="10" />
+      <rect class="pic-fill tone-violet" x="766.6" y="262" width="28" height="28" rx="9" />
+      <g class="pic-badge-icon" transform="translate(772.6 268) scale(0.6667)">
+        <path d="M8 9h8" />
+        <path d="M8 13h6" />
+        <path d="M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-5l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12z" />
+      </g>
+      <text class="pic-name" x="802.6" y="273" text-anchor="start">Guide or Orbi's session</text>
+      <text class="pic-name" x="802.6" y="289" text-anchor="start">names now, step 6</text>
+      <rect class="pic-panel" x="1155.6" y="34" width="210.4" height="68" rx="10" />
+      <rect class="pic-fill tone-red" x="1171.6" y="54" width="28" height="28" rx="9" />
+      <g class="pic-badge-icon" transform="translate(1177.6 60) scale(0.6667)">
+        <path d="M6.657 18c-2.572 0 -4.657 -2.007 -4.657 -4.483c0 -2.475 2.085 -4.482 4.657 -4.482c.393 -1.762 1.794 -3.2 3.675 -3.773c1.88 -.572 3.956 -.193 5.444 1c1.488 1.19 2.162 3.007 1.77 4.769h.99c1.913 0 3.464 1.56 3.464 3.486c0 1.927 -1.551 3.487 -3.465 3.487h-11.878" />
+      </g>
+      <text class="pic-name" x="1207.6" y="65" text-anchor="start">The model</text>
+      <text class="pic-name" x="1207.6" y="81" text-anchor="start">Anthropic</text>
+      <rect class="pic-panel" x="1155.6" y="242" width="210.4" height="68" rx="10" />
+      <rect class="pic-fill tone-green" x="1171.6" y="262" width="28" height="28" rx="9" />
+      <g class="pic-badge-icon" transform="translate(1177.6 268) scale(0.6667)">
+        <path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5" />
+        <path d="M12 12l8 -4.5" />
+        <path d="M12 12l0 9" />
+        <path d="M12 12l-8 -4.5" />
+      </g>
+      <text class="pic-name" x="1207.6" y="273" text-anchor="start">Now pack</text>
+      <text class="pic-name" x="1207.6" y="289" text-anchor="start">ReadNowItem, step 1</text>
+      <rect class="pic-panel" x="1518.1" y="156" width="263.6" height="68" rx="10" />
+      <rect class="pic-fill tone-green" x="1534.1" y="176" width="28" height="28" rx="9" />
+      <g class="pic-badge-icon" transform="translate(1540.1 182) scale(0.6667)">
+        <path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" />
+        <path d="M12 7v5l3 3" />
+      </g>
+      <text class="pic-name" x="1570.1" y="187" text-anchor="start">NowCache: report and items</text>
+      <text class="pic-name" x="1570.1" y="203" text-anchor="start">steps 2 to 5</text>
+      <path class="pic-panel flow-shape pic-edge tone-red" d="M2043.8 34L2353 34L2335 102L2025.8 102Z" />
+      <rect class="pic-fill tone-red" x="2053.8" y="54" width="28" height="28" rx="9" />
+      <g class="pic-badge-icon" transform="translate(2059.8 60) scale(0.6667)">
+        <path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" />
+        <path d="M3.6 9h16.8" />
+        <path d="M3.6 15h16.8" />
+        <path d="M11.5 3a17 17 0 0 0 0 18" />
+        <path d="M12.5 3a17 17 0 0 1 0 18" />
+      </g>
+      <text class="pic-name" x="2089.8" y="65" text-anchor="start">GitHub</text>
+      <text class="pic-name" x="2089.8" y="81" text-anchor="start">TODO, work log, roadmap, commits</text>
+      <circle class="pic-port pic-edge tone-blue" cx="221.2" cy="68" r="4" />
+      <circle class="pic-port pic-edge tone-blue" cx="514.5" cy="68" r="4" />
+      <circle class="pic-port pic-edge tone-violet" cx="991.4" cy="276" r="4" />
+      <circle class="pic-port pic-edge tone-green" cx="991.4" cy="190" r="4" />
+      <circle class="pic-port pic-edge tone-green" cx="1366" cy="276" r="4" />
+      <circle class="pic-port pic-edge tone-green" cx="1781.7" cy="190" r="4" />
+    </g>
+    <rect class="mrq-rule" x="0" y="392" width="2353" height="1" rx="0" />
+    <text class="pic-group" x="0" y="414" text-anchor="start">How to read it</text>
+    <rect class="pic-fill tone-blue" x="0" y="431" width="18" height="18" rx="6" />
+    <text class="pic-means" x="28" y="444.5" text-anchor="start">starts it</text>
+    <rect class="pic-fill tone-green" x="117.4" y="431" width="18" height="18" rx="6" />
+    <text class="pic-means" x="145.4" y="444.5" text-anchor="start">this project</text>
+    <rect class="pic-fill tone-violet" x="254.6" y="431" width="18" height="18" rx="6" />
+    <text class="pic-means" x="282.6" y="444.5" text-anchor="start">the framework</text>
+    <rect class="pic-fill tone-red" x="398.4" y="431" width="18" height="18" rx="6" />
+    <text class="pic-means" x="426.4" y="444.5" text-anchor="start">outside the process</text>
+    <path class="pic-panel flow-shape pic-edge" d="M599.8 432L611.8 432L593.8 448L581.8 448Z" />
+    <text class="pic-means" x="621.8" y="444.5" text-anchor="start">data in or out</text>
+    <rect class="pic-panel flow-shape pic-edge" x="744.2" y="432" width="30" height="16" rx="8" />
+    <text class="pic-means" x="784.2" y="444.5" text-anchor="start">a start or an end</text>
+    <path class="flow-key pic-line pic-edge" d="M926.4 440H956.4" marker-end="url(#arrow)" />
+    <text class="pic-means" x="966.4" y="444.5" text-anchor="start">a line has the colour of the box it leaves</text>
+    <g class="pic-brand" transform="translate(0 0)">
+      <text class="pic-name" x="2337" y="414" text-anchor="end" aria-label="louis-agent">l<tspan class="pic-mark" dy="1.5">•</tspan><tspan dy="-1.5">uis-agent</tspan></text>
+    </g>
+  </g>
+  <rect class="notebar" x="0" y="470" width="2353" height="37" rx="8" />
+  <g class="note-icon" transform="translate(12 480) scale(0.6667)">
+    <path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" />
+    <path d="M12 9h.01" />
+    <path d="M11 12h1v4h1" />
+  </g>
+  <text class="notes" x="38" y="492">
+    <tspan class="note-head">Each site's host stays the only caller of GitHub:</tspan>
+    <tspan class="note-rest">the page and the agent's tool read the same kept round in that host, and only the model's call leaves it.</tspan>
+  </text>
+</svg>

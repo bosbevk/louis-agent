@@ -5,7 +5,7 @@
 ## Implementation
 
 Built as features in [docs/features/](../features/README.md); each planned one is one line in the
-[TODO](../../../TODO.md). When a feature is done, mark it here too.
+[work log](../work-log.md). When a feature is done, mark it here too.
 
 | Section | Feature | Status |
 |---|---|---|
@@ -277,7 +277,7 @@ message cache from that point, so they run **rarely, at thresholds** — not eve
    debugging. (Anthropic's server-side compaction is beta and Anthropic-only; it supports Haiku 5.5 but not Haiku 4.5,
    so a hand-rolled step keeps the core provider-neutral.)
 
-This is the first slice of the TODO's context-engineering pipeline (token budget → compress → build prompt); ranked
+This is the first slice of the planned context-engineering pipeline (token budget → compress → build prompt); ranked
 retrieval and long-term memory stay in that plan.
 
 **Accept when:** a 30-turn scripted chat stays under `CONTEXT_COMPACT_AT` and still answers questions about its first
@@ -305,7 +305,7 @@ Check whether it replaces the repo's own thinking-budget wrapper in `LlmClientFa
 Retry with backoff on rate limits and overload (429, 529, 5xx), honouring `retry-after`; a usage or credit limit stops
 the run with a clear message instead of failing every remaining error (the demo hit both).
 
-Model fallback to a configured second provider/model when retries run out (the TODO's fallback item); note that caches
+Model fallback to a configured second provider/model when retries run out (an open item of its own); note that caches
 are per model, so a fallback starts cold.
 
 Structured output for the machine-read lines (`FIX-RESULT`, `DECISION`) where the provider supports it, so a malformed
@@ -365,5 +365,6 @@ Each step lands only if quality holds: 10/10 demo fixes confirmed by the orchest
   (Its prefix is far below 26,000 tokens, but triage quality must be measured first.)
 
 ---
-[Docs index](../README.md) · Related: [Usage, estimates and budgets](USAGE_AND_BUDGETS.md) · [TODO](../../../TODO.md) · [How a turn works](../architecture/06-runtime-view.md) ·
+[Docs index](../README.md) · Related: [Usage, estimates and budgets](USAGE_AND_BUDGETS.md) ·
+[Work log](../work-log.md) · [How a turn works](../architecture/06-runtime-view.md) ·
 [How the agents and endpoints talk](../AGENT_COMMUNICATION.md)

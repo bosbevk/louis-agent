@@ -13,8 +13,8 @@ namespace LouisAgent.Core.Web.Tests.Fetching;
 
 /// <summary>
 /// The fetcher with a robots policy: a disallowed address is refused before anything is sent, on the first request
-/// and on every redirect hop, and a page that says no to AI readers is refused once it answers. Without a policy
-/// nothing changes. It follows only the host's redirects and reads only the host's page size.
+/// and on every redirect hop, and a page that says no to AI readers is refused once it answers; it follows only the
+/// host's redirects and reads only the host's page size.
 /// </summary>
 public class PageFetcherTests
 {

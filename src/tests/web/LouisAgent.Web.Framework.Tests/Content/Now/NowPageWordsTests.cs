@@ -23,6 +23,11 @@ public class NowPageWordsTests
     public void NoPart_HoldsAColonOrASemicolon() =>
         Assert.That(AllWords().Where(text => text.Contains(':') || text.Contains(';')), Is.Empty);
 
+    /// <summary>No part's words send a visitor to a TODO: what is open is in the work log.</summary>
+    [Test]
+    public void NoPart_NamesATodo() =>
+        Assert.That(AllWords().Where(text => text.Contains("TODO", StringComparison.Ordinal)), Is.Empty);
+
     /// <summary>The moment it was read is said in the visitor's zone, two hours ahead of UTC here.</summary>
     [Test]
     public void TheReadLine_SaysTheMoment_InTheVisitorsZone()

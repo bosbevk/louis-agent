@@ -1,6 +1,6 @@
 # Louis Agent
 
-**An AI agent framework in C#, and the agents built on it.**
+**An AI bootstrap for .NET: a C# framework where the agent is already part of the app, and the agents built on it.**
 
 ![Louis Agent at a glance: the engine, the hosts, the identities and packs, and the evals and cost that prove them](src/docs/diagrams/README-overview.svg)
 
@@ -41,7 +41,7 @@ own agents.
 | Cost on every answer, from a usage ledger priced by date; every turn and tool call traced with OpenTelemetry | |
 | **louis-agent.dev**, on the framework's web: a guide in the corner that knows the page you are on, takes you to a section and draws cards and forms in the chat; a showroom of three made-up businesses whose agents you can try live; every page served as HTML so a search engine can read it | |
 | **framework.louis-agent.dev**, the framework's own ten pages, Overview to Now, with its own guide docked beside them | |
-| **A `/now` page on both sites:** what is being built and what just landed, read live from the project's TODO, work log and roadmap on GitHub and kept for 15 minutes | |
+| **A `/now` page on both sites:** what is being built and what just landed, read live from the project's work log and roadmap on GitHub and kept for 15 minutes | |
 | **A showroom the agent runs:** the guide sits in an agent bar under the page, lights the part it explains, and opens each made-up business's own website in a window with that business's chat beside it | |
 | Louis's CV as a page on the site (`/cv`), edited in place in the admin and printed to PDF from the same page | |
 | Every diagram in the docs drawn from JSON by our own renderer, from flows and sequences to component and composite structure pictures | |
@@ -50,8 +50,8 @@ own agents.
 | Both sites running in Azure Container Apps, deployed from GitHub on every merge with no stored password, on one Bicep file a person deploys | |
 | **The framework as packages:** 31 projects published to GitHub Packages, one tag each, and Puls built on them in its own repository | Moving to nuget.org at the first stable 1.0 |
 
-The full order is in the [TODO](TODO.md) and the [roadmap](ROADMAP.md); what's finished is in the
-[work log](src/docs/work-log.md).
+The full order is in the [roadmap](ROADMAP.md) and the open table of the [work log](src/docs/work-log.md), which
+also holds what's finished.
 
 ## How it's built
 
@@ -150,8 +150,8 @@ one before to see whether it got better or worse.
 The first eval is the guide's on louis-agent.dev
 ([guide.eval.json](src/site/LouisAgent.Identities.Guide/agents/louis-agent-guide/guide.eval.json)): twelve
 conversations, one of them a page that tries to inject instructions. Its first live run of three repeats passed 9 of
-the 12 and cost $0.090, and the three it failed are open fixes in the [TODO](TODO.md). How the parts fit is in
-[the evals' design doc](src/docs/projects/LouisAgent.Evals.md).
+the 12 and cost $0.090, and the three it failed are open fixes in the [work log](src/docs/work-log.md). How the
+parts fit is in [the evals' design doc](src/docs/projects/LouisAgent.Evals.md).
 
 ## Quick start
 

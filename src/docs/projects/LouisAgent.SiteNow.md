@@ -13,15 +13,15 @@ Both sites have a `/now` page. It shows what the project is busy with, what ship
 where the roadmap is going next. Nobody writes that page. Each site's host reads it live from the repository on
 GitHub, and this library is how it does that.
 
-The repository already says all three things. The TODO lists every open item, the work log gets a dated row each
-time something finishes, and each commit names its item in its scope, as in `feat(f172): …`. The roadmap has a
+The repository already says all three things. The work log lists every open item at its top, and gets a dated row
+each time something finishes, and each commit names its item in its scope, as in `feat(f172): …`. The roadmap has a
 table of its milestones, the work each has left and when each is expected, and the first milestone's work left is
 what we're busy with. So this library only reads: it fetches those files and the
 recent commits, turns them into one report, and keeps it for fifteen minutes.
 
 The report itself, and the board that draws it, belong to the framework's web, in
 [LouisAgent.Web](LouisAgent.Web.md). This library fills the framework's records from our own records. It reads our
-TODO and our work log, so it stays in `src/site` beside the hosts that use it, out of the framework's packages.
+work log and our roadmap, so it stays in `src/site` beside the hosts that use it, out of the framework's packages.
 
 The rest of this doc follows one visit to `/now` from the outside in: how a host takes the library, the route the
 page asks, the cache in front of GitHub, one round of reading GitHub, and the readers that make the report.
@@ -156,8 +156,8 @@ read 2026-11-30, [ADR 0046](../adr/0046-dates-are-utc.md).
 `GitHubRepo` is the one class that knows GitHub's addresses and the shape of its answers, so the cache and the
 readers only ever see our own records. It reads the repository `bosbevk/louis-agent` on its branch `main`.
 
-A round reads three files first, one after the other, as `main` holds them: `TODO.md`, `src/docs/work-log.md` and
-`ROADMAP.md`. They come raw from `raw.githubusercontent.com`, as plain text.
+A round reads two files first, one after the other, as `main` holds them: `src/docs/work-log.md` and `ROADMAP.md`.
+They come raw from `raw.githubusercontent.com`, as plain text.
 
 Then it lists the commits on `main` through GitHub's REST API, at `api.github.com`. It asks for every commit since
 midnight UTC on the first of the last 21 days, a hundred to a page, newest first. It reads page after page while a
@@ -219,34 +219,35 @@ semicolon, or before an aside's opening bracket if that comes sooner. Then it dr
 a clause that says the item is the parent, that it closed, that its children are done, or that names another item.
 A comma that belongs to the headline, as in "The card, the brand and the close", stays. Last, it keeps the headline
 to 60 characters, `HeadlineReader.Limit`, what a tile's title holds. A longer one ends at its last whole clause that
-fits, and only when its first clause alone is too long, at its last whole word. The TODO's rows are cut the same way.
+fits, and only when its first clause alone is too long, at its last whole word. The open rows are cut the same way.
 
-**What's open.** `TodoReader` reads the TODO's open table, the rows under the heading that starts `## Open`, up to
-the next section. Each row has four cells, and becomes an `OpenRow`: its id, its headline, how many children it
-says it has, and its phase.
+**What's open.** The work log keeps the open items too, in a table of their own at its top. `OpenReader` reads
+that table, the rows under the heading that starts `## Open`, up to the next section, and leaves the done rows below
+it alone. Each row has three cells, its id, its words and its phase, and becomes an `OpenRow`: its id, its
+headline, how many children it says it has, and its phase.
 
-How many children a row has is only what its words state. A parent's row says it the way the TODO's convention asks,
+How many children a row has is only what its words state. A parent's row says it the way the docs rules ask,
 "seven children" or "8 children", and `ChildCount` reads the word right before "children" as a number word from
-two to twelve or as digits. So F169's row, "Parent; seven children", has seven. A row that names its children one
-by one but never says how many, as F171's names F171.1 to F171.8, has none, and nor does a row that isn't a parent.
+two to twelve or as digits. So F169's row, "Parent; seven children", has seven. A row that names a child but never
+says how many it has, as F43's names "its first child", has none, and nor does a row that isn't a parent.
 A count is only taken from a full list, so the page never shows "1 of 1" for a parent with only one child written
 down so far.
 
-The phase is the first word of the row's third cell, the TODO's Phase column: Now, Next, Later, Cleanups, Fixes or
+The phase is the first word of the row's third cell, the Phase column: Now, Next, Later, Cleanups, Fixes or
 Waiting. It's read once, where it enters, as the framework's `WorkPhase` choice, so "Next (after F41)" is Next. A
 cell that's empty, or starts with a word that's no phase, gives no phase rather than an error.
 
 **What each commit was for.** A commit's scope names its item, as Conventional Commits writes a subject:
 `feat(f169.7): …`. `Commit.Scope` reads the type as the letters before the bracket, the scope between the brackets,
-and a colon after it, with an optional `!` before the colon. It reads the scope upper-cased, as the TODO writes an
+and a colon after it, with an optional `!` before the colon. It reads the scope upper-cased, as the work log writes an
 id. A subject with no scope, a merge, or a scope that is no item's id, such as `docs(roadmap)`, names none.
 `CommitScopes` then keeps each named item's latest day, whatever order the commits come in.
 
 **What we're busy with.** We're busy with what the roadmap plans next, so `BusyRule` starts from the roadmap, not
 from what happened lately. It takes the ids the first row of the roadmap's dates table names in its *Work left*
-cell, the current milestone's, in the order the roadmap writes them. Each id is folded to the open TODO row that
+cell, the current milestone's, in the order the roadmap writes them. Each id is folded to the open row that
 holds it: `F106.3.3` and `F106.2` both become F106's row, and F106 is listed once, where the roadmap first names it.
-An id whose row the TODO doesn't have, because it's closed or was never written down, is left out. A row holds an
+An id with no open row, because it's closed or was never written down, is left out. A row holds an
 id when the id is the row's own or one of its parts, so F169's row never takes `F16`, and `F16` never takes
 `F169.7`, since the id says which is whose and their text starting the same way doesn't count.
 
@@ -255,7 +256,7 @@ that it or one of its parts landed in the work log, or that a commit's scope nam
 work in those weeks it has no day, and the tile draws its id alone. Its parts come only from a stated count: a row
 that says how many children it has gets that many planned, and its parts in are its direct children, one level
 down, with a row anywhere in the work log, not only in the last three weeks. A row that states no count has no
-parts, and the board shows its phase instead. And its phase is the row's own, as `TodoReader` read it. A roadmap
+parts, and the board shows its phase instead. And its phase is the row's own, as `OpenReader` read it. A roadmap
 without the dates table plans nothing, so nothing is busy.
 
 **Where it's going.** `RoadmapReader` reads the roadmap's dates table, the rows under the heading
@@ -286,7 +287,7 @@ The place to look a file up.
 | `GitHubRepo.cs`, `RepositoryCopy.cs` | One round of reading GitHub, and what it read, which turns itself into the report |
 | `GitHub/` | GitHub's answers as records (`GitHubCommit`, `GitHubCommitDetail`, `GitHubSignature`, read with `GitHubJson`), `RateLimit` and `GitHubLimitedException` |
 | `Reading/` | What every reader shares: `RecentDays`, `TableRow`, `ItemId`, `HeadlineReader` |
-| `Reading/WorkLog/`, `Todo/`, `Commits/`, `Busy/`, `Roadmap/` | A folder a source: `WorkLogReader` and `WorkLogRow`; `TodoReader`, `OpenRow` and `ChildCount`; `Commit` and `CommitScopes`; `BusyRule`; `RoadmapReader` |
+| `Reading/WorkLog/`, `Open/`, `Commits/`, `Busy/`, `Roadmap/` | A folder a source: `WorkLogReader` and `WorkLogRow`; `OpenReader`, `OpenRow` and `ChildCount`; `Commit` and `CommitScopes`; `BusyRule`; `RoadmapReader` |
 | `Messages/` | Its words as enum templates (ADR 0009): `NowLogMessage.GitHubUnread` and `NowLogMessage.CommitsCutShort` with their holes, `NowErrorMessage.RateLimitSpent`, and `NowUserText.NoReportYet`, the 503's words |
 
 The report's records, `NowReport`, `BusyItem`, `ShippedDay`, `ShippedItem` and `Milestone`, with `NowJson`, are in
@@ -313,17 +314,17 @@ the report and the board.
 
 The tests are in `src/tests/site/LouisAgent.SiteNow.Tests`, on NUnit, in folders that mirror the library's.
 
-The readers are tested on copies of the real work log, TODO and roadmap, kept beside their tests in `Fixtures/`, on
+The readers are tested on copies of the real work log and roadmap, kept beside their tests in `Fixtures/`, on
 the day the copies were taken. `WorkLogReaderTests` hold a day's items and its fixes counted, a row read as its
 headline, no headline past sixty characters, a parent's own row going when a child is in the window and staying
 without its note when none is, and only the last 21 days read, newest first. `HeadlineReaderTests` hold a long row
 ending at its last whole clause, a long first clause at its last whole word, and a short one staying whole.
-`TodoReaderTests` hold the open table read and nothing else, every open row's phase, a row with no phase it knows
-having none, and how many children a row's words count. `ChildCountTests` hold a number word or digits before
+`OpenReaderTests` hold the work log's open table read and nothing else, every open row's phase, a row with no phase it
+knows having none, and how many children a row's words count. `ChildCountTests` hold a number word or digits before
 "children", whatever stop follows it, and nothing read from words that state no count. `ItemIdTests` hold a child as
 one level down only. `CommitScopesTests` hold a scope naming its item, a subject with no item naming nothing, and an
 item keeping its latest day. `BusyRuleTests` hold the busy items in the roadmap's order, a child's id folded to its
-parent's row and listed once, `F16` kept apart from `F169`, an id the TODO lacks left out, the last day worked on
+parent's row and listed once, `F16` kept apart from `F169`, an id with no open row left out, the last day worked on
 only with work in the window, a commit's day counting, the parts in out of a stated count, the phases, and nothing
 busy without the dates table. And `RoadmapReaderTests` hold the dates table read and nothing else, the first and
 last milestones, the current milestone as the first and the rest ahead of it, the current milestone's work left read

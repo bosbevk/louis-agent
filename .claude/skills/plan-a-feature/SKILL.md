@@ -51,7 +51,7 @@ will confirm it.
 One file in `src/docs/plans/`, named for what it plans: `Fnn-name.md` for a feature, `FXnn-name.md` for a fix,
 `CLn-name.md` for a cleanup. A one-step fix has no plan.
 
-Its id is the next free number of its kind. Take it from `TODO.md` and `src/docs/work-log.md` on `origin/main`,
+Its id is the next free number of its kind. Take it from `src/docs/work-log.md` on `origin/main`,
 after `git fetch origin main`, since another branch may have taken one since this clone was made. A plan drafted
 in the project's files takes its id the same way, so two plans never share one.
 
@@ -96,8 +96,8 @@ A design choice the plan would have to make is put to Louis before the plan is w
 ## The records that go with it
 
 - Its row in the index of `src/docs/plans/README.md`.
-- Its row in `TODO.md`. A parent's row lists its children and their done-whens.
-- Its row in the work log's open table, `src/docs/work-log.md`, and the count above that table.
+- Its row in the work log's open table, `src/docs/work-log.md`, the count in that table's heading, and its kind's
+  Open count in the counts table at the top. A parent's row says how many children it has and names them.
 
 ## When the work is done
 

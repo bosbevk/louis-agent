@@ -23,7 +23,7 @@ the code is, and says what is wrong and what is missing. Five stops come first.
 ## The steps
 
 1. **Read what the plan answers to.** The plan as it stands in git (its commit) or in the project's files, its
-   pictures, Louis's words in its *Context* and every pick he made since (the thread, the cards), the TODO row,
+   pictures, Louis's words in its *Context* and every pick he made since (the thread, the cards), its open row,
    and `/plan-a-feature` for the shape a plan must have.
 2. **Pass one, proofread.** Read it top to bottom and list what is untrue or out of step (*What pass one checks*).
 3. **Check the names in the code.** Every type, file, project, test and setting the plan says exists today, opened
@@ -51,7 +51,7 @@ Each finding names where it is (section or line) and what is true instead.
 | A step without a test written first, or bigger than about ten minutes to review | "Step 6: the sender, the retries and the deploy" |
 | More than about ten steps, or no review stop | Split into dotted children (`/plan-a-feature`) |
 | A missing part of the shape | No *Verification*, no *Concepts*, no overview, or one of the four pictures neither drawn nor named with why it is left out |
-| A record out of step | The branch, the TODO row, the work-log row, the plans index |
+| A record out of step | The branch, the open row and the count in the work log, the plans index |
 | A rule of the repo broken by the design | A pack that references another pack; a choice held as a string (`.claude/rules/design-rules.md`) |
 | A sentence that reads badly, or a list where a doc should talk | `.claude/rules/docs.md` |
 

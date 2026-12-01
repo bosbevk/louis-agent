@@ -24,7 +24,7 @@ public class NowWordsTests
 
     /// <summary>
     /// A busy tile's badge says how many parts are in when its work names them, whatever its phase; its phase when it
-    /// names none; and nothing when it has neither, rather than a plan the TODO never said.
+    /// names none; and nothing when it has neither, rather than a plan the records never said.
     /// </summary>
     [Test]
     public void ABadge_SaysThePartsIn_ElseThePhase_ElseNothing()
@@ -58,7 +58,7 @@ public class NowWordsTests
         });
     }
 
-    /// <summary>Each phase has its own words on a badge, in the TODO's order.</summary>
+    /// <summary>Each phase has its own words on a badge, in the plan's order.</summary>
     [Test]
     public void EachPhase_HasItsOwnWords() =>
         Assert.That(Enum.GetValues<WorkPhase>().Select(phase => NowWords.SayBadge(NowWords.Words, Busy(0, 0, phase))),

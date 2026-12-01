@@ -2044,6 +2044,52 @@ without losing it. The lesson for a rule: write its test jobs at the edge where 
 holds. About 2,800 pieces of history are still in the code's comments. They go as each file is touched, by the rule
 that fixes a touched file whole, so no sweep risks a change no test can check.
 
+## A comment has a cap (CL82, 2026-12-01)
+
+An outside review rated the code five out of ten for slop, and its first finding was that the comments narrate the
+code. The count agreed. The production C# held 29,233 comment lines beside 62,751 lines of code, about one for
+every two. In 67 files there was more comment than code. The cache behind the /now page was the example: its top
+comment told how it locks, cancels and lets go in 24 lines, and its methods then told the same again.
+
+The rule asked for them. ADR 0050 wanted a summary on every member and a remarks for every pattern, and set no
+limit. The lesson: when a review finds the same fault in many files, look for the rule that produces it before
+fixing the files, or the next feature writes it again.
+
+The idea behind the fix is John Ousterhout's split. An interface comment says what a caller needs to use the
+thing. An implementation comment says how it works inside, and belongs beside the lines that do it. So the rule
+kept a summary on every member and gained a cap: two sentences at most, never how the thing works inside, a remarks
+only for a design pattern, each fact once in a file. Summaries on public members only, as Microsoft's guidance has
+it, would have bared the private and test code, where most of the reading happens. The cap is held by review, and
+older files change as they are touched.
+
+## The history leaves the comments (CL83.1, 2026-12-01)
+
+A rule in words had not kept history out of the comments, so a test holds it now. No comment may say how its test
+was first run, and 19 test files lost that line. The ids are too many to clear at once, about 1,800 files, so the
+test is a ratchet: the files of today are listed, a new one fails, and a clean one must leave the list.
+
+## One class under the cap (CL83.2, 2026-12-01)
+
+`NowCache` went from 0.89 comment lines per line of code to 0.44, with no line of code changed and its 122 tests
+passing as they were. Nothing was lost: its design doc already told the locking, the cancelling and the disposal in
+full, so the class's comments had been saying it a second time.
+
+## One record, changed in the order that keeps the site up (CL83.3, 2026-12-01)
+
+The TODO and the work log's open table held the same 113 ids in the same order, and a test only kept them equal.
+So the TODO went, and the work log is now the one record of what is open and what is done. The hard part was not
+the docs but the live /now page, which read `TODO.md` from GitHub every fifteen minutes. The readers were moved to
+the work log's open table first, then the round stopped asking for the TODO, then the pages and the images stopped
+naming it, and only last was the file deleted. If an old host still runs after the merge, its round fails and its
+cache keeps the last good report, which is what it does on any failure.
+
+The guide's voice changed with it, and a recorded eval is keyed on the prompt, so its recordings missed and the
+replay test went red. One live run, about US$0.030, recorded it again: 11 of 12, every fact met. The one miss was
+the judge's, which could not see the page sent with the ask and so could not confirm the answer told it right.
+Orbi's replay still passed, because the map that changed is read only on demand and no recorded conversation reads
+it. A prompt change and its recording go together, but only the recordings that read the changed text need a paid
+run.
+
 ---
 [Learning write-ups](README.md) · [Goal](../GOAL.md) · [Plans](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/plans/CL15-engine-identities-packs.md), [CL19](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/plans/CL19-config-by-place.md) · [Deploying to Azure](../guides/deploy-the-sites.md) ·
 [Write and run tests](../guides/write-tests.md) · [ADR 0027](../adr/0027-engine-identities-and-packs.md) · [ADR 0066](../../../demos/louis-agent/docs/adr/0066-the-site-is-static-razor.md) · [The site, now the app's](../../../demos/louis-agent/docs/projects/LouisAgent.CodeReview.md)

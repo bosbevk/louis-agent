@@ -88,7 +88,8 @@ keeps the current list, so read it that day when a page still reads this way aft
   "Learn more" alone or "Click here" (Mailchimp, *Web elements*).
 - **A link** names where it goes. No "click here" or "read this", no "the" or "our" inside the link (Mailchimp).
 - **A page's title and description** make sense alone in a search result or a link preview, name the reader's
-  need, and are unique per page (`PageTitlesTests`, `PageDescriptionsTests`, `get-a-site-found.md`).
+  need, and are unique per page (`PageTitlesTests`, `PageDescriptionsTests`). Google's rules for both, and
+  what counts as stuffing a keyword, are in `/get-a-page-found`.
 - **Alt text** says what the picture shows, in a short sentence; a picture that only decorates says nothing.
 - **A summary** under a heading is one to three short sentences: what it is, then what it means for the reader.
 - **Spelling** is British English, as the brand guide and the site write it ("colour").

@@ -7,8 +7,8 @@
 >
 > **Spec:** [Optimisation §D (bounded history), §E (summary model)](../specs/RESPONSE_OPTIMISATION.md)
 >
-> **In the TODO:** merged, so its line is gone; its work is on **F9 Long chats** under *Later*, and **F16-S1** under
-> *Small cleanups* ([TODO](../../../TODO.md)) · **Takes over:** F10-S3 (a cheaper model for summaries)
+> **In the work log:** merged, so its line is gone; its work is on **F9 Long chats** under *Later*, and **F16-S1** under
+> *Small cleanups* ([work log](../work-log.md)) · **Takes over:** F10-S3 (a cheaper model for summaries)
 
 When a tool result passes 50,000 characters, `ToolCallGuards.SummariseToolResultAsync` (`Agent/`) sends up to 200,000 characters of
 it to the main model with an inline prompt and a 16,000-token output cap, the same as a whole turn. Nobody knows how

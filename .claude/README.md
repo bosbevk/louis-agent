@@ -60,6 +60,7 @@ own: its test jobs in `tests.md`, or detail it reads only when needed, as `answe
 | Plan | `plan-a-feature` | A plan is written, changed or finished |
 | Plan | `review-a-plan` | A plan is reviewed, proofread or checked for what it misses |
 | Plan | `put-a-finding` | A choice comes up that the plan or the brief doesn't settle |
+| Plan | `investigate-a-finding` | Louis brings a finding, often Rider's options, to investigate and recommend |
 | Build | `do-a-step` | A step starts |
 | Build | `finish-a-step` | A step's test passes, and it is to be shown and committed |
 | Build | `fix-a-bug` | Something broke, and a fix starts |
@@ -76,6 +77,7 @@ own: its test jobs in `tests.md`, or detail it reads only when needed, as `answe
 | Site and brand | `write-the-copy` | Words a visitor reads on a site are written or changed, the framework's pages aside (the story and web writer) |
 | Site and brand | `check-a-page` | Something a visitor sees changed, or was deployed |
 | Site and brand | `review-a-design` | A built site's or a theme's design, look and feel is reviewed |
+| Site and brand | `get-a-page-found` | A page's or a site's SEO is checked, a page is aimed at a search, or a Search Console report comes back |
 | Sell | `check-a-product-idea` | A product idea is checked for whether it is worth building, or buyers' answers about one come back |
 | Sell | `plan-the-marketing` | How a product is sold, advertised or launched is planned, or a campaign's numbers come back |
 | Sell | `answer-a-message` | A customer or a prospect sent a message, and a reply is drafted |

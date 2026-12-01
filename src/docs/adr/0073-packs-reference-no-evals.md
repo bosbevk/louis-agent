@@ -17,9 +17,10 @@ ADR 0060 said a pack ships the checks that prove its tools, so a pack may refere
 (`evals/LouisAgent.Evals.Checks`), and Puls's identity did the same for its evals. When a measure of unpriced items was
 built that way, the shop-prices pack, until then on core alone, gained that reference, and Louis stopped it.
 
-The split is the engine as its own repo and package (Phase 10 in the [TODO](../../../TODO.md): F44.2 split packages, F44.3
-packaged in place, F44.4 its own repo). Every host loads a pack and an identity, so whatever they reference comes along
-wherever they go: leaning on the evals ties what an agent can do, and who it is, to how we prove it.
+The split is the engine as its own repo and package (Phase 10 in the [work log](../work-log.md): F44.2 split
+packages, F44.3 packaged in place, F44.4 its own repo). Every host loads a pack and an identity, so whatever they
+reference comes along wherever they go: leaning on the evals ties what an agent can do, and who it is, to how we
+prove it.
 
 Someone can also take the tools or an identity and want no evals at all, or not own them, so what proves them can't
 live in the same folder.

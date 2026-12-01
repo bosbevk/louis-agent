@@ -3,9 +3,10 @@ using LouisAgent.Core.Web.Fetching;
 
 namespace LouisAgent.Core.Web.Tests.Fetching;
 
-// FX24 (Louis, 2026-10-26, on cook-en's page af.hiloved.com/maklike-kerrie-hoender-resep/: "it has an image"): an AMP page draws its images as <amp-img>, not <img>, and has
-// no og:image or JSON-LD, so the page text held none. An <amp-img> is an image like an <img>: kept with its alt text, left out without it (the related-article thumbnails).
-// Written first: the text had no image from an AMP page.
+/// <summary>
+/// An AMP page draws its images as <c>&lt;amp-img&gt;</c> and may have no og:image or JSON-LD. Such an image counts as
+/// an <c>&lt;img&gt;</c>: kept with its alt text, left out without it, as a related article's thumbnail is.
+/// </summary>
 public class HtmlTextAmpImageTests
 {
     private const string AmpPage = """

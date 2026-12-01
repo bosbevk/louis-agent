@@ -65,8 +65,8 @@ public class NowPageTests
     }
 
     /// <summary>
-    /// A refusal from the host says the work couldn't be fetched, in the site's words, and links the work log and the
-    /// TODO on GitHub.
+    /// A refusal from the host says the work couldn't be fetched, in the site's words, and links the work log on
+    /// GitHub, which holds what is open and what was finished.
     /// </summary>
     [Test]
     public void ARefusal_SaysTheWorkCouldNotBeFetched_AndLinksTheRecords()
@@ -80,8 +80,7 @@ public class NowPageTests
             Assert.That(cut.Markup, Does.Contain(NowPageWords.Reading[LiveNowPart.Unreachable])));
         Assert.That(cut.FindAll("a.doc-link").Select(link => link.GetAttribute("href")), Is.EqualTo(new[]
         {
-            "https://github.com/bosbevk/louis-agent/blob/main/src/docs/work-log.md",
-            "https://github.com/bosbevk/louis-agent/blob/main/TODO.md"
+            "https://github.com/bosbevk/louis-agent/blob/main/src/docs/work-log.md"
         }));
     }
 

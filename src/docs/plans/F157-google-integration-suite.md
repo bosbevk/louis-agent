@@ -394,4 +394,4 @@ direction and not as this plan's promise. It changes the opening, part 6 of the 
 overview picture, and the TODO and the work log gain three rows.
 
 ---
-[Docs index](../README.md) · Related: [Plans](README.md) · [TODO](../../../TODO.md) · [ADR 0088](../adr/0088-a-tenant-on-every-account.md) · [ADR 0101](../adr/0101-a-lead-is-a-tool-sent-once-on-the-visitors-yes.md)
+[Docs index](../README.md) · Related: [Plans](README.md) · [Work log](../work-log.md) · [ADR 0088](../adr/0088-a-tenant-on-every-account.md) · [ADR 0101](../adr/0101-a-lead-is-a-tool-sent-once-on-the-visitors-yes.md)

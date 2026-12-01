@@ -60,7 +60,7 @@ possible customer and a free lesson in what the market wants. Three sources shap
   question back aims at the next real step.
 
 A question asked often is a signal for what to build. "Can I change it myself?" asked again and again is the case
-for the self-serve sites in the TODO (F133). Count it in `questions.md`, and give Louis the count when he plans.
+for the self-serve sites, open as F133. Count it in `questions.md`, and give Louis the count when he plans.
 
 ## Where the reply goes
 

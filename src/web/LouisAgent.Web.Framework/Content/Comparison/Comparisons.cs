@@ -21,7 +21,7 @@ namespace LouisAgent.Web.Framework.Content.Comparison;
 public static class Comparisons
 {
     /// <summary>The day the others' pages were read.</summary>
-    public const string ReadOn = "2026-11-29";
+    public const string ReadOn = "2026-12-01";
 
     /// <summary>What a cell says when the others' pages say nothing of a topic.</summary>
     private const string NotStated = "Not stated";
@@ -52,7 +52,7 @@ public static class Comparisons
                 "Its first C# sample calls a Foundry project with an Azure credential",
                 "Its first .NET sample reads an Azure OpenAI deployment, endpoint and key"),
             ComparisonTopic.Languages => new ComparisonClaim("Languages", "C#, end to end, with its websites in Blazor",
-                "louis-agent-solution.sln", ".NET, Python and Go, Go in preview", "C#, Python and Java"),
+                "louis-agent-solution.sln", ".NET, Python and Go, Go in public preview", "C#, Python and Java"),
             ComparisonTopic.BuiltOn => new ComparisonClaim("Built on",
                 "Microsoft.Extensions.AI, one chat client for every provider",
                 "src/docs/adr/0002-messages-api-tier-with-our-own-loop.md", NotStated, NotStated),
@@ -105,13 +105,30 @@ public static class Comparisons
                 "Telemetry, hooks and filters"),
             ComparisonTopic.WhatARequestCost => new ComparisonClaim("What a request cost",
                 "Every request priced in a ledger, shown in your currency",
-                "src/engine/LouisAgent.Core/Hosting/UsageLedger.cs", NotStated, NotStated),
+                "src/engine/LouisAgent.Core/Hosting/UsageLedger.cs", "Token counts for cost tracking, in its telemetry",
+                NotStated),
+            ComparisonTopic.LimitsOnSpend => new ComparisonClaim("Limits on spend",
+                "Budgets that warn, ask or stop, per chat, task, run, day or month",
+                "src/hosts/LouisAgent.Api.Budgets/Check/BudgetCheck.cs", NotStated, NotStated),
+            ComparisonTopic.MeasuringAnAgent => new ComparisonClaim("Measuring an agent",
+                """
+                Evals, one file of conversations beside the agent, graded by facts in code and a judge,
+                and replayed for free from their recording
+                """, "src/docs/adr/0134-an-eval-is-one-file-of-conversations.md",
+                "A built-in evaluation framework on Microsoft.Extensions.AI.Evaluation, with Foundry's LLM-as-judge",
+                NotStated),
             ComparisonTopic.AWebsiteWithTheAgent => new ComparisonClaim("A website with the agent",
                 """
                 Blazor sites built from parts. A site names its areas in one call, a pack brings its own screens,
                 and the guide sits in the corner
                 """, "src/docs/adr/0120-nothing-is-hand-wired-from-the-framework.md",
                 "DevUI, a sample app for testing and debugging, not for production", NotStated),
+            ComparisonTopic.UsersAndTenants => new ComparisonClaim("Users and tenants",
+                """
+                Accounts a site opts into, with sign-in by a passkey or an outside account such as Google,
+                and every request is resolved to its tenant
+                """, "src/hosts/LouisAgent.Accounts/Tenants/TenantMiddleware.cs",
+                "Self-hosted, you operate the routes, identity and authorization, its hosting page says", NotStated),
             ComparisonTopic.WhereItComesFrom => new ComparisonClaim("Where it comes from",
                 "Its own loop on Microsoft.Extensions.AI, not on Agent Framework",
                 "src/docs/adr/0030-build-or-adopt.md",
@@ -131,7 +148,7 @@ public static class Comparisons
         PartWords<ComparisonSource, ComparisonSourcePage>.Of(source => source switch
         {
             ComparisonSource.AgentFrameworkOverview => new ComparisonSourcePage("The Agent Framework overview",
-                "https://learn.microsoft.com/en-us/agent-framework/overview/agent-framework-overview"),
+                "https://learn.microsoft.com/en-us/agent-framework/overview/"),
             ComparisonSource.AgentFrameworkHosting => new ComparisonSourcePage("Hosting an Agent Framework agent",
                 "https://learn.microsoft.com/en-us/agent-framework/hosting/"),
             ComparisonSource.AgentFrameworkFirstAgent => new ComparisonSourcePage("Agent Framework's first agent",
@@ -153,6 +170,8 @@ public static class Comparisons
             ComparisonSource.AgentFrameworkCheckpoints => new ComparisonSourcePage(
                 "Agent Framework's workflow checkpoints",
                 "https://learn.microsoft.com/en-us/agent-framework/workflows/checkpoints"),
+            ComparisonSource.AgentFrameworkEvaluation => new ComparisonSourcePage("Agent Framework's evaluation",
+                "https://learn.microsoft.com/en-us/agent-framework/agents/evaluation"),
             ComparisonSource.SemanticKernelOverview => new ComparisonSourcePage("The Semantic Kernel overview",
                 "https://learn.microsoft.com/en-us/semantic-kernel/overview/"),
             ComparisonSource.SemanticKernelOnGitHub => new ComparisonSourcePage("Semantic Kernel on GitHub",

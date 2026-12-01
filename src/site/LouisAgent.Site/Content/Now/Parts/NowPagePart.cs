@@ -25,8 +25,5 @@ public enum NowPagePart
     Records,
 
     /// <summary>The link to the work log on GitHub, when there is no report.</summary>
-    WorkLog,
-
-    /// <summary>The link to the TODO on GitHub, when there is no report.</summary>
-    Todo
+    WorkLog
 }

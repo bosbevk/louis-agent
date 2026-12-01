@@ -149,7 +149,7 @@ public class NowCacheTests
     public async Task TheWait_CountsFromWhenARoundEnds()
     {
         var (gitHub, time, cache) = Built();
-        var aSlowCall = TimeSpan.FromMinutes(5);
+        var aSlowCall = TimeSpan.FromMinutes(6);
         gitHub.WhileAnswering = () => time.Advance(aSlowCall);
 
         var first = await cache.ReportAsync(CancellationToken.None);
@@ -160,8 +160,8 @@ public class NowCacheTests
         var afterTheRefresh = await cache.ReportAsync(CancellationToken.None);
         await cache.Refreshing;
 
-        // Each round asks four times, the three files and one page of commits, so it takes twenty minutes.
-        var aRound = aSlowCall * 4;
+        // Each round asks three times, the two files and one page of commits, so it takes eighteen minutes.
+        var aRound = aSlowCall * 3;
         Assert.Multiple(() =>
         {
             Assert.That(first?.ReadAt, Is.EqualTo(Start + aRound));
@@ -173,7 +173,7 @@ public class NowCacheTests
 
     /// <summary>
     /// The report is built by the readers, from the files and the commits GitHub gave: its busy work is the
-    /// roadmap's first milestone's, F41 first.
+    /// roadmap's first milestone's, <c>F41</c> first.
     /// </summary>
     [Test]
     public async Task TheReport_IsMadeByTheReaders()

@@ -15,8 +15,8 @@ The docs root is laid out as the repository is, so a path in one doc leads to th
 
 ## The map
 
-- `README.md` at the top: what the framework is and what runs on it; `ROADMAP.md`: where it is going; `TODO.md`:
-  what is still open, one row per item.
+- `README.md` at the top: what the framework is and what runs on it; `ROADMAP.md`: where it is going.
+- `src/docs/work-log.md`: what is still open, one row per item, then everything finished, newest first.
 - `src/docs/README.md`: the index of every doc.
 - `src/docs/architecture/`: what the system is, part by part; the building block view is the map of every project.
 - `src/docs/adr/`: every design decision with its reason, one file each, numbered; its `README.md` lists them all.

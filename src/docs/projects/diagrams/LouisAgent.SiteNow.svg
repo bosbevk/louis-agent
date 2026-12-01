@@ -283,8 +283,8 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <rect class="mrq-pill" x="706.5" y="280" width="74.4" height="22" rx="11" />
       <text class="mrq-code" x="716.5" y="295" text-anchor="start">Reading/</text>
       <text class="pic-text" x="706.5" y="326" text-anchor="start">Plain functions on text: the</text>
-      <text class="pic-text" x="706.5" y="344" text-anchor="start">work log, the TODO, the</text>
-      <text class="pic-text" x="706.5" y="362" text-anchor="start">commits, the roadmap.</text>
+      <text class="pic-text" x="706.5" y="344" text-anchor="start">work log, the commits, the</text>
+      <text class="pic-text" x="706.5" y="362" text-anchor="start">roadmap.</text>
       <rect class="crd-quiet" x="0" y="408" width="437" height="117" rx="14" />
       <g class="crd-icon quiet" transform="translate(20 428) scale(0.75)">
         <path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065z" />

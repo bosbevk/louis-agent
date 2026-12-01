@@ -15,7 +15,7 @@ WORKDIR /app
 COPY --from=build /app/publish/ .
 # The docs the framework Orbi reads (F164.2), laid out as the repo lays them so their links hold, as louis-agent.dev's
 # image carries them: the framework's, each demo's and the packs', with the repo's own front page, without the films.
-COPY --from=build /src/README.md /src/ROADMAP.md /src/TODO.md /app/docs/
+COPY --from=build /src/README.md /src/ROADMAP.md /app/docs/
 COPY --from=build /src/src/docs/ /app/docs/src/docs/
 COPY --from=build /src/demos/louis-agent/docs/ /app/docs/demos/louis-agent/docs/
 COPY --from=build /src/packs/docs/ /app/docs/packs/docs/

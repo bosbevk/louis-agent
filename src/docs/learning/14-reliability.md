@@ -1,16 +1,18 @@
-# 14 · Reliability: what F8 and F172 taught
+# 14 · Reliability: what F8, F172 and F188 taught
 
 > **Skill:** #14 in the [goal](../GOAL.md)'s map, with #5 (structured outputs) and #18 (testing and shipping) for
-> F172 · **Stages:** F8 *Reliability* (2026-11-27), F172 *What we are building, and what just landed* (2026-11-30) ·
+> F172 · **Stages:** F8 *Reliability* (2026-11-27), F172 *What we are building, and what just landed* (2026-11-30),
+> F188 *A loader a page shows while it waits* (2026-12-01) ·
 > **Written by** Claude, for Louis to read · **Next:** F180, a second model that takes over when the first keeps
 > failing
 
-![Reliability: a busy moment retried before any words, an account limit said plainly, and a slow source kept behind a cache](diagrams/14-reliability.svg)
+![Reliability: a busy moment retried before any words, an account limit said plainly, a slow source kept behind a cache, and a page's wait given an outline](diagrams/14-reliability.svg)
 
 What this answers: how the agent rides out a provider's busy moment without ever saying an answer twice, why an
 account limit is treated as the opposite of a busy moment, and what a free probe saved us from building. Then, from
 F172, how a page that reads a slow outside source with a small limit stays up when that source says no, and why
-counting the calls changed the design.
+counting the calls changed the design. Last, from F188, what a page shows while it waits, and how that wait is told
+to someone who can't see it.
 
 ## F8: a busy moment retried, an account limit said plainly (2026-11-27)
 
@@ -141,6 +143,43 @@ answered from the facts rather than the prompt. That is skill 4, tool design, an
 Concept: *14 Reliability* in the [goal](../GOAL.md): put a slow, limited source behind a cache that serves the last
 good answer with its time, wait as long as the source asks, and count the calls before trusting the budget; with *5*,
 read text written for people into typed records in code, and *18*, a page made from the records the project keeps.
+
+## F188: what a page shows while it waits (2026-12-01)
+
+F172's cache made the report quick to serve, but a visitor still waited for it twice: first while the browser's app
+loaded, and then while the app asked the host. All that time /now showed one quiet line, "Fetching the latest work.",
+and an empty space under the heading, so the page looked unfinished and then jumped when the board landed. Louis asked
+for a loader there, built as a control any page can use.
+
+Three designs went to him as pictures in both themes, a skeleton that lights up, a breathing dot and a running line,
+and he picked the skeleton: the outline of what is coming, its windows lighting up in turn. A skeleton has to look like
+what it stands in for, so something must tell it the shape. Ant Design's Skeleton names its parts on one control,
+Telerik's has the page lay out several pieces itself, and Ant's Card draws its own wait. He picked the first, so the
+framework's `Loader` takes the page's words and one of three named shapes, and /now asks for `Board`. A page that
+waits writes one line and draws nothing of its own.
+
+The part I hadn't thought about before was what a loader does to someone who can't see it. Adrian Roselli's
+[More Accessible Skeletons](https://adrianroselli.com/2020/11/more-accessible-skeletons.html) settled three things.
+The outline is hidden from a screen reader, which reads the page's words where they stand instead of a pile of empty
+boxes. I had first made the loader a status, a live region a screen reader speaks aloud, and wrote that it would be
+heard once. The review caught it: a live region speaks only of what changes after the page is drawn, and the loader's
+words are there from the first paint, so the status said nothing. Roselli uses none, so neither does the loader now. The motion runs only for a visitor who hasn't turned motion down. And it stops: WCAG 2.2.2 asks for a way to
+pause anything that moves for longer than five seconds, so Louis picked a light that rises and falls twice and is
+still by four seconds, rather than a pause button nobody would find. A test reads the sheet's three timings and holds
+that sum under five.
+
+What it cost: nothing was paid for, since nothing here calls a model, and no eval measures it. It was looked at on the
+running site in After hours, flat and glass, light and dark, at 1920 by 1080 and at 390 wide, with the report's route
+held open so the loader stayed up. Seven pieces lit in turn, none was still moving at 4.6 seconds, and none moved with
+motion turned down. What didn't work at first: the framework's surface rule caught the outline drawn with a plain
+border and background, so it is drawn through the surface tool, which reads the same theme names. And the first local
+look showed every piece stacked and the hidden words showing, because the container's browser couldn't reach
+Bootstrap's CDN. It was the look that was broken, not the control, and it was looked at again with Bootstrap served
+locally.
+
+Concept: *14 Reliability*, from the visitor's side: a slow answer is part of how a page behaves, so the wait gets a
+designed state of its own, told to every visitor the way they can take it in, and it never moves for longer than
+someone can bear.
 
 ---
 [Docs index](../README.md) · [Learning](README.md) · [Goal](../GOAL.md)

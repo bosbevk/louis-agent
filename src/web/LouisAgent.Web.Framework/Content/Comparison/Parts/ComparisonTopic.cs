@@ -17,6 +17,9 @@ public enum ComparisonTopic
     Guards,
     Tracing,
     WhatARequestCost,
+    LimitsOnSpend,
+    MeasuringAnAgent,
     AWebsiteWithTheAgent,
+    UsersAndTenants,
     WhereItComesFrom
 }

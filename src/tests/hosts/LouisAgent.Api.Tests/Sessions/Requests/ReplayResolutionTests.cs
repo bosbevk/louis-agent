@@ -6,11 +6,9 @@ using LouisAgent.SessionStream.Wire.Requests;
 namespace LouisAgent.Api.Tests.Sessions.Requests;
 
 /// <summary>
-/// What an eval session does with the web is decided here, never by the runner (ADR 0029): one test per rule, in the
-/// order the rules apply. A run tag doesn't make a session an eval (the orchestrator sends one on every fix session),
-/// so an eval marks itself by sending <c>replay</c>, even an empty <c>{}</c>, and the instance default only fills in a
-/// missing <c>web</c>. The tests that send no <c>replay</c> expect none, whatever the default. A tag longer than the
-/// host's length is refused.
+/// What an eval session does with the web is decided here, never by the runner (ADR 0029), one test per rule in the
+/// order the rules apply. A session is an eval only when it sends <c>replay</c>, even an empty <c>{}</c>, since a run
+/// tag rides on every fix session too, and a tag longer than the host's length is refused.
 /// </summary>
 public class ReplayResolutionTests
 {

@@ -52,7 +52,7 @@ public class NowReportTests
     }
 
     /// <summary>
-    /// A busy piece's phase is written by its wire name, as the TODO says it in lower case, never as a number, and a
+    /// A busy piece's phase is written by its wire name, in lower case, never as a number, and a
     /// piece with no phase says so.
     /// </summary>
     [Test]

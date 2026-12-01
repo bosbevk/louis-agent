@@ -105,7 +105,7 @@ public class SiteCardsTests
         {
             Assert.That(index, Does.Contain($"<meta property=\"og:image\" content=\"{Site}social-card.png\""));
             Assert.That(index, Does.Contain("<meta property=\"og:image:alt\" content=\"")
-                .And.Contain("The C# AI agent framework"));
+                .And.Contain("The AI bootstrap for .NET"));
             Assert.That(index, Does.Not.Contain("https://louis-agent.dev/social-card.png"));
         });
     }

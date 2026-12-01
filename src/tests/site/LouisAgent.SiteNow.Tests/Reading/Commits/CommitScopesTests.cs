@@ -12,7 +12,7 @@ public class CommitScopesTests
     /// <summary>A day in the three weeks the page looks at.</summary>
     private static readonly DateOnly Day = new(2026, 11, 25);
 
-    /// <summary>A scope that is an item's id names that item, upper-cased as the TODO writes it.</summary>
+    /// <summary>A scope that is an item's id names that item, upper-cased as the work log writes it.</summary>
     [TestCase("feat(f169.7): the sequence drawn for a phone", "F169.7")]
     [TestCase("fix(fx304): the diagrams test reads the new folder", "FX304")]
     [TestCase("docs(cl79): the engine's one way in", "CL79")]

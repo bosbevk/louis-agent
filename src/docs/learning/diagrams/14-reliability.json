@@ -1,7 +1,7 @@
 {
   "kind": "cards",
-  "title": "14 · Reliability: what F8 and F172 taught",
-  "caption": "Retry what passes, never what is final, and never after the answer has started; say a spent account plainly; keep a slow, limited source behind a cache that serves its last good answer.",
+  "title": "14 · Reliability: what F8, F172 and F188 taught",
+  "caption": "Retry what passes, never what is final, and never after the answer has started; say a spent account plainly; keep a slow, limited source behind a cache that serves its last good answer; give the wait a state of its own.",
   "cards": {
     "rows": [
       { "cards": [
@@ -21,6 +21,15 @@
         { "id": "cache", "icon": "code", "title": "Cache-Aside", "code": "NowCache", "text": "The last good report kept with its time; a failure serves it." },
         { "id": "reset", "icon": "info", "title": "Wait as GitHub asks", "code": "x-ratelimit-reset", "text": "A spent limit: no call before the reset." },
         { "id": "token", "icon": "settings", "title": "Counted, then a token", "code": "NOW_GITHUB_TOKEN", "text": "About 24 calls a refresh against 60 an hour." }
+      ] },
+      { "cards": [
+        { "id": "wait", "icon": "browser", "title": "What a page shows while it waits", "code": "F188", "look": "highlight",
+          "text": "The outline of what is coming, on one control with named shapes." }
+      ] },
+      { "cards": [
+        { "id": "shape", "icon": "stack", "title": "A skeleton, named shapes", "code": "LoaderShape", "text": "Lines, a window, or a board; the page writes one line." },
+        { "id": "heard", "icon": "user", "title": "Read in place", "code": "visually-hidden", "text": "The page's words for a screen reader; the outline hidden from it." },
+        { "id": "still", "icon": "clock", "title": "Still by four seconds", "code": "WCAG 2.2.2", "text": "Two rises and falls in turn, and none with motion turned down." }
       ] }
     ],
     "links": [
@@ -29,7 +38,10 @@
       { "from": "goal", "to": "limit" },
       { "from": "now", "to": "cache" },
       { "from": "now", "to": "reset" },
-      { "from": "now", "to": "token" }
+      { "from": "now", "to": "token" },
+      { "from": "wait", "to": "shape" },
+      { "from": "wait", "to": "heard" },
+      { "from": "wait", "to": "still" }
     ]
   }
 }

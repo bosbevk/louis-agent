@@ -2,7 +2,7 @@
 
 > **Plan.** Where louis-agent is going and in what order: what it is, what it stands for, where it ends, what
 > exists, the road to its releases, the rest of the work by area, and what could go wrong. **Elsewhere:** what is
-> open, one row each, in [TODO.md](TODO.md); what was finished in the [work log](src/docs/work-log.md); the why of
+> open and what was finished, one row each, in the [work log](src/docs/work-log.md); the why of
 > each lasting choice in the [ADRs](src/docs/adr/README.md); the goal it all serves in [GOAL.md](src/docs/GOAL.md).
 > The long plan this replaced (Louis, 2026-11-07) is at the tag `pre-roadmap`; the feature plans are drafts in
 > [src/docs/plans/](src/docs/plans/README.md).
@@ -11,9 +11,14 @@
 
 ## In one minute
 
-louis-agent is an application framework for AI agents, in C# on .NET. Louis builds it to learn AI engineering, so
-the learning comes first and selling second (Louis, 2026-10-19). It rests on four ideas (Louis, 2026-11-07). The
-engine is how an agent runs, an identity is who it is, a pack is what it can do, and a workflow is how one agent
+louis-agent is an AI bootstrap for .NET: a C# application framework in which the agent is already part of the app,
+so a developer installs the packages, adds an identity and its packs, names a host and has an AI application
+standing, instead of building the machinery around the agent first. (Bootstrap here means getting an app on its
+feet, not the CSS library our web uses.) It sits a level above an agent framework such as Microsoft Agent Framework,
+which gives the parts for agents and workflows and leaves the application around them to the developer.
+
+Louis builds it to learn AI engineering, so the learning comes first and selling second (Louis, 2026-10-19). It
+rests on four ideas (Louis, 2026-11-07). The engine is how an agent runs, an identity is who it is, a pack is what it can do, and a workflow is how one agent
 delegates to another and decides on what comes back. The framework is open source under MIT
 ([ADR 0135](src/docs/adr/0135-licence-mit.md)) and ships as NuGet packages.
 
@@ -53,7 +58,7 @@ abstraction, another way to plug something in or another piece of infrastructure
 
 The slogan is also a promise to keep as the framework grows. A framework meant to cut the bloat of the others can
 become bloated itself, so a new feature starts only for a need that was shown, a defect, something that blocks a
-release or a learning goal Louis names, and anything else waits as *Later* in the TODO.
+release or a learning goal Louis names, and anything else waits as *Later* in the work log's open table.
 
 ## Where it ends
 
@@ -183,7 +188,9 @@ Then F39 Part A, the workflow. It brings one delegation function, typed results 
 code. A hand-off carries the conversation across, and one policy limits the whole tree of delegations. Its typed
 results read a delegated answer inside F42's frame, which is why F42 comes first. Then the triage example gets its
 real workflow and its second department (F106.3.3, F106.3.5). Someone who has never seen this repository tries the
-docs (F106.2). And the same app is built in Microsoft Agent Framework and measured beside ours (F106.4).
+docs (F106.2). And the same small app, with sign-in, a cost limit and an eval, is built in Microsoft Agent Framework
+and beside it in ours, and measured by the slogan's question: how much of the code is about the agent, and how much
+only makes it run (F106.4, Louis's pick, 2026-12-01).
 
 Then the packages are hardened, the six jobs of the [Phase 10 draft](src/docs/plans/phase-10-engine-package.md)'s
 Stage A (F74), and the engine release is tagged.
@@ -249,8 +256,8 @@ and starts only for a shown need.
 
 ## The rest of the work, by area
 
-The [TODO](TODO.md)'s rows are the build order, and this table groups them by area. The road to the releases above
-says which come first.
+The open rows of the [work log](src/docs/work-log.md) are the build order, and this table groups them by area. The
+road to the releases above says which come first.
 
 | Area | What | Why it matters | Status | Ids |
 |---|---|---|---|---|
@@ -298,7 +305,7 @@ convertible to MCP until then (ADR 0028).
 
 The repo's rules ([the development guide](src/docs/CLAUDE.md)): one step at a time, test first, each step a commit
 Louis reviews; a feature holds about ten steps, bigger work is a parent with children; every paid run waits for his
-go; every feature ends with a learning write-up. The TODO says which row comes next.
+go; every feature ends with a learning write-up. The work log's open table says which row comes next.
 
 ---
-[Docs index](src/docs/README.md) · Related: [TODO](TODO.md) · [Work log](src/docs/work-log.md) · [Plans](src/docs/plans/README.md)
+[Docs index](src/docs/README.md) · Related: [Work log](src/docs/work-log.md) · [Plans](src/docs/plans/README.md)

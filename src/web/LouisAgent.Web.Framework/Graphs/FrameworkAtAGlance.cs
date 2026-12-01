@@ -23,7 +23,7 @@ public static class FrameworkAtAGlance
         [
             new CardRow([
                 // The page's heading says what the framework is, so the picture's top card carries no line.
-                new Card("framework", DiagramIcon.Stack, "The C# AI agent framework", "louis-agent", "",
+                new Card("framework", DiagramIcon.Stack, "The AI bootstrap for .NET", "louis-agent", "",
                     CardLook.Highlight)
             ]),
             new CardRow([

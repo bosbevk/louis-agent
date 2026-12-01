@@ -9,11 +9,7 @@ using static LouisAgent.Packs.Web.Tests.FakeWeb;
 
 namespace LouisAgent.Packs.Web.Tests.Replay;
 
-/// <summary>
-/// The web pack's tools over a fetch recorded and replayed at the HttpClient's handler, outside the SSRF guard: a
-/// replay gives the same tool text with no network and no DNS, a failure or a refused address is never recorded, and
-/// no header reaches the folder.
-/// </summary>
+/// <summary>A fetch, recorded and replayed at the HttpClient's handler, outside the SSRF guard.</summary>
 public class RecordedFetchHandlerTests
 {
     /// <summary>The page the tests fetch.</summary>

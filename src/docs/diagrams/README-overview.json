@@ -10,7 +10,7 @@
             "id": "framework",
             "icon": "chip",
             "title": "Louis Agent",
-            "code": "an AI agent framework in C#",
+            "code": "an AI bootstrap for .NET",
             "look": "highlight",
             "text": "A few lines of your own name who the agent is and what it can do, and start a host."
           }

@@ -9,7 +9,8 @@ A step is one commit with its test, small enough for Louis to review in about te
 
 1. **Build only the step Louis asked for.** Not the next step, and not a tidy-up beside it.
 2. **The test comes first, and you see it fail.** It fails on an assertion, not on a compile error. Keep the
-   failing output. The step is shown with it.
+   failing output. The step is shown with it, and it is told there and in the pull request, never in a comment in
+   the test: no "written first", no "failed on the red run" (ADR 0050).
 3. **A choice the plan doesn't settle stops the step.** Put it to Louis with `/put-a-finding`. Nothing that depends
    on the choice is built first.
 4. **Code changes by editing the file, never by a script.** A rename goes through Rider's rename, which follows

@@ -1,0 +1,30 @@
+{
+  "kind": "flow",
+  "type": "deployment",
+  "title": "F187 the guide explains /now: the architecture",
+  "caption": "Each site's host stays the only caller of GitHub: the page and the agent's tool read the same kept round in that host, and only the model's call leaves it.",
+  "flow": {
+    "nodes": [
+      { "id": "visitor", "label": "A visitor on /now", "icon": "user", "tone": "blue", "shape": "terminal" },
+      { "id": "page", "label": "The /now page\nand the agent's widget", "icon": "browser", "tone": "blue" },
+      { "id": "route", "label": "GET /v1/site/now\nunchanged", "icon": "server", "tone": "green", "group": "host" },
+      { "id": "session", "label": "Guide or Orbi's session\nnames now, step 6", "icon": "message", "tone": "violet", "group": "host" },
+      { "id": "nowpack", "label": "Now pack\nReadNowItem, step 1", "icon": "box", "tone": "green", "group": "host" },
+      { "id": "cache", "label": "NowCache: report and items\nsteps 2 to 5", "icon": "clock", "tone": "green", "group": "host" },
+      { "id": "model", "label": "The model\nAnthropic", "icon": "cloud", "tone": "red" },
+      { "id": "github", "label": "GitHub\nTODO, work log, roadmap, commits", "icon": "world", "tone": "red", "shape": "data" }
+    ],
+    "edges": [
+      { "from": "visitor", "to": "page" },
+      { "from": "page", "to": "route", "word": "the report" },
+      { "from": "page", "to": "session", "word": "a message and the page" },
+      { "from": "session", "to": "model", "style": "dashed" },
+      { "from": "session", "to": "nowpack", "word": "the tool call" },
+      { "from": "route", "to": "cache" },
+      { "from": "nowpack", "to": "cache", "word": "the kept round" },
+      { "from": "cache", "to": "github", "word": "one round in 15 minutes", "style": "dashed" }
+    ],
+    "direction": "right",
+    "groups": [ { "id": "host", "label": "Each site's host: louis-agent.dev and framework.louis-agent.dev" } ]
+  }
+}

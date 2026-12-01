@@ -2,7 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace LouisAgent.SiteNow.Reading;
 
-/// <summary>One row of a Markdown table, as the TODO and the work log write it: its cells between the pipes.</summary>
+/// <summary>One row of a Markdown table, as the work log writes it: its cells between the pipes.</summary>
 /// <remarks>
 /// It reads a row with plain string methods: a table row is cells between pipes, so splitting on them says all a
 /// pattern would, and a reader can follow it without decoding one.
