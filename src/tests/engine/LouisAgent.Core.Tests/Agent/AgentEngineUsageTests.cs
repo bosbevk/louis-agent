@@ -1,4 +1,5 @@
 using LouisAgent.Choices;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Agent.Toolsets;
 using LouisAgent.Core.Agent.Turns;
 using LouisAgent.Core.Llm.UsageMapping;
@@ -73,7 +74,7 @@ public class AgentEngineUsageTests
     {
         string relative = $"big-{Guid.NewGuid():N}.txt";
         string path = Path.Combine(TestPaths.RepoRoot, relative);
-        File.WriteAllText(path, new string('x', OversizedResults.MaxToolResultChars + 1));
+        File.WriteAllText(path, new string('x', new TurnLimits().ToolResultCharacters + 1));
         try
         {
             var sink = new ListUsageSink();

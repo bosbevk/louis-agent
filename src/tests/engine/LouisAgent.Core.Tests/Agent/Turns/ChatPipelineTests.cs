@@ -1,4 +1,5 @@
 using LouisAgent.Choices;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Agent.Toolsets;
 using System.Diagnostics;
 using LouisAgent.Core.Agent;
@@ -147,7 +148,7 @@ public class ChatPipelineTests
     [Test]
     public async Task Turn_SummaryIsATracedRequestToo()
     {
-        string path = WriteFile(new string('x', OversizedResults.MaxToolResultChars + 1), out string relative);
+        string path = WriteFile(new string('x', new TurnLimits().ToolResultCharacters + 1), out string relative);
         try
         {
             var sink = new ListUsageSink();
@@ -181,7 +182,7 @@ public class ChatPipelineTests
             "the capture variable is on for this process (TelemetryCapture)");
 
         string[] markers = ["MARKER-USER-WORDS", "MARKER-FILE-NAME", "MARKER-FILE-CONTENT", "MARKER-REPLY"];
-        string path = WriteFile($"MARKER-FILE-CONTENT{new string('x', OversizedResults.MaxToolResultChars + 1)}",
+        string path = WriteFile($"MARKER-FILE-CONTENT{new string('x', new TurnLimits().ToolResultCharacters + 1)}",
             out string relative, "MARKER-FILE-NAME");
         try
         {

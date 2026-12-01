@@ -21,9 +21,10 @@ internal static class RememberedCalls
     /// <summary>The turn, then each turn it goes on with by itself, streamed as one.</summary>
     /// <param name="turn">The turn the person's words or answers started.</param>
     /// <param name="goOn">The turn the kept answers send, once none waits.</param>
+    /// <param name="toolRounds">The message's tool-round limit, the turns going on by themselves counted in it.</param>
     public static async IAsyncEnumerable<ChatResponseUpdate> AnsweredAsync(Conversation chat,
         Func<IAsyncEnumerable<ChatResponseUpdate>> turn, Func<IAsyncEnumerable<ChatResponseUpdate>> goOn,
-        [EnumeratorCancellation] CancellationToken cancellationToken = default)
+        int toolRounds, [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
         int rounds = 0;
         var next = turn;
@@ -39,7 +40,7 @@ internal static class RememberedCalls
                 inRound = calls;
 
                 // Within the limit, a remembered request is the engine's to answer, and the person isn't shown it.
-                var shown = rounds <= ChatPipeline.MaxToolRounds ? WithoutRemembered(update, chat) : update;
+                var shown = rounds <= toolRounds ? WithoutRemembered(update, chat) : update;
                 heldBack |= shown.Contents.Count < update.Contents.Count;
                 if (shown.Contents.Count > 0 || update.Contents.Count == 0) yield return shown;
             }

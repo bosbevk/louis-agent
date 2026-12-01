@@ -1,4 +1,5 @@
 using LouisAgent.Choices;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Agent.Toolsets;
 using LouisAgent.Core.Agent.Turns;
 using LouisAgent.Core.Llm.UsageMapping;
@@ -25,7 +26,9 @@ public class UsageScopeTotalsTests
                                     "as_of": "2026-10-10",
                                     "currency": "USD",
                                     "models": {
-                                      "claude-haiku-5-5": { "input": 1.00, "output": 5.00, "cache_read": 0.10, "cache_write_5m": 1.25, "cache_write_1h": 2.00 }
+                                      "claude-haiku-5-5": {
+                                        "input": 1.00, "output": 5.00, "cache_read": 0.10,
+                                        "cache_write_5m": 1.25, "cache_write_1h": 2.00 }
                                     }
                                   }
                                   """;
@@ -199,7 +202,7 @@ public class UsageScopeTotalsTests
     {
         string relative = $"big-{Guid.NewGuid():N}.txt";
         string path = Path.Combine(TestPaths.RepoRoot, relative);
-        File.WriteAllText(path, new string('x', OversizedResults.MaxToolResultChars + 1));
+        File.WriteAllText(path, new string('x', new TurnLimits().ToolResultCharacters + 1));
         try
         {
             var client = new FakeChatClient(

@@ -152,20 +152,6 @@ public sealed class AgentOptions
         new Dictionary<string, IReadOnlyList<string>>();
 
     /// <summary>
-    /// The default of <see cref="SubSessionPromptBudget"/>: below Claude Haiku 5.5's long-prompt threshold (100k in
-    /// config/prices.json), not at it. The request the budget forces to answer still carries the last round's tool
-    /// results, so it needs room under the price step.
-    /// </summary>
-    public const int DefaultSubSessionPromptBudget = 80_000;
-
-    /// <summary>
-    /// The most tokens a sub-session's prompt should reach: when the next request would pass it, the asked agent
-    /// answers from what it has instead of calling more tools. 0 turns it off.
-    /// </summary>
-    [SettingRange(0, 10_000_000)]
-    public int SubSessionPromptBudget { get; set; } = DefaultSubSessionPromptBudget;
-
-    /// <summary>
     /// The default of <see cref="AgentMaxDepth"/>: room for a voice, three agents asked below it, and a lookup agent
     /// under the last.
     /// </summary>

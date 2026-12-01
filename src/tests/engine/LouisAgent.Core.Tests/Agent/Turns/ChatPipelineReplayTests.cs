@@ -1,4 +1,5 @@
 using LouisAgent.Choices;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Agent.Toolsets;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Turns;
@@ -101,7 +102,7 @@ public class ChatPipelineReplayTests
     {
         // An oversized result is summarised by a second model request; that summary must replay too, or a free replay
         // would pay for it.
-        string path = FileOf(oversizedResult ? OversizedResults.MaxToolResultChars + 1 : 20, out string relative);
+        string path = FileOf(oversizedResult ? new TurnLimits().ToolResultCharacters + 1 : 20, out string relative);
         try
         {
             var live = oversizedResult

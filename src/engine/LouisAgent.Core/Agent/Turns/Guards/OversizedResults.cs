@@ -6,7 +6,7 @@ using LouisAgent.Composition.Tools;
 using LouisAgent.Core.Agent.Messages;
 using LouisAgent.Core.Agent.Messages.Holes.Oversized;
 using LouisAgent.Core.Agent.Messages.Holes.Summaries;
-using LouisAgent.Core.Llm.Providers;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Logging;
 using LouisAgent.Core.Usage.Records;
 using Microsoft.Extensions.AI;
@@ -25,23 +25,18 @@ namespace LouisAgent.Core.Agent.Turns.Guards;
 /// <param name="summaryClient">
 /// The client for summaries: the provider's, outside the tool loop, with its own usage record and its own trace span.
 /// </param>
-internal sealed class OversizedResults(IChatClient summaryClient)
+/// <param name="turns">
+/// The turn's limits: the answer's length a summary may take, the result past which a summary is asked for (normal
+/// source files stay whole), the length a failed summary's result is cut to, and the most of a result a summary is
+/// written from, which keeps its request well inside a 200k-token context, even for token-dense diffs.
+/// </param>
+internal sealed class OversizedResults(IChatClient summaryClient, TurnLimits turns)
 {
     /// <summary>The summary's own lines: a summary starting, and one that failed.</summary>
     private static readonly ILogger Log = AgentLogging.For<OversizedResults>();
 
     /// <summary>The label the summary's log lines carry, as the tool calls' do.</summary>
     private const string Tag = "TOOL";
-
-    /// <summary>
-    /// Tool results above this are summarised before reaching the model; normal source files stay verbatim.
-    /// </summary>
-    internal const int MaxToolResultChars = 50_000;
-
-    /// <summary>
-    /// Keeps the summary request itself well inside a 200k-token context, even for token-dense diffs.
-    /// </summary>
-    private const int MaxSummaryInputChars = 200_000;
 
     /// <summary>
     /// Condenses an oversized tool result with a separate, tool-less model call; falls back to cutting it short if that
@@ -54,7 +49,7 @@ internal sealed class OversizedResults(IChatClient summaryClient)
         string chars = output.Length.ToString("N0", CultureInfo.InvariantCulture);
         var size = new OversizedResultNoteHoles(toolName, chars);
         string note = MessageText.Format(AgentToolMessage.OversizedResultNote, size);
-        string input = output.Length <= MaxSummaryInputChars ? output : Cut(output);
+        string input = output.Length <= turns.SummaryInputCharacters ? output : Cut(output);
 
         try
         {
@@ -70,7 +65,7 @@ internal sealed class OversizedResults(IChatClient summaryClient)
             // Its own scope: recorded as "summary", numbered apart from the turn's rounds.
             using (UsageScope.Begin(UsagePurpose.Summary))
                 response = await summaryClient.GetResponseAsync(
-                    messages, new ChatOptions { MaxOutputTokens = LlmLimits.MaxOutputTokens }, cancellationToken);
+                    messages, new ChatOptions { MaxOutputTokens = turns.OutputTokens }, cancellationToken);
             if (!string.IsNullOrWhiteSpace(response.Text))
             {
                 var summarised = new SummarisedResultHoles(note, response.Text);
@@ -86,17 +81,18 @@ internal sealed class OversizedResults(IChatClient summaryClient)
             Log.Log(LogLevel.Warning, AgentLogMessage.SummaryFailed, failed);
         }
 
-        string truncated = $"{note}\n{ProcessRunner.Truncate(output, MaxToolResultChars)}";
+        string truncated = $"{note}\n{ProcessRunner.Truncate(output, turns.ToolResultCharacters)}";
         ToolCallRecords.OversizedToolResult(toolName, arguments, output.Length, userRequest, "truncated",
             truncated.Length);
         return truncated;
     }
 
     /// <summary>The start of an output too big even to summarise, and how much of it the summary won't see.</summary>
-    private static string Cut(string output)
+    private string Cut(string output)
     {
-        string unseen = (output.Length - MaxSummaryInputChars).ToString("N0", CultureInfo.InvariantCulture);
+        int kept = turns.SummaryInputCharacters;
+        string unseen = (output.Length - kept).ToString("N0", CultureInfo.InvariantCulture);
         var cut = new SummaryInputCutHoles(unseen);
-        return output[..MaxSummaryInputChars] + MessageText.Format(AgentToolMessage.SummaryInputCut, cut);
+        return $"{output[..kept]}{MessageText.Format(AgentToolMessage.SummaryInputCut, cut)}";
     }
 }

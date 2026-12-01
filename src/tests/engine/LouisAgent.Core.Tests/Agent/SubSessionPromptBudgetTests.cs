@@ -6,6 +6,7 @@ using LouisAgent.Core.Usage.Sinks;
 using LouisAgent.Core.Prompting;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Prompting.Providers;
 using LouisAgent.Core.Tests.Config.Settings;
 using Microsoft.Extensions.AI;
@@ -25,10 +26,11 @@ public class SubSessionPromptBudgetTests
     {
         // A sub-session's subagent that reads many files can grow its prompt past the long-prompt price.
         AgentOptions options = TestPaths.Agent();
-        options.SubSessionPromptBudget = budget;
+        var limits = new EngineLimits { Delegation = new DelegationLimits { SubSessionPromptBudget = budget } };
         return AgentEngine.CreateBuilder(new MarkdownSkillProvider(TestPaths.SampleSkills), client, options)
             .WithToolsets(TestPaths.Toolsets(options, [TestToolset.Files.Wire()]))
             .WithUsage(sink)
+            .WithLimits(limits)
             .Build();
     }
 
@@ -148,26 +150,24 @@ public class SubSessionPromptBudgetTests
     public void TheDefaultBudget_LeavesRoomUnderTheLongPromptPrice()
     {
         // The forced last request still carries the last round's tool results, so the budget sits below the price step
-        // with room for a round (PR #28 review): at the step itself, that request would be priced at the long rate.
+        // with room for a round: at the step itself, that request would be priced at the long rate.
         var prices = PriceTable.Load(Path.Combine(TestPaths.RepoRoot, "demos/louis-agent/config", "prices.json"));
         long step = prices.Find(new LlmOptions().Model)!.LongPrompt!.AboveTokens;
 
-        Assert.That(step - 20_000, Is.GreaterThanOrEqualTo(AgentOptions.DefaultSubSessionPromptBudget));
+        Assert.That(step - 20_000, Is.GreaterThanOrEqualTo(new DelegationLimits().SubSessionPromptBudget));
     }
 
     /// <summary>The budget is its setting; left out, you get the default, and 0 turns it off.</summary>
-    [TestCase(null, AgentOptions.DefaultSubSessionPromptBudget)]
+    [TestCase(null, 80_000)]
     [TestCase("60000", 60_000)]
     [TestCase("0", 0)]
-    public void TheBudget_ComesFromItsSetting(string? value, int expected)
-    {
-        var options = BoundSettings.Agent(("SubSessionPromptBudget", value), ("WorkspaceRoot", TestPaths.RepoRoot));
-
-        Assert.That(options.SubSessionPromptBudget, Is.EqualTo(expected));
-    }
+    public void TheBudget_ComesFromItsSetting(string? value, int expected) =>
+        Assert.That(BoundSettings.Limits(("Delegation:SubSessionPromptBudget", value)).Delegation
+            .SubSessionPromptBudget, Is.EqualTo(expected));
 
     /// <summary>A budget that isn't a number stops the host at start, rather than falling back in silence.</summary>
     [Test]
     public void ABudgetThatIsntANumber_StopsTheStart() =>
-        Assert.That(() => BoundSettings.Agent(("SubSessionPromptBudget", "lots")), Throws.InstanceOf<Exception>());
+        Assert.That(() => BoundSettings.Limits(("Delegation:SubSessionPromptBudget", "lots")),
+            Throws.InstanceOf<Exception>());
 }

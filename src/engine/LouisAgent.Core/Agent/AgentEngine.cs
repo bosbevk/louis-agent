@@ -153,13 +153,13 @@ public sealed class AgentEngine
 
         _guards = new ToolCallGuards(_registry,
             ChatPipeline.BuildSummaryClient(chatClient, parts.UsageSink, parts.UsageMapper, parts.Replay),
-            options.SubSessionPromptBudget);
+            Limits);
         _paced = options.StreamPace;
         _clock = parts.Clock ?? TimeProvider.System;
         _turns = new TurnRunner(
             ChatPipeline.Build(chatClient, _guards, parts.UsageSink, parts.UsageMapper, parts.ConcurrentToolCalls,
-                parts.Replay), _registry,
-            SkillDocumentation, Thinking, SupportsTools, Name, _staleThinking, parts.Approvals);
+                Limits.Turns.ToolRounds, parts.Replay), _registry,
+            SkillDocumentation, Thinking, SupportsTools, Name, _staleThinking, parts.Approvals, Limits.Turns);
 
         if (!SupportsTools)
         {
@@ -236,7 +236,7 @@ public sealed class AgentEngine
         var turn = RememberedCalls.AnsweredAsync(conversation,
             () => SaidAfterAnswersAsync(conversation, userInput, keepFirst, cancellationToken),
             () => _turns.StreamAnswersAsync(conversation, conversation.Answers.Take(conversation.Messages),
-                cancellationToken), cancellationToken);
+                cancellationToken), Limits.Turns.ToolRounds, cancellationToken);
         return _paced ? turn.Paced(_clock, cancellationToken) : turn;
     }
 
@@ -279,7 +279,7 @@ public sealed class AgentEngine
         var turn = RememberedCalls.AnsweredAsync(conversation,
             () => KeptFirstAsync(conversation, keepFirst, cancellationToken),
             () => _turns.StreamAnswersAsync(conversation, conversation.Answers.Take(conversation.Messages),
-                cancellationToken), cancellationToken);
+                cancellationToken), Limits.Turns.ToolRounds, cancellationToken);
         return _paced ? turn.Paced(_clock, cancellationToken) : turn;
     }
 

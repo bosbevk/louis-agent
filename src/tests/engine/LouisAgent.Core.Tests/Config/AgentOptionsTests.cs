@@ -28,8 +28,7 @@ public class AgentOptionsTests
             Assert.That(options.UsageLedger, Is.True);
             Assert.That(options.RatesUrl, Is.EqualTo(AgentOptions.DefaultRatesUrl));
             Assert.That(options.ToolSearch, Is.EqualTo(ToolSearchMode.Auto));
-            Assert.That((options.AgentMaxDepth, options.SubSessionPromptBudget),
-                Is.EqualTo((AgentOptions.DefaultAgentMaxDepth, AgentOptions.DefaultSubSessionPromptBudget)));
+            Assert.That(options.AgentMaxDepth, Is.EqualTo(AgentOptions.DefaultAgentMaxDepth));
         });
     }
 
@@ -143,9 +142,8 @@ public class AgentOptionsTests
         Assert.That(() => With(("HostTimeZone", "Mars/Olympus_Mons")),
             Throws.TypeOf<OptionsValidationException>().With.Message.Contains("HostTimeZone"));
 
-    /// <summary>A depth or a budget below zero, or text, stops the host at start.</summary>
+    /// <summary>A depth below zero, or text, stops the host at start.</summary>
     [TestCase("AgentMaxDepth", "-1")]
-    [TestCase("SubSessionPromptBudget", "-5")]
     [TestCase("AgentMaxDepth", "four")]
     public void ANumberThatCantBeRight_StopsTheStart(string key, string value) =>
         Assert.That(() => With((key, value)), Throws.InstanceOf<Exception>());

@@ -1,4 +1,5 @@
 using LouisAgent.Core.Web;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Composition.Tools;
 using LouisAgent.Choices;
 using LouisAgent.Core.Agent.Turns;
@@ -207,7 +208,7 @@ public class AgentEngineTests
     {
         string relative = $"big-{Guid.NewGuid():N}.txt";
         string path = Path.Combine(TestPaths.RepoRoot, relative);
-        File.WriteAllText(path, new string('x', OversizedResults.MaxToolResultChars + 1));
+        File.WriteAllText(path, new string('x', new TurnLimits().ToolResultCharacters + 1));
         try
         {
             var client = new FakeChatClient(
@@ -243,12 +244,12 @@ public class AgentEngineTests
     {
         var client = new FakeChatClient(_ => throw new HttpRequestException("boom"));
         var engine = Engine(client);
-        string output = new('y', OversizedResults.MaxToolResultChars * 3);
+        string output = new('y', new TurnLimits().ToolResultCharacters * 3);
 
         string result = await engine.Guards.Oversized.SummariseAsync("DiffUnstaged", "{}", output, "show my changes");
 
         Assert.That(result, Does.Contain("too large").And.Contain("[truncated"));
-        Assert.That(result.Length, Is.LessThan(OversizedResults.MaxToolResultChars + 500));
+        Assert.That(result.Length, Is.LessThan(new TurnLimits().ToolResultCharacters + 500));
     }
 
     /// <summary>A tool call cut off by the output limit never runs, and the model is told to write in chunks.</summary>

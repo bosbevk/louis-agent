@@ -1,4 +1,5 @@
 using LouisAgent.Core.Agent.Tools;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Agent.Turns;
 using LouisAgent.Core.Agent.Turns.Guards;
 using LouisAgent.Testing;
@@ -43,8 +44,9 @@ internal sealed class ApprovalScript
     /// The engine's turn client over the model: the tool loop, our invoker and the rest of the layers.
     /// </summary>
     public static IChatClient PipelineOver(IChatClient model, bool concurrent) =>
-        ChatPipeline.Build(model, new ToolCallGuards(new ToolRegistry(), new FakeChatClient()), usageSink: null,
-            usageMapper: null, concurrentToolCalls: concurrent);
+        ChatPipeline.Build(model, new ToolCallGuards(new ToolRegistry(), new FakeChatClient(), new EngineLimits()),
+            usageSink: null, usageMapper: null, concurrentToolCalls: concurrent,
+            toolRounds: new TurnLimits().ToolRounds);
 
     /// <summary>The model's answer that calls a tool with these arguments, under this call's id.</summary>
     public static ChatResponse Calls(params FunctionCallContent[] calls) =>

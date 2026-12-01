@@ -1,4 +1,5 @@
 using LouisAgent.Core.Agent;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Agent.Approvals;
 using LouisAgent.Core.Agent.Turns;
 using LouisAgent.Core.Prompting.Providers;
@@ -71,7 +72,7 @@ public class ApprovedForThisChatTests
         Assert.Multiple(() =>
         {
             Assert.That(RequestsIn(next), Has.Count.EqualTo(1), "the call past the limit wasn't shown to the person");
-            Assert.That(tools.Paid.Count - paidBefore, Is.InRange(1, ChatPipeline.MaxToolRounds));
+            Assert.That(tools.Paid.Count - paidBefore, Is.InRange(1, new TurnLimits().ToolRounds));
         });
     }
 

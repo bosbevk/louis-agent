@@ -10,36 +10,33 @@ using Microsoft.Extensions.AI;
 namespace LouisAgent.Core.Agent.Turns;
 
 /// <summary>
-/// The chat client a turn runs on (S, CL15, from AgentEngine): the middleware in its order, the one place to read
-/// when a request looks wrong. Outermost first: the tool loop with the guards, the tools kept on the final request,
-/// the turn's budgets asked, usage recorded (inside the tool loop, so each round is its own request and
-/// record), truncated tool calls marked,
+/// The chat client a turn runs on: the middleware in its order, the one place to read when a request looks wrong.
+/// Outermost first: the tool loop with the guards, the tools kept on the final request, the turn's budgets asked,
+/// usage recorded (inside the tool loop, so each round is its own request and record), truncated tool calls marked,
 /// the request traced, then, innermost and next to the provider, the model's recorded answers where the process keeps
-/// a store (<see cref="ModelReplayChatClient"/>, F18 step 4e): below the marking, so a replayed cut-off answer is
-/// marked again as the live one was, and below the tracing, so a hit is still a <c>chat</c> span. The summaries'
-/// client (<see cref="BuildSummaryClient"/>) skips the pipeline: the provider's client, replayed, traced and recorded
-/// the same way, and a tool's model (<see cref="BuildToolClient"/>) is the summaries' client with its own purpose.
+/// a store (<see cref="ModelReplayChatClient"/>): below the marking, so a replayed cut-off answer is marked again as
+/// the live one was, and below the tracing, so a hit is still a <c>chat</c> span. The summaries' client
+/// (<see cref="BuildSummaryClient"/>) skips the pipeline: the provider's client, replayed, traced and recorded the same
+/// way, and a tool's model (<see cref="BuildToolClient"/>) is the summaries' client with its own purpose.
 /// </summary>
 internal static class ChatPipeline
 {
-    /// <summary>
-    /// How many rounds of tool calls a message may run: the tool loop's own, and the turns that go on by themselves
-    /// after a call approved for the chat.
-    /// </summary>
-    internal const int MaxToolRounds = 10;
-
     /// <summary>Builds the turn's client, its middleware in the order above.</summary>
     /// <param name="concurrentToolCalls">
     /// Run a round's tool calls at once; only for toolsets that allow it.
     /// </param>
+    /// <param name="toolRounds">
+    /// How many rounds of tool calls a message may run: the tool loop's own, and the turns that go on by themselves
+    /// after a call approved for the chat.
+    /// </param>
     public static IChatClient Build(IChatClient chatClient, ToolCallGuards guards, IUsageSink? usageSink,
-        IUsageMapper? usageMapper, bool concurrentToolCalls,
+        IUsageMapper? usageMapper, bool concurrentToolCalls, int toolRounds,
         ReplayStore? replay = null)
     {
         var pipeline = new ChatClientBuilder(chatClient)
             .UseFunctionInvocation(configure: c =>
             {
-                c.MaximumIterationsPerRequest = MaxToolRounds;
+                c.MaximumIterationsPerRequest = toolRounds;
                 // A round's calls at once, for an engine whose toolsets all allow it
                 // (ToolsetCatalog.RunsInParallel).
                 c.AllowConcurrentInvocation = concurrentToolCalls;
