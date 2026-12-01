@@ -27,8 +27,8 @@ answer is a report he can read in ten minutes, with a verdict and a next step. S
 ## The steps
 
 1. **Read memory and the repo.** An earlier study is continued, not run again. Read `src/docs/work-log.md`'s open
-   table, `ROADMAP.md` and `src/docs/GOAL.md` on `origin/main`, for what the framework has, what is planned and what Louis is
-   learning.
+   table, `ROADMAP.md` and `src/docs/GOAL.md` on `origin/main`, for what the framework has, what is planned and what
+   Louis is learning.
 2. **Say the idea as a hypothesis**, in Kevin Hale's three parts: the problem (who has it, and how often), the
    solution (what we would build), and the insight (why it would work, and why us). Say which reading of his
    ask you took. An idea with no problem named is a solution in search of a problem, and the study says so.
@@ -140,5 +140,6 @@ read, and the report listed all three.
 - Gary Klein, [Performing a Project Premortem](https://hbr.org/2007/09/performing-a-project-premortem) (HBR, 2007)
 - NN/g, [competitive usability evaluations](https://www.nngroup.com/articles/competitive-usability-evaluations/):
   "2 to 4 competitors"
-- [GOAL.md](../../../src/docs/GOAL.md), the skill map, and the [work log](../../../src/docs/work-log.md)'s open table, the build order
+- [GOAL.md](../../../src/docs/GOAL.md), the skill map, and the [work log](../../../src/docs/work-log.md)'s open
+  table, the build order
 - `/research-the-market` for a product we have, `/plan-the-marketing` for selling it, `/plan-a-feature` after a yes

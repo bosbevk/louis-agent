@@ -70,5 +70,6 @@ Memory quality: de-duplication, conflicts, stale long-term facts. Short sessions
 long ones (days, with summaries and semantic search): choose per session kind rather than one strategy for all.
 
 ---
-[Docs index](../README.md) · Related: [Work log](../work-log.md) · [F9 Bounded history](../features/F09-context-management.md) ·
+[Docs index](../README.md) · Related: [Work log](../work-log.md) ·
+[F9 Bounded history](../features/F09-context-management.md) ·
 [Response optimisation](RESPONSE_OPTIMISATION.md)

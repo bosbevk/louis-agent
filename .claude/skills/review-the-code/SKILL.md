@@ -164,8 +164,8 @@ and `/ship-it` holds the merge. Here is what resolved means.
 
 - The review is of the pull request's last push. After the fixes, ask him again whether to review them (stop
   1). On yes, read the new commits' diff, run what they touch, and add them to the same review file.
-- A finding that blocks the merge is fixed by the implementer and its test passes. A choice has his pick, and the pick is built or put in the work log's open rows by his word. A nit is fixed, or he said
-  to leave it.
+- A finding that blocks the merge is fixed by the implementer and its test passes. A choice has his pick, and the
+  pick is built or put in the work log's open rows by his word. A nit is fixed, or he said to leave it.
 - The review file ends with *Resolved*: a row per finding, with fixed and its commit, or left and his words.
   A finding with no row means no merge.
 - Then the merge is `/ship-it`'s: his word, and green checks for code.

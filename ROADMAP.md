@@ -256,8 +256,8 @@ and starts only for a shown need.
 
 ## The rest of the work, by area
 
-The open rows of the [work log](src/docs/work-log.md) are the build order, and this table groups them by area. The road to the releases above
-says which come first.
+The open rows of the [work log](src/docs/work-log.md) are the build order, and this table groups them by area. The
+road to the releases above says which come first.
 
 | Area | What | Why it matters | Status | Ids |
 |---|---|---|---|---|

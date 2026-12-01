@@ -150,8 +150,8 @@ one before to see whether it got better or worse.
 The first eval is the guide's on louis-agent.dev
 ([guide.eval.json](src/site/LouisAgent.Identities.Guide/agents/louis-agent-guide/guide.eval.json)): twelve
 conversations, one of them a page that tries to inject instructions. Its first live run of three repeats passed 9 of
-the 12 and cost $0.090, and the three it failed are open fixes in the [work log](src/docs/work-log.md). How the parts fit is in
-[the evals' design doc](src/docs/projects/LouisAgent.Evals.md).
+the 12 and cost $0.090, and the three it failed are open fixes in the [work log](src/docs/work-log.md). How the
+parts fit is in [the evals' design doc](src/docs/projects/LouisAgent.Evals.md).
 
 ## Quick start
 

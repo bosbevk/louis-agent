@@ -17,7 +17,8 @@ deleted, what lasts moves to the project's design doc, an ADR and the write-up, 
 
 ## The feature docs
 
-Each is open work, or the design of work that another feature took in. *In the work log as* names the open row to look for.
+Each is open work, or the design of work that another feature took in. *In the work log as* names the open row to
+look for.
 
 | ID | Feature | Status | Spec | In the work log as |
 |---|---|---|---|---|

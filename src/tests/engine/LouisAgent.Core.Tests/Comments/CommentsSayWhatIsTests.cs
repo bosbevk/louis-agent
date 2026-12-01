@@ -1,4 +1,6 @@
 using System.Text.RegularExpressions;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 
 namespace LouisAgent.Core.Tests.Comments;
 
@@ -8,9 +10,8 @@ namespace LouisAgent.Core.Tests.Comments;
 /// </summary>
 /// <remarks>
 /// A ratchet, as <see cref="Layout.PagesHoldNoHtmlTests"/> is: the files whose comments still name an id are listed in
-/// <c>CommentsSayWhatIs.pending.txt</c>, generated from the tree; a new one fails, and a listed one that names none
-/// any more fails too, so the list can only shrink. An id inside <c>&lt;c&gt;</c> is an example of what an id looks
-/// like, not history, and is left out.
+/// <c>CommentsSayWhatIs.pending.txt</c>; a new one fails, and a listed one that names none any more fails too, so the
+/// list can only shrink. To make the list again, empty it and run the test: its failure names every file to list.
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0050-summaries-like-a-person.md">ADR 0050: summaries like a person</seealso>
 public partial class CommentsSayWhatIsTests
@@ -22,9 +23,12 @@ public partial class CommentsSayWhatIsTests
     private static readonly string PendingFile = Path.Combine(TestPaths.RepoRoot,
         "src/tests/engine/LouisAgent.Core.Tests/Comments/CommentsSayWhatIs.pending.txt");
 
-    /// <summary>A comment line, a summary's or a step's. Matches <c>/// A cache</c> and <c>// Then</c>.</summary>
-    [GeneratedRegex(@"^\s*//", RegexOptions.NonBacktracking)]
-    private static partial Regex CommentLine();
+    /// <summary>The kinds of comment the parser hands back: a line, a block, and a summary of either shape.</summary>
+    private static readonly SyntaxKind[] CommentKinds =
+    [
+        SyntaxKind.SingleLineCommentTrivia, SyntaxKind.MultiLineCommentTrivia,
+        SyntaxKind.SingleLineDocumentationCommentTrivia, SyntaxKind.MultiLineDocumentationCommentTrivia
+    ];
 
     /// <summary>
     /// A feature's, a fix's or a cleanup's id. Matches <c>FX277</c> and <c>F18.4</c>; not the <c>F1</c> in <c>PDF1</c>.
@@ -41,7 +45,7 @@ public partial class CommentsSayWhatIsTests
     public void NoComment_SaysHowItsTestWasFirstRun()
     {
         var telling = Sources()
-            .Where(source => Comments(source.Text).Any(line => HowItWasFirstRun.Any(line.Contains)))
+            .Where(source => Comments(source.Text).Any(SaysHowItWasFirstRun))
             .Select(source => source.Path);
 
         Assert.That(telling, Is.Empty, "the failing run goes in the step's explanation, never in the test");
@@ -62,6 +66,25 @@ public partial class CommentsSayWhatIsTests
         });
     }
 
+    /// <summary>A comment after code on its line and a block comment are comments too, and a string is not.</summary>
+    [Test]
+    public void TheComments_TakeATrailingOneAndABlock_ButNoString()
+    {
+        const string source = """
+                              var link = "https://example.com/F7";
+                              int count = 0; // F12
+                              /* CL3
+                                 spans lines */
+                              """;
+
+        Assert.That(Comments(source), Is.EqualTo(new[] { "// F12", "/* CL3", "   spans lines */" }));
+    }
+
+    /// <summary>The words that say how a test was first run are found whatever their case.</summary>
+    [Test]
+    public void HowATestWasFirstRun_IsFound_InAnyCase() =>
+        Assert.That(SaysHowItWasFirstRun("// written first, then the code"), Is.True);
+
     /// <summary>Every C# file whose comments name an id outside <c>&lt;c&gt;</c>, repo-relative.</summary>
     private static HashSet<string> NamingAnId() =>
     [
@@ -70,9 +93,19 @@ public partial class CommentsSayWhatIsTests
             .Select(source => source.Path)
     ];
 
-    /// <summary>The comment lines of a file.</summary>
-    private static IEnumerable<string> Comments(string text) =>
-        text.Split('\n').Where(line => CommentLine().IsMatch(line));
+    /// <summary>A comment line that says how its test was first run.</summary>
+    private static bool SaysHowItWasFirstRun(string line) =>
+        HowItWasFirstRun.Any(words => line.Contains(words, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>The comment lines of a file, wherever a comment stands, read by the C# parser.</summary>
+    private static string[] Comments(string text) =>
+    [
+        .. CSharpSyntaxTree.ParseText(text).GetRoot().DescendantTrivia(descendIntoTrivia: false)
+            .Where(trivia => CommentKinds.Contains(trivia.Kind()))
+            .SelectMany(trivia => trivia.ToFullString().Split('\n'))
+            .Select(line => line.TrimEnd('\r'))
+            .Where(line => !string.IsNullOrWhiteSpace(line))
+    ];
 
     /// <summary>Every C# file in the repo, what a build wrote left out.</summary>
     private static IEnumerable<(string Path, string Text)> Sources() => ProjectSources.Of("");

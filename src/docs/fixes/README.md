@@ -334,4 +334,5 @@ The list a fix finishes by is in the skill that loads when a fix starts:
 *Finishing a fix, step 5* is the fold.
 
 ---
-[Docs index](../README.md) · Related: [Features](../features/README.md) · [Plans](../plans/README.md) · [Work log](../work-log.md)
+[Docs index](../README.md) · Related: [Features](../features/README.md) · [Plans](../plans/README.md) ·
+[Work log](../work-log.md)

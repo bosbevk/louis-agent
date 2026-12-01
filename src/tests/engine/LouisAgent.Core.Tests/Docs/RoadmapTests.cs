@@ -10,7 +10,9 @@ public partial class RoadmapTests
 {
     private static readonly string Root = TestPaths.RepoRoot;
 
-    /// <summary>A phase row's ids, the last cell: matches <c>| 7 | … | Next | FX4, F41, F42 |</c> and gives the cell.</summary>
+    /// <summary>
+    /// A phase row's ids, the last cell: matches <c>| 7 | … | Next | FX4, F41, F42 |</c> and gives the cell.
+    /// </summary>
     [GeneratedRegex(@"^\| [^|]+ \| [^|]+ \| [^|]+ \| [^|]+ \| ([^|]+) \|\r?$", RegexOptions.Multiline)]
     private static partial Regex PhaseRows();
 
