@@ -5,6 +5,7 @@ using LouisAgent.Core.Llm;
 using LouisAgent.Core.Llm.UsageMapping;
 using LouisAgent.Core.Logging;
 using LouisAgent.Core.Tests.Config.Settings;
+using LouisAgent.Core.Web;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Options;
 
@@ -108,6 +109,24 @@ public class EngineLimitsTests
         host.Engines.GetOrCreate([]);
 
         Assert.That(host.Engines.Profiles, Has.Count.EqualTo(1));
+    }
+
+    /// <summary>The host builds its web with its own web limits, read from the settings.</summary>
+    [Test]
+    public void TheHostsWebLimits_AreTheOnesItsWebIsBuiltWith()
+    {
+        var limits = BoundSettings.Limits(("Web:Redirects", "1"));
+        var settings = new CoreSettings(TestPaths.Agent(), new LlmSettings()) { Limits = limits };
+        int? redirects = null;
+        var services = new HostServices(Web: (_, _, web) =>
+        {
+            redirects = web.Redirects;
+            return NoWebAccess.Instance;
+        });
+
+        AgentHost.Build(settings, new NoModelFactory(), services: services);
+
+        Assert.That(redirects, Is.EqualTo(1));
     }
 
     /// <summary>A client factory that hands back a fake model, so no host here calls one.</summary>

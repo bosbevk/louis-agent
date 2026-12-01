@@ -3,6 +3,7 @@ using LouisAgent.Composition.Packs;
 using LouisAgent.Core.Agent.Approvals;
 using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Hosting.Builder.Messages;
 using LouisAgent.Core.Hosting.Builder.Messages.Holes;
 using LouisAgent.Core.Hosting.Discovery;
@@ -16,18 +17,18 @@ using Microsoft.Extensions.Hosting;
 namespace LouisAgent.Core.Hosting.Builder;
 
 /// <summary>
-/// Where a host's program names what it is made of (F140): the catalogue it runs and the host's parts, in one call to
+/// Where a host's program names what it is made of: the catalogue it runs and the host's parts, in one call to
 /// <see cref="LouisAgentStartup.AddLouisAgent"/>. It is a recipe, gone once the host is built.
 /// </summary>
 /// <remarks>
-/// Builder (Gang of Four) with a Fluent Interface (Fowler), as the web side's <c>SiteAreasBuilder</c> is, Louis's
-/// pick of three (2026-11-13: areas in one lambda), over Microsoft's chained <c>Add…</c> calls and a preset per kind
-/// of host. A library adds its own part from outside as an extension method, since core can't name it. What goes into
-/// the catalogue is named with <c>Add</c>, a part of the host is bare (Louis, 2026-11-29). The catalogue comes from
-/// one source, whole or part by part, never both, so nothing is quietly merged. A library extends it through
-/// <see cref="Services"/>, the host's own collection, as ASP.NET's <c>AuthenticationBuilder</c> carries its own
-/// (Louis's pick, 2026-11-30), over a part interface in core and over a registration callback: core owns the
-/// container and the lifecycle, each library its own registration, and core never learns which libraries exist.
+/// Builder (Gang of Four) with a Fluent Interface (Fowler), as the web side's <c>SiteAreasBuilder</c> is: a host's
+/// areas in one lambda, rather than Microsoft's chained <c>Add…</c> calls or a preset per kind of host. A library
+/// adds its own part from outside as an extension method, since core can't name it. What goes into the catalogue is
+/// named with <c>Add</c>, a part of the host is bare. The catalogue comes from one source, whole or part by part,
+/// never both, so nothing is quietly merged. A library extends it through <see cref="Services"/>, the host's own
+/// collection, as ASP.NET's <c>AuthenticationBuilder</c> carries its own, rather than a part interface in core or a
+/// registration callback: core owns the container and the lifecycle, each library its own registration, and core
+/// never learns which libraries exist.
 /// </remarks>
 /// <param name="services">The host's services, which every part registers on.</param>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0137-a-host-composes-through-one-builder.md">ADR 0137: a host composes through one builder</seealso>
@@ -39,7 +40,7 @@ public sealed class LouisAgentBuilder(IServiceCollection services)
     private readonly CatalogEntries<IAgentPack> _packs = new(CatalogPart.Pack);
     private readonly List<ILlmProvider> _providers = [];
     private AgentCatalog? _whole;
-    private Func<AgentOptions, ReplayStore?, IWebAccess>? _web;
+    private Func<AgentOptions, ReplayStore?, WebLimits, IWebAccess>? _web;
     private IHostTelemetry? _telemetry;
     private IToolDiscovery? _discovery;
     private IApprovalPolicy? _approvals;
@@ -100,8 +101,8 @@ public sealed class LouisAgentBuilder(IServiceCollection services)
         return this;
     }
 
-    /// <summary>Names how the host builds its web access from its settings and its replay store.</summary>
-    public LouisAgentBuilder Web(Func<AgentOptions, ReplayStore?, IWebAccess> web)
+    /// <summary>Names how the host builds its web access from its settings, replay store and web limits.</summary>
+    public LouisAgentBuilder Web(Func<AgentOptions, ReplayStore?, WebLimits, IWebAccess> web)
     {
         _web = web;
         return this;

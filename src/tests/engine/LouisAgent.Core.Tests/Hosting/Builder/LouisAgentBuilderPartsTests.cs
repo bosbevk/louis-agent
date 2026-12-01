@@ -2,6 +2,7 @@ using LouisAgent.Composition.Sessions;
 using LouisAgent.Core.Agent.Approvals;
 using LouisAgent.Core.Agent.Tools;
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Hosting.Builder;
 using LouisAgent.Core.Hosting.Discovery;
@@ -41,7 +42,7 @@ public class LouisAgentBuilderPartsTests
     public void EachPartNamed_IsTheOneTheServicesHold()
     {
         var provider = new TestProvider();
-        Func<AgentOptions, ReplayStore?, IWebAccess> web = (_, _) => NoWebAccess.Instance;
+        Func<AgentOptions, ReplayStore?, WebLimits, IWebAccess> web = (_, _, _) => NoWebAccess.Instance;
 
         var services = new LouisAgentBuilder()
             .Provider(provider).Provider(provider)

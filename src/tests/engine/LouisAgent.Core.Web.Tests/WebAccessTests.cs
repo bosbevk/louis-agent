@@ -2,17 +2,18 @@ using LouisAgent.Composition.Web.Browsing;
 using LouisAgent.Composition.Web.Search;
 using LouisAgent.Core.Agent.Toolsets;
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Sessions.Replay.Store;
-using LouisAgent.Core.Web;
 using LouisAgent.Core.Web.Browsing;
+using LouisAgent.Core.Web.Browsing.Chrome;
 using LouisAgent.Core.Web.Replay;
 
 namespace LouisAgent.Core.Web.Tests;
 
 /// <summary>
-/// The web as the library gives it to the engine (CL33, from F33 and F18): the browser BROWSER_URL names, with the
-/// user agent the settings say, none without a usable address; the renderer and the browser read through the same
-/// Chrome; a search provider of the host's own is recorded only where a store is kept.
+/// The web as the library gives it to the engine: the browser BROWSER_URL names, with the user agent the settings
+/// say, none without a usable address; the renderer and the browser read through the same Chrome; a search provider
+/// of the host's own is recorded only where a store is kept; every fetcher keeps to the host's web limits.
 /// </summary>
 public class WebAccessTests
 {
@@ -34,7 +35,9 @@ public class WebAccessTests
     private static ToolsetContext Context(AgentOptions options) =>
         new(options, WebAccess.Create(options, null, new NoSearch()));
 
-    /// <summary>The setup names the search provider and renderer the settings pick, by wire name, and whether each is ready (CL57).</summary>
+    /// <summary>
+    /// The setup names the search provider and renderer the settings pick, by wire name, and whether each is ready.
+    /// </summary>
     [Test]
     public void TheSetup_NamesWhatTheSettingsPick() =>
         Assert.That(WebAccess.Create(new AgentOptions
@@ -44,19 +47,21 @@ public class WebAccessTests
         }).Setup,
             Is.EqualTo(new WebSetup("tavily", false, "chrome", false)), "named, but without a key or a browser");
 
-    /// <summary>The browser the engine gets is the Chrome BROWSER_URL names, behind the robots policy (ADR 0068).</summary>
+    /// <summary>The browser the engine gets is the Chrome BROWSER_URL names, behind the robots policy.</summary>
+    /// <summary>The browser the engine gets is the Chrome BROWSER_URL names, behind the robots policy.</summary>
     [Test]
     public void BrowserUrl_GivesTheChromeItNames_UnderTheRobotsPolicy() =>
         Assert.That(Context(new AgentOptions { BrowserUrl = "http://puls-browser:9222" }).Browser,
             Is.TypeOf<RobotsWebBrowser>());
 
+    /// <summary>No usable address is no browser.</summary>
     [TestCase(null)]
     [TestCase("")]
     [TestCase("not a url")]
     public void WithoutAUsableBrowserUrl_ThereIsNoBrowser(string? url) =>
         Assert.That(Context(new AgentOptions { BrowserUrl = url }).Browser, Is.Null);
 
-    /// <summary>FX21: the user agent travels from the setting to the browser; unset, the browser keeps Chrome's own.</summary>
+    /// <summary>The user agent goes from the setting to the browser; unset, the browser keeps Chrome's own.</summary>
     [Test]
     public void TheChromeItNames_SaysWhatTheOptionsSay_ToEverySite()
     {
@@ -82,7 +87,26 @@ public class WebAccessTests
         Assert.That(context.Browser, Is.SameAs(fake));
     }
 
-    /// <summary>F18 step 4b.2: a provider given by a host records like a real one, so a test can prove a replay with one.</summary>
+    /// <summary>
+    /// The host's web limits reach every fetcher it hands out, and the browser: here, the page size and the page cap.
+    /// </summary>
+    [Test]
+    public void TheHostsWebLimits_ReachItsFetchers_AndItsBrowser()
+    {
+        var limits = new WebLimits
+        {
+            PageBytes = 1_572_864,
+            BrowserPages = 2
+        };
+        var options = new AgentOptions { BrowserUrl = "http://puls-browser:9222" };
+
+        var web = WebAccess.Create(options, null, limits);
+
+        var chrome = (ChromeWebBrowser)((RobotsWebBrowser)web.Browser!).Inner;
+        Assert.That((web.NewFetcher().LargestPage.Text, chrome.Pages), Is.EqualTo(("1.5 MB", PageGate.For(2))));
+    }
+
+    /// <summary>A provider given by a host records like a real one, so a test can prove a replay with one.</summary>
     [Test]
     public void AHostsOwnSearchProvider_IsRecordedOnlyWhereAStoreIsKept()
     {

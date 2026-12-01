@@ -1,21 +1,20 @@
+using LouisAgent.Composition.Web.Messages.Holes.Redirects;
 using LouisAgent.Composition.Web.Messages.Holes.Robots;
 using LouisAgent.Composition.Web.Messages;
 using LouisAgent.Composition.Web.Fetching;
 using LouisAgent.Composition.Messages;
 using System.Net;
 using System.Text;
-using LouisAgent.Core.Guardrails.Network;
-using LouisAgent.Core.Messages;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Web.Fetching;
-using LouisAgent.Core.Web.Messages;
 using LouisAgent.Core.Web.Robots;
 
 namespace LouisAgent.Core.Web.Tests.Fetching;
 
 /// <summary>
 /// The fetcher with a robots policy: a disallowed address is refused before anything is sent, on the first request
-/// and on every redirect hop, and a page that says no to AI readers is refused once it answers. Written first: the
-/// fetcher took the policy and ignored it on the red run. Without a policy nothing changes.
+/// and on every redirect hop, and a page that says no to AI readers is refused once it answers. Without a policy
+/// nothing changes. It follows only the host's redirects and reads only the host's page size.
 /// </summary>
 public class PageFetcherTests
 {
@@ -128,5 +127,49 @@ public class PageFetcherTests
 
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
         Assert.That(web.Requests, Has.Count.EqualTo(1));
+    }
+
+    /// <summary>The fetcher follows as many redirects as the host allows, and says so when there are more.</summary>
+    [Test]
+    public void TheHostsRedirects_AreAllItFollows()
+    {
+        var web = new StubHandler(_ =>
+        {
+            var redirect = new HttpResponseMessage(HttpStatusCode.Found);
+            redirect.Headers.Location = new Uri("/next", UriKind.Relative);
+            return redirect;
+        });
+        var fetcher = new PageFetcher(web, FakeDns.Public, limits: new WebLimits { Redirects = 1 });
+
+        var failure = Assert.ThrowsAsync<HttpRequestException>(() =>
+            fetcher.GetFollowingRedirectsAsync(new Uri("https://a.com/old")));
+
+        var tooMany = new FetchTooManyRedirectsHoles(1);
+        Assert.That(failure.Message, Is.EqualTo(MessageText.Format(WebToolMessage.FetchTooManyRedirects, tooMany)));
+        Assert.That(web.Requests, Has.Count.EqualTo(2), "the page and the one redirect it may follow");
+    }
+
+    /// <summary>A page larger than the host allows is refused as too large.</summary>
+    [Test]
+    public void APageOverTheHostsSize_IsRefused()
+    {
+        var web = new StubHandler(_ => Page(new string('x', 100)));
+        var fetcher = new PageFetcher(web, FakeDns.Public, limits: new WebLimits { PageBytes = 10 });
+
+        var failure = Assert.ThrowsAsync<HttpRequestException>(() =>
+            fetcher.GetFollowingRedirectsAsync(new Uri("https://a.com/big")));
+
+        Assert.That(failure.HttpRequestError, Is.EqualTo(HttpRequestError.ConfigurationLimitExceeded));
+    }
+
+    /// <summary>The fetcher says the host's page size, and today's 5 MB when the host sets none.</summary>
+    [Test]
+    public void TheFetcher_SaysTheHostsLargestPage()
+    {
+        var limits = new WebLimits { PageBytes = 1_572_864 };
+
+        var sizes = (new PageFetcher(limits: limits).LargestPage.Text, new PageFetcher().LargestPage.Text);
+
+        Assert.That(sizes, Is.EqualTo(("1.5 MB", "5 MB")));
     }
 }

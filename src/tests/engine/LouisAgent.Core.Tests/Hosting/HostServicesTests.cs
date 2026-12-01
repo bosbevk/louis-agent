@@ -36,7 +36,7 @@ public class HostServicesTests
         var web = new WebParts(new UnavailableSearchProvider("test", "a test's search"));
 
         AgentHostContext host = AgentHost.Build(Settings, new NoModelFactory(),
-            services: new HostServices(Web: (_, _) => web));
+            services: new HostServices(Web: (_, _, _) => web));
 
         Assert.That(host.Engines.Context.Web, Is.SameAs(web));
     }

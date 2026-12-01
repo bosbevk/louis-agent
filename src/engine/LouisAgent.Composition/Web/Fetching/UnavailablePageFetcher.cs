@@ -4,6 +4,9 @@ namespace LouisAgent.Composition.Web.Fetching;
 /// <remarks>Null Object, as <c>UnavailablePageRenderer</c> is for the renderer.</remarks>
 public sealed class UnavailablePageFetcher(string reason) : IPageFetcher
 {
+    /// <summary>The default page size: nothing is read, but a tool's description still states one.</summary>
+    public ByteSize LargestPage { get; } = new(IPageFetcher.DefaultLargestPageBytes);
+
     /// <summary>Fails with the reason: there is nothing to check an address against.</summary>
     public Task EnsurePublicAsync(Uri uri) => throw new BlockedAddressException(reason);
 

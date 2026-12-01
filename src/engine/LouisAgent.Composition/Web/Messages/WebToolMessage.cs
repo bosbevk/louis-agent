@@ -41,7 +41,7 @@ public enum WebToolMessage
     [Holes(typeof(FetchStartPastEndHoles))]
     FetchStartPastEnd,
 
-    [Description("Error: the response is larger than {Megabytes} MB.")]
+    [Description("Error: the response is larger than {Size}.")]
     [Holes(typeof(FetchTooLargeHoles))]
     FetchTooLarge,
 

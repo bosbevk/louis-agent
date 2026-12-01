@@ -54,8 +54,8 @@ public sealed class AgentEngineFactory
         // browser, one robots policy, the search provider) is the host's to build from them; without a host's web
         // library it isn't set up.
         var defaults = parts.EngineDefaults;
-        Context = new ToolsetContext(parts.Options, parts.Services.WebOrNone(parts.Options, defaults.Replay),
-            parts.Rates, defaults.UsageSink, defaults.Replay)
+        var web = parts.Services.WebOrNone(parts.Options, defaults.Replay, defaults.Limits.Web);
+        Context = new ToolsetContext(parts.Options, web, parts.Rates, defaults.UsageSink, defaults.Replay)
         {
             Identities = Catalog.Identities,
             Limits = defaults.Limits

@@ -1,0 +1,38 @@
+using System.Globalization;
+
+namespace LouisAgent.Composition.Web.Fetching;
+
+/// <summary>
+/// A size in bytes, written the way a person reads it: in the largest unit it fills exactly to two decimals, as
+/// "5 MB", "1.5 MB" or "512 KB", and in bytes when no unit holds it exactly, so a limit is never said rounder than it
+/// is.
+/// </summary>
+/// <remarks>
+/// A value type for the idea (Ask the type): the fetcher's limit, the fetch tool's description and its error all
+/// write a size the same way, from here, rather than each dividing by a megabyte where it stands.
+/// </remarks>
+/// <param name="Bytes">The size, in bytes.</param>
+/// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0123-ask-the-type.md">ADR 0123: ask the type</seealso>
+public sealed record ByteSize(long Bytes)
+{
+    /// <summary>The units a size is written in, largest first, each 1024 of the next.</summary>
+    private static readonly (string Name, long Bytes)[] Units = [("GB", 1L << 30), ("MB", 1L << 20), ("KB", 1L << 10)];
+
+    /// <summary>How finely a written size is split: hundredths, two decimals.</summary>
+    private const int Hundredths = 100;
+
+    /// <summary>The size as the model and a person read it.</summary>
+    public string Text
+    {
+        get
+        {
+            // The largest unit the size fills and holds to two decimals; what's left over is checked, not the whole,
+            // so the largest size never overflows.
+            var (name, unit) = Units.FirstOrDefault(u =>
+                Bytes >= u.Bytes && Bytes % u.Bytes * Hundredths % u.Bytes == 0);
+            return name is null
+                ? string.Create(CultureInfo.InvariantCulture, $"{Bytes:#,0} B")
+                : string.Create(CultureInfo.InvariantCulture, $"{(decimal)Bytes / unit:#,0.##} {name}");
+        }
+    }
+}

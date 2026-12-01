@@ -20,6 +20,9 @@ namespace LouisAgent.Core.Web.Browsing;
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0068-every-fetch-obeys-robots-txt.md">ADR 0068: every fetch obeys robots.txt</seealso>
 public sealed class RobotsWebBrowser(IWebBrowser inner, RobotsPolicy robots) : IWebBrowser
 {
+    /// <summary>The browser it asks robots.txt for.</summary>
+    internal IWebBrowser Inner => inner;
+
     /// <summary>
     /// Opens the page if the site's robots.txt allows it, and hands it back unless the page says no to AI readers.
     /// </summary>

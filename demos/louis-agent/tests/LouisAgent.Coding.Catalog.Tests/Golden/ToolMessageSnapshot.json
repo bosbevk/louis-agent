@@ -101,7 +101,7 @@
   "FetchPrivateAddress": "refusing to fetch <Host>: it resolves to a private or local address (<Address>).",
   "FetchRedirectScheme": "redirect to unsupported scheme '<Scheme>'.",
   "FetchStartPastEnd": "Error: startIndex <StartIndex> is past the end of the content (<Length> characters).",
-  "FetchTooLarge": "Error: the response is larger than <Megabytes> MB.",
+  "FetchTooLarge": "Error: the response is larger than <Size>.",
   "FetchTooManyRedirects": "more than <Count> redirects",
   "FetchUnresolvable": "could not resolve <Host>",
   "FetchUrlInvalid": "Error: url must be an absolute http:// or https:// URL.",

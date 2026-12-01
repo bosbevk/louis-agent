@@ -163,6 +163,16 @@ behaviour unchanged, one source for every environment. Skill 18 in [GOAL.md](../
   Accepted when: the defaults give byte-for-byte today's descriptions, so the golden files and the coding and triage
   recordings stay as they are; a limit changed changes its description; tests hold both. No other words of a
   description change.
+- **2026-12-01, step 5b, how web access gets its limits: "One more argument".** `HostServices`' web delegate becomes
+  `(AgentOptions, ReplayStore?, WebLimits) => IWebAccess`, `WebAccess.Create` takes the same three, and
+  `agent.Web(WebAccess.Create)` stays as it is. Louis: "Pass WebLimits as one cohesive third argument. Don't pass five
+  individual numbers, don't introduce another parts record, and make sure every configured limit reaches the
+  component that owns it." The browser's page cap stays one gate for the whole process, now of the configured size,
+  never an allowance per browser; the load and settle waits replace their fixed values.
+- **2026-12-01, step 5b, the page size's unit: "Bytes, a size type".** `Limits:Web:PageBytes` stays in bytes, so a
+  host can set 512 KB or 1.5 MB, and a small `ByteSize` writes it as the model reads it, in 1024-based units without
+  misleading rounding: 5 MB, 1.5 MB, 512 KB, and bytes when no unit holds it to two decimals. The fetch tool's
+  description and its too-large error both say the fetcher's own size; at 5 MB their words are today's.
 
 ---
 [Docs index](../README.md) · Related: [Plans](README.md) · [TODO](../../../TODO.md)
