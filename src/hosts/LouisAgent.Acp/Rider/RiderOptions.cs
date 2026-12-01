@@ -1,27 +1,39 @@
+using LouisAgent.Composition.Settings;
+using Microsoft.Extensions.Configuration;
+
 namespace LouisAgent.Acp.Rider;
 
 /// <summary>
-/// Where Rider's MCP server is and whether to ask it for tools (CL57, out of core's settings): <c>RIDER_MCP_ENDPOINT</c>,
-/// <c>RIDER_MCP_AUTO_DISCOVER</c> and <c>RIDER_MCP_PROJECT_PATH</c>, the path Rider knows the project by (in Docker the
-/// host's, not the container's).
+/// Where Rider's MCP server is and whether to ask it for tools, the host's <c>Acp:Rider</c> section; the project path
+/// is the one Rider knows the project by, in Docker the host's and not the container's.
 /// </summary>
-/// <param name="Endpoint">Rider's MCP endpoint; its default port when the setting is unset.</param>
-/// <param name="AutoDiscover">Whether to ask Rider for its tools at start-up; on unless the setting says false.</param>
-/// <param name="ProjectPath">The path to tell Rider; unset, the workspace root.</param>
-public sealed record RiderOptions(string Endpoint, bool AutoDiscover, string? ProjectPath)
+/// <seealso href="https://learn.microsoft.com/dotnet/core/extensions/options">Options pattern in .NET</seealso>
+public sealed class RiderOptions
 {
+    /// <summary>The section the settings are read from.</summary>
+    public const string Section = "Acp:Rider";
+
     /// <summary>Rider's MCP server, on its default port, on this machine.</summary>
     public const string DefaultEndpoint = "http://127.0.0.1:64482";
 
-    /// <summary>Reads the three settings, each with its default when unset.</summary>
-    public static RiderOptions FromEnvironment(Func<string, string?>? getVariable = null)
-    {
-        getVariable ??= Environment.GetEnvironmentVariable;
-        string? Get(string name) => string.IsNullOrWhiteSpace(getVariable(name)) ? null : getVariable(name)!.Trim();
+    /// <summary>Rider's MCP endpoint; its default port unless set.</summary>
+    public string Endpoint { get; set; } = DefaultEndpoint;
 
-        return new RiderOptions(
-            Get("RIDER_MCP_ENDPOINT") ?? DefaultEndpoint,
-            !bool.TryParse(Get("RIDER_MCP_AUTO_DISCOVER"), out bool auto) || auto,
-            Get("RIDER_MCP_PROJECT_PATH"));
+    /// <summary>Whether to ask Rider for its tools at start-up; on unless set false.</summary>
+    public bool AutoDiscover { get; set; } = true;
+
+    /// <summary>The path to tell Rider; none, the workspace root.</summary>
+    public string? ProjectPath
+    {
+        get;
+        set => field = SettingText.Given(value);
+    }
+
+    /// <summary>Rider's settings from the host's configuration.</summary>
+    public static RiderOptions From(IConfiguration configuration)
+    {
+        var options = new RiderOptions();
+        configuration.GetSection(Section).Bind(options);
+        return options;
     }
 }

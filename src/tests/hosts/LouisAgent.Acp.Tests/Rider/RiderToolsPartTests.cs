@@ -4,7 +4,7 @@ using LouisAgent.Core.Hosting.Builder;
 namespace LouisAgent.Acp.Tests.Rider;
 
 /// <summary>
-/// F140.1: <c>RiderTools()</c> names Rider's tools, found over its MCP server, on the builder.
+/// <c>RiderTools()</c> names Rider's tools, found over its MCP server, on the builder.
 /// </summary>
 public class RiderToolsPartTests
 {
