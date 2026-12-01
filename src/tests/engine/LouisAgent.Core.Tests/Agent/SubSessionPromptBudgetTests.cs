@@ -27,10 +27,9 @@ public class SubSessionPromptBudgetTests
         // A sub-session's subagent that reads many files can grow its prompt past the long-prompt price.
         AgentOptions options = TestPaths.Agent();
         var limits = new EngineLimits { Delegation = new DelegationLimits { SubSessionPromptBudget = budget } };
-        return AgentEngine.CreateBuilder(new MarkdownSkillProvider(TestPaths.SampleSkills), client, options)
+        return AgentEngine.CreateBuilder(new MarkdownSkillProvider(TestPaths.SampleSkills), client, options, limits)
             .WithToolsets(TestPaths.Toolsets(options, [TestToolset.Files.Wire()]))
             .WithUsage(sink)
-            .WithLimits(limits)
             .Build();
     }
 

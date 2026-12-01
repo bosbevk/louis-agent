@@ -29,7 +29,8 @@ public class TurnCommandsTests
             asked = true;
             return new ChatResponse(new ChatMessage(ChatRole.Assistant, "The model's answer."));
         });
-        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent())
+        var engine = AgentEngine
+            .CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent(), new EngineLimits())
             .WithToolsets([]).WithUsage(new ListUsageSink()).Build();
         var session = new AgentSession("sess_commands", engine, [], 0, tags,
             new SubSessionRegistry(new DelegationLimits()));

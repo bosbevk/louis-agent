@@ -1,4 +1,5 @@
 using LouisAgent.Composition.Web.Fetching;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Composition.Web.Rendering;
 using LouisAgent.Composition.Web.Search;
 using LouisAgent.Core.Agent.Toolsets;
@@ -11,7 +12,8 @@ namespace LouisAgent.Core.Tests.Agent.Toolsets;
 /// <summary>A pack can tell an eval's trial from a real chat: only recording or replaying the web counts.</summary>
 public class ToolsetContextTrialTests
 {
-    private static ToolsetContext Context() => new(new AgentOptions(), new WebParts(new TrialNoSearch()));
+    private static ToolsetContext Context() =>
+        new(new AgentOptions(), new WebParts(new TrialNoSearch()), new EngineLimits());
 
     /// <summary>What counts as a trial, by how the session's web is set.</summary>
     [TestCase(WebReplayMode.Record, true)]
@@ -59,7 +61,7 @@ public class ToolsetContextWebTests
     {
         var search = new NoSearch();
 
-        var context = new ToolsetContext(new AgentOptions(), new WebParts(search));
+        var context = new ToolsetContext(new AgentOptions(), new WebParts(search), new EngineLimits());
 
         Assert.Multiple(() =>
         {
@@ -68,18 +70,19 @@ public class ToolsetContextWebTests
         });
     }
 
-    /// <summary>The setup is what the parts say, and none without a web library (CL57).</summary>
+    /// <summary>The setup is what the parts say, and none without a web library.</summary>
     [Test]
     public void TheSetup_IsWhatThePartsSay_AndNoneWithoutAWebLibrary() =>
-        Assert.That((new ToolsetContext(new AgentOptions(), NoWebAccess.Instance).Web.Setup,
+        Assert.That((new ToolsetContext(new AgentOptions(), NoWebAccess.Instance, new EngineLimits()).Web.Setup,
                 new ToolsetContext(new AgentOptions(),
-                    new WebParts(new NoSearch(), Setup: new WebSetup("none", false, null, false))).Web.Setup),
+                    new WebParts(new NoSearch(), Setup: new WebSetup("none", false, null, false)),
+                    new EngineLimits()).Web.Setup),
             Is.EqualTo((WebSetup.None, new WebSetup("none", false, null, false))));
 
     [Test]
     public void WithoutAWebLibrary_EveryPartSaysItIsNotSetUp()
     {
-        var context = new ToolsetContext(new AgentOptions(), NoWebAccess.Instance);
+        var context = new ToolsetContext(new AgentOptions(), NoWebAccess.Instance, new EngineLimits());
 
         Assert.Multiple(() =>
         {

@@ -10,12 +10,13 @@ namespace LouisAgent.Core.Hosting.Engines;
 
 /// <summary>
 /// What the engine factory of one instance is made of, which the host assembles once: the model and the settings,
-/// the defaults every engine starts from, and what only the factory needs, its services, its cache's size, the rates,
-/// the LLM profiles a session may name and the catalogue.
+/// the defaults every engine starts from with the host's limits, and what only the factory needs, its services, the
+/// rates, the LLM profiles a session may name and the catalogue.
 /// </summary>
 /// <remarks>
-/// The two parts it can't be without come through its constructor, and every other part is an init property with its
-/// default, set by name, so each part has one way in (Microsoft's Framework Design Guidelines, constructor design).
+/// The three parts it can't be without come through its constructor, and every other part is an init property with
+/// its default, set by name, so each part has one way in (Microsoft's Framework Design Guidelines, constructor
+/// design).
 /// Introduce Parameter Object (Fowler), holding the engines' defaults by composition: <see cref="EngineDefaults"/> is
 /// a whole engine configuration, the one every engine of the instance starts from, so the parts an engine and the
 /// factory share are declared once, in <see cref="AgentEngineParts"/>, and a profile changes only its own with
@@ -28,7 +29,11 @@ namespace LouisAgent.Core.Hosting.Engines;
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0040-records-for-values-classes-for-things.md">ADR 0040: records for values, classes for things</seealso>
 /// <param name="Model">The instance's model client, without which no engine answers.</param>
 /// <param name="Options">The instance's settings, without which no engine is made.</param>
-internal sealed record AgentEngineFactoryParts(IChatClient Model, AgentOptions Options)
+/// <param name="EngineDefaults">
+/// The configuration every engine of the instance starts from, whole as the host hands it over, the host's limits
+/// among it: among them how many profiles the instance keeps built, past which the least recently used is dropped.
+/// </param>
+internal sealed record AgentEngineFactoryParts(IChatClient Model, AgentOptions Options, AgentEngineParts EngineDefaults)
 {
     /// <summary>The instance's model client; given only to the constructor.</summary>
     public IChatClient Model { get; } = Model;
@@ -37,22 +42,14 @@ internal sealed record AgentEngineFactoryParts(IChatClient Model, AgentOptions O
     public AgentOptions Options { get; } = Options;
 
     /// <summary>
-    /// The configuration every engine of the instance starts from, whole as the host hands it over: its tool support,
-    /// ledger, usage mapping, display currency, thinking, stale-thinking and tool-search strategies, approval policy,
-    /// and the instance's one recordings store with its one clock. Every part of <see cref="AgentEngineParts"/> has its
-    /// default, so none named is an engine's own defaults, with nothing recorded.
+    /// The configuration every engine of the instance starts from: its tool support, ledger, usage mapping, display
+    /// currency, thinking, stale-thinking and tool-search strategies, approval policy, the instance's one recordings
+    /// store with its one clock, and the host's limits; given only to the constructor.
     /// </summary>
-    public AgentEngineParts EngineDefaults { get; init; } = new();
+    public AgentEngineParts EngineDefaults { get; } = EngineDefaults;
 
     /// <summary>The host's web, telemetry, discovery and providers; none is core alone.</summary>
     public HostServices Services { get; init; } = HostServices.None;
-
-    /// <summary>
-    /// How many profiles the instance keeps cached before it drops the least recently used: a session keeps its own
-    /// engine, so dropping one never breaks a chat, and the next session with that list builds it again. The host's
-    /// limit; today's when none is given.
-    /// </summary>
-    public int Capacity { get; init; } = new HostLimits().Engines;
 
     /// <summary>The exchange rates the tools convert prices with; none when no rates were loaded.</summary>
     public ExchangeRates? Rates { get; init; }

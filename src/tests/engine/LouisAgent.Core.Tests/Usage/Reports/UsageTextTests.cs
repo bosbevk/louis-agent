@@ -1,4 +1,5 @@
 using LouisAgent.Core.Usage.Records;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Usage.Reports;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Prompting.Providers;
@@ -175,7 +176,8 @@ public class UsageTextTests
 
     /// <summary>An engine on the sample skills and the model given.</summary>
     private static AgentEngine Engine(FakeChatClient client) =>
-        AgentEngine.CreateBuilder(new MarkdownSkillProvider(TestPaths.SampleSkills), client, TestPaths.Agent())
+        AgentEngine.CreateBuilder(new MarkdownSkillProvider(TestPaths.SampleSkills), client, TestPaths.Agent(),
+                new EngineLimits())
             .Build();
 
     /// <summary>/usage is answered from the session's records, never by the model.</summary>

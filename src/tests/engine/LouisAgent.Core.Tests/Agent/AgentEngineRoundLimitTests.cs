@@ -1,4 +1,5 @@
 using LouisAgent.Core.Agent;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Prompting.Providers;
 using Microsoft.Extensions.AI;
 
@@ -12,7 +13,8 @@ public class AgentEngineRoundLimitTests
 {
     /// <summary>An engine on the model given, with or without tools.</summary>
     private static AgentEngine Engine(IChatClient client, bool supportsTools = true) =>
-        AgentEngine.CreateBuilder(new MarkdownSkillProvider(TestPaths.SampleSkills), client, TestPaths.Agent())
+        AgentEngine.CreateBuilder(new MarkdownSkillProvider(TestPaths.SampleSkills), client, TestPaths.Agent(),
+                new EngineLimits())
             .WithSupportsTools(supportsTools).Build();
 
     /// <summary>

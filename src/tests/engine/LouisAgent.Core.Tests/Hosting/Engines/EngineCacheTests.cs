@@ -1,4 +1,5 @@
 using LouisAgent.Choices;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Toolsets;
 using LouisAgent.Core.Config;
@@ -23,13 +24,13 @@ public class EngineCacheTests
     /// <summary>An engine with no toolsets, on a model that is never asked.</summary>
     private static AgentEngine Engine() =>
         AgentEngine.CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(),
-            new AgentOptions { WorkspaceRoot = Path.GetTempPath() }).WithToolsets([]).Build();
+            new AgentOptions { WorkspaceRoot = Path.GetTempPath() }, new EngineLimits()).WithToolsets([]).Build();
 
     /// <summary>Twenty callers asking at once for the same key get one engine, built once.</summary>
     [Test]
     public void ABuild_RunsOncePerKey_EvenForTwentyParallelCallsWithTheSameKey()
     {
-        var cache = new EngineCache(16);
+        var cache = new EngineCache(new HostLimits());
         int builds = 0;
 
         var engines = Enumerable.Range(0, 20).AsParallel().WithDegreeOfParallelism(20)
@@ -48,7 +49,7 @@ public class EngineCacheTests
     [Test]
     public void PastTheCapacity_TheLeastRecentlyUsedGoes_NotTheOldest()
     {
-        var cache = new EngineCache(2);
+        var cache = new EngineCache(new HostLimits { Engines = 2 });
         var files = cache.GetOrAdd(Key(TestToolset.Files.Wire()), Engine);
         cache.GetOrAdd(Key(TestToolset.Git.Wire()), Engine);
         cache.GetOrAdd(Key(TestToolset.Files.Wire()), Engine); // files is now the more recent
@@ -66,7 +67,7 @@ public class EngineCacheTests
     [Test]
     public void TheKeyBeingAdded_IsNeverTheOneDropped()
     {
-        var cache = new EngineCache(1);
+        var cache = new EngineCache(new HostLimits { Engines = 1 });
         cache.GetOrAdd(Key(TestToolset.Files.Wire()), Engine);
 
         var git = cache.GetOrAdd(Key(TestToolset.Git.Wire()), Engine);
@@ -80,7 +81,7 @@ public class EngineCacheTests
     [Test]
     public void Keys_ListTheKeysText()
     {
-        var cache = new EngineCache(16);
+        var cache = new EngineCache(new HostLimits());
         var web = ProfileKey.Of(
         [
             new ToolsetDefinition(TestToolset.Web.Wire(), "a toolset", Skill: null, MissingSettings: _ => [],
@@ -90,6 +91,6 @@ public class EngineCacheTests
         cache.GetOrAdd(web, Engine);
 
         Assert.That(cache.Keys, Is.EqualTo(new[] { "web|cook|subagent|llm:ollama-puls" }));
-        Assert.That(new EngineCache(16).Keys, Is.Empty);
+        Assert.That(new EngineCache(new HostLimits()).Keys, Is.Empty);
     }
 }

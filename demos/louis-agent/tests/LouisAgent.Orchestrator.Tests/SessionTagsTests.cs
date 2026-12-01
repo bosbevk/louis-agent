@@ -1,4 +1,5 @@
 using System.Net;
+using LouisAgent.Core.Config.Limits;
 using System.Text.Json;
 using LouisAgent.Choices;
 using LouisAgent.Core.Agent;
@@ -99,7 +100,7 @@ public class SessionTagsTests
     public void RunId_IsNotATool()
     {
         var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), new NoModel(),
-            new AgentOptions { WorkspaceRoot = _dir }).WithToolsets([Tools()]).Build();
+            new AgentOptions { WorkspaceRoot = _dir }, new EngineLimits()).WithToolsets([Tools()]).Build();
 
         Assert.That(engine.Tools.Select(t => t.Name), Has.None.Contains("RunId"));
     }

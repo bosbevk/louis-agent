@@ -79,7 +79,7 @@ internal sealed class ProfileEngineBuilder(AgentEngineFactoryParts parts, Toolse
             Name = role ?? defaultVoice ?? AgentLogging.ServiceName
         };
         var engine = AgentEngine.CreateBuilder(SkillLoader.Load(options, guided, role, level, calls),
-                model?.Client ?? parts.Model, options)
+                model?.Client ?? parts.Model, options, profileParts.Limits)
             .WithParts(profileParts)
             .Build();
         if (tool is not null) engine.KeepOnlyTool(tool);

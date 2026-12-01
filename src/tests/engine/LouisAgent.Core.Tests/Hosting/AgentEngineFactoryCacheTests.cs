@@ -60,10 +60,11 @@ public class AgentEngineFactoryCacheTests
     /// <summary>A factory over that catalogue, on a model that answers twice, writing to the ledger given.</summary>
     private AgentEngineFactory Factory(bool failing = false, int? capacity = null, ListUsageSink? ledger = null)
     {
-        var parts = new AgentEngineFactoryParts(new FakeChatClient(_ => Hello(), _ => Hello()), Options())
+        var limits = new EngineLimits();
+        if (capacity is { } engines) limits.Host.Engines = engines;
+        var defaults = new AgentEngineParts(limits) { UsageSink = ledger };
+        var parts = new AgentEngineFactoryParts(new FakeChatClient(_ => Hello(), _ => Hello()), Options(), defaults)
         {
-            EngineDefaults = new AgentEngineParts { UsageSink = ledger },
-            Capacity = capacity ?? new HostLimits().Engines,
             Catalog = Catalog(failing)
         };
         return new AgentEngineFactory(parts);

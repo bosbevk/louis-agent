@@ -40,7 +40,8 @@ public class ChatPipelineReplayTests
     /// An engine on the model given, its requests priced into the ledger given, replaying from the folder.
     /// </summary>
     private AgentEngine Engine(IChatClient client, ListUsageSink ledger) =>
-        AgentEngine.CreateBuilder(new MarkdownSkillProvider(TestPaths.SampleSkills), client, TestPaths.Agent())
+        AgentEngine.CreateBuilder(new MarkdownSkillProvider(TestPaths.SampleSkills), client, TestPaths.Agent(),
+                new EngineLimits())
             .WithToolsets(TestPaths.Toolsets(TestPaths.Agent(), [TestToolset.Files.Wire()]))
             // Priced the way the ledger is, from a table that knows no model: a hit must still be a known 0, and a
             // live request unknown.

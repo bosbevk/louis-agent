@@ -1,4 +1,5 @@
 using LouisAgent.Composition.Web.Search;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Settings;
@@ -23,7 +24,7 @@ namespace LouisAgent.Core.Tests.Hosting;
 public class HostServicesTests
 {
     /// <summary>Core's settings for these hosts: the test's agent, and the model's defaults.</summary>
-    private static readonly CoreSettings Settings = new(TestPaths.Agent(), new LlmSettings());
+    private static readonly CoreSettings Settings = new(TestPaths.Agent(), new LlmSettings(), new EngineLimits());
 
     /// <summary>Puts the logging back after each test, since a host configures it for the whole process.</summary>
     [TearDown]

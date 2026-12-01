@@ -10,8 +10,7 @@ namespace LouisAgent.Core.Config.Settings;
 /// new property here rather than a new argument on every way a host is built.
 /// </remarks>
 /// <seealso href="https://refactoring.com/catalog/introduceParameterObject.html">Fowler: Introduce Parameter Object</seealso>
-public sealed record CoreSettings(AgentOptions Agent, LlmSettings Llm)
-{
-    /// <summary>The limits a host may tune; today's values when none are given.</summary>
-    public EngineLimits Limits { get; init; } = new();
-}
+/// <param name="Agent">The agent's settings.</param>
+/// <param name="Llm">The models' settings.</param>
+/// <param name="Limits">The limits the host set.</param>
+public sealed record CoreSettings(AgentOptions Agent, LlmSettings Llm, EngineLimits Limits);

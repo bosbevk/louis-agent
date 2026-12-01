@@ -1,4 +1,5 @@
 using LouisAgent.Composition.Sessions;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Approvals;
 using LouisAgent.Core.Agent.Tools;
@@ -120,7 +121,7 @@ public class VisitorApprovalTests
             _ => new ChatResponse(new ChatMessage(ChatRole.Assistant,
                 [new FunctionCallContent("c1", "Pay", new Dictionary<string, object?> { ["amount"] = 5 })])),
             _ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "done")));
-        return AgentEngine.CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent())
+        return AgentEngine.CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent(), new EngineLimits())
             .WithToolsets([tools]).WithApprovals(policy).Build();
     }
 

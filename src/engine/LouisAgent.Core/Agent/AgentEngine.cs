@@ -173,12 +173,12 @@ public sealed class AgentEngine
     }
 
     /// <summary>
-    /// Starts a builder, the one way to make an engine: its skills, its model and its settings are given here, and each
-    /// other part is a fluent call on <see cref="AgentEngineBuilder"/>.
+    /// Starts a builder, the one way to make an engine: its skills, its model, its settings and the host's limits are
+    /// given here, and each other part is a fluent call on <see cref="AgentEngineBuilder"/>.
     /// </summary>
     public static AgentEngineBuilder CreateBuilder(ISkillProvider skillProvider, IChatClient chatClient,
-        AgentOptions options) =>
-        new(skillProvider, chatClient, options);
+        AgentOptions options, EngineLimits limits) =>
+        new(skillProvider, chatClient, options, limits);
 
     /// <summary>
     /// Keeps the one tool named and drops every other, for a lookup agent's one task

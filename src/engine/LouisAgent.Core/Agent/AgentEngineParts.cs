@@ -26,7 +26,8 @@ namespace LouisAgent.Core.Agent;
 /// </remarks>
 /// <seealso href="https://refactoring.com/catalog/introduceParameterObject.html">Fowler: Introduce Parameter Object</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0040-records-for-values-classes-for-things.md">ADR 0040: records for values, classes for things</seealso>
-internal sealed record AgentEngineParts
+/// <param name="Limits">The limits the host set, which the engine and its tools keep to.</param>
+internal sealed record AgentEngineParts(EngineLimits Limits)
 {
     /// <summary>Whether the model takes tools; without, it gets none and is told so.</summary>
     public bool SupportsTools { get; init; } = true;
@@ -79,9 +80,6 @@ internal sealed record AgentEngineParts
 
     /// <summary>Which agent this is, as a trace names it; the host's service name when none is given.</summary>
     public string Name { get; init; } = AgentLogging.ServiceName;
-
-    /// <summary>The limits the host set; today's values when none are given.</summary>
-    public EngineLimits Limits { get; init; } = new();
 
     /// <summary>Reasoning effort for each turn; none disables thinking.</summary>
     public ReasoningEffort? Thinking { get; init; }

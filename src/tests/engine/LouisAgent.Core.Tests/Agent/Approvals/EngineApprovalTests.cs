@@ -1,4 +1,5 @@
 using LouisAgent.Core.Agent;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Agent.Approvals;
 using LouisAgent.Core.Prompting.Providers;
 using LouisAgent.Testing;
@@ -20,7 +21,8 @@ public class EngineApprovalTests
     public async Task ADestructiveCall_EndsTheTurnWithARequest_AndNeverRuns()
     {
         var tools = new PayTools();
-        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), Model(), TestPaths.Agent())
+        var engine = AgentEngine
+            .CreateBuilder(new CompositeSkillProvider(), Model(), TestPaths.Agent(), new EngineLimits())
             .WithToolsets([tools]).WithApprovals(AskBeforeDestructive.Instance).Build();
 
         var updates = await StreamAsync(engine);
@@ -38,7 +40,8 @@ public class EngineApprovalTests
     public async Task AnEngineWithNoPolicy_RunsTheCall()
     {
         var tools = new PayTools();
-        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), Model(), TestPaths.Agent())
+        var engine = AgentEngine
+            .CreateBuilder(new CompositeSkillProvider(), Model(), TestPaths.Agent(), new EngineLimits())
             .WithToolsets([tools]).Build();
 
         await StreamAsync(engine);

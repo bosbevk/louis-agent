@@ -26,7 +26,7 @@ public class TurnFailureKindTests
     private static async Task<string> FailedTurnAsync(Exception thrown)
     {
         var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(_ => throw thrown),
-            TestPaths.Agent()).WithToolsets([]).WithUsage(new ListUsageSink()).Build();
+            TestPaths.Agent(), new EngineLimits()).WithToolsets([]).WithUsage(new ListUsageSink()).Build();
         var session = new AgentSession("sess_fail", engine, [TestToolset.Web.Wire()], 0, UsageTags.None,
             new SubSessionRegistry(new DelegationLimits()));
         Assert.That(session.TryStartTurn(CancellationToken.None, out var turn), Is.True);

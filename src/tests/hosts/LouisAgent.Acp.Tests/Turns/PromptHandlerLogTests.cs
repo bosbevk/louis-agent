@@ -1,4 +1,5 @@
 using LouisAgent.Composition.Logging.Content;
+using LouisAgent.Core.Config.Limits;
 using System.Text.Json;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Logging;
@@ -31,7 +32,7 @@ public class PromptHandlerLogTests
             AgentLogging.Configure(null, mode);
             var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(),
                 new FakeChatClient(_ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "Melktert."))),
-                TestPaths.Agent()).Build();
+                TestPaths.Agent(), new EngineLimits()).Build();
             var console = new ScriptedConsole();
             Task run = new AcpServer(engine, usageInChat: false, console.Input, console.Output).RunAsync();
 

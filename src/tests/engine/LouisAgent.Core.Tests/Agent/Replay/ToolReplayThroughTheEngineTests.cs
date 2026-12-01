@@ -1,4 +1,5 @@
 using LouisAgent.Choices;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Toolsets;
 using LouisAgent.Core.Prompting.Providers;
@@ -32,7 +33,8 @@ public class ToolReplayThroughTheEngineTests
 
     /// <summary>An engine with the files toolset over this model, keeping recordings in the test's store.</summary>
     private AgentEngine Engine(IChatClient client) =>
-        AgentEngine.CreateBuilder(new MarkdownSkillProvider(TestPaths.SampleSkills), client, TestPaths.Agent())
+        AgentEngine.CreateBuilder(new MarkdownSkillProvider(TestPaths.SampleSkills), client, TestPaths.Agent(),
+                new EngineLimits())
             .WithToolsets(TestPaths.Toolsets(TestPaths.Agent(), [TestToolset.Files.Wire()]))
             .WithReplay(_folder.Store)
             .Build();

@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Choices;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Logging;
@@ -176,7 +177,7 @@ public class OtlpTelemetryTests
     {
         var client = new FakeChatClient(_ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "Hallo")));
         var engine = AgentEngine.CreateBuilder(new MarkdownSkillProvider(TestPaths.SampleSkills), client,
-                TestPaths.Agent())
+                TestPaths.Agent(), new EngineLimits())
             .WithToolsets(TestPaths.Toolsets(TestPaths.Agent(), [TestToolset.Files.Wire()]))
             .WithUsage(new ListUsageSink()).Build();
 

@@ -1,4 +1,5 @@
 using System.Text.Json;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Prompting.Providers;
 using Microsoft.Extensions.AI;
@@ -26,7 +27,8 @@ public class PromptStoppedByTheHostTests
     public async Task APromptTheStopCatchesMidTurn_IsAnsweredCancelled()
     {
         var model = new ModelThatWaitsForTheStop();
-        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent()).Build();
+        var engine = AgentEngine
+            .CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent(), new EngineLimits()).Build();
         var console = new ScriptedConsole();
         using var input = new ReaderThatIgnoresTheStop();
         using var stopping = new CancellationTokenSource();

@@ -1,4 +1,5 @@
 using LouisAgent.Core.Agent;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Logging;
 using LouisAgent.Core.Prompting.Providers;
@@ -33,8 +34,9 @@ public class AgentEngineBuilderTests
     {
         var skills = new CompositeSkillProvider();
 
-        var built = AgentEngine.CreateBuilder(skills, new FakeChatClient(), Options).Build();
-        var constructed = new AgentEngine(skills, new FakeChatClient(), Options, new AgentEngineParts());
+        var built = AgentEngine.CreateBuilder(skills, new FakeChatClient(), Options, new EngineLimits()).Build();
+        var constructed =
+            new AgentEngine(skills, new FakeChatClient(), Options, new AgentEngineParts(new EngineLimits()));
 
         Assert.Multiple(() =>
         {
@@ -49,7 +51,8 @@ public class AgentEngineBuilderTests
     [Test]
     public void AnEngineWithoutAName_TakesTheServiceName()
     {
-        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(), Options).Build();
+        var engine = AgentEngine
+            .CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(), Options, new EngineLimits()).Build();
 
         Assert.That(engine.Name, Is.EqualTo(AgentLogging.ServiceName));
     }
@@ -58,7 +61,8 @@ public class AgentEngineBuilderTests
     [Test]
     public void EachPartCalled_IsTheEngines()
     {
-        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(), Options)
+        var engine = AgentEngine
+            .CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(), Options, new EngineLimits())
             .WithSupportsTools(false)
             .WithName("reviewer")
             .WithThinking(ReasoningEffort.Medium)
@@ -73,7 +77,8 @@ public class AgentEngineBuilderTests
     [Test]
     public void BuildingTwice_MakesTwoEngines()
     {
-        var builder = AgentEngine.CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(), Options)
+        var builder = AgentEngine
+            .CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(), Options, new EngineLimits())
             .WithName("same-parts");
 
         var first = builder.Build();
@@ -91,8 +96,10 @@ public class AgentEngineBuilderTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(() => AgentEngine.CreateBuilder(null!, model, Options), Throws.ArgumentNullException);
-            Assert.That(() => AgentEngine.CreateBuilder(skills, null!, Options), Throws.ArgumentNullException);
+            Assert.That(() => AgentEngine.CreateBuilder(null!, model, Options, new EngineLimits()),
+                Throws.ArgumentNullException);
+            Assert.That(() => AgentEngine.CreateBuilder(skills, null!, Options, new EngineLimits()),
+                Throws.ArgumentNullException);
         });
     }
 }

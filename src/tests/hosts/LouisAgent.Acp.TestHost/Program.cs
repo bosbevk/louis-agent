@@ -1,4 +1,5 @@
 using LouisAgent.Acp;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Acp.TestHost;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Settings;
@@ -19,7 +20,7 @@ var workspace = new AgentOptions
     WorkspaceRoot = Directory.GetCurrentDirectory(),
     RatesUrl = null
 };
-builder.Services.AddSingleton(AgentHost.Build(new CoreSettings(workspace, new LlmSettings()),
+builder.Services.AddSingleton(AgentHost.Build(new CoreSettings(workspace, new LlmSettings(), new EngineLimits()),
     new WaitingModelFactory()));
 builder.Services.AddSingleton<DisposalWitness>();
 

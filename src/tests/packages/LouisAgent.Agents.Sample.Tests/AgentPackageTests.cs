@@ -1,4 +1,5 @@
 using LouisAgent.Agents.Sample;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Choices;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Settings;
@@ -70,7 +71,8 @@ public class AgentPackageTests
     {
         var builder = Host.CreateApplicationBuilder([]);
         builder.AddLouisAgent(agents, (catalog, services, _) =>
-            AgentHost.Build(new CoreSettings(TestPaths.Agent(), new LlmSettings()), new GivenModel(model), catalog,
+            AgentHost.Build(new CoreSettings(TestPaths.Agent(), new LlmSettings(), new EngineLimits()),
+                new GivenModel(model), catalog,
                 services));
         return builder.Build();
     }

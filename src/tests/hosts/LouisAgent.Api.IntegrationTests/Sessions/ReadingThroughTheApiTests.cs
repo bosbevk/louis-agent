@@ -1,4 +1,5 @@
 using System.Net.Http.Json;
+using LouisAgent.Core.Config.Limits;
 using System.Text;
 using System.Text.Json;
 using LouisAgent.Api.Testing;
@@ -103,7 +104,8 @@ public class ReadingThroughTheApiTests
             Profile = LlmOptions.Anthropic,
             Profiles = { [LlmOptions.Anthropic] = llm }
         };
-        return AgentHost.Build(new CoreSettings(agent, models), new LlmClientFactory([AnthropicProvider.Instance]),
+        return AgentHost.Build(new CoreSettings(agent, models, new EngineLimits()),
+            new LlmClientFactory([AnthropicProvider.Instance]),
             models => new AgentCatalog([], [new AccountReaderPack(models.Instance)]));
     }
 

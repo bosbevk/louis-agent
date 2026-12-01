@@ -59,9 +59,7 @@ public static class CoreSettingsBinding
         // The host is handed them as one value, read when it is first asked for.
         services.AddSingleton(provider => new CoreSettings(
             provider.GetRequiredService<IOptions<AgentOptions>>().Value,
-            provider.GetRequiredService<IOptions<LlmSettings>>().Value)
-        {
-            Limits = provider.GetRequiredService<IOptions<EngineLimits>>().Value
-        });
+            provider.GetRequiredService<IOptions<LlmSettings>>().Value,
+            provider.GetRequiredService<IOptions<EngineLimits>>().Value));
     }
 }

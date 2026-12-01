@@ -60,17 +60,13 @@ public static class AgentHost
         agent.DefaultVoice ??= catalog.DefaultVoice;
         RoleFiles.Check(agent, agent.DefaultVoice);
         var host = services ?? HostServices.None;
-        var defaults = new AgentEngineParts
+        var defaults =
+            new AgentEngineParts(settings.Limits) { Approvals = host.ApprovalsOrDefault }.WithRecordings(
+                ReplayStore.From(agent));
+        var parts = new AgentEngineFactoryParts(new ToolsOnlyChatClient(), agent, defaults)
         {
-            Approvals = host.ApprovalsOrDefault,
-            Limits = settings.Limits
-        }.WithRecordings(ReplayStore.From(agent));
-        var parts = new AgentEngineFactoryParts(new ToolsOnlyChatClient(), agent)
-        {
-            EngineDefaults = defaults,
             Services = host,
-            Catalog = catalog,
-            Capacity = settings.Limits.Host.Engines
+            Catalog = catalog
         };
         var engines = new AgentEngineFactory(parts);
         return engines.GetOrCreate(engines.Available);
@@ -119,7 +115,7 @@ public static class AgentHost
     public static AgentHostContext Build(CoreSettings settings, ILlmClientFactory clientFactory,
         Func<ToolModels, AgentCatalog> catalogFor, HostServices? services = null)
     {
-        var (agent, models) = settings;
+        var (agent, models, _) = settings;
         var llm = models.HostProfile();
         var chatClient = clientFactory.Create(llm);
         PriceTable prices = PriceTableLoader.Load(agent, limits: settings.Limits.Host);
@@ -147,7 +143,7 @@ public static class AgentHost
         // What every engine of this instance starts from, whole, recording to the store the models a pack's tool is
         // given record to, and what only the factory needs, assembled here once.
         var host = services ?? HostServices.None;
-        var defaults = new AgentEngineParts
+        var defaults = new AgentEngineParts(settings.Limits)
         {
             SupportsTools = llm.ResolveSupportsTools(),
             UsageSink = ledger,
@@ -156,17 +152,14 @@ public static class AgentHost
             Thinking = llm.ResolveThinking(),
             StaleThinking = clientFactory.CreateStaleThinking(llm),
             ToolSearch = clientFactory.CreateToolSearch(llm),
-            Approvals = host.ApprovalsOrDefault,
-            Limits = settings.Limits
+            Approvals = host.ApprovalsOrDefault
         }.WithRecordings(recordings);
-        var parts = new AgentEngineFactoryParts(chatClient, agent)
+        var parts = new AgentEngineFactoryParts(chatClient, agent, defaults)
         {
-            EngineDefaults = defaults,
             Services = host,
             Rates = rates,
             SessionLlms = sessionLlms,
-            Catalog = catalog,
-            Capacity = settings.Limits.Host.Engines
+            Catalog = catalog
         };
         var engines = new AgentEngineFactory(parts);
         var engine = engines.GetOrCreate(engines.Available);

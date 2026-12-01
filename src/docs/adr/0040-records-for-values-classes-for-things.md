@@ -55,8 +55,9 @@ These were considered:
   | Everything has a valid default | A parameterless constructor |
   | A large configuration record | Named init properties, never a giant constructor |
 
-  So `AgentEngineFactoryParts(model, options) { Catalog = … }` takes the two a factory can't be without, and
-  `AgentEngineParts`, whose every part has a default, is `new AgentEngineParts { … }`.
+  So `AgentEngineFactoryParts(model, options, defaults) { Catalog = … }` takes the three a factory can't be without,
+  and `AgentEngineParts(limits) { … }` takes the engine's limits, the one part it can't be without, beside parts
+  that each have a default.
 - **A class is a thing.** It owns a resource (a lock, an `HttpClient`, a stream, a file), changes over time, or has
   behaviour that matters more than its data: a service, a tool, a host, a decorator. Two of them are two things, even
   when they hold the same.

@@ -171,9 +171,9 @@ Only a demo's own project under `demos/` knows its identities and packs.
 
 ## Building another agent on core
 
-- **One way in.** `AgentEngine.CreateBuilder(skills, model, options)`, a `With…` call per part, then `Build()`; a
-  new part is a property of `AgentEngineParts` and a call on the builder. `.WithToolsets(…)` gives an agent only
-  your tool objects (plus `GetToday`), instead of the toolsets a catalogue names.
+- **One way in.** `AgentEngine.CreateBuilder(skills, model, options, limits)` (the host's `EngineLimits`, bound
+  from its settings), a `With…` call per part, then `Build()`; a new part is an `AgentEngineParts` property and a
+  builder call. `.WithToolsets(…)` gives an agent only your tool objects (plus `GetToday`), not a catalogue's.
 - **Its prompt.** Build its system prompt from your own skill files, with `CompositeSkillProvider` and
   `MarkdownSkillProvider`.
 - **Its usage.** To record it, call `.WithUsage(UsageLedger.Open(options), clientFactory.CreateUsageMapper(llm))`,

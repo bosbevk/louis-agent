@@ -71,9 +71,9 @@ public class AgentSessionsTests
     private static AgentEngineFactory Engines(AgentOptions options, IReadOnlyList<SessionLlm>? llms = null,
         EngineLimits? limits = null)
     {
-        var parts = new AgentEngineFactoryParts(new NoModel(), options)
+        var defaults = new AgentEngineParts(limits ?? new EngineLimits());
+        var parts = new AgentEngineFactoryParts(new NoModel(), options, defaults)
         {
-            EngineDefaults = new AgentEngineParts { Limits = limits ?? new EngineLimits() },
             Services = new HostServices(WebAccess.Create),
             SessionLlms = llms ?? [],
             Catalog = TestCatalog()

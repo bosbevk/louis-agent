@@ -1,4 +1,5 @@
 using System.Net;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Api.Hosting;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Settings;
@@ -128,7 +129,7 @@ public class SiteOnTheBuilderTests
             .Site<LouisAgent.Site.App>(services => SitePageServices.Register(services, resumes),
                 home: LouisAgentDevAreas.Home)
             .Routes(v1 => v1.MapSiteResume(resumes)));
-        var settings = new CoreSettings(TestPaths.Agent(), new LlmSettings());
+        var settings = new CoreSettings(TestPaths.Agent(), new LlmSettings(), new EngineLimits());
         builder.Services.AddSingleton(AgentHost.Build(settings, new NoModelFactory()));
         var app = builder.Build();
 

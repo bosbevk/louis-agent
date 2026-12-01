@@ -36,15 +36,17 @@ public sealed class AgentEngineBuilder
     /// <summary>The agent's settings.</summary>
     private readonly AgentOptions _options;
 
-    /// <summary>The parts named so far, each other at its default.</summary>
-    private AgentEngineParts _parts = new();
+    /// <summary>The parts named so far, the host's limits among them, each other at its default.</summary>
+    private AgentEngineParts _parts;
 
     /// <summary>Starts a builder; <see cref="AgentEngine.CreateBuilder"/> is the way to get one.</summary>
-    internal AgentEngineBuilder(ISkillProvider skillProvider, IChatClient chatClient, AgentOptions options)
+    internal AgentEngineBuilder(ISkillProvider skillProvider, IChatClient chatClient, AgentOptions options,
+        EngineLimits limits)
     {
         _skillProvider = skillProvider ?? throw new ArgumentNullException(nameof(skillProvider));
         _chatClient = chatClient ?? throw new ArgumentNullException(nameof(chatClient));
         _options = options ?? throw new ArgumentNullException(nameof(options));
+        _parts = new AgentEngineParts(limits ?? throw new ArgumentNullException(nameof(limits)));
     }
 
     /// <summary>Whether the model takes tools; without, it gets none and is told so. Default: true.</summary>
@@ -173,12 +175,6 @@ public sealed class AgentEngineBuilder
         return this;
     }
 
-    /// <summary>The limits the engine keeps to; none keeps today's values.</summary>
-    public AgentEngineBuilder WithLimits(EngineLimits? limits)
-    {
-        _parts = _parts with { Limits = limits ?? new EngineLimits() };
-        return this;
-    }
 
     /// <summary>
     /// Every part at once, from a whole configuration: the engine factory starts each profile's engine from the

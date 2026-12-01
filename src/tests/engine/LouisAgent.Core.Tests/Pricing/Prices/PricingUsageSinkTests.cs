@@ -1,4 +1,5 @@
 using LouisAgent.Core.Llm.UsageMapping;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Pricing.Prices;
 using LouisAgent.Core.Usage.Records;
 using LouisAgent.Core.Usage.Sinks;
@@ -123,7 +124,7 @@ public class PricingUsageSinkTests
         agent.LogDirectory = _dir;
         agent.PricesFile = _prices;
 
-        var settings = new CoreSettings(agent, new LlmSettings());
+        var settings = new CoreSettings(agent, new LlmSettings(), new EngineLimits());
         AgentEngine engine = AgentHost
             .Build(settings, new StubClientFactory(new FakeChatClient(_ => response))).Engine;
         await engine.ProcessPromptAsync(engine.StartConversation(), "hi");

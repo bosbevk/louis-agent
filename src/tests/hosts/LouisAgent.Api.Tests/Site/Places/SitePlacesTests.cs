@@ -1,4 +1,6 @@
 using LouisAgent.Api.Site;
+using LouisAgent.Core.Agent;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Api.Site.Places;
 using LouisAgent.Api.Site.Rendering;
 using LouisAgent.Composition.Sites;
@@ -66,7 +68,8 @@ public class SitePlacesTests
     public async Task MappingASite_GivesTheAgentItsPlaces()
     {
         var options = new AgentOptions { WorkspaceRoot = Path.GetTempPath() };
-        var parts = new AgentEngineFactoryParts(new FakeChatClient(), options);
+        var parts = new AgentEngineFactoryParts(new FakeChatClient(), options,
+            new AgentEngineParts(new EngineLimits()));
         var engines = new AgentEngineFactory(parts);
         var builder = WebApplication.CreateBuilder();
         builder.WebHost.UseTestServer();

@@ -1,4 +1,5 @@
 using LouisAgent.Composition.Packs;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Composition.Packs.Files;
 using LouisAgent.Core.Agent.Toolsets;
 using LouisAgent.Core.Config;
@@ -8,8 +9,8 @@ using LouisAgent.Core.Web;
 namespace LouisAgent.Core.Tests.Sessions.Files;
 
 /// <summary>
-/// F171.1 step 6: a pack's tool finds this turn's files through its pack context. The host sets them for the turn, as
-/// it sets the text attachments, and the one context every session shares reads what is set when a tool asks.
+/// A pack's tool finds this turn's files through its pack context. The host sets them for the turn, as it sets the
+/// text attachments, and the one context every session shares reads what is set when a tool asks.
 /// </summary>
 public class TurnSessionFilesTests
 {
@@ -27,7 +28,7 @@ public class TurnSessionFilesTests
     private static IPackContext Context()
     {
         var options = new AgentOptions();
-        return new ToolsetContext(options, WebAccess.Create(options));
+        return new ToolsetContext(options, WebAccess.Create(options), new EngineLimits());
     }
 
     /// <summary>A file of a few bytes.</summary>

@@ -1,4 +1,5 @@
 using LouisAgent.Composition.Tools;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Prompting.Providers;
@@ -51,7 +52,8 @@ public class EngineToolSyncTests
     /// </summary>
     private static async Task<ToolAnnotations?> PublishedAnnotationsOf(string name)
     {
-        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(), TestPaths.Agent())
+        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(), TestPaths.Agent(),
+                new EngineLimits())
             .WithToolsets([new EffectTools()]).Build();
         var options = new McpServerOptions();
         McpPrimitives.Add(options, engine, AgentCatalog.CoreOnly);

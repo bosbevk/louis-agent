@@ -90,7 +90,9 @@ public class ApprovedForThisChatTests
     {
         var tools = new PayTools();
         var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(script),
-            TestPaths.Agent()).WithToolsets([tools]).WithApprovals(AskBeforeDestructive.Instance).Build();
+                TestPaths.Agent(), new EngineLimits()).WithToolsets([tools])
+            .WithApprovals(AskBeforeDestructive.Instance)
+            .Build();
         return (engine, tools, engine.StartConversation());
     }
 

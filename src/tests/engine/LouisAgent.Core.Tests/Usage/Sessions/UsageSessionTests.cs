@@ -1,4 +1,5 @@
 using LouisAgent.Core.Usage.Records;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Prompting;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Prompting.Providers;
@@ -92,7 +93,8 @@ public class UsageSessionTests
         };
 
         var engine = AgentEngine.CreateBuilder(new MarkdownSkillProvider(TestPaths.SampleSkills),
-            new FakeChatClient(_ => Reply(), _ => Reply()), TestPaths.Agent()).WithUsage(new ListUsageSink()).Build();
+                new FakeChatClient(_ => Reply(), _ => Reply()), TestPaths.Agent(), new EngineLimits())
+            .WithUsage(new ListUsageSink()).Build();
         var history = engine.StartConversation();
         var session = new UsageSession();
 
@@ -122,9 +124,10 @@ public class UsageSessionTests
     {
         var skills = new MarkdownSkillProvider(TestPaths.SampleSkills);
 
-        var recorded = AgentEngine.CreateBuilder(skills, new FakeChatClient(), TestPaths.Agent())
+        var recorded = AgentEngine.CreateBuilder(skills, new FakeChatClient(), TestPaths.Agent(), new EngineLimits())
             .WithUsage(new ListUsageSink()).Build();
-        var unrecorded = AgentEngine.CreateBuilder(skills, new FakeChatClient(), TestPaths.Agent()).Build();
+        var unrecorded = AgentEngine.CreateBuilder(skills, new FakeChatClient(), TestPaths.Agent(), new EngineLimits())
+            .Build();
 
         Assert.That(recorded.RecordsUsage, Is.True);
         Assert.That(unrecorded.RecordsUsage, Is.False);

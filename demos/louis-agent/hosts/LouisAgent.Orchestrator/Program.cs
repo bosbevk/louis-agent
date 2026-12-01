@@ -88,7 +88,7 @@ var tools = new ServiceTools(options, feed, louisAgent, methods, comms);
 var checks = new FixChecks(options, methods, comms);
 var clientFactory =
     new LlmClientFactory([AnthropicProvider.Instance, OllamaProvider.Instance, OpenAiCompatibleProvider.Instance]);
-var engine = AgentEngine.CreateBuilder(skills, clientFactory.Create(llm), agentOptions)
+var engine = AgentEngine.CreateBuilder(skills, clientFactory.Create(llm), agentOptions, coreSettings.Limits)
     .WithSupportsTools(llm.ResolveSupportsTools())
     .WithToolsets([tools, checks])
     .WithUsage(UsageLedger.Open(agentOptions, prices), clientFactory.CreateUsageMapper(llm))

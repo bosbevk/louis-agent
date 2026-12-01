@@ -48,18 +48,16 @@ public sealed class AgentEngineFactory
         _parts = parts;
         Catalog = parts.Catalog;
         parts.Options.DefaultVoice ??= Catalog.DefaultVoice;
-        _engines = new EngineCache(parts.Capacity);
+        var defaults = parts.EngineDefaults;
+        _engines = new EngineCache(defaults.Limits.Host);
         _sessionLlms = parts.SessionLlms.ToDictionary(l => l.Name, StringComparer.Ordinal);
         // The tools read the instance's one recordings store and ledger, the ones its engines get. The web (one
         // browser, one robots policy, the search provider) is the host's to build from them; without a host's web
         // library it isn't set up.
-        var defaults = parts.EngineDefaults;
         var web = parts.Services.WebOrNone(parts.Options, defaults.Replay, defaults.Limits.Web);
-        Context = new ToolsetContext(parts.Options, web, parts.Rates, defaults.UsageSink, defaults.Replay)
-        {
-            Identities = Catalog.Identities,
-            Limits = defaults.Limits
-        };
+        Context = new ToolsetContext(parts.Options, web, defaults.Limits, parts.Rates, defaults.UsageSink,
+            defaults.Replay)
+        { Identities = Catalog.Identities };
         _profiles = new ProfileEngineBuilder(parts, Context);
     }
 

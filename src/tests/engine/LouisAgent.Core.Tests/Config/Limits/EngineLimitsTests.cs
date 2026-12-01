@@ -91,7 +91,7 @@ public class EngineLimitsTests
     public void TheHostsLimits_ReachItsEngine()
     {
         var limits = BoundSettings.Limits(("Turns:ToolRounds", "7"));
-        var settings = new CoreSettings(TestPaths.Agent(), new LlmSettings()) { Limits = limits };
+        var settings = new CoreSettings(TestPaths.Agent(), new LlmSettings(), limits);
 
         var host = AgentHost.Build(settings, new NoModelFactory());
 
@@ -103,7 +103,7 @@ public class EngineLimitsTests
     public void TheHostsEnginesLimit_IsHowManyItKeeps()
     {
         var limits = BoundSettings.Limits(("Host:Engines", "1"));
-        var settings = new CoreSettings(TestPaths.Agent(), new LlmSettings()) { Limits = limits };
+        var settings = new CoreSettings(TestPaths.Agent(), new LlmSettings(), limits);
         var host = AgentHost.Build(settings, new NoModelFactory());
 
         host.Engines.GetOrCreate([]);
@@ -116,7 +116,7 @@ public class EngineLimitsTests
     public void TheHostsWebLimits_AreTheOnesItsWebIsBuiltWith()
     {
         var limits = BoundSettings.Limits(("Web:Redirects", "1"));
-        var settings = new CoreSettings(TestPaths.Agent(), new LlmSettings()) { Limits = limits };
+        var settings = new CoreSettings(TestPaths.Agent(), new LlmSettings(), limits);
         int? redirects = null;
         var services = new HostServices(Web: (_, _, web) =>
         {

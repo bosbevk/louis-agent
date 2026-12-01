@@ -1,4 +1,5 @@
 using LouisAgent.Composition.Messages;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Hosting.Prompts;
@@ -193,7 +194,7 @@ public class SkillDecisionsTests
             WorkspaceRoot = _skills,
             SkillsDirectory = _skills
         };
-        return AgentEngine.CreateBuilder(SkillLoader.Load(options), model, options)
+        return AgentEngine.CreateBuilder(SkillLoader.Load(options), model, options, new EngineLimits())
             .WithSkillsDirectory(_skills)
             .Build();
     }

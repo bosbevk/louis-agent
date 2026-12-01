@@ -17,9 +17,9 @@ public class TurnLimitsTests
 
     /// <summary>An engine on the model given, keeping to the turn limits given, with <see cref="BigTools"/>.</summary>
     private static AgentEngine Engine(IChatClient client, TurnLimits turns) =>
-        AgentEngine.CreateBuilder(new MarkdownSkillProvider(TestPaths.SampleSkills), client, TestPaths.Agent())
+        AgentEngine.CreateBuilder(new MarkdownSkillProvider(TestPaths.SampleSkills), client, TestPaths.Agent(),
+                new EngineLimits { Turns = turns })
             .WithToolsets([new BigTools()])
-            .WithLimits(new EngineLimits { Turns = turns })
             .Build();
 
     /// <summary>A model that asks for a tool on every request, so a turn always runs into its rounds.</summary>

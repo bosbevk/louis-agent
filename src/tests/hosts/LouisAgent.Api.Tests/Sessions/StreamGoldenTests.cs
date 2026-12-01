@@ -158,7 +158,7 @@ public class StreamGoldenTests
     {
         CancellationTokenSource? active = null;
         var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), model(() => active!.Cancel()),
-                TestPaths.Agent())
+                TestPaths.Agent(), new EngineLimits())
             .WithToolsets(toolsets?.ToList() ?? []).WithUsage(new ListUsageSink()).Build();
         var session = new AgentSession("sess_golden", engine, [TestToolset.Web.Wire()], 0, UsageTags.None,
             new SubSessionRegistry(new DelegationLimits()));

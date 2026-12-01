@@ -1,4 +1,5 @@
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Config.Settings;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Hosting.Builder;
@@ -25,7 +26,8 @@ public class AcpOnTheBuilderTests
     [Test]
     public async Task TheServerFromABuiltHost_AnswersInitialize_AsTheServerDoes()
     {
-        var context = AgentHost.Build(new CoreSettings(TestPaths.Agent(), new LlmSettings()), new NoModelFactory());
+        var context = AgentHost.Build(new CoreSettings(TestPaths.Agent(), new LlmSettings(), new EngineLimits()),
+            new NoModelFactory());
         var builder = Host.CreateApplicationBuilder([]);
         builder.AddLouisAgent(_ => { });
         // The context the test can build without this PC's settings, in place of the one built from the environment.
@@ -53,7 +55,7 @@ public class AcpOnTheBuilderTests
         var steps = new List<string>();
         var builder = Host.CreateApplicationBuilder([]);
         builder.AddLouisAgent(_ => { });
-        var settings = new CoreSettings(TestPaths.Agent(), new LlmSettings());
+        var settings = new CoreSettings(TestPaths.Agent(), new LlmSettings(), new EngineLimits());
         builder.Services.AddSingleton(AgentHost.Build(settings, new NoModelFactory()));
         builder.Services.AddHostedService(_ => new RecordingService(steps));
         var host = builder.Build();

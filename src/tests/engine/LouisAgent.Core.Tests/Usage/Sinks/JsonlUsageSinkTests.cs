@@ -1,4 +1,5 @@
 using LouisAgent.Core.Llm.UsageMapping;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Pricing.Prices;
 using LouisAgent.Core.Usage.Records;
 using LouisAgent.Core.Usage.Sinks;
@@ -208,7 +209,8 @@ public class JsonlUsageSinkTests
         AgentOptions agent = TestPaths.Agent();
         agent.LogDirectory = _directory;
 
-        AgentEngine engine = AgentHost.Build(new CoreSettings(agent, new LlmSettings()), factory).Engine;
+        AgentEngine engine = AgentHost.Build(new CoreSettings(agent, new LlmSettings(), new EngineLimits()), factory)
+            .Engine;
         await engine.ProcessPromptAsync(engine.StartConversation(), $"say hi {marker}");
 
         string line = ReadLines(JsonlUsageSink.FileNameFor(DateTimeOffset.UtcNow)).Single();
@@ -250,7 +252,7 @@ public class JsonlUsageSinkTests
         var model = new FakeChatClient(_ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "hi")));
         var factory = new StubClientFactory(model, new AnthropicUsageMapper());
 
-        var host = AgentHost.Build(new CoreSettings(agent, new LlmSettings()), factory);
+        var host = AgentHost.Build(new CoreSettings(agent, new LlmSettings(), new EngineLimits()), factory);
 
         Assert.That(host.Spending, Is.TypeOf<SpendTally>());
     }

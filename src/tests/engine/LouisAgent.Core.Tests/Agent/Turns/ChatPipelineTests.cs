@@ -35,7 +35,8 @@ public class ChatPipelineTests
 
     /// <summary>An engine on the fake model with the file tools, recording into the sink given.</summary>
     private static AgentEngine Engine(IChatClient client, IUsageSink sink) =>
-        AgentEngine.CreateBuilder(new MarkdownSkillProvider(TestPaths.SampleSkills), client, TestPaths.Agent())
+        AgentEngine.CreateBuilder(new MarkdownSkillProvider(TestPaths.SampleSkills), client, TestPaths.Agent(),
+                new EngineLimits())
             .WithToolsets(TestPaths.Toolsets(TestPaths.Agent(), [TestToolset.Files.Wire()]))
             .WithUsage(sink)
             .Build();

@@ -486,13 +486,14 @@ public class LookupAskTests
     public void TheLookupAgentsToolset_IsGone_TheAgentsToolsetAsksLookupAgents_AndATool_NamesItsToolset()
     {
         var agents = ToolsetCatalog.Find(CoreToolset.Agents.Wire())!;
-        var without = new ToolsetContext(new AgentOptions { RatesUrl = null }, new WebParts(new NoSearch()));
-        var with = new ToolsetContext(new AgentOptions
+        var without = new ToolsetContext(new AgentOptions { RatesUrl = null }, new WebParts(new NoSearch()),
+            new EngineLimits());
+        var peered = new AgentOptions
         {
             RatesUrl = null,
             AgentPeers = Self
-        },
-            new WebParts(new NoSearch()));
+        };
+        var with = new ToolsetContext(peered, new WebParts(new NoSearch()), new EngineLimits());
 
         Assert.That(ToolsetCatalog.All.Select(t => t.Name),
             Is.EqualTo(new[] { CoreToolset.Agents.Wire(), CoreToolset.Skills.Wire() }));

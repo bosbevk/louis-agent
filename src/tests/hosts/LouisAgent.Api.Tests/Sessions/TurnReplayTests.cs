@@ -32,7 +32,8 @@ public class TurnReplayTests
             _ => new ChatResponse(new ChatMessage(ChatRole.Assistant,
                 [new FunctionCallContent("call_1", "WhichTrial", new Dictionary<string, object?>())])),
             _ => new ChatResponse(new ChatMessage(ChatRole.Assistant, [new TextContent("done")])));
-        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent())
+        var engine = AgentEngine
+            .CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent(), new EngineLimits())
             .WithToolsets([new WhichTrialTools()]).WithUsage(new ListUsageSink()).Build();
         var session = new AgentSession("sess_replay", engine, [TestToolset.Web.Wire()], 0, UsageTags.None,
             new SubSessionRegistry(new DelegationLimits()),

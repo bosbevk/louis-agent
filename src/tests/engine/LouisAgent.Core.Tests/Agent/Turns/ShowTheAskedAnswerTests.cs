@@ -38,7 +38,8 @@ public class ShowTheAskedAnswerTests
     {
         var asker = new FakeIdentity("asker", calls: ["testprod"], relaysAnswersWhole: relays);
         IReadOnlyList<IAgentIdentity> identities = [asker, new FakeIdentity("testprod", voice: "testprod/voice-en")];
-        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), client, TestPaths.Agent())
+        var engine = AgentEngine
+            .CreateBuilder(new CompositeSkillProvider(), client, TestPaths.Agent(), new EngineLimits())
             .WithToolsets([
                 new AskAgentTools(Peers, identities, "the-key", new DelegationLimits(),
                     http: new HttpClient(Peer()))

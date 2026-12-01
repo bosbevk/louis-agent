@@ -1,4 +1,5 @@
 using LouisAgent.Cli.Messages;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Prompting.Providers;
@@ -82,7 +83,8 @@ public class ConsoleChatTests
 
     /// <summary>An engine on a model that honours its cancellation, as a real one's client does.</summary>
     private static AgentEngine Engine() =>
-        AgentEngine.CreateBuilder(new CompositeSkillProvider(), new CancellableModel(), TestPaths.Agent()).Build();
+        AgentEngine.CreateBuilder(new CompositeSkillProvider(), new CancellableModel(), TestPaths.Agent(),
+            new EngineLimits()).Build();
 
     /// <summary>
     /// A model that stops with the cancellation it is handed, and otherwise answers <see cref="Answer"/>.

@@ -1,4 +1,5 @@
 using System.Text.Json;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Prompting.Providers;
 using Microsoft.Extensions.AI;
@@ -26,7 +27,8 @@ public class RequestsJoinedOnEveryWayOutTests
             Thread.Sleep(300);
             return new ChatResponse(new ChatMessage(ChatRole.Assistant, "Done."));
         });
-        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent()).Build();
+        var engine = AgentEngine
+            .CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent(), new EngineLimits()).Build();
         var console = new ScriptedConsole();
         string folder = Directory.CreateTempSubdirectory("acp-break-").FullName.Replace('\\', '/');
         var input = new StdinThatBreaks(

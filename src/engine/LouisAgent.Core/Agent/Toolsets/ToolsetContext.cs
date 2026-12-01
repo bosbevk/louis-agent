@@ -20,14 +20,16 @@ namespace LouisAgent.Core.Agent.Toolsets;
 /// <summary>
 /// What a toolset needs to build its tools for one engine: the settings, the web as the host gave it
 /// (<see cref="IWebAccess"/>: the search provider, the browser if any, the renderer, a fetcher per call, all under the
-/// host's robots policy and its replay store), <paramref name="Rates"/> as the host loaded them for the display
-/// currency, which <c>ConvertCurrency</c> uses too, <paramref name="UsageSink"/> the engine's ledger, which the
-/// <c>agents</c> toolset writes a sub-session's roll-up to, null when the ledger is off, and <paramref name="Replay"/>
-/// the process's one store of recorded answers, null where none is kept.
+/// host's robots policy and its replay store), <paramref name="Limits"/> the host set, which the delegation tools keep
+/// to, <paramref name="Rates"/> as the host loaded them for the display currency, which <c>ConvertCurrency</c> uses
+/// too, <paramref name="UsageSink"/> the engine's ledger, which the <c>agents</c> toolset writes a sub-session's
+/// roll-up to, null when the ledger is off, and <paramref name="Replay"/> the process's one store of recorded answers,
+/// null where none is kept.
 /// </summary>
 public sealed record ToolsetContext(
     AgentOptions Options,
     IWebAccess Web,
+    EngineLimits Limits,
     ExchangeRates? Rates = null,
     IUsageSink? UsageSink = null,
     ReplayStore? Replay = null) : IPackContext
@@ -59,11 +61,6 @@ public sealed record ToolsetContext(
     /// identity.
     /// </summary>
     public IReadOnlyList<IAgentIdentity> Identities { get; init; } = [];
-
-    /// <summary>
-    /// The limits the host set, which the delegation tools keep to; today's values when none are given.
-    /// </summary>
-    public EngineLimits Limits { get; init; } = new();
 
     /// <summary>
     /// The places of the site this host serves, filled when it maps its site; empty for a host with none.

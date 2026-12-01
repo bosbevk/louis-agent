@@ -38,5 +38,6 @@ public enum HostingLogMessage
     ToolsetProfileBuilt,
 
     [Description("Toolsets {Toolsets}: dropped from the cache, the least recently used of {Capacity} profiles")]
+    [Holes(typeof(ToolsetProfileDroppedHoles))]
     ToolsetProfileDropped,
 }

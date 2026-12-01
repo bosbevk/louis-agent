@@ -1,4 +1,5 @@
 using LouisAgent.Composition.Sessions;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Composition.Tools;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Prompting.Providers;
@@ -53,7 +54,8 @@ public class EndsEachAnswerTests
     /// </summary>
     private static async Task RunTurnAsync(IChatClient client, string? endsWith, string message = "Walk me through")
     {
-        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), client, TestPaths.Agent())
+        var engine = AgentEngine
+            .CreateBuilder(new CompositeSkillProvider(), client, TestPaths.Agent(), new EngineLimits())
             .WithToolsets([new AskingTools()]).WithThinking(ReasoningEffort.Low).Build();
         var guide = new TurnIdentity("guide", false, endsWith, Stops);
         using var _ = TurnIdentity.Use(guide);

@@ -1,4 +1,5 @@
 using LouisAgent.Core.Agent;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Agent.Tools;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Hosting.Prompts;
@@ -8,10 +9,10 @@ using Microsoft.Extensions.AI;
 namespace LouisAgent.Core.Tests.Agent.Turns;
 
 /// <summary>
-/// A conversation keeps the tools it started with (FX4): whatever changes the engine's tools mid-chat reaches the next
-/// chat, never the one open, so the model's earlier thinking still matches what it was sent. Since F97.1 a skill is
-/// never a tool of its own, so what changes mid-chat is the door's list of approved skills; and a tool the engine no
-/// longer offers is never run, though an open chat still lists it.
+/// A conversation keeps the tools it started with: whatever changes the engine's tools mid-chat reaches the next
+/// chat, never the one open, so the model's earlier thinking still matches what it was sent. A skill is never a tool
+/// of its own, so what changes mid-chat is the door's list of approved skills; and a tool the engine no longer offers
+/// is never run, though an open chat still lists it.
 /// </summary>
 public class FrozenToolsTests
 {
@@ -80,8 +81,12 @@ public class FrozenToolsTests
     /// <summary>An engine on the test's skills folder, on the model given.</summary>
     private AgentEngine Engine(IChatClient model)
     {
-        var options = new AgentOptions { WorkspaceRoot = _skills, SkillsDirectory = _skills };
-        return AgentEngine.CreateBuilder(SkillLoader.Load(options), model, options)
+        var options = new AgentOptions
+        {
+            WorkspaceRoot = _skills,
+            SkillsDirectory = _skills
+        };
+        return AgentEngine.CreateBuilder(SkillLoader.Load(options), model, options, new EngineLimits())
             .WithSkillsDirectory(_skills)
             .Build();
     }

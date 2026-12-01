@@ -1,4 +1,5 @@
 using LouisAgent.Core.Agent;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Hosting.Prompts;
 using LouisAgent.Testing;
@@ -6,8 +7,8 @@ using LouisAgent.Testing;
 namespace LouisAgent.Core.Tests.Agent.Commands;
 
 /// <summary>
-/// F97.1 step 11: what a person types about skills. <c>/skills</c> lists the drafts waiting, each with the call it
-/// was proved with, and the approved skills; <c>/approve</c> and <c>/reject</c> reach a draft by its name.
+/// What a person types about skills. <c>/skills</c> lists the drafts waiting, each with the call it was proved with,
+/// and the approved skills; <c>/approve</c> and <c>/reject</c> reach a draft by its name.
 /// </summary>
 public class SkillCommandsTests
 {
@@ -62,8 +63,12 @@ public class SkillCommandsTests
     /// <summary>An engine on this test's skills folder.</summary>
     private AgentEngine Engine()
     {
-        var options = new AgentOptions { WorkspaceRoot = _skills, SkillsDirectory = _skills };
-        return AgentEngine.CreateBuilder(SkillLoader.Load(options), new FakeChatClient(), options)
+        var options = new AgentOptions
+        {
+            WorkspaceRoot = _skills,
+            SkillsDirectory = _skills
+        };
+        return AgentEngine.CreateBuilder(SkillLoader.Load(options), new FakeChatClient(), options, new EngineLimits())
             .WithSkillsDirectory(_skills)
             .Build();
     }

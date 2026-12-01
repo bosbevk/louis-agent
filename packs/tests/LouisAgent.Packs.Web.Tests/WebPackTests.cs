@@ -1,4 +1,5 @@
 using LouisAgent.Core.Web.Fetching;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Web;
 using LouisAgent.Composition.Web.Search;
 using LouisAgent.Core.Agent.Toolsets;
@@ -11,7 +12,9 @@ namespace LouisAgent.Packs.Web.Tests;
 /// <summary>The pack's tools, built from what the engine hands over.</summary>
 public class WebPackTests
 {
-    /// <summary>A trial that fetched nothing can't fetch now: the pack's fetcher has the engine's recordings around it.</summary>
+    /// <summary>
+    /// A trial that fetched nothing can't fetch now: the pack's fetcher has the engine's recordings around it.
+    /// </summary>
     [Test]
     public async Task TheFetcher_ComesFromTheContext_WithItsStore()
     {
@@ -19,7 +22,8 @@ public class WebPackTests
         // A fetcher on the store alone, with no robots policy, so the miss is the store's and not robots.txt's.
         var store = new ReplayStore(folder);
         var context = new ToolsetContext(new AgentOptions(),
-            new WebParts(new NoSearch(), Fetcher: () => new PageFetcher(replay: store)), Replay: store);
+            new WebParts(new NoSearch(), Fetcher: () => new PageFetcher(replay: store)), new EngineLimits(),
+            Replay: store);
         var web = new WebPack().Toolsets.Single().CreateTools(context).OfType<WebTools>().Single();
 
         using (SessionReplay.Use(new SessionReplay(WebReplayMode.Replay, "t", Model: false)))

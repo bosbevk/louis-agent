@@ -87,7 +87,8 @@ public class SkillDraftedEventTests
             ? new ChatResponse(new ChatMessage(ChatRole.Assistant, [new FunctionCallContent("c1", "Draft")]))
             : new ChatResponse(new ChatMessage(ChatRole.Assistant, "nothing to make"));
         var model = new FakeChatClient(_ => first, _ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "done")));
-        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent())
+        var engine = AgentEngine
+            .CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent(), new EngineLimits())
             .WithToolsets([new DraftingTools()]).WithSkillsDirectory(_skills).Build();
         var session = new AgentSession("sess_drafted", engine, [TestToolset.Web.Wire()], 0, UsageTags.None,
             new SubSessionRegistry(new DelegationLimits()));

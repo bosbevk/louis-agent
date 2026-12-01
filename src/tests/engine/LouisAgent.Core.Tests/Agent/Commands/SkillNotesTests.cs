@@ -1,4 +1,5 @@
 using LouisAgent.Core.Agent;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Hosting.Prompts;
 using LouisAgent.Testing;
@@ -7,7 +8,7 @@ using Microsoft.Extensions.AI;
 namespace LouisAgent.Core.Tests.Agent.Commands;
 
 /// <summary>
-/// F97.1 step 12: the host answers <c>/approve</c> and <c>/reject</c> itself, so the model would never hear of them;
+/// The host answers <c>/approve</c> and <c>/reject</c> itself, so the model would never hear of them;
 /// the chat they were typed in tells it on the person's next message, in a <c>system-reminder</c> before their words,
 /// as Claude Code tells its model what changed outside its view. Once, and in that chat only; nothing already sent
 /// changes.
@@ -78,8 +79,12 @@ public class SkillNotesTests
     /// <summary>An engine on this test's skills folder.</summary>
     private AgentEngine Engine(IChatClient model)
     {
-        var options = new AgentOptions { WorkspaceRoot = _skills, SkillsDirectory = _skills };
-        return AgentEngine.CreateBuilder(SkillLoader.Load(options), model, options)
+        var options = new AgentOptions
+        {
+            WorkspaceRoot = _skills,
+            SkillsDirectory = _skills
+        };
+        return AgentEngine.CreateBuilder(SkillLoader.Load(options), model, options, new EngineLimits())
             .WithSkillsDirectory(_skills)
             .Build();
     }

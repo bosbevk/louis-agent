@@ -1,4 +1,5 @@
 using LouisAgent.Core.Agent;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Prompting.Providers;
 using LouisAgent.Core.Tests.Config.Settings;
@@ -25,7 +26,8 @@ public class AgentEnginePacingTests
         var options = TestPaths.Agent();
         options.StreamPace = paced;
         var model = new FakeChatClient(_ => new ChatResponse(new ChatMessage(ChatRole.Assistant, Answer)));
-        return AgentEngine.CreateBuilder(new MarkdownSkillProvider(TestPaths.SampleSkills), model, options)
+        return AgentEngine.CreateBuilder(new MarkdownSkillProvider(TestPaths.SampleSkills), model, options,
+                new EngineLimits())
             .WithClock(clock).Build();
     }
 

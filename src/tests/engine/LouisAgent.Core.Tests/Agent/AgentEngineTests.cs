@@ -30,7 +30,7 @@ public class AgentEngineTests
     {
         var options = TestPaths.Agent();
         string[] toolsets = [TestToolset.Files.Wire()];
-        return AgentEngine.CreateBuilder(HelloSkills(), client, options)
+        return AgentEngine.CreateBuilder(HelloSkills(), client, options, new EngineLimits())
             .WithSupportsTools(supportsTools)
             .WithToolsets(TestPaths.Toolsets(options, toolsets))
             .WithSelfExtension(true)
@@ -61,10 +61,11 @@ public class AgentEngineTests
         {
             WorkspaceRoot = Path.GetTempPath(),
         };
-        var context = new ToolsetContext(options, WebAccess.Create(options));
+        var context = new ToolsetContext(options, WebAccess.Create(options), new EngineLimits());
         var toolsets = ToolsetCatalog.BuildTools(TestTools.Catalog.Toolsets, context);
 
-        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(), options)
+        var engine = AgentEngine
+            .CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(), options, new EngineLimits())
             .WithToolsets(toolsets).WithSelfExtension(true).Build();
 
         var duplicates = engine.Tools.GroupBy(t => t.Name).Where(g => g.Count() > 1).Select(g => g.Key);
@@ -82,7 +83,8 @@ public class AgentEngineTests
 
     /// <summary>An engine whose one tool of its own is <see cref="PingTools"/>.</summary>
     private static AgentEngine PingEngine(IChatClient client) =>
-        AgentEngine.CreateBuilder(HelloSkills(), client, TestPaths.Agent()).WithToolsets([new PingTools()]).Build();
+        AgentEngine.CreateBuilder(HelloSkills(), client, TestPaths.Agent(), new EngineLimits())
+            .WithToolsets([new PingTools()]).Build();
 
     /// <summary>
     /// An engine whose toolsets are all safe to run together runs a round's calls at once; any other keeps them in
@@ -104,7 +106,8 @@ public class AgentEngineTests
                     new FunctionCallContent("c3", "Slow")
                 ])),
                 _ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "done")));
-            var engine = AgentEngine.CreateBuilder(HelloSkills(), client, TestPaths.Agent()).WithToolsets([tools])
+            var engine = AgentEngine.CreateBuilder(HelloSkills(), client, TestPaths.Agent(), new EngineLimits())
+                .WithToolsets([tools])
                 .WithConcurrentToolCalls(concurrent).Build();
             await engine.ProcessPromptAsync(engine.StartConversation(), "go");
             return tools.MostAtOnce;
@@ -380,7 +383,7 @@ public class AgentEngineTests
     {
         var client = new FakeChatClient(_ => new ChatResponse(new ChatMessage(ChatRole.Assistant,
             [new TextReasoningContent("Considering the request."), new TextContent("Answer.")])));
-        var engine = AgentEngine.CreateBuilder(HelloSkills(), client, TestPaths.Agent())
+        var engine = AgentEngine.CreateBuilder(HelloSkills(), client, TestPaths.Agent(), new EngineLimits())
             .WithThinking(ReasoningEffort.Medium).Build();
 
         var contents = new List<AIContent>();

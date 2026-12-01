@@ -1,4 +1,5 @@
 using LouisAgent.Composition.Packs;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Choices;
 using LouisAgent.Core.Hosting.Prompts;
 using LouisAgent.Core.Agent.Toolsets;
@@ -28,7 +29,8 @@ public class AgentCatalogTests
             SkillsDirectory = TestPaths.Skills,
             RatesUrl = null
         };
-        var parts = new AgentEngineFactoryParts(new FakeChatClient(), options);
+        var parts = new AgentEngineFactoryParts(new FakeChatClient(), options,
+            new AgentEngineParts(new EngineLimits()));
         return new AgentEngineFactory(parts).Context;
     }
 

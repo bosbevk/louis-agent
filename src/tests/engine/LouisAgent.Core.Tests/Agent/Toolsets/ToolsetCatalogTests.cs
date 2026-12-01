@@ -1,4 +1,5 @@
 using LouisAgent.Core.Web;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Composition.Web.Search;
 using LouisAgent.Choices;
 using LouisAgent.Core.Agent.Toolsets;
@@ -85,7 +86,7 @@ public class ToolsetCatalogTests
             LookupLlms = new Dictionary<string, IReadOnlyList<string>> { ["*"] = ["instance"] },
             BrowserUrl = "http://browser.test:9222"
         };
-        var context = new ToolsetContext(options, new WebParts(new NoSearch()));
+        var context = new ToolsetContext(options, new WebParts(new NoSearch()), new EngineLimits());
 
         Assert.Multiple(() =>
         {
@@ -108,11 +109,12 @@ public class ToolsetCatalogTests
     }
 
     // The shops are a pack, so core's own optional toolset here is agents, which needs a peer the same way.
-    private static readonly ToolsetContext WithoutPeers = new(new AgentOptions(), new WebParts(new NoSearch()));
+    private static readonly ToolsetContext WithoutPeers =
+        new(new AgentOptions(), new WebParts(new NoSearch()), new EngineLimits());
 
     private static readonly ToolsetContext WithPeers =
         new(new AgentOptions { AgentPeers = new Dictionary<string, Uri> { ["coder"] = new("http://coder.test/") } },
-            new WebParts(new NoSearch()));
+            new WebParts(new NoSearch()), new EngineLimits());
 
     private static string[] Resolved(IEnumerable<string> names, ToolsetContext context) =>
         TestTools.Catalog.Resolve(names, context).Select(t => t.Name).ToArray();

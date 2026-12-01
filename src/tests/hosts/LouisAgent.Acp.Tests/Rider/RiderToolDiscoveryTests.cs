@@ -1,4 +1,5 @@
 using LouisAgent.Acp.Rider;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Prompting.Providers;
@@ -14,7 +15,8 @@ public class RiderToolDiscoveryTests
     /// <summary>An engine whose model takes tools, on a model that is never asked.</summary>
     private static AgentEngine Engine() =>
         AgentEngine.CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(),
-            new AgentOptions { WorkspaceRoot = Environment.CurrentDirectory }).WithSupportsTools(true).Build();
+                new AgentOptions { WorkspaceRoot = Environment.CurrentDirectory }, new EngineLimits())
+            .WithSupportsTools(true).Build();
 
     /// <summary>A discovery pointed at a port nothing listens on.</summary>
     private static RiderToolDiscovery Unreachable() =>

@@ -215,7 +215,7 @@ public class UsageScopeTotalsTests
                 _ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "It's all x.")),
                 _ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "Yes.")));
             var engine = AgentEngine.CreateBuilder(new MarkdownSkillProvider(TestPaths.SampleSkills), client,
-                    TestPaths.Agent())
+                    TestPaths.Agent(), new EngineLimits())
                 .WithToolsets(TestPaths.Toolsets(TestPaths.Agent(), [TestToolset.Files.Wire()]))
                 .WithUsage(new ListUsageSink()).Build();
             var history = engine.StartConversation();

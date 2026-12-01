@@ -1,4 +1,5 @@
 using System.Text.Json;
+using LouisAgent.Core.Config.Limits;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 using LouisAgent.Core.Agent;
@@ -65,7 +66,8 @@ public partial class AcpTranscriptTests
     private async Task<string> TranscriptAsync()
     {
         var model = Model();
-        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent())
+        var engine = AgentEngine
+            .CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent(), new EngineLimits())
             .WithToolsets([new NoteTools()]).Build();
         var console = new ScriptedConsole();
         var server = new AcpServer(engine, usageInChat: false, console.Input, console.Output);

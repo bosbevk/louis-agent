@@ -1,4 +1,6 @@
 using LouisAgent.Choices;
+using LouisAgent.Core.Agent;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Agent.Toolsets;
 using LouisAgent.Core.Config;
@@ -30,7 +32,10 @@ public class AgentEngineFactoryCallsTests
         var catalog = new AgentCatalog(
             [new FakeIdentity("testprod", voice: "testprod/voice-en", calls: ["acme", "acme.cook"])],
             TestTools.Catalog.Packs);
-        var parts = new AgentEngineFactoryParts(new FakeChatClient(), options) { Catalog = catalog };
+        var parts = new AgentEngineFactoryParts(new FakeChatClient(), options, new AgentEngineParts(new EngineLimits()))
+        {
+            Catalog = catalog
+        };
         return new AgentEngineFactory(parts);
     }
 

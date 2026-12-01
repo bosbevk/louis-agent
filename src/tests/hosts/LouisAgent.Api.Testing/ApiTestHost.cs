@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Web;
 using LouisAgent.Api.Endpoints.Admin;
 using LouisAgent.Api.Config;
@@ -126,11 +127,10 @@ internal static class ApiTestHost
         // As a host's composition root does: the web, core's default policy, since the test names none, and the
         // recordings store the settings name.
         var services = new HostServices(WebAccess.Create);
-        var defaults = new AgentEngineParts { Approvals = services.ApprovalsOrDefault }
+        var defaults = new AgentEngineParts(new EngineLimits()) { Approvals = services.ApprovalsOrDefault }
             .WithRecordings(ReplayStore.From(options));
-        var parts = new AgentEngineFactoryParts(model, options)
+        var parts = new AgentEngineFactoryParts(model, options, defaults)
         {
-            EngineDefaults = defaults,
             Services = services,
             Catalog = catalog
         };

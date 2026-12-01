@@ -30,11 +30,12 @@ public class AgentEngineFactoryTests
         AgentCatalog? catalog = null, int? capacity = null,
         IReadOnlyList<SessionLlm>? sessionLlms = null)
     {
-        var parts = new AgentEngineFactoryParts(model, options)
+        var limits = new EngineLimits();
+        if (capacity is { } engines) limits.Host.Engines = engines;
+        var defaults = new AgentEngineParts(limits).WithRecordings(ReplayStore.From(options));
+        var parts = new AgentEngineFactoryParts(model, options, defaults)
         {
-            EngineDefaults = new AgentEngineParts().WithRecordings(ReplayStore.From(options)),
             Catalog = catalog ?? AgentCatalog.CoreOnly,
-            Capacity = capacity ?? new HostLimits().Engines,
             SessionLlms = sessionLlms ?? []
         };
         return new AgentEngineFactory(parts);

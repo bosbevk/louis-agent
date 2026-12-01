@@ -21,7 +21,8 @@ public class SessionTurnStateTests
     /// <summary>A session on an engine that never needs its model here.</summary>
     private static AgentSession Session(TimeProvider clock)
     {
-        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(), TestPaths.Agent())
+        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(), TestPaths.Agent(),
+                new EngineLimits())
             .WithToolsets([]).Build();
         return new AgentSession("sess_busy", engine, [], 0, UsageTags.None,
             new SubSessionRegistry(new DelegationLimits()), clock: clock);

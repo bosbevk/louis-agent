@@ -39,7 +39,8 @@ public class TurnLogTests
             _ => new ChatResponse(new ChatMessage(ChatRole.Assistant,
                 [new FunctionCallContent("call_1", "ShowPage", new Dictionary<string, object?> { ["path"] = "/x" })])),
             _ => new ChatResponse(new ChatMessage(ChatRole.Assistant, [new TextContent("There it is.")])));
-        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent())
+        var engine = AgentEngine
+            .CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent(), new EngineLimits())
             .WithToolsets([]).WithUsage(new ListUsageSink()).Build();
         var session =
             new AgentSession("sess_log", engine, [TestToolset.Web.Wire()], 0, UsageTags.None,

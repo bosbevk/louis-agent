@@ -33,7 +33,7 @@ public class WebAccessTests
     }
 
     private static ToolsetContext Context(AgentOptions options) =>
-        new(options, WebAccess.Create(options, null, new NoSearch()));
+        new(options, WebAccess.Create(options, null, new NoSearch()), new EngineLimits());
 
     /// <summary>
     /// The setup names the search provider and renderer the settings pick, by wire name, and whether each is ready.
@@ -82,7 +82,8 @@ public class WebAccessTests
     {
         var fake = new FakeBrowser();
 
-        var context = new ToolsetContext(new AgentOptions(), new WebParts(new NoSearch(), Browser: fake));
+        var context = new ToolsetContext(new AgentOptions(), new WebParts(new NoSearch(), Browser: fake),
+            new EngineLimits());
 
         Assert.That(context.Browser, Is.SameAs(fake));
     }

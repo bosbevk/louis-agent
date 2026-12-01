@@ -1,4 +1,5 @@
 using LouisAgent.Core.Agent;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.ToolSearch;
 using LouisAgent.Core.Llm.ToolSearch;
@@ -8,7 +9,7 @@ using Microsoft.Extensions.AI;
 namespace LouisAgent.Core.Tests.Agent;
 
 /// <summary>
-/// The engine and its provider's tool search (F97.3): when search is on, the engine adds FindTool and hands the
+/// The engine and its provider's tool search: when search is on, the engine adds FindTool and hands the
 /// provider every tool but the kept and its own to wait; on a provider with no search nothing changes.
 /// </summary>
 public class AgentEngineToolSearchTests
@@ -42,7 +43,7 @@ public class AgentEngineToolSearchTests
                 {
                     WorkspaceRoot = Path.GetTempPath(),
                     ToolSearch = mode
-                })
+                }, new EngineLimits())
             .WithToolsets(Toolsets())
             .WithToolSearch(search, new HashSet<string> { "GetStatus" })
             .Build();

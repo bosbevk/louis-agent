@@ -65,8 +65,8 @@ the catalogue's identities and packs, and checks that every role named in `ROLES
 be found. A missing identity stops the host here, not at its first chat.
 
 Then it assembles, once, what every engine of the instance shares: one `AgentEngineFactoryParts`, which takes the
-model and the settings through its constructor and holds the engines' defaults as one `AgentEngineParts`, whole as
-it hands them over: the tool support, the ledger, the usage mapping, the display currency, the thinking, the
+model, the settings and the engines' defaults through its constructor. The defaults are one `AgentEngineParts`,
+built on the host's limits and handed over whole: the tool support, the ledger, the usage mapping, the display currency, the thinking, the
 provider's stale-thinking and tool-search strategies, the approval policy, and the same recordings store with one
 clock over it. The catalogue and the LLM profiles sit beside them. It builds the `AgentEngineFactory` from it, and
 from that the host's own engine, with every toolset this instance can load. That's the engine the CLI and Rider use. The engine loads the tools the agent built for itself that you've
@@ -438,10 +438,11 @@ And these are the types a host meets on its way in:
 ![The types a host meets: AgentHost builds the context from a catalogue of identities and packs, an engine per toolset list, and the model from a provider](diagrams/LouisAgent.Core-interface.svg)
 
 There is one way to make an engine. A host, or another agent built on core, calls
-`AgentEngine.CreateBuilder(skills, model, options)`, makes one `With…` call for each part that differs from its
-default (its toolsets, its usage ledger, its clock, its name and the rest), then `Build()`. Each call writes its
-part into one record, `AgentEngineParts`, and that record is all the engine's constructor takes beside the three
-things every agent needs. The constructor is internal, so a program or a package outside the framework can make an
+`AgentEngine.CreateBuilder(skills, model, options, limits)`, makes one `With…` call for each part that differs from
+its default (its toolsets, its usage ledger, its clock, its name and the rest), then `Build()`. The limits are the
+host's `EngineLimits`, bound from its settings, and the builder takes them whole: no part makes its own. Each call
+writes its part into one record, `AgentEngineParts`, and that record is all the engine's constructor takes beside
+the three things every agent needs. The constructor is internal, so a program or a package outside the framework can make an
 engine only through the builder, and a new part is a property of that record and one call on the builder.
 
 Inside, the engine builds four parts once, in its constructor, and the constructor only puts them in order. First
@@ -679,8 +680,8 @@ This part is for looking things up: every folder and file of core, and what's in
 | Path | What's in it |
 |---|---|
 | `Agent/AgentEngine.cs` | The engine as a facade: its internal constructor puts in order the tool search, the skills, the guards, the turn and the tools' registration; a turn, a command and the self-extension tools go to the classes below |
-| `Agent/AgentEngineBuilder.cs` | The one way to make an engine (the Gang of Four's Builder): `AgentEngine.CreateBuilder(skills, model, options)`, then a `WithX` call for each part that differs from its default, then `Build()`; the host's `AgentEngineFactory` builds every engine this way |
-| `Agent/AgentEngineParts.cs` | Everything an engine is made of besides its skills, its model and its settings, one record with each part's default (Fowler's Introduce Parameter Object): the builder fills it, the constructor reads it |
+| `Agent/AgentEngineBuilder.cs` | The one way to make an engine (the Gang of Four's Builder): `AgentEngine.CreateBuilder(skills, model, options, limits)`, then a `WithX` call for each part that differs from its default, then `Build()`; the host's `AgentEngineFactory` builds every engine this way |
+| `Agent/AgentEngineParts.cs` | Everything an engine is made of besides its skills, its model and its settings, one record that takes the engine's limits and holds each other part's default (Fowler's Introduce Parameter Object): the builder fills it, the constructor reads it |
 | `Agent/EngineTools/EngineSkills.cs` | The engine's own skills set up in one place: the script runners, the skills folder's library read when first used, the door, drafting, reload and the commands a person types |
 | `Agent/Turns/` | `TurnRunner` (one turn: the conversation started and added to, its tools and system prompt as they were at its start, the reply whole or streamed, a cut-off reply continued; it opens the turn's span (F52), made current again after every `yield` of the streamed form), `ChatPipeline` (the middleware in its order, and the summaries' client; every model request traced (OpenTelemetry, no content)), `ToolCallText` (a call's arguments on one line for the CLI and Rider), `TurnEnding` (when a tool ends the turn, and whether the person said stop), `TurnTools` (the running turn's conversation's tools, an ambient scope the guards read for the loop's final request) |
 | `Agent/Turns/Pacing/` | `PacedStream` (the stream operator `turn.Paced(clock)`: a turn's text handed out at `WordPace`'s pace in whole words, everything else in the turn's order, when `STREAM_PACE` is on, F155), `WaitingText` (the text not yet handed out, cut on a whole word) |
@@ -711,8 +712,8 @@ This part is for looking things up: every folder and file of core, and what's in
 | `Hosting/SessionLlms/SessionLlmLoader.cs`, `SessionLlm.cs` | The models a session may name (F30): their profiles from `LLM_SESSION_PROFILES` read, each with the client, usage mapping, tool support and thinking its provider needs, and the lookup agents' choices checked |
 | `Hosting/SessionLlms/ToolModels.cs` | F171.1: the models a pack's tool may be given, the instance's (`Instance`) and each profile's (`Named`, which throws `SessionLlmException` naming the profiles for one that isn't there), each wrapped once by `ChatPipeline.BuildToolClient`; the host hands them to the program's catalogue function |
 | `Hosting/AgentEngineFactory.cs` | One engine per toolsets + role + level, shared by the sessions that ask for the same: the coordinator that checks a request, keeps the cache in `Engines/`, hands a build to `ProfileEngineBuilder`, and answers what the host can offer; its constructor is internal and takes one `AgentEngineFactoryParts` |
-| `Hosting/Engines/AgentEngineFactoryParts.cs`, `ProfileEngineBuilder.cs` | What the factory is made of, which `AgentHost` assembles (the model and settings through the constructor, the engines' defaults as one whole `AgentEngineParts`, recordings and clock among them, the catalogue, the LLM profiles), and what makes one profile's engine from those defaults through the engine's builder |
-| `Hosting/Engines/EngineCache.cs`, `ProfileKey.cs` | The factory's cache (a class: built once on first use, outside the lock; the least recently used of 16 is dropped) and the key it holds engines by (a record: toolsets, role, level, LLM profile, tool; its `Text` is what `Profiles` shows) |
+| `Hosting/Engines/AgentEngineFactoryParts.cs`, `ProfileEngineBuilder.cs` | What the factory is made of, which `AgentHost` assembles (the model, the settings and the engines' defaults through the constructor, those defaults one whole `AgentEngineParts` with the limits, recordings and clock among them, the catalogue, the LLM profiles), and what makes one profile's engine from those defaults through the engine's builder |
+| `Hosting/Engines/EngineCache.cs`, `ProfileKey.cs` | The factory's cache (a class: built once on first use, outside the lock; past the host's `Host:Engines`, 16 unless it says otherwise, the least recently used is dropped) and the key it holds engines by (a record: toolsets, role, level, LLM profile, tool; its `Text` is what `Profiles` shows) |
 | `Hosting/Discovery/IToolDiscovery.cs`, `NoToolDiscovery.cs` | The seam for tools found outside the engine (CL57): a host hands its discovery in through `HostServices.Discovery` and `AgentHost` starts it once the engine is built; none looks nowhere. Rider's is the ACP server's ([LouisAgent.Acp](LouisAgent.Acp.md)) |
 | `Logging/ForwardingSink.cs`, `LevelTagEnricher.cs` | The root logger's one sink, which passes each line to the current configuration, so a logger made before the host configured logging still writes there; and the tag the console prints in brackets |
 | `Logging/AgentLogging.cs` | Serilog behind `ILogger`, configured once per process: the console on stderr (`[INFO]`, or a tag such as `[TOOL]`), and with `LOG_DIRECTORY` a run file per process and the JSON-lines records; with `OTEL_EXPORTER_OTLP_ENDPOINT` every line also to that OpenTelemetry collector, named by `ServiceName` unless `OTEL_SERVICE_NAME` says otherwise (F52); its `Configure(logDirectory, content)` also sets what the lines show of values (F18) |

@@ -45,8 +45,8 @@ framework: every host library and every program on it.
   identity names by its type and adds the identity. The identity's project stays on the contracts alone, and the packs
   stay packages of their own the agent's package depends on. A host adds the agent with that one line and writes no
   catalogue for it; an agent's eval file travels with its identity, and a recorded run stays with the host.
-- **An engine is made only through its builder.** `AgentEngine.CreateBuilder(skills, model, options)`, a `With…` call
-  for each part that differs from its default, then `Build()`, is the one way to make an engine, for a host's engine
+- **An engine is made only through its builder.** `AgentEngine.CreateBuilder(skills, model, options, limits)`, a
+  `With…` call for each part that differs from its default, then `Build()`, is the one way to make an engine, for a host's engine
   factory and for another agent built on core alike. Every part beside the three every agent needs is a property of
   one record, `AgentEngineParts`, with its default; the engine's constructor is internal and takes that record, so a
   new part is one property and one builder call, never another parameter. `AnEngine_IsMadeOnlyThroughItsBuilder`

@@ -1,4 +1,5 @@
 using System.Text.Json;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Acp.Protocol;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Prompting.Providers;
@@ -20,7 +21,8 @@ public class InvalidRequestTests
     [TestCase("""{"jsonrpc":"2.0","id":5}""")]
     public async Task ALineThatIsNotARequest_IsAnsweredInvalidRequest_AndTheServerGoesOn(string notARequest)
     {
-        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(), TestPaths.Agent())
+        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(), TestPaths.Agent(),
+                new EngineLimits())
             .Build();
         var console = new ScriptedConsole();
         var run = Task.Run(() => new AcpServer(engine, usageInChat: false, console.Input, console.Output).RunAsync());

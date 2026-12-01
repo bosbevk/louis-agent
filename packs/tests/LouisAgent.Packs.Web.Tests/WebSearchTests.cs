@@ -1,4 +1,5 @@
 using LouisAgent.Composition.Tools;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Composition.Web.Search;
 using LouisAgent.Choices;
 using LouisAgent.Core.Agent.Toolsets;
@@ -72,9 +73,10 @@ public class WebSearchTests
     public async Task WebToolset_UsesInjectedSearchProvider()
     {
         var fake = new FakeSearch(new WebSearchResult("Injected", "https://injected.example", ""));
-        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(), TestPaths.Agent())
+        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(), TestPaths.Agent(),
+                new EngineLimits())
             .WithToolsets(new WebPack().Toolsets.Single()
-                .CreateTools(new ToolsetContext(TestPaths.Agent(), new WebParts(fake))))
+                .CreateTools(new ToolsetContext(TestPaths.Agent(), new WebParts(fake), new EngineLimits())))
             .Build();
         var webSearch = engine.Tools.OfType<AIFunction>().Single(t => t.Name == "WebSearch");
 

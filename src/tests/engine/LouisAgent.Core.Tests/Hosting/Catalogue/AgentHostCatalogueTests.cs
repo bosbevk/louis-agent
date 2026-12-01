@@ -1,4 +1,5 @@
 using LouisAgent.Composition.Packs.Files;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Settings;
@@ -83,11 +84,12 @@ public class AgentHostCatalogueTests
         AgentOptions agent = TestPaths.Agent();
         agent.LogDirectory = _logs;
         agent.UsageLedger = true;
-        return AgentHost.Build(new CoreSettings(agent, new LlmSettings()), new OneClientFactory(provider), models =>
-        {
-            seen?.Invoke(models);
-            return new AgentCatalog([], [new ReadSamplePack(models.Instance)]);
-        });
+        return AgentHost.Build(new CoreSettings(agent, new LlmSettings(), new EngineLimits()),
+            new OneClientFactory(provider), models =>
+            {
+                seen?.Invoke(models);
+                return new AgentCatalog([], [new ReadSamplePack(models.Instance)]);
+            });
     }
 
     /// <summary>

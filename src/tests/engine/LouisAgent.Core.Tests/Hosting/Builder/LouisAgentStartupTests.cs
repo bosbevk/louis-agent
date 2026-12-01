@@ -1,4 +1,5 @@
 using LouisAgent.Composition.Packs;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Settings;
@@ -140,7 +141,8 @@ public class LouisAgentStartupTests
         builder.AddLouisAgent(_ => { }, (catalog, services, _) =>
         {
             calls.Add((catalog, services));
-            return AgentHost.Build(new CoreSettings(TestPaths.Agent(), new LlmSettings()), new NoModelFactory(),
+            return AgentHost.Build(new CoreSettings(TestPaths.Agent(), new LlmSettings(), new EngineLimits()),
+                new NoModelFactory(),
                 catalog, services);
         });
 
