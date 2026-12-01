@@ -64,8 +64,9 @@ is the library they are built on, and it follows the same rules.
   doesn't name.
 - **A local run's secrets are the developer's user secrets**, one store this repository's programs share
   (`<UserSecretsId>louis-agent</UserSecretsId>`), set with `dotnet user-secrets set "Llm:Profiles:anthropic:ApiKey"
-  … --id louis-agent`; never in a file of the repository. The starter keeps its own, `louis-agent-starter`, so a
-  site copied from it never reads this repository's keys.
+  … --id louis-agent`; never in a file of the repository. Three keep their own: the two sites,
+  `louis-agent-site` and `louis-agent-framework`, since each holds keys of its own that its release puts in the
+  vault, and the starter, `louis-agent-starter`, so a site copied from it never reads this repository's keys.
 - **It listens on a port beside the container's**: 5071, 5081, 5091.
 
 ## Themes

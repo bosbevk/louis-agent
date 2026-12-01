@@ -23,10 +23,13 @@ public class SiteAppSettingsTests
     [Test]
     public void ALocalRun_SetsOnlyTheSettingsTheFileNames() => Assert.That(UnknownSettings.In(Folder), Is.Empty);
 
-    /// <summary>A local run reads the developer's own secrets, from the one store every program shares.</summary>
+    /// <summary>
+    /// A local run reads the developer's secrets from the site's own store, which also holds what its release puts in
+    /// the vault, since its keys are not the framework site's.
+    /// </summary>
     [Test]
-    public void TheProgram_ReadsTheDevelopersSecrets() =>
-        Assert.That(DeveloperSecrets.IdOf(typeof(SiteApiComposition)), Is.EqualTo(DeveloperSecrets.Id));
+    public void TheProgram_ReadsSecretsOfItsOwn() =>
+        Assert.That(DeveloperSecrets.IdOf(typeof(SiteApiComposition)), Is.EqualTo("louis-agent-site"));
 
     /// <summary>The file holds every section the composition binds, every setting at its default.</summary>
     [Test]

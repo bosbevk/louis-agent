@@ -7,8 +7,9 @@
         <RootNamespace>LouisAgent.SiteFrameworkApi</RootNamespace>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
-        <!-- The developer's secrets, outside the repository, which a Development run reads. -->
-        <UserSecretsId>louis-agent</UserSecretsId>
+        <!-- The developer's secrets, outside the repository, which a Development run reads; the framework site's own,
+             since its keys are not louis-agent.dev's, and its release fills the vault from them. -->
+        <UserSecretsId>louis-agent-framework</UserSecretsId>
     </PropertyGroup>
 
     <ItemGroup>

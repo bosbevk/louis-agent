@@ -356,6 +356,15 @@ behaviour unchanged, one source for every environment. Skill 18 in [GOAL.md](../
 - **2026-12-01, step 9, the vault: "Vault references, renamed".** The container apps keep reading the vault
   `puls-keys` through their yamls' references, each secret renamed to its new key (`Llm--Profiles--anthropic--ApiKey`);
   no new package and no start-up dependency on the vault.
+- **2026-12-02, step 9, the vault's names after all: "Keep today's names".** A container app's secret names take only
+  lowercase letters, digits and dashes, `deploy.ps1` names each after its vault secret, and the two site apps hold
+  different values for the same key, so renamed names would read `api--apikey--louis-agent`. The vault and the apps'
+  secrets keep `anthropic-api-key`, `agent-api-key-louis-agent` and the rest; only each yaml env name becomes the
+  setting's key (`Llm__Profiles__anthropic__ApiKey`), so the release after the merge needs no vault work first.
+- **2026-12-02, step 9, where the deploy reads each app's secrets: "A store per site app".** The site API carries the
+  user-secrets id `louis-agent-site` and the framework's API `louis-agent-framework`, so each holds its own
+  `Api:ApiKey` and admin key; `deploy.ps1 secrets` reads the app's store, and the coding programs keep sharing
+  `louis-agent`.
 - **2026-12-01, a console program started outside its folder: "Refuse, naming the folder".** A console host that
   finds no `appsettings.json` where it started stops at once with one line naming that folder and saying to start
   from the program's folder, rather than failing later on a missing key.

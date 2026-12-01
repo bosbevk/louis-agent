@@ -7,8 +7,9 @@
         <RootNamespace>LouisAgent.SiteApi</RootNamespace>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
-        <!-- The developer's secrets, outside the repository, which a Development run reads. -->
-        <UserSecretsId>louis-agent</UserSecretsId>
+        <!-- The developer's secrets, outside the repository, which a Development run reads; the site's own, since its
+             keys are not the framework site's, and its release fills the vault from them. -->
+        <UserSecretsId>louis-agent-site</UserSecretsId>
     </PropertyGroup>
 
     <ItemGroup>
