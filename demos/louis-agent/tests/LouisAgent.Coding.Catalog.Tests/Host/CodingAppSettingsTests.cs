@@ -3,11 +3,12 @@ using LouisAgent.CodingApi;
 using LouisAgent.CodingCli;
 using LouisAgent.CodingMcp;
 using LouisAgent.Core.Hosting.Builder;
+using LouisAgent.Testing.Secrets;
 using LouisAgent.Testing.Settings;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Hosting;
 
-namespace LouisAgent.Coding.Catalog.Tests.Host;
+namespace LouisAgent.Coding.Tests.Host;
 
 /// <summary>
 /// Each coding program's appsettings.json names every setting its host can be given, each at its default, from what
@@ -78,9 +79,34 @@ public class CodingAppSettingsTests
         });
     }
 
+    /// <summary>
+    /// A local run of any coding program, from its development file or a launch profile, sets only settings its
+    /// appsettings.json names, so no profile passes a name the host no longer reads.
+    /// </summary>
+    [TestCase("LouisAgent.CodingApi")]
+    [TestCase("LouisAgent.CodingCli")]
+    [TestCase("LouisAgent.CodingAcp")]
+    [TestCase("LouisAgent.CodingMcp")]
+    public void ALocalRun_SetsOnlyTheSettingsTheFileNames(string program) =>
+        Assert.That(UnknownSettings.In(FolderOf(program)), Is.Empty);
+
+    /// <summary>
+    /// Every coding program reads the developer's own secrets in a local run, from the one secrets store.
+    /// </summary>
+    [Test]
+    public void EachProgram_ReadsTheDevelopersSecrets() =>
+        Assert.That(new[]
+        {
+            typeof(CodingApiComposition), typeof(CodingCliComposition), typeof(CodingAcpComposition),
+            typeof(CodingMcpComposition)
+        }.Select(DeveloperSecrets.IdOf), Is.All.EqualTo(DeveloperSecrets.Id));
+
+    /// <summary>A coding program's folder.</summary>
+    private static string FolderOf(string program) =>
+        Path.Combine(TestPaths.RepoRoot, "demos/louis-agent/hosts", program);
+
     /// <summary>A coding program's committed appsettings.json.</summary>
-    private static string FileOf(string program) =>
-        Path.Combine(TestPaths.RepoRoot, "demos/louis-agent/hosts", program, "appsettings.json");
+    private static string FileOf(string program) => Path.Combine(FolderOf(program), "appsettings.json");
 
     /// <summary>.NET's console host builder, as the terminal, Rider's and the MCP server's programs make it.</summary>
     private static HostApplicationBuilder ConsoleBuilder() =>

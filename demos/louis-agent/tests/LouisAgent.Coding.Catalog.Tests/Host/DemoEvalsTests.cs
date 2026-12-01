@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Configuration;
+
 namespace LouisAgent.Coding.Tests.Host;
 
 /// <summary>
@@ -39,11 +41,20 @@ public class DemoEvalsTests
     public void TheService_KeepsTheEvalsData(string line) =>
         Assert.That(Lines("demos/louis-agent/docker/docker-compose.yml"), Does.Contain(line));
 
-    /// <summary>The run profile keeps them in the same folder, so a debug run sees what the container does.</summary>
-    [TestCase("\"Evals__DataFolder\": \"../../data\",")]
-    [TestCase("\"REPLAY_DIRECTORY\": \"../../data/recordings\",")]
-    [TestCase("\"AGENT_PEERS\": \"self=http://127.0.0.1:5081\"")]
-    public void TheRunProfile_KeepsTheEvalsData(string line) =>
-        Assert.That(Lines("demos/louis-agent/hosts/LouisAgent.CodingApi/Properties/launchSettings.json"),
-            Does.Contain(line));
+    /// <summary>
+    /// A local run keeps them in the same folder, from the program's development settings, so a debug run sees what
+    /// the container does.
+    /// </summary>
+    [TestCase("Evals:DataFolder", "../../data")]
+    [TestCase("Agent:ReplayDirectory", "../../data/recordings")]
+    [TestCase("Agent:AgentPeers:self", "http://127.0.0.1:5081")]
+    public void ALocalRun_KeepsTheEvalsData(string key, string value)
+    {
+        var development = new ConfigurationBuilder()
+            .AddJsonFile(Path.Combine(TestPaths.RepoRoot,
+                "demos/louis-agent/hosts/LouisAgent.CodingApi/appsettings.Development.json"))
+            .Build();
+
+        Assert.That(development[key], Is.EqualTo(value));
+    }
 }

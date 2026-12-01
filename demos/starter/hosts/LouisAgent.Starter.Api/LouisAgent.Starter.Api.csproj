@@ -1,12 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
-    <!-- The starter's API (CL57): the smallest program that serves a site on the framework's API, with the accounts
-         opted in. A new site copies this beside its web project and names its identity and packs. -->
+    <!-- The starter's API: the smallest program that serves a site on the framework's API, with the accounts opted
+         in. A new site copies this beside its web project and names its identity and packs. -->
     <PropertyGroup>
         <TargetFramework>net10.0</TargetFramework>
         <Nullable>enable</Nullable>
         <ImplicitUsings>enable</ImplicitUsings>
         <RootNamespace>LouisAgent.Starter.Api</RootNamespace>
+        <!-- The developer's secrets, outside the repository, which a Development run reads. -->
+        <UserSecretsId>louis-agent</UserSecretsId>
     </PropertyGroup>
 
     <ItemGroup>

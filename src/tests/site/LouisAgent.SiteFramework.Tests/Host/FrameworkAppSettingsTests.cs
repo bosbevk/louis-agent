@@ -1,4 +1,5 @@
 using LouisAgent.SiteFrameworkApi;
+using LouisAgent.Testing.Secrets;
 using LouisAgent.Testing.Settings;
 using Microsoft.AspNetCore.Builder;
 
@@ -10,8 +11,22 @@ namespace LouisAgent.SiteFramework.Tests.Host;
 /// </summary>
 public class FrameworkAppSettingsTests
 {
-    private static readonly string File =
-        Path.Combine(TestPaths.RepoRoot, "src/site/LouisAgent.SiteFrameworkApi/appsettings.json");
+    /// <summary>The framework site's program.</summary>
+    private static readonly string Folder = Path.Combine(TestPaths.RepoRoot, "src/site/LouisAgent.SiteFrameworkApi");
+
+    /// <summary>The framework site's committed appsettings.json.</summary>
+    private static readonly string File = Path.Combine(Folder, "appsettings.json");
+
+    /// <summary>
+    /// A local run sets only settings the file names, so no profile passes a name the host no longer reads.
+    /// </summary>
+    [Test]
+    public void ALocalRun_SetsOnlyTheSettingsTheFileNames() => Assert.That(UnknownSettings.In(Folder), Is.Empty);
+
+    /// <summary>A local run reads the developer's own secrets, from the one store every program shares.</summary>
+    [Test]
+    public void TheProgram_ReadsTheDevelopersSecrets() =>
+        Assert.That(DeveloperSecrets.IdOf(typeof(SiteFrameworkApiComposition)), Is.EqualTo(DeveloperSecrets.Id));
 
     /// <summary>The file holds every section the composition binds, every setting at its default.</summary>
     [Test]
@@ -31,6 +46,7 @@ public class FrameworkAppSettingsTests
     /// <summary>A blank the file holds means none: the host reads it as if the key weren't there.</summary>
     [Test]
     public void ABlankInTheAppSettings_IsNone() =>
-        Assert.That(BlankSettings.Differences(WebApplication.CreateBuilder, SiteFrameworkApiComposition.Compose, File),
+        Assert.That(
+            BlankSettings.Differences(WebApplication.CreateBuilder, SiteFrameworkApiComposition.Compose, File),
             Is.Empty);
 }

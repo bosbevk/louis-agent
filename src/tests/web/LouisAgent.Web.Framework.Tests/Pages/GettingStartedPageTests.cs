@@ -1,3 +1,4 @@
+using LouisAgent.Testing.Secrets;
 using LouisAgent.Web.Docs;
 using LouisAgent.Web.Framework.Content;
 using LouisAgent.Web.Framework.Pages;
@@ -13,8 +14,11 @@ namespace LouisAgent.Web.Framework.Tests.Pages;
 /// </summary>
 public class GettingStartedPageTests
 {
+    /// <summary>The coding agent's terminal program, which the steps run.</summary>
+    private const string CliFolder = "demos/louis-agent/hosts/LouisAgent.CodingCli";
+
     /// <summary>Where the coding agent's composition is.</summary>
-    private const string Program = "demos/louis-agent/hosts/LouisAgent.CodingCli/CodingCliComposition.cs";
+    private const string Program = $"{CliFolder}/CodingCliComposition.cs";
 
     /// <summary>Where the coding agent's catalogue is.</summary>
     private const string Catalogue = "demos/louis-agent/hosts/LouisAgent.Coding.Catalog/CodingAgent.cs";
@@ -124,9 +128,12 @@ public class GettingStartedPageTests
             .And.Some.EndsWith("build-a-pack.md").And.Some.EndsWith("spawn-a-site.md"));
     }
 
-    /// <summary>The run steps are typed where the program's settings are found: its demo's own config folder.</summary>
+    /// <summary>
+    /// The run steps read the program's own settings: its two files beside it, which exist, and the user secrets
+    /// every program shares, where the key is set.
+    /// </summary>
     [Test]
-    public void TheSteps_UseTheDemosOwnSettings()
+    public void TheSteps_UseTheProgramsOwnSettings()
     {
         using var ctx = Context();
 
@@ -134,9 +141,11 @@ public class GettingStartedPageTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(steps, Does.Contain("demos/louis-agent/config/.env.example"));
-            Assert.That(File.Exists(Path.Combine(TestPaths.RepoRoot, "demos/louis-agent/config/.env.example")));
-            Assert.That(File.Exists(Path.Combine(TestPaths.RepoRoot, "demos/louis-agent/config/.env.secrets.example")));
+            Assert.That(steps, Does.Contain("appsettings.json").And.Contain("appsettings.Development.json"));
+            Assert.That(steps, Does.Contain($"--id {DeveloperSecrets.Id}"));
+            Assert.That(steps, Does.Not.Contain(".env"), "the .env files are gone");
+            Assert.That(File.Exists(Path.Combine(TestPaths.RepoRoot, CliFolder, "appsettings.json")));
+            Assert.That(File.Exists(Path.Combine(TestPaths.RepoRoot, CliFolder, "appsettings.Development.json")));
         });
     }
 }

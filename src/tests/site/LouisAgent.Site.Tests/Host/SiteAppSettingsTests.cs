@@ -1,4 +1,5 @@
 using LouisAgent.SiteApi;
+using LouisAgent.Testing.Secrets;
 using LouisAgent.Testing.Settings;
 using Microsoft.AspNetCore.Builder;
 
@@ -10,8 +11,22 @@ namespace LouisAgent.Site.Tests.Host;
 /// </summary>
 public class SiteAppSettingsTests
 {
-    private static readonly string File = Path.Combine(TestPaths.RepoRoot,
-        "src/site/LouisAgent.SiteApi/appsettings.json");
+    /// <summary>The site's program.</summary>
+    private static readonly string Folder = Path.Combine(TestPaths.RepoRoot, "src/site/LouisAgent.SiteApi");
+
+    /// <summary>The site's committed appsettings.json.</summary>
+    private static readonly string File = Path.Combine(Folder, "appsettings.json");
+
+    /// <summary>
+    /// A local run sets only settings the file names, so no profile passes a name the host no longer reads.
+    /// </summary>
+    [Test]
+    public void ALocalRun_SetsOnlyTheSettingsTheFileNames() => Assert.That(UnknownSettings.In(Folder), Is.Empty);
+
+    /// <summary>A local run reads the developer's own secrets, from the one store every program shares.</summary>
+    [Test]
+    public void TheProgram_ReadsTheDevelopersSecrets() =>
+        Assert.That(DeveloperSecrets.IdOf(typeof(SiteApiComposition)), Is.EqualTo(DeveloperSecrets.Id));
 
     /// <summary>The file holds every section the composition binds, every setting at its default.</summary>
     [Test]

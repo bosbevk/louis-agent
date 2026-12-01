@@ -8,20 +8,7 @@
       "applicationUrl": "http://127.0.0.1:5081",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development",
-        "WORKSPACE_ROOT": "../../../..",
-        "SKILLS_DIRECTORY": "../../skills",
-        "LOG_DIRECTORY": "../../logs",
-        "CONFIG_DIRECTORY": "../../config",
-        "PRICES_FILE": "../../config/prices.json",
-        "RATES_FILE": "../../config/rates.json",
-        "Packs__Docs__Root": "../../../..",
-        "Packs__Leads__To": "louismarais0@gmail.com",
-        "Packs__Leads__From": "guide@louis-agent.dev",
-        "OPEN_IDENTITIES": "louis-agent-guide",
-        "OPEN_SESSIONS_PER_DAY": "50",
-        "Evals__DataFolder": "../../data",
-        "REPLAY_DIRECTORY": "../../data/recordings",
-        "AGENT_PEERS": "self=http://127.0.0.1:5081"
+        "CONFIG_DIRECTORY": "../../config"
       }
     }
   }

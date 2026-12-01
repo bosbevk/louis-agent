@@ -8,15 +8,7 @@
       "applicationUrl": "http://127.0.0.1:5085",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development",
-        "LOG_DIRECTORY": "../logs",
-        "CONFIG_DIRECTORY": "../config",
-        "PRICES_FILE": "../config/prices.json",
-        "RATES_FILE": "../config/rates.json",
-        "Packs__Docs__Root": "../../..",
-        "OPEN_IDENTITIES": "louis-agent-framework",
-        "OPEN_SESSIONS_PER_DAY": "20",
-        "Evals__DataFolder": "../data/framework",
-        "REPLAY_DIRECTORY": "../data/framework/recordings"
+        "CONFIG_DIRECTORY": "../config"
       }
     }
   }

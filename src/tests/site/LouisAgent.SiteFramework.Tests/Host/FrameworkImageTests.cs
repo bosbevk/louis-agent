@@ -1,9 +1,11 @@
+using Microsoft.Extensions.Configuration;
+
 namespace LouisAgent.SiteFramework.Tests.Host;
 
 /// <summary>
 /// The framework's image carries the docs the framework Orbi reads, laid out as the repo lays them so
 /// their links hold, and its host is given the settings the public Orbi's is: the model, the door open to its agent,
-/// and its words paced once, by the server; on the PC as in its run profile.
+/// and its words paced once, by the server; on the PC as in a local run.
 /// </summary>
 /// <remarks>Plain string checks on the files' lines, no regex (ADR 0057).</remarks>
 public class FrameworkImageTests
@@ -68,15 +70,21 @@ public class FrameworkImageTests
     }
 
     /// <summary>
-    /// The run profile reads the repo's docs, opens the same door at the same cap, and keeps its evals' data in the
-    /// same folder the container mounts, so a debug run sees what the image does.
+    /// A local run reads the repo's docs, opens the same door at the same cap, and keeps its evals' data in the same
+    /// folder the container mounts, from the program's development settings, so a debug run sees what the image does.
     /// </summary>
-    [TestCase("\"Packs__Docs__Root\": \"../../..\",")]
-    [TestCase("\"OPEN_IDENTITIES\": \"louis-agent-framework\",")]
-    [TestCase("\"OPEN_SESSIONS_PER_DAY\": \"20\",")]
-    [TestCase("\"Evals__DataFolder\": \"../data/framework\",")]
-    [TestCase("\"REPLAY_DIRECTORY\": \"../data/framework/recordings\"")]
-    public void TheRunProfile_ReadsTheDocs_AndOpensTheDoor(string line) =>
-        Assert.That(Lines("src/site/LouisAgent.SiteFrameworkApi/Properties/launchSettings.json"),
-            Does.Contain(line));
+    [TestCase("Packs:Docs:Root", "../../..")]
+    [TestCase("Api:Door:Identities:0", "louis-agent-framework")]
+    [TestCase("Api:Door:SessionsPerDay", "20")]
+    [TestCase("Evals:DataFolder", "../data/framework")]
+    [TestCase("Agent:ReplayDirectory", "../data/framework/recordings")]
+    public void ALocalRun_ReadsTheDocs_AndOpensTheDoor(string key, string value)
+    {
+        var development = new ConfigurationBuilder()
+            .AddJsonFile(Path.Combine(TestPaths.RepoRoot,
+                "src/site/LouisAgent.SiteFrameworkApi/appsettings.Development.json"))
+            .Build();
+
+        Assert.That(development[key], Is.EqualTo(value));
+    }
 }

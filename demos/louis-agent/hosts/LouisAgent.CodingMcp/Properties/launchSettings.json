@@ -7,20 +7,15 @@
       "applicationUrl": "http://127.0.0.1:5091",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development",
-        "Mcp__Transport": "http",
-        "WORKSPACE_ROOT": "../../../..",
-        "SKILLS_DIRECTORY": "../../skills",
-        "LOG_DIRECTORY": "../../logs"
+        "Mcp__Transport": "http"
       }
     },
     "mcp-stdio": {
       "commandName": "Project",
       "dotnetRunMessages": false,
       "environmentVariables": {
-        "Mcp__Transport": "stdio",
-        "WORKSPACE_ROOT": "../../../..",
-        "SKILLS_DIRECTORY": "../../skills",
-        "LOG_DIRECTORY": "../../logs"
+        "DOTNET_ENVIRONMENT": "Development",
+        "Mcp__Transport": "stdio"
       }
     }
   }

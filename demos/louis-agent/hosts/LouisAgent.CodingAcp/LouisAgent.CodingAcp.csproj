@@ -6,6 +6,8 @@
         <RootNamespace>LouisAgent.CodingAcp</RootNamespace>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
+        <!-- The developer's secrets, outside the repository, which a Development run reads. -->
+        <UserSecretsId>louis-agent</UserSecretsId>
     </PropertyGroup>
 
     <ItemGroup>
