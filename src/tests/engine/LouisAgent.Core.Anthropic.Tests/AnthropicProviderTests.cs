@@ -3,6 +3,8 @@ using LouisAgent.Core.Anthropic.Failures;
 using LouisAgent.Core.Anthropic.Messages;
 using LouisAgent.Core.Anthropic.ToolSearch;
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Settings;
+using Microsoft.Extensions.Configuration;
 using LouisAgent.Core.Llm;
 using LouisAgent.Core.Llm.Caching;
 using LouisAgent.Core.Llm.UsageMapping;
@@ -46,6 +48,26 @@ public class AnthropicProviderTests
             }));
 
         Assert.That(ex!.Message, Does.Contain("Llm:Profiles:<profile>:ApiKey"));
+    }
+
+    /// <summary>
+    /// A profile whose key is the empty one appsettings.json writes, bound as a host binds it, is refused as one with
+    /// no key, so an empty secret never reaches Anthropic as a key.
+    /// </summary>
+    [Test]
+    public void AnEmptyKeyFromTheFile_IsRefusedAsNoKey()
+    {
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["Llm:Profile"] = "anthropic",
+            ["Llm:Profiles:anthropic:Provider"] = LlmOptions.Anthropic,
+            ["Llm:Profiles:anthropic:Model"] = "m",
+            ["Llm:Profiles:anthropic:ApiKey"] = ""
+        }).Build();
+        var profile = CoreSettingsBinding.From(configuration).Llm.HostProfile();
+
+        Assert.That(() => Factory().Create(profile),
+            Throws.InvalidOperationException.With.Message.Contains("ApiKey"));
     }
 
     /// <summary>The cache's writes are read through Anthropic's own usage mapper.</summary>
