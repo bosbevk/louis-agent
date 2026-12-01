@@ -7,7 +7,7 @@ namespace LouisAgent.Api.Sessions.Prompts;
 /// session and its prompt cut the same way and one file can't fill an asked agent's context.
 /// </summary>
 /// <remarks>
-/// A value type for the idea (Ask the type): the rule lives here once, and the session that keeps an attachment and
+/// A record for the idea (Ask the type): the rule lives here once, and the session that keeps an attachment and
 /// the prompt that shows it both ask it, rather than each cutting where it stands.
 /// </remarks>
 /// <param name="Kept">The text kept: the whole when it fits, else its start.</param>

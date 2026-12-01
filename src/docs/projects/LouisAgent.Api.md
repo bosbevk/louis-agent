@@ -329,7 +329,8 @@ the model having to copy them.
 A message can also carry a photo or a PDF, as its bytes (base64 in the message's JSON) and its media type, for a
 pack's tool to read. The API checks every file in a message before it keeps any, and before the turn starts, so a
 refused file starts nothing. A file must be one of the five kinds a model reads (a JPEG, PNG, GIF or WebP picture,
-or a PDF), it may weigh at most 10 MB, and a chat keeps at most 20 MB of files in all. A file that fails one of those
+or a PDF), it may weigh at most the host's `Api:Limits:FileBytes`, 10 MB unless it says otherwise, and a chat keeps
+at most its `Api:Limits:ChatFileBytes`, 20 MB, in all. A file that fails one of those
 is refused with a 400 that says which: `UnknownFileKind`, `SessionFileTooLarge` or `SessionFilesFull`. The files that
 pass are kept in memory with the session, as its history is, by name, and the same name again replaces the file it
 had. They are never written to a log or to disk. The checks and the limits live together on the session's
@@ -534,7 +535,7 @@ These are the types involved:
 | `Sessions/Store/` | Where a session is kept beyond the process (part 8): `ISessionStore`, the seam; `InMemorySessionStore`; `StoredSession`, `StoredTurn`, `SavedSession`, what is kept; `TurnSave`, a turn's append |
 | `Sessions/Store/Mongo/` | `MongoSessionStore`, its two collections and TTL indexes, and their records, `SessionDocument` and `TurnDocument` |
 | `Config/SessionStoreOptions.cs`, `SessionStoreKind.cs` | `SESSION_STORE`, `SESSION_STORE_URL` and `SESSION_RETENTION`; a setting that can't be read stops the host |
-| `Sessions/Files/SessionFileStore.cs` | F171.1: a chat's photos and PDFs, kept by name in memory for a tool to read; checks a message's files before it keeps any (a kind a model reads, 10 MB each, 20 MB a chat), refusing with its reason; what core's `SessionFiles` hands a tool for the turn |
+| `Sessions/Files/SessionFileStore.cs` | F171.1: a chat's photos and PDFs, kept by name in memory for a tool to read; checks a message's files before it keeps any (a kind a model reads, the host's file size each and its total a chat, 10 MB and 20 MB by default), refusing with its reason; what core's `SessionFiles` hands a tool for the turn |
 | `Sessions/Opening/` | How a session opens (part 8): `SessionRequest`, what is asked for, as one record; `SessionOpening`, its steps in order, from the identity to the engine; `LookupChecks`, a lookup agent's five checks |
 | `Sessions/Streaming/` | The stream formats (F18): `ITurnStreamFormat`, the writer's seam; `StreamFormat`, the enum `"stream"` names; `StreamFormats`, which makes a turn's format; `TurnUsage`, a turn's usage computed once from the ledger; `Claude/ClaudeStreamFormat.cs`, the Claude-style events |
 | `Sessions/TurnStream.cs` | A turn as the API streams it: the prompt from the message, its attachments and the page the visitor is reading (F115, ADR 0104, one block cut at `Api:Limits:PageCharacters`, 6,000 characters by default), the engine's updates as Claude-style events, a sub-session's events live among them, the usage at the end, and (F127.8) the turn's line in the turn log |

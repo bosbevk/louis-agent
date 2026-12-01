@@ -167,9 +167,10 @@ internal sealed class AgentSession(
     public SubSessionRegistry SubSessions { get; } = subSessions;
 
     /// <summary>
-    /// The photos and PDFs sent in this chat, by name, for a tool that reads one; checked before they are kept.
+    /// The photos and PDFs sent in this chat, by name, for a tool that reads one; checked against the host's sizes
+    /// before they are kept.
     /// </summary>
-    public SessionFileStore Files { get; } = new();
+    public SessionFileStore Files { get; } = new(limits);
 
     /// <summary>
     /// Brings back a chat read from the store: the system prompt it was saved with, today's tools and whether

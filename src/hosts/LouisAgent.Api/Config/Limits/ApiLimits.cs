@@ -29,4 +29,17 @@ public sealed class ApiLimits
     /// <summary>The longest a session's tag may be, such as its task or its run, in characters: 200.</summary>
     [SettingRange(1, int.MaxValue)]
     public int TagLength { get; set; } = 200;
+
+    /// <summary>
+    /// The most one photo or PDF a chat is sent may weigh, in bytes: 10 MB, Claude's own limit for an image.
+    /// </summary>
+    [SettingRange(typeof(long), "1", "9223372036854775807")]
+    public long FileBytes { get; set; } = 10 * Megabyte;
+
+    /// <summary>The most a chat keeps in photos and PDFs, all of them together, in bytes: 20 MB.</summary>
+    [SettingRange(typeof(long), "1", "9223372036854775807")]
+    public long ChatFileBytes { get; set; } = 20 * Megabyte;
+
+    /// <summary>A megabyte, in bytes.</summary>
+    private const long Megabyte = 1024 * 1024;
 }

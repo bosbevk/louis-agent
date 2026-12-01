@@ -344,7 +344,7 @@ public async Task<string> ReadAccount(string name, CancellationToken cancellatio
 ```
 
 The API keeps a chat's photos and PDFs for you, checked first: a JPEG, PNG, GIF or WebP picture, or a PDF, at most
-10 MB each and 20 MB a chat. The whole path is in [LouisAgent.Core](../projects/LouisAgent.Core.md#15-a-photo-or-a-pdf-a-tool-reads),
+10 MB each and 20 MB a chat unless the host sets `Api:Limits:FileBytes` and `Api:Limits:ChatFileBytes`. The whole path is in [LouisAgent.Core](../projects/LouisAgent.Core.md#15-a-photo-or-a-pdf-a-tool-reads),
 and `AccountReaderTools` in the API's integration tests is this tool in full.
 
 ## 7. Test it

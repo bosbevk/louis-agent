@@ -175,11 +175,11 @@ public enum ApiUserText
     [Holes(typeof(UnknownFileKindHoles))]
     UnknownFileKind,
 
-    [Description("'{Name}' is {Megabytes} MB; a file may be at most {Max} MB.")]
+    [Description("'{Name}' is {Megabytes} MB; a file may be at most {Max}.")]
     [Holes(typeof(SessionFileTooLargeHoles))]
     SessionFileTooLarge,
 
-    [Description("'{Name}' would take this chat's files to {Megabytes} MB; a chat keeps at most {Max} MB of files.")]
+    [Description("'{Name}' would take this chat's files to {Megabytes} MB; a chat keeps at most {Max} of files.")]
     [Holes(typeof(SessionFilesFullHoles))]
     SessionFilesFull,
 

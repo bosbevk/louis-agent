@@ -1,34 +1,31 @@
 using System.Globalization;
+using LouisAgent.Api.Config.Limits;
 using LouisAgent.Api.Messages;
 using LouisAgent.Api.Messages.Holes.Files;
 using LouisAgent.Choices;
 using LouisAgent.Composition.Messages;
 using LouisAgent.Composition.Packs.Files;
+using LouisAgent.Composition.Web.Fetching;
 using LouisAgent.SessionStream.Wire.Requests;
 
 namespace LouisAgent.Api.Sessions.Files;
 
 /// <summary>
-/// The photos and PDFs a chat was sent, kept by name for a tool to read (F171.1). It checks a message's files before
-/// it keeps any: each must be a kind a model reads and at most 10 MB, and the chat keeps at most 20 MB of files in
-/// all. A file is kept in memory with the chat, as its history is, and never written to a log or to disk.
+/// The photos and PDFs a chat was sent, kept by name for a tool to read. It checks a message's files before it keeps
+/// any: each must be a kind a model reads and within the host's file size, and the chat keeps no more than the host's
+/// total. A file is kept in memory with the chat, as its history is, and never written to a log or to disk.
 /// </summary>
 /// <remarks>
-/// The limits and the checks live here, on the type that keeps the files (ADR 0123), so the session's message handler
-/// asks one question and stays within its size. The same name again replaces the file it had, as a text attachment
-/// does. A lock holds the check and the keep together, so two messages at once can't both slip under the limit.
+/// The checks live here, on the type that keeps the files (ADR 0123), so the session's message handler asks one
+/// question and stays within its size. The same name again replaces the file it had, as a text attachment does. A
+/// lock holds the check and the keep together, so two messages at once can't both slip under the limit.
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0123-ask-the-type.md">ADR 0123: ask the type</seealso>
-internal sealed class SessionFileStore : ISessionFiles
+/// <param name="limits">The API's limits: a file's size and a chat's total.</param>
+internal sealed class SessionFileStore(ApiLimits limits) : ISessionFiles
 {
-    /// <summary>A megabyte, as the limits count one.</summary>
-    private const int Megabyte = 1024 * 1024;
-
-    /// <summary>The most one file may weigh: Claude's own limit for an image.</summary>
-    public const int MaxFileMegabytes = 10;
-
-    /// <summary>The most a chat keeps in files, all of them together: the price import's limit.</summary>
-    public const int MaxSessionMegabytes = 20;
+    /// <summary>A megabyte, as a refusal says a file's size.</summary>
+    private const double Megabyte = 1024 * 1024;
 
     private readonly Dictionary<string, SessionFile> _files = new(StringComparer.OrdinalIgnoreCase);
 
@@ -53,8 +50,9 @@ internal sealed class SessionFileStore : ISessionFiles
             foreach (var file in incoming)
             {
                 total += file.Bytes.Length;
-                if (total <= MaxSessionMegabytes * Megabyte) continue;
-                var full = new SessionFilesFullHoles(file.Name, Megabytes(total), MaxSessionMegabytes);
+                if (total <= limits.ChatFileBytes) continue;
+                var full = new SessionFilesFullHoles(file.Name, Megabytes(total),
+                    new ByteSize(limits.ChatFileBytes).Text);
                 refusal = MessageText.Format(ApiUserText.SessionFilesFull, full);
                 return false;
             }
@@ -78,8 +76,8 @@ internal sealed class SessionFileStore : ISessionFiles
         lock (_files) _files.Remove(name);
     }
 
-    /// <summary>Reads one attachment as a file, or says why it isn't one a model can read.</summary>
-    private static bool TryRead(AttachmentRequest attachment, out SessionFile file, out string refusal)
+    /// <summary>Reads one attachment as a file, or says why it isn't one a model can read or is too large.</summary>
+    private bool TryRead(AttachmentRequest attachment, out SessionFile file, out string refusal)
     {
         file = null!;
         refusal = string.Empty;
@@ -94,9 +92,10 @@ internal sealed class SessionFileStore : ISessionFiles
             return false;
         }
 
-        if (bytes.Length > MaxFileMegabytes * Megabyte)
+        if (bytes.Length > limits.FileBytes)
         {
-            var tooLarge = new SessionFileTooLargeHoles(attachment.Name, Megabytes(bytes.Length), MaxFileMegabytes);
+            var tooLarge = new SessionFileTooLargeHoles(attachment.Name, Megabytes(bytes.Length),
+                new ByteSize(limits.FileBytes).Text);
             refusal = MessageText.Format(ApiUserText.SessionFileTooLarge, tooLarge);
             return false;
         }
@@ -111,5 +110,5 @@ internal sealed class SessionFileStore : ISessionFiles
 
     /// <summary>A size in megabytes to one place, as a refusal says it: <c>10.0</c>.</summary>
     private static string Megabytes(long bytes) =>
-        ((double)bytes / Megabyte).ToString("0.0", CultureInfo.InvariantCulture);
+        (bytes / Megabyte).ToString("0.0", CultureInfo.InvariantCulture);
 }
