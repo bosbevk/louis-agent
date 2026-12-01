@@ -1,4 +1,5 @@
 using LouisAgent.Choices;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Sessions.SubSessions;
 
 namespace LouisAgent.Core.Tests.Sessions.SubSessions;
@@ -21,7 +22,7 @@ public class SubSessionRegistryTests
     [Test]
     public async Task Handles_CountUpPerChat_AndFindTheirEntry()
     {
-        var registry = new SubSessionRegistry();
+        var registry = new SubSessionRegistry(new DelegationLimits());
         var closed = new List<string>();
 
         string first = await registry.AddAsync(Entry("sess_a", closed));
@@ -42,7 +43,7 @@ public class SubSessionRegistryTests
     [Test]
     public async Task Update_SwapsAKeptEntry_AndLeavesAGoneOneGone()
     {
-        var registry = new SubSessionRegistry();
+        var registry = new SubSessionRegistry(new DelegationLimits());
         string handle = await registry.AddAsync(Entry("sess_a", []));
         var work = new AgentWork([new SubSessionEvent(null, "coder", "message_stop", "{}")]);
 
@@ -61,7 +62,7 @@ public class SubSessionRegistryTests
     [Test]
     public async Task PastTheCap_TheOldestIsClosed()
     {
-        var registry = new SubSessionRegistry(cap: 2);
+        var registry = new SubSessionRegistry(new DelegationLimits { OpenSubSessions = 2 });
         var closed = new List<string>();
 
         await registry.AddAsync(Entry("sess_a", closed));
@@ -80,7 +81,7 @@ public class SubSessionRegistryTests
     [Test]
     public async Task CloseAll_ClosesEveryOpenOne_AndEmptiesTheRegistry()
     {
-        var registry = new SubSessionRegistry();
+        var registry = new SubSessionRegistry(new DelegationLimits());
         var closed = new List<string>();
         await registry.AddAsync(Entry("sess_a", closed));
         await registry.AddAsync(Entry("sess_b", closed));
@@ -98,7 +99,7 @@ public class SubSessionRegistryTests
     [Test]
     public async Task Remove_ForgetsWithoutClosing()
     {
-        var registry = new SubSessionRegistry();
+        var registry = new SubSessionRegistry(new DelegationLimits());
         var closed = new List<string>();
         await registry.AddAsync(Entry("sess_a", closed));
 
@@ -116,7 +117,7 @@ public class SubSessionRegistryTests
     {
         Assert.That(SubSessionRegistry.Current, Is.Null);
 
-        var registry = new SubSessionRegistry();
+        var registry = new SubSessionRegistry(new DelegationLimits());
         using (SubSessionRegistry.Use(registry))
             Assert.That(SubSessionRegistry.Current, Is.SameAs(registry));
         Assert.That(SubSessionRegistry.Current, Is.Null);

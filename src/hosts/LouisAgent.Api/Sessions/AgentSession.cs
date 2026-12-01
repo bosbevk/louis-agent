@@ -26,6 +26,7 @@ internal sealed class AgentSession(
     IReadOnlyList<string> toolsets,
     int depth,
     UsageTags tags,
+    SubSessionRegistry subSessions,
     string? role = null,
     UserPlace? place = null,
     string? llm = null,
@@ -163,7 +164,7 @@ internal sealed class AgentSession(
     /// <c>AskAgent</c> keeps them and finds them again by address; closed on the peer when the chat is removed or
     /// dropped as idle.
     /// </summary>
-    public SubSessionRegistry SubSessions { get; init; } = new();
+    public SubSessionRegistry SubSessions { get; } = subSessions;
 
     /// <summary>
     /// The photos and PDFs sent in this chat, by name, for a tool that reads one; checked before they are kept.

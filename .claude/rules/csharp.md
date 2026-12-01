@@ -57,20 +57,20 @@ input. An existing one is replaced as the code is touched, never in a sweep.
 - **Records for values, classes for things.** A request, an answer, a key or a line of a file is a record. What
   owns a lock, a client or a file, or changes over time, is a class. A record holds no resource. Both are sealed.
 - **Required for existence, optional for configuration.** The constructor takes what a type can't be without; an
-  option is an init property with a default, never `required` in a constructor's place; all defaulted, parameterless.
+  option is an init property with a default, never `required` in a constructor's place; an options type is all
+  defaulted and parameterless. A limits object is required: a part takes it and reads it where used, never `= null`,
+  `?? new XLimits()`, `new XLimits().Value` or a copied value; a clock's fallback isn't one (`LimitsAreGivenTests`).
 - **JSON goes through records.** A known shape is a record the serializer writes and reads, with one options
   object per wire, never changed for one caller. `JsonObject` is only for a shape decided at run time,
   `JsonElement` for input we don't own (a string read with `GetString()`, never `GetRawText()`), and
-  `Utf8JsonWriter` only when the bytes are the contract.
-- **Never an anonymous object for anything serialized**, such as `Results.Json(new { … })`. A reply, a body or a
-  stored document is a named record, and a message's holes are too.
+  `Utf8JsonWriter` only when the bytes are the contract. Never an anonymous object for anything serialized, such as
+  `Results.Json(new { … })`: a reply, a body, a stored document or a message's holes is a named record.
 - **A record built from another type has a static `Of`** (`ToolsetRow.Of(toolset, context)`), never inline in a lambda.
 - **MongoDB goes through records.** A collection of a known shape is a typed `IMongoCollection<T>` over a document
   record beside its store. Stored names are `[BsonElement]`, enums are stored by wire name, and dates as UTC BSON
   dates. Filters, sorts and indexes are typed. `BsonDocument` is only for a shape decided at run time.
-- **Dates are UTC.** A date is stored, logged or sent as ISO 8601 UTC, `2026-10-28T13:02:21Z`. "Now" is
-  `TimeProvider.GetUtcNow()`, never `DateTime.Now`. A screen converts for the reader, never the code that writes.
-  A golden file holds UTC. A future local event keeps its local time and zone id. Existing uses change as touched.
+- **Dates are UTC**, stored, logged and sent as ISO 8601 (`2026-10-28T13:02:21Z`); "now" is `GetUtcNow()`, never
+  `DateTime.Now`; a screen converts for the reader; a golden holds UTC; a future event keeps local time and zone.
 - **Nothing is backward compatible before a sale.** No alias, lenient reader or second parser for what we store
   or send between our own parts.
 

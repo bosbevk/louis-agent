@@ -44,12 +44,12 @@ public sealed class AskAgentTools(
     IReadOnlyDictionary<string, Uri> peers,
     IReadOnlyList<IAgentIdentity> identities,
     string? apiKey,
+    DelegationLimits limits,
     HttpClient? http = null,
     TimeProvider? time = null,
     IUsageSink? usageSink = null,
     IReadOnlyDictionary<string, string>? peerKeys = null,
-    IReadOnlyDictionary<string, IReadOnlyList<string>>? lookupLlms = null,
-    DelegationLimits? limits = null) : IToolDescriptionValues
+    IReadOnlyDictionary<string, IReadOnlyList<string>>? lookupLlms = null) : IToolDescriptionValues
 {
     /// <summary>An asked agent's kind on the registry.</summary>
     public const string Kind = OpenSubSession.AgentKind;
@@ -57,20 +57,14 @@ public sealed class AskAgentTools(
     /// <summary>The limits <c>AskAgent</c>'s description tells the model, the host's own.</summary>
     IReadOnlyDictionary<string, string> IToolDescriptionValues.DescriptionValues => new Dictionary<string, string>
     {
-        ["AsksPerTurn"] = _limits.AsksPerTurn.ToString(CultureInfo.InvariantCulture),
-        ["PeerMinutes"] = _limits.PeerTimeout.TotalMinutes.ToString("0", CultureInfo.InvariantCulture),
-        ["LookupsPerTurn"] = _limits.LookupsPerTurn.ToString(CultureInfo.InvariantCulture),
-        ["LookupMinutes"] = _limits.LookupTimeout.TotalMinutes.ToString("0", CultureInfo.InvariantCulture)
+        ["AsksPerTurn"] = limits.AsksPerTurn.ToString(CultureInfo.InvariantCulture),
+        ["PeerMinutes"] = limits.PeerTimeout.TotalMinutes.ToString("0", CultureInfo.InvariantCulture),
+        ["LookupsPerTurn"] = limits.LookupsPerTurn.ToString(CultureInfo.InvariantCulture),
+        ["LookupMinutes"] = limits.LookupTimeout.TotalMinutes.ToString("0", CultureInfo.InvariantCulture)
     };
 
-    /// <summary>
-    /// The host's limits on asking: how deep, how many a turn, how long; today's values when none are given.
-    /// </summary>
-    private readonly DelegationLimits _limits = limits ?? new DelegationLimits();
-
     /// <summary>The asks one turn may make; outside a turn (an MCP call), the most a minute may.</summary>
-    private readonly CallSlots _slots = new((limits ?? new DelegationLimits()).AsksPerTurn, CallSlots.NoTurnWindow,
-        time ?? TimeProvider.System);
+    private readonly CallSlots _slots = new(limits.AsksPerTurn, CallSlots.NoTurnWindow, time ?? TimeProvider.System);
 
     private readonly PeerSession _session = SessionOf(http, apiKey, usageSink, time, peers, peerKeys);
 
@@ -79,13 +73,13 @@ public sealed class AskAgentTools(
     /// lookup agents.
     /// </summary>
     private readonly LookupAsk _lookups = new(SessionOf(http, apiKey, usageSink, time, peers, peerKeys),
-        lookupLlms ?? new Dictionary<string, IReadOnlyList<string>>(), limits ?? new DelegationLimits());
+        lookupLlms ?? new Dictionary<string, IReadOnlyList<string>>(), limits);
 
     /// <summary>
     /// The address that starts one of the asker's sequences goes here, on the same peers, keys, clock and limits.
     /// </summary>
-    private readonly SequenceRunner _sequences = new(peers, identities, apiKey, http, time, usageSink, peerKeys,
-        limits);
+    private readonly SequenceRunner _sequences = new(peers, identities, apiKey,
+        limits, http, time, usageSink, peerKeys);
 
     /// <summary>The name this instance goes by among its peers, when the host names more than one.</summary>
     public const string Self = "self";
@@ -101,8 +95,8 @@ public sealed class AskAgentTools(
     /// </summary>
     public AskAgentTools(AgentOptions options, IReadOnlyList<IAgentIdentity> identities, DelegationLimits limits,
         IUsageSink? usageSink = null)
-        : this(options.AgentPeers, identities, options.DefaultPeerApiKey, usageSink: usageSink,
-            peerKeys: options.PeerKeys, lookupLlms: options.LookupLlms, limits: limits)
+        : this(options.AgentPeers, identities, options.DefaultPeerApiKey, limits: limits, usageSink: usageSink,
+            peerKeys: options.PeerKeys, lookupLlms: options.LookupLlms)
     {
     }
 
@@ -144,7 +138,7 @@ public sealed class AskAgentTools(
         if (await SequenceAsync(address, message, attachments, extras, cancellationToken) is { } sequenced)
             return sequenced;
         if (Reach(address, tool, out string? refusal) is not { } agent) return refusal!;
-        if (AgentAsks.OutOfBounds(agent, TurnChain.Current, _limits.MaxDepth) is { } bound) return bound;
+        if (AgentAsks.OutOfBounds(agent, TurnChain.Current, limits.MaxDepth) is { } bound) return bound;
         if (ForwardedAttachments.Take(attachments, out var forwarded) is { } unknownAttachment)
             return unknownAttachment;
         string? server = AgentAsks.ServerOf(agent.Address, peers);
@@ -166,7 +160,7 @@ public sealed class AskAgentTools(
 
         // Asked before in this chat: the message goes on that conversation, and one the peer dropped starts again.
         return await _session.ContinueAsync(kept, open, ask.Message, KindOf(ask, SubSessionToolMessage.AgentAnswer),
-            ask.ToolUseId, ask.Scope, _limits.PeerTimeout, cancellationToken,
+            ask.ToolUseId, ask.Scope, limits.PeerTimeout, cancellationToken,
             () => StartAsync(ask, peer, name, parent, SubSessionToolMessage.AgentAnswerAnew, cancellationToken));
     }
 
@@ -198,7 +192,7 @@ public sealed class AskAgentTools(
     {
         var opening = AgentAsks.Opening(ask.Agent, ask.Scope, parent);
         return _session.OpenAsync(peer, name, opening, ask.Message, [], ask.Agent.Role, KindOf(ask, footer),
-            ask.ToolUseId, ask.Scope, _limits.PeerTimeout, cancellationToken);
+            ask.ToolUseId, ask.Scope, limits.PeerTimeout, cancellationToken);
     }
 
     /// <summary>How the path names an asked agent and writes its answer, under the line given.</summary>

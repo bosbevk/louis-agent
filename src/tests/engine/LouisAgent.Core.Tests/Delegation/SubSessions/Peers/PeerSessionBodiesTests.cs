@@ -1,4 +1,5 @@
 using System.Text.Json;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Composition.Sessions;
 using LouisAgent.Core.Delegation.Agents;
 using LouisAgent.SessionStream.Wire.Requests;
@@ -22,7 +23,8 @@ public class PeerSessionBodiesTests
         using var _ = TurnIdentity.Use(TurnIdentity.Of(Guide));
         // FakePeer's, named in full: inside the Peers namespace, a bare Peers is the namespace.
         var testprod = new FakeIdentity("testprod", voice: "testprod/voice-en");
-        await new AskAgentTools(FakePeer.Peers, [Guide, testprod], "the-key", new HttpClient(handler))
+        await new AskAgentTools(FakePeer.Peers, [Guide, testprod], "the-key", new DelegationLimits(),
+                http: new HttpClient(handler))
             .AskAgent("testprod", "Find the price.");
     }
 

@@ -1,4 +1,5 @@
 using LouisAgent.Choices;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Agent.Toolsets;
 using System.Net.ServerSentEvents;
 using LouisAgent.Api.Sessions;
@@ -159,7 +160,8 @@ public class StreamGoldenTests
         var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), model(() => active!.Cancel()),
                 TestPaths.Agent())
             .WithToolsets(toolsets?.ToList() ?? []).WithUsage(new ListUsageSink()).Build();
-        var session = new AgentSession("sess_golden", engine, [TestToolset.Web.Wire()], 0, UsageTags.None);
+        var session = new AgentSession("sess_golden", engine, [TestToolset.Web.Wire()], 0, UsageTags.None,
+            new SubSessionRegistry(new DelegationLimits()));
         Assert.That(session.TryStartTurn(CancellationToken.None, out active), Is.True);
 
         var events = new List<SseItem<string>>();

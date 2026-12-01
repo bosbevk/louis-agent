@@ -25,38 +25,39 @@ namespace LouisAgent.Core.Delegation.Agents;
 /// result stays in the asker's history for every later turn.
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0005-guard-the-context.md">ADR 0005: guard the context</seealso>
+/// <param name="limits">
+/// The host's limits on reading: the most it gives back, the latest part kept, and how long the server gets.
+/// </param>
+/// <param name="apiKey">The key this host sends a peer that has none of its own.</param>
+/// <param name="http">The client a read goes through; the shared one when none is given.</param>
+/// <param name="peerKeys">Each peer's own key, by its address.</param>
 public sealed class AgentWorkTools(
+    DelegationLimits limits,
     string? apiKey = null,
     HttpClient? http = null,
-    IReadOnlyDictionary<Uri, string>? peerKeys = null,
-    DelegationLimits? limits = null) : IToolDescriptionValues
+    IReadOnlyDictionary<Uri, string>? peerKeys = null) : IToolDescriptionValues
 {
-    /// <summary>
-    /// The host's limits on reading: the most it gives back, the latest part kept, and how long the server gets.
-    /// </summary>
-    private readonly DelegationLimits _limits = limits ?? new DelegationLimits();
-
     /// <summary>The length <c>ReadAgentWork</c>'s description tells the model, the host's own.</summary>
     IReadOnlyDictionary<string, string> IToolDescriptionValues.DescriptionValues => new Dictionary<string, string>
     {
-        ["ReadAgentWorkCharacters"] = _limits.ReadAgentWorkCharacters.ToString("N0", CultureInfo.InvariantCulture)
+        ["ReadAgentWorkCharacters"] = limits.ReadAgentWorkCharacters.ToString("N0", CultureInfo.InvariantCulture)
     };
 
     /// <summary>
     /// The toolset as the engine builds it, from the instance's key, its peers' own and the host's limits.
     /// </summary>
     public AgentWorkTools(AgentOptions options, DelegationLimits limits)
-        : this(options.DefaultPeerApiKey, peerKeys: PeerHttp.KeysByPeer(options.AgentPeers, options.PeerKeys),
-            limits: limits)
+        : this(limits, options.DefaultPeerApiKey,
+            peerKeys: PeerHttp.KeysByPeer(options.AgentPeers, options.PeerKeys))
     {
     }
 
     /// <summary>Asks the asked session's server for its whole work, within the host's wait for it.</summary>
     private readonly SessionWorkReader _server = new(new PeerHttp(http ?? PeerHttp.Shared, apiKey, peerKeys),
-        (limits ?? new DelegationLimits()).PeerWorkTimeout);
+        limits.PeerWorkTimeout);
 
     /// <summary>The most one read gives back, in characters.</summary>
-    private int MaxCharacters => _limits.ReadAgentWorkCharacters;
+    private int MaxCharacters => limits.ReadAgentWorkCharacters;
 
     /// <summary>
     /// What the agent at an address did, as text, without its thinking: its whole session as its server tells it, so

@@ -31,7 +31,8 @@ public class AskAgentLimitsTests
     /// <summary>The tools on this peer, with the test's clock, ledger and limits.</summary>
     private static AskAgentTools Tools(HttpMessageHandler handler, DelegationLimits? limits = null,
         TimeProvider? time = null, IUsageSink? sink = null) =>
-        new(Peers, Identities, "the-key", new HttpClient(handler), time, sink, limits: limits);
+        new(Peers, Identities, "the-key", limits ?? new DelegationLimits(), http: new HttpClient(handler), time: time,
+            usageSink: sink);
 
     /// <summary>Asks an address as the guide.</summary>
     private static async Task<string> AskAsync(AskAgentTools tools, string address = "testprod")
@@ -160,7 +161,7 @@ public class AskAgentLimitsTests
     public async Task AFollowUpThatFails_ClosesTheConversation()
     {
         var handler = Peer(Replies(AnswerStream, FailedStream));
-        var chat = new SubSessionRegistry();
+        var chat = new SubSessionRegistry(new DelegationLimits());
         var tools = Tools(handler);
 
         string answer;
@@ -183,7 +184,7 @@ public class AskAgentLimitsTests
     public async Task PastTheChatsCap_TheOldestConversation_IsDeletedOnThePeer()
     {
         var handler = PeerWithIds();
-        var chat = new SubSessionRegistry(cap: 1);
+        var chat = new SubSessionRegistry(new DelegationLimits { OpenSubSessions = 1 });
         var tools = Tools(handler);
 
         using (SubSessionRegistry.Use(chat))

@@ -1,4 +1,5 @@
 using LouisAgent.Composition.Packs;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Composition.Sessions;
 using LouisAgent.Core.Delegation.Agents;
 using Microsoft.AspNetCore.Builder;
@@ -32,7 +33,7 @@ public class TwoServersTests
     private static async Task<string> AskAsync(WebApplication partner, string address, string key)
     {
         var tools = new AskAgentTools(new Dictionary<string, Uri> { ["partner"] = new("http://partner.test/") },
-            [Guide], "own-key", new HttpClient(partner.GetTestServer().CreateHandler()),
+            [Guide], "own-key", new DelegationLimits(), http: new HttpClient(partner.GetTestServer().CreateHandler()),
             peerKeys: new Dictionary<string, string> { ["partner"] = key });
         using var _ = TurnIdentity.Use(TurnIdentity.Of(Guide));
         return await tools.AskAgent(address, "When are you open today?");

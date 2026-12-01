@@ -94,7 +94,7 @@ public class AgentWorkToolsTests
     private static async Task<string> ReadAsync(string address, IReadOnlyList<SubSessionEvent> events,
         HttpClient? http = null, DelegationLimits? limits = null)
     {
-        var chat = new SubSessionRegistry();
+        var chat = new SubSessionRegistry(new DelegationLimits());
         await chat.AddAsync(new OpenSubSession(new Uri("http://self.test/"), "sess_1", "self", [],
             "testprod/voice-en", () => Task.CompletedTask)
         {
@@ -104,8 +104,8 @@ public class AgentWorkToolsTests
         });
         using var _ = SubSessionRegistry.Use(chat);
         // No server to ask unless the test gives one: a 404, so what streamed is read.
-        var tools = new AgentWorkTools("key", http ?? new HttpClient(Server(HttpStatusCode.NotFound)),
-            limits: limits);
+        var tools = new AgentWorkTools(limits ?? new DelegationLimits(), "key",
+            http ?? new HttpClient(Server(HttpStatusCode.NotFound)));
         return await tools.ReadAgentWork(address);
     }
 
@@ -135,7 +135,8 @@ public class AgentWorkToolsTests
     /// <summary>Outside a chat nothing was kept, so there is nothing to read.</summary>
     [Test]
     public async Task OutsideAChat_ThereIsNothingToRead() =>
-        Assert.That(await new AgentWorkTools().ReadAgentWork("testprod"), Does.StartWith("Error"));
+        Assert.That(await new AgentWorkTools(new DelegationLimits()).ReadAgentWork("testprod"),
+            Does.StartWith("Error"));
 
     /// <summary>A long work keeps its latest part, within the host's limit, and says how much was cut.</summary>
     [Test]

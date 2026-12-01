@@ -1,4 +1,6 @@
 using LouisAgent.Api.Messages;
+using LouisAgent.Core.Config.Limits;
+using LouisAgent.Core.Sessions.SubSessions;
 using LouisAgent.Api.Sessions;
 using LouisAgent.Composition.Messages;
 using LouisAgent.Choices;
@@ -25,7 +27,8 @@ public class TurnFailureKindTests
     {
         var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(_ => throw thrown),
             TestPaths.Agent()).WithToolsets([]).WithUsage(new ListUsageSink()).Build();
-        var session = new AgentSession("sess_fail", engine, [TestToolset.Web.Wire()], 0, UsageTags.None);
+        var session = new AgentSession("sess_fail", engine, [TestToolset.Web.Wire()], 0, UsageTags.None,
+            new SubSessionRegistry(new DelegationLimits()));
         Assert.That(session.TryStartTurn(CancellationToken.None, out var turn), Is.True);
 
         var written = new List<string>();

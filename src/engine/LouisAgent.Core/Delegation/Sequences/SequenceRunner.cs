@@ -34,25 +34,23 @@ public sealed class SequenceRunner
 
     /// <summary>
     /// The runner on this instance's peers, their keys and its identities, with the host's limits: the wait for one
-    /// ask and the deepest level an ask may open; today's values when none are given.
+    /// ask and the deepest level an ask may open.
     /// </summary>
-    public SequenceRunner(
-        IReadOnlyDictionary<string, Uri> peers,
+    public SequenceRunner(IReadOnlyDictionary<string, Uri> peers,
         IReadOnlyList<IAgentIdentity> identities,
         string? apiKey,
+        DelegationLimits limits,
         HttpClient? http = null,
         TimeProvider? time = null,
         IUsageSink? usageSink = null,
-        IReadOnlyDictionary<string, string>? peerKeys = null,
-        DelegationLimits? limits = null)
+        IReadOnlyDictionary<string, string>? peerKeys = null)
     {
         _identities = identities;
         var client = http ?? PeerHttp.Shared;
         var clock = time ?? TimeProvider.System;
         var keys = PeerHttp.KeysByPeer(peers, peerKeys ?? new Dictionary<string, string>());
-        var kept = limits ?? new DelegationLimits();
         _steps = new StepAsk(peers, identities, PeerSession.For(client, apiKey, usageSink, clock, keys),
-            new PeerIdentities(new PeerHttp(client, apiKey, keys), clock), kept.PeerTimeout, kept.MaxDepth);
+            new PeerIdentities(new PeerHttp(client, apiKey, keys), clock), limits.PeerTimeout, limits.MaxDepth);
     }
 
     /// <summary>

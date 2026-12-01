@@ -1,4 +1,5 @@
 using System.Net;
+using LouisAgent.Core.Config.Limits;
 using System.Text.Json;
 using LouisAgent.Composition.Packs;
 using LouisAgent.Composition.Sessions;
@@ -29,7 +30,8 @@ public class AskAgentPeerTests
         string[]? attachments = null)
     {
         using var _ = TurnIdentity.Use(TurnIdentity.Of(Guide));
-        return await new AskAgentTools(Peers, Identities, "the-key", new HttpClient(handler))
+        return await new AskAgentTools(Peers, Identities, "the-key", new DelegationLimits(),
+                http: new HttpClient(handler))
             .AskAgent("testprod", message, attachments);
     }
 

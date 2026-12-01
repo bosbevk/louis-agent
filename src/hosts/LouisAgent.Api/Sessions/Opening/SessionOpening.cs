@@ -67,13 +67,12 @@ internal sealed class SessionOpening(
         var chain = Chain(AgentAddresses.ChainKeyOf(_role, runsAs?.Name));
         var engine = Engine(llm);
 
+        // The agents it keeps open for a follow-up, as many as the host's limit.
+        var kept = new SubSessionRegistry(engines.Context.Limits.Delegation);
         return new AgentSession(id ?? $"sess_{Guid.NewGuid():N}", engine, _toolsets, request.Depth,
-            request.Tags ?? UsageTags.None, _role, request.Place, llm, _tool, request.Format, request.Replay,
+            request.Tags ?? UsageTags.None, kept, _role, request.Place, llm, _tool, request.Format, request.Replay,
             request.Opener, runsAs)
-        {
-            Chain = chain,
-            SubSessions = new SubSessionRegistry(engines.Context.Limits.Delegation.OpenSubSessions)
-        };
+        { Chain = chain };
     }
 
     /// <summary>

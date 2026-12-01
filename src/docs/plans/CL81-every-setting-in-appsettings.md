@@ -192,6 +192,15 @@ behaviour unchanged, one source for every environment. Skill 18 in [GOAL.md](../
   Mongo, and a Mongo store whose settings can't be read stops the start rather than falling back to memory. The
   budgets ask it instead of looking for an `IMongoDatabase` in the container. Louis: "Don't register IMongoDatabase
   with a factory that returns null."
+- **2026-12-01, step 6c0, limits are required, never made where they're used: option 1, across the branch.** A
+  limits type holds its defaults once, on its properties. A part that keeps to a limit takes the limits object as a
+  required parameter and reads the value from it where it needs it; it never takes optional limits, never makes its
+  own (`limits ?? new XLimits()`, `= new XLimits().Value`), and never copies a value into a field of its own. The
+  host passes the bound object; a test builds the one it means. Louis: "Production code must never manufacture its
+  own limits object or copy a limit into a separate scalar property", and "This is a framework-wide construction
+  rule". Steps 3 to 6b had made 31 places optional with today's values as their fallback; step 6c0 makes every one
+  required, the rule goes into `.claude/rules/csharp.md`, and `LimitsAreGivenTests` fails on the pattern anywhere
+  in production code. Tests show a value other than the default reaching each part.
 
 ---
 [Docs index](../README.md) · Related: [Plans](README.md) · [TODO](../../../TODO.md)

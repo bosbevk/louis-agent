@@ -31,8 +31,8 @@ public class SequenceRunnerTests
         // The owner the test gives runs on this instance in place of the usual one.
         IReadOnlyList<IAgentIdentity> identities = owner is null ? Identities : [owner, Identities[1]];
         using var _ = TurnIdentity.Use(TurnIdentity.Of(owner ?? Triage));
-        var runner = new SequenceRunner(SequencePeer.Servers, identities, "own-key", new HttpClient(peer.Handler),
-            limits: new DelegationLimits { MaxDepth = maxDepth });
+        var runner = new SequenceRunner(SequencePeer.Servers, identities, "own-key",
+            limits: new DelegationLimits { MaxDepth = maxDepth }, http: new HttpClient(peer.Handler));
         return await runner.RunAsync(sequence, "The build fails on main.");
     }
 
@@ -168,7 +168,8 @@ public class SequenceRunnerTests
     public async Task ATurnWithNoIdentity_RunsNothing()
     {
         var peer = new SequencePeer();
-        var runner = new SequenceRunner(SequencePeer.Servers, Identities, "own-key", new HttpClient(peer.Handler));
+        var runner = new SequenceRunner(SequencePeer.Servers, Identities, "own-key", new DelegationLimits(),
+            http: new HttpClient(peer.Handler));
 
         string answer = await runner.RunAsync(new AgentSequence("fix-an-error", ThreeSteps), "The build fails.");
 

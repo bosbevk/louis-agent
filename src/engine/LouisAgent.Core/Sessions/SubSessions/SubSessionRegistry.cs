@@ -8,18 +8,13 @@ namespace LouisAgent.Core.Sessions.SubSessions;
 /// lookup agent), and finds it again for a follow-up. With none current (an MCP call, the CLI) nothing is kept.
 /// </summary>
 /// <remarks>
-/// At most <paramref name="cap"/> are open per chat, the host's limit (the oldest is closed when another opens), and
+/// At most the host's limit of open sub-sessions is open per chat (the oldest is closed when another opens), and
 /// <see cref="CloseAllAsync"/> runs when the chat ends, so a peer never keeps a sub-session nobody will use; the
 /// peer's own idle timeout is the fallback. Handles count up for the chat's life and are never reused.
 /// </remarks>
-/// <param name="cap">The open sub-sessions one chat may keep.</param>
-public sealed class SubSessionRegistry(int cap)
+/// <param name="limits">The host's limits on asking, among them the open sub-sessions one chat may keep.</param>
+public sealed class SubSessionRegistry(DelegationLimits limits)
 {
-    /// <summary>A registry keeping as many as the host's limit does when none is given.</summary>
-    public SubSessionRegistry() : this(new DelegationLimits().OpenSubSessions)
-    {
-    }
-
     private static readonly AsyncLocal<SubSessionRegistry?> CurrentRegistry = new();
 
     private readonly Lock _lock = new();
@@ -67,7 +62,7 @@ public sealed class SubSessionRegistry(int cap)
         {
             string handle = $"sub-{++_next}";
             _open.Add(entry with { Handle = handle });
-            while (_open.Count > cap)
+            while (_open.Count > limits.OpenSubSessions)
             {
                 evicted.Add(_open[0]);
                 _open.RemoveAt(0);

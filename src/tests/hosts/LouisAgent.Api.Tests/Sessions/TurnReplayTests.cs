@@ -1,4 +1,6 @@
 using LouisAgent.Choices;
+using LouisAgent.Core.Config.Limits;
+using LouisAgent.Core.Sessions.SubSessions;
 using LouisAgent.Core.Agent.Toolsets;
 using LouisAgent.Api.Sessions;
 using LouisAgent.Core.Agent;
@@ -33,6 +35,7 @@ public class TurnReplayTests
         var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent())
             .WithToolsets([new WhichTrialTools()]).WithUsage(new ListUsageSink()).Build();
         var session = new AgentSession("sess_replay", engine, [TestToolset.Web.Wire()], 0, UsageTags.None,
+            new SubSessionRegistry(new DelegationLimits()),
             replay: replay);
         Assert.That(session.TryStartTurn(CancellationToken.None, out var turn), Is.True);
 

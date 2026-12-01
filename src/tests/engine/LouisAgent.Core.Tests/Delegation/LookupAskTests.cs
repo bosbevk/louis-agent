@@ -96,8 +96,8 @@ public class LookupAskTests
     private static Lookups Tools(StubHandler handler,
         IReadOnlyDictionary<string, IReadOnlyList<string>>? llms = null, DelegationLimits? limits = null,
         IUsageSink? sink = null) =>
-        new(new AskAgentTools(Self, [Testprod], "the-key", new HttpClient(handler), usageSink: sink,
-            lookupLlms: llms ?? Cascade, limits: limits));
+        new(new AskAgentTools(Self, [Testprod], "the-key", limits ?? new DelegationLimits(),
+            http: new HttpClient(handler), usageSink: sink, lookupLlms: llms ?? Cascade));
 
     /// <summary>A lookup agent asked through <c>AskAgent</c>, its arguments in the order these tests write
     /// them.</summary>
@@ -257,8 +257,8 @@ public class LookupAskTests
     public async Task ALookupAgentAskedWithoutATool_IsRefused_WithoutANetworkCall()
     {
         var creates = new List<JsonDocument>();
-        var tools = new AskAgentTools(Self, [Testprod], "the-key", new HttpClient(Peer(creates)),
-            lookupLlms: Cascade);
+        var tools = new AskAgentTools(Self, [Testprod], "the-key", new DelegationLimits(),
+            http: new HttpClient(Peer(creates)), lookupLlms: Cascade);
 
         using (CooksTurn())
             Assert.That(await tools.AskAgent(Address, "a page"),
@@ -426,7 +426,7 @@ public class LookupAskTests
                 Content = new StringContent(Stream, Encoding.UTF8, "text/event-stream")
             };
         });
-        var registry = new SubSessionRegistry();
+        var registry = new SubSessionRegistry(new DelegationLimits());
 
         string answer;
         using (CooksTurn())
