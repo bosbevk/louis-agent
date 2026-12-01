@@ -15,7 +15,7 @@
         { "id": "github", "icon": "cloud", "title": "The GitHub round", "code": "GitHubRepo",
           "text": "Three raw files from main, and the commits of three weeks, paged." },
         { "id": "readers", "icon": "search", "title": "The readers", "code": "Reading/",
-          "text": "Plain functions on text: the work log, the TODO, the commits, the roadmap." }
+          "text": "Plain functions on text: the work log, the commits, the roadmap." }
       ] },
       { "cards": [
         { "id": "options", "icon": "settings", "title": "One setting", "code": "NOW_GITHUB_TOKEN",

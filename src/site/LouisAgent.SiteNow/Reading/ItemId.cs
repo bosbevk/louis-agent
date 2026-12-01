@@ -3,7 +3,7 @@ using System.Diagnostics.CodeAnalysis;
 namespace LouisAgent.SiteNow.Reading;
 
 /// <summary>
-/// An item's id as the TODO, the work log and a commit's scope write it: a feature F169, its child F169.4, a cleanup
+/// An item's id as the work log and a commit's scope write it: a feature F169, its child F169.4, a cleanup
 /// CL68 or a fix FX220. It knows which ids are its own parts, so F169.7 belongs to F169 and F16 has nothing to do
 /// with F169.
 /// </summary>

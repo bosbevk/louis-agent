@@ -2,7 +2,7 @@ namespace LouisAgent.SiteNow.Reading;
 
 /// <summary>
 /// Cuts a row's words down to the short headline a visitor reads, so the page shows "Flat has no depth" and not the
-/// whole row. The TODO's rows and the work log's are cut the same way.
+/// whole row. The work log's open rows and its done rows are cut the same way.
 /// </summary>
 /// <remarks>
 /// Plain string methods, one small step each: where the details start, the notes about the item, and the length

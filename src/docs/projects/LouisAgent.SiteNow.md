@@ -13,15 +13,15 @@ Both sites have a `/now` page. It shows what the project is busy with, what ship
 where the roadmap is going next. Nobody writes that page. Each site's host reads it live from the repository on
 GitHub, and this library is how it does that.
 
-The repository already says all three things. The TODO lists every open item, the work log gets a dated row each
-time something finishes, and each commit names its item in its scope, as in `feat(f172): …`. The roadmap has a
+The repository already says all three things. The work log lists every open item at its top, and gets a dated row
+each time something finishes, and each commit names its item in its scope, as in `feat(f172): …`. The roadmap has a
 table of its milestones, the work each has left and when each is expected, and the first milestone's work left is
 what we're busy with. So this library only reads: it fetches those files and the
 recent commits, turns them into one report, and keeps it for fifteen minutes.
 
 The report itself, and the board that draws it, belong to the framework's web, in
 [LouisAgent.Web](LouisAgent.Web.md). This library fills the framework's records from our own records. It reads our
-TODO and our work log, so it stays in `src/site` beside the hosts that use it, out of the framework's packages.
+work log and our roadmap, so it stays in `src/site` beside the hosts that use it, out of the framework's packages.
 
 The rest of this doc follows one visit to `/now` from the outside in: how a host takes the library, the route the
 page asks, the cache in front of GitHub, one round of reading GitHub, and the readers that make the report.
@@ -156,8 +156,7 @@ read 2026-11-30, [ADR 0046](../adr/0046-dates-are-utc.md).
 `GitHubRepo` is the one class that knows GitHub's addresses and the shape of its answers, so the cache and the
 readers only ever see our own records. It reads the repository `bosbevk/louis-agent` on its branch `main`.
 
-A round reads three files first, one after the other, as `main` holds them: `TODO.md`, `src/docs/work-log.md` and
-`ROADMAP.md`. They come raw from `raw.githubusercontent.com`, as plain text.
+A round reads two files first, one after the other, as `main` holds them: `src/docs/work-log.md` and `ROADMAP.md`. They come raw from `raw.githubusercontent.com`, as plain text.
 
 Then it lists the commits on `main` through GitHub's REST API, at `api.github.com`. It asks for every commit since
 midnight UTC on the first of the last 21 days, a hundred to a page, newest first. It reads page after page while a
@@ -313,7 +312,7 @@ the report and the board.
 
 The tests are in `src/tests/site/LouisAgent.SiteNow.Tests`, on NUnit, in folders that mirror the library's.
 
-The readers are tested on copies of the real work log, TODO and roadmap, kept beside their tests in `Fixtures/`, on
+The readers are tested on copies of the real work log and roadmap, kept beside their tests in `Fixtures/`, on
 the day the copies were taken. `WorkLogReaderTests` hold a day's items and its fixes counted, a row read as its
 headline, no headline past sixty characters, a parent's own row going when a child is in the window and staying
 without its note when none is, and only the last 21 days read, newest first. `HeadlineReaderTests` hold a long row

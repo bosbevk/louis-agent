@@ -3,7 +3,7 @@ using System.Globalization;
 namespace LouisAgent.SiteNow.Reading.Open;
 
 /// <summary>
-/// Reads how many children a TODO row says its work has, in its own words: "seven children", or "12 children". A row
+/// Reads how many children an open row says its work has, in its own words: "seven children", or "12 children". A row
 /// that names its children without saying how many says no count, since its list may not be whole.
 /// </summary>
 /// <remarks>
