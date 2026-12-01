@@ -1,4 +1,5 @@
 using System.Net.Http.Json;
+using LouisAgent.Api.Config.Limits;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Sessions.SubSessions;
 using System.Text.Json;
@@ -51,7 +52,7 @@ public class TurnBudgetTests
             .CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent(), new EngineLimits())
             .WithToolsets([]).WithUsage(new ListUsageSink()).Build();
         var session = new AgentSession("sess_budget", engine, [TestToolset.Web.Wire()], 0, tags ?? UsageTags.None,
-            new SubSessionRegistry(new DelegationLimits()));
+            new SubSessionRegistry(new DelegationLimits()), new ApiLimits());
         Assert.That(session.TryStartTurn(CancellationToken.None, out var turn), Is.True);
 
         var written = new List<string>();
@@ -140,7 +141,7 @@ public class TurnBudgetTests
             .WithToolsets([]).WithUsage(ledger).Build();
         var opened = new UsageTags(null, null, OpenDoor.LedgerService, Visitor: "yesterday");
         var session = new AgentSession("sess_visitor", engine, [TestToolset.Web.Wire()], 0, opened,
-            new SubSessionRegistry(new DelegationLimits()));
+            new SubSessionRegistry(new DelegationLimits()), new ApiLimits());
         Assert.That(session.TryStartTurn(CancellationToken.None, out var turn), Is.True);
         var check = new SeesTheVisitor();
 

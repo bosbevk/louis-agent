@@ -1,4 +1,5 @@
 using System.Net.Http.Json;
+using LouisAgent.Api.Config.Limits;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Sessions.SubSessions;
 using System.Text.Json;
@@ -56,7 +57,7 @@ public class TurnIdentityTests
             .CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent(), new EngineLimits())
             .WithToolsets([]).WithUsage(new ListUsageSink()).Build();
         var session = new AgentSession("sess_who", engine, [], 0, UsageTags.None,
-            new SubSessionRegistry(new DelegationLimits()),
+            new SubSessionRegistry(new DelegationLimits()), new ApiLimits(),
             who: new TurnIdentity("shop", true));
         Assert.That(session.TryStartTurn(CancellationToken.None, out var turn), Is.True);
 
@@ -87,7 +88,7 @@ public class TurnIdentityTests
         var tags = new UsageTags(null, null, service);
 
         var session = new AgentSession("sess_who", engine, [], depth, tags,
-            new SubSessionRegistry(new DelegationLimits()), who: new TurnIdentity("shop", true));
+            new SubSessionRegistry(new DelegationLimits()), new ApiLimits(), who: new TurnIdentity("shop", true));
 
         Assert.That(session.Who, Is.EqualTo(new TurnIdentity("shop", true) { IsVisitor = visitor }));
     }
@@ -105,7 +106,7 @@ public class TurnIdentityTests
             .WithToolsets([]).Build();
 
         var session = new AgentSession("sess_none", engine, [], 0, new UsageTags(null, null, service),
-            new SubSessionRegistry(new DelegationLimits()));
+            new SubSessionRegistry(new DelegationLimits()), new ApiLimits());
 
         Assert.Multiple(() =>
         {

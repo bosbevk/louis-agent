@@ -1,3 +1,4 @@
+using LouisAgent.Api.Config.Limits;
 using LouisAgent.Api.Sessions.Store.Mongo;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
@@ -18,6 +19,9 @@ public static class ApiSettingsBinding
     /// <summary>The section the API's settings are read from.</summary>
     public const string Section = "Api";
 
+    /// <summary>The section the API's own limits are read from, inside the API's.</summary>
+    public const string LimitsSection = $"{Section}:Limits";
+
     /// <summary>
     /// The API's settings from this configuration, through the same registration a host makes; a value that can't be
     /// right throws, naming its key.
@@ -33,7 +37,8 @@ public static class ApiSettingsBinding
 
     /// <summary>
     /// Binds the API's settings once, however many parts ask, and registers each part as its own type, the door's only
-    /// when the host hasn't named one, and where the chats' database is.
+    /// when the host hasn't named one, and where the chats' database is; the API's limits are bound on their own, as
+    /// core's are, and handed whole to what keeps to them.
     /// </summary>
     public static void Add(IServiceCollection services)
     {
@@ -50,5 +55,9 @@ public static class ApiSettingsBinding
         services.AddSingleton(provider => provider.GetRequiredService<ApiSettings>().Admin);
         services.AddSingleton(provider => provider.GetRequiredService<ApiSettings>().SiteAddress);
         services.AddSingleton(provider => SessionDatabase.For(provider.GetRequiredService<SessionStoreOptions>()));
+
+        services.AddOptionsWithValidateOnStart<ApiLimits>().BindConfiguration(LimitsSection);
+        services.AddSingleton<IValidateOptions<ApiLimits>, ApiLimitsValidator>();
+        services.AddSingleton(provider => provider.GetRequiredService<IOptions<ApiLimits>>().Value);
     }
 }

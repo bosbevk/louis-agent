@@ -207,6 +207,16 @@ behaviour unchanged, one source for every environment. Skill 18 in [GOAL.md](../
   `WebParts` take them, `NoWebAccess.Instance` goes, and the constant is removed, so the default lives only in
   `WebLimits`. Left out: B, the page size off the fetcher and read by the pack from its limits, a bigger change to
   what a pack is given; and C, the constant kept, which would state 5 MB with no web whatever the host set.
+- **2026-12-01, step 6, the API's limits: "Api:Limits".** `ApiLimits` is a part of the API's section,
+  `Api:Limits:*`, beside its door and its sessions; core's own stay in `Limits`. Louis: "Configuration should follow
+  ownership", and a limit of the engine's that the API only uses stays in core's section. By the same rule an eval's
+  turn is the evals library's, read with its settings.
+- **2026-12-01, step 6, the browser and the API's limits: "In /v1/info".** The info reply carries the limits a
+  client checks before it sends, in bytes, read from the same options the API enforces, and the web uses them; the
+  API still checks every upload itself. Louis: "One contract, one source of truth, server-side enforcement."
+- **2026-12-01, step 6, the browser's own read cap: "Keep 1 MB, fixed".** The chat in the browser keeps its 1 MB
+  cap on reading an attached file, a guard of the browser's memory, not derived from the API's file size. Louis:
+  "independent resource constraints get independent limits."
 
 ---
 [Docs index](../README.md) · Related: [Plans](README.md) · [TODO](../../../TODO.md)

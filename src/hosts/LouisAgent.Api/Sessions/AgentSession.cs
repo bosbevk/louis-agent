@@ -1,5 +1,7 @@
+using LouisAgent.Api.Config.Limits;
 using LouisAgent.Api.Endpoints.Routing;
 using LouisAgent.Api.Sessions.Files;
+using LouisAgent.Api.Sessions.Prompts;
 using LouisAgent.Api.Sessions.Store;
 using LouisAgent.Api.Sessions.Streaming;
 using LouisAgent.Composition.Sessions;
@@ -18,7 +20,7 @@ namespace LouisAgent.Api.Sessions;
 
 /// <summary>
 /// One conversation: its engine (the toolsets it chose, fixed for its lifetime), its history and the turn in progress,
-/// if any.
+/// if any. It keeps to the API's limits, the attachments it keeps cut to the host's length.
 /// </summary>
 internal sealed class AgentSession(
     string id,
@@ -27,6 +29,7 @@ internal sealed class AgentSession(
     int depth,
     UsageTags tags,
     SubSessionRegistry subSessions,
+    ApiLimits limits,
     string? role = null,
     UserPlace? place = null,
     string? llm = null,
@@ -148,9 +151,6 @@ internal sealed class AgentSession(
     /// <summary>A lookup agent's one tool (at depth 2); null for every other session, which has toolsets.</summary>
     public string? Tool { get; } = tool;
 
-    /// <summary>The longest attachment kept, as in the prompt: one file can't fill an asked agent's context.</summary>
-    public const int MaxAttachmentChars = 100_000;
-
     /// <summary>The text attachments kept, by name, whatever the case of its letters.</summary>
     private readonly ConcurrentDictionary<string, string> _attachments = new(StringComparer.OrdinalIgnoreCase);
 
@@ -187,12 +187,12 @@ internal sealed class AgentSession(
         Turns = saved.LastTurnNumber;
     }
 
-    /// <summary>Keeps an attachment for later turns; the same name again replaces it.</summary>
-    public void Remember(string name, string? content)
-    {
-        string text = content ?? string.Empty;
-        _attachments[name] = text.Length <= MaxAttachmentChars ? text : text[..MaxAttachmentChars];
-    }
+    /// <summary>
+    /// Keeps an attachment for later turns, cut at the host's length as the prompt cuts it; the same name again
+    /// replaces it.
+    /// </summary>
+    public void Remember(string name, string? content) =>
+        _attachments[name] = AttachmentCut.Of(content ?? string.Empty, limits).Kept;
 
     /// <summary>The chat itself: everything said in it, the system prompt first.</summary>
     public Conversation Conversation { get; private set; } = engine.StartConversation();

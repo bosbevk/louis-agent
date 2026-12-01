@@ -1,3 +1,4 @@
+using LouisAgent.Api.Config.Limits;
 using LouisAgent.Api.Messages;
 using LouisAgent.Api.Messages.Holes.Lookups;
 using LouisAgent.Api.Messages.Holes.Opening;
@@ -35,10 +36,15 @@ namespace LouisAgent.Api.Sessions.Opening;
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0051-flat-conditionals-and-named-endpoints.md">ADR 0051: flat conditionals</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0119-declare-name-then-pass.md">ADR 0119: declare, name, then pass</seealso>
+/// <param name="engines">The engine of each toolset list, and what every engine shares.</param>
+/// <param name="request">What the session is asked to open with.</param>
+/// <param name="sessionOf">The sessions this instance serves, by id.</param>
+/// <param name="limits">The API's limits, which the session keeps to.</param>
 internal sealed class SessionOpening(
     AgentEngineFactory engines,
     SessionRequest request,
-    Func<string, AgentSession?> sessionOf)
+    Func<string, AgentSession?> sessionOf,
+    ApiLimits limits)
 {
     private IAgentIdentity? _who;
     private string? _role = request.Role;
@@ -70,8 +76,8 @@ internal sealed class SessionOpening(
         // The agents it keeps open for a follow-up, as many as the host's limit.
         var kept = new SubSessionRegistry(engines.Context.Limits.Delegation);
         return new AgentSession(id ?? $"sess_{Guid.NewGuid():N}", engine, _toolsets, request.Depth,
-            request.Tags ?? UsageTags.None, kept, _role, request.Place, llm, _tool, request.Format, request.Replay,
-            request.Opener, runsAs)
+            request.Tags ?? UsageTags.None, kept, limits, _role, request.Place, llm, _tool, request.Format,
+            request.Replay, request.Opener, runsAs)
         { Chain = chain };
     }
 

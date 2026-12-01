@@ -1,3 +1,4 @@
+using LouisAgent.Api.Config.Limits;
 using LouisAgent.Api.Endpoints.Sessions;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Sessions.SubSessions;
@@ -25,7 +26,7 @@ public class SessionTurnStateTests
                 new EngineLimits())
             .WithToolsets([]).Build();
         return new AgentSession("sess_busy", engine, [], 0, UsageTags.None,
-            new SubSessionRegistry(new DelegationLimits()), clock: clock);
+            new SubSessionRegistry(new DelegationLimits()), new ApiLimits(), clock: clock);
     }
 
     /// <summary>A turn records when it began, and whether it was cancelled; ending it forgets both.</summary>

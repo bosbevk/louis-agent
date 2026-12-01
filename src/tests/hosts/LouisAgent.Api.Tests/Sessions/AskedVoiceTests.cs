@@ -1,3 +1,4 @@
+using LouisAgent.Api.Config.Limits;
 using LouisAgent.Api.Sessions;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Config.Limits;
@@ -33,7 +34,7 @@ public class AskedVoiceTests
         {
             Catalog = new AgentCatalog([TestBusiness.Identity], [TestTools.CalculatorPack])
         };
-        return new AgentSessions(new AgentEngineFactory(parts));
+        return new AgentSessions(new AgentEngineFactory(parts), new ApiLimits());
     }
 
     /// <summary>

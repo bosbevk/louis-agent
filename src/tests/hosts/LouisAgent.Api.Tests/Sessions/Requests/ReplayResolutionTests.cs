@@ -1,3 +1,4 @@
+using LouisAgent.Api.Config.Limits;
 using LouisAgent.Api.Sessions.Requests;
 using LouisAgent.Core.Sessions.Replay;
 using LouisAgent.SessionStream.Wire.Requests;
@@ -5,12 +6,11 @@ using LouisAgent.SessionStream.Wire.Requests;
 namespace LouisAgent.Api.Tests.Sessions.Requests;
 
 /// <summary>
-/// What an eval session does with the web is decided here, never by the runner (F18 step 4a.2, ADR 0029): one test per
-/// rule, in the order the rules apply. Written first: <c>TryResolve</c> threw <c>NotImplementedException</c> on the red
-/// run. From the review of 4a.2 (Louis, 2026-10-25): a run tag doesn't make a session an eval (the orchestrator sends
-/// one on every fix session), so an eval marks itself by sending <c>replay</c>, even an empty <c>{}</c>, and the
-/// instance default only fills in a missing <c>web</c>. The tests that send no <c>replay</c> expect none, whatever the
-/// default, and were red against the rule that applied the default to every run-tagged session.
+/// What an eval session does with the web is decided here, never by the runner (ADR 0029): one test per rule, in the
+/// order the rules apply. A run tag doesn't make a session an eval (the orchestrator sends one on every fix session),
+/// so an eval marks itself by sending <c>replay</c>, even an empty <c>{}</c>, and the instance default only fills in a
+/// missing <c>web</c>. The tests that send no <c>replay</c> expect none, whatever the default. A tag longer than the
+/// host's length is refused.
 /// </summary>
 public class ReplayResolutionTests
 {
@@ -171,7 +171,7 @@ public class ReplayResolutionTests
         Assert.That(Resolve(Request(replay: new ReplayRequest(null, null))).Replay, Is.Null);
     }
 
-    // Rule 4: model: true is for web replay only (F18 step 4e).
+    // Rule 4: model: true is for web replay only.
 
     /// <summary>Replaying the web can replay the model's answers too.</summary>
     [Test]
@@ -293,10 +293,12 @@ public class ReplayResolutionTests
     [Test]
     public void ReplayOf_IsATag_ShortAndPrintable()
     {
-        Assert.That(Request(replay: new ReplayRequest("replay", new string('x', 200))).InvalidTag(), Is.Null);
-        Assert.That(Request(replay: new ReplayRequest("replay", new string('x', 201))).InvalidTag(),
-            Is.EqualTo("replay.of"));
-        Assert.That(Request(replay: new ReplayRequest("replay", "a\nb")).InvalidTag(), Is.EqualTo("replay.of"));
-        Assert.That(Request().InvalidTag(), Is.Null);
+        var limits = new ApiLimits { TagLength = 100 };
+
+        Assert.That(Request(replay: new ReplayRequest("replay", new string('x', 100))).InvalidTag(limits), Is.Null);
+        Assert.That(Request(replay: new ReplayRequest("replay", new string('x', 101))).InvalidTag(limits),
+            Is.EqualTo("replay.of"), "longer than the host's length");
+        Assert.That(Request(replay: new ReplayRequest("replay", "a\nb")).InvalidTag(limits), Is.EqualTo("replay.of"));
+        Assert.That(Request().InvalidTag(limits), Is.Null);
     }
 }

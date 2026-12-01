@@ -1,5 +1,7 @@
 using LouisAgent.Api.Config;
+using LouisAgent.Api.Config.Limits;
 using LouisAgent.Api.Config.Settings;
+using Microsoft.Extensions.DependencyInjection;
 using LouisAgent.Core.Config;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
@@ -44,7 +46,9 @@ public class ApiSettingsTests
         Assert.That(With(("Admin:Key", "  "), ("ApiKey", " api ")).Admin.Key, Is.EqualTo("api"));
     }
 
-    /// <summary>The door opens on the names it's given, blanks dropped, and a cap above 0; a blank salt is none.</summary>
+    /// <summary>
+    /// The door opens on the names it's given, blanks dropped, and a cap above 0; a blank salt is none.
+    /// </summary>
     [Test]
     public void TheDoor_NamesItsIdentities_AndItsCap()
     {
@@ -94,4 +98,38 @@ public class ApiSettingsTests
         Assert.That(() => With((key, value)),
             Throws.InstanceOf<Exception>().With.Message.Contains(named)
                 .And.Matches<Exception>(e => e is OptionsValidationException or InvalidOperationException));
+
+    /// <summary>
+    /// The API's limits as a host binds them, from <c>Api:Limits</c>, with these keys; every other keeps its default.
+    /// </summary>
+    private static ApiLimits LimitsWith(params (string Key, string Value)[] settings)
+    {
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(settings.Select(s =>
+                KeyValuePair.Create<string, string?>($"{ApiSettingsBinding.LimitsSection}:{s.Key}", s.Value)))
+            .Build();
+        var services = new ServiceCollection();
+        services.AddSingleton<IConfiguration>(configuration);
+        ApiSettingsBinding.Add(services);
+        using var provider = services.BuildServiceProvider();
+        return provider.GetRequiredService<ApiLimits>();
+    }
+
+    /// <summary>The API's limits are read from their section, and keep today's where nothing is set.</summary>
+    [Test]
+    public void TheApisLimits_AreReadFromTheirSection()
+    {
+        var limits = LimitsWith(("AttachmentCharacters", "10"), ("IdleChat", "00:30:00"));
+
+        Assert.That((limits.AttachmentCharacters, limits.IdleChat, limits.PageCharacters, limits.TagLength),
+            Is.EqualTo((10, TimeSpan.FromMinutes(30), 6_000, 200)));
+    }
+
+    /// <summary>A limit outside its range stops the start, naming its key.</summary>
+    [TestCase("AttachmentCharacters", "0")]
+    [TestCase("PageCharacters", "-1")]
+    [TestCase("TagLength", "0")]
+    public void ALimitOutsideItsRange_StopsTheStart_NamingIt(string key, string value) =>
+        Assert.That(() => LimitsWith((key, value)),
+            Throws.TypeOf<OptionsValidationException>().With.Message.Contains(key));
 }

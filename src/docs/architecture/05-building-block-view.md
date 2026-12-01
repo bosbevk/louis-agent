@@ -60,7 +60,7 @@ own container (`docker compose run --rm -T acp-server`).
 
 The API keeps its sessions in memory (`AgentSessions`). A session answers one message at a time, and a second one
 while it's busy gets a 409. If the client disconnects, or calls `POST /v1/sessions/{id}/cancel`, the reply stops.
-A session that sits idle for 4 hours is dropped.
+A session that sits idle for the host's `Api:Limits:IdleChat`, 4 hours unless it says otherwise, is dropped.
 
 A session picks its toolsets when it opens, with `POST /v1/sessions` and `{ "toolsets": [...] }`. It gets the engine
 of that profile from `AgentEngineFactory`, and keeps it for its whole life. No list means `skills` only, and a name

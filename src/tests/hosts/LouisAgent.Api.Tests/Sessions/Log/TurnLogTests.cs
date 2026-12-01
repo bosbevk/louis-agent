@@ -1,3 +1,4 @@
+using LouisAgent.Api.Config.Limits;
 using LouisAgent.Api.Sessions;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Sessions.SubSessions;
@@ -44,7 +45,7 @@ public class TurnLogTests
             .WithToolsets([]).WithUsage(new ListUsageSink()).Build();
         var session =
             new AgentSession("sess_log", engine, [TestToolset.Web.Wire()], 0, UsageTags.None,
-                new SubSessionRegistry(new DelegationLimits()))
+                new SubSessionRegistry(new DelegationLimits()), new ApiLimits())
             {
                 Page = new PageRequest("/framework/packs", "Packs", "Every pack.", Focus: "framework"),
             };

@@ -1,0 +1,32 @@
+// The data annotations' Range, the one the options validator reads.
+
+using SettingRange = System.ComponentModel.DataAnnotations.RangeAttribute;
+
+namespace LouisAgent.Api.Config.Limits;
+
+/// <summary>
+/// The API's own limits, <c>Api:Limits</c>: how long an idle chat stays in memory, what a chat may send and keep, and
+/// what the API's own routes read. Each value is today's by default, and one outside its range stops the host as it
+/// starts, naming its key. The engine's limits are core's, in <c>Limits</c>.
+/// </summary>
+public sealed class ApiLimits
+{
+    /// <summary>How long a chat nobody uses stays in memory before the next new chat drops it: 4 hours.</summary>
+    [SettingRange(typeof(TimeSpan), "00:00:01", "10675199.02:48:05")]
+    public TimeSpan IdleChat { get; set; } = TimeSpan.FromHours(4);
+
+    /// <summary>
+    /// The most an attached text may hold, in characters; past it, the model reads and the chat keeps its start:
+    /// 100,000.
+    /// </summary>
+    [SettingRange(1, int.MaxValue)]
+    public int AttachmentCharacters { get; set; } = 100_000;
+
+    /// <summary>The most of a page's text a message carries, in characters: 6,000.</summary>
+    [SettingRange(1, int.MaxValue)]
+    public int PageCharacters { get; set; } = 6_000;
+
+    /// <summary>The longest a session's tag may be, such as its task or its run, in characters: 200.</summary>
+    [SettingRange(1, int.MaxValue)]
+    public int TagLength { get; set; } = 200;
+}

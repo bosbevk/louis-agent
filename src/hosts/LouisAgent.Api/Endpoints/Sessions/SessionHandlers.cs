@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using LouisAgent.Api.Config.Limits;
 using LouisAgent.Api.Sessions.Opening;
 using LouisAgent.Composition.Logging;
 using LouisAgent.Composition.Logging.Content;
@@ -53,24 +54,26 @@ using TurnAnswer = Microsoft.AspNetCore.Http.HttpResults.Results<
 namespace LouisAgent.Api.Endpoints.Sessions;
 
 /// <summary>
-/// A chat's sessions as named methods: opened with the toolsets, role and LLM profile they keep (F5, F21, F30), read,
-/// cancelled, deleted, and each message answered as a stream of events in the session's format.
+/// A chat's sessions as named methods: opened with the toolsets, role and LLM profile they keep, read, cancelled,
+/// deleted, and each message answered as a stream of events in the session's format, within the API's limits.
 /// </summary>
 /// <remarks>
 /// Introduce Parameter Object (Fowler), with the object owning the behaviour: the routes share the host the agent was
-/// built as, its default web replay (parsed once, at start-up, so a bad value stops the API) and its recordings, so
-/// they live here and each route is a named method. Each returns <c>TypedResults</c> with its answers declared; the
-/// replies are written with <c>SessionJson.SnakeCase</c>, which writes the sessions API's JSON exactly as before, and
-/// opening a session answers <c>CreatedJson</c> (the unattended run's finding 2).
+/// built as, its default web replay (parsed once, at start-up, so a bad value stops the API), its recordings and the
+/// API's limits, so they live here and each route is a named method. Each returns <c>TypedResults</c> with its answers
+/// declared; the replies are written with <c>SessionJson.SnakeCase</c>, the sessions API's JSON, and opening a
+/// session answers <c>CreatedJson</c>.
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0039-api-routes-under-v1.md">ADR 0039: the API routes live under /v1</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0045-typed-answers-and-a-shared-contract.md">ADR 0045: typed answers and a shared contract</seealso>
-internal sealed class SessionHandlers(AgentHostContext host)
+/// <param name="host">The host the agent was built as.</param>
+/// <param name="limits">The API's limits: a tag's length, an attachment's and a page's.</param>
+internal sealed class SessionHandlers(AgentHostContext host, ApiLimits limits)
 {
     private readonly WebReplayMode _defaultReplay = SessionReplay.DefaultMode(host.Agent.WebReplay);
     private readonly ReplayStore? _recordings = ReplayStore.From(host.Agent);
 
-    // A line per turn beside the ledger, for the admin's overview (F127.8); none when the ledger is off.
+    // A line per turn beside the ledger, for the admin's overview; none when the ledger is off.
     private readonly TurnLog _turns = new(host.Agent.UsageLedger ? host.Agent.LogDirectory : null);
 
     /// <summary>The API's log, for who opened which session.</summary>
@@ -84,14 +87,14 @@ internal sealed class SessionHandlers(AgentHostContext host)
     public async Task<CreatedAnswer> CreateSession(CreateSessionRequest? request, AgentSessions sessions,
         ClaimsPrincipal principal, HttpContext context, OpenDoor door, AgentEngineFactory engines)
     {
-        // A visitor the door admitted (F109.3) gets the open identity it admitted, and that identity's own toolsets,
+        // A visitor the door admitted gets the open identity it admitted, and that identity's own toolsets,
         // whatever the body asked.
         string? admitted = OpenDoor.AdmittedIdentity(context);
         if (admitted is not null)
             request = NarrowToTheOpenIdentity(request, admitted, engines, OpenDoor.IsOperatorsRun(context));
-        if (request?.InvalidTag() is { } invalid)
+        if (request?.InvalidTag(limits) is { } invalid)
         {
-            var tooLong = new InvalidTagHoles(invalid, CreateSessionRequestReading.MaxTagLength);
+            var tooLong = new InvalidTagHoles(invalid, limits.TagLength);
             return RefuseBadRequest(MessageText.Format(ApiUserText.InvalidTag, tooLong));
         }
 
@@ -101,20 +104,20 @@ internal sealed class SessionHandlers(AgentHostContext host)
             return RefuseBadRequest(MessageText.Format(ApiUserText.UnknownTimeZone, unknownZone));
         }
 
-        // "stream" names the format the session's events are written in (F18 step 1f).
+        // "stream" names the format the session's events are written in.
         if (ReadFormat(request) is not { } format) return RefuseUnknownFormat(request!.Stream);
         if (!ReplayResolution.TryResolve(request, _defaultReplay, host.Agent.KeepsRecordings, out var replay,
                 out string? refusal))
             return RefuseBadRequest(refusal!);
 
         // A trial recorded again (the runner's one retry) starts afresh, so a replay sees the second attempt, not the
-        // first (F18 step 5a).
+        // first.
         if (_recordings is not null && ReplayResolution.FreshTrial(request, replay) is { } fresh)
             await _recordings.StartTrialAsync(fresh);
 
-        // Who opened it, when a signed-in person did (F61.2): read from the cookie's claims, never from the body.
+        // Who opened it, when a signed-in person did: read from the cookie's claims, never from the body.
         var opener = SessionOpener.Of(principal);
-        // A visitor's session carries their day's tag (F7.1), made here from the address the door counted, never
+        // A visitor's session carries their day's tag, made here from the address the door counted, never
         // asked of the body, so nobody can name another visitor's.
         var tags = request is null
             ? null
@@ -151,7 +154,7 @@ internal sealed class SessionHandlers(AgentHostContext host)
     }
 
     /// <summary>
-    /// The session's work, step by step (F127.4.2): 404 for an unknown session, 409 while it is still answering, since
+    /// The session's work, step by step: 404 for an unknown session, 409 while it is still answering, since
     /// its conversation is being written.
     /// </summary>
     public async Task<WorkAnswer> GetSessionWork(string id, AgentSessions sessions)
@@ -182,23 +185,23 @@ internal sealed class SessionHandlers(AgentHostContext host)
     public async Task<TurnAnswer> SendMessage(string id, SendMessageRequest request, AgentSessions sessions,
         OpenDoor door, HttpContext http)
     {
-        // A chat this instance no longer holds is read back from the store and opened again (F43.1).
+        // A chat this instance no longer holds is read back from the store and opened again.
         if (await sessions.GetAsync(id) is not { } session) return RefuseUnknownSession(id);
-        string prompt = TurnStream.BuildPrompt(request);
+        string prompt = TurnStream.BuildPrompt(request, limits);
         if (string.IsNullOrWhiteSpace(prompt)) return RefuseBadRequest(MessageText.Format(ApiUserText.EmptyMessage));
-        // A photo or a PDF is checked and kept before the turn starts, so a refused one starts nothing (F171.1).
+        // A photo or a PDF is checked and kept before the turn starts, so a refused one starts nothing.
         if (!session.Files.TryKeep(request.Attachments ?? [], out string refusal)) return RefuseBadRequest(refusal);
         if (!session.TryStartTurn(http.RequestAborted, out var turn)) return RefuseBusy(session);
 
-        // The agents' windows on the visitor's screen, for an ask to one of them this turn (FX134).
+        // The agents' windows on the visitor's screen, for an ask to one of them this turn.
         session.Windows = request.Windows ?? [];
         // The page it came from, for the turn's line in the log; a message that sends none keeps the last one's.
         session.Page = request.Page ?? session.Page;
-        // The session keeps its attachments, so a later turn can still hand them to a subagent (F22).
+        // The session keeps its attachments, so a later turn can still hand them to a subagent.
         foreach (var attachment in (request.Attachments ?? []).Where(attachment => attachment.Bytes is null))
             session.Remember(attachment.Name, attachment.Content);
 
-        // Where the user is, said once, in the first message: per session, so not in the shared system prompt (F22).
+        // Where the user is, said once, in the first message: per session, so not in the shared system prompt.
         if (session.Turns == 1 && session.Place is { Location: { } location } place)
         {
             var where = new UserPlaceHoles(location,
@@ -207,13 +210,13 @@ internal sealed class SessionHandlers(AgentHostContext host)
         }
 
         // The engine paces the words when its host turned STREAM_PACE on, and says so before the first word, so a page
-        // leaves its own pacer off and the words are paced once (F156).
+        // leaves its own pacer off and the words are paced once.
         if (host.Agent.StreamPace) http.Response.Headers[ApiHeaders.StreamPaced] = ApiHeaders.StreamPacedOn;
 
-        // The site's budgets, when it takes them, are asked before each of the turn's model requests (F7.2).
+        // The site's budgets, when it takes them, are asked before each of the turn's model requests.
         var budgets = http.RequestServices.GetService<IBudgetCheck>();
         // The chat's tags for this turn, a visitor's day worked out now, which the budgets and the ledger both read
-        // (FX274), so a chat open across midnight counts toward the new day everywhere.
+        // so a chat open across midnight counts toward the new day everywhere.
         var turnTags = door.TagsForTurn(session.Id, session.Tags);
         return TypedResults.ServerSentEvents(TurnStream.StreamTurnAsync(session.Engine, session, prompt, turn, _turns,
             sessions.TurnSaveFor(session, request), budgets, turnTags));
@@ -241,7 +244,7 @@ internal sealed class SessionHandlers(AgentHostContext host)
 
     /// <summary>
     /// The 409 for a session that is still answering, naming it in the address to cancel it; logged with how long its
-    /// turn has run and whether it was cancelled, so a stuck chat can be told apart from a busy one (FX252).
+    /// turn has run and whether it was cancelled, so a stuck chat can be told apart from a busy one.
     /// </summary>
     internal static JsonHttpResult<ApiError> RefuseBusy(AgentSession session)
     {
@@ -257,7 +260,7 @@ internal sealed class SessionHandlers(AgentHostContext host)
 
     /// <summary>
     /// What a visitor's session is allowed to be: the open identity the door admitted, the toolsets of its own packs
-    /// and, when it may ask other agents (F127.3.1), the <c>agents</c> toolset where this instance can reach them,
+    /// and, when it may ask other agents, the <c>agents</c> toolset where this instance can reach them,
     /// nothing more, tagged for the ledger; the place they shared stays, since it only tells the agent where they are.
     /// An operator's run gets the same agent, and keeps its run, its task and its recording, untagged as a visitor's.
     /// </summary>
@@ -267,8 +270,8 @@ internal sealed class SessionHandlers(AgentHostContext host)
         var who = engines.Catalog.Identity(identity);
         List<string> toolsets = who is null ? [] : [.. engines.Catalog.ToolsetsOf(who)];
         // Optional: an instance with no AGENT_PEERS leaves it out, and the visitor still gets the identity.
-        if (who is { Calls.Count: > 0 }) toolsets.Add(AgentSessions.AgentsToolset + ToolsetCatalog.OptionalMark);
-        // An operator's run (F126.3.1, an eval) keeps its run, its task and its recording, and is no visitor's session.
+        if (who is { Calls.Count: > 0 }) toolsets.Add($"{AgentSessions.AgentsToolset}{ToolsetCatalog.OptionalMark}");
+        // An operator's run (an eval) keeps its run, its task and its recording, and is no visitor's session.
         if (operatorsRun)
             return new CreateSessionRequest(request?.Task, request?.Run, null, toolsets, Location: request?.Location,
                 TimeZone: request?.TimeZone, Replay: request?.Replay, Identity: identity);
