@@ -162,6 +162,32 @@ public class PageFetcherTests
         Assert.That(failure.HttpRequestError, Is.EqualTo(HttpRequestError.ConfigurationLimitExceeded));
     }
 
+    /// <summary>A site that never answers is given up on within the host's wait, not the fetcher's own.</summary>
+    [Test]
+    public async Task ASiteThatNeverAnswers_IsGivenUpOn_WithinTheHostsWait()
+    {
+        var fetcher = new PageFetcher(new WebLimits { FetchTimeout = TimeSpan.FromMilliseconds(300) },
+            new NeverAnswers(), FakeDns.Public);
+
+        var fetch = fetcher.GetFollowingRedirectsAsync(new Uri("https://a.com/slow"));
+        var first = await Task.WhenAny(fetch, Task.Delay(TimeSpan.FromSeconds(5)));
+
+        Assert.That(first, Is.SameAs(fetch));
+        Assert.That(() => fetch, Throws.InstanceOf<OperationCanceledException>());
+    }
+
+    /// <summary>A site that takes the request and never answers.</summary>
+    private sealed class NeverAnswers : HttpMessageHandler
+    {
+        /// <summary>Waits until the fetcher gives up.</summary>
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,
+            CancellationToken cancellationToken)
+        {
+            await Task.Delay(Timeout.Infinite, cancellationToken);
+            return new HttpResponseMessage();
+        }
+    }
+
     /// <summary>The fetcher says the host's page size: 1.5 MB set, today's 5 MB by default.</summary>
     [Test]
     public void TheFetcher_SaysTheHostsLargestPage()

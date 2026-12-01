@@ -319,6 +319,20 @@ behaviour unchanged, one source for every environment. Skill 18 in [GOAL.md](../
   theirs while the host is composed, since what they register depends on it, and record the section the same way:
   the accounts (no database, no account service), the site's résumé store (its folder), and a pack's settings (the
   catalogue is built from them).
+- **2026-12-01, C-A, where the interpreters live: "Agent:Scripts, exposed through IPackContext.Scripts".** One
+  `ScriptInterpreters` type in Composition holds PythonPath, PythonVenv, PowerShellPath and BashPath (SKILL_SHELL
+  dropped); core's `AgentOptions` binds it as `Agent:Scripts`, and the engine hands the same one to core's skills and,
+  through a required `IPackContext.Scripts` with no default, to the shell pack, so a skill and a tool run the same
+  Python and install into the same virtual environment.
+- **2026-12-01, the coding eval's recording after C-A: "record once, before the PR".** A recording made now goes
+  stale again at C1, so the evals whose replays are red are recorded live once, after the last change to what the
+  model reads; until then each step reads why the replay fails, and stops if it is for any other reason.
+- **2026-12-01, third review, the fetch timeout: "a web limit".** `WebLimits` gains `FetchTimeout`, 20 seconds by
+  default, bounded as `PageLoadTimeout` is, read as `Limits:Web:FetchTimeout`; `PageFetcher` sets its client's wait
+  from it, the robots fetcher with it. No tool description changes; the search providers' own 20 seconds are a
+  finding of their own.
+- **2026-12-01, third review, what AttachmentCharacters bounds: "Everything kept".** The saved turn keeps the cut
+  text through the same `AttachmentCut`, so the database never holds more of an attachment than a chat can use.
 
 ---
 [Docs index](../README.md) · Related: [Plans](README.md) · [Work log](../work-log.md)

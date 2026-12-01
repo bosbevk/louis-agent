@@ -28,10 +28,10 @@ public sealed class PageFetcher : IPageFetcher
     /// <summary>What every request tells the site it is.</summary>
     private const string UserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) louis-agent/1.0";
 
-    /// <summary>How long one request may take.</summary>
-    private static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(20);
-
-    /// <summary>The host's web limits: the redirects one fetch follows and the most a page may weigh.</summary>
+    /// <summary>
+    /// The host's web limits: how long a request may take, the redirects one fetch follows and the most a page may
+    /// weigh.
+    /// </summary>
     private readonly WebLimits _limits;
 
     private readonly HttpClient _http;
@@ -63,7 +63,7 @@ public sealed class PageFetcher : IPageFetcher
             : new RecordedFetchHandler(replay, limits) { InnerHandler = inner };
         _http = new HttpClient(recorded, disposeHandler: true)
         {
-            Timeout = RequestTimeout,
+            Timeout = limits.FetchTimeout,
             MaxResponseContentBufferSize = limits.PageBytes
         };
         _http.DefaultRequestHeaders.UserAgent.ParseAdd(UserAgent);

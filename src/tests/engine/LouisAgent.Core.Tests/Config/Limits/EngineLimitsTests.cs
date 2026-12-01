@@ -46,8 +46,9 @@ public class EngineLimitsTests
                 Is.EqualTo((TimeSpan.FromSeconds(60), 16, TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(10),
                     TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(3))));
             Assert.That((limits.Web.PageBytes, limits.Web.Redirects, limits.Web.BrowserPages,
-                    limits.Web.PageLoadTimeout, limits.Web.PageSettleTimeout),
-                Is.EqualTo((5L * 1024 * 1024, 5, 4, TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(10))));
+                    limits.Web.PageLoadTimeout, limits.Web.PageSettleTimeout, limits.Web.FetchTimeout),
+                Is.EqualTo((5L * 1024 * 1024, 5, 4, TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(10),
+                    TimeSpan.FromSeconds(20))));
         });
     }
 
@@ -56,10 +57,11 @@ public class EngineLimitsTests
     public void AValueGiven_IsReadFromItsPartsSection()
     {
         var limits = BoundSettings.Limits(("Turns:ToolRounds", "7"), ("Delegation:LookupTimeout", "00:00:30"),
-            ("Host:Engines", "8"), ("Web:PageBytes", "1048576"));
+            ("Host:Engines", "8"), ("Web:PageBytes", "1048576"), ("Web:FetchTimeout", "00:00:45"));
 
         Assert.That((limits.Turns.ToolRounds, limits.Delegation.LookupTimeout, limits.Host.Engines,
-            limits.Web.PageBytes), Is.EqualTo((7, TimeSpan.FromSeconds(30), 8, 1_048_576L)));
+                limits.Web.PageBytes, limits.Web.FetchTimeout),
+            Is.EqualTo((7, TimeSpan.FromSeconds(30), 8, 1_048_576L, TimeSpan.FromSeconds(45))));
     }
 
     /// <summary>A limit of zero, or below, stops the start and names the limit.</summary>
@@ -67,6 +69,7 @@ public class EngineLimitsTests
     [TestCase("Delegation:AsksPerTurn", "-1", "AsksPerTurn")]
     [TestCase("Host:SkillScriptTimeout", "00:00:00", "SkillScriptTimeout")]
     [TestCase("Web:PageBytes", "0", "PageBytes")]
+    [TestCase("Web:FetchTimeout", "00:00:00", "FetchTimeout")]
     public void AZeroOrBelow_StopsTheStart_NamingTheLimit(string key, string value, string named)
     {
         var error = Assert.Throws<OptionsValidationException>(() => BoundSettings.Limits((key, value)))!;

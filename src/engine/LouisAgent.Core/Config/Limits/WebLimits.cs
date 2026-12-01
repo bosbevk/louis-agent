@@ -31,4 +31,8 @@ public sealed class WebLimits
     /// <summary>The longest the browser waits for a loaded page to stop changing.</summary>
     [SettingRange(typeof(TimeSpan), "00:00:01", "1.00:00:00")]
     public TimeSpan PageSettleTimeout { get; set; } = TimeSpan.FromSeconds(10);
+
+    /// <summary>How long one fetch's request may take before the site is given up on.</summary>
+    [SettingRange(typeof(TimeSpan), "00:00:01", "1.00:00:00")]
+    public TimeSpan FetchTimeout { get; set; } = TimeSpan.FromSeconds(20);
 }
