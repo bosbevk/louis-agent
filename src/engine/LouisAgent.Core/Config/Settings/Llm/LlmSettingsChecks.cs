@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Config.Messages;
 using LouisAgent.Core.Config.Messages.Holes.Llm;
@@ -11,7 +10,7 @@ namespace LouisAgent.Core.Config.Settings.Llm;
 /// name it; the host's profile among them; and each profile's settings ones that can work. A host with any of them
 /// wrong doesn't start, and says which profile and why.
 /// </summary>
-internal sealed partial class LlmSettingsChecks : IValidateOptions<LlmSettings>
+internal sealed class LlmSettingsChecks : IValidateOptions<LlmSettings>
 {
     /// <summary>Every failure in the settings, or success when there is none.</summary>
     public ValidateOptionsResult Validate(string? name, LlmSettings options)
@@ -29,7 +28,7 @@ internal sealed partial class LlmSettingsChecks : IValidateOptions<LlmSettings>
 
     /// <summary>A failure for each profile whose name isn't a plain lower-case word.</summary>
     private static IEnumerable<string> NamesNotPlain(LlmSettings options) =>
-        options.Profiles.Keys.Where(profile => !ProfileName().IsMatch(profile))
+        options.Profiles.Keys.Where(profile => !IsPlainName(profile))
             .Select(profile => new LlmProfileNameInvalidHoles(profile))
             .Select(notPlain => MessageText.Format(ConfigErrorMessage.LlmProfileNameInvalid, notPlain));
 
@@ -75,6 +74,6 @@ internal sealed partial class LlmSettingsChecks : IValidateOptions<LlmSettings>
     /// <summary>
     /// A profile's name: lower-case letters, digits and dashes, such as <c>ollama-triage</c>; never <c>Ollama</c>.
     /// </summary>
-    [GeneratedRegex("^[a-z0-9-]+$")]
-    private static partial Regex ProfileName();
+    private static bool IsPlainName(string name) =>
+        name.Length > 0 && name.All(c => char.IsAsciiLetterLower(c) || char.IsAsciiDigit(c) || c == '-');
 }
