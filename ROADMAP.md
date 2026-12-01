@@ -11,8 +11,13 @@
 
 ## In one minute
 
-louis-agent is an application framework for AI agents, in C# on .NET. Louis builds it to learn AI engineering, so
-the learning comes first and selling second (Louis, 2026-10-19). It rests on four ideas (Louis, 2026-11-07). The
+louis-agent is an AI bootstrap for .NET: a C# application framework in which the agent is already part of the app,
+so a developer installs the packages, adds an identity and its packs, names a host and has an AI application
+standing, instead of building the machinery around the agent first. (Bootstrap here means getting an app on its
+feet, not the CSS library our web uses.) It sits a level above an agent framework such as Microsoft Agent Framework,
+which gives the parts for agents and workflows and leaves the application around them to the developer.
+
+Louis builds it to learn AI engineering, so the learning comes first and selling second (Louis, 2026-10-19). It rests on four ideas (Louis, 2026-11-07). The
 engine is how an agent runs, an identity is who it is, a pack is what it can do, and a workflow is how one agent
 delegates to another and decides on what comes back. The framework is open source under MIT
 ([ADR 0135](src/docs/adr/0135-licence-mit.md)) and ships as NuGet packages.
@@ -183,7 +188,9 @@ Then F39 Part A, the workflow. It brings one delegation function, typed results 
 code. A hand-off carries the conversation across, and one policy limits the whole tree of delegations. Its typed
 results read a delegated answer inside F42's frame, which is why F42 comes first. Then the triage example gets its
 real workflow and its second department (F106.3.3, F106.3.5). Someone who has never seen this repository tries the
-docs (F106.2). And the same app is built in Microsoft Agent Framework and measured beside ours (F106.4).
+docs (F106.2). And the same small app, with sign-in, a cost limit and an eval, is built in Microsoft Agent Framework
+and beside it in ours, and measured by the slogan's question: how much of the code is about the agent, and how much
+only makes it run (F106.4, Louis's pick, 2026-12-01).
 
 Then the packages are hardened, the six jobs of the [Phase 10 draft](src/docs/plans/phase-10-engine-package.md)'s
 Stage A (F74), and the engine release is tagged.

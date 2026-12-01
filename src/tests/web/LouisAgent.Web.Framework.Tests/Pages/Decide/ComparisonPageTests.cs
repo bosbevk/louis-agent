@@ -32,7 +32,7 @@ public class ComparisonPageTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(cut.Find("h1").TextContent.Trim(), Is.EqualTo("Beside the others."));
+            Assert.That(cut.Find("h1").TextContent.Trim(), Is.EqualTo("A level above the parts."));
             Assert.That(cut.FindAll("th[scope=col]").Select(th => th.TextContent.Trim()),
                 Is.SupersetOf(new[] { "louis-agent", "Microsoft Agent Framework", "Semantic Kernel" }));
             Assert.That(FrameworkContents.All.Pages.Select(entry => entry.Address), Does.Contain("/comparison"));
@@ -70,6 +70,30 @@ public class ComparisonPageTests
                     "How you extend it", "Prompts", "Where you reach it", "Guards", "Sessions and memory"
                 }));
             Assert.That(website.Ours, Does.Contain("Blazor sites built from parts"));
+        });
+    }
+
+    /// <summary>
+    /// louis-agent is an AI bootstrap for .NET, a level above the agent parts the others give, so the page says so at
+    /// the top, and the table names what comes with the app around the agent: its users and tenants, limits on what
+    /// it spends, and how it is measured, each held to the file that does it.
+    /// </summary>
+    [Test]
+    public void TheTable_SaysWhatComesWithTheApp()
+    {
+        using var ctx = Context();
+
+        var cut = ctx.Render<ComparisonPage>();
+        var topics = Comparisons.All.Select(claim => claim.Topic).ToList();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(cut.Find("section#top p.summary").TextContent, Does.Contain("an AI bootstrap for .NET"));
+            Assert.That(topics, Is.SupersetOf(new[] { "Users and tenants", "Limits on spend", "Measuring an agent" }));
+            Assert.That(Comparisons.Claims[ComparisonTopic.UsersAndTenants].Proof,
+                Is.EqualTo("src/hosts/LouisAgent.Accounts/Tenants/TenantMiddleware.cs"));
+            Assert.That(Comparisons.Claims[ComparisonTopic.LimitsOnSpend].Proof,
+                Is.EqualTo("src/hosts/LouisAgent.Api.Contracts/Budgets/BudgetAction.cs"));
         });
     }
 

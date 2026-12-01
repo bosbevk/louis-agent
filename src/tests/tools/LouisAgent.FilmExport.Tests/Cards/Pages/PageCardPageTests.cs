@@ -49,7 +49,7 @@ public class PageCardPageTests
         Assert.Multiple(() =>
         {
             Assert.That(page.Split("data:image/png;base64,AQID").Length - 1, Is.EqualTo(1), "the name, once");
-            Assert.That(page, Does.Contain(">The C# AI agent framework<"));
+            Assert.That(page, Does.Contain(">The AI bootstrap for .NET<"));
             Assert.That(page, Does.Contain(">framework.louis-agent.dev<"));
             Assert.That(Hole.IsMatch(page), Is.False, "no placeholder is left");
         });

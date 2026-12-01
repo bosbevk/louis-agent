@@ -61,7 +61,7 @@ names, through the places' `PlaceLayout`. The layout is the framework's frame, `
 
 ![The site's frame: SiteShell in its docs layout, with the brand, the pages' menu, the page and its page turns](diagrams/LouisAgent.SiteFramework-components-layout.svg)
 
-The header carries the louis-agent wordmark and the line "The C# AI agent framework", and on its right the search
+The header carries the louis-agent wordmark and the line "The AI bootstrap for .NET", and on its right the search
 and Ask Orbi. The left column is the docs' menu, the framework's pages under their groups. The middle column is the page,
 with the page before and after at its foot. The right column holds the framework Orbi, docked, and while Orbi is
 closed, on an extra-large screen, "On this page", the page's sections, the same list the frame's section index
@@ -146,7 +146,7 @@ without the films, each demo's docs and the packs'. `DOCS_ROOT` points at them. 
 `site-framework` profile runs it on 127.0.0.1:5085, reading the docs from the repo itself (`DOCS_ROOT=../../..`). The site lists every page in `wwwroot/sitemap.xml`, one address each and no section (ADR 0128), and `robots.txt` names it.
 
 A link to the site shows a share card of its own. The Overview, and any page with no card of its own, wears the
-site's card, `wwwroot/social-card.png`: the name large, "The C# AI agent framework" and the address, which
+site's card, `wwwroot/social-card.png`: the name large, "The AI bootstrap for .NET" and the address, which
 `index.html` names with words that say what it shows. Every other page wears a card of its own in
 `wwwroot/social-cards/`, named for its address: the site's name small, the page's own name large, its first heading
 under it and its address on a grey band, in flat's light look. Beside each picture is a text file with the card's
