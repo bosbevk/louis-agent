@@ -1,3 +1,4 @@
+using LouisAgent.Composition.Web.Fetching;
 using LouisAgent.Packs.Docs.Tools;
 
 namespace LouisAgent.Packs.Docs.Tests.Tools;
@@ -73,8 +74,18 @@ public class DocsToolsTests
             Assert.That(_tools.ReadDoc($"../outside-{Path.GetFileName(_root)}.md"), Does.Contain("outside the docs"));
             Assert.That(_tools.ReadDoc("film.webp"), Does.Contain("not a doc"));
             Assert.That(_tools.ReadDoc("adr/0002-nothing.md"), Does.Contain("no doc at"));
-            Assert.That(_tools.ReadDoc("huge.md"), Does.Contain("over 1 MB"));
+            Assert.That(_tools.ReadDoc("huge.md"), Does.Contain($"over {new ByteSize(DocsTools.MostBytes).Text}"));
         });
+    }
+
+    /// <summary>The cap is exactly one megabyte, the size its message names: just over a million bytes is read.</summary>
+    [Test]
+    public void ADocUnderOneMegabyte_IsReadWhole()
+    {
+        File.WriteAllText(Path.Combine(_root, "long.md"), new string('x', 1_000_001));
+
+        Assert.That((_tools.ReadDoc("long.md").Length, new ByteSize(DocsTools.MostBytes).Text),
+            Is.EqualTo((1_000_001, "1 MB")));
     }
 
     /// <summary>A search names the doc and the line, case ignored; nothing found says so.</summary>
@@ -87,9 +98,9 @@ public class DocsToolsTests
     }
 
     /// <summary>
-    /// F126.5.1: a search goes through the docs in the order of their paths as it shows them, with <c>/</c>, so it
-    /// answers the same on Windows and Linux. Sorted by the system's full path, Windows' <c>\</c> put <c>aA.md</c>
-    /// before <c>a/x.md</c> and Linux's <c>/</c> after it, and a replay recorded on one stopped on the other.
+    /// A search goes through the docs in the order of their paths as it shows them, with <c>/</c>, so it answers the
+    /// same on Windows and Linux. Sorted by the system's full path, Windows' <c>\</c> would put <c>aA.md</c> before
+    /// <c>a/x.md</c> and Linux's <c>/</c> after it, and a replay recorded on one would stop on the other.
     /// </summary>
     [Test]
     public void ASearch_GoesInTheOrderOfItsPathsWithSlashes_OnEverySystem()

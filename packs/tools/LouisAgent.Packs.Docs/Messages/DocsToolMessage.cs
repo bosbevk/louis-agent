@@ -25,7 +25,7 @@ public enum DocsToolMessage
     [Holes(typeof(NotADocHoles))]
     NotADoc,
 
-    [Description("'{Path}' is over 1 MB; a doc that size is not read whole. Search it instead.")]
+    [Description("'{Path}' is over {Max}; a doc that size is not read whole. Search it instead.")]
     [Holes(typeof(DocTooLargeHoles))]
     DocTooLarge,
 

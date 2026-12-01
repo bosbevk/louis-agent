@@ -258,6 +258,10 @@ behaviour unchanged, one source for every environment. Skill 18 in [GOAL.md](../
   builder binds every pack's options; the four coding programs call `.AddCoding()`, tests build the catalogue with
   `new LouisAgentBuilder(configuration).AddCoding().BuildCatalog()`, and the constructor scan leaves optional
   parameters at their defaults. Louis, of ADR 0137: "an agent ships as one package… one Add method".
+- **2026-12-01, step 7d, the packs' own caps: "no pack cap becomes a setting".** This narrows the plan's scope for
+  the packs. A cap is the tool's own working and stays a named constant inside it; one becomes a setting only when a
+  host shows a need for it. A message that states a size takes a hole filled from that constant (the docs pack's
+  "over 1 MB"), and a test holds that every number a tool's description states equals its constant.
 
 ---
 [Docs index](../README.md) · Related: [Plans](README.md) · [TODO](../../../TODO.md)

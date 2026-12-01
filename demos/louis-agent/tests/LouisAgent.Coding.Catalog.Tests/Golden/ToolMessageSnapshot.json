@@ -74,7 +74,7 @@
   "DirectoryRenamed": "Renamed directory from <From> to <To>",
   "DirectoryTree": "Directory tree for <Path> (depth: <Depth>):\n",
   "DocNotFound": "There is no doc at '<Path>'. ListDocs shows what is there.",
-  "DocTooLarge": "'<Path>' is over 1 MB; a doc that size is not read whole. Search it instead.",
+  "DocTooLarge": "'<Path>' is over <Max>; a doc that size is not read whole. Search it instead.",
   "DocumentContinues": "\n[Showing characters <Start>-<End> of <Length>. Call ReadDocument with startIndex=<End> to continue.]",
   "DocumentNoText": "<Path> has no text to read: a scanned PDF holds only images, and this tool has no OCR.",
   "DocumentTooLarge": "Document is larger than the <Megabytes> MB reading limit.",
