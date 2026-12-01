@@ -9,7 +9,6 @@ using LouisAgent.Core.Telemetry;
 using LouisAgent.Core.Web;
 using LouisAgent.Site.Resumes.Sources;
 using LouisAgent.SiteApi.Resumes;
-using LouisAgent.SiteNow;
 using LouisAgent.SiteNow.Hosting;
 
 namespace LouisAgent.SiteApi;
@@ -35,7 +34,7 @@ public static class SiteApiComposition
             // The CV's routes on the API's group: read by anyone, saved from the admin.
             .Routes(v1 => v1.MapSiteResume(resumes))
             // What we're busy with and what shipped lately, read from GitHub for /now.
-            .SiteNow(NowOptions.From(agent.Configuration))
+            .SiteNow()
             // The site's agents; the builder reads their packs' settings from the host's configuration.
             .AddGuide()
             .AddWheatfieldKitchen().AddKoringlandAttorneys().AddSeemeeuGuesthouse();

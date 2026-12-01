@@ -30,7 +30,7 @@ public class AcpOnTheBuilderTests
         var context = AgentHost.Build(new CoreSettings(TestPaths.Agent(), new LlmSettings(), new EngineLimits()),
             new NoModelFactory());
         var builder = Host.CreateApplicationBuilder([]);
-        builder.AddLouisAgent(_ => { });
+        builder.AddLouisAgent(agent => agent.Acp());
         // The context the test can build without this PC's settings, in place of the one built from the environment.
         builder.Services.AddSingleton(context);
         using var host = builder.Build();
@@ -55,7 +55,7 @@ public class AcpOnTheBuilderTests
     {
         var steps = new List<string>();
         var builder = Host.CreateApplicationBuilder([]);
-        builder.AddLouisAgent(_ => { });
+        builder.AddLouisAgent(agent => agent.Acp());
         var settings = new CoreSettings(TestPaths.Agent(), new LlmSettings(), new EngineLimits());
         builder.Services.AddSingleton(AgentHost.Build(settings, new NoModelFactory()));
         builder.Services.AddHostedService(_ => new RecordingService(steps));

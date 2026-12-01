@@ -6,7 +6,6 @@ using LouisAgent.Core.Anthropic;
 using LouisAgent.Core.Hosting.Builder;
 using LouisAgent.Core.Telemetry;
 using LouisAgent.Core.Web;
-using LouisAgent.SiteNow;
 using LouisAgent.SiteNow.Hosting;
 
 namespace LouisAgent.SiteFrameworkApi;
@@ -24,7 +23,7 @@ public static class SiteFrameworkApiComposition
         .Site<LouisAgent.SiteFramework.App>(FrameworkPageServices.Register,
             home: LouisAgent.SiteFramework.FrameworkAreas.Home)
         // What we're busy with and what shipped lately, read from GitHub for /now.
-        .SiteNow(NowOptions.From(agent.Configuration))
+        .SiteNow()
         // The framework Orbi's package adds its agent with one line; the builder reads its docs pack's settings.
         .AddFrameworkOrbi();
 }

@@ -1,4 +1,3 @@
-using LouisAgent.Accounts.Config;
 using LouisAgent.Accounts.Hosting;
 using LouisAgent.Api.Hosting;
 using LouisAgent.Core.Agent.Catalog;
@@ -21,7 +20,7 @@ public static class StarterApiComposition
     public static void Compose(LouisAgentBuilder agent) => agent
         .Anthropic().Ollama().OpenAi()
         .Web().Telemetry()
-        .Api().Accounts(AccountsOptions.From(agent.Configuration))
+        .Api().Accounts()
         // The web app's files, and any path that isn't an API route loads it: the landing as its own HTML.
         .Site<LouisAgent.Starter.App>(services =>
         {

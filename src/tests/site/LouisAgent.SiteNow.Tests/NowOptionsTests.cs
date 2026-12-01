@@ -12,7 +12,7 @@ public class NowOptionsTests
     [Test]
     public void TheToken_IsReadFromItsSetting()
     {
-        var options = NowOptions.From(Setting(" a-read-only-token "));
+        var options = Bound(" a-read-only-token ");
 
         Assert.That(options.GitHubToken, Is.EqualTo("a-read-only-token"));
     }
@@ -23,7 +23,7 @@ public class NowOptionsTests
     [TestCase("   ")]
     public void ABlankSetting_IsNoToken(string? value)
     {
-        var options = NowOptions.From(Setting(value));
+        var options = Bound(value);
 
         Assert.That(options.GitHubToken, Is.Null);
     }
@@ -39,9 +39,10 @@ public class NowOptionsTests
         Assert.That(options.ToString(), Does.Not.Contain("a-read-only-token"));
     }
 
-    /// <summary>A host's configuration that holds only the token's setting, with this value.</summary>
-    private static IConfiguration Setting(string? value) =>
+    /// <summary>The options bound, as the part binds them, from a configuration holding only the token.</summary>
+    private static NowOptions Bound(string? value) =>
         new ConfigurationBuilder()
             .AddInMemoryCollection([new KeyValuePair<string, string?>(NowOptions.GitHubTokenSetting, value)])
-            .Build();
+            .Build()
+            .GetSection(NowOptions.Section).Get<NowOptions>() ?? NowOptions.Unset;
 }

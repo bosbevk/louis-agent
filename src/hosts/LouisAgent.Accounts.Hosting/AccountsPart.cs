@@ -20,11 +20,12 @@ namespace LouisAgent.Accounts.Hosting;
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0137-a-host-composes-through-one-builder.md">ADR 0137: a host composes through one builder</seealso>
 public static class AccountsPart
 {
-    /// <summary>Takes the framework's accounts, on the database the options name.</summary>
-    public static LouisAgentBuilder Accounts(this LouisAgentBuilder agent, AccountsOptions options)
+    /// <summary>Takes the framework's accounts, on the database their section of the configuration names.</summary>
+    public static LouisAgentBuilder Accounts(this LouisAgentBuilder agent)
     {
+        // Read as they are named, since without a database no account service is registered at all.
         agent.Services.AddSingleton(new BoundSection(AccountsOptions.Section, typeof(AccountsOptions)));
-        agent.Services.AddAccounts(options);
+        agent.Services.AddAccounts(AccountsOptions.From(agent.Configuration));
         agent.Services.AddSingleton(new HostPart(HostStage.WhoYouAre, stage => stage.App.UseLouisAgentAccounts()));
         agent.Services.AddSingleton(new HostPart(HostStage.Routes, stage => stage.App.MapLouisAgentAccounts()));
         return agent;

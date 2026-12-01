@@ -12,7 +12,7 @@ using Microsoft.Extensions.Hosting;
 // The ACP server as Rider starts it, on the builder's host with the console lifetime, for the subprocess test of its
 // shutdown: the model waits until the stop cancels it, and the host says on stdout when it is disposed.
 var builder = Host.CreateApplicationBuilder(args);
-builder.AddLouisAgent(agent => agent.Console());
+builder.AddLouisAgent(agent => agent.Console().Acp());
 
 // The context made here, offline and without this machine's settings, in place of the one built from the environment.
 var workspace = new AgentOptions

@@ -1,4 +1,3 @@
-using LouisAgent.Accounts.Config;
 using LouisAgent.Accounts.Hosting;
 using LouisAgent.Api.Budgets.Hosting;
 using LouisAgent.Api.Evals.Hosting;
@@ -23,7 +22,7 @@ public static class CodingApiComposition
     public static void Compose(LouisAgentBuilder agent) => agent
         .Anthropic().Ollama().OpenAi()
         .Web().Telemetry()
-        .Api().Accounts(AccountsOptions.From(agent.Configuration)).Evals().Budgets()
+        .Api().Accounts().Evals().Budgets()
         // The code-review app: the chat and the admin, none meant for search, so each answers the plain shell.
         .Site<LouisAgent.CodeReview.App>(services =>
         {
