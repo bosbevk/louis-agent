@@ -32,6 +32,10 @@ then: it moves only when core work needs it or to fix a defect. Puls, the South 
 is sidelined until further notice (Louis, 2026-11-30). It lives in its own repository on the packages, and nothing
 here waits for it.
 
+Behind the framework sits a bigger question, and answering it is the goal: what is the optimal way to organise AI
+agents (Louis, 2026-12-01)? [The question behind it](#the-question-behind-it) says what he believes and how it is
+measured.
+
 ## Build agents, not infrastructure
 
 That is the framework's slogan (Louis, 2026-11-30), and it names the problem the framework is here to solve. A
@@ -59,6 +63,85 @@ abstraction, another way to plug something in or another piece of infrastructure
 The slogan is also a promise to keep as the framework grows. A framework meant to cut the bloat of the others can
 become bloated itself, so a new feature starts only for a need that was shown, a defect, something that blocks a
 release or a learning goal Louis names, and anything else waits as *Later* in the work log's open table.
+
+## The question behind it
+
+The framework is how louis-agent gets built, but there's a bigger question behind it, and finding out the answer
+is the goal (Louis, 2026-12-01). What is the optimal way to organise AI agents? Most agents today are designed
+around workflows: the work is drawn as boxes and arrows, and the agent follows the path. Louis's belief is that an
+agent designed that way can't be truly useful or optimal. Agents should copy how real work gets done, by
+individuals inside a hierarchy. Think of a working day. A meeting is planned, a client phones, and you skip the
+meeting, because you own that client and you may change your own priorities. Nobody drew that path for you.
+
+In this picture, one agent is the unit everything else is built from. It's an engine, an identity and tools,
+given responsibilities and authority of its own. Teams, departments and the hierarchy above them are that unit,
+repeated and connected. Inside its authority an agent decides for itself, and it hands a decision to a person only
+when it can't make it, the way an employee goes to their manager. Workflows keep their place as a tool an agent
+may use for a repeatable process, but they aren't what an agent is designed around.
+
+It's a belief, not a result, and the research so far is mixed. A Google study measured 180 agent setups. A
+coordinator over worker agents did about 81% better than a single agent on a task that splits into parts. On a
+task that is one tight sequence, every multi-agent design did 39 to 70% worse
+([Google Research, 2026](https://research.google/blog/towards-a-science-of-scaling-agent-systems-when-and-why-agent-systems-work/)).
+Louis expects the belief to hold there too, because AI should be handled with the same abstraction as people. The
+designs Google measured split work among agents, but none gave an agent responsibilities and authority of its own.
+In a company, a tight sequence is usually one person's job, so here it may be one agent who owns it.
+So the answer is found by measuring, not by arguing. The experiments take one task that splits into parts and one
+that is a tight sequence, and they drop interruptions in on purpose. Each task is built three ways: as a fixed
+workflow, as a single agent, and as agents with responsibilities and authority. All three run through the same
+eval, which scores the outcome, whether decisions went to a person at the right moments, and the cost. The
+numbers, wins and losses both, are written up in [src/docs/learning/](src/docs/learning/).
+
+The framework is the lab these experiments run on. Its engine, identities, packs, approvals, evals and priced
+usage ledger are what they need, so the order of the work below stays as it is. The experiments are a learning
+goal Louis named, F189, and it is a parent with six children.
+
+### What it takes to find out
+
+Three features already planned carry part of the load. F41 gives approval per effect in the chat, so a risky call
+waits for a person. F42 gives the audit line, the one record of who decided what. F39's delegation, typed results
+and one policy for a tree of delegations are how one agent hands work to another. F189 builds on all three.
+
+The first child needs none of the new parts, and that's on purpose. A fixed workflow and a single agent can both be
+built today, so the bench and the first numbers come first. Every later child is then measured against that
+baseline, instead of against a guess.
+
+| Child | What it adds | After |
+|---|---|---|
+| F189.1 | The bench: one task that splits into parts and one tight sequence, with interruptions dropped in, each built as a fixed workflow and as a single agent, scored by one eval on the outcome and the cost | F41.3 |
+| F189.2 | Responsibilities and authority: an identity says what it owns and what it may decide, as limits in data that code checks | F42 |
+| F189.3 | Escalation: a decision beyond an agent's authority goes up, with its reasons and options, to the agent above it or to a person, through the same wait an approval uses; the eval scores whether it went up at the right moments | F189.2 |
+| F189.4 | The message contract: request, query, delegation, report, recommendation, escalation, decision and outcome as typed messages between agents | F39 |
+| F189.5 | The organisation: teams and departments as configuration, who reports to whom, how each is reached and what each may know | F189.4 |
+| F189.6 | The third design on the bench, agents with responsibilities and authority, run against the first two, and the write-up of the numbers | F189.5 |
+
+Each child gets its own plan before its first step, as every feature here does. A live run of the bench is a paid
+eval series, so each one waits for Louis's go.
+
+### What must be proved, and how
+
+The belief only counts if it could fail, so it's broken into five claims, each with what would prove it wrong.
+
+| Claim | Proved when | Proved wrong when |
+|---|---|---|
+| Better outcomes on real work | On the task that splits into parts, agents with authority score higher than the workflow and the single agent | They score the same or lower |
+| Worth the cost | That better score costs no more than a limit set before the runs | The extra cost eats the gain |
+| It holds on a tight sequence too | On the form filled in step by step, agents with authority do as well as the workflow or better, at no more than the cost limit | The workflow wins clearly there, as Google's study found for the multi-agent designs it measured |
+| Escalation is right | Agents hand up the decisions beyond their authority and keep the ones within it, against a list marked by hand | They hand up too much, or decide what they may not |
+| Interruptions are handled | An unplanned event mid-run is handled without a path drawn for it | The organisation fails on it as often as the workflow |
+
+The bench is set up so that only the design changes. All three designs get the same model, the same tools, the same
+instructions in substance, the same budget and the same limit on rounds. The interruptions are scripted, so each
+design meets the same event at the same moment. The two tasks are a small business's working day, with planned work,
+client calls and a supplier's delay, and a form filled in step by step, such as a dispute of a municipal bill.
+
+Each run is scored on four things. The outcome is scored by facts checked in code and criteria a judge marks. The
+escalations are compared with the hand-marked list. The cost comes from the usage ledger, and the failures from
+F42's audit lines. Models vary from run to run, so each design runs several times on each task.
+
+The limits that decide a claim, such as how much better counts and how much extra cost is too much, are written
+down before the first live run. Setting the bar after seeing the numbers would prove only what was hoped. Every run
+is recorded, so it can be replayed and checked again for free.
 
 ## Where it ends
 
@@ -190,7 +273,8 @@ results read a delegated answer inside F42's frame, which is why F42 comes first
 real workflow and its second department (F106.3.3, F106.3.5). Someone who has never seen this repository tries the
 docs (F106.2). And the same small app, with sign-in, a cost limit and an eval, is built in Microsoft Agent Framework
 and beside it in ours, and measured by the slogan's question: how much of the code is about the agent, and how much
-only makes it run (F106.4, Louis's pick, 2026-12-01).
+only makes it run (F106.4, Louis's pick, 2026-12-01). Once F41.3 is done, the experiments of
+[the question behind it](#the-question-behind-it) can begin beside this list.
 
 Then the packages are hardened, the six jobs of the [Phase 10 draft](src/docs/plans/phase-10-engine-package.md)'s
 Stage A (F74), and the engine release is tagged.
@@ -294,6 +378,7 @@ convertible to MCP until then (ADR 0028).
 |---|---|
 | The framework is built and never used | The release focus (Louis, 2026-11-30): a new feature starts only for a shown need, a defect, a release blocker or a learning goal he names; the bill checker is the first app on the packages |
 | The framework grows as bloated as the ones it means to replace | The slogan's measure: the code a developer writes about their own agent against the code that only makes an agent work, tested first on the bill checker; a feature starts only for a shown need |
+| The belief behind it turns out wrong, and workflows win | The experiments measure it, and the write-up says so either way; workflows stay a tool the framework has (F39) |
 | AI costs grow with use | Every request costed; caching cut a run by 80%; budgets warn, ask or stop |
 | Wrong answers | Checked in code; every agent measured by its evals before release |
 | The tool loop belongs to Microsoft.Extensions.AI | F41.2's proof tests hold each behaviour the approvals rely on, on every build; an engine loop of our own (F186) starts if an upgrade breaks them |

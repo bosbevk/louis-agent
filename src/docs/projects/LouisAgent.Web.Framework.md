@@ -55,7 +55,7 @@ address under its page.
 
 | Group | Page | Address | What it tells |
 |---|---|---|---|
-| Start | Overview | `/` | What it is, at a glance, with the real program, then each of the five families and every project it ships, the sites, demos and packs built on them, a taste of what is being built now, why C#, and that it runs on your own hardware |
+| Start | Overview | `/` | What it is, at a glance, with the real program, then each of the five families and every project it ships, the sites, demos and packs built on them, a taste of what is being built now, the question behind the framework, why C#, and that it runs on your own hardware |
 | Start | Getting started | `/getting-started` | The coding agent's whole program, what it loads, whose is what, the steps that run it, and the guides that come next |
 | Understand | How it works | `/how-it-works` | One turn through every layer, the web with the backend, every identity and every pack, and the rules every turn keeps |
 | Understand | Features | `/features` | The 39 things it does, in seven areas: the engine, the models, where it runs, the web, its guards, what it measures and the code |
@@ -76,7 +76,7 @@ its `DocLinks`, the docs it was written from. The Overview is the fullest exampl
 the brand's mark, the framework's orb handed to the band's `Mark` slot, over the topic: 64 across on a desktop and
 48 on a phone. No other section of any page has one, and `OverviewPageTests` holds it.
 
-![The Overview: a band at a glance, a band with the real program and its docs, one band for each family, read from FrameworkFamily, the band of what is being built now, and why C#](diagrams/LouisAgent.Web.Framework-components-overview.svg)
+![The Overview: a band at a glance, a band with the real program and its docs, one band for each family, read from FrameworkFamily, the band of what is being built now, the question behind it, and why C#](diagrams/LouisAgent.Web.Framework-components-overview.svg)
 
 Its first band opens with the framework at a glance, a picture. The next shows the call that starts the coding agent,
 in a `CodeListing`, the real lines from its program. Then come the five families, the engine, the hosts, the web, the
@@ -159,7 +159,8 @@ src/web/LouisAgent.Web.Framework/
 │                           # Decide/ (CostAndEvalsPage, ExamplesPage, ComparisonPage, NowPage)
 ├── Content/                # what the pages say: FrameworkFamily, FrameworkProject, BuiltOnIt, GettingStarted,
 │                           # HowItWorks, ProgramListings; Build/, Features/, Cost/, Examples/, Comparison/;
-│                           # Now/ (NowPageWords, and Parts/NowPagePart, the keys of its words)
+│                           # Now/ (NowPageWords, and Parts/NowPagePart, the keys of its words);
+│                           # Question/ (QuestionWords, and Parts/QuestionPart, the keys of its words)
 ├── Graphs/                 # the pictures' data: FrameworkAtAGlance, FamilyOverview, OneTurn, WhatItLoads,
 │                           # FeaturesAtAGlance; Decide/ (CostPath, ExamplesAtAGlance)
 └── _Imports.razor
@@ -190,6 +191,13 @@ menu. `NowPageWordsTests` hold that every part has its words, that none holds a 
 line says the moment in the visitor's zone, and that the page's title is its menu name, then the site's.
 `OverviewPageTests` hold that the band draws the first busy tiles and links to `/now`, and that it follows the band of
 what is built on the framework.
+
+The band after it asks the question behind the framework: how AI agents are best organised. It says plainly that
+this is a belief, not a result yet, and links the roadmap's section that says how it will be measured. Its words are
+`QuestionWords` in `Content/Question/`, keyed by their parts like the band before it. `OverviewPageTests` hold that it
+follows the band of what is being built, says it is not a result yet, and links `ROADMAP.md`, which holds the
+question's section, with its experiments a row in the work log. `QuestionWordsTests` hold that every part has its
+words and that none holds a colon or a semicolon.
 
 ## Limits
 
