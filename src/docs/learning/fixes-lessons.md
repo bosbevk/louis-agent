@@ -1298,6 +1298,19 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX317 · When a list follows a plan, say which part of the plan
+
+Once the busy column on /now became the roadmap's current milestone's work, the page had two views of one plan: the
+tiles, under a plain "Busy with", and the row of milestones under them, which started with that same milestone. A
+reader had to work out that the tiles were the first step of the row, and nothing on the page told them. The cause
+was in the data, not the drawing: the report the page reads held the busy items and all the milestones, but no word
+of which milestone the busy items came from, so the board couldn't say it. Now the report names its current
+milestone on its own, the heading reads "Busy with The engine and the API, expected around 2026-12-21", and the row
+under it lists only what is still ahead. The heading is one phrase filled from the title's words, so a site that
+changes "Busy with" for its own words still gets the milestone after them. The lesson is that when one list is
+chosen by a rule over another record, the data should carry the rule's answer, here which milestone, so every reader
+can say it without working it out again. Skill 5 (structured outputs: a report carries what its readers need to say).
+
 ## FX316 · A test that reads the real clock has a birthday
 
 The admin's list of waiting budget asks shows what each chat spent. Its test seeded one spend dated 30 November and

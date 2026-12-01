@@ -633,16 +633,21 @@ parts draws no bar.
 **What we are building, on a board.** Both sites have a `/now` page that shows the work going on behind them, and
 the framework draws it. The report is data in `Now/`. A `NowReport` holds the moment it was read, the busy work as
 `BusyItem`s, what shipped day by day as `ShippedDay`s with their `ShippedItem`s, and the roadmap's milestones as
-`Milestone`s. A milestone's expected time stays in the roadmap's own words, since it's an estimate and not a date.
+`Milestone`s. The milestone the busy work belongs to stands apart, as the report's `CurrentMilestone`, and the list
+holds only the milestones after it. A report from a roadmap that names none has no current milestone, so that one
+is optional, and the rest of the report is needed. A milestone's expected time stays in the roadmap's own words,
+since it's an estimate and not a date.
 A busy item carries its phase too, a `WorkPhase` from the TODO's Phase column: now, next, later, a cleanup, a fix
 or waiting, or none when its row names no phase the framework knows. The report has one wire, `NowJson.Options`:
 names in camelCase, a choice such as the phase written by its wire name, `"phase": "now"`, never a number, and a
-field the page doesn't know, or one that's missing, is an error, so the host and the page can't drift apart without
+field the page doesn't know, or a needed one that's missing, is an error, so the host and the page can't drift apart without
 a test seeing it. Our own library,
 [LouisAgent.SiteNow](LouisAgent.SiteNow.md), fills these records from the repository on GitHub.
 
 `NowBoard` draws a report. It's a Composite of the framework's own parts, so its look is theirs, and a theme reaches
-it without the board naming one. The busy work stands in one column of `Tile`s. Each has an open status whose badge
+it without the board naming one. The busy work stands in one column of `Tile`s, under a heading that names the
+milestone it belongs to and when it's expected, "Busy with The engine and the API, expected around 2026-12-21", or
+says only "Busy with" when the report has no current milestone. Each has an open status whose badge
 says "5 of 8 parts in" when the work has parts. When it has none, the badge says its phase instead, "Now", "Next",
 "Later", "A cleanup", "A fix" or "Waiting", and a piece with neither parts nor a phase draws no badge, so the board
 never claims what the report doesn't say. Its headline is its title, and under it stand its id, small and quiet in
@@ -651,8 +656,9 @@ alone, with no day. Beside that
 column, under "Shipped lately", the days stand on a `Timeline`, newest first. Each day is a list of its headlines
 with their ids, and a `TagList` of chips such as "6 shipped" and "5 fixes"; one fix says "1 fix", and a count of none
 has no chip. The two columns are Bootstrap's grid, side by side on a large screen and one under the other below it,
-busy first. Under both, across the whole width, "Where it's going" draws the milestones as numbered `Steps` in the
-roadmap's order, each its name and when it's expected. It shows only when the roadmap has a milestone.
+busy first. Under both, across the whole width, "Where it's going" draws the milestones after the current one as
+numbered `Steps` in the roadmap's order, each its name and when it's expected. It shows only when there is a
+milestone ahead.
 
 What shipped stands in a tray, a surface the themes set (part 7). Glass draws it as a card's glass, and every other
 theme draws nothing, so the days sit on the page in line with the busy column.
@@ -1564,8 +1570,8 @@ one, and ask the agent from the last row.
 
 The now board has its own. `NowReportTests`, in `Now/`, hold a report going to JSON and back unchanged, its days as
 ISO days and its read time in UTC, and an unknown field refused. In `Controls/Now/`, `NowBoardTests` hold a tile for
-each busy piece, the shipped days newest first in one tray under their title with their chips, the milestones in
-order, only the first three tiles in a band, each part's address only when the page asks and never in a band, the
+each busy piece, the busy heading naming the current milestone, the shipped days newest first in one tray under
+their title with their chips, the milestones ahead in order, only the first three tiles in a band, each part's address only when the page asks and never in a band, the
 framework's words or a site's, and the board against its golden, `NowBoard.html`. `LiveNowBoardTests` hold the report
 its host serves drawn, a page's board words reaching the board, no report said so with the records shown, nothing
 asked on the server, and the read line in the visitor's zone. `NowWordsTests` hold every part's words and a day's

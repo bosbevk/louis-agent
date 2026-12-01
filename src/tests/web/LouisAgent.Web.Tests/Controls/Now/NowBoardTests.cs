@@ -42,9 +42,15 @@ public class NowBoardTests
                 [new ShippedItem("F167", "Every project named for its namespace")], 1)
         ],
         [
-            new Milestone(2, "Agents that build things", "Around 2027-01-25"),
-            new Milestone(1, "The engine and the API", "Around 2026-12-21")
-        ]);
+            new Milestone(3, "The bill checker", "Around mid-February 2027"),
+            new Milestone(2, "Agents that build things", "Around 2027-01-25")
+        ])
+    {
+        CurrentMilestone = new Milestone(1, "The engine and the API", "Around 2026-12-21")
+    };
+
+    /// <summary>The heading over the sample's busy work, in the framework's words.</summary>
+    private const string BusyTitle = "Busy with The engine and the API, expected around 2026-12-21";
 
     /// <summary>The board drawn from the sample, whole or in a band, its parts with addresses when asked.</summary>
     private static IRenderedComponent<NowBoard> Board(BunitContext ctx, bool inABand = false,
@@ -232,8 +238,29 @@ public class NowBoardTests
             Assert.That(ahead.QuerySelectorAll(".steps .step-words").Select(words => words.TextContent),
                 Is.EqualTo(new[]
                 {
-                    "The engine and the API. Around 2026-12-21.", "Agents that build things. Around 2027-01-25."
+                    "Agents that build things. Around 2027-01-25.", "The bill checker. Around mid-February 2027."
                 }));
+        });
+    }
+
+    /// <summary>
+    /// The busy heading names the milestone the busy work belongs to, and when it is expected; a report with no
+    /// current milestone heads it only with "Busy with".
+    /// </summary>
+    [Test]
+    public void TheBusyHeading_NamesTheCurrentMilestone()
+    {
+        using var ctx = new BunitContext();
+
+        var named = Board(ctx).Find(".now-busy h2").TextContent;
+        var unnamed = ctx.Render<NowBoard>(parameters => parameters
+                .Add(board => board.Report, Sample with { CurrentMilestone = null }))
+            .Find(".now-busy h2").TextContent;
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(named, Is.EqualTo(BusyTitle));
+            Assert.That(unnamed, Is.EqualTo("Busy with"));
         });
     }
 
@@ -273,8 +300,7 @@ public class NowBoardTests
             Assert.That(cut.FindAll("h2").Select(title => title.TextContent),
                 Is.EqualTo(new[]
                 {
-                    NowWords.Words[NowPart.BusyTitle], NowWords.Words[NowPart.ShippedTitle],
-                    NowWords.Words[NowPart.AheadTitle]
+                    BusyTitle, NowWords.Words[NowPart.ShippedTitle], NowWords.Words[NowPart.AheadTitle]
                 }));
             Assert.That(cut.Find(".now-busy .tile-status").TextContent, Is.EqualTo("7 of 7 parts in"));
         });
@@ -304,7 +330,10 @@ public class NowBoardTests
         Assert.Multiple(() =>
         {
             Assert.That(cut.FindAll("h2").Select(title => title.TextContent),
-                Is.EqualTo(new[] { "On the bench", "Out the door", "Up the road" }));
+                Is.EqualTo(new[]
+                {
+                    "On the bench The engine and the API, expected around 2026-12-21", "Out the door", "Up the road"
+                }));
             Assert.That(cut.Find(".now-busy .tile-status").TextContent, Is.EqualTo("7 done of 7"));
             Assert.That(cut.Find(".now-shipped .tag-list").TextContent, Does.Contain("5 repairs"));
         });

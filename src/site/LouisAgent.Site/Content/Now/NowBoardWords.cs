@@ -19,6 +19,7 @@ public static class NowBoardWords
     public static readonly PartWords<NowPart, string> Words = PartWords<NowPart, string>.Of(part => part switch
     {
         NowPart.BusyTitle => "What we're working on",
+        NowPart.BusyInMilestone => "{0}, {1}, expected {2}",
         NowPart.ShippedTitle => "Just finished",
         NowPart.AheadTitle => "What comes next",
         NowPart.PartsIn => "{0} of {1} parts done",

@@ -64,6 +64,9 @@ public partial class NowBoard
     /// <summary>What the board says: the site's words when it gave some, else the framework's.</summary>
     private PartWords<NowPart, string> Said => Words ?? NowWords.Words;
 
+    /// <summary>The busy heading, naming the milestone the work belongs to when the report has one.</summary>
+    private string BusyTitle => NowWords.SayBusyTitle(Said, Report.CurrentMilestone);
+
     /// <summary>The busy work the board shows as tiles: all of it, or the first few in a band.</summary>
     private IEnumerable<BusyItem> BusyTiles => InABand ? Report.Busy.Take(TilesInABand) : Report.Busy;
 

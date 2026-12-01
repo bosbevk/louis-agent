@@ -62,6 +62,37 @@ public class RoadmapReaderTests
                 "F41.2", "F41.3", "FX305", "F42", "F39", "F106.3.3", "F106.3.5", "F106.2", "F106.4", "F74"
             }));
 
+    /// <summary>
+    /// The current milestone is the dates table's first, the one the busy work belongs to, and the ones ahead are the
+    /// rest, in the table's order.
+    /// </summary>
+    [Test]
+    public void TheCurrentMilestone_IsTheFirst_AndTheRestAreAhead()
+    {
+        Assert.Multiple(() =>
+        {
+            Assert.That(RoadmapReader.Current(RepositoryCopies.Roadmap),
+                Is.EqualTo(new Milestone(1, "The engine and the API", "Around 2026-12-21")));
+            Assert.That(RoadmapReader.Ahead(RepositoryCopies.Roadmap).Select(milestone => milestone.Number),
+                Is.EqualTo(new[] { 2, 3, 4 }));
+        });
+    }
+
+    /// <summary>
+    /// A roadmap without the dates table has no current milestone and none ahead, rather than an error.
+    /// </summary>
+    [Test]
+    public void ARoadmapWithoutTheDatesTable_HasNoCurrentMilestone()
+    {
+        const string noDatesTable = "# Roadmap\n\n| 1. A table | F41 | 2 | Around 2026-12-21 |\n";
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(RoadmapReader.Current(noDatesTable), Is.Null);
+            Assert.That(RoadmapReader.Ahead(noDatesTable), Is.Empty);
+        });
+    }
+
     /// <summary>A roadmap without the dates table names no current work, rather than an error.</summary>
     [Test]
     public void ARoadmapWithoutTheDatesTable_HasNoCurrentWork() =>

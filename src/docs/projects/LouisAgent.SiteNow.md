@@ -263,8 +263,10 @@ without the dates table plans nothing, so nothing is busy.
 and a name either side of the first `. `, as in "1. The engine and the API". Its second is the work left, the cell
 the busy rule takes its ids from in the first row. Its fourth is when it's expected, kept in the roadmap's own words,
 such as "Around 2026-12-21", since it's an estimate and not a date. A roadmap without that table has no milestones
-and no current work, rather than an error. The report's milestones are all of the table's rows, the current one
-first.
+and no current work, rather than an error. The first row is the current milestone, the one the busy work belongs
+to, so the report names it on its own, as its `CurrentMilestone`, and the board's busy heading says it: "Busy with
+The engine and the API, expected around 2026-12-21". The report's milestones are the rows after it, the ones still
+ahead, so the row of milestones under the board doesn't repeat the one the heading names.
 
 ![The interface design: the part a host takes, the route, the cache, the gateway to GitHub and the readers that make the framework's report](diagrams/LouisAgent.SiteNow-interface.svg)
 
@@ -323,8 +325,8 @@ item keeping its latest day. `BusyRuleTests` hold the busy items in the roadmap'
 parent's row and listed once, `F16` kept apart from `F169`, an id the TODO lacks left out, the last day worked on
 only with work in the window, a commit's day counting, the parts in out of a stated count, the phases, and nothing
 busy without the dates table. And `RoadmapReaderTests` hold the dates table read and nothing else, the first and
-last milestones, the current milestone's work left read as ids, and no milestones and no current work without the
-table.
+last milestones, the current milestone as the first and the rest ahead of it, the current milestone's work left read
+as ids, and no milestones, no current milestone and no current work without the table.
 
 GitHub is faked by `FakeGitHub`, a handler that serves the real files and pages of commits and records every call.
 `GitHubRepoTests` hold the files read from `main`, the commits paged, the paging stopped at its bound with what was

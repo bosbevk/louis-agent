@@ -9,6 +9,12 @@ public enum NowPart
     /// <summary>The heading over the work we are busy with.</summary>
     BusyTitle,
 
+    /// <summary>
+    /// The heading over the busy work when the roadmap names its milestone: the heading's words, the milestone's name
+    /// and when it is expected, in one sentence.
+    /// </summary>
+    BusyInMilestone,
+
     /// <summary>The heading over what landed lately, day by day.</summary>
     ShippedTitle,
 

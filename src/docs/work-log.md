@@ -13,7 +13,7 @@
 | Kind | Done | Open in the TODO |
 |---|---|---|
 | Features (`F`) | 191 | 77 |
-| Fixes (`FX`) | 302 | 6 |
+| Fixes (`FX`) | 303 | 6 |
 | Cleanups (`CL`) | 54 | 28 |
 
 A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per item.
@@ -330,10 +330,11 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (302 done)
+## Fixes (303 done)
 
 | Id | When | What |
 |---|---|---|
+| FX317 | 2026-12-01 | /now's busy heading names the milestone the work belongs to and when it is expected, and the milestones row shows only the ones ahead |
 | FX316 | 2026-12-01 | The ask budgets' waiting list test hands its spend tally a fixed clock, so its spend stays in the month on any day |
 | FX315 | 2026-12-01 | What /now is busy with is the roadmap's current milestone, each id folded to its open row, in the roadmap's order |
 | FX314 | 2026-12-01 | A parent's parts bar on /now counts only a total its TODO row states |
