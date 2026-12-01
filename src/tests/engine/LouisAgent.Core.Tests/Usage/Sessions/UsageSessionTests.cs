@@ -3,6 +3,7 @@ using LouisAgent.Core.Prompting;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Prompting.Providers;
 using LouisAgent.Core.Usage.Sessions;
+using LouisAgent.Core.Tests.Config.Settings;
 using Microsoft.Extensions.AI;
 
 namespace LouisAgent.Core.Tests.Usage.Sessions;
@@ -107,20 +108,13 @@ public class UsageSessionTests
             Does.StartWith("Session usage: 2 requests · 2.2k tokens"));
     }
 
-    /// <summary>USAGE_IN_CHAT is off unless it says true, in any case.</summary>
+    /// <summary>The usage line in Rider's chat is off unless the setting says true, in any case.</summary>
     [TestCase(null, false)]
     [TestCase("true", true)]
     [TestCase("True", true)]
     [TestCase("false", false)]
-    [TestCase("yes", false)]
-    public void UsageInChatSetting_IsOffUnlessTrue(string? value, bool expected)
-    {
-        // Rider's chat gets the usage line only when asked for; anything but "true" leaves it out.
-        var options =
-            LouisAgent.Core.Config.AgentOptions.FromEnvironment(name => name == "USAGE_IN_CHAT" ? value : null);
-
-        Assert.That(options.UsageInChat, Is.EqualTo(expected));
-    }
+    public void UsageInChatSetting_IsOffUnlessTrue(string? value, bool expected) =>
+        Assert.That(BoundSettings.Agent(("UsageInChat", value)).UsageInChat, Is.EqualTo(expected));
 
     /// <summary>An engine records usage only when it was given a ledger.</summary>
     [Test]

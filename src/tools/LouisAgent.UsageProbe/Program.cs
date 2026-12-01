@@ -16,15 +16,17 @@ using LouisAgent.Core.Anthropic;
 using LouisAgent.Core.Ollama;
 using LouisAgent.Core.OpenAi;
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Settings;
 using LouisAgent.Core.Messages;
 using LouisAgent.Core.Prompting;
 using Microsoft.Extensions.AI;
+using Microsoft.Extensions.Hosting;
 using LouisAgent.Core.Llm;
 using LouisAgent.Core.Hosting;
 using LouisAgent.UsageProbe.Messages;
 
 // Prints what a provider's adapter reports in UsageDetails, streaming and not, and what its IUsageMapper makes of it.
-// Run it before trusting the usage ledger for a new provider or after upgrading an adapter (F1 step 1).
+// Run it before trusting the usage ledger for a new provider or after upgrading an adapter.
 //
 //   dotnet run --project src/tools/LouisAgent.UsageProbe [-- --lines N]
 //   dotnet run --project src/tools/LouisAgent.UsageProbe -- --think
@@ -32,13 +34,13 @@ using LouisAgent.UsageProbe.Messages;
 //   dotnet run --project src/tools/LouisAgent.UsageProbe -- --ledger <usage-YYYY-MM.jsonl>
 //       (price and total a ledger; no model call)
 //   dotnet run --project src/tools/LouisAgent.UsageProbe -- --cache-gaps <usage-YYYY-MM.jsonl>
-//       (which LLM_CACHE_TTL; F4; no model call)
+//       (which prompt-cache lifetime; no model call)
 //   dotnet run --project src/tools/LouisAgent.UsageProbe -- --host-culture [en-ZA]
-//       (write the PC's culture to config/.env; F14)
+//       (write the PC's culture to config/.env)
 //
 // Uses LLM_PROVIDER / LLM_MODEL / LLM_ENDPOINT from config/.env; variables set in the shell win. Every request goes to
 // the real provider, so with Anthropic this costs money (about $0.05 on Haiku 4.5 with the default prompt). --ledger
-// only reads the file and the price table (PRICES_URL / PRICES_FILE / config/prices.json).
+// only reads the file and the price table (Agent:PricesUrl, Agent:PricesFile or config/prices.json).
 
 HostEnvironment.Load();
 // Read before the line below makes it invariant: --host-culture writes this machine's culture (the Windows region's).
@@ -62,7 +64,7 @@ if (Array.IndexOf(args, "--ledger") is var ledgerArg and >= 0)
         return 2;
     }
 
-    PrintLedger(args[ledgerArg + 1], PriceTableLoader.Load(AgentOptions.FromEnvironment()));
+    PrintLedger(args[ledgerArg + 1], PriceTableLoader.Load(CoreSettingsGiven()));
     return 0;
 }
 
@@ -74,7 +76,7 @@ if (Array.IndexOf(args, "--cache-gaps") is var gapsArg and >= 0)
         return 2;
     }
 
-    PrintCacheGaps(args[gapsArg + 1], PriceTableLoader.Load(AgentOptions.FromEnvironment()));
+    PrintCacheGaps(args[gapsArg + 1], PriceTableLoader.Load(CoreSettingsGiven()));
     return 0;
 }
 
@@ -234,9 +236,9 @@ void Print(string source, UsageDetails? usage)
 
 static string Show(long? count) => count?.ToString() ?? "null";
 
-// Prices a ledger (records written before F2 have no cost) and totals it per piece of work, per purpose, per run and
-// in all.
-// F14: the containers can't see the PC's region, so its culture is written once into config/.env, which they all read.
+// Prices a ledger (records written before prices were kept have no cost) and totals it per piece of work, per purpose,
+// per run and in all.
+// The containers can't see the PC's region, so its culture is written once into config/.env, which they all read.
 static int WriteHostCulture(string name)
 {
     if (name.Length == 0)
@@ -260,7 +262,7 @@ static int WriteHostCulture(string name)
         return 1;
     }
 
-    var agent = AgentOptions.FromEnvironment();
+    var agent = CoreSettingsGiven();
     agent.HostCulture = name;
     agent.DisplayCurrency = null;
     PriceTable prices = PriceTableLoader.Load(agent);
@@ -299,7 +301,7 @@ static int WriteHostCulture(string name)
     return 0;
 }
 
-// F4-S4: the gaps between requests that share the prefix, and what each lifetime would have cost on them.
+// The gaps between requests that share the prefix, and what each lifetime would have cost on them.
 static void PrintCacheGaps(string path, PriceTable prices)
 {
     IReadOnlyList<CacheGapGroup> groups = CacheGaps.Analyse(UsageReport.Read(path), prices);
@@ -348,8 +350,8 @@ static void PrintCacheGaps(string path, PriceTable prices)
 static void PrintLedger(string path, PriceTable prices)
 {
     var rows = UsageReport.Price(UsageReport.Read(path), prices).ToList();
-    // A sub-session's roll-up (F5) stands for requests that are rows of their own in the ledger they ran on (this one,
-    // when peers share LOG_DIRECTORY as Puls and its subagent do), so it is listed, not totalled: a turn's own line
+    // A sub-session's roll-up stands for requests that are rows of their own in the ledger they ran on (this one,
+    // when peers share a log folder as Puls and its subagent do), so it is listed, not totalled: a turn's own line
     // counts it; a ledger's totals count the requests.
     var rollUps = rows.Where(r => r.Purpose == UsagePurpose.SubSession).ToList();
     var records = rows.Except(rollUps).ToList();
@@ -384,3 +386,10 @@ static void PrintLedger(string path, PriceTable prices)
         }
     }
 }
+
+// Core's settings from the probe's appsettings and the environment, as a host's builder reads them.
+static AgentOptions CoreSettingsGiven() =>
+    CoreSettings.AgentFrom(Host.CreateApplicationBuilder(new HostApplicationBuilderSettings
+    {
+        ContentRootPath = AppContext.BaseDirectory
+    }).Configuration);

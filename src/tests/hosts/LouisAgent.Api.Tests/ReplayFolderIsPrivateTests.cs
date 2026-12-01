@@ -3,9 +3,11 @@ using System.Text.RegularExpressions;
 namespace LouisAgent.Api.Tests;
 
 /// <summary>
-/// The saved web pages are private (F18 step 4a: "no endpoint serves the folder"): only the store opens <c>REPLAY_DIRECTORY</c>, so
-/// nothing can serve it. A source test, as <c>PortalReadsNoScoreKeyTests</c> is: outside the setting's own class and the store's factory method, no .cs or .razor file
-/// under core, the hosts, the identities or the packs names it. What the API needs to know is <c>AgentOptions.KeepsRecordings</c>, not where. A scanned folder that isn't there fails, rather than passing empty.
+/// The saved web pages are private, no endpoint serving their folder: only the store opens the replay folder, so
+/// nothing can serve it. A source test, as <c>PortalReadsNoScoreKeyTests</c> is: outside the setting's own class, its
+/// finishing step and the store's factory method, no .cs or .razor file under core, the hosts, the identities or the
+/// packs names it. What the API needs to know is <c>AgentOptions.KeepsRecordings</c>, not where. A scanned folder
+/// that isn't there fails, rather than passing empty.
 /// </summary>
 public class ReplayFolderIsPrivateTests
 {
@@ -16,6 +18,7 @@ public class ReplayFolderIsPrivateTests
     private static readonly string[] MayName =
     [
         "src/engine/LouisAgent.Core/Config/AgentOptions.cs",
+        "src/engine/LouisAgent.Core/Config/Settings/AgentOptionsDefaults.cs",
         "src/engine/LouisAgent.Core/Sessions/Replay/Store/ReplayStore.cs",
     ];
 
@@ -25,13 +28,16 @@ public class ReplayFolderIsPrivateTests
         var naming = Scanned.SelectMany(Files).Where(f => Names.IsMatch(File.ReadAllText(f))).Select(Relative)
             .Except(MayName).Order().ToList();
 
+        string listed = string.Join("\n  ", naming);
         Assert.That(naming, Is.Empty,
-            "Only the store opens the replay folder, so no endpoint can serve it (use AgentOptions.KeepsRecordings to ask whether one is kept):\n  "
-            + string.Join("\n  ", naming));
+            $"""
+             Only the store opens the replay folder, so no endpoint can serve it (use AgentOptions.KeepsRecordings to ask whether one is kept):
+               {listed}
+             """);
     }
 
     [Test]
-    public void TheTwoFilesThatMayNameIt_StillExist_AndDo() =>
+    public void TheFilesThatMayNameIt_StillExist_AndDo() =>
         Assert.That(
             MayName.Select(f =>
                 File.Exists(Path.Combine(TestPaths.RepoRoot, f)) &&

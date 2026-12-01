@@ -11,6 +11,6 @@ public enum TextErrorMessage
     [Description("{Message} has no [Description].")]
     MessageHasNoTemplate,
 
-    [Description("Unknown LOG_CONTENT '{Value}'. Use {Supported}.")]
+    [Description("Unknown Agent:LogContent '{Value}'. Use {Supported}.")]
     UnknownLogContent,
 }

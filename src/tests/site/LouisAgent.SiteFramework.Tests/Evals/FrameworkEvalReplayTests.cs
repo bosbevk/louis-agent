@@ -37,12 +37,12 @@ public class FrameworkEvalReplayTests
         ["LLM_PROVIDER"] = "anthropic",
         ["LLM_MODEL"] = "claude-haiku-5-5",
         ["ANTHROPIC_API_KEY"] = "replay-only-never-sent",
-        ["STREAM_PACE"] = "on",
+        ["Agent:StreamPace"] = "true",
         ["OPEN_IDENTITIES"] = "louis-agent-framework",
         ["OPEN_SESSIONS_PER_DAY"] = "20",
         ["DOCS_ROOT"] = NoDocs.Value,
-        ["PRICES_FILE"] = Path.Combine(TestPaths.RepoRoot, "src", "site", "config", "prices.json"),
-        ["RATES_FILE"] = Path.Combine(TestPaths.RepoRoot, "src", "site", "config", "rates.json")
+        ["Agent:PricesFile"] = Path.Combine(TestPaths.RepoRoot, "src", "site", "config", "prices.json"),
+        ["Agent:RatesFile"] = Path.Combine(TestPaths.RepoRoot, "src", "site", "config", "rates.json")
     };
 
     /// <summary>

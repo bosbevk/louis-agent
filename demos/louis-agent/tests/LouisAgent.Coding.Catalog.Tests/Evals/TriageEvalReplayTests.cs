@@ -31,7 +31,7 @@ public class TriageEvalReplayTests
         ["LLM_PROVIDER"] = "anthropic",
         ["LLM_MODEL"] = "claude-haiku-5-5",
         ["ANTHROPIC_API_KEY"] = "replay-only-never-sent",
-        ["WORKSPACE_ROOT"] = TestPaths.RepoRoot,
+        ["Agent:WorkspaceRoot"] = TestPaths.RepoRoot,
         ["DOCS_ROOT"] = TestPaths.RepoRoot,
         ["LEADS_TO"] = "louismarais0@gmail.com",
         ["LEADS_FROM"] = "guide@louis-agent.dev",
@@ -40,10 +40,10 @@ public class TriageEvalReplayTests
         ["TRIAGE_DEPARTMENTS"] =
             Path.Combine(TestPaths.RepoRoot, "demos", "louis-agent", "config", "departments.yaml"),
         ["OPEN_IDENTITIES"] = "louis-agent-guide",
-        ["AGENT_PEERS"] = "self=http://localhost:8080",
+        ["Agent:AgentPeers:self"] = "http://localhost:8080",
         ["OPEN_SESSIONS_PER_DAY"] = "50",
-        ["PRICES_FILE"] = Path.Combine(TestPaths.RepoRoot, "demos", "louis-agent", "config", "prices.json"),
-        ["RATES_FILE"] = Path.Combine(TestPaths.RepoRoot, "demos", "louis-agent", "config", "rates.json")
+        ["Agent:PricesFile"] = Path.Combine(TestPaths.RepoRoot, "demos", "louis-agent", "config", "prices.json"),
+        ["Agent:RatesFile"] = Path.Combine(TestPaths.RepoRoot, "demos", "louis-agent", "config", "rates.json")
     };
 
     /// <summary>

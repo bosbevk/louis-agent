@@ -12,9 +12,6 @@ using LouisAgent.Composition.Web.Messages.Holes.Searxng;
 using LouisAgent.Composition.Web.Messages.Holes.Tavily;
 
 namespace LouisAgent.Composition.Web.Messages;
-// The message enums (src/docs/CLAUDE.md, *Messages and logging*). Each member is named for what happened, and its
-// [Description] is the text, with named holes filled by MessageText.Format (or by the structured logger). Members are
-// added as code is written or moved; the refactor after F4 moves the existing messages here.
 
 /// <summary>Strings for the web toolset, returned to the model: what went wrong and what to do instead.</summary>
 public enum WebToolMessage
@@ -60,16 +57,17 @@ public enum WebToolMessage
     [Holes(typeof(FetchRedirectSchemeHoles))]
     FetchRedirectScheme,
 
-    [Description(
-        "DuckDuckGo refused the automated search. For reliable search set TAVILY_API_KEY (a licensed search API), " +
-        "or, for development and benchmarks, WEB_SEARCH_PROVIDER=searxng with SEARXNG_URL (the SearXNG we run).")]
+    [Description("""
+        DuckDuckGo refused the automated search. For reliable search set Agent:TavilyApiKey (a licensed search API), or, for development and benchmarks, Agent:WebSearchProvider searxng with Agent:SearxngUrl (the SearXNG we run).
+        """)]
     DuckDuckGoRefused,
 
-    [Description(
-        "WEB_SEARCH_PROVIDER=tavily needs TAVILY_API_KEY in config/.env.secrets (a key from https://app.tavily.com).")]
+    [Description("""
+        Agent:WebSearchProvider tavily needs Agent:TavilyApiKey, a secret (a key from https://app.tavily.com).
+        """)]
     TavilyNotConfigured,
 
-    [Description("Tavily rejected the request ({Detail}). Check TAVILY_API_KEY.")]
+    [Description("Tavily rejected the request ({Detail}). Check Agent:TavilyApiKey.")]
     [Holes(typeof(TavilyRejectedHoles))]
     TavilyRejected,
 
@@ -83,9 +81,9 @@ public enum WebToolMessage
     [Holes(typeof(TavilyFailedHoles))]
     TavilyFailed,
 
-    [Description(
-        "ReadRenderedPage needs a renderer: BROWSER_URL (the headless Chrome we run) or TAVILY_API_KEY (Tavily " +
-        "Extract). Without one, FetchUrl is the only way to read a page.")]
+    [Description("""
+        ReadRenderedPage needs a renderer: Agent:BrowserUrl (the headless Chrome we run) or Agent:TavilyApiKey (Tavily Extract). Without one, FetchUrl is the only way to read a page.
+        """)]
     RenderNotConfigured,
 
     [Description(
@@ -101,13 +99,13 @@ public enum WebToolMessage
     [Holes(typeof(RenderTimedOutHoles))]
     RenderTimedOut,
 
-    [Description("Unknown WEB_SEARCH_PROVIDER '{Provider}'. Supported: {Supported}.")]
+    [Description("Unknown Agent:WebSearchProvider '{Provider}'. Supported: {Supported}.")]
     [Holes(typeof(UnknownSearchProviderHoles))]
     UnknownSearchProvider,
 
-    [Description(
-        "WEB_SEARCH_PROVIDER=searxng needs SEARXNG_URL: the address of the SearXNG we run (the compose file names " +
-        "it).")]
+    [Description("""
+        Agent:WebSearchProvider searxng needs Agent:SearxngUrl: the address of the SearXNG we run (the compose file names it).
+        """)]
     SearxngNotConfigured,
 
     [Description(
@@ -123,8 +121,9 @@ public enum WebToolMessage
     [Holes(typeof(SearxngFailedHoles))]
     SearxngFailed,
 
-    [Description(
-        "PAGE_RENDERER=chrome needs BROWSER_URL: the headless Chrome's DevTools address (the compose file names it).")]
+    [Description("""
+        Agent:PageRenderer chrome needs Agent:BrowserUrl: the headless Chrome's DevTools address (the compose file names it).
+        """)]
     BrowserNotConfigured,
 
     [Description("The browser at {Url} didn't answer ({Reason}). Is the browser container running?")]
@@ -155,7 +154,7 @@ public enum WebToolMessage
         "as unknown.")]
     ReplayClockMiss,
 
-    [Description("Unknown PAGE_RENDERER '{Renderer}'. Supported: {Supported}.")]
+    [Description("Unknown Agent:PageRenderer '{Renderer}'. Supported: {Supported}.")]
     [Holes(typeof(UnknownPageRendererHoles))]
     UnknownPageRenderer,
 
@@ -167,9 +166,9 @@ public enum WebToolMessage
     [Holes(typeof(GoogleQuotaExceededHoles))]
     GoogleQuotaExceeded,
 
-    [Description(
-        "Google rejected the request ({Detail}). Check GOOGLE_SEARCH_API_KEY, GOOGLE_SEARCH_ENGINE_ID and that the " +
-        "Custom Search API is enabled.")]
+    [Description("""
+        Google rejected the request ({Detail}). Check Agent:GoogleSearchApiKey, Agent:GoogleSearchEngineId and that the Custom Search API is enabled.
+        """)]
     [Holes(typeof(GoogleRejectedHoles))]
     GoogleRejected,
 
@@ -191,9 +190,9 @@ public enum WebToolMessage
     [Holes(typeof(PageContinuesHoles))]
     PageContinues,
 
-    [Description(
-        "WEB_SEARCH_PROVIDER=google needs both GOOGLE_SEARCH_API_KEY and GOOGLE_SEARCH_ENGINE_ID in " +
-        "config/.env.secrets.")]
+    [Description("""
+        Agent:WebSearchProvider google needs both Agent:GoogleSearchApiKey, a secret, and Agent:GoogleSearchEngineId.
+        """)]
     GoogleNotConfigured,
 
     [Description("Error: give the exact words to look for: the quote is empty.")]

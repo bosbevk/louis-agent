@@ -2,17 +2,23 @@ using LouisAgent.Core.Pricing.Rates;
 using System.Net;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Pricing.Rates.Mappers;
+using LouisAgent.Core.Tests.Config.Settings;
 
 namespace LouisAgent.Core.Tests.Pricing.Rates;
 
-// F14 step 1: RATES_URL (Frankfurter by default, or another louis-agent's GET /v1/rates), mapped by RATES_FORMAT, falling back
-// to RATES_FILE when it can't be used; like PRICES_URL and the price file.
+/// <summary>
+/// The rates' address (Frankfurter by default, or another louis-agent's GET /v1/rates), read by the rates' format,
+/// falling back to the rates' file when it can't be used; as the prices' address and file are.
+/// </summary>
 public class RatesUrlTests
 {
     private const string FrankfurterReply =
         """{"amount":1.0,"base":"USD","date":"2026-10-11","rates":{"ZAR":16.6}}""";
 
-    private const string FileRates = """{ "as_of": "2026-10-09", "base": "USD", "source": "file", "rates": { "ZAR": 16.5331 } }""";
+    private const string FileRates = """
+                                     { "as_of": "2026-10-09", "base": "USD", "source": "file",
+                                       "rates": { "ZAR": 16.5331 } }
+                                     """;
 
     private string _dir = null!;
     private string _file = null!;
@@ -28,7 +34,13 @@ public class RatesUrlTests
     [TearDown]
     public void TearDown() => Directory.Delete(_dir, recursive: true);
 
-    private AgentOptions Options(string? url, string format = "frankfurter") => new() { RatesUrl = url, RatesFormat = format, RatesFile = _file };
+    /// <summary>Core's settings with the rates' address and format given, and this test's rates file.</summary>
+    private AgentOptions Options(string? url, string format = "frankfurter") => new()
+    {
+        RatesUrl = url,
+        RatesFormat = format,
+        RatesFile = _file
+    };
 
     private static StubHandler Answer(HttpStatusCode status, string body) =>
         new(_ => new HttpResponseMessage(status) { Content = new StringContent(body) });
@@ -108,14 +120,16 @@ public class RatesUrlTests
     [Test]
     public void LoadRates_UrlAnswersInAnotherCurrency_FallsBackToTheFile()
     {
-        // The provider's change, not the operator's mistake (e.g. Frankfurter v2 reading ?from= as a date and answering in
-        // EUR): warn and use the file, never stop every host from starting. Converting with EUR rates would be wrong.
+        // The provider's change, not the operator's mistake (e.g. Frankfurter v2 reading ?from= as a date and answering
+        // in EUR): warn and use the file, never stop every host from starting. Converting with EUR rates would be
+        // wrong.
         const string fromEur = """{"amount":1.0,"base":"EUR","date":"2026-10-09","rates":{"ZAR":18.53}}""";
 
         var (rates, stderr) = Load(Options(AgentOptions.DefaultRatesUrl), Answer(HttpStatusCode.OK, fromEur));
 
         Assert.That((rates.Source, rates.Base), Is.EqualTo(("file", "USD")));
-        Assert.That(stderr, Does.Contain("[WARN] Rates:").And.Contain("are from EUR").And.Contain("using the rates file instead"));
+        Assert.That(stderr,
+            Does.Contain("[WARN] Rates:").And.Contain("are from EUR").And.Contain("using the rates file instead"));
     }
 
     [Test]
@@ -154,29 +168,22 @@ public class RatesUrlTests
     [Test]
     public void LoadRates_NotAnHttpUrl_Throws()
     {
-        Assert.That(() => Load(Options("file:///etc/passwd")), Throws.TypeOf<InvalidDataException>().With.Message.Contain("RATES_URL"));
+        Assert.That(() => Load(Options("file:///etc/passwd")),
+            Throws.TypeOf<InvalidDataException>().With.Message.Contain("Agent:RatesUrl"));
     }
 
+    /// <summary>None given is Frankfurter; empty turns the fetch off; an address given is used.</summary>
     [TestCase(null, AgentOptions.DefaultRatesUrl)]
-    [TestCase("off", null)]
-    [TestCase("OFF", null)]
+    [TestCase("", null)]
     [TestCase("http://demo-api:8080/rates", "http://demo-api:8080/rates")]
-    public void RatesUrlSetting_DefaultsToFrankfurter_OffDisablesIt(string? value, string? expected)
-    {
-        var options = AgentOptions.FromEnvironment(name => name == "RATES_URL" ? value : null);
+    public void RatesUrlSetting_DefaultsToFrankfurter_EmptyTurnsItOff(string? value, string? expected) =>
+        Assert.That(BoundSettings.Agent(("RatesUrl", value)).RatesUrl, Is.EqualTo(expected));
 
-        Assert.That(options.RatesUrl, Is.EqualTo(expected));
-    }
-
+    /// <summary>The rates' format and their file are read.</summary>
     [Test]
     public void RatesFormatAndFileSettings_AreRead()
     {
-        var options = AgentOptions.FromEnvironment(name => name switch
-        {
-            "RATES_FORMAT" => "rates-json",
-            "RATES_FILE" => "/config/rates.json",
-            _ => null,
-        });
+        var options = BoundSettings.Agent(("RatesFormat", "rates-json"), ("RatesFile", "/config/rates.json"));
 
         Assert.That((options.RatesFormat, options.RatesFile), Is.EqualTo(("rates-json", "/config/rates.json")));
     }

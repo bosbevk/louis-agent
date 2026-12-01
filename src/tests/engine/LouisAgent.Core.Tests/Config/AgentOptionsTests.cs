@@ -1,23 +1,39 @@
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.ToolSearch;
+using LouisAgent.Core.Tests.Config.Settings;
+using Microsoft.Extensions.Options;
 
 namespace LouisAgent.Core.Tests.Config;
 
+/// <summary>
+/// Core's settings, bound from the <c>Agent</c> section of a host's configuration: what is given is read, trimmed and
+/// lower-cased where a name is, what isn't keeps its default, the workspace root is found when none is given, and a
+/// value that can't be right stops the host at start, naming its key.
+/// </summary>
 public class AgentOptionsTests
 {
+    /// <summary>Core's settings bound from these keys, as a host's builder binds them.</summary>
+    private static AgentOptions With(params (string Key, string? Value)[] settings) => BoundSettings.Agent(settings);
+
+    /// <summary>With nothing given, every setting keeps its default and the workspace root is found.</summary>
     [Test]
-    public void FromEnvironment_ReturnsValidInstance()
+    public void NothingGiven_KeepsTheDefaults_AndFindsTheWorkspace()
     {
-        var options = AgentOptions.FromEnvironment();
-        Assert.That(options, Is.Not.Null);
+        var options = With();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(options.WorkspaceRoot, Is.Not.Empty);
+            Assert.That(options.SkillsDirectory, Is.Null);
+            Assert.That(options.UsageLedger, Is.True);
+            Assert.That(options.RatesUrl, Is.EqualTo(AgentOptions.DefaultRatesUrl));
+            Assert.That(options.ToolSearch, Is.EqualTo(ToolSearchMode.Auto));
+            Assert.That((options.AgentMaxDepth, options.SubSessionPromptBudget),
+                Is.EqualTo((AgentOptions.DefaultAgentMaxDepth, AgentOptions.DefaultSubSessionPromptBudget)));
+        });
     }
 
-    [Test]
-    public void FromEnvironment_SetsWorkspaceRoot()
-    {
-        var options = AgentOptions.FromEnvironment();
-        Assert.That(options.WorkspaceRoot, Is.Not.Empty);
-    }
-
+    /// <summary>The repository's root is the nearest folder up with a .git or a solution.</summary>
     [Test]
     public void FindRepositoryRoot_WalksUpToDirectoryWithGit()
     {
@@ -35,138 +51,58 @@ public class AgentOptionsTests
         }
     }
 
+    /// <summary>A workspace root given is used, as a full path.</summary>
     [Test]
-    public void FromEnvironment_PrefersExplicitWorkspaceRoot()
+    public void AWorkspaceRootGiven_IsUsed()
     {
         var explicitRoot = Path.GetTempPath();
-        var options = AgentOptions.FromEnvironment(name => name == "WORKSPACE_ROOT" ? explicitRoot : null);
-        Assert.That(options.WorkspaceRoot, Is.EqualTo(Path.GetFullPath(explicitRoot)));
+
+        Assert.That(With(("WorkspaceRoot", explicitRoot)).WorkspaceRoot, Is.EqualTo(Path.GetFullPath(explicitRoot)));
     }
 
+    /// <summary>The browser's name for itself is read, and a blank one is none: Chrome's own is sent.</summary>
     [Test]
-    public void SkillsDirectory_ReturnsPathOrNull()
+    public void BrowserUserAgent_IsRead_AndABlankOneIsNone()
     {
-        var options = AgentOptions.FromEnvironment();
-        // SkillsDirectory is nullable - it can be null if SKILLS_DIRECTORY env var is not set
-        // This is expected behavior; the default is to search in current directory and /app
-        Assert.That(options, Is.Not.Null);
+        const string named = "Puls/1.0 (+https://example.test; reads a page on a user's behalf)";
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(With(("BrowserUserAgent", named)).BrowserUserAgent, Is.EqualTo(named));
+            Assert.That(With(("BrowserUserAgent", "   ")).BrowserUserAgent, Is.Null);
+            Assert.That(With().BrowserUserAgent, Is.Null);
+        });
     }
 
+    /// <summary>The replay settings are read trimmed, and blank ones are none, so no recordings are kept.</summary>
     [Test]
-    public void Constructor_AllowsPropertyInitialization()
+    public void TheReplaySettings_AreRead_TrimmedAndNoneWhenBlank()
     {
-        var options = new AgentOptions { WorkspaceRoot = "/test/workspace" };
+        var set = With(("WebReplay", " record "), ("ReplayDirectory", " /data/replay "));
+        var blank = With(("WebReplay", "  "), ("ReplayDirectory", "   "));
 
-        Assert.That(options.WorkspaceRoot, Is.EqualTo("/test/workspace"));
+        Assert.Multiple(() =>
+        {
+            Assert.That((set.WebReplay, set.ReplayDirectory, set.KeepsRecordings),
+                Is.EqualTo(("record", "/data/replay", true)));
+            Assert.That((blank.WebReplay, blank.ReplayDirectory, blank.KeepsRecordings),
+                Is.EqualTo(((string?)null, (string?)null, false)));
+        });
     }
 
-    // CL14 step 1: ROLES_ENABLED is the setting's name; PERSONALITIES_ENABLED, its name before, is still read, with a
-    // warning, until the TODO's line removes it, so a config/.env written before CL14 keeps working.
+    /// <summary>The roles are a list, each lower-cased and once.</summary>
     [Test]
-    public void BrowserUserAgent_IsRead_AndAnEmptyOneIsNone()
-    {
-        // FX21: an identity names itself to the sites its browser reads for a user; unset or blank, Chrome's own is
-        // sent.
-        Assert.That(
-            With(("BROWSER_USER_AGENT", "Puls/1.0 (+https://example.test; reads a page on a user's behalf)"))
-                .BrowserUserAgent,
-            Is.EqualTo("Puls/1.0 (+https://example.test; reads a page on a user's behalf)"));
-        Assert.That(With(("BROWSER_USER_AGENT", "   ")).BrowserUserAgent, Is.Null);
-        Assert.That(With().BrowserUserAgent, Is.Null);
-    }
-
-    [Test]
-    public void TheReplaySettings_AreRead_TrimmedAndNullWhenBlank()
-    {
-        // F18 step 4a: WEB_REPLAY is the text SessionReplay.DefaultMode parses; REPLAY_DIRECTORY decides whether
-        // recordings are kept.
-        var set = With(("WEB_REPLAY", " record "), ("REPLAY_DIRECTORY", " /data/replay "));
-        Assert.That((set.WebReplay, set.ReplayDirectory, set.KeepsRecordings),
-            Is.EqualTo(("record", "/data/replay", true)));
-
-        var blank = With(("WEB_REPLAY", "  "), ("REPLAY_DIRECTORY", "   "));
-        Assert.That((blank.WebReplay, blank.ReplayDirectory, blank.KeepsRecordings),
-            Is.EqualTo(((string?)null, (string?)null, false)));
-        Assert.That(With().KeepsRecordings, Is.False);
-    }
-
-    private static AgentOptions With(params (string Name, string Value)[] variables) =>
-        AgentOptions.FromEnvironment(name => variables.FirstOrDefault(v => v.Name == name).Value);
-
-    [Test]
-    public void RolesEnabled_ReadsRolesEnabled() =>
-        Assert.That(With(("ROLES_ENABLED", SampleRole.Fill("<RoleAlpha>,puls/voice-af"))).RolesEnabled,
+    public void RolesEnabled_AreAList_LowerCasedAndEachOnce() =>
+        Assert.That(With(("RolesEnabled:0", SampleRole.Alpha.ToUpperInvariant()), ("RolesEnabled:1", "puls/voice-af"),
+                ("RolesEnabled:2", SampleRole.Alpha)).RolesEnabled,
             Is.EqualTo(new[] { SampleRole.Alpha, "puls/voice-af" }));
 
+    /// <summary>Peers are named addresses: names lower-cased, an address given a trailing slash.</summary>
     [Test]
-    public void RolesEnabled_ReadsThePersonalitiesSetting_WhenItIsUnset() =>
-        Assert.That(With(("PERSONALITIES_ENABLED", SampleRole.Alpha)).RolesEnabled,
-            Is.EqualTo(new[] { SampleRole.Alpha }));
-
-    [Test]
-    public void RolesEnabled_ReadsTheNewOne_WhenBothAreSet() =>
-        Assert.That(With(("ROLES_ENABLED", SampleRole.Alpha), ("PERSONALITIES_ENABLED", "puls/voice-af")).RolesEnabled,
-            Is.EqualTo(new[] { SampleRole.Alpha }));
-
-    // Review of PR #60: ROLES_ENABLED= (empty: every role on) is set, not unset, so the old name never overrides it.
-    [Test]
-    public void AnEmptyRolesEnabled_TurnsEveryRoleOn_EvenWithTheOldNameSet() =>
-        Assert.That(With(("ROLES_ENABLED", ""), ("PERSONALITIES_ENABLED", SampleRole.Alpha)).RolesEnabled, Is.Empty);
-
-    private static string Stderr(Action action)
+    public void Peers_AreNamedAddresses_LowerCasedWithATrailingSlash()
     {
-        TextWriter original = Console.Error;
-        var stderr = new StringWriter();
-        Console.SetError(stderr);
-        try
-        {
-            LouisAgent.Core.Logging.AgentLogging.Configure(null);
-            action();
-        }
-        finally
-        {
-            Console.SetError(original);
-        }
-
-        return stderr.ToString();
-    }
-
-    // Review of PR #60: Puls's compose sets ROLES_ENABLED, and env_file passes config/.env's old name in too, so the
-    // warning must also show when both are set, saying the old one is ignored.
-    [Test, NonParallelizable]
-    public void TheOldSetting_BesideTheNewOne_IsSaidToBeIgnored() =>
-        Assert.That(Stderr(() => With(("ROLES_ENABLED", SampleRole.Alpha), ("PERSONALITIES_ENABLED", "puls/voice-af"))),
-            Does.Contain("[WARN]").And.Contain("PERSONALITIES_ENABLED").And.Contain("ignored"));
-
-    [Test, NonParallelizable]
-    public void TheOldSetting_IsNamedInAWarning()
-    {
-        TextWriter original = Console.Error;
-        var stderr = new StringWriter();
-        Console.SetError(stderr);
-        try
-        {
-            LouisAgent.Core.Logging.AgentLogging.Configure(null);
-            With(("PERSONALITIES_ENABLED", SampleRole.Alpha));
-        }
-        finally
-        {
-            Console.SetError(original);
-        }
-
-        Assert.That(stderr.ToString(),
-            Does.Contain("[WARN]").And.Contain("PERSONALITIES_ENABLED").And.Contain("ROLES_ENABLED"));
-    }
-
-    /// <summary>
-    /// AGENT_PEERS is name=url pairs by commas: names lower-cased, a url given a trailing slash, and a broken pair or a
-    /// url that isn't http(s) left out.
-    /// </summary>
-    [Test]
-    public void Peers_AreParsedFromAgentPeers()
-    {
-        var peers = AgentOptions.ParsePeers(
-            "coder=http://coder:8080, Writer = https://w.example/api ,bad,=http://x,ftp=ftp://x");
+        var peers = With(("AgentPeers:Coder", "http://coder:8080"), ("AgentPeers:writer", "https://w.example/api"))
+            .AgentPeers;
 
         Assert.Multiple(() =>
         {
@@ -176,19 +112,41 @@ public class AgentOptionsTests
         });
     }
 
-    /// <summary>
-    /// AGENT_PEER_KEYS is name=key pairs by commas (F127.3.2), a secret beside AGENT_PEERS: names lower-cased, a key
-    /// kept whole after its first equals sign, and a pair with no name or no key left out.
-    /// </summary>
+    /// <summary>A peer whose address isn't http or https stops the host at start, naming it.</summary>
     [Test]
-    public void PeerKeys_AreParsedFromAgentPeerKeys()
-    {
-        var keys = AgentOptions.ParsePeerKeys("Partner = k1=x, self=, =nameless, other=k2");
+    public void APeerThatIsntHttp_StopsTheStart_NamingIt() =>
+        Assert.That(() => With(("AgentPeers:ftp", "ftp://x")),
+            Throws.TypeOf<OptionsValidationException>().With.Message.Contains("ftp"));
 
-        Assert.That(keys, Is.EquivalentTo(new Dictionary<string, string>
-        {
-            ["partner"] = "k1=x",
-            ["other"] = "k2"
-        }));
+    /// <summary>Each peer's own key is read by its peer's name, lower-cased, the key kept whole.</summary>
+    [Test]
+    public void PeerKeys_AreReadByName() =>
+        Assert.That(With(("AgentPeerKeys:Partner", "k1=x"), ("AgentPeerKeys:other", "k2")).AgentPeerKeys,
+            Is.EquivalentTo(new Dictionary<string, string>
+            {
+                ["partner"] = "k1=x",
+                ["other"] = "k2"
+            }));
+
+    /// <summary>Rates set empty are off; tool search reads its mode by name.</summary>
+    [Test]
+    public void RatesSetEmpty_AreOff_AndToolSearchReadsItsMode()
+    {
+        var options = With(("RatesUrl", ""), ("ToolSearch", "off"));
+
+        Assert.That((options.RatesUrl, options.ToolSearch), Is.EqualTo(((string?)null, ToolSearchMode.Off)));
     }
+
+    /// <summary>A time zone this machine doesn't know stops the host at start, naming the setting.</summary>
+    [Test]
+    public void AnUnknownTimeZone_StopsTheStart_NamingIt() =>
+        Assert.That(() => With(("HostTimeZone", "Mars/Olympus_Mons")),
+            Throws.TypeOf<OptionsValidationException>().With.Message.Contains("HostTimeZone"));
+
+    /// <summary>A depth or a budget below zero, or text, stops the host at start.</summary>
+    [TestCase("AgentMaxDepth", "-1")]
+    [TestCase("SubSessionPromptBudget", "-5")]
+    [TestCase("AgentMaxDepth", "four")]
+    public void ANumberThatCantBeRight_StopsTheStart(string key, string value) =>
+        Assert.That(() => With((key, value)), Throws.InstanceOf<Exception>());
 }

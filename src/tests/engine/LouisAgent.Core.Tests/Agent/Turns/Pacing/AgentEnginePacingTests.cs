@@ -1,6 +1,7 @@
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Prompting.Providers;
+using LouisAgent.Core.Tests.Config.Settings;
 using LouisAgent.Testing;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Time.Testing;
@@ -8,7 +9,7 @@ using Microsoft.Extensions.Time.Testing;
 namespace LouisAgent.Core.Tests.Agent.Turns.Pacing;
 
 /// <summary>
-/// The engine paces a turn's text when its host turns <c>STREAM_PACE</c> on, and leaves the stream as it was when
+/// The engine paces a turn's text when its host turns <c>Agent:StreamPace</c> on, and leaves the stream as it was when
 /// it is off, the default; the history holds the whole answer either way, since the pacing is outside the turn.
 /// </summary>
 public class AgentEnginePacingTests
@@ -51,7 +52,7 @@ public class AgentEnginePacingTests
     }
 
     /// <summary>
-    /// With STREAM_PACE on, the answer comes out in pieces over time, and the conversation holds it whole.
+    /// With Agent:StreamPace on, the answer comes out in pieces over time, and the conversation holds it whole.
     /// </summary>
     [Test]
     public async Task On_TheTextComesOutPaced_AndTheHistoryHoldsItWhole()
@@ -87,12 +88,11 @@ public class AgentEnginePacingTests
         });
     }
 
-    /// <summary>STREAM_PACE on turns it on, in any case; anything else, or nothing, leaves it off.</summary>
-    [TestCase("on", true)]
-    [TestCase("ON", true)]
-    [TestCase("off", false)]
+    /// <summary>The pace setting true turns it on, in any case; false, or nothing, leaves it off.</summary>
+    [TestCase("true", true)]
+    [TestCase("TRUE", true)]
+    [TestCase("false", false)]
     [TestCase(null, false)]
     public void TheSetting_IsReadFromStreamPace(string? value, bool paced) =>
-        Assert.That(AgentOptions.FromEnvironment(name => name == "STREAM_PACE" ? value : null).StreamPace,
-            Is.EqualTo(paced));
+        Assert.That(BoundSettings.Agent(("StreamPace", value)).StreamPace, Is.EqualTo(paced));
 }

@@ -14,6 +14,8 @@
       <ProjectReference Include="..\..\engine\LouisAgent.Core.Anthropic\LouisAgent.Core.Anthropic.csproj" />
       <ProjectReference Include="..\..\engine\LouisAgent.Core.Ollama\LouisAgent.Core.Ollama.csproj" />
       <ProjectReference Include="..\..\engine\LouisAgent.Core.OpenAi\LouisAgent.Core.OpenAi.csproj" />
+      <!-- .NET's host configuration, appsettings and the environment, which core's settings are bound from. -->
+      <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.13" />
     </ItemGroup>
 
     <ItemGroup>

@@ -14,7 +14,7 @@ namespace LouisAgent.Core.Delegation.Messages;
 /// </summary>
 /// <remarks>
 /// A footer names the child, never what it used: that goes to the ledger and the parent's turn. Numbers that change
-/// from run to run would make the parent's next request differ, and a replay could no longer match it (FX27).
+/// from run to run would make the parent's next request differ, and a replay could no longer match it.
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0009-message-text-as-enum-templates.md">ADR 0009: message text as enum templates</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0007-measure-every-request.md">ADR 0007: measure every request</seealso>
@@ -23,7 +23,7 @@ public enum SubSessionToolMessage
     [Description("No attachment named '{Name}' in this conversation. Attached: {Attached}.")]
     AttachmentUnknown,
 
-    [Description("Error: no peer agent named '{Agent}'. Peers (AGENT_PEERS): {Peers}.")]
+    [Description("Error: no peer agent named '{Agent}'. Peers (Agent:AgentPeers): {Peers}.")]
     UnknownPeer,
 
     [Description("Error: this instance has more than one peer agent; name one of them: {Peers}.")]
@@ -77,9 +77,9 @@ public enum SubSessionToolMessage
     [Holes(typeof(LookupToolNotMineHoles))]
     LookupToolNotMine,
 
-    [Description(
-        "Error: no model is configured for the '{Role}' lookup agent (LOOKUP_LLMS names neither it nor *). Do the " +
-        "task yourself.")]
+    [Description("""
+        Error: no model is configured for the '{Role}' lookup agent (Agent:LookupLlms names neither it nor *). Do the task yourself.
+        """)]
     [Holes(typeof(LookupNoLlmHoles))]
     LookupNoLlm,
 
@@ -109,7 +109,7 @@ public enum SubSessionToolMessage
         "Don't send the same task again: split it into smaller tasks, or tell the user what couldn't be done.")]
     SubSessionNoAnswer,
 
-    // An address (F127.3.1): who it reaches, or why it reaches no one.
+    // An address: who it reaches, or why it reaches no one.
 
     [Description("Error: no agent here is called '{Identity}'. The agents here: {Identities}.")]
     [Holes(typeof(AddressUnknownIdentityHoles))]
@@ -151,9 +151,9 @@ public enum SubSessionToolMessage
         "round in a loop. Answer with what you have, or ask another agent.")]
     AskInChain,
 
-    [Description(
-        "Error: asking {Address} would open an agent deeper than this instance allows ({Max} levels, " +
-        "AGENT_MAX_DEPTH). Answer with what you have.")]
+    [Description("""
+        Error: asking {Address} would open an agent deeper than this instance allows ({Max} levels, Agent:AgentMaxDepth). Answer with what you have.
+        """)]
     AskTooDeep,
 
     [Description("Error: {Asker} may not call {Address}. The agents it may call: {Calls}.")]

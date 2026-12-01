@@ -3,9 +3,6 @@ using LouisAgent.Composition.Messages;
 using System.ComponentModel;
 
 namespace LouisAgent.Core.Pricing.Messages;
-// The message enums (src/docs/CLAUDE.md, *Messages and logging*). Each member is named for what happened, and its
-// [Description] is the text, with named holes filled by MessageText.Format (or by the structured logger). Members are added
-// as code is written or moved; the refactor after F4 moves the existing messages here.
 
 /// <summary>Exception texts for the prices and rates area: what is wrong and how to fix it.</summary>
 public enum PricingErrorMessage
@@ -43,16 +40,17 @@ public enum PricingErrorMessage
     [Description("Price table {Source}: '{Model}' long_prompt.above_tokens must be positive.")]
     PriceTableLongPromptNotPositive,
 
-    [Description("PRICES_URL must be an http or https URL, got '{Url}'.")]
+    [Description("Agent:PricesUrl must be an http or https URL, got '{Url}'.")]
     PricesUrlInvalid,
 
-    [Description("RATES_URL must be an http or https URL (or off), got '{Url}'.")]
+    [Description("Agent:RatesUrl must be an http or https URL (or empty for none), got '{Url}'.")]
     RatesUrlInvalid,
 
-    [Description(
-        "Exchange rates {Source} are from {Base}, but the price table is in {Currency}: set RATES_URL to rates from {Currency}.")]
+    [Description("""
+        Exchange rates {Source} are from {Base}, but the price table is in {Currency}: set Agent:RatesUrl to rates from {Currency}.
+        """)]
     RatesWrongBase,
 
-    [Description("RATES_FORMAT must be '{Frankfurter}' or '{Json}', got '{Format}'.")]
+    [Description("Agent:RatesFormat must be '{Frankfurter}' or '{Json}', got '{Format}'.")]
     RatesFormatUnknown,
 }

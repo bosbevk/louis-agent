@@ -68,7 +68,7 @@ public class AgentPackageTests
     private static IHost HostWith(IChatClient model, Action<LouisAgentBuilder> agents)
     {
         var builder = Host.CreateApplicationBuilder([]);
-        builder.AddLouisAgent(agents, (catalog, services) =>
+        builder.AddLouisAgent(agents, (catalog, services, _) =>
             AgentHost.Build(new LlmOptions(), TestPaths.Agent(), new GivenModel(model), catalog, services));
         return builder.Build();
     }

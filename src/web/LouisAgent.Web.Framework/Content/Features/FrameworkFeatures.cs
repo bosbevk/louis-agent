@@ -7,9 +7,9 @@ using LouisAgent.Web.Framework.Content.Features.Parts;
 namespace LouisAgent.Web.Framework.Content.Features;
 
 /// <summary>
-/// Everything the framework does, by area (F164.1, step 11, Louis: "research all our features and list them this is
-/// why people would want it"): the engine, the models, where it runs, the web, its guards, what it measures and the
-/// code, each feature written from the summary of the code that does it, and said as what it gives you.
+/// Everything the framework does, by area, and so why people would want it: the engine, the models, where it runs,
+/// the web, its guards, what it measures and the code, each feature written from the summary of the code that does
+/// it, and said as what it gives you.
 /// </summary>
 /// <remarks>
 /// The page's list as data, so the page only configures the framework's parts (ADR 0125), a dictionary factory keyed
@@ -26,8 +26,7 @@ public static class FrameworkFeatures
         Web = new("the-web", "The web", DiagramIcon.Browser, DiagramTone.Teal),
         Guards = new("the-guards", "Its guards", DiagramIcon.Shield, DiagramTone.Red),
         Cost = new("the-cost", "What it measures", DiagramIcon.Chart, DiagramTone.Green),
-        // How the code is written: kept, but its entries are rules, not features (Louis: "this is not a feature",
-        // then "keep it").
+        // How the code is written: its entries are rules, not features, so it counts rules.
         Code = new("the-code", "The code", DiagramIcon.Code, Counts: "rules");
 
     /// <summary>The areas, in the order the page tells them.</summary>
@@ -75,7 +74,7 @@ public static class FrameworkFeatures
                 In a chat on the API, a subagent's own chat stays open after it answers, so the next question to it
                 carries on where it left off, with the files you attached passed to it by name.
                 """, CoreDoc),
-            Feature.SmallJobsOnACheapModel => new(Engine, "Small jobs on a cheap model", "LOOKUP_LLMS",
+            Feature.SmallJobsOnACheapModel => new(Engine, "Small jobs on a cheap model", "LookupLlms",
                 """
                 A lookup agent does one task with one of its asker's tools, on the model you set for it,
                 cheapest first, a local one if you like.
@@ -88,7 +87,7 @@ public static class FrameworkFeatures
             Feature.FilesPassedByName => new(Engine, "Files passed by name", "SessionAttachments",
                 "A file you attach is handed to another agent by name, so a large file isn't copied through the model.",
                 CoreDoc),
-            Feature.PacedWords => new(Engine, "Paced words", "STREAM_PACE",
+            Feature.PacedWords => new(Engine, "Paced words", "StreamPace",
                 "A turn's text leaves the engine at a steady pace in whole words, not in the model's bursts.", CoreDoc),
 
             Feature.AnyModelOneSetting => new(Models, "Any model, one setting", "LlmClientFactory",
@@ -180,7 +179,7 @@ public static class FrameworkFeatures
                 "A page's own structured data is read in code before its text, so a fact isn't guessed from prose.",
                 $"{Adr}0067-a-pages-own-data-before-its-text.md"),
             Feature.FourSearchEngines => new(Guards, "Four search engines", "WebSearchProviderKind",
-                "Tavily, Google, SearXNG or DuckDuckGo, picked by WEB_SEARCH_PROVIDER.", CoreWebDoc),
+                "Tavily, Google, SearXNG or DuckDuckGo, picked by Agent:WebSearchProvider.", CoreWebDoc),
 
             Feature.EveryRequestPriced => new(Cost, "Every request priced", "UsageLedger",
                 """

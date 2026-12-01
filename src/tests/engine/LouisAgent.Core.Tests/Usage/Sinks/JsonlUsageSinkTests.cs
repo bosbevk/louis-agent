@@ -9,11 +9,12 @@ using Microsoft.Extensions.AI;
 using LouisAgent.Core.Llm;
 using LouisAgent.Core.Anthropic;
 using LouisAgent.Core.Hosting;
+using LouisAgent.Core.Tests.Config.Settings;
 
 namespace LouisAgent.Core.Tests.Usage.Sinks;
 
 /// <summary>
-/// The ledger's file: each record a JSON line in {LOG_DIRECTORY}/usage-YYYY-MM.jsonl, with no prompt text in it, and
+/// The ledger's file: each record a JSON line in the log folder's usage-YYYY-MM.jsonl, with no prompt text in it, and
 /// older lines still read back.
 /// </summary>
 public class JsonlUsageSinkTests
@@ -216,8 +217,8 @@ public class JsonlUsageSinkTests
     }
 
     /// <summary>
-    /// Whether there is a ledger, and where, follows USAGE_LEDGER and LOG_DIRECTORY; the ledger is the running total
-    /// (F7.2), over the pricing, over the file.
+    /// Whether there is a ledger, and where, follows Agent:UsageLedger and Agent:LogDirectory; the ledger is the
+    /// running total, over the pricing, over the file.
     /// </summary>
     [Test]
     public void CreateUsageSink_FollowsUsageLedgerAndLogDirectory()
@@ -252,17 +253,13 @@ public class JsonlUsageSinkTests
         Assert.That(host.Spending, Is.TypeOf<SpendTally>());
     }
 
-    /// <summary>USAGE_LEDGER is on unless it says off, in any case.</summary>
+    /// <summary>The ledger is on unless its setting says false, in any case.</summary>
     [TestCase(null, true)]
-    [TestCase("on", true)]
-    [TestCase("off", false)]
-    [TestCase("OFF", false)]
-    public void UsageLedgerSetting_IsOnUnlessOff(string? value, bool expected)
-    {
-        var options = AgentOptions.FromEnvironment(name => name == "USAGE_LEDGER" ? value : null);
-
-        Assert.That(options.UsageLedger, Is.EqualTo(expected));
-    }
+    [TestCase("true", true)]
+    [TestCase("false", false)]
+    [TestCase("FALSE", false)]
+    public void UsageLedgerSetting_IsOnUnlessFalse(string? value, bool expected) =>
+        Assert.That(BoundSettings.Agent(("UsageLedger", value)).UsageLedger, Is.EqualTo(expected));
 
     /// <summary>A client factory that hands back the fake model and the mapper given.</summary>
     private sealed class StubClientFactory(IChatClient client, IUsageMapper mapper) : ILlmClientFactory
@@ -278,7 +275,7 @@ public class JsonlUsageSinkTests
     [Test]
     public void ACacheHit_IsTheSameLineWithCacheHitBeforeTheClosingBrace()
     {
-        // F18 step 4e.2: a replayed answer is flagged; every other line stays byte-equal.
+        // A replayed answer is flagged; every other line stays byte-equal.
         var at = new DateTimeOffset(2026, 10, 10, 9, 0, 0, TimeSpan.Zero);
         var sink = new JsonlUsageSink(_directory);
         sink.Record(Record(at));
@@ -290,7 +287,7 @@ public class JsonlUsageSinkTests
     }
 
     /// <summary>
-    /// A visitor's record is the same line with their day's tag added last (F7.1); anyone else's line has none.
+    /// A visitor's record is the same line with their day's tag added last; anyone else's line has none.
     /// </summary>
     [Test]
     public void AVisitorsRecord_IsTheSameLineWithTheVisitorLast()

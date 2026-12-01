@@ -29,6 +29,11 @@
     </ItemGroup>
 
     <ItemGroup>
+      <!-- .NET's host configuration, appsettings and the environment, which core's settings are bound from. -->
+      <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.13" />
+    </ItemGroup>
+
+    <ItemGroup>
         <!-- This project's design doc and how-to, shown under docs/ in the IDE's solution explorer; nothing is
              built or copied. -->
         <None Include="..\..\docs\projects\LouisAgent.Orchestrator.md" Link="docs\LouisAgent.Orchestrator.md" />

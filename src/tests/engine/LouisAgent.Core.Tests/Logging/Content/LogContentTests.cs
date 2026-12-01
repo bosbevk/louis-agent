@@ -36,7 +36,6 @@ public class LogContentTests
     [Test]
     public void OneValue_HashesTheSameTwiceInAProcess_AndAnotherKeyHashesItDifferently()
     {
-        // F18 step 4f.1.
         AgentLogging.Configure(null, LogContentMode.Hashed);
 
         string first = LogContent.Of("Malmesbury"), second = LogContent.Of("Malmesbury");
@@ -132,6 +131,7 @@ public class LogContentTests
         {
             ["area"] = "Malmesbury",
             ["limit"] = 5,
+            // An argument the model sends may be any object at all, so an anonymous one stands for it here.
             ["near"] = new { lat = 1 }
         });
 
@@ -147,13 +147,13 @@ public class LogContentTests
     [Test]
     public void Hashed_Arguments_FromTheModel_AreJsonElements_AndAStringHashesAsItsText()
     {
-        // The model's arguments arrive as JsonElement, not string. Hashed as JSON, "Malmesbury" kept its quotes
-        // (length 12) and hashed differently from the same town logged by the shops as a plain string, so one town
-        // had two hashes in one log. The live check of 4f found it (#138099225789 (12)): a string element hashes as
-        // its text, so the tool call and the shop's lines can be followed.
+        // The model's arguments arrive as JsonElement, not string. Hashed as JSON, "Malmesbury" would keep its quotes
+        // (length 12) and hash differently from the same town logged by the shops as a plain string, giving one town
+        // two hashes in one log. So a string element hashes as its text, and the tool call and the shop's lines can
+        // be followed.
         AgentLogging.Configure(null, LogContentMode.Hashed);
-        using var document =
-            JsonDocument.Parse("""{"area":"Malmesbury","q":"café","limit":5,"near":{"lat":1},"on":true,"none":null}""");
+        const string sent = """{"area":"Malmesbury","q":"café","limit":5,"near":{"lat":1},"on":true,"none":null}""";
+        using var document = JsonDocument.Parse(sent);
         var arguments = document.RootElement.EnumerateObject().ToDictionary(p => p.Name, p => (object?)p.Value.Clone());
 
         string text = LogContent.OfArguments(arguments);
@@ -182,7 +182,7 @@ public class LogContentTests
     }
 
     /// <summary>
-    /// LOG_CONTENT is read once, case and spaces ignored; left empty, it hashes.
+    /// Agent:LogContent is read once, case and spaces ignored; left empty, it hashes.
     /// </summary>
     [TestCase(null, LogContentMode.Hashed)]
     [TestCase("", LogContentMode.Hashed)]
@@ -194,7 +194,7 @@ public class LogContentTests
         Assert.That(LogContent.ModeOf(setting), Is.EqualTo(expected));
 
     /// <summary>
-    /// Any other LOG_CONTENT is refused, with a message that names the two values it takes.
+    /// Any other Agent:LogContent is refused, with a message that names the two values it takes.
     /// </summary>
     [TestCase("1")]
     [TestCase("secret")]
@@ -203,7 +203,7 @@ public class LogContentTests
         var error = Assert.Throws<ArgumentException>(() => LogContent.ModeOf(setting))!;
 
         Assert.That(error.Message,
-            Does.Contain($"'{setting}'").And.Contain("LOG_CONTENT").And.Contain("hashed or full"));
+            Does.Contain($"'{setting}'").And.Contain("Agent:LogContent").And.Contain("hashed or full"));
     }
 
     /// <summary>

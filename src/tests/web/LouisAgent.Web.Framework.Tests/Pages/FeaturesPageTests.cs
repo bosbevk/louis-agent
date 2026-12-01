@@ -7,7 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace LouisAgent.Web.Framework.Tests.Pages;
 
 /// <summary>
-/// F164.1, step 11: Features, at <c>/features</c>, says what the framework does, by area. Each feature names the code
+/// Features, at <c>/features</c>, says what the framework does, by area. Each feature names the code
 /// that does it and the doc that tells it, and both are held to the repo, so a feature that is taken out fails the
 /// page.
 /// </summary>
@@ -64,8 +64,7 @@ public class FeaturesPageTests
             {
                 "top", "the-engine", "the-models", "the-hosts", "the-web", "the-guards", "the-cost", "the-code"
             }));
-            // Every feature, not a few (Louis: "research all our features and list them this is why people would
-            // want it").
+            // Every feature, not a few: the list is why people would want it.
             Assert.That(FrameworkFeatures.All, Has.Count.GreaterThanOrEqualTo(30));
             Assert.That(FrameworkContents.All.Pages.Select(entry => entry.Address), Does.Contain("/features"),
                 "in the menu");
@@ -73,7 +72,7 @@ public class FeaturesPageTests
     }
 
     /// <summary>
-    /// The page opens on its areas at a glance (Louis's pick A of three): a card an area, each with its count of
+    /// The page opens on its areas at a glance: a card an area, each with its count of
     /// features, read from the list so the picture can't drift from it.
     /// </summary>
     [Test]
@@ -116,8 +115,8 @@ public class FeaturesPageTests
             }
 
             Assert.That(FrameworkFeatures.All.Select(feature => feature.Code),
-                Is.SupersetOf(new[] { "STREAM_PACE", "Stream-Paced", "SessionReset", "LookSwitch", "BudgetCheck" }),
-                "the budgets among what it measures (CL74)");
+                Is.SupersetOf(new[] { "StreamPace", "Stream-Paced", "SessionReset", "LookSwitch", "BudgetCheck" }),
+                "the budgets among what it measures");
         });
     }
 

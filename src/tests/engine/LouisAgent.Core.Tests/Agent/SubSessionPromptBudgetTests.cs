@@ -7,6 +7,7 @@ using LouisAgent.Core.Prompting;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Prompting.Providers;
+using LouisAgent.Core.Tests.Config.Settings;
 using Microsoft.Extensions.AI;
 
 namespace LouisAgent.Core.Tests.Agent;
@@ -154,22 +155,19 @@ public class SubSessionPromptBudgetTests
         Assert.That(step - 20_000, Is.GreaterThanOrEqualTo(AgentOptions.DefaultSubSessionPromptBudget));
     }
 
-    /// <summary>
-    /// SUB_SESSION_PROMPT_BUDGET sets the budget; left out or not a number, you get the default.
-    /// </summary>
+    /// <summary>The budget is its setting; left out, you get the default, and 0 turns it off.</summary>
     [TestCase(null, AgentOptions.DefaultSubSessionPromptBudget)]
     [TestCase("60000", 60_000)]
     [TestCase("0", 0)]
-    [TestCase("lots", AgentOptions.DefaultSubSessionPromptBudget)]
-    public void TheBudget_ComesFromSubSessionPromptBudget(string? value, int expected)
+    public void TheBudget_ComesFromItsSetting(string? value, int expected)
     {
-        var options = AgentOptions.FromEnvironment(name => name switch
-        {
-            "SUB_SESSION_PROMPT_BUDGET" => value,
-            "WORKSPACE_ROOT" => TestPaths.RepoRoot,
-            _ => null,
-        });
+        var options = BoundSettings.Agent(("SubSessionPromptBudget", value), ("WorkspaceRoot", TestPaths.RepoRoot));
 
         Assert.That(options.SubSessionPromptBudget, Is.EqualTo(expected));
     }
+
+    /// <summary>A budget that isn't a number stops the host at start, rather than falling back in silence.</summary>
+    [Test]
+    public void ABudgetThatIsntANumber_StopsTheStart() =>
+        Assert.That(() => BoundSettings.Agent(("SubSessionPromptBudget", "lots")), Throws.InstanceOf<Exception>());
 }

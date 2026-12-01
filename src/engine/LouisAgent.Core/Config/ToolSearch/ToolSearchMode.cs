@@ -1,8 +1,8 @@
 namespace LouisAgent.Core.Config.ToolSearch;
 
 /// <summary>
-/// TOOL_SEARCH (F97.3): whether a chat sends only the tools it keeps loaded and finds the rest with a search, on a
-/// provider that has one.
+/// Whether a chat sends only the tools it keeps loaded and finds the rest with a search, on a provider that has one:
+/// <c>Agent:ToolSearch</c>, read by its name in any case.
 /// </summary>
 public enum ToolSearchMode
 {

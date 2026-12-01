@@ -7,10 +7,11 @@ using LouisAgent.Core.Config;
 
 namespace LouisAgent.Core.Tests.Agent.Toolsets;
 
-// F33 step 4 (Louis: optional toolsets): Puls hands the cook `web` and `shops?`. A name ending in `?` loads when this
-// instance has the toolset and is skipped when it doesn't, so cooking worked on a deployment without the shops
-// pack's settings (F33; the pack is gone since F50.2, the rule stays). An unknown name stays an error, `?` or not: a
-// typo is never skipped in silence.
+/// <summary>
+/// The toolsets a session can load. A name ending in <c>?</c> is optional: it loads when this instance has the toolset
+/// and is skipped when it doesn't, so an agent still works on a deployment without that toolset's settings. An unknown
+/// name stays an error, <c>?</c> or not: a typo is never skipped in silence.
+/// </summary>
 public class ToolsetCatalogTests
 {
     [Test]
@@ -24,7 +25,7 @@ public class ToolsetCatalogTests
     }
 
     /// <summary>
-    /// A toolset keeps loaded the tools its built-in skill names (F97.3), read from the skill's header; one whose skill
+    /// A toolset keeps loaded the tools its built-in skill names, read from the skill's header; one whose skill
     /// names none, or that has no skill, keeps none.
     /// </summary>
     [Test]
@@ -40,9 +41,9 @@ public class ToolsetCatalogTests
         });
     }
 
-    // F34: only toolsets whose calls don't depend on each other's order run in parallel: reading the web and the shops
-    // (a pack since CL15, so a parallel-safe definition stands in for it here). Files, shells, git and asking agents
-    // keep their order.
+    // Only toolsets whose calls don't depend on each other's order run in parallel: reading the web and the shops (a
+    // pack, so a parallel-safe definition stands in for it here). Files, shells, git and asking agents keep their
+    // order.
     [Test]
     public void OnlyTheWebAndTheShops_RunInParallel()
     {
@@ -67,7 +68,7 @@ public class ToolsetCatalogTests
         Assert.That(ToolsetCatalog.RunsInParallel([]), Is.False, "no toolsets: the coding agent's default tools");
     }
 
-    // S (CL15): a toolset's ToolTypes is how its tool names are known without building it, so the objects CreateTools
+    // A toolset's ToolTypes is how its tool names are known without building it, so the objects CreateTools
     // builds must be exactly those classes, or the catalogue advertises tools the engine never registers (or the
     // reverse).
     [Test]
@@ -106,7 +107,7 @@ public class ToolsetCatalogTests
             Task.FromResult<IReadOnlyList<WebSearchResult>>([]);
     }
 
-    // CL15: the shops are a pack, so core's own optional toolset here is agents, which needs a peer the same way.
+    // The shops are a pack, so core's own optional toolset here is agents, which needs a peer the same way.
     private static readonly ToolsetContext WithoutPeers = new(new AgentOptions(), new WebParts(new NoSearch()));
 
     private static readonly ToolsetContext WithPeers =
@@ -129,7 +130,7 @@ public class ToolsetCatalogTests
     [Test]
     public void ARequiredToolsetThisInstanceLacks_IsStillRefused() =>
         Assert.That(() => Resolved([TestToolset.Web.Wire(), CoreToolset.Agents.Wire()], WithoutPeers),
-            Throws.TypeOf<ToolsetException>().With.Message.Contain("AGENT_PEERS"));
+            Throws.TypeOf<ToolsetException>().With.Message.Contain("Agent:AgentPeers"));
 
     [Test]
     public void AnUnknownName_IsRefused_EvenOptional() =>

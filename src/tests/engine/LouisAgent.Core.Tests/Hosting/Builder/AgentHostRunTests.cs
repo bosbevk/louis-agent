@@ -10,10 +10,10 @@ using Microsoft.Extensions.Hosting;
 namespace LouisAgent.Core.Tests.Hosting.Builder;
 
 /// <summary>
-/// A console host owns the host it was given (Louis's pick C2 of #604's review): it starts the host before it takes
-/// the context, runs its chat or its protocol, then stops the host and disposes it, even when the run fails. When the
-/// host is asked to stop, the run is cancelled and joined first, with a grace period as the last resort (FX278, Louis's
-/// pick: "graceful shutdown gets an opportunity to finish; it does not get unlimited time").
+/// A console host owns the host it was given: it starts the host before it takes the context, runs its chat or its
+/// protocol, then stops the host and disposes it, even when the run fails. When the host is asked to stop, the run is
+/// cancelled and joined first, with a grace period as the last resort: a graceful shutdown gets an opportunity to
+/// finish, not unlimited time.
 /// </summary>
 public class AgentHostRunTests
 {
@@ -163,7 +163,7 @@ public class AgentHostRunTests
 
     /// <summary>
     /// A run left behind is said in the log, and so is its failure when it fails after the host has stopped, so
-    /// neither passes unseen (Louis's FX278 pick: "log that it exceeded the grace period and is being abandoned").
+    /// neither passes unseen: the log says it exceeded the grace period and is being abandoned.
     /// </summary>
     [Test]
     [NonParallelizable]
@@ -246,8 +246,8 @@ public class AgentHostRunTests
     {
         var builder = Host.CreateApplicationBuilder([]);
         builder.AddLouisAgent(_ => { },
-            (catalog, services) => AgentHost.Build(new LlmOptions(), TestPaths.Agent(), new NoModelFactory(), catalog,
-                services));
+            (catalog, services, _) =>
+                AgentHost.Build(new LlmOptions(), TestPaths.Agent(), new NoModelFactory(), catalog, services));
         builder.Services.AddHostedService(_ => new RecordingService(steps));
         builder.Services.AddSingleton(_ => new RecordingResource(steps));
         var host = builder.Build();

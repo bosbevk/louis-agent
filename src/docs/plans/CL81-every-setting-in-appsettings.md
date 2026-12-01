@@ -133,7 +133,10 @@ behaviour unchanged, one source for every environment. Skill 18 in [GOAL.md](../
 
 ## Approved during the build
 
-Empty.
+- **2026-12-01, step 2, the model profiles: "Sections in appsettings".** `"Llm": { "Profile": "anthropic", "Profiles":
+  { "anthropic": { ... }, "ollama": { ... } } }`: the host runs the profile `Llm:Profile` names, a chat picks from the
+  same list, every profile in the one file; the `.env.{profile}` files go, a profile's key stays a secret
+  (`Llm__Profiles__anthropic__ApiKey`).
 
 ---
 [Docs index](../README.md) · Related: [Plans](README.md) · [TODO](../../../TODO.md)

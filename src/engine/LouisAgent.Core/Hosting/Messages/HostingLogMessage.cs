@@ -3,9 +3,6 @@ using LouisAgent.Core.Hosting.Messages.Holes;
 using System.ComponentModel;
 
 namespace LouisAgent.Core.Hosting.Messages;
-// The message enums (src/docs/CLAUDE.md, *Messages and logging*). Each member is named for what happened, and its
-// [Description] is the text, with named holes filled by MessageText.Format (or by the structured logger). Members are
-// added as code is written or moved; the refactor after F4 moves the existing messages here.
 
 /// <summary>Log lines for the host's start-up and sessions, written to the console and the run file.</summary>
 public enum HostingLogMessage
@@ -24,9 +21,9 @@ public enum HostingLogMessage
     [Description("A session may also name LLM profile '{Name}': {Llm}; tools={Tools}; thinking={Thinking}")]
     SessionLlmLoaded,
 
-    [Description(
-        "Usage ledger off: LOG_DIRECTORY is not set. Set it to record token usage, or USAGE_LEDGER=off to silence " +
-        "this.")]
+    [Description("""
+        Usage ledger off: Agent:LogDirectory is not set. Set it to record token usage, or Agent:UsageLedger false to silence this.
+        """)]
     LedgerOff,
 
     [Description("Usage ledger: {Path}")] LedgerAt,

@@ -2,20 +2,28 @@ using LouisAgent.Core.Pricing.Prices;
 using System.Net;
 using System.Text.Json;
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Tests.Config.Settings;
 
 namespace LouisAgent.Core.Tests.Pricing.Prices;
 
-// PRICES_URL: the price table over HTTP (e.g. LouisAgent.Api's GET /v1/prices), falling back to the file when unreachable.
+/// <summary>
+/// The prices' address: the price table over HTTP (e.g. LouisAgent.Api's GET /v1/prices), falling back to the file
+/// when it can't be reached.
+/// </summary>
 public class PricesUrlTests
 {
     private const string UrlTable = """
                                     { "as_of": "2026-10-11", "currency": "USD",
-                                      "models": { "claude-haiku-5-5": { "input": 0.10, "output": 0.50, "cache_read": 0.01, "cache_write_5m": 0.125, "cache_write_1h": 0.20 } } }
+                                      "models": { "claude-haiku-5-5": {
+                                        "input": 0.10, "output": 0.50, "cache_read": 0.01,
+                                        "cache_write_5m": 0.125, "cache_write_1h": 0.20 } } }
                                     """;
 
     private const string FileTable = """
                                      { "as_of": "2026-10-10", "currency": "USD",
-                                       "models": { "claude-haiku-5-5": { "input": 0.10, "output": 0.50, "cache_read": 0.01, "cache_write_5m": 0.125, "cache_write_1h": 0.20 } } }
+                                       "models": { "claude-haiku-5-5": {
+                                         "input": 0.10, "output": 0.50, "cache_read": 0.01,
+                                         "cache_write_5m": 0.125, "cache_write_1h": 0.20 } } }
                                      """;
 
     private string _dir = null!;
@@ -110,13 +118,11 @@ public class PricesUrlTests
         Assert.Throws<InvalidDataException>(() =>
             PriceTableLoader.Load(Options(url), new StubHandler(_ => throw new InvalidOperationException())));
 
+    /// <summary>The prices' address is read.</summary>
     [Test]
-    public void PricesUrlSetting_IsReadFromTheEnvironment()
-    {
-        var options = AgentOptions.FromEnvironment(name => name == "PRICES_URL" ? "http://demo-api:8080/prices" : null);
-
-        Assert.That(options.PricesUrl, Is.EqualTo("http://demo-api:8080/prices"));
-    }
+    public void PricesUrlSetting_IsRead() =>
+        Assert.That(BoundSettings.Agent(("PricesUrl", "http://demo-api:8080/prices")).PricesUrl,
+            Is.EqualTo("http://demo-api:8080/prices"));
 
     [Test]
     public void PriceTable_WrittenAsJson_ReadsBackTheSame()

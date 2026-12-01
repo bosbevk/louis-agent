@@ -3,9 +3,8 @@ using LouisAgent.Core.Sessions.Replay;
 namespace LouisAgent.Core.Tests.Sessions.Replay;
 
 /// <summary>
-/// The session's replay settings are held in an <c>AsyncLocal</c> as <c>UserPlace</c> is, and <c>WEB_REPLAY</c> is
-/// parsed once where it enters (F18 step 4a.1, ADR 0024). Written first: every member threw
-/// <c>NotImplementedException</c> on the red run.
+/// The session's replay settings are held in an <c>AsyncLocal</c> as <c>UserPlace</c> is, and
+/// <c>Agent:WebReplay</c> is parsed once where it enters (ADR 0024).
 /// </summary>
 public class SessionReplayTests
 {
@@ -56,7 +55,7 @@ public class SessionReplayTests
         var error = Assert.Throws<ArgumentException>(() => SessionReplay.DefaultMode("sometimes"))!;
 
         Assert.That(error.Message,
-            Does.Contain("sometimes").And.Contain("WEB_REPLAY").And.Contain("off").And.Contain("record").And
+            Does.Contain("sometimes").And.Contain("Agent:WebReplay").And.Contain("off").And.Contain("record").And
                 .Contain("replay"));
     }
 

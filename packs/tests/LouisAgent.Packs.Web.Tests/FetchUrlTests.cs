@@ -16,13 +16,16 @@ using static LouisAgent.Packs.Web.Tests.FakeWeb;
 
 namespace LouisAgent.Packs.Web.Tests;
 
-// FetchUrl: a page as readable text framed as untrusted, paged with startIndex; a PDF read like a document (F22); private addresses refused on every hop (the SSRF guard).
+/// <summary>
+/// FetchUrl: a page as readable text framed as untrusted, paged with startIndex; a PDF read like a document; private
+/// addresses refused on every hop (the SSRF guard).
+/// </summary>
 public class FetchUrlTests
 {
     [Test]
     public async Task APdf_IsReadAsText()
     {
-        // F22 step 3: a PDF on the web reads like a document, framed as untrusted content.
+        // A PDF on the web reads like a document, framed as untrusted content.
         byte[] pdf = PdfFixture.Of("Jaarverslag 2026");
         var tools = WebToolsOn(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
@@ -38,8 +41,9 @@ public class FetchUrlTests
     [Test]
     public async Task APageOverTheLimit_WithNoStore_IsTooLarge()
     {
-        // 58210fe: "too large" is decided by HttpRequestError.ConfigurationLimitExceeded. Its other tests go through the recorder or a stub's own
-        // error; this is the path every live chat takes, where the limit is HttpClient.MaxResponseContentBufferSize.
+        // "Too large" is decided by HttpRequestError.ConfigurationLimitExceeded. Its other tests go through the
+        // recorder or a stub's own error; this is the path every live chat takes, where the limit is
+        // HttpClient.MaxResponseContentBufferSize.
         var tools = WebToolsOn(_ => new HttpResponseMessage(HttpStatusCode.OK)
         { Content = new ByteArrayContent(new byte[6 * 1024 * 1024]) });
 
@@ -188,7 +192,17 @@ public class FetchUrlTests
     [Explicit("Hits the real internet")]
     public async Task Live_SearchAndFetch()
     {
-        var tools = new WebTools(WebSearchProviderFactory.Create(AgentOptions.FromEnvironment()), new PageFetcher());
+        // The search settings this machine gives, under the names a host's configuration reads from the environment.
+        string? Given(string key) => Environment.GetEnvironmentVariable($"Agent__{key}");
+        var searchSettings = new AgentOptions
+        {
+            WebSearchProvider = Given(nameof(AgentOptions.WebSearchProvider)),
+            TavilyApiKey = Given(nameof(AgentOptions.TavilyApiKey)),
+            GoogleSearchApiKey = Given(nameof(AgentOptions.GoogleSearchApiKey)),
+            GoogleSearchEngineId = Given(nameof(AgentOptions.GoogleSearchEngineId)),
+            SearxngUrl = Given(nameof(AgentOptions.SearxngUrl))
+        };
+        var tools = new WebTools(WebSearchProviderFactory.Create(searchSettings), new PageFetcher());
 
         var search = await tools.WebSearch("dotnet 10 what's new", maxResults: 3);
         var page = await tools.FetchUrl("https://learn.microsoft.com/en-us/dotnet/core/whats-new/dotnet-10/overview",

@@ -10,7 +10,7 @@ namespace LouisAgent.Api.Budgets.Tests;
 
 /// <summary>
 /// A host that keeps no ledger warns once in its log as it maps the budgets' routes that its budgets stop nothing,
-/// naming the settings that turn the ledger on (FX275); a host that counts says nothing of it.
+/// naming the settings that turn the ledger on; a host that counts says nothing of it.
 /// </summary>
 public class BudgetsStartupLogTests
 {
@@ -38,7 +38,7 @@ public class BudgetsStartupLogTests
         {
             Assert.That(blind,
                 Is.EqualTo(new[] { (LogLevel.Warning, MessageText.Format(BudgetMessage.NoLedgerNothingStops)) }));
-            Assert.That(blind[0].Line, Does.Contain("USAGE_LEDGER").And.Contain("LOG_DIRECTORY"));
+            Assert.That(blind[0].Line, Does.Contain("Agent:UsageLedger").And.Contain("Agent:LogDirectory"));
             Assert.That(counting, Is.Empty);
         });
     }

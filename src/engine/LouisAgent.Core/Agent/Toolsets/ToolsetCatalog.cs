@@ -12,7 +12,7 @@ using Microsoft.Extensions.Logging;
 namespace LouisAgent.Core.Agent.Toolsets;
 
 /// <summary>
-/// The toolsets a session can load (F5). Nothing is loaded by default: a session names the toolsets it needs, and
+/// The toolsets a session can load. Nothing is loaded by default: a session names the toolsets it needs, and
 /// <see cref="Resolve"/> checks each name before any tool is built.
 /// </summary>
 public static class ToolsetCatalog
@@ -22,13 +22,13 @@ public static class ToolsetCatalog
     /// <summary>Every toolset, in the order <c>GET /v1/toolsets</c> lists them.</summary>
     public static IReadOnlyList<ToolsetDefinition> All { get; } =
     [
-        // F127.3.1: ask another agent by its address, and read back what it did; the asker's Calls and the identities
-        // this instance runs decide who may be asked. F127.5: a lookup agent too, with one of the asker's tools.
+        // Ask another agent by its address, and read back what it did; the asker's Calls and the identities this
+        // instance runs decide who may be asked. A lookup agent too, with one of the asker's tools.
         new(CoreToolset.Agents.Wire(),
             "Ask another agent by its address: an identity in its own voice, one of its subagents, or one of its " +
             "lookup agents",
             Skill: CoreToolset.Agents.Wire(),
-            MissingSettings: ctx => ctx.Options.AgentPeers.Count == 0 ? ["AGENT_PEERS"] : [],
+            MissingSettings: ctx => ctx.Options.AgentPeers.Count == 0 ? ["Agent:AgentPeers"] : [],
             ToolTypes: [typeof(AskAgentTools), typeof(AgentWorkTools)],
             CreateTools: ctx =>
             [
@@ -37,17 +37,16 @@ public static class ToolsetCatalog
             ]),
 
         // Engine-provided: UseSkill, CreateSkill and ReloadSkills are registered by AgentEngine when this name is in
-        // the resolved list (step 3), because they need the engine's own registry and skill set.
+        // the resolved list, because they need the engine's own registry and skill set.
         new(CoreToolset.Skills.Wire(), "Make, use and reload skills",
             Skill: CoreToolset.Skills.Wire(),
             MissingSettings: _ => [],
             CreateTools: null)
     ];
 
-    // CL15: ToolNames, ToolNamesOf and ToolsetOf moved to AgentCatalog, so a pack's tools count too.
 
     /// <summary>
-    /// Whether an engine of <paramref name="resolved"/> runs a round's tool calls at once (F34): only when it has
+    /// Whether an engine of <paramref name="resolved"/> runs a round's tool calls at once: only when it has
     /// toolsets and every one is <see cref="ToolsetDefinition.ParallelSafe"/>. No toolsets is the coding agent's
     /// default set, in order.
     /// </summary>
@@ -62,7 +61,7 @@ public static class ToolsetCatalog
         toolsets.FirstOrDefault(t => string.Equals(t.Name, name, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>
-    /// The mark of an optional toolset (F33): <c>shops?</c> loads when this instance has it, else is skipped.
+    /// The mark of an optional toolset: <c>shops?</c> loads when this instance has it, else is skipped.
     /// </summary>
     public const char OptionalMark = '?';
 
@@ -104,7 +103,7 @@ public static class ToolsetCatalog
         Resolve(names, context, All);
 
     /// <summary>
-    /// The same, over <paramref name="toolsets"/>: core's and a catalogue's packs', in that order (CL15).
+    /// The same, over <paramref name="toolsets"/>: core's and a catalogue's packs', in that order.
     /// </summary>
     internal static IReadOnlyList<ToolsetDefinition> Resolve(IEnumerable<string>? names, ToolsetContext context,
         IReadOnlyList<ToolsetDefinition> toolsets)

@@ -7,13 +7,14 @@ using LouisAgent.Core.Sessions;
 using LouisAgent.Core.Sessions.SubSessions;
 using LouisAgent.Core.Usage.Records;
 using LouisAgent.Core.Usage.Sinks;
+using LouisAgent.Core.Tests.Config.Settings;
 using Microsoft.Extensions.Time.Testing;
 using static LouisAgent.Core.Tests.Delegation.FakePeer;
 
 namespace LouisAgent.Core.Tests.Delegation.Agents;
 
 /// <summary>
-/// The limits an ask keeps (F127.3.1 step 11d, from the subagent tool's tests): a child that takes too long is
+/// The limits an ask keeps: a child that takes too long is
 /// stopped and deleted, a turn's asks are capped (outside a turn, per minute), what a failed child was charged still
 /// reaches the ledger, a follow-up that fails closes the conversation, and a chat keeps only so many open.
 /// </summary>
@@ -61,9 +62,8 @@ public class AskAgentLimitsTests
     }
 
     /// <summary>
-    /// No agent twice in a chain of asks (F127.5, Louis: "a cook can't call a cook. but it could call a recipe
-    /// subagent"): an agent already above the asker, or the asker itself, is refused before anything is sent; one
-    /// that isn't is asked.
+    /// No agent twice in a chain of asks, as a cook can't call a cook but can call a recipe subagent: an agent already
+    /// above the asker, or the asker itself, is refused before anything is sent; one that isn't is asked.
     /// </summary>
     [Test]
     public async Task AnAgentAlreadyInTheChain_IsRefused_AnotherIsAsked()
@@ -90,7 +90,7 @@ public class AskAgentLimitsTests
     }
 
     /// <summary>
-    /// An ask that would open an agent past the deepest level this instance allows (AGENT_MAX_DEPTH, default 4) is
+    /// An ask that would open an agent past the deepest level this instance allows (Agent:AgentMaxDepth, default 4) is
     /// refused; one level above it is asked.
     /// </summary>
     [Test]
@@ -106,12 +106,11 @@ public class AskAgentLimitsTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(tooDeep, Does.StartWith("Error:").And.Contain("AGENT_MAX_DEPTH").And.Contain("2"));
+            Assert.That(tooDeep, Does.StartWith("Error:").And.Contain("Agent:AgentMaxDepth").And.Contain("2"));
             Assert.That(deepest, Does.Not.StartWith("Error:"));
             Assert.That(AgentOptions.DefaultAgentMaxDepth, Is.EqualTo(4));
-            Assert.That(AgentOptions.FromEnvironment(name => name == "AGENT_MAX_DEPTH" ? "3" : null).AgentMaxDepth,
-                Is.EqualTo(3));
-            Assert.That(AgentOptions.FromEnvironment(_ => null).AgentMaxDepth, Is.EqualTo(4));
+            Assert.That(BoundSettings.Agent(("AgentMaxDepth", "3")).AgentMaxDepth, Is.EqualTo(3));
+            Assert.That(BoundSettings.Agent().AgentMaxDepth, Is.EqualTo(4));
         });
     }
 
@@ -135,7 +134,7 @@ public class AskAgentLimitsTests
         });
     }
 
-    /// <summary>A child that failed after some work still rolls up what it was charged (FX6).</summary>
+    /// <summary>A child that failed after some work still rolls up what it was charged.</summary>
     [Test]
     public async Task AFailedChild_StillRollsUpWhatItWasCharged()
     {

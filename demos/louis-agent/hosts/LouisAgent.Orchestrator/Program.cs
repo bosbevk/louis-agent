@@ -5,8 +5,10 @@ using System.Text.Json;
 using LouisAgent.Choices;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Settings;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Hosting.EnvFiles;
+using Microsoft.Extensions.Hosting;
 using LouisAgent.Core.Llm;
 using LouisAgent.Core.Logging;
 using LouisAgent.Core.Pricing.Prices;
@@ -52,8 +54,14 @@ http.BaseAddress = options.LouisAgentUrl;
 http.Timeout = fixTimeout;
 var louisAgent = new LouisAgentClient(http, options.LouisAgentApiKey);
 
-// LOG_DIRECTORY and USAGE_LEDGER come from the environment, so triage lands in the same usage ledger as the fixes.
-var agentOptions = AgentOptions.FromEnvironment();
+// Core's settings from this program's appsettings and the environment, as a host's builder reads them, so triage
+// lands in the same usage ledger as the fixes.
+var configuration = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings
+{
+    Args = args,
+    ContentRootPath = AppContext.BaseDirectory
+}).Configuration;
+var agentOptions = CoreSettings.AgentFrom(configuration);
 agentOptions.WorkspaceRoot = options.ServiceRoot;
 AgentLogging.Configure(agentOptions.LogDirectory, LogContent.ModeOf(agentOptions.LogContent));
 // It isn't built through AgentHost, so it starts its own traces; after the .env load above, so OTEL_* there count.

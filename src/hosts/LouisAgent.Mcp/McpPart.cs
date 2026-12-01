@@ -1,10 +1,12 @@
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Catalog;
+using LouisAgent.Core.Config;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Hosting.Builder;
 using LouisAgent.Mcp.Tools;
 using LouisAgent.Mcp.Transport;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using ModelContextProtocol.Server;
 
 namespace LouisAgent.Mcp;
@@ -35,7 +37,7 @@ public static class McpPart
     private static void Register(IServiceCollection services, McpTransport transport)
     {
         services.AddSingleton(provider => AgentHost.BuildToolHost(provider.GetRequiredService<AgentCatalog>(),
-            provider.GetRequiredService<HostServices>()));
+            provider.GetRequiredService<IOptions<AgentOptions>>().Value, provider.GetRequiredService<HostServices>()));
         var server = services.AddMcpServer().WithTools<SkillsToolProvider>();
         if (transport == McpTransport.Http) server.WithHttpTransport();
         else server.WithStdioServerTransport();

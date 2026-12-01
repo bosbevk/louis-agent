@@ -3,13 +3,17 @@ using LouisAgent.Core.Pricing.Rates.Mappers;
 
 namespace LouisAgent.Core.Tests.Pricing.Rates.Mappers;
 
-// F14 step 1: a mapper turns a provider's reply into our rates.json format, chosen by RATES_FORMAT; only that format is
-// read (ExchangeRatesTests).
+/// <summary>
+/// A mapper turns a provider's reply into our rates.json format, chosen by the rates' format setting; only that format
+/// is read (ExchangeRatesTests).
+/// </summary>
 public class RatesMappersTests
 {
     // A real reply from https://api.frankfurter.dev/v1/latest?base=USD (2026-10-11), trimmed to four currencies.
-    private const string FrankfurterReply =
-        """{"amount":1.0,"base":"USD","date":"2026-10-09","rates":{"EUR":0.89238,"GBP":0.75641,"JPY":158.25,"ZAR":16.5331}}""";
+    private const string FrankfurterReply = """
+                                            {"amount":1.0,"base":"USD","date":"2026-10-09",
+                                             "rates":{"EUR":0.89238,"GBP":0.75641,"JPY":158.25,"ZAR":16.5331}}
+                                            """;
 
     private const string OurFormat = """
         // comments are allowed, as in prices.json
@@ -22,7 +26,8 @@ public class RatesMappersTests
         string json = new FrankfurterRatesMapper().ToRatesJson(FrankfurterReply, "test");
         ExchangeRates rates = ExchangeRates.Parse(json, "test");
 
-        Assert.That((rates.AsOf, rates.Base, rates.Source), Is.EqualTo(("2026-10-09", "USD", "frankfurter (ECB reference rates)")));
+        Assert.That((rates.AsOf, rates.Base, rates.Source),
+            Is.EqualTo(("2026-10-09", "USD", "frankfurter (ECB reference rates)")));
         Assert.That(rates.Rates, Has.Count.EqualTo(4));
         Assert.That(rates.RateFor("ZAR"), Is.EqualTo(16.5331m));
     }
@@ -63,6 +68,7 @@ public class RatesMappersTests
     [Test]
     public void RatesMappers_UnknownFormat_Throws()
     {
-        Assert.That(() => RatesMappers.For("xe"), Throws.TypeOf<InvalidDataException>().With.Message.Contain("RATES_FORMAT"));
+        Assert.That(() => RatesMappers.For("xe"),
+            Throws.TypeOf<InvalidDataException>().With.Message.Contain("Agent:RatesFormat"));
     }
 }

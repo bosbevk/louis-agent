@@ -11,8 +11,9 @@ namespace LouisAgent.Packs.Web.Currency.Messages;
 /// </summary>
 public enum CurrencyToolMessage
 {
-    [Description(
-        "No exchange rates are loaded on this instance (RATES_URL or RATES_FILE), so amounts can't be converted.")]
+    [Description("""
+                 No exchange rates are loaded on this instance (Agent:RatesUrl or Agent:RatesFile), so amounts can't be converted.
+                 """)]
     RatesUnavailable,
 
     [Description("No rate for '{Currency}'. Known currencies: {Known}.")]

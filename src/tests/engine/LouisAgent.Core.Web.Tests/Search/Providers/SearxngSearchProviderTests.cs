@@ -8,9 +8,11 @@ using LouisAgent.Core.Web.Search.Providers;
 
 namespace LouisAgent.Core.Web.Tests.Search.Providers;
 
-// F32 step 1: WebSearch through SearXNG, the search engine we run ourselves (for development, tests and benchmarks;
-// the sold endpoint keeps a licensed API, ADR 0023). One GET with format=json; the engines SearXNG asked and couldn't
-// reach come back as unresponsive_engines, so a search where none answered says why, engine by engine.
+/// <summary>
+/// WebSearch through SearXNG, the search engine we run ourselves (for development, tests and benchmarks; the sold
+/// endpoint keeps a licensed API, ADR 0023). One GET with format=json; the engines SearXNG asked and couldn't reach
+/// come back as unresponsive_engines, so a search where none answered says why, engine by engine.
+/// </summary>
 public class SearxngSearchProviderTests
 {
     private static readonly Uri Base = new("http://puls-searxng:8080");
@@ -21,7 +23,8 @@ public class SearxngSearchProviderTests
                                         {"url":"https://www.pnp.co.za/beef-mince","title":"PnP Beef Mince","content":"","engine":"brave"},
                                         {"title":"No url","content":"x"},
                                         {"url":"https://example.org/third","title":"Third","content":"three"}
-                                      ],"answers":[],"suggestions":[],"unresponsive_engines":[["google","CAPTCHA"],["duckduckgo","timeout"]]}
+                                      ],"answers":[],"suggestions":[],
+                                      "unresponsive_engines":[["google","CAPTCHA"],["duckduckgo","timeout"]]}
                                       """;
 
     private static HttpClient Http(Func<HttpRequestMessage, HttpResponseMessage> respond) =>
@@ -85,8 +88,10 @@ public class SearxngSearchProviderTests
     [Test]
     public void WhenNoEngineAnswered_TheSearchFails_NamingEachEngineAndWhy()
     {
-        const string none =
-            """{"query":"x","results":[],"unresponsive_engines":[["google","CAPTCHA"],["bing","Suspended: too many requests"]]}""";
+        const string none = """
+                            {"query":"x","results":[],
+                             "unresponsive_engines":[["google","CAPTCHA"],["bing","Suspended: too many requests"]]}
+                            """;
 
         Assert.That(() => SearxngSearchProvider.Parse(none, 5), Throws.TypeOf<WebSearchException>()
             .With.Message.Contains("google: CAPTCHA").And.Message.Contains("bing: Suspended: too many requests"));
@@ -170,7 +175,7 @@ public class SearxngSearchProviderTests
         var missing = WebSearchProviderFactory.Create(new AgentOptions { WebSearchProvider = "searxng" });
 
         Assert.That(() => missing.SearchAsync(new WebSearchQuery("x", 1)),
-            Throws.TypeOf<WebSearchException>().With.Message.Contains("SEARXNG_URL"));
+            Throws.TypeOf<WebSearchException>().With.Message.Contains("Agent:SearxngUrl"));
         Assert.That(WebSearchProviderFactory.SupportedProviders, Does.Contain("searxng"));
     }
 }

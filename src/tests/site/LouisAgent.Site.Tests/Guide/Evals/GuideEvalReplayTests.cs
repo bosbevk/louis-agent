@@ -35,18 +35,18 @@ public class GuideEvalReplayTests
         ["LLM_PROVIDER"] = "anthropic",
         ["LLM_MODEL"] = "claude-haiku-5-5",
         ["ANTHROPIC_API_KEY"] = "replay-only-never-sent",
-        ["HOST_TIME_ZONE"] = "Africa/Johannesburg",
-        ["HOST_CULTURE"] = "en-ZA",
-        ["STREAM_PACE"] = "on",
+        ["Agent:HostTimeZone"] = "Africa/Johannesburg",
+        ["Agent:HostCulture"] = "en-ZA",
+        ["Agent:StreamPace"] = "true",
         ["LEADS_TO"] = "louismarais0@gmail.com",
         ["LEADS_FROM"] = "guide@louis-agent.dev",
         ["RESEND_API_KEY"] = "replay-only-never-sent",
         ["OPEN_IDENTITIES"] = "louis-agent-guide,seemeeu-guesthouse,wheatfield-kitchen,koringland-attorneys",
         ["OPEN_SESSIONS_PER_DAY"] = "50",
-        ["AGENT_PEERS"] = "self=http://localhost:8080",
+        ["Agent:AgentPeers:self"] = "http://localhost:8080",
         ["DOCS_ROOT"] = NoDocs.Value,
-        ["PRICES_FILE"] = Path.Combine(TestPaths.RepoRoot, "src", "site", "config", "prices.json"),
-        ["RATES_FILE"] = Path.Combine(TestPaths.RepoRoot, "src", "site", "config", "rates.json")
+        ["Agent:PricesFile"] = Path.Combine(TestPaths.RepoRoot, "src", "site", "config", "prices.json"),
+        ["Agent:RatesFile"] = Path.Combine(TestPaths.RepoRoot, "src", "site", "config", "rates.json")
     };
 
     /// <summary>What the site's program composes besides its catalogue: the web and its one model provider.</summary>

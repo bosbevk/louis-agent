@@ -156,7 +156,7 @@ public class SequenceRunnerTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(answer, Does.Contain("stopped at step 1 of 3").And.Contain("AGENT_MAX_DEPTH"));
+            Assert.That(answer, Does.Contain("stopped at step 1 of 3").And.Contain("Agent:AgentMaxDepth"));
             Assert.That(peer.Opened, Is.Empty);
         });
     }

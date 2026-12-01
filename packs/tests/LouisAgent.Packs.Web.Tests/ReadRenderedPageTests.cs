@@ -18,12 +18,12 @@ using static LouisAgent.Packs.Web.Tests.FakeWeb;
 
 namespace LouisAgent.Packs.Web.Tests;
 
-// ReadRenderedPage (F25 step 7, Louis: "use tavily extract, but call the tool something else, keep the web search"): a
-// page a browser has to draw, read through the renderer, framed as untrusted.
+/// <summary>
+/// ReadRenderedPage: a page a browser has to draw, read through the renderer, Chrome or Tavily's Extract, framed as
+/// untrusted, a tool of its own beside the web search.
+/// </summary>
 public class ReadRenderedPageTests
 {
-    // --- ReadRenderedPage (F25 step 7, Louis: "use tavily extract, but call the tool something else, keep the web
-    // search") ---
     [Test]
     public async Task ReadRenderedPage_PostsTheUrlToTavilyExtract_AndFramesTheTextAsUntrusted()
     {
@@ -79,20 +79,20 @@ public class ReadRenderedPageTests
 
         string result = await tools.ReadRenderedPage("https://example.com/x");
 
-        // F32 step 3: either renderer will do, the headless Chrome we run or Tavily's Extract.
-        Assert.That(result, Does.StartWith("Error").And.Contain("BROWSER_URL").And.Contain("TAVILY_API_KEY"));
+        // Either renderer will do, the headless Chrome we run or Tavily's Extract.
+        Assert.That(result, Does.StartWith("Error").And.Contain("Agent:BrowserUrl").And.Contain("Agent:TavilyApiKey"));
         Assert.That(handler.Requests, Is.Empty);
     }
 
     [Test]
     public void ReadRenderedPage_SaysNoMoreThanIsTrueOfEveryRenderer()
     {
-        // F32 step 3: the description named Tavily and its credits; the renderer is configuration now (Chrome, which
-        // costs nothing, or Tavily), so it says what's true of both: slower than FetchUrl, and the address rule.
+        // The renderer is configuration (Chrome, which costs nothing, or Tavily), so the description says what's true
+        // of both: slower than FetchUrl, and the address rule.
         string description = typeof(WebTools).GetMethod(nameof(WebTools.ReadRenderedPage))!
             .GetCustomAttributes(typeof(System.ComponentModel.DescriptionAttribute), false)
             .Cast<System.ComponentModel.DescriptionAttribute>().Single().Description;
-        // A raw string breaks its lines where a space was, and the model reads a break as a space (CL69).
+        // A raw string breaks its lines where a space was, and the model reads a break as a space.
         string words = string.Join(' ', description.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
 
         Assert.That(words, Does.Not.Contain("Tavily").And.Not.Contain("credit"));

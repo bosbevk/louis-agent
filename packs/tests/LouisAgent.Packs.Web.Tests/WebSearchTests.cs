@@ -132,7 +132,7 @@ public class WebSearchTests
         var missingKey = WebSearchProviderFactory.Create(new AgentOptions { WebSearchProvider = "tavily" });
 
         Assert.That(() => missingKey.SearchAsync(new WebSearchQuery("x", 1)),
-            Throws.TypeOf<WebSearchException>().With.Message.Contains("TAVILY_API_KEY"));
+            Throws.TypeOf<WebSearchException>().With.Message.Contains("Agent:TavilyApiKey"));
         Assert.That(WebSearchProviderFactory.SupportedProviders, Does.Contain("tavily"));
     }
 
@@ -185,8 +185,8 @@ public class WebSearchTests
     }
 
     /// <summary>Tavily's refusal says what to check, with Tavily's own words.</summary>
-    [TestCase(HttpStatusCode.Unauthorized, "Check TAVILY_API_KEY")]
-    [TestCase(HttpStatusCode.Forbidden, "Check TAVILY_API_KEY")]
+    [TestCase(HttpStatusCode.Unauthorized, "Check Agent:TavilyApiKey")]
+    [TestCase(HttpStatusCode.Forbidden, "Check Agent:TavilyApiKey")]
     [TestCase(HttpStatusCode.TooManyRequests, "limit")]
     [TestCase((HttpStatusCode)432, "limit")]
     [TestCase(HttpStatusCode.BadGateway, "HTTP 502")]
@@ -211,8 +211,8 @@ public class WebSearchTests
         var unknown = WebSearchProviderFactory.Create(new AgentOptions { WebSearchProvider = "bing" });
 
         Assert.That(() => missingKey.SearchAsync(new WebSearchQuery("x", 1)),
-            Throws.TypeOf<WebSearchException>().With.Message.Contains("GOOGLE_SEARCH_API_KEY").And.Message
-                .Contains("GOOGLE_SEARCH_ENGINE_ID"));
+            Throws.TypeOf<WebSearchException>().With.Message.Contains("Agent:GoogleSearchApiKey").And.Message
+                .Contains("Agent:GoogleSearchEngineId"));
         Assert.That(() => unknown.SearchAsync(new WebSearchQuery("x", 1)),
             Throws.TypeOf<WebSearchException>().With.Message
                 .Contains("Supported: tavily, google, searxng, duckduckgo"));
@@ -252,8 +252,8 @@ public class WebSearchTests
     }
 
     /// <summary>Google's refusal says what to check, with Google's own words.</summary>
-    [TestCase(HttpStatusCode.Forbidden, "Check GOOGLE_SEARCH_API_KEY")]
-    [TestCase(HttpStatusCode.BadRequest, "Check GOOGLE_SEARCH_API_KEY")]
+    [TestCase(HttpStatusCode.Forbidden, "Check Agent:GoogleSearchApiKey")]
+    [TestCase(HttpStatusCode.BadRequest, "Check Agent:GoogleSearchApiKey")]
     [TestCase(HttpStatusCode.TooManyRequests, "quota exceeded")]
     public void Google_ExplainsApiErrorsWithGooglesMessage(HttpStatusCode status, string expected)
     {
@@ -309,7 +309,7 @@ public class WebSearchTests
         Assert.That(() => ddg.SearchAsync(new WebSearchQuery("x", 1)),
             // Google's Custom Search is closed to new customers; the advice is SearXNG for development and a licensed
             // API (Tavily) for the sold endpoint (ADR 0023).
-            Throws.TypeOf<WebSearchException>().With.Message.Contains("WEB_SEARCH_PROVIDER=searxng")
-                .And.Message.Contains("TAVILY_API_KEY").And.Message.Not.Contains("google"));
+            Throws.TypeOf<WebSearchException>().With.Message.Contains("Agent:WebSearchProvider searxng")
+                .And.Message.Contains("Agent:TavilyApiKey").And.Message.Not.Contains("google"));
     }
 }

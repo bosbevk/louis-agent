@@ -42,15 +42,14 @@ public static class AgentHost
     /// model, so no LLM provider or API key is needed. It has every toolset this instance can load; the skills the
     /// agent keeps are reached through <c>UseSkill</c>, as in any chat.
     /// </summary>
-    public static AgentEngine BuildToolHost() => BuildToolHost(AgentCatalog.CoreOnly);
+    public static AgentEngine BuildToolHost(AgentOptions agent) => BuildToolHost(AgentCatalog.CoreOnly, agent);
 
     /// <summary>
     /// The same, with the identities and packs the host was given: their prompts registered, the roles checked.
     /// </summary>
-    public static AgentEngine BuildToolHost(AgentCatalog catalog, HostServices? services = null)
+    public static AgentEngine BuildToolHost(AgentCatalog catalog, AgentOptions agent, HostServices? services = null)
     {
         HostEnvironment.Load();
-        var agent = AgentOptions.FromEnvironment();
         var telemetry = (services ?? HostServices.None).TelemetryOrNone;
         AgentLogging.Configure(agent.LogDirectory, LogContent.ModeOf(agent.LogContent), telemetry.AddSinks);
         // After the .env files load, so OTEL_* there reach the tracer under Rider too.
@@ -72,25 +71,12 @@ public static class AgentHost
     }
 
     /// <summary>
-    /// Builds a host with core alone, from the environment and the .env files: the model, prices, rates, the ledger
-    /// and its engines.
+    /// Builds a host with the catalogue and core's settings it was given, and what its program composes besides:
+    /// its telemetry, started once the .env files have loaded.
     /// </summary>
-    public static AgentHostContext Build(ILlmClientFactory? clientFactory = null) =>
-        Build(AgentCatalog.CoreOnly, clientFactory);
-
-    /// <summary>
-    /// The same, with the identities and packs the host was given: their prompts registered, the roles checked.
-    /// </summary>
-    public static AgentHostContext Build(AgentCatalog catalog, ILlmClientFactory? clientFactory = null) =>
-        Build(catalog, HostServices.None, clientFactory);
-
-    /// <summary>
-    /// The same, with what the host's program composes besides the catalogue: its telemetry, started once the
-    /// .env files have loaded.
-    /// </summary>
-    public static AgentHostContext Build(AgentCatalog catalog, HostServices services,
+    public static AgentHostContext Build(AgentCatalog catalog, HostServices services, AgentOptions agent,
         ILlmClientFactory? clientFactory = null) =>
-        Build(_ => catalog, services, clientFactory);
+        Build(_ => catalog, services, agent, clientFactory);
 
     /// <summary>
     /// The same, for a program whose packs need a model: the catalogue is built by
@@ -98,12 +84,11 @@ public static class AgentHost
     /// replayed and written to the ledger, so the program picks one for each pack.
     /// </summary>
     public static AgentHostContext Build(Func<ToolModels, AgentCatalog> catalogFor, HostServices services,
-        ILlmClientFactory? clientFactory = null)
+        AgentOptions agent, ILlmClientFactory? clientFactory = null)
     {
         HostEnvironment.Load();
 
         var llm = LlmOptions.FromEnvironment();
-        var agent = AgentOptions.FromEnvironment();
         var telemetry = services.TelemetryOrNone;
         AgentLogging.Configure(agent.LogDirectory, LogContent.ModeOf(agent.LogContent), telemetry.AddSinks);
         // After the .env files load, so OTEL_* there reach the tracer under Rider too.
@@ -149,7 +134,7 @@ public static class AgentHost
         var models = ToolModels.Create(chatClient, usageMapper, sessionLlms, ledger, recordings);
         var catalog = catalogFor(models);
 
-        // The identities' and packs' prompts, before any is read; then every ROLES_ENABLED name and the default
+        // The identities' and packs' prompts, before any is read; then every Agent:RolesEnabled name and the default
         // mode must resolve, so a missing identity stops the host here, not at its first chat.
         SkillFileSource.Use(catalog.Prompts);
         agent.DefaultVoice ??= catalog.DefaultVoice;

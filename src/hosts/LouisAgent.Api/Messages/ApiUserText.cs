@@ -33,10 +33,10 @@ public enum ApiUserText
     [Description("This API has no route /v1/{Path}.")]
     UnknownRoute,
 
-    [Description("No price table loaded: set PRICES_FILE or add config/prices.json.")]
+    [Description("No price table loaded: set Agent:PricesFile or add config/prices.json.")]
     NoPriceTable,
 
-    [Description("No exchange rates loaded: RATES_URL couldn't be used and there is no config/rates.json.")]
+    [Description("No exchange rates loaded: Agent:RatesUrl couldn't be used and there is no config/rates.json.")]
     NoRates,
 
     [Description("No feed '{Name}' here; GET /v1/feeds lists the ones there are.")]
@@ -120,9 +120,9 @@ public enum ApiUserText
     [Description("Merge branch '{Branch}' into {Current}")]
     MergeCommitMessage,
 
-    [Description(
-        "git has no author identity: set GIT_AUTHOR_NAME, GIT_AUTHOR_EMAIL, GIT_COMMITTER_NAME and "
-        + "GIT_COMMITTER_EMAIL and restart the api.")]
+    [Description("""
+                 git has no author identity: set GIT_AUTHOR_NAME, GIT_AUTHOR_EMAIL, GIT_COMMITTER_NAME and GIT_COMMITTER_EMAIL and restart the api.
+                 """)]
     MergeNoIdentity,
 
     [Description("Merging '{Branch}' conflicts in {Files}; the merge was aborted, nothing changed.")]
@@ -139,9 +139,9 @@ public enum ApiUserText
     [Description("Binary files differ (secret file: diff not shown)\n")]
     SecretDiffBinary,
 
-    [Description(
-        "git has no author identity in the container: set GIT_AUTHOR_NAME, GIT_AUTHOR_EMAIL, GIT_COMMITTER_NAME "
-        + "and GIT_COMMITTER_EMAIL in config/.env.secrets and restart the api container.")]
+    [Description("""
+                 git has no author identity in the container: set GIT_AUTHOR_NAME, GIT_AUTHOR_EMAIL, GIT_COMMITTER_NAME and GIT_COMMITTER_EMAIL in config/.env.secrets and restart the api container.
+                 """)]
     CommitNoIdentity,
 
     [Description("git exited with code {ExitCode}.")]
@@ -156,9 +156,9 @@ public enum ApiUserText
     [Description("'{Branch}' isn't merged yet; merge it first.")]
     BranchNotMerged,
 
-    [Description(
-        "The admin portal is closed: set ADMIN_API_KEY (or AGENT_API_KEY) in config/.env.secrets and recreate the "
-        + "container.")]
+    [Description("""
+                 The admin portal is closed: set ADMIN_API_KEY (or AGENT_API_KEY) in config/.env.secrets and recreate the container.
+                 """)]
     AdminClosed,
 
     [Description("No run in progress.")] NoBenchmarkRun,
@@ -188,22 +188,22 @@ public enum ApiUserText
     [Description("Unknown replay.web '{Value}'. Use one of: {Supported}.")]
     UnknownReplayWeb,
 
-    [Description(
-        "replay.model is only for web 'replay': the model's answers are replayed from a recording, so send "
-        + "replay.web 'replay' with it (and 'of').")]
+    [Description("""
+                 replay.model is only for web 'replay': the model's answers are replayed from a recording, so send replay.web 'replay' with it (and 'of').
+                 """)]
     ReplayModelNeedsReplay,
 
-    [Description(
-        "This instance keeps no recordings, so it can't record or replay web pages: its replay folder isn't set "
-        + "(config/.env.example says how).")]
+    [Description("""
+                 This instance keeps no recordings, so it can't record or replay web pages: its replay folder isn't set in the Agent settings.
+                 """)]
     ReplayNoRecordings,
 
     [Description("replay.web 'replay' needs 'of': the recorded trial to read its pages from.")]
     ReplayNeedsOf,
 
-    [Description(
-        "The guide answers {Cap} conversations a day from one address, and this address has had them. Try again " +
-        "tomorrow, or sign in.")]
+    [Description("""
+                 The guide answers {Cap} conversations a day from one address, and this address has had them. Try again tomorrow, or sign in.
+                 """)]
     [Holes(typeof(OpenDoorCapReachedHoles))]
     OpenDoorCapReached,
 
@@ -211,9 +211,9 @@ public enum ApiUserText
     [Holes(typeof(UnknownDayHoles))]
     UnknownDay,
 
-    [Description(
-        "Sorry, something went wrong on our side and this answer didn't come through. Please try again in a " +
-        "minute.")]
+    [Description("""
+                 Sorry, something went wrong on our side and this answer didn't come through. Please try again in a minute.
+                 """)]
     TurnFailed,
 
     [Description("This agent has reached its usage limit and can't answer until {Resumes}. Please come back then.")]
@@ -223,8 +223,9 @@ public enum ApiUserText
     [Description("This agent has reached its usage limit and can't answer until its owner raises it.")]
     AccountLimitUntilRaised,
 
-    [Description("This agent has reached its spending limit for now and can't answer until {Opens}. " +
-                 "Please come back then.")]
+    [Description("""
+                 This agent has reached its spending limit for now and can't answer until {Opens}. Please come back then.
+                 """)]
     [Holes(typeof(BudgetReachedUntilHoles))]
     BudgetReachedUntil,
 

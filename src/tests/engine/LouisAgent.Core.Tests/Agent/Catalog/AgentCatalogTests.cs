@@ -342,7 +342,7 @@ public class AgentCatalogTests
         Assert.That(error.Message, Does.Contain("after"));
     }
 
-    /// <summary>A role named in <c>ROLES_ENABLED</c> that this instance doesn't have stops start-up.</summary>
+    /// <summary>A role named in <c>Agent:RolesEnabled</c> that this instance doesn't have stops start-up.</summary>
     [Test]
     public void StartUp_RefusesARolesEnabledName_ThisInstanceDoesntHave()
     {
@@ -355,7 +355,7 @@ public class AgentCatalogTests
 
         var error = Assert.Throws<RoleException>(() => RoleFiles.Check(options, "testprod/voice-af"))!;
 
-        Assert.That(error.Message, Does.StartWith("ROLES_ENABLED names roles this instance doesn't have: nope."),
+        Assert.That(error.Message, Does.StartWith("Agent:RolesEnabled names roles this instance doesn't have: nope."),
             "only the unknown name is named; the known ones follow under Available");
         Assert.DoesNotThrow(() =>
             RoleFiles.Check(

@@ -7,13 +7,19 @@ using LouisAgent.Core.Web.Rendering.Providers;
 
 namespace LouisAgent.Core.Web.Tests.Rendering;
 
-/// <summary>Which page renderer the settings pick: the one named, or else our own Chrome if we know where it runs, or else Tavily's. One that can't work tells the model what to set the first time it's used.</summary>
+/// <summary>
+/// Which page renderer the settings pick: the one named, or else our own Chrome if we know where it runs, or else
+/// Tavily's. One that can't work tells the model what to set the first time it's used.
+/// </summary>
 public class PageRendererFactoryTests
 {
     /// <summary>The address of the browser these tests pretend to have.</summary>
     private const string Browser = "http://puls-browser:9222";
 
-    /// <summary>The renderer follows the settings: the one named, otherwise Chrome if we know where it runs, otherwise Tavily. One that can't work is the "not set up" renderer.</summary>
+    /// <summary>
+    /// The renderer follows the settings: the one named, otherwise Chrome if we know where it runs, otherwise Tavily.
+    /// One that can't work is the "not set up" renderer.
+    /// </summary>
     [TestCase(null, Browser, null, typeof(ChromePageRenderer))]
     [TestCase(null, Browser, "tvly-key", typeof(ChromePageRenderer))]
     [TestCase(null, null, "tvly-key", typeof(TavilyPageRenderer))]
@@ -31,7 +37,9 @@ public class PageRendererFactoryTests
         Assert.That(PageRendererFactory.Create(options), Is.TypeOf(expected));
     }
 
-    /// <summary>Names the renderer `Create` would build, or nothing for an unknown name or when none is set up.</summary>
+    /// <summary>
+    /// Names the renderer <c>Create</c> would build, or nothing for an unknown name or when none is set up.
+    /// </summary>
     [TestCase(null, Browser, "tvly-key", PageRendererKind.Chrome)]
     [TestCase(null, null, "tvly-key", PageRendererKind.Tavily)]
     [TestCase(null, null, null, null)]
@@ -46,7 +54,10 @@ public class PageRendererFactoryTests
         Assert.That(PageRendererFactory.Resolve(options), Is.EqualTo(expected));
     }
 
-    /// <summary>Says whether the renderer you'd get is set up, and `Create` agrees: you get the "not set up" renderer exactly when this says no.</summary>
+    /// <summary>
+    /// Says whether the renderer you'd get is set up, and <c>Create</c> agrees: you get the "not set up" renderer
+    /// exactly when this says no.
+    /// </summary>
     [TestCase("chrome", Browser, null, true)]
     [TestCase("chrome", null, "tvly-key", false)]
     [TestCase("tavily", null, "tvly-key", true)]
@@ -107,13 +118,13 @@ public class PageRendererFactoryTests
         }
     }
 
-    /// <summary>Chrome with no browser address gives a renderer that says to set `BROWSER_URL`.</summary>
+    /// <summary>Chrome with no browser address gives a renderer that says to set <c>Agent:BrowserUrl</c>.</summary>
     [Test]
     public void ChromeWithoutABrowser_SaysToSetBrowserUrl() =>
         Assert.That(
             () => PageRendererFactory.Create(new AgentOptions { PageRenderer = "chrome" })
                 .RenderAsync(new Uri("https://www.pnp.co.za/")),
-            Throws.TypeOf<PageRenderException>().With.Message.Contains("BROWSER_URL"));
+            Throws.TypeOf<PageRenderException>().With.Message.Contains("Agent:BrowserUrl"));
 
     /// <summary>A renderer name we do not know gives one that lists the names we do.</summary>
     [Test]

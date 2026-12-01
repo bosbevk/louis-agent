@@ -11,6 +11,7 @@ using Microsoft.Extensions.AI;
 using LouisAgent.Core.Prompting.Roles;
 using LouisAgent.Core.Sessions.Replay;
 using LouisAgent.Core.Sessions.Replay.Store;
+using LouisAgent.Core.Tests.Config.Settings;
 
 namespace LouisAgent.Core.Tests.Hosting;
 
@@ -110,8 +111,8 @@ public class AgentEngineFactoryTests
     [Test]
     public void TheContextHoldsAStoreOnlyWhereARecordingDirectoryIsSet()
     {
-        // One store per process, built from REPLAY_DIRECTORY in one place (ReplayStore.From) by the host, and handed to
-        // the context with the engines' defaults.
+        // One store per process, built from the replay folder's setting in one place (ReplayStore.From) by the host,
+        // and handed to the context with the engines' defaults.
         var without = FactoryOver(new FakeChatClient(), Options());
         var with = FactoryOver(new FakeChatClient(),
             new AgentOptions
@@ -243,15 +244,15 @@ public class AgentEngineFactoryTests
         Assert.That(factory.Profiles, Is.Empty);
     }
 
-    /// <summary>The session profiles are read from the environment, trimmed, lowercased and once each.</summary>
+    /// <summary>The session profiles are read from the settings, trimmed, lower-cased and once each.</summary>
     [Test]
-    public void TheSessionProfiles_AreReadFromTheEnvironment_TrimmedAndLowercase()
+    public void TheSessionProfiles_AreRead_TrimmedAndLowercase()
     {
-        var options =
-            AgentOptions.FromEnvironment(name => name == "LLM_SESSION_PROFILES" ? " Ollama-Puls , ollama-puls," : null);
+        var options = BoundSettings.Agent(("SessionLlmProfiles:0", " Ollama-Puls "),
+            ("SessionLlmProfiles:1", "ollama-puls"));
 
         Assert.That(options.SessionLlmProfiles, Is.EqualTo(new[] { "ollama-puls" }));
-        Assert.That(AgentOptions.FromEnvironment(_ => null).SessionLlmProfiles, Is.Empty);
+        Assert.That(BoundSettings.Agent().SessionLlmProfiles, Is.Empty);
     }
 
     /// <summary>An empty list of enabled roles means every role is on.</summary>
@@ -266,17 +267,15 @@ public class AgentEngineFactoryTests
         Assert.That(factory.AvailableRoles(RoleLevel.Subagent), Does.Contain("testprod.researcher"));
     }
 
-    /// <summary>The enabled roles are read from the environment, trimmed and lowercased.</summary>
+    /// <summary>The enabled roles are read from the settings, trimmed, lower-cased and once each.</summary>
     [Test]
-    public void TheEnabledList_IsReadFromTheEnvironment_TrimmedAndLowercase()
+    public void TheEnabledList_IsRead_TrimmedAndLowercase()
     {
-        var options = AgentOptions.FromEnvironment(name =>
-            name == "PERSONALITIES_ENABLED"
-                ? " " + SampleRole.Beta + ", " + SampleRole.Alpha.ToUpperInvariant() + " ," + SampleRole.Beta + ", "
-                : null);
+        var options = BoundSettings.Agent(("RolesEnabled:0", $" {SampleRole.Beta} "),
+            ("RolesEnabled:1", SampleRole.Alpha.ToUpperInvariant()), ("RolesEnabled:2", SampleRole.Beta));
 
         Assert.That(options.RolesEnabled, Is.EqualTo(new[] { SampleRole.Beta, SampleRole.Alpha }));
-        Assert.That(AgentOptions.FromEnvironment(_ => null).RolesEnabled, Is.Empty);
+        Assert.That(BoundSettings.Agent().RolesEnabled, Is.Empty);
     }
 
     /// <summary>The same toolsets in any order or case give the same engine, built once.</summary>
@@ -366,7 +365,7 @@ public class AgentEngineFactoryTests
         Assert.That(() => factory.GetOrCreate([TestToolset.Files.Wire(), "nope"]),
             Throws.TypeOf<ToolsetException>().With.Message.Contain("Valid names"));
         Assert.That(() => factory.GetOrCreate([CoreToolset.Agents.Wire()]),
-            Throws.TypeOf<ToolsetException>().With.Message.Contain("AGENT_PEERS"));
+            Throws.TypeOf<ToolsetException>().With.Message.Contain("Agent:AgentPeers"));
         Assert.That(factory.Profiles, Is.Empty);
     }
 

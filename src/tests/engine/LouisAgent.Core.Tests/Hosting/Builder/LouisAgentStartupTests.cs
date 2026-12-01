@@ -14,7 +14,7 @@ using Microsoft.Extensions.Logging;
 namespace LouisAgent.Core.Tests.Hosting.Builder;
 
 /// <summary>
-/// F140.1: <c>AddLouisAgent</c> on .NET's real host builder registers what the builder made: the catalogue
+/// <c>AddLouisAgent</c> on .NET's real host builder registers what the builder made: the catalogue
 /// and the services at once, so a broken catalogue stops the program before anything runs, and the host's context
 /// built only when something first asks for it, so the MCP host can skip the model.
 /// </summary>
@@ -41,7 +41,7 @@ public class LouisAgentStartupTests
     }
 
     /// <summary>
-    /// The .env files load before the program's lambda runs (Louis's pick C1 of #604's review), so a pack the host
+    /// The .env files load before the program's lambda runs, so a pack the host
     /// builds there with its settings reads them, and the host's configuration sees them too, reloaded in place so
     /// its providers keep their order.
     /// </summary>
@@ -81,7 +81,7 @@ public class LouisAgentStartupTests
     }
 
     /// <summary>
-    /// <c>AddLouisAgent</c> owns the host's logging (Louis's pick C3 of #604's review): a provider added before it is
+    /// <c>AddLouisAgent</c> owns the host's logging: a provider added before it is
     /// removed with the host's own, and one added after it keeps every line.
     /// </summary>
     [Test]
@@ -136,7 +136,7 @@ public class LouisAgentStartupTests
     {
         var calls = new List<(AgentCatalog Catalog, HostServices Services)>();
         var builder = Host.CreateApplicationBuilder([]);
-        builder.AddLouisAgent(_ => { }, (catalog, services) =>
+        builder.AddLouisAgent(_ => { }, (catalog, services, _) =>
         {
             calls.Add((catalog, services));
             return AgentHost.Build(new LlmOptions(), TestPaths.Agent(), new NoModelFactory(), catalog, services);
@@ -190,8 +190,8 @@ public class LouisAgentStartupTests
     }
 
     /// <summary>
-    /// A library outside core adds its part through the builder's <c>Services</c>, the host's own collection (Louis's
-    /// pick, 2026-11-30, as ASP.NET's AuthenticationBuilder): what it registers is in the host once it is built, and
+    /// A library outside core adds its part through the builder's <c>Services</c>, the host's own collection, as
+    /// ASP.NET's AuthenticationBuilder does: what it registers is in the host once it is built, and
     /// <c>Console()</c> registers there the same way.
     /// </summary>
     [Test]

@@ -7,11 +7,14 @@ using LouisAgent.Core.Config;
 using LouisAgent.Core.Llm;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Usage.Sessions;
+using LouisAgent.Core.Tests.Config.Settings;
 
 namespace LouisAgent.Core.Tests.Pricing.Rates;
 
-// F14 step 2: the currency costs are shown in, chosen from DISPLAY_CURRENCY, then HOST_CULTURE (the PC's Windows
-// culture, passed to containers as a value), then the process's own culture, then the price table's.
+/// <summary>
+/// The currency costs are shown in, chosen from the display currency setting, then the host's culture (the PC's
+/// Windows culture, given to containers as a value), then the process's own culture, then the price table's.
+/// </summary>
 public class DisplayCurrencyTests
 {
     private static readonly ExchangeRates Rates = ExchangeRates.Parse(
@@ -43,10 +46,10 @@ public class DisplayCurrencyTests
         var (display, _) = Resolve(new AgentOptions { HostCulture = "en-ZA" });
 
         Assert.That(display,
-            Is.EqualTo(new DisplayCurrency("ZAR", "R", 16.5331m, "2026-10-09", "USD", "HOST_CULTURE en-ZA")));
+            Is.EqualTo(new DisplayCurrency("ZAR", "R", 16.5331m, "2026-10-09", "USD", "Agent:HostCulture en-ZA")));
         Assert.That(display.Converts, Is.True);
         Assert.That(display.ToString(),
-            Is.EqualTo("ZAR (R) from HOST_CULTURE en-ZA at 16.5331 ZAR/USD, as of 2026-10-09"));
+            Is.EqualTo("ZAR (R) from Agent:HostCulture en-ZA at 16.5331 ZAR/USD, as of 2026-10-09"));
     }
 
     [Test]
@@ -59,7 +62,7 @@ public class DisplayCurrencyTests
         });
 
         Assert.That((display.Code, display.Symbol, display.Rate, display.Source),
-            Is.EqualTo(("EUR", "€", 0.89238m, "DISPLAY_CURRENCY")));
+            Is.EqualTo(("EUR", "€", 0.89238m, "Agent:DisplayCurrency")));
     }
 
     [Test]
@@ -74,7 +77,7 @@ public class DisplayCurrencyTests
     [Test]
     public void InvariantProcessCulture_NothingSet_IsTheTablesCurrency()
     {
-        // A container with no HOST_CULTURE: shown as charged, as before F14.
+        // A container with no host culture: shown as charged.
         var (display, stderr) = Resolve(new AgentOptions());
 
         Assert.That(display, Is.EqualTo(DisplayCurrency.Charged("USD")));
@@ -96,7 +99,7 @@ public class DisplayCurrencyTests
     {
         var (display, stderr) = Resolve(new AgentOptions { HostCulture = name }, CultureInfo.GetCultureInfo("en-GB"));
 
-        Assert.That(stderr, Does.Contain("[WARN] HOST_CULTURE").And.Contain(why));
+        Assert.That(stderr, Does.Contain("[WARN] Agent:HostCulture").And.Contain(why));
         Assert.That(display.Code, Is.EqualTo("GBP"), "falls through to the process culture");
     }
 
@@ -109,7 +112,7 @@ public class DisplayCurrencyTests
             HostCulture = "en-ZA"
         });
 
-        Assert.That(stderr, Does.Contain("[WARN] DISPLAY_CURRENCY 'rand'"));
+        Assert.That(stderr, Does.Contain("[WARN] Agent:DisplayCurrency 'rand'"));
         Assert.That(display.Code, Is.EqualTo("ZAR"));
     }
 
@@ -144,12 +147,12 @@ public class DisplayCurrencyTests
     [Test]
     public void AgentHostBuild_HostCultureEnZa_EveryLineInRands()
     {
-        // Step 4, end to end: AgentHost.Build resolves the display currency from HOST_CULTURE and the tracked
+        // End to end: AgentHost.Build resolves the display currency from Agent:HostCulture and the tracked
         // config/rates.json (the fetch is off in tests), and the engine's lines and /usage use it.
         AgentOptions agent = TestPaths.Agent();
         agent.HostCulture = "en-ZA";
         agent.UsageLedger = false;
-        // Named outright (FX15): config/ is only found next to a .env, which a fresh clone and CI don't have.
+        // Named outright: config/ is only found next to a .env, which a fresh clone and CI don't have.
         agent.RatesFile = Path.Combine(TestPaths.RepoRoot, "demos/louis-agent/config", "rates.json");
         agent.PricesFile = Path.Combine(TestPaths.RepoRoot, "demos/louis-agent/config", "prices.json");
 
@@ -199,15 +202,11 @@ public class DisplayCurrencyTests
         Assert.That(UsageText.Money(0.07m, "USD", display), Is.EqualTo("0.1 AUD"));
     }
 
+    /// <summary>The host's culture and the display currency are read.</summary>
     [Test]
     public void Settings_AreRead()
     {
-        var options = AgentOptions.FromEnvironment(name => name switch
-        {
-            "HOST_CULTURE" => "en-ZA",
-            "DISPLAY_CURRENCY" => "EUR",
-            _ => null,
-        });
+        var options = BoundSettings.Agent(("HostCulture", "en-ZA"), ("DisplayCurrency", "EUR"));
 
         Assert.That((options.HostCulture, options.DisplayCurrency), Is.EqualTo(("en-ZA", "EUR")));
     }
