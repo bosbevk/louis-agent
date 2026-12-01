@@ -1,7 +1,7 @@
 using LouisAgent.Composition.Packs;
 using LouisAgent.Composition.Sessions;
 using LouisAgent.Core.Delegation;
-using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Delegation.Agents;
 using LouisAgent.Core.Sessions;
 using LouisAgent.Core.Sessions.SubSessions;
@@ -28,10 +28,10 @@ public class AskAgentLimitsTests
     private static readonly IReadOnlyList<IAgentIdentity> Identities =
         [Guide, new FakeIdentity("testprod", voice: "testprod/voice-en")];
 
-    /// <summary>The tools on this peer, with the test's timeout, clock, ledger and deepest level.</summary>
-    private static AskAgentTools Tools(HttpMessageHandler handler, TimeSpan? timeout = null,
-        TimeProvider? time = null, IUsageSink? sink = null, int maxDepth = AgentOptions.DefaultAgentMaxDepth) =>
-        new(Peers, Identities, "the-key", new HttpClient(handler), timeout, time, sink, maxDepth: maxDepth);
+    /// <summary>The tools on this peer, with the test's clock, ledger and limits.</summary>
+    private static AskAgentTools Tools(HttpMessageHandler handler, DelegationLimits? limits = null,
+        TimeProvider? time = null, IUsageSink? sink = null) =>
+        new(Peers, Identities, "the-key", new HttpClient(handler), time, sink, limits: limits);
 
     /// <summary>Asks an address as the guide.</summary>
     private static async Task<string> AskAsync(AskAgentTools tools, string address = "testprod")
@@ -50,8 +50,9 @@ public class AskAgentLimitsTests
         var sink = new ListUsageSink();
 
         string answer;
+        var limits = new DelegationLimits { PeerTimeout = TimeSpan.FromMilliseconds(200) };
         using (UsageScope.Begin(session: "sess_guide", turn: 1))
-            answer = await AskAsync(Tools(handler, TimeSpan.FromMilliseconds(200), sink: sink));
+            answer = await AskAsync(Tools(handler, limits, sink: sink));
 
         Assert.Multiple(() =>
         {
@@ -90,38 +91,37 @@ public class AskAgentLimitsTests
     }
 
     /// <summary>
-    /// An ask that would open an agent past the deepest level this instance allows (Agent:AgentMaxDepth, default 4) is
+    /// An ask that would open an agent past the deepest level this instance allows (Limits:Delegation:MaxDepth) is
     /// refused; one level above it is asked.
     /// </summary>
     [Test]
     public async Task PastTheDeepestLevel_AnAskIsRefused()
     {
         var handler = Peer();
+        var limits = new DelegationLimits { MaxDepth = 2 };
 
         string tooDeep, deepest;
         using (TurnDepth.Use(2))
-            tooDeep = await AskAsync(Tools(handler, maxDepth: 2));
+            tooDeep = await AskAsync(Tools(handler, limits));
         using (TurnDepth.Use(1))
-            deepest = await AskAsync(Tools(handler, maxDepth: 2));
+            deepest = await AskAsync(Tools(handler, limits));
 
         Assert.Multiple(() =>
         {
-            Assert.That(tooDeep, Does.StartWith("Error:").And.Contain("Agent:AgentMaxDepth").And.Contain("2"));
+            Assert.That(tooDeep, Does.StartWith("Error:").And.Contain("Limits:Delegation:MaxDepth").And.Contain("2"));
             Assert.That(deepest, Does.Not.StartWith("Error:"));
-            Assert.That(AgentOptions.DefaultAgentMaxDepth, Is.EqualTo(4));
-            Assert.That(BoundSettings.Agent(("AgentMaxDepth", "3")).AgentMaxDepth, Is.EqualTo(3));
-            Assert.That(BoundSettings.Agent().AgentMaxDepth, Is.EqualTo(4));
         });
     }
 
-    /// <summary>Outside a turn (an MCP call) the cap is per minute, not for ever.</summary>
+    /// <summary>Outside a turn (an MCP call) the cap is per minute, not for ever, and it is the host's.</summary>
     [Test]
     public async Task OutsideATurn_TheCapIsPerMinute_NotForever()
     {
         var time = new FakeTimeProvider(DateTimeOffset.Parse("2026-10-13T10:00:00Z"));
-        var tools = Tools(Peer(), time: time);
+        var limits = new DelegationLimits { AsksPerTurn = 2 };
+        var tools = Tools(Peer(), limits, time);
 
-        for (int ask = 0; ask < AskAgentTools.MaxPerTurn; ask++)
+        for (int ask = 0; ask < limits.AsksPerTurn; ask++)
             Assert.That(await AskAsync(tools), Does.Not.StartWith("Error"));
         string refused = await AskAsync(tools);
         time.Advance(CallSlots.NoTurnWindow);

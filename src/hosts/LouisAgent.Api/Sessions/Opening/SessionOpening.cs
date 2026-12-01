@@ -8,6 +8,7 @@ using LouisAgent.Core.Agent.Toolsets;
 using LouisAgent.Core.Delegation;
 using LouisAgent.Core.Delegation.Addresses;
 using LouisAgent.Core.Hosting;
+using LouisAgent.Core.Sessions.SubSessions;
 using LouisAgent.Core.Hosting.Prompts;
 using LouisAgent.Core.Prompting;
 using LouisAgent.Core.Prompting.Roles;
@@ -18,20 +19,19 @@ namespace LouisAgent.Api.Sessions.Opening;
 /// <summary>
 /// Opens one session from its request, one step at a time, in the order the checks run: who it is, how deep, at what
 /// level, a lookup agent's tool, its toolsets, the chain of asks, then its engine. At the top a session is a voice;
-/// below it, its level is the one its role is found at (F127.5): an identity's voice asked by another agent opens as a
-/// voice, with its own packs when none are sent, a subagent as a subagent, a lookup agent as a lookup agent. Throws
-/// <see cref="ToolsetException"/> for an unknown or unavailable toolset, a depth past AGENT_MAX_DEPTH, or a lookup
+/// below it, its level is the one its role is found at: an identity's voice asked by another agent opens as a voice,
+/// with its own packs when none are sent, a subagent as a subagent, a lookup agent as a lookup agent. Throws
+/// <see cref="ToolsetException"/> for an unknown or unavailable toolset, a depth past the host's limit, or a lookup
 /// agent asking for <see cref="AgentSessions.AgentsToolset"/>; <see cref="RoleException"/> for an unknown role or an
 /// agent already in its chain of asks; and <c>SessionLlmException</c> for an LLM profile this instance doesn't offer,
 /// all before anything is created. A lookup agent names its one tool, which must be its parent session's and never one
 /// of <see cref="LookupAsk.NeverHandedDown"/>; every other role refuses a tool.
 /// </summary>
 /// <remarks>
-/// Refactoring.Guru's <i>Replace Method with Method Object</i> (CL70, Louis's pick A of three: "why is this so ugly"):
-/// the opening was one long method whose locals every check read and changed, so it couldn't be split as it stood. Its
-/// locals are this class's fields, and each job is a small method, so the steps read in order and each can be read
-/// alone. Chosen over a builder (it would tidy only the calls) and a chain of checks (types for rules that never change
-/// at run time).
+/// Refactoring.Guru's <i>Replace Method with Method Object</i>: the opening is one flow whose locals every check reads
+/// and changes, so its locals are this class's fields and each job is a small method; the steps read in order and
+/// each can be read alone. A builder would tidy only the calls, and a chain of checks would make types of rules that
+/// never change at run time.
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0051-flat-conditionals-and-named-endpoints.md">ADR 0051: flat conditionals</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0119-declare-name-then-pass.md">ADR 0119: declare, name, then pass</seealso>
@@ -48,7 +48,7 @@ internal sealed class SessionOpening(
 
     /// <summary>
     /// The session the request asks for, every check passed; nothing is made before the last one. A chat read back
-    /// from the store (F43.1) is opened again under the id it had.
+    /// from the store is opened again under the id it had.
     /// </summary>
     public AgentSession Open(string? id = null)
     {
@@ -59,10 +59,10 @@ internal sealed class SessionOpening(
         Toolsets();
         CheckLookupAsksNoOne();
 
-        // A sub-session's role is named by its parent (CL10); with none it gets the default mode's voice, no routing.
+        // A sub-session's role is named by its parent; with none it gets the default mode's voice, no routing.
         if (string.IsNullOrEmpty(_role)) _role = null;
         string? llm = string.IsNullOrWhiteSpace(request.Llm) ? null : request.Llm;
-        // Who it runs as, and the chain of asks it opens in: an agent already in it is refused (F127.5).
+        // Who it runs as, and the chain of asks it opens in: an agent already in it is refused.
         var runsAs = RunsAs();
         var chain = Chain(AgentAddresses.ChainKeyOf(_role, runsAs?.Name));
         var engine = Engine(llm);
@@ -70,11 +70,14 @@ internal sealed class SessionOpening(
         return new AgentSession(id ?? $"sess_{Guid.NewGuid():N}", engine, _toolsets, request.Depth,
             request.Tags ?? UsageTags.None, _role, request.Place, llm, _tool, request.Format, request.Replay,
             request.Opener, runsAs)
-        { Chain = chain };
+        {
+            Chain = chain,
+            SubSessions = new SubSessionRegistry(engines.Context.Limits.Delegation.OpenSubSessions)
+        };
     }
 
     /// <summary>
-    /// Who the session is (F109.3): the identity it names, whose voice it opens in unless it names a role of its own;
+    /// Who the session is: the identity it names, whose voice it opens in unless it names a role of its own;
     /// an identity this instance doesn't run is refused by name, with the ones it does.
     /// </summary>
     /// <remarks>Guard clauses: none named, a known one, then the refusal.</remarks>
@@ -95,17 +98,17 @@ internal sealed class SessionOpening(
         throw new RoleException(MessageText.Format(ApiErrorMessage.UnknownIdentity, unknown));
     }
 
-    /// <summary>No deeper than this instance allows (AGENT_MAX_DEPTH), and never above the top.</summary>
+    /// <summary>No deeper than this instance allows (Limits:Delegation:MaxDepth), and never above the top.</summary>
     private void CheckDepth()
     {
-        int maxDepth = engines.Context.Options.AgentMaxDepth;
+        int maxDepth = engines.Context.Limits.Delegation.MaxDepth;
         if (request.Depth >= 0 && request.Depth <= maxDepth) return;
         var tooDeep = new SessionDepthInvalidHoles(maxDepth);
         throw new ToolsetException(MessageText.Format(ApiErrorMessage.SessionDepthInvalid, tooDeep));
     }
 
     /// <summary>
-    /// The level the prompt is read at (F127.5, Louis: "depth decides" only how deep): a voice at the top; below it the
+    /// The level the prompt is read at, the depth deciding only how deep: a voice at the top; below it the
     /// level its role is found at, and a session that names a tool but no role we know is taken for a lookup agent, so
     /// its checks and the factory refuse it.
     /// </summary>
@@ -140,7 +143,7 @@ internal sealed class SessionOpening(
 
     /// <summary>
     /// The toolsets: a lookup agent's is the one that builds its tool (AskAgent sends none for it); anyone else's what
-    /// it asked for, or, asked for none, its default. Then the role's own (F33, from its header's metadata, CL27), and
+    /// it asked for, or, asked for none, its default. Then the role's own (from its header's metadata), and
     /// every name, optional or not, held to the same rules.
     /// </summary>
     private void Toolsets()
@@ -184,7 +187,7 @@ internal sealed class SessionOpening(
         (_who ?? engines.Catalog.IdentityOf(_role)) is { } identity ? TurnIdentity.Of(identity) : null;
 
     /// <summary>
-    /// The chain of asks the session opens in (F127.5): its parent's, when this instance has the parent, then its own
+    /// The chain of asks the session opens in: its parent's, when this instance has the parent, then its own
     /// agent. An agent already in it is refused, so the asks can't go round in a loop.
     /// </summary>
     /// <remarks>Guard clauses (Fowler): no agent to add, one already there, then the chain one longer.</remarks>

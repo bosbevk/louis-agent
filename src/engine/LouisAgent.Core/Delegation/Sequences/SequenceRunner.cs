@@ -1,7 +1,7 @@
 using LouisAgent.Composition.Messages;
 using LouisAgent.Composition.Packs;
 using LouisAgent.Composition.Packs.Sequences;
-using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Delegation.Addresses.Peers;
 using LouisAgent.Core.Delegation.Agents;
 using LouisAgent.Core.Delegation.Messages;
@@ -33,27 +33,26 @@ public sealed class SequenceRunner
     private readonly StepAsk _steps;
 
     /// <summary>
-    /// The runner on this instance's peers, their keys and its identities, with the timeout of one ask and the
-    /// deepest level an ask may open.
+    /// The runner on this instance's peers, their keys and its identities, with the host's limits: the wait for one
+    /// ask and the deepest level an ask may open; today's values when none are given.
     /// </summary>
     public SequenceRunner(
         IReadOnlyDictionary<string, Uri> peers,
         IReadOnlyList<IAgentIdentity> identities,
         string? apiKey,
         HttpClient? http = null,
-        TimeSpan? timeout = null,
         TimeProvider? time = null,
         IUsageSink? usageSink = null,
         IReadOnlyDictionary<string, string>? peerKeys = null,
-        int maxDepth = AgentOptions.DefaultAgentMaxDepth)
+        DelegationLimits? limits = null)
     {
         _identities = identities;
         var client = http ?? PeerHttp.Shared;
         var clock = time ?? TimeProvider.System;
         var keys = PeerHttp.KeysByPeer(peers, peerKeys ?? new Dictionary<string, string>());
+        var kept = limits ?? new DelegationLimits();
         _steps = new StepAsk(peers, identities, PeerSession.For(client, apiKey, usageSink, clock, keys),
-            new PeerIdentities(new PeerHttp(client, apiKey, keys), clock), timeout ?? PeerHttp.DefaultTimeout,
-            maxDepth);
+            new PeerIdentities(new PeerHttp(client, apiKey, keys), clock), kept.PeerTimeout, kept.MaxDepth);
     }
 
     /// <summary>

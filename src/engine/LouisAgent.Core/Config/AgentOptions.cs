@@ -1,6 +1,4 @@
 using LouisAgent.Core.Config.ToolSearch;
-// The data annotations' Range, the one the options validator reads.
-using SettingRange = System.ComponentModel.DataAnnotations.RangeAttribute;
 
 namespace LouisAgent.Core.Config;
 
@@ -9,9 +7,9 @@ namespace LouisAgent.Core.Config;
 /// environment is over it (<c>Agent__WorkspaceRoot</c>), and the host's builder binds and checks them once, at start.
 /// </summary>
 /// <remarks>
-/// Microsoft's options pattern: a settable class the binder fills, its ranges read by a validator the options source
-/// generator writes, and what can't be bound as written worked out after the binding (<c>AgentOptionsDefaults</c>), so
-/// every reader gets the same, finished values.
+/// Microsoft's options pattern: a settable class the binder fills, what can't be bound as written worked out after
+/// the binding (<c>AgentOptionsDefaults</c>) and checked (<c>AgentOptionsChecks</c>), so every reader gets the same,
+/// finished values. The limits a host may tune are their own section, <c>EngineLimits</c>.
 /// </remarks>
 /// <seealso href="https://learn.microsoft.com/dotnet/core/extensions/options">Options pattern in .NET</seealso>
 public sealed class AgentOptions
@@ -150,19 +148,6 @@ public sealed class AgentOptions
     /// </summary>
     public IReadOnlyDictionary<string, IReadOnlyList<string>> LookupLlms { get; set; } =
         new Dictionary<string, IReadOnlyList<string>>();
-
-    /// <summary>
-    /// The default of <see cref="AgentMaxDepth"/>: room for a voice, three agents asked below it, and a lookup agent
-    /// under the last.
-    /// </summary>
-    public const int DefaultAgentMaxDepth = 4;
-
-    /// <summary>
-    /// The deepest an agent may be asked, 0 being the agent a person talks to; it stops a chain of asks going on and
-    /// on.
-    /// </summary>
-    [SettingRange(0, 32)]
-    public int AgentMaxDepth { get; set; } = DefaultAgentMaxDepth;
 
     /// <summary>This deployment's API key, a secret, sent to peers as x-api-key, never taken from the model.</summary>
     public string? AgentApiKey { get; set; }

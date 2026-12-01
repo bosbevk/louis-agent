@@ -24,19 +24,21 @@ public enum SubSessionToolMessage
     AttachmentUnknown,
 
     [Description("Error: no peer agent named '{Agent}'. Peers (Agent:AgentPeers): {Peers}.")]
+    [Holes(typeof(UnknownPeerHoles))]
     UnknownPeer,
 
     [Description("Error: this instance has more than one peer agent; name one of them: {Peers}.")]
+    [Holes(typeof(PeerNameNeededHoles))]
     PeerNameNeeded,
 
-    [Description(
-        "Error: this turn has already asked other agents {Max} times, the most one turn may. Finish with what you " +
-        "have, or ask the user.")]
+    [Description("""
+                 Error: this turn has already asked other agents {Max} times, the most one turn may. Finish with what you have, or ask the user.
+                 """)]
     SubSessionLimit,
 
-    [Description(
-        "Error: {Max} sub-sessions have started in the last minute outside a chat turn, the most allowed. Wait a " +
-        "minute and try again.")]
+    [Description("""
+                 Error: {Max} sub-sessions have started in the last minute outside a chat turn, the most allowed. Wait a minute and try again.
+                 """)]
     SubSessionRateLimit,
 
     [Description("Error: {Agent}'s reply couldn't be read ({Reason}). Try again once, or do the task another way.")]
@@ -48,27 +50,26 @@ public enum SubSessionToolMessage
     [Description("Error: the sub-session on {Agent} failed: {Reason}")]
     SubSessionFailed,
 
-    [Description(
-        "Error: the sub-session on {Agent} didn't finish within {Minutes} minutes and was stopped. Try a smaller " +
-        "task.")]
+    [Description("""
+                 Error: the sub-session on {Agent} didn't finish within {Minutes} minutes and was stopped. Try a smaller task.
+                 """)]
     SubSessionTimedOut,
 
-
-    [Description(
-        "Error: '{Address}' is a lookup agent, which works with one of your tools: name it in tool, as your voice " +
-        "says.")]
+    [Description("""
+                 Error: '{Address}' is a lookup agent, which works with one of your tools: name it in tool, as your voice says.
+                 """)]
     [Holes(typeof(AddressHoles))]
     LookupNeedsTool,
 
-    [Description(
-        "Error: only a lookup agent takes a tool, and '{Address}' is no lookup agent. Ask it without a tool, or give " +
-        "a lookup agent's address.")]
+    [Description("""
+                 Error: only a lookup agent takes a tool, and '{Address}' is no lookup agent. Ask it without a tool, or give a lookup agent's address.
+                 """)]
     [Holes(typeof(AddressHoles))]
     ToolOnlyForLookup,
 
-    [Description(
-        "Error: '{Tool}' is never handed to a lookup agent: a lookup agent gets one of your working tools, not " +
-        "delegation or skills.")]
+    [Description("""
+                 Error: '{Tool}' is never handed to a lookup agent: a lookup agent gets one of your working tools, not delegation or skills.
+                 """)]
     [Holes(typeof(LookupToolNeverHandedDownHoles))]
     LookupToolNeverHandedDown,
 
@@ -83,15 +84,15 @@ public enum SubSessionToolMessage
     [Holes(typeof(LookupNoLlmHoles))]
     LookupNoLlm,
 
-    [Description(
-        "Error: no stronger model is left for the '{Role}' lookup agent (its list: {Models}). Treat the answer as " +
-        "unconfirmed, or do the task yourself.")]
+    [Description("""
+                 Error: no stronger model is left for the '{Role}' lookup agent (its list: {Models}). Treat the answer as unconfirmed, or do the task yourself.
+                 """)]
     [Holes(typeof(LookupNoStrongerHoles))]
     LookupNoStronger,
 
-    [Description(
-        "Error: this user turn has already used {Max} lookup agents, the most one turn may across every agent. " +
-        "Finish with what you have.")]
+    [Description("""
+                 Error: this user turn has already used {Max} lookup agents, the most one turn may across every agent. Finish with what you have.
+                 """)]
     [Holes(typeof(LookupLimitHoles))]
     LookupLimit,
 
@@ -99,14 +100,14 @@ public enum SubSessionToolMessage
     [Holes(typeof(LookupAnswerHoles))]
     LookupAnswer,
 
-    [Description(
-        "You stopped without writing an answer (usually: all your tool rounds were used). Don't call any more " +
-        "tools: answer the task now from what you found, and say what you couldn't finish.")]
+    [Description("""
+                 You stopped without writing an answer (usually: all your tool rounds were used). Don't call any more tools: answer the task now from what you found, and say what you couldn't finish.
+                 """)]
     SubSessionAskForAnswer,
 
-    [Description(
-        "Error: the sub-session on {Agent} ended without an answer twice (usually: it used all its tool rounds). " +
-        "Don't send the same task again: split it into smaller tasks, or tell the user what couldn't be done.")]
+    [Description("""
+                 Error: the sub-session on {Agent} ended without an answer twice (usually: it used all its tool rounds). Don't send the same task again: split it into smaller tasks, or tell the user what couldn't be done.
+                 """)]
     SubSessionNoAnswer,
 
     // An address: who it reaches, or why it reaches no one.
@@ -123,9 +124,9 @@ public enum SubSessionToolMessage
         "Error: {Peer} has no agent named {Identity}, so nothing was asked. It has: {Identities}.")]
     PeerUnknownIdentity,
 
-    [Description(
-        "Error: {Peer} refused this server's key, so nothing was asked. Tell the person their question couldn't " +
-        "reach {Peer} now.")]
+    [Description("""
+                 Error: {Peer} refused this server's key, so nothing was asked. Tell the person their question couldn't reach {Peer} now.
+                 """)]
     PeerKeyRefused,
 
     [Description(
@@ -140,28 +141,28 @@ public enum SubSessionToolMessage
     [Holes(typeof(AddressUnknownLookupHoles))]
     AddressUnknownLookup,
 
-    [Description(
-        "Error: '{Address}' names another server, and only a lookup agent takes a tool, which runs on this " +
-        "instance only. Give a lookup agent's address without the server, or ask the agent there without a tool.")]
+    [Description("""
+                 Error: '{Address}' names another server, and only a lookup agent takes a tool, which runs on this instance only. Give a lookup agent's address without the server, or ask the agent there without a tool.
+                 """)]
     [Holes(typeof(AddressHoles))]
     LookupOnAnotherServer,
 
-    [Description(
-        "Error: {Address} is already working on this, higher up the chain of asks ({Chain}), so asking it would go " +
-        "round in a loop. Answer with what you have, or ask another agent.")]
+    [Description("""
+                 Error: {Address} is already working on this, higher up the chain of asks ({Chain}), so asking it would go round in a loop. Answer with what you have, or ask another agent.
+                 """)]
     AskInChain,
 
     [Description("""
-        Error: asking {Address} would open an agent deeper than this instance allows ({Max} levels, Agent:AgentMaxDepth). Answer with what you have.
+        Error: asking {Address} would open an agent deeper than this instance allows ({Max} levels, Limits:Delegation:MaxDepth). Answer with what you have.
         """)]
     AskTooDeep,
 
     [Description("Error: {Asker} may not call {Address}. The agents it may call: {Calls}.")]
     AddressNotCallable,
 
-    [Description(
-        "Error: '{Address}' is no agent's address. Write the agent's name, or its name and a role after a dot " +
-        "(acme.cook), in lowercase letters, digits and dashes.")]
+    [Description("""
+                 Error: '{Address}' is no agent's address. Write the agent's name, or its name and a role after a dot (acme.cook), in lowercase letters, digits and dashes.
+                 """)]
     [Holes(typeof(AddressHoles))]
     AddressInvalid,
 
@@ -172,9 +173,11 @@ public enum SubSessionToolMessage
     [Holes(typeof(AgentAnswerHoles))]
     AgentAnswer,
 
-    [Description(
-        "{Answer}\n\n[Answered by {Address}, did: {Did}. A new conversation: the earlier one had closed, so it " +
-        "remembers none of it]")]
+    [Description("""
+                 {Answer}
+
+                 [Answered by {Address}, did: {Did}. A new conversation: the earlier one had closed, so it remembers none of it]
+                 """)]
     [Holes(typeof(AgentAnswerHoles))]
     AgentAnswerAnew,
 
@@ -185,9 +188,9 @@ public enum SubSessionToolMessage
     [Description("{Tool} failed: {Result}")]
     AgentDidCallFailed,
 
-    [Description(
-        "Error: {Agent} is still answering an earlier message in this chat, so this one wasn't sent; it stays open. " +
-        "Wait for that answer, then send this again.")]
+    [Description("""
+                 Error: {Agent} is still answering an earlier message in this chat, so this one wasn't sent; it stays open. Wait for that answer, then send this again.
+                 """)]
     SubSessionBusy,
 
     [Description("--- Answer {Number} ---")]

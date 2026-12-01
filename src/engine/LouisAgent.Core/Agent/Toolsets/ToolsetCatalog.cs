@@ -25,15 +25,16 @@ public static class ToolsetCatalog
         // Ask another agent by its address, and read back what it did; the asker's Calls and the identities this
         // instance runs decide who may be asked. A lookup agent too, with one of the asker's tools.
         new(CoreToolset.Agents.Wire(),
-            "Ask another agent by its address: an identity in its own voice, one of its subagents, or one of its " +
-            "lookup agents",
+            """
+            Ask another agent by its address: an identity in its own voice, one of its subagents, or one of its lookup agents
+            """,
             Skill: CoreToolset.Agents.Wire(),
             MissingSettings: ctx => ctx.Options.AgentPeers.Count == 0 ? ["Agent:AgentPeers"] : [],
             ToolTypes: [typeof(AskAgentTools), typeof(AgentWorkTools)],
             CreateTools: ctx =>
             [
-                new AskAgentTools(ctx.Options, ctx.Identities, ctx.UsageSink),
-                new AgentWorkTools(ctx.Options)
+                new AskAgentTools(ctx.Options, ctx.Identities, ctx.Limits.Delegation, ctx.UsageSink),
+                new AgentWorkTools(ctx.Options, ctx.Limits.Delegation)
             ]),
 
         // Engine-provided: UseSkill, CreateSkill and ReloadSkills are registered by AgentEngine when this name is in

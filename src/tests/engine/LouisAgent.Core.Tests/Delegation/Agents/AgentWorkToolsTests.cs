@@ -2,13 +2,14 @@ using System.Net;
 using System.Text;
 using System.Text.Json;
 using LouisAgent.Composition.Agents;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Delegation.Agents;
 using LouisAgent.Core.Sessions.SubSessions;
 
 namespace LouisAgent.Core.Tests.Delegation.Agents;
 
 /// <summary>
-/// <c>ReadAgentWork</c> reads back what an agent asked in this chat did (F127.3.1 step 10): its steps as text, without
+/// <c>ReadAgentWork</c> reads back what an agent asked in this chat did: its steps as text, without
 /// its thinking, the latest part when it is long, and only for an address this chat asked.
 /// </summary>
 public class AgentWorkToolsTests
@@ -17,9 +18,12 @@ public class AgentWorkToolsTests
     private static SubSessionEvent Event(string type, string data) => new("call_1", "testprod", type, data);
 
     /// <summary>A text piece the agent said.</summary>
-    private static SubSessionEvent Said(string text) =>
-        Event("content_block_delta",
-            $$$"""{"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":{{{JsonSerializer.Serialize(text)}}}}}""");
+    private static SubSessionEvent Said(string text)
+    {
+        string said = JsonSerializer.Serialize(text);
+        return Event("content_block_delta",
+            $$$"""{"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":{{{said}}}}}""");
+    }
 
     /// <summary>A block the agent started.</summary>
     private static SubSessionEvent Block(string block) =>
@@ -39,7 +43,7 @@ public class AgentWorkToolsTests
     ];
 
     /// <summary>
-    /// The session's whole work as its server gives it (F127.4.2): the guide's ask, a turn the visitor had in the
+    /// The session's whole work as its server gives it: the guide's ask, a turn the visitor had in the
     /// window, which the guide never streamed, and what the business did then.
     /// </summary>
     private const string ServerWork =
@@ -88,7 +92,7 @@ public class AgentWorkToolsTests
 
     /// <summary>Reads as the chat whose registry keeps one asked agent, testprod, with this work.</summary>
     private static async Task<string> ReadAsync(string address, IReadOnlyList<SubSessionEvent> events,
-        HttpClient? http = null)
+        HttpClient? http = null, DelegationLimits? limits = null)
     {
         var chat = new SubSessionRegistry();
         await chat.AddAsync(new OpenSubSession(new Uri("http://self.test/"), "sess_1", "self", [],
@@ -100,7 +104,8 @@ public class AgentWorkToolsTests
         });
         using var _ = SubSessionRegistry.Use(chat);
         // No server to ask unless the test gives one: a 404, so what streamed is read.
-        var tools = new AgentWorkTools("key", http ?? new HttpClient(Server(HttpStatusCode.NotFound)));
+        var tools = new AgentWorkTools("key", http ?? new HttpClient(Server(HttpStatusCode.NotFound)),
+            limits: limits);
         return await tools.ReadAgentWork(address);
     }
 
@@ -132,19 +137,20 @@ public class AgentWorkToolsTests
     public async Task OutsideAChat_ThereIsNothingToRead() =>
         Assert.That(await new AgentWorkTools().ReadAgentWork("testprod"), Does.StartWith("Error"));
 
-    /// <summary>A long work keeps its latest part, within the limit, and says how much was cut.</summary>
+    /// <summary>A long work keeps its latest part, within the host's limit, and says how much was cut.</summary>
     [Test]
     public async Task ALongWork_KeepsTheLatestPart_AndSaysTheCut()
     {
         var events = Enumerable.Range(0, 600).Select(n => Said($"Line {n:000} of a long answer. ")).ToList();
+        var limits = new DelegationLimits { ReadAgentWorkCharacters = 2_000 };
 
-        string text = await ReadAsync("testprod", events);
+        string text = await ReadAsync("testprod", events, limits: limits);
 
         Assert.Multiple(() =>
         {
             Assert.That(text, Does.StartWith("[The earliest"));
             Assert.That(text, Does.Contain("Line 599").And.Not.Contain("Line 000"));
-            Assert.That(text, Has.Length.LessThanOrEqualTo(AgentWorkTools.MaxChars + 200));
+            Assert.That(text, Has.Length.LessThanOrEqualTo(limits.ReadAgentWorkCharacters + 200));
         });
     }
 }

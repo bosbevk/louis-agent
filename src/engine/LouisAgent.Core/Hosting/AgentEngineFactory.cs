@@ -62,7 +62,10 @@ public sealed class AgentEngineFactory
         var defaults = parts.EngineDefaults;
         Context = new ToolsetContext(parts.Options, parts.Services.WebOrNone(parts.Options, defaults.Replay),
             parts.Rates, defaults.UsageSink, defaults.Replay)
-        { Identities = Catalog.Identities };
+        {
+            Identities = Catalog.Identities,
+            Limits = defaults.Limits
+        };
         _profiles = new ProfileEngineBuilder(parts, Context);
     }
 

@@ -10,7 +10,7 @@ namespace LouisAgent.Api.Messages;
 public enum ApiErrorMessage
 {
     [Description("""
-                 depth must be between 0 and {Max} (Agent:AgentMaxDepth): each agent asked is one level below the one that asked.
+                 depth must be between 0 and {Max} (Limits:Delegation:MaxDepth): each agent asked is one level below the one that asked.
                  """)]
     [Holes(typeof(SessionDepthInvalidHoles))]
     SessionDepthInvalid,

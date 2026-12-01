@@ -47,7 +47,6 @@ public static class CoreSettingsBinding
     {
         services.AddOptionsWithValidateOnStart<AgentOptions>().BindConfiguration(AgentSection);
         services.AddSingleton<IPostConfigureOptions<AgentOptions>, AgentOptionsDefaults>();
-        services.AddSingleton<IValidateOptions<AgentOptions>, AgentOptionsValidator>();
         services.AddSingleton<IValidateOptions<AgentOptions>, AgentOptionsChecks>();
 
         services.AddOptionsWithValidateOnStart<LlmSettings>().BindConfiguration(LlmSection);

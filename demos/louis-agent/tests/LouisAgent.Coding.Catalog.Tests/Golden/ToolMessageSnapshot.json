@@ -36,7 +36,7 @@
   "AskInChain": "Error: <Address> is already working on this, higher up the chain of asks (<Chain>), so asking it would go round in a loop. Answer with what you have, or ask another agent.",
   "AskRefused": "Error: not asked. <Reason> Fix the form and call AskFor again.",
   "AskSameLabel": "Two fields say the same, '<Label>': each needs its own label.",
-  "AskTooDeep": "Error: asking <Address> would open an agent deeper than this instance allows (<Max> levels, Agent:AgentMaxDepth). Answer with what you have.",
+  "AskTooDeep": "Error: asking <Address> would open an agent deeper than this instance allows (<Max> levels, Limits:Delegation:MaxDepth). Answer with what you have.",
   "AskUnknownKind": "Field <Number>'s kind isn't one the form draws; use one of <Kinds>.",
   "AskWithoutQuestion": "The form needs its question: what it asks for.",
   "Asked": "Asked: the visitor sees the form under your words, <Count> to fill in; what they send comes back as their next message, each field by its label. The form ends this answer: write nothing more, and wait for it.",

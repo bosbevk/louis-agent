@@ -11,7 +11,9 @@ using LouisAgent.Core.Hosting.SessionLlms;
 using LouisAgent.Core.Usage.Records;
 using LouisAgent.Core.Agent.Toolsets;
 using LouisAgent.Core.Agent.Catalog;
+using LouisAgent.Core.Agent;
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Hosting.Engines;
 using LouisAgent.Core.Sessions.Replay;
@@ -56,19 +58,22 @@ public class AgentSessionsTests
     /// Fresh sessions on the test agent's catalogue, with a model that's never called; a test of the
     /// depth setting gives its own deepest level.
     /// </summary>
-    internal static AgentSessions Sessions(IReadOnlyList<SessionLlm>? llms = null,
-        int maxDepth = AgentOptions.DefaultAgentMaxDepth)
+    internal static AgentSessions Sessions(IReadOnlyList<SessionLlm>? llms = null, int? maxDepth = null)
     {
-        var options = TestOptions();
-        options.AgentMaxDepth = maxDepth;
-        return new AgentSessions(Engines(options, llms));
+        var limits = new EngineLimits();
+        if (maxDepth is { } deepest) limits.Delegation.MaxDepth = deepest;
+        return new AgentSessions(Engines(TestOptions(), llms, limits));
     }
 
-    /// <summary>An engine factory on a model that's never called, over these settings and the test catalogue.</summary>
-    private static AgentEngineFactory Engines(AgentOptions options, IReadOnlyList<SessionLlm>? llms = null)
+    /// <summary>
+    /// An engine factory on a model that's never called, over these settings and limits and the test catalogue.
+    /// </summary>
+    private static AgentEngineFactory Engines(AgentOptions options, IReadOnlyList<SessionLlm>? llms = null,
+        EngineLimits? limits = null)
     {
         var parts = new AgentEngineFactoryParts(new NoModel(), options)
         {
+            EngineDefaults = new AgentEngineParts { Limits = limits ?? new EngineLimits() },
             Services = new HostServices(WebAccess.Create),
             SessionLlms = llms ?? [],
             Catalog = TestCatalog()

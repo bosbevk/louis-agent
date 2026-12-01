@@ -16,7 +16,7 @@ using Microsoft.Extensions.FileProviders;
 namespace LouisAgent.Core.Agent.Catalog;
 
 /// <summary>
-/// The one catalogue of what this instance can load (CL15, ADR 0027): core's own toolsets
+/// The one catalogue of what this instance can load (ADR 0027): core's own toolsets
 /// (<see cref="ToolsetCatalog"/>) and the packs', with the identities that name them. Built once by the host from the
 /// identities and packs it was given, checked as it is built (a name or prompt path in two places, a pack nobody
 /// registered, a <c>Requires</c> cycle, a tool name in two toolsets or taking the engine's own), and passed down to
@@ -74,7 +74,7 @@ public sealed class AgentCatalog
         Screens = packs.SelectMany(p => p.Screens).ToList();
         CheckUnique(Screens.Select(s => s.Spec.Name), "screen");
 
-        // A provider several identities share (the showroom's three businesses, CL68.1) is one source, read once.
+        // A provider several identities share (the showroom's three businesses) is one source, read once.
         Prompts = identities.Select(i => i.Prompts).Concat(packs.Select(p => p.Prompts)).Distinct().ToList();
         CheckUnique(SkillFileSource.CoreFiles.Concat(Prompts.SelectMany(SkillFileSource.FilesOf)), "prompt path");
 
@@ -110,14 +110,14 @@ public sealed class AgentCatalog
     public IReadOnlyList<IAgentPack> Packs { get; }
 
     /// <summary>
-    /// The identity a session names (F109.3), case ignored; null when this instance runs no such one.
+    /// The identity a session names, case ignored; null when this instance runs no such one.
     /// </summary>
     public IAgentIdentity? Identity(string name) =>
         Identities.FirstOrDefault(i => string.Equals(i.Name, name, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>
     /// The toolsets of the packs an identity names, in the catalogue's order: what a session in its own voice loads
-    /// when nobody chose for it (a visitor at the door, F109.3; another agent asking it, F127.3.1).
+    /// when nobody chose for it (a visitor at the door; another agent asking it).
     /// </summary>
     public IReadOnlyList<string> ToolsetsOf(IAgentIdentity identity) =>
         Packs.Where(pack => identity.Packs.Contains(pack.Name, StringComparer.OrdinalIgnoreCase))
@@ -141,7 +141,7 @@ public sealed class AgentCatalog
     public IDataFeed? Feed(string name) =>
         Feeds.FirstOrDefault(feed => string.Equals(feed.Name, name, StringComparison.OrdinalIgnoreCase));
 
-    /// <summary>The data a person may upload into the packs (F55), each pack's in its order.</summary>
+    /// <summary>The data a person may upload into the packs, each pack's in its order.</summary>
     public IReadOnlyList<IDataImport> Imports { get; }
 
     /// <summary>The import by that name, case ignored; null when no pack takes one.</summary>
@@ -176,14 +176,14 @@ public sealed class AgentCatalog
 
     /// <summary>
     /// The tool names <paramref name="resolved"/> register (an engine-provided toolset contributes none): what a
-    /// lookup agent's one tool may be chosen from (F30).
+    /// lookup agent's one tool may be chosen from.
     /// </summary>
     public IReadOnlySet<string> ToolNamesOf(IEnumerable<ToolsetDefinition> resolved) =>
         resolved.SelectMany(NamesOf).ToHashSet(StringComparer.Ordinal);
 
     /// <summary>
-    /// The toolset whose class builds <paramref name="tool"/> (a lookup agent's one tool names its toolset, F30); null
-    /// for none.
+    /// The toolset whose class builds <paramref name="tool"/> (a lookup agent's one tool names its toolset); null for
+    /// none.
     /// </summary>
     public string? ToolsetOf(string tool) => _toolsetOfTool.TryGetValue(tool, out var toolset) ? toolset.Name : null;
 
@@ -200,16 +200,18 @@ public sealed class AgentCatalog
 
     /// <summary>
     /// How a tool method becomes the function the model sees: its <c>[Description]</c> and its parameters' with LF line
-    /// endings, whatever the checkout.
+    /// endings, whatever the checkout, and the holes of a description that states a limit filled from
+    /// <paramref name="values"/>.
     /// </summary>
-    public static AIFunction FunctionOf(MethodInfo method, Func<AIFunctionArguments, object> createInstance) =>
-        AIFunctionFactory.Create(method, createInstance, ToolFunctionOptions.For(method));
+    public static AIFunction FunctionOf(MethodInfo method, Func<AIFunctionArguments, object> createInstance,
+        IReadOnlyDictionary<string, string>? values = null) =>
+        AIFunctionFactory.Create(method, createInstance, ToolFunctionOptions.For(method, values: values));
 
     /// <summary>A tool class's own public methods: each one is a tool.</summary>
     internal static IEnumerable<MethodInfo> ToolMethodsOfType(Type type) =>
         type.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly);
 
-    /// <summary>The one place tool names come from: the tool methods' names today; F36 adds a server's names.</summary>
+    /// <summary>The one place tool names come from: the tool methods' names.</summary>
     private static IEnumerable<string> NamesOf(ToolsetDefinition toolset) => ToolMethodsOf(toolset).Select(m => m.Name);
 
     /// <summary>Stops start-up when two things of one kind share a name, case ignored.</summary>

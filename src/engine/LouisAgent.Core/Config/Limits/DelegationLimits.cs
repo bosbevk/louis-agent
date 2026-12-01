@@ -4,8 +4,9 @@ using SettingRange = System.ComponentModel.DataAnnotations.RangeAttribute;
 namespace LouisAgent.Core.Config.Limits;
 
 /// <summary>
-/// How far asking another agent may go: how deep, how many in a turn, how long each may take, and how much of a
-/// sub-session's prompt and work comes back.
+/// How far asking another agent may go: how deep, how many in a turn, how long each may take, how big a
+/// sub-session's prompt may grow, and how much of an agent's work one read gives back. Where a tool's description
+/// tells the model a limit, the description is filled from these, so it says the host's own number.
 /// </summary>
 public sealed class DelegationLimits
 {
@@ -48,7 +49,7 @@ public sealed class DelegationLimits
     [SettingRange(typeof(TimeSpan), "00:00:01", "1.00:00:00")]
     public TimeSpan PeerWorkTimeout { get; set; } = TimeSpan.FromSeconds(10);
 
-    /// <summary>The most of an asked agent's work one read hands back, in characters.</summary>
+    /// <summary>The most of an asked agent's work one read hands back, the latest part kept, in characters.</summary>
     [SettingRange(1, int.MaxValue)]
-    public int AgentWorkCharacters { get; set; } = 12_000;
+    public int ReadAgentWorkCharacters { get; set; } = 12_000;
 }

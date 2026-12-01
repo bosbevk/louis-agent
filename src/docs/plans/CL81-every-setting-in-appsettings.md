@@ -157,6 +157,12 @@ behaviour unchanged, one source for every environment. Skill 18 in [GOAL.md](../
   `Llm:Profiles:<name>:Timeout` (10 minutes), read by a provider that honours one, Ollama today. They leave the
   engine's limits, which keep the turns', delegation's, the host's and web access's parts in the `Limits` section; a
   limit belongs to the part whose behaviour it constrains.
+- **2026-12-01, step 4b, a limit a tool's description states: "Shown from the setting".** `AskAgent`'s "At most 3
+  asks per turn, 5 minutes each" and `ReadAgentWork`'s "The latest 12,000 characters" are filled from
+  `Limits:Delegation` (`AsksPerTurn`, `PeerTimeout`, `ReadAgentWorkCharacters`), and the runtime still enforces each.
+  Accepted when: the defaults give byte-for-byte today's descriptions, so the golden files and the coding and triage
+  recordings stay as they are; a limit changed changes its description; tests hold both. No other words of a
+  description change.
 
 ---
 [Docs index](../README.md) · Related: [Plans](README.md) · [TODO](../../../TODO.md)

@@ -37,8 +37,8 @@ public class EngineLimitsTests
                 Is.EqualTo((10, 16_000, 3, 50_000, 200_000)));
             Assert.That((limits.Delegation.MaxDepth, limits.Delegation.SubSessionPromptBudget,
                     limits.Delegation.AsksPerTurn, limits.Delegation.LookupsPerTurn,
-                    limits.Delegation.OpenSubSessions, limits.Delegation.AgentWorkCharacters),
-                Is.EqualTo((4, 80_000, 3, 16, 3, 12_000)));
+                    limits.Delegation.OpenSubSessions),
+                Is.EqualTo((4, 80_000, 3, 16, 3)));
             Assert.That((limits.Delegation.LookupTimeout, limits.Delegation.PeerTimeout,
                     limits.Delegation.PeerWorkTimeout),
                 Is.EqualTo((TimeSpan.FromMinutes(2), TimeSpan.FromMinutes(5), TimeSpan.FromSeconds(10))));
@@ -74,6 +74,12 @@ public class EngineLimitsTests
 
         Assert.That(error.Message, Does.Contain(named));
     }
+
+    /// <summary>A depth below zero, or text, stops the host at start.</summary>
+    [TestCase("-1")]
+    [TestCase("four")]
+    public void ADepthThatCantBeRight_StopsTheStart(string value) =>
+        Assert.That(() => BoundSettings.Limits(("Delegation:MaxDepth", value)), Throws.InstanceOf<Exception>());
 
     /// <summary>The sub-session budget's 0 is its way of being off, so it is taken.</summary>
     [Test]

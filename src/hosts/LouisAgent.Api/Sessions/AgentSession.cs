@@ -159,10 +159,11 @@ internal sealed class AgentSession(
     public IReadOnlyDictionary<string, string> Attachments => _attachments;
 
     /// <summary>
-    /// The agents this chat keeps open for a follow-up: current for each turn, so <c>AskAgent</c> keeps them and finds
-    /// them again by address; closed on the peer when the chat is removed or dropped as idle.
+    /// The agents this chat keeps open for a follow-up, as many as the host's limit: current for each turn, so
+    /// <c>AskAgent</c> keeps them and finds them again by address; closed on the peer when the chat is removed or
+    /// dropped as idle.
     /// </summary>
-    public SubSessionRegistry SubSessions { get; } = new();
+    public SubSessionRegistry SubSessions { get; init; } = new();
 
     /// <summary>
     /// The photos and PDFs sent in this chat, by name, for a tool that reads one; checked before they are kept.

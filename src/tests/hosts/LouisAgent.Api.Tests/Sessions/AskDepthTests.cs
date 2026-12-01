@@ -13,10 +13,10 @@ using static LouisAgent.Api.Tests.Sessions.AgentSessionsTests;
 namespace LouisAgent.Api.Tests.Sessions;
 
 /// <summary>
-/// Who may ask whom, on the API (F127.5). Louis: "everyone should be able to call everyone, if it is setup that way
-/// only lookup agents can't", and "a cook can't call a cook. but it could call a recipe subagent"; on loops, no agent
-/// twice in a chain of asks and a depth cap as a setting. A session's level comes from its role's folder below the top.
-/// The roles are the test agent's (F166.1): its subagent stands for the cook, its reader for the recipe reader.
+/// Who may ask whom, on the API: everyone may call everyone the setup allows, except a lookup agent, which calls no
+/// one; a cook can't call a cook but can call a recipe subagent; on loops, no agent twice in a chain of asks, and a
+/// depth cap as a setting. A session's level comes from its role's folder below the top. The roles are the test
+/// agent's: its subagent stands for the cook, its reader for the recipe reader.
 /// </summary>
 public class AskDepthTests
 {
@@ -27,8 +27,7 @@ public class AskDepthTests
     private const string Agent = TestAgent.Name;
 
     /// <summary>Fresh sessions on the test agent's catalogue, as <c>AgentSessionsTests</c> opens them.</summary>
-    private static AgentSessions Fresh(int maxDepth = AgentOptions.DefaultAgentMaxDepth) =>
-        AgentSessionsTests.Sessions(maxDepth: maxDepth);
+    private static AgentSessions Fresh(int? maxDepth = null) => AgentSessionsTests.Sessions(maxDepth: maxDepth);
 
     /// <summary>
     /// A subagent at any depth may load the agents toolset; a lookup agent never, not even marked optional.
@@ -82,7 +81,7 @@ public class AskDepthTests
         });
     }
 
-    /// <summary>The deepest session is AGENT_MAX_DEPTH's, 4 unless an instance sets it.</summary>
+    /// <summary>The deepest session is Limits:Delegation:MaxDepth's, 4 unless an instance sets it.</summary>
     [Test]
     public async Task TheDeepestSession_IsTheSettings()
     {

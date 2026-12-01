@@ -1,5 +1,6 @@
 using LouisAgent.Composition.Logging;
 using LouisAgent.Composition.Messages;
+using LouisAgent.Composition.Tools;
 using LouisAgent.Core.Agent.Catalog;
 using System.Reflection;
 using LouisAgent.Core.Messages;
@@ -16,11 +17,11 @@ namespace LouisAgent.Core.Agent.Tools;
 
 /// <summary>
 /// The agent's tools, kept in name order (ordinal), so the tool list, and with it the start of every request, is the
-/// same bytes from one run to the next (F4: the prompt cache is keyed by the exact prefix, and reflection's method
-/// order isn't guaranteed). A tool added later (an agent-built one) still changes the list, as any change must. Tool
+/// same bytes from one run to the next (the prompt cache is keyed by the exact prefix, and reflection's method order
+/// isn't guaranteed). A tool added later (an agent-built one) still changes the list, as any change must. Tool
 /// names are unique across all toolsets: a second tool with a name already in the list throws. When the model takes no
 /// tools (<paramref name="supportsTools"/> false), it won't register tools discovered elsewhere either. When the engine
-/// keeps recordings (<paramref name="replay"/>), every tool is recorded around as it comes in (FX235), so a free replay
+/// keeps recordings (<paramref name="replay"/>), every tool is recorded around as it comes in, so a free replay
 /// plays back what each tool answered.
 /// </summary>
 internal sealed class ToolRegistry(bool supportsTools = true, ReplayStore? replay = null)
@@ -32,7 +33,7 @@ internal sealed class ToolRegistry(bool supportsTools = true, ReplayStore? repla
 
     /// <summary>
     /// The live list the engine sends with every request (<c>BeginTurn</c>, the loop's final request). Every open chat
-    /// shares it, so a change reaches the next request of each; FX4 gives each conversation its own copy.
+    /// shares it, so a change reaches the next request of each.
     /// </summary>
     internal List<AITool> Live { get; } = [];
 
@@ -58,12 +59,14 @@ internal sealed class ToolRegistry(bool supportsTools = true, ReplayStore? repla
     /// <summary>
     /// Adds every public instance method the object declares as a tool, named and described by the method, by the one
     /// rule the catalogue states (<see cref="AgentCatalog.ToolMethodsOfType"/>, <see cref="AgentCatalog.FunctionOf"/>),
-    /// so what the engine registers is what the convertibility test checks (CL15).
+    /// so what the engine registers is what the convertibility test checks; a description that states a limit says the
+    /// object's own (<see cref="IToolDescriptionValues"/>).
     /// </summary>
     public void AddPublicMethods(object target)
     {
+        var values = (target as IToolDescriptionValues)?.DescriptionValues;
         foreach (MethodInfo method in AgentCatalog.ToolMethodsOfType(target.GetType()))
-            Add(AgentCatalog.FunctionOf(method, _ => target));
+            Add(AgentCatalog.FunctionOf(method, _ => target, values));
     }
 
     /// <summary>
@@ -74,8 +77,8 @@ internal sealed class ToolRegistry(bool supportsTools = true, ReplayStore? repla
                                live is RecordedTool recorded && recorded.Wraps(tool)) > 0;
 
     /// <summary>
-    /// Keeps the one tool named and drops every other, the clock included (F30: a lookup agent
-    /// gets one task and one tool, so its prompt lists exactly what it may call). Before the engine's first turn.
+    /// Keeps the one tool named and drops every other, the clock included: a lookup agent gets one task and one tool,
+    /// so its prompt lists exactly what it may call. Before the engine's first turn.
     /// </summary>
     public void KeepOnly(string name)
     {

@@ -1,6 +1,7 @@
 using LouisAgent.Composition.Packs;
 using LouisAgent.Composition.Packs.Sequences;
 using LouisAgent.Composition.Sessions;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Delegation.Sequences;
 using LouisAgent.Core.Sessions;
 
@@ -31,7 +32,7 @@ public class SequenceRunnerTests
         IReadOnlyList<IAgentIdentity> identities = owner is null ? Identities : [owner, Identities[1]];
         using var _ = TurnIdentity.Use(TurnIdentity.Of(owner ?? Triage));
         var runner = new SequenceRunner(SequencePeer.Servers, identities, "own-key", new HttpClient(peer.Handler),
-            maxDepth: maxDepth);
+            limits: new DelegationLimits { MaxDepth = maxDepth });
         return await runner.RunAsync(sequence, "The build fails on main.");
     }
 
@@ -113,8 +114,9 @@ public class SequenceRunnerTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(answer, Does.StartWith("Error: the sequence fix-an-error can't run: its step " +
-                                               "'testprod.researcher' is no address in the Calls"));
+            const string refused =
+                "Error: the sequence fix-an-error can't run: its step 'testprod.researcher' is no address in the Calls";
+            Assert.That(answer, Does.StartWith(refused));
             Assert.That(peer.Opened, Is.Empty);
         });
     }
@@ -156,7 +158,7 @@ public class SequenceRunnerTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(answer, Does.Contain("stopped at step 1 of 3").And.Contain("Agent:AgentMaxDepth"));
+            Assert.That(answer, Does.Contain("stopped at step 1 of 3").And.Contain("Limits:Delegation:MaxDepth"));
             Assert.That(peer.Opened, Is.Empty);
         });
     }

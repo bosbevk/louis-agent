@@ -13,6 +13,7 @@ using System.Net;
 using System.Text;
 using System.Text.Json;
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Delegation;
 using LouisAgent.Core.Delegation.Agents;
 using LouisAgent.Composition.Sessions;
@@ -93,10 +94,10 @@ public class LookupAskTests
     /// gives its own.
     /// </summary>
     private static Lookups Tools(StubHandler handler,
-        IReadOnlyDictionary<string, IReadOnlyList<string>>? llms = null, TimeSpan? timeout = null,
+        IReadOnlyDictionary<string, IReadOnlyList<string>>? llms = null, DelegationLimits? limits = null,
         IUsageSink? sink = null) =>
         new(new AskAgentTools(Self, [Testprod], "the-key", new HttpClient(handler), usageSink: sink,
-            lookupLlms: llms ?? Cascade, lookupTimeout: timeout));
+            lookupLlms: llms ?? Cascade, limits: limits));
 
     /// <summary>A lookup agent asked through <c>AskAgent</c>, its arguments in the order these tests write
     /// them.</summary>
@@ -344,12 +345,11 @@ public class LookupAskTests
     public async Task OnePastTheCap_IsRefused_AcrossSubagents()
     {
         // One GPU answers one request at a time, so the limit counts the whole tree of Puls's turn: two subagents
-        // under the same Puls turn share it. Every shop's price goes through a lookup agent, so a meal of about eight
-        // ingredients at two shops needs sixteen.
-        Assert.That(LookupAsk.MaxPerTurn, Is.EqualTo(16));
+        // under the same Puls turn share it. The host's cap is the one kept.
+        var limits = new DelegationLimits { LookupsPerTurn = 4 };
         var creates = new List<JsonDocument>();
-        var tools = Tools(Peer(creates));
-        int first = LookupAsk.MaxPerTurn - 2;
+        var tools = Tools(Peer(creates), limits: limits);
+        int first = limits.LookupsPerTurn - 2;
 
         using (CooksTurn(session: "sess_cook", turn: 1, parent: "sess_puls#4"))
             for (int i = 0; i < first; i++)
@@ -359,14 +359,14 @@ public class LookupAskTests
             for (int i = 0; i < 2; i++)
                 Assert.That(await tools.AskLookupAgent(Address, "FetchUrl", $"page {i}"), Does.Not.StartWith("Error:"));
             Assert.That(await tools.AskLookupAgent(Address, "FetchUrl", "one more"),
-                Does.StartWith("Error:").And.Contain("16"));
+                Does.StartWith("Error:").And.Contain("4"));
         }
 
         using (CooksTurn(session: "sess_cook", turn: 1, parent: "sess_puls#5"))
             Assert.That(await tools.AskLookupAgent(Address, "FetchUrl", "next turn"), Does.Not.StartWith("Error:"),
                 "another user turn starts fresh");
 
-        Assert.That(creates, Has.Count.EqualTo(LookupAsk.MaxPerTurn + 1));
+        Assert.That(creates, Has.Count.EqualTo(limits.LookupsPerTurn + 1));
     }
 
     /// <summary>A lookup agent that takes too long is stopped after its own timeout and deleted on the peer.</summary>
@@ -393,13 +393,14 @@ public class LookupAskTests
         });
 
         string answer;
+        var limits = new DelegationLimits { LookupTimeout = TimeSpan.FromMilliseconds(200) };
         using (CooksTurn())
-            answer = await Tools(handler, timeout: TimeSpan.FromMilliseconds(200))
-                .AskLookupAgent(Address, "FetchUrl", "a slow page");
+            answer = await Tools(handler, limits: limits).AskLookupAgent(Address, "FetchUrl", "a slow page");
 
         Assert.That(answer, Does.StartWith("Error:").And.Contain("didn't finish"));
         Assert.That(deleted, Is.True);
-        Assert.That(LookupAsk.DefaultTimeout, Is.EqualTo(TimeSpan.FromMinutes(2)), "inside the subagent's 5");
+        var defaults = new DelegationLimits();
+        Assert.That(defaults.LookupTimeout, Is.LessThan(defaults.PeerTimeout), "inside the subagent's own wait");
     }
 
     /// <summary>Even in a chat a lookup agent is never kept: it's deleted as soon as it answers.</summary>

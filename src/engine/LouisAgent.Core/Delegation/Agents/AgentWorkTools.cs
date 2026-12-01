@@ -1,8 +1,10 @@
 using System.ComponentModel;
+using System.Globalization;
 using LouisAgent.Composition.Tools;
 using LouisAgent.Composition.Agents;
 using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Delegation.Messages;
 using LouisAgent.Core.Delegation.Messages.Holes.Addresses;
 using LouisAgent.Core.Delegation.Messages.Holes.Work.Reading;
@@ -26,30 +28,44 @@ namespace LouisAgent.Core.Delegation.Agents;
 public sealed class AgentWorkTools(
     string? apiKey = null,
     HttpClient? http = null,
-    IReadOnlyDictionary<Uri, string>? peerKeys = null)
+    IReadOnlyDictionary<Uri, string>? peerKeys = null,
+    DelegationLimits? limits = null) : IToolDescriptionValues
 {
-    /// <summary>The most it gives back: the toolsets' usual cap, the latest part kept.</summary>
-    public const int MaxChars = 12_000;
+    /// <summary>
+    /// The host's limits on reading: the most it gives back, the latest part kept, and how long the server gets.
+    /// </summary>
+    private readonly DelegationLimits _limits = limits ?? new DelegationLimits();
 
-    /// <summary>The toolset as the engine builds it, from the instance's key and its peers' own.</summary>
-    public AgentWorkTools(AgentOptions options)
-        : this(options.AgentApiKey, peerKeys: PeerHttp.KeysByPeer(options.AgentPeers, options.AgentPeerKeys))
+    /// <summary>The length <c>ReadAgentWork</c>'s description tells the model, the host's own.</summary>
+    IReadOnlyDictionary<string, string> IToolDescriptionValues.DescriptionValues => new Dictionary<string, string>
+    {
+        ["ReadAgentWorkCharacters"] = _limits.ReadAgentWorkCharacters.ToString("N0", CultureInfo.InvariantCulture)
+    };
+
+    /// <summary>
+    /// The toolset as the engine builds it, from the instance's key, its peers' own and the host's limits.
+    /// </summary>
+    public AgentWorkTools(AgentOptions options, DelegationLimits limits)
+        : this(options.AgentApiKey, peerKeys: PeerHttp.KeysByPeer(options.AgentPeers, options.AgentPeerKeys),
+            limits: limits)
     {
     }
 
-    /// <summary>Asks the asked session's server for its whole work.</summary>
-    private readonly SessionWorkReader _server =
-        new(new PeerHttp(http ?? PeerHttp.Shared, apiKey, peerKeys), SessionWorkReader.DefaultTimeout);
+    /// <summary>Asks the asked session's server for its whole work, within the host's wait for it.</summary>
+    private readonly SessionWorkReader _server = new(new PeerHttp(http ?? PeerHttp.Shared, apiKey, peerKeys),
+        (limits ?? new DelegationLimits()).PeerWorkTimeout);
+
+    /// <summary>The most one read gives back, in characters.</summary>
+    private int MaxCharacters => _limits.ReadAgentWorkCharacters;
 
     /// <summary>
     /// What the agent at an address did, as text, without its thinking: its whole session as its server tells it, so
     /// a visitor's turns in its window count too; what streamed through this chat when the server can't say.
     /// </summary>
     /// <remarks>Guard clauses (Fowler), one per reason there is nothing to read.</remarks>
-    [Description(
-        "Reads what an agent you asked in this chat did, step by step: what it was asked, also by the visitor in its " +
-        "own window, what it said, each tool it called with what it sent, and what came back, without its thinking. " +
-        "The latest 12,000 characters when it is longer.")]
+    [Description("""
+                 Reads what an agent you asked in this chat did, step by step: what it was asked, also by the visitor in its own window, what it said, each tool it called with what it sent, and what came back, without its thinking. The latest {ReadAgentWorkCharacters} characters when it is longer.
+                 """)]
     [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = true)]
     public async Task<string> ReadAgentWork(
         [Description("The address you asked it at, as in AskAgent.")]
@@ -116,10 +132,10 @@ public sealed class AgentWorkTools(
     }
 
     /// <summary>The text whole, or its latest part under a line that says how much was cut.</summary>
-    private static string Latest(string text)
+    private string Latest(string text)
     {
-        if (text.Length <= MaxChars) return text;
-        var cut = new AgentWorkCutHoles(text.Length - MaxChars);
-        return $"{MessageText.Format(SubSessionToolMessage.AgentWorkCut, cut)}\n{text[^MaxChars..]}";
+        if (text.Length <= MaxCharacters) return text;
+        var cut = new AgentWorkCutHoles(text.Length - MaxCharacters);
+        return $"{MessageText.Format(SubSessionToolMessage.AgentWorkCut, cut)}\n{text[^MaxCharacters..]}";
     }
 }
