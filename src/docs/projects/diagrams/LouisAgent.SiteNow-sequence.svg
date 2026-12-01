@@ -197,9 +197,9 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
     <text class="pic-group" x="1418.3" y="14" text-anchor="end">Sequence diagram</text>
     <rect class="mrq-rule" x="0" y="26" width="1434.3" height="1" rx="0" />
     <g class="seq-drawing" transform="translate(0 48)">
-      <rect class="seq-cover" x="515.3" y="277" width="415.5" height="211" rx="14" />
-      <rect class="mrq-glass" x="515.3" y="277" width="415.5" height="211" rx="14" />
-      <rect class="mrq-edge" x="543.3" y="276.5" width="359.5" height="1.6" rx="0" />
+      <rect class="seq-cover" x="515.3" y="277" width="436.5" height="211" rx="14" />
+      <rect class="mrq-glass" x="515.3" y="277" width="436.5" height="211" rx="14" />
+      <rect class="mrq-edge" x="543.3" y="276.5" width="380.5" height="1.6" rx="0" />
       <rect class="seq-cover" x="582.3" y="500" width="852" height="445" rx="14" />
       <rect class="mrq-glass" x="582.3" y="500" width="852" height="445" rx="14" />
       <rect class="mrq-edge" x="610.3" y="499.5" width="796" height="1.6" rx="0" />
@@ -218,7 +218,7 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <rect class="seq-kind" x="529.3" y="287" width="37" height="20" rx="10" />
       <text class="mrq-code" x="547.8" y="301" text-anchor="middle">alt</text>
       <text class="seq-tab" x="576.3" y="301.5" text-anchor="start">a report is kept</text>
-      <path class="seq-divide" d="M515.3 366H930.8" />
+      <path class="seq-divide" d="M515.3 366H951.8" />
       <rect class="seq-else" x="529.3" y="376" width="44" height="20" rx="10" />
       <text class="seq-else-word" x="551.3" y="390" text-anchor="middle">else</text>
       <text class="seq-tab" x="583.3" y="390.5" text-anchor="start">none was ever read</text>
@@ -252,10 +252,10 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <path class="seq-answer" d="M785.3 344H577.3" marker-end="url(#arrow)" />
       <circle class="seq-quiet-node" cx="785.3" cy="344" r="4.5" />
       <text class="seq-answer-words" x="681.3" y="335" text-anchor="middle">the kept report, at once</text>
-      <rect class="seq-cover" x="661.8" y="408" width="247" height="50" rx="12" />
-      <rect class="mrq-glass" x="661.8" y="408" width="247" height="50" rx="12" />
-      <text class="pic-text" x="785.3" y="429" text-anchor="middle">the visitor waits its turn on the</text>
-      <text class="pic-text" x="785.3" y="445" text-anchor="middle">round's lock</text>
+      <rect class="seq-cover" x="640.8" y="408" width="289" height="50" rx="12" />
+      <rect class="mrq-glass" x="640.8" y="408" width="289" height="50" rx="12" />
+      <text class="pic-text" x="785.3" y="429" text-anchor="middle">the visitor waits for the round out, or</text>
+      <text class="pic-text" x="785.3" y="445" text-anchor="middle">for one it starts</text>
       <rect class="seq-beam seq-beam-glow" x="785.3" y="578" width="285" height="8" rx="0" />
       <rect class="seq-beam" x="785.3" y="581" width="277" height="2" rx="0" />
       <path class="pic-march" d="M785.3 582H1062.3" />

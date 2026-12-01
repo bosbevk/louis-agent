@@ -14,14 +14,21 @@ namespace LouisAgent.SiteNow.Hosting;
 /// A part a library adds through the builder's services, with the host's routes door for its route, so a host takes
 /// it with one line and nothing is wired by hand. The host reads the options and hands them in, as it does a pack's.
 /// The reader's client lives as long as the host, so its connections are renewed every fifteen minutes to follow a
-/// change of GitHub's addresses, as Microsoft advises for a long-lived client. It says who it is, our product and
-/// where to read about it, and never passes for a browser.
+/// change of GitHub's addresses, as Microsoft advises for a long-lived client. The host owns it: it is a singleton
+/// the host's container makes, so the container lets it go when the host shuts down, and the reader only uses it, as
+/// Microsoft's guidance on dependency injection asks of a class handed a disposable. It is held under the reader's
+/// type as its key, so no other part asking the host for a client is handed this one. It says who it is, our
+/// product and where to read about it, and never passes for a browser.
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0137-a-host-composes-through-one-builder.md">ADR 0137: a host composes through one builder</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0038-the-browser-says-what-it-is.md">ADR 0038: the browser says what it is</seealso>
 /// <seealso href="https://learn.microsoft.com/dotnet/fundamentals/networking/http/httpclient-guidelines">Microsoft: guidelines for using HttpClient</seealso>
+/// <seealso href="https://learn.microsoft.com/dotnet/core/extensions/dependency-injection-guidelines#disposal-of-services">Microsoft: the disposal of services</seealso>
 public static class NowPart
 {
+    /// <summary>The key the reader's client is held under in the host: the reader's own type.</summary>
+    private static readonly Type ClientKey = typeof(GitHubRepo);
+
     /// <summary>
     /// Who reads GitHub, in the form GitHub asks for: our product's name, with the page a reader can learn about us
     /// on and what it reads for.
@@ -37,21 +44,28 @@ public static class NowPart
     {
         // The host's own clock when it has one, so the cache and the rest of the host read the same time.
         agent.Services.TryAddSingleton(TimeProvider.System);
+        agent.Services.AddKeyedSingleton(ClientKey, GitHubClient);
         agent.Services.AddSingleton(services => Reader(options, services));
         agent.Services.AddSingleton<NowCache>();
         return agent.Routes(v1 => v1.MapSiteNow());
     }
 
-    /// <summary>The reader of GitHub, on a client of its own, with the host's log and these options.</summary>
+    /// <summary>
+    /// The reader of GitHub, on the client the host holds for it, with the host's log and these options.
+    /// </summary>
     private static GitHubRepo Reader(NowOptions options, IServiceProvider services)
     {
+        var client = services.GetRequiredKeyedService<HttpClient>(ClientKey);
         var log = services.GetRequiredService<ILogger<GitHubRepo>>();
-        var reader = new GitHubRepo(GitHubClient(), log) { Options = options };
+        var reader = new GitHubRepo(client, log) { Options = options };
         return reader;
     }
 
-    /// <summary>The reader's client: honest about who it is, its connections renewed as they age.</summary>
-    private static HttpClient GitHubClient()
+    /// <summary>
+    /// The reader's client, made by the host's container the first time the reader is built: honest about who it is,
+    /// its connections renewed as they age.
+    /// </summary>
+    private static HttpClient GitHubClient(IServiceProvider services, object? key)
     {
         var renewed = new SocketsHttpHandler { PooledConnectionLifetime = ConnectionsLastFor };
         var client = new HttpClient(renewed);

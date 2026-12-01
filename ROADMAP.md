@@ -139,7 +139,7 @@ days off in December.
 
 | Milestone | Work left | Days of work | Expected |
 |---|---|---|---|
-| 1. The engine and the API | F41.2's last six steps and F41.3 (2), FX305 (half a day), F42 in four parts (4), F39 Part A with its draft rewritten first (3), F106.3.3 and F106.3.5 (2), F106.2 (1, plus a tester's own time), F106.4 (3), F74's six jobs (3) | About 18 | Around 2026-12-21 |
+| 1. The engine and the API | CL81's limits made settings (not estimated yet), F41.3 (2), FX305 (half a day), F42 in four parts (4), F39 Part A with its draft rewritten first (3), F106.3.3 and F106.3.5 (2), F106.2 (1, plus a tester's own time), F106.4 (3), F74's six jobs (3) | About 18 | Around 2026-12-21 |
 | 2. The web and the phone | The shell part of F171.6, and its package | 2 to 3 | Early January 2027 |
 | 3. The first app | F171.2 to F171.8, about 51 steps by their plans (7); with them what the bill checker needs of the framework: F43's accounts and tenants, not planned yet (4), F157's four children (3), F181's usage unit (2), F11's usage view checked against the bill (2), F183's hard limit (2), F6's estimates (1), F180's second model (1) and F184's shared budgets (1) | About 23, plus each store's review | In the stores in mid-February 2027 |
 | 4. The hosted platform | F42 at a hosted service's level, F108, F51 | Estimated when the first app is out | From March 2027 |

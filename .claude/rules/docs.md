@@ -98,7 +98,8 @@ records, links, and how big a file that Claude loads may be.
 - **A plan** (`src/docs/plans/`) is approved before step 1 and committed on its branch. It is never rewritten: a
   change Louis approves during the build goes under *Approved during the build*. It holds at most about ten
   steps (Louis, 2026-10-28). Bigger work is a parent with dotted children (`F49.1`), each with its own plan,
-  branch, PR, done-when and write-up, so `main` moves every few days. A done plan is deleted in the PR that
+  branch, PR, done-when and write-up, so `main` moves every few days. A parent's TODO row says how many children
+  it has, in words such as "four children", since that number is what the /now page counts its parts to. A done plan is deleted in the PR that
   finishes its work, after its lasting parts are in an ADR, a project doc or a write-up. Its sections and its
   diagrams are in `/plan-a-feature` and in [the plans' README](../../src/docs/plans/README.md).
 - **A feature doc and a fix doc** (`src/docs/features/`, `src/docs/fixes/`) say what and why. A fix doc has

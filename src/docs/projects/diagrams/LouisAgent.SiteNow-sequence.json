@@ -21,7 +21,7 @@
         ],
         "else": [ { "label": "none was ever read",
           "steps": [
-            { "step": "note", "over": ["C"], "text": "the visitor waits its turn on the round's lock" }
+            { "step": "note", "over": ["C"], "text": "the visitor waits for the round out, or for one it starts" }
           ] } ] },
       { "step": "block", "block": "opt", "label": "the wait has run out",
         "steps": [

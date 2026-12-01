@@ -13,7 +13,7 @@ namespace LouisAgent.Site.Tests.Content.Now;
 public class NowBoardWordsTests
 {
     /// <summary>The holes a phrase of the board is filled in at.</summary>
-    private static readonly string[] Holes = ["{0}", "{1}"];
+    private static readonly string[] Holes = ["{0}", "{1}", "{2}"];
 
     /// <summary>The parts whose words the site replaces, the rest left as the framework says them.</summary>
     private static IEnumerable<NowPart> Replaced() =>

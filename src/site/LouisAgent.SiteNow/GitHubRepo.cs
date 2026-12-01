@@ -23,7 +23,8 @@ namespace LouisAgent.SiteNow;
 /// <see cref="HttpClient"/> does. The host gives the client its User-Agent, which GitHub requires. With a token in its
 /// options, the REST API's calls carry it as a bearer token, so they count against the token's limit and not the
 /// address's; a raw file needs none, so it never carries it. The client and the log are what it can't read without;
-/// the options are a setting with a default, set by name.
+/// the options are a setting with a default, set by name. The client belongs to whoever handed it in, the host in a
+/// host and the test in a test, so the reader only uses it and never disposes it.
 /// </remarks>
 /// <seealso href="https://docs.github.com/en/rest/commits/commits#list-commits">GitHub's REST API: list commits</seealso>
 /// <seealso href="https://docs.github.com/en/rest/authentication/authenticating-to-the-rest-api">GitHub's REST API: authenticating</seealso>

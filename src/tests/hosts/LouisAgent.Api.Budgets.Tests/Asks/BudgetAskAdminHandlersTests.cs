@@ -10,6 +10,7 @@ using LouisAgent.Api.Sessions.Facts;
 using LouisAgent.Core.Usage.Records;
 using LouisAgent.Core.Usage.Sinks;
 using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.Extensions.Time.Testing;
 
 namespace LouisAgent.Api.Budgets.Tests.Asks;
 
@@ -38,7 +39,8 @@ public class BudgetAskAdminHandlersTests
     {
         var budgets = new InMemoryBudgetStore();
         await budgets.SaveAsync(AskCap);
-        var clock = TimeProvider.System;
+        // The test's own day, so the visitor's spend is in the window whatever day the test runs.
+        var clock = new FakeTimeProvider(Now);
         var tally = new SpendTally(new ListUsageSink(), clock);
         tally.Seed([
             new UsageRecord(Now, 1, UsagePurpose.Turn, "api", "s1", 1, null, null, OpenDoor.LedgerService,
