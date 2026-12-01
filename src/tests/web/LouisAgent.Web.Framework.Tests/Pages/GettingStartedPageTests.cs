@@ -8,7 +8,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace LouisAgent.Web.Framework.Tests.Pages;
 
 /// <summary>
-/// F164.1, step 9: Getting started, at <c>/getting-started</c>, shows a program of your own in a few lines, what it
+/// Getting started, at <c>/getting-started</c>, shows a program of your own in a few lines, what it
 /// loads, whose is what, and where it reads its settings. Its program and its lists are the coding agent's real ones,
 /// read from the files, so the page can't drift from the code.
 /// </summary>
@@ -16,7 +16,7 @@ public partial class GettingStartedPageTests
 {
     /// <summary>Where the coding agent's program and its catalogue are.</summary>
     private const string Program = "demos/louis-agent/hosts/LouisAgent.CodingCli/Program.cs",
-        Catalogue = "demos/louis-agent/hosts/LouisAgent.Coding.Catalog/CodingCatalog.cs";
+        Catalogue = "demos/louis-agent/hosts/LouisAgent.Coding.Catalog/CodingAgent.cs";
 
     /// <summary>A context the framework's pages draw in: the docs' address their links read.</summary>
     private static BunitContext Context()
@@ -34,10 +34,11 @@ public partial class GettingStartedPageTests
         File.ReadAllText(Path.Combine(TestPaths.RepoRoot, path)).ReplaceLineEndings("\n");
 
     /// <summary>
-    /// What a catalogue builds, by its type's name: <c>new FilesPack()</c> and <c>new CodingIdentity()</c> give
-    /// <c>FilesPack</c> and <c>CodingIdentity</c>; <c>new AgentCatalog(</c> gives nothing.
+    /// What an agent's facade adds, by its type's name: <c>AddPack&lt;FilesPack&gt;()</c> and
+    /// <c>AddIdentity&lt;CodingIdentity&gt;()</c> give <c>FilesPack</c> and <c>CodingIdentity</c>; <c>AddCoding(</c>
+    /// gives nothing.
     /// </summary>
-    [GeneratedRegex(@"new (\w+(?:Pack|Identity))\(")]
+    [GeneratedRegex(@"Add(?:Pack|Identity)<(\w+(?:Pack|Identity))>")]
     private static partial Regex Built();
 
     /// <summary>

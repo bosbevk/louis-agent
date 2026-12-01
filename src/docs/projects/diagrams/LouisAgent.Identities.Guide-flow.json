@@ -11,7 +11,7 @@
       { "id": "docs", "label": "docs pack\nSearchDocs, ReadDoc, ListDocs", "icon": "book", "tone": "violet" },
       { "id": "leads", "label": "leads pack\nSendLead on a yes", "icon": "mail", "tone": "violet" },
       { "id": "site", "label": "site pack\nShowPage", "icon": "browser", "tone": "violet" },
-      { "id": "root", "shape": "data", "label": "DOCS_ROOT\nthe repo's docs", "icon": "folder", "tone": "amber" },
+      { "id": "root", "shape": "data", "label": "Packs:Docs:Root\nthe repo's docs", "icon": "folder", "tone": "amber" },
       { "id": "mail", "label": "Louis's inbox", "icon": "mail", "tone": "red" },
       { "id": "businesses", "label": "The showroom's businesses\nAskAgent", "icon": "users", "tone": "green" }
     ],

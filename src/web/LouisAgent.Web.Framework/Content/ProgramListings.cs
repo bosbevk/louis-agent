@@ -38,7 +38,7 @@ public static class ProgramListings
             .Anthropic().Ollama().OpenAi()
             .Web().Telemetry().Console()
             .Approvals(AskBeforePush.Instance)
-            .AddCatalog(CodingCatalog.Create()));
+            .AddCoding());
         await builder.Build().RunCliAsync(args);
         """;
 }

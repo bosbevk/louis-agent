@@ -38,7 +38,7 @@ public class DocsPackTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(off.MissingSettings(null!), Is.EqualTo(new[] { "DOCS_ROOT" }));
+            Assert.That(off.MissingSettings(null!), Is.EqualTo(new[] { "Packs:Docs:Root" }));
             Assert.That(on.MissingSettings(null!), Is.Empty);
             Assert.That(on.ParallelSafe, Is.True);
             Assert.That(on.ToolTypes, Is.EqualTo(new[] { typeof(DocsTools) }));
@@ -46,12 +46,12 @@ public class DocsPackTests
         });
     }
 
-    /// <summary>The setting is read from the environment, trimmed, and an empty one is none.</summary>
+    /// <summary>The setting, read from the <c>Packs:Docs</c> section, is trimmed, and an empty one is none.</summary>
     [TestCase("  /app/docs ", "/app/docs")]
     [TestCase("", null)]
     [TestCase(null, null)]
-    public void TheSetting_IsReadFromTheEnvironment(string? value, string? expected) =>
-        Assert.That(DocsOptions.FromEnvironment(_ => value).Root, Is.EqualTo(expected));
+    public void TheSetting_IsTrimmed_AndEmptyIsNone(string? value, string? expected) =>
+        Assert.That((DocsOptions.Section, new DocsOptions { Root = value }.Root), Is.EqualTo(("Packs:Docs", expected)));
 
     /// <summary>
     /// Every tool is a public method with a description, taking plain values and returning text: the shape that can be

@@ -7,8 +7,6 @@ using LouisAgent.Core.Anthropic;
 using LouisAgent.Core.Hosting.Builder;
 using LouisAgent.Core.Telemetry;
 using LouisAgent.Core.Web;
-using LouisAgent.Packs.Docs;
-using LouisAgent.Packs.Leads;
 using LouisAgent.Site.Resumes.Sources;
 using LouisAgent.SiteApi;
 using LouisAgent.SiteApi.Resumes;
@@ -35,9 +33,7 @@ builder.AddLouisAgent(agent =>
         .Routes(v1 => v1.MapSiteResume(resumes))
         // What we're busy with and what shipped lately, read from GitHub for /now.
         .SiteNow(NowOptions.From(builder.Configuration))
-        // The packs that take settings, as instances built with the host's own; then the site's agents.
-        .AddPack(new DocsPack(DocsOptions.FromEnvironment()))
-        .AddPack(new LeadsPack(LeadsOptions.FromEnvironment()))
+        // The site's agents; the builder reads their packs' settings from the host's configuration.
         .AddGuide()
         .AddWheatfieldKitchen().AddKoringlandAttorneys().AddSeemeeuGuesthouse();
 });

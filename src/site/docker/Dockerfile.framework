@@ -20,7 +20,7 @@ COPY --from=build /src/src/docs/ /app/docs/src/docs/
 COPY --from=build /src/demos/louis-agent/docs/ /app/docs/demos/louis-agent/docs/
 COPY --from=build /src/packs/docs/ /app/docs/packs/docs/
 RUN rm -rf /app/docs/src/docs/films
-ENV DOCS_ROOT=/app/docs
+ENV Packs__Docs__Root=/app/docs
 # The price and rate tables the usage ledger reads, the site's own copies, so the image needs no share mounted.
 COPY --from=build /src/src/site/config/prices.json /src/src/site/config/rates.json /app/config/
 ENV CONFIG_DIRECTORY=/app/config

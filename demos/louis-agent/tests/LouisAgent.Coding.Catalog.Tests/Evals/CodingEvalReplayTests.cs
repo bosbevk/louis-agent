@@ -29,7 +29,7 @@ public class CodingEvalReplayTests
         ["Llm:Profiles:anthropic:Model"] = "claude-haiku-5-5",
         ["Llm:Profiles:anthropic:ApiKey"] = "replay-only-never-sent",
         ["Agent:WorkspaceRoot"] = TestPaths.RepoRoot,
-        ["DOCS_ROOT"] = TestPaths.RepoRoot,
+        ["Packs:Docs:Root"] = TestPaths.RepoRoot,
         ["Agent:AgentPeers:self"] = "http://localhost:8080",
         ["Agent:PricesFile"] = Path.Combine(TestPaths.RepoRoot, "demos", "louis-agent", "config", "prices.json"),
         ["Agent:RatesFile"] = Path.Combine(TestPaths.RepoRoot, "demos", "louis-agent", "config", "rates.json")

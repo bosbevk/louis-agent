@@ -1,26 +1,32 @@
+using LouisAgent.Composition.Packs.Settings;
+
 namespace LouisAgent.Packs.Docs;
 
-/// <summary>The docs pack's one setting, read once by the composition root: where the docs are. Unset, the pack stays off.</summary>
+/// <summary>
+/// The docs pack's one setting, read from the host's <c>Packs:Docs</c> section: where the docs are. Unset, the pack
+/// stays off.
+/// </summary>
 /// <remarks>
-/// A plain options object with a reader that takes the variable lookup, as <c>ShopPricesOptions</c> is, so a test
-/// needs no real environment.
+/// A pack's settings type: the builder binds it from its section when the pack is asked for by its type, and a blank
+/// value counts as none.
 /// </remarks>
-public sealed class DocsOptions
+public sealed class DocsOptions : IPackOptions
 {
-    /// <summary>The setting's name, which the toolset reports as missing while it is unset.</summary>
-    public const string RootSetting = "DOCS_ROOT";
+    private string? _root;
+
+    /// <summary>The section the settings are read from.</summary>
+    public static string Section => "Packs:Docs";
+
+    /// <summary>The setting's key, which the toolset reports as missing while it is unset.</summary>
+    public const string RootSetting = "Packs:Docs:Root";
 
     /// <summary>
-    /// DOCS_ROOT: the folder the docs are under, which the tools never leave; on the PC the repo's docs, in the image
-    /// the copy it carries.
+    /// The folder the docs are under, which the tools never leave; on the PC the repo's docs, in the image the copy it
+    /// carries.
     /// </summary>
-    public string? Root { get; init; }
-
-    /// <summary>Reads the setting; the variable lookup is replaceable for tests.</summary>
-    public static DocsOptions FromEnvironment(Func<string, string?>? getVariable = null)
+    public string? Root
     {
-        getVariable ??= Environment.GetEnvironmentVariable;
-        string? root = getVariable(RootSetting);
-        return new DocsOptions { Root = string.IsNullOrWhiteSpace(root) ? null : root.Trim() };
+        get => _root;
+        set => _root = string.IsNullOrWhiteSpace(value) ? null : value.Trim();
     }
 }

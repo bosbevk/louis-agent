@@ -103,9 +103,9 @@ environment by the tools themselves:
 
 | Setting | Meaning |
 |---|---|
-| `TRIAGE_RUNS`, `TRIAGE_PEOPLE`, `TRIAGE_DEPARTMENTS` | The triage pack: the folder a run's steps are written under, the folder a case raised to a person is written in, and the departments file. Without all three the `triage` toolset is off ([its doc](../../packs/docs/projects/LouisAgent.Packs.Triage.md#the-settings)) |
-| `LEADS_TO`, `LEADS_FROM` | The leads pack: where a visitor's lead is mailed (unset, the `leads` toolset is off) and the verified sender (default `guide@louis-agent.dev`). `RESEND_API_KEY`, a secret, sends the mail; without it the lead goes to the log ([its doc](../../packs/docs/projects/LouisAgent.Packs.Leads.md#settings)) |
-| `DOCS_ROOT` | The docs pack: the folder the docs are under, which its tools never leave. Unset, the `docs` toolset is off; the images set it to the copy they carry ([its doc](../../packs/docs/projects/LouisAgent.Packs.Docs.md#the-setting)) |
+| `Packs:Triage:Runs`, `:People`, `:Departments` | The triage pack: the folder a run's steps are written under, the folder a case raised to a person is written in, and the departments file. Without all three the `triage` toolset is off ([its doc](../../packs/docs/projects/LouisAgent.Packs.Triage.md#the-settings)) |
+| `Packs:Leads:To`, `:From`, `:ApiKey` | The leads pack: where a visitor's lead is mailed (unset, the `leads` toolset is off) and the verified sender (default `guide@louis-agent.dev`). `RESEND_API_KEY`, a secret, sends the mail; without it the lead goes to the log ([its doc](../../packs/docs/projects/LouisAgent.Packs.Leads.md#settings)) |
+| `Packs:Docs:Root` | The docs pack: the folder the docs are under, which its tools never leave. Unset, the `docs` toolset is off; the images set it to the copy they carry ([its doc](../../packs/docs/projects/LouisAgent.Packs.Docs.md#the-setting)) |
 
 **A demo's own settings** are in that demo's Setup: Puls's `IDENTITIES` and `PACKS` in
 [Puls's Setup](https://github.com/bosbevk/louis-agent/blob/puls-moved-out/demos/puls/docs/SETUP.md#pulss-own-settings); the orchestrator's `ORCHESTRATOR_*`,

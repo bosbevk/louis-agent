@@ -136,7 +136,7 @@ builder.AddLouisAgent(agent => agent
         services.AddSingleton(new LouisAgent.Web.Text.ChatText());
         services.AddSingleton(new HttpClient());
     })
-    .AddCatalog(CodingCatalog.Create()));
+    .AddCoding());
 var app = builder.Build();
 app.UseLouisAgent();
 app.Run();

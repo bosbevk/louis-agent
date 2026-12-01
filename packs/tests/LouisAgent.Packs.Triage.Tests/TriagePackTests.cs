@@ -44,8 +44,9 @@ public class TriagePackTests
         Assert.Multiple(() =>
         {
             Assert.That(off.MissingSettings(null!),
-                Is.EqualTo(new[] { "TRIAGE_RUNS", "TRIAGE_PEOPLE", "TRIAGE_DEPARTMENTS" }));
-            Assert.That(half.MissingSettings(null!), Is.EqualTo(new[] { "TRIAGE_PEOPLE", "TRIAGE_DEPARTMENTS" }));
+                Is.EqualTo(new[] { "Packs:Triage:Runs", "Packs:Triage:People", "Packs:Triage:Departments" }));
+            Assert.That(half.MissingSettings(null!),
+                Is.EqualTo(new[] { "Packs:Triage:People", "Packs:Triage:Departments" }));
             Assert.That(on.MissingSettings(null!), Is.Empty);
             Assert.That(on.ParallelSafe, Is.False);
             Assert.That(on.ToolTypes, Is.EqualTo(new[] { typeof(TriageTools), typeof(RunTools) }));
@@ -54,16 +55,21 @@ public class TriagePackTests
         });
     }
 
-    /// <summary>The settings are read from the environment, trimmed, and an empty one is none.</summary>
+    /// <summary>The settings, from the <c>Packs:Triage</c> section, are trimmed, and an empty one is none.</summary>
     [TestCase("  /data/runs ", "/data/runs")]
     [TestCase("", null)]
     [TestCase(null, null)]
-    public void ASetting_IsReadFromTheEnvironment(string? value, string? expected)
+    public void ASetting_IsTrimmed_AndEmptyIsNone(string? value, string? expected)
     {
-        var options = TriageOptions.FromEnvironment(_ => value);
+        var options = new TriageOptions
+        {
+            Runs = value,
+            People = value,
+            Departments = value
+        };
 
-        Assert.That(options.Runs, Is.EqualTo(expected));
-        Assert.That(options.People, Is.EqualTo(expected));
+        Assert.That((TriageOptions.Section, options.Runs, options.People, options.Departments),
+            Is.EqualTo(("Packs:Triage", expected, expected, expected)));
     }
 
     /// <summary>

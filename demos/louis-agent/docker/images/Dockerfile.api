@@ -15,7 +15,7 @@ COPY --from=build /src/src/docs/ /app/docs/src/docs/
 COPY --from=build /src/demos/louis-agent/docs/ /app/docs/demos/louis-agent/docs/
 COPY --from=build /src/packs/docs/ /app/docs/packs/docs/
 RUN rm -rf /app/docs/src/docs/films
-ENV DOCS_ROOT=/app/docs
+ENV Packs__Docs__Root=/app/docs
 ENV ASPNETCORE_HTTP_PORTS=8080
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s CMD curl -fs http://localhost:8080/health || exit 1

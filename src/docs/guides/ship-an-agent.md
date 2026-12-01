@@ -95,22 +95,21 @@ once, as `ShowroomAgentsTests` does.
 
 ## 5. Add it to a host
 
-The host's program gives the packs that take settings, then adds each agent with one line. From louis-agent.dev's:
+The host's program adds each agent with one line. From louis-agent.dev's:
 
 ```csharp
 builder.AddLouisAgent(agent =>
 {
     agent.Anthropic().Web().Telemetry()
         .Api().Evals().Budgets()
-        .AddPack(new DocsPack(DocsOptions.FromEnvironment()))
-        .AddPack(new LeadsPack(LeadsOptions.FromEnvironment()))
         .AddGuide()
         .AddWheatfieldKitchen().AddKoringlandAttorneys().AddSeemeeuGuesthouse();
 });
 ```
 
-The first agent added is the default, the one a session with no role runs as. `AddLouisAgent` loads the `.env` files
-before it calls the lambda, so `FromEnvironment()` there reads them.
+The first agent added is the default, the one a session with no role runs as. The program names no pack's settings:
+the builder reads each pack's from its section of the host's configuration, `Packs:Docs` and `Packs:Leads` here, as
+`AddLouisAgent` runs, after it loads the `.env` files.
 
 ## 6. Ship it outside the repository
 

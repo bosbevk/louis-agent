@@ -6,8 +6,8 @@ using LouisAgent.Packs.Leads.Tools;
 namespace LouisAgent.Packs.Leads.Tests;
 
 /// <summary>
-/// The pack is one toolset with its guide (F112): off until LEADS_TO is set, the log sender without a key and Resend
-/// with one, and its settings read from the environment with their defaults.
+/// The pack is one toolset with its guide: off until <c>Packs:Leads:To</c> is set, the log sender without a key and
+/// Resend with one, and its settings trimmed, with the sender's default.
 /// </summary>
 public class LeadsPackTests
 {
@@ -42,7 +42,7 @@ public class LeadsPackTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(off.MissingSettings(null!), Is.EqualTo(new[] { "LEADS_TO" }));
+            Assert.That(off.MissingSettings(null!), Is.EqualTo(new[] { "Packs:Leads:To" }));
             Assert.That(on.MissingSettings(null!), Is.Empty);
             Assert.That(on.ToolTypes, Is.EqualTo(new[] { typeof(LeadTools) }));
             Assert.That(on.CreateTools(null!).Single(), Is.TypeOf<LeadTools>());
@@ -64,20 +64,22 @@ public class LeadsPackTests
         });
     }
 
-    /// <summary>The settings read from the environment, with the sender's default when none is given.</summary>
+    /// <summary>
+    /// The settings, read from the <c>Packs:Leads</c> section, are trimmed, and a blank sender keeps the default.
+    /// </summary>
     [Test]
-    public void TheOptions_ReadTheEnvironment()
+    public void TheOptions_AreTrimmed_AndABlankSenderKeepsTheDefault()
     {
-        var variables = new Dictionary<string, string?>
+        var options = new LeadsOptions
         {
-            ["LEADS_TO"] = " louis@example.test ",
-            ["RESEND_API_KEY"] = "re_x"
+            To = " louis@example.test ",
+            From = "  ",
+            ApiKey = "re_x"
         };
-
-        var options = LeadsOptions.FromEnvironment(name => variables.GetValueOrDefault(name));
 
         Assert.Multiple(() =>
         {
+            Assert.That(LeadsOptions.Section, Is.EqualTo("Packs:Leads"));
             Assert.That(options.To, Is.EqualTo("louis@example.test"));
             Assert.That(options.From, Is.EqualTo("guide@louis-agent.dev"));
             Assert.That(options.ApiKey, Is.EqualTo("re_x"));

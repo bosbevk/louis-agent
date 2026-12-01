@@ -10,7 +10,7 @@
         "kind": "implements IAgentPack",
         "members": [
           "+LeadsPack(LeadsOptions, loggers?, http?)",
-          "+Toolsets: leads, off without LEADS_TO"
+          "+Toolsets: leads, off without Packs:Leads:To"
         ]
       },
       {
@@ -18,7 +18,7 @@
         "name": "LeadsOptions",
         "members": [
           "+To?, From, ApiKey?",
-          "+FromEnvironment() (static)"
+          "+Section (static): Packs:Leads"
         ]
       },
       {

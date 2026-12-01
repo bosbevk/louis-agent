@@ -1,7 +1,7 @@
 namespace LouisAgent.Site.Tests.Host;
 
 /// <summary>
-/// The framework's site runs from an image of its own (F124): its host, the docs the guide reads, laid out as the repo
+/// The framework's site runs from an image of its own: its host, the docs the guide reads, laid out as the repo
 /// lays them so their links hold, and the price tables its ledger reads; on the PC, on 127.0.0.1:5080 only, where the
 /// review copy has always been.
 /// </summary>
@@ -24,7 +24,7 @@ public class SiteImageTests
     [TestCase("COPY --from=build /src/src/docs/ /app/docs/src/docs/")]
     [TestCase("COPY --from=build /src/packs/docs/ /app/docs/packs/docs/")]
     [TestCase("RUN rm -rf /app/docs/src/docs/films")]
-    [TestCase("ENV DOCS_ROOT=/app/docs")]
+    [TestCase("ENV Packs__Docs__Root=/app/docs")]
     [TestCase("COPY --from=build /src/src/site/config/prices.json /src/src/site/config/rates.json /app/config/")]
     [TestCase("ENV PRICES_FILE=/app/config/prices.json")]
     [TestCase("ENTRYPOINT [\"dotnet\", \"LouisAgent.SiteApi.dll\"]")]
@@ -57,7 +57,7 @@ public class SiteImageTests
             Does.Contain("- \"127.0.0.1:${SITE_PORT:-5080}:8080\""));
 
     /// <summary>
-    /// On the PC the site shows costs in rand, as in Azure (F127.1, Louis: "display in rands"): the same culture, so
+    /// On the PC the site shows costs in rand, as in Azure: the same culture, so
     /// the guide's line under an answer reads R, not the dollars it is charged in.
     /// </summary>
     [Test]
@@ -74,8 +74,8 @@ public class SiteImageTests
     }
 
     /// <summary>
-    /// F156: the site's API paces the guide's words, on the PC as in Azure, so they are paced once, by the server, and
-    /// the page leaves its own pacer off (Louis: "web and engine no API").
+    /// The site's API paces the guide's words, on the PC as in Azure, so they are paced once, by the server, and the
+    /// page leaves its own pacer off.
     /// </summary>
     [Test]
     public void TheSite_PacesItsWords_OnThePCAsInAzure()
@@ -91,7 +91,7 @@ public class SiteImageTests
         });
     }
 
-    /// <summary>The coding agent's API moves aside to 5082, so the two run together (Louis's pick 2A).</summary>
+    /// <summary>The coding agent's API moves aside to 5082, so the two run together.</summary>
     [Test]
     public void TheCodingApi_MovesTo5082() =>
         Assert.That(Lines("demos/louis-agent/docker/docker-compose.yml"),

@@ -24,7 +24,7 @@ public class FrameworkImageTests
     [TestCase("COPY --from=build /src/demos/louis-agent/docs/ /app/docs/demos/louis-agent/docs/")]
     [TestCase("COPY --from=build /src/packs/docs/ /app/docs/packs/docs/")]
     [TestCase("RUN rm -rf /app/docs/src/docs/films")]
-    [TestCase("ENV DOCS_ROOT=/app/docs")]
+    [TestCase("ENV Packs__Docs__Root=/app/docs")]
     public void TheImage_CarriesTheDocs(string line) =>
         Assert.That(Lines("src/site/docker/Dockerfile.framework"), Does.Contain(line));
 
@@ -71,7 +71,7 @@ public class FrameworkImageTests
     /// The run profile reads the repo's docs, opens the same door at the same cap, and keeps its evals' data in the
     /// same folder the container mounts, so a debug run sees what the image does.
     /// </summary>
-    [TestCase("\"DOCS_ROOT\": \"../../..\",")]
+    [TestCase("\"Packs__Docs__Root\": \"../../..\",")]
     [TestCase("\"OPEN_IDENTITIES\": \"louis-agent-framework\",")]
     [TestCase("\"OPEN_SESSIONS_PER_DAY\": \"20\",")]
     [TestCase("\"Evals__DataFolder\": \"../data/framework\",")]

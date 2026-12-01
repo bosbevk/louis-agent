@@ -10,7 +10,7 @@
       { "id": "seam", "shape": "decision", "label": "ILeadSender\npicked by RESEND_API_KEY", "icon": "search", "tone": "teal" },
       { "id": "resend", "label": "ResendLeadSender", "icon": "mail", "tone": "green" },
       { "id": "log", "label": "LogLeadSender\nthe PC and the tests", "icon": "file", "tone": "green" },
-      { "id": "api", "label": "Resend\nto LEADS_TO", "icon": "cloud", "tone": "red" },
+      { "id": "api", "label": "Resend\nto Packs:Leads:To", "icon": "cloud", "tone": "red" },
       { "id": "logs", "shape": "data", "label": "The log", "icon": "file", "tone": "amber" }
     ],
     "edges": [

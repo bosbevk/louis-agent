@@ -27,7 +27,7 @@ builder.AddLouisAgent(agent => agent
         services.AddSingleton(new HttpClient());
     })
     .Approvals(AskBeforePush.Instance)
-    .AddCatalog(CodingCatalog.Create()));
+    .AddCoding());
 var app = builder.Build();
 app.UseLouisAgent();
 app.Run();

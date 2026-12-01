@@ -83,7 +83,7 @@ properties:
           - name: OPEN_SESSIONS_PER_DAY
             value: '20'
           # The docs Orbi reads: the copy the image carries, laid out as the repo.
-          - name: DOCS_ROOT
+          - name: Packs__Docs__Root
             value: /app/docs
           # PROVIDERS
           # WHEN SET

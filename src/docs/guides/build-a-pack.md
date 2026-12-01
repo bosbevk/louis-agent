@@ -285,20 +285,27 @@ that needs the real toolset uses your enum member, never a sample and never a st
 ## 5. Give it settings (when it needs them)
 
 A pack reads its own settings in its own options class, never through core's `AgentOptions`. The docs pack's is the
-pattern (`packs/tools/LouisAgent.Packs.Docs/DocsOptions.cs`): one property per setting and a `FromEnvironment` that
-reads them once. The pack takes the options in its constructor and says what is missing through `MissingSettings`.
+pattern (`packs/tools/LouisAgent.Packs.Docs/DocsOptions.cs`): a class that implements `IPackOptions` from
+`LouisAgent.Composition`, names its own section of the host's configuration with `static string Section =>
+"Packs:Docs"`, and has one settable property per setting with its default. A range goes on the property as the data
+annotations' `[Range]` or `[Required]`. The pack takes the options in its constructor and says what is missing through
+`MissingSettings`, by the setting's key, such as `Packs:Docs:Root`.
+
+The program never builds the options. When the pack is asked for by its type, `AddPack<DocsPack>()`, the builder binds
+the options from their section, checks the ranges and stops the start naming the key when one is wrong, and makes the
+pack. In an env file the key is written with double underscores, `Packs__Docs__Root`.
 
 Then document each setting where people look for it: a commented line in the demo's `config/.env.example`, and a row
-in [Setup](../SETUP.md), as the docs pack's `DOCS_ROOT` has.
+in [Setup](../SETUP.md), as the docs pack's `Packs:Docs:Root` has.
 
 ## 6. Register it in the composition root
 
-A program's own catalogue names its packs, and the framework's hosts just take it. The coding agent's lists them in
-one class, `CodingCatalog` (`demos/louis-agent/hosts/LouisAgent.Coding.Catalog`), so registering `units` there is two
-edits: one more `new UnitsPack()` in its `Packs` list, and a project reference to the pack in its project file. A pack
-with settings is built with them, as `new DocsPack(docs)` is. Any identity in that catalogue whose `Packs` names
-`"units"` then loads it. A program without such a class names the pack where it builds its catalogue:
-`new AgentCatalog([], [new UnitsPack()])` ([ADR 0074](../adr/0074-the-folders-say-what-ships.md)).
+A program's own agent names its packs, and the framework's hosts just take it. The coding agent's lists them in one
+facade, `AddCoding` (`demos/louis-agent/hosts/LouisAgent.Coding.Catalog/CodingAgent.cs`), so registering `units` there
+is two edits: one more `.AddPack<UnitsPack>()` in its list, and a project reference to the pack in its project file.
+A pack with settings is asked for the same way, and the builder reads its settings from the host's configuration. Any
+identity whose `Packs` names `"units"` then loads it. A program without such a facade names the pack on its builder,
+`agent.AddPack<UnitsPack>()` ([ADR 0074](../adr/0074-the-folders-say-what-ships.md)).
 
 Then list it in `EveryPack`, in `packs/tests/LouisAgent.Packs.Rules.Tests`, the one project that holds every pack to
 the rules in step 7. Its own test fails until you do.

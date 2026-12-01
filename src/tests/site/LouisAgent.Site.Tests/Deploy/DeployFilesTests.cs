@@ -306,7 +306,7 @@ public class DeployFilesTests
     /// The framework's site sells nothing: no lead mail, no peers to ask, no VM and no database, and on the share only
     /// its own folders, its logs and its evals' data, never louis-agent.dev's logs/ or data/.
     /// </summary>
-    [TestCase("LEADS_TO")]
+    [TestCase("Packs__Leads")]
     [TestCase("RESEND_API_KEY")]
     [TestCase("AGENT_PEERS")]
     [TestCase("subPath: logs")]

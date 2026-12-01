@@ -116,16 +116,16 @@ services:
       # three roles and never the coder.
       AGENT_PEERS: ${AGENT_PEERS:-self=http://localhost:8080}
       # The docs the expert reads (F109.3): the repo, mounted at /workspace, holds them as the image's /app/docs does.
-      DOCS_ROOT: /workspace
+      Packs__Docs__Root: /workspace
       # The guide's lead mail (F112): the same addresses as the release's; RESEND_API_KEY comes from .env.secrets when it
       # is there, else the lead goes to the log and the guide says so. Without these the guide's identity can't open
-      # (FX90: "Toolset 'leads' needs LEADS_TO to be set on this instance").
-      LEADS_TO: louismarais0@gmail.com
-      LEADS_FROM: guide@louis-agent.dev
+      # ("Toolset 'leads' needs Packs:Leads:To to be set on this instance").
+      Packs__Leads__To: louismarais0@gmail.com
+      Packs__Leads__From: guide@louis-agent.dev
       # The triage team (F106.3): its runs and its people under the demo's data, the departments file from config.
-      TRIAGE_RUNS: /workspace/demos/louis-agent/data/triage/runs
-      TRIAGE_PEOPLE: /workspace/demos/louis-agent/data/triage/people
-      TRIAGE_DEPARTMENTS: /workspace/demos/louis-agent/config/departments.yaml
+      Packs__Triage__Runs: /workspace/demos/louis-agent/data/triage/runs
+      Packs__Triage__People: /workspace/demos/louis-agent/data/triage/people
+      Packs__Triage__Departments: /workspace/demos/louis-agent/config/departments.yaml
       # The evals (F126.5.3): their runs under the demo's data, and the recordings a live run makes, so it can be
       # replayed for free. Nothing is recorded unless a session asks to.
       Evals__DataFolder: /workspace/demos/louis-agent/data

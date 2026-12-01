@@ -8,7 +8,8 @@ using LouisAgent.Core.Hosting.EnvFiles;
 using LouisAgent.Core.Web;
 using LouisAgent.Evals.Files.Json;
 using LouisAgent.Identities.Framework;
-using LouisAgent.Packs.Docs;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace LouisAgent.SiteFramework.Tests.Evals;
 
@@ -41,20 +42,20 @@ public class FrameworkEvalReplayTests
         ["Agent:StreamPace"] = "true",
         ["Api:Door:Identities:0"] = "louis-agent-framework",
         ["Api:Door:SessionsPerDay"] = "20",
-        ["DOCS_ROOT"] = NoDocs.Value,
+        ["Packs:Docs:Root"] = NoDocs.Value,
         ["Agent:PricesFile"] = Path.Combine(TestPaths.RepoRoot, "src", "site", "config", "prices.json"),
         ["Agent:RatesFile"] = Path.Combine(TestPaths.RepoRoot, "src", "site", "config", "rates.json")
     };
 
     /// <summary>
-    /// The catalogue the framework site's program builds: the .env files loaded, the docs pack's instance from the
-    /// settings, then the framework Orbi with one line.
+    /// The catalogue the framework site's program builds: the .env files loaded, then the framework Orbi with one
+    /// line, its docs pack's settings read from the environment, as the host reads them.
     /// </summary>
     private static AgentCatalog FrameworkCatalogue()
     {
         HostEnvironment.Load();
-        return new LouisAgentBuilder().AddPack(new DocsPack(DocsOptions.FromEnvironment())).AddFrameworkOrbi()
-            .BuildCatalog();
+        var configuration = new ConfigurationBuilder().AddEnvironmentVariables().Build();
+        return new LouisAgentBuilder(new ServiceCollection(), configuration).AddFrameworkOrbi().BuildCatalog();
     }
 
     /// <summary>What the framework site's program composes besides its catalogue: the web and one provider.</summary>

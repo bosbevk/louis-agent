@@ -33,7 +33,7 @@ page asks, the cache in front of GitHub, one round of reading GitHub, and the re
 Each site's program adds the library on its builder, beside its other parts:
 
 ```csharp
-.SiteNow(NowOptions.FromEnvironment())
+.SiteNow(NowOptions.From(builder.Configuration))
 ```
 
 `SiteNow`, in `Hosting/NowPart`, registers three things through the builder's services. There's one `NowCache` for

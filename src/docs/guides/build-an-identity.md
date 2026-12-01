@@ -261,11 +261,11 @@ own enum, which the identity cannot reference. A mode (`acme/voice`) is still it
 
 ## 5. Register it in the composition root
 
-A program's own catalogue names its identities, as it names its packs. The coding agent's, `CodingCatalog`
-(`demos/louis-agent/hosts/LouisAgent.Coding.Catalog`), lists them where it builds the catalogue:
-`new([new CodingIdentity(), new GuideIdentity(), new TriageIdentity()], Packs())`. So registering `acme` is two edits:
-one more `new AcmeIdentity()` in that list, and a project reference to the identity. The first identity in the list is
-the default.
+A program's own agent names its identities, as it names its packs. The coding agent's facade, `AddCoding`
+(`demos/louis-agent/hosts/LouisAgent.Coding.Catalog/CodingAgent.cs`), lists them after its packs:
+`.AddIdentity<CodingIdentity>().AddIdentity<GuideIdentity>().AddIdentity<TriageIdentity>()`. So registering `acme` is two
+edits: one more `.AddIdentity<AcmeIdentity>()` in that list, and a project reference to the identity. The first
+identity added is the default.
 
 Every pack it names must be in the same catalogue too (`new UnitsPack()`, from [Build a pack](build-a-pack.md)). If
 one isn't, the catalogue stops start-up with the identity's name, the missing pack's and the ones it has.

@@ -1,7 +1,7 @@
 {
   "kind": "classes",
   "title": "LouisAgent.Packs.Docs: the interface design",
-  "caption": "Three tools over one folder: off until DOCS_ROOT is set, and every path kept under it by the same boundary the files pack uses.",
+  "caption": "Three tools over one folder: off until Packs:Docs:Root is set, and every path kept under it by the same boundary the files pack uses.",
   "classes": {
     "types": [
       {
@@ -18,7 +18,7 @@
         "name": "DocsOptions",
         "members": [
           "+Root string?",
-          "+FromEnvironment() (static): DOCS_ROOT"
+          "+Section (static): Packs:Docs"
         ]
       },
       {

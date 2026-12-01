@@ -42,9 +42,9 @@ raising a case to a person writes a file a person reads, and sends nothing.
 
 | Setting | Means |
 |---|---|
-| `TRIAGE_RUNS` | The folder a run's steps are written under, one file per run |
-| `TRIAGE_PEOPLE` | The folder a case raised to a person is written in, until a department's own endpoint names where its people read |
-| `TRIAGE_DEPARTMENTS` | The departments file (F106.3.2), whose names the sorter may send a case to |
+| `Packs:Triage:Runs` | The folder a run's steps are written under, one file per run |
+| `Packs:Triage:People` | The folder a case raised to a person is written in, until a department's own endpoint names where its people read |
+| `Packs:Triage:Departments` | The departments file, whose names the sorter may send a case to |
 
 Unset, the toolset reports them missing and stays off. The departments file itself is the workflow's, not the
 pack's: `demos/louis-agent/config/departments.yaml` names the code department on the sample service and an ops

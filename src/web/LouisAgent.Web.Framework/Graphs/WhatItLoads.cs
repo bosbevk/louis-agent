@@ -11,8 +11,8 @@ namespace LouisAgent.Web.Framework.Graphs;
 /// </summary>
 /// <remarks>
 /// Data for the diagram engine's cards kind, drawn by its own renderer on the page (ADR 0118). The names are those of
-/// <c>CodingCatalog</c> and the program's <c>AddLouisAgent</c> call in the repo, and the page's test holds every
-/// identity and pack the catalogue builds to this picture.
+/// <c>AddCoding</c> and the program's <c>AddLouisAgent</c> call in the repo, and the page's test holds every
+/// identity and pack <c>AddCoding</c> adds to this picture.
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0118-a-diagram-is-data-our-renderer-draws.md">ADR 0118: a diagram is data our renderer draws</seealso>
 public static class WhatItLoads
@@ -31,9 +31,9 @@ public static class WhatItLoads
                     CardLook.Highlight)
             ]),
             new CardRow([
-                new Card("identities", DiagramIcon.User, "Who it can be", "CodingCatalog",
+                new Card("identities", DiagramIcon.User, "Who it can be", "AddCoding",
                     "CodingIdentity first, so it is the one you get. Then GuideIdentity and TriageIdentity."),
-                new Card("packs", DiagramIcon.Box, "What it can do", "CodingCatalog",
+                new Card("packs", DiagramIcon.Box, "What it can do", "AddCoding",
                     CodingPacks),
                 new Card("host", DiagramIcon.Server, "The host's parts", "AddLouisAgent",
                     "Web() and Telemetry(), and the Anthropic(), Ollama() and OpenAi() providers.")

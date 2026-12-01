@@ -246,7 +246,7 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <g class="pic-badge-icon" transform="translate(1276 26) scale(0.6667)">
         <path d="M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2" />
       </g>
-      <text class="pic-name" x="1306" y="31" text-anchor="start">DOCS_ROOT</text>
+      <text class="pic-name" x="1306" y="31" text-anchor="start">Packs:Docs:Root</text>
       <text class="pic-name" x="1306" y="47" text-anchor="start">the repo's docs</text>
       <rect class="pic-panel" x="1242" y="94" width="198" height="52" rx="10" />
       <rect class="pic-fill tone-red" x="1258" y="106" width="28" height="28" rx="9" />

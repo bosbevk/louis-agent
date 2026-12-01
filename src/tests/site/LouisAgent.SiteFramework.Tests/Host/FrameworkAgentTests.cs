@@ -3,6 +3,8 @@ using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Hosting.Builder;
 using LouisAgent.Identities.Framework;
 using LouisAgent.Packs.Docs;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace LouisAgent.SiteFramework.Tests.Host;
 
@@ -32,14 +34,25 @@ public class FrameworkAgentTests
         });
     }
 
-    /// <summary>A host that adds the framework Orbi without the docs pack's instance stops at start-up.</summary>
+    /// <summary>
+    /// A host that adds the framework Orbi without the docs pack's instance gets one the builder made from the host's
+    /// <c>Packs:Docs</c> section.
+    /// </summary>
     [Test]
-    public void WithoutTheDocsInstance_StartUpStops() =>
-        Assert.Throws<AgentCatalogException>(() => new LouisAgentBuilder().AddFrameworkOrbi().BuildCatalog());
+    public void WithoutTheDocsInstance_TheBuilderMakesItFromTheHostsSettings()
+    {
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection([new KeyValuePair<string, string?>("Packs:Docs:Root", "test-docs")])
+            .Build();
+
+        var catalog = new LouisAgentBuilder(new ServiceCollection(), configuration).AddFrameworkOrbi().BuildCatalog();
+
+        Assert.That(catalog.Packs.OfType<DocsPack>().Single().Toolsets[0].MissingSettings(null!), Is.Empty);
+    }
 
     /// <summary>
-    /// The framework site's program gives the docs pack's instance and adds the framework Orbi with one line, and
-    /// writes no catalogue of its own.
+    /// The framework site's program adds the framework Orbi with one line, and writes no catalogue of its own and no
+    /// pack's settings.
     /// </summary>
     [Test]
     public void TheProgram_AddsTheFrameworkOrbi_AndWritesNoCatalogue()
@@ -50,7 +63,7 @@ public class FrameworkAgentTests
         Assert.Multiple(() =>
         {
             Assert.That(program, Does.Contain(".AddFrameworkOrbi()"));
-            Assert.That(program, Does.Contain("new DocsPack("));
+            Assert.That(program, Does.Not.Contain("new DocsPack("), "the builder reads the docs pack's settings");
             Assert.That(program, Does.Not.Contain("AddCatalog("));
             Assert.That(program, Does.Not.Contain("AgentCatalog.CoreOnly"));
         });

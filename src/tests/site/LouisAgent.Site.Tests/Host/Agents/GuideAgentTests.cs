@@ -4,6 +4,8 @@ using LouisAgent.Core.Hosting.Builder;
 using LouisAgent.Identities.Guide;
 using LouisAgent.Packs.Docs;
 using LouisAgent.Packs.Leads;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace LouisAgent.Site.Tests.Host.Agents;
 
@@ -32,9 +34,19 @@ public class GuideAgentTests
         });
     }
 
-    /// <summary>A host that adds the guide without the leads pack's instance stops at start-up.</summary>
+    /// <summary>
+    /// A host that adds the guide without the leads pack's instance gets one the builder made from the host's
+    /// <c>Packs:Leads</c> section.
+    /// </summary>
     [Test]
-    public void WithoutTheLeadsInstance_StartUpStops() =>
-        Assert.Throws<AgentCatalogException>(() => new LouisAgentBuilder()
-            .AddPack(new DocsPack(new DocsOptions { Root = "test-docs" })).AddGuide().BuildCatalog());
+    public void WithoutTheLeadsInstance_TheBuilderMakesItFromTheHostsSettings()
+    {
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection([new KeyValuePair<string, string?>("Packs:Leads:To", "owner@example.test")])
+            .Build();
+
+        var catalog = new LouisAgentBuilder(new ServiceCollection(), configuration).AddGuide().BuildCatalog();
+
+        Assert.That(catalog.Packs.OfType<LeadsPack>().Single().Toolsets[0].MissingSettings(null!), Is.Empty);
+    }
 }

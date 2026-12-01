@@ -102,8 +102,7 @@ builder.AddLouisAgent(agent => agent
     .Api().Evals().Budgets()
     .Site<LouisAgent.SiteFramework.App>(FrameworkPageServices.Register,
         home: LouisAgent.SiteFramework.FrameworkAreas.Home)
-    .SiteNow(NowOptions.FromEnvironment())
-    .AddPack(new DocsPack(DocsOptions.FromEnvironment()))
+    .SiteNow(NowOptions.From(builder.Configuration))
     .AddFrameworkOrbi());
 var app = builder.Build();
 app.UseLouisAgent();

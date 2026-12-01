@@ -16,5 +16,5 @@ builder.AddLouisAgent(agent => agent
     .Anthropic().Ollama().OpenAi()
     .Web().Telemetry().RiderTools().Console()
     .Approvals(AskBeforePush.Instance)
-    .AddCatalog(CodingCatalog.Create()));
+    .AddCoding());
 await builder.Build().RunAcpAsync();

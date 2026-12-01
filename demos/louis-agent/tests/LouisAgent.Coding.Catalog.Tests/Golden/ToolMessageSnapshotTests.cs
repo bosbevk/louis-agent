@@ -6,23 +6,29 @@ using LouisAgent.Core.Messages;
 
 namespace LouisAgent.Coding.Tests.Golden;
 
-// CL3: the texts tools return to the model (errors, timeouts, what to do instead) are part of what the model reads, like
-// the tool descriptions in ModelRequestSnapshotTests. Every *ToolMessage enum (the shared one and each area's, from the
-// split by area, F18) is rendered with a fixed sample per hole ({Path} becomes <Path>), keyed by the member's bare name, and
-// compared with a committed golden file, so a wording change is deliberate and reviewed. Member names are unique across them
-// (a test below holds that), so the keys don't depend on which enum a text lives in. To change one: set LOUIS_UPDATE_GOLDEN=1,
-// run this test, review the file's diff, commit it.
+/// <summary>
+/// The texts tools return to the model (errors, timeouts, what to do instead) are part of what the model reads, like
+/// the tool descriptions in ModelRequestSnapshotTests. Every *ToolMessage enum, the shared one and each area's, is rendered
+/// with a fixed sample per hole ({Path} becomes &lt;Path&gt;), keyed by the member's bare name, and compared with a
+/// committed golden file, so a wording change is deliberate and reviewed. Member names are unique across them (a test
+/// below holds that), so the keys don't depend on which enum a text lives in.
+/// </summary>
+/// <remarks>To change one: set LOUIS_UPDATE_GOLDEN=1, run this test, review the file's diff, commit it.</remarks>
 public class ToolMessageSnapshotTests
 {
-    private static readonly string GoldenFile =
-        Path.Combine(TestPaths.RepoRoot, "demos/louis-agent/tests/LouisAgent.Coding.Catalog.Tests/Golden", "ToolMessageSnapshot.json");
+    /// <summary>The golden file the texts are held to.</summary>
+    private static readonly string GoldenFile = Path.Combine(TestPaths.RepoRoot,
+        "demos/louis-agent/tests/LouisAgent.Coding.Catalog.Tests/Golden", "ToolMessageSnapshot.json");
 
+    /// <summary>Every *ToolMessage enum: core's, the shared one, and each of the demo's packs'.</summary>
     private static readonly Type[] ToolMessages = new[] { typeof(AgentOptions).Assembly, typeof(ToolMessage).Assembly }
-        .Concat(CodingCatalog.Packs().Select(pack => pack.GetType().Assembly)).Distinct().SelectMany(assembly => assembly.GetTypes())
+        .Concat(CodingPrompts.Catalog.Packs.Select(pack => pack.GetType().Assembly)).Distinct()
+        .SelectMany(assembly => assembly.GetTypes())
         .Where(t => t.IsEnum && t.Name.EndsWith("ToolMessage", StringComparison.Ordinal) &&
                     t.Namespace?.Split('.').Last() == "Messages")
         .ToArray();
 
+    /// <summary>Every text with a sample per hole, keyed by its member's name, as the golden file holds them.</summary>
     private static string Snapshot()
     {
         var rendered = new SortedDictionary<string, string>(StringComparer.Ordinal);
@@ -34,17 +40,19 @@ public class ToolMessageSnapshotTests
             rendered.Add(message.ToString(), text.ReplaceLineEndings("\n"));
         }
 
-        return JsonSerializer.Serialize(rendered, new JsonSerializerOptions
+        var options = new JsonSerializerOptions
         {
             WriteIndented = true,
-            Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
-        }).ReplaceLineEndings("\n") + "\n";
+            Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+        };
+        return $"{JsonSerializer.Serialize(rendered, options).ReplaceLineEndings("\n")}\n";
     }
 
+    /// <summary>No two *ToolMessage enums share a member's name, since the file keys each text by it.</summary>
     [Test]
     public void NoTwoToolMessageEnums_ShareAMemberName()
     {
-        // The golden file keys each text by its member's name, so two enums with one name would have one text in the file.
+        // The golden file keys each text by its member's name, so two enums with one name would share one text.
         var owners = ToolMessages
             .SelectMany(t => Enum.GetNames(t).Select(name => (Name: name, Enum: t.Name)))
             .GroupBy(m => m.Name)
@@ -53,9 +61,10 @@ public class ToolMessageSnapshotTests
             .ToList();
 
         Assert.That(owners, Is.Empty,
-            "These member names appear in more than one *ToolMessage enum:\n  " + string.Join("\n  ", owners));
+            $"These member names appear in more than one *ToolMessage enum:\n  {string.Join("\n  ", owners)}");
     }
 
+    /// <summary>What the tools tell the model matches the golden file, or it is written again on purpose.</summary>
     [Test]
     public void WhatToolsTellTheModel_MatchesTheGoldenFile()
     {
@@ -68,6 +77,8 @@ public class ToolMessageSnapshotTests
 
         Assert.That(File.Exists(GoldenFile), $"No golden file; run with LOUIS_UPDATE_GOLDEN=1 to write {GoldenFile}.");
         Assert.That(actual, Is.EqualTo(File.ReadAllText(GoldenFile).ReplaceLineEndings("\n")),
-            "A text tools return to the model changed. If that is intended, rerun with LOUIS_UPDATE_GOLDEN=1 and review the diff.");
+            """
+            A text tools return to the model changed. If that is intended, rerun with LOUIS_UPDATE_GOLDEN=1 and review the diff.
+            """);
     }
 }

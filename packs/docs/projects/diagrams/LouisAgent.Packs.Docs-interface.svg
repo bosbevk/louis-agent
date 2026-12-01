@@ -1,4 +1,4 @@
-<svg viewBox="-24 -24 959 686" width="959" height="686" role="img" aria-label="LouisAgent.Packs.Docs: the interface design" xmlns="http://www.w3.org/2000/svg">
+<svg viewBox="-24 -24 952 686" width="952" height="686" role="img" aria-label="LouisAgent.Packs.Docs: the interface design" xmlns="http://www.w3.org/2000/svg">
   <title>LouisAgent.Packs.Docs: the interface design</title>
   <style>svg {
   --ground: #ffffff; --line: #d9dce0; --text: #15171a; --quiet: #5f656d; --chip: #eceef1; --accent: #3b6fc4; --blue-fill: #e3ecfa; --blue-line: #3b78e7; --blue-ink: #1d4ea6; --green-fill: #e2f3e7; --green-line: #2fa354; --green-ink: #17703a; --violet-fill: #e2dfff; --violet-line: #6b4dff; --violet-ink: #3a22c4; --teal-fill: #def2ef; --teal-line: #22a596; --teal-ink: #116f64; --red-fill: #f9e1e6; --red-line: #e2456c; --red-ink: #a51d42; --amber-fill: #fbeedd; --amber-line: #ef9a2d; --amber-ink: #a35d0c;
@@ -201,31 +201,31 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <stop class="mrq-glass-1" offset="1" />
     </linearGradient>
   </defs>
-  <rect class="ground" x="-24" y="-24" width="959" height="686" rx="14" />
+  <rect class="ground" x="-24" y="-24" width="952" height="686" rx="14" />
   <g class="drawing" transform="translate(0 0)">
-    <path class="mrq-light" d="M-24 74a479.5 190 0 1 0 959 0a479.5 190 0 1 0 -959 0Z" />
+    <path class="mrq-light" d="M-24 74a476 190 0 1 0 952 0a476 190 0 1 0 -952 0Z" />
     <text class="mrq-title" x="16" y="14" text-anchor="start">LouisAgent.Packs.Docs: the interface design</text>
-    <text class="pic-group" x="895" y="14" text-anchor="end">Class diagram</text>
-    <rect class="mrq-rule" x="0" y="26" width="911" height="1" rx="0" />
+    <text class="pic-group" x="888" y="14" text-anchor="end">Class diagram</text>
+    <rect class="mrq-rule" x="0" y="26" width="904" height="1" rx="0" />
     <g class="cls-drawing" transform="translate(0 44)">
-      <path class="cls-line uses" d="M572 204L708 204" marker-end="url(#open)" />
-      <path class="cls-line uses" d="M572 204L584 204Q596 204 596 216L596 322Q596 346 620 346L708 346" marker-end="url(#open)" />
+      <path class="cls-line uses" d="M565 204L701 204" marker-end="url(#open)" />
+      <path class="cls-line uses" d="M565 204L577 204Q589 204 589 216L589 322Q589 346 613 346L701 346" marker-end="url(#open)" />
       <path class="cls-line creates" d="M182 204L278 204" marker-end="url(#arrow-blue)" />
       <path class="pic-march" d="M182 204L278 204" />
       <path class="cls-line holds" d="M182 204L194 204Q206 204 206 192L206 86Q206 62 230 62L278 62" marker-start="url(#diamond-violet)" marker-end="url(#arrow-violet)" />
       <path class="pic-march" d="M182 204L194 204Q206 204 206 192L206 86Q206 62 230 62L278 62" />
-      <path class="cls-line holds" d="M572 204L584 204Q596 204 596 192L596 86Q596 62 620 62L708 62" marker-start="url(#diamond-violet)" marker-end="url(#arrow-violet)" />
-      <path class="pic-march" d="M572 204L584 204Q596 204 596 192L596 86Q596 62 620 62L708 62" />
+      <path class="cls-line holds" d="M565 204L577 204Q589 204 589 192L589 86Q589 62 613 62L701 62" marker-start="url(#diamond-violet)" marker-end="url(#arrow-violet)" />
+      <path class="pic-march" d="M565 204L577 204Q589 204 589 192L589 86Q589 62 613 62L701 62" />
       <rect class="pic-pill cls-chip holds" x="220.5" y="53" width="43" height="18" rx="9" />
       <text class="pic-pill-word cls-word" x="242" y="65" text-anchor="middle">holds</text>
       <rect class="pic-pill cls-chip creates" x="213.5" y="195" width="57" height="18" rx="9" />
       <text class="pic-pill-word cls-word" x="242" y="207" text-anchor="middle">creates</text>
-      <rect class="pic-pill cls-chip holds" x="630.5" y="53" width="43" height="18" rx="9" />
-      <text class="pic-pill-word cls-word" x="652" y="65" text-anchor="middle">holds</text>
-      <rect class="pic-pill cls-chip uses" x="606" y="195" width="92" height="18" rx="9" />
-      <text class="pic-pill-word cls-word quiet" x="652" y="207" text-anchor="middle">refuses with</text>
-      <rect class="pic-pill cls-chip uses" x="630.5" y="337" width="43" height="18" rx="9" />
-      <text class="pic-pill-word cls-word quiet" x="652" y="349" text-anchor="middle">reads</text>
+      <rect class="pic-pill cls-chip holds" x="623.5" y="53" width="43" height="18" rx="9" />
+      <text class="pic-pill-word cls-word" x="645" y="65" text-anchor="middle">holds</text>
+      <rect class="pic-pill cls-chip uses" x="599" y="195" width="92" height="18" rx="9" />
+      <text class="pic-pill-word cls-word quiet" x="645" y="207" text-anchor="middle">refuses with</text>
+      <rect class="pic-pill cls-chip uses" x="623.5" y="337" width="43" height="18" rx="9" />
+      <text class="pic-pill-word cls-word quiet" x="645" y="349" text-anchor="middle">reads</text>
       <rect class="cls-cover" x="0" y="149" width="182" height="110" rx="14" />
       <rect class="mrq-glass" x="0" y="149" width="182" height="110" rx="14" />
       <rect class="cls-badge tone-green" x="14" y="167" width="28" height="28" rx="9" />
@@ -235,50 +235,50 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <path class="cls-divide" d="M14 213H168" />
       <text class="cls-member" x="14" y="231" text-anchor="start">DocsPack(DocsOptions)</text>
       <text class="cls-member" x="14" y="245" text-anchor="start">Toolsets: docs</text>
-      <rect class="cls-cover" x="278" y="13" width="294" height="98" rx="14" />
-      <rect class="mrq-glass" x="278" y="13" width="294" height="98" rx="14" />
+      <rect class="cls-cover" x="278" y="13" width="287" height="98" rx="14" />
+      <rect class="mrq-glass" x="278" y="13" width="287" height="98" rx="14" />
       <rect class="cls-badge tone-green" x="292" y="25" width="28" height="28" rx="9" />
       <text class="cls-mark" x="306" y="43.5" text-anchor="middle">C</text>
       <text class="pic-name" x="330" y="44" text-anchor="start">DocsOptions</text>
-      <path class="cls-divide" d="M292 65H558" />
+      <path class="cls-divide" d="M292 65H551" />
       <text class="cls-member" x="292" y="83" text-anchor="start">Root string?</text>
-      <text class="cls-member" x="292" y="97" text-anchor="start">FromEnvironment() (static): DOCS_ROOT</text>
-      <rect class="cls-cover" x="278" y="142" width="294" height="124" rx="14" />
-      <rect class="mrq-glass" x="278" y="142" width="294" height="124" rx="14" />
+      <text class="cls-member" x="292" y="97" text-anchor="start">Section (static): Packs:Docs</text>
+      <rect class="cls-cover" x="278" y="142" width="287" height="124" rx="14" />
+      <rect class="mrq-glass" x="278" y="142" width="287" height="124" rx="14" />
       <rect class="cls-badge tone-green" x="292" y="160" width="28" height="28" rx="9" />
       <text class="cls-mark" x="306" y="178.5" text-anchor="middle">C</text>
       <text class="pic-name" x="330" y="170" text-anchor="start">DocsTools</text>
       <text class="pic-note" x="330" y="186" text-anchor="start">the tools the model calls</text>
-      <path class="cls-divide" d="M292 206H558" />
+      <path class="cls-divide" d="M292 206H551" />
       <text class="cls-member" x="292" y="224" text-anchor="start">ListDocs(folder) string</text>
       <text class="cls-member" x="292" y="238" text-anchor="start">ReadDoc(path) string</text>
       <text class="cls-member" x="292" y="252" text-anchor="start">SearchDocs(query, maxResults) string</text>
-      <rect class="cls-cover" x="708" y="14" width="203" height="96" rx="14" />
-      <rect class="mrq-glass" x="708" y="14" width="203" height="96" rx="14" />
-      <rect class="cls-badge tone-violet" x="722" y="32" width="28" height="28" rx="9" />
-      <text class="cls-mark" x="736" y="50.5" text-anchor="middle">C</text>
-      <text class="pic-name" x="760" y="42" text-anchor="start">WorkspaceBoundary</text>
-      <text class="pic-note" x="760" y="58" text-anchor="start">LouisAgent.Composition</text>
-      <path class="cls-divide" d="M722 78H897" />
-      <text class="cls-member" x="722" y="96" text-anchor="start">every path under the root</text>
-      <rect class="cls-cover" x="708" y="166" width="203" height="76" rx="14" />
-      <rect class="mrq-glass" x="708" y="166" width="203" height="76" rx="14" />
-      <rect class="mrq-edge" x="732" y="165.5" width="155" height="1.6" rx="0" />
-      <rect class="cls-badge tone-teal" x="722" y="190" width="28" height="28" rx="9" />
-      <text class="cls-mark" x="736" y="208.5" text-anchor="middle">E</text>
-      <text class="pic-name" x="760" y="194" text-anchor="start">DocsToolMessage</text>
-      <text class="pic-note" x="760" y="210" text-anchor="start">enum, each refusal's</text>
-      <text class="pic-note" x="760" y="222" text-anchor="start">reason</text>
-      <rect class="cls-cover" x="708" y="308" width="203" height="76" rx="14" />
-      <rect class="mrq-glass" x="708" y="308" width="203" height="76" rx="14" />
-      <rect class="cls-badge tone-amber" x="722" y="332" width="28" height="28" rx="9" />
-      <text class="cls-mark" x="736" y="350.5" text-anchor="middle">C</text>
-      <text class="pic-name" x="760" y="336" text-anchor="start">The docs folder</text>
-      <text class="pic-note" x="760" y="352" text-anchor="start">the repo's, or the</text>
-      <text class="pic-note" x="760" y="364" text-anchor="start">image's /app/docs</text>
+      <rect class="cls-cover" x="701" y="14" width="203" height="96" rx="14" />
+      <rect class="mrq-glass" x="701" y="14" width="203" height="96" rx="14" />
+      <rect class="cls-badge tone-violet" x="715" y="32" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="729" y="50.5" text-anchor="middle">C</text>
+      <text class="pic-name" x="753" y="42" text-anchor="start">WorkspaceBoundary</text>
+      <text class="pic-note" x="753" y="58" text-anchor="start">LouisAgent.Composition</text>
+      <path class="cls-divide" d="M715 78H890" />
+      <text class="cls-member" x="715" y="96" text-anchor="start">every path under the root</text>
+      <rect class="cls-cover" x="701" y="166" width="203" height="76" rx="14" />
+      <rect class="mrq-glass" x="701" y="166" width="203" height="76" rx="14" />
+      <rect class="mrq-edge" x="725" y="165.5" width="155" height="1.6" rx="0" />
+      <rect class="cls-badge tone-teal" x="715" y="190" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="729" y="208.5" text-anchor="middle">E</text>
+      <text class="pic-name" x="753" y="194" text-anchor="start">DocsToolMessage</text>
+      <text class="pic-note" x="753" y="210" text-anchor="start">enum, each refusal's</text>
+      <text class="pic-note" x="753" y="222" text-anchor="start">reason</text>
+      <rect class="cls-cover" x="701" y="308" width="203" height="76" rx="14" />
+      <rect class="mrq-glass" x="701" y="308" width="203" height="76" rx="14" />
+      <rect class="cls-badge tone-amber" x="715" y="332" width="28" height="28" rx="9" />
+      <text class="cls-mark" x="729" y="350.5" text-anchor="middle">C</text>
+      <text class="pic-name" x="753" y="336" text-anchor="start">The docs folder</text>
+      <text class="pic-note" x="753" y="352" text-anchor="start">the repo's, or the</text>
+      <text class="pic-note" x="753" y="364" text-anchor="start">image's /app/docs</text>
     </g>
     <g class="cls-legend" transform="translate(0 478)">
-      <rect class="mrq-rule" x="0" y="0" width="911" height="1" rx="0" />
+      <rect class="mrq-rule" x="0" y="0" width="904" height="1" rx="0" />
       <text class="pic-group" x="0" y="22" text-anchor="start">How to read it</text>
       <rect class="cls-badge tone-green" x="0" y="39" width="18" height="18" rx="6" />
       <text class="pic-means" x="28" y="52.5" text-anchor="start">this project</text>
@@ -302,10 +302,10 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <text class="pic-means" x="319.2" y="80.5" text-anchor="start">uses</text>
     </g>
     <g class="pic-brand" transform="translate(0 0)">
-      <text class="pic-name" x="895" y="500" text-anchor="end" aria-label="louis-agent">l<tspan class="pic-mark" dy="1.5">•</tspan><tspan dy="-1.5">uis-agent</tspan></text>
+      <text class="pic-name" x="888" y="500" text-anchor="end" aria-label="louis-agent">l<tspan class="pic-mark" dy="1.5">•</tspan><tspan dy="-1.5">uis-agent</tspan></text>
     </g>
   </g>
-  <rect class="notebar" x="0" y="584" width="911" height="54" rx="8" />
+  <rect class="notebar" x="0" y="584" width="904" height="54" rx="8" />
   <g class="note-icon" transform="translate(12 594) scale(0.6667)">
     <path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" />
     <path d="M12 9h.01" />
@@ -313,9 +313,9 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
   </g>
   <text class="notes" x="38" y="606">
     <tspan class="note-head">Three tools over one folder:</tspan>
-    <tspan class="note-rest">off until DOCS_ROOT is set, and every path kept under it by the same boundary the files</tspan>
+    <tspan class="note-rest">off until Packs:Docs:Root is set, and every path kept under it by the same boundary the</tspan>
   </text>
   <text class="notes" x="38" y="623">
-    <tspan class="note-rest">pack uses.</tspan>
+    <tspan class="note-rest">files pack uses.</tspan>
   </text>
 </svg>

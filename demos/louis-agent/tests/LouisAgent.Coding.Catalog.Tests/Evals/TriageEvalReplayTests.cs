@@ -33,12 +33,12 @@ public class TriageEvalReplayTests
         ["Llm:Profiles:anthropic:Model"] = "claude-haiku-5-5",
         ["Llm:Profiles:anthropic:ApiKey"] = "replay-only-never-sent",
         ["Agent:WorkspaceRoot"] = TestPaths.RepoRoot,
-        ["DOCS_ROOT"] = TestPaths.RepoRoot,
-        ["LEADS_TO"] = "louismarais0@gmail.com",
-        ["LEADS_FROM"] = "guide@louis-agent.dev",
-        ["TRIAGE_RUNS"] = Path.Combine(Kept.Value, "runs"),
-        ["TRIAGE_PEOPLE"] = Path.Combine(Kept.Value, "people"),
-        ["TRIAGE_DEPARTMENTS"] =
+        ["Packs:Docs:Root"] = TestPaths.RepoRoot,
+        ["Packs:Leads:To"] = "louismarais0@gmail.com",
+        ["Packs:Leads:From"] = "guide@louis-agent.dev",
+        ["Packs:Triage:Runs"] = Path.Combine(Kept.Value, "runs"),
+        ["Packs:Triage:People"] = Path.Combine(Kept.Value, "people"),
+        ["Packs:Triage:Departments"] =
             Path.Combine(TestPaths.RepoRoot, "demos", "louis-agent", "config", "departments.yaml"),
         ["Api:Door:Identities:0"] = "louis-agent-guide",
         ["Agent:AgentPeers:self"] = "http://localhost:8080",

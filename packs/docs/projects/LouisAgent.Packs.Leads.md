@@ -37,7 +37,7 @@ the guide never says Louis has it when he doesn't.
 
 ### 3. The pack and its guide
 
-`LeadsPack` holds the toolset `leads`, which is off without `LEADS_TO`. `RESEND_API_KEY` picks the sender. The guide,
+`LeadsPack` holds the toolset `leads`, which is off without `Packs:Leads:To`. `Packs:Leads:ApiKey` picks the sender. The guide,
 `skills/leads/SKILL.md`, says to ask for the three things one at a time, repeat them back, and send on the
 visitor's yes, once.
 
@@ -69,9 +69,9 @@ sends a second message.
 
 | Setting | Means |
 |---|---|
-| `LEADS_TO` | Louis's address. Unset, the toolset is off and the guide has no tool. |
-| `LEADS_FROM` | The verified sender, `guide@louis-agent.dev` by default. |
-| `RESEND_API_KEY` | In the secrets. Unset, the log sender. |
+| `Packs:Leads:To` | Louis's address. Unset, the toolset is off and the guide has no tool. |
+| `Packs:Leads:From` | The verified sender, `guide@louis-agent.dev` by default; a blank one keeps it. |
+| `Packs:Leads:ApiKey` | Resend's key, a secret. Unset, the log sender. |
 
 ## Tests
 

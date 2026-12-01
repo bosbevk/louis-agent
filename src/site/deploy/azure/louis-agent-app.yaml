@@ -94,14 +94,14 @@ properties:
           - name: AGENT_PEERS
             value: self=http://localhost:8080
           # The docs the guide reads (F109.3): the copy the image carries, laid out as the repo.
-          - name: DOCS_ROOT
+          - name: Packs__Docs__Root
             value: /app/docs
           # The guide's lead mail (F112): Louis's address and the verified sender. Resend's key goes in at WHEN SET below,
           # put there by the release only once the vault holds resend-api-key (FX87; a secretRef the vault lacks fails
           # the release, FX86); until then the lead goes to the log and the guide says so.
-          - name: LEADS_TO
+          - name: Packs__Leads__To
             value: louismarais0@gmail.com
-          - name: LEADS_FROM
+          - name: Packs__Leads__From
             value: guide@louis-agent.dev
           # WHEN SET
           # No accounts since FX122 (Louis: "we will not use that now"): no database, so no sign-in providers either;
