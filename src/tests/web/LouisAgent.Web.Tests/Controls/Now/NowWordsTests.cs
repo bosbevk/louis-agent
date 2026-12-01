@@ -1,12 +1,13 @@
 using LouisAgent.Web.Controls.Now;
 using LouisAgent.Web.Controls.Now.Parts;
 using LouisAgent.Web.Now;
+using LouisAgent.Web.Now.Phases;
 
 namespace LouisAgent.Web.Tests.Controls.Now;
 
 /// <summary>
-/// Every part of the now board has its words, none with a colon or a semicolon, and a day's chips leave out a count
-/// of none (ADR 0132).
+/// Every part of the now board has its words, none with a colon or a semicolon, a busy tile's badge says its parts or
+/// its phase, and a day's chips leave out a count of none (ADR 0132).
 /// </summary>
 public class NowWordsTests
 {
@@ -21,6 +22,31 @@ public class NowWordsTests
     public void NoWords_HoldAColonOrASemicolon() =>
         Assert.That(NowWords.Words.InOrder.Where(text => text.Contains(':') || text.Contains(';')), Is.Empty);
 
+    /// <summary>
+    /// A busy tile's badge says how many parts are in when its work names them, whatever its phase; its phase when it
+    /// names none; and nothing when it has neither, rather than a plan the TODO never said.
+    /// </summary>
+    [Test]
+    public void ABadge_SaysThePartsIn_ElseThePhase_ElseNothing()
+    {
+        var withParts = Busy(5, 8, WorkPhase.Later);
+        var noParts = Busy(0, 0, WorkPhase.Later);
+        var noPhase = Busy(0, 0, null);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(NowWords.SayBadge(NowWords.Words, withParts), Is.EqualTo("5 of 8 parts in"));
+            Assert.That(NowWords.SayBadge(NowWords.Words, noParts), Is.EqualTo("Later"));
+            Assert.That(NowWords.SayBadge(NowWords.Words, noPhase), Is.Null);
+        });
+    }
+
+    /// <summary>Each phase has its own words on a badge, in the TODO's order.</summary>
+    [Test]
+    public void EachPhase_HasItsOwnWords() =>
+        Assert.That(Enum.GetValues<WorkPhase>().Select(phase => NowWords.SayBadge(NowWords.Words, Busy(0, 0, phase))),
+            Is.EqualTo(new[] { "Now", "Next", "Later", "A cleanup", "A fix", "Waiting" }));
+
     /// <summary>A day of only fixes, or with no fixes at all, shows only the chip it has a count for.</summary>
     [Test]
     public void ADaysChips_LeaveOutACountOfNone()
@@ -34,4 +60,8 @@ public class NowWordsTests
             Assert.That(NowWords.SayChips(NowWords.Words, noFixes), Is.EqualTo(new[] { "1 shipped" }));
         });
     }
+
+    /// <summary>A busy piece with these parts and this phase, the rest of it the same for every test.</summary>
+    private static BusyItem Busy(int partsIn, int partsPlanned, WorkPhase? phase) =>
+        new("F172", "What we are building", new DateOnly(2026, 11, 30), partsIn, partsPlanned, phase);
 }

@@ -1,96 +1,129 @@
 using LouisAgent.SiteNow.Reading.Busy;
 using LouisAgent.SiteNow.Reading.Commits;
 using LouisAgent.Web.Now;
+using LouisAgent.Web.Now.Phases;
 
 namespace LouisAgent.SiteNow.Tests.Reading.Busy;
 
 /// <summary>
-/// An open TODO row is busy when, in the last three weeks, one of its children landed in the work log or a commit's
-/// scope named it or one of its children. It reads copies of the real TODO and work log, taken the same day, and a
-/// few commits written here.
+/// What we are busy with is the roadmap's current milestone: the items its first row's work left names, each folded
+/// to its open TODO row, once, in the roadmap's order. An id the TODO no longer holds is left out. Each carries the
+/// last day it was worked on in the three weeks, when it was, its parts when its row says how many children it has,
+/// and its phase. It reads copies of the real TODO, work log and roadmap, taken the same day, and small ones written
+/// here.
 /// </summary>
 public class BusyRuleTests
 {
     /// <summary>The day the copies were taken, so the three weeks start on 10 November.</summary>
     private static readonly DateOnly Today = RepositoryCopies.Taken;
 
-    /// <summary>The day of the commit for F169's seventh child, after its last child landed on 22 November.</summary>
-    private static readonly DateOnly SeventhChildCommitted = new(2026, 11, 26);
+    /// <summary>The day of a commit for a child of F106's third child, inside the three weeks.</summary>
+    private static readonly DateOnly F106ChildCommitted = new(2026, 11, 26);
 
     /// <summary>
-    /// A few commits as GitHub would give them: one for a child of F169, a merge and a scope that is no item, which
-    /// name nothing, and one for F92 that is older than the three weeks.
+    /// A few commits as GitHub would give them: one for a grandchild of F106, a merge and a scope that is no item,
+    /// which name nothing, and one for F42 that is older than the three weeks.
     /// </summary>
     private static readonly Commit[] Commits =
     [
-        new("feat(f169.7): the sequence's last label on a phone", SeventhChildCommitted),
+        new("feat(f106.3.3): a step of the example", F106ChildCommitted),
         new("Merge pull request #644 from bosbevk/feature/F172-what-we-are-building", new DateOnly(2026, 11, 29)),
         new("docs(roadmap): the dates table read again", new DateOnly(2026, 11, 28)),
-        new("docs(f92): voice's draft plan", new DateOnly(2026, 11, 1)),
+        new("docs(f42): safety's draft plan", new DateOnly(2026, 11, 1)),
     ];
 
     /// <summary>
-    /// F169 and F151 had children land in the three weeks, so they're busy, and F169's last day is its child's
-    /// commit; F92's only commit is older, so it isn't. CL68 closed on 22 November, so it is no open row and never
-    /// busy.
+    /// The busy work is milestone 1's work left, each id folded to its TODO row and each row once, in the roadmap's
+    /// order: F41.2 and F41.3 are F41, and F106's four parts are F106.
     /// </summary>
     [Test]
-    public void OpenRowsWorkedOnLately_AreBusy()
+    public void TheBusyWork_IsTheCurrentMilestonesWork_InTheRoadmapsOrder() =>
+        Assert.That(Find().Select(item => item.Id),
+            Is.EqualTo(new[] { "F41", "FX305", "F42", "F39", "F106", "F74" }));
+
+    /// <summary>
+    /// A child's id folds to its own row only, never to a row whose id it merely starts with: F169.7 is F169's, not
+    /// F16's. An id the TODO no longer holds, here CL68, is left out.
+    /// </summary>
+    [Test]
+    public void AnId_FoldsToItsOwnRow_AndOneTheTodoDoesntHoldIsLeftOut()
+    {
+        string todo = Todo("| F16 | Sixteen | Later | x |", "| F169 | The site | Now | x |");
+        string roadmap = Roadmap("F169.7 (1), CL68 (1), F16 (1), F169.2 (1)");
+
+        var busy = BusyRule.Find(todo, "", roadmap, [], Today);
+
+        Assert.That(busy.Select(item => item.Id), Is.EqualTo(new[] { "F169", "F16" }));
+    }
+
+    /// <summary>
+    /// A piece carries the last day it was worked on in the three weeks, from the work log or a commit's scope, its
+    /// children's included: F41's first child landed the day the copies were taken, and F106 had a grandchild's
+    /// commit. A piece with no work in the three weeks has no day: FX305 had none, and F42's only commit is older.
+    /// </summary>
+    [Test]
+    public void APiece_CarriesItsLastDayOfWork_OnlyWhenItHadSome()
     {
         var busy = Find().ToDictionary(item => item.Id);
 
         Assert.Multiple(() =>
         {
-            Assert.That(busy, Does.ContainKey("F169").And.ContainKey("F151"));
-            Assert.That(busy, Does.Not.ContainKey("F92").And.Not.ContainKey("CL68"));
-            Assert.That(busy["F169"].LastWorkedOn, Is.EqualTo(SeventhChildCommitted));
-            Assert.That(busy["F151"].LastWorkedOn, Is.EqualTo(new DateOnly(2026, 11, 16)));
-        });
-    }
-
-    /// <summary>A commit for F169.7 counts for F169 only, never for F16, whose id F169 merely starts with.</summary>
-    [Test]
-    public void AChildsCommit_CountsOnTheDotBoundaryOnly()
-    {
-        var busy = Find().Select(item => item.Id).ToList();
-
-        Assert.That(busy, Does.Contain("F169").And.Not.Contain("F16"));
-    }
-
-    /// <summary>The busiest lately comes first: F41's first child landed on the day the copies were taken.</summary>
-    [Test]
-    public void TheNewestWork_ComesFirst()
-    {
-        var busy = Find();
-
-        Assert.Multiple(() =>
-        {
-            Assert.That(busy.Select(item => item.LastWorkedOn), Is.Ordered.Descending);
-            Assert.That(busy[0].Id, Is.EqualTo("F41"));
-            Assert.That(busy[0].LastWorkedOn, Is.EqualTo(Today));
+            Assert.That(busy["F41"].LastWorkedOn, Is.EqualTo(Today));
+            Assert.That(busy["F106"].LastWorkedOn, Is.EqualTo(F106ChildCommitted));
+            Assert.That(busy["FX305"].LastWorkedOn, Is.Null);
+            Assert.That(busy["F42"].LastWorkedOn, Is.Null);
         });
     }
 
     /// <summary>
-    /// A row's parts are the children it names, and those in are the ones with a row in the whole work log; a row
-    /// that names none has none planned and none in.
+    /// A piece's parts are as many children as its row says it has, and those in are its own children with a row in
+    /// the whole work log, named in the row or not. A row that doesn't say how many has none planned and none in,
+    /// even when it names some, as F41 does, since its list may not be whole.
     /// </summary>
-    [TestCase("F169", 7, 7)]
-    [TestCase("F171", 1, 8)]
-    [TestCase("F41", 1, 3)]
-    [TestCase("F151", 0, 0)]
-    public void ARowsParts_AreTheChildrenItNames(string id, int partsIn, int partsPlanned)
+    [Test]
+    public void APiecesParts_AreTheChildrenItsRowCounts()
     {
-        var item = Find().Single(item => item.Id == id);
+        string todo = Todo("| F900 | A thing in three children, F900.1 first | Now | x |");
+        string workLog = "| F900.1 | 2026-11-20 | The first |\n| F900.2 | 2026-11-21 | The second |\n";
+        var counted = BusyRule.Find(todo, workLog, Roadmap("F900.3 (1)"), [], Today).Single();
+        var named = Find().Single(item => item.Id == "F41");
 
         Assert.Multiple(() =>
         {
-            Assert.That(item.PartsIn, Is.EqualTo(partsIn), "parts in");
-            Assert.That(item.PartsPlanned, Is.EqualTo(partsPlanned), "parts planned");
+            Assert.That((counted.PartsIn, counted.PartsPlanned), Is.EqualTo((2, 3)));
+            Assert.That((named.PartsIn, named.PartsPlanned), Is.EqualTo((0, 0)));
         });
     }
 
+    /// <summary>A piece carries its row's phase, so a tile with no parts can say where it stands.</summary>
+    [TestCase("F41", WorkPhase.Now)]
+    [TestCase("FX305", WorkPhase.Now)]
+    [TestCase("F74", WorkPhase.Now)]
+    public void APiece_CarriesItsRowsPhase(string id, WorkPhase phase) =>
+        Assert.That(Find().Single(item => item.Id == id).Phase, Is.EqualTo(phase));
+
+    /// <summary>A roadmap without its dates table names no current milestone, so nothing is busy.</summary>
+    [Test]
+    public void WithNoDatesTable_NothingIsBusy() =>
+        Assert.That(BusyRule.Find(RepositoryCopies.Todo, RepositoryCopies.WorkLog, "# A roadmap", Commits, Today),
+            Is.Empty);
+
     /// <summary>The busy items from the copies and the commits above, as the host would ask for them.</summary>
     private static IReadOnlyList<BusyItem> Find() =>
-        BusyRule.Find(RepositoryCopies.Todo, RepositoryCopies.WorkLog, Commits, Today);
+        BusyRule.Find(RepositoryCopies.Todo, RepositoryCopies.WorkLog, RepositoryCopies.Roadmap, Commits, Today);
+
+    /// <summary>A TODO whose open table holds these rows.</summary>
+    private static string Todo(params string[] rows) =>
+        $"## Open ({rows.Length})\n\n| Id | What | Phase | Detail |\n|---|---|---|---|\n{string.Join("\n", rows)}\n";
+
+    /// <summary>A roadmap whose dates table's first milestone has this work left, and a second one after it.</summary>
+    private static string Roadmap(string workLeft) =>
+        $"""
+         ### When, at the pace so far
+
+         | Milestone | Work left | Days of work | Expected |
+         |---|---|---|---|
+         | 1. The first | {workLeft} | About 2 | Soon |
+         | 2. The second | F999 (1) | 1 | Later |
+         """;
 }

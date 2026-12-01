@@ -84,12 +84,17 @@ public partial class NowBoard
     /// <summary>How many tiles stand side by side: one under the other in a column, a row of three in a band.</summary>
     private int TilesAcross => InABand ? TilesInABand : 1;
 
-    /// <summary>A busy tile's parts bar, which says the same as its badge to a screen reader.</summary>
-    private PartsProgress PartsOf(BusyItem item) => new(item.PartsIn, item.PartsPlanned, BadgeOf(item));
+    /// <summary>
+    /// A busy tile's parts bar, which says the same as its badge to a screen reader. A piece that names no parts
+    /// draws no bar, so its words are never read.
+    /// </summary>
+    private PartsProgress PartsOf(BusyItem item) => new(item.PartsIn, item.PartsPlanned, BadgeOf(item) ?? "");
 
-    /// <summary>A busy tile's badge, in the board's words.</summary>
-    private string BadgeOf(BusyItem item) => NowWords.SayBadge(Said, item);
+    /// <summary>
+    /// A busy tile's badge, in the board's words, or none when the piece has neither parts nor a phase.
+    /// </summary>
+    private string? BadgeOf(BusyItem item) => NowWords.SayBadge(Said, item);
 
-    /// <summary>The words after a busy tile's id, in the board's words.</summary>
-    private string LastWorkedOnOf(BusyItem item) => NowWords.SayLastWorkedOn(Said, item);
+    /// <summary>The words after a busy tile's id, in the board's words, or none when it had no work lately.</summary>
+    private string? LastWorkedOnOf(BusyItem item) => NowWords.SayLastWorkedOn(Said, item);
 }

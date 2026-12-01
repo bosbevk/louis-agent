@@ -1,5 +1,6 @@
 using System.Text.Json;
 using LouisAgent.Web.Now;
+using LouisAgent.Web.Now.Phases;
 
 namespace LouisAgent.Web.Tests.Now;
 
@@ -11,7 +12,11 @@ public class NowReportTests
 {
     private static readonly NowReport Sample = new(
         new DateTimeOffset(2026, 11, 30, 19, 2, 21, TimeSpan.Zero),
-        [new BusyItem("F169", "The look of the sites", new DateOnly(2026, 11, 22), 5, 8)],
+        [
+            new BusyItem("F169", "The look of the sites", new DateOnly(2026, 11, 22), 5, 8, WorkPhase.Now),
+            new BusyItem("FX61", "A slow page", new DateOnly(2026, 11, 21), 0, 0, WorkPhase.Fixes),
+            new BusyItem("F900", "A piece of unknown phase", new DateOnly(2026, 11, 20), 0, 0, null)
+        ],
         [new ShippedDay(new DateOnly(2026, 11, 22), [new ShippedItem("F169.4", "Flat has no depth")], 5)],
         [new Milestone(1, "The engine and the API", "Around 2026-12-21")]);
 
@@ -40,6 +45,23 @@ public class NowReportTests
         Assert.That(json, Does.Contain("\"lastWorkedOn\":\"2026-11-22\""));
         Assert.That(json, Does.Contain("\"day\":\"2026-11-22\""));
         Assert.That(json, Does.Contain("\"readAt\":\"2026-11-30T19:02:21+00:00\""));
+    }
+
+    /// <summary>
+    /// A busy piece's phase is written by its wire name, as the TODO says it in lower case, never as a number, and a
+    /// piece with no phase says so.
+    /// </summary>
+    [Test]
+    public void APhase_IsWrittenByItsWireName()
+    {
+        var json = JsonSerializer.Serialize(Sample, NowJson.Options);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(json, Does.Contain("\"phase\":\"now\""));
+            Assert.That(json, Does.Contain("\"phase\":\"fixes\""));
+            Assert.That(json, Does.Contain("\"phase\":null"));
+        });
     }
 
     /// <summary>A field the page doesn't know is refused, so the host and the page can't drift apart unseen.</summary>

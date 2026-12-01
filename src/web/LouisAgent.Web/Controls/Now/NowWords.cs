@@ -3,6 +3,7 @@ using LouisAgent.Composition.Words;
 using LouisAgent.Web.Controls.Lists;
 using LouisAgent.Web.Controls.Now.Parts;
 using LouisAgent.Web.Now;
+using LouisAgent.Web.Now.Phases;
 
 namespace LouisAgent.Web.Controls.Now;
 
@@ -29,7 +30,12 @@ public static class NowWords
         NowPart.BusyTitle => "Busy with",
         NowPart.ShippedTitle => "Shipped lately",
         NowPart.PartsIn => "{0} of {1} parts in",
-        NowPart.NoPartsNamed => "Planned this week",
+        NowPart.PhaseNow => "Now",
+        NowPart.PhaseNext => "Next",
+        NowPart.PhaseLater => "Later",
+        NowPart.PhaseCleanups => "A cleanup",
+        NowPart.PhaseFixes => "A fix",
+        NowPart.PhaseWaiting => "Waiting",
         NowPart.LastWorkedOn => "last worked on {0}",
         NowPart.Shipped => "{0} shipped",
         NowPart.Fix => "{0} fix",
@@ -41,16 +47,26 @@ public static class NowWords
     });
 
     /// <summary>
-    /// A busy tile's badge: how many of its parts are in when the work names them, and otherwise that it is planned.
+    /// A busy tile's badge: how many of its parts are in when the work names them, otherwise its phase in the plan,
+    /// and no badge at all when it has neither, so the board never says a plan the TODO didn't.
     /// </summary>
-    public static string SayBadge(PartWords<NowPart, string> words, BusyItem item) =>
-        item.PartsPlanned > 0
-            ? Fill(words, NowPart.PartsIn, item.PartsIn, item.PartsPlanned)
-            : words[NowPart.NoPartsNamed];
+    /// <remarks>A switch expression on the item's shape, one arm per case.</remarks>
+    public static string? SayBadge(PartWords<NowPart, string> words, BusyItem item) =>
+        item switch
+        {
+            { PartsPlanned: > 0 } => Fill(words, NowPart.PartsIn, item.PartsIn, item.PartsPlanned),
+            { Phase: { } phase } => words[PartFor(phase)],
+            _ => null
+        };
 
-    /// <summary>The words after a busy tile's id: the day it was last worked on.</summary>
-    public static string SayLastWorkedOn(PartWords<NowPart, string> words, BusyItem item) =>
-        Fill(words, NowPart.LastWorkedOn, item.LastWorkedOn.ToString(RecentDayFormat, CultureInfo.InvariantCulture));
+    /// <summary>
+    /// The words after a busy tile's id: the day it was last worked on, or none when it had no work lately, so the
+    /// board never names a day nobody worked on it.
+    /// </summary>
+    public static string? SayLastWorkedOn(PartWords<NowPart, string> words, BusyItem item) =>
+        item.LastWorkedOn is { } day
+            ? Fill(words, NowPart.LastWorkedOn, day.ToString(RecentDayFormat, CultureInfo.InvariantCulture))
+            : null;
 
     /// <summary>
     /// A shipped day's chips: what shipped, then the fixes, one fix said as one. A count of none has no chip, so a
@@ -71,6 +87,19 @@ public static class NowWords
 
     /// <summary>A shipped day's date, the same in every culture.</summary>
     public static string FormatDay(DateOnly day) => day.ToString(DayFormat, CultureInfo.InvariantCulture);
+
+    /// <summary>The part of the board whose words say a phase on a badge.</summary>
+    private static NowPart PartFor(WorkPhase phase) =>
+        phase switch
+        {
+            WorkPhase.Now => NowPart.PhaseNow,
+            WorkPhase.Next => NowPart.PhaseNext,
+            WorkPhase.Later => NowPart.PhaseLater,
+            WorkPhase.Cleanups => NowPart.PhaseCleanups,
+            WorkPhase.Fixes => NowPart.PhaseFixes,
+            WorkPhase.Waiting => NowPart.PhaseWaiting,
+            _ => throw new ArgumentOutOfRangeException(nameof(phase), phase, null)
+        };
 
     /// <summary>A part's words with its holes filled, in order, the same in every culture.</summary>
     private static string Fill(PartWords<NowPart, string> words, NowPart part, params object[] holes) =>

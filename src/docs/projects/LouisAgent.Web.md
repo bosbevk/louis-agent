@@ -634,14 +634,20 @@ parts draws no bar.
 the framework draws it. The report is data in `Now/`. A `NowReport` holds the moment it was read, the busy work as
 `BusyItem`s, what shipped day by day as `ShippedDay`s with their `ShippedItem`s, and the roadmap's milestones as
 `Milestone`s. A milestone's expected time stays in the roadmap's own words, since it's an estimate and not a date.
-The report has one wire, `NowJson.Options`: names in camelCase, and a field the page doesn't know, or one that's
-missing, is an error, so the host and the page can't drift apart without a test seeing it. Our own library,
+A busy item carries its phase too, a `WorkPhase` from the TODO's Phase column: now, next, later, a cleanup, a fix
+or waiting, or none when its row names no phase the framework knows. The report has one wire, `NowJson.Options`:
+names in camelCase, a choice such as the phase written by its wire name, `"phase": "now"`, never a number, and a
+field the page doesn't know, or one that's missing, is an error, so the host and the page can't drift apart without
+a test seeing it. Our own library,
 [LouisAgent.SiteNow](LouisAgent.SiteNow.md), fills these records from the repository on GitHub.
 
 `NowBoard` draws a report. It's a Composite of the framework's own parts, so its look is theirs, and a theme reaches
 it without the board naming one. The busy work stands in one column of `Tile`s. Each has an open status whose badge
-says "5 of 8 parts in", or "Planned this week" when the work names no parts. Its headline is its title, and under it
-stand its id, small and quiet in the code face, and the day it was last worked on, then the parts bar. Beside that
+says "5 of 8 parts in" when the work has parts. When it has none, the badge says its phase instead, "Now", "Next",
+"Later", "A cleanup", "A fix" or "Waiting", and a piece with neither parts nor a phase draws no badge, so the board
+never claims what the report doesn't say. Its headline is its title, and under it stand its id, small and quiet in
+the code face, and the day it was last worked on, then the parts bar. A piece with no work lately shows its id
+alone, with no day. Beside that
 column, under "Shipped lately", the days stand on a `Timeline`, newest first. Each day is a list of its headlines
 with their ids, and a `TagList` of chips such as "6 shipped" and "5 fixes"; one fix says "1 fix", and a count of none
 has no chip. The two columns are Bootstrap's grid, side by side on a large screen and one under the other below it,
@@ -1484,7 +1490,7 @@ This section is for looking a file up, not for reading through. Each row is a fo
 | `Components/Areas/Themes/` | `SiteTheme`, a theme's id and name; `SiteStyle`, light or dark; `SiteLook`, the attributes, the remembered keys, the default style and the clock's attribute and hours both sides share; `StyleByClock`, what a site registers when its style follows the visitor's clock |
 | `Controls/Site/Looks/` | `LookSwitch`, the switch a visitor picks the look with, and its module `LookSwitch.razor.js`; `PageLook`, the look the module reads off the page (F151.3) |
 | `Controls/History/` | `Timeline` and `TimelineEntry`, entries newest first with their dates in a column of their own, ruled or close rows, an entry's title optional (FX191) |
-| `Now/`, `Now/Reading/` | The now report's records, `NowReport`, `BusyItem`, `ShippedDay`, `ShippedItem` and `Milestone`, with `NowJson`, their wire's one options object; `NowApi`, how a page asks its host for the report (F172) |
+| `Now/`, `Now/Reading/`, `Now/Phases/` | The now report's records, `NowReport`, `BusyItem`, `ShippedDay`, `ShippedItem` and `Milestone`, with `NowJson`, their wire's one options object; `NowApi`, how a page asks its host for the report; `WorkPhase`, a busy item's phase (F172) |
 | `Controls/Now/`, `Controls/Tiles/PartsProgress.cs` | `NowBoard`, a report drawn as busy tiles, shipped days in a tray and the milestones; `LiveNowBoard`, a `/now` page's body that asks the host and draws it; `NowWords` and `LiveNowWords`, their words and sayings, keyed by `NowPart` and `LiveNowPart` in `Parts/`; `PartsProgress`, a tile's parts bar (F172) |
 | `Controls/Facts/` | `FactStrip` and `Fact`, a few figures over what they count on one of the theme's panes (FX191) |
 | `Controls/Hero/`, `Controls/Cards/`, `Controls/Labels/` | Beside `SiteHero`, `CardDeck` and `Tag`: `ProfileHero`, a person's hero beside their photo; `ShopWindow`, a shop's lit window with its sign over it and a slot inside; `Panel`, a still pane with label words and a heading, the one panel every page uses; `TagList`, a row of plain tags (FX191) |

@@ -12,13 +12,13 @@
 
 | Kind | Done | Open in the TODO |
 |---|---|---|
-| Features (`F`) | 190 | 78 |
-| Fixes (`FX`) | 295 | 5 |
+| Features (`F`) | 191 | 77 |
+| Fixes (`FX`) | 300 | 5 |
 | Cleanups (`CL`) | 54 | 28 |
 
 A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per item.
 
-## Open (111 in the TODO)
+## Open (110 in the TODO)
 
 | Id | What | Phase |
 |---|---|---|
@@ -62,7 +62,6 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | F73 | Check the 47 new own-prices rows | Now |
 | F125 | An agentic site: docs the standard way and public over MCP, buttons and cards in the guide, gaps, live demos, tools over MCP and discovery | Now |
 | F168 | Facebook auto-answers (Louis, 2026-11-21: "plan integration into facebook to auto answer questions"): the guide answers the Page's Messenger in his voice through a framework library, `louis-agent.api.messenger`, over the sessions API with its own key and a daily cap per person, and steps back when Louis answers himself; a data-deletion callback; eleven steps, after F126 | Now, after F126 |
-| F169 | The framework's site, as the design review picked it (Louis, 2026-11-21: "review from a branding and look and feel perspective the framework site design and flat themeing", then "I want you to rhoroughly plan this"): his picks on thirteen findings, built in seven children. F169.1 flat's lines and inks: every text on a flat page at 4.5 to 1 or more, the ring at 3 to 1, held by a test (done 2026-11-21); F169.2 the docs page's type and edges: three heading sizes, 74, 40 and 28 (40, 32 and 24 at 390 wide), the Overview's families h3s under one h2, four corner names and a step's six set by every theme, Orbi's panel at 18, no step on a disc in flat, the rows of terms and the page turn ending on the page's edge (done 2026-11-21); F169.3 the brand's parts: the mark the only ball, the name's ball one size, the footer's three links (done 2026-11-22); F169.4 flat has no depth: no shadow, blur or gradient on a flat page, glass's talk on its own small shadow (done 2026-11-22); F169.5 the phone: no page scrolling sideways at 390 wide, every picture read without zooming (done 2026-11-22); F169.6 a card for each page: a link to a page previews that page's own card (done 2026-11-22); F169.7 the sequence drawn for a phone: on a 390 screen the sequence on How it works reads without sliding (done 2026-11-22) | Now |
 | F131 | The chat on any website: one script tag opens our widget in a frame from louis-agent.dev on WordPress, static HTML or any site, nothing lost; a door per site, sites per tenant (after F43), a monthly rand budget (after F7), our own WordPress plugin, an answer that survives a page change; seven children | Now |
 | CL66 | The `ticket` kind's name, for Louis | Later |
 | F137 | The site's card content as JSON: the demo cards, the pricing, what it does and the custom-agent steps read from JSON beside their pages and drawn by one card component, so an agent that edits the site changes data, not markup; groundwork for F133, after CL60 | Next |
@@ -134,7 +133,7 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | CL81 | Every hard-coded limit a host should tune made a setting | Now, after F41.2 |
 | CL76 | Split `FrameworkFeatures` by area before 200 lines | Cleanups |
 
-## Features (190 done)
+## Features (191 done)
 
 | Id | When | What |
 |---|---|---|
@@ -176,6 +175,7 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | F126.3.1 | 2026-11-23 | Runs, F126.3's first child: an eval file played against the agent over the sessions API, one session per repeat, graded, kept as one JSON file and replayed from its recording for free; the contracts, and the eval routes a site's API maps behind the admin key, one run at a time in the background; an operator's run passes the open door as the agent visitors get; the guide's eval replayed as one test; ADR 0134 gains two lines |
 | F126.2 | 2026-11-22 | The file and the grading, F126's second child: `LouisAgent.Evals` reads an eval file of conversations into records and refuses a wrong one at its first fault with its place, makes its schema from the records, tells seven facts from a turn's transcript, and has a judge mark one criterion with one model call, proved on Claude; ADR 0134 gains its line |
 | F126.1 | 2026-11-22 | The old evals deleted, F126's first child: the harness, its protocol, check contract and runner, the studio's API, the eval pages, their stores and tests, from the outside in, nothing ported; 32,892 lines of code and 35,466 of tests; ADR 0134 supersedes nine; the trust page shows one open eval tile; F70, F93, CL49 and CL59 closed with it |
+| F169 | 2026-11-22 | The framework's site, as the design review picked it, closed: its seven children built (F169.1 flat's lines and inks, F169.2 the docs page's type and edges, F169.3 the brand's parts, F169.4 flat has no depth, F169.5 the phone, F169.6 a card for each page, F169.7 the sequence drawn for a phone); every text on a flat page at 4.5 to 1 or more, no shadow, blur or gradient on a flat page, no page scrolling sideways at 390 wide, and a link to each page previewing its own card |
 | F169.7 | 2026-11-22 | The sequence drawn for a phone, F169's seventh child: on a phone a sequence is its steps down the page (`StepListLayout`, `StepListDrawing`), each call or answer naming both ends with the wide drawing's own beam or dashes between them, its words under them, blocks as the wide drawing's frames a level in; `NarrowFit` says every sequence has a narrow form, so no picture on the framework's nine pages slides |
 | F169.6 | 2026-11-22 | A card for each page, F169's sixth child: every site's head says what its picture shows (`og:image:alt`); the host gives a page its own share card by where its file is (`social-cards/{route}.png` and `.txt`, `PageCards`); the card tool's `framework-cards` draws the framework's site's card and its eight pages' cards in flat from the running site, refusing one whose type didn't load or whose words pass the middle; `SiteCardsTests` holds each card's words to its page |
 | F169.5 | 2026-11-22 | The phone, F169's fifth child: in the docs layout the frame draws the site's pages in the header's sheet as well as in the column, one shown by width; the words 342 of a 390 screen; a long code word breaks; a cards picture can run down from a trunk, and the engine draws a flow or a cards picture for a phone on asking (`PictureFit`), its type under its title; a figure holds both drawings, Bootstrap showing one, and slides a picture with no narrow form, the sequence until F169.7 |
@@ -329,10 +329,15 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (295 done)
+## Fixes (300 done)
 
 | Id | When | What |
 |---|---|---|
+| FX314 | 2026-12-01 | What /now is busy with is the roadmap's current milestone, each id folded to its open row, in the roadmap's order |
+| FX313 | 2026-12-01 | A parent's parts bar on /now counts only a total its TODO row states |
+| FX312 | 2026-12-01 | A busy tile with no parts says its TODO phase, not "Planned this week" |
+| FX311 | 2026-12-01 | The /now reader's GitHub client is the host's, and the host lets it go |
+| FX310 | 2026-12-01 | The /now cache, let go, stops and waits for any round out, a first read or a refresh |
 | FX308 | 2026-12-01 | The chat stops asking about its approvals when its page goes, and lets each asking's source go |
 | FX306 | 2026-11-30 | The roadmap's picture counts as shown: the picture tests read every doc at the repo's top |
 | FX304 | 2026-11-30 | A click watch that goes while it is still starting waits for its ticket and hands it back |

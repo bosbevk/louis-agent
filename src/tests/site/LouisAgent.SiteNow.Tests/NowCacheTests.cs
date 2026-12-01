@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Time.Testing;
 
@@ -7,7 +8,8 @@ namespace LouisAgent.SiteNow.Tests;
 /// The cache asks GitHub at most once in fifteen minutes, counted from when a round ends. Once it holds a report it
 /// answers with it at once and refreshes it behind, one refresh at a time. It keeps the last good report with its time
 /// when GitHub fails, waits for the rate limit's reset when the calls are spent, and says there is none when it never
-/// read one. GitHub is played by a fake, and the time is a fake clock the test moves.
+/// read one. GitHub is played by a fake, and the time is a fake clock the test moves. What happens when it is let go
+/// is in <see cref="NowCacheDisposalTests"/>.
 /// </summary>
 public class NowCacheTests
 {
@@ -24,7 +26,7 @@ public class NowCacheTests
         """[{ "commit": { "message": null, "committer": { "date": "2026-11-30T08:00:00Z" } } }]""";
 
     /// <summary>The fake GitHub, the fake time, and the cache over them.</summary>
-    private sealed record Setup(FakeGitHub GitHub, FakeTimeProvider Time, NowCache Cache);
+    internal sealed record Setup(FakeGitHub GitHub, FakeTimeProvider Time, NowCache Cache);
 
     /// <summary>
     /// The first ask reads GitHub; another within fifteen minutes is answered from what is kept, with no call; one at
@@ -170,24 +172,9 @@ public class NowCacheTests
     }
 
     /// <summary>
-    /// The cache going away stops a refresh still out, rather than wait on GitHub for it.
+    /// The report is built by the readers, from the files and the commits GitHub gave: its busy work is the
+    /// roadmap's first milestone's, F41 first.
     /// </summary>
-    [Test]
-    public async Task Disposing_StopsARefreshStillOut()
-    {
-        var (gitHub, time, cache) = Built();
-        await cache.ReportAsync(CancellationToken.None);
-        time.Advance(Kept);
-        gitHub.Hold = FakeGitHub.NewHold();
-        await cache.ReportAsync(CancellationToken.None);
-        await gitHub.Held.Task;
-
-        var disposing = Task.Run(cache.Dispose);
-
-        Assert.That(() => disposing.WaitAsync(TimeSpan.FromSeconds(10)), Throws.Nothing);
-    }
-
-    /// <summary>The report is built by the readers, from the files and the commits GitHub gave.</summary>
     [Test]
     public async Task TheReport_IsMadeByTheReaders()
     {
@@ -197,7 +184,7 @@ public class NowCacheTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(report?.Busy.Select(item => item.Id), Does.Contain("F169"));
+            Assert.That(report?.Busy.Select(item => item.Id).FirstOrDefault(), Is.EqualTo("F41"));
             Assert.That(report?.Shipped, Is.Not.Empty);
             Assert.That(report?.Milestones.FirstOrDefault()?.Name, Is.EqualTo("The engine and the API"));
         });
@@ -399,29 +386,16 @@ public class NowCacheTests
     }
 
     /// <summary>
-    /// The cache owns its memory, so once it is disposed it can't be asked again: its memory went with it.
-    /// </summary>
-    [Test]
-    public async Task OnceDisposed_ItsMemoryIsGone()
-    {
-        var (_, _, cache) = Built();
-        await cache.ReportAsync(CancellationToken.None);
-
-        cache.Dispose();
-
-        Assert.ThrowsAsync<ObjectDisposedException>(() => cache.ReportAsync(CancellationToken.None));
-    }
-
-    /// <summary>
     /// A cache over a fake GitHub and the fake time alone: the cache's own memory reads its time from the same clock.
+    /// It logs nowhere, unless a test hands in a log to read what it said.
     /// </summary>
-    private static Setup Built()
+    internal static Setup Built(ILogger<NowCache>? log = null)
     {
         var gitHub = new FakeGitHub();
         var time = new FakeTimeProvider(Start);
 
         var reader = new GitHubRepo(gitHub.Client(), NullLogger<GitHubRepo>.Instance);
-        var cache = new NowCache(reader, time, NullLogger<NowCache>.Instance);
+        var cache = new NowCache(reader, time, log ?? NullLogger<NowCache>.Instance);
         return new Setup(gitHub, time, cache);
     }
 }

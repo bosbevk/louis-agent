@@ -21,7 +21,7 @@ public sealed record RepositoryCopy(string Todo, string WorkLog, string Roadmap,
     public NowReport ToReport(DateTimeOffset readAt)
     {
         var today = DateOnly.FromDateTime(readAt.UtcDateTime);
-        return new NowReport(readAt, BusyRule.Find(Todo, WorkLog, Commits, today), WorkLogReader.Read(WorkLog, today),
-            RoadmapReader.Read(Roadmap));
+        var busy = BusyRule.Find(Todo, WorkLog, Roadmap, Commits, today);
+        return new NowReport(readAt, busy, WorkLogReader.Read(WorkLog, today), RoadmapReader.Read(Roadmap));
     }
 }

@@ -15,8 +15,23 @@ public enum NowPart
     /// <summary>A busy tile's badge when its work names parts: how many are in, of how many.</summary>
     PartsIn,
 
-    /// <summary>A busy tile's badge when its work names no parts yet.</summary>
-    NoPartsNamed,
+    /// <summary>A busy tile's badge when its work names no parts and is being built now.</summary>
+    PhaseNow,
+
+    /// <summary>A busy tile's badge when its work names no parts and comes next.</summary>
+    PhaseNext,
+
+    /// <summary>A busy tile's badge when its work names no parts and is planned for later.</summary>
+    PhaseLater,
+
+    /// <summary>A busy tile's badge when its work names no parts and is a cleanup.</summary>
+    PhaseCleanups,
+
+    /// <summary>A busy tile's badge when its work names no parts and is a fix.</summary>
+    PhaseFixes,
+
+    /// <summary>A busy tile's badge when its work names no parts and is waiting on something.</summary>
+    PhaseWaiting,
 
     /// <summary>The day a piece of work was last worked on, after its id.</summary>
     LastWorkedOn,

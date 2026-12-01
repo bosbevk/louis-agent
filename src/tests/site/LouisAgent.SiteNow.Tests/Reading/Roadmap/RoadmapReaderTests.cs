@@ -49,4 +49,22 @@ public class RoadmapReaderTests
 
         Assert.That(milestones, Is.Empty);
     }
+
+    /// <summary>
+    /// The current milestone is the dates table's first, and its work is every id its work left names, in the order
+    /// it names them, a child's id as it is written.
+    /// </summary>
+    [Test]
+    public void TheCurrentWork_IsTheIdsTheFirstMilestonesWorkLeftNames() =>
+        Assert.That(RoadmapReader.CurrentWork(RepositoryCopies.Roadmap).Select(id => id.Text),
+            Is.EqualTo(new[]
+            {
+                "F41.2", "F41.3", "FX305", "F42", "F39", "F106.3.3", "F106.3.5", "F106.2", "F106.4", "F74"
+            }));
+
+    /// <summary>A roadmap without the dates table names no current work, rather than an error.</summary>
+    [Test]
+    public void ARoadmapWithoutTheDatesTable_HasNoCurrentWork() =>
+        Assert.That(RoadmapReader.CurrentWork("# Roadmap\n\n| 1. A table | F41 | 2 | Around 2026-12-21 |\n"),
+            Is.Empty);
 }
