@@ -29,9 +29,6 @@ namespace LouisAgent.Api.Endpoints.Admin.Imports;
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0045-typed-answers-and-a-shared-contract.md">ADR 0045: typed answers and a shared contract</seealso>
 internal static class ImportHandlers
 {
-    /// <summary>A megabyte, as a refusal says what the files come to.</summary>
-    private const long Megabyte = 1024 * 1024;
-
     /// <summary>Every upload the packs take, with its files.</summary>
     public static JsonHttpResult<ImportsReply> GetImports(AgentEngineFactory engines) =>
         TypedResults.Json(new ImportsReply([.. engines.Catalog.Imports.Select(RowOf)]), AdminJson.SnakeCase);
@@ -62,7 +59,7 @@ internal static class ImportHandlers
         long bytes = files.Sum(file => (long)(file.Content?.Length ?? 0));
         if (bytes > limits.UploadBytes)
         {
-            var tooLarge = new ImportTooLargeHoles($"{bytes / Megabyte}", new ByteSize(limits.UploadBytes).Text);
+            var tooLarge = new ImportTooLargeHoles(new ByteSize(bytes).About, new ByteSize(limits.UploadBytes).Text);
             return ApiErrors.TooLarge(MessageText.Format(ApiUserText.ImportTooLarge, tooLarge));
         }
 

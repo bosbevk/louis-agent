@@ -25,7 +25,9 @@ public enum DocumentToolMessage
     TableEmpty,
 
     [Description(
-        "Sheet '{Sheet}' (sheets: {Sheets}): {Rows} rows × {Columns} columns; rows {First}-{Last} below, the first row as the header.")]
+        """
+        Sheet '{Sheet}' (sheets: {Sheets}): {Rows} rows × {Columns} columns; rows {First}-{Last} below, the first row as the header.
+        """)]
     [Holes(typeof(TableShownHoles))]
     TableShown,
 
@@ -42,7 +44,7 @@ public enum DocumentToolMessage
     [Holes(typeof(DocumentNoTextHoles))]
     DocumentNoText,
 
-    [Description("Document is larger than the {Megabytes} MB reading limit.")]
+    [Description("Document is larger than the {Max} reading limit.")]
     [Holes(typeof(DocumentTooLargeHoles))]
     DocumentTooLarge,
 

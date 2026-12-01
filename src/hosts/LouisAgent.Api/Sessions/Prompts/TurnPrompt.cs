@@ -3,6 +3,7 @@ using LouisAgent.Api.Config.Limits;
 using LouisAgent.Api.Messages;
 using LouisAgent.Api.Messages.Holes.Attachments;
 using LouisAgent.Composition.Messages;
+using LouisAgent.Composition.Web.Fetching;
 using LouisAgent.SessionStream.Wire.Requests;
 
 namespace LouisAgent.Api.Sessions.Prompts;
@@ -14,9 +15,6 @@ namespace LouisAgent.Api.Sessions.Prompts;
 /// </summary>
 public static class TurnPrompt
 {
-    /// <summary>A megabyte, as a file's size is said.</summary>
-    private const int Megabyte = 1024 * 1024;
-
     /// <summary>
     /// The prompt for <paramref name="request"/>: its parts, a blank line between them, each cut at the host's
     /// <paramref name="limits"/>.
@@ -50,14 +48,10 @@ public static class TurnPrompt
     /// <summary>A photo or a PDF as the model reads of it: its name, its kind and its size.</summary>
     private static string FileLineOf(AttachmentRequest attachment, byte[] bytes)
     {
-        var file = new AttachedFileHoles(attachment.Name, attachment.MediaType ?? "unknown", Size(bytes.Length));
+        var file = new AttachedFileHoles(attachment.Name, attachment.MediaType ?? "unknown",
+            new ByteSize(bytes.Length).About);
         return MessageText.Format(ApiModelText.AttachedFile, file);
     }
-
-    /// <summary>A file's size as the model reads it: <c>2 KB</c> under a megabyte, <c>1.5 MB</c> from one.</summary>
-    private static string Size(int bytes) => bytes < Megabyte
-        ? $"{Math.Ceiling(bytes / 1024d).ToString("N0", CultureInfo.InvariantCulture)} KB"
-        : $"{(bytes / (double)Megabyte).ToString("0.0", CultureInfo.InvariantCulture)} MB";
 
     /// <summary>A count of characters as the model reads it: 100,000.</summary>
     private static string Count(int chars) => chars.ToString("N0", CultureInfo.InvariantCulture);

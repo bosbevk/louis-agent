@@ -129,4 +129,21 @@ public class ImportRouteTests
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.RequestEntityTooLarge));
         Assert.That(await response.Content.ReadAsStringAsync(), Does.Contain("at most 2 B"));
     }
+
+    /// <summary>
+    /// A refusal says what the files come to as they are, never rounded down to the limit or to nothing: 900 KB
+    /// against a host's 512 KB.
+    /// </summary>
+    [Test]
+    public async Task ARefusal_SaysWhatTheFilesComeTo_AsTheyAre()
+    {
+        var (app, client) = await StartAsync(($"{ApiSettingsBinding.LimitsSection}:UploadBytes", "524288"));
+        await using var _ = app;
+        var large = new ImportRequest([new ImportFileBody("file", "prices.xlsx", new byte[900 * 1024])]);
+
+        var response = await client.PostAsJsonAsync($"/v1/admin/imports/{Upload}/preview", large, AdminJson.SnakeCase);
+
+        Assert.That(await response.Content.ReadAsStringAsync(),
+            Does.Contain("The files come to 900 KB; an upload takes at most 512 KB."));
+    }
 }

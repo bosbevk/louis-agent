@@ -21,6 +21,20 @@ public sealed record ByteSize(long Bytes)
     /// <summary>How finely a written size is split: hundredths, two decimals.</summary>
     private const int Hundredths = 100;
 
+    /// <summary>
+    /// A measured size, a file's or an upload's, said about: whole kilobytes, rounded up, under a megabyte, and
+    /// megabytes to one place from one, as <c>2 KB</c> or <c>20.9 MB</c>.
+    /// </summary>
+    public string About => Bytes < Megabyte
+        ? string.Create(CultureInfo.InvariantCulture, $"{Math.Ceiling(Bytes / (decimal)Kilobyte):#,0} KB")
+        : string.Create(CultureInfo.InvariantCulture, $"{Bytes / (decimal)Megabyte:#,0.0} MB");
+
+    /// <summary>A kilobyte, 1,024 bytes.</summary>
+    private const long Kilobyte = 1L << 10;
+
+    /// <summary>A megabyte, 1,048,576 bytes.</summary>
+    private const long Megabyte = 1L << 20;
+
     /// <summary>The size as the model and a person read it.</summary>
     public string Text
     {

@@ -75,7 +75,7 @@ public enum ApiUserText
     [Description("Send the files to upload: 'files', each with its 'slot', 'file_name' and 'content'.")]
     ImportNoFiles,
 
-    [Description("The files come to {Megabytes} MB; an upload takes at most {Max}.")]
+    [Description("The files come to {Size}; an upload takes at most {Max}.")]
     [Holes(typeof(ImportTooLargeHoles))]
     ImportTooLarge,
 
@@ -121,11 +121,11 @@ public enum ApiUserText
     [Holes(typeof(UnknownFileKindHoles))]
     UnknownFileKind,
 
-    [Description("'{Name}' is {Megabytes} MB; a file may be at most {Max}.")]
+    [Description("'{Name}' is {Size}; a file may be at most {Max}.")]
     [Holes(typeof(SessionFileTooLargeHoles))]
     SessionFileTooLarge,
 
-    [Description("'{Name}' would take this chat's files to {Megabytes} MB; a chat keeps at most {Max} of files.")]
+    [Description("'{Name}' would take this chat's files to {Size}; a chat keeps at most {Max} of files.")]
     [Holes(typeof(SessionFilesFullHoles))]
     SessionFilesFull,
 

@@ -2,6 +2,7 @@ using LouisAgent.Composition.Tools;
 using LouisAgent.Composition.Guardrails.Workspace;
 using LouisAgent.Composition.Messages;
 using LouisAgent.Composition.Messages.Holes.Files;
+using LouisAgent.Composition.Web.Fetching;
 using System.ComponentModel;
 using System.Text;
 using LouisAgent.Packs.Files.Documents.Messages;
@@ -16,10 +17,8 @@ namespace LouisAgent.Packs.Files.Documents;
 /// </summary>
 public sealed class DocumentTools
 {
-    private const int MaxDocumentBytes = 10_000_000;
-
-    /// <summary>The bytes in a megabyte, to say the size limit the way a person reads it.</summary>
-    private const int BytesPerMegabyte = 1_000_000;
+    /// <summary>The most a document may weigh to be read: 10 MB.</summary>
+    private const int MaxDocumentBytes = 10 * 1024 * 1024;
 
     /// <summary>The fewest characters a document read returns at once.</summary>
     private const int FewestChars = 500;
@@ -63,7 +62,7 @@ public sealed class DocumentTools
         var unsupported = new DocumentTypeUnsupportedHoles(extension, string.Join(", ", DocumentText.Extensions));
         if (!DocumentText.CanRead(extension))
             return MessageText.Format(DocumentToolMessage.DocumentTypeUnsupported, unsupported);
-        var tooLarge = new DocumentTooLargeHoles(MaxDocumentBytes / BytesPerMegabyte);
+        var tooLarge = new DocumentTooLargeHoles(new ByteSize(MaxDocumentBytes).Text);
         if (new FileInfo(path).Length > MaxDocumentBytes)
             return MessageText.Format(DocumentToolMessage.DocumentTooLarge, tooLarge);
 
@@ -116,7 +115,7 @@ public sealed class DocumentTools
         var unsupported = new TableTypeUnsupportedHoles(extension, string.Join(", ", DocumentText.TableExtensions));
         if (!DocumentText.TableExtensions.Contains(extension.ToLowerInvariant()))
             return MessageText.Format(DocumentToolMessage.TableTypeUnsupported, unsupported);
-        var tooLarge = new DocumentTooLargeHoles(MaxDocumentBytes / BytesPerMegabyte);
+        var tooLarge = new DocumentTooLargeHoles(new ByteSize(MaxDocumentBytes).Text);
         if (new FileInfo(path).Length > MaxDocumentBytes)
             return MessageText.Format(DocumentToolMessage.DocumentTooLarge, tooLarge);
 

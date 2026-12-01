@@ -1,4 +1,3 @@
-using System.Globalization;
 using LouisAgent.Api.Config.Limits;
 using LouisAgent.Api.Messages;
 using LouisAgent.Api.Messages.Holes.Files;
@@ -24,9 +23,6 @@ namespace LouisAgent.Api.Sessions.Files;
 /// <param name="limits">The API's limits: a file's size and a chat's total.</param>
 internal sealed class SessionFileStore(ApiLimits limits) : ISessionFiles
 {
-    /// <summary>A megabyte, as a refusal says a file's size.</summary>
-    private const double Megabyte = 1024 * 1024;
-
     private readonly Dictionary<string, SessionFile> _files = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
@@ -51,7 +47,7 @@ internal sealed class SessionFileStore(ApiLimits limits) : ISessionFiles
             {
                 total += file.Bytes.Length;
                 if (total <= limits.ChatFileBytes) continue;
-                var full = new SessionFilesFullHoles(file.Name, Megabytes(total),
+                var full = new SessionFilesFullHoles(file.Name, new ByteSize(total).About,
                     new ByteSize(limits.ChatFileBytes).Text);
                 refusal = MessageText.Format(ApiUserText.SessionFilesFull, full);
                 return false;
@@ -94,7 +90,7 @@ internal sealed class SessionFileStore(ApiLimits limits) : ISessionFiles
 
         if (bytes.Length > limits.FileBytes)
         {
-            var tooLarge = new SessionFileTooLargeHoles(attachment.Name, Megabytes(bytes.Length),
+            var tooLarge = new SessionFileTooLargeHoles(attachment.Name, new ByteSize(bytes.Length).About,
                 new ByteSize(limits.FileBytes).Text);
             refusal = MessageText.Format(ApiUserText.SessionFileTooLarge, tooLarge);
             return false;
@@ -107,8 +103,4 @@ internal sealed class SessionFileStore(ApiLimits limits) : ISessionFiles
     /// <summary>Whether two files go by the same name, the case ignored, as the store keeps them.</summary>
     private static bool SameName(SessionFile one, SessionFile other) =>
         string.Equals(one.Name, other.Name, StringComparison.OrdinalIgnoreCase);
-
-    /// <summary>A size in megabytes to one place, as a refusal says it: <c>10.0</c>.</summary>
-    private static string Megabytes(long bytes) =>
-        (bytes / Megabyte).ToString("0.0", CultureInfo.InvariantCulture);
 }

@@ -77,7 +77,7 @@
   "DocTooLarge": "'<Path>' is over <Max>; a doc that size is not read whole. Search it instead.",
   "DocumentContinues": "\n[Showing characters <Start>-<End> of <Length>. Call ReadDocument with startIndex=<End> to continue.]",
   "DocumentNoText": "<Path> has no text to read: a scanned PDF holds only images, and this tool has no OCR.",
-  "DocumentTooLarge": "Document is larger than the <Megabytes> MB reading limit.",
+  "DocumentTooLarge": "Document is larger than the <Max> reading limit.",
   "DocumentTypeUnsupported": "ReadDocument reads <Supported>; '<Extension>' isn't one of them. Use ReadWorkspaceFile for text files.",
   "DocumentUnreadable": "Couldn't read <Path> as a document: <Reason>",
   "DotNetPackageFilterInvalid": "Error: filter must be '', 'outdated' or 'vulnerable'.",
