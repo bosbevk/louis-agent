@@ -308,6 +308,12 @@ behaviour unchanged, one source for every environment. Skill 18 in [GOAL.md](../
   `OTEL_*`, `PATH`, `CONFIG_DIRECTORY` and EF's design-time factory stay as they are, each with a one-line comment
   saying why: read before configuration exists, or another tool's own contract. `AGENT_WORKING_DIRECTORY` stays a
   per-process value.
+- **2026-12-01, second review B1, how a text setting reads blank as none: "In each setter".** Each text setting in
+  core's and the evals' settings reads blank as none where it is set, one line each with C#'s `field` keyword, as the
+  accounts' settings and the packs already do.
+- **2026-12-01, second review B2, how a bound choice refuses a number: "A converter on each enum".** A
+  `SettingChoiceConverter<TEnum>` in `LouisAgent.Choices` reads what the binder hands it through `SettingChoice`, and
+  each choice enum a host binds names it, so the binder refuses a number or an unknown word and names the key.
 
 ---
 [Docs index](../README.md) · Related: [Plans](README.md) · [Work log](../work-log.md)
