@@ -3,6 +3,7 @@ using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Hosting.Builder.Messages;
 using LouisAgent.Core.Hosting.Builder.Messages.Holes;
+using LouisAgent.Core.Hosting.Builder.Messages.Holes.Settings;
 using LouisAgent.Core.Hosting.Builder.PackSettings;
 
 namespace LouisAgent.Core.Hosting.Builder;

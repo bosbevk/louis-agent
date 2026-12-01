@@ -285,10 +285,13 @@ that needs the real toolset uses your enum member, never a sample and never a st
 ## 5. Give it settings (when it needs them)
 
 A pack reads its own settings in its own options class, never through core's `AgentOptions`. The docs pack's is the
-pattern (`packs/tools/LouisAgent.Packs.Docs/DocsOptions.cs`): a class that implements `IPackOptions` from
-`LouisAgent.Composition`, names its own section of the host's configuration with `static string Section =>
-"Packs:Docs"`, and has one settable property per setting with its default. A range goes on the property as the data
-annotations' `[Range]` or `[Required]`. The pack takes the options in its constructor and says what is missing through
+pattern (`packs/tools/LouisAgent.Packs.Docs/DocsOptions.cs`): a class that names itself in `IPackOptions` from
+`LouisAgent.Composition`, as `DocsOptions : IPackOptions<DocsOptions>`, names its own section of the host's
+configuration with `static string Section => "Packs:Docs"`, and has one settable property per setting with its
+default. The interface asks for a class with a public parameterless constructor, which is what the builder needs to
+bind it, so a struct or a type that only takes values in its constructor doesn't compile. A class that names another
+type, `IPackOptions<SomethingElse>`, compiles, but stops the start with a message that names it and the rule. A range
+goes on the property as the data annotations' `[Range]` or `[Required]`. The pack takes the options in its constructor and says what is missing through
 `MissingSettings`, by the setting's key, such as `Packs:Docs:Root`.
 
 The program never builds the options. When the pack is asked for by its type, `AddPack<DocsPack>()`, the builder binds

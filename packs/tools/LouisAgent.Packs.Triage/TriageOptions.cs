@@ -10,7 +10,7 @@ namespace LouisAgent.Packs.Triage;
 /// A pack's settings type: the builder binds it from its section when the pack is asked for by its type, and a blank
 /// value counts as none.
 /// </remarks>
-public sealed class TriageOptions : IPackOptions
+public sealed class TriageOptions : IPackOptions<TriageOptions>
 {
     private string? _runs;
     private string? _people;

@@ -10,7 +10,7 @@ namespace LouisAgent.Packs.Docs;
 /// A pack's settings type: the builder binds it from its section when the pack is asked for by its type, and a blank
 /// value counts as none.
 /// </remarks>
-public sealed class DocsOptions : IPackOptions
+public sealed class DocsOptions : IPackOptions<DocsOptions>
 {
     private string? _root;
 

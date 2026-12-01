@@ -561,8 +561,10 @@ The catalogue comes from one source: `AddCatalog(…)` hands over a whole one bu
 by its type, and an agent only ever asks by type. `AddPack<T>()` has no `new()` constraint: a type resolves to the
 instance the host added, else to its constructor that takes only settings, else to its parameterless one, else
 start-up stops with the pack's name and how to add it. A pack's settings are an options type that says its own section
-of the host's configuration through `IPackOptions` (in `LouisAgent.Composition`), such as `Packs:Docs`: the builder
-binds each one from its section, checks the data annotations' ranges on it with `Validator.TryValidateObject`, so a
+of the host's configuration through `IPackOptions<TSelf>` (in `LouisAgent.Composition`), such as `Packs:Docs`. The
+type names itself, `DocsOptions : IPackOptions<DocsOptions>`, and the interface's constraint asks for a class with a
+public parameterless constructor, so a type the builder can't bind doesn't compile; one that names another type stops
+start-up with `SettingsNameAnotherType`, naming it and the rule. The builder binds each one from its section, checks the data annotations' ranges on it with `Validator.TryValidateObject`, so a
 value out of range stops the program at `AddLouisAgent` naming its key, and keeps it on the host's services, so it is
 bound once. `AddLouisAgent` hands the builder `builder.Configuration` for this, and a pack reads the configuration as
 it stands when `AddLouisAgent` runs: a source added after that call is not seen. The same type asked for twice

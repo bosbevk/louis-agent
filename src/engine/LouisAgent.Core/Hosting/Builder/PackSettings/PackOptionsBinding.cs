@@ -3,7 +3,8 @@ using System.Reflection;
 using LouisAgent.Composition.Messages;
 using LouisAgent.Composition.Packs.Settings;
 using LouisAgent.Core.Hosting.Builder.Messages;
-using LouisAgent.Core.Hosting.Builder.Messages.Holes;
+using LouisAgent.Core.Agent.Catalog;
+using LouisAgent.Core.Hosting.Builder.Messages.Holes.Settings;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -46,9 +47,27 @@ internal sealed class PackOptionsBinding(IConfiguration configuration, IServiceC
     private static bool TakesSettings(ParameterInfo[] parameters) =>
         parameters.Any(IsSetting) && parameters.All(parameter => IsSetting(parameter) || parameter.IsOptional);
 
-    /// <summary>A parameter whose type is a pack's settings.</summary>
-    private static bool IsSetting(ParameterInfo parameter) =>
-        typeof(IPackOptions).IsAssignableFrom(parameter.ParameterType);
+    /// <summary>
+    /// A parameter whose type is a pack's settings, naming itself. Settings that name another type stop the build
+    /// here with the rule they break, since the generic binding can't take them.
+    /// </summary>
+    private static bool IsSetting(ParameterInfo parameter)
+    {
+        var type = parameter.ParameterType;
+        var declared = DeclaredSelf(type);
+        if (declared is null) return false;
+
+        var another = new SettingsNameAnotherTypeHoles(type.Name, declared.Name);
+        if (declared != type)
+            throw new AgentCatalogException(MessageText.Format(BuilderErrorMessage.SettingsNameAnotherType, another));
+        return true;
+    }
+
+    /// <summary>The type a pack's settings name as themselves, or none when the type isn't a pack's settings.</summary>
+    private static Type? DeclaredSelf(Type type) => type.GetInterfaces()
+        .FirstOrDefault(declared => declared.IsGenericType &&
+                                    declared.GetGenericTypeDefinition() == typeof(IPackOptions<>))
+        ?.GetGenericArguments()[0];
 
     /// <summary>A setting bound from its section, or an optional parameter's default.</summary>
     private object? ArgumentFor(ParameterInfo parameter) =>
@@ -70,7 +89,7 @@ internal sealed class PackOptionsBinding(IConfiguration configuration, IServiceC
     /// The settings read from their section, the defaults kept for what it doesn't set; a value outside its range
     /// stops the program, naming its key.
     /// </summary>
-    private TOptions Bind<TOptions>() where TOptions : class, IPackOptions, new()
+    private TOptions Bind<TOptions>() where TOptions : class, IPackOptions<TOptions>, new()
     {
         var options = new TOptions();
         configuration.GetSection(TOptions.Section).Bind(options);
@@ -86,7 +105,8 @@ internal sealed class PackOptionsBinding(IConfiguration configuration, IServiceC
     }
 
     /// <summary>One refusal, under the setting's key in the host's configuration.</summary>
-    private static string Refused<TOptions>(ValidationResult refusal) where TOptions : IPackOptions
+    private static string Refused<TOptions>(ValidationResult refusal)
+        where TOptions : class, IPackOptions<TOptions>, new()
     {
         var refused = new PackSettingRefusedHoles($"{TOptions.Section}:{refusal.MemberNames.FirstOrDefault()}",
             refusal.ErrorMessage ?? "");

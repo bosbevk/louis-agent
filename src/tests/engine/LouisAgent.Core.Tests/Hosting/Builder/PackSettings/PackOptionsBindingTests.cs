@@ -1,5 +1,6 @@
 using LouisAgent.Composition.Packs;
 using LouisAgent.Composition.Packs.Settings;
+using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Hosting.Builder;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -58,6 +59,21 @@ public class PackOptionsBindingTests
             Throws.TypeOf<OptionsValidationException>().With.Message.Contains("Packs:Sample:Most"));
 
     /// <summary>
+    /// A settings type that names another type as itself stops the catalogue being built, naming the type and the rule
+    /// it breaks, before anything is bound.
+    /// </summary>
+    [Test]
+    public void SettingsThatNameAnotherType_StopTheBuild_NamingTheRule()
+    {
+        var builder = new LouisAgentBuilder(new ServiceCollection(), new ConfigurationBuilder().Build());
+
+        Assert.That(() => builder.AddPack<BorrowedPack>().BuildCatalog(),
+            Throws.TypeOf<AgentCatalogException>().With.Message
+                .Contains("'BorrowedOptions'").And.Message.Contains("IPackOptions<SampleOptions>")
+                .And.Message.Contains("BorrowedOptions : IPackOptions<BorrowedOptions>"));
+    }
+
+    /// <summary>
     /// The sample pack, asked for by its type on a builder over a configuration holding only these settings.
     /// </summary>
     private static SamplePack PackFrom(IServiceCollection services, params (string Key, string Value)[] settings)
@@ -70,7 +86,7 @@ public class PackOptionsBindingTests
     }
 
     /// <summary>A pack's settings: the most it does at once, five unless the host says so, at least one.</summary>
-    public sealed class SampleOptions : IPackOptions
+    public sealed class SampleOptions : IPackOptions<SampleOptions>
     {
         /// <summary>Its section.</summary>
         public static string Section => "Packs:Sample";
@@ -78,6 +94,34 @@ public class PackOptionsBindingTests
         /// <summary>The most it does at once.</summary>
         [System.ComponentModel.DataAnnotations.Range(1, int.MaxValue)]
         public int Most { get; set; } = 5;
+    }
+
+    /// <summary>
+    /// Settings that name the sample's type where their own belongs, which the compiler lets through.
+    /// </summary>
+    public sealed class BorrowedOptions : IPackOptions<SampleOptions>
+    {
+        /// <summary>Its section.</summary>
+        public static string Section => "Packs:Borrowed";
+    }
+
+    /// <summary>A pack that takes the borrowed settings.</summary>
+    public sealed class BorrowedPack(BorrowedOptions options) : IAgentPack
+    {
+        /// <summary>The settings it was made with.</summary>
+        public BorrowedOptions Options { get; } = options;
+
+        /// <summary>Its name.</summary>
+        public string Name => "borrowed";
+
+        /// <summary>No toolsets.</summary>
+        public IReadOnlyList<PackToolset> Toolsets => [];
+
+        /// <summary>No prompts.</summary>
+        public IFileProvider Prompts { get; } = new NullFileProvider();
+
+        /// <summary>Needs no other pack.</summary>
+        public IReadOnlyList<string> Requires => [];
     }
 
     /// <summary>A pack that takes its settings and, optionally, a note.</summary>

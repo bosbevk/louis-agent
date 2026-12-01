@@ -10,7 +10,7 @@ namespace LouisAgent.Packs.Leads;
 /// A pack's settings type: the builder binds it from its section when the pack is asked for by its type. A blank
 /// value counts as none, and a blank sender keeps the default.
 /// </remarks>
-public sealed class LeadsOptions : IPackOptions
+public sealed class LeadsOptions : IPackOptions<LeadsOptions>
 {
     /// <summary>The sender when none is set: the site's guide.</summary>
     private const string DefaultFrom = "guide@louis-agent.dev";

@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Hosting.Builder.Messages.Holes;
+using LouisAgent.Core.Hosting.Builder.Messages.Holes.Settings;
 
 namespace LouisAgent.Core.Hosting.Builder.Messages;
 
@@ -34,6 +35,14 @@ public enum BuilderErrorMessage
     [Description("{Key}: {Reason}")]
     [Holes(typeof(PackSettingRefusedHoles))]
     PackSettingRefused,
+
+    [Description(
+        """
+        The settings type '{Type}' implements IPackOptions<{Declared}>, so the builder can't bind it.
+        A pack's settings name themselves: {Type} : IPackOptions<{Type}>.
+        """)]
+    [Holes(typeof(SettingsNameAnotherTypeHoles))]
+    SettingsNameAnotherType,
 
     [Description(
         """

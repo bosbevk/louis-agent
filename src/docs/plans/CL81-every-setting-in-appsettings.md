@@ -262,6 +262,13 @@ behaviour unchanged, one source for every environment. Skill 18 in [GOAL.md](../
   the packs. A cap is the tool's own working and stays a named constant inside it; one becomes a setting only when a
   host shows a need for it. A message that states a size takes a hole filled from that constant (the docs pack's
   "over 1 MB"), and a test holds that every number a tool's description states equals its constant.
+- **2026-12-01, step 7e, the settings type's shape: "a self-typed interface".** From a review finding: `IPackOptions`
+  asked nothing of the type, while binding needs a class with a parameterless constructor, so a third party's struct
+  compiled and failed at start-up inside reflection. Louis: "IPackOptions<TSelf> where TSelf : class,
+  IPackOptions<TSelf>, new(), with static abstract string Section; every options type declares itself
+  (DocsOptions : IPackOptions<DocsOptions>)". `Bind<TOptions>` takes the same constraint; `IsSetting` holds a type
+  that names itself, and one that names another type stops the catalogue build with a message naming the type and
+  the rule, not `MakeGenericMethod`'s `ArgumentException`.
 
 ---
 [Docs index](../README.md) · Related: [Plans](README.md) · [TODO](../../../TODO.md)
