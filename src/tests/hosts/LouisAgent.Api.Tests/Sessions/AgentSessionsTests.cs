@@ -15,6 +15,7 @@ using LouisAgent.Core.Agent.Toolsets;
 using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Hosting.Engines;

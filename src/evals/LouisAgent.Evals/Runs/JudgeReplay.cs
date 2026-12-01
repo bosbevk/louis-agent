@@ -1,3 +1,5 @@
+using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Llm.Replay;
 using LouisAgent.Core.Sessions.Replay;
 using LouisAgent.Core.Sessions.Replay.Store;

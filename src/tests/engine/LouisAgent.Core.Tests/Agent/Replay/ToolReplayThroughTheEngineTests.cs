@@ -2,6 +2,8 @@ using LouisAgent.Choices;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Toolsets;
+using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Prompting.Providers;
 using LouisAgent.Core.Sessions.Replay;
 using LouisAgent.Core.Usage.Records;

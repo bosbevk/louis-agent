@@ -1,3 +1,5 @@
+using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Sessions.Replay;
 
 namespace LouisAgent.Core.Sessions.Messages.Holes;

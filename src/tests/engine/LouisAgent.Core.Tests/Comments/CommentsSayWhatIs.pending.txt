@@ -86,7 +86,6 @@ packs/tools/LouisAgent.Packs.Web/FetchedBody.cs
 packs/tools/LouisAgent.Packs.Web/PageText.cs
 packs/tools/LouisAgent.Packs.Web/Quotes/QuoteMatch.cs
 packs/web/LouisAgent.Packs.Files.Web/Views/FileViewer.razor.cs
-src/engine/LouisAgent.Choices/SettingChoice.cs
 src/engine/LouisAgent.Choices/WireExtensions.cs
 src/engine/LouisAgent.Composition/Agents/AgentAddress.cs
 src/engine/LouisAgent.Composition/Guardrails/Messages/GuardrailToolMessage.cs
@@ -237,7 +236,6 @@ src/engine/LouisAgent.Core/Sessions/Files/TurnSessionFiles.cs
 src/engine/LouisAgent.Core/Sessions/Replay/ReplayClock.cs
 src/engine/LouisAgent.Core/Sessions/Replay/ReplayTrial.cs
 src/engine/LouisAgent.Core/Sessions/Replay/Store/ReplayKind.cs
-src/engine/LouisAgent.Core/Sessions/Replay/WebReplayMode.cs
 src/engine/LouisAgent.Core/Sessions/SessionAttachments.cs
 src/engine/LouisAgent.Core/Sessions/SubSessions/AgentWork.cs
 src/engine/LouisAgent.Core/Sessions/SubSessions/SubSessionEvent.cs

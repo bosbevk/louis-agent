@@ -13,6 +13,7 @@ using System.Net;
 using System.Text;
 using System.Text.Json;
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Delegation;
 using LouisAgent.Core.Delegation.Agents;

@@ -1,5 +1,7 @@
 using System.Text.Json;
 using LouisAgent.Core.Agent.Replay;
+using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Sessions.Replay;
 using LouisAgent.Testing.Replay;
 using Microsoft.Extensions.AI;

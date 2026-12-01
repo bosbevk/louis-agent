@@ -2,6 +2,7 @@ using LouisAgent.Composition.Web.Rendering;
 using LouisAgent.Composition.Web.Messages;
 using LouisAgent.Composition.Messages;
 using LouisAgent.Composition.Web.Browsing;
+using LouisAgent.Composition.Web.Choices;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Messages;

@@ -1,3 +1,4 @@
+using LouisAgent.Composition.Web.Choices;
 using LouisAgent.Composition.Web.Rendering;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Limits;

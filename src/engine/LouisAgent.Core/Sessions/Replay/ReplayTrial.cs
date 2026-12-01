@@ -1,4 +1,6 @@
 using LouisAgent.Composition.Messages;
+using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Messages;
 using LouisAgent.Core.Sessions.Messages;
 

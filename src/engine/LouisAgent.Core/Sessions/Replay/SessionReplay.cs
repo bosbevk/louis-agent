@@ -3,6 +3,8 @@ using LouisAgent.Core.Sessions.Messages;
 using LouisAgent.Core.Sessions.Messages.Holes;
 using LouisAgent.SessionStream.Wire.Requests;
 using LouisAgent.Choices;
+using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Choices;
 
 namespace LouisAgent.Core.Sessions.Replay;
 

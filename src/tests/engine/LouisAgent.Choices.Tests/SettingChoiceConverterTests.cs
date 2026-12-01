@@ -14,7 +14,21 @@ public class SettingChoiceConverterTests
     public enum Lock
     {
         Shut,
-        [JsonStringEnumMemberName("wide-open")] WideOpen,
+        [JsonStringEnumMemberName("wide-open")][SettingAlias("open")] WideOpen,
+    }
+
+    /// <summary>A member's other name, declared on it, reads as the member, by the parser and the binder alike.</summary>
+    [Test]
+    public void AnAliasOnAMember_ReadsAsTheMember()
+    {
+        bool read = SettingChoice.TryParse("OPEN", out Lock? parsed);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That((read, parsed), Is.EqualTo((true, (Lock?)Lock.WideOpen)));
+            Assert.That(Converter.ConvertFromInvariantString("open"), Is.EqualTo(Lock.WideOpen));
+            Assert.That(SettingChoice.Names<Lock>(), Is.EqualTo(new[] { "shut", "wide-open" }), "an alias is no name");
+        });
     }
 
     /// <summary>The converter the binder finds for the enum.</summary>

@@ -4,6 +4,8 @@ using LouisAgent.Core.Agent.Toolsets;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Turns;
 using LouisAgent.Core.Agent.Turns.Guards;
+using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Pricing.Prices;
 using LouisAgent.Core.Prompting.Providers;
 using LouisAgent.Core.Sessions.Replay;

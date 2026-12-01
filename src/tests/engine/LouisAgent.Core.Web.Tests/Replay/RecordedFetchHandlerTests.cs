@@ -1,5 +1,7 @@
 using System.Net;
 using System.Text;
+using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Sessions.Replay;
 using LouisAgent.Core.Web.Replay;

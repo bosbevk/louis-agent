@@ -11,6 +11,7 @@ using LouisAgent.Core.Web.Messages;
 using LouisAgent.Core.Web.Rendering.Providers;
 using LouisAgent.Core.Web.Rendering.Setups;
 using LouisAgent.Choices;
+using LouisAgent.Composition.Web.Choices;
 
 namespace LouisAgent.Core.Web.Rendering;
 

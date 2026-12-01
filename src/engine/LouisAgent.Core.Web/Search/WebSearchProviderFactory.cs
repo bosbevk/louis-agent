@@ -9,6 +9,7 @@ using LouisAgent.Core.Web.Messages;
 using LouisAgent.Core.Web.Search.Providers;
 using LouisAgent.Core.Web.Search.Setups;
 using LouisAgent.Choices;
+using LouisAgent.Composition.Web.Choices;
 
 namespace LouisAgent.Core.Web.Search;
 

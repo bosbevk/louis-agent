@@ -1,5 +1,7 @@
 using LouisAgent.Api.Config.Limits;
 using LouisAgent.Api.Sessions.Requests;
+using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Sessions.Replay;
 using LouisAgent.SessionStream.Wire.Requests;
 

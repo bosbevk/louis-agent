@@ -8,6 +8,7 @@ using LouisAgent.Composition.Web.Fetching;
 using LouisAgent.Composition.Web.Rendering;
 using LouisAgent.Composition.Web.Search;
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Pricing.Rates;
 using LouisAgent.Core.Sessions.Files;

@@ -21,6 +21,8 @@ using LouisAgent.Api.Sessions.Work;
 using LouisAgent.SessionStream.Wire.Replies.Work;
 using LouisAgent.Choices;
 using LouisAgent.Core.Agent.Toolsets;
+using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Hosting.SessionLlms;
 using LouisAgent.Core.Prompting.Roles;

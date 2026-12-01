@@ -5,6 +5,8 @@ using LouisAgent.Core.Sessions.SubSessions;
 using LouisAgent.Core.Agent.Toolsets;
 using LouisAgent.Api.Sessions;
 using LouisAgent.Core.Agent;
+using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Prompting.Providers;
 using LouisAgent.Core.Sessions.Replay;
 using LouisAgent.Core.Usage.Records;
