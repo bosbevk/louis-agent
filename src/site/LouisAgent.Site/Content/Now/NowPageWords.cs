@@ -21,11 +21,8 @@ public static class NowPageWords
     /// <summary>Where the project's records are kept, on GitHub's main branch.</summary>
     private const string Records = "https://github.com/bosbevk/louis-agent/blob/main";
 
-    /// <summary>The work log on GitHub, what was finished, day by day.</summary>
+    /// <summary>The work log on GitHub: what is still open, and what was finished, day by day.</summary>
     public const string WorkLogOnGitHub = $"{Records}/src/docs/work-log.md";
-
-    /// <summary>The TODO on GitHub, what is still open.</summary>
-    public const string TodoOnGitHub = $"{Records}/TODO.md";
 
     /// <summary>The site's name, which ends every page's title.</summary>
     private const string SiteName = "louis-agent";
@@ -46,7 +43,6 @@ public static class NowPageWords
             """,
         NowPagePart.Records => "Our records on GitHub",
         NowPagePart.WorkLog => "The work log on GitHub",
-        NowPagePart.Todo => "The to-do list on GitHub",
         _ => throw new ArgumentOutOfRangeException(nameof(part), part, null)
     });
 
