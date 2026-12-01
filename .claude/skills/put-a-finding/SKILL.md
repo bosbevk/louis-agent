@@ -23,6 +23,9 @@ clashes with the brief. A layout or naming question. A test that can't be writte
 
 **No:** a mechanical call, such as a local variable's name or a test's wording.
 
+**Not this skill's:** a finding Louis brings to be checked, such as Rider's options pasted into a thread. That is
+`/investigate-a-finding`'s, which researches the code, our rules and the field before it recommends.
+
 ## How to put it
 
 The order matters. The research comes before anything is said, so the recommendation rests on it.
