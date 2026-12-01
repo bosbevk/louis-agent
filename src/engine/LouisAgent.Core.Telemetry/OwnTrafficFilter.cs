@@ -5,9 +5,8 @@ using OpenTelemetry;
 namespace LouisAgent.Core.Telemetry;
 
 /// <summary>
-/// Leaves our calls to the collector out of the traces (F52 step 4b): an <c>HttpClient</c> span whose address starts
-/// with the OTLP endpoint is not exported. The trace exporter's own sends are already hidden by the SDK; the log
-/// sink's are not, as it sends on its own client, so without this every batch of log lines would be a span.
+/// Leaves our calls to the collector out of the traces: an <c>HttpClient</c> span whose address starts with the OTLP
+/// endpoint is not exported, since the log sink sends on its own client and every batch of log lines would be a span.
 /// </summary>
 /// <remarks>
 /// A filter stage in the export pipeline (Pipes and Filters, Hohpe and Woolf): the SDK hands each ended span to its
@@ -19,7 +18,10 @@ internal sealed class OwnTrafficFilter : BaseProcessor<Activity>
     /// <summary>The source .NET's <c>HttpClient</c> traces its calls on.</summary>
     private const string HttpSource = "System.Net.Http";
 
-    /// <summary>The collector's address, read once; every call to it starts with it.</summary>
+    /// <summary>
+    /// The collector's address, read once from OpenTelemetry's own variable, as its exporter reads it; every call to
+    /// it starts with it.
+    /// </summary>
     private readonly string? _endpoint =
         Environment.GetEnvironmentVariable(AgentLogging.OtlpEndpointVariable)?.Trim().TrimEnd('/');
 

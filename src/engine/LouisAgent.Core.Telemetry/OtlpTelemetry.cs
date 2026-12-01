@@ -50,7 +50,10 @@ public sealed class OtlpTelemetry : IHostTelemetry
     {
     }
 
-    /// <summary>Whether a collector is named the standard way.</summary>
+    /// <summary>
+    /// Whether a collector is named the standard way: OTEL_EXPORTER_OTLP_ENDPOINT, OpenTelemetry's own variable, which
+    /// its exporter reads itself, so it stays in the environment and never becomes a setting of ours.
+    /// </summary>
     private static bool HasEndpoint =>
         !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(AgentLogging.OtlpEndpointVariable));
 

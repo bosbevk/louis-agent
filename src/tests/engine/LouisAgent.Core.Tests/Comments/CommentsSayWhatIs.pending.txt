@@ -132,7 +132,6 @@ src/engine/LouisAgent.Core.Anthropic/ToolSearch/ToolSearchChatClient.cs
 src/engine/LouisAgent.Core.Ollama/OllamaPart.cs
 src/engine/LouisAgent.Core.OpenAi/OpenAiCompatibleProvider.cs
 src/engine/LouisAgent.Core.OpenAi/OpenAiPart.cs
-src/engine/LouisAgent.Core.Telemetry/OwnTrafficFilter.cs
 src/engine/LouisAgent.Core.Telemetry/TelemetryPart.cs
 src/engine/LouisAgent.Core.Web/Browsing/Policy/RenderPolicy.cs
 src/engine/LouisAgent.Core.Web/Browsing/Policy/RenderVerdict.cs

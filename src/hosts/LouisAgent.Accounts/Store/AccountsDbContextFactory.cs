@@ -33,7 +33,10 @@ public sealed class AccountsDbContextFactory : IDesignTimeDbContextFactory<Accou
         .Configure<IdentityOptions>(identity => identity.Stores.SchemaVersion = SchemaVersion)
         .BuildServiceProvider();
 
-    /// <summary>The context on the configured server, or on the placeholder.</summary>
+    /// <summary>
+    /// The context on the server the environment names, or on the placeholder. EF's design-time tools call this with
+    /// no host and no configuration, so the environment is all there is to read.
+    /// </summary>
     public AccountsDbContext CreateDbContext(string[] args) =>
         new(Options(Environment.GetEnvironmentVariable(Setting) ?? Placeholder));
 
