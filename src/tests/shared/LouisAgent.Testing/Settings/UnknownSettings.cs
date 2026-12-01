@@ -12,9 +12,6 @@ public static class UnknownSettings
     /// <summary>Where the platform's own variables start: what a host, .NET, OpenTelemetry and git read.</summary>
     private static readonly string[] PlatformPrefixes = ["ASPNETCORE_", "DOTNET_", "OTEL_", "GIT_CONFIG_"];
 
-    /// <summary>What a launch profile may set that is the host's and no setting: where its .env files are.</summary>
-    private const string ConfigDirectory = "CONFIG_DIRECTORY";
-
     /// <summary>The settings files beside a program, each for one environment.</summary>
     private static readonly string[] EnvironmentFiles =
         ["appsettings.Development.json", "appsettings.Docker.json", "appsettings.Production.json"];
@@ -54,7 +51,7 @@ public static class UnknownSettings
 
     /// <summary>Whether a variable is the platform's own, read by the host, .NET, OpenTelemetry or git.</summary>
     private static bool IsPlatforms(string key) =>
-        key == ConfigDirectory || PlatformPrefixes.Any(prefix => key.StartsWith(prefix, StringComparison.Ordinal));
+        PlatformPrefixes.Any(prefix => key.StartsWith(prefix, StringComparison.Ordinal));
 
     /// <summary>Whether the file names the key, itself or as a map or a list it sits under.</summary>
     private static bool IsNamed(string key, IReadOnlyList<(string Key, bool Open)> named) =>

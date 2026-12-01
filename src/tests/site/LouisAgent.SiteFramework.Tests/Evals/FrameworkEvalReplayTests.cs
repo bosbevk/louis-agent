@@ -4,7 +4,6 @@ using LouisAgent.Core.Anthropic;
 using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Hosting.Builder;
-using LouisAgent.Core.Hosting.EnvFiles;
 using LouisAgent.Core.Web;
 using LouisAgent.Evals.Files.Json;
 using LouisAgent.Identities.Framework;
@@ -48,12 +47,11 @@ public class FrameworkEvalReplayTests
     };
 
     /// <summary>
-    /// The catalogue the framework site's program builds: the .env files loaded, then the framework Orbi with one
-    /// line, its docs pack's settings read from the environment, as the host reads them.
+    /// The catalogue the framework site's program builds: the framework Orbi with one line, its docs pack's settings
+    /// read from the environment, as the host reads them.
     /// </summary>
     private static AgentCatalog FrameworkCatalogue()
     {
-        HostEnvironment.Load();
         var configuration = new ConfigurationBuilder().AddEnvironmentVariables().Build();
         return new LouisAgentBuilder(new ServiceCollection(), configuration).AddFrameworkOrbi().BuildCatalog();
     }

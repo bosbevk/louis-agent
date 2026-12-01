@@ -7,8 +7,7 @@
       "launchBrowser": true,
       "applicationUrl": "http://127.0.0.1:5083",
       "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development",
-        "CONFIG_DIRECTORY": "../config"
+        "ASPNETCORE_ENVIRONMENT": "Development"
       }
     }
   }

@@ -17,9 +17,9 @@ public class ShippedPricesTests
         Assert.That(table.AsOf, Is.Not.Null.And.Not.Empty);
     }
 
-    [TestCase("claude-haiku-5-5")] // config/.env.anthropic
+    [TestCase("claude-haiku-5-5")] // the anthropic profile's, in the programs' appsettings.json
     [TestCase("claude-haiku-4-5-20251001")]
-    [TestCase("llama3.1")] // config/.env.ollama
+    [TestCase("llama3.1")] // the ollama profile's
     [TestCase("qwen2.5:0.5b")]
     public void ShippedTable_PricesTheProfilesModels(string model) =>
         Assert.That(Shipped().Find(model), Is.Not.Null);

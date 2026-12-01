@@ -32,13 +32,6 @@ public enum ConfigErrorMessage
     [Holes(typeof(LlmProfileInvalidHoles))]
     LlmProfileInvalid,
 
-    [Description("'{Key}' is not a setting name.")]
-    [Holes(typeof(NotASettingNameHoles))]
-    NotASettingName,
-
-    [Description("A setting's value is one line.")]
-    SettingValueNotOneLine,
-
     [Description("""
                  Agent:HostTimeZone '{Value}' isn't a time zone this machine knows: use an IANA name such as Europe/London, or leave it empty for the machine's own.
                  """)]

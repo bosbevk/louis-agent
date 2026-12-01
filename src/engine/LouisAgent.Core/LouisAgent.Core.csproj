@@ -50,7 +50,6 @@
       <InternalsVisibleTo Include="LouisAgent.Api.Testing" />
       <InternalsVisibleTo Include="LouisAgent.Api.Tests" />
       <InternalsVisibleTo Include="LouisAgent.Identities.Framework.Tests" />
-      <PackageReference Include="dotenv.net" Version="4.2.0" />
       <PackageReference Include="Microsoft.Extensions.AI" Version="10.10.0" />
       <PackageReference Include="Microsoft.Extensions.FileProviders.Composite" Version="10.0.13" />
       <PackageReference Include="Microsoft.Extensions.FileProviders.Embedded" Version="10.0.13" />

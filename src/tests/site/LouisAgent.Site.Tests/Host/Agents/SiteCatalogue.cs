@@ -2,7 +2,6 @@ using LouisAgent.Agents.Guide;
 using LouisAgent.Agents.Showroom;
 using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Hosting.Builder;
-using LouisAgent.Core.Hosting.EnvFiles;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -22,14 +21,8 @@ public static class SiteCatalogue
             .AddWheatfieldKitchen().AddKoringlandAttorneys().AddSeemeeuGuesthouse()
             .BuildCatalog();
 
-    /// <summary>
-    /// The catalogue with the settings the .env files and the environment give, as the host reads them.
-    /// </summary>
-    public static AgentCatalog FromEnvironment()
-    {
-        HostEnvironment.Load();
-        return Of(new ConfigurationBuilder().AddEnvironmentVariables().Build());
-    }
+    /// <summary>The catalogue with the settings the environment gives, as the host reads them.</summary>
+    public static AgentCatalog FromEnvironment() => Of(new ConfigurationBuilder().AddEnvironmentVariables().Build());
 
     /// <summary>The catalogue with made-up settings, for a test that asks only who the site's agents are.</summary>
     public static AgentCatalog ForATest() =>

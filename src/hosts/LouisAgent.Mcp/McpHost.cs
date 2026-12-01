@@ -1,5 +1,4 @@
 using LouisAgent.Core.Hosting.Builder.ProgramFiles;
-using LouisAgent.Core.Hosting.EnvFiles;
 using LouisAgent.Mcp.Config;
 using LouisAgent.Mcp.Transport;
 using Microsoft.AspNetCore.Builder;
@@ -25,12 +24,11 @@ namespace LouisAgent.Mcp;
 public static class McpHost
 {
     /// <summary>
-    /// The builder for the transport <c>Mcp:Transport</c> names, read ahead after the <c>.env</c> files are loaded:
-    /// .NET's console host for stdio, a web host for HTTP. The choice is kept on its services for the MCP server.
+    /// The builder for the transport <c>Mcp:Transport</c> names, read ahead: .NET's console host for stdio, a web host
+    /// for HTTP. The choice is kept on its services for the MCP server.
     /// </summary>
     public static IHostApplicationBuilder CreateBuilder(string[] args)
     {
-        HostEnvironment.Load();
         var transport = McpTransportSetting.From(args);
         IHostApplicationBuilder builder = transport == McpTransport.Http
             ? WebApplication.CreateBuilder(args)

@@ -6,7 +6,6 @@ using LouisAgent.Choices;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Config.Settings;
 using LouisAgent.Core.Hosting;
-using LouisAgent.Core.Hosting.EnvFiles;
 using Microsoft.Extensions.Hosting;
 using LouisAgent.Core.Llm;
 using LouisAgent.Core.Logging;
@@ -43,7 +42,6 @@ const string orchestratorTag = "orchestrator";
 TimeSpan fixTimeout = TimeSpan.FromMinutes(30);
 
 SkillFileSource.Use([new CodingIdentity().Prompts]);
-HostEnvironment.Load();
 
 // Its settings and core's from this program's appsettings and the environment, as a host's builder reads them, so
 // triage lands in the same usage ledger as the fixes.
@@ -66,7 +64,7 @@ var llm = coreSettings.Llm.HostProfile();
 var agentOptions = coreSettings.Agent;
 agentOptions.WorkspaceRoot = options.ServiceRoot;
 AgentLogging.Configure(agentOptions.LogDirectory, agentOptions.LogContent);
-// It isn't built through AgentHost, so it starts its own traces; after the .env load above, so OTEL_* there count.
+// It isn't built through AgentHost, so it starts its own traces.
 OtlpTelemetry.Instance.Start(coreSettings.Limits.Host);
 var log = AgentLogging.LoggerFactory.CreateLogger("LouisAgent.Orchestrator");
 

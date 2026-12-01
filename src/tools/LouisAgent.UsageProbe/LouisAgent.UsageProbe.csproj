@@ -6,6 +6,9 @@
         <RootNamespace>LouisAgent.UsageProbe</RootNamespace>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
+        <!-- The developer's secrets, outside the repository, which a Development run reads: the coding programs', whose
+             providers the probe measures. -->
+        <UserSecretsId>louis-agent</UserSecretsId>
     </PropertyGroup>
 
     <ItemGroup>

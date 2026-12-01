@@ -1,22 +1,31 @@
-# config/: what the coding agent reads at run time
+# config/: what the coding agent's programs read as files
 
-> **Reference.** What each file here is and which are yours to fill. **Elsewhere:** every setting and how the files
-> are loaded in [Setup](../docs/SETUP.md); the model in [Models](../../../src/docs/MODELS.md).
+> **Reference.** What each file here is and which are yours to fill. **Elsewhere:** every setting and where it is read
+> from in [Setup](../docs/SETUP.md); the model in [Models](../../../src/docs/MODELS.md).
 
-A host is told this folder with `CONFIG_DIRECTORY`; with nothing set it searches upward for a folder named `config`, so
-the env files stay at its root.
+A program's settings aren't here. Each program's `appsettings.json` names every setting it reads, at its default,
+and its `appsettings.Development.json` and `appsettings.Docker.json` hold what a local run and a container change; the
+model profiles, anthropic, ollama and ollama-triage, are listed there too. The secrets live in your user-secrets store
+`louis-agent`, outside the repository, which every coding program shares:
+
+```bash
+dotnet user-secrets set "Llm:Profiles:anthropic:ApiKey" "your key" --id louis-agent
+dotnet user-secrets set "Api:ApiKey" "a key of your own" --id louis-agent
+```
+
+This folder holds what the programs read as files, and what compose reads.
 
 | File | In git | What it is |
 |---|---|---|
-| `.env.example` → `.env` | template / yours | Your non-secret settings; every setting explained in the template |
-| `.env.secrets.example` → `.env.secrets` | template / yours | Your API keys |
-| `.env.anthropic`, `.env.ollama`, `.env.ollama-triage` | tracked | LLM profiles: `LLM_PROFILE` picks the instance's, `LLM_SESSION_PROFILES` the ones a session may name |
-| `prices.json`, `rates.json` | tracked | The model price table (dated by `as_of`) and the fallback exchange rates; Puls keeps a copy, held equal by a test |
+| `.env.example` → `.env` | template / yours | What compose fills into its file when it starts the stack: the repositories folder, the model profile, the ports |
+| `secrets.env` | no | What the containers are given as their secrets, written by `../docker/settings.ps1` from your store |
+| `prices.json`, `rates.json` | tracked | The model price table (dated by `as_of`) and the fallback exchange rates |
+| `departments.yaml` | tracked | The triage team's departments |
 | `rider/` | tracked | Templates for Rider's agent-server (ACP) and MCP-client entries; replace `C:\path\to` |
 
 ```bash
 cp demos/louis-agent/config/.env.example demos/louis-agent/config/.env
-cp demos/louis-agent/config/.env.secrets.example demos/louis-agent/config/.env.secrets     # then set ANTHROPIC_API_KEY and AGENT_API_KEY
+pwsh demos/louis-agent/docker/settings.ps1     # after any change to the store
 ```
 
 The stacks that run here are in [docker/](../docker/README.md).

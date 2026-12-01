@@ -304,24 +304,6 @@ public class DeployFilesTests
     }
 
     /// <summary>
-    /// The framework's keys file is git-ignored, as every other secrets file is, and its example says what to fill
-    /// in.
-    /// </summary>
-    [Test]
-    public void TheFrameworksKeys_StayOutOfGit_AndHaveAnExample()
-    {
-        var ignored = File.ReadAllLines(Path.Combine(TestPaths.RepoRoot, ".gitignore"));
-        string example = Path.Combine(TestPaths.RepoRoot, "src/site/config/.env.secrets.framework.example");
-
-        Assert.Multiple(() =>
-        {
-            Assert.That(ignored, Does.Contain("**/config/.env.secrets.framework"));
-            Assert.That(File.Exists(example), "src/site/config/.env.secrets.framework.example");
-        });
-        Assert.That(File.ReadAllLines(example), Does.Contain("AGENT_API_KEY=").And.Contain("ADMIN_API_KEY="));
-    }
-
-    /// <summary>
     /// The app's yaml names its own app, image, identity placeholder, share and keys, and keeps the markers the
     /// script fills; it names no VM, Mongo or accounts, and it runs the site's image.
     /// </summary>

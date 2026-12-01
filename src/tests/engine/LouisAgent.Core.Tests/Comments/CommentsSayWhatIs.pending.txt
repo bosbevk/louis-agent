@@ -89,7 +89,6 @@ packs/web/LouisAgent.Packs.Files.Web/Views/FileViewer.razor.cs
 src/engine/LouisAgent.Choices/WireExtensions.cs
 src/engine/LouisAgent.Composition/Agents/AgentAddress.cs
 src/engine/LouisAgent.Composition/Guardrails/Messages/GuardrailToolMessage.cs
-src/engine/LouisAgent.Composition/Guardrails/Workspace/SensitiveFiles.cs
 src/engine/LouisAgent.Composition/Messages/ToolMessage.cs
 src/engine/LouisAgent.Composition/Packs/EmbeddedPrompts.cs
 src/engine/LouisAgent.Composition/Packs/Files/FileMediaType.cs
@@ -528,7 +527,6 @@ src/tests/engine/LouisAgent.Core.Tests/Docs/Instructions/ClaudeMdSizeTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Docs/Instructions/SkillFilesTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Docs/OldWordsTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Docs/WriteUpsTests.cs
-src/tests/engine/LouisAgent.Core.Tests/Guardrails/Workspace/SensitiveFilesTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Hosting/Builder/BuilderNamesTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Hosting/Builder/LouisAgentBuilderTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Hosting/Catalogue/ReadSamplePack.cs

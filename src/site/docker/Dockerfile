@@ -22,7 +22,6 @@ RUN rm -rf /app/docs/src/docs/films
 # The price and rate tables the usage ledger reads, the site's own copies, so the image needs no share mounted. Where
 # the docs and the tables are is in the program's appsettings.Docker.json and appsettings.Production.json.
 COPY --from=build /src/src/site/config/prices.json /src/src/site/config/rates.json /app/config/
-ENV CONFIG_DIRECTORY=/app/config
 ENV ASPNETCORE_HTTP_PORTS=8080
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s CMD curl -fs http://localhost:8080/health || exit 1

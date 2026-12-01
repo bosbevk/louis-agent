@@ -37,6 +37,15 @@ public enum PricingLogMessage
     [Holes(typeof(NoPriceTableHoles))]
     NoPriceTable,
 
+    [Description("No price table: Agent:PricesFile is unset, so usage is recorded without cost.")]
+    NoPricesFileSet,
+
+    [Description("""
+                 No exchange rates: Agent:RatesUrl gave none and Agent:RatesFile is unset, so costs are shown in {Base}.
+                 """)]
+    [Holes(typeof(NoRatesFileSetHoles))]
+    NoRatesFileSet,
+
     [Description("Rates: {Source} (as of {AsOf}, {Count} currencies)")]
     [Holes(typeof(RatesLoadedHoles))]
     RatesLoaded,

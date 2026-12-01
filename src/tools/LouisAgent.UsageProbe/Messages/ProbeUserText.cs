@@ -88,19 +88,18 @@ public enum ProbeUserText
     [Holes(typeof(ShownAsChargedHoles))]
     ShownAsCharged,
 
-    [Description("No config/.env found: copy config/.env.example to config/.env first.")]
-    NoEnvFile,
-
     [Description("Note: Agent:DisplayCurrency={Code} is set and overrides it.")]
     [Holes(typeof(DisplayCurrencyOverridesHoles))]
     DisplayCurrencyOverrides,
 
-    [Description("Restart the hosts to use it: the containers (docker compose ... up -d), and a New Chat in Rider.")]
-    RestartHosts,
+    [Description("""
+                 To use it, set Agent:HostCulture to {Name} in each program's appsettings.Development.json, in its Agent section.
+                 """)]
+    [Holes(typeof(HostCultureLineHoles))]
+    HostCultureLine,
 
-    [Description(
-        "The PC's culture (F14): costs are shown in its region's currency. Written by usage-probe --host-culture.")]
-    HostCultureComment,
+    [Description("Then start the program again: a New Chat in Rider, or the program itself.")]
+    RestartHosts,
 
     [Description("{Path}: {Count} requests; models {Models}; prices as of {AsOf}")]
     [Holes(typeof(LedgerSummaryHoles))]
@@ -120,12 +119,4 @@ public enum ProbeUserText
     [Description("Per run")] SectionPerRun,
 
     [Description("All")] SectionAll,
-
-    [Description("Updated Agent__HostCulture={Name} in {File}")]
-    [Holes(typeof(HostCultureUpdatedHoles))]
-    HostCultureUpdated,
-
-    [Description("Added Agent__HostCulture={Name} in {File}")]
-    [Holes(typeof(HostCultureAddedHoles))]
-    HostCultureAdded,
 }

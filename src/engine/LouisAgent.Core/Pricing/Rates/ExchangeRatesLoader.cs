@@ -20,12 +20,10 @@ public static class ExchangeRatesLoader
 
     /// <summary>
     /// Exchange rates for showing costs in another currency: from <c>Agent:RatesUrl</c> (Frankfurter by default),
-    /// turned into our rates.json format by <c>Agent:RatesFormat</c>'s mapper; if that can't be fetched or read within
-    /// the host's wait, from <c>Agent:RatesFile</c> or config/rates.json; empty, with a warning, if there's neither.
-    /// Failures are sorted by who can fix them: anything wrong with the address's reply (down, a new shape, or rates
-    /// from another currency) is the provider's, so it warns and uses the file; a rates file that isn't valid, or whose
-    /// base isn't <paramref name="baseCurrency"/>, is our own configuration, so it throws: costs converted at a wrong
-    /// rate are worse than not starting.
+    /// turned into ours by <c>Agent:RatesFormat</c>'s mapper, else from <c>Agent:RatesFile</c>; empty, with a warning,
+    /// if there's neither. A fault in the address's reply is the provider's, so it warns and uses the file, while a
+    /// rates file that isn't valid or isn't from <paramref name="baseCurrency"/> is ours, so it stops the start, since
+    /// costs at a wrong rate are worse than none.
     /// </summary>
     /// <param name="agent">Where the rates are: their address and its format, or their file.</param>
     /// <param name="baseCurrency">The price table's currency; the rates must be from it.</param>
@@ -63,14 +61,17 @@ public static class ExchangeRatesLoader
             }
         }
 
-        string? path = agent.RatesFile
-                       ?? (EnvFile.FindConfigDirectory(Environment.CurrentDirectory) is { } configDir
-                           ? Path.Combine(configDir, "rates.json")
-                           : null);
-        ExchangeRates rates = path is null ? ExchangeRates.Empty : ExchangeRates.Load(path);
+        if (agent.RatesFile is not { } path)
+        {
+            var unset = new NoRatesFileSetHoles(baseCurrency);
+            Log.Log(LogLevel.Warning, PricingLogMessage.NoRatesFileSet, unset);
+            return ExchangeRates.Empty;
+        }
+
+        ExchangeRates rates = ExchangeRates.Load(path);
         if (rates.IsEmpty)
         {
-            var none = new NoRatesHoles(path ?? "config/rates.json", baseCurrency);
+            var none = new NoRatesHoles(path, baseCurrency);
             Log.Log(LogLevel.Warning, PricingLogMessage.NoRates, none);
             return rates;
         }

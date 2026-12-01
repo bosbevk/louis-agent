@@ -43,40 +43,31 @@ public class LouisAgentStartupTests
     }
 
     /// <summary>
-    /// The .env files load before the program's lambda runs, so a pack the host
-    /// builds there with its settings reads them, and the host's configuration sees them too, reloaded in place so
-    /// its providers keep their order.
+    /// A config/.env beside a host is never read: a host's settings come only from its appsettings files, the
+    /// developer's user secrets and the environment, so nothing outside them can set one.
     /// </summary>
     [Test]
     [NonParallelizable]
-    public void TheEnvFiles_LoadBeforeTheLambda_AndReachTheConfiguration()
+    public void AnEnvFileBesideTheHost_IsNeverRead()
     {
         const string Setting = "LOUIS_AGENT_BUILDER_ENV_TEST";
         string folder = Directory.CreateTempSubdirectory("builder-env-").FullName;
         Directory.CreateDirectory(Path.Combine(folder, "config"));
         File.WriteAllText(Path.Combine(folder, "config", ".env"), $"{Setting}=from-the-env-file\n");
         string original = Environment.CurrentDirectory;
-        // A machine's own CONFIG_DIRECTORY would win over the test's folder, so it is set aside for the test.
-        string? configDirectory = Environment.GetEnvironmentVariable("CONFIG_DIRECTORY");
         try
         {
-            Environment.SetEnvironmentVariable("CONFIG_DIRECTORY", null);
             Environment.CurrentDirectory = folder;
             var builder = Host.CreateApplicationBuilder([]);
             string? seenInTheLambda = null;
 
             builder.AddLouisAgent(_ => seenInTheLambda = Environment.GetEnvironmentVariable(Setting));
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(seenInTheLambda, Is.EqualTo("from-the-env-file"), "a pack built in the lambda reads it");
-                Assert.That(builder.Configuration[Setting], Is.EqualTo("from-the-env-file"), "the configuration too");
-            });
+            Assert.That((seenInTheLambda, builder.Configuration[Setting]), Is.EqualTo(((string?)null, (string?)null)));
         }
         finally
         {
             Environment.CurrentDirectory = original;
-            Environment.SetEnvironmentVariable("CONFIG_DIRECTORY", configDirectory);
             Environment.SetEnvironmentVariable(Setting, null);
             Directory.Delete(folder, recursive: true);
         }

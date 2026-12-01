@@ -62,6 +62,8 @@ services:
       GIT_CONFIG_KEY_0: core.autocrlf
       GIT_CONFIG_VALUE_0: "true"
       Llm__Profile: ${LLM_PROFILE:-anthropic}
+      # How a path Rider sends maps to the container's: the repositories folder below, mounted at /repositories.
+      Acp__MountMappings: ${REPOSITORIES_PATH}=/repositories
     volumes:
       - ../../../:/workspace
       - ../skills:/skills

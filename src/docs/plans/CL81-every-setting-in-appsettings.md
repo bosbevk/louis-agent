@@ -365,6 +365,9 @@ behaviour unchanged, one source for every environment. Skill 18 in [GOAL.md](../
   user-secrets id `louis-agent-site` and the framework's API `louis-agent-framework`, so each holds its own
   `Api:ApiKey` and admin key; `deploy.ps1 secrets` reads the app's store, and the coding programs keep sharing
   `louis-agent`.
+- **2026-12-02, step 9f, the usage probe's culture: "Print the line to add".** With no `.env`, the probe says the
+  culture it found and prints the one line to put in a program's `appsettings.Development.json`; it writes no file,
+  since the framework's tool knows no demo's programs.
 - **2026-12-01, a console program started outside its folder: "Refuse, naming the folder".** A console host that
   finds no `appsettings.json` where it started stops at once with one line naming that folder and saying to start
   from the program's folder, rather than failing later on a missing key.

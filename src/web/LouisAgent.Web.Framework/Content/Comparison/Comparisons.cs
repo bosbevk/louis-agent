@@ -46,9 +46,9 @@ public static class Comparisons
             // as what each one's first sample needs, over a row on switching models and a count of Foundry's steps.
             ComparisonTopic.WhatTheFirstAnswerNeeds => new ComparisonClaim("What the first answer needs",
                 """
-                One provider's key in a settings file, or no key at all with a local model.
+                One provider's key in your user secrets, or no key at all with a local model.
                 No cloud account, no model deployment, no role to assign
-                """, "demos/louis-agent/config/.env.ollama",
+                """, "demos/louis-agent/hosts/LouisAgent.CodingApi/appsettings.json",
                 "Its first C# sample calls a Foundry project with an Azure credential",
                 "Its first .NET sample reads an Azure OpenAI deployment, endpoint and key"),
             ComparisonTopic.Languages => new ComparisonClaim("Languages", "C#, end to end, with its websites in Blazor",

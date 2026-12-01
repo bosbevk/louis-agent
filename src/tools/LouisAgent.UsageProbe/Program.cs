@@ -5,7 +5,6 @@ using LouisAgent.UsageProbe.Messages.Holes.Ledger;
 using LouisAgent.UsageProbe.Messages.Holes.Gaps;
 using LouisAgent.UsageProbe.Messages.Holes.Culture;
 using LouisAgent.Composition.Messages;
-using LouisAgent.Core.Hosting.EnvFiles;
 using LouisAgent.Core.Llm.UsageMapping;
 using LouisAgent.Core.Pricing.Prices;
 using LouisAgent.Core.Pricing.Rates;
@@ -36,13 +35,12 @@ using LouisAgent.UsageProbe.Messages;
 //   dotnet run --project src/tools/LouisAgent.UsageProbe -- --cache-gaps <usage-YYYY-MM.jsonl>
 //       (which prompt-cache lifetime; no model call)
 //   dotnet run --project src/tools/LouisAgent.UsageProbe -- --host-culture [en-ZA]
-//       (write the PC's culture to config/.env)
+//       (say the PC's culture, and the setting that gives it to a program)
 //
 // Uses the model profile Llm:Profile names in the host's settings; variables set in the shell win. Every request goes
 // to the real provider, so with Anthropic this costs money (about $0.05 on Haiku 4.5 with the default prompt).
-// --ledger only reads the file and the price table (Agent:PricesUrl, Agent:PricesFile or config/prices.json).
+// --ledger only reads the file and the price table (Agent:PricesUrl or Agent:PricesFile).
 
-HostEnvironment.Load();
 // Read before the line below makes it invariant: --host-culture writes this machine's culture (the Windows region's).
 System.Globalization.CultureInfo machineCulture = System.Globalization.CultureInfo.CurrentCulture;
 // The same numbers on every machine ($0.0546, 531,265), whatever its locale.
@@ -53,7 +51,7 @@ if (Array.IndexOf(args, "--host-culture") is var cultureArg and >= 0)
     string? given = cultureArg + 1 < args.Length && !args[cultureArg + 1].StartsWith("--")
         ? args[cultureArg + 1]
         : null;
-    Environment.Exit(WriteHostCulture(given ?? machineCulture.Name));
+    Environment.Exit(SayHostCulture(given ?? machineCulture.Name));
 }
 
 if (Array.IndexOf(args, "--ledger") is var ledgerArg and >= 0)
@@ -245,8 +243,9 @@ static string Show(long? count) => count?.ToString() ?? "null";
 
 // Prices a ledger (records written before prices were kept have no cost) and totals it per piece of work, per purpose,
 // per run and in all.
-// The containers can't see the PC's region, so its culture is written once into config/.env, which they all read.
-static int WriteHostCulture(string name)
+// A host may not see the PC's region, a container never does, so the probe says the culture it finds and the setting
+// that gives it to a program; it writes no file, since this tool knows no program's folder.
+static int SayHostCulture(string name)
 {
     if (name.Length == 0)
     {
@@ -288,19 +287,8 @@ static int WriteHostCulture(string name)
         ? MessageText.Format(ProbeUserText.RateFound, rate)
         : MessageText.Format(ProbeUserText.ShownAsCharged, asCharged));
 
-    if (EnvFile.Find(Environment.CurrentDirectory) is not { } envFile)
-    {
-        Console.Error.WriteLine(MessageText.Format(ProbeUserText.NoEnvFile));
-        return 1;
-    }
-
-    bool replaced = EnvFile.Write(envFile, "Agent__HostCulture", name,
-        MessageText.Format(ProbeUserText.HostCultureComment));
-    var updated = new HostCultureUpdatedHoles(name, envFile);
-    var added = new HostCultureAddedHoles(name, envFile);
-    Console.WriteLine(replaced
-        ? MessageText.Format(ProbeUserText.HostCultureUpdated, updated)
-        : MessageText.Format(ProbeUserText.HostCultureAdded, added));
+    var line = new HostCultureLineHoles(name);
+    Console.WriteLine(MessageText.Format(ProbeUserText.HostCultureLine, line));
     if (configuredCurrency is { } other)
     {
         var overrides = new DisplayCurrencyOverridesHoles(other);

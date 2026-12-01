@@ -5,7 +5,6 @@ using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Config.Settings;
 using LouisAgent.Core.Hosting.Engines;
-using LouisAgent.Core.Hosting.EnvFiles;
 using LouisAgent.Core.Hosting.Messages;
 using LouisAgent.Core.Hosting.Messages.Holes;
 using LouisAgent.Core.Hosting.Messages.Holes.Llms;
@@ -22,8 +21,8 @@ using Microsoft.Extensions.Logging;
 namespace LouisAgent.Core.Hosting;
 
 /// <summary>
-/// Single bootstrap shared by the CLI, ACP, API and MCP entry points: the flow only. The .env files are
-/// <see cref="HostEnvironment"/>, the roles <see cref="RoleFiles"/>, the session models
+/// Single bootstrap shared by the CLI, ACP, API and MCP entry points: the flow only. The roles are
+/// <see cref="RoleFiles"/>, the session models
 /// <see cref="SessionLlmLoader"/>, the tables <see cref="PriceTableLoader"/> and <see cref="ExchangeRatesLoader"/>,
 /// the ledger <see cref="UsageLedger"/>, the models a pack's tool may be given <see cref="ToolModels"/>, the prompt
 /// <c>SkillLoader</c> (through the engine factory), and whatever <see cref="HostServices"/> the host gave: its web, its
@@ -51,10 +50,8 @@ public static class AgentHost
     public static AgentEngine BuildToolHost(AgentCatalog catalog, CoreSettings settings, HostServices? services = null)
     {
         var agent = settings.Agent;
-        HostEnvironment.Load();
         var telemetry = (services ?? HostServices.None).TelemetryOrNone;
         AgentLogging.Configure(agent.LogDirectory, agent.LogContent, telemetry.AddSinks);
-        // After the .env files load, so OTEL_* there reach the tracer under Rider too.
         telemetry.Start(settings.Limits.Host);
         SkillFileSource.Use(catalog.Prompts);
         agent.DefaultVoice ??= catalog.DefaultVoice;
@@ -88,12 +85,9 @@ public static class AgentHost
     public static AgentHostContext Build(Func<ToolModels, AgentCatalog> catalogFor, HostServices services,
         CoreSettings settings, ILlmClientFactory? clientFactory = null)
     {
-        HostEnvironment.Load();
-
         var agent = settings.Agent;
         var telemetry = services.TelemetryOrNone;
         AgentLogging.Configure(agent.LogDirectory, agent.LogContent, telemetry.AddSinks);
-        // After the .env files load, so OTEL_* there reach the tracer under Rider too.
         telemetry.Start(settings.Limits.Host);
         return Build(settings, clientFactory ?? services.ClientFactory(), catalogFor, services);
     }

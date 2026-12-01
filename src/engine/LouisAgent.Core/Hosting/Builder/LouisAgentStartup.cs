@@ -1,7 +1,6 @@
 using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Settings;
-using LouisAgent.Core.Hosting.EnvFiles;
 using LouisAgent.Core.Logging;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -41,13 +40,6 @@ public static class LouisAgentStartup
     internal static IHostApplicationBuilder AddLouisAgent(this IHostApplicationBuilder builder,
         Action<LouisAgentBuilder> build, Func<AgentCatalog, HostServices, CoreSettings, AgentHostContext> buildContext)
     {
-        // The secrets file first, so a pack the program builds in the lambda with its settings reads them; then the
-        // host's configuration reloaded in place, so it sees them too and its providers keep their order and
-        // precedence. AgentHost.Build loads them again for a host built by hand, which changes nothing, since a
-        // loaded value is never overwritten.
-        HostEnvironment.Load();
-        (builder.Configuration as IConfigurationRoot)?.Reload();
-
         // Core's settings from the host's configuration, checked when the host starts.
         CoreSettingsBinding.Add(builder.Services);
 

@@ -18,8 +18,8 @@ public static class PriceTableLoader
 
     /// <summary>
     /// The price table: from <c>Agent:PricesUrl</c> when it is set and answers within the host's wait, otherwise from
-    /// <c>Agent:PricesFile</c> or config/prices.json (found like config/.env); empty, with a warning, if there's none.
-    /// A response or file that isn't a valid table throws.
+    /// <c>Agent:PricesFile</c>; empty, with a warning, if there's none. A response or file that isn't a valid table
+    /// throws.
     /// </summary>
     /// <param name="agent">Where the prices are: their address, or their file.</param>
     /// <param name="limits">The host's limits, of which the prices' address reads how long it is waited for.</param>
@@ -50,14 +50,16 @@ public static class PriceTableLoader
             }
         }
 
-        string? path = agent.PricesFile
-                       ?? (EnvFile.FindConfigDirectory(Environment.CurrentDirectory) is { } configDir
-                           ? Path.Combine(configDir, "prices.json")
-                           : null);
-        PriceTable prices = path is null ? PriceTable.Empty : PriceTable.Load(path);
+        if (agent.PricesFile is not { } path)
+        {
+            Log.Log(LogLevel.Warning, PricingLogMessage.NoPricesFileSet);
+            return PriceTable.Empty;
+        }
+
+        PriceTable prices = PriceTable.Load(path);
         if (prices.IsEmpty)
         {
-            var none = new NoPriceTableHoles(path ?? "config/prices.json");
+            var none = new NoPriceTableHoles(path);
             Log.Log(LogLevel.Warning, PricingLogMessage.NoPriceTable, none);
             return prices;
         }

@@ -5,8 +5,7 @@
       "commandName": "Project",
       "dotnetRunMessages": true,
       "environmentVariables": {
-        "DOTNET_ENVIRONMENT": "Development",
-        "CONFIG_DIRECTORY": "../../config"
+        "DOTNET_ENVIRONMENT": "Development"
       }
     }
   }

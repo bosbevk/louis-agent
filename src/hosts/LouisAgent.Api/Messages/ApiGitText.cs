@@ -78,7 +78,7 @@ public enum ApiGitText
     SecretDiffBinary,
 
     [Description("""
-                 git has no author identity in the container: set GIT_AUTHOR_NAME, GIT_AUTHOR_EMAIL, GIT_COMMITTER_NAME and GIT_COMMITTER_EMAIL in config/.env.secrets and restart the api container.
+                 git has no author identity in the container: set GIT_AUTHOR_NAME, GIT_AUTHOR_EMAIL, GIT_COMMITTER_NAME and GIT_COMMITTER_EMAIL in the container's environment and restart it.
                  """)]
     CommitNoIdentity,
 

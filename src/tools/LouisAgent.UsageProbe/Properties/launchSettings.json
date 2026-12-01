@@ -5,16 +5,23 @@
       "commandName": "Project",
       "dotnetRunMessages": true,
       "environmentVariables": {
-        "LOG_DIRECTORY": "../../../demos/louis-agent/logs",
-        "CONFIG_DIRECTORY": "../../../demos/louis-agent/config",
-        "PRICES_FILE": "../../../demos/louis-agent/config/prices.json",
-        "RATES_FILE": "../../../demos/louis-agent/config/rates.json"
+        "DOTNET_ENVIRONMENT": "Development",
+        "Agent__LogDirectory": "../../../demos/louis-agent/logs",
+        "Agent__PricesFile": "../../../demos/louis-agent/config/prices.json",
+        "Agent__RatesFile": "../../../demos/louis-agent/config/rates.json",
+        "Llm__Profile": "anthropic",
+        "Llm__Profiles__anthropic__Provider": "anthropic",
+        "Llm__Profiles__anthropic__Model": "claude-haiku-5-5"
       }
     },
     "usage-probe --host-culture": {
       "commandName": "Project",
       "dotnetRunMessages": true,
-      "commandLineArgs": "--host-culture"
+      "commandLineArgs": "--host-culture",
+      "environmentVariables": {
+        "Agent__PricesFile": "../../../demos/louis-agent/config/prices.json",
+        "Agent__RatesFile": "../../../demos/louis-agent/config/rates.json"
+      }
     }
   }
 }
