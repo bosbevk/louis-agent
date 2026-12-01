@@ -269,6 +269,19 @@ behaviour unchanged, one source for every environment. Skill 18 in [GOAL.md](../
   (DocsOptions : IPackOptions<DocsOptions>)". `Bind<TOptions>` takes the same constraint; `IsSetting` holds a type
   that names itself, and one that names another type stops the catalogue build with a message naming the type and
   the rule, not `MakeGenericMethod`'s `ArgumentException`.
+- **2026-12-01, step 8, the appsettings files: "golden files from the records, each program's composition a named
+  method".** Louis: "each program's appsettings.json is a golden file rendered from the records' defaults ... Where it
+  can, the sections come from what the builder binds"; and "each program's AddLouisAgent lambda becomes a named static
+  Compose(LouisAgentBuilder agent) in its own project; Program.cs calls builder.AddLouisAgent(XComposition.Compose).
+  The golden test creates the same kind of builder ... reads the BoundSection entries from builder.Services (no Build,
+  no run)". `appsettings.Development.json` stays hand-written and holds only overrides; secrets are written empty and
+  every secret's record reads blank as none, with a test that empty secrets still refuse a call without a key.
+- **2026-12-01, the review of steps 1 to 8b, Louis's picks on its five choices.** C1: "a Duration type" beside
+  `ByteSize` that writes a description's time truly ("20 seconds", "1 minute"). C2: "one test over all" tools whose
+  descriptions take values, that no hole survives and no value goes unused. C3: one public `SettingText` in
+  Composition for "a blank setting is none". C4: "the options way for every part": each host part binds its own
+  section with a start-up check and a `BoundSection`, and the composition passes nothing. C5: the choices held as
+  text in core's settings are "checked at start" through `SettingChoice.TryParse`, naming the key.
 
 ---
-[Docs index](../README.md) · Related: [Plans](README.md) · [TODO](../../../TODO.md)
+[Docs index](../README.md) · Related: [Plans](README.md) · [Work log](../work-log.md)

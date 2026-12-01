@@ -1,4 +1,5 @@
 using LouisAgent.Composition.Packs.Settings;
+using LouisAgent.Composition.Settings;
 
 namespace LouisAgent.Packs.Docs;
 
@@ -27,6 +28,6 @@ public sealed class DocsOptions : IPackOptions<DocsOptions>
     public string? Root
     {
         get => _root;
-        set => _root = string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+        set => _root = SettingText.Given(value);
     }
 }

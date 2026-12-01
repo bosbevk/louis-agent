@@ -1,4 +1,5 @@
 using LouisAgent.Accounts.External;
+using LouisAgent.Composition.Settings;
 using Microsoft.Extensions.Configuration;
 
 namespace LouisAgent.Accounts.Config;
@@ -23,7 +24,7 @@ public sealed class AccountsOptions
     public string? SqlUrl
     {
         get => _sqlUrl;
-        set => _sqlUrl = AccountsText.Given(value);
+        set => _sqlUrl = SettingText.Given(value);
     }
 
     /// <summary>
@@ -33,14 +34,14 @@ public sealed class AccountsOptions
     public string DefaultTenant
     {
         get => _defaultTenant;
-        set => _defaultTenant = AccountsText.Given(value)?.ToLowerInvariant() ?? DefaultTenantId;
+        set => _defaultTenant = SettingText.Given(value)?.ToLowerInvariant() ?? DefaultTenantId;
     }
 
     /// <summary>The domain the sign-in cookie is set for; unset, the request's own host.</summary>
     public string? CookieDomain
     {
         get => _cookieDomain;
-        set => _cookieDomain = AccountsText.Given(value);
+        set => _cookieDomain = SettingText.Given(value);
     }
 
     /// <summary>Google's keys.</summary>

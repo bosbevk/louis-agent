@@ -1,4 +1,5 @@
 using System.Text;
+using LouisAgent.Composition.Settings;
 using Microsoft.Extensions.Configuration;
 
 namespace LouisAgent.SiteNow;
@@ -35,7 +36,7 @@ public sealed record NowOptions
     public static NowOptions From(IConfiguration configuration)
     {
         string? token = configuration[GitHubTokenSetting];
-        return new NowOptions { GitHubToken = string.IsNullOrWhiteSpace(token) ? null : token.Trim() };
+        return new NowOptions { GitHubToken = SettingText.Given(token) };
     }
 
     /// <summary>What the record prints between its braces: whether a token is set, never the token.</summary>

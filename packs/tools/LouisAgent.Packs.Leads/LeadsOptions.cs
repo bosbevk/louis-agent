@@ -1,4 +1,5 @@
 using LouisAgent.Composition.Packs.Settings;
+using LouisAgent.Composition.Settings;
 
 namespace LouisAgent.Packs.Leads;
 
@@ -29,23 +30,20 @@ public sealed class LeadsOptions : IPackOptions<LeadsOptions>
     public string? To
     {
         get => _to;
-        set => _to = Clean(value);
+        set => _to = SettingText.Given(value);
     }
 
     /// <summary>Who the mail comes from; a verified sender on the owner's domain.</summary>
     public string From
     {
         get => _from;
-        set => _from = Clean(value) ?? DefaultFrom;
+        set => _from = SettingText.Given(value) ?? DefaultFrom;
     }
 
     /// <summary>Resend's key that sends for real, a secret; unset, nothing is sent.</summary>
     public string? ApiKey
     {
         get => _apiKey;
-        set => _apiKey = Clean(value);
+        set => _apiKey = SettingText.Given(value);
     }
-
-    /// <summary>A setting's value, or none when it is blank.</summary>
-    private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 }

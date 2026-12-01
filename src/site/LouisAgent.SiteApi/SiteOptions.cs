@@ -1,3 +1,5 @@
+using LouisAgent.Composition.Settings;
+
 namespace LouisAgent.SiteApi;
 
 /// <summary>
@@ -15,6 +17,6 @@ public sealed class SiteOptions
     public string? DataFolder
     {
         get => _dataFolder;
-        set => _dataFolder = string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+        set => _dataFolder = SettingText.Given(value);
     }
 }

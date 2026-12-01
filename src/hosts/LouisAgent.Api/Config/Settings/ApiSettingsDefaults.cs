@@ -1,4 +1,5 @@
 using LouisAgent.Api.Admin;
+using LouisAgent.Composition.Settings;
 using LouisAgent.Core.Guardrails.Auth;
 using Microsoft.Extensions.Options;
 
@@ -25,7 +26,7 @@ internal sealed class ApiSettingsDefaults : IPostConfigureOptions<ApiSettings>
         door.VisitorSalt = string.IsNullOrWhiteSpace(door.VisitorSalt) ? null : door.VisitorSalt;
 
         var sessions = options.Sessions;
-        sessions.Url = string.IsNullOrWhiteSpace(sessions.Url) ? null : sessions.Url.Trim();
+        sessions.Url = SettingText.Given(sessions.Url);
 
         // A site's address is kept as its host and a slash, so a page's route joins it.
         var site = options.SiteAddress;

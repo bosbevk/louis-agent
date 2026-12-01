@@ -1,4 +1,4 @@
-using LouisAgent.Accounts.Config;
+using LouisAgent.Composition.Settings;
 
 namespace LouisAgent.Accounts.External;
 
@@ -15,14 +15,14 @@ public sealed class ProviderKeys
     public string? ClientId
     {
         get => _clientId;
-        set => _clientId = AccountsText.Given(value);
+        set => _clientId = SettingText.Given(value);
     }
 
     /// <summary>Its secret.</summary>
     public string? ClientSecret
     {
         get => _clientSecret;
-        set => _clientSecret = AccountsText.Given(value);
+        set => _clientSecret = SettingText.Given(value);
     }
 
     /// <summary>Whether the instance has what the provider needs.</summary>

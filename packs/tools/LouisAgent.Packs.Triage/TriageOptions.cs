@@ -1,4 +1,5 @@
 using LouisAgent.Composition.Packs.Settings;
+using LouisAgent.Composition.Settings;
 
 namespace LouisAgent.Packs.Triage;
 
@@ -32,7 +33,7 @@ public sealed class TriageOptions : IPackOptions<TriageOptions>
     public string? Runs
     {
         get => _runs;
-        set => _runs = Trimmed(value);
+        set => _runs = SettingText.Given(value);
     }
 
     /// <summary>
@@ -42,16 +43,13 @@ public sealed class TriageOptions : IPackOptions<TriageOptions>
     public string? People
     {
         get => _people;
-        set => _people = Trimmed(value);
+        set => _people = SettingText.Given(value);
     }
 
     /// <summary>The departments file, whose names the sorter may send a case to.</summary>
     public string? Departments
     {
         get => _departments;
-        set => _departments = Trimmed(value);
+        set => _departments = SettingText.Given(value);
     }
-
-    /// <summary>A setting's value, or none when it is blank.</summary>
-    private static string? Trimmed(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 }

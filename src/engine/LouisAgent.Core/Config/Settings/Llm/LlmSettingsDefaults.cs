@@ -1,3 +1,4 @@
+using LouisAgent.Composition.Settings;
 using Microsoft.Extensions.Options;
 
 namespace LouisAgent.Core.Config.Settings.Llm;
