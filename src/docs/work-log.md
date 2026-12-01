@@ -18,7 +18,7 @@
 |---|---|---|
 | Features (`F`) | 192 | 78 |
 | Fixes (`FX`) | 303 | 6 |
-| Cleanups (`CL`) | 57 | 29 |
+| Cleanups (`CL`) | 58 | 29 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
 
@@ -656,10 +656,11 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | FX2 | 2026-10-10 | The usage probe says which model to pull on an Ollama 404 |
 | FX1 | 2026-10-10 | Keep the tools on the request after the 10-round limit |
 
-## Cleanups (57 done)
+## Cleanups (58 done)
 
 | Id | When | What |
 |---|---|---|
+| CL83.3 | 2026-12-01 | The work log is the one record: /now reads its open table, `TODO.md` goes, the known limitations move to its end |
 | CL83.2 | 2026-12-01 | `NowCache` under the comment cap: its comments halved, how it works inside left to its design doc |
 | CL83.1 | 2026-12-01 | No test says how it was first written, and a ratchet lists the files whose comments still name an id |
 | CL82 | 2026-12-01 | A comment has a cap: a summary two sentences at most, never how the thing works inside, a remarks only for a design pattern; ADR 0050 amended |

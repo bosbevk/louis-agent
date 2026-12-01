@@ -2074,6 +2074,22 @@ test is a ratchet: the files of today are listed, a new one fails, and a clean o
 passing as they were. Nothing was lost: its design doc already told the locking, the cancelling and the disposal in
 full, so the class's comments had been saying it a second time.
 
+## One record, changed in the order that keeps the site up (CL83.3, 2026-12-01)
+
+The TODO and the work log's open table held the same 113 ids in the same order, and a test only kept them equal.
+So the TODO went, and the work log is now the one record of what is open and what is done. The hard part was not
+the docs but the live /now page, which read `TODO.md` from GitHub every fifteen minutes. The readers were moved to
+the work log's open table first, then the round stopped asking for the TODO, then the pages and the images stopped
+naming it, and only last was the file deleted. If an old host still runs after the merge, its round fails and its
+cache keeps the last good report, which is what it does on any failure.
+
+The guide's voice changed with it, and a recorded eval is keyed on the prompt, so its recordings missed and the
+replay test went red. One live run, about US$0.030, recorded it again: 11 of 12, every fact met. The one miss was
+the judge's, which could not see the page sent with the ask and so could not confirm the answer told it right.
+Orbi's replay still passed, because the map that changed is read only on demand and no recorded conversation reads
+it. A prompt change and its recording go together, but only the recordings that read the changed text need a paid
+run.
+
 ---
 [Learning write-ups](README.md) · [Goal](../GOAL.md) · [Plans](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/plans/CL15-engine-identities-packs.md), [CL19](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/plans/CL19-config-by-place.md) · [Deploying to Azure](../guides/deploy-the-sites.md) ·
 [Write and run tests](../guides/write-tests.md) · [ADR 0027](../adr/0027-engine-identities-and-packs.md) · [ADR 0066](../../../demos/louis-agent/docs/adr/0066-the-site-is-static-razor.md) · [The site, now the app's](../../../demos/louis-agent/docs/projects/LouisAgent.CodeReview.md)
