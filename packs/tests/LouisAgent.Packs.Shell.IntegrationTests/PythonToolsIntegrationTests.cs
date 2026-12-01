@@ -18,7 +18,7 @@ public class PythonToolsIntegrationTests
     {
         _root = Directory.CreateTempSubdirectory("python-tools-").FullName;
         _venv = Path.Combine(_root, ".venv-test");
-        _tools = new PythonTools(_root, _venv);
+        _tools = new PythonTools(_root, new ScriptInterpreters { PythonVenv = _venv });
     }
 
     [TearDown]
@@ -92,5 +92,6 @@ public class PythonToolsIntegrationTests
     }
 
     private void RequirePython() =>
-        Outside.Tool(new PythonRunner(Path.GetTempPath()).ResolveInterpreter() is not null, "Python 3 is not installed on this machine");
+        Outside.Tool(new PythonRunner(Path.GetTempPath(), new ScriptInterpreters()).ResolveInterpreter() is not null,
+            "Python 3 is not installed on this machine");
 }

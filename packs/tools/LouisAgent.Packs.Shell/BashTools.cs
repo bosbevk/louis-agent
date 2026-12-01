@@ -19,9 +19,17 @@ public sealed class BashTools
     /// <summary>Finds bash and runs a script with it in the workspace.</summary>
     private readonly BashRunner _runner;
 
-    /// <summary>The bash tools for scripts that run in this workspace.</summary>
+    /// <summary>The bash the host names, if it names one.</summary>
+    private readonly string? _bashPath;
+
+    /// <summary>The bash tools for scripts that run in this workspace, with the host's interpreters.</summary>
     /// <param name="workspaceRoot">Where scripts run.</param>
-    public BashTools(string workspaceRoot) => _runner = new BashRunner(workspaceRoot);
+    /// <param name="interpreters">The interpreters the host runs scripts with.</param>
+    public BashTools(string workspaceRoot, ScriptInterpreters interpreters)
+    {
+        _runner = new BashRunner(workspaceRoot, interpreters);
+        _bashPath = interpreters.BashPath;
+    }
 
     /// <summary>The most a result holds, so a script's output can't flood the context.</summary>
     private const int MaxOutputChars = 12_000;
@@ -98,7 +106,7 @@ public sealed class BashTools
 
     /// <summary>Which bash a script runs with, its version, and which common commands it has.</summary>
     [Description(
-        "Reports which bash executable BashRun will use — Git Bash on Windows (found via BASH_PATH/SKILL_SHELL, " +
+        "Reports which bash executable BashRun will use — Git Bash on Windows (found via Agent:Scripts:BashPath, " +
         "the Program Files install, or next to git.exe on PATH) or /bin/bash on Linux/macOS — along with its version " +
         "string and whether common command-line tools (git, curl, jq, grep, find, sed, awk, python3, pwsh, dotnet) are " +
         "present on PATH. Use this to diagnose a BashRun failure caused by a missing interpreter or missing tool before " +
@@ -107,7 +115,7 @@ public sealed class BashTools
     [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
     public string BashInfo()
     {
-        if (BashRunner.FindBash() is not { } bash) return BashRunner.NotInstalledMessage;
+        if (BashRunner.FindBash(_bashPath) is not { } bash) return BashRunner.NotInstalledMessage;
 
         string probe = $"""
                         echo "Version: $BASH_VERSION"; echo Commands:; for c in {string.Join(' ', CommonCommands)}; do if command -v "$c" >/dev/null 2>&1; then echo "  $c: available"; else echo "  $c: missing"; fi; done

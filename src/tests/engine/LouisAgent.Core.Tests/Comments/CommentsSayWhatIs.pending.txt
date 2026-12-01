@@ -53,7 +53,6 @@ packs/tests/LouisAgent.Packs.Git.Tests/Running/GitArgumentsTests.cs
 packs/tests/LouisAgent.Packs.Leads.Tests/LeadToolsTests.cs
 packs/tests/LouisAgent.Packs.Leads.Tests/ResendLeadSenderTests.cs
 packs/tests/LouisAgent.Packs.Rules.Tests/EveryPromptHasAHeaderTests.cs
-packs/tests/LouisAgent.Packs.Site.Tests/NoPackContext.cs
 packs/tests/LouisAgent.Packs.Site.Tests/SitePackTests.cs
 packs/tests/LouisAgent.Packs.Site.Tests/Tools/AskForTests.cs
 packs/tests/LouisAgent.Packs.Site.Tests/Tools/CardCheckTests.cs
@@ -302,13 +301,9 @@ src/hosts/LouisAgent.Accounts/Endpoints/AccountRoutes.cs
 src/hosts/LouisAgent.Accounts/Endpoints/External/ExternalLoginHandlers.cs
 src/hosts/LouisAgent.Accounts/Endpoints/Passkeys/PasskeyHandlers.cs
 src/hosts/LouisAgent.Accounts/External/ExternalProvider.cs
-src/hosts/LouisAgent.Acp/Paths/ContainerPaths.cs
 src/hosts/LouisAgent.Acp/Paths/GitRoots.cs
 src/hosts/LouisAgent.Acp/Protocol/AcpCapabilities.cs
 src/hosts/LouisAgent.Acp/Protocol/StoppableLineReader.cs
-src/hosts/LouisAgent.Acp/Rider/RiderOptions.cs
-src/hosts/LouisAgent.Acp/Rider/RiderToolDiscovery.cs
-src/hosts/LouisAgent.Acp/Rider/RiderToolsPart.cs
 src/hosts/LouisAgent.Acp/Turns/AcpSession.cs
 src/hosts/LouisAgent.Acp/Turns/ToolCards.cs
 src/hosts/LouisAgent.Api.Budgets/Asks/BudgetAskAdminHandlers.cs
@@ -514,7 +509,6 @@ src/tests/engine/LouisAgent.Core.Tests/Composition/Agents/AgentAddressTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Composition/Listing/DirectoryTreeTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Composition/Listing/FileSizeTextTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Composition/Listing/WorkspaceFilterTests.cs
-src/tests/engine/LouisAgent.Core.Tests/Composition/Packs/Files/PackContextFilesTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Composition/ProcessRunnerTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Composition/Prompts/PromptLayoutTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Composition/Sessions/TurnIdentityTests.cs
@@ -646,8 +640,6 @@ src/tests/hosts/LouisAgent.Acp.Tests/Hosting/StdoutGateTests.cs
 src/tests/hosts/LouisAgent.Acp.Tests/Paths/ContainerPathsTests.cs
 src/tests/hosts/LouisAgent.Acp.Tests/Paths/GitRootsTests.cs
 src/tests/hosts/LouisAgent.Acp.Tests/Protocol/JsonRpcWriterTests.cs
-src/tests/hosts/LouisAgent.Acp.Tests/Rider/RiderOptionsTests.cs
-src/tests/hosts/LouisAgent.Acp.Tests/Rider/RiderToolsPartTests.cs
 src/tests/hosts/LouisAgent.Acp.Tests/Turns/ToolCardsTests.cs
 src/tests/hosts/LouisAgent.Api.Budgets.IntegrationTests/Asks/Mongo/MongoBudgetAskStoreTests.cs
 src/tests/hosts/LouisAgent.Api.Budgets.Testing/Asks/BudgetAskStoreContract.cs

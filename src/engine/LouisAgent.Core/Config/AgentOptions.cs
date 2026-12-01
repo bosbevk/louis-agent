@@ -1,4 +1,5 @@
 using LouisAgent.Composition.Settings;
+using LouisAgent.Composition.Tools.Scripts;
 using LouisAgent.Core.Config.ToolSearch;
 
 namespace LouisAgent.Core.Config;
@@ -248,6 +249,9 @@ public sealed class AgentOptions
         get;
         set => field = SettingText.Given(value);
     }
+
+    /// <summary>The interpreters every script runs with, a skill's or a tool's: <c>Agent:Scripts</c>.</summary>
+    public ScriptInterpreters Scripts { get; set; } = new();
 
     /// <summary>Whether a chat finds its tools by a search: auto, on or off, auto unless the host says.</summary>
     public ToolSearchMode ToolSearch { get; set; } = ToolSearchMode.Auto;

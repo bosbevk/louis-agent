@@ -14,6 +14,9 @@ namespace LouisAgent.Core.IntegrationTests.Prompting.Headers.Agent.Running;
 [Category("Integration")]
 public class SkillRunnerIntegrationTests
 {
+    /// <summary>The interpreters this machine has, none named by a host.</summary>
+    private static readonly ScriptInterpreters MachinesOwn = new();
+
     private string _workspace = "";
     private SkillRunner _runner = null!;
 
@@ -22,8 +25,8 @@ public class SkillRunnerIntegrationTests
     public void MakeTheWorkspace()
     {
         _workspace = Directory.CreateTempSubdirectory("skill-runner-").FullName;
-        _runner = SkillRunner.For(new PythonRunner(_workspace), new PowerShellRunner(_workspace),
-            new BashRunner(_workspace), new HostLimits());
+        _runner = SkillRunner.For(new PythonRunner(_workspace, MachinesOwn), new PowerShellRunner(_workspace, MachinesOwn),
+            new BashRunner(_workspace, MachinesOwn), new HostLimits());
     }
 
     /// <summary>The workspace goes with the test.</summary>
@@ -81,9 +84,9 @@ public class SkillRunnerIntegrationTests
     {
         bool installed = language switch
         {
-            ScriptLanguage.Python => new PythonRunner(_workspace).ResolveInterpreter() is not null,
-            ScriptLanguage.PowerShell => new PowerShellRunner(_workspace).ResolveInterpreter() is not null,
-            ScriptLanguage.Bash => BashRunner.FindBash() is not null,
+            ScriptLanguage.Python => new PythonRunner(_workspace, MachinesOwn).ResolveInterpreter() is not null,
+            ScriptLanguage.PowerShell => new PowerShellRunner(_workspace, MachinesOwn).ResolveInterpreter() is not null,
+            ScriptLanguage.Bash => BashRunner.FindBash(null) is not null,
             _ => throw new ArgumentOutOfRangeException(nameof(language), language, null)
         };
         Outside.Tool(installed, $"{language} is not installed");

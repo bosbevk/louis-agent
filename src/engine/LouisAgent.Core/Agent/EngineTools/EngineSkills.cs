@@ -37,12 +37,14 @@ internal sealed class EngineSkills
     /// <param name="skillsDirectory">The skills folder; none leaves no skills.</param>
     /// <param name="display">The currency the user commands show a cost in; none shows it as charged.</param>
     /// <param name="limits">The host's limits, of which a skill's script reads how long it may run.</param>
-    public EngineSkills(string workspaceRoot, string? skillsDirectory, DisplayCurrency? display, HostLimits limits)
+    /// <param name="scripts">The interpreters a skill's script runs with, the same a shell tool's does.</param>
+    public EngineSkills(string workspaceRoot, string? skillsDirectory, DisplayCurrency? display, HostLimits limits,
+        ScriptInterpreters scripts)
     {
         string folder = skillsDirectory ?? "";
         _library = new Lazy<SkillLibrary>(() => SkillLibrary.Read(folder));
-        var runner = SkillRunner.For(new PythonRunner(workspaceRoot), new PowerShellRunner(workspaceRoot),
-            new BashRunner(workspaceRoot), limits);
+        var runner = SkillRunner.For(new PythonRunner(workspaceRoot, scripts),
+            new PowerShellRunner(workspaceRoot, scripts), new BashRunner(workspaceRoot, scripts), limits);
         var door = new Lazy<SkillDoor>(() => new SkillDoor(_library.Value, runner));
         _door = new SkillDoorTools(() => door.Value);
         _making = new SkillMakingTools(() => new SkillDrafting(folder, runner));

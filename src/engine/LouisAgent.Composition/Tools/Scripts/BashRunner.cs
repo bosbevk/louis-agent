@@ -15,11 +15,13 @@ namespace LouisAgent.Composition.Tools.Scripts;
 public sealed class BashRunner
 {
     private readonly string _workspaceRoot;
+    private readonly string? _bashPath;
 
-    /// <summary>A runner over this workspace.</summary>
-    public BashRunner(string workspaceRoot)
+    /// <summary>A runner over this workspace, with the bash the host was given.</summary>
+    public BashRunner(string workspaceRoot, ScriptInterpreters interpreters)
     {
         _workspaceRoot = Path.GetFullPath(workspaceRoot);
+        _bashPath = interpreters.BashPath;
     }
 
     /// <summary>
@@ -37,7 +39,7 @@ public sealed class BashRunner
         IReadOnlyDictionary<string, string>? environment = null)
     {
         notInstalled = null;
-        if (FindBash() is not { } bash)
+        if (FindBash(_bashPath) is not { } bash)
         {
             notInstalled = NotInstalledMessage;
             return null;
@@ -89,40 +91,33 @@ public sealed class BashRunner
         }
     }
 
-    // $0 is the script path. Sourcing keeps the script's own file name and line numbers in error messages.
+    /// <summary>
+    /// What bash runs: it rebuilds the arguments from their variables, then sources the script, which is <c>$0</c>, so
+    /// errors keep the script's own file name and line numbers.
+    /// </summary>
     private const string Launcher =
-        """__a=(); for ((__i = 0; __i < LOUIS_AGENT_ARGC; __i++)); do __v="LOUIS_AGENT_ARG_$__i"; __a+=("${!__v}"); done; """ +
-        """unset __i __v; source "$0" "${__a[@]+"${__a[@]}"}" """;
+        """
+        __a=(); for ((__i = 0; __i < LOUIS_AGENT_ARGC; __i++)); do __v="LOUIS_AGENT_ARG_$__i"; __a+=("${!__v}"); done; unset __i __v; source "$0" "${__a[@]+"${__a[@]}"}"
+        """;
 
     /// <summary>What to tell the model when there's no bash.</summary>
     public static string NotInstalledMessage => MessageText.Format(RunnerToolMessage.BashNotInstalled);
 
-    private static string? _bash;
-    private static bool _searched;
+    /// <summary>The bash this machine has, looked for once per process.</summary>
+    private static readonly Lazy<string?> MachinesBash = new(FindMachinesBash);
 
     /// <summary>
-    /// The bash to start: <see cref="FindBash"/>, else the name the OS would find. A skill's script uses it, so it runs
-    /// the same (Git) bash as BashRun, never the WSL stub.
+    /// The bash to start: the one the host names when it is there, else the machine's. Never the WSL stub in System32,
+    /// which starts a separate Linux environment and drops the process environment.
     /// </summary>
-    public static string ResolveShell() => FindBash() ?? (OperatingSystem.IsWindows() ? "bash" : "/bin/bash");
+    public static string? FindBash(string? named) =>
+        named is not null && File.Exists(named) ? named : MachinesBash.Value;
 
-    /// <summary>
-    /// Locates bash: BASH_PATH/SKILL_SHELL override, then /bin/bash, or Git Bash on Windows. Never the WSL stub in
-    /// System32, which starts a separate Linux environment and drops the process environment.
-    /// </summary>
-    public static string? FindBash()
+    /// <summary>/bin/bash or /usr/bin/bash, or Git Bash on Windows, the first that is there.</summary>
+    private static string? FindMachinesBash()
     {
-        if (_searched) return _bash;
-
-        foreach (var variable in new[] { "BASH_PATH", "SKILL_SHELL" })
-        {
-            if (Environment.GetEnvironmentVariable(variable) is { Length: > 0 } configured && File.Exists(configured))
-                return Remember(configured);
-        }
-
         if (!OperatingSystem.IsWindows())
-            return Remember(File.Exists("/bin/bash") ? "/bin/bash" :
-                File.Exists("/usr/bin/bash") ? "/usr/bin/bash" : null);
+            return new[] { "/bin/bash", "/usr/bin/bash" }.FirstOrDefault(File.Exists);
 
         string[] roots =
         [
@@ -132,17 +127,11 @@ public sealed class BashRunner
         ];
         var gitBash = roots.Where(r => r.Length > 0).Select(r => Path.Combine(r, "Git", "bin", "bash.exe"))
             .FirstOrDefault(File.Exists);
-        return Remember(gitBash ?? FindGitBashNextToGitOnPath());
-
-        static string? Remember(string? path)
-        {
-            _bash = path;
-            _searched = true;
-            return path;
-        }
+        return gitBash ?? FindGitBashNextToGitOnPath();
     }
 
-    // git.exe lives in <Git>\cmd or <Git>\bin; bash.exe is in <Git>\bin.
+    /// <summary>Git Bash beside a git on the PATH: git.exe is in Git\cmd or Git\bin, bash.exe in Git\bin.</summary>
+    /// <remarks>PATH is the process's own, set by the machine, never a setting of the host's.</remarks>
     private static string? FindGitBashNextToGitOnPath() =>
         (Environment.GetEnvironmentVariable("PATH") ?? "")
         .Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries)
@@ -150,7 +139,10 @@ public sealed class BashRunner
         .Select(dir => Path.GetFullPath(Path.Combine(dir, "..", "bin", "bash.exe")))
         .FirstOrDefault(File.Exists);
 
-    /// <summary>Where scripts run.</summary>
+    /// <summary>
+    /// Where scripts run: the repository Rider's chat is in, which the ACP server sets for the process as each turn
+    /// starts, else the workspace. A value of the running process, never a host's setting.
+    /// </summary>
     public string WorkingDirectory =>
         Environment.GetEnvironmentVariable("AGENT_WORKING_DIRECTORY") is { Length: > 0 } dir ? dir : _workspaceRoot;
 }

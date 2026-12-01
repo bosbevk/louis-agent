@@ -1,3 +1,4 @@
+using LouisAgent.Composition.Tools.Scripts;
 using LouisAgent.Testing;
 using LouisAgent.Packs.Shell;
 
@@ -13,7 +14,7 @@ public class PowerShellToolsTests
     public void SetUp()
     {
         _root = Directory.CreateTempSubdirectory("powershell-tools-").FullName;
-        _tools = new PowerShellTools(_root);
+        _tools = new PowerShellTools(_root, new ScriptInterpreters());
     }
 
     [TearDown]

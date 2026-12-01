@@ -15,7 +15,7 @@ public class PowerShellToolsIntegrationTests
     public void SetUp()
     {
         _root = Directory.CreateTempSubdirectory("powershell-tools-").FullName;
-        _tools = new PowerShellTools(_root);
+        _tools = new PowerShellTools(_root, new ScriptInterpreters());
     }
 
     [TearDown]
@@ -88,5 +88,7 @@ public class PowerShellToolsIntegrationTests
     }
 
     private void RequirePowerShell() =>
-        Outside.Tool(new PowerShellRunner(Path.GetTempPath()).ResolveInterpreter() is not null, "PowerShell is not installed on this machine");
+        Outside.Tool(
+            new PowerShellRunner(Path.GetTempPath(), new ScriptInterpreters()).ResolveInterpreter() is not null,
+            "PowerShell is not installed on this machine");
 }

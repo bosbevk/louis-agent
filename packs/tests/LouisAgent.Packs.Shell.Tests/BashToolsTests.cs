@@ -1,3 +1,4 @@
+using LouisAgent.Composition.Tools.Scripts;
 using LouisAgent.Testing;
 using LouisAgent.Packs.Shell;
 
@@ -13,7 +14,7 @@ public class BashToolsTests
     public void SetUp()
     {
         _root = Directory.CreateTempSubdirectory("bash-tools-").FullName;
-        _tools = new BashTools(_root);
+        _tools = new BashTools(_root, new ScriptInterpreters());
     }
 
     [TearDown]

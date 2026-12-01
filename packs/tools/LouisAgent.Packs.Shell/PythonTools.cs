@@ -20,13 +20,14 @@ public sealed partial class PythonTools
     /// <summary>Finds Python, its virtual environment, and runs a script with it in the workspace.</summary>
     private readonly PythonRunner _runner;
 
-    /// <summary>The Python tools for scripts that run in this workspace.</summary>
+    /// <summary>
+    /// The Python tools for scripts that run in this workspace, with the host's interpreters, so a package installed
+    /// here is there for a skill's script too.
+    /// </summary>
     /// <param name="workspaceRoot">Where scripts run.</param>
-    /// <param name="venvDirectory">
-    /// Virtual environment for installed packages; defaults to PYTHON_VENV or a per-user folder.
-    /// </param>
-    public PythonTools(string workspaceRoot, string? venvDirectory = null) =>
-        _runner = new PythonRunner(workspaceRoot, venvDirectory);
+    /// <param name="interpreters">The interpreters the host runs scripts with.</param>
+    public PythonTools(string workspaceRoot, ScriptInterpreters interpreters) =>
+        _runner = new PythonRunner(workspaceRoot, interpreters);
 
     /// <summary>The most a result holds, so a script's output can't flood the context.</summary>
     private const int MaxOutputChars = 12_000;

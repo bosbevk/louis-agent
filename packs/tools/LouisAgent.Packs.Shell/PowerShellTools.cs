@@ -19,9 +19,11 @@ public sealed class PowerShellTools
     /// <summary>Finds PowerShell and runs a script with it in the workspace.</summary>
     private readonly PowerShellRunner _runner;
 
-    /// <summary>The PowerShell tools for scripts that run in this workspace.</summary>
+    /// <summary>The PowerShell tools for scripts that run in this workspace, with the host's interpreters.</summary>
     /// <param name="workspaceRoot">Where scripts run.</param>
-    public PowerShellTools(string workspaceRoot) => _runner = new PowerShellRunner(workspaceRoot);
+    /// <param name="interpreters">The interpreters the host runs scripts with.</param>
+    public PowerShellTools(string workspaceRoot, ScriptInterpreters interpreters) =>
+        _runner = new PowerShellRunner(workspaceRoot, interpreters);
 
     /// <summary>The most a result holds, so a script's output can't flood the context.</summary>
     private const int MaxOutputChars = 12_000;

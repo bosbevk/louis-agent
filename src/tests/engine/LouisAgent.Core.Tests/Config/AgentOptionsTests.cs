@@ -1,5 +1,9 @@
+using LouisAgent.Composition.Packs;
+using LouisAgent.Core.Agent.Toolsets;
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Config.ToolSearch;
+using LouisAgent.Core.Web;
 using LouisAgent.Core.Tests.Config.Settings;
 using Microsoft.Extensions.Options;
 
@@ -145,6 +149,27 @@ public class AgentOptionsTests
         var options = With(("RatesUrl", ""), ("ToolSearch", "off"));
 
         Assert.That((options.RatesUrl, options.ToolSearch), Is.EqualTo(((string?)null, ToolSearchMode.Off)));
+    }
+
+    /// <summary>
+    /// The interpreters every script runs with are read from <c>Agent:Scripts</c>, a blank as none, and the engine
+    /// hands a pack those same ones, so a skill and a tool run the same Python.
+    /// </summary>
+    [Test]
+    public void TheInterpreters_AreReadFromScripts_AndHandedToAPack()
+    {
+        var options = With(("Scripts:PythonPath", "/usr/bin/python3"), ("Scripts:PythonVenv", " "),
+            ("Scripts:PowerShellPath", "/usr/bin/pwsh"), ("Scripts:BashPath", "/bin/bash"));
+        var limits = new EngineLimits();
+        IPackContext context = new ToolsetContext(options, new NoWebAccess(limits.Web), limits);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That((options.Scripts.PythonPath, options.Scripts.PythonVenv, options.Scripts.PowerShellPath,
+                    options.Scripts.BashPath),
+                Is.EqualTo(("/usr/bin/python3", (string?)null, "/usr/bin/pwsh", "/bin/bash")));
+            Assert.That(context.Scripts, Is.SameAs(options.Scripts));
+        });
     }
 
     /// <summary>A time zone this machine doesn't know stops the host at start, naming the setting.</summary>

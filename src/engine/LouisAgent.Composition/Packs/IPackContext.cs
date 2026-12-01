@@ -1,6 +1,7 @@
 using LouisAgent.Composition.Packs.Files;
 using LouisAgent.Composition.Pricing;
 using LouisAgent.Composition.Sites;
+using LouisAgent.Composition.Tools.Scripts;
 using LouisAgent.Composition.Web.Browsing;
 using LouisAgent.Composition.Web.Fetching;
 using LouisAgent.Composition.Web.Rendering;
@@ -32,6 +33,12 @@ public interface IPackContext
 
     /// <summary>The day's exchange rates, when this instance loaded some.</summary>
     ICurrencyRates? CurrencyRates { get; }
+
+    /// <summary>
+    /// The interpreters the host runs scripts with, the same ones its skills use; a host must say, so a tool never
+    /// runs another than the host was told.
+    /// </summary>
+    ScriptInterpreters Scripts { get; }
 
     /// <summary>A fetcher with the engine's guards around it. One per toolset, shared by its tools.</summary>
     IPageFetcher NewFetcher();

@@ -168,7 +168,7 @@
     },
     {
       "Name": "BashInfo",
-      "Description": "Reports which bash executable BashRun will use — Git Bash on Windows (found via BASH_PATH/SKILL_SHELL, the Program Files install, or next to git.exe on PATH) or /bin/bash on Linux/macOS — along with its version string and whether common command-line tools (git, curl, jq, grep, find, sed, awk, python3, pwsh, dotnet) are present on PATH. Use this to diagnose a BashRun failure caused by a missing interpreter or missing tool before retrying the same script. It makes no changes and has no side effects; it runs only a fixed version/tool-presence probe, never arbitrary commands.",
+      "Description": "Reports which bash executable BashRun will use — Git Bash on Windows (found via Agent:Scripts:BashPath, the Program Files install, or next to git.exe on PATH) or /bin/bash on Linux/macOS — along with its version string and whether common command-line tools (git, curl, jq, grep, find, sed, awk, python3, pwsh, dotnet) are present on PATH. Use this to diagnose a BashRun failure caused by a missing interpreter or missing tool before retrying the same script. It makes no changes and has no side effects; it runs only a fixed version/tool-presence probe, never arbitrary commands.",
       "Schema": {
         "type": "object",
         "properties": {}

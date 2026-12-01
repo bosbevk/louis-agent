@@ -2,6 +2,7 @@ using LouisAgent.Composition.Packs;
 using LouisAgent.Composition.Packs.Files;
 using LouisAgent.Composition.Pricing;
 using LouisAgent.Composition.Sites;
+using LouisAgent.Composition.Tools.Scripts;
 using LouisAgent.Composition.Web.Browsing;
 using LouisAgent.Composition.Web.Fetching;
 using LouisAgent.Composition.Web.Rendering;
@@ -37,7 +38,11 @@ public sealed record ToolsetContext(
     /// <inheritdoc/>
     public string WorkspaceRoot => Options.WorkspaceRoot;
 
+    /// <inheritdoc/>
     public ICurrencyRates? CurrencyRates => Rates;
+
+    /// <inheritdoc/>
+    public ScriptInterpreters Scripts => Options.Scripts;
 
     /// <inheritdoc/>
     public IWebSearchProvider WebSearch => Web.Search;

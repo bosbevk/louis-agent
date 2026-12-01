@@ -1,3 +1,4 @@
+using LouisAgent.Composition.Tools.Scripts;
 using LouisAgent.Testing;
 using LouisAgent.Packs.Shell;
 
@@ -16,7 +17,7 @@ public class PythonToolsTests
     {
         _root = Directory.CreateTempSubdirectory("python-tools-").FullName;
         _venv = Path.Combine(_root, ".venv-test");
-        _tools = new PythonTools(_root, _venv);
+        _tools = new PythonTools(_root, new ScriptInterpreters { PythonVenv = _venv });
     }
 
     [TearDown]

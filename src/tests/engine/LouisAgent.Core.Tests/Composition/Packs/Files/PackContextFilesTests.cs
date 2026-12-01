@@ -2,6 +2,7 @@ using LouisAgent.Choices;
 using LouisAgent.Composition.Packs;
 using LouisAgent.Composition.Packs.Files;
 using LouisAgent.Composition.Pricing;
+using LouisAgent.Composition.Tools.Scripts;
 using LouisAgent.Composition.Web.Browsing;
 using LouisAgent.Composition.Web.Fetching;
 using LouisAgent.Composition.Web.Rendering;
@@ -10,24 +11,33 @@ using LouisAgent.Composition.Web.Search;
 namespace LouisAgent.Core.Tests.Composition.Packs.Files;
 
 /// <summary>
-/// What a pack may ask about the session's files (F171.1 step 4): a host that says nothing of files has none, and a
-/// file's type is one of the five a model can read, by the name the wire gives it.
+/// What a pack may ask about the session's files: a host that says nothing of files has none, and a file's type is
+/// one of the five a model can read, by the name the wire gives it.
 /// </summary>
 public class PackContextFilesTests
 {
     /// <summary>A host that says nothing of files, as every host written before them.</summary>
     private sealed class SaysNothingOfFiles : IPackContext
     {
+        /// <summary>Never asked here.</summary>
         public string WorkspaceRoot => throw new NotSupportedException();
 
+        /// <summary>No browser.</summary>
         public IWebBrowser? Browser => null;
 
+        /// <summary>Never asked here.</summary>
         public IWebSearchProvider WebSearch => throw new NotSupportedException();
 
+        /// <summary>Never asked here.</summary>
         public IPageRenderer Renderer => throw new NotSupportedException();
 
+        /// <summary>No rates.</summary>
         public ICurrencyRates? CurrencyRates => null;
 
+        /// <summary>The interpreters found on the machine.</summary>
+        public ScriptInterpreters Scripts { get; } = new();
+
+        /// <summary>Never asked here.</summary>
         public IPageFetcher NewFetcher() => throw new NotSupportedException();
     }
 
