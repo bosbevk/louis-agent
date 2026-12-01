@@ -1,0 +1,62 @@
+{
+  "kind": "cards",
+  "title": "CL83.3 The work log is the one record",
+  "caption": "TODO.md goes. The work log's open table, which already holds the same rows, becomes the one list of what is open, and the /now page on both sites reads it from there.",
+  "cards": {
+    "rows": [
+      {
+        "cards": [
+          {
+            "id": "record",
+            "icon": "file",
+            "title": "One record",
+            "code": "src/docs/work-log.md",
+            "look": "highlight",
+            "text": "What is open and what is done, one row each, and the known limitations at its end."
+          }
+        ]
+      },
+      {
+        "cards": [
+          {
+            "id": "now",
+            "icon": "browser",
+            "title": "/now reads it",
+            "code": "OpenReader, OpenRow",
+            "text": "The busy list's rows come from the work log's open table, and a round reads two files, not three."
+          },
+          {
+            "id": "agents",
+            "icon": "users",
+            "title": "The agents' maps",
+            "code": "docs-map",
+            "text": "The guide and the framework Orbi point at the work log, and both evals are recorded again on Louis's go."
+          },
+          {
+            "id": "words",
+            "icon": "book",
+            "title": "Every doc and skill",
+            "code": "CLAUDE.md, .claude/",
+            "text": "The rules, the skills, the images and the docs name the work log, and then TODO.md is deleted."
+          }
+        ]
+      },
+      {
+        "cards": [
+          {
+            "id": "live",
+            "icon": "checks",
+            "title": "Looked at live",
+            "code": "/check-a-page",
+            "text": "After the deploy, /now on louis-agent.dev and framework.louis-agent.dev shows the same busy list it showed before."
+          }
+        ]
+      }
+    ],
+    "links": [
+      { "from": "record", "to": "now" },
+      { "from": "record", "to": "agents" },
+      { "from": "record", "to": "words" }
+    ]
+  }
+}
