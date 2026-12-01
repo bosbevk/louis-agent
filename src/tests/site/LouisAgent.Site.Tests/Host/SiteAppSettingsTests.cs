@@ -28,6 +28,12 @@ public class SiteAppSettingsTests
         });
     }
 
+    /// <summary>Every choice the site binds is read by name and never as a number.</summary>
+    [Test]
+    public void EveryChoiceTheSiteBinds_IsReadByName() =>
+        Assert.That(BoundChoices.WithoutTheirConverter(
+            ComposedSections.Of(WebApplication.CreateBuilder(), SiteApiComposition.Compose)), Is.Empty);
+
     /// <summary>A blank the file holds means none: the host reads it as if the key weren't there.</summary>
     [Test]
     public void ABlankInTheAppSettings_IsNone() =>

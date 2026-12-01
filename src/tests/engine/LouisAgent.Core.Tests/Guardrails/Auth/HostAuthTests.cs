@@ -1,34 +1,30 @@
+using System.ComponentModel;
 using LouisAgent.Core.Guardrails.Auth;
 using LouisAgent.Core.Config;
 
 namespace LouisAgent.Core.Tests.Guardrails.Auth;
 
 /// <summary>
-/// A host that serves the agent's tools over the network fails closed: what its Auth setting means, what start-up
-/// does with it and the key, and the key check per request, all without a web host.
+/// A host that serves the agent's tools over the network fails closed: what start-up does with its Auth setting and
+/// the key, and the key check per request, all without a web host. How the setting is read is the choice converter's.
 /// </summary>
 public class HostAuthTests
 {
-    /// <summary>Unset or blank is required; only off, in any case, opens.</summary>
-    [TestCase(null, AuthMode.Required)]
+    /// <summary>Blank is required, and only off, in any case, opens.</summary>
     [TestCase("", AuthMode.Required)]
-    [TestCase("   ", AuthMode.Required)]
     [TestCase("required", AuthMode.Required)]
     [TestCase("REQUIRED", AuthMode.Required)]
-    [TestCase("off", AuthMode.Off)]
     [TestCase(" Off ", AuthMode.Off)]
-    public void TheMode_IsRequiredUnlessOffIsSaid(string? setting, AuthMode expected) =>
-        Assert.That(HostAuth.Mode(setting), Is.EqualTo(expected));
+    public void TheSetting_IsRequiredUnlessOffIsSaid(string setting, AuthMode expected) =>
+        Assert.That(TypeDescriptor.GetConverter(typeof(AuthMode)).ConvertFromInvariantString(setting),
+            Is.EqualTo(expected));
 
-    /// <summary>A word no mode has, or a number, is refused with the setting and the modes there are.</summary>
-    [TestCase("sometimes")]
+    /// <summary>A number or a word no mode has is refused, so <c>1</c> never opens a host.</summary>
     [TestCase("1")]
-    public void AnUnknownMode_NamesTheSettingAndItsValues(string setting)
-    {
-        var error = Assert.Throws<ArgumentException>(() => HostAuth.Mode(setting))!;
-        Assert.That(error.Message,
-            Does.Contain("Auth").And.Contain(setting).And.Contain("required").And.Contain("off"));
-    }
+    [TestCase("sometimes")]
+    public void ANumberOrAnUnknownWord_IsRefused(string setting) =>
+        Assert.That(() => TypeDescriptor.GetConverter(typeof(AuthMode)).ConvertFromInvariantString(setting),
+            Throws.TypeOf<FormatException>());
 
     /// <summary>
     /// A blank key is no key, so the next one still counts: <c>??</c> alone falls back only from null, which would

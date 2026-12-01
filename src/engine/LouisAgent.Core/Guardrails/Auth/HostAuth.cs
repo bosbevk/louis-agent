@@ -1,11 +1,6 @@
-using LouisAgent.Composition.Guardrails.Messages;
-using LouisAgent.Composition.Guardrails.Messages.Holes;
-using LouisAgent.Composition.Messages;
 using System.Security.Cryptography;
 using System.Text;
-using LouisAgent.Choices;
 using LouisAgent.Core.Config;
-using LouisAgent.Core.Messages;
 
 namespace LouisAgent.Core.Guardrails.Auth;
 
@@ -16,9 +11,6 @@ namespace LouisAgent.Core.Guardrails.Auth;
 /// </summary>
 public static class HostAuth
 {
-    /// <summary>The names a "supported" message lists, from the enum itself (ADR 0024).</summary>
-    public static IReadOnlyList<string> SupportedModes { get; } = SettingChoice.Names<AuthMode>();
-
     /// <summary>
     /// The key a host checks: the first candidate that isn't blank, trimmed, else null. "Set but empty" (a bare
     /// <c>Mcp__ApiKey=</c> in an env file) is not a key, so a fallback (<c>Api:ApiKey</c>) still counts; <c>??</c>
@@ -26,18 +18,6 @@ public static class HostAuth
     /// </summary>
     public static string? Key(params string?[] candidates) =>
         candidates.FirstOrDefault(c => !string.IsNullOrWhiteSpace(c))?.Trim();
-
-    /// <summary>
-    /// An <c>Auth</c> setting, parsed once where it enters: unset is <see cref="AuthMode.Required"/>; anything unknown
-    /// stops start-up.
-    /// </summary>
-    public static AuthMode Mode(string? setting)
-    {
-        var unknown = new UnknownAuthModeHoles(setting?.Trim(), string.Join(" or ", SupportedModes));
-        if (!SettingChoice.TryParse(setting, out AuthMode? mode))
-            throw new ArgumentException(MessageText.Format(GuardrailErrorMessage.UnknownAuthMode, unknown));
-        return mode ?? AuthMode.Required;
-    }
 
     /// <summary>
     /// What start-up does: a key set is always <see cref="HostAuthDecision.Start"/>; none is a refusal unless the mode

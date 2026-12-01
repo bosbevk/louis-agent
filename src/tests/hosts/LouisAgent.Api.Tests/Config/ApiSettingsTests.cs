@@ -100,11 +100,14 @@ public class ApiSettingsTests
 
     /// <summary>
     /// A value that can't be right stops the start, naming its key: a cap that isn't a whole number of 0 or more, a
-    /// store that is neither, MongoDB with no address, a retention that isn't a positive duration, a site address that
-    /// isn't a whole https one.
+    /// choice given as a number or a word it hasn't, MongoDB with no address, a retention that isn't a positive
+    /// duration, a site address that isn't a whole https one.
     /// </summary>
     [TestCase("Door:SessionsPerDay", "lots", "SessionsPerDay")]
     [TestCase("Door:SessionsPerDay", "-1", "SessionsPerDay")]
+    [TestCase("Auth", "1", "Api:Auth")]
+    [TestCase("Auth", "7", "Api:Auth")]
+    [TestCase("Sessions:Store", "1", "Sessions:Store")]
     [TestCase("Sessions:Store", "redis", "Sessions:Store")]
     [TestCase("Sessions:Store", "mongo", "Api:Sessions:Url")]
     [TestCase("Sessions:Retention", "a month", "Sessions:Retention")]

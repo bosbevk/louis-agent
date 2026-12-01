@@ -50,6 +50,17 @@ public class CodingAppSettingsTests
                 FileOf("LouisAgent.CodingMcp")), Is.Empty);
         });
 
+    /// <summary>Every choice a coding program binds is read by name and never as a number.</summary>
+    [Test]
+    public void EveryChoiceEachProgramBinds_IsReadByName() =>
+        Assert.That(new[]
+        {
+            ComposedSections.Of(WebApplication.CreateBuilder(), CodingApiComposition.Compose),
+            ComposedSections.Of(ConsoleBuilder(), CodingCliComposition.Compose),
+            ComposedSections.Of(ConsoleBuilder(), CodingAcpComposition.Compose),
+            ComposedSections.Of(ConsoleBuilder(), CodingMcpComposition.Compose)
+        }.SelectMany(BoundChoices.WithoutTheirConverter), Is.Empty);
+
     /// <summary>
     /// The program's file holds what its composition binds on a builder of its own kind, and runs a profile it lists.
     /// </summary>
