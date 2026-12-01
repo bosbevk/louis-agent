@@ -1,6 +1,11 @@
+using LouisAgent.Core.Config.Settings;
+using LouisAgent.Core.Hosting.Builder;
 using LouisAgent.Site.Content;
+using LouisAgent.SiteApi;
 using LouisAgent.SiteApi.Resumes;
+using LouisAgent.Testing.Settings;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace LouisAgent.Site.Tests.Host;
 
@@ -83,9 +88,21 @@ public class ResumeStoreTests
         });
     }
 
-    /// <summary>A host's configuration holding only the settings given.</summary>
-    private static IConfiguration Settings(params (string Key, string Value)[] settings) =>
-        new ConfigurationBuilder()
+    /// <summary>The site's section is recorded with its options type, as the store reads it.</summary>
+    [Test]
+    public void TheSitesSection_IsRecorded()
+    {
+        var agent = Settings();
+
+        ResumeStore.From(agent);
+
+        Assert.That(Sections.BoundIn(agent.Services),
+            Is.EqualTo(new[] { new BoundSection(SiteOptions.Section, typeof(SiteOptions)) }));
+    }
+
+    /// <summary>A host's builder over a configuration holding only the settings given.</summary>
+    private static LouisAgentBuilder Settings(params (string Key, string Value)[] settings) =>
+        new(new ServiceCollection(), new ConfigurationBuilder()
             .AddInMemoryCollection(settings.Select(s => new KeyValuePair<string, string?>(s.Key, s.Value)))
-            .Build();
+            .Build());
 }

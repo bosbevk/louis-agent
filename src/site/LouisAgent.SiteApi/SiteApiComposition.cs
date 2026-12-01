@@ -24,7 +24,7 @@ public static class SiteApiComposition
     public static void Compose(LouisAgentBuilder agent)
     {
         // Louis's CV as the admin's editor saved it, read by its routes and by the pages rendered here.
-        var resumes = ResumeStore.From(agent.Configuration);
+        var resumes = ResumeStore.From(agent);
         agent.Anthropic().Web().Telemetry()
             .Api().Evals().Budgets()
             // The framework's pages moved under /framework, so their old addresses are sent on before the site's pages.
