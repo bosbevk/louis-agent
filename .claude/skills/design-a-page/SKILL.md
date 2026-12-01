@@ -62,7 +62,8 @@ Anything about us rather than the reader (the brand, the framework) goes lower, 
 - The words themselves are written by `/write-the-copy`'s rules.
 - No claim the code doesn't back, and no number the ledger or an eval didn't give.
 - Every place on a page has its own address (ADR 0107).
-- The page's title and description are written for the search a reader makes (`get-a-site-found.md`).
+- A page meant for search answers one search, in the searcher's words, at its own address, with a title and a
+  description of its own. The rules and their checks are `/get-a-page-found`'s.
 
 ## When the framework has no control for it
 
