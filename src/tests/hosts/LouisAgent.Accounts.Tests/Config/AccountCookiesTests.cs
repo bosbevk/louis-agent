@@ -5,16 +5,26 @@ using Microsoft.AspNetCore.Http;
 
 namespace LouisAgent.Accounts.Tests.Config;
 
-/// <summary>The sign-in cookie can't be read by a script or sent by a cross-site form, and a missing one is a 401.</summary>
+/// <summary>
+/// The sign-in cookie can't be read by a script or sent by a cross-site form, and a missing one is a 401.
+/// </summary>
 public class AccountCookiesTests
 {
     private static CookieAuthenticationOptions Configured(string? domain = null)
     {
         var cookie = new CookieAuthenticationOptions();
-        AccountCookies.Configure(cookie, new AccountsOptions("Server=sql", "site", domain));
+        var accounts = new AccountsOptions
+        {
+            SqlUrl = "Server=sql",
+            CookieDomain = domain
+        };
+        AccountCookies.Configure(cookie, accounts);
         return cookie;
     }
 
+    /// <summary>
+    /// The cookie is out of a script's reach, kept from cross-site forms, and secure where the request is.
+    /// </summary>
     [Test]
     public void TheCookie_IsHttpOnly_Lax_AndSecureWhereTheRequestIs()
     {
@@ -44,6 +54,7 @@ public class AccountCookiesTests
         Assert.That(context.Response.Headers.Location.ToString(), Is.Empty);
     }
 
+    /// <summary>A call the signed-in person may not make is answered 403, not sent to a page.</summary>
     [Test]
     public async Task ARefusedCall_IsA403()
     {

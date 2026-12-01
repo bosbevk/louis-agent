@@ -15,7 +15,7 @@ public class ProviderKeysTests
     [TestCase("  ", "secret", false)]
     [TestCase(null, null, false)]
     public void BothKeys_OrNothing(string? id, string? secret, bool expected) =>
-        Assert.That(new ProviderKeys(id, secret).IsSet, Is.EqualTo(expected));
+        Assert.That(new ProviderKeys { ClientId = id, ClientSecret = secret }.IsSet, Is.EqualTo(expected));
 
     /// <summary>Each provider's keys are read under its own name in the accounts' section, trimmed.</summary>
     [Test]
@@ -28,10 +28,10 @@ public class ProviderKeysTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(options.Google, Is.EqualTo(new ProviderKeys("g-id", "g-secret")));
-            Assert.That(options.Google!.IsSet, Is.True);
-            Assert.That(options.Microsoft!.IsSet, Is.False);
-            Assert.That(options.LinkedIn!.IsSet, Is.False, "a secret is missing");
+            Assert.That((options.Google.ClientId, options.Google.ClientSecret), Is.EqualTo(("g-id", "g-secret")));
+            Assert.That(options.Google.IsSet, Is.True);
+            Assert.That(options.Microsoft.IsSet, Is.False);
+            Assert.That(options.LinkedIn.IsSet, Is.False, "a secret is missing");
         });
     }
 

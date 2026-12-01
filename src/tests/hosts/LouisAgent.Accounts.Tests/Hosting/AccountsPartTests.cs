@@ -12,14 +12,13 @@ using Microsoft.Extensions.DependencyInjection;
 namespace LouisAgent.Accounts.Tests.Hosting;
 
 /// <summary>
-/// F140.2: the accounts as a part of the builder's host. Their middleware sits in the who-you-are stage, so a
-/// signed-in person is known before the key check, whatever order a program names the parts in, and their routes in
-/// the routes stage; with no database the host still comes up, with no account route.
+/// The accounts as a part of the builder's host: their middleware sits before the key check, so a signed-in person
+/// is known first, and with no database the host still comes up, with no account route.
 /// </summary>
 public class AccountsPartTests
 {
     /// <summary>The accounts with no database, as a host without one has them.</summary>
-    private static readonly AccountsOptions NoDatabase = new(null, AccountsOptions.DefaultTenantId, null);
+    private static readonly AccountsOptions NoDatabase = new();
 
     /// <summary>The accounts' two parts: their middleware before the key, and their routes.</summary>
     [Test]

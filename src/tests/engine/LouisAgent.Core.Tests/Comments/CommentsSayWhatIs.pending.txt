@@ -677,7 +677,6 @@ src/tests/evals/LouisAgent.Evals.Tests/Runs/Store/RunStoreTests.cs
 src/tests/evals/LouisAgent.Evals.Tests/Sessions/PageClientTests.cs
 src/tests/evals/LouisAgent.Evals.Tests/Sessions/SessionClientTests.cs
 src/tests/evals/LouisAgent.Evals.Tests/Transcripts/SaysTheSameTests.cs
-src/tests/hosts/LouisAgent.Accounts.Tests/Hosting/AccountsPartTests.cs
 src/tests/hosts/LouisAgent.Accounts.Tests/Store/AccountsModelTests.cs
 src/tests/hosts/LouisAgent.Acp.IntegrationTests/AcpStopTests.cs
 src/tests/hosts/LouisAgent.Acp.Tests/Hosting/StdoutGateTests.cs

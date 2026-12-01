@@ -1,14 +1,30 @@
+using LouisAgent.Accounts.Config;
+
 namespace LouisAgent.Accounts.External;
 
 /// <summary>
-/// What a provider's app registration gives us: the client id and its secret. A provider is on only when both are
-/// set, the toolsets' rule (<c>?</c> only where the instance has it).
+/// What a provider's app registration gives us: the client id and its secret, each trimmed and none when blank. A
+/// provider is on only when both are set.
 /// </summary>
-public sealed record ProviderKeys(string? ClientId, string? ClientSecret)
+public sealed class ProviderKeys
 {
-    /// <summary>Nothing set: the provider stays off.</summary>
-    public static readonly ProviderKeys None = new(null, null);
+    private string? _clientId;
+    private string? _clientSecret;
+
+    /// <summary>The app registration's client id.</summary>
+    public string? ClientId
+    {
+        get => _clientId;
+        set => _clientId = AccountsText.Given(value);
+    }
+
+    /// <summary>Its secret.</summary>
+    public string? ClientSecret
+    {
+        get => _clientSecret;
+        set => _clientSecret = AccountsText.Given(value);
+    }
 
     /// <summary>Whether the instance has what the provider needs.</summary>
-    public bool IsSet => !string.IsNullOrWhiteSpace(ClientId) && !string.IsNullOrWhiteSpace(ClientSecret);
+    public bool IsSet => ClientId is not null && ClientSecret is not null;
 }

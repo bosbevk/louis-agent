@@ -18,7 +18,11 @@ namespace LouisAgent.Accounts.Tests.External;
 /// </summary>
 public class ExternalProvidersTests
 {
-    private static readonly ProviderKeys Keys = new("id", "secret");
+    private static readonly ProviderKeys Keys = new()
+    {
+        ClientId = "id",
+        ClientSecret = "secret"
+    };
 
     /// <summary>The options a provider registered, read back by its scheme.</summary>
     private static TOptions OptionsOf<TOptions>(IExternalProvider provider) where TOptions : AuthenticationSchemeOptions
@@ -30,10 +34,15 @@ public class ExternalProvidersTests
         return built.GetRequiredService<IOptionsMonitor<TOptions>>().Get(provider.Name.Wire());
     }
 
+    /// <summary>Only a provider with both its keys is configured, in the order the buttons show.</summary>
     [Test]
     public void OnlyAProviderWithKeys_IsConfigured_AndTheOrderIsTheButtons()
     {
-        var options = new AccountsOptions("Server=x", "site", null, Google: Keys);
+        var options = new AccountsOptions
+        {
+            SqlUrl = "Server=x",
+            Google = Keys
+        };
 
         Assert.Multiple(() =>
         {
@@ -44,6 +53,7 @@ public class ExternalProvidersTests
         });
     }
 
+    /// <summary>Google signs in under its own name, into the external cookie.</summary>
     [Test]
     public void Google_JoinsUnderItsName_IntoTheExternalCookie()
     {
@@ -57,7 +67,9 @@ public class ExternalProvidersTests
         });
     }
 
-    /// <summary>LinkedIn is OpenID Connect on the generic handler: its issuer, the code flow in the query, its three scopes.</summary>
+    /// <summary>
+    /// LinkedIn is OpenID Connect on the generic handler: its issuer, the code flow in the query, its three scopes.
+    /// </summary>
     [Test]
     public void LinkedIn_IsOpenIdConnect_OnLinkedInsIssuer()
     {
@@ -75,6 +87,7 @@ public class ExternalProvidersTests
         });
     }
 
+    /// <summary>Microsoft signs in under its own name, into the external cookie.</summary>
     [Test]
     public void Microsoft_JoinsUnderItsName_IntoTheExternalCookie()
     {
