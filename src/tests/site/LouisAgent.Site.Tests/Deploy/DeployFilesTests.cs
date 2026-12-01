@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Configuration;
+
 namespace LouisAgent.Site.Tests.Deploy;
 
 /// <summary>
@@ -29,7 +31,7 @@ public class DeployFilesTests
 
     /// <summary>
     /// Each site runs as one copy: the budgets' running total lives in one process's memory, so a second copy would
-    /// count and approve on its own. The line beside it says why, and names the feature a shared total comes with.
+    /// count and approve on its own. The line beside it says why, and when a second copy may come.
     /// </summary>
     [TestCase("src/site/deploy/azure/louis-agent-app.yaml")]
     [TestCase("src/site/deploy/azure/louis-agent-framework-app.yaml")]
@@ -40,7 +42,8 @@ public class DeployFilesTests
         int oneCopy = Array.FindIndex(lines, line => line.Trim() == "maxReplicas: 1");
 
         Assert.That(oneCopy, Is.GreaterThan(1), "one copy");
-        Assert.That($"{lines[oneCopy - 2]} {lines[oneCopy - 1]}", Does.Contain("budgets").And.Contain("F184"));
+        Assert.That($"{lines[oneCopy - 2]} {lines[oneCopy - 1]}",
+            Does.Contain("budgets").And.Contain("shared between copies"));
     }
 
     /// <summary>
@@ -138,14 +141,14 @@ public class DeployFilesTests
 
     /// <summary>
     /// The framework's app is built from its own image and yaml, answers at its subdomain, and keeps its own keys in
-    /// a file and under a suffix of its own, while it reads the vault with louis-agent.dev's identity and logs to its
+    /// a store and under a suffix of its own, while it reads the vault with louis-agent.dev's identity and logs to its
     /// share.
     /// </summary>
     [TestCase("Image = 'louis-agent-site-framework'")]
     [TestCase("Dockerfile = 'src\\site\\docker\\Dockerfile.framework'")]
     [TestCase("Yaml = 'src\\site\\deploy\\azure\\louis-agent-framework-app.yaml'")]
     [TestCase("Config = 'src\\site\\config'")]
-    [TestCase("SecretsFile = '.env.secrets.framework'")]
+    [TestCase("SecretsId = 'louis-agent-framework'")]
     [TestCase("IdentityOutput = 'codingAppIdentityId'")]
     [TestCase("Share = 'louis-agent-workspace'")]
     [TestCase("Hostname = 'framework.louis-agent.dev'")]
@@ -178,15 +181,44 @@ public class DeployFilesTests
         Assert.That(FrameworkEntry(), Does.Contain("Folders = @('framework', 'framework/logs', 'framework/data')"));
 
     /// <summary>
-    /// The framework's app keeps its evals' runs and recordings on the share, in a folder of its own beside its logs,
-    /// and tells its host where, the runs through <c>Evals__DataFolder</c>.
+    /// The framework's app keeps its evals' runs and recordings on the share, in a folder of its own beside its logs.
     /// </summary>
     [TestCase("subPath: framework/data")]
     [TestCase("mountPath: /data")]
-    [TestCase("- name: Evals__DataFolder")]
-    [TestCase("value: /data/recordings")]
     public void TheFrameworksApp_KeepsItsDataOnTheShare(string line) =>
         Assert.That(FrameworkApp(), Does.Contain(line));
+
+    /// <summary>
+    /// What the framework's app is told in Azure is in its program's appsettings.Production.json: where its evals'
+    /// runs and recordings are kept, its door open to the framework Orbi at 20 a day, and the docs its image carries.
+    /// </summary>
+    [TestCase("Evals:DataFolder", "/data")]
+    [TestCase("Agent:ReplayDirectory", "/data/recordings")]
+    [TestCase("Api:Door:Identities:0", "louis-agent-framework")]
+    [TestCase("Api:Door:SessionsPerDay", "20")]
+    [TestCase("Packs:Docs:Root", "/app/docs")]
+    [TestCase("Api:SiteAddress:Address", "https://framework.louis-agent.dev")]
+    public void TheFrameworksApp_IsToldItsSettings_InItsProductionFile(string key, string value) =>
+        Assert.That(ProductionOf("LouisAgent.SiteFrameworkApi")[key], Is.EqualTo(value));
+
+    /// <summary>
+    /// What louis-agent.dev is told in Azure is in its program's appsettings.Production.json: its address, its door,
+    /// its clock and its currency, and the docs its image carries.
+    /// </summary>
+    [TestCase("Api:SiteAddress:Address", "https://louis-agent.dev")]
+    [TestCase("Api:Door:Identities:0", "louis-agent-guide")]
+    [TestCase("Api:Door:SessionsPerDay", "20")]
+    [TestCase("Agent:HostTimeZone", "Africa/Johannesburg")]
+    [TestCase("Agent:HostCulture", "en-ZA")]
+    [TestCase("Packs:Docs:Root", "/app/docs")]
+    public void TheSitesApp_IsToldItsSettings_InItsProductionFile(string key, string value) =>
+        Assert.That(ProductionOf("LouisAgent.SiteApi")[key], Is.EqualTo(value));
+
+    /// <summary>A site program's appsettings.Production.json, read as its host reads it in Azure.</summary>
+    private static IConfiguration ProductionOf(string program) =>
+        new ConfigurationBuilder()
+            .AddJsonFile(Path.Combine(TestPaths.RepoRoot, "src/site", program, "appsettings.Production.json"))
+            .Build();
 
     /// <summary>
     /// A release makes the folders its app names on the share before the revision, so a first release finds its logs
@@ -217,26 +249,38 @@ public class DeployFilesTests
     }
 
     /// <summary>
-    /// The secrets each app reads come from its own file, so the two apps' keys can differ though they share a
-    /// config folder.
+    /// The secrets each app puts in the vault come from its own user-secrets store, so the two apps' keys can differ;
+    /// each is read by the setting's key.
     /// </summary>
-    [TestCase("SecretsFile = '.env.secrets';")]
-    [TestCase("Join-Path $AppConfig $AppInfo.SecretsFile")]
-    public void EachApp_ReadsItsKeys_FromItsOwnFile(string text) => Assert.That(Script, Does.Contain(text));
+    [TestCase("SecretsId = 'louis-agent-site';")]
+    [TestCase("SecretsId = 'louis-agent-framework';")]
+    [TestCase("return Get-StoreValue $AppInfo.SecretsId $Key")]
+    [TestCase("Get-AppSecret 'Llm:Profiles:anthropic:ApiKey'")]
+    [TestCase("Get-AppSecret 'Api:ApiKey'")]
+    [TestCase("Get-AppSecret 'Api:Admin:Key'")]
+    public void EachApp_ReadsItsKeys_FromItsOwnStore(string text) => Assert.That(Script, Does.Contain(text));
 
     /// <summary>
-    /// Both apps keep their chats in the one database: one vault secret holds its
-    /// address for every app, its password is the cluster's one, read from the site's secrets file whichever app is
-    /// released, and no app's entry names a chats secret of its own.
+    /// Both apps keep their chats in the one database: one vault secret holds its address for every app, its
+    /// password is the cluster's one, read from the site's store whichever app is released, and no app's entry names
+    /// a chats secret of its own.
     /// </summary>
     [Test]
     public void BothApps_KeepTheirChats_InTheOneSharedDatabase()
     {
         Assert.That(Script, Does.Contain("$ChatsSecret = 'session-store-url'"));
-        Assert.That(Script,
-            Does.Contain("Get-EnvValue (Join-Path $AppConfig '.env.secrets') 'CHATS_DATABASE_PASSWORD'"));
+        Assert.That(Script, Does.Contain("Get-StoreValue $Apps['louis-agent-app'].SecretsId $ChatsPasswordKey"));
         Assert.That(Script, Does.Not.Contain("Chats = '"));
     }
+
+    /// <summary>
+    /// Every env line the release writes is named for the setting it gives, as the host binds it: a key the app runs
+    /// without, the chats' database, and a sign-in provider.
+    /// </summary>
+    [TestCase("\"          - name: $($key.Replace(':', '__'))\"")]
+    [TestCase("\"          - name: Api__Sessions__Url\"")]
+    [TestCase("\"          - name: Accounts__${section}__ClientId\"")]
+    public void TheRelease_NamesEachEnvLine_ForItsSetting(string text) => Assert.That(Script, Does.Contain(text));
 
     /// <summary>
     /// The framework's keys file is git-ignored, as every other secrets file is, and its example says what to fill
@@ -282,9 +326,8 @@ public class DeployFilesTests
     }
 
     /// <summary>
-    /// The framework's yaml names its own app, image and keys, reads the vault with the shared identity, logs to the
-    /// shared share in a folder of its own, opens the door to the framework Orbi at 20 a day and reads the docs its
-    /// image carries; it keeps the markers the script fills.
+    /// The framework's yaml names its own app, image and keys, reads the vault with the shared identity and logs to
+    /// the shared share in a folder of its own; it keeps the markers the script fills.
     /// </summary>
     [TestCase("name: louis-agent-framework-app")]
     [TestCase("image: acrpulsza.azurecr.io/louis-agent-site-framework:TAG")]
@@ -292,9 +335,6 @@ public class DeployFilesTests
     [TestCase("secretRef: anthropic-api-key")]
     [TestCase("secretRef: agent-api-key-framework")]
     [TestCase("secretRef: admin-api-key-framework")]
-    [TestCase("value: louis-agent-framework")]
-    [TestCase("value: '20'")]
-    [TestCase("value: /app/docs")]
     [TestCase("storageName: louis-agent-vol")]
     [TestCase("subPath: framework/logs")]
     [TestCase("mountPath: /logs")]
@@ -354,21 +394,21 @@ public class DeployFilesTests
         Assert.That(string.Join("\n", CodingApp), Does.Not.Contain(text));
 
     /// <summary>
-    /// The guide's mail key: the script copies RESEND_API_KEY from the app's .env.secrets into the vault, and
-    /// the release names it in the app's secrets and env only when the vault holds it, so no hand edit of the yaml.
+    /// The guide's mail key: the script copies Packs:Leads:ApiKey from the app's store into the vault, and the
+    /// release names it in the app's secrets and env only when the vault holds it, so no hand edit of the yaml.
     /// </summary>
-    [TestCase("RESEND_API_KEY = 'resend-api-key'")]
+    [TestCase("'Packs:Leads:ApiKey' = 'resend-api-key'")]
     [TestCase("$AppInfo.WhenSet")]
     [TestCase("'          # WHEN SET'")]
     public void TheScript_CarriesTheMailKey_OnlyOnceTheVaultHoldsIt(string text) =>
         Assert.That(Script, Does.Contain(text));
 
     /// <summary>
-    /// Each app's visitor salt, its own in the vault, is carried as the mail key is: copied from the app's
-    /// .env.secrets, and named in the app's yaml only once the vault holds it, so an app runs without one.
+    /// Each app's visitor salt, its own in the vault, is carried as the mail key is: copied from the app's store,
+    /// and named in the app's yaml only once the vault holds it, so an app runs without one.
     /// </summary>
-    [TestCase("VISITOR_SALT = 'visitor-salt-louis-agent'")]
-    [TestCase("VISITOR_SALT = 'visitor-salt-framework'")]
+    [TestCase("'Api:Door:VisitorSalt' = 'visitor-salt-louis-agent'")]
+    [TestCase("'Api:Door:VisitorSalt' = 'visitor-salt-framework'")]
     public void TheScript_CarriesEachAppsVisitorSalt_OnlyOnceTheVaultHoldsIt(string text) =>
         Assert.That(Script, Does.Contain(text));
 

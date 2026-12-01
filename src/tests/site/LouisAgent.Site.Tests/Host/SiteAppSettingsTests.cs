@@ -1,4 +1,5 @@
 using LouisAgent.SiteApi;
+using LouisAgent.Testing.Containers;
 using LouisAgent.Testing.Secrets;
 using LouisAgent.Testing.Settings;
 using Microsoft.AspNetCore.Builder;
@@ -22,6 +23,25 @@ public class SiteAppSettingsTests
     /// </summary>
     [Test]
     public void ALocalRun_SetsOnlyTheSettingsTheFileNames() => Assert.That(UnknownSettings.In(Folder), Is.Empty);
+
+    /// <summary>
+    /// The site's containers, its compose service and its Azure app, are given only settings its appsettings.json
+    /// names, under their keys, and the platform's own names.
+    /// </summary>
+    [Test]
+    public void ItsContainers_AreGivenOnlyTheSettingsTheFileNames()
+    {
+        var compose = ContainerSettings.OfComposeService(
+            Path.Combine(TestPaths.RepoRoot, "src/site/docker/docker-compose.yml"), "site");
+        var azure = ContainerSettings.OfAppYaml(
+            Path.Combine(TestPaths.RepoRoot, "src/site/deploy/azure/louis-agent-app.yaml"));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That((compose.Count, azure.Count), Is.Not.EqualTo((0, 0)), "the two were read");
+            Assert.That(UnknownSettings.Among(Folder, compose.Concat(azure)), Is.Empty);
+        });
+    }
 
     /// <summary>
     /// A local run reads the developer's secrets from the site's own store, which also holds what its release puts in

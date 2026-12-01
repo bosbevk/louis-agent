@@ -32,14 +32,25 @@ public class DemoEvalsTests
     }
 
     /// <summary>
-    /// The compose service keeps the evals' runs and recordings under the demo's git-ignored data, and names itself as
-    /// a peer, so the triage manager can ask its roles on the same host.
+    /// In compose the API keeps the evals' runs and recordings under the demo's git-ignored data, from its Docker
+    /// settings, and names itself as a peer, so the triage manager can ask its roles on the same host.
     /// </summary>
-    [TestCase("Evals__DataFolder: /workspace/demos/louis-agent/data")]
-    [TestCase("REPLAY_DIRECTORY: /workspace/demos/louis-agent/data/recordings")]
-    [TestCase("AGENT_PEERS: ${AGENT_PEERS:-self=http://localhost:8080}")]
-    public void TheService_KeepsTheEvalsData(string line) =>
-        Assert.That(Lines("demos/louis-agent/docker/docker-compose.yml"), Does.Contain(line));
+    [TestCase("Evals:DataFolder", "/workspace/demos/louis-agent/data")]
+    [TestCase("Agent:ReplayDirectory", "/workspace/demos/louis-agent/data/recordings")]
+    public void InCompose_ItKeepsTheEvalsData(string key, string value) =>
+        Assert.That(SettingsOf("appsettings.Docker.json")[key], Is.EqualTo(value));
+
+    /// <summary>The compose service names the API itself as its peer, unless the shell names another.</summary>
+    [Test]
+    public void TheService_NamesItselfAsAPeer() =>
+        Assert.That(Lines("demos/louis-agent/docker/docker-compose.yml"),
+            Does.Contain("Agent__AgentPeers__self: ${AGENT_PEER_SELF:-http://localhost:8080}"));
+
+    /// <summary>One of the coding API's settings files, read as its host reads it.</summary>
+    private static IConfiguration SettingsOf(string file) =>
+        new ConfigurationBuilder()
+            .AddJsonFile(Path.Combine(TestPaths.RepoRoot, "demos/louis-agent/hosts/LouisAgent.CodingApi", file))
+            .Build();
 
     /// <summary>
     /// A local run keeps them in the same folder, from the program's development settings, so a debug run sees what
@@ -48,13 +59,6 @@ public class DemoEvalsTests
     [TestCase("Evals:DataFolder", "../../data")]
     [TestCase("Agent:ReplayDirectory", "../../data/recordings")]
     [TestCase("Agent:AgentPeers:self", "http://127.0.0.1:5081")]
-    public void ALocalRun_KeepsTheEvalsData(string key, string value)
-    {
-        var development = new ConfigurationBuilder()
-            .AddJsonFile(Path.Combine(TestPaths.RepoRoot,
-                "demos/louis-agent/hosts/LouisAgent.CodingApi/appsettings.Development.json"))
-            .Build();
-
-        Assert.That(development[key], Is.EqualTo(value));
-    }
+    public void ALocalRun_KeepsTheEvalsData(string key, string value) =>
+        Assert.That(SettingsOf("appsettings.Development.json")[key], Is.EqualTo(value));
 }

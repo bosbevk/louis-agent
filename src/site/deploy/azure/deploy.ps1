@@ -1,8 +1,8 @@
 <#
 .SYNOPSIS
 Deploys the framework's two sites to Azure (the apps in rg-louis-agent-za, what they share in rg-puls-za): what
-they stand on, from the framework's own Bicep file beside this script (F170), and their revisions, as verbs that are each a few az commands with the names filled in
-(CL19, F61.4). louis-agent.dev runs, sleeping when unused, with no VM and no database (FX122); since F164.3 the
+they stand on, from the framework's own Bicep file beside this script, and their revisions, as verbs that are each a
+few az commands with the names filled in. louis-agent.dev runs, sleeping when unused, with no VM and no database; the
 framework's own site, framework.louis-agent.dev, runs beside it the same way. The environment, the identity and the
 vault the releases need are read back from the Bicep deployment's recorded outputs.
 
@@ -11,8 +11,8 @@ vault the releases need are read back from the Bicep deployment's recorded outpu
                                                   a yes, as louis-agent-infra; run by a person, since it gives rights
   deploy.ps1 build   [-App ...] [-Tag 2026-11-08-1200]   builds the app's image (louis-agent-site, louis-agent-site-framework) in the registry
   deploy.ps1 workspace [-App ...]                 copies config/prices.json and rates.json from the app's config into its share
-  deploy.ps1 secrets [-App ...]                   puts the app's secrets in the vault puls-keys, from its config/.env.secrets;
-                                                  never printed, a missing value skipped by name
+  deploy.ps1 secrets [-App ...]                   puts the app's secrets in the vault puls-keys, from the app's user secrets
+                                                  (dotnet user-secrets, its id); never printed, a missing value skipped by name
   deploy.ps1 update  [-App ...] -Tag ... -Revision v021   fills TAG, REVISION, ENVIRONMENT_ID, the app's identity, the
                                                   secrets the vault holds, the providers and the keys it runs without into the app's yaml and creates or updates it
   deploy.ps1 release [-App ...] [-Tag ...]        build, then update as the next revision after the one Azure runs
@@ -26,7 +26,7 @@ param(
     [Parameter(Mandatory = $true, Position = 0)]
     [ValidateSet('infra', 'build', 'workspace', 'secrets', 'update', 'release', 'domain', 'logs')]
     [string]$Verb,
-    # Which app a verb works on: louis-agent.dev's, or the framework's site's (F164.3).
+    # Which app a verb works on: louis-agent.dev's, or the framework's site's.
     [ValidateSet('louis-agent-app', 'louis-agent-framework-app')]
     [string]$App = 'louis-agent-app',
     # build and release make one from the date and time when none is given, so two releases on one day keep both images
@@ -39,7 +39,7 @@ param(
 $ErrorActionPreference = 'Stop'
 if (-not $Tag -and $Verb -in @('build', 'release')) { $Tag = Get-Date -Format 'yyyy-MM-dd-HHmm' }
 $ResourceGroup = 'rg-puls-za'
-# The apps and their environment have a group of their own, on no network of ours (FX249); the registry, the vault,
+# The apps and their environment have a group of their own, on no network of ours; the registry, the vault,
 # the storage and the identities stay in the first group, where the infra deployment and its outputs are.
 $AppsGroup = 'rg-louis-agent-za'
 $Location = 'southafricanorth'
@@ -47,47 +47,58 @@ $Registry = 'acrpulsza'
 $Environment = 'louis-agent-env'
 $Vault = 'puls-keys'
 $Deployment = 'louis-agent-infra'
-# The vault secret both apps read their chats' database's address from (F43.1): one database for both, since a
-# session's id is a GUID neither site can repeat (FX250, Louis: "can share the db").
+# The vault secret both apps read their chats' database's address from: one database for both, since a session's id
+# is a GUID neither site can repeat.
 $ChatsSecret = 'session-store-url'
 $Repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..\..')).Path
-$Providers = @('google', 'microsoft', 'linkedin')
-# What is each app's: its image and Dockerfile, its config folder and the secrets file in it, its yaml, the Bicep
-# output that names its identity, its share and the folders a release makes on it (F164.3), its domain, the suffix on
-# the vault secrets that are its own (the model's key both apps share), and WhenSet: the keys the app runs without,
-# each env var with its vault secret, named in the yaml only once the vault holds it (FX87).
+# The sign-in providers, each by the vault's word for it and by its section under Accounts.
+$Providers = [ordered]@{ google = 'Google'; microsoft = 'Microsoft'; linkedin = 'LinkedIn' }
+# The site's store holds the chats' database's password too, a key no host reads: only a deploy needs it.
+$ChatsPasswordKey = 'Deploy:ChatsDatabasePassword'
+# What is each app's: its image and Dockerfile, its config folder, the user-secrets store its values come from, its
+# yaml, the Bicep output that names its identity, its share and the folders a release makes on it, its domain, the
+# suffix on the vault secrets that are its own (the model's key both apps share), and WhenSet: the keys the app runs
+# without, each setting with its vault secret, named in the yaml only once the vault holds it.
 $Apps = @{
     'louis-agent-app' = @{
-        # louis-agent.dev since F124: its own host, image, settings and yaml, all under src/site.
+        # louis-agent.dev: its own host, image, settings and yaml, all under src/site.
         Image = 'louis-agent-site'; Dockerfile = 'src\site\docker\Dockerfile'
-        Config = 'src\site\config'; SecretsFile = '.env.secrets'; Yaml = 'src\site\deploy\azure\louis-agent-app.yaml'; IdentityOutput = 'codingAppIdentityId'
+        Config = 'src\site\config'; SecretsId = 'louis-agent-site'; Yaml = 'src\site\deploy\azure\louis-agent-app.yaml'; IdentityOutput = 'codingAppIdentityId'
         Share = 'louis-agent-workspace'; Hostname = 'louis-agent.dev'; Suffix = '-louis-agent'; Folders = @()
-        WhenSet = @{ RESEND_API_KEY = 'resend-api-key'; VISITOR_SALT = 'visitor-salt-louis-agent'; NOW_GITHUB_TOKEN = 'now-github-token' }
+        WhenSet = @{ 'Packs:Leads:ApiKey' = 'resend-api-key'; 'Api:Door:VisitorSalt' = 'visitor-salt-louis-agent'; 'Now:GitHubToken' = 'now-github-token' }
     }
     'louis-agent-framework-app' = @{
-        # The framework's own site (F164.3), from the same config folder with keys of its own in their own file. It
-        # reads the vault with louis-agent.dev's identity and logs to its share (Louis's pick A of three, over an
-        # identity and share of its own made by hand, or the Bicep build run again, which FX122 rules out).
+        # The framework's own site, with keys of its own in its own store. It reads the vault with louis-agent.dev's
+        # identity and logs to its share.
         Image = 'louis-agent-site-framework'; Dockerfile = 'src\site\docker\Dockerfile.framework'
-        Config = 'src\site\config'; SecretsFile = '.env.secrets.framework'; Yaml = 'src\site\deploy\azure\louis-agent-framework-app.yaml'; IdentityOutput = 'codingAppIdentityId'
+        Config = 'src\site\config'; SecretsId = 'louis-agent-framework'; Yaml = 'src\site\deploy\azure\louis-agent-framework-app.yaml'; IdentityOutput = 'codingAppIdentityId'
         Share = 'louis-agent-workspace'; Hostname = 'framework.louis-agent.dev'; Suffix = '-framework'
         # The folders its yaml mounts from the share, a parent before its child, which a release makes first.
         Folders = @('framework', 'framework/logs', 'framework/data')
-        WhenSet = @{ VISITOR_SALT = 'visitor-salt-framework'; NOW_GITHUB_TOKEN = 'now-github-token' }
+        WhenSet = @{ 'Api:Door:VisitorSalt' = 'visitor-salt-framework'; 'Now:GitHubToken' = 'now-github-token' }
     }
 }
 $AppInfo = $Apps[$App]
 $AppConfig = Join-Path $Repo $AppInfo.Config
 if (-not $Hostname) { $Hostname = $AppInfo.Hostname }
 
-function Get-EnvValue([string]$File, [string]$Key) {
-    # The first uncommented KEY=value line of a .env file; $null when the file or the key is missing.
-    if (-not (Test-Path $File)) { return $null }
-    $line = Get-Content $File | Where-Object { $_ -match "^$Key=" } | Select-Object -First 1
+function Get-StoreValue([string]$Id, [string]$Key) {
+    # One value of a user-secrets store, by its key as `dotnet user-secrets list` prints it (`Key = value`); $null when
+    # the store or the key is missing, or the value is blank. The list is read into this variable and never printed.
+    $ErrorActionPreference = 'Continue'
+    $lines = @(& dotnet user-secrets list --id $Id 2>$null)
+    $ErrorActionPreference = 'Stop'
+    $prefix = "$Key = "
+    $line = $lines | Where-Object { $_.StartsWith($prefix, [System.StringComparison]::OrdinalIgnoreCase) } | Select-Object -First 1
     if ($null -eq $line) { return $null }
-    $value = $line.Substring($Key.Length + 1).Trim()
+    $value = $line.Substring($prefix.Length).Trim()
     if ($value.Length -eq 0) { return $null }
     return $value
+}
+
+function Get-AppSecret([string]$Key) {
+    # One of this app's values, from its own store.
+    return Get-StoreValue $AppInfo.SecretsId $Key
 }
 
 function Invoke-Az {
@@ -126,12 +137,12 @@ function Get-Output([string]$Name) {
 }
 
 function Get-ChatsAddress {
-    # The chats' database's address with its sign-in (F43.1): Azure's address for the cluster names <user> and
-    # <password>, filled with the name Azure holds and the cluster's one password, which is in the site's secrets file
-    # whichever app is released; $null before infra made it.
+    # The chats' database's address with its sign-in: Azure's address for the cluster names <user> and <password>,
+    # filled with the name Azure holds and the cluster's one password, which is in the site's store whichever app is
+    # released; $null before infra made it.
     $clusterId = Read-Az deployment group show -n $Deployment -g $ResourceGroup --query 'properties.outputs.chatsClusterId.value' -o tsv
     if ($LASTEXITCODE -ne 0 -or -not $clusterId) { return $null }
-    $password = Get-EnvValue (Join-Path $AppConfig '.env.secrets') 'CHATS_DATABASE_PASSWORD'
+    $password = Get-StoreValue $Apps['louis-agent-app'].SecretsId $ChatsPasswordKey
     if (-not $password) { return $null }
     $cluster = Read-Az resource show --ids $clusterId --query '{address:properties.connectionString, user:properties.administrator.userName}' -o json | ConvertFrom-Json
     if (-not $cluster.address) { return $null }
@@ -139,45 +150,44 @@ function Get-ChatsAddress {
 }
 
 function Get-Secrets {
-    # The app's secrets as name/value pairs, from the git-ignored config files and the deployment's outputs; a missing
+    # The app's secrets as name/value pairs, from the app's user-secrets store and the deployment's outputs; a missing
     # value is reported by name, never printed. No `&` in a value: az is a batch file on Windows, and cmd would cut
-    # the value there (connectTimeoutMS was lost that way on 2026-10-24).
-    $secretsFile = Join-Path $AppConfig $AppInfo.SecretsFile
+    # the value there.
     $suffix = $AppInfo.Suffix
     $wanted = @()
-    # The model key, and this app's own keys, suffixed as they were beside Puls (FX122: no Mongo or SQL secret now).
-    # The model key is one both apps share: a secrets file without it leaves the vault's value as it is.
-    $wanted += @{ name = 'anthropic-api-key'; value = Get-EnvValue $secretsFile 'ANTHROPIC_API_KEY' }
-    $wanted += @{ name = "agent-api-key$suffix"; value = Get-EnvValue $secretsFile 'AGENT_API_KEY' }
-    $wanted += @{ name = "admin-api-key$suffix"; value = Get-EnvValue $secretsFile 'ADMIN_API_KEY' }
-    foreach ($provider in $Providers) {
-        $upper = $provider.ToUpperInvariant()
-        $id = Get-EnvValue $secretsFile "AUTH_${upper}_CLIENT_ID"
-        $secret = Get-EnvValue $secretsFile "AUTH_${upper}_CLIENT_SECRET"
+    # The model key, and this app's own keys, suffixed as they were beside Puls. The model key is one both apps share:
+    # a store without it leaves the vault's value as it is.
+    $wanted += @{ name = 'anthropic-api-key'; value = Get-AppSecret 'Llm:Profiles:anthropic:ApiKey' }
+    $wanted += @{ name = "agent-api-key$suffix"; value = Get-AppSecret 'Api:ApiKey' }
+    $wanted += @{ name = "admin-api-key$suffix"; value = Get-AppSecret 'Api:Admin:Key' }
+    foreach ($provider in $Providers.Keys) {
+        $section = $Providers[$provider]
+        $id = Get-AppSecret "Accounts:${section}:ClientId"
+        $secret = Get-AppSecret "Accounts:${section}:ClientSecret"
         if ($id -and $secret) {
             $wanted += @{ name = "auth-$provider-client-id$suffix"; value = $id }
             $wanted += @{ name = "auth-$provider-client-secret$suffix"; value = $secret }
         } else { $wanted += @{ name = "auth-$provider-client-id$suffix and -secret$suffix"; value = $null } }
     }
-    # The keys the app runs without (FX87), each from its env var.
-    foreach ($key in $AppInfo.WhenSet.Keys) { $wanted += @{ name = $AppInfo.WhenSet[$key]; value = Get-EnvValue $secretsFile $key } }
+    # The keys the app runs without, each from its setting.
+    foreach ($key in $AppInfo.WhenSet.Keys) { $wanted += @{ name = $AppInfo.WhenSet[$key]; value = Get-AppSecret $key } }
     $wanted += @{ name = $ChatsSecret; value = Get-ChatsAddress }
     return $wanted
 }
 
 switch ($Verb) {
     'infra' {
-        # What the two sites stand on, from the framework's own Bicep file and our own names (F170). Azure shows its
+        # What the two sites stand on, from the framework's own Bicep file and our own names. Azure shows its
         # what-if first and deploys only on a yes. It gives rights, which the release identity can't, so a person
         # runs it, signed in with az login.
         Write-Host "What-if of main.bicep against $ResourceGroup, then a deploy as $Deployment on your yes..."
-        # The chats' database's password (F43.1) reaches Azure through the environment, which main.bicepparam reads,
+        # The chats' database's password reaches Azure through the environment, which main.bicepparam reads,
         # so it is never printed or written to a file; it is cleared again however the deploy ends.
-        $chatsPassword = Get-EnvValue (Join-Path $Repo 'src\site\config\.env.secrets') 'CHATS_DATABASE_PASSWORD'
-        if (-not $chatsPassword) { throw 'Set CHATS_DATABASE_PASSWORD in src\site\config\.env.secrets first: 16 letters and digits or more.' }
+        $chatsPassword = Get-StoreValue $Apps['louis-agent-app'].SecretsId $ChatsPasswordKey
+        if (-not $chatsPassword) { throw "Set $ChatsPasswordKey in the site's user secrets first (dotnet user-secrets set --id $($Apps['louis-agent-app'].SecretsId)): 16 letters and digits or more." }
         $env:CHATS_DATABASE_PASSWORD = $chatsPassword
         try {
-            # The apps' group first (FX249): the Bicep deploys the environment into it and gives the release its right there.
+            # The apps' group first: the Bicep deploys the environment into it and gives the release its right there.
             Invoke-Az group create -n $AppsGroup -l $Location -o none
             Invoke-Az deployment group create -g $ResourceGroup -n $Deployment `
                 -f (Join-Path $PSScriptRoot 'main.bicep') -p (Join-Path $PSScriptRoot 'main.bicepparam') `
@@ -185,7 +195,7 @@ switch ($Verb) {
         } finally { Remove-Item Env:CHATS_DATABASE_PASSWORD -ErrorAction SilentlyContinue }
     }
     'build' {
-        # Built with Docker where the script runs, Louis's PC or the release's runner, then pushed (FX248): building in
+        # Built with Docker where the script runs, Louis's PC or the release's runner, then pushed: building in
         # the registry, with its own build tasks, ran on Azure's machines on the clock, where the runner builds for
         # nothing. The name is the one the app's yaml pulls; the Dockerfile's path takes forward slashes, which both
         # systems read.
@@ -247,7 +257,7 @@ switch ($Verb) {
         if ($LASTEXITCODE -ne 0) { throw "Could not list ${Vault}: deploy.ps1 secrets first, and check your role on the vault." }
         $suffix = $AppInfo.Suffix
         $names = @('anthropic-api-key', "agent-api-key$suffix", "admin-api-key$suffix")
-        foreach ($provider in $Providers) { $names += "auth-$provider-client-id$suffix"; $names += "auth-$provider-client-secret$suffix" }
+        foreach ($provider in $Providers.Keys) { $names += "auth-$provider-client-id$suffix"; $names += "auth-$provider-client-secret$suffix" }
         $names += @($AppInfo.WhenSet.Values)
         $names += $ChatsSecret
         $secrets = @('    secrets:')
@@ -262,34 +272,34 @@ switch ($Verb) {
             if ($inVault -notcontains $name) { throw "The vault $Vault has no $name yet: deploy.ps1 secrets first." }
         }
         $providerLines = @()
-        foreach ($provider in $Providers) {
+        foreach ($provider in $Providers.Keys) {
             if ($inVault -contains "auth-$provider-client-id$suffix" -and $inVault -contains "auth-$provider-client-secret$suffix") {
-                $upper = $provider.ToUpperInvariant()
-                $providerLines += "          - name: AUTH_${upper}_CLIENT_ID"
+                $section = $Providers[$provider]
+                $providerLines += "          - name: Accounts__${section}__ClientId"
                 $providerLines += "            secretRef: auth-$provider-client-id$suffix"
-                $providerLines += "          - name: AUTH_${upper}_CLIENT_SECRET"
+                $providerLines += "          - name: Accounts__${section}__ClientSecret"
                 $providerLines += "            secretRef: auth-$provider-client-secret$suffix"
             }
         }
-        # The keys the app runs without (FX87): an env line only for a key the vault holds.
+        # The keys the app runs without: an env line, named for its setting, only for a key the vault holds.
         $whenSetLines = @()
         foreach ($key in $AppInfo.WhenSet.Keys) {
             if ($inVault -contains $AppInfo.WhenSet[$key]) {
-                $whenSetLines += "          - name: $key"
+                $whenSetLines += "          - name: $($key.Replace(':', '__'))"
                 $whenSetLines += "            secretRef: $($AppInfo.WhenSet[$key])"
             }
         }
-        # The chats go to their database (F43.1) once the vault holds its address; until then they stay in memory.
+        # The chats go to their database once the vault holds its address; until then they stay in memory.
         if ($inVault -contains $ChatsSecret) {
-            $whenSetLines += "          - name: SESSION_STORE"
+            $whenSetLines += "          - name: Api__Sessions__Store"
             $whenSetLines += "            value: mongo"
-            $whenSetLines += "          - name: SESSION_STORE_URL"
+            $whenSetLines += "          - name: Api__Sessions__Url"
             $whenSetLines += "            secretRef: $ChatsSecret"
         }
         $template = Join-Path $Repo $AppInfo.Yaml
         $resolved = Join-Path ([System.IO.Path]::GetTempPath()) "$App.$Revision.yaml"
         $filled = (Get-Content $template -Raw).Replace(':TAG', ":$Tag").Replace("'REVISION'", "'$Revision'").Replace('ENVIRONMENT_ID', $environmentId).Replace('APP_IDENTITY_ID', $identityId).Replace('    # SECRETS', ($secrets -join "`n")).Replace('          # PROVIDERS', ($providerLines -join "`n")).Replace('          # WHEN SET', ($whenSetLines -join "`n"))
-        # UTF-8 with no byte-order mark (FX224): Windows PowerShell's Set-Content -Encoding utf8 writes one, and az's
+        # UTF-8 with no byte-order mark: Windows PowerShell's Set-Content -Encoding utf8 writes one, and az's
         # yaml reader then takes the first comment for a key and refuses the file.
         [System.IO.File]::WriteAllText($resolved, $filled, [System.Text.UTF8Encoding]::new($false))
         if ($inPlace) {
@@ -303,16 +313,15 @@ switch ($Verb) {
         Write-Host "Watch it come up with: deploy.ps1 logs"
     }
     'release' {
-        # The next vNNN after the highest the app has had (FX123): a revision made outside this script carries Azure's
+        # The next vNNN after the highest the app has had: a revision made outside this script carries Azure's
         # own name (louis-agent-app--0000001), so the latest alone can't say; none at all, and it is the first.
         $revisions = @(Read-Az containerapp revision list -n $App -g $AppsGroup --all --query '[].name' -o tsv)
         $numbers = @($revisions | Where-Object { $_ -match '--v(\d+)$' } | ForEach-Object { [int]($_ -replace '^.*--v', '') })
         $highest = if ($numbers.Count -gt 0) { [int]($numbers | Measure-Object -Maximum).Maximum } else { 0 }
         $next = 'v{0:D3}' -f ($highest + 1)
         Write-Host "Release: image tagged $Tag, then $App revision $next."
-        # The folders the app's yaml mounts from its share, made before the revision so a first release finds them
-        # (F164.3, Louis's pick B of three). A folder there already is left as it is: the command fails on one only
-        # with --fail-on-exist. An app that names none, as louis-agent.dev, never reads the storage key.
+        # The folders the app's yaml mounts from its share, made before the revision so a first release finds them. A
+        # folder there already is left as it is: the command fails on one only with --fail-on-exist. An app that names none, as louis-agent.dev, never reads the storage key.
         if ($AppInfo.Folders.Count -gt 0) {
             $key = Read-Az storage account keys list -n 'pulsstorage' -g $ResourceGroup --query '[0].value' -o tsv
             if ($LASTEXITCODE -ne 0 -or -not $key) { throw 'Could not read the storage key of pulsstorage.' }
@@ -327,8 +336,8 @@ switch ($Verb) {
     'domain' {
         # The records Cloudflare needs, DNS-only (a proxied record blocks the certificate): the apex points at the
         # environment's address, the TXT proves the domain is ours, and a subdomain (www, framework) is a CNAME from its
-        # first label to the app's own address. A name of two parts is the apex (F164.3: before, any name but www was
-        # taken for one, and framework.louis-agent.dev would have been given louis-agent.dev's A record).
+        # first label to the app's own address. A name of two parts is the apex, so a subdomain such as
+        # framework.louis-agent.dev is never given louis-agent.dev's A record.
         $staticIp = Get-Output 'environmentStaticIp'
         $fqdn = Read-Az containerapp show -n $App -g $AppsGroup --query 'properties.configuration.ingress.fqdn' -o tsv
         $verification = Read-Az containerapp show -n $App -g $AppsGroup --query 'properties.customDomainVerificationId' -o tsv

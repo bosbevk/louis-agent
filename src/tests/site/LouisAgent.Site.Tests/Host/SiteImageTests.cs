@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Configuration;
+
 namespace LouisAgent.Site.Tests.Host;
 
 /// <summary>
@@ -24,9 +26,7 @@ public class SiteImageTests
     [TestCase("COPY --from=build /src/src/docs/ /app/docs/src/docs/")]
     [TestCase("COPY --from=build /src/packs/docs/ /app/docs/packs/docs/")]
     [TestCase("RUN rm -rf /app/docs/src/docs/films")]
-    [TestCase("ENV Packs__Docs__Root=/app/docs")]
     [TestCase("COPY --from=build /src/src/site/config/prices.json /src/src/site/config/rates.json /app/config/")]
-    [TestCase("ENV PRICES_FILE=/app/config/prices.json")]
     [TestCase("ENTRYPOINT [\"dotnet\", \"LouisAgent.SiteApi.dll\"]")]
     public void TheImage_CarriesTheSite(string line) =>
         Assert.That(Lines("src/site/docker/Dockerfile"), Does.Contain(line));
@@ -57,39 +57,29 @@ public class SiteImageTests
             Does.Contain("- \"127.0.0.1:${SITE_PORT:-5080}:8080\""));
 
     /// <summary>
-    /// On the PC the site shows costs in rand, as in Azure: the same culture, so
-    /// the guide's line under an answer reads R, not the dollars it is charged in.
+    /// In its container the site shows costs in rand, on the PC as in Azure: the same culture, so the guide's line
+    /// under an answer reads R, not the dollars it is charged in. And it paces the guide's words, so they are paced
+    /// once, by the server, and the page leaves its own pacer off. Each holds the docs and the price tables the image
+    /// carries.
     /// </summary>
-    [Test]
-    public void TheSite_ShowsRand_OnThePCAsInAzure()
+    [TestCase("Agent:HostCulture", "en-ZA")]
+    [TestCase("Agent:StreamPace", "True")]
+    [TestCase("Packs:Docs:Root", "/app/docs")]
+    [TestCase("Agent:PricesFile", "/app/config/prices.json")]
+    [TestCase("Agent:RatesFile", "/app/config/rates.json")]
+    public void TheSite_IsTheSame_OnThePCAsInAzure(string key, string value)
     {
-        string[] azure = Lines("src/site/deploy/azure/louis-agent-app.yaml");
-        int culture = Array.IndexOf(azure, "- name: HOST_CULTURE");
+        var docker = SettingsOf("appsettings.Docker.json");
+        var azure = SettingsOf("appsettings.Production.json");
 
-        Assert.Multiple(() =>
-        {
-            Assert.That(azure[culture + 1], Is.EqualTo("value: en-ZA"));
-            Assert.That(Lines("src/site/docker/docker-compose.yml"), Does.Contain("HOST_CULTURE: en-ZA"));
-        });
+        Assert.That((docker[key], azure[key]), Is.EqualTo((value, value)));
     }
 
-    /// <summary>
-    /// The site's API paces the guide's words, on the PC as in Azure, so they are paced once, by the server, and the
-    /// page leaves its own pacer off.
-    /// </summary>
-    [Test]
-    public void TheSite_PacesItsWords_OnThePCAsInAzure()
-    {
-        string[] azure = Lines("src/site/deploy/azure/louis-agent-app.yaml");
-        int pace = Array.IndexOf(azure, "- name: STREAM_PACE");
-
-        Assert.Multiple(() =>
-        {
-            Assert.That(pace, Is.GreaterThanOrEqualTo(0), "STREAM_PACE is set in Azure");
-            Assert.That(azure.ElementAtOrDefault(pace + 1), Is.EqualTo("value: 'on'"));
-            Assert.That(Lines("src/site/docker/docker-compose.yml"), Does.Contain("STREAM_PACE: 'on'"));
-        });
-    }
+    /// <summary>One of the site program's settings files, read as its host reads it.</summary>
+    private static IConfiguration SettingsOf(string file) =>
+        new ConfigurationBuilder()
+            .AddJsonFile(Path.Combine(TestPaths.RepoRoot, "src/site/LouisAgent.SiteApi", file))
+            .Build();
 
     /// <summary>The coding agent's API moves aside to 5082, so the two run together.</summary>
     [Test]

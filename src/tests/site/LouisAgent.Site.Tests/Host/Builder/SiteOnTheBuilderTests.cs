@@ -107,6 +107,9 @@ public class SiteOnTheBuilderTests
         return request;
     }
 
+    /// <summary>The environment the test's host runs in, which no settings file is written for.</summary>
+    private const string TestEnvironment = "Test";
+
     /// <summary>
     /// The site's parts named as its program names them, with an offline context in place of the one built from this
     /// machine's settings, on a test server.
@@ -115,10 +118,12 @@ public class SiteOnTheBuilderTests
     {
         var resumes = new ResumeStore(_folder);
         // Named as the site's host, so the static files are those its manifest lists, and rooted at the site's own
-        // files, so a page is drawn into its index.html, as the program serves them.
+        // files, so a page is drawn into its index.html, as the program serves them. Its environment is one no
+        // settings file is written for, so it reads only appsettings.json's defaults, never Production's address.
         var named = new WebApplicationOptions
         {
             ApplicationName = "LouisAgent.SiteApi",
+            EnvironmentName = TestEnvironment,
             WebRootPath = Path.Combine(TestPaths.RepoRoot, "src", "site", "LouisAgent.Site", "wwwroot")
         };
         var builder = WebApplication.CreateBuilder(named);

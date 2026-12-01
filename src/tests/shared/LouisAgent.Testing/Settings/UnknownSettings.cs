@@ -3,15 +3,21 @@ using System.Text.Json;
 namespace LouisAgent.Testing.Settings;
 
 /// <summary>
-/// The keys a program's local runs set that its appsettings.json doesn't name: what its appsettings.Development.json
-/// and its launch profiles give. A key under a map or a list the file leaves open counts as named, and the host's own
-/// variables, its environment's name and where its .env files are, aren't settings.
+/// The keys a program is given that its appsettings.json doesn't name: what its appsettings.{Environment}.json files
+/// and its launch profiles set, and what a container of it is given. A key under a map or a list the file leaves open
+/// counts as named, and the platform's own variables, the host's, .NET's, OpenTelemetry's and git's, aren't settings.
 /// </summary>
 public static class UnknownSettings
 {
-    /// <summary>What a launch profile may set that is the host's, not a setting.</summary>
-    private static readonly string[] HostVariables =
-        ["ASPNETCORE_ENVIRONMENT", "DOTNET_ENVIRONMENT", "CONFIG_DIRECTORY"];
+    /// <summary>Where the platform's own variables start: what a host, .NET, OpenTelemetry and git read.</summary>
+    private static readonly string[] PlatformPrefixes = ["ASPNETCORE_", "DOTNET_", "OTEL_", "GIT_CONFIG_"];
+
+    /// <summary>What a launch profile may set that is the host's and no setting: where its .env files are.</summary>
+    private const string ConfigDirectory = "CONFIG_DIRECTORY";
+
+    /// <summary>The settings files beside a program, each for one environment.</summary>
+    private static readonly string[] EnvironmentFiles =
+        ["appsettings.Development.json", "appsettings.Docker.json", "appsettings.Production.json"];
 
     /// <summary>How the files are read: with the comments a launch profile or an appsettings file may hold.</summary>
     private static readonly JsonDocumentOptions Lenient = new()
@@ -21,18 +27,34 @@ public static class UnknownSettings
     };
 
     /// <summary>
-    /// Each key the program's local runs set that its appsettings.json doesn't name, with where it is.
+    /// Each key the program's environment files and launch profiles set that its appsettings.json doesn't name, with
+    /// where it is.
     /// </summary>
-    public static IReadOnlyList<string> In(string programFolder)
+    public static IReadOnlyList<string> In(string programFolder) =>
+        Among(programFolder, EnvironmentFiles
+            .Select(file => Path.Combine(programFolder, file))
+            .Where(File.Exists)
+            .SelectMany(file => Paths(file).Select(path => (Where: Path.GetFileName(file), path.Key)))
+            .Concat(ProfileKeys(Path.Combine(programFolder, "Properties", "launchSettings.json"))));
+
+    /// <summary>
+    /// Each of these keys, a container's environment among them, that the program's appsettings.json doesn't name,
+    /// with where it is; the platform's own variables left out.
+    /// </summary>
+    public static IReadOnlyList<string> Among(string programFolder, IEnumerable<(string Where, string Key)> given)
     {
         var named = Paths(Path.Combine(programFolder, "appsettings.json")).ToList();
-        var development = Path.Combine(programFolder, "appsettings.Development.json");
-        var given = (File.Exists(development) ? Paths(development) : [])
-            .Select(path => (Where: "appsettings.Development.json", path.Key))
-            .Concat(ProfileKeys(Path.Combine(programFolder, "Properties", "launchSettings.json")));
 
-        return [.. given.Where(entry => !IsNamed(entry.Key, named)).Select(entry => $"{entry.Where}: {entry.Key}")];
+        return
+        [
+            .. given.Where(entry => !IsPlatforms(entry.Key) && !IsNamed(entry.Key, named))
+                .Select(entry => $"{entry.Where}: {entry.Key}")
+        ];
     }
+
+    /// <summary>Whether a variable is the platform's own, read by the host, .NET, OpenTelemetry or git.</summary>
+    private static bool IsPlatforms(string key) =>
+        key == ConfigDirectory || PlatformPrefixes.Any(prefix => key.StartsWith(prefix, StringComparison.Ordinal));
 
     /// <summary>Whether the file names the key, itself or as a map or a list it sits under.</summary>
     private static bool IsNamed(string key, IReadOnlyList<(string Key, bool Open)> named) =>
@@ -72,7 +94,6 @@ public static class UnknownSettings
             .. from profile in document.RootElement.GetProperty("profiles").EnumerateObject()
             where profile.Value.TryGetProperty("environmentVariables", out _)
             from variable in profile.Value.GetProperty("environmentVariables").EnumerateObject()
-            where !HostVariables.Contains(variable.Name)
             select ($"launch profile {profile.Name}", variable.Name.Replace("__", ":", StringComparison.Ordinal))
         ];
     }

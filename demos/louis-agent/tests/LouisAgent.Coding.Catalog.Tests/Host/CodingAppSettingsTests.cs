@@ -3,6 +3,7 @@ using LouisAgent.CodingApi;
 using LouisAgent.CodingCli;
 using LouisAgent.CodingMcp;
 using LouisAgent.Core.Hosting.Builder;
+using LouisAgent.Testing.Containers;
 using LouisAgent.Testing.Secrets;
 using LouisAgent.Testing.Settings;
 using Microsoft.AspNetCore.Builder;
@@ -100,6 +101,26 @@ public class CodingAppSettingsTests
             typeof(CodingApiComposition), typeof(CodingCliComposition), typeof(CodingAcpComposition),
             typeof(CodingMcpComposition)
         }.Select(DeveloperSecrets.IdOf), Is.All.EqualTo(DeveloperSecrets.Id));
+
+    /// <summary>
+    /// The compose service that runs a coding program sets only settings its appsettings.json names, under their keys,
+    /// and the platform's own names.
+    /// </summary>
+    [TestCase("mcp-server", "LouisAgent.CodingMcp")]
+    [TestCase("acp-server", "LouisAgent.CodingAcp")]
+    [TestCase("api", "LouisAgent.CodingApi")]
+    [TestCase("local-agent", "LouisAgent.CodingCli")]
+    public void ItsComposeService_SetsOnlyTheSettingsTheFileNames(string service, string program)
+    {
+        var given = ContainerSettings.OfComposeService(
+            Path.Combine(TestPaths.RepoRoot, "demos/louis-agent/docker/docker-compose.yml"), service);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(given, Is.Not.Empty, "the service's environment block was read");
+            Assert.That(UnknownSettings.Among(FolderOf(program), given), Is.Empty);
+        });
+    }
 
     /// <summary>A coding program's folder.</summary>
     private static string FolderOf(string program) =>
