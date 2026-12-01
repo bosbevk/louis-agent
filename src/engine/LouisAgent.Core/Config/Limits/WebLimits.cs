@@ -1,3 +1,4 @@
+using LouisAgent.Composition.Measures;
 using LouisAgent.Composition.Settings;
 // The data annotations' Range, the one the options validator reads.
 using SettingRange = System.ComponentModel.DataAnnotations.RangeAttribute;
@@ -9,12 +10,9 @@ namespace LouisAgent.Core.Config.Limits;
 /// </summary>
 public sealed class WebLimits
 {
-    /// <summary>A megabyte, in bytes.</summary>
-    private const long Megabyte = 1024 * 1024;
-
     /// <summary>The largest page or file a fetch reads, in bytes: 5 MB.</summary>
     [SettingRange(typeof(long), SettingBounds.OneByte, SettingBounds.MostBytes)]
-    public long PageBytes { get; set; } = 5 * Megabyte;
+    public long PageBytes { get; set; } = 5 * ByteSize.Megabyte;
 
     /// <summary>The redirects one fetch follows, each checked again before it is.</summary>
     [SettingRange(1, int.MaxValue)]

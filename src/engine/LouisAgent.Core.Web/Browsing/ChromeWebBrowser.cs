@@ -11,16 +11,8 @@ using PuppeteerSharp;
 namespace LouisAgent.Core.Web.Browsing;
 
 /// <summary>
-/// The headless Chrome we run, driven over the DevTools protocol by PuppeteerSharp, which connects and downloads no
-/// browser; a seam of its own, so a shop's catalogue uses the same guards as the renderer. Per visit: connect, a new
-/// page with every request it makes guarded and no WebSockets, the page loaded (the host's load wait at most) and
-/// given up to the host's settle wait more for its scripts to fetch what they draw, the responses a caller asked for
-/// kept, the page closed and the connection dropped. At most the host's page cap is open at once across the process
-/// (<see cref="PageGate"/>), so lookup agents don't open a tab each. A visit with a session (the cookies it starts
-/// with) or a script (one of ours, run once the page has loaded) has a browser context of its own, dropped after, and
-/// hands back
-/// the cookies the site set: one area's store never reaches another visit. A plain visit shares the browser's default
-/// context.
+/// Reads a page through the headless Chrome we run, with every request the page makes put to the same guards the
+/// renderer's are. A visit with a session or a script gets its own cookies and hands back what the site set.
 /// </summary>
 /// <param name="browserUrl">Where Chrome's DevTools answer.</param>
 /// <param name="limits">The host's web limits: the page cap and the waits.</param>
@@ -43,11 +35,17 @@ public sealed class ChromeWebBrowser(
     /// <summary>What connecting, opening and reading a page may add to the load and the settle.</summary>
     private static readonly TimeSpan Margin = TimeSpan.FromSeconds(20);
 
+    /// <summary>A normal screen's width, in pixels.</summary>
+    private const int ScreenWidth = 1920;
+
+    /// <summary>A normal screen's height, in pixels.</summary>
+    private const int ScreenHeight = 1080;
+
     /// <summary>A normal screen, so a page lays out as it would for a person; a new one for each page.</summary>
     private static ViewPortOptions Screen() => new()
     {
-        Width = 1920,
-        Height = 1080
+        Width = ScreenWidth,
+        Height = ScreenHeight
     };
 
     /// <summary>The gate a visit waits on for a free page: the process's, for the host's cap.</summary>
@@ -59,6 +57,7 @@ public sealed class ChromeWebBrowser(
     /// </summary>
     internal TimeSpan Budget => budget ?? limits.PageLoadTimeout + limits.PageSettleTimeout + Margin;
 
+    /// <summary>How a host name becomes addresses, for the guard and the connection.</summary>
     private readonly Func<string, CancellationToken, Task<IPAddress[]>> _resolve =
         resolve ?? ((host, ct) => Dns.GetHostAddressesAsync(host, ct));
 

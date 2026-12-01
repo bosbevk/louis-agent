@@ -31,10 +31,10 @@ public sealed record ByteSize(long Bytes)
         : string.Create(CultureInfo.InvariantCulture, $"{Math.Ceiling(Bytes * 10m / Megabyte) / 10:#,0.0} MB");
 
     /// <summary>A kilobyte, 1,024 bytes.</summary>
-    private const long Kilobyte = 1L << 10;
+    public const long Kilobyte = 1L << 10;
 
     /// <summary>A megabyte, 1,048,576 bytes.</summary>
-    private const long Megabyte = 1L << 20;
+    public const long Megabyte = 1L << 20;
 
     /// <summary>The size as the model and a person read it.</summary>
     public string Text

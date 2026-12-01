@@ -1,3 +1,4 @@
+using LouisAgent.Composition.Measures;
 using LouisAgent.Composition.Settings;
 // The data annotations' Range, the one the options validator reads.
 using SettingRange = System.ComponentModel.DataAnnotations.RangeAttribute;
@@ -34,25 +35,25 @@ public sealed class ApiLimits
     /// The most one photo or PDF a chat is sent may weigh, in bytes: 10 MB, Claude's own limit for an image.
     /// </summary>
     [SettingRange(typeof(long), SettingBounds.OneByte, SettingBounds.MostBytes)]
-    public long FileBytes { get; set; } = 10 * Megabyte;
+    public long FileBytes { get; set; } = 10 * ByteSize.Megabyte;
 
     /// <summary>The most a chat keeps in photos and PDFs, all of them together, in bytes: 20 MB.</summary>
     [SettingRange(typeof(long), SettingBounds.OneByte, SettingBounds.MostBytes)]
-    public long ChatFileBytes { get; set; } = 20 * Megabyte;
+    public long ChatFileBytes { get; set; } = 20 * ByteSize.Megabyte;
 
     /// <summary>
     /// The most an admin's upload to a pack may come to, all its files together, in bytes: 20 MB, where a real
     /// statistics release's two files come to about 1.1 MB.
     /// </summary>
     [SettingRange(typeof(long), SettingBounds.OneByte, SettingBounds.MostBytes)]
-    public long UploadBytes { get; set; } = 20 * Megabyte;
+    public long UploadBytes { get; set; } = 20 * ByteSize.Megabyte;
 
     /// <summary>
     /// The largest workspace file the web app shows, in bytes: 1 MB, since a bigger one isn't useful to read in a
     /// browser and is slow to draw.
     /// </summary>
     [SettingRange(typeof(long), SettingBounds.OneByte, SettingBounds.MostBytes)]
-    public long WorkspaceFileBytes { get; set; } = Megabyte;
+    public long WorkspaceFileBytes { get; set; } = ByteSize.Megabyte;
 
     /// <summary>The most places a site's search answers, the best first: 8, as many as a search box shows.</summary>
     [SettingRange(1, int.MaxValue)]
@@ -67,7 +68,4 @@ public sealed class ApiLimits
     /// <summary>How long one git command may run before it is stopped: 30 seconds.</summary>
     [SettingRange(typeof(TimeSpan), SettingBounds.OneSecond, SettingBounds.OneDay)]
     public TimeSpan GitTimeout { get; set; } = TimeSpan.FromSeconds(30);
-
-    /// <summary>A megabyte, in bytes.</summary>
-    private const long Megabyte = 1024 * 1024;
 }

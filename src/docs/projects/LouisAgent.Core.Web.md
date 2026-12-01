@@ -53,8 +53,16 @@ design, so the crash handler is told to expect them.
 reaches Chrome by address, since it answers its DevTools only by IP or as localhost, and reads where its WebSocket
 is from Chrome's own version answer. `RequestGuard` puts every request the page makes to `RenderPolicy` and stops
 WebSockets before the page's scripts run. `CapturedResponses` keeps the responses a caller asked for, each read by a
-task of its own and all awaited before the visit ends. `PageSettle` gives a loaded page up to ten seconds to go
-quiet, or to answer when the visit captures.
+task of its own and all awaited before the visit ends. `PageSettle` gives a loaded page the host's settle wait,
+ten seconds by default, to go quiet, or to answer when the visit captures.
+
+Chrome is driven over its DevTools protocol by PuppeteerSharp, which only connects and never downloads a browser of
+its own. A visit connects, opens a page, loads it within the host's load wait, lets it settle, keeps what it was asked to
+capture, then closes the page and drops the connection. Only so many pages are open at once across the whole
+process, the host's page cap, four by default, so lookup agents reading at the same time don't each open a tab. A
+visit that brings a session, the cookies it starts with, or one of our scripts to run once the page has loaded, gets
+a browser context of its own, dropped after, and hands back the cookies the site set; so one area's cookies never
+reach another visit. A plain visit shares the browser's default context.
 
 *Decided in:* F33, [ADR 0038](../adr/0038-the-browser-says-what-it-is.md).
 

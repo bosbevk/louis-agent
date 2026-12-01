@@ -14,7 +14,7 @@ namespace LouisAgent.Core.Hosting.Builder.PackSettings;
 
 /// <summary>
 /// Gives a pack or an identity asked for by its type the settings its constructor takes: each one an
-/// <see cref="IPackOptions"/>, bound once from its section of the host's configuration, checked against its
+/// <see cref="IPackOptions{TSelf}"/>, bound once from its section of the host's configuration, checked against its
 /// ranges, and kept on the host's services, so nothing binds it twice and a part's other code can ask for it.
 /// </summary>
 /// <remarks>
@@ -27,9 +27,11 @@ namespace LouisAgent.Core.Hosting.Builder.PackSettings;
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0137-a-host-composes-through-one-builder.md">ADR 0137: a host composes through one builder</seealso>
 internal sealed class PackOptionsBinding(IConfiguration configuration, IServiceCollection services)
 {
+    /// <summary>The generic <c>Bind</c>, made for each settings type it meets.</summary>
     private static readonly MethodInfo BindMethod =
         typeof(PackOptionsBinding).GetMethod(nameof(Bind), BindingFlags.NonPublic | BindingFlags.Instance)!;
 
+    /// <summary>The settings bound so far, by their type, so each is bound once.</summary>
     private readonly Dictionary<Type, object> _bound = [];
 
     /// <summary>
