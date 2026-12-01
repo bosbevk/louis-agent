@@ -186,7 +186,7 @@ description names. Anything else is a `404`, and each save and action is logged 
 ### 7. Uploads
 
 `GET /v1/admin/imports`, `POST /v1/admin/imports/{name}/preview` and `/save` sit behind the admin key. They're the
-data uploads the packs declare (`AgentCatalog.Imports`). The files come as base64 in the body, 20 MB at most, or it's
+data uploads the packs declare (`AgentCatalog.Imports`). The files come as base64 in the body, at most the host's `Api:Limits:ImportBytes`, 20 MB by default, or it's
 a `413`. The pack's report comes back just as the pack wrote it. An unknown upload is a `404`, and no files is a `400`.
 The first is `shop-prices`, which takes Stats SA's two spreadsheets.
 

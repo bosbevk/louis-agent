@@ -48,6 +48,7 @@ public enum ApiUserText
     UnknownFeedItem,
 
     [Description("No upload '{Name}' here; GET /v1/admin/imports lists the ones there are.")]
+    [Holes(typeof(UnknownImportHoles))]
     UnknownImport,
 
     [Description("No screen '{Name}' here; GET /v1/admin/screens lists the ones there are.")]
@@ -65,7 +66,8 @@ public enum ApiUserText
     [Description("Send the files to upload: 'files', each with its 'slot', 'file_name' and 'content'.")]
     ImportNoFiles,
 
-    [Description("The files come to {Megabytes} MB; an upload takes at most {Max} MB.")]
+    [Description("The files come to {Megabytes} MB; an upload takes at most {Max}.")]
+    [Holes(typeof(ImportTooLargeHoles))]
     ImportTooLarge,
 
     [Description("Send a non-empty 'message' and/or 'attachments'.")]

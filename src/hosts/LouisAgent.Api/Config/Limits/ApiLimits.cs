@@ -40,6 +40,13 @@ public sealed class ApiLimits
     [SettingRange(typeof(long), "1", "9223372036854775807")]
     public long ChatFileBytes { get; set; } = 20 * Megabyte;
 
+    /// <summary>
+    /// The most an admin's upload to a pack may come to, all its files together, in bytes: 20 MB, where a real
+    /// statistics release's two files come to about 1.1 MB.
+    /// </summary>
+    [SettingRange(typeof(long), "1", "9223372036854775807")]
+    public long ImportBytes { get; set; } = 20 * Megabyte;
+
     /// <summary>A megabyte, in bytes.</summary>
     private const long Megabyte = 1024 * 1024;
 }
