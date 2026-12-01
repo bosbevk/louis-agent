@@ -12,12 +12,9 @@ public class RetiredSettingNamesTests
     /// <summary>The folders whose code and prompts are held: the framework, the packs and the demos.</summary>
     private static readonly string[] Roots = ["src", "packs", "demos"];
 
-    /// <summary>
-    /// The orchestrator demo still reads its own settings from the environment, and a test or a doc may name an old
-    /// name on purpose; neither is held here.
-    /// </summary>
+    /// <summary>A test or a doc may name an old name on purpose, so neither is held here.</summary>
     private static readonly string[] Outside =
-        ["/tests/", "Tests/", "/obj/", "/bin/", "/docs/", "LouisAgent.Orchestrator/", "/plans/", "/learning/"];
+        ["/tests/", "Tests/", "/obj/", "/bin/", "/docs/", "/plans/", "/learning/"];
 
     /// <summary>The environment names the settings had before each became a key of its section.</summary>
     private static readonly string[] Retired =
@@ -34,6 +31,9 @@ public class RetiredSettingNamesTests
         "MCP_API_KEY", "MCP_AUTH", "SITE_ADDRESS", "VISITOR_SALT", "STREAM_PACE", "RESEND_API_KEY",
         "NOW_GITHUB_TOKEN", "RIDER_MCP_ENDPOINT", "RIDER_MCP_AUTO_DISCOVER", "RIDER_MCP_PROJECT_PATH",
         "ACP_MOUNT_MAPPINGS", "PYTHON_PATH", "PYTHON_VENV", "POWERSHELL_PATH", "BASH_PATH", "SKILL_SHELL",
+        "ORCHESTRATOR_SERVICE", "ORCHESTRATOR_SERVICE_ROOT", "ORCHESTRATOR_SERVICE_PROJECT",
+        "ORCHESTRATOR_POLL_SECONDS", "ORCHESTRATOR_STATE_DIRECTORY", "ORCHESTRATOR_COMMS_LOG", "LOUIS_AGENT_URL",
+        "LOUIS_AGENT_API_KEY",
     ];
 
     /// <summary>Every C# file and prompt under the held folders names no retired setting.</summary>

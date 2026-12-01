@@ -6,7 +6,6 @@ demos/louis-agent/hosts/LouisAgent.Orchestrator/Client/LouisAgentClient.cs
 demos/louis-agent/hosts/LouisAgent.Orchestrator/Comms/CommsLog.cs
 demos/louis-agent/hosts/LouisAgent.Orchestrator/Comms/EventUsage.cs
 demos/louis-agent/hosts/LouisAgent.Orchestrator/Comms/RunSummary.cs
-demos/louis-agent/hosts/LouisAgent.Orchestrator/OrchestratorOptions.cs
 demos/louis-agent/hosts/LouisAgent.Orchestrator/Tools/Checks/FixChecks.cs
 demos/louis-agent/hosts/LouisAgent.Orchestrator/Tools/FixConversation.cs
 demos/louis-agent/hosts/LouisAgent.Orchestrator/Tools/ServiceTools.cs

@@ -35,7 +35,8 @@ using Microsoft.Extensions.Logging;
 // Watches one service's error feed. Each new exception is triaged by an agent built on LouisAgent.Core whose system
 // prompt is the service's runbooks (one skill file per API method) and whose only tools are ServiceTools: it ignores,
 // escalates, or delegates the fix to LouisAgent.Api and then verifies the commit and the fix itself.
-//   ORCHESTRATOR_SERVICE_ROOT=<service repo> dotnet run --project src/hosts/LouisAgent.Orchestrator [-- --once]
+//   Orchestrator__ServiceRoot=<service repo> dotnet run --project demos/louis-agent/hosts/LouisAgent.Orchestrator
+//   [-- --once]
 // The label the orchestrator's own lines and usage carry, so they read apart from louis-agent's.
 const string orchestratorTag = "orchestrator";
 // A fix is a whole coding session on louis-agent, so its request may run long.
@@ -43,7 +44,15 @@ TimeSpan fixTimeout = TimeSpan.FromMinutes(30);
 
 SkillFileSource.Use([new CodingIdentity().Prompts]);
 HostEnvironment.Load();
-var options = OrchestratorOptions.FromEnvironment(args);
+
+// Its settings and core's from this program's appsettings and the environment, as a host's builder reads them, so
+// triage lands in the same usage ledger as the fixes.
+var configuration = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings
+{
+    Args = args,
+    ContentRootPath = AppContext.BaseDirectory
+}).Configuration;
+var options = OrchestratorOptions.From(configuration, args);
 
 var (skills, methods) = OrchestratorSkills.Load(options.SkillsDirectory, options.Service);
 var feed = new JsonLinesErrorFeed(options.ErrorLogPath, options.StateDirectory);
@@ -52,13 +61,6 @@ http.BaseAddress = options.LouisAgentUrl;
 http.Timeout = fixTimeout;
 var louisAgent = new LouisAgentClient(http, options.LouisAgentApiKey);
 
-// Core's settings from this program's appsettings and the environment, as a host's builder reads them, so triage
-// lands in the same usage ledger as the fixes.
-var configuration = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings
-{
-    Args = args,
-    ContentRootPath = AppContext.BaseDirectory
-}).Configuration;
 var coreSettings = CoreSettingsBinding.From(configuration);
 var llm = coreSettings.Llm.HostProfile();
 var agentOptions = coreSettings.Agent;

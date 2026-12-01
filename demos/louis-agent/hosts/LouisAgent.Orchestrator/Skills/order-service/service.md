@@ -5,7 +5,7 @@ VAT, delivery estimates, receipt labels, parcel labels and refunds. Orders are r
 method is in its own file under `src/OrderService/Api/`; tests are in `tests/OrderService.Tests`.
 
 - **Owning team:** orders. VAT rates belong to finance; refunds belong to payments.
-- **Repository:** the LouisAgent.Api instance at `LOUIS_AGENT_URL` has this service's repository as its workspace.
+- **Repository:** the LouisAgent.Api instance at `Orchestrator:LouisAgentUrl` has this service's repository as its workspace.
 - **Error tracker:** `logs/errors.jsonl` — one event per unhandled exception: id, method, arguments (the order id),
   exception type, message and stack trace.
 - **Deploy policy:** fixes are never deployed automatically. Each confirmed fix waits on its own `fix/...` branch,

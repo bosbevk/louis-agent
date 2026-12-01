@@ -5,13 +5,13 @@
       "commandName": "Project",
       "dotnetRunMessages": true,
       "environmentVariables": {
-        "LOUIS_AGENT_URL": "http://127.0.0.1:5081",
-        "ORCHESTRATOR_STATE_DIRECTORY": "../../data/orchestrator/state",
-        "ORCHESTRATOR_COMMS_LOG": "../../data/orchestrator/comms.md",
-        "LOG_DIRECTORY": "../../logs",
+        "Orchestrator__LouisAgentUrl": "http://127.0.0.1:5081",
+        "Orchestrator__StateDirectory": "../../data/orchestrator/state",
+        "Orchestrator__CommsLog": "../../data/orchestrator/comms.md",
+        "Agent__LogDirectory": "../../logs",
         "CONFIG_DIRECTORY": "../../config",
-        "PRICES_FILE": "../../config/prices.json",
-        "RATES_FILE": "../../config/rates.json"
+        "Agent__PricesFile": "../../config/prices.json",
+        "Agent__RatesFile": "../../config/rates.json"
       }
     }
   }
