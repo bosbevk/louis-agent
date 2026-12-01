@@ -209,7 +209,7 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
         <path d="M4 12v6a8 3 0 0 0 16 0v-6" />
       </g>
       <text class="pic-name" x="1263.8" y="187" text-anchor="start">SQL Server</text>
-      <text class="pic-name" x="1263.8" y="203" text-anchor="start">ACCOUNTS_SQL_URL</text>
+      <text class="pic-name" x="1263.8" y="203" text-anchor="start">Accounts:SqlUrl</text>
       <circle class="pic-port pic-edge tone-blue" cx="263.6" cy="68" r="4" />
       <circle class="pic-port pic-edge tone-green" cx="685.7" cy="68" r="4" />
       <circle class="pic-port pic-edge tone-green" cx="975.7" cy="68" r="4" />

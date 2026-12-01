@@ -6,8 +6,9 @@ using Microsoft.Extensions.DependencyInjection;
 namespace LouisAgent.Accounts.Store;
 
 /// <summary>
-/// How <c>dotnet ef migrations add</c> builds the context when it writes a migration: on <c>ACCOUNTS_SQL_URL</c> if it
-/// is set, else on a placeholder, since writing a migration opens no connection.
+/// How <c>dotnet ef migrations add</c> builds the context when it writes a migration: on the environment's
+/// <c>Accounts__SqlUrl</c>, the host's setting by its environment name, if it is set, else on a placeholder, since
+/// writing a migration opens no connection.
 /// </summary>
 /// <remarks>
 /// Design-time factory, EF Core's own seam for a context whose host isn't an app. The tool never runs in a host and
@@ -18,10 +19,10 @@ namespace LouisAgent.Accounts.Store;
 /// </remarks>
 public sealed class AccountsDbContextFactory : IDesignTimeDbContextFactory<AccountsDbContext>
 {
-    /// <summary>The setting the host reads the database from; the tool reads the same one.</summary>
-    public const string Setting = "ACCOUNTS_SQL_URL";
+    /// <summary>The host's database setting, <c>Accounts:SqlUrl</c>, by its environment name.</summary>
+    public const string Setting = "Accounts__SqlUrl";
 
-    /// <summary>The schema the host and the migrations agree on: version 3, with the passkey table (F61.5).</summary>
+    /// <summary>The schema the host and the migrations agree on: version 3, with the passkey table.</summary>
     public static readonly Version SchemaVersion = IdentitySchemaVersions.Version3;
 
     /// <summary>A connection string that names no server anyone could reach.</summary>

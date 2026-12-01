@@ -47,7 +47,7 @@ styles travel in the site's bundle, and the passkeys script is a module the comp
 
 After that, a site changes three things only. Its words are a copy of `AccountText`, registered in its `Program.cs`
 before `AddSiteAreas`, as Puls registers `PulsAccountText.Afrikaans`. Its frame is a small `AccountLayout` on
-`AccountShell` with its brand in the slot. And whether it has accounts at all is the API's `ACCOUNTS_SQL_URL`, not the
+`AccountShell` with its brand in the slot. And whether it has accounts at all is the API's `Accounts:SqlUrl`, not the
 site's: without it, every account call is a quiet no.
 
 A new field or section goes in the library: a component under `Components/` with its bUnit test in

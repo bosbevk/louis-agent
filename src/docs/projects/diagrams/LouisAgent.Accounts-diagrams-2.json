@@ -46,7 +46,7 @@
         "step": "message",
         "from": "T",
         "to": "T",
-        "text": "CurrentTenant = row for the host, else ACCOUNTS_TENANT"
+        "text": "CurrentTenant = row for the host, else Accounts:DefaultTenant"
       },
       {
         "step": "message",

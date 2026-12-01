@@ -10,13 +10,13 @@ using LouisAgent.Core.Telemetry;
 using LouisAgent.Core.Web;
 
 // The starter's API: the framework's API serving the starter site, with the framework's accounts opted in (when
-// ACCOUNTS_SQL_URL is set). A site names its identity and packs in the catalogue; the starter has none yet, so its
+// Accounts:SqlUrl is set). A site names its identity and packs in the catalogue; the starter has none yet, so its
 // agent is core alone. The parts run in their stages (F140.2): the accounts, then the key check, before any route.
 var builder = WebApplication.CreateBuilder(args);
 builder.AddLouisAgent(agent => agent
     .Anthropic().Ollama().OpenAi()
     .Web().Telemetry()
-    .Api().Accounts(AccountsOptions.FromEnvironment())
+    .Api().Accounts(AccountsOptions.From(builder.Configuration))
     // The web app's files, and any path that isn't an API route loads it: the landing as its own HTML (F121).
     .Site<LouisAgent.Starter.App>(services =>
     {

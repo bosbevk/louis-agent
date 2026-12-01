@@ -12,14 +12,14 @@ using LouisAgent.Core.Telemetry;
 using LouisAgent.Core.Web;
 
 // The coding agent's API. It loads what this demo's catalogue names, and serves the code-review app, with the
-// framework's accounts when ACCOUNTS_SQL_URL is set, its agents' evals, the triage team's among them, and the budgets.
+// framework's accounts when Accounts:SqlUrl is set, its agents' evals, the triage team's among them, and the budgets.
 // The parts run in their stages: the accounts, so a signed-in person passes in place of the key, then the key check,
 // before any file, page or route, since the agent can run shell commands and write files. A push waits for a person.
 var builder = WebApplication.CreateBuilder(args);
 builder.AddLouisAgent(agent => agent
     .Anthropic().Ollama().OpenAi()
     .Web().Telemetry()
-    .Api().Accounts(AccountsOptions.FromEnvironment()).Evals().Budgets()
+    .Api().Accounts(AccountsOptions.From(builder.Configuration)).Evals().Budgets()
     // The code-review app: the chat and the admin, none meant for search, so each answers the plain shell.
     .Site<LouisAgent.CodeReview.App>(services =>
     {
