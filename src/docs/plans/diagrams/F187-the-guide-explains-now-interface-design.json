@@ -1,0 +1,52 @@
+{
+  "kind": "classes",
+  "title": "F187 the guide explains /now: the interface design",
+  "caption": "The pack names a small source and a slot; SiteNow makes the items in the round it already runs, keeps them with the report and fills the slot, so no pack references SiteNow and no second GitHub round is made.",
+  "classes": {
+    "types": [
+      { "id": "pack", "name": "NowPack", "kind": "pack, step 1",
+        "members": [ "NowItemsSlot Items", "Toolsets: now" ] },
+      { "id": "tools", "name": "NowTools", "kind": "tools, step 1",
+        "members": [ "Task<string> ReadNowItem(string id, CancellationToken)" ] },
+      { "id": "source", "name": "INowItems", "kind": "interface, step 1",
+        "members": [ "Task<NowItems?> ReadAsync(CancellationToken)" ] },
+      { "id": "slot", "name": "NowItemsSlot", "kind": "step 1",
+        "members": [ "void Serve(INowItems source)", "bool Kept" ] },
+      { "id": "items", "name": "NowItems", "kind": "record, step 1",
+        "members": [ "DateTimeOffset ReadAt", "IReadOnlyList<NowItem> Items", "NowItem? Find(string id)" ] },
+      { "id": "item", "name": "NowItem", "kind": "record, step 1",
+        "members": [ "string Id, Headline, Phase, Words", "int PartsIn, PartsPlanned", "NowLink? Detail", "IReadOnlyList<NowLanded> Landed", "IReadOnlyList<NowCommit> Commits" ] },
+      { "id": "copy", "name": "RepositoryCopy", "kind": "record, today; ToItems step 2", "tone": "plain",
+        "members": [ "NowReport ToReport(DateTimeOffset readAt)", "NowItems ToItems(DateTimeOffset readAt)" ] },
+      { "id": "detail", "name": "ItemDetailRule", "kind": "static, step 2",
+        "members": [ "IReadOnlyList<NowItem> Find(todo, workLog, roadmap, commits, today)" ] },
+      { "id": "cache", "name": "NowCache", "kind": "today; changed step 4", "tone": "plain",
+        "members": [ "Task<NowReport?> ReportAsync(CancellationToken)", "Task<NowItems?> ItemsAsync(CancellationToken)" ] },
+      { "id": "kept", "name": "KeptRound", "kind": "record, step 4",
+        "members": [ "NowReport Report", "NowItems Items" ] },
+      { "id": "cached", "name": "CachedNowItems", "kind": "step 5",
+        "members": [ "Task<NowItems?> ReadAsync(CancellationToken)" ] },
+      { "id": "part", "name": "NowPart.SiteNow", "kind": "static, today; changed step 5", "tone": "plain",
+        "members": [ "LouisAgentBuilder SiteNow(this LouisAgentBuilder, NowOptions)" ] },
+      { "id": "guide", "name": "GuideIdentity, FrameworkIdentity", "kind": "identities, step 6", "tone": "violet",
+        "members": [ "Packs: ... now" ] }
+    ],
+    "relations": [
+      { "from": "pack", "to": "slot", "kind": "holds" },
+      { "from": "pack", "to": "tools", "kind": "creates" },
+      { "from": "tools", "to": "slot", "kind": "uses", "word": "asks" },
+      { "from": "slot", "to": "source", "kind": "implements" },
+      { "from": "source", "to": "items", "kind": "uses", "word": "answers" },
+      { "from": "items", "to": "item", "kind": "holds" },
+      { "from": "copy", "to": "detail", "kind": "uses" },
+      { "from": "detail", "to": "item", "kind": "creates" },
+      { "from": "cache", "to": "kept", "kind": "holds" },
+      { "from": "cache", "to": "copy", "kind": "uses", "word": "one round" },
+      { "from": "cached", "to": "source", "kind": "implements" },
+      { "from": "cached", "to": "cache", "kind": "uses" },
+      { "from": "part", "to": "pack", "kind": "creates" },
+      { "from": "part", "to": "cached", "kind": "creates", "word": "serves the slot" },
+      { "from": "guide", "to": "pack", "kind": "uses", "word": "names" }
+    ]
+  }
+}

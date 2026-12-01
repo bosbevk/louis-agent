@@ -12,13 +12,13 @@
 
 | Kind | Done | Open in the TODO |
 |---|---|---|
-| Features (`F`) | 191 | 77 |
+| Features (`F`) | 191 | 78 |
 | Fixes (`FX`) | 303 | 6 |
 | Cleanups (`CL`) | 54 | 28 |
 
 A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per item.
 
-## Open (111 in the TODO)
+## Open (112 in the TODO)
 
 | Id | What | Phase |
 |---|---|---|
@@ -107,6 +107,7 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | F179 | The coding agent sees an image or a PDF you attach | Next, after F97.1 |
 | F182 | The evals, improved: what the old-against-new comparison found the new evals lack, in one feature | Later |
 | F186 | The engine owns its tool loop, in place of `FunctionInvokingChatClient` | Later, after F41 |
+| F187 | The guide explains /now: a tool tells a busy item's detail from the same cached round | Next, after milestone 1 |
 | CL34 | The work email out of git history | Cleanups |
 | CL35 | `Web/Browsing/RedirectBodies` goes when a PuppeteerSharp release awaits its own redirect body ta… | Cleanups |
 | CL36 | Design docs for the four projects that have none | Cleanups |
