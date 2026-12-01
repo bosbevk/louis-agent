@@ -28,7 +28,7 @@ when you're about to change a particular project. Each project's `.csproj` links
 | `src/site/LouisAgent.Identities.Showroom` | Class library | Three made-up businesses' agents for the demo pages (F128.2): a restaurant, a law practice and a guesthouse (F127.1), each a voice on the leads pack | [identity.showroom](LouisAgent.Identities.Showroom.md) |
 | `src/site/LouisAgent.Site`, `src/site/LouisAgent.SiteApi` | Blazor WebAssembly app, and its host | louis-agent.dev (F124): the site that sells websites with agents, its showroom, the CV and *What's new* at `/now`, and the host whose catalogue is the guide, open to visitors, then the showroom behind the key | [site](LouisAgent.Site.md) |
 | `src/site/LouisAgent.SiteFramework`, `src/site/LouisAgent.SiteFrameworkApi` | Blazor WebAssembly app, and its host | The framework's own site (F164.1), for framework.louis-agent.dev: the framework's pages in the docs layout, flat alone, the framework Orbi docked beside them, its `/now` page, and a host that serves and draws them; on :5084 | [site-framework](LouisAgent.SiteFramework.md) |
-| `src/site/LouisAgent.SiteNow` | Class library | The `/now` report both sites' hosts serve (F172): the TODO, the work log, the roadmap and three weeks of commits read live from GitHub, kept 15 minutes behind `GET /v1/site/now`, with an optional read-only token | [site-now](LouisAgent.SiteNow.md) |
+| `src/site/LouisAgent.SiteNow` | Class library | The `/now` report both sites' hosts serve (F172): the work log, the roadmap and three weeks of commits read live from GitHub, kept 15 minutes behind `GET /v1/site/now`, with an optional read-only token | [site-now](LouisAgent.SiteNow.md) |
 | `packs/tools/LouisAgent.Packs.Files`, `.git`, `.dotnet`, `.shell`, `.web` | Class libraries | The general packs, the tools any agent may want, one pack each: files, git, `dotnet`, scripts in a shell, web search and fetch (the coding agent loads all five) | [general packs](../../../packs/docs/projects/general-packs.md) |
 | `packs/tools/LouisAgent.Packs.Leads` | Class library | How an agent tells the owner someone is interested: the `leads` toolset's `SendLead`, a sender behind a seam (F112) | [pack.leads](../../../packs/docs/projects/LouisAgent.Packs.Leads.md) |
 | `packs/tools/LouisAgent.Packs.Site` | Class library | How an agent acts on the page: it takes a visitor to a place, shows a card, offers choices and asks with a form, each checked here and drawn by the web's widget (F117, F127.4) | [pack.site](../../../packs/docs/projects/LouisAgent.Packs.Site.md) |
@@ -103,7 +103,7 @@ Every project doc keeps the same sections, by the same names, so you find things
 numbered part after another (`### 1. Starting up`), with each picture beside the part it explains. **Structure** is
 the lookup: every file and folder, and the types you meet most. **Configuration** lists the settings, **Extending it**
 says how to add to it, **Tests** says where the tests are and what they hold, and **Limits and plans** says what it
-can't do yet, with links to [features](../features/README.md) and the [TODO](../../../TODO.md). **Related docs**
+can't do yet, with links to [features](../features/README.md) and the [work log](../work-log.md). **Related docs**
 closes it.
 
 *Purpose* and *How it works* talk the way a friend would explain it, in short paragraphs. The sections after them

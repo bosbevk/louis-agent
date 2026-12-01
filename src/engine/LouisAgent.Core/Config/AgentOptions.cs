@@ -167,8 +167,7 @@ public sealed class AgentOptions
     /// ROLES_ENABLED: the roles this instance may use (F29), comma separated and lowercase, e.g.
     /// <c>acme/voice-en,acme-cook</c>; a session or sub-session asking for another is refused as for an unknown one.
     /// Empty: every built-in role. A product's compose lists only the roles that have passed their check.
-    /// PERSONALITIES_ENABLED, its name before CL14, is read when it's unset, with a warning, until the TODO's line
-    /// removes it.
+    /// PERSONALITIES_ENABLED, its old name, is read when it's unset, with a warning, until an open row removes it.
     /// </summary>
     public IReadOnlyList<string> RolesEnabled { get; set; } = [];
 

@@ -7,7 +7,7 @@
 
 ## Known limitations
 
-The TODO keeps the one list of what is true today but shouldn't stay that way, each with the feature or fix that
+The work log keeps the one list of what is true today but shouldn't stay that way, each with the feature or fix that
 removes it. It holds things like these: sessions live in memory, so a restart ends them. A message gets at most 10
 tool rounds. A local model gets a truncated prompt. And changing the tools mid-chat breaks a chat on Haiku 5.5. This
 page doesn't repeat the list, so the two can't drift apart.

@@ -130,7 +130,7 @@ public class NowBoardTests
     }
 
     /// <summary>
-    /// A piece that names no parts and has no phase the TODO's reader knew draws no badge, rather than a plan made
+    /// A piece that names no parts and has no phase the reader knew draws no badge, rather than a plan made
     /// up, and no bar.
     /// </summary>
     [Test]

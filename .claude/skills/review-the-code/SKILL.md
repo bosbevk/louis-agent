@@ -37,8 +37,8 @@ says what is wrong, what is missing and what is good. Seven stops come first.
 1. **Ask whether and which, check and say the pair** (stops 1 and 2).
 2. **Say what is reviewed**: the commit, the branch or the pull request, its base, and what is left out. Run
    `git fetch origin main`, and read the change as `git diff origin/main...HEAD`, never from a summary of it.
-3. **Read what the change answers to**: its plan in `src/docs/plans/` or its fix doc in `src/docs/fixes/`, the
-   TODO row, Louis's picks in the thread, and the commit messages.
+3. **Read what the change answers to**: its plan in `src/docs/plans/` or its fix doc in `src/docs/fixes/`, its
+   open row, Louis's picks in the thread, and the commit messages.
 4. **Read the rules that apply, that day**: `.claude/rules/design-rules.md`, the rules file of each kind of
    file the change touches (`.claude/README.md` has the table), and each ADR those name for this change. List
    the ADRs with `git ls-tree --name-only origin/main src/docs/adr/`.
@@ -98,7 +98,7 @@ breaks most often, with where each is.
 | A test | A test that only runs on Windows, a file added to a ratchet list to get green | ADR 0014, `rules/tests.md` |
 | A doc | A statement the code doesn't hold, build history, a list where a doc should talk | ADR 0013, `rules/docs.md` |
 | Git | A commit not authored as Louis, a line that names Claude other than the co-author line, a message not in `/ship-it`'s shape | `src/docs/CLAUDE.md`, `/ship-it` |
-| The records | The TODO row, the work-log row, the plan, the project's design doc, the write-up | `/finish-a-step`, `/finish-a-feature` |
+| The records | The open row and the done row in the work log, the plan, the project's design doc, the write-up | `/finish-a-step`, `/finish-a-feature` |
 
 ## What is run
 
@@ -164,7 +164,7 @@ and `/ship-it` holds the merge. Here is what resolved means.
 
 - The review is of the pull request's last push. After the fixes, ask him again whether to review them (stop
   1). On yes, read the new commits' diff, run what they touch, and add them to the same review file.
-- A finding that blocks the merge is fixed by the implementer and its test passes. A choice has his pick, and the pick is built or put on the TODO by his word. A nit is fixed, or he said
+- A finding that blocks the merge is fixed by the implementer and its test passes. A choice has his pick, and the pick is built or put in the work log's open rows by his word. A nit is fixed, or he said
   to leave it.
 - The review file ends with *Resolved*: a row per finding, with fixed and its commit, or left and his words.
   A finding with no row means no merge.

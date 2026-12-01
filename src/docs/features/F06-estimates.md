@@ -1,13 +1,13 @@
 # F6 · Cost estimates before a run
 
-> **Status:** planned, its own feature in the TODO: F7's budgets were built without estimates, reading what was
+> **Status:** planned, its own feature in the work log: F7's budgets were built without estimates, reading what was
 > spent so far ([LouisAgent.Api.Budgets](../projects/LouisAgent.Api.Budgets.md)); this doc is its design ·
 > **Milestone:** M3 · **Depends on:** F1, F2
 >
 > **Spec:** [Usage §5](../specs/USAGE_AND_BUDGETS.md)
 >
-> **In the TODO:** merged, so its line is gone; its work is on **F7 Cost you can see and stop** under *Next*
-> ([TODO](../../../TODO.md))
+> **In the work log:** merged, so its line is gone; its work is on **F7 Cost you can see and stop** under *Next*
+> ([work log](../work-log.md))
 
 Cost is only known afterwards today. F6 predicts it — always as a range with its basis — for an orchestrator run, a
 single fix, and (later) each method of a build-mode service, and checks itself against what actually happened.

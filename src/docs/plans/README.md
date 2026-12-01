@@ -48,7 +48,7 @@ built or comes next, and every plan as it was is at the tag
 ## Conventions
 
 - **One file per plan**, named like what it plans: `Fnn-name.md` for a feature, `FXnn-name.md` for a fix, `CLn-name.md` for a
-  cleanup (a TODO line with no feature or fix doc). A fix gets a plan only when it takes more than one step; a one-step
+  cleanup (an open row with no feature or fix doc). A fix gets a plan only when it takes more than one step; a one-step
   fix has its fix doc alone (FX18, FX19 and FX20).
 - **The roadmap** is the one other kind: [ROADMAP.md](../../../ROADMAP.md) says what we build and in which order, and each plan
   says how. It is the one name allowed outside `Fnn`/`FXnn`/`CLn`. It holds only current and future work (Louis,
@@ -56,7 +56,7 @@ built or comes next, and every plan as it was is at the tag
   (Louis, 2026-10-29, replacing the frozen copy of 2026-10-19).
 - **Sub-features** (Louis, 2026-10-28): a plan holds at most about ten steps; bigger work is a parent with dotted
   children (`F49.1-name.md`, `F49.2-name.md`), each its own plan, branch, pull request to `main`, done-when and
-  write-up. The parent's TODO line lists its children and their done-whens; a parent plan file is written when the
+  write-up. The parent's open row says how many children it has and names them; a parent plan file is written when the
   parent starts, and a child's plan when the child starts (Louis, 2026-10-29).
 - **A done plan is deleted** (Louis, 2026-10-28) in the PR that finishes its work, after its lasting parts are in an
   ADR, a project doc or a write-up; git keeps it, and the plans deleted on 2026-10-29 are at the tag `pre-cl24`.

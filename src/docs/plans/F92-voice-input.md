@@ -162,4 +162,4 @@ Each step is one commit with its test, written and seen failing first, and a sto
 | 6 | Word error rate, a metric with a long history in speech | 12 Evaluation |
 
 ---
-[Plans](README.md) · [TODO](../../../TODO.md)
+[Plans](README.md) · [Work log](../work-log.md)

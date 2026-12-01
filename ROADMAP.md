@@ -2,7 +2,7 @@
 
 > **Plan.** Where louis-agent is going and in what order: what it is, what it stands for, where it ends, what
 > exists, the road to its releases, the rest of the work by area, and what could go wrong. **Elsewhere:** what is
-> open, one row each, in [TODO.md](TODO.md); what was finished in the [work log](src/docs/work-log.md); the why of
+> open and what was finished, one row each, in the [work log](src/docs/work-log.md); the why of
 > each lasting choice in the [ADRs](src/docs/adr/README.md); the goal it all serves in [GOAL.md](src/docs/GOAL.md).
 > The long plan this replaced (Louis, 2026-11-07) is at the tag `pre-roadmap`; the feature plans are drafts in
 > [src/docs/plans/](src/docs/plans/README.md).
@@ -58,7 +58,7 @@ abstraction, another way to plug something in or another piece of infrastructure
 
 The slogan is also a promise to keep as the framework grows. A framework meant to cut the bloat of the others can
 become bloated itself, so a new feature starts only for a need that was shown, a defect, something that blocks a
-release or a learning goal Louis names, and anything else waits as *Later* in the TODO.
+release or a learning goal Louis names, and anything else waits as *Later* in the work log's open table.
 
 ## Where it ends
 
@@ -256,7 +256,7 @@ and starts only for a shown need.
 
 ## The rest of the work, by area
 
-The [TODO](TODO.md)'s rows are the build order, and this table groups them by area. The road to the releases above
+The open rows of the [work log](src/docs/work-log.md) are the build order, and this table groups them by area. The road to the releases above
 says which come first.
 
 | Area | What | Why it matters | Status | Ids |
@@ -305,7 +305,7 @@ convertible to MCP until then (ADR 0028).
 
 The repo's rules ([the development guide](src/docs/CLAUDE.md)): one step at a time, test first, each step a commit
 Louis reviews; a feature holds about ten steps, bigger work is a parent with children; every paid run waits for his
-go; every feature ends with a learning write-up. The TODO says which row comes next.
+go; every feature ends with a learning write-up. The work log's open table says which row comes next.
 
 ---
-[Docs index](src/docs/README.md) · Related: [TODO](TODO.md) · [Work log](src/docs/work-log.md) · [Plans](src/docs/plans/README.md)
+[Docs index](src/docs/README.md) · Related: [Work log](src/docs/work-log.md) · [Plans](src/docs/plans/README.md)

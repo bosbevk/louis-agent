@@ -3,9 +3,9 @@ using System.Text.RegularExpressions;
 namespace LouisAgent.Core.Tests.Docs;
 
 /// <summary>
-/// The work log (<c>src/docs/work-log.md</c>) is the record of what was finished: every fix in the fixes table has a
-/// row, its open list is the TODO's, nothing is both open and done, every row is dated, and the counts at the top
-/// are the rows below, so the table Louis reads for "when and what" can't fall behind.
+/// The work log (<c>src/docs/work-log.md</c>) is the one record of what is open and what was finished: every fix in
+/// the fixes table has a row, the open table counts its rows, every done row is dated, and the counts at the top are
+/// the rows below, so the table read for "when and what" can't fall behind.
 /// </summary>
 public partial class WorkLogTests
 {
@@ -16,12 +16,6 @@ public partial class WorkLogTests
     /// <summary>A fixes-table row's id: matches <c>| FX46 | A photo …</c>.</summary>
     [GeneratedRegex(@"^\| (FX\d+) \|", RegexOptions.Multiline)]
     private static partial Regex FixesIds();
-
-    /// <summary>
-    /// A TODO row: matches <c>| F61 | Accounts, tenants … | Next | [plan](…) |</c> and gives <c>F61</c>.
-    /// </summary>
-    [GeneratedRegex(@"^\| ((?:FX|F|CL)\d+(?:\.\d+)*) \| [^|]+ \| [^|]+ \| [^|]+ \|\r?$", RegexOptions.Multiline)]
-    private static partial Regex TodoIds();
 
     /// <summary>
     /// A done row: matches <c>| F61.5 | 2026-11-07 | Passkeys |</c> and gives the id; a child of a child
@@ -61,18 +55,16 @@ public partial class WorkLogTests
     }
 
     /// <summary>
-    /// The TODO's rows are the build order (Louis, 2026-11-07: the framework first, then the agents), so the work
-    /// log's open table holds the same ids in the same order, not only the same set.
+    /// The open table says how many items it holds, as the /now page and a reader count on, and names each once. A
+    /// done feature may still be open for its leftovers, so open and done can share an id.
     /// </summary>
     [Test]
-    public void TheOpenList_IsTheTodos_InItsOrder()
+    public void TheOpenTable_SaysHowManyItHolds_AndNamesEachOnce()
     {
-        var todo = TodoIds().Matches(File.ReadAllText(Path.Combine(Root, "TODO.md")))
-            .Select(m => m.Groups[1].Value).ToList();
         var open = OpenRows().Matches(WorkLog).Select(m => m.Groups[1].Value).ToList();
 
-        // A done feature may still be open for its leftovers (F18, F54), so open and done can share an id.
-        Assert.That(open, Is.EqualTo(todo), "the work log's Open table is the TODO's rows, in the TODO's order");
+        Assert.That(open, Is.Unique);
+        Assert.That(WorkLog, Does.Contain($"\n## Open ({open.Count})\n"), "the open table's heading counts its rows");
     }
 
     /// <summary>

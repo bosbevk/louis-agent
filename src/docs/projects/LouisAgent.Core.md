@@ -349,7 +349,7 @@ page the lookup agent reads never enters the subagent's context. Only its short 
 
 A lookup agent is asked with `AskAgent` too, by its address, which the identity lists in its `Calls`. It lives in
 its agent's `lookups/{name}/voice.md` and loads the agent's `lookup.md` first (ADR 0021). It runs on this instance only, one level down, on the model `LOOKUP_LLMS` names, at most 16 a user turn,
-and is never kept. No prompt tells an agent to ask one yet. Measuring the cook with them and without them is the TODO's
+and is never kept. No prompt tells an agent to ask one yet. Measuring the cook with them and without them is the work log's
 *F30's minions tested*.
 
 A lookup agent's engine is small on purpose: the principles, its agent's base, its voice, and that one tool. If the

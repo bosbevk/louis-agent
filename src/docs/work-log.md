@@ -1,24 +1,39 @@
 # Work log
 
-> **Reference.** The record of what was finished: every feature (`F`), fix (`FX`) and cleanup (`CL`), one row each,
-> when and what, newest first, with the counts at the top and what is still open below them. **Elsewhere:** the why
-> of each in the [ADRs](adr/README.md) and the design docs ([projects](projects/README.md)), what a fix broke and
-> why in [fixes](fixes/README.md), what is next in [TODO.md](../../TODO.md). A feature, fix or cleanup that finishes
-> adds its row here (*Finishing a feature*, *Finishing a fix*) and leaves the TODO; `WorkLogTests` holds the counts,
-> that every fix in the fixes table has a row, and that the open list is the TODO's. The changelog this replaced
-> (Louis, 2026-11-07: "we just need something simple as this") is in the history before this file.
+> **Reference.** The one record of the work: what is still open, in the order it will be built, and what was
+> finished, every feature (`F`), fix (`FX`) and cleanup (`CL`), one row each, when and what, newest first. The
+> counts are at the top and the known limitations at the end. **Elsewhere:** the why of each in the
+> [ADRs](adr/README.md) and the design docs ([projects](projects/README.md)), an open item's plan in the
+> [plans' index](plans/README.md), what a fix broke and why in [fixes](fixes/README.md), and where the work is going
+> in the [roadmap](../../ROADMAP.md).
+>
+> A new item takes the next id of its kind and an open row. When it finishes, its open row goes and its done row is
+> added (*Finishing a feature*, *Finishing a fix*). `WorkLogTests` holds the counts, that every fix in the fixes
+> table has a row, and that the open table says how many it holds. The changelog this replaced is in the history
+> before this file.
 
 ## Counts
 
-| Kind | Done | Open in the TODO |
+| Kind | Done | Open |
 |---|---|---|
 | Features (`F`) | 192 | 78 |
 | Fixes (`FX`) | 303 | 6 |
 | Cleanups (`CL`) | 57 | 29 |
 
-A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per item.
+A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
 
-## Open (113 in the TODO)
+## Open (113)
+
+The open rows are in build order. The focus is the framework, getting it ready for the bill checker, its first app,
+as [the roadmap](../../ROADMAP.md) says, and Puls is sidelined until further notice. So the framework's track and
+the small leftovers come under *Now*, the road to the releases under *Next*, then *Later*, and the *Cleanups*, each
+done when its code is next touched. The frontend is frozen: a frontend row moves only when core work needs it or to
+fix a defect, as [the development guide](CLAUDE.md#hard-stops) says. Puls's own work, and the few framework rows
+only Puls needs, are in [Puls's TODO](https://github.com/bosbevk/puls/blob/main/TODO.md), with the ids they had here.
+
+An item's detail lives in its plan or feature doc, written before its first step, never in its row. A parent's row
+says how many children it has, in words such as "three children", since the /now page counts its parts to that
+number. The notes an older list carried are at the tag `pre-work-log`.
 
 | Id | What | Phase |
 |---|---|---|
@@ -767,4 +782,4 @@ here. When work removes one, delete it here, as *Finishing a feature* in the
 13. **A demo's menu view at night shows the card's fill, not the business's own colour.**
 
 ---
-[Docs index](README.md) · Related: [Fixes](fixes/README.md) · [TODO](../../TODO.md)
+[Docs index](README.md) · Related: [Fixes](fixes/README.md) · [Roadmap](../../ROADMAP.md)

@@ -20,7 +20,7 @@ public class ApiNamesNoProductTests
     private static readonly string[] Projects = ["src/hosts/LouisAgent.Api", "src/hosts/LouisAgent.Api.Contracts"];
 
     /// <summary>
-    /// What may name a product for good (until its TODO line or Phase 9): a whole file, or a word in any file.
+    /// What may name a product for good (until its open row or Phase 9): a whole file, or a word in any file.
     /// </summary>
     private static readonly (string? File, string? Word)[] Allowed = [];
 
@@ -36,7 +36,7 @@ public class ApiNamesNoProductTests
             + string.Join("\n  ", found));
     }
 
-    /// <summary>Each allowed name is still there, so the list can't go stale after its TODO line is done.</summary>
+    /// <summary>Each allowed name is still there, so the list can't go stale after its open row is done.</summary>
     [Test]
     public void EveryAllowedName_IsStillThere()
     {

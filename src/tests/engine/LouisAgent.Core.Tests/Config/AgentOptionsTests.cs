@@ -60,8 +60,8 @@ public class AgentOptionsTests
         Assert.That(options.WorkspaceRoot, Is.EqualTo("/test/workspace"));
     }
 
-    // CL14 step 1: ROLES_ENABLED is the setting's name; PERSONALITIES_ENABLED, its name before, is still read, with a
-    // warning, until the TODO's line removes it, so a config/.env written before CL14 keeps working.
+    // ROLES_ENABLED is the setting's name; PERSONALITIES_ENABLED, its old name, is still read, with a warning, until
+    // an open row removes it, so an older config/.env keeps working.
     [Test]
     public void BrowserUserAgent_IsRead_AndAnEmptyOneIsNone()
     {

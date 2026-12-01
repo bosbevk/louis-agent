@@ -101,4 +101,4 @@ structured outputs, skill 5, a draft as a typed value code can check. F42 reads 
 Nothing yet.
 
 ---
-[Plans](README.md) · [TODO](../../../TODO.md) · Related: [ADR 0030](../adr/0030-build-or-adopt.md) · [ADR 0028](../adr/0028-packs-stay-convertible-to-mcp.md)
+[Plans](README.md) · [Work log](../work-log.md) · Related: [ADR 0030](../adr/0030-build-or-adopt.md) · [ADR 0028](../adr/0028-packs-stay-convertible-to-mcp.md)

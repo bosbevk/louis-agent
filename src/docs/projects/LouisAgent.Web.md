@@ -637,7 +637,7 @@ the framework draws it. The report is data in `Now/`. A `NowReport` holds the mo
 holds only the milestones after it. A report from a roadmap that names none has no current milestone, so that one
 is optional, and the rest of the report is needed. A milestone's expected time stays in the roadmap's own words,
 since it's an estimate and not a date.
-A busy item carries its phase too, a `WorkPhase` from the TODO's Phase column: now, next, later, a cleanup, a fix
+A busy item carries its phase too, a `WorkPhase` from an open row's Phase column: now, next, later, a cleanup, a fix
 or waiting, or none when its row names no phase the framework knows. The report has one wire, `NowJson.Options`:
 names in camelCase, a choice such as the phase written by its wire name, `"phase": "now"`, never a number, and a
 field the page doesn't know, or a needed one that's missing, is an error, so the host and the page can't drift apart without

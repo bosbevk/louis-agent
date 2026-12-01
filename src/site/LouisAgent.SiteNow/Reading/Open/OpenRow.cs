@@ -38,7 +38,7 @@ public sealed record OpenRow(ItemId Id, string Headline, int Children, WorkPhase
     }
 
     /// <summary>
-    /// The phase a Phase cell starts with, "Now" in "Now, after F41": its first word, read as the choice it names.
+    /// The phase a Phase cell starts with, "Now" in "Now, next": its first word, read as the choice it names.
     /// A cell that is empty, or starts with a word that is no phase, gives none.
     /// </summary>
     private static WorkPhase? PhaseIn(string cell)

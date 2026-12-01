@@ -6,8 +6,8 @@
 >
 > **Spec:** [Optimisation §D](../specs/RESPONSE_OPTIMISATION.md) · [Session architecture §2](../specs/SESSION_ARCHITECTURE.md)
 >
-> **In the TODO:** **F9 Long chats** under *Later*, taking in [F16](F16-summariser.md) and the context-building step
-> ([TODO](../../../TODO.md); [the platform plan](../../../ROADMAP.md)) · **Replaces:** "Consider context editing and
+> **In the work log:** **F9 Long chats** under *Later*, taking in [F16](F16-summariser.md) and the context-building step
+> ([work log](../work-log.md); [the platform plan](../../../ROADMAP.md)) · **Replaces:** "Consider context editing and
 > compaction"
 
 History only grows: every file read and test output stays in the conversation and is re-sent every round until the
@@ -85,7 +85,7 @@ so they're scored, priced and compared with a baseline like any other eval.
    right step runs once.
 5. **Benchmark chat script + recall check.** *Test:* runs against the demo API; prints tokens per turn and recall result.
 6. **Tune thresholds** on the benchmark (chat and demo); record numbers.
-7. **Docs:** AGENT_INTERACTION (history management), SETUP settings, spec status, TODO context-pipeline items.
+7. **Docs:** AGENT_INTERACTION (history management), SETUP settings, spec status, the open rows of the context pipeline.
 
 ## Done when
 

@@ -7,8 +7,8 @@ using LouisAgent.Web.Framework.Content.Examples.Parts;
 namespace LouisAgent.Web.Framework.Content.Examples;
 
 /// <summary>
-/// The agents the framework already runs, and what's coming (F164.1, step 12): Puls, the coding agent and the guide,
-/// each from its identity's own summary and its catalogue, and what's next from the plans in TODO.
+/// The agents the framework already runs, and what's coming: Puls, the coding agent and the guide, each from its
+/// identity's own summary and its catalogue, and what's next from the open plans.
 /// </summary>
 /// <remarks>
 /// The page's lists as data, so the page only configures the framework's parts (ADR 0125), and what's coming a

@@ -600,7 +600,6 @@ src/site/LouisAgent.SiteFramework/FrameworkAreas.cs
 src/site/LouisAgent.SiteNow/Reading/Busy/BusyRule.cs
 src/site/LouisAgent.SiteNow/Reading/HeadlineReader.cs
 src/site/LouisAgent.SiteNow/Reading/ItemId.cs
-src/site/LouisAgent.SiteNow/Reading/Todo/OpenRow.cs
 src/tests/engine/LouisAgent.Choices.Tests/SettingChoiceErrorTests.cs
 src/tests/engine/LouisAgent.Choices.Tests/SettingChoiceTests.cs
 src/tests/engine/LouisAgent.Choices.Tests/SettingChoiceWireNameTests.cs
@@ -686,7 +685,6 @@ src/tests/engine/LouisAgent.Core.Tests/Docs/GuideListingsTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Docs/Instructions/ClaudeMdSizeTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Docs/Instructions/SkillFilesTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Docs/OldWordsTests.cs
-src/tests/engine/LouisAgent.Core.Tests/Docs/WorkLogTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Docs/WriteUpsTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Guardrails/Auth/HostAuthTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Guardrails/Workspace/SensitiveFilesTests.cs
@@ -1010,7 +1008,6 @@ src/tests/site/LouisAgent.SiteFramework.Tests/Styles/StylesheetTests.cs
 src/tests/site/LouisAgent.SiteNow.Tests/NowCacheTests.cs
 src/tests/site/LouisAgent.SiteNow.Tests/Reading/Busy/BusyRuleTests.cs
 src/tests/site/LouisAgent.SiteNow.Tests/Reading/ItemIdTests.cs
-src/tests/site/LouisAgent.SiteNow.Tests/Reading/Todo/TodoReaderTests.cs
 src/tests/site/LouisAgent.SiteNow.Tests/Reading/WorkLog/WorkLogReaderTests.cs
 src/tests/tools/LouisAgent.DocDiagrams.Tests/BothFamiliesDrawTests.cs
 src/tests/tools/LouisAgent.DocDiagrams.Tests/Clearance.cs

@@ -64,15 +64,14 @@ you need otherwise.
 
 ## 7. What's next: plans and designs
 
-Start with the goal and the TODO: the goal says what the work is for and when it's done; the TODO lists everything
-planned, next and in the backlog, and links to the rest.
+Start with the goal and the work log: the goal says what the work is for and when it's done; the work log lists
+everything open, in build order, and everything finished.
 
 | Doc | Type | Read it to… |
 |---|---|---|
 | [Goal](GOAL.md) | Explanation | See what the whole plan is for: the skills it teaches, when one counts as learned, and how the work is done |
 | [Roadmap](../../ROADMAP.md) | Plan | See where this is going: what we sell, what exists, the phases with their ids, how it earns money, the numbers and the risks |
-| [TODO](../../TODO.md) | Plan | See what's still open, one row per item: now and next (the platform plan's phases), Puls's track, later, small cleanups, and the known limitations |
-| [Work log](work-log.md) | Reference | See every feature, fix and cleanup as a table: when and what, the counts done and open, and what is still open in the TODO |
+| [Work log](work-log.md) | Reference | See what is still open, in build order, and every feature, fix and cleanup finished, as tables: when and what, the counts done and open, and the known limitations |
 | [Features](features/README.md) | Plan | Find the feature docs still open (user stories, design and steps) and the checklist for finishing a feature; a built feature's doc is folded into its project's design doc (CL24) and its row is in the work log |
 | [Learning write-ups](learning/README.md) | Explanation | Read what each skill in the goal taught: what was measured before and after, the trade-offs, what didn't work |
 | [Plans](plans/README.md) | Plan | Read the roadmap and the plans being built now: what each changes from its doc, the steps and how they're checked; a done plan is deleted (the old ones are at the tag `pre-cl24`) |
@@ -95,7 +94,7 @@ kind of doc its question needs:
 | **Reference** | What exactly is X? | Settings, endpoints, types, results: complete and plain |
 | **Explanation** | Why is it like this? | Design, trade-offs, what was measured and learned |
 
-The project's planning docs (the TODO, features, plans) are a fifth kind, **Plan**: what is still to be built. Each doc
+The project's planning docs (features and plans) are a fifth kind, **Plan**: what is still to be built. Each doc
 opens with a quoted line or two: its type, what it answers, and where the rest is. A section that answers a different
 question moves to the doc of that type, and the two link to each other.
 

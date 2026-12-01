@@ -12,7 +12,7 @@ checking that the first two still hold. Six stops come first.
 1. **Never promise a place or a date.** Nobody can. Google: "Some changes might take effect in a few hours,
    others could take several months." Say what was changed and when it can be measured.
 2. **Google's own page, read that day, is the source.** Never memory, and never an SEO blog's list of ranking
-   factors. The rules move: the FAQ rich result left Google Search on 7 May 2026, and our TODO still planned one.
+   factors. The rules move: the FAQ rich result left Google Search on 7 May 2026, and our open rows still planned one.
 3. **A page is written for the person who searches, never for the search engine.** No word repeated to rank, no
    list of keywords, no page made in bulk with one name swapped. Google calls these keyword stuffing, doorway
    abuse and scaled content abuse, and they are spam (*What Google counts as spam*).
@@ -30,7 +30,7 @@ checking that the first two still hold. Six stops come first.
    read, or a new page for a search. Say which site, and what is left out.
 2. **Read what we have.** The guide [Get a site found by search](../../../src/docs/guides/get-a-site-found.md)
    says what the framework does, what a site does and what the owner does. Then the site's own tests (*What
-   holds it in the repo*), and F132's row in `TODO.md`.
+   holds it in the repo*), and F132's open row in `src/docs/work-log.md`.
 3. **Read Google's pages on the web, that day** (*Google's pages*), the ones the job rests on, and name each
    with the date it says it was last updated. A cloud container's shell may be refused, so use the web reader.
    A long page comes back cut: ask again for the one section you need, and say what was read as a summary.
