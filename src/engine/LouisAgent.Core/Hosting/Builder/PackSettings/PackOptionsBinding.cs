@@ -37,6 +37,9 @@ internal sealed class PackOptionsBinding(IConfiguration configuration, IServiceC
     /// </summary>
     public object?[]? ArgumentsFor(Type type)
     {
+        foreach (var parameter in type.GetConstructors().SelectMany(candidate => candidate.GetParameters()))
+            CheckNamesItself(parameter.ParameterType);
+
         var constructor = type.GetConstructors()
             .Where(candidate => TakesSettings(candidate.GetParameters()))
             .MaxBy(candidate => candidate.GetParameters().Length);
@@ -47,20 +50,20 @@ internal sealed class PackOptionsBinding(IConfiguration configuration, IServiceC
     private static bool TakesSettings(ParameterInfo[] parameters) =>
         parameters.Any(IsSetting) && parameters.All(parameter => IsSetting(parameter) || parameter.IsOptional);
 
-    /// <summary>
-    /// A parameter whose type is a pack's settings, naming itself. Settings that name another type stop the build
-    /// here with the rule they break, since the generic binding can't take them.
-    /// </summary>
-    private static bool IsSetting(ParameterInfo parameter)
-    {
-        var type = parameter.ParameterType;
-        var declared = DeclaredSelf(type);
-        if (declared is null) return false;
+    /// <summary>A parameter whose type is a pack's settings, naming itself.</summary>
+    private static bool IsSetting(ParameterInfo parameter) =>
+        DeclaredSelf(parameter.ParameterType) == parameter.ParameterType;
 
-        var another = new SettingsNameAnotherTypeHoles(type.Name, declared.Name);
-        if (declared != type)
+    /// <summary>
+    /// Stops the build when a pack's settings name another type as themselves, with the rule they break, since the
+    /// generic binding can't take them; anything else passes.
+    /// </summary>
+    private static void CheckNamesItself(Type type)
+    {
+        var declared = DeclaredSelf(type);
+        var another = new SettingsNameAnotherTypeHoles(type.Name, declared?.Name ?? "");
+        if (declared is not null && declared != type)
             throw new AgentCatalogException(MessageText.Format(BuilderErrorMessage.SettingsNameAnotherType, another));
-        return true;
     }
 
     /// <summary>The type a pack's settings name as themselves, or none when the type isn't a pack's settings.</summary>
