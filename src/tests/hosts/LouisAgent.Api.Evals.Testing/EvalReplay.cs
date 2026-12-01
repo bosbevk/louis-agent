@@ -78,14 +78,14 @@ public static class EvalReplay
         IReadOnlyDictionary<string, string> settings, string eval, string kept, IReadOnlyList<string> recorded)
     {
         string? Setting(string name) => settings.GetValueOrDefault(name);
-        // Core's settings bound from the given keys (Agent:HostTimeZone), as the product's builder binds them.
+        // Core's settings bound from the given keys (Agent:HostTimeZone, Llm:Profile), as the product's builder binds
+        // them.
         var configuration = new ConfigurationBuilder()
             .AddInMemoryCollection(settings.Select(setting => KeyValuePair.Create(setting.Key, (string?)setting.Value)))
             .Build();
-        var agent = CoreSettings.AgentFrom(configuration);
-        agent.ReplayDirectory = kept;
-        var host = AgentHost.Build(LlmOptions.FromEnvironment(Setting), agent, services.ClientFactory(), catalog,
-            services);
+        var core = CoreSettingsBinding.From(configuration);
+        core.Agent.ReplayDirectory = kept;
+        var host = AgentHost.Build(core, services.ClientFactory(), catalog, services);
 
         var file = EvalCatalog.Read(catalog).Find(eval);
         Assert.That(file, Is.Not.Null, $"The catalogue holds no eval named '{eval}'.");

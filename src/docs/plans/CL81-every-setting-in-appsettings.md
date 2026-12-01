@@ -137,6 +137,21 @@ behaviour unchanged, one source for every environment. Skill 18 in [GOAL.md](../
   { "anthropic": { ... }, "ollama": { ... } } }`: the host runs the profile `Llm:Profile` names, a chat picks from the
   same list, every profile in the one file; the `.env.{profile}` files go, a profile's key stays a secret
   (`Llm__Profiles__anthropic__ApiKey`).
+- **2026-12-01, step 2b, how core's settings reach the host: "One record".** Introduce Parameter Object (Fowler):
+  a record `CoreSettings` holds `AgentOptions` and `LlmSettings`, and the engine's limits from step 3, bound once by
+  the builder and by `CoreSettingsBinding.From(configuration)` for a host built by hand; `AgentHost.Build` and the
+  builder's context function take it as one argument, so later steps add a property, not a parameter.
+- **2026-12-01, the secrets: "User secrets + vault".** Louis: "we must move secrets to appsettings secrets". Microsoft's
+  pattern: a local run reads the Secret Manager's `secrets.json`, outside the repository, one `UserSecretsId` the host
+  programs share (`dotnet user-secrets set "Llm:Profiles:anthropic:ApiKey" ...`); the containers get the same keys as
+  environment variables, written by `settings.ps1` from the user secrets into a git-ignored compose env file; Azure's
+  vault references are renamed to the new keys (`Llm--Profiles--anthropic--ApiKey`). Nothing is removed before what
+  replaces it works: step 2c adds user secrets beside the .env loader (a test first proves the builder loads them in
+  Development), step 8 adds the `UserSecretsId`, and step 9 lists every secret `.env.secrets` holds with its new key,
+  writes the compose env file, sees Docker and Azure start on the new keys, and only then removes `HostEnvironment`
+  and `config/.env.secrets`; Louis gets the list of keys to move once. How Azure reads the vault (its container apps'
+  vault references as today, or the Key Vault configuration provider with a managed identity, a new package) goes to
+  Louis on a card at step 9.
 
 ---
 [Docs index](../README.md) · Related: [Plans](README.md) · [TODO](../../../TODO.md)

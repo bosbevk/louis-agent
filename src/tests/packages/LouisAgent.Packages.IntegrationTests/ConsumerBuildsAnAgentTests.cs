@@ -214,6 +214,7 @@ public class ConsumerBuildsAnAgentTests
         File.WriteAllText(Path.Combine(project, "Program.cs"), """
             using LouisAgent.Agents.Sample;
             using LouisAgent.Core.Config;
+            using LouisAgent.Core.Config.Settings;
             using LouisAgent.Core.Hosting;
             using LouisAgent.Core.Hosting.Builder;
             using LouisAgent.Core.Llm;
@@ -228,7 +229,7 @@ public class ConsumerBuildsAnAgentTests
                 messages => new ChatResponse(new ChatMessage(ChatRole.Assistant,
                     messages.SelectMany(m => m.Contents).OfType<FunctionResultContent>().Last().Result?.ToString())));
             var options = new AgentOptions { WorkspaceRoot = Environment.CurrentDirectory, RatesUrl = null };
-            var host = AgentHost.Build(new LlmOptions(), options, new GivenModel(model), catalog);
+            var host = AgentHost.Build(new CoreSettings(options, new LlmSettings()), new GivenModel(model), catalog);
 
             var engine = host.Engines.GetOrCreate(catalog.ToolsetsOf(catalog.Identity("sample")!));
             Console.WriteLine(await engine.ProcessPromptAsync(engine.StartConversation(), "hello"));

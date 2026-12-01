@@ -1,6 +1,7 @@
 using System.Net;
 using LouisAgent.Api.Hosting;
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Settings;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Hosting.Builder;
 using LouisAgent.Core.Llm;
@@ -16,7 +17,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace LouisAgent.Site.Tests.Host.Builder;
 
 /// <summary>
-/// F140.2's stage regressions on louis-agent.dev's parts, as its program names them on the builder: a page answers,
+/// The stage regressions on louis-agent.dev's parts, as its program names them on the builder: a page answers,
 /// a moved address is sent on before the site's fallback, the CV's open route answers on the API's group, and its
 /// admin route takes the admin key the API's part read once, never the agent's.
 /// </summary>
@@ -127,7 +128,8 @@ public class SiteOnTheBuilderTests
             .Site<LouisAgent.Site.App>(services => SitePageServices.Register(services, resumes),
                 home: LouisAgentDevAreas.Home)
             .Routes(v1 => v1.MapSiteResume(resumes)));
-        builder.Services.AddSingleton(AgentHost.Build(new LlmOptions(), TestPaths.Agent(), new NoModelFactory()));
+        var settings = new CoreSettings(TestPaths.Agent(), new LlmSettings());
+        builder.Services.AddSingleton(AgentHost.Build(settings, new NoModelFactory()));
         var app = builder.Build();
 
         app.UseLouisAgent();

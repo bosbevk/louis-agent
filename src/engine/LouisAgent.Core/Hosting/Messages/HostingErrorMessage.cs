@@ -2,6 +2,7 @@
 using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Hosting.Messages.Holes;
 using System.ComponentModel;
+using LouisAgent.Core.Hosting.Messages.Holes.Llms;
 
 namespace LouisAgent.Core.Hosting.Messages;
 
@@ -16,17 +17,12 @@ public enum HostingErrorMessage
     ToolNotInToolsets,
 
     [Description("""
-        Agent:LookupLlms names '{Name}' for '{Role}', which is neither a profile in Agent:SessionLlmProfiles ({Available}) nor 'instance'.
+        Agent:LookupLlms names '{Name}' for '{Role}', which is neither a profile in Llm:Profiles ({Available}) nor 'instance'.
         """)]
+    [Holes(typeof(LookupLlmUnknownHoles))]
     LookupLlmUnknown,
 
     [Description("Unknown LLM profile '{Name}'. Available: {Available}.")]
     [Holes(typeof(UnknownSessionLlmHoles))]
     UnknownSessionLlm,
-
-    [Description("LLM_SESSION_PROFILES names '{Name}', but {File} isn't there.")]
-    SessionLlmFileMissing,
-
-    [Description("'{Name}' isn't an LLM profile name: use lowercase letters, digits and dashes.")]
-    SessionLlmNameInvalid,
 }

@@ -6,6 +6,7 @@ using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Hosting.Messages;
 using LouisAgent.Core.Hosting.Messages.Holes;
+using LouisAgent.Core.Hosting.Messages.Holes.Llms;
 using LouisAgent.Core.Prompting;
 using LouisAgent.Core.Prompting.Roles;
 

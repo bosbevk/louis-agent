@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Options;
 
-namespace LouisAgent.Core.Config.Settings;
+namespace LouisAgent.Core.Config.Settings.Agent;
 
 /// <summary>
 /// Checks each of core's settings against its range, the code written by the options source generator from the

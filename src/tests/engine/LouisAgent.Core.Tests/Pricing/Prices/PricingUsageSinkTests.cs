@@ -4,6 +4,7 @@ using LouisAgent.Core.Usage.Records;
 using LouisAgent.Core.Usage.Sinks;
 using System.Text.Json;
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Settings;
 using LouisAgent.Core.Agent;
 using Microsoft.Extensions.AI;
 using LouisAgent.Core.Llm;
@@ -122,8 +123,9 @@ public class PricingUsageSinkTests
         agent.LogDirectory = _dir;
         agent.PricesFile = _prices;
 
+        var settings = new CoreSettings(agent, new LlmSettings());
         AgentEngine engine = AgentHost
-            .Build(new LlmOptions(), agent, new StubClientFactory(new FakeChatClient(_ => response))).Engine;
+            .Build(settings, new StubClientFactory(new FakeChatClient(_ => response))).Engine;
         await engine.ProcessPromptAsync(engine.StartConversation(), "hi");
 
         string line = File.ReadAllLines(Path.Combine(_dir, JsonlUsageSink.FileNameFor(DateTimeOffset.UtcNow))).Single();

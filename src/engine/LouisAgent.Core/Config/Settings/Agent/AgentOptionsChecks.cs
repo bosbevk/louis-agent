@@ -1,9 +1,10 @@
 using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Config.Messages;
 using LouisAgent.Core.Config.Messages.Holes;
+using LouisAgent.Core.Config.Messages.Holes.Agent;
 using Microsoft.Extensions.Options;
 
-namespace LouisAgent.Core.Config.Settings;
+namespace LouisAgent.Core.Config.Settings.Agent;
 
 /// <summary>
 /// The checks of core's settings a range can't say: a time zone this machine knows, and peers that are http or https

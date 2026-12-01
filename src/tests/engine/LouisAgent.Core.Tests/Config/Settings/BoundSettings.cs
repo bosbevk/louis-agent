@@ -15,8 +15,19 @@ internal static class BoundSettings
     /// value is one not given, and every key not given keeps its default.
     /// </summary>
     public static AgentOptions Agent(params (string Key, string? Value)[] settings) =>
-        CoreSettings.AgentFrom(new ConfigurationBuilder()
+        Core(CoreSettingsBinding.AgentSection, settings).Agent;
+
+    /// <summary>
+    /// The models' settings with these keys of the <c>Llm</c> section, as <c>("Profile", "ollama")</c> or
+    /// <c>("Profiles:ollama:Model", "llama3.1")</c>, given the same way.
+    /// </summary>
+    public static LlmSettings Llm(params (string Key, string? Value)[] settings) =>
+        Core(CoreSettingsBinding.LlmSection, settings).Llm;
+
+    /// <summary>Core's settings with the keys given, each under the section named.</summary>
+    private static CoreSettings Core(string section, (string Key, string? Value)[] settings) =>
+        CoreSettingsBinding.From(new ConfigurationBuilder()
             .AddInMemoryCollection(settings.Where(s => s.Value is not null).Select(s =>
-                KeyValuePair.Create($"{CoreSettings.AgentSection}:{s.Key}", s.Value)))
+                KeyValuePair.Create($"{section}:{s.Key}", s.Value)))
             .Build());
 }

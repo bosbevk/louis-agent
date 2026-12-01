@@ -1,14 +1,15 @@
 using LouisAgent.Acp;
 using LouisAgent.Acp.TestHost;
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Settings;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Hosting.Builder;
 using LouisAgent.Core.Llm;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
-// The ACP server as Rider starts it, on the builder's host with the console lifetime, for FX281's subprocess test: the
-// model waits until the stop cancels it, and the host says on stdout when it is disposed.
+// The ACP server as Rider starts it, on the builder's host with the console lifetime, for the subprocess test of its
+// shutdown: the model waits until the stop cancels it, and the host says on stdout when it is disposed.
 var builder = Host.CreateApplicationBuilder(args);
 builder.AddLouisAgent(agent => agent.Console());
 
@@ -18,7 +19,8 @@ var workspace = new AgentOptions
     WorkspaceRoot = Directory.GetCurrentDirectory(),
     RatesUrl = null
 };
-builder.Services.AddSingleton(AgentHost.Build(new LlmOptions(), workspace, new WaitingModelFactory()));
+builder.Services.AddSingleton(AgentHost.Build(new CoreSettings(workspace, new LlmSettings()),
+    new WaitingModelFactory()));
 builder.Services.AddSingleton<DisposalWitness>();
 
 var host = builder.Build();

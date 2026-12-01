@@ -1,6 +1,7 @@
 using LouisAgent.Composition.Packs;
 using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Settings;
 using LouisAgent.Core.Llm;
 using Microsoft.Extensions.AI;
 using LouisAgent.Core.Hosting;
@@ -139,7 +140,8 @@ public class LouisAgentStartupTests
         builder.AddLouisAgent(_ => { }, (catalog, services, _) =>
         {
             calls.Add((catalog, services));
-            return AgentHost.Build(new LlmOptions(), TestPaths.Agent(), new NoModelFactory(), catalog, services);
+            return AgentHost.Build(new CoreSettings(TestPaths.Agent(), new LlmSettings()), new NoModelFactory(),
+                catalog, services);
         });
 
         using var host = builder.Build();

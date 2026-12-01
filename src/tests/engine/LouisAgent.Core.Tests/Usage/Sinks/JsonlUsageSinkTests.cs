@@ -4,6 +4,7 @@ using LouisAgent.Core.Usage.Records;
 using LouisAgent.Core.Usage.Sinks;
 using System.Text.Json;
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Settings;
 using LouisAgent.Core.Agent;
 using Microsoft.Extensions.AI;
 using LouisAgent.Core.Llm;
@@ -37,11 +38,12 @@ public class JsonlUsageSinkTests
         DurationMs: 1_234, Stop: "stop");
 
     /// <summary>A ledger line as the first ledgers wrote it: no cost, no prompt hash, nothing added since.</summary>
-    private const string OldestLine =
-        """{"at":"2026-10-10T17:43:20+00:00","round":1,"purpose":"turn","host":"api","session":"sess_1","turn":""" +
-        """1,"task":null,"run":null,"service":null,"model":"claude-haiku-5-5","tokens":""" +
-        """{"input":47605,"cache_write":null,"cache_read":0,"output":470,"reasoning":null},"duration_ms":""" +
-        """3730,"stop":"tool_calls"}""";
+    private static readonly string OldestLine = """
+        {"at":"2026-10-10T17:43:20+00:00","round":1,"purpose":"turn","host":"api","session":"sess_1","turn":
+        1,"task":null,"run":null,"service":null,"model":"claude-haiku-5-5","tokens":
+        {"input":47605,"cache_write":null,"cache_read":0,"output":470,"reasoning":null},"duration_ms":
+        3730,"stop":"tool_calls"}
+        """.ReplaceLineEndings("");
 
     /// <summary>The lines of a ledger file in the test's folder.</summary>
     private string[] ReadLines(string fileName) => File.ReadAllLines(Path.Combine(_directory, fileName));
@@ -206,7 +208,7 @@ public class JsonlUsageSinkTests
         AgentOptions agent = TestPaths.Agent();
         agent.LogDirectory = _directory;
 
-        AgentEngine engine = AgentHost.Build(new LlmOptions(), agent, factory).Engine;
+        AgentEngine engine = AgentHost.Build(new CoreSettings(agent, new LlmSettings()), factory).Engine;
         await engine.ProcessPromptAsync(engine.StartConversation(), $"say hi {marker}");
 
         string line = ReadLines(JsonlUsageSink.FileNameFor(DateTimeOffset.UtcNow)).Single();
@@ -248,7 +250,7 @@ public class JsonlUsageSinkTests
         var model = new FakeChatClient(_ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "hi")));
         var factory = new StubClientFactory(model, new AnthropicUsageMapper());
 
-        var host = AgentHost.Build(new LlmOptions(), agent, factory);
+        var host = AgentHost.Build(new CoreSettings(agent, new LlmSettings()), factory);
 
         Assert.That(host.Spending, Is.TypeOf<SpendTally>());
     }

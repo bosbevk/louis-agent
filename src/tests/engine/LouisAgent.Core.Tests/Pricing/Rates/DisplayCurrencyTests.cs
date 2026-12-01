@@ -4,6 +4,7 @@ using LouisAgent.Core.Usage.Records;
 using LouisAgent.Core.Usage.Reports;
 using System.Globalization;
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Settings;
 using LouisAgent.Core.Llm;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Usage.Sessions;
@@ -156,7 +157,7 @@ public class DisplayCurrencyTests
         agent.RatesFile = Path.Combine(TestPaths.RepoRoot, "demos/louis-agent/config", "rates.json");
         agent.PricesFile = Path.Combine(TestPaths.RepoRoot, "demos/louis-agent/config", "prices.json");
 
-        AgentHostContext host = AgentHost.Build(new LlmOptions(), agent, new NoModelFactory());
+        AgentHostContext host = AgentHost.Build(new CoreSettings(agent, new LlmSettings()), new NoModelFactory());
 
         Assert.That((host.Display.Code, host.Display.Symbol, host.Display.Base), Is.EqualTo(("ZAR", "R", "USD")));
         Assert.That(host.Engine.Display, Is.SameAs(host.Display));

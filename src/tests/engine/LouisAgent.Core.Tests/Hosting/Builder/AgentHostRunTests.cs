@@ -1,4 +1,5 @@
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Settings;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Hosting.Builder;
 using LouisAgent.Core.Llm;
@@ -247,7 +248,8 @@ public class AgentHostRunTests
         var builder = Host.CreateApplicationBuilder([]);
         builder.AddLouisAgent(_ => { },
             (catalog, services, _) =>
-                AgentHost.Build(new LlmOptions(), TestPaths.Agent(), new NoModelFactory(), catalog, services));
+                AgentHost.Build(new CoreSettings(TestPaths.Agent(), new LlmSettings()), new NoModelFactory(), catalog,
+                    services));
         builder.Services.AddHostedService(_ => new RecordingService(steps));
         builder.Services.AddSingleton(_ => new RecordingResource(steps));
         var host = builder.Build();

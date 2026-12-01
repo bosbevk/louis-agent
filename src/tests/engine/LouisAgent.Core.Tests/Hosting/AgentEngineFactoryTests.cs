@@ -244,17 +244,6 @@ public class AgentEngineFactoryTests
         Assert.That(factory.Profiles, Is.Empty);
     }
 
-    /// <summary>The session profiles are read from the settings, trimmed, lower-cased and once each.</summary>
-    [Test]
-    public void TheSessionProfiles_AreRead_TrimmedAndLowercase()
-    {
-        var options = BoundSettings.Agent(("SessionLlmProfiles:0", " Ollama-Puls "),
-            ("SessionLlmProfiles:1", "ollama-puls"));
-
-        Assert.That(options.SessionLlmProfiles, Is.EqualTo(new[] { "ollama-puls" }));
-        Assert.That(BoundSettings.Agent().SessionLlmProfiles, Is.Empty);
-    }
-
     /// <summary>An empty list of enabled roles means every role is on.</summary>
     [Test]
     public void AnEmptyEnabledList_MeansEveryRole()

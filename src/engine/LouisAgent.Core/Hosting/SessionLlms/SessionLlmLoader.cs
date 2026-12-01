@@ -1,104 +1,56 @@
 using LouisAgent.Composition.Logging;
 using LouisAgent.Composition.Messages;
 using LouisAgent.Choices;
-using dotenv.net;
 using LouisAgent.Core.Config;
-using LouisAgent.Core.Hosting.EnvFiles;
+using LouisAgent.Core.Delegation;
+using LouisAgent.Core.Hosting.Messages;
+using LouisAgent.Core.Hosting.Messages.Holes.Llms;
 using LouisAgent.Core.Llm;
 using LouisAgent.Core.Logging;
-using LouisAgent.Core.Messages;
-using LouisAgent.Core.Delegation;
 using Microsoft.Extensions.Logging;
-using LouisAgent.Core.Hosting.Messages;
 
 namespace LouisAgent.Core.Hosting.SessionLlms;
 
 /// <summary>
-/// Reads the models a session may name besides the instance's own (F30), and checks the ones the lookup agents name
-/// (moved from AgentHost in CL15).
+/// The models a chat may name: every profile in <c>Llm:Profiles</c>, each a client made once at start; and the check
+/// that every model a lookup agent is given is one of them.
 /// </summary>
 public static class SessionLlmLoader
 {
     private static readonly ILogger Log = AgentLogging.LoggerFactory.CreateLogger(typeof(SessionLlmLoader));
 
-    /// <summary>
-    /// The settings an LLM profile file never holds, taken from the environment instead (.env.secrets).
-    /// </summary>
-    private static readonly string[] SecretLlmSettings = ["LLM_API_KEY", "ANTHROPIC_API_KEY", "ANTHROPIC_WORKSPACE_ID"];
-
-    /// <summary>
-    /// Each profile in <c>LLM_SESSION_PROFILES</c> read from <c>config/.env.{name}</c> into a dictionary, so the
-    /// process environment, and with it the instance's own model, never changes. Only the API key settings come from
-    /// <paramref name="environment"/>; anything else a profile leaves out takes its default, not the instance's value.
-    /// A listed profile without its file stops start-up.
-    /// </summary>
-    internal static IReadOnlyList<SessionLlm> Load(AgentOptions agent, ILlmClientFactory clientFactory,
-        string? configDirectory,
-        Func<string, string?> environment)
+    /// <summary>Each profile in the models' settings as a model a chat may name, each said in the log.</summary>
+    internal static IReadOnlyList<SessionLlm> Load(LlmSettings llm, ILlmClientFactory clientFactory)
     {
-        var llms = new List<SessionLlm>();
-        foreach (string name in agent.SessionLlmProfiles)
+        var models = new List<SessionLlm>();
+        foreach (var (name, profile) in llm.Profiles)
         {
-            if (!HostEnvironment.IsProfileName(name))
-                throw new SessionLlmException(MessageText.Format(HostingErrorMessage.SessionLlmNameInvalid,
-                    new { Name = name }));
-            string file = Path.Combine(configDirectory ?? "", $".env.{name}");
-            if (configDirectory is null || !File.Exists(file))
-                throw new SessionLlmException(MessageText.Format(HostingErrorMessage.SessionLlmFileMissing,
-                    new
-                    {
-                        Name = name,
-                        File = $"config/.env.{name}"
-                    }));
-
-            var settings = DotEnv.Read(new DotEnvOptions(ignoreExceptions: false, envFilePaths: [file]));
-            var llm = LlmOptions.FromEnvironment(key => Setting(key, settings, environment));
-            var model = new SessionLlm(name, clientFactory.Create(llm), llm.ResolveSupportsTools(),
-                clientFactory.CreateUsageMapper(llm),
-                llm.ResolveThinking());
-            Log.Log(LogLevel.Information, HostingLogMessage.SessionLlmLoaded, new
-            {
-                Name = name,
-                Llm = llm,
-                Tools = model.SupportsTools ? "on" : "off",
-                Thinking = model.Thinking?.Wire() ?? "off",
-            });
-            llms.Add(model);
+            var model = new SessionLlm(name, clientFactory.Create(profile), profile.ResolveSupportsTools(),
+                clientFactory.CreateUsageMapper(profile), profile.ResolveThinking());
+            var loaded = new SessionLlmLoadedHoles(name, profile, model.SupportsTools ? "on" : "off",
+                model.Thinking?.Wire() ?? "off");
+            Log.Log(LogLevel.Information, HostingLogMessage.SessionLlmLoaded, loaded);
+            models.Add(model);
         }
 
-        return llms;
+        return models;
     }
 
     /// <summary>
-    /// A profile's setting: its own file's, else a secret from the environment, else none, so it takes its default.
+    /// Every model <c>Agent:LookupLlms</c> names is a profile in <c>Llm:Profiles</c> or <c>instance</c>; another stops
+    /// start-up (<see cref="SessionLlmException"/>), so a typo never leaves a lookup agent with no model at run time.
     /// </summary>
-    /// <remarks>Guard clauses (Fowler), one per place the setting can come from.</remarks>
-    private static string? Setting(string key, IDictionary<string, string> settings,
-        Func<string, string?> environment)
+    internal static void CheckLookupLlms(AgentOptions agent, LlmSettings llm)
     {
-        if (settings.TryGetValue(key, out string? value)) return value;
-        if (SecretLlmSettings.Contains(key)) return environment(key);
-        return null;
-    }
-
-    /// <summary>
-    /// Every model <c>LOOKUP_LLMS</c> names is a profile in <c>LLM_SESSION_PROFILES</c> or <c>instance</c> (F30);
-    /// another stops start-up (<see cref="SessionLlmException"/>), so a typo never leaves a lookup agent with no model
-    /// at run time.
-    /// </summary>
-    internal static void CheckLookupLlms(AgentOptions agent)
-    {
+        string available = llm.Profiles.Count == 0 ? "none" : string.Join(", ", llm.Profiles.Keys);
         foreach (var (role, models) in agent.LookupLlms)
-            foreach (string model in models)
-                if (model != LookupAsk.InstanceLlm &&
-                    !agent.SessionLlmProfiles.Contains(model, StringComparer.Ordinal))
-                    throw new SessionLlmException(MessageText.Format(HostingErrorMessage.LookupLlmUnknown, new
-                    {
-                        Name = model,
-                        Role = role,
-                        Available = agent.SessionLlmProfiles.Count == 0
-                            ? "none"
-                            : string.Join(", ", agent.SessionLlmProfiles),
-                    }));
+        {
+            string? unknown = models.FirstOrDefault(model =>
+                model != LookupAsk.InstanceLlm && !llm.Profiles.ContainsKey(model));
+            if (unknown is null) continue;
+
+            var notAProfile = new LookupLlmUnknownHoles(unknown, role, available);
+            throw new SessionLlmException(MessageText.Format(HostingErrorMessage.LookupLlmUnknown, notAProfile));
+        }
     }
 }

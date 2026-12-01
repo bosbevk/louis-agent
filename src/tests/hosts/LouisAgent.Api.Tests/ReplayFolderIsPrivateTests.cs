@@ -18,7 +18,7 @@ public class ReplayFolderIsPrivateTests
     private static readonly string[] MayName =
     [
         "src/engine/LouisAgent.Core/Config/AgentOptions.cs",
-        "src/engine/LouisAgent.Core/Config/Settings/AgentOptionsDefaults.cs",
+        "src/engine/LouisAgent.Core/Config/Settings/Agent/AgentOptionsDefaults.cs",
         "src/engine/LouisAgent.Core/Sessions/Replay/Store/ReplayStore.cs",
     ];
 
@@ -31,7 +31,8 @@ public class ReplayFolderIsPrivateTests
         string listed = string.Join("\n  ", naming);
         Assert.That(naming, Is.Empty,
             $"""
-             Only the store opens the replay folder, so no endpoint can serve it (use AgentOptions.KeepsRecordings to ask whether one is kept):
+             Only the store opens the replay folder, so no endpoint can serve it.
+             Use AgentOptions.KeepsRecordings to ask whether one is kept:
                {listed}
              """);
     }

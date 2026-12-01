@@ -32,9 +32,10 @@ public class GuideEvalReplayTests
     /// </summary>
     private static readonly IReadOnlyDictionary<string, string> SiteSettings = new Dictionary<string, string>
     {
-        ["LLM_PROVIDER"] = "anthropic",
-        ["LLM_MODEL"] = "claude-haiku-5-5",
-        ["ANTHROPIC_API_KEY"] = "replay-only-never-sent",
+        ["Llm:Profile"] = "anthropic",
+        ["Llm:Profiles:anthropic:Provider"] = "anthropic",
+        ["Llm:Profiles:anthropic:Model"] = "claude-haiku-5-5",
+        ["Llm:Profiles:anthropic:ApiKey"] = "replay-only-never-sent",
         ["Agent:HostTimeZone"] = "Africa/Johannesburg",
         ["Agent:HostCulture"] = "en-ZA",
         ["Agent:StreamPace"] = "true",

@@ -1,15 +1,13 @@
 using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Hosting.Messages.Holes;
 using System.ComponentModel;
+using LouisAgent.Core.Hosting.Messages.Holes.Llms;
 
 namespace LouisAgent.Core.Hosting.Messages;
 
 /// <summary>Log lines for the host's start-up and sessions, written to the console and the run file.</summary>
 public enum HostingLogMessage
 {
-    [Description("LLM_PROFILE '{Profile}' has no {File}; using the LLM settings from .env and the defaults.")]
-    LlmProfileMissing,
-
     [Description("Display currency: {Display}")]
     [Holes(typeof(DisplayCurrencyChosenHoles))]
     DisplayCurrencyChosen,
@@ -19,6 +17,7 @@ public enum HostingLogMessage
     LlmChosen,
 
     [Description("A session may also name LLM profile '{Name}': {Llm}; tools={Tools}; thinking={Thinking}")]
+    [Holes(typeof(SessionLlmLoadedHoles))]
     SessionLlmLoaded,
 
     [Description("""
@@ -32,9 +31,9 @@ public enum HostingLogMessage
     [Holes(typeof(SkillFileEmbeddedHoles))]
     SkillFileEmbedded,
 
-    [Description(
-        "Toolsets {Toolsets}: {Tools} tools, a {PromptChars}-character system prompt, about {PrefixTokens} tokens " +
-        "of fixed prefix")]
+    [Description("""
+        Toolsets {Toolsets}: {Tools} tools, a {PromptChars}-character system prompt, about {PrefixTokens} tokens of fixed prefix
+        """)]
     [Holes(typeof(ToolsetProfileBuiltHoles))]
     ToolsetProfileBuilt,
 

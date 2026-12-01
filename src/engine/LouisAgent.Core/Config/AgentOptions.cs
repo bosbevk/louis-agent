@@ -143,13 +143,10 @@ public sealed class AgentOptions
     /// </summary>
     public IReadOnlyList<string> RolesEnabled { get; set; } = [];
 
-    /// <summary>The model profiles a session may name; with none, every session runs on the host's model.</summary>
-    public IReadOnlyList<string> SessionLlmProfiles { get; set; } = [];
-
     /// <summary>
     /// The model a lookup agent runs on, by the agent's address, <c>*</c> for every one not named; each a cascade,
-    /// cheapest first, <c>instance</c> being this host's own model. Every profile must be a session profile, checked at
-    /// start. None: no lookup agent runs.
+    /// cheapest first, <c>instance</c> being this host's own model. Every other name must be a profile in
+    /// <c>Llm:Profiles</c>, checked at start. None: no lookup agent runs.
     /// </summary>
     public IReadOnlyDictionary<string, IReadOnlyList<string>> LookupLlms { get; set; } =
         new Dictionary<string, IReadOnlyList<string>>();

@@ -45,7 +45,6 @@ TimeSpan fixTimeout = TimeSpan.FromMinutes(30);
 SkillFileSource.Use([new CodingIdentity().Prompts]);
 HostEnvironment.Load();
 var options = OrchestratorOptions.FromEnvironment(args);
-var llm = LlmOptions.FromEnvironment();
 
 var (skills, methods) = OrchestratorSkills.Load(options.SkillsDirectory, options.Service);
 var feed = new JsonLinesErrorFeed(options.ErrorLogPath, options.StateDirectory);
@@ -61,7 +60,9 @@ var configuration = Host.CreateApplicationBuilder(new HostApplicationBuilderSett
     Args = args,
     ContentRootPath = AppContext.BaseDirectory
 }).Configuration;
-var agentOptions = CoreSettings.AgentFrom(configuration);
+var coreSettings = CoreSettingsBinding.From(configuration);
+var llm = coreSettings.Llm.HostProfile();
+var agentOptions = coreSettings.Agent;
 agentOptions.WorkspaceRoot = options.ServiceRoot;
 AgentLogging.Configure(agentOptions.LogDirectory, LogContent.ModeOf(agentOptions.LogContent));
 // It isn't built through AgentHost, so it starts its own traces; after the .env load above, so OTEL_* there count.

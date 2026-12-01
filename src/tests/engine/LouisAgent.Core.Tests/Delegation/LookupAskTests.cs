@@ -461,20 +461,20 @@ public class LookupAskTests
     [Test]
     public void ALookupAgentModel_ThatIsntAProfileOrTheInstance_StopsStartUp()
     {
+        var llm = BoundSettings.Llm(("Profiles:ollama-puls:Provider", "ollama"));
         var agent = new AgentOptions
         {
-            SessionLlmProfiles = ["ollama-puls"],
             LookupLlms = new Dictionary<string, IReadOnlyList<string>> { ["*"] = ["ollama-puls", "gpt-local"] }
         };
+        var known = new AgentOptions
+        {
+            LookupLlms = new Dictionary<string, IReadOnlyList<string>> { ["*"] = ["instance", "ollama-puls"] }
+        };
 
-        var ex = Assert.Throws<SessionLlmException>(() => SessionLlmLoader.CheckLookupLlms(agent))!;
+        var ex = Assert.Throws<SessionLlmException>(() => SessionLlmLoader.CheckLookupLlms(agent, llm))!;
 
         Assert.That(ex.Message, Does.Contain("gpt-local").And.Contain("ollama-puls").And.Contain("instance"));
-        Assert.DoesNotThrow(() => SessionLlmLoader.CheckLookupLlms(new AgentOptions
-        {
-            SessionLlmProfiles = ["ollama-puls"],
-            LookupLlms = new Dictionary<string, IReadOnlyList<string>> { ["*"] = ["instance", "ollama-puls"] }
-        }));
+        Assert.DoesNotThrow(() => SessionLlmLoader.CheckLookupLlms(known, llm));
     }
 
     /// <summary>

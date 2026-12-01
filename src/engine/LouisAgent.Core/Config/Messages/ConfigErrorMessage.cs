@@ -1,5 +1,6 @@
 using LouisAgent.Composition.Messages;
-using LouisAgent.Core.Config.Messages.Holes;
+using LouisAgent.Core.Config.Messages.Holes.Agent;
+using LouisAgent.Core.Config.Messages.Holes.Llm;
 using System.ComponentModel;
 
 namespace LouisAgent.Core.Config.Messages;
@@ -7,18 +8,29 @@ namespace LouisAgent.Core.Config.Messages;
 /// <summary>Exception texts for the settings area: what is wrong and how to fix it.</summary>
 public enum ConfigErrorMessage
 {
-    [Description("Unknown LLM_CACHE '{Value}'. Use on or off.")]
+    [Description("Unknown Cache '{Value}'. Use on or off.")]
+    [Holes(typeof(UnknownCacheSettingHoles))]
     UnknownCacheSetting,
 
-    [Description("LLM_MAX_RETRIES '{Value}' isn't a count. Use 0 or more, or leave it unset for {Default}.")]
-    [Holes(typeof(UnknownMaxRetriesHoles))]
-    UnknownMaxRetries,
-
-    [Description("Unknown LLM_CACHE_TTL '{Value}'. Use 5m or 1h.")]
+    [Description("Unknown CacheTtl '{Value}'. Use 5m or 1h.")]
+    [Holes(typeof(UnknownCacheTtlHoles))]
     UnknownCacheTtl,
 
-    [Description("Unknown LLM_THINKING '{Value}'. Use off, low, medium or high.")]
+    [Description("Unknown Thinking '{Value}'. Use off, low, medium or high.")]
+    [Holes(typeof(UnknownThinkingHoles))]
     UnknownThinking,
+
+    [Description("Llm:Profile '{Name}' isn't among the profiles in Llm:Profiles ({Available}).")]
+    [Holes(typeof(LlmProfileUnknownHoles))]
+    LlmProfileUnknown,
+
+    [Description("Llm:Profiles '{Name}' isn't a profile name: use lowercase letters, digits and dashes.")]
+    [Holes(typeof(LlmProfileNameInvalidHoles))]
+    LlmProfileNameInvalid,
+
+    [Description("Llm:Profiles:{Name}: {Reason}")]
+    [Holes(typeof(LlmProfileInvalidHoles))]
+    LlmProfileInvalid,
 
     [Description("'{Key}' is not a setting name.")]
     NotASettingName,
@@ -27,8 +39,8 @@ public enum ConfigErrorMessage
     SettingValueNotOneLine,
 
     [Description("""
-        Agent:HostTimeZone '{Value}' isn't a time zone this machine knows: use an IANA name such as Europe/London, or leave it empty for the machine's own.
-        """)]
+                 Agent:HostTimeZone '{Value}' isn't a time zone this machine knows: use an IANA name such as Europe/London, or leave it empty for the machine's own.
+                 """)]
     [Holes(typeof(UnknownHostTimeZoneHoles))]
     UnknownHostTimeZone,
 

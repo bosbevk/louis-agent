@@ -32,14 +32,14 @@ public static class LouisAgentStartup
     /// </summary>
     public static IHostApplicationBuilder AddLouisAgent(this IHostApplicationBuilder builder,
         Action<LouisAgentBuilder> build) =>
-        AddLouisAgent(builder, build, (catalog, services, agent) => AgentHost.Build(catalog, services, agent));
+        AddLouisAgent(builder, build, (catalog, services, settings) => AgentHost.Build(catalog, services, settings));
 
     /// <summary>
     /// The same, with the function that builds the host's context, so a test can hold that it is called once, late,
     /// with the builder's own parts and settings.
     /// </summary>
     internal static IHostApplicationBuilder AddLouisAgent(this IHostApplicationBuilder builder,
-        Action<LouisAgentBuilder> build, Func<AgentCatalog, HostServices, AgentOptions, AgentHostContext> buildContext)
+        Action<LouisAgentBuilder> build, Func<AgentCatalog, HostServices, CoreSettings, AgentHostContext> buildContext)
     {
         // The secrets file first, so a pack the program builds in the lambda with its settings reads them; then the
         // host's configuration reloaded in place, so it sees them too and its providers keep their order and
@@ -49,7 +49,7 @@ public static class LouisAgentStartup
         (builder.Configuration as IConfigurationRoot)?.Reload();
 
         // Core's settings from the host's configuration, checked when the host starts.
-        CoreSettings.Add(builder.Services);
+        CoreSettingsBinding.Add(builder.Services);
 
         // Every part registers straight on the host's services as the lambda names it.
         var agent = new LouisAgentBuilder(builder.Services);
@@ -64,7 +64,7 @@ public static class LouisAgentStartup
         // The context is built the first time it is asked for, so a host that never wants a model, as the MCP server's
         // tool host, asks only for the catalogue and the services.
         builder.Services.AddSingleton(provider =>
-            buildContext(catalog, services, provider.GetRequiredService<IOptions<AgentOptions>>().Value));
+            buildContext(catalog, services, provider.GetRequiredService<CoreSettings>()));
 
         // The host's own console logger writes to stdout, the ACP and MCP servers' protocol, so the host logs through
         // core's logger instead, which writes to stderr (ADR 0009).

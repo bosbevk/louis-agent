@@ -1,6 +1,7 @@
 using LouisAgent.Composition.Packs.Files;
 using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Settings;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Hosting.SessionLlms;
 using LouisAgent.Core.Llm;
@@ -13,8 +14,8 @@ using Microsoft.Extensions.AI;
 namespace LouisAgent.Core.Tests.Hosting.Catalogue;
 
 /// <summary>
-/// F171.1 step 8: a program whose pack needs a model builds its catalogue from a function the host calls with the
-/// models, each already wrapped, so the pack's tool reads a file the chat holds through the model it was given, and
+/// A program whose pack needs a model builds its catalogue from a function the host calls with the models, each
+/// already wrapped, so the pack's tool reads a file the chat holds through the model it was given, and
 /// the ledger gets the reading as the tool's.
 /// </summary>
 [NonParallelizable]
@@ -82,7 +83,7 @@ public class AgentHostCatalogueTests
         AgentOptions agent = TestPaths.Agent();
         agent.LogDirectory = _logs;
         agent.UsageLedger = true;
-        return AgentHost.Build(new LlmOptions(), agent, new OneClientFactory(provider), models =>
+        return AgentHost.Build(new CoreSettings(agent, new LlmSettings()), new OneClientFactory(provider), models =>
         {
             seen?.Invoke(models);
             return new AgentCatalog([], [new ReadSamplePack(models.Instance)]);

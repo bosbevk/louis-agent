@@ -64,7 +64,7 @@ if (Array.IndexOf(args, "--ledger") is var ledgerArg and >= 0)
         return 2;
     }
 
-    PrintLedger(args[ledgerArg + 1], PriceTableLoader.Load(CoreSettingsGiven()));
+    PrintLedger(args[ledgerArg + 1], PriceTableLoader.Load(CoreSettingsGiven().Agent));
     return 0;
 }
 
@@ -76,11 +76,11 @@ if (Array.IndexOf(args, "--cache-gaps") is var gapsArg and >= 0)
         return 2;
     }
 
-    PrintCacheGaps(args[gapsArg + 1], PriceTableLoader.Load(CoreSettingsGiven()));
+    PrintCacheGaps(args[gapsArg + 1], PriceTableLoader.Load(CoreSettingsGiven().Agent));
     return 0;
 }
 
-var llm = LlmOptions.FromEnvironment();
+var llm = CoreSettingsGiven().Llm.HostProfile();
 var factory =
     new LlmClientFactory([AnthropicProvider.Instance, OllamaProvider.Instance, OpenAiCompatibleProvider.Instance]);
 IChatClient client = factory.Create(llm);
@@ -95,9 +95,10 @@ string filler = string.Join("\n",
     Enumerable.Range(1, lines).Select(i => $"Reference line {i}: the quick brown fox jumps over the lazy dog."));
 string prompt = NewPrompt();
 
+string thinkingShown = thinking?.ToString() ?? "off";
+string mapperShown = mapper.GetType().Name;
 Console.WriteLine(
-    $"provider={llm.Provider} model={llm.Model} thinking={thinking?.ToString() ?? "off"} " +
-    $"mapper={mapper.GetType().Name} lines={lines}");
+    $"provider={llm.Provider} model={llm.Model} thinking={thinkingShown} mapper={mapperShown} lines={lines}");
 
 if (args.Contains("--think"))
 {
@@ -105,9 +106,9 @@ if (args.Contains("--think"))
     List<ChatMessage> puzzle =
     [
         new(ChatRole.User,
-            "Three boxes are labelled 'apples', 'oranges' and 'mixed', and every label is wrong. You may take one " +
-            "fruit from one box. Which box do you pick from, and how do you then relabel all three? Answer in two " +
-            "sentences."),
+            """
+            Three boxes are labelled 'apples', 'oranges' and 'mixed', and every label is wrong. You may take one fruit from one box. Which box do you pick from, and how do you then relabel all three? Answer in two sentences.
+            """),
     ];
     ChatResponse response = await client.GetResponseAsync(puzzle, Options());
     Console.WriteLine($"--- think, non-streaming: finish={response.FinishReason}");
@@ -192,8 +193,9 @@ async Task NonStreaming(string label, bool cache)
 void PrintThinking(IEnumerable<AIContent> contents)
 {
     var thinking = contents.OfType<TextReasoningContent>().ToList();
-    Console.WriteLine($"  thinking: {thinking.Count} block(s), {thinking.Sum(t => t.Text.Length)} chars of text, " +
-                      $"{thinking.Count(t => !string.IsNullOrEmpty(t.ProtectedData))} with a signature");
+    int characters = thinking.Sum(t => t.Text.Length);
+    int signed = thinking.Count(t => !string.IsNullOrEmpty(t.ProtectedData));
+    Console.WriteLine($"  thinking: {thinking.Count} block(s), {characters} chars of text, {signed} with a signature");
     string text = string.Concat(thinking.Select(t => t.Text)).ReplaceLineEndings(" ");
     if (text.Length > 0) Console.WriteLine($"  thinking starts: {text[..Math.Min(160, text.Length)]}");
 }
@@ -221,17 +223,19 @@ void Print(string source, UsageDetails? usage)
     }
     else
     {
-        Console.WriteLine($"  {source}: Input={Show(usage.InputTokenCount)} Output={Show(usage.OutputTokenCount)} " +
-                          $"Total={Show(usage.TotalTokenCount)} CachedInput={Show(usage.CachedInputTokenCount)} " +
-                          $"Reasoning={Show(usage.ReasoningTokenCount)}");
+        string counts = $"""
+                         Input={Show(usage.InputTokenCount)} Output={Show(usage.OutputTokenCount)} Total={Show(usage.TotalTokenCount)} CachedInput={Show(usage.CachedInputTokenCount)} Reasoning={Show(usage.ReasoningTokenCount)}
+                         """;
+        Console.WriteLine($"  {source}: {counts}");
         foreach (var (key, value) in usage.AdditionalCounts ?? [])
             Console.WriteLine($"    AdditionalCounts[{key}]={value}");
     }
 
     UsageTokens tokens = mapper.Map(usage);
-    Console.WriteLine(
-        $"  ledger: input={Show(tokens.Input)} cache_write={Show(tokens.CacheWrite)} " +
-        $"cache_read={Show(tokens.CacheRead)} output={Show(tokens.Output)} reasoning={Show(tokens.Reasoning)}");
+    string ledger = $"""
+                     input={Show(tokens.Input)} cache_write={Show(tokens.CacheWrite)} cache_read={Show(tokens.CacheRead)} output={Show(tokens.Output)} reasoning={Show(tokens.Reasoning)}
+                     """;
+    Console.WriteLine($"  ledger: {ledger}");
 }
 
 static string Show(long? count) => count?.ToString() ?? "null";
@@ -262,7 +266,7 @@ static int WriteHostCulture(string name)
         return 1;
     }
 
-    var agent = CoreSettingsGiven();
+    var agent = CoreSettingsGiven().Agent;
     agent.HostCulture = name;
     agent.DisplayCurrency = null;
     PriceTable prices = PriceTableLoader.Load(agent);
@@ -380,16 +384,17 @@ static void PrintLedger(string path, PriceTable prices)
         {
             string cost = t.Cost is { } charged ? $"${charged:0.0000}" : "unknown";
             string unpriced = t.Unpriced > 0 ? $"  ({t.Unpriced} unpriced)" : "";
-            Console.WriteLine(
-                $"  {t.Key,-34} {t.Requests,8} {t.Input,11:N0} {t.CacheWrite,9:N0} {t.CacheRead,9:N0} " +
-                $"{t.Output,8:N0} {cost,10}{unpriced}");
+            string row = $"""
+                            {t.Key,-34} {t.Requests,8} {t.Input,11:N0} {t.CacheWrite,9:N0} {t.CacheRead,9:N0} {t.Output,8:N0} {cost,10}{unpriced}
+                          """;
+            Console.WriteLine(row);
         }
     }
 }
 
 // Core's settings from the probe's appsettings and the environment, as a host's builder reads them.
-static AgentOptions CoreSettingsGiven() =>
-    CoreSettings.AgentFrom(Host.CreateApplicationBuilder(new HostApplicationBuilderSettings
+static CoreSettings CoreSettingsGiven() =>
+    CoreSettingsBinding.From(Host.CreateApplicationBuilder(new HostApplicationBuilderSettings
     {
         ContentRootPath = AppContext.BaseDirectory
     }).Configuration);
