@@ -37,7 +37,7 @@ public sealed class RunTools(
         [Description("The run id.")] string runId,
         CancellationToken cancellationToken = default)
     {
-        var badId = new BadRunIdHoles(runId);
+        var badId = new BadRunIdHoles(runId, PlainId.Longest);
         if (!PlainId.Is(runId)) return MessageText.Format(TriageToolMessage.BadRunId, badId);
         var noSuchRun = new NoSuchRunHoles(runId);
         if (await RunOfAsync(runId, cancellationToken) is not { } run)
@@ -63,7 +63,7 @@ public sealed class RunTools(
         string why,
         CancellationToken cancellationToken = default)
     {
-        var badId = new BadRunIdHoles(runId);
+        var badId = new BadRunIdHoles(runId, PlainId.Longest);
         if (!PlainId.Is(runId)) return MessageText.Format(TriageToolMessage.BadRunId, badId);
         var noReason = new NoReasonHoles("case");
         if (string.IsNullOrWhiteSpace(why)) return MessageText.Format(TriageToolMessage.NoReason, noReason);

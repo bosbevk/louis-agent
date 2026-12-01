@@ -1,4 +1,4 @@
 namespace LouisAgent.Packs.Triage.Messages.Holes.Runs;
 
-/// <summary>A run id that is no run id, as the model wrote it.</summary>
-public sealed record BadRunIdHoles(string RunId);
+/// <summary>An id refused as a run's: the id given, and the most characters an id may have.</summary>
+public sealed record BadRunIdHoles(string RunId, int Most);

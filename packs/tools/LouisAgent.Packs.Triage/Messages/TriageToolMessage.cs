@@ -11,7 +11,7 @@ namespace LouisAgent.Packs.Triage.Messages;
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0009-message-text-as-enum-templates.md">ADR 0009: message text as enum templates</seealso>
 public enum TriageToolMessage
 {
-    [Description("'{RunId}' is not a run id: letters, digits, dashes and underscores only, up to 64 of them.")]
+    [Description("'{RunId}' is not a run id: letters, digits, dashes and underscores only, up to {Most} of them.")]
     [Holes(typeof(BadRunIdHoles))]
     BadRunId,
 

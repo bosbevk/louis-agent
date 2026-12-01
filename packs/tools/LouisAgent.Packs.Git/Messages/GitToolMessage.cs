@@ -31,7 +31,8 @@ public enum GitToolMessage
     [Holes(typeof(GitRefspecRefusedHoles))]
     GitRefspecRefused,
 
-    [Description("[Timeout] Git command exceeded 30s limit.")]
+    [Description("[Timeout] Git command exceeded {Seconds}s limit.")]
+    [Holes(typeof(GitTimeoutHoles))]
     GitTimeout,
 
     [Description(
