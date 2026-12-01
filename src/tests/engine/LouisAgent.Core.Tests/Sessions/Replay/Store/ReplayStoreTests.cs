@@ -6,8 +6,10 @@ using LouisAgent.Core.Sessions.Replay.Store;
 
 namespace LouisAgent.Core.Tests.Sessions.Replay.Store;
 
-// F18 step 4a.1: a trial's key reaches the disk only through the safe-name map (ADR 0004), and a missing trial is a miss, not an
-// exception (ADR 0007). Written first: the store and the map threw NotImplementedException on the red run.
+/// <summary>
+/// A trial's key reaches the disk only through the safe-name map (ADR 0004), and a missing trial is a miss, not an
+/// exception (ADR 0007).
+/// </summary>
 public class ReplayStoreTests
 {
     private static readonly ReplayAsk Ask = ReplayAsk.Of(ReplayKind.Visit, new { Url = "https://example.com/" });

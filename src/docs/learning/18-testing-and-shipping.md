@@ -2062,6 +2062,12 @@ only for a design pattern, each fact once in a file. Summaries on public members
 it, would have bared the private and test code, where most of the reading happens. The cap is held by review, and
 older files change as they are touched.
 
+## The history leaves the comments (CL83.1, 2026-12-01)
+
+A rule in words had not kept history out of the comments, so a test holds it now. No comment may say how its test
+was first run, and 19 test files lost that line. The ids are too many to clear at once, about 1,800 files, so the
+test is a ratchet: the files of today are listed, a new one fails, and a clean one must leave the list.
+
 ---
 [Learning write-ups](README.md) · [Goal](../GOAL.md) · [Plans](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/plans/CL15-engine-identities-packs.md), [CL19](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/plans/CL19-config-by-place.md) · [Deploying to Azure](../guides/deploy-the-sites.md) ·
 [Write and run tests](../guides/write-tests.md) · [ADR 0027](../adr/0027-engine-identities-and-packs.md) · [ADR 0066](../../../demos/louis-agent/docs/adr/0066-the-site-is-static-razor.md) · [The site, now the app's](../../../demos/louis-agent/docs/projects/LouisAgent.CodeReview.md)

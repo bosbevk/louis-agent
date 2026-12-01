@@ -5,8 +5,7 @@ using LouisAgent.Composition.Web.Reading;
 namespace LouisAgent.Core.Web.Tests.StructuredData;
 
 /// <summary>
-/// A page's JSON-LD blocks come back parsed, in page order, whatever the page does around them. Written first: the
-/// reader was a regex inside LeadImage, so no other caller could use it.
+/// A page's JSON-LD blocks come back parsed, in page order, whatever the page does around them.
 /// </summary>
 public class JsonLdBlocksTests
 {

@@ -10,7 +10,7 @@ namespace LouisAgent.Core.Web.Tests.Robots;
 
 /// <summary>
 /// The policy that remembers each site's robots.txt: one fetch per site per day, an hour for a file we couldn't read,
-/// and the verdict for a path. Written first: <c>RobotsPolicy</c> threw NotImplementedException on the red run.
+/// and the verdict for a path.
 /// </summary>
 public class RobotsPolicyTests
 {

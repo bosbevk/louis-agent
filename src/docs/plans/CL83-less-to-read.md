@@ -23,7 +23,7 @@ then a ratchet. The /now reader's types stay as they are. The lessons become "a 
 
 | What | Count |
 |---|---|
-| Test files with "Written first" or "red run" in a comment | 24 |
+| Test files with "Written first" or "red run" in a comment | 19 |
 | C# files that name a feature, fix or cleanup id in a comment (an upper bound, some are examples) | about 1,800 |
 | `NowCache.cs`, comment lines per line of code | 0.89 |
 | `TODO.md` open rows, and those over 300 characters | 112, 33 |

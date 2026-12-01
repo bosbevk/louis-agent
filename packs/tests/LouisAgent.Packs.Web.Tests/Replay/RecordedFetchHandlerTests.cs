@@ -8,8 +8,7 @@ using static LouisAgent.Packs.Web.Tests.FakeWeb;
 
 namespace LouisAgent.Packs.Web.Tests.Replay;
 
-// F18 step 4b.3: a fetch, recorded and replayed at the HttpClient's handler, outside the SSRF guard. Written first: RecordedFetchHandler
-// threw NotImplementedException on the red run, and PageFetcher took no store.
+/// <summary>A fetch, recorded and replayed at the HttpClient's handler, outside the SSRF guard.</summary>
 public class RecordedFetchHandlerTests
 {
     private const string Page = "https://example.com/guide";
