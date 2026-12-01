@@ -263,7 +263,7 @@ JSON the API serves at `/v1/feeds/{name}`, for the client's application to put i
 | Transport | For | Auth |
 |---|---|---|
 | stdio (default) | A local client that starts the server as a subprocess (Rider, Claude Desktop) | None needed: only the parent process can talk to it |
-| Streamable HTTP (`MCP_TRANSPORT=http`, port 5090) | A remote client, e.g. an agent built on another SDK | `Mcp:ApiKey`, the server's own and never the API's, required: without it the server refuses to start, unless `Mcp:Auth` is `Off` |
+| Streamable HTTP (`Mcp:Transport` set to `http`, port 5090) | A remote client, e.g. an agent built on another SDK | `Mcp:ApiKey`, the server's own and never the API's, required: without it the server refuses to start, unless `Mcp:Auth` is `Off` |
 
 Approving agent-built tools is never possible over MCP: that stays with the user.
 

@@ -35,7 +35,7 @@ Each project also has its own design doc in [projects/](../projects/README.md).
 | CLI | `src/hosts/LouisAgent.Cli` | `AgentHost.Build()` | Terminal; interactive or one-shot (`LouisAgent.Cli [prompt]`) |
 | ACP server | `src/hosts/LouisAgent.Acp` | `AgentHost.Build()` | [Agent Client Protocol](https://agentclientprotocol.com) JSON-RPC over stdio, for Rider's AI chat |
 | HTTP API + a site | `src/hosts/LouisAgent.Api`, with a site: `LouisAgent.CodeReview`, `LouisAgent.Starter`, `LouisAgent.Site` or `LouisAgent.SiteFramework` | `AgentHost.Build()` | ASP.NET Core minimal API; Server-Sent Events; serves its program's Blazor WebAssembly site |
-| MCP server | `src/hosts/LouisAgent.Mcp` | `AgentHost.BuildToolHost()` | Model Context Protocol over stdio (default) or Streamable HTTP (`MCP_TRANSPORT=http`); publishes the tools, the client brings its own model |
+| MCP server | `src/hosts/LouisAgent.Mcp` | `AgentHost.BuildToolHost()` | Model Context Protocol over stdio (default) or Streamable HTTP (`Mcp:Transport` set to `http`); publishes the tools, the client brings its own model |
 | Orchestrator (POC) | `demos/louis-agent/hosts/LouisAgent.Orchestrator` | Its own `AgentEngine`, through the builder's `WithToolsets` | Not a host for users: an agent that reads a service's error log and calls LouisAgent.Api for fixes ([samples/README.md](https://github.com/bosbevk/louis-agent/blob/pre-cl10/samples/README.md)) |
 
 ### CLI
@@ -128,7 +128,7 @@ skills change. Approving a skill is for the user only, so it isn't offered over 
 `feed://{name}`.
 
 By default it talks over stdio, for a local client that starts it as a subprocess, such as Rider or Claude Desktop.
-`MCP_TRANSPORT=http` serves Streamable HTTP instead (`MapMcp()`), for clients elsewhere. That puts the shell, git and
+`Mcp:Transport` set to `http` serves Streamable HTTP instead (`MapMcp()`), for clients elsewhere. That puts the shell, git and
 file-writing tools on the network, so the server has a key of its own, `Mcp:ApiKey`, sent as `x-api-key` or
 `Authorization: Bearer`. It is never the API's key, so either can be rotated without the other. Without it the
 server refuses to start, unless `Mcp:Auth` is `Off` because you meant it, the same `Guardrails/Auth/HostAuth` rule as

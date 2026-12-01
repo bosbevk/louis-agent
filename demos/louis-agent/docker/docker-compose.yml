@@ -30,13 +30,12 @@ services:
       LOG_DIRECTORY: /logs
       # stdio (default): a local client launches this container and speaks over stdin/stdout, e.g. `docker compose run`.
       # http: serves Streamable HTTP instead, for a remote MCP client (an agent on another provider's SDK) - needs
-      # MCP_API_KEY (falls back to AGENT_API_KEY) set in .env.secrets, since the same shell/git/file-write tools
-      # are then reachable over the network; without one it refuses to start (FX18; AGENT_AUTH=off in config/.env
-      # lets a development machine run it open on purpose).
-      MCP_TRANSPORT: ${MCP_TRANSPORT:-stdio}
+      # the server's own key, Mcp__ApiKey, since the same shell/git/file-write tools are then reachable over the
+      # network; without it the server refuses to start, unless Mcp__Auth=Off runs it open on purpose.
+      Mcp__Transport: ${MCP_TRANSPORT:-stdio}
     ports:
-      # No-op unless MCP_TRANSPORT=http. Bound to localhost by default, like the api service - only widen this
-      # deliberately, and only with MCP_API_KEY (or AGENT_API_KEY) set.
+      # No-op unless the transport is http. Bound to localhost by default, like the api service - only widen this
+      # deliberately, and only with the server's key set.
       - "127.0.0.1:${MCP_PORT:-5090}:8080"
     volumes:
       - ../../../:/workspace

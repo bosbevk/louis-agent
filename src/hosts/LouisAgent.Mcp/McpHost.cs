@@ -24,15 +24,18 @@ namespace LouisAgent.Mcp;
 public static class McpHost
 {
     /// <summary>
-    /// The builder for the transport the settings name, read after the <c>.env</c> files are loaded: .NET's console
-    /// host for stdio, a web host for HTTP.
+    /// The builder for the transport <c>Mcp:Transport</c> names, read ahead after the <c>.env</c> files are loaded:
+    /// .NET's console host for stdio, a web host for HTTP. The choice is kept on its services for the MCP server.
     /// </summary>
     public static IHostApplicationBuilder CreateBuilder(string[] args)
     {
         HostEnvironment.Load();
-        return Transport() == McpTransport.Http
+        var transport = McpTransportSetting.From(args);
+        IHostApplicationBuilder builder = transport == McpTransport.Http
             ? WebApplication.CreateBuilder(args)
             : Host.CreateApplicationBuilder(args);
+        builder.Services.AddSingleton(new ChosenTransport(transport));
+        return builder;
     }
 
     /// <summary>
@@ -61,8 +64,4 @@ public static class McpHost
         using var host = ((HostApplicationBuilder)builder).Build();
         await run(host);
     }
-
-    /// <summary>The transport <c>MCP_TRANSPORT</c> names: unset is stdio; any other value stops start-up.</summary>
-    internal static McpTransport Transport() =>
-        McpTransportSetting.Parse(Environment.GetEnvironmentVariable("MCP_TRANSPORT"));
 }

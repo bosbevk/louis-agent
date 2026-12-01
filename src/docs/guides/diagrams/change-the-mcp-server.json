@@ -12,7 +12,7 @@
         { "id": "tools", "icon": "code", "title": "The engine's tools", "code": "EngineToolSync", "text": "Published, and kept in step." },
         { "id": "feeds", "icon": "database", "title": "Feeds as resources", "code": "feeds://{name}", "text": "What the packs publish." },
         { "id": "skills", "icon": "book", "title": "The skill tools", "code": "SkillsToolProvider", "text": "Only MCP clients need them." },
-        { "id": "transport", "icon": "exchange", "title": "The transport", "code": "MCP_TRANSPORT", "text": "stdio, or HTTP behind a key." }
+        { "id": "transport", "icon": "exchange", "title": "The transport", "code": "Mcp:Transport", "text": "stdio, or HTTP behind a key." }
       ] }
     ],
     "links": [

@@ -23,25 +23,28 @@ public class McpOnTheBuilderTests
     /// <summary>The MCP key the HTTP test's server takes.</summary>
     private const string McpKey = "mcp-key-for-the-tests";
 
+    /// <summary>The command line that names the HTTP transport.</summary>
+    private static readonly string[] OverHttp = ["--Mcp:Transport=http"];
+
     private string? _transport;
 
-    /// <summary>Keeps the transport the machine had.</summary>
+    /// <summary>Keeps the transport the machine had, and clears it so it can't decide a test.</summary>
     [SetUp]
-    public void KeepTheTransport() => _transport = Environment.GetEnvironmentVariable("MCP_TRANSPORT");
+    public void KeepTheTransport()
+    {
+        _transport = Environment.GetEnvironmentVariable("Mcp__Transport");
+        Environment.SetEnvironmentVariable("Mcp__Transport", null);
+    }
 
     /// <summary>Puts the transport back.</summary>
     [TearDown]
-    public void PutTheTransportBack() => Environment.SetEnvironmentVariable("MCP_TRANSPORT", _transport);
+    public void PutTheTransportBack() => Environment.SetEnvironmentVariable("Mcp__Transport", _transport);
 
     /// <summary>Stdio, the default, is served from .NET's console host, and HTTP from a web host.</summary>
-    [TestCase(null, typeof(HostApplicationBuilder))]
-    [TestCase("http", typeof(WebApplicationBuilder))]
-    public void TheBuilder_IsTheOneTheTransportNeeds(string? transport, Type builder)
-    {
-        Environment.SetEnvironmentVariable("MCP_TRANSPORT", transport);
-
-        Assert.That(McpHost.CreateBuilder([]), Is.InstanceOf(builder));
-    }
+    [TestCase(new string[0], typeof(HostApplicationBuilder))]
+    [TestCase(new[] { "--Mcp:Transport=http" }, typeof(WebApplicationBuilder))]
+    public void TheBuilder_IsTheOneTheTransportNeeds(string[] args, Type builder) =>
+        Assert.That(McpHost.CreateBuilder(args), Is.InstanceOf(builder));
 
     /// <summary>
     /// Over HTTP the server is behind the key in <c>Mcp:ApiKey</c> before it maps MCP: a call without the key is
@@ -104,8 +107,7 @@ public class McpOnTheBuilderTests
     /// </summary>
     private static WebApplicationBuilder HttpBuilder(params (string Key, string Value)[] settings)
     {
-        Environment.SetEnvironmentVariable("MCP_TRANSPORT", "http");
-        var builder = (WebApplicationBuilder)McpHost.CreateBuilder([]);
+        var builder = (WebApplicationBuilder)McpHost.CreateBuilder(OverHttp);
         builder.WebHost.UseTestServer();
         builder.Configuration["Mcp:ApiKey"] = "";
         builder.Configuration["Mcp:Auth"] = "required";
@@ -121,7 +123,6 @@ public class McpOnTheBuilderTests
     [Test]
     public void TheServer_IsOnTheProgramsOwnHost_WithTheCataloguesTools()
     {
-        Environment.SetEnvironmentVariable("MCP_TRANSPORT", null);
         var builder = McpHost.CreateBuilder([]);
         builder.AddLouisAgent(agent => agent.Mcp().AddCatalog(AgentCatalog.CoreOnly));
         using var host = ((HostApplicationBuilder)builder).Build();

@@ -48,13 +48,14 @@ a client the guidance the agent reads. To add one:
 
 ## Choose the transport
 
-| `MCP_TRANSPORT` | For | Notes |
+| `Mcp:Transport` | For | Notes |
 |---|---|---|
 | `stdio` (default) | A client that starts the server as its child process | stdout carries the protocol: log only through `ILogger` (stderr) |
 | `http` | A client elsewhere, over Streamable HTTP (`MapMcp()`) | Needs its own key, `Mcp:ApiKey`, or it refuses to start unless `Mcp:Auth` is `Off`; `127.0.0.1:${MCP_PORT:-5090}` in Docker |
 
 Any other value stops start-up with an error that names the two it takes (`McpTransportSetting`,
-[ADR 0024](../adr/0024-choices-are-enums.md)).
+[ADR 0024](../adr/0024-choices-are-enums.md)). Set it as `Mcp__Transport` in the environment or
+`--Mcp:Transport=http` on the command line; Docker's compose file passes its `MCP_TRANSPORT` on as `Mcp__Transport`.
 
 ## Check it with a client
 

@@ -17,8 +17,8 @@ namespace LouisAgent.Mcp;
 /// </summary>
 /// <remarks>
 /// The tool host is built from the host's catalogue and services the first time a tool asks, and never a context,
-/// since a tool host has no model. The transport is the one <c>MCP_TRANSPORT</c> names, read after the <c>.env</c>
-/// files are loaded; <see cref="McpHost.CreateBuilder"/> picks the host to match it.
+/// since a tool host has no model. The transport is the one <see cref="McpHost.CreateBuilder"/> made the host for,
+/// from <c>Mcp:Transport</c>, so the server and its host always agree.
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0137-a-host-composes-through-one-builder.md">ADR 0137: a host composes through one builder</seealso>
 public static class McpPart
@@ -26,7 +26,7 @@ public static class McpPart
     /// <summary>Serves the agent's tools to an MCP client, over the transport the settings name.</summary>
     public static LouisAgentBuilder Mcp(this LouisAgentBuilder agent)
     {
-        Register(agent.Services, McpHost.Transport());
+        Register(agent.Services, ChosenTransport.On(agent.Services));
         return agent;
     }
 

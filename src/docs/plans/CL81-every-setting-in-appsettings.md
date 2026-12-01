@@ -227,6 +227,12 @@ behaviour unchanged, one source for every environment. Skill 18 in [GOAL.md](../
   UploadBytes)`, read from the same `ApiLimits` the API enforces; the web's upload card reads `UploadBytes` from it
   instead of its own 20 MB, and the setting is named `Api:Limits:UploadBytes` to match. Louis: "It gives the limits
   their own focused reply, keeps /v1/model about the model, and avoids turning /v1/info into a catch-all."
+- **2026-12-01, step 6d2, the MCP transport: "Throwaway builder".** `Mcp:Transport` picks the host's builder, so it
+  is read ahead through a `Host.CreateApplicationBuilder(args)` made only for that, with the same sources and order as
+  the real builder, and parsed once by `McpTransportSetting`; `MCP_TRANSPORT` is dropped, no alias (ADR 0049), and
+  the compose file passes its input on as `Mcp__Transport`. Louis: the read-ahead "should use the same configuration
+  sources and precedence as the chosen builder", or it "could choose one host while the final configuration says
+  another."
 
 ---
 [Docs index](../README.md) · Related: [Plans](README.md) · [TODO](../../../TODO.md)

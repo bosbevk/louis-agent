@@ -24,7 +24,7 @@
       {
         "id": "transport",
         "name": "McpTransport",
-        "kind": "enum, MCP_TRANSPORT",
+        "kind": "enum, Mcp:Transport",
         "members": [
           "Stdio Http"
         ]
