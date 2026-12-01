@@ -17,7 +17,7 @@
 | Kind | Done | Open |
 |---|---|---|
 | Features (`F`) | 192 | 78 |
-| Fixes (`FX`) | 303 | 6 |
+| Fixes (`FX`) | 304 | 6 |
 | Cleanups (`CL`) | 58 | 31 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
@@ -350,10 +350,11 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (303 done)
+## Fixes (304 done)
 
 | Id | When | What |
 |---|---|---|
+| FX318 | 2026-12-01 | The guide's site map names only the work log as /now's fallback, since the to-do list is gone |
 | FX317 | 2026-12-01 | /now's busy heading names the milestone the work belongs to and when it is expected, and the milestones row shows only the ones ahead |
 | FX316 | 2026-12-01 | The ask budgets' waiting list test hands its spend tally a fixed clock, so its spend stays in the month on any day |
 | FX315 | 2026-12-01 | What /now is busy with is the roadmap's current milestone, each id folded to its open row, in the roadmap's order |
