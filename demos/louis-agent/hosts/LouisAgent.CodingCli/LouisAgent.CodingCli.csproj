@@ -20,4 +20,9 @@
         <ProjectReference Include="..\LouisAgent.Coding.Catalog\LouisAgent.Coding.Catalog.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+        <!-- Every setting's default, and a local run's own, beside the program, as a web host has them. -->
+        <None Update="appsettings*.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+
 </Project>

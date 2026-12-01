@@ -282,6 +282,15 @@ behaviour unchanged, one source for every environment. Skill 18 in [GOAL.md](../
   Composition for "a blank setting is none". C4: "the options way for every part": each host part binds its own
   section with a start-up check and a `BoundSection`, and the composition passes nothing. C5: the choices held as
   text in core's settings are "checked at start" through `SettingChoice.TryParse`, naming the key.
+- **2026-12-01, step 8c, the model profiles in the files: "keys from the record, names and values from the file".**
+  Louis: "The golden renderer treats Llm:Profiles as a map whose entries come from the committed appsettings.json, not
+  from the composition. It keeps each profile name and each value the file holds. It writes every LlmOptions key in
+  the record's order, filling any missing key with its default (secrets empty). An unknown key fails with the profile
+  name and the key." The coding hosts list anthropic, ollama and ollama-triage, from today's `.env.{profile}` files;
+  the site APIs only anthropic, since every listed profile is loaded at start; `Llm:Profile` names the one the host
+  runs; Docker's and a local run's endpoints differ in `appsettings.Development.json`. "No agent.Profile(...), and no
+  default profiles in core." The starter lists anthropic as the sites do, and the MCP server none, since its tool host
+  loads no model.
 
 ---
 [Docs index](../README.md) · Related: [Plans](README.md) · [Work log](../work-log.md)
