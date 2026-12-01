@@ -14,11 +14,11 @@
 |---|---|---|
 | Features (`F`) | 192 | 78 |
 | Fixes (`FX`) | 303 | 6 |
-| Cleanups (`CL`) | 55 | 28 |
+| Cleanups (`CL`) | 55 | 29 |
 
 A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per item.
 
-## Open (112 in the TODO)
+## Open (113 in the TODO)
 
 | Id | What | Phase |
 |---|---|---|
@@ -134,6 +134,7 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | CL75 | Record the turn film again, with the budgets' layer | Cleanups |
 | CL81 | Every hard-coded limit a host should tune made a setting | Now, after F41.2 |
 | CL76 | Split `FrameworkFeatures` by area before 200 lines | Cleanups |
+| CL83 | Less to read: one record, a sentence a row and a lesson, a short page per skill; six children | Cleanups |
 
 ## Features (192 done)
 

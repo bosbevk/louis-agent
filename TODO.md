@@ -34,7 +34,7 @@ first step ([src/docs/CLAUDE.md](src/docs/CLAUDE.md), rule 3), never here; the n
 tag `pre-work-log` (2026-11-07). When an item is finished its row moves to the [work log](src/docs/work-log.md). The
 known limitations below are facts about today, not tasks.
 
-## Open (112)
+## Open (113)
 
 | Id | What | Phase | Detail |
 |---|---|---|---|
@@ -150,6 +150,7 @@ known limitations below are facts about today, not tasks.
 | CL75 | Record the turn film again: the film `src/docs/films/detail.webp` and its alt text in `06-runtime-view.md` show six layers, and the pipeline now has seven, the budgets among them (found in the review of #602) | Cleanups | — |
 | CL81 | Every hard-coded limit a host should tune made a setting, by Louis's pick "one cleanup for every limit": first a list of every limit in the framework for him, then one typed record of limits bound and checked at the host's edge (zero and negatives refused), today's values as defaults, carried through the engine's parts. It takes in what he picked for each one he named: the tool rounds (`ChatPipeline`'s `MaximumIterationsPerRequest = 10`, `AGENT_MAX_TOOL_ROUNDS`; F10 keeps the per-role and per-session rounds); the tool result summarised above 50,000 characters and the summary's input kept under 200,000 (`OversizedResults`), the second from the model's context window where the provider says it; and the chat's attachment limit (`ChatRunner.MaxAttachmentBytes`, 1 MB, apart from the API's 100,000 characters), owned by the API and read by the chat before it refuses a file, the API still checking on its own, whether bytes, characters or both put to him first | Now, after F41.2 | — |
 | CL76 | Split `FrameworkFeatures` by area before it passes 200 lines of code: at 190 with its forty features, so a few more rows force it (found in the review of #602) | Cleanups | — |
+| CL83 | Less to read, six children: the build history out of the tests, `NowCache` under the comment cap, the work log the one record, a row one sentence, a lesson one sentence, a short page per skill | Cleanups | [plan](src/docs/plans/CL83-less-to-read.md) |
 
 ## Known limitations
 
