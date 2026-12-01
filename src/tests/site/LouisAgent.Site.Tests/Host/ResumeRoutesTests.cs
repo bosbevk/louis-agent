@@ -12,8 +12,8 @@ using Microsoft.AspNetCore.Routing;
 namespace LouisAgent.Site.Tests.Host;
 
 /// <summary>
-/// F142: the site's host serves the CV to anyone and saves it behind the admin key, on routes of its own under
-/// <c>/v1</c> with the API's own access marks and error replies (Louis's pick of three: open the API's seam). A save
+/// The site's host serves the CV to anyone and saves it behind the admin key, on routes of its own under
+/// <c>/v1</c> with the API's own access marks and error replies, through the API's seam. A save
 /// that a public page mustn't show, or that isn't the CV's shape, is refused and nothing is kept.
 /// </summary>
 public class ResumeRoutesTests
@@ -35,8 +35,7 @@ public class ResumeRoutesTests
 
     /// <summary>
     /// Anyone may read the CV the page shows. The admin's own route, where the editor reads its copy and saves it,
-    /// is behind the admin key both ways (FX153, Louis: "this should be behind the key it is not"): an editor that
-    /// read the open route opened for anyone.
+    /// is behind the admin key both ways: an editor that read the open route would open it for anyone.
     /// </summary>
     [Test]
     public void TheCv_IsOpenToRead_AndTheAdminsRouteIsBehindTheKey_BothWays()
@@ -144,7 +143,7 @@ public class ResumeRoutesTests
         Assert.Multiple(() =>
         {
             Assert.That(refusal?.StatusCode, Is.EqualTo(StatusCodes.Status503ServiceUnavailable));
-            Assert.That(refusal?.Value?.Error.Message, Does.Contain("SITE_DATA_DIRECTORY"));
+            Assert.That(refusal?.Value?.Error.Message, Does.Contain("Site:DataFolder"));
         });
     }
 }

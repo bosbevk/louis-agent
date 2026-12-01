@@ -28,7 +28,7 @@ services:
       # The usage ledger and the run logs, kept on the host after the container is removed.
       LOG_DIRECTORY: /logs
       # What the site's host keeps of its own (F142): Louis's CV as the admin's editor saved it. Kept on the host too.
-      SITE_DATA_DIRECTORY: /data
+      Site__DataFolder: /data
       # The evals' runs, kept under evals/runs in the same folder.
       Evals__DataFolder: /data
       # An eval's recordings (F126.3.1): a live run records the agent's and the judge's answers here, so it can be

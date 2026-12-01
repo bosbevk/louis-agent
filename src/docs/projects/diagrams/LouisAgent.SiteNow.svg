@@ -291,8 +291,8 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
         <path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" />
       </g>
       <text class="crd-name quiet" x="50" y="442" text-anchor="start">One setting</text>
-      <rect class="mrq-pill" x="20" y="452" width="128.8" height="22" rx="11" />
-      <text class="mrq-code" x="30" y="467" text-anchor="start">NOW_GITHUB_TOKEN</text>
+      <rect class="mrq-pill" x="20" y="452" width="122" height="22" rx="11" />
+      <text class="mrq-code" x="30" y="467" text-anchor="start">Now:GitHubToken</text>
       <text class="pic-text" x="20" y="494" text-anchor="start">An optional read-only token, sent only when the commits are</text>
       <text class="pic-text" x="20" y="511" text-anchor="start">listed.</text>
       <rect class="crd-quiet" x="459" y="408" width="437" height="117" rx="14" />

@@ -500,7 +500,7 @@ number, a salary, a birth date or a street address.
 ### 18. Where the CV is kept
 
 The site's host (`LouisAgent.SiteApi`, `Resumes/`) serves it at `GET v1/site/cv`, open to anyone, and keeps an
-edited copy through `PUT v1/admin/cv`. That copy is `cv.json`, in the folder `SITE_DATA_DIRECTORY` names: `/data` on
+edited copy through `PUT v1/admin/cv`. That copy is `cv.json`, in the folder the site's own `Site:DataFolder` names: `/data` on
 the share in Azure, `src/site/data` on a PC. The built-in file is the starting copy and the fallback. A save is
 refused when it doesn't read strictly, or when it holds something private.
 
@@ -581,13 +581,14 @@ file the model comes from `.env.anthropic`. These are the site's own:
 | `OPEN_IDENTITIES` | Who answers a visitor with no key: the guide and the three businesses |
 | `OPEN_SESSIONS_PER_DAY` | How many sessions one address opens a day across them: 50 in the compose file and the run profile, 20 in Azure |
 | `AGENT_PEERS` | Where the guide asks a business: the host itself, `self=` its own address |
-| `SITE_DATA_DIRECTORY` | Where the saved CV is kept |
+| `Site:DataFolder` | Where the saved CV is kept |
+| `Evals:DataFolder` | Where the evals' runs are kept, under `evals/runs`; the same folder on this host |
 | `SESSION_STORE`, `SESSION_STORE_URL` | Where the chats are kept: `mongo` on the compose's `sessions-mongo` in the compose file, memory in the run profile |
 | `LEADS_TO`, `LEADS_FROM` | Where the guide's lead mail goes and who it's from; with `RESEND_API_KEY` it's sent, without it the lead goes to the log |
 | `HOST_TIME_ZONE`, `HOST_CULTURE` | Africa/Johannesburg and en-ZA in the compose file, so costs show in rand |
 | `DOCS_ROOT` | Where the docs the guide reads are: the repo in the run profile, `/app/docs` in the image |
 | `SITE_PORT` | The review copy's port, 5080 by default |
-| `NOW_GITHUB_TOKEN` | Optional, from `.env.secrets`: a read-only GitHub token the host sends only when it lists the commits for `/now`; without it, GitHub is read as anyone reads it |
+| `Now:GitHubToken` | Optional, a secret: a read-only GitHub token the host sends only when it lists the commits for `/now`; without it, GitHub is read as anyone reads it |
 
 ## Extending it
 

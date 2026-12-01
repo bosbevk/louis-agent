@@ -204,7 +204,7 @@ repo. `Evals:DataFolder` and `REPLAY_DIRECTORY` say where the evals keep their r
 share's `framework/data`; the run profile points both at the same folder on the PC. `SESSION_STORE` and
 `SESSION_STORE_URL` keep Orbi's chats in MongoDB, in the same database as louis-agent.dev's, so a restart doesn't end
 one: the compose file's `sessions-mongo`, and in Azure the free cluster `louis-agent-chats` once the vault holds its
-address. The run profile keeps them in memory. `FRAMEWORK_PORT` picks the review copy's port. `NOW_GITHUB_TOKEN`
+address. The run profile keeps them in memory. `FRAMEWORK_PORT` picks the review copy's port. `Now:GitHubToken`
 is optional: a read-only GitHub token the host sends only when it lists the commits for `/now`, from `.env.secrets`
 in the compose file and `.env.secrets.framework` in Azure. Without it, `/now` reads GitHub as anyone does.
 

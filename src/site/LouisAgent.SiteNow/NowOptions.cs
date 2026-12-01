@@ -1,4 +1,5 @@
 using System.Text;
+using Microsoft.Extensions.Configuration;
 
 namespace LouisAgent.SiteNow;
 
@@ -7,9 +8,9 @@ namespace LouisAgent.SiteNow;
 /// sixty calls an hour GitHub gives anyone without one. Unset, GitHub is read as anyone reads it.
 /// </summary>
 /// <remarks>
-/// A plain options record with a reader that takes the variable lookup, as the packs' options are, so a test needs no
-/// real environment. It never writes its token out: a record would print every property, so it prints only whether a
-/// token is set, and the token can't reach a log through it.
+/// A plain options record read from the host's configuration, the <c>Now</c> section, so a test hands in its own. It
+/// never writes its token out: a record would print every property, so it prints only whether a token is set, and
+/// the token can't reach a log through it.
 /// </remarks>
 /// <seealso href="https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api">GitHub's REST API: rate limits</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0040-records-for-values-classes-for-things.md">ADR 0040: records for values, classes for things</seealso>
@@ -19,7 +20,7 @@ public sealed record NowOptions
     public string? GitHubToken { get; init; }
 
     /// <summary>The setting that holds the token.</summary>
-    public const string GitHubTokenSetting = "NOW_GITHUB_TOKEN";
+    public const string GitHubTokenSetting = "Now:GitHubToken";
 
     /// <summary>No token: GitHub is read as anyone reads it.</summary>
     public static NowOptions Unset { get; } = new();
@@ -27,11 +28,10 @@ public sealed record NowOptions
     /// <summary>Whether a token is set, which is all the options ever say of it.</summary>
     public bool HasGitHubToken => GitHubToken is not null;
 
-    /// <summary>Reads the setting; the variable lookup is replaceable for tests.</summary>
-    public static NowOptions FromEnvironment(Func<string, string?>? getVariable = null)
+    /// <summary>Reads the setting from the host's configuration.</summary>
+    public static NowOptions From(IConfiguration configuration)
     {
-        getVariable ??= Environment.GetEnvironmentVariable;
-        string? token = getVariable(GitHubTokenSetting);
+        string? token = configuration[GitHubTokenSetting];
         return new NowOptions { GitHubToken = string.IsNullOrWhiteSpace(token) ? null : token.Trim() };
     }
 

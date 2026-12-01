@@ -1,8 +1,10 @@
+using Microsoft.Extensions.Configuration;
+
 namespace LouisAgent.SiteNow.Tests;
 
 /// <summary>
-/// The /now reader's one setting, the GitHub token, is read from the host's environment: set, it is kept; blank or
-/// missing, there is none. The options never show the token when they are written out.
+/// The /now reader's one setting, the GitHub token, is read from the host's <c>Now</c> section: set, it is kept;
+/// blank or missing, there is none. The options never show the token when they are written out.
 /// </summary>
 public class NowOptionsTests
 {
@@ -10,7 +12,7 @@ public class NowOptionsTests
     [Test]
     public void TheToken_IsReadFromItsSetting()
     {
-        var options = NowOptions.FromEnvironment(Setting(" a-read-only-token "));
+        var options = NowOptions.From(Setting(" a-read-only-token "));
 
         Assert.That(options.GitHubToken, Is.EqualTo("a-read-only-token"));
     }
@@ -21,7 +23,7 @@ public class NowOptionsTests
     [TestCase("   ")]
     public void ABlankSetting_IsNoToken(string? value)
     {
-        var options = NowOptions.FromEnvironment(Setting(value));
+        var options = NowOptions.From(Setting(value));
 
         Assert.That(options.GitHubToken, Is.Null);
     }
@@ -37,7 +39,9 @@ public class NowOptionsTests
         Assert.That(options.ToString(), Does.Not.Contain("a-read-only-token"));
     }
 
-    /// <summary>An environment that holds only the token's setting, with this value.</summary>
-    private static Func<string, string?> Setting(string? value) =>
-        name => name == NowOptions.GitHubTokenSetting ? value : null;
+    /// <summary>A host's configuration that holds only the token's setting, with this value.</summary>
+    private static IConfiguration Setting(string? value) =>
+        new ConfigurationBuilder()
+            .AddInMemoryCollection([new KeyValuePair<string, string?>(NowOptions.GitHubTokenSetting, value)])
+            .Build();
 }

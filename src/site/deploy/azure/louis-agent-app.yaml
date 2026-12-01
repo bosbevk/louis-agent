@@ -59,7 +59,7 @@ properties:
           - name: LOG_DIRECTORY
             value: /logs
           # What the site's host keeps of its own (F142): Louis's CV as the admin's editor saved it.
-          - name: SITE_DATA_DIRECTORY
+          - name: Site__DataFolder
             value: /data
           # The evals' runs, kept under evals/runs in the same folder.
           - name: Evals__DataFolder

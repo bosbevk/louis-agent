@@ -9,7 +9,7 @@
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development",
         "LOG_DIRECTORY": "../logs",
-        "SITE_DATA_DIRECTORY": "../data",
+        "Site__DataFolder": "../data",
         "Evals__DataFolder": "../data",
         "CONFIG_DIRECTORY": "../config",
         "PRICES_FILE": "../config/prices.json",

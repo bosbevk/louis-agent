@@ -135,7 +135,7 @@ The second is in the repository. `Content/cv.json` is the copy the site is built
 been saved. Edit it and deploy. It's read strictly, so a misspelt field fails `CvContentTests` rather than the page.
 
 A copy saved in the admin wins over the built-in one. To go back to the built-in CV, delete `cv.json` from the folder
-`SITE_DATA_DIRECTORY` names. To give the CV a new kind of thing, add it to its record under `Resumes/`, to
+`Site:DataFolder` names. To give the CV a new kind of thing, add it to its record under `Resumes/`, to
 `ResumeView` where it is drawn, and there to how it is changed. The tests in `Components/Cv/Editing/` show the way.
 
 ## Test it
