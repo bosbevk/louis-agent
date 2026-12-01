@@ -18,7 +18,7 @@ public class RunDeskTests
         var desk = new RunDesk(NullLogger<RunDesk>.Instance);
         var stored = new EvalRun("20261123-043012-greets", "greets", "an-eval-agent", RunKind.Live, 1, Started, []);
 
-        var read = desk.Read(stored);
+        var read = desk.ReadRun(() => stored)!;
 
         Assert.That(read.Status, Is.EqualTo(RunStatus.CouldNotFinish));
         Assert.That(read.StoppedBecause, Is.Not.Empty);
@@ -34,10 +34,34 @@ public class RunDeskTests
             Status = RunStatus.Finished
         };
 
-        Assert.That(desk.Read(stored), Is.SameAs(stored));
+        Assert.That(desk.ReadRun(() => stored), Is.SameAs(stored));
     }
 
-    /// <summary>F126.3.4: stopping the going run by its id cancels its work, and says it did.</summary>
+    /// <summary>
+    /// A run going here but not yet saved reads as itself by its id, from the same step as the store's read, so a read
+    /// never answers one run's id with another run that took the desk in between; another id reads as none.
+    /// </summary>
+    [Test]
+    public async Task ARunGoingButNotYetKept_ReadsAsItself_AndOnlyByItsId()
+    {
+        using var desk = await StartedDeskAsync();
+        var cancelled = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        desk.TryStart(Run(), signals => WaitAsync(signals, cancelled));
+        await Until(() => desk.Current is not null);
+
+        var going = desk.ReadRunOrGoing(Run().Id, () => null);
+        var other = desk.ReadRunOrGoing("20261123-050000-greets", () => null);
+        desk.TryStop(Run().Id);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(going?.Id, Is.EqualTo(Run().Id));
+            Assert.That(going?.Status, Is.EqualTo(RunStatus.Running));
+            Assert.That(other, Is.Null);
+        });
+    }
+
+    /// <summary>Stopping the going run by its id cancels its work, and says it did.</summary>
     [Test]
     public async Task TryStop_WithTheGoingRunsId_CancelsItsWork()
     {
@@ -80,6 +104,101 @@ public class RunDeskTests
         await Until(() => desk.Current is null);
 
         Assert.That(desk.TryStart(Run() with { Id = "20261123-050000-greets" }, _ => Task.CompletedTask), Is.True);
+    }
+
+    /// <summary>
+    /// A run's end is kept and the desk freed as one step: while the last save is still being written, a new start
+    /// waits, so nobody can read the run as ended and still find the desk taken; once it is written, the start goes.
+    /// </summary>
+    [Test]
+    public async Task WhileARunsEndIsKept_ANewStartWaits_ThenGoes()
+    {
+        using var desk = await StartedDeskAsync();
+        var saving = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var saved = new ManualResetEventSlim();
+        desk.TryStart(Run(), signals =>
+        {
+            signals.End(() =>
+            {
+                saving.SetResult();
+                saved.Wait(TimeSpan.FromSeconds(10));
+            });
+            return Task.CompletedTask;
+        });
+        await saving.Task.WaitAsync(TimeSpan.FromSeconds(5));
+
+        var next = Task.Run(() => desk.TryStart(Run() with { Id = "20261123-050000-greets" }, _ => Task.CompletedTask));
+        bool startedWhileSaving = await Task.WhenAny(next, Task.Delay(200)) == next;
+        saved.Set();
+
+        Assert.Multiple(async () =>
+        {
+            Assert.That(startedWhileSaving, Is.False, "a start got in while the run's end was being kept");
+            Assert.That(await next.WaitAsync(TimeSpan.FromSeconds(5)), Is.True, "the desk wasn't freed with the end");
+        });
+    }
+
+    /// <summary>
+    /// A read that comes while a run's end is kept waits for it, and reads the end: never the run as it was before,
+    /// judged against a desk already freed, which would say it was cut off.
+    /// </summary>
+    [Test]
+    public async Task WhileARunsEndIsKept_AReadWaits_ThenReadsTheEnd()
+    {
+        using var desk = await StartedDeskAsync();
+        var inTheFile = Run();
+        var saving = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var saved = new ManualResetEventSlim();
+        desk.TryStart(Run(), signals =>
+        {
+            signals.End(() =>
+            {
+                saving.SetResult();
+                saved.Wait(TimeSpan.FromSeconds(10));
+                inTheFile = Run() with { Status = RunStatus.Finished };
+            });
+            return Task.CompletedTask;
+        });
+        await saving.Task.WaitAsync(TimeSpan.FromSeconds(5));
+
+        var read = Task.Run(() => desk.ReadRun(() => inTheFile));
+        bool readWhileSaving = await Task.WhenAny(read, Task.Delay(200)) == read;
+        saved.Set();
+
+        Assert.Multiple(async () =>
+        {
+            Assert.That(readWhileSaving, Is.False, "a read got in while the run's end was being kept");
+            Assert.That((await read.WaitAsync(TimeSpan.FromSeconds(5)))!.Status, Is.EqualTo(RunStatus.Finished));
+        });
+    }
+
+    /// <summary>
+    /// An old run's own clean-up never frees the desk for a newer run: once the old one's end freed it and the next
+    /// started, the old work finishing leaves the new run going.
+    /// </summary>
+    [Test]
+    public async Task AnEndedRunsCleanUp_LeavesTheNextRunGoing()
+    {
+        using var desk = await StartedDeskAsync();
+        var oldEnded = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var oldGoesOn = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        desk.TryStart(Run(), async signals =>
+        {
+            signals.End(() => { });
+            oldEnded.SetResult();
+            await oldGoesOn.Task;
+        });
+        await oldEnded.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        var next = Run() with { Id = "20261123-050000-greets" };
+        var cancelled = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        desk.TryStart(next, signals => WaitAsync(signals, cancelled));
+        oldGoesOn.SetResult();
+        await Until(() => desk.Current?.Id == next.Id);
+        await Task.Delay(100);
+
+        Assert.That(desk.Current?.Id, Is.EqualTo(next.Id));
+        desk.TryStop(next.Id);
     }
 
     /// <summary>A desk started as the host starts it.</summary>

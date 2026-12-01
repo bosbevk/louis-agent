@@ -5,7 +5,7 @@ using System.Text;
 namespace LouisAgent.Testing.Otlp;
 
 /// <summary>
-/// A tiny OTLP collector for tests (F52): it listens on a free local port, keeps the body and path of every POST it
+/// A tiny OTLP collector for tests: it listens on a free local port, keeps the body and path of every POST it
 /// gets (OTLP over HTTP sends protobuf to <c>/v1/logs</c> and <c>/v1/traces</c>) and answers 200. No protobuf
 /// library: a test looks for UTF-8 strings in the bytes (a service name, a property's name), which is enough to prove
 /// a line arrived with what it should carry and nothing else.
@@ -86,10 +86,16 @@ public sealed class OtlpReceiver : IDisposable
 
             using var body = new MemoryStream();
             await context.Request.InputStream.CopyToAsync(body);
-            lock (_lock) _received.Add((context.Request.Url?.AbsolutePath ?? "", body.ToArray()));
+            Keep(context.Request.Url?.AbsolutePath ?? "", body.ToArray());
             context.Response.StatusCode = 200;
             context.Response.Close();
         }
+    }
+
+    /// <summary>Keeps one export's path and body, under the lock in a step of its own.</summary>
+    private void Keep(string path, byte[] body)
+    {
+        lock (_lock) _received.Add((path, body));
     }
 
     /// <summary>A port nothing listens on right now, from the system.</summary>

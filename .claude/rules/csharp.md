@@ -5,8 +5,8 @@ paths:
 
 # C#: the how of every rule
 
-Loaded when a `.cs` file is read or edited. How a summary is written is in `csharp-summaries.md`, which loads
-beside this file. The ADRs named below are in `src/docs/adr/`.
+Loaded when a `.cs` file is read or edited. How a summary is written is in `csharp-summaries.md`, and how a lock
+is held in `csharp-locks.md`; both load beside this file. The ADRs named below are in `src/docs/adr/`.
 
 The rules come in this order: what "fix as you touch" covers, a choice between outcomes, an endpoint, regular
 expressions, values and what is stored or sent, choices and texts, asking the type, names, size and

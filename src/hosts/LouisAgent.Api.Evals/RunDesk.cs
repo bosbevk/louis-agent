@@ -16,14 +16,19 @@ namespace LouisAgent.Api.Evals;
 /// <remarks>
 /// A hosted service (Microsoft's <c>BackgroundService</c>), the queued background tasks of its guidance cut to one
 /// slot that refuses instead of waiting, chosen over the guidance's general queue and over a bare
-/// <c>Task.Run</c> that nobody awaits (Louis, 2026-11-23). Taking the slot is one step under a lock, so two starts
-/// at the same moment can't both win. A run cut off by a shutdown stays running in its file, and
-/// <see cref="Read"/> says it could not finish, so no clean-up job is needed.
+/// <c>Task.Run</c> that nobody awaits. Taking the slot is one step under a lock, so two starts
+/// at the same moment can't both win. A run's end is kept and the slot freed as one step under the same lock, and a
+/// read takes it too, so whoever reads a run as ended can start the next at once. A run cut off by a shutdown stays
+/// running in its file, and <see cref="ReadRun"/> says it could not finish, so no clean-up job is needed.
 /// </remarks>
 /// <param name="log">Where a run that failed is logged.</param>
 /// <seealso href="https://learn.microsoft.com/aspnet/core/fundamentals/host/hosted-services">Background tasks with hosted services in ASP.NET Core</seealso>
 public sealed class RunDesk(ILogger<RunDesk> log) : BackgroundService
 {
+    /// <summary>
+    /// Guards the slot. It is held only around synchronous steps, each a small synchronous method, never across an
+    /// await: work that must await while guarded would take a SemaphoreSlim of one instead.
+    /// </summary>
     private readonly Lock _gate = new();
     private readonly SemaphoreSlim _handed = new(0, 1);
     private Going? _going;
@@ -37,7 +42,6 @@ public sealed class RunDesk(ILogger<RunDesk> log) : BackgroundService
         }
     }
 
-    /// <summary>Takes the slot for this run and hands its work to the background, unless a run is going.</summary>
     /// <summary>
     /// Stops the run going here when it has this id: its work's person's signal is cancelled, and the work keeps the
     /// run as stopped. False when no run, or another, is going.
@@ -54,6 +58,7 @@ public sealed class RunDesk(ILogger<RunDesk> log) : BackgroundService
         }
     }
 
+    /// <summary>Takes the slot for this run and hands its work to the background, unless a run is going.</summary>
     public bool TryStart(EvalRun started, Func<RunSignals, Task> work)
     {
         lock (_gate)
@@ -67,13 +72,42 @@ public sealed class RunDesk(ILogger<RunDesk> log) : BackgroundService
     }
 
     /// <summary>
-    /// The stored run as it really is: one that says running and isn't the run going here was cut off, and could not
-    /// finish.
+    /// A kept run read as it really is, the store's read and the desk's word taken in one step under the gate, so a
+    /// run's end being kept is read whole, never as the run before it judged against a desk already freed.
     /// </summary>
-    public EvalRun Read(EvalRun stored)
+    public EvalRun? ReadRun(Func<EvalRun?> kept)
+    {
+        lock (_gate) return kept() is { } stored ? AsItIs(stored) : null;
+    }
+
+    /// <summary>
+    /// The same, falling back to the run going here when the store has none yet, its first save still to come: the
+    /// store's read, the run going and its id are taken in one step, so a read never answers one run's id with
+    /// another that took the desk in between.
+    /// </summary>
+    public EvalRun? ReadRunOrGoing(string id, Func<EvalRun?> kept)
+    {
+        lock (_gate)
+        {
+            var found = kept() ?? (_going?.Run.Id == id ? _going.Run : null);
+            return found is null ? null : AsItIs(found);
+        }
+    }
+
+    /// <summary>Kept runs read as they really are, all in one step under the gate.</summary>
+    public IReadOnlyList<EvalRun> ReadRuns(Func<IEnumerable<EvalRun>> kept)
+    {
+        lock (_gate) return [.. kept().Select(AsItIs)];
+    }
+
+    /// <summary>
+    /// The stored run as it really is: one that says running and isn't the run going here was cut off, and could not
+    /// finish. Asked under the gate only.
+    /// </summary>
+    private EvalRun AsItIs(EvalRun stored)
     {
         if (stored.Status != RunStatus.Running) return stored;
-        if (Current?.Id == stored.Id) return stored;
+        if (_going?.Run.Id == stored.Id) return stored;
 
         return stored with
         {
@@ -100,9 +134,10 @@ public sealed class RunDesk(ILogger<RunDesk> log) : BackgroundService
     {
         // The work plays under either signal: the host's shutdown or a person's stop, joined into one token.
         using var playing = CancellationTokenSource.CreateLinkedTokenSource(stoppingToken, going.Stop.Token);
+        var signals = new RunSignals(playing.Token, going.Stop.Token) { End = keepTheEnd => End(going, keepTheEnd) };
         try
         {
-            await going.Work(new RunSignals(playing.Token, going.Stop.Token));
+            await going.Work(signals);
         }
         catch (Exception failed) when (failed is not OperationCanceledException || !playing.IsCancellationRequested)
         {
@@ -111,8 +146,33 @@ public sealed class RunDesk(ILogger<RunDesk> log) : BackgroundService
         }
         finally
         {
-            lock (_gate) _going = null;
+            Free(going);
             going.Stop.Dispose();
+        }
+    }
+
+    /// <summary>
+    /// Frees the desk whatever happened to the run, unless the run's end already freed it and the next run took it.
+    /// </summary>
+    private void Free(Going going)
+    {
+        lock (_gate)
+        {
+            if (ReferenceEquals(_going, going)) _going = null;
+        }
+    }
+
+    /// <summary>
+    /// Keeps a run's end and frees the desk in one step, under the lock a start takes too: a start that comes while
+    /// the end is written waits for both, so nobody reads the run as ended and finds the desk still taken. Only this
+    /// run's own end frees the desk.
+    /// </summary>
+    private void End(Going going, Action keepTheEnd)
+    {
+        lock (_gate)
+        {
+            keepTheEnd();
+            if (ReferenceEquals(_going, going)) _going = null;
         }
     }
 

@@ -1,7 +1,7 @@
 namespace LouisAgent.Core.Sessions.SubSessions;
 
 /// <summary>
-/// A chat's open sub-sessions, by handle (F26): the host (the API's session) owns one and makes it current for each
+/// A chat's open sub-sessions, by handle: the host (the API's session) owns one and makes it current for each
 /// turn, like <see cref="SessionAttachments"/>; <c>AskAgent</c> then keeps a child open instead of deleting it (never a
 /// lookup agent), and finds it again for a follow-up. With none current (an MCP call, the CLI) nothing is kept.
 /// </summary>
@@ -46,21 +46,30 @@ public sealed class SubSessionRegistry(int cap = SubSessionRegistry.DefaultCap)
     /// </summary>
     public async Task<string> AddAsync(OpenSubSession entry)
     {
+        var (handle, evicted) = Keep(entry);
+        foreach (var old in evicted) await old.Close();
+        return handle;
+    }
+
+    /// <summary>
+    /// Keeps the entry under the next handle and takes out the oldest past the cap, as one step under the lock; the
+    /// ones taken out are closed by the caller, outside it.
+    /// </summary>
+    private (string Handle, List<OpenSubSession> Evicted) Keep(OpenSubSession entry)
+    {
         List<OpenSubSession> evicted = [];
-        string handle;
         lock (_lock)
         {
-            handle = $"sub-{++_next}";
+            string handle = $"sub-{++_next}";
             _open.Add(entry with { Handle = handle });
             while (_open.Count > cap)
             {
                 evicted.Add(_open[0]);
                 _open.RemoveAt(0);
             }
-        }
 
-        foreach (var old in evicted) await old.Close();
-        return handle;
+            return (handle, evicted);
+        }
     }
 
     /// <summary>The open sub-session with this handle, or null.</summary>
@@ -93,14 +102,20 @@ public sealed class SubSessionRegistry(int cap = SubSessionRegistry.DefaultCap)
     /// <summary>Closes every open sub-session on its peer and empties the registry: the chat is over.</summary>
     public async Task CloseAllAsync()
     {
-        OpenSubSession[] all;
+        foreach (var open in TakeAll()) await open.Close();
+    }
+
+    /// <summary>
+    /// Takes every open sub-session out, in one step under the lock, for the caller to close outside it.
+    /// </summary>
+    private OpenSubSession[] TakeAll()
+    {
         lock (_lock)
         {
-            all = [.. _open];
+            OpenSubSession[] all = [.. _open];
             _open.Clear();
+            return all;
         }
-
-        foreach (var open in all) await open.Close();
     }
 
     private sealed class Restore(SubSessionRegistry? previous) : IDisposable

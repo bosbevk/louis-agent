@@ -1,22 +1,29 @@
-
-using LouisAgent.Composition.Logging.Content;
-using LouisAgent.Composition.Logging;
 using System.Text.Json;
 using LouisAgent.Acp.Messages;
+using LouisAgent.Acp.Messages.Holes.Log.Failures;
+using LouisAgent.Acp.Messages.Holes.Log.Repository;
+using LouisAgent.Acp.Messages.Holes.Log.Turns;
 using LouisAgent.Acp.Paths;
 using LouisAgent.Acp.Prompting;
 using LouisAgent.Acp.Protocol;
+using LouisAgent.Acp.Protocol.Prompts;
+using LouisAgent.Composition.Logging;
+using LouisAgent.Composition.Logging.Content;
+using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Logging;
 using LouisAgent.Core.Usage.Records;
 using Microsoft.Extensions.Logging;
+using PromptFailedText = LouisAgent.Acp.Messages.Holes.UserText.PromptFailedHoles;
 
 namespace LouisAgent.Acp.Turns;
+
 /// <summary>
-/// One <c>session/prompt</c> (S, CL15, from AcpServer): the repository the active file is in, the prompt built from the
-/// blocks, a user command answered without the model or the turn streamed, its usage recorded, and the stop reason.
+/// One <c>session/prompt</c>, handed over by the server: the repository the active file is in, the prompt built from
+/// the blocks, a user command answered without the model or the turn streamed, its usage recorded, and the stop
+/// reason.
 /// </summary>
-/// <param name="usageInChat">USAGE_IN_CHAT: add each turn's usage line to the chat after the answer (F3).</param>
+/// <param name="usageInChat">USAGE_IN_CHAT: add each turn's usage line to the chat after the answer.</param>
 internal sealed class PromptHandler(
     AgentEngine agent,
     bool usageInChat,
@@ -28,121 +35,168 @@ internal sealed class PromptHandler(
     private static readonly ILogger Log = AgentLogging.For<PromptHandler>();
     private const string Tag = "ACP";
 
+    /// <summary>What the script runners and the git and dotnet packs read for the folder they work in.</summary>
+    private const string WorkingDirectoryVariable = "AGENT_WORKING_DIRECTORY";
+
+    /// <summary>How much of the prompt the log line shows.</summary>
+    private const int PromptShown = 300;
+
+    /// <summary>
+    /// Runs one prompt's turn and answers it: how the turn stopped, cancelled when Rider cancelled it, or the failure
+    /// as a protocol error. The session's turn is this one while it runs, so a new prompt can cancel it.
+    /// </summary>
     public async Task HandleAsync(JsonElement? id, string sessionId, AcpSession session, JsonElement parameters,
         CancellationToken serverCancellationToken)
     {
-        // Extract resource_link (active file in IDE) to detect repository context
-        string? resourceLinkPath = PromptBuilder.ResourceLinkPath(parameters);
-        Log.Log(LogLevel.Information, AcpLogMessage.ResourceLinkPath, new { Path = resourceLinkPath ?? "(null)" },
-            tag: Tag);
-
-        if (!string.IsNullOrEmpty(resourceLinkPath))
-        {
-            Log.Log(LogLevel.Information, AcpLogMessage.SearchingGitRoot, new { Path = resourceLinkPath }, tag: Tag);
-            string gitRoot = gitRoots.Find(resourceLinkPath);
-            Log.Log(LogLevel.Information, AcpLogMessage.FindGitRootReturned, new { Root = gitRoot ?? "(empty)" },
-                tag: Tag);
-
-            if (!string.IsNullOrEmpty(gitRoot))
-            {
-                session.WorkingDirectory = gitRoot;
-                Log.Log(LogLevel.Information, AcpLogMessage.GitRootDetected, new { Root = gitRoot }, tag: Tag);
-
-                // Set environment variable so git tools use this directory
-                Environment.SetEnvironmentVariable("AGENT_WORKING_DIRECTORY", gitRoot);
-                Log.Log(LogLevel.Information, AcpLogMessage.WorkingDirectorySet, new { Root = gitRoot }, tag: Tag);
-            }
-            else
-            {
-                Log.Log(LogLevel.Warning, AcpLogMessage.NoGitRoot, new { Path = resourceLinkPath }, tag: Tag);
-            }
-        }
-        else
-        {
-            Log.Log(LogLevel.Information, AcpLogMessage.NoResourceLink, tag: Tag);
-            // Clear the working directory override if no resource_link
-            Environment.SetEnvironmentVariable("AGENT_WORKING_DIRECTORY", null);
-        }
+        UseTheRepositoryOf(session, PromptBuilder.ResourceLinkPath(parameters));
 
         string prompt = prompts.Build(parameters);
-        Log.Log(LogLevel.Information, AcpLogMessage.RawParameters,
-            new { Parameters = LogContent.Of(parameters.GetRawText()) }, tag: Tag);
-        Log.Log(LogLevel.Information, AcpLogMessage.PromptReceived,
-            new { Chars = prompt.Length, Prompt = LogContent.Of(prompt, cut: 300) }, tag: Tag);
+        var raw = new RawParametersHoles(LogContent.Of(parameters.GetRawText()));
+        Log.Log(LogLevel.Information, AcpLogMessage.RawParameters, raw, tag: Tag);
+        var received = new PromptReceivedHoles(prompt.Length, LogContent.Of(prompt, cut: PromptShown));
+        Log.Log(LogLevel.Information, AcpLogMessage.PromptReceived, received, tag: Tag);
 
         using var turnCancellation = CancellationTokenSource.CreateLinkedTokenSource(serverCancellationToken);
-
-        lock (session.SyncRoot)
-        {
-            session.ActiveTurn?.Cancel();
-            session.ActiveTurn = turnCancellation;
-        }
-
+        BeginTurn(session, turnCancellation);
         try
         {
-            // /tools, /approve, /reject and /usage typed by the user are answered directly, never by the model.
-            if (agent.HandleUserCommand(prompt, agent.RecordsUsage ? session.Usage.Records : null,
-                    session.Conversation) is { } commandReply)
-            {
-                await relay.MessageChunkAsync(sessionId, $"msg_{Guid.NewGuid():N}", commandReply,
-                    serverCancellationToken);
-            }
-            else
-            {
-                // Every model request of this turn is recorded in the usage ledger under this session and turn.
-                using var usage = UsageScope.Begin(host: "acp", session: sessionId,
-                    turn: Interlocked.Increment(ref session.Turns));
-                string? usageLine;
-                try
-                {
-                    await relay.StreamAsync(sessionId, session, prompt, turnCancellation.Token,
-                        serverCancellationToken);
-                }
-                finally
-                {
-                    // A cancelled or failed turn still counts toward the session: its requests were charged.
-                    usageLine = session.Usage.EndTurn(usage.Records);
-                    if (usageLine is not null)
-                        Log.Log(LogLevel.Information, AcpLogMessage.UsageLine, new { Line = usageLine }, tag: Tag);
-                }
-
-                // After a finished answer only: a cancelled turn's reply is "cancelled", with nothing added to it.
-                if (usageInChat && usageLine is not null)
-                    await relay.MessageChunkAsync(sessionId, $"msg_{Guid.NewGuid():N}", $"\n\n*{usageLine}*",
-                        serverCancellationToken);
-            }
-
-            await writer.WriteResultAsync(id, new { stopReason = "end_turn" }, serverCancellationToken);
+            await AnswerAsync(sessionId, session, prompt, turnCancellation.Token, serverCancellationToken);
+            await writer.WriteResultAsync(id, PromptReply.Of(StopReason.EndTurn), serverCancellationToken);
         }
-        catch (Exception ex) when (ex is OperationCanceledException)
+        catch (OperationCanceledException cancelled)
         {
-            Log.Log(LogLevel.Warning, AcpLogMessage.OperationCancelled, new { Reason = ex.Message }, tag: Tag);
-            if (ex.InnerException != null)
-            {
-                Log.Log(LogLevel.Warning, AcpLogMessage.InnerException,
-                    new { ErrorType = ex.InnerException.GetType().Name, Reason = ex.InnerException.Message }, tag: Tag);
-                Log.Log(LogLevel.Warning, AcpLogMessage.StackTrace, new { Trace = ex.InnerException.StackTrace },
-                    tag: Tag);
-            }
-
-            await writer.WriteResultAsync(id, new { stopReason = "cancelled" }, serverCancellationToken);
+            LogCancelled(cancelled);
+            await writer.WriteResultAsync(id, PromptReply.Of(StopReason.Cancelled), serverCancellationToken);
         }
-        catch (Exception ex)
+        catch (Exception failed)
         {
-            Log.Log(LogLevel.Error, AcpLogMessage.PromptFailed,
-                new { ErrorType = ex.GetType().Name, Reason = ex.Message }, tag: Tag);
-            Log.Log(LogLevel.Error, AcpLogMessage.StackTrace, new { Trace = ex.StackTrace }, tag: Tag);
-            await writer.WriteErrorAsync(id, -32603, $"{ex.GetType().Name}: {ex.Message}", serverCancellationToken);
+            var failure = new PromptFailedHoles(failed.GetType().Name, failed.Message);
+            Log.Log(LogLevel.Error, AcpLogMessage.PromptFailed, failure, tag: Tag);
+            var trace = new StackTraceHoles(failed.StackTrace);
+            Log.Log(LogLevel.Error, AcpLogMessage.StackTrace, trace, tag: Tag);
+            var told = new PromptFailedText(failed.GetType().Name, failed.Message);
+            await writer.WriteErrorAsync(id, JsonRpcErrorCodes.InternalError,
+                MessageText.Format(AcpUserText.PromptFailed, told), serverCancellationToken);
         }
         finally
         {
-            lock (session.SyncRoot)
-            {
-                if (ReferenceEquals(session.ActiveTurn, turnCancellation))
-                {
-                    session.ActiveTurn = null;
-                }
-            }
+            EndTurn(session, turnCancellation);
         }
     }
+
+    /// <summary>
+    /// Sets the turn's tools to work in the git repository the active file is in; with no active file, or one outside
+    /// a repository, they work where they were.
+    /// </summary>
+    private void UseTheRepositoryOf(AcpSession session, string? activeFile)
+    {
+        var linked = new ResourceLinkPathHoles(activeFile ?? "(null)");
+        Log.Log(LogLevel.Information, AcpLogMessage.ResourceLinkPath, linked, tag: Tag);
+        if (string.IsNullOrEmpty(activeFile))
+        {
+            Log.Log(LogLevel.Information, AcpLogMessage.NoResourceLink, tag: Tag);
+            // With no active file there is no repository to work in, so the folder set for an earlier one is cleared.
+            Environment.SetEnvironmentVariable(WorkingDirectoryVariable, null);
+            return;
+        }
+
+        var searched = new SearchingGitRootHoles(activeFile);
+        Log.Log(LogLevel.Information, AcpLogMessage.SearchingGitRoot, searched, tag: Tag);
+        string gitRoot = gitRoots.Find(activeFile);
+        var returned = new FindGitRootReturnedHoles(gitRoot ?? "(empty)");
+        Log.Log(LogLevel.Information, AcpLogMessage.FindGitRootReturned, returned, tag: Tag);
+        if (string.IsNullOrEmpty(gitRoot))
+        {
+            var none = new NoGitRootHoles(activeFile);
+            Log.Log(LogLevel.Warning, AcpLogMessage.NoGitRoot, none, tag: Tag);
+            return;
+        }
+
+        session.WorkingDirectory = gitRoot;
+        var detected = new GitRootDetectedHoles(gitRoot);
+        Log.Log(LogLevel.Information, AcpLogMessage.GitRootDetected, detected, tag: Tag);
+        // The tools that run a process read this variable for the folder to run it in.
+        Environment.SetEnvironmentVariable(WorkingDirectoryVariable, gitRoot);
+        var set = new WorkingDirectorySetHoles(gitRoot);
+        Log.Log(LogLevel.Information, AcpLogMessage.WorkingDirectorySet, set, tag: Tag);
+    }
+
+    /// <summary>
+    /// The turn's answer: a typed command answered at once, never by the model, or the turn streamed, its usage
+    /// recorded however it ends and added to the chat after a finished answer when the host says so.
+    /// </summary>
+    private async Task AnswerAsync(string sessionId, AcpSession session, string prompt, CancellationToken turn,
+        CancellationToken server)
+    {
+        if (agent.HandleUserCommand(prompt, agent.RecordsUsage ? session.Usage.Records : null,
+                session.Conversation) is { } commandReply)
+        {
+            await relay.MessageChunkAsync(sessionId, NewMessageId(), commandReply, server);
+            return;
+        }
+
+        // Every model request of this turn is recorded in the usage ledger under this session and turn.
+        using var usage = UsageScope.Begin(host: "acp", session: sessionId,
+            turn: Interlocked.Increment(ref session.Turns));
+        string? usageLine;
+        try
+        {
+            await relay.StreamAsync(sessionId, session, prompt, turn, server);
+        }
+        finally
+        {
+            // A cancelled or failed turn still counts toward the session: its requests were charged.
+            usageLine = session.Usage.EndTurn(usage.Records);
+            LogUsage(usageLine);
+        }
+
+        // After a finished answer only: a cancelled turn's reply is "cancelled", with nothing added to it.
+        if (usageInChat && usageLine is not null)
+            await relay.MessageChunkAsync(sessionId, NewMessageId(), $"\n\n*{usageLine}*", server);
+    }
+
+    /// <summary>Logs the turn's usage line, when it has one.</summary>
+    private static void LogUsage(string? usageLine)
+    {
+        if (usageLine is null) return;
+        var line = new UsageLineHoles(usageLine);
+        Log.Log(LogLevel.Information, AcpLogMessage.UsageLine, line, tag: Tag);
+    }
+
+    /// <summary>Logs a cancelled turn, and what lay under the cancellation when something did.</summary>
+    private static void LogCancelled(OperationCanceledException cancelled)
+    {
+        var reason = new OperationCancelledHoles(cancelled.Message);
+        Log.Log(LogLevel.Warning, AcpLogMessage.OperationCancelled, reason, tag: Tag);
+        if (cancelled.InnerException is not { } inner) return;
+
+        var under = new InnerExceptionHoles(inner.GetType().Name, inner.Message);
+        Log.Log(LogLevel.Warning, AcpLogMessage.InnerException, under, tag: Tag);
+        var trace = new StackTraceHoles(inner.StackTrace);
+        Log.Log(LogLevel.Warning, AcpLogMessage.StackTrace, trace, tag: Tag);
+    }
+
+    /// <summary>
+    /// Makes this the session's turn, cancelling the one before, in one step under the session's lock.
+    /// </summary>
+    private static void BeginTurn(AcpSession session, CancellationTokenSource turn)
+    {
+        lock (session.SyncRoot)
+        {
+            session.ActiveTurn?.Cancel();
+            session.ActiveTurn = turn;
+        }
+    }
+
+    /// <summary>Lets the session's turn go, unless a newer prompt already took its place.</summary>
+    private static void EndTurn(AcpSession session, CancellationTokenSource turn)
+    {
+        lock (session.SyncRoot)
+        {
+            if (ReferenceEquals(session.ActiveTurn, turn)) session.ActiveTurn = null;
+        }
+    }
+
+    /// <summary>A new id for a message chunk sent to the chat.</summary>
+    private static string NewMessageId() => $"msg_{Guid.NewGuid():N}";
 }

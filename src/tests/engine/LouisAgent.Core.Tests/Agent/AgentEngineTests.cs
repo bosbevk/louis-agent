@@ -124,6 +124,7 @@ public class AgentEngineTests
 
         private readonly TaskCompletionSource _allStarted = new(TaskCreationOptions.RunContinuationsAsynchronously);
         private int _running;
+        private readonly Lock _mostAtOnceGate = new();
         public int MostAtOnce;
 
         /// <summary>Counts itself in, waits for the round or its hold, then counts itself out.</summary>
@@ -131,7 +132,7 @@ public class AgentEngineTests
         public async Task<string> Slow()
         {
             int now = Interlocked.Increment(ref _running);
-            lock (this) MostAtOnce = Math.Max(MostAtOnce, now);
+            CountAtOnce(now);
 
             // The last of the round to start opens the gate for all of them.
             if (now == RoundsCalls)
@@ -140,6 +141,14 @@ public class AgentEngineTests
 
             Interlocked.Decrement(ref _running);
             return "done";
+        }
+
+        /// <summary>
+        /// Keeps the most calls seen running at once, in a step of its own so its lock stays synchronous.
+        /// </summary>
+        private void CountAtOnce(int now)
+        {
+            lock (_mostAtOnceGate) MostAtOnce = Math.Max(MostAtOnce, now);
         }
     }
 

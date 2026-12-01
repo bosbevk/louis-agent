@@ -9,7 +9,7 @@ namespace LouisAgent.Api.Evals.Tests.Runs;
 
 /// <summary>
 /// A run whose call to the agent dies because the host is shutting down is left in its file as it was, whatever the
-/// call died of (FX259). A shutdown doesn't always reach the run as a cancellation: the answer's stream can break
+/// call died of. A shutdown doesn't always reach the run as a cancellation: the answer's stream can break
 /// first, with an <see cref="IOException"/>, and the run was then kept as could not finish with no reason. Which of
 /// the two came first was a race, so <c>ARunCutByTheHostsShutdown_IsLeftAsItWas</c> failed once in a while.
 /// </summary>
@@ -101,6 +101,67 @@ public class RunWorkCutTests
         var kept = await PlayedUnderAsync(new BrokenByShutdown(stop), signals);
 
         Assert.That(kept.Status, Is.EqualTo(RunStatus.Stopped));
+    }
+
+    /// <summary>
+    /// A run that finishes keeps its end through the desk's end step, once, and nothing before its end goes through
+    /// it: the path a finished run's next start depends on.
+    /// </summary>
+    [Test]
+    public async Task AFinishedRunsEnd_IsKeptThroughTheDesksEndStep()
+    {
+        var store = new RunStore(_folder);
+        var keptAtTheEnd = new List<RunStatus>();
+        var graded = new EvalRun("20261128-214933-greets", "greets", "an-eval-agent", RunKind.Live, 1, Started, [])
+        {
+            Status = RunStatus.Finished
+        };
+        var regrade = new EvalRun("20261128-215000-greets", "greets", "an-eval-agent", RunKind.Regrade, 1, Started,
+            [])
+        { RegradeOf = graded.Id };
+        var signals = new RunSignals(CancellationToken.None, CancellationToken.None)
+        {
+            End = keep =>
+            {
+                keep();
+                keptAtTheEnd.Add(store.Find(regrade.Id)!.Status);
+            }
+        };
+        var work = new RunWork(store, new FakeChatClient([]), () => SessionsApi(Stream.Null), recordings: null,
+            TimeProvider.System);
+
+        await work.ForRegrade(regrade, graded, Greets())(signals);
+
+        Assert.That(keptAtTheEnd, Is.EqualTo(new[] { RunStatus.Finished }));
+    }
+
+    /// <summary>The eval every test here plays: one conversation that says hello.</summary>
+    private static EvalFile Greets() =>
+        new(new AgentAddress("an-eval-agent", null), [new Conversation("greets", [new Turn("Hello")])]);
+
+    /// <summary>
+    /// A run that ends, stopped by a person or unable to finish, keeps its end through the desk's end step, once, so
+    /// the desk is freed in the same step as the end is written.
+    /// </summary>
+    [TestCase(true, RunStatus.Stopped)]
+    [TestCase(false, RunStatus.CouldNotFinish)]
+    public async Task ARunsEnd_IsKeptThroughTheDesksEndStep(bool byAPerson, RunStatus ended)
+    {
+        using var cut = new CancellationTokenSource();
+        var keptAtTheEnd = new List<RunStatus>();
+        var store = new RunStore(_folder);
+        var signals = new RunSignals(cut.Token, byAPerson ? cut.Token : CancellationToken.None)
+        {
+            End = keep =>
+            {
+                keep();
+                keptAtTheEnd.Add(store.Find("20261128-214933-greets")!.Status);
+            }
+        };
+
+        await PlayedUnderAsync(new BrokenByShutdown(byAPerson ? cut : new CancellationTokenSource()), signals);
+
+        Assert.That(keptAtTheEnd, Is.EqualTo(new[] { ended }));
     }
 
     /// <summary>The same break with no shutdown and no stop is a failure, kept as could not finish.</summary>

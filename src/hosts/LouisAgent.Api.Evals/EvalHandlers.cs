@@ -106,9 +106,9 @@ public sealed class EvalHandlers(
     {
         if (!RunId.TryParse(id, out _)) return NoSuchRun(id);
         // Kept, or the run going here before its first save.
-        if ((work?.Store.Find(id) ?? GoingAs(id)) is not { } run) return NoSuchRun(id);
+        if (desk.ReadRunOrGoing(id, () => work?.Store.Find(id)) is not { } run) return NoSuchRun(id);
 
-        return TypedResults.Json(desk.Read(run), RunJson.Options);
+        return TypedResults.Json(run, RunJson.Options);
     }
 
     /// <summary>
@@ -118,7 +118,7 @@ public sealed class EvalHandlers(
     public StopAnswer Stop(string id)
     {
         if (!RunId.TryParse(id, out _)) return NoSuchRun(id);
-        if ((work?.Store.Find(id) ?? GoingAs(id)) is null) return NoSuchRun(id);
+        if (desk.ReadRunOrGoing(id, () => work?.Store.Find(id)) is null) return NoSuchRun(id);
         if (desk.TryStop(id)) return TypedResults.NoContent();
 
         var notGoing = new RunNotGoingHoles(id);
@@ -128,7 +128,7 @@ public sealed class EvalHandlers(
     /// <summary>
     /// <c>POST /v1/admin/evals/runs/{id}/regrade</c>: grades the kept run's answers again against its eval file as it
     /// is now, as a run of its own that names the run it re-graded and the live run behind it. It starts at once, with
-    /// no ask (Louis's pick, 2026-11-23, "No ask, the run shows it after").
+    /// no ask: the run shows what it did once it has.
     /// </summary>
     public StartAnswer Regrade(string id)
     {
@@ -138,10 +138,10 @@ public sealed class EvalHandlers(
             return ApiErrors.BadRequest(MessageText.Format(EvalsApiMessage.NowhereToKeep, setting));
         }
 
-        if (!RunId.TryParse(id, out _) || work.Store.Find(id) is not { } kept) return NoSuchRun(id);
-        if (catalog.Find(kept.Eval) is not { } file) return Unknown(kept.Eval);
+        if (!RunId.TryParse(id, out _) || desk.ReadRun(() => work.Store.Find(id)) is not { } graded)
+            return NoSuchRun(id);
+        if (catalog.Find(graded.Eval) is not { } file) return Unknown(graded.Eval);
 
-        var graded = desk.Read(kept);
         var at = work.Store.NextId(graded.Eval, clock.GetUtcNow());
         var started = new EvalRun(at.Text, graded.Eval, file.Agent.ToString(), RunKind.Regrade, graded.Repeats,
             at.StartedAt, [])
@@ -181,9 +181,6 @@ public sealed class EvalHandlers(
         }
     }
 
-    /// <summary>The run going here, when it has this id.</summary>
-    private EvalRun? GoingAs(string id) => desk.Current?.Id == id ? desk.Current : null;
-
     /// <summary>
     /// An eval's row, with its newest run, the run that one is compared with, and its newest live run that finished,
     /// all from the runs read once.
@@ -200,7 +197,7 @@ public sealed class EvalHandlers(
     }
 
     /// <summary>The eval's runs as they really are, the newest first; none without a data folder.</summary>
-    private IEnumerable<EvalRun> RunsIn(string name) => (work?.Store.Of(name) ?? []).Select(desk.Read);
+    private IEnumerable<EvalRun> RunsIn(string name) => desk.ReadRuns(() => work?.Store.Of(name) ?? []);
 
     /// <summary>The run as it starts: its id the store's next for the eval, from the time to the second.</summary>
     private EvalRun Started(string name, EvalFile file, StartRunRequest request, EvalRun? replayed, RunStore store)
@@ -215,7 +212,7 @@ public sealed class EvalHandlers(
     }
 
     /// <summary>The eval's newest live run that finished, the one a replay plays back, or none.</summary>
-    private EvalRun? LastLiveRun(RunStore store, string name) => store.Of(name).Select(desk.Read)
+    private EvalRun? LastLiveRun(RunStore store, string name) => desk.ReadRuns(() => store.Of(name))
         .FirstOrDefault(run => run is { Kind: RunKind.Live, Status: RunStatus.Finished });
 
     /// <summary>The refusal of an eval this host doesn't have.</summary>
