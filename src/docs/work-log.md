@@ -14,7 +14,7 @@
 |---|---|---|
 | Features (`F`) | 192 | 78 |
 | Fixes (`FX`) | 303 | 6 |
-| Cleanups (`CL`) | 56 | 29 |
+| Cleanups (`CL`) | 57 | 29 |
 
 A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per item.
 
@@ -641,10 +641,11 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | FX2 | 2026-10-10 | The usage probe says which model to pull on an Ollama 404 |
 | FX1 | 2026-10-10 | Keep the tools on the request after the 10-round limit |
 
-## Cleanups (56 done)
+## Cleanups (57 done)
 
 | Id | When | What |
 |---|---|---|
+| CL83.2 | 2026-12-01 | `NowCache` under the comment cap: its comments halved, how it works inside left to its design doc |
 | CL83.1 | 2026-12-01 | No test says how it was first written, and a ratchet lists the files whose comments still name an id |
 | CL82 | 2026-12-01 | A comment has a cap: a summary two sentences at most, never how the thing works inside, a remarks only for a design pattern; ADR 0050 amended |
 | CL77 | 2026-11-30 | The architecture tests read the code: Roslyn's syntax tree for C#, XML for project files, one `Dependency` record the rules ask, a fixture for each bypass |
