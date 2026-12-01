@@ -64,18 +64,26 @@ that uses them. A running chat keeps the prompt it opened with, so start a new c
 
 ## Add a setting
 
-![Adding a setting: a test first, a property filled in FromEnvironment, an enum when it is a choice, then the demo's .env.example](diagrams/change-the-engine-flow.svg)
+![Adding a setting: a test first, a property on its section's options class, an enum when it is a choice, then each program's appsettings.json](diagrams/change-the-engine-flow.svg)
 
-A setting is read once, where it enters, and everything after that asks the options class for it.
+A setting is a key of its section, such as `Agent:LogDirectory`, read once as the host starts, and everything after
+that asks the options class for it. Microsoft's options pattern does the reading: `SettingsSection.Bind` binds the
+section, checks it as the host starts, and records it for the program's `appsettings.json`.
 
-1. Read it once where it enters: a property in `Config/AgentOptions.cs` (or `LlmOptions` for an `LLM_*` setting),
-   filled in `FromEnvironment`, with a test in `src/tests/engine/LouisAgent.Core.Tests/Config/`. `AgentOptions.cs` is
-   already long, so a group of new settings is the moment to give them a class of their own, as a pack has
-   (`LeadsOptions`). A pack's settings are always in the pack's own options class.
-2. A choice from a fixed set is an enum, parsed with `SettingChoice` (case ignored, aliases allowed, never a number;
-   [ADR 0024](../adr/0024-choices-are-enums.md)).
-3. Document it in the demo's `config/.env.example` (for the coding agent, `demos/louis-agent/config/.env.example`). If a container needs it, add it to the compose file's service and to the
-   host's `Properties/launchSettings.json` profile, so a debug run sees what the container sees.
+1. Give it a property on its section's options class, at its default: `Config/AgentOptions.cs` for the `Agent`
+   section, `LlmOptions` for a model profile's, a limits class under `Limits` for a number that caps work, and a pack's
+   own options class for a pack's. A text that may be blank takes `SettingText.Given` in its setter, so a blank is
+   none; a number has its range (`SettingRange`), checked at start. Its test goes in
+   `src/tests/engine/LouisAgent.Core.Tests/Config/`, bound from an in-memory configuration.
+2. A choice from a fixed set is an enum, with `SettingChoiceConverter` on it so the binder reads its wire names (case
+   ignored, aliases allowed, never a number; [ADR 0024](../adr/0024-choices-are-enums.md)).
+3. Write each program's `appsettings.json` again: its settings test (`CodingAppSettingsTests` for the coding programs,
+   the sites' and the starter's beside them) holds the file to what its options write, so run it once with
+   `LOUIS_UPDATE_GOLDEN=1` and read the diff. A value a local run needs goes in the program's
+   `appsettings.Development.json`, and one a container needs in its `appsettings.Docker.json` and the development file
+   too, so a debug run sees what the container sees. A secret is never in a file: it goes in the user secrets, and a
+   container gets it from the stack's `settings.ps1`.
+4. Add its row to [Setup](../SETUP.md).
 
 ## Add a message
 
@@ -104,8 +112,9 @@ Never check the provider's name anywhere else. For usage, the steps are in
 
 ## Add a model or a price
 
-A model is configuration. `LLM_PROFILE` picks a profile file in the demo's `config/` folder, `.env.{LLM_PROFILE}`, such
-as `.env.anthropic` or `.env.ollama`, and [MODELS.md](../MODELS.md) lists the models. A new model needs its five
+A model is configuration. A program's `appsettings.json` lists its model profiles under `Llm:Profiles`, such as
+`anthropic` or `ollama`, each with its provider and model, and `Llm:Profile` picks the one it runs;
+[MODELS.md](../MODELS.md) lists the models. A new model needs its five
 prices in the demo's `config/prices.json`, copied from the
 provider's page, with the table's `as_of` set to that day. Without them its cost is recorded as unknown, never 0. Run
 the [usage probe](change-the-usage-probe.md) before you trust a new provider's numbers.

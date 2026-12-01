@@ -45,14 +45,14 @@ Which requests it sends depends on the provider:
 These are the ways to run it:
 
 ```bash
-dotnet run --project src/tools/LouisAgent.UsageProbe                          # provider from config/.env
-LLM_PROFILE=ollama dotnet run --project src/tools/LouisAgent.UsageProbe     # another LLM profile for one run
-LLM_PROFILE=ollama LLM_MODEL=qwen2.5:0.5b dotnet run --project src/tools/LouisAgent.UsageProbe   # and another model
+dotnet run --project src/tools/LouisAgent.UsageProbe                          # the launch profile's model, Claude Haiku
+Llm__Profile=ollama Llm__Profiles__ollama__Provider=ollama Llm__Profiles__ollama__Model=qwen2.5:0.5b \
+  dotnet run --project src/tools/LouisAgent.UsageProbe --no-launch-profile   # another provider and model for one run
 dotnet run --project src/tools/LouisAgent.UsageProbe -- --think           # 2 reasoning requests: is thinking text returned?
 dotnet run --project src/tools/LouisAgent.UsageProbe -- --lines 100           # prompt size (default 600 Anthropic, 40 others)
 dotnet run --project src/tools/LouisAgent.UsageProbe -- --ledger demos/louis-agent/logs/usage-2026-10.jsonl   # price and total a ledger
-dotnet run --project src/tools/LouisAgent.UsageProbe -- --host-culture   # write the PC's culture to config/.env (F14)
-dotnet run --project src/tools/LouisAgent.UsageProbe -- --cache-gaps demos/louis-agent/logs/usage-2026-10.jsonl   # which LLM_CACHE_TTL (F4)
+dotnet run --project src/tools/LouisAgent.UsageProbe -- --host-culture   # the PC's culture, and the line that sets it
+dotnet run --project src/tools/LouisAgent.UsageProbe -- --cache-gaps demos/louis-agent/logs/usage-2026-10.jsonl   # which CacheTtl
 ```
 
 ### 2. It costs real money
@@ -69,15 +69,14 @@ those has its own cached prefix, shared by every session on that host.
 For each group, it shows the gaps between requests: under 5 minutes, 5 to 60, and over an hour. Then it replays both
 cache lifetimes over those gaps. A request within the lifetime of the last one reads the cache and restarts the
 clock; any other request writes it. It prices each lifetime with the table, using the group's smallest prompt as the
-size of the prefix, and recommends an `LLM_CACHE_TTL`. The logic is `CacheGaps`, in core, tested in `CacheGapsTests`.
+size of the prefix, and recommends a profile's `CacheTtl`. The logic is `CacheGaps`, in core, tested in `CacheGapsTests`.
 
 *Decided in:* F4.
 
 ### 4. Pricing a ledger, with `--ledger`
 
 **`--ledger <file>` makes no model call either.** It reads a usage ledger, and prices the records that have no cost
-yet (ledgers written before F2) with the current price table: `PRICES_URL`, or `PRICES_FILE`, or
-`config/prices.json`. Then it prints totals per piece of work (a fix's task, a triage, a chat session), per purpose,
+yet (ledgers written before F2) with the current price table: `Agent:PricesUrl`, or `Agent:PricesFile`. Then it prints totals per piece of work (a fix's task, a triage, a chat session), per purpose,
 per run, and in all.
 
 That's how the M1 baseline was measured. The reading and totalling live in core, in `UsageReport`, so F3 and F11 can
@@ -86,12 +85,13 @@ use them too.
 ### 5. Setting your currency, with `--host-culture`
 
 **`--host-culture [name]` makes no model call.** It reads this PC's culture (before the probe switches itself to the
-invariant culture), checks it names a region, and prints the currency and today's rate. Then it writes
-`HOST_CULTURE=en-ZA` into `config/.env`, through core's `EnvFile`. Only that line changes; comments and CRLF line
-endings are kept.
+invariant culture), checks it names a region, and prints the currency and today's rate. Then it says the one setting
+to add, `Agent:HostCulture` with that culture, in each program's `appsettings.Development.json`. It writes no file
+itself, since the framework's tool knows no program's folder; a container's own settings file names its culture
+already.
 
-Every container reads `config/.env`, so after a restart, costs show in rands everywhere. You can name a culture to
-use instead of the PC's.
+With the setting in place, after a restart, costs show in that region's currency. You can name a culture to use
+instead of the PC's.
 
 *Decided in:* F14.
 
@@ -114,13 +114,14 @@ These are the types involved:
 
 ## Configuration
 
-It uses core's LLM settings: `LLM_PROVIDER`, `LLM_MODEL`, `LLM_ENDPOINT`, `LLM_THINKING` and the keys. It finds them
-the way every host does: in `config/.env.secrets` and `config/.env`, from the `config/` folder `CONFIG_DIRECTORY` names
-or the nearest one found going up from where it runs, then `config/.env.{LLM_PROFILE}`. A variable you set in the
-shell wins over all of them.
+It uses core's settings, the `Llm` profile `Llm:Profile` names and the `Agent` section, read from the environment and,
+in a Development run, from the coding programs' user secrets (`louis-agent`), where the profile's key lives. It has no
+settings file of its own, so a launch profile, or the shell when it runs with `--no-launch-profile`, names the whole
+profile; a launch profile's variables win over the shell's.
 
-Rider's `usage-probe` profile points it at the louis-agent demo: its `config/`, its `logs/`, and its price and rate
-tables (`PRICES_FILE`, `RATES_FILE`). The `usage-probe --host-culture` profile runs that one command.
+Rider's `usage-probe` profile runs it as Development and points it at the louis-agent demo: its `logs/`, its price and
+rate tables (`Agent:PricesFile`, `Agent:RatesFile`), and the anthropic profile. The `usage-probe --host-culture`
+profile runs that one command.
 
 ## Extending it
 

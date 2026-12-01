@@ -2,20 +2,20 @@
   "kind": "flow",
   "type": "activity",
   "title": "LouisAgent.Core.Anthropic: a client, step by step",
-  "caption": "LlmClientFactory finds the provider by the name LLM_PROVIDER gives, and the provider builds its client, refusing settings without a key; the factory wraps it for caching and asks the provider for its usage mapper.",
+  "caption": "LlmClientFactory finds the provider by the name the model profile's Provider gives, and the provider builds its client, refusing settings without a key; the factory wraps it for caching and asks the provider for its usage mapper.",
   "flow": {
     "direction": "down",
     "nodes": [
       {
         "id": "start",
-        "label": "LLM_PROVIDER=anthropic",
+        "label": "Provider: anthropic",
         "icon": "settings",
         "tone": "blue",
         "shape": "terminal"
       },
       {
         "id": "key",
-        "label": "A key set?\nANTHROPIC_API_KEY or LLM_API_KEY",
+        "label": "A key set?\nthe profile's ApiKey",
         "icon": "branch",
         "tone": "green",
         "shape": "decision"
@@ -48,7 +48,7 @@
       },
       {
         "id": "cache",
-        "label": "The factory wraps it\nAnthropicPromptCaching, LLM_CACHE_TTL",
+        "label": "The factory wraps it\nAnthropicPromptCaching, CacheTtl",
         "icon": "box",
         "tone": "violet"
       },

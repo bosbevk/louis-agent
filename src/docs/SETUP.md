@@ -121,7 +121,7 @@ stops the host, naming its key. Where a tool's description tells the model a lim
 | Section | What it holds |
 |---|---|
 | `Mcp` | The MCP server: `Transport`, `stdio` (the default) or `http`, and over HTTP its own `ApiKey` and `Auth`, as the API's; without its key it refuses to start, unless `Auth` is `off` |
-| `Acp` | Rider's ACP server: `MountMappings`, `HOST_PATH=/container/path` pairs so Rider's paths resolve in a container; `Rider:Endpoint`, `Rider:AutoDiscover` and `Rider:ProjectPath`, for Rider's MCP tools, which it lists in its log; `Limits:AttachmentCharacters` |
+| `Acp` | Rider's ACP server: `MountMappings`, `host-path=container-path` pairs such as `C:\Code=/repositories`, so Rider's paths resolve in a container; `Rider:Endpoint`, `Rider:AutoDiscover` and `Rider:ProjectPath`, for Rider's MCP tools, which it lists in its log; `Limits:AttachmentCharacters` |
 | `Accounts` | Signing in: `SqlUrl`, the accounts' database, a secret; `DefaultTenant`, `CookieDomain`, and each provider's `ClientId` and `ClientSecret` under `Google`, `Microsoft` and `LinkedIn`. A provider with half its keys, or an address that can't be read, stops the start ([Register a sign-in provider](guides/register-a-sign-in-provider.md)) |
 | `Evals` | The evals: `DataFolder`, where their runs are kept, `JudgeModel`, and `TurnTime`, how long the agent may take over one turn ([Run an eval](guides/run-an-eval.md)) |
 | `Now` | The `/now` page's `GitHubToken`, optional and read-only: the calls that list the repository's commits count against its own limit rather than the 60 an hour GitHub allows an address ([its doc](projects/LouisAgent.SiteNow.md#configuration)) |

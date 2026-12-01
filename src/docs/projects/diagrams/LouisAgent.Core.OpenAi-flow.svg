@@ -169,16 +169,16 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <text class="pic-pill-word pic-ink tone-green" x="218.7" y="354" text-anchor="middle">yes</text>
       <rect class="pic-pill pic-edge tone-green" x="618.6" y="342" width="22" height="18" rx="9" />
       <text class="pic-pill-word pic-ink tone-green" x="629.6" y="354" text-anchor="middle">no</text>
-      <rect class="pic-panel flow-shape pic-edge tone-blue" x="38.2" y="0" width="320" height="52" rx="26" />
-      <rect class="pic-fill tone-blue" x="66.2" y="12" width="28" height="28" rx="9" />
-      <g class="pic-badge-icon" transform="translate(72.2 18) scale(0.6667)">
+      <rect class="pic-panel flow-shape pic-edge tone-blue" x="49.6" y="0" width="297.2" height="52" rx="26" />
+      <rect class="pic-fill tone-blue" x="77.6" y="12" width="28" height="28" rx="9" />
+      <g class="pic-badge-icon" transform="translate(83.6 18) scale(0.6667)">
         <path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065z" />
         <path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" />
       </g>
-      <text class="pic-name" x="102.2" y="31" text-anchor="start">LLM_PROVIDER=openai-compatible</text>
+      <text class="pic-name" x="113.6" y="31" text-anchor="start">Provider: openai-compatible</text>
       <path class="pic-panel flow-shape pic-edge tone-green" d="M102.2 146L124.2 112L272.2 112L294.2 146L272.2 180L124.2 180Z" />
       <rect class="pic-fill tone-green" x="187.2" y="119" width="22" height="4" rx="2" />
-      <text class="pic-name" x="198.2" y="143" text-anchor="middle">LLM_ENDPOINT</text>
+      <text class="pic-name" x="198.2" y="143" text-anchor="middle">Endpoint</text>
       <text class="pic-name" x="198.2" y="159" text-anchor="middle">set?</text>
       <rect class="pic-panel flow-shape pic-edge tone-red" x="80" y="246" width="236.4" height="68" rx="34" />
       <rect class="pic-fill tone-red" x="108" y="266" width="28" height="28" rx="9" />

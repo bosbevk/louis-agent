@@ -15,7 +15,7 @@
         { "id": "site", "icon": "browser", "title": "A site's pages", "code": "MapLouisAgentSite", "text": "Each served as HTML." }
       ] },
       { "cards": [
-        { "id": "key", "icon": "shield", "title": "The key and the goldens", "text": "AGENT_API_KEY on every route, and the route table pinned." }
+        { "id": "key", "icon": "shield", "title": "The key and the goldens", "text": "Api:ApiKey on every route, and the route table pinned." }
       ] }
     ],
     "links": [

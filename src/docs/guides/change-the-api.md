@@ -18,8 +18,8 @@ docker compose -f demos/louis-agent/docker/docker-compose.yml --env-file demos/l
 ```
 
 Every route is under `/v1` except `/health` ([ADR 0039](../adr/0039-api-routes-under-v1.md)). Every `/v1` call needs
-`AGENT_API_KEY` as `x-api-key` (or `Authorization: Bearer`) unless the route is marked open. Without a key, the API
-refuses to start, unless `AGENT_AUTH=off` says you mean it
+the API's key, `Api:ApiKey`, as `x-api-key` (or `Authorization: Bearer`) unless the route is marked open. Without a
+key, the API refuses to start, unless `Api:Auth` set to `off` says you mean it
 ([FX18](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/fixes/FX18-auth-fails-closed.md)).
 
 ## Add an endpoint
@@ -142,8 +142,9 @@ app.UseLouisAgent();
 app.Run();
 ```
 
-It runs with `AGENT_API_KEY` set (or `AGENT_AUTH=off` for a local try), a model's key (`ANTHROPIC_API_KEY`, or Ollama
-with none) and the paths in the host's run profile; the rest has defaults.
+It runs with `Api:ApiKey` set (or `Api:Auth` set to `off` for a local try), a model's key
+(`Llm:Profiles:anthropic:ApiKey`, or Ollama with none), both in your user secrets, and the paths in the program's
+`appsettings.Development.json`; the rest has defaults.
 
 ## Test it
 
@@ -160,7 +161,7 @@ the model, so check one by hand, and check a new route on the running stack with
 
 ```bash
 curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:5082/v1/your-endpoint                     # 401
-curl -s -H "x-api-key: $AGENT_API_KEY" http://127.0.0.1:5082/v1/your-endpoint                        # its answer
+curl -s -H "x-api-key: $KEY" http://127.0.0.1:5082/v1/your-endpoint                                  # its answer, $KEY your Api:ApiKey
 ```
 
 ## Before you ask for a review

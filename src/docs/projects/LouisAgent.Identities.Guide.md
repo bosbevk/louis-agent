@@ -143,7 +143,7 @@ It may ask the three showroom businesses. Its `Calls` are `GuideCall`'s: `seemee
 `wheatfield-kitchen` and `koringland-attorneys`. The door gives its session core's `agents` toolset for this, and its
 prompt lists them after the agents guide.
 
-It asks with `AskAgent`, on this same container (`AGENT_PEERS: self=http://localhost:8080`). It passes the answer on
+It asks with `AskAgent`, on this same container (`Agent:AgentPeers:self` is `http://localhost:8080`). It passes the answer on
 as the business's, says what the business did from the line under it, and reads its steps with `ReadAgentWork` when a
 visitor asks. It keeps the last word, so it doesn't relay answers whole (`RelaysAnswersWhole` stays off).
 

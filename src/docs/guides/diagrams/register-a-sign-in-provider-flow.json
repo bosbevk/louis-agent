@@ -7,7 +7,7 @@
     "nodes": [
       { "id": "you", "label": "You", "icon": "user", "tone": "blue", "shape": "terminal" },
       { "id": "app", "label": "Make the app\nat the provider", "icon": "world", "tone": "red" },
-      { "id": "keys", "label": "Its two keys in\nconfig/.env.secrets", "icon": "file", "tone": "amber", "shape": "data" },
+      { "id": "keys", "label": "Its two keys in\nthe user secrets", "icon": "file", "tone": "amber", "shape": "data" },
       { "id": "up", "label": "Recreate the stack\nup -d", "icon": "server", "tone": "green" },
       { "id": "login", "label": "The button\non /login", "icon": "browser", "tone": "green", "shape": "terminal" }
     ],

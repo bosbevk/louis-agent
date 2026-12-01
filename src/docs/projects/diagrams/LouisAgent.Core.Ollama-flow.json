@@ -8,14 +8,14 @@
     "nodes": [
       {
         "id": "start",
-        "label": "LLM_PROVIDER=ollama",
+        "label": "Provider: ollama",
         "icon": "settings",
         "tone": "blue",
         "shape": "terminal"
       },
       {
         "id": "endpoint",
-        "label": "LLM_ENDPOINT\nset?",
+        "label": "Endpoint\nset?",
         "icon": "branch",
         "tone": "green",
         "shape": "decision"

@@ -212,7 +212,7 @@ What each part of a `PackToolset` is for:
 | `Name` | What a session asks for in `toolsets` (`"units"`), lowercase |
 | `Description` | One line, shown by `GET /v1/toolsets` |
 | `Skill` | The name of the built-in skill the toolset always loads, `"units"`; `PackToolset.SkillFile("units")` gives where it sits, `skills/units/SKILL.md` at the pack's root |
-| `MissingSettings` | The settings this instance lacks, by name; empty when the toolset can load. The recipes pack returns `RECIPE_SOURCES` until a site is named, and `BROWSER_URL` until there is a browser |
+| `MissingSettings` | The settings this instance lacks, by name; empty when the toolset can load. The docs pack returns `Packs:Docs:Root` until a folder is named, and the leads pack `Packs:Leads:To` until an address is |
 | `ToolTypes` | The tool classes, so the catalogue knows the tool names without building anything |
 | `CreateTools` | Builds one object per tool class for an engine. The `IPackContext` it receives holds what the engine shares: `WorkspaceRoot`, `Browser`, `WebSearch`, `Renderer`, `CurrencyRates`, and `NewFetcher()` for a fetcher with the guards around it |
 | `ParallelSafe` | True when the calls only read and don't depend on each other's order, so a round's calls run at once. It says nothing of a tool's effect, which is its `[ToolEffect]` |
@@ -296,10 +296,13 @@ goes on the property as the data annotations' `[Range]` or `[Required]`. The pac
 
 The program never builds the options. When the pack is asked for by its type, `AddPack<DocsPack>()`, the builder binds
 the options from their section, checks the ranges and stops the start naming the key when one is wrong, and makes the
-pack. In an env file the key is written with double underscores, `Packs__Docs__Root`.
+pack. As an environment name the key is written with double underscores, `Packs__Docs__Root`.
 
-Then document each setting where people look for it: a commented line in the demo's `config/.env.example`, and a row
-in [Setup](../SETUP.md), as the docs pack's `Packs:Docs:Root` has.
+Then document each setting where people look for it. Each program that adds the pack names it in its
+`appsettings.json`, at its default, which the program's settings test writes for you (`LOUIS_UPDATE_GOLDEN=1`). A value
+a local run or a container needs goes in that program's `appsettings.Development.json` or `appsettings.Docker.json`, and
+a secret in the user secrets, never a file. Then a row in [Setup](../SETUP.md), as the docs pack's `Packs:Docs:Root`
+has.
 
 ## 6. Register it in the composition root
 
@@ -324,8 +327,8 @@ be given, each already traced, replayed in an eval and written to the ledger.
 var host = AgentHost.Build(models => new AgentCatalog([], [new ReadingPack(models.Named("haiku"))]), services);
 ```
 
-`models.Instance` is the instance's own model, and `models.Named("haiku")` a profile listed in
-`LLM_SESSION_PROFILES`. A name that isn't one stops the host at start-up, naming the profiles there are. Each call
+`models.Instance` is the instance's own model, and `models.Named("haiku")` a profile listed under
+`Llm:Profiles`. A name that isn't one stops the host at start-up, naming the profiles there are. Each call
 your tool makes is a ledger row whose purpose is `tool`, counted in the turn it ran in.
 
 The file a user sent comes through the pack context, not the constructor, since it lives only as long as the chat:
@@ -399,11 +402,11 @@ what the model will be sent.
 ## 8. Try it
 
 Register the pack in the program's catalogue (step 6), start the API, and check that it is there. `$API` is your
-stack's address (the coding demo's is `http://127.0.0.1:5082`):
+stack's address (the coding demo's is `http://127.0.0.1:5082`), and `$KEY` its `Api:ApiKey`:
 
 ```bash
-curl -s -H "x-api-key: $AGENT_API_KEY" $API/v1/toolsets
-curl -s -H "x-api-key: $AGENT_API_KEY" -H "Content-Type: application/json" \
+curl -s -H "x-api-key: $KEY" $API/v1/toolsets
+curl -s -H "x-api-key: $KEY" -H "Content-Type: application/json" \
      -d '{"toolsets": ["units"]}' $API/v1/sessions
 ```
 
@@ -431,7 +434,7 @@ eval is one file of conversations beside the identity it proves: facts told in c
 - [ ] Outside data is framed as data; output is bounded.
 - [ ] Every text is a message enum member, with a golden of the model-facing ones.
 - [ ] The guide opens with its routing line and holds no `## Skill:`.
-- [ ] Settings in its own options class, in the demo's `config/.env.example` and in Setup.
+- [ ] Settings in its own options class, in each program's `appsettings.json` and in Setup.
 - [ ] Registered in the program's catalogue with its project reference, and listed in `EveryPack`; a one-word name.
 - [ ] Tests written first, every file under 200 lines (tests 400), folders mirrored.
 

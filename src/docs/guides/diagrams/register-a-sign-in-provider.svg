@@ -276,7 +276,7 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       </g>
       <text class="crd-name quiet" x="50" y="370" text-anchor="start">The keys</text>
       <rect class="mrq-pill" x="20" y="380" width="149.2" height="22" rx="11" />
-      <text class="mrq-code" x="30" y="395" text-anchor="start">config/.env.secrets</text>
+      <text class="mrq-code" x="30" y="395" text-anchor="start">dotnet user-secrets</text>
       <text class="pic-text" x="20" y="422" text-anchor="start">Two settings per provider.</text>
       <rect class="crd-quiet" x="459" y="336" width="437" height="100" rx="14" />
       <g class="crd-icon quiet" transform="translate(479 356) scale(0.75)">

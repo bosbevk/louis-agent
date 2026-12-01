@@ -28,7 +28,7 @@ Here's how a client gets made.
 `OllamaProvider` is core's `ILlmProvider` seam made real, and there's only ever one of it. Its name is `ollama`.
 
 When core asks it for a client with `Create(options)`, it builds OllamaSharp's client over an `HttpClient`. The
-address is `LLM_ENDPOINT`, or Ollama's own port on this machine, `http://localhost:11434`, when that's not set.
+address is the profile's `Endpoint`, or Ollama's own port on this machine, `http://localhost:11434`, when that's not set.
 
 Only this library knows OllamaSharp. Core asks for a client by the provider's name, and the registry,
 `LlmClientFactory`, finds this one and wraps what it builds.
@@ -64,13 +64,14 @@ src/tests/engine/LouisAgent.Core.Ollama.Tests/   # the timeout, the address, the
 
 ## Configuration
 
-You pick it with `LLM_PROVIDER=ollama`, and name the model with `LLM_MODEL`. `LLM_ENDPOINT` says where Ollama is;
-when it's not set, that's `http://localhost:11434`.
+A model profile under `Llm:Profiles` picks it with `"Provider": "ollama"`, and names the model with `Model`. Its
+`Endpoint` says where Ollama is; when it's not set, that's `http://localhost:11434`. The coding programs list two such
+profiles, `ollama` and `ollama-triage`, and `Llm:Profile` names the one a host runs.
 
-Core's `LlmOptions` reads these. When `LLM_PROVIDER` isn't set but `LLM_MODEL` is, it picks this provider for any
-model whose name doesn't start with `claude`. It also knows which local models can't take tools: on Ollama, a model
-whose name starts with `llama2`, `codellama`, `deepseek-r1`, `deepseek-coder` or `qwen2` gets none, and every other
-model does. `LLM_SUPPORTS_TOOLS=true` or `false` overrides that guess.
+Core's `LlmOptions` reads these. A profile has to name this provider, since one that names none gets Anthropic. Core
+also knows which local models can't take tools: on Ollama, a model whose name starts with `llama2`, `codellama`,
+`deepseek-r1`, `deepseek-coder` or `qwen2` gets none, and every other model does. The profile's `SupportsTools`, `true`
+or `false`, overrides that guess.
 
 ## Tests
 

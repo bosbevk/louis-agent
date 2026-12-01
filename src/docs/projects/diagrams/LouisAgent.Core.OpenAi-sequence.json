@@ -11,9 +11,9 @@
       { "id": "server", "label": "Your endpoint", "icon": "server", "tone": "red" }
     ],
     "steps": [
-      { "step": "message", "from": "host", "to": "factory", "text": "AgentHost.Build asks Create(options), LLM_PROVIDER=openai-compatible" },
+      { "step": "message", "from": "host", "to": "factory", "text": "AgentHost.Build asks Create(options), the profile's Provider openai-compatible" },
       { "step": "message", "from": "factory", "to": "provider", "text": "Create(options)" },
-      { "step": "block", "block": "alt", "label": "no LLM_ENDPOINT",
+      { "step": "block", "block": "alt", "label": "no Endpoint",
         "steps": [ { "step": "reply", "from": "provider", "to": "factory", "text": "throws EndpointRequired" } ],
         "else": [ { "label": "an endpoint",
           "steps": [ { "step": "reply", "from": "provider", "to": "factory", "text": "the SDK's chat client, the key or \"none\"" } ] } ] },

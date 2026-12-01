@@ -70,7 +70,7 @@
         "step": "reply",
         "from": "A",
         "to": "F",
-        "text": "the two markers, the prefix\u0027s lifetime from LLM_CACHE_TTL"
+        "text": "the two markers, the prefix\u0027s lifetime from the profile's CacheTtl"
       },
       {
         "step": "reply",

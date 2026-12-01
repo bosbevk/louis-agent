@@ -16,12 +16,15 @@ make no model call.
 
 ![Checking a provider: run the probe, compare each ledger line with the raw counts, and add the model's prices if it has none](diagrams/change-the-usage-probe-flow.svg)
 
-1. **Run the probe** with the provider set in `config/.env`, or a profile picked for one run. The requests are small,
-   but they're real, so they cost a little.
+1. **Run the probe** on its launch profile's model, Claude Haiku with the key from your `louis-agent` user secrets, or
+   on another provider named for one run. A launch profile's environment wins over the shell's, so another provider
+   runs without it, its whole profile given as environment names. The requests are small, but they're real, so they
+   cost a little.
 
    ```bash
-   LLM_PROFILE=ollama dotnet run --project src/tools/LouisAgent.UsageProbe
-   LLM_PROFILE=ollama LLM_MODEL=qwen2.5:0.5b dotnet run --project src/tools/LouisAgent.UsageProbe
+   dotnet run --project src/tools/LouisAgent.UsageProbe
+   Llm__Profile=ollama Llm__Profiles__ollama__Provider=ollama Llm__Profiles__ollama__Model=qwen2.5:0.5b \
+     dotnet run --project src/tools/LouisAgent.UsageProbe --no-launch-profile
    dotnet run --project src/tools/LouisAgent.UsageProbe -- --think        # is thinking text returned?
    ```
 
@@ -50,7 +53,7 @@ that leaves out cached tokens.
 
 ```bash
 dotnet run --project src/tools/LouisAgent.UsageProbe -- --ledger logs/usage-2026-10.jsonl       # price and total it
-dotnet run --project src/tools/LouisAgent.UsageProbe -- --cache-gaps logs/usage-2026-10.jsonl   # which LLM_CACHE_TTL fits
+dotnet run --project src/tools/LouisAgent.UsageProbe -- --cache-gaps logs/usage-2026-10.jsonl   # which CacheTtl fits
 ```
 
 Both use the same records and totals as every host (`UsageReport.Total`), so their numbers agree with what a chat

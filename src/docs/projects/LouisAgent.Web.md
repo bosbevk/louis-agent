@@ -470,7 +470,7 @@ asks `WordPace` (`Pacing/` in the shared `LouisAgent.SessionStream`) how much sh
 second while little is waiting, and with more waiting fast enough to show it within a second, so the pace grows with
 what is waiting and never jumps, and faster again once the answer is done, so the last couple of hundred
 letters show in about a second and a quarter. An answer already done when its caption draws, as after a reload, shows
-whole at once. So does one the server already paced: when the engine's `STREAM_PACE` is on, the API answers the turn
+whole at once. So does one the server already paced: when the engine's `Agent:StreamPace` is on, the API answers the turn
 with the header `Stream-Paced: on` before its first word, `AgentApi` tells the chat runner, which marks the turn
 `ServerPaced`, and the caption shows its words as they come, since pacing them twice would only add lag. louis-agent.dev's
 API paces, so its guide's words are paced there, once; a page on an API that doesn't pace keeps its own pacer. On its

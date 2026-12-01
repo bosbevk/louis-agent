@@ -4,7 +4,7 @@
 > which settings to fill. **Elsewhere:** how the sign-in works in [LouisAgent.Accounts](../projects/LouisAgent.Accounts.md);
 > why these three and not Facebook or X in [F61 (history)](https://github.com/bosbevk/louis-agent/blob/20f28c9f/src/docs/plans/F61-accounts-and-azure.md).
 
-![Signing in through Google, Microsoft or LinkedIn, each with its callback, and the keys in the secrets file](diagrams/register-a-sign-in-provider.svg)
+![Signing in through Google, Microsoft or LinkedIn, each with its callback, and the keys in the user secrets](diagrams/register-a-sign-in-provider.svg)
 
 A provider turns on only when both of its keys are set. So a site with no keys has password sign-in alone, and a
 provider's button appears as soon as its keys do. You can add the providers one at a time.
@@ -17,12 +17,15 @@ both places, add both addresses.
 
 ## Steps
 
-![The steps: make the app at the provider, put its two keys in the secrets file, recreate the stack, and the button is on /login](diagrams/register-a-sign-in-provider-flow.svg)
+![The steps: make the app at the provider, put its two keys in the user secrets, recreate the stack, and the button is on /login](diagrams/register-a-sign-in-provider-flow.svg)
 
 1. **Make the app at the provider**, as its row in the table says, and copy its client ID and secret.
-2. **Put the two keys in the demo's `config/.env.secrets`**, under the names in the table. Never put them in a
-   compose or YAML file.
-3. **Recreate the stack** with `docker compose … up -d`. The keys reach `puls` through its env files.
+2. **Put the two keys in the program's user secrets**, under the settings in the table:
+   `dotnet user-secrets set "Accounts:Google:ClientId" "…" --id <its store>`, and the same for the secret. Never put
+   them in a settings, compose or YAML file. For a site in Azure, `deploy.ps1 secrets` carries them from the store to
+   the vault.
+3. **Recreate the stack**: run the stack's `docker/settings.ps1`, which writes its secrets file from the store, then
+   `docker compose … up -d`.
 4. **Open `/login`.** The provider's button is there.
 
 | Provider | Where | What to make | Callback | Settings |

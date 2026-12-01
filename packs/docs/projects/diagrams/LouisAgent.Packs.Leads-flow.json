@@ -7,7 +7,7 @@
     "nodes": [
       { "id": "agent", "shape": "terminal", "label": "An agent\nthe guide or a showroom business", "icon": "chip", "tone": "violet" },
       { "id": "tool", "label": "LeadTools.SendLead\nname, contact, wants", "icon": "mail", "tone": "green" },
-      { "id": "seam", "shape": "decision", "label": "ILeadSender\npicked by RESEND_API_KEY", "icon": "search", "tone": "teal" },
+      { "id": "seam", "shape": "decision", "label": "ILeadSender\npicked by Packs:Leads:ApiKey", "icon": "search", "tone": "teal" },
       { "id": "resend", "label": "ResendLeadSender", "icon": "mail", "tone": "green" },
       { "id": "log", "label": "LogLeadSender\nthe PC and the tests", "icon": "file", "tone": "green" },
       { "id": "api", "label": "Resend\nto Packs:Leads:To", "icon": "cloud", "tone": "red" },

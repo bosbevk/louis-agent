@@ -79,8 +79,8 @@ After each answer, including stopped and failed ones, a grey line goes to **stde
 
 With a single prompt (`-- "…"`), that line leaves out the session total, since one prompt is the whole session. And
 because it's on stderr, stdout stays the answer alone, which is what a script wants. You only get the line when the
-ledger is on, meaning `LOG_DIRECTORY` is set. The cost is shown in the display currency, `DISPLAY_CURRENCY` or the
-region's.
+ledger is on, meaning `Agent:LogDirectory` is set. The cost is shown in the display currency, `Agent:DisplayCurrency`
+or the region's.
 
 In the usage ledger, each run is one session of its own, named `cli_` and a new id, and each answer one turn of it.
 
@@ -88,10 +88,12 @@ In the usage ledger, each run is one session of its own, named `cli_` and a new 
 
 ### 6. Finding its files
 
-It reads its settings from the `config/` folder `CONFIG_DIRECTORY` names. Without that, it looks for the nearest
-`config/` folder that holds a `.env` or `.env.secrets`, from the folder you run it in and upwards. Each demo has its
-own `config/`, so you run the CLI from inside the demo's folder, or name the folder. In Docker, the compose file sets
-`CONFIG_DIRECTORY` to the coding demo's.
+It reads its settings as every .NET host does, from the program's `appsettings.json` in the folder it starts in, then
+the environment's file, `appsettings.Development.json` from Rider's profile or `appsettings.Docker.json` in a
+container, then, in Development, the program's user secrets, and last the environment. So you run it from the
+program's own folder, as Rider does. Started anywhere else, `AppSettingsFile` stops it at once with a message that
+names the folder it looked in, rather than letting it run on nothing but defaults. In Docker, the image runs it from
+its own folder, where its files are.
 
 ![The terminal host: from your program through ConsoleChat to the engine and the output](diagrams/LouisAgent.Cli-diagrams.svg)
 

@@ -5,6 +5,9 @@
 >
 > **Spec:** [Optimisation §C](../specs/RESPONSE_OPTIMISATION.md) (toolsets) · [MODELS.md](../MODELS.md) (Ollama)
 >
+> **Settings:** a name in capitals here is a setting proposed before every setting became a key of its section; when
+> the work starts, each becomes a key, such as a model profile's own, under `Llm:Profiles`.
+>
 > **In the work log:** merged into [F15](F15-model-limits.md) (2026-10-19, [the platform plan](../../../ROADMAP.md):
 > most of it is sending `num_ctx`, which is F15's), so its line is gone; its work is on **F15 Model limits and local
 > models** under *Next*, Phase 9 ([work log](../work-log.md)) · **Removes the limitation:** local models get a
@@ -54,13 +57,13 @@ every ledger record of those turns has `input` ≤ 2,048.
 
 ## Design
 
-The window is F15's: `LLM_CONTEXT_TOKENS` (`.env.ollama` sets `2048`), sent to Ollama as `num_ctx`. F13's budget is
+The window is F15's: `LLM_CONTEXT_TOKENS` (the `ollama` profile sets `2048`), sent to Ollama as `num_ctx`. F13's budget is
 F15's per-model limit for it (the window minus the output reserve).
 
-`LLM_PROMPT=compact` (set by `.env.ollama`) makes `AgentHost.LoadSkills` build the system prompt from
+`LLM_PROMPT=compact` (set by the `ollama` profile) makes `AgentHost.LoadSkills` build the system prompt from
 `Skills/local.md` and a generated one-line-per-tool list, instead of every skill file.
 
-Toolset from F5's `AGENT_TOOLSETS`, set in `.env.ollama`.
+Toolset from F5's `AGENT_TOOLSETS`, set beside the `ollama` profile.
 
 `ContextBudget` (new, core) estimates tokens (characters ÷ 4 to start; step 1 measures how far off that is for
 Ollama), and fits the history per request: tool results first, then oldest turns. It runs in `AgentEngine` before each
@@ -77,7 +80,7 @@ request with no extra model calls. If F9 lands first, F13 reuses its clearing of
    Ollama's count. Record it in MODELS.md. *No production code.*
 2. **Compact prompt.** `Skills/local.md`, `LLM_PROMPT=compact`. *Test:* the compact prompt is under 500 tokens
    (estimated) and lists exactly the loaded tools.
-3. **Toolset for local** through F5 (`AGENT_TOOLSETS` in `.env.ollama`) and the start-up size check. *Test:* over
+3. **Toolset for local** through F5 (`AGENT_TOOLSETS` beside the `ollama` profile) and the start-up size check. *Test:* over
    budget fails start-up with the sizes; under budget logs them.
 4. **`ContextBudget`: fit the history.** *Test:* a long scripted history is trimmed to the budget, tool results before
    turns, system prompt and latest message kept; no budget = untouched.

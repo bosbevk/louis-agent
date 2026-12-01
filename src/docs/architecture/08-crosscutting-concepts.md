@@ -8,12 +8,14 @@
 
 ## Security
 
-Settings live in `config/.env` and secrets in `config/.env.secrets`. Both are ignored by git, and you create each from
-its `.example` file. `LlmOptions.ToString()` never prints the key, and no `.env` file but the templates is copied into
-an image (the root `.dockerignore` sees to that).
+A program's settings live in its `appsettings.json`, every one at its default, and no secret is ever in a file of the
+repository. On a developer's machine the keys are in the user secrets, outside the repository; a container is given
+them through a git-ignored `config/secrets*.env` file that the stack's `docker/settings.ps1` writes from them; in
+Azure they come from the vault. `LlmOptions.ToString()` never prints the key, and no `.env` file but the templates is
+copied into an image (the root `.dockerignore` sees to that).
 
 A path the agent uses must be relative and stay inside the workspace, and symbolic links aren't followed. Secret files
-can't be read or written: `.env*` (but not templates such as `.env.example`), `*.pem`, `*.key`, `*.pfx`,
+can't be read or written: `.env*` (but not templates such as `.env.example`), `*.env`, `*.pem`, `*.key`, `*.pfx`,
 `credentials.json`, `secrets.json`, `appsettings.development.json` and SSH keys. Search skips them, and the web app
 never shows their git diffs.
 
@@ -33,7 +35,7 @@ signals, and the browser says what it is instead of passing itself off as a pers
 *Decided in:* [ADR 0038](../adr/0038-the-browser-says-what-it-is.md), [ADR 0068](../adr/0068-every-fetch-obeys-robots-txt.md).
 
 A host that serves the agent's tools over the network, the API or the MCP server over HTTP, fails closed. Without a
-key it refuses to start, unless `AGENT_AUTH=off` says it may be open on purpose, and a key that is set is always
+key it refuses to start, unless its `Auth` setting (`Api:Auth`, `Mcp:Auth`) set to `off` says it may be open on purpose, and a key that is set is always
 checked. On a developer's machine these hosts are published on `127.0.0.1` only.
 
 The web app renders markdown without raw HTML, and only allows http(s) and mailto links. And pushing stays with you:
@@ -56,7 +58,7 @@ Logging is `ILogger` with Serilog behind it (`Logging/AgentLogging`). Every line
 `{Area}LogMessage` in core, or a host's own in its `Messages/`), and its holes are kept as fields.
 
 The console gets the lines on stderr only, because stdout carries ACP and MCP. Each is tagged `[INFO]`, `[WARN]`,
-`[ERROR]` or with the call's own tag (`[TOOL]`, `[MCP]`, `[orchestrator]`). With `LOG_DIRECTORY` set (`/logs` in
+`[ERROR]` or with the call's own tag (`[TOOL]`, `[MCP]`, `[orchestrator]`). With `Agent:LogDirectory` set (`/logs` in
 compose, which is `logs/` on the host and ignored by git), each process also writes a run file,
 `agent-{host}-{timestamp}-{pid}.log`, with the same lines and their times. That matters because containers run with
 `--rm`, so their own logs vanish when they exit.
@@ -92,8 +94,9 @@ dotnet test louis-agent-solution.sln
 
 ## Configuration
 
-Every setting is in [SETUP.md](../SETUP.md), and a demo's `config/.env.example` lists them with their defaults. The
-model's settings live in LLM profiles, picked by `LLM_PROFILE`, as [MODELS.md](../MODELS.md) explains. A setting that is
+Every setting is in [SETUP.md](../SETUP.md), and each program's `appsettings.json` lists the ones it reads with their
+defaults, a file its settings test writes and holds. The model's settings live in profiles under `Llm:Profiles`,
+picked by `Llm:Profile`, as [MODELS.md](../MODELS.md) explains. A setting that is
 a choice is an enum, parsed once where it enters, with `SettingChoice.TryParse`.
 
 *Decided in:* [ADR 0024](../adr/0024-choices-are-enums.md).

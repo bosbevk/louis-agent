@@ -10,7 +10,7 @@
       { "id": "read", "label": "A budget,\nread strictly?", "icon": "branch", "tone": "green", "shape": "decision" },
       { "id": "address", "label": "Its id the\naddress's?", "icon": "branch", "tone": "green", "shape": "decision" },
       { "id": "problems", "label": "FindProblems()\nnames none?", "icon": "branch", "tone": "green", "shape": "decision" },
-      { "id": "salt", "label": "For each visitor:\na VISITOR_SALT?", "icon": "branch", "tone": "green", "shape": "decision" },
+      { "id": "salt", "label": "For each visitor:\na VisitorSalt?", "icon": "branch", "tone": "green", "shape": "decision" },
       { "id": "refused", "label": "400, in words", "icon": "shield", "tone": "red", "shape": "terminal" },
       { "id": "kept", "label": "Kept by its id\n204", "icon": "stack", "tone": "violet", "shape": "terminal" }
     ],

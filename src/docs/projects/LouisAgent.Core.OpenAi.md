@@ -30,9 +30,10 @@ Here's how a client gets made.
 `OpenAiCompatibleProvider` is core's `ILlmProvider` seam made real, and there's only ever one of it. Its name is
 `openai-compatible`.
 
-When core asks it for a client with `Create(options)`, it first checks for `LLM_ENDPOINT`. Without an address
-there's nothing to talk to, so it refuses, with an error that names `LLM_ENDPOINT`. With one, it builds the OpenAI
-SDK's client for the model `LLM_MODEL` names.
+When core asks it for a client with `Create(options)`, it first checks the profile has an `Endpoint`. Without an
+address there's nothing to talk to, so it refuses, with an error that names the setting,
+`Llm:Profiles:<profile>:Endpoint`. With one, it builds the OpenAI SDK's client for the model the profile's `Model`
+names.
 
 Only this library knows the OpenAI SDK. Core asks for a client by the provider's name, and the registry,
 `LlmClientFactory`, finds this one and wraps what it builds.
@@ -68,9 +69,10 @@ src/tests/engine/LouisAgent.Core.OpenAi.Tests/   # the endpoint rule, a client w
 
 ## Configuration
 
-You pick it with `LLM_PROVIDER=openai-compatible` and name the model with `LLM_MODEL`. `LLM_ENDPOINT` is
-required, and `LLM_API_KEY` is optional. Core never picks this provider by itself, so `LLM_PROVIDER` has to say it.
-Every model here is taken to accept tools, unless `LLM_SUPPORTS_TOOLS=false` says otherwise.
+A model profile under `Llm:Profiles` picks it with `"Provider": "openai-compatible"` and names the model with
+`Model`. Its `Endpoint` is required, and its `ApiKey` is optional. Core never picks this provider by itself, since a
+profile that names none gets Anthropic, so the profile has to say it. Every model here is taken to accept tools,
+unless the profile's `SupportsTools` set to `false` says otherwise.
 
 ## Tests
 

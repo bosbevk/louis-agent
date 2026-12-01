@@ -190,8 +190,8 @@ neither is a setting of theirs.
 | `Evals:JudgeModel` | The judge's model, on the host's provider | The host's own model |
 | `Evals:TurnTime` | How long the agent may take over one turn before its answer starts | 10 minutes |
 
-A live run also needs the engine's replay folder, `REPLAY_DIRECTORY`, so every live run can be replayed; the site's
-compose file and its Azure app set it to `/data/recordings`. Nothing is recorded unless a session asks to, and a
+A live run also needs the engine's replay folder, `Agent:ReplayDirectory`, so every live run can be replayed; the
+site's container and Azure settings files set it to `/data/recordings`. Nothing is recorded unless a session asks to, and a
 visitor's never does.
 
 ## Tests

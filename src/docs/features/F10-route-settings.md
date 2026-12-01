@@ -4,6 +4,10 @@
 >
 > **Spec:** [Optimisation §E](../specs/RESPONSE_OPTIMISATION.md)
 >
+> **Settings:** a name in capitals here is a setting proposed before every setting became a key of its section; when
+> the work starts, each becomes a key. Two are built: the chat's tool rounds are `Limits:Turns:ToolRounds`, and the
+> thinking level is a model profile's `Thinking`.
+>
 > **In the work log:** **F10 Settings per role and per session** under *Later* ([work log](../work-log.md);
 > [the platform plan](../../../ROADMAP.md)) · **Replaces:** the known limitation "10 tool rounds per message"
 
@@ -17,14 +21,14 @@ lets each route have its own thinking level and tool-round limit, fixed per sess
 so that a fix needs fewer "continue" round-trips.
 
 *Given* a session created with `{ "profile": "task" }` (the orchestrator does this) *then* it uses
-`AGENT_TASK_MAX_TOOL_ROUNDS` (default 30); chats keep `AGENT_MAX_TOOL_ROUNDS` (default 10). *Given* the benchmark
+`AGENT_TASK_MAX_TOOL_ROUNDS` (default 30); chats keep `Limits:Turns:ToolRounds` (default 10). *Given* the benchmark
 *then* "continue" messages per fix drop (from 2–3 today) and the fix rate holds.
 
 **F10-S2 — Thinking per route.** As an *operator*, I want thinking set per route, so that classification-style work
 doesn't pay for deep reasoning.
 
 *Given* the orchestrator *then* its triage uses `ORCHESTRATOR_THINKING` (default `low`); louis-agent's chats and tasks
-keep `LLM_THINKING`. *And* a session's thinking level never changes mid-session.
+keep their profile's `Thinking`. *And* a session's thinking level never changes mid-session.
 
 **F10-S3 — Moved to [F16 Summariser](F16-summariser.md)** (2026-10-11): the summary model is the summariser's own
 setting (`SUMMARY_MODEL`), and F16 comes before F9.
@@ -52,12 +56,13 @@ orchestrator's model and cache policy to its route, so `RouteProfile` should be 
 
 ## Implementation steps
 
-1. **Settings:** `AGENT_MAX_TOOL_ROUNDS`, `AGENT_TASK_MAX_TOOL_ROUNDS`, `ORCHESTRATOR_THINKING`.
+1. **Settings:** the task's own tool rounds beside `Limits:Turns:ToolRounds`, `AGENT_TASK_MAX_TOOL_ROUNDS`, and
+   `ORCHESTRATOR_THINKING`.
    *Test:* parsing and defaults.
 2. **Per-profile pipelines.** *Test:* a scripted loop of 15 rounds stops at 10 under `chat` and completes under `task`.
 3. **`POST /sessions` profile + `LouisAgentClient` sends `task`.** *Test:* tags/profile reach the session.
 4. **Orchestrator thinking.** *Test:* triage requests carry the low reasoning effort (recording fake client).
-5. **Thinking-mode spike** (S4): compare request bodies for each `LLM_THINKING` level with the wrapper vs the SDK mode;
+5. **Thinking-mode spike** (S4): compare request bodies for each `Thinking` level with the wrapper vs the SDK mode;
    replace or document.
 6. **Benchmark:** continues per fix, cost per fix, fix rate; record against M3.
 7. **Docs:** SETUP, MODELS (thinking per route), AGENT_COMMUNICATION (`profile` on `POST /sessions`), CLAUDE.md known

@@ -21,7 +21,7 @@
         "id": "factory",
         "icon": "settings",
         "tone": "violet",
-        "label": "LlmClientFactory (core): by\nLLM_PROVIDER\u0027s name"
+        "label": "LlmClientFactory (core): by\nthe profile Provider\u0027s name"
       },
       {
         "id": "provider",

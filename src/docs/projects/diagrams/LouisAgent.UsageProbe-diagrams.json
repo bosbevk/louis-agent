@@ -64,14 +64,14 @@
         "id": "env",
         "icon": "settings",
         "tone": "green",
-        "label": "EnvFile"
+        "label": "This PC's culture"
       },
       {
         "id": "file",
         "shape": "data",
         "icon": "file",
         "tone": "amber",
-        "label": "config/.env"
+        "label": "The Agent:HostCulture\nline to add"
       }
     ],
     "edges": [

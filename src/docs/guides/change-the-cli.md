@@ -19,8 +19,10 @@ dotnet run --project demos/louis-agent/hosts/LouisAgent.CodingCli               
 dotnet run --project demos/louis-agent/hosts/LouisAgent.CodingCli -- "What branch am I on?"   # one prompt, the answer alone on stdout
 ```
 
-It finds `config/.env` and the repository root from any folder inside the repository. In Rider, the coding demo's run
-profile is in its `Properties/launchSettings.json`.
+It reads its `appsettings.json` from the folder it starts in, so run it from the program's own folder, as Rider does;
+started anywhere else, it stops at once and names the folder it looked in. In Rider, the coding demo's run profile is
+in its `Properties/launchSettings.json`, and runs it as Development, which reads `appsettings.Development.json` and
+your user secrets.
 
 ## Change how a turn is shown
 

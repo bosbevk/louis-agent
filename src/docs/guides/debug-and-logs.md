@@ -12,9 +12,9 @@
 Every tool call is logged to stderr, as `[TOOL] -> Name(args)` when it starts and `[TOOL] <- Name: result` (or
 `failed: …`) when it ends. By default the arguments, the result and a failure's quoted reason show only as hashes and
 lengths (`area=#3f9c0a1b2d4e (10)`). So a log tells you what ran and how it ended, but never what the user typed.
-`LOG_CONTENT=full` shows the values, and is for your own machine only.
+`Agent:LogContent` set to `full` shows the values, and is for your own machine only.
 
-In Docker the logs are kept in `logs/`, and `docker logs louis_agent_api` shows the API's. With `LOG_DIRECTORY` set,
+In Docker the logs are kept in `logs/`, and `docker logs louis_agent_api` shows the API's. With `Agent:LogDirectory` set,
 each process writes its run file there. The orchestrator's lines are tagged `[orchestrator]`, and louis-agent's
 progress under it `[louis-agent]`.
 
@@ -39,7 +39,8 @@ Start it once, beside the stacks: `docker compose -f demos/louis-agent/docker/do
 span, `invoke_agent puls`, a `chat` span per model request and an `execute_tool` per tool call, and nested under the
 tool call that handed it over, the cook's own `invoke_agent`. The *Structured logs* tab has the same turn's lines,
 each template hole a field, filtered by `service.name`. It keeps everything in memory: a restart forgets it. For
-Rider and `dotnet run`, set `OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4317` in `config/.env`. With the dashboard
+Rider and `dotnet run`, set `OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4317` in the run's environment, in the
+launch profile or the shell. With the dashboard
 down, everything works as before and no error line appears.
 
 ## What to log at which level
@@ -63,7 +64,7 @@ file is touched, with no sweep across the code, the Boy Scout Rule, the way ADR 
 
 ## The usage ledger
 
-Every model request is in `{LOG_DIRECTORY}/usage-YYYY-MM.jsonl` (tokens, cost, host, session, turn, fix and run; no
+Every model request is in `usage-YYYY-MM.jsonl`, in the folder `Agent:LogDirectory` names (tokens, cost, host, session, turn, fix and run; no
 prompt text). Total one with:
 
 ```bash
@@ -75,7 +76,8 @@ dotnet run --project src/tools/LouisAgent.UsageProbe -- --ledger logs/usage-YYYY
 After changing the web app or the API, rebuild the `api` image. After changing core, rebuild every image you use. A
 Rider chat keeps its container until you start a **New Chat**.
 
-After changing `config/.env.secrets`, recreate the containers with `docker compose … up -d`. A `restart` keeps the old
+After changing a key in your user secrets, run the stack's `docker/settings.ps1` to write its secrets file again,
+then recreate the containers with `docker compose … up -d`. A `restart` keeps the old
 environment, so the new key never arrives. A changed prompt is a change to whatever project embeds it, so rebuild the
 images that use it.
 

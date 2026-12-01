@@ -44,7 +44,7 @@
     ],
     "relations": [
       { "from": "provider", "to": "seam", "kind": "implements" },
-      { "from": "provider", "to": "client", "kind": "creates", "word": "at LLM_ENDPOINT" },
+      { "from": "provider", "to": "client", "kind": "creates", "word": "at the profile's Endpoint" },
       { "from": "provider", "to": "message", "kind": "uses", "word": "no endpoint" }
     ]
   }

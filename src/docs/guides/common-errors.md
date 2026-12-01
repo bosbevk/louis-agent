@@ -6,20 +6,20 @@
 
 ![Common errors, in five groups: keys and start-up, the model, skills and bash, prices and the web, the build](diagrams/common-errors.svg)
 
-Find the message you got in the left column. The settings files named here are your demo's, in
-`demos/{demo}/config/`.
+Find the message you got in the left column. A setting named here is a key of the program's `appsettings.json`, and a
+secret is set in your user secrets, `dotnet user-secrets set "<key>" "<value>" --id <store>` ([Setup](../SETUP.md)).
 
 | You see | What it means | Fix |
 |---|---|---|
-| "ANTHROPIC_API_KEY (or LLM_API_KEY) is required for provider 'anthropic'" | The host has no key for the model | Set it in `config/.env.secrets` |
-| "AGENT_API_KEY is required: set it in config/.env.secrets, or set AGENT_AUTH=off …", or "MCP_API_KEY (or AGENT_API_KEY)" from the MCP server over HTTP | The host fails closed: with no key, it refuses to serve ([FX18](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/fixes/FX18-auth-fails-closed.md)) | Set the key, or set `AGENT_AUTH=off` in `config/.env` on a machine whose ports stay on `127.0.0.1`. Then recreate the containers with `up -d`, since `restart` keeps the old environment |
+| "The profile's ApiKey (Llm:Profiles:<profile>:ApiKey, a secret) is required for provider 'anthropic'" | The host has no key for the model | Set `Llm:Profiles:anthropic:ApiKey` in your user secrets; for a container, run its `docker/settings.ps1` and recreate it |
+| "Api:ApiKey is required: set it in the host's user secrets or its key vault, or set Api:Auth to Off …", or the same for `Mcp:ApiKey` from the MCP server over HTTP | The host fails closed: with no key, it refuses to serve ([FX18](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/fixes/FX18-auth-fails-closed.md)) | Set the key, or set `Api:Auth` (or `Mcp:Auth`) to `off` in the program's development settings on a machine whose ports stay on `127.0.0.1`. Then recreate the containers with `up -d`, since `restart` keeps the old environment |
 | "prompt is too long" | Something put a huge result into the history | Look in `logs/oversized-tool-results.jsonl` for what it was |
 | "adaptive thinking is not supported on this model" | A Claude model older than 4.6 that our list of thinking-budget models doesn't name | Add its prefix to `ThinkingBudgetModelPrefixes` in `LouisAgent.Core.Anthropic`'s `ThinkingBudget` |
 | Skill not found | `UseSkill` answers with the skills it may use instead | Check that the session has the `skills` toolset, that the skill's folder is in `demos/louis-agent/skills/` (a draft, in `drafts/`, is only its own chat's), that its folder name and its `SKILL.md`'s `name` match exactly, and, for one you dropped in by hand, that `ReloadSkills` has run since |
-| bash not found on Windows | No bash was found | Install Git for Windows, or set `BASH_PATH` to `bash.exe`. WSL's bash is never used |
+| bash not found on Windows | No bash was found | Install Git for Windows, or set `Agent:Scripts:BashPath` to `bash.exe`. WSL's bash is never used |
 | 400 "Invalid `signature` in `thinking` block … bound to a different conversation" | The system prompt or the tool list changed under earlier thinking. Since [FX4](../fixes/README.md) a chat keeps the ones it started with, and a resumed chat on moved tools strips or drops the stale thinking, so this means something edited a request after the engine built it | Find what changed the request: a middleware or adapter that rewrites the tools or the system prompt |
-| "Price table …" stopping start-up: not valid, empty, a negative price, or a bad `long_prompt.above_tokens` | The price table can't be used | Fix `config/prices.json`, or the table `PRICES_FILE` or `PRICES_URL` points at. Every model needs all five prices, and none may be negative |
-| "[WARN] No price table" | There is no price table, so costs are recorded as unknown | Set `PRICES_FILE` to price them |
+| "Price table …" stopping start-up: not valid, empty, a negative price, or a bad `long_prompt.above_tokens` | The price table can't be used | Fix `config/prices.json`, or the table `Agent:PricesFile` or `Agent:PricesUrl` points at. Every model needs all five prices, and none may be negative |
+| "No price table: Agent:PricesFile is unset …" or "No price table at …" | There is no price table, so costs are recorded as unknown | Set `Agent:PricesFile` to a table, such as the demo's `config/prices.json`, to price them |
 | "…'s robots.txt disallows reading …", "…'s robots.txt couldn't be read …" or "… says no to AI readers …" | The site or the page said no to automated readers, or its `robots.txt` was down. Every fetch and browser visit obeys that ([ADR 0068](../adr/0068-every-fetch-obeys-robots-txt.md)) | Nothing to fix: that page isn't read. A replay that ends in "couldn't be read" is an old recording with no `robots.txt` in it |
 | "Model '…' isn't pulled into Ollama" from the usage probe, or a 404 from Ollama | Ollama doesn't have that model | `docker exec louis_ollama ollama pull <model>` |
 | Razor errors, such as RZ1021, in `.razor` files your change didn't touch | The code is fine. The compiler servers that `dotnet build` leaves running in the background are holding an old state. Why they go stale isn't known | Run `dotnet build-server shutdown`, then build again. It stops the MSBuild, Razor and C# compiler servers, and `--razor` stops only Razor's ([dotnet build-server](https://learn.microsoft.com/dotnet/core/tools/dotnet-build-server)) |

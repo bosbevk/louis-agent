@@ -8,8 +8,9 @@ Louis Agent is an AI agent that works on your repository with real tools: it rea
 
 ![Quick start: start the web app, Puls, Rider or the CLI, try a first prompt, read what it did and what it cost](diagrams/QUICK_START_AGENT.svg)
 
-Set up the coding agent's `config/` first ([its setup](SETUP.md)): at least `ANTHROPIC_API_KEY` in
-`demos/louis-agent/config/.env.secrets`.
+Set up the coding agent first ([its setup](SETUP.md)): at least the model's key in your user-secrets store,
+`Llm:Profiles:anthropic:ApiKey` under the id `louis-agent`, and `config/secrets.env` written from it by
+`demos/louis-agent/docker/settings.ps1`.
 
 ## Ways to talk to it
 
@@ -107,18 +108,20 @@ These commands work in the CLI, Rider and the web app, and are never sent to the
 ## What it costs
 
 Every answer says what it used: a grey line on stderr in the CLI, a quiet line under the answer in the web app (with
-the chat's total above the message box), and in Rider when `USAGE_IN_CHAT=true`:
+the chat's total above the message box), and in Rider when `Agent:UsageInChat` is `true`:
 
 ```
 turn: 3 requests · 28k tokens (26k cached) · $0.006 · session $0.04
 ```
 
-Costs are shown in your PC's currency once `HOST_CULTURE` is set (run
-`dotnet run --project src/tools/LouisAgent.UsageProbe -- --host-culture` once): `R0.11`, with the rate and the dollars
+Costs are shown in your PC's currency once `Agent:HostCulture` is set (run
+`dotnet run --project src/tools/LouisAgent.UsageProbe -- --host-culture` once; it prints the line to add to each
+program's `appsettings.Development.json`): `R0.11`, with the rate and the dollars
 charged in `/usage`; the web app's sidebar can pick another currency. `/usage` gives the session's totals by purpose and
 by token kind. Local models are priced at $0; a model missing from
-`demos/louis-agent/config/prices.json` shows "price unknown". Every request is also in the usage ledger
-(`{LOG_DIRECTORY}/usage-YYYY-MM.jsonl`); outside Docker, set `LOG_DIRECTORY` (an absolute path) to see the line at all.
+`demos/louis-agent/config/prices.json` shows "price unknown". Every request is also in the usage ledger, `usage-YYYY-MM.jsonl` in the folder `Agent:LogDirectory` names:
+`demos/louis-agent/logs/`, in a container and in a run from Rider alike. With no folder set, no usage is kept and the
+line isn't shown.
 
 ## Tips
 
@@ -130,10 +133,14 @@ by token kind. Local models are priced at $0; a model missing from
 
 ## Troubleshooting
 
-- **"ANTHROPIC_API_KEY (or LLM_API_KEY) is required"** — add the key to `demos/louis-agent/config/.env.secrets` and restart.
-- **The web app says the API needs a key** — enter `AGENT_API_KEY` in the sidebar's API key field.
-- **Committing from the web app fails with an identity error** — set `GIT_AUTHOR_*` / `GIT_COMMITTER_*` in
-  `demos/louis-agent/config/.env.secrets` and restart the api container.
+- **"The profile's ApiKey (Llm:Profiles:<profile>:ApiKey, a secret) is required"** — set the key in the store
+  (`dotnet user-secrets set "Llm:Profiles:anthropic:ApiKey" "your key" --id louis-agent`), run
+  `demos/louis-agent/docker/settings.ps1`, and recreate the container with `up -d`.
+- **The web app says the API needs a key** — enter the API's key, `Api:ApiKey` in your store, in the sidebar's API
+  key field.
+- **Committing from the web app fails with an identity error** — set `GIT_AUTHOR_NAME`, `GIT_AUTHOR_EMAIL`,
+  `GIT_COMMITTER_NAME` and `GIT_COMMITTER_EMAIL` in the store under those names (git reads them, no setting does),
+  run `settings.ps1`, and recreate the api container.
 - **A Rider chat behaves like old code** — start a **New Chat**; existing chats keep their container until closed.
 
 ---

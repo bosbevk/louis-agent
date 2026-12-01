@@ -297,8 +297,9 @@ The report's records, `NowReport`, `BusyItem`, `ShippedDay`, `ShippedItem` and `
 
 One setting, optional. `Now:GitHubToken` is a read-only GitHub token, read from the host's `Now` section by
 `NowOptions.From`, sent only on the calls that list the
-commits. It goes in the site's `config/.env.secrets`, and the framework's site's own `.env.secrets.framework` names
-it too. In the compose file both services read it from `.env.secrets`. In Azure the release script carries it as the
+commits. It goes in each site's user secrets, `louis-agent-site` and `louis-agent-framework`. In the compose file each
+service reads it from its own secrets file, which `docker/settings.ps1` writes from that store. In Azure the release
+script carries it as the
 vault secret `now-github-token`, one both apps share, and an app gets it only when the vault holds it. Unset, `/now`
 still works, reading GitHub as anyone does. [Setup](../SETUP.md) lists it with the other secrets, and the sites'
 [config README](../../site/config/README.md) says where it goes.

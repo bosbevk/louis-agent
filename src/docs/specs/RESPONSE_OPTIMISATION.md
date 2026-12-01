@@ -9,7 +9,7 @@ Built as features in [docs/features/](../features/README.md); each planned one i
 
 | Section | Feature | Status |
 |---|---|---|
-| §A Measure usage | [F1 Usage ledger](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/features/F01-usage-ledger.md), [F2 Prices and cost](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/features/F02-prices-and-cost.md), [F3 Show usage](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/features/F03-usage-display.md) | F1, F2 **done** (2026-10-10; a monthly `usage-YYYY-MM.jsonl`, not `usage.jsonl`; prices in a tracked `config/prices.json`, not `LLM_PRICE_*` settings); F3 planned |
+| §A Measure usage | [F1 Usage ledger](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/features/F01-usage-ledger.md), [F2 Prices and cost](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/features/F02-prices-and-cost.md), [F3 Show usage](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/features/F03-usage-display.md) | F1, F2 **done** (2026-10-10; a monthly `usage-YYYY-MM.jsonl`, not `usage.jsonl`; prices in a tracked `config/prices.json`, not per-model price settings); F3 planned |
 | §B Prompt caching | [F4 Prompt caching](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/features/F04-prompt-caching.md) | **done** (2026-10-11; two markers, the second automatic, instead of three; input cost −87% on the demo) |
 | §C Toolset profiles | [F5 Toolset profiles](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/features/F05-toolset-profiles.md) | **done** (2026-10-14; short benchmark: prefix ~48.5k → ~24.4k tokens, run $0.0488 → $0.0378; the full run waived). Went further than §C: a session names its toolsets when it opens, an engine per list, and sub-sessions on a peer (Puls's delegation, measured in [the delegation check](https://github.com/bosbevk/louis-agent/blob/pre-cl10/samples/sample-output-puls-check-repeat/README.md)) |
 | §D Bounded history | [F9 Bounded history](../features/F09-context-management.md) | planned |
@@ -61,7 +61,7 @@ verbatim until the session ends. Every session gets all tools, including Paymo a
 that will never use them.
 
 **What already works and stays:** streaming everywhere; oversized-result summarisation; cut-off tool calls are never
-run and the model is asked to continue; a 16,000-token output cap; thinking effort per `LLM_THINKING`.
+run and the model is asked to continue; a 16,000-token output cap; thinking effort per the model profile's `Thinking`.
 
 ## 3. Principles
 
@@ -90,12 +90,13 @@ The full design — the usage ledger, prices, estimates, budgets and how they ar
 for cache *writes* (see *What the Anthropic adapter reports* below).
 
 A recording middleware inside the tool loop reads usage from each request (from the last update when streaming), and
-writes one JSON line per request to `{LOG_DIRECTORY}/usage-YYYY-MM.jsonl`: host, session, turn, round, model, the four
+writes one JSON line per request to `usage-YYYY-MM.jsonl` in the folder `Agent:LogDirectory` names: host, session, turn, round, model, the four
 token kinds, reasoning, duration. *(Built in F1.)* The HTTP API adds a `usage` object to `message_delta` (Claude's own
 event shape already has it), so the web app can show tokens per reply and per chat; the CLI prints a one-line summary
 after each answer. The orchestrator adds tokens and an estimated cost per fix to `agent-comms.md` and `fixes.jsonl`,
 and a total to the run summary. Prices live in configuration, not in code: the tracked price table
-`config/prices.json` (or `PRICES_FILE` / `PRICES_URL`); without it, show tokens only. *(Built in F2; see the usage
+`config/prices.json`, which `Agent:PricesFile` names, or another host's through `Agent:PricesUrl`; without it, show
+tokens only. *(Built in F2; see the usage
 spec §4.2.)*
 
 **Accept when:** a demo run produces the usage ledger *(met, F1)*, and the comms log's run summary shows tokens per fix
@@ -174,7 +175,7 @@ order is tools → system → messages, so a marker on the system prompt also co
 
 | # | Where | Covers | How (Anthropic SDK 12.53) | Lifetime |
 |---|---|---|---|---|
-| 1 | The system prompt's last block | Tools + system prompt (47,424 tokens in the demo on Haiku 5.5) | A copy of the block, `new TextContent(text).WithCacheControl(ttl)` | `LLM_CACHE_TTL` (5m default, 1h) |
+| 1 | The system prompt's last block | Tools + system prompt (47,424 tokens in the demo on Haiku 5.5) | A copy of the block, `new TextContent(text).WithCacheControl(ttl)` | The profile's `CacheTtl` (5m default, 1h) |
 | 2 | Automatic: the request's top-level `cache_control` | The whole conversation so far; the API puts it on the last block and moves it forward | `MessageCreateParams.CacheControl` through `RawRepresentationFactory` | Always 5 minutes |
 
 *Planned, not built:* a separate marker on the last tool (it only helps when the system prompt changes but the tools
@@ -184,11 +185,11 @@ touching history).
 **Where it lives:** `PromptCachingChatClient` (a provider-neutral `DelegatingChatClient`) asks the provider's
 `IPromptCachingStrategy` for each request: `AnthropicPromptCaching` marks a **per-request copy**, never the stored
 history (`WithCacheControl` changes the block it is called on), and `NoPromptCaching` sends Ollama's and
-OpenAI-compatible requests unchanged. `LlmClientFactory` picks the strategy (`LLM_CACHE=on`, the default) and wraps
+OpenAI-compatible requests unchanged. `LlmClientFactory` picks the strategy (the profile's `Cache`, on by default) and wraps
 every provider's client with it, innermost, so every tool round is marked. Summary requests go unmarked.
 
 **Lifetime:** per marker. The conversation's (marker 2) is always 5 minutes: only the next round, seconds later, reads
-it. The prefix's (marker 1) is `LLM_CACHE_TTL`, chosen from the measured gaps between requests that share it:
+it. The prefix's (marker 1) is the profile's `CacheTtl`, chosen from the measured gaps between requests that share it:
 `usage-probe -- --cache-gaps <ledger>` replays a ledger against both lifetimes per host and model. Under 5 minutes or
 over an hour, 5m is cheaper; between, 1h. The longer lifetime always comes first, as the API requires.
 
@@ -247,8 +248,8 @@ lookback is 20 blocks; Haiku 5.5 caches from 512 tokens.
 ### C. Send only the tools a session needs
 
 **What:** a toolset profile per host or session, fixed for its lifetime (varying it per request would break the
-cache). `AGENT_TOOLSETS` lists what to load: `files,git,dotnet,python,powershell,bash,web,skills,paymo,devops`
-(default: everything that has its keys, as today).
+cache). A planned setting lists what to load, out of `files`, `git`, `dotnet`, `python`, `powershell`, `bash`, `web`,
+`skills`, `paymo` and `devops` (default: everything that has its keys, as today).
 
 The orchestrator demo's `demo-api` sets `files,git,dotnet,skills`: about 35 fewer tools than the 108 it loads now
 (Paymo and DevOps alone are ~20,000 characters, ~5,000 tokens per request). The system prompt follows the toolset:
@@ -262,16 +263,16 @@ same profile.
 This is the "summarising" part. Two steps, cheapest first; both rewrite earlier history, which invalidates the
 message cache from that point, so they run **rarely, at thresholds** — not every round.
 
-1. **Clear stale tool results.** When the conversation passes `CONTEXT_CLEAR_AT` tokens (default 60,000), replace
-   tool results older than the last `CONTEXT_KEEP_ROUNDS` rounds (default 4) with a stub:
+1. **Clear stale tool results.** When the conversation passes a planned clearing point (default 60,000 tokens),
+   replace tool results older than the last few rounds (a planned setting, default 4) with a stub:
    `[cleared: ReadWorkspaceFile src/OrderService/Api/OrderTotal.cs — 3,120 chars; read it again if needed]`.
    File reads, directory listings and test output are the bulk of a fix's history and are cheap to fetch again.
    Provider-neutral, in `AgentEngine`. (Anthropic's server-side context editing does the same, but needs the beta
    client, so it is an option later, not the plan.)
-2. **Compact old turns.** When the conversation still passes `CONTEXT_COMPACT_AT` (default: the model's compaction
-   point from F15, below the smaller of a share of its window and its price step: under 100,000 tokens on Haiku 5.5),
-   replace
-   everything before the last `CONTEXT_KEEP_TURNS` user turns (default 3) with one summary message, written by a
+2. **Compact old turns.** When the conversation still passes a planned compaction point (default: the model's
+   compaction point from F15, below the smaller of a share of its window and its price step: under 100,000 tokens on
+   Haiku 5.5), replace everything before the last few user turns (a planned setting, default 3) with one summary
+   message, written by a
    separate tool-less call — the same pattern as `ToolCallGuards.SummariseToolResultAsync`. Keep thinking blocks that later tool
    rounds still need. Write the original turns to the session log before replacing them, so nothing is lost for
    debugging. (Anthropic's server-side compaction is beta and Anthropic-only; it supports Haiku 5.5 but not Haiku 4.5,
@@ -280,7 +281,7 @@ message cache from that point, so they run **rarely, at thresholds** — not eve
 This is the first slice of the planned context-engineering pipeline (token budget → compress → build prompt); ranked
 retrieval and long-term memory stay in that plan.
 
-**Accept when:** a 30-turn scripted chat stays under `CONTEXT_COMPACT_AT` and still answers questions about its first
+**Accept when:** a 30-turn scripted chat stays under the compaction point and still answers questions about its first
 turns correctly; the demo's 10/10 fixes and its per-fix tokens don't get worse.
 
 ### E. Response settings per route
@@ -289,10 +290,10 @@ Fixed per session, so they don't break the cache:
 
 | Route | Thinking | Tool rounds per message | Why |
 |---|---|---|---|
-| Interactive chat (web, Rider, CLI) | `LLM_THINKING` (medium) | 10 | Quick feedback; the user continues if needed |
-| API task sessions (orchestrator fix / build) | medium | `AGENT_MAX_TOOL_ROUNDS` (e.g. 30) | Fewer "continue" round-trips per fix |
+| Interactive chat (web, Rider, CLI) | The profile's `Thinking` (medium) | 10 | Quick feedback; the user continues if needed |
+| API task sessions (orchestrator fix / build) | medium | `Limits:Turns:ToolRounds` (e.g. 30) | Fewer "continue" round-trips per fix |
 | Orchestrator triage | low | 10 | Its job is classification against a runbook |
-| Summaries (oversized results, compaction) | off | 0 | Plain summarisation; use the cheapest configured model (`SUMMARY_MODEL`, [F16](../features/F16-summariser.md)) |
+| Summaries (oversized results, compaction) | off | 0 | Plain summarisation; use the cheapest configured model (a planned setting, [F16](../features/F16-summariser.md)) |
 
 A higher round limit doesn't make a fix cheaper by itself — the history is re-sent either way — but it removes the
 follow-up messages and their latency.
@@ -321,22 +322,24 @@ or too costly.
 
 ## 5. Configuration (new settings)
 
+The built ones are keys in a program's `appsettings.json`; a planned one gets its key when it is built.
+
 | Setting | Default | Workstream |
 |---|---|---|
-| `PRICES_FILE`, `PRICES_URL` (built in F2; replaced the planned `LLM_PRICE_*` settings) | `config/prices.json` | A |
-| `LLM_CACHE` | `on` for Anthropic | B |
-| `LLM_CACHE_TTL` | `5m` | B |
-| `AGENT_TOOLSETS` | all with keys | C |
-| `CONTEXT_CLEAR_AT`, `CONTEXT_KEEP_ROUNDS` | 60,000 · 4 | D |
-| `CONTEXT_COMPACT_AT`, `CONTEXT_KEEP_TURNS` | per model (F15; under 100,000 on Haiku 5.5) · 3 | D |
-| `AGENT_MAX_TOOL_ROUNDS` | 10 | E |
-| `SUMMARY_MODEL` | the main model | E ([F16](../features/F16-summariser.md)) |
+| `Agent:PricesFile`, `Agent:PricesUrl` (built in F2; replaced planned per-model price settings) | the tracked `config/prices.json` | A |
+| A model profile's `Cache` (`Llm:Profiles:{name}:Cache`) | on for Anthropic | B |
+| A model profile's `CacheTtl` | `5m` | B |
+| The toolsets to load (planned) | all with keys | C |
+| The clearing point and the rounds kept (planned) | 60,000 · 4 | D |
+| The compaction point and the turns kept (planned) | per model (F15; under 100,000 on Haiku 5.5) · 3 | D |
+| `Limits:Turns:ToolRounds` | 10 | E |
+| The summary's model (planned) | the main model | E ([F16](../features/F16-summariser.md)) |
 
 ## 6. Rollout and measurement
 
 1. **A** first, then a **baseline**: one clean demo run and one scripted 30-turn chat, recording tokens and cost per fix,
    per turn and in total.
-2. **B** behind `LLM_CACHE`; rerun the benchmark; compare against the baseline. Expected: the biggest single drop.
+2. **B** behind the profile's `Cache`; rerun the benchmark; compare against the baseline. Expected: the biggest single drop.
 3. **C** (demo profile), rerun, compare.
 4. **D** with conservative thresholds, rerun; check the fix rate and the long-chat recall test, then tune thresholds.
 5. **E** and **F** as configuration and resilience, measured the same way.

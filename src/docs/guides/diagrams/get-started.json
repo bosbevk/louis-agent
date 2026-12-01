@@ -9,8 +9,8 @@
           "text": "From a clone to a running agent on your own machine." }
       ] },
       { "cards": [
-        { "id": "settings", "icon": "settings", "title": "The settings", "code": "demos/louis-agent/config",
-          "text": "Copy the two files, add your keys." },
+        { "id": "settings", "icon": "settings", "title": "Your keys", "code": "dotnet user-secrets",
+          "text": "The model's key and the API's, in the louis-agent store." },
         { "id": "build", "icon": "code", "title": "Build and test", "text": "The solution, then core's tests." },
         { "id": "cli", "icon": "message", "title": "The CLI", "text": "Chat with the coding agent." }
       ] },

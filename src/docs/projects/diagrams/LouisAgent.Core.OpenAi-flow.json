@@ -8,14 +8,14 @@
     "nodes": [
       {
         "id": "start",
-        "label": "LLM_PROVIDER=openai-compatible",
+        "label": "Provider: openai-compatible",
         "icon": "settings",
         "tone": "blue",
         "shape": "terminal"
       },
       {
         "id": "endpoint",
-        "label": "LLM_ENDPOINT\nset?",
+        "label": "Endpoint\nset?",
         "icon": "branch",
         "tone": "green",
         "shape": "decision"

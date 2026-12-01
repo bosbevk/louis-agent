@@ -278,8 +278,8 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
         <path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" />
       </g>
       <text class="crd-name quiet" x="509" y="414" text-anchor="start">Configuration</text>
-      <text class="pic-text" x="479" y="440" text-anchor="start">Settings in config/.env, secrets apart, the model's in a profile,</text>
-      <text class="pic-text" x="479" y="457" text-anchor="start">choices as enums.</text>
+      <text class="pic-text" x="479" y="440" text-anchor="start">Settings in appsettings.json, secrets in user secrets or the</text>
+      <text class="pic-text" x="479" y="457" text-anchor="start">vault, models as profiles, choices as enums.</text>
     </g>
     <rect class="mrq-rule" x="0" y="535" width="896" height="1" rx="0" />
     <g class="pic-brand" transform="translate(0 0)">

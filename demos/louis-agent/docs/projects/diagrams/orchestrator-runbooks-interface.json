@@ -29,7 +29,7 @@
       {
         "id": "skills",
         "name": "OrchestratorSkills",
-        "kind": "static, ORCHESTRATOR_SERVICE",
+        "kind": "static, Orchestrator:Service",
         "members": [
           "+Load(skillsDirectory, service) (Skills, Methods)"
         ]

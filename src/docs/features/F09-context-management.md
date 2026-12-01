@@ -6,6 +6,9 @@
 >
 > **Spec:** [Optimisation §D](../specs/RESPONSE_OPTIMISATION.md) · [Session architecture §2](../specs/SESSION_ARCHITECTURE.md)
 >
+> **Settings:** a name in capitals here is a setting proposed before every setting became a key of its section; when
+> the work starts, each becomes a key, the history's limits under `Limits`.
+>
 > **In the work log:** **F9 Long chats** under *Later*, taking in [F16](F16-summariser.md) and the context-building step
 > ([work log](../work-log.md); [the platform plan](../../../ROADMAP.md)) · **Replaces:** "Consider context editing and
 > compaction"
@@ -68,7 +71,7 @@ F16's `Summariser` (job `compaction`, with its own prompt section and model, and
 labelled as a summary of the earlier conversation. Thinking blocks in the replaced part go with it.
 
 Before each rewrite, the old history is archived as a record, like `ToolCallRecords`: a JSON-lines file under
-`LOG_DIRECTORY` (S3). And a benchmark chat (`samples/benchmarks/long-chat.ps1`, or a test harness) drives 30 turns
+`Agent:LogDirectory` (S3). And a benchmark chat (`samples/benchmarks/long-chat.ps1`, or a test harness) drives 30 turns
 against LouisAgent.Api on the demo repository. Its recall questions, with known answers, are an F18 suite (`recall`),
 so they're scored, priced and compared with a baseline like any other eval.
 - **Provider-native alternatives** (Anthropic context editing / compaction) stay out: they need the beta client and work

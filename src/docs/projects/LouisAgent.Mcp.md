@@ -80,10 +80,11 @@ for both transports.
 
 ### 5. The key, over HTTP
 
-Over HTTP a client needs a key: `MCP_API_KEY`, or `AGENT_API_KEY` when that's not set. It's sent as `x-api-key` or
+Over HTTP a client needs a key: `Mcp:ApiKey`, the server's own, apart from the API's, so each is changed on its own.
+It's sent as `x-api-key` or
 `Authorization: Bearer`, and compared in constant time by core's `HostAuth`, the same rule the API uses.
 
-Without a key, the server refuses to start. The one exception is `AGENT_AUTH=off`, which says a machine may run it
+Without a key, the server refuses to start. The one exception is `Mcp:Auth` set to `off`, which says a machine may run it
 open on purpose; then keep it on `127.0.0.1`. Over stdio there's no key, because the client started the server
 itself as its own child process.
 
@@ -143,7 +144,7 @@ gives 401 and the right key 200.
 
 ## Limits and plans
 
-`AGENT_AUTH=off` runs the HTTP transport with no key at all, so it's for local use only. Without it, a missing key
+`Mcp:Auth` set to `off` runs the HTTP transport with no key at all, so it's for local use only. Without it, a missing key
 stops the server before it listens, so it can't be left open by accident.
 
 It publishes every toolset the instance can load. A client can't choose only some, the way an API session names its

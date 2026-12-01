@@ -80,7 +80,7 @@ The cookie carries the tenant too (`Users/AccountClaimsFactory`; the claim's nam
 
 ### 5. A signed-in person gets past the agent's key gate
 
-A `/v1` call gets through with `AGENT_API_KEY`, or with the cookie *and* the header
+A `/v1` call gets through with the API's key, `Api:ApiKey`, or with the cookie *and* the header
 `X-Requested-With: LouisAgent.Web`. The framework's web sends that header on every call, and a form on another site
 can't. The accounts' middleware runs before the gate, so the gate already knows who the person is.
 
@@ -139,7 +139,7 @@ After that, the password alone answers 401 `RequiresTwoFactor`, and `login` take
 ### 10. Mail
 
 Mail goes through Identity's `IEmailSender<AccountUser>`. `Mail/LogEmailSender` writes the link to the log, decoded
-from Identity's HTML, and hashed unless `LOG_CONTENT=full`. A real sender would be one class behind that seam.
+from Identity's HTML, and hashed unless `Agent:LogContent` is `full`. A real sender would be one class behind that seam.
 
 ### 11. Storage
 
@@ -191,14 +191,14 @@ Accounts run inside a demo's API program, with its people and tenants in SQL Ser
 
 ![Where the accounts run: in the API's container, keeping people and tenants in the SQL Server container, and asking an outside provider when its keys are set](diagrams/LouisAgent.Accounts-deployment.svg)
 
-| Setting | File | Means |
+| Setting | Where it's set | Means |
 |---|---|---|
-| `Accounts:SqlUrl` | `.env.secrets` | The database; unset, no accounts |
-| `Accounts:DefaultTenant` | `.env` | The tenant for a host no row names (default `site`; Puls sets `puls`) |
-| `Accounts:CookieDomain` | `.env` | The cookie's domain; unset, the request's host |
-| `MSSQL_SA_PASSWORD` | `.env.sql` | The PC's SQL Server, read only by `puls-sql` |
+| `Accounts:SqlUrl` | the program's user secrets, a secret | The database; unset, no accounts |
+| `Accounts:DefaultTenant` | the program's `appsettings.json` | The tenant for a host no row names (default `site`; Puls sets `puls`) |
+| `Accounts:CookieDomain` | the program's `appsettings.json` | The cookie's domain; unset, the request's host |
+| `MSSQL_SA_PASSWORD` | Puls's `.env.sql` | The PC's SQL Server, read only by `puls-sql` |
 | `ACCOUNTS_SQL_TEST_URL` | shell, CI | The integration tests' server |
-| `Accounts:{Google,Microsoft,LinkedIn}:ClientId` and `:ClientSecret` | `.env.secrets` | A provider's keys; on only with both ([the guide](../guides/register-a-sign-in-provider.md)) |
+| `Accounts:{Google,Microsoft,LinkedIn}:ClientId` and `:ClientSecret` | the program's user secrets; in Azure, the vault | A provider's keys; on only with both ([the guide](../guides/register-a-sign-in-provider.md)) |
 
 **On the PC**, the server is `puls-sql`, in the Puls compose: SQL Server Developer edition, on a Docker volume. It's a
 volume because a Windows bind mount makes the non-root server crash at start-up. Its sa password is in

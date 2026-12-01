@@ -9,7 +9,7 @@ you need otherwise.
 |---|---|---|
 | [Project README](../../README.md) | Tutorial | Get the overview: what Louis Agent and Puls are, the ways to use them, quick start, settings and endpoints at a glance |
 | [Quick start](../../demos/louis-agent/docs/QUICK_START_AGENT.md) | Tutorial | Start the web app, Rider or the CLI, try example prompts, approve agent-built tools, troubleshoot |
-| [Setup](SETUP.md) | Reference | Configure `config/.env` and `config/.env.secrets`: every setting, how they are loaded, keeping secrets safe |
+| [Setup](SETUP.md) | Reference | Where a host's settings come from, appsettings and user secrets: every setting, how they are read, keeping secrets safe |
 | [Models](MODELS.md) | How-to | Choose and switch the model: Claude (default), Ollama, OpenAI-compatible servers; thinking and limits |
 | [The brand](brand/README.md) | Reference | Use the logo, the colours and the type: the ball with the l and its files, the name with the mark as its o, clear space, the violet, the voice |
 | [For site owners](https://github.com/bosbevk/louis-agent/blob/puls-moved-out/demos/puls/docs/SITE_OWNERS.md) | Reference | What a site sees when Puls reads a page for a user: the user agent, what is read and how much, how to ask us to stop or to offer a feed |

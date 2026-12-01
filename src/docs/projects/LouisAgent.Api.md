@@ -266,8 +266,8 @@ session deletes it from the store too.
 MongoDB keeps a session in two collections: `sessions`, one document per session, and `turns`, one document per turn,
 so no document grows with the conversation. A turn's messages are kept as Microsoft.Extensions.AI's own JSON, which
 reads every kind of content back. Each turn moves the session's `last_activity` on in both collections, and a TTL
-index on it in each deletes a session and its turns together once it has been idle for `SESSION_RETENTION`, 30 days
-by default.
+index on it in each deletes a session and its turns together once it has been idle for `Api:Sessions:Retention`, 30
+days by default.
 
 When `POST /v1/sessions` comes in, its handler reads the body into one record of what is asked for
 (`SessionRequest`): the toolsets, the usage tags with the parent, the depth, the role or identity, the user's place,

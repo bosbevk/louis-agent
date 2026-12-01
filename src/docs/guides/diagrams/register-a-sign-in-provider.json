@@ -14,7 +14,7 @@
         { "id": "linkedin", "icon": "world", "title": "LinkedIn", "code": "/signin-linkedin", "text": "OpenID Connect." }
       ] },
       { "cards": [
-        { "id": "secrets", "icon": "shield", "title": "The keys", "code": "config/.env.secrets", "text": "Two settings per provider." },
+        { "id": "secrets", "icon": "shield", "title": "The keys", "code": "dotnet user-secrets", "text": "Two settings per provider." },
         { "id": "left", "icon": "info", "title": "Left out", "text": "Facebook and X, on purpose." }
       ] }
     ],

@@ -23,23 +23,24 @@ their Dockerfiles in `demos/louis-agent/docker/images/`.
 |---|---|---|
 | `api` | `Dockerfile.api` | The HTTP API with the code-review app, on `127.0.0.1:${API_PORT:-5082}`, with a health check on `/health`. The image also carries a copy of the docs the guide reads |
 | `acp-server` | `Dockerfile.acp-server` | Rider's door, run once per Rider chat with `docker compose run --rm -T acp-server` |
-| `mcp-server` | `Dockerfile.mcp-server` | The tools over MCP. Over stdio it runs once per client with `run --rm -T mcp-server`; with `MCP_TRANSPORT=http` it serves on `127.0.0.1:${MCP_PORT:-5090}` |
+| `mcp-server` | `Dockerfile.mcp-server` | The tools over MCP. Over stdio it runs once per client with `run --rm -T mcp-server`; with `MCP_TRANSPORT=http` in compose's `.env`, which becomes its `Mcp:Transport`, it serves on `127.0.0.1:${MCP_PORT:-5090}` |
 | `local-agent` | `Dockerfile.agent` | The CLI |
 | `ollama` | `ollama/Dockerfile.ollama` | A local model, only with `--profile ollama` |
 | `ollama-nvidia` | `ollama/Dockerfile.ollama-nvidia` | The same on an NVIDIA GPU with a 32k-token context, only with `--profile ollama-nvidia` |
 | `ollama-amd` | `ollama/Dockerfile.ollama-amd` | The same on an AMD GPU (ROCm, Linux hosts) with a 32k-token context, only with `--profile ollama-amd` |
 
 Every agent service mounts the repo at `/workspace`, the demo's `skills/` at `/skills`, its `logs/` at `/logs` and
-`REPOSITORIES_PATH` at `/repositories`. It reads the model's settings file that `LLM_PROFILE` picks, then
-`config/.env` and `config/.env.secrets`. Git is told `core.autocrlf=true`, because the repo is a Windows checkout.
-Always pass the env file:
+`REPOSITORIES_PATH` at `/repositories`. Compose runs each program as `Docker`, so it reads its `appsettings.json` and
+then its `appsettings.Docker.json`, with the model profile `LLM_PROFILE` picks as its `Llm:Profile`. Its secrets come
+from `config/secrets.env`, which `docker/settings.ps1` writes from the developer's user secrets. Git is told
+`core.autocrlf=true`, because the repo is a Windows checkout. Always pass compose's own values file:
 
 ```bash
 docker compose -f demos/louis-agent/docker/docker-compose.yml --env-file demos/louis-agent/config/.env up -d --build api
 ```
 
-The API opens the guide to visitors without a sign-in (`OPEN_IDENTITIES`), up to 50 sessions a day. It refuses to
-start without `AGENT_API_KEY`, unless `AGENT_AUTH=off` says so on purpose.
+The API opens the guide to visitors without a sign-in (`Api:Door:Identities`), up to 50 sessions a day. It refuses
+to start without `Api:ApiKey`, unless `Api:Auth` set to `off` says so on purpose.
 
 `Dockerfile.orchestrator` builds the orchestrator on the SDK image too, since it replays requests with `dotnet run`,
 runs the watched service's tests and checks commits with git. No compose file starts it.
@@ -66,7 +67,7 @@ has no port on the PC: only the two sites reach it, over the compose network, wh
 
 `demos/louis-agent/docker/docker-compose.observability.yml` starts the Aspire dashboard, once, beside the other
 stacks. The code-review stack and the two sites send their logs and traces to it over OTLP on port 4317, and so do Rider's
-runs when `config/.env` sets `OTEL_EXPORTER_OTLP_ENDPOINT`. Its page is at
+runs when `OTEL_EXPORTER_OTLP_ENDPOINT` is set in the run's environment. Its page is at
 `http://127.0.0.1:18888`. It keeps everything in memory, so a restart forgets it.
 
 ## In Azure

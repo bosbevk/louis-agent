@@ -4,6 +4,9 @@
 >
 > **Spec:** [Optimisation §B (cache minimums), §C, §D](../specs/RESPONSE_OPTIMISATION.md) · [MODELS.md](../MODELS.md)
 >
+> **Settings:** a name in capitals here is a setting proposed before every setting became a key of its section; when
+> the work starts, each becomes a key, a model's own under `Llm:Profiles`, a host's under `Agent` or `Limits`.
+>
 > **In the work log:** **F15 Model limits and local models** under *Next*, Phase 9 of
 > [the platform plan](../../../ROADMAP.md), taking in [F13](F13-local-models.md) and the capability check per model
 > ([work log](../work-log.md))
@@ -72,7 +75,7 @@ Where the table lives is decided when F15 is planned:
 
 | Option | For | Against |
 |---|---|---|
-| **A. A `limits` block per model in `config/prices.json`** | One table per model id, as gateways keep it; the price step is already there; `PRICES_URL` / `GET /prices` already carry it to other hosts | The file is no longer only prices; the name says less than it holds |
+| **A. A `limits` block per model in `config/prices.json`** | One table per model id, as gateways keep it; the price step is already there; `Agent:PricesUrl` / `GET /prices` already carry it to other hosts | The file is no longer only prices; the name says less than it holds |
 | **B. A separate `config/models.json`** (`MODELS_FILE` / `MODELS_URL`, `GET /models`) | Each file does one thing; limits can change without touching prices | A second table matched by the same ids, kept in step by hand; another URL and endpoint |
 
 Either way: our own format, the only one read, a tracked fallback file, and served on the API, as for prices

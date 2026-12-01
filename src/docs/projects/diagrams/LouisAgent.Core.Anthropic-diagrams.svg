@@ -192,7 +192,7 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
         <path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" />
       </g>
       <text class="pic-name" x="375.4" y="303" text-anchor="start">LlmClientFactory (core): by</text>
-      <text class="pic-name" x="375.4" y="319" text-anchor="start">LLM_PROVIDER's name</text>
+      <text class="pic-name" x="375.4" y="319" text-anchor="start">the profile Provider's name</text>
       <rect class="pic-panel" x="338.6" y="400" width="240.8" height="68" rx="10" />
       <rect class="pic-fill tone-green" x="354.6" y="420" width="28" height="28" rx="9" />
       <g class="pic-badge-icon" transform="translate(360.6 426) scale(0.6667)">

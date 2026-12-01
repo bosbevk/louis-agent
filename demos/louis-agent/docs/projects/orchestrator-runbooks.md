@@ -31,7 +31,7 @@ demos/louis-agent/identity/LouisAgent.Identities.Coding/agents/louis-agent/
 └── voice-orchestrator.md      the workflow every error goes through (the same for all services; the coding identity's)
 
 demos/louis-agent/hosts/LouisAgent.Orchestrator/Skills/
-└── order-service/             one folder per watched service, selected with ORCHESTRATOR_SERVICE
+└── order-service/             one folder per watched service, selected with Orchestrator:Service
     ├── service.md             the service: what it does, owning teams, deploy and payments policy
     ├── order-total.md         one runbook per API method …
     ├── refund.md
@@ -191,7 +191,7 @@ A new method: add `Skills/<service>/<method>.md` from the template. Its file nam
 events carry.
 
 A new service: add `Skills/<service>/service.md` and the method runbooks, and run an orchestrator with
-`ORCHESTRATOR_SERVICE=<service>`, pointed at that service's own LouisAgent.Api.
+`Orchestrator__Service=<service>`, pointed at that service's own LouisAgent.Api.
 
 After a change: runbooks are copied into the orchestrator's build, so rebuild it (its image too, if you run it in
 Docker). The next triage uses the new text. `agent-comms.md` shows what the orchestrator decided and what it sent

@@ -41,10 +41,10 @@ shape adds `/v2` beside it, never a change in place. Resources are nouns: a crea
 answers `201` with a `Location` header, a delete is `DELETE`, and an action no method names is
 `POST /v1/{resource}/{verb}` (`/cancel`, `/stage`, `/merge`).
 
-**Authentication.** Every `/v1` call must send `AGENT_API_KEY` as `x-api-key: <key>` or `Authorization: Bearer <key>`,
+**Authentication.** Every `/v1` call must send the API's key, `Api:ApiKey`, as `x-api-key: <key>` or `Authorization: Bearer <key>`,
 unless the route is marked open; otherwise the reply is `401`. The open ones are `/v1/prices`, `/v1/rates`,
 `/v1/rates/display`, `/v1/limits` and the packs' feeds, `/v1/feeds`, `/v1/feeds/{name}` and `/v1/feeds/{name}/{id}` ([ADR 0070](adr/0070-packs-publish-data-feeds.md)); the admin portal's `/v1/admin` routes take the admin key instead. `/health` and the web app's own
-files never need a key. The key is required: without one the API refuses to start, unless `AGENT_AUTH=off` says a
+files never need a key. The key is required: without one the API refuses to start, unless `Api:Auth` set to `off` says a
 machine may run it open on purpose (FX18).
 
 **Errors** are JSON in Claude's shape, with a matching status code:
@@ -56,7 +56,7 @@ machine may run it open on purpose (FX18).
 | Status | When |
 |---|---|
 | `400` | Bad input: empty message, a path outside the workspace, nothing staged to commit, a branch that is already merged |
-| `401` | The request didn't send `AGENT_API_KEY` |
+| `401` | The request didn't send the API's key |
 | `403` | A secret file (`.env`, keys) or its diff was asked for |
 | `404` | Unknown session or branch; a `/v1` path no route matches, or a known one with the wrong method (with the key) |
 | `409` | The session is still answering; a merge would conflict (it is aborted); uncommitted changes block a merge |
@@ -72,7 +72,7 @@ per session.
 
 | Endpoint | Request | Reply |
 |---|---|---|
-| `POST /v1/sessions` | All optional. `task`, `run`, `service`: tags every usage record of the session (the orchestrator sends `fix:<error id>`, its run id and the service); each at most `Api:Limits:TagLength` printable characters, 200 by default. `toolsets`: the toolsets the session loads and keeps (F5; none gives `skills`). `role`: a built-in one at the session's level (F21, CL8: a mode such as `puls/voice-af` at depth 0; none gives the default mode, `louis-agent/voice`, CL9). `llm`: a profile in the instance's `LLM_SESSION_PROFILES` (F30; none gives the instance's own model). `location` and `time_zone` (IANA): where the user is (F22). `depth` (0 or 1) and `parent` are sent by `AskAgent` for a sub-session | `201` with `Location: /v1/sessions/{id}` and `{ "session_id", "created_at", "toolsets", "depth", "role", "llm", "task", "run", "service", "parent" }`; a `400` for an unknown toolset, role, LLM profile or time zone |
+| `POST /v1/sessions` | All optional. `task`, `run`, `service`: tags every usage record of the session (the orchestrator sends `fix:<error id>`, its run id and the service); each at most `Api:Limits:TagLength` printable characters, 200 by default. `toolsets`: the toolsets the session loads and keeps (F5; none gives `skills`). `role`: a built-in one at the session's level (F21, CL8: a mode such as `puls/voice-af` at depth 0; none gives the default mode, `louis-agent/voice`, CL9). `llm`: a profile the instance's `Llm:Profiles` lists (none gives the instance's own model). `location` and `time_zone` (IANA): where the user is (F22). `depth` (0 or 1) and `parent` are sent by `AskAgent` for a sub-session | `201` with `Location: /v1/sessions/{id}` and `{ "session_id", "created_at", "toolsets", "depth", "role", "llm", "task", "run", "service", "parent" }`; a `400` for an unknown toolset, role, LLM profile or time zone |
 | `POST /v1/sessions/{id}/messages` | `{ "message": "…", "attachments": [{ "name", "content" }] }`; each attachment is cut at `Api:Limits:AttachmentCharacters`, 100,000 characters by default, as the session keeps it; `"carryOn": true` with no words carries the answer on after the chat was let past its ask budget, the API asking the model to carry on from where it stopped (F7.3) | Server-Sent Events (below) |
 | `POST /v1/sessions/{id}/cancel` | — | `{ "cancelled": true }`; the stream ends with stop reason `cancelled` |
 | `GET /v1/sessions/{id}/approvals` | — | `{ "approvals": [{ "request_id", "stage", "outcome" }] }`: every request for approval the chat asked, in order, its `stage` `waiting`, `answered` (kept while its set waits) or `done` (settled in the history), and its `outcome` `approved`, `approved_for_this_chat`, `rejected` or `written_over`, none while it waits; read while no turn runs, so `409` during one, `404` for an unknown session. A client's cards show this, never a decision of their own |
@@ -144,14 +144,14 @@ data: {"type":"message_stop"}
 | `error` | The turn failed; the data is the error shape above (type `api_error`, `account_limit_error` when the model's account reached its limit, F8, `budget_error` when one of the site's own budgets reached its limit before the request was sent, F7.2, or `budget_ask_error` when that budget asks to go on, F7.3), plus the turn's `usage` when a model request had returned before the failure ([FX6](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/fixes/FX06-usage-on-failed-turns.md)) |
 
 **In another currency** (F14): the usage object keeps `cost` and `currency` as charged and adds `display_cost`,
-`display_currency`, `display_symbol` and `rate_as_of`, the cost in the server's display currency (`HOST_CULTURE` /
-`DISPLAY_CURRENCY`); when nothing is converted they repeat the charged figures, so a client can always show them.
+`display_currency`, `display_symbol` and `rate_as_of`, the cost in the server's display currency (`Agent:HostCulture` /
+`Agent:DisplayCurrency`); when nothing is converted they repeat the charged figures, so a client can always show them.
 
 **Usage** (F3) is Claude's usage object with the same four token fields, summed over every model request of the turn
 (a turn can be several: one per tool round, plus any summary). As in Claude's, the four kinds don't overlap:
 `input_tokens` is the uncached input. Added: `requests`, `cost` and `currency` (`null` when no request was priced:
 "price unknown", never 0), and `unpriced`, the requests without a price. It is left out for commands (`/usage`,
-`/tools`), when the API records no usage (`USAGE_LEDGER=off` or no `LOG_DIRECTORY`), and on an `error` before any
+`/tools`), when the API records no usage (`Agent:UsageLedger` off or no `Agent:LogDirectory`), and on an `error` before any
 request returned. Claude clients ignore the extra fields.
 
 Try it:
@@ -195,8 +195,8 @@ checked against the workspace, and secret files are never shown.
 | `POST /v1/git/merge` | `{ "branch" }` | Merge into the checked-out branch (`--no-ff`); a conflict aborts it (`409`) |
 | `DELETE /v1/git/branches/{name}` | — | Delete a merged branch |
 | `GET /health` | — | `{ "status": "ok" }` |
-| `GET /v1/prices` | — | The price table the API's usage ledger prices with (`config/prices.json`'s format, comments removed), for other hosts' `PRICES_URL`; `404` when it has none. No key needed |
-| `GET /v1/rates` | — | The exchange rates the API loaded (F14), in our `rates.json` format (`{as_of, base, source, rates}`), for other hosts' `RATES_URL` with `RATES_FORMAT=rates-json`; `404` when it has none. No key needed |
+| `GET /v1/prices` | — | The price table the API's usage ledger prices with (`config/prices.json`'s format, comments removed), for other hosts' `Agent:PricesUrl`; `404` when it has none. No key needed |
+| `GET /v1/rates` | — | The exchange rates the API loaded (F14), in our `rates.json` format (`{as_of, base, source, rates}`), for other hosts' `Agent:RatesUrl` with `Agent:RatesFormat` set to `rates-json`; `404` when it has none. No key needed |
 | `GET /v1/rates/display` | — | `{ display_currency, display_symbol, base, rate_as_of, symbols }`: the server's display currency and a symbol per currency, for the web app's currency picker. No key needed |
 | `GET /v1/limits` | — | `{ file_bytes, chat_file_bytes, upload_bytes }`: the sizes, in bytes, the API holds a chat's file, all of a chat's files and an admin's upload to, read from the same `Api:Limits` it enforces, so a client can refuse a file before it sends it. The API still checks every request itself. No key needed |
 
@@ -246,7 +246,7 @@ JSON-RPC over its stdin/stdout:
 
 The file open in Rider's editor arrives as a `resource_link` too: the server uses it to find that file's git repository
 and works there, but reads into the prompt only the files you attached. As in the API, `/tools`, `/approve <Name>`,
-`/reject <Name>` and `/usage` are answered by the server itself; with `USAGE_IN_CHAT` on, each answer ends with its
+`/reject <Name>` and `/usage` are answered by the server itself; with `Agent:UsageInChat` on, each answer ends with its
 usage line (F3).
 
 Because stdout carries the protocol, all logging goes to stderr.
@@ -274,9 +274,9 @@ service's error log, decides what each error needs from a runbook per API method
 louis-agent fix the ones the runbook allows — over the same session API any client uses. It then checks louis-agent's work itself.
 
 Besides the sessions, it calls `GET /health` at start-up and, in the demo, takes its prices and exchange rates from
-LouisAgent.Api's `/v1/prices` and `/v1/rates` (`PRICES_URL`, `RATES_URL`), so both agents' costs are priced with one table
-and shown at one rate. Its triage can run on another model than the fixes, a local one included
-(its own `LLM_PROFILE`; see [Local triage](https://github.com/bosbevk/louis-agent/blob/pre-cl10/docs/BENCHMARKS.md#local-triage-2026-10-12)).
+LouisAgent.Api's `/v1/prices` and `/v1/rates` (`Agent:PricesUrl`, `Agent:RatesUrl`), so both agents' costs are
+priced with one table and shown at one rate. Its triage can run on another model than the fixes, a local one included
+(its own `Llm:Profile`; see [Local triage](https://github.com/bosbevk/louis-agent/blob/pre-cl10/docs/BENCHMARKS.md#local-triage-2026-10-12)).
 
 ![Agent to agent: the orchestrator triages each error, asks louis-agent for a fix through a session, and checks the fix before it counts](diagrams/AGENT_COMMUNICATION-agent-to-agent-the-orchestrator-and-louis-agent.svg)
 
@@ -383,8 +383,8 @@ them too, so what the model reads is what the code checks. Its chats load core's
 calls `AskAgent(address, message, attachments)`. Here's what that call does, in order.
 
 It reads the address first, and refuses one the asker doesn't list, naming the ones it may ask. For an address on
-another server, it finds that server in `AGENT_PEERS` and reads its `GET /v1/identities` with that server's own key
-from `AGENT_PEER_KEYS`, keeping the answer for ten minutes. It refuses a server it doesn't know, a key the server
+another server, it finds that server in `Agent:AgentPeers` and reads its `GET /v1/identities` with that server's own
+key from `Agent:PeerKeys`, keeping the answer for ten minutes. It refuses a server it doesn't know, a key the server
 refuses, a server that doesn't answer, or an identity the server doesn't list, each with its reason.
 
 Then it opens `POST /v1/sessions` on that server, or on `self` for this same API. It sends the identity, the role,
@@ -400,7 +400,7 @@ line under it, built in code from the agent's own tool calls, each with the firs
 
 *Decided in:* FX11.
 
-Every request to a server carries that server's own key, or this instance's `AGENT_API_KEY` when it has none. Before
+Every request to a server carries that server's own key, or `Agent:DefaultPeerApiKey` when it has none. Before
 an address on another server is asked, the agents guide has the model tell the person their question goes there.
 
 The chat keeps one conversation per address (at most 3; the oldest closed when a fourth starts), so asking the same
@@ -415,15 +415,14 @@ lists them. Outside a chat (an MCP call) the session is deleted at once.
 A lookup agent is asked the same way (F127.5): `AskAgent(address, message, tool: "FetchUrl")` with its identity's
 lookup agent, `puls.find-recipe` for `agents/puls/lookups/find-recipe/voice.md`, and one of the asker's own tools.
 The address must be in the identity's `Calls` and name no server, since a lookup agent runs on this instance on a
-local model (ADR 0081); its model is `LOOKUP_LLMS`'s, at most 16 a user turn, never kept. A mode's prompt lists only the agents
+local model (ADR 0081); its model is `Agent:LookupLlms`'s, at most 16 a user turn, never kept. A mode's prompt lists only the agents
 among its `Calls`.
 
 Any agent but a lookup agent may ask further, the ones its `Calls` allow: a lookup agent loading
 `agents` is a `400`. Below the top a session's level is its role's folder, at any depth. An ask to an agent already in
 its chain of asks is refused, so the cook can't ask the cook nor the voice that asked it; and no session opens deeper
-than `AGENT_MAX_DEPTH` (default 4). A turn may make at most 3 asks (first asks and follow-ups alike, lookup agents apart),
-each stops after 5 minutes, and an asked agent's prompt has a budget (`SUB_SESSION_PROMPT_BUDGET`,
-FX14). Its usage records carry `parent`, so a ledger can total a chat with the agents it asked. An asker that relays
+than `Limits:Delegation:MaxDepth` (default 4). A turn may make at most 3 asks (first asks and follow-ups alike, lookup agents apart),
+each stops after 5 minutes, and an asked agent's prompt has a budget (`Limits:Delegation:SubSessionPromptBudget`). Its usage records carry `parent`, so a ledger can total a chat with the agents it asked. An asker that relays
 answers whole (`IAgentIdentity.RelaysAnswersWhole`, Puls) shows the answer as it is and ends its turn there
 ([ADR 0079](adr/0079-show-a-specialists-report.md)). Measured against one agent answering everything:
 [the delegation check](https://github.com/bosbevk/louis-agent/blob/pre-cl10/samples/sample-output-puls-check-repeat/README.md).
