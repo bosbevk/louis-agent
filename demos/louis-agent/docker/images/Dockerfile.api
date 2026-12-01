@@ -10,7 +10,7 @@ WORKDIR /app
 COPY --from=build /app/publish/ .
 # The docs the expert reads (F109.3), laid out as the repo lays them so their links hold: the framework's, each demo's
 # and the packs', with the repo's own front page; the films are pictures the guide never reads, and 20 MB.
-COPY --from=build /src/README.md /src/ROADMAP.md /src/TODO.md /app/docs/
+COPY --from=build /src/README.md /src/ROADMAP.md /app/docs/
 COPY --from=build /src/src/docs/ /app/docs/src/docs/
 COPY --from=build /src/demos/louis-agent/docs/ /app/docs/demos/louis-agent/docs/
 COPY --from=build /src/packs/docs/ /app/docs/packs/docs/
