@@ -31,7 +31,8 @@ public class NowPageTests
         Assert.Multiple(() =>
         {
             Assert.That(cut.Find("h1").TextContent.Trim(), Is.EqualTo(NowPageWords.Words[NowPagePart.Title]));
-            Assert.That(cut.Find(".now-busy h2").TextContent, Is.EqualTo("What we're working on"),
+            Assert.That(cut.Find(".now-busy h2").TextContent,
+                Is.EqualTo("What we're working on, The engine and the API, expected around 2026-12-21"),
                 "the board says the site's words");
             Assert.That(cut.Markup,
                 Does.Contain(LiveNowWords.SayReadAt(NowPageWords.Reading, SampleNow.ReadAt, TimeZoneInfo.Local)));

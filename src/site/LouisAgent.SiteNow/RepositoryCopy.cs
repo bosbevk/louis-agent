@@ -16,12 +16,17 @@ public sealed record RepositoryCopy(string Todo, string WorkLog, string Roadmap,
 {
     /// <summary>
     /// The report as the readers make it from this copy, dated the moment it was read, its three weeks ending that
-    /// day in UTC.
+    /// day in UTC. The busy work is the current milestone's, so the report names that milestone apart and lists only
+    /// the ones after it.
     /// </summary>
     public NowReport ToReport(DateTimeOffset readAt)
     {
         var today = DateOnly.FromDateTime(readAt.UtcDateTime);
         var busy = BusyRule.Find(Todo, WorkLog, Roadmap, Commits, today);
-        return new NowReport(readAt, busy, WorkLogReader.Read(WorkLog, today), RoadmapReader.Read(Roadmap));
+        var report = new NowReport(readAt, busy, WorkLogReader.Read(WorkLog, today), RoadmapReader.Ahead(Roadmap))
+        {
+            CurrentMilestone = RoadmapReader.Current(Roadmap)
+        };
+        return report;
     }
 }

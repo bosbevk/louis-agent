@@ -18,7 +18,10 @@ public class NowReportTests
             new BusyItem("F900", "A piece of unknown phase", new DateOnly(2026, 11, 20), 0, 0, null)
         ],
         [new ShippedDay(new DateOnly(2026, 11, 22), [new ShippedItem("F169.4", "Flat has no depth")], 5)],
-        [new Milestone(1, "The engine and the API", "Around 2026-12-21")]);
+        [new Milestone(2, "Agents that build things", "Around 2027-01-25")])
+    {
+        CurrentMilestone = new Milestone(1, "The engine and the API", "Around 2026-12-21")
+    };
 
     /// <summary>What the host writes is what the page reads, every part of it.</summary>
     [Test]
@@ -34,6 +37,7 @@ public class NowReportTests
         Assert.That(read.Shipped.Single().Items, Is.EqualTo(Sample.Shipped.Single().Items));
         Assert.That(read.Shipped.Single().Fixes, Is.EqualTo(5));
         Assert.That(read.Milestones, Is.EqualTo(Sample.Milestones));
+        Assert.That(read.CurrentMilestone, Is.EqualTo(Sample.CurrentMilestone));
     }
 
     /// <summary>A day is written as the day alone, and the time it was read as UTC.</summary>

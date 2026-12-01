@@ -28,6 +28,7 @@ public static class NowWords
     public static readonly PartWords<NowPart, string> Words = PartWords<NowPart, string>.Of(part => part switch
     {
         NowPart.BusyTitle => "Busy with",
+        NowPart.BusyInMilestone => "{0} {1}, expected {2}",
         NowPart.ShippedTitle => "Shipped lately",
         NowPart.PartsIn => "{0} of {1} parts in",
         NowPart.PhaseNow => "Now",
@@ -45,6 +46,21 @@ public static class NowWords
         NowPart.MilestoneExpected => "{0}.",
         _ => throw new ArgumentOutOfRangeException(nameof(part), part, null)
     });
+
+    /// <summary>
+    /// The busy heading: the milestone the work belongs to and when it is expected, after the heading's words, or the
+    /// heading's words alone when the roadmap names no milestone. When it is expected is the roadmap's own words, said
+    /// mid-sentence, so its first letter is small: "expected around 2026-12-21".
+    /// </summary>
+    public static string SayBusyTitle(PartWords<NowPart, string> words, Milestone? current)
+    {
+        if (current is null) return words[NowPart.BusyTitle];
+
+        string expected = current.Expected.Length == 0
+            ? current.Expected
+            : $"{char.ToLowerInvariant(current.Expected[0])}{current.Expected[1..]}";
+        return Fill(words, NowPart.BusyInMilestone, words[NowPart.BusyTitle], current.Name, expected);
+    }
 
     /// <summary>
     /// A busy tile's badge: how many of its parts are in when the work names them, otherwise its phase in the plan,

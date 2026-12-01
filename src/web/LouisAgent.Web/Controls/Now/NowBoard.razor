@@ -8,7 +8,7 @@
     <section id="@PlaceOf(BusyPlace)" class="now-busy @BusyColumn">
         @if (!InABand)
         {
-            <h2 class="h4 mb-3">@Said[NowPart.BusyTitle]</h2>
+            <h2 class="h4 mb-3">@BusyTitle</h2>
         }
         <TileRow Columns="@TilesAcross">
             @foreach (var (delay, item) in BusyTiles.Index())

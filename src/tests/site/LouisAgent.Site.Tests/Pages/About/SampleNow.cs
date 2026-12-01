@@ -36,7 +36,10 @@ public static class SampleNow
             new ShippedDay(new DateOnly(2026, 11, 21),
                 [new ShippedItem("F167", "Every project named for its namespace")], 1)
         ],
-        [new Milestone(1, "The engine and the API", "Around 2026-12-21")]);
+        [new Milestone(2, "Agents that build things", "Around 2027-01-25")])
+    {
+        CurrentMilestone = new Milestone(1, "The engine and the API", "Around 2026-12-21")
+    };
 
     /// <summary>The site's host answering the report, written as its route writes it.</summary>
     public static StubHandler Serving() =>

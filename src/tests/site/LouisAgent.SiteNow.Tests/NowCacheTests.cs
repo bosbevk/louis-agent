@@ -186,7 +186,8 @@ public class NowCacheTests
         {
             Assert.That(report?.Busy.Select(item => item.Id).FirstOrDefault(), Is.EqualTo("F41"));
             Assert.That(report?.Shipped, Is.Not.Empty);
-            Assert.That(report?.Milestones.FirstOrDefault()?.Name, Is.EqualTo("The engine and the API"));
+            Assert.That(report?.CurrentMilestone?.Name, Is.EqualTo("The engine and the API"));
+            Assert.That(report?.Milestones.FirstOrDefault()?.Name, Is.EqualTo("The web and the phone"));
         });
     }
 

@@ -6,8 +6,9 @@ namespace LouisAgent.SiteNow.Reading.Roadmap;
 
 /// <summary>
 /// Reads the roadmap's dates table into its milestones, in the table's order: each one's number, its name and when it
-/// is expected, in the roadmap's own words. It reads the current milestone's work too, the items the first row's work
-/// left names. The roadmap's other tables are left alone.
+/// is expected, in the roadmap's own words. The first row is the current milestone and the rest are ahead of it, and
+/// it reads the current milestone's work too, the items the first row's work left names. The roadmap's other tables
+/// are left alone.
 /// </summary>
 /// <remarks>
 /// A pure function on the file's text, so it is tested on a copy of the real roadmap with no network. A row is read
@@ -46,6 +47,13 @@ public static class RoadmapReader
 
     /// <summary>Reads every milestone of the dates table.</summary>
     public static IReadOnlyList<Milestone> Read(string roadmap) => [.. Rows(roadmap).Select(row => row.Milestone)];
+
+    /// <summary>The current milestone, the dates table's first, or none when the roadmap has no dates table.</summary>
+    public static Milestone? Current(string roadmap) => Rows(roadmap).FirstOrDefault()?.Milestone;
+
+    /// <summary>The milestones after the current one, in the table's order.</summary>
+    public static IReadOnlyList<Milestone> Ahead(string roadmap) =>
+        [.. Rows(roadmap).Skip(1).Select(row => row.Milestone)];
 
     /// <summary>
     /// The current milestone's work: every item the first row's work left names, in the order it names them, a

@@ -41,6 +41,23 @@ public class NowWordsTests
         });
     }
 
+    /// <summary>
+    /// The busy heading names the milestone the work belongs to and when it is expected, in one sentence; with no
+    /// milestone it says only that we're busy.
+    /// </summary>
+    [Test]
+    public void TheBusyTitle_NamesTheCurrentMilestone_ElseSaysBusyWith()
+    {
+        var current = new Milestone(1, "The engine and the API", "Around 2026-12-21");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(NowWords.SayBusyTitle(NowWords.Words, current),
+                Is.EqualTo("Busy with The engine and the API, expected around 2026-12-21"));
+            Assert.That(NowWords.SayBusyTitle(NowWords.Words, null), Is.EqualTo("Busy with"));
+        });
+    }
+
     /// <summary>Each phase has its own words on a badge, in the TODO's order.</summary>
     [Test]
     public void EachPhase_HasItsOwnWords() =>
