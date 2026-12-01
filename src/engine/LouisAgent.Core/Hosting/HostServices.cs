@@ -58,5 +58,5 @@ public sealed record HostServices(
     /// set up.
     /// </summary>
     public IWebAccess WebOrNone(AgentOptions options, ReplayStore? replay, WebLimits limits) =>
-        Web?.Invoke(options, replay, limits) ?? NoWebAccess.Instance;
+        Web?.Invoke(options, replay, limits) ?? new NoWebAccess(limits);
 }

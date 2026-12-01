@@ -7,9 +7,6 @@ namespace LouisAgent.Composition.Web.Fetching;
 /// </remarks>
 public interface IPageFetcher
 {
-    /// <summary>The most a page may weigh when the host sets nothing else: 5 MB.</summary>
-    const long DefaultLargestPageBytes = 5 * 1024 * 1024;
-
     /// <summary>The most a page this fetcher reads may weigh; a larger one is refused.</summary>
     ByteSize LargestPage { get; }
 

@@ -121,7 +121,7 @@ public class EngineLimitsTests
         var services = new HostServices(Web: (_, _, web) =>
         {
             redirects = web.Redirects;
-            return NoWebAccess.Instance;
+            return new NoWebAccess(web);
         });
 
         AgentHost.Build(settings, new NoModelFactory(), services: services);

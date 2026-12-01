@@ -96,7 +96,8 @@ public class WebAccessTests
     {
         var fake = new FakeBrowser();
 
-        var context = new ToolsetContext(new AgentOptions(), new WebParts(new NoSearch(), Browser: fake),
+        var context = new ToolsetContext(new AgentOptions(),
+            new WebParts(new NoSearch(), new WebLimits(), Browser: fake),
             new EngineLimits());
 
         Assert.That(context.Browser, Is.SameAs(fake));
@@ -126,7 +127,7 @@ public class WebAccessTests
     public void AHostsOwnSearchProvider_IsRecordedOnlyWhereAStoreIsKept()
     {
         var own = new NoSearch();
-        string folder = Path.Combine(Path.GetTempPath(), "louis-replay-" + Guid.NewGuid().ToString("N"));
+        string folder = Path.Combine(Path.GetTempPath(), $"louis-replay-{Guid.NewGuid():N}");
 
         var limits = new WebLimits();
         var recorded = WebAccess.Create(new AgentOptions(), new ReplayStore(folder), own, limits).Search;

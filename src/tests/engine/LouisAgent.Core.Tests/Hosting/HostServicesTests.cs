@@ -34,7 +34,7 @@ public class HostServicesTests
     [Test]
     public void TheWebAccessTheProgramGave_IsTheEngines()
     {
-        var web = new WebParts(new UnavailableSearchProvider("test", "a test's search"));
+        var web = new WebParts(new UnavailableSearchProvider("test", "a test's search"), new WebLimits());
 
         AgentHostContext host = AgentHost.Build(Settings, new NoModelFactory(),
             services: new HostServices(Web: (_, _, _) => web));
@@ -48,7 +48,7 @@ public class HostServicesTests
     {
         AgentHostContext host = AgentHost.Build(Settings, new NoModelFactory());
 
-        Assert.That(host.Engines.Context.Web, Is.SameAs(NoWebAccess.Instance));
+        Assert.That(host.Engines.Context.Web, Is.TypeOf<NoWebAccess>());
     }
 
     /// <summary>The discovery the program gave is started with the host's engine, once it's built.</summary>

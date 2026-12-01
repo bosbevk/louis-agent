@@ -44,7 +44,8 @@ public class ProfileEngineBuilderTests
             RatesUrl = null
         };
         var parts = new AgentEngineFactoryParts(new FakeChatClient(), options, Defaults);
-        var context = new ToolsetContext(options, NoWebAccess.Instance, new EngineLimits());
+        var limits = new EngineLimits();
+        var context = new ToolsetContext(options, new NoWebAccess(limits.Web), limits);
         return new ProfileEngineBuilder(parts, context);
     }
 

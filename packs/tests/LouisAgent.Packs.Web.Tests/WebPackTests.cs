@@ -18,11 +18,12 @@ public class WebPackTests
     [Test]
     public async Task TheFetcher_ComesFromTheContext_WithItsStore()
     {
-        string folder = Path.Combine(Path.GetTempPath(), "louis-replay-" + Guid.NewGuid().ToString("N"));
+        string folder = Path.Combine(Path.GetTempPath(), $"louis-replay-{Guid.NewGuid():N}");
         // A fetcher on the store alone, with no robots policy, so the miss is the store's and not robots.txt's.
         var store = new ReplayStore(folder);
         var context = new ToolsetContext(new AgentOptions(),
-            new WebParts(new NoSearch(), Fetcher: () => new PageFetcher(new WebLimits(), replay: store)),
+            new WebParts(new NoSearch(), new WebLimits(),
+                Fetcher: () => new PageFetcher(new WebLimits(), replay: store)),
             new EngineLimits(),
             Replay: store);
         var web = new WebPack().Toolsets.Single().CreateTools(context).OfType<WebTools>().Single();

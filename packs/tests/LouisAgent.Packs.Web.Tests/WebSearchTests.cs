@@ -76,7 +76,8 @@ public class WebSearchTests
         var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(), TestPaths.Agent(),
                 new EngineLimits())
             .WithToolsets(new WebPack().Toolsets.Single()
-                .CreateTools(new ToolsetContext(TestPaths.Agent(), new WebParts(fake), new EngineLimits())))
+                .CreateTools(new ToolsetContext(TestPaths.Agent(), new WebParts(fake, new WebLimits()),
+                    new EngineLimits())))
             .Build();
         var webSearch = engine.Tools.OfType<AIFunction>().Single(t => t.Name == "WebSearch");
 

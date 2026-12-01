@@ -201,6 +201,12 @@ behaviour unchanged, one source for every environment. Skill 18 in [GOAL.md](../
   rule". Steps 3 to 6b had made 31 places optional with today's values as their fallback; step 6c0 makes every one
   required, the rule goes into `.claude/rules/csharp.md`, and `LimitsAreGivenTests` fails on the pattern anywhere
   in production code. Tests show a value other than the default reaching each part.
+- **2026-12-01, step 6c0, the page size's second home: "A".** The 5 MB default lived twice, in `WebLimits` and as
+  `IPageFetcher.DefaultLargestPageBytes` in the contracts, which the fetcher of a host with no web stated. Louis
+  picked A of three: the no-web stand-in is given the host's `WebLimits` (Fowler's Special Case), `NoWebAccess` and
+  `WebParts` take them, `NoWebAccess.Instance` goes, and the constant is removed, so the default lives only in
+  `WebLimits`. Left out: B, the page size off the fetcher and read by the pack from its limits, a bigger change to
+  what a pack is given; and C, the constant kept, which would state 5 MB with no web whatever the host set.
 
 ---
 [Docs index](../README.md) · Related: [Plans](README.md) · [TODO](../../../TODO.md)
