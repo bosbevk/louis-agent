@@ -22,7 +22,7 @@ public sealed record RepositoryCopy(string Todo, string WorkLog, string Roadmap,
     public NowReport ToReport(DateTimeOffset readAt)
     {
         var today = DateOnly.FromDateTime(readAt.UtcDateTime);
-        var busy = BusyRule.Find(Todo, WorkLog, Roadmap, Commits, today);
+        var busy = BusyRule.Find(WorkLog, Roadmap, Commits, today);
         var report = new NowReport(readAt, busy, WorkLogReader.Read(WorkLog, today), RoadmapReader.Ahead(Roadmap))
         {
             CurrentMilestone = RoadmapReader.Current(Roadmap)

@@ -1,9 +1,9 @@
-using LouisAgent.SiteNow.Reading.Todo;
+using LouisAgent.SiteNow.Reading.Open;
 
-namespace LouisAgent.SiteNow.Tests.Reading.Todo;
+namespace LouisAgent.SiteNow.Tests.Reading.Open;
 
 /// <summary>
-/// A TODO row says how many children its work has in its own words, "seven children" or "8 children", and that
+/// An open row says how many children its work has in its own words, "seven children" or "8 children", and that
 /// number is read. Words that name no number, such as "its first child" or "proposed children", say no count.
 /// </summary>
 public class ChildCountTests

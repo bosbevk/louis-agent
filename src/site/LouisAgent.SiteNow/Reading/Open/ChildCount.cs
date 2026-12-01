@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace LouisAgent.SiteNow.Reading.Todo;
+namespace LouisAgent.SiteNow.Reading.Open;
 
 /// <summary>
 /// Reads how many children a TODO row says its work has, in its own words: "seven children", or "12 children". A row
