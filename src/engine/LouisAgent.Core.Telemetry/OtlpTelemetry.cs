@@ -67,16 +67,16 @@ public sealed class OtlpTelemetry : IHostTelemetry
 
     /// <summary>
     /// Starts tracing for this process, or hands back the tracing already started. Disposing it sends what is left and
-    /// stops the tracer; the process's exit does that too. A flush waits at most <paramref name="flushWait"/>, the
-    /// host's limit, so a dead collector never holds a host's exit; today's when none is given.
+    /// stops the tracer; the process's exit does that too. A flush waits at most as long as the host's
+    /// <paramref name="limits"/> say, so a dead collector never holds a host's exit.
     /// </summary>
-    public IDisposable Start(TimeSpan? flushWait = null)
+    public IDisposable Start(HostLimits limits)
     {
         lock (Gate)
         {
             // Before the tracer, so a host with no collector still logs a crash.
             LastChance.Install(this);
-            return _current ??= new Tracing(Build(), flushWait ?? new HostLimits().TelemetryFlushWait);
+            return _current ??= new Tracing(Build(), limits);
         }
     }
 
@@ -85,7 +85,7 @@ public sealed class OtlpTelemetry : IHostTelemetry
     {
         get
         {
-            lock (Gate) return _current?.FlushWait;
+            lock (Gate) return _current?.Limits.TelemetryFlushWait;
         }
     }
 
@@ -126,16 +126,17 @@ public sealed class OtlpTelemetry : IHostTelemetry
     }
 
     /// <summary>
-    /// The process's tracing: its tracer, none when there is no collector, and how long a flush of it waits at most.
+    /// The process's tracing: its tracer, none when there is no collector, and the host's limits, which say how long a
+    /// flush of it waits at most.
     /// </summary>
     /// <remarks>A class, not a record: it owns the tracer and stops it (ADR 0040).</remarks>
-    private sealed class Tracing(TracerProvider? tracer, TimeSpan flushWait) : IDisposable
+    private sealed class Tracing(TracerProvider? tracer, HostLimits limits) : IDisposable
     {
-        /// <summary>How long a flush waits at most, so a dead collector never holds a host's exit.</summary>
-        public TimeSpan FlushWait => flushWait;
+        /// <summary>The host's limits, whose flush wait keeps a dead collector from holding a host's exit.</summary>
+        public HostLimits Limits => limits;
 
         /// <summary>Sends what the tracer holds, waiting at most the flush's wait.</summary>
-        public void Send() => tracer?.ForceFlush((int)FlushWait.TotalMilliseconds);
+        public void Send() => tracer?.ForceFlush((int)limits.TelemetryFlushWait.TotalMilliseconds);
 
         /// <summary>Sends what is left, stops the tracer, and lets a later start begin again.</summary>
         public void Dispose()
@@ -145,7 +146,7 @@ public sealed class OtlpTelemetry : IHostTelemetry
                     _current = null;
 
             // A shutdown with a limit, so a dead collector can't hold the exit; disposing after it is then quick.
-            tracer?.Shutdown((int)FlushWait.TotalMilliseconds);
+            tracer?.Shutdown((int)limits.TelemetryFlushWait.TotalMilliseconds);
             tracer?.Dispose();
         }
     }

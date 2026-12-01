@@ -1,3 +1,4 @@
+using LouisAgent.Core.Config.Limits;
 using Serilog;
 
 namespace LouisAgent.Core.Telemetry;
@@ -19,9 +20,9 @@ public interface IHostTelemetry
 
     /// <summary>
     /// Starts the process's tracing, after the .env files loaded; disposing the handle stops it, the process's exit
-    /// does that too. A flush waits at most <paramref name="flushWait"/>, the host's limit; today's when none is given.
+    /// does that too. A flush waits at most as long as the host's <paramref name="limits"/> say.
     /// </summary>
-    IDisposable Start(TimeSpan? flushWait = null);
+    IDisposable Start(HostLimits limits);
 
     /// <summary>Sends what the tracer still holds, waiting a few seconds at most: a crash's last word.</summary>
     void Flush();

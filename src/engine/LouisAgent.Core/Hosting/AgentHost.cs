@@ -55,7 +55,7 @@ public static class AgentHost
         var telemetry = (services ?? HostServices.None).TelemetryOrNone;
         AgentLogging.Configure(agent.LogDirectory, LogContent.ModeOf(agent.LogContent), telemetry.AddSinks);
         // After the .env files load, so OTEL_* there reach the tracer under Rider too.
-        telemetry.Start(settings.Limits.Host.TelemetryFlushWait);
+        telemetry.Start(settings.Limits.Host);
         SkillFileSource.Use(catalog.Prompts);
         agent.DefaultVoice ??= catalog.DefaultVoice;
         RoleFiles.Check(agent, agent.DefaultVoice);
@@ -94,7 +94,7 @@ public static class AgentHost
         var telemetry = services.TelemetryOrNone;
         AgentLogging.Configure(agent.LogDirectory, LogContent.ModeOf(agent.LogContent), telemetry.AddSinks);
         // After the .env files load, so OTEL_* there reach the tracer under Rider too.
-        telemetry.Start(settings.Limits.Host.TelemetryFlushWait);
+        telemetry.Start(settings.Limits.Host);
         return Build(settings, clientFactory ?? services.ClientFactory(), catalogFor, services);
     }
 
@@ -118,8 +118,8 @@ public static class AgentHost
         var (agent, models, _) = settings;
         var llm = models.HostProfile();
         var chatClient = clientFactory.Create(llm);
-        PriceTable prices = PriceTableLoader.Load(agent, limits: settings.Limits.Host);
-        ExchangeRates rates = ExchangeRatesLoader.Load(agent, prices.Currency, limits: settings.Limits.Host);
+        PriceTable prices = PriceTableLoader.Load(agent, settings.Limits.Host);
+        ExchangeRates rates = ExchangeRatesLoader.Load(agent, prices.Currency, settings.Limits.Host);
         DisplayCurrency display = DisplayCurrency.Resolve(agent, prices.Currency, rates);
         var currency = new DisplayCurrencyChosenHoles(display);
         Log.Log(LogLevel.Information, HostingLogMessage.DisplayCurrencyChosen, currency);
@@ -129,7 +129,7 @@ public static class AgentHost
 
         // The ledger and the eval's recordings first, so the models a pack's tool is given write and replay where the
         // engines do; then the catalogue, built from them.
-        var ledger = UsageLedger.Open(agent, prices);
+        var ledger = UsageLedger.Open(agent, settings.Limits.Host, prices);
         var usageMapper = clientFactory.CreateUsageMapper(llm);
         var recordings = ReplayStore.From(agent);
         var toolModels = ToolModels.Create(chatClient, usageMapper, sessionLlms, ledger, recordings);

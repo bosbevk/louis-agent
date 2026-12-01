@@ -1,5 +1,6 @@
 using System.Text.Json;
 using LouisAgent.Composition.Tools;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Prompting.Headers.Agent;
 using LouisAgent.Core.Prompting.Headers.Agent.Running;
 using LouisAgent.Core.Prompting.Languages;
@@ -15,6 +16,9 @@ public class SkillRunnerTests
 {
     private static readonly JsonElement Arguments = JsonDocument.Parse("""{ "text": "a b" }""").RootElement;
 
+    /// <summary>A host that lets a skill's script run five seconds, not today's default.</summary>
+    private static readonly HostLimits FiveSeconds = new() { SkillScriptTimeout = TimeSpan.FromSeconds(5) };
+
     /// <summary>The script runs in its skill's language, the arguments on stdin, inside the host's limit.</summary>
     [Test]
     public void TheScript_RunsInItsLanguage_WithTheArgumentsOnStdin()
@@ -26,7 +30,7 @@ public class SkillRunnerTests
             asked = (language, script, input, limit);
             notInstalled = null;
             return new ProcessRunner.Result(0, "2\n", false);
-        }, TimeSpan.FromSeconds(5));
+        }, FiveSeconds);
 
         var answer = runner.Run(WordCount(), Arguments);
 
@@ -43,7 +47,7 @@ public class SkillRunnerTests
         {
             notInstalled = null;
             return new ProcessRunner.Result(0, "oops", TimedOut: true);
-        }, TimeSpan.FromSeconds(5));
+        }, FiveSeconds);
 
         Assert.That(runner.Run(WordCount(), Arguments).Text, Does.Contain("5 seconds"));
     }
@@ -58,7 +62,7 @@ public class SkillRunnerTests
         {
             notInstalled = notInstalledReason;
             return notInstalledReason is null ? new ProcessRunner.Result(exitCode, "oops", timedOut) : null;
-        });
+        }, new HostLimits());
 
         var answer = runner.Run(WordCount(), Arguments);
 
@@ -73,7 +77,7 @@ public class SkillRunnerTests
         {
             notInstalled = null;
             return new ProcessRunner.Result(0, "  \n", false);
-        });
+        }, new HostLimits());
 
         var answer = runner.Run(WordCount(), Arguments);
 

@@ -1,4 +1,5 @@
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Pricing.Prices;
 using LouisAgent.Core.Usage.Sinks;
@@ -6,8 +7,8 @@ using LouisAgent.Core.Usage.Sinks;
 namespace LouisAgent.Core.Tests.Hosting;
 
 /// <summary>
-/// The ledger a host opens hands back the running total a budget reads (F7.2 step 1), seeded from the month already
-/// written, so a restart doesn't forget what was spent.
+/// The ledger a host opens hands back the running total a budget reads, seeded from the month already written, so a
+/// restart doesn't forget what was spent.
 /// </summary>
 public class UsageLedgerTests
 {
@@ -40,7 +41,7 @@ public class UsageLedgerTests
         string month = Path.Combine(_directory, JsonlUsageSink.FileNameFor(now));
         File.WriteAllLines(month, [PricedLine(now, "s1", 0.25m), PricedLine(now, "s1", 0.50m), """{"at":"20"""]);
 
-        var ledger = (SpendTally)UsageLedger.Open(Options())!;
+        var ledger = (SpendTally)UsageLedger.Open(Options(), new HostLimits())!;
 
         Assert.That(ledger.Spent(SpendKey.OfSession("s1")), Is.EqualTo(0.75m));
     }

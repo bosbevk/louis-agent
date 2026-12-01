@@ -54,7 +54,7 @@ public class RatesUrlTests
         Console.SetError(stderr);
         try
         {
-            return (ExchangeRatesLoader.Load(options, "USD", handler, limits), stderr.ToString());
+            return (ExchangeRatesLoader.Load(options, "USD", limits ?? new HostLimits(), handler), stderr.ToString());
         }
         finally
         {

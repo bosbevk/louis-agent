@@ -29,10 +29,10 @@ public static class ExchangeRatesLoader
     /// </summary>
     /// <param name="agent">Where the rates are: their address and its format, or their file.</param>
     /// <param name="baseCurrency">The price table's currency; the rates must be from it.</param>
+    /// <param name="limits">The host's limits, of which the rates' address reads how long it is waited for.</param>
     /// <param name="handler">For tests: answers the rates' address.</param>
-    /// <param name="limits">The host's waits; today's when none are given.</param>
-    public static ExchangeRates Load(AgentOptions agent, string baseCurrency = "USD",
-        HttpMessageHandler? handler = null, HostLimits? limits = null)
+    public static ExchangeRates Load(AgentOptions agent, string baseCurrency, HostLimits limits,
+        HttpMessageHandler? handler = null)
     {
         IRatesMapper mapper = RatesMappers.For(agent.RatesFormat);
         if (agent.RatesUrl is { } ratesUrl)
@@ -42,7 +42,7 @@ public static class ExchangeRatesLoader
                 throw new InvalidDataException(MessageText.Format(PricingErrorMessage.RatesUrlInvalid, invalid));
 
             using var http = handler is null ? new HttpClient() : new HttpClient(handler, disposeHandler: false);
-            http.Timeout = (limits ?? new HostLimits()).RatesUrlTimeout;
+            http.Timeout = limits.RatesUrlTimeout;
             try
             {
                 // Start-up is synchronous in every host; the call is bounded by the wait above.

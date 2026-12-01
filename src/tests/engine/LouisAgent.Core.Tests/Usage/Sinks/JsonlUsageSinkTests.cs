@@ -228,19 +228,25 @@ public class JsonlUsageSinkTests
     public void CreateUsageSink_FollowsUsageLedgerAndLogDirectory()
     {
         string noPrices = Path.Combine(_directory, "no-prices.json");
-        var ledger = UsageLedger.Open(new AgentOptions
+        var limits = new HostLimits();
+        var kept = new AgentOptions
         {
             LogDirectory = _directory,
             PricesFile = noPrices
-        });
-        Assert.That(ledger?.Inner, Is.TypeOf<PricingUsageSink>());
-        Assert.That(((PricingUsageSink)ledger!.Inner).Inner, Is.TypeOf<JsonlUsageSink>());
-        Assert.That(UsageLedger.Open(new AgentOptions
+        };
+        var off = new AgentOptions
         {
             LogDirectory = _directory,
             UsageLedger = false
-        }), Is.Null);
-        Assert.That(UsageLedger.Open(new AgentOptions { LogDirectory = null }), Is.Null);
+        };
+        var nowhere = new AgentOptions { LogDirectory = null };
+
+        var ledger = UsageLedger.Open(kept, limits);
+
+        Assert.That(ledger?.Inner, Is.TypeOf<PricingUsageSink>());
+        Assert.That(((PricingUsageSink)ledger!.Inner).Inner, Is.TypeOf<JsonlUsageSink>());
+        Assert.That(UsageLedger.Open(off, limits), Is.Null);
+        Assert.That(UsageLedger.Open(nowhere, limits), Is.Null);
     }
 
     /// <summary>The host hands its ledger's running total on, so a budget reads what the ledger counted.</summary>

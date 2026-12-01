@@ -23,7 +23,7 @@ public class SkillRunnerIntegrationTests
     {
         _workspace = Directory.CreateTempSubdirectory("skill-runner-").FullName;
         _runner = SkillRunner.For(new PythonRunner(_workspace), new PowerShellRunner(_workspace),
-            new BashRunner(_workspace), new HostLimits().SkillScriptTimeout);
+            new BashRunner(_workspace), new HostLimits());
     }
 
     /// <summary>The workspace goes with the test.</summary>

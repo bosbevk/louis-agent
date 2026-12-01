@@ -23,17 +23,14 @@ namespace LouisAgent.Core.Prompting.Headers.Agent.Running;
 /// <seealso href="https://agentskills.io/skill-creation/using-scripts">Agent Skills: using scripts</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0004-arguments-as-data.md">ADR 0004: arguments as data</seealso>
 /// <param name="run">How a script is run, in its language.</param>
-/// <param name="timeLimit">How long a skill's script may run, the host's; today's when none is given.</param>
-public sealed class SkillRunner(ScriptRun run, TimeSpan? timeLimit = null)
+/// <param name="limits">The host's limits, of which a skill's script reads how long it may run.</param>
+public sealed class SkillRunner(ScriptRun run, HostLimits limits)
 {
-    /// <summary>How long a skill's script may run.</summary>
-    private readonly TimeSpan _timeLimit = timeLimit ?? new HostLimits().SkillScriptTimeout;
-
     /// <summary>
     /// A runner over core's own script runners, each script run from the workspace within the host's time limit.
     /// </summary>
     public static SkillRunner For(PythonRunner python, PowerShellRunner powerShell, BashRunner bash,
-        TimeSpan timeLimit) =>
+        HostLimits limits) =>
         new((ScriptLanguage language, string script, string input, TimeSpan limit, out string? notInstalled) =>
             language switch
             {
@@ -41,12 +38,13 @@ public sealed class SkillRunner(ScriptRun run, TimeSpan? timeLimit = null)
                 ScriptLanguage.PowerShell => powerShell.RunScript(null, script, [], input, limit, out notInstalled),
                 ScriptLanguage.Bash => bash.RunScript(null, script, [], input, limit, strict: false, out notInstalled),
                 _ => throw new ArgumentOutOfRangeException(nameof(language), language, null)
-            }, timeLimit);
+            }, limits);
 
     /// <summary>What the skill's script answered to these arguments.</summary>
     public SkillAnswer Run(Skill skill, JsonElement arguments)
     {
-        var result = run(skill.Language, skill.Script, arguments.GetRawText(), _timeLimit, out string? notInstalled);
+        var result = run(skill.Language, skill.Script, arguments.GetRawText(), limits.SkillScriptTimeout,
+            out string? notInstalled);
         if (notInstalled is not null || result is null)
         {
             var missing = new ErrorWithReasonHoles(notInstalled ?? "");
@@ -55,7 +53,7 @@ public sealed class SkillRunner(ScriptRun run, TimeSpan? timeLimit = null)
 
         if (result.TimedOut)
         {
-            var timedOut = new SkillTimedOutHoles(skill.Name, (int)_timeLimit.TotalSeconds,
+            var timedOut = new SkillTimedOutHoles(skill.Name, (int)limits.SkillScriptTimeout.TotalSeconds,
                 ProcessRunner.Tail(result.Output));
             return new SkillAnswer(false, MessageText.Format(SkillToolMessage.SkillTimedOut, timedOut));
         }

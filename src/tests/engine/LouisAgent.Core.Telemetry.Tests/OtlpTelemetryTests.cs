@@ -71,7 +71,7 @@ public class OtlpTelemetryTests
     [Test]
     public async Task AModelRequest_ReachesTheCollector_AsASpan()
     {
-        _telemetry = OtlpTelemetry.Instance.Start();
+        _telemetry = OtlpTelemetry.Instance.Start(new HostLimits());
 
         await RunOneTurnAsync();
         OtlpTelemetry.Instance.Flush();
@@ -87,7 +87,7 @@ public class OtlpTelemetryTests
     public async Task TheEnvironmentsServiceName_Wins()
     {
         Environment.SetEnvironmentVariable(ServiceVariable, "my-host");
-        _telemetry = OtlpTelemetry.Instance.Start();
+        _telemetry = OtlpTelemetry.Instance.Start(new HostLimits());
 
         await RunOneTurnAsync();
         OtlpTelemetry.Instance.Flush();
@@ -99,19 +99,20 @@ public class OtlpTelemetryTests
     [Test]
     public void ASecondStart_GivesTheSameHandle()
     {
-        _telemetry = OtlpTelemetry.Instance.Start();
+        _telemetry = OtlpTelemetry.Instance.Start(new HostLimits());
 
-        Assert.That(OtlpTelemetry.Instance.Start(), Is.SameAs(_telemetry));
+        Assert.That(OtlpTelemetry.Instance.Start(new HostLimits()), Is.SameAs(_telemetry));
     }
 
-    /// <summary>A flush waits as long as the host's limit says, and three seconds when it says nothing.</summary>
+    /// <summary>A flush waits as long as the host's limit says: seven seconds set, three by today's default.</summary>
     [Test]
     public void AFlush_WaitsTheHostsLimit()
     {
-        _telemetry = OtlpTelemetry.Instance.Start(TimeSpan.FromSeconds(7));
+        var sevenSeconds = new HostLimits { TelemetryFlushWait = TimeSpan.FromSeconds(7) };
+        _telemetry = OtlpTelemetry.Instance.Start(sevenSeconds);
         TimeSpan? given = OtlpTelemetry.Instance.StartedFlushWait;
         _telemetry.Dispose();
-        _telemetry = OtlpTelemetry.Instance.Start();
+        _telemetry = OtlpTelemetry.Instance.Start(new HostLimits());
 
         Assert.That((given, OtlpTelemetry.Instance.StartedFlushWait),
             Is.EqualTo(((TimeSpan?)TimeSpan.FromSeconds(7), (TimeSpan?)TimeSpan.FromSeconds(3))));
@@ -122,7 +123,7 @@ public class OtlpTelemetryTests
     public async Task NoEndpoint_ListensToNothing_AndSendsNothing()
     {
         Environment.SetEnvironmentVariable(EndpointVariable, null);
-        _telemetry = OtlpTelemetry.Instance.Start();
+        _telemetry = OtlpTelemetry.Instance.Start(new HostLimits());
 
         await RunOneTurnAsync();
         OtlpTelemetry.Instance.Flush();
@@ -137,7 +138,7 @@ public class OtlpTelemetryTests
     [Test]
     public async Task OurSource_IsListenedTo()
     {
-        _telemetry = OtlpTelemetry.Instance.Start();
+        _telemetry = OtlpTelemetry.Instance.Start(new HostLimits());
 
         using (TurnSpans.Source.StartActivity("our-own-span"))
         {
@@ -155,7 +156,7 @@ public class OtlpTelemetryTests
     [Test]
     public async Task ACallToTheCollector_IsLeftOut_AnyOtherStays()
     {
-        _telemetry = OtlpTelemetry.Instance.Start();
+        _telemetry = OtlpTelemetry.Instance.Start(new HostLimits());
 
         // Two calls as HttpClient's source reports them: one to the collector, as the log sink makes, one elsewhere.
         using (var http = new ActivitySource(HttpSource))

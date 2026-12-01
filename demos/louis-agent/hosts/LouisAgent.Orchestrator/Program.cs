@@ -65,7 +65,7 @@ var agentOptions = coreSettings.Agent;
 agentOptions.WorkspaceRoot = options.ServiceRoot;
 AgentLogging.Configure(agentOptions.LogDirectory, LogContent.ModeOf(agentOptions.LogContent));
 // It isn't built through AgentHost, so it starts its own traces; after the .env load above, so OTEL_* there count.
-OtlpTelemetry.Instance.Start(coreSettings.Limits.Host.TelemetryFlushWait);
+OtlpTelemetry.Instance.Start(coreSettings.Limits.Host);
 var log = AgentLogging.LoggerFactory.CreateLogger("LouisAgent.Orchestrator");
 
 // A step the orchestrator took, tagged as its own.
@@ -77,8 +77,8 @@ void Warn(OrchestratorLogMessage message, object? values = null) => log.Log(LogL
 
 // Prices and rates as louis-agent's (in the demo, from demo-api's /v1/prices and /v1/rates), so both agents' costs, and
 // the comms log's sums of them, are in one currency at one rate.
-PriceTable prices = PriceTableLoader.Load(agentOptions, limits: coreSettings.Limits.Host);
-ExchangeRates rates = ExchangeRatesLoader.Load(agentOptions, prices.Currency, limits: coreSettings.Limits.Host);
+PriceTable prices = PriceTableLoader.Load(agentOptions, coreSettings.Limits.Host);
+ExchangeRates rates = ExchangeRatesLoader.Load(agentOptions, prices.Currency, coreSettings.Limits.Host);
 DisplayCurrency display = DisplayCurrency.Resolve(agentOptions, prices.Currency, rates);
 var currency = new CostsShownInHoles(display);
 Log(OrchestratorLogMessage.CostsShownIn, currency);
@@ -91,7 +91,7 @@ var clientFactory =
 var engine = AgentEngine.CreateBuilder(skills, clientFactory.Create(llm), agentOptions, coreSettings.Limits)
     .WithSupportsTools(llm.ResolveSupportsTools())
     .WithToolsets([tools, checks])
-    .WithUsage(UsageLedger.Open(agentOptions, prices), clientFactory.CreateUsageMapper(llm))
+    .WithUsage(UsageLedger.Open(agentOptions, coreSettings.Limits.Host, prices), clientFactory.CreateUsageMapper(llm))
     .WithThinking(llm.ResolveThinking())
     .WithDisplay(display)
     .Build();

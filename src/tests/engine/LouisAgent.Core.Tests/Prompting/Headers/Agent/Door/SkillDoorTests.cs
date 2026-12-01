@@ -1,4 +1,5 @@
 using System.Text.Json;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Composition.Tools;
 using LouisAgent.Core.Prompting.Headers.Agent.Door;
 using LouisAgent.Core.Prompting.Headers.Agent.Library;
@@ -8,7 +9,7 @@ using LouisAgent.Core.Prompting.Languages;
 namespace LouisAgent.Core.Tests.Prompting.Headers.Agent.Door;
 
 /// <summary>
-/// F97.1 step 10a: the one door to every skill. With a name alone it reads the skill, as the Agent Skills spec loads a
+/// The one door to every skill. With a name alone it reads the skill, as the Agent Skills spec loads a
 /// skill's body only when it is needed; with arguments it checks them, then runs the skill. A call that can't run says
 /// what to fix, and a name it can't find lists what this chat may use.
 /// </summary>
@@ -69,8 +70,8 @@ public class SkillDoorTests
     }
 
     /// <summary>
-    /// F97.1 step 16: a name alone reads core's built-in on-demand skill too, the standard a skill is written in,
-    /// which no skills folder holds.
+    /// A name alone reads core's built-in on-demand skill too, the standard a skill is written in, which no skills
+    /// folder holds.
     /// </summary>
     [Test]
     public void TheBuiltInWriteASkill_IsReadByItsName() =>
@@ -83,7 +84,7 @@ public class SkillDoorTests
         {
             notInstalled = null;
             return new ProcessRunner.Result(0, "2", false);
-        }));
+        }, new HostLimits()));
 
     /// <summary>A good skill's folder, with its example.</summary>
     private void Skill(string folder)

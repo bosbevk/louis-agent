@@ -1,3 +1,4 @@
+using LouisAgent.Core.Config.Limits;
 using Serilog;
 
 namespace LouisAgent.Core.Telemetry;
@@ -25,7 +26,7 @@ public sealed class NoTelemetry : IHostTelemetry
     }
 
     /// <summary>The crash handler goes in, as with a tracer; the handle has nothing to stop or flush.</summary>
-    public IDisposable Start(TimeSpan? flushWait = null)
+    public IDisposable Start(HostLimits limits)
     {
         LastChance.Install(this);
         return Nothing.Instance;

@@ -24,10 +24,10 @@ namespace LouisAgent.Core.Hosting.Builder;
 public sealed class ConsoleOwnedLifetime : IHostLifetime, IDisposable
 {
     /// <summary>
-    /// How long the handler waits for the host to stop where the process ends on its return: the host's limit, by
-    /// default .NET's own for a host's shutdown.
+    /// The host's limits, of which the handler reads how long it waits for the host to stop where the process ends on
+    /// its return.
     /// </summary>
-    private readonly TimeSpan _shutdownTimeout;
+    private readonly HostLimits _limits;
 
     private readonly IHostApplicationLifetime _application;
     private readonly Func<PosixSignal, Action<PosixSignalContext>, IDisposable> _register;
@@ -37,24 +37,22 @@ public sealed class ConsoleOwnedLifetime : IHostLifetime, IDisposable
     /// <summary>Takes the host's stop signals from the operating system, waiting as long as the host's limit.</summary>
     public ConsoleOwnedLifetime(IHostApplicationLifetime application, CoreSettings settings)
         : this(application, PosixSignalRegistration.Create, OperatingSystem.IsWindows(),
-            settings.Limits.Host.ShutdownTimeout)
+            settings.Limits.Host)
     {
     }
 
     /// <summary>
     /// Takes the host's stop signals through <paramref name="register"/>, so a test can see which. With
     /// <paramref name="onWindows"/> it takes SIGQUIT, Ctrl+Break there, too, and the handler waits for the host to
-    /// stop, since the process ends as soon as the handler returns, at most <paramref name="shutdownTimeout"/>, today's
-    /// thirty seconds when none is given.
+    /// stop, since the process ends as soon as the handler returns, at most the host's shutdown limit.
     /// </summary>
     internal ConsoleOwnedLifetime(IHostApplicationLifetime application,
-        Func<PosixSignal, Action<PosixSignalContext>, IDisposable> register, bool onWindows = false,
-        TimeSpan? shutdownTimeout = null)
+        Func<PosixSignal, Action<PosixSignalContext>, IDisposable> register, bool onWindows, HostLimits limits)
     {
         _application = application;
         _register = register;
         _onWindows = onWindows;
-        _shutdownTimeout = shutdownTimeout ?? new HostLimits().ShutdownTimeout;
+        _limits = limits;
     }
 
     /// <summary>
@@ -93,6 +91,6 @@ public sealed class ConsoleOwnedLifetime : IHostLifetime, IDisposable
 
         // Where the process ends as soon as this returns, wait until the host has stopped, or the timeout.
         if (_onWindows)
-            _application.ApplicationStopped.WaitHandle.WaitOne(_shutdownTimeout);
+            _application.ApplicationStopped.WaitHandle.WaitOne(_limits.ShutdownTimeout);
     }
 }

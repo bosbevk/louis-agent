@@ -55,7 +55,7 @@ public class PricesUrlTests
         Console.SetError(stderr);
         try
         {
-            return (PriceTableLoader.Load(options, handler, limits), stderr.ToString());
+            return (PriceTableLoader.Load(options, limits ?? new HostLimits(), handler), stderr.ToString());
         }
         finally
         {
@@ -124,7 +124,7 @@ public class PricesUrlTests
             new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("<html>") });
 
         var ex = Assert.Throws<InvalidDataException>(() =>
-            PriceTableLoader.Load(Options("http://demo-api:8080/prices"), handler));
+            PriceTableLoader.Load(Options("http://demo-api:8080/prices"), new HostLimits(), handler));
         Assert.That(ex!.Message, Does.Contain("http://demo-api:8080/prices"));
     }
 
@@ -132,7 +132,8 @@ public class PricesUrlTests
     [TestCase("file:///etc/prices.json")]
     public void LoadPrices_NotAnHttpUrl_Throws(string url) =>
         Assert.Throws<InvalidDataException>(() =>
-            PriceTableLoader.Load(Options(url), new StubHandler(_ => throw new InvalidOperationException())));
+            PriceTableLoader.Load(Options(url), new HostLimits(),
+                new StubHandler(_ => throw new InvalidOperationException())));
 
     /// <summary>The prices' address is read.</summary>
     [Test]

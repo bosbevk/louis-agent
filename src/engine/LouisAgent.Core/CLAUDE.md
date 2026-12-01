@@ -176,7 +176,7 @@ Only a demo's own project under `demos/` knows its identities and packs.
   builder call. `.WithToolsets(…)` gives an agent only your tool objects (plus `GetToday`), not a catalogue's.
 - **Its prompt.** Build its system prompt from your own skill files, with `CompositeSkillProvider` and
   `MarkdownSkillProvider`.
-- **Its usage.** To record it, call `.WithUsage(UsageLedger.Open(options), clientFactory.CreateUsageMapper(llm))`,
+- **Its usage.** To record it: `.WithUsage(UsageLedger.Open(options, limits.Host), clientFactory.CreateUsageMapper(llm))`,
   and open a `UsageScope` per turn, with a `UsageTags` run id if it has one.
 
 `LouisAgent.Orchestrator` does exactly this, and its `Program.cs` is the example.

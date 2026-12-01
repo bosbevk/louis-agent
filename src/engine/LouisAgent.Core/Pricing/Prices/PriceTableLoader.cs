@@ -22,9 +22,9 @@ public static class PriceTableLoader
     /// A response or file that isn't a valid table throws.
     /// </summary>
     /// <param name="agent">Where the prices are: their address, or their file.</param>
+    /// <param name="limits">The host's limits, of which the prices' address reads how long it is waited for.</param>
     /// <param name="handler">For tests: answers the prices' address.</param>
-    /// <param name="limits">The host's waits; today's when none are given.</param>
-    public static PriceTable Load(AgentOptions agent, HttpMessageHandler? handler = null, HostLimits? limits = null)
+    public static PriceTable Load(AgentOptions agent, HostLimits limits, HttpMessageHandler? handler = null)
     {
         if (agent.PricesUrl is { } pricesUrl)
         {
@@ -33,7 +33,7 @@ public static class PriceTableLoader
                 throw new InvalidDataException(MessageText.Format(PricingErrorMessage.PricesUrlInvalid, invalid));
 
             using var http = handler is null ? new HttpClient() : new HttpClient(handler, disposeHandler: false);
-            http.Timeout = (limits ?? new HostLimits()).PricesUrlTimeout;
+            http.Timeout = limits.PricesUrlTimeout;
             try
             {
                 // Start-up is synchronous in every host; the call is bounded by the wait above.

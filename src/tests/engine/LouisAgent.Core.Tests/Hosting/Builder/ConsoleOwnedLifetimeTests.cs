@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Hosting.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -36,7 +37,7 @@ public class ConsoleOwnedLifetimeTests
         {
             taken.Add(signal);
             return new Nothing();
-        });
+        }, onWindows: false, new HostLimits());
 
         await lifetime.WaitForStartAsync(CancellationToken.None);
 
@@ -59,7 +60,7 @@ public class ConsoleOwnedLifetimeTests
         {
             taken.Add(signal);
             return new Nothing();
-        }, onWindows: true);
+        }, onWindows: true, new HostLimits());
 
         await lifetime.WaitForStartAsync(CancellationToken.None);
 
@@ -76,7 +77,7 @@ public class ConsoleOwnedLifetimeTests
         {
             if (signal == PosixSignal.SIGTERM) onSigterm = handler;
             return new Nothing();
-        });
+        }, onWindows: false, new HostLimits());
         await lifetime.WaitForStartAsync(CancellationToken.None);
 
         var context = new PosixSignalContext(PosixSignal.SIGTERM);
@@ -102,7 +103,7 @@ public class ConsoleOwnedLifetimeTests
         {
             if (signal == PosixSignal.SIGTERM) onSigterm = handler;
             return new Nothing();
-        }, onWindows: true);
+        }, onWindows: true, new HostLimits());
         await lifetime.WaitForStartAsync(CancellationToken.None);
 
         var handling = Task.Run(() => onSigterm!(new PosixSignalContext(PosixSignal.SIGTERM)));
@@ -123,11 +124,12 @@ public class ConsoleOwnedLifetimeTests
     {
         var application = new StubLifetime();
         Action<PosixSignalContext>? onSigterm = null;
+        var limits = new HostLimits { ShutdownTimeout = TimeSpan.FromMilliseconds(300) };
         using var lifetime = new ConsoleOwnedLifetime(application, (signal, handler) =>
         {
             if (signal == PosixSignal.SIGTERM) onSigterm = handler;
             return new Nothing();
-        }, onWindows: true, shutdownTimeout: TimeSpan.FromMilliseconds(300));
+        }, onWindows: true, limits);
         await lifetime.WaitForStartAsync(CancellationToken.None);
 
         var handling = Task.Run(() => onSigterm!(new PosixSignalContext(PosixSignal.SIGTERM)));

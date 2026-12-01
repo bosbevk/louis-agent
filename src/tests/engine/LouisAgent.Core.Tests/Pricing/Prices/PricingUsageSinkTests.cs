@@ -146,7 +146,8 @@ public class PricingUsageSinkTests
         PriceTable prices;
         try
         {
-            prices = PriceTableLoader.Load(new AgentOptions { PricesFile = Path.Combine(_dir, "missing.json") });
+            var missing = new AgentOptions { PricesFile = Path.Combine(_dir, "missing.json") };
+            prices = PriceTableLoader.Load(missing, new HostLimits());
         }
         finally
         {
@@ -163,11 +164,13 @@ public class PricingUsageSinkTests
     {
         File.WriteAllText(_prices, "{ not json");
 
-        Assert.Throws<InvalidDataException>(() => UsageLedger.Open(new AgentOptions
+        var malformed = new AgentOptions
         {
             LogDirectory = _dir,
             PricesFile = _prices
-        }));
+        };
+
+        Assert.Throws<InvalidDataException>(() => UsageLedger.Open(malformed, new HostLimits()));
     }
 
     /// <summary>The prices' file is read.</summary>

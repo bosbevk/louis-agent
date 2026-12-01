@@ -1,4 +1,5 @@
 using System.Text.Json;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Composition.Tools;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.EngineTools.Skills;
@@ -74,5 +75,5 @@ public class CreateSkillTests
         {
             notInstalled = null;
             return new ProcessRunner.Result(0, "2", false);
-        })));
+        }, new HostLimits())));
 }

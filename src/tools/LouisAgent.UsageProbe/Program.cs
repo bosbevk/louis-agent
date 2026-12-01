@@ -64,7 +64,8 @@ if (Array.IndexOf(args, "--ledger") is var ledgerArg and >= 0)
         return 2;
     }
 
-    PrintLedger(args[ledgerArg + 1], PriceTableLoader.Load(CoreSettingsGiven().Agent));
+    var ledgerSettings = CoreSettingsGiven();
+    PrintLedger(args[ledgerArg + 1], PriceTableLoader.Load(ledgerSettings.Agent, ledgerSettings.Limits.Host));
     return 0;
 }
 
@@ -76,7 +77,8 @@ if (Array.IndexOf(args, "--cache-gaps") is var gapsArg and >= 0)
         return 2;
     }
 
-    PrintCacheGaps(args[gapsArg + 1], PriceTableLoader.Load(CoreSettingsGiven().Agent));
+    var gapsSettings = CoreSettingsGiven();
+    PrintCacheGaps(args[gapsArg + 1], PriceTableLoader.Load(gapsSettings.Agent, gapsSettings.Limits.Host));
     return 0;
 }
 
@@ -266,11 +268,12 @@ static int WriteHostCulture(string name)
         return 1;
     }
 
-    var agent = CoreSettingsGiven().Agent;
+    var cultureSettings = CoreSettingsGiven();
+    var agent = cultureSettings.Agent;
     agent.HostCulture = name;
     agent.DisplayCurrency = null;
-    PriceTable prices = PriceTableLoader.Load(agent);
-    ExchangeRates rates = ExchangeRatesLoader.Load(agent, prices.Currency);
+    PriceTable prices = PriceTableLoader.Load(agent, cultureSettings.Limits.Host);
+    ExchangeRates rates = ExchangeRatesLoader.Load(agent, prices.Currency, cultureSettings.Limits.Host);
     DisplayCurrency display = DisplayCurrency.Resolve(agent, prices.Currency, rates);
 
     var found = new CultureFoundHoles(name, region.TwoLetterISORegionName, region.ISOCurrencySymbol,
