@@ -10,6 +10,7 @@ using LouisAgent.Packs.Files.Messages;
 using LouisAgent.Packs.Files.Messages.Holes.Directories;
 using LouisAgent.Packs.Files.Messages.Holes.Files;
 using LouisAgent.Packs.Files.Messages.Holes.Paths;
+using LouisAgent.Packs.Files.Messages.Holes.Search;
 
 namespace LouisAgent.Packs.Files;
 /// <summary>
@@ -19,7 +20,7 @@ namespace LouisAgent.Packs.Files;
 public sealed class WorkspaceBrowseTools
 {
     /// <summary>The most entries one folder's listing shows, so a huge folder can't flood the context.</summary>
-    private const int MostEntries = 200;
+    internal const int MostEntries = 200;
 
     private readonly WorkspaceBoundary _boundary;
     private readonly string _root;
@@ -33,7 +34,9 @@ public sealed class WorkspaceBrowseTools
 
     /// <summary>One folder's own entries, each marked as a file or a folder, never deeper.</summary>
     [Description(
-        "List the immediate files and directories inside one workspace folder, each entry marked [file] or [dir]. This is not recursive — it only shows one level deep, and results are capped at 200 entries with a truncation notice beyond that. Paths must be relative to the workspace root. Use FindFiles for a recursive filename-pattern search or ListDirectoryTree for a recursive visual tree; use this when you just need the contents of a single known folder.")]
+        """
+        List the immediate files and directories inside one workspace folder, each entry marked [file] or [dir]. This is not recursive — it only shows one level deep, and results are capped at 200 entries with a truncation notice beyond that. Paths must be relative to the workspace root. Use FindFiles for a recursive filename-pattern search or ListDirectoryTree for a recursive visual tree; use this when you just need the contents of a single known folder.
+        """)]
     [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string ListWorkspaceFiles(
         [Description("Relative directory path to list; use '.' for the project root.")]
@@ -58,7 +61,8 @@ public sealed class WorkspaceBrowseTools
             entries.Add($"{(Directory.Exists(path) ? "[dir] " : "[file] ")}{Path.GetRelativePath(_root, path)}");
             if (entries.Count == MostEntries)
             {
-                entries.Add(MessageText.Format(WorkspaceToolMessage.ListTruncated));
+                var cut = new ListTruncatedHoles(MostEntries);
+                entries.Add(MessageText.Format(WorkspaceToolMessage.ListTruncated, cut));
                 break;
             }
         }
@@ -70,7 +74,9 @@ public sealed class WorkspaceBrowseTools
 
     /// <summary>A file's size and dates, without reading what is in it.</summary>
     [Description(
-        "Return a file's metadata — size in bytes and a human-readable unit, creation time, last-modified time, and OS attributes — without reading its content. Use ReadWorkspaceFile instead when you need what's actually inside the file. Returns an error message if the path doesn't exist.")]
+        """
+        Return a file's metadata — size in bytes and a human-readable unit, creation time, last-modified time, and OS attributes — without reading its content. Use ReadWorkspaceFile instead when you need what's actually inside the file. Returns an error message if the path doesn't exist.
+        """)]
     [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string GetFileInfo(
         [Description("Workspace-relative file path.")]
@@ -93,7 +99,9 @@ public sealed class WorkspaceBrowseTools
 
     /// <summary>A folder drawn as a tree, a few levels deep, so the model sees a project's shape at a glance.</summary>
     [Description(
-        "Render a visual tree of a directory's structure, recursively, down to a maximum depth (1-5, default 3) — useful for getting an overview of a folder's layout at a glance. Excluded directories (.git, node_modules, bin, obj, etc.) are skipped, the same as the other listing tools. Use ListWorkspaceFiles instead for a flat, single-level listing, or FindFiles when you need the actual matching file paths rather than a visual layout.")]
+        """
+        Render a visual tree of a directory's structure, recursively, down to a maximum depth (1-5, default 3) — useful for getting an overview of a folder's layout at a glance. Excluded directories (.git, node_modules, bin, obj, etc.) are skipped, the same as the other listing tools. Use ListWorkspaceFiles instead for a flat, single-level listing, or FindFiles when you need the actual matching file paths rather than a visual layout.
+        """)]
     [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string ListDirectoryTree(
         [Description("Workspace-relative path; use '.' for the project root.")]
@@ -118,7 +126,9 @@ public sealed class WorkspaceBrowseTools
 
     /// <summary>Whether a path is a file, a folder, or nothing at all.</summary>
     [Description(
-        "Check whether a workspace-relative path exists and report back whether it's a file, a directory, or doesn't exist at all. This is a cheap existence check only — it returns no metadata. Use GetFileInfo instead once you know a path exists and need its size or timestamps.")]
+        """
+        Check whether a workspace-relative path exists and report back whether it's a file, a directory, or doesn't exist at all. This is a cheap existence check only — it returns no metadata. Use GetFileInfo instead once you know a path exists and need its size or timestamps.
+        """)]
     [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string PathExists(
         [Description("Workspace-relative path to check.")]

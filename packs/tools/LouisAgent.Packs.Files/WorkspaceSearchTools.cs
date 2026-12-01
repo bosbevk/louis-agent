@@ -20,10 +20,10 @@ public sealed class WorkspaceSearchTools
     private const int MostMatches = 100;
 
     /// <summary>The most files a name search lists.</summary>
-    private const int MostFiles = 500;
+    internal const int MostFiles = 500;
 
     /// <summary>The largest file a text search reads, in bytes.</summary>
-    private const long LargestSearched = 1_000_000;
+    private const long LargestSearched = 1024 * 1024;
 
     /// <summary>Keeps every path inside the workspace.</summary>
     private readonly WorkspaceBoundary _boundary;
@@ -164,7 +164,8 @@ public sealed class WorkspaceSearchTools
             string size = FileSizeText.Format(new FileInfo(file).Length);
             result.AppendLine($"{Path.GetRelativePath(_root, file)} ({size})");
         }
-        if (files.Count == MostFiles) result.AppendLine(MessageText.Format(WorkspaceToolMessage.FindTruncated));
+        var cut = new FindTruncatedHoles(MostFiles);
+        if (files.Count == MostFiles) result.AppendLine(MessageText.Format(WorkspaceToolMessage.FindTruncated, cut));
         return result.ToString();
     }
 }
