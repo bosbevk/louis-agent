@@ -1,0 +1,72 @@
+{
+  "kind": "classes",
+  "title": "CL81 every setting in appsettings: the interface design",
+  "caption": "The builder binds and checks the limits; the host's context reads them once and hands each part its own.",
+  "classes": {
+    "types": [
+      {
+        "id": "LouisAgentStartup",
+        "name": "LouisAgentStartup",
+        "members": [
+          "+AddLouisAgent(builder, build)"
+        ]
+      },
+      {
+        "id": "EngineLimits",
+        "name": "EngineLimits",
+        "kind": "record",
+        "members": [
+          "+Turns",
+          "+Delegation",
+          "+Model",
+          "+Web"
+        ]
+      },
+      {
+        "id": "EngineLimitsValidator",
+        "name": "EngineLimitsValidator",
+        "members": [
+          "+Validate(name, limits)"
+        ]
+      },
+      {
+        "id": "AgentHost",
+        "name": "AgentHost",
+        "members": [
+          "+Build(catalog, services, limits)"
+        ]
+      },
+      {
+        "id": "AgentEngineParts",
+        "name": "AgentEngineParts",
+        "kind": "record",
+        "members": [
+          "+Limits"
+        ]
+      },
+      {
+        "id": "ChatPipeline",
+        "name": "ChatPipeline",
+        "members": [
+          "+Build(..., turns)"
+        ]
+      },
+      {
+        "id": "WebParts",
+        "name": "WebParts",
+        "members": [
+          "+Of(..., web)"
+        ]
+      }
+    ],
+    "relations": [
+      { "from": "LouisAgentStartup", "to": "EngineLimits", "kind": "creates" },
+      { "from": "LouisAgentStartup", "to": "EngineLimitsValidator", "kind": "uses" },
+      { "from": "AgentHost", "to": "EngineLimits", "kind": "uses" },
+      { "from": "AgentHost", "to": "AgentEngineParts", "kind": "creates" },
+      { "from": "AgentEngineParts", "to": "EngineLimits", "kind": "holds" },
+      { "from": "ChatPipeline", "to": "EngineLimits", "kind": "uses" },
+      { "from": "WebParts", "to": "EngineLimits", "kind": "uses" }
+    ]
+  }
+}

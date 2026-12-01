@@ -132,7 +132,7 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | CL71 | The ACP server on Microsoft's StreamJsonRpc, our read loop and writer gone; after FX4, plan first | Cleanups |
 | CL72 | The CLI's console drawn with Spectre.Console; after FX4, plan first | Cleanups |
 | CL75 | Record the turn film again, with the budgets' layer | Cleanups |
-| CL81 | Every hard-coded limit a host should tune made a setting | Now, after F41.2 |
+| CL81 | Every setting in appsettings, and every limit a host should tune a setting, checked at start | Now, plan approved 2026-12-01 |
 | CL76 | Split `FrameworkFeatures` by area before 200 lines | Cleanups |
 
 ## Features (190 done)

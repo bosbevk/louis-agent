@@ -1,0 +1,35 @@
+{
+  "kind": "cards",
+  "title": "CL81: every setting in appsettings, every limit a setting",
+  "caption": "Each area's settings and limits are an options record, appsettings.json their defaults, an environment variable over it; the host binds them all and checks them before it starts.",
+  "cards": {
+    "rows": [
+      { "cards": [
+        { "id": "config", "icon": "settings", "title": "The host's configuration",
+          "text": "appsettings.json the defaults, appsettings.Development.json for local runs, an environment variable over both, a secret only in the vault or .env.secrets." },
+        { "id": "script", "icon": "terminal", "title": "settings.ps1",
+          "text": "Writes the compose env files and the Azure yamls' env from a program's appsettings for an environment." }
+      ] },
+      { "cards": [
+        { "id": "engine", "icon": "chip", "title": "The engine", "code": "AgentSettings, EngineLimits",
+          "text": "Core's settings, and its turns', delegation's, the model's and web access's limits, carried into the engine's parts." },
+        { "id": "hosts", "icon": "server", "title": "The API and its web", "code": "ApiSettings, ApiLimits",
+          "text": "The hosts' settings, and idle sessions, files, imports, attachments, git, page text, evals." },
+        { "id": "packs", "icon": "box", "title": "The packs", "code": "XxxOptions",
+          "text": "Each pack's settings and limits on its options, bound by the builder; a limit a tool's description states stays true." }
+      ] },
+      { "cards": [
+        { "id": "start", "icon": "shield", "title": "Checked at start",
+          "text": "Zero, a negative or text stops the host before it serves, saying which setting." }
+      ] }
+    ],
+    "links": [
+      { "from": "config", "to": "engine", "kind": "down" },
+      { "from": "config", "to": "hosts", "kind": "down" },
+      { "from": "config", "to": "packs", "kind": "down" },
+      { "from": "engine", "to": "start", "kind": "down" },
+      { "from": "hosts", "to": "start", "kind": "down" },
+      { "from": "packs", "to": "start", "kind": "down" }
+    ]
+  }
+}

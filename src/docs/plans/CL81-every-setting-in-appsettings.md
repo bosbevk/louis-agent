@@ -1,0 +1,139 @@
+# CL81 Every setting in appsettings, and every limit a setting
+
+![CL81: each area's settings and limits in an options record of its own, with appsettings.json as their defaults, an environment variable over it, checked at start](diagrams/CL81-every-setting-in-appsettings-overview.svg)
+
+> **Plan, approved by Louis on 2026-12-01.** One cleanup, one branch (`refactor/CL81-limits-as-settings`), one pull
+> request: Louis, 2026-12-01, "one big CL81", over the development guide's ten steps to a plan.
+
+## Context
+
+**What Louis asked.** CL81 came from his pick "one cleanup for every limit": every hard-coded limit a host should
+tune made a setting, checked at the host's edge, zero and negatives refused, today's values as the defaults. On
+2026-12-01 he said "start CL81", chose the scope, the shape and the package (below), then widened it: "I want to move
+all to appsettings, can we run a script to generate the env for docker?", "appsettings must be default", "yes all
+settings", "one big CL81", and "finish unattended".
+
+**What is there today.** About a hundred limits are constants in the code, and about a hundred settings are read by
+hand from the environment: core's in `AgentOptions.FromEnvironment` and `LlmOptions.FromEnvironment`, each host's and
+each pack's in an options class of its own with `FromEnvironment` (`AccountsOptions`, `LeadsOptions` and the like),
+the rest by `Environment.GetEnvironmentVariable` where they are used. A bad value mostly falls back to its default
+without a word. No project has an `appsettings.json`: a host reads `config/.env` files (`HostEnvironment.Load`), the
+compose files' `environment:` blocks, and in Azure the apps' yamls, their secrets from the vault `puls-keys`. The
+engine is built by `AgentHost.Build`, which `AddLouisAgent` calls from a function it registers.
+
+**What was read on 2026-12-01.** Microsoft's [options pattern](https://learn.microsoft.com/dotnet/core/extensions/options),
+its [validation source generator](https://learn.microsoft.com/dotnet/core/extensions/options-validation-generator) and
+[`AddOptionsWithValidateOnStart`](https://learn.microsoft.com/dotnet/api/microsoft.extensions.dependencyinjection.optionsservicecollectionextensions.addoptionswithvalidateonstart):
+options are checked when first read unless `ValidateOnStart` asks for it at start; the generator writes an
+`IValidateOptions<T>` from data-annotation attributes. `Host.CreateApplicationBuilder` and `WebApplication.CreateBuilder`,
+which every host program uses, load `appsettings.json`, then `appsettings.{Environment}.json`, then the environment,
+each over the one before. Core references `Microsoft.Extensions.Hosting.Abstractions`, which brings
+`Microsoft.Extensions.Options` but not the binder. Every launch profile runs `Development`; the containers name no
+environment, so they run `Production`.
+
+## Louis's picks, 2026-12-01
+
+- **Scope: everything a host runs.** Every setting, and every limit on the list he went through: the engine's, web
+  access's, the API's and its web's, and each pack's. A limit a tool's description states stays true, fixed or shown
+  from the setting. F10's limits per role and per session, when they come, narrow the host's value.
+- **Shape: Microsoft's options pattern.** Each area's settings and limits are a record with its defaults and the range
+  each value must fall in, bound from configuration, checked at start by a generated validator, read as `IOptions<T>`.
+- **Package: the binder in core.** `Microsoft.Extensions.Options.ConfigurationExtensions` 10.0.13 in `LouisAgent.Core`,
+  so `AddLouisAgent` binds every record in one place.
+- **appsettings, the default.** Each host program has `appsettings.json`, every setting's default, committed, and
+  `appsettings.Development.json` for local runs. An environment variable is over both. A secret is never in either:
+  locally it stays in the git-ignored `.env.secrets`, in Azure in the vault.
+- **A script for docker.** One script writes the env file a compose file reads, and the env block of an Azure app's
+  yaml, from a program's `appsettings.{Environment}.json`, so the appsettings files are the one source.
+- **Every setting in the file.** Approved with: "every setting possible must be in the file in order for me to know of
+  them". `appsettings.json` names every setting a host may be given, a secret too, its value empty, so the file is the
+  list of what can be set.
+- **Keys in sections, the .NET way.** One section per record, `"Agent": { "MaxDepth": 4 }`, `"Limits": { "Turns":
+  { "ToolRounds": 10 } }`; the environment overrides with `Agent__MaxDepth`. Every compose file, yaml and vault
+  reference takes the new names, which the script writes.
+- **An ADR.** "Yes, write it": ADR 0139, a host's settings are options, appsettings their defaults.
+
+## Design
+
+**One shape for every setting.** An area's settings are an options record (`AgentSettings`, `LlmSettings`, `ApiSettings`,
+a pack's `LeadsOptions`), each value an init property with its default, bound from its section of configuration. Its
+limits are a record beside it (`EngineLimits` in four parts, `ApiLimits`, a pack's limits on its options). A host's
+program says nothing about them: `AddLouisAgent` binds core's, the API's and every pack's it is given, with
+`ValidateOnStart`, so a bad value stops the host before it serves and names its key. A pack declares its options type,
+and the builder binds it from the pack's section (ADR 0137: a pack's settings are the host's).
+
+**How it reaches the engine.** The function `AddLouisAgent` registers to build the host's context reads the bound
+records from the container and hands them to `AgentHost.Build`, in place of `FromEnvironment`; `AgentEngineParts`
+holds the limits. A host built by hand, the orchestrator demo and the usage probe, binds its own configuration the same
+way, from the same records.
+
+**The script.** `src/site/deploy/settings.ps1`, beside the deploy script, reads a program's appsettings for an
+environment and writes `KEY=value` lines for its compose env file, or the yaml's `env:` entries, leaving out what a
+secret holds; `deploy.ps1 update` uses it, so a yaml never lists a value twice.
+
+**The limits** are those of CL81's list, today's values the defaults (the full table is in the write-up when the work
+closes): the engine's turns (tool rounds 10, output tokens 16,000, cut-off continuations 3, an oversized result 50,000
+characters and its summary's input 200,000), delegation (depth 4, the sub-session budget 80,000, asks 3 and lookups 16
+a turn, a lookup's 2 minutes, 3 open sub-sessions, peers' 5 minutes and 10 seconds, `ReadAgentWork`'s 12,000), the
+model and host (retries 2, a local model's 10 minutes, a skill script's 60 seconds, 16 engines, the shutdown's 30
+seconds, the URL and flush waits), web access (a page's 5 MB, written twice today, 5 redirects, 4 pages at once, a
+page's 30 s load and 10 s settle), the API and its web (idle sessions 4 hours, files 10 MB and 20 MB, imports 20 MB, a
+workspace file 1 MB, a diff 500,000, git 30 s, page text 6,000, a tag 200, an eval's turn 10 minutes, the place search,
+the attachment, written three times), and each pack's output, time and size caps. Left fixed as facts: the skill
+format's lengths, prices per million tokens, characters per token, the cache's five minutes, ACP's and Rider's waits,
+the SDK's retry waits, a search's five tools, and what a screen shows.
+
+**What is reused.** Microsoft.Extensions.Options and its generator, the BCL's `[Range]`, the builder's catalogue of
+packs, `deploy.ps1`'s table of apps. The interface picture shows who makes, holds and reads the records; the
+architecture, communication and objects pictures are left out, since no host, call or held object changes shape
+beyond it.
+
+![CL81 the interface design](diagrams/CL81-every-setting-in-appsettings-interface-design.svg)
+
+## Steps
+
+Each one commit with its test, seen failing first; a docs-only step has none.
+
+1. **The proof.** The package in core; a test binds a record from appsettings and the environment with
+   `ValidateOnStart` and a generated validator: a 0 stops a host's start naming its key, a missing key keeps its
+   default, the environment is over the file. A console host finds its appsettings beside its program. The plan stops
+   here if any of it doesn't hold.
+2. **Core's settings bound.** `AgentOptions` and `LlmOptions` become records bound by `AddLouisAgent`, in sections,
+   checked at start; `FromEnvironment` goes; the `.env` loader keeps only the secrets file.
+3. **The engine's limits.** `EngineLimits` in its four parts, bound and checked, carried into `AgentEngineParts`.
+4. **The turns' and delegation's limits read from it**, each constant gone, each with a test that a value other than
+   the default reaches its part.
+5. **The model's, the host's and web access's limits read from it**, the page's size one value.
+6. **The hosts' settings bound.** The API's, the accounts', the evals', the ACP and MCP servers' and the sites'
+   options, and `ApiLimits` with its repeated values made one, the browser reading the attachment limit from the API.
+7. **The packs' settings and limits.** Each pack's options bound from its section by the builder, its limits on them,
+   its tool descriptions true.
+8. **The appsettings files.** Every program that calls `AddLouisAgent` (the two site APIs, the coding API, CLI, ACP and
+   MCP hosts, the starter's API and its template) gets both files with every setting's default, copied to its output
+   and its image.
+9. **The script.** `settings.ps1` writes the compose env files and the yamls' env blocks; the compose files, the yamls
+   and `deploy.ps1` use what it writes; the old names go from every `.env` example.
+10. **The docs.** SETUP's settings, every project doc and guide that names a setting, the deploy guide, the ADR on
+    Louis's yes; the TODO, the work log and the write-up close CL81.
+
+## Verification
+
+The tests of every project a step touches, the rule tests, and the full unit suite before the pull request. By hand:
+a site run locally with a setting at 0 refuses to start and names it; the script's output for production compared
+with what the Azure apps hold today, `deploy.ps1 update` run only on Louis's word. No paid run.
+
+**Done when:** every setting is read from configuration through an options record and every limit on the list from
+its limits record; a bad value stops the host naming its key; appsettings.json holds every default and no secret;
+the script writes the compose and Azure env from it; the defaults match today's behaviour.
+
+## Concepts
+
+Configuration as a contract checked at the edge: the options pattern, validation at start, defaults that keep
+behaviour unchanged, one source for every environment. Skill 18 in [GOAL.md](../GOAL.md), testing and shipping.
+
+## Approved during the build
+
+Empty.
+
+---
+[Docs index](../README.md) · Related: [Plans](README.md) · [TODO](../../../TODO.md)
