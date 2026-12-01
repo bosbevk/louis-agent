@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using LouisAgent.Web.Docs;
 using LouisAgent.Web.Framework.Content;
 using LouisAgent.Web.Framework.Pages;
@@ -12,11 +11,13 @@ namespace LouisAgent.Web.Framework.Tests.Pages;
 /// loads, whose is what, and where it reads its settings. Its program and its lists are the coding agent's real ones,
 /// read from the files, so the page can't drift from the code.
 /// </summary>
-public partial class GettingStartedPageTests
+public class GettingStartedPageTests
 {
-    /// <summary>Where the coding agent's composition and its catalogue are.</summary>
-    private const string Program = "demos/louis-agent/hosts/LouisAgent.CodingCli/CodingCliComposition.cs",
-        Catalogue = "demos/louis-agent/hosts/LouisAgent.Coding.Catalog/CodingAgent.cs";
+    /// <summary>Where the coding agent's composition is.</summary>
+    private const string Program = "demos/louis-agent/hosts/LouisAgent.CodingCli/CodingCliComposition.cs";
+
+    /// <summary>Where the coding agent's catalogue is.</summary>
+    private const string Catalogue = "demos/louis-agent/hosts/LouisAgent.Coding.Catalog/CodingAgent.cs";
 
     /// <summary>A context the framework's pages draw in: the docs' address their links read.</summary>
     private static BunitContext Context()
@@ -33,13 +34,32 @@ public partial class GettingStartedPageTests
     private static string Read(string path) =>
         File.ReadAllText(Path.Combine(TestPaths.RepoRoot, path)).ReplaceLineEndings("\n");
 
+    /// <summary>The calls that add a part, each followed by the part's type.</summary>
+    private static readonly string[] AddCalls = ["AddPack<", "AddIdentity<"];
+
     /// <summary>
     /// What an agent's facade adds, by its type's name: <c>AddPack&lt;FilesPack&gt;()</c> and
     /// <c>AddIdentity&lt;CodingIdentity&gt;()</c> give <c>FilesPack</c> and <c>CodingIdentity</c>; <c>AddCoding(</c>
     /// gives nothing.
     /// </summary>
-    [GeneratedRegex(@"Add(?:Pack|Identity)<(\w+(?:Pack|Identity))>")]
-    private static partial Regex Built();
+    private static List<string> Built(string catalogue) =>
+    [
+        .. AddCalls.SelectMany(call => TypesAfter(catalogue, call))
+            .Where(name => name.EndsWith("Pack", StringComparison.Ordinal) ||
+                           name.EndsWith("Identity", StringComparison.Ordinal))
+    ];
+
+    /// <summary>The type named between each of a call's <c>&lt;</c> and the <c>&gt;</c> after it.</summary>
+    private static IEnumerable<string> TypesAfter(string text, string call)
+    {
+        for (int at = text.IndexOf(call, StringComparison.Ordinal);
+             at >= 0;
+             at = text.IndexOf(call, at + call.Length, StringComparison.Ordinal))
+        {
+            int start = at + call.Length;
+            yield return text[start..text.IndexOf('>', start)];
+        }
+    }
 
     /// <summary>
     /// It answers at its address with its heading, then its five sections, each an address of its own.
@@ -77,7 +97,7 @@ public partial class GettingStartedPageTests
     public void WhatItLoads_NamesEveryIdentityAndPack()
     {
         using var ctx = Context();
-        var built = Built().Matches(Read(Catalogue)).Select(match => match.Groups[1].Value).ToList();
+        var built = Built(Read(Catalogue));
 
         string loads = ctx.Render<GettingStartedPage>().Find("section#what-it-loads").InnerHtml;
 
