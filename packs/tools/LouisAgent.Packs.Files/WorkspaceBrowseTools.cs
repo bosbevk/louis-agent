@@ -1,4 +1,3 @@
-
 using LouisAgent.Composition.Guardrails.Workspace;
 using LouisAgent.Composition.Messages;
 using LouisAgent.Composition.Tools;
@@ -13,6 +12,7 @@ using LouisAgent.Packs.Files.Messages.Holes.Paths;
 using LouisAgent.Packs.Files.Messages.Holes.Search;
 
 namespace LouisAgent.Packs.Files;
+
 /// <summary>
 /// Looking around one place, one of the files toolset's five classes: a folder's entries, its tree, whether a path
 /// exists, a file's details.
@@ -21,6 +21,9 @@ public sealed class WorkspaceBrowseTools
 {
     /// <summary>The most entries one folder's listing shows, so a huge folder can't flood the context.</summary>
     internal const int MostEntries = 200;
+
+    /// <summary>The deepest a tree goes.</summary>
+    private const int DeepestTree = 5;
 
     private readonly WorkspaceBoundary _boundary;
     private readonly string _root;
@@ -90,11 +93,13 @@ public sealed class WorkspaceBrowseTools
         }
 
         var info = new FileInfo(path);
-        return $"Path: {Path.GetRelativePath(_root, path)}\n" +
-               $"Size: {info.Length} bytes ({FileSizeText.Format(info.Length)})\n" +
-               $"Created: {info.CreationTime:yyyy-MM-dd HH:mm:ss}\n" +
-               $"Modified: {info.LastWriteTime:yyyy-MM-dd HH:mm:ss}\n" +
-               $"Attributes: {info.Attributes}";
+        return $"""
+                Path: {Path.GetRelativePath(_root, path)}
+                Size: {info.Length} bytes ({FileSizeText.Format(info.Length)})
+                Created: {info.CreationTime:yyyy-MM-dd HH:mm:ss}
+                Modified: {info.LastWriteTime:yyyy-MM-dd HH:mm:ss}
+                Attributes: {info.Attributes}
+                """;
     }
 
     /// <summary>A folder drawn as a tree, a few levels deep, so the model sees a project's shape at a glance.</summary>
@@ -109,7 +114,7 @@ public sealed class WorkspaceBrowseTools
         [Description("Maximum depth to display (1-5; default 3).")]
         int maxDepth = 3)
     {
-        maxDepth = Math.Clamp(maxDepth, 1, 5);
+        maxDepth = Math.Clamp(maxDepth, 1, DeepestTree);
         string path = ResolvePath(relativePath);
         var missing = new DirectoryNotFoundHoles(relativePath);
         if (!Directory.Exists(path))

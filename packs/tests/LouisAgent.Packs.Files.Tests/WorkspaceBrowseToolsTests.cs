@@ -2,9 +2,13 @@ using LouisAgent.Packs.Files;
 
 namespace LouisAgent.Packs.Files.Tests;
 
-// The files toolset's WorkspaceBrowseTools (S, CL15, from WorkspaceToolsTests): looking around one place: a folder's entries, its tree, whether a path exists, a file's details.
+/// <summary>
+/// The files toolset's looking around one place: a folder's entries, its tree, whether a path exists, a file's
+/// details, and where a listing stops.
+/// </summary>
 public class WorkspaceBrowseToolsTests
 {
+    /// <summary>A listing names the files in the folder.</summary>
     [Test]
     public void ListWorkspaceFiles_ReturnsFileList()
     {
@@ -28,6 +32,7 @@ public class WorkspaceBrowseToolsTests
         }
     }
 
+    /// <summary>A tree shows the folders under the root.</summary>
     [Test]
     public void ListDirectoryTree_ReturnsTreeStructure()
     {
@@ -50,6 +55,7 @@ public class WorkspaceBrowseToolsTests
         }
     }
 
+    /// <summary>A file's details name the file.</summary>
     [Test]
     public void GetFileInfo_ReturnsFileSize()
     {
@@ -71,6 +77,7 @@ public class WorkspaceBrowseToolsTests
         }
     }
 
+    /// <summary>A file that is there is said to exist.</summary>
     [Test]
     public void PathExists_FileExists_ReturnsTrue()
     {
@@ -92,6 +99,7 @@ public class WorkspaceBrowseToolsTests
         }
     }
 
+    /// <summary>A folder that is there is said to exist, as a directory.</summary>
     [Test]
     public void PathExists_DirectoryExists_ReturnsTrue()
     {
@@ -113,6 +121,7 @@ public class WorkspaceBrowseToolsTests
         }
     }
 
+    /// <summary>A path with nothing there is said not to exist.</summary>
     [Test]
     public void PathExists_NotExists_ReturnsFalse()
     {
@@ -133,6 +142,7 @@ public class WorkspaceBrowseToolsTests
         }
     }
 
+    /// <summary>A tree drawn one level deep still answers.</summary>
     [Test]
     public void ListDirectoryTree_WithDepth1()
     {
@@ -148,6 +158,27 @@ public class WorkspaceBrowseToolsTests
             string result = tools.ListDirectoryTree(".", maxDepth: 1);
 
             Assert.That(result, Is.TypeOf<string>());
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    /// <summary>A listing stops at its cap and says the count it stopped at.</summary>
+    [Test]
+    public void AListing_StopsAtItsCap_NamingIt()
+    {
+        string root = Path.Combine(Path.GetTempPath(), $"louis-agent-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(root);
+        for (int i = 0; i <= WorkspaceBrowseTools.MostEntries; i++)
+            File.WriteAllText(Path.Combine(root, $"f{i:D4}.txt"), "");
+
+        try
+        {
+            string listing = new WorkspaceBrowseTools(root).ListWorkspaceFiles();
+
+            Assert.That(listing, Does.EndWith($"[truncated at {WorkspaceBrowseTools.MostEntries} entries]"));
         }
         finally
         {

@@ -1,4 +1,3 @@
-
 using LouisAgent.Composition.Tools;
 using LouisAgent.Composition.Messages;
 using System.ComponentModel;
@@ -10,6 +9,7 @@ using LouisAgent.Packs.Shell.Messages;
 using LouisAgent.Packs.Shell.Messages.Holes;
 
 namespace LouisAgent.Packs.Shell;
+
 /// <summary>
 /// PowerShell toolset: run inline scripts or workspace .ps1 files with PowerShell 7 (pwsh) or, on Windows,
 /// Windows PowerShell 5.1. Runs without profiles or prompts, with UTF-8 output and a timeout.
@@ -25,6 +25,9 @@ public sealed class PowerShellTools
 
     /// <summary>The most a result holds, so a script's output can't flood the context.</summary>
     private const int MaxOutputChars = 12_000;
+
+    /// <summary>The longest a script may be given, in seconds.</summary>
+    private const int MostSeconds = 600;
 
     /// <summary>How long the interpreter's probe may take.</summary>
     private static readonly TimeSpan ProbeTimeout = TimeSpan.FromSeconds(20);
@@ -70,7 +73,7 @@ public sealed class PowerShellTools
 
         var result = _runner.RunScript(hasScript ? script : null, hasPath ? target : null,
             ProcessRunner.SplitArguments(arguments),
-            standardInput, TimeSpan.FromSeconds(Math.Clamp(timeoutSeconds, 1, 600)), out string? notInstalled);
+            standardInput, TimeSpan.FromSeconds(Math.Clamp(timeoutSeconds, 1, MostSeconds)), out string? notInstalled);
         if (notInstalled is not null) return notInstalled;
 
         var killed = new ScriptKilledHoles(timeoutSeconds);
@@ -94,10 +97,10 @@ public sealed class PowerShellTools
     public string PowerShellInfo()
     {
         var result = _runner.RunScript("""
-                               "Edition: $($PSVersionTable.PSEdition)"
-                               "Version: $($PSVersionTable.PSVersion)"
-                               "OS: $([System.Environment]::OSVersion.VersionString)"
-                               """, null, [], null, ProbeTimeout, out string? notInstalled);
+                                       "Edition: $($PSVersionTable.PSEdition)"
+                                       "Version: $($PSVersionTable.PSVersion)"
+                                       "OS: $([System.Environment]::OSVersion.VersionString)"
+                                       """, null, [], null, ProbeTimeout, out string? notInstalled);
         if (notInstalled is not null) return notInstalled;
         return $"Executable: {_runner.ResolveInterpreter()!.FileName}\n{result!.Output.Trim()}";
     }

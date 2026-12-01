@@ -24,6 +24,15 @@ namespace LouisAgent.Packs.Web;
 /// </summary>
 public sealed class WebTools : IToolDescriptionValues
 {
+    /// <summary>The most results a search returns.</summary>
+    private const int MostResults = 10;
+
+    /// <summary>The fewest characters a page read returns at once.</summary>
+    private const int FewestChars = 500;
+
+    /// <summary>The most characters a page read returns at once.</summary>
+    private const int MostChars = 30_000;
+
     private readonly IWebSearchProvider _search;
     private readonly IPageFetcher _fetcher;
     private readonly IPageRenderer _renderer;
@@ -71,7 +80,7 @@ public sealed class WebTools : IToolDescriptionValues
         CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(query)) return MessageText.Format(WebToolMessage.SearchQueryEmpty);
-        maxResults = Math.Clamp(maxResults, 1, 10);
+        maxResults = Math.Clamp(maxResults, 1, MostResults);
 
         if (!SettingChoice.TryParse(freshness, out SearchRecency? recency, RecencyLetters))
             return MessageText.Format(WebToolMessage.SearchFreshnessInvalid);
@@ -133,7 +142,7 @@ public sealed class WebTools : IToolDescriptionValues
     {
         if (!Uri.TryCreate((url ?? "").Trim(), UriKind.Absolute, out var uri) || uri.Scheme is not ("http" or "https"))
             return MessageText.Format(WebToolMessage.FetchUrlInvalid);
-        maxChars = Math.Clamp(maxChars, 500, 30_000);
+        maxChars = Math.Clamp(maxChars, FewestChars, MostChars);
         startIndex = Math.Max(0, startIndex);
 
         try
@@ -187,7 +196,7 @@ public sealed class WebTools : IToolDescriptionValues
     {
         if (!Uri.TryCreate((url ?? "").Trim(), UriKind.Absolute, out var uri) || uri.Scheme is not ("http" or "https"))
             return MessageText.Format(WebToolMessage.FetchUrlInvalid);
-        maxChars = Math.Clamp(maxChars, 500, 30_000);
+        maxChars = Math.Clamp(maxChars, FewestChars, MostChars);
         startIndex = Math.Max(0, startIndex);
 
         try

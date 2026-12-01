@@ -1,4 +1,3 @@
-
 using LouisAgent.Composition.Tools;
 using LouisAgent.Composition.Messages;
 using System.ComponentModel;
@@ -10,6 +9,7 @@ using LouisAgent.Packs.Shell.Messages;
 using LouisAgent.Packs.Shell.Messages.Holes;
 
 namespace LouisAgent.Packs.Shell;
+
 /// <summary>
 /// Bash toolset: run inline scripts or workspace .sh files with Git Bash on Windows or /bin/bash elsewhere.
 /// Arguments become real positional parameters ($1, $2, ...) and scripts run in strict mode by default.
@@ -25,6 +25,12 @@ public sealed class BashTools
 
     /// <summary>The most a result holds, so a script's output can't flood the context.</summary>
     private const int MaxOutputChars = 12_000;
+
+    /// <summary>The longest a script may be given, in seconds.</summary>
+    private const int MostSeconds = 600;
+
+    /// <summary>How long the probe of bash and its commands may take.</summary>
+    private static readonly TimeSpan ProbeTimeout = TimeSpan.FromSeconds(20);
 
     /// <summary>The commands BashInfo says are there or missing, the ones a script most often needs.</summary>
     private static readonly string[] CommonCommands =
@@ -70,8 +76,9 @@ public sealed class BashTools
             if (!File.Exists(file)) return MessageText.Format(ShellToolMessage.ScriptNotFound, missing);
         }
 
-        var result = _runner.RunScript(hasScript ? script : null, file, ProcessRunner.SplitArguments(arguments), standardInput,
-            TimeSpan.FromSeconds(Math.Clamp(timeoutSeconds, 1, 600)), strict, out string? notInstalled);
+        var result = _runner.RunScript(hasScript ? script : null, file, ProcessRunner.SplitArguments(arguments),
+            standardInput,
+            TimeSpan.FromSeconds(Math.Clamp(timeoutSeconds, 1, MostSeconds)), strict, out string? notInstalled);
         if (notInstalled is not null) return notInstalled;
 
         var killed = new ScriptKilledHoles(timeoutSeconds);
@@ -102,10 +109,10 @@ public sealed class BashTools
     {
         if (BashRunner.FindBash() is not { } bash) return BashRunner.NotInstalledMessage;
 
-        string probe =
-            $"echo \"Version: $BASH_VERSION\"; echo Commands:; for c in {string.Join(' ', CommonCommands)}; do " +
-            "if command -v \"$c\" >/dev/null 2>&1; then echo \"  $c: available\"; else echo \"  $c: missing\"; fi; done";
-        var result = ProcessRunner.Run(bash, ["-c", probe], _runner.WorkingDirectory, TimeSpan.FromSeconds(20));
+        string probe = $"""
+                        echo "Version: $BASH_VERSION"; echo Commands:; for c in {string.Join(' ', CommonCommands)}; do if command -v "$c" >/dev/null 2>&1; then echo "  $c: available"; else echo "  $c: missing"; fi; done
+                        """;
+        var result = ProcessRunner.Run(bash, ["-c", probe], _runner.WorkingDirectory, ProbeTimeout);
         return $"Executable: {bash}\n{result.Output.Trim()}";
     }
 
