@@ -6,6 +6,7 @@ using LouisAgent.Api.Messages.Holes.Files;
 using LouisAgent.Api.Messages.Holes.Routes;
 using LouisAgent.Api.Messages.Holes.Sessions;
 using LouisAgent.Api.Messages.Holes.Turns;
+using LouisAgent.Api.Messages.Holes.Workspace;
 using LouisAgent.Composition.Messages;
 
 namespace LouisAgent.Api.Messages;
@@ -14,10 +15,12 @@ namespace LouisAgent.Api.Messages;
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0009-message-text-as-enum-templates.md">ADR 0009: message text as enum templates</seealso>
 public enum ApiUserText
 {
-    [Description("{Name} is larger than 1 MB.")]
+    [Description("{Name} is larger than {Max}.")]
+    [Holes(typeof(FileTooLargeHoles))]
     FileTooLarge,
 
     [Description("{Name} is a binary file.")]
+    [Holes(typeof(BinaryFileHoles))]
     BinaryFile,
 
     [Description("'{Tag}' must be at most {Max} printable characters.")]
@@ -99,9 +102,12 @@ public enum ApiUserText
     [Description("{Path}: {Reason}")] PathRefused,
 
     [Description("No folder at '{Path}'.")]
+    [Holes(typeof(NoFolderHoles))]
     NoFolder,
 
-    [Description("No file at '{Path}'.")] NoFile,
+    [Description("No file at '{Path}'.")]
+    [Holes(typeof(NoFileHoles))]
+    NoFile,
 
     [Description("Secret files (.env, keys, certificates) can't be opened.")]
     SecretFileHidden,

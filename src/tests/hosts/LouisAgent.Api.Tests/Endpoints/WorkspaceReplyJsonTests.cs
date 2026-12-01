@@ -1,4 +1,5 @@
 using System.Net;
+using LouisAgent.Api.Config.Settings;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.TestHost;
 
@@ -16,7 +17,7 @@ public class WorkspaceReplyJsonTests
     [SetUp]
     public void SetUp()
     {
-        _root = Path.Combine(Path.GetTempPath(), "workspace-api-" + Guid.NewGuid().ToString("N"));
+        _root = Path.Combine(Path.GetTempPath(), $"workspace-api-{Guid.NewGuid():N}");
         Directory.CreateDirectory(Path.Combine(_root, "docs"));
         File.WriteAllText(Path.Combine(_root, "notes.txt"), "Hallo");
     }
@@ -43,11 +44,11 @@ public class WorkspaceReplyJsonTests
             Is.EqualTo("""{"path":"notes.txt","name":"notes.txt","size":5,"content":"Hallo"}"""));
     }
 
-    /// <summary>A file over a megabyte, and a file that isn't text, say so in their own words.</summary>
+    /// <summary>A file over a megabyte, today's size, and a file that isn't text, say so in their own words.</summary>
     [Test]
     public async Task ABigOrBinaryFile_SaysWhy()
     {
-        File.WriteAllBytes(Path.Combine(_root, "big.txt"), new byte[1_000_001]);
+        File.WriteAllBytes(Path.Combine(_root, "big.txt"), new byte[1024 * 1024 + 1]);
         File.WriteAllBytes(Path.Combine(_root, "data.bin"), [1, 0, 2]);
 
         string big = await BodyAsync("/v1/workspace/file?path=big.txt", HttpStatusCode.RequestEntityTooLarge);
@@ -57,10 +58,30 @@ public class WorkspaceReplyJsonTests
         Assert.That(binary, Does.Contain("\"message\":\"data.bin is a binary file.\""));
     }
 
-    /// <summary>Asks the API over the workspace and hands back the body of the answer with this status.</summary>
-    private async Task<string> BodyAsync(string path, HttpStatusCode status = HttpStatusCode.OK)
+    /// <summary>
+    /// A host that sets a file size of its own, in <c>Api:Limits:WorkspaceFileBytes</c>, refuses a file over it,
+    /// naming that size.
+    /// </summary>
+    [Test]
+    public async Task AFileOverTheHostsSize_IsRefused_NamingIt()
     {
-        await using WebApplication app = ApiTestHost.Build(workspaceRoot: _root);
+        string answer = await BodyAsync("/v1/workspace/file?path=notes.txt", HttpStatusCode.RequestEntityTooLarge,
+            ($"{ApiSettingsBinding.LimitsSection}:WorkspaceFileBytes", "3"));
+
+        Assert.That(answer, Does.Contain("\"message\":\"notes.txt is larger than 3 B.\""));
+    }
+
+    /// <summary>
+    /// Asks the API over the workspace, with the host's settings given, if any, and hands back the body of the
+    /// answer with this status.
+    /// </summary>
+    private async Task<string> BodyAsync(string path, HttpStatusCode status = HttpStatusCode.OK,
+        params (string Key, string Value)[] settings)
+    {
+        await using WebApplication app = ApiTestHost.Build(workspaceRoot: _root, services: (builder, _) =>
+        {
+            foreach (var (key, value) in settings) builder.Configuration[key] = value;
+        });
         await app.StartAsync();
 
         using var response = await app.GetTestClient().GetAsync(path);

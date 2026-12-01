@@ -60,7 +60,7 @@ machine may run it open on purpose (FX18).
 | `403` | A secret file (`.env`, keys) or its diff was asked for |
 | `404` | Unknown session or branch; a `/v1` path no route matches, or a known one with the wrong method (with the key) |
 | `409` | The session is still answering; a merge would conflict (it is aborted); uncommitted changes block a merge |
-| `413` / `415` | A workspace file is over 1 MB or binary |
+| `413` / `415` | A workspace file is over the host's `Api:Limits:WorkspaceFileBytes` (1 MB by default) or binary |
 
 ### Sessions: talking to the agent
 
@@ -183,7 +183,7 @@ checked against the workspace, and secret files are never shown.
 | Endpoint | Request | What it does |
 |---|---|---|
 | `GET /v1/workspace/entries?path=` | — | List a folder |
-| `GET /v1/workspace/file?path=` | — | Read a text file (≤ 1 MB) |
+| `GET /v1/workspace/file?path=` | — | Read a text file, at most the host's workspace file size (1 MB by default) |
 | `GET /v1/git/status` | — | Branch and changed files |
 | `GET /v1/git/diff?path=&staged=` | — | One file's staged or unstaged diff |
 | `POST /v1/git/stage` · `/v1/git/unstage` · `/v1/git/discard` | `{ "paths": [...] }` | Change the index or working tree; returns the new status |

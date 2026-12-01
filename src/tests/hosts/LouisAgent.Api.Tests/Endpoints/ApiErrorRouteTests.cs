@@ -6,7 +6,7 @@ namespace LouisAgent.Api.Tests.Endpoints;
 /// <summary>
 /// Pins the error JSON, byte for byte, of one real route per kind of error the API sends, so the web apps and the
 /// orchestrator keep reading what they read today. The git failure needs a process, so it is pinned in the integration
-/// tests, and the API sends no 503 of its own since the eval studio went (F126.1); `ApiErrorJsonTests` holds its shape.
+/// tests, and the API sends no 503 of its own; `ApiErrorJsonTests` holds its shape.
 /// </summary>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0045-typed-answers-and-a-shared-contract.md">ADR 0045: typed answers and a shared contract</seealso>
 public class ApiErrorRouteTests
@@ -21,11 +21,11 @@ public class ApiErrorRouteTests
     [OneTimeSetUp]
     public void MakeWorkspace()
     {
-        _workspace = Path.Combine(Path.GetTempPath(), "louis-errors-" + Guid.NewGuid().ToString("N"));
+        _workspace = Path.Combine(Path.GetTempPath(), $"louis-errors-{Guid.NewGuid():N}");
         Directory.CreateDirectory(_workspace);
 
         File.WriteAllText(Path.Combine(_workspace, ".env"), "SECRET=1");
-        File.WriteAllText(Path.Combine(_workspace, "big.txt"), new string('a', 1_000_001));
+        File.WriteAllText(Path.Combine(_workspace, "big.txt"), new string('a', 1024 * 1024 + 1));
         File.WriteAllBytes(Path.Combine(_workspace, "bin.dat"), [(byte)'a', 0, (byte)'b']);
     }
 

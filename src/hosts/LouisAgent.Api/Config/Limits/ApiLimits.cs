@@ -47,6 +47,13 @@ public sealed class ApiLimits
     [SettingRange(typeof(long), "1", "9223372036854775807")]
     public long ImportBytes { get; set; } = 20 * Megabyte;
 
+    /// <summary>
+    /// The largest workspace file the web app shows, in bytes: 1 MB, since a bigger one isn't useful to read in a
+    /// browser and is slow to draw.
+    /// </summary>
+    [SettingRange(typeof(long), "1", "9223372036854775807")]
+    public long WorkspaceFileBytes { get; set; } = Megabyte;
+
     /// <summary>A megabyte, in bytes.</summary>
     private const long Megabyte = 1024 * 1024;
 }
