@@ -117,6 +117,14 @@ public class ApiSettingsTests
                 .And.Matches<Exception>(e => e is OptionsValidationException or InvalidOperationException));
 
     /// <summary>
+    /// A MongoDB address the driver can't read stops the start, naming its key, rather than failing at the first chat.
+    /// </summary>
+    [Test]
+    public void AMongoAddressThatCantBeRead_StopsTheStart_NamingIt() =>
+        Assert.That(() => With(("Sessions:Store", "mongo"), ("Sessions:Url", "localhost:27017")),
+            Throws.TypeOf<OptionsValidationException>().With.Message.Contains("Api:Sessions:Url"));
+
+    /// <summary>
     /// The API's limits as a host binds them, from <c>Api:Limits</c>, with these keys; every other keeps its default.
     /// </summary>
     private static ApiLimits LimitsWith(params (string Key, string Value)[] settings)

@@ -62,6 +62,10 @@ public enum ApiErrorMessage
     [Description("Api:Sessions:Store is Mongo, so Api:Sessions:Url must name the MongoDB the chats are kept in.")]
     SessionStoreUrlMissing,
 
+    [Description("Api:Sessions:Url isn't a MongoDB address the driver can read: {Reason}")]
+    [Holes(typeof(SessionStoreUrlUnreadableHoles))]
+    SessionStoreUrlUnreadable,
+
     [Description("""
                  Api:SiteAddress:Address is a site's whole https address with no path, such as https://example.com/; got '{Address}'.
                  """)]
