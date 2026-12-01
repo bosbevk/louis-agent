@@ -28,7 +28,7 @@
       ] },
       { "cards": [
         { "id": "shape", "icon": "stack", "title": "A skeleton, named shapes", "code": "LoaderShape", "text": "Lines, a window, or a board; the page writes one line." },
-        { "id": "heard", "icon": "user", "title": "Heard once", "code": "role=\"status\"", "text": "The page's words for a screen reader; the outline hidden from it." },
+        { "id": "heard", "icon": "user", "title": "Read in place", "code": "visually-hidden", "text": "The page's words for a screen reader; the outline hidden from it." },
         { "id": "still", "icon": "clock", "title": "Still by four seconds", "code": "WCAG 2.2.2", "text": "Two rises and falls in turn, and none with motion turned down." }
       ] }
     ],

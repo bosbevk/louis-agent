@@ -5,8 +5,8 @@ namespace LouisAgent.Web.Controls.Loading;
 
 /// <summary>
 /// What a page shows while it waits for something: the outline of what is coming, in the shape the page names, so
-/// the page keeps its height and a visitor sees where the answer will land. A screen reader hears the page's words
-/// once, as a status, and never the outline.
+/// the page keeps its height and a visitor sees where the answer will land. A screen reader finds the page's words
+/// where they stand, and never the outline.
 /// </summary>
 /// <remarks>
 /// A skeleton, with its shapes named on one control. The page picks a shape from <see cref="LoaderShape"/> and

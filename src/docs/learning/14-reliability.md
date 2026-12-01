@@ -160,8 +160,10 @@ waits writes one line and draws nothing of its own.
 
 The part I hadn't thought about before was what a loader does to someone who can't see it. Adrian Roselli's
 [More Accessible Skeletons](https://adrianroselli.com/2020/11/more-accessible-skeletons.html) settled three things.
-The outline is hidden from a screen reader, which hears the page's words once, as a status, instead of a pile of empty
-boxes. The motion runs only for a visitor who hasn't turned motion down. And it stops: WCAG 2.2.2 asks for a way to
+The outline is hidden from a screen reader, which reads the page's words where they stand instead of a pile of empty
+boxes. I had first made the loader a status, a live region a screen reader speaks aloud, and wrote that it would be
+heard once. The review caught it: a live region speaks only of what changes after the page is drawn, and the loader's
+words are there from the first paint, so the status said nothing. Roselli uses none, so neither does the loader now. The motion runs only for a visitor who hasn't turned motion down. And it stops: WCAG 2.2.2 asks for a way to
 pause anything that moves for longer than five seconds, so Louis picked a light that rises and falls twice and is
 still by four seconds, rather than a pause button nobody would find. A test reads the sheet's three timings and holds
 that sum under five.

@@ -372,9 +372,9 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
         <path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" />
         <path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" />
       </g>
-      <text class="crd-name" x="370" y="1043" text-anchor="start">Heard once</text>
-      <rect class="mrq-pill" x="324" y="1060" width="108.4" height="22" rx="11" />
-      <text class="mrq-code" x="334" y="1075" text-anchor="start">role="status"</text>
+      <text class="crd-name" x="370" y="1043" text-anchor="start">Read in place</text>
+      <rect class="mrq-pill" x="324" y="1060" width="122" height="22" rx="11" />
+      <text class="mrq-code" x="334" y="1075" text-anchor="start">visually-hidden</text>
       <text class="pic-text" x="324" y="1106" text-anchor="start">The page's words for a screen reader;</text>
       <text class="pic-text" x="324" y="1124" text-anchor="start">the outline hidden from it.</text>
       <rect class="mrq-glass" x="612" y="1002" width="284" height="142" rx="14" />

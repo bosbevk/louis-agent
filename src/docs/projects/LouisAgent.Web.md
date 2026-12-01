@@ -678,7 +678,7 @@ day last worked on as "22 Nov".
 every page that shows the report asks the same way. With a report, the live board draws a line that says when it was
 read, its day and its time on the 24-hour clock in the visitor's own zone, then the board, each part at its own
 address. While it waits, it shows the board's outline, the framework's loader in its board shape, and a screen reader
-hears the page's waiting words once. When the host has no report, because it refused, is down or sent something that
+finds the page's waiting words in its place. When the host has no report, because it refused, is down or sent something that
 isn't a report, the live board says so in the page's words and shows the page's own links to the records, a slot the
 page fills. So a report is never made up. Drawn on the server, where the client has no address to ask, it asks
 nothing and shows the outline, and the browser's app fills it in. So the outline is the first thing a visitor sees,
@@ -1424,8 +1424,9 @@ lines, in Bootstrap's two columns that stack on a phone, which is the now board'
 one control, a skeleton, so every page that waits draws the same outline the same way, and a new kind of wait is a
 new shape here rather than an outline copied onto a page.
 
-The loader is one element with the role of a status. The page's words sit in it out of sight, so a screen reader
-hears them once, and the outline is hidden from it. Each piece of the outline is a fine line in the theme's violet
+The page's words sit in the loader out of sight, so a screen reader reads them where they stand, and the outline is
+hidden from it. The loader is no live region, which a screen reader would speak aloud: its words are there from the
+first paint, and a live region speaks only of what changes after that. Each piece of the outline is a fine line in the theme's violet
 round a faint fill of it, drawn through the surface tool, and a window takes the theme's own card corner, square in
 After hours and round in flat and glass. The control reads only names every theme already sets, so no theme sets
 anything for it. For a visitor who allows motion, each piece's light rises and falls twice, one after another down
@@ -1597,7 +1598,7 @@ their title with their chips, the milestones ahead in order, only the first thre
 framework's words or a site's, and the board against its golden, `NowBoard.html`. `LiveNowBoardTests` hold the report
 its host serves drawn with no loader left, a page's board words reaching the board, no report said so with the
 records shown, the board's outline on the server with nothing asked, and the read line in the visitor's zone. In
-`Controls/Loading/`, `LoaderTests` hold one status with its words once and its outline hidden, what each shape
+`Controls/Loading/`, `LoaderTests` hold its words once, out of sight, with no role, and its outline hidden, what each shape
 draws, and each shape against its golden, and `LoaderStylesTests` hold the outline in the theme's violet, motion only
 where the visitor allows it, and the light still before five seconds. `NowWordsTests` hold every part's words and a day's
 chips. `TilePartsProgressTests`, in `Controls/Tiles/`, hold the bar filled to its share, none without parts, and full

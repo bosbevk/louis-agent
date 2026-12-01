@@ -4,8 +4,8 @@ using LouisAgent.Web.Controls.Loading;
 namespace LouisAgent.Web.Tests.Controls.Loading;
 
 /// <summary>
-/// The loader a page shows while it waits: one status a screen reader hears once, in the page's words, and the
-/// outline of what is coming, which only the eye sees, drawn in the shape the page names.
+/// The loader a page shows while it waits: the page's words, out of sight, for a screen reader to read where they
+/// stand, and the outline of what is coming, which only the eye sees, drawn in the shape the page names.
 /// </summary>
 public class LoaderTests
 {
@@ -19,11 +19,12 @@ public class LoaderTests
             .Add(loader => loader.Shape, shape));
 
     /// <summary>
-    /// Whatever its shape, the loader is one status that holds the page's words once, out of sight, and an outline a
-    /// screen reader skips.
+    /// Whatever its shape, the loader holds the page's words once, out of sight, and an outline a screen reader
+    /// skips. It is no live region: its words are there from the first paint, and a live region speaks only of what
+    /// changes after that.
     /// </summary>
     [TestCaseSource(nameof(Shapes))]
-    public void ItIsOneStatus_WithItsWordsOnce_AndItsOutlineHidden(LoaderShape shape)
+    public void ItHoldsItsWordsOnce_OutOfSight_AndItsOutlineHidden(LoaderShape shape)
     {
         using var ctx = new BunitContext();
 
@@ -31,8 +32,9 @@ public class LoaderTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(cut.FindAll("[role=status]"), Has.Count.EqualTo(1));
-            Assert.That(cut.Find("[role=status] .visually-hidden").TextContent, Is.EqualTo(Words));
+            Assert.That(cut.FindAll("[role]"), Is.Empty);
+            Assert.That(cut.FindAll(".visually-hidden"), Has.Count.EqualTo(1));
+            Assert.That(cut.Find(".loader > .visually-hidden").TextContent, Is.EqualTo(Words));
             Assert.That(cut.Find(".loader-outline").GetAttribute("aria-hidden"), Is.EqualTo("true"));
             Assert.That(cut.Find(".loader").GetAttribute("data-shape"), Is.EqualTo(shape.Wire()));
         });
