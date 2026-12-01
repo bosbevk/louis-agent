@@ -10,6 +10,7 @@
         "ASPNETCORE_ENVIRONMENT": "Development",
         "LOG_DIRECTORY": "../logs",
         "SITE_DATA_DIRECTORY": "../data",
+        "Evals__DataFolder": "../data",
         "CONFIG_DIRECTORY": "../config",
         "PRICES_FILE": "../config/prices.json",
         "RATES_FILE": "../config/rates.json",

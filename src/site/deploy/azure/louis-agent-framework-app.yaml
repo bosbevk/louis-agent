@@ -58,7 +58,7 @@ properties:
             value: /logs
           # The evals' runs (F126.5.2), on the data volume, and their recordings; nothing is recorded unless a session
           # asks to.
-          - name: SITE_DATA_DIRECTORY
+          - name: Evals__DataFolder
             value: /data
           - name: REPLAY_DIRECTORY
             value: /data/recordings

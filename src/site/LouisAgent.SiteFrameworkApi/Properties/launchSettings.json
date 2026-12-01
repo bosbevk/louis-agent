@@ -15,7 +15,7 @@
         "DOCS_ROOT": "../../..",
         "OPEN_IDENTITIES": "louis-agent-framework",
         "OPEN_SESSIONS_PER_DAY": "20",
-        "SITE_DATA_DIRECTORY": "../data/framework",
+        "Evals__DataFolder": "../data/framework",
         "REPLAY_DIRECTORY": "../data/framework/recordings"
       }
     }

@@ -1,4 +1,5 @@
 using System.Net.Http.Json;
+using LouisAgent.Api.Evals.Config;
 using LouisAgent.Api.Site;
 using LouisAgent.Api.Testing;
 using LouisAgent.Core.Sessions.Replay.Store;
@@ -68,12 +69,12 @@ internal sealed class EvalsTestHost : IAsyncDisposable
         var replaying = folders.Recordings is null
             ? judge
             : new JudgeReplay(judge, new ReplayStore(folders.Recordings));
-        var options = new EvalsOptions(folders.Data, null, null, null);
+        var options = new EvalsOptions { DataFolder = folders.Data };
         var app = ApiTestHost.Build(adminKey: AdminKey, model: agentModel, moreIdentities: [Identity(criterion, page)],
             services: (builder, host) => builder.AddLouisAgentEvals(host, replaying, options,
                 services => ((TestServer)services.GetRequiredService<IServer>()).CreateClient()),
             routes: api => api.MapLouisAgentEvals(AdminKey), replayDirectory: folders.Recordings);
-        // A conversation that names a page needs a site to read it from: this assembly's pages (F126.3.3).
+        // A conversation that names a page needs a site to read it from: this assembly's pages.
         if (page is not null) app.MapLouisAgentSite(typeof(EvalsTestHost).Assembly, _ => { });
         await app.StartAsync();
         return new EvalsTestHost(app, folders, ownsFolders: sameFoldersAs is null);
@@ -117,8 +118,8 @@ internal sealed class EvalsTestHost : IAsyncDisposable
     /// </summary>
     public async ValueTask DisposeAsync()
     {
-        // FX251: a dispose alone never stops the hosted services, so a cut run went on, met the disposed server and
-        // saved itself as failed, sometimes while the folders were being deleted.
+        // A dispose alone never stops the hosted services, so a cut run would go on, meet the disposed server and save
+        // itself as failed, sometimes while the folders are being deleted.
         await _app.StopAsync();
         await _app.DisposeAsync();
         if (!_ownsFolders) return;
@@ -141,12 +142,12 @@ internal sealed class EvalsTestHost : IAsyncDisposable
     {
         string criteria = criterion is null ? "" : $$""","criteria":["{{criterion}}"]""";
         string on = page is null ? "" : $",\"page\":\"{page}\"";
+        string turns = $$"""[{"ask":"Hello?","facts":["no-error"]{{criteria}}}]""";
         return new FakeIdentity(Agent, provider: new FakePrompts(new Dictionary<string, string>
         {
             [$"agents/{Agent}/voice.md"] = "# An eval agent\n\nYou greet people.\n",
             [$"agents/{Agent}/{Eval}.eval.json"] =
-                $$"""{"agent":"{{Agent}}","conversations":[{"id":"hello"{{on}},"turns":""" +
-                $$"""[{"ask":"Hello?","facts":["no-error"]{{criteria}}}]}]}"""
+                $$"""{"agent":"{{Agent}}","conversations":[{"id":"hello"{{on}},"turns":{{turns}}}]}"""
         }));
     }
 

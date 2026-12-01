@@ -233,6 +233,16 @@ behaviour unchanged, one source for every environment. Skill 18 in [GOAL.md](../
   the compose file passes its input on as `Mcp__Transport`. Louis: the read-ahead "should use the same configuration
   sources and precedence as the chosen builder", or it "could choose one host while the final configuration says
   another."
+- **2026-12-01, step 6e, the data folder: "each part its own setting".** `Evals:DataFolder` is bound with
+  `EvalsOptions` and `Site:DataFolder` with the CV store, each its part's own; every host that set
+  `SITE_DATA_DIRECTORY` sets them to the same folder, so nothing moves, and the old name goes with no alias. Louis: the
+  options pattern's separation of concerns says "settings for different parts of an app shouldn't depend on or be
+  coupled to one another"; one folder in core's section is "wrong for core", and the evals reading a site's setting
+  "breaks the framework and implementation split".
+- **2026-12-01, step 6e, the evals' key: "the API's own key".** The evals send `Api:ApiKey`, read from the API's
+  settings as they read its admin key, and always ask their own program at its loopback address: `Evals:ApiUrl` goes,
+  since nothing sets it, and `EvalsOptions` loses its address and key. Louis: "the evals always ask their own program
+  at its loopback address with its own key."
 
 ---
 [Docs index](../README.md) · Related: [Plans](README.md) · [TODO](../../../TODO.md)

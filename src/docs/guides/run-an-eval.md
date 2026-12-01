@@ -18,7 +18,7 @@ same way at its own address.
 
 ## Before you start
 
-The site's API must keep runs and recordings. Its compose file sets both: `SITE_DATA_DIRECTORY` to `/data`, which is
+The site's API must keep runs and recordings. Its compose file sets both: `Evals__DataFolder` to `/data`, which is
 `src/site/data/` on this PC, and `REPLAY_DIRECTORY` to `/data/recordings`. Without a data folder a start is refused,
 and without recordings a live start is too. Start the container as
 [Change the site](change-the-site.md) says, with the model's key in `src/site/config/.env.secrets`.

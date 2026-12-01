@@ -61,6 +61,9 @@ properties:
           # What the site's host keeps of its own (F142): Louis's CV as the admin's editor saved it.
           - name: SITE_DATA_DIRECTORY
             value: /data
+          # The evals' runs, kept under evals/runs in the same folder.
+          - name: Evals__DataFolder
+            value: /data
           # An eval's recordings (F126.3.1), on the data volume; nothing is recorded unless a session asks to.
           - name: REPLAY_DIRECTORY
             value: /data/recordings

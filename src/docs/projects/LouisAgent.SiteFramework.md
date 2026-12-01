@@ -199,7 +199,7 @@ the model comes from `.env.anthropic`, Claude Haiku 5.5. The run profile loads n
 defaults are the same provider and model. `OPEN_IDENTITIES` and `OPEN_SESSIONS_PER_DAY` open the door, at 20 sessions
 a day in the compose file, the run profile and the Azure yaml alike. `DOCS_ROOT` says where the docs are: the image
 and the Azure yaml set it to `/app/docs`, the compose file keeps the image's, and the run profile points it at the
-repo. `SITE_DATA_DIRECTORY` and `REPLAY_DIRECTORY` say where the evals keep their runs and what a live run records:
+repo. `Evals:DataFolder` and `REPLAY_DIRECTORY` say where the evals keep their runs and what a live run records:
 `/data` and `/data/recordings` in the compose file, on `src/site/data/framework/`, and in the Azure yaml, on the
 share's `framework/data`; the run profile points both at the same folder on the PC. `SESSION_STORE` and
 `SESSION_STORE_URL` keep Orbi's chats in MongoDB, in the same database as louis-agent.dev's, so a restart doesn't end

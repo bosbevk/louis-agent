@@ -4,6 +4,7 @@ using LouisAgent.Api.Budgets;
 using LouisAgent.Api.Budgets.Hosting;
 using LouisAgent.Api.Config;
 using LouisAgent.Api.Evals;
+using LouisAgent.Api.Evals.Config;
 using LouisAgent.Api.Evals.Hosting;
 using LouisAgent.Api.Hosting;
 using LouisAgent.Core.Guardrails.Auth;
@@ -16,8 +17,9 @@ using Microsoft.Extensions.DependencyInjection;
 namespace LouisAgent.Api.Tests.Hosting;
 
 /// <summary>
-/// The host's stages, on a host built the way a program builds it by hand and on the builder's: a call with no key is refused, one with the key is answered, and the admin's routes, the evals' and the
-/// budgets', answer only the admin key. Each holds on the old host before any program moves.
+/// The host's stages, on a host built the way a program builds it by hand and on the builder's: a call with no key is
+/// refused, one with the key is answered, and the admin's routes, the evals' and the budgets', answer only the admin
+/// key. Each holds on the old host before any program moves.
 /// </summary>
 [NonParallelizable]
 public class HostStagesTests
@@ -28,7 +30,7 @@ public class HostStagesTests
     /// <summary>The admin's key the host is started with, as Api:Admin:Key.</summary>
     private const string AdminKey = "admin-key-for-the-stage-tests";
 
-    /// <summary>The settings the hosts read, by their environment names, set for each test and put back after.</summary>
+    /// <summary>The settings the hosts read, by their environment names, set for each test and put back.</summary>
     private static readonly string[] Settings =
         ["Api__ApiKey", "Api__Admin__Key", "Api__Auth", "Api__Door__Identities__0"];
 
@@ -160,7 +162,7 @@ public class HostStagesTests
         var builder = WebApplication.CreateBuilder();
         builder.WebHost.UseTestServer();
         builder.AddLouisAgentApi(host);
-        var evals = new EvalsOptions(DataFolder: null, JudgeModel: null, ApiUrl: null, ApiKey: null);
+        var evals = new EvalsOptions();
         builder.AddLouisAgentEvals(host, new FakeChatClient(), evals);
         builder.AddLouisAgentBudgets(host);
         var app = builder.Build();
