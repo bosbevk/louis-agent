@@ -27,9 +27,11 @@ public class AgentHostCatalogueTests
 
     private string _logs = null!;
 
+    /// <summary>A logs folder of the test's own, where the ledger is written.</summary>
     [SetUp]
     public void SetUp() => _logs = Directory.CreateTempSubdirectory("tool-models-").FullName;
 
+    /// <summary>Closes the log and deletes the test's folder.</summary>
     [TearDown]
     public void TearDown()
     {
@@ -40,14 +42,17 @@ public class AgentHostCatalogueTests
     /// <summary>A factory that gives every model the one client a test made.</summary>
     private sealed class OneClientFactory(IChatClient client) : ILlmClientFactory
     {
+        /// <summary>The test's client, whatever the profile.</summary>
         public IChatClient Create(LlmOptions options) => client;
 
+        /// <summary>The standard usage mapping.</summary>
         public IUsageMapper CreateUsageMapper(LlmOptions options) => new StandardUsageMapper();
     }
 
     /// <summary>A provider that fails, or honours a cancellation, before it answers.</summary>
     private sealed class FailingClient(Exception failure) : IChatClient
     {
+        /// <summary>Stops on a cancellation, else fails with the failure given.</summary>
         public Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null,
             CancellationToken cancellationToken = default)
         {
@@ -55,12 +60,15 @@ public class AgentHostCatalogueTests
             throw failure;
         }
 
+        /// <summary>Not streamed here.</summary>
         public IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(IEnumerable<ChatMessage> messages,
             ChatOptions? options = null, CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
 
+        /// <summary>No services.</summary>
         public object? GetService(Type serviceType, object? serviceKey = null) => null;
 
+        /// <summary>Holds nothing to let go of.</summary>
         public void Dispose()
         {
         }
@@ -69,10 +77,13 @@ public class AgentHostCatalogueTests
     /// <summary>The chat's one file: a photo of the account.</summary>
     private sealed class OnePhoto : ISessionFiles
     {
+        /// <summary>The photo.</summary>
         public static readonly SessionFile Photo = new("account.jpg", FileMediaType.Jpeg, new byte[] { 0xFF, 0xD8 });
 
+        /// <summary>The photo by its name, or none.</summary>
         public SessionFile? Find(string name) => name == Photo.Name ? Photo : null;
 
+        /// <summary>Keeps the photo: the chat never lets it go here.</summary>
         public void Forget(string name)
         {
         }

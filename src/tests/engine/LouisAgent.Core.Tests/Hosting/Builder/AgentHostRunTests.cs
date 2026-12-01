@@ -266,6 +266,7 @@ public class AgentHostRunTests
         private readonly List<string> _steps = [];
         private readonly Lock _gate = new();
 
+        /// <summary>Every step so far, in order.</summary>
         public string[] All
         {
             get
@@ -274,6 +275,7 @@ public class AgentHostRunTests
             }
         }
 
+        /// <summary>Writes a step down.</summary>
         public void Add(string step)
         {
             lock (_gate) _steps.Add(step);
@@ -283,12 +285,14 @@ public class AgentHostRunTests
     /// <summary>A hosted service that writes down its start and its stop.</summary>
     private sealed class RecordingService(Steps steps) : IHostedService
     {
+        /// <summary>Writes down its start.</summary>
         public Task StartAsync(CancellationToken cancellationToken)
         {
             steps.Add("start");
             return Task.CompletedTask;
         }
 
+        /// <summary>Writes down its stop.</summary>
         public Task StopAsync(CancellationToken cancellationToken)
         {
             steps.Add("stop");
@@ -299,12 +303,14 @@ public class AgentHostRunTests
     /// <summary>Something the host holds, which writes down when it is disposed.</summary>
     private sealed class RecordingResource(Steps steps) : IDisposable
     {
+        /// <summary>Writes down that it was disposed.</summary>
         public void Dispose() => steps.Add("dispose");
     }
 
     /// <summary>A model that is never asked.</summary>
     private sealed class NoModelFactory : ILlmClientFactory
     {
+        /// <summary>The fake model.</summary>
         public IChatClient Create(LlmOptions options) => new FakeChatClient();
     }
 }

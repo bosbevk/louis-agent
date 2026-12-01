@@ -14,9 +14,11 @@ public class UsageLedgerTests
 {
     private string _directory = null!;
 
+    /// <summary>A logs folder of the test's own.</summary>
     [SetUp]
     public void SetUp() => _directory = Directory.CreateTempSubdirectory("usage-ledger-").FullName;
 
+    /// <summary>Deletes the test's folder.</summary>
     [TearDown]
     public void TearDown() => Directory.Delete(_directory, recursive: true);
 
@@ -24,6 +26,7 @@ public class UsageLedgerTests
     private static string PricedLine(DateTimeOffset at, string session, decimal usd) =>
         $$$"""{"at":"{{{at:O}}}","round":1,"purpose":"turn","host":"api","session":"{{{session}}}","turn":1,"task":null,"run":null,"service":null,"model":"claude-haiku-5-5","tokens":{"input":10,"cache_write":null,"cache_read":null,"output":5,"reasoning":null},"duration_ms":1,"stop":"stop","cost":{"currency":"USD","amount":{{{usd.ToString(System.Globalization.CultureInfo.InvariantCulture)}}},"price_table":"2026-11-01"}}""";
 
+    /// <summary>A ledger in the test's folder, with no price table.</summary>
     private AgentOptions Options() => new()
     {
         LogDirectory = _directory,

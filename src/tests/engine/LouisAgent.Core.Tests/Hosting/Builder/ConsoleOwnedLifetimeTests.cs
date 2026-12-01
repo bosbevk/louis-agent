@@ -141,18 +141,29 @@ public class ConsoleOwnedLifetimeTests
     /// <summary>The application's lifetime, which notes when it is asked to stop.</summary>
     private sealed class StubLifetime : IHostApplicationLifetime
     {
+        /// <summary>Cancelled when the test says the host has stopped.</summary>
         public CancellationTokenSource Stopped { get; } = new();
+
+        /// <summary>Whether the host was asked to stop.</summary>
         public bool StopAsked { get; private set; }
+
+        /// <summary>Never signalled here.</summary>
         public CancellationToken ApplicationStarted => CancellationToken.None;
+
+        /// <summary>Never signalled here.</summary>
         public CancellationToken ApplicationStopping => CancellationToken.None;
+
+        /// <summary>Signalled when the test says the host has stopped.</summary>
         public CancellationToken ApplicationStopped => Stopped.Token;
 
+        /// <summary>Notes that the host was asked to stop.</summary>
         public void StopApplication() => StopAsked = true;
     }
 
     /// <summary>A registration with nothing to undo.</summary>
     private sealed class Nothing : IDisposable
     {
+        /// <summary>Nothing to undo.</summary>
         public void Dispose()
         {
         }

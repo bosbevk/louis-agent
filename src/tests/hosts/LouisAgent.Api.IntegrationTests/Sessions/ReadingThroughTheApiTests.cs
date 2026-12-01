@@ -33,6 +33,7 @@ public class ReadingThroughTheApiTests
     private string _logs = null!;
     private string _skills = null!;
 
+    /// <summary>A logs folder and a skills folder of the test's own.</summary>
     [SetUp]
     public void SetUp()
     {
@@ -40,6 +41,7 @@ public class ReadingThroughTheApiTests
         _skills = Directory.CreateTempSubdirectory("reading-skills-").FullName;
     }
 
+    /// <summary>Deletes the test's folders.</summary>
     [TearDown]
     public void TearDown()
     {

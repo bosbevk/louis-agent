@@ -45,6 +45,7 @@ public sealed class OtlpTelemetry : IHostTelemetry
     /// <summary>The last spans and log lines go out when the process ends.</summary>
     static OtlpTelemetry() => AppDomain.CurrentDomain.ProcessExit += OnExit;
 
+    /// <summary>Only the one instance is made.</summary>
     private OtlpTelemetry()
     {
     }

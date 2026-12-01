@@ -109,10 +109,13 @@ public class LouisAgentStartupTests
     /// <summary>A logging provider that keeps every line it is given.</summary>
     private sealed class RecordingProvider : ILoggerProvider
     {
+        /// <summary>Every line logged, in order.</summary>
         public List<string> Lines { get; } = [];
 
+        /// <summary>A logger that writes to this provider's lines.</summary>
         public ILogger CreateLogger(string categoryName) => new Recorder(Lines);
 
+        /// <summary>Holds nothing to let go of.</summary>
         public void Dispose()
         {
         }
@@ -120,10 +123,13 @@ public class LouisAgentStartupTests
         /// <summary>A logger that adds each line to the provider's list.</summary>
         private sealed class Recorder(List<string> lines) : ILogger
         {
+            /// <summary>No scopes.</summary>
             public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
 
+            /// <summary>Every level is kept.</summary>
             public bool IsEnabled(LogLevel logLevel) => true;
 
+            /// <summary>Adds the line, formatted, to the provider's list.</summary>
             public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception,
                 Func<TState, Exception?, string> formatter) => lines.Add(formatter(state, exception));
         }
@@ -163,6 +169,7 @@ public class LouisAgentStartupTests
     /// <summary>A model that is never asked.</summary>
     private sealed class NoModelFactory : ILlmClientFactory
     {
+        /// <summary>The fake model.</summary>
         public IChatClient Create(LlmOptions options) => new FakeChatClient();
     }
 
@@ -222,8 +229,13 @@ public class LouisAgentStartupTests
     /// </summary>
     private sealed class NoIdentity : IAgentIdentity
     {
+        /// <summary>Its name.</summary>
         public string Name => "none";
+
+        /// <summary>No prompts.</summary>
         public IFileProvider Prompts { get; } = new NullFileProvider();
+
+        /// <summary>No packs.</summary>
         public IReadOnlyList<string> Packs => [];
     }
 }

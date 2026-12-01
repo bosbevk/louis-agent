@@ -33,9 +33,10 @@ public class SkillRunnerIntegrationTests
     /// <summary>Each language's script reads the text from stdin and prints how many words it has.</summary>
     [TestCase(ScriptLanguage.Python, "count.py",
         "import json, sys\nprint(len(json.load(sys.stdin)['text'].split()))\n")]
-    [TestCase(ScriptLanguage.PowerShell, "count.ps1",
-        "$text = ([Console]::In.ReadToEnd() | ConvertFrom-Json).text\n" +
-        "($text -split '\\s+' | Where-Object { $_ }).Count\n")]
+    [TestCase(ScriptLanguage.PowerShell, "count.ps1", """
+                                                      $text = ([Console]::In.ReadToEnd() | ConvertFrom-Json).text
+                                                      ($text -split '\s+' | Where-Object { $_ }).Count
+                                                      """)]
     [TestCase(ScriptLanguage.Bash, "count.sh",
         "read -r line\necho \"$line\" | sed 's/.*\"text\": *\"\\([^\"]*\\)\".*/\\1/' | wc -w | tr -d ' '\n")]
     public void AScript_ReadsItsArgumentsFromStdin(ScriptLanguage language, string file, string code)

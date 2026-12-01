@@ -13,9 +13,11 @@ namespace LouisAgent.Core.Tests.Pricing.Rates;
 /// </summary>
 public class RatesUrlTests
 {
+    /// <summary>Frankfurter's answer: dollars to rands.</summary>
     private const string FrankfurterReply =
         """{"amount":1.0,"base":"USD","date":"2026-10-11","rates":{"ZAR":16.6}}""";
 
+    /// <summary>The rates file, in our own format, marked as the file's.</summary>
     private const string FileRates = """
                                      { "as_of": "2026-10-09", "base": "USD", "source": "file",
                                        "rates": { "ZAR": 16.5331 } }
@@ -24,6 +26,7 @@ public class RatesUrlTests
     private string _dir = null!;
     private string _file = null!;
 
+    /// <summary>A folder of the test's own, holding the rates file.</summary>
     [SetUp]
     public void SetUp()
     {
@@ -32,6 +35,7 @@ public class RatesUrlTests
         File.WriteAllText(_file, FileRates);
     }
 
+    /// <summary>Deletes the test's folder.</summary>
     [TearDown]
     public void TearDown() => Directory.Delete(_dir, recursive: true);
 
@@ -43,9 +47,14 @@ public class RatesUrlTests
         RatesFile = _file
     };
 
+    /// <summary>An address that answers every request with this status and body.</summary>
     private static StubHandler Answer(HttpStatusCode status, string body) =>
         new(_ => new HttpResponseMessage(status) { Content = new StringContent(body) });
 
+    /// <summary>
+    /// The rates these settings load, from the address the handler answers, on the host's limits (today's when none
+    /// are given), and what was logged on stderr.
+    /// </summary>
     private static (ExchangeRates Rates, string Stderr) Load(AgentOptions options, HttpMessageHandler? handler = null,
         HostLimits? limits = null)
     {
@@ -62,6 +71,7 @@ public class RatesUrlTests
         }
     }
 
+    /// <summary>When Frankfurter answers, its rates are used and the log says where they came from.</summary>
     [Test]
     public void LoadRates_FrankfurterAnswers_UsesItsRates()
     {
@@ -74,10 +84,12 @@ public class RatesUrlTests
         Assert.That(stderr, Does.Contain("[INFO] Rates: https://api.frankfurter.dev"));
     }
 
+    /// <summary>
+    /// Another louis-agent's rates are read as ours, as the demo's orchestrator reads demo-api's GET /v1/rates.
+    /// </summary>
     [Test]
     public void LoadRates_AnotherLouisAgentsRates_ReadAsOurs()
     {
-        // The demo's orchestrator reads demo-api's GET /v1/rates, which is already in our format.
         var handler = Answer(HttpStatusCode.OK, FileRates.Replace("\"file\"", "\"api\""));
 
         var (rates, _) = Load(Options("http://demo-api:8080/rates", RatesJsonMapper.FormatName), handler);
@@ -110,18 +122,22 @@ public class RatesUrlTests
         Assert.That(stderr, Does.Contain("[WARN] Rates:").And.Contain("using the rates file instead"));
     }
 
+    /// <summary>
+    /// An error, or a reply it can't map, falls back to the file with a warning: a third party's reply changing shape,
+    /// or failing, never stops an agent.
+    /// </summary>
     [TestCase(HttpStatusCode.InternalServerError, "{}")]
     [TestCase(HttpStatusCode.OK, "<html>maintenance</html>")]
     [TestCase(HttpStatusCode.OK, """{"error":"not found"}""")]
     public void LoadRates_ErrorOrAReplyItCantMap_FallsBackToTheFile(HttpStatusCode status, string body)
     {
-        // A third party's reply changing shape, or failing, never stops an agent.
         var (rates, stderr) = Load(Options(AgentOptions.DefaultRatesUrl), Answer(status, body));
 
         Assert.That(rates.Source, Is.EqualTo("file"));
         Assert.That(stderr, Does.Contain("[WARN] Rates:"));
     }
 
+    /// <summary>With the address off, the file is read and nothing is asked.</summary>
     [Test]
     public void LoadRates_Off_ReadsTheFileWithoutAsking()
     {
@@ -133,12 +149,14 @@ public class RatesUrlTests
         Assert.That(rates.Source, Is.EqualTo("file"));
     }
 
+    /// <summary>
+    /// An address that answers in another currency is the provider's change, not the operator's mistake, as
+    /// Frankfurter v2 reading ?from= as a date answers in euros: it warns and uses the file, never converting with the
+    /// wrong rates nor stopping every host from starting.
+    /// </summary>
     [Test]
     public void LoadRates_UrlAnswersInAnotherCurrency_FallsBackToTheFile()
     {
-        // The provider's change, not the operator's mistake (e.g. Frankfurter v2 reading ?from= as a date and answering
-        // in EUR): warn and use the file, never stop every host from starting. Converting with EUR rates would be
-        // wrong.
         const string fromEur = """{"amount":1.0,"base":"EUR","date":"2026-10-09","rates":{"ZAR":18.53}}""";
 
         var (rates, stderr) = Load(Options(AgentOptions.DefaultRatesUrl), Answer(HttpStatusCode.OK, fromEur));
@@ -148,12 +166,14 @@ public class RatesUrlTests
             Does.Contain("[WARN] Rates:").And.Contain("are from EUR").And.Contain("using the rates file instead"));
     }
 
+    /// <summary>The default address uses Frankfurter v1's documented base parameter.</summary>
     [Test]
     public void DefaultRatesUrl_UsesV1sDocumentedBaseParameter()
     {
         Assert.That(AgentOptions.DefaultRatesUrl, Is.EqualTo("https://api.frankfurter.dev/v1/latest?base=USD"));
     }
 
+    /// <summary>A rates file from another currency is our own mistake, and stops start-up.</summary>
     [Test]
     public void LoadRates_FileFromAnotherCurrency_StopsStartUp()
     {
@@ -162,6 +182,7 @@ public class RatesUrlTests
         Assert.That(() => Load(Options(url: null)), Throws.TypeOf<WrongBaseException>());
     }
 
+    /// <summary>A rates file that can't be read stops start-up, naming the file.</summary>
     [Test]
     public void LoadRates_MalformedFile_StopsStartUpNamingIt()
     {
@@ -170,6 +191,7 @@ public class RatesUrlTests
         Assert.That(() => Load(Options(url: null)), Throws.TypeOf<InvalidDataException>().With.Message.Contain(_file));
     }
 
+    /// <summary>With no file, there are no rates, and the warning says costs show in the table's currency.</summary>
     [Test]
     public void LoadRates_NoFile_IsEmptyWithAWarning()
     {
@@ -181,6 +203,7 @@ public class RatesUrlTests
         Assert.That(stderr, Does.Contain("[WARN] No exchange rates").And.Contain("shown in USD"));
     }
 
+    /// <summary>An address that isn't http or https stops start-up, naming the setting.</summary>
     [Test]
     public void LoadRates_NotAnHttpUrl_Throws()
     {

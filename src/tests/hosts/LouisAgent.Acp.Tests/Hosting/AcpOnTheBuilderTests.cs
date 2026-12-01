@@ -68,12 +68,14 @@ public class AcpOnTheBuilderTests
     /// <summary>A hosted service that writes down its start and its stop.</summary>
     private sealed class RecordingService(List<string> steps) : IHostedService
     {
+        /// <summary>Writes down its start.</summary>
         public Task StartAsync(CancellationToken cancellationToken)
         {
             steps.Add("start");
             return Task.CompletedTask;
         }
 
+        /// <summary>Writes down its stop.</summary>
         public Task StopAsync(CancellationToken cancellationToken)
         {
             steps.Add("stop");
@@ -106,7 +108,10 @@ public class AcpOnTheBuilderTests
     /// <summary>A model that is never asked: <c>initialize</c> needs none.</summary>
     private sealed class NoModelFactory : ILlmClientFactory
     {
+        /// <summary>The fake model.</summary>
         public IChatClient Create(LlmOptions options) => new FakeChatClient();
+
+        /// <summary>The standard usage mapping.</summary>
         public IUsageMapper CreateUsageMapper(LlmOptions options) => new StandardUsageMapper();
     }
 }

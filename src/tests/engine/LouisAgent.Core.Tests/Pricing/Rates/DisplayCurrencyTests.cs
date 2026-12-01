@@ -19,13 +19,18 @@ namespace LouisAgent.Core.Tests.Pricing.Rates;
 /// </summary>
 public class DisplayCurrencyTests
 {
+    /// <summary>Rates from dollars to rands, euros and pounds.</summary>
     private static readonly ExchangeRates Rates = ExchangeRates.Parse(
         """{ "as_of": "2026-10-09", "base": "USD", "rates": { "ZAR": 16.5331, "EUR": 0.89238, "GBP": 0.75641 } }""",
         "test");
 
-    // A container: no culture of its own.
+    /// <summary>A container's culture: none of its own.</summary>
     private static readonly CultureInfo Invariant = CultureInfo.InvariantCulture;
 
+    /// <summary>
+    /// The display currency these settings pick for a dollar price table, on the process culture given (a
+    /// container's when none is), and what it warned on stderr.
+    /// </summary>
     private static (DisplayCurrency Display, string Stderr) Resolve(AgentOptions agent, CultureInfo? process = null,
         ExchangeRates? rates = null)
     {
@@ -42,6 +47,7 @@ public class DisplayCurrencyTests
         }
     }
 
+    /// <summary>The host's culture en-ZA shows costs in rands, at the rate, and says where that came from.</summary>
     [Test]
     public void HostCulture_EnZa_IsRandsAtTheRate()
     {
@@ -54,6 +60,7 @@ public class DisplayCurrencyTests
             Is.EqualTo("ZAR (R) from Agent:HostCulture en-ZA at 16.5331 ZAR/USD, as of 2026-10-09"));
     }
 
+    /// <summary>A display currency set outright wins over the host's culture.</summary>
     [Test]
     public void DisplayCurrency_WinsOverTheCulture()
     {
@@ -67,19 +74,23 @@ public class DisplayCurrencyTests
             Is.EqualTo(("EUR", "€", 0.89238m, "Agent:DisplayCurrency")));
     }
 
+    /// <summary>
+    /// With nothing set, the process's own culture is used, as a host run natively on the PC has the Windows one.
+    /// </summary>
     [Test]
     public void ProcessCulture_UsedWhenNothingIsSet()
     {
-        // A host run natively on the PC (dotnet run): its own culture is the Windows one.
         var (display, _) = Resolve(new AgentOptions(), CultureInfo.GetCultureInfo("en-GB"));
 
         Assert.That((display.Code, display.Symbol, display.Source), Is.EqualTo(("GBP", "£", "the culture en-GB")));
     }
 
+    /// <summary>
+    /// A container with no host culture shows costs as charged, in the table's currency, without a warning.
+    /// </summary>
     [Test]
     public void InvariantProcessCulture_NothingSet_IsTheTablesCurrency()
     {
-        // A container with no host culture: shown as charged.
         var (display, stderr) = Resolve(new AgentOptions());
 
         Assert.That(display, Is.EqualTo(DisplayCurrency.Charged("USD")));
@@ -87,6 +98,7 @@ public class DisplayCurrencyTests
         Assert.That(stderr, Is.Empty);
     }
 
+    /// <summary>A host culture in the table's own currency converts nothing.</summary>
     [Test]
     public void HostCulture_InTheTablesCurrency_DoesNotConvert()
     {
@@ -95,6 +107,9 @@ public class DisplayCurrencyTests
         Assert.That((display.Code, display.Symbol, display.Converts), Is.EqualTo(("USD", "$", false)));
     }
 
+    /// <summary>
+    /// A host culture with no region, or no culture at all, is warned about and passed over for the process's.
+    /// </summary>
     [TestCase("en", "names no region")]
     [TestCase("not a culture!", "ignoring it")]
     public void HostCulture_NoRegion_WarnsAndFallsThrough(string name, string why)
@@ -105,6 +120,9 @@ public class DisplayCurrencyTests
         Assert.That(display.Code, Is.EqualTo("GBP"), "falls through to the process culture");
     }
 
+    /// <summary>
+    /// A display currency that isn't a currency code is warned about and passed over for the culture.
+    /// </summary>
     [Test]
     public void DisplayCurrency_NotACode_WarnsAndFallsThrough()
     {
@@ -118,16 +136,17 @@ public class DisplayCurrencyTests
         Assert.That(display.Code, Is.EqualTo("ZAR"));
     }
 
+    /// <summary>A currency with no rate is shown as charged, with a warning: never a guessed rate.</summary>
     [Test]
     public void NoRateForTheCurrency_ShownAsChargedWithAWarning()
     {
-        // Never a guessed rate.
         var (display, stderr) = Resolve(new AgentOptions { DisplayCurrency = "CHF" });
 
         Assert.That(display, Is.EqualTo(DisplayCurrency.Charged("USD")));
         Assert.That(stderr, Does.Contain("[WARN] Display currency: no CHF rate"));
     }
 
+    /// <summary>With no rates at all, costs are shown as charged.</summary>
     [Test]
     public void NoRatesAtAll_ShownAsCharged()
     {
@@ -136,6 +155,7 @@ public class DisplayCurrencyTests
         Assert.That(display.Converts, Is.False);
     }
 
+    /// <summary>A currency's symbol comes from .NET's region data, and an unknown code is its own symbol.</summary>
     [TestCase("USD", "$")]
     [TestCase("ZAR", "R")]
     [TestCase("EUR", "€")]
@@ -146,11 +166,13 @@ public class DisplayCurrencyTests
         Assert.That(DisplayCurrency.SymbolFor(code), Is.EqualTo(symbol));
     }
 
+    /// <summary>
+    /// End to end: the host resolves the display currency from its culture and the tracked rates file (the fetch is
+    /// off in tests), and the engine's usage lines and /usage are in it.
+    /// </summary>
     [Test]
     public void AgentHostBuild_HostCultureEnZa_EveryLineInRands()
     {
-        // End to end: AgentHost.Build resolves the display currency from Agent:HostCulture and the tracked
-        // config/rates.json (the fetch is off in tests), and the engine's lines and /usage use it.
         AgentOptions agent = TestPaths.Agent();
         agent.HostCulture = "en-ZA";
         agent.UsageLedger = false;
@@ -176,12 +198,20 @@ public class DisplayCurrencyTests
             Does.Contain($"- rate: {rate.ToString("0.####", CultureInfo.InvariantCulture)} ZAR/USD"));
     }
 
+    /// <summary>A factory whose every model is the fake one, never asked here.</summary>
     private sealed class NoModelFactory : LouisAgent.Core.Llm.ILlmClientFactory
     {
+        /// <summary>The fake model.</summary>
         public Microsoft.Extensions.AI.IChatClient Create(LlmOptions options) => new FakeChatClient();
+
+        /// <summary>The standard usage mapping.</summary>
         public IUsageMapper CreateUsageMapper(LlmOptions options) => new StandardUsageMapper();
     }
 
+    /// <summary>
+    /// Another dollar is written as its code, since "$0.10" in Australian dollars beside "$0.0021 charged" would read
+    /// as US dollars; a distinct symbol stays.
+    /// </summary>
     [TestCase("AUD", "$", "AUD")]
     [TestCase("CAD", "$", "CAD")]
     [TestCase("ZAR", "R", "R")]
@@ -189,10 +219,10 @@ public class DisplayCurrencyTests
     [TestCase("USD", "$", "$")]
     public void DistinctSymbol_AnotherDollarIsWrittenAsItsCode(string code, string symbol, string expected)
     {
-        // "$0.10" in Australian dollars beside "$0.0021 charged" would read as US dollars.
         Assert.That(DisplayCurrency.DistinctSymbol(code, symbol, "USD"), Is.EqualTo(expected));
     }
 
+    /// <summary>The host's culture en-AU shows costs in Australian dollars, written by their code.</summary>
     [Test]
     public void HostCulture_EnAu_IsAudByCode()
     {

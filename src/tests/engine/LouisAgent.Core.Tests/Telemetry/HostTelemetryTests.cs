@@ -14,9 +14,11 @@ namespace LouisAgent.Core.Tests.Telemetry;
 [NonParallelizable]
 public class HostTelemetryTests
 {
+    /// <summary>Puts the logging back as it was.</summary>
     [TearDown]
     public void TearDown() => AgentLogging.Configure(null);
 
+    /// <summary>A host given no services has the telemetry that starts and flushes nothing.</summary>
     [Test]
     public void NoServices_MeansNoTelemetry_ThatStartsNothing()
     {
@@ -28,6 +30,7 @@ public class HostTelemetryTests
         Assert.That(telemetry, Is.SameAs(NoTelemetry.Instance));
     }
 
+    /// <summary>The logging asks the telemetry for its sinks each time it is configured, a flush's too.</summary>
     [Test]
     public void TheLogging_AsksTheTelemetryForItsSinks_OnEveryConfigure()
     {
@@ -39,6 +42,7 @@ public class HostTelemetryTests
         Assert.That(sinks, Has.Count.EqualTo(2), "configured, then made again by the flush");
     }
 
+    /// <summary>Core owns the span source the telemetry library listens to, by its name.</summary>
     [Test]
     public void CoreOwnsTheSpanSource_ByName() => Assert.That(TurnSpans.Source.Name, Is.EqualTo("louis-agent"));
 }

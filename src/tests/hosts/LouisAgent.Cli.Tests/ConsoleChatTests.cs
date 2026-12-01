@@ -91,6 +91,7 @@ public class ConsoleChatTests
     /// </summary>
     private sealed class CancellableModel : IChatClient
     {
+        /// <summary>Stops on a cancellation, else answers.</summary>
         public Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null,
             CancellationToken cancellationToken = default)
         {
@@ -98,6 +99,7 @@ public class ConsoleChatTests
             return Task.FromResult(new ChatResponse(new ChatMessage(ChatRole.Assistant, Answer)));
         }
 
+        /// <summary>Stops on a cancellation, else streams the answer as one update.</summary>
         public async IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(IEnumerable<ChatMessage> messages,
             ChatOptions? options = null,
             [System.Runtime.CompilerServices.EnumeratorCancellation]
@@ -108,8 +110,10 @@ public class ConsoleChatTests
             yield return new ChatResponseUpdate(ChatRole.Assistant, Answer);
         }
 
+        /// <summary>No services.</summary>
         public object? GetService(Type serviceType, object? serviceKey = null) => null;
 
+        /// <summary>Holds nothing to let go of.</summary>
         public void Dispose()
         {
         }
@@ -118,8 +122,10 @@ public class ConsoleChatTests
     /// <summary>Hands out lines, and cancels the stop once the first one has been read.</summary>
     private sealed class StopAfterFirstLine(CancellationTokenSource stopping, params string[] lines) : TextReader
     {
+        /// <summary>How many lines were handed out.</summary>
         public int LinesRead { get; private set; }
 
+        /// <summary>The next line, and the stop cancelled; none once the lines run out.</summary>
         public override string? ReadLine()
         {
             if (LinesRead >= lines.Length) return null;

@@ -16,6 +16,7 @@ public sealed class NoTelemetry : IHostTelemetry
     /// <summary>The one instance: it holds nothing of its own.</summary>
     public static readonly NoTelemetry Instance = new();
 
+    /// <summary>Only the one instance is made.</summary>
     private NoTelemetry()
     {
     }
@@ -40,8 +41,10 @@ public sealed class NoTelemetry : IHostTelemetry
     /// <summary>A handle that owns nothing.</summary>
     private sealed class Nothing : IDisposable
     {
+        /// <summary>The one handle: it holds nothing.</summary>
         public static readonly Nothing Instance = new();
 
+        /// <summary>Nothing to stop.</summary>
         public void Dispose()
         {
         }
