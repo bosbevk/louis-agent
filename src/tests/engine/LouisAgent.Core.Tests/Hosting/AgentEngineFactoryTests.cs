@@ -3,6 +3,7 @@ using LouisAgent.Core.Hosting.SessionLlms;
 using LouisAgent.Core.Agent.Toolsets;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Hosting.Engines;
@@ -26,14 +27,14 @@ public class AgentEngineFactoryTests
     /// host does, to the store its settings name.
     /// </summary>
     private static AgentEngineFactory FactoryOver(IChatClient model, AgentOptions options,
-        AgentCatalog? catalog = null, int capacity = AgentEngineFactory.DefaultCapacity,
+        AgentCatalog? catalog = null, int? capacity = null,
         IReadOnlyList<SessionLlm>? sessionLlms = null)
     {
         var parts = new AgentEngineFactoryParts(model, options)
         {
             EngineDefaults = new AgentEngineParts().WithRecordings(ReplayStore.From(options)),
             Catalog = catalog ?? AgentCatalog.CoreOnly,
-            Capacity = capacity,
+            Capacity = capacity ?? new HostLimits().Engines,
             SessionLlms = sessionLlms ?? []
         };
         return new AgentEngineFactory(parts);
@@ -50,8 +51,7 @@ public class AgentEngineFactoryTests
     };
 
     /// <summary>A factory on the fake model, with the cache size given.</summary>
-    private static AgentEngineFactory Factory(int capacity = AgentEngineFactory.DefaultCapacity,
-        Uri? peer = null) =>
+    private static AgentEngineFactory Factory(int? capacity = null, Uri? peer = null) =>
         FactoryOver(new FakeChatClient(), Options(peer), TestTools.Catalog, capacity);
 
     /// <summary>The names of an engine's tools.</summary>

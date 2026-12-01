@@ -1,6 +1,7 @@
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Hosting.SessionLlms;
 using LouisAgent.Core.Pricing.Rates;
 using Microsoft.Extensions.AI;
@@ -46,8 +47,12 @@ internal sealed record AgentEngineFactoryParts(IChatClient Model, AgentOptions O
     /// <summary>The host's web, telemetry, discovery and providers; none is core alone.</summary>
     public HostServices Services { get; init; } = HostServices.None;
 
-    /// <summary>How many profiles the instance keeps cached before it drops the least recently used.</summary>
-    public int Capacity { get; init; } = AgentEngineFactory.DefaultCapacity;
+    /// <summary>
+    /// How many profiles the instance keeps cached before it drops the least recently used: a session keeps its own
+    /// engine, so dropping one never breaks a chat, and the next session with that list builds it again. The host's
+    /// limit; today's when none is given.
+    /// </summary>
+    public int Capacity { get; init; } = new HostLimits().Engines;
 
     /// <summary>The exchange rates the tools convert prices with; none when no rates were loaded.</summary>
     public ExchangeRates? Rates { get; init; }

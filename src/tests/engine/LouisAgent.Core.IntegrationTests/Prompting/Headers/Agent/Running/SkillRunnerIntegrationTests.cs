@@ -1,14 +1,15 @@
 using System.Text.Json;
 using LouisAgent.Composition.Tools.Scripts;
 using LouisAgent.Core.Prompting.Headers.Agent;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Prompting.Headers.Agent.Running;
 using LouisAgent.Core.Prompting.Languages;
 
 namespace LouisAgent.Core.IntegrationTests.Prompting.Headers.Agent.Running;
 
 /// <summary>
-/// F97.1 step 4: a skill's script really runs in each language core has, reading the call's arguments as JSON from
-/// stdin, and what it prints is the answer. A machine without the language skips; CI, which has all three, fails.
+/// A skill's script really runs in each language core has, reading the call's arguments as JSON from stdin, and
+/// what it prints is the answer. A machine without the language skips; CI, which has all three, fails.
 /// </summary>
 [Category("Integration")]
 public class SkillRunnerIntegrationTests
@@ -22,7 +23,7 @@ public class SkillRunnerIntegrationTests
     {
         _workspace = Directory.CreateTempSubdirectory("skill-runner-").FullName;
         _runner = SkillRunner.For(new PythonRunner(_workspace), new PowerShellRunner(_workspace),
-            new BashRunner(_workspace));
+            new BashRunner(_workspace), new HostLimits().SkillScriptTimeout);
     }
 
     /// <summary>The workspace goes with the test.</summary>

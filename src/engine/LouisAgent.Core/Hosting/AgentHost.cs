@@ -3,7 +3,6 @@ using LouisAgent.Composition.Logging;
 using LouisAgent.Choices;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Catalog;
-using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Settings;
 using LouisAgent.Core.Hosting.Engines;
 using LouisAgent.Core.Hosting.EnvFiles;
@@ -56,7 +55,7 @@ public static class AgentHost
         var telemetry = (services ?? HostServices.None).TelemetryOrNone;
         AgentLogging.Configure(agent.LogDirectory, LogContent.ModeOf(agent.LogContent), telemetry.AddSinks);
         // After the .env files load, so OTEL_* there reach the tracer under Rider too.
-        telemetry.Start();
+        telemetry.Start(settings.Limits.Host.TelemetryFlushWait);
         SkillFileSource.Use(catalog.Prompts);
         agent.DefaultVoice ??= catalog.DefaultVoice;
         RoleFiles.Check(agent, agent.DefaultVoice);
@@ -70,7 +69,8 @@ public static class AgentHost
         {
             EngineDefaults = defaults,
             Services = host,
-            Catalog = catalog
+            Catalog = catalog,
+            Capacity = settings.Limits.Host.Engines
         };
         var engines = new AgentEngineFactory(parts);
         return engines.GetOrCreate(engines.Available);
@@ -98,7 +98,7 @@ public static class AgentHost
         var telemetry = services.TelemetryOrNone;
         AgentLogging.Configure(agent.LogDirectory, LogContent.ModeOf(agent.LogContent), telemetry.AddSinks);
         // After the .env files load, so OTEL_* there reach the tracer under Rider too.
-        telemetry.Start();
+        telemetry.Start(settings.Limits.Host.TelemetryFlushWait);
         return Build(settings, clientFactory ?? services.ClientFactory(), catalogFor, services);
     }
 
@@ -122,8 +122,8 @@ public static class AgentHost
         var (agent, models) = settings;
         var llm = models.HostProfile();
         var chatClient = clientFactory.Create(llm);
-        PriceTable prices = PriceTableLoader.Load(agent);
-        ExchangeRates rates = ExchangeRatesLoader.Load(agent, prices.Currency);
+        PriceTable prices = PriceTableLoader.Load(agent, limits: settings.Limits.Host);
+        ExchangeRates rates = ExchangeRatesLoader.Load(agent, prices.Currency, limits: settings.Limits.Host);
         DisplayCurrency display = DisplayCurrency.Resolve(agent, prices.Currency, rates);
         var currency = new DisplayCurrencyChosenHoles(display);
         Log.Log(LogLevel.Information, HostingLogMessage.DisplayCurrencyChosen, currency);
@@ -165,7 +165,8 @@ public static class AgentHost
             Services = host,
             Rates = rates,
             SessionLlms = sessionLlms,
-            Catalog = catalog
+            Catalog = catalog,
+            Capacity = settings.Limits.Host.Engines
         };
         var engines = new AgentEngineFactory(parts);
         var engine = engines.GetOrCreate(engines.Available);

@@ -1,10 +1,8 @@
 using System.Diagnostics;
 using LouisAgent.Choices;
 using LouisAgent.Core.Agent;
-using LouisAgent.Core.Agent.Toolsets;
 using LouisAgent.Core.Logging;
 using LouisAgent.Core.Prompting.Providers;
-using LouisAgent.Core.Telemetry;
 using LouisAgent.Testing.Otlp;
 using LouisAgent.Core.Usage.Records;
 using Microsoft.Extensions.AI;
@@ -103,6 +101,19 @@ public class OtlpTelemetryTests
         _telemetry = OtlpTelemetry.Instance.Start();
 
         Assert.That(OtlpTelemetry.Instance.Start(), Is.SameAs(_telemetry));
+    }
+
+    /// <summary>A flush waits as long as the host's limit says, and three seconds when it says nothing.</summary>
+    [Test]
+    public void AFlush_WaitsTheHostsLimit()
+    {
+        _telemetry = OtlpTelemetry.Instance.Start(TimeSpan.FromSeconds(7));
+        TimeSpan? given = OtlpTelemetry.Instance.StartedFlushWait;
+        _telemetry.Dispose();
+        _telemetry = OtlpTelemetry.Instance.Start();
+
+        Assert.That((given, OtlpTelemetry.Instance.StartedFlushWait),
+            Is.EqualTo(((TimeSpan?)TimeSpan.FromSeconds(7), (TimeSpan?)TimeSpan.FromSeconds(3))));
     }
 
     /// <summary>With no endpoint, nothing listens to the spans and nothing is sent.</summary>

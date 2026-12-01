@@ -2,6 +2,7 @@ using LouisAgent.Core.Pricing.Prices;
 using System.Net;
 using System.Text.Json;
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Tests.Config.Settings;
 
 namespace LouisAgent.Core.Tests.Pricing.Prices;
@@ -46,14 +47,15 @@ public class PricesUrlTests
         PricesFile = _file
     };
 
-    private static (PriceTable Prices, string Stderr) Load(AgentOptions options, HttpMessageHandler handler)
+    private static (PriceTable Prices, string Stderr) Load(AgentOptions options, HttpMessageHandler handler,
+        HostLimits? limits = null)
     {
         var stderr = new StringWriter();
         var original = Console.Error;
         Console.SetError(stderr);
         try
         {
-            return (PriceTableLoader.Load(options, handler), stderr.ToString());
+            return (PriceTableLoader.Load(options, handler, limits), stderr.ToString());
         }
         finally
         {
@@ -89,6 +91,20 @@ public class PricesUrlTests
         Assert.That(stderr, Does.Contain("[WARN] Prices: http://demo-api:8080/prices can't be reached"));
     }
 
+    /// <summary>A server slower than the host's wait is given up on at that wait, and the file is used.</summary>
+    [Test]
+    public void LoadPrices_SlowerThanTheHostsWait_FallsBackToTheFile_AtThatWait()
+    {
+        var limits = new HostLimits { PricesUrlTimeout = TimeSpan.FromMilliseconds(200) };
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+
+        var (prices, _) = Load(Options("http://demo-api:8080/prices"), new SlowServer(), limits);
+
+        Assert.That(prices.AsOf, Is.EqualTo("2026-10-10"));
+        Assert.That(clock.Elapsed, Is.LessThan(TimeSpan.FromSeconds(3)), "the host's wait, not today's ten seconds");
+    }
+
+    /// <summary>A server that can't be reached is said in the log, and the file is used.</summary>
     [Test]
     public void LoadPrices_UrlUnreachable_FallsBackToTheFile()
     {

@@ -28,12 +28,6 @@ namespace LouisAgent.Core.Hosting;
 /// </remarks>
 public sealed class AgentEngineFactory
 {
-    /// <summary>
-    /// How many profiles one instance keeps cached; past it the least recently used is dropped (a session keeps its own
-    /// engine, so dropping one never breaks a chat; the next session with that list builds it again).
-    /// </summary>
-    public const int DefaultCapacity = 16;
-
     /// <summary>What the factory is made of, as the host assembled it.</summary>
     private readonly AgentEngineFactoryParts _parts;
 

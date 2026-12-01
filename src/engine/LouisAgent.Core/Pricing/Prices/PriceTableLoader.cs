@@ -1,48 +1,52 @@
-
 using LouisAgent.Composition.Logging;
 using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Logging;
-using LouisAgent.Core.Messages;
 using LouisAgent.Core.Pricing.Messages;
+using LouisAgent.Core.Pricing.Messages.Holes.Prices;
 using Microsoft.Extensions.Logging;
 
 namespace LouisAgent.Core.Pricing.Prices;
-/// <summary>The price table a host loads at start-up (S, CL15, from AgentHost): from a URL when it answers, else the file.</summary>
+
+/// <summary>
+/// The price table a host loads at start-up: from its address when that answers in time, else the file.
+/// </summary>
 public static class PriceTableLoader
 {
     private static readonly ILogger Log = AgentLogging.For<PriceTable>();
 
-    private static readonly TimeSpan PricesUrlTimeout = TimeSpan.FromSeconds(10);
-
     /// <summary>
-    /// The price table: from PRICES_URL when set and reachable, otherwise from PRICES_FILE or config/prices.json (found like
-    /// config/.env); empty, with a warning, if there's none. A response or file that isn't a valid table throws.
+    /// The price table: from <c>Agent:PricesUrl</c> when it is set and answers within the host's wait, otherwise from
+    /// <c>Agent:PricesFile</c> or config/prices.json (found like config/.env); empty, with a warning, if there's none.
+    /// A response or file that isn't a valid table throws.
     /// </summary>
-    /// <param name="handler">For tests: answers the PRICES_URL request.</param>
-    public static PriceTable Load(AgentOptions agent, HttpMessageHandler? handler = null)
+    /// <param name="agent">Where the prices are: their address, or their file.</param>
+    /// <param name="handler">For tests: answers the prices' address.</param>
+    /// <param name="limits">The host's waits; today's when none are given.</param>
+    public static PriceTable Load(AgentOptions agent, HttpMessageHandler? handler = null, HostLimits? limits = null)
     {
         if (agent.PricesUrl is { } pricesUrl)
         {
+            var invalid = new PricesUrlInvalidHoles(pricesUrl);
             if (!Uri.TryCreate(pricesUrl, UriKind.Absolute, out Uri? url) || url.Scheme is not ("http" or "https"))
-                throw new InvalidDataException(MessageText.Format(PricingErrorMessage.PricesUrlInvalid,
-                    new { Url = pricesUrl }));
+                throw new InvalidDataException(MessageText.Format(PricingErrorMessage.PricesUrlInvalid, invalid));
 
             using var http = handler is null ? new HttpClient() : new HttpClient(handler, disposeHandler: false);
-            http.Timeout = PricesUrlTimeout;
+            http.Timeout = (limits ?? new HostLimits()).PricesUrlTimeout;
             try
             {
-                // Start-up is synchronous in every host; the call is bounded by the timeout above.
+                // Start-up is synchronous in every host; the call is bounded by the wait above.
                 PriceTable fromUrl = PriceTable.LoadAsync(http, url).GetAwaiter().GetResult();
-                Log.Log(LogLevel.Information, PricingLogMessage.PricesLoaded,
-                    new { Source = url, fromUrl.AsOf, fromUrl.Models.Count });
+                var loaded = new PricesLoadedHoles(url.ToString(), fromUrl.AsOf, fromUrl.Models.Count);
+                Log.Log(LogLevel.Information, PricingLogMessage.PricesLoaded, loaded);
                 return fromUrl;
             }
             catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
                 // Pricing being unreachable never stops an agent: the local table keeps costs flowing.
-                Log.Log(LogLevel.Warning, PricingLogMessage.PricesUrlUnreachable,
-                    new { Url = url, Reason = ex.Message });
+                var unreachable = new PricesUrlUnreachableHoles(url.ToString(), ex.Message);
+                Log.Log(LogLevel.Warning, PricingLogMessage.PricesUrlUnreachable, unreachable);
             }
         }
 
@@ -52,10 +56,14 @@ public static class PriceTableLoader
                            : null);
         PriceTable prices = path is null ? PriceTable.Empty : PriceTable.Load(path);
         if (prices.IsEmpty)
-            Log.Log(LogLevel.Warning, PricingLogMessage.NoPriceTable, new { Path = path ?? "config/prices.json" });
-        else
-            Log.Log(LogLevel.Information, PricingLogMessage.PricesLoaded,
-                new { Source = path, prices.AsOf, prices.Models.Count });
+        {
+            var none = new NoPriceTableHoles(path ?? "config/prices.json");
+            Log.Log(LogLevel.Warning, PricingLogMessage.NoPriceTable, none);
+            return prices;
+        }
+
+        var fromFile = new PricesLoadedHoles(path!, prices.AsOf, prices.Models.Count);
+        Log.Log(LogLevel.Information, PricingLogMessage.PricesLoaded, fromFile);
         return prices;
     }
 }

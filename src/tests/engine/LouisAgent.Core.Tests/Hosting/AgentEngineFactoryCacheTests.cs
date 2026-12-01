@@ -3,6 +3,7 @@ using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Hosting.Engines;
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Prompting.Providers;
 using LouisAgent.Core.Usage.Records;
@@ -57,13 +58,12 @@ public class AgentEngineFactoryCacheTests
     private static ChatResponse Hello() => new(new ChatMessage(ChatRole.Assistant, "Hello."));
 
     /// <summary>A factory over that catalogue, on a model that answers twice, writing to the ledger given.</summary>
-    private AgentEngineFactory Factory(bool failing = false, int capacity = AgentEngineFactory.DefaultCapacity,
-        ListUsageSink? ledger = null)
+    private AgentEngineFactory Factory(bool failing = false, int? capacity = null, ListUsageSink? ledger = null)
     {
         var parts = new AgentEngineFactoryParts(new FakeChatClient(_ => Hello(), _ => Hello()), Options())
         {
             EngineDefaults = new AgentEngineParts { UsageSink = ledger },
-            Capacity = capacity,
+            Capacity = capacity ?? new HostLimits().Engines,
             Catalog = Catalog(failing)
         };
         return new AgentEngineFactory(parts);

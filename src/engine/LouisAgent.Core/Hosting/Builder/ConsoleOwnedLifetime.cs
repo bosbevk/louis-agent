@@ -1,4 +1,6 @@
 using System.Runtime.InteropServices;
+using LouisAgent.Core.Config.Limits;
+using LouisAgent.Core.Config.Settings;
 using Microsoft.Extensions.Hosting;
 
 namespace LouisAgent.Core.Hosting.Builder;
@@ -9,46 +11,50 @@ namespace LouisAgent.Core.Hosting.Builder;
 /// it; this one takes SIGTERM, and on Windows SIGQUIT, which is Ctrl+Break there, asks the host to stop, and holds the
 /// process back until it has. On Unix SIGQUIT keeps its own default, to end the process with a core dump where the
 /// system's core limit allows one, which a hung process is diagnosed with. That departs from .NET's own console
-/// lifetime, which takes SIGQUIT on every platform but WASI (FX279).
+/// lifetime, which takes SIGQUIT on every platform but WASI.
 /// </summary>
 /// <remarks>
-/// Louis's pick of #604's second review (2026-11-29): a console-specific lifetime a console host names with
-/// <c>agent.Console()</c> before <c>Build()</c>, over a chat that ends when the host stops and over starting the
-/// hosted services by hand. The normal host start and stop, and their lifetime events, are untouched. Never set for
-/// every host in <c>AddLouisAgent</c>: a web host keeps .NET's lifetime, which Docker's graceful stop relies on.
+/// A console-specific lifetime a console host names with <c>agent.Console()</c> before <c>Build()</c>, rather than a
+/// chat that ends when the host stops or hosted services started by hand. The normal host start and stop, and their
+/// lifetime events, are untouched. Never set for every host in <c>AddLouisAgent</c>: a web host keeps .NET's
+/// lifetime, which Docker's graceful stop relies on.
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0137-a-host-composes-through-one-builder.md">ADR 0137: a host composes through one builder</seealso>
 /// <seealso href="https://learn.microsoft.com/en-us/dotnet/api/system.runtime.interopservices.posixsignalregistration">PosixSignalRegistration</seealso>
 public sealed class ConsoleOwnedLifetime : IHostLifetime, IDisposable
 {
     /// <summary>
-    /// How long the handler waits for the host to stop where the process ends on its return: .NET's own default for a
-    /// host's shutdown.
+    /// How long the handler waits for the host to stop where the process ends on its return: the host's limit, by
+    /// default .NET's own for a host's shutdown.
     /// </summary>
-    private static readonly TimeSpan ShutdownTimeout = TimeSpan.FromSeconds(30);
+    private readonly TimeSpan _shutdownTimeout;
 
     private readonly IHostApplicationLifetime _application;
     private readonly Func<PosixSignal, Action<PosixSignalContext>, IDisposable> _register;
     private readonly bool _onWindows;
     private readonly List<IDisposable> _registrations = [];
 
-    /// <summary>Takes the host's stop signals from the operating system.</summary>
-    public ConsoleOwnedLifetime(IHostApplicationLifetime application)
-        : this(application, PosixSignalRegistration.Create, OperatingSystem.IsWindows())
+    /// <summary>Takes the host's stop signals from the operating system, waiting as long as the host's limit.</summary>
+    public ConsoleOwnedLifetime(IHostApplicationLifetime application, CoreSettings settings)
+        : this(application, PosixSignalRegistration.Create, OperatingSystem.IsWindows(),
+            settings.Limits.Host.ShutdownTimeout)
     {
     }
 
     /// <summary>
     /// Takes the host's stop signals through <paramref name="register"/>, so a test can see which. With
     /// <paramref name="onWindows"/> it takes SIGQUIT, Ctrl+Break there, too, and the handler waits for the host to
-    /// stop, since the process ends as soon as the handler returns.
+    /// stop, since the process ends as soon as the handler returns, at most <paramref name="shutdownTimeout"/>, today's
+    /// thirty seconds when none is given.
     /// </summary>
     internal ConsoleOwnedLifetime(IHostApplicationLifetime application,
-        Func<PosixSignal, Action<PosixSignalContext>, IDisposable> register, bool onWindows = false)
+        Func<PosixSignal, Action<PosixSignalContext>, IDisposable> register, bool onWindows = false,
+        TimeSpan? shutdownTimeout = null)
     {
         _application = application;
         _register = register;
         _onWindows = onWindows;
+        _shutdownTimeout = shutdownTimeout ?? new HostLimits().ShutdownTimeout;
     }
 
     /// <summary>
@@ -87,6 +93,6 @@ public sealed class ConsoleOwnedLifetime : IHostLifetime, IDisposable
 
         // Where the process ends as soon as this returns, wait until the host has stopped, or the timeout.
         if (_onWindows)
-            _application.ApplicationStopped.WaitHandle.WaitOne(ShutdownTimeout);
+            _application.ApplicationStopped.WaitHandle.WaitOne(_shutdownTimeout);
     }
 }

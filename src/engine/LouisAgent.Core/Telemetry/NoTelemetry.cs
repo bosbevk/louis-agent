@@ -24,8 +24,8 @@ public sealed class NoTelemetry : IHostTelemetry
     {
     }
 
-    /// <summary>The crash handler goes in, as with a tracer; the handle has nothing to stop.</summary>
-    public IDisposable Start()
+    /// <summary>The crash handler goes in, as with a tracer; the handle has nothing to stop or flush.</summary>
+    public IDisposable Start(TimeSpan? flushWait = null)
     {
         LastChance.Install(this);
         return Nothing.Instance;

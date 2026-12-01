@@ -1,12 +1,10 @@
 using LouisAgent.Core.Config;
-using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Config.Settings;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Llm;
 using LouisAgent.Core.Llm.UsageMapping;
 using LouisAgent.Core.Logging;
 using LouisAgent.Core.Tests.Config.Settings;
-using LouisAgent.Testing;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Options;
 
@@ -97,6 +95,19 @@ public class EngineLimitsTests
         var host = AgentHost.Build(settings, new NoModelFactory());
 
         Assert.That(host.Engine.Limits.Turns.ToolRounds, Is.EqualTo(7));
+    }
+
+    /// <summary>The host keeps no more engines built than its limit, the least used dropped first.</summary>
+    [Test]
+    public void TheHostsEnginesLimit_IsHowManyItKeeps()
+    {
+        var limits = BoundSettings.Limits(("Host:Engines", "1"));
+        var settings = new CoreSettings(TestPaths.Agent(), new LlmSettings()) { Limits = limits };
+        var host = AgentHost.Build(settings, new NoModelFactory());
+
+        host.Engines.GetOrCreate([]);
+
+        Assert.That(host.Engines.Profiles, Has.Count.EqualTo(1));
     }
 
     /// <summary>A client factory that hands back a fake model, so no host here calls one.</summary>

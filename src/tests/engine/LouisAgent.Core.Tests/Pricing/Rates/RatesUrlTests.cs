@@ -1,6 +1,7 @@
 using LouisAgent.Core.Pricing.Rates;
 using System.Net;
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Pricing.Rates.Mappers;
 using LouisAgent.Core.Tests.Config.Settings;
 
@@ -45,14 +46,15 @@ public class RatesUrlTests
     private static StubHandler Answer(HttpStatusCode status, string body) =>
         new(_ => new HttpResponseMessage(status) { Content = new StringContent(body) });
 
-    private static (ExchangeRates Rates, string Stderr) Load(AgentOptions options, HttpMessageHandler? handler = null)
+    private static (ExchangeRates Rates, string Stderr) Load(AgentOptions options, HttpMessageHandler? handler = null,
+        HostLimits? limits = null)
     {
         var stderr = new StringWriter();
         var original = Console.Error;
         Console.SetError(stderr);
         try
         {
-            return (ExchangeRatesLoader.Load(options, "USD", handler), stderr.ToString());
+            return (ExchangeRatesLoader.Load(options, "USD", handler, limits), stderr.ToString());
         }
         finally
         {
@@ -83,6 +85,20 @@ public class RatesUrlTests
         Assert.That(rates.Source, Is.EqualTo("api"));
     }
 
+    /// <summary>A server slower than the host's wait is given up on at that wait, and the file is used.</summary>
+    [Test]
+    public void LoadRates_SlowerThanTheHostsWait_FallsBackToTheFile_AtThatWait()
+    {
+        var limits = new HostLimits { RatesUrlTimeout = TimeSpan.FromMilliseconds(200) };
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+
+        var (rates, _) = Load(Options(AgentOptions.DefaultRatesUrl), new SlowServer(), limits);
+
+        Assert.That(rates.Source, Is.EqualTo("file"));
+        Assert.That(clock.Elapsed, Is.LessThan(TimeSpan.FromSeconds(3)), "the host's wait, not today's five seconds");
+    }
+
+    /// <summary>A server that can't be reached is said in the log, and the file is used.</summary>
     [Test]
     public void LoadRates_Unreachable_FallsBackToTheFile()
     {

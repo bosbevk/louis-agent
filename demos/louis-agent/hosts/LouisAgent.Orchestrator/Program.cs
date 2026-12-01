@@ -4,7 +4,6 @@ using LouisAgent.Composition.Logging.Content;
 using System.Text.Json;
 using LouisAgent.Choices;
 using LouisAgent.Core.Agent;
-using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Settings;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Hosting.EnvFiles;
@@ -66,7 +65,7 @@ var agentOptions = coreSettings.Agent;
 agentOptions.WorkspaceRoot = options.ServiceRoot;
 AgentLogging.Configure(agentOptions.LogDirectory, LogContent.ModeOf(agentOptions.LogContent));
 // It isn't built through AgentHost, so it starts its own traces; after the .env load above, so OTEL_* there count.
-OtlpTelemetry.Instance.Start();
+OtlpTelemetry.Instance.Start(coreSettings.Limits.Host.TelemetryFlushWait);
 var log = AgentLogging.LoggerFactory.CreateLogger("LouisAgent.Orchestrator");
 
 // A step the orchestrator took, tagged as its own.
@@ -78,8 +77,8 @@ void Warn(OrchestratorLogMessage message, object? values = null) => log.Log(LogL
 
 // Prices and rates as louis-agent's (in the demo, from demo-api's /v1/prices and /v1/rates), so both agents' costs, and
 // the comms log's sums of them, are in one currency at one rate.
-PriceTable prices = PriceTableLoader.Load(agentOptions);
-ExchangeRates rates = ExchangeRatesLoader.Load(agentOptions, prices.Currency);
+PriceTable prices = PriceTableLoader.Load(agentOptions, limits: coreSettings.Limits.Host);
+ExchangeRates rates = ExchangeRatesLoader.Load(agentOptions, prices.Currency, limits: coreSettings.Limits.Host);
 DisplayCurrency display = DisplayCurrency.Resolve(agentOptions, prices.Currency, rates);
 var currency = new CostsShownInHoles(display);
 Log(OrchestratorLogMessage.CostsShownIn, currency);
@@ -191,9 +190,9 @@ while (!stop.IsCancellationRequested)
         }
 
         Directory.CreateDirectory(options.StateDirectory);
+        var record = DecisionRecord.Of(decision, error, used, comms.Currency, DateTimeOffset.UtcNow);
         await File.AppendAllTextAsync(Path.Combine(options.StateDirectory, "decisions.jsonl"),
-            JsonSerializer.Serialize(DecisionRecord.Of(decision, error, used, comms.Currency, DateTimeOffset.UtcNow)) +
-            Environment.NewLine);
+            $"{JsonSerializer.Serialize(record)}{Environment.NewLine}");
         feed.MarkHandled(error.Id);
     }
 

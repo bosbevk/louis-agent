@@ -1,7 +1,6 @@
 using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Config.Messages;
 using LouisAgent.Core.Config.Messages.Holes.Llm;
-using LouisAgent.Core.Messages;
 using Microsoft.Extensions.AI;
 // The data annotations' Range, the one the options validator reads.
 using SettingRange = System.ComponentModel.DataAnnotations.RangeAttribute;
@@ -62,8 +61,7 @@ public sealed class LlmOptions
             "medium" => ReasoningEffort.Medium,
             "high" => ReasoningEffort.High,
             "off" or "none" or "false" => null,
-            var other => throw new ArgumentException(MessageText.Format(ConfigErrorMessage.UnknownThinking,
-                new UnknownThinkingHoles(other))),
+            var other => throw UnknownThinking(other)
         };
 
     /// <summary>
@@ -77,8 +75,7 @@ public sealed class LlmOptions
     {
         "on" or "true" => true,
         "off" or "false" => false,
-        var other => throw new ArgumentException(MessageText.Format(ConfigErrorMessage.UnknownCacheSetting,
-            new UnknownCacheSettingHoles(other))),
+        var other => throw UnknownCache(other)
     };
 
     /// <summary>
@@ -92,8 +89,7 @@ public sealed class LlmOptions
     {
         "5m" => CacheLifetime.FiveMinutes,
         "1h" => CacheLifetime.OneHour,
-        var other => throw new ArgumentException(MessageText.Format(ConfigErrorMessage.UnknownCacheTtl,
-            new UnknownCacheTtlHoles(other))),
+        var other => throw UnknownCacheTtl(other)
     };
 
     /// <summary>How many more times a busy moment is asked again when none is given: the SDK's own two.</summary>
@@ -105,6 +101,14 @@ public sealed class LlmOptions
     /// </summary>
     [SettingRange(0, int.MaxValue)]
     public int MaxRetries { get; set; } = DefaultMaxRetries;
+
+    /// <summary>
+    /// How long one request to the model may take, for a provider that honours it (Ollama). A local model on a small
+    /// GPU writes about five tokens a second, so one reply can take minutes; HttpClient's default 100 seconds cancelled
+    /// replies Ollama was still writing.
+    /// </summary>
+    [SettingRange(typeof(TimeSpan), "00:00:01", "1.00:00:00")]
+    public TimeSpan Timeout { get; set; } = TimeSpan.FromMinutes(10);
 
     /// <summary>
     /// Whether the model gets tools: as given, else not for an Ollama model known to refuse them, else yes.
@@ -122,5 +126,26 @@ public sealed class LlmOptions
         string endpoint = Endpoint ?? "default";
         string key = string.IsNullOrEmpty(ApiKey) ? "unset" : "set";
         return $"{Provider}:{Model} (endpoint={endpoint}, apiKey={key})";
+    }
+
+    /// <summary>A thinking word we don't know stops the host, saying which.</summary>
+    private static ArgumentException UnknownThinking(string word)
+    {
+        var unknown = new UnknownThinkingHoles(word);
+        return new ArgumentException(MessageText.Format(ConfigErrorMessage.UnknownThinking, unknown));
+    }
+
+    /// <summary>A cache setting we don't know stops the host, saying which.</summary>
+    private static ArgumentException UnknownCache(string word)
+    {
+        var unknown = new UnknownCacheSettingHoles(word);
+        return new ArgumentException(MessageText.Format(ConfigErrorMessage.UnknownCacheSetting, unknown));
+    }
+
+    /// <summary>A cache lifetime we don't know stops the host, saying which.</summary>
+    private static ArgumentException UnknownCacheTtl(string word)
+    {
+        var unknown = new UnknownCacheTtlHoles(word);
+        return new ArgumentException(MessageText.Format(ConfigErrorMessage.UnknownCacheTtl, unknown));
     }
 }

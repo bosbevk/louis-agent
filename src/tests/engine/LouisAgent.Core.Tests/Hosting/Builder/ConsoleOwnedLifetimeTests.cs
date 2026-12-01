@@ -6,9 +6,10 @@ using Microsoft.Extensions.Hosting;
 namespace LouisAgent.Core.Tests.Hosting.Builder;
 
 /// <summary>
-/// A console host's lifetime leaves Ctrl+C to the chat and still stops gracefully on SIGTERM (Louis's pick of #604's
-/// second review): <c>agent.Console()</c> registers it before the host is built, it takes SIGTERM and never SIGINT,
-/// and a SIGTERM asks the host to stop, which ends the run and stops the host in the normal way.
+/// A console host's lifetime leaves Ctrl+C to the chat and still stops gracefully on SIGTERM:
+/// <c>agent.Console()</c> registers it before the host is built, it takes SIGTERM and never SIGINT, a SIGTERM asks
+/// the host to stop, which ends the run and stops the host in the normal way, and the host is waited for only as
+/// long as its limit.
 /// </summary>
 public class ConsoleOwnedLifetimeTests
 {
@@ -48,7 +49,7 @@ public class ConsoleOwnedLifetimeTests
     }
 
     /// <summary>
-    /// On Windows it takes SIGQUIT too, which is Ctrl+Break there, and still never SIGINT (FX279).
+    /// On Windows it takes SIGQUIT too, which is Ctrl+Break there, and still never SIGINT.
     /// </summary>
     [Test]
     public async Task OnWindows_TheLifetimeTakesSigquit_ForCtrlBreak()
@@ -114,6 +115,25 @@ public class ConsoleOwnedLifetimeTests
             Assert.That(early, Is.Not.SameAs(handling), "still waiting while the host stops");
             Assert.That(late, Is.SameAs(handling), "done once the host has stopped");
         });
+    }
+
+    /// <summary>A host that never stops is waited for only as long as the host's limit.</summary>
+    [Test]
+    public async Task AHostThatNeverStops_IsWaitedFor_OnlyTheHostsLimit()
+    {
+        var application = new StubLifetime();
+        Action<PosixSignalContext>? onSigterm = null;
+        using var lifetime = new ConsoleOwnedLifetime(application, (signal, handler) =>
+        {
+            if (signal == PosixSignal.SIGTERM) onSigterm = handler;
+            return new Nothing();
+        }, onWindows: true, shutdownTimeout: TimeSpan.FromMilliseconds(300));
+        await lifetime.WaitForStartAsync(CancellationToken.None);
+
+        var handling = Task.Run(() => onSigterm!(new PosixSignalContext(PosixSignal.SIGTERM)));
+        var first = await Task.WhenAny(handling, Task.Delay(TimeSpan.FromSeconds(3)));
+
+        Assert.That(first, Is.SameAs(handling), "the host's wait, not today's thirty seconds");
     }
 
     /// <summary>The application's lifetime, which notes when it is asked to stop.</summary>

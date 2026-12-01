@@ -1,6 +1,8 @@
 using System.ComponentModel;
 using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Pricing.Messages.Holes;
+using LouisAgent.Core.Pricing.Messages.Holes.Prices;
+using LouisAgent.Core.Pricing.Messages.Holes.Rates;
 
 namespace LouisAgent.Core.Pricing.Messages;
 
@@ -24,20 +26,26 @@ public enum PricingLogMessage
     CultureUnknown,
 
     [Description("Prices: {Source} (as of {AsOf}, {Count} models)")]
+    [Holes(typeof(PricesLoadedHoles))]
     PricesLoaded,
 
     [Description("Prices: {Url} can't be reached ({Reason}); using the price file instead.")]
+    [Holes(typeof(PricesUrlUnreachableHoles))]
     PricesUrlUnreachable,
 
     [Description("No price table at {Path}: usage is recorded without cost. Set Agent:PricesFile to price it.")]
+    [Holes(typeof(NoPriceTableHoles))]
     NoPriceTable,
 
     [Description("Rates: {Source} (as of {AsOf}, {Count} currencies)")]
+    [Holes(typeof(RatesLoadedHoles))]
     RatesLoaded,
 
     [Description("Rates: {Url} can't be used ({Reason}); using the rates file instead.")]
+    [Holes(typeof(RatesUrlUnusableHoles))]
     RatesUrlUnusable,
 
     [Description("No exchange rates at {Path}: costs are shown in {Base}.")]
+    [Holes(typeof(NoRatesHoles))]
     NoRates,
 }

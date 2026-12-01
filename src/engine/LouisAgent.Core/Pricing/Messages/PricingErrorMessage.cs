@@ -1,5 +1,6 @@
-
 using LouisAgent.Composition.Messages;
+using LouisAgent.Core.Pricing.Messages.Holes.Prices;
+using LouisAgent.Core.Pricing.Messages.Holes.Rates;
 using System.ComponentModel;
 
 namespace LouisAgent.Core.Pricing.Messages;
@@ -41,14 +42,17 @@ public enum PricingErrorMessage
     PriceTableLongPromptNotPositive,
 
     [Description("Agent:PricesUrl must be an http or https URL, got '{Url}'.")]
+    [Holes(typeof(PricesUrlInvalidHoles))]
     PricesUrlInvalid,
 
     [Description("Agent:RatesUrl must be an http or https URL (or empty for none), got '{Url}'.")]
+    [Holes(typeof(RatesUrlInvalidHoles))]
     RatesUrlInvalid,
 
     [Description("""
-        Exchange rates {Source} are from {Base}, but the price table is in {Currency}: set Agent:RatesUrl to rates from {Currency}.
-        """)]
+                 Exchange rates {Source} are from {Base}, but the price table is in {Currency}: set Agent:RatesUrl to rates from {Currency}.
+                 """)]
+    [Holes(typeof(RatesWrongBaseHoles))]
     RatesWrongBase,
 
     [Description("Agent:RatesFormat must be '{Frankfurter}' or '{Json}', got '{Format}'.")]
