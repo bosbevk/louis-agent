@@ -52,7 +52,7 @@ public static class LouisAgentStartup
         CoreSettingsBinding.Add(builder.Services);
 
         // Every part registers straight on the host's services as the lambda names it.
-        var agent = new LouisAgentBuilder(builder.Services);
+        var agent = new LouisAgentBuilder(builder.Services, builder.Configuration);
         build(agent);
 
         // The catalogue is built now, so one that breaks a rule stops the program before anything runs.

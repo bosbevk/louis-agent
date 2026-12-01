@@ -558,9 +558,14 @@ which libraries exist.
 
 The catalogue comes from one source: `AddCatalog(…)` hands over a whole one built elsewhere, or `AddPack` and
 `AddIdentity` build one part by part, and a builder given both stops at start-up. A pack is added by its instance or
-by its type. A host adds a pack that has settings as an instance it builds with them, and an agent only ever asks by
-type. `AddPack<T>()` has no `new()` constraint: a type resolves to the instance the host added, else to its
-parameterless constructor, else start-up stops with the pack's name and how to add it. The same type asked for twice
+by its type, and an agent only ever asks by type. `AddPack<T>()` has no `new()` constraint: a type resolves to the
+instance the host added, else to its constructor that takes only settings, else to its parameterless one, else
+start-up stops with the pack's name and how to add it. A pack's settings are an options type that says its own section
+of the host's configuration through `IPackOptions` (in `LouisAgent.Composition`), such as `Packs:Docs`: the builder
+binds each one from its section, checks the data annotations' ranges on it with `Validator.TryValidateObject`, so a
+value out of range stops the program at `AddLouisAgent` naming its key, and keeps it on the host's services, so it is
+bound once. `AddLouisAgent` hands the builder `builder.Configuration` for this, and a pack reads the configuration as
+it stands when `AddLouisAgent` runs: a source added after that call is not seen. The same type asked for twice
 is one pack, two instances of one type stop the host, and two types that claim one name are the catalogue's own
 refusal. Identities follow the same rules, kept in one place by `CatalogEntries<T>`, and each refusal is a
 `BuilderErrorMessage`.

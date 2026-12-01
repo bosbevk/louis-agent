@@ -6,11 +6,13 @@ using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Hosting.Builder.Messages;
 using LouisAgent.Core.Hosting.Builder.Messages.Holes;
+using LouisAgent.Core.Hosting.Builder.PackSettings;
 using LouisAgent.Core.Hosting.Discovery;
 using LouisAgent.Core.Llm.Providers;
 using LouisAgent.Core.Sessions.Replay.Store;
 using LouisAgent.Core.Telemetry;
 using LouisAgent.Core.Web;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
@@ -31,13 +33,18 @@ namespace LouisAgent.Core.Hosting.Builder;
 /// never learns which libraries exist.
 /// </remarks>
 /// <param name="services">The host's services, which every part registers on.</param>
+/// <param name="configuration">
+/// The host's configuration, which a pack's or an identity's settings are read from, as it stands when the builder is
+/// made: a source added after <c>AddLouisAgent</c> runs is not seen.
+/// </param>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0137-a-host-composes-through-one-builder.md">ADR 0137: a host composes through one builder</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0120-nothing-is-hand-wired-from-the-framework.md">ADR 0120: nothing is hand-wired from the framework</seealso>
 /// <seealso href="https://refactoring.guru/design-patterns/builder">Builder (Refactoring.Guru)</seealso>
-public sealed class LouisAgentBuilder(IServiceCollection services)
+public sealed class LouisAgentBuilder(IServiceCollection services, IConfiguration configuration)
 {
     private readonly CatalogEntries<IAgentIdentity> _identities = new(CatalogPart.Identity);
     private readonly CatalogEntries<IAgentPack> _packs = new(CatalogPart.Pack);
+    private readonly PackOptionsBinding _settings = new(configuration, services);
     private readonly List<ILlmProvider> _providers = [];
     private AgentCatalog? _whole;
     private Func<AgentOptions, ReplayStore?, WebLimits, IWebAccess>? _web;
@@ -46,10 +53,10 @@ public sealed class LouisAgentBuilder(IServiceCollection services)
     private IApprovalPolicy? _approvals;
 
     /// <summary>
-    /// A builder with a collection of its own, for asking it for its catalogue or its services with no host around
-    /// it, as a part's own test does.
+    /// A builder with a collection of its own and an empty configuration, for asking it for its catalogue or its
+    /// services with no host around it, as a part's own test does.
     /// </summary>
-    public LouisAgentBuilder() : this(new ServiceCollection())
+    public LouisAgentBuilder() : this(new ServiceCollection(), new ConfigurationBuilder().Build())
     {
     }
 
@@ -163,6 +170,6 @@ public sealed class LouisAgentBuilder(IServiceCollection services)
             throw new AgentCatalogException(MessageText.Format(BuilderErrorMessage.CatalogFromTwoSources, sources));
         }
 
-        return _whole ?? new AgentCatalog(_identities.Build(), _packs.Build());
+        return _whole ?? new AgentCatalog(_identities.Build(_settings), _packs.Build(_settings));
     }
 }

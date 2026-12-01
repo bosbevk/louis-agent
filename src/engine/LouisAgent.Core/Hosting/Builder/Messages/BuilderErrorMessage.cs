@@ -25,11 +25,15 @@ public enum BuilderErrorMessage
 
     [Description(
         """
-        The {Kind} '{Name}' takes settings, and the host never added it with them.
-        The host adds it as {Add}(new {Name}(…)).
+        The {Kind} '{Name}' takes settings the builder can't read from the host's configuration.
+        Give it settings that name their section, or the host adds it as {Add}(new {Name}(…)).
         """)]
     [Holes(typeof(NeedsItsSettingsHoles))]
     NeedsItsSettings,
+
+    [Description("{Key}: {Reason}")]
+    [Holes(typeof(PackSettingRefusedHoles))]
+    PackSettingRefused,
 
     [Description(
         """

@@ -1,0 +1,87 @@
+using System.ComponentModel.DataAnnotations;
+using System.Reflection;
+using LouisAgent.Composition.Messages;
+using LouisAgent.Composition.Packs.Settings;
+using LouisAgent.Core.Hosting.Builder.Messages;
+using LouisAgent.Core.Hosting.Builder.Messages.Holes;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
+
+namespace LouisAgent.Core.Hosting.Builder.PackSettings;
+
+/// <summary>
+/// Gives a pack or an identity asked for by its type the settings its constructor takes: each one an
+/// <see cref="IPackOptions"/>, bound once from its section of the host's configuration, checked against its
+/// ranges, and kept on the host's services, so nothing binds it twice and a part's other code can ask for it.
+/// </summary>
+/// <remarks>
+/// It reads the configuration as it stands when <c>AddLouisAgent</c> runs, since the catalogue is built there so a
+/// broken one stops the program before anything runs; a source added to the configuration after that call is not
+/// seen. One generic <c>Bind</c>, made for each options type it meets, so the section is read off the type itself.
+/// </remarks>
+/// <param name="configuration">The host's configuration.</param>
+/// <param name="services">The host's services, where each bound settings object is kept.</param>
+/// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0137-a-host-composes-through-one-builder.md">ADR 0137: a host composes through one builder</seealso>
+internal sealed class PackOptionsBinding(IConfiguration configuration, IServiceCollection services)
+{
+    private static readonly MethodInfo BindMethod =
+        typeof(PackOptionsBinding).GetMethod(nameof(Bind), BindingFlags.NonPublic | BindingFlags.Instance)!;
+
+    private readonly Dictionary<Type, object> _bound = [];
+
+    /// <summary>
+    /// The settings for the type's longest constructor that takes only settings, each bound from its section; none
+    /// when no constructor takes only settings.
+    /// </summary>
+    public object[]? ArgumentsFor(Type type)
+    {
+        var constructor = type.GetConstructors()
+            .Where(candidate => TakesOnlySettings(candidate.GetParameters()))
+            .MaxBy(candidate => candidate.GetParameters().Length);
+        return constructor?.GetParameters().Select(parameter => OptionsOf(parameter.ParameterType)).ToArray();
+    }
+
+    /// <summary>A constructor that takes something, and only settings.</summary>
+    private static bool TakesOnlySettings(ParameterInfo[] parameters) =>
+        parameters.Length > 0 && parameters.All(p => typeof(IPackOptions).IsAssignableFrom(p.ParameterType));
+
+    /// <summary>The settings of this type, bound the first time they are asked for.</summary>
+    private object OptionsOf(Type optionsType)
+    {
+        if (_bound.TryGetValue(optionsType, out var kept)) return kept;
+
+        // Made for this type, so Bind reads the section the type names; its own failure comes through unwrapped.
+        var options = BindMethod.MakeGenericMethod(optionsType)
+            .Invoke(this, BindingFlags.DoNotWrapExceptions, null, [], null)!;
+        _bound[optionsType] = options;
+        return options;
+    }
+
+    /// <summary>
+    /// The settings read from their section, the defaults kept for what it doesn't set; a value outside its range
+    /// stops the program, naming its key.
+    /// </summary>
+    private TOptions Bind<TOptions>() where TOptions : class, IPackOptions, new()
+    {
+        var options = new TOptions();
+        configuration.GetSection(TOptions.Section).Bind(options);
+
+        var refusals = new List<ValidationResult>();
+        if (!Validator.TryValidateObject(options, new ValidationContext(options), refusals,
+                validateAllProperties: true))
+            throw new OptionsValidationException(TOptions.Section, typeof(TOptions),
+                refusals.Select(Refused<TOptions>));
+
+        services.AddSingleton(options);
+        return options;
+    }
+
+    /// <summary>One refusal, under the setting's key in the host's configuration.</summary>
+    private static string Refused<TOptions>(ValidationResult refusal) where TOptions : IPackOptions
+    {
+        var refused = new PackSettingRefusedHoles($"{TOptions.Section}:{refusal.MemberNames.FirstOrDefault()}",
+            refusal.ErrorMessage ?? "");
+        return MessageText.Format(BuilderErrorMessage.PackSettingRefused, refused);
+    }
+}

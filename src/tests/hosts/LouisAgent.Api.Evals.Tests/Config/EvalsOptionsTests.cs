@@ -70,7 +70,7 @@ public class EvalsOptionsTests
             .Build();
         var services = new ServiceCollection();
         services.AddSingleton<IConfiguration>(configuration);
-        new LouisAgentBuilder(services).Evals();
+        new LouisAgentBuilder(services, configuration).Evals();
         using var provider = services.BuildServiceProvider();
         return provider.GetRequiredService<EvalsOptions>();
     }

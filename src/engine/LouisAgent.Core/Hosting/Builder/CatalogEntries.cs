@@ -3,6 +3,7 @@ using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Hosting.Builder.Messages;
 using LouisAgent.Core.Hosting.Builder.Messages.Holes;
+using LouisAgent.Core.Hosting.Builder.PackSettings;
 
 namespace LouisAgent.Core.Hosting.Builder;
 
@@ -64,8 +65,12 @@ internal sealed class CatalogEntries<TPart>(CatalogPart part) where TPart : clas
         _instances.TryAdd(type, null);
     }
 
-    /// <summary>Every part, in the order first asked for: the host's instance, else one built from its type.</summary>
-    public IReadOnlyList<TPart> Build() => [.. _order.Select(type => _instances[type] ?? Construct(type))];
+    /// <summary>
+    /// Every part, in the order first asked for: the host's instance, else one built from its type, with the
+    /// settings it takes read from the host's configuration.
+    /// </summary>
+    public IReadOnlyList<TPart> Build(PackOptionsBinding settings) =>
+        [.. _order.Select(type => _instances[type] ?? Construct(type, settings))];
 
     /// <summary>
     /// Notes a type the first time it is asked for, so the catalogue keeps the order they were named in.
@@ -76,15 +81,16 @@ internal sealed class CatalogEntries<TPart>(CatalogPart part) where TPart : clas
             _order.Add(type);
     }
 
-    /// <summary>Builds a part from its parameterless constructor, or stops the host saying how to add it.</summary>
-    private TPart Construct(Type type)
+    /// <summary>
+    /// Builds a part from the constructor that takes its settings, read from the host's configuration, else from its
+    /// parameterless one; or stops the host saying how to add it.
+    /// </summary>
+    private TPart Construct(Type type, PackOptionsBinding settings)
     {
-        if (type.GetConstructor(Type.EmptyTypes) is null)
-        {
-            var settings = new NeedsItsSettingsHoles(part.Wire(), type.Name, AddCall);
-            throw new AgentCatalogException(MessageText.Format(BuilderErrorMessage.NeedsItsSettings, settings));
-        }
+        if (settings.ArgumentsFor(type) is { } arguments) return (TPart)Activator.CreateInstance(type, arguments)!;
+        if (type.GetConstructor(Type.EmptyTypes) is not null) return (TPart)Activator.CreateInstance(type)!;
 
-        return (TPart)Activator.CreateInstance(type)!;
+        var needed = new NeedsItsSettingsHoles(part.Wire(), type.Name, AddCall);
+        throw new AgentCatalogException(MessageText.Format(BuilderErrorMessage.NeedsItsSettings, needed));
     }
 }

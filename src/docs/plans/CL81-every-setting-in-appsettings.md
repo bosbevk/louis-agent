@@ -243,6 +243,15 @@ behaviour unchanged, one source for every environment. Skill 18 in [GOAL.md](../
   settings as they read its admin key, and always ask their own program at its loopback address: `Evals:ApiUrl` goes,
   since nothing sets it, and `EvalsOptions` loses its address and key. Louis: "the evals always ask their own program
   at its loopback address with its own key."
+- **2026-12-01, step 7, how a pack declares its settings: "IPackOptions".** `IPackOptions` in Composition with
+  `static abstract string Section`; `AddPack<TPack>()` finds the constructor parameters that are `IPackOptions` and
+  binds each from its section through one generic `Bind<TOptions>()`, checked with the data annotations' attributes
+  through `Validator.TryValidateObject`, naming the key, so packs reference only Composition and no new package.
+- **2026-12-01, step 7, where the binding reads from: "the builder gets the configuration".** The catalogue is built
+  as `AddLouisAgent` runs, before any container, so `AddLouisAgent` hands `builder.Configuration` to
+  `LouisAgentBuilder`'s constructor (the parameterless test builder gets an empty one); each settings object is bound
+  once and kept on the services, and packs read the configuration as it stands when `AddLouisAgent` runs. Louis:
+  "the bound instance is registered on Services so nothing binds it twice."
 
 ---
 [Docs index](../README.md) · Related: [Plans](README.md) · [TODO](../../../TODO.md)

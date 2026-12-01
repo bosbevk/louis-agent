@@ -4,6 +4,7 @@ using LouisAgent.Core.Hosting.Builder;
 using LouisAgent.SiteNow.Hosting;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace LouisAgent.SiteNow.Tests.Hosting;
@@ -21,7 +22,7 @@ public class NowPartTests
     public async Task ThePart_GivesTheHostOneCache()
     {
         var web = WebApplication.CreateBuilder();
-        new LouisAgentBuilder(web.Services).SiteNow(NowOptions.Unset);
+        new LouisAgentBuilder(web.Services, web.Configuration).SiteNow(NowOptions.Unset);
 
         await using var app = web.Build();
 
@@ -38,7 +39,7 @@ public class NowPartTests
     public async Task TheHost_OwnsTheReadersClient_AndLetsItGoWhenItShutsDown()
     {
         var web = WebApplication.CreateBuilder();
-        new LouisAgentBuilder(web.Services).SiteNow(NowOptions.Unset);
+        new LouisAgentBuilder(web.Services, web.Configuration).SiteNow(NowOptions.Unset);
         var app = web.Build();
         var clients = web.Services.Where(service => service.ServiceType == typeof(HttpClient)).ToList();
         Assert.That(clients, Has.Count.EqualTo(1).And.All.Property(nameof(ServiceDescriptor.IsKeyedService)).True);
@@ -57,7 +58,7 @@ public class NowPartTests
     {
         var services = new ServiceCollection();
 
-        new LouisAgentBuilder(services).SiteNow(NowOptions.Unset);
+        new LouisAgentBuilder(services, new ConfigurationBuilder().Build()).SiteNow(NowOptions.Unset);
 
         var stages = services.Where(service => service.ServiceType == typeof(HostPart))
             .Select(service => ((HostPart)service.ImplementationInstance!).Stage);
@@ -72,7 +73,7 @@ public class NowPartTests
     public async Task TheRoute_IsGetSiteNow_OpenToAnyone()
     {
         var web = WebApplication.CreateBuilder();
-        new LouisAgentBuilder(web.Services).SiteNow(NowOptions.Unset);
+        new LouisAgentBuilder(web.Services, web.Configuration).SiteNow(NowOptions.Unset);
         await using var app = web.Build();
 
         // On a /v1 group, as the API hands the routes stage one.
