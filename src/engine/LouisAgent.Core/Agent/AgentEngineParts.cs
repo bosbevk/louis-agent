@@ -1,4 +1,5 @@
 using LouisAgent.Core.Agent.Approvals;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Llm.Thinking;
 using LouisAgent.Core.Llm.ToolSearch;
 using LouisAgent.Core.Llm.UsageMapping;
@@ -78,6 +79,9 @@ internal sealed record AgentEngineParts
 
     /// <summary>Which agent this is, as a trace names it; the host's service name when none is given.</summary>
     public string Name { get; init; } = AgentLogging.ServiceName;
+
+    /// <summary>The limits the host set; today's values when none are given.</summary>
+    public EngineLimits Limits { get; init; } = new();
 
     /// <summary>Reasoning effort for each turn; none disables thinking.</summary>
     public ReasoningEffort? Thinking { get; init; }

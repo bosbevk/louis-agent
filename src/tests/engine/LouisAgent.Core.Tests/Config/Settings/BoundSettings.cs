@@ -1,4 +1,5 @@
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Config.Settings;
 using Microsoft.Extensions.Configuration;
 
@@ -23,6 +24,13 @@ internal static class BoundSettings
     /// </summary>
     public static LlmSettings Llm(params (string Key, string? Value)[] settings) =>
         Core(CoreSettingsBinding.LlmSection, settings).Llm;
+
+    /// <summary>
+    /// The limits with these keys of the <c>Limits</c> section, as <c>("Turns:ToolRounds", "7")</c>, given the same
+    /// way.
+    /// </summary>
+    public static EngineLimits Limits(params (string Key, string? Value)[] settings) =>
+        Core(CoreSettingsBinding.LimitsSection, settings).Limits;
 
     /// <summary>Core's settings with the keys given, each under the section named.</summary>
     private static CoreSettings Core(string section, (string Key, string? Value)[] settings) =>

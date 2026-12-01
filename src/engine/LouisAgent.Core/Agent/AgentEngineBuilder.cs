@@ -1,5 +1,6 @@
 using LouisAgent.Core.Agent.Approvals;
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Llm.Thinking;
 using LouisAgent.Core.Llm.ToolSearch;
 using LouisAgent.Core.Llm.UsageMapping;
@@ -169,6 +170,13 @@ public sealed class AgentEngineBuilder
     public AgentEngineBuilder WithApprovals(IApprovalPolicy? approvals)
     {
         _parts = _parts with { Approvals = approvals };
+        return this;
+    }
+
+    /// <summary>The limits the engine keeps to; none keeps today's values.</summary>
+    public AgentEngineBuilder WithLimits(EngineLimits? limits)
+    {
+        _parts = _parts with { Limits = limits ?? new EngineLimits() };
         return this;
     }
 

@@ -61,8 +61,11 @@ public static class AgentHost
         agent.DefaultVoice ??= catalog.DefaultVoice;
         RoleFiles.Check(agent, agent.DefaultVoice);
         var host = services ?? HostServices.None;
-        var defaults = new AgentEngineParts { Approvals = host.ApprovalsOrDefault }
-            .WithRecordings(ReplayStore.From(agent));
+        var defaults = new AgentEngineParts
+        {
+            Approvals = host.ApprovalsOrDefault,
+            Limits = settings.Limits
+        }.WithRecordings(ReplayStore.From(agent));
         var parts = new AgentEngineFactoryParts(new ToolsOnlyChatClient(), agent)
         {
             EngineDefaults = defaults,
@@ -153,7 +156,8 @@ public static class AgentHost
             Thinking = llm.ResolveThinking(),
             StaleThinking = clientFactory.CreateStaleThinking(llm),
             ToolSearch = clientFactory.CreateToolSearch(llm),
-            Approvals = host.ApprovalsOrDefault
+            Approvals = host.ApprovalsOrDefault,
+            Limits = settings.Limits
         }.WithRecordings(recordings);
         var parts = new AgentEngineFactoryParts(chatClient, agent)
         {

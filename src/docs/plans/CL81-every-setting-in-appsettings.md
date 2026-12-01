@@ -152,6 +152,11 @@ behaviour unchanged, one source for every environment. Skill 18 in [GOAL.md](../
   and `config/.env.secrets`; Louis gets the list of keys to move once. How Azure reads the vault (its container apps'
   vault references as today, or the Key Vault configuration provider with a managed identity, a new package) goes to
   Louis on a card at step 9.
+- **2026-12-01, step 3, the model's limits: "On each profile".** The retries and a provider's wait belong to the model
+  profile, since they differ between providers and models: `Llm:Profiles:<name>:MaxRetries` (2) as since 2b, and a new
+  `Llm:Profiles:<name>:Timeout` (10 minutes), read by a provider that honours one, Ollama today. They leave the
+  engine's limits, which keep the turns', delegation's, the host's and web access's parts in the `Limits` section; a
+  limit belongs to the part whose behaviour it constrains.
 
 ---
 [Docs index](../README.md) · Related: [Plans](README.md) · [TODO](../../../TODO.md)

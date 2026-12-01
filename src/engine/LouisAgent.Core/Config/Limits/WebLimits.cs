@@ -1,0 +1,30 @@
+// The data annotations' Range, the one the options validator reads.
+using SettingRange = System.ComponentModel.DataAnnotations.RangeAttribute;
+
+namespace LouisAgent.Core.Config.Limits;
+
+/// <summary>
+/// How much of the web one read may take: a page's size, its redirects, and the browser's pages and waits.
+/// </summary>
+public sealed class WebLimits
+{
+    /// <summary>The largest page or file a fetch reads, in bytes: 5 MB.</summary>
+    [SettingRange(typeof(long), "1", "9223372036854775807")]
+    public long PageBytes { get; set; } = 5 * 1024 * 1024;
+
+    /// <summary>The redirects one fetch follows, each checked again before it is.</summary>
+    [SettingRange(1, int.MaxValue)]
+    public int Redirects { get; set; } = 5;
+
+    /// <summary>The pages the headless browser draws at once.</summary>
+    [SettingRange(1, int.MaxValue)]
+    public int BrowserPages { get; set; } = 4;
+
+    /// <summary>How long the browser waits for a page to load.</summary>
+    [SettingRange(typeof(TimeSpan), "00:00:01", "1.00:00:00")]
+    public TimeSpan PageLoadTimeout { get; set; } = TimeSpan.FromSeconds(30);
+
+    /// <summary>The longest the browser waits for a loaded page to stop changing.</summary>
+    [SettingRange(typeof(TimeSpan), "00:00:01", "1.00:00:00")]
+    public TimeSpan PageSettleTimeout { get; set; } = TimeSpan.FromSeconds(10);
+}

@@ -1,4 +1,6 @@
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Config.Settings.Agent;
+using LouisAgent.Core.Config.Settings.Limits;
 using LouisAgent.Core.Config.Settings.Llm;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -23,6 +25,9 @@ public static class CoreSettingsBinding
 
     /// <summary>The section the models' settings are read from.</summary>
     public const string LlmSection = "Llm";
+
+    /// <summary>The section the limits a host may tune are read from.</summary>
+    public const string LimitsSection = "Limits";
 
     /// <summary>
     /// Core's settings from this configuration, through the same registration a host's builder makes; a value that
@@ -49,9 +54,15 @@ public static class CoreSettingsBinding
         services.AddSingleton<IPostConfigureOptions<LlmSettings>, LlmSettingsDefaults>();
         services.AddSingleton<IValidateOptions<LlmSettings>, LlmSettingsChecks>();
 
+        services.AddOptionsWithValidateOnStart<EngineLimits>().BindConfiguration(LimitsSection);
+        services.AddSingleton<IValidateOptions<EngineLimits>, EngineLimitsValidator>();
+
         // The host is handed them as one value, read when it is first asked for.
         services.AddSingleton(provider => new CoreSettings(
             provider.GetRequiredService<IOptions<AgentOptions>>().Value,
-            provider.GetRequiredService<IOptions<LlmSettings>>().Value));
+            provider.GetRequiredService<IOptions<LlmSettings>>().Value)
+        {
+            Limits = provider.GetRequiredService<IOptions<EngineLimits>>().Value
+        });
     }
 }

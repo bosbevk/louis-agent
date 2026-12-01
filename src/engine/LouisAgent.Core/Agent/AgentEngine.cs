@@ -13,6 +13,7 @@ using LouisAgent.Core.Agent.Messages;
 using LouisAgent.Core.Agent.Turns;
 using LouisAgent.Core.Agent.Turns.Pacing;
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Llm.Thinking;
 using LouisAgent.Core.Logging;
 using LouisAgent.Core.Pricing.Rates;
@@ -119,6 +120,9 @@ public sealed class AgentEngine
     /// </summary>
     public ReasoningEffort? Thinking { get; }
 
+    /// <summary>The limits this engine keeps to, as the host set them.</summary>
+    internal EngineLimits Limits { get; }
+
     /// <summary>
     /// Builds the agent's parts once and registers its tools; a model without tools gets none. Only the builder calls
     /// it, with the parts it was given.
@@ -131,6 +135,7 @@ public sealed class AgentEngine
         AgentEngineParts parts)
     {
         Name = parts.Name;
+        Limits = parts.Limits;
         Thinking = parts.Thinking;
         Display = parts.Display;
         SkillsDirectory = parts.SkillsDirectory;

@@ -1,0 +1,54 @@
+// The data annotations' Range, the one the options validator reads.
+using SettingRange = System.ComponentModel.DataAnnotations.RangeAttribute;
+
+namespace LouisAgent.Core.Config.Limits;
+
+/// <summary>
+/// How far asking another agent may go: how deep, how many in a turn, how long each may take, and how much of a
+/// sub-session's prompt and work comes back.
+/// </summary>
+public sealed class DelegationLimits
+{
+    /// <summary>
+    /// The deepest an agent may be asked, 0 being the agent a person talks to: room for a voice, three agents asked
+    /// below it, and a lookup agent under the last. It stops a chain of asks going on and on.
+    /// </summary>
+    [SettingRange(0, 32)]
+    public int MaxDepth { get; set; } = 4;
+
+    /// <summary>
+    /// The most tokens a sub-session's prompt should reach: when the next request would pass it, the asked agent
+    /// answers from what it has. Below Claude Haiku 5.5's long-prompt threshold (100k in config/prices.json), so the
+    /// request it forces still has room for the last round's results under the price step. 0 turns it off.
+    /// </summary>
+    [SettingRange(0, 10_000_000)]
+    public int SubSessionPromptBudget { get; set; } = 80_000;
+
+    /// <summary>The other agents one turn may ask.</summary>
+    [SettingRange(1, int.MaxValue)]
+    public int AsksPerTurn { get; set; } = 3;
+
+    /// <summary>The lookup agents one turn may hand work to.</summary>
+    [SettingRange(1, int.MaxValue)]
+    public int LookupsPerTurn { get; set; } = 16;
+
+    /// <summary>How long a lookup agent may take before its asker goes on without it.</summary>
+    [SettingRange(typeof(TimeSpan), "00:00:01", "1.00:00:00")]
+    public TimeSpan LookupTimeout { get; set; } = TimeSpan.FromMinutes(2);
+
+    /// <summary>The sub-sessions a chat may keep open at once.</summary>
+    [SettingRange(1, int.MaxValue)]
+    public int OpenSubSessions { get; set; } = 3;
+
+    /// <summary>How long an agent on another instance may take to answer.</summary>
+    [SettingRange(typeof(TimeSpan), "00:00:01", "1.00:00:00")]
+    public TimeSpan PeerTimeout { get; set; } = TimeSpan.FromMinutes(5);
+
+    /// <summary>How long reading an asked agent's work from another instance may take.</summary>
+    [SettingRange(typeof(TimeSpan), "00:00:01", "1.00:00:00")]
+    public TimeSpan PeerWorkTimeout { get; set; } = TimeSpan.FromSeconds(10);
+
+    /// <summary>The most of an asked agent's work one read hands back, in characters.</summary>
+    [SettingRange(1, int.MaxValue)]
+    public int AgentWorkCharacters { get; set; } = 12_000;
+}
