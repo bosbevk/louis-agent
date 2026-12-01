@@ -65,8 +65,8 @@ the kept report and GitHub hears nothing. When it runs out, the next visitor sti
 and the cache reads GitHub behind them, in the background. That is stale-while-revalidate, the idea HTTP caches
 name in [RFC 5861](https://www.rfc-editor.org/rfc/rfc5861#section-3) (read that day): serve what you have, and
 fetch the new one without making anyone wait for it. Only the very first visitor, with no report in memory at all,
-waits for GitHub, behind a lock, and a second visitor arriving in the same moment waits for that same round rather
-than starting another. One refresh runs at a time, so a crowd after the wait costs one round, not one each.
+waits for GitHub, and a second visitor arriving in the same moment waits for that same round rather than starting
+another. One refresh runs at a time, so a crowd after the wait costs one round, not one each.
 
 The part I like best is what a failure does. If GitHub errors, times out, answers JSON we can't read, or sends
 something nobody planned for, the cache logs it, sets the wait anyway and keeps serving the last good report, and
@@ -108,8 +108,13 @@ move an agent's tool makes when it reads a page's own data before its words
 ([ADR 0067](../adr/0067-a-pages-own-data-before-its-text.md)): read the structure in code, and keep the model, or the
 page, away from the raw text. Text written for people kept pushing back. A headline ran past its colon into notes
 like "the parent" or "all three children done", so the headline reader learned to cut at those too, and to end a long
-one at its last whole clause. And the parts bar counts only the ids a row names, so the open rows that named their
-children in words (F151, F131, F43) were written again with ids.
+one at its last whole clause. The parts bar first counted the child ids a row names, and on the live page a parent
+with one child written down so far read "1 of 1 parts in", a total the TODO never said. So a bar now comes only from
+a row that says how many children it has, "seven children", and a row that doesn't shows its phase from the TODO's
+Phase column instead: a number on a page needs a full list behind it. And what's busy turned out to be a plan, not
+a trace of activity: the busy column first listed whatever was worked on lately, which wasn't what the roadmap
+said, so it now lists the work the roadmap's current milestone has left, in the roadmap's order, each id folded to
+its open row in the TODO.
 
 And #18, testing and shipping: the page is the project's own release notes, made from the records it already keeps,
 in the spirit of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) (for people, newest first, dated) and of

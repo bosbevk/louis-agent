@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text;
 using LouisAgent.Web.Now;
+using LouisAgent.Web.Now.Phases;
 
 namespace LouisAgent.Web.Tests.Controls.Now;
 
@@ -25,8 +26,8 @@ public static class SampleNow
         ReadAt,
         [
             new BusyItem("F169", "The framework's site, as the design review picked it", new DateOnly(2026, 11, 22),
-                7, 7),
-            new BusyItem("F171", "The bill checker", new DateOnly(2026, 11, 22), 0, 0)
+                7, 7, WorkPhase.Now),
+            new BusyItem("F171", "The bill checker", new DateOnly(2026, 11, 22), 0, 0, WorkPhase.Now)
         ],
         [new ShippedDay(new DateOnly(2026, 11, 22), [new ShippedItem("F169.4", "Flat has no depth")], 5)],
         [new Milestone(1, "The engine and the API", "Around 2026-12-21")]);

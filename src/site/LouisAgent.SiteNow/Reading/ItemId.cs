@@ -30,6 +30,9 @@ public sealed record ItemId(string Text)
     /// <summary>One of this item's parts, at any depth: F169.7 and F169.7.1 are, F169 and F1690 aren't.</summary>
     public bool HasPart(ItemId other) => other.Text.StartsWith($"{Text}{PartMark}", StringComparison.Ordinal);
 
+    /// <summary>One of this item's own children, one level down: F169.7 is, F169.7.1 and F1690 aren't.</summary>
+    public bool HasChild(ItemId other) => HasPart(other) && !other.Text[(Text.Length + 1)..].Contains(PartMark);
+
     /// <summary>This item itself, or one of its parts.</summary>
     public bool Holds(ItemId other) => other == this || HasPart(other);
 

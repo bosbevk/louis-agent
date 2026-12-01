@@ -15,7 +15,10 @@
             {
                 <Tile Title="@item.Headline" Status="TileStatus.Open" StatusText="@BadgeOf(item)"
                       Parts="@PartsOf(item)"
-                      Delay="@delay"><span class="@IdClasses">@item.Id</span>, @LastWorkedOnOf(item)</Tile>
+                      Delay="@delay"><span class="@IdClasses">@item.Id</span>@if (LastWorkedOnOf(item) is { } worked)
+                    {
+                        <text>, @worked</text>
+                    }</Tile>
             }
         </TileRow>
     </section>

@@ -15,7 +15,8 @@ GitHub, and this library is how it does that.
 
 The repository already says all three things. The TODO lists every open item, the work log gets a dated row each
 time something finishes, and each commit names its item in its scope, as in `feat(f172): …`. The roadmap has a
-table of its milestones and when each is expected. So this library only reads: it fetches those files and the
+table of its milestones, the work each has left and when each is expected, and the first milestone's work left is
+what we're busy with. So this library only reads: it fetches those files and the
 recent commits, turns them into one report, and keeps it for fifteen minutes.
 
 The report itself, and the board that draws it, belong to the framework's web, in
@@ -47,11 +48,20 @@ repository for the `/now` page, the form GitHub asks for, and it never passes fo
 lives as long as the host, so its connections are renewed every fifteen minutes, as Microsoft advises for a
 long-lived client, to follow a change of GitHub's addresses.
 
+The host owns that client. It is a singleton the host's container makes, held under the reader's own type as its
+key, so no other part that asks the host for an `HttpClient` is handed this one. Since the container made it, the
+container disposes it when the host shuts down. `GitHubRepo` only uses the client it's handed and never disposes it,
+as Microsoft's guidance on dependency injection asks of a class given a disposable. The same holds in a test, which
+hands the reader a client over a fake handler and keeps it its own.
+
 The host reads the options once and hands them in, the way it does a pack's. They hold one thing, an optional
 GitHub token, which part 4 explains.
 
 *Decided in:* [ADR 0137](../adr/0137-a-host-composes-through-one-builder.md),
-[ADR 0038](../adr/0038-the-browser-says-what-it-is.md).
+[ADR 0038](../adr/0038-the-browser-says-what-it-is.md);
+[Microsoft's HttpClient guidelines](https://learn.microsoft.com/dotnet/fundamentals/networking/http/httpclient-guidelines)
+and [its dependency injection guidelines](https://learn.microsoft.com/dotnet/core/extensions/dependency-injection-guidelines#disposal-of-services),
+read 2026-11-30.
 
 ### 2. The page asks its own host
 
@@ -82,7 +92,7 @@ GitHub is slow next to memory, and it limits how often an address may call it. S
 answers every visitor from memory. Only an ask that comes after the wait has run out reads GitHub. That's the
 Cache-Aside pattern: look in the cache first, and fill it from the source on a miss.
 
-![One ask for the report, step by step: the wait, a kept report answered at once with a refresh behind it, the round's lock for a visitor with none, GitHub, and the 200 or the 503](diagrams/LouisAgent.SiteNow-flow.svg)
+![One ask for the report, step by step: the wait, a kept report answered at once with a refresh behind it, the one round a visitor with none waits for, GitHub, and the 200 or the 503](diagrams/LouisAgent.SiteNow-flow.svg)
 
 The cache holds two entries. The first is the last good report, kept with the moment its round ended. It never runs
 out, and it's set never to be pushed out. The second is the wait, which runs out when GitHub may be asked again.
@@ -97,15 +107,17 @@ stale-while-revalidate, the idea HTTP caches name in RFC 5861: serve what you ha
 The next visitor after that round ends gets the new report. Only a visitor who finds no report at all, because no
 round has ever read one, waits for the round to answer.
 
-One round runs at a time, behind a lock. A refresh takes the lock without waiting for it, and when another round
-already holds it, the visitor simply gets the kept report and starts nothing. So visitors who come together after
-the wait has run out cost one refresh, not many. A visitor with no report waits their turn for the lock instead, and
-checks the wait again once they hold it, since another visitor's round may have just read GitHub. Their request's
-cancellation only stops that waiting.
+One round runs at a time. A round, whether a first read or a refresh, is one task the cache keeps, and a visitor
+decides what to do behind a small gate: with the wait still on, the kept report; with a report kept, that report at
+once, and a round started only if none is out already; with no report, the round that's out, or a new one. So
+visitors who come together cost one round, not many, and a visitor with no report who comes while another's round
+is out simply waits for that same round. Their request's cancellation lets them stop waiting on a round another
+visitor started. A round they started themselves runs on and answers them.
 
 A round never runs on a visitor's cancellation. It runs on a token the cache owns, so a visitor who closes the tab
 can't cut the round off part way and leave the next visitor to start it all again. Each call is still bounded by
-the client's own timeout, and only the cache going away stops a round, when the host disposes it.
+the client's own timeout, and only the cache going away stops a round, when the host disposes it. A round stopped
+that way ends there: it logs nothing and sets no wait, since the cache is going and GitHub didn't fail.
 
 A failed round waits too. So when GitHub is down, an outage costs one round in fifteen minutes, not one a visitor.
 Every failure counts: a refusal or a server error, a network that's down, a call that timed out, an answer that
@@ -120,14 +132,24 @@ only be refused again.
 The cache keeps its own memory, a `MemoryCache` of its own rather than the host's shared one. Nothing the host sets
 on its cache, such as a size limit, can then push the report out. That memory runs on the time the cache is given,
 through a small adapter, `CacheClock`, so an entry runs out by the same clock the cache reads, in a host and in a
-test that moves a fake time. The cache owns that memory, its lock, its token and the refresh that may be out. When
-the host disposes it, it stops that refresh, waits for it to end, and lets the rest go.
+test that moves a fake time. The cache owns that memory, its token and the round that may be out.
+
+When the host shuts down, it disposes the cache, and the cache lets go in an order that never hurts a visitor
+still waiting. It closes the gate first, so no round can start after that, then stops the round that's out and waits
+for it to end, since the round writes to the memory. Only then does the memory go, then the token. A visitor waiting
+on a first read when that happens gets no report, the 503 of part 2, rather than an error. The cache can be let go
+both ways, as Microsoft's guidance on implementing `DisposeAsync` advises a class to be ready for: asynchronously,
+as the host's container does, and synchronously, for a host that only knows `IDisposable`. Letting go a second time
+does nothing, and a visitor who comes after the cache has gone is told so with an `ObjectDisposedException`, as
+.NET's design guidelines ask of a member that can't be used after disposal.
 
 When no round has ever read a report, there is none, and the route answers 503, as part 2 says.
 
 *Decided in:* [Microsoft's Cache-Aside pattern](https://learn.microsoft.com/azure/architecture/patterns/cache-aside),
 [RFC 5861's stale-while-revalidate](https://www.rfc-editor.org/rfc/rfc5861#section-3),
-[ADR 0046](../adr/0046-dates-are-utc.md).
+[Microsoft's guidance on implementing DisposeAsync](https://learn.microsoft.com/dotnet/standard/garbage-collection/implementing-disposeasync)
+and [the dispose pattern's design guidelines](https://learn.microsoft.com/dotnet/standard/design-guidelines/dispose-pattern),
+read 2026-11-30, [ADR 0046](../adr/0046-dates-are-utc.md).
 
 ### 4. One round of reading GitHub
 
@@ -176,7 +198,7 @@ weeks end that day in UTC. Every reader is a plain function on text, and today i
 clock. So each is tested on a copy of the real file, with no network and no time that moves.
 
 The three weeks are `RecentDays`: today and the twenty days before it, 21 days in all. What landed in them is shown,
-and an open item worked on in them is busy.
+and a busy item worked on in them shows the last day it was.
 
 Every reader asks the same small types what it needs. `TableRow` reads one line of a Markdown table as its cells
 between the pipes. A separator, a line outside a table, or a row of another width isn't one. `ItemId` knows what an
@@ -200,9 +222,19 @@ to 60 characters, `HeadlineReader.Limit`, what a tile's title holds. A longer on
 fits, and only when its first clause alone is too long, at its last whole word. The TODO's rows are cut the same way.
 
 **What's open.** `TodoReader` reads the TODO's open table, the rows under the heading that starts `## Open`, up to
-the next section. Each row has four cells, and becomes an `OpenRow`: its id, its headline, and its parts. The parts
-are the ids its words name that are its own children, so F171's row, which names F171.1 to F171.8, has eight. A row
-that names no child has none, and a mention of another item's child isn't counted.
+the next section. Each row has four cells, and becomes an `OpenRow`: its id, its headline, how many children it
+says it has, and its phase.
+
+How many children a row has is only what its words state. A parent's row says it the way the TODO's convention asks,
+"seven children" or "8 children", and `ChildCount` reads the word right before "children" as a number word from
+two to twelve or as digits. So F169's row, "Parent; seven children", has seven. A row that names its children one
+by one but never says how many, as F171's names F171.1 to F171.8, has none, and nor does a row that isn't a parent.
+A count is only taken from a full list, so the page never shows "1 of 1" for a parent with only one child written
+down so far.
+
+The phase is the first word of the row's third cell, the TODO's Phase column: Now, Next, Later, Cleanups, Fixes or
+Waiting. It's read once, where it enters, as the framework's `WorkPhase` choice, so "Next (after F41)" is Next. A
+cell that's empty, or starts with a word that's no phase, gives no phase rather than an error.
 
 **What each commit was for.** A commit's scope names its item, as Conventional Commits writes a subject:
 `feat(f169.7): …`. `Commit.Scope` reads the type as the letters before the bracket, the scope between the brackets,
@@ -210,18 +242,29 @@ and a colon after it, with an optional `!` before the colon. It reads the scope 
 id. A subject with no scope, a merge, or a scope that is no item's id, such as `docs(roadmap)`, names none.
 `CommitScopes` then keeps each named item's latest day, whatever order the commits come in.
 
-**What we're busy with.** `BusyRule` puts those readers together and holds the one rule between them. An open row is
-busy when, in the last three weeks, it or one of its children landed in the work log, or a commit's scope named it
-or one of its children. A commit for `F169.7` counts for `F169` because the id says it's one of F169's parts, never
-because its text starts the same way. Each busy item carries the last day it was worked on, and the newest work comes
-first. Its parts in are its named children that have a row anywhere in the work log, not only in the last three
-weeks, out of the parts it names.
+**What we're busy with.** We're busy with what the roadmap plans next, so `BusyRule` starts from the roadmap, not
+from what happened lately. It takes the ids the first row of the roadmap's dates table names in its *Work left*
+cell, the current milestone's, in the order the roadmap writes them. Each id is folded to the open TODO row that
+holds it: `F106.3.3` and `F106.2` both become F106's row, and F106 is listed once, where the roadmap first names it.
+An id whose row the TODO doesn't have, because it's closed or was never written down, is left out. A row holds an
+id when the id is the row's own or one of its parts, so F169's row never takes `F16`, and `F16` never takes
+`F169.7`, since the id says which is whose and their text starting the same way doesn't count.
+
+Each busy item then carries three things. The last day it was worked on is the newest day in the last three weeks
+that it or one of its parts landed in the work log, or that a commit's scope named it or one of its parts. With no
+work in those weeks it has no day, and the tile draws its id alone. Its parts come only from a stated count: a row
+that says how many children it has gets that many planned, and its parts in are its direct children, one level
+down, with a row anywhere in the work log, not only in the last three weeks. A row that states no count has no
+parts, and the board shows its phase instead. And its phase is the row's own, as `TodoReader` read it. A roadmap
+without the dates table plans nothing, so nothing is busy.
 
 **Where it's going.** `RoadmapReader` reads the roadmap's dates table, the rows under the heading
 `### When, at the pace so far`, up to the next heading. A row has four cells. Its first is the milestone, a number
-and a name either side of the first `. `, as in "1. The engine and the API". Its fourth is when it's expected, kept in
-the roadmap's own words, such as "Around 2026-12-21", since it's an estimate and not a date. A roadmap without that
-table has no milestones, rather than an error.
+and a name either side of the first `. `, as in "1. The engine and the API". Its second is the work left, the cell
+the busy rule takes its ids from in the first row. Its fourth is when it's expected, kept in the roadmap's own words,
+such as "Around 2026-12-21", since it's an estimate and not a date. A roadmap without that table has no milestones
+and no current work, rather than an error. The report's milestones are all of the table's rows, the current one
+first.
 
 ![The interface design: the part a host takes, the route, the cache, the gateway to GitHub and the readers that make the framework's report](diagrams/LouisAgent.SiteNow-interface.svg)
 
@@ -236,12 +279,12 @@ The place to look a file up.
 |---|---|
 | `Hosting/NowPart.cs` | `SiteNow(options)` on the builder: the cache, the reader's client and the route |
 | `Hosting/NowEndpoints.cs`, `NowHandlers.cs` | `MapSiteNow`, `GET /v1/site/now` open to anyone; the handler, the report or a 503 |
-| `NowCache.cs`, `CacheClock.cs` | The cache, kept fifteen minutes and refreshed behind the visitor, with its own memory on the time it's given |
+| `NowCache.cs`, `CacheClock.cs` | The cache, kept fifteen minutes and refreshed behind the visitor, one round at a time, with its own memory on the time it's given; let go both ways |
 | `NowOptions.cs` | The one setting, `NOW_GITHUB_TOKEN`, printed only as whether it's set |
 | `GitHubRepo.cs`, `RepositoryCopy.cs` | One round of reading GitHub, and what it read, which turns itself into the report |
 | `GitHub/` | GitHub's answers as records (`GitHubCommit`, `GitHubCommitDetail`, `GitHubSignature`, read with `GitHubJson`), `RateLimit` and `GitHubLimitedException` |
 | `Reading/` | What every reader shares: `RecentDays`, `TableRow`, `ItemId`, `HeadlineReader` |
-| `Reading/WorkLog/`, `Todo/`, `Commits/`, `Busy/`, `Roadmap/` | A folder a source: `WorkLogReader` and `WorkLogRow`; `TodoReader` and `OpenRow`; `Commit` and `CommitScopes`; `BusyRule`; `RoadmapReader` |
+| `Reading/WorkLog/`, `Todo/`, `Commits/`, `Busy/`, `Roadmap/` | A folder a source: `WorkLogReader` and `WorkLogRow`; `TodoReader`, `OpenRow` and `ChildCount`; `Commit` and `CommitScopes`; `BusyRule`; `RoadmapReader` |
 | `Messages/` | Its words as enum templates (ADR 0009): `NowLogMessage.GitHubUnread` and `NowLogMessage.CommitsCutShort` with their holes, `NowErrorMessage.RateLimitSpent`, and `NowUserText.NoReportYet`, the 503's words |
 
 The report's records, `NowReport`, `BusyItem`, `ShippedDay`, `ShippedItem` and `Milestone`, with `NowJson`, are in
@@ -272,11 +315,16 @@ the day the copies were taken. `WorkLogReaderTests` hold a day's items and its f
 headline, no headline past sixty characters, a parent's own row going when a child is in the window and staying
 without its note when none is, and only the last 21 days read, newest first. `HeadlineReaderTests` hold a long row
 ending at its last whole clause, a long first clause at its last whole word, and a short one staying whole.
-`TodoReaderTests` hold the open table read and nothing else. `CommitScopesTests` hold a scope naming its item, a
-subject with no item naming nothing, and an item keeping its latest day. `BusyRuleTests` hold which open rows are
-busy, a child's commit counting on the dot boundary only, the newest work first, and a row's parts. And
-`RoadmapReaderTests` hold the dates table read and nothing else, the first and last milestones, and no milestones
-without the table.
+`TodoReaderTests` hold the open table read and nothing else, every open row's phase, a row with no phase it knows
+having none, and how many children a row's words count. `ChildCountTests` hold a number word or digits before
+"children", whatever stop follows it, and nothing read from words that state no count. `ItemIdTests` hold a child as
+one level down only. `CommitScopesTests` hold a scope naming its item, a subject with no item naming nothing, and an
+item keeping its latest day. `BusyRuleTests` hold the busy items in the roadmap's order, a child's id folded to its
+parent's row and listed once, `F16` kept apart from `F169`, an id the TODO lacks left out, the last day worked on
+only with work in the window, a commit's day counting, the parts in out of a stated count, the phases, and nothing
+busy without the dates table. And `RoadmapReaderTests` hold the dates table read and nothing else, the first and
+last milestones, the current milestone's work left read as ids, and no milestones and no current work without the
+table.
 
 GitHub is faked by `FakeGitHub`, a handler that serves the real files and pages of commits and records every call.
 `GitHubRepoTests` hold the files read from `main`, the commits paged, the paging stopped at its bound with what was
@@ -286,18 +334,23 @@ a plain failure, the token on the API's calls only, and a failure that never say
 `NowCacheTests` move a fake time, and some hold the fake's calls until the test lets them through, so a test can ask
 while a round is still out. They hold one round in fifteen minutes, the report made by the readers, the last good
 report kept with its time on a server error, no call before the limit's reset and one after it, no report when
-none was ever read, and the memory gone once disposed. They hold the refresh behind a kept report: a visitor past
-the wait answered at once while GitHub is still answering, many such visitors starting one refresh, the visitor
-after it getting the new report, and a refresh that fails keeping the old one and waiting. They hold the lock too,
-two visitors with no report costing one round, and that a visitor who leaves doesn't stop the round. A server error,
-a timeout and a failure nobody planned for each set the wait. A round that takes longer than fifteen minutes counts
-its wait from its end. And disposing the cache stops a refresh still out.
+none was ever read. They hold the refresh behind a kept report: a visitor past the wait answered at once while
+GitHub is still answering, many such visitors starting one refresh, the visitor after it getting the new report,
+and a refresh that fails keeping the old one and waiting. They hold the one round too, two visitors with no report
+costing one round, and that a visitor who leaves doesn't stop the round. A server error, a timeout and a failure
+nobody planned for each set the wait. A round that takes longer than fifteen minutes counts its wait from its end.
+
+`NowCacheDisposalTests` hold how the cache is let go. Disposing it stops a refresh still out, and waits for a first
+read still out, whose visitor then gets no report rather than an error; the fake there holds its answer past the
+cancellation, so the test sees the cache wait for the round to end. Letting it go asynchronously does the same.
+Letting it go while a visitor starts a refresh, tried three hundred times with both let through together, never
+leaves a round behind it. A round stopped that way logs nothing. And once the cache is gone, a visitor is told so.
 
 `NowOptionsTests` hold the token read and trimmed, a blank setting as none, and the token never written out.
 
 `Hosting/NowHandlersTests` hold a 200 with the report in its own JSON, its body as the page reads it, and a 503 in the
-API's error shape. `Hosting/NowPartTests` hold one cache for the host, the route added in the routes stage, and the
-route as `GET /v1/site/now` open to anyone. `Messages/NowMessageHolesTests` hold the log lines' holes.
+API's error shape. `Hosting/NowPartTests` hold one cache for the host, the reader's client registered once and let go
+when the host shuts down, the route added in the routes stage, and the route as `GET /v1/site/now` open to anyone. `Messages/NowMessageHolesTests` hold the log lines' holes.
 
 ## Limits and plans
 

@@ -2,6 +2,7 @@ using LouisAgent.Composition.Words;
 using LouisAgent.Web.Controls.Now;
 using LouisAgent.Web.Controls.Now.Parts;
 using LouisAgent.Web.Now;
+using LouisAgent.Web.Now.Phases;
 
 namespace LouisAgent.Web.Tests.Controls.Now;
 
@@ -14,15 +15,21 @@ public class NowBoardTests
 {
     /// <summary>
     /// A report as a host reads it, its days given oldest first, so the board has to put the newest on top itself.
+    /// Three pieces name their parts, and one piece in each phase names none.
     /// </summary>
     private static readonly NowReport Sample = new(
         new DateTimeOffset(2026, 11, 22, 12, 10, 0, TimeSpan.Zero),
         [
             new BusyItem("F169", "The framework's site, as the design review picked it", new DateOnly(2026, 11, 22),
-                7, 7),
-            new BusyItem("F151", "Two themes a visitor picks between", new DateOnly(2026, 11, 20), 5, 8),
-            new BusyItem("CL68", "Agents and their subagents", new DateOnly(2026, 11, 22), 1, 3),
-            new BusyItem("F171", "The bill checker", new DateOnly(2026, 11, 22), 0, 0)
+                7, 7, WorkPhase.Now),
+            new BusyItem("F151", "Two themes a visitor picks between", new DateOnly(2026, 11, 20), 5, 8, WorkPhase.Now),
+            new BusyItem("CL68", "Agents and their subagents", new DateOnly(2026, 11, 22), 1, 3, WorkPhase.Cleanups),
+            new BusyItem("F171", "The bill checker", new DateOnly(2026, 11, 22), 0, 0, WorkPhase.Now),
+            new BusyItem("F158", "A second site on the framework", new DateOnly(2026, 11, 21), 0, 0, WorkPhase.Next),
+            new BusyItem("CL66", "The docs' pictures redrawn", new DateOnly(2026, 11, 21), 0, 0, WorkPhase.Later),
+            new BusyItem("CL34", "One reader for the settings", new DateOnly(2026, 11, 20), 0, 0, WorkPhase.Cleanups),
+            new BusyItem("FX61", "A slow page found and fixed", new DateOnly(2026, 11, 20), 0, 0, WorkPhase.Fixes),
+            new BusyItem("FX252", "A failure seen once", new DateOnly(2026, 11, 19), 0, 0, WorkPhase.Waiting)
         ],
         [
             new ShippedDay(new DateOnly(2026, 11, 20), [new ShippedItem("F166.1", "The framework's parts moved")], 3),
@@ -84,7 +91,7 @@ public class NowBoardTests
 
     /// <summary>
     /// Every busy piece of work is a tile with its headline, its badge, its id and day, and a bar when it names
-    /// parts.
+    /// parts. The badge of a piece that names parts counts them; one that names none says its phase.
     /// </summary>
     [Test]
     public void TheBoard_DrawsATileForEachBusyPiece()
@@ -99,15 +106,58 @@ public class NowBoardTests
                 Is.EqualTo(new[]
                 {
                     "The framework's site, as the design review picked it", "Two themes a visitor picks between",
-                    "Agents and their subagents", "The bill checker"
+                    "Agents and their subagents", "The bill checker", "A second site on the framework",
+                    "The docs' pictures redrawn", "One reader for the settings", "A slow page found and fixed",
+                    "A failure seen once"
                 }));
             Assert.That(tiles.Select(tile => tile.QuerySelector(".tile-status")!.TextContent),
-                Is.EqualTo(new[] { "7 of 7 parts in", "5 of 8 parts in", "1 of 3 parts in", "Planned this week" }));
+                Is.EqualTo(new[]
+                {
+                    "7 of 7 parts in", "5 of 8 parts in", "1 of 3 parts in", "Now", "Next", "Later", "A cleanup",
+                    "A fix", "Waiting"
+                }));
             Assert.That(tiles[0].QuerySelector("p")!.TextContent, Is.EqualTo("F169, last worked on 22 Nov"));
             Assert.That(tiles[1].QuerySelector(".tile-parts")!.GetAttribute("aria-valuetext"),
                 Is.EqualTo("5 of 8 parts in"));
             Assert.That(tiles[3].QuerySelector(".tile-parts"), Is.Null);
         });
+    }
+
+    /// <summary>
+    /// A piece that names no parts and has no phase the TODO's reader knew draws no badge, rather than a plan made
+    /// up, and no bar.
+    /// </summary>
+    [Test]
+    public void APieceWithNoPartsAndNoPhase_DrawsNoBadge()
+    {
+        using var ctx = new BunitContext();
+        var unknown = new BusyItem("F900", "A piece of unknown phase", new DateOnly(2026, 11, 22), 0, 0, null);
+        var report = Sample with { Busy = [unknown] };
+
+        var tile = ctx.Render<NowBoard>(parameters => parameters.Add(board => board.Report, report))
+            .Find(".now-busy article");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(tile.QuerySelector(".tile-status"), Is.Null);
+            Assert.That(tile.QuerySelector(".tile-parts"), Is.Null);
+        });
+    }
+
+    /// <summary>
+    /// A piece with no work lately draws its id alone, with no day: the board never says a day nobody worked on it.
+    /// </summary>
+    [Test]
+    public void APieceWithNoWorkLately_DrawsItsIdWithNoDay()
+    {
+        using var ctx = new BunitContext();
+        var waiting = new BusyItem("FX305", "A chat answers only to who opened it", null, 0, 0, WorkPhase.Now);
+        var report = Sample with { Busy = [waiting] };
+
+        var tile = ctx.Render<NowBoard>(parameters => parameters.Add(board => board.Report, report))
+            .Find(".now-busy article");
+
+        Assert.That(tile.QuerySelector("p")!.TextContent, Is.EqualTo("FX305"));
     }
 
     /// <summary>What landed is drawn day by day, the newest day first, each day's headlines with their ids.</summary>

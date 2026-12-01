@@ -22,11 +22,13 @@ public static class NowBoardWords
         NowPart.ShippedTitle => "Just finished",
         NowPart.AheadTitle => "What comes next",
         NowPart.PartsIn => "{0} of {1} parts done",
-        NowPart.NoPartsNamed => "Planned for this week",
+        NowPart.PhaseFixes => "A small fix",
         NowPart.Shipped => "{0} finished",
         NowPart.Fix => "{0} small fix",
         NowPart.Fixes => "{0} small fixes",
-        NowPart.LastWorkedOn or NowPart.MilestoneName or NowPart.MilestoneExpected => NowWords.Words[part],
+        NowPart.LastWorkedOn or NowPart.MilestoneName or NowPart.MilestoneExpected or NowPart.PhaseNow
+            or NowPart.PhaseNext or NowPart.PhaseLater or NowPart.PhaseCleanups or NowPart.PhaseWaiting =>
+            NowWords.Words[part],
         _ => throw new ArgumentOutOfRangeException(nameof(part), part, null)
     });
 }

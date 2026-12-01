@@ -30,6 +30,27 @@ public class NowPartTests
         Assert.That(second, Is.SameAs(first));
     }
 
+    /// <summary>
+    /// The reader's client is the host's: the host holds it under a key of its own, so no other part is handed it,
+    /// and lets it go when it shuts down. A call on it after that is refused before it leaves.
+    /// </summary>
+    [Test]
+    public async Task TheHost_OwnsTheReadersClient_AndLetsItGoWhenItShutsDown()
+    {
+        var web = WebApplication.CreateBuilder();
+        new LouisAgentBuilder(web.Services).SiteNow(NowOptions.Unset);
+        var app = web.Build();
+        var clients = web.Services.Where(service => service.ServiceType == typeof(HttpClient)).ToList();
+        Assert.That(clients, Has.Count.EqualTo(1).And.All.Property(nameof(ServiceDescriptor.IsKeyedService)).True);
+        var client = app.Services.GetRequiredKeyedService<HttpClient>(clients[0].ServiceKey);
+        app.Services.GetRequiredService<NowCache>();
+
+        await app.DisposeAsync();
+
+        using var anyCall = new HttpRequestMessage(HttpMethod.Get, "https://api.github.com/");
+        Assert.That(() => client.SendAsync(anyCall), Throws.InstanceOf<ObjectDisposedException>());
+    }
+
     /// <summary>The part's route is added in the routes stage, where the API's group is handed out.</summary>
     [Test]
     public void ThePart_AddsItsRoute_InTheRoutesStage()

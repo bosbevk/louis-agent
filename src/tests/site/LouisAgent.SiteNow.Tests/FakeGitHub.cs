@@ -43,6 +43,12 @@ internal sealed class FakeGitHub
     /// <summary>Set, every call waits until the test completes it, as a GitHub that is slow to answer would.</summary>
     public TaskCompletionSource? Hold { get; set; }
 
+    /// <summary>
+    /// Set, a held call waits for the test even once it is cancelled, as GitHub's answer can come a moment after a
+    /// round was told to stop.
+    /// </summary>
+    public bool HoldOutlastsCancellation { get; set; }
+
     /// <summary>Done once a call is waiting on the hold, so the test knows a round is out.</summary>
     public TaskCompletionSource Held { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
@@ -118,14 +124,18 @@ internal sealed class FakeGitHub
     /// </summary>
     private sealed class HeldCalls(FakeGitHub gitHub) : DelegatingHandler(gitHub.Handler)
     {
-        /// <summary>Waits on the hold, if there is one, then lets the stub answer.</summary>
+        /// <summary>
+        /// Waits on the hold, if there is one, then lets the stub answer. A hold that outlasts a cancellation waits
+        /// for the test whatever the token says, as an answer already on its way would.
+        /// </summary>
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,
             CancellationToken cancellationToken)
         {
             if (gitHub.Hold is { } hold)
             {
                 gitHub.Held.TrySetResult();
-                await hold.Task.WaitAsync(cancellationToken);
+                var released = gitHub.HoldOutlastsCancellation ? hold.Task : hold.Task.WaitAsync(cancellationToken);
+                await released;
             }
 
             return await base.SendAsync(request, cancellationToken);
