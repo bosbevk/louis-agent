@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Sessions.Replay;
 using LouisAgent.Core.Web.Replay;
 using LouisAgent.Testing.Replay;
@@ -25,7 +26,7 @@ public class RecordedFetchHandlerTests
         });
         using var invoker =
             new HttpMessageInvoker(
-                new RecordedFetchHandler(folder.Store, largestPageBytes: 10) { InnerHandler = page });
+                new RecordedFetchHandler(folder.Store, new WebLimits { PageBytes = 10 }) { InnerHandler = page });
 
         using (SessionReplay.Use(new SessionReplay(WebReplayMode.Record, "t", Model: false)))
             Assert.ThrowsAsync<HttpRequestException>(() =>

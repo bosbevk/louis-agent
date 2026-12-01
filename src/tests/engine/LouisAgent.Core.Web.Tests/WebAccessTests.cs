@@ -17,37 +17,49 @@ namespace LouisAgent.Core.Web.Tests;
 /// </summary>
 public class WebAccessTests
 {
+    /// <summary>A search provider of the host's own that finds nothing.</summary>
     private sealed class NoSearch : IWebSearchProvider
     {
+        /// <summary>What the tools call it.</summary>
         public string Name => "none";
 
+        /// <summary>Finds nothing.</summary>
         public Task<IReadOnlyList<WebSearchResult>> SearchAsync(WebSearchQuery query,
             CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<WebSearchResult>>([]);
     }
 
+    /// <summary>A browser of the test's own that visits nothing and answers with an empty page.</summary>
     private sealed class FakeBrowser : IWebBrowser
     {
+        /// <summary>An empty page at the address asked for.</summary>
         public Task<BrowserVisit> VisitAsync(Uri url, Func<Uri, bool>? capture = null, BrowserSession? session = null,
             string? script = null, string? readySelector = null, CancellationToken cancellationToken = default) =>
             Task.FromResult(new BrowserVisit(url.ToString(), "", []));
     }
 
-    private static ToolsetContext Context(AgentOptions options) =>
-        new(options, WebAccess.Create(options, null, new NoSearch()), new EngineLimits());
+    /// <summary>A session's context over the web these settings name, with a search that finds nothing.</summary>
+    private static ToolsetContext Context(AgentOptions options)
+    {
+        var limits = new EngineLimits();
+        return new ToolsetContext(options, WebAccess.Create(options, null, new NoSearch(), limits.Web), limits);
+    }
 
     /// <summary>
     /// The setup names the search provider and renderer the settings pick, by wire name, and whether each is ready.
     /// </summary>
     [Test]
-    public void TheSetup_NamesWhatTheSettingsPick() =>
-        Assert.That(WebAccess.Create(new AgentOptions
+    public void TheSetup_NamesWhatTheSettingsPick()
+    {
+        var named = new AgentOptions
         {
             WebSearchProvider = "tavily",
             PageRenderer = "chrome"
-        }).Setup,
-            Is.EqualTo(new WebSetup("tavily", false, "chrome", false)), "named, but without a key or a browser");
+        };
 
-    /// <summary>The browser the engine gets is the Chrome BROWSER_URL names, behind the robots policy.</summary>
+        Assert.That(WebAccess.Create(named, null, new WebLimits()).Setup,
+            Is.EqualTo(new WebSetup("tavily", false, "chrome", false)), "named, but without a key or a browser");
+    }
+
     /// <summary>The browser the engine gets is the Chrome BROWSER_URL names, behind the robots policy.</summary>
     [Test]
     public void BrowserUrl_GivesTheChromeItNames_UnderTheRobotsPolicy() =>
@@ -65,12 +77,14 @@ public class WebAccessTests
     [Test]
     public void TheChromeItNames_SaysWhatTheOptionsSay_ToEverySite()
     {
-        var named = WebBrowserFactory.Create(new AgentOptions
+        var limits = new WebLimits();
+        var namedOptions = new AgentOptions
         {
             BrowserUrl = "http://browser:9222",
             BrowserUserAgent = "Puls/1.0 (+https://example.test)"
-        });
-        var plain = WebBrowserFactory.Create(new AgentOptions { BrowserUrl = "http://browser:9222" });
+        };
+        var named = WebBrowserFactory.Create(namedOptions, limits);
+        var plain = WebBrowserFactory.Create(new AgentOptions { BrowserUrl = "http://browser:9222" }, limits);
 
         Assert.That(((ChromeWebBrowser)named!).UserAgent, Is.EqualTo("Puls/1.0 (+https://example.test)"));
         Assert.That(((ChromeWebBrowser)plain!).UserAgent, Is.Null);
@@ -114,8 +128,9 @@ public class WebAccessTests
         var own = new NoSearch();
         string folder = Path.Combine(Path.GetTempPath(), "louis-replay-" + Guid.NewGuid().ToString("N"));
 
-        var recorded = WebAccess.Create(new AgentOptions(), new ReplayStore(folder), own).Search;
-        var plain = WebAccess.Create(new AgentOptions(), null, own).Search;
+        var limits = new WebLimits();
+        var recorded = WebAccess.Create(new AgentOptions(), new ReplayStore(folder), own, limits).Search;
+        var plain = WebAccess.Create(new AgentOptions(), null, own, limits).Search;
 
         Assert.That(recorded, Is.TypeOf<RecordedSearchProvider>());
         Assert.That(plain, Is.SameAs(own));

@@ -22,14 +22,14 @@ public static class WebBrowserFactory
     /// a robots policy, outside both, so a page robots.txt closes never reaches the recording or Chrome (ADR 0068).
     /// </summary>
     /// <param name="options">Where Chrome answers, and what it tells sites it is.</param>
+    /// <param name="limits">The host's web limits: the page cap and the waits.</param>
     /// <param name="replay">The process's store of recorded visits; none records nothing.</param>
     /// <param name="robots">The policy every page is asked against first; none asks nothing.</param>
-    /// <param name="limits">The host's page cap and waits; today's when none are given.</param>
-    public static IWebBrowser? Create(AgentOptions options, ReplayStore? replay = null, RobotsPolicy? robots = null,
-        WebLimits? limits = null)
+    public static IWebBrowser? Create(AgentOptions options, WebLimits limits, ReplayStore? replay = null,
+        RobotsPolicy? robots = null)
     {
         if (!Uri.TryCreate(options.BrowserUrl?.Trim(), UriKind.Absolute, out var url)) return null;
-        var chrome = new ChromeWebBrowser(url, userAgent: options.BrowserUserAgent, limits: limits);
+        var chrome = new ChromeWebBrowser(url, limits, userAgent: options.BrowserUserAgent);
         IWebBrowser browser = replay is null ? chrome : new RecordedWebBrowser(chrome, replay);
         return robots is null ? browser : new RobotsWebBrowser(browser, robots);
     }

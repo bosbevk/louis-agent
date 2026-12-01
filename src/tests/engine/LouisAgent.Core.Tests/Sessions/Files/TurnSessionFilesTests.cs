@@ -19,8 +19,10 @@ public class TurnSessionFilesTests
     {
         private readonly Dictionary<string, SessionFile> _files = files.ToDictionary(file => file.Name);
 
+        /// <summary>The file by its name, or none.</summary>
         public SessionFile? Find(string name) => _files.GetValueOrDefault(name);
 
+        /// <summary>Lets the file go.</summary>
         public void Forget(string name) => _files.Remove(name);
     }
 
@@ -28,7 +30,8 @@ public class TurnSessionFilesTests
     private static IPackContext Context()
     {
         var options = new AgentOptions();
-        return new ToolsetContext(options, WebAccess.Create(options), new EngineLimits());
+        var limits = new EngineLimits();
+        return new ToolsetContext(options, WebAccess.Create(options, null, limits.Web), limits);
     }
 
     /// <summary>A file of a few bytes.</summary>

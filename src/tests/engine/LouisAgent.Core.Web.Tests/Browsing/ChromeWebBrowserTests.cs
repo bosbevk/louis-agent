@@ -22,7 +22,7 @@ public class ChromeWebBrowserTests
     [Test]
     public void ABrowserThatDoesntAnswer_IsAWebBrowserException_SayingSo() =>
         Assert.That(
-            () => new ChromeWebBrowser(new Uri("http://127.0.0.1:1")).VisitAsync(new Uri("https://example.com/")),
+            () => new ChromeWebBrowser(Nowhere, new WebLimits()).VisitAsync(new Uri("https://example.com/")),
             Throws.TypeOf<WebBrowserException>().With.Message.Contains("127.0.0.1:1"));
 
     /// <summary>
@@ -35,7 +35,8 @@ public class ChromeWebBrowserTests
         using var chrome = new VersionOnly("{}");
         var serving = chrome.ServeOnceAsync();
 
-        var visit = () => new ChromeWebBrowser(chrome.Address).VisitAsync(new Uri("https://example.com/"));
+        var visit = () =>
+            new ChromeWebBrowser(chrome.Address, new WebLimits()).VisitAsync(new Uri("https://example.com/"));
 
         Assert.That(visit, Throws.TypeOf<WebBrowserException>()
             .With.Message.Contains(MessageText.Format(WebToolMessage.BrowserNamesNoWebSocket)));
@@ -52,7 +53,8 @@ public class ChromeWebBrowserTests
             PageSettleTimeout = TimeSpan.FromSeconds(3)
         };
 
-        var budgets = (new ChromeWebBrowser(Nowhere, limits: limits).Budget, new ChromeWebBrowser(Nowhere).Budget);
+        var budgets = (new ChromeWebBrowser(Nowhere, limits).Budget,
+            new ChromeWebBrowser(Nowhere, new WebLimits()).Budget);
 
         Assert.That(budgets, Is.EqualTo((TimeSpan.FromSeconds(28), TimeSpan.FromSeconds(60))));
     }
@@ -61,7 +63,7 @@ public class ChromeWebBrowserTests
     [Test]
     public void TheBrowsersPages_WaitOnTheProcesssGate_ForTheHostsCap()
     {
-        var browser = new ChromeWebBrowser(Nowhere, limits: new WebLimits { BrowserPages = 2 });
+        var browser = new ChromeWebBrowser(Nowhere, new WebLimits { BrowserPages = 2 });
 
         Assert.That(browser.Pages, Is.SameAs(PageGate.For(2)));
     }

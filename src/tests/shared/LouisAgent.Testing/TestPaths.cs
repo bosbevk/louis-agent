@@ -125,6 +125,9 @@ public static class TestPaths
             .Order(StringComparer.Ordinal)
     ];
 
+    /// <summary>
+    /// The settings a test's engine runs on: the repo as its workspace, and no rates fetched from the network.
+    /// </summary>
     public static AgentOptions Agent() => new()
     {
         WorkspaceRoot = RepoRoot,
@@ -139,9 +142,11 @@ public static class TestPaths
     public static IReadOnlyList<object> Toolsets(AgentOptions options, IEnumerable<string> names,
         IWebSearchProvider? webSearch = null)
     {
-        var context = new ToolsetContext(options,
-            webSearch is null ? WebAccess.Create(options) : WebAccess.Create(options, null, webSearch),
-            new EngineLimits());
+        var limits = new EngineLimits();
+        var web = webSearch is null
+            ? WebAccess.Create(options, null, limits.Web)
+            : WebAccess.Create(options, null, webSearch, limits.Web);
+        var context = new ToolsetContext(options, web, limits);
         return ToolsetCatalog.BuildTools(TestTools.Catalog.Resolve(names, context), context);
     }
 }

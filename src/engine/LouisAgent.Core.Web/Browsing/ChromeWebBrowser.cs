@@ -23,16 +23,16 @@ namespace LouisAgent.Core.Web.Browsing;
 /// context.
 /// </summary>
 /// <param name="browserUrl">Where Chrome's DevTools answer.</param>
+/// <param name="limits">The host's web limits: the page cap and the waits.</param>
 /// <param name="resolve">How a host name becomes addresses; DNS when none is given.</param>
 /// <param name="budget">The most a whole visit may take; the load, the settle and a margin when none is given.</param>
 /// <param name="userAgent">What every page tells the site it is; Chrome's own when none is given.</param>
-/// <param name="limits">The host's page cap and waits; today's when none are given.</param>
 public sealed class ChromeWebBrowser(
     Uri browserUrl,
+    WebLimits limits,
     Func<string, CancellationToken, Task<IPAddress[]>>? resolve = null,
     TimeSpan? budget = null,
-    string? userAgent = null,
-    WebLimits? limits = null) : IWebBrowser
+    string? userAgent = null) : IWebBrowser
 {
     /// <summary>The one failure the library loses on every page that goes early: no error for that one.</summary>
     static ChromeWebBrowser() => LastChance.Expect(LostContexts.Are);
@@ -50,17 +50,14 @@ public sealed class ChromeWebBrowser(
         Height = 1080
     };
 
-    /// <summary>The host's page cap and waits.</summary>
-    private readonly WebLimits _limits = limits ?? new WebLimits();
-
     /// <summary>The gate a visit waits on for a free page: the process's, for the host's cap.</summary>
-    internal SemaphoreSlim Pages => PageGate.For(_limits.BrowserPages);
+    internal SemaphoreSlim Pages => PageGate.For(limits.BrowserPages);
 
     /// <summary>
     /// The most a whole visit may take: the load and the settle have timeouts of their own, connecting, opening the
     /// page and reading it have none, so without it a render that never came back would be waited on for good.
     /// </summary>
-    internal TimeSpan Budget => budget ?? _limits.PageLoadTimeout + _limits.PageSettleTimeout + Margin;
+    internal TimeSpan Budget => budget ?? limits.PageLoadTimeout + limits.PageSettleTimeout + Margin;
 
     private readonly Func<string, CancellationToken, Task<IPAddress[]>> _resolve =
         resolve ?? ((host, ct) => Dns.GetHostAddressesAsync(host, ct));
@@ -165,7 +162,7 @@ public sealed class ChromeWebBrowser(
         if (capture is not null) captured.Watch(page, capture);
 
         await GoToAsync(page, url, () => refusedPage);
-        var settle = _limits.PageSettleTimeout;
+        var settle = limits.PageSettleTimeout;
         if (capture is not null) await PageSettle.AnsweredAsync(page, captured.Answered, readySelector, settle);
         else await PageSettle.QuietAsync(page, settle);
         string? scriptResult = script is null ? null : await RunScriptAsync(page, url, script);
@@ -190,7 +187,7 @@ public sealed class ChromeWebBrowser(
         {
             var loading = new NavigationOptions
             {
-                Timeout = (int)_limits.PageLoadTimeout.TotalMilliseconds,
+                Timeout = (int)limits.PageLoadTimeout.TotalMilliseconds,
                 WaitUntil = [WaitUntilNavigation.DOMContentLoaded],
             };
             await page.GoToAsync(url.AbsoluteUri, loading);

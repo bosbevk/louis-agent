@@ -22,7 +22,8 @@ public class WebPackTests
         // A fetcher on the store alone, with no robots policy, so the miss is the store's and not robots.txt's.
         var store = new ReplayStore(folder);
         var context = new ToolsetContext(new AgentOptions(),
-            new WebParts(new NoSearch(), Fetcher: () => new PageFetcher(replay: store)), new EngineLimits(),
+            new WebParts(new NoSearch(), Fetcher: () => new PageFetcher(new WebLimits(), replay: store)),
+            new EngineLimits(),
             Replay: store);
         var web = new WebPack().Toolsets.Single().CreateTools(context).OfType<WebTools>().Single();
 
@@ -34,8 +35,10 @@ public class WebPackTests
     /// <summary>A search that finds nothing, so the pack can be built without one.</summary>
     private sealed class NoSearch : IWebSearchProvider
     {
+        /// <summary>What the tools call it.</summary>
         public string Name => "none";
 
+        /// <summary>Finds nothing.</summary>
         public Task<IReadOnlyList<WebSearchResult>> SearchAsync(WebSearchQuery query,
             CancellationToken cancellationToken = default) =>
             Task.FromResult<IReadOnlyList<WebSearchResult>>([]);

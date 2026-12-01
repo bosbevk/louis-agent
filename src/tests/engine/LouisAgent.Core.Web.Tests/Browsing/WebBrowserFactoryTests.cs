@@ -19,18 +19,20 @@ public class WebBrowserFactoryTests
     [TestCase("")]
     [TestCase("not a url")]
     public void WithoutAUsableBrowserUrl_ThereIsNoBrowser_EvenWithAStore(string? url) =>
-        Assert.That(WebBrowserFactory.Create(new AgentOptions { BrowserUrl = url }, new ReplayStore("/data/replay")),
-            Is.Null);
+        Assert.That(WebBrowserFactory.Create(new AgentOptions { BrowserUrl = url }, new WebLimits(),
+            new ReplayStore("/data/replay")), Is.Null);
 
     /// <summary>With no store it is Chrome itself, telling sites what the setting says it is.</summary>
     [Test]
     public void WithoutAStore_ItIsTheChromeItself_WithTheUserAgentTheSettingSays()
     {
-        var browser = WebBrowserFactory.Create(new AgentOptions
+        var options = new AgentOptions
         {
             BrowserUrl = "http://puls-browser:9222",
             BrowserUserAgent = "Puls/1.0 (+https://example.test)"
-        });
+        };
+
+        var browser = WebBrowserFactory.Create(options, new WebLimits());
 
         Assert.That(browser, Is.TypeOf<ChromeWebBrowser>());
         Assert.That(((ChromeWebBrowser)browser!).UserAgent, Is.EqualTo("Puls/1.0 (+https://example.test)"));
@@ -41,7 +43,7 @@ public class WebBrowserFactoryTests
     public void TheChrome_KeepsToTheHostsPageCap()
     {
         var browser = WebBrowserFactory.Create(new AgentOptions { BrowserUrl = "http://puls-browser:9222" },
-            limits: new WebLimits { BrowserPages = 2 });
+            new WebLimits { BrowserPages = 2 });
 
         Assert.That(((ChromeWebBrowser)browser!).Pages, Is.SameAs(PageGate.For(2)));
     }
@@ -51,19 +53,22 @@ public class WebBrowserFactoryTests
     public void WithAStore_ItIsRecordedAroundTheSameChrome()
     {
         var browser = WebBrowserFactory.Create(new AgentOptions { BrowserUrl = "http://puls-browser:9222" },
-            new ReplayStore("/data/replay"));
+            new WebLimits(), new ReplayStore("/data/replay"));
 
         Assert.That(browser, Is.TypeOf<RecordedWebBrowser>());
     }
 
     /// <summary>A replay folder in the settings alone records nothing: the store, passed in, does.</summary>
     [Test]
-    public void AReplayDirectoryWithNoStorePassed_IsStillTheChromeItself() =>
-        Assert.That(
-            WebBrowserFactory.Create(new AgentOptions
-            {
-                BrowserUrl = "http://puls-browser:9222",
-                ReplayDirectory = "/data/replay"
-            }),
-            Is.TypeOf<ChromeWebBrowser>(), "the factory no longer names the folder: the store does");
+    public void AReplayDirectoryWithNoStorePassed_IsStillTheChromeItself()
+    {
+        var options = new AgentOptions
+        {
+            BrowserUrl = "http://puls-browser:9222",
+            ReplayDirectory = "/data/replay"
+        };
+
+        Assert.That(WebBrowserFactory.Create(options, new WebLimits()), Is.TypeOf<ChromeWebBrowser>(),
+            "the factory no longer names the folder: the store does");
+    }
 }

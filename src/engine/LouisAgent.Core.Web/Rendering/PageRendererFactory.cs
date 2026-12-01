@@ -4,6 +4,7 @@ using LouisAgent.Composition.Web.Messages;
 using LouisAgent.Composition.Messages;
 using LouisAgent.Composition.Web.Browsing;
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Messages;
 using LouisAgent.Core.Web.Browsing;
 using LouisAgent.Core.Web.Messages;
@@ -51,9 +52,11 @@ public static class PageRendererFactory
 
     /// <summary>Gives you the renderer these settings pick. If it isn't set up, the name is unknown, or nothing is set,
     /// you get one that tells the model what to do.</summary>
+    /// <param name="limits">The host's web limits, which a browser Chrome builds for itself keeps to.</param>
     /// <param name="browser">The process's one guarded browser, so a recorded run holds every page the shops read too.
     /// Chrome builds its own only if none is given.</param>
-    public static IPageRenderer Create(AgentOptions options, HttpClient? http = null, IWebBrowser? browser = null)
+    public static IPageRenderer Create(AgentOptions options, WebLimits limits, HttpClient? http = null,
+        IWebBrowser? browser = null)
     {
         // A name we don't know: say what was given and which names we do support.
         if (!SettingChoice.TryParse(options.PageRenderer, out PageRendererKind? _))
@@ -65,7 +68,7 @@ public static class PageRendererFactory
 
         // The picked renderer builds itself, or its "not set up" stand-in. With none picked at all, say what to set.
         return Pick(options) is { } setup
-            ? setup.Create(options, http, browser)
+            ? setup.Create(options, limits, http, browser)
             : new UnavailablePageRenderer(MessageText.Format(WebToolMessage.RenderNotConfigured));
     }
 }

@@ -1,6 +1,6 @@
 using LouisAgent.Core.Web.Replay.Keys;
 using LouisAgent.Composition.Web.Messages.Holes.Replay;
-using LouisAgent.Composition.Web.Fetching;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Composition.Web.Messages;
 using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Sessions.Replay;
@@ -20,11 +20,10 @@ namespace LouisAgent.Core.Web.Replay;
 /// cref="WebToolMessage.ReplayMiss"/> (ADR 0005).
 /// </summary>
 /// <param name="store">Where the answers are saved and read back.</param>
-/// <param name="largestPageBytes">The most a recorded body may weigh, the host's page size; 5 MB if none.</param>
-public sealed class RecordedFetchHandler(
-    ReplayStore store,
-    long largestPageBytes = IPageFetcher.DefaultLargestPageBytes) : DelegatingHandler
+/// <param name="limits">The host's web limits, whose page size is the most a recorded body may weigh.</param>
+public sealed class RecordedFetchHandler(ReplayStore store, WebLimits limits) : DelegatingHandler
 {
+    /// <summary>Passes the request through with no trial; otherwise records it or answers from the recording.</summary>
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,
         CancellationToken cancellationToken)
     {
@@ -37,13 +36,17 @@ public sealed class RecordedFetchHandler(
             : await RecordAsync(trial.Of, ask, request, cancellationToken);
     }
 
+    /// <summary>
+    /// Sends the request, reads its body up to the host's page size, and saves the answer; a body over it, or a
+    /// failure, is let go unsaved.
+    /// </summary>
     private async Task<HttpResponseMessage> RecordAsync(string trial, ReplayAsk ask, HttpRequestMessage request,
         CancellationToken cancellationToken)
     {
         var response = await base.SendAsync(request, cancellationToken);
         try
         {
-            await response.Content.LoadIntoBufferAsync(largestPageBytes, cancellationToken);
+            await response.Content.LoadIntoBufferAsync(limits.PageBytes, cancellationToken);
             await store.SaveAnswerAsync(trial, ask, await ReplayResponse.OfAsync(response, cancellationToken),
                 cancellationToken);
             return response;
@@ -55,6 +58,7 @@ public sealed class RecordedFetchHandler(
         }
     }
 
+    /// <summary>Answers from the recording, never the network; a request that wasn't recorded is a miss.</summary>
     private async Task<HttpResponseMessage> ReplayAsync(string trial, ReplayAsk ask, HttpRequestMessage request,
         CancellationToken cancellationToken)
     {

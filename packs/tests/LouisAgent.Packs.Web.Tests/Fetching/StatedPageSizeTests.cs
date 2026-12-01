@@ -26,7 +26,7 @@ public class StatedPageSizeTests
     private static WebTools ToolsWith(long pageBytes, Func<HttpRequestMessage, HttpResponseMessage>? respond = null)
     {
         var limits = new WebLimits { PageBytes = pageBytes };
-        var fetcher = new PageFetcher(new StubHandler(respond ?? (_ => Html("<p>hi</p>"))), PublicDns, limits: limits);
+        var fetcher = new PageFetcher(limits, new StubHandler(respond ?? (_ => Html("<p>hi</p>"))), PublicDns);
         return new WebTools(new FakeSearch(), fetcher);
     }
 

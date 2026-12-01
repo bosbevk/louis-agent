@@ -1,6 +1,7 @@
 using LouisAgent.Composition.Web.Rendering;
 using LouisAgent.Composition.Web.Browsing;
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Web.Browsing;
 using LouisAgent.Core.Web.Rendering;
 using LouisAgent.Core.Web.Rendering.Providers;
@@ -32,9 +33,14 @@ public class PageRendererFactoryTests
     public void TheRenderer_IsPickedFromConfiguration(string? renderer, string? browserUrl, string? tavilyKey,
         Type expected)
     {
-        var options = new AgentOptions { PageRenderer = renderer, BrowserUrl = browserUrl, TavilyApiKey = tavilyKey };
+        var options = new AgentOptions
+        {
+            PageRenderer = renderer,
+            BrowserUrl = browserUrl,
+            TavilyApiKey = tavilyKey
+        };
 
-        Assert.That(PageRendererFactory.Create(options), Is.TypeOf(expected));
+        Assert.That(PageRendererFactory.Create(options, new WebLimits()), Is.TypeOf(expected));
     }
 
     /// <summary>
@@ -49,7 +55,12 @@ public class PageRendererFactoryTests
         PageRendererKind? expected)
     {
         // Nothing comes back for a name we don't know, or when nothing is set up.
-        var options = new AgentOptions { PageRenderer = renderer, BrowserUrl = browserUrl, TavilyApiKey = tavilyKey };
+        var options = new AgentOptions
+        {
+            PageRenderer = renderer,
+            BrowserUrl = browserUrl,
+            TavilyApiKey = tavilyKey
+        };
 
         Assert.That(PageRendererFactory.Resolve(options), Is.EqualTo(expected));
     }
@@ -69,12 +80,18 @@ public class PageRendererFactoryTests
     public void IsReady_SaysWhetherTheSelectedRendererCanWork_AndCreateAgrees(string? renderer, string? browserUrl,
         string? tavilyKey, bool expected)
     {
-        var options = new AgentOptions { PageRenderer = renderer, BrowserUrl = browserUrl, TavilyApiKey = tavilyKey };
+        var options = new AgentOptions
+        {
+            PageRenderer = renderer,
+            BrowserUrl = browserUrl,
+            TavilyApiKey = tavilyKey
+        };
 
         Assert.That(PageRendererFactory.IsReady(options), Is.EqualTo(expected));
 
         // Create agrees: the "not set up" renderer comes back exactly when it isn't ready.
-        Assert.That(PageRendererFactory.Create(options) is UnavailablePageRenderer, Is.EqualTo(!expected));
+        Assert.That(PageRendererFactory.Create(options, new WebLimits()) is UnavailablePageRenderer,
+            Is.EqualTo(!expected));
     }
 
     /// <summary>Chrome reads through the browser it is handed, so a recorded run holds every page.</summary>
@@ -85,8 +102,12 @@ public class PageRendererFactoryTests
         // The process builds one browser and hands it in, so Chrome's reads are recorded along with the shops'.
         var browser = new CountingBrowser();
 
-        var made = PageRendererFactory.Create(new AgentOptions { PageRenderer = renderer, BrowserUrl = Browser },
-            browser: browser);
+        var options = new AgentOptions
+        {
+            PageRenderer = renderer,
+            BrowserUrl = Browser
+        };
+        var made = PageRendererFactory.Create(options, new WebLimits(), browser: browser);
         await made.RenderAsync(new Uri("https://example.com/recipe"));
 
         Assert.That(made, Is.TypeOf<ChromePageRenderer>());
@@ -97,7 +118,8 @@ public class PageRendererFactoryTests
     [Test]
     public void ABrowserGiven_NeverMakesChromeAvailableWhereBrowserUrlIsNotSet() =>
         Assert.That(
-            PageRendererFactory.Create(new AgentOptions { PageRenderer = "chrome" }, browser: new CountingBrowser()),
+            PageRendererFactory.Create(new AgentOptions { PageRenderer = "chrome" }, new WebLimits(),
+                browser: new CountingBrowser()),
             Is.TypeOf<UnavailablePageRenderer>());
 
     /// <summary>A fake browser that counts how often it is asked to visit a page.</summary>
@@ -122,7 +144,7 @@ public class PageRendererFactoryTests
     [Test]
     public void ChromeWithoutABrowser_SaysToSetBrowserUrl() =>
         Assert.That(
-            () => PageRendererFactory.Create(new AgentOptions { PageRenderer = "chrome" })
+            () => PageRendererFactory.Create(new AgentOptions { PageRenderer = "chrome" }, new WebLimits())
                 .RenderAsync(new Uri("https://www.pnp.co.za/")),
             Throws.TypeOf<PageRenderException>().With.Message.Contains("Agent:BrowserUrl"));
 
@@ -132,7 +154,7 @@ public class PageRendererFactoryTests
     {
         // The error names what we were given and the names we do support.
         Assert.That(
-            () => PageRendererFactory.Create(new AgentOptions { PageRenderer = "playwright" })
+            () => PageRendererFactory.Create(new AgentOptions { PageRenderer = "playwright" }, new WebLimits())
                 .RenderAsync(new Uri("https://www.pnp.co.za/")),
             Throws.TypeOf<PageRenderException>().With.Message.Contains("playwright").And.Message
                 .Contains("chrome, tavily"));

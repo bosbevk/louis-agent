@@ -61,11 +61,12 @@ public class AgentEngineTests
         {
             WorkspaceRoot = Path.GetTempPath(),
         };
-        var context = new ToolsetContext(options, WebAccess.Create(options), new EngineLimits());
+        var limits = new EngineLimits();
+        var context = new ToolsetContext(options, WebAccess.Create(options, null, limits.Web), limits);
         var toolsets = ToolsetCatalog.BuildTools(TestTools.Catalog.Toolsets, context);
 
         var engine = AgentEngine
-            .CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(), options, new EngineLimits())
+            .CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(), options, limits)
             .WithToolsets(toolsets).WithSelfExtension(true).Build();
 
         var duplicates = engine.Tools.GroupBy(t => t.Name).Where(g => g.Count() > 1).Select(g => g.Key);

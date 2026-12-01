@@ -26,7 +26,7 @@ public class PageFetcherTests
 
     /// <summary>A fetcher on a stub web with a public address for every host, and the policy you give.</summary>
     private static PageFetcher FetcherOn(StubHandler web, RobotsPolicy? robots) =>
-        new(web, FakeDns.Public, robots: robots);
+        new(new WebLimits(), web, FakeDns.Public, robots: robots);
 
     /// <summary>A plain 200 page, with an optional header.</summary>
     private static HttpResponseMessage Page(string html, string? header = null, string? value = null)
@@ -139,7 +139,7 @@ public class PageFetcherTests
             redirect.Headers.Location = new Uri("/next", UriKind.Relative);
             return redirect;
         });
-        var fetcher = new PageFetcher(web, FakeDns.Public, limits: new WebLimits { Redirects = 1 });
+        var fetcher = new PageFetcher(new WebLimits { Redirects = 1 }, web, FakeDns.Public);
 
         var failure = Assert.ThrowsAsync<HttpRequestException>(() =>
             fetcher.GetFollowingRedirectsAsync(new Uri("https://a.com/old")));
@@ -154,7 +154,7 @@ public class PageFetcherTests
     public void APageOverTheHostsSize_IsRefused()
     {
         var web = new StubHandler(_ => Page(new string('x', 100)));
-        var fetcher = new PageFetcher(web, FakeDns.Public, limits: new WebLimits { PageBytes = 10 });
+        var fetcher = new PageFetcher(new WebLimits { PageBytes = 10 }, web, FakeDns.Public);
 
         var failure = Assert.ThrowsAsync<HttpRequestException>(() =>
             fetcher.GetFollowingRedirectsAsync(new Uri("https://a.com/big")));
@@ -162,13 +162,13 @@ public class PageFetcherTests
         Assert.That(failure.HttpRequestError, Is.EqualTo(HttpRequestError.ConfigurationLimitExceeded));
     }
 
-    /// <summary>The fetcher says the host's page size, and today's 5 MB when the host sets none.</summary>
+    /// <summary>The fetcher says the host's page size: 1.5 MB set, today's 5 MB by default.</summary>
     [Test]
     public void TheFetcher_SaysTheHostsLargestPage()
     {
         var limits = new WebLimits { PageBytes = 1_572_864 };
 
-        var sizes = (new PageFetcher(limits: limits).LargestPage.Text, new PageFetcher().LargestPage.Text);
+        var sizes = (new PageFetcher(limits).LargestPage.Text, new PageFetcher(new WebLimits()).LargestPage.Text);
 
         Assert.That(sizes, Is.EqualTo(("1.5 MB", "5 MB")));
     }

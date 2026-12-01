@@ -31,14 +31,15 @@ public sealed class PageFetcher : IPageFetcher
     /// <summary>How long one request may take.</summary>
     private static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(20);
 
-    /// <summary>The redirects one fetch follows, the host's.</summary>
-    private readonly int _redirects;
+    /// <summary>The host's web limits: the redirects one fetch follows and the most a page may weigh.</summary>
+    private readonly WebLimits _limits;
 
     private readonly HttpClient _http;
     private readonly Func<string, CancellationToken, Task<IPAddress[]>> _resolve;
     private readonly ReplayStore? _replay;
     private readonly RobotsPolicy? _robots;
 
+    /// <param name="limits">The host's web limits, which every fetch keeps to.</param>
     /// <param name="handler">Test seam; production uses a handler that re-checks the address at connect time.</param>
     /// <param name="resolve">Test seam for DNS resolution.</param>
     /// <param name="replay">The process's store of recorded web answers, or null where none is kept.</param>
@@ -46,33 +47,30 @@ public sealed class PageFetcher : IPageFetcher
     /// The policy every hop and every answer is checked against, or null for none. The fetcher that reads robots.txt
     /// for the policy is built without one.
     /// </param>
-    /// <param name="limits">The host's page size and redirects; today's when none are given.</param>
-    public PageFetcher(HttpMessageHandler? handler = null,
+    public PageFetcher(WebLimits limits, HttpMessageHandler? handler = null,
         Func<string, CancellationToken, Task<IPAddress[]>>? resolve = null,
-        ReplayStore? replay = null, RobotsPolicy? robots = null, WebLimits? limits = null)
+        ReplayStore? replay = null, RobotsPolicy? robots = null)
     {
-        var web = limits ?? new WebLimits();
+        _limits = limits;
         _resolve = resolve ?? ((host, ct) => Dns.GetHostAddressesAsync(host, ct));
         _replay = replay;
         _robots = robots;
-        _redirects = web.Redirects;
-        LargestPage = new ByteSize(web.PageBytes);
 
         // With a store, the recorder sits outside the guard and reads no more of a body than the fetcher would.
         var inner = handler ?? SsrfGuard.CreateGuardedHandler();
         var recorded = replay is null
             ? inner
-            : new RecordedFetchHandler(replay, web.PageBytes) { InnerHandler = inner };
+            : new RecordedFetchHandler(replay, limits) { InnerHandler = inner };
         _http = new HttpClient(recorded, disposeHandler: true)
         {
             Timeout = RequestTimeout,
-            MaxResponseContentBufferSize = web.PageBytes
+            MaxResponseContentBufferSize = limits.PageBytes
         };
         _http.DefaultRequestHeaders.UserAgent.ParseAdd(UserAgent);
     }
 
     /// <summary>The most a page this fetcher reads may weigh, the host's.</summary>
-    public ByteSize LargestPage { get; }
+    public ByteSize LargestPage => new(_limits.PageBytes);
 
     /// <summary>
     /// A replay answers from the store and sends nothing, so the hop's address needs no lookup.
@@ -104,9 +102,9 @@ public sealed class PageFetcher : IPageFetcher
             }
 
             response.Dispose();
-            if (hop == _redirects)
+            if (hop == _limits.Redirects)
             {
-                var tooMany = new FetchTooManyRedirectsHoles(_redirects);
+                var tooMany = new FetchTooManyRedirectsHoles(_limits.Redirects);
                 throw new HttpRequestException(MessageText.Format(WebToolMessage.FetchTooManyRedirects, tooMany));
             }
 

@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Web.Fetching;
 using LouisAgent.Core.Web.Robots;
 
@@ -17,7 +18,7 @@ public class RobotsFileFetchTests
     /// <summary>The fetch over a fetcher on a stub web (no policy on it: robots.txt is always read).</summary>
     private static Func<Uri, CancellationToken, Task<RobotsFile>> Over(
         Func<HttpRequestMessage, HttpResponseMessage> respond) =>
-        RobotsFileFetch.Through(new PageFetcher(new StubHandler(respond), FakeDns.Public));
+        RobotsFileFetch.Through(new PageFetcher(new WebLimits(), new StubHandler(respond), FakeDns.Public));
 
     /// <summary>A good answer gives its status and its text.</summary>
     [Test]

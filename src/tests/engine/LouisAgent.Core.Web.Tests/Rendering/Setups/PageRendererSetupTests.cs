@@ -1,19 +1,24 @@
 using LouisAgent.Composition.Web.Rendering;
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Web.Rendering;
 using LouisAgent.Core.Web.Rendering.Providers;
 using LouisAgent.Core.Web.Rendering.Setups;
 
 namespace LouisAgent.Core.Web.Tests.Rendering.Setups;
 
-/// <summary>Checks each renderer setup on its own, and that the factory lists one per renderer in fallback order.</summary>
+/// <summary>
+/// Checks each renderer setup on its own, and that the factory lists one per renderer in fallback order.
+/// </summary>
 public class PageRendererSetupTests
 {
     /// <summary>The setup for one renderer.</summary>
     private static IPageRendererSetup SetupFor(PageRendererKind kind) =>
         PageRendererFactory.Setups.Single(s => s.Kind == kind);
 
-    /// <summary>Each renderer is ready with its own setting and not without it. A blank key or a bad address counts as missing.</summary>
+    /// <summary>
+    /// Each renderer is ready with its own setting and not without it. A blank key or a bad address counts as missing.
+    /// </summary>
     [TestCase(PageRendererKind.Chrome, "http://puls-browser:9222", null, true)]
     [TestCase(PageRendererKind.Chrome, "not a url", null, false)]
     [TestCase(PageRendererKind.Chrome, null, "tvly", false)]
@@ -23,7 +28,11 @@ public class PageRendererSetupTests
     public void ASetup_IsReady_WithItsSetting_AndNotWithout(PageRendererKind kind, string? browserUrl,
         string? tavilyKey, bool expected)
     {
-        var options = new AgentOptions { BrowserUrl = browserUrl, TavilyApiKey = tavilyKey };
+        var options = new AgentOptions
+        {
+            BrowserUrl = browserUrl,
+            TavilyApiKey = tavilyKey
+        };
 
         Assert.That(SetupFor(kind).IsReady(options), Is.EqualTo(expected));
     }
@@ -32,12 +41,16 @@ public class PageRendererSetupTests
     [Test]
     public void Create_GivesTheUnavailableRenderer_ExactlyWhenTheSetupIsNotReady()
     {
-        var everything = new AgentOptions { BrowserUrl = "http://puls-browser:9222", TavilyApiKey = "tvly" };
+        var everything = new AgentOptions
+        {
+            BrowserUrl = "http://puls-browser:9222",
+            TavilyApiKey = "tvly"
+        };
 
         // Every setup, once with nothing set and once with everything set.
         foreach (var setup in PageRendererFactory.Setups)
             foreach (var options in new[] { new AgentOptions(), everything })
-                Assert.That(setup.Create(options, null, null) is UnavailablePageRenderer,
+                Assert.That(setup.Create(options, new WebLimits(), null, null) is UnavailablePageRenderer,
                     Is.EqualTo(!setup.IsReady(options)), $"{setup.Kind}, ready: {setup.IsReady(options)}");
     }
 

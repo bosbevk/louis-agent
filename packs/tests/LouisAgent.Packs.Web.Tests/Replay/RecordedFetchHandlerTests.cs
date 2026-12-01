@@ -1,4 +1,5 @@
 using System.Net;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Sessions.Replay;
 using LouisAgent.Core.Web;
 using LouisAgent.Core.Web.Fetching;
@@ -8,25 +9,37 @@ using static LouisAgent.Packs.Web.Tests.FakeWeb;
 
 namespace LouisAgent.Packs.Web.Tests.Replay;
 
-// F18 step 4b.3: a fetch, recorded and replayed at the HttpClient's handler, outside the SSRF guard. Written first: RecordedFetchHandler
-// threw NotImplementedException on the red run, and PageFetcher took no store.
+/// <summary>
+/// The web pack's tools over a fetch recorded and replayed at the HttpClient's handler, outside the SSRF guard: a
+/// replay gives the same tool text with no network and no DNS, a failure or a refused address is never recorded, and
+/// no header reaches the folder.
+/// </summary>
 public class RecordedFetchHandlerTests
 {
+    /// <summary>The page the tests fetch.</summary>
     private const string Page = "https://example.com/guide";
 
+    /// <summary>This turn's replay, recording or replaying the trial named, for the length of a block.</summary>
     private static IDisposable Using(WebReplayMode mode, string? of) =>
         SessionReplay.Use(new SessionReplay(mode, of, Model: false));
 
+    /// <summary>A DNS that fails the test if it is asked anything.</summary>
     private static Task<System.Net.IPAddress[]> NoDns(string host, CancellationToken _) =>
         throw new InvalidOperationException("DNS must not be used");
 
+    /// <summary>A network that fails the test if it is asked anything.</summary>
     private static HttpResponseMessage NoNetwork(HttpRequestMessage _) =>
         throw new InvalidOperationException("the network must not be used");
 
+    /// <summary>The web tools on this stub, keeping their recordings in the folder, with today's web limits.</summary>
     private static WebTools ToolsOn(StubHandler stub, ReplayFolder folder,
         Func<string, CancellationToken, Task<System.Net.IPAddress[]>>? dns = null) =>
-        new(new FakeSearch(), new PageFetcher(stub, dns ?? PublicDns, folder.Store), renderer: null);
+        new(new FakeSearch(), new PageFetcher(new WebLimits(), stub, dns ?? PublicDns, folder.Store), renderer: null);
 
+    /// <summary>
+    /// The call's text recorded on a web that answers as told, then replayed with no network and no DNS, which the
+    /// replay must not use.
+    /// </summary>
     private static async Task<(string Recorded, string Replayed)> RecordThenReplayAsync(
         Func<HttpRequestMessage, HttpResponseMessage> respond, ReplayFolder folder,
         Func<WebTools, Task<string>> call)
@@ -39,6 +52,7 @@ public class RecordedFetchHandlerTests
         return (recorded, replayed);
     }
 
+    /// <summary>An HTML page replays to the same tool text, with no network and no DNS.</summary>
     [Test]
     public async Task RecordingThenReplayingAnHtmlPage_WithNoNetworkAndNoDns_GivesTheSameToolText()
     {
@@ -50,6 +64,7 @@ public class RecordedFetchHandlerTests
         Assert.That(replayed, Is.EqualTo(recorded));
     }
 
+    /// <summary>A PDF replays to the same tool text.</summary>
     [Test]
     public async Task RecordingThenReplayingAPdf_GivesTheSameToolText()
     {
@@ -58,13 +73,18 @@ public class RecordedFetchHandlerTests
 
         var (recorded, replayed) = await RecordThenReplayAsync(
             _ => new HttpResponseMessage(HttpStatusCode.OK)
-            { Content = new ByteArrayContent(pdf) { Headers = { ContentType = new("application/pdf") } } },
+            {
+                Content = new ByteArrayContent(pdf) { Headers = { ContentType = new("application/pdf") } }
+            },
             folder, t => t.FetchUrl("https://example.com/verslag.pdf"));
 
         Assert.That(recorded, Does.Contain("Jaarverslag 2026"));
         Assert.That(replayed, Is.EqualTo(recorded));
     }
 
+    /// <summary>
+    /// A redirect replays to the same text and final address, each hop recorded as its own request.
+    /// </summary>
     [Test]
     public async Task ARedirect_ReplaysToTheSameTextAndFinalAddress_WithOneIndexLinePerHop()
     {
@@ -72,7 +92,9 @@ public class RecordedFetchHandlerTests
 
         HttpResponseMessage Respond(HttpRequestMessage request) => request.RequestUri!.AbsolutePath == "/old"
             ? new HttpResponseMessage(HttpStatusCode.Found)
-            { Headers = { Location = new Uri("https://example.com/new") } }
+            {
+                Headers = { Location = new Uri("https://example.com/new") }
+            }
             : Html(ArticleHtml);
 
         var (recorded, replayed) =
@@ -83,6 +105,7 @@ public class RecordedFetchHandlerTests
         Assert.That(File.ReadAllLines(folder.Trials.Single()), Has.Length.EqualTo(2));
     }
 
+    /// <summary>An HTTP error is an answer too, and replays as the same text.</summary>
     [Test]
     public async Task AnHttpErrorStatus_ReplaysAsTheSameText()
     {
@@ -96,13 +119,14 @@ public class RecordedFetchHandlerTests
         Assert.That(replayed, Is.EqualTo(recorded));
     }
 
+    /// <summary>A quote's check replays to the same text, with no network.</summary>
     [Test]
     public async Task VerifyQuote_RecordedAndReplayed_GivesTheSameText()
     {
         using var folder = new ReplayFolder();
 
         QuoteTools Quote(StubHandler stub, Func<string, CancellationToken, Task<System.Net.IPAddress[]>> dns) =>
-            new(new PageFetcher(stub, dns, folder.Store));
+            new(new PageFetcher(new WebLimits(), stub, dns, folder.Store));
 
         string recorded, replayed;
         using (Using(WebReplayMode.Record, "t"))
@@ -117,6 +141,9 @@ public class RecordedFetchHandlerTests
         Assert.That(dead.Requests, Is.Empty);
     }
 
+    /// <summary>
+    /// A recording whose DNS answers a private address is refused as it would be without a store, and saves nothing.
+    /// </summary>
     [Test]
     public async Task ARecordingWhoseDnsAnswersAPrivateAddress_IsRefusedAsWithoutAStore_AndSavesNothing()
     {
@@ -127,7 +154,8 @@ public class RecordedFetchHandlerTests
 
         var stub = new StubHandler(_ => Html("secret"));
         string withoutStore = await new WebTools(new FakeSearch(),
-            new PageFetcher(new StubHandler(_ => Html("secret")), Private), renderer: null).FetchUrl(Page);
+                new PageFetcher(new WebLimits(), new StubHandler(_ => Html("secret")), Private), renderer: null)
+            .FetchUrl(Page);
 
         string recording;
         using (Using(WebReplayMode.Record, "t")) recording = await ToolsOn(stub, folder, Private).FetchUrl(Page);
@@ -137,6 +165,9 @@ public class RecordedFetchHandlerTests
         Assert.That(folder.Entries, Is.Empty);
     }
 
+    /// <summary>
+    /// With no trial the handler passes the request through, the guard still checks, and the folder stays empty.
+    /// </summary>
     [Test]
     public async Task WithNoTrial_ItPassesThrough_TheGuardStillChecks_AndTheFolderStaysEmpty()
     {
@@ -157,6 +188,7 @@ public class RecordedFetchHandlerTests
         Assert.That(folder.Entries, Is.Empty);
     }
 
+    /// <summary>No header of the request or the response reaches the folder: cookies and keys stay out.</summary>
     [Test]
     public async Task TheScrub_NoHeaderOfTheRequestOrTheResponse_ReachesTheFolder()
     {
@@ -164,8 +196,10 @@ public class RecordedFetchHandlerTests
         var response = Html("<p>hello</p>");
         response.Headers.TryAddWithoutValidation("Set-Cookie", "session=SECRET-COOKIE");
         response.Headers.TryAddWithoutValidation("X-Api-Key", "SECRET-KEY");
-        using var invoker = new HttpMessageInvoker(new RecordedFetchHandler(folder.Store)
-        { InnerHandler = new StubHandler(_ => response) });
+        using var invoker = new HttpMessageInvoker(new RecordedFetchHandler(folder.Store, new WebLimits())
+        {
+            InnerHandler = new StubHandler(_ => response)
+        });
         var request = new HttpRequestMessage(HttpMethod.Get, Page);
         request.Headers.TryAddWithoutValidation("Authorization", "Bearer SECRET-TOKEN");
 
@@ -176,6 +210,7 @@ public class RecordedFetchHandlerTests
         Assert.That(files.Select(File.ReadAllText), Has.None.Contain("SECRET"));
     }
 
+    /// <summary>A body over today's page size gives the too-large text, and nothing is saved.</summary>
     [Test]
     public async Task ABodyOverTheLimit_GivesTheTooLargeText_AndSavesNothing()
     {
@@ -186,12 +221,15 @@ public class RecordedFetchHandlerTests
         using (Using(WebReplayMode.Record, "t"))
             text = await ToolsOn(
                 new StubHandler(_ => new HttpResponseMessage(HttpStatusCode.OK)
-                { Content = new ByteArrayContent(big) }), folder).FetchUrl(Page);
+                {
+                    Content = new ByteArrayContent(big)
+                }), folder).FetchUrl(Page);
 
         Assert.That(text, Does.Contain("larger than 5 MB"));
         Assert.That(folder.Entries, Is.Empty);
     }
 
+    /// <summary>A failure is not recorded, so its replay is a miss.</summary>
     [Test]
     public async Task AFailure_IsNotRecorded_SoItsReplayIsAMiss()
     {
@@ -209,6 +247,9 @@ public class RecordedFetchHandlerTests
         Assert.That(replayed, Does.Contain("was not read in the recorded run"));
     }
 
+    /// <summary>
+    /// A miss says the page was not read in the recorded run, with its address, and never asks the web.
+    /// </summary>
     [Test]
     public async Task AMiss_CarriesTheReplayMissText_AndTheStubIsNeverCalled()
     {
@@ -223,10 +264,13 @@ public class RecordedFetchHandlerTests
         Assert.That(folder.Entries, Is.Empty);
     }
 
+    /// <summary>
+    /// A miss on an address with "buffer" in it is a miss, not the too-large text: the fetch tool tells them apart by
+    /// the failure's kind, never by its words.
+    /// </summary>
     [Test]
     public async Task AMissOnAnAddressWithBufferInIt_IsAMiss_NotTheTooLargeText()
     {
-        // Review of 4b.3: FetchUrl decided "too large" by looking for "buffer" in the error text, and a miss carries its address.
         using var folder = new ReplayFolder();
 
         string text;
@@ -237,6 +281,7 @@ public class RecordedFetchHandlerTests
         Assert.That(text, Does.Contain("was not read in the recorded run").And.Not.Contain("larger than"));
     }
 
+    /// <summary>A failure whose text says "buffer" is still a fetch failure, not the too-large text.</summary>
     [Test]
     public async Task AFailureWhoseTextSaysBuffer_IsStillAFetchFailure_NotTheTooLargeText()
     {
@@ -249,10 +294,13 @@ public class RecordedFetchHandlerTests
         Assert.That(text, Does.Contain("buffer pool").And.Not.Contain("larger than"));
     }
 
+    /// <summary>
+    /// The address check is skipped only when the fetcher has a store and the turn is a replay: a fetcher with no store
+    /// resolves the address as always.
+    /// </summary>
     [Test]
     public async Task AReplayWithNoStore_StillChecksTheAddress()
     {
-        // The pre-check is skipped only when the fetcher has a store and the flow is a replay: a fetcher without one resolves as always.
         var resolved = new List<string>();
 
         Task<System.Net.IPAddress[]> Dns(string host, CancellationToken _)
@@ -261,8 +309,8 @@ public class RecordedFetchHandlerTests
             return PublicDns(host, _);
         }
 
-        var tools = new WebTools(new FakeSearch(), new PageFetcher(new StubHandler(_ => Html(ArticleHtml)), Dns),
-            renderer: null);
+        var tools = new WebTools(new FakeSearch(),
+            new PageFetcher(new WebLimits(), new StubHandler(_ => Html(ArticleHtml)), Dns), renderer: null);
 
         using (Using(WebReplayMode.Replay, "t")) await tools.FetchUrl(Page);
 

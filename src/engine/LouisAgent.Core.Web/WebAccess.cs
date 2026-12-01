@@ -34,15 +34,18 @@ public sealed class WebAccess : IWebAccess
     private readonly RobotsPolicy _robots;
     private readonly WebLimits _limits;
 
+    /// <summary>
+    /// The web over these settings and this store, the search given, every part keeping to the host's web limits.
+    /// </summary>
     private WebAccess(AgentOptions options, ReplayStore? replay, IWebSearchProvider search, WebLimits limits)
     {
         _options = options;
         _replay = replay;
         _limits = limits;
         // The policy reads robots.txt through a fetcher of its own that has no policy.
-        _robots = new RobotsPolicy(RobotsFileFetch.Through(new PageFetcher(replay: replay, limits: limits)));
+        _robots = new RobotsPolicy(RobotsFileFetch.Through(new PageFetcher(limits, replay: replay)));
         Search = RecordedSearchProvider.Around(search, replay);
-        Browser = WebBrowserFactory.Create(options, replay, _robots, limits);
+        Browser = WebBrowserFactory.Create(options, limits, replay, _robots);
     }
 
     /// <summary>
@@ -51,17 +54,10 @@ public sealed class WebAccess : IWebAccess
     public static IWebAccess Create(AgentOptions options, ReplayStore? replay, WebLimits limits) =>
         new WebAccess(options, replay, WebSearchProviderFactory.Create(options), limits);
 
-    /// <summary>The same, with today's web limits.</summary>
-    public static IWebAccess Create(AgentOptions options, ReplayStore? replay = null) =>
-        Create(options, replay, new WebLimits());
-
-    /// <summary>
-    /// The same, with a search provider of the host's own (a test's fake, recorded like a real one), and today's web
-    /// limits when none are given.
-    /// </summary>
+    /// <summary>The same, with a search provider of the host's own (a test's fake, recorded like a real one).</summary>
     public static IWebAccess Create(AgentOptions options, ReplayStore? replay, IWebSearchProvider search,
-        WebLimits? limits = null) =>
-        new WebAccess(options, replay, search, limits ?? new WebLimits());
+        WebLimits limits) =>
+        new WebAccess(options, replay, search, limits);
 
     /// <summary>The provider the settings name, recorded where a store is kept.</summary>
     public IWebSearchProvider Search { get; }
@@ -70,10 +66,10 @@ public sealed class WebAccess : IWebAccess
     public IWebBrowser? Browser { get; }
 
     /// <summary>The renderer the settings pick, made for each ask as before, over the one browser.</summary>
-    public IPageRenderer Renderer => PageRendererFactory.Create(_options, browser: Browser);
+    public IPageRenderer Renderer => PageRendererFactory.Create(_options, _limits, browser: Browser);
 
     /// <summary>A fetcher for one call, under the process's robots policy, its store and the host's limits.</summary>
-    public IPageFetcher NewFetcher() => new PageFetcher(replay: _replay, robots: _robots, limits: _limits);
+    public IPageFetcher NewFetcher() => new PageFetcher(_limits, replay: _replay, robots: _robots);
 
     /// <summary>The search provider and renderer the settings pick, by wire name, and whether each is set up.</summary>
     public WebSetup Setup => new(WebSearchProviderFactory.Resolve(_options)?.Wire(),
