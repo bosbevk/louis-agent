@@ -88,7 +88,8 @@ The design decisions every change keeps, one line each: the *why* is its ADR in 
   dependencies one way. [ADR 0010](../../src/docs/adr/0010-folders-by-concern.md), [0034](../../src/docs/adr/0034-code-a-person-can-maintain.md),
   [0044](../../src/docs/adr/0044-the-size-limit-counts-code.md).
 - **Every class and method has a summary**, written like a person, two sentences at most, with its pattern and its
-  ADRs and never how it works inside; a step inside a method gets one plain line. [ADR 0050](../../src/docs/adr/0050-summaries-like-a-person.md).
+  ADRs and never how it works inside; a step inside a method gets one plain line.
+  [ADR 0050](../../src/docs/adr/0050-summaries-like-a-person.md).
 - **Ask the type**: what is known about a thing (a sum, a measure, a format, a check) lives on a named type for
   it, and code calls it, never working it out where it stands; a number with a meaning has a name.
   [ADR 0123](../../src/docs/adr/0123-ask-the-type.md).

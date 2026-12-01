@@ -63,8 +63,12 @@ public partial class WorkLogTests
     {
         var open = OpenRows().Matches(WorkLog).Select(m => m.Groups[1].Value).ToList();
 
-        Assert.That(open, Is.Unique);
-        Assert.That(WorkLog, Does.Contain($"\n## Open ({open.Count})\n"), "the open table's heading counts its rows");
+        Assert.Multiple(() =>
+        {
+            Assert.That(open, Is.Unique);
+            Assert.That(WorkLog, Does.Contain($"\n## Open ({open.Count})\n"),
+                "the open table's heading counts its rows");
+        });
     }
 
     /// <summary>

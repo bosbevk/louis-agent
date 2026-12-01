@@ -1,5 +1,6 @@
 # The C# files whose comments still name a feature, fix or cleanup id, outside <c>. Read by
-# CommentsSayWhatIsTests. Generated from the tree on 2026-12-01; a file leaves when its comments are clean, none is added.
+# CommentsSayWhatIsTests. A file leaves when its comments are clean, and none is added. To make the list again, empty
+# it and run the test: its failure names every file to list.
 demos/louis-agent/hosts/LouisAgent.Coding.Catalog/CodingCatalog.cs
 demos/louis-agent/hosts/LouisAgent.Orchestrator/Client/AgentReply.cs
 demos/louis-agent/hosts/LouisAgent.Orchestrator/Client/LouisAgentClient.cs

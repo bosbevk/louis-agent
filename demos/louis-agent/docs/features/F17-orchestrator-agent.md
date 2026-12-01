@@ -10,9 +10,9 @@
 > calls), F10 (route settings), F18 (its eval).
 >
 > **Spec:** [Orchestrator design](../specs/ORCHESTRATOR_DESIGN.md). **In the work log:** F17's own row is gone; its work
-> is the **F39 Orchestration** row, under *Now* ([work log](../../../../src/docs/work-log.md)). Nothing in this doc is built yet:
-> `ConfirmFix`, `RecordDecision` and `TriageWorkflow` don't exist in the code, and today's orchestrator still has the
-> three separate checks.
+> is the **F39 Orchestration** row, under *Now* ([work log](../../../../src/docs/work-log.md)). Nothing in this doc
+> is built yet: `ConfirmFix`, `RecordDecision` and `TriageWorkflow` don't exist in the code, and today's orchestrator
+> still has the three separate checks.
 
 ![F17: a cheap classification, the known paths in code, an agent for the exceptions, one confirm tool, measured against today](../diagrams/F17-orchestrator-agent.svg)
 

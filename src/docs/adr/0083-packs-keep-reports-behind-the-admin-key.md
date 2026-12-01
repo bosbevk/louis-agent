@@ -51,7 +51,8 @@ adding up every day kept, then the last 30. It's listed only with a database.
 - A run with `RECIPE_LIBRARY_IN_EVALS=true` on the real database adds to the real totals. A run that measures should have
   its own database.
 - `ReportCard` is generic, so it lives in `LouisAgent.Web`. The page is still Puls's, as it uses Puls's `AdminGate`.
-  Customising a report's look, a pack's own view that a demo can override, is the next feature in the [work log](../work-log.md).
+  Customising a report's look, a pack's own view that a demo can override, is the next feature in the
+  [work log](../work-log.md).
 
 ## Links
 
