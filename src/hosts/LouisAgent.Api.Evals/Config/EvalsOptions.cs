@@ -1,5 +1,6 @@
 // The data annotations' Range, the one the options validator reads.
 
+using LouisAgent.Composition.Settings;
 using LouisAgent.Core.Config;
 using SettingRange = System.ComponentModel.DataAnnotations.RangeAttribute;
 
@@ -24,10 +25,18 @@ public sealed class EvalsOptions
     public const string DataFolderSetting = $"{Section}:{nameof(DataFolder)}";
 
     /// <summary>The folder the runs are kept under, in <c>evals/runs</c>; unset, a run can't be kept.</summary>
-    public string? DataFolder { get; set; }
+    public string? DataFolder
+    {
+        get;
+        set => field = SettingText.Given(value);
+    }
 
     /// <summary>The judge's model, on the host's provider; unset, the host's own model.</summary>
-    public string? JudgeModel { get; set; }
+    public string? JudgeModel
+    {
+        get;
+        set => field = SettingText.Given(value);
+    }
 
     /// <summary>
     /// How long the agent may take over a turn before its answer starts: 10 minutes, as a slow turn needs.

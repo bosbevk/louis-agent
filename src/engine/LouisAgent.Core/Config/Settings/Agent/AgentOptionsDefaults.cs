@@ -9,8 +9,8 @@ using Microsoft.Extensions.Options;
 namespace LouisAgent.Core.Config.Settings.Agent;
 
 /// <summary>
-/// What core's settings work out once they're bound: the workspace found when none was given, a blank text as none,
-/// names lower-cased, a peer's address ending in a slash, and an empty rates address as no fetch.
+/// What core's settings work out once they're bound: the workspace found when none was given, names lower-cased and
+/// blank ones dropped, and a peer's address ending in a slash.
 /// </summary>
 internal sealed class AgentOptionsDefaults : IPostConfigureOptions<AgentOptions>
 {
@@ -20,14 +20,6 @@ internal sealed class AgentOptionsDefaults : IPostConfigureOptions<AgentOptions>
     public void PostConfigure(string? name, AgentOptions options)
     {
         options.WorkspaceRoot = Path.GetFullPath(WorkspaceOf(options.WorkspaceRoot));
-        options.SkillsDirectory = SettingText.Given(options.SkillsDirectory);
-        options.BrowserUserAgent = SettingText.Given(options.BrowserUserAgent);
-        options.WebReplay = SettingText.Given(options.WebReplay);
-        options.ReplayDirectory = SettingText.Given(options.ReplayDirectory);
-        options.LogDirectory = SettingText.Given(options.LogDirectory);
-        options.HostTimeZone = SettingText.Given(options.HostTimeZone);
-        // Empty is the way to say no fetch at all; not given keeps the default address.
-        options.RatesUrl = SettingText.Given(options.RatesUrl);
         options.RolesEnabled = Names(options.RolesEnabled);
         // Each peer given a trailing slash; one that isn't an absolute address is left for the checks to name.
         options.AgentPeers = options.AgentPeers.ToDictionary(peer => peer.Key.ToLowerInvariant(),

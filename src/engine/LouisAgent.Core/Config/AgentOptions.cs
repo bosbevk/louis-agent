@@ -1,3 +1,4 @@
+using LouisAgent.Composition.Settings;
 using LouisAgent.Core.Config.ToolSearch;
 
 namespace LouisAgent.Core.Config;
@@ -7,9 +8,9 @@ namespace LouisAgent.Core.Config;
 /// environment is over it (<c>Agent__WorkspaceRoot</c>), and the host's builder binds and checks them once, at start.
 /// </summary>
 /// <remarks>
-/// Microsoft's options pattern: a settable class the binder fills, what can't be bound as written worked out after
-/// the binding (<c>AgentOptionsDefaults</c>) and checked (<c>AgentOptionsChecks</c>), so every reader gets the same,
-/// finished values. The limits a host may tune are their own section, <c>EngineLimits</c>.
+/// Microsoft's options pattern: a settable class the binder fills, each text reading blank as none as it is set,
+/// what can't be bound as written worked out after the binding (<c>AgentOptionsDefaults</c>) and checked
+/// (<c>AgentOptionsChecks</c>), so every reader gets the same, finished values.
 /// </remarks>
 /// <seealso href="https://learn.microsoft.com/dotnet/core/extensions/options">Options pattern in .NET</seealso>
 public sealed class AgentOptions
@@ -18,58 +19,110 @@ public sealed class AgentOptions
     public string WorkspaceRoot { get; set; } = "";
 
     /// <summary>The skills folder (agent/, subagents/, toolsets/); none means the working folder, then /app.</summary>
-    public string? SkillsDirectory { get; set; }
+    public string? SkillsDirectory
+    {
+        get;
+        set => field = SettingText.Given(value);
+    }
 
     /// <summary>
     /// The search: tavily, google, searxng or duckduckgo; none picks Tavily when its key is set, else Google when its
     /// key and engine are, else SearXNG when its address is, else DuckDuckGo.
     /// </summary>
-    public string? WebSearchProvider { get; set; }
+    public string? WebSearchProvider
+    {
+        get;
+        set => field = SettingText.Given(value);
+    }
 
     /// <summary>The SearXNG we run ourselves, for development, tests and benchmarks.</summary>
-    public string? SearxngUrl { get; set; }
+    public string? SearxngUrl
+    {
+        get;
+        set => field = SettingText.Given(value);
+    }
 
     /// <summary>The headless Chrome we run, its DevTools address (a compose stack's: http://browser:9222).</summary>
-    public string? BrowserUrl { get; set; }
+    public string? BrowserUrl
+    {
+        get;
+        set => field = SettingText.Given(value);
+    }
 
     /// <summary>The page renderer: chrome or tavily; none picks Chrome when its address is set, else Tavily.</summary>
-    public string? PageRenderer { get; set; }
+    public string? PageRenderer
+    {
+        get;
+        set => field = SettingText.Given(value);
+    }
 
     /// <summary>
     /// What the browser tells every site it reads for a user, an identity naming itself and why it reads; none sends
     /// Chrome's own, which names nothing but Chrome.
     /// </summary>
-    public string? BrowserUserAgent { get; set; }
+    public string? BrowserUserAgent
+    {
+        get;
+        set => field = SettingText.Given(value);
+    }
 
     /// <summary>
     /// off, record or replay: the default web of an eval session, one that sends replay. Text,
     /// <c>SessionReplay.DefaultMode</c> parses it once at start.
     /// </summary>
-    public string? WebReplay { get; set; }
+    public string? WebReplay
+    {
+        get;
+        set => field = SettingText.Given(value);
+    }
 
     /// <summary>
     /// <c>hashed</c> (the default) or <c>full</c>: what the log lines show of the values they were given. Text,
     /// <c>LogContent.ModeOf</c> parses it once at start.
     /// </summary>
-    public string? LogContent { get; set; }
+    public string? LogContent
+    {
+        get;
+        set => field = SettingText.Given(value);
+    }
 
     /// <summary>Where the saved web pages live, private and never served; none keeps no recordings.</summary>
-    public string? ReplayDirectory { get; set; }
+    public string? ReplayDirectory
+    {
+        get;
+        set => field = SettingText.Given(value);
+    }
 
     /// <summary>Whether this instance keeps recordings: a recording or a replay needs a replay folder.</summary>
     public bool KeepsRecordings => ReplayDirectory is not null;
 
     /// <summary>Tavily's search key, a secret.</summary>
-    public string? TavilyApiKey { get; set; }
+    public string? TavilyApiKey
+    {
+        get;
+        set => field = SettingText.Given(value);
+    }
 
     /// <summary>Google's Custom Search key, a secret.</summary>
-    public string? GoogleSearchApiKey { get; set; }
+    public string? GoogleSearchApiKey
+    {
+        get;
+        set => field = SettingText.Given(value);
+    }
 
     /// <summary>Google's Programmable Search Engine, its "cx" value.</summary>
-    public string? GoogleSearchEngineId { get; set; }
+    public string? GoogleSearchEngineId
+    {
+        get;
+        set => field = SettingText.Given(value);
+    }
 
     /// <summary>Where run logs and oversized-result records are written; none writes no log files.</summary>
-    public string? LogDirectory { get; set; }
+    public string? LogDirectory
+    {
+        get;
+        set => field = SettingText.Given(value);
+    }
 
     /// <summary>
     /// Whether every model request is recorded in the usage ledger, in the log folder; on unless turned off.
@@ -89,13 +142,21 @@ public sealed class AgentOptions
     public bool StreamPace { get; set; }
 
     /// <summary>The price table for the ledger's costs; none means config/prices.json.</summary>
-    public string? PricesFile { get; set; }
+    public string? PricesFile
+    {
+        get;
+        set => field = SettingText.Given(value);
+    }
 
     /// <summary>
     /// Where to fetch the price table over HTTP instead, as LouisAgent.Api's GET /v1/prices; when it can't be reached,
     /// the file is used.
     /// </summary>
-    public string? PricesUrl { get; set; }
+    public string? PricesUrl
+    {
+        get;
+        set => field = SettingText.Given(value);
+    }
 
     /// <summary>
     /// Where exchange rates come from by default: Frankfurter, the ECB's daily reference rates (free, no key).
@@ -106,25 +167,41 @@ public sealed class AgentOptions
     public const string DefaultRatesUrl = "https://api.frankfurter.dev/v1/latest?base=USD";
 
     /// <summary>
-    /// Where a host fetches exchange rates for showing costs in another currency, Frankfurter by default; empty skips
-    /// the fetch. When it can't be reached, the rates file is used.
+    /// Where a host fetches exchange rates for showing costs in another currency, Frankfurter by default; given blank,
+    /// it is none and skips the fetch. When it can't be reached, the rates file is used.
     /// </summary>
-    public string? RatesUrl { get; set; } = DefaultRatesUrl;
+    public string? RatesUrl
+    {
+        get;
+        set => field = SettingText.Given(value);
+    } = DefaultRatesUrl;
 
     /// <summary>The rates' format, turned into ours by its mapper: frankfurter (the default) or rates-json.</summary>
     public string RatesFormat { get; set; } = "frankfurter";
 
     /// <summary>The fallback rates, in our rates.json format; none means config/rates.json.</summary>
-    public string? RatesFile { get; set; }
+    public string? RatesFile
+    {
+        get;
+        set => field = SettingText.Given(value);
+    }
 
     /// <summary>
     /// The PC's Windows culture (e.g. en-ZA), whose region decides the currency costs are shown in. A container can't
     /// see the PC's region, so it is given as a value, and its own culture stays invariant, so numbers format alike.
     /// </summary>
-    public string? HostCulture { get; set; }
+    public string? HostCulture
+    {
+        get;
+        set => field = SettingText.Given(value);
+    }
 
     /// <summary>Show costs in this currency (an ISO code, e.g. EUR) instead of the region's.</summary>
-    public string? DisplayCurrency { get; set; }
+    public string? DisplayCurrency
+    {
+        get;
+        set => field = SettingText.Given(value);
+    }
 
     /// <summary>
     /// Other louis-agent APIs this agent may ask, each by its name: <c>"coder": "http://louis-agent-coder:8080"</c>.
@@ -133,7 +210,7 @@ public sealed class AgentOptions
     public IReadOnlyDictionary<string, Uri> AgentPeers { get; set; } = new Dictionary<string, Uri>();
 
     /// <summary>The mode a session that names none runs. Not a setting: the host takes it from its catalogue.</summary>
-    public string? DefaultVoice { get; set; }
+    public string? DefaultVoice { get; internal set; }
 
     /// <summary>
     /// The roles this instance may use, lower-case, as <c>acme/voice-en</c>; a session asking for another is refused as
@@ -153,7 +230,11 @@ public sealed class AgentOptions
     /// The key this host sends a peer that has none of its own in <see cref="PeerKeys"/>, a secret, as x-api-key,
     /// never taken from the model. It guards nothing here: the servers' own keys are their own settings.
     /// </summary>
-    public string? DefaultPeerApiKey { get; set; }
+    public string? DefaultPeerApiKey
+    {
+        get;
+        set => field = SettingText.Given(value);
+    }
 
     /// <summary>Each peer's own key, a secret, by the peer's name; a peer with none is sent the default one.</summary>
     public IReadOnlyDictionary<string, string> PeerKeys { get; set; } = new Dictionary<string, string>();
@@ -162,7 +243,11 @@ public sealed class AgentOptions
     /// The zone <c>GetToday</c> and the API's place line use when the user shared none, an IANA name; none is the
     /// machine's own.
     /// </summary>
-    public string? HostTimeZone { get; set; }
+    public string? HostTimeZone
+    {
+        get;
+        set => field = SettingText.Given(value);
+    }
 
     /// <summary>Whether a chat finds its tools by a search: auto, on or off, auto unless the host says.</summary>
     public ToolSearchMode ToolSearch { get; set; } = ToolSearchMode.Auto;

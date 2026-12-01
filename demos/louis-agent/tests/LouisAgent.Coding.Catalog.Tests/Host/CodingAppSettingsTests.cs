@@ -35,6 +35,21 @@ public class CodingAppSettingsTests
     public void TheMcpAppSettings_HoldEverySettingAtItsDefault() =>
         AssertMatches("LouisAgent.CodingMcp", ConsoleBuilder(), CodingMcpComposition.Compose);
 
+    /// <summary>A blank any coding program's file holds means none, read as if the key weren't there.</summary>
+    [Test]
+    public void ABlankInEachAppSettings_IsNone() =>
+        Assert.Multiple(() =>
+        {
+            Assert.That(BlankSettings.Differences(WebApplication.CreateBuilder, CodingApiComposition.Compose,
+                FileOf("LouisAgent.CodingApi")), Is.Empty);
+            Assert.That(BlankSettings.Differences(ConsoleBuilder, CodingCliComposition.Compose,
+                FileOf("LouisAgent.CodingCli")), Is.Empty);
+            Assert.That(BlankSettings.Differences(ConsoleBuilder, CodingAcpComposition.Compose,
+                FileOf("LouisAgent.CodingAcp")), Is.Empty);
+            Assert.That(BlankSettings.Differences(ConsoleBuilder, CodingMcpComposition.Compose,
+                FileOf("LouisAgent.CodingMcp")), Is.Empty);
+        });
+
     /// <summary>
     /// The program's file holds what its composition binds on a builder of its own kind, and runs a profile it lists.
     /// </summary>
@@ -42,9 +57,8 @@ public class CodingAppSettingsTests
         Action<LouisAgentBuilder> compose)
     {
         var sections = ComposedSections.Of(builder, compose);
-        string file = Path.Combine(TestPaths.RepoRoot, "demos/louis-agent/hosts", program, "appsettings.json");
 
-        var (kept, rendered) = AppSettingsDefaults.Golden(file, sections);
+        var (kept, rendered) = AppSettingsDefaults.Golden(FileOf(program), sections);
 
         Assert.Multiple(() =>
         {
@@ -52,6 +66,10 @@ public class CodingAppSettingsTests
             Assert.That(AppSettingsDefaults.RunsAListedProfile(kept), Is.True, "Llm:Profile names a listed profile");
         });
     }
+
+    /// <summary>A coding program's committed appsettings.json.</summary>
+    private static string FileOf(string program) =>
+        Path.Combine(TestPaths.RepoRoot, "demos/louis-agent/hosts", program, "appsettings.json");
 
     /// <summary>.NET's console host builder, as the terminal, Rider's and the MCP server's programs make it.</summary>
     private static HostApplicationBuilder ConsoleBuilder() =>

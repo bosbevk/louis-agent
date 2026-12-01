@@ -10,14 +10,16 @@ namespace LouisAgent.Site.Tests.Host;
 /// </summary>
 public class SiteAppSettingsTests
 {
+    private static readonly string File = Path.Combine(TestPaths.RepoRoot,
+        "src/site/LouisAgent.SiteApi/appsettings.json");
+
     /// <summary>The file holds every section the composition binds, every setting at its default.</summary>
     [Test]
     public void TheAppSettings_HoldEverySettingAtItsDefault()
     {
         var sections = ComposedSections.Of(WebApplication.CreateBuilder(), SiteApiComposition.Compose);
 
-        var (kept, rendered) = AppSettingsDefaults.Golden(
-            Path.Combine(TestPaths.RepoRoot, "src/site/LouisAgent.SiteApi/appsettings.json"), sections);
+        var (kept, rendered) = AppSettingsDefaults.Golden(File, sections);
 
         Assert.Multiple(() =>
         {
@@ -25,4 +27,10 @@ public class SiteAppSettingsTests
             Assert.That(AppSettingsDefaults.RunsAListedProfile(kept), Is.True, "Llm:Profile names a listed profile");
         });
     }
+
+    /// <summary>A blank the file holds means none: the host reads it as if the key weren't there.</summary>
+    [Test]
+    public void ABlankInTheAppSettings_IsNone() =>
+        Assert.That(BlankSettings.Differences(WebApplication.CreateBuilder, SiteApiComposition.Compose, File),
+            Is.Empty);
 }
