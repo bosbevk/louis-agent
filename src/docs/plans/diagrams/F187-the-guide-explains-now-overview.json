@@ -1,0 +1,62 @@
+{
+  "kind": "cards",
+  "title": "F187 The guide explains /now",
+  "caption": "A tool over the /now report: asked about a busy tile, the guide and the framework Orbi look up its TODO row, its plan and its recent commits from the round the page was read in, never a second trip to GitHub.",
+  "cards": {
+    "rows": [
+      {
+        "cards": [
+          {
+            "id": "tool",
+            "icon": "search",
+            "title": "One item, on demand",
+            "code": "ReadNowItem(\"F41\")",
+            "look": "highlight",
+            "text": "A read-only tool in a pack of its own: one busy item's detail, framed as data and bounded, or a plain reason when there is none."
+          }
+        ]
+      },
+      {
+        "cards": [
+          {
+            "id": "round",
+            "icon": "branch",
+            "title": "Read in the same round",
+            "code": "RepositoryCopy.ToItems",
+            "text": "The TODO, the work log and the commits a round already reads, turned into each busy item's detail beside the report."
+          },
+          {
+            "id": "kept",
+            "icon": "clock",
+            "title": "Kept with the report",
+            "code": "NowCache",
+            "text": "The detail lives and goes with the report it was read with, so the page and the agent never disagree."
+          },
+          {
+            "id": "agents",
+            "icon": "users",
+            "title": "Both agents use it",
+            "code": "GuidePack.Now, FrameworkPack.Now",
+            "text": "The guide and the framework Orbi name the pack; the pack's skill and each one's map of /now say when to call it."
+          }
+        ]
+      },
+      {
+        "cards": [
+          {
+            "id": "evals",
+            "icon": "checks",
+            "title": "Proved, then recorded again",
+            "code": "guide.eval.json, framework.eval.json",
+            "text": "New conversations on /now in both evals, recorded live once on Louis's go (about $0.07), then replayed free."
+          }
+        ]
+      }
+    ],
+    "links": [
+      { "from": "tool", "to": "round" },
+      { "from": "tool", "to": "kept" },
+      { "from": "tool", "to": "agents" }
+    ]
+  }
+}

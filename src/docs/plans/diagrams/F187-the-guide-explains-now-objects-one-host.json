@@ -1,0 +1,30 @@
+{
+  "kind": "flow",
+  "type": "object",
+  "title": "F187 the guide explains /now: the objects in one host",
+  "caption": "One cache holds one kept round, the report and its items together; the pack in the catalogue holds a slot the host fills with a source over that cache.",
+  "flow": {
+    "nodes": [
+      { "id": "container", "label": "the host's services", "icon": "stack", "tone": "violet" },
+      { "id": "cache", "label": "NowCache\nthe one per host", "icon": "clock", "tone": "green" },
+      { "id": "kept", "label": "KeptRound\nlast good, never pushed out", "icon": "database", "tone": "teal", "shape": "data" },
+      { "id": "report", "label": "NowReport\nfor the page", "icon": "file", "tone": "teal" },
+      { "id": "items", "label": "NowItems\nfor the tool", "icon": "tag", "tone": "teal" },
+      { "id": "catalog", "label": "the agent catalogue", "icon": "stack", "tone": "violet" },
+      { "id": "pack", "label": "NowPack\nthe host's instance", "icon": "box", "tone": "green" },
+      { "id": "slot", "label": "NowItemsSlot", "icon": "box", "tone": "green" },
+      { "id": "source", "label": "CachedNowItems", "icon": "box", "tone": "green" }
+    ],
+    "edges": [
+      { "from": "container", "to": "cache" },
+      { "from": "cache", "to": "kept" },
+      { "from": "kept", "to": "report" },
+      { "from": "kept", "to": "items" },
+      { "from": "catalog", "to": "pack" },
+      { "from": "pack", "to": "slot" },
+      { "from": "slot", "to": "source", "word": "served at start", "style": "dashed" },
+      { "from": "source", "to": "cache", "word": "asks", "style": "dashed" }
+    ],
+    "direction": "right"
+  }
+}

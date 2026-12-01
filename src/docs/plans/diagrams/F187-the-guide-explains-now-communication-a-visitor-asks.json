@@ -1,0 +1,29 @@
+{
+  "kind": "sequence",
+  "title": "F187 the guide explains /now: a visitor asks about a busy tile",
+  "caption": "The tile gives the id, the tool gives the detail from the round already kept, and the model retells it in plain words: no GitHub call is made for the answer.",
+  "sequence": {
+    "participants": [
+      { "id": "you", "label": "Visitor on /now", "actor": true, "tone": "blue" },
+      { "id": "engine", "label": "Guide's session", "icon": "message", "tone": "violet" },
+      { "id": "model", "label": "Model", "icon": "cloud", "tone": "red" },
+      { "id": "tool", "label": "ReadNowItem", "icon": "box", "tone": "green" },
+      { "id": "cache", "label": "NowCache", "icon": "clock", "tone": "green" }
+    ],
+    "steps": [
+      { "step": "message", "from": "you", "to": "engine", "text": "what is F41 about? (with the page's text)" },
+      { "step": "message", "from": "engine", "to": "model", "text": "the message, the page, the tools" },
+      { "step": "message", "from": "model", "to": "tool", "text": "ReadNowItem(\"F41\")" },
+      { "step": "message", "from": "tool", "to": "cache", "text": "ItemsAsync" },
+      { "step": "reply", "from": "cache", "to": "tool", "text": "the kept round's items, read at 09:12" },
+      { "step": "reply", "from": "tool", "to": "model", "text": "F41 framed: words, 2 of 3 parts, plan, 10 commits" },
+      { "step": "message", "from": "model", "to": "engine", "text": "the answer, then Offer(...)" },
+      { "step": "reply", "from": "engine", "to": "you", "text": "what it is, what landed, what is left" },
+      { "step": "block", "block": "alt", "label": "GitHub never read yet",
+        "steps": [ { "step": "reply", "from": "tool", "to": "model", "text": "no report yet: say so, invent nothing" } ],
+        "else": [ { "label": "the id is not busy",
+          "steps": [ { "step": "reply", "from": "tool", "to": "model", "text": "not in hand now; the busy ids are ..." } ] } ] }
+    ],
+    "numbered": false
+  }
+}
