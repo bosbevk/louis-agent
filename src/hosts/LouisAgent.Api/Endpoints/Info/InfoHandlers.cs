@@ -48,8 +48,8 @@ internal sealed class InfoHandlers(AgentHostContext host, ApiLimits limits)
         TypedResults.Json(new HealthReply("ok"), InfoJson.SnakeCase);
 
     /// <summary>
-    /// The price table this API's usage ledger prices with, for other hosts' <c>PRICES_URL</c>; a 404 when there is
-    /// none, so a caller falls back to its own file.
+    /// The price table this API's usage ledger prices with, for other hosts' <c>Agent:PricesUrl</c>; a 404 when there
+    /// is none, so a caller falls back to its own file.
     /// </summary>
     public PricesAnswer GetPrices()
     {
@@ -58,7 +58,7 @@ internal sealed class InfoHandlers(AgentHostContext host, ApiLimits limits)
     }
 
     /// <summary>
-    /// The exchange rates this API loaded, in our rates.json format, for other hosts' <c>RATES_URL</c> and the web
+    /// The exchange rates this API loaded, in our rates.json format, for other hosts' <c>Agent:RatesUrl</c> and the web
     /// app; a 404 when it has none.
     /// </summary>
     public RatesAnswer GetRates()

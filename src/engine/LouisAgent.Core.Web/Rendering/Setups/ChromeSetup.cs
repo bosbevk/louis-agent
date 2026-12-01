@@ -13,7 +13,7 @@ namespace LouisAgent.Core.Web.Rendering.Setups;
 
 /// <summary>
 /// Reads pages through our own headless Chrome. If we don't know where Chrome runs, you get a renderer that tells the
-/// model to set `BROWSER_URL`.
+/// model to set `Agent:BrowserUrl`.
 /// </summary>
 /// <remarks>
 /// Strategy, with a Null Object. Each renderer knows for itself whether it's set up and how to build itself, so "is it

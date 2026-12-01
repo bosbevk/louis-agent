@@ -3,11 +3,11 @@ using LouisAgent.Core.Config.ToolSearch;
 namespace LouisAgent.Core.Agent.Tools;
 
 /// <summary>
-/// Which of an engine's tools wait to be found (F97.3): decided once its tools are registered, every tool but the ones
-/// its toolsets keep loaded and the engine's own, and only when the provider can search and TOOL_SEARCH says so.
+/// Which of an engine's tools wait to be found: decided once its tools are registered, every tool but the ones its
+/// toolsets keep loaded and the engine's own, and only when the provider can search and Agent:ToolSearch says so.
 /// </summary>
 /// <param name="mode">
-/// TOOL_SEARCH: on always, off never, auto past <see cref="AutoAbove"/> tools that could wait.
+/// Agent:ToolSearch: on always, off never, auto past <see cref="AutoAbove"/> tools that could wait.
 /// </param>
 /// <param name="kept">The tools the engine's toolsets keep loaded (<c>metadata.loaded</c>).</param>
 internal sealed class ToolDeferral(ToolSearchMode mode, IReadOnlySet<string> kept)
@@ -35,7 +35,7 @@ internal sealed class ToolDeferral(ToolSearchMode mode, IReadOnlySet<string> kep
         Deferred = On ? couldWait : new HashSet<string>();
     }
 
-    /// <summary>What TOOL_SEARCH says for this many tools that could wait.</summary>
+    /// <summary>What Agent:ToolSearch says for this many tools that could wait.</summary>
     private bool IsOn(int couldWait) => mode switch
     {
         ToolSearchMode.On => true,

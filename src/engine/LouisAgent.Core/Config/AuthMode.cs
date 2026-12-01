@@ -1,6 +1,8 @@
 namespace LouisAgent.Core.Config;
 
-/// <summary>AGENT_AUTH (FX18): whether a host that serves over the network may start without a key.</summary>
+/// <summary>
+/// <c>Api:Auth</c> and <c>Mcp:Auth</c>: whether a host that serves over the network may start without a key.
+/// </summary>
 public enum AuthMode
 {
     /// <summary>The default: without a key the host refuses to start.</summary>

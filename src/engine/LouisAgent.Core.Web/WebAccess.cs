@@ -16,12 +16,9 @@ using LouisAgent.Core.Web.Search;
 namespace LouisAgent.Core.Web;
 
 /// <summary>
-/// The web as this library gives it to the engine: one robots.txt policy for the process, one guarded browser from
-/// <c>BROWSER_URL</c> if there is one, the search provider the settings name, wrapped by the recorder where a replay
-/// store is kept, the page renderer the settings pick, reading through the browser, and a fetcher per call under the
-/// policy and the store. Each keeps to the host's web limits: the page size, the redirects, the browser's page cap and
-/// its waits. A host hands <see cref="Create(AgentOptions, ReplayStore?, WebLimits)"/> to <c>AgentHost.Build</c> in
-/// its <c>HostServices</c>.
+/// The web as this library gives it to the engine: one robots.txt policy, one guarded browser, the search and the
+/// page renderer the settings name, and a fetcher per call, each recorded where a replay store is kept. Every part
+/// keeps to the host's web limits.
 /// </summary>
 /// <remarks>
 /// The real side of core's <see cref="IWebAccess"/> seam (Separated Interface), so core ships no browser binary.
@@ -62,7 +59,7 @@ public sealed class WebAccess : IWebAccess
     /// <summary>The provider the settings name, recorded where a store is kept.</summary>
     public IWebSearchProvider Search { get; }
 
-    /// <summary>The one guarded browser from <c>BROWSER_URL</c>; none without Chrome.</summary>
+    /// <summary>The one guarded browser from <c>Agent:BrowserUrl</c>; none without Chrome.</summary>
     public IWebBrowser? Browser { get; }
 
     /// <summary>The renderer the settings pick, made for each ask as before, over the one browser.</summary>

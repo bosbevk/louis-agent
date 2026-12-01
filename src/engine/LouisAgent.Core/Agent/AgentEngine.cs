@@ -54,7 +54,7 @@ public sealed class AgentEngine
     /// <summary>One turn on the pipeline.</summary>
     private readonly TurnRunner _turns;
 
-    /// <summary>Whether a turn's text is paced on its way out (STREAM_PACE).</summary>
+    /// <summary>Whether a turn's text is paced on its way out (<c>Agent:StreamPace</c>).</summary>
     private readonly bool _paced;
 
     /// <summary>The clock that paces a turn's text.</summary>
@@ -226,7 +226,7 @@ public sealed class AgentEngine
 
     /// <summary>
     /// One prompt, the reply streamed (<see cref="TurnRunner.StreamAsync"/>): text, each tool call and its outcome as
-    /// they happen; the text at a steady pace in whole words when the host turned STREAM_PACE on, the turn
+    /// they happen; the text at a steady pace in whole words when the host set Agent:StreamPace, the turn
     /// itself and its conversation untouched by it. A whole set of answers still waiting goes on first, kept first
     /// through <paramref name="keepFirst"/> as the answers' own turn keeps it, then the person's words.
     /// </summary>

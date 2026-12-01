@@ -1,211 +1,131 @@
-using LouisAgent.Composition.Logging;
-using System.Text.Json;
-using LouisAgent.Core.Logging;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
 using LouisAgent.Acp.Messages;
+using LouisAgent.Acp.Messages.Holes.Log.Rider.Mcp;
+using LouisAgent.Acp.Rider.Mcp;
+using LouisAgent.Acp.Rider.Mcp.Replies;
+using LouisAgent.Acp.Rider.Mcp.Requests;
+using LouisAgent.Composition.Logging;
+using LouisAgent.Core.Logging;
 using Microsoft.Extensions.Logging;
 
 namespace LouisAgent.Acp.Rider;
 
 /// <summary>
-/// MCP client for discovering tools from Rider's MCP server.
-/// Connects via HTTP to Rider's exposed MCP endpoint (default: http://127.0.0.1:64482).
-/// Requires IJ_MCP_SERVER_PROJECT_PATH header for Rider authentication.
-/// Uses session-based protocol: initialize first, then tools/list with session ID.
+/// Asks Rider's MCP server which tools it offers, over its <c>/stream</c> endpoint. When Rider isn't there it gives
+/// back no tools, so the agent carries on without them.
 /// </summary>
 public sealed class RiderMcpClient : IDisposable
 {
     private static readonly ILogger Log = AgentLogging.For<RiderMcpClient>();
     private const string Tag = "MCP";
+    private const int RequestTimeoutSeconds = 30;
+
+    /// <summary>The header Rider reads to know which project the calls are for.</summary>
+    private const string ProjectPathHeader = "IJ_MCP_SERVER_PROJECT_PATH";
+
+    /// <summary>The header that carries the session Rider opened.</summary>
+    private const string SessionHeader = "mcp-session-id";
 
     private readonly HttpClient _httpClient;
     private readonly string _endpoint;
     private readonly string? _projectPath;
     private string? _sessionId;
-    private const int RequestTimeoutSeconds = 30;
 
+    /// <summary>
+    /// A client of Rider's MCP server at this address, for the project at this path, if one is given.
+    /// </summary>
     public RiderMcpClient(string endpoint = "http://127.0.0.1:64482", string? projectPath = null)
     {
         _endpoint = endpoint.TrimEnd('/');
-        _projectPath = projectPath ?? Environment.GetEnvironmentVariable("WORKSPACE_ROOT");
+        _projectPath = projectPath;
         _httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(RequestTimeoutSeconds) };
     }
 
-    private HttpRequestMessage CreateRequest(HttpMethod method, string url)
-    {
-        var request = new HttpRequestMessage(method, url);
-        if (!string.IsNullOrWhiteSpace(_projectPath))
-        {
-            request.Headers.Add("IJ_MCP_SERVER_PROJECT_PATH", _projectPath);
-        }
-
-        // Include session ID if available
-        if (!string.IsNullOrWhiteSpace(_sessionId))
-        {
-            request.Headers.Add("mcp-session-id", _sessionId);
-        }
-
-        // /stream endpoint requires both application/json and text/event-stream in Accept header
-        request.Headers.Accept.Add(new System.Net.Http.Headers.MediaTypeWithQualityHeaderValue("application/json"));
-        request.Headers.Accept.Add(new System.Net.Http.Headers.MediaTypeWithQualityHeaderValue("text/event-stream"));
-
-        return request;
-    }
-
-    /// <summary>
-    /// Discover tools from Rider's MCP server via HTTP.
-    /// Returns empty list if Rider is unavailable (graceful degradation).
-    /// Implements MCP bidirectional protocol: SSE stream + JSON-RPC via /stream endpoint.
-    /// </summary>
+    /// <summary>Rider's tools; none when Rider can't be reached or the calls fail, with the reason logged.</summary>
     public async Task<IList<DiscoveredTool>> DiscoverToolsAsync(CancellationToken ct = default)
     {
         try
         {
-            // Rider MCP requires initialization before tool discovery
-            // Initialize via /stream endpoint, then request tools/list
             return await DiscoverViaStreamAsync(ct);
         }
         catch (HttpRequestException ex)
         {
-            Log.Log(LogLevel.Warning, RiderLogMessage.McpConnectFailed,
-                new
-                {
-                    Endpoint = _endpoint,
-                    Reason = ex.Message
-                }, tag: Tag);
+            var unreachable = new McpConnectFailedHoles(_endpoint, ex.Message);
+            Log.Log(LogLevel.Warning, RiderLogMessage.McpConnectFailed, unreachable, tag: Tag);
             return [];
         }
         catch (Exception ex)
         {
-            Log.Log(LogLevel.Warning, RiderLogMessage.McpDiscoveryError, new { Reason = ex.Message }, tag: Tag);
+            var failed = new McpDiscoveryErrorHoles(ex.Message);
+            Log.Log(LogLevel.Warning, RiderLogMessage.McpDiscoveryError, failed, tag: Tag);
             return [];
         }
     }
 
+    /// <summary>Opens a session with <c>initialize</c>, then asks for <c>tools/list</c> in it.</summary>
     private async Task<List<DiscoveredTool>> DiscoverViaStreamAsync(CancellationToken ct)
     {
-        var tools = new List<DiscoveredTool>();
-
         try
         {
-            // Step 1: Send initialize request to establish server state and get session ID
-            var initRequest = new
-            {
-                jsonrpc = "2.0",
-                id = 1,
-                method = "initialize",
-                @params = new
-                {
-                    protocolVersion = "2024-11-05",
-                    capabilities = new { },
-                    clientInfo = new
-                    {
-                        name = "louis-agent",
-                        version = "1.0"
-                    }
-                }
-            };
+            if (!await InitializeAsync(ct)) return [];
 
-            var initContent = new StringContent(
-                JsonSerializer.Serialize(initRequest),
-                System.Text.Encoding.UTF8,
-                "application/json");
+            var listTools = new McpRequest<NoParams>(2, "tools/list", NoParams.Instance);
+            using var response = await SendAsync(listTools, ct);
+            response.EnsureSuccessStatusCode();
 
-            var initHttpRequest = CreateRequest(HttpMethod.Post, $"{_endpoint}/stream");
-            initHttpRequest.Content = initContent;
-            var initResponse = await _httpClient.SendAsync(initHttpRequest, ct);
+            var reply = await response.Content.ReadFromJsonAsync<ToolsListReply>(RiderMcpJson.Options, ct);
+            if (reply?.Result?.Tools is not { } listed) return [];
 
-            if (!initResponse.IsSuccessStatusCode)
-            {
-                var errorBody = await initResponse.Content.ReadAsStringAsync(ct);
-                Log.Log(LogLevel.Warning, RiderLogMessage.McpInitializeFailed,
-                    new { Status = initResponse.StatusCode }, tag: Tag);
-                Log.Log(LogLevel.Warning, RiderLogMessage.McpResponse, new { Body = errorBody }, tag: Tag);
-                return tools;
-            }
-
-            // Extract session ID from response headers
-            if (initResponse.Headers.TryGetValues("mcp-session-id", out var sessionValues))
-            {
-                _sessionId = sessionValues.FirstOrDefault();
-                Log.Log(LogLevel.Information, RiderLogMessage.McpSessionEstablished, new { Session = _sessionId },
-                    tag: Tag);
-            }
-
-            // Step 2: Send tools/list request (now with session ID)
-            var toolsRequest = new
-            {
-                jsonrpc = "2.0",
-                id = 2,
-                method = "tools/list",
-                @params = new { }
-            };
-
-            var toolsContent = new StringContent(
-                JsonSerializer.Serialize(toolsRequest),
-                System.Text.Encoding.UTF8,
-                "application/json");
-
-            var toolsHttpRequest = CreateRequest(HttpMethod.Post, $"{_endpoint}/stream");
-            toolsHttpRequest.Content = toolsContent;
-            var toolsResponse = await _httpClient.SendAsync(toolsHttpRequest, ct);
-            toolsResponse.EnsureSuccessStatusCode();
-
-            var responseText = await toolsResponse.Content.ReadAsStringAsync(ct);
-            var jsonDoc = JsonDocument.Parse(responseText);
-
-            if (jsonDoc.RootElement.TryGetProperty("result", out var resultElement) &&
-                resultElement.TryGetProperty("tools", out var toolsElement))
-            {
-                foreach (var toolJson in toolsElement.EnumerateArray())
-                {
-                    if (toolJson.TryGetProperty("name", out var nameEl) &&
-                        toolJson.TryGetProperty("description", out var descEl))
-                    {
-                        var name = nameEl.GetString() ?? "unknown";
-                        var description = descEl.GetString() ?? "";
-                        var inputSchema = toolJson.TryGetProperty("inputSchema", out var schemaEl) ? schemaEl : default;
-
-                        tools.Add(new DiscoveredTool(name, description, inputSchema));
-                    }
-                }
-
-                Log.Log(LogLevel.Information, RiderLogMessage.McpToolsDiscovered, new { tools.Count }, tag: Tag);
-            }
+            List<DiscoveredTool> tools = listed.Select(tool => tool.ToDiscovered()).OfType<DiscoveredTool>().ToList();
+            var found = new McpToolsDiscoveredHoles(tools.Count);
+            Log.Log(LogLevel.Information, RiderLogMessage.McpToolsDiscovered, found, tag: Tag);
+            return tools;
         }
         catch (Exception ex)
         {
-            Log.Log(LogLevel.Warning, RiderLogMessage.McpStreamDiscoveryFailed, new { Reason = ex.Message },
-                tag: Tag);
+            var failed = new McpStreamDiscoveryFailedHoles(ex.Message);
+            Log.Log(LogLevel.Warning, RiderLogMessage.McpStreamDiscoveryFailed, failed, tag: Tag);
+            return [];
         }
-
-        return tools;
     }
 
-    private async Task<List<DiscoveredTool>> DiscoverViaSseAsync(CancellationToken ct)
+    /// <summary>The opening call; keeps the session Rider names, and logs what it said when it refused.</summary>
+    private async Task<bool> InitializeAsync(CancellationToken ct)
     {
-        var tools = new List<DiscoveredTool>();
-
-        try
+        var initialize = new McpRequest<InitializeParams>(1, "initialize", InitializeParams.OfThisClient);
+        using var response = await SendAsync(initialize, ct);
+        if (!response.IsSuccessStatusCode)
         {
-            // GET /sse to initiate SSE stream
-            var httpRequest = CreateRequest(HttpMethod.Get, $"{_endpoint}/sse");
-            using var sseResponse =
-                await _httpClient.SendAsync(httpRequest, HttpCompletionOption.ResponseHeadersRead, ct);
-            sseResponse.EnsureSuccessStatusCode();
-
-            // Note: Full SSE implementation would require streaming line-by-line parsing
-            // For now, we'll attempt a basic response read
-            var sseText = await sseResponse.Content.ReadAsStringAsync(ct);
-            Log.Log(LogLevel.Information, RiderLogMessage.McpSsePartial,
-                new { Text = sseText[..Math.Min(100, sseText.Length)] }, tag: Tag);
-        }
-        catch (Exception ex)
-        {
-            Log.Log(LogLevel.Warning, RiderLogMessage.McpSseDiscoveryFailed, new { Reason = ex.Message }, tag: Tag);
+            var refused = new McpInitializeFailedHoles(response.StatusCode,
+                await response.Content.ReadAsStringAsync(ct));
+            Log.Log(LogLevel.Warning, RiderLogMessage.McpInitializeFailed, refused, tag: Tag);
+            return false;
         }
 
-        return tools;
+        if (!response.Headers.TryGetValues(SessionHeader, out var sessions)) return true;
+        _sessionId = sessions.FirstOrDefault();
+        var opened = new McpSessionEstablishedHoles(_sessionId);
+        Log.Log(LogLevel.Information, RiderLogMessage.McpSessionEstablished, opened, tag: Tag);
+        return true;
     }
 
+    /// <summary>Posts one call to <c>/stream</c>, with the project and the session when there are.</summary>
+    private Task<HttpResponseMessage> SendAsync<TParams>(McpRequest<TParams> call, CancellationToken ct)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Post, $"{_endpoint}/stream")
+        {
+            Content = JsonContent.Create(call, options: RiderMcpJson.Options)
+        };
+        if (!string.IsNullOrWhiteSpace(_projectPath)) request.Headers.Add(ProjectPathHeader, _projectPath);
+        if (!string.IsNullOrWhiteSpace(_sessionId)) request.Headers.Add(SessionHeader, _sessionId);
+
+        // The stream answers in JSON or as server-sent events, and wants both named.
+        request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+        request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("text/event-stream"));
+        return _httpClient.SendAsync(request, ct);
+    }
+
+    /// <summary>Lets go of the HTTP client.</summary>
     public void Dispose() => _httpClient.Dispose();
 }

@@ -4,7 +4,9 @@ using LouisAgent.Api.Messages.Holes.Budgets;
 using LouisAgent.Api.Messages.Holes.Door;
 using LouisAgent.Api.Messages.Holes.Feeds;
 using LouisAgent.Api.Messages.Holes.Files;
+using LouisAgent.Api.Messages.Holes.Replay;
 using LouisAgent.Api.Messages.Holes.Routes;
+using LouisAgent.Api.Messages.Holes.Screens;
 using LouisAgent.Api.Messages.Holes.Sessions;
 using LouisAgent.Api.Messages.Holes.Turns;
 using LouisAgent.Api.Messages.Holes.Workspace;
@@ -61,15 +63,19 @@ public enum ApiUserText
     UnknownImport,
 
     [Description("No screen '{Name}' here; GET /v1/admin/screens lists the ones there are.")]
+    [Holes(typeof(UnknownScreenHoles))]
     UnknownScreen,
 
     [Description("The screen '{Name}' has no action '{Action}'; GET /v1/admin/screens lists what each can do.")]
+    [Holes(typeof(UnknownScreenActionHoles))]
     UnknownScreenAction,
 
     [Description("'{Action}' acts on a row, so it needs a row_id.")]
+    [Holes(typeof(ScreenActionNeedsRowHoles))]
     ScreenActionNeedsRow,
 
     [Description("The screen '{Name}' has no row '{Row}'.")]
+    [Holes(typeof(UnknownScreenRowHoles))]
     UnknownScreenRow,
 
     [Description("Send the files to upload: 'files', each with its 'slot', 'file_name' and 'content'.")]
@@ -105,7 +111,7 @@ public enum ApiUserText
     SecretFileHidden,
 
     [Description("""
-                 The admin portal is closed: set ADMIN_API_KEY (or AGENT_API_KEY) in config/.env.secrets and recreate the container.
+                 The admin portal is closed: set Api:Admin:Key (or Api:ApiKey) in the host's settings and restart it.
                  """)]
     AdminClosed,
 
@@ -134,6 +140,7 @@ public enum ApiUserText
     ReplayNeedsRunTag,
 
     [Description("Unknown replay.web '{Value}'. Use one of: {Supported}.")]
+    [Holes(typeof(UnknownReplayWebHoles))]
     UnknownReplayWeb,
 
     [Description("""

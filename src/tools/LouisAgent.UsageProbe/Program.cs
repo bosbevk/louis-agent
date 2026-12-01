@@ -38,9 +38,9 @@ using LouisAgent.UsageProbe.Messages;
 //   dotnet run --project src/tools/LouisAgent.UsageProbe -- --host-culture [en-ZA]
 //       (write the PC's culture to config/.env)
 //
-// Uses LLM_PROVIDER / LLM_MODEL / LLM_ENDPOINT from config/.env; variables set in the shell win. Every request goes to
-// the real provider, so with Anthropic this costs money (about $0.05 on Haiku 4.5 with the default prompt). --ledger
-// only reads the file and the price table (Agent:PricesUrl, Agent:PricesFile or config/prices.json).
+// Uses the model profile Llm:Profile names in the host's settings; variables set in the shell win. Every request goes
+// to the real provider, so with Anthropic this costs money (about $0.05 on Haiku 4.5 with the default prompt).
+// --ledger only reads the file and the price table (Agent:PricesUrl, Agent:PricesFile or config/prices.json).
 
 HostEnvironment.Load();
 // Read before the line below makes it invariant: --host-culture writes this machine's culture (the Windows region's).
@@ -92,7 +92,8 @@ bool anthropic = string.Equals(llm.Provider, LlmOptions.Anthropic, StringCompari
 
 // Anthropic only caches a prefix above a minimum (4,096 tokens on Haiku 4.5); small local models have small context
 // windows, so they get a short prompt.
-int lines = args.Length == 2 && args[0] == "--lines" ? int.Parse(args[1]) : anthropic ? 600 : 40;
+int promptLines = anthropic ? 600 : 40;
+int lines = args.Length == 2 && args[0] == "--lines" ? int.Parse(args[1]) : promptLines;
 string filler = string.Join("\n",
     Enumerable.Range(1, lines).Select(i => $"Reference line {i}: the quick brown fox jumps over the lazy dog."));
 string prompt = NewPrompt();
@@ -291,14 +292,14 @@ static int WriteHostCulture(string name)
         return 1;
     }
 
-    bool replaced = EnvFile.Write(envFile, "HOST_CULTURE", name,
+    bool replaced = EnvFile.Write(envFile, "Agent__HostCulture", name,
         MessageText.Format(ProbeUserText.HostCultureComment));
     var updated = new HostCultureUpdatedHoles(name, envFile);
     var added = new HostCultureAddedHoles(name, envFile);
     Console.WriteLine(replaced
         ? MessageText.Format(ProbeUserText.HostCultureUpdated, updated)
         : MessageText.Format(ProbeUserText.HostCultureAdded, added));
-    if (Environment.GetEnvironmentVariable("DISPLAY_CURRENCY") is { Length: > 0 } other)
+    if (Environment.GetEnvironmentVariable("Agent__DisplayCurrency") is { Length: > 0 } other)
     {
         var overrides = new DisplayCurrencyOverridesHoles(other);
         Console.WriteLine(MessageText.Format(ProbeUserText.DisplayCurrencyOverrides, overrides));

@@ -75,7 +75,7 @@ public sealed class AgentEngineFactory
         [.. Catalog.Toolsets.Where(t => t.IsAvailable(Context)).Select(t => t.Name)];
 
     /// <summary>
-    /// The LLM profiles a session can name besides the instance's own model (<c>LLM_SESSION_PROFILES</c>).
+    /// The model profiles a session can name besides the instance's own model (<c>Llm:Profiles</c>).
     /// </summary>
     public IReadOnlyList<string> SessionLlms => [.. _sessionLlms.Keys];
 

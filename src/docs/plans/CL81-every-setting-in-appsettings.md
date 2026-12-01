@@ -291,6 +291,23 @@ behaviour unchanged, one source for every environment. Skill 18 in [GOAL.md](../
   runs; Docker's and a local run's endpoints differ in `appsettings.Development.json`. "No agent.Profile(...), and no
   default profiles in core." The starter lists anthropic as the sites do, and the MCP server none, since its tool host
   loads no model.
+- **2026-12-01, review B7, the old debt in the files the rename touches: "Fix them whole now".** Each file the
+  retired names leave is fixed whole in the same commit: long comment lines wrapped, ids out, summaries under the
+  cap, holes records for anonymous ones, nested conditionals flattened, regexes replaced where plain code does it.
+- **2026-12-01, review B7, `ChatText`: "Two strings now, a row".** B7 changes only its two strings that named the
+  old key; turning the shared chat's words into a `PartWords` dictionary factory, which would also give each word its
+  key, is CL86 with the phase *Later*. `GettingStarted`'s words convert in step 8d, which rewrites that page's
+  settings section.
+- **2026-12-01, review B7, the prompts that named retired settings: "Re-record both now".** The web pack's skill and
+  core's agents skill name the new keys, which changes the system prompt, so the coding and triage evals are run
+  live again and their new recordings kept; the last runs cost about $0.014 and $0.028 before the judge. The site
+  guide's eval reads the same skill, and is re-recorded too ("Yes, re-record it too").
+- **2026-12-01, second review C-A, which hand-read environment variables become settings: "Only a host's own
+  settings".** Rider's three (`RIDER_MCP_*`), the orchestrator's, `ACP_MOUNT_MAPPINGS` and the interpreters' paths
+  (`PYTHON_PATH`, `PYTHON_VENV`, `POWERSHELL_PATH`, the bash paths) become options in their parts' sections.
+  `OTEL_*`, `PATH`, `CONFIG_DIRECTORY` and EF's design-time factory stay as they are, each with a one-line comment
+  saying why: read before configuration exists, or another tool's own contract. `AGENT_WORKING_DIRECTORY` stays a
+  per-process value.
 
 ---
 [Docs index](../README.md) · Related: [Plans](README.md) · [Work log](../work-log.md)

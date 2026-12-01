@@ -91,7 +91,9 @@ public static class FrameworkFeatures
                 "A turn's text leaves the engine at a steady pace in whole words, not in the model's bursts.", CoreDoc),
 
             Feature.AnyModelOneSetting => new(Models, "Any model, one setting", "LlmClientFactory",
-                "Anthropic, any OpenAI-compatible endpoint, or a local model through Ollama, picked by LLM_PROVIDER.",
+                """
+                Anthropic, any OpenAI-compatible endpoint, or a local model through Ollama, picked by a profile's Provider.
+                """,
                 $"{Adr}0003-provider-strategies.md"),
             Feature.PromptCaching => new(Models, "Prompt caching", "IPromptCachingStrategy",
                 """

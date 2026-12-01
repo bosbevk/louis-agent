@@ -10,8 +10,8 @@ namespace LouisAgent.Api.Visitors;
 /// address to find whose it is. With no key, there's no tag.
 /// </summary>
 /// <remarks>
-/// HMAC-SHA256 with <c>VISITOR_SALT</c> as its key: Louis's pick, over a plain SHA-256 of the salt, the day and the
-/// address (a home-made keyed hash where a standard one exists) and over one tag for every day (a lasting pseudonym).
+/// HMAC-SHA256 with <c>Api:Door:VisitorSalt</c> as its key, a standard keyed hash rather than a plain SHA-256 of the
+/// salt, the day and the address, and one tag a day rather than a lasting pseudonym.
 /// ENISA's pseudonymisation report names keyed hashing for IP addresses.
 /// </remarks>
 /// <seealso href="https://www.enisa.europa.eu/publications/pseudonymisation-techniques-and-best-practices">ENISA: pseudonymisation techniques and best practices</seealso>
@@ -21,8 +21,8 @@ public static class VisitorTag
     private const string DayFormat = "yyyy-MM-dd";
 
     /// <summary>
-    /// A visitor's stable key (FX274): a keyed hash of their address with no date, kept with their chat so a chat read
-    /// back after a restart is still theirs, and never the address; none without a salt.
+    /// A visitor's stable key: a keyed hash of their address with no date, kept with their chat so a chat read back
+    /// after a restart is still theirs, and never the address; none without a salt.
     /// </summary>
     public static string? KeyOf(string? salt, string address) => Mac(salt, $"visitor|{address}");
 

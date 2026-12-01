@@ -33,6 +33,7 @@ public enum ConfigErrorMessage
     LlmProfileInvalid,
 
     [Description("'{Key}' is not a setting name.")]
+    [Holes(typeof(NotASettingNameHoles))]
     NotASettingName,
 
     [Description("A setting's value is one line.")]

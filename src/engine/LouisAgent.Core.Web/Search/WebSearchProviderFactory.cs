@@ -24,7 +24,7 @@ namespace LouisAgent.Core.Web.Search;
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0024-choices-are-enums.md">ADR 0024: choices are enums</seealso>
 public static class WebSearchProviderFactory
 {
-    /// <summary>The engine names you may put in `WEB_SEARCH_PROVIDER`, for the error message.</summary>
+    /// <summary>The engine names you may put in `Agent:WebSearchProvider`, for the error message.</summary>
     public static IReadOnlyList<string> SupportedProviders { get; } = SettingChoice.Names<WebSearchProviderKind>();
 
     /// <summary>Other names for an engine: `ddg` means DuckDuckGo.</summary>

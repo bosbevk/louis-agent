@@ -3,9 +3,8 @@ using LouisAgent.Web.Controls.Lists;
 namespace LouisAgent.Web.Framework.Content;
 
 /// <summary>
-/// What Getting started tells beside its program (F164.1, step 9): whose is what, and the steps that run the coding
-/// agent from its own settings, each written from the repo as it stands (the catalogue, the settings' order in
-/// <c>EnvFile</c>, the demo's <c>config/</c> and its launch profile).
+/// What Getting started tells beside its program: whose is what, and the steps that run the coding agent from its
+/// own settings, each written from the repo as it stands.
 /// </summary>
 /// <remarks>
 /// The page's lists as data, so the page only configures the framework's parts (ADR 0125).
@@ -36,7 +35,9 @@ public static class GettingStarted
             Copy `demos/louis-agent/config/.env.example` to `.env` beside it, and `.env.secrets.example` to `.env.secrets`.
             """),
         new("Name a model.",
-            "Put `ANTHROPIC_API_KEY` in `.env.secrets`, or pick a local model through Ollama with `LLM_PROFILE=ollama`."),
+            """
+            Put your Anthropic key in `.env.secrets` as `Llm__Profiles__anthropic__ApiKey`, or run a local model through Ollama with `Llm__Profile=ollama`.
+            """),
         new("Run it.",
             """
             From `demos/louis-agent/hosts/LouisAgent.CodingCli`, type `dotnet run`. Its launch profile points it at the demo's `config/` folder.
@@ -47,9 +48,9 @@ public static class GettingStarted
     public static readonly IReadOnlyList<Term> SettingsOrder =
     [
         new(["your shell"],
-            "What is set already wins, so one run can switch, as `LLM_PROFILE=ollama dotnet run` does."),
+            "What is set already wins, so one run can switch, as `Llm__Profile=ollama dotnet run` does."),
         new([".env.secrets"], "Your keys, kept out of git."),
         new([".env"], "The demo's settings."),
-        new([".env.{LLM_PROFILE}"], "The model's own, such as `.env.ollama` or `.env.anthropic`, read last.")
+        new(["appsettings.json"], "Every setting at its default, beside the program, read last.")
     ];
 }

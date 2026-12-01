@@ -58,7 +58,7 @@ internal sealed class AcpServer
     /// </summary>
     /// <param name="agent">The engine every session shares.</param>
     /// <param name="limits">The ACP server's limits: how much of an attached file the model reads.</param>
-    /// <param name="usageInChat">USAGE_IN_CHAT: add each turn's usage line to the chat after the answer.</param>
+    /// <param name="usageInChat">Agent:UsageInChat: add each turn's usage line to the chat after the answer.</param>
     /// <param name="input">
     /// The client's messages, one JSON-RPC message per line; stdin in Rider, a script in a test.
     /// </param>

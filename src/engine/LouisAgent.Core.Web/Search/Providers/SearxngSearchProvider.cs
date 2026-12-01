@@ -19,22 +19,26 @@ using LouisAgent.Core.Web.Messages;
 namespace LouisAgent.Core.Web.Search.Providers;
 
 /// <summary>
-/// SearXNG as the search engine (F32 step 1): the metasearch we run ourselves in a compose stack, for development,
-/// tests and benchmarks; the sold endpoint keeps a licensed API, since the engines SearXNG asks don't license their
-/// results (ADR 0023). <c>GET {SEARXNG_URL}/search?q=…&amp;format=json</c>: <see cref="WebSearchQuery.Site"/> goes into
-/// the query as <c>site:</c>, <see cref="WebSearchQuery.Recency"/> becomes <c>time_range</c> (day, week, month, year:
-/// SearXNG's own words). SearXNG names the engines it asked and couldn't reach (<c>unresponsive_engines</c>): when none
-/// answered, the search fails with each one's reason; when some did, the others are logged. JSON is off in SearXNG
-/// unless its settings list it (a 403 otherwise). See https://docs.searxng.org/dev/search_api.html.
+/// Searches through SearXNG, the metasearch we run ourselves for development, tests and benchmarks; the sold
+/// endpoint keeps a licensed API, since the engines SearXNG asks don't license their results (ADR 0023). When none
+/// of its engines answered the search fails with each one's reason, and when some did the others are logged.
 /// </summary>
+/// <seealso href="https://docs.searxng.org/dev/search_api.html">SearXNG's search API</seealso>
 public sealed class SearxngSearchProvider(Uri baseUrl, HttpClient? http = null) : IWebSearchProvider
 {
+    /// <summary>How long a search may take before it is given up.</summary>
+    private const int TimeoutSeconds = 30;
+
     private static readonly ILogger Log = AgentLogging.For<SearxngSearchProvider>();
 
-    private readonly HttpClient _http = http ?? new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+    private readonly HttpClient _http = http ?? new HttpClient { Timeout = TimeSpan.FromSeconds(TimeoutSeconds) };
 
+    /// <summary>This is the SearXNG one.</summary>
     public string Name => "SearXNG";
 
+    /// <summary>
+    /// The results for the query; a SearXNG with JSON switched off, or one that fails, says so in the exception.
+    /// </summary>
     public async Task<IReadOnlyList<WebSearchResult>> SearchAsync(WebSearchQuery query,
         CancellationToken cancellationToken = default)
     {
@@ -64,22 +68,26 @@ public sealed class SearxngSearchProvider(Uri baseUrl, HttpClient? http = null) 
         return answer.Results;
     }
 
-    /// <summary>The search URL under SearXNG's own address, which may carry a path (<c>/searxng/</c>).</summary>
+    /// <summary>
+    /// The search URL under SearXNG's own address, which may carry a path (<c>/searxng/</c>): a site goes into the
+    /// query as <c>site:</c>, and a recency becomes SearXNG's own <c>time_range</c>.
+    /// </summary>
     internal static Uri RequestUri(Uri baseUrl, WebSearchQuery query)
     {
         string text = string.IsNullOrWhiteSpace(query.Site) ? query.Text : $"{query.Text} site:{query.Site.Trim()}";
         var parameters = new List<string>
         {
-            "q=" + Uri.EscapeDataString(text),
+            $"q={Uri.EscapeDataString(text)}",
             "format=json"
         };
-        if (query.Recency is { } recency) parameters.Add("time_range=" + recency.Wire());
+        if (query.Recency is { } recency) parameters.Add($"time_range={recency.Wire()}");
         string root = baseUrl.ToString().TrimEnd('/');
         return new Uri($"{root}/search?{string.Join("&", parameters)}");
     }
 
-    /// <summary>The results, cleaned and cut to <paramref name="maxResults"/>, and the engines that didn't
-    /// answer.</summary>
+    /// <summary>
+    /// The results, cleaned and cut to <paramref name="maxResults"/>, and the engines that didn't answer.
+    /// </summary>
     internal static SearxngAnswer Parse(string json, int maxResults)
     {
         using var doc = JsonDocument.Parse(json);

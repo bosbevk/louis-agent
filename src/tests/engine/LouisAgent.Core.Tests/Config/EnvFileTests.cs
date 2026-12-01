@@ -2,14 +2,16 @@ using LouisAgent.Core.Config;
 
 namespace LouisAgent.Core.Tests.Config;
 
-// F14 step 5: usage-probe --host-culture writes HOST_CULTURE into config/.env; only that line may change.
+/// <summary>Setting one line of an env file changes that line and nothing else.</summary>
 public class EnvFileTests
 {
-    private const string Comment = "The PC's culture (F14).";
+    private const string Comment = "The PC's culture.";
 
+    /// <summary>Sets the host's culture in the text given.</summary>
     private static string Set(string content, string value = "en-ZA") =>
         EnvFile.SetValue(content, "HOST_CULTURE", value, Comment, out _);
 
+    /// <summary>A line already there is replaced, and every other line kept.</summary>
     [Test]
     public void ExistingLine_IsReplaced_EverythingElseKept()
     {
@@ -21,45 +23,53 @@ public class EnvFileTests
         Assert.That(updated, Is.EqualTo("# LLM\nLLM_PROFILE=ollama\nHOST_CULTURE=en-ZA\nAGENT_FUNCTION=louis\n"));
     }
 
+    /// <summary>A setting not there yet is added at the end, under its comment.</summary>
     [Test]
     public void Missing_IsAppendedWithItsComment()
     {
         string updated = EnvFile.SetValue("LLM_PROFILE=ollama\n", "HOST_CULTURE", "en-ZA", Comment, out bool replaced);
 
         Assert.That(replaced, Is.False);
-        Assert.That(updated, Is.EqualTo("LLM_PROFILE=ollama\n\n# The PC's culture (F14).\nHOST_CULTURE=en-ZA\n"));
+        Assert.That(updated, Is.EqualTo("LLM_PROFILE=ollama\n\n# The PC's culture.\nHOST_CULTURE=en-ZA\n"));
     }
 
+    /// <summary>A file with no final newline still gets the setting on a line of its own.</summary>
     [Test]
     public void NoFinalNewline_StillAppendsOnItsOwnLine()
     {
-        Assert.That(Set("LLM_PROFILE=ollama"), Is.EqualTo("LLM_PROFILE=ollama\n\n# The PC's culture (F14).\nHOST_CULTURE=en-ZA\n"));
+        Assert.That(Set("LLM_PROFILE=ollama"),
+            Is.EqualTo("LLM_PROFILE=ollama\n\n# The PC's culture.\nHOST_CULTURE=en-ZA\n"));
     }
 
+    /// <summary>A Windows checkout's CRLF endings are kept, and the new lines match them.</summary>
     [Test]
     public void CrlfFile_KeepsCrlf()
     {
-        // config/.env on a Windows checkout has CRLF endings; the new lines must match.
-        Assert.That(Set("LLM_PROFILE=ollama\r\nHOST_CULTURE=en-GB\r\nX=1\r\n"), Is.EqualTo("LLM_PROFILE=ollama\r\nHOST_CULTURE=en-ZA\r\nX=1\r\n"));
-        Assert.That(Set("LLM_PROFILE=ollama\r\n"), Is.EqualTo("LLM_PROFILE=ollama\r\n\r\n# The PC's culture (F14).\r\nHOST_CULTURE=en-ZA\r\n"));
+        Assert.That(Set("LLM_PROFILE=ollama\r\nHOST_CULTURE=en-GB\r\nX=1\r\n"),
+            Is.EqualTo("LLM_PROFILE=ollama\r\nHOST_CULTURE=en-ZA\r\nX=1\r\n"));
+        Assert.That(Set("LLM_PROFILE=ollama\r\n"),
+            Is.EqualTo("LLM_PROFILE=ollama\r\n\r\n# The PC's culture.\r\nHOST_CULTURE=en-ZA\r\n"));
     }
 
+    /// <summary>A commented-out example is documentation, not the setting, so it stays.</summary>
     [Test]
     public void CommentedExample_IsLeftAlone()
     {
-        // config/.env.example style: "# HOST_CULTURE=en-ZA" is documentation, not the setting.
         string updated = Set("# HOST_CULTURE=en-US\nLLM_PROFILE=ollama\n");
 
         Assert.That(updated, Does.StartWith("# HOST_CULTURE=en-US\nLLM_PROFILE=ollama\n"));
         Assert.That(updated, Does.EndWith("\nHOST_CULTURE=en-ZA\n"));
     }
 
+    /// <summary>A comment that repeats the line is not the one that changes.</summary>
     [Test]
     public void ACommentRepeatingTheLine_IsNotTheOneChanged()
     {
-        Assert.That(Set("# HOST_CULTURE=en-GB\nHOST_CULTURE=en-GB\n"), Is.EqualTo("# HOST_CULTURE=en-GB\nHOST_CULTURE=en-ZA\n"));
+        Assert.That(Set("# HOST_CULTURE=en-GB\nHOST_CULTURE=en-GB\n"),
+            Is.EqualTo("# HOST_CULTURE=en-GB\nHOST_CULTURE=en-ZA\n"));
     }
 
+    /// <summary>A setting whose name only starts the same is another setting.</summary>
     [Test]
     public void ASettingThatOnlyStartsTheSame_IsNotReplaced()
     {
@@ -68,19 +78,34 @@ public class EnvFileTests
         Assert.That(updated, Does.StartWith("HOST_CULTURE_OLD=x\n").And.EndWith("\nHOST_CULTURE=en-ZA\n"));
     }
 
+    /// <summary>An empty file gets the setting with its comment.</summary>
     [Test]
     public void EmptyFile_GetsTheSetting()
     {
-        Assert.That(Set(""), Is.EqualTo("\n# The PC's culture (F14).\nHOST_CULTURE=en-ZA\n"));
+        Assert.That(Set(""), Is.EqualTo("\n# The PC's culture.\nHOST_CULTURE=en-ZA\n"));
     }
 
+    /// <summary>A name with a space, or a value over two lines, is refused before anything is written.</summary>
     [Test]
     public void BadKeyOrMultiLineValue_Throw()
     {
         Assert.That(() => EnvFile.SetValue("", "host culture", "x", Comment, out _), Throws.ArgumentException);
-        Assert.That(() => EnvFile.SetValue("", "HOST_CULTURE", "en-ZA\nEVIL=1", Comment, out _), Throws.ArgumentException);
+        Assert.That(() => EnvFile.SetValue("", "HOST_CULTURE", "en-ZA\nEVIL=1", Comment, out _),
+            Throws.ArgumentException);
     }
 
+    /// <summary>A section's key, as the probe writes the host's culture, is a setting name like any other.</summary>
+    [Test]
+    public void ASectionsKey_IsASettingName()
+    {
+        string updated = EnvFile.SetValue("Agent__HostCulture=en-GB\n", "Agent__HostCulture", "en-ZA", Comment,
+            out bool replaced);
+
+        Assert.That(replaced, Is.True);
+        Assert.That(updated, Is.EqualTo("Agent__HostCulture=en-ZA\n"));
+    }
+
+    /// <summary>Writing to a file on disk adds the setting, then replaces it.</summary>
     [Test]
     public void Write_UpdatesTheFileOnDisk()
     {
@@ -103,7 +128,8 @@ public class EnvFileTests
     }
 
     /// <summary>
-    /// A host told where its config is goes there, whatever folder it runs from: a framework can't assume your folders.
+    /// A host told where its config is goes there, whatever folder it runs from: a framework can't assume your
+    /// folders.
     /// </summary>
     [Test]
     public void TheConfigDirectorySetting_WinsOverTheSearch()
@@ -124,7 +150,7 @@ public class EnvFileTests
         }
     }
 
-    /// <summary>With nothing set it searches upward, as before, so a demo run from its folder finds its own.</summary>
+    /// <summary>With nothing set it searches upward, so a demo run from its folder finds its own.</summary>
     [Test]
     public void NoConfigDirectorySetting_SearchesUpward()
     {

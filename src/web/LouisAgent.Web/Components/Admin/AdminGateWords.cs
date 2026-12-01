@@ -11,7 +11,7 @@ public static class AdminGateWords
         PartWords<AdminGatePart, string>.Of(part => part switch
         {
             AdminGatePart.KeyHelp =>
-                "The portal's key is `ADMIN_API_KEY` (or `AGENT_API_KEY`) in `config/.env.secrets`. Enter it here. " +
+                "The portal's key is `Api:Admin:Key` (or `Api:ApiKey`) in the host's settings. Enter it here. " +
                 "It's kept in this browser, apart from the chat's key.",
             AdminGatePart.KeyLabel => "The key",
             AdminGatePart.Save => "Save and reload",

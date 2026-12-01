@@ -1,8 +1,8 @@
 namespace LouisAgent.Core.Web.Search;
 
 /// <summary>
-/// The search engines <c>WEB_SEARCH_PROVIDER</c> can name (F32 step 1b; ADR 0024), in the order the "supported" message
-/// lists them; <c>ddg</c> is an alias of <see cref="DuckDuckGo"/>. Parsed once in <see cref="WebSearchProviderFactory"/>.
+/// The search engines <c>Agent:WebSearchProvider</c> can name (ADR 0024), in the order the "supported" message
+/// lists them; <c>ddg</c> is an alias of <see cref="DuckDuckGo"/>.
 /// </summary>
 public enum WebSearchProviderKind
 {

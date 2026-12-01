@@ -26,7 +26,7 @@ namespace LouisAgent.Core.Web.Rendering;
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0024-choices-are-enums.md">ADR 0024: choices are enums</seealso>
 public static class PageRendererFactory
 {
-    /// <summary>The renderer names you may put in `PAGE_RENDERER`, for the error message.</summary>
+    /// <summary>The renderer names you may put in `Agent:PageRenderer`, for the error message.</summary>
     public static IReadOnlyList<string> SupportedRenderers { get; } = SettingChoice.Names<PageRendererKind>();
 
     /// <summary>The renderers, in the order we fall back to them.</summary>

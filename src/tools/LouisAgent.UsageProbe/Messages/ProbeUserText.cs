@@ -91,7 +91,7 @@ public enum ProbeUserText
     [Description("No config/.env found: copy config/.env.example to config/.env first.")]
     NoEnvFile,
 
-    [Description("Note: DISPLAY_CURRENCY={Code} is set and overrides it.")]
+    [Description("Note: Agent:DisplayCurrency={Code} is set and overrides it.")]
     [Holes(typeof(DisplayCurrencyOverridesHoles))]
     DisplayCurrencyOverrides,
 
@@ -121,11 +121,11 @@ public enum ProbeUserText
 
     [Description("All")] SectionAll,
 
-    [Description("Updated HOST_CULTURE={Name} in {File}")]
+    [Description("Updated Agent__HostCulture={Name} in {File}")]
     [Holes(typeof(HostCultureUpdatedHoles))]
     HostCultureUpdated,
 
-    [Description("Added HOST_CULTURE={Name} in {File}")]
+    [Description("Added Agent__HostCulture={Name} in {File}")]
     [Holes(typeof(HostCultureAddedHoles))]
     HostCultureAdded,
 }

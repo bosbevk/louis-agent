@@ -25,8 +25,9 @@ public static class UsageLedger
     private static readonly ILogger Log = AgentLogging.For<PricingUsageSink>();
 
     /// <summary>
-    /// The usage ledger, {LOG_DIRECTORY}/usage-YYYY-MM.jsonl, each record priced from the price table, under a running
-    /// total that has already counted this month's file. None when USAGE_LEDGER=off or there is no LOG_DIRECTORY
+    /// The usage ledger, usage-YYYY-MM.jsonl in Agent:LogDirectory, each record priced from the price table, under a
+    /// running total that has already counted this month's file. None when Agent:UsageLedger is off or there is no log
+    /// folder
     /// (with a warning, since the ledger was wanted). A malformed price table throws, so a host doesn't start on wrong
     /// prices; a line of the month that isn't a record is logged and left out, so it doesn't stop the host.
     /// </summary>

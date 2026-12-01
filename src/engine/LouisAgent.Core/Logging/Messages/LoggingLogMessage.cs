@@ -1,4 +1,3 @@
-
 using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Logging.Messages.Holes;
 using System.ComponentModel;
@@ -12,9 +11,11 @@ public enum LoggingLogMessage
 {
     [Description(
         "{Tool} returned {Chars} characters, {Outcome} to {ReturnedChars}; arguments {Arguments}; request: {UserRequest}")]
+    [Holes(typeof(OversizedToolResultHoles))]
     OversizedToolResult,
 
     [Description("{Tool} was cut off by the output limit ({MaxOutputTokens} tokens); arguments {Arguments}")]
+    [Holes(typeof(TruncatedToolCallHoles))]
     TruncatedToolCall,
 
     [Description("Logging to {Path}")]

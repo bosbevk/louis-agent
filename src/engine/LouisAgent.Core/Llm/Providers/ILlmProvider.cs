@@ -9,11 +9,9 @@ using Microsoft.Extensions.AI;
 namespace LouisAgent.Core.Llm.Providers;
 
 /// <summary>
-/// One model provider as the engine sees it (CL57): its name in <c>LLM_PROVIDER</c>, how to build its client from the
-/// settings, how it reports usage, how it caches a prompt, and what a resumed chat does with thinking that no longer
-/// matches its tools. Each lives in its own library on core
-/// (<c>LouisAgent.Core.Anthropic</c>, <c>.core.ollama</c>, <c>.core.openai</c>), and a host hands the ones it wants
-/// to <c>HostServices.Providers</c>; core itself ships no SDK.
+/// One model provider as the engine sees it: its name in a profile's <c>Provider</c>, how to build its client, and
+/// what it does differently about usage, caching, thinking, tool search and failures. Each lives in its own library on
+/// core, and a host hands the ones it wants in; core itself ships no SDK.
 /// </summary>
 /// <remarks>
 /// Strategy (Gang of Four), the shape ADR 0003 names: where providers differ, one interface with an implementation
@@ -24,7 +22,7 @@ namespace LouisAgent.Core.Llm.Providers;
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0092-a-project-holds-what-is-reused-together.md">ADR 0092: a project holds what is reused together</seealso>
 public interface ILlmProvider
 {
-    /// <summary>The name <c>LLM_PROVIDER</c> picks it by, compared without case.</summary>
+    /// <summary>The name a profile's <c>Provider</c> picks it by, compared without case.</summary>
     string Name { get; }
 
     /// <summary>The SDK's chat client for these settings; refuses settings it can't work with.</summary>
@@ -45,12 +43,12 @@ public interface ILlmProvider
     IStaleThinking CreateStaleThinking(LlmOptions options) => StripStaleThinking.Instance;
 
     /// <summary>
-    /// How a chat's tools wait to be found on this provider (F97.3); none unless it can load a tool on demand.
+    /// How a chat's tools wait to be found on this provider; none unless it can load a tool on demand.
     /// </summary>
     IToolSearch CreateToolSearch(LlmOptions options) => NoToolSearch.Instance;
 
     /// <summary>
-    /// How this provider names its failures (F8): which are worth asking again and which are an account limit; none
+    /// How this provider names its failures: which are worth asking again and which are an account limit; none
     /// unless it says.
     /// </summary>
     IModelFailures CreateFailures(LlmOptions options) => NoModelFailures.Instance;

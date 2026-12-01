@@ -209,7 +209,7 @@ internal sealed class SessionHandlers(AgentHostContext host, ApiLimits limits)
             prompt = $"{MessageText.Format(ApiModelText.UserPlace, where)}\n\n{prompt}";
         }
 
-        // The engine paces the words when its host turned STREAM_PACE on, and says so before the first word, so a page
+        // The engine paces the words when its host set Agent:StreamPace, and says so before the first word, so a page
         // leaves its own pacer off and the words are paced once.
         if (host.Agent.StreamPace) http.Response.Headers[ApiHeaders.StreamPaced] = ApiHeaders.StreamPacedOn;
 
@@ -269,7 +269,7 @@ internal sealed class SessionHandlers(AgentHostContext host, ApiLimits limits)
     {
         var who = engines.Catalog.Identity(identity);
         List<string> toolsets = who is null ? [] : [.. engines.Catalog.ToolsetsOf(who)];
-        // Optional: an instance with no AGENT_PEERS leaves it out, and the visitor still gets the identity.
+        // Optional: an instance with no Agent:AgentPeers leaves it out, and the visitor still gets the identity.
         if (who is { Calls.Count: > 0 }) toolsets.Add($"{AgentSessions.AgentsToolset}{ToolsetCatalog.OptionalMark}");
         // An operator's run (an eval) keeps its run, its task and its recording, and is no visitor's session.
         if (operatorsRun)

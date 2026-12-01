@@ -9,20 +9,23 @@ using Microsoft.Extensions.Logging.Abstractions;
 namespace LouisAgent.Packs.Leads;
 
 /// <summary>
-/// The guide's way to tell the owner someone is interested (F112): one toolset, <c>leads</c>, with one tool that sends
-/// a lead. Off without <c>LEADS_TO</c>; without <c>RESEND_API_KEY</c> the lead goes to the log and the model is told
-/// so.
+/// The guide's way to tell the owner someone is interested: one toolset, <c>leads</c>, with one tool that sends a
+/// lead. Off without <c>Packs:Leads:To</c>; without <c>Packs:Leads:ApiKey</c> the lead goes to the log and the
+/// model is told so.
 /// </summary>
 /// <remarks>
-/// The same shape as every pack (ADR 0027): a list of toolsets and the files the model reads, naming no identity and no
-/// other pack. The sender is picked here by the options (Strategy): Resend with a key, the log without one. A tool
-/// and not a prompt rule (ADR 0080): the guide sends the lead instead of telling the visitor to go and write a mail.
+/// The same shape as every pack (ADR 0027): a list of toolsets and the files the model reads, naming no identity
+/// and no other pack. The sender is picked here by the options (Strategy): Resend with a key, the log without one. A
+/// tool and not a prompt rule (ADR 0080): the guide sends the lead instead of telling the visitor to write a mail.
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0027-engine-identities-and-packs.md">ADR 0027: engine, identities and packs</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0080-a-tool-when-it-improves-the-prompt.md">ADR 0080: a tool when it improves the prompt</seealso>
 public sealed class LeadsPack(LeadsOptions options, ILoggerFactory? loggers = null, HttpClient? http = null)
     : IAgentPack
 {
+    /// <summary>How long a mail to Resend may take before it is given up.</summary>
+    private const int SendTimeoutSeconds = 10;
+
     /// <inheritdoc />
     public string Name => LeadsToolset.Leads.Wire();
 
@@ -50,5 +53,5 @@ public sealed class LeadsPack(LeadsOptions options, ILoggerFactory? loggers = nu
     internal static ILeadSender Sender(LeadsOptions options, ILoggerFactory? loggers, HttpClient? http) =>
         options.ApiKey is null
             ? new LogLeadSender((loggers ?? NullLoggerFactory.Instance).CreateLogger<LogLeadSender>())
-            : new ResendLeadSender(http ?? new HttpClient { Timeout = TimeSpan.FromSeconds(10) }, options);
+            : new ResendLeadSender(http ?? new HttpClient { Timeout = TimeSpan.FromSeconds(SendTimeoutSeconds) }, options);
 }

@@ -141,7 +141,7 @@ public sealed record ChatText
     public string NewProject { get; init; } = "New project";
     public string Settings { get; init; } = "Settings";
     public string ApiKey { get; init; } = "API key";
-    public string ApiKeyHint { get; init; } = "only if AGENT_API_KEY is set";
+    public string ApiKeyHint { get; init; } = "only if Api:ApiKey is set";
     public string Location { get; init; } = "Location";
     public string LocationExample { get; init; } = "e.g. Cape Town";
     public string Locating { get; init; } = "Finding…";
@@ -311,7 +311,7 @@ public sealed record ChatText
     /// A refused turn: on a site with accounts a person signs in; anywhere, a key in the sidebar works.
     /// </summary>
     public string NeedsKey { get; init; } =
-        "The API said no: sign in, or enter AGENT_API_KEY under API key in the sidebar.";
+        "The API said no: sign in, or enter the host's Api:ApiKey under API key in the sidebar.";
 
     public string StillAnswering { get; init; } = "This chat is still answering; wait for it or press Stop.";
 
