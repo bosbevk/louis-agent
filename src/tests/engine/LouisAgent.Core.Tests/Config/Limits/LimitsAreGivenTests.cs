@@ -68,6 +68,40 @@ public class LimitsAreGivenTests
         Assert.That(Breaches(source, "Sample.cs"), Is.EqualTo(expected));
     }
 
+    /// <summary>
+    /// It finds a limit copied out of the limits object into a field or a property of the part's own, by its
+    /// initializer or in a constructor, so a part never keeps a second copy of a value. It leaves alone a limit read
+    /// where it is needed, a part of the limits kept as a limits object of its own, and a limit handed to the
+    /// collaborator that keeps to it.
+    /// </summary>
+    [Test]
+    public void TheReader_FindsALimitCopiedOut_NotOneReadWhereItIsNeeded()
+    {
+        const string source = """
+            class Session(ApiLimits limits)
+            {
+                private readonly int _attachmentCharacters = limits.AttachmentCharacters;
+                public int AttachmentCharacters { get; init; } = limits.AttachmentCharacters;
+                private readonly WebLimits _web = limits.Web;
+                int Reads => limits.AttachmentCharacters;
+                private readonly CallSlots _slots = new(limits.AttachmentCharacters);
+            }
+            class Old
+            {
+                private readonly HostLimits _host;
+                private readonly int _most;
+                public Old(HostLimits host)
+                {
+                    _host = host;
+                    _most = host.Engines;
+                }
+            }
+            """;
+        string[] expected = ["Sample.cs:3", "Sample.cs:4", "Sample.cs:16"];
+
+        Assert.That(Breaches(source, "Sample.cs"), Is.EqualTo(expected));
+    }
+
     /// <summary>Whether a file is a test's or a test helper's, which builds the limits it means.</summary>
     private static bool IsATest(string path) =>
         path.Contains("/tests/") || path.Contains(".Tests/") || path.Contains(".Testing/")
@@ -76,7 +110,7 @@ public class LimitsAreGivenTests
     /// <summary>Each place in the file that makes, defaults or makes optional a limits object.</summary>
     private static IEnumerable<string> Breaches(string source, string where) =>
         CSharpSyntaxTree.ParseText(source).GetRoot().DescendantNodes()
-            .Where(node => Makes(node) || LeavesOut(node))
+            .Where(node => Makes(node) || LeavesOut(node) || CopiesOut(node))
             .Where(node => !InALimitsType(node))
             .Select(node => node.GetLocation().GetLineSpan().StartLinePosition.Line + 1)
             .Order()
@@ -106,6 +140,63 @@ public class LimitsAreGivenTests
                                         && field.Declaration.Type is NullableTypeSyntax,
         _ => false
     };
+
+    /// <summary>
+    /// Whether the node copies a limit out of a limits object into a field or a property that isn't a limits object:
+    /// by the field's or the property's initializer, or by an assignment to a field in a constructor.
+    /// </summary>
+    private static bool CopiesOut(SyntaxNode node) => node switch
+    {
+        VariableDeclaratorSyntax { Initializer: { } given, Parent: VariableDeclarationSyntax declaration }
+            when declaration.Parent is FieldDeclarationSyntax =>
+            !IsLimits(declaration.Type) && ReadsLimits(given.Value, node),
+        PropertyDeclarationSyntax { Initializer: { } given } property =>
+            !IsLimits(property.Type) && ReadsLimits(given.Value, node),
+        AssignmentExpressionSyntax { Left: IdentifierNameSyntax target } assigned
+            when node.Ancestors().OfType<ConstructorDeclarationSyntax>().Any() =>
+            FieldTypeOf(target.Identifier.Text, node) is { } type && !IsLimits(type)
+                                                                 && ReadsLimits(assigned.Right, node),
+        _ => false
+    };
+
+    /// <summary>
+    /// Whether the value reads a member of one of the type's limits objects for itself, at any depth: a read handed
+    /// to a collaborator's constructor is that collaborator's to keep to.
+    /// </summary>
+    private static bool ReadsLimits(ExpressionSyntax value, SyntaxNode where)
+    {
+        var limits = LimitsNamesIn(where);
+        return value.DescendantNodesAndSelf().OfType<MemberAccessExpressionSyntax>()
+            .Where(read => !read.Ancestors().TakeWhile(above => above != value.Parent)
+                .Any(above => above is BaseObjectCreationExpressionSyntax))
+            .Any(read => Leftmost(read) is IdentifierNameSyntax name && limits.Contains(name.Identifier.Text));
+    }
+
+    /// <summary>
+    /// The names in the node's type that hold a limits object: its parameters, a primary constructor's among them,
+    /// and its limits fields and properties.
+    /// </summary>
+    private static HashSet<string> LimitsNamesIn(SyntaxNode where)
+    {
+        if (where.Ancestors().OfType<TypeDeclarationSyntax>().FirstOrDefault() is not { } type) return [];
+        var parameters = type.DescendantNodes().OfType<ParameterSyntax>()
+            .Where(parameter => IsLimits(parameter.Type)).Select(parameter => parameter.Identifier.Text);
+        var fields = type.Members.OfType<FieldDeclarationSyntax>().Where(field => IsLimits(field.Declaration.Type))
+            .SelectMany(field => field.Declaration.Variables.Select(variable => variable.Identifier.Text));
+        var properties = type.Members.OfType<PropertyDeclarationSyntax>().Where(property => IsLimits(property.Type))
+            .Select(property => property.Identifier.Text);
+        return [.. parameters.Concat(fields).Concat(properties)];
+    }
+
+    /// <summary>The start of a chain of member reads: <c>limits</c> in <c>limits.Web.PageBytes</c>.</summary>
+    private static ExpressionSyntax Leftmost(MemberAccessExpressionSyntax read) =>
+        read.Expression is MemberAccessExpressionSyntax inner ? Leftmost(inner) : read.Expression;
+
+    /// <summary>The declared type of the node's type's field of that name, or none when it has no such field.</summary>
+    private static TypeSyntax? FieldTypeOf(string name, SyntaxNode where) =>
+        where.Ancestors().OfType<TypeDeclarationSyntax>().FirstOrDefault()?.Members.OfType<FieldDeclarationSyntax>()
+            .FirstOrDefault(field => field.Declaration.Variables.Any(variable => variable.Identifier.Text == name))
+            ?.Declaration.Type;
 
     /// <summary>The type a <c>new()</c> takes from where it is given: a property's, a field's or a local's.</summary>
     private static TypeSyntax? DeclaredTypeOf(ImplicitObjectCreationExpressionSyntax implied) =>
