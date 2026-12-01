@@ -10,8 +10,6 @@ $light-time: 1.6s;
 $light-count: 2;
 $light-stagger: .2s;
 
-.loader-outline > div { display: flex; flex-direction: column; gap: 12px; }
-
 .loader-bar, .loader-window {
     position: relative;
     display: block;

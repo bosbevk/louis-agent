@@ -38,6 +38,22 @@ public class LoaderTests
         });
     }
 
+    /// <summary>Each column stacks its pieces with a gap between them, through Bootstrap's own classes.</summary>
+    [TestCaseSource(nameof(Shapes))]
+    public void EachColumn_StacksItsPieces_WithBootstrapsClasses(LoaderShape shape)
+    {
+        using var ctx = new BunitContext();
+
+        var cut = Loader(ctx, shape);
+
+        var columns = cut.FindAll(".loader-outline > div");
+        Assert.That(columns, Is.Not.Empty);
+        Assert.That(columns, Has.All.Matches<AngleSharp.Dom.IElement>(column =>
+            column.ClassList.Contains("d-flex")
+            && column.ClassList.Contains("flex-column")
+            && column.ClassList.Contains("gap-3")));
+    }
+
     /// <summary>Lines are a heading bar and lines of words, with no window.</summary>
     [Test]
     public void Lines_DrawBarsAndNoWindow()

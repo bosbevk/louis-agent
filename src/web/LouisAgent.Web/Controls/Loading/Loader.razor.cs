@@ -33,7 +33,10 @@ public partial class Loader
 
     /// <summary>
     /// A board's two parts stand side by side from a large screen, as the now board's do, and stack on a phone; a
-    /// single part takes the whole width.
+    /// single part takes the whole width. Either way a column stacks its pieces with a gap between them.
     /// </summary>
-    private string ColumnClasses => Shape is LoaderShape.Board ? "col-12 col-lg-6" : "col-12";
+    private string ColumnClasses => Shape is LoaderShape.Board ? $"col-12 col-lg-6 {Stack}" : $"col-12 {Stack}";
+
+    /// <summary>Bootstrap's classes that stack a column's pieces, one under another, with a gap.</summary>
+    private const string Stack = "d-flex flex-column gap-3";
 }
