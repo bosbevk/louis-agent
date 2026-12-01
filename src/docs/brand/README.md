@@ -85,7 +85,7 @@ lightest part and the address 10.0 to 1, and on the light one the line is 11.8 t
 card is under 400 KB. The guide to changing the site says how to run it.
 
 framework.louis-agent.dev has cards of its own, kept with that site rather than here, in
-`src/site/LouisAgent.SiteFramework/wwwroot/`: `social-card.png`, the name large with "The C# AI agent framework" under
+`src/site/LouisAgent.SiteFramework/wwwroot/`: `social-card.png`, the name large with "The AI bootstrap for .NET" under
 it, and `social-cards/`, one card a page. They are flat and light, as that site opens, and their name is photographed
 from that site's header, so its o is flat's violet dot. The same tool draws them, with `framework-cards`.
 

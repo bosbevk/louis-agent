@@ -43,6 +43,8 @@ public class OverviewPageTests
         Assert.Multiple(() =>
         {
             Assert.That(cut.Find("h1").TextContent.Trim(), Is.EqualTo("Build agents, not infrastructure."));
+            Assert.That(cut.Find("section#top").TextContent, Does.Contain("The AI bootstrap for .NET"),
+                "it says what louis-agent is over the slogan");
             Assert.That(cut.Find("section#top figure.diagram-figure svg").InnerHtml, Does.Contain("The engine"),
                 "the picture at a glance, its important parts named");
             Assert.That(cut.Find("section#what-it-is figure.code-listing pre code").TextContent,

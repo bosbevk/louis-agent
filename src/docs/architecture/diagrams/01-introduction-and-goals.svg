@@ -232,7 +232,7 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
         <path d="M14 21v-2" />
         <path d="M10 21v-2" />
       </g>
-      <text class="crd-headline" x="448" y="92" text-anchor="middle">An AI agent framework in C#</text>
+      <text class="crd-headline" x="448" y="92" text-anchor="middle">An AI bootstrap for .NET</text>
       <rect class="mrq-pill" x="398.6" y="108" width="98.8" height="24" rx="12" />
       <text class="mrq-code" x="448" y="124" text-anchor="middle">louis-agent</text>
       <text class="crd-summary" x="448" y="160" text-anchor="middle">The engine, the hosts that serve it and packs of tools, and the agents built on it.</text>

@@ -13,6 +13,7 @@ public enum ComparisonSource
     AgentFrameworkSkills,
     AgentFrameworkDevUi,
     AgentFrameworkCheckpoints,
+    AgentFrameworkEvaluation,
     SemanticKernelOverview,
     SemanticKernelOnGitHub
 }
