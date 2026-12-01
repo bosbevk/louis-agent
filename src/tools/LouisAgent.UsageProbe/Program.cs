@@ -271,6 +271,8 @@ static int WriteHostCulture(string name)
 
     var cultureSettings = CoreSettingsGiven();
     var agent = cultureSettings.Agent;
+    // The currency the host is told to show, kept before the region's own is worked out without it.
+    string? configuredCurrency = agent.DisplayCurrency;
     agent.HostCulture = name;
     agent.DisplayCurrency = null;
     PriceTable prices = PriceTableLoader.Load(agent, cultureSettings.Limits.Host);
@@ -299,7 +301,7 @@ static int WriteHostCulture(string name)
     Console.WriteLine(replaced
         ? MessageText.Format(ProbeUserText.HostCultureUpdated, updated)
         : MessageText.Format(ProbeUserText.HostCultureAdded, added));
-    if (Environment.GetEnvironmentVariable("Agent__DisplayCurrency") is { Length: > 0 } other)
+    if (configuredCurrency is { } other)
     {
         var overrides = new DisplayCurrencyOverridesHoles(other);
         Console.WriteLine(MessageText.Format(ProbeUserText.DisplayCurrencyOverrides, overrides));
