@@ -1,0 +1,49 @@
+@use "web/tools/surface";
+
+/* The loader's outline: each piece a fine line in the theme's violet round a faint fill of it, a card's window at
+   the theme's own card corner. Bootstrap's row lays out the columns. A visitor who allows motion sees each piece's
+   light rise and fall in turn, a set number of times, and the whole outline still and lit again before five seconds,
+   so no motion needs a way to pause it. */
+
+/* How long one rise and fall takes, how many there are, and how far apart the pieces of a column start. */
+$light-time: 1.6s;
+$light-count: 2;
+$light-stagger: .2s;
+
+.loader-outline > div { display: flex; flex-direction: column; gap: 12px; }
+
+.loader-bar, .loader-window {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    @include surface.lined(var(--bs-primary), 1.5px);
+    @include surface.tint(var(--bs-primary-rgb), .12);
+}
+
+.loader-bar { height: 12px; border-radius: var(--web-small-radius); }
+.loader-bar.is-heading { width: 60%; height: 20px; }
+.loader-bar.is-long { width: 100%; }
+.loader-bar.is-mid { width: 72%; }
+.loader-bar.is-short { width: 40%; }
+.loader-window { height: 108px; border-radius: var(--web-pane-radius); }
+
+/* The light that comes on: a stronger fill of the same violet over the faint one, out of sight at rest. */
+.loader-bar::after, .loader-window::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    @include surface.tint(var(--bs-primary-rgb), .32);
+    opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .loader-bar::after, .loader-window::after { animation: loader-light $light-time ease-in-out $light-count; }
+
+    @for $piece from 2 through 5 {
+        .loader-outline > div > :nth-child(#{$piece})::after { animation-delay: ($piece - 1) * $light-stagger; }
+    }
+}
+
+@keyframes loader-light {
+    50% { opacity: 1; }
+}
