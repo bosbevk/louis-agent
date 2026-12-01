@@ -409,8 +409,8 @@ the plain ring shows, the brand's colour stands 3 to 1 or more apart from the pa
 
 The gauge and the dial have no drawing here: they show a number, which a drawing held as a value can't be given.
 
-After hours has limits of its own, kept as facts about today in the TODO's
-[known limitations](../../../TODO.md#known-limitations): a diagram drawn into a page keeps its own palette, a few
+After hours has limits of its own, kept as facts about today in the work log's
+[known limitations](../work-log.md#known-limitations): a diagram drawn into a page keeps its own palette, a few
 pieces no theme reaches, and a phone shows no moon.
 
 ## Related docs

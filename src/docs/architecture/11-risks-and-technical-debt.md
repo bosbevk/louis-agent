@@ -1,7 +1,7 @@
 # 11. Risks and technical debt
 
 > **Explanation.** What could go wrong, and what is knowingly unfinished. **Elsewhere:** the one list of known
-> limitations, each with what removes it, in the [TODO](../../../TODO.md#known-limitations).
+> limitations, each with what removes it, in the [work log](../work-log.md#known-limitations).
 
 ![Risks and technical debt: the known limitations, the open fix, the open decisions and Rider's discovery](diagrams/11-risks-and-technical-debt.svg)
 

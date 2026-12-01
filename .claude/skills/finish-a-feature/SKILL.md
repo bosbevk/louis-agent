@@ -26,7 +26,7 @@ A cleanup (`CL`) finishes by the same list, and so does each child of a parent (
 3. **Spec:** if a spec in `src/docs/specs/` lists the feature in its *Implementation* map, mark it done there, and
    change anything the build proved different (for example F4's two cache markers instead of three).
 4. **Limitations:** if the feature removes a known limitation (F10: tool rounds), delete it from the
-   TODO's [Known limitations](../../../TODO.md#known-limitations) (the one list).
+   work log's [Known limitations](../../../src/docs/work-log.md#known-limitations) (the one list).
 5. **Measure:** for a feature that changes cost or quality, run its eval on Louis's go, since a live run spends
    money, and the write-up names the run and its numbers. The evals are being rebuilt
    ([ADR 0134](../../../src/docs/adr/0134-an-eval-is-one-file-of-conversations.md)), so until they run again the

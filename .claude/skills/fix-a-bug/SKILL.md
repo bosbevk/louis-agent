@@ -62,8 +62,8 @@ In the commit that fixes it, or the one right after:
 2. **TODO and the work log:** remove its TODO row, and add its row (id, date, what in a few words) under *Fixes*
    in the [work log](../../../src/docs/work-log.md), newest first, with the count above (`WorkLogTests` holds the counts and that
    every fix in the fixes table has a row).
-3. **Limitations:** if it removes a known limitation, delete it from the TODO's
-   [Known limitations](../../../TODO.md#known-limitations).
+3. **Limitations:** if it removes a known limitation, delete it from the work log's
+   [Known limitations](../../../src/docs/work-log.md#known-limitations).
 4. **Docs:** the design doc and the how-to of every project the fix touched, read against the code as it is now, and
    a picture that no longer shows it redrawn from its JSON ([Draw a diagram](../../../src/docs/guides/draw-a-diagram.md)); anything
    the fix changes for users (settings, MODELS, SETUP); and an [ADR](../../../src/docs/adr/README.md) if the fix made a lasting

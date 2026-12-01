@@ -181,7 +181,7 @@ The how-tos are in [guides/](guides/README.md): [Add a skill](guides/add-a-skill
 [Build an identity](guides/build-an-identity.md#modes-subagents-and-lookup-agents-the-rules),
 [Debug and logs](guides/debug-and-logs.md), [Common errors](guides/common-errors.md).
 
-**Known limitations** are the TODO's [list](../../TODO.md#known-limitations); when work removes one, delete it there.
+**Known limitations** are the work log's [list](work-log.md#known-limitations); when work removes one, delete it there.
 **Further reading:** [the architecture](architecture/README.md), a demo's `config/.env.example` (settings), [the coding agent's mode](../../demos/louis-agent/identity/LouisAgent.Identities.Coding/agents/louis-agent/voice.md).
 
 ---

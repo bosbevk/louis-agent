@@ -729,5 +729,42 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | 2026-10-14 | Test first |
 | 2026-10-12 | Ollama on the GPU and local triage |
 
+## Known limitations
+
+These are facts about today, not tasks, and this is the one list of them: the development guide and the docs link
+here. When work removes one, delete it here, as *Finishing a feature* in the
+[features' README](features/README.md#finishing-a-feature) says. Each pointer names the open item that removes it.
+
+1. **Rider MCP discovery only logs** Rider's tools; they aren't callable yet (needs a full MCP client).
+   → **F36** MCP servers as packs (*Next*, Phase 8); its MCP client is built first, for the guide, in F125.8
+   ([plan](plans/F125-an-agentic-site.md)).
+2. **Sessions are in memory** in the ACP server; a restart ends them (the API's survive one since F43.1).
+   → **F43** Accounts, tenants and durable sessions (*Now*;
+   [session architecture](specs/SESSION_ARCHITECTURE.md)).
+3. **Ollama tool support is a name heuristic** (`LlmOptions.KnownNoToolsPrefixes`).
+   → [**F15** Model limits and local models](features/F15-model-limits.md) (the capability check per model).
+4. **No rate limiting or audit log** beyond the file logs. → **F42** Safety and audit (*Now*, Phase 7).
+5. **10 tool rounds per message** (`MaximumIterationsPerRequest`): a long task stops mid-way and needs a follow-up
+   message to continue. The orchestrator does this automatically ("Continue the fix…"); most demo fixes take 2-3
+   messages. → [**F10** Settings per role and per session](features/F10-route-settings.md) (*Later*).
+6. **Running the API with `dotnet run` (unpublished)** only serves the web app in the `Development` environment
+   (`ASPNETCORE_ENVIRONMENT=Development`); otherwise `/` returns 404. The Docker images are published, so they're fine.
+7. **Local models get a truncated prompt.** The agent sends ~26,000+ tokens (system prompt and tools) and doesn't tell
+   Ollama the window, so Ollama uses its own default (2,048 on the version measured here; newer ones pick 4k–256k by
+   memory) and drops the rest without an error: the ledger showed `input: 2050`. The `ollama-nvidia` and `ollama-amd`
+   containers default to 32k, which covers it; the CPU `ollama` service still uses Ollama's default.
+   → [**F15** Model limits and local models](features/F15-model-limits.md) (sends `num_ctx`; takes in F13).
+8. **The docs' diagrams keep their own palette in After hours.** A picture drawn into a page has a palette for glass
+   and flat only (`PagePalettes`), so in After hours it keeps its own. The site has no page with a diagram today.
+9. **The film boxes on the framework's feature cards (`FeatureCards`) are a fixed grey** that no theme reaches. No
+   page draws those cards today: they stood on the landing's *what it does*, which is off the page.
+10. **On a phone the sky shows no moon.** The picture is stretched to cover the screen, so a narrow screen shows only
+    its middle, where the stars are.
+11. **A row of buttons that wraps lets a hung button's strings touch the button above.** The strings stand 14 pixels
+    above a button.
+12. **The four signal colours at dusk are not held to 4.5 to 1 on the sky's foot.** The test holds the page's words,
+    the purple and the error words there, not the red, amber, blue and green.
+13. **A demo's menu view at night shows the card's fill, not the business's own colour.**
+
 ---
 [Docs index](README.md) · Related: [Fixes](fixes/README.md) · [TODO](../../TODO.md)

@@ -843,7 +843,7 @@ the conversation's cache, even though Anthropic's docs say a change of `tool_cho
 enforcing it, each such request rewrites the conversation's cache, which is about $0.006 more per round-limited
 message on Haiku 5.5.
 
-A few smaller limits are on the TODO's [known limitations](../../../TODO.md#known-limitations): Rider MCP discovery
+A few smaller limits are on the work log's [known limitations](../work-log.md#known-limitations): Rider MCP discovery
 only logs, Ollama's tool support is guessed from the model's name, and a Paymo task lookup takes the first match.
 
 ## Related docs
