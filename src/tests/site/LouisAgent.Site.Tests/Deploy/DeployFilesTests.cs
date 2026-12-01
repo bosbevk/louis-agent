@@ -283,6 +283,27 @@ public class DeployFilesTests
     public void TheRelease_NamesEachEnvLine_ForItsSetting(string text) => Assert.That(Script, Does.Contain(text));
 
     /// <summary>
+    /// Each site's compose service reads its secrets from the file settings.ps1 writes from that site's user secrets,
+    /// and git ignores both files, so a secret never reaches the repository.
+    /// </summary>
+    [TestCase("secrets.site.env", "louis-agent-site")]
+    [TestCase("secrets.framework.env", "louis-agent-framework")]
+    public void EachSitesSecrets_AreTheFileItsScriptWrites_KeptOutOfGit(string file, string store)
+    {
+        string docker = Path.Combine(TestPaths.RepoRoot, "src/site/docker");
+        var compose = File.ReadAllLines(Path.Combine(docker, "docker-compose.yml")).Select(line => line.Trim());
+        string script = File.ReadAllText(Path.Combine(docker, "settings.ps1"));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(compose, Does.Contain($"- path: ../config/{file}"));
+            Assert.That(script, Does.Contain($"@{{ Store = '{store}'; Target = '{file}'"));
+            Assert.That(File.ReadAllLines(Path.Combine(TestPaths.RepoRoot, ".gitignore")),
+                Does.Contain("**/config/secrets*.env"));
+        });
+    }
+
+    /// <summary>
     /// The framework's keys file is git-ignored, as every other secrets file is, and its example says what to fill
     /// in.
     /// </summary>

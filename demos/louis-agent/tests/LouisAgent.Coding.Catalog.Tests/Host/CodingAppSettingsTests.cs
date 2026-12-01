@@ -122,6 +122,27 @@ public class CodingAppSettingsTests
         });
     }
 
+    /// <summary>
+    /// Each compose service reads its secrets from the file settings.ps1 writes from the user secrets, and git
+    /// ignores that file, so a secret never reaches the repository.
+    /// </summary>
+    [Test]
+    public void TheStacksSecrets_AreTheFileItsScriptWrites_KeptOutOfGit()
+    {
+        string docker = Path.Combine(TestPaths.RepoRoot, "demos/louis-agent/docker");
+        var compose = File.ReadAllLines(Path.Combine(docker, "docker-compose.yml")).Select(line => line.Trim());
+        string script = File.ReadAllText(Path.Combine(docker, "settings.ps1"));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(compose.Count(line => line == "- path: ../config/secrets.env"), Is.EqualTo(4), "each service");
+            Assert.That(script, Does.Contain("$Target = Join-Path $Config 'secrets.env'")
+                .And.Contain($"$Store = '{DeveloperSecrets.Id}'"));
+            Assert.That(File.ReadAllLines(Path.Combine(TestPaths.RepoRoot, ".gitignore")),
+                Does.Contain("**/config/secrets*.env"));
+        });
+    }
+
     /// <summary>A coding program's folder.</summary>
     private static string FolderOf(string program) =>
         Path.Combine(TestPaths.RepoRoot, "demos/louis-agent/hosts", program);
