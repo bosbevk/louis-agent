@@ -331,6 +331,10 @@ behaviour unchanged, one source for every environment. Skill 18 in [GOAL.md](../
   default, bounded as `PageLoadTimeout` is, read as `Limits:Web:FetchTimeout`; `PageFetcher` sets its client's wait
   from it, the robots fetcher with it. No tool description changes; the search providers' own 20 seconds are a
   finding of their own.
+- **2026-12-01, third review, how the accounts' settings are checked: "Both: read early, check at start".** The
+  accounts keep reading their section as the host is composed, which decides whether account services are
+  registered, and also bind it through `SettingsSection.Bind` with `AccountsOptionsChecks`, so an unreadable SqlUrl,
+  a provider with half its keys or a tenant name that isn't plain stops the start, naming the key.
 - **2026-12-01, third review, what AttachmentCharacters bounds: "Everything kept".** The saved turn keeps the cut
   text through the same `AttachmentCut`, so the database never holds more of an attachment than a chat can use.
 

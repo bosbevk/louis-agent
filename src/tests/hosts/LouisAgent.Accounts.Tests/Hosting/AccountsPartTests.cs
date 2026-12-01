@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 
 namespace LouisAgent.Accounts.Tests.Hosting;
 
@@ -68,11 +69,31 @@ public class AccountsPartTests
             Is.EqualTo(new[] { new BoundSection(AccountsOptions.Section, typeof(AccountsOptions)) }));
     }
 
-    /// <summary>A web host on the builder, on a test server.</summary>
-    private static WebApplication HostWith(Action<LouisAgentBuilder> parts)
+    /// <summary>
+    /// An accounts setting that can't be right stops the host as it starts, naming its key, as every other part's
+    /// does: a database address the SQL client can't read, a provider given half its keys, a tenant that isn't a
+    /// plain name.
+    /// </summary>
+    [TestCase("SqlUrl", "not a connection string", "Accounts:SqlUrl")]
+    [TestCase("Google:ClientId", "an-id", "Accounts:Google")]
+    [TestCase("LinkedIn:ClientSecret", "a-secret", "Accounts:LinkedIn")]
+    [TestCase("DefaultTenant", "my site", "Accounts:DefaultTenant")]
+    public void AnAccountsSettingThatCantBeRight_StopsTheStart_NamingIt(string key, string value, string named)
+    {
+        var app = HostWith(agent => agent.Accounts(), ($"Accounts:{key}", value));
+
+        Assert.That(async () => await app.StartAsync(),
+            Throws.TypeOf<OptionsValidationException>().With.Message.Contains(named));
+    }
+
+    /// <summary>A web host on the builder, on a test server, with these settings in its configuration.</summary>
+    private static WebApplication HostWith(Action<LouisAgentBuilder> parts,
+        params (string Key, string Value)[] settings)
     {
         var builder = WebApplication.CreateBuilder();
         builder.WebHost.UseTestServer();
+        builder.Configuration.AddInMemoryCollection(settings.Select(s =>
+            KeyValuePair.Create<string, string?>(s.Key, s.Value)));
         builder.AddLouisAgent(parts);
         return builder.Build();
     }

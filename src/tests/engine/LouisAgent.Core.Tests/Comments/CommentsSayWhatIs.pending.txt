@@ -293,7 +293,6 @@ src/evals/LouisAgent.Evals/Runs/RunTrial.cs
 src/evals/LouisAgent.Evals/Runs/Stops/AccountLimitReachedException.cs
 src/evals/LouisAgent.Evals/Runs/Stops/AgentBudgetReachedException.cs
 src/hosts/LouisAgent.Accounts.Contracts/IdentityBodies.cs
-src/hosts/LouisAgent.Accounts.Hosting/AccountsPart.cs
 src/hosts/LouisAgent.Accounts/AccountsStartup.cs
 src/hosts/LouisAgent.Accounts/Endpoints/AccountRoutes.cs
 src/hosts/LouisAgent.Accounts/Endpoints/External/ExternalLoginHandlers.cs
