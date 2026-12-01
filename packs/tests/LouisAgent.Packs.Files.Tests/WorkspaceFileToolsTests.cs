@@ -1,3 +1,4 @@
+using LouisAgent.Composition.Measures;
 using LouisAgent.Composition.Web.Fetching;
 using LouisAgent.Packs.Files;
 
@@ -230,7 +231,9 @@ public class WorkspaceFileToolsTests
         }
     }
 
-    /// <summary>The read cap is exactly a megabyte: just over a million bytes is read; more is refused, named.</summary>
+    /// <summary>
+    /// The read cap is exactly a megabyte: just over a million bytes is read; more is refused, named.
+    /// </summary>
     [Test]
     public void AFileOverTheReadCap_IsRefused_NamingIt()
     {

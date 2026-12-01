@@ -2,6 +2,7 @@ using System.ComponentModel;
 using LouisAgent.Composition.Tools;
 using System.Text;
 using LouisAgent.Composition.Guardrails.Workspace;
+using LouisAgent.Composition.Measures;
 using LouisAgent.Composition.Messages;
 using LouisAgent.Composition.Web.Fetching;
 using LouisAgent.Packs.Docs.Messages;

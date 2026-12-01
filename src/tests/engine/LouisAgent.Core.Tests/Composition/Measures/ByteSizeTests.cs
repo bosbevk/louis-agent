@@ -1,6 +1,6 @@
-using LouisAgent.Composition.Web.Fetching;
+using LouisAgent.Composition.Measures;
 
-namespace LouisAgent.Core.Tests.Composition.Web.Fetching;
+namespace LouisAgent.Core.Tests.Composition.Measures;
 
 /// <summary>
 /// A size is written in the largest 1024-based unit it fills exactly to two decimals, and in bytes when none does, so
@@ -27,13 +27,14 @@ public class ByteSizeTests
         Assert.That(new ByteSize(bytes).Text, Is.EqualTo(written));
 
     /// <summary>
-    /// A size measured, a file's or an upload's, is said about: whole kilobytes, rounded up, under a megabyte, and
+    /// A size measured, a file's or an upload's, is said about, rounded up: whole kilobytes under a megabyte, and
     /// megabytes to one place from one, so a size just over a limit never reads as the limit.
     /// </summary>
     [TestCase(1L, "1 KB")]
     [TestCase(1_500L, "2 KB")]
     [TestCase(900L * 1024, "900 KB")]
     [TestCase(1_048_576L, "1.0 MB")]
+    [TestCase(20L * 1_048_576 + 1, "20.1 MB")]
     [TestCase(21_915_238L, "20.9 MB")]
     public void AMeasuredSize_IsSaidAbout(long bytes, string written) =>
         Assert.That(new ByteSize(bytes).About, Is.EqualTo(written));

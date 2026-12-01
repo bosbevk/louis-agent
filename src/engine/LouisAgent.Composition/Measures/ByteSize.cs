@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace LouisAgent.Composition.Web.Fetching;
+namespace LouisAgent.Composition.Measures;
 
 /// <summary>
 /// A size in bytes, written the way a person reads it: in the largest unit it fills exactly to two decimals, as
@@ -22,12 +22,13 @@ public sealed record ByteSize(long Bytes)
     private const int Hundredths = 100;
 
     /// <summary>
-    /// A measured size, a file's or an upload's, said about: whole kilobytes, rounded up, under a megabyte, and
-    /// megabytes to one place from one, as <c>2 KB</c> or <c>20.9 MB</c>.
+    /// A measured size, a file's or an upload's, said about and rounded up, so one just over a limit never reads as
+    /// the limit: whole kilobytes under a megabyte, and megabytes to one place from one, as <c>2 KB</c> or
+    /// <c>20.1 MB</c>.
     /// </summary>
     public string About => Bytes < Megabyte
         ? string.Create(CultureInfo.InvariantCulture, $"{Math.Ceiling(Bytes / (decimal)Kilobyte):#,0} KB")
-        : string.Create(CultureInfo.InvariantCulture, $"{Bytes / (decimal)Megabyte:#,0.0} MB");
+        : string.Create(CultureInfo.InvariantCulture, $"{Math.Ceiling(Bytes * 10m / Megabyte) / 10:#,0.0} MB");
 
     /// <summary>A kilobyte, 1,024 bytes.</summary>
     private const long Kilobyte = 1L << 10;

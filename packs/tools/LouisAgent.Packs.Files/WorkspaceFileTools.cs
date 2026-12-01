@@ -5,6 +5,7 @@ using LouisAgent.Composition.Tools;
 using LouisAgent.Composition.Web.Fetching;
 using System.ComponentModel;
 using System.Text;
+using LouisAgent.Composition.Measures;
 using LouisAgent.Composition.Messages.Holes.Files;
 using LouisAgent.Packs.Files.Messages;
 using LouisAgent.Packs.Files.Messages.Holes.Files;

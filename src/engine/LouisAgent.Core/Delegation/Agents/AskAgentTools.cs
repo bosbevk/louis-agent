@@ -4,6 +4,7 @@ using LouisAgent.Composition.Tools;
 using LouisAgent.Core.Delegation.Messages.Holes.Addresses;
 using System.ComponentModel;
 using LouisAgent.Composition.Agents;
+using LouisAgent.Composition.Measures;
 using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Delegation.Addresses.Peers;
 using LouisAgent.Composition.Packs;
@@ -58,9 +59,9 @@ public sealed class AskAgentTools(
     IReadOnlyDictionary<string, string> IToolDescriptionValues.DescriptionValues => new Dictionary<string, string>
     {
         ["AsksPerTurn"] = limits.AsksPerTurn.ToString(CultureInfo.InvariantCulture),
-        ["PeerMinutes"] = limits.PeerTimeout.TotalMinutes.ToString("0", CultureInfo.InvariantCulture),
+        ["PeerWait"] = new Duration(limits.PeerTimeout).Text,
         ["LookupsPerTurn"] = limits.LookupsPerTurn.ToString(CultureInfo.InvariantCulture),
-        ["LookupMinutes"] = limits.LookupTimeout.TotalMinutes.ToString("0", CultureInfo.InvariantCulture)
+        ["LookupWait"] = new Duration(limits.LookupTimeout).Text
     };
 
     /// <summary>The asks one turn may make; outside a turn (an MCP call), the most a minute may.</summary>
@@ -112,7 +113,7 @@ public sealed class AskAgentTools(
     /// visitor's there, so it can't win the asked agent anything the visitor couldn't approve.
     /// </summary>
     [Description("""
-                 Asks another agent by its address and waits for its answer: an agent in its own voice ("acme") or one of its subagents ("acme.cook"), on another server after its name ("partner:acme"), only one the agents guide lists. It sees your message and the files you name, never this conversation; asked again in this chat, it carries on the conversation you have with it. At most {AsksPerTurn} asks per turn, {PeerMinutes} minutes each. A lookup agent's address ("acme.lookup") also takes one of your own tools, and answers once: at most {LookupsPerTurn} a user turn, {LookupMinutes} minutes each.
+                 Asks another agent by its address and waits for its answer: an agent in its own voice ("acme") or one of its subagents ("acme.cook"), on another server after its name ("partner:acme"), only one the agents guide lists. It sees your message and the files you name, never this conversation; asked again in this chat, it carries on the conversation you have with it. At most {AsksPerTurn} asks per turn, {PeerWait} each. A lookup agent's address ("acme.lookup") also takes one of your own tools, and answers once: at most {LookupsPerTurn} a user turn, {LookupWait} each.
                  """)]
     [ToolEffect(Destructive = false, Idempotent = false, OpenWorld = true)]
     public async Task<string> AskAgent(

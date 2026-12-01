@@ -1,3 +1,5 @@
+using LouisAgent.Composition.Measures;
+
 namespace LouisAgent.Composition.Web.Fetching;
 
 /// <summary>A fetcher on a host with no web access: every fetch fails with the reason, so the tool says why.</summary>

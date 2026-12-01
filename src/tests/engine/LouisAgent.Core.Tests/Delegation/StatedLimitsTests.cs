@@ -43,13 +43,13 @@ public class StatedLimitsTests
             AsksPerTurn = 2,
             PeerTimeout = TimeSpan.FromMinutes(10),
             LookupsPerTurn = 8,
-            LookupTimeout = TimeSpan.FromMinutes(1)
+            LookupTimeout = TimeSpan.FromSeconds(20)
         };
 
         string description = DescriptionOf(AskTools(limits), "AskAgent");
 
         Assert.That(description, Does.Contain("At most 2 asks per turn, 10 minutes each.")
-            .And.Contain("at most 8 a user turn, 1 minutes each."));
+            .And.Contain("at most 8 a user turn, 20 seconds each."));
     }
 
     /// <summary>ReadAgentWork says the host's length, today's in today's words.</summary>

@@ -1,3 +1,4 @@
+using LouisAgent.Composition.Measures;
 using LouisAgent.Composition.Web.Fetching;
 using LouisAgent.Packs.Docs.Tools;
 
@@ -78,7 +79,9 @@ public class DocsToolsTests
         });
     }
 
-    /// <summary>The cap is exactly one megabyte, the size its message names: just over a million bytes is read.</summary>
+    /// <summary>
+    /// The cap is exactly one megabyte, the size its message names: just over a million bytes is read.
+    /// </summary>
     [Test]
     public void ADocUnderOneMegabyte_IsReadWhole()
     {

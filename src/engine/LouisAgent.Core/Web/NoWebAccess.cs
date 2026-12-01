@@ -1,3 +1,4 @@
+using LouisAgent.Composition.Measures;
 using LouisAgent.Composition.Messages;
 using LouisAgent.Composition.Web.Browsing;
 using LouisAgent.Composition.Web.Fetching;
