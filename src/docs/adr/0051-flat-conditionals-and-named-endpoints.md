@@ -2,7 +2,9 @@
 
 **Status:** Accepted (Louis, 2026-10-27) · **Date:** 2026-10-27 (Louis, on the manual endpoint's one-line chain of
 `is { } x && … is { } y ? … : …`: "no human will do that") · **Recorded:** 2026-10-29 (CL25, from the rule text in
-`docs/CLAUDE.md`)
+`docs/CLAUDE.md`) · **Amended:** 2026-12-01 (CL83, Louis's pick "Amend ADR 0051 and csharp.md": a switch
+expression or guard clauses carry no `<remarks>`, since [ADR 0050](0050-summaries-like-a-person.md) keeps a remarks
+for a design pattern)
 
 ## Context
 
@@ -17,8 +19,8 @@ C#'s switch expression with property patterns are the flat forms.
 
 - **A choice between more than two outcomes is never nested.** It is a **switch expression on the shape**, one arm
   per case read like a table (`c switch { { Total: 1, Agreed: 1 } => …, { Agreed: 0 } => …, _ => … }`), or **guard
-  clauses**, one `if (…) return …;` per case from the top. One plain `a ? x : y` stays. The pattern goes in the
-  method's `<remarks>`.
+  clauses**, one `if (…) return …;` per case from the top. One plain `a ? x : y` stays. Neither form is named in a
+  `<remarks>`: it is how all code is written, not a design pattern.
 - **An endpoint is a named method.** `MapGet`, `MapPost` and the rest point at a named method
   (`admin.MapGet("/benchmarks/{check}/manual", handlers.GetManual)`), never a lambda that holds the work. An endpoint
   file's methods live on one handler class that holds what they share (the catalogue, the runner, the store), as

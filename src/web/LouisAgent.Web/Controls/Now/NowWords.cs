@@ -66,7 +66,6 @@ public static class NowWords
     /// A busy tile's badge: how many of its parts are in when the work names them, otherwise its phase in the plan,
     /// and no badge at all when it has neither, so the board never says a plan the records didn't.
     /// </summary>
-    /// <remarks>A switch expression on the item's shape, one arm per case.</remarks>
     public static string? SayBadge(PartWords<NowPart, string> words, BusyItem item) =>
         item switch
         {

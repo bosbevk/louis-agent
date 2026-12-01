@@ -69,7 +69,6 @@ public static class HeadlineReader
     /// A headline too long for a tile ends at the last whole clause that fits, so it never stops on a dangling word,
     /// and only when its first clause alone is too long, at the last whole word.
     /// </summary>
-    /// <remarks>Guard clauses, one per way it can end, from the whole headline down to a cut word.</remarks>
     private static string Shortened(string words)
     {
         string trimmed = words.Trim();
