@@ -1298,7 +1298,20 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
-## FX314 · What you're busy with is a plan, not a trace
+## FX316 · A test that reads the real clock has a birthday
+
+The admin's list of waiting budget asks shows what each chat spent. Its test seeded one spend dated 30 November and
+checked that the list showed it, and it passed for as long as that date was "this month". The spend tally that adds
+it up keeps only the current month's records, and it was handed the system clock, not a fixed one, so on the first
+of December the real date moved past the month the spend sat in, the tally kept nothing, and the test failed on every
+branch at once with no code changed. The other tests in the same project already gave their parts a clock that never
+moves; this one had slipped through because, on the day it was written, the real clock and the test's own date
+agreed. Now it hands the tally and the check a `FakeTimeProvider` set to its own day, so the spend is in the month
+whatever day the test runs. The lesson is that
+a test whose data carries a date and whose code reads "now" must decide what now is, or it will pass until the
+calendar turns. Skill 18 (testing and shipping: a test owns every input it depends on, the clock too).
+
+## FX315 · What you're busy with is a plan, not a trace
 
 The /now page listed what we were busy with as whatever had been worked on in the last three weeks, newest first.
 Every row it showed was true, and the list was still wrong: Louis looked at it and said it wasn't what was on the
@@ -1311,7 +1324,7 @@ itself had to say what was really under way, so the work in hand went first in i
 record a page's words claim to come from, and read that record, not a neighbour that is easier to count. Skill 5
 (structured outputs: a reader reads the source that owns the claim).
 
-## FX313 · A total on a page needs a full list behind it
+## FX314 · A total on a page needs a full list behind it
 
 A parent's tile on /now said "1 of 1 parts in". The reader counted the child ids its TODO row happened to name, and
 a parent whose first child was the only one written down so far had a total of one, which nobody ever decided. A
@@ -1321,7 +1334,7 @@ from those words, read by a small reader of a number word or digits right before
 matching. A row that states nothing shows its phase instead of a number. The parts in are the children with a row in
 the work log, one level down, the same children the stated total counts. Skill 5 (structured outputs: a number shown is a number some record states).
 
-## FX312 · A phrase that fills a gap still makes a claim
+## FX313 · A phrase that fills a gap still makes a claim
 
 A busy tile with no parts said "Planned this week" on one site and "Planned for this week" on the other. It read
 like a fact, and nothing behind it said so: neither the TODO nor the roadmap plans by the week. It was a phrase
@@ -1331,7 +1344,7 @@ choice with wire names, the report carries it, and the badge says "Now", "Next",
 "Waiting". A row with no phase the framework knows draws no badge at all, because nothing is better than a guess.
 Skill 18 (testing and shipping: a golden file shows every word a page changes).
 
-## FX311 · A disposable belongs to whoever made it
+## FX312 · A disposable belongs to whoever made it
 
 The /now reader's `HttpClient` was made in the reader's factory and handed to the reader. The container hadn't made
 the client, so it never disposed it, and the reader was handed it, so it shouldn't. Nobody let it go. Microsoft's
@@ -1342,7 +1355,7 @@ takes any client, so a test keeps handing it one over a fake handler and keeps i
 for the registration, shuts the host down, and sends on the client, which must refuse. Skill 18 (testing and
 shipping: what a host owns is proved by shutting the host down).
 
-## FX310 · Letting go waits for all the work out, not the kind you thought of
+## FX311 · Letting go waits for all the work out, not the kind you thought of
 
 The /now cache, as the host let it go, stopped and waited for a refresh running behind a visitor. But a first read,
 the one a visitor waits for when no report was ever read, ran on the same lock and memory, and letting go didn't

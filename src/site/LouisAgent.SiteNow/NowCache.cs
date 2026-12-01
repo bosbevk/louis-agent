@@ -115,19 +115,31 @@ public sealed class NowCache(GitHubRepo repo, TimeProvider time, ILogger<NowCach
     /// </remarks>
     public async Task<NowReport?> ReportAsync(CancellationToken cancellationToken)
     {
-        Task<NowReport?> round;
-        bool another;
+        if (TryAnswerAtOnce(out var report, out var round, out bool another)) return report;
+
+        return another ? await round.WaitAsync(cancellationToken) : await round;
+    }
+
+    /// <summary>
+    /// The part of a visit decided behind the gate: the report to answer with at once, or the round to wait for and
+    /// whether another visitor started it. A round is started here when the wait has run out.
+    /// </summary>
+    /// <remarks>
+    /// Synchronous on purpose: a lock guards synchronous work only, so the async visit calls this between its awaits.
+    /// </remarks>
+    private bool TryAnswerAtOnce(out NowReport? report, out Task<NowReport?> round, out bool another)
+    {
         lock (_gate)
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
-            if (IsWaiting) return LastGoodReport;
-
+            report = LastGoodReport;
             another = !_round.IsCompleted;
-            round = StartRound();
-            if (LastGoodReport is { } kept) return kept;
-        }
+            round = _round;
+            if (IsWaiting) return true;
 
-        return another ? await round.WaitAsync(cancellationToken) : await round;
+            round = StartRound();
+            return report is not null;
+        }
     }
 
     /// <summary>

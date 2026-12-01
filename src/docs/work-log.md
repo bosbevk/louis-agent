@@ -13,7 +13,7 @@
 | Kind | Done | Open in the TODO |
 |---|---|---|
 | Features (`F`) | 191 | 77 |
-| Fixes (`FX`) | 301 | 6 |
+| Fixes (`FX`) | 302 | 6 |
 | Cleanups (`CL`) | 54 | 28 |
 
 A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per item.
@@ -330,15 +330,16 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (301 done)
+## Fixes (302 done)
 
 | Id | When | What |
 |---|---|---|
-| FX314 | 2026-12-01 | What /now is busy with is the roadmap's current milestone, each id folded to its open row, in the roadmap's order |
-| FX313 | 2026-12-01 | A parent's parts bar on /now counts only a total its TODO row states |
-| FX312 | 2026-12-01 | A busy tile with no parts says its TODO phase, not "Planned this week" |
-| FX311 | 2026-12-01 | The /now reader's GitHub client is the host's, and the host lets it go |
-| FX310 | 2026-12-01 | The /now cache, let go, stops and waits for any round out, a first read or a refresh |
+| FX316 | 2026-12-01 | The ask budgets' waiting list test hands its spend tally a fixed clock, so its spend stays in the month on any day |
+| FX315 | 2026-12-01 | What /now is busy with is the roadmap's current milestone, each id folded to its open row, in the roadmap's order |
+| FX314 | 2026-12-01 | A parent's parts bar on /now counts only a total its TODO row states |
+| FX313 | 2026-12-01 | A busy tile with no parts says its TODO phase, not "Planned this week" |
+| FX312 | 2026-12-01 | The /now reader's GitHub client is the host's, and the host lets it go |
+| FX311 | 2026-12-01 | The /now cache, let go, stops and waits for any round out, a first read or a refresh |
 | FX309 | 2026-12-01 | A run read as ended frees the eval desk at once; a lock guards synchronous work only, every lock in an async method moved out |
 | FX308 | 2026-12-01 | The chat stops asking about its approvals when its page goes, and lets each asking's source go |
 | FX306 | 2026-11-30 | The roadmap's picture counts as shown: the picture tests read every doc at the repo's top |
