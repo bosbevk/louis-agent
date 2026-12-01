@@ -29,8 +29,10 @@ internal sealed class AgentOptionsDefaults : IPostConfigureOptions<AgentOptions>
         // Empty is the way to say no fetch at all; not given keeps the default address.
         options.RatesUrl = SettingText.Given(options.RatesUrl);
         options.RolesEnabled = Names(options.RolesEnabled);
+        // Each peer given a trailing slash; one that isn't an absolute address is left for the checks to name.
         options.AgentPeers = options.AgentPeers.ToDictionary(peer => peer.Key.ToLowerInvariant(),
-            peer => new Uri($"{peer.Value.ToString().TrimEnd('/')}/"), StringComparer.OrdinalIgnoreCase);
+            peer => peer.Value.IsAbsoluteUri ? new Uri($"{peer.Value.ToString().TrimEnd('/')}/") : peer.Value,
+            StringComparer.OrdinalIgnoreCase);
         options.PeerKeys = options.PeerKeys.ToDictionary(key => key.Key.ToLowerInvariant(),
             key => key.Value, StringComparer.OrdinalIgnoreCase);
         options.LookupLlms = options.LookupLlms.ToDictionary(lookup => lookup.Key.ToLowerInvariant(),

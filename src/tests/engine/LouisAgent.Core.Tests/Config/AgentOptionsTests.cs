@@ -110,11 +110,16 @@ public class AgentOptionsTests
         });
     }
 
-    /// <summary>A peer whose address isn't http or https stops the host at start, naming it.</summary>
-    [Test]
-    public void APeerThatIsntHttp_StopsTheStart_NamingIt() =>
-        Assert.That(() => With(("AgentPeers:ftp", "ftp://x")),
-            Throws.TypeOf<OptionsValidationException>().With.Message.Contains("ftp"));
+    /// <summary>
+    /// A peer whose address isn't an http or https one, another scheme or none at all, stops the host at start, naming
+    /// its key.
+    /// </summary>
+    [TestCase("ftp", "ftp://x")]
+    [TestCase("coder", "louis-agent-coder")]
+    [TestCase("coder", "coder-host:8080")]
+    public void APeerThatIsntHttp_StopsTheStart_NamingIt(string peer, string address) =>
+        Assert.That(() => With(($"AgentPeers:{peer}", address)),
+            Throws.TypeOf<OptionsValidationException>().With.Message.Contains($"AgentPeers:{peer}"));
 
     /// <summary>Each peer's own key is read by its peer's name, lower-cased, the key kept whole.</summary>
     [Test]
