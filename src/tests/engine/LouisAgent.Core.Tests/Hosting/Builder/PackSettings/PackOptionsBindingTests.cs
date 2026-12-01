@@ -33,6 +33,24 @@ public class PackOptionsBindingTests
     public void AMissingSection_KeepsTheDefaults() =>
         Assert.That(PackFrom(new ServiceCollection()).Options.Most, Is.EqualTo(5));
 
+    /// <summary>
+    /// A constructor that takes the pack's settings and something optional is used, the optional part left at its
+    /// default.
+    /// </summary>
+    [Test]
+    public void AnOptionalParameter_IsLeftAtItsDefault()
+    {
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection([new KeyValuePair<string, string?>("Packs:Sample:Most", "2")])
+            .Build();
+
+        var catalog = new LouisAgentBuilder(new ServiceCollection(), configuration).AddPack<OptionalPack>()
+            .BuildCatalog();
+
+        var pack = catalog.Packs.OfType<OptionalPack>().Single();
+        Assert.That((pack.Options.Most, pack.Note), Is.EqualTo((2, "none")));
+    }
+
     /// <summary>A value out of its range stops the program as the catalogue is built, naming its key.</summary>
     [Test]
     public void AValueOutOfRange_StopsTheStart_NamingItsKey() =>
@@ -60,6 +78,28 @@ public class PackOptionsBindingTests
         /// <summary>The most it does at once.</summary>
         [System.ComponentModel.DataAnnotations.Range(1, int.MaxValue)]
         public int Most { get; set; } = 5;
+    }
+
+    /// <summary>A pack that takes its settings and, optionally, a note.</summary>
+    public sealed class OptionalPack(SampleOptions options, string note = "none") : IAgentPack
+    {
+        /// <summary>The settings it was made with.</summary>
+        public SampleOptions Options { get; } = options;
+
+        /// <summary>The note it was made with.</summary>
+        public string Note { get; } = note;
+
+        /// <summary>Its name.</summary>
+        public string Name => "optional";
+
+        /// <summary>No toolsets.</summary>
+        public IReadOnlyList<PackToolset> Toolsets => [];
+
+        /// <summary>No prompts.</summary>
+        public IFileProvider Prompts { get; } = new NullFileProvider();
+
+        /// <summary>Needs no other pack.</summary>
+        public IReadOnlyList<string> Requires => [];
     }
 
     /// <summary>A pack that takes its settings in its constructor.</summary>

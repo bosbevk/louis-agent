@@ -252,6 +252,12 @@ behaviour unchanged, one source for every environment. Skill 18 in [GOAL.md](../
   `LouisAgentBuilder`'s constructor (the parameterless test builder gets an empty one); each settings object is bound
   once and kept on the services, and packs read the configuration as it stands when `AddLouisAgent` runs. Louis:
   "the bound instance is registered on Services so nothing binds it twice."
+- **2026-12-01, step 7, the coding demo's catalogue: "AddCoding".** `CodingCatalog` becomes `AddCoding(this
+  LouisAgentBuilder agent)` in `LouisAgent.Coding.Catalog`, a Facade like `AddGuide()`: `AddPack<T>()` for every pack
+  the demo lists and `AddIdentity<T>()` for the coding agent, the guide and the triage team, in today's order, so the
+  builder binds every pack's options; the four coding programs call `.AddCoding()`, tests build the catalogue with
+  `new LouisAgentBuilder(configuration).AddCoding().BuildCatalog()`, and the constructor scan leaves optional
+  parameters at their defaults. Louis, of ADR 0137: "an agent ships as one package… one Add method".
 
 ---
 [Docs index](../README.md) · Related: [Plans](README.md) · [TODO](../../../TODO.md)

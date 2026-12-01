@@ -31,20 +31,28 @@ internal sealed class PackOptionsBinding(IConfiguration configuration, IServiceC
     private readonly Dictionary<Type, object> _bound = [];
 
     /// <summary>
-    /// The settings for the type's longest constructor that takes only settings, each bound from its section; none
-    /// when no constructor takes only settings.
+    /// The arguments for the type's longest constructor that takes settings and nothing else it can't do without:
+    /// each setting bound from its section, each optional parameter at its default. None when no constructor fits.
     /// </summary>
-    public object[]? ArgumentsFor(Type type)
+    public object?[]? ArgumentsFor(Type type)
     {
         var constructor = type.GetConstructors()
-            .Where(candidate => TakesOnlySettings(candidate.GetParameters()))
+            .Where(candidate => TakesSettings(candidate.GetParameters()))
             .MaxBy(candidate => candidate.GetParameters().Length);
-        return constructor?.GetParameters().Select(parameter => OptionsOf(parameter.ParameterType)).ToArray();
+        return constructor?.GetParameters().Select(ArgumentFor).ToArray();
     }
 
-    /// <summary>A constructor that takes something, and only settings.</summary>
-    private static bool TakesOnlySettings(ParameterInfo[] parameters) =>
-        parameters.Length > 0 && parameters.All(p => typeof(IPackOptions).IsAssignableFrom(p.ParameterType));
+    /// <summary>A constructor that takes at least one setting, and otherwise only optional parameters.</summary>
+    private static bool TakesSettings(ParameterInfo[] parameters) =>
+        parameters.Any(IsSetting) && parameters.All(parameter => IsSetting(parameter) || parameter.IsOptional);
+
+    /// <summary>A parameter whose type is a pack's settings.</summary>
+    private static bool IsSetting(ParameterInfo parameter) =>
+        typeof(IPackOptions).IsAssignableFrom(parameter.ParameterType);
+
+    /// <summary>A setting bound from its section, or an optional parameter's default.</summary>
+    private object? ArgumentFor(ParameterInfo parameter) =>
+        IsSetting(parameter) ? OptionsOf(parameter.ParameterType) : parameter.DefaultValue;
 
     /// <summary>The settings of this type, bound the first time they are asked for.</summary>
     private object OptionsOf(Type optionsType)
