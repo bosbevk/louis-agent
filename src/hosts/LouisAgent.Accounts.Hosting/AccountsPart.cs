@@ -1,5 +1,6 @@
 using LouisAgent.Accounts.Config;
 using LouisAgent.Api.Hosting;
+using LouisAgent.Core.Config.Settings;
 using LouisAgent.Core.Hosting.Builder;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -22,6 +23,7 @@ public static class AccountsPart
     /// <summary>Takes the framework's accounts, on the database the options name.</summary>
     public static LouisAgentBuilder Accounts(this LouisAgentBuilder agent, AccountsOptions options)
     {
+        agent.Services.AddSingleton(new BoundSection(AccountsOptions.Section, typeof(AccountsOptions)));
         agent.Services.AddAccounts(options);
         agent.Services.AddSingleton(new HostPart(HostStage.WhoYouAre, stage => stage.App.UseLouisAgentAccounts()));
         agent.Services.AddSingleton(new HostPart(HostStage.Routes, stage => stage.App.MapLouisAgentAccounts()));

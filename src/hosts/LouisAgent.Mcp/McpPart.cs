@@ -3,6 +3,7 @@ using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Config.Settings;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Hosting.Builder;
+using LouisAgent.Mcp.Config;
 using LouisAgent.Mcp.Tools;
 using LouisAgent.Mcp.Transport;
 using Microsoft.Extensions.DependencyInjection;
@@ -26,6 +27,7 @@ public static class McpPart
     /// <summary>Serves the agent's tools to an MCP client, over the transport the settings name.</summary>
     public static LouisAgentBuilder Mcp(this LouisAgentBuilder agent)
     {
+        agent.Services.AddSingleton(new BoundSection(McpSettings.Section, typeof(McpSettings)));
         Register(agent.Services, ChosenTransport.On(agent.Services));
         return agent;
     }

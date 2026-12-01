@@ -45,6 +45,10 @@ public static class CoreSettingsBinding
     /// <summary>Binds core's settings from the host's configuration, worked out and checked at start.</summary>
     public static void Add(IServiceCollection services)
     {
+        services.AddSingleton(new BoundSection(AgentSection, typeof(AgentOptions)));
+        services.AddSingleton(new BoundSection(LlmSection, typeof(LlmSettings)));
+        services.AddSingleton(new BoundSection(LimitsSection, typeof(EngineLimits)));
+
         services.AddOptionsWithValidateOnStart<AgentOptions>().BindConfiguration(AgentSection);
         services.AddSingleton<IPostConfigureOptions<AgentOptions>, AgentOptionsDefaults>();
         services.AddSingleton<IValidateOptions<AgentOptions>, AgentOptionsChecks>();

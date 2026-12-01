@@ -1,6 +1,7 @@
 using LouisAgent.Api.Config;
 using LouisAgent.Api.Evals.Config;
 using LouisAgent.Api.Hosting;
+using LouisAgent.Core.Config.Settings;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Hosting.Builder;
 using Microsoft.Extensions.AI;
@@ -25,6 +26,7 @@ public static class EvalsPart
     public static LouisAgentBuilder Evals(this LouisAgentBuilder agent)
     {
         // Their settings, the host's Evals section, checked as the host starts.
+        agent.Services.AddSingleton(new BoundSection(EvalsOptions.Section, typeof(EvalsOptions)));
         agent.Services.AddOptionsWithValidateOnStart<EvalsOptions>().BindConfiguration(EvalsOptions.Section);
         agent.Services.AddSingleton<IValidateOptions<EvalsOptions>, EvalsOptionsValidator>();
         agent.Services.AddSingleton(provider => provider.GetRequiredService<IOptions<EvalsOptions>>().Value);

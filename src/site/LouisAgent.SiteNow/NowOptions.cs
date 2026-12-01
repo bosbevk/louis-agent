@@ -19,8 +19,11 @@ public sealed record NowOptions
     /// <summary>The token, sent only to GitHub's REST API, never to a raw file. None by default.</summary>
     public string? GitHubToken { get; init; }
 
+    /// <summary>The section the setting is read from.</summary>
+    public const string Section = "Now";
+
     /// <summary>The setting that holds the token.</summary>
-    public const string GitHubTokenSetting = "Now:GitHubToken";
+    public const string GitHubTokenSetting = $"{Section}:GitHubToken";
 
     /// <summary>No token: GitHub is read as anyone reads it.</summary>
     public static NowOptions Unset { get; } = new();

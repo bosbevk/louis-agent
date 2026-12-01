@@ -1,7 +1,9 @@
 using LouisAgent.Accounts.Config;
 using LouisAgent.Accounts.Hosting;
 using LouisAgent.Api.Hosting;
+using LouisAgent.Core.Config.Settings;
 using LouisAgent.Core.Hosting.Builder;
+using LouisAgent.Testing.Settings;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
@@ -41,6 +43,18 @@ public class AccountsPartTests
         var answer = await app.GetTestClient().GetAsync("/account/manage/info");
 
         Assert.That((int)answer.StatusCode, Is.EqualTo(404));
+    }
+
+    /// <summary>The accounts' section is recorded with its options type.</summary>
+    [Test]
+    public void TheAccountsSection_IsRecorded()
+    {
+        var agent = new LouisAgentBuilder();
+
+        agent.Accounts(NoDatabase);
+
+        Assert.That(Sections.BoundIn(agent.Services),
+            Is.EqualTo(new[] { new BoundSection(AccountsOptions.Section, typeof(AccountsOptions)) }));
     }
 
     /// <summary>A web host on the builder, on a test server.</summary>

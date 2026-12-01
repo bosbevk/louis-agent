@@ -21,4 +21,10 @@ public sealed class McpSettings
 
     /// <summary>Whether it may serve over HTTP without a key: required, the default, or off on purpose.</summary>
     public AuthMode Auth { get; set; } = AuthMode.Required;
+
+    /// <summary>
+    /// stdio, the default, or http: the transport the server is built for. Read once, before the host's builder is
+    /// made, by <c>McpTransportSetting</c>.
+    /// </summary>
+    public string? Transport { get; set; }
 }

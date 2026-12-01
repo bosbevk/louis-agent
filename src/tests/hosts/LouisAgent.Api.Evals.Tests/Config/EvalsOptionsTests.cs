@@ -1,7 +1,9 @@
 using LouisAgent.Api.Config;
 using LouisAgent.Api.Evals.Config;
 using LouisAgent.Api.Evals.Hosting;
+using LouisAgent.Core.Config.Settings;
 using LouisAgent.Core.Hosting.Builder;
+using LouisAgent.Testing.Settings;
 using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.AspNetCore.Http.Features;
@@ -17,6 +19,18 @@ namespace LouisAgent.Api.Evals.Tests.Config;
 /// </summary>
 public class EvalsOptionsTests
 {
+    /// <summary>The evals' section is recorded with its options type.</summary>
+    [Test]
+    public void TheEvalsSection_IsRecorded()
+    {
+        var agent = new LouisAgentBuilder();
+
+        agent.Evals();
+
+        Assert.That(Sections.BoundIn(agent.Services),
+            Is.EqualTo(new[] { new BoundSection(EvalsOptions.Section, typeof(EvalsOptions)) }));
+    }
+
     /// <summary>What the host sets is read; what it doesn't keeps its default.</summary>
     [Test]
     public void TheSettings_AreReadFromTheirSection()

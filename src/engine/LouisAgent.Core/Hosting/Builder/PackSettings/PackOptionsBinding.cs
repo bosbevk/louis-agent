@@ -4,6 +4,7 @@ using LouisAgent.Composition.Messages;
 using LouisAgent.Composition.Packs.Settings;
 using LouisAgent.Core.Hosting.Builder.Messages;
 using LouisAgent.Core.Agent.Catalog;
+using LouisAgent.Core.Config.Settings;
 using LouisAgent.Core.Hosting.Builder.Messages.Holes.Settings;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -104,6 +105,7 @@ internal sealed class PackOptionsBinding(IConfiguration configuration, IServiceC
                 refusals.Select(Refused<TOptions>));
 
         services.AddSingleton(options);
+        services.AddSingleton(new BoundSection(TOptions.Section, typeof(TOptions)));
         return options;
     }
 

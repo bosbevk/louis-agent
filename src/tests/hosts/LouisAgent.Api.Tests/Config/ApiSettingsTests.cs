@@ -3,6 +3,8 @@ using LouisAgent.Api.Config.Limits;
 using LouisAgent.Api.Config.Settings;
 using Microsoft.Extensions.DependencyInjection;
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Settings;
+using LouisAgent.Testing.Settings;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
 
@@ -21,6 +23,21 @@ public class ApiSettingsTests
         ApiSettingsBinding.From(new ConfigurationBuilder()
             .AddInMemoryCollection(settings.Select(s => KeyValuePair.Create<string, string?>($"Api:{s.Key}", s.Value)))
             .Build());
+
+    /// <summary>The API's two sections, its settings and its limits, are recorded with their options types.</summary>
+    [Test]
+    public void TheApisSections_AreRecorded()
+    {
+        var services = new ServiceCollection();
+
+        ApiSettingsBinding.Add(services);
+
+        Assert.That(Sections.BoundIn(services), Is.EqualTo(new[]
+        {
+            new BoundSection(ApiSettingsBinding.Section, typeof(ApiSettings)),
+            new BoundSection(ApiSettingsBinding.LimitsSection, typeof(ApiLimits))
+        }));
+    }
 
     /// <summary>With nothing set: no key and one required, the door shut, chats in memory 30 days, no site.</summary>
     [Test]

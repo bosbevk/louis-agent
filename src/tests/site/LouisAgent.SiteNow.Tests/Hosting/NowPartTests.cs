@@ -1,6 +1,8 @@
 using LouisAgent.Api.Endpoints.Routing;
 using LouisAgent.Api.Hosting;
+using LouisAgent.Core.Config.Settings;
 using LouisAgent.Core.Hosting.Builder;
+using LouisAgent.Testing.Settings;
 using LouisAgent.SiteNow.Hosting;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
@@ -15,6 +17,18 @@ namespace LouisAgent.SiteNow.Tests.Hosting;
 /// </summary>
 public class NowPartTests
 {
+    /// <summary>The /now reader's section is recorded with its options type.</summary>
+    [Test]
+    public void TheNowSection_IsRecorded()
+    {
+        var agent = new LouisAgentBuilder();
+
+        agent.SiteNow(NowOptions.Unset);
+
+        Assert.That(Sections.BoundIn(agent.Services),
+            Is.EqualTo(new[] { new BoundSection(NowOptions.Section, typeof(NowOptions)) }));
+    }
+
     /// <summary>
     /// The part gives the host a cache it can build, with what the cache needs, and one cache for all.
     /// </summary>

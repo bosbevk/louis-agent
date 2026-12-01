@@ -1,4 +1,5 @@
 using LouisAgent.Api.Hosting;
+using LouisAgent.Core.Config.Settings;
 using LouisAgent.Core.Hosting.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -42,6 +43,8 @@ public static class NowPart
     /// <summary>Takes the /now report: the cache, the reader of GitHub with these options, and the route.</summary>
     public static LouisAgentBuilder SiteNow(this LouisAgentBuilder agent, NowOptions options)
     {
+        agent.Services.AddSingleton(new BoundSection(NowOptions.Section, typeof(NowOptions)));
+
         // The host's own clock when it has one, so the cache and the rest of the host read the same time.
         agent.Services.TryAddSingleton(TimeProvider.System);
         agent.Services.AddKeyedSingleton(ClientKey, GitHubClient);

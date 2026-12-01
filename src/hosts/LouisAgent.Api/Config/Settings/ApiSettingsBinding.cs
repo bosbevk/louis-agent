@@ -1,5 +1,6 @@
 using LouisAgent.Api.Config.Limits;
 using LouisAgent.Api.Sessions.Store.Mongo;
+using LouisAgent.Core.Config.Settings;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 
@@ -43,6 +44,9 @@ public static class ApiSettingsBinding
     public static void Add(IServiceCollection services)
     {
         if (services.Any(s => s.ServiceType == typeof(ApiSettings))) return;
+
+        services.AddSingleton(new BoundSection(Section, typeof(ApiSettings)));
+        services.AddSingleton(new BoundSection(LimitsSection, typeof(ApiLimits)));
 
         services.AddOptionsWithValidateOnStart<ApiSettings>().BindConfiguration(Section);
         services.AddSingleton<IPostConfigureOptions<ApiSettings>, ApiSettingsDefaults>();

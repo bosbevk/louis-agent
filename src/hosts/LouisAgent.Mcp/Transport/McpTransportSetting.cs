@@ -1,5 +1,6 @@
 using LouisAgent.Composition.Messages;
 using LouisAgent.Choices;
+using LouisAgent.Mcp.Config;
 using LouisAgent.Mcp.Messages;
 using LouisAgent.Mcp.Messages.Holes;
 using Microsoft.Extensions.Hosting;
@@ -20,7 +21,7 @@ namespace LouisAgent.Mcp.Transport;
 public static class McpTransportSetting
 {
     /// <summary>The setting's key.</summary>
-    public const string Key = "Mcp:Transport";
+    public const string Key = $"{McpSettings.Section}:{nameof(McpSettings.Transport)}";
 
     /// <summary>The transport the host's configuration names, read before the host's builder is made.</summary>
     public static McpTransport From(string[] args)

@@ -1,7 +1,10 @@
 using System.Net;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Catalog;
+using LouisAgent.Core.Config.Settings;
 using LouisAgent.Core.Hosting.Builder;
+using LouisAgent.Mcp.Config;
+using LouisAgent.Testing.Settings;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
@@ -39,6 +42,18 @@ public class McpOnTheBuilderTests
     /// <summary>Puts the transport back.</summary>
     [TearDown]
     public void PutTheTransportBack() => Environment.SetEnvironmentVariable("Mcp__Transport", _transport);
+
+    /// <summary>The MCP server's section, its key and transport among it, is recorded with its options type.</summary>
+    [Test]
+    public void TheMcpSection_IsRecorded()
+    {
+        var agent = new LouisAgentBuilder();
+
+        agent.Mcp();
+
+        Assert.That(Sections.BoundIn(agent.Services),
+            Is.EqualTo(new[] { new BoundSection(McpSettings.Section, typeof(McpSettings)) }));
+    }
 
     /// <summary>Stdio, the default, is served from .NET's console host, and HTTP from a web host.</summary>
     [TestCase(new string[0], typeof(HostApplicationBuilder))]
