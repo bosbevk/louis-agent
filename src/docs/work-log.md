@@ -18,11 +18,11 @@
 |---|---|---|
 | Features (`F`) | 192 | 78 |
 | Fixes (`FX`) | 303 | 6 |
-| Cleanups (`CL`) | 58 | 29 |
+| Cleanups (`CL`) | 58 | 31 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
 
-## Open (113)
+## Open (115)
 
 The open rows are in build order. The focus is the framework, getting it ready for the bill checker, its first app,
 as [the roadmap](../../ROADMAP.md) says, and Puls is sidelined until further notice. So the framework's track and
@@ -150,6 +150,8 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | CL81 | Every setting in appsettings, and every limit a host should tune a setting, checked at start | Now, plan approved 2026-12-01 |
 | CL76 | Split `FrameworkFeatures` by area before 200 lines | Cleanups |
 | CL83 | Less to read: one record, a sentence a row and a lesson, a short page per skill; six children | Cleanups |
+| CL84 | Split `DotNetTools` by what its tools do, so it leaves the file-size list (315 lines of code where 200 is the limit) | Later |
+| CL85 | The labels a tool builds in C# made message members (ADR 0009): a file's details, Python's and bash's info, the repository overview | Later |
 
 ## Features (192 done)
 
