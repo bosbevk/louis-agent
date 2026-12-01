@@ -125,10 +125,23 @@ public class ApiSettingsTests
             Is.EqualTo((10, TimeSpan.FromMinutes(30), 6_000, 200)));
     }
 
+    /// <summary>git's wait and a diff's length are read from the limits' section, and keep theirs when unset.</summary>
+    [Test]
+    public void GitsLimits_AreReadFromTheirSection()
+    {
+        var limits = LimitsWith(("GitTimeout", "00:00:05"), ("DiffCharacters", "1000"));
+        var untouched = LimitsWith();
+
+        Assert.That((limits.GitTimeout, limits.DiffCharacters, untouched.GitTimeout, untouched.DiffCharacters),
+            Is.EqualTo((TimeSpan.FromSeconds(5), 1000, TimeSpan.FromSeconds(30), 500_000)));
+    }
+
     /// <summary>A limit outside its range stops the start, naming its key.</summary>
     [TestCase("AttachmentCharacters", "0")]
     [TestCase("PageCharacters", "-1")]
     [TestCase("TagLength", "0")]
+    [TestCase("DiffCharacters", "0")]
+    [TestCase("GitTimeout", "00:00:00")]
     public void ALimitOutsideItsRange_StopsTheStart_NamingIt(string key, string value) =>
         Assert.That(() => LimitsWith((key, value)),
             Throws.TypeOf<OptionsValidationException>().With.Message.Contains(key));

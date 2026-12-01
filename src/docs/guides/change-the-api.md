@@ -48,10 +48,11 @@ refuses to start, unless `AGENT_AUTH=off` says you mean it
    ApiRoutesSnapshotTests`) and review its diff: one line per route, with its method and who may call it.
    `ApiRouteRuleTests` checks the rule on the real table.
 6. **Keep the guards.** A path from a client goes through `WorkspaceBoundary`; a git call through
-   `GitProcess.RunAsync`, with its arguments as a list, never a shell line
+   the endpoint's `GitRunner`, which keeps to the host's limits, with its arguments as a list, never a shell line
    ([ADR 0004](../adr/0004-arguments-as-data.md)).
 7. **Errors and texts.** An error is `ApiErrors.Body(type, message)`, the shape Claude's API uses; every text is a
-   member of `Messages/ApiUserText` (what a client sees), `ApiLogMessage` (a log line) or `ApiErrorMessage` (an exception's text)
+   member of `Messages/ApiUserText` (what a client sees), `ApiGitText` (what the git tabs see), `ApiApprovalText`
+   (what a person approving sees), `ApiLogMessage` (a log line) or `ApiErrorMessage` (an exception's text)
    ([ADR 0009](../adr/0009-message-text-as-enum-templates.md)).
 8. **Document it** in [How the agents and endpoints talk](../AGENT_COMMUNICATION.md#the-http-api-louis-agentapi) and the
    API's design doc. A client names the whole route, version included (`"v1/git/branches"`).

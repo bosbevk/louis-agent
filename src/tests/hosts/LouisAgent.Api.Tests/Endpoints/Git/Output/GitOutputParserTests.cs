@@ -46,7 +46,7 @@ public class GitOutputParserTests
         string first = string.Join(field, "full", "short", "Louis", "2026-10-25T09:00:00+02:00", "subject",
             "HEAD -> main, origin/main, tag: v1", "p1 p2");
         string second = string.Join(field, "f2", "s2", "A", "2026-10-24T08:00:00+02:00", "s", "HEAD", "");
-        string output = first + record + "\n" + second + record + "\n";
+        string output = $"{first}{record}\n{second}{record}\n";
 
         var commits = GitOutputParser.ParseCommits(output);
 
@@ -65,26 +65,26 @@ public class GitOutputParserTests
 
     /// <summary>A secret file stays listed in the diff, but none of its content does.</summary>
     [Test]
-    public void SafeDiff_KeepsASecretFilesLine_ButNotItsContent()
+    public void Scrub_KeepsASecretFilesLine_ButNotItsContent()
     {
-        var (diff, truncated) =
-            GitOutputParser.SafeDiff("diff --git a/src/a.cs b/src/a.cs\n+code\ndiff --git a/.env b/.env\n+SECRET=1\n");
+        string diff =
+            GitOutputParser.Scrub("diff --git a/src/a.cs b/src/a.cs\n+code\ndiff --git a/.env b/.env\n+SECRET=1\n");
 
         Assert.That(diff, Does.Contain("+code"));
         Assert.That(diff,
-            Does.Contain("diff --git a/.env b/.env\n" + MessageText.Format(ApiUserText.SecretDiffBinary)));
+            Does.Contain($"diff --git a/.env b/.env\n{MessageText.Format(ApiGitText.SecretDiffBinary)}"));
         Assert.That(diff, Does.Not.Contain("SECRET"));
-        Assert.That(truncated, Is.False);
     }
 
-    /// <summary>A patch past the limit is cut there, and says so.</summary>
+    /// <summary>
+    /// A patch with no secret file comes back as it was, a line of content that looks like a file's start included.
+    /// </summary>
     [Test]
-    public void SafeDiff_CapsALongPatch()
+    public void Scrub_APatchWithNoSecret_ComesBackWhole()
     {
-        var (diff, truncated) = GitOutputParser.SafeDiff(new string('x', GitOutputParser.MaxDiffChars + 10));
+        const string patch = "diff --git a/a.cs b/a.cs\n+diff --git a/.env b/.env\ndiff --git a/b.cs b/b.cs\n-old\n";
 
-        Assert.That(diff, Has.Length.EqualTo(GitOutputParser.MaxDiffChars));
-        Assert.That(truncated, Is.True);
+        Assert.That(GitOutputParser.Scrub(patch), Is.EqualTo(patch));
     }
 
     /// <summary>A sha is seven to forty hex digits, either case.</summary>

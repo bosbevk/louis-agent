@@ -58,6 +58,14 @@ public sealed class ApiLimits
     [SettingRange(1, int.MaxValue)]
     public int PlaceResults { get; set; } = 8;
 
+    /// <summary>The most of a diff the web app is sent, in characters; a longer one is cut and says so: 500,000.</summary>
+    [SettingRange(1, int.MaxValue)]
+    public int DiffCharacters { get; set; } = 500_000;
+
+    /// <summary>How long one git command may run before it is stopped: 30 seconds.</summary>
+    [SettingRange(typeof(TimeSpan), "00:00:01", "1.00:00:00")]
+    public TimeSpan GitTimeout { get; set; } = TimeSpan.FromSeconds(30);
+
     /// <summary>A megabyte, in bytes.</summary>
     private const long Megabyte = 1024 * 1024;
 }

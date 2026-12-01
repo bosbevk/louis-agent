@@ -11,7 +11,10 @@ using LouisAgent.Composition.Messages;
 
 namespace LouisAgent.Api.Messages;
 
-/// <summary>What the API answers its clients and the web app: error messages, merge and delete results.</summary>
+/// <summary>
+/// What the API answers its clients and the web app: why a request was refused, and what was not found. The git tabs'
+/// answers are <see cref="ApiGitText"/>.
+/// </summary>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0009-message-text-as-enum-templates.md">ADR 0009: message text as enum templates</seealso>
 public enum ApiUserText
 {
@@ -87,20 +90,6 @@ public enum ApiUserText
     [Description("Pass the file's workspace-relative 'path'.")]
     PathRequired,
 
-    [Description("Diffs of secret files (.env, keys, certificates) aren't shown.")]
-    SecretDiffHidden,
-
-    [Description("Write a commit message.")]
-    CommitMessageRequired,
-
-    [Description("Nothing is staged: stage the changes you want to commit first.")]
-    NothingStaged,
-
-    [Description("Pass at least one path in 'paths'.")]
-    PathsRequired,
-
-    [Description("{Path}: {Reason}")] PathRefused,
-
     [Description("No folder at '{Path}'.")]
     [Holes(typeof(NoFolderHoles))]
     NoFolder,
@@ -111,60 +100,6 @@ public enum ApiUserText
 
     [Description("Secret files (.env, keys, certificates) can't be opened.")]
     SecretFileHidden,
-
-    [Description("Pass the commit's 'sha' (7-40 hex characters).")]
-    ShaRequired,
-
-    [Description("No branch named '{Name}'.")]
-    NoBranch,
-
-    [Description("'{Branch}' is the checked-out branch.")]
-    MergeCheckedOutBranch,
-
-    [Description("'{Branch}' is already merged into {Current}.")]
-    MergeAlreadyMerged,
-
-    [Description("{Current} has uncommitted changes: commit, unstage or discard them in Changes before merging.")]
-    MergeUncommittedChanges,
-
-    [Description("Merge branch '{Branch}' into {Current}")]
-    MergeCommitMessage,
-
-    [Description("""
-                 git has no author identity: set GIT_AUTHOR_NAME, GIT_AUTHOR_EMAIL, GIT_COMMITTER_NAME and GIT_COMMITTER_EMAIL and restart the api.
-                 """)]
-    MergeNoIdentity,
-
-    [Description("Merging '{Branch}' conflicts in {Files}; the merge was aborted, nothing changed.")]
-    MergeConflicts,
-
-    [Description("git could not merge '{Branch}': {Detail}")]
-    MergeFailed,
-
-    [Description("Merged {Branch} into {Current}: {Head}")]
-    Merged,
-
-    [Description("Deleted {Branch}")] BranchDeleted,
-
-    [Description("Binary files differ (secret file: diff not shown)\n")]
-    SecretDiffBinary,
-
-    [Description("""
-                 git has no author identity in the container: set GIT_AUTHOR_NAME, GIT_AUTHOR_EMAIL, GIT_COMMITTER_NAME and GIT_COMMITTER_EMAIL in config/.env.secrets and restart the api container.
-                 """)]
-    CommitNoIdentity,
-
-    [Description("git exited with code {ExitCode}.")]
-    GitExited,
-
-    [Description("git timed out after {Seconds}s.")]
-    GitTimedOut,
-
-    [Description("Can't delete the checked-out branch.")]
-    DeleteCurrentBranch,
-
-    [Description("'{Branch}' isn't merged yet; merge it first.")]
-    BranchNotMerged,
 
     [Description("""
                  The admin portal is closed: set ADMIN_API_KEY (or AGENT_API_KEY) in config/.env.secrets and recreate the container.

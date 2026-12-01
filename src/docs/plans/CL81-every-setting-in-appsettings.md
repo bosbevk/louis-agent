@@ -217,6 +217,11 @@ behaviour unchanged, one source for every environment. Skill 18 in [GOAL.md](../
 - **2026-12-01, step 6, the browser's own read cap: "Keep 1 MB, fixed".** The chat in the browser keeps its 1 MB
   cap on reading an attached file, a guard of the browser's memory, not derived from the API's file size. Louis:
   "independent resource constraints get independent limits."
+- **2026-12-01, step 6c2d, git's limits: "1, the runner class".** The static git runner becomes `GitRunner`, an
+  instance that holds the API's limits (Fowler's Combine Functions into Class): it runs git within
+  `Api:Limits:GitTimeout` and cuts a diff at `Api:Limits:DiffCharacters`, and the three git handlers are given it
+  by their endpoints. Louis: "GitRunner can own the host's ApiLimits, keeping the diff cap and timeout together
+  without repeating the limits argument across roughly 25 calls. It also matches the workspace handlers' pattern."
 
 ---
 [Docs index](../README.md) · Related: [Plans](README.md) · [TODO](../../../TODO.md)
