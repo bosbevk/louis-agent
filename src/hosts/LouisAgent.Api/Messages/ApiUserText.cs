@@ -2,6 +2,7 @@ using System.ComponentModel;
 using LouisAgent.Api.Messages.Holes.Admin;
 using LouisAgent.Api.Messages.Holes.Budgets;
 using LouisAgent.Api.Messages.Holes.Door;
+using LouisAgent.Api.Messages.Holes.Feeds;
 using LouisAgent.Api.Messages.Holes.Files;
 using LouisAgent.Api.Messages.Holes.Routes;
 using LouisAgent.Api.Messages.Holes.Sessions;
@@ -48,9 +49,11 @@ public enum ApiUserText
     NoRates,
 
     [Description("No feed '{Name}' here; GET /v1/feeds lists the ones there are.")]
+    [Holes(typeof(UnknownFeedHoles))]
     UnknownFeed,
 
     [Description("The feed '{Name}' has no item '{Id}'.")]
+    [Holes(typeof(UnknownFeedItemHoles))]
     UnknownFeedItem,
 
     [Description("No upload '{Name}' here; GET /v1/admin/imports lists the ones there are.")]

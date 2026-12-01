@@ -1,3 +1,4 @@
+using LouisAgent.Api.Config.Limits;
 using LouisAgent.Api.Contracts.Info;
 using LouisAgent.Core.Agent.Toolsets;
 using LouisAgent.Core.Config;
@@ -11,8 +12,8 @@ namespace LouisAgent.Api.Endpoints.Info;
 /// </summary>
 /// <remarks>
 /// Replace Constructor with Factory Function (Fowler), as C# 14 static extension members, for the reason the admin
-/// replies give (the unattended run's finding 1): the records live in the contract, which can't see the engine
-/// factory, a toolset or the LLM settings, so each <c>Of</c> lives here and still reads as <c>Record.Of</c>.
+/// replies give: the records live in the contract, which can't see the engine factory, a toolset, the LLM settings or
+/// the API's limits, so each <c>Of</c> lives here and still reads as <c>Record.Of</c>.
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0045-typed-answers-and-a-shared-contract.md">ADR 0045: typed answers and a shared contract</seealso>
 internal static class InfoReplyFactories
@@ -33,6 +34,14 @@ internal static class InfoReplyFactories
             engines.AvailableRoles(RoleLevel.Agent),
             engines.AvailableRoles(RoleLevel.Subagent),
             engines.AvailableRoles(RoleLevel.Lookup));
+    }
+
+    /// <summary>The limits reply carries the sizes a client checks, from the limits the API enforces.</summary>
+    extension(LimitsReply)
+    {
+        /// <summary>The sizes this instance holds a file, a chat's files and an upload to.</summary>
+        public static LimitsReply Of(ApiLimits limits) =>
+            new(limits.FileBytes, limits.ChatFileBytes, limits.UploadBytes);
     }
 
     /// <summary>A toolset's row says whether it can load here, from the settings it lacks.</summary>

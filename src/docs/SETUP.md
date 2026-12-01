@@ -121,7 +121,7 @@ without it, a Chrome for Testing is downloaded once.
 |---|---|
 | `ANTHROPIC_API_KEY` | Claude API key (required for the default provider) |
 | `ANTHROPIC_WORKSPACE_ID` | Only if the key isn't scoped to a workspace |
-| `AGENT_API_KEY` | The HTTP API's key, required (FX18): every call but `/health`, `/v1/prices`, `/v1/rates` and `/v1/rates/display` sends it as `x-api-key` or `Authorization: Bearer`. Without it the API refuses to start, unless `AGENT_AUTH=off` |
+| `AGENT_API_KEY` | The HTTP API's key, required (FX18): every call but `/health`, `/v1/prices`, `/v1/rates`, `/v1/rates/display`, `/v1/limits` and the feeds sends it as `x-api-key` or `Authorization: Bearer`. Without it the API refuses to start, unless `AGENT_AUTH=off` |
 | `MCP_API_KEY` | Key for the MCP server in HTTP mode, same header rules; falls back to `AGENT_API_KEY`. With neither set, HTTP mode refuses to start, unless `AGENT_AUTH=off` |
 | `GIT_AUTHOR_NAME`, `GIT_AUTHOR_EMAIL`, `GIT_COMMITTER_NAME`, `GIT_COMMITTER_EMAIL` | Identity for commits made from the web app's Changes view |
 | `ADMIN_API_KEY` | The admin portal's key (`/v1/admin`, Puls's *Admin* menu); falls back to `AGENT_API_KEY`; with neither the portal is closed |

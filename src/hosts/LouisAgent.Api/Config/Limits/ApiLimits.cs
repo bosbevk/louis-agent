@@ -45,7 +45,7 @@ public sealed class ApiLimits
     /// statistics release's two files come to about 1.1 MB.
     /// </summary>
     [SettingRange(typeof(long), "1", "9223372036854775807")]
-    public long ImportBytes { get; set; } = 20 * Megabyte;
+    public long UploadBytes { get; set; } = 20 * Megabyte;
 
     /// <summary>
     /// The largest workspace file the web app shows, in bytes: 1 MB, since a bigger one isn't useful to read in a
@@ -58,7 +58,9 @@ public sealed class ApiLimits
     [SettingRange(1, int.MaxValue)]
     public int PlaceResults { get; set; } = 8;
 
-    /// <summary>The most of a diff the web app is sent, in characters; a longer one is cut and says so: 500,000.</summary>
+    /// <summary>
+    /// The most of a diff the web app is sent, in characters; a longer one is cut, and says so: 500,000.
+    /// </summary>
     [SettingRange(1, int.MaxValue)]
     public int DiffCharacters { get; set; } = 500_000;
 

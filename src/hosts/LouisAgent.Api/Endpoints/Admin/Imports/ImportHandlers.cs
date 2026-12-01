@@ -60,9 +60,9 @@ internal static class ImportHandlers
             return ApiErrors.BadRequest(MessageText.Format(ApiUserText.ImportNoFiles));
 
         long bytes = files.Sum(file => (long)(file.Content?.Length ?? 0));
-        if (bytes > limits.ImportBytes)
+        if (bytes > limits.UploadBytes)
         {
-            var tooLarge = new ImportTooLargeHoles($"{bytes / Megabyte}", new ByteSize(limits.ImportBytes).Text);
+            var tooLarge = new ImportTooLargeHoles($"{bytes / Megabyte}", new ByteSize(limits.UploadBytes).Text);
             return ApiErrors.TooLarge(MessageText.Format(ApiUserText.ImportTooLarge, tooLarge));
         }
 

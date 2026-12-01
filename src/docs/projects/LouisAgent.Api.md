@@ -157,7 +157,10 @@ hosts can point `PRICES_URL` at it and price with the same table. The demo's orc
 
 `GET /v1/rates` is public too. It gives the exchange rates `AgentHost.Build` loaded, in our `rates.json` format, for
 other hosts' `RATES_URL` (with `RATES_FORMAT=rates-json`). `GET /v1/rates/display` gives the web app the server's
-display currency and a symbol per currency. Usage objects carry `display_cost`, `display_currency`, `display_symbol`
+display currency and a symbol per currency. `GET /v1/limits`, open as well, gives a client the sizes it checks
+before it sends, in bytes: a chat's file, all of a chat's files, and an admin's upload. They come from the same
+`ApiLimits` the routes enforce, so the web's upload card refuses a file the API would refuse, and the API still checks
+every request itself. Usage objects carry `display_cost`, `display_currency`, `display_symbol`
 and `rate_as_of`, beside the charged `cost`.
 
 *Decided in:* F14.
@@ -186,7 +189,7 @@ description names. Anything else is a `404`, and each save and action is logged 
 ### 7. Uploads
 
 `GET /v1/admin/imports`, `POST /v1/admin/imports/{name}/preview` and `/save` sit behind the admin key. They're the
-data uploads the packs declare (`AgentCatalog.Imports`). The files come as base64 in the body, at most the host's `Api:Limits:ImportBytes`, 20 MB by default, or it's
+data uploads the packs declare (`AgentCatalog.Imports`). The files come as base64 in the body, at most the host's `Api:Limits:UploadBytes`, 20 MB by default, or it's
 a `413`. The pack's report comes back just as the pack wrote it. An unknown upload is a `404`, and no files is a `400`.
 The first is `shop-prices`, which takes Stats SA's two spreadsheets.
 
@@ -513,7 +516,7 @@ These are the types involved:
 |---|---|
 | `Hosting/` | The API as a part of a web host (part 1, F140.2): `HostStage` (who you are, the key, files, pages, routes), `HostPart` (a part's stage and what it adds to the built host), `HostStageContext` (the host, and the API's group in the routes stage), `HostStages.UseLouisAgent` (every part run in its stage), `ApiPart` (`Api()`) and `SitePart` (`Site<App>()`, `Pages(…)`, `Routes(…)`) |
 | `ApiStartup.cs` | The calls a part makes, and a host built by hand: `AddLouisAgentApi` (the services), `UseLouisAgentKey` (the key check, FX18), `MapLouisAgentApi` (every route and the admin routes) and `MapLouisAgentHostGroup` (the `/v1` group for a host's own routes), the last two refusing to map without the key check |
-| `Endpoints/Info/InfoEndpoints.cs` | `/health`, `/v1/prices`, `/v1/rates`, `/v1/rates/display`, `/v1/feeds`, `/v1/feeds/{name}`, `/v1/feeds/{name}/{id}`, `/v1/toolsets`, `/v1/model`, `/v1/roles`, `/v1/llm-profiles`: what this instance is and has |
+| `Endpoints/Info/InfoEndpoints.cs` | `/health`, `/v1/prices`, `/v1/rates`, `/v1/rates/display`, `/v1/limits`, `/v1/feeds`, `/v1/feeds/{name}`, `/v1/feeds/{name}/{id}`, `/v1/toolsets`, `/v1/model`, `/v1/roles`, `/v1/llm-profiles`: what this instance is and has |
 | `Endpoints/Sessions/SessionEndpoints.cs` | `POST /v1/sessions` (`201` with `Location`; with `"stream"`, the format, refused as a 400 when unknown), `GET` and `DELETE /v1/sessions/{id}`, `GET /v1/sessions/{id}/work` (its steps from its history, without its thinking; `Sessions/Work/SessionWorkReplyFactory`, F127.4.2), `POST /v1/sessions/{id}/cancel` and `/messages` (the turn as SSE, through `TurnStream`) |
 | `Endpoints/Sessions/ApprovalHandlers.cs` | `GET /v1/sessions/{id}/approvals` (where each request stands, read under the turn lock), `POST /v1/sessions/{id}/approvals/{requestId}/answer` (records one answer, a JSON receipt, runs nothing), `POST /v1/sessions/{id}/approvals/continue` (the turn the answers send, as SSE, refused while a request waits) and `POST /v1/sessions/{id}/skills/{name}/decide` (a decision about a skill the agent made); a visitor's chat gets a 403 from each |
 | `Sessions/Requests/TurnInput.cs` | What opens a turn: the person's words, or their kept answers, and the engine's stream for it |

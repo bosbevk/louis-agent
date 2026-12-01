@@ -97,6 +97,9 @@ public sealed class AgentApi(HttpClient http, ChatSettings settings)
     /// <summary>The server's display currency and a symbol for each currency.</summary>
     public Task<RatesDisplay> GetRatesDisplayAsync() => GetAsync<RatesDisplay>("v1/rates/display");
 
+    /// <summary>The sizes the API holds a chat's files and an admin's upload to, checked here before sending.</summary>
+    public Task<LimitsReply> GetLimitsAsync() => GetAsync<LimitsReply>("v1/limits", InfoJson.SnakeCase);
+
     /// <summary>Reads JSON from one of a site's own routes.</summary>
     public Task<T> GetAsync<T>(string url) => GetAsync<T>(url, JsonSerializerOptions.Web);
 

@@ -43,7 +43,7 @@ answers `201` with a `Location` header, a delete is `DELETE`, and an action no m
 
 **Authentication.** Every `/v1` call must send `AGENT_API_KEY` as `x-api-key: <key>` or `Authorization: Bearer <key>`,
 unless the route is marked open; otherwise the reply is `401`. The open ones are `/v1/prices`, `/v1/rates`,
-`/v1/rates/display` and the packs' feeds, `/v1/feeds`, `/v1/feeds/{name}` and `/v1/feeds/{name}/{id}` ([ADR 0070](adr/0070-packs-publish-data-feeds.md)); the admin portal's `/v1/admin` routes take the admin key instead. `/health` and the web app's own
+`/v1/rates/display`, `/v1/limits` and the packs' feeds, `/v1/feeds`, `/v1/feeds/{name}` and `/v1/feeds/{name}/{id}` ([ADR 0070](adr/0070-packs-publish-data-feeds.md)); the admin portal's `/v1/admin` routes take the admin key instead. `/health` and the web app's own
 files never need a key. The key is required: without one the API refuses to start, unless `AGENT_AUTH=off` says a
 machine may run it open on purpose (FX18).
 
@@ -198,6 +198,7 @@ checked against the workspace, and secret files are never shown.
 | `GET /v1/prices` | — | The price table the API's usage ledger prices with (`config/prices.json`'s format, comments removed), for other hosts' `PRICES_URL`; `404` when it has none. No key needed |
 | `GET /v1/rates` | — | The exchange rates the API loaded (F14), in our `rates.json` format (`{as_of, base, source, rates}`), for other hosts' `RATES_URL` with `RATES_FORMAT=rates-json`; `404` when it has none. No key needed |
 | `GET /v1/rates/display` | — | `{ display_currency, display_symbol, base, rate_as_of, symbols }`: the server's display currency and a symbol per currency, for the web app's currency picker. No key needed |
+| `GET /v1/limits` | — | `{ file_bytes, chat_file_bytes, upload_bytes }`: the sizes, in bytes, the API holds a chat's file, all of a chat's files and an admin's upload to, read from the same `Api:Limits` it enforces, so a client can refuse a file before it sends it. The API still checks every request itself. No key needed |
 
 Nothing here pushes: pushing is always left to you.
 

@@ -11,8 +11,8 @@ using Microsoft.Extensions.DependencyInjection;
 namespace LouisAgent.Web.Tests.Components.Imports;
 
 /// <summary>
-/// F55: an upload's card takes a file for each slot, posts them to the preview route, shows the report's facts, and
-/// offers Save only after a clean preview that changes something.
+/// An upload's card takes a file for each slot, no bigger than the API's upload size, posts them to the preview
+/// route, shows the report's facts, and offers Save only after a clean preview that changes something.
 /// </summary>
 public class ImportCardTests
 {
@@ -22,9 +22,9 @@ public class ImportCardTests
 
     /// <summary>What the preview route answers: two new months.</summary>
     private const string Preview = """
-        {"period":"June 2026 to July 2026","changes":2,"saved":false,
-         "facts":[{"label":"New months","value":"June 2026, July 2026"}],"problems":[]}
-        """;
+                                   {"period":"June 2026 to July 2026","changes":2,"saved":false,
+                                    "facts":[{"label":"New months","value":"June 2026, July 2026"}],"problems":[]}
+                                   """;
 
     /// <summary>Both files chosen, Preview shows the facts and then offers Save.</summary>
     [Test]
@@ -32,11 +32,13 @@ public class ImportCardTests
     {
         using var ctx = new BunitContext();
         var posted = new List<string>();
-        var cut = Render(ctx, posted);
+        var cut = Render(ctx, posted, uploadBytes: 1000);
 
         Assert.That(cut.Find("[data-part=import-card] button").HasAttribute("disabled"), Is.True, "no files yet");
         foreach (var input in cut.FindComponents<InputFile>())
             input.UploadFiles(InputFileContent.CreateFromBinary([1, 2, 3], "release.xlsx"));
+        cut.WaitForAssertion(() => Assert.That(
+            cut.Find("[data-part=import-card] button").HasAttribute("disabled"), Is.False), TimeSpan.FromSeconds(10));
         cut.Find("[data-part=import-card] button").Click();
 
         cut.WaitForAssertion(() => Assert.That(cut.Find("[data-part=import-card] table").TextContent,
@@ -46,22 +48,43 @@ public class ImportCardTests
             Is.EqualTo(new[] { "Preview", "Save" }));
     }
 
-    /// <summary>The card over an API that answers the preview.</summary>
-    private static IRenderedComponent<ImportCard> Render(BunitContext ctx, List<string> posted)
+    /// <summary>A file bigger than the upload size the API answers is refused in the card, and never sent.</summary>
+    [Test]
+    public void AFileOverTheApisUploadSize_IsRefused_AndNeverSent()
+    {
+        using var ctx = new BunitContext();
+        var posted = new List<string>();
+        var cut = Render(ctx, posted, uploadBytes: 2);
+
+        cut.FindComponents<InputFile>()[0].UploadFiles(InputFileContent.CreateFromBinary([1, 2, 3], "release.xlsx"));
+
+        cut.WaitForAssertion(() => Assert.That(cut.Find("[data-part=import-card]").TextContent,
+            Does.Contain("exceeds the maximum")), TimeSpan.FromSeconds(10));
+        Assert.That(posted, Is.Empty);
+    }
+
+    /// <summary>
+    /// The card over an API that answers its limits, with the upload size given, and the preview; what it posts is
+    /// kept.
+    /// </summary>
+    private static IRenderedComponent<ImportCard> Render(BunitContext ctx, List<string> posted, long uploadBytes)
     {
         ctx.JSInterop.Mode = JSRuntimeMode.Loose;
+        string limits = $$"""{"file_bytes":10,"chat_file_bytes":20,"upload_bytes":{{uploadBytes}}}""";
         var handler = new StubHandler(request =>
         {
-            posted.Add(request.RequestUri!.AbsolutePath);
+            string path = request.RequestUri!.AbsolutePath;
+            if (request.Method == HttpMethod.Post) posted.Add(path);
+            string body = path == "/v1/limits" ? limits : Preview;
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(Preview, Encoding.UTF8, "application/json")
+                Content = new StringContent(body, Encoding.UTF8, "application/json")
             };
         });
 
         var settings = new ChatSettings();
-        ctx.Services.AddSingleton(new AgentApi(new HttpClient(handler) { BaseAddress = new Uri("http://localhost/") },
-            settings));
+        var client = new HttpClient(handler) { BaseAddress = new Uri("http://localhost/") };
+        ctx.Services.AddSingleton(new AgentApi(client, settings));
         return ctx.Render<ImportCard>(p => p.Add(c => c.Form, new ImportForm(Upload)));
     }
 }

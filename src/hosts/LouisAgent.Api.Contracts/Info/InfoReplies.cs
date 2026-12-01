@@ -18,7 +18,7 @@ public sealed record RolesReply(
     IReadOnlyList<string> Lookups);
 
 /// <summary>
-/// The identities this instance runs (F109.3): a session opens as one of them by name, the first when it names none.
+/// The identities this instance runs: a session opens as one of them by name, the first when it names none.
 /// </summary>
 public sealed record IdentitiesReply(IReadOnlyList<IdentityRow> Identities);
 
@@ -38,6 +38,12 @@ public sealed record ToolsetsReply(IReadOnlyList<string> Default, IReadOnlyList<
 /// Never the tool definitions, so a general agent can choose without loading them.
 /// </summary>
 public sealed record ToolsetRow(string Name, string Description, bool Available, IReadOnlyList<string> MissingSettings);
+
+/// <summary>
+/// The sizes a client checks before it sends, in bytes, the same ones the API holds every request to: one file in a
+/// chat, all of a chat's files together, and an admin's upload to a pack.
+/// </summary>
+public sealed record LimitsReply(long FileBytes, long ChatFileBytes, long UploadBytes);
 
 /// <summary>The data the packs publish for anyone to read (ADR 0070), each read at its own path.</summary>
 public sealed record FeedsReply(IReadOnlyList<FeedRow> Feeds);

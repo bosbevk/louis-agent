@@ -222,6 +222,11 @@ behaviour unchanged, one source for every environment. Skill 18 in [GOAL.md](../
   `Api:Limits:GitTimeout` and cuts a diff at `Api:Limits:DiffCharacters`, and the three git handlers are given it
   by their endpoints. Louis: "GitRunner can own the host's ApiLimits, keeping the diff cap and timeout together
   without repeating the limits argument across roughly 25 calls. It also matches the workspace handlers' pattern."
+- **2026-12-01, step 6c3, the route the limits are read at: "GET /v1/limits".** There is no single `/v1/info`
+  route, so the sizes a client checks get their own open info route, `LimitsReply(FileBytes, ChatFileBytes,
+  UploadBytes)`, read from the same `ApiLimits` the API enforces; the web's upload card reads `UploadBytes` from it
+  instead of its own 20 MB, and the setting is named `Api:Limits:UploadBytes` to match. Louis: "It gives the limits
+  their own focused reply, keeps /v1/model about the model, and avoids turning /v1/info into a catch-all."
 
 ---
 [Docs index](../README.md) · Related: [Plans](README.md) · [TODO](../../../TODO.md)

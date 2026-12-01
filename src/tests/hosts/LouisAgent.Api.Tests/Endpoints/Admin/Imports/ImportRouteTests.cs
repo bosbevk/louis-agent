@@ -114,13 +114,13 @@ public class ImportRouteTests
     }
 
     /// <summary>
-    /// Files over the host's import size, set in <c>Api:Limits:ImportBytes</c>, are refused as too large, naming that
+    /// Files over the host's upload size, set in <c>Api:Limits:UploadBytes</c>, are refused as too large, naming that
     /// size, and the pack never sees them.
     /// </summary>
     [Test]
-    public async Task FilesOverTheHostsImportSize_AreRefused_NamingIt()
+    public async Task FilesOverTheHostsUploadSize_AreRefused_NamingIt()
     {
-        var (app, client) = await StartAsync(($"{ApiSettingsBinding.LimitsSection}:ImportBytes", "2"));
+        var (app, client) = await StartAsync(($"{ApiSettingsBinding.LimitsSection}:UploadBytes", "2"));
         await using var _ = app;
 
         var response =

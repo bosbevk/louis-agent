@@ -1,3 +1,4 @@
+using LouisAgent.Api.Config.Limits;
 using LouisAgent.Api.Endpoints.Routing;
 using LouisAgent.Core.Hosting;
 
@@ -20,13 +21,17 @@ internal static class InfoEndpoints
     /// <summary>Adds the routes that describe this instance.</summary>
     public static void MapInfo(this IEndpointRouteBuilder routes, AgentHostContext host)
     {
-        var handlers = new InfoHandlers(host);
+        var handlers = new InfoHandlers(host, routes.ServiceProvider.GetRequiredService<ApiLimits>());
 
         // Public like /health: prices, rates and the display currency aren't secret, and another host fetches them
         // without the API key.
         routes.MapGet("/prices", handlers.GetPrices).WithAccess(RouteAccess.Open);
         routes.MapGet("/rates", handlers.GetRates).WithAccess(RouteAccess.Open);
         routes.MapGet("/rates/display", handlers.GetDisplay).WithAccess(RouteAccess.Open);
+
+        // Open too: the sizes a client checks before it sends aren't secret, and a visitor's chat checks a file with
+        // them before it is sent.
+        routes.MapGet("/limits", handlers.GetLimits).WithAccess(RouteAccess.Open);
 
         // Open too: what the packs publish is free to read (ADR 0070), and the API serves it without knowing the pack.
         routes.MapGet("/feeds", InfoHandlers.GetFeeds).WithAccess(RouteAccess.Open);
