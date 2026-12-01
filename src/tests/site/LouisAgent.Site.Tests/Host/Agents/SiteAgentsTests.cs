@@ -56,7 +56,10 @@ public class SiteAgentsTests
     [Test]
     public void TheProgram_AddsItsAgents_OneLineEach_AndWritesNoCatalogue()
     {
-        string program = File.ReadAllText(Path.Combine(TestPaths.RepoRoot, "src/site/LouisAgent.SiteApi/Program.cs"));
+        // The program and the composition it hands the builder, read as one.
+        string program = string.Concat(
+            File.ReadAllText(Path.Combine(TestPaths.RepoRoot, "src/site/LouisAgent.SiteApi/Program.cs")),
+            File.ReadAllText(Path.Combine(TestPaths.RepoRoot, "src/site/LouisAgent.SiteApi/SiteApiComposition.cs")));
 
         Assert.Multiple(() =>
         {

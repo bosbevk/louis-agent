@@ -44,7 +44,7 @@ public class MovedPagesTests
     public void TheProgram_MapsTheMovedPages()
     {
         string program = File.ReadAllText(Path.Combine(TestPaths.RepoRoot,
-            "src/site/LouisAgent.SiteApi/Program.cs"));
+            "src/site/LouisAgent.SiteApi/SiteApiComposition.cs"));
 
         Assert.That(program.IndexOf(".Pages(app => app.MapMovedPages())", StringComparison.Ordinal),
             Is.GreaterThan(0).And.LessThan(program.IndexOf(".Site<LouisAgent.Site.App>(", StringComparison.Ordinal)));

@@ -14,8 +14,8 @@ namespace LouisAgent.Web.Framework.Tests.Pages;
 /// </summary>
 public partial class GettingStartedPageTests
 {
-    /// <summary>Where the coding agent's program and its catalogue are.</summary>
-    private const string Program = "demos/louis-agent/hosts/LouisAgent.CodingCli/Program.cs",
+    /// <summary>Where the coding agent's composition and its catalogue are.</summary>
+    private const string Program = "demos/louis-agent/hosts/LouisAgent.CodingCli/CodingCliComposition.cs",
         Catalogue = "demos/louis-agent/hosts/LouisAgent.Coding.Catalog/CodingAgent.cs";
 
     /// <summary>A context the framework's pages draw in: the docs' address their links read.</summary>
@@ -61,7 +61,7 @@ public partial class GettingStartedPageTests
         });
     }
 
-    /// <summary>The program it shows is the coding agent's whole <c>Program.cs</c>, as it stands.</summary>
+    /// <summary>The program it shows is the coding agent's whole composition file, as it stands.</summary>
     [Test]
     public void TheProgram_IsTheCodingAgentsWholeFile()
     {

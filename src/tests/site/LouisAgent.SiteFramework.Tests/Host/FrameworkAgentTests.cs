@@ -58,7 +58,7 @@ public class FrameworkAgentTests
     public void TheProgram_AddsTheFrameworkOrbi_AndWritesNoCatalogue()
     {
         string program = File.ReadAllText(Path.Combine(TestPaths.RepoRoot,
-            "src/site/LouisAgent.SiteFrameworkApi/Program.cs"));
+            "src/site/LouisAgent.SiteFrameworkApi/SiteFrameworkApiComposition.cs"));
 
         Assert.Multiple(() =>
         {

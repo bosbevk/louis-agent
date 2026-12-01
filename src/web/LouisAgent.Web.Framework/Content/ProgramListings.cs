@@ -7,12 +7,11 @@ namespace LouisAgent.Web.Framework.Content;
 public static class ProgramListings
 {
     /// <summary>
-    /// The coding agent's whole <c>Program.cs</c>, its usings and all: everything a program of your own needs to start
-    /// an agent in the terminal.
+    /// The coding agent's whole composition file, its usings and all: everything a program of your own names to start
+    /// an agent in the terminal, the one method its <c>Program.cs</c> hands to the builder.
     /// </summary>
     public const string CodingAgentProgram =
         $"""
-         using LouisAgent.Cli;
          using LouisAgent.Coding;
          using LouisAgent.Core.Anthropic;
          using LouisAgent.Core.Hosting.Builder;
@@ -20,25 +19,30 @@ public static class ProgramListings
          using LouisAgent.Core.OpenAi;
          using LouisAgent.Core.Telemetry;
          using LouisAgent.Core.Web;
-         using Microsoft.Extensions.Hosting;
 
-         // Usage: LouisAgent.CodingCli [prompt]. It loads what this demo's catalogue names, and a push waits for a person.
+         namespace LouisAgent.CodingCli;
+
          {RunTheCodingAgent}
          """;
 
     /// <summary>
-    /// The lines that start the coding agent in the terminal, from its own <c>Program.cs</c>: the host's parts and its
-    /// catalogue named once on the builder, then the host it made run as a chat.
+    /// The coding agent's composition in the terminal, from its own file: the host's parts and its catalogue named once
+    /// on the builder.
     /// </summary>
     public const string RunTheCodingAgent =
         """
-        // No args for the builder: they are the prompt, never the host's settings.
-        var builder = Host.CreateApplicationBuilder();
-        builder.AddLouisAgent(agent => agent
-            .Anthropic().Ollama().OpenAi()
-            .Web().Telemetry().Console()
-            .Approvals(AskBeforePush.Instance)
-            .AddCoding());
-        await builder.Build().RunCliAsync(args);
+        /// <summary>
+        /// The coding agent in the terminal: the model providers, web access, telemetry and the console, a push that waits
+        /// for a person, and what this demo's catalogue names.
+        /// </summary>
+        public static class CodingCliComposition
+        {
+            /// <summary>Names the host's parts and its catalogue on the builder.</summary>
+            public static void Compose(LouisAgentBuilder agent) => agent
+                .Anthropic().Ollama().OpenAi()
+                .Web().Telemetry().Console()
+                .Approvals(AskBeforePush.Instance)
+                .AddCoding();
+        }
         """;
 }

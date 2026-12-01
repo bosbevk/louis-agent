@@ -12,8 +12,10 @@ public class DemoBudgetsTests
     [Test]
     public void TheProgram_TakesTheBudgets_BehindTheAdminKey()
     {
-        string program = File.ReadAllText(Path.Combine(TestPaths.RepoRoot,
-            "demos/louis-agent/hosts/LouisAgent.CodingApi/Program.cs"));
+        // The program and the composition it hands the builder, read as one.
+        string host = Path.Combine(TestPaths.RepoRoot, "demos/louis-agent/hosts/LouisAgent.CodingApi");
+        string program = string.Concat(File.ReadAllText(Path.Combine(host, "Program.cs")),
+            File.ReadAllText(Path.Combine(host, "CodingApiComposition.cs")));
 
         Assert.That(program, Does.Contain(".Budgets()").And.Contain("app.UseLouisAgent();"));
     }

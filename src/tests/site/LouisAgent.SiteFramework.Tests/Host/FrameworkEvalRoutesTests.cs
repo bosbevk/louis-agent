@@ -7,9 +7,11 @@ namespace LouisAgent.SiteFramework.Tests.Host;
 /// </summary>
 public class FrameworkEvalRoutesTests
 {
-    /// <summary>The framework host's program, as the image builds it.</summary>
-    private static string Program() =>
-        File.ReadAllText(Path.Combine(TestPaths.RepoRoot, "src/site/LouisAgent.SiteFrameworkApi/Program.cs"));
+    /// <summary>The framework host's program and the composition it hands the builder, read as one.</summary>
+    private static string Program() => string.Concat(
+        File.ReadAllText(Path.Combine(TestPaths.RepoRoot, "src/site/LouisAgent.SiteFrameworkApi/Program.cs")),
+        File.ReadAllText(Path.Combine(TestPaths.RepoRoot,
+            "src/site/LouisAgent.SiteFrameworkApi/SiteFrameworkApiComposition.cs")));
 
     /// <summary>The program adds the evals' services and maps their routes with the admin's key.</summary>
     [Test]

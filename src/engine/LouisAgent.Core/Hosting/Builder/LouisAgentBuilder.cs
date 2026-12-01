@@ -63,6 +63,9 @@ public sealed class LouisAgentBuilder(IServiceCollection services, IConfiguratio
     /// <summary>The host's services, where a library outside core registers its part.</summary>
     public IServiceCollection Services { get; } = services;
 
+    /// <summary>The host's configuration, for a part whose settings a program reads as it names the part.</summary>
+    public IConfiguration Configuration { get; } = configuration;
+
     /// <summary>Adds a whole catalogue built elsewhere, in place of adding its parts one by one.</summary>
     public LouisAgentBuilder AddCatalog(AgentCatalog catalog)
     {

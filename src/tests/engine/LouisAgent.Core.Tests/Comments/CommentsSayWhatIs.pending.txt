@@ -35,7 +35,6 @@ demos/louis-agent/tests/LouisAgent.Orchestrator.Tests/RunbooksTests.cs
 demos/louis-agent/web/LouisAgent.CodeReview/CodeReviewAreas.cs
 demos/louis-agent/web/LouisAgent.CodeReview/Program.cs
 demos/louis-agent/web/LouisAgent.CodeReview/RetroTheme.cs
-demos/starter/hosts/LouisAgent.Starter.Api/Program.cs
 demos/starter/tests/LouisAgent.Starter.Tests/IndexLookTests.cs
 demos/starter/tests/LouisAgent.Starter.Tests/StarterLandingTests.cs
 demos/starter/tests/LouisAgent.Starter.Tests/StarterSiteTests.cs
