@@ -1,4 +1,6 @@
+using LouisAgent.Choices;
 using LouisAgent.Composition.Words;
+using LouisAgent.Web.Controls.Loading;
 using LouisAgent.Web.Controls.Now;
 using LouisAgent.Web.Controls.Now.Parts;
 using Microsoft.Extensions.DependencyInjection;
@@ -6,7 +8,8 @@ using Microsoft.Extensions.DependencyInjection;
 namespace LouisAgent.Web.Tests.Controls.Now;
 
 /// <summary>
-/// The body of a /now page: it asks its site's host for the report and, while it waits, says so; then it draws when
+/// The body of a /now page: it asks its site's host for the report and, while it waits, shows the board's outline,
+/// its waiting words for a screen reader; then it draws when
 /// the report was read and the board, its parts each at their own address; when the host refuses or answers with
 /// something that isn't a report, it says so in the page's words and shows the page's links to the records, with no
 /// board, so a report is never made up.
@@ -58,6 +61,7 @@ public class LiveNowBoardTests
             Assert.That(cut.FindAll("section[id]").Select(part => part.Id),
                 Is.EqualTo(new[] { "busy", "shipped", "ahead" }));
             Assert.That(cut.FindAll("a.doc-link"), Is.Empty);
+            Assert.That(cut.FindAll(".loader"), Is.Empty);
             Assert.That(host.Requests.Select(request => request.Url),
                 Is.EqualTo(new[] { "http://localhost/v1/site/now" }));
         });
@@ -97,11 +101,11 @@ public class LiveNowBoardTests
     }
 
     /// <summary>
-    /// Drawn on the server, whose client has no address to ask, it asks nothing and says it is reading, with no board
-    /// and no failure, so the browser's app fills it in.
+    /// Drawn on the server, whose client has no address to ask, it asks nothing and shows the board's outline while it
+    /// waits, its waiting words for a screen reader, with no board and no failure, so the browser's app fills it in.
     /// </summary>
     [Test]
-    public void OnTheServer_ItAsksNothing_AndSaysItIsReading()
+    public void OnTheServer_ItAsksNothing_AndShowsTheBoardsOutline()
     {
         using var ctx = new BunitContext();
         var host = SampleNow.Serving();
@@ -110,7 +114,9 @@ public class LiveNowBoardTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(cut.Find(".band-note").TextContent, Is.EqualTo(Words[LiveNowPart.Waiting]));
+            Assert.That(cut.Find(".loader").GetAttribute("data-shape"), Is.EqualTo(LoaderShape.Board.Wire()));
+            Assert.That(cut.Find(".loader .visually-hidden").TextContent, Is.EqualTo(Words[LiveNowPart.Waiting]));
+            Assert.That(cut.FindAll(".band-note"), Is.Empty);
             Assert.That(cut.FindAll(".now-board"), Is.Empty);
             Assert.That(cut.Markup, Does.Not.Contain(Words[LiveNowPart.Unreachable]));
             Assert.That(cut.FindAll("a.doc-link"), Is.Empty);

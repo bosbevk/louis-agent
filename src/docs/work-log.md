@@ -12,7 +12,7 @@
 
 | Kind | Done | Open in the TODO |
 |---|---|---|
-| Features (`F`) | 191 | 78 |
+| Features (`F`) | 192 | 78 |
 | Fixes (`FX`) | 303 | 6 |
 | Cleanups (`CL`) | 54 | 28 |
 
@@ -135,10 +135,11 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | CL81 | Every hard-coded limit a host should tune made a setting | Now, after F41.2 |
 | CL76 | Split `FrameworkFeatures` by area before 200 lines | Cleanups |
 
-## Features (191 done)
+## Features (192 done)
 
 | Id | When | What |
 |---|---|---|
+| F188 | 2026-12-01 | A loader a page shows while it waits: the framework's `Loader` draws the outline of what is coming in one of three named shapes, `Lines`, `Window` or `Board`, its words read in place by a screen reader, its light still by four seconds and never moving when motion is turned down; /now shows the board's outline from its first paint until its report lands |
 | F172 | 2026-11-30 | What we are building, and what just landed: a `/now` page on both sites, what is busy as tiles with their parts, what shipped in the last three weeks by day and where the roadmap goes, read by each host from GitHub's TODO, work log, roadmap and commit scopes and kept 15 minutes behind a cache that serves its last good report; an optional read-only token for the commits; a band on the framework's Overview |
 | F41.2 | 2026-11-30 | Approval per effect, in the chat: the host's policy reads each tool's effect and says run, ask or refuse; an asked call ends the turn unrun and the person answers it once, for this chat or no, bound to that exact call, by the web chat's card, the CLI's question or Rider's permission request; a set settled whole, a visitor approving nothing, a skill the agent makes asked at once; ADR 0138 |
 | F41.1 | 2026-11-30 | Each tool declares its effect: MCP's four hints in a `[ToolEffect]` on every tool's method, 104 tools each classified from its code, read once onto the tool's function, published by the MCP server as its annotations, none declared reading as destructive and open-world, held by a rule for every pack and a test in core |

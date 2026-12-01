@@ -1,0 +1,24 @@
+@* What a page shows while it waits (ADR 0125): the page's words, out of sight, for a screen reader to read where they
+   stand, and the outline of what is coming, which only the eye sees, its windows lighting up in turn. *@
+<div class="loader" data-shape="@ShapeName">
+    <span class="visually-hidden">@Words</span>
+    <div class="loader-outline row g-4" aria-hidden="true">
+        @if (DrawsWindow)
+        {
+            <div class="@ColumnClasses">
+                <span class="loader-bar is-heading"></span>
+                <span class="loader-window"></span>
+            </div>
+        }
+        @if (DrawsLines)
+        {
+            <div class="@ColumnClasses">
+                <span class="loader-bar is-heading"></span>
+                <span class="loader-bar is-long"></span>
+                <span class="loader-bar is-long"></span>
+                <span class="loader-bar is-mid"></span>
+                <span class="loader-bar is-short"></span>
+            </div>
+        }
+    </div>
+</div>
