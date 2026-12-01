@@ -324,7 +324,7 @@ it works) and *Lesson* (the idea behind it, and its skill in the goal's map).
 
 A fix's status is *open* or *done*, the same here and at the top of its doc. A fix that takes more than one step gets
 its approved plan in [plans/](../plans/README.md) (`FXnn-name.md`), committed before its first step. An open fix also
-has one line in the [TODO](../../../TODO.md), in its phase's section, linking here, and a fix that removes a known
+has its row in the [work log](../work-log.md)'s open table, under its phase, and a fix that removes a known
 limitation names it.
 
 ## Finishing a fix
@@ -334,4 +334,4 @@ The list a fix finishes by is in the skill that loads when a fix starts:
 *Finishing a fix, step 5* is the fold.
 
 ---
-[Docs index](../README.md) · Related: [Features](../features/README.md) · [Plans](../plans/README.md) · [TODO](../../../TODO.md)
+[Docs index](../README.md) · Related: [Features](../features/README.md) · [Plans](../plans/README.md) · [Work log](../work-log.md)

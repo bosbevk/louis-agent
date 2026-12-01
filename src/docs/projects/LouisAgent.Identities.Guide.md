@@ -77,7 +77,7 @@ owner's own words.
 It reads before it speaks. It names the doc it used, but only for a developer. It says so when the docs don't cover
 something. It only gives numbers that come from a doc, uses plain words, and only talks about what works today.
 
-Some things stay Louis's. It never quotes the roadmap's money, numbers or risks, or the TODO's notes. Any other
+Some things stay Louis's. It never quotes the roadmap's money, numbers or risks, or the notes on the work log's open rows. Any other
 price question goes to the contact page.
 
 *Decided in:* FX77.

@@ -3,9 +3,10 @@ using LouisAgent.Core.Web.Fetching;
 
 namespace LouisAgent.Core.Web.Tests.Fetching;
 
-// FX24 (Louis, 2026-10-26: "i checked the links they all have images we just did not pull it"): a recipe page's photo is often in its JSON-LD Recipe.image or its og:image,
-// not in an <img> with alt text inside <main>, which is all the page text kept. The page's lead image is read from those and put first, as ![title](url), so the cook can show it.
-// Written first: the text held none of them.
+/// <summary>
+/// A page's photo is often only in its JSON-LD image or its og:image. The lead image is read from those and put first
+/// in the page text, as <c>![title](url)</c>, so an agent can show it.
+/// </summary>
 public class HtmlTextLeadImageTests
 {
     private static readonly Uri Page = new("https://recipes.example.co.za/pap-en-wors-tert/");
@@ -98,8 +99,9 @@ public class HtmlTextLeadImageTests
         Assert.That(text, Does.Not.Contain("!["));
     }
 
-    // Review of FX24: core names no product or domain (ADR 0027), so the lead image is the page's main JSON-LD entity's, whatever its type: a recipe, an article, a product. The entities
-    // that describe the site, not the page's subject (an organization, a website, a web page, a person, an image), are skipped.
+    // Core names no product or domain (ADR 0027), so the lead image is the page's main JSON-LD entity's, whatever its
+    // type: a recipe, an article, a product. The entities that describe the site, not the page's subject (an
+    // organization, a website, a web page, a person, an image), are skipped.
     [Test]
     public void ANonRecipePage_GivesItsMainEntitiesImage_SkippingTheEntitiesThatDescribeTheSite()
     {

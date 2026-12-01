@@ -25,7 +25,7 @@ read waits. It is never a big refactor of its own.
   `c switch { { Total: 1, Agreed: 1 } => …, { Agreed: 0 } => …, _ => … }`.
 - **Or use guard clauses**, one `if (…) return …;` per case from the top.
 - One plain `a ? x : y` stays.
-- The pattern goes in the method's `<remarks>`.
+- Neither form is named in a `<remarks>`: it is how all code is written, not a design pattern.
 
 *Decided in:* ADR 0051.
 

@@ -32,15 +32,14 @@ public static class NowPageWords
         NowPagePart.Title => "What we are building, and what just landed.",
         NowPagePart.Summary =>
             """
-            The work moving right now, everything that landed in the last three weeks, and where it's going next. It's read from the project's TODO, work log and roadmap on GitHub, so nobody writes this page by hand.
+            The work moving right now, everything that landed in the last three weeks, and where it's going next. It's read from the project's work log and roadmap on GitHub, so nobody writes this page by hand.
             """,
         NowPagePart.WorkLog => "The work log",
-        NowPagePart.Todo => "The TODO",
         NowPagePart.BandTopic => "Lately",
         NowPagePart.BandTitle => "Built in the open, every day.",
         NowPagePart.BandSummary =>
             """
-            This is what's moving right now, read live from the project's TODO and work log on GitHub.
+            This is what's moving right now, read live from the project's work log on GitHub.
             """,
         NowPagePart.BandLink => "See everything we're building",
         _ => throw new ArgumentOutOfRangeException(nameof(part), part, null)
@@ -56,7 +55,7 @@ public static class NowPageWords
             LiveNowPart.ReadAt => "Read from GitHub on {0} at {1}.",
             LiveNowPart.Unreachable =>
                 """
-                GitHub couldn't be reached right now, so there's nothing to show here yet. The work log and the TODO on GitHub say what landed and what's open.
+                GitHub couldn't be reached right now, so there's nothing to show here yet. The work log on GitHub says what landed and what's open.
                 """,
             _ => throw new ArgumentOutOfRangeException(nameof(part), part, null)
         });

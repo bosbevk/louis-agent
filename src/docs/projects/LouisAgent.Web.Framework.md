@@ -96,7 +96,7 @@ ask its host, the band keeps its heading and its way to `/now`, and the tiles ar
 of the report of its own; what it shows is what the host read.
 
 `/now` itself is the framework web's `LiveNowBoard` under the page's heading, given the page's words. With no report
-it says GitHub couldn't be reached and links the work log and the TODO by their paths, as any doc link here is. Its
+it says GitHub couldn't be reached and links the work log by its path, as any doc link here is, since it holds what is open and what landed. Its
 words, and the band's, are one dictionary keyed by their parts, `NowPageWords` in `Content/Now/`, and the board says
 the framework's own. How the board and the live board work is in [LouisAgent.Web](LouisAgent.Web.md), and where the
 report comes from in [LouisAgent.SiteNow](LouisAgent.SiteNow.md).

@@ -3,8 +3,7 @@ using LouisAgent.Core.Web.Robots.Signals;
 namespace LouisAgent.Core.Web.Tests.Robots.Signals;
 
 /// <summary>
-/// The no-AI signals a page sends on its own, in a meta tag or a response header. Written first:
-/// <c>PageSignals.Read</c> threw NotImplementedException on the red run.
+/// The no-AI signals a page sends on its own, in a meta tag or a response header.
 /// </summary>
 public class PageSignalsTests
 {

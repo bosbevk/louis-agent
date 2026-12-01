@@ -1,7 +1,7 @@
 # Common errors
 
 > **How-to.** Fix the errors you're most likely to meet, by the message you see. **Elsewhere:** every fix's symptom
-> and cause in the [fixes table](../fixes/README.md); the known limitations in the [TODO](../../../TODO.md#known-limitations).
+> and cause in the [fixes table](../fixes/README.md); the known limitations in the [work log](../work-log.md#known-limitations).
 
 ![Common errors, in five groups: keys and start-up, the model, skills and bash, prices and the web, the build](diagrams/common-errors.svg)
 

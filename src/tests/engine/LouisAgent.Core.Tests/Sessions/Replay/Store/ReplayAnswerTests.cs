@@ -5,8 +5,10 @@ using LouisAgent.Core.Sessions.Replay.Store;
 
 namespace LouisAgent.Core.Tests.Sessions.Replay.Store;
 
-// F18 step 4a.2 (Louis's fold-in), generic since 4b.1: a recording is an answer or a failure, never both. OrThrow gives the value, or throws
-// the exception the caller's function builds from the recorded text. Written first: ReplayAnswer<T> didn't exist on the red run.
+/// <summary>
+/// A recording is an answer or a failure, never both. <c>OrThrow</c> gives the value, or throws the exception the
+/// caller's function builds from the recorded text.
+/// </summary>
 public class ReplayAnswerTests
 {
     [Test]

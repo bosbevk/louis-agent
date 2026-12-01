@@ -1,0 +1,62 @@
+{
+  "kind": "cards",
+  "title": "CL83 Less to read",
+  "caption": "One record of the work, a sentence a row, a sentence a lesson and a short page a skill, with the build history out of the tests and one class trimmed to show the comment cap.",
+  "cards": {
+    "rows": [
+      {
+        "cards": [
+          {
+            "id": "less",
+            "icon": "book",
+            "title": "Less to read",
+            "code": "CL83, six children",
+            "look": "highlight",
+            "text": "What a reader has to get through shrinks, and a test or a rule holds each cut so it doesn't grow back."
+          }
+        ]
+      },
+      {
+        "cards": [
+          {
+            "id": "code",
+            "icon": "code",
+            "title": "The code's comments",
+            "code": "CL83.1, CL83.2",
+            "text": "The build history leaves 24 test files, a list that only shrinks holds the rest, and NowCache is trimmed to the cap."
+          },
+          {
+            "id": "record",
+            "icon": "file",
+            "title": "One record",
+            "code": "CL83.3, CL83.4",
+            "text": "The work log is the one list of what is open and what is done. TODO.md goes, /now reads the work log, and a row is one sentence."
+          },
+          {
+            "id": "lessons",
+            "icon": "info",
+            "title": "Short lessons",
+            "code": "CL83.5, CL83.6",
+            "text": "A fix's lesson is one sentence in a table, and each skill's write-up is a short page."
+          }
+        ]
+      },
+      {
+        "cards": [
+          {
+            "id": "site",
+            "icon": "browser",
+            "title": "The sites keep working",
+            "code": "/now on both sites",
+            "text": "The reader changes before the file goes, and /now is looked at live on louis-agent.dev and the framework's site after the deploy."
+          }
+        ]
+      }
+    ],
+    "links": [
+      { "from": "less", "to": "code" },
+      { "from": "less", "to": "record" },
+      { "from": "less", "to": "lessons" }
+    ]
+  }
+}

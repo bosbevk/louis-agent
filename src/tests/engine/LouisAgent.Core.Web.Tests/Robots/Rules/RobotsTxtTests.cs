@@ -3,8 +3,7 @@ using LouisAgent.Core.Web.Robots.Rules;
 namespace LouisAgent.Core.Web.Tests.Robots.Rules;
 
 /// <summary>
-/// How we read a site's robots.txt: which group is ours, which rule wins, what the wildcards mean. Written first:
-/// <c>RobotsTxt.Parse</c> and <c>RobotsRules.Allows</c> threw NotImplementedException on the red run.
+/// How we read a site's robots.txt: which group is ours, which rule wins, what the wildcards mean.
 /// </summary>
 public class RobotsTxtTests
 {

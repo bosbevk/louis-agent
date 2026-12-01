@@ -60,12 +60,12 @@ public class AgentOptionsTests
         Assert.That(options.WorkspaceRoot, Is.EqualTo("/test/workspace"));
     }
 
-    // CL14 step 1: ROLES_ENABLED is the setting's name; PERSONALITIES_ENABLED, its name before, is still read, with a
-    // warning, until the TODO's line removes it, so a config/.env written before CL14 keeps working.
+    // ROLES_ENABLED is the setting's name; PERSONALITIES_ENABLED, its old name, is still read, with a warning, until
+    // an open row removes it, so an older config/.env keeps working.
     [Test]
     public void BrowserUserAgent_IsRead_AndAnEmptyOneIsNone()
     {
-        // FX21: an identity names itself to the sites its browser reads for a user; unset or blank, Chrome's own is
+        // An identity names itself to the sites its browser reads for a user; unset or blank, Chrome's own is
         // sent.
         Assert.That(
             With(("BROWSER_USER_AGENT", "Puls/1.0 (+https://example.test; reads a page on a user's behalf)"))
@@ -78,7 +78,7 @@ public class AgentOptionsTests
     [Test]
     public void TheReplaySettings_AreRead_TrimmedAndNullWhenBlank()
     {
-        // F18 step 4a: WEB_REPLAY is the text SessionReplay.DefaultMode parses; REPLAY_DIRECTORY decides whether
+        // WEB_REPLAY is the text SessionReplay.DefaultMode parses; REPLAY_DIRECTORY decides whether
         // recordings are kept.
         var set = With(("WEB_REPLAY", " record "), ("REPLAY_DIRECTORY", " /data/replay "));
         Assert.That((set.WebReplay, set.ReplayDirectory, set.KeepsRecordings),
@@ -177,7 +177,7 @@ public class AgentOptionsTests
     }
 
     /// <summary>
-    /// AGENT_PEER_KEYS is name=key pairs by commas (F127.3.2), a secret beside AGENT_PEERS: names lower-cased, a key
+    /// AGENT_PEER_KEYS is name=key pairs by commas, a secret beside AGENT_PEERS: names lower-cased, a key
     /// kept whole after its first equals sign, and a pair with no name or no key left out.
     /// </summary>
     [Test]

@@ -7,9 +7,10 @@ using Microsoft.Extensions.Time.Testing;
 
 namespace LouisAgent.Core.Web.Tests.Replay;
 
-// F18 step 4b.4: the clock, recorded and replayed. Within a trial it stands still: the first read is saved and every later read answers
-// it, so a replay shows the model the same time as the recording, and step 4e's cache of model answers keeps hitting. Written first:
-// ReplayClock.GetUtcNow threw NotImplementedException on the red run.
+/// <summary>
+/// The clock, recorded and replayed. Within a trial it stands still, so a replay shows the model the same time as the
+/// recording and the cache of model answers keeps hitting.
+/// </summary>
 public class ReplayClockTests
 {
     private const string Johannesburg = "Africa/Johannesburg";

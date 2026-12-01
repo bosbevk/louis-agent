@@ -24,8 +24,8 @@ The goal and the skill map are in [GOAL.md](GOAL.md).
    ([learning/](learning/)) and with the docs and diagrams of every project it touched matching the code again.
    A doc talks like a friend, in paragraphs, never a list of dense points; a doc touched that doesn't is rewritten in
    the same change ([the docs rules](../../.claude/rules/docs.md#what-every-doc-is)).
-9. **Source of truth:** [TODO.md](../../TODO.md) (what's next), [plans/](plans/README.md) (how we're building it now),
-   [fixes/](fixes/README.md) (what broke and why), [projects/](projects/README.md) (how each project works) and
+9. **Source of truth:** [the work log](work-log.md) (what's next and what's done), [plans/](plans/README.md) (how
+   we're building it now), [fixes/](fixes/README.md) (what broke and why), [projects/](projects/README.md) (how each project works) and
    [adr/](adr/README.md) (why). Update them rather than duplicating them.
 10. **Ask about every finding, with three options.** When a step turns up a choice the plan or the brief doesn't
     settle (a design point, a rule that clashes with the brief, a layout or naming question, a test that can't be
@@ -103,8 +103,8 @@ more, but it hasn't removed the need to decide what is worth doing"). No new fro
 page is started because it is interesting; the frontend is touched only when core work needs it or to fix a defect.
 No new architecture goes in without a purpose tied to what the framework is meant to do, and every major piece of
 work moves the framework closer to being ready. A new feature, in core too, starts only for a need that was shown,
-a defect, something that blocks a release or a learning goal he named; anything else is a row in the TODO with the
-phase *Later* (his pick, 2026-11-30). Where the framework already does what it is meant to, testing it, its docs
+a defect, something that blocks a release or a learning goal he named; anything else is an open row in the work log
+with the phase *Later* (his pick, 2026-11-30). Where the framework already does what it is meant to, testing it, its docs
 and proving it from outside come before more building. January to February 2027 is the move from building louis-agent to
 using it to build things. When a request would expand the frontend, say so and ask before planning it.
 
@@ -181,7 +181,7 @@ The how-tos are in [guides/](guides/README.md): [Add a skill](guides/add-a-skill
 [Build an identity](guides/build-an-identity.md#modes-subagents-and-lookup-agents-the-rules),
 [Debug and logs](guides/debug-and-logs.md), [Common errors](guides/common-errors.md).
 
-**Known limitations** are the TODO's [list](../../TODO.md#known-limitations); when work removes one, delete it there.
+**Known limitations** are the work log's [list](work-log.md#known-limitations); when work removes one, delete it there.
 **Further reading:** [the architecture](architecture/README.md), a demo's `config/.env.example` (settings), [the coding agent's mode](../../demos/louis-agent/identity/LouisAgent.Identities.Coding/agents/louis-agent/voice.md).
 
 ---

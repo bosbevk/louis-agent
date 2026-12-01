@@ -1,7 +1,7 @@
 namespace LouisAgent.SiteNow.Tests.Reading;
 
 /// <summary>
-/// Copies of the repository's real TODO, work log and roadmap, taken on one day, that the readers' tests read. Each
+/// Copies of the repository's real work log and roadmap, taken on one day, that the readers' tests read. Each
 /// copy sits in the Fixtures folder of the reader it belongs to.
 /// </summary>
 internal static class RepositoryCopies
@@ -11,9 +11,6 @@ internal static class RepositoryCopies
 
     /// <summary>The work log as it was that day.</summary>
     public static string WorkLog => Read("WorkLog", "work-log.md");
-
-    /// <summary>The TODO as it was that day.</summary>
-    public static string Todo => Read("Todo", "todo.md");
 
     /// <summary>The roadmap as it was that day.</summary>
     public static string Roadmap => Read("Roadmap", "roadmap.md");

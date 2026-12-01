@@ -353,7 +353,12 @@ suite is green; and SiteNow's, the pack's and both identities' docs say what the
 
 ## Approved during the build
 
-Nothing yet.
+**2026-12-01, CL83.3, approved by Louis ("nxt go").** `TODO.md` is gone, and the work log is the one record. Read
+every "TODO row" above as the item's open row in the work log's open table, which has three cells, id, what and
+phase, and no fourth for detail. A /now round reads `src/docs/work-log.md` and `ROADMAP.md`, not three files, and
+the open rows are read by `OpenReader` in `Reading/Open/`, which replaced `TodoReader`. The tests in steps 1 and 3
+read the work log's copy in `Fixtures/` where they read the TODO's. Closing this plan removes its open row and adds
+its done row in the work log.
 
 ## The records
 

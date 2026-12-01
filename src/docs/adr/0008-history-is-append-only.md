@@ -27,4 +27,4 @@ with `tool_choice: none` (FX1); the finished turn is appended with its thinking 
 ## Links
 
 [FX1](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/fixes/FX01-round-limit-tools.md) · [FX4](../fixes/README.md) ·
-[Known limitations](../../../TODO.md#known-limitations)
+[Known limitations](../work-log.md#known-limitations)

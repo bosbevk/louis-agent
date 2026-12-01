@@ -7,8 +7,7 @@ using static LouisAgent.Packs.Web.Tests.FakeWeb;
 
 namespace LouisAgent.Packs.Web.Tests.Replay;
 
-// F18 step 4b.2: a search, recorded and replayed by the session's SessionReplay. Written first: RecordedSearchProvider didn't exist on
-// the red run, and ReplaySearchMiss had no text.
+/// <summary>A search, recorded and replayed by the session's <c>SessionReplay</c>.</summary>
 public class RecordedSearchProviderTests
 {
     private static readonly WebSearchResult[] Eggs =

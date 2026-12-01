@@ -109,4 +109,4 @@ Each its own plan, branch, pull request and write-up when it starts; the order a
 - **Safety and security** (skill 15): tenants, an owner's uploads and POPIA as the operator of many sites.
 
 ---
-[Docs index](../README.md) · Related: [F131 The chat on any website](F131-the-chat-on-any-website.md) · [TODO](../../../TODO.md) · [Roadmap](../../../ROADMAP.md)
+[Docs index](../README.md) · Related: [F131 The chat on any website](F131-the-chat-on-any-website.md) · [Work log](../work-log.md) · [Roadmap](../../../ROADMAP.md)

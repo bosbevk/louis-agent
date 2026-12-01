@@ -1,24 +1,39 @@
 # Work log
 
-> **Reference.** The record of what was finished: every feature (`F`), fix (`FX`) and cleanup (`CL`), one row each,
-> when and what, newest first, with the counts at the top and what is still open below them. **Elsewhere:** the why
-> of each in the [ADRs](adr/README.md) and the design docs ([projects](projects/README.md)), what a fix broke and
-> why in [fixes](fixes/README.md), what is next in [TODO.md](../../TODO.md). A feature, fix or cleanup that finishes
-> adds its row here (*Finishing a feature*, *Finishing a fix*) and leaves the TODO; `WorkLogTests` holds the counts,
-> that every fix in the fixes table has a row, and that the open list is the TODO's. The changelog this replaced
-> (Louis, 2026-11-07: "we just need something simple as this") is in the history before this file.
+> **Reference.** The one record of the work: what is still open, in the order it will be built, and what was
+> finished, every feature (`F`), fix (`FX`) and cleanup (`CL`), one row each, when and what, newest first. The
+> counts are at the top and the known limitations at the end. **Elsewhere:** the why of each in the
+> [ADRs](adr/README.md) and the design docs ([projects](projects/README.md)), an open item's plan in the
+> [plans' index](plans/README.md), what a fix broke and why in [fixes](fixes/README.md), and where the work is going
+> in the [roadmap](../../ROADMAP.md).
+>
+> A new item takes the next id of its kind and an open row. When it finishes, its open row goes and its done row is
+> added (*Finishing a feature*, *Finishing a fix*). `WorkLogTests` holds the counts, that every fix in the fixes
+> table has a row, and that the open table says how many it holds. The changelog this replaced is in the history
+> before this file.
 
 ## Counts
 
-| Kind | Done | Open in the TODO |
+| Kind | Done | Open |
 |---|---|---|
 | Features (`F`) | 192 | 78 |
 | Fixes (`FX`) | 303 | 6 |
-| Cleanups (`CL`) | 54 | 28 |
+| Cleanups (`CL`) | 58 | 29 |
 
-A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per item.
+A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
 
-## Open (112 in the TODO)
+## Open (113)
+
+The open rows are in build order. The focus is the framework, getting it ready for the bill checker, its first app,
+as [the roadmap](../../ROADMAP.md) says, and Puls is sidelined until further notice. So the framework's track and
+the small leftovers come under *Now*, the road to the releases under *Next*, then *Later*, and the *Cleanups*, each
+done when its code is next touched. The frontend is frozen: a frontend row moves only when core work needs it or to
+fix a defect, as [the development guide](CLAUDE.md#hard-stops) says. Puls's own work, and the few framework rows
+only Puls needs, are in [Puls's TODO](https://github.com/bosbevk/puls/blob/main/TODO.md), with the ids they had here.
+
+An item's detail lives in its plan or feature doc, written before its first step, never in its row. A parent's row
+says how many children it has, in words such as "three children", since the /now page counts its parts to that
+number. The notes an older list carried are at the tag `pre-work-log`.
 
 | Id | What | Phase |
 |---|---|---|
@@ -30,7 +45,7 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | F106 | The framework's track, before the agents | Now |
 | F74 | The packages hardened for the engine release (Stage A); a release as each feature lands; its own repo after the engine features | Now, after F106's example, docs and side-by-side |
 | F44 | The engine as a product: speed, traces and metrics | Now |
-| F171 | The bill checker (Louis, 2026-11-21; 2026-11-22: "this feature is next"): a phone app that reads a Western Cape municipal account from a photo or a PDF, checks every line against Cape Town's, Swartland's and Overstrand's own tariffs and drafts the dispute, free to download with one subscription; the product in its own private `bill-checker` repository on the framework's packages, the framework's parts here: F171.1 a photo or PDF reaches a tool (done 2026-11-24); F171.2 the bills pack reads and checks; F171.3 the dispute letter; F171.4 the identity and evals; F171.5 the account, consent and our own subscriptions part; F171.6 the phone app; F171.7 the stores; F171.8 the monthly report | Now, F171.2 on as the first app, after the engine release and the phone shell (Louis, 2026-11-30) |
+| F171 | The bill checker (Louis, 2026-11-21; 2026-11-22: "this feature is next"): a phone app that reads a Western Cape municipal account from a photo or a PDF, checks every line against Cape Town's, Swartland's and Overstrand's own tariffs and drafts the dispute, free to download with one subscription; the product in its own private `bill-checker` repository on the framework's packages, the framework's parts here, eight children: F171.1 a photo or PDF reaches a tool (done 2026-11-24); F171.2 the bills pack reads and checks; F171.3 the dispute letter; F171.4 the identity and evals; F171.5 the account, consent and our own subscriptions part; F171.6 the phone app; F171.7 the stores; F171.8 the monthly report | Now, F171.2 on as the first app, after the engine release and the phone shell (Louis, 2026-11-30) |
 | F180 | A second model takes over when the first keeps failing | Now, with the bill checker (Louis, 2026-11-30) |
 | F181 | A usage unit of the site's own, its name and rate, the margin in it | Now, with the bill checker (Louis, 2026-11-30) |
 | F183 | A hard budget limit: each request reserves its estimated cost before it is sent | Now, with the bill checker (Louis, 2026-11-30) |
@@ -51,7 +66,7 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | F139 | A site draws its own cards: a card, a receipt and a form slot, each site its own SVG; the form turns Sending then Sent in place; its own plan | Now |
 | F141 | Every part of the framework's web ready for an agent: the account pages and the admin name their focus and selectable pieces; an admin helper; its own plan | Now |
 | F138 | The guide explains with drawings: a tool gives the model a docs diagram's JSON and the widget draws it in the chat with `LouisAgent.Diagrams`; its own plan, after F127.4 | Now |
-| F132 | Found for the searches business owners make (Louis, 2026-11-10, of a search for "ai agents for my website": "is our seo geared for a search like this?"; his pick of three): a page for "AI agent for your website" (South Africa, from R500, what it does, an FAQ with FAQPage and Service data), the three demos titled for their business searches ("AI agent for a guesthouse website"), and "AI" in the landing's title; the long and local searches first, since the head term is ads and big brands; its own plan | Next, after F127.2 |
+| F132 | Found for the searches business owners make (Louis, 2026-11-10, of a search for "ai agents for my website": "is our seo geared for a search like this?"; his pick of three): a page for "AI agent for your website" (South Africa, from R500, what it does, an FAQ with FAQPage and Service data), the three demos titled for their business searches ("AI agent for a guesthouse website"), and "AI" in the landing's title; the long and local searches first, since the head term is ads and big brands; its own plan | Next, after F125 |
 | F130 | The subdomains, together (Louis, 2026-11-10: "demos. and framework. together, with a redesign of the framework website"), a parent with three children: F130.1 the host by name (one app answering several host names: DNS and certificates, a page per host, canonical links, sitemap and robots per host, old addresses redirected for good; about 4 steps), F130.2 `demos.louis-agent.dev` (F127.1's showroom at its root, the guide's page index and the links moved; about 3 steps), F130.3 `framework.louis-agent.dev` redesigned (what the framework is, how it works and how to build on it, for developers, while `louis-agent.dev` sells; the framework's sections move there; research, mockups and Louis's picks first); each child its own plan | Next |
 | F62 | Validate demand | Now |
 | F63 | The reference transcripts in git | Now |
@@ -134,6 +149,7 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | CL75 | Record the turn film again, with the budgets' layer | Cleanups |
 | CL81 | Every hard-coded limit a host should tune made a setting | Now, after F41.2 |
 | CL76 | Split `FrameworkFeatures` by area before 200 lines | Cleanups |
+| CL83 | Less to read: one record, a sentence a row and a lesson, a short page per skill; six children | Cleanups |
 
 ## Features (192 done)
 
@@ -640,10 +656,14 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | FX2 | 2026-10-10 | The usage probe says which model to pull on an Ollama 404 |
 | FX1 | 2026-10-10 | Keep the tools on the request after the 10-round limit |
 
-## Cleanups (54 done)
+## Cleanups (58 done)
 
 | Id | When | What |
 |---|---|---|
+| CL83.3 | 2026-12-01 | The work log is the one record: /now reads its open table, `TODO.md` goes, the known limitations move to its end |
+| CL83.2 | 2026-12-01 | `NowCache` under the comment cap: its comments halved, how it works inside left to its design doc |
+| CL83.1 | 2026-12-01 | No test says how it was first written, and a ratchet lists the files whose comments still name an id |
+| CL82 | 2026-12-01 | A comment has a cap: a summary two sentences at most, never how the thing works inside, a remarks only for a design pattern; ADR 0050 amended |
 | CL77 | 2026-11-30 | The architecture tests read the code: Roslyn's syntax tree for C#, XML for project files, one `Dependency` record the rules ask, a fixture for each bypass |
 | CL78 | 2026-11-30 | A comment and a doc say what is, never what made it: ADR 0050 amended, the summaries' and docs' rules, rule 11, put-a-finding and write-the-docs; an ADR keeps its history |
 | CL79 | 2026-11-30 | The engine, one way in and one job each: the builder the only way to make an engine, its parts one record (`AgentEngineParts`), its skills and tool search classes of their own |
@@ -725,5 +745,42 @@ A child (`F59.3`) counts as its own row. "Open" is the TODO's table, one row per
 | 2026-10-14 | Test first |
 | 2026-10-12 | Ollama on the GPU and local triage |
 
+## Known limitations
+
+These are facts about today, not tasks, and this is the one list of them: the development guide and the docs link
+here. When work removes one, delete it here, as *Finishing a feature* in the
+[features' README](features/README.md#finishing-a-feature) says. Each pointer names the open item that removes it.
+
+1. **Rider MCP discovery only logs** Rider's tools; they aren't callable yet (needs a full MCP client).
+   → **F36** MCP servers as packs (*Next*, Phase 8); its MCP client is built first, for the guide, in F125.8
+   ([plan](plans/F125-an-agentic-site.md)).
+2. **Sessions are in memory** in the ACP server; a restart ends them (the API's survive one since F43.1).
+   → **F43** Accounts, tenants and durable sessions (*Now*;
+   [session architecture](specs/SESSION_ARCHITECTURE.md)).
+3. **Ollama tool support is a name heuristic** (`LlmOptions.KnownNoToolsPrefixes`).
+   → [**F15** Model limits and local models](features/F15-model-limits.md) (the capability check per model).
+4. **No rate limiting or audit log** beyond the file logs. → **F42** Safety and audit (*Now*, Phase 7).
+5. **10 tool rounds per message** (`MaximumIterationsPerRequest`): a long task stops mid-way and needs a follow-up
+   message to continue. The orchestrator does this automatically ("Continue the fix…"); most demo fixes take 2-3
+   messages. → [**F10** Settings per role and per session](features/F10-route-settings.md) (*Later*).
+6. **Running the API with `dotnet run` (unpublished)** only serves the web app in the `Development` environment
+   (`ASPNETCORE_ENVIRONMENT=Development`); otherwise `/` returns 404. The Docker images are published, so they're fine.
+7. **Local models get a truncated prompt.** The agent sends ~26,000+ tokens (system prompt and tools) and doesn't tell
+   Ollama the window, so Ollama uses its own default (2,048 on the version measured here; newer ones pick 4k–256k by
+   memory) and drops the rest without an error: the ledger showed `input: 2050`. The `ollama-nvidia` and `ollama-amd`
+   containers default to 32k, which covers it; the CPU `ollama` service still uses Ollama's default.
+   → [**F15** Model limits and local models](features/F15-model-limits.md) (sends `num_ctx`; takes in F13).
+8. **The docs' diagrams keep their own palette in After hours.** A picture drawn into a page has a palette for glass
+   and flat only (`PagePalettes`), so in After hours it keeps its own. The site has no page with a diagram today.
+9. **The film boxes on the framework's feature cards (`FeatureCards`) are a fixed grey** that no theme reaches. No
+   page draws those cards today: they stood on the landing's *what it does*, which is off the page.
+10. **On a phone the sky shows no moon.** The picture is stretched to cover the screen, so a narrow screen shows only
+    its middle, where the stars are.
+11. **A row of buttons that wraps lets a hung button's strings touch the button above.** The strings stand 14 pixels
+    above a button.
+12. **The four signal colours at dusk are not held to 4.5 to 1 on the sky's foot.** The test holds the page's words,
+    the purple and the error words there, not the red, amber, blue and green.
+13. **A demo's menu view at night shows the card's fill, not the business's own colour.**
+
 ---
-[Docs index](README.md) · Related: [Fixes](fixes/README.md) · [TODO](../../TODO.md)
+[Docs index](README.md) · Related: [Fixes](fixes/README.md) · [Roadmap](../../ROADMAP.md)

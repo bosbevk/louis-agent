@@ -151,8 +151,8 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <text class="pic-group" x="52" y="19" text-anchor="start">The visitor's browser</text>
       <rect class="pic-panel" x="0" y="196" width="751.6" height="114" rx="14" />
       <text class="pic-group" x="14" y="215" text-anchor="start">Each site's Container App, or the compose file on the PC</text>
-      <rect class="pic-panel" x="13.8" y="410" width="692.2" height="114" rx="14" />
-      <text class="pic-group" x="27.8" y="429" text-anchor="start">GitHub</text>
+      <rect class="pic-panel" x="40.4" y="410" width="665.6" height="114" rx="14" />
+      <text class="pic-group" x="54.4" y="429" text-anchor="start">GitHub</text>
       <path class="pic-line pic-edge tone-blue" d="M189.4 102L189.4 230" marker-end="url(#arrow-blue)" />
       <path class="pic-march" d="M189.4 102L189.4 230" />
       <path class="pic-line pic-edge tone-blue" d="M562.2 102L562.2 230" marker-end="url(#arrow-blue)" />
@@ -215,13 +215,13 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       </g>
       <text class="pic-name" x="436.8" y="261" text-anchor="start">LouisAgent.SiteApi</text>
       <text class="pic-name" x="436.8" y="277" text-anchor="start">.SiteNow(NowOptions.FromEnvironment())</text>
-      <path class="pic-panel flow-shape pic-edge tone-red" d="M43.8 444L353 444L335 512L25.8 512Z" />
-      <rect class="pic-fill tone-red" x="53.8" y="464" width="28" height="28" rx="9" />
-      <g class="pic-badge-icon" transform="translate(59.8 470) scale(0.6667)">
+      <path class="pic-panel flow-shape pic-edge tone-red" d="M70.4 444L326.4 444L308.4 512L52.4 512Z" />
+      <rect class="pic-fill tone-red" x="80.4" y="464" width="28" height="28" rx="9" />
+      <g class="pic-badge-icon" transform="translate(86.4 470) scale(0.6667)">
         <path d="M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2" />
       </g>
-      <text class="pic-name" x="89.8" y="475" text-anchor="start">raw.githubusercontent.com</text>
-      <text class="pic-name" x="89.8" y="491" text-anchor="start">TODO.md, work-log.md, ROADMAP.md</text>
+      <text class="pic-name" x="116.4" y="475" text-anchor="start">raw.githubusercontent.com</text>
+      <text class="pic-name" x="116.4" y="491" text-anchor="start">work-log.md, ROADMAP.md</text>
       <rect class="pic-panel" x="430.4" y="444" width="263.6" height="68" rx="10" />
       <rect class="pic-fill tone-red" x="446.4" y="464" width="28" height="28" rx="9" />
       <g class="pic-badge-icon" transform="translate(452.4 470) scale(0.6667)">

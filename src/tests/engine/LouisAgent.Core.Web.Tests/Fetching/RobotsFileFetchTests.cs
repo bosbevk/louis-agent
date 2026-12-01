@@ -7,8 +7,7 @@ namespace LouisAgent.Core.Web.Tests.Fetching;
 
 /// <summary>
 /// How a robots.txt is fetched for the policy: the text of a good answer, the bare status of a bad one, and a network
-/// failure as no answer at all. Written first: <c>RobotsFileFetch.Through</c> threw NotImplementedException on the
-/// red run.
+/// failure as no answer at all.
 /// </summary>
 public class RobotsFileFetchTests
 {

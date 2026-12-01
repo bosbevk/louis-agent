@@ -12,8 +12,7 @@ using LouisAgent.Core.Web.Robots;
 namespace LouisAgent.Core.Web.Tests.Browsing;
 
 /// <summary>
-/// The browser that asks robots.txt before it opens a page, and the page's own meta tag after. Written first:
-/// <c>RobotsWebBrowser.VisitAsync</c> threw NotImplementedException on the red run.
+/// The browser that asks robots.txt before it opens a page, and the page's own meta tag after.
 /// </summary>
 public class RobotsWebBrowserTests
 {

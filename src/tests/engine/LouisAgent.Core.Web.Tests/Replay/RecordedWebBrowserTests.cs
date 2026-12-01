@@ -9,8 +9,7 @@ using LouisAgent.Core.Sessions.Replay.Store;
 
 namespace LouisAgent.Core.Web.Tests.Replay;
 
-// F18 step 4a.1: the browser, recorded and replayed by the session's SessionReplay. Written first: VisitAsync threw
-// NotImplementedException on the red run.
+/// <summary>The browser, recorded and replayed by the session's <c>SessionReplay</c>.</summary>
 public class RecordedWebBrowserTests
 {
     private static readonly Uri Page = new("https://www.checkers.co.za/search?q=eggs");

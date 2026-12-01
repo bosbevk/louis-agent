@@ -5,10 +5,8 @@ using LouisAgent.SessionStream.Wire.Requests;
 namespace LouisAgent.Api.Tests.Sessions.Requests;
 
 /// <summary>
-/// A trial the runner runs twice (a transport failure, one retry) records under the same key both times, and the
-/// replay store answers an ask from its first recording (F18 step 5a). So a top-level eval session that records starts
-/// its trial afresh. A sub-session records into its parent's trial (it is sent the parent's <c>of</c>) and must never
-/// clear it. Written first: <c>FreshTrial</c> did not exist.
+/// A top-level eval session that records starts its trial afresh, since a retried trial records under the same key. A
+/// sub-session records into its parent's trial (it is sent the parent's <c>of</c>) and never clears it.
 /// </summary>
 public class ReplayFreshTrialTests
 {

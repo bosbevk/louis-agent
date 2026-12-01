@@ -6,8 +6,10 @@ using LouisAgent.Core.Sessions.Replay.Store;
 
 namespace LouisAgent.Core.Tests.Sessions.Replay.Store;
 
-// F18 step 4a.1: a trial's key reaches the disk only through the safe-name map (ADR 0004), and a missing trial is a miss, not an
-// exception (ADR 0007). Written first: the store and the map threw NotImplementedException on the red run.
+/// <summary>
+/// A trial's key reaches the disk only through the safe-name map (ADR 0004), and a missing trial is a miss, not an
+/// exception (ADR 0007).
+/// </summary>
 public class ReplayStoreTests
 {
     private static readonly ReplayAsk Ask = ReplayAsk.Of(ReplayKind.Visit, new { Url = "https://example.com/" });
@@ -103,8 +105,9 @@ public class ReplayStoreTests
     }
 
 
-    // F18 step 5a: a trial run twice after a transport failure records under the same key both times. The store appends and answers an ask from its FIRST
-    // recording, so without a fresh start the second attempt's later requests (built on its own, different answers) would miss on a replay.
+    // A trial run twice after a transport failure records under the same key both times. The store appends and
+    // answers an ask from its FIRST recording, so without a fresh start the second attempt's later requests (built on
+    // its own, different answers) would miss on a replay.
     [Test]
     public async Task ATrialStartedAgain_ReplacesItsEarlierAttempt_SoAReplaySeesTheSecond()
     {

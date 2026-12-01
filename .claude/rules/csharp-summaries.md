@@ -61,6 +61,25 @@ A whole class, `ChromeSetup`:
 internal sealed class ChromeSetup : IPageRendererSetup
 ```
 
+## A cap, and the inside stays inside
+
+A comment that tells the code again makes a file slower to read, and goes stale when the code moves.
+
+- **A `<summary>` is two sentences at most:** what the thing does for whoever calls it. A member whose name already
+  says it gets one short line.
+- **A top comment never tells how the thing works inside.** How a lock is held, when a token cancels, the order
+  things are let go: told once, on a `//` line at the step that does it, or in the project's design doc when it
+  spans the class. What a caller must know to use it right stays.
+- **A `<remarks>` is for a design pattern, about six lines at most:** which one, and why here. Not for a guard
+  clause, a switch expression or a pure function, which the rules ask of all code, and not for how it is tested.
+- **Each fact once in a file.** What the class's comment says, a member's does not say again.
+
+| Tells the inside | Says what it is for |
+|---|---|
+| *One round runs at a time: a round is one task the visitors share. A round runs on the cache's own token, never a visitor's, so a visitor who leaves can't cut it off. The one out is stopped and waited for before the memory goes…* | *Hands out the /now report, asking GitHub at most once in fifteen minutes. A visitor gets the last good one at once, and it is refreshed behind them.* |
+| `<remarks>`*A switch expression on the failure's shape, one arm per case.*`</remarks>` | No remarks. |
+| *A pure function on the file's text, so it is tested on a copy with no network.* | No remarks. |
+
 ## Inside a method
 
 **Inside a method, explain the steps:** a step a reader can't follow at a glance (building a request, a `try` that

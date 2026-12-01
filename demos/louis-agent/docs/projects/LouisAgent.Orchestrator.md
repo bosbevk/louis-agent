@@ -105,7 +105,7 @@ model.
 ## Limits and plans
 
 POC choices: a JSON-lines error log instead of an error tracker, a local branch instead of a pull request, polling
-only → [orchestrator design](../specs/ORCHESTRATOR_DESIGN.md) and the TODO backlog. Estimates, budgets, stopping at
+only → [orchestrator design](../specs/ORCHESTRATOR_DESIGN.md) and the work log's open rows. Estimates, budgets, stopping at
 account limits, results as tool calls → [F6](../../../../src/docs/features/F06-estimates.md),
 [core's busy moments and account limits](../../../../src/docs/projects/LouisAgent.Core.md#17-a-busy-moment-and-an-account-at-its-limit); the site's budgets are
 [LouisAgent.Api.Budgets](../../../../src/docs/projects/LouisAgent.Api.Budgets.md), and the orchestrator deferring a

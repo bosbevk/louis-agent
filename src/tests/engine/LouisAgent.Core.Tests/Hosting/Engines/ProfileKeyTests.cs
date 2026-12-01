@@ -5,9 +5,10 @@ using LouisAgent.Core.Prompting;
 
 namespace LouisAgent.Core.Tests.Hosting.Engines;
 
-// The factory's profile key as a value (ADR 0040): its Text is exactly the string the factory built inline before,
-// because Profiles and the drop log show it and the factory tests assert it. Written first: ProfileKey didn't exist on
-// the red run.
+/// <summary>
+/// The factory's profile key as a value (ADR 0040). Its text is the string Profiles and the drop log show, so it
+/// never changes shape.
+/// </summary>
 public class ProfileKeyTests
 {
     private static ToolsetDefinition[] Toolsets(params string[] names) =>

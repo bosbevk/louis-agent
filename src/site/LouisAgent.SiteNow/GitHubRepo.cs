@@ -12,8 +12,8 @@ using Microsoft.Extensions.Logging;
 namespace LouisAgent.SiteNow;
 
 /// <summary>
-/// Reads what the /now page is made from out of the public repository on GitHub: the TODO, the work log and the
-/// roadmap as main holds them, and the commits on main in the last three weeks.
+/// Reads what the /now page is made from out of the public repository on GitHub: the work log and the roadmap as
+/// main holds them, and the commits on main in the last three weeks.
 /// </summary>
 /// <remarks>
 /// Gateway: the one class that knows GitHub's addresses and the shape of its answers, so the cache and the readers
@@ -51,9 +51,7 @@ public sealed class GitHubRepo(HttpClient http, ILogger<GitHubRepo> log)
 
     private const string Api = "https://api.github.com";
 
-    /// <summary>The three files the page is made from, by their paths in the repository.</summary>
-    private const string TodoPath = "TODO.md";
-
+    /// <summary>The two files the page is made from, by their paths in the repository.</summary>
     private const string WorkLogPath = "src/docs/work-log.md";
     private const string RoadmapPath = "ROADMAP.md";
 
@@ -72,14 +70,13 @@ public sealed class GitHubRepo(HttpClient http, ILogger<GitHubRepo> log)
     /// <summary>How a token is sent to the REST API: the scheme GitHub takes for every kind of token.</summary>
     private const string Bearer = "Bearer";
 
-    /// <summary>One round: the three files, then every commit on main since the three weeks began.</summary>
+    /// <summary>One round: the two files, then every commit on main since the three weeks began.</summary>
     public async Task<RepositoryCopy> ReadAsync(RecentDays recent, CancellationToken cancellationToken)
     {
-        string todo = await FileAsync(TodoPath, cancellationToken);
         string workLog = await FileAsync(WorkLogPath, cancellationToken);
         string roadmap = await FileAsync(RoadmapPath, cancellationToken);
         var commits = await CommitsAsync(recent.Start, cancellationToken);
-        return new RepositoryCopy(todo, workLog, roadmap, commits);
+        return new RepositoryCopy(workLog, roadmap, commits);
     }
 
     /// <summary>One file as main holds it.</summary>

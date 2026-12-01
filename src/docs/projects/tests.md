@@ -229,7 +229,7 @@ empty), `RecordingJSRuntime`, which lists every JS call, the snapshot helper and
 their own in `src/tests/web/`. The framework's sites have theirs in `src/tests/site/`.
 
 One of those is `LouisAgent.SiteNow.Tests`, for the report both sites' `/now` pages show. It reaches no network.
-`FakeGitHub` plays GitHub: it answers the raw files with copies of the repository's real TODO, work log and roadmap,
+`FakeGitHub` plays GitHub: it answers the raw files with copies of the repository's real work log and roadmap,
 taken on one day and kept in each reader's `Fixtures/` folder, answers the commits a page at a time, and can be told
 to fail every call. The readers' tests read those copies with the day they were taken as today, so the three-week
 window falls where it fell that day, and hold each reader to what it keeps and what it leaves. `GitHubRepoTests` hold

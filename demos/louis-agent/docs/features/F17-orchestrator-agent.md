@@ -9,8 +9,8 @@
 > that draft. **Milestone:** M4 (after F10). **Depends on:** F4 (the caching strategy), F8 (S4, results as tool
 > calls), F10 (route settings), F18 (its eval).
 >
-> **Spec:** [Orchestrator design](../specs/ORCHESTRATOR_DESIGN.md). **In the TODO:** F17's own row is gone; its work
-> is the **F39 Orchestration** row, under *Now* ([TODO](../../../../TODO.md)). Nothing in this doc is built yet:
+> **Spec:** [Orchestrator design](../specs/ORCHESTRATOR_DESIGN.md). **In the work log:** F17's own row is gone; its work
+> is the **F39 Orchestration** row, under *Now* ([work log](../../../../src/docs/work-log.md)). Nothing in this doc is built yet:
 > `ConfirmFix`, `RecordDecision` and `TriageWorkflow` don't exist in the code, and today's orchestrator still has the
 > three separate checks.
 

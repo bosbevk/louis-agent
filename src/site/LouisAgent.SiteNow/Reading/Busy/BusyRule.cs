@@ -1,32 +1,28 @@
 using LouisAgent.SiteNow.Reading.Commits;
 using LouisAgent.SiteNow.Reading.Roadmap;
-using LouisAgent.SiteNow.Reading.Todo;
+using LouisAgent.SiteNow.Reading.Open;
 using LouisAgent.SiteNow.Reading.WorkLog;
 using LouisAgent.Web.Now;
 
 namespace LouisAgent.SiteNow.Reading.Busy;
 
 /// <summary>
-/// Says what we are busy with: the roadmap's current milestone, the items its work left names, each as its open TODO
-/// row, in the roadmap's order. Each carries the last day it was worked on in the three weeks, when it was, and how
-/// many of the children its row says it has are in.
+/// Says what we are busy with: the roadmap's current work, each item as its open row in the work log, in the
+/// roadmap's order, with the last day it was worked on and how many of its children are in.
 /// </summary>
 /// <remarks>
-/// It puts the four readers together and holds the one rule between them, so each reader stays a plain function on
-/// its own source. The roadmap says what is planned and in what order; the TODO says what each item is; the work log
-/// and the commits say when it was last worked on. An id folds to the row that holds it, so F41.2 is F41's work and
-/// each row comes once, and an item the TODO no longer holds is left out. A commit for F169.7 counts for F169 because
-/// the id says F169.7 is one of F169's parts, never by how the text starts, so F16 never takes F169's work.
+/// It puts the readers together and holds the one rule between them, so each reader stays a plain function on its
+/// own source. An id folds to the row that holds it, by what the id says, so <c>F41.2</c> is <c>F41</c>'s work and
+/// <c>F16</c> never takes <c>F169</c>'s.
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0123-ask-the-type.md">ADR 0123: ask the type</seealso>
 public static class BusyRule
 {
     /// <summary>
-    /// Finds the current milestone's work, in the roadmap's order. Parts in counts the row's own children with a row
-    /// anywhere in the work log, not only in the last three weeks, and only when the row says how many children it
-    /// has.
+    /// Finds the current milestone's work, in the roadmap's order. A row's children in are counted anywhere in the
+    /// work log, and only when the row says how many it has.
     /// </summary>
-    public static IReadOnlyList<BusyItem> Find(string todo, string workLog, string roadmap,
+    public static IReadOnlyList<BusyItem> Find(string workLog, string roadmap,
         IEnumerable<Commit> commits, DateOnly today)
     {
         var recent = RecentDays.For(today);
@@ -36,7 +32,7 @@ public static class BusyRule
         // Every day in the three weeks that something landed or was committed, with the item it was for.
         var worked = landed.Concat(CommitScopes.Read(commits)).Where(work => recent.Holds(work.Value)).ToList();
         var done = logged.Select(row => row.Id).ToHashSet();
-        var open = TodoReader.Read(todo);
+        var open = OpenReader.Read(workLog);
 
         return
         [

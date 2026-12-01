@@ -141,7 +141,7 @@ search reads and Orbi's `FindPlace` reads. Like every host of the API, it refuse
 It runs in the site's compose file, `src/site/docker/docker-compose.yml`, as the service `framework`, on 127.0.0.1:5084
 by default (`FRAMEWORK_PORT`), from `Dockerfile.framework`. It keeps its logs in `src/site/logs/framework` on the PC. The image is the runtime, the site's own copies of the
 price and rate tables the usage ledger reads, and the docs Orbi reads. Those are laid out under `/app/docs` as the
-repo lays them, so their links hold: the repo's `README.md`, `ROADMAP.md` and `TODO.md`, the framework's docs
+repo lays them, so their links hold: the repo's `README.md` and `ROADMAP.md`, the framework's docs
 without the films, each demo's docs and the packs'. `DOCS_ROOT` points at them. In Rider, the host's
 `site-framework` profile runs it on 127.0.0.1:5085, reading the docs from the repo itself (`DOCS_ROOT=../../..`). The site lists every page in `wwwroot/sitemap.xml`, one address each and no section (ADR 0128), and `robots.txt` names it.
 

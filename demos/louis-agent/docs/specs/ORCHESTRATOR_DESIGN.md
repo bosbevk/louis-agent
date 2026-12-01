@@ -19,7 +19,7 @@ louis-agent, and last a store-operations orchestrator that is only an idea so fa
 
 The proof of concept is `demos/louis-agent/hosts/LouisAgent.Orchestrator`. Its sample service was removed in CL10, so
 today it watches nothing until you point it at a service; the run described here is at the tag `pre-cl10`. Of the open
-items below, two are on the [TODO](../../../../TODO.md): an error tracker behind `IErrorFeed` (F99) and a webhook
+items below, two are open in the [work log](../../../../src/docs/work-log.md): an error tracker behind `IErrorFeed` (F99) and a webhook
 trigger beside polling (F100). The others are not on it yet.
 
 ## Two kinds of agent
@@ -82,4 +82,4 @@ agents, so agent-written code and business-critical deploy or rollback decisions
 
 ---
 [Docs index](../../../../src/docs/README.md) · Related: [Orchestrator demo](https://github.com/bosbevk/louis-agent/blob/pre-cl10/samples/README.md) · [Runbooks](../projects/orchestrator-runbooks.md) ·
-[TODO](../../../../TODO.md)
+[Work log](../../../../src/docs/work-log.md)
