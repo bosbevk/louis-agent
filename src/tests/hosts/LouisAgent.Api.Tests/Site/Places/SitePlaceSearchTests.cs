@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using LouisAgent.Api.Config.Limits;
 using LouisAgent.Api.Contracts.Site;
 using LouisAgent.Api.Endpoints.Routing;
 using LouisAgent.Api.Site;
@@ -12,16 +13,21 @@ using Microsoft.Extensions.DependencyInjection;
 namespace LouisAgent.Api.Tests.Site.Places;
 
 /// <summary>
-/// F164.2 step 7: a site's search over its own places, <c>GET /v1/site/places?q=</c>, open to every visitor, the
-/// places only, from the same index the guide's FindPlace reads, so a search costs no model call.
+/// A site's search over its own places, <c>GET /v1/site/places?q=</c>, open to every visitor, the places only, from
+/// the same index the guide's FindPlace reads, so a search costs no model call, and no more of them than the host's
+/// limit.
 /// </summary>
 public class SitePlaceSearchTests
 {
-    /// <summary>A test server with this assembly as the site; its pages are the ones these tests declare.</summary>
-    private static async Task<WebApplication> StartAsync()
+    /// <summary>
+    /// A test server with this assembly as the site, its pages the ones these tests declare, keeping to the API's
+    /// limits given, or today's.
+    /// </summary>
+    private static async Task<WebApplication> StartAsync(ApiLimits? limits = null)
     {
         var builder = WebApplication.CreateBuilder();
         builder.WebHost.UseTestServer();
+        builder.Services.AddSingleton(limits ?? new ApiLimits());
         var app = builder.Build();
         app.MapLouisAgentSite(typeof(SitePlaceSearchTests).Assembly, _ => { }, home: "home");
         await app.StartAsync();
@@ -43,6 +49,19 @@ public class SitePlaceSearchTests
             Assert.That(reply!.Places, Does.Contain(
                 new PlaceFound("/places/the-guide", "The guide", "The guide Louis in the corner")));
         });
+    }
+
+    /// <summary>A search answers no more places than the host's limit, the best first.</summary>
+    [Test]
+    public async Task ASearch_AnswersNoMoreThanTheHostsLimit()
+    {
+        await using var everything = await StartAsync();
+        await using var one = await StartAsync(new ApiLimits { PlaceResults = 1 });
+
+        var all = await everything.GetTestClient().GetFromJsonAsync<PlacesReply>("/v1/site/places?q=guide");
+        var first = await one.GetTestClient().GetFromJsonAsync<PlacesReply>("/v1/site/places?q=guide");
+
+        Assert.That((all!.Places.Count > 1, first!.Places), Is.EqualTo((true, all.Places.Take(1).ToList())));
     }
 
     /// <summary>A word of one letter, or none, finds nothing, as the guide's search does.</summary>

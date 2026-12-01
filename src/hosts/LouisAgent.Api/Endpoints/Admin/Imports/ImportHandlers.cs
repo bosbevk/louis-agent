@@ -10,6 +10,7 @@ using LouisAgent.Api.Messages;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Messages;
 using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Mvc;
 using ImportAnswer = Microsoft.AspNetCore.Http.HttpResults.Results<
     Microsoft.AspNetCore.Http.HttpResults.JsonHttpResult<LouisAgent.Api.Contracts.Admin.Imports.ImportReportReply>,
     Microsoft.AspNetCore.Http.HttpResults.JsonHttpResult<LouisAgent.Api.Contracts.ApiError>>;
@@ -37,12 +38,12 @@ internal static class ImportHandlers
 
     /// <summary>What saving the files would store, with nothing saved.</summary>
     public static Task<ImportAnswer> PostPreview(string name, ImportRequest? body, AgentEngineFactory engines,
-        ApiLimits limits, CancellationToken cancellationToken) =>
+        [FromServices] ApiLimits limits, CancellationToken cancellationToken) =>
         Run(name, body, engines, limits, (import, files) => import.PreviewAsync(files, cancellationToken));
 
     /// <summary>Saves what the preview listed.</summary>
     public static Task<ImportAnswer> PostSave(string name, ImportRequest? body, AgentEngineFactory engines,
-        ApiLimits limits, CancellationToken cancellationToken) =>
+        [FromServices] ApiLimits limits, CancellationToken cancellationToken) =>
         Run(name, body, engines, limits, (import, files) => import.SaveAsync(files, cancellationToken));
 
     /// <summary>Finds the upload, checks the files against the host's import size, and hands them to it.</summary>

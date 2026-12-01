@@ -856,7 +856,7 @@ open, so no state passes between the two.
 **A search over the site's places.** `SiteSearch` is a button for a site's header, with Ctrl+K or Cmd+K, that opens
 a window over the page in the look of the chat's own search window, whose rules the two share in `_panels.scss`. As
 the visitor types two letters or more, it asks the host's `GET /v1/site/places?q=` for the places that hold the
-words ([LouisAgent.Api](LouisAgent.Api.md)), at most eight, each shown by its heading and the words after it. An
+words ([LouisAgent.Api](LouisAgent.Api.md)), at most the host's limit (eight by default), each shown by its heading and the words after it. An
 answer that comes after newer words were typed is let go, and a failed search shows none. The arrow keys move, Enter
 opens a place at its own address, and Escape closes. The last row always asks the site's agent the same words,
 through the door, so only that row spends a model call.

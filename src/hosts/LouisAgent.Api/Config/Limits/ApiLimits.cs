@@ -54,6 +54,10 @@ public sealed class ApiLimits
     [SettingRange(typeof(long), "1", "9223372036854775807")]
     public long WorkspaceFileBytes { get; set; } = Megabyte;
 
+    /// <summary>The most places a site's search answers, the best first: 8, as many as a search box shows.</summary>
+    [SettingRange(1, int.MaxValue)]
+    public int PlaceResults { get; set; } = 8;
+
     /// <summary>A megabyte, in bytes.</summary>
     private const long Megabyte = 1024 * 1024;
 }

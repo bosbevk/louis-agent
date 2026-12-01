@@ -130,7 +130,7 @@ sign-in, register and reset pages have no `[Authorize]`, and are drawn like any 
 pages into one index, `SitePlaces`, rendered once, the first time it's asked. It hands that index to two readers. The
 engines get it, so an agent's `FindPlace` tool can find a place, when the host runs agents. And a visitor's search
 gets it, through `GET /v1/site/places?q=` (`Site/Places/SitePlaceSearch`). That route answers a `PlacesReply` with
-the places that hold the words, the best first, at most eight, each a `PlaceFound` with its own address, its heading
+the places that hold the words, the best first, at most the host's `Api:Limits:PlaceResults` (eight by default), each a `PlaceFound` with its own address, its heading
 and its first words. No words, or none long enough, answer an empty list. It uses no model, so a search costs
 nothing. It is open, since it answers only what any visitor can read on the pages. A place's words leave out what a
 style or a script holds, so a diagram's rules and a page's code never turn up as words.
