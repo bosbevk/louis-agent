@@ -90,7 +90,7 @@ breaks most often, with where each is.
 | C# | Message text inline, an anonymous type, a choice held as a string, a repeated name not an enum | ADR 0009, 0119, 0024, 0043 |
 | C# | More than 200 lines of code in a file (a test 400), a folder with more than one concern, a namespace that is not its folder | ADR 0010, 0034, 0044 |
 | C# | A name that doesn't say what the thing is or does by its kind, or needs looking up | ADR 0126 |
-| C# | A class or a method with no summary, or one that doesn't read like a person wrote it | ADR 0050, `rules/csharp-summaries.md` |
+| C# | A class or a method with no summary, or one that doesn't read like a person wrote it; a summary over two sentences, a top comment that tells how the thing works inside, a `<remarks>` that names no design pattern, a fact told twice in a file, build history in a comment | ADR 0050, `rules/csharp-summaries.md` |
 | C# | A nested conditional, an endpoint that is a lambda, a sum worked out where it stands | ADR 0051, 0045, 0123 |
 | C# | A record where a class belongs or the other way, JSON or MongoDB through an anonymous object, a local date | ADR 0040, 0041, 0048, 0046 |
 | Razor and Sass | HTML in a page, code in a `.razor`, a grid or a breakpoint in our Sass, a fixed colour, a `#` address | ADR 0125, 0034, 0085, 0124, 0107 |

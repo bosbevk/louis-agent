@@ -3,7 +3,9 @@
 **Status:** Accepted (Louis, 2026-10-27) · **Date:** 2026-10-27 (Louis, reviewing the summaries a step had added:
 "write them like a person, not a robot"; the same day, on the steps inside a method and the blank line between
 groups) · **Recorded:** 2026-10-29 (CL25, from the rule text in `docs/CLAUDE.md`) · **Amended:** 2026-11-30 (CL78,
-Louis: "it should be a comment rule to only comment on what is, not what made it")
+Louis: "it should be a comment rule to only comment on what is, not what made it") · 2026-12-01 (CL82, Louis's
+pick of three, after an outside review found the comments narrating the code: "Keep the rule, cap what a comment
+holds")
 
 ## Context
 
@@ -33,6 +35,18 @@ the pattern and the ADRs in their own parts, on every class and method.
   be: no feature or fix id, no review, no date, no who picked it, no quote from the discussion, no list of what lost.
   That history is the commit's and the plan's, and a decision later work must follow is an ADR's, which the class
   links with its `<seealso>`.
+- **A comment has a cap, and the inside stays inside.** Measured on 2026-12-01, the production C# held one comment
+  line for every two lines of code, 67 files held more comment than code, and one class's top comment told its
+  locking, its cancelling and its disposal in 24 lines that its methods then told again. So:
+  - **A `<summary>` is two sentences at most.** It says what the thing does for whoever calls it. A member whose
+    name already says that gets one short line, never the name said again in more words.
+  - **A top comment never tells how the thing works inside.** How a lock is held, when a token cancels, the order
+    things are let go: that is told once, on a `//` line at the step that does it, or in the project's design doc
+    when it spans the class. What a caller must know to use it right stays in the summary.
+  - **A `<remarks>` is for a design pattern, and holds about six lines at most:** which pattern, and why here. A
+    shape the rules already ask of all code is no pattern to name: a guard clause, a switch expression, a pure
+    function. Neither is how the thing is tested.
+  - **Each fact is told once in a file.** What the class's comment says, a member's does not say again.
 - **Inside a method, a step a reader can't follow at a glance gets one plain `//` line above it:** what it does and
   why, written like a person. Obvious lines (`_busy = true;`) stay bare, so the comments never drown the code.
   **Steps that belong together sit together, with one blank line between groups**, like paragraphs: each group does
@@ -48,6 +62,10 @@ The how, with the robot-against-person table and the `ChromeSetup` and `NotesPan
 
 - A reader gets the what, the pattern and the why without leaving the file; a review checks the summaries as it
   checks the code.
+- How a class works inside is no longer all in its top comment. A reader who wants it reads the steps, or the
+  project's design doc, which a change to the class must then keep true.
+- The cap is held by review, not by a test. Files written before it are brought under it as they are touched, by
+  the scope rule above.
 - Comment lines don't count against the size limit ([ADR 0044](0044-the-size-limit-counts-code.md)), so a summary
   never forces a split.
 - A step that touches a file pays for that file's missing summaries, which keeps each payment small and spread.
@@ -58,7 +76,11 @@ The how, with the robot-against-person table and the `ChromeSetup` and `NotesPan
 
 [0034](0034-code-a-person-can-maintain.md) · [0044](0044-the-size-limit-counts-code.md) · `docs/CLAUDE.md`, rules 4
 and 11 · [Google's style guides on comments](https://google.github.io/styleguide/) · Fowler, *Refactoring*, on comments
-as a smell when they stand in for a name
+as a smell when they stand in for a name · John Ousterhout,
+[Writing comments](https://web.stanford.edu/~ouster/cgi-bin/cs190-winter18/lecture.php?topic=comments) ("do not
+describe the implementation in the interface documentation") · Refactoring.Guru,
+[Comments](https://refactoring.guru/smells/comments) · Microsoft,
+[Recommended XML tags](https://learn.microsoft.com/dotnet/csharp/language-reference/xmldoc/recommended-tags)
 
 ---
 [Docs index](../README.md) · Related: [Architecture](../architecture/README.md) · [Plans](../plans/README.md)

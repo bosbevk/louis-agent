@@ -2044,6 +2044,24 @@ without losing it. The lesson for a rule: write its test jobs at the edge where 
 holds. About 2,800 pieces of history are still in the code's comments. They go as each file is touched, by the rule
 that fixes a touched file whole, so no sweep risks a change no test can check.
 
+## A comment has a cap (CL82, 2026-12-01)
+
+An outside review rated the code five out of ten for slop, and its first finding was that the comments narrate the
+code. The count agreed. The production C# held 29,233 comment lines beside 62,751 lines of code, about one for
+every two. In 67 files there was more comment than code. The cache behind the /now page was the example: its top
+comment told how it locks, cancels and lets go in 24 lines, and its methods then told the same again.
+
+The rule asked for them. ADR 0050 wanted a summary on every member and a remarks for every pattern, and set no
+limit. The lesson: when a review finds the same fault in many files, look for the rule that produces it before
+fixing the files, or the next feature writes it again.
+
+The idea behind the fix is John Ousterhout's split. An interface comment says what a caller needs to use the
+thing. An implementation comment says how it works inside, and belongs beside the lines that do it. So the rule
+kept a summary on every member and gained a cap: two sentences at most, never how the thing works inside, a remarks
+only for a design pattern, each fact once in a file. Summaries on public members only, as Microsoft's guidance has
+it, would have bared the private and test code, where most of the reading happens. The cap is held by review, and
+older files change as they are touched.
+
 ---
 [Learning write-ups](README.md) · [Goal](../GOAL.md) · [Plans](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/plans/CL15-engine-identities-packs.md), [CL19](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/plans/CL19-config-by-place.md) · [Deploying to Azure](../guides/deploy-the-sites.md) ·
 [Write and run tests](../guides/write-tests.md) · [ADR 0027](../adr/0027-engine-identities-and-packs.md) · [ADR 0066](../../../demos/louis-agent/docs/adr/0066-the-site-is-static-razor.md) · [The site, now the app's](../../../demos/louis-agent/docs/projects/LouisAgent.CodeReview.md)
