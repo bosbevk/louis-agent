@@ -1,3 +1,4 @@
+using LouisAgent.Acp.Config;
 using LouisAgent.Composition.Logging.Content;
 using LouisAgent.Core.Config.Limits;
 using System.Text.Json;
@@ -34,7 +35,8 @@ public class PromptHandlerLogTests
                 new FakeChatClient(_ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "Melktert."))),
                 TestPaths.Agent(), new EngineLimits()).Build();
             var console = new ScriptedConsole();
-            Task run = new AcpServer(engine, usageInChat: false, console.Input, console.Output).RunAsync();
+            Task run = new AcpServer(engine, new AcpLimits(), usageInChat: false, console.Input, console.Output)
+                .RunAsync();
 
             console.Send("""{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":1}}""");
             await console.LinesAsync(1);

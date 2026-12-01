@@ -4,6 +4,7 @@ using LouisAgent.Core.Guardrails.Auth;
 using LouisAgent.Core.Logging;
 using LouisAgent.Core.Messages;
 using LouisAgent.Core.Messages.Holes;
+using LouisAgent.Mcp.Config;
 using LouisAgent.Mcp.Messages;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -17,27 +18,28 @@ namespace LouisAgent.Mcp;
 /// process on this machine.
 /// </summary>
 /// <remarks>
-/// MCP_API_KEY is apart from AGENT_API_KEY, the API's, so access to one can be rotated or revoked without the other;
-/// it falls back to AGENT_API_KEY when unset or blank (a bare <c>MCP_API_KEY=</c> in an env file is no key), so one
-/// shared key still works. With neither, the server refuses to start before it listens, unless AGENT_AUTH=off says it
-/// is open on purpose (<c>HostAuth</c>, core's one rule for this and for the API).
+/// <c>Mcp:ApiKey</c> is the server's own, apart from the API's and from what a host sends a peer, so each is rotated
+/// or revoked without the others; a blank one is no key. Without it the server refuses to start before it listens,
+/// unless <c>Mcp:Auth</c> is off, open on purpose (<c>HostAuth</c>, core's one rule for this and for the API).
 /// </remarks>
 internal static class McpKeyGate
 {
-    /// <summary>The settings the server's key is read from, named when a key is required and missing.</summary>
-    private const string KeySettings = "MCP_API_KEY (or AGENT_API_KEY)";
+    /// <summary>The setting the server's key is read from, named when a key is required and missing.</summary>
+    private const string KeySetting = $"{McpSettings.Section}:{nameof(McpSettings.ApiKey)}";
+
+    /// <summary>The setting that says whether the server may serve without its key.</summary>
+    private const string AuthSetting = $"{McpSettings.Section}:{nameof(McpSettings.Auth)}";
 
     /// <summary>Puts the key check in front of every request, or refuses to start when no key is set.</summary>
-    public static void Use(WebApplication app)
+    public static void Use(WebApplication app, McpSettings settings)
     {
-        string? apiKey = HostAuth.Key(Environment.GetEnvironmentVariable("MCP_API_KEY"),
-            Environment.GetEnvironmentVariable("AGENT_API_KEY"));
-        switch (HostAuth.AtStartup(HostAuth.Mode(Environment.GetEnvironmentVariable("AGENT_AUTH")), apiKey))
+        string? apiKey = HostAuth.Key(settings.ApiKey);
+        switch (HostAuth.AtStartup(settings.Auth, apiKey))
         {
             // Anything this switch doesn't know refuses to start too: the server fails closed, never open by accident.
             case HostAuthDecision.Refuse:
             default:
-                var keySetting = new ApiKeyRequiredHoles(KeySettings);
+                var keySetting = new ApiKeyRequiredHoles(KeySetting, AuthSetting);
                 throw new InvalidOperationException(MessageText.Format(ErrorMessage.ApiKeyRequired, keySetting));
             case HostAuthDecision.StartOpen:
                 AgentLogging.LoggerFactory.CreateLogger("LouisAgent.Mcp")

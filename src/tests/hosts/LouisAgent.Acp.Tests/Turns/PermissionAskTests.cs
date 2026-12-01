@@ -1,4 +1,5 @@
 using System.Text.Json;
+using LouisAgent.Acp.Config;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Composition.Tools;
 using LouisAgent.Core.Agent;
@@ -58,7 +59,7 @@ public class PermissionAskTests
         string folder = Directory.CreateTempSubdirectory("acp-permission-").FullName.Replace('\\', '/');
         try
         {
-            var server = new AcpServer(engine, usageInChat: false, console.Input, console.Output);
+            var server = new AcpServer(engine, new AcpLimits(), usageInChat: false, console.Input, console.Output);
             var run = Task.Run(() => server.RunAsync(stopping.Token));
             console.Send("""{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":1}}""");
             await console.LinesAsync(1);

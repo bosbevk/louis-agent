@@ -53,7 +53,7 @@ progress to completed or failed with a preview of its output.
 
 Files you attach in Rider arrive as `resource_link` blocks, and the server reads them into the prompt. Windows paths
 are mapped into the container with `ACP_MOUNT_MAPPINGS`. A file that's only open in the editor isn't sent. Embedded
-`resource` blocks are put inline too, and attachments are capped at 100,000 characters. Each Rider chat starts its
+`resource` blocks are put inline too, and attachments are cut at the host's `Acp:Limits:AttachmentCharacters`, 100,000 characters by default. Each Rider chat starts its
 own container (`docker compose run --rm -T acp-server`).
 
 ### HTTP API and web app
@@ -129,9 +129,10 @@ skills change. Approving a skill is for the user only, so it isn't offered over 
 
 By default it talks over stdio, for a local client that starts it as a subprocess, such as Rider or Claude Desktop.
 `MCP_TRANSPORT=http` serves Streamable HTTP instead (`MapMcp()`), for clients elsewhere. That puts the shell, git and
-file-writing tools on the network, so set `MCP_API_KEY` (sent as `x-api-key` or `Authorization: Bearer`; without it
-`AGENT_API_KEY` is used). With neither set it refuses to start, unless `AGENT_AUTH=off` says you meant it, the same
-`Guardrails/Auth/HostAuth` rule as the API's.
+file-writing tools on the network, so the server has a key of its own, `Mcp:ApiKey`, sent as `x-api-key` or
+`Authorization: Bearer`. It is never the API's key, so either can be rotated without the other. Without it the
+server refuses to start, unless `Mcp:Auth` is `Off` because you meant it, the same `Guardrails/Auth/HostAuth` rule as
+the API's.
 
 *Decided in:* FX18.
 

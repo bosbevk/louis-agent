@@ -1,3 +1,4 @@
+using LouisAgent.Acp.Config;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Config.Settings;
@@ -36,7 +37,7 @@ public class AcpOnTheBuilderTests
 
         string fromTheHost = await StdoutOfAsync(() => host.RunAcpAsync());
         string direct = await StdoutOfAsync(() =>
-            new AcpServer(context.Engine, usageInChat: context.Agent.UsageInChat).RunAsync());
+            new AcpServer(context.Engine, new AcpLimits(), usageInChat: context.Agent.UsageInChat).RunAsync());
 
         Assert.Multiple(() =>
         {

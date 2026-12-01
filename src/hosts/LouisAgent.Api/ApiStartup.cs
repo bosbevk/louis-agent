@@ -30,6 +30,9 @@ public static class ApiStartup
     /// <summary>The key that holds the API's own key, as a host's configuration names it.</summary>
     private const string ApiKeyKey = "Api:ApiKey";
 
+    /// <summary>The key that says whether the API may serve without its own key.</summary>
+    private const string AuthKey = "Api:Auth";
+
     /// <summary>The services the API's routes need, for the agent you built.</summary>
     public static WebApplicationBuilder AddLouisAgentApi(this WebApplicationBuilder builder, AgentHostContext host)
     {
@@ -49,7 +52,7 @@ public static class ApiStartup
         switch (HostAuth.AtStartup(settings.Auth, apiKey))
         {
             case HostAuthDecision.Refuse:
-                var keyNeeded = new ApiKeyRequiredHoles(ApiKeyKey);
+                var keyNeeded = new ApiKeyRequiredHoles(ApiKeyKey, AuthKey);
                 throw new InvalidOperationException(MessageText.Format(ErrorMessage.ApiKeyRequired, keyNeeded));
             case HostAuthDecision.StartOpen:
                 AgentLogging.LoggerFactory.CreateLogger("LouisAgent.Api").Log(LogLevel.Warning, ApiLogMessage.NoApiKey);

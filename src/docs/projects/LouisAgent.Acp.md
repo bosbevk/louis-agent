@@ -46,7 +46,9 @@ container begin and end together.
 
 The model's prompt is built from the blocks Rider sends. A `text` block is used as it is. An embedded `resource`
 block is put inline. A `resource_link` is read from disk, but **only when you attached it**. The file that just
-happens to be open in the editor isn't sent. Attachments are capped at 100,000 characters.
+happens to be open in the editor isn't sent. An attachment is cut at the host's `Acp:Limits:AttachmentCharacters`, 100,000 characters by default, and says
+so; the server reads that limit from the host's configuration as it starts, and a value out of range stops it there,
+naming the key.
 
 ### 4. Finding your files
 

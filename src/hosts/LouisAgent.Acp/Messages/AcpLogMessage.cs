@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using LouisAgent.Acp.Messages.Holes.Log.Attachments;
 using LouisAgent.Acp.Messages.Holes.Log.Failures;
 using LouisAgent.Acp.Messages.Holes.Log.Repository;
 using LouisAgent.Acp.Messages.Holes.Log.Turns;
@@ -68,15 +69,19 @@ public enum AcpLogMessage
     PromptFailed,
 
     [Description("Embedded resource {Uri}: {Chars} chars")]
+    [Holes(typeof(EmbeddedResourceHoles))]
     EmbeddedResource,
 
     [Description("Attached file not found in the container: {Uri}")]
+    [Holes(typeof(AttachedFileMissingHoles))]
     AttachedFileMissing,
 
     [Description("Attached file {Name} read from {Path}: {Chars} chars")]
+    [Holes(typeof(AttachedFileReadHoles))]
     AttachedFileRead,
 
     [Description("Error reading attached file {Path}: {Reason}")]
+    [Holes(typeof(AttachedFileReadFailedHoles))]
     AttachedFileReadFailed,
 
     [Description("FindGitRoot: normalized path = {Path}")]

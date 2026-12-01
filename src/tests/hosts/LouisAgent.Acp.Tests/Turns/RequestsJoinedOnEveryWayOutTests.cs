@@ -1,4 +1,5 @@
 using System.Text.Json;
+using LouisAgent.Acp.Config;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Prompting.Providers;
@@ -37,7 +38,8 @@ public class RequestsJoinedOnEveryWayOutTests
             console);
         try
         {
-            var run = Task.Run(() => new AcpServer(engine, usageInChat: false, input, console.Output).RunAsync());
+            var run = Task.Run(() => new AcpServer(engine, new AcpLimits(), usageInChat: false, input, console.Output)
+                .RunAsync());
 
             await Task.WhenAny(run, Task.Delay(TimeSpan.FromSeconds(10)));
             bool repliedBeforeTheEnd = console.Output.Lines.Any(IsThePromptsReply);

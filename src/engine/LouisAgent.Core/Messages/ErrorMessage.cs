@@ -14,8 +14,8 @@ public enum ErrorMessage
 {
     [Description(
         """
-        {Setting} is required: set it in config/.env.secrets,
-        or set AGENT_AUTH=off to serve without a key on purpose.
+        {Setting} is required: set it in the host's user secrets or its key vault,
+        or set {AuthSetting} to Off to serve without a key on purpose.
         """)]
     [Holes(typeof(ApiKeyRequiredHoles))]
     ApiKeyRequired,

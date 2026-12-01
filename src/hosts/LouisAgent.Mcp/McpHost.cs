@@ -1,7 +1,10 @@
 using LouisAgent.Core.Hosting.EnvFiles;
+using LouisAgent.Mcp.Config;
 using LouisAgent.Mcp.Transport;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Options;
 
 namespace LouisAgent.Mcp;
 
@@ -47,8 +50,9 @@ public static class McpHost
     {
         if (builder is WebApplicationBuilder web)
         {
+            web.Services.AddOptions<McpSettings>().BindConfiguration(McpSettings.Section);
             await using var app = web.Build();
-            McpKeyGate.Use(app);
+            McpKeyGate.Use(app, app.Services.GetRequiredService<IOptions<McpSettings>>().Value);
             app.MapMcp();
             await run(app);
             return;
