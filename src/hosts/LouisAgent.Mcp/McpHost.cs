@@ -1,3 +1,4 @@
+using LouisAgent.Core.Hosting.Builder.ProgramFiles;
 using LouisAgent.Core.Hosting.EnvFiles;
 using LouisAgent.Mcp.Config;
 using LouisAgent.Mcp.Transport;
@@ -42,8 +43,11 @@ public static class McpHost
     /// Builds the host and serves the tools on it until the client goes: over HTTP behind the key, over stdio as the
     /// client's child process. The host is stopped and disposed when the server ends.
     /// </summary>
-    public static Task RunMcpAsync(this IHostApplicationBuilder builder) =>
-        RunMcpAsync(builder, host => host.RunAsync());
+    public static Task RunMcpAsync(this IHostApplicationBuilder builder)
+    {
+        AppSettingsFile.Require(builder.Environment);
+        return RunMcpAsync(builder, host => host.RunAsync());
+    }
 
     /// <summary>
     /// The same, with the function that runs the built host, so a test can serve it on a test server and see what it

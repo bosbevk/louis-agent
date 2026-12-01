@@ -41,9 +41,14 @@ internal sealed class AcpProcess : IDisposable
     /// <summary>How the process ended.</summary>
     public int ExitCode => _process.ExitCode;
 
-    /// <summary>Starts the program beside the tests, in <paramref name="folder"/>, with its pipes held.</summary>
+    /// <summary>
+    /// Starts the program beside the tests, in <paramref name="folder"/>, with its pipes held; the folder is given the
+    /// appsettings.json a program's own folder holds, since a console host started without one refuses.
+    /// </summary>
     public static AcpProcess Start(string folder)
     {
+        File.WriteAllText(Path.Combine(folder, "appsettings.json"), "{}");
+
         var start = new ProcessStartInfo("dotnet")
         {
             WorkingDirectory = folder,

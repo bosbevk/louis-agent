@@ -3,6 +3,7 @@ using LouisAgent.Acp.Config;
 using LouisAgent.Acp.Messages;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Hosting.Builder;
+using LouisAgent.Core.Hosting.Builder.ProgramFiles;
 using LouisAgent.Core.Logging;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -29,6 +30,7 @@ public static class AcpHost
     /// </summary>
     public static Task RunAcpAsync(this IHost host) => GuardAsync(() =>
     {
+        AppSettingsFile.Require(host.Services.GetRequiredService<IHostEnvironment>());
         var limits = host.Services.GetRequiredService<AcpLimits>();
         var settings = host.Services.GetRequiredService<AcpSettings>();
         return host.RunAgentAsync((context, stopping) => ServeAsync(context, limits, settings, stopping));

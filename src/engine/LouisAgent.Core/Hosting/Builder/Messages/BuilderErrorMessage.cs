@@ -50,5 +50,13 @@ public enum BuilderErrorMessage
         Ask for a concrete type, or add an instance.
         """)]
     [Holes(typeof(AbstractTypeAskedForHoles))]
-    AbstractTypeAskedFor
+    AbstractTypeAskedFor,
+
+    [Description(
+        """
+        There is no appsettings.json in {Folder}, the folder this program was started in, so it has none of its settings.
+        Start it from the program's own folder, as Rider does, and type dotnet run there.
+        """)]
+    [Holes(typeof(NoAppSettingsHoles))]
+    NoAppSettings
 }
