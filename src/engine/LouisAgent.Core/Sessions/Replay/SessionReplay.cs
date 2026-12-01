@@ -1,10 +1,6 @@
-using LouisAgent.Composition.Messages;
-using LouisAgent.Core.Sessions.Messages;
-using LouisAgent.Core.Sessions.Messages.Holes;
-using LouisAgent.SessionStream.Wire.Requests;
 using LouisAgent.Choices;
-using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Choices;
+using LouisAgent.SessionStream.Wire.Requests;
 
 namespace LouisAgent.Core.Sessions.Replay;
 
@@ -39,19 +35,6 @@ public sealed record SessionReplay(WebReplayMode Web, string? Of, bool Model)
     /// </summary>
     public static ReplayRequest? ForSubSession() =>
         Current is { } replay ? new ReplayRequest(replay.Web.Wire(), replay.Of, replay.Model) : null;
-
-    /// <summary>
-    /// Agent:WebReplay, parsed once where it enters: unset is <see cref="WebReplayMode.Off"/>; anything unknown
-    /// throws.
-    /// </summary>
-    public static WebReplayMode DefaultMode(string? setting)
-    {
-        var unknown = new UnknownWebReplayHoles(setting?.Trim(),
-            string.Join(" or ", SettingChoice.Names<WebReplayMode>()));
-        if (!SettingChoice.TryParse(setting, out WebReplayMode? mode))
-            throw new ArgumentException(MessageText.Format(SessionErrorMessage.UnknownWebReplay, unknown));
-        return mode ?? WebReplayMode.Off;
-    }
 
     /// <summary>Puts the flow's earlier settings back when a <see cref="Use"/> ends.</summary>
     private sealed class Restore(SessionReplay? previous) : IDisposable

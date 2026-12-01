@@ -1,3 +1,5 @@
+using LouisAgent.Choices;
+using LouisAgent.Composition.Web.Choices;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Pricing.Rates;
 using System.Net;
@@ -216,9 +218,11 @@ public class FetchUrlTests
     {
         // The search settings this machine gives, under the names a host's configuration reads from the environment.
         string? Given(string key) => Environment.GetEnvironmentVariable($"Agent__{key}");
+        Assume.That(SettingChoice.TryParse(Given(nameof(AgentOptions.WebSearchProvider)),
+            out WebSearchProviderKind? named), "the search this machine names is one we know");
         var searchSettings = new AgentOptions
         {
-            WebSearchProvider = Given(nameof(AgentOptions.WebSearchProvider)),
+            WebSearchProvider = named,
             TavilyApiKey = Given(nameof(AgentOptions.TavilyApiKey)),
             GoogleSearchApiKey = Given(nameof(AgentOptions.GoogleSearchApiKey)),
             GoogleSearchEngineId = Given(nameof(AgentOptions.GoogleSearchEngineId)),

@@ -53,7 +53,7 @@ public static class AgentHost
         var agent = settings.Agent;
         HostEnvironment.Load();
         var telemetry = (services ?? HostServices.None).TelemetryOrNone;
-        AgentLogging.Configure(agent.LogDirectory, LogContent.ModeOf(agent.LogContent), telemetry.AddSinks);
+        AgentLogging.Configure(agent.LogDirectory, agent.LogContent, telemetry.AddSinks);
         // After the .env files load, so OTEL_* there reach the tracer under Rider too.
         telemetry.Start(settings.Limits.Host);
         SkillFileSource.Use(catalog.Prompts);
@@ -92,7 +92,7 @@ public static class AgentHost
 
         var agent = settings.Agent;
         var telemetry = services.TelemetryOrNone;
-        AgentLogging.Configure(agent.LogDirectory, LogContent.ModeOf(agent.LogContent), telemetry.AddSinks);
+        AgentLogging.Configure(agent.LogDirectory, agent.LogContent, telemetry.AddSinks);
         // After the .env files load, so OTEL_* there reach the tracer under Rider too.
         telemetry.Start(settings.Limits.Host);
         return Build(settings, clientFactory ?? services.ClientFactory(), catalogFor, services);

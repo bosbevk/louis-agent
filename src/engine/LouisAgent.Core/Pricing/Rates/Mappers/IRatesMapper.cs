@@ -7,9 +7,6 @@ namespace LouisAgent.Core.Pricing.Rates.Mappers;
 /// </summary>
 public interface IRatesMapper
 {
-    /// <summary>The <c>Agent:RatesFormat</c> value that selects this mapper.</summary>
-    string Format { get; }
-
     /// <summary>
     /// The reply in our format. Throws <see cref="InvalidDataException"/>, naming <paramref name="source"/>, when the
     /// reply isn't in the provider's format.

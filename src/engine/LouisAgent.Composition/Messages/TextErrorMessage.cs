@@ -3,7 +3,7 @@ using LouisAgent.Composition.Messages.Holes.Errors;
 
 namespace LouisAgent.Composition.Messages;
 
-/// <summary>What can go wrong filling in a message's template, or reading a log setting.</summary>
+/// <summary>What can go wrong filling in a message's template.</summary>
 public enum TextErrorMessage
 {
     [Description("{Message} needs a value for '{Hole}'.")]
@@ -13,8 +13,4 @@ public enum TextErrorMessage
     [Description("{Message} has no [Description].")]
     [Holes(typeof(MessageHasNoTemplateHoles))]
     MessageHasNoTemplate,
-
-    [Description("Unknown Agent:LogContent '{Value}'. Use {Supported}.")]
-    [Holes(typeof(UnknownLogContentHoles))]
-    UnknownLogContent,
 }

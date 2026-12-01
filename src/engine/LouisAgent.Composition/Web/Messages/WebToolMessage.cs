@@ -99,10 +99,6 @@ public enum WebToolMessage
     [Holes(typeof(RenderTimedOutHoles))]
     RenderTimedOut,
 
-    [Description("Unknown Agent:WebSearchProvider '{Provider}'. Supported: {Supported}.")]
-    [Holes(typeof(UnknownSearchProviderHoles))]
-    UnknownSearchProvider,
-
     [Description("""
         Agent:WebSearchProvider searxng needs Agent:SearxngUrl: the address of the SearXNG we run (the compose file names it).
         """)]
@@ -153,10 +149,6 @@ public enum WebToolMessage
         "The recorded run never read the clock, so this replay can't tell the time: treat today's date and the time " +
         "as unknown.")]
     ReplayClockMiss,
-
-    [Description("Unknown Agent:PageRenderer '{Renderer}'. Supported: {Supported}.")]
-    [Holes(typeof(UnknownPageRendererHoles))]
-    UnknownPageRenderer,
 
     [Description("it went on to {Address}, which isn't a public address")]
     [Holes(typeof(RenderBlockedAddressHoles))]

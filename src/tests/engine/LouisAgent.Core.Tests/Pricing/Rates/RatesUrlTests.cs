@@ -1,8 +1,8 @@
-using LouisAgent.Core.Pricing.Rates;
 using System.Net;
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Config.Limits;
-using LouisAgent.Core.Pricing.Rates.Mappers;
+using LouisAgent.Core.Pricing.Rates;
 using LouisAgent.Core.Tests.Config.Settings;
 
 namespace LouisAgent.Core.Tests.Pricing.Rates;
@@ -40,7 +40,7 @@ public class RatesUrlTests
     public void TearDown() => Directory.Delete(_dir, recursive: true);
 
     /// <summary>Core's settings with the rates' address and format given, and this test's rates file.</summary>
-    private AgentOptions Options(string? url, string format = "frankfurter") => new()
+    private AgentOptions Options(string? url, RatesFormat format = RatesFormat.Frankfurter) => new()
     {
         RatesUrl = url,
         RatesFormat = format,
@@ -92,7 +92,7 @@ public class RatesUrlTests
     {
         var handler = Answer(HttpStatusCode.OK, FileRates.Replace("\"file\"", "\"api\""));
 
-        var (rates, _) = Load(Options("http://demo-api:8080/rates", RatesJsonMapper.FormatName), handler);
+        var (rates, _) = Load(Options("http://demo-api:8080/rates", RatesFormat.RatesJson), handler);
 
         Assert.That(rates.Source, Is.EqualTo("api"));
     }
@@ -224,6 +224,7 @@ public class RatesUrlTests
     {
         var options = BoundSettings.Agent(("RatesFormat", "rates-json"), ("RatesFile", "/config/rates.json"));
 
-        Assert.That((options.RatesFormat, options.RatesFile), Is.EqualTo(("rates-json", "/config/rates.json")));
+        Assert.That((options.RatesFormat, options.RatesFile),
+            Is.EqualTo((RatesFormat.RatesJson, "/config/rates.json")));
     }
 }

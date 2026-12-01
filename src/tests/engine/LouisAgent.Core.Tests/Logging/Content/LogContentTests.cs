@@ -182,31 +182,6 @@ public class LogContentTests
     }
 
     /// <summary>
-    /// Agent:LogContent is read once, case and spaces ignored; left empty, it hashes.
-    /// </summary>
-    [TestCase(null, LogContentMode.Hashed)]
-    [TestCase("", LogContentMode.Hashed)]
-    [TestCase("  ", LogContentMode.Hashed)]
-    [TestCase("hashed", LogContentMode.Hashed)]
-    [TestCase("FULL", LogContentMode.Full)]
-    [TestCase(" full ", LogContentMode.Full)]
-    public void ModeOf_ParsesTheSettingOnce_UnsetIsHashed(string? setting, LogContentMode expected) =>
-        Assert.That(LogContent.ModeOf(setting), Is.EqualTo(expected));
-
-    /// <summary>
-    /// Any other Agent:LogContent is refused, with a message that names the two values it takes.
-    /// </summary>
-    [TestCase("1")]
-    [TestCase("secret")]
-    public void ModeOf_RefusesAnythingElse_NamingTheSupportedValues(string setting)
-    {
-        var error = Assert.Throws<ArgumentException>(() => LogContent.ModeOf(setting))!;
-
-        Assert.That(error.Message,
-            Does.Contain($"'{setting}'").And.Contain("Agent:LogContent").And.Contain("hashed or full"));
-    }
-
-    /// <summary>
     /// Setting the logging up a second time keeps the key, so a value hashes the same before and after.
     /// </summary>
     [Test]

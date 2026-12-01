@@ -69,7 +69,7 @@ public sealed class WebAccess : IWebAccess
     public IPageFetcher NewFetcher() => new PageFetcher(_limits, replay: _replay, robots: _robots);
 
     /// <summary>The search provider and renderer the settings pick, by wire name, and whether each is set up.</summary>
-    public WebSetup Setup => new(WebSearchProviderFactory.Resolve(_options)?.Wire(),
+    public WebSetup Setup => new(WebSearchProviderFactory.Resolve(_options).Wire(),
         WebSearchProviderFactory.IsReady(_options), PageRendererFactory.Resolve(_options)?.Wire(),
         PageRendererFactory.IsReady(_options));
 }

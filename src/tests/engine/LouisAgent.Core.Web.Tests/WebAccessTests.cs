@@ -1,4 +1,5 @@
 using LouisAgent.Composition.Web.Browsing;
+using LouisAgent.Composition.Web.Choices;
 using LouisAgent.Composition.Web.Search;
 using LouisAgent.Core.Agent.Toolsets;
 using LouisAgent.Core.Config;
@@ -52,8 +53,8 @@ public class WebAccessTests
     {
         var named = new AgentOptions
         {
-            WebSearchProvider = "tavily",
-            PageRenderer = "chrome"
+            WebSearchProvider = WebSearchProviderKind.Tavily,
+            PageRenderer = PageRendererKind.Chrome
         };
 
         Assert.That(WebAccess.Create(named, null, new WebLimits()).Setup,

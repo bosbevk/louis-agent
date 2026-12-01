@@ -1,12 +1,11 @@
-using LouisAgent.Core.Config;
+using System.Text.Json;
 using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Sessions.Replay;
 
 namespace LouisAgent.Core.Tests.Sessions.Replay;
 
 /// <summary>
-/// The session's replay settings are held in an <c>AsyncLocal</c> as <c>UserPlace</c> is, and
-/// <c>Agent:WebReplay</c> is parsed once where it enters (ADR 0024).
+/// A session's replay settings belong to its flow, as its user's place does, and a sub-session is sent them.
 /// </summary>
 public class SessionReplayTests
 {
@@ -36,33 +35,7 @@ public class SessionReplayTests
         Assert.That(SessionReplay.ForSubSession(), Is.Null);
 
         using (SessionReplay.Use(new SessionReplay(WebReplayMode.Record, "run_1:a:1/bobotie", false)))
-            Assert.That(System.Text.Json.JsonSerializer.Serialize(SessionReplay.ForSubSession(),
-                    System.Text.Json.JsonSerializerOptions.Web),
+            Assert.That(JsonSerializer.Serialize(SessionReplay.ForSubSession(), JsonSerializerOptions.Web),
                 Is.EqualTo("""{"web":"record","of":"run_1:a:1/bobotie","model":false}"""));
     }
-
-    /// <summary>The setting is read however it is written; unset or blank is off.</summary>
-    [TestCase(null, WebReplayMode.Off)]
-    [TestCase("", WebReplayMode.Off)]
-    [TestCase("record", WebReplayMode.Record)]
-    [TestCase("REPLAY", WebReplayMode.Replay)]
-    [TestCase(" off ", WebReplayMode.Off)]
-    public void DefaultMode_ParsesTheSettingWithTheCaseIgnored(string? setting, WebReplayMode expected) =>
-        Assert.That(SessionReplay.DefaultMode(setting), Is.EqualTo(expected));
-
-    /// <summary>A value we don't know stops start-up, naming it and the ones that work.</summary>
-    [Test]
-    public void DefaultMode_RefusesAnUnknownValue_NamingItAndTheSupportedOnes()
-    {
-        var error = Assert.Throws<ArgumentException>(() => SessionReplay.DefaultMode("sometimes"))!;
-
-        Assert.That(error.Message,
-            Does.Contain("sometimes").And.Contain("Agent:WebReplay").And.Contain("off").And.Contain("record").And
-                .Contain("replay"));
-    }
-
-    /// <summary>A number is no mode, even one that would be the enum's value.</summary>
-    [Test]
-    public void DefaultMode_NeverTakesANumber() =>
-        Assert.Throws<ArgumentException>(() => SessionReplay.DefaultMode("1"));
 }

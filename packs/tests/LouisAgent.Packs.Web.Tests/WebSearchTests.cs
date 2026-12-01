@@ -1,5 +1,6 @@
 using LouisAgent.Composition.Tools;
 using LouisAgent.Core.Config.Limits;
+using LouisAgent.Composition.Web.Choices;
 using LouisAgent.Composition.Web.Search;
 using LouisAgent.Choices;
 using LouisAgent.Core.Agent.Toolsets;
@@ -90,12 +91,11 @@ public class WebSearchTests
     [TestCase(null, "key", "cx", typeof(GoogleSearchProvider))]
     [TestCase(null, null, null, typeof(DuckDuckGoSearchProvider))]
     [TestCase(null, "key", null, typeof(DuckDuckGoSearchProvider))]
-    [TestCase("duckduckgo", "key", "cx", typeof(DuckDuckGoSearchProvider))]
-    [TestCase("DDG", null, null, typeof(DuckDuckGoSearchProvider))]
-    [TestCase("Google", "key", "cx", typeof(GoogleSearchProvider))]
-    [TestCase("google", "key", null, typeof(UnavailableSearchProvider))]
-    [TestCase("bing", null, null, typeof(UnavailableSearchProvider))]
-    public void Factory_PicksProviderFromConfiguration(string? provider, string? key, string? cx, Type expected)
+    [TestCase(WebSearchProviderKind.DuckDuckGo, "key", "cx", typeof(DuckDuckGoSearchProvider))]
+    [TestCase(WebSearchProviderKind.Google, "key", "cx", typeof(GoogleSearchProvider))]
+    [TestCase(WebSearchProviderKind.Google, "key", null, typeof(UnavailableSearchProvider))]
+    public void Factory_PicksProviderFromConfiguration(WebSearchProviderKind? provider, string? key, string? cx,
+        Type expected)
     {
         var options = new AgentOptions
         {
@@ -103,6 +103,7 @@ public class WebSearchTests
             GoogleSearchApiKey = key,
             GoogleSearchEngineId = cx
         };
+
         Assert.That(WebSearchProviderFactory.Create(options), Is.TypeOf(expected));
     }
 
@@ -112,11 +113,12 @@ public class WebSearchTests
     /// </summary>
     [TestCase(null, "tvly-key", null, typeof(TavilySearchProvider))]
     [TestCase(null, "tvly-key", "key", typeof(TavilySearchProvider))]
-    [TestCase("tavily", "tvly-key", null, typeof(TavilySearchProvider))]
-    [TestCase("Tavily", null, null, typeof(UnavailableSearchProvider))]
-    [TestCase("google", "tvly-key", "key", typeof(GoogleSearchProvider))]
-    [TestCase("duckduckgo", "tvly-key", null, typeof(DuckDuckGoSearchProvider))]
-    public void Factory_PicksTavily(string? provider, string? tavilyKey, string? googleKey, Type expected)
+    [TestCase(WebSearchProviderKind.Tavily, "tvly-key", null, typeof(TavilySearchProvider))]
+    [TestCase(WebSearchProviderKind.Tavily, null, null, typeof(UnavailableSearchProvider))]
+    [TestCase(WebSearchProviderKind.Google, "tvly-key", "key", typeof(GoogleSearchProvider))]
+    [TestCase(WebSearchProviderKind.DuckDuckGo, "tvly-key", null, typeof(DuckDuckGoSearchProvider))]
+    public void Factory_PicksTavily(WebSearchProviderKind? provider, string? tavilyKey, string? googleKey,
+        Type expected)
     {
         var options = new AgentOptions
         {
@@ -125,6 +127,7 @@ public class WebSearchTests
             GoogleSearchApiKey = googleKey,
             GoogleSearchEngineId = googleKey is null ? null : "cx",
         };
+
         Assert.That(WebSearchProviderFactory.Create(options), Is.TypeOf(expected));
     }
 
@@ -132,11 +135,11 @@ public class WebSearchTests
     [Test]
     public void Factory_ExplainsAMissingTavilyKey()
     {
-        var missingKey = WebSearchProviderFactory.Create(new AgentOptions { WebSearchProvider = "tavily" });
+        var tavily = new AgentOptions { WebSearchProvider = WebSearchProviderKind.Tavily };
+        var missingKey = WebSearchProviderFactory.Create(tavily);
 
         Assert.That(() => missingKey.SearchAsync(new WebSearchQuery("x", 1)),
             Throws.TypeOf<WebSearchException>().With.Message.Contains("Agent:TavilyApiKey"));
-        Assert.That(WebSearchProviderFactory.SupportedProviders, Does.Contain("tavily"));
     }
 
     /// <summary>Tavily is asked with the key in the header, the site and the time range in the body.</summary>
@@ -206,19 +209,16 @@ public class WebSearchTests
                 .Contains("missing or invalid API key"));
     }
 
-    /// <summary>Google with no keys, and a provider we don't know, each say what to set.</summary>
+    /// <summary>Google named with no keys says which two settings to set.</summary>
     [Test]
     public void Factory_ExplainsMisconfiguration()
     {
-        var missingKey = WebSearchProviderFactory.Create(new AgentOptions { WebSearchProvider = "google" });
-        var unknown = WebSearchProviderFactory.Create(new AgentOptions { WebSearchProvider = "bing" });
+        var google = new AgentOptions { WebSearchProvider = WebSearchProviderKind.Google };
+        var missingKey = WebSearchProviderFactory.Create(google);
 
         Assert.That(() => missingKey.SearchAsync(new WebSearchQuery("x", 1)),
             Throws.TypeOf<WebSearchException>().With.Message.Contains("Agent:GoogleSearchApiKey").And.Message
                 .Contains("Agent:GoogleSearchEngineId"));
-        Assert.That(() => unknown.SearchAsync(new WebSearchQuery("x", 1)),
-            Throws.TypeOf<WebSearchException>().With.Message
-                .Contains("Supported: tavily, google, searxng, duckduckgo"));
     }
 
     /// <summary>Google is asked with its key, its engine id, the site and the freshness.</summary>

@@ -68,8 +68,4 @@ public enum PricingErrorMessage
                  """)]
     [Holes(typeof(RatesWrongBaseHoles))]
     RatesWrongBase,
-
-    [Description("Agent:RatesFormat must be '{Frankfurter}' or '{Json}', got '{Format}'.")]
-    [Holes(typeof(RatesFormatUnknownHoles))]
-    RatesFormatUnknown,
 }

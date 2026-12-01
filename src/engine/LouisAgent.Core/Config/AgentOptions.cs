@@ -1,5 +1,8 @@
+using LouisAgent.Composition.Logging.Content;
 using LouisAgent.Composition.Settings;
 using LouisAgent.Composition.Tools.Scripts;
+using LouisAgent.Composition.Web.Choices;
+using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Config.ToolSearch;
 
 namespace LouisAgent.Core.Config;
@@ -30,11 +33,7 @@ public sealed class AgentOptions
     /// The search: tavily, google, searxng or duckduckgo; none picks Tavily when its key is set, else Google when its
     /// key and engine are, else SearXNG when its address is, else DuckDuckGo.
     /// </summary>
-    public string? WebSearchProvider
-    {
-        get;
-        set => field = SettingText.Given(value);
-    }
+    public WebSearchProviderKind? WebSearchProvider { get; set; }
 
     /// <summary>The SearXNG we run ourselves, for development, tests and benchmarks.</summary>
     public string? SearxngUrl
@@ -51,11 +50,7 @@ public sealed class AgentOptions
     }
 
     /// <summary>The page renderer: chrome or tavily; none picks Chrome when its address is set, else Tavily.</summary>
-    public string? PageRenderer
-    {
-        get;
-        set => field = SettingText.Given(value);
-    }
+    public PageRendererKind? PageRenderer { get; set; }
 
     /// <summary>
     /// What the browser tells every site it reads for a user, an identity naming itself and why it reads; none sends
@@ -68,24 +63,12 @@ public sealed class AgentOptions
     }
 
     /// <summary>
-    /// off, record or replay: the default web of an eval session, one that sends replay. Text,
-    /// <c>SessionReplay.DefaultMode</c> parses it once at start.
+    /// off (the default), record or replay: the default web of an eval session, one that sends replay.
     /// </summary>
-    public string? WebReplay
-    {
-        get;
-        set => field = SettingText.Given(value);
-    }
+    public WebReplayMode WebReplay { get; set; }
 
-    /// <summary>
-    /// <c>hashed</c> (the default) or <c>full</c>: what the log lines show of the values they were given. Text,
-    /// <c>LogContent.ModeOf</c> parses it once at start.
-    /// </summary>
-    public string? LogContent
-    {
-        get;
-        set => field = SettingText.Given(value);
-    }
+    /// <summary>hashed (the default) or full: what the log lines show of the values they were given.</summary>
+    public LogContentMode LogContent { get; set; }
 
     /// <summary>Where the saved web pages live, private and never served; none keeps no recordings.</summary>
     public string? ReplayDirectory
@@ -178,7 +161,7 @@ public sealed class AgentOptions
     } = DefaultRatesUrl;
 
     /// <summary>The rates' format, turned into ours by its mapper: frankfurter (the default) or rates-json.</summary>
-    public string RatesFormat { get; set; } = "frankfurter";
+    public RatesFormat RatesFormat { get; set; } = RatesFormat.Frankfurter;
 
     /// <summary>The fallback rates, in our rates.json format; none means config/rates.json.</summary>
     public string? RatesFile

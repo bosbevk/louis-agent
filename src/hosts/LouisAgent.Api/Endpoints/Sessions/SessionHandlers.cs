@@ -72,7 +72,6 @@ namespace LouisAgent.Api.Endpoints.Sessions;
 /// <param name="limits">The API's limits: a tag's length, an attachment's and a page's.</param>
 internal sealed class SessionHandlers(AgentHostContext host, ApiLimits limits)
 {
-    private readonly WebReplayMode _defaultReplay = SessionReplay.DefaultMode(host.Agent.WebReplay);
     private readonly ReplayStore? _recordings = ReplayStore.From(host.Agent);
 
     // A line per turn beside the ledger, for the admin's overview; none when the ledger is off.
@@ -108,7 +107,7 @@ internal sealed class SessionHandlers(AgentHostContext host, ApiLimits limits)
 
         // "stream" names the format the session's events are written in.
         if (ReadFormat(request) is not { } format) return RefuseUnknownFormat(request!.Stream);
-        if (!ReplayResolution.TryResolve(request, _defaultReplay, host.Agent.KeepsRecordings, out var replay,
+        if (!ReplayResolution.TryResolve(request, host.Agent.WebReplay, host.Agent.KeepsRecordings, out var replay,
                 out string? refusal))
             return RefuseBadRequest(refusal!);
 

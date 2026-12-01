@@ -1,4 +1,7 @@
+using LouisAgent.Composition.Logging.Content;
 using LouisAgent.Composition.Packs;
+using LouisAgent.Composition.Web.Choices;
+using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Agent.Toolsets;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Limits;
@@ -76,9 +79,11 @@ public class AgentOptionsTests
         });
     }
 
-    /// <summary>The replay settings are read trimmed, and blank ones are none, so no recordings are kept.</summary>
+    /// <summary>
+    /// The replay settings are read trimmed, and blank ones are the defaults: the live web, and no recordings kept.
+    /// </summary>
     [Test]
-    public void TheReplaySettings_AreRead_TrimmedAndNoneWhenBlank()
+    public void TheReplaySettings_AreRead_TrimmedAndTheDefaultsWhenBlank()
     {
         var set = With(("WebReplay", " record "), ("ReplayDirectory", " /data/replay "));
         var blank = With(("WebReplay", "  "), ("ReplayDirectory", "   "));
@@ -86,9 +91,9 @@ public class AgentOptionsTests
         Assert.Multiple(() =>
         {
             Assert.That((set.WebReplay, set.ReplayDirectory, set.KeepsRecordings),
-                Is.EqualTo(("record", "/data/replay", true)));
+                Is.EqualTo((WebReplayMode.Record, "/data/replay", true)));
             Assert.That((blank.WebReplay, blank.ReplayDirectory, blank.KeepsRecordings),
-                Is.EqualTo(((string?)null, (string?)null, false)));
+                Is.EqualTo((WebReplayMode.Off, (string?)null, false)));
         });
     }
 
@@ -171,6 +176,29 @@ public class AgentOptionsTests
             Assert.That(context.Scripts, Is.SameAs(options.Scripts));
         });
     }
+
+    /// <summary>Each choice is read by its name, its wire name or an alias, as the enum it is.</summary>
+    [Test]
+    public void TheChoices_AreReadAsTheirEnums()
+    {
+        var options = With(("WebSearchProvider", "ddg"), ("PageRenderer", "Tavily"), ("WebReplay", "record"),
+            ("LogContent", "full"), ("RatesFormat", "rates-json"));
+
+        Assert.That((options.WebSearchProvider, options.PageRenderer, options.WebReplay, options.LogContent,
+                options.RatesFormat),
+            Is.EqualTo(((WebSearchProviderKind?)WebSearchProviderKind.DuckDuckGo,
+                (PageRendererKind?)PageRendererKind.Tavily, WebReplayMode.Record, LogContentMode.Full,
+                RatesFormat.RatesJson)));
+    }
+
+    /// <summary>A choice given a word it hasn't, or a number, stops the host at start, naming the setting.</summary>
+    [TestCase("WebSearchProvider", "bing")]
+    [TestCase("PageRenderer", "firefox")]
+    [TestCase("WebReplay", "1")]
+    [TestCase("LogContent", "everything")]
+    [TestCase("RatesFormat", "xml")]
+    public void AnUnknownChoice_StopsTheStart_NamingIt(string key, string value) =>
+        Assert.That(() => With((key, value)), Throws.Exception.With.Message.Contains($"Agent:{key}"));
 
     /// <summary>A time zone this machine doesn't know stops the host at start, naming the setting.</summary>
     [Test]

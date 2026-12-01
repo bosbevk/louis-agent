@@ -1,11 +1,13 @@
+using System.ComponentModel;
 using LouisAgent.Choices;
 
 namespace LouisAgent.Composition.Logging.Content;
 
 /// <summary>
-/// What a log line shows of the values it was given (<c>Agent:LogContent</c>): parsed once with <c>SettingChoice</c>
+/// What a log line shows of the values it was given (<c>Agent:LogContent</c>), read by name as the host starts
 /// (ADR 0024).
 /// </summary>
+[TypeConverter(typeof(SettingChoiceConverter<LogContentMode>))]
 public enum LogContentMode
 {
     /// <summary>

@@ -6,7 +6,10 @@ using LouisAgent.Core.Web.Search.Providers;
 
 namespace LouisAgent.Core.Web.Tests.Search;
 
-/// <summary>Which search engine the settings pick: the one named, or else the first that's set up, ending at keyless DuckDuckGo.</summary>
+/// <summary>
+/// Which search engine the settings pick: the one named, or else the first that's set up, ending at keyless
+/// DuckDuckGo.
+/// </summary>
 public class WebSearchProviderFactoryTests
 {
     /// <summary>The engine follows the settings: the one named, otherwise the first that's set up.</summary>
@@ -14,11 +17,11 @@ public class WebSearchProviderFactoryTests
     [TestCase(null, null, "g", "cx", WebSearchProviderKind.Google)]
     [TestCase(null, null, "g", null, WebSearchProviderKind.DuckDuckGo)]
     [TestCase(null, null, null, null, WebSearchProviderKind.DuckDuckGo)]
-    [TestCase("Google", "tvly", null, null, WebSearchProviderKind.Google)]
-    [TestCase("ddg", "tvly", null, null, WebSearchProviderKind.DuckDuckGo)]
-    [TestCase("searxng", null, null, null, WebSearchProviderKind.Searxng)]
-    public void TheEngine_IsTheOneNamed_ElseTheFirstWhoseSettingsAreSet(string? named, string? tavilyKey,
-        string? googleKey, string? engineId, WebSearchProviderKind expected)
+    [TestCase(WebSearchProviderKind.Google, "tvly", null, null, WebSearchProviderKind.Google)]
+    [TestCase(WebSearchProviderKind.DuckDuckGo, "tvly", null, null, WebSearchProviderKind.DuckDuckGo)]
+    [TestCase(WebSearchProviderKind.Searxng, null, null, null, WebSearchProviderKind.Searxng)]
+    public void TheEngine_IsTheOneNamed_ElseTheFirstWhoseSettingsAreSet(WebSearchProviderKind? named,
+        string? tavilyKey, string? googleKey, string? engineId, WebSearchProviderKind expected)
     {
         var options = new AgentOptions
         {
@@ -37,23 +40,24 @@ public class WebSearchProviderFactoryTests
         Assert.That(WebSearchProviderFactory.Resolve(new AgentOptions { SearxngUrl = "http://searxng:8080" }),
             Is.EqualTo(WebSearchProviderKind.Searxng));
 
-    /// <summary>Says whether the engine you'd get is set up, and `Create` agrees: you get the "not set up" provider exactly when this says no.</summary>
-    [TestCase("tavily", "tvly", null, null, null, true)]
-    [TestCase("tavily", null, null, null, null, false)]
-    [TestCase("google", null, "g", "cx", null, true)]
-    [TestCase("google", null, "g", null, null, false)]
-    [TestCase("google", null, null, "cx", null, false)]
-    [TestCase("searxng", null, null, null, "http://searxng:8080", true)]
-    [TestCase("searxng", null, null, null, null, false)]
-    [TestCase("searxng", null, null, null, "not a url", false)]
-    [TestCase("duckduckgo", null, null, null, null, true)]
-    [TestCase("ddg", null, null, null, null, true)]
+    /// <summary>
+    /// Says whether the engine you'd get is set up, and <c>Create</c> agrees: you get the "not set up" provider
+    /// exactly when this says no.
+    /// </summary>
+    [TestCase(WebSearchProviderKind.Tavily, "tvly", null, null, null, true)]
+    [TestCase(WebSearchProviderKind.Tavily, null, null, null, null, false)]
+    [TestCase(WebSearchProviderKind.Google, null, "g", "cx", null, true)]
+    [TestCase(WebSearchProviderKind.Google, null, "g", null, null, false)]
+    [TestCase(WebSearchProviderKind.Google, null, null, "cx", null, false)]
+    [TestCase(WebSearchProviderKind.Searxng, null, null, null, "http://searxng:8080", true)]
+    [TestCase(WebSearchProviderKind.Searxng, null, null, null, null, false)]
+    [TestCase(WebSearchProviderKind.Searxng, null, null, null, "not a url", false)]
+    [TestCase(WebSearchProviderKind.DuckDuckGo, null, null, null, null, true)]
     [TestCase(null, null, null, null, null, true)]
     [TestCase(null, "tvly", null, null, null, true)]
     [TestCase(null, null, null, null, "http://searxng:8080", true)]
-    [TestCase("bing", "tvly", null, null, null, false)]
-    public void IsReady_SaysWhetherTheSelectedEngineCanWork_AndCreateAgrees(string? named, string? tavilyKey,
-        string? googleKey, string? engineId, string? searxngUrl, bool expected)
+    public void IsReady_SaysWhetherTheSelectedEngineCanWork_AndCreateAgrees(WebSearchProviderKind? named,
+        string? tavilyKey, string? googleKey, string? engineId, string? searxngUrl, bool expected)
     {
         var options = new AgentOptions
         {
@@ -64,14 +68,10 @@ public class WebSearchProviderFactoryTests
             SearxngUrl = searxngUrl,
         };
 
-        Assert.That(WebSearchProviderFactory.IsReady(options), Is.EqualTo(expected));
-
-        // Create agrees: the "not set up" provider comes back exactly when it isn't ready.
-        Assert.That(WebSearchProviderFactory.Create(options) is UnavailableSearchProvider, Is.EqualTo(!expected));
+        Assert.Multiple(() =>
+        {
+            Assert.That(WebSearchProviderFactory.IsReady(options), Is.EqualTo(expected));
+            Assert.That(WebSearchProviderFactory.Create(options) is UnavailableSearchProvider, Is.EqualTo(!expected));
+        });
     }
-
-    /// <summary>An engine name we do not know picks nothing.</summary>
-    [Test]
-    public void AnUnknownName_ResolvesToNothing() =>
-        Assert.That(WebSearchProviderFactory.Resolve(new AgentOptions { WebSearchProvider = "bing" }), Is.Null);
 }

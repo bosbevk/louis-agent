@@ -65,7 +65,7 @@ var coreSettings = CoreSettingsBinding.From(configuration);
 var llm = coreSettings.Llm.HostProfile();
 var agentOptions = coreSettings.Agent;
 agentOptions.WorkspaceRoot = options.ServiceRoot;
-AgentLogging.Configure(agentOptions.LogDirectory, LogContent.ModeOf(agentOptions.LogContent));
+AgentLogging.Configure(agentOptions.LogDirectory, agentOptions.LogContent);
 // It isn't built through AgentHost, so it starts its own traces; after the .env load above, so OTEL_* there count.
 OtlpTelemetry.Instance.Start(coreSettings.Limits.Host);
 var log = AgentLogging.LoggerFactory.CreateLogger("LouisAgent.Orchestrator");

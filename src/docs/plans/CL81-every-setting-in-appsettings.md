@@ -337,6 +337,12 @@ behaviour unchanged, one source for every environment. Skill 18 in [GOAL.md](../
   a provider with half its keys or a tenant name that isn't plain stops the start, naming the key.
 - **2026-12-01, third review, what AttachmentCharacters bounds: "Everything kept".** The saved turn keeps the cut
   text through the same `AttachmentCut`, so the database never holds more of an attachment than a chat can use.
+- **2026-12-01, C5, core's choices held as text: "1 — make them enums".** `WebReplay`, `LogContent`,
+  `WebSearchProvider`, `PageRenderer` and `RatesFormat` are bound as enums through `SettingChoiceConverter`, so a
+  word the enum hasn't, or a number, stops the start naming the key. `WebReplayMode` and a new `RatesFormat` sit in
+  core's `Config/Choices`; `WebSearchProviderKind` and `PageRendererKind` in Composition's `Web/Choices`, beside the
+  web contracts, with no implementation moved there. An alias is declared on its member, `[SettingAlias("ddg")]`,
+  for the parser and the binder alike. The parsers the text needed, and their "unknown" messages, go.
 
 ---
 [Docs index](../README.md) · Related: [Plans](README.md) · [Work log](../work-log.md)

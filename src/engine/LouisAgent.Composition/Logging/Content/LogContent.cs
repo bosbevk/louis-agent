@@ -1,9 +1,6 @@
-using LouisAgent.Composition.Messages;
-using LouisAgent.Composition.Messages.Holes.Errors;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using LouisAgent.Choices;
 
 namespace LouisAgent.Composition.Logging.Content;
 
@@ -27,19 +24,6 @@ public static class LogContent
 
     /// <summary>Sets what every line shows from now on; the key stays, so lines before and after hash alike.</summary>
     public static void Use(LogContentMode mode) => _mode = mode;
-
-    /// <summary>
-    /// Agent:LogContent, parsed once where it enters: unset or blank is <see cref="LogContentMode.Hashed"/>; anything
-    /// unknown throws.
-    /// </summary>
-    public static LogContentMode ModeOf(string? setting)
-    {
-        var unknown = new UnknownLogContentHoles(setting?.Trim(),
-            string.Join(" or ", SettingChoice.Names<LogContentMode>()));
-        if (!SettingChoice.TryParse(setting, out LogContentMode? mode))
-            throw new ArgumentException(MessageText.Format(TextErrorMessage.UnknownLogContent, unknown));
-        return mode ?? LogContentMode.Hashed;
-    }
 
     /// <summary>
     /// One value as a log line shows it; <paramref name="cut"/> shortens it with <c>...</c> where the mode is

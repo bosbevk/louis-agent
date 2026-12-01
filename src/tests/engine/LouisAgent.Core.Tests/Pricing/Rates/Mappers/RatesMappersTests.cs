@@ -1,3 +1,4 @@
+using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Pricing.Rates;
 using LouisAgent.Core.Pricing.Rates.Mappers;
 
@@ -9,33 +10,38 @@ namespace LouisAgent.Core.Tests.Pricing.Rates.Mappers;
 /// </summary>
 public class RatesMappersTests
 {
-    // A real reply from https://api.frankfurter.dev/v1/latest?base=USD (2026-10-11), trimmed to four currencies.
+    /// <summary>A real reply from Frankfurter's latest rates for the dollar, cut to four currencies.</summary>
     private const string FrankfurterReply = """
                                             {"amount":1.0,"base":"USD","date":"2026-10-09",
                                              "rates":{"EUR":0.89238,"GBP":0.75641,"JPY":158.25,"ZAR":16.5331}}
                                             """;
 
+    /// <summary>Rates in our own format, with the comments and trailing commas it allows.</summary>
     private const string OurFormat = """
         // comments are allowed, as in prices.json
         { "as_of": "2026-10-09", "base": "USD", "source": "test", "rates": { "ZAR": 16.5331, "EUR": 0.89238, } }
         """;
 
+    /// <summary>Frankfurter's real reply reads as our rates, named for where they came from.</summary>
     [Test]
     public void FrankfurterMapper_RealReply_BecomesOurFormat()
     {
         string json = new FrankfurterRatesMapper().ToRatesJson(FrankfurterReply, "test");
         ExchangeRates rates = ExchangeRates.Parse(json, "test");
 
-        Assert.That((rates.AsOf, rates.Base, rates.Source),
-            Is.EqualTo(("2026-10-09", "USD", "frankfurter (ECB reference rates)")));
-        Assert.That(rates.Rates, Has.Count.EqualTo(4));
-        Assert.That(rates.RateFor("ZAR"), Is.EqualTo(16.5331m));
+        Assert.Multiple(() =>
+        {
+            Assert.That((rates.AsOf, rates.Base, rates.Source),
+                Is.EqualTo(("2026-10-09", "USD", "frankfurter (ECB reference rates)")));
+            Assert.That(rates.Rates, Has.Count.EqualTo(4));
+            Assert.That(rates.RateFor("ZAR"), Is.EqualTo(16.5331m));
+        });
     }
 
+    /// <summary>A reply for a hundred dollars gives the rates for one, as ours always are.</summary>
     [Test]
     public void FrankfurterMapper_AmountOtherThanOne_GivesRatesPerOneUnit()
     {
-        // ?amount=100 makes Frankfurter answer for 100 USD; ours are always for 1.
         const string reply = """{"amount":100.0,"base":"USD","date":"2026-10-09","rates":{"ZAR":1653.31}}""";
 
         ExchangeRates rates = ExchangeRates.Parse(new FrankfurterRatesMapper().ToRatesJson(reply, "test"), "test");
@@ -43,32 +49,20 @@ public class RatesMappersTests
         Assert.That(rates.RateFor("ZAR"), Is.EqualTo(16.5331m));
     }
 
+    /// <summary>A reply that isn't Frankfurter's is refused, naming where it came from.</summary>
     [Test]
-    public void FrankfurterMapper_NotItsFormat_ThrowsNamingTheSource()
-    {
-        var ex = Assert.Throws<InvalidDataException>(() => new FrankfurterRatesMapper().ToRatesJson("""{"error":"not found"}""", "https://x/rates"));
+    public void FrankfurterMapper_NotItsFormat_ThrowsNamingTheSource() =>
+        Assert.That(() => new FrankfurterRatesMapper().ToRatesJson("""{"error":"not found"}""", "https://x/rates"),
+            Throws.TypeOf<InvalidDataException>().With.Message.Contains("https://x/rates"));
 
-        Assert.That(ex!.Message, Does.Contain("https://x/rates"));
-    }
-
+    /// <summary>Our own format passes through as it came.</summary>
     [Test]
-    public void RatesJsonMapper_PassesOurFormatThrough()
-    {
+    public void RatesJsonMapper_PassesOurFormatThrough() =>
         Assert.That(new RatesJsonMapper().ToRatesJson(OurFormat, "test"), Is.SameAs(OurFormat));
-    }
 
-    [TestCase(null, typeof(FrankfurterRatesMapper))]
-    [TestCase("frankfurter", typeof(FrankfurterRatesMapper))]
-    [TestCase("Rates-Json", typeof(RatesJsonMapper))]
-    public void RatesMappers_ChooseByFormat(string? format, Type expected)
-    {
+    /// <summary>Each format gets the mapper that reads it.</summary>
+    [TestCase(RatesFormat.Frankfurter, typeof(FrankfurterRatesMapper))]
+    [TestCase(RatesFormat.RatesJson, typeof(RatesJsonMapper))]
+    public void RatesMappers_ChooseByFormat(RatesFormat format, Type expected) =>
         Assert.That(RatesMappers.For(format), Is.TypeOf(expected));
-    }
-
-    [Test]
-    public void RatesMappers_UnknownFormat_Throws()
-    {
-        Assert.That(() => RatesMappers.For("xe"),
-            Throws.TypeOf<InvalidDataException>().With.Message.Contain("Agent:RatesFormat"));
-    }
 }
