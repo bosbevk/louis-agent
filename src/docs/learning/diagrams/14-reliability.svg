@@ -1,5 +1,5 @@
-<svg viewBox="-24 -24 944 970" width="944" height="970" role="img" aria-label="14 · Reliability: what F8 and F172 taught" xmlns="http://www.w3.org/2000/svg">
-  <title>14 · Reliability: what F8 and F172 taught</title>
+<svg viewBox="-24 -24 944 1360" width="944" height="1360" role="img" aria-label="14 · Reliability: what F8, F172 and F188 taught" xmlns="http://www.w3.org/2000/svg">
+  <title>14 · Reliability: what F8, F172 and F188 taught</title>
   <style>svg {
   --ground: #ffffff; --line: #d9dce0; --text: #15171a; --quiet: #5f656d; --chip: #eceef1; --accent: #3b6fc4; --blue-fill: #e3ecfa; --blue-line: #3b78e7; --blue-ink: #1d4ea6; --green-fill: #e2f3e7; --green-line: #2fa354; --green-ink: #17703a; --violet-fill: #e2dfff; --violet-line: #6b4dff; --violet-ink: #3a22c4; --teal-fill: #def2ef; --teal-line: #22a596; --teal-ink: #116f64; --red-fill: #f9e1e6; --red-line: #e2456c; --red-ink: #a51d42; --amber-fill: #fbeedd; --amber-line: #ef9a2d; --amber-ink: #a35d0c;
   --mono: var(--bs-font-monospace, "Geist Mono", ui-monospace, Menlo, Consolas, monospace);
@@ -198,11 +198,12 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <stop class="mrq-glass-1" offset="1" />
     </linearGradient>
   </defs>
-  <rect class="ground" x="-24" y="-24" width="944" height="970" rx="14" />
+  <rect class="ground" x="-24" y="-24" width="944" height="1360" rx="14" />
   <g class="drawing" transform="translate(0 0)">
     <path class="mrq-light" d="M-22 126a470 210 0 1 0 940 0a470 210 0 1 0 -940 0Z" />
     <path class="mrq-light" d="M-22 516a470 210 0 1 0 940 0a470 210 0 1 0 -940 0Z" />
-    <text class="mrq-title" x="16" y="14" text-anchor="start">14 · Reliability: what F8 and F172 taught</text>
+    <path class="mrq-light" d="M-22 906a470 210 0 1 0 940 0a470 210 0 1 0 -940 0Z" />
+    <text class="mrq-title" x="16" y="14" text-anchor="start">14 · Reliability: what F8, F172 and F188 taught</text>
     <text class="pic-group" x="880" y="14" text-anchor="end">Overview</text>
     <rect class="mrq-rule" x="0" y="26" width="896" height="1" rx="0" />
     <g class="crd-cards" transform="translate(0 38)">
@@ -234,6 +235,20 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <circle class="mrq-node" cx="142" cy="580" r="4.5" />
       <circle class="mrq-node" cx="448" cy="580" r="4.5" />
       <circle class="mrq-node" cx="754" cy="580" r="4.5" />
+      <rect class="crd-rail-glow" x="58" y="966" width="780" height="8" rx="0" />
+      <rect class="crd-rail" x="58" y="969.3" width="780" height="1.5" rx="0" />
+      <path class="crd-line" d="M448 954V970" />
+      <path class="pic-march" d="M448 954V970" />
+      <path class="crd-line" d="M142 970V1002" marker-end="url(#arrow-violet)" />
+      <path class="pic-march" d="M142 970V1002" />
+      <path class="crd-line" d="M448 970V1002" marker-end="url(#arrow-violet)" />
+      <path class="pic-march" d="M448 970V1002" />
+      <path class="crd-line" d="M754 970V1002" marker-end="url(#arrow-violet)" />
+      <path class="pic-march" d="M754 970V1002" />
+      <circle class="mrq-node" cx="448" cy="970" r="4.5" />
+      <circle class="mrq-node" cx="142" cy="970" r="4.5" />
+      <circle class="mrq-node" cx="448" cy="970" r="4.5" />
+      <circle class="mrq-node" cx="754" cy="970" r="4.5" />
       <rect class="crd-badge" x="424" y="0" width="48" height="48" rx="14" />
       <g class="crd-badge-icon" transform="translate(436 12) scale(1)">
         <path d="M7 12l5 5l10 -10" />
@@ -327,22 +342,69 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <text class="mrq-code" x="640" y="685" text-anchor="start">NOW_GITHUB_TOKEN</text>
       <text class="pic-text" x="630" y="716" text-anchor="start">About 24 calls a refresh against 60 an</text>
       <text class="pic-text" x="630" y="734" text-anchor="start">hour.</text>
+      <rect class="crd-badge" x="424" y="780" width="48" height="48" rx="14" />
+      <g class="crd-badge-icon" transform="translate(436 792) scale(1)">
+        <path d="M4 4m0 1a1 1 0 0 1 1 -1h14a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-14a1 1 0 0 1 -1 -1z" />
+        <path d="M4 8h16" />
+        <path d="M8 4v4" />
+      </g>
+      <text class="crd-headline" x="448" y="872" text-anchor="middle">What a page shows while it waits</text>
+      <rect class="mrq-pill" x="422.4" y="888" width="51.2" height="24" rx="12" />
+      <text class="mrq-code" x="448" y="904" text-anchor="middle">F188</text>
+      <text class="crd-summary" x="448" y="940" text-anchor="middle">The outline of what is coming, on one control with named shapes.</text>
+      <rect class="mrq-glass" x="0" y="1002" width="284" height="142" rx="14" />
+      <rect class="mrq-edge" x="28" y="1001.5" width="228" height="1.6" rx="0" />
+      <rect class="crd-tint" x="18" y="1020" width="34" height="34" rx="10" />
+      <g class="crd-icon" transform="translate(26 1028) scale(0.75)">
+        <path d="M12 4l-8 4l8 4l8 -4l-8 -4" />
+        <path d="M4 12l8 4l8 -4" />
+        <path d="M4 16l8 4l8 -4" />
+      </g>
+      <text class="crd-name" x="64" y="1043" text-anchor="start">A skeleton, named shapes</text>
+      <rect class="mrq-pill" x="18" y="1060" width="94.8" height="22" rx="11" />
+      <text class="mrq-code" x="28" y="1075" text-anchor="start">LoaderShape</text>
+      <text class="pic-text" x="18" y="1106" text-anchor="start">Lines, a window, or a board; the page</text>
+      <text class="pic-text" x="18" y="1124" text-anchor="start">writes one line.</text>
+      <rect class="mrq-glass" x="306" y="1002" width="284" height="142" rx="14" />
+      <rect class="mrq-edge" x="334" y="1001.5" width="228" height="1.6" rx="0" />
+      <rect class="crd-tint" x="324" y="1020" width="34" height="34" rx="10" />
+      <g class="crd-icon" transform="translate(332 1028) scale(0.75)">
+        <path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" />
+        <path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" />
+      </g>
+      <text class="crd-name" x="370" y="1043" text-anchor="start">Heard once</text>
+      <rect class="mrq-pill" x="324" y="1060" width="108.4" height="22" rx="11" />
+      <text class="mrq-code" x="334" y="1075" text-anchor="start">role="status"</text>
+      <text class="pic-text" x="324" y="1106" text-anchor="start">The page's words for a screen reader;</text>
+      <text class="pic-text" x="324" y="1124" text-anchor="start">the outline hidden from it.</text>
+      <rect class="mrq-glass" x="612" y="1002" width="284" height="142" rx="14" />
+      <rect class="mrq-edge" x="640" y="1001.5" width="228" height="1.6" rx="0" />
+      <rect class="crd-tint" x="630" y="1020" width="34" height="34" rx="10" />
+      <g class="crd-icon" transform="translate(638 1028) scale(0.75)">
+        <path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" />
+        <path d="M12 7v5l3 3" />
+      </g>
+      <text class="crd-name" x="676" y="1043" text-anchor="start">Still by four seconds</text>
+      <rect class="mrq-pill" x="630" y="1060" width="88" height="22" rx="11" />
+      <text class="mrq-code" x="640" y="1075" text-anchor="start">WCAG 2.2.2</text>
+      <text class="pic-text" x="630" y="1106" text-anchor="start">Two rises and falls in turn, and none</text>
+      <text class="pic-text" x="630" y="1124" text-anchor="start">with motion turned down.</text>
     </g>
-    <rect class="mrq-rule" x="0" y="818" width="896" height="1" rx="0" />
+    <rect class="mrq-rule" x="0" y="1208" width="896" height="1" rx="0" />
     <g class="pic-brand" transform="translate(0 0)">
-      <text class="pic-name" x="880" y="840" text-anchor="end" aria-label="louis-agent">l<tspan class="pic-mark" dy="1.5">•</tspan><tspan dy="-1.5">uis-agent</tspan></text>
+      <text class="pic-name" x="880" y="1230" text-anchor="end" aria-label="louis-agent">l<tspan class="pic-mark" dy="1.5">•</tspan><tspan dy="-1.5">uis-agent</tspan></text>
     </g>
   </g>
-  <rect class="notebar" x="0" y="868" width="896" height="54" rx="8" />
-  <g class="note-icon" transform="translate(12 878) scale(0.6667)">
+  <rect class="notebar" x="0" y="1258" width="896" height="54" rx="8" />
+  <g class="note-icon" transform="translate(12 1268) scale(0.6667)">
     <path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" />
     <path d="M12 9h.01" />
     <path d="M11 12h1v4h1" />
   </g>
-  <text class="notes" x="38" y="890">
+  <text class="notes" x="38" y="1280">
     <tspan class="note-rest">Retry what passes, never what is final, and never after the answer has started; say a spent account plainly; keep a</tspan>
   </text>
-  <text class="notes" x="38" y="907">
-    <tspan class="note-rest">slow, limited source behind a cache that serves its last good answer.</tspan>
+  <text class="notes" x="38" y="1297">
+    <tspan class="note-rest">slow, limited source behind a cache that serves its last good answer; give the wait a state of its own.</tspan>
   </text>
 </svg>
