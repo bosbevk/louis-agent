@@ -195,7 +195,6 @@ src/engine/LouisAgent.Core/Logging/AgentLogging.cs
 src/engine/LouisAgent.Core/Logging/RecordFormatter.cs
 src/engine/LouisAgent.Core/Pricing/Prices/CostCalculator.cs
 src/engine/LouisAgent.Core/Pricing/Rates/ExchangeRates.cs
-src/engine/LouisAgent.Core/Prompting/Headers/Agent/Arguments/SkillArguments.cs
 src/engine/LouisAgent.Core/Prompting/Headers/Agent/Drafting/SkillExample.cs
 src/engine/LouisAgent.Core/Prompting/Headers/Agent/Library/BuiltInSkills.cs
 src/engine/LouisAgent.Core/Prompting/Headers/Agent/Library/SkillListing.cs
@@ -539,7 +538,6 @@ src/tests/engine/LouisAgent.Core.Tests/Pricing/Rates/ExchangeRatesTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Projects/ConsumeWorkflowTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Projects/PublishWorkflowTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Projects/TestPathsTests.cs
-src/tests/engine/LouisAgent.Core.Tests/Prompting/Headers/Agent/Arguments/SkillArgumentsTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Prompting/Headers/Agent/Library/SkillListingTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Prompting/Headers/PromptCatalogTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Prompting/Headers/PromptHeadersTests.cs

@@ -52,7 +52,7 @@ public sealed class SkillDoor(SkillLibrary library, SkillRunner runner)
 
         if (SkillArguments.Problems(skill.Parameters, given) is { Count: > 0 } problems)
         {
-            var misfit = new ArgumentsDoNotFitHoles(skill.Name, string.Join(" ", problems),
+            var misfit = new ArgumentsDoNotFitHoles(skill.Name, string.Join(" ", problems.Select(p => p.Problem)),
                 skill.Parameters.Schema.GetRawText());
             return MessageText.Format(SkillToolMessage.ArgumentsDoNotFit, misfit);
         }

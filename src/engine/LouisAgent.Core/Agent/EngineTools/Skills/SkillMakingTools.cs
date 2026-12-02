@@ -30,7 +30,7 @@ internal sealed class SkillMakingTools(Func<SkillDrafting> drafting)
         [Description("The skill: its name, its SKILL.md, its parameters, its script and one example call.")]
         SkillDraft draft)
     {
-        var answer = drafting().Draft(draft.Name, draft.SkillFile, draft.Parameters, draft.Script, draft.Example);
+        var answer = drafting().Draft(draft);
         if (answer.Succeeded) TurnTools.Current?.Chat.AwaitDecision(draft.Name);
         return answer.Text;
     }

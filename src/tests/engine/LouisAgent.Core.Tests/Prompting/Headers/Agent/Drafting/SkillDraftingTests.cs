@@ -22,6 +22,15 @@ public class SkillDraftingTests
 
     private static readonly JsonElement Example = JsonDocument.Parse("""{ "text": "a b" }""").RootElement;
 
+    /// <summary>A SKILL.md with a colon in its description and a script in a language no runner takes.</summary>
+    private static readonly string Untyped = SkillFile.Replace("Counts words.", "\"Counts words: in a text.\"")
+        .Replace("count.py", "count.rb");
+
+    /// <summary>An example that leaves out the required argument and gives one the skill doesn't take.</summary>
+    private static readonly JsonElement Misfit = JsonDocument.Parse("""{ "words": 2 }""").RootElement;
+
+    private int _runs;
+
     private string _skills = "";
 
     /// <summary>A skills folder of its own for each test.</summary>
@@ -36,7 +45,7 @@ public class SkillDraftingTests
     [Test]
     public void AProvedSkill_IsADraft_WithItsExample()
     {
-        var answer = Drafting(Answering("2")).Draft("word-count", SkillFile, Parameters, "print(2)", Example);
+        var answer = Drafting(Answering("2")).Draft(DraftOf("word-count", SkillFile, "print(2)", Example));
 
         string draft = Path.Combine(_skills, "drafts", "word-count");
         Assert.Multiple(() =>
@@ -55,11 +64,11 @@ public class SkillDraftingTests
     [Test]
     public void AFailedReplacement_LeavesTheWaitingDraft()
     {
-        Drafting(Answering("2")).Draft("word-count", SkillFile, Parameters, "print(2)", Example);
+        Drafting(Answering("2")).Draft(DraftOf("word-count", SkillFile, "print(2)", Example));
         string draft = Path.Combine(_skills, "drafts", "word-count");
         var before = FilesOf(draft);
 
-        var answer = Drafting(Failing()).Draft("word-count", SkillFile, Parameters, "exit(1)", Example);
+        var answer = Drafting(Failing()).Draft(DraftOf("word-count", SkillFile, "exit(1)", Example));
 
         Assert.Multiple(() =>
         {
@@ -73,9 +82,9 @@ public class SkillDraftingTests
     [Test]
     public void ACleanReplacement_ReplacesTheWaitingDraft()
     {
-        Drafting(Answering("2")).Draft("word-count", SkillFile, Parameters, "print(2)", Example);
+        Drafting(Answering("2")).Draft(DraftOf("word-count", SkillFile, "print(2)", Example));
 
-        var answer = Drafting(Answering("3")).Draft("word-count", SkillFile, Parameters, "print(3)", Example);
+        var answer = Drafting(Answering("3")).Draft(DraftOf("word-count", SkillFile, "print(3)", Example));
 
         string draft = Path.Combine(_skills, "drafts", "word-count");
         Assert.Multiple(() =>
@@ -97,12 +106,63 @@ public class SkillDraftingTests
         var example = fault == "example misfits" ? JsonDocument.Parse("{}").RootElement : Example;
         var run = fault == "example fails" ? Failing() : Answering("2");
 
-        var answer = Drafting(run).Draft(name, skillFile, Parameters, "print(2)", example);
+        var answer = Drafting(run).Draft(DraftOf(name, skillFile, "print(2)", example));
 
         Assert.Multiple(() =>
         {
             Assert.That((answer.Succeeded, answer.Text.Contains(named)), Is.EqualTo((false, true)), answer.Text);
             Assert.That(Directory.Exists(Path.Combine(_skills, "drafts", name)), Is.False);
+        });
+    }
+
+    /// <summary>
+    /// A draft wrong in its name, its files and its example hears only of its name: the stages run in order, and a
+    /// later one only once the one before found nothing.
+    /// </summary>
+    [Test]
+    public void ProblemsInEveryStage_OnlyTheNamesAreSaid()
+    {
+        var draft = DraftOf("Word_Count", Untyped, "print(2)", Misfit);
+
+        var answer = Drafting(Counting()).Draft(draft);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(answer.Succeeded, Is.False);
+            Assert.That(ProblemLines(answer.Text), Is.EqualTo(new[] { "name" }), answer.Text);
+            Assert.That(_runs, Is.Zero);
+        });
+    }
+
+    /// <summary>A draft wrong in its files and its example hears of every file problem at once; nothing runs.</summary>
+    [Test]
+    public void ProblemsInTheFiles_AreAllSaid_AndNothingRuns()
+    {
+        var draft = DraftOf("word-count", Untyped, "print(2)", Misfit);
+
+        var answer = Drafting(Counting()).Draft(draft);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(ProblemLines(answer.Text), Is.EqualTo(new[] { "skillFile", "skillFile" }), answer.Text);
+            Assert.That(answer.Text, Does.Contain("': '").And.Contain(".rb"));
+            Assert.That(_runs, Is.Zero);
+        });
+    }
+
+    /// <summary>A draft wrong only in its example hears of all its problems at once; its script never runs.</summary>
+    [Test]
+    public void ProblemsInTheExample_AreAllSaid_AndTheScriptNeverRuns()
+    {
+        var draft = DraftOf("word-count", SkillFile, "print(2)", Misfit);
+
+        var answer = Drafting(Counting()).Draft(draft);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(ProblemLines(answer.Text), Is.EqualTo(new[] { "example", "example" }), answer.Text);
+            Assert.That(answer.Text, Does.Contain("'text'").And.Contain("'words'"));
+            Assert.That(_runs, Is.Zero);
         });
     }
 
@@ -112,7 +172,7 @@ public class SkillDraftingTests
     {
         Directory.CreateDirectory(Path.Combine(_skills, "word-count"));
 
-        var answer = Drafting(Answering("2")).Draft("word-count", SkillFile, Parameters, "print(2)", Example);
+        var answer = Drafting(Answering("2")).Draft(DraftOf("word-count", SkillFile, "print(2)", Example));
 
         Assert.That((answer.Succeeded, answer.Text.Contains("approved")), Is.EqualTo((false, true)), answer.Text);
     }
@@ -123,8 +183,8 @@ public class SkillDraftingTests
     [Test]
     public void ABuiltInSkillsName_IsRefused()
     {
-        var answer = Drafting(Answering("2")).Draft("write-a-skill", SkillFile.Replace("word-count", "write-a-skill"),
-            Parameters, "print(2)", Example);
+        var answer = Drafting(Answering("2")).Draft(DraftOf("write-a-skill",
+            SkillFile.Replace("word-count", "write-a-skill"), "print(2)", Example));
 
         Assert.That((answer.Succeeded, answer.Text.Contains("built-in")), Is.EqualTo((false, true)), answer.Text);
     }
@@ -141,6 +201,24 @@ public class SkillDraftingTests
         string staging = Path.Combine(_skills, "drafts", ".staging");
         return !Directory.Exists(staging) || !Directory.EnumerateFileSystemEntries(staging).Any();
     }
+
+    /// <summary>The fields of the problems an answer lists, one to a line, in order.</summary>
+    private static IEnumerable<string> ProblemLines(string answer) =>
+        answer.Split('\n').Where(line => line.StartsWith("- ", StringComparison.Ordinal))
+            .Select(line => line[2..line.IndexOf(':')]);
+
+    /// <summary>A draft of this skill with the test's parameters.</summary>
+    private static SkillDraft DraftOf(string name, string skillFile, string script, JsonElement example) =>
+        new(name, skillFile, Parameters, script, example);
+
+    /// <summary>A script run that counts that it ran, and ends cleanly.</summary>
+    private ScriptRun Counting() =>
+        (ScriptLanguage _, string _, string _, TimeSpan _, out string? notInstalled) =>
+        {
+            _runs++;
+            notInstalled = null;
+            return new ProcessRunner.Result(0, "2", false);
+        };
 
     /// <summary>Drafting into this test's skills folder, its scripts run by this.</summary>
     private SkillDrafting Drafting(ScriptRun run) => new(_skills, new SkillRunner(run, new HostLimits()));
