@@ -120,6 +120,31 @@ public class HostStagesTests
         });
     }
 
+    /// <summary>
+    /// A web host started where its program's appsettings.json isn't is refused before any part runs, naming the
+    /// folder it looked in, as a console host is.
+    /// </summary>
+    [Test]
+    public void AHostStartedOutsideItsFolder_IsRefused_NamingTheFolder()
+    {
+        string folder = Directory.CreateTempSubdirectory("no-appsettings-").FullName;
+        try
+        {
+            var startedThere = new WebApplicationOptions { ContentRootPath = folder };
+            var builder = WebApplication.CreateBuilder(startedThere);
+            builder.WebHost.UseTestServer();
+            using var app = builder.Build();
+
+            var refusal = Throws.InvalidOperationException.With.Message.Contains(folder)
+                .And.Message.Contains("appsettings.json");
+            Assert.That(() => app.UseLouisAgent(), refusal);
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
     /// <summary>A request for a route, with the key it carries.</summary>
     private static HttpRequestMessage Get(string route, string key)
     {

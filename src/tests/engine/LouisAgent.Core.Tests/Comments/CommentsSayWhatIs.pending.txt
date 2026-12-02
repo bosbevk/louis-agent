@@ -345,7 +345,6 @@ src/hosts/LouisAgent.Api/Endpoints/Routing/RouteAccessExtensions.cs
 src/hosts/LouisAgent.Api/Endpoints/Routing/SessionHolding.cs
 src/hosts/LouisAgent.Api/Hosting/HostPart.cs
 src/hosts/LouisAgent.Api/Hosting/HostStage.cs
-src/hosts/LouisAgent.Api/Hosting/HostStages.cs
 src/hosts/LouisAgent.Api/Hosting/SitePart.cs
 src/hosts/LouisAgent.Api/Messages/Holes/Turns/AccountLimitUntilHoles.cs
 src/hosts/LouisAgent.Api/Messages/Holes/Turns/TurnRefusedBusyHoles.cs

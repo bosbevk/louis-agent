@@ -31,7 +31,8 @@ with one line that names the key. A blank value is none, as if the key weren't t
 
 A local run is started from its program's folder, as Rider does, so the relative paths in its development file,
 `../../logs` and the like, are from there. A console program started from anywhere else finds no `appsettings.json`
-and stops at once, saying so.
+and stops at once, saying so. A web program does the same when its content root has none; `dotnet run --project`
+sets the content root to the project's folder, so it finds its file wherever you type it.
 
 ## Secrets
 

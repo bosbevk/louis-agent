@@ -46,8 +46,9 @@ list and their defaults.
 - **A secret is never in a file of the repository.** On a developer's machine it is in the user secrets, a store per
   program family; a container gets it from a git-ignored secrets file its stack's `settings.ps1` writes from that
   store; in Azure it comes from the vault, through the app's secret references, under the setting's key.
-- **A console host starts from its own folder.** One that finds no `appsettings.json` where it started stops at once
-  and names that folder, rather than running on defaults alone.
+- **A host starts from its own folder.** One that finds no `appsettings.json` in its content root stops at once and
+  names that folder, rather than running on defaults alone: a console host where it was started, a web host as
+  `UseLouisAgent` runs its parts.
 
 ## Consequences
 

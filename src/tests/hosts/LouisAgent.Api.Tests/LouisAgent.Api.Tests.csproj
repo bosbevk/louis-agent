@@ -45,4 +45,9 @@
     <None Include="..\..\..\..\src\docs\guides\write-tests.md" Link="docs\write-tests.md" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- A web host refuses to start away from its appsettings.json, so the test hosts start beside an empty one. -->
+    <None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

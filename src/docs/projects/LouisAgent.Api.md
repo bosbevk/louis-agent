@@ -60,7 +60,9 @@ time one asks.
 
 The routes fail closed. `MapLouisAgentApi` and `MapLouisAgentHostGroup` refuse to map, and the start-up stops, if
 `UseLouisAgentKey` never ran; a host built by hand, with those calls in place of the parts, keeps the same rule.
-`UseLouisAgent` on a host that named no part is refused too, saying what to call. That's all start-up does; the
+`UseLouisAgent` on a host that named no part is refused too, saying what to call. Before any of that, it looks for
+the program's `appsettings.json` in the host's content root, and a host started where there is none stops and names
+the folder, as a console host does, rather than run on defaults alone. That's all start-up does; the
 routes and the turn's stream live in `Endpoints/` and `Sessions/`.
 
 *Decided in:* FX18, CL57, F140.2, [ADR 0074](../adr/0074-the-folders-say-what-ships.md),
