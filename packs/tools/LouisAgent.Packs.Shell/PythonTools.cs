@@ -1,3 +1,4 @@
+using LouisAgent.Composition.Guardrails.Workspace;
 using LouisAgent.Composition.Tools;
 using LouisAgent.Composition.Messages;
 using System.ComponentModel;
@@ -76,7 +77,8 @@ public sealed partial class PythonTools
 
         // A script given by its path must be in the workspace, and be there.
         string? script = null;
-        if (hasScript && !TryResolveWorkspacePath(scriptPath, out script, out var error)) return error;
+        var workspace = new WorkspaceBoundary(_runner.WorkingDirectory);
+        if (hasScript && !workspace.TryResolve(scriptPath, out script, out var refusal)) return refusal;
         var missing = new ScriptNotFoundHoles(scriptPath);
         if (hasScript && !File.Exists(script)) return MessageText.Format(ShellToolMessage.ScriptNotFound, missing);
 
@@ -180,26 +182,6 @@ public sealed partial class PythonTools
 
         _runner.ForgetBaseInterpreter();
         return null;
-    }
-
-    /// <summary>
-    /// The full path of a workspace-relative one, or why it is refused when it would leave the workspace.
-    /// </summary>
-    internal bool TryResolveWorkspacePath(string relativePath, out string fullPath, out string error)
-    {
-        string root = Path.GetFullPath(_runner.WorkingDirectory);
-        fullPath = Path.GetFullPath(Path.Combine(root, relativePath));
-        error = "";
-
-        string rootWithSeparator =
-            root.EndsWith(Path.DirectorySeparatorChar) ? root : root + Path.DirectorySeparatorChar;
-        if (fullPath.Equals(root, StringComparison.OrdinalIgnoreCase) ||
-            fullPath.StartsWith(rootWithSeparator, StringComparison.OrdinalIgnoreCase))
-            return true;
-
-        var outside = new PathOutsideWorkspaceNamedHoles(relativePath);
-        error = MessageText.Format(ToolMessage.PathOutsideWorkspaceNamed, outside);
-        return false;
     }
 
     /// <summary>

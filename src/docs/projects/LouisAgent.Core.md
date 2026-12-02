@@ -414,8 +414,9 @@ skill, and only reads its own identity's.
 The file tools keep every path inside the workspace. A path can't climb out with `..`, and a symbolic link is
 never followed. Secret files can't be read, written, searched or diffed at all: that's `.env*` (except templates
 such as `.env.example`), keys, certificates, `credentials.json` and the like. Those two rules, `WorkspaceBoundary`
-and `SensitiveFiles`, live in `LouisAgent.Composition`, so the packs and the API's file and git endpoints keep the
-same ones.
+and `SensitiveFiles`, live in `LouisAgent.Composition`, so the packs, the script and dotnet tools among them, and the
+API's file and git endpoints keep the same ones. A tool that answers in text asks the boundary's `TryResolve` for the
+path or the words that refuse it.
 
 When a tool starts a process, it hands over a list of arguments or environment variables, through the one
 `ProcessRunner`. The model's text is never spliced into a command line, so the model can't sneak in a second command.
@@ -792,7 +793,7 @@ These are the types a host meets most:
 | `AgentEngine` | `StreamPromptAsync` (its text paced when `Agent:StreamPace` is on), `ProcessPromptAsync`, `StartConversation`, `ResumeConversation` (a saved chat's prompt, today's tools), `HandleUserCommand` (`/skills`, `/approve`, `/reject`, `/usage` from the session records the host passes, with the chat an approval or rejection is noted for), `RecordsUsage`, `Tools` and `ToolsChanged`. Its `toolsets:` are the tool objects it registers: a session's toolsets from `AgentEngineFactory`, or another agent's own tools, such as the orchestrator's |
 | `ISkillProvider` | `Documentation`, the system prompt's text |
 | `ILlmClientFactory` | Builds the `IChatClient`; tests inject a fake |
-| `WorkspaceBoundary` / `SensitiveFiles` | In `LouisAgent.Composition`, used by the file tools and the API's file and git endpoints, so the same rules apply |
+| `WorkspaceBoundary` / `SensitiveFiles` | In `LouisAgent.Composition`, used by the file, script and dotnet tools and the API's file and git endpoints, so the same rules apply |
 
 **Every public method on a tool class becomes a tool**, named after the method, described by its `[Description]`
 attributes, and kept in name order so every request starts with the same bytes; a name twice stops the start-up.

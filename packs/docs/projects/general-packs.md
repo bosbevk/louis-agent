@@ -75,6 +75,10 @@ means to run. That holds for the info probes too, `DotNetSdkInfo`, `BashInfo`, `
 though each runs only a fixed command. The one exception is `DotNetListProjects`, which starts no process and only
 lists the workspace's files, so it is read-only, idempotent and closed-world.
 
+A script or a project they are given by its path is found the way the files pack finds a file, through
+`WorkspaceBoundary`: the path is relative to the workspace, never above it and never through a symbolic link, and a
+path that breaks one of those is refused with the boundary's own words before any process starts.
+
 ## How it works
 
 A toolset opened, then a call, step by step.

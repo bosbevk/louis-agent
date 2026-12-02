@@ -1,3 +1,4 @@
+using LouisAgent.Composition.Guardrails.Workspace;
 using LouisAgent.Composition.Tools;
 using LouisAgent.Composition.Messages;
 using System.ComponentModel;
@@ -301,20 +302,9 @@ public sealed class DotNetTools
     {
         // The model may leave the path out, which is the working directory itself.
         string given = project ?? "";
-        string root = Path.GetFullPath(WorkingDirectory);
-        string full = Path.GetFullPath(Path.Combine(root, given));
         target = [];
-        error = "";
-
-        string rootWithSeparator =
-            root.EndsWith(Path.DirectorySeparatorChar) ? root : root + Path.DirectorySeparatorChar;
-        if (!full.Equals(root, StringComparison.OrdinalIgnoreCase) &&
-            !full.StartsWith(rootWithSeparator, StringComparison.OrdinalIgnoreCase))
-        {
-            var outside = new PathOutsideWorkspaceNamedHoles(given);
-            error = MessageText.Format(ToolMessage.PathOutsideWorkspaceNamed, outside);
-            return false;
-        }
+        var workspace = new WorkspaceBoundary(WorkingDirectory);
+        if (!workspace.TryResolve(given, out string full, out error)) return false;
 
         if (!File.Exists(full) && !Directory.Exists(full))
         {

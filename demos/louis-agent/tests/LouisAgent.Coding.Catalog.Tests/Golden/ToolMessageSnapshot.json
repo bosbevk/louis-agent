@@ -188,7 +188,6 @@
   "PathNotFound": "Path not found: <Path>",
   "PathNotRelative": "Workspace paths must be relative.",
   "PathOutsideWorkspace": "Path must stay inside the workspace.",
-  "PathOutsideWorkspaceNamed": "Error: '<Path>' is outside the workspace.",
   "PathThroughSymbolicLink": "Workspace paths cannot traverse symbolic links.",
   "PeerKeyRefused": "Error: <Peer> refused this server's key, so nothing was asked. Tell the person their question couldn't reach <Peer> now.",
   "PeerNameNeeded": "Error: this instance has more than one peer agent; name one of them: <Peers>.",

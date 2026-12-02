@@ -1,3 +1,4 @@
+using LouisAgent.Composition.Guardrails.Workspace;
 using LouisAgent.Composition.Tools;
 using LouisAgent.Composition.Messages;
 using System.ComponentModel;
@@ -64,7 +65,8 @@ public sealed class PowerShellTools
 
         // A script given by its path must be in the workspace, be there, and be a .ps1 file.
         string target = "";
-        if (hasPath && !TryResolveWorkspacePath(scriptPath, out target, out var error)) return error;
+        var workspace = new WorkspaceBoundary(_runner.WorkingDirectory);
+        if (hasPath && !workspace.TryResolve(scriptPath, out target, out var refusal)) return refusal;
         var missing = new ScriptNotFoundHoles(scriptPath);
         if (hasPath && !File.Exists(target)) return MessageText.Format(ShellToolMessage.ScriptNotFound, missing);
         if (hasPath && !target.EndsWith(".ps1", StringComparison.OrdinalIgnoreCase))
@@ -102,25 +104,5 @@ public sealed class PowerShellTools
                                        """, null, [], null, ProbeTimeout, out string? notInstalled);
         if (notInstalled is not null) return notInstalled;
         return $"Executable: {_runner.ResolveInterpreter()!.FileName}\n{result!.Output.Trim()}";
-    }
-
-    /// <summary>
-    /// The full path of a workspace-relative one, or why it is refused when it would leave the workspace.
-    /// </summary>
-    internal bool TryResolveWorkspacePath(string relativePath, out string fullPath, out string error)
-    {
-        string root = Path.GetFullPath(_runner.WorkingDirectory);
-        fullPath = Path.GetFullPath(Path.Combine(root, relativePath));
-        error = "";
-
-        string rootWithSeparator =
-            root.EndsWith(Path.DirectorySeparatorChar) ? root : root + Path.DirectorySeparatorChar;
-        if (fullPath.Equals(root, StringComparison.OrdinalIgnoreCase) ||
-            fullPath.StartsWith(rootWithSeparator, StringComparison.OrdinalIgnoreCase))
-            return true;
-
-        var outside = new PathOutsideWorkspaceNamedHoles(relativePath);
-        error = MessageText.Format(ToolMessage.PathOutsideWorkspaceNamed, outside);
-        return false;
     }
 }
