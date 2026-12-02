@@ -3,6 +3,7 @@ using System.Text;
 using LouisAgent.Abstractions.Prompts;
 using LouisAgent.Choices;
 using LouisAgent.SessionStream.Wire.Requests.Skills;
+using LouisAgent.Core.Prompting.Headers.Agent.Reading;
 
 namespace LouisAgent.Core.Prompting.Headers.Agent.Library;
 
@@ -57,8 +58,8 @@ public sealed record SkillDraftHash(string Value)
     private static byte[]? BytesOf(string path) => File.Exists(path) ? File.ReadAllBytes(path) : null;
 
     /// <summary>
-    /// The script the <c>SKILL.md</c>'s header names, inside the folder; none when the header doesn't read or names
-    /// none, which the draft's check says before any decision is asked.
+    /// The script the <c>SKILL.md</c>'s header names, inside the folder; none when the header doesn't read, names
+    /// none or names one outside, which the draft's check says before any decision is asked.
     /// </summary>
     private static string? ScriptOf(string folder, string skillFile)
     {
@@ -67,7 +68,7 @@ public sealed record SkillDraftHash(string Value)
         try
         {
             string? named = PromptHeaders.Split(skillFile, File.ReadAllText(skillFile)).Header?.Script;
-            return named is null ? null : Path.GetFullPath(Path.Combine(folder, named));
+            return named is null ? null : SkillFolderCheck.ScriptInside(folder, named);
         }
         catch (PromptHeaderException)
         {

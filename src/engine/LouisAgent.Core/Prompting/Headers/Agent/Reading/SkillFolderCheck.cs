@@ -98,10 +98,7 @@ internal sealed class SkillFolderCheck
             return null;
         }
 
-        // The script is run, so it must be the skill's own file: a path that climbs out of the folder is refused.
-        string root = Path.GetFullPath(_folder) + Path.DirectorySeparatorChar;
-        string script = Path.GetFullPath(Path.Combine(_folder, named));
-        if (!script.StartsWith(root, StringComparison.Ordinal))
+        if (ScriptInside(_folder, named) is not { } script)
         {
             var outside = new ScriptOutsideFolderHoles(Name, named);
             Add(SkillErrorMessage.ScriptOutsideFolder, outside, SkillDraftField.SkillFile);
@@ -120,6 +117,17 @@ internal sealed class SkillFolderCheck
         var unknown = new ScriptLanguageUnknownHoles(Name, Path.GetExtension(script), ScriptExtension.Known);
         Add(SkillErrorMessage.ScriptLanguageUnknown, unknown, SkillDraftField.SkillFile, ScriptExtension.All);
         return null;
+    }
+
+    /// <summary>
+    /// Where the script a header names is, when it is the skill's own file; none for a path that climbs out of the
+    /// folder, since the script is run.
+    /// </summary>
+    internal static string? ScriptInside(string folder, string named)
+    {
+        string root = Path.GetFullPath(folder) + Path.DirectorySeparatorChar;
+        string script = Path.GetFullPath(Path.Combine(folder, named));
+        return script.StartsWith(root, StringComparison.Ordinal) ? script : null;
     }
 
     /// <summary>The folder's parameters: the schema as written, each parameter's type, and the required ones.</summary>

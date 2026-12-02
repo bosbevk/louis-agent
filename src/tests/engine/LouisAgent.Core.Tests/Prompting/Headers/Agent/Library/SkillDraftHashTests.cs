@@ -82,6 +82,24 @@ public class SkillDraftHashTests
     public void TheName_ChangesIt() =>
         Assert.That(SkillDraftHash.Of("line-count", _folder), Is.Not.EqualTo(SkillDraftHash.Of("word-count", _folder)));
 
+    /// <summary>
+    /// A script the header names outside the draft's folder isn't the draft's and never runs, so the hash reads none
+    /// of it, as the draft's check refuses it.
+    /// </summary>
+    [Test]
+    public void AScriptOutsideTheFolder_LeavesItAlone()
+    {
+        string outside = Path.Combine(Path.GetDirectoryName(_folder)!, "outside.py");
+        File.WriteAllText(outside, "print(1)");
+        string skillFile = Path.Combine(_folder, "SKILL.md");
+        File.WriteAllText(skillFile, File.ReadAllText(skillFile).Replace("scripts/count.py", "../outside.py"));
+        var before = SkillDraftHash.Of("word-count", _folder);
+
+        File.WriteAllText(outside, "print(9)");
+
+        Assert.That(SkillDraftHash.Of("word-count", _folder), Is.EqualTo(before));
+    }
+
     /// <summary>The example it was proved with isn't what the person decides on, so the hash leaves it out.</summary>
     [Test]
     public void TheExample_LeavesItAlone()
