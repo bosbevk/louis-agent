@@ -127,6 +127,11 @@ public sealed record SkillDrafted(JsonElement Data) : SessionEvent("skill_drafte
         Data.TryGetProperty("description", out var description) && description.ValueKind == JsonValueKind.String
             ? description.GetString()
             : null;
+
+    /// <summary>The hash of the version announced, which a decision about it carries; none when there is none.</summary>
+    public string? Hash => Data.TryGetProperty("hash", out var hash) && hash.ValueKind == JsonValueKind.String
+        ? hash.GetString()
+        : null;
 }
 
 /// <summary>A type the reader doesn't know yet: kept, never dropped.</summary>

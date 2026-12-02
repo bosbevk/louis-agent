@@ -121,9 +121,10 @@ internal sealed class ApprovalHandlers(AgentHostContext host)
     }
 
     /// <summary>
-    /// Takes the person's decision about a skill the agent made: 404 for an unknown session or a name no draft has,
-    /// 403 for a visitor's chat, 400 for a body with no decision, 409 while a turn runs or for keeping another chat's
-    /// draft for this one.
+    /// Takes the person's decision about the version of a skill the agent made that its hash names: 404 for an unknown
+    /// session or a name no draft has, 403 for a visitor's chat, 400 for a body with no decision, or an approval or a
+    /// keep with no hash, 409 while a turn runs, for keeping another chat's draft for this one, or for a version that
+    /// isn't the one waiting.
     /// </summary>
     public async Task<DecisionAnswer> Decide(string id, string name, SkillDecisionRequest request,
         AgentSessions sessions)
@@ -133,10 +134,11 @@ internal sealed class ApprovalHandlers(AgentHostContext host)
         // The decision is parsed once, where it enters, by its wire name.
         if (!SettingChoice.TryParse(request.Decision, out SkillDecision? named) || named is not { } decision)
             return ApiErrors.BadRequest(MessageText.Format(ApiApprovalText.SkillDecisionMissing));
+        if (HashMissing(request, decision))
+            return ApiErrors.BadRequest(MessageText.Format(ApiApprovalText.SkillHashMissing));
         // Held under the turn's lock, as an answer is, so a decision never meets a turn halfway.
-        string? hash = session.Engine.DraftHash(name);
-        if (!session.TryWhileIdle(() => session.Engine.DecideSkill(session.Conversation, name, decision, hash),
-                out var receipt))
+        if (!session.TryWhileIdle(
+                () => session.Engine.DecideSkill(session.Conversation, name, decision, request.Hash), out var receipt))
             return SessionHandlers.RefuseBusy(session);
 
         return receipt.Status switch
@@ -146,6 +148,13 @@ internal sealed class ApprovalHandlers(AgentHostContext host)
             _ => ApiErrors.Conflict(receipt.Reply)
         };
     }
+
+    /// <summary>
+    /// An approval or a keep that names no version: it would bind to nothing the person read. A rejection needs none,
+    /// since dropping a draft keeps nothing unread.
+    /// </summary>
+    private static bool HashMissing(SkillDecisionRequest request, SkillDecision decision) =>
+        decision != SkillDecision.Rejected && string.IsNullOrEmpty(request.Hash);
 
     /// <summary>The 404 for a session this instance doesn't have.</summary>
     private static JsonHttpResult<ApiError> RefuseUnknownSession(string id)

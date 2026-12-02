@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using LouisAgent.Abstractions.Prompts;
 using LouisAgent.Choices;
+using LouisAgent.SessionStream.Wire.Requests.Skills;
 
 namespace LouisAgent.Core.Prompting.Headers.Agent.Library;
 
@@ -20,14 +21,11 @@ namespace LouisAgent.Core.Prompting.Headers.Agent.Library;
 /// <param name="Value">The whole hash, 64 lowercase hex characters.</param>
 public sealed record SkillDraftHash(string Value)
 {
-    /// <summary>How many of its first characters a person reads and types.</summary>
-    private const int ShortLength = 8;
-
     /// <summary>The length written for a part that isn't there, which no file has.</summary>
     private const long Missing = -1;
 
     /// <summary>Its first 8 characters, as a card and a typed command show it.</summary>
-    public string Short => Value[..ShortLength];
+    public string Short => ShortHash.Of(Value);
 
     /// <summary>The hash of the draft of this name in this folder.</summary>
     public static SkillDraftHash Of(string name, string folder)

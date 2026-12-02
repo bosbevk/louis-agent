@@ -17,7 +17,14 @@ public class SkillCardTests
     /// <summary>A turn that made one skill, waiting for the decision.</summary>
     private static Turn Made() => new()
     {
-        DraftedSkills = [new DraftedSkill("line-count") { Description = "Counts lines." }]
+        DraftedSkills =
+        [
+            new DraftedSkill("line-count")
+            {
+                Description = "Counts lines.",
+                Hash = "4c0e81fb65e0f2de515aa9706ed7df77dca91568c32bf5afab5a39bb2bc1eb35"
+            }
+        ]
     };
 
     /// <summary>A waiting skill draws three buttons, each handing on its own decision for that skill.</summary>
@@ -42,6 +49,22 @@ public class SkillCardTests
             Assert.That(given?.Skill, Is.SameAs(turn.DraftedSkills[0]));
             Assert.That(given?.Decision, Is.EqualTo(decision));
         });
+    }
+
+    /// <summary>
+    /// A waiting skill says where to read the whole draft before deciding, and names the version its buttons decide
+    /// on by its short hash.
+    /// </summary>
+    [Test]
+    public void AWaitingSkill_SaysWhereToReadIt_WithItsShortHash()
+    {
+        using var ctx = Context();
+
+        var cut = ctx.Render<TurnView>(p => p.Add(x => x.Turn, Made()).Add(x => x.Streaming, false)
+            .Add(x => x.Decided, _ => { }));
+
+        Assert.That(cut.Find(".skill-card").TextContent,
+            Does.Contain("/skills line-count").And.Contain("4c0e81fb").And.Not.Contain("4c0e81fb6"));
     }
 
     /// <summary>A chat nobody decides through, such as a recording, draws the skill with no buttons.</summary>

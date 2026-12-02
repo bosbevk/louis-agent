@@ -24,6 +24,9 @@ public class ChatRunnerSkillTests
     /// <summary>The session every request goes to.</summary>
     private const string Session = "sess_skills";
 
+    /// <summary>The hash of the version of the skill the stream announced.</summary>
+    private const string Hash = "4c0e81fb65e0f2de515aa9706ed7df77dca91568c32bf5afab5a39bb2bc1eb35";
+
     /// <summary>A runner on a chat whose turn made a skill, over an API that takes a decision or refuses it.</summary>
     private sealed class Harness
     {
@@ -69,11 +72,15 @@ public class ChatRunnerSkillTests
         {
             Assert.That(waiting.Name, Is.EqualTo("word-count"));
             Assert.That(waiting.Description, Is.EqualTo("Counts lines."));
+            Assert.That(waiting.Hash, Is.EqualTo(Hash));
             Assert.That(waiting.Decision, Is.Null);
         });
     }
 
-    /// <summary>A decision is sent by its name, shown on the skill, and plays no turn.</summary>
+    /// <summary>
+    /// A decision is sent by its name with the hash of the version the stream announced, shown on the skill, and plays
+    /// no turn.
+    /// </summary>
     [TestCase(SkillDecision.Approved, "approved")]
     [TestCase(SkillDecision.ThisChatOnly, "this_chat_only")]
     [TestCase(SkillDecision.Rejected, "rejected")]
@@ -88,6 +95,7 @@ public class ChatRunnerSkillTests
             Assert.That(h.Handler.Requests.Single().Url,
                 Does.EndWith($"/v1/sessions/{Session}/skills/line-count/decide"));
             Assert.That(h.Handler.Requests.Single().Body, Does.Contain($"\"decision\":\"{named}\""));
+            Assert.That(h.Handler.Requests.Single().Body, Does.Contain($"\"hash\":\"{Hash}\""));
             Assert.That(h.Made.DraftedSkills[0].Decision, Is.EqualTo(decision));
             Assert.That(h.Chat.Turns, Has.Count.EqualTo(1));
         });
@@ -115,7 +123,8 @@ public class ChatRunnerSkillTests
         {
             ["type"] = "skill_drafted",
             ["name"] = name,
-            ["description"] = "Counts lines."
+            ["description"] = "Counts lines.",
+            ["hash"] = Hash
         };
         return SessionEvent.From("skill_drafted", JsonSerializer.SerializeToElement(data));
     }

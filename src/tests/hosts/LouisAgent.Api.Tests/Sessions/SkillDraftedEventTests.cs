@@ -6,6 +6,7 @@ using LouisAgent.Api.Sessions;
 using LouisAgent.Choices;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Turns;
+using LouisAgent.Core.Prompting.Headers.Agent.Library;
 using LouisAgent.Core.Prompting.Providers;
 using LouisAgent.Core.Usage.Records;
 using LouisAgent.SessionStream;
@@ -72,6 +73,8 @@ public class SkillDraftedEventTests
         {
             Assert.That(drafted.Select(skill => skill.Name), Is.EqualTo(new[] { "line-count" }));
             Assert.That(drafted.Single().Description, Is.EqualTo("Counts lines."));
+            Assert.That(drafted.Single().Hash, Is.EqualTo(SkillDraftHash.Of("line-count",
+                Path.Combine(_skills, "drafts", "line-count")).Value));
             Assert.That(events[^1], Is.TypeOf<MessageStopped>(), "the turn still ends as a turn does");
         });
     }

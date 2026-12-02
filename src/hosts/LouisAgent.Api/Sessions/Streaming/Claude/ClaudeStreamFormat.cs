@@ -61,10 +61,10 @@ internal sealed class ClaudeStreamFormat(
     /// A skill the agent made in this turn, as an event of its own, after any open block is closed so the blocks stay
     /// whole.
     /// </summary>
-    public IEnumerable<SseItem<string>> SkillDrafted(string name, string? description)
+    public IEnumerable<SseItem<string>> SkillDrafted(string name, string? description, string? hash)
     {
         foreach (var item in CloseBlock()) yield return item;
-        var drafted = new SkillDraftedEvent(name, description);
+        var drafted = new SkillDraftedEvent(name, description, hash);
         yield return Event("skill_drafted", drafted);
     }
 

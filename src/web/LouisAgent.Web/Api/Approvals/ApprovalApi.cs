@@ -28,10 +28,13 @@ public sealed class ApprovalApi(AgentApi api)
     public Task<ApprovalStatesReply> StatesAsync(string sessionId) =>
         api.GetAsync<ApprovalStatesReply>($"v1/sessions/{sessionId}/approvals", SessionJson.SnakeCase);
 
-    /// <summary>Takes the person's decision about a skill the agent made. A refusal throws.</summary>
-    public Task<SkillDecisionReceipt> DecideAsync(string sessionId, string name, SkillDecision decision)
+    /// <summary>
+    /// Takes the person's decision about the version of a skill the agent made that this hash names. A refusal throws.
+    /// </summary>
+    public Task<SkillDecisionReceipt> DecideAsync(string sessionId, string name, SkillDecision decision,
+        string? hash)
     {
-        var decided = new SkillDecisionRequest(decision.Wire());
+        var decided = new SkillDecisionRequest(decision.Wire()) { Hash = hash };
         return api.PostAsync<SkillDecisionReceipt>(
             $"v1/sessions/{sessionId}/skills/{Uri.EscapeDataString(name)}/decide", decided, SessionJson.SnakeCase);
     }
