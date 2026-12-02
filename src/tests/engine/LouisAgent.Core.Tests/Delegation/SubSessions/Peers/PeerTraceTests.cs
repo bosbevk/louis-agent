@@ -34,12 +34,14 @@ public class PeerTraceTests
                 CancellationToken.None);
         }
 
-        // A W3C traceparent is version 00, the 32-hex trace id, a 16-hex span id, and 01 for sampled.
+        // A W3C traceparent is version 00, the 32-hex trace id, a 16-hex span id, and its flags with sampled set. A
+        // flag is read by its bit, as the spec asks, since .NET also sets the one that says the id is random.
         var headers = echo.Received.Single();
         string[] parts = headers["traceparent"].Split('-');
+        var flags = (ActivityTraceFlags)Convert.ToByte(parts[3], 16);
         Assert.That(headers["x-api-key"], Is.EqualTo("the-key"));
-        Assert.That((parts.Length, parts[0], parts[1], parts[2].Length, parts[3]),
-            Is.EqualTo((4, "00", traceId, 16, "01")));
+        Assert.That((parts.Length, parts[0], parts[1], parts[2].Length, flags.HasFlag(ActivityTraceFlags.Recorded)),
+            Is.EqualTo((4, "00", traceId, 16, true)));
     }
 
     /// <summary>With no span current, no <c>traceparent</c> is made up.</summary>
