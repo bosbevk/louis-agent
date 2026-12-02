@@ -1,7 +1,9 @@
 # 0139. A host's settings are options, appsettings their defaults
 
 **Status:** Accepted · **Date:** 2026-12-01 · **Recorded:** 2026-12-02 (CL81, Louis's "Yes, write it": a host's
-settings are options, appsettings their defaults)
+settings are options, appsettings their defaults) · **Amended:** 2026-12-02 (CL81's review, Louis's picks on its
+cards: "Require in the API too", so every host, a web host too, starts from its own folder; and "ADR names the
+exception", a setting two launch profiles of one program run differently)
 
 ![0139 at a glance: every setting a key of its section, bound and checked at start; appsettings.json names each at its default; an environment's file changes what a run needs; secrets live outside the repository](diagrams/0139-a-hosts-settings-are-options-appsettings-their-defaults.svg)
 
@@ -41,8 +43,9 @@ list and their defaults.
   or the test fails. A secret is in it too, written empty, so the file is the whole list of what can be set.
 - **An environment's file holds only what that environment changes.** `appsettings.Development.json` for a run from
   Rider or `dotnet run`, `appsettings.Docker.json` for a container compose starts, `appsettings.Production.json` for
-  Azure. A launch profile names only the environment. Compose names the environment and passes on what it takes from the
-  shell at start, the model profile and the ports.
+  Azure. A launch profile names only the environment, and a setting two profiles of one program run differently, such
+  as the MCP server's transport. Compose names the environment and passes on what it takes from the shell at start,
+  the model profile and the ports.
 - **A secret is never in a file of the repository.** On a developer's machine it is in the user secrets, a store per
   program family; a container gets it from a git-ignored secrets file its stack's `settings.ps1` writes from that
   store; in Azure it comes from the vault, through the app's secret references, under the setting's key.
