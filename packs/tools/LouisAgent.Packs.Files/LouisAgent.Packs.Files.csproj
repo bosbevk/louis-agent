@@ -2,7 +2,6 @@
 
   <!-- The workspace's files as tools: read, write, search, copy, rename and delete; PDF, Word and Excel as text. -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>LouisAgent.Packs.Files</RootNamespace>
     <IsPackable>true</IsPackable>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -19,7 +18,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\src\engine\LouisAgent.Composition\LouisAgent.Composition.csproj" />
-    <PackageReference Include="Microsoft.Extensions.FileProviders.Embedded" Version="10.0.13" />
+    <PackageReference Include="Microsoft.Extensions.FileProviders.Embedded" Version="11.0.0" />
     <PackageReference Include="DocumentFormat.OpenXml" Version="3.5.1" />
     <PackageReference Include="ExcelDataReader" Version="3.9.0" />
     <PackageReference Include="PdfPig" Version="0.1.16" />

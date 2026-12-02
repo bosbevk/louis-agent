@@ -5,7 +5,7 @@
 > [Build a pack](../../../src/docs/guides/build-a-pack.md); the service it reads, the louis-agent demo's
 > [samples](../../../demos/louis-agent/samples/README.md); the orchestrator that read the feed before, in
 > [its doc](../../../demos/louis-agent/docs/projects/LouisAgent.Orchestrator.md).
-> **Kind:** library (`net10.0`) · **Path:** `packs/tools/LouisAgent.Packs.Triage/`
+> **Kind:** library (`net11.0`) · **Path:** `packs/tools/LouisAgent.Packs.Triage/`
 
 ![The triage pack: the error feed, a run's steps, typed endings, a person and a run read back, and the departments](diagrams/LouisAgent.Packs.Triage.svg)
 

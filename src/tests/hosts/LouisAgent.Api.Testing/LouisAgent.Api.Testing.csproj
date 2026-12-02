@@ -3,7 +3,6 @@
   <!-- F18 step 7.6.3: what the API's unit tests and its integration tests share (ADR 0043's rule for tests: no test project references another). The in-memory API host, the built runner and
        stand-in dlls, and the store contracts that run once against memory and once against Mongo. A class library, not a test project. -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>LouisAgent.Api.Testing</RootNamespace>
     <LangVersion>latest</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -13,7 +12,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.TestHost" Version="10.0.12" />
+    <PackageReference Include="Microsoft.AspNetCore.TestHost" Version="11.0.0" />
     <PackageReference Include="NUnit" Version="4.3.2" />
   </ItemGroup>
 

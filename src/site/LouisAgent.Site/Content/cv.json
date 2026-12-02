@@ -135,7 +135,7 @@
   ],
   "skills": [
     { "name": "AI engineering", "keywords": [ "Agent loops", "Tool design", "Evals & LLM judges", "Prompt caching", "Context engineering", "MCP", "Multi-agent", "Claude Code", "Local LLMs (Ollama)", "Claude · OpenAI" ] },
-    { "name": "Back end", "keywords": [ "C#", ".NET 10", "ASP.NET Core", "Web API", "Entity Framework", "LINQ", "ABP", "DDD" ] },
+    { "name": "Back end", "keywords": [ "C#", ".NET 10 and 11", "ASP.NET Core", "Web API", "Entity Framework", "LINQ", "ABP", "DDD" ] },
     { "name": "Front end", "keywords": [ "Angular", "TypeScript", "Blazor", "JavaScript", "HTML", "CSS / SCSS" ] },
     { "name": "Data", "keywords": [ "SQL Server", "T-SQL", "MongoDB", "SSRS", "SSIS" ] },
     { "name": "Cloud & delivery", "keywords": [ "Azure", "Bicep", "Docker", "Kubernetes", "GitHub Actions", "Azure DevOps", "OpenTelemetry" ] },

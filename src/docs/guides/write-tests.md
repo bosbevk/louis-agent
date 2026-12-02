@@ -179,7 +179,8 @@ normalised. A test that needs a tool the machine may lack (git, Python, the Mong
 
 ## Add a test project
 
-Copy an existing one's `.csproj` (`packs/tests/LouisAgent.Packs.Calculator.Tests` is a small one): `net10.0`, NUnit 4.3.2 with its
+Copy an existing one's `.csproj` (`packs/tests/LouisAgent.Packs.Calculator.Tests` is a small one): no framework of its
+own, since `Directory.Build.props` gives every project `net11.0`, NUnit 4.3.2 with its
 analyzers and adapter, `Microsoft.NET.Test.Sdk`, `IsPackable` false, a reference to the project under test and to
 `LouisAgent.Testing`, and both as global usings:
 

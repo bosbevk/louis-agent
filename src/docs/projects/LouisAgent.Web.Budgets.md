@@ -1,6 +1,6 @@
 # LouisAgent.Web.Budgets — design
 
-> **Kind:** Razor library (`net10.0`, runs in the browser) · **Path:** `src/web/LouisAgent.Web.Budgets/` ·
+> **Kind:** Razor library (`net11.0`, runs in the browser) · **Path:** `src/web/LouisAgent.Web.Budgets/` ·
 > **References:** LouisAgent.Web, LouisAgent.Api.Contracts, LouisAgent.Choices
 
 ![The admin's budgets page: what was spent on top, the form at its own address, one row a budget, all drawn with the framework's controls](diagrams/LouisAgent.Web.Budgets.svg)

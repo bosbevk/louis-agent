@@ -3,7 +3,6 @@
   <!-- Sees both sides, the pack and its web views, because neither may reference the other: this is what holds the
        names they share together. -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>LouisAgent.Packs.Files.Web.Tests</RootNamespace>
     <LangVersion>latest</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>

@@ -1,6 +1,6 @@
 # LouisAgent.Core.Telemetry — design
 
-> **Kind:** library (`net10.0`) · **Path:** `src/engine/LouisAgent.Core.Telemetry/` · **References:**
+> **Kind:** library (`net11.0`) · **Path:** `src/engine/LouisAgent.Core.Telemetry/` · **References:**
 > LouisAgent.Core, OpenTelemetry, OpenTelemetry.Exporter.OpenTelemetryProtocol, Serilog.Sinks.OpenTelemetry ·
 > **Used by:** every host's program in the demos and the sites, the eval runners and the orchestrator among them
 > **Also shows:** `component`

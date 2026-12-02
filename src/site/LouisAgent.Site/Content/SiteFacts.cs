@@ -29,7 +29,7 @@ public static class SiteFacts
     public static SchemaSoftwareApplication Software { get; } = new(Name,
         "An AI agent framework in C# on Microsoft.Extensions.AI: every turn streams as it happens, every request is "
         + "measured and priced, and an agent is a few files of your own.",
-        "DeveloperApplication", ".NET 10 on Windows and Linux", Site);
+        "DeveloperApplication", ".NET 11 on Windows and Linux", Site);
 
     /// <summary>All three, as the landing's head carries them.</summary>
     public static IReadOnlyList<object> All { get; } = [Organization, WebSite, Software];

@@ -9,7 +9,7 @@ namespace LouisAgent.Web.Controls.Site.Meta.Schema;
 /// <param name="Name">The software's name.</param>
 /// <param name="Description">What it is, in a sentence.</param>
 /// <param name="ApplicationCategory">Its kind, in schema.org's words, such as DeveloperApplication.</param>
-/// <param name="OperatingSystem">What it runs on, such as .NET 10 on Windows, Linux and macOS.</param>
+/// <param name="OperatingSystem">What it runs on, such as .NET 11 on Windows, Linux and macOS.</param>
 /// <param name="Url">Where it is described.</param>
 public sealed record SchemaSoftwareApplication(
     string Name,

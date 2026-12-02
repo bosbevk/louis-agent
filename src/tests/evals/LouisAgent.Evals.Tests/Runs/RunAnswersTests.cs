@@ -282,8 +282,8 @@ public class RunAnswersTests
     /// F126.3.4: an eval's live estimate is what its last live run spent a repeat, the agent's and the judge's
     /// added, times the repeats asked.
     /// </summary>
-    [TestCase(1, 0.02, 0.01, 3, 0.09)]
-    [TestCase(3, 0.06, 0.03, 1, 0.03)]
+    [TestCase(1, "0.02", "0.01", 3, "0.09")]
+    [TestCase(3, "0.06", "0.03", 1, "0.03")]
     public void AnEvalsEstimate_IsWhatItsLastLiveRunSpentARepeat_TimesTheRepeats(int ran, decimal agent,
         decimal judge, int asked, decimal estimate)
     {

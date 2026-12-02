@@ -126,7 +126,7 @@ public class ConsumerBuildsAnAgentTests
                 new XAttribute("Version", SassCompilerVersion), new XAttribute("PrivateAssets", "all")),
             new XElement("PackageReference", new XAttribute("Include", "LouisAgent.Web"),
                 new XAttribute("Version", _version)));
-        var properties = new XElement("PropertyGroup", new XElement("TargetFramework", "net10.0"));
+        var properties = new XElement("PropertyGroup", new XElement("TargetFramework", "net11.0"));
         new XElement("Project", new XAttribute("Sdk", "Microsoft.NET.Sdk"), properties, references)
             .Save(Path.Combine(site, "Site.csproj"));
         File.WriteAllText(Path.Combine(site, "sasscompiler.json"), """
@@ -162,7 +162,7 @@ public class ConsumerBuildsAnAgentTests
         WriteSources(project, feed);
 
         var properties = new XElement("PropertyGroup", new XElement("OutputType", "Exe"),
-            new XElement("TargetFramework", "net10.0"), new XElement("ImplicitUsings", "enable"),
+            new XElement("TargetFramework", "net11.0"), new XElement("ImplicitUsings", "enable"),
             new XElement("Nullable", "enable"));
         var references = new XElement("ItemGroup",
             new XElement("PackageReference", new XAttribute("Include", "LouisAgent.Core"),
@@ -202,7 +202,7 @@ public class ConsumerBuildsAnAgentTests
         WriteSources(project, feed);
 
         var properties = new XElement("PropertyGroup", new XElement("OutputType", "Exe"),
-            new XElement("TargetFramework", "net10.0"), new XElement("ImplicitUsings", "enable"),
+            new XElement("TargetFramework", "net11.0"), new XElement("ImplicitUsings", "enable"),
             new XElement("Nullable", "enable"));
         var references = new XElement("ItemGroup",
             new XElement("PackageReference", new XAttribute("Include", "LouisAgent.Agents.Sample"),

@@ -76,7 +76,7 @@
     "groups": [
       {
         "id": "box",
-        "label": "Docker: container rider_csharp_agent, .NET 10 SDK image"
+        "label": "Docker: container rider_csharp_agent, .NET 11 SDK image"
       }
     ]
   }

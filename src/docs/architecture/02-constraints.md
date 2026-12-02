@@ -10,7 +10,7 @@ part has to live within them. The table says why each one holds and what it cost
 
 | Constraint | Why | Consequence |
 |---|---|---|
-| **.NET 10 and C#** | The developer's stack | One solution; `dotnet` build and test everywhere |
+| **.NET 11 and C#** | The developer's stack | One solution; `dotnet` build and test everywhere |
 | **More than one model provider** | Claude by default, but local models (Ollama) and OpenAI-compatible servers must work | The Messages API tier with our own loop ([0002](../adr/0002-messages-api-tier-with-our-own-loop.md)) |
 | **Tools run in our own containers** | Repositories are mounted, credentials are scoped, secrets must not leave | Docker for every host on a PC, Container Apps in Azure; no hosted sandbox |
 | **Developed on Windows, run on Linux** | The developer's PC; the containers | Tests platform-neutral; bash is Git Bash on Windows, never WSL |

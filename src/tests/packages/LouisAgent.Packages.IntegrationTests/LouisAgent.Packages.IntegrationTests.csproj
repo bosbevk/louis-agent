@@ -3,7 +3,6 @@
   <!-- F166.2: the framework as packages, proved by leaving the repository: the 31 are packed into a folder and a
        project outside builds an agent from that folder alone. It starts dotnet, so it is an integration test. -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>LouisAgent.Packages.IntegrationTests</RootNamespace>
     <LangVersion>latest</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>

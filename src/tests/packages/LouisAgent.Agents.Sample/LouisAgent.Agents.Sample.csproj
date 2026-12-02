@@ -4,7 +4,6 @@
        identities, one pack of their own, and the framework's calculator pack, which both ask for and which arrives
        as a package of its own. Only the tests use it. -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>LouisAgent.Agents.Sample</RootNamespace>
     <!-- Packed, so a project outside the repository installs it from the feed, with the calculator as the package it
          depends on. -->

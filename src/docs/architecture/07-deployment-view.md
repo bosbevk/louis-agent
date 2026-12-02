@@ -15,7 +15,7 @@ can run shell commands and write files.
 
 ### The code-review stack
 
-The coding agent's images all build and run on the .NET 10 SDK image, because the `DotNet*` tools shell out to
+The coding agent's images all build and run on the .NET 11 SDK image, because the `DotNet*` tools shell out to
 `dotnet`. Each one installs `git` and Python. Its services are in `demos/louis-agent/docker/docker-compose.yml`, and
 their Dockerfiles in `demos/louis-agent/docker/images/`.
 

@@ -59,17 +59,17 @@ public class GenericGeometryTests
     }
 
     /// <summary>
-    /// One type over any number: in <c>decimal</c> the same box answers 0.3 where <c>double</c> answers
-    /// 0.30000000000000004, with not a line of the box written twice.
+    /// One type over any number: given its numbers in <c>decimal</c>, the same box answers 0.3 where <c>double</c>
+    /// answers 0.30000000000000004, with not a line of the box written twice.
     /// </summary>
     [Test]
     public void TheSameBox_WorksOverAnotherNumberType()
     {
-        var inDecimal = new GenericGeometry<decimal>().Box(0.1, 0, 0.2, 0);
+        var inDecimal = new Box<decimal>(0.1m, 0m, 0.2m, 0m);
 
         Assert.Multiple(() =>
         {
-            Assert.That(inDecimal.Right, Is.EqualTo(0.3));
+            Assert.That(inDecimal.Right, Is.EqualTo(0.3m));
             Assert.That(Ours.Box(0.1, 0, 0.2, 0).Right, Is.Not.EqualTo(0.3));
         });
     }

@@ -4,7 +4,6 @@
        convertible to an MCP server (ADR 0028), and every built-in prompt opens with its header (ADR 0063). The one
        test project that references every pack, so a new pack is held as soon as it is listed here. -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>LouisAgent.Packs.Rules.Tests</RootNamespace>
     <LangVersion>latest</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>

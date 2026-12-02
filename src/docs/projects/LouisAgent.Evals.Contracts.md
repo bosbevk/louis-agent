@@ -1,6 +1,6 @@
 # LouisAgent.Evals.Contracts — design
 
-> **Kind:** library (`net10.0`) · **Path:** `src/evals/LouisAgent.Evals.Contracts/` · **References:** none ·
+> **Kind:** library (`net11.0`) · **Path:** `src/evals/LouisAgent.Evals.Contracts/` · **References:** none ·
 > **Used by:** LouisAgent.Evals, LouisAgent.Api.Evals, LouisAgent.Web.Evals
 
 ![The records a run is made of: what happened in a turn, its marks, the run with its conversations and repeats, and the API's rows of them](diagrams/LouisAgent.Evals.Contracts.svg)

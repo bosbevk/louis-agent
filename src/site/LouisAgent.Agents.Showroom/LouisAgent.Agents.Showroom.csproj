@@ -4,7 +4,6 @@
        from the shared library, and the packs every business asks for, the leads and the site. The leads pack takes
        settings, so the host adds its instance. -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>LouisAgent.Agents.Showroom</RootNamespace>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>

@@ -2,7 +2,6 @@
 
   <!-- The docs' parts' tests (F164.1): where a doc's path leads, the area a site names, and the doc link with bUnit. -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>LouisAgent.Web.Docs.Tests</RootNamespace>
     <LangVersion>latest</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>

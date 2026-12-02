@@ -129,7 +129,7 @@ A container reaches only the hosts its network allows, and that changes what a p
   `context.addInitScript(() => localStorage.setItem('site.style', 'dark'))`.
 - **Wait for the loading screen to leave**, as `page.waitForSelector('.loading', { state: 'detached' })`, before
   a picture or a measure.
-- **.NET may be missing.** `apt-get update && apt-get install -y dotnet-sdk-10.0`, then build the one host
+- **.NET may be missing.** `apt-get update && apt-get install -y dotnet-sdk-11.0`, then build the one host
   project the table names.
 - **The live site may be refused too.** Then the look after a deploy is made in a browser on Louis's computer,
   where the session has one. Where it has none, say so: the look is Louis's.

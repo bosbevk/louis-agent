@@ -3,7 +3,6 @@
   <!-- The framework Orbi as one agent a host adds with one line: its identity and the packs it asks for, the docs and
        the site. The docs pack takes settings, so the host adds its instance. -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>LouisAgent.Agents.Framework</RootNamespace>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>

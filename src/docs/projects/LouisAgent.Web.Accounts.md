@@ -1,6 +1,6 @@
 # LouisAgent.Web.Accounts — design
 
-> **Kind:** Razor library (`net10.0`, runs in the browser) · **Path:** `src/web/LouisAgent.Web.Accounts/` ·
+> **Kind:** Razor library (`net11.0`, runs in the browser) · **Path:** `src/web/LouisAgent.Web.Accounts/` ·
 > **References:** LouisAgent.Web, LouisAgent.Accounts.Contracts, Microsoft.AspNetCore.Components.Authorization ·
 > **Used by:** a site that has accounts, each naming `.Accounts(layout)` among its areas: LouisAgent.Starter,
 > LouisAgent.CodeReview

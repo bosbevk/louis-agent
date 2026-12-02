@@ -1,10 +1,10 @@
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /src
 COPY . .
 RUN dotnet publish "src/site/LouisAgent.SiteApi/LouisAgent.SiteApi.csproj" -c Release -o /app/publish
 
 # The framework's site's host needs only the runtime: the guide reads docs and sends mail, it runs no build.
-FROM mcr.microsoft.com/dotnet/aspnet:10.0
+FROM mcr.microsoft.com/dotnet/aspnet:11.0
 # The packages come from Azure's mirror of Ubuntu's, so the image builds while Ubuntu's own servers don't answer;
 # apt checks each list against Ubuntu's key, whichever server hands it over.
 RUN sed -i -E 's#http://(archive|security)\.ubuntu\.com/ubuntu/#http://azure.archive.ubuntu.com/ubuntu/#' \

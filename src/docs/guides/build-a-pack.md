@@ -29,12 +29,12 @@ dotnet new classlib -o packs/tools/LouisAgent.Packs.Units
 dotnet sln louis-agent-solution.sln add packs/tools/LouisAgent.Packs.Units/LouisAgent.Packs.Units.csproj
 ```
 
-Delete the template's `Class1.cs`, and make the csproj look like the packs':
+Delete the template's `Class1.cs`, and make the csproj look like the packs'. It names no framework of its own: the
+repository's `Directory.Build.props` gives every project `net11.0`.
 
 ```xml
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>LouisAgent.Packs.Units</RootNamespace>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
@@ -46,7 +46,7 @@ Delete the template's `Class1.cs`, and make the csproj look like the packs':
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\..\src\engine\LouisAgent.Composition\LouisAgent.Composition.csproj" />
-    <PackageReference Include="Microsoft.Extensions.FileProviders.Embedded" Version="10.0.13" />
+    <PackageReference Include="Microsoft.Extensions.FileProviders.Embedded" Version="11.0.0" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="skills\**\*.md" />

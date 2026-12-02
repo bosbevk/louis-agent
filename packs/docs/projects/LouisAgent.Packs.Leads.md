@@ -5,7 +5,7 @@
 > [LouisAgent.Identities.Guide](../../../src/docs/projects/LouisAgent.Identities.Guide.md); how a pack is
 > shaped in [Build a pack](../../../src/docs/guides/build-a-pack.md).
 
-> **Kind:** library (`net10.0`) · **Path:** `packs/tools/LouisAgent.Packs.Leads/` · **References:**
+> **Kind:** library (`net11.0`) · **Path:** `packs/tools/LouisAgent.Packs.Leads/` · **References:**
 > `LouisAgent.Composition` only · **Used by:** `LouisAgent.Coding.Catalog`, for the guide
 
 ![The leads pack: SendLead, a sender behind a seam, and failures as text](diagrams/LouisAgent.Packs.Leads.svg)

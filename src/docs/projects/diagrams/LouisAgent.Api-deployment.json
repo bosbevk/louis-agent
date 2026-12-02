@@ -76,7 +76,7 @@
     "groups": [
       {
         "id": "box",
-        "label": "Docker: container louis_agent_api, .NET 10 SDK image"
+        "label": "Docker: container louis_agent_api, .NET 11 SDK image"
       }
     ]
   }

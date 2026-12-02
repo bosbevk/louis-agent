@@ -1,6 +1,6 @@
 # LouisAgent.Core.Ollama — design
 
-> **Kind:** library (`net10.0`) · **Path:** `src/engine/LouisAgent.Core.Ollama/` · **References:** LouisAgent.Core,
+> **Kind:** library (`net11.0`) · **Path:** `src/engine/LouisAgent.Core.Ollama/` · **References:** LouisAgent.Core,
 > OllamaSharp · **Used by:** every program whose agent may talk to a local model through Ollama
 > **Also shows:** `component`
 

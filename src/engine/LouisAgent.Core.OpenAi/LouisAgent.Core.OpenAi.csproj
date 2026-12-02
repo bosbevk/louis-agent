@@ -6,7 +6,6 @@
   <PropertyGroup>
     <RootNamespace>LouisAgent.Core.OpenAi</RootNamespace>
     <IsPackable>true</IsPackable>
-    <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
@@ -17,7 +16,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="LouisAgent.Core.OpenAi.Tests" />
-    <PackageReference Include="Microsoft.Extensions.AI.OpenAI" Version="10.10.1" />
+    <PackageReference Include="Microsoft.Extensions.AI.OpenAI" Version="11.0.1" />
   </ItemGroup>
 
   <ItemGroup>

@@ -2,7 +2,6 @@
 
   <!-- The starter's test that leaves its process: `dotnet new` really makes a site from the template, and it builds. -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>LouisAgent.Starter.IntegrationTests</RootNamespace>
     <LangVersion>latest</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>

@@ -65,7 +65,7 @@
     "groups": [
       {
         "id": "box",
-        "label": "Docker: container rider_mcp_server, .NET 10 SDK image"
+        "label": "Docker: container rider_mcp_server, .NET 11 SDK image"
       }
     ]
   }

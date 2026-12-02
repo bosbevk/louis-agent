@@ -1,6 +1,6 @@
 # LouisAgent.Web.Themes — design
 
-> **Kind:** contracts library (`net10.0`, built as a Razor class library so it serves files) · **Path:** `src/web/LouisAgent.Web.Themes/` · **References:**
+> **Kind:** contracts library (`net11.0`, built as a Razor class library so it serves files) · **Path:** `src/web/LouisAgent.Web.Themes/` · **References:**
 > LouisAgent.Web only · **Used by:** LouisAgent.Site (glass, then flat), LouisAgent.SiteFramework (flat), the
 > code-review app (glass and flat, beside its own retro) and LouisAgent.Starter, and so what `dotnet new louis-site`
 > makes

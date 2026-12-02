@@ -155,7 +155,7 @@ parts fit is in [the evals' design doc](src/docs/projects/LouisAgent.Evals.md).
 
 ## Quick start
 
-You need Docker Desktop and an [Anthropic API key](https://console.anthropic.com), or the .NET 10 SDK to run it
+You need Docker Desktop and an [Anthropic API key](https://console.anthropic.com), or the .NET 11 SDK to run it
 without Docker.
 
 ```bash

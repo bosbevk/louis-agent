@@ -2,7 +2,6 @@
 
   <!-- The framework Orbi's tests (F164.2): who it is, the packs it names, and what its model is sent, pinned. -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>LouisAgent.Identities.Framework.Tests</RootNamespace>
     <LangVersion>latest</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>

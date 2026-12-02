@@ -21,11 +21,11 @@ public class BudgetUsedTests
     /// <summary>
     /// Each budget for the day or the month is read against its own figure, with its share of the limit.
     /// </summary>
-    [TestCase(BudgetFor.Everyone, BudgetScope.Day, 1.90, 9)]
-    [TestCase(BudgetFor.Everyone, BudgetScope.Month, 2.00, 10)]
-    [TestCase(BudgetFor.Visitors, BudgetScope.Day, 0.90, 4)]
-    [TestCase(BudgetFor.Visitors, BudgetScope.Month, 1.00, 5)]
-    [TestCase(BudgetFor.EachVisitor, BudgetScope.Day, 0.50, 2)]
+    [TestCase(BudgetFor.Everyone, BudgetScope.Day, "1.90", 9)]
+    [TestCase(BudgetFor.Everyone, BudgetScope.Month, "2.00", 10)]
+    [TestCase(BudgetFor.Visitors, BudgetScope.Day, "0.90", 4)]
+    [TestCase(BudgetFor.Visitors, BudgetScope.Month, "1.00", 5)]
+    [TestCase(BudgetFor.EachVisitor, BudgetScope.Day, "0.50", 2)]
     public void ADaysOrAMonthsBudget_IsReadAgainstItsFigure(BudgetFor who, BudgetScope scope, decimal spent,
         int percent) =>
         Assert.That(BudgetUsed.Of(Of(who, scope), Use), Is.EqualTo(new BudgetUsed(spent, percent, false)));

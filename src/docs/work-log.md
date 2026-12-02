@@ -17,12 +17,12 @@
 | Kind | Done | Open |
 |---|---|---|
 | Features (`F`) | 192 | 79 |
-| Fixes (`FX`) | 307 | 7 |
-| Cleanups (`CL`) | 59 | 31 |
+| Fixes (`FX`) | 307 | 9 |
+| Cleanups (`CL`) | 60 | 32 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
 
-## Open (117)
+## Open (120)
 
 The open rows are in build order. The focus is the framework, getting it ready for the bill checker, its first app,
 as [the roadmap](../../ROADMAP.md) says, and Puls is sidelined until further notice. So the framework's track and
@@ -94,6 +94,9 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | FX59 | binary attachments sent as files, not text | Later |
 | FX60 | a continued specialist's ledger rows name the turn that continued it | Later |
 | FX322 | `DotNetListProjects` and the docs pack's `SearchDocs` walk with `SearchOption.AllDirectories`, so a link inside the folder they walk is followed; both could take `WorkspaceWalk` as FX319's searches do | Later |
+| CL88 | Review .NET 11's Blazor analyzer warnings, BL0012 (4 calls) and BL0016 (15 calls), each by its callers, with both rules kept on | Later |
+| FX324 | A peer sub-session's create is sent with the turn's token, so a stop that lands while the peer answers loses the child's id and only the peer's idle timeout ends it (`PeerSession`), as the evals' open did before CL87 | Later |
+| FX323 | `APackInstallsAsAPackageTests` packs at a fixed 1.0.0, so a stale 1.0.0 in the machine's NuGet cache builds its program against old code; it fails locally while CI, with an empty cache, passes | Later |
 | FX61 | A site whose host has no `ACCOUNTS_SQL_URL` still calls `/account/me` and `/account/providers`, gets `index.html` back and dies on the JSON (the starter's login and chat pages show Blazor's error bar); the client should take a host without accounts as "nobody signed in" (found in CL58) | Fixes |
 | FX252 | The coding agent's chat page lost its Stop button during a ten-minute turn and took messages the server refused as "still answering"; logged since 2026-11-27, waiting for evidence | Waiting for evidence |
 | F90 | WhatsApp as a host | Later |
@@ -664,10 +667,11 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | FX2 | 2026-10-10 | The usage probe says which model to pull on an Ollama 404 |
 | FX1 | 2026-10-10 | Keep the tools on the request after the 10-round limit |
 
-## Cleanups (59 done)
+## Cleanups (60 done)
 
 | Id | When | What |
 |---|---|---|
+| CL87 | 2026-12-02 | Onto .NET 11: the framework named once in `Directory.Build.props`, the Microsoft packages at 11.0, the images on 11.0's Ubuntu 26.04, CI on the 11.0 SDK |
 | CL81 | 2026-12-02 | Every setting a key of its section in `appsettings.json`, bound and checked at start; every limit a host should tune a setting; secrets in user secrets and the vault, no `.env` read (ADR 0139) |
 | CL83.3 | 2026-12-01 | The work log is the one record: /now reads its open table, `TODO.md` goes, the known limitations move to its end |
 | CL83.2 | 2026-12-01 | `NowCache` under the comment cap: its comments halved, how it works inside left to its design doc |

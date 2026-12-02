@@ -2,7 +2,6 @@
 
   <!-- CL57: the OpenAI-compatible provider's tests. -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>LouisAgent.Core.OpenAi.Tests</RootNamespace>
     <LangVersion>latest</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>

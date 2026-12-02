@@ -3,7 +3,6 @@
   <!-- Who the framework's guide is (F109.3, the expert until F124): the guide in the site's corner, its voice as an
        embedded prompt, and the packs it uses by name: the docs, the leads and the site. -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>LouisAgent.Identities.Guide</RootNamespace>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
@@ -13,7 +12,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\engine\LouisAgent.Composition\LouisAgent.Composition.csproj" />
-    <PackageReference Include="Microsoft.Extensions.FileProviders.Embedded" Version="10.0.13" />
+    <PackageReference Include="Microsoft.Extensions.FileProviders.Embedded" Version="11.0.0" />
   </ItemGroup>
 
   <ItemGroup>

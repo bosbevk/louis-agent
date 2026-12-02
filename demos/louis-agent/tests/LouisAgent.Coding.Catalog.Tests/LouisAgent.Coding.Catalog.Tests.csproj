@@ -2,7 +2,6 @@
 
   <!-- What the coding agent sends the model, pinned: its golden files hold every toolset this demo names. -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>LouisAgent.Coding.Tests</RootNamespace>
     <LangVersion>latest</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>

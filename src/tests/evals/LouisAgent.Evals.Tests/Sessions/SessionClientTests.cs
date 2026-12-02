@@ -33,6 +33,25 @@ public class SessionClientTests
             .And.Contain("\"run\":\"20261123-043012-guide\""));
     }
 
+    /// <summary>An open asked for after the run was stopped sends nothing, so no session is opened to close.</summary>
+    [Test]
+    public void OpenAsync_AlreadyStopped_OpensNoSession()
+    {
+        var handler = new StubHandler(_ => Json(HttpStatusCode.Created,
+            """{"session_id":"s-42","created_at":"2026-11-23T04:30:12Z","toolsets":[],"depth":0}"""));
+        var request = new CreateSessionRequest(null, "20261123-043012-guide", null, Role: "window",
+            Identity: "louis-agent-guide");
+        using var stopped = new CancellationTokenSource();
+        stopped.Cancel();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(() => Client(handler).OpenAsync(request, stopped.Token),
+                Throws.InstanceOf<OperationCanceledException>());
+            Assert.That(handler.Requests, Is.Empty);
+        });
+    }
+
     /// <summary>The message goes to the session's messages route, and its stream comes back event by event.</summary>
     [Test]
     public async Task SendAsync_PostsTheMessage_AndGivesTheStreamBackEventByEvent()
