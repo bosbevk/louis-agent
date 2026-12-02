@@ -15,8 +15,8 @@ dotnet user-secrets set "Agent:SkillAuthorityApiKey" "the same key as Api:ApiKey
 ```
 
 The last one is how the terminal, Rider's agent and the MCP server reach the skills in a local run. The API alone
-owns them, in `data/skills`, and the other three ask it at its local address with this key, so give it the same
-value as the API's own.
+owns them, in `louis-agent-data/skills` beside your clone of the repository, outside every program's workspace, and
+the other three ask it at its local address with this key, so give it the same value as the API's own.
 
 This folder holds what the programs read as files, and what compose reads.
 

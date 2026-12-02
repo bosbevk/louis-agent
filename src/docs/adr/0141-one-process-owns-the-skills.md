@@ -30,8 +30,9 @@ write the folder and read the API's keys from its environment.
   and cutting a snapshot. Its lock is the one that counts, because it is the only one.
 - **Every other host asks the owner, over HTTP.** It names the owner in `Agent:SkillAuthority`, with the API's
   key in `Agent:SkillAuthorityApiKey`, and reaches the skills through the `/v1/skills` routes. It opens no skills
-  folder. Development works the same way as the stack: the API owns `demos/louis-agent/data/skills`, and the
-  terminal, Rider's server and the MCP server name the API's local address.
+  folder. Development works the same way as the stack: the API owns `louis-agent-data/skills` beside the clone,
+  outside every host's workspace as the stack's volume is, and the terminal, Rider's server and the MCP server name
+  the API's local address.
 - **A decision and a run name a version by its hash, and get that version.** An approval or a keep holds only for
   the hash the person was shown. A run uses a snapshot of the version its chat kept, or of the approved one, cut
   by the owner under its lock. A host runs its own copy of that snapshot, never a file another process can change.

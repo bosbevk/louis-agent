@@ -145,9 +145,10 @@ public class CodingAppSettingsTests
     }
 
     /// <summary>
-    /// A local run has one owner of the skills, as the stack does: the API owns the live folder under data/, seeded
-    /// from the demo's skills, and the terminal, Rider's and the MCP server's programs ask it at its own local address
-    /// and name no skills folder, so none of them opens the seed or the live folder.
+    /// A local run has one owner of the skills, as the stack does: the API owns the live folder, outside the repository
+    /// so no host's workspace reaches it, seeded from the demo's skills, and the terminal, Rider's and the MCP server's
+    /// programs ask it at its own local address and name no skills folder, so none of them opens the seed or the live
+    /// folder.
     /// </summary>
     [TestCase("LouisAgent.CodingCli")]
     [TestCase("LouisAgent.CodingAcp")]
@@ -161,9 +162,13 @@ public class CodingAppSettingsTests
         string apiAddress = launch.RootElement.GetProperty("profiles").EnumerateObject().First().Value
             .GetProperty("applicationUrl").GetString()!;
 
+        string live = Path.GetFullPath(Path.Combine(FolderOf("LouisAgent.CodingApi"),
+            api.GetProperty("SkillsDirectory").GetString()!));
+
         Assert.Multiple(() =>
         {
-            Assert.That(api.GetProperty("SkillsDirectory").GetString(), Is.EqualTo("../../data/skills"));
+            Assert.That(Path.GetRelativePath(TestPaths.RepoRoot, live), Does.StartWith(".."),
+                "the live skills sit outside the repository, beyond every host's workspace");
             Assert.That(api.GetProperty("SkillsSeedDirectory").GetString(), Is.EqualTo("../../skills"));
             Assert.That(other.GetProperty("SkillAuthority").GetString(), Is.EqualTo($"{apiAddress}/"));
             Assert.That(other.TryGetProperty("SkillsDirectory", out _), Is.False);

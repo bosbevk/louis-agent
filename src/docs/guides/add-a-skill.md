@@ -11,8 +11,10 @@ A skill is something the agent can do that no built-in tool does: count the word
 check a file's shape. It is a folder in the skills folder, in the shape of the
 [Agent Skills](https://agentskills.io/specification) standard. One program owns that folder, the API, and every other
 program asks it for each skill ([ADR 0141](../adr/0141-one-process-owns-the-skills.md)). In a local run the folder is
-`demos/louis-agent/data/skills/` (wherever the API's `Agent:SkillsDirectory` points), and in the compose stack it is
-the API's `skills` volume. The skills that come with the repo, in `demos/louis-agent/skills/`, are its seed. The
+`louis-agent-data/skills/`, beside your clone of the repository (wherever the API's `Agent:SkillsDirectory` points),
+and in the compose stack it is the API's `skills` volume. Both sit outside the repository, so no program's workspace,
+and none of the agent's file tools, reaches them. In a local run a script still runs as you, since
+`Agent:Scripts:RunAs` is empty there. The skills that come with the repo, in `demos/louis-agent/skills/`, are its seed. The
 agent reaches every skill through one tool, `UseSkill`: called with a name alone it reads the skill, and called with
 the name and its arguments it runs it. This guide shows what goes in the folder, how the agent makes one, how you
 approve it, and how you drop one in by hand.
