@@ -33,7 +33,7 @@
 
     <ItemGroup>
       <!-- .NET's host configuration, appsettings and the environment, which core's settings are bound from. -->
-      <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.13" />
+      <PackageReference Include="Microsoft.Extensions.Hosting" Version="11.0.0" />
     </ItemGroup>
 
     <ItemGroup>

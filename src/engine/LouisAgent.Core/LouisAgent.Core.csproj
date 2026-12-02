@@ -49,13 +49,11 @@
       <InternalsVisibleTo Include="LouisAgent.Api.Testing" />
       <InternalsVisibleTo Include="LouisAgent.Api.Tests" />
       <InternalsVisibleTo Include="LouisAgent.Identities.Framework.Tests" />
-      <PackageReference Include="Microsoft.Extensions.AI" Version="10.10.0" />
-      <PackageReference Include="Microsoft.Extensions.FileProviders.Composite" Version="10.0.13" />
-      <PackageReference Include="Microsoft.Extensions.FileProviders.Embedded" Version="10.0.13" />
-      <!-- F140.1, Louis's pick: the builder's AddLouisAgent hangs on .NET's IHostApplicationBuilder. -->
-      <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.13" />
+      <PackageReference Include="Microsoft.Extensions.AI" Version="11.0.1" />
+      <PackageReference Include="Microsoft.Extensions.FileProviders.Composite" Version="11.0.0" />
+      <PackageReference Include="Microsoft.Extensions.FileProviders.Embedded" Version="11.0.0" />
       <!-- The binder of a host's settings records from its configuration, appsettings and the environment (ADR 0139). -->
-      <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="10.0.13" />
+      <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="11.0.0" />
       <PackageReference Include="Serilog.Extensions.Logging" Version="10.0.0" />
       <PackageReference Include="Serilog.Sinks.Console" Version="6.1.1" />
       <PackageReference Include="Serilog.Sinks.File" Version="7.0.0" />
