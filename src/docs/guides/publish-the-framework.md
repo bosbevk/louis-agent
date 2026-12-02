@@ -94,8 +94,9 @@ site's build reads from the framework, has to travel in the package. Puls, the f
 such things when it moved out, and each is now packed the same way wherever it applies.
 
 A web package with Sass carries it. A packable project with a `Styles/` folder packs its `.scss` files under `sass/`,
-and with them `src/web/FrameworkSass.targets`, packed as the package's `buildTransitive` file, which NuGet runs in any
-project that takes the package. It copies the framework's Sass into the site's `obj/framework-sass/` before the Sass
+and with them `src/web/FrameworkSass.props`, packed as the package's `buildTransitive` `.props`, which NuGet runs in
+any project that takes the package. It is the `.props` and not the `.targets` because the static web assets SDK writes
+the package's `buildTransitive` `.targets` itself. It copies the framework's Sass into the site's `obj/framework-sass/` before the Sass
 compiler runs, so a site names that one folder in its `sasscompiler.json` `IncludePaths` and forwards the framework's
 partials as a site in this repository does. `Directory.Build.targets` holds the packing rule, so a new web package with
 Sass gets it by having the folder.

@@ -12,11 +12,14 @@
   </ItemGroup>
 
   <!-- F166.3: a package that holds Sass carries it, for a site outside this repository to compile as one inside does
-       (Louis's pick A of finding 6), with the shared build file that unpacks it into the site's obj/framework-sass/. -->
+       (Louis's pick A of finding 6), with the shared build file that unpacks it into the site's obj/framework-sass/.
+       That file goes in as the package's buildTransitive .props, which NuGet imports as it does the .targets, since
+       the static web assets SDK writes the package's buildTransitive .targets itself; it is a .props on disk too, as
+       NuGet reads a package path that doesn't end in the file's own extension as a folder. -->
   <ItemGroup Condition="'$(IsPackable)' == 'true' and Exists('$(MSBuildProjectDirectory)/Styles')">
     <None Include="Styles/**/*.scss" Pack="true" PackagePath="sass/" Visible="false" />
-    <None Include="$(MSBuildThisFileDirectory)src/web/FrameworkSass.targets" Pack="true"
-          PackagePath="buildTransitive/$(PackageId).targets" Visible="false" />
+    <None Include="$(MSBuildThisFileDirectory)src/web/FrameworkSass.props" Pack="true"
+          PackagePath="buildTransitive/$(PackageId).props" Visible="false" />
   </ItemGroup>
 
 </Project>

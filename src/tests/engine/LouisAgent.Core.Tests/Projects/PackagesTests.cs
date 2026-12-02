@@ -26,7 +26,7 @@ public class PackagesTests
     ];
 
     /// <summary>The shared build file a package that holds Sass carries, beside the web projects it serves.</summary>
-    private const string FrameworkSassFile = "src/web/FrameworkSass.targets";
+    private const string FrameworkSassFile = "src/web/FrameworkSass.props";
 
     /// <summary>
     /// Every project file under the repository's three roots, by its name and its text; a sample the coding agent
@@ -105,7 +105,7 @@ public class PackagesTests
         Assert.Multiple(() =>
         {
             Assert.That(targets, Does.Contain("Include=\"Styles/**/*.scss\" Pack=\"true\" PackagePath=\"sass/"));
-            Assert.That(targets, Does.Contain("PackagePath=\"buildTransitive/$(PackageId).targets\""));
+            Assert.That(targets, Does.Contain("PackagePath=\"buildTransitive/$(PackageId).props\""));
             Assert.That(File.Exists(Path.Combine(TestPaths.RepoRoot, FrameworkSassFile)), Is.True);
         });
     }
