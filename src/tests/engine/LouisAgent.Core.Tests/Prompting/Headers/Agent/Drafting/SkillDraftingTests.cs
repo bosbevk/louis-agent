@@ -158,6 +158,28 @@ public class SkillDraftingTests
         });
     }
 
+    /// <summary>
+    /// The parameters left out and the example sent as a list are each their field's problem, not an object, and the
+    /// draft is answered, never thrown on.
+    /// </summary>
+    [Test]
+    public void TheParametersLeftOutAndTheExampleAsAList_AreEachTheirFieldsProblem()
+    {
+        var leftOut = default(JsonElement);
+        var aList = JsonDocument.Parse("""[ "a b" ]""").RootElement;
+        var draft = new SkillDraft("word-count", SkillFile, leftOut, "print(2)", aList);
+
+        var answer = Drafting(Counting()).Draft(draft);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(answer.Succeeded, Is.False);
+            Assert.That(ProblemLines(answer.Text), Is.EqualTo(new[] { "parameters", "example" }), answer.Text);
+            Assert.That(answer.Text, Does.Contain("isn't a JSON object"));
+            Assert.That(_runs, Is.Zero);
+        });
+    }
+
     /// <summary>A draft wrong in its files and its example hears of every file problem at once; nothing runs.</summary>
     [Test]
     public void ProblemsInTheFiles_AreAllSaid_AndNothingRuns()

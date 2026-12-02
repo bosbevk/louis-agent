@@ -84,14 +84,28 @@ public sealed class SkillDrafting(SkillLibrary library, SkillRunner runner)
         return problems;
     }
 
-    /// <summary>The parameters or the example sent as text, each its own field's problem.</summary>
+    /// <summary>
+    /// The parameters or the example that isn't a JSON object, each its own field's problem: sent as text, or left
+    /// out or sent as anything else, which is said apart since its cure differs.
+    /// </summary>
     private static IEnumerable<DraftProblem> ShapeProblems(SkillDraft draft)
     {
-        if (draft.Parameters.ValueKind == JsonValueKind.String)
-            yield return FieldProblem(SkillDraftField.Parameters, SkillToolMessage.ParametersSentAsText);
-        if (draft.Example.ValueKind == JsonValueKind.String)
-            yield return FieldProblem(SkillDraftField.Example, SkillToolMessage.ExampleSentAsText);
+        if (ShapeProblem(draft.Parameters, SkillToolMessage.ParametersSentAsText,
+                SkillToolMessage.ParametersNotAnObject) is { } parameters)
+            yield return FieldProblem(SkillDraftField.Parameters, parameters);
+        if (ShapeProblem(draft.Example, SkillToolMessage.ExampleSentAsText,
+                SkillToolMessage.ExampleNotAnObject) is { } example)
+            yield return FieldProblem(SkillDraftField.Example, example);
     }
+
+    /// <summary>What is wrong with a field that must be an object; none when it is one.</summary>
+    private static SkillToolMessage? ShapeProblem(JsonElement field, SkillToolMessage asText,
+        SkillToolMessage notAnObject) => field.ValueKind switch
+        {
+            JsonValueKind.Object => null,
+            JsonValueKind.String => asText,
+            _ => notAnObject
+        };
 
     /// <summary>A problem of one field, in its message's words.</summary>
     private static DraftProblem FieldProblem(SkillDraftField field, SkillToolMessage message) =>

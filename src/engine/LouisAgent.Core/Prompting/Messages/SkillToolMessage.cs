@@ -64,6 +64,18 @@ public enum SkillToolMessage
                  """)]
     ExampleSentAsText,
 
+    [Description("""
+                 The parameters are missing or aren't a JSON object. Send the JSON Schema of the skill's arguments
+                 as a JSON object.
+                 """)]
+    ParametersNotAnObject,
+
+    [Description("""
+                 The example is missing or isn't a JSON object. Send the call's arguments as a JSON object, by
+                 parameter name.
+                 """)]
+    ExampleNotAnObject,
+
     [Description("An approved skill is called {Name} already: give this one another name.")]
     [Holes(typeof(SkillAlreadyApprovedHoles))]
     SkillAlreadyApproved,
