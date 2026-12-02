@@ -4,7 +4,7 @@ using LouisAgent.Core.Prompting.Headers.Agent.Library;
 namespace LouisAgent.Core.Tests.Prompting.Headers.Agent.Library;
 
 /// <summary>
-/// F97.1 step 6: the approved skills are every skill folder in the skills folder but <c>drafts/</c>, in name order, so
+/// The approved skills are every skill folder in the skills folder but <c>drafts/</c>, in name order, so
 /// what a chat is shown is the same on every run. A folder that isn't a skill is passed over, and a skill that won't
 /// read is left out, so one broken skill never keeps the others from a chat.
 /// </summary>
@@ -37,7 +37,7 @@ public class SkillLibraryTests
     }
 
     /// <summary>
-    /// F97.1 step 9: a chat finds every approved skill and its own drafts, never another chat's draft, by the names of
+    /// A chat finds every approved skill and its own drafts, never another chat's draft, by the names of
     /// the drafts it made.
     /// </summary>
     [Test]
@@ -59,7 +59,7 @@ public class SkillLibraryTests
     }
 
     /// <summary>
-    /// F97.1 step 11: approving a draft moves its folder up, so it is approved at once, for every chat; rejecting one
+    /// Approving a draft moves its folder up, so it is approved at once, for every chat; rejecting one
     /// deletes it; a name with no draft is left to the old commands.
     /// </summary>
     [Test]
@@ -90,6 +90,22 @@ public class SkillLibraryTests
         Skill(Path.Combine("drafts", "line-count"));
 
         Assert.That(SkillLibrary.Read(_skills).Drafts.Select(s => s.Name), Is.EqualTo(new[] { "line-count" }));
+    }
+
+    /// <summary>A skill still being proved is in neither list, and no chat finds it.</summary>
+    [Test]
+    public void ASkillBeingProved_IsNotListed()
+    {
+        Skill(Path.Combine("drafts", ".staging", "0f3a", "line-count"));
+
+        var library = SkillLibrary.Read(_skills);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(library.Drafts, Is.Empty);
+            Assert.That(library.Approved, Is.Empty);
+            Assert.That(library.Find("line-count", new HashSet<string> { "line-count" }), Is.Null);
+        });
     }
 
     /// <summary>A skills folder that isn't there has no skills.</summary>

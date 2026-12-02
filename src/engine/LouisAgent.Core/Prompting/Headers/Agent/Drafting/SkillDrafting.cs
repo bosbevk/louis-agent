@@ -12,15 +12,15 @@ using LouisAgent.Core.Prompting.Messages.Holes.Drafting;
 namespace LouisAgent.Core.Prompting.Headers.Agent.Drafting;
 
 /// <summary>
-/// Makes a draft of a skill the agent wrote, once it is proved (F97.1): its files written to <c>drafts/{name}/</c> and
-/// read back as a skill, its example checked against its parameters and run. Only a skill that passes all three is
-/// kept, with its example and answer beside it; anything short of that leaves nothing on disk and says what to fix.
+/// Makes a draft of a skill the agent wrote, once it is proved aside: its files read back as a skill, its example
+/// checked against its parameters and run. Only a skill that passes is published to <c>drafts/{name}/</c>, with its
+/// example and answer; anything short of that leaves a waiting draft as it was and says what to fix.
 /// </summary>
 /// <remarks>
 /// Verify, then commit, as a self-improving agent's skill library keeps a skill only once a check confirms it works
-/// (Voyager), and Anthropic's skill-creator tests a skill before it is done (Louis's pick, 2026-11-26). Guard clauses
-/// (ADR 0051), each refusal a text the model reads. The name becomes a folder, so it is held to the Agent Skills
-/// spec's shape before anything is written, and the script is written only inside the skill's own folder.
+/// (Voyager), and Anthropic's skill-creator tests a skill before it is done. Each refusal is a text the model reads.
+/// The name becomes a folder, so it is held to the Agent Skills spec's shape before anything is written, and the
+/// script is written only inside the skill's own folder.
 /// </remarks>
 /// <seealso href="https://arxiv.org/abs/2305.16291">Voyager: an open-ended embodied agent with large language models</seealso>
 /// <seealso href="https://agentskills.io/specification">Agent Skills: the specification</seealso>
@@ -28,6 +28,9 @@ public sealed class SkillDrafting(string skillsFolder, SkillRunner runner)
 {
     /// <summary>The longest name the Agent Skills spec takes.</summary>
     private const int LongestName = 64;
+
+    /// <summary>Where a waiting draft goes while a new one of its name takes its place; no skill is named so.</summary>
+    private const string ReplacedFolder = "-replaced";
 
     /// <summary>The skill drafted and proved, or why not.</summary>
     public SkillAnswer Draft(string name, string skillFile, string parameters, string script, JsonElement example)
@@ -51,18 +54,35 @@ public sealed class SkillDrafting(string skillsFolder, SkillRunner runner)
             return Refused(MessageText.Format(SkillToolMessage.SkillNameBuiltIn, builtIn));
         }
 
-        string folder = Path.Combine(skillsFolder, SkillFiles.DraftSkill(name));
-        var answer = Prove(folder, name, skillFile, parameters, script, example);
-        if (!answer.Succeeded && Directory.Exists(folder)) Directory.Delete(folder, recursive: true);
-        return answer;
+        // Proved in a folder of its own, under its name since a skill's folder carries it, and published only clean.
+        string staging = Path.Combine(skillsFolder, SkillFiles.Staging(Guid.NewGuid().ToString("N")));
+        try
+        {
+            var answer = Prove(Path.Combine(staging, name), name, skillFile, parameters, script, example);
+            if (answer.Succeeded) Publish(staging, name);
+            return answer;
+        }
+        finally
+        {
+            if (Directory.Exists(staging)) Directory.Delete(staging, recursive: true);
+        }
+    }
+
+    /// <summary>
+    /// The proved draft takes the place of a waiting one of its name: the old moved aside, the new moved in, and the
+    /// old deleted with the staging folder.
+    /// </summary>
+    private void Publish(string staging, string name)
+    {
+        string draft = Path.Combine(skillsFolder, SkillFiles.DraftSkill(name));
+        if (Directory.Exists(draft)) Directory.Move(draft, Path.Combine(staging, ReplacedFolder));
+        Directory.Move(Path.Combine(staging, name), draft);
     }
 
     /// <summary>The files written, read back, and the example run; its answer either way.</summary>
     private SkillAnswer Prove(string folder, string name, string skillFile, string parameters, string script,
         JsonElement example)
     {
-        // A draft of the same name is replaced whole, so nothing of the old one is left beside the new.
-        if (Directory.Exists(folder)) Directory.Delete(folder, recursive: true);
         Directory.CreateDirectory(folder);
         File.WriteAllText(Path.Combine(folder, PromptFileName.Skill.Wire()), skillFile);
         File.WriteAllText(Path.Combine(folder, SkillFiles.ParametersFile), parameters);

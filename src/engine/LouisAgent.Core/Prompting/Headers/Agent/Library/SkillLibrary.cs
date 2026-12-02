@@ -59,13 +59,13 @@ public sealed class SkillLibrary
     public IReadOnlyList<Skill> Drafts =>
         SkillsIn(Path.Combine(_skillsFolder, SkillFiles.DraftsFolder), SkillState.Drafted);
 
+    /// <summary>A draft by this name waits in the folder, not yet approved or rejected.</summary>
+    public bool IsDraft(string name) => Directory.Exists(Path.Combine(_skillsFolder, SkillFiles.DraftSkill(name)));
+
     /// <summary>
     /// Approves a draft: its folder moves up a level, replacing an approved skill of its name, so it is
     /// approved at once, for every chat; none when there is no draft by this name.
     /// </summary>
-    /// <summary>A draft by this name waits in the folder, not yet approved or rejected.</summary>
-    public bool IsDraft(string name) => Directory.Exists(Path.Combine(_skillsFolder, SkillFiles.DraftSkill(name)));
-
     public string? Approve(string name)
     {
         string draft = Path.Combine(_skillsFolder, SkillFiles.DraftSkill(name));
