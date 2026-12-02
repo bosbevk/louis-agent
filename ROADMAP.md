@@ -230,7 +230,7 @@ days off in December.
 |---|---|---|---|
 | 1. The engine and the API | F41.3 (2), FX305 (half a day), F42 in four parts (4), F39 Part A with its draft rewritten first (3), F106.3.3 and F106.3.5 (2), F106.2 (1, plus a tester's own time), F106.4 (3), F74's six jobs (3) | About 18 | Around 2026-12-21 |
 | 2. The web and the phone | The shell part of F171.6, and its package | 2 to 3 | Early January 2027 |
-| 3. The first app | F171.2 to F171.8, about 51 steps by their plans (7); with them what the bill checker needs of the framework: F43's accounts and tenants, not planned yet (4), F157's four children (3), F181's usage unit (2), F11's usage view checked against the bill (2), F183's hard limit (2), F6's estimates (1), F180's second model (1) and F184's shared budgets (1) | About 23, plus each store's review | In the stores in mid-February 2027 |
+| 3. The first app | F171.2 to F171.8, about 51 steps by their plans (7); with them what the bill checker needs of the framework: F43's accounts and tenants, not planned yet (4), F157's four children (3), F181's usage unit (2), F11's usage view checked against the bill (2), F183's hard limit (2), F6's estimates (1), F180's second model (1), F184's shared budgets (1) and F190's scheduled tasks (2) | About 25, plus each store's review | In the stores in mid-February 2027 |
 | 4. The hosted platform | F42 at a hosted service's level, F108, F51 | Estimated when the first app is out | From March 2027 |
 
 The paid runs on the way, such as F42's injection simulations and F106.4's measured side-by-side, each wait for
@@ -315,9 +315,10 @@ The bill checker needs more of the framework than that, and it comes in this mil
 (Louis, 2026-11-30). Accounts and tenants (F43). The Google suite (F157). Cost the app can see and price: a usage
 unit of its own with its margin in it (F181), estimates before a run (F6), a hard limit that reserves a request's
 cost before it is sent (F183), budgets one total every copy of the API reads (F184), and the usage view checked
-against the provider's bill (F11). And a second model that takes over when the first keeps failing (F180). F157's
-plan was written for a business's own Google, its sheets and booking requests, so what the bill checker takes from
-it is settled when its plan is read again.
+against the provider's bill (F11). And a second model that takes over when the first keeps failing (F180). And agent
+tasks that run on a schedule, such as the reminder 14 days after a dispute and the monthly report, telling a person
+only what is new (F190). F157's plan was written for a business's own Google, its sheets and booking requests, so
+what the bill checker takes from it is settled when its plan is read again.
 
 This milestone is also the slogan's first test. Every time the bill checker has to wait for something new in the
 framework, that shows a part of the machinery a developer still has to build themselves (see

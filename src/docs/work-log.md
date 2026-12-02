@@ -16,13 +16,13 @@
 
 | Kind | Done | Open |
 |---|---|---|
-| Features (`F`) | 193 | 79 |
+| Features (`F`) | 193 | 80 |
 | Fixes (`FX`) | 308 | 9 |
 | Cleanups (`CL`) | 60 | 32 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
 
-## Open (120)
+## Open (121)
 
 The open rows are in build order. The focus is the framework, getting it ready for the bill checker, its first app,
 as [the roadmap](../../ROADMAP.md) says, and Puls is sidelined until further notice. So the framework's track and
@@ -55,6 +55,7 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | F11 | The usage tab and the ledger checked against the bill | Now, with the bill checker (Louis, 2026-11-30) |
 | F157 | The Google integration suite: connect Google per tenant, read a sheet, a booking request, an Integrations section; four children | Now, with the bill checker (Louis, 2026-11-30) |
 | F43 | Accounts, tenants and durable sessions; its first child, durable sessions, after F171.1 and before F157 | Now, F43.1 done; accounts and tenants, not yet planned, come with the bill checker (Louis, 2026-11-30) |
+| F190 | Agent tasks on a schedule: a host runs an agent's task at set times, remembers what earlier runs found and tells a person only what is new | Now, with the bill checker, before F171.5 and F171.8, shaped by the 14-day reminder, the monthly report and a daily job check (Louis, 2026-12-02) |
 | F158 | A chart kind in the docs' diagram tool (Louis, 2026-11-17, of the stream probe's fluency graph, his pick B of three): a line and bar chart drawn from JSON in the pictures' own look, so a measured graph is drawn like every other picture (ADR 0118) | Next |
 | F159 | The stream probe as a tool (Louis, 2026-11-17: "and the probe under tools", "store test results"): `src/tools/LouisAgent.StreamProbe` asks a site's guide with pacing on and off, stores each run's timings and the fluency chart's JSON in the docs, drawn by the tool; after F158 | Next |
 | F151 | Two themes a visitor picks between, glass and flat, each light and dark, remembered by the browser; each theme a package of values a site opts into, worn by every page and component we have, with the agent bar on it (Louis, 2026-11-15: "you will be able to choose your theme, it defaults to glass, light", "2 themes, 2 styles light and dark", "we should just have the user pick"); eight children: the contract, the two packages, the two switches, the framework's components, the libraries and the other sites, louis-agent.dev's pages, the pictures, and the demos recorded again | Now, next |
