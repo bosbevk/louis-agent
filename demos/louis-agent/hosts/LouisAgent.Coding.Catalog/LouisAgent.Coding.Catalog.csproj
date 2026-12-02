@@ -2,7 +2,6 @@
 
     <!-- What the coding agent loads, in one place, so its four programs don't each repeat the list. -->
     <PropertyGroup>
-        <TargetFramework>net10.0</TargetFramework>
         <RootNamespace>LouisAgent.Coding</RootNamespace>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>

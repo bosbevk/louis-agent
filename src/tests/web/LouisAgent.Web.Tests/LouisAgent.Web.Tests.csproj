@@ -4,7 +4,6 @@
        with bUnit (MIT), each rendered from the recorded Puls turn (benchmarks/fixtures/session-stream.sse) and pinned to a
        golden file beside its test, regenerated with LOUIS_UPDATE_GOLDEN=1 like the other goldens. -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>LouisAgent.Web.Tests</RootNamespace>
     <LangVersion>latest</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>

@@ -4,7 +4,6 @@
        identity, and references only the small enum-name package and abstractions, so a tool author takes it and nothing
        else comes along. -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>LouisAgent.Composition</RootNamespace>
     <IsPackable>true</IsPackable>
     <ImplicitUsings>enable</ImplicitUsings>

@@ -3,7 +3,6 @@
     <!-- The framework's site's own host: the site as HTML, and the API its guide's chat runs on. It adds the guide and
          the showroom's businesses, each with one line, so the public site reaches nothing else. -->
     <PropertyGroup>
-        <TargetFramework>net10.0</TargetFramework>
         <RootNamespace>LouisAgent.SiteApi</RootNamespace>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>

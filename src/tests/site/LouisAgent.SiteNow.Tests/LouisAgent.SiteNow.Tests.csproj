@@ -2,7 +2,6 @@
 
   <!-- The /now reader's tests: each reader is a function on text, so each is tested on a copy of the real file. -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>LouisAgent.SiteNow.Tests</RootNamespace>
     <LangVersion>latest</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>

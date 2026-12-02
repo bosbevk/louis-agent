@@ -4,7 +4,6 @@
        chat page rendered against the stub API, empty and with the recorded turn, each a golden beside its test
        (LOUIS_UPDATE_GOLDEN=1 regenerates). -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>LouisAgent.CodeReview.Tests</RootNamespace>
     <LangVersion>latest</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>

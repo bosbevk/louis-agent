@@ -3,7 +3,6 @@
   <!-- The showroom (F128.2): three made-up businesses' agents for the site's demos, a restaurant, a law practice and a
        doctor's practice, each a voice with its business's facts, embedded, and the leads pack by name. -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>LouisAgent.Identities.Showroom</RootNamespace>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>

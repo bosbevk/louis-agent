@@ -3,7 +3,6 @@
   <!-- What holds the starter site: it opens the framework's pages through its own router, and its template says what it
        should. LouisAgent.Starter.IntegrationTests really makes a site from it and builds it. -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>LouisAgent.Starter.Tests</RootNamespace>
     <LangVersion>latest</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>

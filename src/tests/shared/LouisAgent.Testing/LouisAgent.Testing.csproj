@@ -4,7 +4,6 @@
        HTTP stub, in-memory prompts, a fake identity and pack, the repo's paths. A class library, not a test project: it
        holds no tests, and no test project references another test project for its helpers. -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>LouisAgent.Testing</RootNamespace>
     <LangVersion>latest</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>

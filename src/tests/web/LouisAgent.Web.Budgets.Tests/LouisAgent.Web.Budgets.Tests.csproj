@@ -3,7 +3,6 @@
   <!-- F7.1: the budgets page's tests. The client with plain NUnit, the page and its parts with bUnit over a stub of
        the API. -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>LouisAgent.Web.Budgets.Tests</RootNamespace>
     <LangVersion>latest</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>

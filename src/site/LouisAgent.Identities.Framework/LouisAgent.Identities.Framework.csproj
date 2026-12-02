@@ -3,7 +3,6 @@
   <!-- Who the framework Orbi is (F164.2): the agent on the framework's own site, speaking for the framework, its voice
        and skills as embedded prompts, and the packs it uses by name: the docs and the site. -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>LouisAgent.Identities.Framework</RootNamespace>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>

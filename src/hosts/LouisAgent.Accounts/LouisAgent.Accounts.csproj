@@ -44,7 +44,6 @@
   </ItemGroup>
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>LouisAgent.Accounts</RootNamespace>
     <IsPackable>true</IsPackable>
     <ImplicitUsings>enable</ImplicitUsings>

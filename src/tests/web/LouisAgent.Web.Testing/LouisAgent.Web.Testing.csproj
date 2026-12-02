@@ -4,7 +4,6 @@
        answers both apps from it, and the snapshot helper that pins a component's markup to a golden file. A class
        library, not a test project: no test project references another. -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>LouisAgent.Web.Testing</RootNamespace>
     <LangVersion>latest</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>

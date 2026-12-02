@@ -2,7 +2,6 @@
 
   <!-- The .NET SDK as tools: build, test, run and restore projects, list packages, SDK information. -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>LouisAgent.Packs.DotNet</RootNamespace>
     <IsPackable>true</IsPackable>
     <ImplicitUsings>enable</ImplicitUsings>

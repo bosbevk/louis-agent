@@ -2,7 +2,6 @@
 
   <!-- Python, PowerShell and bash as tools: run scripts, and keep Python's packages in the agent's own environment. -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>LouisAgent.Packs.Shell</RootNamespace>
     <IsPackable>true</IsPackable>
     <ImplicitUsings>enable</ImplicitUsings>

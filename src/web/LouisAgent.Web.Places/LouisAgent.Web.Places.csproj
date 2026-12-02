@@ -5,7 +5,6 @@
        doesn't take the admin's pages with them. -->
   <PropertyGroup>
     <RootNamespace>LouisAgent.Web.Places</RootNamespace>
-    <TargetFramework>net10.0</TargetFramework>
     <!-- A component Razor can't find would be drawn as a plain HTML tag, and the build would still pass. -->
     <WarningsAsErrors>$(WarningsAsErrors);RZ10012</WarningsAsErrors>
     <Nullable>enable</Nullable>

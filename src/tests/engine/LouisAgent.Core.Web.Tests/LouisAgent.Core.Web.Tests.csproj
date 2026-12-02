@@ -3,7 +3,6 @@
   <!-- CL33: the web access library's tests, moved with it out of core.tests: the browser's policy, the fetcher, the
        robots rules and signals, search, rendering and replay, on fakes and the stub handler, no network. -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>LouisAgent.Core.Web.Tests</RootNamespace>
     <LangVersion>latest</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>

@@ -2,7 +2,6 @@
 
   <!-- F7.1: the budget routes' tests, the use read from a ledger, and the store's contract in memory. -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>LouisAgent.Api.Budgets.Tests</RootNamespace>
     <LangVersion>latest</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>

@@ -5,7 +5,6 @@
        it. References the composition's contracts only: a card is checked by its own small rules, held equal to the
        diagrams library's by its tests (a pack references no web, ADR 0086). -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>LouisAgent.Packs.Site</RootNamespace>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>

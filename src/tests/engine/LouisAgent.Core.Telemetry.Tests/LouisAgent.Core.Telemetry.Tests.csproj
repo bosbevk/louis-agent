@@ -2,7 +2,6 @@
 
   <!-- CL33: the telemetry library's tests, moved with it out of core.tests. -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>LouisAgent.Core.Telemetry.Tests</RootNamespace>
     <LangVersion>latest</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>

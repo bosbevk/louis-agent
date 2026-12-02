@@ -3,7 +3,6 @@
   <!-- The accounts tests that leave their process: they open the Docker SQL Server at ACCOUNTS_SQL_TEST_URL and skip
        honestly without it (F61.1, Louis's pick A: one engine everywhere). -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>LouisAgent.Accounts.IntegrationTests</RootNamespace>
     <LangVersion>latest</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>

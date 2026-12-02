@@ -2,7 +2,6 @@
 
   <!-- F7.1: the budget store on a real MongoDB, where SESSIONS_MONGO_TEST_URL names one (CI's throwaway one). -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>LouisAgent.Api.Budgets.IntegrationTests</RootNamespace>
     <LangVersion>latest</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>

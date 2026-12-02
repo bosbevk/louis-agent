@@ -2,6 +2,12 @@
 
   <!-- F166.2: what every package of the framework carries. MSBuild reads this before each project file, so a project
        says for itself whether it is a package (IsPackable), and only the 31 Puls builds on do (PackagesTests). -->
+  <!-- The .NET every project builds on, named once so a move to the next is one line. A project copied out of the repo,
+       the starter's site and the samples the coding agent works on, names its own. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+  </PropertyGroup>
+
   <PropertyGroup>
     <IsPackable>false</IsPackable>
     <Authors>Louis Marais</Authors>

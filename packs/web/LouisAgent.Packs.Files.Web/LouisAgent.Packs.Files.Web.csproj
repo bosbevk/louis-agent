@@ -4,7 +4,6 @@
        this runs in the browser, so the two share only names, which LouisAgent.Packs.Files.Web.Tests holds together. -->
   <PropertyGroup>
     <RootNamespace>LouisAgent.Packs.Files.Web</RootNamespace>
-    <TargetFramework>net10.0</TargetFramework>
     <!-- A component Razor can't find would be drawn as a plain HTML tag, and the build would still pass. -->
     <WarningsAsErrors>$(WarningsAsErrors);RZ10012</WarningsAsErrors>
     <Nullable>enable</Nullable>

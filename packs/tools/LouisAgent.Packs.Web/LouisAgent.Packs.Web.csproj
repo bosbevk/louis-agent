@@ -2,7 +2,6 @@
 
   <!-- The web as tools: search, read a page, check a quote, convert the money it names. -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>LouisAgent.Packs.Web</RootNamespace>
     <IsPackable>true</IsPackable>
     <ImplicitUsings>enable</ImplicitUsings>

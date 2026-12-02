@@ -3,7 +3,6 @@
   <!-- F7.1: what every budget store keeps, as checks each store's own fixture runs: in memory in the unit tests,
        MongoDB in the integration tests. A class library, not a test project, so both reference it. -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>LouisAgent.Api.Budgets.Testing</RootNamespace>
     <LangVersion>latest</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>

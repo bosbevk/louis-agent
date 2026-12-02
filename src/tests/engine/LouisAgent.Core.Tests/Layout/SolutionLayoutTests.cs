@@ -110,6 +110,32 @@ public class SolutionLayoutTests
             .Select(line => line.Split(" = ")[1]).SingleOrDefault();
 
     /// <summary>
+    /// Every project in the solution takes its framework from <c>Directory.Build.props</c>, so moving to a new .NET is
+    /// one line. The starter's site names its own, since <c>dotnet new</c> copies it where no props may be above it.
+    /// </summary>
+    [Test]
+    public void EveryProject_TakesItsFrameworkFromTheBuildProps()
+    {
+        const string framework = "<TargetFramework>";
+        var lines = File.ReadAllLines(Path.Combine(TestPaths.RepoRoot, "louis-agent-solution.sln"));
+        var naming = lines.Where(line => line.StartsWith("Project(") && !line.Contains(SolutionFolder))
+            .Select(line => line.Split('"')[5].Replace('\\', '/'))
+            .Where(project => project.EndsWith(".csproj", StringComparison.Ordinal))
+            .Where(project => File.ReadAllText(Path.Combine(TestPaths.RepoRoot, project)).Contains(framework))
+            .ToList();
+        string props = File.ReadAllText(Path.Combine(TestPaths.RepoRoot, "Directory.Build.props"));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(naming, Is.EqualTo(new[] { StarterSite }));
+            Assert.That(props, Does.Contain(framework));
+        });
+    }
+
+    /// <summary>The project <c>dotnet new louis-site</c> is made from, which names its own framework.</summary>
+    private const string StarterSite = "demos/starter/web/LouisAgent.Starter/LouisAgent.Starter.csproj";
+
+    /// <summary>
     /// The framework's own projects never live outside <c>src/</c>, so the old top-level folders are gone.
     /// </summary>
     [TestCase("evals")]

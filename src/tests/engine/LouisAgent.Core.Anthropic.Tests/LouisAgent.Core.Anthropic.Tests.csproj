@@ -2,7 +2,6 @@
 
   <!-- CL57: the Anthropic provider's tests, moved with it out of core.tests. -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>LouisAgent.Core.Anthropic.Tests</RootNamespace>
     <LangVersion>latest</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>

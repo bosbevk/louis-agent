@@ -3,7 +3,6 @@
   <!-- CL30: the account client's tests, moved with it out of LouisAgent.Web.Tests. Its logic with plain NUnit, its
        components and pages with bUnit over an API the test scripts (AccountTestContext). -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>LouisAgent.Web.Accounts.Tests</RootNamespace>
     <LangVersion>latest</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>
