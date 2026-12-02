@@ -1,0 +1,62 @@
+{
+  "kind": "cards",
+  "title": "CL87 Onto .NET 11",
+  "caption": "The whole solution moves from .NET 10 to .NET 11: the framework named once, the packages that follow the runtime, the images, CI, and the words that name the version.",
+  "cards": {
+    "rows": [
+      {
+        "cards": [
+          {
+            "id": "move",
+            "icon": "code",
+            "title": "Onto .NET 11",
+            "code": "CL87, eight steps",
+            "look": "highlight",
+            "text": "Every project builds and runs on .NET 11, and the next move is one line."
+          }
+        ]
+      },
+      {
+        "cards": [
+          {
+            "id": "build",
+            "icon": "file",
+            "title": "The build",
+            "code": "steps 1 to 3",
+            "text": "net11.0 once, in Directory.Build.props; the Microsoft packages at 11.0; each breaking change that reaches us met by a test."
+          },
+          {
+            "id": "run",
+            "icon": "server",
+            "title": "Where it runs",
+            "code": "steps 4 and 5",
+            "text": "The seven images on the 11.0 base, Ubuntu 26.04, and CI and the outside builds on the 11.0 SDK."
+          },
+          {
+            "id": "words",
+            "icon": "book",
+            "title": "What names the version",
+            "code": "step 6",
+            "text": "The docs, the pictures, the site's claim and Louis's CV say .NET 11."
+          }
+        ]
+      },
+      {
+        "cards": [
+          {
+            "id": "live",
+            "icon": "browser",
+            "title": "Live, and closed",
+            "code": "steps 7 and 8",
+            "text": "Both sites deploy on .NET 11 and are looked at live; the write-up and the records close it."
+          }
+        ]
+      }
+    ],
+    "links": [
+      { "from": "move", "to": "build" },
+      { "from": "move", "to": "run" },
+      { "from": "move", "to": "words" }
+    ]
+  }
+}

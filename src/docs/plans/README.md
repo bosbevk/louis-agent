@@ -12,6 +12,7 @@ built or comes next, and every plan as it was is at the tag
 
 | Plan | For | Approved | Notes |
 |---|---|---|---|
+| [CL87-dotnet-11.md](CL87-dotnet-11.md) | *CL87 Onto .NET 11* | 2026-12-02 | Louis, 2026-12-02: "then update to .net 11". His picks that day: the framework named once in `Directory.Build.props`, the packages on `net11.0` only, the site's claim .NET 11 and his CV ".NET 10 and 11"; eight steps |
 | [F41-drafts-and-approvals.md](F41-drafts-and-approvals.md) | *F41 Drafts and approvals* (a parent with three children) | not yet | Louis's picks 2026-11-30: three children, an effect per tool as MCP's four hints, the person in the chat approves as the host's policy allows, Microsoft.Extensions.AI's approval types proved first |
 | [F40-sales-playground.md](F40-sales-playground.md) | Draft: *F40 The sales playground* (Phase 4) | not yet | Moved whole out of the old platform plan on 2026-11-07 (CL56); rewritten into the plan Louis approves when it starts |
 | [F39-orchestration.md](F39-orchestration.md) | Draft: *F39 Orchestration* (Phase 6) | not yet | The same |

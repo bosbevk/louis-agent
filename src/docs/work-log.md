@@ -18,11 +18,11 @@
 |---|---|---|
 | Features (`F`) | 192 | 79 |
 | Fixes (`FX`) | 307 | 7 |
-| Cleanups (`CL`) | 59 | 31 |
+| Cleanups (`CL`) | 59 | 32 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
 
-## Open (117)
+## Open (118)
 
 The open rows are in build order. The focus is the framework, getting it ready for the bill checker, its first app,
 as [the roadmap](../../ROADMAP.md) says, and Puls is sidelined until further notice. So the framework's track and
@@ -37,6 +37,7 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 
 | Id | What | Phase |
 |---|---|---|
+| CL87 | Onto .NET 11: the framework named once in `Directory.Build.props`, the packages, images and CI on 11.0 | Now, plan approved 2026-12-02; step 1 next |
 | F41 | Drafts and approvals: each tool's effect, approval per effect in the chat, typed drafts; three children | Now, F41.1 and F41.2 done; F41.3 next |
 | FX305 | A chat answers only to who opened it: every chat route checks the caller against its opener | Now, after F41 |
 | FX310 | The lock rule's test sees all of the rule: top-level statements, Monitor, a blocking SemaphoreSlim.Wait() | Now, after FX309 |
