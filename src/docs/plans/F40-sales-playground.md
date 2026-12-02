@@ -221,7 +221,7 @@ public sealed class AreaGuideSimulation : ISimulation { public string Name => "d
 // AmountsMatchTheBook, NothingSent (step 3b); MunicipalityRight, EveryFactSourced, NearbyWithinDistance (step 4). The answer keys are embedded in this project, which only the runner loads.
 
 // simulations/louis-agent.simulation.runner: SimulationCatalog gains one line for the demo's project (step 3)
-// src/LouisAgent.Composition: IdentityKind gains Demo (step 1), PackKind gains Customers (step 2)
+// src/LouisAgent.Abstractions: IdentityKind gains Demo (step 1), PackKind gains Customers (step 2)
 // src/LouisAgent.Api/Services/Benchmarks: BenchmarkTrends gains a cost per conversation (step 3)
 ```
 
@@ -250,12 +250,12 @@ On `puls`, after step 4:
 | Type | Folder | Namespace | Step |
 |---|---|---|---|
 | `DemoIdentity` | `identities/louis-agent.identity.demo/` | `LouisAgent.Identities.Demo` | 1, new |
-| `IdentityKind.Demo` | `src/LouisAgent.Composition/` | `LouisAgent.Composition` | 1, changed |
+| `IdentityKind.Demo` | `src/engine/LouisAgent.Abstractions/` | `LouisAgent.Abstractions` | 1, changed |
 | `DemoIdentityTests` and the assembly's `[SetUpFixture]` (`SkillFileSource.Use` with the demo's and Puls's prompts) | `tests/louis-agent.identity.demo.tests/` | `LouisAgent.Identities.Demo.Tests` | 1, new |
 | `CustomersPack`, `ICustomerDirectory`, `Customer`, `CustomerTools` | `identities/louis-agent.identity.demo/Packs/Customers/` | `LouisAgent.Identities.Demo.Packs.Customers` | 2, new |
 | `SampleCustomerDirectory` | `…/Packs/Customers/Providers/` | `LouisAgent.Identities.Demo.Packs.Customers.Providers` | 2, new |
 | `CustomerToolMessage` | `…/Packs/Customers/Messages/` | `LouisAgent.Identities.Demo.Packs.Customers.Messages` | 2, new |
-| `PackKind.Customers` | `src/LouisAgent.Composition/` | `LouisAgent.Composition` | 2, changed |
+| `PackKind.Customers` | `src/engine/LouisAgent.Abstractions/` | `LouisAgent.Abstractions` | 2, changed |
 | `CustomerToolsTests`, `SampleCustomerDirectoryTests`, `CustomersPackIsolationTests`, `CustomerToolMessageSnapshotTests` + `CustomerToolMessageSnapshot.json` | `tests/louis-agent.identity.demo.tests/Packs/Customers/` | `LouisAgent.Identities.Demo.Tests.Packs.Customers` | 2, new |
 | `HostMessageEnumTests` (lists `CustomerToolMessage`, found in `identities/louis-agent.identity.demo/Packs/Customers/Messages/`; the scan of `identities/` at any depth is Phase 2 step 4's) | `tests/LouisAgent.Core.Tests/Messages/` | `LouisAgent.Core.Tests.Messages` | 2, changed |
 | `DemoSessionSnapshotTests` + its golden (`demo-invoice-clerk` with `files` and `customers`) | `tests/louis-agent.identity.demo.tests/` | `LouisAgent.Identities.Demo.Tests` | 3, new |
@@ -274,7 +274,7 @@ On `puls`, after step 4:
 #### Folder structure: before and after
 
 **Today** (`main`, the parts this phase touches; Phases 2 and 3 add `identities/`, `packs/`, `simulations/` and
-`src/LouisAgent.Composition/` before it starts):
+`src/engine/LouisAgent.Abstractions/` before it starts):
 
 ```text
 louis-agent/
@@ -324,7 +324,7 @@ louis-agent/
 │   └── louis-agent.simulations.demo/      steps 3-4, new: InvoiceBatchSimulation, AreaGuideSimulation, their graders,
 │                                          Data/ (the answer keys: expected matches, town to municipality), embedded
 ├── src/
-│   ├── LouisAgent.Composition/           IdentityKind.Demo (step 1), PackKind.Customers (step 2)
+│   ├── LouisAgent.Abstractions/           IdentityKind.Demo (step 1), PackKind.Customers (step 2)
 │   ├── LouisAgent.Api/Services/Benchmarks/BenchmarkTrends.cs   step 3: a cost per conversation
 │   ├── LouisAgent.Puls/                  step 5: Pages/Admin/, AdminLayout, RunExplorer, TrendChart, ChartInfo gone;
 │   │                                      App.razor gains AdditionalAssemblies; its own logo and chat stay

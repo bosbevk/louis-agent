@@ -91,9 +91,12 @@ exceptions that may only shrink: a new offender fails it, and so does a listed o
 `FileSizeTests` holds a file to 200 lines of code, a test file to 400, and `CodeLineCountTests` pins what counts:
 code only, never a summary or a blank line. `FolderSizeTests` holds a folder to six source files, a component's
 markup and code-behind counting as one. `ArchitectureTests` holds core's layout: namespace = folder, dependencies one
-way, and core naming no product, pack or identity. `ProjectReferenceTests` holds the references between projects: no
-pack referencing another pack or an identity, no framework project referencing a demo, and no test project leaning
-on core's tests.
+way, and core naming no product, pack or identity. It first finds which engine project a namespace belongs to, by
+the longest `RootNamespace` of `src/engine/` that starts it, so `LouisAgent.Core.Web.Abstractions` is read as a
+project of its own and never as core's `Web/` folder. `ProjectReferenceTests` holds the references between
+projects: a pack referencing only `LouisAgent.Abstractions`, and `LouisAgent.Core.Web.Abstractions` too when its
+`WebPacks` names it; no pack referencing another pack or an identity, no framework project referencing a demo, and
+no test project leaning on core's tests.
 
 Those rules read the code the way the compiler does, not as text. Two readers in `Layout/Reading/` turn a file into a
 list of what it depends on, and the rules only ask that list. `CodeFile` parses a C# file with Roslyn's syntax tree.

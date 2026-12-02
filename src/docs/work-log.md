@@ -16,7 +16,7 @@
 
 | Kind | Done | Open |
 |---|---|---|
-| Features (`F`) | 192 | 79 |
+| Features (`F`) | 193 | 79 |
 | Fixes (`FX`) | 307 | 9 |
 | Cleanups (`CL`) | 60 | 32 |
 
@@ -37,7 +37,7 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 
 | Id | What | Phase |
 |---|---|---|
-| F41 | Drafts and approvals: each tool's effect, approval per effect in the chat, typed drafts; three children | Now, F41.1 and F41.2 done; F41.3 approved as two children, F41.3.1 under way, then F41.3.2 |
+| F41 | Drafts and approvals: each tool's effect, approval per effect in the chat, typed drafts; three children | Now, F41.1, F41.2 and F41.3.1 done; F41.3.2 next, its plan written when it starts |
 | FX305 | A chat answers only to who opened it: every chat route checks the caller against its opener | Now, after F41 |
 | FX310 | The lock rule's test sees all of the rule: top-level statements, Monitor, a blocking SemaphoreSlim.Wait() | Now, after FX309 |
 | F42 | Safety and audit; its audit line the one record of what an agent did | Now, after F41, before F39 |
@@ -158,10 +158,11 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | CL85 | The labels a tool builds in C# made message members (ADR 0009): a file's details, Python's and bash's info, the shell and dotnet tools' `--- output ---` and `Executable:` lines, the repository overview | Later |
 | CL86 | The shared chat's words, `ChatText`, made a `PartWords` dictionary factory (ADR 0132), so each word has its key and a site's copy is one map | Later |
 
-## Features (192 done)
+## Features (193 done)
 
 | Id | When | What |
 |---|---|---|
+| F41.3.1 | 2026-12-02 | The shared contracts hold only what a pack and the engine share: `LouisAgent.Composition` renamed `LouisAgent.Abstractions`, the web contracts it doesn't name in `LouisAgent.Core.Web.Abstractions`, `PartWords` to the web, `AgentAddress` to Core, and an allow-list of what a pack may reference |
 | F188 | 2026-12-01 | A loader a page shows while it waits: the framework's `Loader` draws the outline of what is coming in one of three named shapes, `Lines`, `Window` or `Board`, its words read in place by a screen reader, its light still by four seconds and never moving when motion is turned down; /now shows the board's outline from its first paint until its report lands |
 | F172 | 2026-11-30 | What we are building, and what just landed: a `/now` page on both sites, what is busy as tiles with their parts, what shipped in the last three weeks by day and where the roadmap goes, read by each host from GitHub's TODO, work log, roadmap and commit scopes and kept 15 minutes behind a cache that serves its last good report; an optional read-only token for the commits; a band on the framework's Overview |
 | F41.2 | 2026-11-30 | Approval per effect, in the chat: the host's policy reads each tool's effect and says run, ask or refuse; an asked call ends the turn unrun and the person answers it once, for this chat or no, bound to that exact call, by the web chat's card, the CLI's question or Rider's permission request; a set settled whole, a visitor approving nothing, a skill the agent makes asked at once; ADR 0138 |
