@@ -1,3 +1,4 @@
+using LouisAgent.Api.Sessions.Owners;
 using System.Security.Claims;
 using LouisAgent.Abstractions.Logging;
 using LouisAgent.Abstractions.Logging.Content;
@@ -91,6 +92,8 @@ internal sealed class SessionHandlers(AgentHostContext host, ApiLimits limits)
         // A visitor the door admitted gets the open identity it admitted, and that identity's own toolsets,
         // whatever the body asked.
         string? admitted = OpenDoor.AdmittedIdentity(context);
+        // The chat it is asked for from, as the caller named it: a visitor's body is narrowed below, its parent too.
+        string? parent = request?.Parent;
         if (admitted is not null)
             request = NarrowToTheOpenIdentity(request, admitted, engines, OpenDoor.IsOperatorsRun(context));
         if (request?.InvalidTag(limits) is { } invalid)
@@ -123,8 +126,14 @@ internal sealed class SessionHandlers(AgentHostContext host, ApiLimits limits)
         var tags = request is null
             ? null
             : new UsageTags(request.Task, request.Run, request.Service, request.Parent, door.VisitorTagOf(context));
+        // Who it answers to besides the key; a parent here that isn't the caller's is as if there were none.
+        bool visitor = admitted is not null && !OpenDoor.IsOperatorsRun(context);
+        if (await OpeningOwner.ForAsync(sessions, SessionCaller.Of(context), parent, opener, visitor) is not
+            { } owner)
+            return RefuseUnknownSession(parent!);
         var asked = new SessionRequest(request?.Toolsets, tags, request?.Depth ?? 0, request?.RoleOrNull(),
-            request?.Place(), request?.Llm, request?.Tool, format, replay, opener, request?.IdentityOrNull());
+            request?.Place(), request?.Llm, request?.Tool, format, replay, opener, request?.IdentityOrNull(),
+            owner.Owner);
         AgentSession session;
         try
         {
@@ -144,13 +153,13 @@ internal sealed class SessionHandlers(AgentHostContext host, ApiLimits limits)
         }
 
         return new CreatedJson<SessionCreatedReply>($"{ApiMap.Version}/sessions/{session.Id}",
-            SessionCreatedReply.Of(session), SessionJson.SnakeCase);
+            SessionCreatedReply.Of(session) with { Secret = owner.Secret }, SessionJson.SnakeCase);
     }
 
     /// <summary>The session now; 404 for one this instance doesn't have.</summary>
-    public async Task<SessionAnswer> GetSession(string id, AgentSessions sessions)
+    public async Task<SessionAnswer> GetSession(string id, AgentSessions sessions, HttpContext http)
     {
-        if (await sessions.GetAsync(id) is not { } session) return RefuseUnknownSession(id);
+        if (await sessions.GetAsync(id, SessionCaller.Of(http)) is not { } session) return RefuseUnknownSession(id);
         return TypedResults.Json(SessionReply.Of(session), SessionJson.SnakeCase);
     }
 
@@ -158,24 +167,24 @@ internal sealed class SessionHandlers(AgentHostContext host, ApiLimits limits)
     /// The session's work, step by step: 404 for an unknown session, 409 while it is still answering, since
     /// its conversation is being written.
     /// </summary>
-    public async Task<WorkAnswer> GetSessionWork(string id, AgentSessions sessions)
+    public async Task<WorkAnswer> GetSessionWork(string id, AgentSessions sessions, HttpContext http)
     {
-        if (await sessions.GetAsync(id) is not { } session) return RefuseUnknownSession(id);
+        if (await sessions.GetAsync(id, SessionCaller.Of(http)) is not { } session) return RefuseUnknownSession(id);
         if (session.IsBusy) return RefuseBusy(session);
         return TypedResults.Json(SessionWorkReply.Of(session), SessionJson.SnakeCase);
     }
 
     /// <summary>Removes the session; 404 for one this instance doesn't have.</summary>
-    public async Task<DeletedAnswer> DeleteSession(string id, AgentSessions sessions)
+    public async Task<DeletedAnswer> DeleteSession(string id, AgentSessions sessions, HttpContext http)
     {
-        if (!await sessions.RemoveAsync(id)) return RefuseUnknownSession(id);
+        if (!await sessions.RemoveAsync(id, SessionCaller.Of(http))) return RefuseUnknownSession(id);
         return TypedResults.Json(new SessionDeletedReply(id, true), SessionJson.SnakeCase);
     }
 
     /// <summary>Cancels the session's running turn, saying whether there was one; 404 for an unknown session.</summary>
-    public async Task<CancelledAnswer> CancelSession(string id, AgentSessions sessions)
+    public async Task<CancelledAnswer> CancelSession(string id, AgentSessions sessions, HttpContext http)
     {
-        if (await sessions.GetAsync(id) is not { } session) return RefuseUnknownSession(id);
+        if (await sessions.GetAsync(id, SessionCaller.Of(http)) is not { } session) return RefuseUnknownSession(id);
         return TypedResults.Json(new SessionCancelledReply(id, session.Cancel()), SessionJson.SnakeCase);
     }
 
@@ -187,7 +196,7 @@ internal sealed class SessionHandlers(AgentHostContext host, ApiLimits limits)
         OpenDoor door, HttpContext http)
     {
         // A chat this instance no longer holds is read back from the store and opened again.
-        if (await sessions.GetAsync(id) is not { } session) return RefuseUnknownSession(id);
+        if (await sessions.GetAsync(id, SessionCaller.Of(http)) is not { } session) return RefuseUnknownSession(id);
         string prompt = TurnStream.BuildPrompt(request, limits);
         if (string.IsNullOrWhiteSpace(prompt)) return RefuseBadRequest(MessageText.Format(ApiUserText.EmptyMessage));
         // A photo or a PDF is checked and kept before the turn starts, so a refused one starts nothing.

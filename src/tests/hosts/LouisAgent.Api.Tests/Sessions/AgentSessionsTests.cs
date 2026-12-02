@@ -1,3 +1,4 @@
+using LouisAgent.Api.Sessions.Owners;
 using LouisAgent.Core.Web;
 using LouisAgent.Api.Config.Limits;
 using LouisAgent.Api.Sessions.Opening;
@@ -214,7 +215,7 @@ public class AgentSessionsTests
         var session = (await sessions.CreateAsync(new SessionRequest([TestToolset.Files.Wire()])));
 
         Assert.That(sessions.Get(session.Id), Is.SameAs(session));
-        Assert.That((await sessions.RemoveAsync(session.Id)), Is.True);
+        Assert.That((await sessions.RemoveAsync(session.Id, SessionCaller.Operator)), Is.True);
         Assert.That(sessions.Get(session.Id), Is.Null);
     }
 
@@ -395,7 +396,7 @@ public class AgentSessionsTests
         var closed = new List<string>();
         await session.SubSessions.AddAsync(Kept("sess_cook", closed));
 
-        Assert.That((await sessions.RemoveAsync(session.Id)), Is.True);
+        Assert.That((await sessions.RemoveAsync(session.Id, SessionCaller.Operator)), Is.True);
 
         Assert.That(closed, Is.EqualTo(new[] { "sess_cook" }));
         Assert.That(session.SubSessions.Open, Is.Empty);

@@ -1,3 +1,6 @@
+using System.Collections.Concurrent;
+using LouisAgent.Api.Contracts;
+using LouisAgent.Api.Sessions.Owners;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -20,8 +23,8 @@ namespace LouisAgent.Api.Tests.Sessions.Store;
 /// <summary>
 /// A chat survives a restart. A second API over the same store, sent a chat's id it doesn't hold, reads
 /// the chat back, opens it again the same way, and its next turn carries the earlier ones. A visitor's chat, opened
-/// through the open door, resumes without the key, as it was used; a chat opened with the key still needs it (Louis's
-/// pick, "Visitors' own, keyed need the key"); an id no one holds is still a 404.
+/// through the open door, resumes without the key, with its secret, as it was used; a chat opened with the key still
+/// needs it; an id no one holds is still a 404.
 /// </summary>
 public class SessionResumedTests
 {
@@ -64,8 +67,14 @@ public class SessionResumedTests
         if (keyed) request.Headers.Add("x-api-key", Key);
         using var opened = await client.SendAsync(request);
         using var body = JsonDocument.Parse(await opened.Content.ReadAsStringAsync());
-        return body.RootElement.GetProperty("session_id").GetString()!;
+        string id = body.RootElement.GetProperty("session_id").GetString()!;
+        // A visitor's chat answers only to its secret, which the browser keeps beyond a restart of the API.
+        if (body.RootElement.GetProperty("secret").GetString() is { } secret) Secrets[id] = secret;
+        return id;
     }
+
+    /// <summary>Each visitor's chat's secret, as their browser keeps it.</summary>
+    private static readonly ConcurrentDictionary<string, string> Secrets = new();
 
     /// <summary>Sends a message to the chat, with the key or without, and reads the answer to its end.</summary>
     private static async Task<HttpStatusCode> SendAsync(HttpClient client, string id, string words, bool keyed)
@@ -73,6 +82,7 @@ public class SessionResumedTests
         using var request = new HttpRequestMessage(HttpMethod.Post, $"/v1/sessions/{id}/messages");
         request.Content = JsonContent.Create(new SendMessageRequest(words, null));
         if (keyed) request.Headers.Add("x-api-key", Key);
+        if (Secrets.TryGetValue(id, out string? secret)) request.Headers.Add(ApiHeaders.ChatSecret, secret);
         using var answer = await client.SendAsync(request);
         await answer.Content.ReadAsStringAsync();
         return answer.StatusCode;
@@ -267,7 +277,7 @@ public class SessionResumedTests
 
         var (after, _) = await RunAsync(store, Answers("Fish."));
         await using var __ = after;
-        var resumed = await after.Services.GetRequiredService<AgentSessions>().GetAsync(id);
+        var resumed = await after.Services.GetRequiredService<AgentSessions>().GetAsync(id, SessionCaller.Operator);
 
         Assert.That(resumed!.Conversation.ToolsChangedSinceSaved, Is.False);
     }
@@ -280,7 +290,8 @@ public class SessionResumedTests
         var (app, _) = await RunAsync(store, Answers("Fish."));
         await using var __ = app;
 
-        var resumed = await app.Services.GetRequiredService<AgentSessions>().GetAsync("sess_moved");
+        var sessions = app.Services.GetRequiredService<AgentSessions>();
+        var resumed = await sessions.GetAsync("sess_moved", SessionCaller.Operator);
 
         Assert.That(resumed!.Conversation.ToolsChangedSinceSaved, Is.True);
     }

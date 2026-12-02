@@ -76,7 +76,7 @@ internal sealed class AgentSessions(AgentEngineFactory engines, ApiLimits limits
     /// The session by its id: from memory, or read back from the store after a restart or an idle drop, opened
     /// again from the request it opened with, under the same id, its turns restored; none when neither has it.
     /// </summary>
-    public async Task<AgentSession?> GetAsync(string id, CancellationToken cancellationToken = default)
+    private async Task<AgentSession?> GetAsync(string id, CancellationToken cancellationToken)
     {
         if (Get(id) is { } held) return held;
         if (await _store.LoadAsync(id, cancellationToken) is not { } saved) return null;
@@ -120,7 +120,7 @@ internal sealed class AgentSessions(AgentEngineFactory engines, ApiLimits limits
     /// <summary>
     /// Ends a session and the sub-sessions it kept, and forgets it in the store; false when there was none by that id.
     /// </summary>
-    public async Task<bool> RemoveAsync(string id, CancellationToken cancellationToken = default)
+    private async Task<bool> RemoveAsync(string id, CancellationToken cancellationToken)
     {
         if (!_sessions.TryRemove(id, out var session)) return false;
         Forget(session);

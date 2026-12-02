@@ -56,6 +56,7 @@ public static class ApiStartup
                 throw new InvalidOperationException(MessageText.Format(ErrorMessage.ApiKeyRequired, keyNeeded));
             case HostAuthDecision.StartOpen:
                 AgentLogging.LoggerFactory.CreateLogger("LouisAgent.Api").Log(LogLevel.Warning, ApiLogMessage.NoApiKey);
+                app.UseNoKey();
                 break;
             case HostAuthDecision.Start:
                 app.UseAgentKey(apiKey!,

@@ -24,6 +24,20 @@ internal static class AgentKeyGate
     }
 
     /// <summary>
+    /// With the key check off on purpose, every call is the operator's: each request is marked as if it brought the
+    /// key, so every chat answers to it, as every route does.
+    /// </summary>
+    public static WebApplication UseNoKey(this WebApplication app)
+    {
+        app.Use((context, next) =>
+        {
+            MarkKeyed(context);
+            return next(context);
+        });
+        return app;
+    }
+
+    /// <summary>
     /// Who may call the route a request matched: outside <c>/v1</c> anyone (<see cref="RouteAccess.Open"/>), under it
     /// the route's mark, which is <see cref="RouteAccess.Key"/> when it has none. A path under <c>/v1</c> that matches
     /// no route is the API's own 404.

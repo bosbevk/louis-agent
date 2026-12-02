@@ -245,7 +245,6 @@ src/engine/LouisAgent.Core/Web/IWebAccess.cs
 src/engine/LouisAgent.Core/Web/WebSetup.cs
 src/engine/LouisAgent.SessionStream/Pacing/WordPace.cs
 src/engine/LouisAgent.SessionStream/StreamErrorKind.cs
-src/engine/LouisAgent.SessionStream/Wire/Replies/SessionCreatedReply.cs
 src/engine/LouisAgent.SessionStream/Wire/Replies/SessionJson.cs
 src/engine/LouisAgent.SessionStream/Wire/Replies/Work/SessionWorkReply.cs
 src/engine/LouisAgent.SessionStream/Wire/Replies/Work/WorkStepKind.cs
@@ -300,7 +299,6 @@ src/hosts/LouisAgent.Api.Contracts/Admin/Overview/OverviewPeriod.cs
 src/hosts/LouisAgent.Api.Contracts/Admin/Overview/OverviewReply.cs
 src/hosts/LouisAgent.Api.Contracts/Admin/Overview/OverviewTalk.cs
 src/hosts/LouisAgent.Api.Contracts/Admin/Prompts/PromptRows.cs
-src/hosts/LouisAgent.Api.Contracts/ApiHeaders.cs
 src/hosts/LouisAgent.Api.Contracts/Budgets/Asks/BudgetAsk.cs
 src/hosts/LouisAgent.Api.Contracts/Budgets/Asks/BudgetAskAnswer.cs
 src/hosts/LouisAgent.Api.Contracts/Budgets/Asks/BudgetAskReply.cs
@@ -322,7 +320,6 @@ src/hosts/LouisAgent.Api/Endpoints/Admin/Imports/ImportEndpoints.cs
 src/hosts/LouisAgent.Api/Endpoints/Admin/Overview/OverviewHandlers.cs
 src/hosts/LouisAgent.Api/Endpoints/Admin/Overview/OverviewReader.cs
 src/hosts/LouisAgent.Api/Endpoints/Admin/Prompts/PromptsHandlers.cs
-src/hosts/LouisAgent.Api/Endpoints/Admin/Sessions/AdminSessionHandlers.cs
 src/hosts/LouisAgent.Api/Endpoints/ApiErrorKind.cs
 src/hosts/LouisAgent.Api/Endpoints/Info/IdentitiesReplyFactory.cs
 src/hosts/LouisAgent.Api/Endpoints/Routing/OpenDoor.cs
@@ -336,17 +333,14 @@ src/hosts/LouisAgent.Api/Messages/Holes/Turns/TurnRefusedBusyHoles.cs
 src/hosts/LouisAgent.Api/Sessions/Budgets/TurnWarnings.cs
 src/hosts/LouisAgent.Api/Sessions/Facts/ChatFacts.cs
 src/hosts/LouisAgent.Api/Sessions/Facts/IChatFacts.cs
-src/hosts/LouisAgent.Api/Sessions/Facts/SessionChatFacts.cs
 src/hosts/LouisAgent.Api/Sessions/Log/TurnLog.cs
 src/hosts/LouisAgent.Api/Sessions/Log/TurnLogRecord.cs
 src/hosts/LouisAgent.Api/Sessions/Opening/LookupChecks.cs
-src/hosts/LouisAgent.Api/Sessions/Opening/SessionRequest.cs
 src/hosts/LouisAgent.Api/Sessions/SessionOpener.cs
 src/hosts/LouisAgent.Api/Sessions/SessionReplyFactories.cs
 src/hosts/LouisAgent.Api/Sessions/Store/ISessionStore.cs
 src/hosts/LouisAgent.Api/Sessions/Store/InMemorySessionStore.cs
 src/hosts/LouisAgent.Api/Sessions/Store/Mongo/MongoSessionStore.cs
-src/hosts/LouisAgent.Api/Sessions/Store/Mongo/SessionDocument.cs
 src/hosts/LouisAgent.Api/Sessions/Store/Mongo/TurnDocument.cs
 src/hosts/LouisAgent.Api/Sessions/Store/SavedSession.cs
 src/hosts/LouisAgent.Api/Sessions/Store/StoredSession.cs
@@ -578,7 +572,6 @@ src/tests/engine/LouisAgent.SessionStream.Tests/BudgetWarningTests.cs
 src/tests/engine/LouisAgent.SessionStream.Tests/ErrorKindTests.cs
 src/tests/engine/LouisAgent.SessionStream.Tests/Pacing/WordPaceTests.cs
 src/tests/engine/LouisAgent.SessionStream.Tests/SessionStreamReaderTests.cs
-src/tests/engine/LouisAgent.SessionStream.Tests/Wire/Replies/SessionCreatedReplyJsonTests.cs
 src/tests/engine/LouisAgent.SessionStream.Tests/Wire/Requests/SessionRequestJsonTests.cs
 src/tests/evals/LouisAgent.Evals.IntegrationTests/Grading/JudgeLiveTests.cs
 src/tests/evals/LouisAgent.Evals.IntegrationTests/Grading/StructuredAnswerProofTests.cs
@@ -633,7 +626,6 @@ src/tests/hosts/LouisAgent.Api.IntegrationTests/Endpoints/Git/TempGitRepo.cs
 src/tests/hosts/LouisAgent.Api.IntegrationTests/Sessions/AccountReaderPack.cs
 src/tests/hosts/LouisAgent.Api.IntegrationTests/Sessions/AccountReaderTools.cs
 src/tests/hosts/LouisAgent.Api.IntegrationTests/Sessions/Store/MongoSessionResumedTests.cs
-src/tests/hosts/LouisAgent.Api.Testing/Sessions/SessionStoreContract.cs
 src/tests/hosts/LouisAgent.Api.Testing/TestAgent.cs
 src/tests/hosts/LouisAgent.Api.Tests/Admin/AdminGateTests.cs
 src/tests/hosts/LouisAgent.Api.Tests/ApiTestPrompts.cs

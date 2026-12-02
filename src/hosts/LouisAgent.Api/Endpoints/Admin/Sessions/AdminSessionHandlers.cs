@@ -1,3 +1,4 @@
+using LouisAgent.Api.Sessions.Owners;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Api.Contracts;
 using LouisAgent.Api.Messages;
@@ -11,7 +12,7 @@ using MarkAnswer = Microsoft.AspNetCore.Http.HttpResults.Results<
 namespace LouisAgent.Api.Endpoints.Admin.Sessions;
 
 /// <summary>
-/// Lets the admin's own browser say a session it opened is theirs (FX207), so the overview's latest talks can tell
+/// Lets the admin's own browser say a session it opened is theirs, so the overview's latest talks can tell
 /// the admin's talks from visitors'. It sits behind the admin key, so a visitor can't mark anything.
 /// </summary>
 /// <remarks>Named endpoints returning <c>TypedResults</c> (ADR 0045, 0051), guard clauses first.</remarks>
@@ -25,7 +26,8 @@ internal static class AdminSessionHandlers
     /// <summary>Marks the session as the admin's; a session the API doesn't hold is a 404.</summary>
     public static async Task<MarkAnswer> MarkMine(string id, AgentSessions sessions)
     {
-        if (await sessions.GetAsync(id) is not { } session)
+        // The admin's key reaches every chat.
+        if (await sessions.GetAsync(id, SessionCaller.Operator) is not { } session)
         {
             var unknown = new UnknownSessionHoles(id);
             return ApiErrors.NotFound(MessageText.Format(ApiUserText.UnknownSession, unknown));

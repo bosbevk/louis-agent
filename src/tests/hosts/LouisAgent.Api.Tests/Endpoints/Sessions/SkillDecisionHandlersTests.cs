@@ -1,3 +1,4 @@
+using LouisAgent.Api.Contracts;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -66,6 +67,9 @@ public class SkillDecisionHandlersTests
         using var opened = await client.PostAsJsonAsync("/v1/sessions", opening, SessionJson.SnakeCase);
         using var body = JsonDocument.Parse(await opened.Content.ReadAsStringAsync());
         string id = body.RootElement.GetProperty("session_id").GetString()!;
+        // A visitor's chat answers only to its secret, so the client sends it from now on, as the browser does.
+        if (body.RootElement.GetProperty("secret").GetString() is { } secret)
+            client.DefaultRequestHeaders.Add(ApiHeaders.ChatSecret, secret);
         return app.Services.GetRequiredService<AgentSessions>().Get(id)!;
     }
 

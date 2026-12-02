@@ -1,3 +1,4 @@
+using LouisAgent.Api.Sessions.Owners;
 using LouisAgent.Api.Config.Limits;
 using LouisAgent.Api.Config.Settings;
 using LouisAgent.Api.Sessions;
@@ -64,7 +65,8 @@ public class AttachmentCutTests
         await store.AppendTurnAsync(opened.Id, new StoredTurn(1, DateTimeOffset.UtcNow, [], sent, null));
         var capped = new ApiLimits { AttachmentCharacters = 10 };
 
-        var restored = await AgentSessionsTests.Sessions(apiLimits: capped, store: store).GetAsync(opened.Id);
+        var restarted = AgentSessionsTests.Sessions(apiLimits: capped, store: store);
+        var restored = await restarted.GetAsync(opened.Id, SessionCaller.Operator);
 
         Assert.That(restored!.Attachments["groot.txt"], Has.Length.EqualTo(10));
     }

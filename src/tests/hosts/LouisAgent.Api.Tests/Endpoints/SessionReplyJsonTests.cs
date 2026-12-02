@@ -18,7 +18,7 @@ namespace LouisAgent.Api.Tests.Endpoints;
 public class SessionReplyJsonTests
 {
     private const string CreatedNames =
-        "session_id,created_at,toolsets,depth,role,identity,llm,tool,task,run,service,parent";
+        "session_id,created_at,toolsets,depth,role,identity,llm,tool,task,run,service,parent,secret";
 
     private const string SessionNames =
         "session_id,created_at,last_activity,busy,toolsets,depth,role,identity,llm,tool,tools,"
