@@ -1,10 +1,9 @@
 using LouisAgent.Abstractions.Messages;
-using LouisAgent.Abstractions.Web.Choices;
-using LouisAgent.Abstractions.Web.Messages;
 using LouisAgent.Abstractions.Web.Search;
 using LouisAgent.Core.Config;
-using LouisAgent.Core.Messages;
-using LouisAgent.Core.Web.Messages;
+using LouisAgent.Core.Web.Abstractions.Choices;
+using LouisAgent.Core.Web.Abstractions.Messages;
+using LouisAgent.Core.Web.Abstractions.Search;
 using LouisAgent.Core.Web.Search.Providers;
 
 namespace LouisAgent.Core.Web.Search.Setups;

@@ -1,10 +1,11 @@
 using System.Net;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Web.Browsing;
-using LouisAgent.Abstractions.Web.Messages;
-using LouisAgent.Abstractions.Web.Messages.Holes.Rendering;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Telemetry;
+using LouisAgent.Core.Web.Abstractions.Browsing;
+using LouisAgent.Core.Web.Abstractions.Messages;
+using LouisAgent.Core.Web.Abstractions.Messages.Holes.Rendering;
 using LouisAgent.Core.Web.Browsing.Chrome;
 using PuppeteerSharp;
 

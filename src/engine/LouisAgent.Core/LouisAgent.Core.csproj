@@ -15,6 +15,7 @@
       <!-- F18 step 7.5.2: the one parser for a name that is an enum member (SettingChoice); packs, identities and eval sets get it through core. -->
       <ProjectReference Include="..\LouisAgent.Choices\LouisAgent.Choices.csproj" />
       <ProjectReference Include="..\LouisAgent.Abstractions\LouisAgent.Abstractions.csproj" />
+      <ProjectReference Include="..\LouisAgent.Core.Web.Abstractions\LouisAgent.Core.Web.Abstractions.csproj" />
     </ItemGroup>
 
   <ItemGroup>

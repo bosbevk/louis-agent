@@ -1,8 +1,7 @@
-using LouisAgent.Abstractions.Web.Choices;
-using LouisAgent.Abstractions.Web.Search;
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Web.Abstractions.Choices;
+using LouisAgent.Core.Web.Abstractions.Search;
 using LouisAgent.Core.Web.Search;
-using LouisAgent.Core.Web.Search.Providers;
 
 namespace LouisAgent.Core.Web.Tests.Search;
 

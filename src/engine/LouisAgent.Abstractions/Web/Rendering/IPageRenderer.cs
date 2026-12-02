@@ -1,9 +1,8 @@
 namespace LouisAgent.Abstractions.Web.Rendering;
 
 /// <summary>
-/// Renders a page the way a browser would and returns its text (F25 step 7): for sites that draw their content with
-/// JavaScript, which a plain fetch reads as empty. One implementation per renderer (Tavily's
-/// Extract today), picked in the engine's factory.
+/// Reads a page the way a browser would, for sites that draw their content with JavaScript, which a plain fetch reads
+/// as empty. There is one implementation per renderer, picked in the engine's factory.
 /// </summary>
 public interface IPageRenderer
 {
@@ -11,8 +10,8 @@ public interface IPageRenderer
     string Name { get; }
 
     /// <summary>
-    /// The page's readable text. Throw <see cref="PageRenderException"/> for problems the user can act on (no key, a
-    /// page the renderer couldn't open, a plan's limit); its message is shown as is.
+    /// The page's readable text. A problem the user can act on (no key, a page the renderer couldn't open, a plan's
+    /// limit) throws <c>PageRenderException</c>, from the web contracts' project, and its message is shown as is.
     /// </summary>
     Task<RenderedPage> RenderAsync(Uri url, CancellationToken cancellationToken = default);
 }

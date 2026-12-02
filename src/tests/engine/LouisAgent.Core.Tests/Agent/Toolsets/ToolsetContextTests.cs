@@ -1,5 +1,3 @@
-using LouisAgent.Abstractions.Web.Fetching;
-using LouisAgent.Abstractions.Web.Rendering;
 using LouisAgent.Abstractions.Web.Search;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Agent.Toolsets;
@@ -7,6 +5,9 @@ using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Sessions.Replay;
 using LouisAgent.Core.Web;
+using LouisAgent.Core.Web.Abstractions.Fetching;
+using LouisAgent.Core.Web.Abstractions.Rendering;
+using LouisAgent.Core.Web.Abstractions.Search;
 
 namespace LouisAgent.Core.Tests.Agent.Toolsets;
 

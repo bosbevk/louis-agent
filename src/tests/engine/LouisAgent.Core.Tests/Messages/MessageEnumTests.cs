@@ -5,10 +5,10 @@ using LouisAgent.Core.OpenAi;
 using LouisAgent.Core.Config;
 using System.Reflection;
 using LouisAgent.Abstractions.Messages;
-using LouisAgent.Abstractions.Web.Messages;
 using LouisAgent.Core.Config.Messages;
 using LouisAgent.Testing.Messages;
 using LouisAgent.Core.Prompting.Messages;
+using LouisAgent.Core.Web.Abstractions.Messages;
 using LouisAgent.Core.Web.Messages;
 
 namespace LouisAgent.Core.Tests.Messages;
@@ -21,14 +21,18 @@ namespace LouisAgent.Core.Tests.Messages;
 /// </summary>
 public class MessageEnumTests
 {
-    /// <summary>Every enum of a <c>Messages</c> namespace in core.</summary>
-    private static readonly Type[] MessageEnums =
+    /// <summary>Every type of the engine's projects that hold messages: core, its contracts and its parts.</summary>
+    private static readonly Type[] EngineTypes =
         typeof(AgentOptions).Assembly.GetTypes().Concat(typeof(MessageText).Assembly.GetTypes())
+            .Concat(typeof(WebToolMessage).Assembly.GetTypes())
             .Concat(typeof(WebAccess).Assembly.GetTypes()).Concat(typeof(AnthropicProvider).Assembly.GetTypes())
             .Concat(typeof(OllamaProvider).Assembly.GetTypes())
             .Concat(typeof(OpenAiCompatibleProvider).Assembly.GetTypes())
-            .Where(t => t.IsEnum && t.Namespace?.Split('.').Last() == "Messages")
             .ToArray();
+
+    /// <summary>Every enum of a <c>Messages</c> namespace in core.</summary>
+    private static readonly Type[] MessageEnums =
+        EngineTypes.Where(t => t.IsEnum && t.Namespace?.Split('.').Last() == "Messages").ToArray();
 
     /// <summary>Every member of every message enum.</summary>
     private static IEnumerable<Enum> AllMembers() =>
@@ -41,16 +45,15 @@ public class MessageEnumTests
         Assert.That(MessageEnums.Select(t => t.Name),
             Is.EquivalentTo(new[]
             {
-                "AgentErrorMessage", "AgentLogMessage", "AgentToolMessage", "BuilderErrorMessage", "BuilderLogMessage",
-                "ClockToolMessage",
-                "ConfigErrorMessage", "ConfigLogMessage", "ErrorMessage", "ScreenMessage", "GuardrailErrorMessage",
-                "GuardrailToolMessage", "HostingErrorMessage", "HostingLogMessage", "LlmErrorMessage",
-                "LlmLogMessage", "LoggingErrorMessage", "LoggingLogMessage", "PricingErrorMessage",
-                "PricingLogMessage", "PromptHeaderMessage", "AnthropicErrorMessage", "OpenAiErrorMessage",
-                "SequenceToolMessage", "SessionErrorMessage", "RunnerToolMessage", "SkillErrorMessage",
-                "SkillLogMessage", "SkillReadToolMessage", "SkillToolMessage", "SubSessionToolMessage",
-                "TelemetryLogMessage", "TextErrorMessage", "ToolMessage", "UserText", "UsageErrorMessage",
-                "UsageLogMessage", "WebLogMessage", "WebToolMessage", "WordsErrorMessage",
+                "AgentErrorMessage", "AgentLogMessage", "AgentToolMessage", "BuilderErrorMessage",
+                "BuilderLogMessage", "ClockToolMessage", "ConfigErrorMessage", "ConfigLogMessage", "ErrorMessage",
+                "ScreenMessage", "GuardrailErrorMessage", "GuardrailToolMessage", "HostingErrorMessage",
+                "HostingLogMessage", "LlmErrorMessage", "LlmLogMessage", "LoggingErrorMessage", "LoggingLogMessage",
+                "PricingErrorMessage", "PricingLogMessage", "PromptHeaderMessage", "AnthropicErrorMessage",
+                "OpenAiErrorMessage", "SequenceToolMessage", "SessionErrorMessage", "RunnerToolMessage",
+                "SkillErrorMessage", "SkillLogMessage", "SkillReadToolMessage", "SkillToolMessage",
+                "SubSessionToolMessage", "TelemetryLogMessage", "TextErrorMessage", "ToolMessage", "UserText",
+                "UsageErrorMessage", "UsageLogMessage", "WebLogMessage", "WebToolMessage", "WordsErrorMessage",
             }));
     }
 
@@ -60,10 +63,7 @@ public class MessageEnumTests
     {
         // An enum named for messages but placed outside a Messages folder would skip every check above, so it fails
         // here.
-        var stray = typeof(AgentOptions).Assembly.GetTypes().Concat(typeof(MessageText).Assembly.GetTypes())
-            .Concat(typeof(WebAccess).Assembly.GetTypes()).Concat(typeof(AnthropicProvider).Assembly.GetTypes())
-            .Concat(typeof(OllamaProvider).Assembly.GetTypes())
-            .Concat(typeof(OpenAiCompatibleProvider).Assembly.GetTypes())
+        var stray = EngineTypes
             .Where(t => t.IsEnum && (t.Name.EndsWith("Message", StringComparison.Ordinal) ||
                                      t.Name.EndsWith("Text", StringComparison.Ordinal)))
             .Where(t => t.Namespace?.Split('.').Last() != "Messages")

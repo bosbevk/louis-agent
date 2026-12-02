@@ -1,4 +1,4 @@
-using LouisAgent.Abstractions.Web.Reading;
+using LouisAgent.Core.Web.Abstractions.Reading;
 using LouisAgent.Core.Web.Fetching;
 
 namespace LouisAgent.Core.Web.Tests.Fetching;

@@ -14,7 +14,7 @@ namespace LouisAgent.Packages.IntegrationTests;
 public class ConsumerBuildsAnAgentTests
 {
     /// <summary>How many packages the framework ships (PackagesTests holds which).</summary>
-    private const int PackageCount = 27;
+    private const int PackageCount = 28;
 
     /// <summary>What the outside project's agent answers, through the fake chat client.</summary>
     private const string Answer = "hello from the packages";

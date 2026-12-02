@@ -2,12 +2,10 @@ using LouisAgent.Testing.Replay;
 using System.Security.Cryptography;
 using System.Text.Json;
 using LouisAgent.Abstractions.Web.Browsing;
-using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Sessions.Replay;
-using LouisAgent.Core.Web.Browsing;
 using LouisAgent.Core.Web.Replay;
-using LouisAgent.Core.Sessions.Replay.Store;
+using LouisAgent.Core.Web.Abstractions.Browsing;
 
 namespace LouisAgent.Core.Web.Tests.Replay;
 

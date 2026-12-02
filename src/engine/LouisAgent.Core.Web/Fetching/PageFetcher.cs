@@ -4,12 +4,13 @@ using System.Net;
 using LouisAgent.Abstractions.Measures;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Web.Fetching;
-using LouisAgent.Abstractions.Web.Messages;
-using LouisAgent.Abstractions.Web.Messages.Holes.Redirects;
 using LouisAgent.Core.Guardrails.Network;
 using LouisAgent.Core.Web.Replay;
 using LouisAgent.Core.Web.Robots;
 using LouisAgent.Core.Sessions.Replay.Store;
+using LouisAgent.Core.Web.Abstractions.Fetching;
+using LouisAgent.Core.Web.Abstractions.Messages;
+using LouisAgent.Core.Web.Abstractions.Messages.Holes.Redirects;
 
 namespace LouisAgent.Core.Web.Fetching;
 

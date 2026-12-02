@@ -1,11 +1,11 @@
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Web.Browsing;
-using LouisAgent.Abstractions.Web.Choices;
-using LouisAgent.Abstractions.Web.Messages;
 using LouisAgent.Abstractions.Web.Rendering;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Limits;
-using LouisAgent.Core.Web.Rendering.Providers;
+using LouisAgent.Core.Web.Abstractions.Choices;
+using LouisAgent.Core.Web.Abstractions.Messages;
+using LouisAgent.Core.Web.Abstractions.Rendering;
 using LouisAgent.Core.Web.Rendering.Setups;
 
 namespace LouisAgent.Core.Web.Rendering;

@@ -1,4 +1,4 @@
-<svg viewBox="-24 -24 1305 767" width="1305" height="767" role="img" aria-label="F41.3.1: the shared contracts after the cleanup" xmlns="http://www.w3.org/2000/svg">
+<svg viewBox="-24 -24 1735 773" width="1735" height="773" role="img" aria-label="F41.3.1: the shared contracts after the cleanup" xmlns="http://www.w3.org/2000/svg">
   <title>F41.3.1: the shared contracts after the cleanup</title>
   <style>svg {
   --ground: #ffffff; --line: #d9dce0; --text: #15171a; --quiet: #5f656d; --chip: #eceef1; --accent: #3b6fc4; --blue-fill: #e3ecfa; --blue-line: #3b78e7; --blue-ink: #1d4ea6; --green-fill: #e2f3e7; --green-line: #2fa354; --green-ink: #17703a; --violet-fill: #e2dfff; --violet-line: #6b4dff; --violet-ink: #3a22c4; --teal-fill: #def2ef; --teal-line: #22a596; --teal-ink: #116f64; --red-fill: #f9e1e6; --red-line: #e2456c; --red-ink: #a51d42; --amber-fill: #fbeedd; --amber-line: #ef9a2d; --amber-ink: #a35d0c;
@@ -143,76 +143,78 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <stop class="mrq-edge-2" offset="1" />
     </linearGradient>
   </defs>
-  <rect class="ground" x="-24" y="-24" width="1305" height="767" rx="14" />
+  <rect class="ground" x="-24" y="-24" width="1735" height="773" rx="14" />
   <g class="drawing" transform="translate(0 0)">
-    <path class="mrq-light" d="M-24 74a652.5 190 0 1 0 1305 0a652.5 190 0 1 0 -1305 0Z" />
+    <path class="mrq-light" d="M-24 74a867.5 190 0 1 0 1735 0a867.5 190 0 1 0 -1735 0Z" />
     <text class="mrq-title" x="16" y="14" text-anchor="start">F41.3.1: the shared contracts after the cleanup</text>
-    <text class="pic-group" x="1241" y="14" text-anchor="end">Package diagram</text>
-    <rect class="mrq-rule" x="0" y="26" width="1257" height="1" rx="0" />
+    <text class="pic-group" x="1671" y="14" text-anchor="end">Package diagram</text>
+    <rect class="mrq-rule" x="0" y="26" width="1687" height="1" rx="0" />
     <g class="flow" transform="translate(0 44)">
-      <path class="pic-line pic-edge tone-green" d="M154.6 84L154.6 144L154.6 212L154.6 272L154.6 356L154.6 371Q154.6 386 169.6 386L776 386Q791 386 791 401L791 416" marker-end="url(#arrow-green)" />
-      <path class="pic-march" d="M154.6 84L154.6 144L154.6 212L154.6 272L154.6 356L154.6 371Q154.6 386 169.6 386L776 386Q791 386 791 401L791 416" />
-      <path class="pic-line pic-edge tone-green" d="M481.8 84L481.8 99Q481.8 114 496.8 114L776 114Q791 114 791 129L791 144L791 212L791 272" marker-end="url(#arrow-green)" />
-      <path class="pic-march" d="M481.8 84L481.8 99Q481.8 114 496.8 114L776 114Q791 114 791 129L791 144L791 212L791 272" />
-      <path class="pic-line pic-edge tone-violet" d="M1136.2 84L1136.2 144" marker-end="url(#arrow-violet)" />
-      <path class="pic-march" d="M1136.2 84L1136.2 144" />
-      <path class="pic-line pic-edge tone-violet" d="M809 84L809 99Q809 114 824 114L1103.2 114Q1118.2 114 1118.2 129L1118.2 144" marker-end="url(#arrow-violet)" />
-      <path class="pic-march" d="M809 84L809 99Q809 114 824 114L1103.2 114Q1118.2 114 1118.2 129L1118.2 144" />
-      <path class="pic-line pic-edge tone-violet" d="M809 84L809 144L809 212L809 272" marker-end="url(#arrow-violet)" />
-      <path class="pic-march" d="M809 84L809 144L809 212L809 272" />
-      <path class="pic-line pic-edge tone-violet" d="M1136.2 212L1136.2 227Q1136.2 242 1121.2 242L842 242Q827 242 827 257L827 272" marker-end="url(#arrow-violet)" />
-      <path class="pic-march" d="M1136.2 212L1136.2 227Q1136.2 242 1121.2 242L842 242Q827 242 827 257L827 272" />
-      <path class="pic-line pic-edge tone-violet" d="M1136.2 212L1136.2 272L1136.2 356L1136.2 371Q1136.2 386 1121.2 386L842 386Q827 386 827 401L827 416" marker-end="url(#arrow-violet)" />
-      <path class="pic-march" d="M1136.2 212L1136.2 272L1136.2 356L1136.2 371Q1136.2 386 1121.2 386L842 386Q827 386 827 401L827 416" />
-      <path class="pic-line pic-edge tone-teal" d="M809 356L809 416" marker-end="url(#arrow-teal)" />
-      <path class="pic-march" d="M809 356L809 416" />
-      <rect class="pic-panel" x="11.4" y="0" width="286.4" height="84" rx="10" />
-      <rect class="pic-fill tone-green" x="27.4" y="28" width="28" height="28" rx="9" />
-      <g class="pic-badge-icon" transform="translate(33.4 34) scale(0.6667)">
+      <path class="pic-line pic-edge tone-green" d="M166 84L166 105Q166 126 187 126L827 126Q839 126 839 138L839 150L839 218L839 278L839 362L839 422" marker-end="url(#arrow-green)" />
+      <path class="pic-march" d="M166 84L166 105Q166 126 187 126L827 126Q839 126 839 138L839 150L839 218L839 278L839 362L839 422" />
+      <path class="pic-line pic-edge tone-green" d="M516 84L516 96Q516 108 528 108L836 108Q857 108 857 129L857 150L857 218L857 278L857 362L857 422" marker-end="url(#arrow-green)" />
+      <path class="pic-march" d="M516 84L516 96Q516 108 528 108L836 108Q857 108 857 129L857 150L857 218L857 278L857 362L857 422" />
+      <path class="pic-line pic-edge tone-green" d="M516 84L516 96Q516 108 528 108L1177 108Q1198 108 1198 129L1198 150L1198 218L1198 278" marker-end="url(#arrow-green)" />
+      <path class="pic-march" d="M516 84L516 96Q516 108 528 108L1177 108Q1198 108 1198 129L1198 150L1198 218L1198 278" />
+      <path class="pic-line pic-edge tone-violet" d="M1566 84L1566 150" marker-end="url(#arrow-violet)" />
+      <path class="pic-march" d="M1566 84L1566 150" />
+      <path class="pic-line pic-edge tone-violet" d="M1216 84L1216 96Q1216 108 1228 108L1527 108Q1548 108 1548 129L1548 150" marker-end="url(#arrow-violet)" />
+      <path class="pic-march" d="M1216 84L1216 96Q1216 108 1228 108L1527 108Q1548 108 1548 129L1548 150" />
+      <path class="pic-line pic-edge tone-violet" d="M1216 84L1216 150L1216 218L1216 278" marker-end="url(#arrow-violet)" />
+      <path class="pic-march" d="M1216 84L1216 150L1216 218L1216 278" />
+      <path class="pic-line pic-edge tone-violet" d="M1566 218L1566 233Q1566 248 1551 248L1249 248Q1234 248 1234 263L1234 278" marker-end="url(#arrow-violet)" />
+      <path class="pic-march" d="M1566 218L1566 233Q1566 248 1551 248L1249 248Q1234 248 1234 263L1234 278" />
+      <path class="pic-line pic-edge tone-violet" d="M1566 218L1566 233Q1566 248 1551 248L890 248Q875 248 875 263L875 278L875 362L875 422" marker-end="url(#arrow-violet)" />
+      <path class="pic-march" d="M1566 218L1566 233Q1566 248 1551 248L890 248Q875 248 875 263L875 278L875 362L875 422" />
+      <path class="pic-line pic-edge tone-teal" d="M1216 362L1216 377Q1216 392 1201 392L908 392Q893 392 893 407L893 422" marker-end="url(#arrow-teal)" />
+      <path class="pic-march" d="M1216 362L1216 377Q1216 392 1201 392L908 392Q893 392 893 407L893 422" />
+      <rect class="pic-panel" x="22.8" y="0" width="286.4" height="84" rx="10" />
+      <rect class="pic-fill tone-green" x="38.8" y="28" width="28" height="28" rx="9" />
+      <g class="pic-badge-icon" transform="translate(44.8 34) scale(0.6667)">
         <path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5" />
         <path d="M12 12l8 -4.5" />
         <path d="M12 12l0 9" />
         <path d="M12 12l-8 -4.5" />
       </g>
-      <text class="pic-name" x="63.4" y="31" text-anchor="start">Any pack</text>
-      <text class="pic-name" x="63.4" y="47" text-anchor="start">references Abstractions only;</text>
-      <text class="pic-name" x="63.4" y="63" text-anchor="start">never Core, never Core.Web</text>
-      <rect class="pic-panel" x="327.2" y="0" width="309.2" height="84" rx="10" />
-      <rect class="pic-fill tone-green" x="343.2" y="28" width="28" height="28" rx="9" />
-      <g class="pic-badge-icon" transform="translate(349.2 34) scale(0.6667)">
+      <text class="pic-name" x="74.8" y="31" text-anchor="start">Any pack</text>
+      <text class="pic-name" x="74.8" y="47" text-anchor="start">references Abstractions only;</text>
+      <text class="pic-name" x="74.8" y="63" text-anchor="start">never Core, never Core.Web</text>
+      <rect class="pic-panel" x="357.6" y="0" width="316.8" height="84" rx="10" />
+      <rect class="pic-fill tone-green" x="373.6" y="28" width="28" height="28" rx="9" />
+      <g class="pic-badge-icon" transform="translate(379.6 34) scale(0.6667)">
         <path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5" />
         <path d="M12 12l8 -4.5" />
         <path d="M12 12l0 9" />
         <path d="M12 12l-8 -4.5" />
       </g>
-      <text class="pic-name" x="379.2" y="31" text-anchor="start">The Web, Files and Docs packs</text>
-      <text class="pic-name" x="379.2" y="47" text-anchor="start">may reference the web contracts,</text>
-      <text class="pic-name" x="379.2" y="63" text-anchor="start">allowed by name</text>
-      <rect class="pic-panel" x="677.2" y="0" width="263.6" height="84" rx="10" />
-      <rect class="pic-fill tone-violet" x="693.2" y="28" width="28" height="28" rx="9" />
-      <g class="pic-badge-icon" transform="translate(699.2 34) scale(0.6667)">
+      <text class="pic-name" x="409.6" y="31" text-anchor="start">The Web pack</text>
+      <text class="pic-name" x="409.6" y="47" text-anchor="start">references the web contracts too,</text>
+      <text class="pic-name" x="409.6" y="63" text-anchor="start">allowed by name</text>
+      <rect class="pic-panel" x="1084.2" y="0" width="263.6" height="84" rx="10" />
+      <rect class="pic-fill tone-violet" x="1100.2" y="28" width="28" height="28" rx="9" />
+      <g class="pic-badge-icon" transform="translate(1106.2 34) scale(0.6667)">
         <path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" />
         <path d="M3.6 9h16.8" />
         <path d="M3.6 15h16.8" />
         <path d="M11.5 3a17 17 0 0 0 0 18" />
         <path d="M12.5 3a17 17 0 0 1 0 18" />
       </g>
-      <text class="pic-name" x="729.2" y="31" text-anchor="start">LouisAgent.Core.Web</text>
-      <text class="pic-name" x="729.2" y="47" text-anchor="start">the agent's web access:</text>
-      <text class="pic-name" x="729.2" y="63" text-anchor="start">browser, search, rendering</text>
-      <rect class="pic-panel" x="1027.2" y="0" width="218" height="84" rx="10" />
-      <rect class="pic-fill tone-violet" x="1043.2" y="28" width="28" height="28" rx="9" />
-      <g class="pic-badge-icon" transform="translate(1049.2 34) scale(0.6667)">
+      <text class="pic-name" x="1136.2" y="31" text-anchor="start">LouisAgent.Core.Web</text>
+      <text class="pic-name" x="1136.2" y="47" text-anchor="start">the agent's web access:</text>
+      <text class="pic-name" x="1136.2" y="63" text-anchor="start">browser, search, rendering</text>
+      <rect class="pic-panel" x="1457" y="0" width="218" height="84" rx="10" />
+      <rect class="pic-fill tone-violet" x="1473" y="28" width="28" height="28" rx="9" />
+      <g class="pic-badge-icon" transform="translate(1479 34) scale(0.6667)">
         <path d="M4 4m0 1a1 1 0 0 1 1 -1h14a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-14a1 1 0 0 1 -1 -1z" />
         <path d="M4 8h16" />
         <path d="M8 4v4" />
       </g>
-      <text class="pic-name" x="1079.2" y="31" text-anchor="start">LouisAgent.Web</text>
-      <text class="pic-name" x="1079.2" y="47" text-anchor="start">the Razor framework</text>
-      <text class="pic-name" x="1079.2" y="63" text-anchor="start">+ PartWords (step 3)</text>
-      <rect class="pic-panel" x="1015.8" y="144" width="240.8" height="68" rx="10" />
-      <rect class="pic-fill tone-violet" x="1031.8" y="164" width="28" height="28" rx="9" />
-      <g class="pic-badge-icon" transform="translate(1037.8 170) scale(0.6667)">
+      <text class="pic-name" x="1509" y="31" text-anchor="start">LouisAgent.Web</text>
+      <text class="pic-name" x="1509" y="47" text-anchor="start">the Razor framework</text>
+      <text class="pic-name" x="1509" y="63" text-anchor="start">+ PartWords (step 3)</text>
+      <rect class="pic-panel" x="1445.6" y="150" width="240.8" height="68" rx="10" />
+      <rect class="pic-fill tone-violet" x="1461.6" y="170" width="28" height="28" rx="9" />
+      <g class="pic-badge-icon" transform="translate(1467.6 176) scale(0.6667)">
         <path d="M5 5m0 1a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-12a1 1 0 0 1 -1 -1z" />
         <path d="M9 9h6v6h-6z" />
         <path d="M3 10h2" />
@@ -224,63 +226,63 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
         <path d="M14 21v-2" />
         <path d="M10 21v-2" />
       </g>
-      <text class="pic-name" x="1067.8" y="175" text-anchor="start">LouisAgent.Core</text>
-      <text class="pic-name" x="1067.8" y="191" text-anchor="start">+ AgentAddress (step 4)</text>
-      <rect class="pic-panel" x="654.4" y="272" width="309.2" height="84" rx="10" />
-      <rect class="pic-fill tone-teal" x="670.4" y="300" width="28" height="28" rx="9" />
-      <g class="pic-badge-icon" transform="translate(676.4 306) scale(0.6667)">
+      <text class="pic-name" x="1497.6" y="181" text-anchor="start">LouisAgent.Core</text>
+      <text class="pic-name" x="1497.6" y="197" text-anchor="start">+ AgentAddress (step 4)</text>
+      <rect class="pic-panel" x="1050" y="278" width="332" height="84" rx="10" />
+      <rect class="pic-fill tone-teal" x="1066" y="306" width="28" height="28" rx="9" />
+      <g class="pic-badge-icon" transform="translate(1072 312) scale(0.6667)">
         <path d="M7 8l-4 4l4 4" />
         <path d="M17 8l4 4l-4 4" />
         <path d="M14 4l-4 16" />
       </g>
-      <text class="pic-name" x="706.4" y="303" text-anchor="start">LouisAgent.Core.Web.Abstractions</text>
-      <text class="pic-name" x="706.4" y="319" text-anchor="start">the web contracts, new (step 2)</text>
-      <text class="pic-name" x="706.4" y="335" text-anchor="start">references Abstractions only</text>
-      <rect class="pic-panel" x="684.8" y="416" width="248.4" height="84" rx="10" />
-      <rect class="pic-fill tone-teal" x="700.8" y="444" width="28" height="28" rx="9" />
-      <g class="pic-badge-icon" transform="translate(706.8 450) scale(0.6667)">
+      <text class="pic-name" x="1102" y="309" text-anchor="start">LouisAgent.Core.Web.Abstractions</text>
+      <text class="pic-name" x="1102" y="325" text-anchor="start">the web messages, choices, readers,</text>
+      <text class="pic-name" x="1102" y="341" text-anchor="start">exceptions; new (step 2)</text>
+      <rect class="pic-panel" x="700" y="422" width="332" height="84" rx="10" />
+      <rect class="pic-fill tone-teal" x="716" y="450" width="28" height="28" rx="9" />
+      <g class="pic-badge-icon" transform="translate(722 456) scale(0.6667)">
         <path d="M7 8l-4 4l4 4" />
         <path d="M17 8l4 4l-4 4" />
         <path d="M14 4l-4 16" />
       </g>
-      <text class="pic-name" x="736.8" y="447" text-anchor="start">LouisAgent.Abstractions</text>
-      <text class="pic-name" x="736.8" y="463" text-anchor="start">was Composition (step 1)</text>
-      <text class="pic-name" x="736.8" y="479" text-anchor="start">+ DraftProblem (step 6)</text>
-      <circle class="pic-port pic-edge tone-green" cx="154.6" cy="84" r="4" />
-      <circle class="pic-port pic-edge tone-green" cx="481.8" cy="84" r="4" />
-      <circle class="pic-port pic-edge tone-violet" cx="1136.2" cy="84" r="4" />
-      <circle class="pic-port pic-edge tone-violet" cx="809" cy="84" r="4" />
-      <circle class="pic-port pic-edge tone-violet" cx="1136.2" cy="212" r="4" />
-      <circle class="pic-port pic-edge tone-teal" cx="809" cy="356" r="4" />
+      <text class="pic-name" x="752" y="453" text-anchor="start">LouisAgent.Abstractions</text>
+      <text class="pic-name" x="752" y="469" text-anchor="start">was Composition (step 1); keeps</text>
+      <text class="pic-name" x="752" y="485" text-anchor="start">the web interfaces packs are handed</text>
+      <circle class="pic-port pic-edge tone-green" cx="166" cy="84" r="4" />
+      <circle class="pic-port pic-edge tone-green" cx="516" cy="84" r="4" />
+      <circle class="pic-port pic-edge tone-violet" cx="1566" cy="84" r="4" />
+      <circle class="pic-port pic-edge tone-violet" cx="1216" cy="84" r="4" />
+      <circle class="pic-port pic-edge tone-violet" cx="1566" cy="218" r="4" />
+      <circle class="pic-port pic-edge tone-teal" cx="1216" cy="362" r="4" />
     </g>
-    <rect class="mrq-rule" x="0" y="570" width="1257" height="1" rx="0" />
-    <text class="pic-group" x="0" y="592" text-anchor="start">How to read it</text>
-    <rect class="pic-fill tone-green" x="0" y="609" width="18" height="18" rx="6" />
-    <text class="pic-means" x="28" y="622.5" text-anchor="start">this project</text>
-    <rect class="pic-fill tone-violet" x="137.2" y="609" width="18" height="18" rx="6" />
-    <text class="pic-means" x="165.2" y="622.5" text-anchor="start">the framework</text>
-    <rect class="pic-fill tone-teal" x="281" y="609" width="18" height="18" rx="6" />
-    <text class="pic-means" x="309" y="622.5" text-anchor="start">contracts and state</text>
-    <path class="flow-key pic-line pic-edge" d="M464.4 618H494.4" marker-end="url(#arrow)" />
-    <text class="pic-means" x="504.4" y="622.5" text-anchor="start">a line has the colour of the box it leaves</text>
+    <rect class="mrq-rule" x="0" y="576" width="1687" height="1" rx="0" />
+    <text class="pic-group" x="0" y="598" text-anchor="start">How to read it</text>
+    <rect class="pic-fill tone-green" x="0" y="615" width="18" height="18" rx="6" />
+    <text class="pic-means" x="28" y="628.5" text-anchor="start">this project</text>
+    <rect class="pic-fill tone-violet" x="137.2" y="615" width="18" height="18" rx="6" />
+    <text class="pic-means" x="165.2" y="628.5" text-anchor="start">the framework</text>
+    <rect class="pic-fill tone-teal" x="281" y="615" width="18" height="18" rx="6" />
+    <text class="pic-means" x="309" y="628.5" text-anchor="start">contracts and state</text>
+    <path class="flow-key pic-line pic-edge" d="M464.4 624H494.4" marker-end="url(#arrow)" />
+    <text class="pic-means" x="504.4" y="628.5" text-anchor="start">a line has the colour of the box it leaves</text>
     <g class="pic-brand" transform="translate(0 0)">
-      <text class="pic-name" x="1241" y="592" text-anchor="end" aria-label="louis-agent">l<tspan class="pic-mark" dy="1.5">•</tspan><tspan dy="-1.5">uis-agent</tspan></text>
+      <text class="pic-name" x="1671" y="598" text-anchor="end" aria-label="louis-agent">l<tspan class="pic-mark" dy="1.5">•</tspan><tspan dy="-1.5">uis-agent</tspan></text>
     </g>
   </g>
-  <rect class="notebar" x="0" y="648" width="1257" height="71" rx="8" />
-  <g class="note-icon" transform="translate(12 658) scale(0.6667)">
+  <rect class="notebar" x="0" y="654" width="1687" height="71" rx="8" />
+  <g class="note-icon" transform="translate(12 664) scale(0.6667)">
     <path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" />
     <path d="M12 9h.01" />
     <path d="M11 12h1v4h1" />
   </g>
-  <text class="notes" x="38" y="670">
-    <tspan class="note-head">Each arrow is a project reference. An allow-list holds every pack:</tspan>
-    <tspan class="note-rest">Abstractions, and Core.Web.Abstractions for the Web, Files and Docs packs it names; Core and</tspan>
+  <text class="notes" x="38" y="676">
+    <tspan class="note-head">Each arrow is a project reference. The web contracts are split by who names them:</tspan>
+    <tspan class="note-rest">the web interfaces the pack contract names, and the records they carry, stay in Abstractions; the messages, choices, reading helpers, exceptions</tspan>
   </text>
-  <text class="notes" x="38" y="687">
-    <tspan class="note-rest">Core.Web are on it for no pack. Core.Web.Abstractions references Abstractions only. LouisAgent.Core.Web is the agent's web access (the browser, search, rendering);</tspan>
+  <text class="notes" x="38" y="693">
+    <tspan class="note-rest">and fallbacks are Core.Web.Abstractions. An allow-list holds every pack: Abstractions, and Core.Web.Abstractions for the Web pack alone, the one the build shows needs it; Core and Core.Web are on it for no pack.</tspan>
   </text>
-  <text class="notes" x="38" y="704">
-    <tspan class="note-rest">LouisAgent.Web is the Razor framework the sites are built on.</tspan>
+  <text class="notes" x="38" y="710">
+    <tspan class="note-rest">LouisAgent.Core.Web is the agent's web access (the browser, search, rendering); LouisAgent.Web is the Razor framework the sites are built on.</tspan>
   </text>
 </svg>

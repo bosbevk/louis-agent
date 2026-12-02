@@ -1,4 +1,5 @@
 using LouisAgent.Abstractions.Web.Browsing;
+using LouisAgent.Core.Web.Abstractions.Browsing;
 using LouisAgent.Core.Web.Robots;
 
 namespace LouisAgent.Core.Web.Browsing;

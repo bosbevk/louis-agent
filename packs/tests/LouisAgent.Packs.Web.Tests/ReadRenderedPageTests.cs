@@ -1,19 +1,11 @@
 using LouisAgent.Core.Config.Limits;
-using LouisAgent.Core.Pricing.Rates;
 using System.Net;
-using System.Text;
 using System.Text.Json;
-using LouisAgent.Abstractions.Web.Rendering;
 using LouisAgent.Core.Config;
-using LouisAgent.Core.Prompting;
-using LouisAgent.Core.Agent;
-using Microsoft.Extensions.AI;
-using LouisAgent.Core.Web;
+using LouisAgent.Core.Web.Abstractions.Rendering;
 using LouisAgent.Core.Web.Fetching;
-using LouisAgent.Core.Web.Search;
 using LouisAgent.Core.Web.Rendering;
 using LouisAgent.Core.Web.Rendering.Providers;
-using LouisAgent.Core.Web.Search.Providers;
 using static LouisAgent.Packs.Web.Tests.FakeWeb;
 
 namespace LouisAgent.Packs.Web.Tests;

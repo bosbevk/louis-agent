@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The web contracts the agent's web access and a pack that reads the web share: the messages and their holes,
+       the provider choices, the reading helpers, the exceptions and the fallbacks. It references only
+       LouisAgent.Abstractions, never Core, so a pack may reference it. The interfaces the pack contract names stay
+       in Abstractions, with the contract. -->
+  <PropertyGroup>
+    <RootNamespace>LouisAgent.Core.Web.Abstractions</RootNamespace>
+    <IsPackable>true</IsPackable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\LouisAgent.Abstractions\LouisAgent.Abstractions.csproj" />
+  </ItemGroup>
+
+</Project>

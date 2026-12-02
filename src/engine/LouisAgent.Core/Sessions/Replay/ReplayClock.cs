@@ -1,10 +1,10 @@
 using System.Collections.Concurrent;
 using LouisAgent.Abstractions.Messages;
-using LouisAgent.Abstractions.Web.Messages;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Messages;
 using LouisAgent.Core.Sessions.Replay.Store;
+using LouisAgent.Core.Web.Abstractions.Messages;
 
 namespace LouisAgent.Core.Sessions.Replay;
 

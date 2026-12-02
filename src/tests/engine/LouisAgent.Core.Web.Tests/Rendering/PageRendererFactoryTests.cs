@@ -1,8 +1,8 @@
 using LouisAgent.Abstractions.Web.Browsing;
-using LouisAgent.Abstractions.Web.Choices;
-using LouisAgent.Abstractions.Web.Rendering;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Limits;
+using LouisAgent.Core.Web.Abstractions.Choices;
+using LouisAgent.Core.Web.Abstractions.Rendering;
 using LouisAgent.Core.Web.Rendering;
 using LouisAgent.Core.Web.Rendering.Providers;
 

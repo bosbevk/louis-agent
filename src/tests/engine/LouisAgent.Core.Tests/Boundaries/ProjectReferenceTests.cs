@@ -194,17 +194,28 @@ public class ProjectReferenceTests
         referencedFile.StartsWith("demos/", StringComparison.Ordinal) ||
         referencedFile.StartsWith("packs/", StringComparison.Ordinal);
 
+    /// <summary>The packs that read the web, and so take the web contracts beside the shared ones.</summary>
+    private static readonly string[] WebPacks = ["LouisAgent.Packs.Web"];
+
     /// <summary>
-    /// A pack is just tools: it takes the contracts and nothing of the engine, so it ships as a package of its own.
+    /// A pack is just tools: it takes the shared contracts, and the web contracts where it reads the web, and nothing
+    /// of the engine, so it ships as a package of its own. The list says what a pack may lean on, not what it may not.
     /// </summary>
     /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0074-the-folders-say-what-ships.md">ADR 0074: framework and implementation are split</seealso>
     [Test]
-    public void APack_ReferencesTheContracts_NotTheEngine()
+    public void APack_ReferencesOnlyTheContractsItIsAllowed()
     {
-        var found = PackProjects()
-            .Where(project => project.References.Any(reference => reference.Target == "LouisAgent.Core"))
-            .Select(project => project.Where);
+        Assert.Multiple(() =>
+        {
+            foreach (var pack in PackProjects())
+            {
+                string name = Path.GetFileNameWithoutExtension(pack.Where);
+                string[] allowed = WebPacks.Contains(name)
+                    ? ["LouisAgent.Abstractions", "LouisAgent.Core.Web.Abstractions"]
+                    : ["LouisAgent.Abstractions"];
 
-        Assert.That(found, Is.Empty);
+                Assert.That(pack.References.Select(reference => reference.Target), Is.EquivalentTo(allowed), name);
+            }
+        });
     }
 }

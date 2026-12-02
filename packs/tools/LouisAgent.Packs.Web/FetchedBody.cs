@@ -1,8 +1,8 @@
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Messages.Holes.Files;
-using LouisAgent.Abstractions.Web.Messages;
-using LouisAgent.Abstractions.Web.Messages.Holes.Fetch;
-using LouisAgent.Abstractions.Web.Reading;
+using LouisAgent.Core.Web.Abstractions.Messages;
+using LouisAgent.Core.Web.Abstractions.Messages.Holes.Fetch;
+using LouisAgent.Core.Web.Abstractions.Reading;
 
 namespace LouisAgent.Packs.Web;
 

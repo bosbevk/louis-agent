@@ -13,6 +13,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\LouisAgent.Core\LouisAgent.Core.csproj" />
+    <ProjectReference Include="..\LouisAgent.Core.Web.Abstractions\LouisAgent.Core.Web.Abstractions.csproj" />
   </ItemGroup>
 
   <ItemGroup>

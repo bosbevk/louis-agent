@@ -1,11 +1,10 @@
 using System.Net;
-using System.Net.Http.Json;
 using System.Net.Sockets;
 using System.Text.Json;
 using LouisAgent.Abstractions.Messages;
-using LouisAgent.Abstractions.Web.Browsing;
-using LouisAgent.Abstractions.Web.Messages;
-using LouisAgent.Abstractions.Web.Messages.Holes.Rendering;
+using LouisAgent.Core.Web.Abstractions.Browsing;
+using LouisAgent.Core.Web.Abstractions.Messages;
+using LouisAgent.Core.Web.Abstractions.Messages.Holes.Rendering;
 using PuppeteerSharp;
 
 namespace LouisAgent.Core.Web.Browsing.Chrome;

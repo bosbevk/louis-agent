@@ -1,10 +1,10 @@
 using LouisAgent.Abstractions.Web.Browsing;
-using LouisAgent.Abstractions.Web.Choices;
 using LouisAgent.Abstractions.Web.Search;
 using LouisAgent.Core.Agent.Toolsets;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Sessions.Replay.Store;
+using LouisAgent.Core.Web.Abstractions.Choices;
 using LouisAgent.Core.Web.Browsing;
 using LouisAgent.Core.Web.Browsing.Chrome;
 using LouisAgent.Core.Web.Replay;

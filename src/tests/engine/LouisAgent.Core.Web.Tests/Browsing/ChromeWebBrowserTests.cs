@@ -1,13 +1,12 @@
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
-using LouisAgent.Abstractions.Web.Browsing;
-using LouisAgent.Abstractions.Web.Messages;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Config.Limits;
+using LouisAgent.Core.Web.Abstractions.Browsing;
+using LouisAgent.Core.Web.Abstractions.Messages;
 using LouisAgent.Core.Web.Browsing;
 using LouisAgent.Core.Web.Browsing.Chrome;
-using LouisAgent.Testing;
 
 namespace LouisAgent.Core.Web.Tests.Browsing;
 

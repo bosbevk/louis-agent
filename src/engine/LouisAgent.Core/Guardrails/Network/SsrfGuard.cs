@@ -2,8 +2,7 @@ using System.Net;
 using System.Net.Sockets;
 using LouisAgent.Abstractions.Guardrails.Messages;
 using LouisAgent.Abstractions.Messages;
-using LouisAgent.Abstractions.Web.Fetching;
-using LouisAgent.Core.Messages;
+using LouisAgent.Core.Web.Abstractions.Fetching;
 
 namespace LouisAgent.Core.Guardrails.Network;
 /// <summary>

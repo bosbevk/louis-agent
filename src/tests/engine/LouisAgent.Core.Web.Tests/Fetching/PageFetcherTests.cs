@@ -1,11 +1,11 @@
 using LouisAgent.Abstractions.Messages;
 using System.Net;
 using System.Text;
-using LouisAgent.Abstractions.Web.Fetching;
-using LouisAgent.Abstractions.Web.Messages;
-using LouisAgent.Abstractions.Web.Messages.Holes.Redirects;
-using LouisAgent.Abstractions.Web.Messages.Holes.Robots;
 using LouisAgent.Core.Config.Limits;
+using LouisAgent.Core.Web.Abstractions.Fetching;
+using LouisAgent.Core.Web.Abstractions.Messages;
+using LouisAgent.Core.Web.Abstractions.Messages.Holes.Redirects;
+using LouisAgent.Core.Web.Abstractions.Messages.Holes.Robots;
 using LouisAgent.Core.Web.Fetching;
 using LouisAgent.Core.Web.Robots;
 
