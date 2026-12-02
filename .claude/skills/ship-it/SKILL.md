@@ -73,9 +73,7 @@ Run `git fetch origin main` and look at `origin/main`. The local `main` can be h
    `dotnet test louis-agent-solution.sln --filter "Category!=Integration"`.
 4. **When the branch changed a public type or signature of a package**, run the packages' tests too, which no unit
    test stands in for: they pack the framework and build programs outside the repository on it, and CI runs them
-   after the unit tests. `dotnet test src/tests/packages/LouisAgent.Packages.IntegrationTests`. CL81 made a
-   limits object required and passed every unit test, while CI's packages tests failed on the two outside programs
-   that still called the old signature.
+   after the unit tests. `dotnet test src/tests/packages/LouisAgent.Packages.IntegrationTests`.
 5. **Ask Louis for the push.**
 
 **A cloud thread runs the full suite on GitHub** (Louis's pick, 2026-11-21). It merges `main` in, runs the tests
@@ -125,6 +123,10 @@ A fix, on Louis's "merge that". Its commit message takes the shape above,
 `fix(fx204): the guide's bar no longer crashes when an answer grows a form`, with the why in its body and the co-author line as its last. Then `git fetch origin main` and a merge of
 `origin/main`, the build of the whole solution, and the full suite of unit tests, every test project passing.
 Only then the push, the pull request, and a merge commit, since he said "merge".
+
+CL81 shows step 4's worth. It made a limits object a required parameter of `AgentEngine.CreateBuilder`, and every
+unit test passed, but CI's packages tests failed: the two programs they build outside the repository still called
+the old signature from inside a string no compiler of the solution reads.
 
 ## References
 

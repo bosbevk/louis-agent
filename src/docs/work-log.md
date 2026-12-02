@@ -151,7 +151,7 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | CL76 | Split `FrameworkFeatures` by area before 200 lines | Cleanups |
 | CL83 | Less to read: one record, a sentence a row and a lesson, a short page per skill; six children | Cleanups |
 | CL84 | Split `DotNetTools` by what its tools do, so it leaves the file-size list (315 lines of code where 200 is the limit) | Later |
-| CL85 | The labels a tool builds in C# made message members (ADR 0009): a file's details, Python's and bash's info, the repository overview | Later |
+| CL85 | The labels a tool builds in C# made message members (ADR 0009): a file's details, Python's and bash's info, the shell and dotnet tools' `--- output ---` and `Executable:` lines, the repository overview | Later |
 | CL86 | The shared chat's words, `ChatText`, made a `PartWords` dictionary factory (ADR 0132), so each word has its key and a site's copy is one map | Later |
 
 ## Features (192 done)

@@ -72,7 +72,7 @@ tool (`/draw-a-diagram`), never Mermaid, and a rewrite keeps every picture the d
 | Speak to the reader | "you", not "we" or "the developer" | Google, *Highlights*; Bhatti, *Docs for Developers* |
 | Active voice, present tense | "The engine runs the tool", not "The tool is run" or "will run" | Google; Microsoft, *Writing tips* |
 | Lead with what matters | The point first, the detail after; no warm-up, no "this section describes" | Microsoft, *Top 10 tips*; Google, "don't pre-announce" |
-| Conditions before instructions | "To see the values, set `LOG_CONTENT=full`", not the other way round | Google |
+| Conditions before instructions | "To see the values, set `Agent:LogContent` to `full`", not the other way round | Google |
 | Short sentences | Split a sentence with many commas, or over 25 words | Microsoft; GOV.UK |
 | One term per concept | A step is never also a stage or a task, across the whole doc | Microsoft, *Writing tips* |
 | A term explained the first time | Say what "golden file" means where it first appears | Our docs rules |
