@@ -66,8 +66,7 @@ internal sealed class SkillDecisions(Func<SkillLibrary> library)
     private SkillDecisionReceipt KeepForThisChat(Conversation? chat, string name, string? hash)
     {
         if (!library().IsDraft(name)) return Refused(SkillDecisionStatus.NoDraft, name);
-        if (chat is null || !(chat.DraftsAwaitingDecision.Contains(name) || chat.Drafts.ContainsKey(name)))
-            return Refused(SkillDecisionStatus.NotThisChats, name);
+        if (chat is null || !MadeTheWaitingDraft(chat, name)) return Refused(SkillDecisionStatus.NotThisChats, name);
 
         var status = library().Keep(name, hash, kept => chat.KeepForThisChat(name, kept));
         if (status != SkillDecisionStatus.Decided) return Refused(status, name);
@@ -78,6 +77,14 @@ internal sealed class SkillDecisions(Func<SkillLibrary> library)
         return new SkillDecisionReceipt(SkillDecisionStatus.Decided,
             MessageText.Format(UserText.DraftKeptForThisChat, kept));
     }
+
+    /// <summary>
+    /// The version waiting is this chat's: it waits on it, or it is the very version the chat kept, never another
+    /// chat's newer draft of the name.
+    /// </summary>
+    private bool MadeTheWaitingDraft(Conversation chat, string name) =>
+        chat.DraftsAwaitingDecision.Contains(name) ||
+        (chat.Drafts.TryGetValue(name, out var kept) && kept == library().HashOf(name));
 
     /// <summary>
     /// A decision taken: the draft is no longer this chat's to wait on, and its model reads the note on its next turn,

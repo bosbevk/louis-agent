@@ -20,6 +20,7 @@ using LouisAgent.Core.Pricing.Rates;
 using LouisAgent.Core.Agent.Tools;
 using LouisAgent.Core.Agent.Turns.Guards;
 using LouisAgent.Core.Prompting;
+using LouisAgent.Core.Prompting.Headers.Agent.Library;
 using LouisAgent.Core.Usage.Records;
 using LouisAgent.Core.Usage.Sessions;
 using Microsoft.Extensions.AI;
@@ -267,10 +268,11 @@ public sealed class AgentEngine
     public string? DraftHash(string name) => _skills.Library.HashOf(name)?.Value;
 
     /// <summary>
-    /// What a draft does, as its maker wrote it, for the card that asks about it; none when no draft has the name.
+    /// What a waiting draft does, as its maker wrote it, with the hash of that version, for the card that asks about
+    /// it; none when no draft has the name.
     /// </summary>
-    public string? DescribeDraft(string name) =>
-        _skills.Library.Drafts.FirstOrDefault(draft => draft.Name == name)?.Description;
+    public WaitingDraft? DraftWaiting(string name) =>
+        _skills.Library.ReadDraft(name, (draft, hash) => new WaitingDraft(draft.Description, hash.Value));
 
     /// <summary>
     /// The turn the kept answers send, once every request has its answer, streamed as a prompt's is: the approved

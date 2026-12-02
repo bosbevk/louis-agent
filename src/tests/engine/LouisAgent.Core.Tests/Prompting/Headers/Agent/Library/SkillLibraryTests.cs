@@ -217,6 +217,22 @@ public class SkillLibraryTests
         Assert.That(Directory.EnumerateFileSystemEntries(Path.Combine(_skills, "drafts", ".staging")), Is.Empty);
     }
 
+    /// <summary>A waiting draft is read with the hash of what was read; a name with no draft reads as none.</summary>
+    [Test]
+    public void AWaitingDraft_IsReadWithItsHash()
+    {
+        Skill(Path.Combine("drafts", "line-count"));
+        var library = SkillLibrary.Read(_skills);
+
+        string? read = library.ReadDraft("line-count", (skill, hash) => $"{skill.Description} {hash.Value}");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(read, Is.EqualTo($"Counts. {library.HashOf("line-count")!.Value}"));
+            Assert.That(library.ReadDraft("nothing", (skill, _) => skill.Name), Is.Null);
+        });
+    }
+
     /// <summary>The drafts waiting on disk, each with its example, for <c>/skills</c>.</summary>
     [Test]
     public void TheDrafts_AreTheOnesWaiting()

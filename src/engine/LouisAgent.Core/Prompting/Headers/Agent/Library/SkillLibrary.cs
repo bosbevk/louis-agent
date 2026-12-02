@@ -87,6 +87,21 @@ public sealed class SkillLibrary
         return Directory.Exists(draft) ? SkillDraftHash.Of(name, draft) : null;
     }
 
+    /// <summary>
+    /// Reads the draft waiting by this name with its hash, in one step no new draft can land in, so what is read is the
+    /// version the hash names; none when no draft has the name.
+    /// </summary>
+    public T? ReadDraft<T>(string name, Func<Skill, SkillDraftHash, T> read) where T : class
+    {
+        string draft = Path.Combine(_skillsFolder, SkillFiles.DraftSkill(name));
+        lock (_drafts)
+        {
+            if (!Directory.Exists(draft)) return null;
+
+            return read(SkillReader.Read(draft, SkillState.Drafted), SkillDraftHash.Of(name, draft));
+        }
+    }
+
     /// <summary>The drafts waiting in the skills folder, by name, for <c>/skills</c>.</summary>
     public IReadOnlyList<Skill> Drafts =>
         SkillsIn(Path.Combine(_skillsFolder, SkillFiles.DraftsFolder), SkillState.Drafted);

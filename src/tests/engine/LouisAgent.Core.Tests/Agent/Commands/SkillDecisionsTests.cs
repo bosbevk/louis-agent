@@ -174,6 +174,25 @@ public class SkillDecisionsTests
     }
 
     /// <summary>
+    /// A chat that kept one version can't keep another chat's newer draft of the name: only the chat that made the
+    /// version waiting keeps it.
+    /// </summary>
+    [Test]
+    public void OnlyThisChat_OnAnotherChatsNewerDraft_IsRefused()
+    {
+        var engine = Engine();
+        var keeper = engine.StartConversation();
+        keeper.AwaitDecision(Draft);
+        engine.DecideSkill(keeper, Draft, SkillDecision.ThisChatOnly, Hash());
+        File.WriteAllText(Path.Combine(_skills, "drafts", Draft, "scripts", "run.py"), "print(3)");
+        engine.StartConversation().AwaitDecision(Draft);
+
+        var receipt = engine.DecideSkill(keeper, Draft, SkillDecision.ThisChatOnly, Hash());
+
+        Assert.That(receipt.Status, Is.EqualTo(SkillDecisionStatus.NotThisChats));
+    }
+
+    /// <summary>
     /// An approval or a keep for another version of the draft than the one waiting is refused as changed: nothing
     /// moves, the draft still waits, and the chat's model is told nothing.
     /// </summary>

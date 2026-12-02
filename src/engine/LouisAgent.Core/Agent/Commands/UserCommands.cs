@@ -79,19 +79,15 @@ internal sealed class UserCommands(
     /// </summary>
     private string Shown(string name)
     {
-        var hash = library().HashOf(name);
-        var draft = library().Drafts.FirstOrDefault(skill => skill.Name == name);
-        if (hash is null || draft is null)
-        {
-            var missing = new NoDraftNamedHoles(name);
-            return MessageText.Format(UserText.NoDraftNamed, missing);
-        }
-
-        var shown = new DraftShownHoles(name, hash.Short,
+        // The files are read with the hash, in one step, so the hash shown is the version the person reads.
+        var shown = library().ReadDraft(name, (draft, hash) => new DraftShownHoles(name, hash.Short,
             File.ReadAllText(Path.Combine(draft.Folder, PromptFileName.Skill.Wire())),
             SkillFiles.ParametersFile, File.ReadAllText(Path.Combine(draft.Folder, SkillFiles.ParametersFile)),
-            Path.GetRelativePath(draft.Folder, draft.Script).Replace('\\', '/'), File.ReadAllText(draft.Script));
-        return MessageText.Format(UserText.DraftShown, shown);
+            Path.GetRelativePath(draft.Folder, draft.Script).Replace('\\', '/'), File.ReadAllText(draft.Script)));
+        if (shown is not null) return MessageText.Format(UserText.DraftShown, shown);
+
+        var missing = new NoDraftNamedHoles(name);
+        return MessageText.Format(UserText.NoDraftNamed, missing);
     }
 
     /// <summary>
