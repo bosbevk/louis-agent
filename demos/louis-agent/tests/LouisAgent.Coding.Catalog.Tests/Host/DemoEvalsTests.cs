@@ -1,7 +1,9 @@
+using Microsoft.Extensions.Configuration;
+
 namespace LouisAgent.Coding.Tests.Host;
 
 /// <summary>
-/// The demo's API host takes the evals as the two sites' hosts do (F126.5.3): their services and routes behind the
+/// The demo's API host takes the evals as the two sites' hosts do: their services and routes behind the
 /// admin key, and a data folder where their runs and recordings are kept, so the triage team is measured on the host
 /// that runs it. The routes themselves are <c>LouisAgent.Api.Evals</c>'s, tested there.
 /// </summary>
@@ -16,8 +18,10 @@ public class DemoEvalsTests
     [Test]
     public void TheProgram_TakesTheEvals_BehindTheAdminKey()
     {
-        string program = File.ReadAllText(Path.Combine(TestPaths.RepoRoot,
-            "demos/louis-agent/hosts/LouisAgent.CodingApi/Program.cs"));
+        // The program and the composition it hands the builder, read as one.
+        string host = Path.Combine(TestPaths.RepoRoot, "demos/louis-agent/hosts/LouisAgent.CodingApi");
+        string program = string.Concat(File.ReadAllText(Path.Combine(host, "Program.cs")),
+            File.ReadAllText(Path.Combine(host, "CodingApiComposition.cs")));
 
         Assert.Multiple(() =>
         {
@@ -28,20 +32,33 @@ public class DemoEvalsTests
     }
 
     /// <summary>
-    /// The compose service keeps the evals' runs and recordings under the demo's git-ignored data, and names itself as
-    /// a peer, so the triage manager can ask its roles on the same host (Louis's pick, "Self as the demo's peer").
+    /// In compose the API keeps the evals' runs and recordings under the demo's git-ignored data, from its Docker
+    /// settings, and names itself as a peer, so the triage manager can ask its roles on the same host.
     /// </summary>
-    [TestCase("SITE_DATA_DIRECTORY: /workspace/demos/louis-agent/data")]
-    [TestCase("REPLAY_DIRECTORY: /workspace/demos/louis-agent/data/recordings")]
-    [TestCase("AGENT_PEERS: ${AGENT_PEERS:-self=http://localhost:8080}")]
-    public void TheService_KeepsTheEvalsData(string line) =>
-        Assert.That(Lines("demos/louis-agent/docker/docker-compose.yml"), Does.Contain(line));
+    [TestCase("Evals:DataFolder", "/workspace/demos/louis-agent/data")]
+    [TestCase("Agent:ReplayDirectory", "/workspace/demos/louis-agent/data/recordings")]
+    public void InCompose_ItKeepsTheEvalsData(string key, string value) =>
+        Assert.That(SettingsOf("appsettings.Docker.json")[key], Is.EqualTo(value));
 
-    /// <summary>The run profile keeps them in the same folder, so a debug run sees what the container does.</summary>
-    [TestCase("\"SITE_DATA_DIRECTORY\": \"../../data\",")]
-    [TestCase("\"REPLAY_DIRECTORY\": \"../../data/recordings\",")]
-    [TestCase("\"AGENT_PEERS\": \"self=http://127.0.0.1:5081\"")]
-    public void TheRunProfile_KeepsTheEvalsData(string line) =>
-        Assert.That(Lines("demos/louis-agent/hosts/LouisAgent.CodingApi/Properties/launchSettings.json"),
-            Does.Contain(line));
+    /// <summary>The compose service names the API itself as its peer, unless the shell names another.</summary>
+    [Test]
+    public void TheService_NamesItselfAsAPeer() =>
+        Assert.That(Lines("demos/louis-agent/docker/docker-compose.yml"),
+            Does.Contain("Agent__AgentPeers__self: ${AGENT_PEER_SELF:-http://localhost:8080}"));
+
+    /// <summary>One of the coding API's settings files, read as its host reads it.</summary>
+    private static IConfiguration SettingsOf(string file) =>
+        new ConfigurationBuilder()
+            .AddJsonFile(Path.Combine(TestPaths.RepoRoot, "demos/louis-agent/hosts/LouisAgent.CodingApi", file))
+            .Build();
+
+    /// <summary>
+    /// A local run keeps them in the same folder, from the program's development settings, so a debug run sees what
+    /// the container does.
+    /// </summary>
+    [TestCase("Evals:DataFolder", "../../data")]
+    [TestCase("Agent:ReplayDirectory", "../../data/recordings")]
+    [TestCase("Agent:AgentPeers:self", "http://127.0.0.1:5081")]
+    public void ALocalRun_KeepsTheEvalsData(string key, string value) =>
+        Assert.That(SettingsOf("appsettings.Development.json")[key], Is.EqualTo(value));
 }

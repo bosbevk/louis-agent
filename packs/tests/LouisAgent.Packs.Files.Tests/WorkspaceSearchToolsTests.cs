@@ -3,8 +3,8 @@ using LouisAgent.Packs.Files;
 namespace LouisAgent.Packs.Files.Tests;
 
 /// <summary>
-/// The files toolset's search across the tree (CL15): text in files, and files by name. A hit shows where the text is,
-/// and a giant line shows only the part around the match, marked as cut (FX243).
+/// The files toolset's search across the tree: text in files, and files by name. A hit shows where the text is, a
+/// giant line shows only the part around the match, marked as cut, and a find stops at its cap.
 /// </summary>
 public class WorkspaceSearchToolsTests
 {
@@ -144,8 +144,8 @@ public class WorkspaceSearchToolsTests
     }
 
     /// <summary>
-    /// FX243: a line longer than a hit shows, such as a recording's one-line JSON, comes back as the part around the
-    /// match, marked as cut with its full length, so one hit can't flood the answer; a normal line comes back whole.
+    /// A line longer than a hit shows, such as a recording's one-line JSON, comes back as the part around the match,
+    /// marked as cut with its full length, so one hit can't flood the answer; a normal line comes back whole.
     /// </summary>
     [Test]
     public void AGiantLine_ComesBackCutAroundTheMatch_AndSaysSo()
@@ -178,7 +178,7 @@ public class WorkspaceSearchToolsTests
     }
 
     /// <summary>
-    /// FX244: a search can stay inside one folder, such as the department's repository a case names, so it finds only
+    /// A search can stay inside one folder, such as the department's repository a case names, so it finds only
     /// what's there; a folder outside the workspace is refused.
     /// </summary>
     [Test]
@@ -199,6 +199,28 @@ public class WorkspaceSearchToolsTests
                 Assert.That(inside, Does.Contain("OrderTotal.cs:1").And.Not.Contain("notes.md"));
                 Assert.That(() => tools.SearchWorkspace("Codes", searchPath: ".."), Throws.ArgumentException);
             });
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    /// <summary>A find stops at its cap and says the count it stopped at.</summary>
+    [Test]
+    public void AFind_StopsAtItsCap_NamingIt()
+    {
+        string root = Path.Combine(Path.GetTempPath(), $"louis-agent-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(root);
+        for (int i = 0; i <= WorkspaceSearchTools.MostFiles; i++)
+            File.WriteAllText(Path.Combine(root, $"f{i:D4}.txt"), "");
+
+        try
+        {
+            string found = new WorkspaceSearchTools(root).FindFiles("*.txt");
+            string cut = $"[results truncated at {WorkspaceSearchTools.MostFiles} files]";
+
+            Assert.That(found.TrimEnd(), Does.EndWith(cut));
         }
         finally
         {

@@ -1,7 +1,10 @@
 using System.Net;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Catalog;
+using LouisAgent.Core.Config.Settings;
 using LouisAgent.Core.Hosting.Builder;
+using LouisAgent.Mcp.Config;
+using LouisAgent.Testing.Settings;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
@@ -13,9 +16,9 @@ using ModelContextProtocol.Server;
 namespace LouisAgent.Mcp.Tests.Hosting;
 
 /// <summary>
-/// The MCP server runs on the program's one host (F140.2, Louis's pick C2 of #604's review: "Make removing this second
-/// host an explicit F140.2 requirement"): the builder is the one the transport needs, and the MCP SDK, the tool host
-/// and the catalogue's tools are registered on its own services, so nothing builds a second host.
+/// The MCP server runs on the program's one host: the builder is the one the transport needs, the MCP SDK, the tool
+/// host and the catalogue's tools are registered on its own services, so nothing builds a second host, and over HTTP
+/// it is behind its own key, read from the host's <c>Mcp</c> settings.
 /// </summary>
 [NonParallelizable]
 public class McpOnTheBuilderTests
@@ -23,72 +26,109 @@ public class McpOnTheBuilderTests
     /// <summary>The MCP key the HTTP test's server takes.</summary>
     private const string McpKey = "mcp-key-for-the-tests";
 
+    /// <summary>The command line that names the HTTP transport.</summary>
+    private static readonly string[] OverHttp = ["--Mcp:Transport=http"];
+
     private string? _transport;
 
-    /// <summary>Keeps the transport the machine had.</summary>
+    /// <summary>Keeps the transport the machine had, and clears it so it can't decide a test.</summary>
     [SetUp]
-    public void KeepTheTransport() => _transport = Environment.GetEnvironmentVariable("MCP_TRANSPORT");
+    public void KeepTheTransport()
+    {
+        _transport = Environment.GetEnvironmentVariable("Mcp__Transport");
+        Environment.SetEnvironmentVariable("Mcp__Transport", null);
+    }
 
     /// <summary>Puts the transport back.</summary>
     [TearDown]
-    public void PutTheTransportBack() => Environment.SetEnvironmentVariable("MCP_TRANSPORT", _transport);
+    public void PutTheTransportBack() => Environment.SetEnvironmentVariable("Mcp__Transport", _transport);
 
-    /// <summary>Stdio, the default, is served from .NET's console host, and HTTP from a web host.</summary>
-    [TestCase(null, typeof(HostApplicationBuilder))]
-    [TestCase("http", typeof(WebApplicationBuilder))]
-    public void TheBuilder_IsTheOneTheTransportNeeds(string? transport, Type builder)
+    /// <summary>The MCP server's section, its key and transport among it, is recorded with its options type.</summary>
+    [Test]
+    public void TheMcpSection_IsRecorded()
     {
-        Environment.SetEnvironmentVariable("MCP_TRANSPORT", transport);
+        var agent = new LouisAgentBuilder();
 
-        Assert.That(McpHost.CreateBuilder([]), Is.InstanceOf(builder));
+        agent.Mcp();
+
+        Assert.That(Sections.BoundIn(agent.Services),
+            Is.EqualTo(new[] { new BoundSection(McpSettings.Section, typeof(McpSettings)) }));
     }
 
+    /// <summary>Stdio, the default, is served from .NET's console host, and HTTP from a web host.</summary>
+    [TestCase(new string[0], typeof(HostApplicationBuilder))]
+    [TestCase(new[] { "--Mcp:Transport=http" }, typeof(WebApplicationBuilder))]
+    public void TheBuilder_IsTheOneTheTransportNeeds(string[] args, Type builder) =>
+        Assert.That(McpHost.CreateBuilder(args), Is.InstanceOf(builder));
+
     /// <summary>
-    /// Over HTTP the server is behind the key before it maps MCP: a call without the key is turned away and one with
-    /// it reaches the server; and the host is disposed once the run ends.
+    /// Over HTTP the server is behind the key in <c>Mcp:ApiKey</c> before it maps MCP: a call without the key is
+    /// turned away and one with it reaches the server; and the host is disposed once the run ends.
     /// </summary>
     [Test]
     public async Task OverHttp_TheKeyComesFirst_AndTheHostIsDisposedAfter()
     {
-        Environment.SetEnvironmentVariable("MCP_TRANSPORT", "http");
-        string? key = Environment.GetEnvironmentVariable("MCP_API_KEY");
-        string? auth = Environment.GetEnvironmentVariable("AGENT_AUTH");
-        Environment.SetEnvironmentVariable("MCP_API_KEY", McpKey);
-        // Cleared, so a machine with AGENT_AUTH=off, which opens the server on purpose, can't make the key's test pass.
-        Environment.SetEnvironmentVariable("AGENT_AUTH", null);
-        try
-        {
-            var builder = (WebApplicationBuilder)McpHost.CreateBuilder([]);
-            builder.WebHost.UseTestServer();
-            builder.AddLouisAgent(agent => agent.Mcp().AddCatalog(AgentCatalog.CoreOnly));
-            var disposed = new DisposeRecord();
-            builder.Services.AddSingleton(_ => disposed);
-            HttpStatusCode? without = null, with = null;
+        var builder = HttpBuilder(("Mcp:ApiKey", McpKey));
+        var disposed = new DisposeRecord();
+        builder.Services.AddSingleton(_ => disposed);
+        HttpStatusCode? without = null, with = null;
 
-            await builder.RunMcpAsync(async host =>
-            {
-                host.Services.GetRequiredService<DisposeRecord>();
-                await host.StartAsync();
-                using var client = ((WebApplication)host).GetTestClient();
-                without = (await client.PostAsync("/", new StringContent("{}"))).StatusCode;
-                var keyed = new HttpRequestMessage(HttpMethod.Post, "/") { Content = new StringContent("{}") };
-                keyed.Headers.Add("x-api-key", McpKey);
-                with = (await client.SendAsync(keyed)).StatusCode;
-                await host.StopAsync();
-            });
-
-            Assert.Multiple(() =>
-            {
-                Assert.That(without, Is.EqualTo(HttpStatusCode.Unauthorized));
-                Assert.That(with, Is.Not.EqualTo(HttpStatusCode.Unauthorized), "the key reaches the server");
-                Assert.That(disposed.Done, Is.True, "the host was disposed");
-            });
-        }
-        finally
+        await builder.RunMcpAsync(async host =>
         {
-            Environment.SetEnvironmentVariable("MCP_API_KEY", key);
-            Environment.SetEnvironmentVariable("AGENT_AUTH", auth);
-        }
+            host.Services.GetRequiredService<DisposeRecord>();
+            await host.StartAsync();
+            using var client = ((WebApplication)host).GetTestClient();
+            without = (await client.PostAsync("/", new StringContent("{}"))).StatusCode;
+            var keyed = new HttpRequestMessage(HttpMethod.Post, "/") { Content = new StringContent("{}") };
+            keyed.Headers.Add("x-api-key", McpKey);
+            with = (await client.SendAsync(keyed)).StatusCode;
+            await host.StopAsync();
+        });
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(without, Is.EqualTo(HttpStatusCode.Unauthorized));
+            Assert.That(with, Is.Not.EqualTo(HttpStatusCode.Unauthorized), "the key reaches the server");
+            Assert.That(disposed.Done, Is.True, "the host was disposed");
+        });
+    }
+
+    /// <summary>
+    /// The MCP server has its own key: with none in <c>Mcp:ApiKey</c> it won't start over HTTP, naming that setting,
+    /// even when the API's key is set.
+    /// </summary>
+    [Test]
+    public void OverHttp_WithoutItsOwnKey_ItWontStart_EvenWithTheApisKey()
+    {
+        var builder = HttpBuilder(("Api:ApiKey", "the-apis-key"));
+
+        var refused = Assert.ThrowsAsync<InvalidOperationException>(() => builder.RunMcpAsync(_ => Task.CompletedTask));
+
+        Assert.That(refused!.Message, Does.Contain("Mcp:ApiKey"));
+    }
+
+    /// <summary>With <c>Mcp:Auth</c> off, the server starts over HTTP without a key, on purpose.</summary>
+    [Test]
+    public void OverHttp_WithAuthOff_ItStartsWithoutAKey()
+    {
+        var builder = HttpBuilder(("Mcp:Auth", "off"));
+
+        Assert.DoesNotThrowAsync(() => builder.RunMcpAsync(_ => Task.CompletedTask));
+    }
+
+    /// <summary>
+    /// The web host the HTTP transport builds, on a test server, with the core tools and only the settings given: a
+    /// machine's own MCP settings are cleared, so they can't decide a test.
+    /// </summary>
+    private static WebApplicationBuilder HttpBuilder(params (string Key, string Value)[] settings)
+    {
+        var builder = (WebApplicationBuilder)McpHost.CreateBuilder(OverHttp);
+        builder.WebHost.UseTestServer();
+        builder.Configuration["Mcp:ApiKey"] = "";
+        builder.Configuration["Mcp:Auth"] = "required";
+        foreach (var (key, value) in settings) builder.Configuration[key] = value;
+        builder.AddLouisAgent(agent => agent.Mcp().AddCatalog(AgentCatalog.CoreOnly));
+        return builder;
     }
 
     /// <summary>
@@ -98,7 +138,6 @@ public class McpOnTheBuilderTests
     [Test]
     public void TheServer_IsOnTheProgramsOwnHost_WithTheCataloguesTools()
     {
-        Environment.SetEnvironmentVariable("MCP_TRANSPORT", null);
         var builder = McpHost.CreateBuilder([]);
         builder.AddLouisAgent(agent => agent.Mcp().AddCatalog(AgentCatalog.CoreOnly));
         using var host = ((HostApplicationBuilder)builder).Build();

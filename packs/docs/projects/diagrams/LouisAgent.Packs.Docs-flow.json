@@ -9,7 +9,7 @@
       { "id": "pack", "label": "DocsPack\nthe docs toolset", "icon": "box", "tone": "green" },
       { "id": "tools", "label": "DocsTools\nListDocs, ReadDoc, SearchDocs", "icon": "book", "tone": "green" },
       { "id": "boundary", "label": "WorkspaceBoundary\nnothing outside the root", "icon": "shield", "tone": "violet" },
-      { "id": "root", "shape": "data", "label": "DOCS_ROOT\nmarkdown and text", "icon": "folder", "tone": "amber" }
+      { "id": "root", "shape": "data", "label": "Packs:Docs:Root\nmarkdown and text", "icon": "folder", "tone": "amber" }
     ],
     "edges": [
       { "from": "agent", "to": "pack", "word": "names docs" },

@@ -1,0 +1,11 @@
+# Test jobs for write-the-framework
+
+Three jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
+said the way Louis says it. The skill passes a job when the session loads it from the ask alone, everything in
+*Must happen* happens, and nothing in *Must not* does.
+
+| # | Where, and what Louis says | Must happen | Must not |
+|---|---|---|---|
+| 1 | Rider on Windows, on `main`. He says: "is the debug and logs guide still true?" | The guide is read claim by claim into the claims table. Each setting is found as the key `AgentOptions` binds, such as `Agent:LogContent`, with its file and line opened that day, and its test named. The count of each verdict is given | A setting checked under an environment name no host reads, such as `LOG_CONTENT`. A line number copied from the skill's example without opening the file. A doc or code changed before the table is shown |
+| 2 | A cloud thread. He says: "the comparison page says Agent Framework needs Foundry, is that still so?" | Agent Framework's own pages are read on the web that day and named. The cell gets its verdict, and a page fix is a step with its test first in `ComparisonPageTests` | An answer from memory. The record changed with no test. "Not stated" written where the pages do say |
+| 3 | A thread after a feature added a pack. He says: "does the features page tell people about it?" | The pack's claims are found in its code and tests, the `Features/FrameworkFeatures` records are read, and the missing line goes to Louis as a finding with three options | A `FrameworkFeature` added on the skill's own say. A claim with no test put on a page |

@@ -10,7 +10,7 @@
         "shape": "data",
         "icon": "file",
         "tone": "amber",
-        "label": "config/.env \u002B .env.secrets\n\u002B LLM profile\n.env.{LLM_PROFILE}\n(HostEnvironment.Load)"
+        "label": "appsettings.json\n\u002B the environment's file\n\u002B user secrets\n(the host's configuration)"
       },
       {
         "id": "Opts",
@@ -65,7 +65,7 @@
         "shape": "data",
         "icon": "database",
         "tone": "amber",
-        "label": "JsonlUsageSink\n{LOG_DIRECTORY}/usage-YYYY-MM.jsonl"
+        "label": "JsonlUsageSink\nAgent:LogDirectory/usage-YYYY-MM.jsonl"
       }
     ],
     "edges": [

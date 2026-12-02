@@ -1298,6 +1298,14 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX318 · A prompt describes the page, so it moves when the page does
+
+CL83.3 deleted the to-do list and changed /now's fallback to link only the work log, and its tests held the page.
+But the guide's site map, a prompt, still told Orbi the fallback links "the work log and the to-do list on GitHub",
+so Orbi could send a visitor to a page that no longer exists. Nothing failed, since no test reads what a prompt says
+about a page against the page itself. When a page changes, search the prompts that describe it as well as the code
+that draws it: they are what the agent tells a visitor, and a stale one is a broken link said out loud.
+
 ## FX317 · When a list follows a plan, say which part of the plan
 
 Once the busy column on /now became the roadmap's current milestone's work, the page had two views of one plan: the

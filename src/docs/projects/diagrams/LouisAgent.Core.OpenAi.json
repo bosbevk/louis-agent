@@ -10,7 +10,7 @@
       ] },
       { "cards": [
         { "id": "endpoint", "icon": "server", "title": "Your endpoint",
-          "text": "LLM_ENDPOINT is required. A server that wants no key gets a placeholder." },
+          "text": "The profile's Endpoint is required. A server that wants no key gets a placeholder." },
         { "id": "defaults", "icon": "chart", "title": "Standard usage",
           "text": "Tokens in the standard fields and no cache markers, so the seam's defaults hold." }
       ] }

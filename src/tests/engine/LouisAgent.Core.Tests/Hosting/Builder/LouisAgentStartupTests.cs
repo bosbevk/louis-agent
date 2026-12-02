@@ -1,6 +1,8 @@
 using LouisAgent.Composition.Packs;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Settings;
 using LouisAgent.Core.Llm;
 using Microsoft.Extensions.AI;
 using LouisAgent.Core.Hosting;
@@ -14,7 +16,7 @@ using Microsoft.Extensions.Logging;
 namespace LouisAgent.Core.Tests.Hosting.Builder;
 
 /// <summary>
-/// F140.1: <c>AddLouisAgent</c> on .NET's real host builder registers what the builder made: the catalogue
+/// <c>AddLouisAgent</c> on .NET's real host builder registers what the builder made: the catalogue
 /// and the services at once, so a broken catalogue stops the program before anything runs, and the host's context
 /// built only when something first asks for it, so the MCP host can skip the model.
 /// </summary>
@@ -41,47 +43,38 @@ public class LouisAgentStartupTests
     }
 
     /// <summary>
-    /// The .env files load before the program's lambda runs (Louis's pick C1 of #604's review), so a pack the host
-    /// builds there with its settings reads them, and the host's configuration sees them too, reloaded in place so
-    /// its providers keep their order.
+    /// A config/.env beside a host is never read: a host's settings come only from its appsettings files, the
+    /// developer's user secrets and the environment, so nothing outside them can set one.
     /// </summary>
     [Test]
     [NonParallelizable]
-    public void TheEnvFiles_LoadBeforeTheLambda_AndReachTheConfiguration()
+    public void AnEnvFileBesideTheHost_IsNeverRead()
     {
         const string Setting = "LOUIS_AGENT_BUILDER_ENV_TEST";
         string folder = Directory.CreateTempSubdirectory("builder-env-").FullName;
         Directory.CreateDirectory(Path.Combine(folder, "config"));
         File.WriteAllText(Path.Combine(folder, "config", ".env"), $"{Setting}=from-the-env-file\n");
         string original = Environment.CurrentDirectory;
-        // A machine's own CONFIG_DIRECTORY would win over the test's folder, so it is set aside for the test.
-        string? configDirectory = Environment.GetEnvironmentVariable("CONFIG_DIRECTORY");
         try
         {
-            Environment.SetEnvironmentVariable("CONFIG_DIRECTORY", null);
             Environment.CurrentDirectory = folder;
             var builder = Host.CreateApplicationBuilder([]);
             string? seenInTheLambda = null;
 
             builder.AddLouisAgent(_ => seenInTheLambda = Environment.GetEnvironmentVariable(Setting));
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(seenInTheLambda, Is.EqualTo("from-the-env-file"), "a pack built in the lambda reads it");
-                Assert.That(builder.Configuration[Setting], Is.EqualTo("from-the-env-file"), "the configuration too");
-            });
+            Assert.That((seenInTheLambda, builder.Configuration[Setting]), Is.EqualTo(((string?)null, (string?)null)));
         }
         finally
         {
             Environment.CurrentDirectory = original;
-            Environment.SetEnvironmentVariable("CONFIG_DIRECTORY", configDirectory);
             Environment.SetEnvironmentVariable(Setting, null);
             Directory.Delete(folder, recursive: true);
         }
     }
 
     /// <summary>
-    /// <c>AddLouisAgent</c> owns the host's logging (Louis's pick C3 of #604's review): a provider added before it is
+    /// <c>AddLouisAgent</c> owns the host's logging: a provider added before it is
     /// removed with the host's own, and one added after it keeps every line.
     /// </summary>
     [Test]
@@ -107,10 +100,13 @@ public class LouisAgentStartupTests
     /// <summary>A logging provider that keeps every line it is given.</summary>
     private sealed class RecordingProvider : ILoggerProvider
     {
+        /// <summary>Every line logged, in order.</summary>
         public List<string> Lines { get; } = [];
 
+        /// <summary>A logger that writes to this provider's lines.</summary>
         public ILogger CreateLogger(string categoryName) => new Recorder(Lines);
 
+        /// <summary>Holds nothing to let go of.</summary>
         public void Dispose()
         {
         }
@@ -118,10 +114,13 @@ public class LouisAgentStartupTests
         /// <summary>A logger that adds each line to the provider's list.</summary>
         private sealed class Recorder(List<string> lines) : ILogger
         {
+            /// <summary>No scopes.</summary>
             public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
 
+            /// <summary>Every level is kept.</summary>
             public bool IsEnabled(LogLevel logLevel) => true;
 
+            /// <summary>Adds the line, formatted, to the provider's list.</summary>
             public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception,
                 Func<TState, Exception?, string> formatter) => lines.Add(formatter(state, exception));
         }
@@ -136,10 +135,12 @@ public class LouisAgentStartupTests
     {
         var calls = new List<(AgentCatalog Catalog, HostServices Services)>();
         var builder = Host.CreateApplicationBuilder([]);
-        builder.AddLouisAgent(_ => { }, (catalog, services) =>
+        builder.AddLouisAgent(_ => { }, (catalog, services, _) =>
         {
             calls.Add((catalog, services));
-            return AgentHost.Build(new LlmOptions(), TestPaths.Agent(), new NoModelFactory(), catalog, services);
+            return AgentHost.Build(new CoreSettings(TestPaths.Agent(), new LlmSettings(), new EngineLimits()),
+                new NoModelFactory(),
+                catalog, services);
         });
 
         using var host = builder.Build();
@@ -159,6 +160,7 @@ public class LouisAgentStartupTests
     /// <summary>A model that is never asked.</summary>
     private sealed class NoModelFactory : ILlmClientFactory
     {
+        /// <summary>The fake model.</summary>
         public IChatClient Create(LlmOptions options) => new FakeChatClient();
     }
 
@@ -190,8 +192,8 @@ public class LouisAgentStartupTests
     }
 
     /// <summary>
-    /// A library outside core adds its part through the builder's <c>Services</c>, the host's own collection (Louis's
-    /// pick, 2026-11-30, as ASP.NET's AuthenticationBuilder): what it registers is in the host once it is built, and
+    /// A library outside core adds its part through the builder's <c>Services</c>, the host's own collection, as
+    /// ASP.NET's AuthenticationBuilder does: what it registers is in the host once it is built, and
     /// <c>Console()</c> registers there the same way.
     /// </summary>
     [Test]
@@ -218,8 +220,13 @@ public class LouisAgentStartupTests
     /// </summary>
     private sealed class NoIdentity : IAgentIdentity
     {
+        /// <summary>Its name.</summary>
         public string Name => "none";
+
+        /// <summary>No prompts.</summary>
         public IFileProvider Prompts { get; } = new NullFileProvider();
+
+        /// <summary>No packs.</summary>
         public IReadOnlyList<string> Packs => [];
     }
 }

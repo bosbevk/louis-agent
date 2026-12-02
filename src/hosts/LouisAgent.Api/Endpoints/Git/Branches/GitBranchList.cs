@@ -2,7 +2,7 @@ using LouisAgent.Api.Contracts;
 using LouisAgent.Api.Contracts.Git.Output;
 using LouisAgent.Core.Agent;
 using Microsoft.AspNetCore.Http.HttpResults;
-using static LouisAgent.Api.Endpoints.Git.GitProcess;
+using static LouisAgent.Api.Endpoints.Git.GitRunner;
 using static LouisAgent.Api.Endpoints.Git.Output.GitOutputParser;
 
 namespace LouisAgent.Api.Endpoints.Git.Branches;
@@ -17,11 +17,11 @@ internal sealed record GitBranchList(string? Current, List<GitBranchInfo> Items,
     public GitBranchInfo? Find(string? name) => Items.FirstOrDefault(b => b.Name == name);
 
     /// <summary>Asks git for the checked-out branch and every local branch.</summary>
-    public static async Task<GitBranchList> ReadAsync(AgentEngine engine)
+    public static async Task<GitBranchList> ReadAsync(GitRunner git, AgentEngine engine)
     {
-        var head = await RunAsync(engine, ["rev-parse", "--abbrev-ref", "HEAD"]);
+        var head = await git.RunAsync(engine, ["rev-parse", "--abbrev-ref", "HEAD"]);
         string? current = head.ExitCode == 0 ? head.Output.Trim() : null;
-        var refs = await RunAsync(engine, [
+        var refs = await git.RunAsync(engine, [
             "for-each-ref", "refs/heads", "--sort=-committerdate",
             "--format=%(refname:short)%1f%(objectname:short)%1f%(subject)%1f%(authorname)%1f%(committerdate:iso-strict)"
         ]);
@@ -33,7 +33,7 @@ internal sealed record GitBranchList(string? Current, List<GitBranchInfo> Items,
             string[] f = line.TrimEnd('\r').Split(Field);
             if (f.Length < 5) continue;
             bool isCurrent = f[0] == current;
-            var (ahead, behind) = await AheadBehindAsync(engine, current, f[0], isCurrent);
+            var (ahead, behind) = await AheadBehindAsync(git, engine, current, f[0], isCurrent);
             items.Add(new GitBranchInfo(f[0], f[1], f[2], f[3], f[4], isCurrent, ahead, behind));
         }
 
@@ -44,12 +44,13 @@ internal sealed record GitBranchList(string? Current, List<GitBranchInfo> Items,
     /// How many commits a branch has that the checked-out one hasn't, and the other way round; none for the checked-out
     /// branch itself, or when nothing is checked out.
     /// </summary>
-    private static async Task<(int Ahead, int Behind)> AheadBehindAsync(AgentEngine engine, string? current,
+    private static async Task<(int Ahead, int Behind)> AheadBehindAsync(GitRunner git, AgentEngine engine,
+        string? current,
         string name, bool isCurrent)
     {
         if (isCurrent || current is null) return (0, 0);
         // "<behind>\t<ahead>": commits only on HEAD, then commits only on the branch.
-        var counts = (await RunAsync(engine, ["rev-list", "--left-right", "--count", $"HEAD...refs/heads/{name}"]))
+        var counts = (await git.RunAsync(engine, ["rev-list", "--left-right", "--count", $"HEAD...refs/heads/{name}"]))
             .Output.Split('\t');
         if (counts.Length != 2) return (0, 0);
 

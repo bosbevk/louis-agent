@@ -4,11 +4,11 @@ using LouisAgent.Core.Anthropic;
 using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Hosting.Builder;
-using LouisAgent.Core.Hosting.EnvFiles;
 using LouisAgent.Core.Web;
 using LouisAgent.Evals.Files.Json;
 using LouisAgent.Identities.Framework;
-using LouisAgent.Packs.Docs;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace LouisAgent.SiteFramework.Tests.Evals;
 
@@ -34,26 +34,26 @@ public class FrameworkEvalReplayTests
     /// </summary>
     private static readonly IReadOnlyDictionary<string, string> FrameworkSettings = new Dictionary<string, string>
     {
-        ["LLM_PROVIDER"] = "anthropic",
-        ["LLM_MODEL"] = "claude-haiku-5-5",
-        ["ANTHROPIC_API_KEY"] = "replay-only-never-sent",
-        ["STREAM_PACE"] = "on",
-        ["OPEN_IDENTITIES"] = "louis-agent-framework",
-        ["OPEN_SESSIONS_PER_DAY"] = "20",
-        ["DOCS_ROOT"] = NoDocs.Value,
-        ["PRICES_FILE"] = Path.Combine(TestPaths.RepoRoot, "src", "site", "config", "prices.json"),
-        ["RATES_FILE"] = Path.Combine(TestPaths.RepoRoot, "src", "site", "config", "rates.json")
+        ["Llm:Profile"] = "anthropic",
+        ["Llm:Profiles:anthropic:Provider"] = "anthropic",
+        ["Llm:Profiles:anthropic:Model"] = "claude-haiku-5-5",
+        ["Llm:Profiles:anthropic:ApiKey"] = "replay-only-never-sent",
+        ["Agent:StreamPace"] = "true",
+        ["Api:Door:Identities:0"] = "louis-agent-framework",
+        ["Api:Door:SessionsPerDay"] = "20",
+        ["Packs:Docs:Root"] = NoDocs.Value,
+        ["Agent:PricesFile"] = Path.Combine(TestPaths.RepoRoot, "src", "site", "config", "prices.json"),
+        ["Agent:RatesFile"] = Path.Combine(TestPaths.RepoRoot, "src", "site", "config", "rates.json")
     };
 
     /// <summary>
-    /// The catalogue the framework site's program builds: the .env files loaded, the docs pack's instance from the
-    /// settings, then the framework Orbi with one line.
+    /// The catalogue the framework site's program builds: the framework Orbi with one line, its docs pack's settings
+    /// read from the environment, as the host reads them.
     /// </summary>
     private static AgentCatalog FrameworkCatalogue()
     {
-        HostEnvironment.Load();
-        return new LouisAgentBuilder().AddPack(new DocsPack(DocsOptions.FromEnvironment())).AddFrameworkOrbi()
-            .BuildCatalog();
+        var configuration = new ConfigurationBuilder().AddEnvironmentVariables().Build();
+        return new LouisAgentBuilder(new ServiceCollection(), configuration).AddFrameworkOrbi().BuildCatalog();
     }
 
     /// <summary>What the framework site's program composes besides its catalogue: the web and one provider.</summary>

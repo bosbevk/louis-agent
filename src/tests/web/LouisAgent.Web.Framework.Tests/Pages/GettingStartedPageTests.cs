@@ -1,4 +1,4 @@
-using System.Text.RegularExpressions;
+using LouisAgent.Testing.Secrets;
 using LouisAgent.Web.Docs;
 using LouisAgent.Web.Framework.Content;
 using LouisAgent.Web.Framework.Pages;
@@ -8,15 +8,20 @@ using Microsoft.Extensions.DependencyInjection;
 namespace LouisAgent.Web.Framework.Tests.Pages;
 
 /// <summary>
-/// F164.1, step 9: Getting started, at <c>/getting-started</c>, shows a program of your own in a few lines, what it
+/// Getting started, at <c>/getting-started</c>, shows a program of your own in a few lines, what it
 /// loads, whose is what, and where it reads its settings. Its program and its lists are the coding agent's real ones,
 /// read from the files, so the page can't drift from the code.
 /// </summary>
-public partial class GettingStartedPageTests
+public class GettingStartedPageTests
 {
-    /// <summary>Where the coding agent's program and its catalogue are.</summary>
-    private const string Program = "demos/louis-agent/hosts/LouisAgent.CodingCli/Program.cs",
-        Catalogue = "demos/louis-agent/hosts/LouisAgent.Coding.Catalog/CodingCatalog.cs";
+    /// <summary>The coding agent's terminal program, which the steps run.</summary>
+    private const string CliFolder = "demos/louis-agent/hosts/LouisAgent.CodingCli";
+
+    /// <summary>Where the coding agent's composition is.</summary>
+    private const string Program = $"{CliFolder}/CodingCliComposition.cs";
+
+    /// <summary>Where the coding agent's catalogue is.</summary>
+    private const string Catalogue = "demos/louis-agent/hosts/LouisAgent.Coding.Catalog/CodingAgent.cs";
 
     /// <summary>A context the framework's pages draw in: the docs' address their links read.</summary>
     private static BunitContext Context()
@@ -33,12 +38,32 @@ public partial class GettingStartedPageTests
     private static string Read(string path) =>
         File.ReadAllText(Path.Combine(TestPaths.RepoRoot, path)).ReplaceLineEndings("\n");
 
+    /// <summary>The calls that add a part, each followed by the part's type.</summary>
+    private static readonly string[] AddCalls = ["AddPack<", "AddIdentity<"];
+
     /// <summary>
-    /// What a catalogue builds, by its type's name: <c>new FilesPack()</c> and <c>new CodingIdentity()</c> give
-    /// <c>FilesPack</c> and <c>CodingIdentity</c>; <c>new AgentCatalog(</c> gives nothing.
+    /// What an agent's facade adds, by its type's name: <c>AddPack&lt;FilesPack&gt;()</c> and
+    /// <c>AddIdentity&lt;CodingIdentity&gt;()</c> give <c>FilesPack</c> and <c>CodingIdentity</c>; <c>AddCoding(</c>
+    /// gives nothing.
     /// </summary>
-    [GeneratedRegex(@"new (\w+(?:Pack|Identity))\(")]
-    private static partial Regex Built();
+    private static List<string> Built(string catalogue) =>
+    [
+        .. AddCalls.SelectMany(call => TypesAfter(catalogue, call))
+            .Where(name => name.EndsWith("Pack", StringComparison.Ordinal) ||
+                           name.EndsWith("Identity", StringComparison.Ordinal))
+    ];
+
+    /// <summary>The type named between each of a call's <c>&lt;</c> and the <c>&gt;</c> after it.</summary>
+    private static IEnumerable<string> TypesAfter(string text, string call)
+    {
+        for (int at = text.IndexOf(call, StringComparison.Ordinal);
+             at >= 0;
+             at = text.IndexOf(call, at + call.Length, StringComparison.Ordinal))
+        {
+            int start = at + call.Length;
+            yield return text[start..text.IndexOf('>', start)];
+        }
+    }
 
     /// <summary>
     /// It answers at its address with its heading, then its five sections, each an address of its own.
@@ -60,7 +85,7 @@ public partial class GettingStartedPageTests
         });
     }
 
-    /// <summary>The program it shows is the coding agent's whole <c>Program.cs</c>, as it stands.</summary>
+    /// <summary>The program it shows is the coding agent's whole composition file, as it stands.</summary>
     [Test]
     public void TheProgram_IsTheCodingAgentsWholeFile()
     {
@@ -76,7 +101,7 @@ public partial class GettingStartedPageTests
     public void WhatItLoads_NamesEveryIdentityAndPack()
     {
         using var ctx = Context();
-        var built = Built().Matches(Read(Catalogue)).Select(match => match.Groups[1].Value).ToList();
+        var built = Built(Read(Catalogue));
 
         string loads = ctx.Render<GettingStartedPage>().Find("section#what-it-loads").InnerHtml;
 
@@ -103,9 +128,12 @@ public partial class GettingStartedPageTests
             .And.Some.EndsWith("build-a-pack.md").And.Some.EndsWith("spawn-a-site.md"));
     }
 
-    /// <summary>The run steps are typed where the program's settings are found: its demo's own config folder.</summary>
+    /// <summary>
+    /// The run steps read the program's own settings: its two files beside it, which exist, and the user secrets
+    /// every program shares, where the key is set.
+    /// </summary>
     [Test]
-    public void TheSteps_UseTheDemosOwnSettings()
+    public void TheSteps_UseTheProgramsOwnSettings()
     {
         using var ctx = Context();
 
@@ -113,9 +141,11 @@ public partial class GettingStartedPageTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(steps, Does.Contain("demos/louis-agent/config/.env.example"));
-            Assert.That(File.Exists(Path.Combine(TestPaths.RepoRoot, "demos/louis-agent/config/.env.example")));
-            Assert.That(File.Exists(Path.Combine(TestPaths.RepoRoot, "demos/louis-agent/config/.env.secrets.example")));
+            Assert.That(steps, Does.Contain("appsettings.json").And.Contain("appsettings.Development.json"));
+            Assert.That(steps, Does.Contain($"--id {DeveloperSecrets.Id}"));
+            Assert.That(steps, Does.Not.Contain(".env"), "the .env files are gone");
+            Assert.That(File.Exists(Path.Combine(TestPaths.RepoRoot, CliFolder, "appsettings.json")));
+            Assert.That(File.Exists(Path.Combine(TestPaths.RepoRoot, CliFolder, "appsettings.Development.json")));
         });
     }
 }

@@ -3,7 +3,7 @@
 > **Reference.** What this folder holds, and where the built-in prompts are instead. **Elsewhere:** why, in
 > [ADR 0017](../../../src/docs/adr/0017-skills-by-level.md) and [ADR 0018](../../../src/docs/adr/0018-built-in-prompts-embedded.md).
 
-This folder is the **skills folder** when `SKILLS_DIRECTORY` isn't set (the compose files set it to this folder,
+This folder is the **skills folder** when `Agent:SkillsDirectory` isn't set (the compose files set it to this folder,
 mounted at `/skills`). It holds the skills the agent makes, kept on disk so they survive a rebuild. Each is a folder
 named for the skill, in the shape of the Agent Skills standard:
 

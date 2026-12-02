@@ -55,7 +55,7 @@ if (selfExtension) AddSkillTools(registry, agentSkills);  // the skills toolset:
 Every **public** instance method becomes a tool, named after the method, with its `[Description]` attributes as the
 documentation. Keep helpers `internal` or `private`. `ToolRegistry` keeps every tool in name order, so the start of
 every request is the same bytes and the prompt cache holds (F4). A toolset whose settings are missing (Paymo or DevOps
-without its API key, or `agents` without `AGENT_PEERS`) can't be loaded. When an identity has skills to read on
+without its API key, or `agents` without `Agent:AgentPeers`) can't be loaded. When an identity has skills to read on
 demand, its session also gets `ReadSkill`, which reads only those. An agent built on core, like the orchestrator, passes its own tool objects
 through the builder's `WithToolsets` the same way (the guide's [Building another agent on core](../../engine/LouisAgent.Core/CLAUDE.md#building-another-agent-on-core)).
 
@@ -105,7 +105,7 @@ model to carry on, up to 3 times.
 When a tool throws, the exception's message reaches the model (a missing parameter, say), and the call is logged as a
 failure.
 
-A sub-session has a prompt budget too. Once its next request is expected to pass `SUB_SESSION_PROMPT_BUDGET`
+A sub-session has a prompt budget too. Once its next request is expected to pass `Limits:Delegation:SubSessionPromptBudget`
 (80,000 tokens by default, under Haiku 5.5's long-prompt price step), it keeps its tools but with tool mode None. The
 subagent then answers from what it has, instead of growing its context further.
 
@@ -127,7 +127,7 @@ await foreach (var update in engine.StreamPromptAsync(conversation, message, can
 ```
 
 `StreamPromptAsync` adds your message to the history and calls the model with the tools, `ChatOptions.Reasoning` (from
-`LLM_THINKING`) and a 16,000-token output limit.
+the model profile's `Thinking`) and a 16,000-token output limit (`Limits:Turns:OutputTokens`).
 
 **3. The model thinks and decides.** With thinking on, it first reasons (streamed to you), then either answers or calls
 one or more tools.
@@ -173,7 +173,7 @@ continue in smaller pieces (up to 3 times when streaming).
 
 ## Debugging
 
-Every call is logged to stderr and, when `LOG_DIRECTORY` is set (it is in Docker), to a file per run,
+Every call is logged to stderr and, when `Agent:LogDirectory` is set (it is in Docker), to a file per run,
 `agent-{host}-{time}-{process}.log`:
 
 ```

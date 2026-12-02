@@ -45,7 +45,7 @@ you get back its answer, never its tools or its conversation.
 
 ## Lookup agents
 
-A lookup agent is a worker on a cheap model (the instance's `LOOKUP_LLMS` says which) that uses one of **your own**
+A lookup agent is a worker on a cheap model (the instance's `Agent:LookupLlms` says which) that uses one of **your own**
 tools on one task and answers in its fixed shape. What it reads never enters your context: you get its lines back.
 
 - **Your voice lists your lookup agents**, by their addresses (your identity and the lookup agent's function,

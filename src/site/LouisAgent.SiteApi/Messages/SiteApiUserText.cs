@@ -4,7 +4,7 @@ using LouisAgent.SiteApi.Messages.Holes;
 
 namespace LouisAgent.SiteApi.Messages;
 
-/// <summary>What the site's host answers the admin's CV editor when a save can't be kept (F142).</summary>
+/// <summary>What the site's host answers the admin's CV editor when a save can't be kept.</summary>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0009-message-text-as-enum-templates.md">ADR 0009: message text as enum templates</seealso>
 public enum SiteApiUserText
 {
@@ -12,7 +12,7 @@ public enum SiteApiUserText
     [Holes(typeof(CvNotReadHoles))]
     CvNotRead,
 
-    [Description("The CV can't be saved: SITE_DATA_DIRECTORY isn't set, so there is nowhere to keep it.")]
+    [Description("The CV can't be saved: Site:DataFolder isn't set, so there is nowhere to keep it.")]
     CvNowhereToKeep,
 
     [Description("The CV holds an ID number, which a public page must not show. Take it out and save again.")]

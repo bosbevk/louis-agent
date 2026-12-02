@@ -5,10 +5,12 @@ using LouisAgent.Api.Contracts.Git.Replies;
 using LouisAgent.Api.Contracts.Git.Requests;
 using LouisAgent.Api.Contracts.Workspace;
 using LouisAgent.Api.Messages;
+using LouisAgent.Api.Messages.Holes.Git.Branches;
+using LouisAgent.Api.Messages.Holes.Git.Failures;
+using LouisAgent.Api.Messages.Holes.Git.Merges;
 using LouisAgent.Core.Agent;
-using LouisAgent.Core.Messages;
 using Microsoft.AspNetCore.Http.HttpResults;
-using static LouisAgent.Api.Endpoints.Git.GitProcess;
+using static LouisAgent.Api.Endpoints.Git.GitRunner;
 using static LouisAgent.Api.Endpoints.Git.Output.GitOutputParser;
 using BranchesAnswer = Microsoft.AspNetCore.Http.HttpResults.Results<
     Microsoft.AspNetCore.Http.HttpResults.JsonHttpResult<LouisAgent.Api.Contracts.Git.Replies.BranchesReply>,
@@ -24,13 +26,14 @@ namespace LouisAgent.Api.Endpoints.Git.Branches;
 /// checked-out branch, delete a merged one. Each checks first and stops with its error; nothing here pushes.
 /// </summary>
 /// <remarks>
-/// A handler class per endpoint file (Introduce Parameter Object, Fowler): here the routes share no state of their
-/// own, only the engine the framework hands each call, so the class holds nothing and each method takes the engine.
-/// Each returns <c>TypedResults</c> with its answers declared (<c>BranchesAnswer</c>, <c>BranchAnswer</c>).
+/// A handler class per endpoint file (Introduce Parameter Object, Fowler): the routes share the git runner, which
+/// keeps to the host's limits, and the framework hands each call the engine. Each returns <c>TypedResults</c> with its
+/// answers declared (<c>BranchesAnswer</c>, <c>BranchAnswer</c>).
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0004-arguments-as-data.md">ADR 0004: arguments as data</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0045-typed-answers-and-a-shared-contract.md">ADR 0045: typed answers and a shared contract</seealso>
-internal sealed class GitBranchesHandlers
+/// <param name="git">Runs git within the host's wait, and cuts a diff at the host's length.</param>
+internal sealed class GitBranchesHandlers(GitRunner git)
 {
     /// <summary>Every branch, with how far each is ahead of and behind the checked-out one.</summary>
     public Task<BranchesAnswer> GetBranches(AgentEngine engine) => BranchesAsync(engine);
@@ -38,18 +41,18 @@ internal sealed class GitBranchesHandlers
     /// <summary>One branch: what merging it would bring in, as its commits and its diff.</summary>
     public async Task<BranchAnswer> GetBranch(string name, AgentEngine engine)
     {
-        var branches = await GitBranchList.ReadAsync(engine);
+        var branches = await GitBranchList.ReadAsync(git, engine);
         if (branches.Error is { } error) return error;
         if (branches.Find(name) is not { } branch) return NoBranch(name);
 
         string reference = $"refs/heads/{branch.Name}";
-        var log = await RunAsync(engine, ["log", $"--format={CommitFormat}{Record}", $"HEAD..{reference}"]);
+        var log = await git.RunAsync(engine, ["log", $"--format={CommitFormat}{Record}", $"HEAD..{reference}"]);
         if (log.ExitCode != 0) return GitError(log);
         // Three dots: what the branch changed since it split off, which is what merging it would bring in.
-        var patch = await RunAsync(engine, ["diff", "-M", $"HEAD...{reference}"]);
+        var patch = await git.RunAsync(engine, ["diff", "-M", $"HEAD...{reference}"]);
         if (patch.ExitCode != 0) return GitError(patch);
 
-        var (diff, truncated) = SafeDiff(patch.Output);
+        var (diff, truncated) = git.SafeDiff(patch.Output);
         var reply = new BranchDiffReply(branch, branches.Current, ParseCommits(log.Output), diff, truncated);
         return TypedResults.Json(reply, WorkspaceJson.Web);
     }
@@ -60,64 +63,63 @@ internal sealed class GitBranchesHandlers
     /// </summary>
     public async Task<BranchesAnswer> Merge(GitBranchRequest request, AgentEngine engine)
     {
-        var branches = await GitBranchList.ReadAsync(engine);
+        var branches = await GitBranchList.ReadAsync(git, engine);
         if (branches.Error is { } error) return error;
         if (branches.Find(request.Branch) is not { } branch) return NoBranch(request.Branch);
         if (branch.Current)
-            return Bad(MessageText.Format(ApiUserText.MergeCheckedOutBranch, new { Branch = branch.Name }));
+        {
+            var checkedOut = new MergeCheckedOutBranchHoles(branch.Name);
+            return Bad(MessageText.Format(ApiGitText.MergeCheckedOutBranch, checkedOut));
+        }
+
         if (branch.Ahead == 0)
-            return Bad(MessageText.Format(ApiUserText.MergeAlreadyMerged,
-                new
-                {
-                    Branch = branch.Name,
-                    branches.Current
-                }));
+        {
+            var merged = new MergeAlreadyMergedHoles(branch.Name, branches.Current);
+            return Bad(MessageText.Format(ApiGitText.MergeAlreadyMerged, merged));
+        }
 
         // A merge on top of uncommitted work would mix the two; untracked files are fine.
-        var dirty = await RunAsync(engine, ["status", "--porcelain", "--untracked-files=no"]);
+        var dirty = await git.RunAsync(engine, ["status", "--porcelain", "--untracked-files=no"]);
         if (dirty.Output.Trim().Length > 0)
-            return ApiErrors.Conflict(MessageText.Format(ApiUserText.MergeUncommittedChanges,
-                new { branches.Current }));
+        {
+            var uncommitted = new MergeUncommittedChangesHoles(branches.Current);
+            return ApiErrors.Conflict(MessageText.Format(ApiGitText.MergeUncommittedChanges, uncommitted));
+        }
 
-        string message = MessageText.Format(ApiUserText.MergeCommitMessage,
-            new
-            {
-                Branch = branch.Name,
-                branches.Current
-            });
-        var merge = await RunAsync(engine,
+        var commit = new MergeCommitMessageHoles(branch.Name, branches.Current);
+        string message = MessageText.Format(ApiGitText.MergeCommitMessage, commit);
+        var merge = await git.RunAsync(engine,
             ["merge", "--no-ff", "--no-edit", "-m", message, $"refs/heads/{branch.Name}"]);
         if (merge.ExitCode != 0) return await MergeFailedAsync(engine, branch, merge);
 
-        var head = await RunAsync(engine, ["log", "-1", "--format=%h %s"]);
-        return await BranchesAsync(engine, MessageText.Format(ApiUserText.Merged,
-            new
-            {
-                Branch = branch.Name,
-                branches.Current,
-                Head = head.Output.Trim()
-            }));
+        var head = await git.RunAsync(engine, ["log", "-1", "--format=%h %s"]);
+        var done = new MergedHoles(branch.Name, branches.Current, head.Output.Trim());
+        return await BranchesAsync(engine, MessageText.Format(ApiGitText.Merged, done));
     }
 
     /// <summary>Deletes a branch that is merged and not checked out; git itself refuses unmerged work too.</summary>
     public async Task<BranchesAnswer> DeleteBranch(string name, AgentEngine engine)
     {
-        var branches = await GitBranchList.ReadAsync(engine);
+        var branches = await GitBranchList.ReadAsync(git, engine);
         if (branches.Error is { } error) return error;
         if (branches.Find(name) is not { } branch) return NoBranch(name);
-        if (branch.Current) return Bad(MessageText.Format(ApiUserText.DeleteCurrentBranch));
-        if (branch.Ahead > 0) return Bad(MessageText.Format(ApiUserText.BranchNotMerged, new { Branch = branch.Name }));
+        if (branch.Current) return Bad(MessageText.Format(ApiGitText.DeleteCurrentBranch));
+        if (branch.Ahead > 0)
+        {
+            var notMerged = new BranchNotMergedHoles(branch.Name);
+            return Bad(MessageText.Format(ApiGitText.BranchNotMerged, notMerged));
+        }
 
-        var delete = await RunAsync(engine, ["branch", "-d", branch.Name]);
+        var delete = await git.RunAsync(engine, ["branch", "-d", branch.Name]);
         if (delete.ExitCode != 0) return GitError(delete);
-        return await BranchesAsync(engine,
-            MessageText.Format(ApiUserText.BranchDeleted, new { Branch = branch.Name }));
+        var deleted = new BranchDeletedHoles(branch.Name);
+        return await BranchesAsync(engine, MessageText.Format(ApiGitText.BranchDeleted, deleted));
     }
 
     /// <summary>The branch list, with a message saying what was just done, if anything.</summary>
-    private static async Task<BranchesAnswer> BranchesAsync(AgentEngine engine, string? message = null)
+    private async Task<BranchesAnswer> BranchesAsync(AgentEngine engine, string? message = null)
     {
-        var branches = await GitBranchList.ReadAsync(engine);
+        var branches = await GitBranchList.ReadAsync(git, engine);
         if (branches.Error is { } error) return error;
         return TypedResults.Json(new BranchesReply(branches.Current, branches.Items, message), WorkspaceJson.Web);
     }
@@ -126,28 +128,23 @@ internal sealed class GitBranchesHandlers
     /// A merge git refused: it is aborted, and the answer names the conflicting files, or else what git said (a missing
     /// name and email gets the words that say how to set them).
     /// </summary>
-    private static async Task<JsonHttpResult<ApiError>> MergeFailedAsync(AgentEngine engine, GitBranchInfo branch,
+    private async Task<JsonHttpResult<ApiError>> MergeFailedAsync(AgentEngine engine, GitBranchInfo branch,
         GitResult merge)
     {
-        var conflicts = (await RunAsync(engine, ["diff", "--name-only", "--diff-filter=U"])).Output
+        var conflicts = (await git.RunAsync(engine, ["diff", "--name-only", "--diff-filter=U"])).Output
             .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        await RunAsync(engine, ["merge", "--abort"]);
+        await git.RunAsync(engine, ["merge", "--abort"]);
 
         if (conflicts.Length > 0)
-            return ApiErrors.Conflict(MessageText.Format(ApiUserText.MergeConflicts,
-                new
-                {
-                    Branch = branch.Name,
-                    Files = string.Join(", ", conflicts)
-                }));
-        string detail = (merge.Error + merge.Output).Trim();
-        if (NoIdentity(detail)) detail = MessageText.Format(ApiUserText.MergeNoIdentity);
-        return ApiErrors.Conflict(MessageText.Format(ApiUserText.MergeFailed,
-            new
-            {
-                Branch = branch.Name,
-                Detail = detail
-            }));
+        {
+            var conflicted = new MergeConflictsHoles(branch.Name, string.Join(", ", conflicts));
+            return ApiErrors.Conflict(MessageText.Format(ApiGitText.MergeConflicts, conflicted));
+        }
+
+        string detail = $"{merge.Error}{merge.Output}".Trim();
+        if (NoIdentity(detail)) detail = MessageText.Format(ApiGitText.MergeNoIdentity);
+        var failed = new MergeFailedHoles(branch.Name, detail);
+        return ApiErrors.Conflict(MessageText.Format(ApiGitText.MergeFailed, failed));
     }
 
     /// <summary>git said it doesn't know who is committing.</summary>
@@ -156,8 +153,11 @@ internal sealed class GitBranchesHandlers
         || detail.Contains("empty ident", StringComparison.Ordinal);
 
     /// <summary>The 404 for a branch that doesn't exist.</summary>
-    private static JsonHttpResult<ApiError> NoBranch(string? name) =>
-        ApiErrors.NotFound(MessageText.Format(ApiUserText.NoBranch, new { Name = name }));
+    private static JsonHttpResult<ApiError> NoBranch(string? name)
+    {
+        var unknown = new NoBranchHoles(name);
+        return ApiErrors.NotFound(MessageText.Format(ApiGitText.NoBranch, unknown));
+    }
 
     /// <summary>A 400 with its reason.</summary>
     private static JsonHttpResult<ApiError> Bad(string message) => ApiErrors.BadRequest(message);

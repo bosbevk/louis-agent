@@ -6,7 +6,7 @@
     "participants": [
       { "id": "model", "label": "The model", "icon": "chip", "tone": "violet" },
       { "id": "tools", "label": "DocsTools", "icon": "book", "tone": "green" },
-      { "id": "root", "label": "DOCS_ROOT", "icon": "folder", "tone": "amber" }
+      { "id": "root", "label": "Packs:Docs:Root", "icon": "folder", "tone": "amber" }
     ],
     "steps": [
       { "step": "message", "from": "model", "to": "tools", "text": "SearchDocs(\"pricing\", 20)" },

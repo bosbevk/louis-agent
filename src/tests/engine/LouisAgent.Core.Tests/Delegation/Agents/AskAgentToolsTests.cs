@@ -1,4 +1,5 @@
 using System.Text.Json;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Composition.Packs;
 using LouisAgent.Composition.Sessions;
 using LouisAgent.Core.Delegation.Agents;
@@ -29,7 +30,7 @@ public class AskAgentToolsTests
 
     /// <summary>The tools on the stub peer, with the test's ledger.</summary>
     private static AskAgentTools Tools(StubHandler handler, IUsageSink? sink = null) =>
-        new(Peers, Identities, "the-key", new HttpClient(handler), usageSink: sink);
+        new(Peers, Identities, "the-key", new DelegationLimits(), http: new HttpClient(handler), usageSink: sink);
 
     /// <summary>Asks as the guide, in a turn of its own.</summary>
     private static async Task<string> AskAsGuide(AskAgentTools tools, string address)

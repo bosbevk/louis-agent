@@ -1,34 +1,33 @@
 #!/usr/bin/env bash
-# Records the showroom's three conversations (F128.2) for the site's demo pages: a restaurant, a law practice and a
-# guesthouse (F127.1, in place of the doctor's practice), each a few turns with its made-up business's agent. A few
-# cents a business on the site's model. Run from the repo root, with the site's image built:
+# Records the showroom's three conversations for the site's demo pages: a restaurant, a law practice and a
+# guesthouse, each a few turns with its made-up business's agent. A few cents a business on the site's model. Run from
+# the repo root, with the site's image built and its secrets file written:
 #   docker compose -f src/site/docker/docker-compose.yml build
+#   pwsh src/site/docker/settings.ps1
 #   bash src/site/recordings/record-showroom.sh            # a dry run: no mail goes out, nothing is saved
-#   SEND_MAIL=1 bash src/site/recordings/record-showroom.sh  # the recording: each booking mails LEADS_TO, once
+#   SEND_MAIL=1 bash src/site/recordings/record-showroom.sh  # the recording: each booking mails Packs:Leads:To, once
 #   ONLY=seemeeu-guesthouse SEND_MAIL=1 bash src/site/recordings/record-showroom.sh  # one business alone
-# The site's own image runs on a spare port, open on localhost only, its settings files handed to Docker as they are,
-# so no key is read here. Each page's questions are word for word the ones below (ShowroomPagesTests).
+# The site's own image runs on a spare port as Docker, so it reads its appsettings.Docker.json (the time zone, the
+# lead's addresses, the peer), open on localhost only, its secrets file handed to Docker as it is, so no key is read
+# here. Each page's questions are word for word the ones below (ShowroomPagesTests).
 set -euo pipefail
 
 port="${RECORD_PORT:-5079}"
 out="src/site/LouisAgent.Site/wwwroot/recordings/showroom"
-config="src/site/config"
+secrets="src/site/config/secrets.site.env"
 
 # A dry run sends no mail (the lead goes to the log) and keeps what it heard in a scratch folder.
-mail=(-e RESEND_API_KEY=)
+mail=(-e Packs__Leads__ApiKey=)
 if [ "${SEND_MAIL:-}" = "1" ]; then mail=(); else out="$(mktemp -d)"; fi
 mkdir -p "$out"
 
-env_files=(--env-file "$config/.env.anthropic")
-for file in "$config/.env" "$config/.env.secrets"; do
-  if [ -f "$file" ]; then env_files+=(--env-file "$file"); fi
-done
+[ -f "$secrets" ] || { echo "No $secrets: run pwsh src/site/docker/settings.ps1 first." >&2; exit 1; }
 
-# Open without a key on localhost: AGENT_AUTH=off lets the host start keyless, and the key the settings carry is
-# blanked, since a key that is set is always asked for.
-MSYS_NO_PATHCONV=1 docker run -d --rm --name louis_agent_showroom -p "127.0.0.1:$port:8080" "${env_files[@]}" \
-  -e AGENT_AUTH=off -e AGENT_API_KEY= -e HOST_TIME_ZONE=Africa/Johannesburg -e LEADS_TO=louismarais0@gmail.com \
-  -e LEADS_FROM=guide@louis-agent.dev "${mail[@]}" louis-agent-site:latest >/dev/null
+# Open without a key on localhost: Api:Auth off lets the host start keyless, and the key the secrets carry is blanked,
+# since a key that is set is always asked for. The chats stay in memory: no MongoDB runs beside it here.
+MSYS_NO_PATHCONV=1 docker run -d --rm --name louis_agent_showroom -p "127.0.0.1:$port:8080" --env-file "$secrets" \
+  -e ASPNETCORE_ENVIRONMENT=Docker -e DOTNET_ENVIRONMENT=Docker -e Api__Auth=off -e Api__ApiKey= \
+  -e Api__Sessions__Store=memory "${mail[@]}" louis-agent-site:latest >/dev/null
 trap 'docker stop louis_agent_showroom >/dev/null 2>&1 || true' EXIT
 # Ready within two minutes, or say so: a host that stops at start-up is gone, and would be waited on for ever.
 for _ in $(seq 60); do

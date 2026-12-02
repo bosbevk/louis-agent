@@ -30,12 +30,12 @@ see what's close before it stops anything.
 can report on them.
 
 *Then* `GET /usage?from=&to=&group_by=…`, `GET /usage/sessions/{id}`, `GET /budgets` and `POST /estimates` behave as
-in spec §7.1, behind `AGENT_API_KEY` like the other endpoints.
+in spec §7.1, behind the API's key, `Api:ApiKey`, like the other endpoints.
 
 **F11-S4 — Match the bill.** As an *operator* with an organisation account, I want louis-agent's ledger compared with the
 provider's own usage and cost reports, so that I trust the numbers.
 
-*Given* `ADMIN_API_KEY` *then* once a day the provider's usage and cost reports for the previous day are read (report
+*Given* an Anthropic Admin API key (a secret, its setting named when the work starts) *then* once a day the provider's usage and cost reports for the previous day are read (report
 reads, no tokens) and compared with the ledger by model; differences over 5% are flagged in the Usage tab and the log
 with likely causes (missing price, wrong prefix, shared key). *Given* no admin key (e.g. an individual account) *then*
 the tab says reconciliation is unavailable and why.
@@ -51,7 +51,7 @@ calls `Estimator` (F6).
 events like `GitHistory`; charts kept simple (tables and bars) and readable in both themes.
 
 **Reconciliation.** `ReconciliationService` (hosted background service in the API, daily) calling the provider's
-organisation usage and cost report endpoints with `ADMIN_API_KEY` over HTTP; results appended to
+organisation usage and cost report endpoints with that Admin API key over HTTP; results appended to
 `logs/reconciliation.jsonl`; shown in the Usage tab. Recommend a dedicated API key or workspace for louis-agent so the
 reports aren't blended with other software.
 
@@ -63,7 +63,7 @@ reports aren't blended with other software.
 4. **Budgets section.** *Test (manual):* matches `GET /budgets`; amber and red states.
 5. **Reconciliation service.** *Test:* with a stubbed HTTP handler, differences computed per model; > 5% flagged; no key
    → disabled message.
-6. **Docs:** README (web app, API table), AGENT_COMMUNICATION (endpoints), SETUP (`ADMIN_API_KEY`), spec status.
+6. **Docs:** README (web app, API table), AGENT_COMMUNICATION (endpoints), SETUP (the Admin API key's setting), spec status.
 
 ## Done when
 

@@ -1,18 +1,22 @@
 using System.Text.Json;
 using LouisAgent.Composition.Tools.Scripts;
 using LouisAgent.Core.Prompting.Headers.Agent;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Prompting.Headers.Agent.Running;
 using LouisAgent.Core.Prompting.Languages;
 
 namespace LouisAgent.Core.IntegrationTests.Prompting.Headers.Agent.Running;
 
 /// <summary>
-/// F97.1 step 4: a skill's script really runs in each language core has, reading the call's arguments as JSON from
-/// stdin, and what it prints is the answer. A machine without the language skips; CI, which has all three, fails.
+/// A skill's script really runs in each language core has, reading the call's arguments as JSON from stdin, and
+/// what it prints is the answer. A machine without the language skips; CI, which has all three, fails.
 /// </summary>
 [Category("Integration")]
 public class SkillRunnerIntegrationTests
 {
+    /// <summary>The interpreters this machine has, none named by a host.</summary>
+    private static readonly ScriptInterpreters MachinesOwn = new();
+
     private string _workspace = "";
     private SkillRunner _runner = null!;
 
@@ -21,8 +25,8 @@ public class SkillRunnerIntegrationTests
     public void MakeTheWorkspace()
     {
         _workspace = Directory.CreateTempSubdirectory("skill-runner-").FullName;
-        _runner = SkillRunner.For(new PythonRunner(_workspace), new PowerShellRunner(_workspace),
-            new BashRunner(_workspace));
+        _runner = SkillRunner.For(new PythonRunner(_workspace, MachinesOwn), new PowerShellRunner(_workspace, MachinesOwn),
+            new BashRunner(_workspace, MachinesOwn), new HostLimits());
     }
 
     /// <summary>The workspace goes with the test.</summary>
@@ -32,9 +36,10 @@ public class SkillRunnerIntegrationTests
     /// <summary>Each language's script reads the text from stdin and prints how many words it has.</summary>
     [TestCase(ScriptLanguage.Python, "count.py",
         "import json, sys\nprint(len(json.load(sys.stdin)['text'].split()))\n")]
-    [TestCase(ScriptLanguage.PowerShell, "count.ps1",
-        "$text = ([Console]::In.ReadToEnd() | ConvertFrom-Json).text\n" +
-        "($text -split '\\s+' | Where-Object { $_ }).Count\n")]
+    [TestCase(ScriptLanguage.PowerShell, "count.ps1", """
+                                                      $text = ([Console]::In.ReadToEnd() | ConvertFrom-Json).text
+                                                      ($text -split '\s+' | Where-Object { $_ }).Count
+                                                      """)]
     [TestCase(ScriptLanguage.Bash, "count.sh",
         "read -r line\necho \"$line\" | sed 's/.*\"text\": *\"\\([^\"]*\\)\".*/\\1/' | wc -w | tr -d ' '\n")]
     public void AScript_ReadsItsArgumentsFromStdin(ScriptLanguage language, string file, string code)
@@ -79,9 +84,9 @@ public class SkillRunnerIntegrationTests
     {
         bool installed = language switch
         {
-            ScriptLanguage.Python => new PythonRunner(_workspace).ResolveInterpreter() is not null,
-            ScriptLanguage.PowerShell => new PowerShellRunner(_workspace).ResolveInterpreter() is not null,
-            ScriptLanguage.Bash => BashRunner.FindBash() is not null,
+            ScriptLanguage.Python => new PythonRunner(_workspace, MachinesOwn).ResolveInterpreter() is not null,
+            ScriptLanguage.PowerShell => new PowerShellRunner(_workspace, MachinesOwn).ResolveInterpreter() is not null,
+            ScriptLanguage.Bash => BashRunner.FindBash(null) is not null,
             _ => throw new ArgumentOutOfRangeException(nameof(language), language, null)
         };
         Outside.Tool(installed, $"{language} is not installed");

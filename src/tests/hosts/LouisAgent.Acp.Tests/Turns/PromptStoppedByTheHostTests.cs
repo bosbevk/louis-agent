@@ -1,4 +1,6 @@
 using System.Text.Json;
+using LouisAgent.Acp.Config;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Prompting.Providers;
 using Microsoft.Extensions.AI;
@@ -26,7 +28,8 @@ public class PromptStoppedByTheHostTests
     public async Task APromptTheStopCatchesMidTurn_IsAnsweredCancelled()
     {
         var model = new ModelThatWaitsForTheStop();
-        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent()).Build();
+        var engine = AgentEngine
+            .CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent(), new EngineLimits()).Build();
         var console = new ScriptedConsole();
         using var input = new ReaderThatIgnoresTheStop();
         using var stopping = new CancellationTokenSource();
@@ -34,7 +37,7 @@ public class PromptStoppedByTheHostTests
         try
         {
             // Started off this thread, as the host starts its run: a read of stdin blocks the thread that makes it.
-            var server = new AcpServer(engine, usageInChat: false, input, console.Output);
+            var server = new AcpServer(engine, new AcpLimits(), usageInChat: false, input, console.Output);
             var run = Task.Run(() => server.RunAsync(stopping.Token));
 
             // Open a session, send a prompt, and stop the host once the model has it and the server waits to read.

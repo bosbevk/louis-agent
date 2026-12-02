@@ -1,7 +1,10 @@
-using LouisAgent.Core.Hosting.EnvFiles;
+using LouisAgent.Core.Hosting.Builder.ProgramFiles;
+using LouisAgent.Mcp.Config;
 using LouisAgent.Mcp.Transport;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Options;
 
 namespace LouisAgent.Mcp;
 
@@ -21,23 +24,28 @@ namespace LouisAgent.Mcp;
 public static class McpHost
 {
     /// <summary>
-    /// The builder for the transport the settings name, read after the <c>.env</c> files are loaded: .NET's console
-    /// host for stdio, a web host for HTTP.
+    /// The builder for the transport <c>Mcp:Transport</c> names, read ahead: .NET's console host for stdio, a web host
+    /// for HTTP. The choice is kept on its services for the MCP server.
     /// </summary>
     public static IHostApplicationBuilder CreateBuilder(string[] args)
     {
-        HostEnvironment.Load();
-        return Transport() == McpTransport.Http
+        var transport = McpTransportSetting.From(args);
+        IHostApplicationBuilder builder = transport == McpTransport.Http
             ? WebApplication.CreateBuilder(args)
             : Host.CreateApplicationBuilder(args);
+        builder.Services.AddSingleton(new ChosenTransport(transport));
+        return builder;
     }
 
     /// <summary>
     /// Builds the host and serves the tools on it until the client goes: over HTTP behind the key, over stdio as the
     /// client's child process. The host is stopped and disposed when the server ends.
     /// </summary>
-    public static Task RunMcpAsync(this IHostApplicationBuilder builder) =>
-        RunMcpAsync(builder, host => host.RunAsync());
+    public static Task RunMcpAsync(this IHostApplicationBuilder builder)
+    {
+        AppSettingsFile.Require(builder.Environment);
+        return RunMcpAsync(builder, host => host.RunAsync());
+    }
 
     /// <summary>
     /// The same, with the function that runs the built host, so a test can serve it on a test server and see what it
@@ -48,7 +56,7 @@ public static class McpHost
         if (builder is WebApplicationBuilder web)
         {
             await using var app = web.Build();
-            McpKeyGate.Use(app);
+            McpKeyGate.Use(app, app.Services.GetRequiredService<McpSettings>());
             app.MapMcp();
             await run(app);
             return;
@@ -57,8 +65,4 @@ public static class McpHost
         using var host = ((HostApplicationBuilder)builder).Build();
         await run(host);
     }
-
-    /// <summary>The transport <c>MCP_TRANSPORT</c> names: unset is stdio; any other value stops start-up.</summary>
-    internal static McpTransport Transport() =>
-        McpTransportSetting.Parse(Environment.GetEnvironmentVariable("MCP_TRANSPORT"));
 }

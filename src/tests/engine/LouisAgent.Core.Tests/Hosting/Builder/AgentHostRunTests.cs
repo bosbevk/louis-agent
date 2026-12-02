@@ -1,4 +1,6 @@
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Limits;
+using LouisAgent.Core.Config.Settings;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Hosting.Builder;
 using LouisAgent.Core.Llm;
@@ -10,10 +12,10 @@ using Microsoft.Extensions.Hosting;
 namespace LouisAgent.Core.Tests.Hosting.Builder;
 
 /// <summary>
-/// A console host owns the host it was given (Louis's pick C2 of #604's review): it starts the host before it takes
-/// the context, runs its chat or its protocol, then stops the host and disposes it, even when the run fails. When the
-/// host is asked to stop, the run is cancelled and joined first, with a grace period as the last resort (FX278, Louis's
-/// pick: "graceful shutdown gets an opportunity to finish; it does not get unlimited time").
+/// A console host owns the host it was given: it starts the host before it takes the context, runs its chat or its
+/// protocol, then stops the host and disposes it, even when the run fails. When the host is asked to stop, the run is
+/// cancelled and joined first, with a grace period as the last resort: a graceful shutdown gets an opportunity to
+/// finish, not unlimited time.
 /// </summary>
 public class AgentHostRunTests
 {
@@ -163,7 +165,7 @@ public class AgentHostRunTests
 
     /// <summary>
     /// A run left behind is said in the log, and so is its failure when it fails after the host has stopped, so
-    /// neither passes unseen (Louis's FX278 pick: "log that it exceeded the grace period and is being abandoned").
+    /// neither passes unseen: the log says it exceeded the grace period and is being abandoned.
     /// </summary>
     [Test]
     [NonParallelizable]
@@ -246,8 +248,10 @@ public class AgentHostRunTests
     {
         var builder = Host.CreateApplicationBuilder([]);
         builder.AddLouisAgent(_ => { },
-            (catalog, services) => AgentHost.Build(new LlmOptions(), TestPaths.Agent(), new NoModelFactory(), catalog,
-                services));
+            (catalog, services, _) =>
+                AgentHost.Build(new CoreSettings(TestPaths.Agent(), new LlmSettings(), new EngineLimits()),
+                    new NoModelFactory(), catalog,
+                    services));
         builder.Services.AddHostedService(_ => new RecordingService(steps));
         builder.Services.AddSingleton(_ => new RecordingResource(steps));
         var host = builder.Build();
@@ -262,6 +266,7 @@ public class AgentHostRunTests
         private readonly List<string> _steps = [];
         private readonly Lock _gate = new();
 
+        /// <summary>Every step so far, in order.</summary>
         public string[] All
         {
             get
@@ -270,6 +275,7 @@ public class AgentHostRunTests
             }
         }
 
+        /// <summary>Writes a step down.</summary>
         public void Add(string step)
         {
             lock (_gate) _steps.Add(step);
@@ -279,12 +285,14 @@ public class AgentHostRunTests
     /// <summary>A hosted service that writes down its start and its stop.</summary>
     private sealed class RecordingService(Steps steps) : IHostedService
     {
+        /// <summary>Writes down its start.</summary>
         public Task StartAsync(CancellationToken cancellationToken)
         {
             steps.Add("start");
             return Task.CompletedTask;
         }
 
+        /// <summary>Writes down its stop.</summary>
         public Task StopAsync(CancellationToken cancellationToken)
         {
             steps.Add("stop");
@@ -295,12 +303,14 @@ public class AgentHostRunTests
     /// <summary>Something the host holds, which writes down when it is disposed.</summary>
     private sealed class RecordingResource(Steps steps) : IDisposable
     {
+        /// <summary>Writes down that it was disposed.</summary>
         public void Dispose() => steps.Add("dispose");
     }
 
     /// <summary>A model that is never asked.</summary>
     private sealed class NoModelFactory : ILlmClientFactory
     {
+        /// <summary>The fake model.</summary>
         public IChatClient Create(LlmOptions options) => new FakeChatClient();
     }
 }

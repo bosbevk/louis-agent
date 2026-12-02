@@ -1,4 +1,4 @@
-
+using LouisAgent.Composition.Guardrails.Workspace;
 using LouisAgent.Composition.Tools;
 using LouisAgent.Composition.Messages;
 using System.ComponentModel;
@@ -10,6 +10,7 @@ using LouisAgent.Packs.Shell.Messages;
 using LouisAgent.Packs.Shell.Messages.Holes;
 
 namespace LouisAgent.Packs.Shell;
+
 /// <summary>
 /// PowerShell toolset: run inline scripts or workspace .ps1 files with PowerShell 7 (pwsh) or, on Windows,
 /// Windows PowerShell 5.1. Runs without profiles or prompts, with UTF-8 output and a timeout.
@@ -19,12 +20,17 @@ public sealed class PowerShellTools
     /// <summary>Finds PowerShell and runs a script with it in the workspace.</summary>
     private readonly PowerShellRunner _runner;
 
-    /// <summary>The PowerShell tools for scripts that run in this workspace.</summary>
+    /// <summary>The PowerShell tools for scripts that run in this workspace, with the host's interpreters.</summary>
     /// <param name="workspaceRoot">Where scripts run.</param>
-    public PowerShellTools(string workspaceRoot) => _runner = new PowerShellRunner(workspaceRoot);
+    /// <param name="interpreters">The interpreters the host runs scripts with.</param>
+    public PowerShellTools(string workspaceRoot, ScriptInterpreters interpreters) =>
+        _runner = new PowerShellRunner(workspaceRoot, interpreters);
 
     /// <summary>The most a result holds, so a script's output can't flood the context.</summary>
     private const int MaxOutputChars = 12_000;
+
+    /// <summary>The longest a script may be given, in seconds.</summary>
+    private const int MostSeconds = 600;
 
     /// <summary>How long the interpreter's probe may take.</summary>
     private static readonly TimeSpan ProbeTimeout = TimeSpan.FromSeconds(20);
@@ -57,20 +63,18 @@ public sealed class PowerShellTools
         bool hasPath = !string.IsNullOrWhiteSpace(scriptPath);
         if (hasScript == hasPath) return MessageText.Format(ShellToolMessage.PassScriptOrScriptPath);
 
-        string target;
-        if (hasPath)
-        {
-            if (!TryResolveWorkspacePath(scriptPath, out target, out var error)) return error;
-            var missing = new ScriptNotFoundHoles(scriptPath);
-            if (!File.Exists(target)) return MessageText.Format(ShellToolMessage.ScriptNotFound, missing);
-            if (!target.EndsWith(".ps1", StringComparison.OrdinalIgnoreCase))
-                return MessageText.Format(ShellToolMessage.ScriptPathNotPs1);
-        }
-        else target = "";
+        // A script given by its path must be in the workspace, be there, and be a .ps1 file.
+        string target = "";
+        var workspace = new WorkspaceBoundary(_runner.WorkingDirectory);
+        if (hasPath && !workspace.TryResolve(scriptPath, out target, out var refusal)) return refusal;
+        var missing = new ScriptNotFoundHoles(scriptPath);
+        if (hasPath && !File.Exists(target)) return MessageText.Format(ShellToolMessage.ScriptNotFound, missing);
+        if (hasPath && !target.EndsWith(".ps1", StringComparison.OrdinalIgnoreCase))
+            return MessageText.Format(ShellToolMessage.ScriptPathNotPs1);
 
         var result = _runner.RunScript(hasScript ? script : null, hasPath ? target : null,
             ProcessRunner.SplitArguments(arguments),
-            standardInput, TimeSpan.FromSeconds(Math.Clamp(timeoutSeconds, 1, 600)), out string? notInstalled);
+            standardInput, TimeSpan.FromSeconds(Math.Clamp(timeoutSeconds, 1, MostSeconds)), out string? notInstalled);
         if (notInstalled is not null) return notInstalled;
 
         var killed = new ScriptKilledHoles(timeoutSeconds);
@@ -94,31 +98,11 @@ public sealed class PowerShellTools
     public string PowerShellInfo()
     {
         var result = _runner.RunScript("""
-                               "Edition: $($PSVersionTable.PSEdition)"
-                               "Version: $($PSVersionTable.PSVersion)"
-                               "OS: $([System.Environment]::OSVersion.VersionString)"
-                               """, null, [], null, ProbeTimeout, out string? notInstalled);
+                                       "Edition: $($PSVersionTable.PSEdition)"
+                                       "Version: $($PSVersionTable.PSVersion)"
+                                       "OS: $([System.Environment]::OSVersion.VersionString)"
+                                       """, null, [], null, ProbeTimeout, out string? notInstalled);
         if (notInstalled is not null) return notInstalled;
         return $"Executable: {_runner.ResolveInterpreter()!.FileName}\n{result!.Output.Trim()}";
-    }
-
-    /// <summary>
-    /// The full path of a workspace-relative one, or why it is refused when it would leave the workspace.
-    /// </summary>
-    internal bool TryResolveWorkspacePath(string relativePath, out string fullPath, out string error)
-    {
-        string root = Path.GetFullPath(_runner.WorkingDirectory);
-        fullPath = Path.GetFullPath(Path.Combine(root, relativePath));
-        error = "";
-
-        string rootWithSeparator =
-            root.EndsWith(Path.DirectorySeparatorChar) ? root : root + Path.DirectorySeparatorChar;
-        if (fullPath.Equals(root, StringComparison.OrdinalIgnoreCase) ||
-            fullPath.StartsWith(rootWithSeparator, StringComparison.OrdinalIgnoreCase))
-            return true;
-
-        var outside = new PathOutsideWorkspaceNamedHoles(relativePath);
-        error = MessageText.Format(ToolMessage.PathOutsideWorkspaceNamed, outside);
-        return false;
     }
 }

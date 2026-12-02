@@ -87,7 +87,7 @@ internal sealed class BudgetHandlers(
             return ApiErrors.BadRequest(string.Join(" ", problems.Select(Worded)));
         if (budget.For == BudgetFor.EachVisitor && door.Options.VisitorSalt is null)
         {
-            var salt = new NoVisitorSaltHoles(OpenDoorOptions.VisitorSaltSetting);
+            var salt = new NoVisitorSaltHoles(OpenDoorOptions.VisitorSaltKey);
             return ApiErrors.BadRequest(MessageText.Format(BudgetMessage.NoVisitorSalt, salt));
         }
 

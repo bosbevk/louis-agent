@@ -33,7 +33,8 @@ They only read. `ListDocs`, `ReadDoc` and `SearchDocs` read the docs folder on t
 
 ## The setting
 
-`DOCS_ROOT`: the folder the docs are under. Unset, the toolset reports it missing and stays off, so an instance
+`Packs:Docs:Root` (`Packs__Docs__Root` in an env file): the folder the docs are under. The builder reads it from the
+host's `Packs:Docs` section when the pack is asked for by its type. Unset, the toolset reports it missing and stays off, so an instance
 without docs runs as before. On the PC the demo's compose points it at the repo's docs; in the image it is the copy
 the Dockerfile carries (`/app/docs`: `src/docs`, each demo's `docs/`, `packs/docs`, films left out).
 

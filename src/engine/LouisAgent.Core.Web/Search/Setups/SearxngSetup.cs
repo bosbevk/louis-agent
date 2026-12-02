@@ -1,5 +1,6 @@
 using LouisAgent.Composition.Web.Messages;
 using LouisAgent.Composition.Messages;
+using LouisAgent.Composition.Web.Choices;
 using LouisAgent.Composition.Web.Search;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Messages;
@@ -9,10 +10,12 @@ using LouisAgent.Core.Web.Search.Providers;
 namespace LouisAgent.Core.Web.Search.Setups;
 
 /// <summary>
-/// Searches through SearXNG, the engine we run ourselves for development and benchmarks. If we don't know where it runs, the model is told to set `SEARXNG_URL`.
+/// Searches through SearXNG, the engine we run ourselves for development and benchmarks. If we don't know where it
+/// runs, the model is told to set <c>Agent:SearxngUrl</c>.
 /// </summary>
 /// <remarks>
-/// Strategy, with a Null Object. SearXNG only exists where an address is configured, so elsewhere the first search says what to set instead of failing.
+/// Strategy, with a Null Object. SearXNG only exists where an address is configured, so elsewhere the first search
+/// says what to set instead of failing.
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0024-choices-are-enums.md">ADR 0024: choices are enums</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0023-copyleft-service-beside-us.md">ADR 0023: a copyleft service may run beside us</seealso>

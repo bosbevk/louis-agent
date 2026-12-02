@@ -1,4 +1,5 @@
 using System.Net;
+using LouisAgent.Api.Config.Settings;
 using LouisAgent.Api.Hosting;
 using LouisAgent.Core.Hosting.Builder;
 using Microsoft.AspNetCore.Builder;
@@ -53,12 +54,13 @@ public class HostStagesOrderTests
     [Test]
     public async Task ARoutesPart_MapsOnTheApisGroup()
     {
-        string? auth = Environment.GetEnvironmentVariable("AGENT_AUTH");
-        Environment.SetEnvironmentVariable("AGENT_AUTH", "off");
+        string? auth = Environment.GetEnvironmentVariable("Api__Auth");
+        Environment.SetEnvironmentVariable("Api__Auth", "off");
         try
         {
             await using var app = HostWith(agent =>
             {
+                ApiSettingsBinding.Add(agent.Services);
                 agent.Services.AddSingleton(new HostPart(HostStage.TheKey, stage => stage.App.UseLouisAgentKey()));
                 agent.Services.AddSingleton(new HostPart(HostStage.Routes,
                     stage => stage.Group.MapGet("/hello", () => Results.Ok())));
@@ -72,12 +74,12 @@ public class HostStagesOrderTests
         }
         finally
         {
-            Environment.SetEnvironmentVariable("AGENT_AUTH", auth);
+            Environment.SetEnvironmentVariable("Api__Auth", auth);
         }
     }
 
     /// <summary>
-    /// A routes part is handed the API's own group, whose rule is the key's (Louis's pick, 2026-11-30): on a host
+    /// A routes part is handed the API's own group, whose rule is the key's: on a host
     /// with no key stage it is refused, saying the key check is missing, so a routes part never maps open by accident.
     /// </summary>
     [Test]

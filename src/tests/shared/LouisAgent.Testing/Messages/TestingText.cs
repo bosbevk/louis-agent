@@ -9,5 +9,9 @@ public enum TestingText
 {
     [Description("No solution file (*.sln or *.slnx) sits at or above {Folder}, so the repository's root is unknown.")]
     [Holes(typeof(NoSolutionAboveHoles))]
-    NoSolutionAbove
+    NoSolutionAbove,
+
+    [Description("The compose file {File} has no service '{Service}'.")]
+    [Holes(typeof(NoComposeServiceHoles))]
+    NoComposeService
 }

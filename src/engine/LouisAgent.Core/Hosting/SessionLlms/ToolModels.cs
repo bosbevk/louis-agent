@@ -2,6 +2,7 @@ using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Agent.Turns;
 using LouisAgent.Core.Hosting.Messages;
 using LouisAgent.Core.Hosting.Messages.Holes;
+using LouisAgent.Core.Hosting.Messages.Holes.Llms;
 using LouisAgent.Core.Llm.UsageMapping;
 using LouisAgent.Core.Sessions.Replay.Store;
 using LouisAgent.Core.Usage.Sinks;
@@ -10,16 +11,16 @@ using Microsoft.Extensions.AI;
 namespace LouisAgent.Core.Hosting.SessionLlms;
 
 /// <summary>
-/// The models a pack's tool may be given (F171.1): the instance's own, and one for each profile in
-/// <c>LLM_SESSION_PROFILES</c>, each wrapped once as the summaries' model is, traced, answered from an eval's
-/// recordings when a trial replays, and written to the ledger as the tool's. The host builds them once and hands
-/// them to the program's catalogue, which picks one for each pack.
+/// The models a pack's tool may be given: the instance's own, and one for each profile in <c>Llm:Profiles</c>, each
+/// wrapped once as the summaries' model is, traced, answered from an eval's recordings when a trial replays, and
+/// written to the ledger as the tool's. The host builds them once and hands them to the program's catalogue, which
+/// picks one for each pack.
 /// </summary>
 /// <remarks>
-/// The catalogue hands each pack its model, chosen over the pack context carrying one and over a function's
-/// services, and picks it per pack in code, chosen over one setting for all (Louis, 2026-11-23). A pack sees only
-/// Microsoft's <see cref="IChatClient" />, so a tool that reads a file works the same outside our framework
-/// (ADR 0028). A name that isn't a profile stops the host at start-up, never at a visitor's first upload.
+/// The catalogue hands each pack its model in code, one pack at a time, rather than the pack context carrying one or
+/// one setting choosing for all. A pack sees only Microsoft's <see cref="IChatClient" />, so a tool that reads a file
+/// works the same outside our framework (ADR 0028). A name that isn't a profile stops the host at start-up, never at
+/// a visitor's first upload.
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0028-packs-stay-convertible-to-mcp.md">ADR 0028: packs stay convertible to MCP</seealso>
 public sealed class ToolModels

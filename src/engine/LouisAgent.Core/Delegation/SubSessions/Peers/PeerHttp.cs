@@ -2,12 +2,13 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Delegation.Messages;
+using LouisAgent.Core.Delegation.Messages.Holes.Asks;
 
 namespace LouisAgent.Core.Delegation.SubSessions.Peers;
 
 /// <summary>
-/// The one way a request reaches a peer's API (S, CL15): the peer's own key from AGENT_PEER_KEYS (F127.3.2), else this
-/// instance's from AGENT_API_KEY, never from the model's arguments.
+/// The one way a request reaches a peer's API: the peer's own key from <c>Agent:PeerKeys</c>, else the default one
+/// from <c>Agent:DefaultPeerApiKey</c>, never from the model's arguments.
 /// </summary>
 internal sealed class PeerHttp(HttpClient http, string? apiKey, IReadOnlyDictionary<Uri, string>? keys = null)
 {
@@ -16,9 +17,6 @@ internal sealed class PeerHttp(HttpClient http, string? apiKey, IReadOnlyDiction
     /// HttpClient's.
     /// </summary>
     public static readonly HttpClient Shared = new() { Timeout = Timeout.InfiniteTimeSpan };
-
-    /// <summary>How long an asked agent may take to answer, unless a host says otherwise.</summary>
-    public static readonly TimeSpan DefaultTimeout = TimeSpan.FromMinutes(5);
 
     /// <summary>
     /// Finds the peer named, or with none named and only one there, that one, so the model never has to guess a name;
@@ -31,15 +29,13 @@ internal sealed class PeerHttp(HttpClient http, string? apiKey, IReadOnlyDiction
         peer = null!;
         name = agent?.Trim() ?? "";
         string peerNames = peers.Count == 0 ? "(none)" : string.Join(", ", peers.Keys.Order());
+        var choose = new PeerNameNeededHoles(peerNames);
         if (name.Length == 0 && peers.Count != 1)
-            return MessageText.Format(SubSessionToolMessage.PeerNameNeeded, new { Peers = peerNames });
+            return MessageText.Format(SubSessionToolMessage.PeerNameNeeded, choose);
         if (name.Length == 0) name = peers.Keys.Single();
+        var unknown = new UnknownPeerHoles(name, peerNames);
         if (!peers.TryGetValue(name, out Uri? found))
-            return MessageText.Format(SubSessionToolMessage.UnknownPeer, new
-            {
-                Agent = name,
-                Peers = peerNames
-            });
+            return MessageText.Format(SubSessionToolMessage.UnknownPeer, unknown);
 
         peer = found;
         return null;

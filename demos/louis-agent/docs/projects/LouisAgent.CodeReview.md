@@ -77,7 +77,7 @@ Reviewing a change, the job the app is for:
 ## Configuration
 
 None of its own: it's served by the coding agent's API on the same origin, `LouisAgent.CodingApi`, which references
-it. If the API needs `AGENT_API_KEY` it's entered under *Settings* in the sidebar, and the admin's key on the admin
+it. If the API needs its key, `Api:ApiKey`, it's entered under *Settings* in the sidebar, and the admin's key on the admin
 page; each stays in this browser.
 
 ## Extending it

@@ -1,5 +1,9 @@
 using System.ComponentModel;
+using LouisAgent.Acp.Messages.Holes.Log.Attachments;
 using LouisAgent.Acp.Messages.Holes.Log.Failures;
+using LouisAgent.Acp.Messages.Holes.Log.GitRoots.Direct;
+using LouisAgent.Acp.Messages.Holes.Log.GitRoots.Mapped;
+using LouisAgent.Acp.Messages.Holes.Log.Paths;
 using LouisAgent.Acp.Messages.Holes.Log.Repository;
 using LouisAgent.Acp.Messages.Holes.Log.Turns;
 using LouisAgent.Composition.Messages;
@@ -68,51 +72,64 @@ public enum AcpLogMessage
     PromptFailed,
 
     [Description("Embedded resource {Uri}: {Chars} chars")]
+    [Holes(typeof(EmbeddedResourceHoles))]
     EmbeddedResource,
 
     [Description("Attached file not found in the container: {Uri}")]
+    [Holes(typeof(AttachedFileMissingHoles))]
     AttachedFileMissing,
 
     [Description("Attached file {Name} read from {Path}: {Chars} chars")]
+    [Holes(typeof(AttachedFileReadHoles))]
     AttachedFileRead,
 
     [Description("Error reading attached file {Path}: {Reason}")]
+    [Holes(typeof(AttachedFileReadFailedHoles))]
     AttachedFileReadFailed,
 
     [Description("FindGitRoot: normalized path = {Path}")]
+    [Holes(typeof(FindGitRootNormalizedHoles))]
     FindGitRootNormalized,
 
     [Description("Trying direct path...")]
     TryingDirectPath,
 
     [Description("  ✓ Found .git (direct path): {Path}")]
+    [Holes(typeof(FoundGitDirectHoles))]
     FoundGitDirect,
 
     [Description("  - No .git at: {Path}")]
+    [Holes(typeof(NoGitAtHoles))]
     NoGitAt,
 
     [Description("Direct path search exhausted. Generating container path candidates...")]
     DirectPathExhausted,
 
     [Description("Generated {Count} container path candidates")]
+    [Holes(typeof(CandidatesGeneratedHoles))]
     CandidatesGenerated,
 
     [Description("Trying container path: {Path}")]
+    [Holes(typeof(TryingContainerPathHoles))]
     TryingContainerPath,
 
     [Description("  Depth {Depth}: checking {Path}")]
+    [Holes(typeof(CheckingDepthHoles))]
     CheckingDepth,
 
     [Description("  ✓ Found .git (mapped path): {Path}")]
+    [Holes(typeof(FoundGitMappedHoles))]
     FoundGitMapped,
 
     [Description("✗ No .git found in any candidate paths")]
     NoGitFound,
 
-    [Description("Added candidate from ACP_MOUNT_MAPPINGS: {Path}")]
+    [Description("Added candidate from Acp:MountMappings: {Path}")]
+    [Holes(typeof(CandidateFromMappingsHoles))]
     CandidateFromMappings,
 
     [Description("Found matching file in {Root}: {File}")]
+    [Holes(typeof(MatchingFileHoles))]
     MatchingFile,
 
     [Description("Request failed")]

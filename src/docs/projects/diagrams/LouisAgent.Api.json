@@ -20,7 +20,7 @@
         { "id": "workspace", "icon": "folder", "title": "Workspace and git",
           "text": "Read-only browsing of the workspace, and a git interface." },
         { "id": "admin", "icon": "shield", "title": "The admin key",
-          "text": "Its own routes behind ADMIN_API_KEY: prompts, imports and the packs' screens." }
+          "text": "Its own routes behind Api:Admin:Key: prompts, imports and the packs' screens." }
       ] }
     ],
     "links": [

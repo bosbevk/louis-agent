@@ -60,6 +60,7 @@ Every framework page says what its records in `Content/` say, and a test holds e
 | Cost and evals | `Cost/` (`CostExample`) | `CostAndEvalsPageTests` (the numbers from the price table) |
 | Examples | `Examples/` (`FrameworkExample`) | `ExamplesPageTests` (the identity's folder exists) |
 | Comparison | `Comparison/` (`ComparisonClaim`) | `ComparisonPageTests` (each of our claims names its proof) |
+| Build: Run it, and the other build pages | `Build/` (`RunIt`, `ComposeStack`, `BuildYourOwn`) | `RunItPageTests` and its neighbours in `Pages/Build/` |
 | Every page | Its doc links | `DocPathsTests`, `NoMarkupTests` |
 
 The tests run with `dotnet test src/tests/web/LouisAgent.Web.Framework.Tests`.
@@ -108,15 +109,15 @@ area or one page to a pull request, through `/ship-it`.
 
 ## An example
 
-`src/docs/guides/debug-and-logs.md` says: "`LOG_CONTENT=full` shows the values, and is for your own machine only."
+`src/docs/guides/debug-and-logs.md` says: "`Agent:LogContent` set to `full` shows the values, and is for your own
+machine only."
 
 | Claim | Code | Test | Page | Verdict |
 |---|---|---|---|---|
-| `LOG_CONTENT=full` shows the values | `LouisAgent.Core/Config/AgentOptions.cs:57`, `Logging/ToolCallRecords.cs:12` | `LogContentTests` | none: no feature names it, no page links the guide | Not on the pages |
+| `Agent:LogContent` set to `full` shows the values | `LouisAgent.Core/Config/AgentOptions.cs:71`, `Logging/ToolCallRecords.cs:26` | `LogContentTests` | none: Run it's *Watch it* band links the guide, but its records tell only the dashboard | Not on the pages |
 
-The code and the test hold it, so the doc is right. The Features page's guards have no line for logs that hide what
-the user typed, so this goes to Louis as a finding: add a `FrameworkFeature` under the guards, linked to the guide,
-or leave it to the doc.
+The code and the test hold it, so the doc is right. No page tells that logs hide what the user typed, so this goes
+to Louis as a finding: a `FrameworkFeature` under the guards, a term on Run it, or leave it to the doc.
 
 ## References
 

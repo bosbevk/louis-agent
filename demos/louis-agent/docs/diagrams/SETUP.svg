@@ -1,4 +1,4 @@
-<svg viewBox="-24 -24 944 648" width="944" height="648" role="img" aria-label="Setup: the coding agent" xmlns="http://www.w3.org/2000/svg">
+<svg viewBox="-24 -24 944 667" width="944" height="667" role="img" aria-label="Setup: the coding agent" xmlns="http://www.w3.org/2000/svg">
   <title>Setup: the coding agent</title>
   <style>svg {
   --ground: #ffffff; --line: #d9dce0; --text: #15171a; --quiet: #5f656d; --chip: #eceef1; --accent: #3b6fc4; --blue-fill: #e3ecfa; --blue-line: #3b78e7; --blue-ink: #1d4ea6; --green-fill: #e2f3e7; --green-line: #2fa354; --green-ink: #17703a; --violet-fill: #e2dfff; --violet-line: #6b4dff; --violet-ink: #3a22c4; --teal-fill: #def2ef; --teal-line: #22a596; --teal-ink: #116f64; --red-fill: #f9e1e6; --red-line: #e2456c; --red-ink: #a51d42; --amber-fill: #fbeedd; --amber-line: #ef9a2d; --amber-ink: #a35d0c;
@@ -198,92 +198,90 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <stop class="mrq-glass-1" offset="1" />
     </linearGradient>
   </defs>
-  <rect class="ground" x="-24" y="-24" width="944" height="648" rx="14" />
+  <rect class="ground" x="-24" y="-24" width="944" height="667" rx="14" />
   <g class="drawing" transform="translate(0 0)">
     <path class="mrq-light" d="M-22 126a470 210 0 1 0 940 0a470 210 0 1 0 -940 0Z" />
     <text class="mrq-title" x="16" y="14" text-anchor="start">Setup: the coding agent</text>
     <text class="pic-group" x="880" y="14" text-anchor="end">Overview</text>
     <rect class="mrq-rule" x="0" y="26" width="896" height="1" rx="0" />
     <g class="crd-cards" transform="translate(0 38)">
-      <rect class="crd-rail-glow" x="58" y="186" width="780" height="8" rx="0" />
-      <rect class="crd-rail" x="58" y="189.3" width="780" height="1.5" rx="0" />
-      <path class="crd-line" d="M448 174V190" />
-      <path class="pic-march" d="M448 174V190" />
-      <path class="crd-line" d="M142 190V222" marker-end="url(#arrow-violet)" />
-      <path class="pic-march" d="M142 190V222" />
-      <path class="crd-line" d="M448 190V222" marker-end="url(#arrow-violet)" />
-      <path class="pic-march" d="M448 190V222" />
-      <path class="crd-line" d="M754 190V222" marker-end="url(#arrow-violet)" />
-      <path class="pic-march" d="M754 190V222" />
-      <circle class="mrq-node" cx="448" cy="190" r="4.5" />
-      <circle class="mrq-node" cx="142" cy="190" r="4.5" />
-      <circle class="mrq-node" cx="448" cy="190" r="4.5" />
-      <circle class="mrq-node" cx="754" cy="190" r="4.5" />
-      <rect class="crd-rail-glow" x="364" y="370" width="168" height="8" rx="0" />
-      <rect class="crd-rail" x="364" y="373.3" width="168" height="1.5" rx="0" />
-      <path class="crd-line" d="M448 354V374" />
-      <path class="pic-march" d="M448 354V374" />
-      <path class="crd-line" d="M448 374V406" marker-end="url(#arrow-violet)" />
-      <path class="pic-march" d="M448 374V406" />
-      <circle class="mrq-node" cx="448" cy="374" r="4.5" />
-      <circle class="mrq-node" cx="448" cy="374" r="4.5" />
+      <rect class="crd-rail-glow" x="58" y="205" width="780" height="8" rx="0" />
+      <rect class="crd-rail" x="58" y="208.3" width="780" height="1.5" rx="0" />
+      <path class="crd-line" d="M448 193V209" />
+      <path class="pic-march" d="M448 193V209" />
+      <path class="crd-line" d="M142 209V241" marker-end="url(#arrow-violet)" />
+      <path class="pic-march" d="M142 209V241" />
+      <path class="crd-line" d="M448 209V241" marker-end="url(#arrow-violet)" />
+      <path class="pic-march" d="M448 209V241" />
+      <path class="crd-line" d="M754 209V241" marker-end="url(#arrow-violet)" />
+      <path class="pic-march" d="M754 209V241" />
+      <circle class="mrq-node" cx="448" cy="209" r="4.5" />
+      <circle class="mrq-node" cx="142" cy="209" r="4.5" />
+      <circle class="mrq-node" cx="448" cy="209" r="4.5" />
+      <circle class="mrq-node" cx="754" cy="209" r="4.5" />
+      <rect class="crd-rail-glow" x="364" y="389" width="168" height="8" rx="0" />
+      <rect class="crd-rail" x="364" y="392.3" width="168" height="1.5" rx="0" />
+      <path class="crd-line" d="M448 373V393" />
+      <path class="pic-march" d="M448 373V393" />
+      <path class="crd-line" d="M448 393V425" marker-end="url(#arrow-violet)" />
+      <path class="pic-march" d="M448 393V425" />
+      <circle class="mrq-node" cx="448" cy="393" r="4.5" />
+      <circle class="mrq-node" cx="448" cy="393" r="4.5" />
       <rect class="crd-badge" x="424" y="0" width="48" height="48" rx="14" />
       <g class="crd-badge-icon" transform="translate(436 12) scale(1)">
+        <path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065z" />
+        <path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" />
+      </g>
+      <text class="crd-headline" x="448" y="92" text-anchor="middle">A program's settings</text>
+      <rect class="mrq-pill" x="381.6" y="108" width="132.8" height="24" rx="12" />
+      <text class="mrq-code" x="448" y="124" text-anchor="middle">appsettings.json</text>
+      <text class="crd-summary" x="448" y="160" text-anchor="middle">Every setting at its default; a Development and a Docker file change what a run needs; the keys in the</text>
+      <text class="crd-summary" x="448" y="179" text-anchor="middle">louis-agent store.</text>
+      <rect class="mrq-glass" x="0" y="241" width="284" height="132" rx="14" />
+      <rect class="mrq-edge" x="28" y="240.5" width="228" height="1.6" rx="0" />
+      <rect class="crd-tint" x="18" y="259" width="34" height="34" rx="10" />
+      <g class="crd-icon" transform="translate(26 267) scale(0.75)">
         <path d="M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2" />
       </g>
-      <text class="crd-headline" x="448" y="92" text-anchor="middle">demos/louis-agent/config</text>
-      <rect class="mrq-pill" x="381.6" y="108" width="132.8" height="24" rx="12" />
-      <text class="mrq-code" x="448" y="124" text-anchor="middle">CONFIG_DIRECTORY</text>
-      <text class="crd-summary" x="448" y="160" text-anchor="middle">The coding agent's own settings, which its stack and its launch profiles point at.</text>
-      <rect class="mrq-glass" x="0" y="222" width="284" height="132" rx="14" />
-      <rect class="mrq-edge" x="28" y="221.5" width="228" height="1.6" rx="0" />
-      <rect class="crd-tint" x="18" y="240" width="34" height="34" rx="10" />
-      <g class="crd-icon" transform="translate(26 248) scale(0.75)">
-        <path d="M14 3v4a1 1 0 0 0 1 1h4" />
-        <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z" />
-        <path d="M9 9l1 0" />
-        <path d="M9 13l6 0" />
-        <path d="M9 17l6 0" />
-      </g>
-      <text class="crd-name" x="64" y="263" text-anchor="start">Its files</text>
-      <text class="pic-text" x="18" y="298" text-anchor="start">.env and .env.secrets from their</text>
-      <text class="pic-text" x="18" y="316" text-anchor="start">examples, the LLM profiles, prices,</text>
-      <text class="pic-text" x="18" y="334" text-anchor="start">rates, Rider's entries.</text>
-      <rect class="mrq-glass" x="306" y="222" width="284" height="132" rx="14" />
-      <rect class="mrq-edge" x="334" y="221.5" width="228" height="1.6" rx="0" />
-      <rect class="crd-tint" x="324" y="240" width="34" height="34" rx="10" />
-      <g class="crd-icon" transform="translate(332 248) scale(0.75)">
+      <text class="crd-name" x="64" y="282" text-anchor="start">config/</text>
+      <text class="pic-text" x="18" y="317" text-anchor="start">Compose's .env from its example,</text>
+      <text class="pic-text" x="18" y="335" text-anchor="start">secrets.env from settings.ps1, prices,</text>
+      <text class="pic-text" x="18" y="353" text-anchor="start">rates, departments, Rider's entries.</text>
+      <rect class="mrq-glass" x="306" y="241" width="284" height="132" rx="14" />
+      <rect class="mrq-edge" x="334" y="240.5" width="228" height="1.6" rx="0" />
+      <rect class="crd-tint" x="324" y="259" width="34" height="34" rx="10" />
+      <g class="crd-icon" transform="translate(332 267) scale(0.75)">
         <path d="M5 7l5 5l-5 5" />
         <path d="M12 19l7 0" />
       </g>
-      <text class="crd-name" x="370" y="263" text-anchor="start">A first run</text>
-      <text class="pic-text" x="324" y="298" text-anchor="start">Copy the two examples, point</text>
-      <text class="pic-text" x="324" y="316" text-anchor="start">REPOSITORIES_PATH at your repos, compose</text>
-      <text class="pic-text" x="324" y="334" text-anchor="start">up the api.</text>
-      <rect class="mrq-glass" x="612" y="222" width="284" height="132" rx="14" />
-      <rect class="mrq-edge" x="640" y="221.5" width="228" height="1.6" rx="0" />
-      <rect class="crd-tint" x="630" y="240" width="34" height="34" rx="10" />
-      <g class="crd-icon" transform="translate(638 248) scale(0.75)">
+      <text class="crd-name" x="370" y="282" text-anchor="start">A first run</text>
+      <text class="pic-text" x="324" y="317" text-anchor="start">Keys into the store, copy .env, point</text>
+      <text class="pic-text" x="324" y="335" text-anchor="start">REPOSITORIES_PATH at your repos,</text>
+      <text class="pic-text" x="324" y="353" text-anchor="start">settings.ps1, compose up the api.</text>
+      <rect class="mrq-glass" x="612" y="241" width="284" height="132" rx="14" />
+      <rect class="mrq-edge" x="640" y="240.5" width="228" height="1.6" rx="0" />
+      <rect class="crd-tint" x="630" y="259" width="34" height="34" rx="10" />
+      <g class="crd-icon" transform="translate(638 267) scale(0.75)">
         <path d="M7 8l-4 4l4 4" />
         <path d="M17 8l4 4l-4 4" />
         <path d="M14 4l-4 16" />
       </g>
-      <text class="crd-name" x="676" y="263" text-anchor="start">Debugging in Rider</text>
-      <text class="pic-text" x="630" y="298" text-anchor="start">The api profile on 5081 and mcp-http on</text>
-      <text class="pic-text" x="630" y="316" text-anchor="start">5091 set what the stack sets.</text>
-      <rect class="mrq-glass" x="0" y="406" width="896" height="96" rx="14" />
-      <rect class="mrq-edge" x="28" y="405.5" width="840" height="1.6" rx="0" />
-      <rect class="crd-tint" x="18" y="424" width="34" height="34" rx="10" />
-      <g class="crd-icon" transform="translate(26 432) scale(0.75)">
+      <text class="crd-name" x="676" y="282" text-anchor="start">Debugging in Rider</text>
+      <text class="pic-text" x="630" y="317" text-anchor="start">Each profile runs as Development: the</text>
+      <text class="pic-text" x="630" y="335" text-anchor="start">api on 5081, mcp-http on 5091.</text>
+      <rect class="mrq-glass" x="0" y="425" width="896" height="96" rx="14" />
+      <rect class="mrq-edge" x="28" y="424.5" width="840" height="1.6" rx="0" />
+      <rect class="crd-tint" x="18" y="443" width="34" height="34" rx="10" />
+      <g class="crd-icon" transform="translate(26 451) scale(0.75)">
         <path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065z" />
         <path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" />
       </g>
-      <text class="crd-name" x="64" y="447" text-anchor="start">Settings only it reads</text>
-      <text class="pic-text" x="18" y="482" text-anchor="start">REPOSITORIES_PATH and API_PORT (5082) for the stack; ORCHESTRATOR_* for a run by hand.</text>
+      <text class="crd-name" x="64" y="466" text-anchor="start">Its own settings</text>
+      <text class="pic-text" x="18" y="501" text-anchor="start">Compose's values (REPOSITORIES_PATH, LLM_PROFILE, API_PORT 5082); the orchestrator's Orchestrator section.</text>
     </g>
-    <rect class="mrq-rule" x="0" y="566" width="896" height="1" rx="0" />
+    <rect class="mrq-rule" x="0" y="585" width="896" height="1" rx="0" />
     <g class="pic-brand" transform="translate(0 0)">
-      <text class="pic-name" x="880" y="588" text-anchor="end" aria-label="louis-agent">l<tspan class="pic-mark" dy="1.5">•</tspan><tspan dy="-1.5">uis-agent</tspan></text>
+      <text class="pic-name" x="880" y="607" text-anchor="end" aria-label="louis-agent">l<tspan class="pic-mark" dy="1.5">•</tspan><tspan dy="-1.5">uis-agent</tspan></text>
     </g>
   </g>
 </svg>

@@ -1,4 +1,5 @@
 using System.Text.Json;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Hosting.Prompts;
@@ -55,7 +56,8 @@ public class ToolOrderTests
         var options = Options();
 
         Assert.That(
-            () => AgentEngine.CreateBuilder(SkillLoader.Load(options), new FakeChatClient(), options)
+            () => AgentEngine
+                .CreateBuilder(SkillLoader.Load(options), new FakeChatClient(), options, new EngineLimits())
                 .WithToolsets([new Clash(), new Clash()]).Build(),
             Throws.InvalidOperationException.With.Message.Contain("Two tools are named 'Ping'"));
     }
@@ -73,7 +75,7 @@ public class ToolOrderTests
     private AgentEngine Engine()
     {
         var options = Options();
-        return AgentEngine.CreateBuilder(SkillLoader.Load(options), new FakeChatClient(), options)
+        return AgentEngine.CreateBuilder(SkillLoader.Load(options), new FakeChatClient(), options, new EngineLimits())
             .WithSkillsDirectory(_skillsDir).Build();
     }
 

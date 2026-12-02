@@ -23,7 +23,7 @@ namespace LouisAgent.Acp.Turns;
 /// the blocks, a user command answered without the model or the turn streamed, its usage recorded, and the stop
 /// reason.
 /// </summary>
-/// <param name="usageInChat">USAGE_IN_CHAT: add each turn's usage line to the chat after the answer.</param>
+/// <param name="usageInChat">Agent:UsageInChat: add each turn's usage line to the chat after the answer.</param>
 internal sealed class PromptHandler(
     AgentEngine agent,
     bool usageInChat,

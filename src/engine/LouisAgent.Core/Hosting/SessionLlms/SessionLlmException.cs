@@ -1,4 +1,7 @@
 namespace LouisAgent.Core.Hosting.SessionLlms;
 
-/// <summary>A session named an LLM profile this instance doesn't offer, or a listed profile can't be read (F30).</summary>
+/// <summary>
+/// A chat named a model profile this host doesn't have, or a lookup agent was given one, so it is refused or the host
+/// doesn't start.
+/// </summary>
 public sealed class SessionLlmException(string message) : Exception(message);

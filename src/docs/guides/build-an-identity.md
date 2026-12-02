@@ -194,19 +194,20 @@ the loader strips the header before the model sees the file. Write `units?` for 
 instance might not have: it then loads only where it can. A subagent that needs none leaves the key out.
 
 A subagent has one name, its address: the identity's name, a dot, and its folder's name, `acme.estimator`. That's what
-the mode asks, what a session's `role` says, what `ROLES_ENABLED` lists and what the logs show, and the engine reads it
+the mode asks, what a session's `role` says, what `Agent:RolesEnabled` lists and what the logs show, and the engine reads it
 as the path to the file. Because the folder sits inside the identity's own, two identities can each have an
 `estimator` without a clash.
 
 The mode also needs a way to hand the work over. Its session needs the `agents` toolset, the identity's `Calls` must
-list the subagent's address (`acme.estimator`, as in step 2), and `AGENT_PEERS` must name an instance that has it.
-Usually that's the instance itself, named by its own service in its compose file, as `AGENT_PEERS: acme=http://acme:8080`.
+list the subagent's address (`acme.estimator`, as in step 2), and `Agent:AgentPeers` must name an instance that has it.
+Usually that's the instance itself, by its own service's address in its container's settings file, as
+`"AgentPeers": { "acme": "http://acme:8080" }`.
 
 *Decided in:* [ADR 0025](../adr/0025-a-role-declares-its-toolsets.md), [ADR 0063](../adr/0063-a-prompt-says-what-it-is.md),
 [ADR 0117](../adr/0117-one-address-for-every-agent-call.md), [ADR 0133](../adr/0133-subagents-live-inside-their-agent.md).
 
 A **lookup agent** (level 2) is smaller still: one task with one tool, which a subagent hands out, on the cheap
-model `LOOKUP_LLMS` names. It lives inside its agent too, in a folder of its own beside the subagents,
+model `Agent:LookupLlms` names. It lives inside its agent too, in a folder of its own beside the subagents,
 `agents/acme/lookups/{name}/voice.md` with `level: lookup`, and it loads its agent's `agents/acme/lookup.md` first,
 which says what every Acme lookup agent is. Its one name is its address, `acme.{name}`. Start without one. Puls's
 recipe search and price lookup, in [its own repository](https://github.com/bosbevk/puls), are the worked examples
@@ -261,11 +262,11 @@ own enum, which the identity cannot reference. A mode (`acme/voice`) is still it
 
 ## 5. Register it in the composition root
 
-A program's own catalogue names its identities, as it names its packs. The coding agent's, `CodingCatalog`
-(`demos/louis-agent/hosts/LouisAgent.Coding.Catalog`), lists them where it builds the catalogue:
-`new([new CodingIdentity(), new GuideIdentity(), new TriageIdentity()], Packs())`. So registering `acme` is two edits:
-one more `new AcmeIdentity()` in that list, and a project reference to the identity. The first identity in the list is
-the default.
+A program's own agent names its identities, as it names its packs. The coding agent's facade, `AddCoding`
+(`demos/louis-agent/hosts/LouisAgent.Coding.Catalog/CodingAgent.cs`), lists them after its packs:
+`.AddIdentity<CodingIdentity>().AddIdentity<GuideIdentity>().AddIdentity<TriageIdentity>()`. So registering `acme` is two
+edits: one more `.AddIdentity<AcmeIdentity>()` in that list, and a project reference to the identity. The first
+identity added is the default.
 
 Every pack it names must be in the same catalogue too (`new UnitsPack()`, from [Build a pack](build-a-pack.md)). If
 one isn't, the catalogue stops start-up with the identity's name, the missing pack's and the ones it has.
@@ -310,21 +311,21 @@ dotnet test louis-agent-solution.sln
 ## 7. Run it
 
 You don't need a new host: the API serves whichever identities its program's catalogue gives it (step 5). A stack for
-`acme` sets, in its compose file or `config/.env`:
+`acme` sets, in its program's settings file for the environment it runs in (`appsettings.Docker.json` in compose):
 
 | Setting | For `acme` | Why |
 |---|---|---|
-| `ROLES_ENABLED` | `acme/voice,acme.estimator` | Only roles that have passed their check are on; empty turns every role on |
-| `AGENT_PEERS` | `acme=http://acme:8080` | Where the mode hands work to its subagents (itself) |
-| `HOST_TIME_ZONE` | the shop's zone | The time the agent tells when the user shares none; core names no country |
-| `BROWSER_USER_AGENT` | `Acme/1.0 (+link; reads a page on a user's behalf)` | Only if it reads the web: says who reads and why, never a person ([ADR 0038](../adr/0038-the-browser-says-what-it-is.md)) |
+| `Agent:RolesEnabled` | `[ "acme/voice", "acme.estimator" ]` | Only roles that have passed their check are on; empty turns every role on |
+| `Agent:AgentPeers` | `{ "acme": "http://acme:8080" }` | Where the mode hands work to its subagents (itself) |
+| `Agent:HostTimeZone` | the shop's zone | The time the agent tells when the user shares none; core names no country |
+| `Agent:BrowserUserAgent` | `Acme/1.0 (+link; reads a page on a user's behalf)` | Only if it reads the web: says who reads and why, never a person ([ADR 0038](../adr/0038-the-browser-says-what-it-is.md)) |
 
 Then check it is there, and open a chat in its mode. `$API` is your stack's address (the coding demo's is
-`http://127.0.0.1:5082`):
+`http://127.0.0.1:5082`), and `$KEY` its `Api:ApiKey`:
 
 ```bash
-curl -s -H "x-api-key: $AGENT_API_KEY" $API/v1/roles
-curl -s -H "x-api-key: $AGENT_API_KEY" -H "Content-Type: application/json" \
+curl -s -H "x-api-key: $KEY" $API/v1/roles
+curl -s -H "x-api-key: $KEY" -H "Content-Type: application/json" \
      -d '{"role": "acme/voice", "toolsets": ["agents", "units"]}' $API/v1/sessions
 ```
 
@@ -367,7 +368,7 @@ metadata:
 ```
 
 Those toolsets are added to what the parent passed. The `?` loads one only where this instance has it (`recipes`
-needs `RECIPE_SOURCES` and `BROWSER_URL`), and skips it elsewhere with a line in the log.
+needs its sources and `Agent:BrowserUrl`), and skips it elsewhere with a line in the log.
 
 *Decided in:* F33, CL27, [ADR 0025](../adr/0025-a-role-declares-its-toolsets.md),
 [ADR 0063](../adr/0063-a-prompt-says-what-it-is.md).
@@ -382,7 +383,7 @@ so no file lists tools per role.
 Names are lowercase letters, digits and dashes (a mode adds one `/`, a subagent one `.`), and each is used at one
 level only: a name from another level is refused as unknown. A prompt's level is the one its header names, and
 `EveryPromptHasAHeaderTests` refuses a header whose level isn't its place's, so a subagent can't open as an agent.
-`ROLES_ENABLED` turns on only the roles it lists, so a test can run an identity with just the one role it's testing.
+`Agent:RolesEnabled` turns on only the roles it lists, so a test can run an identity with just the one role it's testing.
 `GET /v1/roles` lists them all by level, with the default, and an unknown or invalid name is a 400 before any engine
 is built.
 
@@ -398,7 +399,7 @@ is built.
 - [ ] Each sequence, if it has any, has at least two steps, every one in `Calls`, and shares no address with another.
 - [ ] Registered in the program's catalogue with its project reference; every pack it names in the same catalogue.
 - [ ] A prompts fixture, an identity test, prompt tests and a session golden, reviewed.
-- [ ] `ROLES_ENABLED` lists only the roles that have passed their check.
+- [ ] `Agent:RolesEnabled` lists only the roles that have passed their check.
 
 ---
 [Guides](README.md) · [Docs index](../README.md) · Previous: [Build a pack](build-a-pack.md)

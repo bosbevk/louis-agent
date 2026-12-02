@@ -2,23 +2,33 @@ using LouisAgent.Composition.Tools;
 using LouisAgent.Composition.Guardrails.Workspace;
 using LouisAgent.Composition.Messages;
 using LouisAgent.Composition.Messages.Holes.Files;
+using LouisAgent.Composition.Web.Fetching;
 using System.ComponentModel;
 using System.Text;
+using LouisAgent.Composition.Measures;
 using LouisAgent.Packs.Files.Documents.Messages;
 using LouisAgent.Packs.Files.Documents.Messages.Holes.Tables;
 using LouisAgent.Packs.Files.Documents.Messages.Holes.Text;
 
 namespace LouisAgent.Packs.Files.Documents;
+
 /// <summary>
 /// Documents and spreadsheets in the workspace, one of the files toolset's five classes: their text in parts, a sheet
 /// as a table.
 /// </summary>
 public sealed class DocumentTools
 {
-    private const int MaxDocumentBytes = 10_000_000;
+    /// <summary>The most a document may weigh to be read: 10 MB.</summary>
+    private const int MaxDocumentBytes = 10 * 1024 * 1024;
 
-    /// <summary>The bytes in a megabyte, to say the size limit the way a person reads it.</summary>
-    private const int BytesPerMegabyte = 1_000_000;
+    /// <summary>The fewest characters a document read returns at once.</summary>
+    private const int FewestChars = 500;
+
+    /// <summary>The most characters a document read returns at once.</summary>
+    private const int MostChars = 30_000;
+
+    /// <summary>The most rows a table read shows at once.</summary>
+    private const int MostRows = 200;
 
     private readonly WorkspaceBoundary _boundary;
 
@@ -53,7 +63,7 @@ public sealed class DocumentTools
         var unsupported = new DocumentTypeUnsupportedHoles(extension, string.Join(", ", DocumentText.Extensions));
         if (!DocumentText.CanRead(extension))
             return MessageText.Format(DocumentToolMessage.DocumentTypeUnsupported, unsupported);
-        var tooLarge = new DocumentTooLargeHoles(MaxDocumentBytes / BytesPerMegabyte);
+        var tooLarge = new DocumentTooLargeHoles(new ByteSize(MaxDocumentBytes).Text);
         if (new FileInfo(path).Length > MaxDocumentBytes)
             return MessageText.Format(DocumentToolMessage.DocumentTooLarge, tooLarge);
 
@@ -72,7 +82,7 @@ public sealed class DocumentTools
         var noText = new DocumentNoTextHoles(relativePath);
         if (text.Length == 0) return MessageText.Format(DocumentToolMessage.DocumentNoText, noText);
 
-        maxChars = Math.Clamp(maxChars, 500, 30_000);
+        maxChars = Math.Clamp(maxChars, FewestChars, MostChars);
         startIndex = Math.Clamp(startIndex, 0, text.Length);
         int end = Math.Min(text.Length, startIndex + maxChars);
         var continues = new DocumentContinuesHoles(startIndex, end, text.Length);
@@ -106,7 +116,7 @@ public sealed class DocumentTools
         var unsupported = new TableTypeUnsupportedHoles(extension, string.Join(", ", DocumentText.TableExtensions));
         if (!DocumentText.TableExtensions.Contains(extension.ToLowerInvariant()))
             return MessageText.Format(DocumentToolMessage.TableTypeUnsupported, unsupported);
-        var tooLarge = new DocumentTooLargeHoles(MaxDocumentBytes / BytesPerMegabyte);
+        var tooLarge = new DocumentTooLargeHoles(new ByteSize(MaxDocumentBytes).Text);
         if (new FileInfo(path).Length > MaxDocumentBytes)
             return MessageText.Format(DocumentToolMessage.DocumentTooLarge, tooLarge);
 
@@ -132,7 +142,7 @@ public sealed class DocumentTools
         var data = table.Rows.Skip(1).ToList();
         int columns = table.Rows.Max(r => r.Length);
         startRow = Math.Clamp(startRow, 0, Math.Max(0, data.Count - 1));
-        var shown = data.Skip(startRow).Take(Math.Clamp(maxRows, 1, 200)).ToList();
+        var shown = data.Skip(startRow).Take(Math.Clamp(maxRows, 1, MostRows)).ToList();
 
         // The table's size and the rows this page shows, then the rows, then where the next page starts.
         var page = new TableShownHoles(table.Sheet, sheets, data.Count, columns,

@@ -39,7 +39,7 @@ own, one that has no policy, so it doesn't ask itself for permission.
 ### 2. The guarded browser
 
 Some pages only show up once JavaScript has run, so there's one real browser: `ChromeWebBrowser`, a headless Chrome
-at `BROWSER_URL`, in `Browsing/`. It uses the user agent the settings say, so it's honest about what it is.
+at `Agent:BrowserUrl`, in `Browsing/`. It uses the user agent the settings say, so it's honest about what it is.
 
 It's wrapped twice. Where a replay store is kept, the recorder goes round Chrome, and `RobotsWebBrowser` goes round
 both. The robots guard is on the outside, so a page robots.txt closes never reaches the recording or Chrome. If
@@ -53,14 +53,22 @@ design, so the crash handler is told to expect them.
 reaches Chrome by address, since it answers its DevTools only by IP or as localhost, and reads where its WebSocket
 is from Chrome's own version answer. `RequestGuard` puts every request the page makes to `RenderPolicy` and stops
 WebSockets before the page's scripts run. `CapturedResponses` keeps the responses a caller asked for, each read by a
-task of its own and all awaited before the visit ends. `PageSettle` gives a loaded page up to ten seconds to go
-quiet, or to answer when the visit captures.
+task of its own and all awaited before the visit ends. `PageSettle` gives a loaded page the host's settle wait,
+ten seconds by default, to go quiet, or to answer when the visit captures.
+
+Chrome is driven over its DevTools protocol by PuppeteerSharp, which only connects and never downloads a browser of
+its own. A visit connects, opens a page, loads it within the host's load wait, lets it settle, keeps what it was asked to
+capture, then closes the page and drops the connection. Only so many pages are open at once across the whole
+process, the host's page cap, four by default, so lookup agents reading at the same time don't each open a tab. A
+visit that brings a session, the cookies it starts with, or one of our scripts to run once the page has loaded, gets
+a browser context of its own, dropped after, and hands back the cookies the site set; so one area's cookies never
+reach another visit. A plain visit shares the browser's default context.
 
 *Decided in:* F33, [ADR 0038](../adr/0038-the-browser-says-what-it-is.md).
 
 ### 3. Search
 
-The search provider, in `Search/`, is whichever one `WEB_SEARCH_PROVIDER` names, picked by
+The search provider, in `Search/`, is whichever one `Agent:WebSearchProvider` names, picked by
 `WebSearchProviderFactory`: Tavily, Google, SearXNG or DuckDuckGo (`ddg` works too). With none named, it takes Tavily
 when its key is set, else Google when its key and engine ID are, else SearXNG when its address is, else DuckDuckGo.
 Each comes with a setup that says "not set up" when its keys are missing.
@@ -69,8 +77,8 @@ through `Create(options, replay, search)`.
 
 ### 4. Rendering a page
 
-The page renderer, in `Rendering/`, is the one `PAGE_RENDERER` picks through `PageRendererFactory`: Chrome, through
-the one browser, or Tavily. With none named, it's Chrome when `BROWSER_URL` is set, else Tavily when its key is. A new
+The page renderer, in `Rendering/`, is the one `Agent:PageRenderer` picks through `PageRendererFactory`: Chrome,
+through the one browser, or Tavily. With none named, it's Chrome when `Agent:BrowserUrl` is set, else Tavily when its key is. A new
 renderer is made for each ask.
 
 ### 5. A fetcher per call
@@ -126,9 +134,11 @@ The namespaces are `LouisAgent.Core.Web.*`: the folder path under the library's 
 
 ## Configuration
 
-The browser takes `BROWSER_URL` and `BROWSER_USER_AGENT`. Search takes `WEB_SEARCH_PROVIDER`, plus each
-provider's keys. The renderer takes `PAGE_RENDERER`, and the replay store lives in `REPLAY_DIRECTORY`. The full list
-is in each demo's `config/.env.example`.
+Its settings are in the `Agent` section. The browser takes `BrowserUrl` and `BrowserUserAgent`. Search takes
+`WebSearchProvider`, plus each provider's keys (`TavilyApiKey`, `GoogleSearchApiKey` and `GoogleSearchEngineId`,
+secrets) and SearXNG's `SearxngUrl`. The renderer takes `PageRenderer`, and the replay store, `WebReplay`, lives in
+`ReplayDirectory`. How long a page may take and how large it may be are `Limits:Web`. Every one is in a program's
+`appsettings.json` at its default ([Setup](../SETUP.md)).
 
 ## Tests
 
@@ -137,7 +147,7 @@ policy and lost contexts, the fetcher and the robots file fetch, and the robots 
 The rendering and search setups and providers run on the stub handler. The recorders run on the shared replay
 fixtures in `LouisAgent.Testing/Replay`.
 
-`WebAccessTests` checks the whole: the browser `BROWSER_URL` names comes under the policy, there's no browser
+`WebAccessTests` checks the whole: the browser `Agent:BrowserUrl` names comes under the policy, there's no browser
 without an address, and a host's own search provider is recorded only where a store is kept.
 
 ## Limits and plans

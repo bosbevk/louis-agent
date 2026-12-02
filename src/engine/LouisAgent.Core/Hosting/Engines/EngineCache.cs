@@ -1,17 +1,21 @@
-
 using LouisAgent.Composition.Logging;
 using System.Collections.Concurrent;
 using LouisAgent.Core.Agent;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Hosting.Messages;
+using LouisAgent.Core.Hosting.Messages.Holes;
 using LouisAgent.Core.Logging;
 using Microsoft.Extensions.Logging;
 
 namespace LouisAgent.Core.Hosting.Engines;
+
 /// <summary>
-/// The factory's engines, one per <see cref="ProfileKey"/> (F5): built once on first use, outside the lock, and past <c>capacity</c> the
-/// least recently used is dropped (a session keeps its own engine, so a drop never breaks a chat; the next session with that key builds it again).
+/// The factory's engines, one per <see cref="ProfileKey"/>: built once on first use, outside the lock, and past the
+/// host's limit of engines the least recently used is dropped (a session keeps its own engine, so a drop never breaks
+/// a chat; the next session with that key builds it again).
 /// </summary>
-public sealed class EngineCache(int capacity)
+/// <param name="limits">The host's limits, among them how many engines it keeps built.</param>
+public sealed class EngineCache(HostLimits limits)
 {
     private static readonly ILogger Log = AgentLogging.For<EngineCache>();
 
@@ -23,6 +27,10 @@ public sealed class EngineCache(int capacity)
     /// <summary>The keys' <see cref="ProfileKey.Text"/>, for the factory's <c>Profiles</c>.</summary>
     public IReadOnlyCollection<string> Keys => _engines.Keys.Select(k => k.Text).ToList();
 
+    /// <summary>
+    /// The engine for this key, built with <paramref name="build"/> the first time it is asked for, dropping the least
+    /// recently used first when the cache is full.
+    /// </summary>
     public AgentEngine GetOrAdd(ProfileKey key, Func<AgentEngine> build)
     {
         _lastUsed[key] = Interlocked.Increment(ref _ticks);
@@ -31,18 +39,20 @@ public sealed class EngineCache(int capacity)
         Lazy<AgentEngine> engine;
         lock (_evicting)
         {
-            while (_engines.Count >= capacity && !_engines.ContainsKey(key))
+            while (_engines.Count >= limits.Engines && !_engines.ContainsKey(key))
             {
                 var oldest = _engines.Keys.Where(k => k != key).MinBy(k => _lastUsed.GetValueOrDefault(k))!;
                 _engines.TryRemove(oldest, out _);
                 _lastUsed.TryRemove(oldest, out _);
-                Log.Log(LogLevel.Information, HostingLogMessage.ToolsetProfileDropped,
-                    new { Toolsets = oldest.Text.Length == 0 ? "(none)" : oldest.Text, Capacity = capacity });
+                var dropped = new ToolsetProfileDroppedHoles(oldest.Text.Length == 0 ? "(none)" : oldest.Text,
+                    limits.Engines);
+                Log.Log(LogLevel.Information, HostingLogMessage.ToolsetProfileDropped, dropped);
             }
 
             engine = _engines.GetOrAdd(key, _ => new Lazy<AgentEngine>(build));
         }
 
-        return engine.Value; // built outside the lock: building one profile doesn't hold up another
+        // Built outside the lock: building one profile doesn't hold up another.
+        return engine.Value;
     }
 }

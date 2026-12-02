@@ -1,3 +1,5 @@
+using LouisAgent.Api.Config.Limits;
+
 namespace LouisAgent.Api.Endpoints.Workspace;
 
 /// <summary>
@@ -7,10 +9,10 @@ namespace LouisAgent.Api.Endpoints.Workspace;
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0039-api-routes-under-v1.md">ADR 0039: the API routes live under /v1</seealso>
 internal static class WorkspaceEndpoints
 {
-    /// <summary>Adds the workspace routes.</summary>
+    /// <summary>Adds the workspace routes, which keep to the API's limits.</summary>
     public static void MapWorkspace(this IEndpointRouteBuilder routes)
     {
-        var handlers = new WorkspaceHandlers();
+        var handlers = new WorkspaceHandlers(routes.ServiceProvider.GetRequiredService<ApiLimits>());
 
         routes.MapGet("/workspace/entries", handlers.GetEntries);
         routes.MapGet("/workspace/file", handlers.GetFile);

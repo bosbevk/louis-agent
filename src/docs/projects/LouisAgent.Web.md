@@ -470,7 +470,7 @@ asks `WordPace` (`Pacing/` in the shared `LouisAgent.SessionStream`) how much sh
 second while little is waiting, and with more waiting fast enough to show it within a second, so the pace grows with
 what is waiting and never jumps, and faster again once the answer is done, so the last couple of hundred
 letters show in about a second and a quarter. An answer already done when its caption draws, as after a reload, shows
-whole at once. So does one the server already paced: when the engine's `STREAM_PACE` is on, the API answers the turn
+whole at once. So does one the server already paced: when the engine's `Agent:StreamPace` is on, the API answers the turn
 with the header `Stream-Paced: on` before its first word, `AgentApi` tells the chat runner, which marks the turn
 `ServerPaced`, and the caption shows its words as they come, since pacing them twice would only add lag. louis-agent.dev's
 API paces, so its guide's words are paced there, once; a page on an API that doesn't pace keeps its own pacer. On its
@@ -858,7 +858,7 @@ open, so no state passes between the two.
 **A search over the site's places.** `SiteSearch` is a button for a site's header, with Ctrl+K or Cmd+K, that opens
 a window over the page in the look of the chat's own search window, whose rules the two share in `_panels.scss`. As
 the visitor types two letters or more, it asks the host's `GET /v1/site/places?q=` for the places that hold the
-words ([LouisAgent.Api](LouisAgent.Api.md)), at most eight, each shown by its heading and the words after it. An
+words ([LouisAgent.Api](LouisAgent.Api.md)), at most the host's limit (eight by default), each shown by its heading and the words after it. An
 answer that comes after newer words were typed is let go, and a failed search shows none. The arrow keys move, Enter
 opens a place at its own address, and Escape closes. The last row always asks the site's agent the same words,
 through the door, so only that row spends a model call.
@@ -1533,7 +1533,7 @@ This section is for looking a file up, not for reading through. Each row is a fo
 | `Components/Chat/Header/Menu/` | `IAccountMenu`, what the profile menu asks of accounts, and `NoAccounts`, the answer when a site has none (CL30); the real side is in [LouisAgent.Web.Accounts](LouisAgent.Web.Accounts.md) |
 | `Components/Packs/`, `Components/Screens/` | `PackViews` and `IScreenView`, which component draws a screen; `PackMenu`, the packs area's sidebar links (the packs page, then a link per screen); `PackOffer`, what the packs offer, which the menu, the packs page and `PacksCard` read (F144); in `Table/`, `ScreenTable`, the default, with its cells; in `Acting/`, `ScreenActionButton`; in `Forms/`, `ScreenForm` and `ScreenRowsEditor` ([ADR 0086](../adr/0086-a-packs-screens-are-described.md)) |
 | `Pages/` | `FrameworkPages`, the list a site's router takes; in `Admin/`, `Screen`, the one page every pack's screen opens on, `ScreenRow`, a row's form, and `Imports`, the Uploads page; `AdminHome`, the admin's home, `Overview` and `Packs` |
-| `Components/Imports/` | `ImportCard`, an upload by default, and `ImportForm`, the rules of when a preview or a save may run |
+| `Components/Imports/` | `ImportCard`, an upload by default, which reads a file no bigger than the upload size `GET /v1/limits` answers, and `ImportForm`, the rules of when a preview or a save may run |
 | `Components/Chat/` | `MessageList`, `Composer`, `ComposerButtons`, `ChatUsageBar`, `Notice`, `Toast` |
 | `Components/Chat/Shell/` | `ChatShell`, the whole frame, with `ChatOpening` and `ChatShellEmpty`, the two records it hands a site, and `ChatHandoff`, how a screen's button opens the chat with a draft |
 | `Components/Chat/Sidebar/`, `Header/`, `Search/` | `ChatSidebar`, `ChatListItem`, `ChatMenu`, `LocationPicker`, `MotionToggle`; `ChatHeader`, `CreditsMenu`, `LanguageMenu`, `ProfileMenu`; `ChatSearch` |

@@ -1,10 +1,12 @@
 using System.Net.Http.Json;
+using LouisAgent.Core.Config.Limits;
 using System.Text;
 using System.Text.Json;
 using LouisAgent.Api.Testing;
 using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Anthropic;
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Settings;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Llm;
 using LouisAgent.SessionStream.Wire.Requests;
@@ -13,7 +15,7 @@ using Microsoft.AspNetCore.TestHost;
 namespace LouisAgent.Api.IntegrationTests.Sessions;
 
 /// <summary>
-/// F171.1 step 10, the whole path, live: a host whose catalogue's function builds a made-up pack on the instance's
+/// The whole path, live: a host whose catalogue's function builds a made-up pack on the instance's
 /// model is sent a made-up account as a photo, then as a PDF; the conversation's model hands the file's name to the
 /// pack's tool, the tool reads it through its model, and the answer holds the account number while the ledger has
 /// the reading's row, priced. A small model, each run well under a US cent; it skips without a key.
@@ -31,6 +33,7 @@ public class ReadingThroughTheApiTests
     private string _logs = null!;
     private string _skills = null!;
 
+    /// <summary>A logs folder and a skills folder of the test's own.</summary>
     [SetUp]
     public void SetUp()
     {
@@ -38,6 +41,7 @@ public class ReadingThroughTheApiTests
         _skills = Directory.CreateTempSubdirectory("reading-skills-").FullName;
     }
 
+    /// <summary>Deletes the test's folders.</summary>
     [TearDown]
     public void TearDown()
     {
@@ -97,7 +101,13 @@ public class ReadingThroughTheApiTests
             UsageLedger = true,
             PricesFile = Path.Combine(TestPaths.RepoRoot, "demos", "louis-agent", "config", "prices.json")
         };
-        return AgentHost.Build(llm, agent, new LlmClientFactory([AnthropicProvider.Instance]),
+        var models = new LlmSettings
+        {
+            Profile = LlmOptions.Anthropic,
+            Profiles = { [LlmOptions.Anthropic] = llm }
+        };
+        return AgentHost.Build(new CoreSettings(agent, models, new EngineLimits()),
+            new LlmClientFactory([AnthropicProvider.Instance]),
             models => new AgentCatalog([], [new AccountReaderPack(models.Instance)]));
     }
 

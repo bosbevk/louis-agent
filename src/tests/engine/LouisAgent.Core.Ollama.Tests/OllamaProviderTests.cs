@@ -7,11 +7,13 @@ using Microsoft.Extensions.AI;
 namespace LouisAgent.Core.Ollama.Tests;
 
 /// <summary>
-/// The Ollama provider (CL57, out of core): HttpClient's default 100 seconds cancelled replies a local model was still
-/// writing; the endpoint named or localhost; the standard usage mapper and no cache.
+/// The Ollama provider, a library on core: it waits as long as its profile says, by default longer than
+/// HttpClient's 100 seconds, which cancelled replies a local model was still writing; the endpoint named or
+/// localhost; the standard usage mapper and no cache.
 /// </summary>
 public class OllamaProviderTests
 {
+    /// <summary>A profile on Ollama, at the endpoint given.</summary>
     private static LlmOptions Options(string? endpoint = null) =>
         new()
         {
@@ -20,14 +22,28 @@ public class OllamaProviderTests
             Endpoint = endpoint
         };
 
+    /// <summary>By default the client waits longer than HttpClient's own 100 seconds.</summary>
     [Test]
     public void TheHttpClient_WaitsLongerThanTheDefault100Seconds()
     {
         using var http = OllamaProvider.CreateHttpClient(Options());
 
-        Assert.That(http.Timeout, Is.EqualTo(OllamaProvider.Timeout).And.GreaterThan(TimeSpan.FromSeconds(100)));
+        Assert.That(http.Timeout, Is.GreaterThan(TimeSpan.FromSeconds(100)));
     }
 
+    /// <summary>The client waits as long as its profile says.</summary>
+    [Test]
+    public void TheHttpClient_WaitsAsLongAsTheProfileSays()
+    {
+        var options = Options();
+        options.Timeout = TimeSpan.FromMinutes(3);
+
+        using var http = OllamaProvider.CreateHttpClient(options);
+
+        Assert.That(http.Timeout, Is.EqualTo(TimeSpan.FromMinutes(3)));
+    }
+
+    /// <summary>The client talks to the endpoint named, else Ollama's own port on this machine.</summary>
     [TestCase(null, "http://localhost:11434/")]
     [TestCase("http://host.docker.internal:11434", "http://host.docker.internal:11434/")]
     public void TheHttpClient_TalksToTheEndpoint_OrLocalhost(string? endpoint, string expected)
@@ -37,6 +53,7 @@ public class OllamaProviderTests
         Assert.That(http.BaseAddress, Is.EqualTo(new Uri(expected)));
     }
 
+    /// <summary>It answers to its word, reads usage the standard way, and marks no cache.</summary>
     [Test]
     public void ItIsNamedForTheSetting_WithTheStandardMapper_AndNoCache()
     {

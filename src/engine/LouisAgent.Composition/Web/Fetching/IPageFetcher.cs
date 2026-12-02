@@ -1,3 +1,5 @@
+using LouisAgent.Composition.Measures;
+
 namespace LouisAgent.Composition.Web.Fetching;
 
 /// <summary>Fetches a web page for a tool, with the engine's guards around every request.</summary>
@@ -7,10 +9,12 @@ namespace LouisAgent.Composition.Web.Fetching;
 /// </remarks>
 public interface IPageFetcher
 {
-    /// <summary>The most a page may weigh.</summary>
-    const long MaxResponseBytes = 5 * 1024 * 1024;
+    /// <summary>The most a page this fetcher reads may weigh; a larger one is refused.</summary>
+    ByteSize LargestPage { get; }
 
-    /// <summary>Refuses an internal address before anything is sent, to the page or to a service that renders it.</summary>
+    /// <summary>
+    /// Refuses an internal address before anything is sent, to the page or to a service that renders it.
+    /// </summary>
     Task EnsurePublicAsync(Uri uri);
 
     /// <summary>Gets the page, checking every redirect, and says where it ended up.</summary>

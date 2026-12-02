@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Choices;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Toolsets;
@@ -135,7 +136,8 @@ public class TurnSpansTests
 
     /// <summary>An engine on the fake model with the file tools, named for these tests.</summary>
     private static AgentEngine Engine(IChatClient client) =>
-        AgentEngine.CreateBuilder(new MarkdownSkillProvider(TestPaths.SampleSkills), client, TestPaths.Agent())
+        AgentEngine.CreateBuilder(new MarkdownSkillProvider(TestPaths.SampleSkills), client, TestPaths.Agent(),
+                new EngineLimits())
             .WithToolsets(TestPaths.Toolsets(TestPaths.Agent(), [TestToolset.Files.Wire()]))
             .WithUsage(new ListUsageSink())
             .WithName(Agent)

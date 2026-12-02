@@ -1,4 +1,4 @@
-<svg viewBox="-24 -24 944 609" width="944" height="609" role="img" aria-label="Get started at a glance" xmlns="http://www.w3.org/2000/svg">
+<svg viewBox="-24 -24 944 627" width="944" height="627" role="img" aria-label="Get started at a glance" xmlns="http://www.w3.org/2000/svg">
   <title>Get started at a glance</title>
   <style>svg {
   --ground: #ffffff; --line: #d9dce0; --text: #15171a; --quiet: #5f656d; --chip: #eceef1; --accent: #3b6fc4; --blue-fill: #e3ecfa; --blue-line: #3b78e7; --blue-ink: #1d4ea6; --green-fill: #e2f3e7; --green-line: #2fa354; --green-ink: #17703a; --violet-fill: #e2dfff; --violet-line: #6b4dff; --violet-ink: #3a22c4; --teal-fill: #def2ef; --teal-line: #22a596; --teal-ink: #116f64; --red-fill: #f9e1e6; --red-line: #e2456c; --red-ink: #a51d42; --amber-fill: #fbeedd; --amber-line: #ef9a2d; --amber-ink: #a35d0c;
@@ -198,7 +198,7 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <stop class="mrq-glass-1" offset="1" />
     </linearGradient>
   </defs>
-  <rect class="ground" x="-24" y="-24" width="944" height="609" rx="14" />
+  <rect class="ground" x="-24" y="-24" width="944" height="627" rx="14" />
   <g class="drawing" transform="translate(0 0)">
     <path class="mrq-light" d="M-22 126a470 210 0 1 0 940 0a470 210 0 1 0 -940 0Z" />
     <text class="mrq-title" x="16" y="14" text-anchor="start">Get started at a glance</text>
@@ -226,18 +226,19 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       </g>
       <text class="crd-headline" x="448" y="92" text-anchor="middle">Your first run</text>
       <text class="crd-summary" x="448" y="124" text-anchor="middle">From a clone to a running agent on your own machine.</text>
-      <rect class="mrq-glass" x="0" y="186" width="284" height="124" rx="14" />
+      <rect class="mrq-glass" x="0" y="186" width="284" height="142" rx="14" />
       <rect class="mrq-edge" x="28" y="185.5" width="228" height="1.6" rx="0" />
       <rect class="crd-tint" x="18" y="204" width="34" height="34" rx="10" />
       <g class="crd-icon" transform="translate(26 212) scale(0.75)">
         <path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065z" />
         <path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" />
       </g>
-      <text class="crd-name" x="64" y="227" text-anchor="start">The settings</text>
-      <rect class="mrq-pill" x="18" y="244" width="183.2" height="22" rx="11" />
-      <text class="mrq-code" x="28" y="259" text-anchor="start">demos/louis-agent/config</text>
-      <text class="pic-text" x="18" y="290" text-anchor="start">Copy the two files, add your keys.</text>
-      <rect class="mrq-glass" x="306" y="186" width="284" height="124" rx="14" />
+      <text class="crd-name" x="64" y="227" text-anchor="start">Your keys</text>
+      <rect class="mrq-pill" x="18" y="244" width="149.2" height="22" rx="11" />
+      <text class="mrq-code" x="28" y="259" text-anchor="start">dotnet user-secrets</text>
+      <text class="pic-text" x="18" y="290" text-anchor="start">The model's key and the API's, in the</text>
+      <text class="pic-text" x="18" y="308" text-anchor="start">louis-agent store.</text>
+      <rect class="mrq-glass" x="306" y="186" width="284" height="142" rx="14" />
       <rect class="mrq-edge" x="334" y="185.5" width="228" height="1.6" rx="0" />
       <rect class="crd-tint" x="324" y="204" width="34" height="34" rx="10" />
       <g class="crd-icon" transform="translate(332 212) scale(0.75)">
@@ -247,7 +248,7 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       </g>
       <text class="crd-name" x="370" y="227" text-anchor="start">Build and test</text>
       <text class="pic-text" x="324" y="262" text-anchor="start">The solution, then core's tests.</text>
-      <rect class="mrq-glass" x="612" y="186" width="284" height="124" rx="14" />
+      <rect class="mrq-glass" x="612" y="186" width="284" height="142" rx="14" />
       <rect class="mrq-edge" x="640" y="185.5" width="228" height="1.6" rx="0" />
       <rect class="crd-tint" x="630" y="204" width="34" height="34" rx="10" />
       <g class="crd-icon" transform="translate(638 212) scale(0.75)">
@@ -257,28 +258,28 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       </g>
       <text class="crd-name" x="676" y="227" text-anchor="start">The CLI</text>
       <text class="pic-text" x="630" y="262" text-anchor="start">Chat with the coding agent.</text>
-      <rect class="crd-quiet" x="0" y="336" width="896" height="74" rx="14" />
-      <g class="crd-icon quiet" transform="translate(20 356) scale(0.75)">
+      <rect class="crd-quiet" x="0" y="354" width="896" height="74" rx="14" />
+      <g class="crd-icon quiet" transform="translate(20 374) scale(0.75)">
         <path d="M3 4m0 3a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v2a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3z" />
         <path d="M3 12m0 3a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v2a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3z" />
         <path d="M7 8l0 .01" />
         <path d="M7 16l0 .01" />
       </g>
-      <text class="crd-name quiet" x="50" y="370" text-anchor="start">The coding stack</text>
-      <text class="pic-text" x="20" y="396" text-anchor="start">Web app and API on port 5082.</text>
+      <text class="crd-name quiet" x="50" y="388" text-anchor="start">The coding stack</text>
+      <text class="pic-text" x="20" y="414" text-anchor="start">Web app and API on port 5082.</text>
     </g>
-    <rect class="mrq-rule" x="0" y="474" width="896" height="1" rx="0" />
+    <rect class="mrq-rule" x="0" y="492" width="896" height="1" rx="0" />
     <g class="pic-brand" transform="translate(0 0)">
-      <text class="pic-name" x="880" y="496" text-anchor="end" aria-label="louis-agent">l<tspan class="pic-mark" dy="1.5">•</tspan><tspan dy="-1.5">uis-agent</tspan></text>
+      <text class="pic-name" x="880" y="514" text-anchor="end" aria-label="louis-agent">l<tspan class="pic-mark" dy="1.5">•</tspan><tspan dy="-1.5">uis-agent</tspan></text>
     </g>
   </g>
-  <rect class="notebar" x="0" y="524" width="896" height="37" rx="8" />
-  <g class="note-icon" transform="translate(12 534) scale(0.6667)">
+  <rect class="notebar" x="0" y="542" width="896" height="37" rx="8" />
+  <g class="note-icon" transform="translate(12 552) scale(0.6667)">
     <path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" />
     <path d="M12 9h.01" />
     <path d="M11 12h1v4h1" />
   </g>
-  <text class="notes" x="38" y="546">
+  <text class="notes" x="38" y="564">
     <tspan class="note-head">Your first run:</tspan>
     <tspan class="note-rest">the settings, the build and the CLI, then the coding agent's Docker stack.</tspan>
   </text>

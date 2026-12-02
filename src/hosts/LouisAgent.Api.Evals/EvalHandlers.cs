@@ -1,6 +1,7 @@
 using System.Text.Json;
 using LouisAgent.Api.Contracts;
 using LouisAgent.Api.Endpoints;
+using LouisAgent.Api.Evals.Config;
 using LouisAgent.Api.Evals.Messages;
 using LouisAgent.Api.Evals.Messages.Holes;
 using LouisAgent.Api.Evals.Messages.Holes.Runs;

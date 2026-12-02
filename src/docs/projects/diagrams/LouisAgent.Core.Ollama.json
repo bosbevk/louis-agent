@@ -10,7 +10,7 @@
       ] },
       { "cards": [
         { "id": "client", "icon": "message", "title": "The client",
-          "text": "OllamaSharp at LLM_ENDPOINT, or Ollama's own port on this machine." },
+          "text": "OllamaSharp at the profile's Endpoint, or Ollama's own port on this machine." },
         { "id": "timeout", "icon": "settings", "title": "A long timeout",
           "text": "Ten minutes, since a small GPU writes about five tokens a second." }
       ] }

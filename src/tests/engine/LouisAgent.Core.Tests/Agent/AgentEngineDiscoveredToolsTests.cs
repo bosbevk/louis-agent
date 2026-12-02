@@ -1,4 +1,5 @@
 using LouisAgent.Core.Agent;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Prompting.Providers;
 using Microsoft.Extensions.AI;
@@ -75,7 +76,8 @@ public class AgentEngineDiscoveredToolsTests
     private static AgentEngine Engine(bool supportsTools)
     {
         var options = new AgentOptions { WorkspaceRoot = Environment.CurrentDirectory };
-        return AgentEngine.CreateBuilder(new CompositeSkillProvider(), new StubChatClient(), options)
+        return AgentEngine
+            .CreateBuilder(new CompositeSkillProvider(), new StubChatClient(), options, new EngineLimits())
             .WithSupportsTools(supportsTools).Build();
     }
 

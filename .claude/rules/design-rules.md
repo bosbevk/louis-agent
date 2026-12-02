@@ -77,6 +77,9 @@ The design decisions every change keeps, one line each: the *why* is its ADR in 
 - **The framework ships as packages, one tag each**: a project is a package only by saying `IsPackable`; a release is
   a tag `LouisAgent.Core-0.2.0` on `main`, published with a guard; a package carries all a product needs outside this
   repository (its Sass, its run-time files), proved from outside. [ADR 0130](../../src/docs/adr/0130-the-framework-is-published-as-packages-one-tag-each.md).
+- **A host's settings are options, appsettings their defaults** — every setting a key of its section, bound once by
+  `SettingsSection.Bind` and checked at start, naming the key; a program's `appsettings.json` names each at its default,
+  an environment's file only what that place changes, a secret never in the repository. [ADR 0139](../../src/docs/adr/0139-a-hosts-settings-are-options-appsettings-their-defaults.md).
 - **Choices are enums, not strings**, parsed once with `SettingChoice.TryParse`, written with `.Wire()`; a repeated
   name is an enum too; a setting that decides whether data is kept fails loud, one that opens access fails shut. [ADR 0024](../../src/docs/adr/0024-choices-are-enums.md), [ADR 0043](../../src/docs/adr/0043-repeated-names-are-enums.md).
 - **Records for values, classes for things; JSON and MongoDB through records**, never an anonymous object, a static

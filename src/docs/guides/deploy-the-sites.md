@@ -132,8 +132,8 @@ deploy\azure\deploy.ps1 logs -App louis-agent-framework-app      # its last line
 deploys only when you answer yes, under the deployment name `louis-agent-infra`. Every other verb reads the
 environment, the identity and the vault from the outputs Azure recorded for that deployment. A release identity can't
 give rights, and the file gives them, so `infra` is run by a person, signed in as someone who can, never by the
-workflow. It needs `CHATS_DATABASE_PASSWORD` in `src/site/config/.env.secrets`, the chats' database's password, and
-stops and says so without it. The password reaches Azure only through the environment, which `main.bicepparam`
+workflow. It needs the chats' database's password, `Deploy:ChatsDatabasePassword` in louis-agent.dev's user secrets
+(`louis-agent-site`), and stops and says so without it. The password reaches Azure only through the environment, which `main.bicepparam`
 reads, and is cleared again however the deploy ends. Give it a value of its own, never another key's. After the
 first `infra` that makes the database, run `secrets`, then a release, and the site keeps its chats there:
 
@@ -143,31 +143,36 @@ deploy\azure\deploy.ps1 infra    # what-if, then a deploy on your yes
 
 ## An app's secrets
 
-Every value lives in the vault, and no value is ever in a file under git or on an app. `deploy.ps1 secrets -App
-<app>` reads the app's git-ignored secrets file, puts one vault secret per value, prints only the names, and skips a
-name whose value is missing. A running revision keeps the values it read, so a changed key needs `secrets`, then a
+Every value lives in the vault, and no value is ever in a file under git or on an app. On your PC each app's values
+are in its own user-secrets store: `louis-agent-site` for louis-agent.dev and `louis-agent-framework` for
+framework.louis-agent.dev, set with `dotnet user-secrets set "<key>" "<value>" --id <store>`. `deploy.ps1 secrets -App
+<app>` reads the app's store, puts one vault secret per value, prints only the names, and skips a name whose value is
+missing. A running revision keeps the values it read, so a changed key needs `secrets`, then a
 release. No value you write may hold `&` or `|`: az is a batch file on Windows, and cmd would cut it there. The one
 value the script builds itself, the chats' database's address, does hold `&`, so it goes to the vault through a file
 that is deleted straight after.
 
 | Vault secret | From | Read by |
 |---|---|---|
-| `anthropic-api-key` | `ANTHROPIC_API_KEY` in `src/site/config/.env.secrets` | Both sites' model calls; the framework's file leaves it out, so its `secrets` keeps this one as it is |
-| `agent-api-key-louis-agent`, `admin-api-key-louis-agent` | `AGENT_API_KEY`, `ADMIN_API_KEY` in `src/site/config/.env.secrets` | louis-agent.dev's key gate and admin |
-| `resend-api-key` | `RESEND_API_KEY` in `src/site/config/.env.secrets` | louis-agent.dev's lead mail (F112); named in its yaml only once the vault holds it |
-| `session-store-url` | Built by `secrets` from `louis-agent-chats`' own address, the name Azure holds for it and `CHATS_DATABASE_PASSWORD` in `src/site/config/.env.secrets`, for either app | Both sites' chats, in the one database, as `SESSION_STORE_URL`; once the vault holds it a release also sets `SESSION_STORE=mongo`, and until then the chats stay in memory |
-| `agent-api-key-framework`, `admin-api-key-framework` | `AGENT_API_KEY`, `ADMIN_API_KEY` in `src/site/config/.env.secrets.framework` | framework.louis-agent.dev's key gate and admin |
+| `anthropic-api-key` | `Llm:Profiles:anthropic:ApiKey` in `louis-agent-site` | Both sites' model calls, as `Llm__Profiles__anthropic__ApiKey`; the framework's store leaves it out, so its `secrets` keeps this one as it is |
+| `agent-api-key-louis-agent`, `admin-api-key-louis-agent` | `Api:ApiKey`, `Api:Admin:Key` in `louis-agent-site` | louis-agent.dev's key gate and admin |
+| `resend-api-key` | `Packs:Leads:ApiKey` in `louis-agent-site` | louis-agent.dev's lead mail (F112); named in its yaml only once the vault holds it |
+| `visitor-salt-louis-agent`, `visitor-salt-framework` | `Api:Door:VisitorSalt` in each app's store | The salt a visitor's address is hashed with; named in the yaml only once the vault holds it |
+| `now-github-token` | `Now:GitHubToken` in either store | The `/now` page's read of GitHub; named in the yaml only once the vault holds it |
+| `session-store-url` | Built by `secrets` from `louis-agent-chats`' own address, the name Azure holds for it and `Deploy:ChatsDatabasePassword` in `louis-agent-site`, for either app | Both sites' chats, in the one database, as `Api__Sessions__Url`; once the vault holds it a release also sets `Api__Sessions__Store` to `mongo`, and until then the chats stay in memory |
+| `agent-api-key-framework`, `admin-api-key-framework` | `Api:ApiKey`, `Api:Admin:Key` in `louis-agent-framework` | framework.louis-agent.dev's key gate and admin |
 
-Both sites read the same config folder, `src/site/config/`, so the framework keeps its own keys in a file of their
-own, `.env.secrets.framework`, copied from `.env.secrets.framework.example`. A release needs both of an app's own keys
-in the vault, and stops and says so when one is missing.
+The two sites run from one folder, `src/site/`, but each keeps its own keys in its own store, so neither ever reads
+the other's. A release writes each secret into the yaml under its setting's key, as an environment name with `__`
+for each `:`, and needs both of an app's own keys in the vault: it stops and says so when one is missing.
 
 ## The first time an app goes live
 
 A new app comes to life on its first release, which creates it. framework.louis-agent.dev is created by the first
 merge after F164.3. Before that merge:
 
-1. Copy `src/site/config/.env.secrets.framework.example` to `.env.secrets.framework` and fill in its two keys.
+1. Set its two keys in its store: `dotnet user-secrets set "Api:ApiKey" "<key>" --id louis-agent-framework`, and the
+   same for `Api:Admin:Key`.
 2. Run `deploy\azure\deploy.ps1 secrets -App louis-agent-framework-app`, so the vault holds them.
 
 Then the merge releases it, and it answers on its own Azure address. Its domain comes next.

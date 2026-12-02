@@ -6,6 +6,8 @@
         <RootNamespace>LouisAgent.CodingAcp</RootNamespace>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
+        <!-- The developer's secrets, outside the repository, which a Development run reads. -->
+        <UserSecretsId>louis-agent</UserSecretsId>
     </PropertyGroup>
 
     <ItemGroup>
@@ -18,6 +20,11 @@
         <ProjectReference Include="..\..\..\..\src\engine\LouisAgent.Core.OpenAi\LouisAgent.Core.OpenAi.csproj" />
 <ProjectReference Include="..\..\..\..\src\hosts\LouisAgent.Acp\LouisAgent.Acp.csproj" />
         <ProjectReference Include="..\LouisAgent.Coding.Catalog\LouisAgent.Coding.Catalog.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <!-- Every setting's default, and a local run's own, beside the program, as a web host has them. -->
+        <None Update="appsettings*.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     </ItemGroup>
 
 </Project>

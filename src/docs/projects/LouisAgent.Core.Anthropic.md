@@ -31,14 +31,14 @@ questions for core, one at a time.
 
 ### 1. Its name
 
-Its name is `anthropic`. That's what `LLM_PROVIDER` picks it by.
+Its name is `anthropic`. That's what a model profile's `Provider` picks it by.
 
 ### 2. The client
 
-When core asks for a client with `Create(options)`, it first checks there's a key, in `LLM_API_KEY` or
-`ANTHROPIC_API_KEY`. Without one it refuses, with an error that names both. With one, it builds the SDK's client for
-the model `LLM_MODEL` names. `LLM_ENDPOINT`, when it's set, replaces the API's address. `ANTHROPIC_WORKSPACE_ID`, when
-it's set, goes on every request as the `anthropic-workspace-id` header, because a key that isn't scoped to a workspace
+When core asks for a client with `Create(options)`, it first checks the profile has a key, its `ApiKey`. Without one it
+refuses, with an error that names the setting, `Llm:Profiles:<profile>:ApiKey`. With one, it builds the SDK's client
+for the model the profile's `Model` names. The profile's `Endpoint`, when it's set, replaces the API's address. Its
+`WorkspaceId`, when it's set, goes on every request as the `anthropic-workspace-id` header, because a key that isn't scoped to a workspace
 is refused unless the request names one.
 
 Claude models before 4.6 need one more thing. They reject adaptive thinking, which is what the SDK's adapter sends
@@ -59,12 +59,12 @@ fields, and splits them by how long they're kept, on the SDK's own usage object.
 system prompt, then the messages, and caches the exact bytes up to each marker. So it places two markers.
 
 The first goes at the end of the system prompt. It covers the tools and the system prompt, the start every request
-and every session shares, and it's kept for the lifetime `LLM_CACHE_TTL` names. The second is the automatic one: the
+and every session shares, and it's kept for the lifetime the profile's `CacheTtl` names. The second is the automatic one: the
 API puts it on the last block it can cache and moves it forward as the conversation grows, so each round reads the
 round before. It's always kept five minutes, because only the next round, seconds later, uses it.
 
 The marker is put on a copy of the last message, never on the history itself. The engine's `PromptCachingChatClient`
-applies the markers on every request, and only when `LLM_CACHE` is on: with it off, the factory gives no markers at
+applies the markers on every request, and only when the profile's `Cache` is on: with it off, the factory gives no markers at
 all, whoever the provider is.
 
 *Decided in:* F4.
@@ -105,7 +105,7 @@ that the found tool is called, the request after it is accepted with its thinkin
 
 Claude fails in a few ways that core treats differently, and `CreateFailures(options)` gives `AnthropicFailures`, which
 reads the SDK's own exceptions. The SDK already waits and asks again when a request fails before its stream starts,
-as many times as `LLM_MAX_RETRIES` says, but not when an `overloaded_error` or `api_error` arrives inside a stream that
+as many times as the profile's `MaxRetries` says, but not when an `overloaded_error` or `api_error` arrives inside a stream that
 has begun, so that one is named worth asking again, and core's retrying client does it before any words.
 
 An account limit comes three ways, all named the same: a spend limit a person set answers 400 with a message that
@@ -146,10 +146,11 @@ src/tests/engine/LouisAgent.Core.Anthropic.Tests/   # the provider, the budget a
 
 ## Configuration
 
-You pick it with `LLM_PROVIDER=anthropic`. The rest are `LLM_MODEL`, `ANTHROPIC_API_KEY` (or `LLM_API_KEY`),
-`LLM_ENDPOINT`, `ANTHROPIC_WORKSPACE_ID`, `LLM_CACHE`, `LLM_CACHE_TTL` and `LLM_THINKING`. Core's `LlmOptions` reads
-them all. When `LLM_PROVIDER` isn't set, it picks this provider for any model whose name starts with `claude`, and when
-`LLM_MODEL` isn't set either, the model is `claude-haiku-5-5`.
+A model profile under `Llm:Profiles` picks it with `"Provider": "anthropic"`, and `Llm:Profile` names the profile a
+host runs. The profile's other settings are `Model`, `ApiKey` (a secret, from the user secrets or the vault),
+`Endpoint`, `WorkspaceId`, `Cache`, `CacheTtl`, `Thinking` and `MaxRetries`. Core's `LlmOptions` reads them all. A
+profile that names no provider gets this one, and one that names no model gets `claude-haiku-5-5`. The
+[Models](../MODELS.md) doc shows a whole profile.
 
 ## Tests
 

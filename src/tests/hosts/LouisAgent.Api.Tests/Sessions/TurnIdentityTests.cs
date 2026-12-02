@@ -1,4 +1,7 @@
 using System.Net.Http.Json;
+using LouisAgent.Api.Config.Limits;
+using LouisAgent.Core.Config.Limits;
+using LouisAgent.Core.Sessions.SubSessions;
 using System.Text.Json;
 using LouisAgent.Api.Endpoints.Routing;
 using LouisAgent.Api.Sessions;
@@ -50,9 +53,11 @@ public class TurnIdentityTests
             seen = TurnIdentity.Current;
             return new ChatResponse(new ChatMessage(ChatRole.Assistant, "Hello."));
         });
-        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent())
+        var engine = AgentEngine
+            .CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent(), new EngineLimits())
             .WithToolsets([]).WithUsage(new ListUsageSink()).Build();
         var session = new AgentSession("sess_who", engine, [], 0, UsageTags.None,
+            new SubSessionRegistry(new DelegationLimits()), new ApiLimits(),
             who: new TurnIdentity("shop", true));
         Assert.That(session.TryStartTurn(CancellationToken.None, out var turn), Is.True);
 
@@ -77,11 +82,13 @@ public class TurnIdentityTests
     [TestCase("eval", 1, false)]
     public void ASessionsTurns_AreAVisitors_OnlyWhenTheDoorOpenedIt(string? service, int depth, bool visitor)
     {
-        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(), TestPaths.Agent())
+        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(), TestPaths.Agent(),
+                new EngineLimits())
             .WithToolsets([]).Build();
         var tags = new UsageTags(null, null, service);
 
-        var session = new AgentSession("sess_who", engine, [], depth, tags, who: new TurnIdentity("shop", true));
+        var session = new AgentSession("sess_who", engine, [], depth, tags,
+            new SubSessionRegistry(new DelegationLimits()), new ApiLimits(), who: new TurnIdentity("shop", true));
 
         Assert.That(session.Who, Is.EqualTo(new TurnIdentity("shop", true) { IsVisitor = visitor }));
     }
@@ -94,10 +101,12 @@ public class TurnIdentityTests
     [TestCase(null, false)]
     public void ASessionWithNoIdentity_IsAVisitorsOnlyWhenTheDoorOpenedIt(string? service, bool visitor)
     {
-        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(), TestPaths.Agent())
+        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(), TestPaths.Agent(),
+                new EngineLimits())
             .WithToolsets([]).Build();
 
-        var session = new AgentSession("sess_none", engine, [], 0, new UsageTags(null, null, service));
+        var session = new AgentSession("sess_none", engine, [], 0, new UsageTags(null, null, service),
+            new SubSessionRegistry(new DelegationLimits()), new ApiLimits());
 
         Assert.Multiple(() =>
         {

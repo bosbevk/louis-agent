@@ -2,6 +2,8 @@ using System.Text.Json;
 using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Agent.Messages;
 using LouisAgent.Core.Agent.Messages.Holes.Replay;
+using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Sessions.Replay;
 using LouisAgent.Core.Sessions.Replay.Store;
 using Microsoft.Extensions.AI;

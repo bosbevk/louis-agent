@@ -1,4 +1,5 @@
 using LouisAgent.Core.Agent;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Agent.Approvals;
 using LouisAgent.SessionStream.Wire.Replies.Approvals;
 using LouisAgent.SessionStream.Wire.Requests.Approvals;
@@ -24,7 +25,7 @@ internal sealed class PayingChat
     public PayingChat(params int[] amounts)
     {
         Model = new FakeChatClient(_ => PayEach(amounts), _ => Done(), _ => Done(), _ => Done());
-        Engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), Model, TestPaths.Agent())
+        Engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), Model, TestPaths.Agent(), new EngineLimits())
             .WithToolsets([_tools]).WithApprovals(AskBeforeDestructive.Instance).Build();
         Conversation = Engine.StartConversation();
     }

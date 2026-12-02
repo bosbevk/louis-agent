@@ -1,3 +1,4 @@
+using LouisAgent.Api.Config.Limits;
 using LouisAgent.Core.Hosting;
 
 namespace LouisAgent.Api.Endpoints.Sessions;
@@ -13,7 +14,7 @@ internal static class SessionEndpoints
     /// <summary>Adds the session routes.</summary>
     public static void MapSessions(this IEndpointRouteBuilder routes, AgentHostContext host)
     {
-        var handlers = new SessionHandlers(host);
+        var handlers = new SessionHandlers(host, routes.ServiceProvider.GetRequiredService<ApiLimits>());
 
         routes.MapPost("/sessions", handlers.CreateSession);
         routes.MapGet("/sessions/{id}", handlers.GetSession);

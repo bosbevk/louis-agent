@@ -1,4 +1,5 @@
 using LouisAgent.Composition.Packs;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Composition.Packs.Sequences;
 using LouisAgent.Composition.Sessions;
 using LouisAgent.Core.Delegation.Agents;
@@ -27,7 +28,7 @@ public class AskAgentSequenceTests
 
     /// <summary>The tool on the pretend servers.</summary>
     private static AskAgentTools Tools(SequencePeer peer) =>
-        new(SequencePeer.Servers, Identities, "own-key", new HttpClient(peer.Handler));
+        new(SequencePeer.Servers, Identities, "own-key", new DelegationLimits(), http: new HttpClient(peer.Handler));
 
     /// <summary>Asks an address as the asker, with the tool's other arguments as given.</summary>
     private static async Task<string> AskAsync(AskAgentTools tools, string address, string? tool = null,

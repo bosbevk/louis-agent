@@ -86,7 +86,7 @@ public class OverviewPageTests
     public void TheHerosProgram_IsTheCodingAgentsRealOne()
     {
         string program = File.ReadAllText(Path.Combine(TestPaths.RepoRoot,
-            "demos/louis-agent/hosts/LouisAgent.CodingCli/Program.cs")).ReplaceLineEndings("\n");
+            "demos/louis-agent/hosts/LouisAgent.CodingCli/CodingCliComposition.cs")).ReplaceLineEndings("\n");
 
         Assert.That(program, Does.Contain(ProgramListings.RunTheCodingAgent));
     }

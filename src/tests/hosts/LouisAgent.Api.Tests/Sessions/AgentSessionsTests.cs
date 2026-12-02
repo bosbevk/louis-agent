@@ -1,5 +1,7 @@
 using LouisAgent.Core.Web;
+using LouisAgent.Api.Config.Limits;
 using LouisAgent.Api.Sessions.Opening;
+using LouisAgent.Api.Sessions.Store;
 using LouisAgent.Api.Testing;
 using LouisAgent.Choices;
 using LouisAgent.Api.Contracts.Info;
@@ -11,7 +13,10 @@ using LouisAgent.Core.Hosting.SessionLlms;
 using LouisAgent.Core.Usage.Records;
 using LouisAgent.Core.Agent.Toolsets;
 using LouisAgent.Core.Agent.Catalog;
+using LouisAgent.Core.Agent;
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Choices;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Hosting.Engines;
 using LouisAgent.Core.Sessions.Replay;
@@ -53,21 +58,26 @@ public class AgentSessionsTests
     private const string OffPack = "offpack";
 
     /// <summary>
-    /// Fresh sessions on the test agent's catalogue, with a model that's never called; a test of the
-    /// depth setting gives its own deepest level.
+    /// Fresh sessions on the test agent's catalogue, with a model that's never called; a test of the depth setting
+    /// gives its own deepest level, a test of the API's limits its own, today's otherwise, and a test of a restored
+    /// chat its own store.
     /// </summary>
-    internal static AgentSessions Sessions(IReadOnlyList<SessionLlm>? llms = null,
-        int maxDepth = AgentOptions.DefaultAgentMaxDepth)
+    internal static AgentSessions Sessions(IReadOnlyList<SessionLlm>? llms = null, int? maxDepth = null,
+        ApiLimits? apiLimits = null, ISessionStore? store = null)
     {
-        var options = TestOptions();
-        options.AgentMaxDepth = maxDepth;
-        return new AgentSessions(Engines(options, llms));
+        var limits = new EngineLimits();
+        if (maxDepth is { } deepest) limits.Delegation.MaxDepth = deepest;
+        return new AgentSessions(Engines(TestOptions(), llms, limits), apiLimits ?? new ApiLimits(), store);
     }
 
-    /// <summary>An engine factory on a model that's never called, over these settings and the test catalogue.</summary>
-    private static AgentEngineFactory Engines(AgentOptions options, IReadOnlyList<SessionLlm>? llms = null)
+    /// <summary>
+    /// An engine factory on a model that's never called, over these settings and limits and the test catalogue.
+    /// </summary>
+    private static AgentEngineFactory Engines(AgentOptions options, IReadOnlyList<SessionLlm>? llms = null,
+        EngineLimits? limits = null)
     {
-        var parts = new AgentEngineFactoryParts(new NoModel(), options)
+        var defaults = new AgentEngineParts(limits ?? new EngineLimits());
+        var parts = new AgentEngineFactoryParts(new NoModel(), options, defaults)
         {
             Services = new HostServices(WebAccess.Create),
             SessionLlms = llms ?? [],
@@ -170,7 +180,7 @@ public class AgentSessionsTests
         // A parent may hand an optional toolset; here its pack misses its setting, so the session gets
         // the web alone.
         var session =
-            (await Sessions().CreateAsync(new SessionRequest([TestToolset.Web.Wire(), OffPack + "?"], Depth: 1)));
+            (await Sessions().CreateAsync(new SessionRequest([TestToolset.Web.Wire(), $"{OffPack}?"], Depth: 1)));
 
         Assert.That(session.Toolsets, Is.EqualTo(new[] { TestToolset.Web.Wire() }));
         Assert.That(Names(session), Does.Contain("FetchUrl").And.Not.Contain("FindFakeProducts"));
@@ -271,23 +281,6 @@ public class AgentSessionsTests
 
         Assert.That(session.Role, Is.Null);
         Assert.That(session.Engine.SkillDocumentation, Does.Contain(TestAgent.VoiceHeading));
-    }
-
-    /// <summary>
-    /// A session remembers its attachments by name, whatever the case, keeps the newest, and cuts a huge one short.
-    /// </summary>
-    [Test]
-    public async Task ASession_RemembersItsAttachments_ByName_Capped()
-    {
-        // A later turn can still hand an earlier attachment to a subagent.
-        var session = (await Sessions().CreateAsync(new SessionRequest([TestToolset.Files.Wire()])));
-
-        session.Remember("Verslag.txt", "eerste");
-        session.Remember("verslag.txt", "tweede");
-        session.Remember("groot.txt", new string('x', AgentSession.MaxAttachmentChars + 10));
-
-        Assert.That(session.Attachments["VERSLAG.TXT"], Is.EqualTo("tweede"), "names ignore case; the newest wins");
-        Assert.That(session.Attachments["groot.txt"], Has.Length.EqualTo(AgentSession.MaxAttachmentChars));
     }
 
     /// <summary>
@@ -409,17 +402,17 @@ public class AgentSessionsTests
     }
 
     /// <summary>
-    /// A session left idle too long is dropped, and its subagents are closed with it.
+    /// A session left idle longer than the host's limit is dropped, and its subagents are closed with it.
     /// </summary>
     [Test]
     public async Task AnIdleSession_IsDropped_WithItsSubSessions()
     {
-        var sessions = Sessions();
+        var sessions = Sessions(apiLimits: new ApiLimits { IdleChat = TimeSpan.FromMinutes(1) });
         var session = (await sessions.CreateAsync(new SessionRequest([TestToolset.Files.Wire()])));
         var closed = new List<string>();
         await session.SubSessions.AddAsync(Kept("sess_cook", closed));
 
-        int dropped = sessions.DropIdle(DateTimeOffset.UtcNow + AgentSessions.IdleTimeout + TimeSpan.FromMinutes(1));
+        int dropped = sessions.DropIdle(DateTimeOffset.UtcNow + TimeSpan.FromMinutes(2));
 
         Assert.That(dropped, Is.EqualTo(1));
         Assert.That(sessions.Get(session.Id), Is.Null);

@@ -23,7 +23,7 @@ dotnet run --project demos/louis-agent/hosts/LouisAgent.CodingApi               
 ```
 
 The coding agent's program, `LouisAgent.CodingApi`, references this app, so that's what it serves. After a change to
-the app, rebuild the `api` image or restart the run. If the API needs `AGENT_API_KEY`, enter it under *API key* in the
+the app, rebuild the `api` image or restart the run. If the API needs its key, `Api:ApiKey`, enter it under *API key* in the
 sidebar; it stays in this browser.
 
 ## Add a control

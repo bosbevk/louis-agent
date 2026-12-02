@@ -18,20 +18,21 @@ same way at its own address.
 
 ## Before you start
 
-The site's API must keep runs and recordings. Its compose file sets both: `SITE_DATA_DIRECTORY` to `/data`, which is
-`src/site/data/` on this PC, and `REPLAY_DIRECTORY` to `/data/recordings`. Without a data folder a start is refused,
-and without recordings a live start is too. Start the container as
-[Change the site](change-the-site.md) says, with the model's key in `src/site/config/.env.secrets`.
+The site's API must keep runs and recordings. Its container's settings file, `appsettings.Docker.json`, sets both:
+`Evals:DataFolder` to `/data`, which is `src/site/data/` on this PC, and `Agent:ReplayDirectory` to `/data/recordings`.
+Without a data folder a start is refused, and without recordings a live start is too. Start the container as
+[Change the site](change-the-site.md) says, with the model's key in the site's user secrets (`louis-agent-site`) and
+`src/site/config/secrets.site.env` written from them by `src/site/docker/settings.ps1`.
 
 A conversation may name a page, as the guide's does with `"page": "/"`. Its first ask then carries that page as a
 visitor's message would, read from the site's own `GET /v1/site/page?address=`, so the host must serve the site.
 A page the site doesn't have stops the run as could not finish, with its address.
 
-Every eval route asks for the admin key, `ADMIN_API_KEY` in `.env.secrets` or `AGENT_API_KEY` when there is none.
-Read it into your shell without printing it:
+Every eval route asks for the admin key, `Api:Admin:Key`, or `Api:ApiKey` when there is none. Read it from the
+site's store into your shell without printing it:
 
 ```bash
-KEY=$(grep -E '^ADMIN_API_KEY=' src/site/config/.env.secrets | cut -d= -f2-)
+KEY=$(dotnet user-secrets list --id louis-agent-site | grep -E '^Api:Admin:Key = ' | cut -d' ' -f3-)
 ```
 
 ## In the admin
@@ -149,8 +150,8 @@ run's there the way the guide's are copied.
 
 The coding agent has an eval of its own there too, `coding`: eight read-only jobs in this repository, each needing one
 tool, so a run shows whether the agent picks the right one. Its chats open with the toolsets the coding agent's voice
-names, the ones a person's chat gets. To measure it without tool search, start the host with `TOOL_SEARCH=off` in its
-settings and run it again.
+names, the ones a person's chat gets. To measure it without tool search, start the host with `Agent:ToolSearch` set to
+`off` in its settings and run it again.
 
 ## Give a conversation a page that isn't on the site
 

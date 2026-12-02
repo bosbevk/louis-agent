@@ -1,10 +1,16 @@
+using LouisAgent.Composition.Measures;
+using LouisAgent.Composition.Web.Fetching;
 using LouisAgent.Packs.Files;
 
 namespace LouisAgent.Packs.Files.Tests;
 
-// The files toolset's WorkspaceFileTools (S, CL15, from WorkspaceToolsTests): a file's content in and out: read, write, append; the boundary and the secret-file checks.
+/// <summary>
+/// The files toolset's content in and out: read, write, append, the workspace's boundary, the secret-file checks and
+/// the read cap.
+/// </summary>
 public class WorkspaceFileToolsTests
 {
+    /// <summary>A file written at a workspace-relative path reads back the same.</summary>
     [Test]
     public void WriteAndReadFile_UsesWorkspaceRelativePath()
     {
@@ -25,6 +31,7 @@ public class WorkspaceFileToolsTests
         }
     }
 
+    /// <summary>A path that climbs out of the workspace is refused, for a read and a write.</summary>
     [Test]
     public void ReadAndWriteFile_RejectsPathsOutsideWorkspace()
     {
@@ -52,10 +59,13 @@ public class WorkspaceFileToolsTests
         }
     }
 
+    /// <summary>
+    /// A settings template such as config/.env.example is read, so the agent can answer which settings there are, and
+    /// the real .env beside it stays blocked.
+    /// </summary>
     [Test]
     public void ReadFile_AllowsAnEnvTemplate()
     {
-        // FX12: the delegation check couldn't answer "which settings in config/.env.example are about the LLM?".
         string root = Path.Combine(Path.GetTempPath(), $"louis-agent-{Guid.NewGuid():N}");
         Directory.CreateDirectory(Path.Combine(root, "config"));
         File.WriteAllText(Path.Combine(root, "config", ".env.example"), "LLM_PROFILE=anthropic");
@@ -66,7 +76,8 @@ public class WorkspaceFileToolsTests
             var tools = new WorkspaceFileTools(root);
 
             Assert.That(tools.ReadWorkspaceFile("config/.env.example"), Does.Contain("LLM_PROFILE=anthropic"));
-            Assert.That(tools.ReadWorkspaceFile("config/.env"), Does.Contain("not allowed"), "the real file stays blocked");
+            Assert.That(tools.ReadWorkspaceFile("config/.env"), Does.Contain("not allowed"),
+                "the real file stays blocked");
         }
         finally
         {
@@ -74,6 +85,7 @@ public class WorkspaceFileToolsTests
         }
     }
 
+    /// <summary>A secret file is neither read nor written, and stays as it was.</summary>
     [Test]
     public void ReadAndWriteFile_BlocksSensitiveFiles()
     {
@@ -95,6 +107,7 @@ public class WorkspaceFileToolsTests
         }
     }
 
+    /// <summary>A write makes the folders its path needs.</summary>
     [Test]
     public void WriteAndReadFile_CreatesIntermediateDirectories()
     {
@@ -115,6 +128,7 @@ public class WorkspaceFileToolsTests
         }
     }
 
+    /// <summary>A second write replaces the first.</summary>
     [Test]
     public void ReadAndWriteFile_OverwritesExistingFile()
     {
@@ -125,7 +139,7 @@ public class WorkspaceFileToolsTests
         {
             var tools = new WorkspaceFileTools(root);
             tools.WriteWorkspaceFile("file.txt", "original");
-            string result = tools.WriteWorkspaceFile("file.txt", "updated");
+            tools.WriteWorkspaceFile("file.txt", "updated");
 
             Assert.That(tools.ReadWorkspaceFile("file.txt"), Is.EqualTo("updated"));
         }
@@ -135,6 +149,7 @@ public class WorkspaceFileToolsTests
         }
     }
 
+    /// <summary>A file that isn't there is said not to be found.</summary>
     [Test]
     public void ReadNonExistentFile_ReturnsError()
     {
@@ -154,6 +169,7 @@ public class WorkspaceFileToolsTests
         }
     }
 
+    /// <summary>An absolute path outside the workspace is refused.</summary>
     [Test]
     public void ReadAndWriteFile_RejectsAbsolutePathsOutsideWorkspace()
     {
@@ -165,7 +181,6 @@ public class WorkspaceFileToolsTests
             var tools = new WorkspaceFileTools(root);
             string outsidePath = Path.Combine(Path.GetTempPath(), "outside.txt");
 
-            // Absolute paths should be rejected
             Assert.Throws<ArgumentException>(() => tools.ReadWorkspaceFile(outsidePath));
         }
         finally
@@ -174,6 +189,7 @@ public class WorkspaceFileToolsTests
         }
     }
 
+    /// <summary>An append adds to the end of what is there.</summary>
     [Test]
     public void AppendToFile_AppendsContent()
     {
@@ -184,7 +200,7 @@ public class WorkspaceFileToolsTests
         {
             var tools = new WorkspaceFileTools(root);
             tools.WriteWorkspaceFile("file.txt", "initial");
-            string result = tools.AppendToFile("file.txt", " appended");
+            tools.AppendToFile("file.txt", " appended");
 
             Assert.That(tools.ReadWorkspaceFile("file.txt"), Is.EqualTo("initial appended"));
         }
@@ -194,6 +210,7 @@ public class WorkspaceFileToolsTests
         }
     }
 
+    /// <summary>An append to a file that isn't there makes it.</summary>
     [Test]
     public void AppendToFile_CreatesFileIfNotExists()
     {
@@ -207,6 +224,34 @@ public class WorkspaceFileToolsTests
             tools.AppendToFile("newfile.txt", "content");
 
             Assert.That(File.Exists(Path.Combine(root, "newfile.txt")), Is.True);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    /// <summary>
+    /// The read cap is exactly a megabyte: just over a million bytes is read; more is refused, named.
+    /// </summary>
+    [Test]
+    public void AFileOverTheReadCap_IsRefused_NamingIt()
+    {
+        string root = Path.Combine(Path.GetTempPath(), $"louis-agent-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(root);
+        File.WriteAllText(Path.Combine(root, "long.txt"), new string('x', 1_000_001));
+        File.WriteAllText(Path.Combine(root, "huge.txt"), new string('x', (int)WorkspaceFileTools.LargestRead + 1));
+
+        try
+        {
+            var tools = new WorkspaceFileTools(root);
+            string cap = new ByteSize(WorkspaceFileTools.LargestRead).Text;
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(tools.ReadWorkspaceFile("long.txt"), Has.Length.EqualTo(1_000_001));
+                Assert.That(tools.ReadWorkspaceFile("huge.txt"), Does.Contain($"larger than the {cap} reading limit"));
+            });
         }
         finally
         {

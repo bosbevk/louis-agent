@@ -1,4 +1,5 @@
 using LouisAgent.Composition.Packs;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Composition.Packs.Sequences;
 using LouisAgent.Composition.Sessions;
 using LouisAgent.Core.Delegation.Sequences;
@@ -26,7 +27,8 @@ public class SequenceInputTests
     {
         var peer = new SequencePeer();
         using var _ = TurnIdentity.Use(TurnIdentity.Of(Triage));
-        var runner = new SequenceRunner(SequencePeer.Servers, Identities, "own-key", new HttpClient(peer.Handler));
+        var runner = new SequenceRunner(SequencePeer.Servers, Identities, "own-key", new DelegationLimits(),
+            http: new HttpClient(peer.Handler));
 
         await runner.RunAsync(new AgentSequence("fix-an-error", ThreeSteps, input), "The build fails on main.");
         return peer.Sent;

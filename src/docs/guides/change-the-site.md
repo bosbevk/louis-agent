@@ -24,9 +24,17 @@ docker compose -f src/site/docker/docker-compose.yml up -d --build      # http:/
 dotnet run --project src/site/LouisAgent.SiteApi                      # http://127.0.0.1:5083
 ```
 
-Its settings are in `src/site/config/` ([what each holds](../../site/config/README.md)). Copy `.env.secrets.example`
-to `.env.secrets` and fill in `AGENT_API_KEY`, or the host refuses to start, and `ANTHROPIC_API_KEY`, or the guide
-can't answer. After a change to the site, rebuild the image or restart the run.
+Its settings are in the host's `appsettings.json` and the environment's file beside it, and its keys in its user
+secrets, the store `louis-agent-site` ([what each file holds](../../site/config/README.md)). Set `Api:ApiKey`, or the
+host refuses to start, and `Llm:Profiles:anthropic:ApiKey`, or the guide can't answer:
+
+```bash
+dotnet user-secrets set "Api:ApiKey" "a key of your own" --id louis-agent-site
+dotnet user-secrets set "Llm:Profiles:anthropic:ApiKey" "your key" --id louis-agent-site
+pwsh src/site/docker/settings.ps1      # for the review copy: writes config/secrets.site.env from the store
+```
+
+After a change to the site, rebuild the image or restart the run.
 
 ## Add a page
 
@@ -111,8 +119,8 @@ It starts the framework's host itself, reads the pages from the site's `sitemap.
 of them. It stops and writes nothing for a card whose type didn't load or whose words run past the middle a cut to 3
 to 2 keeps, and says which page. `CHROME_PATH` names the browser, as for the share card above. In a cloud container,
 where Chrome runs as root behind a proxy, it can name a short script that starts Chrome with `--no-sandbox` and
-`--proxy-server`, and the host the tool starts needs made-up keys in the environment (`ANTHROPIC_API_KEY`,
-`AGENT_API_KEY`, `RESEND_API_KEY`, `ADMIN_API_KEY`, and `AGENT_AUTH=off`). Two machines never draw quite the same
+`--proxy-server`, and the host the tool starts needs made-up keys in the environment (`Llm__Profiles__anthropic__ApiKey`,
+`Api__ApiKey`, `Packs__Leads__ApiKey` and `Api__Admin__Key`, with `Api__Auth=off`). Two machines never draw quite the same
 bytes, so drawing the cards again always shows a change in git.
 
 A platform keeps the card it read before, so after the deploy ask Facebook's Sharing Debugger or LinkedIn's Post
@@ -135,7 +143,7 @@ The second is in the repository. `Content/cv.json` is the copy the site is built
 been saved. Edit it and deploy. It's read strictly, so a misspelt field fails `CvContentTests` rather than the page.
 
 A copy saved in the admin wins over the built-in one. To go back to the built-in CV, delete `cv.json` from the folder
-`SITE_DATA_DIRECTORY` names. To give the CV a new kind of thing, add it to its record under `Resumes/`, to
+`Site:DataFolder` names. To give the CV a new kind of thing, add it to its record under `Resumes/`, to
 `ResumeView` where it is drawn, and there to how it is changed. The tests in `Components/Cv/Editing/` show the way.
 
 ## Test it

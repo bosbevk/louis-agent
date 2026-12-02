@@ -18,9 +18,6 @@ namespace LouisAgent.Web.Components.Imports;
 /// <seealso href="https://martinfowler.com/eaaDev/PresentationModel.html">Fowler: Presentation Model</seealso>
 public partial class ImportCard : IImportView
 {
-    /// <summary>The largest file the browser reads, the same cap the API keeps for a whole upload.</summary>
-    private const long MaxBytes = 20 * 1024 * 1024;
-
     private bool _busy;
     private string? _error;
 
@@ -30,18 +27,30 @@ public partial class ImportCard : IImportView
     [Parameter, EditorRequired]
     public ImportForm Form { get; set; } = null!;
 
-    /// <summary>Reads the file the person chose for a slot into the form.</summary>
+    /// <summary>
+    /// Reads the file the person chose for a slot into the form, no bigger than the upload size the API holds to; a
+    /// bigger one is refused here, before it is sent.
+    /// </summary>
     private async Task ChooseAsync(string slot, InputFileChangeEventArgs e)
     {
         _error = null;
         try
         {
-            await using var stream = e.File.OpenReadStream(MaxBytes);
+            var limits = await Api.GetLimitsAsync();
+            await using var stream = e.File.OpenReadStream(limits.UploadBytes);
             using var bytes = new MemoryStream();
             await stream.CopyToAsync(bytes);
             Form.Choose(slot, e.File.Name, bytes.ToArray());
         }
         catch (IOException ex)
+        {
+            _error = ex.Message;
+        }
+        catch (AgentApiException ex)
+        {
+            _error = ex.Message;
+        }
+        catch (HttpRequestException ex)
         {
             _error = ex.Message;
         }
@@ -56,9 +65,11 @@ public partial class ImportCard : IImportView
     /// <summary>
     /// The report's line: its months, whether it was kept or only previewed, and how much it would store.
     /// </summary>
-    private static string ReportLine(ImportReportReply report) =>
-        $"**{report.Period ?? "No months"}** · {(report.Saved ? "Saved" : "Preview, nothing saved yet")} · " +
-        $"{report.Changes} to store";
+    private static string ReportLine(ImportReportReply report)
+    {
+        string kept = report.Saved ? "Saved" : "Preview, nothing saved yet";
+        return $"**{report.Period ?? "No months"}** · {kept} · {report.Changes} to store";
+    }
 
     /// <summary>Posts the files to one of the upload's routes and keeps the report; a refusal says why.</summary>
     private async Task PostAsync(string route)

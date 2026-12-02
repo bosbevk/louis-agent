@@ -8,8 +8,9 @@ using LouisAgent.SessionStream.Wire.Replies.Work;
 namespace LouisAgent.Core.Delegation.SubSessions;
 
 /// <summary>
-/// Reads an asked session's whole work from the server that holds it (F127.4.2), so the turns someone else had with
-/// it, a visitor carrying on in the business's window, are read too; nothing when the server can't say.
+/// Reads an asked session's whole work from the server that holds it, within the wait it is given, so the turns
+/// someone else had with it, a visitor carrying on in the business's window, are read too; nothing when the server
+/// can't say.
 /// </summary>
 /// <remarks>
 /// A server is asked, not trusted to answer: a session still answering (409), one the server dropped, or a server that
@@ -17,9 +18,6 @@ namespace LouisAgent.Core.Delegation.SubSessions;
 /// </remarks>
 internal sealed class SessionWorkReader(PeerHttp http, TimeSpan timeout)
 {
-    /// <summary>How long the server gets to say.</summary>
-    public static readonly TimeSpan DefaultTimeout = TimeSpan.FromSeconds(10);
-
     /// <summary>The session's steps, oldest first; none when the server can't say.</summary>
     public async Task<IReadOnlyList<AgentWork.Step>?> ReadAsync(OpenSubSession open,
         CancellationToken cancellationToken = default)

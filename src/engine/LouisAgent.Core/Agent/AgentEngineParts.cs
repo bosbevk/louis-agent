@@ -1,4 +1,5 @@
 using LouisAgent.Core.Agent.Approvals;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Llm.Thinking;
 using LouisAgent.Core.Llm.ToolSearch;
 using LouisAgent.Core.Llm.UsageMapping;
@@ -25,7 +26,8 @@ namespace LouisAgent.Core.Agent;
 /// </remarks>
 /// <seealso href="https://refactoring.com/catalog/introduceParameterObject.html">Fowler: Introduce Parameter Object</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0040-records-for-values-classes-for-things.md">ADR 0040: records for values, classes for things</seealso>
-internal sealed record AgentEngineParts
+/// <param name="Limits">The limits the host set, which the engine and its tools keep to.</param>
+internal sealed record AgentEngineParts(EngineLimits Limits)
 {
     /// <summary>Whether the model takes tools; without, it gets none and is told so.</summary>
     public bool SupportsTools { get; init; } = true;

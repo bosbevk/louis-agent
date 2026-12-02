@@ -1,3 +1,5 @@
+using LouisAgent.Core.Config.Limits;
+
 namespace LouisAgent.Core.Sessions.SubSessions;
 
 /// <summary>
@@ -6,15 +8,13 @@ namespace LouisAgent.Core.Sessions.SubSessions;
 /// lookup agent), and finds it again for a follow-up. With none current (an MCP call, the CLI) nothing is kept.
 /// </summary>
 /// <remarks>
-/// The limits are in code: at most <see cref="DefaultCap"/> open per chat (the oldest is closed when another opens),
-/// and <see cref="CloseAllAsync"/> when the chat ends, so a peer never keeps a sub-session nobody will use; the peer's
-/// own idle timeout is the fallback. Handles count up for the chat's life and are never reused.
+/// At most the host's limit of open sub-sessions is open per chat (the oldest is closed when another opens), and
+/// <see cref="CloseAllAsync"/> runs when the chat ends, so a peer never keeps a sub-session nobody will use; the
+/// peer's own idle timeout is the fallback. Handles count up for the chat's life and are never reused.
 /// </remarks>
-public sealed class SubSessionRegistry(int cap = SubSessionRegistry.DefaultCap)
+/// <param name="limits">The host's limits on asking, among them the open sub-sessions one chat may keep.</param>
+public sealed class SubSessionRegistry(DelegationLimits limits)
 {
-    /// <summary>Open sub-sessions one chat may keep.</summary>
-    public const int DefaultCap = 3;
-
     private static readonly AsyncLocal<SubSessionRegistry?> CurrentRegistry = new();
 
     private readonly Lock _lock = new();
@@ -62,7 +62,7 @@ public sealed class SubSessionRegistry(int cap = SubSessionRegistry.DefaultCap)
         {
             string handle = $"sub-{++_next}";
             _open.Add(entry with { Handle = handle });
-            while (_open.Count > cap)
+            while (_open.Count > limits.OpenSubSessions)
             {
                 evicted.Add(_open[0]);
                 _open.RemoveAt(0);

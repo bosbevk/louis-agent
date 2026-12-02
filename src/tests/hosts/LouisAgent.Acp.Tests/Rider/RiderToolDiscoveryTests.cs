@@ -1,4 +1,5 @@
 using LouisAgent.Acp.Rider;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Prompting.Providers;
@@ -14,11 +15,12 @@ public class RiderToolDiscoveryTests
     /// <summary>An engine whose model takes tools, on a model that is never asked.</summary>
     private static AgentEngine Engine() =>
         AgentEngine.CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(),
-            new AgentOptions { WorkspaceRoot = Environment.CurrentDirectory }).WithSupportsTools(true).Build();
+                new AgentOptions { WorkspaceRoot = Environment.CurrentDirectory }, new EngineLimits())
+            .WithSupportsTools(true).Build();
 
     /// <summary>A discovery pointed at a port nothing listens on.</summary>
     private static RiderToolDiscovery Unreachable() =>
-        new(new RiderOptions("http://localhost:99999", true, null));
+        new(new RiderOptions { Endpoint = "http://localhost:99999" });
 
     /// <summary>With Rider not there, discovery doesn't throw.</summary>
     [Test]
@@ -37,6 +39,12 @@ public class RiderToolDiscoveryTests
     /// <summary>With the setting off, starting discovery does nothing and doesn't throw.</summary>
     [Test]
     public void Off_StartsNothing() =>
-        Assert.DoesNotThrow(() => new RiderToolDiscovery(new RiderOptions("http://localhost:99999", false, null))
-            .Start(Engine()));
+        Assert.DoesNotThrow(() => new RiderToolDiscovery(OffAt("http://localhost:99999")).Start(Engine()));
+
+    /// <summary>Settings that point at an address but turn discovery off.</summary>
+    private static RiderOptions OffAt(string endpoint) => new()
+    {
+        Endpoint = endpoint,
+        AutoDiscover = false
+    };
 }

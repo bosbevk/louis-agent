@@ -15,8 +15,8 @@ using Microsoft.Extensions.DependencyInjection;
 namespace LouisAgent.Api.Tests.Endpoints.Routing;
 
 /// <summary>
-/// The guide's door (F109.3, Louis's pick C1; a list since F127.2, Louis's pick "a list, one cap"): a visitor with no
-/// key and no sign-in may open a session as one of the identities the host names open, with only that identity's own
+/// The guide's door: a visitor with no key and no sign-in may open a session as one of the identities the host names
+/// open, with only that identity's own
 /// toolsets, a few times a day from one address across them all; the calls on such a session pass; everything else
 /// stays behind the key, and a shut door changes nothing.
 /// </summary>
@@ -31,7 +31,15 @@ public class OpenDoorTests
     private static readonly FakeIdentity Shop = new("shop", voice: TestAgent.OtherVoice);
 
     /// <summary>Two conversations a day from one address, with the guide or the shop.</summary>
-    private static readonly OpenDoorOptions Door = new(["guide", "shop"], 2);
+    private static OpenDoorOptions Door => SaltedDoor(null);
+
+    /// <summary>The same door, its visitors' day tags hashed with the salt given; none tags no visitor.</summary>
+    private static OpenDoorOptions SaltedDoor(string? salt) => new()
+    {
+        Identities = ["guide", "shop"],
+        SessionsPerDay = 2,
+        VisitorSalt = salt
+    };
 
     /// <summary>A host with the test agent, the guide and the shop, behind the key, its door as given.</summary>
     private static Microsoft.AspNetCore.Builder.WebApplication Host(OpenDoorOptions door) =>
@@ -90,7 +98,7 @@ public class OpenDoorTests
     }
 
     /// <summary>
-    /// An open identity that may ask other agents (F127.3.1, the site's guide) gets the <c>agents</c> toolset beside
+    /// An open identity that may ask other agents (the site's guide) gets the <c>agents</c> toolset beside
     /// its own, where this instance can reach an agent; one that names none doesn't (the shop, above).
     /// </summary>
     [Test]
@@ -98,7 +106,11 @@ public class OpenDoorTests
     {
         var caller = new FakeIdentity("caller", voice: TestAgent.OtherVoice, calls: ["shop"]);
         await using var app = ApiTestHost.Build(Key, moreIdentities: [caller, Shop],
-            openDoor: new OpenDoorOptions(["caller"], 2),
+            openDoor: new OpenDoorOptions
+            {
+                Identities = ["caller"],
+                SessionsPerDay = 2
+            },
             agentPeers: new Dictionary<string, Uri> { ["self"] = new("http://localhost:8080/") });
         await app.StartAsync();
 
@@ -111,7 +123,7 @@ public class OpenDoorTests
     }
 
     /// <summary>
-    /// An operator's run (F126.3.1, an eval) presents the key and names its run: it gets the open identity exactly as
+    /// An operator's run (an eval) presents the key and names its run: it gets the open identity exactly as
     /// a visitor does, its own toolsets and nothing the body asks for, but keeps its run tag, and is no visitor's
     /// session in the ledger. Without the key, or without a run, it is a visitor's, as the guide's own calls to the
     /// showroom are.
@@ -139,7 +151,7 @@ public class OpenDoorTests
     }
 
     /// <summary>
-    /// A visitor's session is tagged with their day's keyed hash, from the address the door counted (F7.1), never the
+    /// A visitor's session is tagged with their day's keyed hash, from the address the door counted, never the
     /// address itself; an operator's run, or a host with no salt, tags none.
     /// </summary>
     [TestCase(false, "a-secret", true)]
@@ -147,7 +159,7 @@ public class OpenDoorTests
     [TestCase(false, null, false)]
     public async Task AVisitorsSession_IsTaggedWithTheirDaysHash(bool operatorsRun, string? salt, bool tagged)
     {
-        await using var app = Host(Door with { VisitorSalt = salt });
+        await using var app = Host(SaltedDoor(salt));
         await app.StartAsync();
         var client = app.GetTestClient();
         if (operatorsRun) client.DefaultRequestHeaders.Add("x-api-key", Key);
@@ -217,7 +229,7 @@ public class OpenDoorTests
     }
 
     /// <summary>
-    /// A session the host doesn't have, as a visitor's is after the host restarts (FX157, Louis's pick A of three): the
+    /// A session the host doesn't have, as a visitor's is after the host restarts: the
     /// door lets the message through, so the visitor hears it is gone (404) and not that a key is missing (401), and
     /// the page ends the chat with its own words for a restart. A shut door changes nothing: the key's rules stand.
     /// </summary>
@@ -244,8 +256,8 @@ public class OpenDoorTests
     }
 
     /// <summary>
-    /// A session an admitted session asks for (F127.4.2, Louis's pick 7: "the business's session counts as one of the
-    /// visitor's"): the server opens the shop for the guide's turn, from its own address with the key, and the door
+    /// A session an admitted session asks for counts as one of the visitor's: the server opens the shop for the
+    /// guide's turn, from its own address with the key, and the door
     /// counts it as the visitor's, admits it so the visitor's window may carry on in it, and leaves the server's own
     /// address uncounted.
     /// </summary>
@@ -303,52 +315,17 @@ public class OpenDoorTests
     [TestCase(new string[0], 2)]
     public async Task AShutDoor_ChangesNothing(string[] identities, int cap)
     {
-        await using var app = Host(new OpenDoorOptions(identities, cap));
+        await using var app = Host(new OpenDoorOptions
+        {
+            Identities = identities,
+            SessionsPerDay = cap
+        });
         await app.StartAsync();
         var client = app.GetTestClient();
 
         using var opened = await OpenAsync(client, As("guide"));
 
         Assert.That(opened.StatusCode, Is.EqualTo(HttpStatusCode.Unauthorized));
-    }
-
-    /// <summary>
-    /// The settings: the identities' names, by commas, and a whole number of sessions; anything else keeps the door
-    /// shut.
-    /// </summary>
-    [TestCase("louis-agent-guide, seemeeu-guesthouse", "20", new[] { "louis-agent-guide", "seemeeu-guesthouse" }, 20,
-        true)]
-    [TestCase("louis-agent-guide", "lots", new[] { "louis-agent-guide" }, 0, false)]
-    [TestCase(" , ", "20", new string[0], 20, false)]
-    [TestCase(null, null, new string[0], 0, false)]
-    public void TheSettings_NameTheIdentitiesAndTheCap(string? identities, string? cap, string[] expected,
-        int expectedCap, bool open)
-    {
-        var options = OpenDoorOptions.FromEnvironment(name => name switch
-        {
-            "OPEN_IDENTITIES" => identities,
-            "OPEN_SESSIONS_PER_DAY" => cap,
-            _ => null
-        });
-
-        Assert.Multiple(() =>
-        {
-            Assert.That(options.Identities, Is.EqualTo(expected));
-            Assert.That(options.SessionsPerDay, Is.EqualTo(expectedCap));
-            Assert.That(options.IsOpen, Is.EqualTo(open));
-            Assert.That(options.Identities, Does.Not.Contain(TestAgent.Name), "only what the setting names opens");
-        });
-    }
-
-    /// <summary>The visitor's salt is read as set; a blank one is none, so no visitor is tagged (F7.1).</summary>
-    [TestCase("a-secret", "a-secret")]
-    [TestCase("  ", null)]
-    [TestCase(null, null)]
-    public void TheSettings_ReadTheVisitorsSalt(string? salt, string? expected)
-    {
-        var options = OpenDoorOptions.FromEnvironment(name => name == "VISITOR_SALT" ? salt : null);
-
-        Assert.That(options.VisitorSalt, Is.EqualTo(expected));
     }
 
     /// <summary>The door admits a named identity whatever its case, and names it as the host does.</summary>

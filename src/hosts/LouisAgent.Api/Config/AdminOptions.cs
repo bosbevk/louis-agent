@@ -1,22 +1,11 @@
-using LouisAgent.Api.Admin;
-
 namespace LouisAgent.Api.Config;
 
 /// <summary>
-/// The admin portal's one setting: its key, ADMIN_API_KEY, else AGENT_API_KEY; neither, and the admin routes are
-/// closed.
+/// The admin portal's one setting, <c>Api:Admin:Key</c>: the key its routes take. When it isn't set, the API's own
+/// key is the admin's too; when neither is, the admin routes are closed.
 /// </summary>
-/// <param name="AdminKey">The key the admin routes take; none closes them.</param>
-public sealed record AdminOptions(string? AdminKey)
+public sealed class AdminOptions
 {
-    /// <summary>Reads the key from the environment.</summary>
-    public static AdminOptions FromEnvironment(Func<string, string?>? getVariable = null)
-    {
-        getVariable ??= Environment.GetEnvironmentVariable;
-
-        // A blank setting is the same as a missing one; anything else comes back trimmed.
-        string? Get(string name) => string.IsNullOrWhiteSpace(getVariable(name)) ? null : getVariable(name)!.Trim();
-
-        return new AdminOptions(AdminGate.Key(Get("ADMIN_API_KEY"), Get("AGENT_API_KEY")));
-    }
+    /// <summary>The key the admin routes take, a secret; none falls back to the API's key, else closes them.</summary>
+    public string? Key { get; set; }
 }

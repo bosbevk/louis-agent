@@ -13,19 +13,22 @@ using System.Net;
 using System.Text;
 using System.Text.Json;
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Choices;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Delegation;
 using LouisAgent.Core.Delegation.Agents;
 using LouisAgent.Composition.Sessions;
+using LouisAgent.Core.Tests.Config.Settings;
 
 namespace LouisAgent.Core.Tests.Delegation;
 
 /// <summary>
-/// A subagent hands one task and one of its own tools to a lookup agent on a cheap model (F30 step 5: small
-/// single-step tasks for the local model, while the cloud model coordinates). The peer is a stub: no network, no model.
+/// A subagent hands one task and one of its own tools to a lookup agent on a cheap model: small single-step tasks for
+/// the local model, while the cloud model coordinates. The peer is a stub: no network, no model.
 /// </summary>
 public class LookupAskTests
 {
-    /// <summary>The lookup agent every test hands work to, by its address (F127.5).</summary>
+    /// <summary>The lookup agent every test hands work to, by its address.</summary>
     private const string Address = "testprod.lookup";
 
     /// <summary>That lookup agent's role file, which the session opens with.</summary>
@@ -88,14 +91,14 @@ public class LookupAskTests
         });
 
     /// <summary>
-    /// <c>AskAgent</c> on the stub peer, as a subagent asks its lookup agent (F127.5: "it should use askagent also"),
-    /// with the default models unless a test gives its own.
+    /// <c>AskAgent</c> on the stub peer, as a subagent asks its lookup agent, with the default models unless a test
+    /// gives its own.
     /// </summary>
     private static Lookups Tools(StubHandler handler,
-        IReadOnlyDictionary<string, IReadOnlyList<string>>? llms = null, TimeSpan? timeout = null,
+        IReadOnlyDictionary<string, IReadOnlyList<string>>? llms = null, DelegationLimits? limits = null,
         IUsageSink? sink = null) =>
-        new(new AskAgentTools(Self, [Testprod], "the-key", new HttpClient(handler), usageSink: sink,
-            lookupLlms: llms ?? Cascade, lookupTimeout: timeout));
+        new(new AskAgentTools(Self, [Testprod], "the-key", limits ?? new DelegationLimits(),
+            http: new HttpClient(handler), usageSink: sink, lookupLlms: llms ?? Cascade));
 
     /// <summary>A lookup agent asked through <c>AskAgent</c>, its arguments in the order these tests write
     /// them.</summary>
@@ -169,7 +172,7 @@ public class LookupAskTests
 
     /// <summary>
     /// A lookup agent's answer reads the same whatever it used: on a replay its usage is zero, and the subagent's next
-    /// request must still match its recording (FX27).
+    /// request must still match its recording.
     /// </summary>
     [Test]
     public async Task TheAnswer_ReadsTheSame_WhateverTheLookupAgentUsed()
@@ -199,8 +202,7 @@ public class LookupAskTests
     [Test]
     public async Task TheReplay_GoesToTheLookupAgent_AsTheParentsOwnTrial_AndNoneWhenThereIsNone()
     {
-        // F18 step 4a: a lookup agent that reads a page records into, or replays from, the trial of the chat it works
-        // for.
+        // A lookup agent that reads a page records into, or replays from, the trial of the chat it works for.
         var withReplay = new List<JsonDocument>();
         using (SessionReplay.Use(new SessionReplay(WebReplayMode.Replay,
                    SampleMode.Fill("run_1:<ModeBeta>:1/bobotie"), Model: false)))
@@ -256,8 +258,8 @@ public class LookupAskTests
     public async Task ALookupAgentAskedWithoutATool_IsRefused_WithoutANetworkCall()
     {
         var creates = new List<JsonDocument>();
-        var tools = new AskAgentTools(Self, [Testprod], "the-key", new HttpClient(Peer(creates)),
-            lookupLlms: Cascade);
+        var tools = new AskAgentTools(Self, [Testprod], "the-key", new DelegationLimits(),
+            http: new HttpClient(Peer(creates)), lookupLlms: Cascade);
 
         using (CooksTurn())
             Assert.That(await tools.AskAgent(Address, "a page"),
@@ -268,7 +270,7 @@ public class LookupAskTests
 
     /// <summary>
     /// A lookup agent the identity's <c>Calls</c> don't list is refused naming the ones they do, and a lookup agent on
-    /// another server is refused: a lookup agent runs here, on a local model (F127.5, ADR 0081).
+    /// another server is refused: a lookup agent runs here, on a local model (ADR 0081).
     /// </summary>
     [Test]
     public async Task ALookupAgentNotListed_OrOnAnotherServer_IsRefused_WithoutANetworkCall()
@@ -330,7 +332,7 @@ public class LookupAskTests
 
             var noListForIt = new Dictionary<string, IReadOnlyList<string>> { ["another-lookup"] = ["instance"] };
             string refused = await Tools(Peer(creates), noListForIt).AskLookupAgent(Address, "FetchUrl", "a page");
-            Assert.That(refused, Does.StartWith("Error:").And.Contain("LOOKUP_LLMS"),
+            Assert.That(refused, Does.StartWith("Error:").And.Contain("Agent:LookupLlms"),
                 "no list for the role and no default");
             Assert.That(creates, Has.Count.EqualTo(1));
         }
@@ -344,12 +346,11 @@ public class LookupAskTests
     public async Task OnePastTheCap_IsRefused_AcrossSubagents()
     {
         // One GPU answers one request at a time, so the limit counts the whole tree of Puls's turn: two subagents
-        // under the same Puls turn share it. Every shop's price goes through a lookup agent (Louis, F30 hand check), so
-        // a meal of about eight ingredients at two shops needs sixteen.
-        Assert.That(LookupAsk.MaxPerTurn, Is.EqualTo(16));
+        // under the same Puls turn share it. The host's cap is the one kept.
+        var limits = new DelegationLimits { LookupsPerTurn = 4 };
         var creates = new List<JsonDocument>();
-        var tools = Tools(Peer(creates));
-        int first = LookupAsk.MaxPerTurn - 2;
+        var tools = Tools(Peer(creates), limits: limits);
+        int first = limits.LookupsPerTurn - 2;
 
         using (CooksTurn(session: "sess_cook", turn: 1, parent: "sess_puls#4"))
             for (int i = 0; i < first; i++)
@@ -359,14 +360,14 @@ public class LookupAskTests
             for (int i = 0; i < 2; i++)
                 Assert.That(await tools.AskLookupAgent(Address, "FetchUrl", $"page {i}"), Does.Not.StartWith("Error:"));
             Assert.That(await tools.AskLookupAgent(Address, "FetchUrl", "one more"),
-                Does.StartWith("Error:").And.Contain("16"));
+                Does.StartWith("Error:").And.Contain("4"));
         }
 
         using (CooksTurn(session: "sess_cook", turn: 1, parent: "sess_puls#5"))
             Assert.That(await tools.AskLookupAgent(Address, "FetchUrl", "next turn"), Does.Not.StartWith("Error:"),
                 "another user turn starts fresh");
 
-        Assert.That(creates, Has.Count.EqualTo(LookupAsk.MaxPerTurn + 1));
+        Assert.That(creates, Has.Count.EqualTo(limits.LookupsPerTurn + 1));
     }
 
     /// <summary>A lookup agent that takes too long is stopped after its own timeout and deleted on the peer.</summary>
@@ -393,21 +394,22 @@ public class LookupAskTests
         });
 
         string answer;
+        var limits = new DelegationLimits { LookupTimeout = TimeSpan.FromMilliseconds(200) };
         using (CooksTurn())
-            answer = await Tools(handler, timeout: TimeSpan.FromMilliseconds(200))
-                .AskLookupAgent(Address, "FetchUrl", "a slow page");
+            answer = await Tools(handler, limits: limits).AskLookupAgent(Address, "FetchUrl", "a slow page");
 
         Assert.That(answer, Does.StartWith("Error:").And.Contain("didn't finish"));
         Assert.That(deleted, Is.True);
-        Assert.That(LookupAsk.DefaultTimeout, Is.EqualTo(TimeSpan.FromMinutes(2)), "inside the subagent's 5");
+        var defaults = new DelegationLimits();
+        Assert.That(defaults.LookupTimeout, Is.LessThan(defaults.PeerTimeout), "inside the subagent's own wait");
     }
 
     /// <summary>Even in a chat a lookup agent is never kept: it's deleted as soon as it answers.</summary>
     [Test]
     public async Task InAChat_ALookupAgentIsNeverKept_ItIsDeletedOnceItAnswers()
     {
-        // F30, the fourth hand check: a chat keeps three children, so kept lookup agents evicted the cook's earlier
-        // ones and its calls to continue them failed. A lookup agent answers once and closes (Louis: "do all three").
+        // A chat keeps three children, so kept lookup agents would evict the cook's earlier ones and its calls to
+        // continue them would fail: a lookup agent answers once and closes.
         int deletes = 0;
         var handler = new StubHandler(request =>
         {
@@ -425,7 +427,7 @@ public class LookupAskTests
                 Content = new StringContent(Stream, Encoding.UTF8, "text/event-stream")
             };
         });
-        var registry = new SubSessionRegistry();
+        var registry = new SubSessionRegistry(new DelegationLimits());
 
         string answer;
         using (CooksTurn())
@@ -440,45 +442,41 @@ public class LookupAskTests
     }
 
     /// <summary>
-    /// LOOKUP_LLMS gives each lookup agent, or the default, its models cheapest first; broken entries are dropped.
+    /// The lookup models give each lookup agent, or every one with <c>*</c>, its models cheapest first, names
+    /// lower-cased and each once; none given, no lookup agent runs.
     /// </summary>
     [Test]
-    public void TheLookupModels_AreParsedFromLookupLlms_RoleOrStar_CheapestFirst()
+    public void TheLookupModels_AreReadByAgentOrStar_CheapestFirst()
     {
-        var llms = AgentOptions.ParseLookupLlms(
-            " *=Ollama-Puls > instance , puls-lookup-web-summary=instance, broken, =x, puls-lookup-a=");
+        var llms = BoundSettings.Agent(("LookupLlms:*:0", "Ollama-Puls"), ("LookupLlms:*:1", "instance"),
+            ("LookupLlms:puls-lookup-web-summary:0", "instance")).LookupLlms;
 
-        Assert.That(llms["*"], Is.EqualTo(new[] { "ollama-puls", "instance" }));
-        Assert.That(llms["puls-lookup-web-summary"], Is.EqualTo(new[] { "instance" }));
-        Assert.That(llms.Keys, Is.EquivalentTo(new[] { "*", "puls-lookup-web-summary" }),
-            "an entry without a role or a model is dropped");
-        Assert.That(
-            AgentOptions.FromEnvironment(name => name == "LOOKUP_LLMS" ? "*=ollama-puls>instance" : null)
-                .LookupLlms["*"], Is.EqualTo(new[] { "ollama-puls", "instance" }));
-        Assert.That(
-            AgentOptions.FromEnvironment(name => name == "MINION_LLMS" ? "*=instance" : null).LookupLlms, Is.Empty,
-            "the old name sets nothing (CL68.3, ADR 0049)");
-        Assert.That(AgentOptions.FromEnvironment(_ => null).LookupLlms, Is.Empty, "unset: no lookup agents toolset");
+        Assert.Multiple(() =>
+        {
+            Assert.That(llms["*"], Is.EqualTo(new[] { "ollama-puls", "instance" }));
+            Assert.That(llms["puls-lookup-web-summary"], Is.EqualTo(new[] { "instance" }));
+            Assert.That(BoundSettings.Agent().LookupLlms, Is.Empty, "none given: no lookup agents toolset");
+        });
     }
 
     /// <summary>A lookup agent model that is neither a known profile nor the instance's own stops start-up.</summary>
     [Test]
     public void ALookupAgentModel_ThatIsntAProfileOrTheInstance_StopsStartUp()
     {
+        var llm = BoundSettings.Llm(("Profiles:ollama-puls:Provider", "ollama"));
         var agent = new AgentOptions
         {
-            SessionLlmProfiles = ["ollama-puls"],
             LookupLlms = new Dictionary<string, IReadOnlyList<string>> { ["*"] = ["ollama-puls", "gpt-local"] }
         };
+        var known = new AgentOptions
+        {
+            LookupLlms = new Dictionary<string, IReadOnlyList<string>> { ["*"] = ["instance", "ollama-puls"] }
+        };
 
-        var ex = Assert.Throws<SessionLlmException>(() => SessionLlmLoader.CheckLookupLlms(agent))!;
+        var ex = Assert.Throws<SessionLlmException>(() => SessionLlmLoader.CheckLookupLlms(agent, llm))!;
 
         Assert.That(ex.Message, Does.Contain("gpt-local").And.Contain("ollama-puls").And.Contain("instance"));
-        Assert.DoesNotThrow(() => SessionLlmLoader.CheckLookupLlms(new AgentOptions
-        {
-            SessionLlmProfiles = ["ollama-puls"],
-            LookupLlms = new Dictionary<string, IReadOnlyList<string>> { ["*"] = ["instance", "ollama-puls"] }
-        }));
+        Assert.DoesNotThrow(() => SessionLlmLoader.CheckLookupLlms(known, llm));
     }
 
     /// <summary>
@@ -489,17 +487,18 @@ public class LookupAskTests
     public void TheLookupAgentsToolset_IsGone_TheAgentsToolsetAsksLookupAgents_AndATool_NamesItsToolset()
     {
         var agents = ToolsetCatalog.Find(CoreToolset.Agents.Wire())!;
-        var without = new ToolsetContext(new AgentOptions { RatesUrl = null }, new WebParts(new NoSearch()));
-        var with = new ToolsetContext(new AgentOptions
+        var without = new ToolsetContext(new AgentOptions { RatesUrl = null },
+            new WebParts(new NoSearch(), new WebLimits()), new EngineLimits());
+        var peered = new AgentOptions
         {
             RatesUrl = null,
             AgentPeers = Self
-        },
-            new WebParts(new NoSearch()));
+        };
+        var with = new ToolsetContext(peered, new WebParts(new NoSearch(), new WebLimits()), new EngineLimits());
 
         Assert.That(ToolsetCatalog.All.Select(t => t.Name),
             Is.EqualTo(new[] { CoreToolset.Agents.Wire(), CoreToolset.Skills.Wire() }));
-        Assert.That(agents.MissingSettings(without), Is.EqualTo(new[] { "AGENT_PEERS" }));
+        Assert.That(agents.MissingSettings(without), Is.EqualTo(new[] { "Agent:AgentPeers" }));
         Assert.That(agents.IsAvailable(with), Is.True);
         Assert.That(agents.Skill, Is.EqualTo(CoreToolset.Agents.Wire()));
         Assert.That(TestTools.Catalog.ToolsetOf("FetchUrl"), Is.EqualTo(TestToolset.Web.Wire()));

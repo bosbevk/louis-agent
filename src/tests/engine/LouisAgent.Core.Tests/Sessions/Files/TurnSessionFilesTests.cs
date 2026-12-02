@@ -1,4 +1,5 @@
 using LouisAgent.Composition.Packs;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Composition.Packs.Files;
 using LouisAgent.Core.Agent.Toolsets;
 using LouisAgent.Core.Config;
@@ -8,8 +9,8 @@ using LouisAgent.Core.Web;
 namespace LouisAgent.Core.Tests.Sessions.Files;
 
 /// <summary>
-/// F171.1 step 6: a pack's tool finds this turn's files through its pack context. The host sets them for the turn, as
-/// it sets the text attachments, and the one context every session shares reads what is set when a tool asks.
+/// A pack's tool finds this turn's files through its pack context. The host sets them for the turn, as it sets the
+/// text attachments, and the one context every session shares reads what is set when a tool asks.
 /// </summary>
 public class TurnSessionFilesTests
 {
@@ -18,8 +19,10 @@ public class TurnSessionFilesTests
     {
         private readonly Dictionary<string, SessionFile> _files = files.ToDictionary(file => file.Name);
 
+        /// <summary>The file by its name, or none.</summary>
         public SessionFile? Find(string name) => _files.GetValueOrDefault(name);
 
+        /// <summary>Lets the file go.</summary>
         public void Forget(string name) => _files.Remove(name);
     }
 
@@ -27,7 +30,8 @@ public class TurnSessionFilesTests
     private static IPackContext Context()
     {
         var options = new AgentOptions();
-        return new ToolsetContext(options, WebAccess.Create(options));
+        var limits = new EngineLimits();
+        return new ToolsetContext(options, WebAccess.Create(options, null, limits.Web), limits);
     }
 
     /// <summary>A file of a few bytes.</summary>

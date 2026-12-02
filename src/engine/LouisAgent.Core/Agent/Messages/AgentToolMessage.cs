@@ -20,7 +20,7 @@ public enum AgentToolMessage
     [Description(
         "No tools are available in this session because the configured model does not support tool calling. If the " +
         "user asks you to perform an action (log time, run a skill, read or write files), say plainly that the " +
-        "current model cannot do that and suggest switching LLM_MODEL to a tool-capable model. Never pretend to have " +
+        "current model cannot do that and suggest switching to a tool-capable model. Never pretend to have " +
         "performed an action.")]
     NoToolsNotice,
 

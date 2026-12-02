@@ -1,4 +1,6 @@
 using LouisAgent.Choices;
+using LouisAgent.Core.Agent;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Agent.Toolsets;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Hosting;
@@ -23,7 +25,10 @@ public class AgentEngineFactorySkillsTests
             DefaultVoice = "testprod/voice-en",
             RatesUrl = null,
         };
-        var parts = new AgentEngineFactoryParts(new FakeChatClient(), options) { Catalog = TestTools.Catalog };
+        var parts = new AgentEngineFactoryParts(new FakeChatClient(), options, new AgentEngineParts(new EngineLimits()))
+        {
+            Catalog = TestTools.Catalog
+        };
         return new AgentEngineFactory(parts);
     }
 

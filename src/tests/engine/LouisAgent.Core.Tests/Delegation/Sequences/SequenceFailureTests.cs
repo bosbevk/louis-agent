@@ -1,4 +1,5 @@
 using LouisAgent.Composition.Packs;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Composition.Packs.Sequences;
 using LouisAgent.Composition.Sessions;
 using LouisAgent.Core.Delegation.Sequences;
@@ -25,7 +26,8 @@ public class SequenceFailureTests
     private static async Task<string> RunAsync(SequencePeer peer, StepFailure failure)
     {
         using var _ = TurnIdentity.Use(TurnIdentity.Of(Triage));
-        var runner = new SequenceRunner(SequencePeer.Servers, Identities, "own-key", new HttpClient(peer.Handler));
+        var runner = new SequenceRunner(SequencePeer.Servers, Identities, "own-key", new DelegationLimits(),
+            http: new HttpClient(peer.Handler));
         var sequence = new AgentSequence("fix-an-error", ThreeSteps, Failure: failure);
         return await runner.RunAsync(sequence, "The build fails on main.");
     }
@@ -44,10 +46,11 @@ public class SequenceFailureTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(peer.Opened, Is.EqualTo(new[]
-            {
-                "self testprod", "self testprod.researcher", "self testprod.researcher", "partner shop"
-            }));
+            Assert.That(peer.Opened,
+                Is.EqualTo(new[]
+                {
+                    "self testprod", "self testprod.researcher", "self testprod.researcher", "partner shop"
+                }));
             Assert.That(peer.Sent[2], Is.EqualTo(peer.Sent[1]), "the same message, asked again");
             Assert.That(answer, Does.StartWith("Answer 4\n\n[Answered by the sequence fix-an-error"));
         });

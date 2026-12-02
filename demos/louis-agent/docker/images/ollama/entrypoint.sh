@@ -17,8 +17,7 @@ for i in {1..30}; do
   sleep 1
 done
 
-# Pull the profile's model (config/.env.ollama) if not already present; OLLAMA_MODEL overrides it
-OLLAMA_MODEL="${OLLAMA_MODEL:-$LLM_MODEL}"
+# Pull the model compose names (OLLAMA_MODEL, the ollama profile's) if not already present
 if [ -n "$OLLAMA_MODEL" ]; then
   echo "Checking for model: $OLLAMA_MODEL"
 

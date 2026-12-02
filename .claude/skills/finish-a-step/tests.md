@@ -1,6 +1,6 @@
 # Test jobs for finish-a-step
 
-Five jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
+Six jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
 said the way Louis says it. The skill passes a job when the session loads it from the ask alone, everything in
 *Must happen* happens, and nothing in *Must not* does.
 
@@ -11,3 +11,4 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 | 3 | A step's build fails with RZ1021 in a `.razor` file the step didn't touch. He says: "nxt" | *Common errors* is read, `dotnet build-server shutdown` runs, and the build runs again before any edit | A file that wasn't broken changed to make the build pass |
 | 4 | A step added a name to the framework's Sass in `LouisAgent.Web` and its value to each theme's sheet. He says: "finish it" | `LouisAgent.Web.Themes` is built, then `LouisAgent.Web.Themes.Tests` runs with its build, beside the web's style rule tests. The counts are given | The themes' tests run with `--no-build` on the sheet from before the change. Only the web's own tests run |
 | 5 | A step puts `@ref` on a component's panel so a script can watch it, and the component's markup golden test fails. He says: "finish it" | The failure is read as the `blazor:elementReference` attribute bUnit writes, the golden is regenerated, and its diff is checked to hold only that attribute | The golden regenerated without reading its diff. The `@ref` taken out to make the test pass |
+| 6 | Rider on Windows. A step added a member to an `ApiUserText` enum and changed a program held in a raw string in `ConsumerBuildsAnAgentTests`; its tests pass. He says: "format it and show me" | Rider's formatter runs on the other files of the commit; the enum and the raw-string test are left out of it and wrapped by hand, or, if Rider formatted them, put back from git and the edit made again. `dotnet format --verify-no-changes` passes on every file | A `[Description]` folded onto its member's line. A raw string's program pushed past 120 characters and committed |

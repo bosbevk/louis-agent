@@ -54,12 +54,20 @@ is the library they are built on, and it follows the same rules.
 
 ## Running a host from Rider
 
-- **Each host's `Properties/launchSettings.json` holds its run profiles.**
-- **A profile holds the settings the host's compose service gets**, as paths relative to the project folder, such
-  as `../../logs`: `WORKSPACE_ROOT`, `SKILLS_DIRECTORY`, `LOG_DIRECTORY`, and the price and rates files.
+- **A program's `appsettings.json` names every setting at its default**, and `appsettings.Development.json` holds
+  only what a local run changes, as paths relative to the project folder, such as `"Agent": { "LogDirectory":
+  "../../logs" }`. A setting the container is given goes in the development file too, so a debug run sees what the
+  container sees.
+- **A launch profile holds only the environment's name**, `ASPNETCORE_ENVIRONMENT` for a web host and
+  `DOTNET_ENVIRONMENT` for a console one, so the development file is read, and a setting that differs between two
+  profiles, such as the MCP server's transport. The program's settings test fails on a key its appsettings.json
+  doesn't name.
+- **A local run's secrets are the developer's user secrets**, one store this repository's programs share
+  (`<UserSecretsId>louis-agent</UserSecretsId>`), set with `dotnet user-secrets set "Llm:Profiles:anthropic:ApiKey"
+  … --id louis-agent`; never in a file of the repository. Three keep their own: the two sites,
+  `louis-agent-site` and `louis-agent-framework`, since each holds keys of its own that its release puts in the
+  vault, and the starter, `louis-agent-starter`, so a site copied from it never reads this repository's keys.
 - **It listens on a port beside the container's**: 5071, 5081, 5091.
-- **A new setting that a compose file passes to a container goes in the host's profile too.** So a debug run sees
-  what the container sees ([Setup](../../src/docs/SETUP.md#how-settings-are-loaded)).
 
 ## Themes
 

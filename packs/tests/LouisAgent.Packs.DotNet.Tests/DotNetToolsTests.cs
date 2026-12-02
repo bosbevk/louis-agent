@@ -3,12 +3,17 @@ using LouisAgent.Packs.DotNet;
 
 namespace LouisAgent.Packs.DotNet.Tests;
 
+/// <summary>
+/// The .NET tools' own work around dotnet: a project's path held to the workspace, arguments split as a shell would,
+/// and a build's or a test run's output told in short.
+/// </summary>
 public class DotNetToolsTests
 {
     private string _root = null!;
 
     private DotNetTools _tools = null!;
 
+    /// <summary>A fresh workspace and the tools working in it.</summary>
     [SetUp]
     public void SetUp()
     {
@@ -16,6 +21,7 @@ public class DotNetToolsTests
         _tools = new DotNetTools(_root);
     }
 
+    /// <summary>The workspace goes with the test.</summary>
     [TearDown]
     public void TearDown()
     {
@@ -25,10 +31,11 @@ public class DotNetToolsTests
         }
         catch (IOException)
         {
-            /* build servers may hold files briefly */
+            // A build server may still hold a file for a moment; the temp folder is cleared later.
         }
     }
 
+    /// <summary>Arguments split on spaces, a quoted one kept whole, and blanks give none.</summary>
     [Test]
     public void SplitArguments_HonoursQuotes()
     {
@@ -36,13 +43,23 @@ public class DotNetToolsTests
         Assert.That(ProcessRunner.SplitArguments("  "), Is.Empty);
     }
 
+    /// <summary>A project above the workspace is refused before dotnet starts.</summary>
     [Test]
     public void TryResolveTarget_RejectsPathsOutsideWorkspace()
     {
         Assert.That(_tools.TryResolveTarget("../outside.csproj", out _, out var error), Is.False);
-        Assert.That(error, Does.Contain("outside the workspace"));
+        Assert.That(error, Does.Contain("inside the workspace"));
     }
 
+    /// <summary>A project's path is the workspace's, relative, as every file tool takes one, even inside it.</summary>
+    [Test]
+    public void TryResolveTarget_RejectsAnAbsolutePath()
+    {
+        Assert.That(_tools.TryResolveTarget(_root, out _, out var error), Is.False);
+        Assert.That(error, Does.Contain("must be relative"));
+    }
+
+    /// <summary>A project that isn't there is refused, saying so, rather than handed to dotnet.</summary>
     [Test]
     public void TryResolveTarget_RejectsMissingPath()
     {
@@ -50,6 +67,9 @@ public class DotNetToolsTests
         Assert.That(error, Does.Contain("not found"));
     }
 
+    /// <summary>
+    /// A failed build is told by its distinct errors and warnings, each once, without MSBuild's project tag.
+    /// </summary>
     [Test]
     public void SummarizeBuild_ExtractsDistinctErrorsAndWarnings()
     {
@@ -66,6 +86,9 @@ public class DotNetToolsTests
         Assert.That(summary, Does.Not.Contain("[C:\\src\\Foo.csproj]"));
     }
 
+    /// <summary>
+    /// A test run is told by its totals and each failure with its message and stack, the passes left out.
+    /// </summary>
     [Test]
     public void SummarizeTests_ReturnsSummaryAndFailureDetails()
     {

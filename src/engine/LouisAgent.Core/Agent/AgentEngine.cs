@@ -13,6 +13,7 @@ using LouisAgent.Core.Agent.Messages;
 using LouisAgent.Core.Agent.Turns;
 using LouisAgent.Core.Agent.Turns.Pacing;
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Llm.Thinking;
 using LouisAgent.Core.Logging;
 using LouisAgent.Core.Pricing.Rates;
@@ -53,7 +54,7 @@ public sealed class AgentEngine
     /// <summary>One turn on the pipeline.</summary>
     private readonly TurnRunner _turns;
 
-    /// <summary>Whether a turn's text is paced on its way out (STREAM_PACE).</summary>
+    /// <summary>Whether a turn's text is paced on its way out (<c>Agent:StreamPace</c>).</summary>
     private readonly bool _paced;
 
     /// <summary>The clock that paces a turn's text.</summary>
@@ -119,6 +120,9 @@ public sealed class AgentEngine
     /// </summary>
     public ReasoningEffort? Thinking { get; }
 
+    /// <summary>The limits this engine keeps to, as the host set them.</summary>
+    internal EngineLimits Limits { get; }
+
     /// <summary>
     /// Builds the agent's parts once and registers its tools; a model without tools gets none. Only the builder calls
     /// it, with the parts it was given.
@@ -131,6 +135,7 @@ public sealed class AgentEngine
         AgentEngineParts parts)
     {
         Name = parts.Name;
+        Limits = parts.Limits;
         Thinking = parts.Thinking;
         Display = parts.Display;
         SkillsDirectory = parts.SkillsDirectory;
@@ -144,17 +149,17 @@ public sealed class AgentEngine
         chatClient = search.Around(chatClient);
         _staleThinking = parts.StaleThinking ?? StripStaleThinking.Instance;
         _registry = new ToolRegistry(SupportsTools, parts.Replay);
-        _skills = new EngineSkills(WorkspaceRoot, SkillsDirectory, Display);
+        _skills = new EngineSkills(WorkspaceRoot, SkillsDirectory, Display, Limits.Host, options.Scripts);
 
         _guards = new ToolCallGuards(_registry,
             ChatPipeline.BuildSummaryClient(chatClient, parts.UsageSink, parts.UsageMapper, parts.Replay),
-            options.SubSessionPromptBudget);
+            Limits);
         _paced = options.StreamPace;
         _clock = parts.Clock ?? TimeProvider.System;
         _turns = new TurnRunner(
             ChatPipeline.Build(chatClient, _guards, parts.UsageSink, parts.UsageMapper, parts.ConcurrentToolCalls,
-                parts.Replay), _registry,
-            SkillDocumentation, Thinking, SupportsTools, Name, _staleThinking, parts.Approvals);
+                Limits.Turns.ToolRounds, parts.Replay), _registry,
+            SkillDocumentation, Thinking, SupportsTools, Name, _staleThinking, parts.Approvals, Limits.Turns);
 
         if (!SupportsTools)
         {
@@ -168,12 +173,12 @@ public sealed class AgentEngine
     }
 
     /// <summary>
-    /// Starts a builder, the one way to make an engine: its skills, its model and its settings are given here, and each
-    /// other part is a fluent call on <see cref="AgentEngineBuilder"/>.
+    /// Starts a builder, the one way to make an engine: its skills, its model, its settings and the host's limits are
+    /// given here, and each other part is a fluent call on <see cref="AgentEngineBuilder"/>.
     /// </summary>
     public static AgentEngineBuilder CreateBuilder(ISkillProvider skillProvider, IChatClient chatClient,
-        AgentOptions options) =>
-        new(skillProvider, chatClient, options);
+        AgentOptions options, EngineLimits limits) =>
+        new(skillProvider, chatClient, options, limits);
 
     /// <summary>
     /// Keeps the one tool named and drops every other, for a lookup agent's one task
@@ -221,7 +226,7 @@ public sealed class AgentEngine
 
     /// <summary>
     /// One prompt, the reply streamed (<see cref="TurnRunner.StreamAsync"/>): text, each tool call and its outcome as
-    /// they happen; the text at a steady pace in whole words when the host turned STREAM_PACE on, the turn
+    /// they happen; the text at a steady pace in whole words when the host set Agent:StreamPace, the turn
     /// itself and its conversation untouched by it. A whole set of answers still waiting goes on first, kept first
     /// through <paramref name="keepFirst"/> as the answers' own turn keeps it, then the person's words.
     /// </summary>
@@ -231,7 +236,7 @@ public sealed class AgentEngine
         var turn = RememberedCalls.AnsweredAsync(conversation,
             () => SaidAfterAnswersAsync(conversation, userInput, keepFirst, cancellationToken),
             () => _turns.StreamAnswersAsync(conversation, conversation.Answers.Take(conversation.Messages),
-                cancellationToken), cancellationToken);
+                cancellationToken), Limits.Turns.ToolRounds, cancellationToken);
         return _paced ? turn.Paced(_clock, cancellationToken) : turn;
     }
 
@@ -274,7 +279,7 @@ public sealed class AgentEngine
         var turn = RememberedCalls.AnsweredAsync(conversation,
             () => KeptFirstAsync(conversation, keepFirst, cancellationToken),
             () => _turns.StreamAnswersAsync(conversation, conversation.Answers.Take(conversation.Messages),
-                cancellationToken), cancellationToken);
+                cancellationToken), Limits.Turns.ToolRounds, cancellationToken);
         return _paced ? turn.Paced(_clock, cancellationToken) : turn;
     }
 

@@ -1,4 +1,5 @@
 using LouisAgent.Core.Agent;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Agent.Tools;
 using LouisAgent.Core.Llm.Thinking;
 using LouisAgent.Core.Prompting.Providers;
@@ -15,7 +16,7 @@ public class ResumeConversationTests
     /// <summary>An engine on the sample skills, offering its own tools.</summary>
     private static AgentEngine Engine() =>
         AgentEngine.CreateBuilder(new MarkdownSkillProvider(TestPaths.SampleSkills), new FakeChatClient(),
-            TestPaths.Agent()).Build();
+            TestPaths.Agent(), new EngineLimits()).Build();
 
     /// <summary>
     /// A saved turn: the question, the model's thinking, its words and a call, the result, the answer.
@@ -80,7 +81,7 @@ public class ResumeConversationTests
     {
         var client = new FakeChatClient(_ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "Wednesday.")));
         var engine = AgentEngine.CreateBuilder(new MarkdownSkillProvider(TestPaths.SampleSkills), client,
-            TestPaths.Agent()).WithStaleThinking(new Marking()).Build();
+            TestPaths.Agent(), new EngineLimits()).WithStaleThinking(new Marking()).Build();
         var saved = moved ? new ToolsFingerprint("older tools") : ToolsFingerprint.Of(engine.Tools);
         var conversation = engine.ResumeConversation("You tell the time.", saved, SavedTurn());
 

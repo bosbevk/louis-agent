@@ -1,41 +1,37 @@
 using LouisAgent.Accounts.Config;
+using Microsoft.Extensions.Configuration;
 
 namespace LouisAgent.Accounts.Tests.Config;
 
-/// <summary>The settings as a host reads them: nothing set means no accounts, a value comes back trimmed.</summary>
+/// <summary>
+/// The accounts' settings are the host's <c>Accounts</c> section: a blank value counts as none, every value is
+/// trimmed, and with no database there are no accounts.
+/// </summary>
 public class AccountsOptionsTests
 {
+    /// <summary>With nothing set there are no accounts, and the default tenant.</summary>
     [Test]
     public void NothingSet_MeansNoAccounts_AndTheDefaultTenant()
     {
-        var options = AccountsOptions.FromEnvironment(_ => null);
+        var options = AccountsOptions.From(Settings());
 
-        Assert.Multiple(() =>
-        {
-            Assert.That(options.Enabled, Is.False);
-            Assert.That(options.DefaultTenant, Is.EqualTo("site"));
-            Assert.That(options.CookieDomain, Is.Null);
-        });
+        Assert.That((options.Enabled, options.DefaultTenant, options.CookieDomain),
+            Is.EqualTo((false, "site", (string?)null)));
     }
 
+    /// <summary>A database address of spaces is no address.</summary>
     [Test]
-    public void ABlankUrl_IsNoUrl()
-    {
-        Assert.That(AccountsOptions.FromEnvironment(name => name == "ACCOUNTS_SQL_URL" ? "   " : null).Enabled,
-            Is.False);
-    }
+    public void ABlankUrl_IsNoUrl() =>
+        Assert.That(AccountsOptions.From(Settings(("Accounts:SqlUrl", "   "))).Enabled, Is.False);
 
+    /// <summary>Every setting is read from the section and trimmed, and a tenant's id is lower case.</summary>
     [Test]
     public void EverySetting_IsReadAndTrimmed()
     {
-        var values = new Dictionary<string, string>
-        {
-            ["ACCOUNTS_SQL_URL"] = " Server=sql;Database=accounts ",
-            ["ACCOUNTS_TENANT"] = " Home ",
-            ["ACCOUNTS_COOKIE_DOMAIN"] = " .example.test "
-        };
-
-        var options = AccountsOptions.FromEnvironment(name => values.GetValueOrDefault(name));
+        var options = AccountsOptions.From(Settings(
+            ("Accounts:SqlUrl", " Server=sql;Database=accounts "),
+            ("Accounts:DefaultTenant", " Home "),
+            ("Accounts:CookieDomain", " .example.test ")));
 
         Assert.Multiple(() =>
         {
@@ -45,4 +41,10 @@ public class AccountsOptionsTests
             Assert.That(options.Enabled, Is.True);
         });
     }
+
+    /// <summary>A host's configuration holding only the settings given.</summary>
+    internal static IConfiguration Settings(params (string Key, string Value)[] settings) =>
+        new ConfigurationBuilder()
+            .AddInMemoryCollection(settings.Select(s => new KeyValuePair<string, string?>(s.Key, s.Value)))
+            .Build();
 }

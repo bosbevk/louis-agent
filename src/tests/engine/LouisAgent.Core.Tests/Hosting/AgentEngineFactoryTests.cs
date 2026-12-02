@@ -3,6 +3,8 @@ using LouisAgent.Core.Hosting.SessionLlms;
 using LouisAgent.Core.Agent.Toolsets;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Choices;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Hosting.Engines;
@@ -11,6 +13,7 @@ using Microsoft.Extensions.AI;
 using LouisAgent.Core.Prompting.Roles;
 using LouisAgent.Core.Sessions.Replay;
 using LouisAgent.Core.Sessions.Replay.Store;
+using LouisAgent.Core.Tests.Config.Settings;
 
 namespace LouisAgent.Core.Tests.Hosting;
 
@@ -25,14 +28,15 @@ public class AgentEngineFactoryTests
     /// host does, to the store its settings name.
     /// </summary>
     private static AgentEngineFactory FactoryOver(IChatClient model, AgentOptions options,
-        AgentCatalog? catalog = null, int capacity = AgentEngineFactory.DefaultCapacity,
+        AgentCatalog? catalog = null, int? capacity = null,
         IReadOnlyList<SessionLlm>? sessionLlms = null)
     {
-        var parts = new AgentEngineFactoryParts(model, options)
+        var limits = new EngineLimits();
+        if (capacity is { } engines) limits.Host.Engines = engines;
+        var defaults = new AgentEngineParts(limits).WithRecordings(ReplayStore.From(options));
+        var parts = new AgentEngineFactoryParts(model, options, defaults)
         {
-            EngineDefaults = new AgentEngineParts().WithRecordings(ReplayStore.From(options)),
             Catalog = catalog ?? AgentCatalog.CoreOnly,
-            Capacity = capacity,
             SessionLlms = sessionLlms ?? []
         };
         return new AgentEngineFactory(parts);
@@ -49,8 +53,7 @@ public class AgentEngineFactoryTests
     };
 
     /// <summary>A factory on the fake model, with the cache size given.</summary>
-    private static AgentEngineFactory Factory(int capacity = AgentEngineFactory.DefaultCapacity,
-        Uri? peer = null) =>
+    private static AgentEngineFactory Factory(int? capacity = null, Uri? peer = null) =>
         FactoryOver(new FakeChatClient(), Options(peer), TestTools.Catalog, capacity);
 
     /// <summary>The names of an engine's tools.</summary>
@@ -110,8 +113,8 @@ public class AgentEngineFactoryTests
     [Test]
     public void TheContextHoldsAStoreOnlyWhereARecordingDirectoryIsSet()
     {
-        // One store per process, built from REPLAY_DIRECTORY in one place (ReplayStore.From) by the host, and handed to
-        // the context with the engines' defaults.
+        // One store per process, built from the replay folder's setting in one place (ReplayStore.From) by the host,
+        // and handed to the context with the engines' defaults.
         var without = FactoryOver(new FakeChatClient(), Options());
         var with = FactoryOver(new FakeChatClient(),
             new AgentOptions
@@ -243,17 +246,6 @@ public class AgentEngineFactoryTests
         Assert.That(factory.Profiles, Is.Empty);
     }
 
-    /// <summary>The session profiles are read from the environment, trimmed, lowercased and once each.</summary>
-    [Test]
-    public void TheSessionProfiles_AreReadFromTheEnvironment_TrimmedAndLowercase()
-    {
-        var options =
-            AgentOptions.FromEnvironment(name => name == "LLM_SESSION_PROFILES" ? " Ollama-Puls , ollama-puls," : null);
-
-        Assert.That(options.SessionLlmProfiles, Is.EqualTo(new[] { "ollama-puls" }));
-        Assert.That(AgentOptions.FromEnvironment(_ => null).SessionLlmProfiles, Is.Empty);
-    }
-
     /// <summary>An empty list of enabled roles means every role is on.</summary>
     [Test]
     public void AnEmptyEnabledList_MeansEveryRole()
@@ -266,17 +258,15 @@ public class AgentEngineFactoryTests
         Assert.That(factory.AvailableRoles(RoleLevel.Subagent), Does.Contain("testprod.researcher"));
     }
 
-    /// <summary>The enabled roles are read from the environment, trimmed and lowercased.</summary>
+    /// <summary>The enabled roles are read from the settings, trimmed, lower-cased and once each.</summary>
     [Test]
-    public void TheEnabledList_IsReadFromTheEnvironment_TrimmedAndLowercase()
+    public void TheEnabledList_IsRead_TrimmedAndLowercase()
     {
-        var options = AgentOptions.FromEnvironment(name =>
-            name == "PERSONALITIES_ENABLED"
-                ? " " + SampleRole.Beta + ", " + SampleRole.Alpha.ToUpperInvariant() + " ," + SampleRole.Beta + ", "
-                : null);
+        var options = BoundSettings.Agent(("RolesEnabled:0", $" {SampleRole.Beta} "),
+            ("RolesEnabled:1", SampleRole.Alpha.ToUpperInvariant()), ("RolesEnabled:2", SampleRole.Beta));
 
         Assert.That(options.RolesEnabled, Is.EqualTo(new[] { SampleRole.Beta, SampleRole.Alpha }));
-        Assert.That(AgentOptions.FromEnvironment(_ => null).RolesEnabled, Is.Empty);
+        Assert.That(BoundSettings.Agent().RolesEnabled, Is.Empty);
     }
 
     /// <summary>The same toolsets in any order or case give the same engine, built once.</summary>
@@ -366,7 +356,7 @@ public class AgentEngineFactoryTests
         Assert.That(() => factory.GetOrCreate([TestToolset.Files.Wire(), "nope"]),
             Throws.TypeOf<ToolsetException>().With.Message.Contain("Valid names"));
         Assert.That(() => factory.GetOrCreate([CoreToolset.Agents.Wire()]),
-            Throws.TypeOf<ToolsetException>().With.Message.Contain("AGENT_PEERS"));
+            Throws.TypeOf<ToolsetException>().With.Message.Contain("Agent:AgentPeers"));
         Assert.That(factory.Profiles, Is.Empty);
     }
 

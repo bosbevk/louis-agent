@@ -1,0 +1,26 @@
+{
+  "kind": "cards",
+  "title": "0139 at a glance: a host's settings are options, appsettings their defaults",
+  "cards": {
+    "rows": [
+      { "cards": [
+        { "id": "options", "icon": "settings", "title": "A key of its section", "code": "SettingsSection.Bind",
+          "look": "highlight",
+          "text": "Every setting bound once from configuration and checked at start; a bad value stops the host and names its key." }
+      ] },
+      { "cards": [
+        { "id": "file", "icon": "file", "title": "appsettings.json",
+          "text": "Every setting the program reads, at its default, a secret written empty: the whole list." },
+        { "id": "env", "icon": "server", "title": "An environment's file",
+          "text": "Development, Docker or Production: only what that place changes." },
+        { "id": "secrets", "icon": "shield", "title": "Secrets apart",
+          "text": "User secrets on a PC, a git-ignored file for a container, the vault in Azure; never in the repository." }
+      ] }
+    ],
+    "links": [
+      { "from": "options", "to": "file" },
+      { "from": "options", "to": "env" },
+      { "from": "options", "to": "secrets" }
+    ]
+  }
+}

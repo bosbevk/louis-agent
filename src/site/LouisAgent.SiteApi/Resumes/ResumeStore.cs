@@ -1,12 +1,16 @@
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using LouisAgent.Site.Content;
+using LouisAgent.Core.Config.Settings;
+using LouisAgent.Core.Hosting.Builder;
 using LouisAgent.Site.Resumes;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace LouisAgent.SiteApi.Resumes;
 
 /// <summary>
-/// Keeps Louis's CV as a file on the host (F142, his pick of three): <c>cv.json</c> in the site's data folder, which
+/// Keeps Louis's CV as a file on the host: <c>cv.json</c> in the site's data folder, <c>Site:DataFolder</c>, which
 /// an edit in the admin replaces, so it shows at once with no deploy. Until one is saved, the CV is the one the site
 /// was built with. With no folder set there is nowhere to keep a file, and it says so rather than lose an edit.
 /// </summary>
@@ -18,7 +22,7 @@ namespace LouisAgent.SiteApi.Resumes;
 public sealed class ResumeStore(string? folder)
 {
     /// <summary>The setting that names the folder the site's host keeps its own data in.</summary>
-    public const string FolderSetting = "SITE_DATA_DIRECTORY";
+    public const string FolderSetting = $"{SiteOptions.Section}:{nameof(SiteOptions.DataFolder)}";
 
     /// <summary>The file's name in the folder.</summary>
     private const string FileName = "cv.json";
@@ -36,10 +40,12 @@ public sealed class ResumeStore(string? folder)
     public bool CanSave => folder is not null;
 
     /// <summary>The store on the folder <see cref="FolderSetting"/> names; with none, one that can't save.</summary>
-    public static ResumeStore FromEnvironment(Func<string, string?>? getVariable = null)
+    public static ResumeStore From(LouisAgentBuilder agent)
     {
-        string? named = (getVariable ?? Environment.GetEnvironmentVariable)(FolderSetting);
-        return new ResumeStore(string.IsNullOrWhiteSpace(named) ? null : named);
+        var site = new SiteOptions();
+        agent.Configuration.GetSection(SiteOptions.Section).Bind(site);
+        agent.Services.AddSingleton(new BoundSection(SiteOptions.Section, typeof(SiteOptions)));
+        return new ResumeStore(site.DataFolder);
     }
 
     /// <summary>The saved CV, or the one the site was built with when none was saved.</summary>

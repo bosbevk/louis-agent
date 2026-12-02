@@ -21,7 +21,7 @@ when you're about to change a particular project. Each project's `.csproj` links
 | `LouisAgent.Core.OpenAi` | Class library | Any server that speaks OpenAI's chat API, on core (CL57) | [core.openai](LouisAgent.Core.OpenAi.md) |
 | Puls, in [its own repository](https://github.com/bosbevk/puls) | Identity, packs, web app and programs | The general assistant in Afrikaans, built on the framework's packages from outside this repository: its identity, its recipes, shop prices and where-to-buy packs, its site and its programs, there as `Puls.*` (F166.3) | [puls](https://github.com/bosbevk/puls) |
 | `packs/tools/LouisAgent.Packs.Calculator` | Class library | Sums worked out in code: the `calculator` toolset's `Calculate` | [pack.calculator](../../../packs/docs/projects/LouisAgent.Packs.Calculator.md) |
-| `packs/tools/LouisAgent.Packs.Docs` | Class library | A project's own docs, read-only: the `docs` toolset's `ListDocs`, `ReadDoc` and `SearchDocs` under `DOCS_ROOT` (F109.3) | [pack.docs](../../../packs/docs/projects/LouisAgent.Packs.Docs.md) |
+| `packs/tools/LouisAgent.Packs.Docs` | Class library | A project's own docs, read-only: the `docs` toolset's `ListDocs`, `ReadDoc` and `SearchDocs` under `Packs:Docs:Root` (F109.3) | [pack.docs](../../../packs/docs/projects/LouisAgent.Packs.Docs.md) |
 | `packs/tools/LouisAgent.Packs.Triage` | Class library | What an agent team triages a service's errors with (F106.3.1): the error feed, a run's recorder, the roles' typed endings (`ReportInvestigation`, `ReportReview`, `DecideCase`), a case raised to a person, a run read back, departments as YAML | [pack.triage](../../../packs/docs/projects/LouisAgent.Packs.Triage.md) |
 | `src/site/LouisAgent.Identities.Framework` | Class library | Who the framework Orbi is (F164.2): the agent docked beside the framework's own pages, one voice on the docs and site packs | [identity.framework](LouisAgent.Identities.Framework.md) |
 | `src/site/LouisAgent.Identities.Guide` | Class library | Who the framework's guide is (F109.3, F124): the guide in its website's corner, one voice on the docs, leads and site packs | [identity.guide](LouisAgent.Identities.Guide.md) |
@@ -89,10 +89,10 @@ sessions on the API, all over HTTP and SSE.
 | Project | Run it with | Docker service |
 |---|---|---|
 | core | (library) | — |
-| cli | `dotnet run --project demos/louis-agent/hosts/LouisAgent.CodingCli` | `local-agent` |
+| cli | `dotnet run` in `demos/louis-agent/hosts/LouisAgent.CodingCli` | `local-agent` |
 | acp-server | Rider starts it per chat | `acp-server` (`docker compose run --rm -T acp-server`) |
 | api + web | `docker compose … up -d api` → http://127.0.0.1:5082 (`API_PORT`) | `api` |
-| mcp-server | an MCP client starts it (stdio), or HTTP with `MCP_TRANSPORT=http` | `mcp-server` |
+| mcp-server | an MCP client starts it (stdio), or HTTP with `Mcp:Transport` set to `http` | `mcp-server` |
 | orchestrator | `dotnet run --project demos/louis-agent/hosts/LouisAgent.Orchestrator` | — |
 
 ## Each doc covers

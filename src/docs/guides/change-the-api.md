@@ -18,8 +18,8 @@ docker compose -f demos/louis-agent/docker/docker-compose.yml --env-file demos/l
 ```
 
 Every route is under `/v1` except `/health` ([ADR 0039](../adr/0039-api-routes-under-v1.md)). Every `/v1` call needs
-`AGENT_API_KEY` as `x-api-key` (or `Authorization: Bearer`) unless the route is marked open. Without a key, the API
-refuses to start, unless `AGENT_AUTH=off` says you mean it
+the API's key, `Api:ApiKey`, as `x-api-key` (or `Authorization: Bearer`) unless the route is marked open. Without a
+key, the API refuses to start, unless `Api:Auth` set to `off` says you mean it
 ([FX18](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/fixes/FX18-auth-fails-closed.md)).
 
 ## Add an endpoint
@@ -48,10 +48,11 @@ refuses to start, unless `AGENT_AUTH=off` says you mean it
    ApiRoutesSnapshotTests`) and review its diff: one line per route, with its method and who may call it.
    `ApiRouteRuleTests` checks the rule on the real table.
 6. **Keep the guards.** A path from a client goes through `WorkspaceBoundary`; a git call through
-   `GitProcess.RunAsync`, with its arguments as a list, never a shell line
+   the endpoint's `GitRunner`, which keeps to the host's limits, with its arguments as a list, never a shell line
    ([ADR 0004](../adr/0004-arguments-as-data.md)).
 7. **Errors and texts.** An error is `ApiErrors.Body(type, message)`, the shape Claude's API uses; every text is a
-   member of `Messages/ApiUserText` (what a client sees), `ApiLogMessage` (a log line) or `ApiErrorMessage` (an exception's text)
+   member of `Messages/ApiUserText` (what a client sees), `ApiGitText` (what the git tabs see), `ApiApprovalText`
+   (what a person approving sees), `ApiLogMessage` (a log line) or `ApiErrorMessage` (an exception's text)
    ([ADR 0009](../adr/0009-message-text-as-enum-templates.md)).
 8. **Document it** in [How the agents and endpoints talk](../AGENT_COMMUNICATION.md#the-http-api-louis-agentapi) and the
    API's design doc. A client names the whole route, version included (`"v1/git/branches"`).
@@ -121,28 +122,29 @@ using LouisAgent.Core.Telemetry;
 using LouisAgent.Core.Web;
 
 // The coding agent's API. It loads what this demo's catalogue names, and serves the code-review app, with the
-// framework's accounts (F61) when ACCOUNTS_SQL_URL is set, its agents' evals, the triage team's among them, and the
+// framework's accounts when Accounts:SqlUrl is set, its agents' evals, the triage team's among them, and the
 // budgets. The parts run in their stages (F140.2): the accounts, so a signed-in person passes in place of the key, then
 // the key check, before any file, page or route, since the agent can run shell commands and write files.
 var builder = WebApplication.CreateBuilder(args);
 builder.AddLouisAgent(agent => agent
     .Anthropic().Ollama().OpenAi()
     .Web().Telemetry()
-    .Api().Accounts(AccountsOptions.FromEnvironment()).Evals().Budgets()
+    .Api().Accounts(AccountsOptions.From(builder.Configuration)).Evals().Budgets()
     // The code-review app: the chat and the admin, none meant for search, so each answers the plain shell.
     .Site<LouisAgent.CodeReview.App>(services =>
     {
         services.AddSingleton(new LouisAgent.Web.Text.ChatText());
         services.AddSingleton(new HttpClient());
     })
-    .AddCatalog(CodingCatalog.Create()));
+    .AddCoding());
 var app = builder.Build();
 app.UseLouisAgent();
 app.Run();
 ```
 
-It runs with `AGENT_API_KEY` set (or `AGENT_AUTH=off` for a local try), a model's key (`ANTHROPIC_API_KEY`, or Ollama
-with none) and the paths in the host's run profile; the rest has defaults.
+It runs with `Api:ApiKey` set (or `Api:Auth` set to `off` for a local try), a model's key
+(`Llm:Profiles:anthropic:ApiKey`, or Ollama with none), both in your user secrets, and the paths in the program's
+`appsettings.Development.json`; the rest has defaults.
 
 ## Test it
 
@@ -159,7 +161,7 @@ the model, so check one by hand, and check a new route on the running stack with
 
 ```bash
 curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:5082/v1/your-endpoint                     # 401
-curl -s -H "x-api-key: $AGENT_API_KEY" http://127.0.0.1:5082/v1/your-endpoint                        # its answer
+curl -s -H "x-api-key: $KEY" http://127.0.0.1:5082/v1/your-endpoint                                  # its answer, $KEY your Api:ApiKey
 ```
 
 ## Before you ask for a review

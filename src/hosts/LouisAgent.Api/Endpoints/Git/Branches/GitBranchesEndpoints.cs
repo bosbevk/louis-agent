@@ -1,3 +1,5 @@
+using LouisAgent.Api.Config.Limits;
+
 namespace LouisAgent.Api.Endpoints.Git.Branches;
 
 /// <summary>
@@ -8,10 +10,11 @@ namespace LouisAgent.Api.Endpoints.Git.Branches;
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0039-api-routes-under-v1.md">ADR 0039: the API routes live under /v1</seealso>
 internal static class GitBranchesEndpoints
 {
-    /// <summary>Adds the branch routes.</summary>
+    /// <summary>Adds the branch routes, which run git within the API's limits.</summary>
     public static void MapGitBranches(this IEndpointRouteBuilder routes)
     {
-        var handlers = new GitBranchesHandlers();
+        var git = new GitRunner(routes.ServiceProvider.GetRequiredService<ApiLimits>());
+        var handlers = new GitBranchesHandlers(git);
 
         routes.MapGet("/git/branches", handlers.GetBranches);
         routes.MapGet("/git/branches/{**name}", handlers.GetBranch);

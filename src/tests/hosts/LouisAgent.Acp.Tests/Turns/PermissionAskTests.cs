@@ -1,4 +1,6 @@
 using System.Text.Json;
+using LouisAgent.Acp.Config;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Composition.Tools;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Approvals;
@@ -49,14 +51,15 @@ public class PermissionAskTests
             _ => new ChatResponse(new ChatMessage(ChatRole.Assistant,
                 [new FunctionCallContent("c1", "Pay", new Dictionary<string, object?> { ["amount"] = 5 })])),
             _ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "done")));
-        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent())
+        var engine = AgentEngine
+            .CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent(), new EngineLimits())
             .WithToolsets([tools]).WithApprovals(AskBeforeDestructive.Instance).Build();
         var console = new ScriptedConsole();
         using var stopping = new CancellationTokenSource();
         string folder = Directory.CreateTempSubdirectory("acp-permission-").FullName.Replace('\\', '/');
         try
         {
-            var server = new AcpServer(engine, usageInChat: false, console.Input, console.Output);
+            var server = new AcpServer(engine, new AcpLimits(), usageInChat: false, console.Input, console.Output);
             var run = Task.Run(() => server.RunAsync(stopping.Token));
             console.Send("""{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":1}}""");
             await console.LinesAsync(1);

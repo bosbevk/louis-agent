@@ -28,22 +28,21 @@ public sealed class PythonRunner
 
     private readonly string _workspaceRoot;
     private readonly string _venvDirectory;
+    private readonly string? _pythonPath;
     private Interpreter? _baseInterpreter;
 
-    /// <param name="venvDirectory">
-    /// Virtual environment for installed packages; defaults to PYTHON_VENV or a per-user folder.
-    /// </param>
-    public PythonRunner(string workspaceRoot, string? venvDirectory = null)
+    /// <summary>A runner over this workspace, with the interpreter and virtual environment the host was given.</summary>
+    public PythonRunner(string workspaceRoot, ScriptInterpreters interpreters)
     {
         _workspaceRoot = Path.GetFullPath(workspaceRoot);
-        _venvDirectory = Path.GetFullPath(venvDirectory ?? DefaultVenvDirectory());
+        _venvDirectory = Path.GetFullPath(interpreters.PythonVenv ?? UsersVenvDirectory());
+        _pythonPath = interpreters.PythonPath;
     }
 
-    private static string DefaultVenvDirectory() =>
-        Environment.GetEnvironmentVariable("PYTHON_VENV") is { Length: > 0 } configured
-            ? configured
-            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "louis-agent",
-                "python-venv");
+    /// <summary>The virtual environment of the user's own, when the host names none.</summary>
+    private static string UsersVenvDirectory() =>
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "louis-agent",
+            "python-venv");
 
     /// <summary>
     /// Runs inline code (written to a temp .py) or an existing script file. Shared with the skills the agent keeps.
@@ -98,7 +97,10 @@ public sealed class PythonRunner
     /// <summary>What to tell the model when there's no Python.</summary>
     public static string NotInstalledMessage => MessageText.Format(RunnerToolMessage.PythonNotInstalled);
 
-    /// <summary>Where scripts run.</summary>
+    /// <summary>
+    /// Where scripts run: the repository Rider's chat is in, which the ACP server sets for the process as each turn
+    /// starts, else the workspace. A value of the running process, never a host's setting.
+    /// </summary>
     public string WorkingDirectory =>
         Environment.GetEnvironmentVariable("AGENT_WORKING_DIRECTORY") is { Length: > 0 } dir ? dir : _workspaceRoot;
 
@@ -114,8 +116,7 @@ public sealed class PythonRunner
     private Interpreter? FindBaseInterpreter()
     {
         var candidates = new List<Interpreter>();
-        if (Environment.GetEnvironmentVariable("PYTHON_PATH") is { Length: > 0 } configured)
-            candidates.Add(new(configured, []));
+        if (_pythonPath is { } configured) candidates.Add(new(configured, []));
         if (OperatingSystem.IsWindows())
             candidates.AddRange([new("py", ["-3"]), new("python", []), new("python3", [])]);
         else candidates.AddRange([new("python3", []), new("python", [])]);

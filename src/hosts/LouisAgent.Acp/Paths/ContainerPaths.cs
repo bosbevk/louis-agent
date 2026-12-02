@@ -1,25 +1,36 @@
-
 using LouisAgent.Composition.Logging;
 using LouisAgent.Acp.Messages;
+using LouisAgent.Acp.Messages.Holes.Log.Paths;
 using LouisAgent.Core.Logging;
 using Microsoft.Extensions.Logging;
 
 namespace LouisAgent.Acp.Paths;
+
 /// <summary>
-/// A Windows path from the IDE as the same file inside the container (S, CL15, from AcpServer): by ACP_MOUNT_MAPPINGS
-/// (<c>C:\Users\you\RiderProjects=/repositories</c>) when one applies, else found under a mount root by its last path
-/// parts, else the drive letter stripped; a file that isn't there is null, never guessed.
+/// A Windows path from the IDE as the same file inside the container: by the mount mappings when one applies, else
+/// found under a mount root by its last folders, else with its drive letter stripped. A file that isn't there is
+/// none, never guessed.
 /// </summary>
-/// <param name="mountMappings">The ACP_MOUNT_MAPPINGS value, read when asked, as the environment is.</param>
-/// <param name="mountRoots">The roots searched when no mapping applies (/workspace, /repositories).</param>
+/// <param name="mountMappings">
+/// The mappings, <c>C:\Users\you\RiderProjects=/repositories</c>, several split by commas, read when asked.
+/// </param>
+/// <param name="mountRoots">The roots searched when no mapping applies.</param>
 internal sealed class ContainerPaths(Func<string?> mountMappings, IReadOnlyList<string> mountRoots)
 {
     private static readonly ILogger Log = AgentLogging.For<ContainerPaths>();
     private const string Tag = "ACP";
 
-    /// <summary>The mappings from the environment, and the roots a container mounts: /workspace (the main solution), /repositories (other repos).</summary>
-    public static ContainerPaths FromEnvironment() =>
-        new(() => Environment.GetEnvironmentVariable("ACP_MOUNT_MAPPINGS"), ["/workspace", "/repositories"]);
+    /// <summary>The roots a container mounts: the main solution, and the other repositories.</summary>
+    private static readonly IReadOnlyList<string> ContainerRoots = ["/workspace", "/repositories"];
+
+    /// <summary>How many of a path's last parts are compared to call a file the same.</summary>
+    private const int PartsCompared = 3;
+
+    /// <summary>How many of those must agree.</summary>
+    private const int PartsThatMustAgree = 2;
+
+    /// <summary>The paths for these mappings, over the roots a container mounts.</summary>
+    public static ContainerPaths Of(string? mountMappings) => new(() => mountMappings, ContainerRoots);
 
     /// <summary>The host path itself when it exists here (local dev), else the first candidate that does.</summary>
     public string? ResolveHostPath(string hostPath)
@@ -31,89 +42,65 @@ internal sealed class ContainerPaths(Func<string?> mountMappings, IReadOnlyList<
     /// <summary>Where the file may be in the container, best first.</summary>
     public List<string> Candidates(string windowsPath)
     {
-        var candidates = new List<string>();
+        var mapped = FromMappings(windowsPath).ToList();
+        if (mapped.Count > 0) return mapped;
 
-        // Mount mappings (format: HOST_PATH1=/container/path1,HOST_PATH2=/container/path2)
-        string? mappings = mountMappings();
-        if (!string.IsNullOrWhiteSpace(mappings))
-        {
-            foreach (var mapping in mappings.Split(','))
-            {
-                var parts = mapping.Trim().Split('=');
-                if (parts.Length == 2)
-                {
-                    string hostPath = parts[0].Replace("\\", "/");
-                    string containerPath = parts[1];
-                    if (windowsPath.StartsWith(hostPath, StringComparison.OrdinalIgnoreCase))
-                    {
-                        string relativePath = windowsPath.Substring(hostPath.Length);
-                        candidates.Add(containerPath + relativePath);
-                        Log.Log(LogLevel.Information, AcpLogMessage.CandidateFromMappings, new { Path = containerPath + relativePath }, tag: Tag);
-                    }
-                }
-            }
-        }
-
-        // Fallback: the mount roots, then the path without its drive letter
-        if (candidates.Count == 0)
-        {
-            foreach (string root in mountRoots)
-            {
-                if (!Directory.Exists(root)) continue;
-                string? found = FindFileInDirectory(root, windowsPath);
-                if (!string.IsNullOrWhiteSpace(found)) candidates.Add(found);
-            }
-
-            if (windowsPath.Length > 2 && windowsPath[1] == ':')
-            {
-                string pathWithoutDrive = windowsPath.Substring(2);
-                candidates.Add(pathWithoutDrive);
-            }
-        }
-
-        return candidates;
+        // No mapping applies: the mount roots, then the path without its drive letter.
+        var found = mountRoots.Where(Directory.Exists).Select(root => FindFileUnder(root, windowsPath))
+            .OfType<string>().Where(file => file.Length > 0).ToList();
+        if (windowsPath.Length > 2 && windowsPath[1] == ':') found.Add(windowsPath[2..]);
+        return found;
     }
 
-    /// <summary>A file named like the Windows path's under <paramref name="containerRoot"/> whose last folders match it too.</summary>
-    private static string? FindFileInDirectory(string containerRoot, string windowsPath)
+    /// <summary>The path under each mapping whose host folder starts it, as <c>HOST=/container</c> pairs.</summary>
+    private IEnumerable<string> FromMappings(string windowsPath)
     {
-        string fileName = Path.GetFileName(windowsPath);
+        string? mappings = mountMappings();
+        if (string.IsNullOrWhiteSpace(mappings)) yield break;
+
+        foreach (var parts in mappings.Split(',').Select(mapping => mapping.Trim().Split('=')))
+        {
+            if (parts.Length != 2) continue;
+            string hostPath = parts[0].Replace("\\", "/");
+            if (!windowsPath.StartsWith(hostPath, StringComparison.OrdinalIgnoreCase)) continue;
+
+            string candidate = $"{parts[1]}{windowsPath[hostPath.Length..]}";
+            var mapped = new CandidateFromMappingsHoles(candidate);
+            Log.Log(LogLevel.Information, AcpLogMessage.CandidateFromMappings, mapped, tag: Tag);
+            yield return candidate;
+        }
+    }
+
+    /// <summary>
+    /// A file named like the Windows path's under <paramref name="containerRoot"/> whose last folders match it too.
+    /// </summary>
+    private static string? FindFileUnder(string containerRoot, string windowsPath)
+    {
+        // A path with no folders can't be matched by its folders.
+        if (!windowsPath.Contains('/')) return null;
         try
         {
-            var files = Directory.EnumerateFiles(containerRoot, fileName, SearchOption.AllDirectories);
-            foreach (var file in files)
-            {
-                // Verify it's the right file by checking parent directory names
-                if (windowsPath.Contains("/"))
-                {
-                    string[] windowsParts = windowsPath.Split('/');
-                    string[] containerParts = file.Replace("\\", "/").Split('/');
+            string[] windowsParts = windowsPath.Split('/');
+            var match = Directory.EnumerateFiles(containerRoot, Path.GetFileName(windowsPath),
+                    SearchOption.AllDirectories)
+                .FirstOrDefault(file => LastPartsAgree(windowsParts, file.Replace("\\", "/").Split('/')));
+            if (match is null) return null;
 
-                    // Check if last few parts match
-                    int matchCount = 0;
-                    for (int i = 0; i < Math.Min(3, windowsParts.Length); i++)
-                    {
-                        int wIdx = windowsParts.Length - 1 - i;
-                        int cIdx = containerParts.Length - 1 - i;
-                        if (wIdx >= 0 && cIdx >= 0 && windowsParts[wIdx].Equals(containerParts[cIdx], StringComparison.OrdinalIgnoreCase))
-                        {
-                            matchCount++;
-                        }
-                    }
-
-                    if (matchCount >= 2)
-                    {
-                        Log.Log(LogLevel.Information, AcpLogMessage.MatchingFile, new { Root = containerRoot, File = file }, tag: Tag);
-                        return file;
-                    }
-                }
-            }
+            var matching = new MatchingFileHoles(containerRoot, match);
+            Log.Log(LogLevel.Information, AcpLogMessage.MatchingFile, matching, tag: Tag);
+            return match;
         }
-        catch
+        catch (Exception)
         {
-            // Directory doesn't exist or can't be searched
+            // A root that can't be searched holds nothing for us.
+            return null;
         }
-
-        return null;
     }
+
+    /// <summary>Whether enough of the two paths' last parts are the same, without regard to case.</summary>
+    private static bool LastPartsAgree(string[] windowsParts, string[] containerParts) =>
+        Enumerable.Range(0, Math.Min(PartsCompared, windowsParts.Length))
+            .Count(back => containerParts.Length - 1 - back >= 0 &&
+                           windowsParts[^(back + 1)].Equals(containerParts[^(back + 1)],
+                               StringComparison.OrdinalIgnoreCase)) >= PartsThatMustAgree;
 }

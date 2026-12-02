@@ -74,7 +74,7 @@ apart from louis-agent's, so that each agent is tuned to its own work.
 *Given* the orchestrator's route settings (F10) *then* classification and the agent each use their own model and
 thinking (default: Haiku 5.5, low). *And* its prompt prefix (`orchestrator.md` + runbooks) is cached with the
 provider's caching strategy (F4); the lifetime (5 minutes or 1 hour) is chosen from the measured gaps between triages,
-and the demo drops F4's `LLM_CACHE=off` override. *And* that lifetime is the orchestrator's own, per marker as in F4
+and the demo drops F4's override that turned the profile's `Cache` off. *And* that lifetime is the orchestrator's own, per marker as in F4
 ([diagrams 4 and 5](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/features/F04-prompt-caching.md#how-caching-works)):
 its prefix's lifetime comes from `usage-probe -- --cache-gaps` for the `orchestrator` host (its gaps are the waits for
 louis-agent's fixes: about a minute in the demo, so 5 minutes; 10–30 minutes in production, so 1 hour), and its tail

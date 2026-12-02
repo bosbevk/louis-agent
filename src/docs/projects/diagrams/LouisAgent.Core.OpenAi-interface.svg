@@ -206,15 +206,15 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
     <rect class="mrq-rule" x="0" y="26" width="880" height="1" rx="0" />
     <g class="cls-drawing" transform="translate(0 44)">
       <path class="cls-line uses" d="M248.4 204L593 204" marker-end="url(#open)" />
-      <path class="cls-line creates" d="M248.4 204L340.7 204Q364.7 204 364.7 228L364.7 322Q364.7 346 388.7 346L593 346" marker-end="url(#arrow-blue)" />
-      <path class="pic-march" d="M248.4 204L340.7 204Q364.7 204 364.7 228L364.7 322Q364.7 346 388.7 346L593 346" />
-      <path class="cls-line implements" d="M248.4 204L340.7 204Q364.7 204 364.7 180L364.7 86Q364.7 62 388.7 62L593 62" marker-end="url(#triangle-violet)" />
-      <rect class="pic-pill cls-chip implements" x="439.9" y="53" width="78" height="18" rx="9" />
-      <text class="pic-pill-word cls-word" x="478.9" y="65" text-anchor="middle">implements</text>
-      <rect class="pic-pill cls-chip creates" x="422.4" y="337" width="113" height="18" rx="9" />
-      <text class="pic-pill-word cls-word" x="478.9" y="349" text-anchor="middle">at LLM_ENDPOINT</text>
-      <rect class="pic-pill cls-chip uses" x="436.4" y="195" width="85" height="18" rx="9" />
-      <text class="pic-pill-word cls-word quiet" x="478.9" y="207" text-anchor="middle">no endpoint</text>
+      <path class="cls-line creates" d="M248.4 204L300.7 204Q324.7 204 324.7 228L324.7 322Q324.7 346 348.7 346L593 346" marker-end="url(#arrow-blue)" />
+      <path class="pic-march" d="M248.4 204L300.7 204Q324.7 204 324.7 228L324.7 322Q324.7 346 348.7 346L593 346" />
+      <path class="cls-line implements" d="M248.4 204L300.7 204Q324.7 204 324.7 180L324.7 86Q324.7 62 348.7 62L593 62" marker-end="url(#triangle-violet)" />
+      <rect class="pic-pill cls-chip implements" x="419.9" y="53" width="78" height="18" rx="9" />
+      <text class="pic-pill-word cls-word" x="458.9" y="65" text-anchor="middle">implements</text>
+      <rect class="pic-pill cls-chip creates" x="367.4" y="337" width="183" height="18" rx="9" />
+      <text class="pic-pill-word cls-word" x="458.9" y="349" text-anchor="middle">at the profile's Endpoint</text>
+      <rect class="pic-pill cls-chip uses" x="416.4" y="195" width="85" height="18" rx="9" />
+      <text class="pic-pill-word cls-word quiet" x="458.9" y="207" text-anchor="middle">no endpoint</text>
       <rect class="cls-cover" x="0" y="142" width="248.4" height="124" rx="14" />
       <rect class="mrq-glass" x="0" y="142" width="248.4" height="124" rx="14" />
       <rect class="cls-badge tone-green" x="14" y="160" width="28" height="28" rx="9" />

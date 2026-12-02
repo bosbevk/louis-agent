@@ -1,4 +1,5 @@
 using System.Text.Encodings.Web;
+using LouisAgent.Core.Config.Limits;
 using System.Text.Json;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Catalog;
@@ -60,7 +61,10 @@ public class FrameworkSessionSnapshotTests
             SkillsDirectory = _skillsDir,
             RatesUrl = null
         };
-        var parts = new AgentEngineFactoryParts(new FakeChatClient(), options) { Catalog = catalog };
+        var parts = new AgentEngineFactoryParts(new FakeChatClient(), options, new AgentEngineParts(new EngineLimits()))
+        {
+            Catalog = catalog
+        };
         var factory = new AgentEngineFactory(parts);
 
         var engine = factory.GetOrCreate(catalog.ToolsetsOf(orbi), orbi.DefaultVoice);

@@ -2,7 +2,9 @@ using System.ComponentModel;
 using LouisAgent.Composition.Tools;
 using System.Text;
 using LouisAgent.Composition.Guardrails.Workspace;
+using LouisAgent.Composition.Measures;
 using LouisAgent.Composition.Messages;
+using LouisAgent.Composition.Web.Fetching;
 using LouisAgent.Packs.Docs.Messages;
 using LouisAgent.Packs.Docs.Messages.Holes.Paths;
 using LouisAgent.Packs.Docs.Messages.Holes.Search;
@@ -20,8 +22,11 @@ namespace LouisAgent.Packs.Docs.Tools;
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0080-a-tool-when-it-improves-the-prompt.md">ADR 0080: a tool when it improves the prompt</seealso>
 public sealed class DocsTools
 {
-    /// <summary>A doc bigger than this is searched, never read whole.</summary>
-    internal const long MostBytes = 1_000_000;
+    /// <summary>A megabyte, in bytes.</summary>
+    private const long Megabyte = 1024 * 1024;
+
+    /// <summary>A doc bigger than this, one megabyte, is searched, never read whole.</summary>
+    internal const long MostBytes = Megabyte;
 
     /// <summary>The most matching lines a search returns.</summary>
     internal const int MostMatches = 100;
@@ -75,7 +80,7 @@ public sealed class DocsTools
         if (!File.Exists(full)) return MessageText.Format(DocsToolMessage.DocNotFound, missing);
         var notADoc = new NotADocHoles(path);
         if (!IsDoc(full)) return MessageText.Format(DocsToolMessage.NotADoc, notADoc);
-        var tooLarge = new DocTooLargeHoles(path);
+        var tooLarge = new DocTooLargeHoles(path, new ByteSize(MostBytes).Text);
         if (new FileInfo(full).Length > MostBytes) return MessageText.Format(DocsToolMessage.DocTooLarge, tooLarge);
 
         return File.ReadAllText(full, Encoding.UTF8).ReplaceLineEndings("\n");
@@ -113,7 +118,9 @@ public sealed class DocsTools
         }
 
         var nothing = new NothingFoundHoles(query);
-        return matches.Count == 0 ? MessageText.Format(DocsToolMessage.NothingFound, nothing) : string.Join('\n', matches);
+        return matches.Count == 0
+            ? MessageText.Format(DocsToolMessage.NothingFound, nothing)
+            : string.Join('\n', matches);
     }
 
     /// <summary>A doc is markdown or plain text; anything else (an image, a film) is not read.</summary>

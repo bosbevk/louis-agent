@@ -1,4 +1,5 @@
 using LouisAgent.Cli.Messages;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Cli.Messages.Holes;
 using LouisAgent.Composition.Messages;
 using LouisAgent.Composition.Tools;
@@ -77,7 +78,7 @@ public class ConsoleAskTests
             _ => new ChatResponse(new ChatMessage(ChatRole.Assistant,
                 [new FunctionCallContent("c1", "Pay", new Dictionary<string, object?> { ["amount"] = 5 })])),
             _ => new ChatResponse(new ChatMessage(ChatRole.Assistant, Done)));
-        return AgentEngine.CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent())
+        return AgentEngine.CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent(), new EngineLimits())
             .WithToolsets([tools]).WithApprovals(AskBeforeDestructive.Instance).Build();
     }
 }

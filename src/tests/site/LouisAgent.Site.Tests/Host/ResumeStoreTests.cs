@@ -1,11 +1,17 @@
+using LouisAgent.Core.Config.Settings;
+using LouisAgent.Core.Hosting.Builder;
 using LouisAgent.Site.Content;
+using LouisAgent.SiteApi;
 using LouisAgent.SiteApi.Resumes;
+using LouisAgent.Testing.Settings;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace LouisAgent.Site.Tests.Host;
 
 /// <summary>
-/// F142, Louis's pick of three: the CV is kept as a file on the API, so an edit in the admin shows at once. The
-/// embedded <c>cv.json</c> is the starting copy and the fallback, and with nowhere to keep a file nothing is saved.
+/// The CV is kept as a file on the API, so an edit in the admin shows at once. The embedded <c>cv.json</c> is the
+/// starting copy and the fallback, and with nowhere to keep a file nothing is saved.
 /// </summary>
 public class ResumeStoreTests
 {
@@ -66,17 +72,37 @@ public class ResumeStoreTests
         });
     }
 
-    /// <summary>The folder comes from SITE_DATA_DIRECTORY, none when it isn't set.</summary>
+    /// <summary>The folder comes from the site's <c>Site:DataFolder</c>, none when it isn't set or is blank.</summary>
     [Test]
     public void TheFolder_ComesFromTheSetting()
     {
-        var set = ResumeStore.FromEnvironment(name => name == "SITE_DATA_DIRECTORY" ? "/data" : null);
-        var unset = ResumeStore.FromEnvironment(_ => null);
+        var set = ResumeStore.From(Settings(("Site:DataFolder", "/data")));
+        var blank = ResumeStore.From(Settings(("Site:DataFolder", "  ")));
+        var unset = ResumeStore.From(Settings());
 
         Assert.Multiple(() =>
         {
             Assert.That(set.CanSave, Is.True);
+            Assert.That(blank.CanSave, Is.False);
             Assert.That(unset.CanSave, Is.False);
         });
     }
+
+    /// <summary>The site's section is recorded with its options type, as the store reads it.</summary>
+    [Test]
+    public void TheSitesSection_IsRecorded()
+    {
+        var agent = Settings();
+
+        ResumeStore.From(agent);
+
+        Assert.That(Sections.BoundIn(agent.Services),
+            Is.EqualTo(new[] { new BoundSection(SiteOptions.Section, typeof(SiteOptions)) }));
+    }
+
+    /// <summary>A host's builder over a configuration holding only the settings given.</summary>
+    private static LouisAgentBuilder Settings(params (string Key, string Value)[] settings) =>
+        new(new ServiceCollection(), new ConfigurationBuilder()
+            .AddInMemoryCollection(settings.Select(s => new KeyValuePair<string, string?>(s.Key, s.Value)))
+            .Build());
 }

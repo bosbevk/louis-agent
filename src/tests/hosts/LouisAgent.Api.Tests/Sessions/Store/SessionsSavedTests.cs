@@ -4,6 +4,8 @@ using LouisAgent.Api.Sessions;
 using LouisAgent.Api.Sessions.Opening;
 using LouisAgent.Api.Sessions.Store;
 using LouisAgent.Choices;
+using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Sessions.Replay;
 using LouisAgent.SessionStream.Wire.Requests;
 using Microsoft.AspNetCore.Builder;

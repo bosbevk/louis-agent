@@ -10,7 +10,7 @@ using System.Runtime.CompilerServices;
 using LouisAgent.Core.Agent.Messages;
 using LouisAgent.Core.Agent.Messages.Holes;
 using LouisAgent.Core.Agent.Tools;
-using LouisAgent.Core.Llm.Providers;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Llm.Thinking;
 using LouisAgent.Core.Logging;
 using LouisAgent.Core.Telemetry;
@@ -33,6 +33,10 @@ namespace LouisAgent.Core.Agent.Turns;
 /// <param name="approvals">
 /// The host's rule for which tools run, are asked about first or are refused; none runs every tool.
 /// </param>
+/// <param name="turns">
+/// The turn's limits: the answer's length, room for a sizeable file in one tool call, larger ones written in chunks;
+/// and how often a cut-off answer is carried on before the turn gives up.
+/// </param>
 internal sealed class TurnRunner(
     IChatClient chatClient,
     ToolRegistry registry,
@@ -41,18 +45,11 @@ internal sealed class TurnRunner(
     bool supportsTools,
     string agentName,
     IStaleThinking staleThinking,
-    IApprovalPolicy? approvals)
+    IApprovalPolicy? approvals,
+    TurnLimits turns)
 {
     /// <summary>The turn's own lines: a reply cut off by the output limit.</summary>
     private static readonly ILogger Log = AgentLogging.For<TurnRunner>();
-
-    /// <summary>
-    /// Room for a sizeable file in one tool call; larger files are written in chunks (see default.md).
-    /// </summary>
-    internal const int MaxOutputTokens = LlmLimits.MaxOutputTokens;
-
-    /// <summary>How many times a cut-off reply is continued before the turn gives up.</summary>
-    private const int MaxCutOffContinuations = 3;
 
     /// <summary>What a model without tools is told, as the conversation's second system message.</summary>
     internal static string NoToolsNotice => MessageText.Format(AgentToolMessage.NoToolsNotice);
@@ -189,10 +186,13 @@ internal sealed class TurnRunner(
             // When streaming, a tool call cut off by the output limit is dropped entirely, so the turn would just stop.
             bool cutOff = updates.LastOrDefault(u => u.FinishReason is not null)?.FinishReason ==
                           ChatFinishReason.Length;
-            if (!cutOff)
+            // An identity whose answers end with a tool (the guide's choices) gets it once, if missing. A whole answer
+            // that owes none ends the turn.
+            string? owed = cutOff || owedAsked ? null : OwedTool(updates, chatOptions, userInput);
+            if (!cutOff && owed is null) yield break;
+
+            if (owed is not null)
             {
-                // An identity whose answers end with a tool (the guide's choices) gets it once, if missing.
-                if (owedAsked || OwedTool(updates, chatOptions, userInput) is not { } owed) yield break;
                 owedAsked = true;
                 // A request must end with the user's message (no prefill), so a notice asks for it, as after a cut-off.
                 var owedTool = new EndWithToolHoles(owed);
@@ -202,11 +202,11 @@ internal sealed class TurnRunner(
                 continue;
             }
 
-            if (continuation >= MaxCutOffContinuations) yield break;
+            if (continuation >= turns.CutOffContinuations) yield break;
 
-            var outputLimit = new ReplyCutOffHoles(MaxOutputTokens);
+            var outputLimit = new ReplyCutOffHoles(turns.OutputTokens);
             Log.Log(LogLevel.Warning, AgentLogMessage.ReplyCutOff, outputLimit);
-            ToolCallRecords.TruncatedToolCall("(streamed reply)", string.Empty, MaxOutputTokens);
+            ToolCallRecords.TruncatedToolCall("(streamed reply)", string.Empty, turns.OutputTokens);
             conversation.Add(new ChatMessage(ChatRole.User, ContinueAfterCutOffMessage));
             // The rest of this turn's requests exist only because of the cut-off; the host's scope says so.
             if (UsageScope.Current is { } scope) scope.Purpose = UsagePurpose.Continue;
@@ -281,7 +281,7 @@ internal sealed class TurnRunner(
     {
         conversation.OpenTurn(opening);
 
-        var chatOptions = new ChatOptions { MaxOutputTokens = MaxOutputTokens };
+        var chatOptions = new ChatOptions { MaxOutputTokens = turns.OutputTokens };
         if (thinking is { } effort)
             chatOptions.Reasoning = new ReasoningOptions
             {

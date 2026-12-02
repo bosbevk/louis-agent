@@ -1,5 +1,7 @@
 using LouisAgent.Composition.Messages;
 using System.Text.Json;
+using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Llm.Messages;
 using LouisAgent.Core.Messages;
 using LouisAgent.Core.Sessions.Replay;

@@ -39,7 +39,12 @@ internal sealed class AccountsTestHost : IAsyncDisposable
 
         var builder = WebApplication.CreateBuilder();
         builder.WebHost.UseTestServer();
-        builder.AddLouisAgentAccounts(new AccountsOptions(address.ConnectionString, defaultTenant, null));
+        var accounts = new AccountsOptions
+        {
+            SqlUrl = address.ConnectionString,
+            DefaultTenant = defaultTenant
+        };
+        builder.AddLouisAgentAccounts(accounts);
         builder.Services.AddSingleton<IEmailSender<AccountUser>>(mail);
         var app = builder.Build();
         app.UseLouisAgentAccounts();
@@ -54,7 +59,9 @@ internal sealed class AccountsTestHost : IAsyncDisposable
             }, mail);
     }
 
-    /// <summary>Registers, follows the confirmation link and signs in, so a test starts as a signed-in person.</summary>
+    /// <summary>
+    /// Registers, follows the confirmation link and signs in, so a test starts as a signed-in person.
+    /// </summary>
     public async Task SignUpAsync(string email, string password)
     {
         using var registered = await Client.PostAsJsonAsync("/account/register", new

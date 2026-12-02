@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using LouisAgent.Api.Config.Settings;
 using LouisAgent.Api.Sessions;
 using LouisAgent.Api.Testing;
 using LouisAgent.Choices;
@@ -15,9 +16,10 @@ using Microsoft.Extensions.DependencyInjection;
 namespace LouisAgent.Api.Tests.Sessions;
 
 /// <summary>
-/// F171.1 step 5: a session keeps the photos and PDFs sent with its messages, by name, for a tool to read. A file of
-/// a kind a model can't read, one over 10 MB, or one that would take the session's files past 20 MB is refused with a
-/// 400 that says which check, and a text attachment is kept as it always was.
+/// A session keeps the photos and PDFs sent with its messages, by name, for a tool to read. A file of a kind a model
+/// can't read, one over the host's file size (10 MB unless it says otherwise), or one that would take the session's
+/// files past the host's total (20 MB) is refused with a 400 that says which check, and a text attachment is kept as
+/// it always was.
 /// </summary>
 public class SessionFilesKeptTests
 {
@@ -32,10 +34,14 @@ public class SessionFilesKeptTests
     private static AttachmentRequest File(string name, int bytes, string mediaType = "image/jpeg") =>
         new(name, null, new byte[bytes], mediaType);
 
-    /// <summary>An API with one open session, and its id.</summary>
-    private static async Task<(WebApplication App, HttpClient Client, string Id)> OpenAsync()
+    /// <summary>An API with one open session, and its id; with the host's settings given, if any.</summary>
+    private static async Task<(WebApplication App, HttpClient Client, string Id)> OpenAsync(
+        params (string Key, string Value)[] settings)
     {
-        var app = ApiTestHost.Build(model: Answers());
+        var app = ApiTestHost.Build(model: Answers(), services: (builder, _) =>
+        {
+            foreach (var (key, value) in settings) builder.Configuration[key] = value;
+        });
         await app.StartAsync();
         var client = app.GetTestClient();
 
@@ -123,6 +129,31 @@ public class SessionFilesKeptTests
             Assert.That(answer.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
             Assert.That(await answer.Content.ReadAsStringAsync(), Does.Contain("10 MB"));
             Assert.That(Session(app, id).Files.Find("big.jpg"), Is.Null);
+        });
+    }
+
+    /// <summary>
+    /// A host that sets a file size of its own, in <c>Api:Limits:FileBytes</c>, refuses a file over it with a 400
+    /// that names that size, and a chat's total of its own the same way.
+    /// </summary>
+    [Test]
+    public async Task TheHostsOwnSizes_AreTheOnesKept()
+    {
+        var (app, client, id) = await OpenAsync(($"{ApiSettingsBinding.LimitsSection}:FileBytes", $"{Megabyte}"),
+            ($"{ApiSettingsBinding.LimitsSection}:ChatFileBytes", $"{3 * Megabyte}"));
+        await using var _ = app;
+
+        using var tooLarge = await SendAsync(client, id, File("big.jpg", 2 * Megabyte));
+        using var first = await SendAsync(client, id, File("one.jpg", Megabyte), File("two.jpg", Megabyte));
+        using var tooMany = await SendAsync(client, id, File("three.jpg", Megabyte), File("four.jpg", Megabyte));
+
+        Assert.Multiple(async () =>
+        {
+            Assert.That(tooLarge.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
+            Assert.That(await tooLarge.Content.ReadAsStringAsync(), Does.Contain("at most 1 MB"));
+            Assert.That(first.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            Assert.That(tooMany.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
+            Assert.That(await tooMany.Content.ReadAsStringAsync(), Does.Contain("at most 3 MB"));
         });
     }
 

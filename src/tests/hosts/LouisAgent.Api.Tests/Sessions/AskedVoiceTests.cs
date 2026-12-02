@@ -1,4 +1,7 @@
+using LouisAgent.Api.Config.Limits;
 using LouisAgent.Api.Sessions;
+using LouisAgent.Core.Agent;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Api.Sessions.Opening;
 using LouisAgent.Choices;
 using LouisAgent.Core.Agent.Catalog;
@@ -27,11 +30,11 @@ public class AskedVoiceTests
             WorkspaceRoot = TestPaths.RepoRoot,
             AgentPeers = new Dictionary<string, Uri> { ["self"] = new("http://self.test/") }
         };
-        var parts = new AgentEngineFactoryParts(new NoModel(), options)
+        var parts = new AgentEngineFactoryParts(new NoModel(), options, new AgentEngineParts(new EngineLimits()))
         {
             Catalog = new AgentCatalog([TestBusiness.Identity], [TestTools.CalculatorPack])
         };
-        return new AgentSessions(new AgentEngineFactory(parts));
+        return new AgentSessions(new AgentEngineFactory(parts), new ApiLimits());
     }
 
     /// <summary>

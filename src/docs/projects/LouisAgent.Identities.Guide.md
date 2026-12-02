@@ -133,8 +133,8 @@ on another page, it calls `FindPlace` first, then `ShowPage` with the address it
 
 ### 8. Where its knowledge comes from
 
-Everything it knows comes from the `docs` toolset, over `DOCS_ROOT`. The site's image carries the docs at `/app/docs`,
-and on the PC the host's run profile sets `DOCS_ROOT` to `../../..`, the repo itself. So an answer can always name the doc it read. The guide is an identity, not a role, and
+Everything it knows comes from the `docs` toolset, over `Packs:Docs:Root`. The site's image carries the docs at
+`/app/docs`, and on the PC the host's development settings point it at `../../..`, the repo itself. So an answer can always name the doc it read. The guide is an identity, not a role, and
 it reads the docs with a tool, not from an index or a digest.
 
 ### 9. Asking the showroom's businesses
@@ -143,7 +143,7 @@ It may ask the three showroom businesses. Its `Calls` are `GuideCall`'s: `seemee
 `wheatfield-kitchen` and `koringland-attorneys`. The door gives its session core's `agents` toolset for this, and its
 prompt lists them after the agents guide.
 
-It asks with `AskAgent`, on this same container (`AGENT_PEERS: self=http://localhost:8080`). It passes the answer on
+It asks with `AskAgent`, on this same container (`Agent:AgentPeers:self` is `http://localhost:8080`). It passes the answer on
 as the business's, says what the business did from the line under it, and reads its steps with `ReadAgentWork` when a
 visitor asks. It keeps the last word, so it doesn't relay answers whole (`RelaysAnswersWhole` stays off).
 

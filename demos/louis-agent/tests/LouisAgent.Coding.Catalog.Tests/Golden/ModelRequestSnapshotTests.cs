@@ -1,4 +1,5 @@
 using LouisAgent.Core.Web;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Agent.Turns;
 using LouisAgent.Core.Hosting.Prompts;
 using LouisAgent.Core.Agent.Toolsets;
@@ -60,9 +61,10 @@ public class ModelRequestSnapshotTests
             BrowserUrl = "http://browser.test:9222",
         };
         // Every toolset, since an engine has only what it's given, in the catalogue's order, which is the file's.
-        var context = new ToolsetContext(options, WebAccess.Create(options));
+        var limits = new EngineLimits();
+        var context = new ToolsetContext(options, WebAccess.Create(options, null, limits.Web), limits);
         var toolsets = CodingPrompts.Catalog.Resolve(CodingPrompts.Catalog.Toolsets.Select(t => t.Name), context);
-        return AgentEngine.CreateBuilder(SkillLoader.Load(options, toolsets), new FakeChatClient(), options)
+        return AgentEngine.CreateBuilder(SkillLoader.Load(options, toolsets), new FakeChatClient(), options, limits)
             .WithSupportsTools(supportsTools)
             .WithToolsets(ToolsetCatalog.BuildTools(toolsets, context))
             .WithSelfExtension(true)

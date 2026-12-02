@@ -47,7 +47,7 @@ styles travel in the site's bundle, and the passkeys script is a module the comp
 
 After that, a site changes three things only. Its words are a copy of `AccountText`, registered in its `Program.cs`
 before `AddSiteAreas`, as Puls registers `PulsAccountText.Afrikaans`. Its frame is a small `AccountLayout` on
-`AccountShell` with its brand in the slot. And whether it has accounts at all is the API's `ACCOUNTS_SQL_URL`, not the
+`AccountShell` with its brand in the slot. And whether it has accounts at all is the API's `Accounts:SqlUrl`, not the
 site's: without it, every account call is a quiet no.
 
 A new field or section goes in the library: a component under `Components/` with its bUnit test in
@@ -119,7 +119,7 @@ the reader before the web can see it.
 or a layout, and a site's frame has a `Corner` slot, fixed lower right, for it. The identity is one the host's
 catalogue runs (`GET /v1/identities`). A site with no identity of its own leaves `Identity` out, and the host's own
 agent answers. A visitor with no key or sign-in reaches it only through the host's open door,
-`OPEN_IDENTITIES` and `OPEN_SESSIONS_PER_DAY` ([ADR 0099](../adr/0099-the-guide-answers-without-a-sign-in-within-a-cap.md)).
+`Api:Door:Identities` and `Api:Door:SessionsPerDay` ([ADR 0099](../adr/0099-the-guide-answers-without-a-sign-in-within-a-cap.md)).
 
 A site wraps the tag once, with its own words, as a component of its own, so a page places that and nothing is
 configured twice. `ChatWidgetTests` pins it folded and open.

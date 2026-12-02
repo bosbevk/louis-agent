@@ -16,8 +16,9 @@ public enum ApiLogMessage
     [Description("Screen {Screen}: row {Row} saved, done: {Done}.")]
     ScreenRowSaved,
 
-    [Description("AGENT_AUTH=off: no AGENT_API_KEY, so the API accepts unauthenticated requests, on purpose. "
-                 + "Only expose it on localhost.")]
+    [Description("""
+                 Api:Auth is Off and Api:ApiKey is unset, so the API accepts unauthenticated requests, on purpose. Only expose it on localhost.
+                 """)]
     NoApiKey,
 
     [Description("Call UseLouisAgentKey before MapLouisAgentApi: the agent behind these routes can run shell commands "

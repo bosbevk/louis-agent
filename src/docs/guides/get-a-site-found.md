@@ -25,7 +25,7 @@ original and drops the other. So the framework tells it which one to keep. A sec
 and the site's `sitemap.xml` lists the pages only, one address each. A site test writes the sitemap from the pages,
 and `robots.txt` points at it.
 
-The same goes for host names. A site sets `SITE_ADDRESS` to its one address, such as `https://louis-agent.dev`. Then
+The same goes for host names. A site sets `Api:SiteAddress:Address` to its one address, such as `https://louis-agent.dev`. Then
 every canonical link is on it, and a page asked for on any other host, such as `www.louis-agent.dev`, answers a
 permanent redirect there. Without the setting, the www copy would be a second site in Google's eyes.
 
@@ -43,7 +43,8 @@ permanent redirect there. Without the setting, the www copy would be a second si
 4. **Write a page for what people type.** One page per search you want to be found for, in plain words, at an address
    that says it (the framework's site has `/comparison`). Say of anyone else only what their own docs say, and link
    them.
-5. **Set `SITE_ADDRESS` in the app's settings** to the site's one https address, in its Container App's yaml.
+5. **Set `Api:SiteAddress:Address` in the app's settings** to the site's one https address, in its host's
+   `appsettings.Production.json`, the file Azure runs it with.
 6. **Regenerate the sitemap when pages change.** Run the site's tests with `LOUIS_UPDATE_GOLDEN=1 dotnet test` and
    `--filter SitemapTests`, then commit `wwwroot/sitemap.xml`.
 
@@ -77,8 +78,8 @@ When Search Console's *Pages* report says why pages aren't indexed, most rows ar
 *Page with redirect* is an address that sends you on, like http to https or www to the site's address: Google keeps
 the address it lands on, so don't validate that row. *Discovered, currently not indexed* is a page Google hasn't
 crawled yet. The row to worry about is *Duplicate, Google chose different canonical than user*. It means two addresses
-serve the same words and both claim to be the original, which the framework's canonical links and `SITE_ADDRESS` are
-there to prevent.
+serve the same words and both claim to be the original, which the framework's canonical links and `Api:SiteAddress:Address`
+are there to prevent.
 
 Then measure. After a few weeks, Search Console's *Performance* report shows which searches showed the site, where it
 ranked and how often people clicked. Look up "c# agent framework" there before you decide what to write next.

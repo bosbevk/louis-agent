@@ -46,11 +46,13 @@ container begin and end together.
 
 The model's prompt is built from the blocks Rider sends. A `text` block is used as it is. An embedded `resource`
 block is put inline. A `resource_link` is read from disk, but **only when you attached it**. The file that just
-happens to be open in the editor isn't sent. Attachments are capped at 100,000 characters.
+happens to be open in the editor isn't sent. An attachment is cut at the host's `Acp:Limits:AttachmentCharacters`, 100,000 characters by default, and says
+so; the server reads that limit from the host's configuration as it starts, and a value out of range stops it there,
+naming the key.
 
 ### 4. Finding your files
 
-Rider sends Windows paths, and the server lives in a Linux container. `ACP_MOUNT_MAPPINGS` maps one to the other,
+Rider sends Windows paths, and the server lives in a Linux container. `Acp:MountMappings` maps one to the other,
 like `C:\Users\you\RiderProjects=/repositories`. If no mapping applies, the server looks for the file by its last
 path parts under the two folders a container mounts: `/workspace`, the main solution, and `/repositories`, your other
 repositories. A file that still can't be found is passed to the model as "could not be read — not inside a
@@ -60,8 +62,8 @@ mounted folder". It's never guessed.
 
 Rider runs an MCP server with tools of its own. When the host starts, `RiderToolDiscovery` asks it for those tools in
 the background, and registers each one on the engine as `rider_{name}`, its description marked `[Rider IDE]`. `RiderOptions` reads
-where Rider's server is, `RIDER_MCP_ENDPOINT`, whether to ask it at all, `RIDER_MCP_AUTO_DISCOVER` (on unless it's
-`false`), and the path Rider knows the project by, `RIDER_MCP_PROJECT_PATH`.
+where Rider's server is, `Acp:Rider:Endpoint`, whether to ask it at all, `Acp:Rider:AutoDiscover` (on unless it's
+`false`; a container's settings file turns it off), and the path Rider knows the project by, `Acp:Rider:ProjectPath`.
 
 This lives in the ACP host, not in core, because only Rider's chat needs it. The coding-acp program hands it in
 with `RiderTools()` on the builder, which hands it to `HostServices.Discovery`, `AgentHost.Build` starts it, and no
@@ -95,7 +97,7 @@ while Rider is still asking stops the wait: the call is rejected, and the prompt
 `/skills`, `/approve`, `/reject` and `/usage` are answered by the engine without the model.
 
 Every turn's usage line goes to stderr, as `[ACP] Usage: …`, which lands in Rider's `idea.log`. With
-`USAGE_IN_CHAT=true`, it's also added to the chat after the answer, in italics, as its own message chunk. That's off
+`Agent:UsageInChat` set to `true`, it's also added to the chat after the answer, in italics, as its own message chunk. That's off
 by default, because in Rider it becomes part of the conversation. A cancelled or failed turn still counts toward the
 session, but adds nothing to the chat.
 
@@ -105,7 +107,7 @@ session, but adds nothing to the chat.
 
 What a developer types is personal data once the host runs for anyone else. So the log doesn't show it. The raw
 parameters and the prompt's first 300 characters are logged as a keyed hash and a length, like
-`Prompt: 412 chars: #3f9c0a1b2d4e (412)`. On your own machine, `LOG_CONTENT=full` shows the text. The protocol on
+`Prompt: 412 chars: #3f9c0a1b2d4e (412)`. On your own machine, `Agent:LogContent` set to `full` shows the text. The protocol on
 stdout doesn't change either way. Paths to a developer's own files do stay in the log; those are out of scope.
 
 *Decided in:* F18 step 4f.
@@ -130,7 +132,7 @@ These are the types involved:
 | `Protocol/Permissions/` | What `session/request_permission` carries: `RequestPermissionParams`, the `PermissionToolCall` it asks about, and the `PermissionOption`s with their `PermissionKind` |
 | `Protocol/Updates/` | What a `session/update` carries: `SessionUpdateNotification`, and `SessionUpdate`, a union whose kind travels in `sessionUpdate` (`AgentThoughtChunk`, `AgentMessageChunk`, and in `ToolCalls/` the card's `ToolCall` and `ToolCallUpdate` with its `ToolCallStatus` and `ToolCardContent`), with `TextBlock` for text |
 | `Prompting/PromptBuilder.cs` | The model's prompt from the content blocks: text, embedded resources, attached files read and capped, the file open in the IDE left out |
-| `Paths/` | `ContainerPaths` (a Windows path from the IDE as the file in the container: `ACP_MOUNT_MAPPINGS`, the mount roots, the drive letter), `GitRoots` (the repository the active file is in) |
+| `Paths/` | `ContainerPaths` (a Windows path from the IDE as the file in the container: `Acp:MountMappings`, the mount roots, the drive letter), `GitRoots` (the repository the active file is in) |
 | `Turns/` | `PromptHandler` (one prompt's turn: the git root, a command or the model, the usage scope, the stop reason), `TurnRelay` (thinking, text and tool cards as `session/update`, and the calls waiting on the person put to Rider), `PermissionAsk` (one call put to Rider with three choices, and the answer read), `ToolCards` (a card's kind and output preview), `AcpSession` |
 | `Rider/` | `RiderToolsPart` (`RiderTools()` on the builder, F140.1), `RiderToolDiscovery` (Rider's tools found and registered), `RiderMcpClient` (the MCP call to Rider), `RiderOptions` (the `RIDER_MCP_*` settings), `DiscoveredTool` |
 | `Messages/` | The log lines, the words the model reads about an attachment, and the words the person sees (ADR 0009); in `Holes/` the records that fill them, by the enum they belong to, the log lines' in `Log/`, one record per line named for it, by what the line is about: the repository, the turn, a failure (ADR 0119) |
@@ -156,7 +158,9 @@ Rider starts a fresh `acp-server` container for each chat.
 
 ![Where the ACP server runs: Rider starts a container a chat and speaks JSON-RPC to it, and the server asks Rider's MCP server for its tools](diagrams/LouisAgent.Acp-deployment.svg)
 
-It uses core's settings, plus `ACP_MOUNT_MAPPINGS`, `USAGE_IN_CHAT` and the three `RIDER_MCP_*` settings. Rider's
+It uses core's settings, plus its own `Acp` section: `MountMappings`, the three `Rider` settings above, and
+`Limits:AttachmentCharacters`, how much of an attached file reaches the prompt (100,000 characters by default). A
+program's `appsettings.json` names each at its default ([Setup](../SETUP.md)). Rider's
 agent-server entry is `demos/louis-agent/config/rider/rider-acp.example.json`.
 
 **stdout carries the protocol.** Anything written to `Console.Out` corrupts it, so all logging goes to stderr. That

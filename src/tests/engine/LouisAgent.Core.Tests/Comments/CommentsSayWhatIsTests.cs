@@ -62,7 +62,8 @@ public partial class CommentsSayWhatIsTests
         {
             Assert.That(naming.Except(pending), Is.Empty,
                 "a comment names an id: say what the code is, the history is the commit's (ADR 0050)");
-            Assert.That(pending.Except(naming), Is.Empty, "names no id any more: take it off the list");
+            Assert.That(string.Join('\n', pending.Except(naming).Order()), Is.Empty,
+                "names no id any more: take it off the list");
         });
     }
 

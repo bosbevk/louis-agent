@@ -4,9 +4,9 @@ using LouisAgent.Composition.Logging.Content;
 using System.Text.Json;
 using LouisAgent.Choices;
 using LouisAgent.Core.Agent;
-using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Settings;
 using LouisAgent.Core.Hosting;
-using LouisAgent.Core.Hosting.EnvFiles;
+using Microsoft.Extensions.Hosting;
 using LouisAgent.Core.Llm;
 using LouisAgent.Core.Logging;
 using LouisAgent.Core.Pricing.Prices;
@@ -34,16 +34,23 @@ using Microsoft.Extensions.Logging;
 // Watches one service's error feed. Each new exception is triaged by an agent built on LouisAgent.Core whose system
 // prompt is the service's runbooks (one skill file per API method) and whose only tools are ServiceTools: it ignores,
 // escalates, or delegates the fix to LouisAgent.Api and then verifies the commit and the fix itself.
-//   ORCHESTRATOR_SERVICE_ROOT=<service repo> dotnet run --project src/hosts/LouisAgent.Orchestrator [-- --once]
+//   Orchestrator__ServiceRoot=<service repo> dotnet run --project demos/louis-agent/hosts/LouisAgent.Orchestrator
+//   [-- --once]
 // The label the orchestrator's own lines and usage carry, so they read apart from louis-agent's.
 const string orchestratorTag = "orchestrator";
 // A fix is a whole coding session on louis-agent, so its request may run long.
 TimeSpan fixTimeout = TimeSpan.FromMinutes(30);
 
 SkillFileSource.Use([new CodingIdentity().Prompts]);
-HostEnvironment.Load();
-var options = OrchestratorOptions.FromEnvironment(args);
-var llm = LlmOptions.FromEnvironment();
+
+// Its settings and core's from this program's appsettings and the environment, as a host's builder reads them, so
+// triage lands in the same usage ledger as the fixes.
+var configuration = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings
+{
+    Args = args,
+    ContentRootPath = AppContext.BaseDirectory
+}).Configuration;
+var options = OrchestratorOptions.From(configuration, args);
 
 var (skills, methods) = OrchestratorSkills.Load(options.SkillsDirectory, options.Service);
 var feed = new JsonLinesErrorFeed(options.ErrorLogPath, options.StateDirectory);
@@ -52,12 +59,13 @@ http.BaseAddress = options.LouisAgentUrl;
 http.Timeout = fixTimeout;
 var louisAgent = new LouisAgentClient(http, options.LouisAgentApiKey);
 
-// LOG_DIRECTORY and USAGE_LEDGER come from the environment, so triage lands in the same usage ledger as the fixes.
-var agentOptions = AgentOptions.FromEnvironment();
+var coreSettings = CoreSettingsBinding.From(configuration);
+var llm = coreSettings.Llm.HostProfile();
+var agentOptions = coreSettings.Agent;
 agentOptions.WorkspaceRoot = options.ServiceRoot;
-AgentLogging.Configure(agentOptions.LogDirectory, LogContent.ModeOf(agentOptions.LogContent));
-// It isn't built through AgentHost, so it starts its own traces; after the .env load above, so OTEL_* there count.
-OtlpTelemetry.Instance.Start();
+AgentLogging.Configure(agentOptions.LogDirectory, agentOptions.LogContent);
+// It isn't built through AgentHost, so it starts its own traces.
+OtlpTelemetry.Instance.Start(coreSettings.Limits.Host);
 var log = AgentLogging.LoggerFactory.CreateLogger("LouisAgent.Orchestrator");
 
 // A step the orchestrator took, tagged as its own.
@@ -69,8 +77,8 @@ void Warn(OrchestratorLogMessage message, object? values = null) => log.Log(LogL
 
 // Prices and rates as louis-agent's (in the demo, from demo-api's /v1/prices and /v1/rates), so both agents' costs, and
 // the comms log's sums of them, are in one currency at one rate.
-PriceTable prices = PriceTableLoader.Load(agentOptions);
-ExchangeRates rates = ExchangeRatesLoader.Load(agentOptions, prices.Currency);
+PriceTable prices = PriceTableLoader.Load(agentOptions, coreSettings.Limits.Host);
+ExchangeRates rates = ExchangeRatesLoader.Load(agentOptions, prices.Currency, coreSettings.Limits.Host);
 DisplayCurrency display = DisplayCurrency.Resolve(agentOptions, prices.Currency, rates);
 var currency = new CostsShownInHoles(display);
 Log(OrchestratorLogMessage.CostsShownIn, currency);
@@ -80,10 +88,10 @@ var tools = new ServiceTools(options, feed, louisAgent, methods, comms);
 var checks = new FixChecks(options, methods, comms);
 var clientFactory =
     new LlmClientFactory([AnthropicProvider.Instance, OllamaProvider.Instance, OpenAiCompatibleProvider.Instance]);
-var engine = AgentEngine.CreateBuilder(skills, clientFactory.Create(llm), agentOptions)
+var engine = AgentEngine.CreateBuilder(skills, clientFactory.Create(llm), agentOptions, coreSettings.Limits)
     .WithSupportsTools(llm.ResolveSupportsTools())
     .WithToolsets([tools, checks])
-    .WithUsage(UsageLedger.Open(agentOptions, prices), clientFactory.CreateUsageMapper(llm))
+    .WithUsage(UsageLedger.Open(agentOptions, coreSettings.Limits.Host, prices), clientFactory.CreateUsageMapper(llm))
     .WithThinking(llm.ResolveThinking())
     .WithDisplay(display)
     .Build();
@@ -182,9 +190,9 @@ while (!stop.IsCancellationRequested)
         }
 
         Directory.CreateDirectory(options.StateDirectory);
+        var record = DecisionRecord.Of(decision, error, used, comms.Currency, DateTimeOffset.UtcNow);
         await File.AppendAllTextAsync(Path.Combine(options.StateDirectory, "decisions.jsonl"),
-            JsonSerializer.Serialize(DecisionRecord.Of(decision, error, used, comms.Currency, DateTimeOffset.UtcNow)) +
-            Environment.NewLine);
+            $"{JsonSerializer.Serialize(record)}{Environment.NewLine}");
         feed.MarkHandled(error.Id);
     }
 

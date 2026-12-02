@@ -31,7 +31,8 @@ public enum WorkspaceToolMessage
     [Description("Directory is empty.")]
     DirectoryEmpty,
 
-    [Description("File is larger than the 1 MB reading limit.")]
+    [Description("File is larger than the {Max} reading limit.")]
+    [Holes(typeof(FileTooLargeHoles))]
     FileTooLarge,
 
     [Description("Search query cannot be empty.")]
@@ -40,7 +41,7 @@ public enum WorkspaceToolMessage
     [Description("No matches found.")]
     NoMatches,
 
-    // A line too long for a hit, such as a recording's one-line JSON, shown around the match (FX243).
+    // A line too long for a hit, such as a recording's one-line JSON, shown around the match.
     [Description("{Shown} [the line is {Length} characters, cut here; read the file for all of it]")]
     [Holes(typeof(HitLineCutHoles))]
     HitLineCut,
@@ -133,10 +134,12 @@ public enum WorkspaceToolMessage
     [Holes(typeof(DirectoryRenamedHoles))]
     DirectoryRenamed,
 
-    [Description("[truncated at 200 entries]")]
+    [Description("[truncated at {Most} entries]")]
+    [Holes(typeof(ListTruncatedHoles))]
     ListTruncated,
 
-    [Description("\n[results truncated at 500 files]")]
+    [Description("\n[results truncated at {Most} files]")]
+    [Holes(typeof(FindTruncatedHoles))]
     FindTruncated,
 
     [Description("Directory tree for {Path} (depth: {Depth}):\n")]

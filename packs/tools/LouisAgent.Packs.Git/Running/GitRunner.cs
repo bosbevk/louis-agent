@@ -47,6 +47,9 @@ public sealed class GitRunner(string workspaceRoot)
     /// <summary>How long listing the configuration may take.</summary>
     private static readonly TimeSpan ConfigTimeout = TimeSpan.FromSeconds(10);
 
+    /// <summary>How long one git command may take: 30 seconds.</summary>
+    internal static readonly TimeSpan RunTimeout = TimeSpan.FromSeconds(30);
+
     /// <summary>Runs git with these arguments and gives back what it said, or why it failed.</summary>
     /// <param name="args">Git's arguments, each one its own.</param>
     /// <param name="whenEmpty">
@@ -54,8 +57,9 @@ public sealed class GitRunner(string workspaceRoot)
     /// </param>
     public string Run(IReadOnlyList<string> args, GitToolMessage? whenEmpty = null)
     {
-        var result = Git(args, TimeSpan.FromSeconds(30));
-        if (result.TimedOut) return MessageText.Format(GitToolMessage.GitTimeout);
+        var result = Git(args, RunTimeout);
+        var tooSlow = new GitTimeoutHoles((int)RunTimeout.TotalSeconds);
+        if (result.TimedOut) return MessageText.Format(GitToolMessage.GitTimeout, tooSlow);
 
         var failed = new ExitCodeHoles(result.ExitCode, result.Output.Trim());
         if (result.ExitCode != 0) return MessageText.Format(ToolMessage.ExitCode, failed).Trim();

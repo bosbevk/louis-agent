@@ -33,7 +33,7 @@ page asks, the cache in front of GitHub, one round of reading GitHub, and the re
 Each site's program adds the library on its builder, beside its other parts:
 
 ```csharp
-.SiteNow(NowOptions.FromEnvironment())
+.SiteNow(NowOptions.From(builder.Configuration))
 ```
 
 `SiteNow`, in `Hosting/NowPart`, registers three things through the builder's services. There's one `NowCache` for
@@ -170,7 +170,7 @@ A commit that came in through a merge keeps the day it was made on its branch, t
 
 GitHub allows an address 60 calls an hour without a token, counted per address. Three weeks of commits took about 24
 calls to list when it was measured, so a host can't refresh every fifteen minutes on that alone. That's why the
-host takes an optional read-only token, `NOW_GITHUB_TOKEN`. With it, the calls that list the commits carry the token
+host takes an optional read-only token, `Now:GitHubToken`. With it, the calls that list the commits carry the token
 as a bearer token, and they count against the token's own limit, which GitHub sets at 5,000 an hour for a personal
 token. A raw file needs no token, so it never carries one. Unset, GitHub is read as anyone reads it.
 
@@ -283,7 +283,7 @@ The place to look a file up.
 | `Hosting/NowPart.cs` | `SiteNow(options)` on the builder: the cache, the reader's client and the route |
 | `Hosting/NowEndpoints.cs`, `NowHandlers.cs` | `MapSiteNow`, `GET /v1/site/now` open to anyone; the handler, the report or a 503 |
 | `NowCache.cs`, `CacheClock.cs` | The cache, kept fifteen minutes and refreshed behind the visitor, one round at a time, with its own memory on the time it's given; let go both ways |
-| `NowOptions.cs` | The one setting, `NOW_GITHUB_TOKEN`, printed only as whether it's set |
+| `NowOptions.cs` | The one setting, `Now:GitHubToken`, read from the host's configuration and printed only as whether it's set |
 | `GitHubRepo.cs`, `RepositoryCopy.cs` | One round of reading GitHub, and what it read, which turns itself into the report |
 | `GitHub/` | GitHub's answers as records (`GitHubCommit`, `GitHubCommitDetail`, `GitHubSignature`, read with `GitHubJson`), `RateLimit` and `GitHubLimitedException` |
 | `Reading/` | What every reader shares: `RecentDays`, `TableRow`, `ItemId`, `HeadlineReader` |
@@ -295,9 +295,11 @@ The report's records, `NowReport`, `BusyItem`, `ShippedDay`, `ShippedItem` and `
 
 ## Configuration
 
-One setting, optional. `NOW_GITHUB_TOKEN` is a read-only GitHub token, sent only on the calls that list the
-commits. It goes in the site's `config/.env.secrets`, and the framework's site's own `.env.secrets.framework` names
-it too. In the compose file both services read it from `.env.secrets`. In Azure the release script carries it as the
+One setting, optional. `Now:GitHubToken` is a read-only GitHub token, read from the host's `Now` section by
+`NowOptions.From`, sent only on the calls that list the
+commits. It goes in each site's user secrets, `louis-agent-site` and `louis-agent-framework`. In the compose file each
+service reads it from its own secrets file, which `docker/settings.ps1` writes from that store. In Azure the release
+script carries it as the
 vault secret `now-github-token`, one both apps share, and an app gets it only when the vault holds it. Unset, `/now`
 still works, reading GitHub as anyone does. [Setup](../SETUP.md) lists it with the other secrets, and the sites'
 [config README](../../site/config/README.md) says where it goes.

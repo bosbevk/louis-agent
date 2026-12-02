@@ -1,8 +1,10 @@
 using LouisAgent.Composition.Messages;
+using LouisAgent.Api.Config.Limits;
 using LouisAgent.Api.Contracts;
 using LouisAgent.Api.Contracts.Info;
 using LouisAgent.Api.Endpoints.Routing;
 using LouisAgent.Api.Messages;
+using LouisAgent.Api.Messages.Holes.Feeds;
 using LouisAgent.Api.Sessions;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Messages;
@@ -34,7 +36,9 @@ namespace LouisAgent.Api.Endpoints.Info;
 /// feed as the text its pack wrote.
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0045-typed-answers-and-a-shared-contract.md">ADR 0045: typed answers and a shared contract</seealso>
-internal sealed class InfoHandlers(AgentHostContext host)
+/// <param name="host">The host the agent was built as: its prices, rates, display currency and model.</param>
+/// <param name="limits">The API's limits, whose sizes a client reads before it sends.</param>
+internal sealed class InfoHandlers(AgentHostContext host, ApiLimits limits)
 {
     // Worked out once: looking a symbol up goes through every culture .NET knows.
     private readonly Lazy<Dictionary<string, string>> _symbols = new(() => SymbolsOf(host));
@@ -44,8 +48,8 @@ internal sealed class InfoHandlers(AgentHostContext host)
         TypedResults.Json(new HealthReply("ok"), InfoJson.SnakeCase);
 
     /// <summary>
-    /// The price table this API's usage ledger prices with, for other hosts' <c>PRICES_URL</c>; a 404 when there is
-    /// none, so a caller falls back to its own file.
+    /// The price table this API's usage ledger prices with, for other hosts' <c>Agent:PricesUrl</c>; a 404 when there
+    /// is none, so a caller falls back to its own file.
     /// </summary>
     public PricesAnswer GetPrices()
     {
@@ -54,7 +58,7 @@ internal sealed class InfoHandlers(AgentHostContext host)
     }
 
     /// <summary>
-    /// The exchange rates this API loaded, in our rates.json format, for other hosts' <c>RATES_URL</c> and the web
+    /// The exchange rates this API loaded, in our rates.json format, for other hosts' <c>Agent:RatesUrl</c> and the web
     /// app; a 404 when it has none.
     /// </summary>
     public RatesAnswer GetRates()
@@ -84,6 +88,9 @@ internal sealed class InfoHandlers(AgentHostContext host)
         return TypedResults.Json(new ToolsetsReply(AgentSessions.DefaultToolsets, toolsets), InfoJson.SnakeCase);
     }
 
+    /// <summary>The sizes a client checks before it sends: a chat's file, its files, and an admin's upload.</summary>
+    public JsonHttpResult<LimitsReply> GetLimits() => TypedResults.Json(LimitsReply.Of(limits), InfoJson.SnakeCase);
+
     /// <summary>The model this instance answers with.</summary>
     public JsonHttpResult<ModelReply> GetModel() => TypedResults.Json(ModelReply.Of(host.Llm), InfoJson.SnakeCase);
 
@@ -91,7 +98,7 @@ internal sealed class InfoHandlers(AgentHostContext host)
     public JsonHttpResult<RolesReply> GetRoles(AgentEngineFactory engines) =>
         TypedResults.Json(RolesReply.Of(engines), InfoJson.SnakeCase);
 
-    /// <summary>The identities a session can open as (F109.3).</summary>
+    /// <summary>The identities a session can open as.</summary>
     public JsonHttpResult<IdentitiesReply> GetIdentities(AgentEngineFactory engines) =>
         TypedResults.Json(IdentitiesReply.Of(engines), InfoJson.SnakeCase);
 
@@ -114,8 +121,7 @@ internal sealed class InfoHandlers(AgentHostContext host)
     public static async Task<FeedAnswer> GetFeed(string name, AgentEngineFactory engines,
         CancellationToken cancellationToken)
     {
-        if (engines.Catalog.Feed(name) is not { } feed)
-            return ApiErrors.NotFound(MessageText.Format(ApiUserText.UnknownFeed, new { Name = name }));
+        if (engines.Catalog.Feed(name) is not { } feed) return UnknownFeed(name);
         return TypedResults.Text(await feed.ReadJsonAsync(cancellationToken), "application/json");
     }
 
@@ -123,15 +129,21 @@ internal sealed class InfoHandlers(AgentHostContext host)
     public static async Task<FeedAnswer> GetFeedItem(string name, string id, AgentEngineFactory engines,
         CancellationToken cancellationToken)
     {
-        if (engines.Catalog.Feed(name) is not { } feed)
-            return ApiErrors.NotFound(MessageText.Format(ApiUserText.UnknownFeed, new { Name = name }));
+        if (engines.Catalog.Feed(name) is not { } feed) return UnknownFeed(name);
         if (await feed.ReadItemJsonAsync(id, cancellationToken) is not { } item)
-            return ApiErrors.NotFound(MessageText.Format(ApiUserText.UnknownFeedItem, new
-            {
-                Name = name,
-                Id = id
-            }));
+        {
+            var unknown = new UnknownFeedItemHoles(name, id);
+            return ApiErrors.NotFound(MessageText.Format(ApiUserText.UnknownFeedItem, unknown));
+        }
+
         return TypedResults.Text(item, "application/json");
+    }
+
+    /// <summary>The 404 for a feed no pack publishes.</summary>
+    private static JsonHttpResult<ApiError> UnknownFeed(string name)
+    {
+        var unknown = new UnknownFeedHoles(name);
+        return ApiErrors.NotFound(MessageText.Format(ApiUserText.UnknownFeed, unknown));
     }
 
     /// <summary>A symbol for each currency the rates and the price table name, told apart from the base's.</summary>

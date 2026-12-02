@@ -1,4 +1,7 @@
 using System.ComponentModel;
+using LouisAgent.Accounts.Messages.Holes.Mail;
+using LouisAgent.Accounts.Messages.Holes.Store;
+using LouisAgent.Composition.Messages;
 
 namespace LouisAgent.Accounts.Messages;
 
@@ -7,18 +10,22 @@ namespace LouisAgent.Accounts.Messages;
 public enum AccountLogMessage
 {
     [Description("Mail to {Email}: confirm the account at {Link} (no sender is set up, so this log is the mail)")]
+    [Holes(typeof(ConfirmationLinkHoles))]
     ConfirmationLink,
 
     [Description("Mail to {Email}: reset the password at {Link} (no sender is set up, so this log is the mail)")]
+    [Holes(typeof(PasswordResetLinkHoles))]
     PasswordResetLink,
 
     [Description("Mail to {Email}: the password reset code is {Code} (no sender is set up, so this log is the mail)")]
+    [Holes(typeof(PasswordResetCodeHoles))]
     PasswordResetCode,
 
-    [Description("ACCOUNTS_SQL_URL isn't set: this instance has no accounts and no sign-in, and no /account route.")]
+    [Description("Accounts:SqlUrl isn't set: this instance has no accounts and no sign-in, and no /account route.")]
     NoAccounts,
 
     [Description(
         "The accounts database is up to date: {Applied} migration(s) applied; the default tenant is {Tenant}.")]
+    [Holes(typeof(MigratedHoles))]
     Migrated,
 }

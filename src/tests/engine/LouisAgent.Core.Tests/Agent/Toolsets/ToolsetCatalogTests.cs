@@ -1,4 +1,5 @@
 using LouisAgent.Core.Web;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Composition.Web.Search;
 using LouisAgent.Choices;
 using LouisAgent.Core.Agent.Toolsets;
@@ -7,24 +8,54 @@ using LouisAgent.Core.Config;
 
 namespace LouisAgent.Core.Tests.Agent.Toolsets;
 
-// F33 step 4 (Louis: optional toolsets): Puls hands the cook `web` and `shops?`. A name ending in `?` loads when this
-// instance has the toolset and is skipped when it doesn't, so cooking worked on a deployment without the shops
-// pack's settings (F33; the pack is gone since F50.2, the rule stays). An unknown name stays an error, `?` or not: a
-// typo is never skipped in silence.
+/// <summary>
+/// The toolsets a session can load. A name ending in <c>?</c> is optional: it loads when this instance has the toolset
+/// and is skipped when it doesn't, so an agent still works on a deployment without that toolset's settings. An unknown
+/// name stays an error, <c>?</c> or not: a typo is never skipped in silence.
+/// </summary>
 public class ToolsetCatalogTests
 {
+    /// <summary>A beta toolset marked optional.</summary>
+    private const string OptionalBeta = $"{SampleToolset.Beta}?";
+
+    /// <summary>A search provider that finds nothing.</summary>
+    private sealed class NoSearch : IWebSearchProvider
+    {
+        /// <summary>What the tools call it.</summary>
+        public string Name => "none";
+
+        /// <summary>Finds nothing.</summary>
+        public Task<IReadOnlyList<WebSearchResult>> SearchAsync(WebSearchQuery query,
+            CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlyList<WebSearchResult>>([]);
+    }
+
+    /// <summary>An instance with no peers, on which core's optional agents toolset is missing its setting.</summary>
+    private static readonly ToolsetContext WithoutPeers =
+        new(new AgentOptions(), new WebParts(new NoSearch(), new WebLimits()), new EngineLimits());
+
+    /// <summary>An instance with a peer, so the agents toolset can load.</summary>
+    private static readonly ToolsetContext WithPeers =
+        new(new AgentOptions { AgentPeers = new Dictionary<string, Uri> { ["coder"] = new("http://coder.test/") } },
+            new WebParts(new NoSearch(), new WebLimits()), new EngineLimits());
+
+    /// <summary>The names of the toolsets these names resolve to on this instance.</summary>
+    private static string[] Resolved(IEnumerable<string> names, ToolsetContext context) =>
+        TestTools.Catalog.Resolve(names, context).Select(t => t.Name).ToArray();
+
+    /// <summary>
+    /// Core's catalogue is exactly its toolset enum: the shops are a pack of their own, and core names no shop.
+    /// </summary>
     [Test]
     public void CoresCatalogue_IsExactlyTheCoreToolsetEnum_TheShopsAreAPack()
     {
-        // The shops became packs of their own, which went with Puls to its own repository; core names no shop. The
-        // enum is core's whole list (ADR 0043).
         Assert.That(ToolsetCatalog.All.Select(t => t.Name),
             Is.EquivalentTo(Enum.GetValues<CoreToolset>().Select(t => t.Wire())));
         Assert.That(AgentCatalog.CoreOnly.ToolNames, Has.None.EqualTo("FindProducts"));
     }
 
     /// <summary>
-    /// A toolset keeps loaded the tools its built-in skill names (F97.3), read from the skill's header; one whose skill
+    /// A toolset keeps loaded the tools its built-in skill names, read from the skill's header; one whose skill
     /// names none, or that has no skill, keeps none.
     /// </summary>
     [Test]
@@ -40,9 +71,10 @@ public class ToolsetCatalogTests
         });
     }
 
-    // F34: only toolsets whose calls don't depend on each other's order run in parallel: reading the web and the shops
-    // (a pack since CL15, so a parallel-safe definition stands in for it here). Files, shells, git and asking agents
-    // keep their order.
+    /// <summary>
+    /// Only toolsets whose calls don't depend on each other's order run in parallel: reading the web and a shop pack,
+    /// for which a parallel-safe definition stands in here. Files, shells, git and asking agents keep their order.
+    /// </summary>
     [Test]
     public void OnlyTheWebAndTheShops_RunInParallel()
     {
@@ -67,13 +99,14 @@ public class ToolsetCatalogTests
         Assert.That(ToolsetCatalog.RunsInParallel([]), Is.False, "no toolsets: the coding agent's default tools");
     }
 
-    // S (CL15): a toolset's ToolTypes is how its tool names are known without building it, so the objects CreateTools
-    // builds must be exactly those classes, or the catalogue advertises tools the engine never registers (or the
-    // reverse).
+    /// <summary>
+    /// A toolset's tool types are how its tool names are known without building it, so the objects it builds must be
+    /// exactly those classes, or the catalogue advertises tools the engine never registers, or the reverse.
+    /// </summary>
     [Test]
     public void EveryToolset_BuildsExactlyTheClassesItAdvertises()
     {
-        // The options every toolset needs to build (as the model-request golden builds them): keys, peers, lookup agent
+        // The options every toolset needs to build, as the model-request golden builds them: keys, peers, lookup agent
         // models, a browser.
         var options = new AgentOptions
         {
@@ -84,7 +117,7 @@ public class ToolsetCatalogTests
             LookupLlms = new Dictionary<string, IReadOnlyList<string>> { ["*"] = ["instance"] },
             BrowserUrl = "http://browser.test:9222"
         };
-        var context = new ToolsetContext(options, new WebParts(new NoSearch()));
+        var context = new ToolsetContext(options, new WebParts(new NoSearch(), new WebLimits()), new EngineLimits());
 
         Assert.Multiple(() =>
         {
@@ -97,53 +130,41 @@ public class ToolsetCatalogTests
         });
     }
 
-    private sealed class NoSearch : IWebSearchProvider
-    {
-        public string Name => "none";
-
-        public Task<IReadOnlyList<WebSearchResult>> SearchAsync(WebSearchQuery query,
-            CancellationToken cancellationToken = default) =>
-            Task.FromResult<IReadOnlyList<WebSearchResult>>([]);
-    }
-
-    // CL15: the shops are a pack, so core's own optional toolset here is agents, which needs a peer the same way.
-    private static readonly ToolsetContext WithoutPeers = new(new AgentOptions(), new WebParts(new NoSearch()));
-
-    private static readonly ToolsetContext WithPeers =
-        new(new AgentOptions { AgentPeers = new Dictionary<string, Uri> { ["coder"] = new("http://coder.test/") } },
-            new WebParts(new NoSearch()));
-
-    private static string[] Resolved(IEnumerable<string> names, ToolsetContext context) =>
-        TestTools.Catalog.Resolve(names, context).Select(t => t.Name).ToArray();
-
+    /// <summary>An optional toolset this instance has, loads.</summary>
     [Test]
     public void AnOptionalToolsetThisInstanceHas_Loads() =>
-        Assert.That(Resolved([TestToolset.Web.Wire(), CoreToolset.Agents.Wire() + "?"], WithPeers),
+        Assert.That(Resolved([TestToolset.Web.Wire(), $"{CoreToolset.Agents.Wire()}?"], WithPeers),
             Is.EquivalentTo(new[] { TestToolset.Web.Wire(), CoreToolset.Agents.Wire() }));
 
+    /// <summary>An optional toolset this instance lacks is skipped.</summary>
     [Test]
     public void AnOptionalToolsetThisInstanceLacks_IsSkipped() =>
-        Assert.That(Resolved([TestToolset.Web.Wire(), CoreToolset.Agents.Wire() + "?"], WithoutPeers),
+        Assert.That(Resolved([TestToolset.Web.Wire(), $"{CoreToolset.Agents.Wire()}?"], WithoutPeers),
             Is.EqualTo(new[] { TestToolset.Web.Wire() }));
 
+    /// <summary>A required toolset this instance lacks is still refused, naming the setting it needs.</summary>
     [Test]
     public void ARequiredToolsetThisInstanceLacks_IsStillRefused() =>
         Assert.That(() => Resolved([TestToolset.Web.Wire(), CoreToolset.Agents.Wire()], WithoutPeers),
-            Throws.TypeOf<ToolsetException>().With.Message.Contain("AGENT_PEERS"));
+            Throws.TypeOf<ToolsetException>().With.Message.Contain("Agent:AgentPeers"));
 
+    /// <summary>An unknown name is refused even when it is marked optional, and the valid names are listed.</summary>
     [Test]
     public void AnUnknownName_IsRefused_EvenOptional() =>
         Assert.That(() => Resolved([TestToolset.Web.Wire(), "shop?"], WithPeers),
             Throws.TypeOf<ToolsetException>().With.Message.Contain("shop").And.Message.Contain("Valid names"));
 
-    [TestCase(new[] { SampleToolset.Beta + "?", " " + SampleToolset.Beta + "? " }, new[] { SampleToolset.Beta + "?" })]
-    [TestCase(new[] { SampleToolset.Beta + "?", SampleToolset.Beta }, new[] { SampleToolset.Beta })]
-    [TestCase(new[] { SampleToolset.Alpha, SampleToolset.Beta + "?" },
-        new[] { SampleToolset.Alpha, SampleToolset.Beta + "?" })]
+    /// <summary>
+    /// Names are trimmed and kept once with their mark, and a required name wins over the same optional one.
+    /// </summary>
+    [TestCase(new[] { OptionalBeta, $" {OptionalBeta} " }, new[] { OptionalBeta })]
+    [TestCase(new[] { OptionalBeta, SampleToolset.Beta }, new[] { SampleToolset.Beta })]
+    [TestCase(new[] { SampleToolset.Alpha, OptionalBeta }, new[] { SampleToolset.Alpha, OptionalBeta })]
     public void Normalise_KeepsTheMark_AndARequiredNameWins(string[] names, string[] expected) =>
         Assert.That(ToolsetCatalog.Normalise(names), Is.EqualTo(expected));
 
-    [TestCase(SampleToolset.Beta + "?", SampleToolset.Beta)]
+    /// <summary>An optional toolset's name is the name without its mark.</summary>
+    [TestCase(OptionalBeta, SampleToolset.Beta)]
     [TestCase(SampleToolset.Alpha, SampleToolset.Alpha)]
     public void TheNameOfAnOptionalToolset_IsWithoutItsMark(string name, string expected) =>
         Assert.That(ToolsetCatalog.NameOf(name), Is.EqualTo(expected));

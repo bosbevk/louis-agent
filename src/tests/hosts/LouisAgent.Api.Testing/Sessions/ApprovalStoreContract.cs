@@ -1,4 +1,5 @@
 using LouisAgent.Api.Sessions.Opening;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Api.Sessions.Store;
 using LouisAgent.Composition.Tools;
 using LouisAgent.Core.Agent;
@@ -46,7 +47,8 @@ internal static class ApprovalStoreContract
     {
         var tools = new PayTools();
         var model = new FakeChatClient(Pays(5), Says(), Pays(5), Says());
-        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent())
+        var engine = AgentEngine
+            .CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent(), new EngineLimits())
             .WithToolsets([tools]).WithApprovals(AskBeforeDestructive.Instance).Build();
         var chat = engine.StartConversation();
         var asked = await StreamAsync(engine.StreamPromptAsync(chat, "pay 5"));

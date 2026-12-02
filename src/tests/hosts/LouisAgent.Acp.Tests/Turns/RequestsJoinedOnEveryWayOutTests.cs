@@ -1,4 +1,6 @@
 using System.Text.Json;
+using LouisAgent.Acp.Config;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Prompting.Providers;
 using Microsoft.Extensions.AI;
@@ -26,7 +28,8 @@ public class RequestsJoinedOnEveryWayOutTests
             Thread.Sleep(300);
             return new ChatResponse(new ChatMessage(ChatRole.Assistant, "Done."));
         });
-        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent()).Build();
+        var engine = AgentEngine
+            .CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent(), new EngineLimits()).Build();
         var console = new ScriptedConsole();
         string folder = Directory.CreateTempSubdirectory("acp-break-").FullName.Replace('\\', '/');
         var input = new StdinThatBreaks(
@@ -35,7 +38,8 @@ public class RequestsJoinedOnEveryWayOutTests
             console);
         try
         {
-            var run = Task.Run(() => new AcpServer(engine, usageInChat: false, input, console.Output).RunAsync());
+            var run = Task.Run(() => new AcpServer(engine, new AcpLimits(), usageInChat: false, input, console.Output)
+                .RunAsync());
 
             await Task.WhenAny(run, Task.Delay(TimeSpan.FromSeconds(10)));
             bool repliedBeforeTheEnd = console.Output.Lines.Any(IsThePromptsReply);

@@ -1,9 +1,11 @@
+using Microsoft.Extensions.Configuration;
+
 namespace LouisAgent.SiteFramework.Tests.Host;
 
 /// <summary>
-/// The framework's image carries the docs the framework Orbi reads, laid out as the repo lays them so
-/// their links hold, and its host is given the settings the public Orbi's is: the model, the door open to its agent,
-/// and its words paced once, by the server; on the PC as in its run profile.
+/// The framework's image carries the docs the framework Orbi reads, laid out as the repo lays them so their links
+/// hold, and its host is given the settings the public Orbi's is: the door open to its agent, and its words paced
+/// once, by the server; in compose as in a local run.
 /// </summary>
 /// <remarks>Plain string checks on the files' lines, no regex (ADR 0057).</remarks>
 public class FrameworkImageTests
@@ -18,13 +20,12 @@ public class FrameworkImageTests
     private static string[] Lines(string path) =>
         File.ReadAllLines(Path.Combine(TestPaths.RepoRoot, path)).Select(line => line.Trim()).ToArray();
 
-    /// <summary>The image carries the docs, without the films, and says where they are.</summary>
+    /// <summary>The image carries the docs, without the films.</summary>
     [TestCase("COPY --from=build /src/README.md /src/ROADMAP.md /app/docs/")]
     [TestCase("COPY --from=build /src/src/docs/ /app/docs/src/docs/")]
     [TestCase("COPY --from=build /src/demos/louis-agent/docs/ /app/docs/demos/louis-agent/docs/")]
     [TestCase("COPY --from=build /src/packs/docs/ /app/docs/packs/docs/")]
     [TestCase("RUN rm -rf /app/docs/src/docs/films")]
-    [TestCase("ENV DOCS_ROOT=/app/docs")]
     public void TheImage_CarriesTheDocs(string line) =>
         Assert.That(Lines("src/site/docker/Dockerfile.framework"), Does.Contain(line));
 
@@ -48,16 +49,10 @@ public class FrameworkImageTests
     }
 
     /// <summary>
-    /// The compose service gives the host the model, the open door to the framework Orbi at the cap the live site
-    /// has, 20 sessions a day, and pacing; and a data folder of its own on the PC,
-    /// where its evals keep their runs and their recordings.
+    /// The compose service runs the program as Docker, so it reads its Docker settings, and gives it a data folder of
+    /// its own on the PC, where its evals keep their runs and their recordings.
     /// </summary>
-    [TestCase("- path: ../config/.env.anthropic")]
-    [TestCase("OPEN_IDENTITIES: louis-agent-framework")]
-    [TestCase("OPEN_SESSIONS_PER_DAY: \"20\"")]
-    [TestCase("STREAM_PACE: 'on'")]
-    [TestCase("SITE_DATA_DIRECTORY: /data")]
-    [TestCase("REPLAY_DIRECTORY: /data/recordings")]
+    [TestCase("ASPNETCORE_ENVIRONMENT: Docker")]
     [TestCase("- ../data/framework:/data")]
     public void TheService_RunsTheFrameworkOrbi(string line)
     {
@@ -68,15 +63,33 @@ public class FrameworkImageTests
     }
 
     /// <summary>
-    /// The run profile reads the repo's docs, opens the same door at the same cap, and keeps its evals' data in the
-    /// same folder the container mounts, so a debug run sees what the image does.
+    /// In compose the framework Orbi is told what the live one is: the door open at the live cap, 20 sessions a day,
+    /// its words paced, the docs its image carries, and its evals' runs and recordings in the data folder.
     /// </summary>
-    [TestCase("\"DOCS_ROOT\": \"../../..\",")]
-    [TestCase("\"OPEN_IDENTITIES\": \"louis-agent-framework\",")]
-    [TestCase("\"OPEN_SESSIONS_PER_DAY\": \"20\",")]
-    [TestCase("\"SITE_DATA_DIRECTORY\": \"../data/framework\",")]
-    [TestCase("\"REPLAY_DIRECTORY\": \"../data/framework/recordings\"")]
-    public void TheRunProfile_ReadsTheDocs_AndOpensTheDoor(string line) =>
-        Assert.That(Lines("src/site/LouisAgent.SiteFrameworkApi/Properties/launchSettings.json"),
-            Does.Contain(line));
+    [TestCase("Api:Door:Identities:0", "louis-agent-framework")]
+    [TestCase("Api:Door:SessionsPerDay", "20")]
+    [TestCase("Agent:StreamPace", "True")]
+    [TestCase("Packs:Docs:Root", "/app/docs")]
+    [TestCase("Evals:DataFolder", "/data")]
+    [TestCase("Agent:ReplayDirectory", "/data/recordings")]
+    public void InCompose_ItIsToldWhatTheLiveOneIs(string key, string value) =>
+        Assert.That(SettingsOf("appsettings.Docker.json")[key], Is.EqualTo(value));
+
+    /// <summary>One of the framework site program's settings files, read as its host reads it.</summary>
+    private static IConfiguration SettingsOf(string file) =>
+        new ConfigurationBuilder()
+            .AddJsonFile(Path.Combine(TestPaths.RepoRoot, "src/site/LouisAgent.SiteFrameworkApi", file))
+            .Build();
+
+    /// <summary>
+    /// A local run reads the repo's docs, opens the same door at the same cap, and keeps its evals' data in the same
+    /// folder the container mounts, from the program's development settings, so a debug run sees what the image does.
+    /// </summary>
+    [TestCase("Packs:Docs:Root", "../../..")]
+    [TestCase("Api:Door:Identities:0", "louis-agent-framework")]
+    [TestCase("Api:Door:SessionsPerDay", "20")]
+    [TestCase("Evals:DataFolder", "../data/framework")]
+    [TestCase("Agent:ReplayDirectory", "../data/framework/recordings")]
+    public void ALocalRun_ReadsTheDocs_AndOpensTheDoor(string key, string value) =>
+        Assert.That(SettingsOf("appsettings.Development.json")[key], Is.EqualTo(value));
 }

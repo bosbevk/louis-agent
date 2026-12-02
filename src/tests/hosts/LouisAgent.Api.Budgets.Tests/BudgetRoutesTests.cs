@@ -37,7 +37,12 @@ public class BudgetRoutesTests
 
     /// <summary>The API with the budgets, behind its key, its door open to the test agent, salted or not.</summary>
     private static WebApplication Host(string? salt = "a-secret") =>
-        ApiTestHost.Build(ApiKey, adminKey: AdminKey, openDoor: new OpenDoorOptions([TestAgent.Name], 2, salt),
+        ApiTestHost.Build(ApiKey, adminKey: AdminKey, openDoor: new OpenDoorOptions
+        {
+            Identities = [TestAgent.Name],
+            SessionsPerDay = 2,
+            VisitorSalt = salt
+        },
             services: (builder, host) => builder.AddLouisAgentBudgets(host),
             routes: api => api.MapLouisAgentBudgets(AdminKey));
 
@@ -171,12 +176,11 @@ public class BudgetRoutesTests
         using var refused = await PutAsync(client, "visitor-day", VisitorDay);
 
         Assert.That(refused.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
-        Assert.That(await refused.Content.ReadAsStringAsync(), Does.Contain("VISITOR_SALT"));
+        Assert.That(await refused.Content.ReadAsStringAsync(), Does.Contain("Api:Door:VisitorSalt"));
     }
 
     /// <summary>
-    /// A visitor reads their own day by the session the door opened for them (F7.1 step 16, Louis's pick "By their
-    /// session"), with no key: their day's limit, and what they spent, nothing yet.
+    /// A visitor reads their own day by the session the door opened for them, with no key: their day's limit, and what they spent, nothing yet.
     /// </summary>
     [Test]
     public async Task AVisitor_ReadsTheirOwnDay_ByTheirSession_WithoutTheKey()
@@ -212,7 +216,7 @@ public class BudgetRoutesTests
     }
 
     /// <summary>
-    /// A chat's ask routes are mapped beside its own (F7.3): a chat no ask budget stops has nothing to ask and
+    /// A chat's ask routes are mapped beside its own: a chat no ask budget stops has nothing to ask and
     /// nothing to go on from, and a chat that is gone isn't found.
     /// </summary>
     [Test]
@@ -238,7 +242,7 @@ public class BudgetRoutesTests
     }
 
     /// <summary>
-    /// The admin's ask routes are behind the admin key (F7.3): with it, the waiting list is read and an ask nobody
+    /// The admin's ask routes are behind the admin key: with it, the waiting list is read and an ask nobody
     /// made isn't found; without it, nothing is answered.
     /// </summary>
     [Test]
@@ -286,7 +290,7 @@ public class BudgetRoutesTests
         {
             Assert.That(app.Services.GetRequiredService<IBudgetStore>(), Is.TypeOf<InMemoryBudgetStore>());
             Assert.That(app.Services.GetRequiredService<IBudgetAskStore>(), Is.TypeOf<InMemoryBudgetAskStore>(),
-                "the chats' asks too (F7.3)");
+                "the chats' asks too");
         });
     }
 }

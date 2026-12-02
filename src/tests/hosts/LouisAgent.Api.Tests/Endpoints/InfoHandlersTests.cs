@@ -18,6 +18,7 @@ public class InfoHandlersTests
         yield return new TestCaseData("GetRates", typeof(Results<ContentHttpResult, JsonHttpResult<ApiError>>));
         yield return new TestCaseData("GetDisplay", typeof(JsonHttpResult<DisplayReply>));
         yield return new TestCaseData("GetToolsets", typeof(JsonHttpResult<ToolsetsReply>));
+        yield return new TestCaseData("GetLimits", typeof(JsonHttpResult<LimitsReply>));
         yield return new TestCaseData("GetModel", typeof(JsonHttpResult<ModelReply>));
         yield return new TestCaseData("GetRoles", typeof(JsonHttpResult<RolesReply>));
         yield return new TestCaseData("GetLlmProfiles", typeof(JsonHttpResult<LlmProfilesReply>));

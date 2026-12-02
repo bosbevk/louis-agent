@@ -1,4 +1,7 @@
+using LouisAgent.Api.Config.Limits;
 using LouisAgent.Api.Sessions;
+using LouisAgent.Core.Config.Limits;
+using LouisAgent.Core.Sessions.SubSessions;
 using LouisAgent.Api.Sessions.Log;
 using LouisAgent.Choices;
 using LouisAgent.Core.Agent;
@@ -37,12 +40,15 @@ public class TurnLogTests
             _ => new ChatResponse(new ChatMessage(ChatRole.Assistant,
                 [new FunctionCallContent("call_1", "ShowPage", new Dictionary<string, object?> { ["path"] = "/x" })])),
             _ => new ChatResponse(new ChatMessage(ChatRole.Assistant, [new TextContent("There it is.")])));
-        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent())
+        var engine = AgentEngine
+            .CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent(), new EngineLimits())
             .WithToolsets([]).WithUsage(new ListUsageSink()).Build();
-        var session = new AgentSession("sess_log", engine, [TestToolset.Web.Wire()], 0, UsageTags.None)
-        {
-            Page = new PageRequest("/framework/packs", "Packs", "Every pack.", Focus: "framework"),
-        };
+        var session =
+            new AgentSession("sess_log", engine, [TestToolset.Web.Wire()], 0, UsageTags.None,
+                new SubSessionRegistry(new DelegationLimits()), new ApiLimits())
+            {
+                Page = new PageRequest("/framework/packs", "Packs", "Every pack.", Focus: "framework"),
+            };
         Assert.That(session.TryStartTurn(CancellationToken.None, out var turn), Is.True);
 
         await foreach (var _ in TurnStream.StreamTurnAsync(engine, session, "Where are the packs?", turn, log))

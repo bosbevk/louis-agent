@@ -14,10 +14,10 @@ using LouisAgent.Core.Web.Messages;
 namespace LouisAgent.Core.Tests.Messages;
 
 /// <summary>
-/// Every message is an enum member whose [Description] is its template, with named holes (src/docs/CLAUDE.md, *Messages
-/// and logging*). This checks every message enum in core, so a member added without text, or with a broken hole,
-/// fails here. The message enums are the enums of a <c>Messages</c> folder at any depth (the split by area, F18): an
-/// area's enum sits in its own area's <c>Messages</c> namespace, and the shared ones in core's.
+/// Every message is an enum member whose [Description] is its template, with named holes (core's guide, *Messages and
+/// logging*). This checks every message enum in core, so a member added without text, or with a broken hole, fails
+/// here. The message enums are the enums of a <c>Messages</c> folder at any depth: an area's enum sits in its own
+/// area's <c>Messages</c> namespace, and the shared ones in core's.
 /// </summary>
 public class MessageEnumTests
 {
@@ -136,8 +136,8 @@ public class MessageEnumTests
             .Select(member => $"{member.GetType().Name}.{member}")
             .ToList();
 
-        Assert.That(missing, Is.Empty, "Name its holes record with [Holes(typeof(…Holes))]:\n  " +
-                                       string.Join("\n  ", missing));
+        string listed = string.Join("\n  ", missing);
+        Assert.That(missing, Is.Empty, $"Name its holes record with [Holes(typeof(…Holes))]:\n  {listed}");
     }
 
     /// <summary>A message's holes are filled by name.</summary>
@@ -147,7 +147,7 @@ public class MessageEnumTests
         var tenMinutes = new CacheTtl("10m");
 
         Assert.That(MessageText.Format(ConfigErrorMessage.UnknownCacheTtl, tenMinutes),
-            Is.EqualTo("Unknown LLM_CACHE_TTL '10m'. Use 5m or 1h."));
+            Is.EqualTo("Unknown CacheTtl '10m'. Use 5m or 1h."));
     }
 
     /// <summary>A hole with no value throws, naming the member and the hole.</summary>
@@ -167,7 +167,7 @@ public class MessageEnumTests
     public void Template_KeepsTheHolesForAStructuredLogger()
     {
         Assert.That(MessageText.Template(ConfigErrorMessage.UnknownCacheTtl),
-            Is.EqualTo("Unknown LLM_CACHE_TTL '{Value}'. Use 5m or 1h."));
+            Is.EqualTo("Unknown CacheTtl '{Value}'. Use 5m or 1h."));
         Assert.That(MessageText.Holes(MessageText.Template(ConfigErrorMessage.UnknownCacheTtl)),
             Is.EqualTo(new[] { "Value" }));
     }

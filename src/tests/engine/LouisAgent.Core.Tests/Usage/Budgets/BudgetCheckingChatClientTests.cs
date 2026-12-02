@@ -1,4 +1,5 @@
 using LouisAgent.Choices;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Prompting.Providers;
 using LouisAgent.Core.Usage.Budgets;
@@ -94,7 +95,8 @@ public class BudgetCheckingChatClientTests
     {
         var model = new FakeChatClient(_ => ReadAFile(), _ => Say("never"));
         var engine = AgentEngine.CreateBuilder(new MarkdownSkillProvider(TestPaths.SampleSkills), model,
-            TestPaths.Agent()).WithToolsets(TestPaths.Toolsets(TestPaths.Agent(), [TestToolset.Files.Wire()])).Build();
+                TestPaths.Agent(), new EngineLimits())
+            .WithToolsets(TestPaths.Toolsets(TestPaths.Agent(), [TestToolset.Files.Wire()])).Build();
         var check = new ScriptedCheck(asked => asked == 1 ? BudgetVerdict.Go : new BudgetVerdict(ChatCap, []));
         using var turn = UsageScope.Begin(check: check);
 

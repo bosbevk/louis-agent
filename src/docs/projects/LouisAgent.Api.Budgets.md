@@ -112,7 +112,7 @@ A put asks every reason to refuse a budget before it keeps one, and answers each
 body that isn't a budget, read strictly so an unknown scope or a missing field counts, is refused first. Then a budget
 whose id isn't the one in its address, so a page can't change one budget by sending another. Then every problem the
 budget names about itself, all at once in one answer, the limit, the warnings and a visitor's budget that covers more
-than a day. Last, a budget for each visitor on a host with no `VISITOR_SALT`: with no salt no visitor is tagged, so
+than a day. Last, a budget for each visitor on a host with no `Api:Door:VisitorSalt`: with no salt no visitor is tagged, so
 such a budget could never be read. Only then is it kept.
 
 ![A put, step by step: every reason to refuse a budget asked first, then it's kept](diagrams/LouisAgent.Api.Budgets-flow.svg)
@@ -162,7 +162,7 @@ limit, and, for a day or a month, when it opens again, at the next UTC midnight 
 warn budget at its limit doesn't stop: it warns a last time at the whole limit and lets the request go. A host that
 keeps no ledger has no running total, and then nothing is stopped. The check says which it is (`Counted`), so the
 budgets' list carries it (`BudgetsReply.Counted`) and the budgets page shows a line over the budgets saying they stop
-nothing, and the host warns once in its log as it maps the routes, naming `USAGE_LEDGER` and `LOG_DIRECTORY`.
+nothing, and the host warns once in its log as it maps the routes, naming `Agent:UsageLedger` and `Agent:LogDirectory`.
 
 As it answers, the check counts what each budget did today for the admin's page (`BudgetsToday`): each warning it
 gave and each request it stopped. The list route hands the counts back beside the budgets, as `BudgetToday`, one for

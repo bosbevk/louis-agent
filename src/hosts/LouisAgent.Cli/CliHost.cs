@@ -1,5 +1,7 @@
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Hosting.Builder;
+using LouisAgent.Core.Hosting.Builder.ProgramFiles;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
 namespace LouisAgent.Cli;
@@ -20,8 +22,11 @@ public static class CliHost
     /// Answers the prompt you gave and stops, or opens a chat if you gave none, on the host the builder made: it
     /// starts the host, chats on its context, then stops and disposes the host, even when the chat fails.
     /// </summary>
-    public static Task RunCliAsync(this IHost host, string[] args) =>
-        host.RunAgentAsync((context, stopping) => ChatAsync(args, context, stopping));
+    public static Task RunCliAsync(this IHost host, string[] args)
+    {
+        AppSettingsFile.Require(host.Services.GetRequiredService<IHostEnvironment>());
+        return host.RunAgentAsync((context, stopping) => ChatAsync(args, context, stopping));
+    }
 
     /// <summary>
     /// Answers the one prompt given, or opens a chat on the host's engine, until the host is stopping.

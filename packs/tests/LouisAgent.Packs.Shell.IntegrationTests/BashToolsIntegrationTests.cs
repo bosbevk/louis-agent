@@ -15,7 +15,7 @@ public class BashToolsIntegrationTests
     public void SetUp()
     {
         _root = Directory.CreateTempSubdirectory("bash-tools-").FullName;
-        _tools = new BashTools(_root);
+        _tools = new BashTools(_root, new ScriptInterpreters());
     }
 
     [TearDown]
@@ -33,7 +33,7 @@ public class BashToolsIntegrationTests
     [Test]
     public void FindBash_NeverReturnsTheWslStub()
     {
-        var bash = BashRunner.FindBash();
+        var bash = BashRunner.FindBash(null);
         Outside.Tool(bash is not null, "bash is not installed");
 
         Assert.That(bash, Does.Not.Contain("System32").IgnoreCase);
@@ -147,5 +147,5 @@ public class BashToolsIntegrationTests
         Assert.That(info, Does.Match("git: (available|missing)"));
     }
 
-    private static void RequireBash() => Outside.Tool(BashRunner.FindBash() is not null, "bash is not installed");
+    private static void RequireBash() => Outside.Tool(BashRunner.FindBash(null) is not null, "bash is not installed");
 }

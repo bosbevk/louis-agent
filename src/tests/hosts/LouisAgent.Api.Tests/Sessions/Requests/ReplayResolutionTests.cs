@@ -1,4 +1,7 @@
+using LouisAgent.Api.Config.Limits;
 using LouisAgent.Api.Sessions.Requests;
+using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Sessions.Replay;
 using LouisAgent.SessionStream.Wire.Requests;
 
@@ -7,7 +10,7 @@ namespace LouisAgent.Api.Tests.Sessions.Requests;
 /// <summary>
 /// What an eval session does with the web is decided here, never by the runner (ADR 0029), one test per rule in the
 /// order the rules apply. A session is an eval only when it sends <c>replay</c>, even an empty <c>{}</c>, since a run
-/// tag rides on every fix session too.
+/// tag rides on every fix session too, and a tag longer than the host's length is refused.
 /// </summary>
 public class ReplayResolutionTests
 {
@@ -290,10 +293,12 @@ public class ReplayResolutionTests
     [Test]
     public void ReplayOf_IsATag_ShortAndPrintable()
     {
-        Assert.That(Request(replay: new ReplayRequest("replay", new string('x', 200))).InvalidTag(), Is.Null);
-        Assert.That(Request(replay: new ReplayRequest("replay", new string('x', 201))).InvalidTag(),
-            Is.EqualTo("replay.of"));
-        Assert.That(Request(replay: new ReplayRequest("replay", "a\nb")).InvalidTag(), Is.EqualTo("replay.of"));
-        Assert.That(Request().InvalidTag(), Is.Null);
+        var limits = new ApiLimits { TagLength = 100 };
+
+        Assert.That(Request(replay: new ReplayRequest("replay", new string('x', 100))).InvalidTag(limits), Is.Null);
+        Assert.That(Request(replay: new ReplayRequest("replay", new string('x', 101))).InvalidTag(limits),
+            Is.EqualTo("replay.of"), "longer than the host's length");
+        Assert.That(Request(replay: new ReplayRequest("replay", "a\nb")).InvalidTag(limits), Is.EqualTo("replay.of"));
+        Assert.That(Request().InvalidTag(limits), Is.Null);
     }
 }

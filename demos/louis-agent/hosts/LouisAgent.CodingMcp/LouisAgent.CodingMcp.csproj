@@ -6,6 +6,8 @@
         <RootNamespace>LouisAgent.CodingMcp</RootNamespace>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
+        <!-- The developer's secrets, outside the repository, which a Development run reads. -->
+        <UserSecretsId>louis-agent</UserSecretsId>
     </PropertyGroup>
 
     <ItemGroup>
@@ -14,6 +16,11 @@
             <ProjectReference Include="..\..\..\..\src\engine\LouisAgent.Core.Telemetry\LouisAgent.Core.Telemetry.csproj" />
 <ProjectReference Include="..\..\..\..\src\hosts\LouisAgent.Mcp\LouisAgent.Mcp.csproj" />
         <ProjectReference Include="..\LouisAgent.Coding.Catalog\LouisAgent.Coding.Catalog.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <!-- Every setting's default, and a local run's own, beside the program, as a web host has them. -->
+        <None Update="appsettings*.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     </ItemGroup>
 
 </Project>

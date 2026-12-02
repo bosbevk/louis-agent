@@ -6,7 +6,7 @@
   "flow": {
     "nodes": [
       { "id": "you", "label": "You, with a clone", "icon": "user", "tone": "blue", "shape": "terminal" },
-      { "id": "copy", "label": "Copy the settings\nadd your keys", "icon": "settings", "tone": "amber" },
+      { "id": "copy", "label": "Your keys in\nyour user secrets", "icon": "settings", "tone": "amber" },
       { "id": "build", "label": "Build the solution\nrun core's tests", "icon": "code", "tone": "green" },
       { "id": "cli", "label": "Start the CLI", "icon": "message", "tone": "green" },
       { "id": "template", "label": "Turn on the\ncommit template", "icon": "branch", "tone": "green" },

@@ -46,8 +46,8 @@ dotnet run --project demos/louis-agent/hosts/LouisAgent.Orchestrator -- --once  
 ```
 
 The tests cover the feed, the SSE client and `FIX-RESULT`, the decisions, loading the runbooks, the comms log, and the
-git checks against a throwaway repository. A run needs a service (`ORCHESTRATOR_SERVICE_ROOT`) and a louis-agent API
-(`LOUIS_AGENT_URL`, `LOUIS_AGENT_API_KEY`), and spends real money on both agents' models, so ask first.
+git checks against a throwaway repository. A run needs a service (`Orchestrator:ServiceRoot`) and a louis-agent API
+(`Orchestrator:LouisAgentUrl`, `Orchestrator:LouisAgentApiKey`), and spends real money on both agents' models, so ask first.
 `agent-comms.md` then shows what it decided and what it sent.
 
 ## Before you ask for a review

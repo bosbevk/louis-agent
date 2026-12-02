@@ -1,54 +1,52 @@
 using LouisAgent.Core.Config;
-using Microsoft.Extensions.AI;
 using LouisAgent.Core.Llm;
+using LouisAgent.Core.Tests.Config.Settings;
+using Microsoft.Extensions.AI;
 
 namespace LouisAgent.Core.Tests.Config;
 
+/// <summary>
+/// One model profile: what it is read as from its section, and what its words resolve to: tools, thinking, the
+/// prompt cache and its lifetime, and the retries.
+/// </summary>
 public class LlmOptionsTests
 {
-    private static Func<string, string?> Env(params (string, string)[] values)
-    {
-        var dict = values.ToDictionary(v => v.Item1, v => v.Item2);
-        return name => dict.GetValueOrDefault(name);
-    }
-
+    /// <summary>A profile's settings are read from its section, the provider in lower case.</summary>
     [Test]
-    public void FromEnvironment_ReadsExplicitSettings()
+    public void AProfilesSettings_AreRead_TheProviderInLowerCase()
     {
-        var o = LlmOptions.FromEnvironment(Env(
-            ("LLM_PROVIDER", "Ollama"), ("LLM_MODEL", "qwen2.5-coder"), ("LLM_ENDPOINT", "http://h:1"),
-            ("LLM_API_KEY", "k"), ("LLM_SUPPORTS_TOOLS", "false")));
+        var profile = BoundSettings.Llm(("Profiles:local:Provider", "Ollama"),
+            ("Profiles:local:Model", "qwen2.5-coder"), ("Profiles:local:Endpoint", "http://h:1"),
+            ("Profiles:local:ApiKey", "k"), ("Profiles:local:SupportsTools", "false")).Profiles["local"];
 
-        Assert.That(o.Provider, Is.EqualTo("ollama"));
-        Assert.That(o.Model, Is.EqualTo("qwen2.5-coder"));
-        Assert.That(o.Endpoint, Is.EqualTo("http://h:1"));
-        Assert.That(o.ApiKey, Is.EqualTo("k"));
-        Assert.That(o.ResolveSupportsTools(), Is.False);
+        Assert.That((profile.Provider, profile.Model, profile.Endpoint, profile.ApiKey),
+            Is.EqualTo(("ollama", "qwen2.5-coder", "http://h:1", "k")));
+        Assert.That(profile.ResolveSupportsTools(), Is.False);
     }
 
+    /// <summary>The cache, its lifetime and the retries are read from the profile's section.</summary>
     [Test]
-    public void FromEnvironment_InfersProviderFromModelWhenUnset()
+    public void TheCacheAndTheRetries_AreRead()
     {
-        Assert.That(LlmOptions.FromEnvironment(Env(("LLM_MODEL", "claude-haiku-4-5-20251001"))).Provider,
-            Is.EqualTo("anthropic"));
-        Assert.That(LlmOptions.FromEnvironment(Env(("LLM_MODEL", "llama3.2"))).Provider, Is.EqualTo("ollama"));
-        Assert.That(LlmOptions.FromEnvironment(Env()).Provider, Is.EqualTo("anthropic"));
+        var profile = BoundSettings.Llm(("Profiles:fast:Cache", "off"), ("Profiles:fast:CacheTtl", "1h"),
+            ("Profiles:fast:MaxRetries", "5")).Profiles["fast"];
+
+        Assert.That((profile.ResolveCache(), profile.ResolveCacheTtl(), profile.MaxRetries),
+            Is.EqualTo((false, CacheLifetime.OneHour, 5)));
     }
 
+    /// <summary>A busy moment is asked again twice when the profile says nothing, the SDK's own number.</summary>
     [Test]
-    public void FromEnvironment_AnthropicFallsBackToAnthropicApiKey()
-    {
-        var o = LlmOptions.FromEnvironment(Env(("LLM_PROVIDER", "anthropic"), ("ANTHROPIC_API_KEY", "a")));
-        Assert.That(o.ApiKey, Is.EqualTo("a"));
-    }
+    public void TheRetries_AreTwo_WhenNoneIsGiven() =>
+        Assert.That(BoundSettings.Llm(("Profiles:fast:Model", "m")).Profiles["fast"].MaxRetries,
+            Is.EqualTo(LlmOptions.DefaultMaxRetries));
 
+    /// <summary>The key is never in the profile as the log shows it.</summary>
     [Test]
-    public void ToString_NeverContainsTheApiKey()
-    {
-        var o = new LlmOptions { ApiKey = "super-secret" };
-        Assert.That(o.ToString(), Does.Not.Contain("super-secret"));
-    }
+    public void ToString_NeverContainsTheApiKey() =>
+        Assert.That(new LlmOptions { ApiKey = "super-secret" }.ToString(), Does.Not.Contain("super-secret"));
 
+    /// <summary>The model gets tools as given, else not for an Ollama model known to refuse them, else yes.</summary>
     [TestCase("ollama", "llama2", null, false)]
     [TestCase("ollama", "deepseek-r1:8b", null, false)]
     [TestCase("ollama", "qwen2.5-coder", null, false)]
@@ -59,18 +57,17 @@ public class LlmOptionsTests
     public void ResolveSupportsTools_UsesOverrideThenModelHeuristic(string provider, string model, bool? over,
         bool expected)
     {
-        var o = new LlmOptions
+        var profile = new LlmOptions
         {
             Provider = provider,
             Model = model,
             SupportsTools = over
         };
-        Assert.That(o.ResolveSupportsTools(), Is.EqualTo(expected));
-    }
-}
 
-public class ThinkingTests
-{
+        Assert.That(profile.ResolveSupportsTools(), Is.EqualTo(expected));
+    }
+
+    /// <summary>Thinking is medium on Anthropic and off elsewhere, unless the profile names a level.</summary>
     [TestCase("anthropic", null, ReasoningEffort.Medium)]
     [TestCase("ollama", null, null)]
     [TestCase("anthropic", "off", null)]
@@ -79,22 +76,22 @@ public class ThinkingTests
     public void ResolveThinking_DefaultsPerProviderAndHonoursSetting(string provider, string? setting,
         ReasoningEffort? expected)
     {
-        var o = new LlmOptions
+        var profile = new LlmOptions
         {
             Provider = provider,
             Thinking = setting
         };
-        Assert.That(o.ResolveThinking(), Is.EqualTo(expected));
+
+        Assert.That(profile.ResolveThinking(), Is.EqualTo(expected));
     }
 
+    /// <summary>A thinking word it doesn't take is refused, naming the setting.</summary>
     [Test]
-    public void ResolveThinking_UnknownValue_Throws()
-    {
-        var ex = Assert.Throws<ArgumentException>(() => new LlmOptions { Thinking = "lots" }.ResolveThinking());
-        Assert.That(ex!.Message, Does.Contain("LLM_THINKING"));
-    }
+    public void ResolveThinking_UnknownValue_Throws() =>
+        Assert.That(() => new LlmOptions { Thinking = "lots" }.ResolveThinking(),
+            Throws.ArgumentException.With.Message.Contain("Thinking 'lots'"));
 
-    // F4 step 3: the prompt-cache settings.
+    /// <summary>The prompt cache is on unless the profile turns it off.</summary>
     [TestCase(null, true)]
     [TestCase("on", true)]
     [TestCase("ON", true)]
@@ -103,6 +100,7 @@ public class ThinkingTests
     public void ResolveCache_OnUnlessOff(string? setting, bool expected) =>
         Assert.That(new LlmOptions { Cache = setting }.ResolveCache(), Is.EqualTo(expected));
 
+    /// <summary>The cached prefix lives five minutes unless the profile asks for an hour.</summary>
     [TestCase(null, CacheLifetime.FiveMinutes)]
     [TestCase("5m", CacheLifetime.FiveMinutes)]
     [TestCase("1h", CacheLifetime.OneHour)]
@@ -110,38 +108,13 @@ public class ThinkingTests
     public void ResolveCacheTtl_FiveMinutesUnlessAnHour(string? setting, CacheLifetime expected) =>
         Assert.That(new LlmOptions { CacheTtl = setting }.ResolveCacheTtl(), Is.EqualTo(expected));
 
+    /// <summary>A cache word it doesn't take is refused, saying what it does take.</summary>
     [Test]
     public void CacheSettings_BadValues_SayWhatIsAllowed()
     {
         Assert.That(() => new LlmOptions { Cache = "maybe" }.ResolveCache(),
-            Throws.ArgumentException.With.Message.Contain("LLM_CACHE 'maybe'").And.Message.Contain("on or off"));
+            Throws.ArgumentException.With.Message.Contain("Cache 'maybe'").And.Message.Contain("on or off"));
         Assert.That(() => new LlmOptions { CacheTtl = "10m" }.ResolveCacheTtl(),
-            Throws.ArgumentException.With.Message.Contain("LLM_CACHE_TTL '10m'").And.Message.Contain("5m or 1h"));
+            Throws.ArgumentException.With.Message.Contain("CacheTtl '10m'").And.Message.Contain("5m or 1h"));
     }
-
-    [Test]
-    public void CacheSettings_AreReadFromTheEnvironment()
-    {
-        var o = LlmOptions.FromEnvironment(name =>
-            name switch { "LLM_CACHE" => "off", "LLM_CACHE_TTL" => "1h", _ => null });
-
-        Assert.That((o.ResolveCache(), o.ResolveCacheTtl()), Is.EqualTo((false, CacheLifetime.OneHour)));
-    }
-
-    /// <summary>
-    /// LLM_MAX_RETRIES (F8): how many more times a busy moment is asked again, unset the SDK's own two; zero asks once.
-    /// </summary>
-    [TestCase(null, 2)]
-    [TestCase("0", 0)]
-    [TestCase(" 5 ", 5)]
-    public void MaxRetries_IsReadFromTheEnvironment(string? setting, int retries) =>
-        Assert.That(LlmOptions.FromEnvironment(name => name == "LLM_MAX_RETRIES" ? setting : null).MaxRetries,
-            Is.EqualTo(retries));
-
-    /// <summary>A count that isn't one stops start-up, naming the setting.</summary>
-    [TestCase("many")]
-    [TestCase("-1")]
-    public void MaxRetries_ThatIsntACount_IsRefused(string setting) =>
-        Assert.That(() => LlmOptions.FromEnvironment(name => name == "LLM_MAX_RETRIES" ? setting : null),
-            Throws.ArgumentException.With.Message.Contain("LLM_MAX_RETRIES").And.Message.Contain(setting));
 }

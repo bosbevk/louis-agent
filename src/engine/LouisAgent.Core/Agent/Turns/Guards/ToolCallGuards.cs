@@ -8,7 +8,7 @@ using LouisAgent.Core.Agent.Messages;
 using LouisAgent.Core.Agent.Messages.Holes.Calls;
 using LouisAgent.Core.Agent.Messages.Holes.Summaries;
 using LouisAgent.Core.Agent.Tools;
-using LouisAgent.Core.Llm.Providers;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Logging;
 using LouisAgent.Core.Usage.Records;
 using Microsoft.Extensions.AI;
@@ -26,10 +26,11 @@ namespace LouisAgent.Core.Agent.Turns.Guards;
 /// <param name="summaryClient">
 /// The client for summaries: the provider's, outside the tool loop, with its own usage record and its own trace span.
 /// </param>
-/// <param name="subSessionPromptBudget">
-/// The most tokens a sub-session's prompt should reach (FX14); 0: no limit.
+/// <param name="limits">
+/// The host's limits: the answer's length a cut-off call ran into, the result past which it is summarised, and the
+/// most tokens a sub-session's prompt should reach (0: no limit).
 /// </param>
-internal sealed class ToolCallGuards(ToolRegistry registry, IChatClient summaryClient, int subSessionPromptBudget = 0)
+internal sealed class ToolCallGuards(ToolRegistry registry, IChatClient summaryClient, EngineLimits limits)
 {
     /// <summary>The guards' own lines: each call, its result, a skipped or failed call, a budget reached.</summary>
     private static readonly ILogger Log = AgentLogging.For<ToolCallGuards>();
@@ -47,7 +48,7 @@ internal sealed class ToolCallGuards(ToolRegistry registry, IChatClient summaryC
     internal static string TruncatedCallMessage => MessageText.Format(AgentToolMessage.TruncatedCall);
 
     /// <summary>What condenses a result too big to send.</summary>
-    internal OversizedResults Oversized { get; } = new(summaryClient);
+    internal OversizedResults Oversized { get; } = new(summaryClient, limits.Turns);
 
     /// <summary>
     /// Runs one tool call the loop asks for: logs it, refuses a cut-off call or one missing an argument, ends the turn
@@ -63,14 +64,14 @@ internal sealed class ToolCallGuards(ToolRegistry registry, IChatClient summaryC
         if (context.CallContent.AdditionalProperties?.ContainsKey(TruncatedCallKey) == true)
         {
             // Running it would act on partial input, e.g. half a script or a file missing its content.
-            var skipped = new ToolCallSkippedHoles(tool, LlmLimits.MaxOutputTokens);
+            var skipped = new ToolCallSkippedHoles(tool, limits.Turns.OutputTokens);
             Log.Log(LogLevel.Information, AgentLogMessage.ToolCallSkipped, skipped, tag: Tag);
-            ToolCallRecords.TruncatedToolCall(tool, arguments, LlmLimits.MaxOutputTokens);
+            ToolCallRecords.TruncatedToolCall(tool, arguments, limits.Turns.OutputTokens);
             return TruncatedCallMessage;
         }
 
         // A call that left out an argument the tool needs isn't run: the model hears what it missed, in the tool's
-        // own words with its choices, rather than the framework's "missing a value for the required parameter" (FX108).
+        // own words with its choices, rather than the framework's "missing a value for the required parameter".
         if (MissingArguments.Message(context.Function, context.Arguments) is { } missing)
         {
             var refused = new ToolCallFailedHoles(tool, nameof(MissingArguments), missing);
@@ -93,9 +94,9 @@ internal sealed class ToolCallGuards(ToolRegistry registry, IChatClient summaryC
         string text = result?.ToString() ?? string.Empty;
         var returned = new ToolCallResultHoles(tool, LogContent.Of(text, cut: LoggedResultChars));
         Log.Log(LogLevel.Information, AgentLogMessage.ToolCallResult, returned, tag: Tag);
-        // A tool that asks the person ends the turn once it succeeds, so the model waits for the answer (FX138).
+        // A tool that asks the person ends the turn once it succeeds, so the model waits for the answer.
         if (TurnEnding.Ends(context.Function, text)) context.Terminate = true;
-        if (text.Length <= OversizedResults.MaxToolResultChars) return result;
+        if (text.Length <= limits.Turns.ToolResultCharacters) return result;
 
         // An oversized result (e.g. a huge diff) would blow the model's context window on the next request.
         string? request = context.Messages.LastOrDefault(m => m.Role == ChatRole.User)?.Text;
@@ -123,7 +124,7 @@ internal sealed class ToolCallGuards(ToolRegistry registry, IChatClient summaryC
     }
 
     /// <summary>
-    /// A sub-session's prompt budget (FX14). Every tool result stays in the prompt, and every later request pays for it
+    /// A sub-session's prompt budget. Every tool result stays in the prompt, and every later request pays for it
     /// again; past Haiku 5.5's long-prompt threshold every request costs five times as much. When the next request of
     /// a sub-session's turn is expected to pass the budget (the last prompt plus its last growth), it keeps its tools
     /// with <see cref="ChatToolMode.None"/>, as the loop's final request does: the subagent answers from what it has.
@@ -135,21 +136,21 @@ internal sealed class ToolCallGuards(ToolRegistry registry, IChatClient summaryC
     /// </remarks>
     internal ChatOptions? KeepWithinPromptBudget(ChatOptions? options, UsageScope? scope)
     {
-        if (subSessionPromptBudget <= 0 || scope?.Tags.Parent is null) return options;
+        int budget = limits.Delegation.SubSessionPromptBudget;
+        if (budget <= 0 || scope?.Tags.Parent is null) return options;
         if (options?.Tools is not { Count: > 0 } || options.ToolMode == ChatToolMode.None) return options;
 
-        // Summaries and a tool's model requests run outside the loop, on their own prompts (F171.1); a sub-session's
-        // roll-up carries the subagent's tokens, not this prompt's size.
+        // Summaries and a tool's model requests run outside the loop, on their own prompts; a sub-session's roll-up
+        // carries the subagent's tokens, not this prompt's size.
         var prompts = scope.Records
             .Where(r => r.Purpose is not (UsagePurpose.Summary or UsagePurpose.Tool or UsagePurpose.SubSession))
             .Select(r => Prompt(r.Tokens)).ToList();
         if (prompts.Count == 0) return options;
         long last = prompts[^1];
         long next = last + (prompts.Count > 1 ? Math.Max(0, last - prompts[^2]) : 0);
-        if (next < subSessionPromptBudget) return options;
+        if (next < budget) return options;
 
-        var reached = new SubSessionPromptBudgetReachedHoles(Counted(last), Counted(next),
-            Counted(subSessionPromptBudget));
+        var reached = new SubSessionPromptBudgetReachedHoles(Counted(last), Counted(next), Counted(budget));
         Log.Log(LogLevel.Information, AgentLogMessage.SubSessionPromptBudgetReached, reached, tag: Tag);
         ChatOptions limited = options.Clone();
         limited.ToolMode = ChatToolMode.None;

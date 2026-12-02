@@ -96,7 +96,7 @@ This table is for looking a folder up.
 | `Usage/` | The ledger: `Records/` (a record, its tokens and cost, its purpose, the turn's scope and tags, a visitor's day among them), `Sessions/` (a host session's finished turns), `Periods/` (a day or a month a record falls in, by its UTC day), `Sinks/` (where records go: the monthly JSONL file, and the running total over it a budget reads), `Reports/` (reading a ledger back: totals, the usage text every host shows, the lifetime cost, the cache gaps) |
 | `Telemetry/` | A turn's span on our own source (`TurnSpans`, F52), the last-chance handler for a crash, and the seam for what a host does with telemetry (CL33): `IHostTelemetry` (the log sinks, start, flush) and `NoTelemetry`. The OpenTelemetry tracer and the collector's sink are `LouisAgent.Core.Telemetry`'s, handed in through `HostServices` |
 | `Pricing/` | `Prices/` (the price table and its loader, a model's prices, the cost calculator, the sink that prices each record), `Rates/` (exchange rates and their loader, the display currency; `Mappers/`: a provider's reply into our format) |
-| `Hosting/` | Bootstrap shared by every host: `AgentHost` (the flow), its context, the engine factory, `HostServices` (what a program hands in: web, telemetry, discovery, approvals), the ledger and the tools-only client at the top; `Builder/` (the one call a host's program makes, `AddLouisAgent`, and the `LouisAgentBuilder` it names its parts and catalogue on); `Discovery/` (the seam for tools found outside the engine, with its Null Object; Rider's is the ACP server's); `Engines/` (the factory's parts, which `AgentHost` assembles, the `ProfileEngineBuilder` that makes one profile's engine, the cache and the key it holds engines by), `EnvFiles/` (the .env files a host loads), `Prompts/` (the system prompt assembled from skill files), `SessionLlms/` (the LLM profiles a session may name, `LLM_SESSION_PROFILES`) |
+| `Hosting/` | Bootstrap shared by every host: `AgentHost` (the flow), its context, the engine factory, `HostServices` (what a program hands in: web, telemetry, discovery, approvals), the ledger and the tools-only client at the top; `Builder/` (the one call a host's program makes, `AddLouisAgent`, and the `LouisAgentBuilder` it names its parts and catalogue on; in `ProgramFiles/` the check that a program started in its folder); `Discovery/` (the seam for tools found outside the engine, with its Null Object; Rider's is the ACP server's); `Engines/` (the factory's parts, which `AgentHost` assembles, the `ProfileEngineBuilder` that makes one profile's engine, the cache and the key it holds engines by), `Prompts/` (the system prompt assembled from skill files), `SessionLlms/` (the LLM profiles a session may name, every one `Llm:Profiles` lists) |
 | `Config/`, `Messages/`, `Logging/` | Settings; message enums; logging (`AgentLogging`: Serilog behind `ILogger`) |
 
 ## Messages and logging
@@ -148,7 +148,7 @@ console's label: `tag: "MCP"` gives `[MCP] …`.
   Values bind to holes by name, and a missing one throws.
 - **The console is stderr only**, since stdout carries the ACP and MCP protocols. A line reads `[INFO] …`,
   `[WARN] …` or `[ERROR] …`, or carries the call's `tag:`, as `[TOOL]`, `[MCP]` or `[orchestrator]`.
-- **With `LOG_DIRECTORY`** there is a run file per process, `agent-{host}-{time}-{pid}.log`, with the console's
+- **With `Agent:LogDirectory`** there is a run file per process, `agent-{host}-{time}-{pid}.log`, with the console's
   lines and the time. The records, `oversized-tool-results.jsonl` and `truncated-tool-calls.jsonl`, are written by
   `ToolCallRecords` as JSON lines in their own shape. `RecordFormatter` writes `timestamp` and the record's fields
   in camelCase, and nothing of Serilog's, since tools read them.
@@ -171,20 +171,20 @@ Only a demo's own project under `demos/` knows its identities and packs.
 
 ## Building another agent on core
 
-- **One way in.** `AgentEngine.CreateBuilder(skills, model, options)`, a `With…` call per part, then `Build()`; a
-  new part is a property of `AgentEngineParts` and a call on the builder. `.WithToolsets(…)` gives an agent only
-  your tool objects (plus `GetToday`), instead of the toolsets a catalogue names.
+- **One way in.** `AgentEngine.CreateBuilder(skills, model, options, limits)` (the host's `EngineLimits`, bound
+  from its settings), a `With…` call per part, then `Build()`; a new part is an `AgentEngineParts` property and a
+  builder call. `.WithToolsets(…)` gives an agent only your tool objects (plus `GetToday`), not a catalogue's.
 - **Its prompt.** Build its system prompt from your own skill files, with `CompositeSkillProvider` and
   `MarkdownSkillProvider`.
-- **Its usage.** To record it, call `.WithUsage(UsageLedger.Open(options), clientFactory.CreateUsageMapper(llm))`,
+- **Its usage.** To record it: `.WithUsage(UsageLedger.Open(options, limits.Host), clientFactory.CreateUsageMapper(llm))`,
   and open a `UsageScope` per turn, with a `UsageTags` run id if it has one.
 
 `LouisAgent.Orchestrator` does exactly this, and its `Program.cs` is the example.
 
 ## Changing the LLM
 
-It is configuration only: see [MODELS.md](../../docs/MODELS.md). `LLM_PROFILE` picks `config/.env.anthropic` or
-`config/.env.ollama`.
+It is configuration only: see [MODELS.md](../../docs/MODELS.md). `Llm:Profile` picks one of the profiles a
+program's `appsettings.json` lists under `Llm:Profiles`.
 
 - **A new model also needs its prices** in each demo's `config/prices.json`. Without them its cost is recorded as
   unknown.

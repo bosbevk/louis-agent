@@ -1,3 +1,4 @@
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Logging;
 using OpenTelemetry;
 using OpenTelemetry.Resources;
@@ -11,7 +12,7 @@ namespace LouisAgent.Core.Telemetry;
 /// Sends a process's spans and log lines to an OpenTelemetry collector, when <c>OTEL_EXPORTER_OTLP_ENDPOINT</c> names
 /// one: every model request and tool call Microsoft.Extensions.AI traces, every request ASP.NET Core serves and
 /// <c>HttpClient</c> sends, and core's own turn spans (<see cref="TurnSpans.Source"/>). A host hands it to
-/// <c>AgentHost.Build</c> in its <c>HostServices</c> (CL33); with no endpoint nothing listens, so a host with no
+/// <c>AgentHost.Build</c> in its <c>HostServices</c>; with no endpoint nothing listens, so a host with no
 /// collector pays nothing. At exit the last spans and log lines go out, waiting a few seconds at most, and a crash is
 /// logged once first (<see cref="LastChance"/>), collector or not.
 /// </summary>
@@ -35,9 +36,6 @@ public sealed class OtlpTelemetry : IHostTelemetry
     private static readonly string[] Sources =
         [TurnSpans.Source.Name, "Experimental.Microsoft.Extensions.AI", "Microsoft.AspNetCore", "System.Net.Http"];
 
-    /// <summary>How long a flush waits for a collector, so a dead one never holds a host's exit.</summary>
-    private static readonly TimeSpan FlushWait = TimeSpan.FromSeconds(3);
-
     /// <summary>Guards the handle, which a host starts once but a test starts again and again.</summary>
     private static readonly Lock Gate = new();
 
@@ -47,11 +45,15 @@ public sealed class OtlpTelemetry : IHostTelemetry
     /// <summary>The last spans and log lines go out when the process ends.</summary>
     static OtlpTelemetry() => AppDomain.CurrentDomain.ProcessExit += OnExit;
 
+    /// <summary>Only the one instance is made.</summary>
     private OtlpTelemetry()
     {
     }
 
-    /// <summary>Whether a collector is named the standard way.</summary>
+    /// <summary>
+    /// Whether a collector is named the standard way: OTEL_EXPORTER_OTLP_ENDPOINT, OpenTelemetry's own variable, which
+    /// its exporter reads itself, so it stays in the environment and never becomes a setting of ours.
+    /// </summary>
     private static bool HasEndpoint =>
         !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(AgentLogging.OtlpEndpointVariable));
 
@@ -69,15 +71,25 @@ public sealed class OtlpTelemetry : IHostTelemetry
 
     /// <summary>
     /// Starts tracing for this process, or hands back the tracing already started. Disposing it sends what is left and
-    /// stops the tracer; the process's exit does that too.
+    /// stops the tracer; the process's exit does that too. A flush waits at most as long as the host's
+    /// <paramref name="limits"/> say, so a dead collector never holds a host's exit.
     /// </summary>
-    public IDisposable Start()
+    public IDisposable Start(HostLimits limits)
     {
         lock (Gate)
         {
             // Before the tracer, so a host with no collector still logs a crash.
             LastChance.Install(this);
-            return _current ??= new Tracing(Build());
+            return _current ??= new Tracing(Build(), limits);
+        }
+    }
+
+    /// <summary>How long a flush of the tracing started waits at most; none while nothing is started.</summary>
+    internal TimeSpan? StartedFlushWait
+    {
+        get
+        {
+            lock (Gate) return _current?.Limits.TelemetryFlushWait;
         }
     }
 
@@ -117,12 +129,18 @@ public sealed class OtlpTelemetry : IHostTelemetry
         AgentLogging.Flush();
     }
 
-    /// <summary>The process's tracing: its tracer, none when there is no collector.</summary>
+    /// <summary>
+    /// The process's tracing: its tracer, none when there is no collector, and the host's limits, which say how long a
+    /// flush of it waits at most.
+    /// </summary>
     /// <remarks>A class, not a record: it owns the tracer and stops it (ADR 0040).</remarks>
-    private sealed class Tracing(TracerProvider? tracer) : IDisposable
+    private sealed class Tracing(TracerProvider? tracer, HostLimits limits) : IDisposable
     {
-        /// <summary>Sends what the tracer holds, waiting a few seconds at most.</summary>
-        public void Send() => tracer?.ForceFlush((int)FlushWait.TotalMilliseconds);
+        /// <summary>The host's limits, whose flush wait keeps a dead collector from holding a host's exit.</summary>
+        public HostLimits Limits => limits;
+
+        /// <summary>Sends what the tracer holds, waiting at most the flush's wait.</summary>
+        public void Send() => tracer?.ForceFlush((int)limits.TelemetryFlushWait.TotalMilliseconds);
 
         /// <summary>Sends what is left, stops the tracer, and lets a later start begin again.</summary>
         public void Dispose()
@@ -132,7 +150,7 @@ public sealed class OtlpTelemetry : IHostTelemetry
                     _current = null;
 
             // A shutdown with a limit, so a dead collector can't hold the exit; disposing after it is then quick.
-            tracer?.Shutdown((int)FlushWait.TotalMilliseconds);
+            tracer?.Shutdown((int)limits.TelemetryFlushWait.TotalMilliseconds);
             tracer?.Dispose();
         }
     }

@@ -1,13 +1,16 @@
-namespace LouisAgent.Orchestrator.Messages;
-
 using System.ComponentModel;
+using LouisAgent.Composition.Messages;
+using LouisAgent.Orchestrator.Messages.Holes.Startup;
+
+namespace LouisAgent.Orchestrator.Messages;
 
 /// <summary>The orchestrator's exception messages.</summary>
 public enum OrchestratorErrorMessage
 {
     [Description("No runbooks for '{Service}': {Directory} does not exist.")]
+    [Holes(typeof(NoRunbooksHoles))]
     NoRunbooks,
 
-    [Description("ORCHESTRATOR_SERVICE_ROOT is required: the service's git repository.")]
+    [Description("Orchestrator:ServiceRoot is required: the service's git repository.")]
     ServiceRootRequired,
 }

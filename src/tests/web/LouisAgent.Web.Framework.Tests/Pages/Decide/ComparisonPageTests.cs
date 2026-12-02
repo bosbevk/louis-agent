@@ -1,3 +1,4 @@
+using System.Text.Json;
 using LouisAgent.Web.Docs;
 using LouisAgent.Web.Framework.Content.Comparison;
 using LouisAgent.Web.Framework.Content.Comparison.Parts;
@@ -123,13 +124,15 @@ public class ComparisonPageTests
     public void TheSecondRow_SaysWhatTheFirstAnswerNeeds()
     {
         var second = Comparisons.All[1];
-        var settings = File.ReadAllText(Path.Combine(TestPaths.RepoRoot, second.Proof));
+        using var settings = JsonDocument.Parse(File.ReadAllText(Path.Combine(TestPaths.RepoRoot, second.Proof)));
+        var ollama = settings.RootElement.GetProperty("Llm").GetProperty("Profiles").GetProperty("ollama");
 
         Assert.Multiple(() =>
         {
             Assert.That(second.Topic, Is.EqualTo("What the first answer needs"));
             Assert.That(second.Ours, Does.Contain("no key at all with a local model"));
-            Assert.That(settings, Does.Contain("no API key"));
+            Assert.That((ollama.GetProperty("Provider").GetString(), ollama.GetProperty("ApiKey").GetString()),
+                Is.EqualTo(("ollama", "")), "the local model's profile holds no key");
             Assert.That(second.AgentFramework, Does.Contain("Azure"));
             Assert.That(second.SemanticKernel, Does.Contain("Azure"));
         });

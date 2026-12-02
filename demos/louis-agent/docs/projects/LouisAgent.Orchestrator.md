@@ -75,8 +75,9 @@ The pieces:
 | `Client/LouisAgentClient.cs` | Sessions on LouisAgent.Api, SSE parsing into `AgentReply` (text, tool calls with inputs and results), `FIX-RESULT` parsing |
 | the triage pack's `Feed/JsonLinesErrorFeed` | Reads the error log, skips handled and malformed events, accepts only plain-token ids, in the triage pack so every department's workflow reads the same feed |
 | `Comms/CommsLog.cs` | The Markdown conversation log: per error, messages, replies, checks, summary; a run summary table |
-| `OrchestratorOptions.cs` | Settings |
-| `Messages/` | `OrchestratorToolMessage` (what its tools return and send louis-agent), `OrchestratorLogMessage` (its log lines: stderr, tagged `[orchestrator]`, and the run file with `LOG_DIRECTORY`), `OrchestratorErrorMessage`; in `Holes/` the records that fill the log lines, by what the orchestrator is doing (starting up, the comms log, an error event, a fix, the checks; ADR 0119) |
+| `OrchestratorSettings.cs`, `OrchestratorOptions.cs` | The `Orchestrator` section as bound, and the options it is turned into, paths made whole |
+| `appsettings.json`, `appsettings.Development.json` | Every setting it reads at its default, written from what it binds and held by `OrchestratorAppSettingsTests`; what a local run changes |
+| `Messages/` | `OrchestratorToolMessage` (what its tools return and send louis-agent), `OrchestratorLogMessage` (its log lines: stderr, tagged `[orchestrator]`, and the run file with `Agent:LogDirectory`), `OrchestratorErrorMessage`; in `Holes/` the records that fill the log lines, by what the orchestrator is doing (starting up, the comms log, an error event, a fix, the checks; ADR 0119) |
 | `demos/louis-agent/identity/LouisAgent.Identities.Coding/agents/louis-agent/voice-orchestrator.md` | The workflow every error goes through: its mode, one of the coding identity's prompts |
 | `Skills/<service>/` | `service.md` (owners, policies) and one runbook per API method — see [Runbooks](orchestrator-runbooks.md) |
 
@@ -86,10 +87,14 @@ Where it runs: as its own program beside the service it watches, in its own cont
 
 ![Where the orchestrator runs: beside the watched service, polling its error log, asking louis-agent's API for a fix and writing its records](diagrams/LouisAgent.Orchestrator-deployment.svg)
 
-`ORCHESTRATOR_SERVICE_ROOT` (required), `ORCHESTRATOR_SERVICE`, `ORCHESTRATOR_SERVICE_PROJECT`, `LOUIS_AGENT_URL`,
-`LOUIS_AGENT_API_KEY` (falls back to `AGENT_API_KEY`), `ORCHESTRATOR_STATE_DIRECTORY`, `ORCHESTRATOR_COMMS_LOG`,
-`ORCHESTRATOR_POLL_SECONDS`; the model from the usual `LLM_*` settings. No compose file sets them,
-so a run sets them by hand.
+Its settings are its `Orchestrator` section: `ServiceRoot` (required), `Service`, `ServiceProject`, `LouisAgentUrl`,
+`LouisAgentApiKey` (a secret, from the `louis-agent` user secrets; none sends none), `StateDirectory`, `CommsLog` and
+`PollInterval` (15 seconds by default, a second to a day, checked at start as core's limits are); the model from the
+usual `Llm` profile. Its `appsettings.json` names every one
+of them at its default, with core's `Agent`, `Llm` and `Limits` sections, and is copied beside the program, which
+reads it from there. `appsettings.Development.json` holds what a local run changes, its log, prices and rates paths
+and its state's folders, and its launch profile only runs it as Development. No compose file starts it, and a run sets
+`Orchestrator__ServiceRoot` by hand.
 
 ## Extending it
 

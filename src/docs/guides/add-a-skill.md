@@ -9,7 +9,7 @@
 
 A skill is something the agent can do that no built-in tool does: count the words in a text, convert a currency,
 check a file's shape. It is a folder in the skills folder, `demos/louis-agent/skills/{name}/` (or wherever
-`SKILLS_DIRECTORY` points), in the shape of the [Agent Skills](https://agentskills.io/specification) standard. The
+`Agent:SkillsDirectory` points), in the shape of the [Agent Skills](https://agentskills.io/specification) standard. The
 agent reaches every skill through one tool, `UseSkill`: called with a name alone it reads the skill, and called with
 the name and its arguments it runs it. This guide shows what goes in the folder, how the agent makes one, how you
 approve it, and how you drop one in by hand.

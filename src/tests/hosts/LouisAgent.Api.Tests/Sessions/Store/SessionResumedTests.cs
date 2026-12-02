@@ -18,7 +18,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace LouisAgent.Api.Tests.Sessions.Store;
 
 /// <summary>
-/// F43.1 step 4: a chat survives a restart. A second API over the same store, sent a chat's id it doesn't hold, reads
+/// A chat survives a restart. A second API over the same store, sent a chat's id it doesn't hold, reads
 /// the chat back, opens it again the same way, and its next turn carries the earlier ones. A visitor's chat, opened
 /// through the open door, resumes without the key, as it was used; a chat opened with the key still needs it (Louis's
 /// pick, "Visitors' own, keyed need the key"); an id no one holds is still a 404.
@@ -43,7 +43,11 @@ public class SessionResumedTests
         IChatClient model)
     {
         var app = ApiTestHost.Build(Key, model: model, moreIdentities: [Guide],
-            openDoor: new OpenDoorOptions(["guide"], 5),
+            openDoor: new OpenDoorOptions
+            {
+                Identities = ["guide"],
+                SessionsPerDay = 5
+            },
             services: (builder, _) => builder.Services.AddSingleton(store));
         await app.StartAsync();
         return (app, app.GetTestClient());
@@ -105,9 +109,9 @@ public class SessionResumedTests
     }
 
     /// <summary>
-    /// A command such as /skills is a turn that keeps nothing, so a chat that had one and lived through a restart counts
-    /// on from its last kept turn, never under a number it already used: every message after the restart is answered
-    /// and kept (FX256: the restored chat counted its kept turns, wrote its next under a used number, and stayed busy).
+    /// A command such as /skills is a turn that keeps nothing, so a chat that had one and lived through a restart
+    /// counts on from its last kept turn, never under a number it already used: every message after the restart is
+    /// answered and kept.
     /// </summary>
     [Test]
     public async Task AChatWithACommand_CountsOnAfterARestart()
@@ -135,7 +139,7 @@ public class SessionResumedTests
 
     /// <summary>
     /// A store that refuses to keep a turn never leaves the chat busy: the next message is answered, not refused as
-    /// still answering (FX256: the refusal was thrown where the turn lets the chat go, so the chat stayed busy).
+    /// still answering.
     /// </summary>
     [Test]
     public async Task AStoreThatRefusesATurn_NeverLeavesTheChatBusy()

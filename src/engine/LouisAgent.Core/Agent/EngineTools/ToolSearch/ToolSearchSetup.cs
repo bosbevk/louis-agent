@@ -27,7 +27,7 @@ internal sealed class ToolSearchSetup
 
     /// <summary>Sets up the search for an engine.</summary>
     /// <param name="search">The provider's search; none sends every tool, as a provider without one.</param>
-    /// <param name="mode">TOOL_SEARCH: on, off, or auto past a number of tools.</param>
+    /// <param name="mode">Agent:ToolSearch: on, off, or auto past a number of tools.</param>
     /// <param name="kept">The tools the toolsets keep loaded when the rest wait (<c>metadata.loaded</c>).</param>
     public ToolSearchSetup(IToolSearch? search, ToolSearchMode mode, IReadOnlySet<string>? kept)
     {

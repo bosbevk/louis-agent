@@ -1,4 +1,6 @@
 using LouisAgent.Api.Site;
+using LouisAgent.Core.Agent;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Api.Site.Places;
 using LouisAgent.Api.Site.Rendering;
 using LouisAgent.Composition.Sites;
@@ -26,14 +28,16 @@ public class SitePlacesTests
     [Route("/places")]
     public sealed class PlacesPage : ComponentBase
     {
-        protected override void BuildRenderTree(RenderTreeBuilder builder) => builder.AddMarkupContent(0,
-            "<section id=\"intro\" class=\"band\"><p class=\"topic reveal\">How it answers</p>" +
-            "<h2>Every question, day and night</h2>" +
-            "<article class=\"panel stat\" id=\"0-66-0-13\" data-piece><span class=\"stat-value chrome\">" +
-            "$0.66 → $0.13</span><span class=\"stat-note\">a benchmark run before and after prompt caching</span>" +
-            "</article>" +
-            "<button type=\"button\" id=\"the-guide\" data-card data-piece class=\"card-summary\">" +
-            "<span class=\"card-title\">The guide</span><span>Louis in the corner</span></button></section>");
+        /// <summary>The page's markup: a band with its topic and heading, a stat piece, and a card.</summary>
+        private const string Markup = """
+                                      <section id="intro" class="band"><p class="topic reveal">How it answers</p>
+                                      <h2>Every question, day and night</h2>
+                                      <article class="panel stat" id="0-66-0-13" data-piece><span class="stat-value chrome">$0.66 → $0.13</span><span class="stat-note">a benchmark run before and after prompt caching</span></article>
+                                      <button type="button" id="the-guide" data-card data-piece class="card-summary"><span class="card-title">The guide</span><span>Louis in the corner</span></button></section>
+                                      """;
+
+        /// <summary>Draws the page's markup.</summary>
+        protected override void BuildRenderTree(RenderTreeBuilder builder) => builder.AddMarkupContent(0, Markup);
     }
 
     /// <summary>The index over this assembly's routed pages, the landing's places under the home word.</summary>
@@ -66,7 +70,8 @@ public class SitePlacesTests
     public async Task MappingASite_GivesTheAgentItsPlaces()
     {
         var options = new AgentOptions { WorkspaceRoot = Path.GetTempPath() };
-        var parts = new AgentEngineFactoryParts(new FakeChatClient(), options);
+        var parts = new AgentEngineFactoryParts(new FakeChatClient(), options,
+            new AgentEngineParts(new EngineLimits()));
         var engines = new AgentEngineFactory(parts);
         var builder = WebApplication.CreateBuilder();
         builder.WebHost.UseTestServer();

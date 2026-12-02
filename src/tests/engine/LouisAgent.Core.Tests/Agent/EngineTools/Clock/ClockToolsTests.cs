@@ -1,12 +1,15 @@
-using LouisAgent.Core.Config;
 using LouisAgent.Core.Agent.EngineTools.Clock;
 using LouisAgent.Core.Sessions;
+using LouisAgent.Core.Tests.Config.Settings;
+using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
 
 namespace LouisAgent.Core.Tests.Agent.EngineTools.Clock;
 
-// F22 step 1: today's date and the time where the user is, so "this week" or "recent" isn't a guess. CL15 step 3: the
-// default zone is the host's (HOST_TIME_ZONE), not South Africa's; the Puls stack sets Africa/Johannesburg.
+/// <summary>
+/// Today's date and the time where the user is, so "this week" or "recent" isn't a guess; the default zone is the
+/// host's own setting, not any one country's.
+/// </summary>
 public class ClockToolsTests
 {
     private const string Johannesburg = "Africa/Johannesburg";
@@ -26,8 +29,8 @@ public class ClockToolsTests
     }
 
     /// <summary>
-    /// FX127: the part of the day is said, not left to the model to judge from the hour (at 01:40 the guide said "good
-    /// morning" in one chat and "good evening" in the next).
+    /// The part of the day is said, not left to the model to judge from the hour, which once gave "good morning" in
+    /// one chat and "good evening" in the next at the same hour.
     /// </summary>
     [TestCase(23, 40, "night")]
     [TestCase(3, 0, "morning")]
@@ -46,28 +49,29 @@ public class ClockToolsTests
     [Test]
     public void TheHostsZone_IsASetting_AndTheMachinesOwnWhenUnset()
     {
-        // CL15: core names no country; an invoice clerk in Berlin gets Berlin's time (CEST, UTC+2 in October).
+        // Core names no country: an invoice clerk in Berlin gets Berlin's time (CEST, UTC+2 in October).
         var time = new FakeTimeProvider(new DateTimeOffset(2026, 10, 13, 20, 15, 0, TimeSpan.Zero));
 
         Assert.That(new ClockTools(time, "Europe/Berlin").GetToday(),
             Does.StartWith("Tuesday 13 October 2026, 22:15 in Europe/Berlin"));
         Assert.That(new ClockTools(time).GetToday(), Does.Contain($" in {TimeZoneInfo.Local.Id} "),
             "unset: the machine's own zone");
-        Assert.That(
-            AgentOptions.FromEnvironment(name => name == "HOST_TIME_ZONE" ? " Africa/Johannesburg " : null)
-                .HostTimeZone, Is.EqualTo(Johannesburg));
-        Assert.That(AgentOptions.FromEnvironment(_ => null).HostTimeZone, Is.Null);
+        Assert.That(BoundSettings.Agent(("HostTimeZone", " Africa/Johannesburg ")).HostTimeZone,
+            Is.EqualTo(Johannesburg));
+        Assert.That(BoundSettings.Agent().HostTimeZone, Is.Null);
     }
 
+    /// <summary>
+    /// A misspelt zone would fall back to the machine's in silence and reach the model's place line hours off, so it
+    /// stops the host at start, naming the setting and the value.
+    /// </summary>
     [Test]
     public void AZoneThisMachineDoesntKnow_StopsTheHost_AtStartUp()
     {
-        // Review of step 3: "Africa/Johannesberg" fell back to the machine's zone in silence and reached the model's
-        // place line misspelled, two hours off on "vanaand". Every other setting refuses to start when it's wrong.
-        var error = Assert.Throws<ArgumentException>(() =>
-            AgentOptions.FromEnvironment(name => name == "HOST_TIME_ZONE" ? "Africa/Johannesberg" : null))!;
+        var error = Assert.Throws<OptionsValidationException>(() =>
+            BoundSettings.Agent(("HostTimeZone", "Africa/Johannesberg")))!;
 
-        Assert.That(error.Message, Does.Contain("HOST_TIME_ZONE").And.Contain("Africa/Johannesberg"));
+        Assert.That(error.Message, Does.Contain("Agent:HostTimeZone").And.Contain("Africa/Johannesberg"));
     }
 
     [Test]
@@ -82,7 +86,7 @@ public class ClockToolsTests
     [Test]
     public void GetToday_IsInTheUsersTimeZone_WhenTheyShareIt()
     {
-        // F22 step 2b: London is on summer time (UTC+1) in October.
+        // London is on summer time (UTC+1) in October.
         var time = new FakeTimeProvider(new DateTimeOffset(2026, 10, 13, 20, 15, 0, TimeSpan.Zero));
 
         string today;

@@ -1,4 +1,7 @@
+using LouisAgent.Api.Config.Limits;
 using LouisAgent.Api.Endpoints.Routing;
+using LouisAgent.Core.Config.Limits;
+using LouisAgent.Core.Sessions.SubSessions;
 using LouisAgent.Api.Sessions;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Prompting.Providers;
@@ -27,9 +30,11 @@ public class TurnCommandsTests
             asked = true;
             return new ChatResponse(new ChatMessage(ChatRole.Assistant, "The model's answer."));
         });
-        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent())
+        var engine = AgentEngine
+            .CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent(), new EngineLimits())
             .WithToolsets([]).WithUsage(new ListUsageSink()).Build();
-        var session = new AgentSession("sess_commands", engine, [], 0, tags);
+        var session = new AgentSession("sess_commands", engine, [], 0, tags,
+            new SubSessionRegistry(new DelegationLimits()), new ApiLimits());
         Assert.That(session.TryStartTurn(CancellationToken.None, out var turn), Is.True);
 
         var streamed = new List<string>();

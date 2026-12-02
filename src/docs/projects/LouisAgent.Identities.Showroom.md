@@ -90,7 +90,7 @@ just like the guide's widget sends the page that's in view. That website is
 
 The agent learns its places from that page. When a recording plays, its `ShowPage` calls take the mock to those
 places. Each recording moves between pages and sections. `ONLY=business` records just one business, and
-`SEND_MAIL=1` lets its booking really mail the address in `LEADS_TO`, once.
+`SEND_MAIL=1` lets its booking really mail the address in `Packs:Leads:To`, once.
 
 ### 6. Trying them live, and the guide asking them
 
@@ -98,7 +98,7 @@ The site's host adds the three after the guide, Louis's agent, so the guide stay
 its program, from the package `LouisAgent.Agents.Showroom`: `AddWheatfieldKitchen()`, `AddKoringlandAttorneys()` and
 `AddSeemeeuGuesthouse()`. Each adds only its own business's identity from this shared library, and asks for the
 leads and the site packs; the host gives the leads pack's instance. The door also opens them to visitors
-(`OPEN_IDENTITIES`), so a visitor can try a business's agent live, under the same daily cap as the guide.
+(`Api:Door:Identities`), so a visitor can try a business's agent live, under the same daily cap as the guide.
 
 The guide can ask one of them on a visitor's behalf, such as `AskAgent("seemeeu-guesthouse", …)`. The business then
 opens one level down, in its own voice, with its own packs, and with nothing it could ask further. That's because a

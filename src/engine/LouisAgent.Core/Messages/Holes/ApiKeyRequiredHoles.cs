@@ -1,4 +1,6 @@
 namespace LouisAgent.Core.Messages.Holes;
 
-/// <summary>The setting a host's key is read from, named in the refusal.</summary>
-public sealed record ApiKeyRequiredHoles(string Setting);
+/// <summary>
+/// A host that won't start without its key: the setting the key is read from, and the one that lets it serve without.
+/// </summary>
+public sealed record ApiKeyRequiredHoles(string Setting, string AuthSetting);

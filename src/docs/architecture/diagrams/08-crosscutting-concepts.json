@@ -20,7 +20,7 @@
         { "id": "test", "icon": "checks", "title": "Testing",
           "text": "Tests first, with NUnit; unit tests stay in their process, integration tests in their own projects." },
         { "id": "conf", "icon": "settings", "title": "Configuration",
-          "text": "Settings in config/.env, secrets apart, the model's in a profile, choices as enums." }
+          "text": "Settings in appsettings.json, secrets in user secrets or the vault, models as profiles, choices as enums." }
       ] }
     ],
     "links": [

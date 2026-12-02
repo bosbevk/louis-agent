@@ -28,7 +28,7 @@ password, mail and storage. It ends with the files, the settings and the tests, 
 
 ## How it works
 
-A program names the accounts as one part of its web host, `.Accounts(AccountsOptions.FromEnvironment())` among the
+A program names the accounts as one part of its web host, `.Accounts(AccountsOptions.From(builder.Configuration))`, which reads the host's `Accounts` section, among the
 others in `AddLouisAgent`. The part lives in `LouisAgent.Accounts.Hosting`, a small bridge between this library,
 which references no engine, and the API, whose stages it runs in. It does what three calls did by hand, each in its
 place:
@@ -40,7 +40,7 @@ app.MapLouisAgentAccounts();     // the routes stage: /account/*, Identity's rou
 ```
 
 The who-you-are stage runs before the API's key stage, whatever order the program names the parts in, so the key
-check reads the person the cookie names. Without `ACCOUNTS_SQL_URL`, each quietly does nothing: one warning, no
+check reads the person the cookie names. Without `Accounts:SqlUrl`, each quietly does nothing: one warning, no
 accounts, no `/account` route. With it, here's what you get.
 
 ### 1. Identity is the identity server
@@ -68,7 +68,7 @@ sliding. A call without it gets a 401, never a redirect.
 ### 4. The tenant
 
 The tenant comes from the site's address. `Tenants/TenantHost` tidies the host: lower case, no port, no `www.`.
-`HostTenantResolver` finds the row that owns that host, or falls back to `ACCOUNTS_TENANT`. `UseTenant` fills the
+`HostTenantResolver` finds the row that owns that host, or falls back to `Accounts:DefaultTenant`. `UseTenant` fills the
 request's `CurrentTenant`. Then `Store/AccountUserStore` looks a person up within that tenant, and stamps it on any new
 account. The store refuses to work without a tenant.
 
@@ -80,7 +80,7 @@ The cookie carries the tenant too (`Users/AccountClaimsFactory`; the claim's nam
 
 ### 5. A signed-in person gets past the agent's key gate
 
-A `/v1` call gets through with `AGENT_API_KEY`, or with the cookie *and* the header
+A `/v1` call gets through with the API's key, `Api:ApiKey`, or with the cookie *and* the header
 `X-Requested-With: LouisAgent.Web`. The framework's web sends that header on every call, and a form on another site
 can't. The accounts' middleware runs before the gate, so the gate already knows who the person is.
 
@@ -139,7 +139,7 @@ After that, the password alone answers 401 `RequiresTwoFactor`, and `login` take
 ### 10. Mail
 
 Mail goes through Identity's `IEmailSender<AccountUser>`. `Mail/LogEmailSender` writes the link to the log, decoded
-from Identity's HTML, and hashed unless `LOG_CONTENT=full`. A real sender would be one class behind that seam.
+from Identity's HTML, and hashed unless `Agent:LogContent` is `full`. A real sender would be one class behind that seam.
 
 ### 11. Storage
 
@@ -191,14 +191,14 @@ Accounts run inside a demo's API program, with its people and tenants in SQL Ser
 
 ![Where the accounts run: in the API's container, keeping people and tenants in the SQL Server container, and asking an outside provider when its keys are set](diagrams/LouisAgent.Accounts-deployment.svg)
 
-| Setting | File | Means |
+| Setting | Where it's set | Means |
 |---|---|---|
-| `ACCOUNTS_SQL_URL` | `.env.secrets` | The database; unset, no accounts |
-| `ACCOUNTS_TENANT` | `.env` | The tenant for a host no row names (default `site`; Puls sets `puls`) |
-| `ACCOUNTS_COOKIE_DOMAIN` | `.env` | The cookie's domain; unset, the request's host |
-| `MSSQL_SA_PASSWORD` | `.env.sql` | The PC's SQL Server, read only by `puls-sql` |
+| `Accounts:SqlUrl` | the program's user secrets, a secret | The database; unset, no accounts |
+| `Accounts:DefaultTenant` | the program's `appsettings.json` | The tenant for a host no row names (default `site`; Puls sets `puls`) |
+| `Accounts:CookieDomain` | the program's `appsettings.json` | The cookie's domain; unset, the request's host |
+| `MSSQL_SA_PASSWORD` | Puls's `.env.sql` | The PC's SQL Server, read only by `puls-sql` |
 | `ACCOUNTS_SQL_TEST_URL` | shell, CI | The integration tests' server |
-| `AUTH_{GOOGLE,MICROSOFT,LINKEDIN}_CLIENT_ID` and `_CLIENT_SECRET` | `.env.secrets` | A provider's keys; on only with both ([the guide](../guides/register-a-sign-in-provider.md)) |
+| `Accounts:{Google,Microsoft,LinkedIn}:ClientId` and `:ClientSecret` | the program's user secrets; in Azure, the vault | A provider's keys; on only with both ([the guide](../guides/register-a-sign-in-provider.md)) |
 
 **On the PC**, the server is `puls-sql`, in the Puls compose: SQL Server Developer edition, on a Docker volume. It's a
 volume because a Windows bind mount makes the non-root server crash at start-up. Its sa password is in

@@ -9,7 +9,7 @@
 tool loop, so the provider is configuration and the tools run in our containers
 ([0002](../adr/0002-messages-api-tier-with-our-own-loop.md)). Where providers differ (usage, caching, thinking,
 limits), the difference is a strategy behind one interface, `ILlmProvider`. Each provider's is in its own small
-library, which a program hands in, and `LlmClientFactory` picks the one `LLM_PROVIDER` names
+library, which a program hands in, and `LlmClientFactory` picks the one the model profile's `Provider` names
 ([0003](../adr/0003-provider-strategies.md)).
 
 **One core, thin hosts.** All behaviour lives in `LouisAgent.Core`. Each host (CLI, Rider, web and API, MCP) only maps
@@ -37,7 +37,7 @@ are sent, so the prefix stays small and cacheable ([0006](../adr/0006-toolsets-p
 
 **Safe by construction.** Model text is data, never a command ([0004](../adr/0004-arguments-as-data.md)). File tools
 stay inside the workspace and away from secrets. On a PC everything listens on `127.0.0.1`, and a host on the network
-refuses to start without its key, unless `AGENT_AUTH=off` says it's open on purpose.
+refuses to start without its key, unless its `Auth` setting set to `off` says it's open on purpose.
 
 **Agents that delegate.** A general agent (Puls) hands a task to a subagent sub-session on a peer, with only the
 toolsets it needs. An orchestrator per service asks the coding agent for fixes and verifies them

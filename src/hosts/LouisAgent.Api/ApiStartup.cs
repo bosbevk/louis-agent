@@ -8,6 +8,7 @@ using LouisAgent.Core.Guardrails.Auth;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Logging;
 using LouisAgent.Core.Messages;
+using LouisAgent.Core.Messages.Holes;
 
 namespace LouisAgent.Api;
 
@@ -26,6 +27,12 @@ public static class ApiStartup
     /// <summary>Marks that the key check has run, for the routes to see.</summary>
     private const string KeyChecked = "LouisAgent.Api.KeyChecked";
 
+    /// <summary>The key that holds the API's own key, as a host's configuration names it.</summary>
+    private const string ApiKeyKey = "Api:ApiKey";
+
+    /// <summary>The key that says whether the API may serve without its own key.</summary>
+    private const string AuthKey = "Api:Auth";
+
     /// <summary>The services the API's routes need, for the agent you built.</summary>
     public static WebApplicationBuilder AddLouisAgentApi(this WebApplicationBuilder builder, AgentHostContext host)
     {
@@ -34,18 +41,19 @@ public static class ApiStartup
     }
 
     /// <summary>
-    /// The agent can run shell commands and write files, so its calls must present AGENT_API_KEY; which calls is
-    /// AgentKeyGate's rule. Without a key the API refuses to start, here, before it listens, unless AGENT_AUTH=off says
-    /// it is open on purpose (HostAuth is core's one rule for this and for the MCP server over HTTP).
+    /// The agent can run shell commands and write files, so its calls must present <c>Api:ApiKey</c>; which calls is
+    /// AgentKeyGate's rule. Without a key the API refuses to start, here, before it listens, unless <c>Api:Auth</c> is
+    /// off on purpose (HostAuth is core's one rule for this and for the MCP server over HTTP).
     /// </summary>
     public static WebApplication UseLouisAgentKey(this WebApplication app)
     {
-        string? apiKey = HostAuth.Key(Environment.GetEnvironmentVariable("AGENT_API_KEY"));
-        switch (HostAuth.AtStartup(HostAuth.Mode(Environment.GetEnvironmentVariable("AGENT_AUTH")), apiKey))
+        var settings = app.Services.GetRequiredService<ApiSettings>();
+        string? apiKey = settings.ApiKey;
+        switch (HostAuth.AtStartup(settings.Auth, apiKey))
         {
             case HostAuthDecision.Refuse:
-                throw new InvalidOperationException(MessageText.Format(ErrorMessage.ApiKeyRequired,
-                    new { Setting = "AGENT_API_KEY" }));
+                var keyNeeded = new ApiKeyRequiredHoles(ApiKeyKey, AuthKey);
+                throw new InvalidOperationException(MessageText.Format(ErrorMessage.ApiKeyRequired, keyNeeded));
             case HostAuthDecision.StartOpen:
                 AgentLogging.LoggerFactory.CreateLogger("LouisAgent.Api").Log(LogLevel.Warning, ApiLogMessage.NoApiKey);
                 break;
@@ -69,13 +77,13 @@ public static class ApiStartup
 
         // Every route of the agent's API is mapped by ApiMap, so the route tests build what runs, and the API's own
         // admin routes on the gated group.
-        app.MapApi(host).MapAdmin(AdminOptions.FromEnvironment().AdminKey);
+        app.MapApi(host).MapAdmin(app.Services.GetRequiredService<AdminOptions>().Key);
 
         return app;
     }
 
     /// <summary>
-    /// The <c>/v1</c> group for a host's own routes (F142): a site's host maps what is its own beside the API's, marked
+    /// The <c>/v1</c> group for a host's own routes: a site's host maps what is its own beside the API's, marked
     /// with <see cref="RouteAccess"/> and answered with <c>ApiErrors</c> as the API's are. It refuses to map if your
     /// program never called <see cref="UseLouisAgentKey"/>, as the API's own routes do.
     /// </summary>

@@ -1,8 +1,11 @@
 using LouisAgent.Choices;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Agent.Toolsets;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Turns;
 using LouisAgent.Core.Agent.Turns.Guards;
+using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Pricing.Prices;
 using LouisAgent.Core.Prompting.Providers;
 using LouisAgent.Core.Sessions.Replay;
@@ -39,7 +42,8 @@ public class ChatPipelineReplayTests
     /// An engine on the model given, its requests priced into the ledger given, replaying from the folder.
     /// </summary>
     private AgentEngine Engine(IChatClient client, ListUsageSink ledger) =>
-        AgentEngine.CreateBuilder(new MarkdownSkillProvider(TestPaths.SampleSkills), client, TestPaths.Agent())
+        AgentEngine.CreateBuilder(new MarkdownSkillProvider(TestPaths.SampleSkills), client, TestPaths.Agent(),
+                new EngineLimits())
             .WithToolsets(TestPaths.Toolsets(TestPaths.Agent(), [TestToolset.Files.Wire()]))
             // Priced the way the ledger is, from a table that knows no model: a hit must still be a known 0, and a
             // live request unknown.
@@ -101,7 +105,7 @@ public class ChatPipelineReplayTests
     {
         // An oversized result is summarised by a second model request; that summary must replay too, or a free replay
         // would pay for it.
-        string path = FileOf(oversizedResult ? OversizedResults.MaxToolResultChars + 1 : 20, out string relative);
+        string path = FileOf(oversizedResult ? new TurnLimits().ToolResultCharacters + 1 : 20, out string relative);
         try
         {
             var live = oversizedResult

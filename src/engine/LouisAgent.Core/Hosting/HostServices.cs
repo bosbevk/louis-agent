@@ -1,5 +1,6 @@
 using LouisAgent.Core.Agent.Approvals;
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Hosting.Discovery;
 using LouisAgent.Core.Llm;
 using LouisAgent.Core.Llm.Providers;
@@ -10,9 +11,9 @@ using LouisAgent.Core.Web;
 namespace LouisAgent.Core.Hosting;
 
 /// <summary>
-/// What a host's program hands <see cref="AgentHost"/> besides its catalogue (CL33): how to build the web access
-/// from the settings and the replay store, the telemetry to start once the settings have loaded, and the tool
-/// discovery to start once the engine is built, and the model providers the engine may talk to (CL57). What is left
+/// What a host's program hands <see cref="AgentHost"/> besides its catalogue: how to build the web access from the
+/// settings, the replay store and the host's web limits, the telemetry to start once the settings have loaded, the
+/// tool discovery to start once the engine is built, and the model providers the engine may talk to. What is left
 /// out is the Null Object: core alone runs with no web, no tracer, no discovery and no model.
 /// </summary>
 /// <param name="Web">
@@ -31,7 +32,7 @@ namespace LouisAgent.Core.Hosting;
 /// The host's rule for which tools run, are asked about or are refused; none for <see cref="AskBeforeDestructive"/>.
 /// </param>
 public sealed record HostServices(
-    Func<AgentOptions, ReplayStore?, IWebAccess>? Web = null,
+    Func<AgentOptions, ReplayStore?, WebLimits, IWebAccess>? Web = null,
     IHostTelemetry? Telemetry = null,
     IToolDiscovery? Discovery = null,
     IReadOnlyList<ILlmProvider>? Providers = null,
@@ -53,8 +54,9 @@ public sealed record HostServices(
     public ILlmClientFactory ClientFactory() => new LlmClientFactory(Providers ?? []);
 
     /// <summary>
-    /// The web access for these settings and this store: the host's, else the one that says it isn't set up.
+    /// The web access for these settings, this store and these limits: the host's, else the one that says it isn't
+    /// set up.
     /// </summary>
-    public IWebAccess WebOrNone(AgentOptions options, ReplayStore? replay) =>
-        Web?.Invoke(options, replay) ?? NoWebAccess.Instance;
+    public IWebAccess WebOrNone(AgentOptions options, ReplayStore? replay, WebLimits limits) =>
+        Web?.Invoke(options, replay, limits) ?? new NoWebAccess(limits);
 }

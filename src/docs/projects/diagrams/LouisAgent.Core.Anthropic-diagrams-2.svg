@@ -239,7 +239,7 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <path class="seq-answer" d="M957.9 484H651.9" marker-end="url(#arrow)" />
       <circle class="seq-quiet-node" cx="957.9" cy="484" r="4.5" />
       <text class="seq-answer-words" x="804.9" y="460" text-anchor="middle">the two markers, the prefix's lifetime</text>
-      <text class="seq-answer-words" x="804.9" y="475" text-anchor="middle">from LLM_CACHE_TTL</text>
+      <text class="seq-answer-words" x="804.9" y="475" text-anchor="middle">from the profile's CacheTtl</text>
       <path class="seq-answer" d="M651.9 535H338.9" marker-end="url(#arrow)" />
       <circle class="seq-quiet-node" cx="651.9" cy="535" r="4.5" />
       <text class="seq-answer-words" x="495.4" y="526" text-anchor="middle">PromptCachingChatClient over the client</text>

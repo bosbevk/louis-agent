@@ -1,6 +1,8 @@
 using LouisAgent.Composition.Web.Messages;
 using LouisAgent.Composition.Messages;
 using System.Collections.Concurrent;
+using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Messages;
 using LouisAgent.Core.Sessions.Replay.Store;
 

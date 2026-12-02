@@ -175,6 +175,7 @@ public class ConsumerBuildsAnAgentTests
         string program = $$"""
             using LouisAgent.Core.Agent;
             using LouisAgent.Core.Config;
+            using LouisAgent.Core.Config.Limits;
             using LouisAgent.Core.Prompting.Providers;
             using LouisAgent.Testing;
             using Microsoft.Extensions.AI;
@@ -182,7 +183,7 @@ public class ConsumerBuildsAnAgentTests
             var answer = new ChatMessage(ChatRole.Assistant, "{{Answer}}");
             var model = new FakeChatClient(_ => new ChatResponse(answer));
             var options = new AgentOptions { WorkspaceRoot = Environment.CurrentDirectory };
-            var agent = AgentEngine.CreateBuilder(new CompositeSkillProvider(), model, options)
+            var agent = AgentEngine.CreateBuilder(new CompositeSkillProvider(), model, options, new EngineLimits())
                 .WithSupportsTools(false).Build();
             Console.WriteLine(await agent.ProcessPromptAsync(agent.StartConversation(), "hello"));
             """;
@@ -214,6 +215,8 @@ public class ConsumerBuildsAnAgentTests
         File.WriteAllText(Path.Combine(project, "Program.cs"), """
             using LouisAgent.Agents.Sample;
             using LouisAgent.Core.Config;
+            using LouisAgent.Core.Config.Limits;
+            using LouisAgent.Core.Config.Settings;
             using LouisAgent.Core.Hosting;
             using LouisAgent.Core.Hosting.Builder;
             using LouisAgent.Core.Llm;
@@ -228,7 +231,8 @@ public class ConsumerBuildsAnAgentTests
                 messages => new ChatResponse(new ChatMessage(ChatRole.Assistant,
                     messages.SelectMany(m => m.Contents).OfType<FunctionResultContent>().Last().Result?.ToString())));
             var options = new AgentOptions { WorkspaceRoot = Environment.CurrentDirectory, RatesUrl = null };
-            var host = AgentHost.Build(new LlmOptions(), options, new GivenModel(model), catalog);
+            var settings = new CoreSettings(options, new LlmSettings(), new EngineLimits());
+            var host = AgentHost.Build(settings, new GivenModel(model), catalog);
 
             var engine = host.Engines.GetOrCreate(catalog.ToolsetsOf(catalog.Identity("sample")!));
             Console.WriteLine(await engine.ProcessPromptAsync(engine.StartConversation(), "hello"));

@@ -5,7 +5,6 @@ using LouisAgent.UsageProbe.Messages.Holes.Ledger;
 using LouisAgent.UsageProbe.Messages.Holes.Gaps;
 using LouisAgent.UsageProbe.Messages.Holes.Culture;
 using LouisAgent.Composition.Messages;
-using LouisAgent.Core.Hosting.EnvFiles;
 using LouisAgent.Core.Llm.UsageMapping;
 using LouisAgent.Core.Pricing.Prices;
 using LouisAgent.Core.Pricing.Rates;
@@ -16,15 +15,17 @@ using LouisAgent.Core.Anthropic;
 using LouisAgent.Core.Ollama;
 using LouisAgent.Core.OpenAi;
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Settings;
 using LouisAgent.Core.Messages;
 using LouisAgent.Core.Prompting;
 using Microsoft.Extensions.AI;
+using Microsoft.Extensions.Hosting;
 using LouisAgent.Core.Llm;
 using LouisAgent.Core.Hosting;
 using LouisAgent.UsageProbe.Messages;
 
 // Prints what a provider's adapter reports in UsageDetails, streaming and not, and what its IUsageMapper makes of it.
-// Run it before trusting the usage ledger for a new provider or after upgrading an adapter (F1 step 1).
+// Run it before trusting the usage ledger for a new provider or after upgrading an adapter.
 //
 //   dotnet run --project src/tools/LouisAgent.UsageProbe [-- --lines N]
 //   dotnet run --project src/tools/LouisAgent.UsageProbe -- --think
@@ -32,15 +33,14 @@ using LouisAgent.UsageProbe.Messages;
 //   dotnet run --project src/tools/LouisAgent.UsageProbe -- --ledger <usage-YYYY-MM.jsonl>
 //       (price and total a ledger; no model call)
 //   dotnet run --project src/tools/LouisAgent.UsageProbe -- --cache-gaps <usage-YYYY-MM.jsonl>
-//       (which LLM_CACHE_TTL; F4; no model call)
+//       (which prompt-cache lifetime; no model call)
 //   dotnet run --project src/tools/LouisAgent.UsageProbe -- --host-culture [en-ZA]
-//       (write the PC's culture to config/.env; F14)
+//       (say the PC's culture, and the setting that gives it to a program)
 //
-// Uses LLM_PROVIDER / LLM_MODEL / LLM_ENDPOINT from config/.env; variables set in the shell win. Every request goes to
-// the real provider, so with Anthropic this costs money (about $0.05 on Haiku 4.5 with the default prompt). --ledger
-// only reads the file and the price table (PRICES_URL / PRICES_FILE / config/prices.json).
+// Uses the model profile Llm:Profile names in the host's settings; variables set in the shell win. Every request goes
+// to the real provider, so with Anthropic this costs money (about $0.05 on Haiku 4.5 with the default prompt).
+// --ledger only reads the file and the price table (Agent:PricesUrl or Agent:PricesFile).
 
-HostEnvironment.Load();
 // Read before the line below makes it invariant: --host-culture writes this machine's culture (the Windows region's).
 System.Globalization.CultureInfo machineCulture = System.Globalization.CultureInfo.CurrentCulture;
 // The same numbers on every machine ($0.0546, 531,265), whatever its locale.
@@ -51,34 +51,39 @@ if (Array.IndexOf(args, "--host-culture") is var cultureArg and >= 0)
     string? given = cultureArg + 1 < args.Length && !args[cultureArg + 1].StartsWith("--")
         ? args[cultureArg + 1]
         : null;
-    Environment.Exit(WriteHostCulture(given ?? machineCulture.Name));
+    Environment.Exit(SayHostCulture(given ?? machineCulture.Name));
 }
 
-if (Array.IndexOf(args, "--ledger") is var ledgerArg and >= 0)
+// --ledger and --cache-gaps each read the file named after them, and say so when none is.
+int ledgerArg = Array.IndexOf(args, "--ledger");
+if (ledgerArg >= 0 && ledgerArg + 1 >= args.Length)
 {
-    if (ledgerArg + 1 >= args.Length)
-    {
-        Console.Error.WriteLine(MessageText.Format(ProbeUserText.LedgerNeedsFile));
-        return 2;
-    }
+    Console.Error.WriteLine(MessageText.Format(ProbeUserText.LedgerNeedsFile));
+    return 2;
+}
 
-    PrintLedger(args[ledgerArg + 1], PriceTableLoader.Load(AgentOptions.FromEnvironment()));
+if (ledgerArg >= 0)
+{
+    var ledgerSettings = CoreSettingsGiven();
+    PrintLedger(args[ledgerArg + 1], PriceTableLoader.Load(ledgerSettings.Agent, ledgerSettings.Limits.Host));
     return 0;
 }
 
-if (Array.IndexOf(args, "--cache-gaps") is var gapsArg and >= 0)
+int gapsArg = Array.IndexOf(args, "--cache-gaps");
+if (gapsArg >= 0 && gapsArg + 1 >= args.Length)
 {
-    if (gapsArg + 1 >= args.Length)
-    {
-        Console.Error.WriteLine(MessageText.Format(ProbeUserText.CacheGapsNeedsFile));
-        return 2;
-    }
+    Console.Error.WriteLine(MessageText.Format(ProbeUserText.CacheGapsNeedsFile));
+    return 2;
+}
 
-    PrintCacheGaps(args[gapsArg + 1], PriceTableLoader.Load(AgentOptions.FromEnvironment()));
+if (gapsArg >= 0)
+{
+    var gapsSettings = CoreSettingsGiven();
+    PrintCacheGaps(args[gapsArg + 1], PriceTableLoader.Load(gapsSettings.Agent, gapsSettings.Limits.Host));
     return 0;
 }
 
-var llm = LlmOptions.FromEnvironment();
+var llm = CoreSettingsGiven().Llm.HostProfile();
 var factory =
     new LlmClientFactory([AnthropicProvider.Instance, OllamaProvider.Instance, OpenAiCompatibleProvider.Instance]);
 IChatClient client = factory.Create(llm);
@@ -88,14 +93,16 @@ bool anthropic = string.Equals(llm.Provider, LlmOptions.Anthropic, StringCompari
 
 // Anthropic only caches a prefix above a minimum (4,096 tokens on Haiku 4.5); small local models have small context
 // windows, so they get a short prompt.
-int lines = args.Length == 2 && args[0] == "--lines" ? int.Parse(args[1]) : anthropic ? 600 : 40;
+int promptLines = anthropic ? 600 : 40;
+int lines = args.Length == 2 && args[0] == "--lines" ? int.Parse(args[1]) : promptLines;
 string filler = string.Join("\n",
     Enumerable.Range(1, lines).Select(i => $"Reference line {i}: the quick brown fox jumps over the lazy dog."));
 string prompt = NewPrompt();
 
+string thinkingShown = thinking?.ToString() ?? "off";
+string mapperShown = mapper.GetType().Name;
 Console.WriteLine(
-    $"provider={llm.Provider} model={llm.Model} thinking={thinking?.ToString() ?? "off"} " +
-    $"mapper={mapper.GetType().Name} lines={lines}");
+    $"provider={llm.Provider} model={llm.Model} thinking={thinkingShown} mapper={mapperShown} lines={lines}");
 
 if (args.Contains("--think"))
 {
@@ -103,9 +110,9 @@ if (args.Contains("--think"))
     List<ChatMessage> puzzle =
     [
         new(ChatRole.User,
-            "Three boxes are labelled 'apples', 'oranges' and 'mixed', and every label is wrong. You may take one " +
-            "fruit from one box. Which box do you pick from, and how do you then relabel all three? Answer in two " +
-            "sentences."),
+            """
+            Three boxes are labelled 'apples', 'oranges' and 'mixed', and every label is wrong. You may take one fruit from one box. Which box do you pick from, and how do you then relabel all three? Answer in two sentences.
+            """),
     ];
     ChatResponse response = await client.GetResponseAsync(puzzle, Options());
     Console.WriteLine($"--- think, non-streaming: finish={response.FinishReason}");
@@ -190,8 +197,9 @@ async Task NonStreaming(string label, bool cache)
 void PrintThinking(IEnumerable<AIContent> contents)
 {
     var thinking = contents.OfType<TextReasoningContent>().ToList();
-    Console.WriteLine($"  thinking: {thinking.Count} block(s), {thinking.Sum(t => t.Text.Length)} chars of text, " +
-                      $"{thinking.Count(t => !string.IsNullOrEmpty(t.ProtectedData))} with a signature");
+    int characters = thinking.Sum(t => t.Text.Length);
+    int signed = thinking.Count(t => !string.IsNullOrEmpty(t.ProtectedData));
+    Console.WriteLine($"  thinking: {thinking.Count} block(s), {characters} chars of text, {signed} with a signature");
     string text = string.Concat(thinking.Select(t => t.Text)).ReplaceLineEndings(" ");
     if (text.Length > 0) Console.WriteLine($"  thinking starts: {text[..Math.Min(160, text.Length)]}");
 }
@@ -219,25 +227,28 @@ void Print(string source, UsageDetails? usage)
     }
     else
     {
-        Console.WriteLine($"  {source}: Input={Show(usage.InputTokenCount)} Output={Show(usage.OutputTokenCount)} " +
-                          $"Total={Show(usage.TotalTokenCount)} CachedInput={Show(usage.CachedInputTokenCount)} " +
-                          $"Reasoning={Show(usage.ReasoningTokenCount)}");
+        string counts = $"""
+                         Input={Show(usage.InputTokenCount)} Output={Show(usage.OutputTokenCount)} Total={Show(usage.TotalTokenCount)} CachedInput={Show(usage.CachedInputTokenCount)} Reasoning={Show(usage.ReasoningTokenCount)}
+                         """;
+        Console.WriteLine($"  {source}: {counts}");
         foreach (var (key, value) in usage.AdditionalCounts ?? [])
             Console.WriteLine($"    AdditionalCounts[{key}]={value}");
     }
 
     UsageTokens tokens = mapper.Map(usage);
-    Console.WriteLine(
-        $"  ledger: input={Show(tokens.Input)} cache_write={Show(tokens.CacheWrite)} " +
-        $"cache_read={Show(tokens.CacheRead)} output={Show(tokens.Output)} reasoning={Show(tokens.Reasoning)}");
+    string ledger = $"""
+                     input={Show(tokens.Input)} cache_write={Show(tokens.CacheWrite)} cache_read={Show(tokens.CacheRead)} output={Show(tokens.Output)} reasoning={Show(tokens.Reasoning)}
+                     """;
+    Console.WriteLine($"  ledger: {ledger}");
 }
 
 static string Show(long? count) => count?.ToString() ?? "null";
 
-// Prices a ledger (records written before F2 have no cost) and totals it per piece of work, per purpose, per run and
-// in all.
-// F14: the containers can't see the PC's region, so its culture is written once into config/.env, which they all read.
-static int WriteHostCulture(string name)
+// Prices a ledger (records written before prices were kept have no cost) and totals it per piece of work, per purpose,
+// per run and in all.
+// A host may not see the PC's region, a container never does, so the probe says the culture it finds and the setting
+// that gives it to a program; it writes no file, since this tool knows no program's folder.
+static int SayHostCulture(string name)
 {
     if (name.Length == 0)
     {
@@ -260,11 +271,14 @@ static int WriteHostCulture(string name)
         return 1;
     }
 
-    var agent = AgentOptions.FromEnvironment();
+    var cultureSettings = CoreSettingsGiven();
+    var agent = cultureSettings.Agent;
+    // The currency the host is told to show, kept before the region's own is worked out without it.
+    string? configuredCurrency = agent.DisplayCurrency;
     agent.HostCulture = name;
     agent.DisplayCurrency = null;
-    PriceTable prices = PriceTableLoader.Load(agent);
-    ExchangeRates rates = ExchangeRatesLoader.Load(agent, prices.Currency);
+    PriceTable prices = PriceTableLoader.Load(agent, cultureSettings.Limits.Host);
+    ExchangeRates rates = ExchangeRatesLoader.Load(agent, prices.Currency, cultureSettings.Limits.Host);
     DisplayCurrency display = DisplayCurrency.Resolve(agent, prices.Currency, rates);
 
     var found = new CultureFoundHoles(name, region.TwoLetterISORegionName, region.ISOCurrencySymbol,
@@ -276,20 +290,9 @@ static int WriteHostCulture(string name)
         ? MessageText.Format(ProbeUserText.RateFound, rate)
         : MessageText.Format(ProbeUserText.ShownAsCharged, asCharged));
 
-    if (EnvFile.Find(Environment.CurrentDirectory) is not { } envFile)
-    {
-        Console.Error.WriteLine(MessageText.Format(ProbeUserText.NoEnvFile));
-        return 1;
-    }
-
-    bool replaced = EnvFile.Write(envFile, "HOST_CULTURE", name,
-        MessageText.Format(ProbeUserText.HostCultureComment));
-    var updated = new HostCultureUpdatedHoles(name, envFile);
-    var added = new HostCultureAddedHoles(name, envFile);
-    Console.WriteLine(replaced
-        ? MessageText.Format(ProbeUserText.HostCultureUpdated, updated)
-        : MessageText.Format(ProbeUserText.HostCultureAdded, added));
-    if (Environment.GetEnvironmentVariable("DISPLAY_CURRENCY") is { Length: > 0 } other)
+    var line = new HostCultureLineHoles(name);
+    Console.WriteLine(MessageText.Format(ProbeUserText.HostCultureLine, line));
+    if (configuredCurrency is { } other)
     {
         var overrides = new DisplayCurrencyOverridesHoles(other);
         Console.WriteLine(MessageText.Format(ProbeUserText.DisplayCurrencyOverrides, overrides));
@@ -299,7 +302,7 @@ static int WriteHostCulture(string name)
     return 0;
 }
 
-// F4-S4: the gaps between requests that share the prefix, and what each lifetime would have cost on them.
+// The gaps between requests that share the prefix, and what each lifetime would have cost on them.
 static void PrintCacheGaps(string path, PriceTable prices)
 {
     IReadOnlyList<CacheGapGroup> groups = CacheGaps.Analyse(UsageReport.Read(path), prices);
@@ -348,8 +351,8 @@ static void PrintCacheGaps(string path, PriceTable prices)
 static void PrintLedger(string path, PriceTable prices)
 {
     var rows = UsageReport.Price(UsageReport.Read(path), prices).ToList();
-    // A sub-session's roll-up (F5) stands for requests that are rows of their own in the ledger they ran on (this one,
-    // when peers share LOG_DIRECTORY as Puls and its subagent do), so it is listed, not totalled: a turn's own line
+    // A sub-session's roll-up stands for requests that are rows of their own in the ledger they ran on (this one,
+    // when peers share a log folder as Puls and its subagent do), so it is listed, not totalled: a turn's own line
     // counts it; a ledger's totals count the requests.
     var rollUps = rows.Where(r => r.Purpose == UsagePurpose.SubSession).ToList();
     var records = rows.Except(rollUps).ToList();
@@ -378,9 +381,17 @@ static void PrintLedger(string path, PriceTable prices)
         {
             string cost = t.Cost is { } charged ? $"${charged:0.0000}" : "unknown";
             string unpriced = t.Unpriced > 0 ? $"  ({t.Unpriced} unpriced)" : "";
-            Console.WriteLine(
-                $"  {t.Key,-34} {t.Requests,8} {t.Input,11:N0} {t.CacheWrite,9:N0} {t.CacheRead,9:N0} " +
-                $"{t.Output,8:N0} {cost,10}{unpriced}");
+            string row = $"""
+                            {t.Key,-34} {t.Requests,8} {t.Input,11:N0} {t.CacheWrite,9:N0} {t.CacheRead,9:N0} {t.Output,8:N0} {cost,10}{unpriced}
+                          """;
+            Console.WriteLine(row);
         }
     }
 }
+
+// Core's settings from the probe's appsettings and the environment, as a host's builder reads them.
+static CoreSettings CoreSettingsGiven() =>
+    CoreSettingsBinding.From(Host.CreateApplicationBuilder(new HostApplicationBuilderSettings
+    {
+        ContentRootPath = AppContext.BaseDirectory
+    }).Configuration);

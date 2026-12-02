@@ -2,26 +2,23 @@ using LouisAgent.Composition.Agents;
 using LouisAgent.Composition.Packs;
 using LouisAgent.Core.Delegation.Addresses;
 using LouisAgent.Identities.Guide;
-using LouisAgent.Packs.Docs;
-using LouisAgent.Packs.Leads;
 
 namespace LouisAgent.Site.Tests.Host.Agents;
 
 /// <summary>
 /// louis-agent.dev's host adds its agents with one line each, the guide first, and the packs they share are held
-/// once: the docs and the leads packs the host's instances, the site pack built once.
+/// once, each built by the builder with its settings from the host's configuration.
 /// </summary>
 public class SiteAgentsTests
 {
     /// <summary>
     /// The site's four agents, the guide first so it is the default, on exactly the guide's three packs, each held
-    /// once, the docs and the leads packs the host's own instances.
+    /// once.
     /// </summary>
     [Test]
     public void TheSite_AddsItsFourAgents_TheGuideFirst_OnThreePacksHeldOnce()
     {
-        var docs = new DocsOptions { Root = "test-docs" };
-        var catalog = SiteCatalogue.Of(docs, new LeadsOptions { To = "a@example.test" });
+        var catalog = SiteCatalogue.ForATest();
         var guide = new GuideIdentity();
 
         Assert.Multiple(() =>
@@ -53,19 +50,22 @@ public class SiteAgentsTests
     }
 
     /// <summary>
-    /// The program serves the site, its evals and its budgets, gives the docs and the leads packs' instances, adds
-    /// the guide and the three businesses with one line each, and writes no catalogue of its own.
+    /// The program serves the site, its evals and its budgets, adds the guide and the three businesses with one line
+    /// each, and writes no catalogue of its own and no pack's settings: the builder reads those.
     /// </summary>
     [Test]
     public void TheProgram_AddsItsAgents_OneLineEach_AndWritesNoCatalogue()
     {
-        string program = File.ReadAllText(Path.Combine(TestPaths.RepoRoot, "src/site/LouisAgent.SiteApi/Program.cs"));
+        // The program and the composition it hands the builder, read as one.
+        string program = string.Concat(
+            File.ReadAllText(Path.Combine(TestPaths.RepoRoot, "src/site/LouisAgent.SiteApi/Program.cs")),
+            File.ReadAllText(Path.Combine(TestPaths.RepoRoot, "src/site/LouisAgent.SiteApi/SiteApiComposition.cs")));
 
         Assert.Multiple(() =>
         {
             Assert.That(program, Does.Contain(".Site<LouisAgent.Site.App>(").And.Contain(".Api()"));
             Assert.That(program, Does.Contain(".Evals()").And.Contain(".Budgets()"));
-            Assert.That(program, Does.Contain("new DocsPack(").And.Contain("new LeadsPack("));
+            Assert.That(program, Does.Not.Contain("new DocsPack(").And.Not.Contain("new LeadsPack("));
             Assert.That(program, Does.Contain(".AddGuide()").And.Contain(".AddWheatfieldKitchen()")
                 .And.Contain(".AddKoringlandAttorneys()").And.Contain(".AddSeemeeuGuesthouse()"));
             Assert.That(program, Does.Not.Contain("AddCatalog("));

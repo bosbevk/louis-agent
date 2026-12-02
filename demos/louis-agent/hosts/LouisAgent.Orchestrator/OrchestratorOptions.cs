@@ -1,69 +1,91 @@
-
 using LouisAgent.Composition.Messages;
-using LouisAgent.Core.Messages;
+using LouisAgent.Core.Config.Settings;
 using LouisAgent.Orchestrator.Messages;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace LouisAgent.Orchestrator;
-/// <summary>Which service this orchestrator watches and where louis-agent is; resolved once at startup.</summary>
+
+/// <summary>
+/// Which service this orchestrator watches and where louis-agent is, worked out once at start from its
+/// <c>Orchestrator</c> settings and its arguments.
+/// </summary>
 internal sealed class OrchestratorOptions
 {
-    /// <summary>ORCHESTRATOR_SERVICE: the service name, which selects Skills/{service}/ (default order-service).</summary>
+    /// <summary>The service's name, which selects Skills/{service}/.</summary>
     public string Service { get; init; } = "order-service";
 
-    /// <summary>ORCHESTRATOR_SERVICE_ROOT: the service's git repository, the same folder LouisAgent.Api uses as WORKSPACE_ROOT.</summary>
+    /// <summary>The service's git repository, the same folder the louis-agent API works in.</summary>
     public required string ServiceRoot { get; init; }
 
-    /// <summary>ORCHESTRATOR_SERVICE_PROJECT: the service's runnable project, relative to its root, for replaying requests.</summary>
+    /// <summary>The service's runnable project, relative to its root, for replaying requests.</summary>
     public string ServiceProject { get; init; } = "src/OrderService";
 
-    /// <summary>The service's error feed (logs/errors.jsonl in the service root), standing in for Exceptionless.</summary>
+    /// <summary>The service's error feed, logs/errors.jsonl in its root, standing in for Exceptionless.</summary>
     public string ErrorLogPath => Path.Combine(ServiceRoot, "logs", "errors.jsonl");
 
-    /// <summary>LOUIS_AGENT_URL: the LouisAgent.Api instance that owns this service's repository.</summary>
+    /// <summary>The louis-agent API that owns this service's repository.</summary>
     public Uri LouisAgentUrl { get; init; } = new("http://127.0.0.1:5081");
 
-    /// <summary>LOUIS_AGENT_API_KEY (falls back to AGENT_API_KEY): sent as x-api-key when set.</summary>
+    /// <summary>Sent as x-api-key when set.</summary>
     public string? LouisAgentApiKey { get; init; }
 
     /// <summary>Branch fixes must never land on directly; a human merges fix branches into it.</summary>
     public string MainBranch { get; init; } = "main";
 
-    /// <summary>ORCHESTRATOR_STATE_DIRECTORY: processed error ids, decisions and escalations (default logs/orchestrator/{service}).</summary>
+    /// <summary>Where the processed error ids, the decisions and the escalations are kept.</summary>
     public required string StateDirectory { get; init; }
 
-    /// <summary>ORCHESTRATOR_COMMS_LOG: the Markdown log of everything the agents said to each other (default {state}/agent-comms.md).</summary>
+    /// <summary>The Markdown log of what the agents said to each other, in the state folder unless given.</summary>
     public string CommsLogPath => _commsLogPath ?? Path.Combine(StateDirectory, "agent-comms.md");
-    private string? _commsLogPath;
-    public string? CommsLogOverride { init => _commsLogPath = value is null ? null : Path.GetFullPath(value); }
 
-    /// <summary>Folder holding the per-service runbook folders (the workflow itself is built into core, CL9).</summary>
+    private string? _commsLogPath;
+
+    /// <summary>The comms log's own place, when one is given.</summary>
+    public string? CommsLogOverride
+    {
+        init => _commsLogPath = value is null ? null : Path.GetFullPath(value);
+    }
+
+    /// <summary>The folder holding the per-service runbook folders.</summary>
     public required string SkillsDirectory { get; init; }
 
+    /// <summary>Whether to look at the feed once and stop, for a run by hand.</summary>
     public bool Once { get; init; }
+
+    /// <summary>How long the watch waits between looks at the error feed.</summary>
     public TimeSpan PollInterval { get; init; } = TimeSpan.FromSeconds(15);
 
-    public static OrchestratorOptions FromEnvironment(string[] args, Func<string, string?>? getVariable = null)
+    /// <summary>
+    /// The options from the program's <c>Orchestrator</c> settings and its arguments; without the service's repository
+    /// the start stops, naming the key to set.
+    /// </summary>
+    public static OrchestratorOptions From(IConfiguration configuration, string[] args)
     {
-        getVariable ??= Environment.GetEnvironmentVariable;
-        string? Get(string name) => string.IsNullOrWhiteSpace(getVariable(name)) ? null : getVariable(name)!.Trim();
+        // Bound and checked against its ranges as core's sections are, so a value out of its range stops the start.
+        var services = new ServiceCollection();
+        services.AddSingleton(configuration);
+        const string section = OrchestratorSettings.Section;
+        SettingsSection.Bind<OrchestratorSettings, OrchestratorSettingsValidator>(services, section);
+        using var provider = services.BuildServiceProvider();
+        var settings = provider.GetRequiredService<OrchestratorSettings>();
 
-        string service = Get("ORCHESTRATOR_SERVICE") ?? "order-service";
-        string serviceRoot = Get("ORCHESTRATOR_SERVICE_ROOT")
-                             ?? throw new InvalidOperationException(MessageText.Format(OrchestratorErrorMessage.ServiceRootRequired));
-        int interval = int.TryParse(Get("ORCHESTRATOR_POLL_SECONDS"), out int seconds) && seconds > 0 ? seconds : 15;
+        string serviceRoot = settings.ServiceRoot ?? throw new InvalidOperationException(
+            MessageText.Format(OrchestratorErrorMessage.ServiceRootRequired));
 
         return new OrchestratorOptions
         {
-            Service = service,
+            Service = settings.Service,
             ServiceRoot = Path.GetFullPath(serviceRoot),
-            ServiceProject = Get("ORCHESTRATOR_SERVICE_PROJECT") ?? "src/OrderService",
-            LouisAgentUrl = new Uri(Get("LOUIS_AGENT_URL") ?? "http://127.0.0.1:5081"),
-            LouisAgentApiKey = Get("LOUIS_AGENT_API_KEY") ?? Get("AGENT_API_KEY"),
-            StateDirectory = Path.GetFullPath(Get("ORCHESTRATOR_STATE_DIRECTORY") ?? Path.Combine("logs", "orchestrator", service)),
-            CommsLogOverride = Get("ORCHESTRATOR_COMMS_LOG"),
+            ServiceProject = settings.ServiceProject,
+            LouisAgentUrl = settings.LouisAgentUrl,
+            LouisAgentApiKey = settings.LouisAgentApiKey,
+            StateDirectory = Path.GetFullPath(settings.StateDirectory ??
+                                              Path.Combine("logs", "orchestrator", settings.Service)),
+            CommsLogOverride = settings.CommsLog,
             SkillsDirectory = Path.Combine(AppContext.BaseDirectory, "Skills"),
             Once = args.Contains("--once"),
-            PollInterval = TimeSpan.FromSeconds(interval),
+            PollInterval = settings.PollInterval,
         };
     }
 }

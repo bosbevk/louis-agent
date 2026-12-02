@@ -159,19 +159,21 @@ You need Docker Desktop and an [Anthropic API key](https://console.anthropic.com
 without Docker.
 
 ```bash
+dotnet user-secrets set "Llm:Profiles:anthropic:ApiKey" "your key" --id louis-agent
+dotnet user-secrets set "Api:ApiKey" "a key of your own" --id louis-agent
 cp demos/louis-agent/config/.env.example demos/louis-agent/config/.env
-cp demos/louis-agent/config/.env.secrets.example demos/louis-agent/config/.env.secrets   # set ANTHROPIC_API_KEY and AGENT_API_KEY
 # in demos/louis-agent/config/.env, set REPOSITORIES_PATH to the folder that holds your repos
+pwsh demos/louis-agent/docker/settings.ps1   # writes the containers' secrets file from your user secrets
 
 docker compose -f demos/louis-agent/docker/docker-compose.yml --env-file demos/louis-agent/config/.env up -d --build api   # web app + API
 ```
 
-Open **http://127.0.0.1:5080**. Everything listens on `127.0.0.1` only.
+Open **http://127.0.0.1:5082**. Everything listens on `127.0.0.1` only.
 
 To use it from Rider, add an agent server in the AI Assistant settings, from
 [config/rider/rider-acp.example.json](demos/louis-agent/config/rider/rider-acp.example.json); each chat gets its own
-container. To use it in a terminal, run `dotnet run --project demos/louis-agent/hosts/LouisAgent.CodingCli` for an
-interactive chat, or add `-- "your prompt"` for one shot.
+container. To use it in a terminal, run `dotnet run` in `demos/louis-agent/hosts/LouisAgent.CodingCli`, the program's own
+folder where it finds its settings, for an interactive chat, or add `-- "your prompt"` for one shot.
 
 Every setting is in [src/docs/SETUP.md](src/docs/SETUP.md), and choosing a model is in [src/docs/MODELS.md](src/docs/MODELS.md). For
 prompts to try, see the [quick start](demos/louis-agent/docs/QUICK_START_AGENT.md).

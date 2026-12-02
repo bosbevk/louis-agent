@@ -1,4 +1,5 @@
 using System.Reflection;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Prompting.Providers;
@@ -73,7 +74,7 @@ public sealed class AgentEngineSelfExtensionTests
     /// <summary>An engine with these toolsets, on a model that is never asked.</summary>
     private static AgentEngine Build(IEnumerable<object>? toolsets, bool selfExtension) =>
         AgentEngine.CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(),
-                new AgentOptions { WorkspaceRoot = Path.GetTempPath() })
+                new AgentOptions { WorkspaceRoot = Path.GetTempPath() }, new EngineLimits())
             .WithToolsets(toolsets).WithSelfExtension(selfExtension).Build();
 
     /// <summary>The engine's tools, by name.</summary>

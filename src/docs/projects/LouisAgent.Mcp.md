@@ -35,10 +35,14 @@ is the client's.
 
 ### 2. Stdio or HTTP
 
-`MCP_TRANSPORT` picks how clients reach it, and so which host it runs on. `stdio` is the default: the client starts
+`Mcp:Transport` picks how clients reach it, and so which host it runs on. `stdio` is the default: the client starts
 the server as a child process and talks to it over its input and output, on .NET's console host. `http` is
-Streamable HTTP, through `MapMcp()` on a web host behind the key, for clients on another machine. `CreateBuilder` loads
-the `.env` files before it reads the setting, so the setting may sit in them. In the container HTTP is port 8080,
+Streamable HTTP, through `MapMcp()` on a web host behind the key, for clients on another machine. Since the setting
+decides which builder is made, `CreateBuilder` reads it ahead, through a builder made only for that, so it comes from
+the same places in the same order as the real host's settings: appsettings, user secrets in Development, the
+environment (`Mcp__Transport`) and the command line (`--Mcp:Transport=http`), the later winning. The choice is kept
+on the host's services, and the MCP server registers the matching transport from it. A value that names neither
+stops the start, naming `Mcp:Transport`. In the container HTTP is port 8080,
 which shows up as `127.0.0.1:${MCP_PORT:-5090}` on your PC.
 
 The setting is read once, as the `McpTransport` enum (`McpTransportSetting`, in `Transport/`). Any other value stops
@@ -76,10 +80,11 @@ for both transports.
 
 ### 5. The key, over HTTP
 
-Over HTTP a client needs a key: `MCP_API_KEY`, or `AGENT_API_KEY` when that's not set. It's sent as `x-api-key` or
+Over HTTP a client needs a key: `Mcp:ApiKey`, the server's own, apart from the API's, so each is changed on its own.
+It's sent as `x-api-key` or
 `Authorization: Bearer`, and compared in constant time by core's `HostAuth`, the same rule the API uses.
 
-Without a key, the server refuses to start. The one exception is `AGENT_AUTH=off`, which says a machine may run it
+Without a key, the server refuses to start. The one exception is `Mcp:Auth` set to `off`, which says a machine may run it
 open on purpose; then keep it on `127.0.0.1`. Over stdio there's no key, because the client started the server
 itself as its own child process.
 
@@ -107,7 +112,8 @@ These are the types involved:
 | `McpPrimitives.cs` | What both transports publish, in one call: the engine's tools and the feeds |
 | `Tools/` | `EngineToolSync` (engine tools → MCP tools, kept in sync), `SkillsToolProvider` (the agent's guidance, `GetSkillDocumentation`) |
 | `Resources/` | `FeedResources` (feeds → resources), `ResourceScheme` (`feeds`) |
-| `Transport/` | `McpTransport` (stdio or HTTP), `McpTransportSetting` (`MCP_TRANSPORT`, read once) |
+| `Transport/` | `McpTransport` (stdio or HTTP), `McpTransportSetting` (`Mcp:Transport`, read once, ahead of the host), `ChosenTransport` (the choice kept on the host's services) |
+| `Config/` | `McpSettings`, the `Mcp` section's key and auth |
 | `Messages/` | The errors, the log lines and the words a client reads (ADR 0009) |
 
 ## Configuration
@@ -116,7 +122,8 @@ It runs in its program, in the `mcp-server` container, over stdio or on the PC's
 
 ![Where the MCP server runs: a client reaches its container over stdio or on 127.0.0.1:5090, and it reaches the collector and its folders](diagrams/LouisAgent.Mcp-deployment.svg)
 
-It uses core's settings, without any `LLM_*`, plus `MCP_TRANSPORT`, `MCP_PORT`, `MCP_API_KEY` and `AGENT_AUTH`. The
+It uses core's settings, without any `LLM_*`, plus its own `Mcp` section, `Mcp:Transport`, `Mcp:ApiKey` and
+`Mcp:Auth`, and Docker's `MCP_PORT`. The
 entry for Rider as a client is `demos/louis-agent/config/rider/rider-mcp-servers.example.json`.
 
 **In stdio mode, stdout carries the protocol**, so logging goes to stderr only.
@@ -137,7 +144,7 @@ gives 401 and the right key 200.
 
 ## Limits and plans
 
-`AGENT_AUTH=off` runs the HTTP transport with no key at all, so it's for local use only. Without it, a missing key
+`Mcp:Auth` set to `off` runs the HTTP transport with no key at all, so it's for local use only. Without it, a missing key
 stops the server before it listens, so it can't be left open by accident.
 
 It publishes every toolset the instance can load. A client can't choose only some, the way an API session names its

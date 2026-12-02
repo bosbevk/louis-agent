@@ -10,8 +10,8 @@
       { "id": "workflow", "label": "The triage workflow\nthe demo's", "icon": "branch", "tone": "blue" },
       { "id": "roles", "label": "The roles\nsorter, investigator, reviewer", "icon": "users", "tone": "violet" },
       { "id": "tools", "label": "TriageTools, RunTools\ntyped endings, the run read back", "icon": "checks", "tone": "green" },
-      { "id": "recorder", "shape": "data", "label": "FileTriageRecorder\nTRIAGE_RUNS", "icon": "folder", "tone": "amber" },
-      { "id": "people", "shape": "data", "label": "TRIAGE_PEOPLE\na case for a person", "icon": "user", "tone": "amber" }
+      { "id": "recorder", "shape": "data", "label": "FileTriageRecorder\nPacks:Triage:Runs", "icon": "folder", "tone": "amber" },
+      { "id": "people", "shape": "data", "label": "Packs:Triage:People\na case for a person", "icon": "user", "tone": "amber" }
     ],
     "edges": [
       { "from": "log", "to": "feed" },

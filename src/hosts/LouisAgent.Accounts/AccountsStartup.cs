@@ -17,7 +17,7 @@ namespace LouisAgent.Accounts;
 
 /// <summary>
 /// The accounts as building blocks your program calls beside the API's: the services, the middleware that finds the
-/// tenant and the person, and the <c>/account</c> routes. Without <c>ACCOUNTS_SQL_URL</c> every call is a quiet no:
+/// tenant and the person, and the <c>/account</c> routes. Without <c>Accounts:SqlUrl</c> every call is a quiet no:
 /// the host runs with no accounts, as it did before.
 /// </summary>
 /// <remarks>

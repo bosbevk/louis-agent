@@ -28,7 +28,7 @@
       },
       {
         "id": "sql",
-        "label": "SQL Server\nACCOUNTS_SQL_URL",
+        "label": "SQL Server\nAccounts:SqlUrl",
         "icon": "database",
         "tone": "amber",
         "group": "sql",

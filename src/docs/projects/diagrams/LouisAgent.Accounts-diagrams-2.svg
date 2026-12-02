@@ -216,7 +216,7 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <path class="pic-march" d="M268.9 234H294.9Q302.9 234 302.9 242V244Q302.9 252 294.9 252H268.9" />
       <circle class="mrq-node" cx="268.9" cy="234" r="4.5" />
       <text class="seq-call-words" x="314.9" y="239.5" text-anchor="start">CurrentTenant = row for the host, else</text>
-      <text class="seq-call-words" x="314.9" y="254.5" text-anchor="start">ACCOUNTS_TENANT</text>
+      <text class="seq-call-words" x="314.9" y="254.5" text-anchor="start">Accounts:DefaultTenant</text>
       <rect class="seq-beam seq-beam-glow" x="268.9" y="299" width="336" height="8" rx="0" />
       <rect class="seq-beam" x="268.9" y="302" width="328" height="2" rx="0" />
       <path class="pic-march" d="M268.9 303H596.9" />

@@ -13,12 +13,12 @@ using Microsoft.Extensions.AI;
 namespace LouisAgent.Core.Llm;
 
 /// <summary>
-/// Finds the provider <c>LLM_PROVIDER</c> names among the ones the host gave and builds the model client through it,
-/// wrapped for prompt caching. With no providers it says so: core alone talks to no model.
+/// Finds the provider a model profile's <c>Provider</c> names among the ones the host gave and builds the client
+/// through it, wrapped for prompt caching. With no providers it says so: core alone talks to no model.
 /// </summary>
 /// <remarks>
 /// A registry of Strategies (ADR 0003): the providers are <see cref="ILlmProvider"/>s a program composes, each in its
-/// own library, so adding one is a reference and a line in the program, and core names no SDK (CL57, ADR 0092).
+/// own library, so adding one is a reference and a line in the program, and core names no SDK (ADR 0092).
 /// Both cache settings are read here for every provider, so a mistyped value fails at start-up wherever it is set.
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0003-provider-strategies.md">ADR 0003: provider strategies</seealso>
@@ -42,7 +42,7 @@ public sealed class LlmClientFactory : ILlmClientFactory
             throw new ArgumentException(MessageText.Format(LlmErrorMessage.LlmModelRequired), nameof(options));
 
         // Innermost in the engine's pipeline, under the tool loop, so every round is marked; and asked again around
-        // the marking after a busy moment before any words (F8).
+        // the marking after a busy moment before any words.
         var marked = new PromptCachingChatClient(Provider(options).Create(options), CreatePromptCaching(options));
         return new RetryingChatClient(marked, CreateFailures(options), options.MaxRetries);
     }
@@ -53,14 +53,14 @@ public sealed class LlmClientFactory : ILlmClientFactory
     /// <summary>The provider's own way with a resumed chat's thinking once its tools moved.</summary>
     public IStaleThinking CreateStaleThinking(LlmOptions options) => Provider(options).CreateStaleThinking(options);
 
-    /// <summary>The provider's own way of letting a chat's tools wait to be found (F97.3).</summary>
+    /// <summary>The provider's own way of letting a chat's tools wait to be found.</summary>
     public IToolSearch CreateToolSearch(LlmOptions options) => Provider(options).CreateToolSearch(options);
 
-    /// <summary>The provider's own way of naming its failures (F8).</summary>
+    /// <summary>The provider's own way of naming its failures.</summary>
     public IModelFailures CreateFailures(LlmOptions options) => Provider(options).CreateFailures(options);
 
     /// <summary>
-    /// The provider's markers when <c>LLM_CACHE</c> is on; nothing when it's off, whoever the provider is.
+    /// The provider's markers when the profile's <c>Cache</c> is on; nothing when it's off, whoever the provider is.
     /// </summary>
     public IPromptCachingStrategy CreatePromptCaching(LlmOptions options)
     {

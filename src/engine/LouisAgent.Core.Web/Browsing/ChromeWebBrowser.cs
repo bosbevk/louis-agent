@@ -3,6 +3,7 @@ using LouisAgent.Composition.Messages;
 using LouisAgent.Composition.Web.Browsing;
 using LouisAgent.Composition.Web.Messages;
 using LouisAgent.Composition.Web.Messages.Holes.Rendering;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Telemetry;
 using LouisAgent.Core.Web.Browsing.Chrome;
 using PuppeteerSharp;
@@ -10,22 +11,17 @@ using PuppeteerSharp;
 namespace LouisAgent.Core.Web.Browsing;
 
 /// <summary>
-/// The headless Chrome we run, driven over the DevTools protocol by PuppeteerSharp, which connects and downloads no
-/// browser; a seam of its own, so a shop's catalogue uses the same guards as the renderer. Per visit: connect, a new
-/// page with every request it makes guarded and no WebSockets, the page loaded (<see cref="Load"/> at most) and given
-/// up to <see cref="PageSettle.Longest"/> more for its scripts to fetch what they draw, the responses a caller asked
-/// for kept, the page closed and the connection dropped. At most <see cref="MaxPages"/> pages are open at once across
-/// the process, so lookup agents don't open a tab each. A visit with a session (the cookies it starts with) or a
-/// script (one of ours, run once the page has loaded) has a browser context of its own, dropped after, and hands back
-/// the cookies the site set: one area's store never reaches another visit. A plain visit shares the browser's default
-/// context.
+/// Reads a page through the headless Chrome we run, with every request the page makes put to the same guards the
+/// renderer's are. A visit with a session or a script gets its own cookies and hands back what the site set.
 /// </summary>
 /// <param name="browserUrl">Where Chrome's DevTools answer.</param>
+/// <param name="limits">The host's web limits: the page cap and the waits.</param>
 /// <param name="resolve">How a host name becomes addresses; DNS when none is given.</param>
 /// <param name="budget">The most a whole visit may take; the load, the settle and a margin when none is given.</param>
 /// <param name="userAgent">What every page tells the site it is; Chrome's own when none is given.</param>
 public sealed class ChromeWebBrowser(
     Uri browserUrl,
+    WebLimits limits,
     Func<string, CancellationToken, Task<IPAddress[]>>? resolve = null,
     TimeSpan? budget = null,
     string? userAgent = null) : IWebBrowser
@@ -36,27 +32,32 @@ public sealed class ChromeWebBrowser(
     /// <summary>What every page this browser opens tells the site it is; null leaves Chrome's own.</summary>
     internal string? UserAgent => userAgent;
 
-    /// <summary>The most pages open at once across the process.</summary>
-    private const int MaxPages = 4;
-
-    /// <summary>The pages open now; a visit waits for a free one, and gives it back however it ends.</summary>
-    private static readonly SemaphoreSlim Pages = new(MaxPages, MaxPages);
-
-    /// <summary>The longest a page may take to load.</summary>
-    private static readonly TimeSpan Load = TimeSpan.FromSeconds(30);
-
     /// <summary>What connecting, opening and reading a page may add to the load and the settle.</summary>
     private static readonly TimeSpan Margin = TimeSpan.FromSeconds(20);
 
+    /// <summary>A normal screen's width, in pixels.</summary>
+    private const int ScreenWidth = 1920;
+
+    /// <summary>A normal screen's height, in pixels.</summary>
+    private const int ScreenHeight = 1080;
+
     /// <summary>A normal screen, so a page lays out as it would for a person; a new one for each page.</summary>
-    private static ViewPortOptions Screen() => new() { Width = 1920, Height = 1080 };
+    private static ViewPortOptions Screen() => new()
+    {
+        Width = ScreenWidth,
+        Height = ScreenHeight
+    };
+
+    /// <summary>The gate a visit waits on for a free page: the process's, for the host's cap.</summary>
+    internal SemaphoreSlim Pages => PageGate.For(limits.BrowserPages);
 
     /// <summary>
     /// The most a whole visit may take: the load and the settle have timeouts of their own, connecting, opening the
     /// page and reading it have none, so without it a render that never came back would be waited on for good.
     /// </summary>
-    private readonly TimeSpan _budget = budget ?? Load + PageSettle.Longest + Margin;
+    internal TimeSpan Budget => budget ?? limits.PageLoadTimeout + limits.PageSettleTimeout + Margin;
 
+    /// <summary>How a host name becomes addresses, for the guard and the connection.</summary>
     private readonly Func<string, CancellationToken, Task<IPAddress[]>> _resolve =
         resolve ?? ((host, ct) => Dns.GetHostAddressesAsync(host, ct));
 
@@ -67,14 +68,14 @@ public sealed class ChromeWebBrowser(
         // Past the budget the visit's token cancels, which closes its page so what hangs on it can end and free its
         // slot; the caller gets the failure and its reason at once, whether or not that happens.
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        timeout.CancelAfter(_budget);
+        timeout.CancelAfter(Budget);
         var visit = VisitWithinAsync(url, capture, session, script, readySelector, timeout.Token);
-        var clock = Task.Delay(_budget, cancellationToken);
+        var clock = Task.Delay(Budget, cancellationToken);
         if (await Task.WhenAny(visit, clock) == visit && !timeout.IsCancellationRequested) return await visit;
         if (visit.IsCompletedSuccessfully) return visit.Result;
         cancellationToken.ThrowIfCancellationRequested();
         _ = visit.ContinueWith(t => _ = t.Exception, TaskContinuationOptions.OnlyOnFaulted);
-        var budgetHoles = new RenderTimedOutHoles((int)_budget.TotalSeconds);
+        var budgetHoles = new RenderTimedOutHoles((int)Budget.TotalSeconds);
         var timedOut = new RenderFailedHoles(url.ToString(),
             MessageText.Format(WebToolMessage.RenderTimedOut, budgetHoles));
         throw new WebBrowserException(MessageText.Format(WebToolMessage.RenderFailed, timedOut));
@@ -84,7 +85,8 @@ public sealed class ChromeWebBrowser(
     private async Task<BrowserVisit> VisitWithinAsync(Uri url, Func<Uri, bool>? capture, BrowserSession? session,
         string? script, string? readySelector, CancellationToken cancellationToken)
     {
-        await Pages.WaitAsync(cancellationToken);
+        var pages = Pages;
+        await pages.WaitAsync(cancellationToken);
         try
         {
             IBrowser browser = await new ChromeConnection(browserUrl, _resolve).ConnectAsync(cancellationToken);
@@ -99,7 +101,7 @@ public sealed class ChromeWebBrowser(
         }
         finally
         {
-            Pages.Release();
+            pages.Release();
         }
     }
 
@@ -159,8 +161,9 @@ public sealed class ChromeWebBrowser(
         if (capture is not null) captured.Watch(page, capture);
 
         await GoToAsync(page, url, () => refusedPage);
-        if (capture is not null) await PageSettle.AnsweredAsync(page, captured.Answered, readySelector);
-        else await PageSettle.QuietAsync(page);
+        var settle = limits.PageSettleTimeout;
+        if (capture is not null) await PageSettle.AnsweredAsync(page, captured.Answered, readySelector, settle);
+        else await PageSettle.QuietAsync(page, settle);
         string? scriptResult = script is null ? null : await RunScriptAsync(page, url, script);
 
         await captured.ReadAsync();
@@ -174,16 +177,16 @@ public sealed class ChromeWebBrowser(
     }
 
     /// <summary>
-    /// Goes to the page; a load that fails or times out is a failure that says why, naming the address when the
-    /// guard refused the page's own.
+    /// Goes to the page within the host's load wait; a load that fails or times out is a failure that says why, naming
+    /// the address when the guard refused the page's own.
     /// </summary>
-    private static async Task GoToAsync(IPage page, Uri url, Func<string?> refusedPage)
+    private async Task GoToAsync(IPage page, Uri url, Func<string?> refusedPage)
     {
         try
         {
             var loading = new NavigationOptions
             {
-                Timeout = (int)Load.TotalMilliseconds,
+                Timeout = (int)limits.PageLoadTimeout.TotalMilliseconds,
                 WaitUntil = [WaitUntilNavigation.DOMContentLoaded],
             };
             await page.GoToAsync(url.AbsoluteUri, loading);

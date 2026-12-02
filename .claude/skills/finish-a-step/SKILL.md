@@ -44,7 +44,10 @@ The step's test passes. This takes it to a commit. Four stops come first.
 4. **Format** every C# file in the commit, in this order and once:
    1. the commit's files (`git diff --name-only`, or Rider's git status tool);
    2. Rider's own formatter on each, through its MCP server: it is the one that wraps lines to 120, which
-      `dotnet format` never does;
+      `dotnet format` never does. Leave out a file whose layout Rider breaks and wrap it by hand: an enum whose
+      members carry `[Description]` and `[Holes]` (Rider folds them onto one line, which `dotnet format` refuses),
+      and a test holding a program in a raw string (Rider pushes the program's lines far to the right). Read the
+      diff it returns, and put such a file back from git if it was formatted. It still gets steps 3 to 5;
    3. Rider's inspections on each (its file-problems or lint tool), instead of re-reading the file;
    4. the `//` and `///` lines over 120 wrapped by hand: Rider's formatter never wraps a comment (JetBrains issue
       RSRP-225809), and where no Rider runs (a cloud session) every long line is wrapped by hand;

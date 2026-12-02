@@ -22,7 +22,7 @@
       },
       {
         "id": "api",
-        "label": "LouisAgent.Api\nLOUIS_AGENT_URL, sessions over SSE",
+        "label": "LouisAgent.Api\nLouisAgentUrl, sessions over SSE",
         "icon": "server",
         "tone": "green"
       },

@@ -1,4 +1,5 @@
 using LouisAgent.Composition.Tools;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Prompting.Providers;
 using Microsoft.Extensions.AI;
@@ -33,7 +34,8 @@ public class EndsTurnTests
     /// <summary>A turn of an engine with the asking tool; all its text.</summary>
     private static async Task<string> TurnAsync(IChatClient client)
     {
-        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), client, TestPaths.Agent())
+        var engine = AgentEngine
+            .CreateBuilder(new CompositeSkillProvider(), client, TestPaths.Agent(), new EngineLimits())
             .WithToolsets([new AskingTools()]).Build();
         var text = new System.Text.StringBuilder();
         await foreach (var update in engine.StreamPromptAsync(engine.StartConversation(), "Walk me through"))

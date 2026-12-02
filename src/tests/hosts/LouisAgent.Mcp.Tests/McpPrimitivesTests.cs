@@ -1,4 +1,5 @@
 using LouisAgent.Core.Agent;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Prompting.Providers;
 using ModelContextProtocol.Server;
@@ -14,7 +15,8 @@ public class McpPrimitivesTests
 {
     /// <summary>An engine with core's tools and no model, as the server builds it.</summary>
     private static AgentEngine Engine() =>
-        AgentEngine.CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(), TestPaths.Agent()).Build();
+        AgentEngine.CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(), TestPaths.Agent(),
+            new EngineLimits()).Build();
 
     /// <summary>Each of the catalogue's feeds is published as a resource.</summary>
     [Test]

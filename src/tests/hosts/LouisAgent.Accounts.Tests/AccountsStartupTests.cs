@@ -26,10 +26,11 @@ public class AccountsStartupTests
         return builder.Build();
     }
 
+    /// <summary>With no database the host still comes up, and has no account route.</summary>
     [Test]
     public async Task WithNoDatabase_TheHostRuns_AndHasNoAccountRoute()
     {
-        var app = Build(new AccountsOptions(null, "site", null));
+        var app = Build(new AccountsOptions());
         app.UseLouisAgentAccounts();
         app.MapLouisAgentAccounts();
         await app.StartAsync();
@@ -40,11 +41,14 @@ public class AccountsStartupTests
         await app.StopAsync();
     }
 
-    /// <summary>A program that forgot the middleware is told so before it listens, not by a wrong tenant later.</summary>
+    /// <summary>
+    /// A program that forgot the middleware is told so before it listens, not by a wrong tenant later.
+    /// </summary>
     [Test]
     public void WithADatabase_MappingBeforeUse_Refuses()
     {
-        var app = Build(new AccountsOptions("Server=nowhere;Encrypt=true", "site", null));
+        var accounts = new AccountsOptions { SqlUrl = "Server=nowhere;Encrypt=true" };
+        var app = Build(accounts);
 
         var refused = Assert.Throws<InvalidOperationException>(() => app.MapLouisAgentAccounts());
 
@@ -55,7 +59,12 @@ public class AccountsStartupTests
     [Test]
     public void WithADatabase_TheServicesAreOurs()
     {
-        var app = Build(new AccountsOptions("Server=nowhere;Encrypt=true", "home", null));
+        var accounts = new AccountsOptions
+        {
+            SqlUrl = "Server=nowhere;Encrypt=true",
+            DefaultTenant = "home"
+        };
+        var app = Build(accounts);
         using var scope = app.Services.CreateScope();
 
         Assert.Multiple(() =>

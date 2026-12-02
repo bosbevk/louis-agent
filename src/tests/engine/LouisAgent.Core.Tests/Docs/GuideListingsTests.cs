@@ -1,10 +1,9 @@
 namespace LouisAgent.Core.Tests.Docs;
 
 /// <summary>
-/// The guides hold the programs a developer asks the site's guide for (FX96, Louis: "people do not have access to the
-/// source, the agent should have outputted a C# styled program.cs which you can copy paste"): the API's program is in
-/// the API guide as a C# listing the docs tool can read back whole, so the guide never answers with a path to a file
-/// nobody can open.
+/// The guides hold the programs a developer asks the site's guide for, since a visitor can't open the source: the API's
+/// program is in the API guide as a C# listing the docs tool can read back whole, so the guide never answers with a
+/// path to a file nobody can open.
 /// </summary>
 public class GuideListingsTests
 {
@@ -13,7 +12,7 @@ public class GuideListingsTests
             .ReplaceLineEndings("\n");
 
     /// <summary>
-    /// The API guide has one complete program in a C# block, on the builder (F140.2): its parts named once, the API
+    /// The API guide has one complete program in a C# block, on the builder: its parts named once, the API
     /// and the web app among them, then the stages run, then the run.
     /// </summary>
     [Test]
@@ -28,7 +27,7 @@ public class GuideListingsTests
         {
             foreach (string line in new[]
                      {
-                         "builder.AddLouisAgent(agent => agent", ".Api()", ".Site<", "AddCatalog(",
+                         "builder.AddLouisAgent(agent => agent", ".Api()", ".Site<", ".AddCoding()",
                          "app.UseLouisAgent();", "app.Run();"
                      })
                 Assert.That(listing, Does.Contain(line));

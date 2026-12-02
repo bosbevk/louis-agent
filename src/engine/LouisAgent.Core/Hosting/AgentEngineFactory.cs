@@ -6,6 +6,7 @@ using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Hosting.Messages;
 using LouisAgent.Core.Hosting.Messages.Holes;
+using LouisAgent.Core.Hosting.Messages.Holes.Llms;
 using LouisAgent.Core.Prompting;
 using LouisAgent.Core.Prompting.Roles;
 
@@ -27,12 +28,6 @@ namespace LouisAgent.Core.Hosting;
 /// </remarks>
 public sealed class AgentEngineFactory
 {
-    /// <summary>
-    /// How many profiles one instance keeps cached; past it the least recently used is dropped (a session keeps its own
-    /// engine, so dropping one never breaks a chat; the next session with that list builds it again).
-    /// </summary>
-    public const int DefaultCapacity = 16;
-
     /// <summary>What the factory is made of, as the host assembled it.</summary>
     private readonly AgentEngineFactoryParts _parts;
 
@@ -53,14 +48,15 @@ public sealed class AgentEngineFactory
         _parts = parts;
         Catalog = parts.Catalog;
         parts.Options.DefaultVoice ??= Catalog.DefaultVoice;
-        _engines = new EngineCache(parts.Capacity);
+        var defaults = parts.EngineDefaults;
+        _engines = new EngineCache(defaults.Limits.Host);
         _sessionLlms = parts.SessionLlms.ToDictionary(l => l.Name, StringComparer.Ordinal);
         // The tools read the instance's one recordings store and ledger, the ones its engines get. The web (one
         // browser, one robots policy, the search provider) is the host's to build from them; without a host's web
         // library it isn't set up.
-        var defaults = parts.EngineDefaults;
-        Context = new ToolsetContext(parts.Options, parts.Services.WebOrNone(parts.Options, defaults.Replay),
-            parts.Rates, defaults.UsageSink, defaults.Replay)
+        var web = parts.Services.WebOrNone(parts.Options, defaults.Replay, defaults.Limits.Web);
+        Context = new ToolsetContext(parts.Options, web, defaults.Limits, parts.Rates, defaults.UsageSink,
+            defaults.Replay)
         { Identities = Catalog.Identities };
         _profiles = new ProfileEngineBuilder(parts, Context);
     }
@@ -79,7 +75,7 @@ public sealed class AgentEngineFactory
         [.. Catalog.Toolsets.Where(t => t.IsAvailable(Context)).Select(t => t.Name)];
 
     /// <summary>
-    /// The LLM profiles a session can name besides the instance's own model (<c>LLM_SESSION_PROFILES</c>).
+    /// The model profiles a session can name besides the instance's own model (<c>Llm:Profiles</c>).
     /// </summary>
     public IReadOnlyList<string> SessionLlms => [.. _sessionLlms.Keys];
 

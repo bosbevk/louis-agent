@@ -183,7 +183,7 @@ The how-tos are in [guides/](guides/README.md): [Add a skill](guides/add-a-skill
 [Debug and logs](guides/debug-and-logs.md), [Common errors](guides/common-errors.md).
 
 **Known limitations** are the work log's [list](work-log.md#known-limitations); when work removes one, delete it there.
-**Further reading:** [the architecture](architecture/README.md), a demo's `config/.env.example` (settings), [the coding agent's mode](../../demos/louis-agent/identity/LouisAgent.Identities.Coding/agents/louis-agent/voice.md).
+**Further reading:** [the architecture](architecture/README.md), a program's `appsettings.json` (every setting, at its default), [the coding agent's mode](../../demos/louis-agent/identity/LouisAgent.Identities.Coding/agents/louis-agent/voice.md).
 
 ---
 [Docs index](README.md) · Previous: [Architecture](architecture/README.md) · Next: [Orchestrator runbooks](../../demos/louis-agent/docs/projects/orchestrator-runbooks.md)

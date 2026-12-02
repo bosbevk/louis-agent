@@ -25,7 +25,7 @@ the same core and asks the coding agent for fixes through the HTTP API.
 
 **The key principle: the model's provider is configuration.** Everything goes through `Microsoft.Extensions.AI`'s
 `IChatClient`, so tool calling, streaming and skills work the same on Anthropic, Ollama and OpenAI-compatible
-endpoints. Each provider is a small library a program hands in, and `LLM_PROVIDER` and `LLM_MODEL` pick among them.
+endpoints. Each provider is a small library a program hands in, and a model profile's `Provider` and `Model` pick among them.
 
 ## Quality goals
 
@@ -35,7 +35,7 @@ records in its last column.
 | # | Quality | What it means here | Held by |
 |---|---|---|---|
 | 1 | **Measured cost** | Every model request is recorded with its tokens and cost, and every answer shows it; a change to cost is proven on the ledger | [0007](../adr/0007-measure-every-request.md), [benchmarks](https://github.com/bosbevk/louis-agent/blob/pre-cl10/docs/BENCHMARKS.md) |
-| 2 | **Safety** | Model text never becomes a command; tools stay in the workspace and away from secrets; on a PC nothing listens beyond `127.0.0.1`, and a host on the network refuses to start without its key unless `AGENT_AUTH=off` | [0004](../adr/0004-arguments-as-data.md), [0005](../adr/0005-guard-the-context.md) |
+| 2 | **Safety** | Model text never becomes a command; tools stay in the workspace and away from secrets; on a PC nothing listens beyond `127.0.0.1`, and a host on the network refuses to start without its key unless its `Auth` setting is `off` | [0004](../adr/0004-arguments-as-data.md), [0005](../adr/0005-guard-the-context.md) |
 | 3 | **Provider portability** | Claude, Ollama or an OpenAI-compatible server, by configuration | [0002](../adr/0002-messages-api-tier-with-our-own-loop.md), [0003](../adr/0003-provider-strategies.md) |
 | 4 | **Explainable** | Every design decision can be explained, with what it cost (the project's goal) | [ADRs](../adr/README.md) |
 

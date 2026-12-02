@@ -1,5 +1,6 @@
 using LouisAgent.Composition.Web.Messages;
 using LouisAgent.Composition.Messages;
+using LouisAgent.Composition.Web.Choices;
 using LouisAgent.Composition.Web.Search;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Messages;
@@ -9,10 +10,12 @@ using LouisAgent.Core.Web.Search.Providers;
 namespace LouisAgent.Core.Web.Search.Setups;
 
 /// <summary>
-/// Searches the web through Tavily, the paid API the sold endpoint uses. Without the key, the model is told to set `TAVILY_API_KEY`.
+/// Searches the web through Tavily, the paid API the sold endpoint uses. Without the key, the model is told to set
+/// <c>Agent:TavilyApiKey</c>.
 /// </summary>
 /// <remarks>
-/// Strategy, with a Null Object. The sold endpoint reaches Tavily with a key; without one, the first search says what to set instead of start-up failing.
+/// Strategy, with a Null Object. The sold endpoint reaches Tavily with a key; without one, the first search says
+/// what to set instead of start-up failing.
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0024-choices-are-enums.md">ADR 0024: choices are enums</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0023-copyleft-service-beside-us.md">ADR 0023: a copyleft service may run beside us</seealso>

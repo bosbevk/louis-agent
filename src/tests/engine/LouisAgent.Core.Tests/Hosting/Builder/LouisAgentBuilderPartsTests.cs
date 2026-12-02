@@ -2,6 +2,7 @@ using LouisAgent.Composition.Sessions;
 using LouisAgent.Core.Agent.Approvals;
 using LouisAgent.Core.Agent.Tools;
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Hosting.Builder;
 using LouisAgent.Core.Hosting.Discovery;
@@ -41,7 +42,7 @@ public class LouisAgentBuilderPartsTests
     public void EachPartNamed_IsTheOneTheServicesHold()
     {
         var provider = new TestProvider();
-        Func<AgentOptions, ReplayStore?, IWebAccess> web = (_, _) => NoWebAccess.Instance;
+        Func<AgentOptions, ReplayStore?, WebLimits, IWebAccess> web = (_, _, limits) => new NoWebAccess(limits);
 
         var services = new LouisAgentBuilder()
             .Provider(provider).Provider(provider)
@@ -85,10 +86,13 @@ public class LouisAgentBuilderPartsTests
     /// <summary>A provider that hands out the fake model.</summary>
     private sealed class TestProvider : ILlmProvider
     {
+        /// <summary>The provider's name.</summary>
         public string Name => "test";
 
+        /// <summary>The fake model, whatever the profile.</summary>
         public IChatClient Create(LlmOptions options) => new FakeChatClient();
 
+        /// <summary>No prompt caching.</summary>
         public IPromptCachingStrategy CreatePromptCaching(LlmOptions options) => NoPromptCaching.Instance;
     }
 }

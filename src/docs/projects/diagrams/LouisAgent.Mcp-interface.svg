@@ -261,7 +261,7 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <rect class="cls-badge tone-teal" x="510" y="31" width="28" height="28" rx="9" />
       <text class="cls-mark" x="524" y="49.5" text-anchor="middle">E</text>
       <text class="pic-name" x="548" y="41" text-anchor="start">McpTransport</text>
-      <text class="pic-note" x="548" y="57" text-anchor="start">enum, MCP_TRANSPORT</text>
+      <text class="pic-note" x="548" y="57" text-anchor="start">enum, Mcp:Transport</text>
       <path class="cls-divide" d="M510 77H783" />
       <text class="cls-member" x="510" y="95" text-anchor="start">Stdio Http</text>
       <rect class="cls-cover" x="496" y="153" width="301" height="96" rx="14" />

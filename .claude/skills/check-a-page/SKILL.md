@@ -13,8 +13,9 @@ A test can pass on a page that looks wrong, so a change a visitor sees is looked
    browser can show Blazor's error bar on it, and a print of it came out as one page where there are four.
 3. **Never load the site inside one of its own pages in Louis's Chrome.** Chrome crashed twice during such checks,
    and a crash takes his whole browser down while he works in it.
-4. **No real key and no real mail on a local run.** Start it with `RESEND_API_KEY=not-a-real-key` and a made-up
-   `ADMIN_API_KEY`. Never type a real key into a page.
+4. **No real key and no real mail on a local run.** A Development run reads your user secrets, so start it with
+   `Packs__Leads__ApiKey=not-a-real-key` and a made-up `Api__Admin__Key`, which win over them (ADR 0139). A lead
+   sent then fails at the mail service, so only its failure is seen; say so. Never type a real key into a page.
 5. **Say what you did not look at.** A size, a page or a browser that was not checked is named when the step is
    shown. It is Louis's to look at.
 
@@ -108,8 +109,8 @@ A cloud container has no Louis's Chrome and no Windows Chrome, but Playwright an
 `viewport: { width: 1920, height: 1080 }` or `{ width: 390, height: 844 }`, which is the page's own size, so no
 frame is needed. Check `document.documentElement.scrollWidth` against the width for a sideways scroll, and read
 each picture. Start the site with made-up keys before the run command, the two of stop 4 among them, as
-`ANTHROPIC_API_KEY=not-used-for-a-page-look AGENT_API_KEY=local-look-only AGENT_AUTH=off
-RESEND_API_KEY=not-a-real-key ADMIN_API_KEY=local-look-only`. The guide then can't answer, so a look at the
+`Llm__Profiles__anthropic__ApiKey=not-used-for-a-page-look Api__ApiKey=local-look-only Api__Auth=off
+Packs__Leads__ApiKey=not-a-real-key Api__Admin__Key=local-look-only`. The guide then can't answer, so a look at the
 guide's own answers waits for Louis's Chrome.
 
 A container reaches only the hosts its network allows, and that changes what a page shows.

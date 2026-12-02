@@ -1,9 +1,11 @@
+using LouisAgent.Composition.Measures;
 using LouisAgent.Composition.Messages;
 using LouisAgent.Composition.Web.Browsing;
 using LouisAgent.Composition.Web.Fetching;
 using LouisAgent.Composition.Web.Messages;
 using LouisAgent.Composition.Web.Rendering;
 using LouisAgent.Composition.Web.Search;
+using LouisAgent.Core.Config.Limits;
 
 namespace LouisAgent.Core.Web;
 
@@ -13,18 +15,13 @@ namespace LouisAgent.Core.Web;
 /// </summary>
 /// <remarks>
 /// Null Object: the engine factory holds one of these when a host hands it no web access and asks it the same
-/// questions, so no toolset has an "if there is a web" branch.
+/// questions, so no toolset has an "if there is a web" branch. It is given the host's web limits, so the fetcher it
+/// hands out states the host's page size, as a real one would.
 /// </remarks>
-public sealed class NoWebAccess : IWebAccess
+/// <param name="limits">The host's web limits.</param>
+public sealed class NoWebAccess(WebLimits limits) : IWebAccess
 {
-    /// <summary>The one instance: it holds nothing of its own.</summary>
-    public static readonly NoWebAccess Instance = new();
-
     private static readonly string Reason = MessageText.Format(WebToolMessage.WebAccessNotSetUp);
-
-    private NoWebAccess()
-    {
-    }
 
     /// <summary>A search that answers with the reason.</summary>
     public IWebSearchProvider Search { get; } = new UnavailableSearchProvider("none", Reason);
@@ -35,8 +32,8 @@ public sealed class NoWebAccess : IWebAccess
     /// <summary>A renderer that fails every page with the reason.</summary>
     public IPageRenderer Renderer { get; } = new UnavailablePageRenderer(Reason);
 
-    /// <summary>A fetcher that fails every fetch with the reason.</summary>
-    public IPageFetcher NewFetcher() => new UnavailablePageFetcher(Reason);
+    /// <summary>A fetcher that fails every fetch with the reason, stating the host's page size.</summary>
+    public IPageFetcher NewFetcher() => new UnavailablePageFetcher(Reason, new ByteSize(limits.PageBytes));
 
     /// <summary>Nothing named, nothing ready.</summary>
     public WebSetup Setup => WebSetup.None;

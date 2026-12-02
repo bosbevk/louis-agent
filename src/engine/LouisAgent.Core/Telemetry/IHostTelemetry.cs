@@ -1,9 +1,10 @@
+using LouisAgent.Core.Config.Limits;
 using Serilog;
 
 namespace LouisAgent.Core.Telemetry;
 
 /// <summary>
-/// What a host does with telemetry at start-up, and all core knows of it (CL33): a sink for the log lines, the
+/// What a host does with telemetry at start-up, and all core knows of it: a sink for the log lines, the
 /// tracer to start once the settings have loaded, and a flush before the process ends. The engine itself only opens
 /// spans on <see cref="TurnSpans.Source"/>; whether anything listens is this seam's business.
 /// </summary>
@@ -19,9 +20,9 @@ public interface IHostTelemetry
 
     /// <summary>
     /// Starts the process's tracing, after the .env files loaded; disposing the handle stops it, the process's exit
-    /// does that too.
+    /// does that too. A flush waits at most as long as the host's <paramref name="limits"/> say.
     /// </summary>
-    IDisposable Start();
+    IDisposable Start(HostLimits limits);
 
     /// <summary>Sends what the tracer still holds, waiting a few seconds at most: a crash's last word.</summary>
     void Flush();

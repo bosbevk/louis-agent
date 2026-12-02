@@ -1,4 +1,5 @@
 using LouisAgent.Composition.Packs;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Composition.Sessions;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Delegation.Agents;
@@ -37,8 +38,12 @@ public class ShowTheAskedAnswerTests
     {
         var asker = new FakeIdentity("asker", calls: ["testprod"], relaysAnswersWhole: relays);
         IReadOnlyList<IAgentIdentity> identities = [asker, new FakeIdentity("testprod", voice: "testprod/voice-en")];
-        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), client, TestPaths.Agent())
-            .WithToolsets([new AskAgentTools(Peers, identities, "the-key", new HttpClient(Peer()))]).Build();
+        var engine = AgentEngine
+            .CreateBuilder(new CompositeSkillProvider(), client, TestPaths.Agent(), new EngineLimits())
+            .WithToolsets([
+                new AskAgentTools(Peers, identities, "the-key", new DelegationLimits(),
+                    http: new HttpClient(Peer()))
+            ]).Build();
 
         using var _ = TurnIdentity.Use(TurnIdentity.Of(asker));
         var text = new System.Text.StringBuilder();

@@ -1,5 +1,6 @@
 using System.Text.Json;
 using LouisAgent.Composition.Tools;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Prompting.Headers.Agent;
 using LouisAgent.Core.Prompting.Headers.Agent.Running;
 using LouisAgent.Core.Prompting.Languages;
@@ -7,15 +8,18 @@ using LouisAgent.Core.Prompting.Languages;
 namespace LouisAgent.Core.Tests.Prompting.Headers.Agent.Running;
 
 /// <summary>
-/// F97.1 step 4: a skill's script runs in its language with the call's arguments as JSON on stdin, never in its
-/// command line or its environment, and what it printed, or why it failed, is the answer the model reads. Each run is
-/// told apart as succeeded or not, since a draft is kept only when its example succeeds.
+/// A skill's script runs in its language with the call's arguments as JSON on stdin, never in its command line or its
+/// environment, within the host's time limit, and what it printed, or why it failed, is the answer the model reads.
+/// Each run is told apart as succeeded or not, since a draft is kept only when its example succeeds.
 /// </summary>
 public class SkillRunnerTests
 {
     private static readonly JsonElement Arguments = JsonDocument.Parse("""{ "text": "a b" }""").RootElement;
 
-    /// <summary>The script runs in the skill's language, with the arguments on stdin, inside the time limit.</summary>
+    /// <summary>A host that lets a skill's script run five seconds, not today's default.</summary>
+    private static readonly HostLimits FiveSeconds = new() { SkillScriptTimeout = TimeSpan.FromSeconds(5) };
+
+    /// <summary>The script runs in its skill's language, the arguments on stdin, inside the host's limit.</summary>
     [Test]
     public void TheScript_RunsInItsLanguage_WithTheArgumentsOnStdin()
     {
@@ -26,13 +30,26 @@ public class SkillRunnerTests
             asked = (language, script, input, limit);
             notInstalled = null;
             return new ProcessRunner.Result(0, "2\n", false);
-        });
+        }, FiveSeconds);
 
         var answer = runner.Run(WordCount(), Arguments);
 
         Assert.That(asked, Is.EqualTo((ScriptLanguage.Python, "/skills/word-count/scripts/count.py",
-            Arguments.GetRawText(), SkillRunner.TimeLimit)));
+            Arguments.GetRawText(), TimeSpan.FromSeconds(5))));
         Assert.That(answer, Is.EqualTo(new SkillAnswer(true, "2")));
+    }
+
+    /// <summary>A script stopped at the host's limit says that limit.</summary>
+    [Test]
+    public void AScriptStoppedAtTheLimit_SaysTheHostsLimit()
+    {
+        var runner = new SkillRunner((ScriptLanguage _, string _, string _, TimeSpan _, out string? notInstalled) =>
+        {
+            notInstalled = null;
+            return new ProcessRunner.Result(0, "oops", TimedOut: true);
+        }, FiveSeconds);
+
+        Assert.That(runner.Run(WordCount(), Arguments).Text, Does.Contain("5 seconds"));
     }
 
     /// <summary>A run that didn't succeed says why, and is told apart from one that did.</summary>
@@ -45,7 +62,7 @@ public class SkillRunnerTests
         {
             notInstalled = notInstalledReason;
             return notInstalledReason is null ? new ProcessRunner.Result(exitCode, "oops", timedOut) : null;
-        });
+        }, new HostLimits());
 
         var answer = runner.Run(WordCount(), Arguments);
 
@@ -60,7 +77,7 @@ public class SkillRunnerTests
         {
             notInstalled = null;
             return new ProcessRunner.Result(0, "  \n", false);
-        });
+        }, new HostLimits());
 
         var answer = runner.Run(WordCount(), Arguments);
 

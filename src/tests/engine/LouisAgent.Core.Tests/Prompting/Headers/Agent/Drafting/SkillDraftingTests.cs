@@ -1,4 +1,5 @@
 using System.Text.Json;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Composition.Tools;
 using LouisAgent.Core.Prompting.Headers.Agent.Drafting;
 using LouisAgent.Core.Prompting.Headers.Agent.Running;
@@ -7,7 +8,7 @@ using LouisAgent.Core.Prompting.Languages;
 namespace LouisAgent.Core.Tests.Prompting.Headers.Agent.Drafting;
 
 /// <summary>
-/// F97.1 step 8: a skill the agent makes is kept as a draft only once it is proved: its files read back as a skill, its
+/// A skill the agent makes is kept as a draft only once it is proved: its files read back as a skill, its
 /// example fits its parameters, and the example runs. Anything short of that leaves nothing on disk and says what to
 /// fix, as a skill library keeps a skill only after a check confirms it works.
 /// </summary>
@@ -79,7 +80,7 @@ public class SkillDraftingTests
     }
 
     /// <summary>
-    /// F97.1 step 16: a built-in skill's name is refused, so the door never has two skills of one name.
+    /// A built-in skill's name is refused, so the door never has two skills of one name.
     /// </summary>
     [Test]
     public void ABuiltInSkillsName_IsRefused()
@@ -91,7 +92,7 @@ public class SkillDraftingTests
     }
 
     /// <summary>Drafting into this test's skills folder, its scripts run by this.</summary>
-    private SkillDrafting Drafting(ScriptRun run) => new(_skills, new SkillRunner(run));
+    private SkillDrafting Drafting(ScriptRun run) => new(_skills, new SkillRunner(run, new HostLimits()));
 
     /// <summary>A script run that prints this and ends cleanly.</summary>
     private static ScriptRun Answering(string output) =>

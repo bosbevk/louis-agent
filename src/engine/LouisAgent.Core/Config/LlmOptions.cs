@@ -1,19 +1,26 @@
-
-using System.Globalization;
 using LouisAgent.Composition.Messages;
+using LouisAgent.Composition.Settings;
 using LouisAgent.Core.Config.Messages;
-using LouisAgent.Core.Config.Messages.Holes;
-using LouisAgent.Core.Messages;
+using LouisAgent.Core.Config.Messages.Holes.Llm;
 using Microsoft.Extensions.AI;
+// The data annotations' Range, the one the options validator reads.
+using SettingRange = System.ComponentModel.DataAnnotations.RangeAttribute;
 
 namespace LouisAgent.Core.Config;
+
 /// <summary>
-/// Which LLM to talk to. Changing <see cref="Provider"/>/<see cref="Model"/> is all that is needed to switch backends.
+/// One model profile, a section of <c>Llm:Profiles</c>: which provider and model to talk to, and how. Switching
+/// backends is changing its provider and model.
 /// </summary>
 public sealed class LlmOptions
 {
+    /// <summary>Anthropic's API, the default provider.</summary>
     public const string Anthropic = "anthropic";
+
+    /// <summary>A model Ollama runs, on this machine or another.</summary>
     public const string Ollama = "ollama";
+
+    /// <summary>Any server that speaks OpenAI's chat API at an endpoint given.</summary>
     public const string OpenAiCompatible = "openai-compatible";
 
     // Models known to reject tool definitions or to answer with tool-call JSON as text (qwen2); everything else is
@@ -21,29 +28,32 @@ public sealed class LlmOptions
     private static readonly string[] KnownNoToolsPrefixes =
         ["llama2", "codellama", "deepseek-r1", "deepseek-coder", "qwen2"];
 
-    /// <summary>anthropic | ollama | openai-compatible</summary>
+    /// <summary>The provider: anthropic, ollama or openai-compatible.</summary>
     public string Provider { get; set; } = Anthropic;
 
+    /// <summary>The model, by the provider's own name for it.</summary>
     public string Model { get; set; } = "claude-haiku-5-5";
 
-    /// <summary>Base URL. Defaults per provider when empty.</summary>
+    /// <summary>The provider's address; none takes the provider's own.</summary>
     public string? Endpoint { get; set; }
 
-    /// <summary>Never logged; see <see cref="ToString"/>.</summary>
+    /// <summary>The provider's key, a secret, never logged (see <see cref="ToString"/>).</summary>
     public string? ApiKey { get; set; }
 
-    /// <summary>Anthropic workspace to bill/route to; required when the API key is not scoped to a workspace.</summary>
+    /// <summary>The Anthropic workspace to bill to, needed when the key isn't scoped to one.</summary>
     public string? WorkspaceId { get; set; }
 
-    /// <summary>Explicit override for tool support; null means infer from provider/model.</summary>
+    /// <summary>Whether the model takes tools; none works it out from the provider and the model.</summary>
     public bool? SupportsTools { get; set; }
 
     /// <summary>
-    /// LLM_THINKING: off | low | medium | high. Null means medium for Anthropic and off for other providers.
+    /// How hard the model reasons before it answers: off, low, medium or high; none is medium on Anthropic and off on
+    /// the others.
     /// </summary>
     public string? Thinking { get; set; }
 
-    /// <summary>How hard the model should reason before answering; null disables thinking.</summary>
+    /// <summary>How hard the model should reason before answering; none turns thinking off.</summary>
+    /// <remarks>A switch expression on the word, one arm a value, read like a table (ADR 0051).</remarks>
     public ReasoningEffort? ResolveThinking() =>
         (Thinking ?? (Provider.Equals(Anthropic, StringComparison.OrdinalIgnoreCase) ? "medium" : "off"))
             .ToLowerInvariant() switch
@@ -52,106 +62,91 @@ public sealed class LlmOptions
             "medium" => ReasoningEffort.Medium,
             "high" => ReasoningEffort.High,
             "off" or "none" or "false" => null,
-            var other => throw new ArgumentException(MessageText.Format(ConfigErrorMessage.UnknownThinking,
-                new { Value = other })),
+            var other => throw UnknownThinking(other)
         };
 
     /// <summary>
-    /// LLM_CACHE: on | off. Null means on. Only providers with a caching strategy act on it (F4: Anthropic).
+    /// Whether requests are marked for the provider's prompt cache: on or off, on when none is given. Only a provider
+    /// with a caching strategy acts on it.
     /// </summary>
     public string? Cache { get; set; }
 
-    /// <summary>Whether to mark requests for the provider's prompt cache (F4).</summary>
+    /// <summary>Whether to mark requests for the provider's prompt cache.</summary>
     public bool ResolveCache() => (Cache ?? "on").ToLowerInvariant() switch
     {
         "on" or "true" => true,
         "off" or "false" => false,
-        var other => throw new ArgumentException(MessageText.Format(ConfigErrorMessage.UnknownCacheSetting,
-            new { Value = other })),
+        var other => throw UnknownCache(other)
     };
 
     /// <summary>
-    /// LLM_CACHE_TTL: 5m | 1h. Null means 5m. The lifetime of the cached prefix (tools + system prompt, F4's marker 1),
-    /// chosen from the measured gaps between requests that share it; the conversation's own entry (marker 2) is always
-    /// 5 minutes.
+    /// How long the cached prefix (the tools and the system prompt) lives: 5m or 1h, 5m when none is given, chosen
+    /// from the measured gaps between requests that share it; the conversation's own entry always lives 5 minutes.
     /// </summary>
     public string? CacheTtl { get; set; }
 
-    /// <summary>
-    /// How many more times a busy moment is asked again when LLM_MAX_RETRIES is unset: the SDK's own two.
-    /// </summary>
-    public const int DefaultMaxRetries = 2;
-
-    /// <summary>
-    /// LLM_MAX_RETRIES (F8): how many more times a busy moment is asked again, by the SDK before a stream and by the
-    /// engine inside one; 0 asks once.
-    /// </summary>
-    public int MaxRetries { get; set; } = DefaultMaxRetries;
-
-    /// <summary>The prefix's cache lifetime (F4).</summary>
+    /// <summary>The prefix's cache lifetime.</summary>
     public CacheLifetime ResolveCacheTtl() => (CacheTtl ?? "5m").ToLowerInvariant() switch
     {
         "5m" => CacheLifetime.FiveMinutes,
         "1h" => CacheLifetime.OneHour,
-        var other => throw new ArgumentException(MessageText.Format(ConfigErrorMessage.UnknownCacheTtl,
-            new { Value = other })),
+        var other => throw UnknownCacheTtl(other)
     };
 
+    /// <summary>How many more times a busy moment is asked again when none is given: the SDK's own two.</summary>
+    public const int DefaultMaxRetries = 2;
+
+    /// <summary>
+    /// How many more times a busy moment is asked again, by the SDK before a stream and by the engine inside one; 0
+    /// asks once.
+    /// </summary>
+    [SettingRange(0, int.MaxValue)]
+    public int MaxRetries { get; set; } = DefaultMaxRetries;
+
+    /// <summary>
+    /// How long one request to the model may take, for a provider that honours it (Ollama). A local model on a small
+    /// GPU writes about five tokens a second, so one reply can take minutes; HttpClient's default 100 seconds cancelled
+    /// replies Ollama was still writing.
+    /// </summary>
+    [SettingRange(typeof(TimeSpan), SettingBounds.OneSecond, SettingBounds.OneDay)]
+    public TimeSpan Timeout { get; set; } = TimeSpan.FromMinutes(10);
+
+    /// <summary>
+    /// Whether the model gets tools: as given, else not for an Ollama model known to refuse them, else yes.
+    /// </summary>
     public bool ResolveSupportsTools()
     {
-        if (SupportsTools is { } explicitValue) return explicitValue;
-        if (Provider.Equals(Ollama, StringComparison.OrdinalIgnoreCase))
-        {
-            return !KnownNoToolsPrefixes.Any(p => Model.StartsWith(p, StringComparison.OrdinalIgnoreCase));
-        }
-
-        return true;
+        if (SupportsTools is { } given) return given;
+        if (!Provider.Equals(Ollama, StringComparison.OrdinalIgnoreCase)) return true;
+        return !KnownNoToolsPrefixes.Any(prefix => Model.StartsWith(prefix, StringComparison.OrdinalIgnoreCase));
     }
 
-    /// <summary>
-    /// Reads LLM_PROVIDER, LLM_MODEL, LLM_ENDPOINT, LLM_API_KEY, LLM_SUPPORTS_TOOLS.
-    /// When no provider is set it is inferred from the model name (claude* is anthropic, else ollama) so older .env
-    /// files keep working.
-    /// </summary>
-    public static LlmOptions FromEnvironment(Func<string, string?>? getVariable = null)
+    /// <summary>The profile as the log shows it: provider, model, address, and whether a key is set.</summary>
+    public override string ToString()
     {
-        getVariable ??= Environment.GetEnvironmentVariable;
-        string? Get(string name) => string.IsNullOrWhiteSpace(getVariable(name)) ? null : getVariable(name)!.Trim();
-
-        var options = new LlmOptions();
-        string? provider = Get("LLM_PROVIDER");
-        string? model = Get("LLM_MODEL");
-        if (model is not null) options.Model = model;
-
-        options.Provider = (provider ?? (options.Model.StartsWith("claude", StringComparison.OrdinalIgnoreCase)
-            ? Anthropic
-            : model is null
-                ? Anthropic
-                : Ollama)).ToLowerInvariant();
-        options.Endpoint = Get("LLM_ENDPOINT");
-        options.ApiKey = Get("LLM_API_KEY")
-                         ?? (options.Provider == Anthropic ? Get("ANTHROPIC_API_KEY") : null);
-        options.WorkspaceId = Get("ANTHROPIC_WORKSPACE_ID");
-        if (bool.TryParse(Get("LLM_SUPPORTS_TOOLS"), out bool supportsTools)) options.SupportsTools = supportsTools;
-        options.Thinking = Get("LLM_THINKING");
-        options.Cache = Get("LLM_CACHE");
-        options.CacheTtl = Get("LLM_CACHE_TTL");
-        options.MaxRetries = MaxRetriesOf(Get("LLM_MAX_RETRIES"));
-        return options;
+        string endpoint = Endpoint ?? "default";
+        string key = string.IsNullOrEmpty(ApiKey) ? "unset" : "set";
+        return $"{Provider}:{Model} (endpoint={endpoint}, apiKey={key})";
     }
 
-    /// <summary>
-    /// LLM_MAX_RETRIES as a count of zero or more; unset is the default, anything else stops start-up.
-    /// </summary>
-    private static int MaxRetriesOf(string? setting)
+    /// <summary>A thinking word we don't know stops the host, saying which.</summary>
+    private static ArgumentException UnknownThinking(string word)
     {
-        if (setting is null) return DefaultMaxRetries;
-        if (int.TryParse(setting, NumberStyles.None, CultureInfo.InvariantCulture, out int retries)) return retries;
-        var notACount = new UnknownMaxRetriesHoles(setting, DefaultMaxRetries);
-        throw new ArgumentException(MessageText.Format(ConfigErrorMessage.UnknownMaxRetries, notACount));
+        var unknown = new UnknownThinkingHoles(word);
+        return new ArgumentException(MessageText.Format(ConfigErrorMessage.UnknownThinking, unknown));
     }
 
-    public override string ToString() =>
-        $"{Provider}:{Model} (endpoint={Endpoint ?? "default"}, " +
-        $"apiKey={(string.IsNullOrEmpty(ApiKey) ? "unset" : "set")})";
+    /// <summary>A cache setting we don't know stops the host, saying which.</summary>
+    private static ArgumentException UnknownCache(string word)
+    {
+        var unknown = new UnknownCacheSettingHoles(word);
+        return new ArgumentException(MessageText.Format(ConfigErrorMessage.UnknownCacheSetting, unknown));
+    }
+
+    /// <summary>A cache lifetime we don't know stops the host, saying which.</summary>
+    private static ArgumentException UnknownCacheTtl(string word)
+    {
+        var unknown = new UnknownCacheTtlHoles(word);
+        return new ArgumentException(MessageText.Format(ConfigErrorMessage.UnknownCacheTtl, unknown));
+    }
 }

@@ -7,6 +7,9 @@
 >
 > **Spec:** [Optimisation §D (bounded history), §E (summary model)](../specs/RESPONSE_OPTIMISATION.md)
 >
+> **Settings:** a name in capitals here is a setting proposed before every setting became a key of its section; when
+> the work starts, each becomes a key, the summary's model a profile under `Llm:Profiles`.
+>
 > **In the work log:** merged, so its line is gone; its work is on **F9 Long chats** under *Later*, and **F16-S1** under
 > *Small cleanups* ([work log](../work-log.md)) · **Takes over:** F10-S3 (a cheaper model for summaries)
 

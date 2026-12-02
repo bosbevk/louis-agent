@@ -1,4 +1,4 @@
-
+using LouisAgent.Composition.Guardrails.Workspace;
 using LouisAgent.Composition.Tools;
 using LouisAgent.Composition.Messages;
 using System.ComponentModel;
@@ -10,6 +10,7 @@ using LouisAgent.Packs.DotNet.Messages;
 using LouisAgent.Packs.DotNet.Messages.Holes;
 
 namespace LouisAgent.Packs.DotNet;
+
 /// <summary>
 /// .NET SDK toolset: build, test, run and inspect projects inside the workspace.
 /// Output is condensed (diagnostics, failed tests, stack traces) so the model sees what matters, not MSBuild noise.
@@ -31,6 +32,21 @@ public sealed class DotNetTools
     /// <summary>How long a test run may take.</summary>
     private static readonly TimeSpan TestTimeout = TimeSpan.FromMinutes(10);
 
+    /// <summary>How long listing the SDKs or the runtimes may take.</summary>
+    private static readonly TimeSpan ProbeTimeout = TimeSpan.FromSeconds(30);
+
+    /// <summary>How long listing a project's packages, or adding one, may take.</summary>
+    private static readonly TimeSpan PackageTimeout = TimeSpan.FromMinutes(2);
+
+    /// <summary>How long taking a package out may take.</summary>
+    private static readonly TimeSpan RemoveTimeout = TimeSpan.FromMinutes(1);
+
+    /// <summary>The most failed tests a test run's summary lists.</summary>
+    private const int MostFailuresShown = 20;
+
+    /// <summary>The longest a program run may be given, in seconds.</summary>
+    private const int MostSeconds = 600;
+
     /// <summary>
     /// One compiler error or warning line, its text and its kind, as in
     /// <c>C:\src\Foo.cs(12,5): error CS1002: ; expected [C:\src\Foo.csproj]</c>.
@@ -50,7 +66,9 @@ public sealed class DotNetTools
 
     /// <summary>Every solution and project file in the workspace, solutions first.</summary>
     [Description(
-        "Lists every .sln/.slnx solution and .csproj/.fsproj project file found anywhere in the workspace, excluding build output directories (bin, obj, node_modules, .git). Solutions are listed before projects, both sorted alphabetically. Use this first to discover a valid target path before calling DotNetBuild, DotNetTest or DotNetRun -- it does not inspect project contents or installed SDKs, only locate files.")]
+        """
+        Lists every .sln/.slnx solution and .csproj/.fsproj project file found anywhere in the workspace, excluding build output directories (bin, obj, node_modules, .git). Solutions are listed before projects, both sorted alphabetically. Use this first to discover a valid target path before calling DotNetBuild, DotNetTest or DotNetRun -- it does not inspect project contents or installed SDKs, only locate files.
+        """)]
     [ToolEffect(ReadOnly = true, Idempotent = true, OpenWorld = false)]
     public string DotNetListProjects()
     {
@@ -67,18 +85,22 @@ public sealed class DotNetTools
 
     /// <summary>The .NET SDKs and runtimes on this machine.</summary>
     [Description(
-        "Reports the .NET SDKs and runtimes installed on the machine running the agent, via `dotnet --list-sdks` and `dotnet --list-runtimes`. Use this to check whether a specific SDK or runtime version is available before a build fails with a version-mismatch error, or when asked what .NET version is installed. It reports nothing about the workspace's own projects -- use DotNetListProjects for that.")]
+        """
+        Reports the .NET SDKs and runtimes installed on the machine running the agent, via `dotnet --list-sdks` and `dotnet --list-runtimes`. Use this to check whether a specific SDK or runtime version is available before a build fails with a version-mismatch error, or when asked what .NET version is installed. It reports nothing about the workspace's own projects -- use DotNetListProjects for that.
+        """)]
     [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
     public string DotNetSdkInfo()
     {
-        var sdks = RunDotNet(["--list-sdks"], TimeSpan.FromSeconds(30));
-        var runtimes = RunDotNet(["--list-runtimes"], TimeSpan.FromSeconds(30));
+        var sdks = RunDotNet(["--list-sdks"], ProbeTimeout);
+        var runtimes = RunDotNet(["--list-runtimes"], ProbeTimeout);
         return $"SDKs:\n{sdks.Output.Trim()}\n\nRuntimes:\n{runtimes.Output.Trim()}";
     }
 
     /// <summary>Builds a solution, a project or a folder, and says in short whether it passed and why not.</summary>
     [Description(
-        "Builds a .NET solution, project or folder (or the whole workspace root if `project` is empty) with `dotnet build`, and returns a condensed summary of errors and warnings in `file(line,col): code: message` form, with raw MSBuild noise filtered out. Only the first 50 errors and 30 warnings are included; set `includeWarnings` to false to see errors only. Times out after 5 minutes. Use this to check whether code compiles -- it does not run tests (use DotNetTest) or execute the program (use DotNetRun, which builds internally anyway).")]
+        """
+        Builds a .NET solution, project or folder (or the whole workspace root if `project` is empty) with `dotnet build`, and returns a condensed summary of errors and warnings in `file(line,col): code: message` form, with raw MSBuild noise filtered out. Only the first 50 errors and 30 warnings are included; set `includeWarnings` to false to see errors only. Times out after 5 minutes. Use this to check whether code compiles -- it does not run tests (use DotNetTest) or execute the program (use DotNetRun, which builds internally anyway).
+        """)]
     [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
     public string DotNetBuild(
         [Description("Relative path to a .sln/.csproj or folder; empty = workspace root")]
@@ -99,7 +121,9 @@ public sealed class DotNetTools
 
     /// <summary>Restores a project's packages from their feeds.</summary>
     [Description(
-        "Restores NuGet package dependencies for a solution, project or folder via `dotnet restore`, returning the same condensed error/warning summary as DotNetBuild. Needed before a build or test run only when packages have changed or a restore error is suspected -- DotNetBuild and DotNetTest already restore implicitly as part of the build. Times out after 5 minutes.")]
+        """
+        Restores NuGet package dependencies for a solution, project or folder via `dotnet restore`, returning the same condensed error/warning summary as DotNetBuild. Needed before a build or test run only when packages have changed or a restore error is suspected -- DotNetBuild and DotNetTest already restore implicitly as part of the build. Times out after 5 minutes.
+        """)]
     [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
     public string DotNetRestore(
         [Description("Relative path to a .sln/.csproj or folder; empty = workspace root")]
@@ -112,7 +136,9 @@ public sealed class DotNetTools
 
     /// <summary>Removes a project's build output.</summary>
     [Description(
-        "Removes build output (bin/obj) for a solution, project or folder via `dotnet clean`, returning a condensed summary with warnings always omitted. Use this to force a full rebuild when stale build artifacts are suspected of causing incorrect behavior -- it does not rebuild afterward, so follow it with DotNetBuild if fresh output is needed. Times out after 5 minutes.")]
+        """
+        Removes build output (bin/obj) for a solution, project or folder via `dotnet clean`, returning a condensed summary with warnings always omitted. Use this to force a full rebuild when stale build artifacts are suspected of causing incorrect behavior -- it does not rebuild afterward, so follow it with DotNetBuild if fresh output is needed. Times out after 5 minutes.
+        """)]
     [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
     public string DotNetClean(
         [Description("Relative path to a .sln/.csproj or folder; empty = workspace root")]
@@ -127,7 +153,9 @@ public sealed class DotNetTools
 
     /// <summary>Runs the tests, filtered when asked, and says in short what passed and what failed.</summary>
     [Description(
-        "Runs the test suite for a solution, test project or folder via `dotnet test`, building first unless `noBuild` is true, and returns the pass/fail summary plus the failure message and stack trace for each failed test (up to 20). If compilation fails before any test runs, the build-error summary is returned instead of a test summary. Use `filter` to scope to specific tests (e.g. `FullyQualifiedName~ParserTests`) rather than running the whole suite. Times out after 10 minutes -- a hanging test is killed and reported as a timeout rather than left to run indefinitely.")]
+        """
+        Runs the test suite for a solution, test project or folder via `dotnet test`, building first unless `noBuild` is true, and returns the pass/fail summary plus the failure message and stack trace for each failed test (up to 20). If compilation fails before any test runs, the build-error summary is returned instead of a test summary. Use `filter` to scope to specific tests (e.g. `FullyQualifiedName~ParserTests`) rather than running the whole suite. Times out after 10 minutes -- a hanging test is killed and reported as a timeout rather than left to run indefinitely.
+        """)]
     [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
     public string DotNetTest(
         [Description("Relative path to a .sln/test .csproj or folder; empty = workspace root")]
@@ -153,7 +181,9 @@ public sealed class DotNetTools
     /// Builds a program and runs it with these arguments and this input, until it ends or runs out of time.
     /// </summary>
     [Description(
-        "Builds the given project and, if the build succeeds, runs it via `dotnet run --no-build` with the given command-line arguments and standard input, returning the exit code and captured output (or the compile-error summary instead, if the build failed). Use this specifically to reproduce and debug a runtime error or unexpected program output -- for checking whether code merely compiles, use DotNetBuild instead, and for automated tests use DotNetTest. The program is killed and reported as timed out if it runs longer than `timeoutSeconds` (default 60, max 600); stdin is closed after the given input is sent, so a prompt expecting more input will hang until the timeout.")]
+        """
+        Builds the given project and, if the build succeeds, runs it via `dotnet run --no-build` with the given command-line arguments and standard input, returning the exit code and captured output (or the compile-error summary instead, if the build failed). Use this specifically to reproduce and debug a runtime error or unexpected program output -- for checking whether code merely compiles, use DotNetBuild instead, and for automated tests use DotNetTest. The program is killed and reported as timed out if it runs longer than `timeoutSeconds` (default 60, max 600); stdin is closed after the given input is sent, so a prompt expecting more input will hang until the timeout.
+        """)]
     [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
     public string DotNetRun(
         [Description("Relative path to the .csproj or its folder")]
@@ -177,11 +207,19 @@ public sealed class DotNetTools
             BuildTimeout);
         if (build.ExitCode != 0) return SummarizeBuild(build, includeWarnings: false);
 
-        var args = new List<string> { "run", "--project", target[0], "-c", configuration, "--no-build" };
+        var args = new List<string>
+        {
+            "run",
+            "--project",
+            target[0],
+            "-c",
+            configuration,
+            "--no-build"
+        };
         var programArgs = ProcessRunner.SplitArguments(arguments);
         if (programArgs.Count > 0) args.AddRange(["--", .. programArgs]);
 
-        var result = RunDotNet(args, TimeSpan.FromSeconds(Math.Clamp(timeoutSeconds, 1, 600)), standardInput);
+        var result = RunDotNet(args, TimeSpan.FromSeconds(Math.Clamp(timeoutSeconds, 1, MostSeconds)), standardInput);
         var killed = new ProgramKilledHoles(timeoutSeconds);
         var exited = new ProcessExitCodeHoles(result.ExitCode);
         var sb = new StringBuilder();
@@ -195,7 +233,9 @@ public sealed class DotNetTools
 
     /// <summary>A project's packages, or only the outdated or the vulnerable ones.</summary>
     [Description(
-        "Lists the NuGet packages referenced by a project via `dotnet list package`, optionally filtered to only outdated packages or only vulnerable ones (the vulnerability scan includes transitive dependencies). Use this to audit dependencies before deciding whether to upgrade or patch a package -- it only reports, it does not change anything (use DotNetAddPackage or DotNetRemovePackage for that).")]
+        """
+        Lists the NuGet packages referenced by a project via `dotnet list package`, optionally filtered to only outdated packages or only vulnerable ones (the vulnerability scan includes transitive dependencies). Use this to audit dependencies before deciding whether to upgrade or patch a package -- it only reports, it does not change anything (use DotNetAddPackage or DotNetRemovePackage for that).
+        """)]
     [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
     public string DotNetListPackages(
         [Description("Relative path to a .sln/.csproj or folder; empty = workspace root")]
@@ -214,13 +254,15 @@ public sealed class DotNetTools
             default: return MessageText.Format(DotNetToolMessage.DotNetPackageFilterInvalid);
         }
 
-        var result = RunDotNet(args, TimeSpan.FromMinutes(2));
+        var result = RunDotNet(args, PackageTimeout);
         return Truncate(FormatResult(result));
     }
 
     /// <summary>Adds a package to a project, at a version when one is given.</summary>
     [Description(
-        "Adds a NuGet package reference to a project's .csproj via `dotnet add package`, installing the latest stable version unless a specific `version` is given. This modifies the project file and restores the package; use DotNetListPackages first if the current or latest version needs checking before deciding, since this tool does not report available versions.")]
+        """
+        Adds a NuGet package reference to a project's .csproj via `dotnet add package`, installing the latest stable version unless a specific `version` is given. This modifies the project file and restores the package; use DotNetListPackages first if the current or latest version needs checking before deciding, since this tool does not report available versions.
+        """)]
     [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
     public string DotNetAddPackage(
         [Description("Relative path to the .csproj or its folder")]
@@ -233,12 +275,14 @@ public sealed class DotNetTools
         if (!TryResolveTarget(project, out var target, out var error)) return error;
         List<string> args = ["add", .. target, "package", packageId];
         if (!string.IsNullOrWhiteSpace(version)) args.AddRange(["--version", version]);
-        return Truncate(FormatResult(RunDotNet(args, TimeSpan.FromMinutes(2))));
+        return Truncate(FormatResult(RunDotNet(args, PackageTimeout)));
     }
 
     /// <summary>Takes a package out of a project.</summary>
     [Description(
-        "Removes a NuGet package reference from a project's .csproj via `dotnet remove package`. This only removes the reference -- it does not remove any using-directives or code that depends on the package, so a build or test afterward may reveal compile errors that still need fixing by hand.")]
+        """
+        Removes a NuGet package reference from a project's .csproj via `dotnet remove package`. This only removes the reference -- it does not remove any using-directives or code that depends on the package, so a build or test afterward may reveal compile errors that still need fixing by hand.
+        """)]
     [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
     public string DotNetRemovePackage(
         [Description("Relative path to the .csproj or its folder")]
@@ -246,7 +290,7 @@ public sealed class DotNetTools
         [Description("Package id to remove")] string packageId)
     {
         if (!TryResolveTarget(project, out var target, out var error)) return error;
-        return Truncate(FormatResult(RunDotNet(["remove", .. target, "package", packageId], TimeSpan.FromMinutes(1))));
+        return Truncate(FormatResult(RunDotNet(["remove", .. target, "package", packageId], RemoveTimeout)));
     }
 
     /// <summary>Where dotnet runs: the folder ACP set (<c>AGENT_WORKING_DIRECTORY</c>), or the workspace.</summary>
@@ -256,24 +300,15 @@ public sealed class DotNetTools
     /// <summary>Resolves a project/solution/folder path, refusing anything outside the working directory.</summary>
     internal bool TryResolveTarget(string project, out string[] target, out string error)
     {
-        string root = Path.GetFullPath(WorkingDirectory);
-        string full = Path.GetFullPath(Path.Combine(root, project ?? ""));
+        // The model may leave the path out, which is the working directory itself.
+        string given = project ?? "";
         target = [];
-        error = "";
-
-        string rootWithSeparator =
-            root.EndsWith(Path.DirectorySeparatorChar) ? root : root + Path.DirectorySeparatorChar;
-        if (!full.Equals(root, StringComparison.OrdinalIgnoreCase) &&
-            !full.StartsWith(rootWithSeparator, StringComparison.OrdinalIgnoreCase))
-        {
-            var outside = new PathOutsideWorkspaceNamedHoles(project);
-            error = MessageText.Format(ToolMessage.PathOutsideWorkspaceNamed, outside);
-            return false;
-        }
+        var workspace = new WorkspaceBoundary(WorkingDirectory);
+        if (!workspace.TryResolve(given, out string full, out error)) return false;
 
         if (!File.Exists(full) && !Directory.Exists(full))
         {
-            var missing = new DotNetProjectNotFoundHoles(project);
+            var missing = new DotNetProjectNotFoundHoles(given);
             error = MessageText.Format(DotNetToolMessage.DotNetProjectNotFound, missing);
             return false;
         }
@@ -305,17 +340,21 @@ public sealed class DotNetTools
             : MessageText.Format(DotNetToolMessage.BuildFailed, failed));
         sb.AppendLine($"{errors.Count} error(s), {warnings.Count} warning(s).");
         foreach (var e in errors.Take(MostErrorsShown)) sb.AppendLine(e);
-        if (includeWarnings)
-        {
-            foreach (var w in warnings.Take(MostWarningsShown)) sb.AppendLine(w);
-            var more = new MoreWarningsHoles(warnings.Count - MostWarningsShown);
-            if (warnings.Count > MostWarningsShown)
-                sb.AppendLine(MessageText.Format(DotNetToolMessage.MoreWarnings, more));
-        }
+        if (includeWarnings) AppendWarnings(sb, warnings);
 
         // A failure with no parsed diagnostics (e.g. missing SDK, bad path): show the raw tail instead.
         if (result.ExitCode != 0 && errors.Count == 0) sb.AppendLine(Tail(result.Output));
         return Truncate(sb.ToString().TrimEnd());
+    }
+
+    /// <summary>Writes the first warnings, and how many more there were when there are too many to show.</summary>
+    private static void AppendWarnings(StringBuilder sb, IReadOnlyList<string> warnings)
+    {
+        foreach (var w in warnings.Take(MostWarningsShown)) sb.AppendLine(w);
+        if (warnings.Count <= MostWarningsShown) return;
+
+        var more = new MoreWarningsHoles(warnings.Count - MostWarningsShown);
+        sb.AppendLine(MessageText.Format(DotNetToolMessage.MoreWarnings, more));
     }
 
     /// <summary>
@@ -346,14 +385,16 @@ public sealed class DotNetTools
         int failures = 0;
         foreach (var line in lines)
         {
-            if (Regex.IsMatch(line, @"^\s{2}Failed\s+\S"))
+            var startsAFailure = Regex.IsMatch(line, @"^\s{2}Failed\s+\S");
+            // Past the last failure shown, one line says there are more, and the rest are left out.
+            if (startsAFailure && ++failures > MostFailuresShown)
             {
-                if (++failures > 20)
-                {
-                    sb.AppendLine(MessageText.Format(DotNetToolMessage.MoreFailures));
-                    break;
-                }
+                sb.AppendLine(MessageText.Format(DotNetToolMessage.MoreFailures));
+                break;
+            }
 
+            if (startsAFailure)
+            {
                 inFailure = true;
                 sb.AppendLine().AppendLine(line.Trim());
                 continue;

@@ -179,17 +179,19 @@ src/tests/hosts/LouisAgent.Api.Evals.Testing/   # EvalReplay: an eval replayed f
 
 ## Configuration
 
-`EvalsOptions` reads these once, when the host starts. A blank one is none.
+`EvalsOptions` is the host's `Evals` section, bound and checked as the host starts; a value out of range stops it
+there, naming the key. The evals always ask the agent at the program's own address, on the loopback address and
+its own port, with the API's own key, `Api:ApiKey`, read from the API's settings as they read its admin key, so
+neither is a setting of theirs.
 
 | Setting | What it does | Without it |
 |---|---|---|
-| `SITE_DATA_DIRECTORY` | The site's data folder; runs are kept in `evals/runs/` under it | A start is refused: nowhere to keep a run |
-| `EVALS_JUDGE_MODEL` | The judge's model, on the host's provider | The host's own model |
-| `EVALS_API_URL` | Where the agent is asked | The program's own address |
-| `AGENT_API_KEY` | The instance's key, sent with every ask | No key is sent |
+| `Evals:DataFolder` | The folder the evals' runs are kept in, in `evals/runs/` under it | A start is refused: nowhere to keep a run |
+| `Evals:JudgeModel` | The judge's model, on the host's provider | The host's own model |
+| `Evals:TurnTime` | How long the agent may take over one turn before its answer starts | 10 minutes |
 
-A live run also needs the engine's replay folder, `REPLAY_DIRECTORY`, so every live run can be replayed; the site's
-compose file and its Azure app set it to `/data/recordings`. Nothing is recorded unless a session asks to, and a
+A live run also needs the engine's replay folder, `Agent:ReplayDirectory`, so every live run can be replayed; the
+site's container and Azure settings files set it to `/data/recordings`. Nothing is recorded unless a session asks to, and a
 visitor's never does.
 
 ## Tests

@@ -3,11 +3,11 @@ using LouisAgent.Composition.Logging;
 using LouisAgent.Choices;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Catalog;
-using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Settings;
 using LouisAgent.Core.Hosting.Engines;
-using LouisAgent.Core.Hosting.EnvFiles;
 using LouisAgent.Core.Hosting.Messages;
 using LouisAgent.Core.Hosting.Messages.Holes;
+using LouisAgent.Core.Hosting.Messages.Holes.Llms;
 using LouisAgent.Core.Hosting.SessionLlms;
 using LouisAgent.Core.Llm;
 using LouisAgent.Core.Logging;
@@ -21,8 +21,8 @@ using Microsoft.Extensions.Logging;
 namespace LouisAgent.Core.Hosting;
 
 /// <summary>
-/// Single bootstrap shared by the CLI, ACP, API and MCP entry points: the flow only. The .env files are
-/// <see cref="HostEnvironment"/>, the roles <see cref="RoleFiles"/>, the session models
+/// Single bootstrap shared by the CLI, ACP, API and MCP entry points: the flow only. The roles are
+/// <see cref="RoleFiles"/>, the session models
 /// <see cref="SessionLlmLoader"/>, the tables <see cref="PriceTableLoader"/> and <see cref="ExchangeRatesLoader"/>,
 /// the ledger <see cref="UsageLedger"/>, the models a pack's tool may be given <see cref="ToolModels"/>, the prompt
 /// <c>SkillLoader</c> (through the engine factory), and whatever <see cref="HostServices"/> the host gave: its web, its
@@ -42,28 +42,26 @@ public static class AgentHost
     /// model, so no LLM provider or API key is needed. It has every toolset this instance can load; the skills the
     /// agent keeps are reached through <c>UseSkill</c>, as in any chat.
     /// </summary>
-    public static AgentEngine BuildToolHost() => BuildToolHost(AgentCatalog.CoreOnly);
+    public static AgentEngine BuildToolHost(CoreSettings settings) => BuildToolHost(AgentCatalog.CoreOnly, settings);
 
     /// <summary>
     /// The same, with the identities and packs the host was given: their prompts registered, the roles checked.
     /// </summary>
-    public static AgentEngine BuildToolHost(AgentCatalog catalog, HostServices? services = null)
+    public static AgentEngine BuildToolHost(AgentCatalog catalog, CoreSettings settings, HostServices? services = null)
     {
-        HostEnvironment.Load();
-        var agent = AgentOptions.FromEnvironment();
+        var agent = settings.Agent;
         var telemetry = (services ?? HostServices.None).TelemetryOrNone;
-        AgentLogging.Configure(agent.LogDirectory, LogContent.ModeOf(agent.LogContent), telemetry.AddSinks);
-        // After the .env files load, so OTEL_* there reach the tracer under Rider too.
-        telemetry.Start();
+        AgentLogging.Configure(agent.LogDirectory, agent.LogContent, telemetry.AddSinks);
+        telemetry.Start(settings.Limits.Host);
         SkillFileSource.Use(catalog.Prompts);
         agent.DefaultVoice ??= catalog.DefaultVoice;
         RoleFiles.Check(agent, agent.DefaultVoice);
         var host = services ?? HostServices.None;
-        var defaults = new AgentEngineParts { Approvals = host.ApprovalsOrDefault }
-            .WithRecordings(ReplayStore.From(agent));
-        var parts = new AgentEngineFactoryParts(new ToolsOnlyChatClient(), agent)
+        var defaults =
+            new AgentEngineParts(settings.Limits) { Approvals = host.ApprovalsOrDefault }.WithRecordings(
+                ReplayStore.From(agent));
+        var parts = new AgentEngineFactoryParts(new ToolsOnlyChatClient(), agent, defaults)
         {
-            EngineDefaults = defaults,
             Services = host,
             Catalog = catalog
         };
@@ -72,25 +70,12 @@ public static class AgentHost
     }
 
     /// <summary>
-    /// Builds a host with core alone, from the environment and the .env files: the model, prices, rates, the ledger
-    /// and its engines.
+    /// Builds a host with the catalogue and core's settings it was given, and what its program composes besides:
+    /// its telemetry, started once the .env files have loaded.
     /// </summary>
-    public static AgentHostContext Build(ILlmClientFactory? clientFactory = null) =>
-        Build(AgentCatalog.CoreOnly, clientFactory);
-
-    /// <summary>
-    /// The same, with the identities and packs the host was given: their prompts registered, the roles checked.
-    /// </summary>
-    public static AgentHostContext Build(AgentCatalog catalog, ILlmClientFactory? clientFactory = null) =>
-        Build(catalog, HostServices.None, clientFactory);
-
-    /// <summary>
-    /// The same, with what the host's program composes besides the catalogue: its telemetry, started once the
-    /// .env files have loaded.
-    /// </summary>
-    public static AgentHostContext Build(AgentCatalog catalog, HostServices services,
+    public static AgentHostContext Build(AgentCatalog catalog, HostServices services, CoreSettings settings,
         ILlmClientFactory? clientFactory = null) =>
-        Build(_ => catalog, services, clientFactory);
+        Build(_ => catalog, services, settings, clientFactory);
 
     /// <summary>
     /// The same, for a program whose packs need a model: the catalogue is built by
@@ -98,25 +83,21 @@ public static class AgentHost
     /// replayed and written to the ledger, so the program picks one for each pack.
     /// </summary>
     public static AgentHostContext Build(Func<ToolModels, AgentCatalog> catalogFor, HostServices services,
-        ILlmClientFactory? clientFactory = null)
+        CoreSettings settings, ILlmClientFactory? clientFactory = null)
     {
-        HostEnvironment.Load();
-
-        var llm = LlmOptions.FromEnvironment();
-        var agent = AgentOptions.FromEnvironment();
+        var agent = settings.Agent;
         var telemetry = services.TelemetryOrNone;
-        AgentLogging.Configure(agent.LogDirectory, LogContent.ModeOf(agent.LogContent), telemetry.AddSinks);
-        // After the .env files load, so OTEL_* there reach the tracer under Rider too.
-        telemetry.Start();
-        return Build(llm, agent, clientFactory ?? services.ClientFactory(), catalogFor, services);
+        AgentLogging.Configure(agent.LogDirectory, agent.LogContent, telemetry.AddSinks);
+        telemetry.Start(settings.Limits.Host);
+        return Build(settings, clientFactory ?? services.ClientFactory(), catalogFor, services);
     }
 
     /// <summary>
     /// Bootstraps a host with the catalogue it was given; see the overload that takes the catalogue's function.
     /// </summary>
-    public static AgentHostContext Build(LlmOptions llm, AgentOptions agent, ILlmClientFactory clientFactory,
+    public static AgentHostContext Build(CoreSettings settings, ILlmClientFactory clientFactory,
         AgentCatalog? catalog = null, HostServices? services = null) =>
-        Build(llm, agent, clientFactory, _ => catalog ?? AgentCatalog.CoreOnly, services);
+        Build(settings, clientFactory, _ => catalog ?? AgentCatalog.CoreOnly, services);
 
     /// <summary>
     /// Bootstraps a host: the model client, prices, rates, the usage ledger, the eval's recordings, the models a
@@ -125,31 +106,30 @@ public static class AgentHost
     /// toolset this instance can load: what the CLI and the ACP server use, one session per process. The API builds
     /// each session's engine from <see cref="AgentHostContext.Engines"/>.
     /// </summary>
-    public static AgentHostContext Build(LlmOptions llm, AgentOptions agent, ILlmClientFactory clientFactory,
+    public static AgentHostContext Build(CoreSettings settings, ILlmClientFactory clientFactory,
         Func<ToolModels, AgentCatalog> catalogFor, HostServices? services = null)
     {
+        var (agent, models, _) = settings;
+        var llm = models.HostProfile();
         var chatClient = clientFactory.Create(llm);
-        PriceTable prices = PriceTableLoader.Load(agent);
-        ExchangeRates rates = ExchangeRatesLoader.Load(agent, prices.Currency);
+        PriceTable prices = PriceTableLoader.Load(agent, settings.Limits.Host);
+        ExchangeRates rates = ExchangeRatesLoader.Load(agent, prices.Currency, settings.Limits.Host);
         DisplayCurrency display = DisplayCurrency.Resolve(agent, prices.Currency, rates);
         var currency = new DisplayCurrencyChosenHoles(display);
         Log.Log(LogLevel.Information, HostingLogMessage.DisplayCurrencyChosen, currency);
-        // The profiles sit beside .env: the repo's config/ when run from it, the mounted workspace's in a container.
-        string configDirectory = EnvFile.FindConfigDirectory(Environment.CurrentDirectory) ??
-                                 Path.Combine(agent.WorkspaceRoot, "config");
-        var sessionLlms =
-            SessionLlmLoader.Load(agent, clientFactory, configDirectory, Environment.GetEnvironmentVariable);
-        SessionLlmLoader.CheckLookupLlms(agent);
+        // Every profile is a model a chat may name, and the lookup agents' models must be among them.
+        var sessionLlms = SessionLlmLoader.Load(models, clientFactory);
+        SessionLlmLoader.CheckLookupLlms(agent, models);
 
         // The ledger and the eval's recordings first, so the models a pack's tool is given write and replay where the
         // engines do; then the catalogue, built from them.
-        var ledger = UsageLedger.Open(agent, prices);
+        var ledger = UsageLedger.Open(agent, settings.Limits.Host, prices);
         var usageMapper = clientFactory.CreateUsageMapper(llm);
         var recordings = ReplayStore.From(agent);
-        var models = ToolModels.Create(chatClient, usageMapper, sessionLlms, ledger, recordings);
-        var catalog = catalogFor(models);
+        var toolModels = ToolModels.Create(chatClient, usageMapper, sessionLlms, ledger, recordings);
+        var catalog = catalogFor(toolModels);
 
-        // The identities' and packs' prompts, before any is read; then every ROLES_ENABLED name and the default
+        // The identities' and packs' prompts, before any is read; then every Agent:RolesEnabled name and the default
         // mode must resolve, so a missing identity stops the host here, not at its first chat.
         SkillFileSource.Use(catalog.Prompts);
         agent.DefaultVoice ??= catalog.DefaultVoice;
@@ -157,7 +137,7 @@ public static class AgentHost
         // What every engine of this instance starts from, whole, recording to the store the models a pack's tool is
         // given record to, and what only the factory needs, assembled here once.
         var host = services ?? HostServices.None;
-        var defaults = new AgentEngineParts
+        var defaults = new AgentEngineParts(settings.Limits)
         {
             SupportsTools = llm.ResolveSupportsTools(),
             UsageSink = ledger,
@@ -168,9 +148,8 @@ public static class AgentHost
             ToolSearch = clientFactory.CreateToolSearch(llm),
             Approvals = host.ApprovalsOrDefault
         }.WithRecordings(recordings);
-        var parts = new AgentEngineFactoryParts(chatClient, agent)
+        var parts = new AgentEngineFactoryParts(chatClient, agent, defaults)
         {
-            EngineDefaults = defaults,
             Services = host,
             Rates = rates,
             SessionLlms = sessionLlms,

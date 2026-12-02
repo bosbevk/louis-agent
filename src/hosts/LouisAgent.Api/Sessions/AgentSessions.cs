@@ -1,5 +1,7 @@
+using LouisAgent.Api.Config.Limits;
 using LouisAgent.Api.Endpoints.Routing;
 using LouisAgent.Api.Sessions.Opening;
+using LouisAgent.Api.Sessions.Prompts;
 using LouisAgent.Api.Sessions.Store;
 using LouisAgent.SessionStream.Wire.Requests;
 using LouisAgent.Choices;
@@ -12,9 +14,14 @@ namespace LouisAgent.Api.Sessions;
 /// <summary>
 /// The sessions this instance is serving, in memory, each written through a store so a restart doesn't end it; idle
 /// ones are dropped from memory so it doesn't grow forever. Each session gets the engine of the toolsets it asks for,
-/// from <see cref="AgentEngineFactory"/>.
+/// from <see cref="AgentEngineFactory"/>, and keeps to the API's limits: a session nobody has used for the host's
+/// idle time is dropped at the next create, with the sub-sessions it kept, and each keeps its attachments to the
+/// host's length.
 /// </summary>
-internal sealed class AgentSessions(AgentEngineFactory engines, ISessionStore? store = null)
+/// <param name="engines">The engine of each toolset list, and what every engine shares.</param>
+/// <param name="limits">The API's limits, which every session keeps to.</param>
+/// <param name="store">Where the sessions are kept beyond this process; one in memory when none is given.</param>
+internal sealed class AgentSessions(AgentEngineFactory engines, ApiLimits limits, ISessionStore? store = null)
 {
     /// <summary>
     /// Where the sessions are kept beyond this process: the host's, or one in memory when none is given.
@@ -28,11 +35,6 @@ internal sealed class AgentSessions(AgentEngineFactory engines, ISessionStore? s
     /// The toolset that asks another agent; every session may load it but a lookup agent's, which asks no one.
     /// </summary>
     public static readonly string AgentsToolset = CoreToolset.Agents.Wire();
-
-    /// <summary>
-    /// A session nobody has used for this long is dropped at the next create, with the sub-sessions it kept.
-    /// </summary>
-    public static readonly TimeSpan IdleTimeout = TimeSpan.FromHours(4);
 
     private readonly ConcurrentDictionary<string, AgentSession> _sessions = new();
 
@@ -50,7 +52,7 @@ internal sealed class AgentSessions(AgentEngineFactory engines, ISessionStore? s
     public async Task<AgentSession> CreateAsync(SessionRequest request, string? admittedAs = null,
         string? visitorKey = null, CancellationToken cancellationToken = default)
     {
-        var opening = new SessionOpening(engines, request, Get);
+        var opening = new SessionOpening(engines, request, Get, limits);
         var session = opening.Open();
 
         DropIdle(DateTimeOffset.UtcNow);
@@ -78,7 +80,7 @@ internal sealed class AgentSessions(AgentEngineFactory engines, ISessionStore? s
         if (Get(id) is { } held) return held;
         if (await _store.LoadAsync(id, cancellationToken) is not { } saved) return null;
 
-        var session = new SessionOpening(engines, saved.Session.Opening, Get).Open(saved.Session.Id);
+        var session = new SessionOpening(engines, saved.Session.Opening, Get, limits).Open(saved.Session.Id);
         session.Restore(saved);
         // Two messages for the same chat at once resume it once: the first one kept is the one both get.
         return _sessions.GetOrAdd(session.Id, session);
@@ -108,13 +110,15 @@ internal sealed class AgentSessions(AgentEngineFactory engines, ISessionStore? s
 
     /// <summary>
     /// How a turn of this session is saved when it ends: from the history as it stands now, with the message's text
-    /// attachments, none for a turn no message opened; none for an eval trial's session, which is never stored.
+    /// attachments cut at the host's length as the chat keeps them; none for an eval trial's session, which is never
+    /// stored.
     /// </summary>
     public TurnSave? TurnSaveFor(AgentSession session, SendMessageRequest? request = null)
     {
         if (session.Replay is not null) return null;
         var text = (request?.Attachments ?? []).Where(attachment => attachment.Bytes is null)
-            .ToDictionary(attachment => attachment.Name, attachment => attachment.Content ?? string.Empty);
+            .ToDictionary(attachment => attachment.Name,
+                attachment => AttachmentCut.Of(attachment.Content ?? string.Empty, limits).Kept);
         return new TurnSave(_store, session.Conversation.Messages.Count, text);
     }
 
@@ -124,7 +128,7 @@ internal sealed class AgentSessions(AgentEngineFactory engines, ISessionStore? s
     internal int DropIdle(DateTimeOffset now)
     {
         int dropped = 0;
-        foreach (var idle in _sessions.Values.Where(s => !s.IsBusy && now - s.LastActivity > IdleTimeout))
+        foreach (var idle in _sessions.Values.Where(s => !s.IsBusy && now - s.LastActivity > limits.IdleChat))
         {
             if (!_sessions.TryRemove(idle.Id, out var session)) continue;
             Forget(session);

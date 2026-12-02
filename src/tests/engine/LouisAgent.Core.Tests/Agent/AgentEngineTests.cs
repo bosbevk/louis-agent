@@ -1,4 +1,5 @@
 using LouisAgent.Core.Web;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Composition.Tools;
 using LouisAgent.Choices;
 using LouisAgent.Core.Agent.Turns;
@@ -29,7 +30,7 @@ public class AgentEngineTests
     {
         var options = TestPaths.Agent();
         string[] toolsets = [TestToolset.Files.Wire()];
-        return AgentEngine.CreateBuilder(HelloSkills(), client, options)
+        return AgentEngine.CreateBuilder(HelloSkills(), client, options, new EngineLimits())
             .WithSupportsTools(supportsTools)
             .WithToolsets(TestPaths.Toolsets(options, toolsets))
             .WithSelfExtension(true)
@@ -60,10 +61,12 @@ public class AgentEngineTests
         {
             WorkspaceRoot = Path.GetTempPath(),
         };
-        var context = new ToolsetContext(options, WebAccess.Create(options));
+        var limits = new EngineLimits();
+        var context = new ToolsetContext(options, WebAccess.Create(options, null, limits.Web), limits);
         var toolsets = ToolsetCatalog.BuildTools(TestTools.Catalog.Toolsets, context);
 
-        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(), options)
+        var engine = AgentEngine
+            .CreateBuilder(new CompositeSkillProvider(), new FakeChatClient(), options, limits)
             .WithToolsets(toolsets).WithSelfExtension(true).Build();
 
         var duplicates = engine.Tools.GroupBy(t => t.Name).Where(g => g.Count() > 1).Select(g => g.Key);
@@ -81,7 +84,8 @@ public class AgentEngineTests
 
     /// <summary>An engine whose one tool of its own is <see cref="PingTools"/>.</summary>
     private static AgentEngine PingEngine(IChatClient client) =>
-        AgentEngine.CreateBuilder(HelloSkills(), client, TestPaths.Agent()).WithToolsets([new PingTools()]).Build();
+        AgentEngine.CreateBuilder(HelloSkills(), client, TestPaths.Agent(), new EngineLimits())
+            .WithToolsets([new PingTools()]).Build();
 
     /// <summary>
     /// An engine whose toolsets are all safe to run together runs a round's calls at once; any other keeps them in
@@ -103,7 +107,8 @@ public class AgentEngineTests
                     new FunctionCallContent("c3", "Slow")
                 ])),
                 _ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "done")));
-            var engine = AgentEngine.CreateBuilder(HelloSkills(), client, TestPaths.Agent()).WithToolsets([tools])
+            var engine = AgentEngine.CreateBuilder(HelloSkills(), client, TestPaths.Agent(), new EngineLimits())
+                .WithToolsets([tools])
                 .WithConcurrentToolCalls(concurrent).Build();
             await engine.ProcessPromptAsync(engine.StartConversation(), "go");
             return tools.MostAtOnce;
@@ -207,7 +212,7 @@ public class AgentEngineTests
     {
         string relative = $"big-{Guid.NewGuid():N}.txt";
         string path = Path.Combine(TestPaths.RepoRoot, relative);
-        File.WriteAllText(path, new string('x', OversizedResults.MaxToolResultChars + 1));
+        File.WriteAllText(path, new string('x', new TurnLimits().ToolResultCharacters + 1));
         try
         {
             var client = new FakeChatClient(
@@ -243,12 +248,12 @@ public class AgentEngineTests
     {
         var client = new FakeChatClient(_ => throw new HttpRequestException("boom"));
         var engine = Engine(client);
-        string output = new('y', OversizedResults.MaxToolResultChars * 3);
+        string output = new('y', new TurnLimits().ToolResultCharacters * 3);
 
         string result = await engine.Guards.Oversized.SummariseAsync("DiffUnstaged", "{}", output, "show my changes");
 
         Assert.That(result, Does.Contain("too large").And.Contain("[truncated"));
-        Assert.That(result.Length, Is.LessThan(OversizedResults.MaxToolResultChars + 500));
+        Assert.That(result.Length, Is.LessThan(new TurnLimits().ToolResultCharacters + 500));
     }
 
     /// <summary>A tool call cut off by the output limit never runs, and the model is told to write in chunks.</summary>
@@ -379,7 +384,7 @@ public class AgentEngineTests
     {
         var client = new FakeChatClient(_ => new ChatResponse(new ChatMessage(ChatRole.Assistant,
             [new TextReasoningContent("Considering the request."), new TextContent("Answer.")])));
-        var engine = AgentEngine.CreateBuilder(HelloSkills(), client, TestPaths.Agent())
+        var engine = AgentEngine.CreateBuilder(HelloSkills(), client, TestPaths.Agent(), new EngineLimits())
             .WithThinking(ReasoningEffort.Medium).Build();
 
         var contents = new List<AIContent>();

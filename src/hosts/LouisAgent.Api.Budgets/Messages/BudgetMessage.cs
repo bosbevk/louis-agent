@@ -57,7 +57,7 @@ public enum BudgetMessage
 
     [Description("""
                  The budgets stop nothing on this host: it keeps no usage ledger,
-                 since USAGE_LEDGER is off or LOG_DIRECTORY isn't set, so nothing spent is counted.
+                 since Agent:UsageLedger is off or Agent:LogDirectory isn't set, so nothing spent is counted.
                  """)]
     NoLedgerNothingStops
 }

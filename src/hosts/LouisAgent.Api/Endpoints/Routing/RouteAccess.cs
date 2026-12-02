@@ -1,12 +1,12 @@
 namespace LouisAgent.Api.Endpoints.Routing;
 
 /// <summary>
-/// Who may call a route under <c>/v1</c> (CL20, ADR 0039, rule 6). A route marks nothing and is <see cref="Key"/>.
-/// Public since F142, so a host marks its own routes as the API marks its own.
+/// Who may call a route under <c>/v1</c> (ADR 0039): a route that marks nothing is <see cref="Key"/>. A host marks
+/// its own routes as the API marks its own.
 /// </summary>
 public enum RouteAccess
 {
-    /// <summary>The agent's key, <c>AGENT_API_KEY</c>: what a route is until the code says otherwise.</summary>
+    /// <summary>The agent's key, <c>Api:ApiKey</c>: what a route is until the code says otherwise.</summary>
     Key,
 
     /// <summary>

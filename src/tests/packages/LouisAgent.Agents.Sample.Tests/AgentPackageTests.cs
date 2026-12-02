@@ -1,6 +1,8 @@
 using LouisAgent.Agents.Sample;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Choices;
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Settings;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Hosting.Builder;
 using LouisAgent.Core.Llm;
@@ -68,8 +70,10 @@ public class AgentPackageTests
     private static IHost HostWith(IChatClient model, Action<LouisAgentBuilder> agents)
     {
         var builder = Host.CreateApplicationBuilder([]);
-        builder.AddLouisAgent(agents, (catalog, services) =>
-            AgentHost.Build(new LlmOptions(), TestPaths.Agent(), new GivenModel(model), catalog, services));
+        builder.AddLouisAgent(agents, (catalog, services, _) =>
+            AgentHost.Build(new CoreSettings(TestPaths.Agent(), new LlmSettings(), new EngineLimits()),
+                new GivenModel(model), catalog,
+                services));
         return builder.Build();
     }
 

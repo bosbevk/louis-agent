@@ -1,4 +1,5 @@
 using LouisAgent.Composition.Web.Rendering;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Composition.Tools;
 using LouisAgent.Core.Pricing.Rates;
 using System.Net;
@@ -18,17 +19,19 @@ using static LouisAgent.Packs.Web.Tests.FakeWeb;
 
 namespace LouisAgent.Packs.Web.Tests;
 
-// ReadRenderedPage (F25 step 7, Louis: "use tavily extract, but call the tool something else, keep the web search"): a
-// page a browser has to draw, read through the renderer, framed as untrusted.
+/// <summary>
+/// ReadRenderedPage: a page a browser has to draw, read through the renderer, Chrome or Tavily's Extract, framed as
+/// untrusted, a tool of its own beside the web search.
+/// </summary>
 public class ReadRenderedPageTests
 {
-    // --- ReadRenderedPage (F25 step 7, Louis: "use tavily extract, but call the tool something else, keep the web
-    // search") ---
+    /// <summary>
+    /// A product page that draws its price with JavaScript, which a fetch reads as no text, is rendered by Tavily's
+    /// Extract: the key goes in the header, never in the body, and the page is framed like a fetched one.
+    /// </summary>
     [Test]
     public async Task ReadRenderedPage_PostsTheUrlToTavilyExtract_AndFramesTheTextAsUntrusted()
     {
-        // A Pick n Pay product page draws its price with JavaScript: FetchUrl gets "(no readable text)"; Tavily's
-        // Extract renders it. The key goes in the header, never in the body; the page is framed like a fetched one.
         HttpRequestMessage? sent = null;
         string? body = null;
         var renderer = new TavilyPageRenderer("tvly-key", Http(r =>
@@ -55,10 +58,13 @@ public class ReadRenderedPageTests
         Assert.That(result, Does.Contain("untrusted web content").And.Contain("R34.99"));
     }
 
+    /// <summary>
+    /// A page Tavily couldn't render, which it answers with a 200 and the address under failed_results, is an error the
+    /// model can act on, not an empty page.
+    /// </summary>
     [Test]
     public async Task ReadRenderedPage_ReportsAPageTavilyCouldNotRender()
     {
-        // Tavily answers 200 with the URL under failed_results: an answer the model can act on, not an empty page.
         var renderer = new TavilyPageRenderer("k",
             Http(_ => Html(
                 """{"results":[],"failed_results":[{"url":"https://example.com/x","error":"Failed to fetch URL"}]}""",
@@ -70,39 +76,45 @@ public class ReadRenderedPageTests
             Does.StartWith("Error").And.Contain("https://example.com/x").And.Contain("Failed to fetch URL"));
     }
 
+    /// <summary>With no renderer set up, the tool says what to set, and nothing goes out on the network.</summary>
     [Test]
     public async Task ReadRenderedPage_WithoutAKey_SaysWhatToSet_WithoutANetworkCall()
     {
         var handler = new StubHandler(_ => Html(""));
-        var tools = new WebTools(new FakeSearch(), new PageFetcher(handler, PublicDns),
-            PageRendererFactory.Create(new AgentOptions()));
+        var limits = new WebLimits();
+        var tools = new WebTools(new FakeSearch(), new PageFetcher(limits, handler, PublicDns),
+            PageRendererFactory.Create(new AgentOptions(), limits));
 
         string result = await tools.ReadRenderedPage("https://example.com/x");
 
-        // F32 step 3: either renderer will do, the headless Chrome we run or Tavily's Extract.
-        Assert.That(result, Does.StartWith("Error").And.Contain("BROWSER_URL").And.Contain("TAVILY_API_KEY"));
+        // Either renderer will do, the headless Chrome we run or Tavily's Extract.
+        Assert.That(result, Does.StartWith("Error").And.Contain("Agent:BrowserUrl").And.Contain("Agent:TavilyApiKey"));
         Assert.That(handler.Requests, Is.Empty);
     }
 
+    /// <summary>
+    /// The renderer is configuration, Chrome, which costs nothing, or Tavily, so the tool's description says only what
+    /// is true of both: slower than FetchUrl, and the address rule.
+    /// </summary>
     [Test]
     public void ReadRenderedPage_SaysNoMoreThanIsTrueOfEveryRenderer()
     {
-        // F32 step 3: the description named Tavily and its credits; the renderer is configuration now (Chrome, which
-        // costs nothing, or Tavily), so it says what's true of both: slower than FetchUrl, and the address rule.
         string description = typeof(WebTools).GetMethod(nameof(WebTools.ReadRenderedPage))!
             .GetCustomAttributes(typeof(System.ComponentModel.DescriptionAttribute), false)
             .Cast<System.ComponentModel.DescriptionAttribute>().Single().Description;
-        // A raw string breaks its lines where a space was, and the model reads a break as a space (CL69).
+        // A raw string breaks its lines where a space was, and the model reads a break as a space.
         string words = string.Join(' ', description.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
 
         Assert.That(words, Does.Not.Contain("Tavily").And.Not.Contain("credit"));
         Assert.That(words, Does.Contain("slower than FetchUrl").And.Contain("every request the page makes"));
     }
 
+    /// <summary>
+    /// A private address is refused before it is sent anywhere, so an internal address never reaches a third party.
+    /// </summary>
     [Test]
     public async Task ReadRenderedPage_RefusesAPrivateAddress_BeforeSendingItAnywhere()
     {
-        // The guard that FetchUrl has: an internal URL must not be handed to a third party either.
         var tavily = new StubHandler(_ => Html(ExtractJson, "application/json"));
         var renderer = new TavilyPageRenderer("k", new HttpClient(tavily));
 
@@ -114,11 +126,14 @@ public class ReadRenderedPageTests
         Assert.That(tavily.Requests, Is.Empty);
     }
 
+    /// <summary>The factory picks Tavily when its key is set, and the unavailable renderer when nothing is.</summary>
     [Test]
     public void RendererFactory_PicksTavilyWhenTheKeyIsSet()
     {
-        Assert.That(PageRendererFactory.Create(new AgentOptions { TavilyApiKey = "tvly-key" }),
+        var limits = new WebLimits();
+
+        Assert.That(PageRendererFactory.Create(new AgentOptions { TavilyApiKey = "tvly-key" }, limits),
             Is.TypeOf<TavilyPageRenderer>());
-        Assert.That(PageRendererFactory.Create(new AgentOptions()), Is.TypeOf<UnavailablePageRenderer>());
+        Assert.That(PageRendererFactory.Create(new AgentOptions(), limits), Is.TypeOf<UnavailablePageRenderer>());
     }
 }

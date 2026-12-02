@@ -1,4 +1,7 @@
 using System.Text.Json;
+using LouisAgent.Api.Config.Limits;
+using LouisAgent.Core.Config.Limits;
+using LouisAgent.Core.Sessions.SubSessions;
 using LouisAgent.Api.Sessions;
 using LouisAgent.Choices;
 using LouisAgent.Core.Agent;
@@ -85,9 +88,11 @@ public class SkillDraftedEventTests
             ? new ChatResponse(new ChatMessage(ChatRole.Assistant, [new FunctionCallContent("c1", "Draft")]))
             : new ChatResponse(new ChatMessage(ChatRole.Assistant, "nothing to make"));
         var model = new FakeChatClient(_ => first, _ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "done")));
-        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent())
+        var engine = AgentEngine
+            .CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent(), new EngineLimits())
             .WithToolsets([new DraftingTools()]).WithSkillsDirectory(_skills).Build();
-        var session = new AgentSession("sess_drafted", engine, [TestToolset.Web.Wire()], 0, UsageTags.None);
+        var session = new AgentSession("sess_drafted", engine, [TestToolset.Web.Wire()], 0, UsageTags.None,
+            new SubSessionRegistry(new DelegationLimits()), new ApiLimits());
         Assert.That(session.TryStartTurn(CancellationToken.None, out var turn), Is.True);
 
         var events = new List<SessionEvent>();

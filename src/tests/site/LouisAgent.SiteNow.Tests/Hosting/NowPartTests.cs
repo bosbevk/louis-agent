@@ -1,9 +1,12 @@
 using LouisAgent.Api.Endpoints.Routing;
 using LouisAgent.Api.Hosting;
+using LouisAgent.Core.Config.Settings;
 using LouisAgent.Core.Hosting.Builder;
+using LouisAgent.Testing.Settings;
 using LouisAgent.SiteNow.Hosting;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace LouisAgent.SiteNow.Tests.Hosting;
@@ -14,6 +17,31 @@ namespace LouisAgent.SiteNow.Tests.Hosting;
 /// </summary>
 public class NowPartTests
 {
+    /// <summary>The reader takes its token from the part's own section of the host's configuration, trimmed.</summary>
+    [Test]
+    public async Task TheReader_TakesItsTokenFromTheNowSection()
+    {
+        var web = WebApplication.CreateBuilder();
+        web.Configuration.AddInMemoryCollection([KeyValuePair.Create<string, string?>("Now:GitHubToken", " t ")]);
+        new LouisAgentBuilder(web.Services, web.Configuration).SiteNow();
+
+        await using var app = web.Build();
+
+        Assert.That(app.Services.GetRequiredService<GitHubRepo>().Options.GitHubToken, Is.EqualTo("t"));
+    }
+
+    /// <summary>The /now reader's section is recorded with its options type.</summary>
+    [Test]
+    public void TheNowSection_IsRecorded()
+    {
+        var agent = new LouisAgentBuilder();
+
+        agent.SiteNow();
+
+        Assert.That(Sections.BoundIn(agent.Services),
+            Is.EqualTo(new[] { new BoundSection(NowOptions.Section, typeof(NowOptions)) }));
+    }
+
     /// <summary>
     /// The part gives the host a cache it can build, with what the cache needs, and one cache for all.
     /// </summary>
@@ -21,7 +49,7 @@ public class NowPartTests
     public async Task ThePart_GivesTheHostOneCache()
     {
         var web = WebApplication.CreateBuilder();
-        new LouisAgentBuilder(web.Services).SiteNow(NowOptions.Unset);
+        new LouisAgentBuilder(web.Services, web.Configuration).SiteNow();
 
         await using var app = web.Build();
 
@@ -38,7 +66,7 @@ public class NowPartTests
     public async Task TheHost_OwnsTheReadersClient_AndLetsItGoWhenItShutsDown()
     {
         var web = WebApplication.CreateBuilder();
-        new LouisAgentBuilder(web.Services).SiteNow(NowOptions.Unset);
+        new LouisAgentBuilder(web.Services, web.Configuration).SiteNow();
         var app = web.Build();
         var clients = web.Services.Where(service => service.ServiceType == typeof(HttpClient)).ToList();
         Assert.That(clients, Has.Count.EqualTo(1).And.All.Property(nameof(ServiceDescriptor.IsKeyedService)).True);
@@ -57,7 +85,7 @@ public class NowPartTests
     {
         var services = new ServiceCollection();
 
-        new LouisAgentBuilder(services).SiteNow(NowOptions.Unset);
+        new LouisAgentBuilder(services, new ConfigurationBuilder().Build()).SiteNow();
 
         var stages = services.Where(service => service.ServiceType == typeof(HostPart))
             .Select(service => ((HostPart)service.ImplementationInstance!).Stage);
@@ -72,7 +100,7 @@ public class NowPartTests
     public async Task TheRoute_IsGetSiteNow_OpenToAnyone()
     {
         var web = WebApplication.CreateBuilder();
-        new LouisAgentBuilder(web.Services).SiteNow(NowOptions.Unset);
+        new LouisAgentBuilder(web.Services, web.Configuration).SiteNow();
         await using var app = web.Build();
 
         // On a /v1 group, as the API hands the routes stage one.

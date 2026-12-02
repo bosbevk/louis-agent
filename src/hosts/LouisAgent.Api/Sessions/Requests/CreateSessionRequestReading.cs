@@ -1,3 +1,4 @@
+using LouisAgent.Api.Config.Limits;
 using LouisAgent.Api.Sessions.Streaming;
 using LouisAgent.Choices;
 using LouisAgent.Core.Sessions;
@@ -10,21 +11,18 @@ namespace LouisAgent.Api.Sessions.Requests;
 /// user is, and the tags checked before anything is built.
 /// </summary>
 /// <remarks>
-/// Extension methods over the shared <see cref="CreateSessionRequest"/> (F127.3.1): the record is the wire's and holds
-/// only data, while these reads need the API's own types (the stream format, the user's place), so they stay here and
-/// the callers read <c>request.RoleOrNull()</c> as before.
+/// Extension methods over the shared <see cref="CreateSessionRequest"/>: the record is the wire's and holds only data,
+/// while these reads need the API's own types (the stream format, the user's place), so they stay here and the
+/// callers read <c>request.RoleOrNull()</c>.
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0024-choices-are-enums.md">ADR 0024: choices are enums</seealso>
 internal static class CreateSessionRequestReading
 {
-    /// <summary>The longest a tag may be.</summary>
-    internal const int MaxTagLength = 200;
-
-    /// <summary>The role asked for, trimmed; none sent is the default voice (CL9).</summary>
+    /// <summary>The role asked for, trimmed; none sent is the default voice.</summary>
     public static string? RoleOrNull(this CreateSessionRequest request) =>
         string.IsNullOrWhiteSpace(request.Role) ? null : request.Role.Trim();
 
-    /// <summary>The identity asked for (F109.3), trimmed; none sent is the host's first.</summary>
+    /// <summary>The identity asked for, trimmed; none sent is the host's first.</summary>
     public static string? IdentityOrNull(this CreateSessionRequest request) =>
         string.IsNullOrWhiteSpace(request.Identity) ? null : request.Identity.Trim();
 
@@ -34,7 +32,7 @@ internal static class CreateSessionRequestReading
     public static StreamFormat? StreamFormatOrNull(this CreateSessionRequest request) =>
         SettingChoice.TryParse(request.Stream, out StreamFormat? format) ? format ?? StreamFormat.Claude : null;
 
-    /// <summary>Where the user is (F22): their location when they shared it, their time zone when sent.</summary>
+    /// <summary>Where the user is: their location when they shared it, their time zone when sent.</summary>
     public static UserPlace? Place(this CreateSessionRequest request) =>
         string.IsNullOrWhiteSpace(request.Location) && string.IsNullOrWhiteSpace(request.TimeZone)
             ? null
@@ -42,14 +40,15 @@ internal static class CreateSessionRequestReading
                 string.IsNullOrWhiteSpace(request.TimeZone) ? null : request.TimeZone.Trim());
 
     /// <summary>
-    /// The first tag that is too long or holds control characters, by its name; none when all are fine.
+    /// The first tag longer than the host's tag length, or that holds control characters, by its name; none when all
+    /// are fine.
     /// </summary>
-    public static string? InvalidTag(this CreateSessionRequest request) =>
+    public static string? InvalidTag(this CreateSessionRequest request, ApiLimits limits) =>
         new[]
             {
                 ("task", request.Task), ("run", request.Run), ("service", request.Service),
                 ("parent", request.Parent), ("location", request.Location), ("replay.of", request.Replay?.Of)
             }
-            .FirstOrDefault(t => t.Item2 is { } value && (value.Length > MaxTagLength || value.Any(char.IsControl)))
+            .FirstOrDefault(t => t.Item2 is { } value && (value.Length > limits.TagLength || value.Any(char.IsControl)))
             .Item1;
 }

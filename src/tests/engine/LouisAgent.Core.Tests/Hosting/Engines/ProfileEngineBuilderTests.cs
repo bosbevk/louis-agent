@@ -1,4 +1,5 @@
 using LouisAgent.Core.Agent;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Agent.Approvals;
 using LouisAgent.Core.Agent.Toolsets;
 using LouisAgent.Core.Config;
@@ -21,7 +22,7 @@ namespace LouisAgent.Core.Tests.Hosting.Engines;
 public class ProfileEngineBuilderTests
 {
     /// <summary>The instance's defaults, each part set to an object a test can find again.</summary>
-    private static readonly AgentEngineParts Defaults = new()
+    private static readonly AgentEngineParts Defaults = new(new EngineLimits())
     {
         SupportsTools = true,
         UsageSink = new ListUsageSink(),
@@ -42,8 +43,9 @@ public class ProfileEngineBuilderTests
             SkillsDirectory = TestPaths.Skills,
             RatesUrl = null
         };
-        var parts = new AgentEngineFactoryParts(new FakeChatClient(), options) { EngineDefaults = Defaults };
-        var context = new ToolsetContext(options, NoWebAccess.Instance);
+        var parts = new AgentEngineFactoryParts(new FakeChatClient(), options, Defaults);
+        var limits = new EngineLimits();
+        var context = new ToolsetContext(options, new NoWebAccess(limits.Web), limits);
         return new ProfileEngineBuilder(parts, context);
     }
 

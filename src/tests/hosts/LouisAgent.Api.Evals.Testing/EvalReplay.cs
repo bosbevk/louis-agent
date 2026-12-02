@@ -1,8 +1,8 @@
 using System.Text.Json;
-using LouisAgent.Api.Config;
+using LouisAgent.Api.Config.Settings;
 using LouisAgent.Api.Testing;
 using LouisAgent.Core.Agent.Catalog;
-using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Settings;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Sessions.Replay.Store;
 using LouisAgent.Evals.Contracts.Runs;
@@ -11,9 +11,9 @@ using LouisAgent.Evals.Grading;
 using LouisAgent.Evals.Runs;
 using LouisAgent.Evals.Runs.Store;
 using LouisAgent.Evals.Sessions;
-using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.AI;
+using Microsoft.Extensions.Configuration;
 using NUnit.Framework;
 
 namespace LouisAgent.Api.Evals.Testing;
@@ -37,7 +37,7 @@ public static class EvalReplay
 
     /// <summary>
     /// The eval replayed from its recordings on the product's catalogue, services and settings, each conversation its
-    /// recordings hold, whose ids it answers so a test can say which it expects (F126.5.1); any fact not met, or a
+    /// recordings hold, whose ids it answers so a test can say which it expects; any fact not met, or a
     /// recording that is missing or out of date, fails the test with a plain reason. The catalogue is made once the
     /// settings are set, since a pack reads its own when it is made.
     /// </summary>
@@ -75,11 +75,14 @@ public static class EvalReplay
     private static async Task<EvalRun> ReplayAsync(AgentCatalog catalog, HostServices services,
         IReadOnlyDictionary<string, string> settings, string eval, string kept, IReadOnlyList<string> recorded)
     {
-        string? Setting(string name) => settings.GetValueOrDefault(name);
-        var agent = AgentOptions.FromEnvironment(Setting);
-        agent.ReplayDirectory = kept;
-        var host = AgentHost.Build(LlmOptions.FromEnvironment(Setting), agent, services.ClientFactory(), catalog,
-            services);
+        // Core's and the API's settings bound from the given keys (Agent:HostTimeZone, Llm:Profile, Api:Door), as the
+        // product's builder binds them.
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(settings.Select(setting => KeyValuePair.Create(setting.Key, (string?)setting.Value)))
+            .Build();
+        var core = CoreSettingsBinding.From(configuration);
+        core.Agent.ReplayDirectory = kept;
+        var host = AgentHost.Build(core, services.ClientFactory(), catalog, services);
 
         var file = EvalCatalog.Read(catalog).Find(eval);
         Assert.That(file, Is.Not.Null, $"The catalogue holds no eval named '{eval}'.");
@@ -87,7 +90,7 @@ public static class EvalReplay
         var held = RecordedConversations(recorded);
         var factsOnly = FactsOnly(file!, held);
 
-        await using var app = ApiTestHost.Build(apiKey: Key, openDoor: OpenDoorOptions.FromEnvironment(Setting),
+        await using var app = ApiTestHost.Build(apiKey: Key, openDoor: ApiSettingsBinding.From(configuration).Door,
             host: host);
         await app.StartAsync();
         var http = app.GetTestClient();

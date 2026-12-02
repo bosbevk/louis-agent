@@ -1,4 +1,5 @@
 using LouisAgent.Api.Evals;
+using LouisAgent.Api.Evals.Config;
 using LouisAgent.Api.Testing;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Llm;
@@ -10,7 +11,7 @@ using Microsoft.Extensions.AI;
 namespace LouisAgent.Api.Evals.Tests.Judging;
 
 /// <summary>
-/// The judge's client (F7.2 step 7): each request asks the site's budgets first, as the agent's do, and is recorded
+/// The judge's client: each request asks the site's budgets first, as the agent's do, and is recorded
 /// in the host's own ledger and running total, never a second ledger of its own, so a run's budget sees what judging
 /// spent.
 /// </summary>
@@ -36,7 +37,7 @@ public class JudgeClientTests
     /// <summary>The judge's client over a host whose ledger is this running total.</summary>
     private static IChatClient JudgeOver(FakeChatClient model, SpendTally spending) =>
         EvalsStartup.JudgeClient(ApiTestHost.BareHost() with { Spending = spending }, new OneModel(model),
-            new EvalsOptions(null, null, null, null));
+            new EvalsOptions());
 
     /// <summary>At a budget the judge's request is never sent.</summary>
     [Test]

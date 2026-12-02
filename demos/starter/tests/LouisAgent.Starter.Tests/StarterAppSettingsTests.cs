@@ -1,0 +1,55 @@
+using LouisAgent.Starter.Api;
+using LouisAgent.Testing.Secrets;
+using LouisAgent.Testing.Settings;
+using Microsoft.AspNetCore.Builder;
+
+namespace LouisAgent.Starter.Tests;
+
+/// <summary>
+/// The starter's appsettings.json names every setting its host can be given, each at its default, from what its
+/// composition binds. A golden: <c>LOUIS_UPDATE_GOLDEN=1</c> writes it again, and its diff is the review.
+/// </summary>
+public class StarterAppSettingsTests
+{
+    /// <summary>The starter's program.</summary>
+    private static readonly string Folder =
+        Path.Combine(TestPaths.RepoRoot, "demos/starter/hosts/LouisAgent.Starter.Api");
+
+    /// <summary>The starter's committed appsettings.json.</summary>
+    private static readonly string File = Path.Combine(Folder, "appsettings.json");
+
+    /// <summary>
+    /// A local run sets only settings the file names, so no profile passes a name the host no longer reads.
+    /// </summary>
+    [Test]
+    public void ALocalRun_SetsOnlyTheSettingsTheFileNames() => Assert.That(UnknownSettings.In(Folder), Is.Empty);
+
+    /// <summary>
+    /// A local run reads the developer's own secrets from a store of the starter's own, so a site copied from it never
+    /// reads this repository's keys.
+    /// </summary>
+    [Test]
+    public void TheProgram_ReadsSecretsOfItsOwn() =>
+        Assert.That(DeveloperSecrets.IdOf(typeof(StarterApiComposition)), Is.EqualTo("louis-agent-starter"));
+
+    /// <summary>The file holds every section the composition binds, every setting at its default.</summary>
+    [Test]
+    public void TheAppSettings_HoldEverySettingAtItsDefault()
+    {
+        var sections = ComposedSections.Of(WebApplication.CreateBuilder(), StarterApiComposition.Compose);
+
+        var (kept, rendered) = AppSettingsDefaults.Golden(File, sections);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(kept, Is.EqualTo(rendered));
+            Assert.That(AppSettingsDefaults.RunsAListedProfile(kept), Is.True, "Llm:Profile names a listed profile");
+        });
+    }
+
+    /// <summary>A blank the file holds means none: the host reads it as if the key weren't there.</summary>
+    [Test]
+    public void ABlankInTheAppSettings_IsNone() =>
+        Assert.That(BlankSettings.Differences(WebApplication.CreateBuilder, StarterApiComposition.Compose, File),
+            Is.Empty);
+}

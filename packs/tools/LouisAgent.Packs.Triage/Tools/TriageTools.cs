@@ -147,7 +147,7 @@ public sealed class TriageTools(
     private async Task<string> RecordAsync<T>(string runId, TriageAgent agent, TriageStepKind kind, string summary,
         string why, T result, CancellationToken cancellationToken)
     {
-        var badId = new BadRunIdHoles(runId);
+        var badId = new BadRunIdHoles(runId, PlainId.Longest);
         if (!PlainId.Is(runId)) return MessageText.Format(TriageToolMessage.BadRunId, badId);
         // An eval's trial has no run behind its fresh session, so there an unknown run starts with this step; a real
         // chat's unknown run is a mistyped id, refused so no stray run appears.

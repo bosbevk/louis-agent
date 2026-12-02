@@ -18,7 +18,7 @@
           "text": "Plain functions on text: the work log, the commits, the roadmap." }
       ] },
       { "cards": [
-        { "id": "options", "icon": "settings", "title": "One setting", "code": "NOW_GITHUB_TOKEN",
+        { "id": "options", "icon": "settings", "title": "One setting", "code": "Now:GitHubToken",
           "text": "An optional read-only token, sent only when the commits are listed." },
         { "id": "messages", "icon": "message", "title": "Its words", "code": "Messages/",
           "text": "The log line, the refusal and the 503's words, as enum templates." }

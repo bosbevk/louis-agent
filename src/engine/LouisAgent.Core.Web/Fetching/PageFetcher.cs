@@ -2,11 +2,11 @@ using LouisAgent.Composition.Web.Messages.Holes.Redirects;
 using LouisAgent.Composition.Web.Messages;
 using LouisAgent.Composition.Web.Fetching;
 using LouisAgent.Composition.Messages;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Sessions.Replay;
 using System.Net;
+using LouisAgent.Composition.Measures;
 using LouisAgent.Core.Guardrails.Network;
-using LouisAgent.Core.Messages;
-using LouisAgent.Core.Web.Messages;
 using LouisAgent.Core.Web.Replay;
 using LouisAgent.Core.Web.Robots;
 using LouisAgent.Core.Sessions.Replay.Store;
@@ -14,10 +14,11 @@ using LouisAgent.Core.Sessions.Replay.Store;
 namespace LouisAgent.Core.Web.Fetching;
 
 /// <summary>
-/// The guarded client the web tools fetch pages with (S, CL15, from WebTools): it refuses private, loopback and
-/// link-local addresses through <see cref="SsrfGuard"/>, the one rule in one place, on every redirect hop and again at
-/// connect time, so the agent cannot be used to reach internal services. One per toolset, shared by the tools that
-/// fetch. It is also where fetches are recorded and replayed (F18 step 4b): given a store, its handler is a
+/// The guarded client the web tools fetch pages with: it refuses private, loopback and link-local addresses through
+/// <see cref="SsrfGuard"/>, the one rule in one place, on every redirect hop and again at connect time, so the agent
+/// cannot be used to reach internal services. It follows only the host's redirects and reads only the host's page
+/// size. One per toolset, shared by the tools that fetch. It is also where fetches are recorded and replayed: given a
+/// store, its handler is a
 /// <see cref="RecordedFetchHandler"/> outside the guard's, and a replay skips the per-hop DNS check, because nothing
 /// leaves the process then (<see cref="EnsurePublicAsync"/>, the renderer's check, stays). Given a
 /// <see cref="RobotsPolicy"/> (ADR 0068) it also obeys the site's robots.txt on every hop and the page's own no-AI
@@ -25,17 +26,21 @@ namespace LouisAgent.Core.Web.Fetching;
 /// </summary>
 public sealed class PageFetcher : IPageFetcher
 {
-    private const int MaxRedirects = 5;
+    /// <summary>What every request tells the site it is.</summary>
     private const string UserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) louis-agent/1.0";
 
-    /// <summary>Responses over this are refused.</summary>
-    public const long MaxResponseBytes = IPageFetcher.MaxResponseBytes;
+    /// <summary>
+    /// The host's web limits: how long a request may take, the redirects one fetch follows and the most a page may
+    /// weigh.
+    /// </summary>
+    private readonly WebLimits _limits;
 
     private readonly HttpClient _http;
     private readonly Func<string, CancellationToken, Task<IPAddress[]>> _resolve;
     private readonly ReplayStore? _replay;
     private readonly RobotsPolicy? _robots;
 
+    /// <param name="limits">The host's web limits, which every fetch keeps to.</param>
     /// <param name="handler">Test seam; production uses a handler that re-checks the address at connect time.</param>
     /// <param name="resolve">Test seam for DNS resolution.</param>
     /// <param name="replay">The process's store of recorded web answers, or null where none is kept.</param>
@@ -43,25 +48,33 @@ public sealed class PageFetcher : IPageFetcher
     /// The policy every hop and every answer is checked against, or null for none. The fetcher that reads robots.txt
     /// for the policy is built without one.
     /// </param>
-    public PageFetcher(HttpMessageHandler? handler = null,
+    public PageFetcher(WebLimits limits, HttpMessageHandler? handler = null,
         Func<string, CancellationToken, Task<IPAddress[]>>? resolve = null,
         ReplayStore? replay = null, RobotsPolicy? robots = null)
     {
+        _limits = limits;
         _resolve = resolve ?? ((host, ct) => Dns.GetHostAddressesAsync(host, ct));
         _replay = replay;
         _robots = robots;
+
+        // With a store, the recorder sits outside the guard and reads no more of a body than the fetcher would.
         var inner = handler ?? SsrfGuard.CreateGuardedHandler();
-        _http = new HttpClient(replay is null ? inner : new RecordedFetchHandler(replay) { InnerHandler = inner },
-            disposeHandler: true)
+        var recorded = replay is null
+            ? inner
+            : new RecordedFetchHandler(replay, limits) { InnerHandler = inner };
+        _http = new HttpClient(recorded, disposeHandler: true)
         {
-            Timeout = TimeSpan.FromSeconds(20),
-            MaxResponseContentBufferSize = MaxResponseBytes,
+            Timeout = limits.FetchTimeout,
+            MaxResponseContentBufferSize = limits.PageBytes
         };
         _http.DefaultRequestHeaders.UserAgent.ParseAdd(UserAgent);
     }
 
+    /// <summary>The most a page this fetcher reads may weigh, the host's.</summary>
+    public ByteSize LargestPage => new(_limits.PageBytes);
+
     /// <summary>
-    /// A replay answers from the store and sends nothing, so the hop's address needs no lookup (decision 6 of step 4b).
+    /// A replay answers from the store and sends nothing, so the hop's address needs no lookup.
     /// </summary>
     private bool Replaying => _replay is not null && ReplayTrial.Current is { Replaying: true };
 
@@ -71,7 +84,7 @@ public sealed class PageFetcher : IPageFetcher
     public Task EnsurePublicAsync(Uri uri) => SsrfGuard.EnsurePublicHostAsync(uri, _resolve);
 
     /// <summary>
-    /// Follows up to <see cref="MaxRedirects"/> redirects, checking every hop's address before requesting it, and,
+    /// Follows up to the host's redirects, checking every hop's address before requesting it, and,
     /// with a robots policy, every hop's path against the site's robots.txt and the final answer against its own
     /// no-AI signals. A refusal throws as the address guard does, so the tools report it the same way.
     /// </summary>
@@ -90,9 +103,9 @@ public sealed class PageFetcher : IPageFetcher
             }
 
             response.Dispose();
-            if (hop == MaxRedirects)
+            if (hop == _limits.Redirects)
             {
-                var tooMany = new FetchTooManyRedirectsHoles(MaxRedirects);
+                var tooMany = new FetchTooManyRedirectsHoles(_limits.Redirects);
                 throw new HttpRequestException(MessageText.Format(WebToolMessage.FetchTooManyRedirects, tooMany));
             }
 
@@ -137,12 +150,12 @@ public sealed class PageFetcher : IPageFetcher
     }
 
     /// <summary>The answer's body when it is a web page, else null (an image or a PDF has no meta tag).</summary>
-    private static async Task<string?> HtmlBodyAsync(HttpResponseMessage response)
+    private async Task<string?> HtmlBodyAsync(HttpResponseMessage response)
     {
         if (response.Content.Headers.ContentType?.MediaType is not ("text/html" or "application/xhtml+xml"))
             return null;
 
-        await response.Content.LoadIntoBufferAsync(MaxResponseBytes);
+        await response.Content.LoadIntoBufferAsync(LargestPage.Bytes);
         return await response.Content.ReadAsStringAsync();
     }
 }

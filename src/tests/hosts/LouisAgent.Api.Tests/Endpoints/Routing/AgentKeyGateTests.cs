@@ -11,7 +11,7 @@ using Microsoft.AspNetCore.TestHost;
 namespace LouisAgent.Api.Tests.Endpoints.Routing;
 
 /// <summary>
-/// The key gate, on the real route table, in memory (CL20 step 2, FX18). A <c>/v1</c> route needs AGENT_API_KEY unless
+/// The key gate, on the real route table, in memory. A <c>/v1</c> route needs the API's key unless
 /// the code marks it Open or AdminKey, so a new route is closed until someone opens it; <c>/health</c> and the web
 /// app's files are outside <c>/v1</c>.
 /// </summary>

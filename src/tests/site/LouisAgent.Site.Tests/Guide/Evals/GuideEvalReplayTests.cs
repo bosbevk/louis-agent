@@ -32,21 +32,25 @@ public class GuideEvalReplayTests
     /// </summary>
     private static readonly IReadOnlyDictionary<string, string> SiteSettings = new Dictionary<string, string>
     {
-        ["LLM_PROVIDER"] = "anthropic",
-        ["LLM_MODEL"] = "claude-haiku-5-5",
-        ["ANTHROPIC_API_KEY"] = "replay-only-never-sent",
-        ["HOST_TIME_ZONE"] = "Africa/Johannesburg",
-        ["HOST_CULTURE"] = "en-ZA",
-        ["STREAM_PACE"] = "on",
-        ["LEADS_TO"] = "louismarais0@gmail.com",
-        ["LEADS_FROM"] = "guide@louis-agent.dev",
-        ["RESEND_API_KEY"] = "replay-only-never-sent",
-        ["OPEN_IDENTITIES"] = "louis-agent-guide,seemeeu-guesthouse,wheatfield-kitchen,koringland-attorneys",
-        ["OPEN_SESSIONS_PER_DAY"] = "50",
-        ["AGENT_PEERS"] = "self=http://localhost:8080",
-        ["DOCS_ROOT"] = NoDocs.Value,
-        ["PRICES_FILE"] = Path.Combine(TestPaths.RepoRoot, "src", "site", "config", "prices.json"),
-        ["RATES_FILE"] = Path.Combine(TestPaths.RepoRoot, "src", "site", "config", "rates.json")
+        ["Llm:Profile"] = "anthropic",
+        ["Llm:Profiles:anthropic:Provider"] = "anthropic",
+        ["Llm:Profiles:anthropic:Model"] = "claude-haiku-5-5",
+        ["Llm:Profiles:anthropic:ApiKey"] = "replay-only-never-sent",
+        ["Agent:HostTimeZone"] = "Africa/Johannesburg",
+        ["Agent:HostCulture"] = "en-ZA",
+        ["Agent:StreamPace"] = "true",
+        ["Packs:Leads:To"] = "louismarais0@gmail.com",
+        ["Packs:Leads:From"] = "guide@louis-agent.dev",
+        ["Packs:Leads:ApiKey"] = "replay-only-never-sent",
+        ["Api:Door:Identities:0"] = "louis-agent-guide",
+        ["Api:Door:Identities:1"] = "seemeeu-guesthouse",
+        ["Api:Door:Identities:2"] = "wheatfield-kitchen",
+        ["Api:Door:Identities:3"] = "koringland-attorneys",
+        ["Api:Door:SessionsPerDay"] = "50",
+        ["Agent:AgentPeers:self"] = "http://localhost:8080",
+        ["Packs:Docs:Root"] = NoDocs.Value,
+        ["Agent:PricesFile"] = Path.Combine(TestPaths.RepoRoot, "src", "site", "config", "prices.json"),
+        ["Agent:RatesFile"] = Path.Combine(TestPaths.RepoRoot, "src", "site", "config", "rates.json")
     };
 
     /// <summary>What the site's program composes besides its catalogue: the web and its one model provider.</summary>

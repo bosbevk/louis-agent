@@ -1,4 +1,5 @@
 using System.Net;
+using LouisAgent.Core.Config.Limits;
 using System.Text.Json;
 using LouisAgent.Composition.Packs;
 using LouisAgent.Composition.Sessions;
@@ -59,7 +60,8 @@ public class AskAgentServerTests
     private static async Task<string> AskAsync(StubHandler handler, string address)
     {
         using var _ = TurnIdentity.Use(TurnIdentity.Of(Guide));
-        return await new AskAgentTools(Servers, Identities, "own-key", new HttpClient(handler), peerKeys: Keys)
+        return await new AskAgentTools(Servers, Identities, "own-key", new DelegationLimits(),
+                http: new HttpClient(handler), peerKeys: Keys)
             .AskAgent(address, "Is a dog allowed?");
     }
 

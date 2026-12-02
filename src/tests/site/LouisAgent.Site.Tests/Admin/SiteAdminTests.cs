@@ -7,6 +7,7 @@ using LouisAgent.Web.Components.Areas;
 using LouisAgent.Web.Components.Areas.Overview;
 using LouisAgent.Web.Pages.Admin;
 using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace LouisAgent.Site.Tests.Admin;
@@ -108,11 +109,18 @@ public class SiteAdminTests
             Is.Empty);
     }
 
-    /// <summary>The site's secrets name the admin's own key, which falls back to the API's.</summary>
+    /// <summary>
+    /// The site's settings name the admin's own key, a secret left empty, which falls back to the API's.
+    /// </summary>
     [Test]
-    public void TheSecrets_NameTheAdminsKey() =>
-        Assert.That(File.ReadAllText(Path.Combine(TestPaths.RepoRoot, "src/site/config/.env.secrets.example")),
-            Does.Contain("ADMIN_API_KEY="));
+    public void TheSettings_NameTheAdminsKey()
+    {
+        var settings = new ConfigurationBuilder()
+            .AddJsonFile(Path.Combine(TestPaths.RepoRoot, "src/site/LouisAgent.SiteApi/appsettings.json"))
+            .Build();
+
+        Assert.That(settings.GetSection("Api:Admin:Key") is { Value: "" } key && key.Exists(), Is.True);
+    }
 
     /// <summary>The overview page is the framework's, never the site's own copy.</summary>
     [Test]

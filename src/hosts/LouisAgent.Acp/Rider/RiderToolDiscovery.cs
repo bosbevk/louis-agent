@@ -1,4 +1,5 @@
 using LouisAgent.Acp.Messages;
+using LouisAgent.Acp.Messages.Holes.Log.Rider.Discovery;
 using LouisAgent.Composition.Logging;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Hosting.Discovery;
@@ -8,49 +9,32 @@ using Microsoft.Extensions.Logging;
 namespace LouisAgent.Acp.Rider;
 
 /// <summary>
-/// Asks Rider's MCP server for its tools when the host starts and registers each on the engine as <c>rider_{name}</c>,
-/// so the agent inside Rider can use the IDE's own tools. It runs in the background and gives up quietly when Rider
-/// isn't there. The ACP server is Rider's host, so this lives here and not in core (CL57, CL51).
+/// Asks Rider's MCP server for its tools when the host starts and registers each on the engine as
+/// <c>rider_{name}</c>, so the agent inside Rider can use the IDE's own tools. It runs in the background and gives up
+/// quietly when Rider isn't there.
 /// </summary>
 /// <remarks>
-/// Strategy for core's <see cref="IToolDiscovery"/> seam: the coding-acp program hands it in through the host's
-/// services, and every other host starts no discovery. Before, core started it for every host and the CLI and the
-/// API tried to reach Rider at start-up.
+/// Strategy for core's <see cref="IToolDiscovery"/> seam: the program for Rider hands it in through the host's
+/// services, and every other host starts no discovery, so the ACP server, Rider's host, keeps it and not core.
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0092-a-project-holds-what-is-reused-together.md">ADR 0092: a project holds what is reused together</seealso>
-public sealed class RiderToolDiscovery : IToolDiscovery
+public sealed class RiderToolDiscovery(RiderOptions options) : IToolDiscovery
 {
     private static readonly ILogger Log = AgentLogging.For<RiderToolDiscovery>();
     private const string Tag = "MCP";
 
-    private readonly RiderOptions _options;
-
-    public RiderToolDiscovery(RiderOptions options) => _options = options;
-
-    /// <summary>The discovery the settings describe.</summary>
-    public static RiderToolDiscovery FromEnvironment() => new(RiderOptions.FromEnvironment());
-
     /// <summary>Starts the discovery in the background, or logs that it's off.</summary>
     public void Start(AgentEngine engine)
     {
-        if (!_options.AutoDiscover)
+        if (!options.AutoDiscover)
         {
             Log.Log(LogLevel.Information, RiderLogMessage.DiscoveryDisabled);
             return;
         }
 
-        Log.Log(LogLevel.Information, RiderLogMessage.DiscoveryStarting, new { _options.Endpoint });
-        _ = Task.Run(async () =>
-        {
-            try
-            {
-                await DiscoverAndRegisterAsync(engine);
-            }
-            catch (Exception ex)
-            {
-                Log.Log(LogLevel.Warning, RiderLogMessage.StartupFailed, new { Error = ex.ToString() }, tag: Tag);
-            }
-        });
+        var starting = new DiscoveryStartingHoles(options.Endpoint);
+        Log.Log(LogLevel.Information, RiderLogMessage.DiscoveryStarting, starting);
+        _ = Task.Run(() => DiscoverInTheBackgroundAsync(engine));
     }
 
     /// <summary>
@@ -60,7 +44,7 @@ public sealed class RiderToolDiscovery : IToolDiscovery
     public async Task DiscoverAndRegisterAsync(AgentEngine engine, bool throwOnError = false)
     {
         // Rider is told the project by the path it knows (in Docker the host's), else the workspace root.
-        using var client = new RiderMcpClient(_options.Endpoint, _options.ProjectPath ?? engine.WorkspaceRoot);
+        using var client = new RiderMcpClient(options.Endpoint, options.ProjectPath ?? engine.WorkspaceRoot);
         try
         {
             var tools = await client.DiscoverToolsAsync();
@@ -70,21 +54,29 @@ public sealed class RiderToolDiscovery : IToolDiscovery
                 return;
             }
 
-            int registered = 0;
-            foreach (var tool in tools)
-                registered += Register(engine, tool) ? 1 : 0;
-
-            Log.Log(LogLevel.Information, RiderLogMessage.Registered, new
-            {
-                Registered = registered,
-                tools.Count
-            },
-                tag: Tag);
+            int registered = tools.Count(tool => Register(engine, tool));
+            var took = new RegisteredHoles(registered, tools.Count);
+            Log.Log(LogLevel.Information, RiderLogMessage.Registered, took, tag: Tag);
         }
         catch (Exception ex)
         {
-            Log.Log(LogLevel.Warning, RiderLogMessage.DiscoveryFailed, new { Reason = ex.Message }, tag: Tag);
+            var failed = new DiscoveryFailedHoles(ex.Message);
+            Log.Log(LogLevel.Warning, RiderLogMessage.DiscoveryFailed, failed, tag: Tag);
             if (throwOnError) throw;
+        }
+    }
+
+    /// <summary>The discovery started at start-up, whose failure is only logged, since nothing waits for it.</summary>
+    private async Task DiscoverInTheBackgroundAsync(AgentEngine engine)
+    {
+        try
+        {
+            await DiscoverAndRegisterAsync(engine);
+        }
+        catch (Exception ex)
+        {
+            var failed = new StartupFailedHoles(ex.ToString());
+            Log.Log(LogLevel.Warning, RiderLogMessage.StartupFailed, failed, tag: Tag);
         }
     }
 
@@ -97,12 +89,8 @@ public sealed class RiderToolDiscovery : IToolDiscovery
         }
         catch (Exception ex)
         {
-            Log.Log(LogLevel.Warning, RiderLogMessage.RegisterFailed, new
-            {
-                tool.Name,
-                Reason = ex.Message
-            },
-                tag: Tag);
+            var refused = new RegisterFailedHoles(tool.Name, ex.Message);
+            Log.Log(LogLevel.Warning, RiderLogMessage.RegisterFailed, refused, tag: Tag);
             return false;
         }
     }

@@ -22,6 +22,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\web\LouisAgent.Starter\LouisAgent.Starter.csproj" />
+    <ProjectReference Include="..\..\hosts\LouisAgent.Starter.Api\LouisAgent.Starter.Api.csproj" />
     <!-- The stub API and the helpers the web tests share; no test project references another. -->
     <ProjectReference Include="..\..\..\..\src\tests\web\LouisAgent.Web.Testing\LouisAgent.Web.Testing.csproj" />
     <ProjectReference Include="..\..\..\..\src\tests\shared\LouisAgent.Testing\LouisAgent.Testing.csproj" />

@@ -1,7 +1,12 @@
+using LouisAgent.Api.Config.Limits;
 using LouisAgent.Choices;
+using LouisAgent.Core.Config.Limits;
+using LouisAgent.Core.Sessions.SubSessions;
 using LouisAgent.Core.Agent.Toolsets;
 using LouisAgent.Api.Sessions;
 using LouisAgent.Core.Agent;
+using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Prompting.Providers;
 using LouisAgent.Core.Sessions.Replay;
 using LouisAgent.Core.Usage.Records;
@@ -30,9 +35,11 @@ public class TurnReplayTests
             _ => new ChatResponse(new ChatMessage(ChatRole.Assistant,
                 [new FunctionCallContent("call_1", "WhichTrial", new Dictionary<string, object?>())])),
             _ => new ChatResponse(new ChatMessage(ChatRole.Assistant, [new TextContent("done")])));
-        var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent())
+        var engine = AgentEngine
+            .CreateBuilder(new CompositeSkillProvider(), model, TestPaths.Agent(), new EngineLimits())
             .WithToolsets([new WhichTrialTools()]).WithUsage(new ListUsageSink()).Build();
         var session = new AgentSession("sess_replay", engine, [TestToolset.Web.Wire()], 0, UsageTags.None,
+            new SubSessionRegistry(new DelegationLimits()), new ApiLimits(),
             replay: replay);
         Assert.That(session.TryStartTurn(CancellationToken.None, out var turn), Is.True);
 

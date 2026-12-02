@@ -1,6 +1,8 @@
 using System.Net;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Api.Hosting;
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Settings;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Hosting.Builder;
 using LouisAgent.Core.Llm;
@@ -16,7 +18,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace LouisAgent.Site.Tests.Host.Builder;
 
 /// <summary>
-/// F140.2's stage regressions on louis-agent.dev's parts, as its program names them on the builder: a page answers,
+/// The stage regressions on louis-agent.dev's parts, as its program names them on the builder: a page answers,
 /// a moved address is sent on before the site's fallback, the CV's open route answers on the API's group, and its
 /// admin route takes the admin key the API's part read once, never the agent's.
 /// </summary>
@@ -36,12 +38,12 @@ public class SiteOnTheBuilderTests
     [SetUp]
     public void SetTheKeys()
     {
-        foreach (string setting in new[] { "AGENT_API_KEY", "ADMIN_API_KEY", "AGENT_AUTH", "OPEN_IDENTITIES" })
+        foreach (string setting in new[] { "Api__ApiKey", "Api__Admin__Key", "Api__Auth", "Api__Door__Identities__0" })
             _before[setting] = Environment.GetEnvironmentVariable(setting);
-        Environment.SetEnvironmentVariable("AGENT_API_KEY", AgentKey);
-        Environment.SetEnvironmentVariable("ADMIN_API_KEY", AdminKey);
-        Environment.SetEnvironmentVariable("AGENT_AUTH", null);
-        Environment.SetEnvironmentVariable("OPEN_IDENTITIES", null);
+        Environment.SetEnvironmentVariable("Api__ApiKey", AgentKey);
+        Environment.SetEnvironmentVariable("Api__Admin__Key", AdminKey);
+        Environment.SetEnvironmentVariable("Api__Auth", null);
+        Environment.SetEnvironmentVariable("Api__Door__Identities__0", null);
         _folder = Directory.CreateTempSubdirectory("louis-agent-cv-").FullName;
     }
 
@@ -105,6 +107,9 @@ public class SiteOnTheBuilderTests
         return request;
     }
 
+    /// <summary>The environment the test's host runs in, which no settings file is written for.</summary>
+    private const string TestEnvironment = "Test";
+
     /// <summary>
     /// The site's parts named as its program names them, with an offline context in place of the one built from this
     /// machine's settings, on a test server.
@@ -113,10 +118,12 @@ public class SiteOnTheBuilderTests
     {
         var resumes = new ResumeStore(_folder);
         // Named as the site's host, so the static files are those its manifest lists, and rooted at the site's own
-        // files, so a page is drawn into its index.html, as the program serves them.
+        // files, so a page is drawn into its index.html, as the program serves them. Its environment is one no
+        // settings file is written for, so it reads only appsettings.json's defaults, never Production's address.
         var named = new WebApplicationOptions
         {
             ApplicationName = "LouisAgent.SiteApi",
+            EnvironmentName = TestEnvironment,
             WebRootPath = Path.Combine(TestPaths.RepoRoot, "src", "site", "LouisAgent.Site", "wwwroot")
         };
         var builder = WebApplication.CreateBuilder(named);
@@ -127,7 +134,8 @@ public class SiteOnTheBuilderTests
             .Site<LouisAgent.Site.App>(services => SitePageServices.Register(services, resumes),
                 home: LouisAgentDevAreas.Home)
             .Routes(v1 => v1.MapSiteResume(resumes)));
-        builder.Services.AddSingleton(AgentHost.Build(new LlmOptions(), TestPaths.Agent(), new NoModelFactory()));
+        var settings = new CoreSettings(TestPaths.Agent(), new LlmSettings(), new EngineLimits());
+        builder.Services.AddSingleton(AgentHost.Build(settings, new NoModelFactory()));
         var app = builder.Build();
 
         app.UseLouisAgent();

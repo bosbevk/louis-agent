@@ -1,4 +1,7 @@
+using LouisAgent.Acp.Config;
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Limits;
+using LouisAgent.Core.Config.Settings;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Hosting.Builder;
 using LouisAgent.Core.Llm;
@@ -10,7 +13,7 @@ using Microsoft.Extensions.Hosting;
 namespace LouisAgent.Acp.Tests.Hosting;
 
 /// <summary>
-/// F140.1: the ACP server runs the host the builder made. Started from a built host, it answers on stdout
+/// The ACP server runs the host the builder made. Started from a built host, it answers on stdout
 /// exactly as the server answers when it is handed the same engine directly.
 /// </summary>
 [NonParallelizable]
@@ -20,20 +23,39 @@ public class AcpOnTheBuilderTests
     private const string Initialize =
         """{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":1}}""";
 
+    private string _program = null!;
+
+    /// <summary>A program's folder of the test's own, holding its appsettings.json, as a real program's does.</summary>
+    [SetUp]
+    public void SetUp()
+    {
+        _program = Directory.CreateTempSubdirectory("acp-program-").FullName;
+        File.WriteAllText(Path.Combine(_program, "appsettings.json"), "{}");
+    }
+
+    /// <summary>The test's folder gone.</summary>
+    [TearDown]
+    public void TearDown() => Directory.Delete(_program, recursive: true);
+
+    /// <summary>.NET's console host builder, started in the program's folder.</summary>
+    private HostApplicationBuilder Builder() =>
+        Host.CreateApplicationBuilder(new HostApplicationBuilderSettings { ContentRootPath = _program });
+
     /// <summary><c>RunAcpAsync</c> on a built host answers <c>initialize</c> as the server does.</summary>
     [Test]
     public async Task TheServerFromABuiltHost_AnswersInitialize_AsTheServerDoes()
     {
-        var context = AgentHost.Build(new LlmOptions(), TestPaths.Agent(), new NoModelFactory());
-        var builder = Host.CreateApplicationBuilder([]);
-        builder.AddLouisAgent(_ => { });
+        var context = AgentHost.Build(new CoreSettings(TestPaths.Agent(), new LlmSettings(), new EngineLimits()),
+            new NoModelFactory());
+        var builder = Builder();
+        builder.AddLouisAgent(agent => agent.Acp());
         // The context the test can build without this PC's settings, in place of the one built from the environment.
         builder.Services.AddSingleton(context);
         using var host = builder.Build();
 
         string fromTheHost = await StdoutOfAsync(() => host.RunAcpAsync());
         string direct = await StdoutOfAsync(() =>
-            new AcpServer(context.Engine, usageInChat: context.Agent.UsageInChat).RunAsync());
+            new AcpServer(context.Engine, new AcpLimits(), usageInChat: context.Agent.UsageInChat).RunAsync());
 
         Assert.Multiple(() =>
         {
@@ -43,16 +65,17 @@ public class AcpOnTheBuilderTests
     }
 
     /// <summary>
-    /// The server owns the host it runs on (Louis's pick C2 of #604's review): a hosted service registered on the
-    /// builder is started before the server answers and stopped once Rider closes the pipe.
+    /// The server owns the host it runs on: a hosted service registered on the builder is started before the server
+    /// answers and stopped once Rider closes the pipe.
     /// </summary>
     [Test]
     public async Task TheServer_StartsAndStopsTheHostsServices()
     {
         var steps = new List<string>();
-        var builder = Host.CreateApplicationBuilder([]);
-        builder.AddLouisAgent(_ => { });
-        builder.Services.AddSingleton(AgentHost.Build(new LlmOptions(), TestPaths.Agent(), new NoModelFactory()));
+        var builder = Builder();
+        builder.AddLouisAgent(agent => agent.Acp());
+        var settings = new CoreSettings(TestPaths.Agent(), new LlmSettings(), new EngineLimits());
+        builder.Services.AddSingleton(AgentHost.Build(settings, new NoModelFactory()));
         builder.Services.AddHostedService(_ => new RecordingService(steps));
         var host = builder.Build();
 
@@ -64,12 +87,14 @@ public class AcpOnTheBuilderTests
     /// <summary>A hosted service that writes down its start and its stop.</summary>
     private sealed class RecordingService(List<string> steps) : IHostedService
     {
+        /// <summary>Writes down its start.</summary>
         public Task StartAsync(CancellationToken cancellationToken)
         {
             steps.Add("start");
             return Task.CompletedTask;
         }
 
+        /// <summary>Writes down its stop.</summary>
         public Task StopAsync(CancellationToken cancellationToken)
         {
             steps.Add("stop");
@@ -102,7 +127,10 @@ public class AcpOnTheBuilderTests
     /// <summary>A model that is never asked: <c>initialize</c> needs none.</summary>
     private sealed class NoModelFactory : ILlmClientFactory
     {
+        /// <summary>The fake model.</summary>
         public IChatClient Create(LlmOptions options) => new FakeChatClient();
+
+        /// <summary>The standard usage mapping.</summary>
         public IUsageMapper CreateUsageMapper(LlmOptions options) => new StandardUsageMapper();
     }
 }

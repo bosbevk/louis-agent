@@ -1,4 +1,5 @@
 using System.Net;
+using LouisAgent.Core.Config.Limits;
 using System.Text;
 using System.Text.Json;
 using LouisAgent.Composition.Packs;
@@ -47,7 +48,7 @@ public class AskAgentFollowUpTests
 
     /// <summary>The tools on the stub peer.</summary>
     private static AskAgentTools Tools(StubHandler handler) =>
-        new(Peers, Identities, "the-key", new HttpClient(handler));
+        new(Peers, Identities, "the-key", new DelegationLimits(), http: new HttpClient(handler));
 
     /// <summary>Asks each address in turn as the guide, in one chat and one turn, and gives back the answers.</summary>
     private static async Task<List<string>> AskInOneChat(AskAgentTools tools, SubSessionRegistry chat,
@@ -85,7 +86,7 @@ public class AskAgentFollowUpTests
     public async Task ASecondAsk_GoesOnTheKeptConversation()
     {
         var handler = Peer();
-        var chat = new SubSessionRegistry();
+        var chat = new SubSessionRegistry(new DelegationLimits());
 
         var answers = await AskInOneChat(Tools(handler), chat, ("testprod", "Is a dog allowed?"),
             ("TestProd", "Book the garden room for Friday."));
@@ -113,7 +114,7 @@ public class AskAgentFollowUpTests
     public async Task ItsWork_IsKeptAcrossAFollowUp_AndEachAnswerSaysWhatItDid()
     {
         var handler = Peer(Replies(AnswerStream, BookingStream));
-        var chat = new SubSessionRegistry();
+        var chat = new SubSessionRegistry(new DelegationLimits());
 
         var answers = await AskInOneChat(Tools(handler), chat, ("testprod", "Is a dog allowed?"),
             ("testprod", "Book the garden room for Friday."));
@@ -133,7 +134,7 @@ public class AskAgentFollowUpTests
     public async Task EachAddress_HasItsOwnConversation()
     {
         var handler = PeerWithIds();
-        var chat = new SubSessionRegistry();
+        var chat = new SubSessionRegistry(new DelegationLimits());
 
         await AskInOneChat(Tools(handler), chat, ("testprod", "a"), ("testprod.researcher", "b"), ("testprod", "c"));
 
@@ -152,7 +153,7 @@ public class AskAgentFollowUpTests
     public async Task ABusyAgent_StaysOpen_AndTheModelIsToldToWait()
     {
         var handler = Meets(Busy, HttpStatusCode.OK, HttpStatusCode.Conflict);
-        var chat = new SubSessionRegistry();
+        var chat = new SubSessionRegistry(new DelegationLimits());
 
         var answers = await AskInOneChat(Tools(handler), chat, ("testprod", "a"), ("testprod", "b"));
 
@@ -173,7 +174,7 @@ public class AskAgentFollowUpTests
     public async Task ADroppedConversation_IsStartedAgain_InTheSameCall()
     {
         var handler = Meets("{}", HttpStatusCode.OK, HttpStatusCode.NotFound, HttpStatusCode.OK);
-        var chat = new SubSessionRegistry();
+        var chat = new SubSessionRegistry(new DelegationLimits());
 
         var answers = await AskInOneChat(Tools(handler), chat, ("testprod", "a"), ("testprod", "b"));
 

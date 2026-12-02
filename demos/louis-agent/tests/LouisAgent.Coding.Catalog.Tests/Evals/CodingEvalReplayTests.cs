@@ -8,8 +8,8 @@ using LouisAgent.Identities.Coding;
 namespace LouisAgent.Coding.Tests.Evals;
 
 /// <summary>
-/// The coding agent's eval, replayed from the recordings kept in git (F97.3): every fact of every turn is met, the
-/// tool each job needs among them, with no key and no model. Its tools are played back too (FX235), so the replay
+/// The coding agent's eval, replayed from the recordings kept in git: every fact of every turn is met, the tool each
+/// job needs among them, with no key and no model. Its tools are played back too, so the replay
 /// reads nothing of the repository as it is now.
 /// </summary>
 public class CodingEvalReplayTests
@@ -24,14 +24,15 @@ public class CodingEvalReplayTests
     /// </summary>
     private static readonly IReadOnlyDictionary<string, string> DemoSettings = new Dictionary<string, string>
     {
-        ["LLM_PROVIDER"] = "anthropic",
-        ["LLM_MODEL"] = "claude-haiku-5-5",
-        ["ANTHROPIC_API_KEY"] = "replay-only-never-sent",
-        ["WORKSPACE_ROOT"] = TestPaths.RepoRoot,
-        ["DOCS_ROOT"] = TestPaths.RepoRoot,
-        ["AGENT_PEERS"] = "self=http://localhost:8080",
-        ["PRICES_FILE"] = Path.Combine(TestPaths.RepoRoot, "demos", "louis-agent", "config", "prices.json"),
-        ["RATES_FILE"] = Path.Combine(TestPaths.RepoRoot, "demos", "louis-agent", "config", "rates.json")
+        ["Llm:Profile"] = "anthropic",
+        ["Llm:Profiles:anthropic:Provider"] = "anthropic",
+        ["Llm:Profiles:anthropic:Model"] = "claude-haiku-5-5",
+        ["Llm:Profiles:anthropic:ApiKey"] = "replay-only-never-sent",
+        ["Agent:WorkspaceRoot"] = TestPaths.RepoRoot,
+        ["Packs:Docs:Root"] = TestPaths.RepoRoot,
+        ["Agent:AgentPeers:self"] = "http://localhost:8080",
+        ["Agent:PricesFile"] = Path.Combine(TestPaths.RepoRoot, "demos", "louis-agent", "config", "prices.json"),
+        ["Agent:RatesFile"] = Path.Combine(TestPaths.RepoRoot, "demos", "louis-agent", "config", "rates.json")
     };
 
     /// <summary>What the demo's program composes besides its catalogue: the web and the agent's provider.</summary>

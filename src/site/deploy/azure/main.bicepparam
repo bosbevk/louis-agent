@@ -34,8 +34,8 @@ param storageName = 'pulsstorage'
 param shareName = 'louis-agent-workspace'
 param shareQuotaGiB = 5
 
-// The chats' database (F43.1): its password is CHATS_DATABASE_PASSWORD in src/site/config/.env.secrets, which
-// deploy.ps1 infra hands to Azure through the environment.
+// The chats' database: its password is Deploy:ChatsDatabasePassword in the site's user secrets (louis-agent-site),
+// which deploy.ps1 infra hands to Azure through the environment, as CHATS_DATABASE_PASSWORD.
 param chatsClusterName = 'louis-agent-chats'
 param chatsAdminLogin = 'chats'
 param chatsAdminPassword = readEnvironmentVariable('CHATS_DATABASE_PASSWORD', '')

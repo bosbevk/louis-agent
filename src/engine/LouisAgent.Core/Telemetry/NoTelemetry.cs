@@ -1,3 +1,4 @@
+using LouisAgent.Core.Config.Limits;
 using Serilog;
 
 namespace LouisAgent.Core.Telemetry;
@@ -15,6 +16,7 @@ public sealed class NoTelemetry : IHostTelemetry
     /// <summary>The one instance: it holds nothing of its own.</summary>
     public static readonly NoTelemetry Instance = new();
 
+    /// <summary>Only the one instance is made.</summary>
     private NoTelemetry()
     {
     }
@@ -24,8 +26,8 @@ public sealed class NoTelemetry : IHostTelemetry
     {
     }
 
-    /// <summary>The crash handler goes in, as with a tracer; the handle has nothing to stop.</summary>
-    public IDisposable Start()
+    /// <summary>The crash handler goes in, as with a tracer; the handle has nothing to stop or flush.</summary>
+    public IDisposable Start(HostLimits limits)
     {
         LastChance.Install(this);
         return Nothing.Instance;
@@ -39,8 +41,10 @@ public sealed class NoTelemetry : IHostTelemetry
     /// <summary>A handle that owns nothing.</summary>
     private sealed class Nothing : IDisposable
     {
+        /// <summary>The one handle: it holds nothing.</summary>
         public static readonly Nothing Instance = new();
 
+        /// <summary>Nothing to stop.</summary>
         public void Dispose()
         {
         }

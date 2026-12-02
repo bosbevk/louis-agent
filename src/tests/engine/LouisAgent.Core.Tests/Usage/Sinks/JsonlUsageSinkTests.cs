@@ -1,19 +1,22 @@
 using LouisAgent.Core.Llm.UsageMapping;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Pricing.Prices;
 using LouisAgent.Core.Usage.Records;
 using LouisAgent.Core.Usage.Sinks;
 using System.Text.Json;
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Settings;
 using LouisAgent.Core.Agent;
 using Microsoft.Extensions.AI;
 using LouisAgent.Core.Llm;
 using LouisAgent.Core.Anthropic;
 using LouisAgent.Core.Hosting;
+using LouisAgent.Core.Tests.Config.Settings;
 
 namespace LouisAgent.Core.Tests.Usage.Sinks;
 
 /// <summary>
-/// The ledger's file: each record a JSON line in {LOG_DIRECTORY}/usage-YYYY-MM.jsonl, with no prompt text in it, and
+/// The ledger's file: each record a JSON line in the log folder's usage-YYYY-MM.jsonl, with no prompt text in it, and
 /// older lines still read back.
 /// </summary>
 public class JsonlUsageSinkTests
@@ -36,11 +39,12 @@ public class JsonlUsageSinkTests
         DurationMs: 1_234, Stop: "stop");
 
     /// <summary>A ledger line as the first ledgers wrote it: no cost, no prompt hash, nothing added since.</summary>
-    private const string OldestLine =
-        """{"at":"2026-10-10T17:43:20+00:00","round":1,"purpose":"turn","host":"api","session":"sess_1","turn":""" +
-        """1,"task":null,"run":null,"service":null,"model":"claude-haiku-5-5","tokens":""" +
-        """{"input":47605,"cache_write":null,"cache_read":0,"output":470,"reasoning":null},"duration_ms":""" +
-        """3730,"stop":"tool_calls"}""";
+    private static readonly string OldestLine = """
+        {"at":"2026-10-10T17:43:20+00:00","round":1,"purpose":"turn","host":"api","session":"sess_1","turn":
+        1,"task":null,"run":null,"service":null,"model":"claude-haiku-5-5","tokens":
+        {"input":47605,"cache_write":null,"cache_read":0,"output":470,"reasoning":null},"duration_ms":
+        3730,"stop":"tool_calls"}
+        """.ReplaceLineEndings("");
 
     /// <summary>The lines of a ledger file in the test's folder.</summary>
     private string[] ReadLines(string fileName) => File.ReadAllLines(Path.Combine(_directory, fileName));
@@ -205,7 +209,8 @@ public class JsonlUsageSinkTests
         AgentOptions agent = TestPaths.Agent();
         agent.LogDirectory = _directory;
 
-        AgentEngine engine = AgentHost.Build(new LlmOptions(), agent, factory).Engine;
+        AgentEngine engine = AgentHost.Build(new CoreSettings(agent, new LlmSettings(), new EngineLimits()), factory)
+            .Engine;
         await engine.ProcessPromptAsync(engine.StartConversation(), $"say hi {marker}");
 
         string line = ReadLines(JsonlUsageSink.FileNameFor(DateTimeOffset.UtcNow)).Single();
@@ -216,26 +221,32 @@ public class JsonlUsageSinkTests
     }
 
     /// <summary>
-    /// Whether there is a ledger, and where, follows USAGE_LEDGER and LOG_DIRECTORY; the ledger is the running total
-    /// (F7.2), over the pricing, over the file.
+    /// Whether there is a ledger, and where, follows Agent:UsageLedger and Agent:LogDirectory; the ledger is the
+    /// running total, over the pricing, over the file.
     /// </summary>
     [Test]
     public void CreateUsageSink_FollowsUsageLedgerAndLogDirectory()
     {
         string noPrices = Path.Combine(_directory, "no-prices.json");
-        var ledger = UsageLedger.Open(new AgentOptions
+        var limits = new HostLimits();
+        var kept = new AgentOptions
         {
             LogDirectory = _directory,
             PricesFile = noPrices
-        });
-        Assert.That(ledger?.Inner, Is.TypeOf<PricingUsageSink>());
-        Assert.That(((PricingUsageSink)ledger!.Inner).Inner, Is.TypeOf<JsonlUsageSink>());
-        Assert.That(UsageLedger.Open(new AgentOptions
+        };
+        var off = new AgentOptions
         {
             LogDirectory = _directory,
             UsageLedger = false
-        }), Is.Null);
-        Assert.That(UsageLedger.Open(new AgentOptions { LogDirectory = null }), Is.Null);
+        };
+        var nowhere = new AgentOptions { LogDirectory = null };
+
+        var ledger = UsageLedger.Open(kept, limits);
+
+        Assert.That(ledger?.Inner, Is.TypeOf<PricingUsageSink>());
+        Assert.That(((PricingUsageSink)ledger!.Inner).Inner, Is.TypeOf<JsonlUsageSink>());
+        Assert.That(UsageLedger.Open(off, limits), Is.Null);
+        Assert.That(UsageLedger.Open(nowhere, limits), Is.Null);
     }
 
     /// <summary>The host hands its ledger's running total on, so a budget reads what the ledger counted.</summary>
@@ -247,22 +258,18 @@ public class JsonlUsageSinkTests
         var model = new FakeChatClient(_ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "hi")));
         var factory = new StubClientFactory(model, new AnthropicUsageMapper());
 
-        var host = AgentHost.Build(new LlmOptions(), agent, factory);
+        var host = AgentHost.Build(new CoreSettings(agent, new LlmSettings(), new EngineLimits()), factory);
 
         Assert.That(host.Spending, Is.TypeOf<SpendTally>());
     }
 
-    /// <summary>USAGE_LEDGER is on unless it says off, in any case.</summary>
+    /// <summary>The ledger is on unless its setting says false, in any case.</summary>
     [TestCase(null, true)]
-    [TestCase("on", true)]
-    [TestCase("off", false)]
-    [TestCase("OFF", false)]
-    public void UsageLedgerSetting_IsOnUnlessOff(string? value, bool expected)
-    {
-        var options = AgentOptions.FromEnvironment(name => name == "USAGE_LEDGER" ? value : null);
-
-        Assert.That(options.UsageLedger, Is.EqualTo(expected));
-    }
+    [TestCase("true", true)]
+    [TestCase("false", false)]
+    [TestCase("FALSE", false)]
+    public void UsageLedgerSetting_IsOnUnlessFalse(string? value, bool expected) =>
+        Assert.That(BoundSettings.Agent(("UsageLedger", value)).UsageLedger, Is.EqualTo(expected));
 
     /// <summary>A client factory that hands back the fake model and the mapper given.</summary>
     private sealed class StubClientFactory(IChatClient client, IUsageMapper mapper) : ILlmClientFactory
@@ -278,7 +285,7 @@ public class JsonlUsageSinkTests
     [Test]
     public void ACacheHit_IsTheSameLineWithCacheHitBeforeTheClosingBrace()
     {
-        // F18 step 4e.2: a replayed answer is flagged; every other line stays byte-equal.
+        // A replayed answer is flagged; every other line stays byte-equal.
         var at = new DateTimeOffset(2026, 10, 10, 9, 0, 0, TimeSpan.Zero);
         var sink = new JsonlUsageSink(_directory);
         sink.Record(Record(at));
@@ -290,7 +297,7 @@ public class JsonlUsageSinkTests
     }
 
     /// <summary>
-    /// A visitor's record is the same line with their day's tag added last (F7.1); anyone else's line has none.
+    /// A visitor's record is the same line with their day's tag added last; anyone else's line has none.
     /// </summary>
     [Test]
     public void AVisitorsRecord_IsTheSameLineWithTheVisitorLast()

@@ -21,20 +21,29 @@ internal static class ToolFunctionOptions
     /// <summary>The key a schema holds its description under.</summary>
     private const string DescriptionKey = "description";
 
-    /// <summary>The options a tool method becomes a function with; its own name when none is given.</summary>
-    public static AIFunctionFactoryOptions For(MethodInfo method, string? name = null) => new()
-    {
-        Name = name,
-        Description = method.GetCustomAttribute<DescriptionAttribute>() is { } description
-            ? AgentEngine.Normalise(description.Description)
-            : null,
-        JsonSchemaCreateOptions = new AIJsonSchemaCreateOptions
+    /// <summary>
+    /// The options a tool method becomes a function with; its own name when none is given, and each named hole in its
+    /// description filled from <paramref name="values"/>, the host's limits its tool class states.
+    /// </summary>
+    public static AIFunctionFactoryOptions For(MethodInfo method, string? name = null,
+        IReadOnlyDictionary<string, string>? values = null) => new()
         {
-            TransformSchemaNode = (_, node) => WithLfDescription(node)
-        },
-        // What the tool does to the world, read once here, so every reader asks the function and never the method.
-        AdditionalProperties = new Dictionary<string, object?> { [ToolEffect.Key] = ToolEffect.Of(method) }
-    };
+            Name = name,
+            Description = method.GetCustomAttribute<DescriptionAttribute>() is { } description
+            ? Filled(AgentEngine.Normalise(description.Description), values)
+            : null,
+            JsonSchemaCreateOptions = new AIJsonSchemaCreateOptions
+            {
+                TransformSchemaNode = (_, node) => WithLfDescription(node)
+            },
+            // What the tool does to the world, read once here, so every reader asks the function and never the method.
+            AdditionalProperties = new Dictionary<string, object?> { [ToolEffect.Key] = ToolEffect.Of(method) }
+        };
+
+    /// <summary>A description with each named hole, as <c>{AsksPerTurn}</c>, replaced by its value.</summary>
+    private static string Filled(string description, IReadOnlyDictionary<string, string>? values) =>
+        (values ?? new Dictionary<string, string>()).Aggregate(description,
+            (text, hole) => text.Replace($"{{{hole.Key}}}", hole.Value, StringComparison.Ordinal));
 
     /// <summary>A schema with its description, if it has one, in LF line endings.</summary>
     private static JsonNode WithLfDescription(JsonNode node)

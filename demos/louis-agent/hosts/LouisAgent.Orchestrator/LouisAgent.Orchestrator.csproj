@@ -6,6 +6,8 @@
         <RootNamespace>LouisAgent.Orchestrator</RootNamespace>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
+        <!-- The developer's secrets, outside the repository, which a Development run reads: the coding programs'. -->
+        <UserSecretsId>louis-agent</UserSecretsId>
     </PropertyGroup>
 
     <ItemGroup>
@@ -26,6 +28,13 @@
 
     <ItemGroup>
       <None Include="Skills\**\*.md" CopyToOutputDirectory="PreserveNewest" />
+      <!-- Its settings files, read beside the program, where it sets its content root. -->
+      <None Update="appsettings*.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <!-- .NET's host configuration, appsettings and the environment, which core's settings are bound from. -->
+      <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.13" />
     </ItemGroup>
 
     <ItemGroup>

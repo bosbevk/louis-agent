@@ -5,29 +5,24 @@ using LouisAgent.Core.Prompting.Messages.Holes.Roles;
 
 namespace LouisAgent.Core.Prompting.Roles;
 
-/// <summary>Which roles this instance offers, and the file of one (F29, CL8, CL15; S, from AgentHost).</summary>
+/// <summary>Which roles this instance offers, and the file of one.</summary>
 public static class RoleFiles
 {
     /// <summary>
-    /// The skill file of <paramref name="role"/>: the default mode's when none is named, else its file in
-    /// <paramref name="level"/>'s folder, which must be built in. A name from another level is refused as an unknown
-    /// one (CL8), so a role never opens at the wrong level; at level 0 only a mode is a name (CL9), never a function
-    /// skill.
+    /// The skill file of <paramref name="role"/>: the default mode's when none is named, else its built-in file at
+    /// <paramref name="level"/>. A name from another level, or one this instance has off, is refused as unknown.
     /// </summary>
     internal static string? FileOf(AgentOptions agent, string? role, RoleLevel level)
     {
-        if (string.IsNullOrEmpty(role))
+        // A lookup agent with no role would be the agent's voice with one tool, so it always opens with a role.
+        if (string.IsNullOrEmpty(role) && level == RoleLevel.Lookup)
         {
-            // A lookup agent with no role would be the coding agent's voice with one tool (F30): it always opens with
-            // a role.
-            if (level == RoleLevel.Lookup)
-            {
-                var noRole = new LookupNeedsRoleHoles(string.Join(", ", Enabled(agent, level)));
-                throw new RoleException(MessageText.Format(SkillErrorMessage.LookupNeedsRole, noRole));
-            }
-
-            return agent.DefaultVoice is { } voice ? RoleCatalog.FileName(voice, RoleLevel.Agent) : null;
+            var noRole = new LookupNeedsRoleHoles(string.Join(", ", Enabled(agent, level)));
+            throw new RoleException(MessageText.Format(SkillErrorMessage.LookupNeedsRole, noRole));
         }
+
+        if (string.IsNullOrEmpty(role))
+            return agent.DefaultVoice is { } voice ? RoleCatalog.FileName(voice, RoleLevel.Agent) : null;
 
         if (!RoleCatalog.IsValidName(role))
         {
@@ -36,8 +31,7 @@ public static class RoleFiles
         }
 
         string file = RoleCatalog.FileName(role, level);
-        // A role that's off (F29) is refused as an unknown one: the list names what this instance may use. At level
-        // 0 only a mode is a name (CL9); a lookup agent a role on the base (F30), never the base itself.
+        // At level 0 only a mode is a name, and a lookup agent takes a role on the base, never the base itself.
         bool offered = level == RoleLevel.Subagent || RoleCatalog.Available(level).Contains(role);
         if (!offered || !IsEnabled(agent, role) || SkillFolder.Read(agent, file) is null)
         {
@@ -49,11 +43,8 @@ public static class RoleFiles
     }
 
     /// <summary>
-    /// Start-up's check of the roles (CL15): every <c>ROLES_ENABLED</c> name must be a role this instance has, at some
-    /// level, and <paramref name="defaultMode"/>, the mode of a session that names none, must have its file. Before the
-    /// cut an unknown name was dropped in silence (it simply never matched), and a session with no role was handed the
-    /// default before any check, so an identity missing from <c>IDENTITIES</c> would have shown as a 400 at the first
-    /// chat.
+    /// Start-up's check of the roles: every <c>Agent:RolesEnabled</c> name is a role this instance has, and the mode
+    /// of a session that names none has its file, so a missing one stops the start and not the first chat.
     /// </summary>
     internal static void Check(AgentOptions agent, string? defaultMode)
     {
@@ -78,11 +69,12 @@ public static class RoleFiles
 
     /// <summary>
     /// The roles this instance offers at <paramref name="level"/>: the built-in ones, or only the enabled ones when
-    /// the list is set (F29).
+    /// the list is set.
     /// </summary>
     internal static IReadOnlyList<string> Enabled(AgentOptions agent, RoleLevel level) =>
         RoleCatalog.Available(level).Where(name => IsEnabled(agent, name)).ToList();
 
+    /// <summary>Whether this instance has the role on: every role when no list is set.</summary>
     private static bool IsEnabled(AgentOptions agent, string role) =>
         agent.RolesEnabled.Count == 0 || agent.RolesEnabled.Contains(role, StringComparer.OrdinalIgnoreCase);
 }

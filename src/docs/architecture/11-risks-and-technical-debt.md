@@ -29,10 +29,11 @@ should the real one keep core, or move to Anthropic's Tool Runner?
 
 ## Rider's tools, found but not callable
 
-When the ACP server starts, it can ask Rider's MCP server (`RIDER_MCP_ENDPOINT`, by default `http://127.0.0.1:64482`)
+When the ACP server starts, it can ask Rider's MCP server (`Acp:Rider:Endpoint`, by default `http://127.0.0.1:64482`)
 for its tools, in the background. Each tool it finds goes to the engine as `rider_{name}`. **Today the engine only logs
 them; they are not added to the model's tool list**, because calling them needs a full MCP client. A failure only
 logs, and it never holds up start-up.
 
 The discovery is the ACP server's own, handed to core through its `IToolDiscovery` seam, so no other host tries to
-reach Rider. It is on unless `RIDER_MCP_AUTO_DISCOVER` says `false`, and the example `config/.env` turns it off.
+reach Rider. It is on unless `Acp:Rider:AutoDiscover` says `false`, and the container's settings file, the ACP server's
+`appsettings.Docker.json`, turns it off.

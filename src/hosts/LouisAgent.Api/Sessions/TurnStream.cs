@@ -1,3 +1,4 @@
+using LouisAgent.Api.Config.Limits;
 using LouisAgent.Composition.Logging;
 using LouisAgent.Composition.Messages;
 using System.Globalization;
@@ -29,9 +30,10 @@ namespace LouisAgent.Api.Sessions;
 internal static class TurnStream
 {
     /// <summary>
-    /// The prompt for a message: <see cref="TurnPrompt"/>'s, its words, its attachments and its page.
+    /// The prompt for a message: <see cref="TurnPrompt"/>'s, its words, its attachments and its page, each cut at the
+    /// host's length.
     /// </summary>
-    public static string BuildPrompt(SendMessageRequest request) => TurnPrompt.Of(request);
+    public static string BuildPrompt(SendMessageRequest request, ApiLimits limits) => TurnPrompt.Of(request, limits);
 
     /// <summary>
     /// Runs the turn a message opens and streams it: a user's command answered at once, or the engine's updates as the

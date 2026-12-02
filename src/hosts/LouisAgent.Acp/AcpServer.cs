@@ -2,12 +2,14 @@ using LouisAgent.Composition.Logging;
 using LouisAgent.Composition.Messages;
 using System.Collections.Concurrent;
 using System.Text.Json;
+using LouisAgent.Acp.Config;
 using LouisAgent.Acp.Messages;
 using LouisAgent.Acp.Messages.Holes.ModelText;
 using LouisAgent.Acp.Messages.Holes.UserText;
 using LouisAgent.Acp.Paths;
 using LouisAgent.Acp.Prompting;
 using LouisAgent.Acp.Protocol;
+using LouisAgent.Acp.Protocol.Envelopes;
 using LouisAgent.Acp.Turns;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Logging;
@@ -55,22 +57,26 @@ internal sealed class AcpServer
     /// Sets the server up on the engine, reading from stdin and writing to stdout unless a test gives others.
     /// </summary>
     /// <param name="agent">The engine every session shares.</param>
-    /// <param name="usageInChat">USAGE_IN_CHAT: add each turn's usage line to the chat after the answer.</param>
+    /// <param name="limits">The ACP server's limits: how much of an attached file the model reads.</param>
+    /// <param name="usageInChat">Agent:UsageInChat: add each turn's usage line to the chat after the answer.</param>
     /// <param name="input">
     /// The client's messages, one JSON-RPC message per line; stdin in Rider, a script in a test.
     /// </param>
     /// <param name="output">
     /// Where the replies and notifications go; stdout in Rider (the protocol), a buffer in a test.
     /// </param>
-    public AcpServer(AgentEngine agent, bool usageInChat = false, TextReader? input = null, TextWriter? output = null)
+    /// <param name="settings">The server's settings: where the IDE's folders are mounted; none, no mappings.</param>
+    public AcpServer(AgentEngine agent, AcpLimits limits, bool usageInChat = false, TextReader? input = null,
+        TextWriter? output = null, AcpSettings? settings = null)
     {
         _agent = agent;
         _lines = new StoppableLineReader(input ?? Console.In);
         _writer = new JsonRpcWriter(output ?? Console.Out);
-        var paths = ContainerPaths.FromEnvironment();
+        var paths = ContainerPaths.Of(settings?.MountMappings);
         _clientRequests = new ClientRequests(_writer);
         var relay = new TurnRelay(agent, _writer, new PermissionAsk(_clientRequests));
-        _prompts = new PromptHandler(agent, usageInChat, _writer, new PromptBuilder(paths), new GitRoots(paths), relay);
+        _prompts = new PromptHandler(agent, usageInChat, _writer, new PromptBuilder(paths, limits), new GitRoots(paths),
+            relay);
     }
 
     /// <summary>
@@ -129,7 +135,7 @@ internal sealed class AcpServer
             // Rider's reply to a request of the server's own goes to the request that waits for it.
             if (_clientRequests.TryAnswer(root)) return;
 
-            if (!IsARequest(root))
+            if (!IncomingRequests.IsARequest(root))
             {
                 await _writer.WriteErrorAsync(null, JsonRpcErrorCodes.InvalidRequest,
                     MessageText.Format(AcpUserText.InvalidRequest), cancellationToken);
@@ -156,15 +162,6 @@ internal sealed class AcpServer
             _requests.Add(request);
         }
     }
-
-    /// <summary>
-    /// Whether a line's JSON can be a request: an object with a method that is a string, as JSON-RPC 2.0 requires.
-    /// Anything else is its Invalid Request.
-    /// </summary>
-    private static bool IsARequest(JsonElement root) =>
-        root.ValueKind == JsonValueKind.Object &&
-        root.TryGetProperty("method", out JsonElement method) &&
-        method.ValueKind == JsonValueKind.String;
 
     /// <summary>
     /// Answers one request by its method; one we don't have, or one that fails, gets a JSON-RPC error back.
@@ -238,7 +235,7 @@ internal sealed class AcpServer
     /// <summary>Runs a prompt on the chat it names; a session we don't have is refused.</summary>
     private async Task PromptAsync(JsonElement? id, JsonElement parameters, CancellationToken cancellationToken)
     {
-        string sessionId = GetRequiredString(parameters, "sessionId");
+        string sessionId = IncomingRequests.RequiredString(parameters, "sessionId");
         if (!_sessions.TryGetValue(sessionId, out AcpSession? session))
         {
             var unknown = new UnknownSessionHoles(sessionId);
@@ -266,18 +263,5 @@ internal sealed class AcpServer
                 session.ActiveTurn?.Cancel();
             }
         }
-    }
-
-    /// <summary>A text property the request must carry; without it the request fails with what was missing.</summary>
-    private static string GetRequiredString(JsonElement element, string propertyName)
-    {
-        if (!element.TryGetProperty(propertyName, out JsonElement property) ||
-            string.IsNullOrWhiteSpace(property.GetString()))
-        {
-            var missing = new MissingPropertyHoles(propertyName);
-            throw new InvalidOperationException(MessageText.Format(AcpUserText.MissingProperty, missing));
-        }
-
-        return property.GetString()!;
     }
 }

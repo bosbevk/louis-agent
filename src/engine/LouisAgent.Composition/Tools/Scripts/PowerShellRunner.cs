@@ -32,12 +32,14 @@ public sealed class PowerShellRunner
                                          """;
 
     private readonly string _workspaceRoot;
+    private readonly string? _powerShellPath;
     private Interpreter? _interpreter;
 
-    /// <summary>A runner over this workspace.</summary>
-    public PowerShellRunner(string workspaceRoot)
+    /// <summary>A runner over this workspace, with the PowerShell the host was given.</summary>
+    public PowerShellRunner(string workspaceRoot, ScriptInterpreters interpreters)
     {
         _workspaceRoot = Path.GetFullPath(workspaceRoot);
+        _powerShellPath = interpreters.PowerShellPath;
     }
 
     /// <summary>
@@ -91,7 +93,10 @@ public sealed class PowerShellRunner
     /// <summary>What to tell the model when there's no PowerShell.</summary>
     public static string NotInstalledMessage => MessageText.Format(RunnerToolMessage.PowerShellNotInstalled);
 
-    /// <summary>Where scripts run.</summary>
+    /// <summary>
+    /// Where scripts run: the repository Rider's chat is in, which the ACP server sets for the process as each turn
+    /// starts, else the workspace. A value of the running process, never a host's setting.
+    /// </summary>
     public string WorkingDirectory =>
         Environment.GetEnvironmentVariable("AGENT_WORKING_DIRECTORY") is { Length: > 0 } dir ? dir : _workspaceRoot;
 
@@ -100,8 +105,7 @@ public sealed class PowerShellRunner
     private Interpreter? FindInterpreter()
     {
         var candidates = new List<string>();
-        if (Environment.GetEnvironmentVariable("POWERSHELL_PATH") is { Length: > 0 } configured)
-            candidates.Add(configured);
+        if (_powerShellPath is { } configured) candidates.Add(configured);
         candidates.Add("pwsh");
         if (OperatingSystem.IsWindows()) candidates.Add("powershell.exe");
 

@@ -1,19 +1,22 @@
 using LouisAgent.Core.Llm.UsageMapping;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Pricing.Prices;
 using LouisAgent.Core.Usage.Records;
 using LouisAgent.Core.Usage.Sinks;
 using System.Text.Json;
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Config.Settings;
 using LouisAgent.Core.Agent;
 using Microsoft.Extensions.AI;
 using LouisAgent.Core.Llm;
 using LouisAgent.Core.Anthropic;
 using LouisAgent.Core.Hosting;
+using LouisAgent.Core.Tests.Config.Settings;
 
 namespace LouisAgent.Core.Tests.Pricing.Prices;
 
 /// <summary>
-/// Every ledger record carries its cost, priced from one file of prices (PRICES_FILE, or config/prices.json).
+/// Every ledger record carries its cost, priced from one file of prices (Agent:PricesFile, or config/prices.json).
 /// </summary>
 public class PricingUsageSinkTests
 {
@@ -22,7 +25,9 @@ public class PricingUsageSinkTests
                                     "as_of": "2026-10-10",
                                     "currency": "USD",
                                     "models": {
-                                      "claude-haiku-5-5": { "input": 0.10, "output": 0.50, "cache_read": 0.01, "cache_write_5m": 0.125, "cache_write_1h": 0.20 }
+                                      "claude-haiku-5-5": {
+                                        "input": 0.10, "output": 0.50, "cache_read": 0.01,
+                                        "cache_write_5m": 0.125, "cache_write_1h": 0.20 }
                                     }
                                   }
                                   """;
@@ -90,7 +95,7 @@ public class PricingUsageSinkTests
     [Test]
     public void Record_LedgersUsageRecordedEvent_SeesTheCost()
     {
-        // F3 will show live totals from this event, so it must get the priced record.
+        // The hosts show live totals from this event, so it must get the priced record.
         var ledger = new JsonlUsageSink(_dir);
         var seen = new List<UsageRecord>();
         ledger.UsageRecorded += seen.Add;
@@ -119,8 +124,9 @@ public class PricingUsageSinkTests
         agent.LogDirectory = _dir;
         agent.PricesFile = _prices;
 
+        var settings = new CoreSettings(agent, new LlmSettings(), new EngineLimits());
         AgentEngine engine = AgentHost
-            .Build(new LlmOptions(), agent, new StubClientFactory(new FakeChatClient(_ => response))).Engine;
+            .Build(settings, new StubClientFactory(new FakeChatClient(_ => response))).Engine;
         await engine.ProcessPromptAsync(engine.StartConversation(), "hi");
 
         string line = File.ReadAllLines(Path.Combine(_dir, JsonlUsageSink.FileNameFor(DateTimeOffset.UtcNow))).Single();
@@ -140,7 +146,8 @@ public class PricingUsageSinkTests
         PriceTable prices;
         try
         {
-            prices = PriceTableLoader.Load(new AgentOptions { PricesFile = Path.Combine(_dir, "missing.json") });
+            var missing = new AgentOptions { PricesFile = Path.Combine(_dir, "missing.json") };
+            prices = PriceTableLoader.Load(missing, new HostLimits());
         }
         finally
         {
@@ -157,21 +164,20 @@ public class PricingUsageSinkTests
     {
         File.WriteAllText(_prices, "{ not json");
 
-        Assert.Throws<InvalidDataException>(() => UsageLedger.Open(new AgentOptions
+        var malformed = new AgentOptions
         {
             LogDirectory = _dir,
             PricesFile = _prices
-        }));
+        };
+
+        Assert.Throws<InvalidDataException>(() => UsageLedger.Open(malformed, new HostLimits()));
     }
 
-    /// <summary>PRICES_FILE is read from the environment.</summary>
+    /// <summary>The prices' file is read.</summary>
     [Test]
-    public void PricesFileSetting_IsReadFromTheEnvironment()
-    {
-        var options = AgentOptions.FromEnvironment(name => name == "PRICES_FILE" ? "/config/prices.json" : null);
-
-        Assert.That(options.PricesFile, Is.EqualTo("/config/prices.json"));
-    }
+    public void PricesFileSetting_IsRead() =>
+        Assert.That(BoundSettings.Agent(("PricesFile", "/config/prices.json")).PricesFile,
+            Is.EqualTo("/config/prices.json"));
 
     /// <summary>A client factory that hands back the fake model and Anthropic's usage mapper.</summary>
     private sealed class StubClientFactory(IChatClient client) : ILlmClientFactory

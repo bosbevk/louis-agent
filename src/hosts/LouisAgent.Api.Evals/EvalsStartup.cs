@@ -1,4 +1,6 @@
+using LouisAgent.Api.Config;
 using LouisAgent.Api.Endpoints.Admin;
+using LouisAgent.Api.Evals.Config;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Llm;
 using LouisAgent.Core.Llm.UsageMapping;
@@ -29,34 +31,32 @@ namespace LouisAgent.Api.Evals;
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0134-an-eval-is-one-file-of-conversations.md">ADR 0134: an eval is one file of conversations</seealso>
 public static class EvalsStartup
 {
-    /// <summary>How long one ask may take before its answer starts, as long as a slow turn needs.</summary>
-    private static readonly TimeSpan TurnLimit = TimeSpan.FromMinutes(10);
-
     /// <summary>A criterion's flip, at its mark's own address; the turn and the criterion count from 1.</summary>
     private const string FlipRoute =
         "/evals/runs/{id}/{conversation}/{repeat:int}/{turn:int}/criteria/{criterion:int}/flip";
 
     /// <summary>
-    /// The evals' services: the host's eval files, the desk that runs one run at a time in the background, and the
-    /// routes' handlers. A test gives its own client of the API; a site's program leaves it to the settings.
+    /// The evals' services on the settings given: the host's eval files, the desk that runs one run at a time in the
+    /// background, and the routes' handlers. A test gives its own client of the API; a program leaves it to the host.
     /// </summary>
     public static WebApplicationBuilder AddLouisAgentEvals(this WebApplicationBuilder builder, AgentHostContext host,
         IChatClient judgeModel, EvalsOptions options, Func<IServiceProvider, HttpClient>? agentApi = null)
     {
         builder.Services.TryAddSingleton(host);
-        builder.Services.AddEvals(_ => judgeModel, options, agentApi);
+        builder.Services.TryAddSingleton(options);
+        builder.Services.AddEvals(_ => judgeModel, agentApi);
         return builder;
     }
 
     /// <summary>
-    /// The same services, from the host's context in the container, read when a service first asks for it, as the
-    /// builder registers it (F140.2). The eval files are still read as the host starts, when its routes are mapped.
+    /// The same services, from the host's context and the evals' settings in the container, read when a service first
+    /// asks for them, as the builder registers them. The eval files are still read as the host starts, when its
+    /// routes are mapped.
     /// </summary>
     public static IServiceCollection AddEvals(this IServiceCollection services,
-        Func<IServiceProvider, IChatClient> judgeModel, EvalsOptions options,
-        Func<IServiceProvider, HttpClient>? agentApi = null)
+        Func<IServiceProvider, IChatClient> judgeModel, Func<IServiceProvider, HttpClient>? agentApi = null)
     {
-        var api = agentApi ?? (provider => OwnApi(provider, options));
+        var api = agentApi ?? OwnApi;
 
         services.AddSingleton(provider =>
             EvalCatalog.Read(provider.GetRequiredService<AgentHostContext>().Engines.Catalog));
@@ -65,8 +65,8 @@ public static class EvalsStartup
         services.AddSingleton(provider =>
         {
             var host = provider.GetRequiredService<AgentHostContext>();
-            // The site's budgets, when it takes them, are asked before each of the judge's requests too (F7.2).
-            var work = options.RunsFolder is { } folder
+            // The site's budgets, when it takes them, are asked before each of the judge's requests too.
+            var work = provider.GetRequiredService<EvalsOptions>().RunsFolder is { } folder
                 ? new RunWork(new RunStore(folder), judgeModel(provider), () => api(provider),
                     ReplayStore.From(host.Agent), TimeProvider.System, provider.GetService<IBudgetCheck>())
                 : null;
@@ -104,7 +104,7 @@ public static class EvalsStartup
     /// <summary>
     /// The judge's client: the host's provider on the judge's model, recorded and replayed with the agent's answers,
     /// its cost on the host's own ledger and running total when the host keeps one, under the grading purpose the
-    /// judge sets; a replayed answer is a known 0. Each request asks the site's budgets first (F7.2).
+    /// judge sets; a replayed answer is a known 0. Each request asks the site's budgets first.
     /// </summary>
     public static IChatClient JudgeClient(AgentHostContext host, ILlmClientFactory clients, EvalsOptions options)
     {
@@ -120,15 +120,19 @@ public static class EvalsStartup
         return new BudgetCheckingChatClient(recorded);
     }
 
-    /// <summary>A client of the API at the set address, or at the program's own, with the instance's key.</summary>
-    private static HttpClient OwnApi(IServiceProvider provider, EvalsOptions options)
+    /// <summary>
+    /// A client of the program's own API, at its own address, with the API's own key, waiting as long as the evals'
+    /// turn time.
+    /// </summary>
+    internal static HttpClient OwnApi(IServiceProvider provider)
     {
         var http = new HttpClient
         {
-            BaseAddress = options.ApiUrl ?? OwnAddress(provider.GetRequiredService<IServer>()),
-            Timeout = TurnLimit
+            BaseAddress = OwnAddress(provider.GetRequiredService<IServer>()),
+            Timeout = provider.GetRequiredService<EvalsOptions>().TurnTime
         };
-        if (options.ApiKey is not null) http.DefaultRequestHeaders.Add("x-api-key", options.ApiKey);
+        if (provider.GetRequiredService<ApiSettings>().ApiKey is { } key)
+            http.DefaultRequestHeaders.Add("x-api-key", key);
         return http;
     }
 

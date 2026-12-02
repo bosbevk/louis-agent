@@ -17,12 +17,12 @@
 | Kind | Done | Open |
 |---|---|---|
 | Features (`F`) | 192 | 79 |
-| Fixes (`FX`) | 303 | 6 |
-| Cleanups (`CL`) | 58 | 29 |
+| Fixes (`FX`) | 304 | 6 |
+| Cleanups (`CL`) | 59 | 31 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
 
-## Open (114)
+## Open (116)
 
 The open rows are in build order. The focus is the framework, getting it ready for the bill checker, its first app,
 as [the roadmap](../../ROADMAP.md) says, and Puls is sidelined until further notice. So the framework's track and
@@ -37,7 +37,7 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 
 | Id | What | Phase |
 |---|---|---|
-| F41 | Drafts and approvals: each tool's effect, approval per effect in the chat, typed drafts; three children | Now, F41.1 and F41.2 done; F41.3 after CL81 |
+| F41 | Drafts and approvals: each tool's effect, approval per effect in the chat, typed drafts; three children | Now, F41.1 and F41.2 done; F41.3 next |
 | FX305 | A chat answers only to who opened it: every chat route checks the caller against its opener | Now, after F41 |
 | FX310 | The lock rule's test sees all of the rule: top-level statements, Monitor, a blocking SemaphoreSlim.Wait() | Now, after FX309 |
 | F42 | Safety and audit; its audit line the one record of what an agent did | Now, after F41, before F39 |
@@ -148,9 +148,11 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | CL71 | The ACP server on Microsoft's StreamJsonRpc, our read loop and writer gone; after FX4, plan first | Cleanups |
 | CL72 | The CLI's console drawn with Spectre.Console; after FX4, plan first | Cleanups |
 | CL75 | Record the turn film again, with the budgets' layer | Cleanups |
-| CL81 | Every hard-coded limit a host should tune made a setting | Now, after F41.2 |
 | CL76 | Split `FrameworkFeatures` by area before 200 lines | Cleanups |
 | CL83 | Less to read: one record, a sentence a row and a lesson, a short page per skill; six children | Cleanups |
+| CL84 | Split `DotNetTools` by what its tools do, so it leaves the file-size list (315 lines of code where 200 is the limit) | Later |
+| CL85 | The labels a tool builds in C# made message members (ADR 0009): a file's details, Python's and bash's info, the shell and dotnet tools' `--- output ---` and `Executable:` lines, the repository overview | Later |
+| CL86 | The shared chat's words, `ChatText`, made a `PartWords` dictionary factory (ADR 0132), so each word has its key and a site's copy is one map | Later |
 
 ## Features (192 done)
 
@@ -349,10 +351,11 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (303 done)
+## Fixes (304 done)
 
 | Id | When | What |
 |---|---|---|
+| FX318 | 2026-12-01 | The guide's site map names only the work log as /now's fallback, since the to-do list is gone |
 | FX317 | 2026-12-01 | /now's busy heading names the milestone the work belongs to and when it is expected, and the milestones row shows only the ones ahead |
 | FX316 | 2026-12-01 | The ask budgets' waiting list test hands its spend tally a fixed clock, so its spend stays in the month on any day |
 | FX315 | 2026-12-01 | What /now is busy with is the roadmap's current milestone, each id folded to its open row, in the roadmap's order |
@@ -657,10 +660,11 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | FX2 | 2026-10-10 | The usage probe says which model to pull on an Ollama 404 |
 | FX1 | 2026-10-10 | Keep the tools on the request after the 10-round limit |
 
-## Cleanups (58 done)
+## Cleanups (59 done)
 
 | Id | When | What |
 |---|---|---|
+| CL81 | 2026-12-02 | Every setting a key of its section in `appsettings.json`, bound and checked at start; every limit a host should tune a setting; secrets in user secrets and the vault, no `.env` read (ADR 0139) |
 | CL83.3 | 2026-12-01 | The work log is the one record: /now reads its open table, `TODO.md` goes, the known limitations move to its end |
 | CL83.2 | 2026-12-01 | `NowCache` under the comment cap: its comments halved, how it works inside left to its design doc |
 | CL83.1 | 2026-12-01 | No test says how it was first written, and a ratchet lists the files whose comments still name an id |

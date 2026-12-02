@@ -1,13 +1,11 @@
 namespace LouisAgent.Core.Sessions;
 
 /// <summary>
-/// Where the user is (F22): the place they set (a town, as they wrote it or as the browser found it) and their time
-/// zone. The host sets it for a turn; <c>GetToday</c> tells the time in that zone, and <c>AskAgent</c> passes it on
-/// to the agent it asks. Held in an <see cref="AsyncLocal{T}"/>; none by default, and a host only sets it when the
-/// user chose to share it.
+/// Where the user is, as they chose to share it: the place they set and their time zone, for one turn. The clock
+/// tells the time in that zone, and an agent asked passes it on to the next.
 /// </summary>
 /// <param name="Location">The user's place, e.g. "Pretoria, Gauteng, Suid-Afrika"; null when not shared.</param>
-/// <param name="TimeZone">An IANA time zone (Europe/London); null for the host's own (HOST_TIME_ZONE, CL15).</param>
+/// <param name="TimeZone">An IANA time zone (Europe/London); null for the host's own (Agent:HostTimeZone).</param>
 public sealed record UserPlace(string? Location, string? TimeZone)
 {
     private static readonly AsyncLocal<UserPlace?> CurrentPlace = new();
@@ -37,8 +35,10 @@ public sealed record UserPlace(string? Location, string? TimeZone)
         }
     }
 
+    /// <summary>Puts the flow's earlier place back when a <see cref="Use"/> ends.</summary>
     private sealed class Restore(UserPlace? previous) : IDisposable
     {
+        /// <summary>The earlier place is this flow's again.</summary>
         public void Dispose() => CurrentPlace.Value = previous;
     }
 }

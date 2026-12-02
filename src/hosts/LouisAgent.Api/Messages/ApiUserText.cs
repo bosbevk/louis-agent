@@ -2,21 +2,31 @@ using System.ComponentModel;
 using LouisAgent.Api.Messages.Holes.Admin;
 using LouisAgent.Api.Messages.Holes.Budgets;
 using LouisAgent.Api.Messages.Holes.Door;
+using LouisAgent.Api.Messages.Holes.Feeds;
 using LouisAgent.Api.Messages.Holes.Files;
+using LouisAgent.Api.Messages.Holes.Replay;
+using LouisAgent.Api.Messages.Holes.Routes;
+using LouisAgent.Api.Messages.Holes.Screens;
 using LouisAgent.Api.Messages.Holes.Sessions;
 using LouisAgent.Api.Messages.Holes.Turns;
+using LouisAgent.Api.Messages.Holes.Workspace;
 using LouisAgent.Composition.Messages;
 
 namespace LouisAgent.Api.Messages;
 
-/// <summary>What the API answers its clients and the web app: error messages, merge and delete results.</summary>
+/// <summary>
+/// What the API answers its clients and the web app: why a request was refused, and what was not found. The git tabs'
+/// answers are <see cref="ApiGitText"/>.
+/// </summary>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0009-message-text-as-enum-templates.md">ADR 0009: message text as enum templates</seealso>
 public enum ApiUserText
 {
-    [Description("{Name} is larger than 1 MB.")]
+    [Description("{Name} is larger than {Max}.")]
+    [Holes(typeof(FileTooLargeHoles))]
     FileTooLarge,
 
     [Description("{Name} is a binary file.")]
+    [Holes(typeof(BinaryFileHoles))]
     BinaryFile,
 
     [Description("'{Tag}' must be at most {Max} printable characters.")]
@@ -31,39 +41,48 @@ public enum ApiUserText
     InvalidApiKey,
 
     [Description("This API has no route /v1/{Path}.")]
+    [Holes(typeof(UnknownRouteHoles))]
     UnknownRoute,
 
-    [Description("No price table loaded: set PRICES_FILE or add config/prices.json.")]
+    [Description("No price table loaded: set Agent:PricesFile or Agent:PricesUrl.")]
     NoPriceTable,
 
-    [Description("No exchange rates loaded: RATES_URL couldn't be used and there is no config/rates.json.")]
+    [Description("No exchange rates loaded: Agent:RatesUrl couldn't be used and Agent:RatesFile is unset.")]
     NoRates,
 
     [Description("No feed '{Name}' here; GET /v1/feeds lists the ones there are.")]
+    [Holes(typeof(UnknownFeedHoles))]
     UnknownFeed,
 
     [Description("The feed '{Name}' has no item '{Id}'.")]
+    [Holes(typeof(UnknownFeedItemHoles))]
     UnknownFeedItem,
 
     [Description("No upload '{Name}' here; GET /v1/admin/imports lists the ones there are.")]
+    [Holes(typeof(UnknownImportHoles))]
     UnknownImport,
 
     [Description("No screen '{Name}' here; GET /v1/admin/screens lists the ones there are.")]
+    [Holes(typeof(UnknownScreenHoles))]
     UnknownScreen,
 
     [Description("The screen '{Name}' has no action '{Action}'; GET /v1/admin/screens lists what each can do.")]
+    [Holes(typeof(UnknownScreenActionHoles))]
     UnknownScreenAction,
 
     [Description("'{Action}' acts on a row, so it needs a row_id.")]
+    [Holes(typeof(ScreenActionNeedsRowHoles))]
     ScreenActionNeedsRow,
 
     [Description("The screen '{Name}' has no row '{Row}'.")]
+    [Holes(typeof(UnknownScreenRowHoles))]
     UnknownScreenRow,
 
     [Description("Send the files to upload: 'files', each with its 'slot', 'file_name' and 'content'.")]
     ImportNoFiles,
 
-    [Description("The files come to {Megabytes} MB; an upload takes at most {Max} MB.")]
+    [Description("The files come to {Size}; an upload takes at most {Max}.")]
+    [Holes(typeof(ImportTooLargeHoles))]
     ImportTooLarge,
 
     [Description("Send a non-empty 'message' and/or 'attachments'.")]
@@ -80,85 +99,20 @@ public enum ApiUserText
     [Description("Pass the file's workspace-relative 'path'.")]
     PathRequired,
 
-    [Description("Diffs of secret files (.env, keys, certificates) aren't shown.")]
-    SecretDiffHidden,
-
-    [Description("Write a commit message.")]
-    CommitMessageRequired,
-
-    [Description("Nothing is staged: stage the changes you want to commit first.")]
-    NothingStaged,
-
-    [Description("Pass at least one path in 'paths'.")]
-    PathsRequired,
-
-    [Description("{Path}: {Reason}")] PathRefused,
-
     [Description("No folder at '{Path}'.")]
+    [Holes(typeof(NoFolderHoles))]
     NoFolder,
 
-    [Description("No file at '{Path}'.")] NoFile,
+    [Description("No file at '{Path}'.")]
+    [Holes(typeof(NoFileHoles))]
+    NoFile,
 
     [Description("Secret files (.env, keys, certificates) can't be opened.")]
     SecretFileHidden,
 
-    [Description("Pass the commit's 'sha' (7-40 hex characters).")]
-    ShaRequired,
-
-    [Description("No branch named '{Name}'.")]
-    NoBranch,
-
-    [Description("'{Branch}' is the checked-out branch.")]
-    MergeCheckedOutBranch,
-
-    [Description("'{Branch}' is already merged into {Current}.")]
-    MergeAlreadyMerged,
-
-    [Description("{Current} has uncommitted changes: commit, unstage or discard them in Changes before merging.")]
-    MergeUncommittedChanges,
-
-    [Description("Merge branch '{Branch}' into {Current}")]
-    MergeCommitMessage,
-
-    [Description(
-        "git has no author identity: set GIT_AUTHOR_NAME, GIT_AUTHOR_EMAIL, GIT_COMMITTER_NAME and "
-        + "GIT_COMMITTER_EMAIL and restart the api.")]
-    MergeNoIdentity,
-
-    [Description("Merging '{Branch}' conflicts in {Files}; the merge was aborted, nothing changed.")]
-    MergeConflicts,
-
-    [Description("git could not merge '{Branch}': {Detail}")]
-    MergeFailed,
-
-    [Description("Merged {Branch} into {Current}: {Head}")]
-    Merged,
-
-    [Description("Deleted {Branch}")] BranchDeleted,
-
-    [Description("Binary files differ (secret file: diff not shown)\n")]
-    SecretDiffBinary,
-
-    [Description(
-        "git has no author identity in the container: set GIT_AUTHOR_NAME, GIT_AUTHOR_EMAIL, GIT_COMMITTER_NAME "
-        + "and GIT_COMMITTER_EMAIL in config/.env.secrets and restart the api container.")]
-    CommitNoIdentity,
-
-    [Description("git exited with code {ExitCode}.")]
-    GitExited,
-
-    [Description("git timed out after {Seconds}s.")]
-    GitTimedOut,
-
-    [Description("Can't delete the checked-out branch.")]
-    DeleteCurrentBranch,
-
-    [Description("'{Branch}' isn't merged yet; merge it first.")]
-    BranchNotMerged,
-
-    [Description(
-        "The admin portal is closed: set ADMIN_API_KEY (or AGENT_API_KEY) in config/.env.secrets and recreate the "
-        + "container.")]
+    [Description("""
+                 The admin portal is closed: set Api:Admin:Key (or Api:ApiKey) in the host's settings and restart it.
+                 """)]
     AdminClosed,
 
     [Description("No run in progress.")] NoBenchmarkRun,
@@ -173,11 +127,11 @@ public enum ApiUserText
     [Holes(typeof(UnknownFileKindHoles))]
     UnknownFileKind,
 
-    [Description("'{Name}' is {Megabytes} MB; a file may be at most {Max} MB.")]
+    [Description("'{Name}' is {Size}; a file may be at most {Max}.")]
     [Holes(typeof(SessionFileTooLargeHoles))]
     SessionFileTooLarge,
 
-    [Description("'{Name}' would take this chat's files to {Megabytes} MB; a chat keeps at most {Max} MB of files.")]
+    [Description("'{Name}' would take this chat's files to {Size}; a chat keeps at most {Max} of files.")]
     [Holes(typeof(SessionFilesFullHoles))]
     SessionFilesFull,
 
@@ -186,24 +140,25 @@ public enum ApiUserText
     ReplayNeedsRunTag,
 
     [Description("Unknown replay.web '{Value}'. Use one of: {Supported}.")]
+    [Holes(typeof(UnknownReplayWebHoles))]
     UnknownReplayWeb,
 
-    [Description(
-        "replay.model is only for web 'replay': the model's answers are replayed from a recording, so send "
-        + "replay.web 'replay' with it (and 'of').")]
+    [Description("""
+                 replay.model is only for web 'replay': the model's answers are replayed from a recording, so send replay.web 'replay' with it (and 'of').
+                 """)]
     ReplayModelNeedsReplay,
 
-    [Description(
-        "This instance keeps no recordings, so it can't record or replay web pages: its replay folder isn't set "
-        + "(config/.env.example says how).")]
+    [Description("""
+                 This instance keeps no recordings, so it can't record or replay web pages: its replay folder isn't set in the Agent settings.
+                 """)]
     ReplayNoRecordings,
 
     [Description("replay.web 'replay' needs 'of': the recorded trial to read its pages from.")]
     ReplayNeedsOf,
 
-    [Description(
-        "The guide answers {Cap} conversations a day from one address, and this address has had them. Try again " +
-        "tomorrow, or sign in.")]
+    [Description("""
+                 The guide answers {Cap} conversations a day from one address, and this address has had them. Try again tomorrow, or sign in.
+                 """)]
     [Holes(typeof(OpenDoorCapReachedHoles))]
     OpenDoorCapReached,
 
@@ -211,9 +166,9 @@ public enum ApiUserText
     [Holes(typeof(UnknownDayHoles))]
     UnknownDay,
 
-    [Description(
-        "Sorry, something went wrong on our side and this answer didn't come through. Please try again in a " +
-        "minute.")]
+    [Description("""
+                 Sorry, something went wrong on our side and this answer didn't come through. Please try again in a minute.
+                 """)]
     TurnFailed,
 
     [Description("This agent has reached its usage limit and can't answer until {Resumes}. Please come back then.")]
@@ -223,8 +178,9 @@ public enum ApiUserText
     [Description("This agent has reached its usage limit and can't answer until its owner raises it.")]
     AccountLimitUntilRaised,
 
-    [Description("This agent has reached its spending limit for now and can't answer until {Opens}. " +
-                 "Please come back then.")]
+    [Description("""
+                 This agent has reached its spending limit for now and can't answer until {Opens}. Please come back then.
+                 """)]
     [Holes(typeof(BudgetReachedUntilHoles))]
     BudgetReachedUntil,
 

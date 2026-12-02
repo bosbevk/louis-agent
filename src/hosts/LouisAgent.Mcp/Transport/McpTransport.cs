@@ -1,7 +1,7 @@
 namespace LouisAgent.Mcp.Transport;
 
 /// <summary>
-/// MCP_TRANSPORT: how the MCP server talks to its client (ADR 0024: a choice is an enum, not a string).
+/// <c>Mcp:Transport</c>: how the MCP server talks to its client, a choice held as an enum, not a string.
 /// </summary>
 public enum McpTransport
 {

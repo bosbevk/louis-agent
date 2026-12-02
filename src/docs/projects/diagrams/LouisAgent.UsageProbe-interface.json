@@ -21,7 +21,7 @@
         "kind": "LouisAgent.Core",
         "tone": "violet",
         "members": [
-          "+FromEnvironment() (static)"
+          "a profile of Llm:Profiles"
         ]
       },
       {
@@ -70,7 +70,7 @@
       }
     ],
     "relations": [
-      { "from": "program", "to": "options", "kind": "uses", "word": "reads config/.env" },
+      { "from": "program", "to": "options", "kind": "uses", "word": "bound by CoreSettingsBinding" },
       { "from": "program", "to": "factory", "kind": "creates", "word": "with the three providers" },
       { "from": "factory", "to": "providers", "kind": "holds" },
       { "from": "program", "to": "mapper", "kind": "uses", "word": "the ledger line" },

@@ -16,10 +16,6 @@ public enum ToolMessage
     [Holes(typeof(DocumentUnreadableHoles))]
     DocumentUnreadable,
 
-    [Description("Error: '{Path}' is outside the workspace.")]
-    [Holes(typeof(PathOutsideWorkspaceNamedHoles))]
-    PathOutsideWorkspaceNamed,
-
     [Description("[Exit Code {Code}] {Output}")]
     [Holes(typeof(ExitCodeHoles))]
     ExitCode,

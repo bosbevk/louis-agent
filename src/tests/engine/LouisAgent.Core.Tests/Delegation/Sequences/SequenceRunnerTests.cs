@@ -1,6 +1,7 @@
 using LouisAgent.Composition.Packs;
 using LouisAgent.Composition.Packs.Sequences;
 using LouisAgent.Composition.Sessions;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Delegation.Sequences;
 using LouisAgent.Core.Sessions;
 
@@ -30,8 +31,8 @@ public class SequenceRunnerTests
         // The owner the test gives runs on this instance in place of the usual one.
         IReadOnlyList<IAgentIdentity> identities = owner is null ? Identities : [owner, Identities[1]];
         using var _ = TurnIdentity.Use(TurnIdentity.Of(owner ?? Triage));
-        var runner = new SequenceRunner(SequencePeer.Servers, identities, "own-key", new HttpClient(peer.Handler),
-            maxDepth: maxDepth);
+        var runner = new SequenceRunner(SequencePeer.Servers, identities, "own-key",
+            limits: new DelegationLimits { MaxDepth = maxDepth }, http: new HttpClient(peer.Handler));
         return await runner.RunAsync(sequence, "The build fails on main.");
     }
 
@@ -113,8 +114,9 @@ public class SequenceRunnerTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(answer, Does.StartWith("Error: the sequence fix-an-error can't run: its step " +
-                                               "'testprod.researcher' is no address in the Calls"));
+            const string refused =
+                "Error: the sequence fix-an-error can't run: its step 'testprod.researcher' is no address in the Calls";
+            Assert.That(answer, Does.StartWith(refused));
             Assert.That(peer.Opened, Is.Empty);
         });
     }
@@ -156,7 +158,7 @@ public class SequenceRunnerTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(answer, Does.Contain("stopped at step 1 of 3").And.Contain("AGENT_MAX_DEPTH"));
+            Assert.That(answer, Does.Contain("stopped at step 1 of 3").And.Contain("Limits:Delegation:MaxDepth"));
             Assert.That(peer.Opened, Is.Empty);
         });
     }
@@ -166,7 +168,8 @@ public class SequenceRunnerTests
     public async Task ATurnWithNoIdentity_RunsNothing()
     {
         var peer = new SequencePeer();
-        var runner = new SequenceRunner(SequencePeer.Servers, Identities, "own-key", new HttpClient(peer.Handler));
+        var runner = new SequenceRunner(SequencePeer.Servers, Identities, "own-key", new DelegationLimits(),
+            http: new HttpClient(peer.Handler));
 
         string answer = await runner.RunAsync(new AgentSequence("fix-an-error", ThreeSteps), "The build fails.");
 

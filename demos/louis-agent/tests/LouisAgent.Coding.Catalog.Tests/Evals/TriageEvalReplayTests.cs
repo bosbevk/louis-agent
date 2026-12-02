@@ -28,22 +28,23 @@ public class TriageEvalReplayTests
     /// </summary>
     private static readonly IReadOnlyDictionary<string, string> DemoSettings = new Dictionary<string, string>
     {
-        ["LLM_PROVIDER"] = "anthropic",
-        ["LLM_MODEL"] = "claude-haiku-5-5",
-        ["ANTHROPIC_API_KEY"] = "replay-only-never-sent",
-        ["WORKSPACE_ROOT"] = TestPaths.RepoRoot,
-        ["DOCS_ROOT"] = TestPaths.RepoRoot,
-        ["LEADS_TO"] = "louismarais0@gmail.com",
-        ["LEADS_FROM"] = "guide@louis-agent.dev",
-        ["TRIAGE_RUNS"] = Path.Combine(Kept.Value, "runs"),
-        ["TRIAGE_PEOPLE"] = Path.Combine(Kept.Value, "people"),
-        ["TRIAGE_DEPARTMENTS"] =
+        ["Llm:Profile"] = "anthropic",
+        ["Llm:Profiles:anthropic:Provider"] = "anthropic",
+        ["Llm:Profiles:anthropic:Model"] = "claude-haiku-5-5",
+        ["Llm:Profiles:anthropic:ApiKey"] = "replay-only-never-sent",
+        ["Agent:WorkspaceRoot"] = TestPaths.RepoRoot,
+        ["Packs:Docs:Root"] = TestPaths.RepoRoot,
+        ["Packs:Leads:To"] = "louismarais0@gmail.com",
+        ["Packs:Leads:From"] = "guide@louis-agent.dev",
+        ["Packs:Triage:Runs"] = Path.Combine(Kept.Value, "runs"),
+        ["Packs:Triage:People"] = Path.Combine(Kept.Value, "people"),
+        ["Packs:Triage:Departments"] =
             Path.Combine(TestPaths.RepoRoot, "demos", "louis-agent", "config", "departments.yaml"),
-        ["OPEN_IDENTITIES"] = "louis-agent-guide",
-        ["AGENT_PEERS"] = "self=http://localhost:8080",
+        ["Api:Door:Identities:0"] = "louis-agent-guide",
+        ["Agent:AgentPeers:self"] = "http://localhost:8080",
         ["OPEN_SESSIONS_PER_DAY"] = "50",
-        ["PRICES_FILE"] = Path.Combine(TestPaths.RepoRoot, "demos", "louis-agent", "config", "prices.json"),
-        ["RATES_FILE"] = Path.Combine(TestPaths.RepoRoot, "demos", "louis-agent", "config", "rates.json")
+        ["Agent:PricesFile"] = Path.Combine(TestPaths.RepoRoot, "demos", "louis-agent", "config", "prices.json"),
+        ["Agent:RatesFile"] = Path.Combine(TestPaths.RepoRoot, "demos", "louis-agent", "config", "rates.json")
     };
 
     /// <summary>
