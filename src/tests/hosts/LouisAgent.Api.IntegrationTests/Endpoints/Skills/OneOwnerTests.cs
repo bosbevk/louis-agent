@@ -1,4 +1,6 @@
-using System.Diagnostics;
+using LouisAgent.Abstractions.Prompts;
+using LouisAgent.Abstractions.Tools.Scripts;
+using LouisAgent.Choices;
 using System.Text.Json;
 using LouisAgent.Core.Prompting.Headers.Agent;
 using LouisAgent.Core.Prompting.Headers.Agent.Drafting;
@@ -38,7 +40,7 @@ public class OneOwnerTests
     {
         Outside.Tool(PythonIsThere(), "Python is not installed, and the owner proves a draft by running it");
         _root = Directory.CreateTempSubdirectory("one-owner-").FullName;
-        _owner = await SkillOwnerProcess.StartAsync(Path.Combine(_root, "skills"), Key);
+        _owner = await SkillOwnerProcess.StartAsync(Path.Combine(_root, PromptFolder.Skills.Wire()), Key);
     }
 
     /// <summary>The owner stops, and the folders go.</summary>
@@ -74,7 +76,7 @@ public class OneOwnerTests
     public async Task AnOldHash_CantApproveAReplacement()
     {
         var rider = Host("rider");
-        var web = Host("web");
+        var web = Host("web-app");
         await rider.DraftAsync(Draft("print(1)"), CancellationToken.None);
         var shown = await web.HashOfAsync(Name, CancellationToken.None);
         await rider.DraftAsync(Draft("print(2)"), CancellationToken.None);
@@ -99,7 +101,7 @@ public class OneOwnerTests
     public async Task AReplacement_CantChangeTheVersionBeingRun()
     {
         var rider = Host("rider");
-        var web = Host("web");
+        var web = Host("web-app");
         await rider.DraftAsync(Draft("print(1)"), CancellationToken.None);
         var shown = await rider.HashOfAsync(Name, CancellationToken.None);
         var kept = new Dictionary<string, SkillDraftHash>();
@@ -189,27 +191,9 @@ public class OneOwnerTests
         });
     }
 
-    /// <summary>Whether a Python answers here, as the owner's runner finds one.</summary>
-    private static bool PythonIsThere() => new[] { "python3", "python" }.Any(Answers);
-
-    /// <summary>Whether this program runs and says its version.</summary>
-    private static bool Answers(string program)
-    {
-        try
-        {
-            using var process = Process.Start(new ProcessStartInfo(program, "--version")
-            {
-                RedirectStandardOutput = true,
-                RedirectStandardError = true
-            })!;
-            process.WaitForExit(10_000);
-            return process.HasExited && process.ExitCode == 0;
-        }
-        catch (System.ComponentModel.Win32Exception)
-        {
-            return false;
-        }
-    }
+    /// <summary>Whether a Python is here, found as the owner's runner finds one.</summary>
+    private static bool PythonIsThere() =>
+        new PythonRunner(Path.GetTempPath(), new ScriptInterpreters()).ResolveInterpreter() is not null;
 
     /// <summary>A draft as one host read it: its script, and the hash that names that version.</summary>
     private sealed record ReadVersion(string Script, SkillDraftHash Hash);
