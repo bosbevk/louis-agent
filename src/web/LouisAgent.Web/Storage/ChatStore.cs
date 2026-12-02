@@ -50,21 +50,9 @@ public sealed class ChatStore(IJSRuntime js, ChatSettings settings, string? chat
     /// <summary>One read of the browser's storage; the store is loaded only once it is through.</summary>
     private async Task ReadBrowserAsync()
     {
-        try
-        {
-            settings.ApiKey = await js.InvokeAsync<string?>("localStorage.getItem", ApiKeyKey);
-        }
-        catch (Exception)
-        {
-        }
-        try
-        {
-            settings.AdminKey = await js.InvokeAsync<string?>("localStorage.getItem", AdminKeyKey);
-        }
-        catch (Exception)
-        {
-        }
-        string? json = await js.InvokeAsync<string?>("localStorage.getItem", _chatsKey);
+        settings.ApiKey = await ReadAsync(ApiKeyKey);
+        settings.AdminKey = await ReadAsync(AdminKeyKey);
+        string? json = await ReadAsync(_chatsKey);
         try
         {
             Chats = json is null ? [] : JsonSerializer.Deserialize<List<Chat>>(json, Json) ?? [];
@@ -139,20 +127,7 @@ public sealed class ChatStore(IJSRuntime js, ChatSettings settings, string? chat
     public async Task SaveAdminKeyAsync(string? adminKey)
     {
         settings.AdminKey = string.IsNullOrWhiteSpace(adminKey) ? null : adminKey.Trim();
-        if (settings.AdminKey is null) try
-            {
-                await js.InvokeVoidAsync("localStorage.removeItem", AdminKeyKey);
-            }
-            catch (Exception)
-            {
-            }
-        else try
-            {
-                await js.InvokeVoidAsync("localStorage.setItem", AdminKeyKey, settings.AdminKey);
-            }
-            catch (Exception)
-            {
-            }
+        await KeepAsync(AdminKeyKey, settings.AdminKey);
         AdminKeySaved?.Invoke();
     }
 
@@ -160,19 +135,40 @@ public sealed class ChatStore(IJSRuntime js, ChatSettings settings, string? chat
     public async Task SaveApiKeyAsync(string? apiKey)
     {
         settings.ApiKey = string.IsNullOrWhiteSpace(apiKey) ? null : apiKey.Trim();
-        if (settings.ApiKey is null) try
-            {
-                await js.InvokeVoidAsync("localStorage.removeItem", ApiKeyKey);
-            }
-            catch (Exception)
-            {
-            }
-        else try
-            {
-                await js.InvokeVoidAsync("localStorage.setItem", ApiKeyKey, settings.ApiKey);
-            }
-            catch (Exception)
-            {
-            }
+        await KeepAsync(ApiKeyKey, settings.ApiKey);
+    }
+
+    /// <summary>
+    /// What this browser keeps under this key; nothing when it keeps nothing there, or its storage refuses to be
+    /// read, as a private window's or a blocked one's does.
+    /// </summary>
+    private async Task<string?> ReadAsync(string key)
+    {
+        try
+        {
+            return await js.InvokeAsync<string?>("localStorage.getItem", key);
+        }
+        catch (JSException)
+        {
+            // The browser's refusal leaves the store as a first visit: nothing saved.
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Keeps this value under this key in the browser, or takes the key away when there is none. A storage that
+    /// refuses keeps nothing, and the value lives only for this visit.
+    /// </summary>
+    private async Task KeepAsync(string key, string? value)
+    {
+        try
+        {
+            if (value is null) await js.InvokeVoidAsync("localStorage.removeItem", key);
+            else await js.InvokeVoidAsync("localStorage.setItem", key, value);
+        }
+        catch (JSException)
+        {
+            // The browser's refusal costs only the saving: the value stays in memory, in the settings.
+        }
     }
 }

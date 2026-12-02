@@ -83,18 +83,22 @@ public class ChatSecretsTests
     /// <summary>A browser whose storage holds one visitor's chat, with its secret.</summary>
     private sealed class SavedChats : IJSRuntime
     {
-        /// <summary>The chats as the store saves them; nothing else is saved.</summary>
-        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args)
-        {
-            object? saved = args is [string key] && key.EndsWith("chats", StringComparison.Ordinal)
-                ? """[{"sessionId":"sess_kept","secret":"kept","title":"Kept"}]"""
-                : null;
-            return ValueTask.FromResult((TValue)saved!);
-        }
+        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args) => Saved<TValue>(args);
 
-        /// <summary>The same, with no way to cancel it.</summary>
         public ValueTask<TValue> InvokeAsync<TValue>(string identifier, CancellationToken cancellationToken,
-            object?[]? args) => InvokeAsync<TValue>(identifier, args);
+            object?[]? args) => Saved<TValue>(args);
+    }
+
+    /// <summary>
+    /// What the saved browser answers: the chats as the store saves them, and nothing else. It is the test's, not
+    /// the browser's, so a call to it is no call into the browser.
+    /// </summary>
+    private static ValueTask<TValue> Saved<TValue>(object?[]? args)
+    {
+        object? saved = args is [string key] && key.EndsWith("chats", StringComparison.Ordinal)
+            ? """[{"sessionId":"sess_kept","secret":"kept","title":"Kept"}]"""
+            : null;
+        return ValueTask.FromResult((TValue)saved!);
     }
 
     /// <summary>A runner over this API and store, which share their settings as a site's do.</summary>
