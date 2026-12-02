@@ -1,10 +1,10 @@
 using System.ComponentModel;
 using System.IO.Enumeration;
-using LouisAgent.Composition.Tools;
 using System.Text;
-using LouisAgent.Composition.Guardrails.Workspace;
-using LouisAgent.Composition.Messages;
-using LouisAgent.Composition.Tools.Listing;
+using LouisAgent.Abstractions.Guardrails.Workspace;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Tools;
+using LouisAgent.Abstractions.Tools.Listing;
 using LouisAgent.Packs.Files.Messages;
 using LouisAgent.Packs.Files.Messages.Holes.Directories;
 using LouisAgent.Packs.Files.Messages.Holes.Search;

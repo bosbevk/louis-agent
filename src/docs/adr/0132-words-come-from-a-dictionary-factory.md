@@ -1,6 +1,6 @@
 # 0132. Words come from a dictionary factory
 
-**Status:** Accepted · **Date:** 2026-11-22 · **Recorded:** 2026-11-22
+**Status:** Accepted · **Date:** 2026-11-22 · **Recorded:** 2026-11-22 · **Amended:** 2026-12-02 (F41.3.1)
 
 ![A page's words keyed by an enum of its parts, built once by a factory that refuses a part without words, read in the enum's order](diagrams/0132-words-come-from-a-dictionary-factory.svg)
 
@@ -22,9 +22,9 @@ reference.
 A page's words are never a list of string literals in C#: each page's content is a factory that returns a
 dictionary keyed by an enum of its parts, and a test holds that every key has its words.
 
-- **The factory is the framework's**: `PartWords<TPart, TValue>` in `LouisAgent.Composition.Words`, so a page, a
-  pack's texts or anything else with parts can use it. `PartWords<TPart, TValue>.Of(part => part switch { … })`
-  asks the switch for each member of the enum once, when the class that holds the words loads.
+- **The factory is the framework's web's**: `PartWords<TPart, TValue>` in `LouisAgent.Web.Words`, so every page of the
+  framework and of a site can use it. `PartWords<TPart, TValue>.Of(part => part switch { … })` asks the switch for
+  each member of the enum once, when the class that holds the words loads.
 - **Every key has its words, or it doesn't load.** A part the switch has no arm for, or nothing for, is refused,
   naming the enum and the part (`WordsErrorMessage.PartWordsMissing`). `PartWordsTests` holds it.
 - **The enum is the page's parts**, one enum per list, in a `Parts/` folder beside the content
@@ -40,6 +40,12 @@ dictionary keyed by an enum of its parts, and a test holds that every key has it
 - The words stay in C#, beside the page, so they change in the same commit as the page and are read in review.
 - Each converted list costs an enum and a switch arm per part, more lines than a list.
 - Pages not yet touched keep their lists until a step changes them.
+
+## Amended 2026-12-02 (F41.3.1)
+
+The factory was first placed in `LouisAgent.Composition.Words`, so a pack's texts could use it too. When that project
+became `LouisAgent.Abstractions`, the contracts a pack and the engine share, `PartWords` moved to `LouisAgent.Web`:
+only the web's pages and the sites used it, and no pack did, so it was no shared contract.
 
 ## Links
 

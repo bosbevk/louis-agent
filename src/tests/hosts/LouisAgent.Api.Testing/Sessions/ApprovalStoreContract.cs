@@ -1,7 +1,7 @@
+using LouisAgent.Abstractions.Tools;
 using LouisAgent.Api.Sessions.Opening;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Api.Sessions.Store;
-using LouisAgent.Composition.Tools;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Approvals;
 using LouisAgent.Core.Agent.Tools;

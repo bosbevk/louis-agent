@@ -1,8 +1,8 @@
-using LouisAgent.Composition.Tools;
-using LouisAgent.Composition.Messages;
 using System.ComponentModel;
 using System.Globalization;
 using System.Text;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Tools;
 using LouisAgent.Packs.Git.Messages;
 using static LouisAgent.Packs.Git.Running.GitArguments;
 using LouisAgent.Packs.Git.Running;

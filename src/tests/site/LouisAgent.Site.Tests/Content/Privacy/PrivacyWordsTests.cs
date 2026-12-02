@@ -1,7 +1,7 @@
-using LouisAgent.Composition.Words;
 using LouisAgent.Site.Content.Privacy;
 using LouisAgent.Site.Content.Privacy.Parts;
 using LouisAgent.Site.Content.Trust;
+using LouisAgent.Web.Words;
 
 namespace LouisAgent.Site.Tests.Content.Privacy;
 

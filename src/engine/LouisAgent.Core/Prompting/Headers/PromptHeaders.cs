@@ -1,6 +1,6 @@
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Prompts;
 using LouisAgent.Choices;
-using LouisAgent.Composition.Messages;
-using LouisAgent.Composition.Prompts;
 using LouisAgent.Core.Prompting.Messages;
 using LouisAgent.Core.Prompting.Messages.Holes.Fields;
 using LouisAgent.Core.Prompting.Messages.Holes.Reading;

@@ -1,10 +1,10 @@
 using System.ComponentModel;
 using System.Globalization;
-using LouisAgent.Composition.Tools;
-using LouisAgent.Composition.Agents;
-using LouisAgent.Composition.Messages;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Tools;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Limits;
+using LouisAgent.Core.Delegation.Addresses;
 using LouisAgent.Core.Delegation.Messages;
 using LouisAgent.Core.Delegation.Messages.Holes.Addresses;
 using LouisAgent.Core.Delegation.Messages.Holes.Work.Reading;

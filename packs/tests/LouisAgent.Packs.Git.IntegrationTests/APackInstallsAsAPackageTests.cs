@@ -1,4 +1,4 @@
-using LouisAgent.Composition.Tools;
+using LouisAgent.Abstractions.Tools;
 
 namespace LouisAgent.Packs.Git.IntegrationTests;
 
@@ -27,7 +27,7 @@ public class APackInstallsAsAPackageTests
             string feed = Directory.CreateDirectory(Path.Combine(root, "feed")).FullName;
             foreach (string project in new[]
                      {
-                         "src/engine/LouisAgent.Choices", "src/engine/LouisAgent.Composition",
+                         "src/engine/LouisAgent.Choices", "src/engine/LouisAgent.Abstractions",
                          "packs/tools/LouisAgent.Packs.Git",
                      })
                 Assert.That(Run(TestPaths.RepoRoot, "pack", project, "-c", "Release", "-o", feed, "--nologo",
@@ -48,7 +48,7 @@ public class APackInstallsAsAPackageTests
                                                                </Project>
                                                                """);
             File.WriteAllText(Path.Combine(app, "Program.cs"), """
-                                                               using LouisAgent.Composition.Packs;
+                                                               using LouisAgent.Abstractions.Packs;
                                                                using LouisAgent.Packs.Git;
 
                                                                var pack = new GitPack();

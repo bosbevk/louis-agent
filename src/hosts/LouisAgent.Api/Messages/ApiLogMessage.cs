@@ -1,9 +1,9 @@
 using System.ComponentModel;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Api.Messages.Holes.Budgets;
 using LouisAgent.Api.Messages.Holes.Pages;
 using LouisAgent.Api.Messages.Holes.Sessions;
 using LouisAgent.Api.Messages.Holes.Turns;
-using LouisAgent.Composition.Messages;
 
 namespace LouisAgent.Api.Messages;
 

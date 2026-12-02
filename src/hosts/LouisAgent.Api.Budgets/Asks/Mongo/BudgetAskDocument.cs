@@ -1,8 +1,8 @@
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Api.Budgets.Messages;
 using LouisAgent.Api.Budgets.Messages.Holes;
 using LouisAgent.Api.Contracts.Budgets.Asks;
 using LouisAgent.Choices;
-using LouisAgent.Composition.Messages;
 using MongoDB.Bson.Serialization.Attributes;
 
 namespace LouisAgent.Api.Budgets.Asks.Mongo;

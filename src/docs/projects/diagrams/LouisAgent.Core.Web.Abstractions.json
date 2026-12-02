@@ -1,0 +1,59 @@
+{
+  "kind": "cards",
+  "title": "LouisAgent.Core.Web.Abstractions: the overview",
+  "caption": "What the agent's web access and a pack that reads the web share, beyond the interfaces the pack contract names: the texts, the provider choices, the page readers, the exceptions and the fallbacks.",
+  "cards": {
+    "rows": [
+      {
+        "cards": [
+          {
+            "id": "top",
+            "icon": "world",
+            "title": "LouisAgent.Core.Web.Abstractions",
+            "code": "references LouisAgent.Abstractions only",
+            "text": "The web's shared parts, on the contracts and never on the engine, so a pack may take it.",
+            "look": "highlight"
+          }
+        ]
+      },
+      {
+        "cards": [
+          {
+            "id": "messages",
+            "icon": "message",
+            "title": "The web's texts",
+            "code": "WebToolMessage, Messages/Holes/",
+            "text": "Every text a web tool or a provider answers with, each with its holes record."
+          },
+          {
+            "id": "choices",
+            "icon": "settings",
+            "title": "The providers a host names",
+            "code": "WebSearchProviderKind, PageRendererKind",
+            "text": "The search engines and the page renderers a setting may name."
+          },
+          {
+            "id": "reading",
+            "icon": "book",
+            "title": "Reading a page",
+            "code": "HtmlText, JsonLdBlocks, LeadImage",
+            "text": "A page's HTML as text, the data it publishes for machines, and its lead photo."
+          },
+          {
+            "id": "failing",
+            "icon": "shield",
+            "title": "When the web isn't there",
+            "code": "WebSearchException, Unavailable…",
+            "text": "What a part throws when it fails, and the stand-ins that say why it isn't set up."
+          }
+        ]
+      }
+    ],
+    "links": [
+      { "from": "top", "to": "messages" },
+      { "from": "top", "to": "choices" },
+      { "from": "top", "to": "reading" },
+      { "from": "top", "to": "failing" }
+    ]
+  }
+}

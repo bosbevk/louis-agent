@@ -1,6 +1,6 @@
 using System.Text.Encodings.Web;
 using System.Text.Json;
-using LouisAgent.Composition.Messages;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Packs.Docs.Messages;
 
 namespace LouisAgent.Packs.Docs.Tests.Messages;

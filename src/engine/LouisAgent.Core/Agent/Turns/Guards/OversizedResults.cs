@@ -1,8 +1,8 @@
 using System.Globalization;
-using LouisAgent.Composition.Logging;
-using LouisAgent.Composition.Logging.Content;
-using LouisAgent.Composition.Messages;
-using LouisAgent.Composition.Tools;
+using LouisAgent.Abstractions.Logging;
+using LouisAgent.Abstractions.Logging.Content;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Tools;
 using LouisAgent.Core.Agent.Messages;
 using LouisAgent.Core.Agent.Messages.Holes.Oversized;
 using LouisAgent.Core.Agent.Messages.Holes.Summaries;

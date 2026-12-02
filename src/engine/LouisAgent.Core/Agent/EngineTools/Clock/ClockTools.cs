@@ -1,9 +1,9 @@
 using LouisAgent.Choices;
-using LouisAgent.Composition.Tools;
-using LouisAgent.Composition.Messages;
 using System.ComponentModel;
 using LouisAgent.Core.Sessions;
 using System.Globalization;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Tools;
 using LouisAgent.Core.Messages;
 using LouisAgent.Core.Agent.EngineTools.Clock.Messages;
 using LouisAgent.Core.Agent.EngineTools.Clock.Messages.Holes;

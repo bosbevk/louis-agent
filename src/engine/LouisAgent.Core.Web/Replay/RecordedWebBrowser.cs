@@ -1,14 +1,12 @@
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Web.Browsing;
 using LouisAgent.Core.Web.Replay.Keys;
-using LouisAgent.Composition.Web.Messages.Holes.Replay;
-using LouisAgent.Composition.Web.Messages;
-using LouisAgent.Composition.Messages;
-using LouisAgent.Composition.Web.Browsing;
-using LouisAgent.Core.Messages;
 using LouisAgent.Core.Sessions.Replay;
-using LouisAgent.Core.Web.Browsing;
-using LouisAgent.Core.Web.Messages;
 using LouisAgent.Core.Web.Replay.Answers;
 using LouisAgent.Core.Sessions.Replay.Store;
+using LouisAgent.Core.Web.Abstractions.Browsing;
+using LouisAgent.Core.Web.Abstractions.Messages;
+using LouisAgent.Core.Web.Abstractions.Messages.Holes.Replay;
 
 namespace LouisAgent.Core.Web.Replay;
 

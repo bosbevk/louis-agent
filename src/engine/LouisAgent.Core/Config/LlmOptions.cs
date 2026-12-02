@@ -1,5 +1,5 @@
-using LouisAgent.Composition.Messages;
-using LouisAgent.Composition.Settings;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Settings;
 using LouisAgent.Core.Config.Messages;
 using LouisAgent.Core.Config.Messages.Holes.Llm;
 using Microsoft.Extensions.AI;

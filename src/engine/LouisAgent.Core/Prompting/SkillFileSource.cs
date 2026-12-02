@@ -1,5 +1,5 @@
-using LouisAgent.Composition.Messages;
-using LouisAgent.Composition.Packs;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Packs;
 using LouisAgent.Core.Prompting.Messages;
 using Microsoft.Extensions.FileProviders;
 

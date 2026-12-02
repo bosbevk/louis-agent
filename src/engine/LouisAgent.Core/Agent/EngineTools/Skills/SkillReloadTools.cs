@@ -1,6 +1,6 @@
 using System.ComponentModel;
-using LouisAgent.Composition.Tools;
-using LouisAgent.Composition.Messages;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Tools;
 using LouisAgent.Core.Agent.Messages;
 
 namespace LouisAgent.Core.Agent.EngineTools.Skills;

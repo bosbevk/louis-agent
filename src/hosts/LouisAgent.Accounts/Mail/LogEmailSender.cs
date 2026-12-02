@@ -1,9 +1,9 @@
 using System.Net;
+using LouisAgent.Abstractions.Logging;
+using LouisAgent.Abstractions.Logging.Content;
 using LouisAgent.Accounts.Messages;
 using LouisAgent.Accounts.Messages.Holes.Mail;
 using LouisAgent.Accounts.Users;
-using LouisAgent.Composition.Logging;
-using LouisAgent.Composition.Logging.Content;
 using Microsoft.AspNetCore.Identity;
 
 namespace LouisAgent.Accounts.Mail;

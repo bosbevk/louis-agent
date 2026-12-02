@@ -1,12 +1,12 @@
 using System.Net;
 using System.Text;
 using System.Web;
-using LouisAgent.Composition.Web.Choices;
-using LouisAgent.Composition.Web.Search;
+using LouisAgent.Abstractions.Web.Search;
 using LouisAgent.Core.Config;
+using LouisAgent.Core.Web.Abstractions.Choices;
+using LouisAgent.Core.Web.Abstractions.Search;
 using LouisAgent.Core.Web.Search;
 using LouisAgent.Core.Web.Search.Providers;
-using LouisAgent.Testing;
 
 namespace LouisAgent.Core.Web.Tests.Search.Providers;
 

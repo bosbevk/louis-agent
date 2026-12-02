@@ -1,7 +1,7 @@
 
-using LouisAgent.Composition.Messages;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Messages;
 using LouisAgent.Core.Pricing.Messages;
 

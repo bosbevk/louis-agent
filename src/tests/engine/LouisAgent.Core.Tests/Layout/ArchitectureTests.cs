@@ -1,6 +1,4 @@
-using LouisAgent.Composition.Tools;
-using LouisAgent.Composition.Messages;
-using LouisAgent.Composition.Packs;
+using LouisAgent.Abstractions.Messages;
 using System.Text.RegularExpressions;
 using LouisAgent.Core.Tests.RepeatedNames.Scanning;
 using LouisAgent.Core.Tests.Layout.Reading;
@@ -20,6 +18,9 @@ namespace LouisAgent.Core.Tests.Layout;
 public partial class ArchitectureTests
 {
     private const string RootNamespace = "LouisAgent.Core";
+
+    /// <summary>Core as the only engine project, for a fixture that reads names under core's root alone.</summary>
+    private static readonly EngineNamespaces CoreAlone = new([RootNamespace]);
 
     // A folder may use its own layer and the ones below; Tools never uses Llm (a tool doesn't call a model).
     private static readonly Dictionary<string, int> Layers = new()
@@ -133,10 +134,11 @@ public partial class ArchitectureTests
             }
             """, "Hosting/Agent/Sample.cs");
 
-        Assert.That(NamespaceBreaks(code), Is.EqualTo(new[]
-        {
-            "Hosting/Agent/Sample.cs: namespace LouisAgent.Core.Hosting, expected LouisAgent.Core.Hosting.Agent"
-        }));
+        Assert.That(NamespaceBreaks(code),
+            Is.EqualTo(new[]
+            {
+                "Hosting/Agent/Sample.cs: namespace LouisAgent.Core.Hosting, expected LouisAgent.Core.Hosting.Agent"
+            }));
     }
 
     /// <summary>A global using of a layer above breaks the layers, as a plain one does.</summary>
@@ -152,7 +154,7 @@ public partial class ArchitectureTests
             public sealed class Sample;
             """, "Config/Sample.cs");
 
-        Assert.That(LayerBreaks("Config/Sample.cs", code, []), Has.One.Contains("uses Hosting (layer 4)"));
+        Assert.That(LayerBreaks("Config/Sample.cs", code, [], CoreAlone), Has.One.Contains("uses Hosting (layer 4)"));
     }
 
     /// <summary>A project's Using item of a layer above reaches every file, and breaks the layers in each.</summary>
@@ -163,7 +165,8 @@ public partial class ArchitectureTests
             "Config/Sample.cs");
         Dependency[] projectUsings = [new("LouisAgent.Core.Agent", DependencyKind.ProjectUsing, "Core.csproj:9")];
 
-        Assert.That(LayerBreaks("Config/Sample.cs", code, projectUsings), Has.One.Contains("uses Agent (layer 3)"));
+        Assert.That(LayerBreaks("Config/Sample.cs", code, projectUsings, CoreAlone),
+            Has.One.Contains("uses Agent (layer 3)"));
     }
 
     /// <summary>A name of a layer above written out in full, with no using, breaks the layers too.</summary>
@@ -180,7 +183,33 @@ public partial class ArchitectureTests
             }
             """, "Config/Sample.cs");
 
-        Assert.That(LayerBreaks("Config/Sample.cs", code, []), Has.One.Contains("uses Hosting (layer 4)"));
+        Assert.That(LayerBreaks("Config/Sample.cs", code, [], CoreAlone), Has.One.Contains("uses Hosting (layer 4)"));
+    }
+
+    /// <summary>
+    /// A name another engine project owns is that project's, never one of core's folders, though it starts with
+    /// core's root: the web contracts and Core.Web are not core's Web folder.
+    /// </summary>
+    [Test]
+    public void ANameAnotherEngineProjectOwns_IsNoFolderOfCore()
+    {
+        var code = CodeFile.Parse(
+            """
+            using LouisAgent.Core.Web.Abstractions.Choices;
+            using LouisAgent.Core.Web.Browsing;
+            using LouisAgent.Core.Hosting;
+
+            namespace LouisAgent.Core.Config;
+
+            public sealed class Sample;
+            """, "Config/Sample.cs");
+        var owners = new EngineNamespaces([RootNamespace, "LouisAgent.Core.Web", "LouisAgent.Core.Web.Abstractions"]);
+
+        Assert.That(LayerBreaks("Config/Sample.cs", code, [], owners),
+            Is.EqualTo(new[]
+            {
+                "Config/Sample.cs: Config (layer 0) uses Hosting (layer 4), Using LouisAgent.Core.Hosting"
+            }));
     }
 
     /// <summary>An alias of one of Prompting's subfolders, at Prompting's top, uses what is below it.</summary>
@@ -196,7 +225,11 @@ public partial class ArchitectureTests
             public sealed class Sample;
             """, "Sample.cs");
 
-        Assert.That(PromptingBreaks("Sample.cs", code, [], new HashSet<string> { "Roles", "Messages" }),
+        Assert.That(PromptingBreaks("Sample.cs", code, [], new HashSet<string>
+            {
+                "Roles",
+                "Messages"
+            }),
             Is.EqualTo(new[] { "Prompting/Sample.cs uses Prompting.Roles" }));
     }
 
@@ -241,7 +274,7 @@ public partial class ArchitectureTests
             if (!Layers.ContainsKey(concern))
                 yield return $"{code.Where}: '{(folder.Length == 0 ? "(root)" : concern)}' isn't a concern folder";
 
-            foreach (string layerBreak in LayerBreaks(code.Where, code, CoreProject.Value.Usings))
+            foreach (string layerBreak in LayerBreaks(code.Where, code, CoreProject.Value.Usings, Engine.Value))
                 yield return layerBreak;
         }
     }
@@ -261,6 +294,10 @@ public partial class ArchitectureTests
 
     /// <summary>Where core's source is.</summary>
     private static string CorePath => Path.Combine(TestPaths.RepoRoot, "src", "engine", "LouisAgent.Core");
+
+    /// <summary>The root namespace of every engine project, read once from their project files.</summary>
+    private static readonly Lazy<EngineNamespaces> Engine =
+        new(() => EngineNamespaces.From(Path.Combine(TestPaths.RepoRoot, "src", "engine")));
 
     /// <summary>The folder a file inside core sits in, with forward slashes; the root is empty.</summary>
     private static string FolderOf(string file) => Path.GetDirectoryName(file)!.Replace('\\', '/');
@@ -365,14 +402,19 @@ public partial class ArchitectureTests
             .Select(declared => $"{code.Where}: namespace {declared ?? "(none)"}, expected {expected}");
     }
 
-    /// <summary>The breaks of core's layers a file's dependencies make, with the usings its project gives it.</summary>
-    internal static IEnumerable<string> LayerBreaks(string file, CodeFile code, IEnumerable<Dependency> projectUsings)
+    /// <summary>
+    /// The breaks of core's layers a file's dependencies make, with the usings its project gives it. A name counts as
+    /// a folder of core only when core is the engine project that owns it.
+    /// </summary>
+    internal static IEnumerable<string> LayerBreaks(string file, CodeFile code, IEnumerable<Dependency> projectUsings,
+        EngineNamespaces owners)
     {
         string concern = FolderOf(file).Split('/')[0];
         if (!Layers.TryGetValue(concern, out int layer)) yield break;
 
         // Each folder of core the file reaches, once, by the first dependency that reaches it.
         var reached = code.Dependencies.Concat(projectUsings)
+            .Where(dependency => owners.OwnerOf(dependency.Target) == RootNamespace)
             .Select(dependency => (Folder: dependency.FolderUnder(RootNamespace), Dependency: dependency))
             .Where(reach => reach.Folder is not null)
             .DistinctBy(reach => reach.Folder);
@@ -383,6 +425,7 @@ public partial class ArchitectureTests
                 string how = $"{dependency.Kind} {dependency.Target}";
                 yield return $"{file}: {concern} (layer {layer}) uses {used} (layer {usedLayer}), {how}";
             }
+
             if (concern is "Delegation" or "Web" && used is "Llm" or "Agent")
                 yield return $"{file}: Tools uses {used}";
         }

@@ -1,5 +1,5 @@
 using System.Text.Json;
-using LouisAgent.Composition.Messages;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Pricing.Messages;
 using LouisAgent.Core.Pricing.Messages.Holes.Rates.Formats;
 

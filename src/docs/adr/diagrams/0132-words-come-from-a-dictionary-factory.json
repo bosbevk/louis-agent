@@ -14,7 +14,7 @@
         { "id": "switch", "icon": "checks", "title": "Every key has its words",
           "text": "A switch arm per part; a part without words stops the class loading." },
         { "id": "framework", "icon": "box", "title": "A framework function",
-          "text": "In LouisAgent.Composition, so any page, pack or host can use it." },
+          "text": "In LouisAgent.Web, so every page of the framework and of a site can use it." },
         { "id": "touched", "icon": "file", "title": "Converted when touched",
           "text": "A step that changes a page's content leaves it on a factory." }
       ] }

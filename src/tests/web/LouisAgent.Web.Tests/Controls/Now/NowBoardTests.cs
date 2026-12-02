@@ -1,8 +1,8 @@
-using LouisAgent.Composition.Words;
 using LouisAgent.Web.Controls.Now;
 using LouisAgent.Web.Controls.Now.Parts;
 using LouisAgent.Web.Now;
 using LouisAgent.Web.Now.Phases;
+using LouisAgent.Web.Words;
 
 namespace LouisAgent.Web.Tests.Controls.Now;
 

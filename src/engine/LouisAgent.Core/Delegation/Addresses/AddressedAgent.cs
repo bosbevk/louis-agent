@@ -1,5 +1,3 @@
-using LouisAgent.Composition.Agents;
-
 namespace LouisAgent.Core.Delegation.Addresses;
 
 /// <summary>

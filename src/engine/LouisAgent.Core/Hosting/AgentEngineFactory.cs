@@ -1,4 +1,4 @@
-using LouisAgent.Composition.Messages;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Hosting.Engines;
 using LouisAgent.Core.Hosting.SessionLlms;
 using LouisAgent.Core.Agent.Toolsets;

@@ -1,6 +1,6 @@
 using System.Globalization;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Choices;
-using LouisAgent.Composition.Messages;
 using LouisAgent.FilmExport;
 using LouisAgent.FilmExport.Cards;
 using LouisAgent.FilmExport.Films;

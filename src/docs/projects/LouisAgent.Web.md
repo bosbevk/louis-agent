@@ -1,7 +1,7 @@
 # LouisAgent.Web — design
 
 > **Kind:** Razor library (`net11.0`, runs in the browser) · **Path:** `src/web/LouisAgent.Web/` ·
-> **References:** LouisAgent.Composition, LouisAgent.Choices, LouisAgent.SessionStream, LouisAgent.Api.Contracts,
+> **References:** LouisAgent.Abstractions, LouisAgent.Choices, LouisAgent.SessionStream, LouisAgent.Api.Contracts,
 > LouisAgent.Diagrams and LouisAgent.Diagrams.Engine; Markdig, Net.Codecrete.QrCodeGenerator,
 > Microsoft.AspNetCore.Components.Web and .WebAssembly · **Used by:** every site: LouisAgent.Site,
 > LouisAgent.SiteFramework, LouisAgent.CodeReview and LouisAgent.Starter, and Puls on its packages; the web libraries
@@ -89,7 +89,7 @@ message.
 
 `SitesNameTheirAreasTests` holds the rule that a site names its areas this way. The code is in `Components/Areas/`,
 and the focuses' builder in `Components/Areas/Focuses/`. The rule it builds, `SiteFocuses`, is the shared contract's,
-in `LouisAgent.Composition`'s `Sites/`, so the site's API asks the same rule the widget does.
+in `LouisAgent.Abstractions`' `Sites/`, so the site's API asks the same rule the widget does.
 
 *Decided in:* F127.6, F127.7, [ADR 0120](../adr/0120-nothing-is-hand-wired-from-the-framework.md).
 

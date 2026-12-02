@@ -1,4 +1,4 @@
-using LouisAgent.Composition.Sites;
+using LouisAgent.Abstractions.Sites;
 using LouisAgent.Web.Components.Areas;
 using Microsoft.Extensions.DependencyInjection;
 

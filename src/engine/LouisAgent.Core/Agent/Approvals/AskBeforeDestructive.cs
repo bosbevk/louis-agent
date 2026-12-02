@@ -1,4 +1,4 @@
-using LouisAgent.Composition.Sessions;
+using LouisAgent.Abstractions.Sessions;
 using LouisAgent.Core.Agent.Tools;
 
 namespace LouisAgent.Core.Agent.Approvals;

@@ -1,4 +1,4 @@
-using LouisAgent.Composition.Messages;
+using LouisAgent.Abstractions.Messages;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Identity;
 

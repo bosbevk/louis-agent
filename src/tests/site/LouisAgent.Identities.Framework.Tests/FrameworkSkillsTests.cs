@@ -1,5 +1,5 @@
+using LouisAgent.Abstractions.Prompts;
 using LouisAgent.Choices;
-using LouisAgent.Composition.Prompts;
 using LouisAgent.Core.Prompting;
 
 namespace LouisAgent.Identities.Framework.Tests;

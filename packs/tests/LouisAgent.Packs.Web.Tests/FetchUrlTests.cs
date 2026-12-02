@@ -1,5 +1,4 @@
 using LouisAgent.Choices;
-using LouisAgent.Composition.Web.Choices;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Pricing.Rates;
 using System.Net;
@@ -10,6 +9,7 @@ using LouisAgent.Core.Prompting;
 using LouisAgent.Core.Agent;
 using Microsoft.Extensions.AI;
 using LouisAgent.Core.Web;
+using LouisAgent.Core.Web.Abstractions.Choices;
 using LouisAgent.Core.Web.Fetching;
 using LouisAgent.Core.Web.Search;
 using LouisAgent.Core.Web.Rendering;

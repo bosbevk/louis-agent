@@ -11,7 +11,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\engine\LouisAgent.Composition\LouisAgent.Composition.csproj" />
+    <ProjectReference Include="..\..\engine\LouisAgent.Abstractions\LouisAgent.Abstractions.csproj" />
     <PackageReference Include="Microsoft.Extensions.FileProviders.Embedded" Version="11.0.0" />
   </ItemGroup>
 

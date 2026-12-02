@@ -1,6 +1,6 @@
 using System.Text.Json;
+using LouisAgent.Abstractions.Logging;
 using LouisAgent.Choices;
-using LouisAgent.Composition.Logging;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.EngineTools.Skills;
 using LouisAgent.Core.Agent.Toolsets;

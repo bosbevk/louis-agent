@@ -1,4 +1,4 @@
-using LouisAgent.Composition.Web.Search;
+using LouisAgent.Abstractions.Web.Search;
 
 namespace LouisAgent.Core.Web.Replay.Keys;
 

@@ -1,7 +1,7 @@
 using System.Text.Json;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Acp.Messages;
 using LouisAgent.Acp.Messages.Holes.UserText;
-using LouisAgent.Composition.Messages;
 
 namespace LouisAgent.Acp.Protocol.Envelopes;
 

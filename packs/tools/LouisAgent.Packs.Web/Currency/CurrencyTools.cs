@@ -1,8 +1,7 @@
-
-using LouisAgent.Composition.Tools;
-using LouisAgent.Composition.Messages;
 using System.ComponentModel;
-using LouisAgent.Composition.Pricing;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Pricing;
+using LouisAgent.Abstractions.Tools;
 using LouisAgent.Packs.Web.Currency.Messages;
 using LouisAgent.Packs.Web.Currency.Messages.Holes;
 

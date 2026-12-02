@@ -1,7 +1,7 @@
-using LouisAgent.Composition.Web.Messages.Holes.Fetch;
-using LouisAgent.Composition.Web.Messages;
-using LouisAgent.Composition.Messages;
 using System.Text;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Core.Web.Abstractions.Messages;
+using LouisAgent.Core.Web.Abstractions.Messages.Holes.Fetch;
 
 namespace LouisAgent.Packs.Web;
 

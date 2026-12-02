@@ -1,5 +1,5 @@
 using System.Net;
-using LouisAgent.Composition.Logging;
+using LouisAgent.Abstractions.Logging;
 using LouisAgent.Core.Logging;
 using LouisAgent.Core.Web.Browsing.Policy;
 using LouisAgent.Core.Web.Messages;

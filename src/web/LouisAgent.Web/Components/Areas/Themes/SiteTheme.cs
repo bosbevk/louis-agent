@@ -1,4 +1,4 @@
-using LouisAgent.Composition.Messages;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Web.Messages;
 using LouisAgent.Web.Messages.Holes;
 

@@ -1,5 +1,5 @@
-using LouisAgent.Composition.Logging;
-using LouisAgent.Composition.Messages;
+using LouisAgent.Abstractions.Logging;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Choices;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Delegation;

@@ -1,4 +1,4 @@
-using LouisAgent.Composition.Packs;
+using LouisAgent.Abstractions.Packs;
 using LouisAgent.Choices;
 using LouisAgent.Packs.Calculator.Tools;
 using Microsoft.Extensions.FileProviders;

@@ -1,4 +1,4 @@
-using LouisAgent.Composition.Messages;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.SessionStream.Wire.Replies.Approvals;
 using LouisAgent.Core.Agent.Approvals;
 using LouisAgent.Core.Agent.Messages;

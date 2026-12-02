@@ -1,7 +1,7 @@
 using System.ComponentModel;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Accounts.Messages.Holes.Mail;
 using LouisAgent.Accounts.Messages.Holes.Store;
-using LouisAgent.Composition.Messages;
 
 namespace LouisAgent.Accounts.Messages;
 

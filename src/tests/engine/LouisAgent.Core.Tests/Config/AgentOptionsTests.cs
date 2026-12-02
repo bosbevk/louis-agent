@@ -1,6 +1,5 @@
-using LouisAgent.Composition.Logging.Content;
-using LouisAgent.Composition.Packs;
-using LouisAgent.Composition.Web.Choices;
+using LouisAgent.Abstractions.Logging.Content;
+using LouisAgent.Abstractions.Packs;
 using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Agent.Toolsets;
 using LouisAgent.Core.Config;
@@ -8,6 +7,7 @@ using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Config.ToolSearch;
 using LouisAgent.Core.Web;
 using LouisAgent.Core.Tests.Config.Settings;
+using LouisAgent.Core.Web.Abstractions.Choices;
 using Microsoft.Extensions.Options;
 
 namespace LouisAgent.Core.Tests.Config;

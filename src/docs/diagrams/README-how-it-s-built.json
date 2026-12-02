@@ -33,7 +33,7 @@
         "id": "contracts",
         "icon": "code",
         "tone": "teal",
-        "label": "LouisAgent.Composition\nthe contracts an identity or a\npack needs"
+        "label": "LouisAgent.Abstractions\nthe contracts an identity or a\npack needs"
       },
       {
         "id": "core",

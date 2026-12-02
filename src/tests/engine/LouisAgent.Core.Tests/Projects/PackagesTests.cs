@@ -15,8 +15,9 @@ public class PackagesTests
     private static readonly string[] Packages =
     [
         "LouisAgent.Agents.Sample",
-        "LouisAgent.Choices", "LouisAgent.Composition", "LouisAgent.Core", "LouisAgent.Core.Anthropic",
+        "LouisAgent.Choices", "LouisAgent.Abstractions", "LouisAgent.Core", "LouisAgent.Core.Anthropic",
         "LouisAgent.Core.Ollama", "LouisAgent.Core.OpenAi", "LouisAgent.Core.Telemetry", "LouisAgent.Core.Web",
+        "LouisAgent.Core.Web.Abstractions",
         "LouisAgent.SessionStream", "LouisAgent.Accounts", "LouisAgent.Accounts.Contracts",
         "LouisAgent.Accounts.Hosting", "LouisAgent.Api",
         "LouisAgent.Api.Contracts", "LouisAgent.Web", "LouisAgent.Web.Accounts",

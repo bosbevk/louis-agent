@@ -359,7 +359,7 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <text class="cls-mark" x="2253" y="409.5" text-anchor="middle">I</text>
       <text class="pic-name" x="2277" y="395" text-anchor="start">IAgentIdentity</text>
       <text class="pic-note" x="2277" y="411" text-anchor="start">interface,</text>
-      <text class="pic-note" x="2277" y="423" text-anchor="start">LouisAgent.Composition</text>
+      <text class="pic-note" x="2277" y="423" text-anchor="start">LouisAgent.Abstractions</text>
       <path class="cls-divide" d="M2239 443H2477" />
       <text class="cls-member" x="2239" y="461" text-anchor="start">Name, Prompts, Packs, Calls</text>
       <rect class="cls-cover" x="2225" y="539" width="266" height="108" rx="14" />
@@ -369,7 +369,7 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <text class="cls-mark" x="2253" y="581.5" text-anchor="middle">I</text>
       <text class="pic-name" x="2277" y="567" text-anchor="start">IAgentPack</text>
       <text class="pic-note" x="2277" y="583" text-anchor="start">interface,</text>
-      <text class="pic-note" x="2277" y="595" text-anchor="start">LouisAgent.Composition</text>
+      <text class="pic-note" x="2277" y="595" text-anchor="start">LouisAgent.Abstractions</text>
       <path class="cls-divide" d="M2239 615H2477" />
       <text class="cls-member" x="2239" y="633" text-anchor="start">Name, Toolsets, Prompts, Requires</text>
     </g>

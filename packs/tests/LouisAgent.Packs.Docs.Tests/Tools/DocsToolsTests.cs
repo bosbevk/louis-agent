@@ -1,5 +1,4 @@
-using LouisAgent.Composition.Measures;
-using LouisAgent.Composition.Web.Fetching;
+using LouisAgent.Abstractions.Measures;
 using LouisAgent.Packs.Docs.Tools;
 
 namespace LouisAgent.Packs.Docs.Tests.Tools;

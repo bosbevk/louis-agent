@@ -1,6 +1,6 @@
 using System.Text.Json;
+using LouisAgent.Abstractions.Packs.Files;
 using LouisAgent.Choices;
-using LouisAgent.Composition.Packs.Files;
 using Microsoft.Extensions.AI;
 using DescriptionAttribute = System.ComponentModel.DescriptionAttribute;
 

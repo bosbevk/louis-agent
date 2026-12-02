@@ -1,8 +1,8 @@
+using LouisAgent.Abstractions.Web.Browsing;
+using LouisAgent.Abstractions.Web.Fetching;
+using LouisAgent.Abstractions.Web.Rendering;
+using LouisAgent.Abstractions.Web.Search;
 using LouisAgent.Choices;
-using LouisAgent.Composition.Web.Browsing;
-using LouisAgent.Composition.Web.Fetching;
-using LouisAgent.Composition.Web.Rendering;
-using LouisAgent.Composition.Web.Search;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Sessions.Replay.Store;

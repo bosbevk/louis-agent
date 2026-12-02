@@ -1,5 +1,5 @@
+using LouisAgent.Abstractions.Packs;
 using LouisAgent.Choices;
-using LouisAgent.Composition.Packs;
 using LouisAgent.Packs.Triage.Departments;
 using LouisAgent.Packs.Triage.Runs;
 using LouisAgent.Packs.Triage.Tools;

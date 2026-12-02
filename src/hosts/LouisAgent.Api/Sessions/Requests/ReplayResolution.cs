@@ -1,4 +1,4 @@
-using LouisAgent.Composition.Messages;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Api.Messages;
 using LouisAgent.Api.Messages.Holes.Replay;
 using LouisAgent.Core.Sessions.Replay;

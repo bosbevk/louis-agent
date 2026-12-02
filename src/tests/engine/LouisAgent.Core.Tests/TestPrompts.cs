@@ -1,4 +1,4 @@
-using LouisAgent.Composition.Packs;
+using LouisAgent.Abstractions.Packs;
 using LouisAgent.Core.Prompting;
 using LouisAgent.Core.Tests.Hosting.Catalogue;
 

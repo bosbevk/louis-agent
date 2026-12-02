@@ -250,15 +250,15 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       </g>
       <text class="pic-name" x="695" y="357" text-anchor="start">Every pack</text>
       <text class="pic-name" x="695" y="373" text-anchor="start">what an agent can do</text>
-      <rect class="pic-panel" x="331" y="454" width="233.2" height="68" rx="10" />
-      <rect class="pic-fill tone-teal" x="347" y="474" width="28" height="28" rx="9" />
-      <g class="pic-badge-icon" transform="translate(353 480) scale(0.6667)">
+      <rect class="pic-panel" x="327.2" y="454" width="240.8" height="68" rx="10" />
+      <rect class="pic-fill tone-teal" x="343.2" y="474" width="28" height="28" rx="9" />
+      <g class="pic-badge-icon" transform="translate(349.2 480) scale(0.6667)">
         <path d="M7 8l-4 4l4 4" />
         <path d="M17 8l4 4l-4 4" />
         <path d="M14 4l-4 16" />
       </g>
-      <text class="pic-name" x="383" y="485" text-anchor="start">LouisAgent.Composition</text>
-      <text class="pic-name" x="383" y="501" text-anchor="start">the contracts</text>
+      <text class="pic-name" x="379.2" y="485" text-anchor="start">LouisAgent.Abstractions</text>
+      <text class="pic-name" x="379.2" y="501" text-anchor="start">the contracts</text>
       <circle class="pic-port pic-edge tone-blue" cx="447.6" cy="100" r="4" />
       <circle class="pic-port pic-edge tone-violet" cx="447.6" cy="260" r="4" />
       <circle class="pic-port pic-edge tone-blue" cx="143.2" cy="260" r="4" />

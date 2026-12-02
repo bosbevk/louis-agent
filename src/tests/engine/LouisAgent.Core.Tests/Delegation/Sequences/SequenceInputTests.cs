@@ -1,7 +1,7 @@
-using LouisAgent.Composition.Packs;
+using LouisAgent.Abstractions.Packs;
+using LouisAgent.Abstractions.Packs.Sequences;
+using LouisAgent.Abstractions.Sessions;
 using LouisAgent.Core.Config.Limits;
-using LouisAgent.Composition.Packs.Sequences;
-using LouisAgent.Composition.Sessions;
 using LouisAgent.Core.Delegation.Sequences;
 
 namespace LouisAgent.Core.Tests.Delegation.Sequences;

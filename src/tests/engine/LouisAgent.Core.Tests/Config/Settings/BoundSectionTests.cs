@@ -1,5 +1,5 @@
-using LouisAgent.Composition.Packs;
-using LouisAgent.Composition.Packs.Settings;
+using LouisAgent.Abstractions.Packs;
+using LouisAgent.Abstractions.Packs.Settings;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Config.Settings;

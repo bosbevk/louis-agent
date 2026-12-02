@@ -1,4 +1,3 @@
-using LouisAgent.Composition.Logging;
 using LouisAgent.Core.Logging;
 using LouisAgent.Core.Usage.Messages;
 using LouisAgent.Core.Usage.Messages.Holes;
@@ -6,6 +5,7 @@ using LouisAgent.Core.Usage.Records;
 using Microsoft.Extensions.Logging;
 using System.Text;
 using System.Text.Json;
+using LouisAgent.Abstractions.Logging;
 
 namespace LouisAgent.Core.Usage.Sinks;
 

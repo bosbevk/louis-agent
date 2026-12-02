@@ -1,7 +1,6 @@
-using LouisAgent.Composition.Tools;
-using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Agent.Messages.Holes;
 using System.ComponentModel;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Agent.Messages.Holes.Calls;
 using LouisAgent.Core.Agent.Messages.Holes.Discovery;
 using LouisAgent.Core.Agent.Messages.Holes.Summaries;

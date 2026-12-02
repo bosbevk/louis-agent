@@ -1,5 +1,5 @@
 using System.ComponentModel;
-using LouisAgent.Composition.Messages;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.FilmExport.Messages.Holes;
 using LouisAgent.FilmExport.Messages.Holes.Cards;
 

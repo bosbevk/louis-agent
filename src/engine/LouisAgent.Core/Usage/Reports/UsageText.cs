@@ -1,8 +1,8 @@
 
-using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Pricing.Rates;
 using LouisAgent.Core.Usage.Records;
 using System.Globalization;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Messages;
 
 namespace LouisAgent.Core.Usage.Reports;

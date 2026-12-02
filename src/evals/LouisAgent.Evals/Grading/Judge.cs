@@ -1,5 +1,5 @@
 using System.Text.Json;
-using LouisAgent.Composition.Messages;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Usage.Records;
 using LouisAgent.Evals.Contracts.Grading;
 using LouisAgent.Evals.Contracts.Transcripts;

@@ -1,7 +1,7 @@
 using LouisAgent.Acp.Config;
-using LouisAgent.Composition.Logging.Content;
 using LouisAgent.Core.Config.Limits;
 using System.Text.Json;
+using LouisAgent.Abstractions.Logging.Content;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Logging;
 using LouisAgent.Core.Prompting.Providers;

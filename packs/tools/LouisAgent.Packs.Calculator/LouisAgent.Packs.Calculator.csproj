@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!-- What an agent can do with sums: arithmetic worked out in code, so a model doesn't do it in its head. Needs no
-       setting and no network. References the composition's contracts only. -->
+       setting and no network. References the shared contracts only. -->
   <PropertyGroup>
     <RootNamespace>LouisAgent.Packs.Calculator</RootNamespace>
     <IsPackable>true</IsPackable>
@@ -16,7 +16,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\..\src\engine\LouisAgent.Composition\LouisAgent.Composition.csproj" />
+    <ProjectReference Include="..\..\..\src\engine\LouisAgent.Abstractions\LouisAgent.Abstractions.csproj" />
     <PackageReference Include="Microsoft.Extensions.FileProviders.Embedded" Version="11.0.0" />
   </ItemGroup>
 

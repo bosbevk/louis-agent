@@ -1,5 +1,5 @@
 using System.Net;
-using LouisAgent.Composition.Messages;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.SiteNow.Messages;
 
 namespace LouisAgent.SiteNow.GitHub;

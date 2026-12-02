@@ -1,15 +1,12 @@
-using LouisAgent.Composition.Web.Messages.Holes.Tavily;
-using LouisAgent.Composition.Web.Messages.Holes.Rendering;
-using LouisAgent.Composition.Web.Rendering;
-using LouisAgent.Composition.Web.Messages;
-using LouisAgent.Composition.Messages;
 using System.Net;
 using System.Net.Http.Headers;
-using System.Net.Http.Json;
 using System.Text.Json;
-using LouisAgent.Core.Messages;
-using LouisAgent.Core.Web.Messages;
-using LouisAgent.Core.Web.Rendering;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Web.Rendering;
+using LouisAgent.Core.Web.Abstractions.Messages;
+using LouisAgent.Core.Web.Abstractions.Messages.Holes.Rendering;
+using LouisAgent.Core.Web.Abstractions.Messages.Holes.Tavily;
+using LouisAgent.Core.Web.Abstractions.Rendering;
 
 namespace LouisAgent.Core.Web.Rendering.Providers;
 

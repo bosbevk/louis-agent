@@ -1,9 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
+using LouisAgent.Abstractions.Packs.Screens.Acting;
+using LouisAgent.Abstractions.Packs.Screens.Editing;
 using LouisAgent.Api.Contracts.Admin;
 using LouisAgent.Api.Contracts.Admin.Screens;
-using LouisAgent.Composition.Packs.Screens.Acting;
-using LouisAgent.Composition.Packs.Screens.Editing;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.TestHost;
 

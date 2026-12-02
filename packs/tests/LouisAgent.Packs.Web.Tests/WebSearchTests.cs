@@ -1,22 +1,18 @@
-using LouisAgent.Composition.Tools;
 using LouisAgent.Core.Config.Limits;
-using LouisAgent.Composition.Web.Choices;
-using LouisAgent.Composition.Web.Search;
-using LouisAgent.Choices;
 using LouisAgent.Core.Agent.Toolsets;
-using LouisAgent.Core.Pricing.Rates;
 using System.Net;
 using System.Text;
 using System.Text.Json;
+using LouisAgent.Abstractions.Web.Search;
 using LouisAgent.Core.Config;
-using LouisAgent.Core.Prompting;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Prompting.Providers;
 using Microsoft.Extensions.AI;
 using LouisAgent.Core.Web;
+using LouisAgent.Core.Web.Abstractions.Choices;
+using LouisAgent.Core.Web.Abstractions.Messages.Holes.Search;
+using LouisAgent.Core.Web.Abstractions.Search;
 using LouisAgent.Core.Web.Search;
-using LouisAgent.Core.Web.Rendering;
-using LouisAgent.Core.Web.Rendering.Providers;
 using LouisAgent.Core.Web.Search.Providers;
 using static LouisAgent.Packs.Web.Tests.FakeWeb;
 
@@ -314,5 +310,65 @@ public class WebSearchTests
             // API (Tavily) for the sold endpoint (ADR 0023).
             Throws.TypeOf<WebSearchException>().With.Message.Contains("Agent:WebSearchProvider searxng")
                 .And.Message.Contains("Agent:TavilyApiKey").And.Message.Not.Contains("google"));
+    }
+
+    /// <summary>The heading every results text opens with, for a query and its engine.</summary>
+    private static readonly SearchResultsHoles ResultsHeading = new("'dotnet 10'", "FakeSearch");
+
+    /// <summary>One result reads as its number, title, address and snippet under the heading.</summary>
+    [Test]
+    public void OneResult_ReadsUnderTheHeading()
+    {
+        WebSearchResult[] results = [new("Breaking changes", "https://learn.microsoft.com/a", "What changed.")];
+
+        string text = SearchResultsText.Of(results, ResultsHeading).Text;
+
+        Assert.That(text, Is.EqualTo(
+            """
+            Search results for 'dotnet 10' (via FakeSearch):
+
+            1. Breaking changes
+               https://learn.microsoft.com/a
+               What changed.
+            """));
+    }
+
+    /// <summary>Several results are numbered in order, a blank line apart, and an empty snippet leaves no line.</summary>
+    [Test]
+    public void SeveralResults_AreNumbered_AndAnEmptySnippetLeavesNoLine()
+    {
+        WebSearchResult[] results =
+        [
+            new("First", "https://a.example/", "One."),
+            new("Second", "https://b.example/", " "),
+            new("Third", "https://c.example/", "Three.")
+        ];
+
+        string text = SearchResultsText.Of(results, ResultsHeading).Text;
+
+        Assert.That(text, Is.EqualTo(
+            """
+            Search results for 'dotnet 10' (via FakeSearch):
+
+            1. First
+               https://a.example/
+               One.
+
+            2. Second
+               https://b.example/
+
+            3. Third
+               https://c.example/
+               Three.
+            """));
+    }
+
+    /// <summary>No results leave the heading alone, its line's end trimmed.</summary>
+    [Test]
+    public void NoResults_LeaveTheHeadingAlone()
+    {
+        string text = SearchResultsText.Of([], ResultsHeading).Text;
+
+        Assert.That(text, Is.EqualTo("Search results for 'dotnet 10' (via FakeSearch):"));
     }
 }

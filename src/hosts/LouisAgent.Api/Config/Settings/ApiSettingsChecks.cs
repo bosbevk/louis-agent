@@ -1,6 +1,6 @@
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Api.Messages;
 using LouisAgent.Api.Messages.Holes.Settings;
-using LouisAgent.Composition.Messages;
 using Microsoft.Extensions.Options;
 using MongoDB.Driver;
 

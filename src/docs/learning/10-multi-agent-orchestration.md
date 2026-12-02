@@ -245,7 +245,7 @@ subagent's header to `agent`: the test named the file at once.
 Three things surfaced during the build. The plan's order didn't work: renaming a subagent before its file moved
 needed something to find the old file from the new name, so for one step only the catalogue knew it. Louis also asked
 "should this not be shared enums?" of the folder names, and he was right by our own rule, ADR 0043: the prompt
-folders and files are now `PromptFolder` and `PromptFileName`, in Composition, because where a prompt sits is the
+folders and files are now `PromptFolder` and `PromptFileName`, in `LouisAgent.Abstractions`, because where a prompt sits is the
 contract every identity and pack follows. And a test that forbids a lowercase `prompts/` folder fired on Windows for
 the new C# folder `Prompts/`, because Windows ignores case when it looks a folder up; it now compares the name exactly.
 

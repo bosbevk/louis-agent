@@ -1,5 +1,5 @@
 using System.Text.RegularExpressions;
-using LouisAgent.Composition.Packs;
+using LouisAgent.Abstractions.Packs;
 using Microsoft.Extensions.FileProviders;
 
 namespace LouisAgent.Packs.DotNet.Tests;

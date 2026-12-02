@@ -19,7 +19,7 @@
       {
         "id": "iidentity",
         "name": "IAgentIdentity",
-        "kind": "interface, LouisAgent.Composition",
+        "kind": "interface, LouisAgent.Abstractions",
         "tone": "violet"
       },
       {

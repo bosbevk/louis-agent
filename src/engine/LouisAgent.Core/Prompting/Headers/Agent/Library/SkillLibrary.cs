@@ -1,7 +1,7 @@
+using LouisAgent.Abstractions.Logging;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Prompts;
 using LouisAgent.Choices;
-using LouisAgent.Composition.Logging;
-using LouisAgent.Composition.Messages;
-using LouisAgent.Composition.Prompts;
 using LouisAgent.Core.Logging;
 using LouisAgent.Core.Messages;
 using LouisAgent.Core.Messages.Holes.Drafts;

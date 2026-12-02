@@ -1,4 +1,3 @@
-using LouisAgent.Composition.Web.Search;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Config;
@@ -9,7 +8,7 @@ using LouisAgent.Core.Llm;
 using LouisAgent.Core.Llm.UsageMapping;
 using LouisAgent.Core.Logging;
 using LouisAgent.Core.Web;
-using LouisAgent.Testing;
+using LouisAgent.Core.Web.Abstractions.Search;
 using Microsoft.Extensions.AI;
 
 namespace LouisAgent.Core.Tests.Hosting;

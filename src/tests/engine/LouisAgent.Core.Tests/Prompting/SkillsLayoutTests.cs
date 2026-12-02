@@ -1,6 +1,6 @@
+using LouisAgent.Abstractions.Packs;
+using LouisAgent.Abstractions.Prompts;
 using LouisAgent.Choices;
-using LouisAgent.Composition.Packs;
-using LouisAgent.Composition.Prompts;
 using LouisAgent.Core.Agent.Toolsets;
 using LouisAgent.Core.Prompting;
 using LouisAgent.Core.Prompting.Headers;

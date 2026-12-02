@@ -1,11 +1,14 @@
-using LouisAgent.Composition.Measures;
-using LouisAgent.Composition.Messages;
-using LouisAgent.Composition.Web.Browsing;
-using LouisAgent.Composition.Web.Fetching;
-using LouisAgent.Composition.Web.Messages;
-using LouisAgent.Composition.Web.Rendering;
-using LouisAgent.Composition.Web.Search;
+using LouisAgent.Abstractions.Measures;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Web.Browsing;
+using LouisAgent.Abstractions.Web.Fetching;
+using LouisAgent.Abstractions.Web.Rendering;
+using LouisAgent.Abstractions.Web.Search;
 using LouisAgent.Core.Config.Limits;
+using LouisAgent.Core.Web.Abstractions.Fetching;
+using LouisAgent.Core.Web.Abstractions.Messages;
+using LouisAgent.Core.Web.Abstractions.Rendering;
+using LouisAgent.Core.Web.Abstractions.Search;
 
 namespace LouisAgent.Core.Web;
 

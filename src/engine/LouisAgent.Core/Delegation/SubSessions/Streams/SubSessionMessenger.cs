@@ -1,5 +1,5 @@
-using LouisAgent.Composition.Messages;
 using System.Diagnostics;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.SessionStream.Wire.Requests;
 using LouisAgent.Core.Sessions.SubSessions;
 using LouisAgent.Core.Delegation.Messages;

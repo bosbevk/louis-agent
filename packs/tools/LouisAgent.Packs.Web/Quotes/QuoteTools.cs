@@ -1,14 +1,16 @@
-using LouisAgent.Composition.Messages.Holes.Errors;
-using LouisAgent.Composition.Tools;
-using LouisAgent.Composition.Web.Messages.Holes.Quotes;
-using LouisAgent.Composition.Web.Messages.Holes.Fetch;
-using LouisAgent.Composition.Web.Rendering;
-using LouisAgent.Composition.Web.Reading;
-using LouisAgent.Composition.Web.Messages;
-using LouisAgent.Composition.Web.Fetching;
-using LouisAgent.Composition.Messages;
 using System.ComponentModel;
 using System.Net;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Messages.Holes.Errors;
+using LouisAgent.Abstractions.Tools;
+using LouisAgent.Abstractions.Web.Fetching;
+using LouisAgent.Abstractions.Web.Rendering;
+using LouisAgent.Core.Web.Abstractions.Fetching;
+using LouisAgent.Core.Web.Abstractions.Messages;
+using LouisAgent.Core.Web.Abstractions.Messages.Holes.Fetch;
+using LouisAgent.Core.Web.Abstractions.Messages.Holes.Quotes;
+using LouisAgent.Core.Web.Abstractions.Reading;
+using LouisAgent.Core.Web.Abstractions.Rendering;
 
 namespace LouisAgent.Packs.Web.Quotes;
 

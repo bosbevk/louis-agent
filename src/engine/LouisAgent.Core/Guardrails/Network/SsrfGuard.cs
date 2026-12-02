@@ -1,10 +1,8 @@
-
-using LouisAgent.Composition.Web.Fetching;
-using LouisAgent.Composition.Guardrails.Messages;
-using LouisAgent.Composition.Messages;
 using System.Net;
 using System.Net.Sockets;
-using LouisAgent.Core.Messages;
+using LouisAgent.Abstractions.Guardrails.Messages;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Core.Web.Abstractions.Fetching;
 
 namespace LouisAgent.Core.Guardrails.Network;
 /// <summary>

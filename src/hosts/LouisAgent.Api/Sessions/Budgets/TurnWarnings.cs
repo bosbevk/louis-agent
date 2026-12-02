@@ -1,8 +1,8 @@
 using System.Globalization;
+using LouisAgent.Abstractions.Logging;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Api.Messages;
 using LouisAgent.Api.Messages.Holes.Budgets;
-using LouisAgent.Composition.Logging;
-using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Logging;
 using LouisAgent.Core.Usage.Budgets;
 using Microsoft.Extensions.Logging;

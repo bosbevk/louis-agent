@@ -15,8 +15,8 @@ public class SolutionLayoutTests
 
     /// <summary>Each group holds the projects whose folder on disk has that name.</summary>
     [TestCase("src/engine", "LouisAgent.Core", "LouisAgent.Choices", "LouisAgent.SessionStream",
-        "LouisAgent.Composition", "LouisAgent.Core.Web", "LouisAgent.Core.Telemetry", "LouisAgent.Core.Anthropic",
-        "LouisAgent.Core.Ollama", "LouisAgent.Core.OpenAi")]
+        "LouisAgent.Abstractions", "LouisAgent.Core.Web", "LouisAgent.Core.Web.Abstractions",
+        "LouisAgent.Core.Telemetry", "LouisAgent.Core.Anthropic", "LouisAgent.Core.Ollama", "LouisAgent.Core.OpenAi")]
     [TestCase("src/hosts", "LouisAgent.Acp", "LouisAgent.Api", "LouisAgent.Api.Contracts", "LouisAgent.Cli",
         "LouisAgent.Mcp", "LouisAgent.Accounts", "LouisAgent.Accounts.Contracts", "LouisAgent.Accounts.Hosting",
         "LouisAgent.Api.Evals", "LouisAgent.Api.Budgets")]

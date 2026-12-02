@@ -1,4 +1,4 @@
-using LouisAgent.Composition.Sessions;
+using LouisAgent.Abstractions.Sessions;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Approvals;

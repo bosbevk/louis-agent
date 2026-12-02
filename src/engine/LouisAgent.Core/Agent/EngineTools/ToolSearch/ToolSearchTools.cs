@@ -1,5 +1,5 @@
 using System.ComponentModel;
-using LouisAgent.Composition.Tools;
+using LouisAgent.Abstractions.Tools;
 using Microsoft.Extensions.AI;
 
 namespace LouisAgent.Core.Agent.EngineTools.ToolSearch;

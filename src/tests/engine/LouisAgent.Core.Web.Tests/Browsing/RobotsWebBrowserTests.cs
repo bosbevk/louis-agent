@@ -1,12 +1,10 @@
-using LouisAgent.Composition.Web.Messages.Holes.Robots;
+using LouisAgent.Abstractions.Web.Browsing;
 using LouisAgent.Testing.Replay;
-using LouisAgent.Composition.Web.Messages;
-using LouisAgent.Composition.Messages;
-using LouisAgent.Composition.Web.Browsing;
-using LouisAgent.Core.Messages;
-using LouisAgent.Core.Web.Tests.Replay;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Core.Web.Abstractions.Browsing;
+using LouisAgent.Core.Web.Abstractions.Messages;
+using LouisAgent.Core.Web.Abstractions.Messages.Holes.Robots;
 using LouisAgent.Core.Web.Browsing;
-using LouisAgent.Core.Web.Messages;
 using LouisAgent.Core.Web.Robots;
 
 namespace LouisAgent.Core.Web.Tests.Browsing;

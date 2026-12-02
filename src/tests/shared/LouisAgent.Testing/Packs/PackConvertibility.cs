@@ -1,7 +1,7 @@
 using System.Reflection;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
-using LouisAgent.Composition.Packs;
+using LouisAgent.Abstractions.Packs;
 using LouisAgent.Core.Agent.Catalog;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.FileProviders;

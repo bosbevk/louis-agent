@@ -41,7 +41,7 @@ public sealed record Dependency(string Target, DependencyKind Kind, string Where
     /// </summary>
     public bool Names(string part) => Target.Split('.').Contains(part);
 
-    /// <summary>Whether it reaches a pack or an identity, which core, a pack and the composition may not.</summary>
+    /// <summary>Whether it reaches a pack or an identity, which core, a pack and the contracts may not.</summary>
     public bool ReachesAPackOrAnIdentity => Reaches("LouisAgent.Packs") || Reaches("LouisAgent.Identities");
 
     /// <summary>The dependency as a rule's failure line shows it.</summary>

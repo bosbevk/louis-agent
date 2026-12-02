@@ -1,7 +1,7 @@
 using System.ComponentModel;
-using LouisAgent.Composition.Tools;
-using LouisAgent.Composition.Messages;
-using LouisAgent.Composition.Sessions;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Sessions;
+using LouisAgent.Abstractions.Tools;
 using LouisAgent.Packs.Leads.Messages;
 using LouisAgent.Packs.Leads.Messages.Holes;
 using LouisAgent.Packs.Leads.Sending;

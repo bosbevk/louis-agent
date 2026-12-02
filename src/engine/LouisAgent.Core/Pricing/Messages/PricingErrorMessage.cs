@@ -1,10 +1,10 @@
-using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Pricing.Messages.Holes.Prices;
 using LouisAgent.Core.Pricing.Messages.Holes.Prices.Table;
 using LouisAgent.Core.Pricing.Messages.Holes.Rates;
 using LouisAgent.Core.Pricing.Messages.Holes.Rates.Formats;
 using LouisAgent.Core.Pricing.Messages.Holes.Rates.Table;
 using System.ComponentModel;
+using LouisAgent.Abstractions.Messages;
 
 namespace LouisAgent.Core.Pricing.Messages;
 

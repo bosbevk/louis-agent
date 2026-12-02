@@ -1,11 +1,11 @@
-using LouisAgent.Composition.Messages;
-using LouisAgent.Composition.Packs.Imports;
-using LouisAgent.Composition.Packs.Screens;
-using LouisAgent.Composition.Packs;
 using LouisAgent.Core.Agent.Messages;
 using LouisAgent.Core.Agent.Messages.Holes.Catalog;
 using LouisAgent.Core.Agent.Toolsets;
 using System.Reflection;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Packs;
+using LouisAgent.Abstractions.Packs.Imports;
+using LouisAgent.Abstractions.Packs.Screens;
 using LouisAgent.Core.Agent.EngineTools.Clock;
 using LouisAgent.Core.Agent.EngineTools.Skills;
 using LouisAgent.Core.Agent.Tools;

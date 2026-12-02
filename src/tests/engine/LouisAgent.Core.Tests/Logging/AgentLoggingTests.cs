@@ -1,5 +1,5 @@
-using LouisAgent.Composition.Logging;
 using System.Text.Json;
+using LouisAgent.Abstractions.Logging;
 using LouisAgent.Core.Logging;
 using LouisAgent.Core.Logging.Messages;
 using LouisAgent.Core.Messages;

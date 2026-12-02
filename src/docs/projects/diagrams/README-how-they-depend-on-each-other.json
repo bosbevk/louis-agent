@@ -51,7 +51,7 @@
         "id": "Comp",
         "icon": "code",
         "tone": "teal",
-        "label": "LouisAgent.Composition\nthe contracts"
+        "label": "LouisAgent.Abstractions\nthe contracts"
       }
     ],
     "edges": [

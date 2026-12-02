@@ -1,6 +1,6 @@
-using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Logging.Messages.Holes;
 using System.ComponentModel;
+using LouisAgent.Abstractions.Messages;
 
 namespace LouisAgent.Core.Logging.Messages;
 // The message enums (src/docs/CLAUDE.md, *Messages and logging*). Each member is named for what happened, and its

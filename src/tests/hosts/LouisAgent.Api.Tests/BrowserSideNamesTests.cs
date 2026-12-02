@@ -1,5 +1,6 @@
+using LouisAgent.Abstractions.Packs.Screens;
+using LouisAgent.Abstractions.Packs.Screens.Editing;
 using LouisAgent.Choices;
-using LouisAgent.Composition.Packs.Screens;
 using LouisAgent.Core.Agent.Toolsets;
 using LouisAgent.Web.Api;
 using LouisAgent.Web.Components.Screens.Table;
@@ -40,7 +41,7 @@ public class BrowserSideNamesTests
         Assert.That(
             Enum.GetValues<LouisAgent.Web.Components.Screens.Forms.ScreenFieldKind>().Select(kind => kind.Wire())
                 .Order(),
-            Is.EqualTo(Enum.GetValues<LouisAgent.Composition.Packs.Screens.Editing.ScreenFieldKind>()
+            Is.EqualTo(Enum.GetValues<ScreenFieldKind>()
                 .Select(kind => kind.Wire()).Order()));
 
     /// <summary>The kinds of column the browser can draw are the ones a pack can say, name for name.</summary>

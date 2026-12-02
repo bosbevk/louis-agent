@@ -1,7 +1,7 @@
-using LouisAgent.Composition.Words;
 using LouisAgent.Web.Controls.Now.Parts;
 using LouisAgent.Web.Now;
 using LouisAgent.Web.Now.Reading;
+using LouisAgent.Web.Words;
 using Microsoft.AspNetCore.Components;
 
 namespace LouisAgent.Web.Controls.Now;

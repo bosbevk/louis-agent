@@ -173,7 +173,7 @@ role, a simulation's session a mode and a run tag).
   `fixing` (the `voorman-fixer` role, its `fix-result` toolset, `ConfirmFix`).
 - **The identity** `voorman` holds the voice and routing, and `TriageWorkflow` in plain C# over its two packs' public types
   (`IErrorFeed`, `ITriageRecorder`, `IResultCheck<FixResult>`), which ADR 0027 allows an identity and never a pack. It
-  names its packs by name, so `LouisAgent.Composition` builds each once (`PackKind.Triage`, `PackKind.Fixing`), and the
+  names its packs by name, so `LouisAgent.Abstractions` builds each once (`PackKind.Triage`, `PackKind.Fixing`), and the
   host hands the workflow the catalogue's instances.
 - **The host** `LouisAgent.Orchestrator` only triggers: it polls now; a webhook is *Later*.
 - **The peer** that runs the fixer loads the fixing pack (`PACKS=fixing`), or `voorman-fixer` is an unknown role there; the
@@ -497,7 +497,7 @@ timed out after its commit gets its commit checked, never a second fixer on a se
 | `IResultCheck<T>`, `CheckReport`, `CheckLine` | `LouisAgent.Core/Delegation/` | `LouisAgent.Core.Delegation` | A5 |
 | `RouteClassifier`, `Classified<T>`, `ClassifiedBy` | `LouisAgent.Core/Agent/` | `LouisAgent.Core.Agent` | A6 |
 | `IToolChoiceStrategy` and its implementations | `LouisAgent.Core/Llm/`, `Llm/AnthropicProvider/`, `Llm/OllamaProvider/` (new provider folder) | `LouisAgent.Core.Llm` … | A6 |
-| `IdentityKind.Voorman`, `PackKind.Triage`, `PackKind.Fixing` | `src/LouisAgent.Composition/` | `LouisAgent.Composition` (changed) | B1 |
+| `IdentityKind.Voorman`, `PackKind.Triage`, `PackKind.Fixing` | `src/engine/LouisAgent.Abstractions/` | `LouisAgent.Abstractions` (changed) | B1 |
 | `OpsIdentity`, `Prompts/agent/voorman/voice.md` | `identities/louis-agent.identity.voorman/` | `LouisAgent.Identities.Voorman` | B1 |
 | `TriagePack`, `TriageOptions`, `TriageTools`, `IErrorFeed`, `JsonLinesErrorFeed`, `ErrorEvent`, `ITriageRecorder`, `JsonLinesTriageRecorder`, `Decision`, `DecisionKind`, `TriageOutcome` | `packs/tools/LouisAgent.Packs.Triage/` | `LouisAgent.Packs.Triage` | B1 (`RecordDecision` in B5) |
 | `FixingPack`, `FixingOptions`, `FixResult`, `FixStatus`, `Prompts/specialists/voorman-fixer.md` | `packs/tools/louis-agent.pack.fixing/` | `LouisAgent.Packs.Fixing` | B1 |
@@ -564,7 +564,7 @@ packs/
 │                                                #      ITriageRecorder, JsonLinesTriageRecorder, Decision, TriageOutcome
 └── louis-agent.pack.fixing/                     # new: FixingPack, Prompts/specialists/voorman-fixer.md, FixResult,
                                                  #      ConfirmFix, IReplay, ITestRunner
-src/LouisAgent.Composition/                     # IdentityKind.Voorman, PackKind.Triage, PackKind.Fixing
+src/engine/LouisAgent.Abstractions/                     # IdentityKind.Voorman, PackKind.Triage, PackKind.Fixing
 src/LouisAgent.Orchestrator/                    # thin: Program.cs (poll loop), CommsLog.cs, OrchestratorOptions.cs
 simulations/louis-agent.simulations.voorman/         # new: TriageSimulation, its graders
 └── Service/                                     # new (B6a): the seeded service, its runbooks, its expected decisions
@@ -678,7 +678,7 @@ runbooks: read at run time from a folder setting (OPS_RUNBOOKS, a proposed name)
   (`ServiceTools.cs:244-270`) splits into the role `specialists/voorman-fixer.md` in the fixing pack (the job, the steps and
   the report's shape, with `toolsets: fix-result, dotnet, files, git, skills`, today's `ServiceTools.cs:33`) and the
   brief the caller writes (the error, the expected behaviour, the branch); `IdentityKind.Voorman`, `PackKind.Triage` and
-  `PackKind.Fixing` join `LouisAgent.Composition`; the host builds its catalogue there (`Plugins.FromEnvironment`) and
+  `PackKind.Fixing` join `LouisAgent.Abstractions`; the host builds its catalogue there (`Plugins.FromEnvironment`) and
   passes it to `AgentHost.Build(catalog)`, which calls `SkillFileSource.Use` once with the voorman identity's and its packs'
   prompts (Phase 2: only `AgentHost.Build` and `BuildToolHost` call it) and gives the host its prices, rates and display
   currency (`AgentHostContext`, `LouisAgent.Core/Hosting/AgentHostContext.cs:15-17`), which the host loads itself today

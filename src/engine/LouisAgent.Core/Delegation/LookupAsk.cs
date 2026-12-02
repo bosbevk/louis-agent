@@ -1,7 +1,7 @@
-using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Delegation.Addresses;
 using System.Collections.Concurrent;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Delegation.Agents;
 using LouisAgent.Core.Sessions;
 using LouisAgent.Core.Sessions.Replay;

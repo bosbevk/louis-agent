@@ -1,7 +1,7 @@
-using LouisAgent.Composition.Words;
 using LouisAgent.Site.Content.Landing.Parts;
 using LouisAgent.Web.Controls.Showcase;
 using LouisAgent.Web.Controls.Site.Product.Page;
+using LouisAgent.Web.Words;
 
 namespace LouisAgent.Site.Content.Landing;
 

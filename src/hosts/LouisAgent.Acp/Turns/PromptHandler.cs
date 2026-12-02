@@ -1,4 +1,7 @@
 using System.Text.Json;
+using LouisAgent.Abstractions.Logging;
+using LouisAgent.Abstractions.Logging.Content;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Acp.Messages;
 using LouisAgent.Acp.Messages.Holes.Log.Failures;
 using LouisAgent.Acp.Messages.Holes.Log.Repository;
@@ -7,9 +10,6 @@ using LouisAgent.Acp.Paths;
 using LouisAgent.Acp.Prompting;
 using LouisAgent.Acp.Protocol;
 using LouisAgent.Acp.Protocol.Prompts;
-using LouisAgent.Composition.Logging;
-using LouisAgent.Composition.Logging.Content;
-using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Logging;
 using LouisAgent.Core.Usage.Records;

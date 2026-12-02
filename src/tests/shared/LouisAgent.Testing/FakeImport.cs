@@ -1,4 +1,4 @@
-using LouisAgent.Composition.Packs.Imports;
+using LouisAgent.Abstractions.Packs.Imports;
 
 namespace LouisAgent.Testing;
 

@@ -1,6 +1,6 @@
-using LouisAgent.Composition.Packs;
-using LouisAgent.Composition.Packs.Sequences;
-using LouisAgent.Composition.Sessions;
+using LouisAgent.Abstractions.Packs;
+using LouisAgent.Abstractions.Packs.Sequences;
+using LouisAgent.Abstractions.Sessions;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Delegation.Sequences;
 using LouisAgent.Core.Sessions;

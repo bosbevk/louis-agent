@@ -1,6 +1,6 @@
-using LouisAgent.Composition.Words;
 using LouisAgent.Site.Content.Trust.Parts;
 using LouisAgent.Web.Controls.Tiles;
+using LouisAgent.Web.Words;
 
 namespace LouisAgent.Site.Content.Trust;
 

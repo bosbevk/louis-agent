@@ -1,5 +1,5 @@
 using System.Xml.Linq;
-using LouisAgent.Composition.Packs;
+using LouisAgent.Abstractions.Packs;
 using LouisAgent.Testing.Packs;
 using Microsoft.Extensions.FileProviders;
 
@@ -85,7 +85,7 @@ public class PackConvertibilityTests
             <Project Sdk="Microsoft.NET.Sdk">
               <ItemGroup>
                 <PackageReference Include="Microsoft.Extensions.AI.Abstractions" Version="10.0.0" />
-                <ProjectReference Include="..\..\..\src\engine\LouisAgent.Composition\LouisAgent.Composition.csproj" />
+                <ProjectReference Include="..\..\..\src\engine\LouisAgent.Abstractions\LouisAgent.Abstractions.csproj" />
                 <ProjectReference Include="..\..\..\src\engine\LouisAgent.Core\LouisAgent.Core.csproj" />
                 <ProjectReference Include="..\..\..\src\engine\LouisAgent.Core.Anthropic\LouisAgent.Core.Anthropic.csproj" />
               </ItemGroup>

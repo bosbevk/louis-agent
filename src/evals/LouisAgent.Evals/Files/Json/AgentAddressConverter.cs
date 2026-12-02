@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using LouisAgent.Composition.Agents;
-using LouisAgent.Composition.Messages;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Core.Delegation.Addresses;
 using LouisAgent.Evals.Messages;
 using LouisAgent.Evals.Messages.Holes.Files;
 

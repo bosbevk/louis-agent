@@ -267,9 +267,9 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
         <path d="M12 12l-8 -4.5" />
       </g>
       <text class="crd-name" x="477" y="298" text-anchor="start">A framework function</text>
-      <text class="pic-text" x="477" y="326" text-anchor="start">In LouisAgent.Composition,</text>
-      <text class="pic-text" x="477" y="344" text-anchor="start">so any page, pack or host</text>
-      <text class="pic-text" x="477" y="362" text-anchor="start">can use it.</text>
+      <text class="pic-text" x="477" y="326" text-anchor="start">In LouisAgent.Web, so every</text>
+      <text class="pic-text" x="477" y="344" text-anchor="start">page of the framework and of</text>
+      <text class="pic-text" x="477" y="362" text-anchor="start">a site can use it.</text>
       <rect class="mrq-glass" x="688.5" y="222" width="207.5" height="181" rx="14" />
       <rect class="mrq-edge" x="716.5" y="221.5" width="151.5" height="1.6" rx="0" />
       <rect class="crd-tint" x="706.5" y="240" width="34" height="34" rx="10" />

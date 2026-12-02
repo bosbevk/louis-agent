@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.Reflection;
-using LouisAgent.Composition.Messages;
-using LouisAgent.Composition.Packs.Settings;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Packs.Settings;
 using LouisAgent.Core.Hosting.Builder.Messages;
 using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Config.Settings;

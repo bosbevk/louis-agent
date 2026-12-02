@@ -1,5 +1,4 @@
-
-using LouisAgent.Composition.Web.Search;
+using LouisAgent.Abstractions.Web.Search;
 using LouisAgent.Core.Web.Search;
 
 namespace LouisAgent.Core.Web.Search.Providers;

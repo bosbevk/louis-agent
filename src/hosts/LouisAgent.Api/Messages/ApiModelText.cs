@@ -1,8 +1,8 @@
 using System.ComponentModel;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Api.Messages.Holes.Attachments;
 using LouisAgent.Api.Messages.Holes.Pages;
 using LouisAgent.Api.Messages.Holes.Places;
-using LouisAgent.Composition.Messages;
 
 namespace LouisAgent.Api.Messages;
 

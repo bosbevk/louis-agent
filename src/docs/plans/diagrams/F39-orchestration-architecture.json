@@ -30,7 +30,7 @@
         "id": "comp",
         "icon": "code",
         "tone": "teal",
-        "label": "LouisAgent.Composition\nIdentityKind.Voorman,\nPackKind.Triage,\nPackKind.Fixing (B1)"
+        "label": "LouisAgent.Abstractions\nIdentityKind.Voorman,\nPackKind.Triage,\nPackKind.Fixing (B1)"
       },
       {
         "id": "puls",

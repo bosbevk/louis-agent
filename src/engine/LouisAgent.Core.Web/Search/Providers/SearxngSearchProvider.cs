@@ -1,19 +1,16 @@
 using LouisAgent.Core.Web.Messages.Holes.Search;
-using LouisAgent.Composition.Web.Messages.Holes.Searxng;
-using LouisAgent.Composition.Web.Reading;
-using LouisAgent.Composition.Web.Messages;
-using LouisAgent.Composition.Logging;
-using LouisAgent.Composition.Messages;
-using LouisAgent.Composition.Web.Search;
 using LouisAgent.Choices;
-using LouisAgent.Core.Web.Fetching;
 using System.Net;
 using System.Text.Json;
+using LouisAgent.Abstractions.Logging;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Web.Search;
 using LouisAgent.Core.Logging;
-using LouisAgent.Core.Messages;
 using Microsoft.Extensions.Logging;
-using LouisAgent.Core.Web;
-using LouisAgent.Core.Web.Search;
+using LouisAgent.Core.Web.Abstractions.Messages;
+using LouisAgent.Core.Web.Abstractions.Messages.Holes.Searxng;
+using LouisAgent.Core.Web.Abstractions.Reading;
+using LouisAgent.Core.Web.Abstractions.Search;
 using LouisAgent.Core.Web.Messages;
 
 namespace LouisAgent.Core.Web.Search.Providers;

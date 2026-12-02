@@ -1,9 +1,9 @@
 using System.Globalization;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Api.Config.Limits;
 using LouisAgent.Api.Messages;
 using LouisAgent.Api.Messages.Holes.Pages;
 using LouisAgent.Api.Messages.Holes.Places;
-using LouisAgent.Composition.Messages;
 using LouisAgent.SessionStream.Wire.Requests;
 
 namespace LouisAgent.Api.Sessions.Prompts;

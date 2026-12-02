@@ -1,6 +1,6 @@
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Choices;
-using LouisAgent.Composition.Agents;
-using LouisAgent.Composition.Messages;
+using LouisAgent.Core.Delegation.Addresses;
 using LouisAgent.Evals.Messages;
 using LouisAgent.Evals.Messages.Holes.Facts;
 

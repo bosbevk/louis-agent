@@ -1,5 +1,5 @@
+using LouisAgent.Abstractions.Settings;
 using LouisAgent.Accounts.External;
-using LouisAgent.Composition.Settings;
 using Microsoft.Extensions.Configuration;
 
 namespace LouisAgent.Accounts.Config;

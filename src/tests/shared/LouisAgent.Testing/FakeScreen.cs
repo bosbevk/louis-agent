@@ -1,7 +1,7 @@
-using LouisAgent.Composition.Packs.Screens;
-using LouisAgent.Composition.Packs.Screens.Acting;
-using LouisAgent.Composition.Packs.Screens.Editing;
-using LouisAgent.Composition.Packs.Screens.Reading;
+using LouisAgent.Abstractions.Packs.Screens;
+using LouisAgent.Abstractions.Packs.Screens.Acting;
+using LouisAgent.Abstractions.Packs.Screens.Editing;
+using LouisAgent.Abstractions.Packs.Screens.Reading;
 
 namespace LouisAgent.Testing;
 

@@ -1,8 +1,6 @@
-using LouisAgent.Composition.Web.Rendering;
 using LouisAgent.Core.Config.Limits;
-using LouisAgent.Testing;
+using LouisAgent.Core.Web.Abstractions.Rendering;
 using LouisAgent.Core.Web.Browsing;
-using LouisAgent.Core.Web.Rendering;
 using LouisAgent.Core.Web.Rendering.Providers;
 
 namespace LouisAgent.Core.Web.Tests.Rendering.Providers;

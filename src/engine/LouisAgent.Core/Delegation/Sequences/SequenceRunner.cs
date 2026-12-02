@@ -1,6 +1,6 @@
-using LouisAgent.Composition.Messages;
-using LouisAgent.Composition.Packs;
-using LouisAgent.Composition.Packs.Sequences;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Packs;
+using LouisAgent.Abstractions.Packs.Sequences;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Delegation.Addresses.Peers;
 using LouisAgent.Core.Delegation.Agents;

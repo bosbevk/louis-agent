@@ -6,7 +6,7 @@ using System.Text.Json.Nodes;
 using System.Text.Json.Schema;
 using System.Text.Json.Serialization.Metadata;
 using LouisAgent.Choices;
-using LouisAgent.Composition.Agents;
+using LouisAgent.Core.Delegation.Addresses;
 
 namespace LouisAgent.Evals.Files.Json;
 

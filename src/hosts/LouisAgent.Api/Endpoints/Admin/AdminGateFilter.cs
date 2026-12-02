@@ -1,6 +1,6 @@
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Api.Admin;
 using LouisAgent.Api.Messages;
-using LouisAgent.Composition.Messages;
 
 namespace LouisAgent.Api.Endpoints.Admin;
 

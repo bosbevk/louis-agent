@@ -1,4 +1,4 @@
-using LouisAgent.Composition.Tools;
+using LouisAgent.Abstractions.Tools;
 using LouisAgent.Packs.Git.Running;
 
 namespace LouisAgent.Packs.Git.IntegrationTests;

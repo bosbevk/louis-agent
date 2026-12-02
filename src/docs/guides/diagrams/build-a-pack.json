@@ -6,7 +6,7 @@
     "rows": [
       { "cards": [
         { "id": "pack", "icon": "box", "title": "A pack", "code": "IAgentPack", "look": "highlight",
-          "text": "What an agent can do, on the composition contracts." }
+          "text": "What an agent can do, on the shared contracts." }
       ] },
       { "cards": [
         { "id": "tools", "icon": "code", "title": "Its tools", "code": "Tools/", "text": "Public methods: plain data in, text out." },

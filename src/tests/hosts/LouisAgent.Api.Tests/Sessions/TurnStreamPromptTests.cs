@@ -1,8 +1,8 @@
 using System.Reflection;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Api.Config.Limits;
 using LouisAgent.Api.Messages;
 using LouisAgent.Api.Sessions;
-using LouisAgent.Composition.Messages;
 using LouisAgent.SessionStream.Wire.Requests;
 using LouisAgent.Testing.Messages;
 

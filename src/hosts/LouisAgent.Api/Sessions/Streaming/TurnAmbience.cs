@@ -1,4 +1,4 @@
-using LouisAgent.Composition.Sessions;
+using LouisAgent.Abstractions.Sessions;
 using LouisAgent.Core.Delegation;
 using LouisAgent.Core.Sessions;
 using LouisAgent.Core.Sessions.Files;

@@ -1,5 +1,5 @@
 using System.ComponentModel;
-using LouisAgent.Composition.Messages;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Pricing.Messages.Holes;
 using LouisAgent.Core.Pricing.Messages.Holes.Prices;
 using LouisAgent.Core.Pricing.Messages.Holes.Rates;

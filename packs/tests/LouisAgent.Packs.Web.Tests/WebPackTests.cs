@@ -1,7 +1,7 @@
+using LouisAgent.Abstractions.Web.Search;
 using LouisAgent.Core.Web.Fetching;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Web;
-using LouisAgent.Composition.Web.Search;
 using LouisAgent.Core.Agent.Toolsets;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Choices;

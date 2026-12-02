@@ -1,7 +1,7 @@
-using LouisAgent.Composition.Web.Rendering;
 using LouisAgent.Core.Config.Limits;
 using System.Net;
 using System.Text;
+using LouisAgent.Abstractions.Web.Rendering;
 using LouisAgent.Core.Web;
 using LouisAgent.Core.Web.Fetching;
 using LouisAgent.Packs.Web.Quotes;

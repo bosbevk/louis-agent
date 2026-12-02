@@ -1,4 +1,4 @@
-using LouisAgent.Composition.Messages;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Packs.Leads.Messages;
 
 namespace LouisAgent.Packs.Leads.Sending;

@@ -1,4 +1,4 @@
-using LouisAgent.Composition.Settings;
+using LouisAgent.Abstractions.Settings;
 using LouisAgent.Core.Config;
 
 namespace LouisAgent.Mcp.Config;

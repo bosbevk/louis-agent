@@ -1,6 +1,5 @@
+using LouisAgent.Abstractions.Packs;
 using LouisAgent.Choices;
-using LouisAgent.Composition.Agents;
-using LouisAgent.Composition.Packs;
 using LouisAgent.Core.Agent.Toolsets;
 using LouisAgent.Core.Delegation.Addresses;
 using LouisAgent.Core.Hosting.Prompts;

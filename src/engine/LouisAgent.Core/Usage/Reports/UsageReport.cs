@@ -1,10 +1,10 @@
-using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Pricing.Prices;
 using LouisAgent.Core.Usage.Messages;
 using LouisAgent.Core.Usage.Messages.Holes;
 using LouisAgent.Core.Usage.Records;
 using LouisAgent.Core.Usage.Sinks;
 using System.Text.Json;
+using LouisAgent.Abstractions.Messages;
 
 namespace LouisAgent.Core.Usage.Reports;
 

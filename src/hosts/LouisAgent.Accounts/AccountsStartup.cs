@@ -1,3 +1,5 @@
+using LouisAgent.Abstractions.Logging;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Accounts.Config;
 using LouisAgent.Accounts.Endpoints;
 using LouisAgent.Accounts.Endpoints.Confirmation;
@@ -7,8 +9,6 @@ using LouisAgent.Accounts.Messages;
 using LouisAgent.Accounts.Store;
 using LouisAgent.Accounts.Tenants;
 using LouisAgent.Accounts.Users;
-using LouisAgent.Composition.Logging;
-using LouisAgent.Composition.Messages;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection.Extensions;

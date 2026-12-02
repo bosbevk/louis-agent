@@ -1,6 +1,6 @@
-using LouisAgent.Composition.Words;
 using LouisAgent.Web.Controls.Lists;
 using LouisAgent.Web.Framework.Content.Parts;
+using LouisAgent.Web.Words;
 
 namespace LouisAgent.Web.Framework.Content;
 

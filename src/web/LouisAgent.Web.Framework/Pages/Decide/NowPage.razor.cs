@@ -1,7 +1,7 @@
-using LouisAgent.Composition.Words;
 using LouisAgent.Web.Controls.Now;
 using LouisAgent.Web.Framework.Content.Now;
 using LouisAgent.Web.Framework.Content.Now.Parts;
+using LouisAgent.Web.Words;
 
 namespace LouisAgent.Web.Framework.Pages.Decide;
 

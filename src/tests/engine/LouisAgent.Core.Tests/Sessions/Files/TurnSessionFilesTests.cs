@@ -1,6 +1,6 @@
-using LouisAgent.Composition.Packs;
+using LouisAgent.Abstractions.Packs;
+using LouisAgent.Abstractions.Packs.Files;
 using LouisAgent.Core.Config.Limits;
-using LouisAgent.Composition.Packs.Files;
 using LouisAgent.Core.Agent.Toolsets;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Sessions.Files;

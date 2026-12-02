@@ -217,11 +217,11 @@ The types each child adds, by where they sit. The child plans confirm the names 
 
 | Type | Folder | Namespace | Child |
 |---|---|---|---|
-| `ISessionFiles`, `SessionFile` (an upload kept as bytes with the session) | `src/engine/LouisAgent.Composition/Packs/Files/` | `LouisAgent.Composition.Packs.Files` | F171.1 |
-| `IDocumentReader` (a file and a record type in, the record out, one model call) | `src/engine/LouisAgent.Composition/Packs/Files/` | `LouisAgent.Composition.Packs.Files` | F171.1 |
+| `ISessionFiles`, `SessionFile` (an upload kept as bytes with the session) | `src/engine/LouisAgent.Abstractions/Packs/Files/` | `LouisAgent.Abstractions.Packs.Files` | F171.1 |
+| `IDocumentReader` (a file and a record type in, the record out, one model call) | `src/engine/LouisAgent.Abstractions/Packs/Files/` | `LouisAgent.Abstractions.Packs.Files` | F171.1 |
 | `ModelDocumentReader` (on `IChatClient` and `DataContent`, with a ledger row) | `src/engine/LouisAgent.Core/Files/` | `LouisAgent.Core.Files` | F171.1 |
 | `AttachmentRequest` (bytes and a media type beside the text) | `src/engine/LouisAgent.SessionStream/Wire/Requests/` | `LouisAgent.SessionStream.Wire.Requests` | F171.1 |
-| `IPackContext.Files`, `IPackContext.Reader` | `src/engine/LouisAgent.Composition/Packs/` | `LouisAgent.Composition.Packs` | F171.1 |
+| `IPackContext.Files`, `IPackContext.Reader` | `src/engine/LouisAgent.Abstractions/Packs/` | `LouisAgent.Abstractions.Packs` | F171.1 |
 | `MunicipalBillsPack`, `MunicipalBillsToolset` | `bill-checker: packs/municipal-bills/` | `LouisAgent.Packs.MunicipalBills` | F171.2 |
 | `BillReading`, `BillLine`, `MeterReading`, `ReadingKind` (actual, estimated) | `…/Bills/` | `LouisAgent.Packs.MunicipalBills.Bills` | F171.2 |
 | `TariffBook`, `TariffStep`, `Municipality`, `TariffYear` | `…/Tariffs/` | `LouisAgent.Packs.MunicipalBills.Tariffs` | F171.2 |
@@ -240,7 +240,7 @@ The types each child adds, by where they sit. The child plans confirm the names 
 The folder tree after F171, for the parts that are new. In this repository:
 
 ```
-src/engine/LouisAgent.Composition/Packs/Files/      ISessionFiles, IDocumentReader          (F171.1)
+src/engine/LouisAgent.Abstractions/Packs/Files/      ISessionFiles, IDocumentReader          (F171.1)
 src/engine/LouisAgent.Core/Files/                   ModelDocumentReader                     (F171.1)
 src/web/LouisAgent.Web.App/                         the MAUI Blazor Hybrid shell            (F171.6)
 ```

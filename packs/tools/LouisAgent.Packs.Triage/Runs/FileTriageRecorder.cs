@@ -1,6 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using LouisAgent.Composition.Messages;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Packs.Triage.Messages;
 using LouisAgent.Packs.Triage.Messages.Holes.Runs;
 using LouisAgent.Packs.Triage.Runs.Steps;

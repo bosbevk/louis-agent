@@ -1,4 +1,5 @@
 using System.Text.Json;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Api.Budgets.Check;
 using LouisAgent.Api.Budgets.Messages;
 using LouisAgent.Api.Budgets.Messages.Holes;
@@ -8,7 +9,6 @@ using LouisAgent.Api.Contracts.Budgets;
 using LouisAgent.Api.Contracts.Budgets.Replies;
 using LouisAgent.Api.Endpoints;
 using LouisAgent.Api.Endpoints.Routing;
-using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Usage.Reports;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;

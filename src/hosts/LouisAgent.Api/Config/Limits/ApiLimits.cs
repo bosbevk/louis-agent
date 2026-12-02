@@ -1,5 +1,5 @@
-using LouisAgent.Composition.Measures;
-using LouisAgent.Composition.Settings;
+using LouisAgent.Abstractions.Measures;
+using LouisAgent.Abstractions.Settings;
 // The data annotations' Range, the one the options validator reads.
 using SettingRange = System.ComponentModel.DataAnnotations.RangeAttribute;
 

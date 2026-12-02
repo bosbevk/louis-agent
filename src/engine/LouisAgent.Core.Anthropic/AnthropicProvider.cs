@@ -1,6 +1,6 @@
 using Anthropic;
 using Anthropic.Core;
-using LouisAgent.Composition.Messages;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Anthropic.Failures;
 using LouisAgent.Core.Anthropic.Messages;
 using LouisAgent.Core.Anthropic.Thinking;

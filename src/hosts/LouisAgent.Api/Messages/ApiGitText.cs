@@ -1,9 +1,9 @@
 using System.ComponentModel;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Api.Messages.Holes.Git.Branches;
 using LouisAgent.Api.Messages.Holes.Git.Changes;
 using LouisAgent.Api.Messages.Holes.Git.Failures;
 using LouisAgent.Api.Messages.Holes.Git.Merges;
-using LouisAgent.Composition.Messages;
 
 namespace LouisAgent.Api.Messages;
 

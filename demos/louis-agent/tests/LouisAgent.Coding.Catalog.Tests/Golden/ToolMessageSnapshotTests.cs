@@ -1,8 +1,9 @@
 using LouisAgent.Core.Config;
-using LouisAgent.Composition.Messages;
 using System.Text.Encodings.Web;
 using System.Text.Json;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Messages;
+using LouisAgent.Core.Web.Abstractions.Messages;
 
 namespace LouisAgent.Coding.Tests.Golden;
 
@@ -21,7 +22,10 @@ public class ToolMessageSnapshotTests
         "demos/louis-agent/tests/LouisAgent.Coding.Catalog.Tests/Golden", "ToolMessageSnapshot.json");
 
     /// <summary>Every *ToolMessage enum: core's, the shared one, and each of the demo's packs'.</summary>
-    private static readonly Type[] ToolMessages = new[] { typeof(AgentOptions).Assembly, typeof(ToolMessage).Assembly }
+    private static readonly Type[] ToolMessages = new[]
+        {
+            typeof(AgentOptions).Assembly, typeof(ToolMessage).Assembly, typeof(WebToolMessage).Assembly
+        }
         .Concat(CodingPrompts.Catalog.Packs.Select(pack => pack.GetType().Assembly)).Distinct()
         .SelectMany(assembly => assembly.GetTypes())
         .Where(t => t.IsEnum && t.Name.EndsWith("ToolMessage", StringComparison.Ordinal) &&

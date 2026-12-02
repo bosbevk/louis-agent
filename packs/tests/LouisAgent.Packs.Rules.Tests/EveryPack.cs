@@ -1,4 +1,4 @@
-using LouisAgent.Composition.Packs;
+using LouisAgent.Abstractions.Packs;
 using LouisAgent.Packs.Calculator;
 using LouisAgent.Packs.Docs;
 using LouisAgent.Packs.DotNet;

@@ -1,7 +1,7 @@
 using System.Text.Json;
-using LouisAgent.Composition.Words;
 using LouisAgent.Site.Content.Landing;
 using LouisAgent.Site.Content.Landing.Parts;
+using LouisAgent.Web.Words;
 
 namespace LouisAgent.Site.Tests.Content.Landing;
 

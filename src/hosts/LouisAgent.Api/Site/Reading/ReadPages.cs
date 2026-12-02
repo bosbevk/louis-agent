@@ -1,6 +1,6 @@
 using System.Collections.Concurrent;
+using LouisAgent.Abstractions.Sites;
 using LouisAgent.Api.Site.Rendering;
-using LouisAgent.Composition.Sites;
 using LouisAgent.SessionStream.Wire.Requests;
 using Microsoft.Extensions.DependencyInjection;
 

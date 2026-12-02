@@ -1,5 +1,5 @@
-using LouisAgent.Composition.Words;
 using LouisAgent.Site.Content.Trust;
+using LouisAgent.Web.Words;
 
 namespace LouisAgent.Site.Tests.Content.Trust;
 

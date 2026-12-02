@@ -1,4 +1,4 @@
-using LouisAgent.Composition.Sites;
+using LouisAgent.Abstractions.Sites;
 using LouisAgent.Packs.Site.Tools;
 
 namespace LouisAgent.Packs.Site.Tests.Tools.Pages;

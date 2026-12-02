@@ -1,5 +1,5 @@
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Choices;
-using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Hosting.Builder.Messages;
 using LouisAgent.Core.Hosting.Builder.Messages.Holes;

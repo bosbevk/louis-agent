@@ -1,18 +1,13 @@
-using LouisAgent.Composition.Web.Messages.Holes.Tavily;
-using LouisAgent.Composition.Web.Reading;
-using LouisAgent.Composition.Web.Messages;
-using LouisAgent.Composition.Messages;
-using LouisAgent.Composition.Web.Search;
 using LouisAgent.Choices;
-using LouisAgent.Core.Web.Fetching;
 using System.Net;
 using System.Net.Http.Headers;
-using System.Net.Http.Json;
 using System.Text.Json;
-using LouisAgent.Core.Messages;
-using LouisAgent.Core.Web;
-using LouisAgent.Core.Web.Search;
-using LouisAgent.Core.Web.Messages;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Web.Search;
+using LouisAgent.Core.Web.Abstractions.Messages;
+using LouisAgent.Core.Web.Abstractions.Messages.Holes.Tavily;
+using LouisAgent.Core.Web.Abstractions.Reading;
+using LouisAgent.Core.Web.Abstractions.Search;
 
 namespace LouisAgent.Core.Web.Search.Providers;
 

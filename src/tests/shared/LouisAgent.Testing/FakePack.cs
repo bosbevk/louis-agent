@@ -1,6 +1,6 @@
-using LouisAgent.Composition.Packs.Imports;
-using LouisAgent.Composition.Packs.Screens;
-using LouisAgent.Composition.Packs;
+using LouisAgent.Abstractions.Packs;
+using LouisAgent.Abstractions.Packs.Imports;
+using LouisAgent.Abstractions.Packs.Screens;
 using LouisAgent.Core.Agent.Catalog;
 using Microsoft.Extensions.FileProviders;
 

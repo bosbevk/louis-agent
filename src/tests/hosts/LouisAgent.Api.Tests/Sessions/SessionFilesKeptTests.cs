@@ -1,11 +1,11 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using LouisAgent.Abstractions.Packs.Files;
 using LouisAgent.Api.Config.Settings;
 using LouisAgent.Api.Sessions;
 using LouisAgent.Api.Testing;
 using LouisAgent.Choices;
-using LouisAgent.Composition.Packs.Files;
 using LouisAgent.SessionStream.Wire.Requests;
 using LouisAgent.Testing;
 using Microsoft.AspNetCore.Builder;

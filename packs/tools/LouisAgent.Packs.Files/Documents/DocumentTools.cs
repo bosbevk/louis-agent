@@ -1,11 +1,10 @@
-using LouisAgent.Composition.Tools;
-using LouisAgent.Composition.Guardrails.Workspace;
-using LouisAgent.Composition.Messages;
-using LouisAgent.Composition.Messages.Holes.Files;
-using LouisAgent.Composition.Web.Fetching;
 using System.ComponentModel;
 using System.Text;
-using LouisAgent.Composition.Measures;
+using LouisAgent.Abstractions.Guardrails.Workspace;
+using LouisAgent.Abstractions.Measures;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Messages.Holes.Files;
+using LouisAgent.Abstractions.Tools;
 using LouisAgent.Packs.Files.Documents.Messages;
 using LouisAgent.Packs.Files.Documents.Messages.Holes.Tables;
 using LouisAgent.Packs.Files.Documents.Messages.Holes.Text;

@@ -72,7 +72,7 @@ integration tests alike.
 
 *Decided in:* F18.
 
-![The types: two shared libraries every test project uses, fakes for the model, HTTP, the composition and the web, and fixtures for the web's snapshots](diagrams/tests-interface.svg)
+![The types: two shared libraries every test project uses, fakes for the model, HTTP, the shared contracts and the web, and fixtures for the web's snapshots](diagrams/tests-interface.svg)
 
 ### 4. Linux, always
 
@@ -91,9 +91,12 @@ exceptions that may only shrink: a new offender fails it, and so does a listed o
 `FileSizeTests` holds a file to 200 lines of code, a test file to 400, and `CodeLineCountTests` pins what counts:
 code only, never a summary or a blank line. `FolderSizeTests` holds a folder to six source files, a component's
 markup and code-behind counting as one. `ArchitectureTests` holds core's layout: namespace = folder, dependencies one
-way, and core naming no product, pack or identity. `ProjectReferenceTests` holds the references between projects: no
-pack referencing another pack or an identity, no framework project referencing a demo, and no test project leaning
-on core's tests.
+way, and core naming no product, pack or identity. It first finds which engine project a namespace belongs to, by
+the longest `RootNamespace` of `src/engine/` that starts it, so `LouisAgent.Core.Web.Abstractions` is read as a
+project of its own and never as core's `Web/` folder. `ProjectReferenceTests` holds the references between
+projects: a pack referencing only `LouisAgent.Abstractions`, and `LouisAgent.Core.Web.Abstractions` too when its
+`WebPacks` names it; no pack referencing another pack or an identity, no framework project referencing a demo, and
+no test project leaning on core's tests.
 
 Those rules read the code the way the compiler does, not as text. Two readers in `Layout/Reading/` turn a file into a
 list of what it depends on, and the rules only ask that list. `CodeFile` parses a C# file with Roslyn's syntax tree.
@@ -323,7 +326,7 @@ The folders of `src/tests/engine/LouisAgent.Core.Tests`, to look things up.
 | `Delegation/` | Asking another agent: addresses and the `Calls` that allow them, `AskAgent`'s limits, follow-ups and peers, the did line, `ReadAgentWork`, lookup agents, and the sub-session's stream, keys, bodies, usage and trace |
 | `Sessions/` | A session's replay and its store, and the sub-sessions a chat keeps with their work |
 | `Telemetry/` | The seam with no collector (`HostTelemetryTests`) and a turn's span (`TurnSpansTests`) |
-| `Composition/` | What core uses from the composition: the process runner, the workspace listing, an agent's address, a turn's identity |
+| `Abstractions/` | What core uses from the shared contracts: the process runner, the workspace listing, a turn's identity |
 | `Categories/` | The ratchets on the tests' marks and where they live |
 | `Docs/` | The ratchets on the docs: the work log, the roadmap, the write-ups, the guides' listings, one seam for screens, and under `Instructions/` the size of what Claude loads and the skill files |
 | `Projects/` | Core's packages (`CorePackagesTests`), and `ChoicesProjectTests`: the choices' parser references nothing |

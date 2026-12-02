@@ -297,7 +297,7 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <text class="cls-mark" x="1150" y="49.5" text-anchor="middle">I</text>
       <text class="pic-name" x="1174" y="35" text-anchor="start">IWebSearchProvider</text>
       <text class="pic-note" x="1174" y="51" text-anchor="start">interface,</text>
-      <text class="pic-note" x="1174" y="63" text-anchor="start">LouisAgent.Composition</text>
+      <text class="pic-note" x="1174" y="63" text-anchor="start">LouisAgent.Abstractions</text>
       <path class="cls-divide" d="M1136 83H1542" />
       <text class="cls-member" x="1136" y="101" text-anchor="start">Name</text>
       <text class="cls-member" x="1136" y="115" text-anchor="start">SearchAsync(query) IReadOnlyList&lt;WebSearchResult&gt;</text>
@@ -308,7 +308,7 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <text class="cls-mark" x="1150" y="203.5" text-anchor="middle">I</text>
       <text class="pic-name" x="1174" y="189" text-anchor="start">IPageRenderer</text>
       <text class="pic-note" x="1174" y="205" text-anchor="start">interface,</text>
-      <text class="pic-note" x="1174" y="217" text-anchor="start">LouisAgent.Composition</text>
+      <text class="pic-note" x="1174" y="217" text-anchor="start">LouisAgent.Abstractions</text>
       <path class="cls-divide" d="M1136 237H1542" />
       <text class="cls-member" x="1136" y="255" text-anchor="start">Name</text>
       <text class="cls-member" x="1136" y="269" text-anchor="start">RenderAsync(url) RenderedPage</text>
@@ -319,7 +319,7 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <text class="cls-mark" x="1150" y="364.5" text-anchor="middle">I</text>
       <text class="pic-name" x="1174" y="350" text-anchor="start">IWebBrowser</text>
       <text class="pic-note" x="1174" y="366" text-anchor="start">interface,</text>
-      <text class="pic-note" x="1174" y="378" text-anchor="start">LouisAgent.Composition</text>
+      <text class="pic-note" x="1174" y="378" text-anchor="start">LouisAgent.Abstractions</text>
       <path class="cls-divide" d="M1136 398H1542" />
       <text class="cls-member" x="1136" y="416" text-anchor="start">VisitAsync(url, capture?, session?, script?) BrowserVisit</text>
       <rect class="cls-cover" x="1122" y="476" width="434" height="108" rx="14" />
@@ -338,7 +338,7 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <text class="cls-mark" x="1150" y="665.5" text-anchor="middle">I</text>
       <text class="pic-name" x="1174" y="651" text-anchor="start">IPageFetcher</text>
       <text class="pic-note" x="1174" y="667" text-anchor="start">interface,</text>
-      <text class="pic-note" x="1174" y="679" text-anchor="start">LouisAgent.Composition</text>
+      <text class="pic-note" x="1174" y="679" text-anchor="start">LouisAgent.Abstractions</text>
       <path class="cls-divide" d="M1136 699H1542" />
       <text class="cls-member" x="1136" y="717" text-anchor="start">EnsurePublicAsync(uri)</text>
       <text class="cls-member" x="1136" y="731" text-anchor="start">GetFollowingRedirectsAsync(uri)</text>

@@ -1,16 +1,18 @@
-using LouisAgent.Composition.Messages.Holes.Errors;
-using LouisAgent.Composition.Tools;
-using LouisAgent.Composition.Web.Messages.Holes.Rendering;
-using LouisAgent.Composition.Web.Messages.Holes.Search;
-using LouisAgent.Composition.Web.Messages.Holes.Fetch;
-using LouisAgent.Composition.Web.Rendering;
-using LouisAgent.Composition.Web.Messages;
-using LouisAgent.Composition.Web.Fetching;
-using LouisAgent.Composition.Messages;
-using LouisAgent.Composition.Web.Search;
 using System.ComponentModel;
-using System.Text;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Messages.Holes.Errors;
+using LouisAgent.Abstractions.Tools;
+using LouisAgent.Abstractions.Web.Fetching;
+using LouisAgent.Abstractions.Web.Rendering;
+using LouisAgent.Abstractions.Web.Search;
 using LouisAgent.Choices;
+using LouisAgent.Core.Web.Abstractions.Fetching;
+using LouisAgent.Core.Web.Abstractions.Messages;
+using LouisAgent.Core.Web.Abstractions.Messages.Holes.Fetch;
+using LouisAgent.Core.Web.Abstractions.Messages.Holes.Rendering;
+using LouisAgent.Core.Web.Abstractions.Messages.Holes.Search;
+using LouisAgent.Core.Web.Abstractions.Rendering;
+using LouisAgent.Core.Web.Abstractions.Search;
 
 namespace LouisAgent.Packs.Web;
 
@@ -98,16 +100,7 @@ public sealed class WebTools : IToolDescriptionValues
             }
 
             var heading = new SearchResultsHoles(described, _search.Name);
-            var sb = new StringBuilder(MessageText.Format(WebToolMessage.SearchResults, heading));
-            for (int i = 0; i < results.Count; i++)
-            {
-                var r = results[i];
-                sb.Append($"\n{i + 1}. {r.Title}\n   {r.Url}");
-                if (!string.IsNullOrWhiteSpace(r.Snippet)) sb.Append($"\n   {r.Snippet}");
-                sb.Append('\n');
-            }
-
-            return sb.ToString().TrimEnd();
+            return SearchResultsText.Of(results, heading).Text;
         }
         catch (WebSearchException ex)
         {

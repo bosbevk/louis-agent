@@ -1,0 +1,70 @@
+{
+  "kind": "cards",
+  "title": "LouisAgent.Abstractions: the overview",
+  "caption": "The contracts a pack, an identity and the engine share, and the small parts they all use, on nothing of ours but the enum-name parser, so a tool's author takes it and nothing else comes along.",
+  "cards": {
+    "rows": [
+      {
+        "cards": [
+          {
+            "id": "top",
+            "icon": "code",
+            "title": "LouisAgent.Abstractions",
+            "code": "references LouisAgent.Choices only",
+            "text": "What everything agrees on: names no pack, no identity and no engine.",
+            "look": "highlight"
+          }
+        ]
+      },
+      {
+        "cards": [
+          {
+            "id": "packs",
+            "icon": "box",
+            "title": "The pack contract",
+            "code": "IAgentPack, IAgentIdentity, IPackContext",
+            "text": "What a pack and an identity are, and what the engine hands a pack when it builds its tools."
+          },
+          {
+            "id": "web",
+            "icon": "world",
+            "title": "The web the contract names",
+            "code": "IWebBrowser, IWebSearchProvider, IPageRenderer",
+            "text": "The four web interfaces a pack is handed, and the records they carry."
+          },
+          {
+            "id": "messages",
+            "icon": "message",
+            "title": "The shared texts",
+            "code": "ToolMessage, MessageText",
+            "text": "Message enums with named holes, filled from a record, and how a log line shows a value."
+          },
+          {
+            "id": "guards",
+            "icon": "shield",
+            "title": "The shared rules",
+            "code": "WorkspaceBoundary, ProcessRunner",
+            "text": "The workspace's edge, the secret files, and the one way to start a process."
+          }
+        ]
+      },
+      {
+        "cards": [
+          {
+            "id": "more",
+            "icon": "stack",
+            "title": "And the small parts",
+            "code": "PromptFolder, TurnIdentity, SiteFocuses, ByteSize",
+            "text": "Where a prompt sits, who a turn runs as, a site's focus rule, sizes and times as a person reads them."
+          }
+        ]
+      }
+    ],
+    "links": [
+      { "from": "top", "to": "packs" },
+      { "from": "top", "to": "web" },
+      { "from": "top", "to": "messages" },
+      { "from": "top", "to": "guards" }
+    ]
+  }
+}

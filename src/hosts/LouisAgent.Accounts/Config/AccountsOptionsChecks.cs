@@ -1,7 +1,7 @@
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Accounts.External;
 using LouisAgent.Accounts.Messages;
 using LouisAgent.Accounts.Messages.Holes.Config;
-using LouisAgent.Composition.Messages;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Options;
 

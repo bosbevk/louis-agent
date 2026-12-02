@@ -1,7 +1,7 @@
 # LouisAgent.Mcp — design
 
 > **Kind:** host (a library, serving stdio or ASP.NET Core, Streamable HTTP) · **Path:** `src/hosts/LouisAgent.Mcp/` ·
-> **References:** LouisAgent.Core (and through it the composition), ASP.NET Core, the ModelContextProtocol SDK and
+> **References:** LouisAgent.Core (and through it LouisAgent.Abstractions), ASP.NET Core, the ModelContextProtocol SDK and
 > its ASP.NET Core part · **Docker service:** `mcp-server`
 > **Also shows:** `component`
 

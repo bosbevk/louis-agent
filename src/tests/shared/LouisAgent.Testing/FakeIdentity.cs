@@ -1,5 +1,5 @@
-using LouisAgent.Composition.Packs;
-using LouisAgent.Composition.Packs.Sequences;
+using LouisAgent.Abstractions.Packs;
+using LouisAgent.Abstractions.Packs.Sequences;
 using Microsoft.Extensions.FileProviders;
 
 namespace LouisAgent.Testing;

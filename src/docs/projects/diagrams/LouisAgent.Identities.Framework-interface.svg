@@ -238,7 +238,7 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <text class="cls-mark" x="502" y="81.5" text-anchor="middle">I</text>
       <text class="pic-name" x="526" y="67" text-anchor="start">IAgentIdentity</text>
       <text class="pic-note" x="526" y="83" text-anchor="start">interface,</text>
-      <text class="pic-note" x="526" y="95" text-anchor="start">LouisAgent.Composition</text>
+      <text class="pic-note" x="526" y="95" text-anchor="start">LouisAgent.Abstractions</text>
       <rect class="cls-cover" x="474" y="201" width="406" height="96" rx="14" />
       <rect class="mrq-glass" x="474" y="201" width="406" height="96" rx="14" />
       <rect class="mrq-edge" x="498" y="200.5" width="358" height="1.6" rx="0" />

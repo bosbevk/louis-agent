@@ -1,5 +1,5 @@
 using System.ComponentModel;
-using LouisAgent.Composition.Messages;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.UsageProbe.Messages.Holes.Gaps;
 using LouisAgent.UsageProbe.Messages.Holes.Lifetimes;
 using LouisAgent.UsageProbe.Messages.Holes.Ollama;

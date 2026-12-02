@@ -1,7 +1,7 @@
 using System.ComponentModel;
+using LouisAgent.Abstractions.Packs;
+using LouisAgent.Abstractions.Tools;
 using LouisAgent.Choices;
-using LouisAgent.Composition.Packs;
-using LouisAgent.Composition.Tools;
 using LouisAgent.Core.Agent.Catalog;
 
 namespace LouisAgent.Testing;

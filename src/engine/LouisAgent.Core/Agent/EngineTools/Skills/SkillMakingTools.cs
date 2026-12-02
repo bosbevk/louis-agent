@@ -1,6 +1,6 @@
 using System.ComponentModel;
-using LouisAgent.Composition.Tools;
 using System.Text.Json;
+using LouisAgent.Abstractions.Tools;
 using LouisAgent.Core.Agent.Turns;
 using LouisAgent.Core.Prompting.Headers.Agent.Drafting;
 

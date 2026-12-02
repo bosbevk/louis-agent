@@ -1,7 +1,7 @@
-using LouisAgent.Composition.Web.Messages.Holes.Robots;
-using LouisAgent.Composition.Web.Messages;
-using LouisAgent.Composition.Messages;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Messages;
+using LouisAgent.Core.Web.Abstractions.Messages;
+using LouisAgent.Core.Web.Abstractions.Messages.Holes.Robots;
 using LouisAgent.Core.Web.Messages;
 using LouisAgent.Core.Web.Robots;
 using Microsoft.Extensions.Time.Testing;

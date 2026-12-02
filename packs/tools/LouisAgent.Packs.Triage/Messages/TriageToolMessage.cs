@@ -1,5 +1,5 @@
 using System.ComponentModel;
-using LouisAgent.Composition.Messages;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Packs.Triage.Messages.Holes.Cases;
 using LouisAgent.Packs.Triage.Messages.Holes.Runs;
 

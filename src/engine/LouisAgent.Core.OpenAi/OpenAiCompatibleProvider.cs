@@ -1,5 +1,5 @@
 using System.ClientModel;
-using LouisAgent.Composition.Messages;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Llm.Providers;
 using LouisAgent.Core.OpenAi.Messages;

@@ -1,9 +1,9 @@
-using LouisAgent.Composition.Logging.Content;
-using LouisAgent.Composition.Settings;
-using LouisAgent.Composition.Tools.Scripts;
-using LouisAgent.Composition.Web.Choices;
+using LouisAgent.Abstractions.Logging.Content;
+using LouisAgent.Abstractions.Settings;
+using LouisAgent.Abstractions.Tools.Scripts;
 using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Config.ToolSearch;
+using LouisAgent.Core.Web.Abstractions.Choices;
 
 namespace LouisAgent.Core.Config;
 

@@ -1,6 +1,6 @@
 using LouisAgent.Choices;
-using LouisAgent.Composition.Prompts;
 using System.Reflection;
+using LouisAgent.Abstractions.Prompts;
 using LouisAgent.Core.Prompting;
 using LouisAgent.Identities.Guide;
 using Microsoft.AspNetCore.Components;

@@ -1704,3 +1704,52 @@ full unit suite, 8,176 tests.
 
 Concept: *20 Extensibility*, the composition root that assembles, the coordinator that reuses and the builder that
 constructs. Also *18 Testing and shipping*, characterisation tests before a refactor, for behaviour no test held yet.
+
+## F41.3.1: the shared contracts hold only what a pack and the engine share (2026-12-02)
+
+**What it is for.** A pack is a plug-in: it is built against a small set of contracts, and the engine is built
+against the same set, so neither knows the other. That set was called `LouisAgent.Composition`. By now the name was
+wrong, since the composition root, the one place that knows every pack, is the program's catalogue. And the project
+had gathered what packs never use: 59 files of web contracts, the dictionary of a page's words, and an agent's
+address. Every pack that took the contracts took all of that with it. The typed drafts of F41.3.2 put a new contract
+into this project, so it was cleaned first.
+
+**What was built.** The project is now `LouisAgent.Abstractions`, named the way Microsoft names a package of
+contracts that others implement, such as `Microsoft.Extensions.Logging.Abstractions`. Most of its web contracts went
+to a new project, `LouisAgent.Core.Web.Abstractions`, which references nothing of ours but Abstractions.
+`PartWords`, which only pages use, went to the framework's web, and `AgentAddress`, which only delegation and the
+evals read, went to Core. A rule test now holds what a pack may reference as an allow-list: Abstractions, plus the
+web contracts for the packs the list names. Before, the test only refused `LouisAgent.Core` by its exact name, so a
+pack could have taken `LouisAgent.Core.Web` and nothing would have stopped it.
+
+**What the code showed that the plan didn't.** The plan moved the whole web folder out. The build said no: the pack
+contract, `IPackContext`, hands a pack the browser, the search provider, the renderer and the fetcher, so those
+interfaces, and the seven types they speak in, must live where the contract is. Otherwise the two projects
+reference each other. The rule is Fowler's Separated Interface: an interface lives with the code that names it, not
+with the code that implements it. So the web contracts are split by who names them. The eleven types the pack
+contract reaches stay in Abstractions, and the other 48 moved.
+
+The split then fooled the layer test, which reads a namespace's folder to know its layer. It read
+`LouisAgent.Core.Web.Abstractions` as core's own `Web/` folder, so two core types seemed to reach up a layer. The
+test now finds a namespace's project first, by the longest root namespace of the engine's projects, and only reads
+folders inside Core. A rule test that guesses a project from a name breaks the day a new project's name starts with
+an old one's.
+
+One small thing was paid on the way: three more `using` lines pushed the web pack's tools file past 200 lines of
+code, so the text of a search's results became its own type, proved byte for byte against the old text.
+
+**What went wrong.** A search and replace with `sed` over the diagrams' JSON rewrote the line endings of about 200
+files it didn't otherwise change. Staging them again let git's normalisation drop them, but on Windows a script
+over a folder is never as small as it looks, which is one more reason the repo edits files one at a time. And the
+new overview pictures showed a defect in the diagrams engine, a code name too long for its card, which became its
+own fix, FX325, merged before this branch.
+
+**The old package.** `LouisAgent.Composition` 0.1.0 and 0.2.0 stay on GitHub Packages until they are deleted by
+hand; nothing uses them, and no alias package carries the old name on. The two new packages are tagged before the
+next `Core` release, since the release guard refuses a dependency that is neither published nor released with it.
+
+**No eval measured it, and no paid run was made.** It changes no behaviour. The proof is the boundary tests, the
+packages' build outside the repository, and the full unit suite.
+
+Concept: *20 Extensibility*, a small contracts project so a plug-in takes only what it needs, an interface kept with
+the contract that names it, and an allow-list of what a plug-in may lean on.

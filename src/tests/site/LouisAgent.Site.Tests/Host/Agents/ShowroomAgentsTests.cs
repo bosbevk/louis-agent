@@ -1,5 +1,5 @@
+using LouisAgent.Abstractions.Packs;
 using LouisAgent.Agents.Showroom;
-using LouisAgent.Composition.Packs;
 using LouisAgent.Core.Hosting.Builder;
 using LouisAgent.Identities.Showroom;
 using LouisAgent.Packs.Leads;

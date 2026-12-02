@@ -1,4 +1,4 @@
-using LouisAgent.Composition.Messages;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Packs.Site.Messages;
 
 namespace LouisAgent.Packs.Site.Tools.Cards;

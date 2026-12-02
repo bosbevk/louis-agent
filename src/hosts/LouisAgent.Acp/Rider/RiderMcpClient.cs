@@ -1,11 +1,11 @@
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using LouisAgent.Abstractions.Logging;
 using LouisAgent.Acp.Messages;
 using LouisAgent.Acp.Messages.Holes.Log.Rider.Mcp;
 using LouisAgent.Acp.Rider.Mcp;
 using LouisAgent.Acp.Rider.Mcp.Replies;
 using LouisAgent.Acp.Rider.Mcp.Requests;
-using LouisAgent.Composition.Logging;
 using LouisAgent.Core.Logging;
 using Microsoft.Extensions.Logging;
 

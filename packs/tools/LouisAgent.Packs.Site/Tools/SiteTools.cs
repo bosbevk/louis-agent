@@ -1,7 +1,7 @@
 using System.ComponentModel;
-using LouisAgent.Composition.Tools;
-using LouisAgent.Composition.Messages;
-using LouisAgent.Composition.Sites;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Sites;
+using LouisAgent.Abstractions.Tools;
 using LouisAgent.Packs.Site.Messages;
 using LouisAgent.Packs.Site.Messages.Holes.Pages;
 

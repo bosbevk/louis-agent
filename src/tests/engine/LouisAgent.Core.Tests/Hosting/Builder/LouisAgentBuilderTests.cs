@@ -1,4 +1,4 @@
-using LouisAgent.Composition.Packs;
+using LouisAgent.Abstractions.Packs;
 using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Hosting.Builder;
 using Microsoft.Extensions.FileProviders;

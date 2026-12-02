@@ -1,6 +1,6 @@
 using System.Text.Json;
+using LouisAgent.Abstractions.Tools;
 using LouisAgent.Core.Config.Limits;
-using LouisAgent.Composition.Tools;
 using LouisAgent.Core.Prompting.Headers.Agent.Door;
 using LouisAgent.Core.Prompting.Headers.Agent.Library;
 using LouisAgent.Core.Prompting.Headers.Agent.Running;

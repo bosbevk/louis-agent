@@ -1,4 +1,4 @@
-using LouisAgent.Composition.Sites;
+using LouisAgent.Abstractions.Sites;
 using LouisAgent.Web.Api;
 using LouisAgent.Web.Chats;
 using LouisAgent.Web.Controls.Site.Addresses;

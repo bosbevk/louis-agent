@@ -65,5 +65,5 @@ public class AdminAreasTests
     /// <summary>ADR 0119: the web's messages each match their holes record.</summary>
     [Test]
     public void EveryHolesRecord_MatchesItsTemplate() =>
-        Assert.That(MessageHoles.Problems([typeof(WebErrorMessage)]), Is.Empty);
+        Assert.That(MessageHoles.Problems([typeof(WebErrorMessage), typeof(WordsErrorMessage)]), Is.Empty);
 }

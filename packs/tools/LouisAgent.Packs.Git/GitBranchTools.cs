@@ -1,6 +1,6 @@
 
 using System.ComponentModel;
-using LouisAgent.Composition.Tools;
+using LouisAgent.Abstractions.Tools;
 using LouisAgent.Packs.Git.Running;
 using static LouisAgent.Packs.Git.Running.GitArguments;
 

@@ -1,7 +1,7 @@
-using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Config.Messages.Holes.Agent;
 using LouisAgent.Core.Config.Messages.Holes.Llm;
 using System.ComponentModel;
+using LouisAgent.Abstractions.Messages;
 
 namespace LouisAgent.Core.Config.Messages;
 

@@ -247,17 +247,17 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <text class="pic-name" x="1707.4" y="81" text-anchor="start">the loop, the guards,</text>
       <text class="pic-name" x="1707.4" y="97" text-anchor="start">ResultToolset (A5),</text>
       <text class="pic-name" x="1707.4" y="113" text-anchor="start">RouteClassifier (A6)</text>
-      <rect class="pic-panel" x="354.4" y="262" width="233.2" height="100" rx="10" />
-      <rect class="pic-fill tone-teal" x="370.4" y="298" width="28" height="28" rx="9" />
-      <g class="pic-badge-icon" transform="translate(376.4 304) scale(0.6667)">
+      <rect class="pic-panel" x="350.6" y="262" width="240.8" height="100" rx="10" />
+      <rect class="pic-fill tone-teal" x="366.6" y="298" width="28" height="28" rx="9" />
+      <g class="pic-badge-icon" transform="translate(372.6 304) scale(0.6667)">
         <path d="M7 8l-4 4l4 4" />
         <path d="M17 8l4 4l-4 4" />
         <path d="M14 4l-4 16" />
       </g>
-      <text class="pic-name" x="406.4" y="293" text-anchor="start">LouisAgent.Composition</text>
-      <text class="pic-name" x="406.4" y="309" text-anchor="start">IdentityKind.Voorman,</text>
-      <text class="pic-name" x="406.4" y="325" text-anchor="start">PackKind.Triage,</text>
-      <text class="pic-name" x="406.4" y="341" text-anchor="start">PackKind.Fixing (B1)</text>
+      <text class="pic-name" x="402.6" y="293" text-anchor="start">LouisAgent.Abstractions</text>
+      <text class="pic-name" x="402.6" y="309" text-anchor="start">IdentityKind.Voorman,</text>
+      <text class="pic-name" x="402.6" y="325" text-anchor="start">PackKind.Triage,</text>
+      <text class="pic-name" x="402.6" y="341" text-anchor="start">PackKind.Fixing (B1)</text>
       <rect class="pic-panel" x="1029.6" y="262" width="195.2" height="100" rx="10" />
       <rect class="pic-fill tone-teal" x="1045.6" y="298" width="28" height="28" rx="9" />
       <g class="pic-badge-icon" transform="translate(1051.6 304) scale(0.6667)">

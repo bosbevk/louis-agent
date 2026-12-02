@@ -1,8 +1,8 @@
-using LouisAgent.Composition.Words;
 using LouisAgent.Diagrams.Icons;
 using LouisAgent.Diagrams.Tones;
 using LouisAgent.Web.Controls.Lists;
 using LouisAgent.Web.Framework.Content.Examples.Parts;
+using LouisAgent.Web.Words;
 
 namespace LouisAgent.Web.Framework.Content.Examples;
 

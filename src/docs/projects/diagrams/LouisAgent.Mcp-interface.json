@@ -75,7 +75,7 @@
       {
         "id": "feed",
         "name": "IDataFeed",
-        "kind": "interface, LouisAgent.Composition",
+        "kind": "interface, LouisAgent.Abstractions",
         "tone": "violet"
       }
     ],

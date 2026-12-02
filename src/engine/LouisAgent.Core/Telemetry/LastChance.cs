@@ -1,5 +1,5 @@
 using System.Collections.Concurrent;
-using LouisAgent.Composition.Logging;
+using LouisAgent.Abstractions.Logging;
 using LouisAgent.Core.Logging;
 using LouisAgent.Core.Telemetry.Messages;
 using Microsoft.Extensions.Logging;

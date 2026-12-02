@@ -1,7 +1,7 @@
 using LouisAgent.Choices;
-using LouisAgent.Composition.Packs;
-using LouisAgent.Composition.Prompts;
 using System.Reflection;
+using LouisAgent.Abstractions.Packs;
+using LouisAgent.Abstractions.Prompts;
 using LouisAgent.Core.Prompting.Headers;
 using LouisAgent.Core.Prompting;
 using LouisAgent.Identities.Guide;

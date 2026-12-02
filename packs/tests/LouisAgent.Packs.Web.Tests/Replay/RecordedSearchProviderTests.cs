@@ -1,10 +1,9 @@
-using LouisAgent.Composition.Web.Search;
 using System.Text.Json;
-using LouisAgent.Core.Config;
+using LouisAgent.Abstractions.Web.Search;
 using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Sessions.Replay;
+using LouisAgent.Core.Web.Abstractions.Search;
 using LouisAgent.Core.Web.Replay;
-using LouisAgent.Core.Web.Search;
 using static LouisAgent.Packs.Web.Tests.FakeWeb;
 
 namespace LouisAgent.Packs.Web.Tests.Replay;

@@ -1,4 +1,4 @@
-using LouisAgent.Composition.Agents;
+using LouisAgent.Core.Delegation.Addresses;
 using LouisAgent.Core.Llm.Failures;
 using LouisAgent.Core.Sessions.Replay.Store;
 using LouisAgent.Core.Usage.Budgets;

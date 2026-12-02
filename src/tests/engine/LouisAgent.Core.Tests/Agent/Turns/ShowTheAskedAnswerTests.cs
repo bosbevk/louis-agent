@@ -1,6 +1,6 @@
-using LouisAgent.Composition.Packs;
+using LouisAgent.Abstractions.Packs;
+using LouisAgent.Abstractions.Sessions;
 using LouisAgent.Core.Config.Limits;
-using LouisAgent.Composition.Sessions;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Delegation.Agents;
 using LouisAgent.Core.Prompting.Providers;

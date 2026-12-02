@@ -1,6 +1,5 @@
-using LouisAgent.Composition.Logging.Content;
+using LouisAgent.Abstractions.Logging.Content;
 using LouisAgent.Core.Config.Limits;
-using LouisAgent.Composition.Logging;
 using LouisAgent.Choices;
 using LouisAgent.Core.Agent.Toolsets;
 using LouisAgent.Core.Agent;

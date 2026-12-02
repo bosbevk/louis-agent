@@ -15,7 +15,7 @@
         { "id": "dotnet", "icon": "code", "title": ".NET",
           "text": "Build, test, run, restore and list packages." },
         { "id": "shell", "icon": "terminal", "title": "Shell",
-          "text": "Python, PowerShell and bash, on the composition's runners." }
+          "text": "Python, PowerShell and bash, on the shared contracts' runners." }
       ] },
       { "cards": [
         { "id": "web", "icon": "world", "title": "Web",

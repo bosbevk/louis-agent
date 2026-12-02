@@ -1,5 +1,4 @@
-using LouisAgent.Composition.Agents;
-using LouisAgent.Composition.Packs;
+using LouisAgent.Abstractions.Packs;
 using LouisAgent.Core.Delegation.Addresses;
 using LouisAgent.Identities.Guide;
 

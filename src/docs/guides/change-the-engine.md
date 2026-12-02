@@ -27,7 +27,7 @@ wherever it lives.
 Every public method on a tool class becomes a tool, so helpers stay `private` or `internal`. A tool's name must be
 unique across every toolset, because a duplicate stops the start-up. It returns text the model can act on: what went
 wrong, and what to do instead. Every one of those texts is a member of its area's `{Area}ToolMessage`, and a text two
-areas return stays in the shared `ToolMessage` in `LouisAgent.Composition`. Keep the output bounded, too. A result over
+areas return stays in the shared `ToolMessage` in `LouisAgent.Abstractions`. Keep the output bounded, too. A result over
 50,000 characters gets summarised, and most toolsets cap their own at 12,000.
 
 If the tool touches the outside world, it goes through the guards. A path goes through `WorkspaceBoundary` and
@@ -89,7 +89,7 @@ section, checks it as the host starts, and records it for the program's `appsett
 
 Pick the enum by what the text is and which area says it: `{Area}ErrorMessage`, `{Area}LogMessage` or
 `{Area}ToolMessage`, in that area's own `Messages/` folder (for settings, `Config/Messages/`). A text two areas use goes
-in a shared one: core's `Messages/` holds `ErrorMessage` and `UserText`, and `LouisAgent.Composition` holds
+in a shared one: core's `Messages/` holds `ErrorMessage` and `UserText`, and `LouisAgent.Abstractions` holds
 `ToolMessage`. Name the member for what happened, not for its wording. Its `[Description]` is the text, with named
 holes. The holes are a record named after the member, `{Member}Holes`, in a `Holes/` folder beside the enum, and the
 member names it with `[Holes(typeof(…))]`. Build the record as a named local, then hand it over:

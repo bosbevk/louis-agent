@@ -1,9 +1,8 @@
-
-using LouisAgent.Composition.Guardrails.Workspace;
-using LouisAgent.Composition.Messages;
-using LouisAgent.Composition.Tools;
-using LouisAgent.Composition.Messages.Holes.Files;
 using System.ComponentModel;
+using LouisAgent.Abstractions.Guardrails.Workspace;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Messages.Holes.Files;
+using LouisAgent.Abstractions.Tools;
 using LouisAgent.Packs.Files.Messages;
 using LouisAgent.Packs.Files.Messages.Holes.Directories;
 using LouisAgent.Packs.Files.Messages.Holes.Files;

@@ -235,7 +235,7 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <text class="cls-mark" x="283" y="59.5" text-anchor="middle">R</text>
       <text class="pic-name" x="307" y="45" text-anchor="start">PackToolset</text>
       <text class="pic-note" x="307" y="61" text-anchor="start">record,</text>
-      <text class="pic-note" x="307" y="73" text-anchor="start">LouisAgent.Composition</text>
+      <text class="pic-note" x="307" y="73" text-anchor="start">LouisAgent.Abstractions</text>
       <rect class="cls-cover" x="521" y="7" width="231" height="96" rx="14" />
       <rect class="mrq-glass" x="521" y="7" width="231" height="96" rx="14" />
       <rect class="cls-badge tone-green" x="535" y="25" width="28" height="28" rx="9" />

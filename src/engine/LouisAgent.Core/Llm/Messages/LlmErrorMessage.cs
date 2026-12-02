@@ -1,9 +1,9 @@
-using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Llm.Messages.Holes.Providers;
 using LouisAgent.Core.Llm.Messages.Holes.ReplayMessages;
 using LouisAgent.Core.Llm.Messages.Holes.ReplayMisses;
 using LouisAgent.Core.Llm.Messages.Holes.ReplayTools;
 using System.ComponentModel;
+using LouisAgent.Abstractions.Messages;
 
 namespace LouisAgent.Core.Llm.Messages;
 

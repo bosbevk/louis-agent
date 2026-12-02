@@ -9,7 +9,7 @@
 
 A **pack** is what an agent can do: one or more toolsets, the guide that tells the model when to use them, the pack's own
 settings and state. It names no identity and references no other pack's code, so it could be served as an MCP server
-one day without changing. It stands on the contracts everything agrees on, `LouisAgent.Composition`. The engine
+one day without changing. It stands on the contracts everything agrees on, `LouisAgent.Abstractions`. The engine
 (`LouisAgent.Core`) never references a pack: only a program's catalogue, its composition root (the coding demo's is
 `demos/louis-agent/hosts/LouisAgent.Coding.Catalog`), knows them all.
 
@@ -45,7 +45,7 @@ repository's `Directory.Build.props` gives every project `net11.0`.
     <InternalsVisibleTo Include="LouisAgent.Packs.Units.tests" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\..\src\engine\LouisAgent.Composition\LouisAgent.Composition.csproj" />
+    <ProjectReference Include="..\..\..\src\engine\LouisAgent.Abstractions\LouisAgent.Abstractions.csproj" />
     <PackageReference Include="Microsoft.Extensions.FileProviders.Embedded" Version="11.0.0" />
   </ItemGroup>
   <ItemGroup>
@@ -57,9 +57,11 @@ repository's `Directory.Build.props` gives every project `net11.0`.
 </Project>
 ```
 
-The only project reference is `LouisAgent.Composition`
-([step 9](#9-its-evals) says why not the evals). A reference to another pack, an identity or
-anything under `src/evals/` fails `ArchitectureTests`.
+The only project reference is `LouisAgent.Abstractions`
+([step 9](#9-its-evals) says why not the evals). `ProjectReferenceTests` lists what a pack may reference, and
+anything else fails it: `LouisAgent.Abstractions`, and beside it `LouisAgent.Core.Web.Abstractions`, the web's
+messages, choices and page readers, for a pack that reads the web. Today that is the web pack alone, named in the
+test's `WebPacks`, so a new pack that reads the web is added there.
 
 The last group shows the pack's design doc under `docs/` in the IDE's solution explorer, as every project does.
 Nothing is built or copied. Write the doc (`packs/docs/projects/LouisAgent.Packs.Units.md`) once the pack works.
@@ -71,8 +73,8 @@ Tools are the public methods of a class: each method becomes one tool, named aft
 
 ```csharp
 using System.ComponentModel;
-using LouisAgent.Composition.Messages;
-using LouisAgent.Composition.Tools;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Tools;
 using LouisAgent.Packs.Units.Messages;
 using LouisAgent.Packs.Units.Messages.Holes;
 
@@ -178,7 +180,7 @@ the pack needs becomes a tool. Its name is reserved once embedded: the agent can
 
 ```csharp
 using LouisAgent.Choices;
-using LouisAgent.Composition.Packs;
+using LouisAgent.Abstractions.Packs;
 using LouisAgent.Packs.Units.Tools;
 using Microsoft.Extensions.FileProviders;
 
@@ -264,7 +266,7 @@ exactly what Save will do. Puls's shop-prices pack's `StatsSaImport` is the exam
 
 A name that is written in more than one place is an enum ([ADR 0043](../adr/0043-repeated-names-are-enums.md)). The pack keeps **its own**
 enum of the toolsets it offers, in its project (`UnitsToolset.cs`), and never uses another pack's or an identity's: a stranger's pack
-needs nothing of ours but `LouisAgent.Choices`, which `LouisAgent.Composition` brings along.
+needs nothing of ours but `LouisAgent.Choices`, which `LouisAgent.Abstractions` brings along.
 
 ```csharp
 public enum UnitsToolset
@@ -286,7 +288,7 @@ that needs the real toolset uses your enum member, never a sample and never a st
 
 A pack reads its own settings in its own options class, never through core's `AgentOptions`. The docs pack's is the
 pattern (`packs/tools/LouisAgent.Packs.Docs/DocsOptions.cs`): a class that names itself in `IPackOptions` from
-`LouisAgent.Composition`, as `DocsOptions : IPackOptions<DocsOptions>`, names its own section of the host's
+`LouisAgent.Abstractions`, as `DocsOptions : IPackOptions<DocsOptions>`, names its own section of the host's
 configuration with `static string Section => "Packs:Docs"`, and has one settable property per setting with its
 default. The interface asks for a class with a public parameterless constructor, which is what the builder needs to
 bind it, so a struct or a type that only takes values in its constructor doesn't compile. A class that names another
@@ -416,7 +418,7 @@ needs the pack's settings in its environment.
 
 ## 9. Its evals
 
-A pack references nothing under `src/evals/`. Every host loads the pack, so a pack stays on the composition
+A pack references nothing under `src/evals/`. Every host loads the pack, so a pack stays on the shared
 contracts, and someone can take your tools without the evals. `ArchitectureTests` holds it, and
 [ADR 0134](../adr/0134-an-eval-is-one-file-of-conversations.md) carries the rule over from ADR 0073.
 
@@ -425,8 +427,9 @@ eval is one file of conversations beside the identity it proves: facts told in c
 
 ## Before you ask for a review
 
-- [ ] References `LouisAgent.Composition`; no other pack, no identity, nothing under `src/evals/`, and not our engine
-  or a provider: a tool that needs a model takes `IChatClient`.
+- [ ] References `LouisAgent.Abstractions`, and `LouisAgent.Core.Web.Abstractions` only if it reads the web; no other
+  pack, no identity, nothing under `src/evals/`, and not our engine or a provider: a tool that needs a model takes
+  `IChatClient`.
 - [ ] Tools take plain data and return text; a failure is text with its reason; a waiting tool takes a `CancellationToken`.
 - [ ] Every tool declares its `[ToolEffect]` from what its code does, a process as destructive and open-world, and
   the pack's design doc says why.

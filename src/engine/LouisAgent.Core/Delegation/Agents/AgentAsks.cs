@@ -1,7 +1,6 @@
-using LouisAgent.Composition.Agents;
-using LouisAgent.Composition.Messages;
-using LouisAgent.Composition.Packs;
-using LouisAgent.Composition.Sessions;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Packs;
+using LouisAgent.Abstractions.Sessions;
 using LouisAgent.Core.Delegation.Addresses;
 using LouisAgent.Core.Delegation.Messages;
 using LouisAgent.Core.Delegation.Messages.Holes.Asks;

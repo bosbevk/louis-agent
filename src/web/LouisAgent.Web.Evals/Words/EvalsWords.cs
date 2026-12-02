@@ -1,6 +1,6 @@
 using System.Globalization;
-using LouisAgent.Composition.Words;
 using LouisAgent.Web.Evals.Words.Parts;
+using LouisAgent.Web.Words;
 
 namespace LouisAgent.Web.Evals.Words;
 

@@ -1,9 +1,9 @@
 using System.Security.Claims;
+using LouisAgent.Abstractions.Logging;
+using LouisAgent.Abstractions.Logging.Content;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Api.Config.Limits;
 using LouisAgent.Api.Sessions.Opening;
-using LouisAgent.Composition.Logging;
-using LouisAgent.Composition.Logging.Content;
-using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Logging;
 using LouisAgent.Api.Contracts;
 using LouisAgent.SessionStream.Wire.Replies;

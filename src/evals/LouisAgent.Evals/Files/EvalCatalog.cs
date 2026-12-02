@@ -1,4 +1,4 @@
-using LouisAgent.Composition.Messages;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Evals.Files.Json;
 using LouisAgent.Evals.Messages;

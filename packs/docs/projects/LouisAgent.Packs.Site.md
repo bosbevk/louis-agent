@@ -8,7 +8,7 @@
 > [Build a pack](../../../src/docs/guides/build-a-pack.md).
 
 > **Kind:** library (`net11.0`) · **Path:** `packs/tools/LouisAgent.Packs.Site/` · **References:**
-> `LouisAgent.Composition` only · **Used by:** `LouisAgent.Coding.Catalog`, for the guide
+> `LouisAgent.Abstractions` only · **Used by:** `LouisAgent.Coding.Catalog`, for the guide
 
 ![The site pack: ShowPage, ShowCard and Offer, and the widget that acts on them](diagrams/LouisAgent.Packs.Site.svg)
 
@@ -117,7 +117,7 @@ which says so itself.
 
 ## Rules it keeps
 
-References the composition only, names no identity and no other pack (ADR 0027); stays convertible to MCP: text and
+References `LouisAgent.Abstractions` only, names no identity and no other pack (ADR 0027); stays convertible to MCP: text and
 records of plain data in, text out (ADR 0028). An MCP client that calls it gets the text and moves nothing, which is
 right: the tool says what should be shown, the client decides whether it can. Arguments as data (ADR 0004): the path
 is checked, never run; the browser only ever receives a path of its own site.
