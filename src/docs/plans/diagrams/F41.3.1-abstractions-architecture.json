@@ -1,0 +1,28 @@
+{
+  "kind": "flow",
+  "type": "package",
+  "title": "F41.3.1: the shared contracts after the cleanup",
+  "caption": "Each arrow is a project reference. An allow-list holds every pack: Abstractions, and Core.Web.Abstractions for the Web, Files and Docs packs it names; Core and Core.Web are on it for no pack. Core.Web.Abstractions references Abstractions only. LouisAgent.Core.Web is the agent's web access (the browser, search, rendering); LouisAgent.Web is the Razor framework the sites are built on.",
+  "flow": {
+    "nodes": [
+      { "id": "packs", "icon": "box", "tone": "green", "label": "Any pack\nreferences Abstractions only;\nnever Core, never Core.Web" },
+      { "id": "webpacks", "icon": "box", "tone": "green", "label": "The Web, Files and Docs packs\nmay reference the web contracts,\nallowed by name" },
+      { "id": "web", "icon": "browser", "tone": "violet", "label": "LouisAgent.Web\nthe Razor framework\n+ PartWords (step 3)" },
+      { "id": "coreweb", "icon": "world", "tone": "violet", "label": "LouisAgent.Core.Web\nthe agent's web access:\nbrowser, search, rendering" },
+      { "id": "core", "icon": "chip", "tone": "violet", "label": "LouisAgent.Core\n+ AgentAddress (step 4)" },
+      { "id": "webabs", "icon": "code", "tone": "teal", "label": "LouisAgent.Core.Web.Abstractions\nthe web contracts, new (step 2)\nreferences Abstractions only" },
+      { "id": "abs", "icon": "code", "tone": "teal", "label": "LouisAgent.Abstractions\nwas Composition (step 1)\n+ DraftProblem (step 6)" }
+    ],
+    "edges": [
+      { "from": "packs", "to": "abs" },
+      { "from": "webpacks", "to": "webabs" },
+      { "from": "web", "to": "core" },
+      { "from": "coreweb", "to": "core" },
+      { "from": "coreweb", "to": "webabs" },
+      { "from": "core", "to": "webabs" },
+      { "from": "core", "to": "abs" },
+      { "from": "webabs", "to": "abs" }
+    ],
+    "direction": "down"
+  }
+}
