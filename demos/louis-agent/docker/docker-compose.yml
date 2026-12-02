@@ -40,7 +40,6 @@ services:
       - "127.0.0.1:${MCP_PORT:-5090}:8080"
     volumes:
       - ../../../:/workspace
-      - ../skills:/skills
       - ../logs:/logs
       - ${REPOSITORIES_PATH}:/repositories
     stdin_open: true
@@ -72,7 +71,6 @@ services:
       Agent__SkillAuthority: ${SKILL_AUTHORITY:-http://api:8080/}
     volumes:
       - ../../../:/workspace
-      - ../skills:/skills
       - ../logs:/logs
       - ${REPOSITORIES_PATH}:/repositories
     stdin_open: true
@@ -107,7 +105,8 @@ services:
       - "127.0.0.1:${API_PORT:-5082}:8080"
     volumes:
       - ../../../:/workspace
-      - ../skills:/skills
+      # The skills, the API's alone: a named volume no other service mounts, seeded once from the image's seed.
+      - skills:/skills
       - ../logs:/logs
       - ${REPOSITORIES_PATH}:/repositories
     networks:
@@ -135,7 +134,6 @@ services:
       Agent__SkillAuthority: ${SKILL_AUTHORITY:-http://api:8080/}
     volumes:
       - ../../../:/workspace
-      - ../skills:/skills
       - ../logs:/logs
       - ${REPOSITORIES_PATH}:/repositories
     stdin_open: true
@@ -216,6 +214,8 @@ services:
 
 volumes:
   ollama_data:
+  # The skills the API owns; it outlives a rebuild, and only the API's seed route adds to it from a newer seed.
+  skills:
 
 networks:
   default:

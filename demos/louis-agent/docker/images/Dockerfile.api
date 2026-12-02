@@ -6,6 +6,10 @@ RUN dotnet publish "demos/louis-agent/hosts/LouisAgent.CodingApi/LouisAgent.Codi
 # The SDK image is kept for the final stage because the RunDotNet workspace tool shells out to `dotnet build/test`.
 FROM mcr.microsoft.com/dotnet/sdk:11.0
 RUN apt-get update && apt-get install -y --no-install-recommends curl bc git python3 python3-venv && rm -rf /var/lib/apt/lists/*
+# Every script a tool or a skill starts runs as skill-runner (Agent:Scripts:RunAs), so it can read the skills volume
+# but never write it, and never read the API's own secrets. /skills is made here, root's, so the empty named volume
+# mounted over it takes its owner and its mode.
+RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin skill-runner && mkdir -p /skills && chmod 755 /skills
 WORKDIR /app
 COPY --from=build /app/publish/ .
 # The docs the expert reads (F109.3), laid out as the repo lays them so their links hold: the framework's, each demo's

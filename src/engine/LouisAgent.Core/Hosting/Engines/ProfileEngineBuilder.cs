@@ -105,15 +105,16 @@ internal sealed class ProfileEngineBuilder(AgentEngineFactoryParts parts, Toolse
     private static (string? Folder, Lazy<ISkillLibrary> Library) SkillsOf(AgentEngineFactoryParts parts)
     {
         var options = parts.Options;
-        string? folder = SkillFolder.Find(options);
-        // A host told who owns the skills asks it for each; its copies are its own, apart from any other host's.
+        // A host told who owns the skills asks it for each, and opens no skills folder; its copies are its own, apart
+        // from any other host's.
         if (options.SkillAuthorityAddress is { } owner)
         {
             string copies = Path.Combine(Path.GetTempPath(), "louis-agent-skills", Guid.NewGuid().ToString("N"));
-            return (folder, new Lazy<ISkillLibrary>(() =>
+            return (null, new Lazy<ISkillLibrary>(() =>
                 RemoteSkillLibrary.Open(owner, options.SkillAuthorityApiKey, copies, TimeProvider.System)));
         }
 
+        string? folder = SkillFolder.Find(options);
         var prover = SkillRunner.For(Path.GetFullPath(options.WorkspaceRoot), options.Scripts,
             parts.EngineDefaults.Limits.Host);
         var seed = options.SkillsSeedDirectory is { } seedFolder ? new SkillSeed(seedFolder) : null;
