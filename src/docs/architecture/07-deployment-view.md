@@ -33,10 +33,11 @@ Every agent service mounts the repo at `/workspace`, its `logs/` at `/logs` and 
 `/repositories`. The skills are the API's alone. They live in a named volume, `skills`, that only the API mounts, at
 `/skills`. The API plants the demo's `skills/` into it once from a copy in its image, and the other three services
 ask the API for every skill over `/v1/skills`, with the API's own key ([ADR 0141](../adr/0141-one-process-owns-the-skills.md)).
-Every script a tool or a skill starts in the API runs as `skill-runner`, a user that can read the volume but not
-write it. Compose runs each program as `Docker`, so it reads its `appsettings.json` and
+Whatever the agent starts in any of the four services, a script, git or a build, runs as `skill-runner`, a user each
+image makes with a home of its own, which can read the volume but not write it. Every service that mounts the repo
+finds the folders that hold the stacks' secrets empty, since compose lays an empty folder over each. Compose runs each program as `Docker`, so it reads its `appsettings.json` and
 then its `appsettings.Docker.json`, with the model profile `LLM_PROFILE` picks as its `Llm:Profile`. Its secrets come
-from `config/secrets.env`, which `docker/settings.ps1` writes from the developer's user secrets. Git is told
+from `secrets/secrets.env`, which `docker/settings.ps1` writes from the developer's user secrets. Git is told
 `core.autocrlf=true`, because the repo is a Windows checkout. Always pass compose's own values file:
 
 ```bash

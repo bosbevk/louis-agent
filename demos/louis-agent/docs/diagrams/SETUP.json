@@ -10,7 +10,7 @@
       ] },
       { "cards": [
         { "id": "files", "icon": "folder", "title": "config/",
-          "text": "Compose's .env from its example, secrets.env from settings.ps1, prices, rates, departments, Rider's entries." },
+          "text": "Compose's .env from its example, prices, rates, departments, Rider's entries; the secrets sit apart, in secrets/." },
         { "id": "run", "icon": "terminal", "title": "A first run",
           "text": "Keys into the store, copy .env, point REPOSITORIES_PATH at your repos, settings.ps1, compose up the api." },
         { "id": "rider", "icon": "code", "title": "Debugging in Rider",

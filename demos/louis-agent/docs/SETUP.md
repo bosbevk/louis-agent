@@ -17,13 +17,14 @@ This doc walks a first run, then running from Rider, then the few settings only 
 ## Files
 
 The demo's `config/` folder holds what the programs read as files, and what compose reads. [Its README](../config/README.md)
-says what each one is.
+says what each one is. The containers' secrets sit apart, in `secrets/secrets.env`, which `docker/settings.ps1` writes
+from your user secrets and git ignores. It has a folder of its own so that every container that mounts the repo can
+be given that folder empty, and the agent never reads a key there.
 
 | File | In git | Purpose |
 |---|---|---|
 | `.env` | ❌ git-ignored | What compose fills into its file: the repositories folder, the model profile, the ports |
 | `.env.example` | ✅ tracked | Template for `.env`, with explanations |
-| `secrets.env` | ❌ git-ignored | The containers' secrets, written by `docker/settings.ps1` from your user secrets |
 | `prices.json`, `rates.json` | ✅ tracked | Model prices and fallback exchange rates; the site keeps a copy, held equal by a test |
 | `departments.yaml` | ✅ tracked | The triage workflow's departments: each its repository, its error log and where its people read a case |
 | `rider/rider-acp.example.json` | ✅ tracked | Rider agent-server entry for the ACP server (replace `C:\path\to`) |
@@ -46,7 +47,7 @@ example `C:\Users\you\RiderProjects`). Compose mounts it at `/repositories`, and
 
 ```bash
 cp demos/louis-agent/config/.env.example demos/louis-agent/config/.env
-pwsh demos/louis-agent/docker/settings.ps1     # writes config/secrets.env from your store
+pwsh demos/louis-agent/docker/settings.ps1     # writes secrets/secrets.env from your store
 docker compose -f demos/louis-agent/docker/docker-compose.yml --env-file demos/louis-agent/config/.env up -d --build api
 ```
 

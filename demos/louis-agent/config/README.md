@@ -18,12 +18,13 @@ The last one is how the terminal, Rider's agent and the MCP server reach the ski
 owns them, in `louis-agent-data/skills` beside your clone of the repository, outside every program's workspace, and
 the other three ask it at its local address with this key, so give it the same value as the API's own.
 
-This folder holds what the programs read as files, and what compose reads.
+This folder holds what the programs read as files, and what compose reads. The containers' secrets are not here:
+`../docker/settings.ps1` writes them from your store into `../secrets/secrets.env`, a folder git ignores and every
+container that mounts the repo finds empty.
 
 | File | In git | What it is |
 |---|---|---|
 | `.env.example` → `.env` | template / yours | What compose fills into its file when it starts the stack: the repositories folder, the model profile, the ports |
-| `secrets.env` | no | What the containers are given as their secrets, written by `../docker/settings.ps1` from your store |
 | `prices.json`, `rates.json` | tracked | The model price table (dated by `as_of`) and the fallback exchange rates |
 | `departments.yaml` | tracked | The triage team's departments |
 | `rider/` | tracked | Templates for Rider's agent-server (ACP) and MCP-client entries; replace `C:\path\to` |

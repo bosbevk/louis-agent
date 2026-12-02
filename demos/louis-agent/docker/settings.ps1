@@ -1,11 +1,11 @@
 <#
 .SYNOPSIS
-Writes config/secrets.env, the git-ignored file the code-review stack's compose services read their secrets from,
+Writes secrets/secrets.env, the git-ignored file the code-review stack's compose services read their secrets from,
 from your user secrets (dotnet user-secrets, id louis-agent): each key as compose passes it, Llm__Profiles__anthropic__ApiKey.
 No value is ever printed.
 
 .DESCRIPTION
-  settings.ps1            writes config/secrets.env from the store, after any change to it
+  settings.ps1            writes secrets/secrets.env from the store, after any change to it
   settings.ps1 -Import    once: moves the old config/.env.secrets into the store under each setting's key, then
                           writes the file; a name it doesn't know is listed, by name only, to move by hand
 Set a secret with: dotnet user-secrets set "Llm:Profiles:anthropic:ApiKey" "your key" --id louis-agent
@@ -14,10 +14,12 @@ Set a secret with: dotnet user-secrets set "Llm:Profiles:anthropic:ApiKey" "your
 param([switch]$Import)
 $ErrorActionPreference = 'Stop'
 
-# The store the coding programs share, and the file compose reads beside it.
+# The store the coding programs share, and the file compose reads, in a folder of its own that every service which
+# mounts the repository finds empty.
 $Store = 'louis-agent'
 $Config = Join-Path $PSScriptRoot '..\config'
-$Target = Join-Path $Config 'secrets.env'
+$Secrets = Join-Path $PSScriptRoot '..\secrets'
+$Target = Join-Path $Secrets 'secrets.env'
 
 # The settings' keys of the names the old .env files used for a secret; a name with __ is a key already.
 $Renamed = @{
@@ -89,5 +91,6 @@ $lines = foreach ($key in $secrets.Keys) {
 }
 # The hosts that aren't the API ask it for their skills, and send it its own key.
 if ($secrets.Contains('Api:ApiKey')) { $lines = @($lines) + "Agent__SkillAuthorityApiKey=$($secrets['Api:ApiKey'])" }
+New-Item -ItemType Directory -Force $Secrets | Out-Null
 [System.IO.File]::WriteAllText($Target, (@($lines) -join "`n") + "`n", [System.Text.UTF8Encoding]::new($false))
 Write-Host "${Target}: $($secrets.Count) secret(s) from the store $Store, values not shown."

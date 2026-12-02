@@ -136,11 +136,11 @@ public class CodingAppSettingsTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(compose.Count(line => line == "- path: ../config/secrets.env"), Is.EqualTo(4), "each service");
-            Assert.That(script, Does.Contain("$Target = Join-Path $Config 'secrets.env'")
+            Assert.That(compose.Count(line => line == "- path: ../secrets/secrets.env"), Is.EqualTo(4), "each service");
+            Assert.That(script, Does.Contain("$Target = Join-Path $Secrets 'secrets.env'")
                 .And.Contain($"$Store = '{DeveloperSecrets.Id}'"));
             Assert.That(File.ReadAllLines(Path.Combine(TestPaths.RepoRoot, ".gitignore")),
-                Does.Contain("**/config/secrets*.env"));
+                Does.Contain("/demos/louis-agent/secrets/"));
         });
     }
 

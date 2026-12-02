@@ -1,0 +1,86 @@
+using Microsoft.Extensions.Configuration;
+
+namespace LouisAgent.Coding.Tests.Host;
+
+/// <summary>
+/// In the stack, whatever the agent starts runs as skill-runner: each image has that user with a home of its own and
+/// trusts the git trees it works on, each program names it with a venv it owns, and each service that mounts the
+/// repository covers the folders that hold the secrets, so a child finds them empty.
+/// </summary>
+/// <remarks>Plain string checks on the files' lines, no regex (ADR 0057).</remarks>
+public class StackChildrenTests
+{
+    /// <summary>The user the agent's children run as.</summary>
+    private const string Runner = "skill-runner";
+
+    /// <summary>The venv the runner's scripts install into, in its own home.</summary>
+    private const string RunnersVenv = "/home/skill-runner/python-venv";
+
+    /// <summary>The folders that hold a stack's secrets inside the mounted repository.</summary>
+    private static readonly string[] SecretFolders =
+        ["/workspace/demos/louis-agent/secrets", "/workspace/src/site/config"];
+
+    /// <summary>A file's lines, each trimmed.</summary>
+    private static string[] Lines(string path) =>
+        File.ReadAllLines(Path.Combine(TestPaths.RepoRoot, path)).Select(line => line.Trim()).ToArray();
+
+    /// <summary>
+    /// Each image makes the runner with a home, where git, dotnet and Python keep their files, and trusts the
+    /// repository and the mounted repositories, which root's files are to git.
+    /// </summary>
+    [TestCase("api")]
+    [TestCase("mcp-server")]
+    [TestCase("acp-server")]
+    [TestCase("agent")]
+    public void EachImage_MakesTheRunnerAHome_AndTrustsTheTrees(string image)
+    {
+        var lines = Lines($"demos/louis-agent/docker/images/Dockerfile.{image}");
+
+        string makesTheRunner = $"RUN useradd --uid 10001 --create-home --shell /usr/sbin/nologin {Runner}";
+        const string trust = "git config --system --add safe.directory";
+        string trustsTheTrees = $"RUN {trust} /workspace && {trust} '/repositories/*'";
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(lines, Does.Contain(makesTheRunner));
+            Assert.That(lines, Does.Contain(trustsTheTrees));
+        });
+    }
+
+    /// <summary>Each program in the stack starts the agent's children as the runner, into a venv it owns.</summary>
+    [TestCase("LouisAgent.CodingApi")]
+    [TestCase("LouisAgent.CodingMcp")]
+    [TestCase("LouisAgent.CodingAcp")]
+    [TestCase("LouisAgent.CodingCli")]
+    public void EachProgram_RunsTheAgentsChildrenAsTheRunner(string program)
+    {
+        var settings = new ConfigurationBuilder()
+            .AddJsonFile(Path.Combine(TestPaths.RepoRoot, "demos/louis-agent/hosts", program,
+                "appsettings.Docker.json"))
+            .Build();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(settings["Agent:Scripts:RunAs"], Is.EqualTo(Runner));
+            Assert.That(settings["Agent:Scripts:PythonVenv"], Is.EqualTo(RunnersVenv));
+        });
+    }
+
+    /// <summary>
+    /// Every service that mounts the repository lays an empty folder over each that holds secrets, so neither the
+    /// agent's file tools nor a child reads them there.
+    /// </summary>
+    [Test]
+    public void EveryServiceThatMountsTheRepository_FindsTheSecretsFoldersEmpty()
+    {
+        var compose = Lines("demos/louis-agent/docker/docker-compose.yml");
+        int mounts = compose.Count(line => line == "- ../../../:/workspace");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(mounts, Is.EqualTo(4), "the services that mount the repository");
+            foreach (string folder in SecretFolders)
+                Assert.That(compose.Count(line => line == $"target: {folder}"), Is.EqualTo(mounts), folder);
+        });
+    }
+}

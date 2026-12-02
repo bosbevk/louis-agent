@@ -148,11 +148,11 @@ in `demos/louis-agent/data/evals/runs/` and its recordings in `demos/louis-agent
 `TriageEvalReplayTests` reads the first repeats kept in `demos/louis-agent/recordings/evals/triage/`; copy a new live
 run's there the way the guide's are copied.
 
-The demo's container takes its admin key from `demos/louis-agent/config/secrets.env`, as `Api__Admin__Key`, so read
+The demo's container takes its admin key from `demos/louis-agent/secrets/secrets.env`, as `Api__Admin__Key`, so read
 it from there into your shell without printing it:
 
 ```bash
-KEY=$(grep -E '^Api__Admin__Key=' demos/louis-agent/config/secrets.env | cut -d= -f2- | tr -d '"')
+KEY=$(grep -E '^Api__Admin__Key=' demos/louis-agent/secrets/secrets.env | cut -d= -f2- | tr -d '"')
 ```
 
 Before you keep a run, read why each miss missed, not only the score. The triage agent asks its investigator over

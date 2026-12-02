@@ -48,9 +48,9 @@ You need the .NET 11 SDK. Everything below runs from the repo's root folder.
 
 ## Run the Docker stacks
 
-The coding agent's web app and API answer on `http://127.0.0.1:5082`. Compose reads two files the demo's `config/`
-folder keeps out of git: `.env`, copied from `.env.example`, with what compose fills in (the folder of your
-repositories, `REPOSITORIES_PATH`, and the model profile), and `secrets.env`, which `settings.ps1` writes from your
+The coding agent's web app and API answer on `http://127.0.0.1:5082`. Compose reads two files the demo keeps out of git:
+`config/.env`, copied from `.env.example`, with what compose fills in (the folder of your repositories,
+`REPOSITORIES_PATH`, and the model profile), and `secrets/secrets.env`, which `settings.ps1` writes from your
 store:
 
 ```bash
