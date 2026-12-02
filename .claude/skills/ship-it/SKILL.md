@@ -22,9 +22,9 @@ first.
 6. **One pull request at a time.** Louis, 2026-11-08: "maybe wait for PR's to complete and deploy before
    continuing". Let one pass its checks, merge and deploy before the next branch starts. Fix branches are not
    stacked on each other.
-7. **After every push, the review starts by itself.** Louis, 2026-12-02: "no you must do it always after a push
-   auto". Don't ask him and don't hand it over: start `/review-the-code` at once on the push (*The merge, and
-   after*).
+7. **After the push, the review starts by itself, once.** Louis, 2026-12-02: "no you must do it always after a
+   push auto", and "only 1 review then merge". Don't ask him and don't hand it over: start `/review-the-code` on
+   the pull request's push; its fixes are pushed and merged unreviewed (*The merge, and after*).
 
 ## The branch
 
@@ -99,11 +99,10 @@ the unit tests, then the integration tests. A push to a branch with no pull requ
 
 - **Louis merges.** On his "merge", it is a merge commit, so each step stays its own commit on `main`.
 - **The code review comes first, and its findings are resolved** (Louis, 2026-11-29: "this code review skill
-  must run before each merge, and the findings must be resolved, then merged"). After every push to a pull
-  request, a docs-only one too, and after the push of its fixes, `/review-the-code` starts without asking him
-  (stop 7), on Opus 5.5 at high effort. His word to run it is that rule, so the skill's ask is skipped. The
-  reviewer only reports. A finding is resolved when the thread that built the work fixed it, or when he said to
-  leave it. A fix is a new push, so its checks and its review run again.
+  must run before each merge, and the findings must be resolved, then merged"). Once the pull request is pushed,
+  a docs-only one too, `/review-the-code` starts without asking him (stop 7), on Opus 5.5 at high effort. It
+  runs once: the push of its fixes gets no second review, only its checks, then the merge. The reviewer only
+  reports. A finding is resolved when the thread that built the work fixed it, or when he said to leave it.
 - **Code is reviewed by a thread that didn't write it** (Louis, 2026-11-29: "add that line to ship-it"). So the
   thread that built a branch with code starts the review as a fresh subagent on that pair, told the pull request,
   its last push and the plans it answers to, and that it changes nothing. This thread fixes what it reports. A
