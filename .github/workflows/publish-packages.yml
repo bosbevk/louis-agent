@@ -32,7 +32,7 @@ jobs:
 
       - uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
 
       # Each tag on this commit names its package: the name is everything before the first dash, since a project's
       # name has none (ADR 0129) and a version may (0.2.0-beta.1). A tag that names no package stops the run.

@@ -59,7 +59,7 @@ public class SassStylesheetTests
         string bundle = Path.Combine(library, "Shop.Parts.k3x9z2m1qa.bundle.scp.css");
         File.WriteAllText(bundle, ".library-rule[b-k3x9z2m1qa] { color: blue; }\n");
 
-        string obj = Directory.CreateDirectory(Path.Combine(_site, "obj", "Debug", "net10.0")).FullName;
+        string obj = Directory.CreateDirectory(Path.Combine(_site, "obj", "Debug", "net11.0")).FullName;
         File.WriteAllText(Path.Combine(obj, "Shop.Web.styles.css"),
             "@import '_content/Shop.Parts/Shop.Parts.k3x9z2m1qa.bundle.scp.css';\n");
         var asset = new StaticWebAsset(bundle, "Shop.Parts", "Shop.Parts.k3x9z2m1qa.bundle.scp.css");
