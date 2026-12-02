@@ -89,7 +89,9 @@ public sealed class SkillDrafting(SkillLibrary library, SkillRunner runner)
     {
         Directory.CreateDirectory(folder);
         File.WriteAllText(Path.Combine(folder, PromptFileName.Skill.Wire()), draft.SkillFile);
-        File.WriteAllText(Path.Combine(folder, SkillFiles.ParametersFile), draft.Parameters);
+        // The skill's files are one wire, so the parameters take the example's options: indented, for a person.
+        File.WriteAllText(Path.Combine(folder, SkillFiles.ParametersFile),
+            JsonSerializer.Serialize(draft.Parameters, SkillExample.Options));
         WriteScript(folder, draft.SkillFile, draft.Script);
 
         if (SkillReader.Problems(folder) is { Count: > 0 } files) return Refused(draft.Name, files);

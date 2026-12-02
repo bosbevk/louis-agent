@@ -22,8 +22,8 @@ public class CreateSkillTests
     private const string SkillFile =
         "---\nname: word-count\ndescription: Counts words.\nmetadata:\n  script: scripts/count.py\n---\n# Count\n";
 
-    private const string Parameters =
-        """{ "type": "object", "properties": { "text": { "type": "string" } }, "required": ["text"] }""";
+    private static readonly JsonElement Parameters = JsonDocument.Parse(
+        """{ "type": "object", "properties": { "text": { "type": "string" } }, "required": ["text"] }""").RootElement;
 
     private static readonly JsonElement Example = JsonDocument.Parse("""{ "text": "a b" }""").RootElement;
 
@@ -110,6 +110,55 @@ public class CreateSkillTests
                 Does.StartWith("One example call's arguments"));
         });
     }
+
+    /// <summary>The parameters and the example are JSON objects, and the schema the model reads says so.</summary>
+    [Test]
+    public void TheParametersAndTheExample_AreObjectsInTheSchema()
+    {
+        var method = typeof(SkillMakingTools).GetMethod(nameof(SkillMakingTools.CreateSkill))!;
+        var function = AIFunctionFactory.Create(method, Tools(), ToolFunctionOptions.For(method));
+
+        var fields = function.JsonSchema.GetProperty("properties").GetProperty("draft").GetProperty("properties");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(TypeOf(fields.GetProperty("parameters")), Is.EqualTo("object"));
+            Assert.That(TypeOf(fields.GetProperty("example")), Is.EqualTo("object"));
+        });
+    }
+
+    /// <summary>A marked JSON value with no description is an object too, and an unmarked one stays open.</summary>
+    [Test]
+    public void AMarkedValueWithNoDescription_IsAnObject_AndAnUnmarkedOneIsNot()
+    {
+        var method = typeof(MarkedTools).GetMethod(nameof(MarkedTools.Take))!;
+        var function = AIFunctionFactory.Create(method, new MarkedTools(), ToolFunctionOptions.For(method));
+
+        var fields = function.JsonSchema.GetProperty("properties").GetProperty("value").GetProperty("properties");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(TypeOf(fields.GetProperty("typed")), Is.EqualTo("object"));
+            Assert.That(TypeOf(fields.GetProperty("open")), Is.EqualTo("none"));
+        });
+    }
+
+    /// <summary>A value with one JSON value marked as an object and one not, neither described.</summary>
+    internal sealed record MarkedValue([property: JsonObjectValue] JsonElement Typed, JsonElement Open);
+
+    /// <summary>A tool that takes the marked value.</summary>
+    internal sealed class MarkedTools
+    {
+        /// <summary>Takes it.</summary>
+        [System.ComponentModel.Description("Takes a value.")]
+        public string Take(MarkedValue value) => "taken";
+    }
+
+    /// <summary>The type a schema names, or none when it names none, as the boolean schema true doesn't.</summary>
+    private static string TypeOf(JsonElement schema) =>
+        schema.ValueKind == JsonValueKind.Object && schema.TryGetProperty("type", out var type)
+            ? type.GetRawText().Trim('"')
+            : "none";
 
     /// <summary>The draft the model writes as JSON, its fields by the schema's names, reaches the tool whole.</summary>
     [Test]

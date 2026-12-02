@@ -290,7 +290,8 @@ public class SkillLibraryTests
     /// <summary>A new draft of line-count, its script changed, that proves cleanly.</summary>
     private static SkillDraft NewLineCount() => new("line-count",
         "---\nname: line-count\ndescription: Counts.\nmetadata:\n  script: scripts/run.py\n---\n# Count\n",
-        """{ "type": "object", "properties": {} }""", "print(3)", JsonDocument.Parse("{}").RootElement);
+        JsonDocument.Parse("""{ "type": "object", "properties": {} }""").RootElement, "print(3)",
+        JsonDocument.Parse("{}").RootElement);
 
     /// <summary>A script run that prints a line and ends cleanly.</summary>
     private static readonly ScriptRun Answering =

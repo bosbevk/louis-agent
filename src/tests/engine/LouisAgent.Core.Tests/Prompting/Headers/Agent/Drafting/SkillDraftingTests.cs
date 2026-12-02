@@ -18,8 +18,8 @@ public class SkillDraftingTests
     private const string SkillFile =
         "---\nname: word-count\ndescription: Counts words.\nmetadata:\n  script: scripts/count.py\n---\n# Count\n";
 
-    private const string Parameters =
-        """{ "type": "object", "properties": { "text": { "type": "string" } }, "required": ["text"] }""";
+    private static readonly JsonElement Parameters = JsonDocument.Parse(
+        """{ "type": "object", "properties": { "text": { "type": "string" } }, "required": ["text"] }""").RootElement;
 
     private static readonly JsonElement Example = JsonDocument.Parse("""{ "text": "a b" }""").RootElement;
 
