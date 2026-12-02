@@ -1,5 +1,5 @@
-using LouisAgent.Abstractions.Words;
 using LouisAgent.Site.Content.WorkWithUs;
+using LouisAgent.Web.Words;
 
 namespace LouisAgent.Site.Tests.Content.WorkWithUs;
 

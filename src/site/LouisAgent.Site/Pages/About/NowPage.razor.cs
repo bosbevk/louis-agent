@@ -1,7 +1,7 @@
-using LouisAgent.Abstractions.Words;
 using LouisAgent.Site.Content.Now;
 using LouisAgent.Site.Content.Now.Parts;
 using LouisAgent.Web.Controls.Now;
+using LouisAgent.Web.Words;
 
 namespace LouisAgent.Site.Pages.About;
 

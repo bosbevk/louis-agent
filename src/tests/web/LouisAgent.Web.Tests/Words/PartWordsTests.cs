@@ -1,11 +1,10 @@
-using LouisAgent.Abstractions.Words;
+using LouisAgent.Web.Words;
 
-namespace LouisAgent.Core.Tests.Abstractions.Words;
+namespace LouisAgent.Web.Tests.Words;
 
 /// <summary>
-/// Something's words, a page's or a pack's, come from a factory keyed by an enum of its parts (CL68.1, Louis: "put
-/// this in a dictionary factory and make it a rule"): every part has its words, in the enum's order, or the class that
-/// holds them doesn't load.
+/// A page's words come from a factory keyed by an enum of its parts: every part has its words, in the enum's order,
+/// or the class that holds them doesn't load.
 /// </summary>
 public class PartWordsTests
 {

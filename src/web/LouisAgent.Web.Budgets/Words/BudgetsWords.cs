@@ -1,6 +1,6 @@
-using LouisAgent.Abstractions.Words;
 using LouisAgent.Api.Contracts.Budgets;
 using LouisAgent.Web.Budgets.Words.Parts;
+using LouisAgent.Web.Words;
 
 namespace LouisAgent.Web.Budgets.Words;
 

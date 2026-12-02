@@ -1,7 +1,7 @@
-using LouisAgent.Abstractions.Words;
 using LouisAgent.Web.Controls.Lists;
 using LouisAgent.Web.Controls.Tables;
 using LouisAgent.Web.Framework.Content.Comparison.Parts;
+using LouisAgent.Web.Words;
 
 namespace LouisAgent.Web.Framework.Content.Comparison;
 

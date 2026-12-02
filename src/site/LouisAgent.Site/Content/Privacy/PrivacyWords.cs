@@ -1,6 +1,6 @@
-using LouisAgent.Abstractions.Words;
 using LouisAgent.Diagrams.Icons;
 using LouisAgent.Site.Content.Privacy.Parts;
+using LouisAgent.Web.Words;
 
 namespace LouisAgent.Site.Content.Privacy;
 

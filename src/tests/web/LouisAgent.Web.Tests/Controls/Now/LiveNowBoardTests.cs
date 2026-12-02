@@ -1,8 +1,8 @@
-using LouisAgent.Abstractions.Words;
 using LouisAgent.Choices;
 using LouisAgent.Web.Controls.Loading;
 using LouisAgent.Web.Controls.Now;
 using LouisAgent.Web.Controls.Now.Parts;
+using LouisAgent.Web.Words;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace LouisAgent.Web.Tests.Controls.Now;

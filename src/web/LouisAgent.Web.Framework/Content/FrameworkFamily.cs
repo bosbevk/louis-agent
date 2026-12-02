@@ -33,6 +33,7 @@ public sealed record FrameworkFamily(
             new("LouisAgent.Choices", "One parser for a choice's name."),
             new("LouisAgent.SessionStream", "A session's events, read into records."),
             new("LouisAgent.Core.Web", "The browser, search and robots."),
+            new("LouisAgent.Core.Web.Abstractions", "The web's messages, choices and page readers."),
             new("LouisAgent.Core.Telemetry", "The tracer and the collector's sink."),
             new("LouisAgent.Core.Anthropic", "Anthropic's models."),
             new("LouisAgent.Core.OpenAi", "OpenAI-compatible models."),

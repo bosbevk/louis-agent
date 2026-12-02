@@ -1,6 +1,6 @@
-using LouisAgent.Abstractions.Words;
 using LouisAgent.Web.Controls.Now.Parts;
 using LouisAgent.Web.Framework.Content.Now.Parts;
+using LouisAgent.Web.Words;
 
 namespace LouisAgent.Web.Framework.Content.Now;
 

@@ -1,8 +1,8 @@
-using LouisAgent.Abstractions.Words;
 using LouisAgent.Web.Controls.Lists;
 using LouisAgent.Web.Controls.Now.Parts;
 using LouisAgent.Web.Controls.Tiles;
 using LouisAgent.Web.Now;
+using LouisAgent.Web.Words;
 using Microsoft.AspNetCore.Components;
 
 namespace LouisAgent.Web.Controls.Now;

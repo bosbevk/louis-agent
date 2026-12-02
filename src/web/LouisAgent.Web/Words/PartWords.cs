@@ -2,18 +2,15 @@ using System.Collections;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Messages.Holes;
 
-namespace LouisAgent.Abstractions.Words;
+namespace LouisAgent.Web.Words;
 
 /// <summary>
-/// The words of something's parts, a page's steps or a pack's texts, keyed by an enum of the parts: every part has its
-/// words, and they read in the enum's order, so what showed a list shows them the same.
+/// The words of a page's parts, its steps or its labels, keyed by an enum of the parts: every part has its words, and
+/// they read in the enum's order, so what showed a list shows them the same.
 /// </summary>
 /// <remarks>
-/// A Factory Method over a Registry (CL68.1, Louis's pick of three: "put this in a dictionary factory and make it a
-/// rule"; a framework function in Composition, his pick, so every identity, pack, host and site can use it).
-/// <see cref="Of"/> asks the switch for each part's words once, when the class that holds them loads, and refuses a
-/// part it has none for, so nothing shows a gap. Chosen over the words in a JSON file beside the page, and over an
-/// enum member with a description per text.
+/// A Factory Method over a Registry. A page's words are one switch on its parts, so a part added to the enum and
+/// left without words fails the moment the class that holds them loads, and never shows as a gap on the page.
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0132-words-come-from-a-dictionary-factory.md">ADR 0132: words come from a dictionary factory</seealso>
 public sealed class PartWords<TPart, TValue> : IReadOnlyDictionary<TPart, TValue>

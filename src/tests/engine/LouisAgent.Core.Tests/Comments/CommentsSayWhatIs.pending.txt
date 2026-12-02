@@ -114,7 +114,6 @@ src/engine/LouisAgent.Abstractions/Web/Browsing/BrowserCookie.cs
 src/engine/LouisAgent.Abstractions/Web/Browsing/BrowserSession.cs
 src/engine/LouisAgent.Abstractions/Web/Browsing/BrowserVisit.cs
 src/engine/LouisAgent.Abstractions/Web/Search/SearchRecency.cs
-src/engine/LouisAgent.Abstractions/Words/PartWords.cs
 src/engine/LouisAgent.Core.Anthropic/AnthropicPart.cs
 src/engine/LouisAgent.Core.Anthropic/AnthropicPromptCaching.cs
 src/engine/LouisAgent.Core.Anthropic/AnthropicUsageMapper.cs
@@ -504,7 +503,6 @@ src/tests/engine/LouisAgent.Core.Tests/Abstractions/ProcessRunnerTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Abstractions/Prompts/PromptLayoutTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Abstractions/Sessions/TurnIdentityTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Abstractions/Sites/SiteFocusesTests.cs
-src/tests/engine/LouisAgent.Core.Tests/Abstractions/Words/PartWordsTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Delegation/Addresses/AgentAddressesTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Delegation/Addresses/AgentCallsTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Delegation/Addresses/Peers/PeerIdentitiesTests.cs

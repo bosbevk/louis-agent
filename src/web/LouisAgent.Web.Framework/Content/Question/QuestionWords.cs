@@ -1,5 +1,5 @@
-using LouisAgent.Abstractions.Words;
 using LouisAgent.Web.Framework.Content.Question.Parts;
+using LouisAgent.Web.Words;
 
 namespace LouisAgent.Web.Framework.Content.Question;
 
