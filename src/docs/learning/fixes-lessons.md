@@ -1298,6 +1298,20 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX319 · A filter after the walk can't keep the walk at home
+
+The workspace's edge was held in two places that disagreed. The boundary refuses any path that goes through a
+symbolic link, and the text search checked each entry before it went in. But FindFiles asked .NET for every file in
+one call, `SearchOption.AllDirectories`, and filtered the list afterwards. By then the walk had already gone through
+a link into a folder outside the workspace, and Microsoft's own page says that option includes links and can loop
+for ever. The filter couldn't help even with the folders it meant to skip, since it looked at each file's own name
+and never at the `bin` above it. A probe on a junction proved it: the list held a file from outside. The fix is one
+walk that checks every entry before going into it, used by both searches, so the rule lives in one place. Moving
+the walk turned up a second bug that no test had looked for: the text search checked its limit only between
+folders, so a folder of matching files could hand back more lines than asked for. The lesson is that a guard has to
+sit where the decision is made, before the step it guards, and that a rule written twice drifts. Skill 15 (safety
+and security: a sandbox's edge is checked at every step, not at the start and the end).
+
 ## FX318 · A prompt describes the page, so it moves when the page does
 
 CL83.3 deleted the to-do list and changed /now's fallback to link only the work log, and its tests held the page.

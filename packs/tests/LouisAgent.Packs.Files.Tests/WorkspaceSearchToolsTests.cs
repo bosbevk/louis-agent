@@ -1,5 +1,3 @@
-using LouisAgent.Packs.Files;
-
 namespace LouisAgent.Packs.Files.Tests;
 
 /// <summary>
@@ -221,6 +219,49 @@ public class WorkspaceSearchToolsTests
             string cut = $"[results truncated at {WorkspaceSearchTools.MostFiles} files]";
 
             Assert.That(found.TrimEnd(), Does.EndWith(cut));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    /// <summary>A find skips build output and tool folders, as its description tells the model.</summary>
+    [Test]
+    public void AFind_SkipsBuildOutput()
+    {
+        string root = Path.Combine(Path.GetTempPath(), $"louis-agent-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(Path.Combine(root, "src"));
+        Directory.CreateDirectory(Path.Combine(root, "bin"));
+        File.WriteAllText(Path.Combine(root, "src", "inside.txt"), "");
+        File.WriteAllText(Path.Combine(root, "bin", "built.txt"), "");
+
+        try
+        {
+            string found = new WorkspaceSearchTools(root).FindFiles("*.txt");
+
+            Assert.That(found, Does.Contain("inside.txt").And.Not.Contain("built.txt"));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    /// <summary>A search gives no more lines than asked for, even when the next file in the folder holds more.</summary>
+    [Test]
+    public void ASearch_StopsAtTheMostAskedFor_InsideOneFolder()
+    {
+        string root = Path.Combine(Path.GetTempPath(), $"louis-agent-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(root);
+        File.WriteAllText(Path.Combine(root, "first.cs"), "needle\nneedle");
+        File.WriteAllText(Path.Combine(root, "second.cs"), "needle\nneedle");
+
+        try
+        {
+            string found = new WorkspaceSearchTools(root).SearchWorkspace("needle", maxResults: 1);
+
+            Assert.That(found.Split(Environment.NewLine), Has.Length.EqualTo(1));
         }
         finally
         {
