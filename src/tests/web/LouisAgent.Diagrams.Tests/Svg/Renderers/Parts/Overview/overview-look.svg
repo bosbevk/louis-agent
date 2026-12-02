@@ -1,4 +1,4 @@
-<svg viewBox="-24 -24 944 898" width="944" height="898" role="img" aria-label="The layers at a glance" xmlns="http://www.w3.org/2000/svg">
+<svg viewBox="-24 -24 944 905" width="944" height="905" role="img" aria-label="The layers at a glance" xmlns="http://www.w3.org/2000/svg">
   <title>The layers at a glance</title>
   <style>svg {
   --ground: #ffffff; --line: #d9dce0; --text: #15171a; --quiet: #5f656d; --chip: #eceef1; --accent: #3b6fc4; --blue-fill: #e3ecfa; --blue-line: #3b78e7; --blue-ink: #1d4ea6; --green-fill: #e2f3e7; --green-line: #2fa354; --green-ink: #17703a; --violet-fill: #e2dfff; --violet-line: #6b4dff; --violet-ink: #3a22c4; --teal-fill: #def2ef; --teal-line: #22a596; --teal-ink: #116f64; --red-fill: #f9e1e6; --red-line: #e2456c; --red-ink: #a51d42; --amber-fill: #fbeedd; --amber-line: #ef9a2d; --amber-ink: #a35d0c;
@@ -187,8 +187,8 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <stop class="mrq-glass-1" offset="1" />
     </linearGradient>
   </defs>
-  <rect class="ground" x="-24" y="-24" width="944" height="898" rx="14" />
-  <path class="mrq-light" d="M-22 460a470 210 0 1 0 940 0a470 210 0 1 0 -940 0Z" />
+  <rect class="ground" x="-24" y="-24" width="944" height="905" rx="14" />
+  <path class="mrq-light" d="M-22 467a470 210 0 1 0 940 0a470 210 0 1 0 -940 0Z" />
   <text class="mrq-title" x="16" y="14" text-anchor="start">The layers at a glance</text>
   <text class="pic-group" x="880" y="14" text-anchor="end">Overview</text>
   <rect class="mrq-rule" x="0" y="26" width="896" height="1" rx="0" />
@@ -204,25 +204,25 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
     <circle class="mrq-node" cx="448" cy="112" r="4.5" />
     <circle class="mrq-node" cx="218.5" cy="112" r="4.5" />
     <circle class="mrq-node" cx="677.5" cy="112" r="4.5" />
-    <rect class="crd-rail-glow" x="134.5" y="298" width="627" height="8" rx="0" />
-    <rect class="crd-rail" x="134.5" y="301.3" width="627" height="1.5" rx="0" />
-    <path class="crd-line" d="M218.5 282V302" />
-    <path class="pic-march" d="M218.5 282V302" />
-    <path class="crd-line" d="M677.5 282V302" />
-    <path class="pic-march" d="M677.5 282V302" />
-    <path class="crd-line" d="M448 302V330" marker-end="url(#arrow-violet)" />
-    <path class="pic-march" d="M448 302V330" />
-    <circle class="mrq-node" cx="218.5" cy="302" r="4.5" />
-    <circle class="mrq-node" cx="677.5" cy="302" r="4.5" />
-    <circle class="mrq-node" cx="448" cy="302" r="4.5" />
-    <rect class="crd-rail-glow" x="134.5" y="520" width="627" height="8" rx="0" />
-    <rect class="crd-rail" x="134.5" y="523.3" width="627" height="1.5" rx="0" />
-    <path class="crd-line" d="M448 508V524" marker-start="url(#arrow-violet)" />
-    <path class="crd-line" d="M218.5 524V556" marker-end="url(#arrow-violet)" />
-    <path class="crd-line" d="M677.5 524V556" />
-    <circle class="mrq-node" cx="448" cy="524" r="4.5" />
-    <circle class="mrq-node" cx="218.5" cy="524" r="4.5" />
-    <circle class="mrq-node" cx="677.5" cy="524" r="4.5" />
+    <rect class="crd-rail-glow" x="134.5" y="305" width="627" height="8" rx="0" />
+    <rect class="crd-rail" x="134.5" y="308.3" width="627" height="1.5" rx="0" />
+    <path class="crd-line" d="M218.5 289V309" />
+    <path class="pic-march" d="M218.5 289V309" />
+    <path class="crd-line" d="M677.5 289V309" />
+    <path class="pic-march" d="M677.5 289V309" />
+    <path class="crd-line" d="M448 309V337" marker-end="url(#arrow-violet)" />
+    <path class="pic-march" d="M448 309V337" />
+    <circle class="mrq-node" cx="218.5" cy="309" r="4.5" />
+    <circle class="mrq-node" cx="677.5" cy="309" r="4.5" />
+    <circle class="mrq-node" cx="448" cy="309" r="4.5" />
+    <rect class="crd-rail-glow" x="134.5" y="527" width="627" height="8" rx="0" />
+    <rect class="crd-rail" x="134.5" y="530.3" width="627" height="1.5" rx="0" />
+    <path class="crd-line" d="M448 515V531" marker-start="url(#arrow-violet)" />
+    <path class="crd-line" d="M218.5 531V563" marker-end="url(#arrow-violet)" />
+    <path class="crd-line" d="M677.5 531V563" />
+    <circle class="mrq-node" cx="448" cy="531" r="4.5" />
+    <circle class="mrq-node" cx="218.5" cy="531" r="4.5" />
+    <circle class="mrq-node" cx="677.5" cy="531" r="4.5" />
     <g class="crd-icon quiet" transform="translate(437 0) scale(0.9167)">
       <path d="M7 8l-4 4l4 4" />
       <path d="M17 8l4 4l-4 4" />
@@ -230,7 +230,7 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
     </g>
     <text class="crd-heading" x="448" y="58" text-anchor="middle">Your application</text>
     <text class="crd-summary" x="448" y="82" text-anchor="middle">The business problem.</text>
-    <rect class="mrq-glass" x="0" y="144" width="437" height="138" rx="14" />
+    <rect class="mrq-glass" x="0" y="144" width="437" height="145" rx="14" />
     <rect class="mrq-edge" x="28" y="143.5" width="381" height="1.6" rx="0" />
     <rect class="crd-tint" x="18" y="162" width="34" height="34" rx="10" />
     <g class="crd-icon" transform="translate(26 170) scale(0.75)">
@@ -241,7 +241,7 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
     <rect class="mrq-pill" x="18" y="202" width="94.8" height="22" rx="11" />
     <text class="mrq-code" x="28" y="217" text-anchor="start">identities/</text>
     <text class="pic-text" x="18" y="248" text-anchor="start">Who the agent is, its roles, voice and rules.</text>
-    <rect class="mrq-glass" x="459" y="144" width="437" height="138" rx="14" />
+    <rect class="mrq-glass" x="459" y="144" width="437" height="145" rx="14" />
     <rect class="mrq-edge" x="487" y="143.5" width="381" height="1.6" rx="0" />
     <rect class="crd-tint" x="477" y="162" width="34" height="34" rx="10" />
     <g class="crd-icon" transform="translate(485 170) scale(0.75)">
@@ -252,9 +252,9 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
     </g>
     <text class="crd-name" x="477" y="220" text-anchor="start">Everything an agent can do, as packages your own</text>
     <text class="crd-name" x="477" y="241" text-anchor="start">program names</text>
-    <text class="pic-text" x="477" y="262" text-anchor="start">What the agent can do through tools.</text>
-    <rect class="crd-badge" x="424" y="334" width="48" height="48" rx="14" />
-    <g class="crd-badge-icon" transform="translate(436 346) scale(1)">
+    <text class="pic-text" x="477" y="269" text-anchor="start">What the agent can do through tools.</text>
+    <rect class="crd-badge" x="424" y="341" width="48" height="48" rx="14" />
+    <g class="crd-badge-icon" transform="translate(436 353) scale(1)">
       <path d="M5 5m0 1a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-12a1 1 0 0 1 -1 -1z" />
       <path d="M9 9h6v6h-6z" />
       <path d="M3 10h2" />
@@ -266,40 +266,40 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <path d="M14 21v-2" />
       <path d="M10 21v-2" />
     </g>
-    <text class="crd-headline" x="448" y="426" text-anchor="middle">Core engine</text>
-    <rect class="mrq-pill" x="385" y="442" width="126" height="24" rx="12" />
-    <text class="mrq-code" x="448" y="458" text-anchor="middle">LouisAgent.Core</text>
-    <text class="crd-summary" x="448" y="494" text-anchor="middle">The loop and its guards.</text>
-    <rect class="mrq-glass" x="0" y="556" width="437" height="96" rx="14" />
-    <rect class="mrq-edge" x="28" y="555.5" width="381" height="1.6" rx="0" />
-    <rect class="crd-tint" x="18" y="574" width="34" height="34" rx="10" />
-    <g class="crd-icon" transform="translate(26 582) scale(0.75)">
+    <text class="crd-headline" x="448" y="433" text-anchor="middle">Core engine</text>
+    <rect class="mrq-pill" x="385" y="449" width="126" height="24" rx="12" />
+    <text class="mrq-code" x="448" y="465" text-anchor="middle">LouisAgent.Core</text>
+    <text class="crd-summary" x="448" y="501" text-anchor="middle">The loop and its guards.</text>
+    <rect class="mrq-glass" x="0" y="563" width="437" height="96" rx="14" />
+    <rect class="mrq-edge" x="28" y="562.5" width="381" height="1.6" rx="0" />
+    <rect class="crd-tint" x="18" y="581" width="34" height="34" rx="10" />
+    <g class="crd-icon" transform="translate(26 589) scale(0.75)">
       <path d="M6.657 18c-2.572 0 -4.657 -2.007 -4.657 -4.483c0 -2.475 2.085 -4.482 4.657 -4.482c.393 -1.762 1.794 -3.2 3.675 -3.773c1.88 -.572 3.956 -.193 5.444 1c1.488 1.19 2.162 3.007 1.77 4.769h.99c1.913 0 3.464 1.56 3.464 3.486c0 1.927 -1.551 3.487 -3.465 3.487h-11.878" />
     </g>
-    <text class="crd-name" x="64" y="597" text-anchor="start">Model providers</text>
-    <text class="pic-text" x="18" y="632" text-anchor="start">Claude, Ollama and others.</text>
-    <rect class="mrq-glass" x="459" y="556" width="437" height="96" rx="14" />
-    <rect class="mrq-edge" x="487" y="555.5" width="381" height="1.6" rx="0" />
-    <rect class="crd-tint" x="477" y="574" width="34" height="34" rx="10" />
-    <g class="crd-icon" transform="translate(485 582) scale(0.75)">
+    <text class="crd-name" x="64" y="604" text-anchor="start">Model providers</text>
+    <text class="pic-text" x="18" y="639" text-anchor="start">Claude, Ollama and others.</text>
+    <rect class="mrq-glass" x="459" y="563" width="437" height="96" rx="14" />
+    <rect class="mrq-edge" x="487" y="562.5" width="381" height="1.6" rx="0" />
+    <rect class="crd-tint" x="477" y="581" width="34" height="34" rx="10" />
+    <g class="crd-icon" transform="translate(485 589) scale(0.75)">
       <path d="M7 12l5 5l10 -10" />
       <path d="M2 12l5 5m5 -5l5 -5" />
     </g>
-    <text class="crd-name" x="523" y="597" text-anchor="start">Evaluation</text>
-    <text class="pic-text" x="477" y="632" text-anchor="start">Recorded runs and traces.</text>
-    <rect class="crd-quiet" x="0" y="678" width="896" height="74" rx="14" />
-    <g class="crd-icon quiet" transform="translate(20 698) scale(0.75)">
+    <text class="crd-name" x="523" y="604" text-anchor="start">Evaluation</text>
+    <text class="pic-text" x="477" y="639" text-anchor="start">Recorded runs and traces.</text>
+    <rect class="crd-quiet" x="0" y="685" width="896" height="74" rx="14" />
+    <g class="crd-icon quiet" transform="translate(20 705) scale(0.75)">
       <path d="M14 3v4a1 1 0 0 0 1 1h4" />
       <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z" />
       <path d="M9 9l1 0" />
       <path d="M9 13l6 0" />
       <path d="M9 17l6 0" />
     </g>
-    <text class="crd-name quiet" x="50" y="712" text-anchor="start">What else it has</text>
-    <text class="pic-text" x="20" y="738" text-anchor="start">A part no link touches.</text>
+    <text class="crd-name quiet" x="50" y="719" text-anchor="start">What else it has</text>
+    <text class="pic-text" x="20" y="745" text-anchor="start">A part no link touches.</text>
   </g>
-  <rect class="mrq-rule" x="0" y="816" width="896" height="1" rx="0" />
+  <rect class="mrq-rule" x="0" y="823" width="896" height="1" rx="0" />
   <g class="pic-brand" transform="translate(0 0)">
-    <text class="pic-name" x="880" y="838" text-anchor="end" aria-label="louis-agent">l<tspan class="pic-mark" dy="1.5">•</tspan><tspan dy="-1.5">uis-agent</tspan></text>
+    <text class="pic-name" x="880" y="845" text-anchor="end" aria-label="louis-agent">l<tspan class="pic-mark" dy="1.5">•</tspan><tspan dy="-1.5">uis-agent</tspan></text>
   </g>
 </svg>

@@ -3,7 +3,6 @@ using LouisAgent.Diagrams.Cards;
 using LouisAgent.Diagrams.Engine.Cards.Placed;
 using LouisAgent.Diagrams.Engine.Cards.Sizes;
 using LouisAgent.Diagrams.Engine.Geometry;
-using LouisAgent.Diagrams.Engine.Words;
 
 namespace LouisAgent.Diagrams.Engine.Svg.Renderers.Parts.Overview;
 
@@ -23,7 +22,7 @@ internal static class OverviewCards
     private const double Badge = 48, BadgeIcon = 24, HeadingIcon = 22, PillHeight = 24, PillDrop = 16, PillPad = 12;
 
     /// <summary>A card's corner, a glass card's tinted badge, its corner and the icon in it, and its pill.</summary>
-    private const double Corner = 14, Tint = 34, TintCorner = 10, TintIcon = 18, CodeHeight = 22, CodePad = 10;
+    private const double Corner = 14, Tint = 34, TintCorner = 10, TintIcon = 18, CodeHeight = 22;
 
     /// <summary>
     /// Where a glass card's title stands beside its badge, how far in its accent starts along its top, and where
@@ -33,9 +32,6 @@ internal static class OverviewCards
 
     /// <summary>Where a code name's words stand in its pill, under a headline's title and in a plain card.</summary>
     private const double PillLine = 16, CodeLine = 15;
-
-    /// <summary>A code name, in its 11px code font.</summary>
-    private static readonly Face Code = new(6.8);
 
     /// <summary>One card, where the layout put it.</summary>
     public static void Draw(SvgWriter writer, PlacedCard card, IGeometry geometry)
@@ -77,7 +73,7 @@ internal static class OverviewCards
         double under = titleY;
         if (card.Card.Code is { } code)
         {
-            double width = Code.Width(code) + 2 * PillPad;
+            double width = CardSizes.CodeFace.Width(code) + 2 * PillPad;
             var pill = geometry.Box(centre - width / 2, titleY + PillDrop, width, PillHeight);
             writer.Box(pill, pill.HalfHeight, "mrq-pill").Text(centre, pill.Top + PillLine, code, "mrq-code");
             under += CardSizes.PillRoom;
@@ -105,13 +101,13 @@ internal static class OverviewCards
         for (int at = 0; at < titles; at++)
         {
             (double x, double y) = card.TitleBelow
-                ? (left, box.Top + CardSizes.Head + CardSizes.TextTop + CardSizes.TitleLine * at)
+                ? (left, box.Top + CardSizes.TitleBelowLine(at))
                 : (box.Left + CardSizes.TitleLeft, box.Top + TitleDrop);
             writer.Text(x, y, card.TitleLines[at], "crd-name", "start");
         }
 
-        double top = box.Top + CardSizes.Head + (card.TitleBelow ? CardSizes.TitleLine * titles : 0);
-        double code = Pill(writer, card, geometry, left, top, CardSizes.CodeRoom);
+        double top = box.Top + CardSizes.Head + CardSizes.TitleBelowRoom(card.TitleBelow, titles);
+        double code = Pills(writer, card, geometry, left, top, CardSizes.CodeRoom);
         for (int at = 0; at < card.TextLines.Count; at++)
             writer.Text(left, top + code + CardSizes.TextTop + CardSizes.TextLine * at, card.TextLines[at], "pic-text",
                 "start");
@@ -133,26 +129,31 @@ internal static class OverviewCards
                 card.TitleLines[at], "crd-name quiet", "start");
 
         double more = CardSizes.QuietTitleLine * Math.Max(0, titles - 1);
-        double code = Pill(writer, card, geometry, left, box.Top + QuietPill + more, CardSizes.QuietCodeRoom);
+        double code = Pills(writer, card, geometry, left, box.Top + QuietPill + more, CardSizes.QuietCodeRoom);
         for (int at = 0; at < card.TextLines.Count; at++)
             writer.Text(left, box.Top + CardSizes.QuietText + more + code + CardSizes.QuietLine * at,
                 card.TextLines[at], "pic-text", "start");
     }
 
     /// <summary>
-    /// A plain card's code name in a pill, from the card's left, and the room it took. Nothing for a card with no
-    /// code name.
+    /// A plain card's code name, a pill for each of its lines one under the other, from the card's left, and the
+    /// room they took. Nothing for a card with no code name.
     /// </summary>
-    private static double Pill(SvgWriter writer, PlacedCard card, IGeometry geometry, double left, double top,
+    private static double Pills(SvgWriter writer, PlacedCard card, IGeometry geometry, double left, double top,
         double room)
     {
-        if (card.Card.Code is not { } code) return 0;
+        for (int at = 0; at < card.CodeLines.Count; at++)
+        {
+            string line = card.CodeLines[at];
+            double y = top + room * at;
+            var pill = geometry.Box(left, y, CardSizes.CodeFace.Width(line) + 2 * CardSizes.CodePad, CodeHeight);
+            writer.Box(pill, pill.HalfHeight, "mrq-pill")
+                .Text(left + CardSizes.CodePad, y + CodeLine, line, "mrq-code", "start");
+        }
 
-        var pill = geometry.Box(left, top, Code.Width(code) + 2 * CodePad, CodeHeight);
-        writer.Box(pill, pill.HalfHeight, "mrq-pill").Text(left + CodePad, top + CodeLine, code, "mrq-code", "start");
-        return room;
+        return room * card.CodeLines.Count;
     }
 
-    /// <summary>A part's class, with its card's tone after it when the card names one (F164.1).</summary>
+    /// <summary>A part's class, with its card's tone after it when the card names one.</summary>
     private static string Toned(string cls, Card card) => card.Tone is { } tone ? $"{cls} tone-{tone.Wire()}" : cls;
 }

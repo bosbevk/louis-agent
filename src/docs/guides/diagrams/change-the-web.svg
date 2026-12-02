@@ -1,4 +1,4 @@
-<svg viewBox="-24 -24 944 731" width="944" height="731" role="img" aria-label="Change the framework's web at a glance" xmlns="http://www.w3.org/2000/svg">
+<svg viewBox="-24 -24 944 738" width="944" height="738" role="img" aria-label="Change the framework's web at a glance" xmlns="http://www.w3.org/2000/svg">
   <title>Change the framework's web at a glance</title>
   <style>svg {
   --ground: #ffffff; --line: #d9dce0; --text: #15171a; --quiet: #5f656d; --chip: #eceef1; --accent: #3b6fc4; --blue-fill: #e3ecfa; --blue-line: #3b78e7; --blue-ink: #1d4ea6; --green-fill: #e2f3e7; --green-line: #2fa354; --green-ink: #17703a; --violet-fill: #e2dfff; --violet-line: #6b4dff; --violet-ink: #3a22c4; --teal-fill: #def2ef; --teal-line: #22a596; --teal-ink: #116f64; --red-fill: #f9e1e6; --red-line: #e2456c; --red-ink: #a51d42; --amber-fill: #fbeedd; --amber-line: #ef9a2d; --amber-ink: #a35d0c;
@@ -198,7 +198,7 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <stop class="mrq-glass-1" offset="1" />
     </linearGradient>
   </defs>
-  <rect class="ground" x="-24" y="-24" width="944" height="731" rx="14" />
+  <rect class="ground" x="-24" y="-24" width="944" height="738" rx="14" />
   <g class="drawing" transform="translate(0 0)">
     <path class="mrq-light" d="M-22 126a470 210 0 1 0 940 0a470 210 0 1 0 -940 0Z" />
     <text class="mrq-title" x="16" y="14" text-anchor="start">Change the framework's web at a glance</text>
@@ -232,7 +232,7 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <rect class="mrq-pill" x="388.4" y="108" width="119.2" height="24" rx="12" />
       <text class="mrq-code" x="448" y="124" text-anchor="middle">LouisAgent.Web</text>
       <text class="crd-summary" x="448" y="160" text-anchor="middle">The Razor class library every site is built on.</text>
-      <rect class="mrq-glass" x="0" y="222" width="207.5" height="184" rx="14" />
+      <rect class="mrq-glass" x="0" y="222" width="207.5" height="191" rx="14" />
       <rect class="mrq-edge" x="28" y="221.5" width="151.5" height="1.6" rx="0" />
       <rect class="crd-tint" x="18" y="240" width="34" height="34" rx="10" />
       <g class="crd-icon" transform="translate(26 248) scale(0.75)">
@@ -246,7 +246,7 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <text class="mrq-code" x="28" y="295" text-anchor="start">Api/AgentApi</text>
       <text class="pic-text" x="18" y="326" text-anchor="start">The only code that calls the</text>
       <text class="pic-text" x="18" y="344" text-anchor="start">API.</text>
-      <rect class="mrq-glass" x="229.5" y="222" width="207.5" height="184" rx="14" />
+      <rect class="mrq-glass" x="229.5" y="222" width="207.5" height="191" rx="14" />
       <rect class="mrq-edge" x="257.5" y="221.5" width="151.5" height="1.6" rx="0" />
       <rect class="crd-tint" x="247.5" y="240" width="34" height="34" rx="10" />
       <g class="crd-icon" transform="translate(255.5 248) scale(0.75)">
@@ -255,11 +255,11 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
         <path d="M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-5l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12z" />
       </g>
       <text class="crd-name" x="247.5" y="298" text-anchor="start">The chat and a turn</text>
-      <rect class="mrq-pill" x="247.5" y="301" width="60.8" height="22" rx="11" />
-      <text class="mrq-code" x="257.5" y="316" text-anchor="start">Chats/</text>
-      <text class="pic-text" x="247.5" y="347" text-anchor="start">The stream folded into a</text>
-      <text class="pic-text" x="247.5" y="365" text-anchor="start">Turn.</text>
-      <rect class="mrq-glass" x="459" y="222" width="207.5" height="184" rx="14" />
+      <rect class="mrq-pill" x="247.5" y="308" width="60.8" height="22" rx="11" />
+      <text class="mrq-code" x="257.5" y="323" text-anchor="start">Chats/</text>
+      <text class="pic-text" x="247.5" y="354" text-anchor="start">The stream folded into a</text>
+      <text class="pic-text" x="247.5" y="372" text-anchor="start">Turn.</text>
+      <rect class="mrq-glass" x="459" y="222" width="207.5" height="191" rx="14" />
       <rect class="mrq-edge" x="487" y="221.5" width="151.5" height="1.6" rx="0" />
       <rect class="crd-tint" x="477" y="240" width="34" height="34" rx="10" />
       <g class="crd-icon" transform="translate(485 248) scale(0.75)">
@@ -272,7 +272,7 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <text class="mrq-code" x="487" y="295" text-anchor="start">Components/</text>
       <text class="pic-text" x="477" y="326" text-anchor="start">From the chat's frame to a</text>
       <text class="pic-text" x="477" y="344" text-anchor="start">site's bands.</text>
-      <rect class="mrq-glass" x="688.5" y="222" width="207.5" height="184" rx="14" />
+      <rect class="mrq-glass" x="688.5" y="222" width="207.5" height="191" rx="14" />
       <rect class="mrq-edge" x="716.5" y="221.5" width="151.5" height="1.6" rx="0" />
       <rect class="crd-tint" x="706.5" y="240" width="34" height="34" rx="10" />
       <g class="crd-icon" transform="translate(714.5 248) scale(0.75)">
@@ -280,42 +280,42 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       </g>
       <text class="crd-name" x="706.5" y="298" text-anchor="start">Words and safe</text>
       <text class="crd-name" x="706.5" y="319" text-anchor="start">markdown</text>
-      <rect class="mrq-pill" x="706.5" y="322" width="54" height="22" rx="11" />
-      <text class="mrq-code" x="716.5" y="337" text-anchor="start">Text/</text>
-      <text class="pic-text" x="706.5" y="368" text-anchor="start">ChatText, and what an answer</text>
-      <text class="pic-text" x="706.5" y="386" text-anchor="start">may load.</text>
-      <rect class="crd-quiet" x="0" y="432" width="437" height="100" rx="14" />
-      <g class="crd-icon quiet" transform="translate(20 452) scale(0.75)">
+      <rect class="mrq-pill" x="706.5" y="329" width="54" height="22" rx="11" />
+      <text class="mrq-code" x="716.5" y="344" text-anchor="start">Text/</text>
+      <text class="pic-text" x="706.5" y="375" text-anchor="start">ChatText, and what an answer</text>
+      <text class="pic-text" x="706.5" y="393" text-anchor="start">may load.</text>
+      <rect class="crd-quiet" x="0" y="439" width="437" height="100" rx="14" />
+      <g class="crd-icon quiet" transform="translate(20 459) scale(0.75)">
         <path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065z" />
         <path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" />
       </g>
-      <text class="crd-name quiet" x="50" y="466" text-anchor="start">Styles and scripts</text>
-      <text class="pic-text" x="20" y="492" text-anchor="start">Beside their component, or shared under Styles/web/ and</text>
-      <text class="pic-text" x="20" y="509" text-anchor="start">wwwroot/js/.</text>
-      <rect class="crd-quiet" x="459" y="432" width="437" height="100" rx="14" />
-      <g class="crd-icon quiet" transform="translate(479 452) scale(0.75)">
+      <text class="crd-name quiet" x="50" y="473" text-anchor="start">Styles and scripts</text>
+      <text class="pic-text" x="20" y="499" text-anchor="start">Beside their component, or shared under Styles/web/ and</text>
+      <text class="pic-text" x="20" y="516" text-anchor="start">wwwroot/js/.</text>
+      <rect class="crd-quiet" x="459" y="439" width="437" height="100" rx="14" />
+      <g class="crd-icon quiet" transform="translate(479 459) scale(0.75)">
         <path d="M9 7m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" />
         <path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" />
         <path d="M16 3.13a4 4 0 0 1 0 7.75" />
         <path d="M21 21v-2a4 4 0 0 0 -3 -3.85" />
       </g>
-      <text class="crd-name quiet" x="509" y="466" text-anchor="start">The account pages</text>
-      <rect class="mrq-pill" x="479" y="476" width="176.4" height="22" rx="11" />
-      <text class="mrq-code" x="489" y="491" text-anchor="start">LouisAgent.Web.Accounts</text>
-      <text class="pic-text" x="479" y="518" text-anchor="start">An area a site names.</text>
+      <text class="crd-name quiet" x="509" y="473" text-anchor="start">The account pages</text>
+      <rect class="mrq-pill" x="479" y="483" width="176.4" height="22" rx="11" />
+      <text class="mrq-code" x="489" y="498" text-anchor="start">LouisAgent.Web.Accounts</text>
+      <text class="pic-text" x="479" y="525" text-anchor="start">An area a site names.</text>
     </g>
-    <rect class="mrq-rule" x="0" y="596" width="896" height="1" rx="0" />
+    <rect class="mrq-rule" x="0" y="603" width="896" height="1" rx="0" />
     <g class="pic-brand" transform="translate(0 0)">
-      <text class="pic-name" x="880" y="618" text-anchor="end" aria-label="louis-agent">l<tspan class="pic-mark" dy="1.5">•</tspan><tspan dy="-1.5">uis-agent</tspan></text>
+      <text class="pic-name" x="880" y="625" text-anchor="end" aria-label="louis-agent">l<tspan class="pic-mark" dy="1.5">•</tspan><tspan dy="-1.5">uis-agent</tspan></text>
     </g>
   </g>
-  <rect class="notebar" x="0" y="646" width="896" height="37" rx="8" />
-  <g class="note-icon" transform="translate(12 656) scale(0.6667)">
+  <rect class="notebar" x="0" y="653" width="896" height="37" rx="8" />
+  <g class="note-icon" transform="translate(12 663) scale(0.6667)">
     <path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" />
     <path d="M12 9h.01" />
     <path d="M11 12h1v4h1" />
   </g>
-  <text class="notes" x="38" y="668">
+  <text class="notes" x="38" y="675">
     <tspan class="note-rest">What would be the same on every site is here; a site brings only its words, brand and data.</tspan>
   </text>
 </svg>
