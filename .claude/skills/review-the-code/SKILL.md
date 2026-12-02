@@ -1,6 +1,6 @@
 ---
 name: review-the-code
-description: Reviews code that is written, a commit, a branch or a pull request, against every ADR and standard of the repo, and reports findings that each name their file, line, rule and fix, for the implementer to fix. Use when Louis asks to review code, a step, a commit, a branch or a pull request, says "review fix merge", or says merge, since every merge asks him first whether to review. Runs only on Opus 5.5 at high effort or Fable 5.2 at medium effort, and asks him whether to review and on which before it starts, and again before a second review. Holds the ask and the check of the model, what is read first, the two passes, what is run, how a finding is ranked, and the review file handed over. A plan is review-a-plan's, and how a site looks is review-a-design's.
+description: Reviews code that is written, a commit, a branch or a pull request, against every ADR and standard of the repo, and reports findings that each name their file, line, rule and fix, for the implementer to fix. Use when Louis asks to review code, a step, a commit, a branch or a pull request, says "review fix merge", or says merge, and after every push, when ship-it starts it without asking. Runs only on Opus 5.5 at high effort, or Fable 5.2 at medium when Louis names it. Holds the check of the model, what is read first, the two passes, what is run, how a finding is ranked, and the review file handed over. A plan is review-a-plan's, and how a site looks is review-a-design's.
 ---
 
 # Review the code
@@ -8,12 +8,11 @@ description: Reviews code that is written, a commit, a branch or a pull request,
 A code review reads a change as it is written, against the plan it answers to and the rules of this repo, and
 says what is wrong, what is missing and what is good. Seven stops come first.
 
-1. **Ask whether, and on which model, and wait.** Louis, 2026-11-30: "the skill should ask me if I want a review
-   or not", before the first review and before any second one (his pick "Both"); and 2026-11-29: "must be
-   executed with Opus 5.5 high or Fable 5.2 medium. When running I must be asked". Before a file is read, ask
-   him on one card: no review, Opus 5.5 high or Fable 5.2 medium. Ask every time. On no, nothing is reviewed.
-2. **Check the pair, and say it.** After his pick, say the model and the effort this session is on, and bring
-   them to the pair he picked (*The model and the effort*). On any other pair there is no review, not even a
+1. **Don't ask whether: it runs.** Louis, 2026-12-02: "no you must do it always after a push auto". `/ship-it`
+   starts it after every push, the fixes' too; his own ask is the yes. On Opus 5.5 high, or Fable 5.2 medium when
+   he names it (2026-11-29: "must be executed with Opus 5.5 high or Fable 5.2 medium").
+2. **Check the pair, and say it.** Before a file is read, say the model and the effort this session is on, and
+   bring them to the pair (*The model and the effort*). On any other pair there is no review, not even a
    first look. The review's first line names the model and the effort it ran on.
 3. **The reviewer never fixes.** Louis, 2026-11-29: "the code reviewer must not make the fixes he must just
    report the fixes and the implementer agent must fix it". The review reads, runs and reports, with the fix for
@@ -27,14 +26,14 @@ says what is wrong, what is missing and what is good. Seven stops come first.
 6. **A choice is a finding, one at a time.** A finding with more than one good answer goes to Louis on its own
    card through `/put-a-finding`, with three options, and is never settled in a fix.
 7. **Code is reviewed by a thread that did not write it** (Louis's pick, 2026-11-29). A thread that wrote the
-   code misses what it assumed. So when the change holds anything but docs and this thread built it, say so
-   and ask for a fresh thread to review it. A docs-only change is reviewed where it was written, and the
+   code misses what it assumed. So when the change holds anything but docs and this thread built it, it starts
+   the review as a fresh subagent on the pair, told the change, its plans, and to change nothing. A docs-only change is reviewed where it was written, and the
    review's first paragraph says the work is this thread's own. It posts the review first, and only then fixes,
    as the implementer. `/ship-it` says what counts as docs.
 
 ## The steps
 
-1. **Ask whether and which, check and say the pair** (stops 1 and 2).
+1. **Check and say the pair** (stops 1 and 2).
 2. **Say what is reviewed**: the commit, the branch or the pull request, its base, and what is left out. Run
    `git fetch origin main`, and read the change as `git diff origin/main...HEAD`, never from a summary of it.
 3. **Read what the change answers to**: its plan in `src/docs/plans/` or its fix doc in `src/docs/fixes/`, its
@@ -55,6 +54,7 @@ this is a guard the review keeps, and the review says what it ran on so Louis ca
 
 | Where | The model is read from | How the pair is set |
 |---|---|---|
+| A subagent a building thread starts | The model and the effort the building thread gave it when it started it, `opus` and `high` | Set when it is started; the review's first line says them |
 | A project thread | The session's own record: the model it is set to, and the one that served the last turn | The thread's own tools switch the model and the effort, on his pick. Both hold from the next call to the model, so check the record again before the first file is read |
 | Rider, or a terminal | What Louis reads from `/status` (the model) and `/effort status` (the effort), since Claude Code gives a skill no value for the model and Claude's own word for it is not a check (his pick, 2026-11-30) | Claude cannot switch itself. Give him the two commands and stop: `/model opus` and `/effort high`, or `/model fable` and `/effort medium`. Then ask him to run `/status` and `/effort status` and say what they show. The review's first line says the pair is as he read it |
 
@@ -159,11 +159,11 @@ thread, or to Louis in Rider. The reviewer commits none of them.
 ## Before a merge
 
 Louis, 2026-11-29: "this code review skill must run before each merge, and the findings must be resolved, then
-merged", and 2026-11-30, that he is asked whether he wants it. The rule is a hard stop in `src/docs/CLAUDE.md`,
-and `/ship-it` holds the merge. Here is what resolved means.
+merged", and 2026-12-02, that it runs after every push without asking him. The rule is a hard stop in
+`src/docs/CLAUDE.md`, and `/ship-it` holds the push's review and the merge. Here is what resolved means.
 
-- The review is of the pull request's last push. After the fixes, ask him again whether to review them (stop
-  1). On yes, read the new commits' diff, run what they touch, and add them to the same review file. A fix that
+- The review is of the pull request's last push. After the fixes are pushed, it runs again on them (stop 1):
+  read the new commits' diff, run what they touch, and add them to the same review file. A fix that
   changes a fact, such as a run re-recorded or a rule moved, is a finding until the docs and write-up saying it do.
 - A finding that blocks the merge is fixed by the implementer and its test passes. A choice has his pick, and the
   pick is built or put in the work log's open rows by his word. A nit is fixed, or he said to leave it.
