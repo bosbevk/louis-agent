@@ -1,0 +1,26 @@
+{
+  "kind": "cards",
+  "title": "FX326 at a glance: the skill's two JSON fields typed as objects",
+  "caption": "The schema says object for both fields; a field sent as text gets its own problem; then the recordings and the trap eval.",
+  "cards": {
+    "rows": [
+      { "cards": [
+        { "id": "fix", "icon": "code", "title": "CreateSkill's draft", "code": "SkillDraft", "look": "highlight",
+          "text": "parameters and example are JSON objects, and the model is told so by the schema itself." }
+      ] },
+      { "cards": [
+        { "id": "schema", "icon": "file", "title": "Typed in the schema",
+          "text": "Both fields carry type object in the schema the model reads (step 1)." },
+        { "id": "text", "icon": "checks", "title": "Text said precisely",
+          "text": "A field sent as a string holding JSON is a problem of its own field, listed with the rest (step 2)." },
+        { "id": "proved", "icon": "chart", "title": "Proved on a real model",
+          "text": "The coding and triage recordings again, and the trap eval: predicted four calls (steps 4 and 5)." }
+      ] }
+    ],
+    "links": [
+      { "from": "fix", "to": "schema" },
+      { "from": "fix", "to": "text" },
+      { "from": "fix", "to": "proved" }
+    ]
+  }
+}
