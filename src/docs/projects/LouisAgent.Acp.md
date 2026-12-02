@@ -65,6 +65,13 @@ the background, and registers each one on the engine as `rider_{name}`, its desc
 where Rider's server is, `Acp:Rider:Endpoint`, whether to ask it at all, `Acp:Rider:AutoDiscover` (on unless it's
 `false`; a container's settings file turns it off), and the path Rider knows the project by, `Acp:Rider:ProjectPath`.
 
+The endpoint is Rider's default port, `http://127.0.0.1:64482`, unless it's set, and a blank counts as not set, so
+an empty key in a launch profile or a compose file still finds Rider. `RiderTools()` binds the section the way every
+part binds its settings: the host's services hold it as options, and a check runs as the host starts, so an
+endpoint that isn't a web address (`rider:1234`, with no `http://`) stops the start and names `Endpoint`, instead
+of the discovery failing quietly in the background later. The discovery itself is handed its settings as the host
+is composed, since it is named then, before the host's services exist.
+
 This lives in the ACP host, not in core, because only Rider's chat needs it. The coding-acp program hands it in
 with `RiderTools()` on the builder, which hands it to `HostServices.Discovery`, `AgentHost.Build` starts it, and no
 other host asks Rider for anything.

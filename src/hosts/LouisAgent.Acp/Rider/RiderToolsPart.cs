@@ -1,6 +1,5 @@
 using LouisAgent.Core.Config.Settings;
 using LouisAgent.Core.Hosting.Builder;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace LouisAgent.Acp.Rider;
 
@@ -8,12 +7,12 @@ namespace LouisAgent.Acp.Rider;
 public static class RiderToolsPart
 {
     /// <summary>
-    /// Names Rider's tool discovery, on the host's <c>Acp:Rider</c> settings, read as the host is composed since the
-    /// discovery is named as itself.
+    /// Names Rider's tool discovery, on the host's <c>Acp:Rider</c> settings, bound and checked as every part's are.
     /// </summary>
     public static LouisAgentBuilder RiderTools(this LouisAgentBuilder agent)
     {
-        agent.Services.AddSingleton(new BoundSection(RiderOptions.Section, typeof(RiderOptions)));
+        // Checked as the host starts, and read now as well, since the discovery is named as the host is composed.
+        SettingsSection.Bind<RiderOptions, RiderOptionsValidator>(agent.Services, RiderOptions.Section);
         return agent.Discovery(new RiderToolDiscovery(RiderOptions.From(agent.Configuration)));
     }
 }

@@ -17,7 +17,7 @@
 | Kind | Done | Open |
 |---|---|---|
 | Features (`F`) | 192 | 79 |
-| Fixes (`FX`) | 305 | 6 |
+| Fixes (`FX`) | 306 | 6 |
 | Cleanups (`CL`) | 59 | 31 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
@@ -351,10 +351,11 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (305 done)
+## Fixes (306 done)
 
 | Id | When | What |
 |---|---|---|
+| FX320 | 2026-12-02 | A blank Rider endpoint is Rider's default port, and Rider's settings are bound and checked at start like every part's |
 | FX319 | 2026-12-02 | FindFiles and SearchWorkspace share one walk that never follows a link and skips build output |
 | FX318 | 2026-12-01 | The guide's site map names only the work log as /now's fallback, since the to-do list is gone |
 | FX317 | 2026-12-01 | /now's busy heading names the milestone the work belongs to and when it is expected, and the milestones row shows only the ones ahead |

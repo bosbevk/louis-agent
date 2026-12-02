@@ -40,4 +40,9 @@ public class RiderOptionsTests
         Assert.That((options.Endpoint, options.AutoDiscover, options.ProjectPath, blank.ProjectPath),
             Is.EqualTo(("http://rider:1234/", false, "/home/louis/repo", (string?)null)));
     }
+
+    /// <summary>A blank endpoint is none, so Rider is asked on its default port.</summary>
+    [Test]
+    public void ABlankEndpoint_IsRidersDefaultPort() =>
+        Assert.That(With(("Endpoint", " ")).Endpoint, Is.EqualTo(RiderOptions.DefaultEndpoint));
 }

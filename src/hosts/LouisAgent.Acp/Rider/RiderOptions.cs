@@ -1,5 +1,7 @@
 using LouisAgent.Composition.Settings;
 using Microsoft.Extensions.Configuration;
+// The data annotations' Url, the one the options validator reads.
+using SettingAddress = System.ComponentModel.DataAnnotations.UrlAttribute;
 
 namespace LouisAgent.Acp.Rider;
 
@@ -16,8 +18,13 @@ public sealed class RiderOptions
     /// <summary>Rider's MCP server, on its default port, on this machine.</summary>
     public const string DefaultEndpoint = "http://127.0.0.1:64482";
 
-    /// <summary>Rider's MCP endpoint; its default port unless set.</summary>
-    public string Endpoint { get; set; } = DefaultEndpoint;
+    /// <summary>Rider's MCP endpoint, a web address; its default port unless set, a blank too.</summary>
+    [SettingAddress]
+    public string Endpoint
+    {
+        get;
+        set => field = SettingText.Given(value) ?? DefaultEndpoint;
+    } = DefaultEndpoint;
 
     /// <summary>Whether to ask Rider for its tools at start-up; on unless set false.</summary>
     public bool AutoDiscover { get; set; } = true;

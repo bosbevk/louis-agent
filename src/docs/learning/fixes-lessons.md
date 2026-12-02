@@ -1298,6 +1298,21 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX320 · A rule test sees only the parts that go through the door it watches
+
+Before CL81, Rider's three settings came from environment variables, and a blank one counted as unset, so a blank
+endpoint fell back to Rider's default port. CL81 moved them into a bound section, and the endpoint became a plain
+property: a blank key now replaced the default with nothing, and Rider's tools were lost with only a warning in the
+log. The project already had a test that a blank in a program's settings means none, and it ran over the ACP host.
+It still missed this, for two reasons. It only blanks what the committed file holds, and the file holds the real
+address. And it reads each section through the options system, which Rider's settings never went through, since the
+part recorded its section by hand. So the test read an unregistered type on both sides of its comparison and saw no
+difference. Binding Rider's settings the way every other part does, with the endpoint treating a blank as unset and
+a check that refuses an address with no scheme, put them in front of both the start-up check and the rule test. The
+lesson is that a rule test guards the parts that go through the door it watches, so a part that takes a side door
+needs to be brought round to the front, not given a test of its own. Skill 18 (testing and shipping: a guard is only
+as wide as the path it reads).
+
 ## FX319 · A filter after the walk can't keep the walk at home
 
 The workspace's edge was held in two places that disagreed. The boundary refuses any path that goes through a
