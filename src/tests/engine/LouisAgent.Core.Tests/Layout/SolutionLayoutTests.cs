@@ -132,6 +132,18 @@ public class SolutionLayoutTests
         });
     }
 
+    /// <summary>
+    /// The projects built where no props may be above them keep naming their own framework: the starter's site, which
+    /// <c>dotnet new</c> copies out, and the samples the coding agent builds in its containers.
+    /// </summary>
+    [TestCase(StarterSite)]
+    [TestCase("demos/louis-agent/samples/invoice-matcher/InvoiceMatcher/InvoiceMatcher.csproj")]
+    [TestCase("demos/louis-agent/samples/invoice-matcher/InvoiceMatcher.Tests/InvoiceMatcher.Tests.csproj")]
+    [TestCase("demos/louis-agent/samples/order-service/src/OrderService/OrderService.csproj")]
+    [TestCase("demos/louis-agent/samples/order-service/tests/OrderService.Tests/OrderService.Tests.csproj")]
+    public void AProjectBuiltOutside_NamesItsOwnFramework(string project) =>
+        Assert.That(File.ReadAllText(Path.Combine(TestPaths.RepoRoot, project)), Does.Contain("<TargetFramework>"));
+
     /// <summary>The project <c>dotnet new louis-site</c> is made from, which names its own framework.</summary>
     private const string StarterSite = "demos/starter/web/LouisAgent.Starter/LouisAgent.Starter.csproj";
 

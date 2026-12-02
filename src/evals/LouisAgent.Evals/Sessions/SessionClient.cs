@@ -28,8 +28,10 @@ public sealed class SessionClient(HttpClient http)
     /// <summary>Opens a session as the request says, and hands back its id.</summary>
     public async Task<string> OpenAsync(CreateSessionRequest request, CancellationToken cancellationToken = default)
     {
-        // Sent without the stop: a stop that lands while the API answers would throw away the answer of a session
-        // the API has already opened. The caller's next step takes the stop, once it holds the id to close.
+        // A run already stopped opens nothing. Once sent, the open goes without the stop: a stop that lands while the
+        // API answers would throw away the answer of a session the API has already opened. The caller's next step
+        // takes the stop, once it holds the id to close.
+        cancellationToken.ThrowIfCancellationRequested();
         using var response = await http.PostAsJsonAsync(Sessions, request, JsonSerializerOptions.Web,
             CancellationToken.None);
         await EnsureSuccessAsync(response, cancellationToken);
