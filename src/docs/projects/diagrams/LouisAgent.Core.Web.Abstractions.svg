@@ -1,4 +1,4 @@
-<svg viewBox="-24 -24 944 658" width="944" height="658" role="img" aria-label="LouisAgent.Core.Web.Abstractions: the overview" xmlns="http://www.w3.org/2000/svg">
+<svg viewBox="-24 -24 944 693" width="944" height="693" role="img" aria-label="LouisAgent.Core.Web.Abstractions: the overview" xmlns="http://www.w3.org/2000/svg">
   <title>LouisAgent.Core.Web.Abstractions: the overview</title>
   <style>svg {
   --ground: #ffffff; --line: #d9dce0; --text: #15171a; --quiet: #5f656d; --chip: #eceef1; --accent: #3b6fc4; --blue-fill: #e3ecfa; --blue-line: #3b78e7; --blue-ink: #1d4ea6; --green-fill: #e2f3e7; --green-line: #2fa354; --green-ink: #17703a; --violet-fill: #e2dfff; --violet-line: #6b4dff; --violet-ink: #3a22c4; --teal-fill: #def2ef; --teal-line: #22a596; --teal-ink: #116f64; --red-fill: #f9e1e6; --red-line: #e2456c; --red-ink: #a51d42; --amber-fill: #fbeedd; --amber-line: #ef9a2d; --amber-ink: #a35d0c;
@@ -198,7 +198,7 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <stop class="mrq-glass-1" offset="1" />
     </linearGradient>
   </defs>
-  <rect class="ground" x="-24" y="-24" width="944" height="658" rx="14" />
+  <rect class="ground" x="-24" y="-24" width="944" height="693" rx="14" />
   <g class="drawing" transform="translate(0 0)">
     <path class="mrq-light" d="M-22 126a470 210 0 1 0 940 0a470 210 0 1 0 -940 0Z" />
     <text class="mrq-title" x="16" y="14" text-anchor="start">LouisAgent.Core.Web.Abstractions: the overview</text>
@@ -234,7 +234,7 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <rect class="mrq-pill" x="303.4" y="108" width="289.2" height="24" rx="12" />
       <text class="mrq-code" x="448" y="124" text-anchor="middle">references LouisAgent.Abstractions only</text>
       <text class="crd-summary" x="448" y="160" text-anchor="middle">The web's shared parts, on the contracts and never on the engine, so a pack may take it.</text>
-      <rect class="mrq-glass" x="0" y="222" width="207.5" height="220" rx="14" />
+      <rect class="mrq-glass" x="0" y="222" width="207.5" height="255" rx="14" />
       <rect class="mrq-edge" x="28" y="221.5" width="151.5" height="1.6" rx="0" />
       <rect class="crd-tint" x="18" y="240" width="34" height="34" rx="10" />
       <g class="crd-icon" transform="translate(26 248) scale(0.75)">
@@ -243,12 +243,14 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
         <path d="M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-5l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12z" />
       </g>
       <text class="crd-name" x="64" y="263" text-anchor="start">The web's texts</text>
-      <rect class="mrq-pill" x="18" y="280" width="230.8" height="22" rx="11" />
-      <text class="mrq-code" x="28" y="295" text-anchor="start">WebToolMessage, Messages/Holes/</text>
-      <text class="pic-text" x="18" y="326" text-anchor="start">Every text a web tool or a</text>
-      <text class="pic-text" x="18" y="344" text-anchor="start">provider answers with, each</text>
-      <text class="pic-text" x="18" y="362" text-anchor="start">with its holes record.</text>
-      <rect class="mrq-glass" x="229.5" y="222" width="207.5" height="220" rx="14" />
+      <rect class="mrq-pill" x="18" y="280" width="122" height="22" rx="11" />
+      <text class="mrq-code" x="28" y="295" text-anchor="start">WebToolMessage,</text>
+      <rect class="mrq-pill" x="18" y="308" width="122" height="22" rx="11" />
+      <text class="mrq-code" x="28" y="323" text-anchor="start">Messages/Holes/</text>
+      <text class="pic-text" x="18" y="354" text-anchor="start">Every text a web tool or a</text>
+      <text class="pic-text" x="18" y="372" text-anchor="start">provider answers with, each</text>
+      <text class="pic-text" x="18" y="390" text-anchor="start">with its holes record.</text>
+      <rect class="mrq-glass" x="229.5" y="222" width="207.5" height="255" rx="14" />
       <rect class="mrq-edge" x="257.5" y="221.5" width="151.5" height="1.6" rx="0" />
       <rect class="crd-tint" x="247.5" y="240" width="34" height="34" rx="10" />
       <g class="crd-icon" transform="translate(255.5 248) scale(0.75)">
@@ -257,12 +259,14 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       </g>
       <text class="crd-name" x="247.5" y="298" text-anchor="start">The providers a host</text>
       <text class="crd-name" x="247.5" y="319" text-anchor="start">names</text>
-      <rect class="mrq-pill" x="247.5" y="322" width="285.2" height="22" rx="11" />
-      <text class="mrq-code" x="257.5" y="337" text-anchor="start">WebSearchProviderKind, PageRendererKind</text>
-      <text class="pic-text" x="247.5" y="368" text-anchor="start">The search engines and the</text>
-      <text class="pic-text" x="247.5" y="386" text-anchor="start">page renderers a setting may</text>
-      <text class="pic-text" x="247.5" y="404" text-anchor="start">name.</text>
-      <rect class="mrq-glass" x="459" y="222" width="207.5" height="220" rx="14" />
+      <rect class="mrq-pill" x="247.5" y="329" width="169.6" height="22" rx="11" />
+      <text class="mrq-code" x="257.5" y="344" text-anchor="start">WebSearchProviderKind,</text>
+      <rect class="mrq-pill" x="247.5" y="357" width="128.8" height="22" rx="11" />
+      <text class="mrq-code" x="257.5" y="372" text-anchor="start">PageRendererKind</text>
+      <text class="pic-text" x="247.5" y="403" text-anchor="start">The search engines and the</text>
+      <text class="pic-text" x="247.5" y="421" text-anchor="start">page renderers a setting may</text>
+      <text class="pic-text" x="247.5" y="439" text-anchor="start">name.</text>
+      <rect class="mrq-glass" x="459" y="222" width="207.5" height="255" rx="14" />
       <rect class="mrq-edge" x="487" y="221.5" width="151.5" height="1.6" rx="0" />
       <rect class="crd-tint" x="477" y="240" width="34" height="34" rx="10" />
       <g class="crd-icon" transform="translate(485 248) scale(0.75)">
@@ -273,13 +277,17 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
         <path d="M21 6l0 13" />
       </g>
       <text class="crd-name" x="523" y="263" text-anchor="start">Reading a page</text>
-      <rect class="mrq-pill" x="477" y="280" width="244.4" height="22" rx="11" />
-      <text class="mrq-code" x="487" y="295" text-anchor="start">HtmlText, JsonLdBlocks, LeadImage</text>
-      <text class="pic-text" x="477" y="326" text-anchor="start">A page's HTML as text, the</text>
-      <text class="pic-text" x="477" y="344" text-anchor="start">data it publishes for</text>
-      <text class="pic-text" x="477" y="362" text-anchor="start">machines, and its lead</text>
-      <text class="pic-text" x="477" y="380" text-anchor="start">photo.</text>
-      <rect class="mrq-glass" x="688.5" y="222" width="207.5" height="220" rx="14" />
+      <rect class="mrq-pill" x="477" y="280" width="81.2" height="22" rx="11" />
+      <text class="mrq-code" x="487" y="295" text-anchor="start">HtmlText,</text>
+      <rect class="mrq-pill" x="477" y="308" width="108.4" height="22" rx="11" />
+      <text class="mrq-code" x="487" y="323" text-anchor="start">JsonLdBlocks,</text>
+      <rect class="mrq-pill" x="477" y="336" width="81.2" height="22" rx="11" />
+      <text class="mrq-code" x="487" y="351" text-anchor="start">LeadImage</text>
+      <text class="pic-text" x="477" y="382" text-anchor="start">A page's HTML as text, the</text>
+      <text class="pic-text" x="477" y="400" text-anchor="start">data it publishes for</text>
+      <text class="pic-text" x="477" y="418" text-anchor="start">machines, and its lead</text>
+      <text class="pic-text" x="477" y="436" text-anchor="start">photo.</text>
+      <rect class="mrq-glass" x="688.5" y="222" width="207.5" height="255" rx="14" />
       <rect class="mrq-edge" x="716.5" y="221.5" width="151.5" height="1.6" rx="0" />
       <rect class="crd-tint" x="706.5" y="240" width="34" height="34" rx="10" />
       <g class="crd-icon" transform="translate(714.5 248) scale(0.75)">
@@ -287,29 +295,31 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       </g>
       <text class="crd-name" x="706.5" y="298" text-anchor="start">When the web isn't</text>
       <text class="crd-name" x="706.5" y="319" text-anchor="start">there</text>
-      <rect class="mrq-pill" x="706.5" y="322" width="237.6" height="22" rx="11" />
-      <text class="mrq-code" x="716.5" y="337" text-anchor="start">WebSearchException, Unavailable…</text>
-      <text class="pic-text" x="706.5" y="368" text-anchor="start">What a part throws when it</text>
-      <text class="pic-text" x="706.5" y="386" text-anchor="start">fails, and the stand-ins</text>
-      <text class="pic-text" x="706.5" y="404" text-anchor="start">that say why it isn't set</text>
-      <text class="pic-text" x="706.5" y="422" text-anchor="start">up.</text>
+      <rect class="mrq-pill" x="706.5" y="329" width="149.2" height="22" rx="11" />
+      <text class="mrq-code" x="716.5" y="344" text-anchor="start">WebSearchException,</text>
+      <rect class="mrq-pill" x="706.5" y="357" width="101.6" height="22" rx="11" />
+      <text class="mrq-code" x="716.5" y="372" text-anchor="start">Unavailable…</text>
+      <text class="pic-text" x="706.5" y="403" text-anchor="start">What a part throws when it</text>
+      <text class="pic-text" x="706.5" y="421" text-anchor="start">fails, and the stand-ins</text>
+      <text class="pic-text" x="706.5" y="439" text-anchor="start">that say why it isn't set</text>
+      <text class="pic-text" x="706.5" y="457" text-anchor="start">up.</text>
     </g>
-    <rect class="mrq-rule" x="0" y="506" width="896" height="1" rx="0" />
+    <rect class="mrq-rule" x="0" y="541" width="896" height="1" rx="0" />
     <g class="pic-brand" transform="translate(0 0)">
-      <text class="pic-name" x="880" y="528" text-anchor="end" aria-label="louis-agent">l<tspan class="pic-mark" dy="1.5">•</tspan><tspan dy="-1.5">uis-agent</tspan></text>
+      <text class="pic-name" x="880" y="563" text-anchor="end" aria-label="louis-agent">l<tspan class="pic-mark" dy="1.5">•</tspan><tspan dy="-1.5">uis-agent</tspan></text>
     </g>
   </g>
-  <rect class="notebar" x="0" y="556" width="896" height="54" rx="8" />
-  <g class="note-icon" transform="translate(12 566) scale(0.6667)">
+  <rect class="notebar" x="0" y="591" width="896" height="54" rx="8" />
+  <g class="note-icon" transform="translate(12 601) scale(0.6667)">
     <path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" />
     <path d="M12 9h.01" />
     <path d="M11 12h1v4h1" />
   </g>
-  <text class="notes" x="38" y="578">
+  <text class="notes" x="38" y="613">
     <tspan class="note-head">What the agent's web access and a pack that reads the web share, beyond the interfaces the pack contract names:</tspan>
     <tspan class="note-rest">the</tspan>
   </text>
-  <text class="notes" x="38" y="595">
+  <text class="notes" x="38" y="630">
     <tspan class="note-rest">texts, the provider choices, the page readers, the exceptions and the fallbacks.</tspan>
   </text>
 </svg>

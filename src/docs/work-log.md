@@ -17,7 +17,7 @@
 | Kind | Done | Open |
 |---|---|---|
 | Features (`F`) | 193 | 79 |
-| Fixes (`FX`) | 307 | 9 |
+| Fixes (`FX`) | 308 | 9 |
 | Cleanups (`CL`) | 60 | 32 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
@@ -356,10 +356,11 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (307 done)
+## Fixes (308 done)
 
 | Id | When | What |
 |---|---|---|
+| FX325 | 2026-12-02 | An overview card's code name breaks after its commas onto pills inside its card, and a title under its badge stands clear of them |
 | FX321 | 2026-12-02 | The appsettings golden and the blank-settings test refuse two settings types on one section, naming both, instead of keeping one |
 | FX320 | 2026-12-02 | A blank Rider endpoint is Rider's default port, and Rider's settings are bound and checked at start like every part's |
 | FX319 | 2026-12-02 | FindFiles and SearchWorkspace share one walk that never follows a link and skips build output |

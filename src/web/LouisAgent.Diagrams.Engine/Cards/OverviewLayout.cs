@@ -8,7 +8,7 @@ using LouisAgent.Diagrams.Flow.Spec;
 namespace LouisAgent.Diagrams.Engine.Cards;
 
 /// <summary>
-/// Lays out an overview in the new look (F134.9): rows of cards under one another, a row's cards sharing its width
+/// Lays out an overview in the new look: rows of cards under one another, a row's cards sharing its width
 /// and its tallest card's height, and between two rows the rails their links make, in a gap as tall as the rails
 /// need.
 /// </summary>
@@ -33,7 +33,7 @@ public static class OverviewLayout
     /// <summary>How far in from the picture's left a card hung from a trunk stands, the trunk in that room.</summary>
     public const double TrunkRoom = 24;
 
-    /// <summary>Whether the picture can run down: it can unless its links leave more than one card (F169.5).</summary>
+    /// <summary>Whether the picture can run down: it can unless its links leave more than one card.</summary>
     public static bool CanRunDown(CardsSpec spec) => DownwardLayout.Allows(spec);
 
     /// <summary>
@@ -43,7 +43,7 @@ public static class OverviewLayout
     public static PlacedOverview Place(CardsSpec spec, int width = 896, IGeometry? geometry = null)
     {
         geometry ??= Geometries.InUse;
-        // A picture that says it runs down is laid out the second way, for a narrow screen (F169.5).
+        // A picture that says it runs down is laid out the second way, for a narrow screen.
         if (spec.Direction == FlowDirection.Down) return DownwardLayout.Place(spec, width, geometry);
 
         // A card no link touches is quiet, in a picture that has links.
@@ -92,7 +92,7 @@ public static class OverviewLayout
         [
             .. row.Cards.Select((card, at) => new PlacedCard(card,
                 geometry.Box(at * (cardWidth + Gap), 0, cardWidth, height), sizes[at].TitleLines,
-                sizes[at].TitleBelow, sizes[at].TextLines, sizes[at].Quiet))
+                sizes[at].TitleBelow, sizes[at].CodeLines, sizes[at].TextLines, sizes[at].Quiet))
         ];
     }
 

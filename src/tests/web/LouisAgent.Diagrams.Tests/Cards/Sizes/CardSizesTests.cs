@@ -5,7 +5,7 @@ using LouisAgent.Diagrams.Icons;
 namespace LouisAgent.Diagrams.Tests.Cards.Sizes;
 
 /// <summary>
-/// How tall a card of an overview is in the new look (F134.9), and how its words are broken: a highlighted card and
+/// How tall a card of an overview is in the new look, and how its words are broken: a highlighted card and
 /// a heading are headlines, a plain card is glass, and a card no link touches is quiet and lower.
 /// </summary>
 public class CardSizesTests
@@ -41,7 +41,7 @@ public class CardSizesTests
 
     /// <summary>
     /// A headline with no text is its badge, its title and its pill only, with no room kept for a line, so the page
-    /// around the picture says what it is (Louis: "leave these text out of these graphs, website will drive it").
+    /// around the picture says what it is.
     /// </summary>
     [Test]
     public void AHeadlineWithNoText_KeepsNoRoomForIt()
@@ -74,7 +74,7 @@ public class CardSizesTests
     public void APlainCard_HasItsTitleBesideItsBadge()
     {
         var size = CardSizes.Of(Card(CardLook.Plain,
-            text: "The whole chat: its sidebar, messages, message box and search, a turn's life included."), 284,
+                text: "The whole chat: its sidebar, messages, message box and search, a turn's life included."), 284,
             quiet: false);
 
         Assert.Multiple(() =>
@@ -89,7 +89,7 @@ public class CardSizesTests
 
     /// <summary>
     /// A title too long for the room beside the badge goes under it, broken over lines that fit the card, and the
-    /// card is a line taller for each.
+    /// card is taller by the room they take.
     /// </summary>
     [Test]
     public void ALongTitleOnANarrowCard_GoesUnderItsBadge()
@@ -104,7 +104,8 @@ public class CardSizesTests
             Assert.That(under.TitleLines, Has.Count.GreaterThan(1));
             Assert.That(CardSizes.TitleFace.Widest(under.TitleLines),
                 Is.LessThanOrEqualTo(207 - 2 * CardSizes.Pad));
-            Assert.That(under.Height, Is.EqualTo(beside.Height + CardSizes.TitleLine * under.TitleLines.Count));
+            Assert.That(under.Height,
+                Is.EqualTo(beside.Height + CardSizes.TitleBelowRoom(true, under.TitleLines.Count)));
         });
     }
 

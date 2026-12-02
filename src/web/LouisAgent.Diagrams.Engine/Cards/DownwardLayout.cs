@@ -8,13 +8,13 @@ using LouisAgent.Diagrams.Engine.Messages;
 namespace LouisAgent.Diagrams.Engine.Cards;
 
 /// <summary>
-/// Lays out an overview that runs down, for a narrow screen (F169.5): each card under the one before, row after row,
+/// Lays out an overview that runs down, for a narrow screen: each card under the one before, row after row,
 /// the card a rail leaves as wide as the picture, and the rest just in from a trunk down the picture's left, with a
 /// branch to each card the rail fed.
 /// </summary>
 /// <remarks>
-/// The same picture's data laid out a second way, so nobody redraws a picture for a phone (ADR 0118). It is the
-/// sketch Louis picked, in code: a trunk can say who feeds whom only while one card feeds them all, so a picture
+/// The same picture's data laid out a second way, so nobody redraws a picture for a phone (ADR 0118). A trunk can
+/// say who feeds whom only while one card feeds them all, so a picture
 /// whose links leave more than one card has no downward layout and is refused by name. A pure function of the data,
 /// as <see cref="OverviewLayout"/> is, so it is tested with numbers.
 /// </remarks>
@@ -54,7 +54,7 @@ internal static class DownwardLayout
             double left = Whole(card) ? 0 : OverviewLayout.TrunkRoom;
             var size = CardSizes.Of(card, width - left, Quiet(card));
             cards.Add(new PlacedCard(card, geometry.Box(left, y, width - left, size.Height), size.TitleLines,
-                size.TitleBelow, size.TextLines, size.Quiet));
+                size.TitleBelow, size.CodeLines, size.TextLines, size.Quiet));
             y = cards[^1].Box.Bottom;
         }
 

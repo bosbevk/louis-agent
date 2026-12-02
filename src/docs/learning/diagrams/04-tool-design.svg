@@ -1,4 +1,4 @@
-<svg viewBox="-24 -24 944 638" width="944" height="638" role="img" aria-label="Tool design: what the cut taught about packs" xmlns="http://www.w3.org/2000/svg">
+<svg viewBox="-24 -24 944 645" width="944" height="645" role="img" aria-label="Tool design: what the cut taught about packs" xmlns="http://www.w3.org/2000/svg">
   <title>Tool design: what the cut taught about packs</title>
   <style>svg {
   --ground: #ffffff; --line: #d9dce0; --text: #15171a; --quiet: #5f656d; --chip: #eceef1; --accent: #3b6fc4; --blue-fill: #e3ecfa; --blue-line: #3b78e7; --blue-ink: #1d4ea6; --green-fill: #e2f3e7; --green-line: #2fa354; --green-ink: #17703a; --violet-fill: #e2dfff; --violet-line: #6b4dff; --violet-ink: #3a22c4; --teal-fill: #def2ef; --teal-line: #22a596; --teal-ink: #116f64; --red-fill: #f9e1e6; --red-line: #e2456c; --red-ink: #a51d42; --amber-fill: #fbeedd; --amber-line: #ef9a2d; --amber-ink: #a35d0c;
@@ -198,7 +198,7 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <stop class="mrq-glass-1" offset="1" />
     </linearGradient>
   </defs>
-  <rect class="ground" x="-24" y="-24" width="944" height="638" rx="14" />
+  <rect class="ground" x="-24" y="-24" width="944" height="645" rx="14" />
   <g class="drawing" transform="translate(0 0)">
     <path class="mrq-light" d="M-22 126a470 210 0 1 0 940 0a470 210 0 1 0 -940 0Z" />
     <text class="mrq-title" x="16" y="14" text-anchor="start">Tool design: what the cut taught about packs</text>
@@ -230,7 +230,7 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <rect class="mrq-pill" x="412.2" y="108" width="71.6" height="24" rx="12" />
       <text class="mrq-code" x="448" y="124" text-anchor="middle">skill 4</text>
       <text class="crd-summary" x="448" y="160" text-anchor="middle">Tools reach the model through packs the composition root lists, each kept in a shape an MCP server could serve.</text>
-      <rect class="mrq-glass" x="0" y="222" width="284" height="153" rx="14" />
+      <rect class="mrq-glass" x="0" y="222" width="284" height="160" rx="14" />
       <rect class="mrq-edge" x="28" y="221.5" width="228" height="1.6" rx="0" />
       <rect class="crd-tint" x="18" y="240" width="34" height="34" rx="10" />
       <g class="crd-icon" transform="translate(26 248) scale(0.75)">
@@ -239,10 +239,10 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
         <path d="M14 4l-4 16" />
       </g>
       <text class="crd-name" x="18" y="298" text-anchor="start">IAgentPack, and one catalogue</text>
-      <text class="pic-text" x="18" y="319" text-anchor="start">Its toolsets, prompts and settings; a</text>
-      <text class="pic-text" x="18" y="337" text-anchor="start">duplicate tool name stops the host at</text>
-      <text class="pic-text" x="18" y="355" text-anchor="start">start-up.</text>
-      <rect class="mrq-glass" x="306" y="222" width="284" height="153" rx="14" />
+      <text class="pic-text" x="18" y="326" text-anchor="start">Its toolsets, prompts and settings; a</text>
+      <text class="pic-text" x="18" y="344" text-anchor="start">duplicate tool name stops the host at</text>
+      <text class="pic-text" x="18" y="362" text-anchor="start">start-up.</text>
+      <rect class="mrq-glass" x="306" y="222" width="284" height="160" rx="14" />
       <rect class="mrq-edge" x="334" y="221.5" width="228" height="1.6" rx="0" />
       <rect class="crd-tint" x="324" y="240" width="34" height="34" rx="10" />
       <g class="crd-icon" transform="translate(332 248) scale(0.75)">
@@ -253,7 +253,7 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <text class="pic-text" x="324" y="298" text-anchor="start">PackConvertibilityTests checks every</text>
       <text class="pic-text" x="324" y="316" text-anchor="start">pack through the MCP SDK, and a fake</text>
       <text class="pic-text" x="324" y="334" text-anchor="start">pack's eight problems.</text>
-      <rect class="mrq-glass" x="612" y="222" width="284" height="153" rx="14" />
+      <rect class="mrq-glass" x="612" y="222" width="284" height="160" rx="14" />
       <rect class="mrq-edge" x="640" y="221.5" width="228" height="1.6" rx="0" />
       <rect class="crd-tint" x="630" y="240" width="34" height="34" rx="10" />
       <g class="crd-icon" transform="translate(638 248) scale(0.75)">
@@ -262,31 +262,31 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
         <path d="M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-5l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12z" />
       </g>
       <text class="crd-name" x="630" y="298" text-anchor="start">A tool's text is its interface</text>
-      <text class="pic-text" x="630" y="319" text-anchor="start">No description names an identity or an</text>
-      <text class="pic-text" x="630" y="337" text-anchor="start">owner, so one pack serves many sites.</text>
-      <rect class="crd-quiet" x="0" y="401" width="437" height="91" rx="14" />
-      <g class="crd-icon quiet" transform="translate(20 421) scale(0.75)">
+      <text class="pic-text" x="630" y="326" text-anchor="start">No description names an identity or an</text>
+      <text class="pic-text" x="630" y="344" text-anchor="start">owner, so one pack serves many sites.</text>
+      <rect class="crd-quiet" x="0" y="408" width="437" height="91" rx="14" />
+      <g class="crd-icon quiet" transform="translate(20 428) scale(0.75)">
         <path d="M3 13a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z" />
         <path d="M15 9a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z" />
         <path d="M9 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z" />
         <path d="M4 20h14" />
       </g>
-      <text class="crd-name quiet" x="50" y="435" text-anchor="start">One job per pack, numbers in code</text>
-      <text class="pic-text" x="20" y="461" text-anchor="start">where-to-buy and shop-prices; the total a sum, unknown a ?, the</text>
-      <text class="pic-text" x="20" y="478" text-anchor="start">licence's credit in the text.</text>
-      <rect class="crd-quiet" x="459" y="401" width="437" height="91" rx="14" />
-      <g class="crd-icon quiet" transform="translate(479 421) scale(0.75)">
+      <text class="crd-name quiet" x="50" y="442" text-anchor="start">One job per pack, numbers in code</text>
+      <text class="pic-text" x="20" y="468" text-anchor="start">where-to-buy and shop-prices; the total a sum, unknown a ?, the</text>
+      <text class="pic-text" x="20" y="485" text-anchor="start">licence's credit in the text.</text>
+      <rect class="crd-quiet" x="459" y="408" width="437" height="91" rx="14" />
+      <g class="crd-icon quiet" transform="translate(479 428) scale(0.75)">
         <path d="M4 4m0 1a1 1 0 0 1 1 -1h14a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-14a1 1 0 0 1 -1 -1z" />
         <path d="M4 8h16" />
         <path d="M8 4v4" />
       </g>
-      <text class="crd-name quiet" x="509" y="435" text-anchor="start">No new tool for a recording</text>
-      <text class="pic-text" x="479" y="461" text-anchor="start">Each turn of a demo got an address, so the guide's page tool</text>
-      <text class="pic-text" x="479" y="478" text-anchor="start">plays it.</text>
+      <text class="crd-name quiet" x="509" y="442" text-anchor="start">No new tool for a recording</text>
+      <text class="pic-text" x="479" y="468" text-anchor="start">Each turn of a demo got an address, so the guide's page tool</text>
+      <text class="pic-text" x="479" y="485" text-anchor="start">plays it.</text>
     </g>
-    <rect class="mrq-rule" x="0" y="556" width="896" height="1" rx="0" />
+    <rect class="mrq-rule" x="0" y="563" width="896" height="1" rx="0" />
     <g class="pic-brand" transform="translate(0 0)">
-      <text class="pic-name" x="880" y="578" text-anchor="end" aria-label="louis-agent">l<tspan class="pic-mark" dy="1.5">•</tspan><tspan dy="-1.5">uis-agent</tspan></text>
+      <text class="pic-name" x="880" y="585" text-anchor="end" aria-label="louis-agent">l<tspan class="pic-mark" dy="1.5">•</tspan><tspan dy="-1.5">uis-agent</tspan></text>
     </g>
   </g>
 </svg>
