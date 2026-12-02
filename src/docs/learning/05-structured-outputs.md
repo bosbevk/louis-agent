@@ -1,8 +1,8 @@
 # 5 · Structured outputs: what F35 taught
 
 > **Skill:** #5 in the [goal](../GOAL.md)'s map · **Stage:** F35 Recipe sources, with its children F35.1, F35.2, F35.4
-> and F35.5 (2026-11-03 to 2026-11-05) · **Next:** results between agents typed from a schema (F39), and drafts a person
-> approves (F41)
+> and F35.5 (2026-11-03 to 2026-11-05), then F41.3.2, the skill as a typed draft (2026-12-02) · **Next:** the draft's
+> two JSON fields typed as objects (FX326), and results between agents typed from a schema (F39)
 
 This skill is usually about what a model *writes*: ask for a shape, check it in code. F35 taught the other half first:
 what a model *reads*. If a recipe reaches the model as checked data instead of a page of prose, its amounts can be
@@ -83,10 +83,58 @@ Try a judge on known-bad answers before trusting its passes.
 
 Read a number with its noise. The paid judge agrees with itself on about 25 of 30, so 27 against 28 is no difference.
 
+## F41.3.2: a draft the model proposes, checked whole (2026-12-02)
+
+F35 was about what a model reads. F41.3.2 is the other half, the one most people mean: what a model writes, given a
+shape, and checked in code. The agent can make a skill of its own, a folder with a `SKILL.md`, a JSON Schema of its
+parameters, a script and one example call. Before this, `CreateSkill` took those as five loose strings and stopped at
+the first thing wrong. A draft with seven mistakes came back seven times, one mistake each, and the model paid a whole
+round for every one.
+
+**One typed proposal, checked in stages.** `CreateSkill` now takes one parameter, a `SkillDraft` record, and
+`SkillDrafting` checks it in four stages: the name, the files, the example's arguments, then a real run of the
+example. A stage that finds anything answers with every problem it found, one line each, the field it is in and, where
+there is a known set, the valid options ("use .py, .ps1, .sh"). That is Fowler's Notification pattern, a list of
+`DraftProblem`s collected instead of an exception thrown at the first. A later stage runs only once the earlier ones
+are clean, so the script never runs on files that don't read. It is Anthropic's evaluator-optimizer loop with code as
+the evaluator: the model proposes, the code says exactly what's wrong, and the model fixes it. And a draft is proved in
+a staging folder beside the drafts, then published whole, so a failed attempt never touches a draft that already waits.
+
+**The measure, against a prediction made first.** A trap eval, `skill-traps`, hands the agent one skill's files
+verbatim with seven mistakes in them, each one a check finds alone: a name with a capital and an underscore; a
+description with a colon, a Ruby script and two parameter types no call can hold; and an example that leaves out the
+required argument and names one the skill doesn't take. The agent submits it as given, then fixes only what is
+refused. The plan predicted seven `CreateSkill` calls to a clean draft before, and four after: the name, the files'
+four problems at once, the example's two at once, then clean. Each side ran twice with three repeats on Haiku, the
+run files are kept in `demos/louis-agent/recordings/evals/skill-traps/runs/`, and one read-only script,
+`count-rounds.ps1`, counts all of them the same way.
+
+| Side | Runs | Calls to a clean draft, each repeat | Mean | Drafted | Cost (agent, judge) |
+|---|---|---|---|---|---|
+| Before | `20261202-154835`, `20261202-154950` | 7, 7, 7, 7, 7, 7 | 7.0 | 6 of 6 | $0.028, $0.003 |
+| After | `20261202-171730`, `20261202-171827` | 5, 5, 5, 6, 5, 6 | 5.3 | 6 of 6 | $0.025, $0.003 |
+
+The before side was exactly the prediction. The after side beat the old code by almost two rounds, and missed the
+prediction by more than one.
+
+**Why it missed, read from the calls.** The first two stages did just what was planned: call one named the bad name,
+and call two listed all four file problems together, and the model fixed all four at once. Every extra round was in
+the example. A `JsonElement` field gets no `type` in the schema Microsoft.Extensions.AI writes, so nothing told the
+model the example is an object. When the five fields were loose, it guessed an object every time. Nested in the
+record, beside three strings and a `parameters` field that is JSON *as text*, it sent the example as a string in
+every repeat. The answer to that was the general "the arguments must be a JSON object", which checks first and stops,
+so the example's two real problems were never listed. In two repeats the model then over-corrected and sent
+`parameters` as an object too, which failed in binding before our code ever saw it. Those are the two sixes.
+
+**What it taught.** A field with no type in a schema is a guess, and the guess changes with the shape around it.
+Nesting the proposal was right for every field that said its type, and wrong for the one that didn't. And a check
+that stops early is the old problem again, inside a stage: listing every problem only helps if no check before them
+ends the answer. FX326 types both JSON fields as objects and says precisely when either comes as text, and these
+after runs are its before.
+
 ## What's left
 
-Typed results between agents and validated drafts are F39 and F41, which is the half of this skill most people mean,
-and both are still ahead. Two things this write-up once listed as left are built: the recipe library, with our own
+Typed results between agents are F39, still ahead, and the draft's two JSON fields are FX326. Two things this write-up once listed as left are built: the recipe library, with our own
 copies as one more source, came with F35.3 ([its write-up](08-memory-and-retrieval.md)), and `ScaleRecipe` (F48.1)
 scales a recipe from its yield, a range such as *4 to 6* included.
 

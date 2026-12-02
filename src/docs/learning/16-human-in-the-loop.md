@@ -281,5 +281,39 @@ remembered calls count against is still a constant, ten, which CL81 makes a host
 **Side lesson for #18.** One step's commit went in with a red test, because a pipe hid the test's own exit code behind
 `grep`'s. Since then a commit goes only on the test command's own result, with `set -o pipefail`.
 
+## F41.3.2: you approve the version you read (2026-12-02)
+
+F41.2 made a skill the agent writes wait for a person. It left one gap: the decision named the skill, not what was in
+it. If the agent drafted it again between the card and the click, the person approved files they had never seen. So
+an approval now carries the version it is for.
+
+**The version is the content.** Each waiting draft has a hash, a SHA-256 over its name, its `SKILL.md`, its parameters
+and its script, each part after its length so text moved from one to the next is a different draft. The example it
+was proved with is left out, since the person decides what the skill does, not how it was tried. That is the version
+number of Fowler's Optimistic Offline Lock, taken from the content the way an HTTP entity tag is, so nothing counts
+versions and two drafts with the same files are the same version. The API's `skill_drafted` event carries it, the
+card keeps it and sends it back, and the card says where to read the whole draft: `/skills <name>` shows the three
+files under the hash's first eight characters. Typing works the same way. `/approve <name> <hash>` takes those eight
+characters or more, and a missing or shorter hash only gets the usage.
+
+**Checked and kept in one step.** The skill library checks the hash against the draft on disk and moves or keeps it
+under one lock, the same lock that publishing a new draft takes. So no draft can be replaced between the check and
+the move. A hash that isn't the draft waiting is refused (409 on the route), and the draft waits on. A draft kept for
+one chat records the hash it was kept at, and once its files change, that chat can't use it until it is decided
+again. A rejection needs no hash, since dropping a draft keeps nothing unread. ADR 0138 now says all of this, beside the
+rule that binds a tool call's approval to its exact call: in both, a yes holds only for what the person was shown.
+
+**What was looked at, and what wasn't.** This time the card was looked at in a running chat on the coding demo. One
+small turn made a skill for $0.0055, the card named its version and where to read it, and "Only this chat" sent the
+hash back and was accepted. The typed commands were tried over the demo's API, the right hash and a wrong one and one
+too short, and the draft stayed waiting for every refusal. Two things weren't checked. The CLI's commands weren't tried
+by hand, only through core's tests. And the test that fifty approvals race fifty publishes was never shown failing
+with the lock taken out, so it shows the lock works, not that it would catch the lock's loss.
+
+**A side lesson for #12.** Re-recording the triage eval, the first run passed 3 of 6. Every miss had the same
+reason: the triage agent's `AskAgent` to its investigator came back 401. The demo's Docker stack never gives the API
+the key it needs to ask itself (FX327). The run was thrown away, not kept as a result. A failed run says something
+about the agent only once its tools were working, so read the misses' reasons before the score.
+
 ---
 [Write-ups](README.md) · [Goal](../GOAL.md) · [12 · Evaluation](12-evaluation.md)
