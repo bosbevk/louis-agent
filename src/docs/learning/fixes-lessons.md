@@ -1298,6 +1298,18 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX330 · A test that reads a file reads its line endings too
+
+The work log's tests looked for a heading between two `
+`s. On Linux, and in CI, the file has LF line endings,
+so the heading was found. On a Windows checkout git writes CRLF, so the same text had a `` before each `
+`, and
+the test said the heading was missing while it was plainly there. It passed on this machine only while a tool had
+rewritten the file with LF. A test that reads a text file and matches on line breaks says first what line endings
+it reads, with `ReplaceLineEndings("
+")`, as the guides' listing test already did. It's part of keeping tests
+platform-neutral, skill 18, testing and shipping.
+
 ## FX325 · A size and a drawing that each keep their own numbers drift apart
 
 An overview card is sized in one place and drawn in another. The size said how tall the card is, and the drawing

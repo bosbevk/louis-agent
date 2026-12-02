@@ -11,7 +11,12 @@ public partial class WorkLogTests
 {
     private static readonly string Root = TestPaths.RepoRoot;
 
-    private static string WorkLog => File.ReadAllText(Path.Combine(Root, "src/docs/work-log.md"));
+    /// <summary>
+    /// The work log's text with LF line endings, whatever the checkout wrote, since the checks below look for
+    /// <c>\n</c>.
+    /// </summary>
+    private static string WorkLog => File.ReadAllText(Path.Combine(Root, "src/docs/work-log.md"))
+        .ReplaceLineEndings("\n");
 
     /// <summary>A fixes-table row's id: matches <c>| FX46 | A photo …</c>.</summary>
     [GeneratedRegex(@"^\| (FX\d+) \|", RegexOptions.Multiline)]
