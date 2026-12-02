@@ -83,9 +83,10 @@ It's a belief, not a result, and the research so far is mixed. A Google study me
 coordinator over worker agents did about 81% better than a single agent on a task that splits into parts. On a
 task that is one tight sequence, every multi-agent design did 39 to 70% worse
 ([Google Research, 2026](https://research.google/blog/towards-a-science-of-scaling-agent-systems-when-and-why-agent-systems-work/)).
-Louis expects the belief to hold there too, because AI should be handled with the same abstraction as people. The
-designs Google measured split work among agents, but none gave an agent responsibilities and authority of its own.
-In a company, a tight sequence is usually one person's job, so here it may be one agent who owns it.
+Louis expects the belief to hold there too, because AI should be handled with the same abstraction as people.
+Google did measure hierarchies: a central coordinator handing tasks to workers, and a hybrid of oversight and peers.
+In Louis's reading, though, the agents in those designs were handed work. None owned work of its own or decided
+inside limits of its own, so the study doesn't settle his question. In a company, a tight sequence is usually one person's job, so here it may be one agent who owns it.
 So the answer is found by measuring, not by arguing. The experiments take one task that splits into parts and one
 that is a tight sequence, and they drop interruptions in on purpose. Each task is built three ways: as a fixed
 workflow, as a single agent, and as agents with responsibilities and authority. All three run through the same
