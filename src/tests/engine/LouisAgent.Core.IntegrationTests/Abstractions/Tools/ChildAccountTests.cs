@@ -25,6 +25,34 @@ public class ChildAccountTests
         Assert.That(result.Output.Trim(), Is.EqualTo(user), result.Output);
     }
 
+    /// <summary>
+    /// A child that runs as an account gets that account's home, whatever the host's own says, so what it writes
+    /// under its home is its own user's.
+    /// </summary>
+    [Test]
+    public void AChild_HasItsAccountsHome_NotTheHosts()
+    {
+        Outside.Tool(OperatingSystem.IsLinux(), "A child's user is set on Linux only");
+        var account = new ChildAccount(Environment.UserName);
+        string? hostsHome = Environment.GetEnvironmentVariable("HOME");
+        Environment.SetEnvironmentVariable("HOME", Path.GetTempPath());
+
+        try
+        {
+            var result = ProcessRunner.Run("printenv", ["HOME"], Path.GetTempPath(), Timeout, account);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(account.Home, Is.Not.Null.And.Not.EqualTo(Path.GetTempPath()));
+                Assert.That(result.Output.Trim(), Is.EqualTo(account.Home), result.Output);
+            });
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("HOME", hostsHome);
+        }
+    }
+
     /// <summary>An account naming no user on the machine starts nothing, and isn't one a child runs here.</summary>
     [Test]
     public void AnAccountOfNoUser_StartsNothing()
