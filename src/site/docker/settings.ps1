@@ -33,6 +33,25 @@ $Renamed = @{
     AUTH_LINKEDIN_CLIENT_ID = 'Accounts:LinkedIn:ClientId'; AUTH_LINKEDIN_CLIENT_SECRET = 'Accounts:LinkedIn:ClientSecret'
 }
 
+function Read-OldValue([string]$Text) {
+    # A value as compose reads an old .env line: a quoted one without its quotes, a bare one up to a ' #' comment.
+    $value = $Text.Trim()
+    if ($value.Length -ge 2 -and ($value[0] -eq '"' -or $value[0] -eq "'") -and $value.IndexOf($value[0], 1) -gt 0) {
+        return $value.Substring(1, $value.IndexOf($value[0], 1) - 1)
+    }
+    $comment = $value.IndexOf(' #')
+    if ($comment -ge 0) { $value = $value.Substring(0, $comment).TrimEnd() }
+    return $value
+}
+
+function Assert-Plain([string]$Key, [string]$Value) {
+    # Compose expands a $ and cuts a ' #' in a value written as it is, and a quote or a line break moves where it
+    # ends, so such a value would reach the container changed: it is refused, naming its key and never its value.
+    if ($Value -match '[$#"''\r\n]') {
+        throw "The value of $Key holds a `$, a #, a quote or a line break, which compose would change. Set it without."
+    }
+}
+
 function Read-Store([string]$Store) {
     # A store's keys and values as `dotnet user-secrets list` prints them (`Key = value`), into a table, never shown.
     # A store that can't be read stops the script, so a good secrets file is never written over with nothing.
@@ -55,7 +74,7 @@ function Move-OldFile([string]$Old, [string]$Store) {
         $at = $line.IndexOf('=')
         if ($line.TrimStart().StartsWith('#') -or $at -le 0) { continue }
         $name = $line.Substring(0, $at).Trim()
-        $value = $line.Substring($at + 1).Trim()
+        $value = Read-OldValue $line.Substring($at + 1)
         if ($value.Length -eq 0) { continue }
         $key = if ($name.Contains('__')) { $name.Replace('__', ':') } elseif ($Renamed.Contains($name)) { $Renamed[$name] } else { $null }
         if (-not $key) { $unknown += $name; continue }
@@ -74,7 +93,10 @@ foreach ($site in $Sites) {
     # release's own keys stay out.
     $secrets = Read-Store $site.Store
     $kept = @($secrets.Keys | Where-Object { -not $_.StartsWith('Deploy:') })
-    $lines = foreach ($key in $kept) { "$($key.Replace(':', '__'))=$($secrets[$key])" }
+    $lines = foreach ($key in $kept) {
+        Assert-Plain $key $secrets[$key]
+        "$($key.Replace(':', '__'))=$($secrets[$key])"
+    }
     $target = Join-Path $Config $site.Target
     [System.IO.File]::WriteAllText($target, (@($lines) -join "`n") + "`n", [System.Text.UTF8Encoding]::new($false))
     Write-Host "${target}: $($kept.Count) secret(s) from the store $($site.Store), values not shown."

@@ -48,7 +48,9 @@ dotnet user-secrets list --id louis-agent
 
 A container can't see your user profile, so each stack has a `docker/settings.ps1` that writes the secrets its compose
 file reads, `config/secrets.env` and the like, from the store: git ignores those files, and the script never prints a
-value. Run it again after any change to the store. Azure reads the sites' secrets from the vault `puls-keys` through
+value. Run it again after any change to the store. A value holding a `$`, a `#`, a quote or a line break stops it,
+naming the key: compose would expand the `$`, cut the value at ` #` or end it at the quote, so the container would get
+something else than you set. Azure reads the sites' secrets from the vault `puls-keys` through
 each app's yaml, each env line named for the setting it gives (`Llm__Profiles__anthropic__ApiKey`); `deploy.ps1 secrets`
 fills the vault from each site's store ([Deploy the sites](guides/deploy-the-sites.md)).
 
