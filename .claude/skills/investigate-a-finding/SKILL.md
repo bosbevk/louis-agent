@@ -1,6 +1,6 @@
 ---
 name: investigate-a-finding
-description: Investigates a finding Louis brings, often a design question Rider put with numbered options, by researching three layers before recommending one, the codebase as it is, our own rules and his picks, and the best practice for that kind of thing in the wider world. Use when Louis pastes a finding, a question with options or a Recommended pick and asks to investigate, research, check or recommend, or says which option or what do you think. Holds the three layers, checking every claim the options make, the answer with a block to paste back into Rider, and the card.
+description: Investigates a finding Louis brings, often a design question Rider put with numbered options, by researching three layers before recommending one, the codebase as it is, our own rules and his picks, and the best practice for that kind of thing in the wider world. Use when Louis pastes a finding, a question with options or a Recommended pick and asks to investigate, research, check or recommend, or says which option or what do you think, and when a building session hands it a finding to research as a subagent. Holds the three layers, checking every claim the options make, the answer with a block to paste back into Rider, and the card.
 ---
 
 # Investigate a finding
@@ -19,7 +19,8 @@ come first.
    day and linked.
 3. **Plan and explain only.** The investigation changes no code and commits nothing. The building session does
    the work on his pick.
-4. **A design pick stays his** (rules 10 and 11). The answer recommends, and the card waits for his tap.
+4. **A design pick stays his** (rules 10 and 11). The answer recommends, and the card waits for his tap. Run as a
+   subagent, it posts no card: it hands the answer back, and the session that asked posts it (*Handing it over*).
 5. **Say what could not be read.** An unpushed branch, a page the proxy refuses, a doc that is silent: say so,
    and say what was read instead.
 
@@ -71,6 +72,13 @@ Post the answer in plain words: the pick, then why, then what was checked, then 
 Then a card with `request_decision`: the options as Louis put them (corrected where a claim was false), each with
 its pro and its con, the recommended one marked. When he taps, say in one line what follows: the paste block goes
 to Rider, and the pick goes under the plan's *Approved during the build*. The skills line closes the reply.
+
+**Run as a subagent**, by a session building the work, it has no card to post and no Louis to tap one, so its
+final report is the whole answer, in the same order: the pick, why, the claims checked, the three options each with
+its pro and its con, the paste block, the sources. The session that asked carries it on. It takes the pick where
+Louis said so (2026-12-02, of unattended work: "when you are stuck or have an finding delegate it to investigate
+finding then pick the one it chooses"), names it in the commit and the plan's *Approved during the build*, and
+otherwise posts the card itself. A paid run, a new ADR or a new package it recommends still goes to Louis on a card.
 
 ## An example
 

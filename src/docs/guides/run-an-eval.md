@@ -148,6 +148,19 @@ in `demos/louis-agent/data/evals/runs/` and its recordings in `demos/louis-agent
 `TriageEvalReplayTests` reads the first repeats kept in `demos/louis-agent/recordings/evals/triage/`; copy a new live
 run's there the way the guide's are copied.
 
+The demo's container takes its admin key from `demos/louis-agent/config/secrets.env`, as `Api__Admin__Key`, so read
+it from there into your shell without printing it:
+
+```bash
+KEY=$(grep -E '^Api__Admin__Key=' demos/louis-agent/config/secrets.env | cut -d= -f2- | tr -d '"')
+```
+
+Before you keep a run, read why each miss missed, not only the score. The triage agent asks its investigator over
+`AskAgent`, and the demo's compose stack gives its API no `Agent:DefaultPeerApiKey` for asking itself (FX327). So
+in the container every one of those asks comes back 401, the agent decides without an investigation, and the run
+fails for a reason that has nothing to do with the agent. A run like that says nothing about the agent, so don't
+copy its recordings. Run it again where the API has that key.
+
 The coding agent has an eval of its own there too, `coding`: eight read-only jobs in this repository, each needing one
 tool, so a run shows whether the agent picks the right one. Its chats open with the toolsets the coding agent's voice
 names, the ones a person's chat gets. To measure it without tool search, start the host with `Agent:ToolSearch` set to
