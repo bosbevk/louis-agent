@@ -27,6 +27,13 @@ public sealed record SkillDraftHash(string Value)
     /// <summary>Its first 8 characters, as a card and a typed command show it.</summary>
     public string Short => ShortHash.Of(Value);
 
+    /// <summary>
+    /// The person named this version: the whole hash, or its start of at least the short form's length, as typed
+    /// after /approve; too short a start could name more than one version, so it names none.
+    /// </summary>
+    public bool IsNamedBy(string? given) =>
+        given is { Length: >= ShortHash.Length } && Value.StartsWith(given, StringComparison.OrdinalIgnoreCase);
+
     /// <summary>The hash of the draft of this name in this folder.</summary>
     public static SkillDraftHash Of(string name, string folder)
     {

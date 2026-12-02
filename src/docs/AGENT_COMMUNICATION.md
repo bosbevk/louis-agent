@@ -88,7 +88,7 @@ per session.
 | `GET /v1/llm-profiles` | — | `{ "default": null, "profiles": [...] }`: the profiles a session may name besides the instance's model (F30) |
 | `GET /v1/model` | — | `{ "provider", "model" }` |
 
-Closing the connection also cancels the reply. A message of `/tools`, `/approve <Name>`, `/reject <Name>` or `/usage` (the
+Closing the connection also cancels the reply. A message of `/tools`, `/skills <Name>`, `/approve <Name> <Hash>`, `/reject <Name>` or `/usage` (the
 session's tokens and cost, by purpose) is answered by the API itself and never reaches the model.
 
 ### The event stream
@@ -245,8 +245,8 @@ JSON-RPC over its stdin/stdout:
 | agent → Rider | `session/request_permission` | A call the host's policy asks about first, with three choices: `allow_once`, `allow_always` (this call, with the same arguments, for the rest of the chat) and `reject_once`; Rider's reply names the option, and a `cancelled` outcome or an option the server never offered runs nothing |
 
 The file open in Rider's editor arrives as a `resource_link` too: the server uses it to find that file's git repository
-and works there, but reads into the prompt only the files you attached. As in the API, `/tools`, `/approve <Name>`,
-`/reject <Name>` and `/usage` are answered by the server itself; with `Agent:UsageInChat` on, each answer ends with its
+and works there, but reads into the prompt only the files you attached. As in the API, `/tools`, `/skills <Name>`,
+`/approve <Name> <Hash>`, `/reject <Name>` and `/usage` are answered by the server itself; with `Agent:UsageInChat` on, each answer ends with its
 usage line (F3).
 
 Because stdout carries the protocol, all logging goes to stderr.

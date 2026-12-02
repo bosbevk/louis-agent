@@ -67,7 +67,7 @@ public enum UserText
     [Holes(typeof(UsageRequestsHoles))]
     UsageRequests,
 
-    [Description("Usage: /approve <Name>")]
+    [Description("Usage: /approve <Name> <Hash>, the hash /skills shows.")]
     ApproveUsage,
 
     [Description("Usage: /reject <Name>")] RejectUsage,
@@ -103,9 +103,24 @@ public enum UserText
     [Description("Drafts waiting for /approve or /reject:")]
     DraftsHeading,
 
-    [Description("- {Name}: {Description} Proved with: {Example}")]
+    [Description("- {Name}, version {Hash}: {Description} Proved with: {Example} Read all of it: /skills {Name}")]
     [Holes(typeof(DraftListedHoles))]
     DraftListed,
+
+    [Description("""
+                 {Name}, version {Hash}:
+
+                 SKILL.md
+                 {SkillFile}
+
+                 {ParametersFile}
+                 {Parameters}
+
+                 {ScriptFile}
+                 {Script}
+                 """)]
+    [Holes(typeof(DraftShownHoles))]
+    DraftShown,
 
     [Description("No drafts are waiting.")]
     NoDraftsWaiting,

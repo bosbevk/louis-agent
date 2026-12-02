@@ -340,9 +340,9 @@ public sealed class AgentEngine
     public string ReloadSkills() => _skills.Reload.ReloadSkills();
 
     /// <summary>
-    /// Handles commands typed by the user (never exposed to the model): /skills, /approve &lt;Name&gt;,
-    /// /reject &lt;Name&gt;, /usage (<see cref="UserCommands"/>). Returns the reply, or null when the input is not one
-    /// of these commands.
+    /// Handles commands typed by the user (never exposed to the model): /skills, /skills &lt;Name&gt;,
+    /// /approve &lt;Name&gt; &lt;Hash&gt;, /reject &lt;Name&gt;, /usage (<see cref="UserCommands"/>). Returns the
+    /// reply, or null when the input is not one of these commands.
     /// </summary>
     /// <param name="input">What the user typed.</param>
     /// <param name="sessionUsage">

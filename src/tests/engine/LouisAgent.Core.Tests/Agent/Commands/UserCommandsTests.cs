@@ -44,14 +44,14 @@ public class UserCommandsTests
         Assert.That(Commands().Handle("  /TOOLS  ", sessionUsage: null), Is.Null);
 
     /// <summary>/approve or /reject of a name no draft has says so, and where the drafts are listed.</summary>
-    [TestCase("/approve line-count")]
+    [TestCase("/approve line-count 4c0e81fb")]
     [TestCase("/reject line-count")]
     public void ANameWithNoDraft_SaysSo(string input) =>
         Assert.That(Commands().Handle(input, sessionUsage: null),
             Is.EqualTo("No draft named 'line-count' is waiting; /skills lists the drafts."));
 
     /// <summary>/approve or /reject with no name says how it is typed.</summary>
-    [TestCase("/approve", "Usage: /approve <Name>")]
+    [TestCase("/approve", "Usage: /approve <Name> <Hash>, the hash /skills shows.")]
     [TestCase("/reject", "Usage: /reject <Name>")]
     public void NoName_SaysHowItIsTyped(string input, string usage) =>
         Assert.That(Commands().Handle(input, sessionUsage: null), Is.EqualTo(usage));

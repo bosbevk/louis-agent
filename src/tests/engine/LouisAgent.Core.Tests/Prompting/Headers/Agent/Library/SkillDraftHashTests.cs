@@ -57,6 +57,26 @@ public class SkillDraftHashTests
         Assert.That(SkillDraftHash.Of("word-count", _folder), Is.Not.EqualTo(before));
     }
 
+    /// <summary>
+    /// A person names a version by the whole hash or its start of 8 characters or more, in either case; a shorter
+    /// start, another hash, or none names no version.
+    /// </summary>
+    [Test]
+    public void AVersion_IsNamedByItsHashOrItsFirstEight()
+    {
+        var hash = SkillDraftHash.Of("word-count", _folder);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(hash.IsNamedBy(hash.Value), Is.True);
+            Assert.That(hash.IsNamedBy(hash.Short), Is.True);
+            Assert.That(hash.IsNamedBy(hash.Short.ToUpperInvariant()), Is.True);
+            Assert.That(hash.IsNamedBy(hash.Value[..7]), Is.False);
+            Assert.That(hash.IsNamedBy(new string('0', 64)), Is.False);
+            Assert.That(hash.IsNamedBy(null), Is.False);
+        });
+    }
+
     /// <summary>The name is part of it, so a draft proved under one name is not the same draft under another.</summary>
     [Test]
     public void TheName_ChangesIt() =>

@@ -152,12 +152,12 @@ public sealed class SkillLibrary
 
     /// <summary>
     /// Whether a decision with this hash may go ahead: decided when it names the draft waiting, no draft when none
-    /// waits, changed when the one waiting is another version or no hash was given.
+    /// waits, changed when the one waiting is another version or no hash, or too short a one, was given.
     /// </summary>
     private SkillDecisionStatus MatchOf(string name, string? hash) => HashOf(name) switch
     {
         null => SkillDecisionStatus.NoDraft,
-        var waiting when waiting.Value == hash => SkillDecisionStatus.Decided,
+        var waiting when waiting.IsNamedBy(hash) => SkillDecisionStatus.Decided,
         _ => SkillDecisionStatus.Changed
     };
 

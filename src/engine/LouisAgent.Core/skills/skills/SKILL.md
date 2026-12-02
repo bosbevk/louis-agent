@@ -28,7 +28,8 @@ script. `UseSkill` is the one way to every skill: its description lists the appr
 2. Call `CreateSkill` with its name, its `SKILL.md`, its parameters, its script and one example call. It is kept
    only if the example runs cleanly; otherwise nothing is kept and the answer says what to fix.
 3. Use it at once in this chat with `UseSkill`. It is a draft: no other chat can use it yet.
-4. Tell the person its name, what it does, and that they keep it for every chat by typing `/approve <name>`, or
-   discard it with `/reject <name>`. You cannot approve a skill yourself.
+4. Tell the person its name, what it does, and that they read all of it by typing `/skills <name>`, then keep it
+   for every chat with `/approve <name> <hash>`, the hash `/skills` shows, or discard it with `/reject <name>`. You
+   cannot approve a skill yourself.
 
 `ReloadSkills` reads the skills folder again, after a skill was added or edited outside the agent.

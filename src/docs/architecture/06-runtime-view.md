@@ -29,8 +29,9 @@ site's CSS, so it can't drift from what the site plays ([ADR 0077](../../../demo
 | Examples | `ReadWorkspaceFile`, `GetStatus`, `DotNetTest`, `WebSearch`, `LogTimeByTaskName` | `agents/louis-agent/voice.md` (the coding agent's mode: voice, routing), `skills/dotnet/SKILL.md` (the dotnet toolset's built-in skill), `count-words/` in the skills folder |
 
 Tools give the agent abilities; skills tell it how and when to use them, or carry a small ability of their own. The
-agent can make a skill: `CreateSkill` writes one as a draft its own chat can use at once, and `/approve <Name>` gives it
-to every chat ([Add a skill](../guides/add-a-skill.md), ADR 0033 as amended by F97.1).
+agent can make a skill: `CreateSkill` writes one as a draft its own chat can use at once, and
+`/approve <Name> <Hash>` gives the version you read with `/skills <Name>` to every chat
+([Add a skill](../guides/add-a-skill.md), ADR 0033 as amended by F97.1).
 
 ### How tools are registered
 

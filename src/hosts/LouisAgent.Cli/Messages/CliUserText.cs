@@ -15,7 +15,7 @@ public enum CliUserText
     [Description("Type 'exit' to quit; Ctrl+C stops a reply; /usage shows this session's tokens and cost;")]
     BannerHelp,
 
-    [Description("/skills, /approve <Name>, /reject <Name> manage the skills the agent makes\n")]
+    [Description("/skills [<Name>], /approve <Name> <Hash>, /reject <Name> manage the skills the agent makes\n")]
     BannerCommands,
 
     [Description("You: ")] YouPrompt,

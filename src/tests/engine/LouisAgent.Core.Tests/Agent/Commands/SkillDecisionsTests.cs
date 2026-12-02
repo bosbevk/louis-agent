@@ -144,7 +144,7 @@ public class SkillDecisionsTests
         var chat = engine.StartConversation();
         chat.AwaitDecision(Draft);
 
-        engine.HandleUserCommand($"/approve {Draft}", null, chat);
+        engine.HandleUserCommand($"/approve {Draft} {Hash()}", null, chat);
         var pressedAfter = engine.DecideSkill(chat, Draft, SkillDecision.Rejected, Hash());
         string typedAfter = engine.HandleUserCommand($"/reject {Draft}", null, chat) ?? "";
 

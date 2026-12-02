@@ -59,13 +59,16 @@ or reject it.
 
 ## Approve or reject it
 
-1. Type `/skills` in the chat to see the drafts waiting, each with the call it was proved with, and the skills
-   already approved.
-2. Type `/approve {name}` to move the draft up a level, so every chat has it, or `/reject {name}` to delete it. The
-   model can't do either: a person widens what the agent made. A host can also offer the same choice as buttons,
-   with a third, keeping it for the chat that made it; the buttons and the typed commands are one decision, so a
-   second one, typed or pressed, is refused the same way.
-3. Carry on. The chat you typed it in is told on its next message, and every chat after lists the skill in
+1. Type `/skills` in the chat to see the drafts waiting, each with its short hash, the 8 characters that name the
+   version waiting, and the call it was proved with, then the skills already approved.
+2. Type `/skills {name}` to read the draft whole: its `SKILL.md`, its parameters and its script, under that hash.
+3. Type `/approve {name} {hash}` to move the draft up a level, so every chat has it, or `/reject {name}` to delete
+   it. The hash is the one `/skills` shows, or more of it; if the draft changed since you read it, the approval is
+   refused and the draft waits, so you approve only what you read. The model can't do either: a person widens what
+   the agent made. A host can also offer the same choice as buttons, with a third, keeping it for the chat that made
+   it; each button carries the hash of the version its card announced, and the buttons and the typed commands are
+   one decision, so a second one, typed or pressed, is refused the same way.
+4. Carry on. The chat you typed it in is told on its next message, and every chat after lists the skill in
    `UseSkill`'s description.
 
 ## Drop one in yourself
