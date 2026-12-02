@@ -1,4 +1,4 @@
-using LouisAgent.Composition.Words;
+using LouisAgent.Abstractions.Words;
 using LouisAgent.Web.Controls.Lists;
 using LouisAgent.Web.Controls.Tables;
 using LouisAgent.Web.Framework.Content.Comparison.Parts;

@@ -1,7 +1,7 @@
 using System.ComponentModel;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Acp.Messages.Holes.Log.Rider.Discovery;
 using LouisAgent.Acp.Messages.Holes.Log.Rider.Mcp;
-using LouisAgent.Composition.Messages;
 
 namespace LouisAgent.Acp.Messages;
 

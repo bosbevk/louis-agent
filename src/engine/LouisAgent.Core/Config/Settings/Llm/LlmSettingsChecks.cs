@@ -1,4 +1,4 @@
-using LouisAgent.Composition.Messages;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Config.Messages;
 using LouisAgent.Core.Config.Messages.Holes.Llm;
 using Microsoft.Extensions.Options;

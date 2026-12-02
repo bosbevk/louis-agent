@@ -1,6 +1,6 @@
-using LouisAgent.Composition.Web.Messages.Holes.Robots;
-using LouisAgent.Composition.Web.Messages;
-using LouisAgent.Composition.Messages;
+using LouisAgent.Abstractions.Web.Messages;
+using LouisAgent.Abstractions.Web.Messages.Holes.Robots;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Messages;
 using LouisAgent.Core.Web.Messages;
 using LouisAgent.Core.Web.Robots;

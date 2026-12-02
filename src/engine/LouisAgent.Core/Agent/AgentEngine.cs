@@ -1,5 +1,5 @@
 using System.Runtime.CompilerServices;
-using LouisAgent.Composition.Logging;
+using LouisAgent.Abstractions.Logging;
 using LouisAgent.Core.Agent.Approvals;
 using LouisAgent.Core.Agent.Approvals.Answers;
 using LouisAgent.SessionStream.Wire.Replies.Approvals;

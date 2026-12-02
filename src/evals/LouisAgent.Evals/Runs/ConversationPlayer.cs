@@ -1,5 +1,5 @@
+using LouisAgent.Abstractions.Agents;
 using LouisAgent.Choices;
-using LouisAgent.Composition.Agents;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Sessions.Replay;

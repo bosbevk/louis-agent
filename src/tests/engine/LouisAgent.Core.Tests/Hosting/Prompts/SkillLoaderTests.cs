@@ -1,7 +1,7 @@
-using LouisAgent.Composition.Prompts;
 using LouisAgent.Choices;
 using LouisAgent.Core.Agent.Toolsets;
 using System.Text.RegularExpressions;
+using LouisAgent.Abstractions.Prompts;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Hosting.Prompts;
 using LouisAgent.Core.Prompting;

@@ -1,9 +1,9 @@
 
-using LouisAgent.Composition.Messages;
-using LouisAgent.Composition.Pricing;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Pricing;
 using LouisAgent.Core.Messages;
 using LouisAgent.Core.Pricing.Messages;
 using LouisAgent.Core.Pricing.Rates.Mappers;

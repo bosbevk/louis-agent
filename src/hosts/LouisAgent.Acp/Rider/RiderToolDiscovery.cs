@@ -1,6 +1,6 @@
+using LouisAgent.Abstractions.Logging;
 using LouisAgent.Acp.Messages;
 using LouisAgent.Acp.Messages.Holes.Log.Rider.Discovery;
-using LouisAgent.Composition.Logging;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Hosting.Discovery;
 using LouisAgent.Core.Logging;

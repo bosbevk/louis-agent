@@ -1,6 +1,6 @@
 using System.ComponentModel;
-using LouisAgent.Composition.Messages;
-using LouisAgent.Composition.Tools;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Tools;
 using LouisAgent.Packs.Site.Messages;
 using LouisAgent.Packs.Site.Messages.Holes.Cards;
 using LouisAgent.Packs.Site.Messages.Holes.Forms;

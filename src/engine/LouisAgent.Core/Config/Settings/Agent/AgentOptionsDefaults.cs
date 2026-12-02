@@ -1,5 +1,5 @@
-using LouisAgent.Composition.Logging;
-using LouisAgent.Composition.Settings;
+using LouisAgent.Abstractions.Logging;
+using LouisAgent.Abstractions.Settings;
 using LouisAgent.Core.Config.Messages;
 using LouisAgent.Core.Config.Messages.Holes.Agent;
 using LouisAgent.Core.Logging;

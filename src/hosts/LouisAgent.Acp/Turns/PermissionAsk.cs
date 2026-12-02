@@ -1,9 +1,9 @@
 using System.Text.Json;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Acp.Messages;
 using LouisAgent.Acp.Protocol;
 using LouisAgent.Acp.Protocol.Permissions;
 using LouisAgent.Choices;
-using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Agent.Turns;
 using LouisAgent.SessionStream.Wire.Requests.Approvals;
 using Microsoft.Extensions.AI;

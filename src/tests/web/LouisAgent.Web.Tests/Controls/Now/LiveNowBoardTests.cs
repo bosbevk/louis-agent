@@ -1,5 +1,5 @@
+using LouisAgent.Abstractions.Words;
 using LouisAgent.Choices;
-using LouisAgent.Composition.Words;
 using LouisAgent.Web.Controls.Loading;
 using LouisAgent.Web.Controls.Now;
 using LouisAgent.Web.Controls.Now.Parts;

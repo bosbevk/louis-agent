@@ -1,5 +1,5 @@
-using LouisAgent.Composition.Packs;
-using LouisAgent.Composition.Packs.Settings;
+using LouisAgent.Abstractions.Packs;
+using LouisAgent.Abstractions.Packs.Settings;
 using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Hosting.Builder;
 using Microsoft.Extensions.Configuration;

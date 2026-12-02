@@ -1,5 +1,5 @@
 using System.Globalization;
-using LouisAgent.Composition.Words;
+using LouisAgent.Abstractions.Words;
 using LouisAgent.Web.Controls.Now.Parts;
 
 namespace LouisAgent.Web.Controls.Now;

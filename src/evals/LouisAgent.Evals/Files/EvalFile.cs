@@ -1,6 +1,6 @@
 using System.ComponentModel;
 using System.Text.Json.Serialization;
-using LouisAgent.Composition.Agents;
+using LouisAgent.Abstractions.Agents;
 
 namespace LouisAgent.Evals.Files;
 

@@ -1,6 +1,6 @@
 using System.Reflection;
+using LouisAgent.Abstractions.Packs;
 using LouisAgent.Choices;
-using LouisAgent.Composition.Packs;
 using LouisAgent.Core.Prompting;
 using LouisAgent.Packs.Docs;
 using LouisAgent.Packs.Docs.Tools;

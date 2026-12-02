@@ -1,6 +1,6 @@
-using LouisAgent.Composition.Tools;
-using LouisAgent.Composition.Messages;
-using LouisAgent.Composition.Messages.Holes.Processes;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Messages.Holes.Processes;
+using LouisAgent.Abstractions.Tools;
 using LouisAgent.Packs.Git.Messages;
 using LouisAgent.Packs.Git.Messages.Holes;
 

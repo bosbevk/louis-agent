@@ -1,8 +1,8 @@
-using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Agent.Messages.Holes.Approvals;
 using LouisAgent.Core.Agent.Messages.Holes.Catalog;
 using LouisAgent.Core.Agent.Messages.Holes.Replay;
 using System.ComponentModel;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Agent.Messages.Holes.Toolsets;
 
 namespace LouisAgent.Core.Agent.Messages;

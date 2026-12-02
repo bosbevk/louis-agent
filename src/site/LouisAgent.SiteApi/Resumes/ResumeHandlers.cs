@@ -1,6 +1,6 @@
 using System.Text.Json;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Api.Endpoints;
-using LouisAgent.Composition.Messages;
 using LouisAgent.Site.Resumes;
 using LouisAgent.Site.Resumes.Privacy;
 using LouisAgent.SiteApi.Messages;

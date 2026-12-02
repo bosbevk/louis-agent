@@ -60,7 +60,7 @@ public class ConsumerBuildsAnAgentTests
     {
         var packages = Directory.EnumerateFiles(_feed, "*.nupkg").ToList();
         Assert.That(packages, Has.Count.EqualTo(PackageCount));
-        Assert.That(DependencyVersion(_feed, "LouisAgent.Web", "LouisAgent.Composition"), Is.EqualTo(_version));
+        Assert.That(DependencyVersion(_feed, "LouisAgent.Web", "LouisAgent.Abstractions"), Is.EqualTo(_version));
 
         string consumer = WriteConsumer(_feed);
         string output = Dotnet(consumer, "run");

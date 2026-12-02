@@ -1,7 +1,7 @@
 using System.ComponentModel;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Api.Evals.Messages.Holes;
 using LouisAgent.Api.Evals.Messages.Holes.Runs;
-using LouisAgent.Composition.Messages;
 
 namespace LouisAgent.Api.Evals.Messages;
 

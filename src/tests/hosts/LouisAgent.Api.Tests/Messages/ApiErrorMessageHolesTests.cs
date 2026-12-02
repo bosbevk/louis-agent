@@ -1,7 +1,7 @@
 using System.Reflection;
 using System.Text.RegularExpressions;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Api.Messages;
-using LouisAgent.Composition.Messages;
 using LouisAgent.Testing.Messages;
 using TemplateText = System.ComponentModel.DescriptionAttribute;
 

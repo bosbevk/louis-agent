@@ -1,6 +1,6 @@
-using LouisAgent.Composition.Web.Fetching;
 using LouisAgent.Core.Guardrails.Network;
 using System.Net;
+using LouisAgent.Abstractions.Web.Fetching;
 
 namespace LouisAgent.Core.Tests.Guardrails.Network;
 

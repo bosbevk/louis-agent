@@ -1,5 +1,5 @@
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Accounts.Messages;
-using LouisAgent.Composition.Messages;
 using Microsoft.AspNetCore.Identity;
 
 namespace LouisAgent.Accounts.Users;

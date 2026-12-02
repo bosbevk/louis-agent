@@ -1,10 +1,10 @@
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Web.Search;
 using LouisAgent.Core.Web;
 using LouisAgent.Core.Config.Limits;
-using LouisAgent.Composition.Web.Search;
 using LouisAgent.Core.Agent.Toolsets;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Web.Search;
-using LouisAgent.Composition.Messages;
 using LouisAgent.Testing.Messages;
 using LouisAgent.Testing.Messages.Holes;
 using NUnit.Framework;

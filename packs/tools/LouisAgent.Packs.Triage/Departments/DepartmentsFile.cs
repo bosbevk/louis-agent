@@ -1,4 +1,4 @@
-using LouisAgent.Composition.Messages;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Packs.Triage.Messages;
 using YamlDotNet.Serialization;
 using YamlDotNet.Serialization.NamingConventions;

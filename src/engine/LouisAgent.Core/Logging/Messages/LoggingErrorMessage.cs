@@ -1,5 +1,5 @@
 
-using LouisAgent.Composition.Messages;
+using LouisAgent.Abstractions.Messages;
 using System.ComponentModel;
 
 namespace LouisAgent.Core.Logging.Messages;

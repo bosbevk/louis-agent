@@ -1,5 +1,5 @@
-using LouisAgent.Composition.Packs;
 using System.Net.Mime;
+using LouisAgent.Abstractions.Packs;
 using LouisAgent.Choices;
 using LouisAgent.Core.Agent.Catalog;
 using ModelContextProtocol.Protocol;

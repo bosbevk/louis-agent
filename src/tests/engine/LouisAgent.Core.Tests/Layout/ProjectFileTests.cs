@@ -18,7 +18,7 @@ public class ProjectFileTests
             """
             <Project Sdk="Microsoft.NET.Sdk">
               <ItemGroup>
-                <ProjectReference Include="..\LouisAgent.Composition\LouisAgent.Composition.csproj" />
+                <ProjectReference Include="..\LouisAgent.Abstractions\LouisAgent.Abstractions.csproj" />
                 <ProjectReference Include='..\..\packs\LouisAgent.Packs.Web\LouisAgent.Packs.Web.csproj' />
                 <ProjectReference PrivateAssets="all" Include="../LouisAgent.Choices/LouisAgent.Choices.csproj" />
               </ItemGroup>
@@ -26,7 +26,7 @@ public class ProjectFileTests
             """, "A.csproj");
 
         Assert.That(project.References.Select(reference => reference.Target),
-            Is.EqualTo(new[] { "LouisAgent.Composition", "LouisAgent.Packs.Web", "LouisAgent.Choices" }));
+            Is.EqualTo(new[] { "LouisAgent.Abstractions", "LouisAgent.Packs.Web", "LouisAgent.Choices" }));
     }
 
     /// <summary>A reference inside a comment, or an item that only updates or removes, is no dependency.</summary>

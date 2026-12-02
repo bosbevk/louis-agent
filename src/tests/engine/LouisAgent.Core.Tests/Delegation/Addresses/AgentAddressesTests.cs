@@ -1,5 +1,5 @@
-using LouisAgent.Composition.Agents;
-using LouisAgent.Composition.Packs;
+using LouisAgent.Abstractions.Agents;
+using LouisAgent.Abstractions.Packs;
 using LouisAgent.Core.Delegation.Addresses;
 
 namespace LouisAgent.Core.Tests.Delegation.Addresses;

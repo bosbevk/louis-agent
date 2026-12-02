@@ -1,5 +1,5 @@
-using LouisAgent.Composition.Messages;
-using LouisAgent.Composition.Packs;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Packs;
 using LouisAgent.Core.Agent.Approvals;
 using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Config;

@@ -1,10 +1,10 @@
+using LouisAgent.Abstractions.Packs;
 using Microsoft.Extensions.DependencyInjection;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Web;
 using LouisAgent.Api.Endpoints.Admin;
 using LouisAgent.Api.Config;
 using LouisAgent.Api.Endpoints.Routing;
-using LouisAgent.Composition.Packs;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Catalog;
 using LouisAgent.Core.Config;

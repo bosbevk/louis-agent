@@ -1,7 +1,7 @@
 using System.Text.Json;
+using LouisAgent.Abstractions.Packs;
+using LouisAgent.Abstractions.Sessions;
 using LouisAgent.Core.Config.Limits;
-using LouisAgent.Composition.Packs;
-using LouisAgent.Composition.Sessions;
 using LouisAgent.Core.Delegation.Agents;
 using LouisAgent.Core.Sessions;
 using LouisAgent.Core.Sessions.SubSessions;

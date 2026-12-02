@@ -1,5 +1,5 @@
 using System.Reflection;
-using LouisAgent.Composition.Web.Reading;
+using LouisAgent.Abstractions.Web.Reading;
 
 namespace LouisAgent.Core.Web.Tests.Fetching;
 

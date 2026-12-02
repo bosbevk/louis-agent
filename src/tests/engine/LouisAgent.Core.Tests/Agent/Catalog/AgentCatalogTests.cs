@@ -1,4 +1,4 @@
-using LouisAgent.Composition.Packs;
+using LouisAgent.Abstractions.Packs;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Choices;
 using LouisAgent.Core.Hosting.Prompts;

@@ -1,8 +1,8 @@
 using System.Net;
-using LouisAgent.Composition.Messages;
-using LouisAgent.Composition.Web.Browsing;
-using LouisAgent.Composition.Web.Messages;
-using LouisAgent.Composition.Web.Messages.Holes.Rendering;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Web.Browsing;
+using LouisAgent.Abstractions.Web.Messages;
+using LouisAgent.Abstractions.Web.Messages.Holes.Rendering;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Telemetry;
 using LouisAgent.Core.Web.Browsing.Chrome;

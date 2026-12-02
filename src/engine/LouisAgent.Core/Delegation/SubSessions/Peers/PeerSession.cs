@@ -1,6 +1,6 @@
-using LouisAgent.Composition.Messages;
 using System.Globalization;
 using System.Text.Json;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Sessions.SubSessions;
 using LouisAgent.Core.Delegation.Messages;
 using LouisAgent.Core.Delegation.SubSessions.Streams;

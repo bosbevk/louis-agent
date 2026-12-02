@@ -1,4 +1,4 @@
-using LouisAgent.Composition.Web.Search;
+using LouisAgent.Abstractions.Web.Search;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Config;

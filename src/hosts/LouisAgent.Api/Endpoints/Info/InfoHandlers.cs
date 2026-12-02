@@ -1,4 +1,4 @@
-using LouisAgent.Composition.Messages;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Api.Config.Limits;
 using LouisAgent.Api.Contracts;
 using LouisAgent.Api.Contracts.Info;

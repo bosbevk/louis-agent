@@ -1,5 +1,5 @@
 
-using LouisAgent.Composition.Messages;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Packs.Git.Messages;
 using LouisAgent.Packs.Git.Messages.Holes;
 

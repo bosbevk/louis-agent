@@ -1,4 +1,4 @@
-using LouisAgent.Composition.Web.Browsing;
+using LouisAgent.Abstractions.Web.Browsing;
 using LouisAgent.Core.Web.Browsing;
 
 namespace LouisAgent.Core.Web.Replay.Answers;

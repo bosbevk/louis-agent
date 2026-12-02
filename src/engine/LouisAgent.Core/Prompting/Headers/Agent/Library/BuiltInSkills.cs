@@ -1,4 +1,4 @@
-using LouisAgent.Composition.Packs;
+using LouisAgent.Abstractions.Packs;
 
 namespace LouisAgent.Core.Prompting.Headers.Agent.Library;
 

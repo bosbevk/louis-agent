@@ -1,7 +1,7 @@
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Api.Budgets.Check;
 using LouisAgent.Api.Budgets.Messages;
 using LouisAgent.Api.Budgets.Store;
-using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Usage.Sinks;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;

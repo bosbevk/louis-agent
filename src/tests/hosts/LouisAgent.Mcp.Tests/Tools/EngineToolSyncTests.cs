@@ -1,4 +1,4 @@
-using LouisAgent.Composition.Tools;
+using LouisAgent.Abstractions.Tools;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Catalog;

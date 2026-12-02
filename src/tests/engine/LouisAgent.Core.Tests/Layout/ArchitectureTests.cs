@@ -1,6 +1,4 @@
-using LouisAgent.Composition.Tools;
-using LouisAgent.Composition.Messages;
-using LouisAgent.Composition.Packs;
+using LouisAgent.Abstractions.Messages;
 using System.Text.RegularExpressions;
 using LouisAgent.Core.Tests.RepeatedNames.Scanning;
 using LouisAgent.Core.Tests.Layout.Reading;

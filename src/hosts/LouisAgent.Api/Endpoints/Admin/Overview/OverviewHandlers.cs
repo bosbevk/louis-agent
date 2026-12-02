@@ -1,4 +1,5 @@
 using System.Globalization;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Api.Contracts;
 using LouisAgent.Api.Contracts.Admin;
 using LouisAgent.Api.Contracts.Admin.Overview;
@@ -6,7 +7,6 @@ using LouisAgent.Api.Endpoints.Routing;
 using LouisAgent.Api.Messages;
 using LouisAgent.Api.Messages.Holes.Admin;
 using LouisAgent.Api.Sessions.Log;
-using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Pricing.Rates;

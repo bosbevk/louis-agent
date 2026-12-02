@@ -1,4 +1,4 @@
-using LouisAgent.Composition.Words;
+using LouisAgent.Abstractions.Words;
 
 namespace LouisAgent.Web.Components.Admin;
 

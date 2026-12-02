@@ -1,8 +1,8 @@
-using LouisAgent.Composition.Logging;
-using LouisAgent.Composition.Messages;
-using LouisAgent.Composition.Tools;
 using LouisAgent.Core.Agent.Catalog;
 using System.Reflection;
+using LouisAgent.Abstractions.Logging;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Tools;
 using LouisAgent.Core.Messages;
 using Microsoft.Extensions.AI;
 using LouisAgent.Core.Logging;

@@ -1,4 +1,4 @@
-using LouisAgent.Composition.Agents;
+using LouisAgent.Abstractions.Agents;
 using LouisAgent.Core.Delegation.SubSessions.Streams;
 using LouisAgent.Core.Sessions.SubSessions;
 

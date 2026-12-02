@@ -1,5 +1,5 @@
-using LouisAgent.Composition.Tools;
 using System.Text.Json.Serialization;
+using LouisAgent.Abstractions.Tools;
 using LouisAgent.Orchestrator.Client;
 using LouisAgent.Orchestrator.Comms;
 

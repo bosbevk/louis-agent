@@ -1,4 +1,4 @@
-using LouisAgent.Composition.Words;
+using LouisAgent.Abstractions.Words;
 using LouisAgent.Site.Content.Landing.Parts;
 using LouisAgent.Web.Controls.Showcase;
 using LouisAgent.Web.Controls.Site.Product.Page;

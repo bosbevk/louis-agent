@@ -38,7 +38,7 @@
     <ProjectReference Include="..\LouisAgent.Diagrams\LouisAgent.Diagrams.csproj" />
     <ProjectReference Include="..\LouisAgent.Diagrams.Engine\LouisAgent.Diagrams.Engine.csproj" />
     <!-- F144: the web's own messages, filled as every project's are (MessageText, [Holes]; ADR 0009, 0119). -->
-    <ProjectReference Include="..\..\engine\LouisAgent.Composition\LouisAgent.Composition.csproj" />
+    <ProjectReference Include="..\..\engine\LouisAgent.Abstractions\LouisAgent.Abstractions.csproj" />
 
     <!-- The Sass compiler's settings are read at build time only; published, the three libraries' copies would land
          on one path and dotnet publish refuses (FX62). -->

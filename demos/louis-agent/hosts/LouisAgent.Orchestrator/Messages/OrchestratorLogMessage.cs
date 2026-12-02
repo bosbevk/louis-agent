@@ -1,5 +1,5 @@
 using System.ComponentModel;
-using LouisAgent.Composition.Messages;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Orchestrator.Messages.Holes.Checks;
 using LouisAgent.Orchestrator.Messages.Holes.Comms;
 using LouisAgent.Orchestrator.Messages.Holes.Events;

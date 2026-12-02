@@ -1,6 +1,6 @@
 using System.Text.Json;
+using LouisAgent.Abstractions.Sessions;
 using LouisAgent.Core.Config.Limits;
-using LouisAgent.Composition.Sessions;
 using LouisAgent.Core.Delegation.Agents;
 using LouisAgent.SessionStream.Wire.Requests;
 using static LouisAgent.Core.Tests.Delegation.FakePeer;

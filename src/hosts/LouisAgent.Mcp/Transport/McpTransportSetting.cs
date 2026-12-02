@@ -1,4 +1,4 @@
-using LouisAgent.Composition.Messages;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Choices;
 using LouisAgent.Mcp.Config;
 using LouisAgent.Mcp.Messages;

@@ -1,5 +1,5 @@
 using System.Text.Json;
-using LouisAgent.Composition.Words;
+using LouisAgent.Abstractions.Words;
 using LouisAgent.Site.Content.Landing;
 using LouisAgent.Site.Content.Landing.Parts;
 

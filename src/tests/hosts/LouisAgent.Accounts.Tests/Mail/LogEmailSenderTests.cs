@@ -1,6 +1,6 @@
+using LouisAgent.Abstractions.Logging.Content;
 using LouisAgent.Accounts.Mail;
 using LouisAgent.Accounts.Users;
-using LouisAgent.Composition.Logging.Content;
 
 namespace LouisAgent.Accounts.Tests.Mail;
 

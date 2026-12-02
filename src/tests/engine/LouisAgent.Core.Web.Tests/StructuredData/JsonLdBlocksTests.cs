@@ -1,6 +1,6 @@
 using System.Text.Json;
+using LouisAgent.Abstractions.Web.Reading;
 using LouisAgent.Core.Web.Fetching;
-using LouisAgent.Composition.Web.Reading;
 
 namespace LouisAgent.Core.Web.Tests.StructuredData;
 

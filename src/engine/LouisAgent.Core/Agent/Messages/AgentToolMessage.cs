@@ -1,10 +1,10 @@
-using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Agent.Messages.Holes;
 using LouisAgent.Core.Agent.Messages.Holes.Approvals;
 using LouisAgent.Core.Agent.Messages.Holes.Calls;
 using LouisAgent.Core.Agent.Messages.Holes.Frozen;
 using LouisAgent.Core.Agent.Messages.Holes.Oversized;
 using System.ComponentModel;
+using LouisAgent.Abstractions.Messages;
 
 namespace LouisAgent.Core.Agent.Messages;
 

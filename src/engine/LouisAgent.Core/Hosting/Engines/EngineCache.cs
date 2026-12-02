@@ -1,5 +1,5 @@
-using LouisAgent.Composition.Logging;
 using System.Collections.Concurrent;
+using LouisAgent.Abstractions.Logging;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Hosting.Messages;

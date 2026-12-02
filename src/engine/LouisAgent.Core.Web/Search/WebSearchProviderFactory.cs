@@ -1,5 +1,5 @@
-using LouisAgent.Composition.Web.Choices;
-using LouisAgent.Composition.Web.Search;
+using LouisAgent.Abstractions.Web.Choices;
+using LouisAgent.Abstractions.Web.Search;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Web.Search.Setups;
 

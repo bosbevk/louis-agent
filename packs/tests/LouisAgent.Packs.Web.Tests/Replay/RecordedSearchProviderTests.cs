@@ -1,5 +1,5 @@
-using LouisAgent.Composition.Web.Search;
 using System.Text.Json;
+using LouisAgent.Abstractions.Web.Search;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Sessions.Replay;

@@ -1,5 +1,5 @@
-using LouisAgent.Composition.Logging;
-using LouisAgent.Composition.Messages;
+using LouisAgent.Abstractions.Logging;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Api.Config;
 using LouisAgent.Api.Endpoints.Admin;
 using LouisAgent.Api.Endpoints.Routing;

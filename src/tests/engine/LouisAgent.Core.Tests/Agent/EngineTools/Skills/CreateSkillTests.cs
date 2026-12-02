@@ -1,6 +1,6 @@
 using System.Text.Json;
+using LouisAgent.Abstractions.Tools;
 using LouisAgent.Core.Config.Limits;
-using LouisAgent.Composition.Tools;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.EngineTools.Skills;
 using LouisAgent.Core.Agent.Turns;

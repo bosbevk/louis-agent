@@ -1,7 +1,7 @@
-using LouisAgent.Composition.Web.Messages;
-using LouisAgent.Composition.Messages;
-using LouisAgent.Composition.Web.Choices;
-using LouisAgent.Composition.Web.Search;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Web.Choices;
+using LouisAgent.Abstractions.Web.Messages;
+using LouisAgent.Abstractions.Web.Search;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Messages;
 using LouisAgent.Core.Web.Messages;

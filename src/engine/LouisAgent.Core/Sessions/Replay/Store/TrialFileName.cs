@@ -1,6 +1,6 @@
-using LouisAgent.Composition.Messages;
 using System.Security.Cryptography;
 using System.Text;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Messages;
 using LouisAgent.Core.Sessions.Messages;
 

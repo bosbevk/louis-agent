@@ -1,5 +1,5 @@
 using System.Globalization;
-using LouisAgent.Composition.Messages;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.DocDiagrams;
 using LouisAgent.DocDiagrams.Messages;
 using LouisAgent.DocDiagrams.Mermaid;

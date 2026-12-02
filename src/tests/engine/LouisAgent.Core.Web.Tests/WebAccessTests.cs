@@ -1,6 +1,6 @@
-using LouisAgent.Composition.Web.Browsing;
-using LouisAgent.Composition.Web.Choices;
-using LouisAgent.Composition.Web.Search;
+using LouisAgent.Abstractions.Web.Browsing;
+using LouisAgent.Abstractions.Web.Choices;
+using LouisAgent.Abstractions.Web.Search;
 using LouisAgent.Core.Agent.Toolsets;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Limits;

@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Api.Messages.Holes.Admin;
 using LouisAgent.Api.Messages.Holes.Budgets;
 using LouisAgent.Api.Messages.Holes.Door;
@@ -10,7 +11,6 @@ using LouisAgent.Api.Messages.Holes.Screens;
 using LouisAgent.Api.Messages.Holes.Sessions;
 using LouisAgent.Api.Messages.Holes.Turns;
 using LouisAgent.Api.Messages.Holes.Workspace;
-using LouisAgent.Composition.Messages;
 
 namespace LouisAgent.Api.Messages;
 

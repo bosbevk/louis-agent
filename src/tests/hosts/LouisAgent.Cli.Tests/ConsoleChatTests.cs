@@ -1,6 +1,6 @@
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Cli.Messages;
 using LouisAgent.Core.Config.Limits;
-using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Prompting.Providers;
 using Microsoft.Extensions.AI;

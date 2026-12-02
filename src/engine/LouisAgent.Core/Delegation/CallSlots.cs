@@ -1,5 +1,5 @@
-using LouisAgent.Composition.Messages;
 using System.Collections.Concurrent;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Delegation.Messages;
 using LouisAgent.Core.Usage.Records;
 

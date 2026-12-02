@@ -1,7 +1,7 @@
 using System.Globalization;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Api.Messages;
 using LouisAgent.Api.Messages.Holes.Turns;
-using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Llm.Failures;
 using LouisAgent.Core.Llm.Replay;
 using LouisAgent.Core.Usage.Budgets;

@@ -1,10 +1,10 @@
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Packs;
+using LouisAgent.Abstractions.Sessions;
 using LouisAgent.Api.Config.Limits;
 using LouisAgent.Api.Messages;
 using LouisAgent.Api.Messages.Holes.Lookups;
 using LouisAgent.Api.Messages.Holes.Opening;
-using LouisAgent.Composition.Messages;
-using LouisAgent.Composition.Packs;
-using LouisAgent.Composition.Sessions;
 using LouisAgent.Core.Agent.Toolsets;
 using LouisAgent.Core.Delegation;
 using LouisAgent.Core.Delegation.Addresses;

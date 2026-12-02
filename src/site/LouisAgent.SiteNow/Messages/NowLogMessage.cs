@@ -1,5 +1,5 @@
 using System.ComponentModel;
-using LouisAgent.Composition.Messages;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.SiteNow.Messages.Holes;
 
 namespace LouisAgent.SiteNow.Messages;

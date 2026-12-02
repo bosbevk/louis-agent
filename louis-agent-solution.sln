@@ -599,7 +599,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LouisAgent.Web", "src\web\L
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LouisAgent.Web.Accounts", "src\web\LouisAgent.Web.Accounts\LouisAgent.Web.Accounts.csproj", "{C3000A30-7E1B-4C9A-9F7D-2026110700A1}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LouisAgent.Composition", "src\engine\LouisAgent.Composition\LouisAgent.Composition.csproj", "{06007296-284A-4A6E-A166-0555BB47408F}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LouisAgent.Abstractions", "src\engine\LouisAgent.Abstractions\LouisAgent.Abstractions.csproj", "{06007296-284A-4A6E-A166-0555BB47408F}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "packs", "packs", "{13F83573-227E-2BB1-530B-3E26FFFFAA85}"
 EndProject

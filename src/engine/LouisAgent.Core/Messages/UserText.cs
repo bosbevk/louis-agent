@@ -1,9 +1,9 @@
-using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Messages.Holes.Drafts;
 using LouisAgent.Core.Messages.Holes.Drafts.Decisions;
 using LouisAgent.Core.Messages.Holes.UsageFigures;
 using LouisAgent.Core.Messages.Holes.UsageLines;
 using System.ComponentModel;
+using LouisAgent.Abstractions.Messages;
 
 namespace LouisAgent.Core.Messages;
 

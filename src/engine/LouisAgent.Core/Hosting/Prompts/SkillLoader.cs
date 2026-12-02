@@ -1,6 +1,6 @@
-using LouisAgent.Composition.Agents;
-using LouisAgent.Composition.Logging;
-using LouisAgent.Composition.Messages;
+using LouisAgent.Abstractions.Agents;
+using LouisAgent.Abstractions.Logging;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Choices;
 using LouisAgent.Core.Agent.EngineTools.Skills.Messages;
 using LouisAgent.Core.Agent.Toolsets;

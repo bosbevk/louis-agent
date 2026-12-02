@@ -1,4 +1,4 @@
-using LouisAgent.Composition.Logging;
+using LouisAgent.Abstractions.Logging;
 using LouisAgent.Packs.Leads.Messages;
 using Microsoft.Extensions.Logging;
 

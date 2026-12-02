@@ -1,6 +1,6 @@
-using LouisAgent.Composition.Agents;
-using LouisAgent.Composition.Messages;
-using LouisAgent.Composition.Packs;
+using LouisAgent.Abstractions.Agents;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Packs;
 using LouisAgent.Core.Delegation.Messages;
 
 namespace LouisAgent.Core.Delegation.Addresses;

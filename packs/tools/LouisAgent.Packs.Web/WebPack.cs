@@ -1,5 +1,5 @@
+using LouisAgent.Abstractions.Packs;
 using LouisAgent.Choices;
-using LouisAgent.Composition.Packs;
 using LouisAgent.Packs.Web.Currency;
 using LouisAgent.Packs.Web.Quotes;
 using Microsoft.Extensions.FileProviders;

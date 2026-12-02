@@ -1,5 +1,5 @@
 using System.ComponentModel;
-using LouisAgent.Composition.Messages;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Delegation.Messages.Holes.Sequences.Answers;
 using LouisAgent.Core.Delegation.Messages.Holes.Sequences.Inputs;
 using LouisAgent.Core.Delegation.Messages.Holes.Sequences.Rules;

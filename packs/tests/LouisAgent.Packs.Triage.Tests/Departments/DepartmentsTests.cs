@@ -1,4 +1,4 @@
-using LouisAgent.Composition.Guardrails.Workspace;
+using LouisAgent.Abstractions.Guardrails.Workspace;
 using LouisAgent.Packs.Triage.Departments;
 
 namespace LouisAgent.Packs.Triage.Tests.Departments;

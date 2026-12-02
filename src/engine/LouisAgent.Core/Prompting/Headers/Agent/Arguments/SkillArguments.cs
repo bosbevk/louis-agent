@@ -1,6 +1,6 @@
 using System.Text.Json;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Choices;
-using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Prompting.Messages;
 using LouisAgent.Core.Prompting.Messages.Holes.Arguments;
 

@@ -1,7 +1,6 @@
-
-using LouisAgent.Composition.Web.Rendering;
-using LouisAgent.Composition.Web.Reading;
-using LouisAgent.Composition.Web.Browsing;
+using LouisAgent.Abstractions.Web.Browsing;
+using LouisAgent.Abstractions.Web.Reading;
+using LouisAgent.Abstractions.Web.Rendering;
 using LouisAgent.Core.Web.Fetching;
 using LouisAgent.Core.Web.Browsing;
 using LouisAgent.Core.Web.Rendering;

@@ -1,6 +1,5 @@
+using LouisAgent.Abstractions.Prompts;
 using LouisAgent.Choices;
-using LouisAgent.Composition.Prompts;
-using LouisAgent.Composition.Packs;
 using LouisAgent.Core.Prompting;
 using LouisAgent.Core.Prompting.Headers;
 using LouisAgent.Core.Prompting.Roles;

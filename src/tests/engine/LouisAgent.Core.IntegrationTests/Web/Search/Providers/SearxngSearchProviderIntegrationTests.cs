@@ -1,7 +1,7 @@
-using LouisAgent.Composition.Web.Search;
 using LouisAgent.Testing;
 using System.Net;
 using System.Text;
+using LouisAgent.Abstractions.Web.Search;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Web.Search;
 using LouisAgent.Core.Web.Search.Providers;

@@ -1,4 +1,4 @@
-using LouisAgent.Composition.Settings;
+using LouisAgent.Abstractions.Settings;
 using Microsoft.Extensions.Configuration;
 // The data annotations' Url, the one the options validator reads.
 using SettingAddress = System.ComponentModel.DataAnnotations.UrlAttribute;

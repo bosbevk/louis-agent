@@ -1,7 +1,7 @@
-using LouisAgent.Composition.Messages;
 using LouisAgent.Packs.Docs.Messages.Holes.Paths;
 using LouisAgent.Packs.Docs.Messages.Holes.Search;
 using System.ComponentModel;
+using LouisAgent.Abstractions.Messages;
 
 namespace LouisAgent.Packs.Docs.Messages;
 

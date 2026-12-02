@@ -1,8 +1,8 @@
 using System.ComponentModel;
-using LouisAgent.Composition.Tools;
 using System.Text.Json;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Tools;
 using LouisAgent.Core.Agent.Turns;
-using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Prompting.Headers.Agent.Door;
 using LouisAgent.Core.Prompting.Messages;
 using LouisAgent.Core.Prompting.Messages.Holes.Door;

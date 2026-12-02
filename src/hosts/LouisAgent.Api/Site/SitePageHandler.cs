@@ -1,6 +1,6 @@
 using System.Collections.Concurrent;
 using System.Text;
-using LouisAgent.Composition.Logging;
+using LouisAgent.Abstractions.Logging;
 using LouisAgent.Api.Messages;
 using LouisAgent.Api.Messages.Holes.Pages;
 using LouisAgent.Api.Site.Cards;

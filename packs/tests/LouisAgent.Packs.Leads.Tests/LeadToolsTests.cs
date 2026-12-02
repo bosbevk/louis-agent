@@ -1,8 +1,8 @@
 using System.Reflection;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Sessions;
 using Description = System.ComponentModel.DescriptionAttribute;
 using LouisAgent.Choices;
-using LouisAgent.Composition.Messages;
-using LouisAgent.Composition.Sessions;
 using LouisAgent.Packs.Leads.Messages;
 using LouisAgent.Packs.Leads.Sending;
 using LouisAgent.Packs.Leads.Tools;

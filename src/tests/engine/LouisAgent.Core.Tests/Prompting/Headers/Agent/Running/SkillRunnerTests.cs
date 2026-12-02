@@ -1,5 +1,5 @@
 using System.Text.Json;
-using LouisAgent.Composition.Tools;
+using LouisAgent.Abstractions.Tools;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Prompting.Headers.Agent;
 using LouisAgent.Core.Prompting.Headers.Agent.Running;

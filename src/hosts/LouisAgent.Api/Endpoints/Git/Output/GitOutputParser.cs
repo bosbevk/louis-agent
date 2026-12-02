@@ -1,7 +1,7 @@
-using LouisAgent.Composition.Guardrails.Workspace;
-using LouisAgent.Composition.Messages;
 using System.Text;
 using System.Text.RegularExpressions;
+using LouisAgent.Abstractions.Guardrails.Workspace;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Api.Contracts.Git.Output;
 using LouisAgent.Api.Messages;
 

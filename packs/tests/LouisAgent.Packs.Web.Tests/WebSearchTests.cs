@@ -1,13 +1,12 @@
-using LouisAgent.Composition.Tools;
 using LouisAgent.Core.Config.Limits;
-using LouisAgent.Composition.Web.Choices;
-using LouisAgent.Composition.Web.Search;
 using LouisAgent.Choices;
 using LouisAgent.Core.Agent.Toolsets;
 using LouisAgent.Core.Pricing.Rates;
 using System.Net;
 using System.Text;
 using System.Text.Json;
+using LouisAgent.Abstractions.Web.Choices;
+using LouisAgent.Abstractions.Web.Search;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Prompting;
 using LouisAgent.Core.Agent;

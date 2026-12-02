@@ -1,4 +1,4 @@
-using LouisAgent.Composition.Web.Rendering;
+using LouisAgent.Abstractions.Web.Rendering;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Testing;
 using LouisAgent.Core.Web.Browsing;

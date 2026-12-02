@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Acp.Messages.Holes.Log.Attachments;
 using LouisAgent.Acp.Messages.Holes.Log.Failures;
 using LouisAgent.Acp.Messages.Holes.Log.GitRoots.Direct;
@@ -6,7 +7,6 @@ using LouisAgent.Acp.Messages.Holes.Log.GitRoots.Mapped;
 using LouisAgent.Acp.Messages.Holes.Log.Paths;
 using LouisAgent.Acp.Messages.Holes.Log.Repository;
 using LouisAgent.Acp.Messages.Holes.Log.Turns;
-using LouisAgent.Composition.Messages;
 
 namespace LouisAgent.Acp.Messages;
 

@@ -1,7 +1,7 @@
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Accounts.Messages;
 using LouisAgent.Accounts.Tenants;
 using LouisAgent.Accounts.Users;
-using LouisAgent.Composition.Messages;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;

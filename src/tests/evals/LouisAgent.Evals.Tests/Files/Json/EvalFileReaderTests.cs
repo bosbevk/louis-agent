@@ -1,4 +1,4 @@
-using LouisAgent.Composition.Agents;
+using LouisAgent.Abstractions.Agents;
 using LouisAgent.Evals.Files;
 using LouisAgent.Evals.Files.Json;
 using LouisAgent.Evals.Files.Pages;

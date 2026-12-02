@@ -1,7 +1,7 @@
-using LouisAgent.Composition.Tools;
-using LouisAgent.Composition.Logging;
-using LouisAgent.Composition.Messages;
 using System.Text;
+using LouisAgent.Abstractions.Logging;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Tools;
 using LouisAgent.Core.Logging;
 using LouisAgent.Core.Messages;
 using LouisAgent.Orchestrator.Messages;

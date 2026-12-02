@@ -1,7 +1,7 @@
-using LouisAgent.Composition.Logging;
-using LouisAgent.Composition.Messages;
 using System.Globalization;
 using System.Text.Json;
+using LouisAgent.Abstractions.Logging;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Acp.Config;
 using LouisAgent.Acp.Messages;
 using LouisAgent.Acp.Messages.Holes.Log.Attachments;

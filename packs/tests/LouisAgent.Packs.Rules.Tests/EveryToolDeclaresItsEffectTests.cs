@@ -1,6 +1,6 @@
 using System.Reflection;
-using LouisAgent.Composition.Packs;
-using LouisAgent.Composition.Tools;
+using LouisAgent.Abstractions.Packs;
+using LouisAgent.Abstractions.Tools;
 using Microsoft.Extensions.FileProviders;
 
 namespace LouisAgent.Packs.Rules.Tests;

@@ -6,7 +6,7 @@ namespace LouisAgent.Core.Tests.Boundaries;
 
 /// <summary>
 /// What a project may reference, read from its project file: a pack stands on its own and takes the contracts, the
-/// catalogue and the composition name no evals, pack or identity, no test project leans on core's tests, and no
+/// catalogue and the abstractions name no evals, pack or identity, no test project leans on core's tests, and no
 /// framework project points at a demo or a pack.
 /// </summary>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0027-engine-identities-and-packs.md">ADR 0027: engine, identities and packs</seealso>
@@ -77,17 +77,17 @@ public class ProjectReferenceTests
     }
 
     /// <summary>
-    /// The composition is what everything agrees on, so it names no pack and no identity: a tool author takes it and
-    /// no product comes along. The host picks the packs.
+    /// The abstractions are what everything agrees on, so they name no pack and no identity: a tool author takes them
+    /// and no product comes along. The host picks the packs.
     /// </summary>
     /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0027-engine-identities-and-packs.md">ADR 0027: engine, identities and packs</seealso>
     [Test]
-    public void TheComposition_NamesNoPackOrIdentity()
+    public void TheAbstractions_NameNoPackOrIdentity()
     {
-        var composition = ProjectFile.For(Directory.EnumerateFiles(Path.Combine(TestPaths.RepoRoot, "src"),
-            "LouisAgent.Composition.csproj", SearchOption.AllDirectories).Single());
+        var abstractions = ProjectFile.For(Directory.EnumerateFiles(Path.Combine(TestPaths.RepoRoot, "src"),
+            "LouisAgent.Abstractions.csproj", SearchOption.AllDirectories).Single());
 
-        Assert.That(composition.References.Where(found => found.ReachesAPackOrAnIdentity), Is.Empty);
+        Assert.That(abstractions.References.Where(found => found.ReachesAPackOrAnIdentity), Is.Empty);
     }
 
     /// <summary>
@@ -126,7 +126,7 @@ public class ProjectReferenceTests
             $"{identity}.csproj"));
 
         Assert.That(project.References.Select(reference => reference.Target),
-            Is.EquivalentTo(new[] { "LouisAgent.Composition" }));
+            Is.EquivalentTo(new[] { "LouisAgent.Abstractions" }));
     }
 
     /// <summary>

@@ -1,11 +1,11 @@
-using LouisAgent.Composition.Web.Messages.Holes.Google;
-using LouisAgent.Composition.Web.Reading;
-using LouisAgent.Composition.Web.Messages;
-using LouisAgent.Composition.Messages;
-using LouisAgent.Composition.Web.Search;
 using LouisAgent.Core.Web.Fetching;
 using System.Net;
 using System.Text.Json;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Web.Messages;
+using LouisAgent.Abstractions.Web.Messages.Holes.Google;
+using LouisAgent.Abstractions.Web.Reading;
+using LouisAgent.Abstractions.Web.Search;
 using LouisAgent.Core.Messages;
 using LouisAgent.Core.Web;
 using LouisAgent.Core.Web.Search;

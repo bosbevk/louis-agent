@@ -1,6 +1,6 @@
-using LouisAgent.Composition.Messages;
-using LouisAgent.Composition.Tools;
 using System.ComponentModel;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Tools;
 using LouisAgent.Packs.Calculator.Messages;
 using LouisAgent.Packs.Calculator.Messages.Holes;
 using LouisAgent.Packs.Calculator.Sums;

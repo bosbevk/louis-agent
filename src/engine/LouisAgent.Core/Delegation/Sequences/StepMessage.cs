@@ -1,5 +1,5 @@
-using LouisAgent.Composition.Messages;
-using LouisAgent.Composition.Packs.Sequences;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Packs.Sequences;
 using LouisAgent.Core.Delegation.Messages;
 using LouisAgent.Core.Delegation.Messages.Holes.Sequences.Inputs;
 

@@ -1,10 +1,9 @@
 using System.ComponentModel;
-using LouisAgent.Composition.Tools;
 using System.Text;
-using LouisAgent.Composition.Guardrails.Workspace;
-using LouisAgent.Composition.Measures;
-using LouisAgent.Composition.Messages;
-using LouisAgent.Composition.Web.Fetching;
+using LouisAgent.Abstractions.Guardrails.Workspace;
+using LouisAgent.Abstractions.Measures;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Tools;
 using LouisAgent.Packs.Docs.Messages;
 using LouisAgent.Packs.Docs.Messages.Holes.Paths;
 using LouisAgent.Packs.Docs.Messages.Holes.Search;

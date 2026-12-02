@@ -1,4 +1,4 @@
-using LouisAgent.Composition.Logging;
+using LouisAgent.Abstractions.Logging;
 using LouisAgent.Core.Logging;
 using LouisAgent.Core.Usage.Messages;
 using LouisAgent.Core.Usage.Messages.Holes;

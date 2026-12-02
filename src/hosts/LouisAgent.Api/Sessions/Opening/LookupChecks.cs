@@ -1,6 +1,6 @@
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Api.Messages;
 using LouisAgent.Api.Messages.Holes.Lookups;
-using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Agent.Toolsets;
 using LouisAgent.Core.Delegation;
 using LouisAgent.Core.Usage.Records;

@@ -1,10 +1,9 @@
 using System.Globalization;
+using LouisAgent.Abstractions.Measures;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Api.Config.Limits;
 using LouisAgent.Api.Messages;
 using LouisAgent.Api.Messages.Holes.Attachments;
-using LouisAgent.Composition.Measures;
-using LouisAgent.Composition.Messages;
-using LouisAgent.Composition.Web.Fetching;
 using LouisAgent.SessionStream.Wire.Requests;
 
 namespace LouisAgent.Api.Sessions.Prompts;

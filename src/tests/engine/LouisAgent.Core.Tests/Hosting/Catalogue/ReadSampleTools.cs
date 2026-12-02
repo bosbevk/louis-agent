@@ -1,8 +1,8 @@
 using System.ComponentModel;
 using DescriptionAttribute = System.ComponentModel.DescriptionAttribute;
 using System.Text.Json;
+using LouisAgent.Abstractions.Packs.Files;
 using LouisAgent.Choices;
-using LouisAgent.Composition.Packs.Files;
 using Microsoft.Extensions.AI;
 
 namespace LouisAgent.Core.Tests.Hosting.Catalogue;

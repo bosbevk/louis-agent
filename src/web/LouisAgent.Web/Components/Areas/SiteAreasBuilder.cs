@@ -1,5 +1,5 @@
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Api.Contracts.Site;
-using LouisAgent.Composition.Messages;
 using LouisAgent.Web.Components.Admin;
 using LouisAgent.Web.Components.Admin.Overview;
 using LouisAgent.Web.Components.Areas.Focuses;

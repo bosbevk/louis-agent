@@ -1,6 +1,6 @@
 using System.Runtime.CompilerServices;
 using System.Runtime.ExceptionServices;
-using LouisAgent.Composition.Logging;
+using LouisAgent.Abstractions.Logging;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Llm.Messages;
 using LouisAgent.Core.Llm.Messages.Holes.Failures;

@@ -1,6 +1,6 @@
 using System.Net;
 using System.Text;
-using LouisAgent.Composition.Agents;
+using LouisAgent.Abstractions.Agents;
 using LouisAgent.Evals.Contracts.Runs;
 using LouisAgent.Evals.Files;
 using LouisAgent.Evals.Runs.Store;

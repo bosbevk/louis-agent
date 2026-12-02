@@ -1,10 +1,9 @@
-using LouisAgent.Composition.Tools;
-using LouisAgent.Composition.Messages;
 using LouisAgent.Testing;
 using System.Diagnostics;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Api.Contracts.Git.Requests;
 using LouisAgent.Api.Contracts.Workspace;
 using LouisAgent.Api.Messages;

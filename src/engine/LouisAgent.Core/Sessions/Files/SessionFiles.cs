@@ -1,4 +1,4 @@
-using LouisAgent.Composition.Packs.Files;
+using LouisAgent.Abstractions.Packs.Files;
 
 namespace LouisAgent.Core.Sessions.Files;
 

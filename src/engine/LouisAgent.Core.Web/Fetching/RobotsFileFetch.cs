@@ -1,4 +1,4 @@
-using LouisAgent.Composition.Web.Fetching;
+using LouisAgent.Abstractions.Web.Fetching;
 using LouisAgent.Core.Guardrails.Network;
 using LouisAgent.Core.Web.Robots;
 

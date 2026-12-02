@@ -1,8 +1,8 @@
-using LouisAgent.Composition.Web.Messages.Holes.Robots;
+using LouisAgent.Abstractions.Web.Browsing;
+using LouisAgent.Abstractions.Web.Messages;
+using LouisAgent.Abstractions.Web.Messages.Holes.Robots;
 using LouisAgent.Testing.Replay;
-using LouisAgent.Composition.Web.Messages;
-using LouisAgent.Composition.Messages;
-using LouisAgent.Composition.Web.Browsing;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Messages;
 using LouisAgent.Core.Web.Tests.Replay;
 using LouisAgent.Core.Web.Browsing;

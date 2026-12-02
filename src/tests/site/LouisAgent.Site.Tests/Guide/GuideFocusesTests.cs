@@ -1,4 +1,4 @@
-using LouisAgent.Composition.Prompts;
+using LouisAgent.Abstractions.Prompts;
 using LouisAgent.Choices;
 using LouisAgent.Core.Prompting.Headers;
 using LouisAgent.Core.Prompting;

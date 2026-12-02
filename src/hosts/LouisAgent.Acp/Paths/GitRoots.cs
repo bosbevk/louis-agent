@@ -1,5 +1,4 @@
-
-using LouisAgent.Composition.Logging;
+using LouisAgent.Abstractions.Logging;
 using LouisAgent.Acp.Messages;
 using LouisAgent.Core.Logging;
 using Microsoft.Extensions.Logging;

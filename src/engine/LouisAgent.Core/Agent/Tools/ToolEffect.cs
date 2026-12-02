@@ -1,5 +1,5 @@
 using System.Reflection;
-using LouisAgent.Composition.Tools;
+using LouisAgent.Abstractions.Tools;
 using Microsoft.Extensions.AI;
 
 namespace LouisAgent.Core.Agent.Tools;

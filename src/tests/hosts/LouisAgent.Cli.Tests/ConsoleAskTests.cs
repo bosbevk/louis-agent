@@ -1,8 +1,8 @@
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Tools;
 using LouisAgent.Cli.Messages;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Cli.Messages.Holes;
-using LouisAgent.Composition.Messages;
-using LouisAgent.Composition.Tools;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Approvals;
 using LouisAgent.Core.Prompting.Providers;

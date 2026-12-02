@@ -1,5 +1,5 @@
 using System.Text;
-using LouisAgent.Composition.Settings;
+using LouisAgent.Abstractions.Settings;
 
 namespace LouisAgent.SiteNow;
 

@@ -1,10 +1,10 @@
 using System.Text.Json;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Api.Contracts;
 using LouisAgent.Api.Endpoints;
 using LouisAgent.Api.Evals.Messages;
 using LouisAgent.Api.Evals.Messages.Holes;
 using LouisAgent.Api.Evals.Messages.Holes.Runs;
-using LouisAgent.Composition.Messages;
 using LouisAgent.Evals.Contracts.Grading;
 using LouisAgent.Evals.Contracts.Runs.Json;
 using LouisAgent.Evals.Files;

@@ -1,5 +1,5 @@
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Api.Messages;
-using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Hosting.Builder.ProgramFiles;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;

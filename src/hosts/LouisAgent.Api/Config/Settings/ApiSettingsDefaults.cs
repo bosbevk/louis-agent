@@ -1,5 +1,5 @@
+using LouisAgent.Abstractions.Settings;
 using LouisAgent.Api.Admin;
-using LouisAgent.Composition.Settings;
 using LouisAgent.Core.Guardrails.Auth;
 using Microsoft.Extensions.Options;
 

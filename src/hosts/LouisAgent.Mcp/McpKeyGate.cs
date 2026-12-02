@@ -1,5 +1,5 @@
-using LouisAgent.Composition.Logging;
-using LouisAgent.Composition.Messages;
+using LouisAgent.Abstractions.Logging;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Guardrails.Auth;
 using LouisAgent.Core.Logging;
 using LouisAgent.Core.Messages;

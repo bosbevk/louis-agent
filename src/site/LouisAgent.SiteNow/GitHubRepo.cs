@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Net.Http.Headers;
 using System.Text.Json;
-using LouisAgent.Composition.Logging;
+using LouisAgent.Abstractions.Logging;
 using LouisAgent.SiteNow.GitHub;
 using LouisAgent.SiteNow.Messages;
 using LouisAgent.SiteNow.Messages.Holes;

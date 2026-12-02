@@ -1,6 +1,6 @@
+using LouisAgent.Abstractions.Logging;
 using LouisAgent.Accounts.Messages;
 using LouisAgent.Accounts.Users;
-using LouisAgent.Composition.Logging;
 using Microsoft.EntityFrameworkCore;
 
 namespace LouisAgent.Accounts.Store;

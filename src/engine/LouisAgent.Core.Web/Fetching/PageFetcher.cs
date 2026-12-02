@@ -1,11 +1,11 @@
-using LouisAgent.Composition.Web.Messages.Holes.Redirects;
-using LouisAgent.Composition.Web.Messages;
-using LouisAgent.Composition.Web.Fetching;
-using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Sessions.Replay;
 using System.Net;
-using LouisAgent.Composition.Measures;
+using LouisAgent.Abstractions.Measures;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Web.Fetching;
+using LouisAgent.Abstractions.Web.Messages;
+using LouisAgent.Abstractions.Web.Messages.Holes.Redirects;
 using LouisAgent.Core.Guardrails.Network;
 using LouisAgent.Core.Web.Replay;
 using LouisAgent.Core.Web.Robots;

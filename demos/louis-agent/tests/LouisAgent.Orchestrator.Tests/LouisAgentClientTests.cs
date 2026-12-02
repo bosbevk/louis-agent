@@ -1,4 +1,3 @@
-using LouisAgent.Composition.Tools;
 using LouisAgent.Core.Usage.Reports;
 using LouisAgent.Orchestrator.Client;
 

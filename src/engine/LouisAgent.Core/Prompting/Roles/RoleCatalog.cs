@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
+using LouisAgent.Abstractions.Prompts;
 using LouisAgent.Choices;
-using LouisAgent.Composition.Prompts;
 
 namespace LouisAgent.Core.Prompting.Roles;
 

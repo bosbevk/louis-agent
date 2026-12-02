@@ -1,3 +1,4 @@
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Api.Budgets.Asks;
 using LouisAgent.Api.Budgets.Asks.Mongo;
 using LouisAgent.Api.Budgets.Check;
@@ -8,7 +9,6 @@ using LouisAgent.Api.Endpoints.Admin;
 using LouisAgent.Api.Endpoints.Routing;
 using LouisAgent.Api.Sessions.Facts;
 using LouisAgent.Api.Sessions.Store.Mongo;
-using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Usage.Budgets;
 using Microsoft.AspNetCore.Builder;

@@ -1,5 +1,4 @@
 using LouisAgent.Core.Web;
-using LouisAgent.Composition.Web.Search;
 using LouisAgent.Choices;
 using LouisAgent.Core.Hosting.SessionLlms;
 using LouisAgent.Core.Sessions;
@@ -12,12 +11,13 @@ using LouisAgent.Core.Agent.Catalog;
 using System.Net;
 using System.Text;
 using System.Text.Json;
+using LouisAgent.Abstractions.Sessions;
+using LouisAgent.Abstractions.Web.Search;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Delegation;
 using LouisAgent.Core.Delegation.Agents;
-using LouisAgent.Composition.Sessions;
 using LouisAgent.Core.Tests.Config.Settings;
 
 namespace LouisAgent.Core.Tests.Delegation;

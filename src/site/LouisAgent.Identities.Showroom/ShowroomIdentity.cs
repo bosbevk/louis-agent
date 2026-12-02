@@ -1,5 +1,5 @@
+using LouisAgent.Abstractions.Packs;
 using LouisAgent.Choices;
-using LouisAgent.Composition.Packs;
 using Microsoft.Extensions.FileProviders;
 
 namespace LouisAgent.Identities.Showroom;

@@ -1,4 +1,4 @@
-using LouisAgent.Composition.Logging;
+using LouisAgent.Abstractions.Logging;
 using LouisAgent.SiteNow.GitHub;
 using LouisAgent.SiteNow.Messages;
 using LouisAgent.SiteNow.Messages.Holes;

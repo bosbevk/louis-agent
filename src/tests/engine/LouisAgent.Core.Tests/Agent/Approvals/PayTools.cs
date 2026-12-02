@@ -1,4 +1,4 @@
-using LouisAgent.Composition.Tools;
+using LouisAgent.Abstractions.Tools;
 using DescriptionAttribute = System.ComponentModel.DescriptionAttribute;
 
 namespace LouisAgent.Core.Tests.Agent.Approvals;

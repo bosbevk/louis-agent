@@ -5,8 +5,8 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Schema;
 using System.Text.Json.Serialization.Metadata;
+using LouisAgent.Abstractions.Agents;
 using LouisAgent.Choices;
-using LouisAgent.Composition.Agents;
 
 namespace LouisAgent.Evals.Files.Json;
 

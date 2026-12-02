@@ -1,7 +1,7 @@
 using LouisAgent.Core.Config;
-using LouisAgent.Composition.Messages;
 using System.Text.Encodings.Web;
 using System.Text.Json;
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Messages;
 
 namespace LouisAgent.Coding.Tests.Golden;

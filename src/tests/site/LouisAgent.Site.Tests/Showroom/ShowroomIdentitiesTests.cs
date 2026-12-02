@@ -1,6 +1,6 @@
+using LouisAgent.Abstractions.Packs;
+using LouisAgent.Abstractions.Prompts;
 using LouisAgent.Choices;
-using LouisAgent.Composition.Prompts;
-using LouisAgent.Composition.Packs;
 using LouisAgent.Core.Prompting.Roles;
 using LouisAgent.Identities.Showroom;
 using LouisAgent.Site.Tests.Host.Agents;

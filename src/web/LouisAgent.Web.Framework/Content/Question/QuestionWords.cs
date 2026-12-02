@@ -1,4 +1,4 @@
-using LouisAgent.Composition.Words;
+using LouisAgent.Abstractions.Words;
 using LouisAgent.Web.Framework.Content.Question.Parts;
 
 namespace LouisAgent.Web.Framework.Content.Question;

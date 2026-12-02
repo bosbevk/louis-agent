@@ -1,10 +1,9 @@
-using LouisAgent.Composition.Web.Rendering;
 using LouisAgent.Core.Config.Limits;
-using LouisAgent.Composition.Tools;
 using LouisAgent.Core.Pricing.Rates;
 using System.Net;
 using System.Text;
 using System.Text.Json;
+using LouisAgent.Abstractions.Web.Rendering;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Prompting;
 using LouisAgent.Core.Agent;

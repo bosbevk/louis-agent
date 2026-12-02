@@ -1,6 +1,6 @@
-using LouisAgent.Composition.Web.Messages;
-using LouisAgent.Composition.Messages;
 using System.Collections.Concurrent;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Web.Messages;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Messages;

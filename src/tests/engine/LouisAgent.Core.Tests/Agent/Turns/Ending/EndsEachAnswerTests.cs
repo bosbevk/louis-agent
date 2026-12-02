@@ -1,6 +1,6 @@
-using LouisAgent.Composition.Sessions;
+using LouisAgent.Abstractions.Sessions;
+using LouisAgent.Abstractions.Tools;
 using LouisAgent.Core.Config.Limits;
-using LouisAgent.Composition.Tools;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Prompting.Providers;
 using Microsoft.Extensions.AI;

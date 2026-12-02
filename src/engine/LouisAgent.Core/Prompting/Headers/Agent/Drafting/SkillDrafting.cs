@@ -1,7 +1,7 @@
 using System.Text.Json;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Prompts;
 using LouisAgent.Choices;
-using LouisAgent.Composition.Messages;
-using LouisAgent.Composition.Prompts;
 using LouisAgent.Core.Prompting.Headers.Agent.Arguments;
 using LouisAgent.Core.Prompting.Headers.Agent.Library;
 using LouisAgent.Core.Prompting.Headers.Agent.Reading;

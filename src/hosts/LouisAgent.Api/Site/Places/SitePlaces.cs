@@ -1,5 +1,5 @@
+using LouisAgent.Abstractions.Sites;
 using LouisAgent.Api.Site.Rendering;
-using LouisAgent.Composition.Sites;
 
 namespace LouisAgent.Api.Site.Places;
 

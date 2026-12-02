@@ -1,5 +1,5 @@
-using LouisAgent.Composition.Messages;
-using LouisAgent.Composition.Tools;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Tools;
 using LouisAgent.FilmExport.Messages;
 
 namespace LouisAgent.FilmExport.Rendering;

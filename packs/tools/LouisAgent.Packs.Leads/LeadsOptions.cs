@@ -1,5 +1,5 @@
-using LouisAgent.Composition.Packs.Settings;
-using LouisAgent.Composition.Settings;
+using LouisAgent.Abstractions.Packs.Settings;
+using LouisAgent.Abstractions.Settings;
 
 namespace LouisAgent.Packs.Leads;
 

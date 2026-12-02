@@ -1,7 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
+using LouisAgent.Abstractions.Sites;
 using LouisAgent.Api.Site;
-using LouisAgent.Composition.Sites;
 using LouisAgent.SessionStream.Wire.Requests;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Components;

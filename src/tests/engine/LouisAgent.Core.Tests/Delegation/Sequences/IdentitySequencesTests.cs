@@ -1,4 +1,4 @@
-using LouisAgent.Composition.Packs.Sequences;
+using LouisAgent.Abstractions.Packs.Sequences;
 using LouisAgent.Core.Delegation.Sequences;
 
 namespace LouisAgent.Core.Tests.Delegation.Sequences;

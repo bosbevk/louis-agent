@@ -1,7 +1,6 @@
 using LouisAgent.Identities.Coding;
-using LouisAgent.Composition.Logging;
-using LouisAgent.Composition.Logging.Content;
 using System.Text.Json;
+using LouisAgent.Abstractions.Logging;
 using LouisAgent.Choices;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Config.Settings;

@@ -1,12 +1,11 @@
-using LouisAgent.Composition.Guardrails.Workspace;
-using LouisAgent.Composition.Tools;
-using LouisAgent.Composition.Messages;
 using System.ComponentModel;
-using LouisAgent.Composition.Tools.Scripts;
 using System.Text;
 using System.Text.RegularExpressions;
-using LouisAgent.Composition.Messages.Holes.Files;
-using LouisAgent.Composition.Messages.Holes.Processes;
+using LouisAgent.Abstractions.Guardrails.Workspace;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Messages.Holes.Processes;
+using LouisAgent.Abstractions.Tools;
+using LouisAgent.Abstractions.Tools.Scripts;
 using LouisAgent.Packs.Shell.Messages;
 using LouisAgent.Packs.Shell.Messages.Holes;
 

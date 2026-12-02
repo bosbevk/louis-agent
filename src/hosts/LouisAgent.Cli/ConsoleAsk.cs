@@ -1,7 +1,7 @@
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Choices;
 using LouisAgent.Cli.Messages;
 using LouisAgent.Cli.Messages.Holes;
-using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Agent.Turns;
 using LouisAgent.SessionStream.Wire.Requests.Approvals;
 using Microsoft.Extensions.AI;

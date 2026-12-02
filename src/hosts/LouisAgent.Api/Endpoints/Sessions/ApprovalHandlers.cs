@@ -1,3 +1,4 @@
+using LouisAgent.Abstractions.Messages;
 using LouisAgent.Api.Contracts;
 using LouisAgent.Api.Endpoints.Routing;
 using LouisAgent.Api.Messages;
@@ -6,7 +7,6 @@ using LouisAgent.Api.Messages.Holes.Sessions;
 using LouisAgent.Api.Sessions;
 using LouisAgent.Api.Sessions.Log;
 using LouisAgent.Choices;
-using LouisAgent.Composition.Messages;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Usage.Budgets;
 using LouisAgent.SessionStream.Wire.Replies;

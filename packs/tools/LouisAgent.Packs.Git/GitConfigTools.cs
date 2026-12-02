@@ -1,7 +1,7 @@
 
-using LouisAgent.Composition.Messages;
-using LouisAgent.Composition.Tools;
 using System.ComponentModel;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Tools;
 using LouisAgent.Packs.Git.Messages;
 using LouisAgent.Packs.Git.Messages.Holes;
 using static LouisAgent.Packs.Git.Running.GitArguments;

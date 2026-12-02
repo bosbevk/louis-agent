@@ -1,7 +1,6 @@
-
-using LouisAgent.Composition.Logging;
 using System.Globalization;
 using System.Text.RegularExpressions;
+using LouisAgent.Abstractions.Logging;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Logging;
 using LouisAgent.Core.Messages;

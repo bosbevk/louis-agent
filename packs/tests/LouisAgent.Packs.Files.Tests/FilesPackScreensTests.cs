@@ -1,4 +1,4 @@
-using LouisAgent.Composition.Packs.Screens.Reading;
+using LouisAgent.Abstractions.Packs.Screens.Reading;
 
 namespace LouisAgent.Packs.Files.Tests;
 

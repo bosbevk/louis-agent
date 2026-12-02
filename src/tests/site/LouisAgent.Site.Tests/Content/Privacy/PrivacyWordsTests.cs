@@ -1,4 +1,4 @@
-using LouisAgent.Composition.Words;
+using LouisAgent.Abstractions.Words;
 using LouisAgent.Site.Content.Privacy;
 using LouisAgent.Site.Content.Privacy.Parts;
 using LouisAgent.Site.Content.Trust;

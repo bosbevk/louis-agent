@@ -3,11 +3,11 @@ using LouisAgent.Core.Anthropic;
 using LouisAgent.Core.Ollama;
 using LouisAgent.Core.OpenAi;
 using LouisAgent.Core.Config;
-using LouisAgent.Composition.Messages;
 using System.Reflection;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Web.Messages;
 using LouisAgent.Core.Config.Messages;
 using LouisAgent.Testing.Messages;
-using LouisAgent.Composition.Web.Messages;
 using LouisAgent.Core.Prompting.Messages;
 using LouisAgent.Core.Web.Messages;
 

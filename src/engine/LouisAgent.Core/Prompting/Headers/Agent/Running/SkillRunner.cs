@@ -1,9 +1,9 @@
 using System.Text.Json;
-using LouisAgent.Composition.Messages;
-using LouisAgent.Composition.Messages.Holes.Errors;
-using LouisAgent.Composition.Messages.Holes.Processes;
-using LouisAgent.Composition.Tools;
-using LouisAgent.Composition.Tools.Scripts;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Messages.Holes.Errors;
+using LouisAgent.Abstractions.Messages.Holes.Processes;
+using LouisAgent.Abstractions.Tools;
+using LouisAgent.Abstractions.Tools.Scripts;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Prompting.Languages;
 using LouisAgent.Core.Prompting.Messages;

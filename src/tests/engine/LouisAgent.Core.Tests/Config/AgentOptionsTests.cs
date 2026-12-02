@@ -1,6 +1,6 @@
-using LouisAgent.Composition.Logging.Content;
-using LouisAgent.Composition.Packs;
-using LouisAgent.Composition.Web.Choices;
+using LouisAgent.Abstractions.Logging.Content;
+using LouisAgent.Abstractions.Packs;
+using LouisAgent.Abstractions.Web.Choices;
 using LouisAgent.Core.Config.Choices;
 using LouisAgent.Core.Agent.Toolsets;
 using LouisAgent.Core.Config;
