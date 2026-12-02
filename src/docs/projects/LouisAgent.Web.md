@@ -1,6 +1,6 @@
 # LouisAgent.Web — design
 
-> **Kind:** Razor library (`net10.0`, runs in the browser) · **Path:** `src/web/LouisAgent.Web/` ·
+> **Kind:** Razor library (`net11.0`, runs in the browser) · **Path:** `src/web/LouisAgent.Web/` ·
 > **References:** LouisAgent.Composition, LouisAgent.Choices, LouisAgent.SessionStream, LouisAgent.Api.Contracts,
 > LouisAgent.Diagrams and LouisAgent.Diagrams.Engine; Markdig, Net.Codecrete.QrCodeGenerator,
 > Microsoft.AspNetCore.Components.Web and .WebAssembly · **Used by:** every site: LouisAgent.Site,

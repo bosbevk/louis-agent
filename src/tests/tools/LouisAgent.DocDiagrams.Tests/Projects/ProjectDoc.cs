@@ -11,7 +11,7 @@ namespace LouisAgent.DocDiagrams.Tests.Projects;
 /// </summary>
 /// <remarks>
 /// <para>
-/// A doc says its kind in a quoted line, <c>&gt; **Kind:** library (`net10.0`) · **Path:** …</c>: the kind is the
+/// A doc says its kind in a quoted line, <c>&gt; **Kind:** library (`net11.0`) · **Path:** …</c>: the kind is the
 /// words before the first bracket, dot or comma. What it shows beyond its kind's floor is a line of its own,
 /// <c>&gt; **Also shows:** `component`, `sequence`</c>, by the names a picture's <c>type</c> has.
 /// </para>

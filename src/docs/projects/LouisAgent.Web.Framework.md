@@ -1,6 +1,6 @@
 # LouisAgent.Web.Framework — design
 
-> **Kind:** Razor library (`net10.0`, runs in the browser) · **Path:** `src/web/LouisAgent.Web.Framework/` ·
+> **Kind:** Razor library (`net11.0`, runs in the browser) · **Path:** `src/web/LouisAgent.Web.Framework/` ·
 > **References:** LouisAgent.Web, LouisAgent.Web.Docs, Microsoft.AspNetCore.Components.Web and .WebAssembly ·
 > **Used by:** LouisAgent.SiteFramework, the framework's own site, which turns it on with `.Framework()`
 

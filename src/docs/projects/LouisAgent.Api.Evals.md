@@ -1,6 +1,6 @@
 # LouisAgent.Api.Evals — design
 
-> **Kind:** library (`net10.0`) · **Path:** `src/hosts/LouisAgent.Api.Evals/` · **References:** LouisAgent.Evals,
+> **Kind:** library (`net11.0`) · **Path:** `src/hosts/LouisAgent.Api.Evals/` · **References:** LouisAgent.Evals,
 > LouisAgent.Api · **Used by:** LouisAgent.SiteApi, LouisAgent.SiteFrameworkApi, the demo's LouisAgent.CodingApi, and their tests
 > **Also shows:** `component`
 

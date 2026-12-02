@@ -148,7 +148,7 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
     <rect class="mrq-rule" x="0" y="26" width="1458" height="1" rx="0" />
     <g class="flow" transform="translate(0 44)">
       <rect class="pic-panel" x="470.3" y="8" width="486.7" height="114" rx="14" />
-      <text class="pic-group" x="484.3" y="27" text-anchor="start">Docker: container rider_csharp_agent, .NET 10 SDK image</text>
+      <text class="pic-group" x="484.3" y="27" text-anchor="start">Docker: container rider_csharp_agent, .NET 11 SDK image</text>
       <path class="pic-line pic-edge tone-blue" d="M294 76L482.3 76" marker-end="url(#arrow-blue)" />
       <path class="pic-march" d="M294 76L482.3 76" />
       <path class="pic-line pic-edge tone-green" d="M700.3 76L772.5 76" marker-end="url(#arrow-green)" />

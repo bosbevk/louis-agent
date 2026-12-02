@@ -4,7 +4,7 @@
 > [the F106.3 plan](../../../../src/docs/plans/F106.3-triage-and-fix-a-service.md); the pack it ends its work with in
 > [LouisAgent.Packs.Triage](../../../../packs/docs/projects/LouisAgent.Packs.Triage.md); building an identity in
 > [Build an identity](../../../../src/docs/guides/build-an-identity.md).
-> **Kind:** contracts library (`net10.0`, an identity's prompts)
+> **Kind:** contracts library (`net11.0`, an identity's prompts)
 > · **Path:** `demos/louis-agent/identity/LouisAgent.Identities.Triage/`
 > **Also shows:** `activity`, `sequence`
 

@@ -1,6 +1,6 @@
 # LouisAgent.Core — design
 
-> **Kind:** library (`net10.0`) · **Path:** `src/engine/LouisAgent.Core/` · **References:** LouisAgent.Composition,
+> **Kind:** library (`net11.0`) · **Path:** `src/engine/LouisAgent.Core/` · **References:** LouisAgent.Composition,
 > LouisAgent.Choices, LouisAgent.SessionStream, Microsoft.Extensions.AI, dotenv.net, Serilog, YamlDotNet (a prompt's
 > header, CL27); no model's SDK · **Used by:** every host, the orchestrator, the tests
 > **Also shows:** `composite-structure`, `component`

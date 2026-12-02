@@ -1,6 +1,6 @@
 # LouisAgent.Core.Anthropic — design
 
-> **Kind:** library (`net10.0`) · **Path:** `src/engine/LouisAgent.Core.Anthropic/` · **References:** LouisAgent.Core,
+> **Kind:** library (`net11.0`) · **Path:** `src/engine/LouisAgent.Core.Anthropic/` · **References:** LouisAgent.Core,
 > Anthropic (the SDK) · **Used by:** every program whose agent may talk to Claude: the demos' hosts, the eval runners,
 > the orchestrator, the usage probe
 > **Also shows:** `component`

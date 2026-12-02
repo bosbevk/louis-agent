@@ -1,6 +1,6 @@
 # LouisAgent.Diagrams — design
 
-> **Kind:** library (two class libraries, `net10.0`, plain C#) · **Paths:** `src/web/LouisAgent.Diagrams/`, what a
+> **Kind:** library (two class libraries, `net11.0`, plain C#) · **Paths:** `src/web/LouisAgent.Diagrams/`, what a
 > diagram is, and `src/web/LouisAgent.Diagrams.Engine/`, what builds one · **References:** the first references
 > LouisAgent.Choices, the second the first · **Used by:** LouisAgent.Web (the site's `GraphView`, a page's
 > `DiagramFigure` and the chat's `DrawnCard`), the framework's pages' pictures, and `src/tools/LouisAgent.DocDiagrams`, the tool that draws the docs' pictures ·

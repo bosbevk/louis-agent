@@ -1,6 +1,6 @@
 # LouisAgent.Evals — design
 
-> **Kind:** library (`net10.0`) · **Path:** `src/evals/LouisAgent.Evals/` · **References:** LouisAgent.Core,
+> **Kind:** library (`net11.0`) · **Path:** `src/evals/LouisAgent.Evals/` · **References:** LouisAgent.Core,
 > LouisAgent.Evals.Contracts, LouisAgent.Api.Contracts · **Used by:** LouisAgent.Api.Evals, and its tests
 > **Also shows:** `component`, `object`
 

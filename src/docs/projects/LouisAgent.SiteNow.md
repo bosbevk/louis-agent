@@ -1,6 +1,6 @@
 # LouisAgent.SiteNow — design
 
-> **Kind:** library (`net10.0`) · **Path:** `src/site/LouisAgent.SiteNow/` · **References:** LouisAgent.Web,
+> **Kind:** library (`net11.0`) · **Path:** `src/site/LouisAgent.SiteNow/` · **References:** LouisAgent.Web,
 > LouisAgent.Api, and ASP.NET Core as a framework reference · **Used by:** LouisAgent.SiteApi and
 > LouisAgent.SiteFrameworkApi, the hosts of louis-agent.dev and framework.louis-agent.dev
 > **Also shows:** `deployment`

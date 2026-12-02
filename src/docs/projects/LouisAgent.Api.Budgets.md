@@ -4,7 +4,7 @@
 > admin key, and a visitor their own day by their session. **Elsewhere:** what a budget is, its check and its
 > wire, in [LouisAgent.Api.Contracts](../../hosts/LouisAgent.Api.Contracts) (`Budgets/`); the store it sits beside,
 > for chats, in [LouisAgent.Api](LouisAgent.Api.md).
-> **Kind:** library (`net10.0`) · **Path:** `src/hosts/LouisAgent.Api.Budgets/` · **References:** LouisAgent.Api
+> **Kind:** library (`net11.0`) · **Path:** `src/hosts/LouisAgent.Api.Budgets/` · **References:** LouisAgent.Api
 
 ![What a site's API takes for its budgets: one seam for keeping them, in memory or MongoDB, what was spent, and the routes](diagrams/LouisAgent.Api.Budgets.svg)
 

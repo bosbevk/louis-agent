@@ -6,7 +6,7 @@
 
 ![Your first run: the settings, the build and test, and the CLI, then the coding agent's Docker stack](diagrams/get-started.svg)
 
-You need the .NET 10 SDK. Everything below runs from the repo's root folder.
+You need the .NET 11 SDK. Everything below runs from the repo's root folder.
 
 ## Build and run the coding agent
 

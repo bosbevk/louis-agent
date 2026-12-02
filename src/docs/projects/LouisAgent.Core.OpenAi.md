@@ -1,6 +1,6 @@
 # LouisAgent.Core.OpenAi — design
 
-> **Kind:** library (`net10.0`) · **Path:** `src/engine/LouisAgent.Core.OpenAi/` · **References:** LouisAgent.Core,
+> **Kind:** library (`net11.0`) · **Path:** `src/engine/LouisAgent.Core.OpenAi/` · **References:** LouisAgent.Core,
 > Microsoft.Extensions.AI.OpenAI (over the OpenAI SDK) · **Used by:** every program whose agent may talk to a server
 > that speaks OpenAI's chat API
 > **Also shows:** `component`

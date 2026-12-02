@@ -27,12 +27,12 @@ dotnet new classlib -o demos/acme/identity/LouisAgent.Identities.Acme
 dotnet sln louis-agent-solution.sln add demos/acme/identity/LouisAgent.Identities.Acme/LouisAgent.Identities.Acme.csproj
 ```
 
-Delete `Class1.cs`, and give the csproj the same embedding lines a pack has:
+Delete `Class1.cs`, and give the csproj the same embedding lines a pack has. Like every project here it names no
+framework; `Directory.Build.props` gives it `net11.0`:
 
 ```xml
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>LouisAgent.Identities.Acme</RootNamespace>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
@@ -41,7 +41,7 @@ Delete `Class1.cs`, and give the csproj the same embedding lines a pack has:
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\..\..\src\engine\LouisAgent.Composition\LouisAgent.Composition.csproj" />
-    <PackageReference Include="Microsoft.Extensions.FileProviders.Embedded" Version="10.0.13" />
+    <PackageReference Include="Microsoft.Extensions.FileProviders.Embedded" Version="11.0.0" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="agents\**\*.md" />

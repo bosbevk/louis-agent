@@ -1,6 +1,6 @@
 # LouisAgent.Web.Docs — design
 
-> **Kind:** Razor library (`net10.0`, runs in the browser) · **Path:** `src/web/LouisAgent.Web.Docs/` ·
+> **Kind:** Razor library (`net11.0`, runs in the browser) · **Path:** `src/web/LouisAgent.Web.Docs/` ·
 > **References:** LouisAgent.Web, Microsoft.AspNetCore.Components.Web · **Used by:** LouisAgent.Web.Framework, and
 > the framework's own site, which names where its docs live
 

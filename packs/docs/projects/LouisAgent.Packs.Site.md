@@ -7,7 +7,7 @@
 > that hears it in [LouisAgent.Web](../../../src/docs/projects/LouisAgent.Web.md); how a pack is shaped in
 > [Build a pack](../../../src/docs/guides/build-a-pack.md).
 
-> **Kind:** library (`net10.0`) · **Path:** `packs/tools/LouisAgent.Packs.Site/` · **References:**
+> **Kind:** library (`net11.0`) · **Path:** `packs/tools/LouisAgent.Packs.Site/` · **References:**
 > `LouisAgent.Composition` only · **Used by:** `LouisAgent.Coding.Catalog`, for the guide
 
 ![The site pack: ShowPage, ShowCard and Offer, and the widget that acts on them](diagrams/LouisAgent.Packs.Site.svg)

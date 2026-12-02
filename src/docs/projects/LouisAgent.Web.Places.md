@@ -1,6 +1,6 @@
 # LouisAgent.Web.Places — design
 
-> **Kind:** Razor library (`net10.0`, runs in the browser) · **Path:** `src/web/LouisAgent.Web.Places/` ·
+> **Kind:** Razor library (`net11.0`, runs in the browser) · **Path:** `src/web/LouisAgent.Web.Places/` ·
 > **References:** LouisAgent.Web, Microsoft.AspNetCore.Components.Web · **Used by:** LouisAgent.Site
 > (louis-agent.dev) and LouisAgent.SiteFramework, each naming `.Places()` among its areas
 

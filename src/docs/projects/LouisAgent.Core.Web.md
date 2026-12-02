@@ -1,6 +1,6 @@
 # LouisAgent.Core.Web — design
 
-> **Kind:** library (`net10.0`) · **Path:** `src/engine/LouisAgent.Core.Web/` · **References:** LouisAgent.Core
+> **Kind:** library (`net11.0`) · **Path:** `src/engine/LouisAgent.Core.Web/` · **References:** LouisAgent.Core
 > (and through it the composition and the choices), PuppeteerSharp · **Used by:** every program that gives its agent
 > the web: the coding demo's API, CLI, ACP and MCP programs, the Puls and starter APIs, and the two sites' APIs
 > **Also shows:** `component`

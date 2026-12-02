@@ -8,7 +8,7 @@
 > [LouisAgent.Packs.Docs](../../../packs/docs/projects/LouisAgent.Packs.Docs.md).
 > **Also shows:** `sequence`
 
-> **Kind:** contracts library (`net10.0`, an identity's prompts) · **Path:** `src/site/LouisAgent.Identities.Framework/` ·
+> **Kind:** contracts library (`net11.0`, an identity's prompts) · **Path:** `src/site/LouisAgent.Identities.Framework/` ·
 > **References:** `LouisAgent.Composition` only, and the embedded file provider package · **Used by:** `LouisAgent.SiteFrameworkApi` (the framework's
 > site's host)
 
