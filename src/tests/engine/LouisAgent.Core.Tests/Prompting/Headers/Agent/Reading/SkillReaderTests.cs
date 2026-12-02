@@ -78,6 +78,7 @@ public class SkillReaderTests
     [TestCase("no-skill-file", "SKILL.md")]
     [TestCase("header-unread", "toolset")]
     [TestCase("script-not-named", "metadata.script")]
+    [TestCase("no-front-matter", "metadata.script")]
     [TestCase("script-outside", "outside")]
     [TestCase("script-missing", "scripts/count.py")]
     [TestCase("script-language", ".rb")]
@@ -144,6 +145,7 @@ public class SkillReaderTests
     [TestCase("no-skill-file")]
     [TestCase("header-unread")]
     [TestCase("script-not-named")]
+    [TestCase("no-front-matter")]
     [TestCase("script-outside")]
     [TestCase("script-missing")]
     [TestCase("script-language")]
@@ -171,6 +173,7 @@ public class SkillReaderTests
             "no-skill-file" => Write("word-count", null, Schema, script),
             "header-unread" => Write("word-count", Header.Replace("metadata:", "toolset: files\nmetadata:") + Body,
                 Schema, script),
+            "no-front-matter" => Write("word-count", Body, Schema, script),
             "script-not-named" => Write("word-count",
                 "---\nname: word-count\ndescription: Counts words.\n---\n" + Body, Schema, script),
             "script-outside" => Write("word-count", Header.Replace("scripts/count.py", "../count.py") + Body,

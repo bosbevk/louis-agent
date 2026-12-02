@@ -32,7 +32,7 @@ internal sealed class SkillFolderCheck
         _folder = folder;
         Name = Path.GetFileName(Path.TrimEndingDirectorySeparator(folder));
         SkillFile = SkillFileOf();
-        Script = SkillFile?.Header is { } header ? ScriptOf(header) : null;
+        Script = SkillFile is not null ? ScriptOf(SkillFile.Header) : null;
         Parameters = ParametersOf();
     }
 
@@ -88,10 +88,10 @@ internal sealed class SkillFolderCheck
         return file;
     }
 
-    /// <summary>The script the header names, inside the folder, and its language.</summary>
-    private (string, ScriptLanguage)? ScriptOf(PromptHeader header)
+    /// <summary>The script the header names, inside the folder, and its language. No header names none.</summary>
+    private (string, ScriptLanguage)? ScriptOf(PromptHeader? header)
     {
-        if (header.Script is not { Length: > 0 } named)
+        if (header?.Script is not { Length: > 0 } named)
         {
             var notNamed = new ScriptNotNamedHoles(Name);
             Add(SkillErrorMessage.ScriptNotNamed, notNamed, SkillDraftField.SkillFile);

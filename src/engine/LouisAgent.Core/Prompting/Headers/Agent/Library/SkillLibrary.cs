@@ -128,15 +128,27 @@ public sealed class SkillLibrary
 
     /// <summary>
     /// A proved draft, in its staging folder, takes the place of a waiting one of its name: the old moved aside into
-    /// the staging folder, which goes with it, and the new moved in.
+    /// the staging folder, which goes with it, and the new moved in. If the new can't move in, the old stays.
     /// </summary>
     internal void Publish(string staging, string name, string replacedFolder)
     {
         string draft = Path.Combine(_skillsFolder, SkillFiles.DraftSkill(name));
+        string replaced = Path.Combine(staging, replacedFolder);
         lock (_drafts)
         {
-            if (Directory.Exists(draft)) Directory.Move(draft, Path.Combine(staging, replacedFolder));
-            Directory.Move(Path.Combine(staging, name), draft);
+            bool movedAside = Directory.Exists(draft);
+            if (movedAside) Directory.Move(draft, replaced);
+
+            // The staging folder is deleted after a failure, so the old draft goes back before the failure is told.
+            try
+            {
+                Directory.Move(Path.Combine(staging, name), draft);
+            }
+            catch when (movedAside)
+            {
+                Directory.Move(replaced, draft);
+                throw;
+            }
         }
     }
 

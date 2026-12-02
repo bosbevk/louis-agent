@@ -161,6 +161,23 @@ public class SkillLibraryTests
         }
     }
 
+    /// <summary>
+    /// A new draft that fails to move in puts the waiting one back where it was, so a failed publish never loses
+    /// the draft a person may be reading.
+    /// </summary>
+    [Test]
+    public void APublishThatFailsToMoveIn_LeavesTheWaitingDraft()
+    {
+        Skill(Path.Combine("drafts", "line-count"));
+        var library = SkillLibrary.Read(_skills);
+        var waiting = library.HashOf("line-count");
+        string staging = Directory.CreateDirectory(Path.Combine(_skills, "drafts", ".staging", "0f3a")).FullName;
+
+        Assert.Throws<DirectoryNotFoundException>(() => library.Publish(staging, "line-count", "-replaced"));
+
+        Assert.That(library.HashOf("line-count"), Is.EqualTo(waiting));
+    }
+
     /// <summary>The drafts waiting on disk, each with its example, for <c>/skills</c>.</summary>
     [Test]
     public void TheDrafts_AreTheOnesWaiting()
