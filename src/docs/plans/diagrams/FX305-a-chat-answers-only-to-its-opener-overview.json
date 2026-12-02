@@ -1,0 +1,26 @@
+{
+  "kind": "cards",
+  "title": "FX305 at a glance: a chat answers only to who opened it",
+  "caption": "Every chat route asks who is calling and who owns the chat; anyone else gets a 404, and the key reaches them all.",
+  "cards": {
+    "rows": [
+      { "cards": [
+        { "id": "fix", "icon": "shield", "title": "A chat's owner", "code": "ChatOwner", "look": "highlight",
+          "text": "Each chat knows who opened it: a signed-in person, a visitor holding its secret, or only the key." }
+      ] },
+      { "cards": [
+        { "id": "caller", "icon": "user", "title": "Who is calling",
+          "text": "The key, a signed-in person or a visitor, read once per request (step 1)." },
+        { "id": "routes", "icon": "server", "title": "Every chat route asks",
+          "text": "Sessions, approvals, skills and budgets look a chat up for its caller; a stranger hears 404 (steps 2 and 4)." },
+        { "id": "visitor", "icon": "browser", "title": "A visitor's secret",
+          "text": "A visitor's chat hands back a secret once, and every later call sends it in a header (steps 3 and 5)." }
+      ] }
+    ],
+    "links": [
+      { "from": "fix", "to": "caller" },
+      { "from": "fix", "to": "routes" },
+      { "from": "fix", "to": "visitor" }
+    ]
+  }
+}

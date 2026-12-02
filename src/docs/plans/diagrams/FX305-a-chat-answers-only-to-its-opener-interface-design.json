@@ -1,0 +1,30 @@
+{
+  "kind": "classes",
+  "title": "FX305 a chat answers only to its opener: the interface design",
+  "caption": "A request's caller is read once; a chat's owner is kept with it; the store and the chat facts find a chat only for a caller it answers to.",
+  "classes": {
+    "types": [
+      { "id": "SessionCaller", "name": "SessionCaller", "kind": "record",
+        "members": [ "+Keyed", "+UserId", "+Secret", "+Of(context) (step 1)" ] },
+      { "id": "ChatOwner", "name": "ChatOwner", "kind": "record",
+        "members": [ "+UserId", "+SecretHash", "+AnswersTo(caller) (step 1)", "+Of(opener, secret) (step 1)" ] },
+      { "id": "AgentSessions", "name": "AgentSessions",
+        "members": [ "+GetAsync(id, caller) (step 1)", "+RemoveAsync(id, caller) (step 1)" ] },
+      { "id": "StoredSession", "name": "StoredSession", "kind": "record",
+        "members": [ "+Owner (step 1)" ] },
+      { "id": "IChatFacts", "name": "IChatFacts", "kind": "interface",
+        "members": [ "+FindAsync(session, caller) (step 4)" ] },
+      { "id": "SessionCreatedReply", "name": "SessionCreatedReply", "kind": "record",
+        "members": [ "+Secret, a visitor's only (step 3)" ] },
+      { "id": "AgentApi", "name": "AgentApi",
+        "members": [ "sends x-chat-secret (step 5)" ] }
+    ],
+    "relations": [
+      { "from": "AgentSessions", "to": "ChatOwner", "kind": "uses" },
+      { "from": "AgentSessions", "to": "SessionCaller", "kind": "uses" },
+      { "from": "StoredSession", "to": "ChatOwner", "kind": "holds" },
+      { "from": "IChatFacts", "to": "SessionCaller", "kind": "uses" },
+      { "from": "AgentApi", "to": "SessionCreatedReply", "kind": "uses" }
+    ]
+  }
+}
