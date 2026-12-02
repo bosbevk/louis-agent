@@ -1,0 +1,26 @@
+{
+  "kind": "cards",
+  "title": "0140 at a glance: a typed draft is one record, checked whole",
+  "cards": {
+    "rows": [
+      { "cards": [
+        { "id": "draft", "icon": "file", "title": "One record, one parameter", "code": "CreateSkill(SkillDraft draft)",
+          "look": "highlight",
+          "text": "A draft the model proposes is one record, nested as its tool's one parameter, each field described." }
+      ] },
+      { "cards": [
+        { "id": "problems", "icon": "checks", "title": "Every problem at once", "code": "DraftProblem",
+          "text": "Each stage hands back all it finds, with the field and the values that would do; a later stage runs only once the earlier ones are clean." },
+        { "id": "whole", "icon": "box", "title": "Proved aside, kept whole",
+          "text": "Checked where nothing reads it, published in one step; a failed attempt leaves a waiting draft as it was." },
+        { "id": "version", "icon": "user", "title": "Decided by its version",
+          "text": "The person's decision carries the draft's version and holds only for what they read (ADR 0138)." }
+      ] }
+    ],
+    "links": [
+      { "from": "draft", "to": "problems" },
+      { "from": "draft", "to": "whole" },
+      { "from": "draft", "to": "version" }
+    ]
+  }
+}
