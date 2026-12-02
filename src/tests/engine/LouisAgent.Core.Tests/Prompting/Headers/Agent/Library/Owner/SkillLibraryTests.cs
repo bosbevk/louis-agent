@@ -21,6 +21,9 @@ public class SkillLibraryTests
 {
     private string _skills = "";
 
+    /// <summary>A chat that kept no draft.</summary>
+    private static readonly Dictionary<string, SkillDraftHash> NoDrafts = [];
+
     /// <summary>A skills folder of its own for each test.</summary>
     [SetUp]
     public void MakeTheSkillsFolder() => _skills = Directory.CreateTempSubdirectory("skill-library-").FullName;
@@ -330,6 +333,36 @@ public class SkillLibraryTests
             Assert.That(keptAfterRefusal, Is.False);
             Assert.That(kept.Succeeded, Is.True, kept.Text);
             Assert.That(proving.HashOf("line-count"), Is.Not.Null);
+        });
+    }
+
+    /// <summary>
+    /// An approved skill runs as it was when its use began, even when an approval replaces it during the use: what
+    /// runs is a snapshot, and the snapshot goes once the use is done.
+    /// </summary>
+    [Test]
+    public void AnApprovedSkill_RunsAsItWas_WhenAnApprovalReplacesItDuringTheUse()
+    {
+        Skill("line-count");
+        Skill(Path.Combine("drafts", "line-count"));
+        File.WriteAllText(Path.Combine(_skills, "drafts", "line-count", "scripts", "run.py"), "print(2)");
+        var library = SkillLibrary.Read(_skills, AnsweringRunner.Of("2"));
+        var newer = library.HashOf("line-count")!;
+        string? snapshot = null;
+
+        string ran = library.Use("line-count", NoDrafts, skill =>
+        {
+            library.Approve("line-count", newer.Value);
+            snapshot = skill!.Folder;
+            return File.ReadAllText(skill.Script);
+        });
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(ran, Is.EqualTo("print(1)"));
+            Assert.That(Directory.Exists(snapshot), Is.False);
+            Assert.That(library.Use("line-count", NoDrafts, skill => File.ReadAllText(skill!.Script)),
+                Is.EqualTo("print(2)"));
         });
     }
 

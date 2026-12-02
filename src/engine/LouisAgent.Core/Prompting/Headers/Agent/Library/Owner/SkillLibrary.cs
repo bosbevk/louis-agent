@@ -63,23 +63,24 @@ public sealed class SkillLibrary : ISkillLibrary
     /// version of it, so another chat's draft, or one changed since, is never used.
     /// </summary>
     /// <remarks>
-    /// Execute Around Method: a kept draft is checked and copied in one step, under the lock a new draft's publish
-    /// takes, and the use reads and runs the copy, which the library deletes after. So what runs is what was kept, even
-    /// when a new draft of its name lands mid-run, and no caller can forget the copy.
+    /// Execute Around Method: the skill is checked and copied in one step, under the lock a publish and an approval
+    /// take, and the use reads and runs the snapshot, which the library deletes after. So what runs is the version the
+    /// use began with, an approved skill's too, even when another lands mid-run, and no caller can forget the copy.
     /// </remarks>
     /// <param name="name">The skill's name.</param>
     /// <param name="ownDrafts">The drafts the asking chat kept, each with the hash of the version it kept.</param>
     /// <param name="use">What to do with the skill, or with none.</param>
     public T Use<T>(string name, IReadOnlyDictionary<string, SkillDraftHash> ownDrafts, Func<Skill?, T> use)
     {
-        if (Approved.FirstOrDefault(skill => skill.Name == name) is { } approved) return use(approved);
-        if (!ownDrafts.TryGetValue(name, out var kept)) return use(null);
+        bool approved = Approved.Any(skill => skill.Name == name);
+        if (!approved && !ownDrafts.ContainsKey(name)) return use(null);
 
         string attempt = Path.Combine(_skillsFolder, SkillFiles.Staging(Guid.NewGuid().ToString("N")));
         try
         {
-            string? copy = CopyOfKept(name, kept, Path.Combine(attempt, name));
-            return use(copy is null ? null : SkillReader.Read(copy, SkillState.Drafted));
+            string copy = Path.Combine(attempt, name);
+            var snapshot = approved ? SnapshotOfApproved(name, copy) : SnapshotOfKept(name, ownDrafts[name], copy);
+            return use(snapshot);
         }
         finally
         {
@@ -163,23 +164,31 @@ public sealed class SkillLibrary : ISkillLibrary
         }
     }
 
-    /// <summary>A copy of the draft waiting by this name, while it is still the version kept.</summary>
-    private string? CopyOfKept(string name, SkillDraftHash kept, string copy)
+    /// <summary>A snapshot of the draft waiting by this name, while it is still the version kept.</summary>
+    private Skill? SnapshotOfKept(string name, SkillDraftHash kept, string copy)
     {
-        string draft = Path.Combine(_skillsFolder, SkillFiles.DraftSkill(name));
         lock (_drafts)
         {
             if (HashOf(name) != kept) return null;
 
-            foreach (string file in Directory.EnumerateFiles(draft, "*", SearchOption.AllDirectories))
-            {
-                string target = Path.Combine(copy, Path.GetRelativePath(draft, file));
-                Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-                File.Copy(file, target);
-            }
-
-            return copy;
+            SkillSnapshot.Cut(Path.Combine(_skillsFolder, SkillFiles.DraftSkill(name)), copy);
         }
+
+        return SkillReader.Read(copy, SkillState.Drafted);
+    }
+
+    /// <summary>A snapshot of the approved skill by this name, as it is now; none once it is gone.</summary>
+    private Skill? SnapshotOfApproved(string name, string copy)
+    {
+        lock (_drafts)
+        {
+            string approved = Path.Combine(_skillsFolder, SkillFiles.ApprovedSkill(name));
+            if (!Directory.Exists(approved)) return null;
+
+            SkillSnapshot.Cut(approved, copy);
+        }
+
+        return SkillReader.Read(copy, SkillState.Approved);
     }
 
     /// <summary>
