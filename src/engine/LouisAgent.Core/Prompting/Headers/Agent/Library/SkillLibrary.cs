@@ -36,6 +36,7 @@ public sealed class SkillLibrary
     private SkillLibrary(string skillsFolder)
     {
         _skillsFolder = skillsFolder;
+        StagingSweep.Sweep(skillsFolder, TimeProvider.System);
         Approved = SkillsIn(skillsFolder, SkillState.Approved);
     }
 

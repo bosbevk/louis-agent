@@ -47,7 +47,10 @@ public static class SkillFiles
     /// Where one draft is proved before it is published, <c>drafts/.staging/{attempt}</c>: no list reads it, so a
     /// draft that fails never touches the one waiting.
     /// </summary>
-    internal static string Staging(string attempt) => $"{DraftsFolder}/.staging/{attempt}";
+    internal static string Staging(string attempt) => $"{StagingFolder}/{attempt}";
+
+    /// <summary>The folder every draft is proved in, one folder an attempt.</summary>
+    internal const string StagingFolder = $"{DraftsFolder}/.staging";
 
     /// <summary>
     /// The principles (ADR 0020): first in every agent's prompt, so nothing later can push them aside.

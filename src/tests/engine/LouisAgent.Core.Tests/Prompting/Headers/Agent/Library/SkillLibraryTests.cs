@@ -258,6 +258,27 @@ public class SkillLibraryTests
         });
     }
 
+    /// <summary>
+    /// A proving folder a crash left behind goes when the library is opened, once it is an hour old; a newer one may be
+    /// another engine's draft being proved, and stays.
+    /// </summary>
+    [Test]
+    public void AnOldProvingFolder_IsSweptWhenTheLibraryOpens()
+    {
+        Skill(Path.Combine("drafts", ".staging", "old", "line-count"));
+        Skill(Path.Combine("drafts", ".staging", "new", "line-count"));
+        string old = Path.Combine(_skills, "drafts", ".staging", "old");
+        Directory.SetLastWriteTimeUtc(old, DateTime.UtcNow.AddHours(-2));
+
+        SkillLibrary.Read(_skills);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(Directory.Exists(old), Is.False);
+            Assert.That(Directory.Exists(Path.Combine(_skills, "drafts", ".staging", "new")), Is.True);
+        });
+    }
+
     /// <summary>A skills folder that isn't there has no skills.</summary>
     [Test]
     public void NoSkillsFolder_HasNoSkills() =>
