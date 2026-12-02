@@ -1345,6 +1345,25 @@ it reads, with `ReplaceLineEndings("
 ")`, as the guides' listing test already did. It's part of keeping tests
 platform-neutral, skill 18, testing and shipping.
 
+## FX329 · A lock is only as wide as the process that holds it
+
+FX328 gave every engine of a host one skills library and one lock, which settled the race inside a host. But four
+hosts opened the same skills folder, each with its own library: the API, the MCP server, Rider's server and the
+terminal. A person could read a draft through one while another replaced it and a third ran it. No lock in any of them
+could see the others, and a lock on the file would hold only where every host honours it on one filesystem, which a
+container doesn't promise. So the fix gives the folder one owner, the API, and has every other host ask it over HTTP,
+through a stand-in that behaves like the library and opens no folder (the Proxy and Remote Facade patterns). Every
+decision names the version it is about by its hash, and every run uses a snapshot of that version, cut by the owner
+under its lock. When the owner can't be reached, the stand-in refuses rather than guess.
+
+Two things only a test across real processes found. The owner's client sent its bodies in snake case while the API
+reads ASP.NET's defaults, so a good draft never bound; the in-memory test had only sent a draft refused before that
+field was read. And the race test passed against an owner broken on purpose, because an approved name can't be
+drafted again, so the race ended at the first approval; it only bit once each skill was raced once, half of them
+approved after the newer version was out. The lesson is for safety and security, skill 15, with protocols, skill 11:
+a rule about shared state holds only where one place enforces it, and its test must cross the boundary it is about,
+and be seen failing against code that breaks the rule.
+
 ## FX325 · A size and a drawing that each keep their own numbers drift apart
 
 An overview card is sized in one place and drawn in another. The size said how tall the card is, and the drawing

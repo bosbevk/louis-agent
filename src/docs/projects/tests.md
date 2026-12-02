@@ -263,6 +263,15 @@ preview. `PromptBuilder` checks text, an embedded resource, an attached file rea
 and an unmounted one reported. `ContainerPaths` checks a mapping, a root searched by the last parts of the path, and
 the drive letter. And there are `GitRoots` and `JsonRpcWriter`.
 
+One rule of the skills is tested across processes too, since a lock in one process can't prove it: one process owns
+the skills, and every other host asks it. `OneOwnerTests`, in `LouisAgent.Api.IntegrationTests`, start
+`LouisAgent.Skills.TestHost`, a small program that is the API on a skills folder of the test's own, listening on a
+free port and writing that address on stdout. Each other host is a `RemoteSkillLibrary` with copies of its own, as
+Rider's agent or the web app has. The four tests hold that an old hash can't approve a draft's replacement, that a
+replacement published mid-run doesn't change the version that runs, that a publish racing an approval, on six
+skills, half of them approved only once the newer version is out, never approves a version that wasn't read, and
+that a stopped owner refuses. The owner proves a draft by running it, so they need Python, and skip without it.
+
 The ACP server is also tested as a process, the way Rider starts it, in `LouisAgent.Acp.IntegrationTests`. It
 starts `LouisAgent.Acp.TestHost`, a small program that runs the server on the builder's host with the console
 lifetime, over a model that waits until the stop cancels it, and that writes a line to stdout when the host is

@@ -526,6 +526,29 @@ These are the types involved:
 
 ![The types: a program adds the API, the handlers open a session per conversation, the turn streams in the format it picks, and the open door counts the public's](diagrams/LouisAgent.Api-interface.svg)
 
+### 17. The skills it owns
+
+The API is the one process that owns the agent's skills: every other host, the MCP server, Rider's server and the
+terminal, opens no skills folder and asks the API instead
+([ADR 0141](../adr/0141-one-process-owns-the-skills.md)). It asks through the skills routes, under `/v1/skills` and
+behind the agent's key, and every answer comes from the API's own library, under its one lock.
+
+`GET /v1/skills` lists the approved skills with an ETag, the tag of that list. A host that sends the tag it has back
+in `If-None-Match` gets a `304` and no body when nothing changed, which is how a host polls cheaply.
+`GET /v1/skills/drafts` lists the drafts waiting, `GET /v1/skills/drafts/{name}` reads one with its hash, and
+`POST /v1/skills/drafts` takes a draft to prove and keep, answering whether it was kept or what to fix.
+`POST /v1/skills/drafts/{name}/decide` approves, keeps or rejects a draft by the hash the person saw: `404` when there
+is no draft and `409` when it changed since. `GET /v1/skills/{name}/snapshot` hands back the files of the version a
+chat may run, the approved one or, with `?kept=` and its hash, only that version of a draft, and `404` when there is
+none. `POST /v1/skills/reload` reads the folder again, for a skill changed by hand. And `POST /v1/skills/seed`, with
+the seed's version, takes a newer seed in: `404` when the API has no seed and `409` for a version that isn't the
+seed's.
+
+A request's body is read with ASP.NET's own JSON defaults, as every route of the API reads one, and a reply is
+written in the sessions API's snake case.
+
+*Decided in:* FX329, [ADR 0141](../adr/0141-one-process-owns-the-skills.md).
+
 ## Structure
 
 | File | What's in it |
@@ -534,6 +557,7 @@ These are the types involved:
 | `ApiStartup.cs` | The calls a part makes, and a host built by hand: `AddLouisAgentApi` (the services), `UseLouisAgentKey` (the key check, FX18), `MapLouisAgentApi` (every route and the admin routes) and `MapLouisAgentHostGroup` (the `/v1` group for a host's own routes), the last two refusing to map without the key check |
 | `Endpoints/Info/InfoEndpoints.cs` | `/health`, `/v1/prices`, `/v1/rates`, `/v1/rates/display`, `/v1/limits`, `/v1/feeds`, `/v1/feeds/{name}`, `/v1/feeds/{name}/{id}`, `/v1/toolsets`, `/v1/model`, `/v1/roles`, `/v1/llm-profiles`: what this instance is and has |
 | `Endpoints/Sessions/SessionEndpoints.cs` | `POST /v1/sessions` (`201` with `Location`; with `"stream"`, the format, refused as a 400 when unknown), `GET` and `DELETE /v1/sessions/{id}`, `GET /v1/sessions/{id}/work` (its steps from its history, without its thinking; `Sessions/Work/SessionWorkReplyFactory`, F127.4.2), `POST /v1/sessions/{id}/cancel` and `/messages` (the turn as SSE, through `TurnStream`) |
+| `Endpoints/Skills/SkillEndpoints.cs`, `SkillHandlers.cs` | The skills routes under `/v1/skills`, through which every other host reaches the skills the API owns: the approved list with its ETag, the drafts, a draft with its hash, drafting, a decision by hash, a snapshot of a version to run, reload and a seed's upgrade by its version (part 17) |
 | `Endpoints/Sessions/ApprovalHandlers.cs` | `GET /v1/sessions/{id}/approvals` (where each request stands, read under the turn lock), `POST /v1/sessions/{id}/approvals/{requestId}/answer` (records one answer, a JSON receipt, runs nothing), `POST /v1/sessions/{id}/approvals/continue` (the turn the answers send, as SSE, refused while a request waits) and `POST /v1/sessions/{id}/skills/{name}/decide` (a decision about a skill the agent made); each finds the chat for its caller, and a visitor's own chat gets a 403 from each |
 | `Sessions/Requests/TurnInput.cs` | What opens a turn: the person's words, or their kept answers, and the engine's stream for it |
 | `Endpoints/ApiErrors.cs` | The one error body every endpoint returns |
@@ -593,7 +617,9 @@ as. Outside Docker,
 
 The admin routes use `Api:Admin:Key`, or `Api:ApiKey` when that's not set. `Api:Sessions:Store` keeps sessions in
 `memory`, the default, or in `mongo`, the MongoDB `Api:Sessions:Url` names, for `Api:Sessions:Retention` after their last
-message; a value that can't be read stops the host as it starts. [SETUP](../SETUP.md) has the full list.
+message; a value that can't be read stops the host as it starts. As the skills' owner it reads core's
+`Agent:SkillsDirectory`, its live skills folder, and `Agent:SkillsSeedDirectory`, the seed planted into it once.
+[SETUP](../SETUP.md) has the full list.
 
 
 ## Extending it

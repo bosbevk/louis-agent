@@ -8,8 +8,11 @@
 ![A skill: a folder the agent makes or you drop in, a draft until you approve it, then every chat's](diagrams/add-a-skill.svg)
 
 A skill is something the agent can do that no built-in tool does: count the words in a text, convert a currency,
-check a file's shape. It is a folder in the skills folder, `demos/louis-agent/skills/{name}/` (or wherever
-`Agent:SkillsDirectory` points), in the shape of the [Agent Skills](https://agentskills.io/specification) standard. The
+check a file's shape. It is a folder in the skills folder, in the shape of the
+[Agent Skills](https://agentskills.io/specification) standard. One program owns that folder, the API, and every other
+program asks it for each skill ([ADR 0141](../adr/0141-one-process-owns-the-skills.md)). In a local run the folder is
+`demos/louis-agent/data/skills/` (wherever the API's `Agent:SkillsDirectory` points), and in the compose stack it is
+the API's `skills` volume. The skills that come with the repo, in `demos/louis-agent/skills/`, are its seed. The
 agent reaches every skill through one tool, `UseSkill`: called with a name alone it reads the skill, and called with
 the name and its arguments it runs it. This guide shows what goes in the folder, how the agent makes one, how you
 approve it, and how you drop one in by hand.
@@ -73,8 +76,21 @@ or reject it.
 
 ## Drop one in yourself
 
-Write the folder as above, straight into the skills folder, not into `drafts/`. Then ask the agent to run
-`ReloadSkills`, which reads the folder again: `UseSkill` reaches the skill at once, and the next chat lists it.
+Write the folder as above, straight into the API's skills folder, not into `drafts/`. Then ask the agent to run
+`ReloadSkills`, which has the API read the folder again: `UseSkill` reaches the skill at once, and the next chat lists
+it. Another program sees it within half a minute, when it next asks the API what changed.
+
+To ship a skill with the repo, put its folder in the seed, `demos/louis-agent/skills/`, and raise the number in the
+seed's `.seed` file by one. An empty skills folder is given the whole seed once, when the API first needs it. A folder
+that already holds skills takes a newer seed only when you ask for it by its version, so nobody's approved skills are
+replaced:
+
+```bash
+curl -X POST http://127.0.0.1:5081/v1/skills/seed -H "x-api-key: $KEY" -H "content-type: application/json" -d '{"version": 2}'
+```
+
+The API adds the seed's skills the folder lacks, keeps every one already there, and answers with both lists. A version
+that isn't the seed's is refused.
 
 ## Which chats have skills
 
@@ -83,7 +99,7 @@ the coding agent's. A chat without it, such as a site visitor's, has none. An op
 with, because the model checks its earlier thinking against it; that is why a newly approved skill is listed from
 your next chat, while `UseSkill` already reaches it in this one.
 
-*Decided in:* F97.1, [ADR 0033](../adr/0033-what-the-agent-writes-has-a-scope.md), [ADR 0004](../adr/0004-arguments-as-data.md).
+*Decided in:* F97.1, [ADR 0033](../adr/0033-what-the-agent-writes-has-a-scope.md), [ADR 0004](../adr/0004-arguments-as-data.md), [ADR 0141](../adr/0141-one-process-owns-the-skills.md).
 
 ---
 [Guides](README.md) · [Docs index](../README.md)

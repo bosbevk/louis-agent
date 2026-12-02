@@ -53,6 +53,9 @@ The design decisions every change keeps, one line each: the *why* is its ADR in 
 - **A typed draft is one record, checked whole** — what the model proposes to keep is its tool's one parameter,
   nested; each stage of its check hands back every problem as a `DraftProblem`, a later stage only once the earlier
   are clean; proved aside, kept only whole, decided on the version read. [ADR 0140](../../src/docs/adr/0140-a-typed-draft-is-one-record-checked-whole.md).
+- **One process owns the skills** — the API alone opens the skills folder; every other host asks it over
+  `/v1/skills` and runs only a snapshot of the version a hash names; no answer from the owner is a refusal; every
+  child an agent starts runs as `Agent:Scripts:RunAs`, with no key in its environment. [ADR 0141](../../src/docs/adr/0141-one-process-owns-the-skills.md).
 - **Measure every request, and show it** — the usage ledger is the only source of cost, priced by a dated table;
   unknown is `null`, never 0; every host shows the same totals. [ADR 0007](../../src/docs/adr/0007-measure-every-request.md).
 - **The sites' Azure is one Bicep file a person deploys** — `src/site/deploy/azure/main.bicep` on Microsoft's
