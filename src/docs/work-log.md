@@ -17,7 +17,7 @@
 | Kind | Done | Open |
 |---|---|---|
 | Features (`F`) | 196 | 79 |
-| Fixes (`FX`) | 310 | 11 |
+| Fixes (`FX`) | 311 | 11 |
 | Cleanups (`CL`) | 60 | 33 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
@@ -362,10 +362,11 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (310 done)
+## Fixes (311 done)
 
 | Id | When | What |
 |---|---|---|
+| FX328 | 2026-12-02 | Every engine of a host shares one skills library, so one lock guards a draft's check and act, and an approval reaches every engine |
 | FX331 | 2026-12-02 | The skill door's arguments are typed as a JSON object in the schema, with no default that says null |
 | FX330 | 2026-12-02 | The work log's tests read it with LF line endings, so a Windows checkout's CRLF no longer fails them |
 | FX325 | 2026-12-02 | An overview card's code name breaks after its commas onto pills inside its card, and a title under its badge stands clear of them |

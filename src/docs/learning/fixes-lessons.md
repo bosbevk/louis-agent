@@ -1298,6 +1298,16 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX328 · A lock guards only what shares it
+
+The skills library checked a draft's hash and then moved it under a lock, and its own race test passed. But each
+engine made its own library, so each had its own lock, and a host with an engine per toolset list had several locks on
+one folder: two engines could each hold their own while one replaced a draft the other was approving. The test raced
+one library against itself, so it couldn't see it. The fix is the shape the usage ledger already had: the host makes
+one and every engine is handed it. The lesson, for testing and shipping (skill 18): a lock's test must build the
+things that share the resource the way the host does, not one instance in a loop. And a lock in one process still
+guards nothing in another, which is FX329's.
+
 ## FX331 · A hook sees what its builder shows it, so check what that is
 
 `UseSkill`'s arguments, like `CreateSkill`'s example, were a `JsonElement`, which the schema writes as "anything",

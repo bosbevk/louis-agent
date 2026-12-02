@@ -5,6 +5,7 @@ using LouisAgent.Core.Llm.ToolSearch;
 using LouisAgent.Core.Llm.UsageMapping;
 using LouisAgent.Core.Logging;
 using LouisAgent.Core.Pricing.Rates;
+using LouisAgent.Core.Prompting.Headers.Agent.Library;
 using LouisAgent.Core.Sessions.Replay;
 using LouisAgent.Core.Sessions.Replay.Store;
 using LouisAgent.Core.Usage.Sinks;
@@ -92,6 +93,12 @@ internal sealed record AgentEngineParts(EngineLimits Limits)
     /// skills of its own.
     /// </summary>
     public string? SkillsDirectory { get; init; }
+
+    /// <summary>
+    /// The skills library every engine of a host shares, read when first needed, so one lock guards its folder and an
+    /// approval through one engine is the others' too; none gives the engine its own of <see cref="SkillsDirectory"/>.
+    /// </summary>
+    public Lazy<SkillLibrary>? SharedSkills { get; init; }
 
     /// <summary>
     /// These parts recording to this store, with the one clock over it, so a trial's frozen time is shared by every

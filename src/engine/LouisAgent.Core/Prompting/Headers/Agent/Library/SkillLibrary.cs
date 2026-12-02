@@ -226,6 +226,9 @@ public sealed class SkillLibrary
     /// <summary>The library of this skills folder; an empty one when the folder isn't there.</summary>
     public static SkillLibrary Read(string skillsFolder) => new(skillsFolder);
 
+    /// <summary>The library of this skills folder, read when first asked for; none has no skills.</summary>
+    public static Lazy<SkillLibrary> ReadWhenNeeded(string? skillsFolder) => new(() => Read(skillsFolder ?? ""));
+
     /// <summary>
     /// The skills in a folder, by name: every folder holding a <c>SKILL.md</c>, the drafts folder left out; a skill
     /// that won't read is logged and left out.

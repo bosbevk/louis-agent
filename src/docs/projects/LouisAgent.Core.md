@@ -679,9 +679,11 @@ chat only, or rejected, and both the chat's buttons, through `AgentEngine.Decide
 `/reject` reach the same decision. An approval or a keep carries the hash of the version the person was shown, and
 the library checks it against the draft on disk as it acts, so a draft changed meanwhile is answered `Changed` and
 waits for a new decision; a chat keeps that hash for a draft it kept, and stops finding the draft once it changes. A
-rejection needs no hash, since dropping a draft keeps nothing unread. Every host answers through these same operations:
-the API's routes and the web
-chat's buttons, the CLI's question in the console, and Rider's permission request.
+rejection needs no hash, since dropping a draft keeps nothing unread. Every engine of a host shares the one library of
+its skills folder, which the factory makes once and hands to each engine it builds, so one lock guards the check and
+the act, and an approval through one engine is listed by every other at once. Every host answers through these same
+operations: the API's routes and the web chat's buttons, the CLI's question in the console, and Rider's permission
+request.
 
 *Decided in:* F41.2, [ADR 0138](../adr/0138-a-call-waits-for-a-person-bound-to-its-answer.md),
 [ADR 0008](../adr/0008-history-is-append-only.md).
@@ -695,7 +697,7 @@ This part is for looking things up: every folder and file of core, and what's in
 | `Agent/AgentEngine.cs` | The engine as a facade: its internal constructor puts in order the tool search, the skills, the guards, the turn and the tools' registration; a turn, a command and the self-extension tools go to the classes below |
 | `Agent/AgentEngineBuilder.cs` | The one way to make an engine (the Gang of Four's Builder): `AgentEngine.CreateBuilder(skills, model, options, limits)`, then a `WithX` call for each part that differs from its default, then `Build()`; the host's `AgentEngineFactory` builds every engine this way |
 | `Agent/AgentEngineParts.cs` | Everything an engine is made of besides its skills, its model and its settings, one record that takes the engine's limits and holds each other part's default (Fowler's Introduce Parameter Object): the builder fills it, the constructor reads it |
-| `Agent/EngineTools/EngineSkills.cs` | The engine's own skills set up in one place: the script runners, the skills folder's library read when first used, the door, drafting, reload and the commands a person types |
+| `Agent/EngineTools/EngineSkills.cs` | The engine's own skills set up in one place: the script runners, the skills folder's library the host's engines share, read when first used, the door, drafting, reload and the commands a person types |
 | `Agent/Turns/` | `TurnRunner` (one turn: the conversation started and added to, its tools and system prompt as they were at its start, the reply whole or streamed, a cut-off reply continued; it opens the turn's span (F52), made current again after every `yield` of the streamed form), `ChatPipeline` (the middleware in its order, and the summaries' client; every model request traced (OpenTelemetry, no content)), `ToolCallText` (a call's arguments on one line for the CLI and Rider), `TurnEnding` (when a tool ends the turn, and whether the person said stop), `TurnTools` (the running turn's conversation's tools, an ambient scope the guards read for the loop's final request) |
 | `Agent/Turns/Pacing/` | `PacedStream` (the stream operator `turn.Paced(clock)`: a turn's text handed out at `WordPace`'s pace in whole words, everything else in the turn's order, when `Agent:StreamPace` is on), `WaitingText` (the text not yet handed out, cut on a whole word) |
 | `Agent/EngineTools/Skills/SkillReadTools.cs` | `ReadSkill`: one of the identity's on-demand skills by its name (F129), only that identity's |

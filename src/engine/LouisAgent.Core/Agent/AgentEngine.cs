@@ -150,7 +150,8 @@ public sealed class AgentEngine
         chatClient = search.Around(chatClient);
         _staleThinking = parts.StaleThinking ?? StripStaleThinking.Instance;
         _registry = new ToolRegistry(SupportsTools, parts.Replay);
-        _skills = new EngineSkills(WorkspaceRoot, SkillsDirectory, Display, Limits.Host, options.Scripts);
+        var library = parts.SharedSkills ?? SkillLibrary.ReadWhenNeeded(SkillsDirectory);
+        _skills = new EngineSkills(WorkspaceRoot, library, Display, Limits.Host, options.Scripts);
 
         _guards = new ToolCallGuards(_registry,
             ChatPipeline.BuildSummaryClient(chatClient, parts.UsageSink, parts.UsageMapper, parts.Replay),

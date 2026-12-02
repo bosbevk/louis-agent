@@ -6,6 +6,9 @@ using LouisAgent.Core.Config;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Hosting.Engines;
 using LouisAgent.Core.Prompting;
+using LouisAgent.SessionStream.Wire.Replies.Skills;
+using LouisAgent.SessionStream.Wire.Requests.Skills;
+using Microsoft.Extensions.AI;
 
 namespace LouisAgent.Core.Tests.Hosting;
 
@@ -44,4 +47,61 @@ public class AgentEngineFactorySkillsTests
     public void ASubagent_HasNoReadSkill() =>
         Assert.That(Factory().GetOrCreate([TestToolset.Web.Wire()], "testprod.researcher", RoleLevel.Subagent)
             .Tools.Select(t => t.Name), Does.Not.Contain("ReadSkill"));
+
+    /// <summary>
+    /// Two engines of one host share its skills library: a draft one of them approves is listed by the other at once,
+    /// though the other read the folder before.
+    /// </summary>
+    [Test]
+    public async Task TwoEnginesOfAHost_ShareItsSkills_SoAnApprovalReachesBoth()
+    {
+        string skills = Directory.CreateTempSubdirectory("factory-skills-").FullName;
+        try
+        {
+            WriteDraft(skills, "line-count");
+            var model = new FakeChatClient(_ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "ok")));
+            var factory = Factory(skills, model);
+            var first = factory.GetOrCreate([CoreToolset.Skills.Wire()]);
+            var second = factory.GetOrCreate([CoreToolset.Skills.Wire(), TestToolset.Web.Wire()]);
+            string hash = second.DraftHash("line-count")!;
+
+            var receipt = first.DecideSkill(first.StartConversation(), "line-count", SkillDecision.Approved, hash);
+            await second.ProcessPromptAsync(second.StartConversation(), "hi");
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(receipt.Status, Is.EqualTo(SkillDecisionStatus.Decided));
+                Assert.That(model.ToolDescriptionsSent[0]["UseSkill"], Does.Contain("- line-count: Counts lines."));
+            });
+        }
+        finally
+        {
+            Directory.Delete(skills, recursive: true);
+        }
+    }
+
+    /// <summary>A factory over this skills folder, on this model, with no identity of its own.</summary>
+    private static AgentEngineFactory Factory(string skills, IChatClient model)
+    {
+        var options = new AgentOptions
+        {
+            WorkspaceRoot = TestPaths.RepoRoot,
+            SkillsDirectory = skills,
+            RatesUrl = null
+        };
+        return new AgentEngineFactory(new AgentEngineFactoryParts(model, options,
+            new AgentEngineParts(new EngineLimits()))
+        { Catalog = TestTools.Catalog });
+    }
+
+    /// <summary>A waiting draft of this name, with a script and no parameters.</summary>
+    private static void WriteDraft(string skills, string name)
+    {
+        string folder = Path.Combine(skills, "drafts", name);
+        Directory.CreateDirectory(Path.Combine(folder, "scripts"));
+        File.WriteAllText(Path.Combine(folder, "SKILL.md"),
+            $"---\nname: {name}\ndescription: Counts lines.\nmetadata:\n  script: scripts/run.py\n---\nText.\n");
+        File.WriteAllText(Path.Combine(folder, "scripts", "run.py"), "print(2)");
+        File.WriteAllText(Path.Combine(folder, "parameters.schema.json"), """{ "type": "object", "properties": {} }""");
+    }
 }

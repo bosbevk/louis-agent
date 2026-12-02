@@ -9,7 +9,9 @@ using LouisAgent.Core.Hosting.Messages.Holes;
 using LouisAgent.Core.Hosting.Prompts;
 using LouisAgent.Core.Hosting.SessionLlms;
 using LouisAgent.Core.Logging;
+using LouisAgent.Core.Config;
 using LouisAgent.Core.Prompting;
+using LouisAgent.Core.Prompting.Headers.Agent.Library;
 using LouisAgent.Core.Prompting.Roles;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Logging;
@@ -38,6 +40,9 @@ internal sealed class ProfileEngineBuilder(AgentEngineFactoryParts parts, Toolse
 
     /// <summary>About how many characters make a token, for the estimate of a profile's fixed prefix.</summary>
     private const int CharsPerToken = 4;
+
+    /// <summary>The skills folder this host's engines read, found once, and its one library they share.</summary>
+    private readonly (string? Folder, Lazy<SkillLibrary> Library) _skills = SkillsOf(parts.Options);
 
     /// <summary>
     /// Where an engine on this model starts: the defaults whole on the instance's own; on a session's own model, its
@@ -74,7 +79,8 @@ internal sealed class ProfileEngineBuilder(AgentEngineFactoryParts parts, Toolse
             SelfExtension = resolved.Any(t => t.IsEngineProvided),
             ConcurrentToolCalls = ToolsetCatalog.RunsInParallel(resolved),
             Kept = resolved.SelectMany(t => t.Loaded).ToHashSet(),
-            SkillsDirectory = SkillFolder.Find(options),
+            SkillsDirectory = _skills.Folder,
+            SharedSkills = _skills.Library,
             // A trace names the agent: the role it plays, or the mode a session without one runs.
             Name = role ?? defaultVoice ?? AgentLogging.ServiceName
         };
@@ -86,6 +92,13 @@ internal sealed class ProfileEngineBuilder(AgentEngineFactoryParts parts, Toolse
 
         LogSize(engine, resolved, key, model);
         return engine;
+    }
+
+    /// <summary>The host's skills folder and the library of it, read when an engine first needs it.</summary>
+    private static (string? Folder, Lazy<SkillLibrary> Library) SkillsOf(AgentOptions options)
+    {
+        string? folder = SkillFolder.Find(options);
+        return (folder, SkillLibrary.ReadWhenNeeded(folder));
     }
 
     /// <summary>The toolsets' names as a message lists them, or <c>(none)</c>.</summary>
