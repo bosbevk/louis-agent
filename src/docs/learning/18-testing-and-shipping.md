@@ -2105,7 +2105,9 @@ where 1 is the least, or a word an enum hasn't, stops the start and names its ke
 `appsettings.json` is written from the options its composition binds, every setting at its default and every secret
 empty, and its settings test holds the file to them. So the file can't drift from the code: a setting added in code
 is in the file or the test fails. An environment's file holds only what a place changes, Development, Docker or
-Production, and a launch profile names only the environment. The decision is ADR 0139.
+Production, and a launch profile names only the environment, or a setting two profiles of one program run
+differently, such as the MCP server's transport. The usage probe, a tool pointed at a provider for one run, is the
+one program without the file. The decision is ADR 0139.
 
 The limits went the same way, today's values the defaults, so nothing a user sees changed:
 
@@ -2135,7 +2137,8 @@ names became the settings' keys.
 Some lessons came from checking what a reader is told to type, rather than trusting the tests. A console host takes
 the folder it was started in as its content root, so `dotnet run --project` from the repo root finds no settings file;
 a web host takes its project's folder. Louis picked a refusal that names the folder, and the guides now start the CLI
-from its own. A launch profile's environment wins over the shell's, so a guide that set a profile in the shell before
+from its own. A web host refuses the same way when its content root has none, so a published program started from
+the wrong folder stops at once too. A launch profile's environment wins over the shell's, so a guide that set a profile in the shell before
 `dotnet run` was quietly ignored; the probe's other providers now run with `--no-launch-profile`. And a test that holds
 the old names out of code and prompts leaves the docs out on purpose, since a doc may name an old name. That meant
 about seventy docs and thirty pictures still named the old settings when the code was done, and a script no test

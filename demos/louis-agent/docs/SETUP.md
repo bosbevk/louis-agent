@@ -56,8 +56,8 @@ What the stack keeps stays in this demo, git-ignored: `demos/louis-agent/logs/` 
 
 ## Debugging in Rider
 
-Each program's launch profile names only its environment, Development, so it reads its `appsettings.Development.json`,
-and with it the store. The API's `api` profile listens on port 5081, and the MCP server's `mcp-http` on 5091; the
+Each program's launch profile names its environment, Development, so it reads its `appsettings.Development.json`,
+and with it the store; the MCP server's two profiles, `mcp-http` and `mcp-stdio`, also set its transport. The API's `api` profile listens on port 5081, and the MCP server's `mcp-http` on 5091; the
 CLI's and the ACP server's profiles need no port. A setting the container is given is in the development file too, so
 a debug run sees what the container sees. Which web app the API serves is the build's choice.
 

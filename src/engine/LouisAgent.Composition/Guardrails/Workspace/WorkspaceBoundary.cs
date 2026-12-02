@@ -43,15 +43,15 @@ public sealed class WorkspaceBoundary
         if (Path.IsPathRooted(relativePath)) return MessageText.Format(GuardrailToolMessage.PathNotRelative);
 
         string full = Path.GetFullPath(Path.Combine(Root, relativePath));
-        if (IsAbove(full)) return MessageText.Format(GuardrailToolMessage.PathOutsideWorkspace);
-        if (ThroughSymbolicLink(full)) return MessageText.Format(GuardrailToolMessage.PathThroughSymbolicLink);
+        if (IsOutside(full)) return MessageText.Format(GuardrailToolMessage.PathOutsideWorkspace);
+        if (PassesThroughSymbolicLink(full)) return MessageText.Format(GuardrailToolMessage.PathThroughSymbolicLink);
 
         fullPath = full;
         return null;
     }
 
     /// <summary>Whether the full path lies outside the root: above it, or on another drive.</summary>
-    private bool IsAbove(string fullPath)
+    private bool IsOutside(string fullPath)
     {
         string relativeToRoot = Path.GetRelativePath(Root, fullPath);
         return relativeToRoot == ".." ||
@@ -60,7 +60,7 @@ public sealed class WorkspaceBoundary
     }
 
     /// <summary>Whether any folder or file on the way from the root to the path is a symbolic link.</summary>
-    private bool ThroughSymbolicLink(string fullPath)
+    private bool PassesThroughSymbolicLink(string fullPath)
     {
         for (string? current = fullPath;
              current is not null && !current.Equals(Root, StringComparison.OrdinalIgnoreCase);

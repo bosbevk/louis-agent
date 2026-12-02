@@ -1,3 +1,4 @@
+using System.Text.Json;
 using LouisAgent.Core.Config.Settings;
 using LouisAgent.Testing;
 using LouisAgent.Testing.Settings;
@@ -30,12 +31,25 @@ public class OrchestratorAppSettingsTests
     }
 
     /// <summary>
-    /// A local run, from its development file or its launch profile, sets only settings its appsettings.json names, and
-    /// the profile names only the environment.
+    /// A local run, from its development file or its launch profile, sets only settings its appsettings.json names.
     /// </summary>
     [Test]
     public void ALocalRun_SetsOnlyTheSettingsTheFileNames() =>
         Assert.That(UnknownSettings.In(Folder), Is.Empty);
+
+    /// <summary>Each launch profile names only the environment, so every setting is in a file a person reads.</summary>
+    [Test]
+    public void EachLaunchProfile_NamesOnlyTheEnvironment()
+    {
+        string launchSettings = Path.Combine(Folder, "Properties", "launchSettings.json");
+        using var profiles = JsonDocument.Parse(File.ReadAllText(launchSettings));
+
+        var named = profiles.RootElement.GetProperty("profiles").EnumerateObject()
+            .Select(profile => profile.Value.GetProperty("environmentVariables").EnumerateObject()
+                .Select(variable => variable.Name).ToList());
+
+        Assert.That(named, Is.All.EqualTo(new[] { "DOTNET_ENVIRONMENT" }));
+    }
 
     /// <summary>The sections the program reads: core's, as its builder registration binds them, then its own.</summary>
     private static IEnumerable<BoundSection> Bound()

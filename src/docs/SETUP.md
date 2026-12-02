@@ -50,7 +50,7 @@ A container can't see your user profile, so each stack has a `docker/settings.ps
 file reads, `config/secrets.env` and the like, from the store: git ignores those files, and the script never prints a
 value. Run it again after any change to the store. A value holding a `$`, a `#`, a quote or a line break stops it,
 naming the key: compose would expand the `$`, cut the value at ` #` or end it at the quote, so the container would get
-something else than you set. Azure reads the sites' secrets from the vault `puls-keys` through
+something other than what you set. Azure reads the sites' secrets from the vault `puls-keys` through
 each app's yaml, each env line named for the setting it gives (`Llm__Profiles__anthropic__ApiKey`); `deploy.ps1 secrets`
 fills the vault from each site's store ([Deploy the sites](guides/deploy-the-sites.md)).
 
@@ -171,8 +171,9 @@ secret's key.
 runs. `dotnet user-secrets list --id louis-agent` shows the keys it holds, never print them anywhere else; in a
 container, run the stack's `docker/settings.ps1` and recreate the container with `up -d`.
 
-**"There is no appsettings.json in …"**. A console program was started outside its folder. Start it from the
-program's own folder, as Rider does.
+**"There is no appsettings.json in …"**. A program was started where its content root holds no `appsettings.json`:
+a console program outside its folder, or a published web program from another folder. Start it from the program's
+own folder, as Rider does.
 
 **A container doesn't see a new secret.** `docker compose restart` keeps the container's old environment: run
 `docker/settings.ps1`, then recreate it with `up -d`.

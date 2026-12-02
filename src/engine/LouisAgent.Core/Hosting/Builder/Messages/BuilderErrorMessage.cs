@@ -54,8 +54,8 @@ public enum BuilderErrorMessage
 
     [Description(
         """
-        There is no appsettings.json in {Folder}, the folder this program was started in, so it has none of its settings.
-        Start it from the program's own folder, as Rider does, and type dotnet run there.
+        There is no appsettings.json in {Folder}, where this program reads its settings, so it has none of them.
+        Start it from the program's own folder, as Rider does.
         """)]
     [Holes(typeof(NoAppSettingsHoles))]
     NoAppSettings
