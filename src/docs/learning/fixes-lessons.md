@@ -1345,6 +1345,17 @@ it reads, with `ReplaceLineEndings("
 ")`, as the guides' listing test already did. It's part of keeping tests
 platform-neutral, skill 18, testing and shipping.
 
+## FX326 · A field the schema leaves untyped is a field the model guesses
+
+The skill's example was a `JsonElement`, which the schema writes with no type, and its parameters were text described
+as an object. Loose, the model guessed right; nested beside three strings, it sent the example as text every time, and
+the check that refused it stopped before the example's own problems were listed. The fix says `object` for both in the
+schema, through a marker the engine's schema hook reads, and answers a field sent as text as a problem of its own,
+beside the others in the same round. Measured before and after on the same trap eval: 5.3 calls to a clean draft
+became four, one per stage, in every repeat, and neither field came as text again. The lesson is for structured
+outputs, skill 5: the schema is the model's contract, so every field in it says its type, and the test of a fix to it
+is the count of rounds, predicted before the run and set beside it after.
+
 ## FX329 · A lock is only as wide as the process that holds it
 
 FX328 gave every engine of a host one skills library and one lock, which settled the race inside a host. But four

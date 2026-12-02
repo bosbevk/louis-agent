@@ -1,8 +1,8 @@
 # 5 · Structured outputs: what F35 taught
 
 > **Skill:** #5 in the [goal](../GOAL.md)'s map · **Stage:** F35 Recipe sources, with its children F35.1, F35.2, F35.4
-> and F35.5 (2026-11-03 to 2026-11-05), then F41.3.2, the skill as a typed draft (2026-12-02) · **Next:** the draft's
-> two JSON fields typed as objects (FX326), and results between agents typed from a schema (F39)
+> and F35.5 (2026-11-03 to 2026-11-05), then F41.3.2, the skill as a typed draft (2026-12-02), and FX326, its two JSON fields typed as objects
+> (2026-12-03) · **Next:** results between agents typed from a schema (F39)
 
 This skill is usually about what a model *writes*: ask for a shape, check it in code. F35 taught the other half first:
 what a model *reads*. If a recipe reaches the model as checked data instead of a page of prose, its amounts can be
@@ -132,9 +132,20 @@ that stops early is the old problem again, inside a stage: listing every problem
 ends the answer. FX326 types both JSON fields as objects and says precisely when either comes as text, and these
 after runs are its before.
 
+**Typing the two fields, and what it measured.** FX326 marks the parameters and the example with a small attribute,
+which the engine's schema hook reads to write `"type": "object"` for each. They stay `JsonElement`, so a field sent as
+text still binds, and the first stage then answers it as a problem of its own field, beside the name's. The
+prediction, before any run, was four calls: one per stage, since no field would cost a round of its own any more. The
+trap eval ran once, three repeats, and every repeat took exactly four. The first call was refused for its name alone.
+The second listed the files' problems all at once: the description's `: `, the `.rb` script, and the rest. The third
+listed the example's two, a required parameter left out and one the skill doesn't take. The fourth drafted cleanly.
+Neither field came as text in any repeat, so the new problem was never needed: once the schema said `object`, the
+model sent an object. From seven calls, to 5.3, to four, each step a thing the schema or the answer now says that it
+used to leave to a guess. The run cost USD 0.0107 for the agent and 0.0013 for the judge.
+
 ## What's left
 
-Typed results between agents are F39, still ahead, and the draft's two JSON fields are FX326. Two things this write-up once listed as left are built: the recipe library, with our own
+Typed results between agents are F39, still ahead. Two things this write-up once listed as left are built: the recipe library, with our own
 copies as one more source, came with F35.3 ([its write-up](08-memory-and-retrieval.md)), and `ScaleRecipe` (F48.1)
 scales a recipe from its yield, a range such as *4 to 6* included.
 
