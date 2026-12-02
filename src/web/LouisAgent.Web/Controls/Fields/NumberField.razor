@@ -1,8 +1,9 @@
 @* One labelled box for a number: the label over Blazor's own number box, and a quiet line of help under it. *@
+@* No id: Blazor's would be the field's name on every field of a form, and the label around the box ties them. *@
 <label class="field">
     <span class="field-label">@Label</span>
     <InputNumber TValue="decimal?" class="field-box" Value="@Value" ValueChanged="ChangedAsync" ValueExpression="() => Value"
-                 step="@Step" min="@Min" disabled="@Disabled"/>
+                 step="@Step" min="@Min" disabled="@Disabled" id="@null"/>
     @if (Hint is not null)
     {
         <span class="field-hint">@Hint</span>

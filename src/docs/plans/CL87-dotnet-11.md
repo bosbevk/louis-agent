@@ -123,4 +123,10 @@ skill 18 of [GOAL.md](../GOAL.md), testing and shipping.
 
 ## Approved during the build
 
-Nothing yet.
+**2026-12-02, step 3, Blazor's input ids.** On .NET 11 Blazor's input components write an `id` from the bound field's
+name, `id="Value"` on every field of ours. Louis's pick: "no id as before, with one correction: only three controls
+need it, not five". `CheckField`, `ChoiceField` and `NumberField` pass `id="@null"`; `FileField` and `MenuFile` use
+`InputFile`, which writes no id. "All six goldens should pass unchanged. If any golden moves, stop and show it."
+
+**2026-12-02, before the merge.** Louis's pick: "Review first". `/review-the-code` runs on the pull request's last
+push in a fresh session, and its findings are fixed before the merge.
