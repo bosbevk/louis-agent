@@ -52,6 +52,18 @@ public enum SkillToolMessage
     [Holes(typeof(SkillNameInvalidHoles))]
     SkillNameInvalid,
 
+    [Description("""
+                 The parameters came as text. Send the JSON Schema itself as a JSON object, not a string that
+                 holds it.
+                 """)]
+    ParametersSentAsText,
+
+    [Description("""
+                 The example came as text. Send the call's arguments as a JSON object, not a string that holds
+                 them.
+                 """)]
+    ExampleSentAsText,
+
     [Description("An approved skill is called {Name} already: give this one another name.")]
     [Holes(typeof(SkillAlreadyApprovedHoles))]
     SkillAlreadyApproved,

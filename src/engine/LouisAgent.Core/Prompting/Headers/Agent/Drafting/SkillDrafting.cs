@@ -42,7 +42,9 @@ public sealed class SkillDrafting(SkillLibrary library, SkillRunner runner)
     /// <summary>The skill drafted and proved, or every problem of the first stage that has any.</summary>
     public SkillAnswer Draft(SkillDraft draft)
     {
-        if (NameProblems(draft.Name) is { Count: > 0 } named) return Refused(draft.Name, named);
+        // The name and the two JSON fields' shape are checked first, together, before anything is written.
+        List<DraftProblem> first = [.. NameProblems(draft.Name), .. ShapeProblems(draft)];
+        if (first.Count > 0) return Refused(draft.Name, first);
 
         // Proved in a folder of its own, under its name since a skill's folder carries it, and published only clean.
         string staging = Path.Combine(_skillsFolder, SkillFiles.Staging(Guid.NewGuid().ToString("N")));
@@ -83,6 +85,19 @@ public sealed class SkillDrafting(SkillLibrary library, SkillRunner runner)
 
         return problems;
     }
+
+    /// <summary>The parameters or the example sent as text, each its own field's problem.</summary>
+    private static IEnumerable<DraftProblem> ShapeProblems(SkillDraft draft)
+    {
+        if (draft.Parameters.ValueKind == JsonValueKind.String)
+            yield return FieldProblem(SkillDraftField.Parameters, SkillToolMessage.ParametersSentAsText);
+        if (draft.Example.ValueKind == JsonValueKind.String)
+            yield return FieldProblem(SkillDraftField.Example, SkillToolMessage.ExampleSentAsText);
+    }
+
+    /// <summary>A problem of one field, in its message's words.</summary>
+    private static DraftProblem FieldProblem(SkillDraftField field, SkillToolMessage message) =>
+        new(MessageText.Format(message)) { Field = field.Wire() };
 
     /// <summary>The files written and read back, the example checked, then run; its answer either way.</summary>
     private SkillAnswer Prove(string folder, SkillDraft draft)

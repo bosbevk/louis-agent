@@ -135,6 +135,27 @@ public class SkillDraftingTests
         });
     }
 
+    /// <summary>
+    /// The parameters and the example sent as text are each their field's problem, said with the name's, before
+    /// anything is written or run.
+    /// </summary>
+    [Test]
+    public void TheParametersAndTheExampleSentAsText_AreEachTheirFieldsProblem_BesideTheNames()
+    {
+        var asText = JsonDocument.Parse("\"{ \\\"text\\\": \\\"a b\\\" }\"").RootElement;
+        var draft = new SkillDraft("Word_Count", SkillFile, asText, "print(2)", asText);
+
+        var answer = Drafting(Counting()).Draft(draft);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(answer.Succeeded, Is.False);
+            Assert.That(ProblemLines(answer.Text), Is.EqualTo(new[] { "name", "parameters", "example" }), answer.Text);
+            Assert.That(answer.Text, Does.Contain("came as text"));
+            Assert.That(_runs, Is.Zero);
+        });
+    }
+
     /// <summary>A draft wrong in its files and its example hears of every file problem at once; nothing runs.</summary>
     [Test]
     public void ProblemsInTheFiles_AreAllSaid_AndNothingRuns()
