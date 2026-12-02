@@ -81,6 +81,11 @@ a site's focus rule, which the site's API and its widget ask alike. `ByteSize` a
 the way a person reads them, and `SettingBounds` writes the ends of a setting's range as the text a range check
 reads, so a limit says what its bound means.
 
+`DraftProblem` is one thing wrong with a draft the model proposed: the words it reads, the field of the draft it is
+in, and the values that would do where there is a known set. A check of a typed draft hands back every problem it
+finds as a list of them, instead of stopping at the first, so the model fixes them all in one round. It names no
+kind of draft, so the engine's check of a skill and a pack's check of its own drafts hand back the same thing.
+
 ### 6. Where the web's other parts are
 
 The web has more shared parts than the four interfaces: the texts its tools answer with, the providers a host may
@@ -107,6 +112,7 @@ The place to look a file up. Paths are from `src/engine/LouisAgent.Abstractions/
 | `Tools/` | `ProcessRunner` and the script runners, `ScriptInterpreters`, `ToolEffectAttribute`, `EndsTurnAttribute`, and `Listing/` (the workspace's walk and tree) |
 | `Prompts/` | `PromptFolder`, `PromptFileName` |
 | `Sessions/` | `TurnIdentity` |
+| `Drafts/` | `DraftProblem` |
 | `Sites/` | `SiteFocuses`, `ISitePlaces`, `SitePlace` |
 | `Measures/`, `Settings/`, `Pricing/` | `ByteSize`, `Duration`; `SettingBounds`, `SettingText`; `ICurrencyRates` |
 

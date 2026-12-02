@@ -5,7 +5,7 @@ using LouisAgent.Core.Prompting.Languages;
 namespace LouisAgent.Core.Tests.Prompting.Headers.Agent.Reading;
 
 /// <summary>
-/// F97.1 step 1: a skill the agent made, or one dropped in by hand, is a folder: its <c>SKILL.md</c> in the Agent
+/// A skill the agent made, or one dropped in by hand, is a folder: its <c>SKILL.md</c> in the Agent
 /// Skills shape naming its script, its <c>parameters.schema.json</c>, and the script. The reader makes it a skill, or
 /// refuses it saying what to change, so a broken skill never reaches the model.
 /// </summary>
@@ -94,6 +94,74 @@ public class SkillReaderTests
         Assert.That(refused!.Message, Does.Contain("word-count").And.Contain(named));
     }
 
+    /// <summary>
+    /// A folder with a problem in its description, its script and both its parameters gets all four at once, each
+    /// with the field it is in and, where there is a known set, the values that would do.
+    /// </summary>
+    [Test]
+    public void AFolderWithFourProblems_GetsAllFour()
+    {
+        string skillFile = Header.Replace("Counts words.", "\"Counts words: in a text.\"")
+            .Replace("count.py", "count.rb") + Body;
+        const string untyped = """
+                               {
+                                 "type": "object",
+                                 "properties": {
+                                   "text": { "type": "text" },
+                                   "limit": { "type": "int" }
+                                 }
+                               }
+                               """;
+        string folder = Write("word-count", skillFile, untyped, ("scripts/count.rb", "puts 1"));
+
+        var problems = SkillReader.Problems(folder);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(problems.Select(problem => problem.Field),
+                Is.EqualTo(new[] { "skillFile", "skillFile", "parameters", "parameters" }));
+            Assert.That(problems[0].Problem, Does.Contain("': '"));
+            Assert.That(problems[1].ValidOptions, Is.EqualTo(new[] { ".py", ".ps1", ".sh" }));
+            Assert.That(problems[2].Problem, Does.Contain("'text'"));
+            Assert.That(problems[3].Problem, Does.Contain("'limit'"));
+            Assert.That(problems[3].ValidOptions, Does.Contain("integer"));
+        });
+    }
+
+    /// <summary>A good folder has no problems.</summary>
+    [Test]
+    public void AGoodFolder_HasNoProblems()
+    {
+        string folder = Write("word-count", Header + Body, Schema, ("scripts/count.py", "print(1)"));
+
+        Assert.That(SkillReader.Problems(folder), Is.Empty);
+    }
+
+    /// <summary>
+    /// The two ways of reading a folder share their rules: what Read refuses a folder for is the first of its
+    /// problems, so a folder with none is one Read reads.
+    /// </summary>
+    [TestCase("no-skill-file")]
+    [TestCase("header-unread")]
+    [TestCase("script-not-named")]
+    [TestCase("script-outside")]
+    [TestCase("script-missing")]
+    [TestCase("script-language")]
+    [TestCase("schema-missing")]
+    [TestCase("schema-not-object")]
+    [TestCase("parameter-untyped")]
+    [TestCase("description-colon")]
+    public void WhatReadRefuses_IsTheFirstProblem(string fault)
+    {
+        string folder = Faulty(fault);
+
+        var problems = SkillReader.Problems(folder);
+        var refused = Assert.Throws<SkillRefusedException>(() => SkillReader.Read(folder, SkillState.Drafted));
+
+        Assert.That(problems, Is.Not.Empty);
+        Assert.That(refused!.Message, Is.EqualTo(problems[0].Problem));
+    }
+
     /// <summary>A folder with one thing wrong, the rest as a good one has it.</summary>
     private string Faulty(string fault)
     {
@@ -114,7 +182,7 @@ public class SkillReaderTests
             "schema-not-object" => Write("word-count", Header + Body, "[1, 2]", script),
             "parameter-untyped" => Write("word-count", Header + Body,
                 """{ "type": "object", "properties": { "text": { "description": "The text." } } }""", script),
-            // F97.1 step 16: quoted, YAML reads it, but write-a-skill asks for none, so a description is plain.
+            // Quoted, YAML reads it, but write-a-skill asks for none, so a description is plain.
             "description-colon" => Write("word-count",
                 Header.Replace("Counts words.", "\"Counts words: in a text.\"") + Body, Schema, script),
             _ => throw new ArgumentOutOfRangeException(nameof(fault), fault, null)

@@ -200,7 +200,6 @@ src/engine/LouisAgent.Core/Prompting/Headers/Agent/Drafting/SkillDrafting.cs
 src/engine/LouisAgent.Core/Prompting/Headers/Agent/Drafting/SkillExample.cs
 src/engine/LouisAgent.Core/Prompting/Headers/Agent/Library/BuiltInSkills.cs
 src/engine/LouisAgent.Core/Prompting/Headers/Agent/Library/SkillListing.cs
-src/engine/LouisAgent.Core/Prompting/Headers/Agent/Reading/SkillReader.cs
 src/engine/LouisAgent.Core/Prompting/Headers/Agent/Skill.cs
 src/engine/LouisAgent.Core/Prompting/Headers/Agent/SkillParameters.cs
 src/engine/LouisAgent.Core/Prompting/Headers/Agent/SkillRefusedException.cs
@@ -544,7 +543,6 @@ src/tests/engine/LouisAgent.Core.Tests/Projects/TestPathsTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Prompting/Headers/Agent/Arguments/SkillArgumentsTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Prompting/Headers/Agent/Library/SkillLibraryTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Prompting/Headers/Agent/Library/SkillListingTests.cs
-src/tests/engine/LouisAgent.Core.Tests/Prompting/Headers/Agent/Reading/SkillReaderTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Prompting/Headers/PromptCatalogTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Prompting/Headers/PromptHeadersTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Prompting/PromptFolderTests.cs

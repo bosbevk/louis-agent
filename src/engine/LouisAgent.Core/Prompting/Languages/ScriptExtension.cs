@@ -19,8 +19,11 @@ public static class ScriptExtension
         [".sh"] = ScriptLanguage.Bash
     };
 
+    /// <summary>The extensions a script may have.</summary>
+    public static IReadOnlyList<string> All { get; } = [.. Languages.Keys];
+
     /// <summary>The extensions a script may have, for a refusal to list.</summary>
-    public static string Known { get; } = string.Join(", ", Languages.Keys);
+    public static string Known { get; } = string.Join(", ", All);
 
     /// <summary>The language of the script at this path, when its extension is one we run.</summary>
     public static bool TryLanguageOf(string path, out ScriptLanguage language) =>
