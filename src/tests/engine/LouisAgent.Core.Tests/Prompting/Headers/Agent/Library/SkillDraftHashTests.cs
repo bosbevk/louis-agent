@@ -3,9 +3,9 @@ using LouisAgent.Core.Prompting.Headers.Agent.Library;
 namespace LouisAgent.Core.Tests.Prompting.Headers.Agent.Library;
 
 /// <summary>
-/// A draft's hash is the version of it a person reads: its name, its SKILL.md, its parameters and its script. Any
-/// byte of those changes it, and the example the agent proved it with doesn't, since the person decides on what the
-/// skill does, not on how it was tried.
+/// A draft's hash is the version of it a person reads: its name and every file a run carries, its SKILL.md, its
+/// parameters, its script and any file beside them. Any byte of those changes it, and the example the agent proved it
+/// with doesn't, since the person decides on what the skill does, not on how it was tried.
 /// </summary>
 public class SkillDraftHashTests
 {
@@ -53,6 +53,20 @@ public class SkillDraftHashTests
         var before = SkillDraftHash.Of("word-count", _folder);
 
         File.AppendAllText(Path.Combine(_folder, part), " ");
+
+        Assert.That(SkillDraftHash.Of("word-count", _folder), Is.Not.EqualTo(before));
+    }
+
+    /// <summary>
+    /// A file added beside the script runs with it, as a module the script imports, so it is part of the version a
+    /// person decides on, and changes the hash.
+    /// </summary>
+    [Test]
+    public void AnotherFileOfTheDraft_ChangesIt()
+    {
+        var before = SkillDraftHash.Of("word-count", _folder);
+
+        File.WriteAllText(Path.Combine(_folder, "scripts", "helper.py"), "TOTAL = 2");
 
         Assert.That(SkillDraftHash.Of("word-count", _folder), Is.Not.EqualTo(before));
     }

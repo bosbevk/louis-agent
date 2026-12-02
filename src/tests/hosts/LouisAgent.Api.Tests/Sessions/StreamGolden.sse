@@ -92,7 +92,7 @@ event: content_block_stop
 data: {"type":"content_block_stop","index":2}
 
 event: skill_drafted
-data: {"type":"skill_drafted","name":"line-count","description":"Counts lines.","hash":"de5f3a64f5c0c9362b6f0067537b7a495a65c92cde6af55eb88c642377f3b4f9"}
+data: {"type":"skill_drafted","name":"line-count","description":"Counts lines.","hash":"7e0e7de5a1af97fe85db87b4d91afa05a4410ea8edb5df369418171636c72188"}
 
 event: message_delta
 data: {"type":"message_delta","delta":{"stop_reason":"end_turn"},"usage":{"input_tokens":0,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"output_tokens":0,"requests":2,"cost":null,"currency":null,"unpriced":2,"display_cost":null,"display_currency":null,"display_symbol":null,"rate_as_of":null}}
