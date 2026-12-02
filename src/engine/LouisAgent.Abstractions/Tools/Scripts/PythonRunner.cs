@@ -31,13 +31,17 @@ public sealed class PythonRunner
     private readonly string? _pythonPath;
     private Interpreter? _baseInterpreter;
 
-    /// <summary>A runner over this workspace, with the interpreter and virtual environment the host was given.</summary>
+    /// <summary>A runner over this workspace, with the interpreter and virtual environment it was given.</summary>
     public PythonRunner(string workspaceRoot, ScriptInterpreters interpreters)
     {
         _workspaceRoot = Path.GetFullPath(workspaceRoot);
         _venvDirectory = Path.GetFullPath(interpreters.PythonVenv ?? UsersVenvDirectory());
         _pythonPath = interpreters.PythonPath;
+        Account = interpreters.Account;
     }
+
+    /// <summary>The user every script and probe of this runner runs as.</summary>
+    public ChildAccount Account { get; }
 
     /// <summary>The virtual environment of the user's own, when the host names none.</summary>
     private static string UsersVenvDirectory() =>
@@ -81,7 +85,7 @@ public sealed class PythonRunner
         {
             var result = ProcessRunner.Run(python.FileName,
                 [.. python.PrefixArgs, tempFile ?? scriptFile!, .. arguments],
-                WorkingDirectory, timeout, standardInput, env);
+                WorkingDirectory, timeout, Account, standardInput, env);
             // Inline snippets run from a temp file; show a stable name in tracebacks instead.
             return tempFile is null ? result : result with { Output = result.Output.Replace(tempFile, "<snippet>") };
         }
@@ -124,7 +128,8 @@ public sealed class PythonRunner
         // Probing with --version also rejects the Windows Store stub, which prints an install hint and exits non-zero.
         return candidates.FirstOrDefault(c =>
         {
-            var probe = ProcessRunner.Run(c.FileName, [.. c.PrefixArgs, "--version"], WorkingDirectory, ProbeTimeout);
+            var probe = ProcessRunner.Run(c.FileName, [.. c.PrefixArgs, "--version"], WorkingDirectory, ProbeTimeout,
+                Account);
             return probe.ExitCode == 0 && probe.Output.TrimStart().StartsWith("Python 3", StringComparison.Ordinal);
         });
     }

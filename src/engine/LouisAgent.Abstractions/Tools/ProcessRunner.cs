@@ -1,15 +1,17 @@
 using System.Diagnostics;
 using System.Text;
 using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Messages.Holes.Processes;
 
 namespace LouisAgent.Abstractions.Tools;
 
 /// <summary>
-/// Runs an external process without a shell: arguments are passed verbatim, stdout/stderr are captured
-/// together, and on timeout the whole process tree is killed. Shared by the dotnet and python toolsets.
+/// Runs a program without a shell, its arguments passed as they are, and brings back what it printed. Every tool and
+/// skill that starts a process goes through it.
 /// </summary>
 public static class ProcessRunner
 {
+    /// <summary>How a run ended: its exit code, everything it printed, and whether it ran out of time.</summary>
     public sealed record Result(int ExitCode, string Output, bool TimedOut);
 
     /// <summary>Splits a command-line string on spaces, honouring double quotes.</summary>
@@ -46,11 +48,23 @@ public static class ProcessRunner
         return result;
     }
 
+    /// <summary>
+    /// Runs a program with these arguments, as its account's user and without the host's secrets, and brings back
+    /// its exit code and output; a run past its time is killed with every process it started.
+    /// </summary>
+    /// <param name="fileName">The program.</param>
+    /// <param name="args">Its arguments, each passed as it is.</param>
+    /// <param name="workingDirectory">Where it runs.</param>
+    /// <param name="timeout">How long it may run.</param>
+    /// <param name="account">The user it runs as.</param>
+    /// <param name="standardInput">What it reads on its input; none closes the input at once.</param>
+    /// <param name="environment">Variables its caller hands it on purpose, set once the secrets are out.</param>
     public static Result Run(
         string fileName,
         IEnumerable<string> args,
         string workingDirectory,
         TimeSpan timeout,
+        ChildAccount account,
         string? standardInput = null,
         IReadOnlyDictionary<string, string>? environment = null)
     {
@@ -69,6 +83,10 @@ public static class ProcessRunner
                 StandardErrorEncoding = Encoding.UTF8,
             };
             foreach (var arg in args) psi.ArgumentList.Add(arg);
+            if (account.RunAs is { } user) psi.UserName = user;
+
+            // The child starts from the host's environment less what it must never see, then gets its caller's own.
+            ChildEnvironment.Clean(psi.Environment);
             if (environment is not null)
                 foreach (var (key, value) in environment) psi.Environment[key] = value;
 
@@ -90,24 +108,21 @@ public static class ProcessRunner
                 lock (gate) return new Result(-1, output.ToString(), TimedOut: true);
             }
 
-            process.WaitForExit(); // flush async output handlers
+            // The wait with no limit lets the output handlers finish what they read.
+            process.WaitForExit();
             lock (gate) return new Result(process.ExitCode, output.ToString(), TimedOut: false);
         }
         catch (Exception ex)
         {
-            return new Result(-1, MessageText.Format(ToolMessage.ProcessStartFailed, new { Program = fileName, Reason = ex.Message }), TimedOut: false);
+            var failed = new ProcessStartFailedHoles(fileName, ex.Message);
+            return new Result(-1, MessageText.Format(ToolMessage.ProcessStartFailed, failed), TimedOut: false);
         }
     }
 
     /// <summary>
     /// Hands the child its input and closes the pipe. A child that exits before it reads the input closes its end
-    /// first, and the write or the close then throws an <see cref="IOException"/> ("Broken pipe"): that only means
-    /// the input wasn't wanted, so the run goes on to its exit code and output (FX23).
+    /// first, and the write then throws "Broken pipe", which only means the input wasn't wanted.
     /// </summary>
-    /// <remarks>
-    /// Louis's pick of three (2026-10-29): a guard around the one call whose failure is expected and harmless, kept
-    /// flat (ADR 0051), over writing on a task of its own or having each tool declare whether it reads its input.
-    /// </remarks>
     private static void WriteInput(Process process, string? standardInput)
     {
         try
@@ -121,9 +136,11 @@ public static class ProcessRunner
         }
     }
 
+    /// <summary>The end of a run's output, as much as fits, for an error that quotes it.</summary>
     public static string Tail(string text, int maxChars = 3000) =>
-        text.Length <= maxChars ? text.Trim() : "...\n" + text[^maxChars..].Trim();
+        text.Length <= maxChars ? text.Trim() : $"...\n{text[^maxChars..].Trim()}";
 
+    /// <summary>A run's output cut to a size the model can read, saying how much was left out.</summary>
     public static string Truncate(string text, int maxChars = 12_000) =>
-        text.Length <= maxChars ? text : text[..maxChars] + $"\n... [truncated {text.Length - maxChars} chars]";
+        text.Length <= maxChars ? text : $"{text[..maxChars]}\n... [truncated {text.Length - maxChars} chars]";
 }

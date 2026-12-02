@@ -57,10 +57,14 @@ public sealed class DotNetTools
     /// <summary>The workspace the tools work in, unless ACP set another folder.</summary>
     private readonly string _workspaceRoot;
 
-    /// <summary>The .NET tools for the workspace at this root.</summary>
-    public DotNetTools(string workspaceRoot)
+    /// <summary>The user every dotnet command runs as.</summary>
+    private readonly ChildAccount _account;
+
+    /// <summary>The .NET tools for the workspace at this root, run as this account's user.</summary>
+    public DotNetTools(string workspaceRoot, ChildAccount account)
     {
         _workspaceRoot = Path.GetFullPath(workspaceRoot);
+        _account = account;
     }
 
     /// <summary>Every solution and project file in the workspace, solutions first.</summary>
@@ -427,7 +431,7 @@ public sealed class DotNetTools
 
     /// <summary>Runs dotnet with these arguments in the working folder, for at most this long.</summary>
     private ProcessRunner.Result RunDotNet(IEnumerable<string> args, TimeSpan timeout, string? standardInput = null) =>
-        ProcessRunner.Run("dotnet", args, WorkingDirectory, timeout, standardInput, DotNetEnvironment);
+        ProcessRunner.Run("dotnet", args, WorkingDirectory, timeout, _account, standardInput, DotNetEnvironment);
 
     /// <summary>What a short dotnet command said: its output, or why it failed.</summary>
     /// <remarks>Guard clauses (Fowler), one a way it can end, so no conditional sits inside another.</remarks>

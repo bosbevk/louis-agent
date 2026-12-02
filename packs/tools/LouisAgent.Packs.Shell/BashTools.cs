@@ -119,7 +119,7 @@ public sealed class BashTools
         string probe = $"""
                         echo "Version: $BASH_VERSION"; echo Commands:; for c in {string.Join(' ', CommonCommands)}; do if command -v "$c" >/dev/null 2>&1; then echo "  $c: available"; else echo "  $c: missing"; fi; done
                         """;
-        var result = ProcessRunner.Run(bash, ["-c", probe], _runner.WorkingDirectory, ProbeTimeout);
+        var result = ProcessRunner.Run(bash, ["-c", probe], _runner.WorkingDirectory, ProbeTimeout, _runner.Account);
         return $"Executable: {bash}\n{result.Output.Trim()}";
     }
 }

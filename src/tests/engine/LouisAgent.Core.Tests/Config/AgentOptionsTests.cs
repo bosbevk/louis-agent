@@ -205,4 +205,18 @@ public class AgentOptionsTests
     public void AnUnknownTimeZone_StopsTheStart_NamingIt() =>
         Assert.That(() => With(("HostTimeZone", "Mars/Olympus_Mons")),
             Throws.TypeOf<OptionsValidationException>().With.Message.Contains("HostTimeZone"));
+
+    /// <summary>
+    /// A run-as user this machine has no such user for stops the host at start, naming the setting: on Windows,
+    /// where a process can't change its user without a password, any one does.
+    /// </summary>
+    [Test]
+    public void ARunAsUserTheMachineLacks_StopsTheStart_NamingIt() =>
+        Assert.That(() => With(("Scripts:RunAs", "no-such-user-here")),
+            Throws.TypeOf<OptionsValidationException>().With.Message.Contains("Agent:Scripts:RunAs"));
+
+    /// <summary>No run-as user is the host's own, and starts.</summary>
+    [Test]
+    public void NoRunAsUser_Starts() =>
+        Assert.That(With(("Scripts:RunAs", "")).Scripts.RunAs, Is.Null);
 }

@@ -122,7 +122,7 @@ public sealed partial class PythonTools
 
         var result = ProcessRunner.Run(_runner.VenvPython,
             ["-m", "pip", "install", "--disable-pip-version-check", .. specs],
-            _runner.WorkingDirectory, InstallTimeout, environment: PythonRunner.PythonEnvironment);
+            _runner.WorkingDirectory, InstallTimeout, _runner.Account, environment: PythonRunner.PythonEnvironment);
         var timedOut = new PipTimedOutHoles(ProcessRunner.Tail(result.Output));
         if (result.TimedOut) return MessageText.Format(ShellToolMessage.PipTimedOut, timedOut);
 
@@ -146,7 +146,8 @@ public sealed partial class PythonTools
         if (_runner.ResolveInterpreter() is not { } python) return PythonRunner.NotInstalledMessage;
 
         var version = ProcessRunner.Run(python.FileName, [.. python.PrefixArgs, "--version"], _runner.WorkingDirectory,
-            ProbeTimeout);
+            ProbeTimeout,
+            _runner.Account);
         var sb = new StringBuilder();
         sb.AppendLine($"Interpreter: {python.FileName} {string.Join(' ', python.PrefixArgs)}".TrimEnd());
         sb.AppendLine($"Version: {version.Output.Trim()}");
@@ -158,7 +159,7 @@ public sealed partial class PythonTools
         {
             var packages = ProcessRunner.Run(_runner.VenvPython,
                 ["-m", "pip", "list", "--format=freeze", "--disable-pip-version-check"],
-                _runner.WorkingDirectory, ListTimeout, environment: PythonRunner.PythonEnvironment);
+                _runner.WorkingDirectory, ListTimeout, _runner.Account, environment: PythonRunner.PythonEnvironment);
             sb.AppendLine("Installed packages:");
             sb.Append(string.IsNullOrWhiteSpace(packages.Output) ? "(none)" : packages.Output.Trim());
         }
@@ -174,7 +175,7 @@ public sealed partial class PythonTools
 
         Directory.CreateDirectory(Path.GetDirectoryName(_runner.VenvDirectory)!);
         var result = ProcessRunner.Run(python.FileName, [.. python.PrefixArgs, "-m", "venv", _runner.VenvDirectory],
-            _runner.WorkingDirectory, InstallTimeout, environment: PythonRunner.PythonEnvironment);
+            _runner.WorkingDirectory, InstallTimeout, _runner.Account, environment: PythonRunner.PythonEnvironment);
         var notMade = new VenvNotCreatedHoles(_runner.VenvDirectory, ProcessRunner.Tail(result.Output));
         if (result.ExitCode != 0 || !File.Exists(_runner.VenvPython))
             return MessageText.Format(ShellToolMessage.VenvNotCreated, notMade);

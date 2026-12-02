@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Globalization;
 using LouisAgent.Abstractions.Logging;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Tools;
@@ -6,6 +7,8 @@ using LouisAgent.Core.Logging;
 using LouisAgent.Core.Messages;
 using LouisAgent.Orchestrator.Comms;
 using LouisAgent.Orchestrator.Messages;
+using LouisAgent.Orchestrator.Messages.Holes.Checks;
+using LouisAgent.Orchestrator.Messages.Holes.Runs;
 using Microsoft.Extensions.Logging;
 
 namespace LouisAgent.Orchestrator.Tools.Checks;
@@ -16,15 +19,20 @@ namespace LouisAgent.Orchestrator.Tools.Checks;
 /// service itself. Every public method is a tool.
 /// </summary>
 /// <remarks>
-/// Split out of <see cref="ServiceTools"/> by responsibility (ADR 0034, F106.3.1): that class calls the coder and
-/// records the decisions, this one checks the work. The tools and their descriptions stay exactly as they were, so
-/// the model's view doesn't change with the split.
+/// Split from <see cref="ServiceTools"/> by responsibility: that class calls the coder and records the decisions,
+/// this one checks the work.
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0034-code-a-person-can-maintain.md">ADR 0034: code a person can maintain</seealso>
 internal sealed class FixChecks(OrchestratorOptions options, IReadOnlySet<string> methods, CommsLog comms)
 {
     private static readonly ILogger Log = AgentLogging.For<FixChecks>();
     private static readonly TimeSpan DotNetTimeout = TimeSpan.FromMinutes(5);
+
+    /// <summary>How much of a replay's output the model reads when it printed no status line.</summary>
+    private const int ResponseTail = 2000;
+
+    /// <summary>How much of the test run's output the model reads, enough for its summary.</summary>
+    private const int TestsTail = 2500;
 
     private readonly ServiceRepository _repository = new(options);
 
@@ -45,14 +53,15 @@ internal sealed class FixChecks(OrchestratorOptions options, IReadOnlySet<string
         if (!ServiceRepository.IsBranchName(branch))
             return MessageText.Format(OrchestratorToolMessage.InvalidBranchName);
 
-        Info(OrchestratorLogMessage.VerifyingCommit, new
-        {
-            Commit = commit,
-            Branch = branch
-        });
+        var verifying = new VerifyingCommitHoles(commit, branch);
+        Info(OrchestratorLogMessage.VerifyingCommit, verifying);
         var (report, ok) = _repository.Verify(commit, branch);
         foreach (string line in report.Split('\n', StringSplitOptions.RemoveEmptyEntries))
-            Info(OrchestratorLogMessage.Result, new { Line = line.TrimEnd() });
+        {
+            var result = new ResultHoles(line.TrimEnd());
+            Info(OrchestratorLogMessage.Result, result);
+        }
+
         comms.Check($"VerifyFixCommit({commit}, {branch})", ok ? "**VERIFIED**" : "**NOT VERIFIED**", report);
         return report;
     }
@@ -70,27 +79,23 @@ internal sealed class FixChecks(OrchestratorOptions options, IReadOnlySet<string
         int orderId)
     {
         if (!methods.Contains(method))
-            return MessageText.Format(OrchestratorToolMessage.UnknownMethod,
-                new
-                {
-                    Method = method,
-                    Known = string.Join(", ", methods)
-                });
+        {
+            var unknown = new UnknownMethodHoles(method, string.Join(", ", methods));
+            return MessageText.Format(OrchestratorToolMessage.UnknownMethod, unknown);
+        }
 
         // Replays log their errors to a file of their own, so they never reach the production error log.
-        Info(OrchestratorLogMessage.Replaying, new
-        {
-            Method = method,
-            OrderId = orderId
-        });
+        string order = orderId.ToString(CultureInfo.InvariantCulture);
+        var replaying = new ReplayingHoles(method, order);
+        Info(OrchestratorLogMessage.Replaying, replaying);
         Directory.CreateDirectory(options.StateDirectory);
         var replayLog = Path.Combine(options.StateDirectory, "replay-errors.jsonl");
-        var run = ProcessRunner.Run("dotnet",
-            ["run", "--project", options.ServiceProject, "--", method, orderId.ToString()],
-            options.ServiceRoot, DotNetTimeout,
-            environment: new Dictionary<string, string> { ["ERROR_LOG_PATH"] = replayLog });
-        string response = LastLine(run.Output, "200 ", "500 ") ?? ProcessRunner.Tail(run.Output, 2000);
-        Info(OrchestratorLogMessage.Result, new { Line = response });
+        var replayEnvironment = new Dictionary<string, string> { ["ERROR_LOG_PATH"] = replayLog };
+        var run = ProcessRunner.Run("dotnet", ["run", "--project", options.ServiceProject, "--", method, order],
+            options.ServiceRoot, DotNetTimeout, ChildAccount.Host, environment: replayEnvironment);
+        string response = LastLine(run.Output, "200 ", "500 ") ?? ProcessRunner.Tail(run.Output, ResponseTail);
+        var responded = new ResultHoles(response);
+        Info(OrchestratorLogMessage.Result, responded);
         comms.Check($"ReplayRequest({method} {orderId})", $"`{response.ReplaceLineEndings(" ")}`");
         return ExitCodeAnd(run, response);
     }
@@ -101,22 +106,23 @@ internal sealed class FixChecks(OrchestratorOptions options, IReadOnlySet<string
     public string RunServiceTests()
     {
         Info(OrchestratorLogMessage.RunningTests);
-        var run = ProcessRunner.Run("dotnet", ["test"], options.ServiceRoot, DotNetTimeout);
+        var run = ProcessRunner.Run("dotnet", ["test"], options.ServiceRoot, DotNetTimeout, ChildAccount.Host);
+        var exitCode = new ExitCodeHoles(run.ExitCode);
         string summary = LastLine(run.Output, "Passed!", "Failed!") ??
-                         MessageText.Format(OrchestratorToolMessage.ExitCode, new { run.ExitCode });
-        Info(OrchestratorLogMessage.Result, new { Line = summary });
+                         MessageText.Format(OrchestratorToolMessage.ExitCode, exitCode);
+        var summed = new ResultHoles(summary);
+        Info(OrchestratorLogMessage.Result, summed);
         comms.Check("RunServiceTests", $"`{summary}`");
-        return ExitCodeAnd(run, ProcessRunner.Tail(run.Output, 2500));
+        return ExitCodeAnd(run, ProcessRunner.Tail(run.Output, TestsTail));
     }
 
     /// <summary>A process's result for the model: its exit code, whether it timed out, then its output.</summary>
-    private static string ExitCodeAnd(ProcessRunner.Result run, string output) =>
-        MessageText.Format(OrchestratorToolMessage.ExitCodeAndOutput, new
-        {
-            run.ExitCode,
-            TimedOut = run.TimedOut ? MessageText.Format(OrchestratorToolMessage.TimedOutSuffix) : "",
-            Output = output,
-        });
+    private static string ExitCodeAnd(ProcessRunner.Result run, string output)
+    {
+        string timedOut = run.TimedOut ? MessageText.Format(OrchestratorToolMessage.TimedOutSuffix) : "";
+        var ended = new ExitCodeAndOutputHoles(run.ExitCode, timedOut, output);
+        return MessageText.Format(OrchestratorToolMessage.ExitCodeAndOutput, ended);
+    }
 
     /// <summary>Logs a step the orchestrator took, tagged so it reads apart from louis-agent's lines.</summary>
     private static void Info(OrchestratorLogMessage message, object? values = null) =>

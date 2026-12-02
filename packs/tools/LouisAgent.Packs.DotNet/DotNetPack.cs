@@ -17,7 +17,8 @@ public sealed class DotNetPack : IAgentPack
             Skill: DotNetToolset.DotNet.Wire(),
             MissingSettings: _ => [],
             ToolTypes: [typeof(DotNetTools)],
-            CreateTools: context => [new DotNetTools(Path.GetFullPath(context.WorkspaceRoot))]),
+            CreateTools: context =>
+                [new DotNetTools(Path.GetFullPath(context.WorkspaceRoot), context.Scripts.Account)]),
     ];
 
     /// <inheritdoc/>

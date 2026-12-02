@@ -29,7 +29,7 @@ public sealed class GitPack : IAgentPack
             CreateTools: context =>
             {
                 // One runner over the workspace, so all five classes work on the same repository.
-                var git = new GitRunner(Path.GetFullPath(context.WorkspaceRoot));
+                var git = new GitRunner(Path.GetFullPath(context.WorkspaceRoot), context.Scripts.Account);
                 return
                 [
                     new GitChangeTools(git), new GitBranchTools(git), new GitRemoteTools(git), new GitHistoryTools(git),

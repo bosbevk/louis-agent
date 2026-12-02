@@ -5,7 +5,9 @@ using LouisAgent.Packs.Git.Running;
 
 namespace LouisAgent.Packs.Git.IntegrationTests;
 
-// F22 step 4: the historian's tools on a small repository made for the test. Skipped when git isn't installed.
+/// <summary>
+/// The historian's tools on a small repository made for the test. Skipped when git isn't installed.
+/// </summary>
 [Category("Integration")]
 public class GitHistoryTests
 {
@@ -21,14 +23,14 @@ public class GitHistoryTests
         Git("config", "user.email", "test@example.com");
         Git("config", "user.name", "Test");
         Git("config", "commit.gpgsign", "false");
-        // No housekeeping in the background, which git starts by itself after a commit (FX212).
+        // No housekeeping in the background, which git starts by itself after a commit.
         Git("config", "maintenance.auto", "false");
         Git("config", "gc.auto", "0");
 
         Commit("readme.md", "Hallo\n", "Begin die projek", "Anna", "2026-09-01T10:00:00+02:00");
         Commit("readme.md", "Hallo\nWêreld\n", "Voeg wêreld by", "Ben", "2026-10-01T10:00:00+02:00");
         Commit("other.txt", "x\n", "Ander lêer", "Anna", "2026-10-05T10:00:00+02:00");
-        var git = new GitRunner(_repo);
+        var git = new GitRunner(_repo, ChildAccount.Host);
         _history = new GitHistoryTools(git);
     }
 
@@ -42,7 +44,7 @@ public class GitHistoryTests
     }
 
     private ProcessRunner.Result Git(params string[] args) =>
-        ProcessRunner.Run("git", args, _repo, TimeSpan.FromSeconds(30));
+        ProcessRunner.Run("git", args, _repo, TimeSpan.FromSeconds(30), ChildAccount.Host);
 
     private void Commit(string file, string content, string message, string author, string date)
     {
@@ -50,7 +52,7 @@ public class GitHistoryTests
         Git("add", file);
         ProcessRunner.Run("git",
             ["commit", "-q", "-m", message, "--author", $"{author} <{author.ToLowerInvariant()}@example.com>"], _repo,
-            TimeSpan.FromSeconds(30),
+            TimeSpan.FromSeconds(30), ChildAccount.Host,
             environment: new Dictionary<string, string> { ["GIT_AUTHOR_DATE"] = date, ["GIT_COMMITTER_DATE"] = date });
     }
 

@@ -22,6 +22,13 @@ internal sealed class AgentOptionsChecks : IValidateOptions<AgentOptions>
             failures.Add(MessageText.Format(ConfigErrorMessage.UnknownHostTimeZone, unknown));
         }
 
+        // A child the agent starts runs as this user, so a user the machine lacks would stop every tool later on.
+        if (!options.Scripts.Account.RunsHere())
+        {
+            var noSuchUser = new RunAsNoSuchUserHoles(options.Scripts.RunAs!);
+            failures.Add(MessageText.Format(ConfigErrorMessage.RunAsNoSuchUser, noSuchUser));
+        }
+
         return failures.Count == 0 ? ValidateOptionsResult.Success : ValidateOptionsResult.Fail(failures);
     }
 

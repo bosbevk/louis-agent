@@ -40,7 +40,11 @@ public sealed class PowerShellRunner
     {
         _workspaceRoot = Path.GetFullPath(workspaceRoot);
         _powerShellPath = interpreters.PowerShellPath;
+        Account = interpreters.Account;
     }
+
+    /// <summary>The user every script and probe of this runner runs as.</summary>
+    public ChildAccount Account { get; }
 
     /// <summary>
     /// Runs inline script text (written to a temp .ps1) or an existing .ps1 file through the UTF-8 wrapper.
@@ -75,7 +79,7 @@ public sealed class PowerShellRunner
 
             var result = ProcessRunner.Run(shell.FileName,
                 [.. shell.BaseArgs, "-File", wrapper, tempScript ?? scriptFile!, .. arguments],
-                WorkingDirectory, timeout, standardInput, environment);
+                WorkingDirectory, timeout, Account, standardInput, environment);
 
             // Show a stable name instead of the temp path in error positions.
             return tempScript is null ? result : result with { Output = result.Output.Replace(tempScript, "<script>") };
@@ -116,7 +120,7 @@ public sealed class PowerShellRunner
                 ? ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass"]
                 : ["-NoProfile", "-NonInteractive"];
             var probe = ProcessRunner.Run(candidate, [.. baseArgs, "-Command", "$PSVersionTable.PSVersion.Major"],
-                WorkingDirectory, ProbeTimeout);
+                WorkingDirectory, ProbeTimeout, Account);
             if (probe.ExitCode == 0 && int.TryParse(probe.Output.Trim(), out _))
                 return new Interpreter(candidate, baseArgs);
         }

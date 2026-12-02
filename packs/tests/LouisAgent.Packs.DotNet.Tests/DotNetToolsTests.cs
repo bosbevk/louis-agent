@@ -18,7 +18,7 @@ public class DotNetToolsTests
     public void SetUp()
     {
         _root = Directory.CreateTempSubdirectory("dotnet-tools-").FullName;
-        _tools = new DotNetTools(_root);
+        _tools = new DotNetTools(_root, ChildAccount.Host);
     }
 
     /// <summary>The workspace goes with the test.</summary>
