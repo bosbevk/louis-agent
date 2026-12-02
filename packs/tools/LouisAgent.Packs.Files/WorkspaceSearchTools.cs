@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.IO.Enumeration;
 using LouisAgent.Composition.Tools;
 using System.Text;
 using LouisAgent.Composition.Guardrails.Workspace;
@@ -64,25 +65,14 @@ public sealed class WorkspaceSearchTools
 
         maxResults = Math.Clamp(maxResults, 1, MostMatches);
         var matches = new List<string>();
-        // From the folder asked for, held inside the workspace; hits keep their paths from the workspace's root.
-        var pending = new Stack<string>();
-        pending.Push(_boundary.Resolve(searchPath));
 
-        // Depth first through the folders, skipping what's excluded, until enough lines are found.
-        while (pending.Count > 0 && matches.Count < maxResults)
+        // From the folder asked for, held inside the workspace, until enough lines are found; hits keep their paths
+        // from the workspace's root.
+        foreach (string path in WorkspaceWalk.EnumerateFiles(_boundary.Resolve(searchPath)))
         {
-            foreach (string path in Directory.EnumerateFileSystemEntries(pending.Pop()))
-            {
-                if (WorkspaceFilter.IsExcluded(path)) continue;
-                if (Directory.Exists(path))
-                {
-                    pending.Push(path);
-                    continue;
-                }
-
-                if (!IsSearched(path)) continue;
-                AddMatches(path, query, maxResults, matches);
-            }
+            if (matches.Count == maxResults) break;
+            if (!IsSearched(path)) continue;
+            AddMatches(path, query, maxResults, matches);
         }
 
         return matches.Count == 0
@@ -114,8 +104,8 @@ public sealed class WorkspaceSearchTools
 
         try
         {
-            var files = Directory.GetFiles(directory, pattern, SearchOption.AllDirectories)
-                .Where(file => !WorkspaceFilter.IsExcluded(file))
+            var files = WorkspaceWalk.EnumerateFiles(directory)
+                .Where(file => FileSystemName.MatchesSimpleExpression(pattern, Path.GetFileName(file)))
                 .OrderBy(file => file, StringComparer.OrdinalIgnoreCase)
                 .Take(MostFiles)
                 .ToList();
@@ -164,6 +154,7 @@ public sealed class WorkspaceSearchTools
             string size = FileSizeText.Format(new FileInfo(file).Length);
             result.AppendLine($"{Path.GetRelativePath(_root, file)} ({size})");
         }
+
         var cut = new FindTruncatedHoles(MostFiles);
         if (files.Count == MostFiles) result.AppendLine(MessageText.Format(WorkspaceToolMessage.FindTruncated, cut));
         return result.ToString();

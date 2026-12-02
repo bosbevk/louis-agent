@@ -17,12 +17,12 @@
 | Kind | Done | Open |
 |---|---|---|
 | Features (`F`) | 192 | 79 |
-| Fixes (`FX`) | 304 | 6 |
+| Fixes (`FX`) | 307 | 7 |
 | Cleanups (`CL`) | 59 | 31 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
 
-## Open (116)
+## Open (117)
 
 The open rows are in build order. The focus is the framework, getting it ready for the bill checker, its first app,
 as [the roadmap](../../ROADMAP.md) says, and Puls is sidelined until further notice. So the framework's track and
@@ -93,6 +93,7 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | F51 | Hosting for public traffic | Next |
 | FX59 | binary attachments sent as files, not text | Later |
 | FX60 | a continued specialist's ledger rows name the turn that continued it | Later |
+| FX322 | `DotNetListProjects` and the docs pack's `SearchDocs` walk with `SearchOption.AllDirectories`, so a link inside the folder they walk is followed; both could take `WorkspaceWalk` as FX319's searches do | Later |
 | FX61 | A site whose host has no `ACCOUNTS_SQL_URL` still calls `/account/me` and `/account/providers`, gets `index.html` back and dies on the JSON (the starter's login and chat pages show Blazor's error bar); the client should take a host without accounts as "nobody signed in" (found in CL58) | Fixes |
 | FX252 | The coding agent's chat page lost its Stop button during a ten-minute turn and took messages the server refused as "still answering"; logged since 2026-11-27, waiting for evidence | Waiting for evidence |
 | F90 | WhatsApp as a host | Later |
@@ -351,10 +352,13 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (304 done)
+## Fixes (307 done)
 
 | Id | When | What |
 |---|---|---|
+| FX321 | 2026-12-02 | The appsettings golden and the blank-settings test refuse two settings types on one section, naming both, instead of keeping one |
+| FX320 | 2026-12-02 | A blank Rider endpoint is Rider's default port, and Rider's settings are bound and checked at start like every part's |
+| FX319 | 2026-12-02 | FindFiles and SearchWorkspace share one walk that never follows a link and skips build output |
 | FX318 | 2026-12-01 | The guide's site map names only the work log as /now's fallback, since the to-do list is gone |
 | FX317 | 2026-12-01 | /now's busy heading names the milestone the work belongs to and when it is expected, and the milestones row shows only the ones ahead |
 | FX316 | 2026-12-01 | The ask budgets' waiting list test hands its spend tally a fixed clock, so its spend stays in the month on any day |

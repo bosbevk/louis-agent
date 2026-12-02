@@ -1298,6 +1298,47 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX321 · A record that promises "everything" can't drop anything quietly
+
+Each program's `appsettings.json` is a golden file written from the sections its host binds, and its promise is that
+every setting the host can be given is in it. The writer, and the test that a blank means none, both kept the first
+type bound to each section and passed over the rest. Today every section has one type, so nothing was lost. But the
+day two parts bound one section, one type's settings would have gone missing from the file and from the check, with
+every test still green. Keeping a type bound twice once is right, since that repeat is harmless. Two types on one
+section is a mistake to say out loud, so both helpers now fail and name the section and both types, through one
+small check they share. The lesson is that a mechanism that claims to be complete should fail on the case it can't
+represent, not choose for you. Skill 18 (testing and shipping: a generated record fails loud rather than quietly
+choose).
+
+## FX320 · A rule test sees only the parts that go through the door it watches
+
+Before CL81, Rider's three settings came from environment variables, and a blank one counted as unset, so a blank
+endpoint fell back to Rider's default port. CL81 moved them into a bound section, and the endpoint became a plain
+property: a blank key now replaced the default with nothing, and Rider's tools were lost with only a warning in the
+log. The project already had a test that a blank in a program's settings means none, and it ran over the ACP host.
+It still missed this, for two reasons. It only blanks what the committed file holds, and the file holds the real
+address. And it reads each section through the options system, which Rider's settings never went through, since the
+part recorded its section by hand. So the test read an unregistered type on both sides of its comparison and saw no
+difference. Binding Rider's settings the way every other part does, with the endpoint treating a blank as unset and
+a check that refuses an address with no scheme, put them in front of both the start-up check and the rule test. The
+lesson is that a rule test guards the parts that go through the door it watches, so a part that takes a side door
+needs to be brought round to the front, not given a test of its own. Skill 18 (testing and shipping: a guard is only
+as wide as the path it reads).
+
+## FX319 · A filter after the walk can't keep the walk at home
+
+The workspace's edge was held in two places that disagreed. The boundary refuses any path that goes through a
+symbolic link, and the text search checked each entry before it went in. But FindFiles asked .NET for every file in
+one call, `SearchOption.AllDirectories`, and filtered the list afterwards. By then the walk had already gone through
+a link into a folder outside the workspace, and Microsoft's own page says that option includes links and can loop
+for ever. The filter couldn't help even with the folders it meant to skip, since it looked at each file's own name
+and never at the `bin` above it. A probe on a junction proved it: the list held a file from outside. The fix is one
+walk that checks every entry before going into it, used by both searches, so the rule lives in one place. Moving
+the walk turned up a second bug that no test had looked for: the text search checked its limit only between
+folders, so a folder of matching files could hand back more lines than asked for. The lesson is that a guard has to
+sit where the decision is made, before the step it guards, and that a rule written twice drifts. Skill 15 (safety
+and security: a sandbox's edge is checked at every step, not at the start and the end).
+
 ## FX318 · A prompt describes the page, so it moves when the page does
 
 CL83.3 deleted the to-do list and changed /now's fallback to link only the work log, and its tests held the page.
