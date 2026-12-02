@@ -18,11 +18,11 @@
 |---|---|---|
 | Features (`F`) | 196 | 79 |
 | Fixes (`FX`) | 308 | 11 |
-| Cleanups (`CL`) | 60 | 32 |
+| Cleanups (`CL`) | 60 | 33 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
 
-## Open (122)
+## Open (123)
 
 The open rows are in build order. The focus is the framework, getting it ready for the bill checker, its first app,
 as [the roadmap](../../ROADMAP.md) says, and Puls is sidelined until further notice. So the framework's track and
@@ -156,6 +156,7 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | CL75 | Record the turn film again, with the budgets' layer | Cleanups |
 | CL76 | Split `FrameworkFeatures` by area before 200 lines | Cleanups |
 | CL83 | Less to read: one record, a sentence a row and a lesson, a short page per skill; six children | Cleanups |
+| CL89 | The tool-call approval card (`ApprovalCard`) pinned to a markup golden, as the skill card is | Cleanups |
 | CL84 | Split `DotNetTools` by what its tools do, so it leaves the file-size list (315 lines of code where 200 is the limit) | Later |
 | CL85 | The labels a tool builds in C# made message members (ADR 0009): a file's details, Python's and bash's info, the shell and dotnet tools' `--- output ---` and `Executable:` lines, the repository overview | Later |
 | CL86 | The shared chat's words, `ChatText`, made a `PartWords` dictionary factory (ADR 0132), so each word has its key and a site's copy is one map | Later |
@@ -164,7 +165,7 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 
 | Id | When | What |
 |---|---|---|
-| F41 | 2026-12-02 | Drafts and approvals: each tool's effect declared, approval per effect in the chat bound to its exact call, and the skill the agent makes a typed draft checked whole and approved by the version the person read; ADR 0138 |
+| F41 | 2026-12-02 | Drafts and approvals: each tool's effect declared, approval per effect in the chat bound to its exact call, and the skill the agent makes a typed draft checked whole and approved by the version the person read; ADR 0138, ADR 0140 |
 | F41.3 | 2026-12-02 | Typed drafts: the shared contracts made small first (F41.3.1), then the skill the agent makes as the first typed draft (F41.3.2) |
 | F41.3.2 | 2026-12-02 | The skill as a typed draft: `SkillDraft` as CreateSkill's one parameter, checked in stages that each list every problem, proved aside and published whole; the person's decision bound to the draft's hash by the card and by `/approve <name> <hash>`, `/skills <name>` showing the whole draft; the trap eval from 7 calls to a clean draft to 5.3 |
 | F41.3.1 | 2026-12-02 | The shared contracts hold only what a pack and the engine share: `LouisAgent.Composition` renamed `LouisAgent.Abstractions`, the web contracts it doesn't name in `LouisAgent.Core.Web.Abstractions`, `PartWords` to the web, `AgentAddress` to Core, and an allow-list of what a pack may reference |

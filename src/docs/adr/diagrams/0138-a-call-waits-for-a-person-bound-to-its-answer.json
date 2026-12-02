@@ -15,6 +15,10 @@
           "text": "A visitor approves nothing: in their turn core turns an ask into a refusal, whatever the policy." },
         { "id": "hosts", "icon": "terminal", "title": "Every host the same",
           "text": "Buttons, typed commands, the CLI and Rider answer through the same engine operations." }
+      ] },
+      { "cards": [
+        { "id": "draft", "icon": "file", "title": "A draft by its version", "code": "SkillDraftHash",
+          "text": "A person approves or keeps the version of a draft they read, named by its hash; another version is refused and waits." }
       ] }
     ],
     "links": [

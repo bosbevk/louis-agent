@@ -679,7 +679,8 @@ chat only, or rejected, and both the chat's buttons, through `AgentEngine.Decide
 `/reject` reach the same decision. An approval or a keep carries the hash of the version the person was shown, and
 the library checks it against the draft on disk as it acts, so a draft changed meanwhile is answered `Changed` and
 waits for a new decision; a chat keeps that hash for a draft it kept, and stops finding the draft once it changes. A
-rejection needs no hash, since dropping a draft keeps nothing unread. Every host answers through these same operations: the API's routes and the web
+rejection needs no hash, since dropping a draft keeps nothing unread. Every host answers through these same operations:
+the API's routes and the web
 chat's buttons, the CLI's question in the console, and Rider's permission request.
 
 *Decided in:* F41.2, [ADR 0138](../adr/0138-a-call-waits-for-a-person-bound-to-its-answer.md),

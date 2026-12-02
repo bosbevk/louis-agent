@@ -17,7 +17,8 @@ named for the skill, in the shape of the Agent Skills standard:
 
 A chat makes a skill with `CreateSkill`, which keeps it as a draft only once its example runs, and uses it at once
 with `UseSkill`. Reading it with `/skills <name>` and typing `/approve <name> <hash>`, the hash `/skills` shows,
-moves the draft's folder up a level, so every chat has it from then on; `/reject <name>` deletes it. The approved skills are committed with the demo; the drafts are not, which the
+moves the draft's folder up a level, so every chat has it from then on; `/reject <name>` deletes it. The approved skills
+are committed with the demo; the drafts are not, which the
 repository's `.gitignore` holds.
 
 **The built-in prompts are not here.** The principles, the modes, the subagents' voices and the toolsets' skills
