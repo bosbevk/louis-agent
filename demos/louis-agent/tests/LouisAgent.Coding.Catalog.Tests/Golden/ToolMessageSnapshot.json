@@ -278,6 +278,7 @@
   "SkillTimedOut": "<Skill> ran past its <Seconds> seconds and was stopped. The end of what it printed: <Output>",
   "SkillUnknown": "There is no skill '<Name>' to read. The ones you can read: <Available>.",
   "SkillsReloaded": "Skills reloaded: UseSkill reaches a skill added since now, and the next chat's system prompt and UseSkill list it.",
+  "SkillsUnreachable": "The skills can't be reached now (<Reason>), so no skill can be used, made or decided on.",
   "SourceFileNotFound": "Source file not found: <Path>",
   "StepLine": "<Number>. <Agent> (<Kind>, <At>): <Summary> <Why>",
   "SubSessionAskForAnswer": "You stopped without writing an answer (usually: all your tool rounds were used). Don't call any more tools: answer the task now from what you found, and say what you couldn't finish.",

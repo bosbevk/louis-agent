@@ -1,6 +1,7 @@
 using LouisAgent.Core.Agent.Commands;
 using LouisAgent.Core.Prompting.Headers.Agent.Library;
 using LouisAgent.Core.Prompting.Headers.Agent.Library.Owner;
+using LouisAgent.Core.Prompting.Headers.Agent.Library.Remote;
 using LouisAgent.Core.Tests.Prompting.Headers.Agent.Running;
 
 namespace LouisAgent.Core.Tests.Agent.Commands;
@@ -51,6 +52,26 @@ public class UserCommandsTests
     public async Task ANameWithNoDraft_SaysSo(string input) =>
         Assert.That(await Commands().HandleAsync(input, sessionUsage: null),
             Is.EqualTo("No draft named 'line-count' is waiting; /skills lists the drafts."));
+
+    /// <summary>
+    /// A command on a host whose skills' owner can't be reached says so in the reply, rather than failing the chat.
+    /// </summary>
+    [TestCase("/skills")]
+    [TestCase("/skills line-count")]
+    [TestCase("/approve line-count 4c0e81fb")]
+    [TestCase("/reject line-count")]
+    public async Task ACommand_WhenTheSkillsCantBeReached_SaysSo(string input)
+    {
+        var owner = new StubHandler(_ => throw new HttpRequestException("Connection refused"));
+        string copies = Path.Combine(Path.GetTempPath(), "no-copies-here");
+        var library = new RemoteSkillLibrary(new HttpClient(owner) { BaseAddress = new Uri("http://owner.test/") },
+            copies);
+        var commands = new UserCommands(() => library, new SkillDecisions(() => library), () => null);
+
+        string? reply = await commands.HandleAsync(input, sessionUsage: null);
+
+        Assert.That(reply, Does.Contain("can't be reached").And.Contain("Connection refused"));
+    }
 
     /// <summary>/approve or /reject with no name says how it is typed.</summary>
     [TestCase("/approve", "Usage: /approve <Name> <Hash>, the hash /skills shows.")]

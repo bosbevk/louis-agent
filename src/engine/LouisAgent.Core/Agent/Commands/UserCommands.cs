@@ -48,6 +48,21 @@ internal sealed class UserCommands(
 
         string command = parts[0].ToLowerInvariant();
         string argument = parts.Length > 1 ? parts[1] : "";
+        // A skills' owner that can't be reached refuses; the person reads why, and the chat goes on.
+        try
+        {
+            return await AnswerAsync(command, argument, sessionUsage, chat, cancellationToken);
+        }
+        catch (SkillRefusedException refused)
+        {
+            return refused.Message;
+        }
+    }
+
+    /// <summary>The command's reply, or null when it is not one of the commands.</summary>
+    private async Task<string?> AnswerAsync(string command, string argument, IReadOnlyList<UsageRecord>? sessionUsage,
+        Conversation? chat, CancellationToken cancellationToken)
+    {
         return command switch
         {
             "/skills" when argument.Length == 0 => await SkillsAsync(cancellationToken),

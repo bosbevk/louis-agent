@@ -124,4 +124,8 @@ public enum SkillToolMessage
     [Description("No skill this chat may use is called {Name}. The ones it may use: {Available}.")]
     [Holes(typeof(NoSuchSkillForThisChatHoles))]
     NoSuchSkillForThisChat,
+
+    [Description("The skills can't be reached now ({Reason}), so no skill can be used, made or decided on.")]
+    [Holes(typeof(SkillsUnreachableHoles))]
+    SkillsUnreachable,
 }

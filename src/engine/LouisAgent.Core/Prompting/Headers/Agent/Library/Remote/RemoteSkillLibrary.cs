@@ -1,0 +1,168 @@
+using LouisAgent.Choices;
+using LouisAgent.Core.Prompting.Headers.Agent.Drafting;
+using LouisAgent.Core.Prompting.Headers.Agent.Library.Wire;
+using LouisAgent.Core.Prompting.Headers.Agent.Reading;
+using LouisAgent.Core.Prompting.Headers.Agent.Running;
+using LouisAgent.SessionStream.Wire.Replies.Skills;
+using LouisAgent.SessionStream.Wire.Replies.Skills.Library;
+using LouisAgent.SessionStream.Wire.Requests.Skills;
+
+namespace LouisAgent.Core.Prompting.Headers.Agent.Library.Remote;
+
+/// <summary>
+/// The skills of a host that doesn't own them: every draft, decision and use is the owner's, asked over its routes,
+/// and what runs here is a snapshot the owner cut, written to a folder of its own and deleted after. An owner that
+/// can't be reached refuses, so nothing is decided or run on a guess.
+/// </summary>
+/// <remarks>
+/// Proxy: it stands where the owner's library stands, behind the same <see cref="ISkillLibrary"/>, so the door, the
+/// tools and the commands don't know which they hold.
+/// </remarks>
+/// <seealso href="https://refactoring.guru/design-patterns/proxy">Refactoring.Guru: Proxy</seealso>
+public sealed class RemoteSkillLibrary : ISkillLibrary
+{
+    /// <summary>The owner's routes.</summary>
+    private readonly SkillOwnerClient _owner;
+
+    /// <summary>Where this host keeps the copies it reads: the approved list's, and each use's.</summary>
+    private readonly string _copies;
+
+    /// <summary>The folder the approved list was last written to, deleted when a newer one replaces it.</summary>
+    private string? _approvedCopy;
+
+    /// <summary>A library asking the owner through this client, its copies kept under this folder.</summary>
+    internal RemoteSkillLibrary(HttpClient owner, string copies)
+    {
+        _owner = new SkillOwnerClient(owner);
+        _copies = copies;
+    }
+
+    /// <inheritdoc />
+    public IReadOnlyList<Skill> Approved { get; private set; } = [];
+
+    /// <inheritdoc />
+    public event Action? Changed;
+
+    /// <summary>Reads the owner's approved skills when they changed, and says so; nothing when they didn't.</summary>
+    public async Task RefreshAsync(CancellationToken cancellationToken)
+    {
+        if (await _owner.ApprovedIfChangedAsync(cancellationToken) is not { } list) return;
+
+        string folder = Path.Combine(_copies, "approved", Guid.NewGuid().ToString("N"));
+        Approved = [.. list.Skills.Select(files => Copy(files, folder, SkillState.Approved)).OfType<Skill>()];
+        string? old = Interlocked.Exchange(ref _approvedCopy, folder);
+        if (old is not null && Directory.Exists(old)) Directory.Delete(old, recursive: true);
+        Changed?.Invoke();
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<Skill>> DraftsAsync(CancellationToken cancellationToken)
+    {
+        var list = await _owner.DraftsAsync(cancellationToken);
+        string folder = Path.Combine(_copies, "drafts", Guid.NewGuid().ToString("N"));
+        return [.. list.Skills.Select(files => Copy(files, folder, SkillState.Drafted)).OfType<Skill>()];
+    }
+
+    /// <inheritdoc />
+    public async Task<SkillDraftHash?> HashOfAsync(string name, CancellationToken cancellationToken) =>
+        await _owner.DraftAsync(name, cancellationToken) is { Hash: { } hash } ? new SkillDraftHash(hash) : null;
+
+    /// <inheritdoc />
+    public async Task<T?> ReadDraftAsync<T>(string name, Func<Skill, SkillDraftHash, T> read,
+        CancellationToken cancellationToken) where T : class
+    {
+        if (await _owner.DraftAsync(name, cancellationToken) is not { Hash: { } hash } files) return null;
+
+        var version = new SkillDraftHash(hash);
+        return WithCopy(files, SkillState.Drafted, skill => skill is null ? null : read(skill, version));
+    }
+
+    /// <inheritdoc />
+    public async Task<SkillAnswer> DraftAsync(SkillDraft draft, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var drafted = await _owner.PostDraftAsync(draft.Request(), cancellationToken);
+            return new SkillAnswer(drafted.Succeeded, drafted.Text);
+        }
+        catch (SkillRefusedException refused)
+        {
+            return new SkillAnswer(false, refused.Message);
+        }
+    }
+
+    /// <inheritdoc />
+    public async Task<SkillDecisionStatus> ApproveAsync(string name, string? hash, CancellationToken cancellationToken)
+    {
+        var decided = await DecideAsync(name, SkillDecision.Approved, hash, cancellationToken);
+        if (decided.Status == SkillDecisionStatus.Decided) await RefreshAsync(cancellationToken);
+        return decided.Status;
+    }
+
+    /// <inheritdoc />
+    public async Task<SkillDecisionStatus> KeepAsync(string name, string? hash, Action<SkillDraftHash> keep,
+        CancellationToken cancellationToken)
+    {
+        var decided = await DecideAsync(name, SkillDecision.ThisChatOnly, hash, cancellationToken);
+        if (decided is { Status: SkillDecisionStatus.Decided, Hash: { } kept }) keep(new SkillDraftHash(kept));
+        return decided.Status;
+    }
+
+    /// <inheritdoc />
+    public async Task<SkillDecisionStatus> RejectAsync(string name, CancellationToken cancellationToken) =>
+        (await DecideAsync(name, SkillDecision.Rejected, hash: null, cancellationToken)).Status;
+
+    /// <inheritdoc />
+    public async Task<T> UseAsync<T>(string name, IReadOnlyDictionary<string, SkillDraftHash> ownDrafts,
+        Func<Skill?, T> use, CancellationToken cancellationToken)
+    {
+        string? kept = ownDrafts.TryGetValue(name, out var hash) ? hash.Value : null;
+        if (await _owner.SnapshotAsync(name, kept, cancellationToken) is not { } files) return use(null);
+
+        return WithCopy(files, files.Hash is null ? SkillState.Approved : SkillState.Drafted, use);
+    }
+
+    /// <inheritdoc />
+    public async Task ReloadAsync(CancellationToken cancellationToken)
+    {
+        await _owner.ReloadAsync(cancellationToken);
+        await RefreshAsync(cancellationToken);
+    }
+
+    /// <summary>The owner's decision, its wire name the one the routes read.</summary>
+    private Task<SkillDecidedReply> DecideAsync(string name, SkillDecision decision, string? hash,
+        CancellationToken cancellationToken)
+    {
+        var request = new SkillDecisionRequest(decision.Wire()) { Hash = hash };
+        return _owner.DecideAsync(name, request, cancellationToken);
+    }
+
+    /// <summary>Uses a copy of these files written for this one use, deleted once the use is done.</summary>
+    private T WithCopy<T>(SkillFilesReply files, SkillState state, Func<Skill?, T> use)
+    {
+        string folder = Path.Combine(_copies, "runs", Guid.NewGuid().ToString("N"));
+        try
+        {
+            return use(Copy(files, folder, state));
+        }
+        finally
+        {
+            if (Directory.Exists(folder)) Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    /// <summary>These files written under the folder, read as a skill; none when they don't read as one.</summary>
+    private static Skill? Copy(SkillFilesReply files, string folder, SkillState state)
+    {
+        string skill = Path.Combine(folder, files.Name);
+        SkillFolderFiles.Write(files, skill);
+        try
+        {
+            return SkillReader.Read(skill, state);
+        }
+        catch (SkillRefusedException)
+        {
+            return null;
+        }
+    }
+}
