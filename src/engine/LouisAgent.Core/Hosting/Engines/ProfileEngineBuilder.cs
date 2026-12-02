@@ -13,6 +13,7 @@ using LouisAgent.Core.Config;
 using LouisAgent.Core.Prompting;
 using LouisAgent.Core.Prompting.Headers.Agent.Library;
 using LouisAgent.Core.Prompting.Headers.Agent.Library.Owner;
+using LouisAgent.Core.Prompting.Headers.Agent.Library.Remote;
 using LouisAgent.Core.Prompting.Headers.Agent.Running;
 using LouisAgent.Core.Prompting.Roles;
 using Microsoft.Extensions.AI;
@@ -97,13 +98,21 @@ internal sealed class ProfileEngineBuilder(AgentEngineFactoryParts parts, Toolse
     }
 
     /// <summary>
-    /// The host's skills folder and the library of it, read when an engine first needs it, which proves a draft in
-    /// the host's workspace.
+    /// The host's skills folder and its library, reached when an engine first needs it: the owner's stand-in when
+    /// the settings name an owner, else the folder's own, which proves a draft in the host's workspace.
     /// </summary>
     private static (string? Folder, Lazy<ISkillLibrary> Library) SkillsOf(AgentEngineFactoryParts parts)
     {
         var options = parts.Options;
         string? folder = SkillFolder.Find(options);
+        // A host told who owns the skills asks it for each; its copies are its own, apart from any other host's.
+        if (options.SkillAuthorityAddress is { } owner)
+        {
+            string copies = Path.Combine(Path.GetTempPath(), "louis-agent-skills", Guid.NewGuid().ToString("N"));
+            return (folder, new Lazy<ISkillLibrary>(() =>
+                RemoteSkillLibrary.Open(owner, options.SkillAuthorityApiKey, copies, TimeProvider.System)));
+        }
+
         var prover = SkillRunner.For(Path.GetFullPath(options.WorkspaceRoot), options.Scripts,
             parts.EngineDefaults.Limits.Host);
         return (folder, SkillLibrary.ReadWhenNeeded(folder, prover));

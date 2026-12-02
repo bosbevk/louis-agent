@@ -239,6 +239,29 @@ public sealed class AgentOptions
         set => field = SettingText.Given(value);
     }
 
+    /// <summary>
+    /// The API that owns the skills, its address (a compose stack's: http://api:8080/): every draft, decision and use
+    /// is asked of it. None owns them here, in the skills folder.
+    /// </summary>
+    public string? SkillAuthority
+    {
+        get;
+        set => field = SettingText.Given(value);
+    }
+
+    /// <summary>The skills' owner's address, when it is an http or https one; none for any other.</summary>
+    public Uri? SkillAuthorityAddress =>
+        Uri.TryCreate(SkillAuthority, UriKind.Absolute, out var address) && address.Scheme is "http" or "https"
+            ? address
+            : null;
+
+    /// <summary>The key this host sends the skills' owner, a secret, as x-api-key.</summary>
+    public string? SkillAuthorityApiKey
+    {
+        get;
+        set => field = SettingText.Given(value);
+    }
+
     /// <summary>The interpreters every script runs with, a skill's or a tool's: <c>Agent:Scripts</c>.</summary>
     public ScriptInterpreters Scripts { get; set; } = new();
 

@@ -42,6 +42,10 @@ public enum ConfigErrorMessage
     [Holes(typeof(PeerNotHttpHoles))]
     PeerNotHttp,
 
+    [Description("Agent:SkillAuthority '{Address}' isn't an http or https address.")]
+    [Holes(typeof(SkillAuthorityNotHttpHoles))]
+    SkillAuthorityNotHttp,
+
     [Description("""
                  Agent:Scripts:RunAs '{User}' names no user a process can run as on this machine: name one with no write on the skills folder, or leave it empty to run as the host's own, which Windows needs.
                  """)]

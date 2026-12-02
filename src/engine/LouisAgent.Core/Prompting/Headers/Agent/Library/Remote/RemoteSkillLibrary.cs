@@ -1,11 +1,16 @@
+using LouisAgent.Abstractions.Logging;
 using LouisAgent.Choices;
+using LouisAgent.Core.Logging;
 using LouisAgent.Core.Prompting.Headers.Agent.Drafting;
 using LouisAgent.Core.Prompting.Headers.Agent.Library.Wire;
 using LouisAgent.Core.Prompting.Headers.Agent.Reading;
 using LouisAgent.Core.Prompting.Headers.Agent.Running;
+using LouisAgent.Core.Prompting.Messages;
+using LouisAgent.Core.Prompting.Messages.Holes.Library;
 using LouisAgent.SessionStream.Wire.Replies.Skills;
 using LouisAgent.SessionStream.Wire.Replies.Skills.Library;
 using LouisAgent.SessionStream.Wire.Requests.Skills;
+using Microsoft.Extensions.Logging;
 
 namespace LouisAgent.Core.Prompting.Headers.Agent.Library.Remote;
 
@@ -21,6 +26,13 @@ namespace LouisAgent.Core.Prompting.Headers.Agent.Library.Remote;
 /// <seealso href="https://refactoring.guru/design-patterns/proxy">Refactoring.Guru: Proxy</seealso>
 public sealed class RemoteSkillLibrary : ISkillLibrary
 {
+    private static readonly ILogger Log = AgentLogging.For<RemoteSkillLibrary>();
+
+    /// <summary>
+    /// How often the owner is asked whether the approved skills changed; an unchanged list costs no body.
+    /// </summary>
+    private static readonly TimeSpan PollEvery = TimeSpan.FromSeconds(30);
+
     /// <summary>The owner's routes.</summary>
     private readonly SkillOwnerClient _owner;
 
@@ -30,6 +42,15 @@ public sealed class RemoteSkillLibrary : ISkillLibrary
     /// <summary>The folder the approved list was last written to, deleted when a newer one replaces it.</summary>
     private string? _approvedCopy;
 
+    /// <summary>The approved skills as last read from the owner.</summary>
+    private IReadOnlyList<Skill> _approved = [];
+
+    /// <summary>One once the approved skills were first asked for of the owner.</summary>
+    private int _read;
+
+    /// <summary>The poll that asks the owner whether the approved skills changed, kept so it isn't collected.</summary>
+    private ITimer? _poll;
+
     /// <summary>A library asking the owner through this client, its copies kept under this folder.</summary>
     internal RemoteSkillLibrary(HttpClient owner, string copies)
     {
@@ -37,8 +58,29 @@ public sealed class RemoteSkillLibrary : ISkillLibrary
         _copies = copies;
     }
 
-    /// <inheritdoc />
-    public IReadOnlyList<Skill> Approved { get; private set; } = [];
+    /// <summary>
+    /// A library asking the owner at this address, with the agent's key, its copies under this folder; it asks again
+    /// on the clock whether the approved skills changed.
+    /// </summary>
+    public static RemoteSkillLibrary Open(Uri owner, string? apiKey, string copies, TimeProvider clock)
+    {
+        var http = new HttpClient { BaseAddress = owner };
+        if (apiKey is not null) http.DefaultRequestHeaders.Add("x-api-key", apiKey);
+        var library = new RemoteSkillLibrary(http, copies);
+        library._poll = clock.CreateTimer(_ => _ = library.RefreshQuietlyAsync(), null, PollEvery, PollEvery);
+        return library;
+    }
+
+    /// <summary>The approved skills, read from the owner the first time they are asked for.</summary>
+    public IReadOnlyList<Skill> Approved
+    {
+        get
+        {
+            // A sync read once, at the first listing, so the first chat lists what the owner has.
+            if (Volatile.Read(ref _read) == 0) RefreshQuietlyAsync().GetAwaiter().GetResult();
+            return _approved;
+        }
+    }
 
     /// <inheritdoc />
     public event Action? Changed;
@@ -46,13 +88,30 @@ public sealed class RemoteSkillLibrary : ISkillLibrary
     /// <summary>Reads the owner's approved skills when they changed, and says so; nothing when they didn't.</summary>
     public async Task RefreshAsync(CancellationToken cancellationToken)
     {
+        Volatile.Write(ref _read, 1);
         if (await _owner.ApprovedIfChangedAsync(cancellationToken) is not { } list) return;
 
         string folder = Path.Combine(_copies, "approved", Guid.NewGuid().ToString("N"));
-        Approved = [.. list.Skills.Select(files => Copy(files, folder, SkillState.Approved)).OfType<Skill>()];
+        _approved = [.. list.Skills.Select(files => Copy(files, folder, SkillState.Approved)).OfType<Skill>()];
         string? old = Interlocked.Exchange(ref _approvedCopy, folder);
         if (old is not null && Directory.Exists(old)) Directory.Delete(old, recursive: true);
         Changed?.Invoke();
+    }
+
+    /// <summary>
+    /// Reads the approved skills again; an owner that can't be reached is logged, and the last list stays.
+    /// </summary>
+    private async Task RefreshQuietlyAsync()
+    {
+        try
+        {
+            await RefreshAsync(CancellationToken.None);
+        }
+        catch (SkillRefusedException refused)
+        {
+            var unreachable = new SkillsUnreachableHoles(refused.Message);
+            Log.Log(LogLevel.Warning, SkillLogMessage.SkillsNotRefreshed, unreachable);
+        }
     }
 
     /// <inheritdoc />

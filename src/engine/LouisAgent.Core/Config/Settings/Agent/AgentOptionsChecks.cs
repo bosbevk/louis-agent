@@ -7,8 +7,9 @@ using Microsoft.Extensions.Options;
 namespace LouisAgent.Core.Config.Settings.Agent;
 
 /// <summary>
-/// The checks of core's settings a range can't say: a time zone this machine knows, and peers that are http or https
-/// addresses. A host with either wrong doesn't start, and says which setting.
+/// The checks of core's settings a range can't say: a time zone this machine knows, peers and a skills' owner that
+/// are http or https addresses, and a run-as user the machine has. A host with one wrong doesn't start, and says
+/// which setting.
 /// </summary>
 internal sealed class AgentOptionsChecks : IValidateOptions<AgentOptions>
 {
@@ -20,6 +21,13 @@ internal sealed class AgentOptionsChecks : IValidateOptions<AgentOptions>
         {
             var unknown = new UnknownHostTimeZoneHoles(zone);
             failures.Add(MessageText.Format(ConfigErrorMessage.UnknownHostTimeZone, unknown));
+        }
+
+        // A skills' owner is asked over HTTP, so any other address would fail every skill later on.
+        if (options.SkillAuthority is { } authority && options.SkillAuthorityAddress is null)
+        {
+            var notHttp = new SkillAuthorityNotHttpHoles(authority);
+            failures.Add(MessageText.Format(ConfigErrorMessage.SkillAuthorityNotHttp, notHttp));
         }
 
         // A child the agent starts runs as this user, so a user the machine lacks would stop every tool later on.

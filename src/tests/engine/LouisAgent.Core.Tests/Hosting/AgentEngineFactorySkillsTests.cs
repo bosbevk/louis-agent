@@ -6,6 +6,8 @@ using LouisAgent.Core.Config;
 using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Hosting.Engines;
 using LouisAgent.Core.Prompting;
+using LouisAgent.Core.Prompting.Headers.Agent.Library.Owner;
+using LouisAgent.Core.Prompting.Headers.Agent.Library.Remote;
 using LouisAgent.SessionStream.Wire.Replies.Skills;
 using LouisAgent.SessionStream.Wire.Requests.Skills;
 using Microsoft.Extensions.AI;
@@ -33,6 +35,35 @@ public class AgentEngineFactorySkillsTests
             Catalog = TestTools.Catalog
         };
         return new AgentEngineFactory(parts);
+    }
+
+    /// <summary>
+    /// A host told who owns its skills reaches them through that owner; one told of none owns its skills folder.
+    /// </summary>
+    [Test]
+    public void AHostWithASkillAuthority_ReachesItsSkillsThroughIt_AndOneWithout_OwnsThem()
+    {
+        var options = new AgentOptions
+        {
+            WorkspaceRoot = TestPaths.RepoRoot,
+            SkillsDirectory = TestPaths.Skills,
+            DefaultVoice = "testprod/voice-en",
+            RatesUrl = null,
+            SkillAuthority = "http://owner.test/"
+        };
+        var parts = new AgentEngineFactoryParts(new FakeChatClient(), options, new AgentEngineParts(new EngineLimits()))
+        {
+            Catalog = TestTools.Catalog
+        };
+
+        var remote = new AgentEngineFactory(parts).GetOrCreate([TestToolset.Web.Wire()]).Skills;
+        var owned = Factory().GetOrCreate([TestToolset.Web.Wire()]).Skills;
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(remote, Is.TypeOf<RemoteSkillLibrary>());
+            Assert.That(owned, Is.TypeOf<SkillLibrary>());
+        });
     }
 
     /// <summary>A session of the identity's mode, named or its default, can read its skills.</summary>

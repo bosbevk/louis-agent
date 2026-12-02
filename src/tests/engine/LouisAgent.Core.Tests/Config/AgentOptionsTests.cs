@@ -219,4 +219,22 @@ public class AgentOptionsTests
     [Test]
     public void NoRunAsUser_Starts() =>
         Assert.That(With(("Scripts:RunAs", "")).Scripts.RunAs, Is.Null);
+
+    /// <summary>
+    /// A skills' owner that isn't an http or https address stops the host at start, naming the setting.
+    /// </summary>
+    [TestCase("api:8080")]
+    [TestCase("ftp://api/")]
+    public void ASkillAuthorityThatIsntAnAddress_StopsTheStart_NamingIt(string authority) =>
+        Assert.That(() => With(("SkillAuthority", authority)),
+            Throws.TypeOf<OptionsValidationException>().With.Message.Contains("Agent:SkillAuthority"));
+
+    /// <summary>An http address is the skills' owner, and an empty one is none: this host owns its skills.</summary>
+    [Test]
+    public void ASkillAuthority_IsItsAddress_AndEmptyIsNone() =>
+        Assert.Multiple(() =>
+        {
+            Assert.That(With(("SkillAuthority", "http://api:8080/")).SkillAuthority, Is.EqualTo("http://api:8080/"));
+            Assert.That(With(("SkillAuthority", "")).SkillAuthority, Is.Null);
+        });
 }
