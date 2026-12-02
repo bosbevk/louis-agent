@@ -1298,6 +1298,16 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX331 · A hook sees what its builder shows it, so check what that is
+
+`UseSkill`'s arguments, like `CreateSkill`'s example, were a `JsonElement`, which the schema writes as "anything",
+so the model had to guess whether to send an object or text. The marker FX326 added for a record's property did
+nothing on a method's own parameter, because the hook that builds the schema is never shown a parameter's
+attributes; a probe on the real package proved it before any code was written. So the marked parameters are typed
+by name after the schema is built, through the second hook the package offers. The lesson is about structured
+outputs, skill 5: the schema is the model's contract, and an untyped field in it is a question the model answers by
+guessing.
+
 ## FX330 · A test that reads a file reads its line endings too
 
 The work log's tests looked for a heading between two `

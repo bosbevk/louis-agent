@@ -4,6 +4,7 @@ using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Tools;
 using LouisAgent.Core.Agent.Turns;
 using LouisAgent.Core.Prompting.Headers.Agent.Door;
+using LouisAgent.Core.Prompting.Headers.Agent.Drafting;
 using LouisAgent.Core.Prompting.Headers.Agent.Library;
 using LouisAgent.Core.Prompting.Messages;
 using LouisAgent.Core.Prompting.Messages.Holes.Door;
@@ -44,7 +45,7 @@ internal sealed class SkillDoorTools(Func<SkillDoor> door)
         [Description("The skill's name, as listed, or as you made it in this chat.")]
         string name,
         [Description("A JSON object of the skill's parameters, to run it; leave it out to read the skill.")]
-        JsonElement? arguments = null)
+        [JsonObjectValue] JsonElement? arguments = null)
     {
         // A draft this chat made can't be used until the person decides about it.
         if (door().Awaits(name, TurnTools.Current?.Chat.DraftsAwaitingDecision ?? NoDrafts))

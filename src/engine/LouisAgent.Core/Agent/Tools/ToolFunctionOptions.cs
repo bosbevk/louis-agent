@@ -29,6 +29,12 @@ internal static class ToolFunctionOptions
     /// <inheritdoc cref="TypeKey"/>
     private const string ObjectType = "object";
 
+    /// <summary>The key a schema holds its default under.</summary>
+    private const string DefaultKey = "default";
+
+    /// <summary>The key a schema holds its properties under, a parameter's schema among them.</summary>
+    private const string PropertiesKey = "properties";
+
     /// <summary>
     /// The options a tool method becomes a function with; its own name when none is given, and each named hole in its
     /// description filled from <paramref name="values"/>, the host's limits its tool class states.
@@ -42,7 +48,8 @@ internal static class ToolFunctionOptions
             : null,
             JsonSchemaCreateOptions = new AIJsonSchemaCreateOptions
             {
-                TransformSchemaNode = (context, node) => WithObjectType(context, WithLfDescription(node))
+                TransformSchemaNode = (context, node) => WithObjectType(context, WithLfDescription(node)),
+                TransformOptions = ObjectParameters(method)
             },
             // What the tool does to the world, read once here, so every reader asks the function and never the method.
             AdditionalProperties = new Dictionary<string, object?> { [ToolEffect.Key] = ToolEffect.Of(method) }
@@ -68,11 +75,37 @@ internal static class ToolFunctionOptions
     /// </summary>
     private static JsonNode WithObjectType(AIJsonSchemaCreateContext context, JsonNode node)
     {
-        if (context.GetCustomAttribute<JsonObjectValueAttribute>() is null) return node;
+        return context.GetCustomAttribute<JsonObjectValueAttribute>() is null ? node : AsObject(node);
+    }
 
-        // A schema with nothing to say is the boolean true, which takes no keys, so it becomes an object first.
+    /// <summary>
+    /// The method's parameters marked <see cref="JsonObjectValueAttribute"/>, typed as objects once the schema is
+    /// built, since the hook that builds it doesn't see a method parameter's attributes; none when none is marked.
+    /// </summary>
+    private static AIJsonSchemaTransformOptions? ObjectParameters(MethodInfo method)
+    {
+        var marked = method.GetParameters()
+            .Where(parameter => parameter.IsDefined(typeof(JsonObjectValueAttribute)))
+            .Select(parameter => parameter.Name!)
+            .ToHashSet();
+        if (marked.Count == 0) return null;
+
+        return new AIJsonSchemaTransformOptions
+        {
+            TransformSchemaNode = (context, node) =>
+                context.Path is [PropertiesKey, var name] && marked.Contains(name) ? AsObject(node) : node
+        };
+    }
+
+    /// <summary>
+    /// A schema typed as an object, with no default: an object left out is said by leaving it out, and the boolean
+    /// schema true, which takes no keys, becomes an object first.
+    /// </summary>
+    private static JsonObject AsObject(JsonNode node)
+    {
         var schema = node as JsonObject ?? new JsonObject();
         schema[TypeKey] = ObjectType;
+        schema.Remove(DefaultKey);
         return schema;
     }
 }

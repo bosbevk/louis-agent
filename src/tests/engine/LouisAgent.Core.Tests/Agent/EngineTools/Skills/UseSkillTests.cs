@@ -1,4 +1,6 @@
 using LouisAgent.Core.Agent;
+using LouisAgent.Core.Agent.EngineTools.Skills;
+using LouisAgent.Core.Agent.Tools;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Hosting.Prompts;
@@ -44,6 +46,30 @@ public class UseSkillTests
         {
             Assert.That(model.ToolNamesSent[0], Does.Contain("UseSkill").And.Not.Contain("word-count"));
             Assert.That(model.ToolDescriptionsSent[0]["UseSkill"], Does.Contain("- word-count: Counts words."));
+        });
+    }
+
+    /// <summary>
+    /// The door's arguments are a JSON object in the schema the model reads, still left out to read the skill, with no
+    /// default that says otherwise.
+    /// </summary>
+    [Test]
+    public void TheDoorsArguments_AreAnObject_ThatMayBeLeftOut()
+    {
+        var method = typeof(SkillDoorTools).GetMethod(nameof(SkillDoorTools.UseSkill))!;
+        var doorNeverOpened = new SkillDoorTools(() => throw new InvalidOperationException());
+        var function = AIFunctionFactory.Create(method, doorNeverOpened, ToolFunctionOptions.For(method));
+
+        var schema = function.JsonSchema;
+        var arguments = schema.GetProperty("properties").GetProperty("arguments");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(arguments.TryGetProperty("type", out var type) ? type.GetString() : "none", Is.EqualTo("object"),
+                arguments.GetRawText());
+            Assert.That(arguments.TryGetProperty("default", out _), Is.False, arguments.GetRawText());
+            Assert.That(schema.GetProperty("required").EnumerateArray().Select(r => r.GetString()),
+                Is.EqualTo(new[] { "name" }));
         });
     }
 

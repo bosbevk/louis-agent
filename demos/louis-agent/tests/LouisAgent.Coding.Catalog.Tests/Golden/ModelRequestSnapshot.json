@@ -1939,7 +1939,7 @@
           },
           "arguments": {
             "description": "A JSON object of the skill's parameters, to run it; leave it out to read the skill.",
-            "default": null
+            "type": "object"
           }
         },
         "required": [
