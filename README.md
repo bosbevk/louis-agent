@@ -172,8 +172,8 @@ Open **http://127.0.0.1:5082**. Everything listens on `127.0.0.1` only.
 
 To use it from Rider, add an agent server in the AI Assistant settings, from
 [config/rider/rider-acp.example.json](demos/louis-agent/config/rider/rider-acp.example.json); each chat gets its own
-container. To use it in a terminal, run `dotnet run --project demos/louis-agent/hosts/LouisAgent.CodingCli` for an
-interactive chat, or add `-- "your prompt"` for one shot.
+container. To use it in a terminal, run `dotnet run` in `demos/louis-agent/hosts/LouisAgent.CodingCli`, the program's own
+folder where it finds its settings, for an interactive chat, or add `-- "your prompt"` for one shot.
 
 Every setting is in [src/docs/SETUP.md](src/docs/SETUP.md), and choosing a model is in [src/docs/MODELS.md](src/docs/MODELS.md). For
 prompts to try, see the [quick start](demos/louis-agent/docs/QUICK_START_AGENT.md).

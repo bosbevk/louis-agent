@@ -15,8 +15,9 @@ every host belongs in core.
 ## Run it
 
 ```bash
-dotnet run --project demos/louis-agent/hosts/LouisAgent.CodingCli                                # a chat; exit or Ctrl+D to quit
-dotnet run --project demos/louis-agent/hosts/LouisAgent.CodingCli -- "What branch am I on?"   # one prompt, the answer alone on stdout
+cd demos/louis-agent/hosts/LouisAgent.CodingCli
+dotnet run                                # a chat; exit or Ctrl+D to quit
+dotnet run -- "What branch am I on?"      # one prompt, the answer alone on stdout
 ```
 
 It reads its `appsettings.json` from the folder it starts in, so run it from the program's own folder, as Rider does;

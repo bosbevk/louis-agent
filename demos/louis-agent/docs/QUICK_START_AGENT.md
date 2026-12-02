@@ -44,9 +44,12 @@ the AI chat. Attach files with the paperclip; the agent reads them. Each new cha
 
 ### CLI
 
+From the program's own folder, where it finds its settings:
+
 ```bash
-dotnet run --project demos/louis-agent/hosts/LouisAgent.CodingCli                     # interactive; Ctrl+C stops a reply, 'exit' quits
-dotnet run --project demos/louis-agent/hosts/LouisAgent.CodingCli -- "Your prompt here" # one-shot
+cd demos/louis-agent/hosts/LouisAgent.CodingCli
+dotnet run                          # interactive; Ctrl+C stops a reply, 'exit' quits
+dotnet run -- "Your prompt here"    # one-shot
 ```
 
 ### HTTP API

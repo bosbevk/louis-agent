@@ -64,7 +64,7 @@ public static class PriceTableLoader
             return prices;
         }
 
-        var fromFile = new PricesLoadedHoles(path!, prices.AsOf, prices.Models.Count);
+        var fromFile = new PricesLoadedHoles(path, prices.AsOf, prices.Models.Count);
         Log.Log(LogLevel.Information, PricingLogMessage.PricesLoaded, fromFile);
         return prices;
     }

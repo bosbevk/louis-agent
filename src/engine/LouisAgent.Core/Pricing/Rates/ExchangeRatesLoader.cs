@@ -76,8 +76,8 @@ public static class ExchangeRatesLoader
             return rates;
         }
 
-        CheckBase(rates, baseCurrency, path!);
-        var fromFile = new RatesLoadedHoles(path!, rates.AsOf, rates.Rates.Count);
+        CheckBase(rates, baseCurrency, path);
+        var fromFile = new RatesLoadedHoles(path, rates.AsOf, rates.Rates.Count);
         Log.Log(LogLevel.Information, PricingLogMessage.RatesLoaded, fromFile);
         return rates;
     }

@@ -44,10 +44,10 @@ public enum ApiUserText
     [Holes(typeof(UnknownRouteHoles))]
     UnknownRoute,
 
-    [Description("No price table loaded: set Agent:PricesFile or add config/prices.json.")]
+    [Description("No price table loaded: set Agent:PricesFile or Agent:PricesUrl.")]
     NoPriceTable,
 
-    [Description("No exchange rates loaded: Agent:RatesUrl couldn't be used and there is no config/rates.json.")]
+    [Description("No exchange rates loaded: Agent:RatesUrl couldn't be used and Agent:RatesFile is unset.")]
     NoRates,
 
     [Description("No feed '{Name}' here; GET /v1/feeds lists the ones there are.")]

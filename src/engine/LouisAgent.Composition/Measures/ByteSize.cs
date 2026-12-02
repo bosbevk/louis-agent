@@ -15,8 +15,14 @@ namespace LouisAgent.Composition.Measures;
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0123-ask-the-type.md">ADR 0123: ask the type</seealso>
 public sealed record ByteSize(long Bytes)
 {
+    /// <summary>A kilobyte, 1,024 bytes.</summary>
+    private const long Kilobyte = 1L << 10;
+
+    /// <summary>A gigabyte, 1,073,741,824 bytes.</summary>
+    private const long Gigabyte = 1L << 30;
+
     /// <summary>The units a size is written in, largest first, each 1024 of the next.</summary>
-    private static readonly (string Name, long Bytes)[] Units = [("GB", 1L << 30), ("MB", 1L << 20), ("KB", 1L << 10)];
+    private static readonly (string Name, long Bytes)[] Units = [("GB", Gigabyte), ("MB", Megabyte), ("KB", Kilobyte)];
 
     /// <summary>How finely a written size is split: hundredths, two decimals.</summary>
     private const int Hundredths = 100;
@@ -29,9 +35,6 @@ public sealed record ByteSize(long Bytes)
     public string About => Bytes < Megabyte
         ? string.Create(CultureInfo.InvariantCulture, $"{Math.Ceiling(Bytes / (decimal)Kilobyte):#,0} KB")
         : string.Create(CultureInfo.InvariantCulture, $"{Math.Ceiling(Bytes * 10m / Megabyte) / 10:#,0.0} MB");
-
-    /// <summary>A kilobyte, 1,024 bytes.</summary>
-    public const long Kilobyte = 1L << 10;
 
     /// <summary>A megabyte, 1,048,576 bytes.</summary>
     public const long Megabyte = 1L << 20;

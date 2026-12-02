@@ -89,7 +89,7 @@ sessions on the API, all over HTTP and SSE.
 | Project | Run it with | Docker service |
 |---|---|---|
 | core | (library) | — |
-| cli | `dotnet run --project demos/louis-agent/hosts/LouisAgent.CodingCli` | `local-agent` |
+| cli | `dotnet run` in `demos/louis-agent/hosts/LouisAgent.CodingCli` | `local-agent` |
 | acp-server | Rider starts it per chat | `acp-server` (`docker compose run --rm -T acp-server`) |
 | api + web | `docker compose … up -d api` → http://127.0.0.1:5082 (`API_PORT`) | `api` |
 | mcp-server | an MCP client starts it (stdio), or HTTP with `Mcp:Transport` set to `http` | `mcp-server` |

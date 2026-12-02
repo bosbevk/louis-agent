@@ -15,8 +15,9 @@ programs list three:
 
 ```bash
 # in the program's appsettings.Development.json: "Llm": { "Profile": "ollama" }
-# or for one run, from the shell
-Llm__Profile=ollama dotnet run --project demos/louis-agent/hosts/LouisAgent.CodingCli
+# or for one run, from the shell, in the program's own folder
+cd demos/louis-agent/hosts/LouisAgent.CodingCli
+Llm__Profile=ollama dotnet run
 ```
 
 The profiles are in git, since they hold no secret; a profile's key lives in your user secrets, as

@@ -1,3 +1,7 @@
+using LouisAgent.Composition.Messages;
+using LouisAgent.Testing.Messages;
+using LouisAgent.Testing.Messages.Holes;
+
 namespace LouisAgent.Testing.Containers;
 
 /// <summary>
@@ -18,7 +22,15 @@ public static class ContainerSettings
     {
         string[] lines = File.ReadAllLines(composeFile);
         int start = Array.IndexOf(lines, $"{ServiceIndent}{service}:");
-        int environment = Array.FindIndex(lines, Math.Max(start, 0), line => line == "    environment:");
+
+        // A service the file hasn't is refused, so a test is never handed another service's settings.
+        if (start < 0)
+        {
+            var missing = new NoComposeServiceHoles(service, composeFile);
+            throw new InvalidOperationException(MessageText.Format(TestingText.NoComposeService, missing));
+        }
+
+        int environment = Array.FindIndex(lines, start, line => line == "    environment:");
 
         return
         [

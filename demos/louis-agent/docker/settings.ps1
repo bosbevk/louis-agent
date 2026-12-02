@@ -30,8 +30,11 @@ $Renamed = @{
 
 function Read-Store {
     # The store's keys and values as `dotnet user-secrets list` prints them (`Key = value`), into a table, never shown.
+    # A store that can't be read stops the script, so a good secrets file is never written over with nothing.
     $table = [ordered]@{}
-    foreach ($line in @(& dotnet user-secrets list --id $Store)) {
+    $lines = @(& dotnet user-secrets list --id $Store)
+    if ($LASTEXITCODE -ne 0) { throw "Could not read the store $Store." }
+    foreach ($line in $lines) {
         $at = $line.IndexOf(' = ')
         if ($at -gt 0) { $table[$line.Substring(0, $at)] = $line.Substring($at + 3) }
     }
