@@ -117,7 +117,8 @@ These are the types involved:
 It uses core's settings, the `Llm` profile `Llm:Profile` names and the `Agent` section, read from the environment and,
 in a Development run, from the coding programs' user secrets (`louis-agent`), where the profile's key lives. It has no
 settings file of its own, so a launch profile, or the shell when it runs with `--no-launch-profile`, names the whole
-profile; a launch profile's variables win over the shell's.
+profile; a launch profile's variables win over the shell's. That makes it the one program ADR 0139 lets go without an
+`appsettings.json`: a framework tool that knows no program, pointed at a provider for one run.
 
 Rider's `usage-probe` profile runs it as Development and points it at the louis-agent demo: its `logs/`, its price and
 rate tables (`Agent:PricesFile`, `Agent:RatesFile`), and the anthropic profile. The `usage-probe --host-culture`

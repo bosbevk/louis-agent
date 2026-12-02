@@ -3,7 +3,8 @@
 **Status:** Accepted · **Date:** 2026-12-01 · **Recorded:** 2026-12-02 (CL81, Louis's "Yes, write it": a host's
 settings are options, appsettings their defaults) · **Amended:** 2026-12-02 (CL81's review, Louis's picks on its
 cards: "Require in the API too", so every host, a web host too, starts from its own folder; and "ADR names the
-exception", a setting two launch profiles of one program run differently)
+exception", a setting two launch profiles of one program run differently; and "Orchestrator gets files", the usage
+probe the one program without them)
 
 ![0139 at a glance: every setting a key of its section, bound and checked at start; appsettings.json names each at its default; an environment's file changes what a run needs; secrets live outside the repository](diagrams/0139-a-hosts-settings-are-options-appsettings-their-defaults.svg)
 
@@ -40,7 +41,10 @@ list and their defaults.
   value its default, and a part that keeps to it is given the bound limits, never makes its own.
 - **A program's `appsettings.json` names every setting it reads, at its default.** It is written from the options
   the program's composition binds, and its settings test holds it to them, so a setting added in code is in the file
-  or the test fails. A secret is in it too, written empty, so the file is the whole list of what can be set.
+  or the test fails. A secret is in it too, written empty, so the file is the whole list of what can be set. A
+  program built by hand, as the orchestrator is, names its sections for the same test. The one program without the
+  file is the usage probe, a framework tool that knows no program and is pointed at a provider for one run, so its
+  launch profile names the profile it runs.
 - **An environment's file holds only what that environment changes.** `appsettings.Development.json` for a run from
   Rider or `dotnet run`, `appsettings.Docker.json` for a container compose starts, `appsettings.Production.json` for
   Azure. A launch profile names only the environment, and a setting two profiles of one program run differently, such

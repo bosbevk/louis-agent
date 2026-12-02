@@ -5,16 +5,7 @@
       "commandName": "Project",
       "dotnetRunMessages": true,
       "environmentVariables": {
-        "DOTNET_ENVIRONMENT": "Development",
-        "Orchestrator__LouisAgentUrl": "http://127.0.0.1:5081",
-        "Orchestrator__StateDirectory": "../../data/orchestrator/state",
-        "Orchestrator__CommsLog": "../../data/orchestrator/comms.md",
-        "Agent__LogDirectory": "../../logs",
-        "Agent__PricesFile": "../../config/prices.json",
-        "Agent__RatesFile": "../../config/rates.json",
-        "Llm__Profile": "anthropic",
-        "Llm__Profiles__anthropic__Provider": "anthropic",
-        "Llm__Profiles__anthropic__Model": "claude-haiku-5-5"
+        "DOTNET_ENVIRONMENT": "Development"
       }
     }
   }

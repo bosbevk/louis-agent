@@ -28,6 +28,8 @@
 
     <ItemGroup>
       <None Include="Skills\**\*.md" CopyToOutputDirectory="PreserveNewest" />
+      <!-- Its settings files, read beside the program, where it sets its content root. -->
+      <None Update="appsettings*.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     </ItemGroup>
 
     <ItemGroup>
