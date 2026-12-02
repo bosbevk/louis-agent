@@ -566,7 +566,8 @@ text, all centred, on a soft light. This is the project.
 *`heading`, a quieter headline.* The same words smaller, with a plain icon and no light.
 
 *`plain`, glass.* A faint panel with an accent line along its top, its icon in a tinted badge beside its title,
-and its text. A long title on a narrow card goes under the badge.
+its code name in a pill, and its text. A long title on a narrow card goes under the badge. A code name too wide for
+the card breaks after its commas, and each line gets a pill of its own, one under the other.
 
 *A plain card no link touches is quiet*, in a picture that has links: lower, with no badge and no accent line.
 In a picture with no links at all, every plain card is glass.
@@ -574,7 +575,10 @@ In a picture with no links at all, every plain card is glass.
 **Placing the cards.** `OverviewLayout` lays the rows under one another. A row's cards share its width and take its
 tallest card's height. `CardSizes` says how tall each kind of card is and where its words break. The words are in
 the sans font, whose letters differ in width, so a line's width is taken as its length times a number chosen wide.
-The tests hold that every line fits its card by that measure, and the pictures are looked at.
+The tests hold that every line fits its card by that measure, and the pictures are looked at. The drawing asks
+`CardSizes` where a title line under the badge stands and how much room it takes, so the card is sized for exactly
+what is drawn, and a test reads a drawn picture back to hold each card's title, pills and text one under the other
+inside it.
 
 **The rails.** A link is not drawn as a line of its own. In the gap between two rows, the cards above that are
 linked to exactly the same cards below share one rail: a lit line, with a stem down to it from each card above and

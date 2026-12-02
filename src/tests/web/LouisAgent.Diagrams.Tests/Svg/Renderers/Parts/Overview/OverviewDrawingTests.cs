@@ -8,7 +8,7 @@ using LouisAgent.Diagrams.Sources;
 namespace LouisAgent.Diagrams.Tests.Svg.Renderers.Parts.Overview;
 
 /// <summary>
-/// A cards picture drawn in the new look (F134.9): its own title, a highlighted card as a headline on its light, a
+/// A cards picture drawn in the new look: its own title, a highlighted card as a headline on its light, a
 /// heading as a quieter one, plain cards as glass or quiet, and each rail with its lines, nodes, arrowheads and
 /// dots. The drawing decides no place itself, so these tests are about what is drawn and how it is marked.
 /// </summary>
@@ -207,11 +207,113 @@ public class OverviewDrawingTests
         var ids = XElement.Parse(Drawn()).Element(Svg + "defs")!.Elements()
             .Where(defined => defined.Name.LocalName != "marker").Select(paint => (string)paint.Attribute("id")!);
 
-        Assert.That(ids, Is.EquivalentTo(new[]
+        Assert.That(ids,
+            Is.EquivalentTo(new[]
+            {
+                MarqueeLook.LightPaint, CardsStyle.RailPaint, CardsStyle.BadgePaint, MarqueeLook.EdgePaint,
+                MarqueeLook.GlassPaint
+            }));
+    }
+
+    /// <summary>
+    /// Four narrow cards under a headline, with titles too long to stand beside their badges and code names too long
+    /// for one pill, as a project's overview has them.
+    /// </summary>
+    private const string Narrow = """
+                                  {
+                                    "kind": "cards",
+                                    "title": "Four narrow cards",
+                                    "cards": {
+                                      "rows": [
+                                        { "cards": [
+                                          { "id": "top", "icon": "world", "title": "The web's parts",
+                                            "text": "", "look": "highlight" }
+                                        ] },
+                                        { "cards": [
+                                          { "id": "a", "icon": "box", "title": "The pack contract",
+                                            "code": "IAgentPack, IAgentIdentity, IPackContext",
+                                            "text": "What a pack and an identity are." },
+                                          { "id": "b", "icon": "settings", "title": "The providers a host names",
+                                            "code": "WebSearchProviderKind, PageRendererKind",
+                                            "text": "The search engines and the page renderers a setting may name." },
+                                          { "id": "c", "icon": "book", "title": "Reading a page",
+                                            "code": "HtmlText, JsonLdBlocks, LeadImage",
+                                            "text": "A page's HTML as text, and its lead photo." },
+                                          { "id": "d", "icon": "shield", "title": "When the web isn't there",
+                                            "code": "WebSearchException, Unavailable…",
+                                            "text": "What a part throws when it fails." }
+                                        ] }
+                                      ],
+                                      "links": [
+                                        { "from": "top", "to": "a" }, { "from": "top", "to": "b" },
+                                        { "from": "top", "to": "c" }, { "from": "top", "to": "d" }
+                                      ]
+                                    }
+                                  }
+                                  """;
+
+    /// <summary>How far a 15px title reaches under its line, and a 12px text over its own.</summary>
+    private const double TitleDescent = 5, TextAscent = 9;
+
+    /// <summary>A shape's number, such as a rect's x or a text's y.</summary>
+    private static double At(XElement shape, string name) => (double)shape.Attribute(name)!;
+
+    /// <summary>The shapes of a class drawn inside a card's box, by where they start.</summary>
+    private static List<XElement> Inside(XElement card, string cls, string svg) =>
+    [
+        .. In(cls, svg).Where(shape =>
+            At(shape, "x") >= At(card, "x") && At(shape, "x") < At(card, "x") + At(card, "width") &&
+            At(shape, "y") >= At(card, "y") && At(shape, "y") < At(card, "y") + At(card, "height"))
+    ];
+
+    /// <summary>
+    /// A code name too long for one pill breaks after its commas onto pills of their own, every one inside its card,
+    /// and none of the name is lost.
+    /// </summary>
+    [Test]
+    public void ALongCodeName_BreaksOntoPillsInsideItsCard()
+    {
+        string svg = Drawn(Narrow);
+
+        Assert.Multiple(() =>
         {
-            MarqueeLook.LightPaint, CardsStyle.RailPaint, CardsStyle.BadgePaint, MarqueeLook.EdgePaint,
-            MarqueeLook.GlassPaint
-        }));
+            foreach (var card in In("mrq-glass", svg))
+            {
+                double right = At(card, "x") + At(card, "width");
+                foreach (var pill in Inside(card, "mrq-pill", svg))
+                    Assert.That(At(pill, "x") + At(pill, "width"), Is.LessThanOrEqualTo(right), "a pill past its card");
+            }
+
+            var codes = In("mrq-code", svg).Select(code => code.Value).ToList();
+            Assert.That(string.Join(" ", codes), Does.Contain("WebSearchProviderKind, PageRendererKind"));
+            Assert.That(codes, Has.None.EqualTo("IAgentPack, IAgentIdentity, IPackContext"), "over two pills");
+        });
+    }
+
+    /// <summary>
+    /// In each card the title ends above its first pill, the text starts under its last, and the text ends inside the
+    /// card, whether the title stands beside its badge or under it.
+    /// </summary>
+    [Test]
+    public void ACardsTitlePillsAndText_StandOneUnderTheOther()
+    {
+        string svg = Drawn(Narrow);
+
+        Assert.Multiple(() =>
+        {
+            foreach (var card in In("mrq-glass", svg))
+            {
+                var pills = Inside(card, "mrq-pill", svg);
+                double lastTitle = Inside(card, "crd-name", svg).Max(name => At(name, "y"));
+                double firstPill = pills.Min(pill => At(pill, "y"));
+                double lastPill = pills.Max(pill => At(pill, "y") + At(pill, "height"));
+                var text = Inside(card, "pic-text", svg).Select(line => At(line, "y")).ToList();
+
+                Assert.That(lastTitle + TitleDescent, Is.LessThanOrEqualTo(firstPill), "a title on its pill");
+                Assert.That(lastPill, Is.LessThanOrEqualTo(text.Min() - TextAscent), "a pill on its text");
+                Assert.That(text.Max(), Is.LessThan(At(card, "y") + At(card, "height")), "text past its card");
+            }
+        });
     }
 
     /// <summary>Drawn bare, with its caption, the caption stands under the cards.</summary>

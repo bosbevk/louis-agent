@@ -248,8 +248,8 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
         <path d="M14 4l-4 16" />
       </g>
       <text class="crd-name" x="18" y="298" text-anchor="start">Tools and toolsets</text>
-      <text class="pic-text" x="18" y="319" text-anchor="start">A pack's, except agents and</text>
-      <text class="pic-text" x="18" y="337" text-anchor="start">skills.</text>
+      <text class="pic-text" x="18" y="326" text-anchor="start">A pack's, except agents and</text>
+      <text class="pic-text" x="18" y="344" text-anchor="start">skills.</text>
       <rect class="mrq-glass" x="229.5" y="222" width="207.5" height="142" rx="14" />
       <rect class="mrq-edge" x="257.5" y="221.5" width="151.5" height="1.6" rx="0" />
       <rect class="crd-tint" x="247.5" y="240" width="34" height="34" rx="10" />
@@ -273,7 +273,7 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
         <path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" />
       </g>
       <text class="crd-name" x="477" y="298" text-anchor="start">Settings and messages</text>
-      <text class="pic-text" x="477" y="319" text-anchor="start">Read once, texts as enums.</text>
+      <text class="pic-text" x="477" y="326" text-anchor="start">Read once, texts as enums.</text>
       <rect class="mrq-glass" x="688.5" y="222" width="207.5" height="142" rx="14" />
       <rect class="mrq-edge" x="716.5" y="221.5" width="151.5" height="1.6" rx="0" />
       <rect class="crd-tint" x="706.5" y="240" width="34" height="34" rx="10" />
@@ -281,8 +281,8 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
         <path d="M6.657 18c-2.572 0 -4.657 -2.007 -4.657 -4.483c0 -2.475 2.085 -4.482 4.657 -4.482c.393 -1.762 1.794 -3.2 3.675 -3.773c1.88 -.572 3.956 -.193 5.444 1c1.488 1.19 2.162 3.007 1.77 4.769h.99c1.913 0 3.464 1.56 3.464 3.486c0 1.927 -1.551 3.487 -3.465 3.487h-11.878" />
       </g>
       <text class="crd-name" x="706.5" y="298" text-anchor="start">Providers and prices</text>
-      <text class="pic-text" x="706.5" y="319" text-anchor="start">A strategy per difference,</text>
-      <text class="pic-text" x="706.5" y="337" text-anchor="start">five prices a model.</text>
+      <text class="pic-text" x="706.5" y="326" text-anchor="start">A strategy per difference,</text>
+      <text class="pic-text" x="706.5" y="344" text-anchor="start">five prices a model.</text>
       <rect class="crd-quiet" x="0" y="390" width="896" height="74" rx="14" />
       <g class="crd-icon quiet" transform="translate(20 410) scale(0.75)">
         <path d="M7 12l5 5l10 -10" />

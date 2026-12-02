@@ -1298,6 +1298,18 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX325 · A size and a drawing that each keep their own numbers drift apart
+
+An overview card is sized in one place and drawn in another. The size said how tall the card is, and the drawing
+said where each line stands, and for a title under its badge the two had their own sums: the drawing put the first
+line a text's drop lower than the room the size kept. Nothing failed, because the size tests checked heights and
+the drawing tests checked what was drawn, never whether one stood on the other. A code name had a second gap: it was
+one pill as wide as its words, and no number held it to its card. Both were seen only in a picture with four narrow
+cards. The fix gives each place one name that both ask, where a title line stands and the room it takes, breaks a
+code name after its commas onto pills that fit, and adds a test that reads the drawn picture back and holds title,
+pills and text one under the other inside the card. Skill 18 (testing and shipping: test the thing a person sees,
+not only the parts that make it).
+
 ## FX321 · A record that promises "everything" can't drop anything quietly
 
 Each program's `appsettings.json` is a golden file written from the sections its host binds, and its promise is that

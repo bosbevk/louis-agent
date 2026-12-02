@@ -1,4 +1,4 @@
-<svg viewBox="-24 -24 944 637" width="944" height="637" role="img" aria-label="The roadmap: four milestones" xmlns="http://www.w3.org/2000/svg">
+<svg viewBox="-24 -24 944 644" width="944" height="644" role="img" aria-label="The roadmap: four milestones" xmlns="http://www.w3.org/2000/svg">
   <title>The roadmap: four milestones</title>
   <style>svg {
   --ground: #ffffff; --line: #d9dce0; --text: #15171a; --quiet: #5f656d; --chip: #eceef1; --accent: #3b6fc4; --blue-fill: #e3ecfa; --blue-line: #3b78e7; --blue-ink: #1d4ea6; --green-fill: #e2f3e7; --green-line: #2fa354; --green-ink: #17703a; --violet-fill: #e2dfff; --violet-line: #6b4dff; --violet-ink: #3a22c4; --teal-fill: #def2ef; --teal-line: #22a596; --teal-ink: #116f64; --red-fill: #f9e1e6; --red-line: #e2456c; --red-ink: #a51d42; --amber-fill: #fbeedd; --amber-line: #ef9a2d; --amber-ink: #a35d0c;
@@ -198,7 +198,7 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <stop class="mrq-glass-1" offset="1" />
     </linearGradient>
   </defs>
-  <rect class="ground" x="-24" y="-24" width="944" height="637" rx="14" />
+  <rect class="ground" x="-24" y="-24" width="944" height="644" rx="14" />
   <g class="drawing" transform="translate(0 0)">
     <path class="mrq-light" d="M-22 126a470 210 0 1 0 940 0a470 210 0 1 0 -940 0Z" />
     <text class="mrq-title" x="16" y="14" text-anchor="start">The roadmap: four milestones</text>
@@ -235,7 +235,7 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <rect class="mrq-pill" x="385" y="108" width="126" height="24" rx="12" />
       <text class="mrq-code" x="448" y="124" text-anchor="middle">four milestones</text>
       <text class="crd-summary" x="448" y="160" text-anchor="middle">What we release, in order, and what each one waits for.</text>
-      <rect class="mrq-glass" x="0" y="222" width="207.5" height="199" rx="14" />
+      <rect class="mrq-glass" x="0" y="222" width="207.5" height="206" rx="14" />
       <rect class="mrq-edge" x="28" y="221.5" width="151.5" height="1.6" rx="0" />
       <rect class="crd-tint" x="18" y="240" width="34" height="34" rx="10" />
       <g class="crd-icon" transform="translate(26 248) scale(0.75)">
@@ -251,13 +251,13 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
         <path d="M10 21v-2" />
       </g>
       <text class="crd-name" x="18" y="298" text-anchor="start">1. Engine and API</text>
-      <rect class="mrq-pill" x="18" y="301" width="115.2" height="22" rx="11" />
-      <text class="mrq-code" x="28" y="316" text-anchor="start">NuGet packages</text>
-      <text class="pic-text" x="18" y="347" text-anchor="start">Install it, write an</text>
-      <text class="pic-text" x="18" y="365" text-anchor="start">identity, add packs, run an</text>
-      <text class="pic-text" x="18" y="383" text-anchor="start">agent or a headless API on</text>
-      <text class="pic-text" x="18" y="401" text-anchor="start">your own machines.</text>
-      <rect class="mrq-glass" x="229.5" y="222" width="207.5" height="199" rx="14" />
+      <rect class="mrq-pill" x="18" y="308" width="115.2" height="22" rx="11" />
+      <text class="mrq-code" x="28" y="323" text-anchor="start">NuGet packages</text>
+      <text class="pic-text" x="18" y="354" text-anchor="start">Install it, write an</text>
+      <text class="pic-text" x="18" y="372" text-anchor="start">identity, add packs, run an</text>
+      <text class="pic-text" x="18" y="390" text-anchor="start">agent or a headless API on</text>
+      <text class="pic-text" x="18" y="408" text-anchor="start">your own machines.</text>
+      <rect class="mrq-glass" x="229.5" y="222" width="207.5" height="206" rx="14" />
       <rect class="mrq-edge" x="257.5" y="221.5" width="151.5" height="1.6" rx="0" />
       <rect class="crd-tint" x="247.5" y="240" width="34" height="34" rx="10" />
       <g class="crd-icon" transform="translate(255.5 248) scale(0.75)">
@@ -271,7 +271,7 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <text class="pic-text" x="247.5" y="326" text-anchor="start">The Razor components, and a</text>
       <text class="pic-text" x="247.5" y="344" text-anchor="start">MAUI Blazor Hybrid shell any</text>
       <text class="pic-text" x="247.5" y="362" text-anchor="start">phone app of ours runs on.</text>
-      <rect class="mrq-glass" x="459" y="222" width="207.5" height="199" rx="14" />
+      <rect class="mrq-glass" x="459" y="222" width="207.5" height="206" rx="14" />
       <rect class="mrq-edge" x="487" y="221.5" width="151.5" height="1.6" rx="0" />
       <rect class="crd-tint" x="477" y="240" width="34" height="34" rx="10" />
       <g class="crd-icon" transform="translate(485 248) scale(0.75)">
@@ -284,35 +284,35 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <text class="pic-text" x="477" y="326" text-anchor="start">On the released packages,</text>
       <text class="pic-text" x="477" y="344" text-anchor="start">with the accounts, tenants</text>
       <text class="pic-text" x="477" y="362" text-anchor="start">and cost controls it needs.</text>
-      <rect class="mrq-glass" x="688.5" y="222" width="207.5" height="199" rx="14" />
+      <rect class="mrq-glass" x="688.5" y="222" width="207.5" height="206" rx="14" />
       <rect class="mrq-edge" x="716.5" y="221.5" width="151.5" height="1.6" rx="0" />
       <rect class="crd-tint" x="706.5" y="240" width="34" height="34" rx="10" />
       <g class="crd-icon" transform="translate(714.5 248) scale(0.75)">
         <path d="M6.657 18c-2.572 0 -4.657 -2.007 -4.657 -4.483c0 -2.475 2.085 -4.482 4.657 -4.482c.393 -1.762 1.794 -3.2 3.675 -3.773c1.88 -.572 3.956 -.193 5.444 1c1.488 1.19 2.162 3.007 1.77 4.769h.99c1.913 0 3.464 1.56 3.464 3.486c0 1.927 -1.551 3.487 -3.465 3.487h-11.878" />
       </g>
       <text class="crd-name" x="706.5" y="298" text-anchor="start">4. Hosted platform</text>
-      <rect class="mrq-pill" x="706.5" y="301" width="122" height="22" rx="11" />
-      <text class="mrq-code" x="716.5" y="316" text-anchor="start">many businesses</text>
-      <text class="pic-text" x="706.5" y="347" text-anchor="start">Businesses and their</text>
-      <text class="pic-text" x="706.5" y="365" text-anchor="start">customers on our hosting,</text>
-      <text class="pic-text" x="706.5" y="383" text-anchor="start">with the guards a shared</text>
-      <text class="pic-text" x="706.5" y="401" text-anchor="start">service needs.</text>
+      <rect class="mrq-pill" x="706.5" y="308" width="122" height="22" rx="11" />
+      <text class="mrq-code" x="716.5" y="323" text-anchor="start">many businesses</text>
+      <text class="pic-text" x="706.5" y="354" text-anchor="start">Businesses and their</text>
+      <text class="pic-text" x="706.5" y="372" text-anchor="start">customers on our hosting,</text>
+      <text class="pic-text" x="706.5" y="390" text-anchor="start">with the guards a shared</text>
+      <text class="pic-text" x="706.5" y="408" text-anchor="start">service needs.</text>
     </g>
-    <rect class="mrq-rule" x="0" y="485" width="896" height="1" rx="0" />
+    <rect class="mrq-rule" x="0" y="492" width="896" height="1" rx="0" />
     <g class="pic-brand" transform="translate(0 0)">
-      <text class="pic-name" x="880" y="507" text-anchor="end" aria-label="louis-agent">l<tspan class="pic-mark" dy="1.5">•</tspan><tspan dy="-1.5">uis-agent</tspan></text>
+      <text class="pic-name" x="880" y="514" text-anchor="end" aria-label="louis-agent">l<tspan class="pic-mark" dy="1.5">•</tspan><tspan dy="-1.5">uis-agent</tspan></text>
     </g>
   </g>
-  <rect class="notebar" x="0" y="535" width="896" height="54" rx="8" />
-  <g class="note-icon" transform="translate(12 545) scale(0.6667)">
+  <rect class="notebar" x="0" y="542" width="896" height="54" rx="8" />
+  <g class="note-icon" transform="translate(12 552) scale(0.6667)">
     <path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" />
     <path d="M12 9h.01" />
     <path d="M11 12h1v4h1" />
   </g>
-  <text class="notes" x="38" y="557">
+  <text class="notes" x="38" y="564">
     <tspan class="note-rest">The developer framework comes first and needs nothing of our website or hosting; the first app builds on it; the</tspan>
   </text>
-  <text class="notes" x="38" y="574">
+  <text class="notes" x="38" y="581">
     <tspan class="note-rest">hosted platform for many businesses comes last.</tspan>
   </text>
 </svg>
