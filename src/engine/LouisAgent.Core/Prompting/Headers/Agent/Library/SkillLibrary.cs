@@ -52,17 +52,32 @@ public sealed class SkillLibrary
     internal string Folder => _skillsFolder;
 
     /// <summary>
-    /// The skill a chat may use by this name: an approved one, or a draft only when the chat kept that version of it,
-    /// read fresh from its folder, so another chat's draft, or one changed since, is never found.
+    /// Uses the skill a chat may use by this name, or none: an approved one, or a draft only when the chat kept that
+    /// version of it, so another chat's draft, or one changed since, is never used.
     /// </summary>
+    /// <remarks>
+    /// Execute Around Method: a kept draft is checked and copied in one step, under the lock a new draft's publish
+    /// takes, and the use reads and runs the copy, which the library deletes after. So what runs is what was kept, even
+    /// when a new draft of its name lands mid-run, and no caller can forget the copy.
+    /// </remarks>
     /// <param name="name">The skill's name.</param>
     /// <param name="ownDrafts">The drafts the asking chat kept, each with the hash of the version it kept.</param>
-    public Skill? Find(string name, IReadOnlyDictionary<string, SkillDraftHash> ownDrafts)
+    /// <param name="use">What to do with the skill, or with none.</param>
+    public T Use<T>(string name, IReadOnlyDictionary<string, SkillDraftHash> ownDrafts, Func<Skill?, T> use)
     {
-        if (Approved.FirstOrDefault(skill => skill.Name == name) is { } approved) return approved;
-        if (!ownDrafts.TryGetValue(name, out var kept) || HashOf(name) != kept) return null;
+        if (Approved.FirstOrDefault(skill => skill.Name == name) is { } approved) return use(approved);
+        if (!ownDrafts.TryGetValue(name, out var kept)) return use(null);
 
-        return SkillReader.Read(Path.Combine(_skillsFolder, SkillFiles.DraftSkill(name)), SkillState.Drafted);
+        string attempt = Path.Combine(_skillsFolder, SkillFiles.Staging(Guid.NewGuid().ToString("N")));
+        try
+        {
+            string? copy = CopyOfKept(name, kept, Path.Combine(attempt, name));
+            return use(copy is null ? null : SkillReader.Read(copy, SkillState.Drafted));
+        }
+        finally
+        {
+            if (Directory.Exists(attempt)) Directory.Delete(attempt, recursive: true);
+        }
     }
 
     /// <summary>The hash of the draft waiting by this name; none when no draft has it.</summary>
@@ -123,6 +138,25 @@ public sealed class SkillLibrary
 
             Directory.Delete(draft, recursive: true);
             return SkillDecisionStatus.Decided;
+        }
+    }
+
+    /// <summary>A copy of the draft waiting by this name, while it is still the version kept.</summary>
+    private string? CopyOfKept(string name, SkillDraftHash kept, string copy)
+    {
+        string draft = Path.Combine(_skillsFolder, SkillFiles.DraftSkill(name));
+        lock (_drafts)
+        {
+            if (HashOf(name) != kept) return null;
+
+            foreach (string file in Directory.EnumerateFiles(draft, "*", SearchOption.AllDirectories))
+            {
+                string target = Path.Combine(copy, Path.GetRelativePath(draft, file));
+                Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+                File.Copy(file, target);
+            }
+
+            return copy;
         }
     }
 

@@ -35,16 +35,20 @@ public sealed class SkillDoor(SkillLibrary library, SkillRunner runner)
     /// <param name="ownDrafts">The drafts the asking chat kept, each with the hash of the version it kept.</param>
     public string Use(string name, JsonElement? arguments, IReadOnlyDictionary<string, SkillDraftHash> ownDrafts)
     {
-        Skill? skill;
         try
         {
-            skill = library.Find(name, ownDrafts);
+            return library.Use(name, ownDrafts, skill => Answer(name, skill, arguments, ownDrafts));
         }
         catch (SkillRefusedException refused)
         {
             return refused.Message;
         }
+    }
 
+    /// <summary>The skill read or run, or the list of skills when the chat can't use this one.</summary>
+    private string Answer(string name, Skill? skill, JsonElement? arguments,
+        IReadOnlyDictionary<string, SkillDraftHash> ownDrafts)
+    {
         // Core's built-in skills the model reads on demand, such as write-a-skill, have no script: read, never run.
         if (skill is null) return BuiltInSkills.TextOf(name) ?? Unknown(name, ownDrafts);
         if (arguments is not { ValueKind: not JsonValueKind.Undefined and not JsonValueKind.Null } given)

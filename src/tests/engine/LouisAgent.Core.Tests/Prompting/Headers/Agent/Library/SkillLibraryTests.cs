@@ -58,10 +58,10 @@ public class SkillLibraryTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(library.Find("word-count", mine)?.State, Is.EqualTo(SkillState.Approved));
-            Assert.That(library.Find("line-count", mine)?.State, Is.EqualTo(SkillState.Drafted));
-            Assert.That(library.Find("char-count", mine), Is.Null, "another chat's draft");
-            Assert.That(library.Find("nothing", mine), Is.Null);
+            Assert.That(library.Use("word-count", mine, StateOf), Is.EqualTo(SkillState.Approved));
+            Assert.That(library.Use("line-count", mine, StateOf), Is.EqualTo(SkillState.Drafted));
+            Assert.That(library.Use("char-count", mine, StateOf), Is.Null, "another chat's draft");
+            Assert.That(library.Use("nothing", mine, StateOf), Is.Null);
         });
     }
 
@@ -124,7 +124,7 @@ public class SkillLibraryTests
 
         File.WriteAllText(Path.Combine(_skills, "drafts", "line-count", "scripts", "run.py"), "print(2)");
 
-        Assert.That(library.Find("line-count", mine), Is.Null);
+        Assert.That(library.Use("line-count", mine, StateOf), Is.Null);
     }
 
     /// <summary>
@@ -178,6 +178,45 @@ public class SkillLibraryTests
         Assert.That(library.HashOf("line-count"), Is.EqualTo(waiting));
     }
 
+    /// <summary>
+    /// A kept draft is used as it was kept, even when a new one of its name lands while it is in use, since what runs
+    /// is a copy taken while no draft could be published; the copy goes once the use is done.
+    /// </summary>
+    [Test]
+    public void AKeptDraft_IsUsedAsKept_WhenANewOneLandsDuringTheUse()
+    {
+        Skill(Path.Combine("drafts", "line-count"));
+        var library = SkillLibrary.Read(_skills);
+        var mine = new Dictionary<string, SkillDraftHash> { ["line-count"] = library.HashOf("line-count")! };
+        string script = Path.Combine(_skills, "drafts", "line-count", "scripts", "run.py");
+
+        string ran = library.Use("line-count", mine, skill =>
+        {
+            File.WriteAllText(script, "print(2)");
+            return File.ReadAllText(skill!.Script);
+        });
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(ran, Is.EqualTo("print(1)"));
+            Assert.That(Directory.EnumerateFileSystemEntries(Path.Combine(_skills, "drafts", ".staging")), Is.Empty);
+        });
+    }
+
+    /// <summary>A use that fails leaves no copy behind either.</summary>
+    [Test]
+    public void AUseThatFails_LeavesNoCopy()
+    {
+        Skill(Path.Combine("drafts", "line-count"));
+        var library = SkillLibrary.Read(_skills);
+        var mine = new Dictionary<string, SkillDraftHash> { ["line-count"] = library.HashOf("line-count")! };
+
+        Assert.Throws<InvalidOperationException>(() =>
+            library.Use<string>("line-count", mine, _ => throw new InvalidOperationException()));
+
+        Assert.That(Directory.EnumerateFileSystemEntries(Path.Combine(_skills, "drafts", ".staging")), Is.Empty);
+    }
+
     /// <summary>The drafts waiting on disk, each with its example, for <c>/skills</c>.</summary>
     [Test]
     public void TheDrafts_AreTheOnesWaiting()
@@ -207,6 +246,9 @@ public class SkillLibraryTests
     [Test]
     public void NoSkillsFolder_HasNoSkills() =>
         Assert.That(SkillLibrary.Read(Path.Combine(_skills, "none")).Approved, Is.Empty);
+
+    /// <summary>What state a found skill is in, or none.</summary>
+    private static SkillState? StateOf(Skill? skill) => skill?.State;
 
     /// <summary>A new draft of line-count, its script changed, that proves cleanly.</summary>
     private static SkillDraft NewLineCount() => new("line-count",
