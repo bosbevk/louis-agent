@@ -15,9 +15,10 @@ namespace LouisAgent.Api.Sessions.Facts;
 internal sealed class SessionChatFacts(AgentSessions sessions, OpenDoor door) : IChatFacts
 {
     /// <inheritdoc/>
-    public async Task<ChatFacts?> FindAsync(string session, CancellationToken cancellationToken = default)
+    public async Task<ChatFacts?> FindAsync(string session, SessionCaller caller,
+        CancellationToken cancellationToken = default)
     {
-        if (await sessions.GetAsync(session, SessionCaller.Operator, cancellationToken) is not { } chat) return null;
+        if (await sessions.GetAsync(session, caller, cancellationToken) is not { } chat) return null;
 
         return new ChatFacts(chat.Id, chat.FromAVisitor, door.TagsForTurn(chat.Id, chat.Tags));
     }

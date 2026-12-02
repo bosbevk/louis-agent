@@ -6,6 +6,7 @@ using LouisAgent.Api.Budgets.Asks;
 using LouisAgent.Api.Budgets.Check;
 using LouisAgent.Api.Budgets.Store;
 using LouisAgent.Api.Config;
+using LouisAgent.Api.Contracts;
 using LouisAgent.Api.Contracts.Budgets;
 using LouisAgent.Api.Contracts.Budgets.Asks;
 using LouisAgent.Api.Contracts.Budgets.Replies;
@@ -180,7 +181,8 @@ public class BudgetRoutesTests
     }
 
     /// <summary>
-    /// A visitor reads their own day by the session the door opened for them, with no key: their day's limit, and what they spent, nothing yet.
+    /// A visitor reads their own day by the session the door opened for them, with no key: their day's limit, and
+    /// what they spent, nothing yet.
     /// </summary>
     [Test]
     public async Task AVisitor_ReadsTheirOwnDay_ByTheirSession_WithoutTheKey()
@@ -273,7 +275,11 @@ public class BudgetRoutesTests
             JsonContent.Create(asking, options: SessionJson.SnakeCase));
         string reply = await opened.Content.ReadAsStringAsync();
         Assert.That(opened.StatusCode, Is.EqualTo(HttpStatusCode.Created), reply);
-        return JsonDocument.Parse(reply).RootElement.GetProperty("session_id").GetString()!;
+        var body = JsonDocument.Parse(reply).RootElement;
+        // A visitor's chat answers only to its secret, so the client sends it from now on, as the browser does.
+        if (body.GetProperty("secret").GetString() is { } secret)
+            client.DefaultRequestHeaders.Add(ApiHeaders.ChatSecret, secret);
+        return body.GetProperty("session_id").GetString()!;
     }
 
     /// <summary>

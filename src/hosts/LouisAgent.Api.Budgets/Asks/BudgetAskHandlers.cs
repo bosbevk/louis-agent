@@ -1,3 +1,4 @@
+using LouisAgent.Api.Sessions.Owners;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Api.Budgets.Check;
 using LouisAgent.Api.Budgets.Messages;
@@ -18,15 +19,13 @@ using StateAnswer = Microsoft.AspNetCore.Http.HttpResults.Results<
 namespace LouisAgent.Api.Budgets.Asks;
 
 /// <summary>
-/// A chat's own ask routes (F7.3): where it stands at its ask budgets, and going on. The owner's own chat at an ask
-/// budget goes on at its own word, which grants it one more of that budget's limit; a visitor's goes on once the
-/// site's owner approved; a chat no ask budget stops has nothing to go on from, and one that is gone isn't found.
+/// A chat's own ask routes, for whoever opened it: where it stands at its ask budgets, and going on past one. A chat
+/// that isn't there, or isn't the caller's, isn't found.
 /// </summary>
 /// <remarks>
 /// Information Expert (GRASP): the check already knows which budget stops a chat, so the routes ask it, by the chat
-/// alone, and nothing about the budget travels on the wire or in the address. Louis's pick (F7.3), over the budget's
-/// id on the stream and in the route, and over one ask per chat. Going on grants only while a budget stops the chat,
-/// so a second tap can't pile up grants. Guard clauses, each refusal its own early answer (ADR 0051).
+/// alone, and nothing about the budget travels on the wire or in the address. Going on grants only while a budget
+/// stops the chat, so a second tap can't pile up grants.
 /// </remarks>
 /// <param name="check">The budgets' check, which says which ask budget stops a chat now.</param>
 /// <param name="asks">The chats' asks.</param>
@@ -41,9 +40,9 @@ internal sealed class BudgetAskHandlers(
     TimeProvider clock)
 {
     /// <summary>Where the chat stands at its ask budgets, for the chat that checks while it waits.</summary>
-    public async Task<StateAnswer> StateAsync(string id, CancellationToken cancellationToken)
+    public async Task<StateAnswer> StateAsync(string id, HttpContext http, CancellationToken cancellationToken)
     {
-        if (await chats.FindAsync(id, cancellationToken) is not { } chat)
+        if (await chats.FindAsync(id, SessionCaller.Of(http), cancellationToken) is not { } chat)
             return TypedResults.NotFound();
 
         var reply = new BudgetAskReply(await StateOfAsync(chat, cancellationToken));
@@ -54,9 +53,9 @@ internal sealed class BudgetAskHandlers(
     /// Lets the chat go on past its ask budget: the owner's own grants itself one more of the limit, and a visitor's
     /// needs the owner's approval first.
     /// </summary>
-    public async Task<GoOnAnswer> GoOnAsync(string id, CancellationToken cancellationToken)
+    public async Task<GoOnAnswer> GoOnAsync(string id, HttpContext http, CancellationToken cancellationToken)
     {
-        if (await chats.FindAsync(id, cancellationToken) is not { } chat)
+        if (await chats.FindAsync(id, SessionCaller.Of(http), cancellationToken) is not { } chat)
             return TypedResults.NotFound();
 
         var state = await StateOfAsync(chat, cancellationToken);
@@ -106,7 +105,7 @@ internal sealed class BudgetAskHandlers(
 
     /// <summary>
     /// Gives the owner's own chat one more of the limit of the ask budget that stops it, only while its grants are
-    /// the ones read (FX273); false when nothing stops it any more or another grant came first.
+    /// the ones read; false when nothing stops it any more or another grant came first.
     /// </summary>
     private async Task<bool> GrantAsync(ChatFacts chat, CancellationToken cancellationToken)
     {

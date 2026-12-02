@@ -1,3 +1,4 @@
+using LouisAgent.Api.Sessions.Owners;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Api.Budgets.Check;
 using LouisAgent.Api.Budgets.Messages;
@@ -15,9 +16,9 @@ using AnswerAnswer = Microsoft.AspNetCore.Http.HttpResults.Results<
 namespace LouisAgent.Api.Budgets.Asks;
 
 /// <summary>
-/// The admin's ask routes (F7.3), behind the admin key: the asks waiting for the site's owner, each with what its
+/// The admin's ask routes, behind the admin key: the asks waiting for the site's owner, each with what its
 /// chat spent, and approving one, which gives the chat one more of the budget's limit, or refusing it. An ask is
-/// answered once. An ask of a chat that is gone is left out and dropped, as Louis picked: an unanswered ask stays
+/// answered once. An ask of a chat that is gone is left out and dropped: an unanswered ask stays
 /// until its chat is gone.
 /// </summary>
 /// <remarks>
@@ -57,7 +58,7 @@ internal sealed class BudgetAskAdminHandlers(BudgetCheck check, IBudgetAskStore 
 
     /// <summary>
     /// Answers the ask as given, once: not found for one nobody made or a gone chat's, refused for one already
-    /// answered. The store checks that it waits and answers it in one step (FX273), so of two answers at once, two
+    /// answered. The store checks that it waits and answers it in one step, so of two answers at once, two
     /// admins' or a double click's, one is kept and the other refused.
     /// </summary>
     private async Task<AnswerAnswer> AnswerAsync(string session, string budget, BudgetAskAnswer answer,
@@ -77,7 +78,8 @@ internal sealed class BudgetAskAdminHandlers(BudgetCheck check, IBudgetAskStore 
     private async Task<ChatFacts?> FindChatOrDropAskAsync(string session, string budget,
         CancellationToken cancellationToken)
     {
-        if (await chats.FindAsync(session, cancellationToken) is { } chat) return chat;
+        // The admin's key reaches every chat.
+        if (await chats.FindAsync(session, SessionCaller.Operator, cancellationToken) is { } chat) return chat;
 
         await asks.DeleteAsync(session, budget, cancellationToken);
         return null;

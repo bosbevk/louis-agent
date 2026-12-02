@@ -284,8 +284,6 @@ src/hosts/LouisAgent.Acp/Protocol/AcpCapabilities.cs
 src/hosts/LouisAgent.Acp/Protocol/StoppableLineReader.cs
 src/hosts/LouisAgent.Acp/Turns/AcpSession.cs
 src/hosts/LouisAgent.Acp/Turns/ToolCards.cs
-src/hosts/LouisAgent.Api.Budgets/Asks/BudgetAskAdminHandlers.cs
-src/hosts/LouisAgent.Api.Budgets/Asks/BudgetAskHandlers.cs
 src/hosts/LouisAgent.Api.Budgets/Asks/IBudgetAskStore.cs
 src/hosts/LouisAgent.Api.Budgets/Asks/InMemoryBudgetAskStore.cs
 src/hosts/LouisAgent.Api.Budgets/Asks/Mongo/BudgetAskDocument.cs
@@ -332,7 +330,6 @@ src/hosts/LouisAgent.Api/Messages/Holes/Turns/AccountLimitUntilHoles.cs
 src/hosts/LouisAgent.Api/Messages/Holes/Turns/TurnRefusedBusyHoles.cs
 src/hosts/LouisAgent.Api/Sessions/Budgets/TurnWarnings.cs
 src/hosts/LouisAgent.Api/Sessions/Facts/ChatFacts.cs
-src/hosts/LouisAgent.Api/Sessions/Facts/IChatFacts.cs
 src/hosts/LouisAgent.Api/Sessions/Log/TurnLog.cs
 src/hosts/LouisAgent.Api/Sessions/Log/TurnLogRecord.cs
 src/hosts/LouisAgent.Api/Sessions/Opening/LookupChecks.cs
@@ -608,9 +605,7 @@ src/tests/hosts/LouisAgent.Acp.Tests/Protocol/JsonRpcWriterTests.cs
 src/tests/hosts/LouisAgent.Acp.Tests/Turns/ToolCardsTests.cs
 src/tests/hosts/LouisAgent.Api.Budgets.IntegrationTests/Asks/Mongo/MongoBudgetAskStoreTests.cs
 src/tests/hosts/LouisAgent.Api.Budgets.Testing/Asks/BudgetAskStoreContract.cs
-src/tests/hosts/LouisAgent.Api.Budgets.Testing/Asks/KnownChats.cs
 src/tests/hosts/LouisAgent.Api.Budgets.Tests/Asks/BudgetAskAdminHandlersTests.cs
-src/tests/hosts/LouisAgent.Api.Budgets.Tests/Asks/BudgetAskHandlersTests.cs
 src/tests/hosts/LouisAgent.Api.Budgets.Tests/Asks/Mongo/BudgetAskDocumentTests.cs
 src/tests/hosts/LouisAgent.Api.Budgets.Tests/BudgetUseTests.cs
 src/tests/hosts/LouisAgent.Api.Budgets.Tests/BudgetsTestPrompts.cs
@@ -641,7 +636,6 @@ src/tests/hosts/LouisAgent.Api.Tests/Endpoints/Routing/ApiStartupTests.cs
 src/tests/hosts/LouisAgent.Api.Tests/Messages/ApiErrorMessageHolesTests.cs
 src/tests/hosts/LouisAgent.Api.Tests/Sessions/ApiRoleNamingTests.cs
 src/tests/hosts/LouisAgent.Api.Tests/Sessions/DelegationToolsetsTests.cs
-src/tests/hosts/LouisAgent.Api.Tests/Sessions/Facts/ChatFactsTests.cs
 src/tests/hosts/LouisAgent.Api.Tests/Sessions/Opening/SessionRequestTests.cs
 src/tests/hosts/LouisAgent.Api.Tests/Sessions/Requests/CreateSessionRequestTests.cs
 src/tests/hosts/LouisAgent.Api.Tests/Sessions/SessionCreatedTests.cs
