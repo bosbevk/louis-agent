@@ -1,0 +1,63 @@
+{
+  "kind": "cards",
+  "title": "F41.3.2 Typed drafts: the skill, the first typed draft",
+  "caption": "The agent's skill becomes one typed draft that code checks in stages, every problem of the first failing stage at once; it is proved aside and published only whole; the person's decision carries the draft's hash, which they can read the draft by; and a trap eval measures the rounds to a clean draft before and after.",
+  "cards": {
+    "rows": [
+      {
+        "cards": [
+          {
+            "id": "drafts",
+            "icon": "checks",
+            "title": "F41.3.2 Typed drafts",
+            "code": "CreateSkill(SkillDraft draft)",
+            "look": "highlight",
+            "text": "A skill the agent proposes is a record checked in four stages; a problem is finished text with its field and the options that would do."
+          }
+        ]
+      },
+      {
+        "cards": [
+          {
+            "id": "contract",
+            "icon": "box",
+            "title": "The contract",
+            "code": "DraftProblem",
+            "text": "In LouisAgent.Abstractions, all a stage hands back, so the bill checker's dispute can use it without knowing skills."
+          },
+          {
+            "id": "stages",
+            "icon": "shield",
+            "title": "The stages, proved aside",
+            "code": "SkillReader.Problems, drafts/.staging",
+            "text": "The name, the files, the example's arguments, the run; a failed draft never touches the waiting one."
+          },
+          {
+            "id": "hash",
+            "icon": "tag",
+            "title": "The decision bound",
+            "code": "/skills word-count, /approve word-count 3f9a1c2e",
+            "text": "The card and the typed command carry the draft's hash; a decision on a draft that changed is refused."
+          },
+          {
+            "id": "trap",
+            "icon": "chart",
+            "title": "The trap eval",
+            "code": "skill-traps.eval.json",
+            "text": "One request with several mistakes, run on today's code and on typed drafts; the rounds counted from the run files."
+          }
+        ]
+      },
+      {
+        "cards": [
+          {
+            "id": "after",
+            "icon": "file",
+            "title": "And F41 closes",
+            "text": "The coding and triage evals recorded again, ADR 0138's wording on its yes, the write-ups, and F41's plans folded."
+          }
+        ]
+      }
+    ]
+  }
+}
