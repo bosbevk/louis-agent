@@ -36,7 +36,7 @@ public static class AppSettingsDefaults
     public static string Render(IEnumerable<BoundSection> sections, JsonObject? kept = null)
     {
         var file = new JsonObject();
-        foreach (var bound in sections.DistinctBy(bound => bound.Section))
+        foreach (var bound in Sections.DropRepeats(sections))
         {
             var holder = SectionIn(file, bound.Section);
             var options = Activator.CreateInstance(bound.Options)!;

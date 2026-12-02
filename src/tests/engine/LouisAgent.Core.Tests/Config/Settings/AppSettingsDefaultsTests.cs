@@ -48,4 +48,39 @@ public class AppSettingsDefaultsTests
         Assert.That(() => AppSettingsDefaults.Render(Models, kept),
             Throws.InvalidOperationException.With.Message.Contains("ollama").And.Message.Contains("Modle"));
     }
+
+    /// <summary>
+    /// Two settings types bound to one section stop the file being written, naming the section and both types, so
+    /// neither is left out of the file without a word.
+    /// </summary>
+    [Test]
+    public void TwoTypesOnOneSection_Fail_NamingTheSectionAndBoth()
+    {
+        BoundSection[] shared = [new("Shared", typeof(OneOptions)), new("Shared", typeof(OtherOptions))];
+
+        Assert.That(() => AppSettingsDefaults.Render(shared), Throws.InvalidOperationException
+            .With.Message.Contains("Shared").And.Message.Contains(nameof(OneOptions))
+            .And.Message.Contains(nameof(OtherOptions)));
+    }
+
+    /// <summary>One type bound to its section twice is written once, as bound once.</summary>
+    [Test]
+    public void OneTypeBoundTwice_IsWrittenOnce()
+    {
+        var once = new BoundSection("Shared", typeof(OneOptions));
+
+        Assert.That(AppSettingsDefaults.Render([once, once]), Is.EqualTo(AppSettingsDefaults.Render([once])));
+    }
+
+    /// <summary>A settings type with one setting.</summary>
+    private sealed class OneOptions
+    {
+        public int Count { get; set; } = 1;
+    }
+
+    /// <summary>Another settings type, with a setting of its own.</summary>
+    private sealed class OtherOptions
+    {
+        public string Name { get; set; } = "other";
+    }
 }

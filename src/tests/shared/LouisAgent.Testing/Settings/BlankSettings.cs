@@ -59,8 +59,7 @@ public static class BlankSettings
         var sections = ComposedSections.Of(builder, compose);
         builder.Configuration.AddInMemoryCollection(keys);
         using var services = builder.Services.BuildServiceProvider();
-        return sections.DistinctBy(bound => bound.Section)
-            .ToDictionary(bound => bound.Section, bound => Read(services, bound));
+        return Sections.DropRepeats(sections).ToDictionary(bound => bound.Section, bound => Read(services, bound));
     }
 
     /// <summary>A section's finished settings as JSON, or the reason they can't be had.</summary>

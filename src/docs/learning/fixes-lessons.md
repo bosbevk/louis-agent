@@ -1298,6 +1298,18 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX321 · A record that promises "everything" can't drop anything quietly
+
+Each program's `appsettings.json` is a golden file written from the sections its host binds, and its promise is that
+every setting the host can be given is in it. The writer, and the test that a blank means none, both kept the first
+type bound to each section and passed over the rest. Today every section has one type, so nothing was lost. But the
+day two parts bound one section, one type's settings would have gone missing from the file and from the check, with
+every test still green. Keeping a type bound twice once is right, since that repeat is harmless. Two types on one
+section is a mistake to say out loud, so both helpers now fail and name the section and both types, through one
+small check they share. The lesson is that a mechanism that claims to be complete should fail on the case it can't
+represent, not choose for you. Skill 18 (testing and shipping: a generated record fails loud rather than quietly
+choose).
+
 ## FX320 · A rule test sees only the parts that go through the door it watches
 
 Before CL81, Rider's three settings came from environment variables, and a blank one counted as unset, so a blank
