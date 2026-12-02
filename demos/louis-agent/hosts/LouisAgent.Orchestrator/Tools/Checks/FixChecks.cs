@@ -23,7 +23,11 @@ namespace LouisAgent.Orchestrator.Tools.Checks;
 /// this one checks the work.
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0034-code-a-person-can-maintain.md">ADR 0034: code a person can maintain</seealso>
-internal sealed class FixChecks(OrchestratorOptions options, IReadOnlySet<string> methods, CommsLog comms)
+internal sealed class FixChecks(
+    OrchestratorOptions options,
+    ChildAccount account,
+    IReadOnlySet<string> methods,
+    CommsLog comms)
 {
     private static readonly ILogger Log = AgentLogging.For<FixChecks>();
     private static readonly TimeSpan DotNetTimeout = TimeSpan.FromMinutes(5);
@@ -34,7 +38,7 @@ internal sealed class FixChecks(OrchestratorOptions options, IReadOnlySet<string
     /// <summary>How much of the test run's output the model reads, enough for its summary.</summary>
     private const int TestsTail = 2500;
 
-    private readonly ServiceRepository _repository = new(options);
+    private readonly ServiceRepository _repository = new(options, account);
 
     /// <summary>Checks a commit louis-agent says it made, in the service's own repository.</summary>
     [Description(
@@ -92,7 +96,7 @@ internal sealed class FixChecks(OrchestratorOptions options, IReadOnlySet<string
         var replayLog = Path.Combine(options.StateDirectory, "replay-errors.jsonl");
         var replayEnvironment = new Dictionary<string, string> { ["ERROR_LOG_PATH"] = replayLog };
         var run = ProcessRunner.Run("dotnet", ["run", "--project", options.ServiceProject, "--", method, order],
-            options.ServiceRoot, DotNetTimeout, ChildAccount.Host, environment: replayEnvironment);
+            options.ServiceRoot, DotNetTimeout, account, environment: replayEnvironment);
         string response = LastLine(run.Output, "200 ", "500 ") ?? ProcessRunner.Tail(run.Output, ResponseTail);
         var responded = new ResultHoles(response);
         Info(OrchestratorLogMessage.Result, responded);
@@ -106,7 +110,7 @@ internal sealed class FixChecks(OrchestratorOptions options, IReadOnlySet<string
     public string RunServiceTests()
     {
         Info(OrchestratorLogMessage.RunningTests);
-        var run = ProcessRunner.Run("dotnet", ["test"], options.ServiceRoot, DotNetTimeout, ChildAccount.Host);
+        var run = ProcessRunner.Run("dotnet", ["test"], options.ServiceRoot, DotNetTimeout, account);
         var exitCode = new ExitCodeHoles(run.ExitCode);
         string summary = LastLine(run.Output, "Passed!", "Failed!") ??
                          MessageText.Format(OrchestratorToolMessage.ExitCode, exitCode);

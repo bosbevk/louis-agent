@@ -83,8 +83,8 @@ var currency = new CostsShownInHoles(display);
 Log(OrchestratorLogMessage.CostsShownIn, currency);
 
 var comms = new CommsLog(options.CommsLogPath, display);
-var tools = new ServiceTools(options, feed, louisAgent, methods, comms);
-var checks = new FixChecks(options, methods, comms);
+var tools = new ServiceTools(options, agentOptions.Scripts.Account, feed, louisAgent, methods, comms);
+var checks = new FixChecks(options, agentOptions.Scripts.Account, methods, comms);
 var clientFactory =
     new LlmClientFactory([AnthropicProvider.Instance, OllamaProvider.Instance, OpenAiCompatibleProvider.Instance]);
 var engine = AgentEngine.CreateBuilder(skills, clientFactory.Create(llm), agentOptions, coreSettings.Limits)

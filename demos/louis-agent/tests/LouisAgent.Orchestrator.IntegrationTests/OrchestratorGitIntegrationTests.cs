@@ -1,3 +1,4 @@
+using LouisAgent.Abstractions.Tools;
 using System.Diagnostics;
 using LouisAgent.Core.Pricing.Rates;
 using LouisAgent.Core.Usage.Records;
@@ -118,11 +119,11 @@ public class OrchestratorGitIntegrationTests
     private ServiceTools Tools(JsonLinesErrorFeed feed)
     {
         var client = new LouisAgentClient(new HttpClient { BaseAddress = new Uri("http://127.0.0.1:1") }, null);
-        return new ServiceTools(Options(), feed, client, Methods, Comms());
+        return new ServiceTools(Options(), ChildAccount.Host, feed, client, Methods, Comms());
     }
 
     /// <summary>The checks of a fix, over the same repository and methods.</summary>
-    private FixChecks Checks() => new(Options(), Methods, Comms());
+    private FixChecks Checks() => new(Options(), ChildAccount.Host, Methods, Comms());
 
     /// <summary>Runs git in the repository and hands back what it printed.</summary>
     private string Git(params string[] args)

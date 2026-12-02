@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Text.Json;
 using LouisAgent.Abstractions.Logging;
 using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Tools;
 using LouisAgent.Choices;
 using LouisAgent.Core.Logging;
 using LouisAgent.Core.Usage.Records;
@@ -28,6 +29,7 @@ namespace LouisAgent.Orchestrator.Tools;
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0034-code-a-person-can-maintain.md">ADR 0034: code a person can maintain</seealso>
 internal sealed class ServiceTools(
     OrchestratorOptions options,
+    ChildAccount account,
     JsonLinesErrorFeed feed,
     LouisAgentClient louisAgent,
     IReadOnlySet<string> methods,
@@ -36,7 +38,7 @@ internal sealed class ServiceTools(
     private static readonly ILogger Log = AgentLogging.For<ServiceTools>();
     private const int MaxFixFollowUps = 3;
 
-    private readonly ServiceRepository _repository = new(options);
+    private readonly ServiceRepository _repository = new(options, account);
     private readonly StateFiles _files = new(options.StateDirectory);
     private readonly HashSet<string> _fixRequested = [];
 

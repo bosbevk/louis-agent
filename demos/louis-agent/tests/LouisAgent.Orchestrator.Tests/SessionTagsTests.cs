@@ -1,3 +1,4 @@
+using LouisAgent.Abstractions.Tools;
 using System.Net;
 using LouisAgent.Core.Config.Limits;
 using System.Text.Json;
@@ -115,7 +116,7 @@ public class SessionTagsTests
             SkillsDirectory = Path.Combine(_dir, "Skills"),
         };
         var client = new LouisAgentClient(new HttpClient { BaseAddress = new Uri("http://127.0.0.1:1") }, null);
-        return new ServiceTools(options,
+        return new ServiceTools(options, ChildAccount.Host,
             new JsonLinesErrorFeed(Path.Combine(_dir, "errors.jsonl"), options.StateDirectory),
             client,
             new HashSet<string> { "order-total" }, new CommsLog(Path.Combine(_dir, "agent-comms.md")));

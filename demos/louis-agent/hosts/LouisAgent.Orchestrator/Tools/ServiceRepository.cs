@@ -18,7 +18,7 @@ namespace LouisAgent.Orchestrator.Tools;
 /// </summary>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0004-arguments-as-data.md">ADR 0004: arguments as data</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0057-regex-is-the-last-option.md">ADR 0057: a regular expression is the last option</seealso>
-internal sealed class ServiceRepository(OrchestratorOptions options)
+internal sealed class ServiceRepository(OrchestratorOptions options, ChildAccount account)
 {
     private static readonly ILogger Log = AgentLogging.For<ServiceRepository>();
     private static readonly TimeSpan GitTimeout = TimeSpan.FromSeconds(30);
@@ -126,5 +126,5 @@ internal sealed class ServiceRepository(OrchestratorOptions options)
 
     /// <summary>Runs git in the service's repository, as the orchestrator's own user.</summary>
     private ProcessRunner.Result Git(params string[] args) =>
-        ProcessRunner.Run("git", args, options.ServiceRoot, GitTimeout, ChildAccount.Host);
+        ProcessRunner.Run("git", args, options.ServiceRoot, GitTimeout, account);
 }
