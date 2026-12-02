@@ -90,7 +90,7 @@ public class SkillDecisionHandlersTests
         {
             Assert.That(decided.StatusCode, Is.EqualTo(HttpStatusCode.OK));
             Assert.That(receipt?.Status, Is.EqualTo(SkillDecisionStatus.Decided));
-            Assert.That(session.Conversation.Drafts, Does.Contain(name));
+            Assert.That(session.Conversation.Drafts.Keys, Does.Contain(name));
         });
     }
 

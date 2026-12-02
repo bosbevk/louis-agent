@@ -1,13 +1,11 @@
 using LouisAgent.Abstractions.Logging;
-using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Prompts;
 using LouisAgent.Choices;
 using LouisAgent.Core.Logging;
-using LouisAgent.Core.Messages;
-using LouisAgent.Core.Messages.Holes.Drafts;
 using LouisAgent.Core.Prompting.Headers.Agent.Reading;
 using LouisAgent.Core.Prompting.Messages;
 using LouisAgent.Core.Prompting.Messages.Holes.Library;
+using LouisAgent.SessionStream.Wire.Replies.Skills;
 using Microsoft.Extensions.Logging;
 
 namespace LouisAgent.Core.Prompting.Headers.Agent.Library;
@@ -16,14 +14,24 @@ namespace LouisAgent.Core.Prompting.Headers.Agent.Library;
 /// The skills an engine has: every skill folder in the skills folder but <c>drafts/</c>, approved, in name
 /// order, so what a chat is shown is the same on every run and its cached prompt holds. A folder with no
 /// <c>SKILL.md</c> isn't a skill and is passed over; a skill that won't read is logged with its reason and left out, so
-/// one broken skill never keeps the others from a chat.
+/// one broken skill never keeps the others from a chat. A decision about a draft holds only for the version the person
+/// read, named by its hash.
 /// </summary>
+/// <remarks>
+/// Optimistic Offline Lock: the person reads a draft with no lock held, and the decision carries the hash of what they
+/// read; the library checks it against the draft on disk and acts in one step, under the lock a new draft's publish
+/// takes too, so a draft replaced while the person read is never decided on the old one's hash.
+/// </remarks>
 /// <seealso href="https://agentskills.io/specification">Agent Skills: the specification</seealso>
+/// <seealso href="https://martinfowler.com/eaaCatalog/optimisticOfflineLock.html">Fowler: Optimistic Offline Lock</seealso>
 public sealed class SkillLibrary
 {
     private static readonly ILogger Log = AgentLogging.For<SkillLibrary>();
 
     private readonly string _skillsFolder;
+
+    /// <summary>Held while a draft is published, checked and decided on, or dropped.</summary>
+    private readonly Lock _drafts = new();
 
     private SkillLibrary(string skillsFolder)
     {
@@ -40,19 +48,28 @@ public sealed class SkillLibrary
     /// </summary>
     public event Action? Changed;
 
+    /// <summary>The skills folder this library reads.</summary>
+    internal string Folder => _skillsFolder;
+
     /// <summary>
-    /// The skill a chat may use by this name: an approved one, or a draft only when the chat keeps it, read
-    /// fresh from its folder, so another chat's draft is never found.
+    /// The skill a chat may use by this name: an approved one, or a draft only when the chat kept that version of it,
+    /// read fresh from its folder, so another chat's draft, or one changed since, is never found.
     /// </summary>
     /// <param name="name">The skill's name.</param>
-    /// <param name="ownDrafts">The names of the drafts the asking chat made.</param>
-    public Skill? Find(string name, IReadOnlySet<string> ownDrafts)
+    /// <param name="ownDrafts">The drafts the asking chat kept, each with the hash of the version it kept.</param>
+    public Skill? Find(string name, IReadOnlyDictionary<string, SkillDraftHash> ownDrafts)
     {
         if (Approved.FirstOrDefault(skill => skill.Name == name) is { } approved) return approved;
-        if (!ownDrafts.Contains(name)) return null;
+        if (!ownDrafts.TryGetValue(name, out var kept) || HashOf(name) != kept) return null;
 
+        return SkillReader.Read(Path.Combine(_skillsFolder, SkillFiles.DraftSkill(name)), SkillState.Drafted);
+    }
+
+    /// <summary>The hash of the draft waiting by this name; none when no draft has it.</summary>
+    public SkillDraftHash? HashOf(string name)
+    {
         string draft = Path.Combine(_skillsFolder, SkillFiles.DraftSkill(name));
-        return Directory.Exists(draft) ? SkillReader.Read(draft, SkillState.Drafted) : null;
+        return Directory.Exists(draft) ? SkillDraftHash.Of(name, draft) : null;
     }
 
     /// <summary>The drafts waiting in the skills folder, by name, for <c>/skills</c>.</summary>
@@ -63,32 +80,64 @@ public sealed class SkillLibrary
     public bool IsDraft(string name) => Directory.Exists(Path.Combine(_skillsFolder, SkillFiles.DraftSkill(name)));
 
     /// <summary>
-    /// Approves a draft: its folder moves up a level, replacing an approved skill of its name, so it is
-    /// approved at once, for every chat; none when there is no draft by this name.
+    /// Approves the version of a draft this hash names: its folder moves up a level, replacing an approved skill of its
+    /// name, so it is approved at once, for every chat. Refused when the draft waiting is another version.
     /// </summary>
-    public string? Approve(string name)
+    public SkillDecisionStatus Approve(string name, string? hash)
     {
-        string draft = Path.Combine(_skillsFolder, SkillFiles.DraftSkill(name));
-        if (!Directory.Exists(draft)) return null;
+        lock (_drafts)
+        {
+            var match = MatchOf(name, hash);
+            if (match != SkillDecisionStatus.Decided) return match;
 
-        string approved = Path.Combine(_skillsFolder, SkillFiles.ApprovedSkill(name));
-        if (Directory.Exists(approved)) Directory.Delete(approved, recursive: true);
-        Directory.Move(draft, approved);
+            string approved = Path.Combine(_skillsFolder, SkillFiles.ApprovedSkill(name));
+            if (Directory.Exists(approved)) Directory.Delete(approved, recursive: true);
+            Directory.Move(Path.Combine(_skillsFolder, SkillFiles.DraftSkill(name)), approved);
+        }
+
         Reload();
-
-        var done = new DraftApprovedHoles(name);
-        return MessageText.Format(UserText.DraftApproved, done);
+        return SkillDecisionStatus.Decided;
     }
 
-    /// <summary>Rejects a draft: its folder is deleted; none when there is no draft by this name.</summary>
-    public string? Reject(string name)
+    /// <summary>
+    /// Keeps the version of a draft this hash names for a chat: <paramref name="keep"/> is given its hash while no new
+    /// draft of its name can be published. Refused when the draft waiting is another version.
+    /// </summary>
+    public SkillDecisionStatus Keep(string name, string? hash, Action<SkillDraftHash> keep)
+    {
+        lock (_drafts)
+        {
+            var match = MatchOf(name, hash);
+            if (match == SkillDecisionStatus.Decided) keep(HashOf(name)!);
+            return match;
+        }
+    }
+
+    /// <summary>Rejects a draft, whichever version waits: its folder is deleted.</summary>
+    public SkillDecisionStatus Reject(string name)
     {
         string draft = Path.Combine(_skillsFolder, SkillFiles.DraftSkill(name));
-        if (!Directory.Exists(draft)) return null;
+        lock (_drafts)
+        {
+            if (!Directory.Exists(draft)) return SkillDecisionStatus.NoDraft;
 
-        Directory.Delete(draft, recursive: true);
-        var done = new DraftRejectedHoles(name);
-        return MessageText.Format(UserText.DraftRejected, done);
+            Directory.Delete(draft, recursive: true);
+            return SkillDecisionStatus.Decided;
+        }
+    }
+
+    /// <summary>
+    /// A proved draft, in its staging folder, takes the place of a waiting one of its name: the old moved aside into
+    /// the staging folder, which goes with it, and the new moved in.
+    /// </summary>
+    internal void Publish(string staging, string name, string replacedFolder)
+    {
+        string draft = Path.Combine(_skillsFolder, SkillFiles.DraftSkill(name));
+        lock (_drafts)
+        {
+            if (Directory.Exists(draft)) Directory.Move(draft, Path.Combine(staging, replacedFolder));
+            Directory.Move(Path.Combine(staging, name), draft);
+        }
     }
 
     /// <summary>
@@ -100,6 +149,17 @@ public sealed class SkillLibrary
         Approved = SkillsIn(_skillsFolder, SkillState.Approved);
         Changed?.Invoke();
     }
+
+    /// <summary>
+    /// Whether a decision with this hash may go ahead: decided when it names the draft waiting, no draft when none
+    /// waits, changed when the one waiting is another version or no hash was given.
+    /// </summary>
+    private SkillDecisionStatus MatchOf(string name, string? hash) => HashOf(name) switch
+    {
+        null => SkillDecisionStatus.NoDraft,
+        var waiting when waiting.Value == hash => SkillDecisionStatus.Decided,
+        _ => SkillDecisionStatus.Changed
+    };
 
     /// <summary>The library of this skills folder; an empty one when the folder isn't there.</summary>
     public static SkillLibrary Read(string skillsFolder) => new(skillsFolder);

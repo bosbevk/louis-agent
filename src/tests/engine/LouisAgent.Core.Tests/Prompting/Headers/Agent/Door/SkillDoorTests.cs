@@ -18,7 +18,8 @@ public class SkillDoorTests
     private const string Parameters =
         """{ "type": "object", "properties": { "text": { "type": "string" } }, "required": ["text"] }""";
 
-    private static readonly IReadOnlySet<string> NoDrafts = new HashSet<string>();
+    private static readonly IReadOnlyDictionary<string, SkillDraftHash> NoDrafts =
+        new Dictionary<string, SkillDraftHash>();
 
     private string _skills = "";
 
@@ -63,8 +64,9 @@ public class SkillDoorTests
     public void AnUnknownName_ListsWhatThisChatMayUse()
     {
         Skill(Path.Combine("drafts", "line-count"));
+        var mine = new Dictionary<string, SkillDraftHash> { ["line-count"] = new("0") };
 
-        string answer = Door().Use("letter-count", null, new HashSet<string> { "line-count" });
+        string answer = Door().Use("letter-count", null, mine);
 
         Assert.That(answer, Does.Contain("letter-count").And.Contain("word-count").And.Contain("line-count"));
     }

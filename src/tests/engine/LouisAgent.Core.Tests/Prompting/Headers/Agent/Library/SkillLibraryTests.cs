@@ -1,5 +1,12 @@
+using System.Text.Json;
+using LouisAgent.Abstractions.Tools;
+using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Prompting.Headers.Agent;
+using LouisAgent.Core.Prompting.Headers.Agent.Drafting;
 using LouisAgent.Core.Prompting.Headers.Agent.Library;
+using LouisAgent.Core.Prompting.Headers.Agent.Running;
+using LouisAgent.Core.Prompting.Languages;
+using LouisAgent.SessionStream.Wire.Replies.Skills;
 
 namespace LouisAgent.Core.Tests.Prompting.Headers.Agent.Library;
 
@@ -47,7 +54,7 @@ public class SkillLibraryTests
         Skill(Path.Combine("drafts", "line-count"));
         Skill(Path.Combine("drafts", "char-count"));
         var library = SkillLibrary.Read(_skills);
-        var mine = new HashSet<string> { "line-count" };
+        var mine = new Dictionary<string, SkillDraftHash> { ["line-count"] = library.HashOf("line-count")! };
 
         Assert.Multiple(() =>
         {
@@ -59,8 +66,8 @@ public class SkillLibraryTests
     }
 
     /// <summary>
-    /// Approving a draft moves its folder up, so it is approved at once, for every chat; rejecting one
-    /// deletes it; a name with no draft is left to the old commands.
+    /// Approving a draft with its hash moves its folder up, so it is approved at once, for every chat; rejecting one
+    /// deletes it; a name with no draft has nothing to decide.
     /// </summary>
     [Test]
     public void Approving_MovesTheDraftUp_AndRejecting_DeletesIt()
@@ -69,18 +76,89 @@ public class SkillLibraryTests
         Skill(Path.Combine("drafts", "char-count"));
         var library = SkillLibrary.Read(_skills);
 
-        string? approved = library.Approve("line-count");
-        string? rejected = library.Reject("char-count");
+        var approved = library.Approve("line-count", library.HashOf("line-count")!.Value);
+        var rejected = library.Reject("char-count");
 
         Assert.Multiple(() =>
         {
-            Assert.That(approved, Does.Contain("line-count"));
-            Assert.That(rejected, Does.Contain("char-count"));
+            Assert.That((approved, rejected), Is.EqualTo((SkillDecisionStatus.Decided, SkillDecisionStatus.Decided)));
             Assert.That(library.Approved.Select(s => s.Name), Is.EqualTo(new[] { "line-count" }));
             Assert.That(Directory.Exists(Path.Combine(_skills, "drafts", "line-count")), Is.False);
             Assert.That(Directory.Exists(Path.Combine(_skills, "drafts", "char-count")), Is.False);
-            Assert.That((library.Approve("none"), library.Reject("none")), Is.EqualTo(((string?)null, (string?)null)));
+            Assert.That((library.Approve("none", "0"), library.Reject("none")),
+                Is.EqualTo((SkillDecisionStatus.NoDraft, SkillDecisionStatus.NoDraft)));
         });
+    }
+
+    /// <summary>
+    /// An approval for another version of the draft than the one waiting, or for none, is refused, and the draft
+    /// stays where it is, waiting.
+    /// </summary>
+    [TestCase("0000000000000000000000000000000000000000000000000000000000000000")]
+    [TestCase(null)]
+    public void AnApprovalForAnotherVersion_IsRefused_AndTheDraftWaits(string? hash)
+    {
+        Skill(Path.Combine("drafts", "line-count"));
+        var library = SkillLibrary.Read(_skills);
+
+        var answer = library.Approve("line-count", hash);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(answer, Is.EqualTo(SkillDecisionStatus.Changed));
+            Assert.That(library.Approved, Is.Empty);
+            Assert.That(library.HashOf("line-count"), Is.Not.Null);
+        });
+    }
+
+    /// <summary>
+    /// A draft a chat kept, replaced on disk by another of its name, isn't that chat's any more: the chat kept what
+    /// it was shown, and the new one waits for its own decision.
+    /// </summary>
+    [Test]
+    public void AKeptDraftThatChanged_IsNoLongerTheChats()
+    {
+        Skill(Path.Combine("drafts", "line-count"));
+        var library = SkillLibrary.Read(_skills);
+        var mine = new Dictionary<string, SkillDraftHash> { ["line-count"] = library.HashOf("line-count")! };
+
+        File.WriteAllText(Path.Combine(_skills, "drafts", "line-count", "scripts", "run.py"), "print(2)");
+
+        Assert.That(library.Find("line-count", mine), Is.Null);
+    }
+
+    /// <summary>
+    /// An approval and a new draft of the same name, at the same moment, never approve the new draft on the old
+    /// draft's hash: whichever goes first, what is approved is what the hash was taken of.
+    /// </summary>
+    [Test]
+    public void AnApprovalRacingANewDraft_NeverApprovesTheNewOne()
+    {
+        for (int round = 0; round < 50; round++)
+        {
+            Directory.Delete(_skills, recursive: true);
+            Skill(Path.Combine("drafts", "line-count"));
+            var library = SkillLibrary.Read(_skills);
+            var old = library.HashOf("line-count")!;
+            var drafting = new SkillDrafting(library, new SkillRunner(Answering, new HostLimits()));
+            using var start = new Barrier(2);
+
+            var approving = Task.Run(() =>
+            {
+                start.SignalAndWait();
+                return library.Approve("line-count", old.Value);
+            });
+            var publishing = Task.Run(() =>
+            {
+                start.SignalAndWait();
+                return drafting.Draft(NewLineCount());
+            });
+            Task.WaitAll(approving, publishing);
+
+            string approved = Path.Combine(_skills, "line-count");
+            if (approving.Result != SkillDecisionStatus.Decided) continue;
+            Assert.That(SkillDraftHash.Of("line-count", approved), Is.EqualTo(old), $"round {round}");
+        }
     }
 
     /// <summary>The drafts waiting on disk, each with its example, for <c>/skills</c>.</summary>
@@ -104,7 +182,7 @@ public class SkillLibraryTests
         {
             Assert.That(library.Drafts, Is.Empty);
             Assert.That(library.Approved, Is.Empty);
-            Assert.That(library.Find("line-count", new HashSet<string> { "line-count" }), Is.Null);
+            Assert.That(library.HashOf("line-count"), Is.Null);
         });
     }
 
@@ -112,6 +190,19 @@ public class SkillLibraryTests
     [Test]
     public void NoSkillsFolder_HasNoSkills() =>
         Assert.That(SkillLibrary.Read(Path.Combine(_skills, "none")).Approved, Is.Empty);
+
+    /// <summary>A new draft of line-count, its script changed, that proves cleanly.</summary>
+    private static SkillDraft NewLineCount() => new("line-count",
+        "---\nname: line-count\ndescription: Counts.\nmetadata:\n  script: scripts/run.py\n---\n# Count\n",
+        """{ "type": "object", "properties": {} }""", "print(3)", JsonDocument.Parse("{}").RootElement);
+
+    /// <summary>A script run that prints a line and ends cleanly.</summary>
+    private static readonly ScriptRun Answering =
+        (ScriptLanguage _, string _, string _, TimeSpan _, out string? notInstalled) =>
+        {
+            notInstalled = null;
+            return new ProcessRunner.Result(0, "3", false);
+        };
 
     /// <summary>A skill's folder, good unless told to leave out its parameters.</summary>
     private void Skill(string folder, bool withParameters = true)

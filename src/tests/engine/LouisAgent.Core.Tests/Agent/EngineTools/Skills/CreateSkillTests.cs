@@ -6,6 +6,7 @@ using LouisAgent.Core.Agent.EngineTools.Skills;
 using LouisAgent.Core.Agent.Tools;
 using LouisAgent.Core.Agent.Turns;
 using LouisAgent.Core.Prompting.Headers.Agent.Drafting;
+using LouisAgent.Core.Prompting.Headers.Agent.Library;
 using LouisAgent.Core.Prompting.Headers.Agent.Running;
 using LouisAgent.Core.Prompting.Languages;
 using Microsoft.Extensions.AI;
@@ -128,7 +129,7 @@ public class CreateSkillTests
     }
 
     /// <summary>The tool over this test's skills folder, every script answering 2.</summary>
-    private SkillMakingTools Tools() => new(() => new SkillDrafting(_skills,
+    private SkillMakingTools Tools() => new(() => new SkillDrafting(SkillLibrary.Read(_skills),
         new SkillRunner((ScriptLanguage _, string _, string _, TimeSpan _, out string? notInstalled) =>
         {
             notInstalled = null;

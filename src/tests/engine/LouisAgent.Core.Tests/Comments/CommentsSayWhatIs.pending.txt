@@ -151,7 +151,6 @@ src/engine/LouisAgent.Core/Agent/Turns/Pacing/PacedStream.cs
 src/engine/LouisAgent.Core/Agent/Turns/Pacing/WaitingText.cs
 src/engine/LouisAgent.Core/Agent/Turns/ToolCallText.cs
 src/engine/LouisAgent.Core/Agent/Turns/TurnEnding.cs
-src/engine/LouisAgent.Core/Agent/Turns/TurnTools.cs
 src/engine/LouisAgent.Core/Config/CacheLifetime.cs
 src/engine/LouisAgent.Core/Delegation/Addresses/AddressedAgent.cs
 src/engine/LouisAgent.Core/Delegation/Addresses/Peers/PeerIdentities.cs

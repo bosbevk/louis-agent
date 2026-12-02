@@ -256,10 +256,15 @@ public sealed class AgentEngine
 
     /// <summary>
     /// The person's decision about a skill the agent made: every chat, only the chat that made it, or none; the typed
-    /// /approve and /reject decide through the same operation.
+    /// /approve and /reject decide through the same operation. An approval or a keep holds only for the version whose
+    /// hash it carries.
     /// </summary>
-    public SkillDecisionReceipt DecideSkill(Conversation conversation, string name, SkillDecision decision) =>
-        _skills.Decisions.Decide(conversation, name, decision);
+    public SkillDecisionReceipt DecideSkill(Conversation conversation, string name, SkillDecision decision,
+        string? hash) =>
+        _skills.Decisions.Decide(conversation, name, decision, hash);
+
+    /// <summary>The hash of the draft waiting by this name, the version a decision about it holds for.</summary>
+    public string? DraftHash(string name) => _skills.Library.HashOf(name)?.Value;
 
     /// <summary>
     /// What a draft does, as its maker wrote it, for the card that asks about it; none when no draft has the name.

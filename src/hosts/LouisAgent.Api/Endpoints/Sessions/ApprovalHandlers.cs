@@ -134,7 +134,8 @@ internal sealed class ApprovalHandlers(AgentHostContext host)
         if (!SettingChoice.TryParse(request.Decision, out SkillDecision? named) || named is not { } decision)
             return ApiErrors.BadRequest(MessageText.Format(ApiApprovalText.SkillDecisionMissing));
         // Held under the turn's lock, as an answer is, so a decision never meets a turn halfway.
-        if (!session.TryWhileIdle(() => session.Engine.DecideSkill(session.Conversation, name, decision),
+        string? hash = session.Engine.DraftHash(name);
+        if (!session.TryWhileIdle(() => session.Engine.DecideSkill(session.Conversation, name, decision, hash),
                 out var receipt))
             return SessionHandlers.RefuseBusy(session);
 

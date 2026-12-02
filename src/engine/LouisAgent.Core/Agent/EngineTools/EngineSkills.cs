@@ -47,7 +47,7 @@ internal sealed class EngineSkills
             new PowerShellRunner(workspaceRoot, scripts), new BashRunner(workspaceRoot, scripts), limits);
         var door = new Lazy<SkillDoor>(() => new SkillDoor(_library.Value, runner));
         _door = new SkillDoorTools(() => door.Value);
-        _making = new SkillMakingTools(() => new SkillDrafting(folder, runner));
+        _making = new SkillMakingTools(() => new SkillDrafting(_library.Value, runner));
         Reload = new SkillReloadTools(() => _library.Value.Reload());
         Decisions = new SkillDecisions(() => _library.Value);
         Commands = new UserCommands(() => _library.Value, Decisions, () => display);

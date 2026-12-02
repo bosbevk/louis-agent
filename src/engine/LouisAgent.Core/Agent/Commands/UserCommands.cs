@@ -47,8 +47,9 @@ internal sealed class UserCommands(
             "/skills" => Skills(),
             "/approve" when argument.Length == 0 => MessageText.Format(UserText.ApproveUsage),
             "/reject" when argument.Length == 0 => MessageText.Format(UserText.RejectUsage),
-            "/approve" => decisions.Decide(chat, argument, SkillDecision.Approved).Reply,
-            "/reject" => decisions.Decide(chat, argument, SkillDecision.Rejected).Reply,
+            "/approve" => decisions.Decide(chat, argument, SkillDecision.Approved, library().HashOf(argument)?.Value)
+                .Reply,
+            "/reject" => decisions.Decide(chat, argument, SkillDecision.Rejected, hash: null).Reply,
             "/usage" => sessionUsage is null
                 ? MessageText.Format(UserText.UsageNotTracked)
                 : UsageText.Summary(sessionUsage, display()),

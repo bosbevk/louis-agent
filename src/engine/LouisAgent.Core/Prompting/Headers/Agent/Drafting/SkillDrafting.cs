@@ -28,8 +28,11 @@ namespace LouisAgent.Core.Prompting.Headers.Agent.Drafting;
 /// <seealso href="https://arxiv.org/abs/2305.16291">Voyager: an open-ended embodied agent with large language models</seealso>
 /// <seealso href="https://agentskills.io/specification">Agent Skills: the specification</seealso>
 /// <seealso href="https://martinfowler.com/articles/replaceThrowWithNotification.html">Fowler: replacing throwing exceptions with notification in validations</seealso>
-public sealed class SkillDrafting(string skillsFolder, SkillRunner runner)
+public sealed class SkillDrafting(SkillLibrary library, SkillRunner runner)
 {
+    /// <summary>The skills folder the library reads, where a draft is proved and published.</summary>
+    private readonly string _skillsFolder = library.Folder;
+
     /// <summary>The longest name the Agent Skills spec takes.</summary>
     private const int LongestName = 64;
 
@@ -42,11 +45,11 @@ public sealed class SkillDrafting(string skillsFolder, SkillRunner runner)
         if (NameProblems(draft.Name) is { Count: > 0 } named) return Refused(draft.Name, named);
 
         // Proved in a folder of its own, under its name since a skill's folder carries it, and published only clean.
-        string staging = Path.Combine(skillsFolder, SkillFiles.Staging(Guid.NewGuid().ToString("N")));
+        string staging = Path.Combine(_skillsFolder, SkillFiles.Staging(Guid.NewGuid().ToString("N")));
         try
         {
             var answer = Prove(Path.Combine(staging, draft.Name), draft);
-            if (answer.Succeeded) Publish(staging, draft.Name);
+            if (answer.Succeeded) library.Publish(staging, draft.Name, ReplacedFolder);
             return answer;
         }
         finally
@@ -65,7 +68,7 @@ public sealed class SkillDrafting(string skillsFolder, SkillRunner runner)
         }
 
         var problems = new List<DraftProblem>();
-        if (Directory.Exists(Path.Combine(skillsFolder, SkillFiles.ApprovedSkill(name))))
+        if (Directory.Exists(Path.Combine(_skillsFolder, SkillFiles.ApprovedSkill(name))))
         {
             var approved = new SkillAlreadyApprovedHoles(name);
             problems.Add(NameProblem(MessageText.Format(SkillToolMessage.SkillAlreadyApproved, approved)));
@@ -111,17 +114,6 @@ public sealed class SkillDrafting(string skillsFolder, SkillRunner runner)
         Keep(folder, draft.Example, run.Text);
         var drafted = new SkillDraftedHoles(draft.Name, run.Text);
         return new SkillAnswer(true, MessageText.Format(SkillToolMessage.SkillDrafted, drafted));
-    }
-
-    /// <summary>
-    /// The proved draft takes the place of a waiting one of its name: the old moved aside, the new moved in, and the
-    /// old deleted with the staging folder.
-    /// </summary>
-    private void Publish(string staging, string name)
-    {
-        string draft = Path.Combine(skillsFolder, SkillFiles.DraftSkill(name));
-        if (Directory.Exists(draft)) Directory.Move(draft, Path.Combine(staging, ReplacedFolder));
-        Directory.Move(Path.Combine(staging, name), draft);
     }
 
     /// <summary>

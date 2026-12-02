@@ -10,5 +10,8 @@ public enum SkillDecisionStatus
     NoDraft,
 
     /// <summary>The skill can be kept only for the chat that made it, and this chat didn't.</summary>
-    NotThisChats
+    NotThisChats,
+
+    /// <summary>The draft isn't the one the decision was asked about: it changed since, or none was named.</summary>
+    Changed
 }

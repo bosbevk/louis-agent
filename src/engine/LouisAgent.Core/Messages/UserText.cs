@@ -96,6 +96,10 @@ public enum UserText
     [Holes(typeof(DraftNotThisChatsHoles))]
     DraftNotThisChats,
 
+    [Description("{Name} isn't the version you were asked about, so nothing was decided: read it again, then decide.")]
+    [Holes(typeof(DraftChangedHoles))]
+    DraftChanged,
+
     [Description("Drafts waiting for /approve or /reject:")]
     DraftsHeading,
 

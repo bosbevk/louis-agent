@@ -2,6 +2,7 @@ using System.Text.Json;
 using LouisAgent.Abstractions.Tools;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Prompting.Headers.Agent.Drafting;
+using LouisAgent.Core.Prompting.Headers.Agent.Library;
 using LouisAgent.Core.Prompting.Headers.Agent.Running;
 using LouisAgent.Core.Prompting.Languages;
 
@@ -221,7 +222,8 @@ public class SkillDraftingTests
         };
 
     /// <summary>Drafting into this test's skills folder, its scripts run by this.</summary>
-    private SkillDrafting Drafting(ScriptRun run) => new(_skills, new SkillRunner(run, new HostLimits()));
+    private SkillDrafting Drafting(ScriptRun run) =>
+        new(SkillLibrary.Read(_skills), new SkillRunner(run, new HostLimits()));
 
     /// <summary>A script run that prints this and ends cleanly.</summary>
     private static ScriptRun Answering(string output) =>

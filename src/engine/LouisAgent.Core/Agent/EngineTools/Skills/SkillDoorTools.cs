@@ -4,6 +4,7 @@ using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Tools;
 using LouisAgent.Core.Agent.Turns;
 using LouisAgent.Core.Prompting.Headers.Agent.Door;
+using LouisAgent.Core.Prompting.Headers.Agent.Library;
 using LouisAgent.Core.Prompting.Messages;
 using LouisAgent.Core.Prompting.Messages.Holes.Door;
 
@@ -24,6 +25,10 @@ internal sealed class SkillDoorTools(Func<SkillDoor> door)
 {
     /// <summary>The names no chat drafted, for a call made outside a turn.</summary>
     private static readonly IReadOnlySet<string> NoDrafts = new HashSet<string>();
+
+    /// <summary>No kept drafts, for a call made outside a turn.</summary>
+    private static readonly IReadOnlyDictionary<string, SkillDraftHash> NoneKept =
+        new Dictionary<string, SkillDraftHash>();
 
     /// <summary>Reads a skill by its name, or runs it with arguments.</summary>
     [Description("""
@@ -48,6 +53,6 @@ internal sealed class SkillDoorTools(Func<SkillDoor> door)
             return MessageText.Format(SkillToolMessage.DraftAwaitsDecision, waiting);
         }
 
-        return door().Use(name, arguments, TurnTools.Current?.Drafts ?? NoDrafts);
+        return door().Use(name, arguments, TurnTools.Current?.Drafts ?? NoneKept);
     }
 }

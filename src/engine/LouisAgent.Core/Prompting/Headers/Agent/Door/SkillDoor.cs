@@ -32,8 +32,8 @@ public sealed class SkillDoor(SkillLibrary library, SkillRunner runner)
     /// <summary>The skill read, when no arguments are given, or run with them.</summary>
     /// <param name="name">The skill's name.</param>
     /// <param name="arguments">The call's arguments; none to read the skill instead.</param>
-    /// <param name="ownDrafts">The names of the drafts the asking chat made.</param>
-    public string Use(string name, JsonElement? arguments, IReadOnlySet<string> ownDrafts)
+    /// <param name="ownDrafts">The drafts the asking chat kept, each with the hash of the version it kept.</param>
+    public string Use(string name, JsonElement? arguments, IReadOnlyDictionary<string, SkillDraftHash> ownDrafts)
     {
         Skill? skill;
         try
@@ -70,9 +70,9 @@ public sealed class SkillDoor(SkillLibrary library, SkillRunner runner)
     }
 
     /// <summary>A name the chat can't use, with the ones it can: the approved skills, then its own drafts.</summary>
-    private string Unknown(string name, IReadOnlySet<string> ownDrafts)
+    private string Unknown(string name, IReadOnlyDictionary<string, SkillDraftHash> ownDrafts)
     {
-        var mayUse = library.Approved.Select(skill => skill.Name).Concat(ownDrafts.Order(StringComparer.Ordinal));
+        var mayUse = library.Approved.Select(skill => skill.Name).Concat(ownDrafts.Keys.Order(StringComparer.Ordinal));
         var unknown = new NoSuchSkillForThisChatHoles(name, string.Join(", ", mayUse));
         return MessageText.Format(SkillToolMessage.NoSuchSkillForThisChat, unknown);
     }
