@@ -238,6 +238,44 @@ public class SkillLibraryTests
         });
     }
 
+    /// <summary>
+    /// A name that isn't a skill's never becomes a folder: one that climbs out of the skills folder finds no draft,
+    /// so nothing beside the skills is read, approved, kept or deleted.
+    /// </summary>
+    [Test]
+    public void ANameThatClimbsOutOfTheSkills_FindsNoDraft_AndTouchesNothing()
+    {
+        string outside = Directory.CreateTempSubdirectory("beside-the-skills-").FullName;
+        File.WriteAllText(Path.Combine(outside, "SKILL.md"), "kept");
+        string climb = string.Join(Path.DirectorySeparatorChar, "..", "..", Path.GetFileName(outside));
+        var library = SkillLibrary.Read(_skills, AnsweringRunner.Of("2"));
+
+        try
+        {
+            var kept = new List<SkillDraftHash>();
+            var statuses = new[]
+            {
+                library.Reject(climb),
+                library.Approve(climb, null),
+                library.Keep(climb, null, kept.Add)
+            };
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(statuses, Is.All.EqualTo(SkillDecisionStatus.NoDraft));
+                Assert.That(library.HashOf(climb), Is.Null);
+                Assert.That(library.IsDraft(climb), Is.False);
+                Assert.That(library.ReadDraft(climb, (skill, _) => skill.Name), Is.Null);
+                Assert.That(kept, Is.Empty);
+                Assert.That(File.Exists(Path.Combine(outside, "SKILL.md")), Is.True);
+            });
+        }
+        finally
+        {
+            if (Directory.Exists(outside)) Directory.Delete(outside, recursive: true);
+        }
+    }
+
     /// <summary>The drafts waiting on disk, each with its example, for <c>/skills</c>.</summary>
     [Test]
     public void TheDrafts_AreTheOnesWaiting()

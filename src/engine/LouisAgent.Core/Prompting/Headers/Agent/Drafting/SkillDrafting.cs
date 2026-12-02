@@ -34,9 +34,6 @@ public sealed class SkillDrafting(SkillLibrary library, SkillRunner runner)
     /// <summary>The skills folder the library reads, where a draft is proved and published.</summary>
     private readonly string _skillsFolder = library.Folder;
 
-    /// <summary>The longest name the Agent Skills spec takes.</summary>
-    private const int LongestName = 64;
-
     /// <summary>Where a waiting draft goes while a new one of its name takes its place; no skill is named so.</summary>
     private const string ReplacedFolder = "-replaced";
 
@@ -64,9 +61,9 @@ public sealed class SkillDrafting(SkillLibrary library, SkillRunner runner)
     /// <summary>The name's problems: not the spec's shape, or an approved or a built-in skill's already.</summary>
     private List<DraftProblem> NameProblems(string name)
     {
-        if (!IsAName(name))
+        if (!SkillName.IsValid(name))
         {
-            var invalid = new SkillNameInvalidHoles(name, LongestName);
+            var invalid = new SkillNameInvalidHoles(name, SkillName.Longest);
             return [NameProblem(MessageText.Format(SkillToolMessage.SkillNameInvalid, invalid))];
         }
 
@@ -167,12 +164,6 @@ public sealed class SkillDrafting(SkillLibrary library, SkillRunner runner)
         var kept = new SkillExample(example, answer);
         File.WriteAllText(path, JsonSerializer.Serialize(kept, SkillExample.Options));
     }
-
-    /// <summary>A name the spec takes: lowercase letters, digits and hyphens, no hyphen at either end.</summary>
-    private static bool IsAName(string name) =>
-        name.Length is > 0 and <= LongestName &&
-        name.All(c => c is >= 'a' and <= 'z' or >= '0' and <= '9' or '-') &&
-        name[0] != '-' && name[^1] != '-';
 
     /// <summary>A problem with the skill's name.</summary>
     private static DraftProblem NameProblem(string problem) => new(problem) { Field = SkillDraftField.Name.Wire() };

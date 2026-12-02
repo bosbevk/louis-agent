@@ -71,6 +71,9 @@ public sealed class SkillLibrary : ISkillLibrary
     /// <param name="use">What to do with the skill, or with none.</param>
     public T Use<T>(string name, IReadOnlyDictionary<string, SkillDraftHash> ownDrafts, Func<Skill?, T> use)
     {
+        // A name that isn't a skill's is no skill, so it never becomes a folder.
+        if (!SkillName.IsValid(name)) return use(null);
+
         bool approved = Approved.Any(skill => skill.Name == name);
         if (!approved && !ownDrafts.ContainsKey(name)) return use(null);
 
@@ -87,12 +90,16 @@ public sealed class SkillLibrary : ISkillLibrary
         }
     }
 
-    /// <summary>The hash of the draft waiting by this name; none when no draft has it.</summary>
-    public SkillDraftHash? HashOf(string name)
-    {
-        string draft = Path.Combine(_skillsFolder, SkillFiles.DraftSkill(name));
-        return Directory.Exists(draft) ? SkillDraftHash.Of(name, draft) : null;
-    }
+    /// <summary>
+    /// The hash of the draft waiting by this name; none when no draft has it, or the name isn't a skill's. An approval
+    /// and a keep ask it first, so neither reaches a folder a name like that would point at.
+    /// </summary>
+    public SkillDraftHash? HashOf(string name) =>
+        DraftFolder(name) is { } draft && Directory.Exists(draft) ? SkillDraftHash.Of(name, draft) : null;
+
+    /// <summary>The folder a draft of this name waits in; none for a name that isn't a skill's.</summary>
+    private string? DraftFolder(string name) =>
+        SkillName.IsValid(name) ? Path.Combine(_skillsFolder, SkillFiles.DraftSkill(name)) : null;
 
     /// <summary>
     /// Reads the draft waiting by this name with its hash, in one step no new draft can land in, so what is read is the
@@ -100,7 +107,8 @@ public sealed class SkillLibrary : ISkillLibrary
     /// </summary>
     public T? ReadDraft<T>(string name, Func<Skill, SkillDraftHash, T> read) where T : class
     {
-        string draft = Path.Combine(_skillsFolder, SkillFiles.DraftSkill(name));
+        if (DraftFolder(name) is not { } draft) return null;
+
         lock (_drafts)
         {
             if (!Directory.Exists(draft)) return null;
@@ -114,7 +122,7 @@ public sealed class SkillLibrary : ISkillLibrary
         SkillsIn(Path.Combine(_skillsFolder, SkillFiles.DraftsFolder), SkillState.Drafted);
 
     /// <summary>A draft by this name waits in the folder, not yet approved or rejected.</summary>
-    public bool IsDraft(string name) => Directory.Exists(Path.Combine(_skillsFolder, SkillFiles.DraftSkill(name)));
+    public bool IsDraft(string name) => DraftFolder(name) is { } draft && Directory.Exists(draft);
 
     /// <summary>
     /// Approves the version of a draft this hash names: its folder moves up a level, replacing an approved skill of its
@@ -153,7 +161,8 @@ public sealed class SkillLibrary : ISkillLibrary
     /// <summary>Rejects a draft, whichever version waits: its folder is deleted.</summary>
     public SkillDecisionStatus Reject(string name)
     {
-        string draft = Path.Combine(_skillsFolder, SkillFiles.DraftSkill(name));
+        if (DraftFolder(name) is not { } draft) return SkillDecisionStatus.NoDraft;
+
         lock (_drafts)
         {
             if (!Directory.Exists(draft)) return SkillDecisionStatus.NoDraft;
