@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Text.Json;
+using LouisAgent.SessionStream.Wire.Requests.Skills;
 
 namespace LouisAgent.Core.Prompting.Headers.Agent.Drafting;
 
@@ -32,4 +33,12 @@ public sealed record SkillDraft(
     string Script,
     [property: Description("One example call's arguments, a JSON object of the parameters, run to prove the skill.")]
     [property: JsonObjectValue]
-    JsonElement Example);
+    JsonElement Example)
+{
+    /// <summary>The draft a host sent the skills' owner, as the model wrote it.</summary>
+    public static SkillDraft Of(SkillDraftRequest request) =>
+        new(request.Name, request.SkillFile, request.Parameters, request.Script, request.Example);
+
+    /// <summary>This draft as a host sends it to the skills' owner to prove and keep.</summary>
+    public SkillDraftRequest Request() => new(Name, SkillFile, Parameters, Script, Example);
+}

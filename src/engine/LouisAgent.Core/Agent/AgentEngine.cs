@@ -119,6 +119,12 @@ public sealed class AgentEngine
     public string? SkillsDirectory { get; }
 
     /// <summary>
+    /// The skills this engine reaches, kept by their owner, which the host's engines share: what the skills' routes
+    /// serve on the host that owns them.
+    /// </summary>
+    public ISkillLibrary Skills => _skills.Library;
+
+    /// <summary>
     /// Reasoning effort for each turn (the model's thinking is streamed to hosts); null disables thinking.
     /// </summary>
     public ReasoningEffort? Thinking { get; }
