@@ -55,9 +55,11 @@ internal sealed class SkillOwnerClient(HttpClient http)
     /// <summary>The owner's answer to a draft: proved and kept, or why not.</summary>
     public async Task<SkillDraftedReply> PostDraftAsync(SkillDraftRequest draft, CancellationToken cancellationToken)
     {
+        // A request is read with ASP.NET's own JSON defaults, as every route of the API reads one; only its replies
+        // are the sessions API's snake case.
         using var request = new HttpRequestMessage(HttpMethod.Post, "v1/skills/drafts")
         {
-            Content = JsonContent.Create(draft, options: SessionJson.SnakeCase)
+            Content = JsonContent.Create(draft)
         };
         using var reply = await SendAsync(request, cancellationToken);
         return await ReadAsync<SkillDraftedReply>(reply, cancellationToken);
@@ -70,7 +72,7 @@ internal sealed class SkillOwnerClient(HttpClient http)
         using var request = new HttpRequestMessage(HttpMethod.Post,
             $"v1/skills/drafts/{Uri.EscapeDataString(name)}/decide")
         {
-            Content = JsonContent.Create(decision, options: SessionJson.SnakeCase)
+            Content = JsonContent.Create(decision)
         };
         using var reply = await SendAsync(request, cancellationToken, HttpStatusCode.NotFound,
             HttpStatusCode.Conflict);

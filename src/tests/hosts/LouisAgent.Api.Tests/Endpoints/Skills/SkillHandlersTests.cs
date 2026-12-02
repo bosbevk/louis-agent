@@ -108,13 +108,11 @@ public class SkillHandlersTests
         var shown = await BodyAsync<SkillFilesReply>(await client.GetAsync($"/v1/skills/drafts/{name}"));
         File.AppendAllText(Path.Combine(skills, "drafts", name, "SKILL.md"), "More.");
         var approve = new SkillDecisionRequest(SkillDecision.Approved.Wire()) { Hash = shown.Hash };
-        using var stale = await client.PostAsJsonAsync($"/v1/skills/drafts/{name}/decide", approve,
-            SessionJson.SnakeCase);
+        using var stale = await client.PostAsJsonAsync($"/v1/skills/drafts/{name}/decide", approve);
         bool stillWaits = Directory.Exists(Path.Combine(skills, "drafts", name));
         var waiting = await BodyAsync<SkillFilesReply>(await client.GetAsync($"/v1/skills/drafts/{name}"));
         var approveWaiting = approve with { Hash = waiting.Hash };
-        using var taken = await client.PostAsJsonAsync($"/v1/skills/drafts/{name}/decide", approveWaiting,
-            SessionJson.SnakeCase);
+        using var taken = await client.PostAsJsonAsync($"/v1/skills/drafts/{name}/decide", approveWaiting);
 
         Assert.Multiple(() =>
         {
@@ -161,7 +159,7 @@ public class SkillHandlersTests
         var empty = JsonDocument.Parse("{}").RootElement;
         var draft = new SkillDraftRequest("Not A Name", "---\nname: x\n---\n", empty, "print(1)", empty);
 
-        using var reply = await client.PostAsJsonAsync("/v1/skills/drafts", draft, SessionJson.SnakeCase);
+        using var reply = await client.PostAsJsonAsync("/v1/skills/drafts", draft);
         var drafted = await BodyAsync<SkillDraftedReply>(reply);
 
         Assert.Multiple(() =>
@@ -215,10 +213,8 @@ public class SkillHandlersTests
         var client = app.GetTestClient();
         client.DefaultRequestHeaders.Add("x-api-key", Key);
 
-        using var older = await client.PostAsJsonAsync("/v1/skills/seed", new SkillSeedRequest(2),
-            SessionJson.SnakeCase);
-        using var upgraded = await client.PostAsJsonAsync("/v1/skills/seed", new SkillSeedRequest(3),
-            SessionJson.SnakeCase);
+        using var older = await client.PostAsJsonAsync("/v1/skills/seed", new SkillSeedRequest(2));
+        using var upgraded = await client.PostAsJsonAsync("/v1/skills/seed", new SkillSeedRequest(3));
         using var listed = await client.GetAsync("/v1/skills");
 
         Assert.Multiple(async () =>

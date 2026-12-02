@@ -14,6 +14,7 @@ using LouisAgent.Core.Pricing.Prices;
 using LouisAgent.Core.Pricing.Rates;
 using LouisAgent.Core.Sessions.Replay.Store;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.TestHost;
@@ -42,9 +43,10 @@ internal static class ApiTestHost
     /// <summary>
     /// Starts the API in memory the way ApiStartup builds it, on a test server with no port. Give it an admin key to
     /// open the admin portal. A test that writes or commits gives its own workspace folder, and one that sends a
-    /// message gives the model that answers it, and one that upgrades the skills gives their seed. A library a site's
-    /// API maps beside the API's own adds its services and its routes on the API's group, as the site's program does;
-    /// a test that plays a signed-in person puts them on the request before the gate.
+    /// message gives the model that answers it, one that upgrades the skills gives their seed, and a process that owns
+    /// a skills folder gives it, and listens on a port. A library a site's API maps beside the API's own adds its
+    /// services and its routes on the API's group, as the site's program does; a test that plays a signed-in person
+    /// puts them on the request before the gate.
     /// </summary>
     public static WebApplication Build(string? apiKey = null, string? workspaceRoot = null, string? adminKey = null,
         IChatClient? model = null, IReadOnlyList<IAgentPack>? morePacks = null,
@@ -52,14 +54,17 @@ internal static class ApiTestHost
         IReadOnlyDictionary<string, Uri>? agentPeers = null, bool streamPace = false,
         Action<WebApplicationBuilder, AgentHostContext>? services = null, Action<IEndpointRouteBuilder>? routes = null,
         string? replayDirectory = null, AgentHostContext? host = null,
-        Action<IApplicationBuilder>? beforeTheGate = null, string? skillsSeed = null)
+        Action<IApplicationBuilder>? beforeTheGate = null, string? skillsSeed = null, string? skillsFolder = null,
+        bool onAPort = false)
     {
         // The same services as ApiStartup, on an in-memory test server instead of a port; a test that built its
         // own host, a product's catalogue on its own settings, gives it whole.
         host ??= HostContext(workspaceRoot ?? RepoRoot, model ?? new NoModel(), morePacks, moreIdentities,
-            agentPeers, streamPace, replayDirectory, skillsSeed);
+            agentPeers, streamPace, replayDirectory, skillsSeed, skillsFolder);
         var builder = WebApplication.CreateBuilder();
-        builder.WebHost.UseTestServer();
+        // A process of its own listens on a free port of this machine; every other test needs none.
+        if (onAPort) builder.WebHost.UseUrls("http://127.0.0.1:0");
+        else builder.WebHost.UseTestServer();
         builder.Services.AddApi(host, openDoor ?? OpenDoorOptions.Shut);
         services?.Invoke(builder, host);
         var app = builder.Build();
@@ -117,12 +122,12 @@ internal static class ApiTestHost
     private static AgentHostContext HostContext(string workspaceRoot, IChatClient model,
         IReadOnlyList<IAgentPack>? morePacks = null, IReadOnlyList<IAgentIdentity>? moreIdentities = null,
         IReadOnlyDictionary<string, Uri>? agentPeers = null, bool streamPace = false, string? replayDirectory = null,
-        string? skillsSeed = null)
+        string? skillsSeed = null, string? skillsFolder = null)
     {
         var options = new AgentOptions
         {
             WorkspaceRoot = workspaceRoot,
-            SkillsDirectory = SkillsFolder,
+            SkillsDirectory = skillsFolder ?? SkillsFolder,
             SkillsSeedDirectory = skillsSeed,
             RatesUrl = null,
             AgentPeers = agentPeers ?? new Dictionary<string, Uri>(),
