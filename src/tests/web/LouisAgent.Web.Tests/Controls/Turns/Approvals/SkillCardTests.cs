@@ -3,6 +3,8 @@ using LouisAgent.Web.Chats;
 using LouisAgent.Web.Chats.Approvals;
 using LouisAgent.Web.Chats.Approvals.Skills;
 using LouisAgent.Web.Controls.Turns;
+using LouisAgent.Web.Controls.Turns.Approvals;
+using LouisAgent.Web.Testing;
 using LouisAgent.Web.Text;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -98,6 +100,31 @@ public class SkillCardTests
             Assert.That(cut.FindAll(".skill-card button"), Is.Empty);
             Assert.That(cut.Find(".skill-card").TextContent, Does.Contain(new ChatText().Approvals.KeptForThisChat));
         });
+    }
+
+    /// <summary>A waiting skill's card, with its words, short hash and three buttons, is its golden file.</summary>
+    [Test]
+    public void AWaitingSkill_MatchesTheGoldenFile()
+    {
+        using var ctx = Context();
+
+        var cut = ctx.Render<SkillCard>(p => p.Add(x => x.Skill, Made().DraftedSkills[0]).Add(x => x.OnDecide, _ => { })
+            .Add(x => x.CanDecide, true));
+
+        Snapshots.Match("Controls/Turns/Approvals/SkillCard.waiting.html", cut.Markup);
+    }
+
+    /// <summary>A decided skill's card, its decision in the buttons' place, is the one in its golden file.</summary>
+    [Test]
+    public void ADecidedSkill_MatchesTheGoldenFile()
+    {
+        using var ctx = Context();
+        var skill = Made().DraftedSkills[0];
+        skill.Decision = SkillDecision.ThisChatOnly;
+
+        var cut = ctx.Render<SkillCard>(p => p.Add(x => x.Skill, skill).Add(x => x.CanDecide, true));
+
+        Snapshots.Match("Controls/Turns/Approvals/SkillCard.decided.html", cut.Markup);
     }
 
     /// <summary>A test's own Blazor, with the chat's words.</summary>

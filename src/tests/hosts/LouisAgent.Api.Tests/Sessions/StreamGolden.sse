@@ -70,6 +70,39 @@ data: {"type":"message_stop"}
 event: message_start
 data: {"type":"message_start","message":{"session_id":"sess_golden","role":"assistant","toolsets":["web"],"session_role":null}}
 
+event: content_block_start
+data: {"type":"content_block_start","index":0,"content_block":{"type":"tool_use","id":"call_3","name":"Draft","input":{}}}
+
+event: content_block_stop
+data: {"type":"content_block_stop","index":0}
+
+event: content_block_start
+data: {"type":"content_block_start","index":1,"content_block":{"type":"tool_result","tool_use_id":"call_3","content":"drafted","is_error":false}}
+
+event: content_block_stop
+data: {"type":"content_block_stop","index":1}
+
+event: content_block_start
+data: {"type":"content_block_start","index":2,"content_block":{"type":"text","text":""}}
+
+event: content_block_delta
+data: {"type":"content_block_delta","index":2,"delta":{"type":"text_delta","text":"Made line-count."}}
+
+event: content_block_stop
+data: {"type":"content_block_stop","index":2}
+
+event: skill_drafted
+data: {"type":"skill_drafted","name":"line-count","description":"Counts lines.","hash":"de5f3a64f5c0c9362b6f0067537b7a495a65c92cde6af55eb88c642377f3b4f9"}
+
+event: message_delta
+data: {"type":"message_delta","delta":{"stop_reason":"end_turn"},"usage":{"input_tokens":0,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"output_tokens":0,"requests":2,"cost":null,"currency":null,"unpriced":2,"display_cost":null,"display_currency":null,"display_symbol":null,"rate_as_of":null}}
+
+event: message_stop
+data: {"type":"message_stop"}
+
+event: message_start
+data: {"type":"message_start","message":{"session_id":"sess_golden","role":"assistant","toolsets":["web"],"session_role":null}}
+
 event: message_delta
 data: {"type":"message_delta","delta":{"stop_reason":"cancelled"},"usage":{"input_tokens":0,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"output_tokens":0,"requests":1,"cost":null,"currency":null,"unpriced":1,"display_cost":null,"display_currency":null,"display_symbol":null,"rate_as_of":null}}
 

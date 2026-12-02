@@ -5,6 +5,7 @@ using LouisAgent.Core.Agent.Toolsets;
 using System.Net.ServerSentEvents;
 using LouisAgent.Api.Sessions;
 using LouisAgent.Api.Sessions.Streaming;
+using LouisAgent.Api.Tests.Sessions.Skills;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Sessions;
 using LouisAgent.Core.Sessions.SubSessions;
@@ -18,7 +19,8 @@ namespace LouisAgent.Api.Tests.Sessions;
 
 /// <summary>
 /// One scripted turn of each kind (a model's thinking, text and tool call, a sub-session's event, a command reply, a
-/// cancel and an error, with usage on the turns that call the model, and a failure with a text block open) is written
+/// skill drafted, a cancel and an error, with usage on the turns that call the model, and a failure with a text block
+/// open) is written
 /// through the endpoint's own SseFormatter, from TurnStream.StreamTurnAsync, and pinned to StreamGolden.sse byte for
 /// byte, so a change to how the stream is written that moves a byte shows here. Regenerate with LOUIS_UPDATE_GOLDEN=1.
 /// </summary>
@@ -129,6 +131,22 @@ public class StreamGoldenTests
         // A command is answered without the model.
         events.AddRange(await TurnAsync(_ => new FakeChatClient(), "/skills"));
 
+        // A turn that drafts a skill ends with its event: its name, what it does and the hash of the version drafted.
+        string skills = Directory.CreateTempSubdirectory("stream-golden-").FullName;
+        try
+        {
+            DraftedLineCount.WriteInto(skills);
+            var draft = new FunctionCallContent("call_3", "Draft");
+            events.AddRange(await TurnAsync(_ => new FakeChatClient(
+                    _ => new ChatResponse(new ChatMessage(ChatRole.Assistant, [draft])),
+                    _ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "Made line-count."))),
+                "Make a skill.", toolsets: [new DraftedLineCount.Tools()], skillsDirectory: skills));
+        }
+        finally
+        {
+            Directory.Delete(skills, recursive: true);
+        }
+
         // A turn cancelled while the model answers: the request is cut off, as a cancelled HTTP call is, and the stop
         // says so.
         events.AddRange(await TurnAsync(cancel => new FakeChatClient(_ =>
@@ -155,12 +173,13 @@ public class StreamGoldenTests
     /// so a script can cancel the turn it is answering.
     /// </summary>
     private static async Task<List<SseItem<string>>> TurnAsync(Func<Action, IChatClient> model, string prompt,
-        IEnumerable<object>? toolsets = null)
+        IEnumerable<object>? toolsets = null, string? skillsDirectory = null)
     {
         CancellationTokenSource? active = null;
         var engine = AgentEngine.CreateBuilder(new CompositeSkillProvider(), model(() => active!.Cancel()),
                 TestPaths.Agent(), new EngineLimits())
-            .WithToolsets(toolsets?.ToList() ?? []).WithUsage(new ListUsageSink()).Build();
+            .WithToolsets(toolsets?.ToList() ?? []).WithSkillsDirectory(skillsDirectory).WithUsage(new ListUsageSink())
+            .Build();
         var session = new AgentSession("sess_golden", engine, [TestToolset.Web.Wire()], 0, UsageTags.None,
             new SubSessionRegistry(new DelegationLimits()), new ApiLimits());
         Assert.That(session.TryStartTurn(CancellationToken.None, out active), Is.True);
