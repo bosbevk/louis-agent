@@ -2150,6 +2150,35 @@ stale when its prompt named the new keys, so it was recorded again live once the
 was in, on the model's key from the new store: eight conversations of eight passed, for about two cents, $0.0143 for
 the agent and $0.0057 for the judge. Its replay test reads that run.
 
+## Onto .NET 11, one line at a time (CL87, 2026-12-02)
+
+Louis asked for .NET 11 three weeks after it shipped. Its support ends on 14 November 2028, the same day as .NET 10's,
+since 11 is a short-term release and 10 a long-term one, so the move bought the new runtime and C# 15, not time. Every
+one of the 137 projects in the solution named its own framework, so a move meant 137 edits, and the next one would
+again. Now `Directory.Build.props`, which MSBuild reads before each project file, names `net11.0` once, and a rule test
+fails on a project that names its own. Five projects still do, on purpose: the starter's site, which `dotnet new`
+copies where no props may be above it, and the two sample services the coding agent builds in its containers.
+
+The build moved first on the old 10.0 packages and the packages second, so a failure could be told apart: 13 tests
+failed on .NET 11 with either set, so every one was the runtime's. Most were the tests' own fault, not the code's. A
+`double` now becomes a `decimal` at its exact binary value, so a test that handed NUnit `1.9` for a `decimal`
+parameter got `1.8999999999999999111821580300`; the money now goes in as text. A trace's flags read `03`, since .NET
+also marks the trace id random, and the W3C spec says a flag is read by its bit, never by the whole byte. Two were
+real. `HttpClient` now throws when a stop lands while the server answers, so a stopped eval could lose the id of a
+session the API had just opened and leave it open; the open now goes without the stop, as its own comment already
+meant. And the SDK now writes a web package's `buildTransitive` `.targets` itself, over the file that carries the
+framework's Sass, so a site outside the repository lost its styles; the file travels as the `.props`, which NuGet
+imports the same way. Only the packages' test, which builds a site from the packed framework, could see that one.
+
+Blazor's inputs now write an id from the field's name, `id="Value"` on every field of ours, and Louis chose to keep
+the markup as it was: the label around each input already ties the two. The seven images build on Ubuntu 26.04
+unchanged, and the SDK image sets the folder .NET 11's test runner needs. Two things didn't work at first. Rider's
+inspections couldn't resolve NUnit until the solution was reloaded, so `dotnet build` and the tests were the judge
+of each step. And a test that packs at a fixed version, 1.0.0, built against a stale copy in the machine's NuGet
+cache; CI's empty cache hid it, and it is FX323. No eval measured the move, since no prompt or tool text changed and
+the recorded evals replay for free. The lesson is to move a platform in layers you can tell apart, and to read each
+breaking change against a test before believing either.
+
 ---
 [Learning write-ups](README.md) · [Goal](../GOAL.md) · [Plans](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/plans/CL15-engine-identities-packs.md), [CL19](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/plans/CL19-config-by-place.md) · [Deploying to Azure](../guides/deploy-the-sites.md) ·
 [Write and run tests](../guides/write-tests.md) · [ADR 0027](../adr/0027-engine-identities-and-packs.md) · [ADR 0066](../../../demos/louis-agent/docs/adr/0066-the-site-is-static-razor.md) · [The site, now the app's](../../../demos/louis-agent/docs/projects/LouisAgent.CodeReview.md)
