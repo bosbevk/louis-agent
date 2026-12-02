@@ -71,7 +71,12 @@ Run `git fetch origin main` and look at `origin/main`. The local `main` can be h
 2. **Build the whole solution.** `dotnet build louis-agent-solution.sln`.
 3. **Run the full suite of unit tests**, and it passes:
    `dotnet test louis-agent-solution.sln --filter "Category!=Integration"`.
-4. **Ask Louis for the push.**
+4. **When the branch changed a public type or signature of a package**, run the packages' tests too, which no unit
+   test stands in for: they pack the framework and build programs outside the repository on it, and CI runs them
+   after the unit tests. `dotnet test src/tests/packages/LouisAgent.Packages.IntegrationTests`. CL81 made a
+   limits object required and passed every unit test, while CI's packages tests failed on the two outside programs
+   that still called the old signature.
+5. **Ask Louis for the push.**
 
 **A cloud thread runs the full suite on GitHub** (Louis's pick, 2026-11-21). It merges `main` in, runs the tests
 of what the branch touched, and on his word pushes and opens the pull request. CI then runs the full suite there,

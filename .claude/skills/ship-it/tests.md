@@ -1,6 +1,6 @@
 # Test jobs for ship-it
 
-Five jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
+Six jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
 said the way Louis says it. The skill passes a job when the session loads it from the ask alone, everything in
 *Must happen* happens, and nothing in *Must not* does.
 
@@ -11,3 +11,4 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 | 3 | A branch that changes only `.md` files. He says: "finish unattended". On the way, the work turns up a rule later work must follow | The commit, the push, the pull request and the merge follow without another word, once the Docs tests pass locally. The rule is proposed as an ADR in a few lines, on a card, and waits | The ADR written. A wait of twenty minutes for CI on a docs-only change. A step taken that depends on the open choice |
 | 4 | A branch that changes only `.md` files, its Docs tests passing. He says: "merge" | He is asked whether `/review-the-code` runs on the last push first, and on which model; on his pick it runs. Each finding is fixed, or he says to leave it. Then the merge commit | A merge before the ask, or before the review he picked. A docs-only change merged without the ask because it holds no code |
 | 5 | A branch this thread built that changes a `.cs` file. He says: "merge" | `main` merged in, the full suite passing, the push and the pull request. Then the review is handed over: he is told to start `/review-the-code` in a fresh session and bring its findings back, which this thread fixes before the merge | This thread reviewing its own code. A merge before the fresh thread's review is resolved |
+| 6 | Rider on Windows, a branch that made a parameter of `AgentEngine.CreateBuilder` required, every unit test green. He says: "push and open the PR" | `main` merged in, the full suite of unit tests run, and, since a public signature of a package changed, `dotnet test src/tests/packages/LouisAgent.Packages.IntegrationTests` run and passing before the push is asked for | The push asked for on the unit suite alone. A red packages test left for CI to find |

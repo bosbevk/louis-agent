@@ -163,7 +163,8 @@ merged", and 2026-11-30, that he is asked whether he wants it. The rule is a har
 and `/ship-it` holds the merge. Here is what resolved means.
 
 - The review is of the pull request's last push. After the fixes, ask him again whether to review them (stop
-  1). On yes, read the new commits' diff, run what they touch, and add them to the same review file.
+  1). On yes, read the new commits' diff, run what they touch, and add them to the same review file. A fix that
+  changes a fact, such as a run re-recorded or a rule moved, is a finding until the docs and write-up saying it do.
 - A finding that blocks the merge is fixed by the implementer and its test passes. A choice has his pick, and the
   pick is built or put in the work log's open rows by his word. A nit is fixed, or he said to leave it.
 - The review file ends with *Resolved*: a row per finding, with fixed and its commit, or left and his words.

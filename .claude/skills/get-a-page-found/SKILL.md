@@ -126,8 +126,9 @@ curl -s http://127.0.0.1:5083/robots.txt; curl -s http://127.0.0.1:5083/sitemap.
 ```
 
 - **The canonical link names the page**, on the site's one address. A section's address (ADR 0107) answers its
-  whole page, so its canonical names the page and not itself (ADR 0128). A local run has no `SITE_ADDRESS`,
-  so the link carries the local host there: check its path.
+  whole page, so its canonical names the page and not itself (ADR 0128). A local run leaves
+  `Api:SiteAddress:Address` blank (only `appsettings.Production.json` sets it), so the link carries the local host
+  there: check its path.
 - **No `noindex`**, in the head or in an `X-Robots-Tag` header (`curl -sI`), on a page meant for search.
 - **The sitemap holds every page meant for search, once**, and no section.
 - **On the live site**, the same three commands with its address, and one with `www.` in front, which must
@@ -156,7 +157,7 @@ FX216. Search Console left 160 of louis-agent.dev's 197 pages out, 95 of them as
 different canonical than user". The served HTML proved the cause: a section's address answered its whole page
 with a canonical link naming itself, the sitemap listed every section, and `www.louis-agent.dev` served a second
 copy. Louis picked the fix from three options. The canonical now names the page, both sitemaps list pages only,
-and with `SITE_ADDRESS` any other host answers a 301. His part came after: the sitemaps sent in again, indexing
+and with `Api:SiteAddress:Address` set any other host answers a 301. His part came after: the sitemaps sent in again, indexing
 asked for on the landing and `/demos`, and *Validate fix* on the duplicates row.
 
 ## References
