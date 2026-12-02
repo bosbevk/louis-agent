@@ -1,6 +1,8 @@
 using LouisAgent.Composition.Messages;
+using LouisAgent.Core.Config.Settings;
 using LouisAgent.Orchestrator.Messages;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace LouisAgent.Orchestrator;
 
@@ -60,8 +62,14 @@ internal sealed class OrchestratorOptions
     /// </summary>
     public static OrchestratorOptions From(IConfiguration configuration, string[] args)
     {
-        var settings = new OrchestratorSettings();
-        configuration.GetSection(OrchestratorSettings.Section).Bind(settings);
+        // Bound and checked against its ranges as core's sections are, so a value out of its range stops the start.
+        var services = new ServiceCollection();
+        services.AddSingleton(configuration);
+        const string section = OrchestratorSettings.Section;
+        SettingsSection.Bind<OrchestratorSettings, OrchestratorSettingsValidator>(services, section);
+        using var provider = services.BuildServiceProvider();
+        var settings = provider.GetRequiredService<OrchestratorSettings>();
+
         string serviceRoot = settings.ServiceRoot ?? throw new InvalidOperationException(
             MessageText.Format(OrchestratorErrorMessage.ServiceRootRequired));
 

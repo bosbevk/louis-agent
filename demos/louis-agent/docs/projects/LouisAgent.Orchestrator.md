@@ -89,7 +89,8 @@ Where it runs: as its own program beside the service it watches, in its own cont
 
 Its settings are its `Orchestrator` section: `ServiceRoot` (required), `Service`, `ServiceProject`, `LouisAgentUrl`,
 `LouisAgentApiKey` (a secret, from the `louis-agent` user secrets; none sends none), `StateDirectory`, `CommsLog` and
-`PollInterval` (15 seconds by default); the model from the usual `Llm` profile. Its `appsettings.json` names every one
+`PollInterval` (15 seconds by default, a second to a day, checked at start as core's limits are); the model from the
+usual `Llm` profile. Its `appsettings.json` names every one
 of them at its default, with core's `Agent`, `Llm` and `Limits` sections, and is copied beside the program, which
 reads it from there. `appsettings.Development.json` holds what a local run changes, its log, prices and rates paths
 and its state's folders, and its launch profile only runs it as Development. No compose file starts it, and a run sets

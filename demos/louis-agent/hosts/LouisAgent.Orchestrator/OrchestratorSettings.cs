@@ -1,4 +1,6 @@
 using LouisAgent.Composition.Settings;
+// The data annotations' Range, the one the options validator reads.
+using SettingRange = System.ComponentModel.DataAnnotations.RangeAttribute;
 
 namespace LouisAgent.Orchestrator;
 
@@ -49,6 +51,7 @@ public sealed class OrchestratorSettings
         set => field = SettingText.Given(value);
     }
 
-    /// <summary>How long the watch waits between looks at the error feed.</summary>
+    /// <summary>How long the watch waits between looks at the error feed: a second at least, a day at most.</summary>
+    [SettingRange(typeof(TimeSpan), SettingBounds.OneSecond, SettingBounds.OneDay)]
     public TimeSpan PollInterval { get; set; } = TimeSpan.FromSeconds(15);
 }

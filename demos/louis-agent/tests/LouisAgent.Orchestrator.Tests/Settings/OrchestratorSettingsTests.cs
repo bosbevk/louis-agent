@@ -1,5 +1,7 @@
 using LouisAgent.Orchestrator;
+using System.Globalization;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Options;
 
 namespace LouisAgent.Orchestrator.Tests.Settings;
 
@@ -46,6 +48,23 @@ public class OrchestratorSettingsTests
             Is.EqualTo(("billing", new Uri("http://api:8080"), (string?)null, TimeSpan.FromMinutes(1),
                 Path.GetFullPath(root), true)));
     }
+
+    /// <summary>
+    /// A wait between looks of no time, or less, stops the start naming it: none would turn the watch into a loop that
+    /// never rests, and less would end it with an exception.
+    /// </summary>
+    [TestCase("00:00:00")]
+    [TestCase("-00:00:05")]
+    public void APollIntervalOfNoTimeOrLess_StopsTheStart_NamingIt(string interval) =>
+        Assert.That(() => With([], ("ServiceRoot", Path.GetTempPath()), ("PollInterval", interval)),
+            Throws.TypeOf<OptionsValidationException>().With.Message.Contains("PollInterval"));
+
+    /// <summary>A wait of a second up to a day is kept as given.</summary>
+    [TestCase("00:00:01")]
+    [TestCase("1.00:00:00")]
+    public void APollIntervalInItsRange_IsKept(string interval) =>
+        Assert.That(With([], ("ServiceRoot", Path.GetTempPath()), ("PollInterval", interval)).PollInterval,
+            Is.EqualTo(TimeSpan.Parse(interval, CultureInfo.InvariantCulture)));
 
     /// <summary>Without the service's repository the start stops, naming the key to set.</summary>
     [Test]
