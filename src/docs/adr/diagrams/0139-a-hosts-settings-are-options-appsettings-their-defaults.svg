@@ -1,5 +1,5 @@
-<svg viewBox="-24 -24 944 726" width="944" height="726" role="img" aria-label="CL81: every setting in appsettings, every limit a setting" xmlns="http://www.w3.org/2000/svg">
-  <title>CL81: every setting in appsettings, every limit a setting</title>
+<svg viewBox="-24 -24 944 500" width="944" height="500" role="img" aria-label="0139 at a glance: a host's settings are options, appsettings their defaults" xmlns="http://www.w3.org/2000/svg">
+  <title>0139 at a glance: a host's settings are options, appsettings their defaults</title>
   <style>svg {
   --ground: #ffffff; --line: #d9dce0; --text: #15171a; --quiet: #5f656d; --chip: #eceef1; --accent: #3b6fc4; --blue-fill: #e3ecfa; --blue-line: #3b78e7; --blue-ink: #1d4ea6; --green-fill: #e2f3e7; --green-line: #2fa354; --green-ink: #17703a; --violet-fill: #e2dfff; --violet-line: #6b4dff; --violet-ink: #3a22c4; --teal-fill: #def2ef; --teal-line: #22a596; --teal-ink: #116f64; --red-fill: #f9e1e6; --red-line: #e2456c; --red-ink: #a51d42; --amber-fill: #fbeedd; --amber-line: #ef9a2d; --amber-ink: #a35d0c;
   --mono: var(--bs-font-monospace, "Geist Mono", ui-monospace, Menlo, Consolas, monospace);
@@ -198,135 +198,76 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
       <stop class="mrq-glass-1" offset="1" />
     </linearGradient>
   </defs>
-  <rect class="ground" x="-24" y="-24" width="944" height="726" rx="14" />
+  <rect class="ground" x="-24" y="-24" width="944" height="500" rx="14" />
   <g class="drawing" transform="translate(0 0)">
-    <text class="mrq-title" x="16" y="14" text-anchor="start">CL81: every setting in appsettings, every limit a setting</text>
+    <path class="mrq-light" d="M-22 126a470 210 0 1 0 940 0a470 210 0 1 0 -940 0Z" />
+    <text class="mrq-title" x="16" y="14" text-anchor="start">0139 at a glance: a host's settings are options, appsettings their defaults</text>
     <text class="pic-group" x="880" y="14" text-anchor="end">Overview</text>
     <rect class="mrq-rule" x="0" y="26" width="896" height="1" rx="0" />
     <g class="crd-cards" transform="translate(0 38)">
-      <rect class="crd-rail-glow" x="58" y="148" width="780" height="8" rx="0" />
-      <rect class="crd-rail" x="58" y="151.3" width="780" height="1.5" rx="0" />
-      <path class="crd-line" d="M218.5 132V152" />
-      <path class="pic-march" d="M218.5 132V152" />
-      <path class="crd-line" d="M142 152V184" marker-end="url(#arrow-violet)" />
-      <path class="pic-march" d="M142 152V184" />
-      <path class="crd-line" d="M448 152V184" marker-end="url(#arrow-violet)" />
-      <path class="pic-march" d="M448 152V184" />
-      <path class="crd-line" d="M754 152V184" marker-end="url(#arrow-violet)" />
-      <path class="pic-march" d="M754 152V184" />
-      <circle class="mrq-node" cx="218.5" cy="152" r="4.5" />
-      <circle class="mrq-node" cx="142" cy="152" r="4.5" />
-      <circle class="mrq-node" cx="448" cy="152" r="4.5" />
-      <circle class="mrq-node" cx="754" cy="152" r="4.5" />
-      <rect class="crd-rail-glow" x="58" y="378" width="780" height="8" rx="0" />
-      <rect class="crd-rail" x="58" y="381.3" width="780" height="1.5" rx="0" />
-      <path class="crd-line" d="M142 362V382" />
-      <path class="pic-march" d="M142 362V382" />
-      <path class="crd-line" d="M448 362V382" />
-      <path class="pic-march" d="M448 362V382" />
-      <path class="crd-line" d="M754 362V382" />
-      <path class="pic-march" d="M754 362V382" />
-      <path class="crd-line" d="M448 382V414" marker-end="url(#arrow-violet)" />
-      <path class="pic-march" d="M448 382V414" />
-      <circle class="mrq-node" cx="142" cy="382" r="4.5" />
-      <circle class="mrq-node" cx="448" cy="382" r="4.5" />
-      <circle class="mrq-node" cx="754" cy="382" r="4.5" />
-      <circle class="mrq-node" cx="448" cy="382" r="4.5" />
-      <rect class="mrq-glass" x="0" y="0" width="437" height="132" rx="14" />
-      <rect class="mrq-edge" x="28" y="-0.5" width="381" height="1.6" rx="0" />
-      <rect class="crd-tint" x="18" y="18" width="34" height="34" rx="10" />
-      <g class="crd-icon" transform="translate(26 26) scale(0.75)">
+      <rect class="crd-rail-glow" x="58" y="186" width="780" height="8" rx="0" />
+      <rect class="crd-rail" x="58" y="189.3" width="780" height="1.5" rx="0" />
+      <path class="crd-line" d="M448 174V190" />
+      <path class="pic-march" d="M448 174V190" />
+      <path class="crd-line" d="M142 190V222" marker-end="url(#arrow-violet)" />
+      <path class="pic-march" d="M142 190V222" />
+      <path class="crd-line" d="M448 190V222" marker-end="url(#arrow-violet)" />
+      <path class="pic-march" d="M448 190V222" />
+      <path class="crd-line" d="M754 190V222" marker-end="url(#arrow-violet)" />
+      <path class="pic-march" d="M754 190V222" />
+      <circle class="mrq-node" cx="448" cy="190" r="4.5" />
+      <circle class="mrq-node" cx="142" cy="190" r="4.5" />
+      <circle class="mrq-node" cx="448" cy="190" r="4.5" />
+      <circle class="mrq-node" cx="754" cy="190" r="4.5" />
+      <rect class="crd-badge" x="424" y="0" width="48" height="48" rx="14" />
+      <g class="crd-badge-icon" transform="translate(436 12) scale(1)">
         <path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065z" />
         <path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" />
       </g>
-      <text class="crd-name" x="64" y="41" text-anchor="start">The host's configuration</text>
-      <text class="pic-text" x="18" y="76" text-anchor="start">appsettings.json the defaults, appsettings.Development.json for</text>
-      <text class="pic-text" x="18" y="94" text-anchor="start">local runs, an environment variable over both, a secret only in</text>
-      <text class="pic-text" x="18" y="112" text-anchor="start">the vault or .env.secrets.</text>
-      <rect class="crd-quiet" x="459" y="0" width="437" height="132" rx="14" />
-      <g class="crd-icon quiet" transform="translate(479 20) scale(0.75)">
-        <path d="M5 7l5 5l-5 5" />
-        <path d="M12 19l7 0" />
+      <text class="crd-headline" x="448" y="92" text-anchor="middle">A key of its section</text>
+      <rect class="mrq-pill" x="368" y="108" width="160" height="24" rx="12" />
+      <text class="mrq-code" x="448" y="124" text-anchor="middle">SettingsSection.Bind</text>
+      <text class="crd-summary" x="448" y="160" text-anchor="middle">Every setting bound once from configuration and checked at start; a bad value stops the host and names its key.</text>
+      <rect class="mrq-glass" x="0" y="222" width="284" height="132" rx="14" />
+      <rect class="mrq-edge" x="28" y="221.5" width="228" height="1.6" rx="0" />
+      <rect class="crd-tint" x="18" y="240" width="34" height="34" rx="10" />
+      <g class="crd-icon" transform="translate(26 248) scale(0.75)">
+        <path d="M14 3v4a1 1 0 0 0 1 1h4" />
+        <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z" />
+        <path d="M9 9l1 0" />
+        <path d="M9 13l6 0" />
+        <path d="M9 17l6 0" />
       </g>
-      <text class="crd-name quiet" x="509" y="34" text-anchor="start">settings.ps1</text>
-      <text class="pic-text" x="479" y="60" text-anchor="start">Writes the compose env files and the Azure yamls' env from a</text>
-      <text class="pic-text" x="479" y="77" text-anchor="start">program's appsettings for an environment.</text>
-      <rect class="mrq-glass" x="0" y="184" width="284" height="178" rx="14" />
-      <rect class="mrq-edge" x="28" y="183.5" width="228" height="1.6" rx="0" />
-      <rect class="crd-tint" x="18" y="202" width="34" height="34" rx="10" />
-      <g class="crd-icon" transform="translate(26 210) scale(0.75)">
-        <path d="M5 5m0 1a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-12a1 1 0 0 1 -1 -1z" />
-        <path d="M9 9h6v6h-6z" />
-        <path d="M3 10h2" />
-        <path d="M3 14h2" />
-        <path d="M10 3v2" />
-        <path d="M14 3v2" />
-        <path d="M21 10h-2" />
-        <path d="M21 14h-2" />
-        <path d="M14 21v-2" />
-        <path d="M10 21v-2" />
-      </g>
-      <text class="crd-name" x="64" y="225" text-anchor="start">The engine</text>
-      <rect class="mrq-pill" x="18" y="242" width="203.6" height="22" rx="11" />
-      <text class="mrq-code" x="28" y="257" text-anchor="start">AgentSettings, EngineLimits</text>
-      <text class="pic-text" x="18" y="288" text-anchor="start">Core's settings, and its turns',</text>
-      <text class="pic-text" x="18" y="306" text-anchor="start">delegation's, the model's and web</text>
-      <text class="pic-text" x="18" y="324" text-anchor="start">access's limits, carried into the</text>
-      <text class="pic-text" x="18" y="342" text-anchor="start">engine's parts.</text>
-      <rect class="mrq-glass" x="306" y="184" width="284" height="178" rx="14" />
-      <rect class="mrq-edge" x="334" y="183.5" width="228" height="1.6" rx="0" />
-      <rect class="crd-tint" x="324" y="202" width="34" height="34" rx="10" />
-      <g class="crd-icon" transform="translate(332 210) scale(0.75)">
+      <text class="crd-name" x="64" y="263" text-anchor="start">appsettings.json</text>
+      <text class="pic-text" x="18" y="298" text-anchor="start">Every setting the program reads, at its</text>
+      <text class="pic-text" x="18" y="316" text-anchor="start">default, a secret written empty: the</text>
+      <text class="pic-text" x="18" y="334" text-anchor="start">whole list.</text>
+      <rect class="mrq-glass" x="306" y="222" width="284" height="132" rx="14" />
+      <rect class="mrq-edge" x="334" y="221.5" width="228" height="1.6" rx="0" />
+      <rect class="crd-tint" x="324" y="240" width="34" height="34" rx="10" />
+      <g class="crd-icon" transform="translate(332 248) scale(0.75)">
         <path d="M3 4m0 3a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v2a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3z" />
         <path d="M3 12m0 3a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v2a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3z" />
         <path d="M7 8l0 .01" />
         <path d="M7 16l0 .01" />
       </g>
-      <text class="crd-name" x="370" y="225" text-anchor="start">The API and its web</text>
-      <rect class="mrq-pill" x="324" y="242" width="169.6" height="22" rx="11" />
-      <text class="mrq-code" x="334" y="257" text-anchor="start">ApiSettings, ApiLimits</text>
-      <text class="pic-text" x="324" y="288" text-anchor="start">The hosts' settings, and idle sessions,</text>
-      <text class="pic-text" x="324" y="306" text-anchor="start">files, imports, attachments, git, page</text>
-      <text class="pic-text" x="324" y="324" text-anchor="start">text, evals.</text>
-      <rect class="mrq-glass" x="612" y="184" width="284" height="178" rx="14" />
-      <rect class="mrq-edge" x="640" y="183.5" width="228" height="1.6" rx="0" />
-      <rect class="crd-tint" x="630" y="202" width="34" height="34" rx="10" />
-      <g class="crd-icon" transform="translate(638 210) scale(0.75)">
-        <path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5" />
-        <path d="M12 12l8 -4.5" />
-        <path d="M12 12l0 9" />
-        <path d="M12 12l-8 -4.5" />
-      </g>
-      <text class="crd-name" x="676" y="225" text-anchor="start">The packs</text>
-      <rect class="mrq-pill" x="630" y="242" width="88" height="22" rx="11" />
-      <text class="mrq-code" x="640" y="257" text-anchor="start">XxxOptions</text>
-      <text class="pic-text" x="630" y="288" text-anchor="start">Each pack's settings and limits on its</text>
-      <text class="pic-text" x="630" y="306" text-anchor="start">options, bound by the builder; a limit a</text>
-      <text class="pic-text" x="630" y="324" text-anchor="start">tool's description states stays true.</text>
-      <rect class="mrq-glass" x="0" y="414" width="896" height="96" rx="14" />
-      <rect class="mrq-edge" x="28" y="413.5" width="840" height="1.6" rx="0" />
-      <rect class="crd-tint" x="18" y="432" width="34" height="34" rx="10" />
-      <g class="crd-icon" transform="translate(26 440) scale(0.75)">
+      <text class="crd-name" x="370" y="263" text-anchor="start">An environment's file</text>
+      <text class="pic-text" x="324" y="298" text-anchor="start">Development, Docker or Production: only</text>
+      <text class="pic-text" x="324" y="316" text-anchor="start">what that place changes.</text>
+      <rect class="mrq-glass" x="612" y="222" width="284" height="132" rx="14" />
+      <rect class="mrq-edge" x="640" y="221.5" width="228" height="1.6" rx="0" />
+      <rect class="crd-tint" x="630" y="240" width="34" height="34" rx="10" />
+      <g class="crd-icon" transform="translate(638 248) scale(0.75)">
         <path d="M12 3a12 12 0 0 0 8.5 3a12 12 0 0 1 -8.5 15a12 12 0 0 1 -8.5 -15a12 12 0 0 0 8.5 -3" />
       </g>
-      <text class="crd-name" x="64" y="455" text-anchor="start">Checked at start</text>
-      <text class="pic-text" x="18" y="490" text-anchor="start">Zero, a negative or text stops the host before it serves, saying which setting.</text>
+      <text class="crd-name" x="676" y="263" text-anchor="start">Secrets apart</text>
+      <text class="pic-text" x="630" y="298" text-anchor="start">User secrets on a PC, a git-ignored file</text>
+      <text class="pic-text" x="630" y="316" text-anchor="start">for a container, the vault in Azure;</text>
+      <text class="pic-text" x="630" y="334" text-anchor="start">never in the repository.</text>
     </g>
-    <rect class="mrq-rule" x="0" y="574" width="896" height="1" rx="0" />
+    <rect class="mrq-rule" x="0" y="418" width="896" height="1" rx="0" />
     <g class="pic-brand" transform="translate(0 0)">
-      <text class="pic-name" x="880" y="596" text-anchor="end" aria-label="louis-agent">l<tspan class="pic-mark" dy="1.5">•</tspan><tspan dy="-1.5">uis-agent</tspan></text>
+      <text class="pic-name" x="880" y="440" text-anchor="end" aria-label="louis-agent">l<tspan class="pic-mark" dy="1.5">•</tspan><tspan dy="-1.5">uis-agent</tspan></text>
     </g>
   </g>
-  <rect class="notebar" x="0" y="624" width="896" height="54" rx="8" />
-  <g class="note-icon" transform="translate(12 634) scale(0.6667)">
-    <path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" />
-    <path d="M12 9h.01" />
-    <path d="M11 12h1v4h1" />
-  </g>
-  <text class="notes" x="38" y="646">
-    <tspan class="note-rest">Each area's settings and limits are an options record, appsettings.json their defaults, an environment variable over</tspan>
-  </text>
-  <text class="notes" x="38" y="663">
-    <tspan class="note-rest">it; the host binds them all and checks them before it starts.</tspan>
-  </text>
 </svg>

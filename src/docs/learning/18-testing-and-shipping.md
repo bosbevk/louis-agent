@@ -2090,6 +2090,62 @@ Orbi's replay still passed, because the map that changed is read only on demand 
 it. A prompt change and its recording go together, but only the recordings that read the changed text need a paid
 run.
 
+## Every setting in one file, checked at start (CL81, 2026-12-02)
+
+Before this cleanup a host learned its settings three ways at once: core read about a hundred by hand from the
+environment, each host and pack had a `FromEnvironment` of its own, and the rest were read where they were used. The
+values came from `.env` files a loader found by walking up the folders, from compose's environment blocks, and from
+the Azure yamls. About a hundred limits were constants in the code. A bad value mostly fell back to its default
+without a word, and nothing listed what could be set. Louis's ask was plain: "every setting possible must be in the
+file in order for me to know of them".
+
+The answer was .NET's own, Microsoft's options pattern, and the work was mostly saying no to anything else. Every
+setting became a key of its section, bound once by `SettingsSection.Bind` and checked as the host starts, so a 0
+where 1 is the least, or a word an enum hasn't, stops the start and names its key. Each program's
+`appsettings.json` is written from the options its composition binds, every setting at its default and every secret
+empty, and its settings test holds the file to them. So the file can't drift from the code: a setting added in code
+is in the file or the test fails. An environment's file holds only what a place changes, Development, Docker or
+Production, and a launch profile names only the environment. The decision is ADR 0139.
+
+The limits went the same way, today's values the defaults, so nothing a user sees changed:
+
+| Section | Limits, at their defaults |
+|---|---|
+| `Limits:Turns` | 10 tool rounds, 16,000 output tokens, 3 cut-off continuations, a tool result summarised over 50,000 characters, a summary's input 200,000 |
+| `Limits:Delegation` | depth 4, a sub-session's prompt budget 80,000, 3 asks and 16 lookups a turn, a lookup's 2 minutes, 3 open sub-sessions, a peer's 5 minutes and 10 seconds for its work, `ReadAgentWork`'s 12,000 characters |
+| `Limits:Host` | a skill script's 60 seconds, 16 engines, 30 seconds to shut down, 10 and 5 seconds for the price and rate tables, 3 for telemetry to flush |
+| `Limits:Web` | a page's 5 MB, 5 redirects, 4 browser pages at once, a page's 30 seconds to load and 10 to settle, a fetch's 20 seconds |
+| `Llm:Profiles:{name}` | 2 retries and 10 minutes a reply, on each model profile, since they differ between providers |
+| `Api:Limits` | 4 hours before an idle chat is let go, a 100,000-character attachment, a page's 6,000 characters, a 200-character tag, files of 10 MB and 20 MB, uploads of 20 MB, a workspace file of 1 MB, 8 places found, a 500,000-character diff, git's 30 seconds |
+| `Api:Sessions`, `Acp:Limits`, `Evals` | chats kept 30 days, ACP's 100,000-character attachment, an eval's turn 10 minutes |
+
+A pack's own caps stayed constants inside its tools, Louis's pick: a cap becomes a setting only when a host shows a
+need. Where a tool's description states a limit, it is now filled from the setting, so the model is told the limit
+the host enforces, and at the defaults the words are byte for byte what they were, which kept the recordings valid.
+
+The secrets were the part that took judgement. A setting file is committed, so a key can't be in it. On a PC the keys
+moved into the user secrets, outside the repository: one store the coding programs share, and one each for the two
+sites and the starter, so a site copied from the starter never reads this repository's keys. A container gets them
+from a git-ignored file its stack's `settings.ps1` writes from the store, and Azure from the vault. The plan said to
+rename the vault's secrets to the new keys. That didn't survive contact with Azure: a container app's secret names
+take only lowercase letters, digits and dashes, and the two sites hold different values for the same key, so the
+renamed names would have read `api--apikey--louis-agent`. The vault kept its names, and only the yaml's environment
+names became the settings' keys.
+
+Some lessons came from checking what a reader is told to type, rather than trusting the tests. A console host takes
+the folder it was started in as its content root, so `dotnet run --project` from the repo root finds no settings file;
+a web host takes its project's folder. Louis picked a refusal that names the folder, and the guides now start the CLI
+from its own. A launch profile's environment wins over the shell's, so a guide that set a profile in the shell before
+`dotnet run` was quietly ignored; the probe's other providers now run with `--no-launch-profile`. And a test that holds
+the old names out of code and prompts leaves the docs out on purpose, since a doc may name an old name. That meant
+about seventy docs and thirty pictures still named the old settings when the code was done, and a script no test
+covered, the showroom's recorder, still started the site on names nothing read. A rename isn't finished when the
+tests are green; it's finished when every text that tells a person what to type is true.
+
+No eval measured CL81, since it changes what a host reads, not what the agent does. The coding eval's recording went
+stale when its prompt named the new keys, and waits to be recorded again live, once, after the last change to what
+the model reads, which needs the model's key in the new store.
+
 ---
 [Learning write-ups](README.md) · [Goal](../GOAL.md) · [Plans](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/plans/CL15-engine-identities-packs.md), [CL19](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/plans/CL19-config-by-place.md) · [Deploying to Azure](../guides/deploy-the-sites.md) ·
 [Write and run tests](../guides/write-tests.md) · [ADR 0027](../adr/0027-engine-identities-and-packs.md) · [ADR 0066](../../../demos/louis-agent/docs/adr/0066-the-site-is-static-razor.md) · [The site, now the app's](../../../demos/louis-agent/docs/projects/LouisAgent.CodeReview.md)
