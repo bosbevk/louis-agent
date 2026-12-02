@@ -18,11 +18,11 @@
 |---|---|---|
 | Features (`F`) | 192 | 79 |
 | Fixes (`FX`) | 307 | 9 |
-| Cleanups (`CL`) | 60 | 31 |
+| Cleanups (`CL`) | 60 | 32 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
 
-## Open (119)
+## Open (120)
 
 The open rows are in build order. The focus is the framework, getting it ready for the bill checker, its first app,
 as [the roadmap](../../ROADMAP.md) says, and Puls is sidelined until further notice. So the framework's track and
@@ -94,6 +94,7 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | FX59 | binary attachments sent as files, not text | Later |
 | FX60 | a continued specialist's ledger rows name the turn that continued it | Later |
 | FX322 | `DotNetListProjects` and the docs pack's `SearchDocs` walk with `SearchOption.AllDirectories`, so a link inside the folder they walk is followed; both could take `WorkspaceWalk` as FX319's searches do | Later |
+| CL88 | Review .NET 11's Blazor analyzer warnings, BL0012 (4 calls) and BL0016 (15 calls), each by its callers, with both rules kept on | Later |
 | FX324 | A peer sub-session's create is sent with the turn's token, so a stop that lands while the peer answers loses the child's id and only the peer's idle timeout ends it (`PeerSession`), as the evals' open did before CL87 | Later |
 | FX323 | `APackInstallsAsAPackageTests` packs at a fixed 1.0.0, so a stale 1.0.0 in the machine's NuGet cache builds its program against old code; it fails locally while CI, with an empty cache, passes | Later |
 | FX61 | A site whose host has no `ACCOUNTS_SQL_URL` still calls `/account/me` and `/account/providers`, gets `index.html` back and dies on the JSON (the starter's login and chat pages show Blazor's error bar); the client should take a host without accounts as "nobody signed in" (found in CL58) | Fixes |
