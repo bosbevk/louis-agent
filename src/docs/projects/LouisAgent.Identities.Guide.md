@@ -9,7 +9,7 @@
 > **Also shows:** `activity`, `sequence`
 
 > **Kind:** contracts library (`net11.0`, an identity's prompts) · **Path:** `src/site/LouisAgent.Identities.Guide/` · **References:**
-> `LouisAgent.Composition` only, and the embedded file provider package · **Used by:** `LouisAgent.SiteApi` (the site's host), and the coding agent's
+> `LouisAgent.Abstractions` only, and the embedded file provider package · **Used by:** `LouisAgent.SiteApi` (the site's host), and the coding agent's
 > catalogue beside the coding identity
 
 ![The guide, and its three packs: the docs, the leads and the site](diagrams/LouisAgent.Identities.Guide.svg)

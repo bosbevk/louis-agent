@@ -40,7 +40,7 @@ framework; `Directory.Build.props` gives it `net11.0`:
     <GenerateEmbeddedFilesManifest>true</GenerateEmbeddedFilesManifest>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\..\..\src\engine\LouisAgent.Composition\LouisAgent.Composition.csproj" />
+    <ProjectReference Include="..\..\..\..\src\engine\LouisAgent.Abstractions\LouisAgent.Abstractions.csproj" />
     <PackageReference Include="Microsoft.Extensions.FileProviders.Embedded" Version="11.0.0" />
   </ItemGroup>
   <ItemGroup>
@@ -52,7 +52,7 @@ framework; `Directory.Build.props` gives it `net11.0`:
 </Project>
 ```
 
-The only project reference is `LouisAgent.Composition`, the contracts everything agrees on, even though `acme` uses
+The only project reference is `LouisAgent.Abstractions`, the contracts everything agrees on, even though `acme` uses
 the `units` pack. An identity names its packs, and the composition root brings them. Reference a pack's project only
 when the identity holds workflow code that calls the pack's public types
 ([ADR 0027](../adr/0027-engine-identities-and-packs.md)). A pack may never reference an identity.
@@ -64,7 +64,7 @@ works.
 ## 2. Write the identity class
 
 ```csharp
-using LouisAgent.Composition.Packs;
+using LouisAgent.Abstractions.Packs;
 using Microsoft.Extensions.FileProviders;
 
 namespace LouisAgent.Identities.Acme;
@@ -338,7 +338,7 @@ the coding agent has in `demos/louis-agent/web/LouisAgent.CodeReview`) is a sepa
 A session names its role when it opens, with `"role": "{name}"` on `POST /v1/sessions`, and keeps it, just as it
 keeps its toolsets. A sub-session's role is the address `AskAgent` was given, `acme.estimator`, with no second name
 made from it. In the code a role is `Prompting/Roles/RoleCatalog`, its level is `RoleLevel`, and the folders and files a
-prompt sits in are the shared enums `PromptFolder` and `PromptFileName` (`LouisAgent.Composition.Prompts`). A session that names
+prompt sits in are the shared enums `PromptFolder` and `PromptFileName` (`LouisAgent.Abstractions.Prompts`). A session that names
 none gets the first loaded identity's `DefaultVoice`. Prompts are embedded and read only from the assembly, so changing a
 word means rebuilding the images that use the identity.
 
@@ -391,7 +391,7 @@ is built.
 
 ## Before you ask for a review
 
-- [ ] References `LouisAgent.Composition` only (a pack only for workflow code that uses its types); its packs are named in `Packs`.
+- [ ] References `LouisAgent.Abstractions` only (a pack only for workflow code that uses its types); its packs are named in `Packs`.
 - [ ] A one-word lowercase name, the same as its modes' folder.
 - [ ] The mode opens with its voice; the routing starts at the second `# ` heading and routes only this identity's work.
 - [ ] Every subagent is a folder inside the identity's, named by its address; its header says `level: subagent` and

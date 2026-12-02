@@ -9,7 +9,7 @@
 > **Also shows:** `sequence`
 
 > **Kind:** contracts library (`net11.0`, an identity's prompts) · **Path:** `src/site/LouisAgent.Identities.Framework/` ·
-> **References:** `LouisAgent.Composition` only, and the embedded file provider package · **Used by:** `LouisAgent.SiteFrameworkApi` (the framework's
+> **References:** `LouisAgent.Abstractions` only, and the embedded file provider package · **Used by:** `LouisAgent.SiteFrameworkApi` (the framework's
 > site's host)
 
 ![The framework Orbi, and its two packs: the docs and the site](diagrams/LouisAgent.Identities.Framework.svg)

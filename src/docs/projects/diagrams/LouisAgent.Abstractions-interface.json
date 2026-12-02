@@ -1,0 +1,99 @@
+{
+  "kind": "classes",
+  "title": "LouisAgent.Abstractions: the interface design",
+  "caption": "A pack and an identity, and what the engine hands a pack: the workspace, the web's four interfaces, the scripts and the chat's files. Every type the contract names lives here with it.",
+  "classes": {
+    "types": [
+      {
+        "id": "identity",
+        "name": "IAgentIdentity",
+        "kind": "interface",
+        "members": [
+          "+Name",
+          "+Prompts",
+          "+Packs",
+          "+DefaultVoice, IsDemonstration, Calls, Sequences"
+        ]
+      },
+      {
+        "id": "pack",
+        "name": "IAgentPack",
+        "kind": "interface",
+        "members": [
+          "+Name",
+          "+Toolsets",
+          "+Prompts",
+          "+Requires",
+          "+Feeds, Imports, Screens"
+        ]
+      },
+      {
+        "id": "toolset",
+        "name": "PackToolset",
+        "kind": "record",
+        "members": [
+          "+Name, Description, Skill",
+          "+MissingSettings(IPackContext)",
+          "+CreateTools(IPackContext)"
+        ]
+      },
+      {
+        "id": "context",
+        "name": "IPackContext",
+        "kind": "interface",
+        "members": [
+          "+WorkspaceRoot",
+          "+Browser, WebSearch, Renderer",
+          "+NewFetcher()",
+          "+CurrencyRates, Scripts",
+          "+Places, Files"
+        ]
+      },
+      {
+        "id": "browser",
+        "name": "IWebBrowser",
+        "kind": "interface",
+        "tone": "teal"
+      },
+      {
+        "id": "search",
+        "name": "IWebSearchProvider",
+        "kind": "interface",
+        "tone": "teal"
+      },
+      {
+        "id": "renderer",
+        "name": "IPageRenderer",
+        "kind": "interface",
+        "tone": "teal"
+      },
+      {
+        "id": "fetcher",
+        "name": "IPageFetcher",
+        "kind": "interface",
+        "tone": "teal"
+      },
+      {
+        "id": "files",
+        "name": "ISessionFiles",
+        "kind": "interface"
+      },
+      {
+        "id": "places",
+        "name": "ISitePlaces",
+        "kind": "interface"
+      }
+    ],
+    "relations": [
+      { "from": "identity", "to": "pack", "kind": "uses" },
+      { "from": "pack", "to": "toolset", "kind": "holds" },
+      { "from": "toolset", "to": "context", "kind": "uses" },
+      { "from": "context", "to": "browser", "kind": "holds" },
+      { "from": "context", "to": "search", "kind": "holds" },
+      { "from": "context", "to": "renderer", "kind": "holds" },
+      { "from": "context", "to": "fetcher", "kind": "creates" },
+      { "from": "context", "to": "files", "kind": "holds" },
+      { "from": "context", "to": "places", "kind": "holds" }
+    ]
+  }
+}

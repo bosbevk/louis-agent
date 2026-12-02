@@ -27,7 +27,7 @@ such as a recording's one-line JSON, shows the part around the match, marked as 
 summarise it.
 
 **Both searches walk the tree the same way, and stay inside the workspace.** `SearchWorkspace` and `FindFiles` take
-their files from one walk, `WorkspaceWalk` in `LouisAgent.Composition`, which looks at each entry before it goes
+their files from one walk, `WorkspaceWalk` in `LouisAgent.Abstractions`, which looks at each entry before it goes
 into it. It never goes through a symbolic link or a Windows junction, so a link to a folder outside the workspace
 shows nothing from there, and a link back up the tree can't send the walk round in a loop. It also never goes into
 the folders the tools skip: `.git`, `.idea`, `.vs`, `bin`, `obj`, `node_modules` and `packages`. `FindFiles` then

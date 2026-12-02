@@ -1,0 +1,133 @@
+# LouisAgent.Abstractions — design
+
+> **Explanation.** What every pack, identity and the engine agree on: the contracts they share, and the small parts
+> they all use. **Elsewhere:** how a pack is built on it in [Build a pack](../guides/build-a-pack.md); the web's
+> messages, choices and page readers in [LouisAgent.Core.Web.Abstractions](LouisAgent.Core.Web.Abstractions.md);
+> the rule that core ships no agent in [ADR 0076](../adr/0076-core-ships-no-agent.md).
+
+> **Kind:** contracts library (`net11.0`) · **Path:** `src/engine/LouisAgent.Abstractions/` · **References:**
+> `LouisAgent.Choices`, and the embedded file provider package · **Used by:** `LouisAgent.Core`,
+> `LouisAgent.Core.Web.Abstractions`, `LouisAgent.Web`, `LouisAgent.Accounts`, every pack and every identity, and
+> two of the docs' tools
+
+![The contracts everything agrees on: the pack contract, the web it names, the shared texts and rules, and the small parts](diagrams/LouisAgent.Abstractions.svg)
+
+## Purpose
+
+A pack is what an agent can do, and an identity is who the agent is. Neither may reference the engine, and the
+engine never references either of them ([ADR 0027](../adr/0027-engine-identities-and-packs.md)). They still have to
+agree on something: what a pack is, what the engine hands it when it builds its tools, and how a tool's text is
+written. That agreement is this project.
+
+It references nothing of ours but `LouisAgent.Choices`, the small project that reads an enum's names. So someone who
+writes a tool takes this one package, and no engine, no provider and no host comes along. It names no pack and no
+identity, so it stays the same whichever ones a program loads.
+
+The doc tells the contract first, then what the engine hands a pack, then the shared parts every side uses, and
+ends with where the web's own parts went and why.
+
+## How it works
+
+### 1. A pack and an identity
+
+A pack implements `IAgentPack`. It gives its name, its toolsets, its prompts as embedded files, and the settings it
+requires. It may also give read-only data feeds, imports and screens, and each of those defaults to none. A toolset
+is a `PackToolset`: its name, what it's for, the skill it always loads, which settings are still missing, and a
+function that builds its tools.
+
+An identity implements `IAgentIdentity`. It gives its name, its prompts and the packs it uses, by their names. The
+rest has a default: its default voice, whether it is a demonstration, the agents it may call, its sequences, and
+how each answer ends. Neither interface references the other's project, only a name, so a program's catalogue joins
+them when it starts.
+
+![The pack contract: an identity names its packs, a pack holds its toolsets, and a toolset builds its tools from what the engine hands it](diagrams/LouisAgent.Abstractions-interface.svg)
+
+### 2. What the engine hands a pack
+
+When the engine builds a pack's tools, it hands each toolset an `IPackContext`. That holds the workspace's root,
+the browser if there is one, the search provider, the page renderer, a new fetcher for each call, the currency
+rates, the script interpreters, the site's places and the chat's files. A toolset reads only what it needs, and
+says which settings it misses from the same context.
+
+Because the context names the web's four interfaces, `IWebBrowser`, `IWebSearchProvider`, `IPageRenderer` and
+`IPageFetcher`, they live here, with the records they carry: a search's query and its results, a rendered page, a
+browser's visit and its cookies. An interface stays with the contract that names it. This is Fowler's Separated
+Interface: the contract and its interfaces sit in one package, and the code that implements them sits in another,
+`LouisAgent.Core.Web`, which a pack never sees.
+
+### 3. The shared texts
+
+Every text a tool answers with, and every log line, is a member of a message enum, with the words in its
+`[Description]` and named holes filled from a record ([ADR 0009](../adr/0009-message-text-as-enum-templates.md)).
+`MessageText` fills them, and `MessageLogging` writes one to a log. `ToolMessage` holds the texts two areas share,
+here so a pack and the engine say them the same way. `LogContent` decides what a log line shows of a value it was
+given: by default a hash and a length, never the value itself.
+
+### 4. The shared rules
+
+Some rules must hold the same wherever they are asked, so they live here, once. `WorkspaceBoundary` keeps a path
+inside the workspace: relative only, never above the root, never through a symbolic link. `SensitiveFiles` names the
+secret files no tool reads. `ProcessRunner` is the one way to start a process: arguments passed as data, no shell,
+output captured and bounded, and the whole process tree killed on a timeout
+([ADR 0004](../adr/0004-arguments-as-data.md)). The file, script and dotnet packs use them, and so do the API's
+workspace and git endpoints.
+
+### 5. The small parts everyone uses
+
+The rest are small, and each is here because more than one side reads it. `PromptFolder` and `PromptFileName` say
+where a prompt sits, the one set of names the engine, the identities and the packs share. `TurnIdentity` says who a
+turn runs as, so a tool can tell a demonstration from a real request without the model saying so. `SiteFocuses` is
+a site's focus rule, which the site's API and its widget ask alike. `ByteSize` and `Duration` write a size and a time
+the way a person reads them, and `SettingBounds` writes the ends of a setting's range as the text a range check
+reads, so a limit says what its bound means.
+
+### 6. Where the web's other parts are
+
+The web has more shared parts than the four interfaces: the texts its tools answer with, the providers a host may
+name, the helpers that read a page, the exceptions, and the stand-ins for a part that isn't set up. Only the agent's
+web access and the web pack use those, so they are a project of their own,
+[LouisAgent.Core.Web.Abstractions](LouisAgent.Core.Web.Abstractions.md). The web contracts are split by who names
+them: what the pack contract names stays here, and what only the web's own code names goes there. So a pack that
+doesn't read the web takes only this package.
+
+*Decided in:* CL15, F41.3.1, [ADR 0027](../adr/0027-engine-identities-and-packs.md),
+[ADR 0076](../adr/0076-core-ships-no-agent.md).
+
+## Structure
+
+The place to look a file up. Paths are from `src/engine/LouisAgent.Abstractions/`.
+
+| Path | What's in it |
+|---|---|
+| `Packs/` | `IAgentPack`, `IAgentIdentity`, `IPackContext`, `PackToolset`, `IDataFeed`, `EmbeddedPrompts`; `Files/` (a chat's files), `Imports/`, `Screens/`, `Sequences/` (an identity's sequences) and `Settings/` (`IPackOptions`) |
+| `Web/` | The four interfaces the pack context names, and the records they carry |
+| `Messages/` | `MessageText`, `ToolMessage`, `ScreenMessage`, `TextErrorMessage`, `WordsErrorMessage`, `HolesAttribute`, and their holes |
+| `Logging/` | `MessageLogging`, `LogContent` and `LogContentMode`, `PackLog` |
+| `Guardrails/` | `WorkspaceBoundary`, `SensitiveFiles`, and their messages |
+| `Tools/` | `ProcessRunner` and the script runners, `ScriptInterpreters`, `ToolEffectAttribute`, `EndsTurnAttribute`, and `Listing/` (the workspace's walk and tree) |
+| `Prompts/` | `PromptFolder`, `PromptFileName` |
+| `Sessions/` | `TurnIdentity` |
+| `Sites/` | `SiteFocuses`, `ISitePlaces`, `SitePlace` |
+| `Measures/`, `Settings/`, `Pricing/` | `ByteSize`, `Duration`; `SettingBounds`, `SettingText`; `ICurrencyRates` |
+
+## Tests
+
+Its tests are in `src/tests/engine/LouisAgent.Core.Tests/Abstractions/`, a folder for each of its own: the process
+runner, the workspace's walk and tree, the measures, the chat's files and the sequences, the prompts' layout, a
+turn's identity, the settings' bounds and a site's focuses. `ProjectReferenceTests` holds that a pack and an
+identity reference this project and nothing of the engine, and that only the packs its `WebPacks` names reference
+the web's contracts beside it.
+
+## Limits and plans
+
+It is a package of its own ([ADR 0130](../adr/0130-the-framework-is-published-as-packages-one-tag-each.md)), with no
+release yet: [Publish the framework](../guides/publish-the-framework.md) says it is tagged before the next release of
+`LouisAgent.Core`.
+
+## Related docs
+
+[LouisAgent.Core](LouisAgent.Core.md) · [LouisAgent.Core.Web.Abstractions](LouisAgent.Core.Web.Abstractions.md) ·
+[Build a pack](../guides/build-a-pack.md) · [Build an identity](../guides/build-an-identity.md)
+
+---
+[Projects](README.md) · Related: [LouisAgent.Core](LouisAgent.Core.md) · [LouisAgent.Core.Web.Abstractions](LouisAgent.Core.Web.Abstractions.md)

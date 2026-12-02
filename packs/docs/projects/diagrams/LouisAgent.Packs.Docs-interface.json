@@ -34,7 +34,7 @@
       {
         "id": "boundary",
         "name": "WorkspaceBoundary",
-        "kind": "LouisAgent.Composition",
+        "kind": "LouisAgent.Abstractions",
         "tone": "violet",
         "members": [
           "every path under the root"

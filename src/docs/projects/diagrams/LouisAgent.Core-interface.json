@@ -46,7 +46,7 @@
       {
         "id": "identity",
         "name": "IAgentIdentity",
-        "kind": "interface, LouisAgent.Composition",
+        "kind": "interface, LouisAgent.Abstractions",
         "tone": "violet",
         "members": [
           "+Name, Prompts, Packs, Calls"
@@ -55,7 +55,7 @@
       {
         "id": "pack",
         "name": "IAgentPack",
-        "kind": "interface, LouisAgent.Composition",
+        "kind": "interface, LouisAgent.Abstractions",
         "tone": "violet",
         "members": [
           "+Name, Toolsets, Prompts, Requires"

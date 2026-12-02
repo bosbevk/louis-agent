@@ -323,7 +323,7 @@ The folders of `src/tests/engine/LouisAgent.Core.Tests`, to look things up.
 | `Delegation/` | Asking another agent: addresses and the `Calls` that allow them, `AskAgent`'s limits, follow-ups and peers, the did line, `ReadAgentWork`, lookup agents, and the sub-session's stream, keys, bodies, usage and trace |
 | `Sessions/` | A session's replay and its store, and the sub-sessions a chat keeps with their work |
 | `Telemetry/` | The seam with no collector (`HostTelemetryTests`) and a turn's span (`TurnSpansTests`) |
-| `Composition/` | What core uses from the composition: the process runner, the workspace listing, an agent's address, a turn's identity |
+| `Abstractions/` | What core uses from the shared contracts: the process runner, the workspace listing, a turn's identity |
 | `Categories/` | The ratchets on the tests' marks and where they live |
 | `Docs/` | The ratchets on the docs: the work log, the roadmap, the write-ups, the guides' listings, one seam for screens, and under `Instructions/` the size of what Claude loads and the skill files |
 | `Projects/` | Core's packages (`CorePackagesTests`), and `ChoicesProjectTests`: the choices' parser references nothing |

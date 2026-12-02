@@ -6,7 +6,7 @@
 > shaped in [Build a pack](../../../src/docs/guides/build-a-pack.md).
 
 > **Kind:** library (`net11.0`) · **Path:** `packs/tools/LouisAgent.Packs.Leads/` · **References:**
-> `LouisAgent.Composition` only · **Used by:** `LouisAgent.Coding.Catalog`, for the guide
+> `LouisAgent.Abstractions` only · **Used by:** `LouisAgent.Coding.Catalog`, for the guide
 
 ![The leads pack: SendLead, a sender behind a seam, and failures as text](diagrams/LouisAgent.Packs.Leads.svg)
 
@@ -45,7 +45,7 @@ visitor's yes, once.
 
 ### 4. A demonstration's lead
 
-The turn carries who it runs as, `TurnIdentity`, an ambient value from `LouisAgent.Composition`. When that identity
+The turn carries who it runs as, `TurnIdentity`, an ambient value from `LouisAgent.Abstractions`. When that identity
 is a demonstration, one of the showroom's businesses, the lead names it, the mail's subject is
 `[demo] {Identity}: {Name}` (`LeadsMailText`), and the reply tells the model it was a demonstration (`SentDemo`,
 `LoggedDemo`), so the model tells the visitor. It's still one pack with one `SendLead`.

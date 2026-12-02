@@ -8,7 +8,7 @@
 > [Build a pack](../../../src/docs/guides/build-a-pack.md).
 
 > **Kind:** library (`net11.0`) · **Path:** `packs/tools/LouisAgent.Packs.Site/` · **References:**
-> `LouisAgent.Composition` only · **Used by:** `LouisAgent.Coding.Catalog`, for the guide
+> `LouisAgent.Abstractions` only · **Used by:** `LouisAgent.Coding.Catalog`, for the guide
 
 ![The site pack: ShowPage, ShowCard and Offer, and the widget that acts on them](diagrams/LouisAgent.Packs.Site.svg)
 

@@ -32,7 +32,7 @@
       {
         "id": "toolset",
         "name": "PackToolset",
-        "kind": "record, LouisAgent.Composition",
+        "kind": "record, LouisAgent.Abstractions",
         "tone": "violet"
       }
     ],

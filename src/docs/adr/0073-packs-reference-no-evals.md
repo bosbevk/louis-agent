@@ -55,7 +55,7 @@ reading is the check contract's.
 ## Consequences
 
 - `ArchitectureTests` holds it: `NoPack_ReferencesTheEvals`, `APacksChecksProject_ReferencesOnlyItsPack_AndTheContract`,
-  `TheIdentity_ReferencesOnlyTheEngine`, `TheComposition_ReferencesNoChecksOrEvalsProject` and
+  `TheIdentity_ReferencesOnlyTheEngine`, `TheCatalogue_ReferencesNoChecksOrEvalsProject` and
   `ToolsAndIdentitiesFolders_HoldNoEvalsProject`.
 - The move kept every namespace (each new project's root namespace is the old one) and changed no rule, so the cook's
   pinned grades didn't change.

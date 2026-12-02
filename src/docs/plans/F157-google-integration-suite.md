@@ -173,8 +173,8 @@ business hasn't connected Google" is the tool's own answer when it is called, a 
 
 | Type | Folder | Namespace | Child |
 |---|---|---|---|
-| `IConnections`, `ConnectionAsk`, `ConnectionToken`, `ConnectedService`, `NoConnections` | `src/engine/LouisAgent.Composition/Connections/` | `LouisAgent.Composition.Connections` | F157.1 |
-| `IPackContext` (changed: `Connections`, `Tenant`) | `src/engine/LouisAgent.Composition/Packs/` | `LouisAgent.Composition.Packs` | F157.1 |
+| `IConnections`, `ConnectionAsk`, `ConnectionToken`, `ConnectedService`, `NoConnections` | `src/engine/LouisAgent.Abstractions/Connections/` | `LouisAgent.Abstractions.Connections` | F157.1 |
+| `IPackContext` (changed: `Connections`, `Tenant`) | `src/engine/LouisAgent.Abstractions/Packs/` | `LouisAgent.Abstractions.Packs` | F157.1 |
 | `TurnTenant` (the `AsyncLocal`), `ToolsetContext` (changed) | `src/engine/LouisAgent.Core/Agent/Toolsets/` | `LouisAgent.Core.Agent.Toolsets` | F157.1 |
 | `AccountConnections`, `ConnectHandlers`, `ConnectionScopes` | `src/hosts/LouisAgent.Accounts/Connections/` | `LouisAgent.Accounts.Connections` | F157.1 |
 | The Connect Google page | `src/web/LouisAgent.Web.Accounts/` | `LouisAgent.Web.Accounts` | F157.1 |
@@ -203,7 +203,7 @@ After F157.3:
 packs/tools/   ...  LouisAgent.Packs.Google/     (new: GooglePack.cs, GoogleClients.cs, Sheets/, Calendar/, toolsets/)
 packs/tests/   ...  LouisAgent.Packs.Google.Tests/
 src/hosts/LouisAgent.Accounts/   ...  Connections/   (new: AccountConnections, ConnectHandlers, ConnectionScopes)
-src/engine/LouisAgent.Composition/   ...  Connections/   (new: the contract)
+src/engine/LouisAgent.Abstractions/   ...  Connections/   (new: the contract)
 ```
 
 ### What is reused

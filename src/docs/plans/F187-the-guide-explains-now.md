@@ -42,7 +42,7 @@ plans, not the site's words.
 
 - The code above, opened that day: `NowCache`, `RepositoryCopy`, `GitHubRepo`, `NowPart`, the readers under
   `Reading/`, the report's records, the site pack and how `ISitePlaces` reaches it (a contract in
-  `LouisAgent.Composition`, a `SitePlacesSlot` proxy in core's `ToolsetContext`, filled by `SitePages` when the host
+  `LouisAgent.Abstractions`, a `SitePlacesSlot` proxy in core's `ToolsetContext`, filled by `SitePages` when the host
   maps its site), how the builder builds a pack (`AddPack<T>()` takes the host's instance if there is one, else a
   parameterless one), the two identities and their agent packages, both hosts' programs, the evals and their
   replays (`EvalReplay`, `RecordedTool`: a tool's answer is recorded on a live run and played back, so a report that
@@ -408,7 +408,7 @@ A pack can't reference SiteNow (it references the API and core), and nothing in 
   the pack `now`, the tool `ReadNowItem`.
 - **B. The site pack grows the tool, and the source is a new member of `IPackContext`.** Patterns: Separated
   Interface and Proxy, exactly as F127.7 gave the site pack its places. *Changes:* a contract in
-  `LouisAgent.Composition`, a slot in core's `ToolsetContext`, the tool in the site pack. *Costs:* changes to two
+  `LouisAgent.Abstractions`, a slot in core's `ToolsetContext`, the tool in the site pack. *Costs:* changes to two
   framework packages (ADR 0130), so a release of each. *For:* no new project. *Against:* every agent that names the
   site pack gets the tool, the showroom's three businesses too, and the framework's contract for every tool author
   gains a concept only our site fills.

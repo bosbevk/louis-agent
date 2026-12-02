@@ -38,7 +38,7 @@ or serve it over MCP alone (ADR 0028).
 </ItemGroup>
 ```
 
-The identity keeps its own project, referencing only `LouisAgent.Composition`. The agent package sits on top of it,
+The identity keeps its own project, referencing only `LouisAgent.Abstractions`. The agent package sits on top of it,
 so the identity never learns about the engine.
 
 ## 2. Write its Add method

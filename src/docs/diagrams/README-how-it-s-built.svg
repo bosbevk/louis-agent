@@ -238,7 +238,7 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
         <path d="M17 8l4 4l-4 4" />
         <path d="M14 4l-4 16" />
       </g>
-      <text class="pic-name" x="398.2" y="479" text-anchor="start">LouisAgent.Composition</text>
+      <text class="pic-name" x="398.2" y="479" text-anchor="start">LouisAgent.Abstractions</text>
       <text class="pic-name" x="398.2" y="495" text-anchor="start">the contracts an identity or a</text>
       <text class="pic-name" x="398.2" y="511" text-anchor="start">pack needs</text>
       <circle class="pic-port pic-edge tone-blue" cx="493.2" cy="84" r="4" />

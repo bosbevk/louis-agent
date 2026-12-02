@@ -128,7 +128,7 @@ The design decisions every change keeps, one line each: the *why* is its ADR in 
   is its class on a framework control, styled in a global partial, and its drawing a file drawn by `MarkImage`.
   [ADR 0125](../../src/docs/adr/0125-a-site-is-configured-framework-components.md).
 - **Words come from a dictionary factory**: a page's words are never a list of string literals in C#, but
-  `PartWords<TPart, TValue>` (`LouisAgent.Composition`), keyed by an enum of its parts, a test holding that every key
+  `PartWords<TPart, TValue>` (`LouisAgent.Web`), keyed by an enum of its parts, a test holding that every key
   has its words; a page converts when touched. [ADR 0132](../../src/docs/adr/0132-words-come-from-a-dictionary-factory.md).
 - **A `.razor` holds markup only**, a page over about a hundred lines splits, **the web shows the live results**.
   [ADR 0034](../../src/docs/adr/0034-code-a-person-can-maintain.md), [ADR 0042](../../src/docs/adr/0042-the-web-shows-the-live-results.md).

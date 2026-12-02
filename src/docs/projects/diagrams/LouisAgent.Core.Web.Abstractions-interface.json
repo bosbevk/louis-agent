@@ -1,0 +1,95 @@
+{
+  "kind": "classes",
+  "title": "LouisAgent.Core.Web.Abstractions: the interface design",
+  "caption": "The web's interfaces stay in LouisAgent.Abstractions with the pack contract that names them; this project holds what implements them when nothing is set up, what they throw, and how a page is read.",
+  "classes": {
+    "types": [
+      {
+        "id": "search",
+        "name": "IWebSearchProvider",
+        "kind": "interface, LouisAgent.Abstractions",
+        "tone": "violet"
+      },
+      {
+        "id": "renderer",
+        "name": "IPageRenderer",
+        "kind": "interface, LouisAgent.Abstractions",
+        "tone": "violet"
+      },
+      {
+        "id": "fetcher",
+        "name": "IPageFetcher",
+        "kind": "interface, LouisAgent.Abstractions",
+        "tone": "violet"
+      },
+      {
+        "id": "nosearch",
+        "name": "UnavailableSearchProvider",
+        "members": [
+          "+Name",
+          "+SearchAsync() throws WebSearchException"
+        ]
+      },
+      {
+        "id": "norender",
+        "name": "UnavailablePageRenderer",
+        "members": [
+          "+Name \"none\"",
+          "+RenderAsync() throws PageRenderException"
+        ]
+      },
+      {
+        "id": "nofetch",
+        "name": "UnavailablePageFetcher",
+        "members": [
+          "+says why nothing can be fetched"
+        ]
+      },
+      {
+        "id": "messages",
+        "name": "WebToolMessage",
+        "kind": "enum",
+        "members": [
+          "SearchQueryEmpty",
+          "SearchFreshnessInvalid",
+          "… each text a web tool answers with"
+        ]
+      },
+      {
+        "id": "kinds",
+        "name": "WebSearchProviderKind, PageRendererKind",
+        "kind": "enum"
+      },
+      {
+        "id": "html",
+        "name": "HtmlText",
+        "kind": "static",
+        "members": [
+          "+HTML as readable text"
+        ]
+      },
+      {
+        "id": "jsonld",
+        "name": "JsonLdBlocks",
+        "kind": "static",
+        "members": [
+          "+every JSON-LD block, in page order"
+        ]
+      },
+      {
+        "id": "lead",
+        "name": "LeadImage",
+        "kind": "static",
+        "members": [
+          "+a page's lead photo as ![title](url)"
+        ]
+      }
+    ],
+    "relations": [
+      { "from": "nosearch", "to": "search", "kind": "implements" },
+      { "from": "norender", "to": "renderer", "kind": "implements" },
+      { "from": "nofetch", "to": "fetcher", "kind": "implements" },
+      { "from": "lead", "to": "jsonld", "kind": "uses" }
+    ]
+  }
+}

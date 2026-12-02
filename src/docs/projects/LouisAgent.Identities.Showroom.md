@@ -8,7 +8,7 @@
 > **Also shows:** `activity`, `sequence`
 
 > **Kind:** contracts library (`net11.0`, an identity's prompts) · **Path:** `src/site/LouisAgent.Identities.Showroom/` · **References:**
-> `LouisAgent.Composition` only, and the embedded file provider package · **Used by:** `LouisAgent.SiteApi` (the site's host), behind its key
+> `LouisAgent.Abstractions` only, and the embedded file provider package · **Used by:** `LouisAgent.SiteApi` (the site's host), behind its key
 
 ![The showroom's agents: a guesthouse, a restaurant and a law practice, on the leads and the site packs](diagrams/LouisAgent.Identities.Showroom.svg)
 

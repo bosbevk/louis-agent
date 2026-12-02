@@ -25,7 +25,7 @@
       {
         "id": "isearch",
         "name": "IWebSearchProvider",
-        "kind": "interface, LouisAgent.Composition",
+        "kind": "interface, LouisAgent.Abstractions",
         "tone": "violet",
         "members": [
           "+Name",
@@ -44,7 +44,7 @@
       {
         "id": "irender",
         "name": "IPageRenderer",
-        "kind": "interface, LouisAgent.Composition",
+        "kind": "interface, LouisAgent.Abstractions",
         "tone": "violet",
         "members": [
           "+Name",
@@ -63,7 +63,7 @@
       {
         "id": "ibrowser",
         "name": "IWebBrowser",
-        "kind": "interface, LouisAgent.Composition",
+        "kind": "interface, LouisAgent.Abstractions",
         "tone": "violet",
         "members": [
           "+VisitAsync(url, capture?, session?, script?) BrowserVisit"
@@ -81,7 +81,7 @@
       {
         "id": "ifetch",
         "name": "IPageFetcher",
-        "kind": "interface, LouisAgent.Composition",
+        "kind": "interface, LouisAgent.Abstractions",
         "tone": "violet",
         "members": [
           "+EnsurePublicAsync(uri)",

@@ -487,7 +487,7 @@ The pictures show the recommended options and are redrawn if a pick changes them
 ![One library, three doors: the tools, the API's routes and the MCP resources read IDocLibrary, and only the docs pack knows the files](diagrams/F148-one-docs-endpoint-interface-design.svg)
 
 ```csharp
-public interface IDocLibrary                       // LouisAgent.Composition, step 5
+public interface IDocLibrary                       // LouisAgent.Abstractions, step 5
 {
     DocSource Source { get; }
     IReadOnlyList<DocInfo> List();
@@ -570,7 +570,7 @@ public sealed record DocSource(string? Commit, string? Repository)
 **Separated Interface with Plugin** (step 5): the contract sits where both sides can see it, and the pack plugs in.
 
 ```csharp
-// LouisAgent.Composition: all the API ever sees
+// LouisAgent.Abstractions: all the API ever sees
 public interface IAgentPack { IDocLibrary? Docs => null; /* ...as today */ }
 
 // LouisAgent.Packs.Docs: the one implementation
@@ -603,9 +603,9 @@ public void EveryDoc_SaysWhatItIs()
 |---|---|---|---|
 | `DocLibrary` | `packs/tools/LouisAgent.Packs.Docs/Library/` | `LouisAgent.Packs.Docs.Library` | 1 |
 | `DocHeaderReader` | `packs/tools/LouisAgent.Packs.Docs/Library/` | `LouisAgent.Packs.Docs.Library` | 2 |
-| `DocType`, `DocInfo` | `src/engine/LouisAgent.Composition/Packs/Docs/` | `LouisAgent.Composition.Packs.Docs` | 2 |
-| `DocSource` | `src/engine/LouisAgent.Composition/Packs/Docs/` | `LouisAgent.Composition.Packs.Docs` | 4 |
-| `IDocLibrary`, `DocPage` | `src/engine/LouisAgent.Composition/Packs/Docs/` | `LouisAgent.Composition.Packs.Docs` | 5 |
+| `DocType`, `DocInfo` | `src/engine/LouisAgent.Abstractions/Packs/Docs/` | `LouisAgent.Abstractions.Packs.Docs` | 2 |
+| `DocSource` | `src/engine/LouisAgent.Abstractions/Packs/Docs/` | `LouisAgent.Abstractions.Packs.Docs` | 4 |
+| `IDocLibrary`, `DocPage` | `src/engine/LouisAgent.Abstractions/Packs/Docs/` | `LouisAgent.Abstractions.Packs.Docs` | 5 |
 | `IAgentPack.Docs`, `AgentCatalog.Docs` (new members) | where they are | unchanged | 5 |
 | `DocsEndpoints`, `DocsHandlers`, `DocsReply`, `DocReply` | `src/hosts/LouisAgent.Api/Endpoints/Docs/` | `LouisAgent.Api.Endpoints.Docs` | 6 |
 | `DocHit`, `DocHitsReply` | the contract's folder; the API's `Endpoints/Docs/` | as their folders | 7 |
@@ -624,7 +624,7 @@ packs/tools/LouisAgent.Packs.Docs/
     DocLibrary.cs                            # step 1
     DocHeaderReader.cs                       # step 2
   Tools/DocsTools.cs                         # reads the library (1), names its source (8)
-src/engine/LouisAgent.Composition/Packs/
+src/engine/LouisAgent.Abstractions/Packs/
   Docs/                                      # new, the contract
     IDocLibrary.cs  DocInfo.cs  DocType.cs  DocSource.cs  DocPage.cs  DocHit.cs
 src/hosts/LouisAgent.Api/Endpoints/
@@ -735,7 +735,7 @@ then the code makes it pass.
 - **Test first.** A catalogue built with the docs pack gives its library through `AgentCatalog.Docs`; one built
   without it gives nothing; two packs that both offer docs are refused when the catalogue is built, with both
   names. `PackConvertibilityTests` still passes. They fail because the member doesn't exist.
-- **Then.** `IDocLibrary` and `DocPage` in `LouisAgent.Composition/Packs/Docs/`; `IAgentPack.Docs => null` by
+- **Then.** `IDocLibrary` and `DocPage` in `LouisAgent.Abstractions/Packs/Docs/`; `IAgentPack.Docs => null` by
   default, so no other pack changes; `DocLibrary` implements it; `AgentCatalog.Docs`.
 - **Look closely at.** No new project reference anywhere: `ArchitectureTests` proves the API still doesn't see the
   pack. This step hangs on open choice 5 (if Louis picks "a docs feed", this step becomes "plug in an `IDataFeed`"
