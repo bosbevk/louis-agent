@@ -26,29 +26,7 @@ public static class PriceTableLoader
     /// <param name="handler">For tests: answers the prices' address.</param>
     public static PriceTable Load(AgentOptions agent, HostLimits limits, HttpMessageHandler? handler = null)
     {
-        if (agent.PricesUrl is { } pricesUrl)
-        {
-            var invalid = new PricesUrlInvalidHoles(pricesUrl);
-            if (!Uri.TryCreate(pricesUrl, UriKind.Absolute, out Uri? url) || url.Scheme is not ("http" or "https"))
-                throw new InvalidDataException(MessageText.Format(PricingErrorMessage.PricesUrlInvalid, invalid));
-
-            using var http = handler is null ? new HttpClient() : new HttpClient(handler, disposeHandler: false);
-            http.Timeout = limits.PricesUrlTimeout;
-            try
-            {
-                // Start-up is synchronous in every host; the call is bounded by the wait above.
-                PriceTable fromUrl = PriceTable.LoadAsync(http, url).GetAwaiter().GetResult();
-                var loaded = new PricesLoadedHoles(url.ToString(), fromUrl.AsOf, fromUrl.Models.Count);
-                Log.Log(LogLevel.Information, PricingLogMessage.PricesLoaded, loaded);
-                return fromUrl;
-            }
-            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
-            {
-                // Pricing being unreachable never stops an agent: the local table keeps costs flowing.
-                var unreachable = new PricesUrlUnreachableHoles(url.ToString(), ex.Message);
-                Log.Log(LogLevel.Warning, PricingLogMessage.PricesUrlUnreachable, unreachable);
-            }
-        }
+        if (agent.PricesUrl is { } pricesUrl && FromAddress(pricesUrl, limits, handler) is { } fromUrl) return fromUrl;
 
         if (agent.PricesFile is not { } path)
         {
@@ -67,5 +45,34 @@ public static class PriceTableLoader
         var fromFile = new PricesLoadedHoles(path, prices.AsOf, prices.Models.Count);
         Log.Log(LogLevel.Information, PricingLogMessage.PricesLoaded, fromFile);
         return prices;
+    }
+
+    /// <summary>
+    /// The price table the address answers, or none when it can't be reached in time, so the file is read instead. An
+    /// address that isn't one, or a reply that isn't a valid table, throws.
+    /// </summary>
+    private static PriceTable? FromAddress(string pricesUrl, HostLimits limits, HttpMessageHandler? handler)
+    {
+        var invalid = new PricesUrlInvalidHoles(pricesUrl);
+        if (!Uri.TryCreate(pricesUrl, UriKind.Absolute, out Uri? url) || url.Scheme is not ("http" or "https"))
+            throw new InvalidDataException(MessageText.Format(PricingErrorMessage.PricesUrlInvalid, invalid));
+
+        using var http = handler is null ? new HttpClient() : new HttpClient(handler, disposeHandler: false);
+        http.Timeout = limits.PricesUrlTimeout;
+        try
+        {
+            // Start-up is synchronous in every host; the call is bounded by the wait above.
+            PriceTable fromUrl = PriceTable.LoadAsync(http, url).GetAwaiter().GetResult();
+            var loaded = new PricesLoadedHoles(url.ToString(), fromUrl.AsOf, fromUrl.Models.Count);
+            Log.Log(LogLevel.Information, PricingLogMessage.PricesLoaded, loaded);
+            return fromUrl;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+        {
+            // Pricing being unreachable never stops an agent: the local table keeps costs flowing.
+            var unreachable = new PricesUrlUnreachableHoles(url.ToString(), ex.Message);
+            Log.Log(LogLevel.Warning, PricingLogMessage.PricesUrlUnreachable, unreachable);
+            return null;
+        }
     }
 }

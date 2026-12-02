@@ -186,10 +186,13 @@ internal sealed class TurnRunner(
             // When streaming, a tool call cut off by the output limit is dropped entirely, so the turn would just stop.
             bool cutOff = updates.LastOrDefault(u => u.FinishReason is not null)?.FinishReason ==
                           ChatFinishReason.Length;
-            if (!cutOff)
+            // An identity whose answers end with a tool (the guide's choices) gets it once, if missing. A whole answer
+            // that owes none ends the turn.
+            string? owed = cutOff || owedAsked ? null : OwedTool(updates, chatOptions, userInput);
+            if (!cutOff && owed is null) yield break;
+
+            if (owed is not null)
             {
-                // An identity whose answers end with a tool (the guide's choices) gets it once, if missing.
-                if (owedAsked || OwedTool(updates, chatOptions, userInput) is not { } owed) yield break;
                 owedAsked = true;
                 // A request must end with the user's message (no prefill), so a notice asks for it, as after a cut-off.
                 var owedTool = new EndWithToolHoles(owed);

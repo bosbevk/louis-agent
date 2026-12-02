@@ -2143,8 +2143,9 @@ covered, the showroom's recorder, still started the site on names nothing read. 
 tests are green; it's finished when every text that tells a person what to type is true.
 
 No eval measured CL81, since it changes what a host reads, not what the agent does. The coding eval's recording went
-stale when its prompt named the new keys, and waits to be recorded again live, once, after the last change to what
-the model reads, which needs the model's key in the new store.
+stale when its prompt named the new keys, so it was recorded again live once the last change to what the model reads
+was in, on the model's key from the new store: eight conversations of eight passed, for about two cents, $0.0143 for
+the agent and $0.0057 for the judge. Its replay test reads that run.
 
 ---
 [Learning write-ups](README.md) · [Goal](../GOAL.md) · [Plans](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/plans/CL15-engine-identities-packs.md), [CL19](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/plans/CL19-config-by-place.md) · [Deploying to Azure](../guides/deploy-the-sites.md) ·

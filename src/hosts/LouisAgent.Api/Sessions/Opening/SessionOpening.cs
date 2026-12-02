@@ -18,15 +18,9 @@ using LouisAgent.Core.Usage.Records;
 namespace LouisAgent.Api.Sessions.Opening;
 
 /// <summary>
-/// Opens one session from its request, one step at a time, in the order the checks run: who it is, how deep, at what
-/// level, a lookup agent's tool, its toolsets, the chain of asks, then its engine. At the top a session is a voice;
-/// below it, its level is the one its role is found at: an identity's voice asked by another agent opens as a voice,
-/// with its own packs when none are sent, a subagent as a subagent, a lookup agent as a lookup agent. Throws
-/// <see cref="ToolsetException"/> for an unknown or unavailable toolset, a depth past the host's limit, or a lookup
-/// agent asking for <see cref="AgentSessions.AgentsToolset"/>; <see cref="RoleException"/> for an unknown role or an
-/// agent already in its chain of asks; and <c>SessionLlmException</c> for an LLM profile this instance doesn't offer,
-/// all before anything is created. A lookup agent names its one tool, which must be its parent session's and never one
-/// of <see cref="LookupAsk.NeverHandedDown"/>; every other role refuses a tool.
+/// Opens one session from its request, checking who it is, how deep, at what level, its tools, its toolsets and its
+/// chain of asks before anything is created. A request it can't honour is refused by a
+/// <see cref="ToolsetException"/>, a <see cref="RoleException"/> or a <c>SessionLlmException</c> that names what's wrong.
 /// </summary>
 /// <remarks>
 /// Refactoring.Guru's <i>Replace Method with Method Object</i>: the opening is one flow whose locals every check reads
@@ -85,14 +79,13 @@ internal sealed class SessionOpening(
     /// Who the session is: the identity it names, whose voice it opens in unless it names a role of its own;
     /// an identity this instance doesn't run is refused by name, with the ones it does.
     /// </summary>
-    /// <remarks>Guard clauses: none named, a known one, then the refusal.</remarks>
     private void Identity()
     {
         if (string.IsNullOrWhiteSpace(request.Identity)) return;
         _who = engines.Catalog.Identity(request.Identity);
         if (_who is not null)
         {
-            if (string.IsNullOrWhiteSpace(_role)) _role = _who.DefaultVoice;
+            _role = string.IsNullOrWhiteSpace(_role) ? _who.DefaultVoice : _role;
             return;
         }
 
@@ -117,7 +110,6 @@ internal sealed class SessionOpening(
     /// level its role is found at, and a session that names a tool but no role we know is taken for a lookup agent, so
     /// its checks and the factory refuse it.
     /// </summary>
-    /// <remarks>Guard clauses (Fowler): the top, a role we know, then what the tool says.</remarks>
     private void Level()
     {
         _tool = string.IsNullOrWhiteSpace(request.Tool) ? null : request.Tool;
@@ -195,7 +187,6 @@ internal sealed class SessionOpening(
     /// The chain of asks the session opens in: its parent's, when this instance has the parent, then its own
     /// agent. An agent already in it is refused, so the asks can't go round in a loop.
     /// </summary>
-    /// <remarks>Guard clauses (Fowler): no agent to add, one already there, then the chain one longer.</remarks>
     private IReadOnlyList<string> Chain(string? agent)
     {
         string? parentId = request.Tags?.Parent?.Split('#')[0];

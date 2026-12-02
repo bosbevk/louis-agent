@@ -74,13 +74,11 @@ public sealed partial class PythonTools
         bool hasScript = !string.IsNullOrWhiteSpace(scriptPath);
         if (hasCode == hasScript) return MessageText.Format(ShellToolMessage.PassCodeOrScriptPath);
 
+        // A script given by its path must be in the workspace, and be there.
         string? script = null;
-        if (hasScript)
-        {
-            if (!TryResolveWorkspacePath(scriptPath, out script, out var error)) return error;
-            var missing = new ScriptNotFoundHoles(scriptPath);
-            if (!File.Exists(script)) return MessageText.Format(ShellToolMessage.ScriptNotFound, missing);
-        }
+        if (hasScript && !TryResolveWorkspacePath(scriptPath, out script, out var error)) return error;
+        var missing = new ScriptNotFoundHoles(scriptPath);
+        if (hasScript && !File.Exists(script)) return MessageText.Format(ShellToolMessage.ScriptNotFound, missing);
 
         var result = _runner.RunScript(hasCode ? code : null, script, ProcessRunner.SplitArguments(arguments),
             standardInput,

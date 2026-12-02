@@ -62,16 +62,13 @@ public sealed class PowerShellTools
         bool hasPath = !string.IsNullOrWhiteSpace(scriptPath);
         if (hasScript == hasPath) return MessageText.Format(ShellToolMessage.PassScriptOrScriptPath);
 
-        string target;
-        if (hasPath)
-        {
-            if (!TryResolveWorkspacePath(scriptPath, out target, out var error)) return error;
-            var missing = new ScriptNotFoundHoles(scriptPath);
-            if (!File.Exists(target)) return MessageText.Format(ShellToolMessage.ScriptNotFound, missing);
-            if (!target.EndsWith(".ps1", StringComparison.OrdinalIgnoreCase))
-                return MessageText.Format(ShellToolMessage.ScriptPathNotPs1);
-        }
-        else target = "";
+        // A script given by its path must be in the workspace, be there, and be a .ps1 file.
+        string target = "";
+        if (hasPath && !TryResolveWorkspacePath(scriptPath, out target, out var error)) return error;
+        var missing = new ScriptNotFoundHoles(scriptPath);
+        if (hasPath && !File.Exists(target)) return MessageText.Format(ShellToolMessage.ScriptNotFound, missing);
+        if (hasPath && !target.EndsWith(".ps1", StringComparison.OrdinalIgnoreCase))
+            return MessageText.Format(ShellToolMessage.ScriptPathNotPs1);
 
         var result = _runner.RunScript(hasScript ? script : null, hasPath ? target : null,
             ProcessRunner.SplitArguments(arguments),

@@ -1,6 +1,6 @@
 using LouisAgent.Testing.Containers;
 
-namespace LouisAgent.Core.Tests.Testing;
+namespace LouisAgent.Core.Tests.Testing.Containers;
 
 /// <summary>
 /// A compose service's settings are read from that service's own block, so a test that names one the file hasn't is

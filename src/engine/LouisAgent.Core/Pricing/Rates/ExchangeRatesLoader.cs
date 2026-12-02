@@ -33,33 +33,9 @@ public static class ExchangeRatesLoader
         HttpMessageHandler? handler = null)
     {
         IRatesMapper mapper = RatesMappers.For(agent.RatesFormat);
-        if (agent.RatesUrl is { } ratesUrl)
-        {
-            var invalid = new RatesUrlInvalidHoles(ratesUrl);
-            if (!Uri.TryCreate(ratesUrl, UriKind.Absolute, out Uri? url) || url.Scheme is not ("http" or "https"))
-                throw new InvalidDataException(MessageText.Format(PricingErrorMessage.RatesUrlInvalid, invalid));
-
-            using var http = handler is null ? new HttpClient() : new HttpClient(handler, disposeHandler: false);
-            http.Timeout = limits.RatesUrlTimeout;
-            try
-            {
-                // Start-up is synchronous in every host; the call is bounded by the wait above.
-                ExchangeRates fromUrl = ExchangeRates.LoadAsync(http, url, mapper).GetAwaiter().GetResult();
-                CheckBase(fromUrl, baseCurrency, url.ToString());
-                var loaded = new RatesLoadedHoles(url.ToString(), fromUrl.AsOf, fromUrl.Rates.Count);
-                Log.Log(LogLevel.Information, PricingLogMessage.RatesLoaded, loaded);
-                return fromUrl;
-            }
-            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or InvalidDataException
-                                           or WrongBaseException)
-            {
-                // A third party's reply changing shape, its currency, or being down, never stops an agent: the rates
-                // file keeps working. (Frankfurter's v2 reads ?from= as a date, so a v1 alias dropped would answer in
-                // EUR.)
-                var unusable = new RatesUrlUnusableHoles(url.ToString(), ex.Message);
-                Log.Log(LogLevel.Warning, PricingLogMessage.RatesUrlUnusable, unusable);
-            }
-        }
+        if (agent.RatesUrl is { } ratesUrl && FromAddress(ratesUrl, mapper, baseCurrency, limits, handler) is
+            { } fromUrl)
+            return fromUrl;
 
         if (agent.RatesFile is not { } path)
         {
@@ -80,6 +56,40 @@ public static class ExchangeRatesLoader
         var fromFile = new RatesLoadedHoles(path, rates.AsOf, rates.Rates.Count);
         Log.Log(LogLevel.Information, PricingLogMessage.RatesLoaded, fromFile);
         return rates;
+    }
+
+    /// <summary>
+    /// The rates the address answers, or none when its reply can't be used, so the file is read instead. An address
+    /// that isn't one throws.
+    /// </summary>
+    private static ExchangeRates? FromAddress(string ratesUrl, IRatesMapper mapper, string baseCurrency,
+        HostLimits limits, HttpMessageHandler? handler)
+    {
+        var invalid = new RatesUrlInvalidHoles(ratesUrl);
+        if (!Uri.TryCreate(ratesUrl, UriKind.Absolute, out Uri? url) || url.Scheme is not ("http" or "https"))
+            throw new InvalidDataException(MessageText.Format(PricingErrorMessage.RatesUrlInvalid, invalid));
+
+        using var http = handler is null ? new HttpClient() : new HttpClient(handler, disposeHandler: false);
+        http.Timeout = limits.RatesUrlTimeout;
+        try
+        {
+            // Start-up is synchronous in every host; the call is bounded by the wait above.
+            ExchangeRates fromUrl = ExchangeRates.LoadAsync(http, url, mapper).GetAwaiter().GetResult();
+            CheckBase(fromUrl, baseCurrency, url.ToString());
+            var loaded = new RatesLoadedHoles(url.ToString(), fromUrl.AsOf, fromUrl.Rates.Count);
+            Log.Log(LogLevel.Information, PricingLogMessage.RatesLoaded, loaded);
+            return fromUrl;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or InvalidDataException
+                                       or WrongBaseException)
+        {
+            // A third party's reply changing shape, its currency, or being down, never stops an agent: the rates
+            // file keeps working. (Frankfurter's v2 reads ?from= as a date, so a v1 alias dropped would answer in
+            // EUR.)
+            var unusable = new RatesUrlUnusableHoles(url.ToString(), ex.Message);
+            Log.Log(LogLevel.Warning, PricingLogMessage.RatesUrlUnusable, unusable);
+            return null;
+        }
     }
 
     /// <summary>Rates from another currency than the price table's would convert every cost wrongly.</summary>

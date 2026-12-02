@@ -76,13 +76,11 @@ public sealed class BashTools
         bool hasPath = !string.IsNullOrWhiteSpace(scriptPath);
         if (hasScript == hasPath) return MessageText.Format(ShellToolMessage.PassScriptOrScriptPath);
 
+        // A script given by its path must be in the workspace, and be there.
         string? file = null;
-        if (hasPath)
-        {
-            if (!TryResolveWorkspacePath(scriptPath, out file, out var error)) return error;
-            var missing = new ScriptNotFoundHoles(scriptPath);
-            if (!File.Exists(file)) return MessageText.Format(ShellToolMessage.ScriptNotFound, missing);
-        }
+        if (hasPath && !TryResolveWorkspacePath(scriptPath, out file, out var error)) return error;
+        var missing = new ScriptNotFoundHoles(scriptPath);
+        if (hasPath && !File.Exists(file)) return MessageText.Format(ShellToolMessage.ScriptNotFound, missing);
 
         var result = _runner.RunScript(hasScript ? script : null, file, ProcessRunner.SplitArguments(arguments),
             standardInput,

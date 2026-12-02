@@ -125,7 +125,10 @@ public sealed class AgentOptions
     /// </summary>
     public bool StreamPace { get; set; }
 
-    /// <summary>The price table for the ledger's costs; with none, costs are recorded as unknown.</summary>
+    /// <summary>
+    /// The price table for the ledger's costs, read when the prices URL is unset or can't be reached. With neither,
+    /// costs are recorded as unknown.
+    /// </summary>
     public string? PricesFile
     {
         get;
@@ -163,7 +166,10 @@ public sealed class AgentOptions
     /// <summary>The rates' format, turned into ours by its mapper: frankfurter (the default) or rates-json.</summary>
     public RatesFormat RatesFormat { get; set; } = RatesFormat.Frankfurter;
 
-    /// <summary>The fallback rates, in our rates.json format; none means none when the rates URL fails.</summary>
+    /// <summary>
+    /// The fallback rates, in our rates.json format, read when the rates URL is blank or can't be used. With neither,
+    /// there are no rates.
+    /// </summary>
     public string? RatesFile
     {
         get;

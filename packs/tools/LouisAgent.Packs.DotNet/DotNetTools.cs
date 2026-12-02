@@ -299,8 +299,10 @@ public sealed class DotNetTools
     /// <summary>Resolves a project/solution/folder path, refusing anything outside the working directory.</summary>
     internal bool TryResolveTarget(string project, out string[] target, out string error)
     {
+        // The model may leave the path out, which is the working directory itself.
+        string given = project ?? "";
         string root = Path.GetFullPath(WorkingDirectory);
-        string full = Path.GetFullPath(Path.Combine(root, project ?? ""));
+        string full = Path.GetFullPath(Path.Combine(root, given));
         target = [];
         error = "";
 
@@ -309,14 +311,14 @@ public sealed class DotNetTools
         if (!full.Equals(root, StringComparison.OrdinalIgnoreCase) &&
             !full.StartsWith(rootWithSeparator, StringComparison.OrdinalIgnoreCase))
         {
-            var outside = new PathOutsideWorkspaceNamedHoles(project);
+            var outside = new PathOutsideWorkspaceNamedHoles(given);
             error = MessageText.Format(ToolMessage.PathOutsideWorkspaceNamed, outside);
             return false;
         }
 
         if (!File.Exists(full) && !Directory.Exists(full))
         {
-            var missing = new DotNetProjectNotFoundHoles(project);
+            var missing = new DotNetProjectNotFoundHoles(given);
             error = MessageText.Format(DotNetToolMessage.DotNetProjectNotFound, missing);
             return false;
         }
@@ -348,17 +350,21 @@ public sealed class DotNetTools
             : MessageText.Format(DotNetToolMessage.BuildFailed, failed));
         sb.AppendLine($"{errors.Count} error(s), {warnings.Count} warning(s).");
         foreach (var e in errors.Take(MostErrorsShown)) sb.AppendLine(e);
-        if (includeWarnings)
-        {
-            foreach (var w in warnings.Take(MostWarningsShown)) sb.AppendLine(w);
-            var more = new MoreWarningsHoles(warnings.Count - MostWarningsShown);
-            if (warnings.Count > MostWarningsShown)
-                sb.AppendLine(MessageText.Format(DotNetToolMessage.MoreWarnings, more));
-        }
+        if (includeWarnings) AppendWarnings(sb, warnings);
 
         // A failure with no parsed diagnostics (e.g. missing SDK, bad path): show the raw tail instead.
         if (result.ExitCode != 0 && errors.Count == 0) sb.AppendLine(Tail(result.Output));
         return Truncate(sb.ToString().TrimEnd());
+    }
+
+    /// <summary>Writes the first warnings, and how many more there were when there are too many to show.</summary>
+    private static void AppendWarnings(StringBuilder sb, IReadOnlyList<string> warnings)
+    {
+        foreach (var w in warnings.Take(MostWarningsShown)) sb.AppendLine(w);
+        if (warnings.Count <= MostWarningsShown) return;
+
+        var more = new MoreWarningsHoles(warnings.Count - MostWarningsShown);
+        sb.AppendLine(MessageText.Format(DotNetToolMessage.MoreWarnings, more));
     }
 
     /// <summary>
@@ -389,14 +395,16 @@ public sealed class DotNetTools
         int failures = 0;
         foreach (var line in lines)
         {
-            if (Regex.IsMatch(line, @"^\s{2}Failed\s+\S"))
+            var startsAFailure = Regex.IsMatch(line, @"^\s{2}Failed\s+\S");
+            // Past the last failure shown, one line says there are more, and the rest are left out.
+            if (startsAFailure && ++failures > MostFailuresShown)
             {
-                if (++failures > MostFailuresShown)
-                {
-                    sb.AppendLine(MessageText.Format(DotNetToolMessage.MoreFailures));
-                    break;
-                }
+                sb.AppendLine(MessageText.Format(DotNetToolMessage.MoreFailures));
+                break;
+            }
 
+            if (startsAFailure)
+            {
                 inFailure = true;
                 sb.AppendLine().AppendLine(line.Trim());
                 continue;

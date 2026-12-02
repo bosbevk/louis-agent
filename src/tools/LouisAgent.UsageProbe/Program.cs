@@ -54,27 +54,30 @@ if (Array.IndexOf(args, "--host-culture") is var cultureArg and >= 0)
     Environment.Exit(SayHostCulture(given ?? machineCulture.Name));
 }
 
-if (Array.IndexOf(args, "--ledger") is var ledgerArg and >= 0)
+// --ledger and --cache-gaps each read the file named after them, and say so when none is.
+int ledgerArg = Array.IndexOf(args, "--ledger");
+if (ledgerArg >= 0 && ledgerArg + 1 >= args.Length)
 {
-    if (ledgerArg + 1 >= args.Length)
-    {
-        Console.Error.WriteLine(MessageText.Format(ProbeUserText.LedgerNeedsFile));
-        return 2;
-    }
+    Console.Error.WriteLine(MessageText.Format(ProbeUserText.LedgerNeedsFile));
+    return 2;
+}
 
+if (ledgerArg >= 0)
+{
     var ledgerSettings = CoreSettingsGiven();
     PrintLedger(args[ledgerArg + 1], PriceTableLoader.Load(ledgerSettings.Agent, ledgerSettings.Limits.Host));
     return 0;
 }
 
-if (Array.IndexOf(args, "--cache-gaps") is var gapsArg and >= 0)
+int gapsArg = Array.IndexOf(args, "--cache-gaps");
+if (gapsArg >= 0 && gapsArg + 1 >= args.Length)
 {
-    if (gapsArg + 1 >= args.Length)
-    {
-        Console.Error.WriteLine(MessageText.Format(ProbeUserText.CacheGapsNeedsFile));
-        return 2;
-    }
+    Console.Error.WriteLine(MessageText.Format(ProbeUserText.CacheGapsNeedsFile));
+    return 2;
+}
 
+if (gapsArg >= 0)
+{
     var gapsSettings = CoreSettingsGiven();
     PrintCacheGaps(args[gapsArg + 1], PriceTableLoader.Load(gapsSettings.Agent, gapsSettings.Limits.Host));
     return 0;
