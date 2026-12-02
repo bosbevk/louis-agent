@@ -1,3 +1,4 @@
+using LouisAgent.Abstractions.Prompts;
 using LouisAgent.Choices;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Config.Limits;
@@ -64,6 +65,49 @@ public class AgentEngineFactorySkillsTests
             Assert.That(remote, Is.TypeOf<RemoteSkillLibrary>());
             Assert.That(owned, Is.TypeOf<SkillLibrary>());
         });
+    }
+
+    /// <summary>
+    /// A host that owns its skills plants its seed into a skills folder that has none, as it first reads it.
+    /// </summary>
+    [Test]
+    public void AnOwnerWithASeed_PlantsItIntoAnEmptyFolder_AndListsItsSkills()
+    {
+        string seed = Directory.CreateTempSubdirectory("factory-seed-").FullName;
+        string skills = Path.Combine(Directory.CreateTempSubdirectory("factory-live-").FullName,
+                PromptFolder.Skills.Wire());
+        try
+        {
+            Directory.CreateDirectory(Path.Combine(seed, "line-count", "scripts"));
+            File.WriteAllText(Path.Combine(seed, "line-count", "SKILL.md"),
+                "---\nname: line-count\ndescription: Counts.\nmetadata:\n  script: scripts/run.py\n---\n# Count\n");
+            File.WriteAllText(Path.Combine(seed, "line-count", "parameters.schema.json"),
+                """{ "type": "object", "properties": {} }""");
+            File.WriteAllText(Path.Combine(seed, "line-count", "scripts", "run.py"), "print(1)");
+            File.WriteAllText(Path.Combine(seed, ".seed"), "1\n");
+            var options = new AgentOptions
+            {
+                WorkspaceRoot = TestPaths.RepoRoot,
+                SkillsDirectory = skills,
+                SkillsSeedDirectory = seed,
+                DefaultVoice = "testprod/voice-en",
+                RatesUrl = null
+            };
+            var parts = new AgentEngineFactoryParts(new FakeChatClient(), options,
+                new AgentEngineParts(new EngineLimits()))
+            {
+                Catalog = TestTools.Catalog
+            };
+
+            var approved = new AgentEngineFactory(parts).GetOrCreate([TestToolset.Web.Wire()]).Skills.Approved;
+
+            Assert.That(approved.Select(skill => skill.Name), Is.EqualTo(new[] { "line-count" }));
+        }
+        finally
+        {
+            Directory.Delete(seed, recursive: true);
+            Directory.Delete(Path.GetDirectoryName(skills)!, recursive: true);
+        }
     }
 
     /// <summary>A session of the identity's mode, named or its default, can read its skills.</summary>

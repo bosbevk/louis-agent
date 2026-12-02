@@ -15,6 +15,8 @@ COPY --from=build /src/src/docs/ /app/docs/src/docs/
 COPY --from=build /src/demos/louis-agent/docs/ /app/docs/demos/louis-agent/docs/
 COPY --from=build /src/packs/docs/ /app/docs/packs/docs/
 RUN rm -rf /app/docs/src/docs/films
+# The skills a new skills volume is seeded with, once; a newer seed reaches it only by the seed route, by its version.
+COPY --from=build /src/demos/louis-agent/skills/ /app/skills-seed/
 ENV ASPNETCORE_HTTP_PORTS=8080
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s CMD curl -fs http://localhost:8080/health || exit 1

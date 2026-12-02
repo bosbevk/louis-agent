@@ -5,6 +5,7 @@ using LouisAgent.Core.Agent.Toolsets;
 using LouisAgent.Core.Prompting;
 using LouisAgent.Core.Prompting.Headers;
 using LouisAgent.Core.Prompting.Roles;
+using LouisAgent.Core.Prompting.Headers.Agent.Library.Seeding;
 
 namespace LouisAgent.Core.Tests.Prompting;
 
@@ -96,11 +97,11 @@ public class SkillsLayoutTests
     [TestCase("demos/louis-agent/skills")]
     public void ADemosSkillsFolder_HoldsOnlyWhatTheAgentWrites(string folder)
     {
-        // README.md marks the folder (AgentHost.FindSkillsDirectory).
+        // README.md marks the folder (AgentHost.FindSkillsDirectory), and .seed holds its version as a seed.
         string skills = Path.Combine(TestPaths.RepoRoot, folder);
         // What the agent writes: a skill's folder, with its SKILL.md, or a draft in drafts/; tools/ is the old
         // agent-built tools', which step 18 of F97.1 empties.
-        var other = FilesUnder(skills).Where(f => f != SkillFiles.FolderMarker
+        var other = FilesUnder(skills).Where(f => f != SkillFiles.FolderMarker && f != SkillSeed.VersionFile
                                                   && !f.StartsWith(SkillFiles.DraftsFolder + "/",
                                                       StringComparison.Ordinal)
                                                   && !IsInASkillsFolder(skills, f)

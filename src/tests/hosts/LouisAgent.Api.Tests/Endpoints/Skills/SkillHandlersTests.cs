@@ -192,4 +192,43 @@ public class SkillHandlersTests
 
         Assert.That(reply.StatusCode, Is.EqualTo(HttpStatusCode.Unauthorized));
     }
+
+    /// <summary>
+    /// A seed upgrade adds the seed's skills the folder lacks, and they are approved at once; one naming a version the
+    /// seed isn't is refused, and adds nothing.
+    /// </summary>
+    [Test]
+    public async Task ASeedUpgrade_AddsTheSeedsSkills_AndAnotherVersionIsRefused()
+    {
+        string seed = Directory.CreateTempSubdirectory("api-seed-").FullName;
+        string name = $"seeded-{Guid.NewGuid():N}"[..20];
+        Directory.CreateDirectory(Path.Combine(seed, name, "scripts"));
+        File.WriteAllText(Path.Combine(seed, name, "SKILL.md"),
+            $"---\nname: {name}\ndescription: Counts.\nmetadata:\n  script: scripts/run.py\n---\n# Count\n");
+        File.WriteAllText(Path.Combine(seed, name, "parameters.schema.json"),
+            """{ "type": "object", "properties": {} }""");
+        File.WriteAllText(Path.Combine(seed, name, "scripts", "run.py"), "print(1)");
+        File.WriteAllText(Path.Combine(seed, ".seed"), "3\n");
+        var app = ApiTestHost.Build(apiKey: Key, skillsSeed: seed);
+        await app.StartAsync();
+        await using var _ = app;
+        var client = app.GetTestClient();
+        client.DefaultRequestHeaders.Add("x-api-key", Key);
+
+        using var older = await client.PostAsJsonAsync("/v1/skills/seed", new SkillSeedRequest(2),
+            SessionJson.SnakeCase);
+        using var upgraded = await client.PostAsJsonAsync("/v1/skills/seed", new SkillSeedRequest(3),
+            SessionJson.SnakeCase);
+        using var listed = await client.GetAsync("/v1/skills");
+
+        Assert.Multiple(async () =>
+        {
+            Assert.That(older.StatusCode, Is.EqualTo(HttpStatusCode.Conflict));
+            Assert.That(upgraded.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            Assert.That((await BodyAsync<SkillSeededReply>(upgraded)).Added, Is.EqualTo(new[] { name }));
+            Assert.That((await BodyAsync<SkillListReply>(listed)).Skills.Select(skill => skill.Name),
+                Does.Contain(name));
+        });
+        Directory.Delete(seed, recursive: true);
+    }
 }

@@ -6,6 +6,8 @@
 .vscode
 demos/*/logs
 demos/*/data
+# The drafts waiting in a checkout are its own, never part of a seed.
+demos/*/skills/drafts
 **/bin
 **/obj
 **/config/.env

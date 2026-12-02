@@ -14,6 +14,7 @@ using LouisAgent.Core.Prompting;
 using LouisAgent.Core.Prompting.Headers.Agent.Library;
 using LouisAgent.Core.Prompting.Headers.Agent.Library.Owner;
 using LouisAgent.Core.Prompting.Headers.Agent.Library.Remote;
+using LouisAgent.Core.Prompting.Headers.Agent.Library.Seeding;
 using LouisAgent.Core.Prompting.Headers.Agent.Running;
 using LouisAgent.Core.Prompting.Roles;
 using Microsoft.Extensions.AI;
@@ -115,7 +116,8 @@ internal sealed class ProfileEngineBuilder(AgentEngineFactoryParts parts, Toolse
 
         var prover = SkillRunner.For(Path.GetFullPath(options.WorkspaceRoot), options.Scripts,
             parts.EngineDefaults.Limits.Host);
-        return (folder, SkillLibrary.ReadWhenNeeded(folder, prover));
+        var seed = options.SkillsSeedDirectory is { } seedFolder ? new SkillSeed(seedFolder) : null;
+        return (folder, SkillLibrary.ReadWhenNeeded(folder, prover, seed));
     }
 
     /// <summary>The toolsets' names as a message lists them, or <c>(none)</c>.</summary>

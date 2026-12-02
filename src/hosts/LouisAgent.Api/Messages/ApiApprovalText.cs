@@ -45,4 +45,11 @@ public enum ApiApprovalText
     [Description("No skill named '{Name}' may run in that version: it isn't approved, or the draft kept changed.")]
     [Holes(typeof(NoSkillToRunHoles))]
     NoSkillToRun,
+
+    [Description("This API owns no skills seed: set Agent:SkillsSeedDirectory to the seed's folder.")]
+    NoSkillSeed,
+
+    [Description("The seed isn't version {Version}: name the version its .seed file holds.")]
+    [Holes(typeof(NotTheSeedsVersionHoles))]
+    NotTheSeedsVersion,
 }

@@ -54,5 +54,6 @@
   "POST /v1/skills/drafts (Key)",
   "POST /v1/skills/drafts/{name}/decide (Key)",
   "POST /v1/skills/reload (Key)",
+  "POST /v1/skills/seed (Key)",
   "PUT /v1/admin/screens/{name}/rows/{id} (AdminKey)"
 ]

@@ -2,14 +2,15 @@ using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Config.Messages;
 using LouisAgent.Core.Config.Messages.Holes;
 using LouisAgent.Core.Config.Messages.Holes.Agent;
+using LouisAgent.Core.Config.Messages.Holes.Agent.Skills;
 using Microsoft.Extensions.Options;
 
 namespace LouisAgent.Core.Config.Settings.Agent;
 
 /// <summary>
 /// The checks of core's settings a range can't say: a time zone this machine knows, peers and a skills' owner that
-/// are http or https addresses, and a run-as user the machine has. A host with one wrong doesn't start, and says
-/// which setting.
+/// are http or https addresses, a skills seed that is there, and a run-as user the machine has. A host with one
+/// wrong doesn't start, and says which setting.
 /// </summary>
 internal sealed class AgentOptionsChecks : IValidateOptions<AgentOptions>
 {
@@ -28,6 +29,13 @@ internal sealed class AgentOptionsChecks : IValidateOptions<AgentOptions>
         {
             var notHttp = new SkillAuthorityNotHttpHoles(authority);
             failures.Add(MessageText.Format(ConfigErrorMessage.SkillAuthorityNotHttp, notHttp));
+        }
+
+        // A seed is only read when a new skills folder first opens, so a missing one would show only then.
+        if (options.SkillsSeedDirectory is { } seed && !Directory.Exists(seed))
+        {
+            var missing = new SkillsSeedMissingHoles(seed);
+            failures.Add(MessageText.Format(ConfigErrorMessage.SkillsSeedMissing, missing));
         }
 
         // A child the agent starts runs as this user, so a user the machine lacks would stop every tool later on.

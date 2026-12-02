@@ -10,7 +10,10 @@ using LouisAgent.Core.Messages.Holes.Drafts;
 using LouisAgent.Core.Messages.Holes.Drafts.Decisions;
 using LouisAgent.Core.Prompting.Headers.Agent;
 using LouisAgent.Core.Prompting.Headers.Agent.Drafting;
+using LouisAgent.Core.Hosting;
 using LouisAgent.Core.Prompting.Headers.Agent.Library;
+using LouisAgent.Core.Prompting.Headers.Agent.Library.Owner;
+using LouisAgent.Core.Prompting.Headers.Agent.Library.Seeding;
 using LouisAgent.Core.Prompting.Headers.Agent.Library.Wire;
 using LouisAgent.SessionStream.Wire.Replies;
 using LouisAgent.SessionStream.Wire.Replies.Skills;
@@ -22,6 +25,9 @@ using ListAnswer = Microsoft.AspNetCore.Http.HttpResults.Results<
     Microsoft.AspNetCore.Http.HttpResults.StatusCodeHttpResult>;
 using FilesAnswer = Microsoft.AspNetCore.Http.HttpResults.Results<
     Microsoft.AspNetCore.Http.HttpResults.JsonHttpResult<LouisAgent.SessionStream.Wire.Replies.Skills.Library.SkillFilesReply>,
+    Microsoft.AspNetCore.Http.HttpResults.JsonHttpResult<LouisAgent.Api.Contracts.ApiError>>;
+using SeededAnswer = Microsoft.AspNetCore.Http.HttpResults.Results<
+    Microsoft.AspNetCore.Http.HttpResults.JsonHttpResult<LouisAgent.SessionStream.Wire.Replies.Skills.Library.SkillSeededReply>,
     Microsoft.AspNetCore.Http.HttpResults.JsonHttpResult<LouisAgent.Api.Contracts.ApiError>>;
 using DecidedAnswer = Microsoft.AspNetCore.Http.HttpResults.Results<
     Microsoft.AspNetCore.Http.HttpResults.JsonHttpResult<LouisAgent.SessionStream.Wire.Replies.Skills.Library.SkillDecidedReply>,
@@ -162,6 +168,28 @@ internal sealed class SkillHandlers
     {
         await engine.Skills.ReloadAsync(cancellationToken);
         return TypedResults.NoContent();
+    }
+
+    /// <summary>
+    /// An upgrade to the seed's version: the seed's skills the folder lacks, added and approved; 404 for an API that
+    /// owns no seed, 409 for a version the seed isn't.
+    /// </summary>
+    public SeededAnswer Seed(SkillSeedRequest request, AgentEngine engine, AgentHostContext host)
+    {
+        if (host.Agent.SkillsSeedDirectory is not { } seed)
+            return ApiErrors.NotFound(MessageText.Format(ApiApprovalText.NoSkillSeed));
+        if (engine.Skills is not SkillLibrary owner)
+            return ApiErrors.NotFound(MessageText.Format(ApiApprovalText.NoSkillSeed));
+
+        var seeded = owner.Upgrade(new SkillSeed(seed), request.Version);
+        if (seeded is null)
+        {
+            var notThisVersion = new NotTheSeedsVersionHoles(request.Version);
+            return ApiErrors.Conflict(MessageText.Format(ApiApprovalText.NotTheSeedsVersion, notThisVersion));
+        }
+
+        var reply = new SkillSeededReply(seeded.Added, seeded.Kept);
+        return TypedResults.Json(reply, SessionJson.SnakeCase);
     }
 
     /// <summary>The tag of a list: a hash of what it holds, quoted as HTTP writes one.</summary>

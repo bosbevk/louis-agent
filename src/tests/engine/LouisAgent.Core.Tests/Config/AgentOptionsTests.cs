@@ -237,4 +237,10 @@ public class AgentOptionsTests
             Assert.That(With(("SkillAuthority", "http://api:8080/")).SkillAuthority, Is.EqualTo("http://api:8080/"));
             Assert.That(With(("SkillAuthority", "")).SkillAuthority, Is.Null);
         });
+
+    /// <summary>A skills seed whose folder isn't there stops the host at start, naming the setting.</summary>
+    [Test]
+    public void ASkillsSeedThatIsntThere_StopsTheStart_NamingIt() =>
+        Assert.That(() => With(("SkillsSeedDirectory", Path.Combine(Path.GetTempPath(), "no-such-seed-here"))),
+            Throws.TypeOf<OptionsValidationException>().With.Message.Contains("Agent:SkillsSeedDirectory"));
 }

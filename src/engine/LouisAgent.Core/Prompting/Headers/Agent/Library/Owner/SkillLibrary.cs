@@ -1,10 +1,9 @@
 using LouisAgent.Abstractions.Logging;
-using LouisAgent.Abstractions.Prompts;
-using LouisAgent.Choices;
 using LouisAgent.Core.Logging;
 using LouisAgent.Core.Prompting.Headers.Agent.Drafting;
 using LouisAgent.Core.Prompting.Headers.Agent.Reading;
 using LouisAgent.Core.Prompting.Headers.Agent.Running;
+using LouisAgent.Core.Prompting.Headers.Agent.Library.Seeding;
 using LouisAgent.Core.Prompting.Messages;
 using LouisAgent.Core.Prompting.Messages.Holes.Library;
 using LouisAgent.SessionStream.Wire.Replies.Skills;
@@ -228,6 +227,18 @@ public sealed class SkillLibrary : ISkillLibrary
     }
 
     /// <summary>
+    /// Adds the seed's skills this folder lacks, under the lock, and reads the approved skills again; none when the
+    /// version named isn't the seed's.
+    /// </summary>
+    public SkillSeeding? Upgrade(SkillSeed seed, int version)
+    {
+        SkillSeeding? seeded;
+        lock (_drafts) seeded = seed.Upgrade(_skillsFolder, version);
+        if (seeded is not null) Reload();
+        return seeded;
+    }
+
+    /// <summary>
     /// Whether a decision with this hash may go ahead: decided when it names the draft waiting, no draft when none
     /// waits, changed when the one waiting is another version or no hash, or too short a one, was given.
     /// </summary>
@@ -241,9 +252,17 @@ public sealed class SkillLibrary : ISkillLibrary
     /// <summary>The library of this skills folder, proving drafts with this runner; empty with no folder.</summary>
     public static SkillLibrary Read(string skillsFolder, SkillRunner prover) => new(skillsFolder, prover);
 
-    /// <summary>The library of this skills folder, read when first asked for; none has no skills.</summary>
-    public static Lazy<ISkillLibrary> ReadWhenNeeded(string? skillsFolder, SkillRunner prover) =>
-        new(() => Read(skillsFolder ?? "", prover));
+    /// <summary>
+    /// The library of this skills folder, read when first asked for, a folder with no skill yet seeded first; none has
+    /// no skills.
+    /// </summary>
+    public static Lazy<ISkillLibrary> ReadWhenNeeded(string? skillsFolder, SkillRunner prover,
+        SkillSeed? seed = null) =>
+        new(() =>
+        {
+            if (skillsFolder is not null) seed?.PlantIfEmpty(skillsFolder);
+            return Read(skillsFolder ?? "", prover);
+        });
 
     /// <inheritdoc />
     public Task<IReadOnlyList<Skill>> DraftsAsync(CancellationToken cancellationToken) => Task.FromResult(Drafts);
@@ -290,18 +309,8 @@ public sealed class SkillLibrary : ISkillLibrary
     /// The skills in a folder, by name: every folder holding a <c>SKILL.md</c>, the drafts folder left out; a skill
     /// that won't read is logged and left out.
     /// </summary>
-    private static IReadOnlyList<Skill> SkillsIn(string folder, SkillState state)
-    {
-        if (!Directory.Exists(folder)) return [];
-
-        return Directory.EnumerateDirectories(folder)
-            .Where(skill => Path.GetFileName(skill) != SkillFiles.DraftsFolder)
-            .Where(skill => File.Exists(Path.Combine(skill, PromptFileName.Skill.Wire())))
-            .Order(StringComparer.Ordinal)
-            .Select(skill => ReadOrLeaveOut(skill, state))
-            .OfType<Skill>()
-            .ToList();
-    }
+    private static IReadOnlyList<Skill> SkillsIn(string folder, SkillState state) =>
+        [.. SkillFolders.In(folder).Select(skill => ReadOrLeaveOut(skill, state)).OfType<Skill>()];
 
     /// <summary>The skill in this folder, or none when it won't read, its reason logged.</summary>
     private static Skill? ReadOrLeaveOut(string folder, SkillState state)

@@ -2,6 +2,7 @@ using LouisAgent.Core.Config.Messages.Holes.Agent;
 using LouisAgent.Core.Config.Messages.Holes.Llm;
 using System.ComponentModel;
 using LouisAgent.Abstractions.Messages;
+using LouisAgent.Core.Config.Messages.Holes.Agent.Skills;
 
 namespace LouisAgent.Core.Config.Messages;
 
@@ -45,6 +46,12 @@ public enum ConfigErrorMessage
     [Description("Agent:SkillAuthority '{Address}' isn't an http or https address.")]
     [Holes(typeof(SkillAuthorityNotHttpHoles))]
     SkillAuthorityNotHttp,
+
+    [Description("""
+                 Agent:SkillsSeedDirectory '{Folder}' isn't a folder here: name the seed's folder, or leave it empty.
+                 """)]
+    [Holes(typeof(SkillsSeedMissingHoles))]
+    SkillsSeedMissing,
 
     [Description("""
                  Agent:Scripts:RunAs '{User}' names no user a process can run as on this machine: name one with no write on the skills folder, or leave it empty to run as the host's own, which Windows needs.

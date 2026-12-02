@@ -30,6 +30,15 @@ public sealed class AgentOptions
     }
 
     /// <summary>
+    /// The skills a new skills folder is seeded with, once, and an upgrade names its version; none seeds nothing.
+    /// </summary>
+    public string? SkillsSeedDirectory
+    {
+        get;
+        set => field = SettingText.Given(value);
+    }
+
+    /// <summary>
     /// The search: tavily, google, searxng or duckduckgo; none picks Tavily when its key is set, else Google when its
     /// key and engine are, else SearXNG when its address is, else DuckDuckGo.
     /// </summary>

@@ -42,9 +42,9 @@ internal static class ApiTestHost
     /// <summary>
     /// Starts the API in memory the way ApiStartup builds it, on a test server with no port. Give it an admin key to
     /// open the admin portal. A test that writes or commits gives its own workspace folder, and one that sends a
-    /// message gives the model that answers it. A library a site's API maps beside the API's own adds its services
-    /// and its routes on the API's group, as the site's program does; a test that plays a signed-in person puts them
-    /// on the request before the gate.
+    /// message gives the model that answers it, and one that upgrades the skills gives their seed. A library a site's
+    /// API maps beside the API's own adds its services and its routes on the API's group, as the site's program does;
+    /// a test that plays a signed-in person puts them on the request before the gate.
     /// </summary>
     public static WebApplication Build(string? apiKey = null, string? workspaceRoot = null, string? adminKey = null,
         IChatClient? model = null, IReadOnlyList<IAgentPack>? morePacks = null,
@@ -52,12 +52,12 @@ internal static class ApiTestHost
         IReadOnlyDictionary<string, Uri>? agentPeers = null, bool streamPace = false,
         Action<WebApplicationBuilder, AgentHostContext>? services = null, Action<IEndpointRouteBuilder>? routes = null,
         string? replayDirectory = null, AgentHostContext? host = null,
-        Action<IApplicationBuilder>? beforeTheGate = null)
+        Action<IApplicationBuilder>? beforeTheGate = null, string? skillsSeed = null)
     {
         // The same services as ApiStartup, on an in-memory test server instead of a port; a test that built its
         // own host, a product's catalogue on its own settings, gives it whole.
         host ??= HostContext(workspaceRoot ?? RepoRoot, model ?? new NoModel(), morePacks, moreIdentities,
-            agentPeers, streamPace, replayDirectory);
+            agentPeers, streamPace, replayDirectory, skillsSeed);
         var builder = WebApplication.CreateBuilder();
         builder.WebHost.UseTestServer();
         builder.Services.AddApi(host, openDoor ?? OpenDoorOptions.Shut);
@@ -116,12 +116,14 @@ internal static class ApiTestHost
     /// </summary>
     private static AgentHostContext HostContext(string workspaceRoot, IChatClient model,
         IReadOnlyList<IAgentPack>? morePacks = null, IReadOnlyList<IAgentIdentity>? moreIdentities = null,
-        IReadOnlyDictionary<string, Uri>? agentPeers = null, bool streamPace = false, string? replayDirectory = null)
+        IReadOnlyDictionary<string, Uri>? agentPeers = null, bool streamPace = false, string? replayDirectory = null,
+        string? skillsSeed = null)
     {
         var options = new AgentOptions
         {
             WorkspaceRoot = workspaceRoot,
             SkillsDirectory = SkillsFolder,
+            SkillsSeedDirectory = skillsSeed,
             RatesUrl = null,
             AgentPeers = agentPeers ?? new Dictionary<string, Uri>(),
             StreamPace = streamPace,
