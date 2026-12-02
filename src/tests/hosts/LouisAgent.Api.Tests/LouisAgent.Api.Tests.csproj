@@ -10,7 +10,8 @@
 
   <ItemGroup>
     <PackageReference Include="coverlet.collector" Version="6.0.4" />
-    <!-- CL20: the route tests run the API in memory (no port, no Docker); the same 10.0.x as the API's other ASP.NET packages. -->
+    <!-- The route tests run the API in memory (no port, no Docker), on the same version as the API's other ASP.NET
+         packages. -->
     <PackageReference Include="Microsoft.AspNetCore.TestHost" Version="11.0.0" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.0" />
     <PackageReference Include="NUnit" Version="4.3.2" />

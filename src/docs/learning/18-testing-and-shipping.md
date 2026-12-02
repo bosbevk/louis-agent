@@ -2161,8 +2161,9 @@ copies where no props may be above it, and the two sample services the coding ag
 
 The build moved first on the old 10.0 packages and the packages second, so a failure could be told apart: 13 tests
 failed on .NET 11 with either set, so every one was the runtime's. Most were the tests' own fault, not the code's. A
-`double` now becomes a `decimal` at its exact binary value, so a test that handed NUnit `1.9` for a `decimal`
-parameter got `1.8999999999999999111821580300`; the money now goes in as text. A trace's flags read `03`, since .NET
+`double` now becomes the `decimal` nearest its exact binary value, rounded once and correctly, where it used to round
+to 15 digits, so a test that handed NUnit `1.9` for a `decimal` parameter got `1.8999999999999999111821580300`;
+the money now goes in as text. A trace's flags read `03`, since .NET
 also marks the trace id random, and the W3C spec says a flag is read by its bit, never by the whole byte. Two were
 real. `HttpClient` now throws when a stop lands while the server answers, so a stopped eval could lose the id of a
 session the API had just opened and leave it open; the open now goes without the stop, as its own comment already
