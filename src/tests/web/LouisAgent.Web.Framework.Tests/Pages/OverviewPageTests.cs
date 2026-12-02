@@ -234,6 +234,32 @@ public class OverviewPageTests
         Assert.That(bands.IndexOf("built-in-the-open"), Is.EqualTo(bands.IndexOf("built-on-it") + 1));
     }
 
+    /// <summary>
+    /// The question behind the framework follows what we're building, says it is a belief still to be measured, and
+    /// links the roadmap's section that holds it, its experiments a row in the work log.
+    /// </summary>
+    [Test]
+    public void TheQuestionBand_FollowsTheBuildingBand_AndLinksTheRoadmapThatHoldsIt()
+    {
+        using var ctx = Context();
+
+        var cut = ctx.Render<OverviewPage>();
+        var bands = cut.FindAll("section[id]").Select(band => band.Id).ToList();
+        var question = cut.Find("section#the-question");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(bands.IndexOf("the-question"), Is.EqualTo(bands.IndexOf("built-in-the-open") + 1));
+            Assert.That(question.TextContent, Does.Contain("not a result yet"), "a belief, never claimed as proved");
+            Assert.That(question.QuerySelector("nav.doc-links a.doc-link")!.GetAttribute("href"),
+                Does.EndWith("ROADMAP.md"));
+            Assert.That(File.ReadAllText(Path.Combine(TestPaths.RepoRoot, "ROADMAP.md")),
+                Does.Contain("## The question behind it"));
+            Assert.That(File.ReadAllText(Path.Combine(TestPaths.RepoRoot, "src/docs/work-log.md")),
+                Does.Contain("| F189 |"));
+        });
+    }
+
     /// <summary>A section ends with the docs it was written from, each a file in the repo.</summary>
     [Test]
     public void TheSections_EndWithTheirDocs()

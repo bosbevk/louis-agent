@@ -56,6 +56,14 @@
     </ButtonRow>
 </Band>
 
+@* The question behind the framework, after what we're building: a belief still to be measured, and the roadmap's
+   section that says how. *@
+<Band Id="the-question" Topic="@QuestionWords.Words[QuestionPart.Topic]" Title="@QuestionWords.Words[QuestionPart.Title]" Summary="@QuestionWords.Words[QuestionPart.Summary]">
+    <DocLinks>
+        <DocLink Path="ROADMAP.md">@QuestionWords.Words[QuestionPart.RoadmapLink]</DocLink>
+    </DocLinks>
+</Band>
+
 <Band Id="why-csharp" Topic="Why C#" Title="One language, end to end." Summary="The engine, the hosts, the tools and the tests are all C#. The websites are Blazor, so C# runs in the browser too. Underneath is Microsoft.Extensions.AI, one chat client for Anthropic, OpenAI-compatible endpoints and Ollama, and the engine runs its own loop over it.">
     <DocLinks>
         <DocLink Path="src/docs/adr/0002-messages-api-tier-with-our-own-loop.md">Our own loop</DocLink>
