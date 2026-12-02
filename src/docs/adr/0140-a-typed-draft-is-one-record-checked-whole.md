@@ -45,9 +45,11 @@ This binds the framework and every pack: the engine's skill and any typed draft 
   5.3 on average, the name and the files' four problems each answered at once.
 - A nested record is a shape the model can misread. A field whose type the schema doesn't say is a guess, and the
   guess changes with the fields around it: the skill's example, a JSON object with no type, came as text in every
-  repeat once it was nested, which cost the rest of the rounds. FX326 gives the skill's two JSON fields their type.
+  repeat once it was nested, which cost the rest of the rounds. FX326 gave the skill's two JSON fields their type,
+  `object`, through a marker the engine's schema hook reads.
 - A stage that stops on its first check brings the old problem back inside the stage: the skill's example, given
-  as text, is refused before its own problems are listed, until FX326.
+  as text, was refused before its own problems were listed, until FX326 made a field sent as text a problem of its
+  own field, said beside the name's problems in the first stage.
 
 ## Links
 
