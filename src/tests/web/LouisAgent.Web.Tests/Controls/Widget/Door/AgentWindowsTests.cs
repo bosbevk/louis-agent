@@ -1,10 +1,11 @@
+using LouisAgent.Web.Chats.Calls.Windows;
 using LouisAgent.Web.Chats;
 using LouisAgent.Web.Controls.Widget.Door;
 
 namespace LouisAgent.Web.Tests.Controls.Widget.Door;
 
 /// <summary>
-/// Which window on a page shows which agent (F127.4.2): a showroom's live window says the business it shows, and the
+/// Which window on a page shows which agent: a showroom's live window says the business it shows, and the
 /// guide's widget hands it an ask to that business, so the visitor watches the talk in the business's own window. An
 /// ask to another agent, or to a role of the business, is the guide's own.
 /// </summary>
@@ -18,22 +19,23 @@ public class AgentWindowsTests
         ToolInput = $$"""{"address":"{{address}}","message":"A room for Friday?"}"""
     };
 
-    /// <summary>An ask to the business a window shows goes to that window.</summary>
+    /// <summary>An ask to the business a window shows goes to that window, with its chat's secret.</summary>
     [Test]
     public void AnAskToTheBusinessAWindowShows_GoesToIt()
     {
         var windows = new AgentWindows();
-        Block? heard = null;
-        windows.Asked += call => heard = call;
+        WindowAsk? heard = null;
+        windows.Asked += asked => heard = asked;
         using var _ = windows.Show("seemeeu-guesthouse");
         var ask = Ask("seemeeu-guesthouse");
 
-        bool taken = windows.Take(ask);
+        bool taken = windows.Take(ask, "the-guides-secret");
 
         Assert.Multiple(() =>
         {
             Assert.That(taken, Is.True);
-            Assert.That(heard, Is.SameAs(ask));
+            Assert.That(heard?.Call, Is.SameAs(ask));
+            Assert.That(heard?.Secret, Is.EqualTo("the-guides-secret"));
         });
     }
 
@@ -47,13 +49,13 @@ public class AgentWindowsTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(windows.Take(Ask(address)), Is.False);
+            Assert.That(windows.Take(Ask(address), null), Is.False);
             Assert.That(windows.Take(new Block
             {
                 Kind = BlockKind.Tool,
                 ToolName = "ShowPage",
                 ToolInput = "{}"
-            }),
+            }, null),
                 Is.False);
         });
     }
@@ -68,12 +70,12 @@ public class AgentWindowsTests
         Assert.Multiple(() =>
         {
             Assert.That(windows.Shows("seemeeu-guesthouse"), Is.False);
-            Assert.That(windows.Take(Ask("seemeeu-guesthouse")), Is.False);
+            Assert.That(windows.Take(Ask("seemeeu-guesthouse"), null), Is.False);
         });
     }
 
     /// <summary>
-    /// A place the guide shows on the page, and its turn, is told to whoever listens (F160), so a recorded talk that is
+    /// A place the guide shows on the page, and its turn, is told to whoever listens, so a recorded talk that is
     /// that place plays that turn.
     /// </summary>
     [Test]

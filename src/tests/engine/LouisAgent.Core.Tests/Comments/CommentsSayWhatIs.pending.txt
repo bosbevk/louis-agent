@@ -389,7 +389,6 @@ src/site/LouisAgent.Site/Components/Cv/ResumeNow.razor.cs
 src/site/LouisAgent.Site/Components/Cv/ResumePrint.razor.cs
 src/site/LouisAgent.Site/Components/Cv/ResumeView.razor.cs
 src/site/LouisAgent.Site/Components/Guide/ExpertChat.razor.cs
-src/site/LouisAgent.Site/Components/Showroom/BusinessDemo.razor.cs
 src/site/LouisAgent.Site/Components/Showroom/SiteDemos.cs
 src/site/LouisAgent.Site/Components/Showroom/Windows/KoringlandWindow.razor.cs
 src/site/LouisAgent.Site/Components/Showroom/Windows/SeemeeuWindow.razor.cs
@@ -728,7 +727,6 @@ src/tests/site/LouisAgent.Site.Tests/Resumes/ResumeDatesTests.cs
 src/tests/site/LouisAgent.Site.Tests/Resumes/ResumePrivacyTests.cs
 src/tests/site/LouisAgent.Site.Tests/Resumes/ResumeReaderTests.cs
 src/tests/site/LouisAgent.Site.Tests/Resumes/ResumeSourceTests.cs
-src/tests/site/LouisAgent.Site.Tests/Showroom/BusinessDemoTests.cs
 src/tests/site/LouisAgent.Site.Tests/Showroom/ShowroomAreaTests.cs
 src/tests/site/LouisAgent.Site.Tests/Showroom/ShowroomFacesTests.cs
 src/tests/site/LouisAgent.Site.Tests/Showroom/ShowroomPagesTests.cs
@@ -928,7 +926,6 @@ src/tests/web/LouisAgent.Web.Tests/Components/Editing/Inline/PartChangesTests.cs
 src/tests/web/LouisAgent.Web.Tests/Components/Editing/ListEditsTests.cs
 src/tests/web/LouisAgent.Web.Tests/Components/Imports/ImportFormTests.cs
 src/tests/web/LouisAgent.Web.Tests/Components/Screens/PackMenuTests.cs
-src/tests/web/LouisAgent.Web.Tests/Components/Site/Showroom/Mock/Live/MockLiveChatTests.cs
 src/tests/web/LouisAgent.Web.Tests/Components/Site/Showroom/Mock/MockBrandsTests.cs
 src/tests/web/LouisAgent.Web.Tests/Components/Site/Showroom/Mock/MockPlacesTests.cs
 src/tests/web/LouisAgent.Web.Tests/Components/Site/Showroom/Mock/MockStylesTests.cs
@@ -1023,9 +1020,7 @@ src/tests/web/LouisAgent.Web.Tests/Controls/Widget/Bar/Opening/BarFactsTests.cs
 src/tests/web/LouisAgent.Web.Tests/Controls/Widget/Bar/Sides/BarSidesTests.cs
 src/tests/web/LouisAgent.Web.Tests/Controls/Widget/Bar/Talk/TalkDayTests.cs
 src/tests/web/LouisAgent.Web.Tests/Controls/Widget/ChatWidgetTests.cs
-src/tests/web/LouisAgent.Web.Tests/Controls/Widget/ChatWidgetWindowsTests.cs
 src/tests/web/LouisAgent.Web.Tests/Controls/Widget/Door/AgentWindowsPagesTests.cs
-src/tests/web/LouisAgent.Web.Tests/Controls/Widget/Door/AgentWindowsTests.cs
 src/tests/web/LouisAgent.Web.Tests/Controls/Widget/Door/Answering/AnswererTests.cs
 src/tests/web/LouisAgent.Web.Tests/Controls/Widget/Door/Answering/PlaceWatchTests.cs
 src/tests/web/LouisAgent.Web.Tests/Controls/Widget/Door/GuideKeeperTests.cs
@@ -1324,8 +1319,6 @@ src/web/LouisAgent.Web/Chats/Calls/Forms/AskForCall.cs
 src/web/LouisAgent.Web/Chats/Calls/Forms/FormAlone.cs
 src/web/LouisAgent.Web/Chats/Calls/OfferCall.cs
 src/web/LouisAgent.Web/Chats/Calls/OfferChoice.cs
-src/web/LouisAgent.Web/Chats/Calls/WatchedAsk.cs
-src/web/LouisAgent.Web/Chats/Chat.cs
 src/web/LouisAgent.Web/Chats/Delegation.cs
 src/web/LouisAgent.Web/Chats/ImageSources.cs
 src/web/LouisAgent.Web/Chats/Page.cs
@@ -1370,7 +1363,6 @@ src/web/LouisAgent.Web/Components/Screens/PackMenu.razor.cs
 src/web/LouisAgent.Web/Components/Screens/PackOffer.cs
 src/web/LouisAgent.Web/Components/Screens/PacksCard.razor.cs
 src/web/LouisAgent.Web/Components/Site/Showroom/Mock/Head/MockHead.razor.cs
-src/web/LouisAgent.Web/Components/Site/Showroom/Mock/Live/MockLiveChat.razor.cs
 src/web/LouisAgent.Web/Components/Site/Showroom/Mock/Menu/MockCourse.razor.cs
 src/web/LouisAgent.Web/Components/Site/Showroom/Mock/Menu/MockDish.razor.cs
 src/web/LouisAgent.Web/Components/Site/Showroom/Mock/Menu/MockMenu.razor.cs
@@ -1499,10 +1491,8 @@ src/web/LouisAgent.Web/Controls/Widget/Bar/Opening/BarOpens.cs
 src/web/LouisAgent.Web/Controls/Widget/Bar/Sides/BarSides.razor.cs
 src/web/LouisAgent.Web/Controls/Widget/Bar/Talk/AgentTalk.razor.cs
 src/web/LouisAgent.Web/Controls/Widget/Bar/Talk/TalkDay.razor.cs
-src/web/LouisAgent.Web/Controls/Widget/ChatWidget.razor.cs
 src/web/LouisAgent.Web/Controls/Widget/ChatWindowSize.cs
 src/web/LouisAgent.Web/Controls/Widget/ChatWindowSizes.cs
-src/web/LouisAgent.Web/Controls/Widget/Door/AgentWindows.cs
 src/web/LouisAgent.Web/Controls/Widget/Door/Answering/PlaceWatch.cs
 src/web/LouisAgent.Web/Controls/Widget/Door/GuideButton.razor.cs
 src/web/LouisAgent.Web/Controls/Widget/Door/GuideDoor.cs
@@ -1529,8 +1519,6 @@ src/web/LouisAgent.Web/Scripts/FrameworkScripts.cs
 src/web/LouisAgent.Web/Scripts/JsModule.cs
 src/web/LouisAgent.Web/Search/ChatFinder.cs
 src/web/LouisAgent.Web/Shell/ChatPreferences.cs
-src/web/LouisAgent.Web/Storage/ChatSettings.cs
-src/web/LouisAgent.Web/Storage/ChatStore.cs
 src/web/LouisAgent.Web/Text/ImageLinks.cs
 src/web/LouisAgent.Web/Text/Markdown.cs
 src/web/LouisAgent.Web/Text/TalkText.cs

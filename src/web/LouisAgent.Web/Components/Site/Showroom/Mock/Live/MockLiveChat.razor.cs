@@ -1,6 +1,6 @@
 using LouisAgent.Web.Api;
 using LouisAgent.Web.Chats;
-using LouisAgent.Web.Chats.Calls;
+using LouisAgent.Web.Chats.Calls.Windows;
 using LouisAgent.Web.Controls.Site.Showroom;
 using LouisAgent.Web.Controls.Widget.Door;
 using LouisAgent.Web.Storage;
@@ -13,7 +13,7 @@ using Microsoft.JSInterop;
 namespace LouisAgent.Web.Components.Site.Showroom.Mock.Live;
 
 /// <summary>
-/// A business's agent, live, in the corner of its mocked website (F127.2, Louis: "Try it yourself"): the visitor asks,
+/// A business's agent, live, in the corner of its mocked website: the visitor asks,
 /// the agent answers as the business from the website the visitor sees there, and a place it shows moves the website
 /// as a recorded one does.
 /// </summary>
@@ -68,11 +68,11 @@ public partial class MockLiveChat : IDisposable
     public EventCallback<Block> ToolCalled { get; set; }
 
     /// <summary>
-    /// The guide's ask to this business, when the guide asked it for the visitor (F127.4.2): the window shows that talk
-    /// and takes its session.
+    /// The guide's ask to this business, when the guide asked it for the visitor, with the secret of the chat it came
+    /// from: the window shows that talk and takes its session.
     /// </summary>
     [Parameter]
-    public Block? Asked { get; set; }
+    public WindowAsk? Asked { get; set; }
 
     /// <summary>The guide's ask the window shows, followed as the guide's stream moves on.</summary>
     private WatchedAsk? _watched;
@@ -91,8 +91,8 @@ public partial class MockLiveChat : IDisposable
     /// <summary>A new ask from the guide is watched from the start.</summary>
     protected override void OnParametersSet()
     {
-        if (Asked is null || ReferenceEquals(_watched?.Call, Asked)) return;
-        _watched = new WatchedAsk(Asked);
+        if (Asked is null || ReferenceEquals(_watched?.Call, Asked.Call)) return;
+        _watched = new WatchedAsk(Asked.Call, Asked.Secret);
         Follow();
     }
 
@@ -104,7 +104,10 @@ public partial class MockLiveChat : IDisposable
     {
         if (_watched is null) return;
         foreach (var call in _watched.Look()) _ = ToolCalled.InvokeAsync(call);
-        if (_watched.Chat is { } chat && !ReferenceEquals(Runner.Chat, chat)) Runner.Chat = chat;
+        if (_watched.Chat is not { } chat || ReferenceEquals(Runner.Chat, chat)) return;
+        // The business's chat answers to the secret of the chat it was asked from, so the window's calls carry it.
+        Settings.Secrets.Keep(chat.SessionId, chat.Secret);
+        Runner.Chat = chat;
     }
 
     /// <summary>The guide's stream moved on: the window follows the ask and draws again.</summary>
@@ -151,7 +154,7 @@ public partial class MockLiveChat : IDisposable
         return SendAsync();
     }
 
-    /// <summary>A card the business's agent offered was clicked (F127.4.1): its label goes as if typed.</summary>
+    /// <summary>A card the business's agent offered was clicked: its label goes as if typed.</summary>
     private Task ChooseAsync(string label)
     {
         if (Busy) return Task.CompletedTask;

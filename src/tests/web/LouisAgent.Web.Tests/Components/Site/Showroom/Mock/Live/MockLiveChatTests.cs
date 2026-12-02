@@ -1,3 +1,4 @@
+using LouisAgent.Web.Chats.Calls.Windows;
 using System.Net;
 using System.Text;
 using LouisAgent.Web.Api;
@@ -15,7 +16,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace LouisAgent.Web.Tests.Components.Site.Showroom.Mock.Live;
 
 /// <summary>
-/// F127.2 (Louis: "Try it yourself"): a business's agent, live, in the corner of its mocked website. A question opens a
+/// A business's agent, live, in the corner of its mocked website. A question opens a
 /// session as the business, the mock's own page goes with it, and a place the agent shows is handed on, as a recorded
 /// one is.
 /// </summary>
@@ -71,7 +72,7 @@ public class MockLiveChatTests
     /// <paramref name="left"/>, it offers the way back to the recording and counts each time it's taken.
     /// </summary>
     private static IRenderedComponent<SiteMock> Mock(BunitContext ctx, List<Block>? shown = null,
-        List<bool>? left = null, Block? asked = null)
+        List<bool>? left = null, Block? asked = null, string? secret = null)
     {
         RenderFragment live = builder =>
         {
@@ -84,7 +85,8 @@ public class MockLiveChatTests
             if (left is not null)
                 builder.AddComponentParameter(5, nameof(MockLiveChat.Left),
                     EventCallback.Factory.Create(new object(), () => left.Add(true)));
-            if (asked is not null) builder.AddComponentParameter(6, nameof(MockLiveChat.Asked), asked);
+            if (asked is not null)
+                builder.AddComponentParameter(6, nameof(MockLiveChat.Asked), new WindowAsk(asked, secret));
             builder.CloseComponent();
         };
         return ctx.Render<SiteMock>(parameters => parameters
@@ -126,7 +128,7 @@ public class MockLiveChatTests
     };
 
     /// <summary>
-    /// While the guide asks the guesthouse (F127.4.2, Louis: "the window shows the talk"), its window shows the
+    /// While the guide asks the guesthouse, its window shows the
     /// visitor's words and the answer as it comes, moves the website to the place it shows, and waits for the answer to
     /// end before the visitor may write.
     /// </summary>
@@ -150,8 +152,8 @@ public class MockLiveChatTests
     }
 
     /// <summary>
-    /// Once the guesthouse has answered, the visitor carries on in its window, in the same session (F127.3, Louis's
-    /// pick L2): their next message goes to that session, and no new one is opened.
+    /// Once the guesthouse has answered, the visitor carries on in its window, in the same session: their next message
+    /// goes to that session, with the secret of the guide's chat it was asked from, and no new one is opened.
     /// </summary>
     [Test]
     public void OnceTheAnswerEnds_TheVisitorCarriesOnInThatSession()
@@ -160,7 +162,7 @@ public class MockLiveChatTests
         var windows = new AgentWindows();
         ctx.Services.AddSingleton(windows);
         var ask = GuidesAsk();
-        var cut = Mock(ctx, asked: ask);
+        var cut = Mock(ctx, asked: ask, secret: "the-guides-secret");
 
         ask.ToolResult = "The garden room takes dogs.";
         cut.InvokeAsync(windows.Move);
@@ -174,6 +176,8 @@ public class MockLiveChatTests
             Assert.That(handler.Requests.Select(r => (r.Method.Method, new Uri(r.Url).AbsolutePath)),
                 Does.Contain(("POST", "/v1/sessions/sess_shop/messages")));
             Assert.That(handler.Requests.Where(r => new Uri(r.Url).AbsolutePath == "/v1/sessions"), Is.Empty);
+            Assert.That(ctx.Services.GetRequiredService<ChatSettings>().Secrets.Of("sess_shop"),
+                Is.EqualTo("the-guides-secret"), "the session answers to the guide's chat's secret");
         });
     }
 
@@ -235,7 +239,7 @@ public class MockLiveChatTests
 
     /// <summary>
     /// A question opens a session as the business, with no toolsets of its own, and the turn shows, without a usage
-    /// line (F127.2, Louis: "hide it in the demo").
+    /// line.
     /// </summary>
     [Test]
     public void AQuestion_OpensASession_AsTheBusiness()
