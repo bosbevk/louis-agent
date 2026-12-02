@@ -356,32 +356,41 @@
       "Schema": {
         "type": "object",
         "properties": {
-          "name": {
-            "description": "The skill's name: lowercase letters, digits and hyphens, such as word-count.",
-            "type": "string"
-          },
-          "skillFile": {
-            "description": "The SKILL.md: YAML front matter with name (the skill's name), description (what it does, then\nwhen to use it) and metadata.script (its script's path, such as scripts/count.py, a .py, .ps1\nor .sh file), then a body saying how to use it.",
-            "type": "string"
-          },
-          "parameters": {
-            "description": "The parameters, a JSON Schema object: type object, each parameter under properties with its type\nand description, and the ones a call must give under required.",
-            "type": "string"
-          },
-          "script": {
-            "description": "The script, written to the path metadata.script names.",
-            "type": "string"
-          },
-          "example": {
-            "description": "One example call's arguments, a JSON object of the parameters, run to prove the skill."
+          "draft": {
+            "description": "The skill: its name, its SKILL.md, its parameters, its script and one example call.",
+            "type": "object",
+            "properties": {
+              "name": {
+                "description": "The skill's name: lowercase letters, digits and hyphens, such as word-count.",
+                "type": "string"
+              },
+              "skillFile": {
+                "description": "The SKILL.md: YAML front matter with name (the skill's name), description (what it does,\nthen when to use it) and metadata.script (its script's path, such as scripts/count.py, a\n.py, .ps1 or .sh file), then a body saying how to use it.",
+                "type": "string"
+              },
+              "parameters": {
+                "description": "The parameters, a JSON Schema object: type object, each parameter under properties with its\ntype and description, and the ones a call must give under required.",
+                "type": "string"
+              },
+              "script": {
+                "description": "The script, written to the path metadata.script names.",
+                "type": "string"
+              },
+              "example": {
+                "description": "One example call's arguments, a JSON object of the parameters, run to prove the skill."
+              }
+            },
+            "required": [
+              "name",
+              "skillFile",
+              "parameters",
+              "script",
+              "example"
+            ]
           }
         },
         "required": [
-          "name",
-          "skillFile",
-          "parameters",
-          "script",
-          "example"
+          "draft"
         ]
       }
     },

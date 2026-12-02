@@ -50,12 +50,12 @@ whose arguments don't fit the parameters is refused before anything runs.
 ![The agent makes a draft that waits for your answer; you approve it for every chat, keep it for its own chat, or reject it](diagrams/add-a-skill-flow.svg)
 
 In a chat with the `skills` toolset, the agent reads the standard with `UseSkill("write-a-skill")` and calls
-`CreateSkill` with the skill's name, its `SKILL.md`, its parameters, its script and one example call. `CreateSkill`
-proves the skill in a folder of its own first and keeps it only if the example runs cleanly. Otherwise nothing changes,
-a draft of the same name already waiting stays as it was, and the answer says what to fix. A kept skill is a draft, in
-`drafts/{name}/`, which git ignores. It waits for your answer, and no chat can use it until you give one: `UseSkill`
-tells the agent it waits. You can approve it for every chat, keep it for the chat that made it and no other, or reject
-it.
+`CreateSkill` with the skill as one draft: its name, its `SKILL.md`, its parameters, its script and one example call.
+`CreateSkill` proves the skill in a folder of its own first and keeps it only if the example runs cleanly. Otherwise
+nothing changes, a draft of the same name already waiting stays as it was, and the answer says what to fix. A kept skill
+is a draft, in `drafts/{name}/`, which git ignores. It waits for your answer, and no chat can use it until you give one:
+`UseSkill` tells the agent it waits. You can approve it for every chat, keep it for the chat that made it and no other,
+or reject it.
 
 ## Approve or reject it
 

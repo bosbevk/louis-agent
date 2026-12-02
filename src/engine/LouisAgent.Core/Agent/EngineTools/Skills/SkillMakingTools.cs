@@ -1,5 +1,4 @@
 using System.ComponentModel;
-using System.Text.Json;
 using LouisAgent.Abstractions.Tools;
 using LouisAgent.Core.Agent.Turns;
 using LouisAgent.Core.Prompting.Headers.Agent.Drafting;
@@ -28,26 +27,11 @@ internal sealed class SkillMakingTools(Func<SkillDrafting> drafting)
                  """)]
     [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
     public string CreateSkill(
-        [Description("The skill's name: lowercase letters, digits and hyphens, such as word-count.")]
-        string name,
-        [Description("""
-                     The SKILL.md: YAML front matter with name (the skill's name), description (what it does, then
-                     when to use it) and metadata.script (its script's path, such as scripts/count.py, a .py, .ps1
-                     or .sh file), then a body saying how to use it.
-                     """)]
-        string skillFile,
-        [Description("""
-                     The parameters, a JSON Schema object: type object, each parameter under properties with its type
-                     and description, and the ones a call must give under required.
-                     """)]
-        string parameters,
-        [Description("The script, written to the path metadata.script names.")]
-        string script,
-        [Description("One example call's arguments, a JSON object of the parameters, run to prove the skill.")]
-        JsonElement example)
+        [Description("The skill: its name, its SKILL.md, its parameters, its script and one example call.")]
+        SkillDraft draft)
     {
-        var answer = drafting().Draft(name, skillFile, parameters, script, example);
-        if (answer.Succeeded) TurnTools.Current?.Chat.AwaitDecision(name);
+        var answer = drafting().Draft(draft.Name, draft.SkillFile, draft.Parameters, draft.Script, draft.Example);
+        if (answer.Succeeded) TurnTools.Current?.Chat.AwaitDecision(draft.Name);
         return answer.Text;
     }
 }
