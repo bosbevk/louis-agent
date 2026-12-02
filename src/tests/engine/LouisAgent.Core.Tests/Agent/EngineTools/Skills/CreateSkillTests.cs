@@ -3,10 +3,13 @@ using LouisAgent.Abstractions.Tools;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.EngineTools.Skills;
+using LouisAgent.Core.Agent.Tools;
 using LouisAgent.Core.Agent.Turns;
 using LouisAgent.Core.Prompting.Headers.Agent.Drafting;
+using LouisAgent.Core.Prompting.Headers.Agent.Library;
 using LouisAgent.Core.Prompting.Headers.Agent.Running;
 using LouisAgent.Core.Prompting.Languages;
+using Microsoft.Extensions.AI;
 
 namespace LouisAgent.Core.Tests.Agent.EngineTools.Skills;
 
@@ -44,7 +47,9 @@ public class CreateSkillTests
         var chat = new Conversation([]);
         using var turn = TurnTools.Begin([], chat);
 
-        string reply = Tools().CreateSkill("word-count", SkillFile, Parameters, "print(2)", Example);
+        var draft = new SkillDraft("word-count", SkillFile, Parameters, "print(2)", Example);
+
+        string reply = Tools().CreateSkill(draft);
 
         Assert.Multiple(() =>
         {
@@ -60,7 +65,9 @@ public class CreateSkillTests
         var chat = new Conversation([]);
         using var turn = TurnTools.Begin([], chat);
 
-        Tools().CreateSkill("Word Count", SkillFile, Parameters, "print(2)", Example);
+        var misnamed = new SkillDraft("Word Count", SkillFile, Parameters, "print(2)", Example);
+
+        Tools().CreateSkill(misnamed);
 
         Assert.Multiple(() =>
         {
@@ -69,8 +76,60 @@ public class CreateSkillTests
         });
     }
 
+    /// <summary>
+    /// The model fills one value, <c>draft</c>, the five fields of a skill inside it, each with the description that
+    /// says what to write in it.
+    /// </summary>
+    [Test]
+    public void TheToolsSchema_IsOneDraft_HoldingItsFiveFields()
+    {
+        var method = typeof(SkillMakingTools).GetMethod(nameof(SkillMakingTools.CreateSkill))!;
+        var function = AIFunctionFactory.Create(method, Tools(), ToolFunctionOptions.For(method));
+
+        var schema = function.JsonSchema;
+        var draft = schema.GetProperty("properties").GetProperty("draft");
+        var fields = draft.GetProperty("properties");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(schema.GetProperty("properties").EnumerateObject().Select(p => p.Name),
+                Is.EqualTo(new[] { "draft" }));
+            Assert.That(schema.GetProperty("required").EnumerateArray().Select(r => r.GetString()),
+                Is.EqualTo(new[] { "draft" }));
+            Assert.That(fields.EnumerateObject().Select(p => p.Name),
+                Is.EqualTo(new[] { "name", "skillFile", "parameters", "script", "example" }));
+            Assert.That(fields.GetProperty("name").GetProperty("description").GetString(),
+                Does.StartWith("The skill's name: lowercase letters"));
+            Assert.That(fields.GetProperty("skillFile").GetProperty("description").GetString(),
+                Does.StartWith("The SKILL.md: YAML front matter"));
+            Assert.That(fields.GetProperty("parameters").GetProperty("description").GetString(),
+                Does.StartWith("The parameters, a JSON Schema object"));
+            Assert.That(fields.GetProperty("script").GetProperty("description").GetString(),
+                Does.StartWith("The script, written to the path"));
+            Assert.That(fields.GetProperty("example").GetProperty("description").GetString(),
+                Does.StartWith("One example call's arguments"));
+        });
+    }
+
+    /// <summary>The draft the model writes as JSON, its fields by the schema's names, reaches the tool whole.</summary>
+    [Test]
+    public async Task TheModelsJson_IsTheDraft()
+    {
+        var method = typeof(SkillMakingTools).GetMethod(nameof(SkillMakingTools.CreateSkill))!;
+        var function = AIFunctionFactory.Create(method, Tools(), ToolFunctionOptions.For(method));
+        var draft = new SkillDraft("word-count", SkillFile, Parameters, "print(2)", Example);
+        var arguments = new AIFunctionArguments
+        {
+            ["draft"] = JsonSerializer.SerializeToElement(draft, JsonSerializerOptions.Web)
+        };
+
+        var reply = await function.InvokeAsync(arguments);
+
+        Assert.That(reply?.ToString(), Does.Contain("word-count is drafted"));
+    }
+
     /// <summary>The tool over this test's skills folder, every script answering 2.</summary>
-    private SkillMakingTools Tools() => new(() => new SkillDrafting(_skills,
+    private SkillMakingTools Tools() => new(() => new SkillDrafting(SkillLibrary.Read(_skills),
         new SkillRunner((ScriptLanguage _, string _, string _, TimeSpan _, out string? notInstalled) =>
         {
             notInstalled = null;

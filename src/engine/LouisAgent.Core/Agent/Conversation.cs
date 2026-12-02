@@ -2,6 +2,7 @@ using LouisAgent.Abstractions.Messages;
 using LouisAgent.Core.Agent.Approvals.Answers;
 using LouisAgent.Core.Agent.Tools;
 using LouisAgent.Core.Messages;
+using LouisAgent.Core.Prompting.Headers.Agent.Library;
 using LouisAgent.Core.Prompting.Messages;
 using LouisAgent.Core.Prompting.Messages.Holes.Door;
 using Microsoft.Extensions.AI;
@@ -52,14 +53,15 @@ public sealed class Conversation
     private static AITool Frozen(AITool tool, Func<string, bool> stillOffered) =>
         tool is AIFunction function ? new FrozenTool(function, stillOffered) : tool;
 
-    /// <summary>The skills this chat drafted that the person kept for it, by name.</summary>
-    private readonly HashSet<string> _drafts = new(StringComparer.Ordinal);
+    /// <summary>The skills this chat drafted that the person kept for it, each with its kept version.</summary>
+    private readonly Dictionary<string, SkillDraftHash> _drafts = new(StringComparer.Ordinal);
 
     /// <summary>
-    /// The names of the drafts the person kept for this chat, which only it may use; the library finds a draft for a
-    /// chat only by these, so another chat's draft, or one still waiting, is never reached.
+    /// The drafts the person kept for this chat, which only it may use, each with the hash of the version kept; the
+    /// library finds a draft for a chat only by these, so another chat's draft, one still waiting, or one changed
+    /// since it was kept, is never reached.
     /// </summary>
-    public IReadOnlySet<string> Drafts => _drafts;
+    public IReadOnlyDictionary<string, SkillDraftHash> Drafts => _drafts;
 
     /// <summary>The skills this chat drafted that wait for the person's decision.</summary>
     private readonly HashSet<string> _awaiting = new(StringComparer.Ordinal);
@@ -79,11 +81,11 @@ public sealed class Conversation
     /// </summary>
     public IReadOnlySet<string> DraftsAwaitingDecision => _awaiting;
 
-    /// <summary>The person kept the draft for this chat only: it is usable here, and nowhere else.</summary>
-    internal void KeepForThisChat(string name)
+    /// <summary>The person kept this version of the draft for this chat only: usable here, and nowhere else.</summary>
+    internal void KeepForThisChat(string name, SkillDraftHash kept)
     {
         _awaiting.Remove(name);
-        _drafts.Add(name);
+        _drafts[name] = kept;
     }
 
     /// <summary>The person approved the draft for every chat, or dropped it: it is no longer this chat's own.</summary>

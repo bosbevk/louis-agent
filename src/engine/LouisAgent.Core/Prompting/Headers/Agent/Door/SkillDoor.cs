@@ -32,19 +32,23 @@ public sealed class SkillDoor(SkillLibrary library, SkillRunner runner)
     /// <summary>The skill read, when no arguments are given, or run with them.</summary>
     /// <param name="name">The skill's name.</param>
     /// <param name="arguments">The call's arguments; none to read the skill instead.</param>
-    /// <param name="ownDrafts">The names of the drafts the asking chat made.</param>
-    public string Use(string name, JsonElement? arguments, IReadOnlySet<string> ownDrafts)
+    /// <param name="ownDrafts">The drafts the asking chat kept, each with the hash of the version it kept.</param>
+    public string Use(string name, JsonElement? arguments, IReadOnlyDictionary<string, SkillDraftHash> ownDrafts)
     {
-        Skill? skill;
         try
         {
-            skill = library.Find(name, ownDrafts);
+            return library.Use(name, ownDrafts, skill => Answer(name, skill, arguments, ownDrafts));
         }
         catch (SkillRefusedException refused)
         {
             return refused.Message;
         }
+    }
 
+    /// <summary>The skill read or run, or the list of skills when the chat can't use this one.</summary>
+    private string Answer(string name, Skill? skill, JsonElement? arguments,
+        IReadOnlyDictionary<string, SkillDraftHash> ownDrafts)
+    {
         // Core's built-in skills the model reads on demand, such as write-a-skill, have no script: read, never run.
         if (skill is null) return BuiltInSkills.TextOf(name) ?? Unknown(name, ownDrafts);
         if (arguments is not { ValueKind: not JsonValueKind.Undefined and not JsonValueKind.Null } given)
@@ -52,7 +56,7 @@ public sealed class SkillDoor(SkillLibrary library, SkillRunner runner)
 
         if (SkillArguments.Problems(skill.Parameters, given) is { Count: > 0 } problems)
         {
-            var misfit = new ArgumentsDoNotFitHoles(skill.Name, string.Join(" ", problems),
+            var misfit = new ArgumentsDoNotFitHoles(skill.Name, string.Join(" ", problems.Select(p => p.Problem)),
                 skill.Parameters.Schema.GetRawText());
             return MessageText.Format(SkillToolMessage.ArgumentsDoNotFit, misfit);
         }
@@ -70,9 +74,9 @@ public sealed class SkillDoor(SkillLibrary library, SkillRunner runner)
     }
 
     /// <summary>A name the chat can't use, with the ones it can: the approved skills, then its own drafts.</summary>
-    private string Unknown(string name, IReadOnlySet<string> ownDrafts)
+    private string Unknown(string name, IReadOnlyDictionary<string, SkillDraftHash> ownDrafts)
     {
-        var mayUse = library.Approved.Select(skill => skill.Name).Concat(ownDrafts.Order(StringComparer.Ordinal));
+        var mayUse = library.Approved.Select(skill => skill.Name).Concat(ownDrafts.Keys.Order(StringComparer.Ordinal));
         var unknown = new NoSuchSkillForThisChatHoles(name, string.Join(", ", mayUse));
         return MessageText.Format(SkillToolMessage.NoSuchSkillForThisChat, unknown);
     }

@@ -1,4 +1,5 @@
 using System.Text.Json;
+using LouisAgent.Abstractions.Drafts;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Choices;
 using LouisAgent.Core.Prompting.Messages;
@@ -7,12 +8,12 @@ using LouisAgent.Core.Prompting.Messages.Holes.Arguments;
 namespace LouisAgent.Core.Prompting.Headers.Agent.Arguments;
 
 /// <summary>
-/// Checks a call's arguments against a skill's parameters before its script runs (F97.1): every required one there,
+/// Checks a call's arguments against a skill's parameters before its script runs: every required one there,
 /// none the skill doesn't take, and each value of its parameter's type. Every problem is named, not only the first, so
 /// the model fixes the call in one go; a call with none runs.
 /// </summary>
 /// <remarks>
-/// Our own check, no JSON Schema package (Louis's pick, 2026-11-26): a skill's parameters are flat, each with one of
+/// Our own check, no JSON Schema package: a skill's parameters are flat, each with one of
 /// JSON's six types, and that is all this reads; what a schema says beyond it is the script's to check.
 /// </remarks>
 /// <seealso href="https://json-schema.org/understanding-json-schema/reference/type">JSON Schema: type-specific keywords</seealso>
@@ -22,10 +23,10 @@ public static class SkillArguments
     private const string NullKind = "null";
 
     /// <summary>What is wrong with these arguments; none when the call is good.</summary>
-    public static IReadOnlyList<string> Problems(SkillParameters parameters, JsonElement arguments)
+    public static IReadOnlyList<DraftProblem> Problems(SkillParameters parameters, JsonElement arguments)
     {
         if (arguments.ValueKind != JsonValueKind.Object)
-            return [MessageText.Format(SkillToolMessage.ArgumentsNotAnObject)];
+            return [new DraftProblem(MessageText.Format(SkillToolMessage.ArgumentsNotAnObject))];
 
         var given = arguments.EnumerateObject().ToList();
         return
@@ -62,23 +63,25 @@ public static class SkillArguments
     };
 
     /// <summary>A required parameter the call left out.</summary>
-    private static string Missing(string name)
+    private static DraftProblem Missing(string name)
     {
         var leftOut = new RequiredArgumentLeftOutHoles(name);
-        return MessageText.Format(SkillToolMessage.RequiredArgumentLeftOut, leftOut);
+        return new DraftProblem(MessageText.Format(SkillToolMessage.RequiredArgumentLeftOut, leftOut));
     }
 
     /// <summary>An argument the skill doesn't take, with the ones it does.</summary>
-    private static string Unknown(string name, SkillParameters parameters)
+    private static DraftProblem Unknown(string name, SkillParameters parameters)
     {
         var unknown = new ArgumentUnknownHoles(name, string.Join(", ", parameters.Types.Keys));
-        return MessageText.Format(SkillToolMessage.ArgumentUnknown, unknown);
+        var problem = MessageText.Format(SkillToolMessage.ArgumentUnknown, unknown);
+        return new DraftProblem(problem) { ValidOptions = [.. parameters.Types.Keys] };
     }
 
     /// <summary>An argument whose value isn't its parameter's type.</summary>
-    private static string WrongType(JsonProperty argument, SkillParameterType type)
+    private static DraftProblem WrongType(JsonProperty argument, SkillParameterType type)
     {
         var wrongType = new ArgumentWrongTypeHoles(argument.Name, type.Wire(), KindOf(argument.Value));
-        return MessageText.Format(SkillToolMessage.ArgumentWrongType, wrongType);
+        var problem = MessageText.Format(SkillToolMessage.ArgumentWrongType, wrongType);
+        return new DraftProblem(problem) { ValidOptions = [type.Wire()] };
     }
 }

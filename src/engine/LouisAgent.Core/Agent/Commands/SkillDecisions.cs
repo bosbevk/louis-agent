@@ -23,60 +23,111 @@ internal sealed class SkillDecisions(Func<SkillLibrary> library)
 {
     /// <summary>Takes the decision, or says why it can't, the person's words either way.</summary>
     /// <param name="chat">The chat the decision was made in; none for a decision made outside one.</param>
-    public SkillDecisionReceipt Decide(Conversation? chat, string name, SkillDecision decision) => decision switch
-    {
-        SkillDecision.Approved => FromTheLibrary(library().Approve(name), chat, name,
-            SkillToolMessage.DraftApprovedNote),
-        SkillDecision.Rejected => FromTheLibrary(library().Reject(name), chat, name,
-            SkillToolMessage.DraftRejectedNote),
-        _ => KeepForThisChat(chat, name)
-    };
+    /// <param name="name">The draft's name.</param>
+    /// <param name="decision">What the person decided.</param>
+    /// <param name="hash">
+    /// The hash of the version the person was shown; an approval or a keep holds only for that version, and a
+    /// rejection needs none, since dropping a draft keeps nothing unread.
+    /// </param>
+    public SkillDecisionReceipt Decide(Conversation? chat, string name, SkillDecision decision, string? hash) =>
+        decision switch
+        {
+            SkillDecision.Approved => Approve(chat, name, hash),
+            SkillDecision.Rejected => Reject(chat, name),
+            _ => KeepForThisChat(chat, name, hash)
+        };
 
-    /// <summary>
-    /// The library's answer to an approval or a rejection, the chat told; refused when no draft has the name.
-    /// </summary>
-    private static SkillDecisionReceipt FromTheLibrary(string? reply, Conversation? chat, string name,
-        SkillToolMessage note)
+    /// <summary>The draft approved for every chat, the chat told; refused when another version waits.</summary>
+    private SkillDecisionReceipt Approve(Conversation? chat, string name, string? hash)
     {
-        if (reply is null) return NoDraft(name);
+        var status = library().Approve(name, hash);
+        if (status != SkillDecisionStatus.Decided) return Refused(status, name);
 
-        chat?.ForgetDraft(name);
-        Tell(chat, name, note);
-        return new SkillDecisionReceipt(SkillDecisionStatus.Decided, reply);
+        var approved = new DraftApprovedHoles(name);
+        return Told(chat, name, SkillToolMessage.DraftApprovedNote,
+            MessageText.Format(UserText.DraftApproved, approved));
+    }
+
+    /// <summary>The draft dropped, whichever version waits, the chat told; refused when none waits.</summary>
+    private SkillDecisionReceipt Reject(Conversation? chat, string name)
+    {
+        var status = library().Reject(name);
+        if (status != SkillDecisionStatus.Decided) return Refused(status, name);
+
+        var rejected = new DraftRejectedHoles(name);
+        return Told(chat, name, SkillToolMessage.DraftRejectedNote,
+            MessageText.Format(UserText.DraftRejected, rejected));
     }
 
     /// <summary>
-    /// The draft kept for the chat that made it; refused when no draft has the name, or when this chat didn't make it.
+    /// The version shown kept for the chat that made it; refused when no draft has the name, when this chat didn't
+    /// make it, or when another version waits.
     /// </summary>
-    private SkillDecisionReceipt KeepForThisChat(Conversation? chat, string name)
+    private SkillDecisionReceipt KeepForThisChat(Conversation? chat, string name, string? hash)
     {
-        if (!library().IsDraft(name)) return NoDraft(name);
-        if (chat is null || !(chat.DraftsAwaitingDecision.Contains(name) || chat.Drafts.Contains(name)))
-        {
-            var elsewhere = new DraftNotThisChatsHoles(name);
-            return new SkillDecisionReceipt(SkillDecisionStatus.NotThisChats,
-                MessageText.Format(UserText.DraftNotThisChats, elsewhere));
-        }
+        if (!library().IsDraft(name)) return Refused(SkillDecisionStatus.NoDraft, name);
+        if (chat is null || !MadeTheWaitingDraft(chat, name)) return Refused(SkillDecisionStatus.NotThisChats, name);
 
-        chat.KeepForThisChat(name);
-        Tell(chat, name, SkillToolMessage.DraftKeptForThisChatNote);
+        var status = library().Keep(name, hash, kept => chat.KeepForThisChat(name, kept));
+        if (status != SkillDecisionStatus.Decided) return Refused(status, name);
+
+        var decided = new DraftDecidedHoles(name);
+        chat.Note(MessageText.Format(SkillToolMessage.DraftKeptForThisChatNote, decided));
         var kept = new DraftKeptForThisChatHoles(name);
         return new SkillDecisionReceipt(SkillDecisionStatus.Decided,
             MessageText.Format(UserText.DraftKeptForThisChat, kept));
     }
 
-    /// <summary>A note for the chat's model, which never sees the decision itself, on its next turn.</summary>
-    private static void Tell(Conversation? chat, string name, SkillToolMessage note)
+    /// <summary>
+    /// The version waiting is this chat's: it waits on it, or it is the very version the chat kept, never another
+    /// chat's newer draft of the name.
+    /// </summary>
+    private bool MadeTheWaitingDraft(Conversation chat, string name) =>
+        chat.DraftsAwaitingDecision.Contains(name) ||
+        (chat.Drafts.TryGetValue(name, out var kept) && kept == library().HashOf(name));
+
+    /// <summary>
+    /// A decision taken: the draft is no longer this chat's to wait on, and its model reads the note on its next turn,
+    /// since it never sees the decision itself.
+    /// </summary>
+    private static SkillDecisionReceipt Told(Conversation? chat, string name, SkillToolMessage note, string reply)
     {
+        chat?.ForgetDraft(name);
         var decided = new DraftDecidedHoles(name);
         chat?.Note(MessageText.Format(note, decided));
+        return new SkillDecisionReceipt(SkillDecisionStatus.Decided, reply);
     }
 
-    /// <summary>The refusal for a name no draft has: never made, or decided already.</summary>
-    private static SkillDecisionReceipt NoDraft(string name)
+    /// <summary>A refused decision, in the person's words for why.</summary>
+    private static SkillDecisionReceipt Refused(SkillDecisionStatus status, string name)
+    {
+        string reply = status switch
+        {
+            SkillDecisionStatus.NoDraft => NoDraftReply(name),
+            SkillDecisionStatus.NotThisChats => NotThisChatsReply(name),
+            _ => ChangedReply(name)
+        };
+        return new SkillDecisionReceipt(status, reply);
+    }
+
+    /// <summary>For a name no draft has: never made, or decided already.</summary>
+    private static string NoDraftReply(string name)
     {
         var missing = new NoDraftNamedHoles(name);
-        return new SkillDecisionReceipt(SkillDecisionStatus.NoDraft,
-            MessageText.Format(UserText.NoDraftNamed, missing));
+        return MessageText.Format(UserText.NoDraftNamed, missing);
+    }
+
+    /// <summary>For a draft another chat made.</summary>
+    private static string NotThisChatsReply(string name)
+    {
+        var elsewhere = new DraftNotThisChatsHoles(name);
+        return MessageText.Format(UserText.DraftNotThisChats, elsewhere);
+    }
+
+    /// <summary>For a draft that isn't the version the decision was asked about.</summary>
+    private static string ChangedReply(string name)
+    {
+        var changed = new DraftChangedHoles(name);
+        return MessageText.Format(UserText.DraftChanged, changed);
     }
 }

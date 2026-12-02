@@ -98,7 +98,7 @@ internal sealed record ApprovalsWrittenOverEvent(IReadOnlyList<string> RequestId
 /// The agent made a skill in this turn, which waits for the person's decision: its name and what it does. Not one of
 /// Claude's events: its clients skip a type they don't know, and ours show a card with the three choices.
 /// </summary>
-internal sealed record SkillDraftedEvent(string Name, string? Description)
+internal sealed record SkillDraftedEvent(string Name, string? Description, string? Hash)
 {
     /// <summary>The event's name inside its data.</summary>
     [JsonPropertyOrder(-1)]

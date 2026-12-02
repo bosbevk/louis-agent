@@ -1,3 +1,4 @@
+using LouisAgent.Core.Prompting.Headers.Agent.Library;
 using Microsoft.Extensions.AI;
 
 namespace LouisAgent.Core.Agent.Turns;
@@ -36,13 +37,13 @@ internal sealed class TurnTools : IDisposable
     public IReadOnlyList<AITool> Tools { get; }
 
     /// <summary>
-    /// The chat whose turn is running (F97.1), so a skill tool, which has only a tool call's arguments, finds this
+    /// The chat whose turn is running, so a skill tool, which has only a tool call's arguments, finds this
     /// chat's drafts and no other's, and notes a skill it makes as this chat's.
     /// </summary>
     public Conversation Chat { get; }
 
-    /// <summary>The names of the skills the turn's chat drafted.</summary>
-    public IReadOnlySet<string> Drafts => Chat.Drafts;
+    /// <summary>The drafts the turn's chat kept, each with the hash of the version it kept.</summary>
+    public IReadOnlyDictionary<string, SkillDraftHash> Drafts => Chat.Drafts;
 
     /// <summary>
     /// Opens the turn's scope over its conversation's tools and the chat; dispose it when the turn ends.

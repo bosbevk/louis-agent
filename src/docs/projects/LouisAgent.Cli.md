@@ -68,8 +68,9 @@ token, so the host gives it core's grace period and then ends without it.
 
 ### 4. Commands that never reach the model
 
-`/skills`, `/approve <Name>`, `/reject <Name>` and `/usage` are answered by the engine, and never sent to the model.
-They're core's `UserCommands`, the same ones Rider and the API answer. `/usage` gives you the session's tokens and
+`/skills`, `/skills <Name>`, `/approve <Name> <Hash>`, `/reject <Name>` and `/usage` are answered by the engine,
+and never sent to the model. They're core's `UserCommands`, the same ones Rider and the API answer. `/usage` gives you
+the session's tokens and
 cost, split by purpose.
 
 ### 5. What each answer cost

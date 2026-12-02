@@ -35,6 +35,11 @@ public sealed record ApprovalText
     /// <summary>{0} the skill the agent made, which waits for the person's decision.</summary>
     public string MadeASkill { get; init; } = "The agent made a skill, {0}. It can't be used until you decide.";
 
+    /// <summary>
+    /// {0} the skill's name, {1} the short hash of the version the buttons decide on: where to read all of it first.
+    /// </summary>
+    public string ReadTheSkill { get; init; } = "Read all of it first with /skills {0}. This is version {1}.";
+
     /// <summary>The button that lets every chat use the skill.</summary>
     public string ApproveForEveryChat { get; init; } = "Approve for every chat";
 

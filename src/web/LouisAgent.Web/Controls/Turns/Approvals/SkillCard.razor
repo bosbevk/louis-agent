@@ -10,6 +10,10 @@
     }
     @if (Skill.Decision is null && CanDecide)
     {
+        @if (ReadIt is { } read)
+        {
+            <div class="small text-body-secondary mb-2">@read</div>
+        }
         <div class="d-flex flex-wrap gap-2">
             <ActionButton Text="@Text.Approvals.ApproveForEveryChat" OnClick="ApproveAsync"/>
             <ActionButton Text="@Text.Approvals.KeepForThisChat" OnClick="KeepAsync"/>

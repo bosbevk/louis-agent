@@ -15,6 +15,9 @@ public sealed class DraftedSkill(string name)
     /// <summary>What the skill does, as its maker wrote it; none when it says nothing.</summary>
     public string? Description { get; init; }
 
+    /// <summary>The hash of the version announced, which the decision holds for; none when none came.</summary>
+    public string? Hash { get; init; }
+
     /// <summary>The person's decision: every chat, this chat only, none, or none taken yet.</summary>
     public SkillDecision? Decision { get; set; }
 }

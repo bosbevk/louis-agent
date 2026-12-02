@@ -1,9 +1,9 @@
 # 0138. A call waits for a person, bound to its answer
 
 **Status:** Accepted · **Date:** 2026-11-30 · **Recorded:** 2026-11-30 (F41.2, Louis's pick "one ADR covering all four
-rules")
+rules") · **Amended:** 2026-12-02 (F41.3.2, the draft's decision bound to its content, approved with its plan)
 
-![0138 at a glance: the host's policy decides run, ask or refuse; an answer binds to its call and records without running; a visitor approves nothing; every host answers through the same engine operations](diagrams/0138-a-call-waits-for-a-person-bound-to-its-answer.svg)
+![0138 at a glance: the host's policy decides run, ask or refuse; an answer binds to its call and records without running; a visitor approves nothing; every host answers through the same engine operations; a draft is decided by the version the person read](diagrams/0138-a-call-waits-for-a-person-bound-to-its-answer.svg)
 
 ## Context
 
@@ -58,6 +58,9 @@ supplies a policy, and core enforces its result.
   console and Rider's permission request all record through `AnswerApproval` and go on through
   `StreamAnswersAsync`; a skill the agent makes is decided through `DecideSkill`, which the chat's skill card and the
   typed `/approve` and `/reject` both reach, so no way in can do what another may not.
+- **A person's approval of a draft is bound to the draft's content.** The decision carries the hash of what the
+  person was shown, the hash is checked and the draft kept in one step, and a draft whose content differs is
+  refused, never approved. A draft kept for one chat is used only while its content is the one kept.
 
 **What a host may configure, and what it may not.** The policy is the host's: which tools run, which are asked about
 and which are refused, for which identity. Everything else above is core's, and a policy can't reach it: an answer's
@@ -75,12 +78,17 @@ answers "run" for a destructive tool is the host's choice, and its own risk.
   own gate.
 - A visitor's chat can't use a tool its site's policy would ask about. A site that wants a visitor to do something an
   owner controls needs another way in, such as an owner's approval outside the chat, which is a later decision.
+- A host that offers a decision about a draft must carry its hash from the announcement to the decision: the API's
+  `skill_drafted` event gives it, the decide route refuses an approval or a keep without it, and the typed
+  `/approve` takes it after the name, so a person who wants to approve reads the draft first with `/skills <name>`.
 - Every host that streams a turn must handle the request at the turn's end: the API streams `approval_request`, the
   web chat draws a card, the CLI asks in the console and the ACP server asks Rider.
 
 ## Links
 
-- The parent feature's plan: [F41, drafts and approvals](../plans/F41-drafts-and-approvals.md)
+- The plans, with Louis's picks, as they stood when F41 closed: [F41, drafts and approvals](https://github.com/bosbevk/louis-agent/blob/f5e7eb261/src/docs/plans/F41-drafts-and-approvals.md),
+  [F41.3, typed drafts](https://github.com/bosbevk/louis-agent/blob/f5e7eb261/src/docs/plans/F41.3-typed-drafts.md) and
+  [F41.3.2, the skill as a typed draft](https://github.com/bosbevk/louis-agent/blob/f5e7eb261/src/docs/plans/F41.3.2-typed-drafts.md)
 - How it works: [LouisAgent.Core](../projects/LouisAgent.Core.md), [LouisAgent.Api](../projects/LouisAgent.Api.md),
   [LouisAgent.Web](../projects/LouisAgent.Web.md), [LouisAgent.Cli](../projects/LouisAgent.Cli.md),
   [LouisAgent.Acp](../projects/LouisAgent.Acp.md)

@@ -5,8 +5,8 @@ using LouisAgent.Core.Prompting.Headers.Agent.Arguments;
 namespace LouisAgent.Core.Tests.Prompting.Headers.Agent.Arguments;
 
 /// <summary>
-/// F97.1 step 3: a call's arguments are checked against the skill's parameters before its script runs, by our own
-/// code (Louis's pick, no package): each required one there, none it doesn't take, and each value of its type. Every
+/// A call's arguments are checked against the skill's parameters before its script runs, by our own
+/// code, no package: each required one there, none it doesn't take, and each value of its type. Every
 /// problem is named, so the model can fix the call in one go.
 /// </summary>
 public class SkillArgumentsTests
@@ -38,7 +38,7 @@ public class SkillArgumentsTests
     [TestCase("""["a"]""", "object")]
     public void AFaultyCall_HasItsProblem(string arguments, string named)
     {
-        var problems = SkillArguments.Problems(Parameters, Json(arguments));
+        var problems = SkillArguments.Problems(Parameters, Json(arguments)).Select(p => p.Problem).ToList();
 
         Assert.That(problems, Has.Count.EqualTo(1).And.Some.Contains(named));
     }
@@ -50,6 +50,24 @@ public class SkillArgumentsTests
         var problems = SkillArguments.Problems(Parameters, Json("""{ "colour": "red", "loud": 1 }"""));
 
         Assert.That(problems, Has.Count.EqualTo(3));
+    }
+
+    /// <summary>
+    /// A problem with a known set of answers carries them: an unknown argument the parameters there are, and a value
+    /// of the wrong type the type it should be.
+    /// </summary>
+    [Test]
+    public void AProblemWithKnownAnswers_CarriesThem()
+    {
+        var problems = SkillArguments.Problems(Parameters, Json("""{ "text": 7, "colour": "red" }"""));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(problems.Single(p => p.Problem.Contains("'colour'")).ValidOptions,
+                Is.EquivalentTo(new[] { "text", "limit", "loud", "words" }));
+            Assert.That(problems.Single(p => p.Problem.Contains("'text'")).ValidOptions,
+                Is.EqualTo(new[] { "string" }));
+        });
     }
 
     /// <summary>The call's arguments as the model sends them.</summary>

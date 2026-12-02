@@ -26,6 +26,13 @@ public partial class SkillCard
     /// <summary>What the card asks, in the app's words.</summary>
     private string Asks => string.Format(Text.Approvals.MadeASkill, Skill.Name);
 
+    /// <summary>
+    /// Where to read the whole skill before deciding, and the short hash of the version the buttons decide on; none
+    /// when the stream gave no hash.
+    /// </summary>
+    private string? ReadIt =>
+        Skill.Hash is { } hash ? string.Format(Text.Approvals.ReadTheSkill, Skill.Name, ShortHash.Of(hash)) : null;
+
     /// <summary>The line that shows the decision once taken, in the app's words.</summary>
     private string Decided => Skill.Decision switch
     {

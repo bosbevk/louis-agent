@@ -16,13 +16,13 @@
 
 | Kind | Done | Open |
 |---|---|---|
-| Features (`F`) | 193 | 80 |
-| Fixes (`FX`) | 308 | 9 |
-| Cleanups (`CL`) | 60 | 32 |
+| Features (`F`) | 196 | 79 |
+| Fixes (`FX`) | 308 | 11 |
+| Cleanups (`CL`) | 60 | 33 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
 
-## Open (121)
+## Open (123)
 
 The open rows are in build order. The focus is the framework, getting it ready for the bill checker, its first app,
 as [the roadmap](../../ROADMAP.md) says, and Puls is sidelined until further notice. So the framework's track and
@@ -37,7 +37,8 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 
 | Id | What | Phase |
 |---|---|---|
-| F41 | Drafts and approvals: each tool's effect, approval per effect in the chat, typed drafts; three children | Now, F41.1, F41.2 and F41.3.1 done; F41.3.2 next, its plan written when it starts |
+| FX326 | CreateSkill's `example` has no type in its schema and `parameters` is text described as an object, so the model sends the example as text (refused without its own problems) and the parameters as an object (a binding error): both become JSON objects typed in the schema, and either sent as text is said precisely | Now, first after F41 |
+| FX327 | The demo's compose stack gives its API's self-peer no `Agent:DefaultPeerApiKey`, so every `AskAgent` the triage agent sends its investigator in the container gets 401 | Now, after FX326 |
 | FX305 | A chat answers only to who opened it: every chat route checks the caller against its opener | Now, after F41 |
 | FX310 | The lock rule's test sees all of the rule: top-level statements, Monitor, a blocking SemaphoreSlim.Wait() | Now, after FX309 |
 | F42 | Safety and audit; its audit line the one record of what an agent did | Now, after F41, before F39 |
@@ -155,14 +156,18 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | CL75 | Record the turn film again, with the budgets' layer | Cleanups |
 | CL76 | Split `FrameworkFeatures` by area before 200 lines | Cleanups |
 | CL83 | Less to read: one record, a sentence a row and a lesson, a short page per skill; six children | Cleanups |
+| CL89 | The tool-call approval card (`ApprovalCard`) pinned to a markup golden, as the skill card is | Cleanups |
 | CL84 | Split `DotNetTools` by what its tools do, so it leaves the file-size list (315 lines of code where 200 is the limit) | Later |
 | CL85 | The labels a tool builds in C# made message members (ADR 0009): a file's details, Python's and bash's info, the shell and dotnet tools' `--- output ---` and `Executable:` lines, the repository overview | Later |
 | CL86 | The shared chat's words, `ChatText`, made a `PartWords` dictionary factory (ADR 0132), so each word has its key and a site's copy is one map | Later |
 
-## Features (193 done)
+## Features (196 done)
 
 | Id | When | What |
 |---|---|---|
+| F41 | 2026-12-02 | Drafts and approvals: each tool's effect declared, approval per effect in the chat bound to its exact call, and the skill the agent makes a typed draft checked whole and approved by the version the person read; ADR 0138, ADR 0140 |
+| F41.3 | 2026-12-02 | Typed drafts: the shared contracts made small first (F41.3.1), then the skill the agent makes as the first typed draft (F41.3.2) |
+| F41.3.2 | 2026-12-02 | The skill as a typed draft: `SkillDraft` as CreateSkill's one parameter, checked in stages that each list every problem, proved aside and published whole; the person's decision bound to the draft's hash by the card and by `/approve <name> <hash>`, `/skills <name>` showing the whole draft; the trap eval from 7 calls to a clean draft to 5.3 |
 | F41.3.1 | 2026-12-02 | The shared contracts hold only what a pack and the engine share: `LouisAgent.Composition` renamed `LouisAgent.Abstractions`, the web contracts it doesn't name in `LouisAgent.Core.Web.Abstractions`, `PartWords` to the web, `AgentAddress` to Core, and an allow-list of what a pack may reference |
 | F188 | 2026-12-01 | A loader a page shows while it waits: the framework's `Loader` draws the outline of what is coming in one of three named shapes, `Lines`, `Window` or `Board`, its words read in place by a screen reader, its light still by four seconds and never moving when motion is turned down; /now shows the board's outline from its first paint until its report lands |
 | F172 | 2026-11-30 | What we are building, and what just landed: a `/now` page on both sites, what is busy as tiles with their parts, what shipped in the last three weeks by day and where the roadmap goes, read by each host from GitHub's TODO, work log, roadmap and commit scopes and kept 15 minutes behind a cache that serves its last good report; an optional read-only token for the commits; a band on the framework's Overview |

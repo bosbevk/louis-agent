@@ -64,7 +64,11 @@ public static class TurnStream
 
             case SkillDrafted { Name: { } skill } drafted:
                 // A skill the agent made, which waits for the person's decision on its card.
-                var made = new DraftedSkill(skill) { Description = drafted.Description };
+                var made = new DraftedSkill(skill)
+                {
+                    Description = drafted.Description,
+                    Hash = drafted.Hash
+                };
                 turn.DraftedSkills.Add(made);
                 break;
 

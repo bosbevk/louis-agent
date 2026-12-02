@@ -50,6 +50,9 @@ The design decisions every change keeps, one line each: the *why* is its ADR in 
 - **A call waits for a person, bound to its answer** — the host's policy says run, ask or refuse, and core enforces it;
   an approval reaches only its exact call, recording runs nothing, a set goes on whole; a visitor approves nothing;
   every host answers through the same engine operations. [ADR 0138](../../src/docs/adr/0138-a-call-waits-for-a-person-bound-to-its-answer.md).
+- **A typed draft is one record, checked whole** — what the model proposes to keep is its tool's one parameter,
+  nested; each stage of its check hands back every problem as a `DraftProblem`, a later stage only once the earlier
+  are clean; proved aside, kept only whole, decided on the version read. [ADR 0140](../../src/docs/adr/0140-a-typed-draft-is-one-record-checked-whole.md).
 - **Measure every request, and show it** — the usage ledger is the only source of cost, priced by a dated table;
   unknown is `null`, never 0; every host shows the same totals. [ADR 0007](../../src/docs/adr/0007-measure-every-request.md).
 - **The sites' Azure is one Bicep file a person deploys** — `src/site/deploy/azure/main.bicep` on Microsoft's

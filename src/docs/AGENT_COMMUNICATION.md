@@ -77,7 +77,7 @@ per session.
 | `POST /v1/sessions/{id}/cancel` | — | `{ "cancelled": true }`; the stream ends with stop reason `cancelled` |
 | `GET /v1/sessions/{id}/approvals` | — | `{ "approvals": [{ "request_id", "stage", "outcome" }] }`: every request for approval the chat asked, in order, its `stage` `waiting`, `answered` (kept while its set waits) or `done` (settled in the history), and its `outcome` `approved`, `approved_for_this_chat`, `rejected` or `written_over`, none while it waits; read while no turn runs, so `409` during one, `404` for an unknown session. A client's cards show this, never a decision of their own |
 | `POST /v1/sessions/{id}/approvals/{requestId}/answer` | `{ "answer": "approved" }`, `"approved_for_this_chat"` or `"rejected"`: the person's answer to one `approval_request`, nothing else. Approved for this chat also lets a later call in the chat to the same tool with exactly the same arguments run unasked, within the message's tool-round limit | `{ "status": "recorded", "outstanding" }`, how many requests still wait; nothing runs. `404` for a request the chat never made, `409` for one with its answer already (the first stands) or while a turn runs, `400` for a body with no `approved` |
-| `POST /v1/sessions/{id}/skills/{name}/decide` | `{ "decision": "approved" }`, `"this_chat_only"` or `"rejected"`: the person's decision about a skill the agent made, the same one `/approve` and `/reject` take | `{ "status": "decided", "reply" }`. `404` for a name no draft has (never made, or decided already), `409` for keeping another chat's draft or while a turn runs, `400` for a body with no decision, `403` for a visitor's chat, as for both approval routes |
+| `POST /v1/sessions/{id}/skills/{name}/decide` | `{ "decision": "approved", "hash": "…" }`, `"this_chat_only"` or `"rejected"`: the person's decision about a skill the agent made, the same one `/approve` and `/reject` take; `hash` is the one `skill_drafted` carried, so the decision holds only for the version the person was shown, and a rejection needs none | `{ "status": "decided", "reply" }`. `404` for a name no draft has (never made, or decided already), `409` for keeping another chat's draft, for a hash that isn't the version waiting (which still waits), or while a turn runs, `400` for a body with no decision, or an approval or a keep with no hash, `403` for a visitor's chat, as for both approval routes |
 | `POST /v1/sessions/{id}/approvals/continue` | — | Server-Sent Events (below): the turn the answers send, the approved calls run and the rejected ones told to the model; `409` while a request waits, when none does, or while a turn runs |
 | `GET /v1/sessions/{id}/budget/ask` | — | `{ "state" }`: where the chat stands at a budget that asks to go on, `none`, `waiting`, `refused` or `go_on` (F7.3, a site that takes the budgets) |
 | `POST /v1/sessions/{id}/budget/ask/go-on` | — | `204` when the chat may go on: the owner's own chat is granted one more of the limit, a visitor's needs the owner's approval first; `409` with the reason otherwise. The answer then carries on with a message of `"carryOn": true` |
@@ -88,7 +88,7 @@ per session.
 | `GET /v1/llm-profiles` | — | `{ "default": null, "profiles": [...] }`: the profiles a session may name besides the instance's model (F30) |
 | `GET /v1/model` | — | `{ "provider", "model" }` |
 
-Closing the connection also cancels the reply. A message of `/tools`, `/approve <Name>`, `/reject <Name>` or `/usage` (the
+Closing the connection also cancels the reply. A message of `/tools`, `/skills <Name>`, `/approve <Name> <Hash>`, `/reject <Name>` or `/usage` (the
 session's tokens and cost, by purpose) is answered by the API itself and never reaches the model.
 
 ### The event stream
@@ -140,7 +140,7 @@ data: {"type":"message_stop"}
 | `budget_warning` | One of the site's budgets that is the visitor's own, a chat's or their day's, passed a warning on the way to its limit (F7.2); the data's `message` is the words to show, such as "This chat has used 80% of its spending limit.", and the answer goes on. It sits beside the blocks, so an open text block stays open. Not one of Claude's events: a client that doesn't know it skips it |
 | `approval_request` | A call the host's policy asks about first, which waits unrun for the person's answer; the data has the `request_id` the answer names, the call's `tool_use_id`, the tool's `name` and its `input` |
 | `approvals_written_over` | The person's message wrote over a set of requests not every one of which had its answer: the engine rejected the whole set and nothing from it ran; the data's `request_ids` names each, an answered one too. It comes before anything else of the turn, and a typed command never sends it |
-| `skill_drafted` | A skill the agent made in this turn, which no chat can use until the person decides; the data has its `name` and its `description`, near the turn's end |
+| `skill_drafted` | A skill the agent made in this turn, which no chat can use until the person decides; the data has its `name`, its `description` and its `hash`, the version it was made as, which a decision sends back, near the turn's end |
 | `error` | The turn failed; the data is the error shape above (type `api_error`, `account_limit_error` when the model's account reached its limit, F8, `budget_error` when one of the site's own budgets reached its limit before the request was sent, F7.2, or `budget_ask_error` when that budget asks to go on, F7.3), plus the turn's `usage` when a model request had returned before the failure ([FX6](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/fixes/FX06-usage-on-failed-turns.md)) |
 
 **In another currency** (F14): the usage object keeps `cost` and `currency` as charged and adds `display_cost`,
@@ -245,8 +245,8 @@ JSON-RPC over its stdin/stdout:
 | agent → Rider | `session/request_permission` | A call the host's policy asks about first, with three choices: `allow_once`, `allow_always` (this call, with the same arguments, for the rest of the chat) and `reject_once`; Rider's reply names the option, and a `cancelled` outcome or an option the server never offered runs nothing |
 
 The file open in Rider's editor arrives as a `resource_link` too: the server uses it to find that file's git repository
-and works there, but reads into the prompt only the files you attached. As in the API, `/tools`, `/approve <Name>`,
-`/reject <Name>` and `/usage` are answered by the server itself; with `Agent:UsageInChat` on, each answer ends with its
+and works there, but reads into the prompt only the files you attached. As in the API, `/tools`, `/skills <Name>`,
+`/approve <Name> <Hash>`, `/reject <Name>` and `/usage` are answered by the server itself; with `Agent:UsageInChat` on, each answer ends with its
 usage line (F3).
 
 Because stdout carries the protocol, all logging goes to stderr.

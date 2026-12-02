@@ -1,20 +1,24 @@
 using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Prompts;
+using LouisAgent.Choices;
 using LouisAgent.Core.Messages;
 using LouisAgent.Core.Messages.Holes.Drafts;
 using LouisAgent.Core.Pricing.Rates;
+using LouisAgent.Core.Prompting;
 using LouisAgent.Core.Prompting.Headers.Agent;
 using LouisAgent.Core.Prompting.Headers.Agent.Drafting;
 using LouisAgent.Core.Prompting.Headers.Agent.Library;
 using LouisAgent.Core.Usage.Records;
-using LouisAgent.SessionStream.Wire.Requests.Skills;
 using LouisAgent.Core.Usage.Reports;
+using LouisAgent.SessionStream.Wire.Requests.Skills;
 
 namespace LouisAgent.Core.Agent.Commands;
 
 /// <summary>
-/// What the user types that the model never sees: /skills, /approve &lt;Name&gt;, /reject &lt;Name&gt; and /usage,
-/// answered from the skills the agent made and the session's usage. /approve and /reject are the chat's buttons'
-/// decision, taken through the same <see cref="SkillDecisions"/>.
+/// What the user types that the model never sees: /skills, /skills &lt;Name&gt;, /approve &lt;Name&gt; &lt;Hash&gt;,
+/// /reject &lt;Name&gt; and /usage, answered from the skills the agent made and the session's usage. /approve and
+/// /reject are the chat's buttons' decision, taken through the same <see cref="SkillDecisions"/>; /approve names the
+/// version it approves by the hash /skills shows, so the person approves what they read.
 /// </summary>
 /// <param name="library">The skills the agent made, drafts and approved, read when first needed.</param>
 /// <param name="decisions">The one operation that decides about a draft, for the buttons and these commands.</param>
@@ -44,11 +48,11 @@ internal sealed class UserCommands(
         string argument = parts.Length > 1 ? parts[1] : "";
         return command switch
         {
-            "/skills" => Skills(),
-            "/approve" when argument.Length == 0 => MessageText.Format(UserText.ApproveUsage),
+            "/skills" when argument.Length == 0 => Skills(),
+            "/skills" => Shown(argument),
+            "/approve" => Approve(chat, argument),
             "/reject" when argument.Length == 0 => MessageText.Format(UserText.RejectUsage),
-            "/approve" => decisions.Decide(chat, argument, SkillDecision.Approved).Reply,
-            "/reject" => decisions.Decide(chat, argument, SkillDecision.Rejected).Reply,
+            "/reject" => decisions.Decide(chat, argument, SkillDecision.Rejected, hash: null).Reply,
             "/usage" => sessionUsage is null
                 ? MessageText.Format(UserText.UsageNotTracked)
                 : UsageText.Summary(sessionUsage, display()),
@@ -57,15 +61,46 @@ internal sealed class UserCommands(
     }
 
     /// <summary>
-    /// The drafts waiting for /approve or /reject, each with the call it was proved with, then the approved
-    /// skills.
+    /// The draft named and the hash typed after it, approved when the hash names the version waiting; how it is typed
+    /// when either is missing, or the hash is too short to name one version.
+    /// </summary>
+    private string Approve(Conversation? chat, string argument)
+    {
+        string[] typed = argument.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (typed is not [var name, { Length: >= ShortHash.Length } hash])
+            return MessageText.Format(UserText.ApproveUsage);
+
+        return decisions.Decide(chat, name, SkillDecision.Approved, hash).Reply;
+    }
+
+    /// <summary>
+    /// A draft whole, its SKILL.md, its parameters and its script under its short hash, so the person reads what
+    /// /approve would approve; when no draft has the name, says so.
+    /// </summary>
+    private string Shown(string name)
+    {
+        // The files are read with the hash, in one step, so the hash shown is the version the person reads.
+        var shown = library().ReadDraft(name, (draft, hash) => new DraftShownHoles(name, hash.Short,
+            File.ReadAllText(Path.Combine(draft.Folder, PromptFileName.Skill.Wire())),
+            SkillFiles.ParametersFile, File.ReadAllText(Path.Combine(draft.Folder, SkillFiles.ParametersFile)),
+            Path.GetRelativePath(draft.Folder, draft.Script).Replace('\\', '/'), File.ReadAllText(draft.Script)));
+        if (shown is not null) return MessageText.Format(UserText.DraftShown, shown);
+
+        var missing = new NoDraftNamedHoles(name);
+        return MessageText.Format(UserText.NoDraftNamed, missing);
+    }
+
+    /// <summary>
+    /// The drafts waiting for /approve or /reject, each with its short hash and the call it was proved with, then
+    /// the approved skills.
     /// </summary>
     private string Skills()
     {
         var drafts = library().Drafts;
         var lines = drafts.Count == 0
             ? [MessageText.Format(UserText.NoDraftsWaiting)]
-            : drafts.Select(Listed).Prepend(MessageText.Format(UserText.DraftsHeading));
+            : drafts.Select(draft => Listed(draft, library().HashOf(draft.Name)))
+                .Prepend(MessageText.Format(UserText.DraftsHeading));
         return string.Join('\n', lines.Append(ApprovedLine(library().Approved)));
     }
 
@@ -78,10 +113,11 @@ internal sealed class UserCommands(
         return MessageText.Format(UserText.ApprovedSkillsListed, names);
     }
 
-    /// <summary>A draft's line: its name, what it does, and its example.</summary>
-    private static string Listed(Skill draft)
+    /// <summary>A draft's line: its name, its short hash, what it does, and its example.</summary>
+    private static string Listed(Skill draft, SkillDraftHash? hash)
     {
-        var listed = new DraftListedHoles(draft.Name, draft.Description, SkillExample.TextOf(draft) ?? "");
+        var listed = new DraftListedHoles(draft.Name, hash?.Short ?? "", draft.Description,
+            SkillExample.TextOf(draft) ?? "");
         return MessageText.Format(UserText.DraftListed, listed);
     }
 }

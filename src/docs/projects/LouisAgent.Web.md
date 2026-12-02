@@ -158,9 +158,11 @@ too: the shell's `DisposeAsync` lets the runner go, and the runner lets its appr
 dispose its cancellation source.
 
 A skill the agent made in a turn comes as a `skill_drafted` event, which becomes a `DraftedSkill` on the turn, and
-`TurnView` draws a `SkillCard` for it, its name and what it does, with three buttons: Approve for every chat, Only
-this chat, and Reject. Until one is pressed no chat can use the skill. A press goes to `ChatRunner.DecideSkillAsync`,
-which sends the decision by its name through `ChatApprovals` to the API's decision route, the same one the typed
+`TurnView` draws a `SkillCard` for it, its name and what it does, a line saying to read all of it first with
+`/skills <name>`, naming its version by its short hash, and three buttons: Approve for every chat, Only this chat,
+and Reject. Until one is pressed no chat can use the skill. A press goes to `ChatRunner.DecideSkillAsync`, which
+sends the decision by its name, with the hash the event carried, through `ChatApprovals` to the API's decision route,
+the same one the typed
 `/approve` and `/reject` take, and plays no turn: the agent hears of it on the next message. Both kinds of card say a
 refusal the same way, through `DecisionSent`, so a stale button or a decision taken elsewhere shows why in the
 notice.

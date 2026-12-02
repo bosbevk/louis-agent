@@ -20,6 +20,7 @@ using LouisAgent.Core.Pricing.Rates;
 using LouisAgent.Core.Agent.Tools;
 using LouisAgent.Core.Agent.Turns.Guards;
 using LouisAgent.Core.Prompting;
+using LouisAgent.Core.Prompting.Headers.Agent.Library;
 using LouisAgent.Core.Usage.Records;
 using LouisAgent.Core.Usage.Sessions;
 using Microsoft.Extensions.AI;
@@ -256,16 +257,22 @@ public sealed class AgentEngine
 
     /// <summary>
     /// The person's decision about a skill the agent made: every chat, only the chat that made it, or none; the typed
-    /// /approve and /reject decide through the same operation.
+    /// /approve and /reject decide through the same operation. An approval or a keep holds only for the version whose
+    /// hash it carries.
     /// </summary>
-    public SkillDecisionReceipt DecideSkill(Conversation conversation, string name, SkillDecision decision) =>
-        _skills.Decisions.Decide(conversation, name, decision);
+    public SkillDecisionReceipt DecideSkill(Conversation conversation, string name, SkillDecision decision,
+        string? hash) =>
+        _skills.Decisions.Decide(conversation, name, decision, hash);
+
+    /// <summary>The hash of the draft waiting by this name, the version a decision about it holds for.</summary>
+    public string? DraftHash(string name) => _skills.Library.HashOf(name)?.Value;
 
     /// <summary>
-    /// What a draft does, as its maker wrote it, for the card that asks about it; none when no draft has the name.
+    /// What a waiting draft does, as its maker wrote it, with the hash of that version, for the card that asks about
+    /// it; none when no draft has the name.
     /// </summary>
-    public string? DescribeDraft(string name) =>
-        _skills.Library.Drafts.FirstOrDefault(draft => draft.Name == name)?.Description;
+    public WaitingDraft? DraftWaiting(string name) =>
+        _skills.Library.ReadDraft(name, (draft, hash) => new WaitingDraft(draft.Description, hash.Value));
 
     /// <summary>
     /// The turn the kept answers send, once every request has its answer, streamed as a prompt's is: the approved
@@ -335,9 +342,9 @@ public sealed class AgentEngine
     public string ReloadSkills() => _skills.Reload.ReloadSkills();
 
     /// <summary>
-    /// Handles commands typed by the user (never exposed to the model): /skills, /approve &lt;Name&gt;,
-    /// /reject &lt;Name&gt;, /usage (<see cref="UserCommands"/>). Returns the reply, or null when the input is not one
-    /// of these commands.
+    /// Handles commands typed by the user (never exposed to the model): /skills, /skills &lt;Name&gt;,
+    /// /approve &lt;Name&gt; &lt;Hash&gt;, /reject &lt;Name&gt;, /usage (<see cref="UserCommands"/>). Returns the
+    /// reply, or null when the input is not one of these commands.
     /// </summary>
     /// <param name="input">What the user typed.</param>
     /// <param name="sessionUsage">

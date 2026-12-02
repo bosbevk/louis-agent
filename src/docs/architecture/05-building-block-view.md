@@ -41,8 +41,8 @@ Each project also has its own design doc in [projects/](../projects/README.md).
 ### CLI
 
 The CLI streams the answer as it's written. Thinking shows in grey, and each tool call gets one status line. Ctrl+C
-stops the current reply. You manage the skills the agent made for itself with `/skills`, `/approve <Name>` and
-`/reject <Name>`, and those commands are never sent to the model.
+stops the current reply. You manage the skills the agent made for itself with `/skills`, `/skills <Name>`,
+`/approve <Name> <Hash>` and `/reject <Name>`, and those commands are never sent to the model.
 
 ### ACP server (Rider)
 
@@ -330,8 +330,8 @@ exactly as written. These are the tool classes, and the pack each lives in:
 | `SkillDoorTools`, `SkillMakingTools`, `SkillReloadTools` | Core's `skills` toolset: `UseSkill`, `CreateSkill`, `ReloadSkills` |
 
 What the agent can't do with these, it can make: `CreateSkill` writes a skill as a draft, kept only once its example
-call runs, which its own chat uses at once through `UseSkill`. It is every chat's only when you type
-`/approve <Name>`, and `/reject <Name>` throws it away.
+call runs, which its own chat uses at once through `UseSkill`. It is every chat's only when you read it with
+`/skills <Name>` and type `/approve <Name> <Hash>`, the hash `/skills` shows, and `/reject <Name>` throws it away.
 
 ## Bootstrap: `AgentHost`
 

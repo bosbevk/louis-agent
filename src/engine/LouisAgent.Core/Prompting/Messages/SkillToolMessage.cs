@@ -4,6 +4,7 @@ using LouisAgent.Core.Prompting.Messages.Holes.Arguments;
 using LouisAgent.Core.Prompting.Messages.Holes.Door;
 using LouisAgent.Core.Prompting.Messages.Holes.Drafting;
 using LouisAgent.Core.Prompting.Messages.Holes.Library;
+using LouisAgent.Core.Prompting.Messages.Holes.Problems;
 using LouisAgent.Core.Prompting.Messages.Holes.Running;
 
 namespace LouisAgent.Core.Prompting.Messages;
@@ -59,11 +60,15 @@ public enum SkillToolMessage
     [Holes(typeof(SkillNameBuiltInHoles))]
     SkillNameBuiltIn,
 
-    [Description("{Skill}'s example doesn't fit its parameters, so it was kept nowhere: {Problems}")]
-    [Holes(typeof(ExampleDoesNotFitHoles))]
-    ExampleDoesNotFit,
+    [Description("{Skill} wasn't drafted. Fix each of these, then call CreateSkill again:\n{Problems}")]
+    [Holes(typeof(DraftNotKeptHoles))]
+    DraftNotKept,
 
-    [Description("{Skill}'s example didn't run cleanly, so it was kept nowhere. Fix it and make it again: {Answer}")]
+    [Description("- {Field}: {Problem}")]
+    [Holes(typeof(DraftProblemListedHoles))]
+    DraftProblemListed,
+
+    [Description("{Skill}'s example didn't run cleanly: {Answer}")]
     [Holes(typeof(ExampleFailedHoles))]
     ExampleFailed,
 

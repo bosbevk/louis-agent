@@ -40,7 +40,7 @@ Code runs with the workspace root as the current directory, so relative paths li
 
 ## Turning a procedure into a skill
 
-Read the standard with `UseSkill("write-a-skill")`, then make it with `CreateSkill`: its script is a `.py` file that reads its arguments as one JSON object from stdin (`json.load(sys.stdin)`) and prints its answer, never pasting a value into a command. It is kept only once its example call runs, and you use it at once with `UseSkill`. It stays a draft until the user types `/approve <name>` (ask them to), and only then do other chats have it. Packages it needs must be installed with `PythonInstallPackages` first.
+Read the standard with `UseSkill("write-a-skill")`, then make it with `CreateSkill`: its script is a `.py` file that reads its arguments as one JSON object from stdin (`json.load(sys.stdin)`) and prints its answer, never pasting a value into a command. It is kept only once its example call runs, and you use it at once with `UseSkill`. It stays a draft until the user reads it with `/skills <name>` and types `/approve <name> <hash>`, the hash `/skills` shows (ask them to), and only then do other chats have it. Packages it needs must be installed with `PythonInstallPackages` first.
 
 ## Rules
 

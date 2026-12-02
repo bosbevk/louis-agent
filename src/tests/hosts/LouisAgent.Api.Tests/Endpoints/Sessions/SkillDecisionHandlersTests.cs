@@ -69,11 +69,49 @@ public class SkillDecisionHandlersTests
         return app.Services.GetRequiredService<AgentSessions>().Get(id)!;
     }
 
-    /// <summary>The person decides about this skill in this session.</summary>
+    /// <summary>The person decides about this skill in this session, on the version waiting now.</summary>
     private static Task<HttpResponseMessage> DecideAsync(HttpClient client, AgentSession session, string name,
         SkillDecision? decision) =>
-        client.PostAsJsonAsync($"/v1/sessions/{session.Id}/skills/{name}/decide",
-            new SkillDecisionRequest(decision?.Wire()), SessionJson.SnakeCase);
+        DecideAsync(client, session, name, decision, session.Engine.DraftHash(name));
+
+    /// <summary>The person decides about this skill in this session, on the version this hash names.</summary>
+    private static Task<HttpResponseMessage> DecideAsync(HttpClient client, AgentSession session, string name,
+        SkillDecision? decision, string? hash)
+    {
+        var decided = new SkillDecisionRequest(decision?.Wire()) { Hash = hash };
+        return client.PostAsJsonAsync($"/v1/sessions/{session.Id}/skills/{name}/decide", decided,
+            SessionJson.SnakeCase);
+    }
+
+    /// <summary>
+    /// An approval or a keep on a version that isn't the one waiting is a conflict, and the draft still waits; with no
+    /// hash, or one too short to name a version, it is a 400, since the decision would bind to nothing the person read;
+    /// a rejection needs none.
+    /// </summary>
+    [Test]
+    public async Task ADecisionOnAnotherVersion_IsAConflict_AndOneWithNoHash_ABadRequest()
+    {
+        var (app, client, session) = await OpenAsync();
+        await using var _ = app;
+        string name = DraftIn(session);
+        string shown = session.Engine.DraftHash(name)!;
+        File.AppendAllText(Path.Combine(session.Engine.SkillsDirectory!, "drafts", name, "SKILL.md"), "More.");
+
+        using var changed = await DecideAsync(client, session, name, SkillDecision.Approved, shown);
+        using var noHashApproved = await DecideAsync(client, session, name, SkillDecision.Approved, hash: null);
+        using var noHashKept = await DecideAsync(client, session, name, SkillDecision.ThisChatOnly, hash: null);
+        using var tooShort = await DecideAsync(client, session, name, SkillDecision.Approved, shown[..7]);
+        using var rejected = await DecideAsync(client, session, name, SkillDecision.Rejected, hash: null);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(changed.StatusCode, Is.EqualTo(HttpStatusCode.Conflict));
+            Assert.That(noHashApproved.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
+            Assert.That(noHashKept.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
+            Assert.That(tooShort.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
+            Assert.That(rejected.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+        });
+    }
 
     /// <summary>Only this chat keeps the draft for the chat, and says it was decided.</summary>
     [Test]
@@ -90,7 +128,7 @@ public class SkillDecisionHandlersTests
         {
             Assert.That(decided.StatusCode, Is.EqualTo(HttpStatusCode.OK));
             Assert.That(receipt?.Status, Is.EqualTo(SkillDecisionStatus.Decided));
-            Assert.That(session.Conversation.Drafts, Does.Contain(name));
+            Assert.That(session.Conversation.Drafts.Keys, Does.Contain(name));
         });
     }
 

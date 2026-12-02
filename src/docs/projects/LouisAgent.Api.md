@@ -223,9 +223,12 @@ stream says so first, with an `approvals_written_over` event naming each request
 without the engine, writes nothing over.
 
 A skill the agent makes in a turn waits for the person's decision, and the turn's stream ends with a `skill_drafted`
-event for it, its name and what it does, before the turn's own end. The person decides with `POST
-/v1/sessions/{id}/skills/{name}/decide` and `approved`, `this_chat_only` or `rejected`, read by its wire name; it
-is the engine's one decision, the one the typed `/approve` and `/reject` take, under the same turn lock as an answer.
+event for it, its name, what it does and the hash of its version, before the turn's own end. The person decides
+with `POST /v1/sessions/{id}/skills/{name}/decide`, `approved`, `this_chat_only` or `rejected`, read by its wire
+name, and the hash the event carried; it is the engine's one decision, the one the typed `/approve` and `/reject`
+take, under the same turn lock as an answer. An approval or a keep with no hash is a 400, since it would bind to
+nothing the person read, and one whose hash isn't the draft's now is a 409, the draft still waiting; a rejection
+needs no hash.
 A visitor's chat may decide nothing, neither about a skill nor about a call, and each of the three routes answers it
 with a 403. It is never asked either. A session the open door tagged as its own, or one another agent opened under
 it, which carries the same tag, runs its turns with `IsVisitor` on its `TurnIdentity`, set once when the session is

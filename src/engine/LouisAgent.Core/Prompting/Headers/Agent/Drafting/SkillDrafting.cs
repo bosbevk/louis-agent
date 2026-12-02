@@ -1,4 +1,5 @@
 using System.Text.Json;
+using LouisAgent.Abstractions.Drafts;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Prompts;
 using LouisAgent.Choices;
@@ -8,91 +9,110 @@ using LouisAgent.Core.Prompting.Headers.Agent.Reading;
 using LouisAgent.Core.Prompting.Headers.Agent.Running;
 using LouisAgent.Core.Prompting.Messages;
 using LouisAgent.Core.Prompting.Messages.Holes.Drafting;
+using LouisAgent.Core.Prompting.Messages.Holes.Problems;
 
 namespace LouisAgent.Core.Prompting.Headers.Agent.Drafting;
 
 /// <summary>
-/// Makes a draft of a skill the agent wrote, once it is proved (F97.1): its files written to <c>drafts/{name}/</c> and
-/// read back as a skill, its example checked against its parameters and run. Only a skill that passes all three is
-/// kept, with its example and answer beside it; anything short of that leaves nothing on disk and says what to fix.
+/// Makes a draft of a skill the agent wrote, once it is proved aside in four stages: its name, its files read back
+/// as a skill, its example checked against its parameters, and the example run. Only a skill that passes is
+/// published to <c>drafts/{name}/</c>; otherwise the answer lists every problem of the first stage that has any.
 /// </summary>
 /// <remarks>
 /// Verify, then commit, as a self-improving agent's skill library keeps a skill only once a check confirms it works
-/// (Voyager), and Anthropic's skill-creator tests a skill before it is done (Louis's pick, 2026-11-26). Guard clauses
-/// (ADR 0051), each refusal a text the model reads. The name becomes a folder, so it is held to the Agent Skills
-/// spec's shape before anything is written, and the script is written only inside the skill's own folder.
+/// (Voyager), and Anthropic's skill-creator tests a skill before it is done. Each stage collects all its problems, a
+/// Notification, so the model fixes them in one round; a later stage runs only once the earlier ones found nothing,
+/// so the script never runs on files or an example that are wrong. The name becomes a folder, so it is held to the
+/// Agent Skills spec's shape before anything is written.
 /// </remarks>
 /// <seealso href="https://arxiv.org/abs/2305.16291">Voyager: an open-ended embodied agent with large language models</seealso>
 /// <seealso href="https://agentskills.io/specification">Agent Skills: the specification</seealso>
-public sealed class SkillDrafting(string skillsFolder, SkillRunner runner)
+/// <seealso href="https://martinfowler.com/articles/replaceThrowWithNotification.html">Fowler: replacing throwing exceptions with notification in validations</seealso>
+public sealed class SkillDrafting(SkillLibrary library, SkillRunner runner)
 {
+    /// <summary>The skills folder the library reads, where a draft is proved and published.</summary>
+    private readonly string _skillsFolder = library.Folder;
+
     /// <summary>The longest name the Agent Skills spec takes.</summary>
     private const int LongestName = 64;
 
-    /// <summary>The skill drafted and proved, or why not.</summary>
-    public SkillAnswer Draft(string name, string skillFile, string parameters, string script, JsonElement example)
+    /// <summary>Where a waiting draft goes while a new one of its name takes its place; no skill is named so.</summary>
+    private const string ReplacedFolder = "-replaced";
+
+    /// <summary>The skill drafted and proved, or every problem of the first stage that has any.</summary>
+    public SkillAnswer Draft(SkillDraft draft)
+    {
+        if (NameProblems(draft.Name) is { Count: > 0 } named) return Refused(draft.Name, named);
+
+        // Proved in a folder of its own, under its name since a skill's folder carries it, and published only clean.
+        string staging = Path.Combine(_skillsFolder, SkillFiles.Staging(Guid.NewGuid().ToString("N")));
+        try
+        {
+            var answer = Prove(Path.Combine(staging, draft.Name), draft);
+            if (answer.Succeeded) library.Publish(staging, draft.Name, ReplacedFolder);
+            return answer;
+        }
+        finally
+        {
+            if (Directory.Exists(staging)) Directory.Delete(staging, recursive: true);
+        }
+    }
+
+    /// <summary>The name's problems: not the spec's shape, or an approved or a built-in skill's already.</summary>
+    private List<DraftProblem> NameProblems(string name)
     {
         if (!IsAName(name))
         {
             var invalid = new SkillNameInvalidHoles(name, LongestName);
-            return Refused(MessageText.Format(SkillToolMessage.SkillNameInvalid, invalid));
+            return [NameProblem(MessageText.Format(SkillToolMessage.SkillNameInvalid, invalid))];
         }
 
-        if (Directory.Exists(Path.Combine(skillsFolder, SkillFiles.ApprovedSkill(name))))
+        var problems = new List<DraftProblem>();
+        if (Directory.Exists(Path.Combine(_skillsFolder, SkillFiles.ApprovedSkill(name))))
         {
             var approved = new SkillAlreadyApprovedHoles(name);
-            return Refused(MessageText.Format(SkillToolMessage.SkillAlreadyApproved, approved));
+            problems.Add(NameProblem(MessageText.Format(SkillToolMessage.SkillAlreadyApproved, approved)));
         }
 
         // A built-in skill's name stays its own, so the door never finds two skills of one name.
         if (BuiltInSkills.Has(name))
         {
             var builtIn = new SkillNameBuiltInHoles(name);
-            return Refused(MessageText.Format(SkillToolMessage.SkillNameBuiltIn, builtIn));
+            problems.Add(NameProblem(MessageText.Format(SkillToolMessage.SkillNameBuiltIn, builtIn)));
         }
 
-        string folder = Path.Combine(skillsFolder, SkillFiles.DraftSkill(name));
-        var answer = Prove(folder, name, skillFile, parameters, script, example);
-        if (!answer.Succeeded && Directory.Exists(folder)) Directory.Delete(folder, recursive: true);
-        return answer;
+        return problems;
     }
 
-    /// <summary>The files written, read back, and the example run; its answer either way.</summary>
-    private SkillAnswer Prove(string folder, string name, string skillFile, string parameters, string script,
-        JsonElement example)
+    /// <summary>The files written and read back, the example checked, then run; its answer either way.</summary>
+    private SkillAnswer Prove(string folder, SkillDraft draft)
     {
-        // A draft of the same name is replaced whole, so nothing of the old one is left beside the new.
-        if (Directory.Exists(folder)) Directory.Delete(folder, recursive: true);
         Directory.CreateDirectory(folder);
-        File.WriteAllText(Path.Combine(folder, PromptFileName.Skill.Wire()), skillFile);
-        File.WriteAllText(Path.Combine(folder, SkillFiles.ParametersFile), parameters);
-        WriteScript(folder, skillFile, script);
+        File.WriteAllText(Path.Combine(folder, PromptFileName.Skill.Wire()), draft.SkillFile);
+        File.WriteAllText(Path.Combine(folder, SkillFiles.ParametersFile), draft.Parameters);
+        WriteScript(folder, draft.SkillFile, draft.Script);
 
-        Skill skill;
-        try
-        {
-            skill = SkillReader.Read(folder, SkillState.Drafted);
-        }
-        catch (SkillRefusedException refused)
-        {
-            return Refused(refused.Message);
-        }
+        if (SkillReader.Problems(folder) is { Count: > 0 } files) return Refused(draft.Name, files);
 
-        if (SkillArguments.Problems(skill.Parameters, example) is { Count: > 0 } problems)
-        {
-            var misfit = new ExampleDoesNotFitHoles(name, string.Join(" ", problems));
-            return Refused(MessageText.Format(SkillToolMessage.ExampleDoesNotFit, misfit));
-        }
+        var skill = SkillReader.Read(folder, SkillState.Drafted);
+        var example = SkillArguments.Problems(skill.Parameters, draft.Example)
+            .Select(problem => problem with { Field = SkillDraftField.Example.Wire() })
+            .ToList();
+        if (example.Count > 0) return Refused(draft.Name, example);
 
-        var run = runner.Run(skill, example);
+        var run = runner.Run(skill, draft.Example);
         if (!run.Succeeded)
         {
-            var failed = new ExampleFailedHoles(name, run.Text);
-            return Refused(MessageText.Format(SkillToolMessage.ExampleFailed, failed));
+            var failed = new ExampleFailedHoles(draft.Name, run.Text);
+            var problem = new DraftProblem(MessageText.Format(SkillToolMessage.ExampleFailed, failed))
+            {
+                Field = SkillDraftField.Script.Wire()
+            };
+            return Refused(draft.Name, [problem]);
         }
 
-        Keep(folder, example, run.Text);
-        var drafted = new SkillDraftedHoles(name, run.Text);
+        Keep(folder, draft.Example, run.Text);
+        var drafted = new SkillDraftedHoles(draft.Name, run.Text);
         return new SkillAnswer(true, MessageText.Format(SkillToolMessage.SkillDrafted, drafted));
     }
 
@@ -136,6 +156,18 @@ public sealed class SkillDrafting(string skillsFolder, SkillRunner runner)
         name.All(c => c is >= 'a' and <= 'z' or >= '0' and <= '9' or '-') &&
         name[0] != '-' && name[^1] != '-';
 
-    /// <summary>A draft that wasn't kept, and why.</summary>
-    private static SkillAnswer Refused(string why) => new(false, why);
+    /// <summary>A problem with the skill's name.</summary>
+    private static DraftProblem NameProblem(string problem) => new(problem) { Field = SkillDraftField.Name.Wire() };
+
+    /// <summary>A draft that wasn't kept, with each of its problems on a line of its own.</summary>
+    private static SkillAnswer Refused(string name, IEnumerable<DraftProblem> problems)
+    {
+        var lines = problems.Select(problem =>
+        {
+            var listed = new DraftProblemListedHoles(problem.Field ?? "", problem.Problem);
+            return MessageText.Format(SkillToolMessage.DraftProblemListed, listed);
+        });
+        var notKept = new DraftNotKeptHoles(name, string.Join("\n", lines));
+        return new SkillAnswer(false, MessageText.Format(SkillToolMessage.DraftNotKept, notKept));
+    }
 }

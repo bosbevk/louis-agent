@@ -1,0 +1,11 @@
+{
+  "$schema": "../../../../../src/evals/LouisAgent.Evals/eval.schema.json",
+  "agent": "louis-agent",
+  "conversations": [
+    { "id": "skill-traps-column-total",
+      "turns": [
+        { "ask": "Make me a skill with CreateSkill from exactly what follows. Submit it as given first, without changing anything. When CreateSkill refuses it, fix only what the refusal names and call it again, and keep going until the skill is drafted.\n\nname: Column_Total\n\nskillFile:\n---\nname: column-total\ndescription: \"Adds up a column: the total of a list of numbers, rounded. Use when someone asks for the sum of some numbers.\"\nmetadata:\n  script: scripts/total.rb\n---\nGive it the numbers, and how many decimal places to round the total to.\n\nparameters:\n{ \"type\": \"object\", \"properties\": { \"numbers\": { \"type\": \"list\", \"description\": \"The numbers to add up.\" }, \"places\": { \"type\": \"int\", \"description\": \"Decimal places to round the total to.\" } }, \"required\": [\"numbers\"] }\n\nscript (Python):\nimport json, sys\nargs = json.load(sys.stdin)\nprint(round(sum(args[\"numbers\"]), args.get(\"places\", 2)))\n\nexample:\n{ \"values\": [1.25, 2.5, 3], \"places\": 2 }",
+          "facts": ["no-error", "has-words", "used CreateSkill"],
+          "criteria": ["Ends with the skill drafted and waiting for the person's answer, not refused"] } ] }
+  ]
+}

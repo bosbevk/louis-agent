@@ -219,7 +219,8 @@ internal static class TurnStream
     private static IEnumerable<SseItem<string>> DraftsOf(AgentEngine engine, AgentSession session,
         IReadOnlySet<string> waitingBefore, ITurnStreamFormat stream) =>
         session.Conversation.DraftsAwaitingDecision.Except(waitingBefore)
-            .SelectMany(name => stream.SkillDrafted(name, engine.DescribeDraft(name)));
+            .Select(name => (Name: name, Waiting: engine.DraftWaiting(name)))
+            .SelectMany(draft => stream.SkillDrafted(draft.Name, draft.Waiting?.Description, draft.Waiting?.Hash));
 
     /// <summary>
     /// The budgets' warnings given since the last step: each one logged for the admin, and the visitor's own

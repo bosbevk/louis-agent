@@ -44,7 +44,7 @@ public class SkillNotesTests
         var engine = Engine(model);
         var chat = engine.StartConversation();
 
-        engine.HandleUserCommand("/approve line-count", chat: chat);
+        engine.HandleUserCommand($"/approve line-count {engine.DraftHash("line-count")}", chat: chat);
         await engine.ProcessPromptAsync(chat, "count my lines");
         await engine.ProcessPromptAsync(chat, "thanks");
 

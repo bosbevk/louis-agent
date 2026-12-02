@@ -3,6 +3,7 @@ using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Config;
 using LouisAgent.Core.Hosting.Prompts;
+using LouisAgent.Core.Prompting.Headers.Agent.Library;
 using LouisAgent.Core.Prompting.Messages;
 using LouisAgent.Core.Prompting.Messages.Holes.Door;
 using LouisAgent.SessionStream.Wire.Replies.Skills;
@@ -81,7 +82,7 @@ public class SkillDecisionsTests
         var chat = engine.StartConversation();
         chat.AwaitDecision(Draft);
 
-        var receipt = engine.DecideSkill(chat, Draft, SkillDecision.ThisChatOnly);
+        var receipt = engine.DecideSkill(chat, Draft, SkillDecision.ThisChatOnly, Hash());
         string mine = await ReadAsync(engine, chat);
         string theirs = await ReadAsync(engine, engine.StartConversation());
 
@@ -102,7 +103,7 @@ public class SkillDecisionsTests
         var chat = engine.StartConversation();
         chat.AwaitDecision(Draft);
 
-        var receipt = engine.DecideSkill(chat, Draft, SkillDecision.Approved);
+        var receipt = engine.DecideSkill(chat, Draft, SkillDecision.Approved, Hash());
         string theirs = await ReadAsync(engine, engine.StartConversation());
 
         Assert.Multiple(() =>
@@ -121,7 +122,7 @@ public class SkillDecisionsTests
         var chat = engine.StartConversation();
         chat.AwaitDecision(Draft);
 
-        var receipt = engine.DecideSkill(chat, Draft, SkillDecision.Rejected);
+        var receipt = engine.DecideSkill(chat, Draft, SkillDecision.Rejected, Hash());
         string mine = await ReadAsync(engine, chat);
 
         Assert.Multiple(() =>
@@ -143,8 +144,8 @@ public class SkillDecisionsTests
         var chat = engine.StartConversation();
         chat.AwaitDecision(Draft);
 
-        engine.HandleUserCommand($"/approve {Draft}", null, chat);
-        var pressedAfter = engine.DecideSkill(chat, Draft, SkillDecision.Rejected);
+        engine.HandleUserCommand($"/approve {Draft} {Hash()}", null, chat);
+        var pressedAfter = engine.DecideSkill(chat, Draft, SkillDecision.Rejected, Hash());
         string typedAfter = engine.HandleUserCommand($"/reject {Draft}", null, chat) ?? "";
 
         Assert.Multiple(() =>
@@ -163,7 +164,7 @@ public class SkillDecisionsTests
         var chat = engine.StartConversation();
         chat.AwaitDecision(Draft);
 
-        var receipt = engine.DecideSkill(engine.StartConversation(), Draft, SkillDecision.ThisChatOnly);
+        var receipt = engine.DecideSkill(engine.StartConversation(), Draft, SkillDecision.ThisChatOnly, Hash());
 
         Assert.Multiple(() =>
         {
@@ -171,6 +172,54 @@ public class SkillDecisionsTests
             Assert.That(chat.DraftsAwaitingDecision, Is.EquivalentTo(new[] { Draft }));
         });
     }
+
+    /// <summary>
+    /// A chat that kept one version can't keep another chat's newer draft of the name: only the chat that made the
+    /// version waiting keeps it.
+    /// </summary>
+    [Test]
+    public void OnlyThisChat_OnAnotherChatsNewerDraft_IsRefused()
+    {
+        var engine = Engine();
+        var keeper = engine.StartConversation();
+        keeper.AwaitDecision(Draft);
+        engine.DecideSkill(keeper, Draft, SkillDecision.ThisChatOnly, Hash());
+        File.WriteAllText(Path.Combine(_skills, "drafts", Draft, "scripts", "run.py"), "print(3)");
+        engine.StartConversation().AwaitDecision(Draft);
+
+        var receipt = engine.DecideSkill(keeper, Draft, SkillDecision.ThisChatOnly, Hash());
+
+        Assert.That(receipt.Status, Is.EqualTo(SkillDecisionStatus.NotThisChats));
+    }
+
+    /// <summary>
+    /// An approval or a keep for another version of the draft than the one waiting is refused as changed: nothing
+    /// moves, the draft still waits, and the chat's model is told nothing.
+    /// </summary>
+    [TestCase(SkillDecision.Approved)]
+    [TestCase(SkillDecision.ThisChatOnly)]
+    public async Task ADecisionOnAnotherVersion_IsRefused_AndTheDraftWaits(SkillDecision decision)
+    {
+        var engine = Engine();
+        var chat = engine.StartConversation();
+        chat.AwaitDecision(Draft);
+        string shown = Hash();
+        File.WriteAllText(Path.Combine(_skills, "drafts", Draft, "scripts", "run.py"), "print(3)");
+
+        var receipt = engine.DecideSkill(chat, Draft, decision, shown);
+        string mine = await ReadAsync(engine, chat);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(receipt.Status, Is.EqualTo(SkillDecisionStatus.Changed));
+            Assert.That(chat.DraftsAwaitingDecision, Is.EquivalentTo(new[] { Draft }));
+            Assert.That(Directory.Exists(Path.Combine(_skills, "drafts", Draft)), Is.True);
+            Assert.That(mine, Does.Contain("waits for the person"));
+        });
+    }
+
+    /// <summary>The hash of the draft on disk now, as the card that asks about it carries it.</summary>
+    private string Hash() => SkillDraftHash.Of(Draft, Path.Combine(_skills, "drafts", Draft)).Value;
 
     /// <summary>
     /// The model reads the skill through UseSkill in this chat, and the turn's answer is what it read.

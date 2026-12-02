@@ -30,10 +30,10 @@ public interface ITurnStreamFormat
     SseItem<string> Warning(string words);
 
     /// <summary>
-    /// A skill the agent made in this turn, waiting for the person's decision, with what it does: after any open
-    /// block is closed.
+    /// A skill the agent made in this turn, waiting for the person's decision, with what it does and the hash of its
+    /// version, which the decision carries back: after any open block is closed.
     /// </summary>
-    IEnumerable<SseItem<string>> SkillDrafted(string name, string? description);
+    IEnumerable<SseItem<string>> SkillDrafted(string name, string? description, string? hash);
 
     /// <summary>The turn's end: its stop reason, and its usage when one was recorded (null otherwise).</summary>
     IEnumerable<SseItem<string>> Stop(string stopReason, TurnUsage? usage);

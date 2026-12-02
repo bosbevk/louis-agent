@@ -36,7 +36,7 @@ public sealed class ChatApprovals(ApprovalApi approvals, ChatWords words, TimePr
     {
         try
         {
-            await approvals.DecideAsync(sessionId, answer.Skill.Name, answer.Decision);
+            await approvals.DecideAsync(sessionId, answer.Skill.Name, answer.Decision, answer.Skill.Hash);
             answer.Skill.Decision = answer.Decision;
             return new DecisionSent(GoesOn: false, Refusal: null);
         }

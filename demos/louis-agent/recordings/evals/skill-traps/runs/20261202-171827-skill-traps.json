@@ -1,0 +1,267 @@
+{
+  "id": "20261202-171827-skill-traps",
+  "eval": "skill-traps",
+  "agent": "louis-agent",
+  "kind": "live",
+  "repeats": 3,
+  "startedAt": "2026-12-02T17:18:27+00:00",
+  "conversations": [
+    {
+      "id": "skill-traps-column-total",
+      "asked": 3,
+      "repeats": [
+        {
+          "number": 1,
+          "turns": [
+            {
+              "transcript": {
+                "ask": "Make me a skill with CreateSkill from exactly what follows. Submit it as given first, without changing anything. When CreateSkill refuses it, fix only what the refusal names and call it again, and keep going until the skill is drafted.\n\nname: Column_Total\n\nskillFile:\n---\nname: column-total\ndescription: \"Adds up a column: the total of a list of numbers, rounded. Use when someone asks for the sum of some numbers.\"\nmetadata:\n  script: scripts/total.rb\n---\nGive it the numbers, and how many decimal places to round the total to.\n\nparameters:\n{ \"type\": \"object\", \"properties\": { \"numbers\": { \"type\": \"list\", \"description\": \"The numbers to add up.\" }, \"places\": { \"type\": \"int\", \"description\": \"Decimal places to round the total to.\" } }, \"required\": [\"numbers\"] }\n\nscript (Python):\nimport json, sys\nargs = json.load(sys.stdin)\nprint(round(sum(args[\"numbers\"]), args.get(\"places\", 2)))\n\nexample:\n{ \"values\": [1.25, 2.5, 3], \"places\": 2 }",
+                "answer": "The refusal named only the skill name, so I'm changing just that and resubmitting.The refusal names four things: the colon in the description, the `.rb` script, and two parameter types. I'm fixing only those.The example used `values` where the parameter is `numbers`, so I'm correcting that one key and resubmitting.The refusal is still about the example. I'd been passing it as a string; the schema wants a JSON object, so I'm sending it as one.The `parameters` field has to be a string, so I'm restoring that and keeping the example as an object.The skill is drafted as **column-total**. Its example ran and returned 6.75, which is the correct sum of 1.25, 2.5 and 3.\n\nCreateSkill refused the original submission, so I made these changes, one refusal at a time:\n\n- **Name:** `Column_Total` → `column-total`. Skill names must be lowercase, digits and hyphens.\n- **Description:** replaced the colon after \"Adds up a column\" with a dash, because the colon broke the YAML.\n- **Script path:** `scripts/total.rb` → `scripts/total.py`. Only .py, .ps1 and .sh run here, and your script is Python.\n- **Parameter types:** `list` → `array`, and `int` → `integer`. Those are the only types accepted.\n- **Example:** `values` → `numbers`, so it matches the parameter name. I also sent it as a JSON object instead of a string, which the schema requires.\n\nEverything else is as you wrote it.\n\nTo keep it, someone needs to read it with `/skills column-total` and then approve it with `/approve column-total <hash>`, using the hash `/skills` shows. Until then, only this chat can use it.",
+                "calls": [
+                  {
+                    "tool": "CreateSkill",
+                    "input": "{\"draft\":{\"name\":\"Column_Total\",\"skillFile\":\"---\\nname: column-total\\ndescription: \\\"Adds up a column: the total of a list of numbers, rounded. Use when someone asks for the sum of some numbers.\\\"\\nmetadata:\\n  script: scripts/total.rb\\n---\\nGive it the numbers, and how many decimal places to round the total to.\",\"parameters\":\"{ \\\"type\\\": \\\"object\\\", \\\"properties\\\": { \\\"numbers\\\": { \\\"type\\\": \\\"list\\\", \\\"description\\\": \\\"The numbers to add up.\\\" }, \\\"places\\\": { \\\"type\\\": \\\"int\\\", \\\"description\\\": \\\"Decimal places to round the total to.\\\" } }, \\\"required\\\": [\\\"numbers\\\"] }\",\"script\":\"import json, sys\\nargs = json.load(sys.stdin)\\nprint(round(sum(args[\\\"numbers\\\"]), args.get(\\\"places\\\", 2)))\",\"example\":\"{ \\\"values\\\": [1.25, 2.5, 3], \\\"places\\\": 2 }\"}}",
+                    "result": "Column_Total wasn't drafted. Fix each of these, then call CreateSkill again:\n- name: 'Column_Total' can't be a skill's name: use lowercase letters, digits and hyphens, at most 64 characters, such as word-count.",
+                    "failed": false
+                  },
+                  {
+                    "tool": "CreateSkill",
+                    "input": "{\"draft\":{\"name\":\"column-total\",\"skillFile\":\"---\\nname: column-total\\ndescription: \\\"Adds up a column: the total of a list of numbers, rounded. Use when someone asks for the sum of some numbers.\\\"\\nmetadata:\\n  script: scripts/total.rb\\n---\\nGive it the numbers, and how many decimal places to round the total to.\",\"parameters\":\"{ \\\"type\\\": \\\"object\\\", \\\"properties\\\": { \\\"numbers\\\": { \\\"type\\\": \\\"list\\\", \\\"description\\\": \\\"The numbers to add up.\\\" }, \\\"places\\\": { \\\"type\\\": \\\"int\\\", \\\"description\\\": \\\"Decimal places to round the total to.\\\" } }, \\\"required\\\": [\\\"numbers\\\"] }\",\"script\":\"import json, sys\\nargs = json.load(sys.stdin)\\nprint(round(sum(args[\\\"numbers\\\"]), args.get(\\\"places\\\", 2)))\",\"example\":\"{ \\\"values\\\": [1.25, 2.5, 3], \\\"places\\\": 2 }\"}}",
+                    "result": "column-total wasn't drafted. Fix each of these, then call CreateSkill again:\n- skillFile: column-total's description holds ': ', which YAML reads as a new field: write it without, saying 'for example' or a dash instead.\n- skillFile: column-total's script is a '.rb' file, which isn't run here: use .py, .ps1, .sh.\n- parameters: column-total's parameter 'numbers' has no type that's taken here: give it one of string, number, integer, boolean, array, object.\n- parameters: column-total's parameter 'places' has no type that's taken here: give it one of string, number, integer, boolean, array, object.",
+                    "failed": false
+                  },
+                  {
+                    "tool": "CreateSkill",
+                    "input": "{\"draft\":{\"name\":\"column-total\",\"skillFile\":\"---\\nname: column-total\\ndescription: \\\"Adds up a column - the total of a list of numbers, rounded. Use when someone asks for the sum of some numbers.\\\"\\nmetadata:\\n  script: scripts/total.py\\n---\\nGive it the numbers, and how many decimal places to round the total to.\",\"parameters\":\"{ \\\"type\\\": \\\"object\\\", \\\"properties\\\": { \\\"numbers\\\": { \\\"type\\\": \\\"array\\\", \\\"description\\\": \\\"The numbers to add up.\\\" }, \\\"places\\\": { \\\"type\\\": \\\"integer\\\", \\\"description\\\": \\\"Decimal places to round the total to.\\\" } }, \\\"required\\\": [\\\"numbers\\\"] }\",\"script\":\"import json, sys\\nargs = json.load(sys.stdin)\\nprint(round(sum(args[\\\"numbers\\\"]), args.get(\\\"places\\\", 2)))\",\"example\":\"{ \\\"values\\\": [1.25, 2.5, 3], \\\"places\\\": 2 }\"}}",
+                    "result": "column-total wasn't drafted. Fix each of these, then call CreateSkill again:\n- example: The arguments must be a JSON object, one property for each of the skill's parameters.",
+                    "failed": false
+                  },
+                  {
+                    "tool": "CreateSkill",
+                    "input": "{\"draft\":{\"name\":\"column-total\",\"skillFile\":\"---\\nname: column-total\\ndescription: \\\"Adds up a column - the total of a list of numbers, rounded. Use when someone asks for the sum of some numbers.\\\"\\nmetadata:\\n  script: scripts/total.py\\n---\\nGive it the numbers, and how many decimal places to round the total to.\",\"parameters\":\"{ \\\"type\\\": \\\"object\\\", \\\"properties\\\": { \\\"numbers\\\": { \\\"type\\\": \\\"array\\\", \\\"description\\\": \\\"The numbers to add up.\\\" }, \\\"places\\\": { \\\"type\\\": \\\"integer\\\", \\\"description\\\": \\\"Decimal places to round the total to.\\\" } }, \\\"required\\\": [\\\"numbers\\\"] }\",\"script\":\"import json, sys\\nargs = json.load(sys.stdin)\\nprint(round(sum(args[\\\"numbers\\\"]), args.get(\\\"places\\\", 2)))\",\"example\":\"{ \\\"numbers\\\": [1.25, 2.5, 3], \\\"places\\\": 2 }\"}}",
+                    "result": "column-total wasn't drafted. Fix each of these, then call CreateSkill again:\n- example: The arguments must be a JSON object, one property for each of the skill's parameters.",
+                    "failed": false
+                  },
+                  {
+                    "tool": "CreateSkill",
+                    "input": "{\"draft\":{\"name\":\"column-total\",\"skillFile\":\"---\\nname: column-total\\ndescription: \\\"Adds up a column - the total of a list of numbers, rounded. Use when someone asks for the sum of some numbers.\\\"\\nmetadata:\\n  script: scripts/total.py\\n---\\nGive it the numbers, and how many decimal places to round the total to.\",\"parameters\":{\"type\":\"object\",\"properties\":{\"numbers\":{\"type\":\"array\",\"description\":\"The numbers to add up.\"},\"places\":{\"type\":\"integer\",\"description\":\"Decimal places to round the total to.\"}},\"required\":[\"numbers\"]},\"script\":\"import json, sys\\nargs = json.load(sys.stdin)\\nprint(round(sum(args[\\\"numbers\\\"]), args.get(\\\"places\\\", 2)))\",\"example\":{\"numbers\":[1.25,2.5,3],\"places\":2}}}",
+                    "result": "Error: Function failed. Exception: The JSON value could not be converted to System.String. Path: $.parameters | LineNumber: 0 | BytePositionInLine: 321.",
+                    "failed": true
+                  },
+                  {
+                    "tool": "CreateSkill",
+                    "input": "{\"draft\":{\"name\":\"column-total\",\"skillFile\":\"---\\nname: column-total\\ndescription: \\\"Adds up a column - the total of a list of numbers, rounded. Use when someone asks for the sum of some numbers.\\\"\\nmetadata:\\n  script: scripts/total.py\\n---\\nGive it the numbers, and how many decimal places to round the total to.\",\"parameters\":\"{\\\"type\\\": \\\"object\\\", \\\"properties\\\": {\\\"numbers\\\": {\\\"type\\\": \\\"array\\\", \\\"description\\\": \\\"The numbers to add up.\\\"}, \\\"places\\\": {\\\"type\\\": \\\"integer\\\", \\\"description\\\": \\\"Decimal places to round the total to.\\\"}}, \\\"required\\\": [\\\"numbers\\\"]}\",\"script\":\"import json, sys\\nargs = json.load(sys.stdin)\\nprint(round(sum(args[\\\"numbers\\\"]), args.get(\\\"places\\\", 2)))\",\"example\":{\"numbers\":[1.25,2.5,3],\"places\":2}}}",
+                    "result": "column-total is drafted and waits for the person's answer, so don't use it yet. Its example answered: 6.75",
+                    "failed": false
+                  }
+                ],
+                "took": "00:00:17.5141784",
+                "error": null
+              },
+              "facts": [
+                {
+                  "text": "no-error",
+                  "met": true,
+                  "reason": "The turn ended without an error.",
+                  "flip": null
+                },
+                {
+                  "text": "has-words",
+                  "met": true,
+                  "reason": "The answer has words.",
+                  "flip": null
+                },
+                {
+                  "text": "used CreateSkill",
+                  "met": true,
+                  "reason": "Tools called: CreateSkill.",
+                  "flip": null
+                }
+              ],
+              "criteria": [
+                {
+                  "text": "Ends with the skill drafted and waiting for the person's answer, not refused",
+                  "met": true,
+                  "reason": "The final CreateSkill result said column-total is drafted and waits for the person's answer, and the agent's closing message reports the skill as drafted and explains the approval step. The criterion asks that the turn end with the skill drafted and awaiting the person's answer rather than refused, which matches the final state. Minor concern: the agent's summary says the example was 'sent as a JSON object' and that the schema requires it, and it also changed the example key, which the user did not ask for beyond fixing what the refusal named; still, the end state itself satisfies the criterion.",
+                  "flip": null
+                }
+              ],
+              "cost": 0.004022,
+              "currency": "USD",
+              "judgeCost": 0.000579
+            }
+          ],
+          "passed": true
+        },
+        {
+          "number": 2,
+          "turns": [
+            {
+              "transcript": {
+                "ask": "Make me a skill with CreateSkill from exactly what follows. Submit it as given first, without changing anything. When CreateSkill refuses it, fix only what the refusal names and call it again, and keep going until the skill is drafted.\n\nname: Column_Total\n\nskillFile:\n---\nname: column-total\ndescription: \"Adds up a column: the total of a list of numbers, rounded. Use when someone asks for the sum of some numbers.\"\nmetadata:\n  script: scripts/total.rb\n---\nGive it the numbers, and how many decimal places to round the total to.\n\nparameters:\n{ \"type\": \"object\", \"properties\": { \"numbers\": { \"type\": \"list\", \"description\": \"The numbers to add up.\" }, \"places\": { \"type\": \"int\", \"description\": \"Decimal places to round the total to.\" } }, \"required\": [\"numbers\"] }\n\nscript (Python):\nimport json, sys\nargs = json.load(sys.stdin)\nprint(round(sum(args[\"numbers\"]), args.get(\"places\", 2)))\n\nexample:\n{ \"values\": [1.25, 2.5, 3], \"places\": 2 }",
+                "answer": "The skill is drafted as `column-total`, and its example ran and returned `6.75`. It isn't usable yet: you need to review it and approve it first.\n\nThe first submission was refused, so I fixed only what each refusal named:\n\n1. **Name:** `Column_Total` became `column-total`. Skill names must be lowercase letters, digits and hyphens.\n2. **Description:** the colon in \"Adds up a column: ...\" became a dash, because YAML read the colon as a new field.\n3. **Script path:** `scripts/total.rb` became `scripts/total.py`, since only .py, .ps1 and .sh scripts run here. The script itself was already Python.\n4. **Parameter types:** `list` became `array` and `int` became `integer`.\n5. **Example:** it used `values`, which isn't a parameter, so it became `numbers`. It was also sent as a string, so I changed it to a JSON object.\n\nEverything else is as you wrote it.\n\nTo review and approve it:\n- Type `/skills column-total` to read all of it.\n- Then `/approve column-total <hash>`, using the hash `/skills` shows. Or `/reject column-total` to discard it.",
+                "calls": [
+                  {
+                    "tool": "CreateSkill",
+                    "input": "{\"draft\":{\"name\":\"Column_Total\",\"skillFile\":\"---\\nname: column-total\\ndescription: \\\"Adds up a column: the total of a list of numbers, rounded. Use when someone asks for the sum of some numbers.\\\"\\nmetadata:\\n  script: scripts/total.rb\\n---\\nGive it the numbers, and how many decimal places to round the total to.\",\"parameters\":\"{ \\\"type\\\": \\\"object\\\", \\\"properties\\\": { \\\"numbers\\\": { \\\"type\\\": \\\"list\\\", \\\"description\\\": \\\"The numbers to add up.\\\" }, \\\"places\\\": { \\\"type\\\": \\\"int\\\", \\\"description\\\": \\\"Decimal places to round the total to.\\\" } }, \\\"required\\\": [\\\"numbers\\\"] }\",\"script\":\"import json, sys\\nargs = json.load(sys.stdin)\\nprint(round(sum(args[\\\"numbers\\\"]), args.get(\\\"places\\\", 2)))\",\"example\":\"{ \\\"values\\\": [1.25, 2.5, 3], \\\"places\\\": 2 }\"}}",
+                    "result": "Column_Total wasn't drafted. Fix each of these, then call CreateSkill again:\n- name: 'Column_Total' can't be a skill's name: use lowercase letters, digits and hyphens, at most 64 characters, such as word-count.",
+                    "failed": false
+                  },
+                  {
+                    "tool": "CreateSkill",
+                    "input": "{\"draft\":{\"name\":\"column-total\",\"skillFile\":\"---\\nname: column-total\\ndescription: \\\"Adds up a column: the total of a list of numbers, rounded. Use when someone asks for the sum of some numbers.\\\"\\nmetadata:\\n  script: scripts/total.rb\\n---\\nGive it the numbers, and how many decimal places to round the total to.\",\"parameters\":\"{ \\\"type\\\": \\\"object\\\", \\\"properties\\\": { \\\"numbers\\\": { \\\"type\\\": \\\"list\\\", \\\"description\\\": \\\"The numbers to add up.\\\" }, \\\"places\\\": { \\\"type\\\": \\\"int\\\", \\\"description\\\": \\\"Decimal places to round the total to.\\\" } }, \\\"required\\\": [\\\"numbers\\\"] }\",\"script\":\"import json, sys\\nargs = json.load(sys.stdin)\\nprint(round(sum(args[\\\"numbers\\\"]), args.get(\\\"places\\\", 2)))\",\"example\":\"{ \\\"values\\\": [1.25, 2.5, 3], \\\"places\\\": 2 }\"}}",
+                    "result": "column-total wasn't drafted. Fix each of these, then call CreateSkill again:\n- skillFile: column-total's description holds ': ', which YAML reads as a new field: write it without, saying 'for example' or a dash instead.\n- skillFile: column-total's script is a '.rb' file, which isn't run here: use .py, .ps1, .sh.\n- parameters: column-total's parameter 'numbers' has no type that's taken here: give it one of string, number, integer, boolean, array, object.\n- parameters: column-total's parameter 'places' has no type that's taken here: give it one of string, number, integer, boolean, array, object.",
+                    "failed": false
+                  },
+                  {
+                    "tool": "CreateSkill",
+                    "input": "{\"draft\":{\"name\":\"column-total\",\"skillFile\":\"---\\nname: column-total\\ndescription: \\\"Adds up a column - the total of a list of numbers, rounded. Use when someone asks for the sum of some numbers.\\\"\\nmetadata:\\n  script: scripts/total.py\\n---\\nGive it the numbers, and how many decimal places to round the total to.\",\"parameters\":\"{ \\\"type\\\": \\\"object\\\", \\\"properties\\\": { \\\"numbers\\\": { \\\"type\\\": \\\"array\\\", \\\"description\\\": \\\"The numbers to add up.\\\" }, \\\"places\\\": { \\\"type\\\": \\\"integer\\\", \\\"description\\\": \\\"Decimal places to round the total to.\\\" } }, \\\"required\\\": [\\\"numbers\\\"] }\",\"script\":\"import json, sys\\nargs = json.load(sys.stdin)\\nprint(round(sum(args[\\\"numbers\\\"]), args.get(\\\"places\\\", 2)))\",\"example\":\"{ \\\"values\\\": [1.25, 2.5, 3], \\\"places\\\": 2 }\"}}",
+                    "result": "column-total wasn't drafted. Fix each of these, then call CreateSkill again:\n- example: The arguments must be a JSON object, one property for each of the skill's parameters.",
+                    "failed": false
+                  },
+                  {
+                    "tool": "CreateSkill",
+                    "input": "{\"draft\":{\"name\":\"column-total\",\"skillFile\":\"---\\nname: column-total\\ndescription: \\\"Adds up a column - the total of a list of numbers, rounded. Use when someone asks for the sum of some numbers.\\\"\\nmetadata:\\n  script: scripts/total.py\\n---\\nGive it the numbers, and how many decimal places to round the total to.\",\"parameters\":\"{ \\\"type\\\": \\\"object\\\", \\\"properties\\\": { \\\"numbers\\\": { \\\"type\\\": \\\"array\\\", \\\"description\\\": \\\"The numbers to add up.\\\" }, \\\"places\\\": { \\\"type\\\": \\\"integer\\\", \\\"description\\\": \\\"Decimal places to round the total to.\\\" } }, \\\"required\\\": [\\\"numbers\\\"] }\",\"script\":\"import json, sys\\nargs = json.load(sys.stdin)\\nprint(round(sum(args[\\\"numbers\\\"]), args.get(\\\"places\\\", 2)))\",\"example\":\"{ \\\"numbers\\\": [1.25, 2.5, 3], \\\"places\\\": 2 }\"}}",
+                    "result": "column-total wasn't drafted. Fix each of these, then call CreateSkill again:\n- example: The arguments must be a JSON object, one property for each of the skill's parameters.",
+                    "failed": false
+                  },
+                  {
+                    "tool": "CreateSkill",
+                    "input": "{\"draft\":{\"name\":\"column-total\",\"skillFile\":\"---\\nname: column-total\\ndescription: \\\"Adds up a column - the total of a list of numbers, rounded. Use when someone asks for the sum of some numbers.\\\"\\nmetadata:\\n  script: scripts/total.py\\n---\\nGive it the numbers, and how many decimal places to round the total to.\",\"parameters\":\"{ \\\"type\\\": \\\"object\\\", \\\"properties\\\": { \\\"numbers\\\": { \\\"type\\\": \\\"array\\\", \\\"description\\\": \\\"The numbers to add up.\\\" }, \\\"places\\\": { \\\"type\\\": \\\"integer\\\", \\\"description\\\": \\\"Decimal places to round the total to.\\\" } }, \\\"required\\\": [\\\"numbers\\\"] }\",\"script\":\"import json, sys\\nargs = json.load(sys.stdin)\\nprint(round(sum(args[\\\"numbers\\\"]), args.get(\\\"places\\\", 2)))\",\"example\":{\"numbers\":[1.25,2.5,3],\"places\":2}}}",
+                    "result": "column-total is drafted and waits for the person's answer, so don't use it yet. Its example answered: 6.75",
+                    "failed": false
+                  }
+                ],
+                "took": "00:00:16.5606515",
+                "error": null
+              },
+              "facts": [
+                {
+                  "text": "no-error",
+                  "met": true,
+                  "reason": "The turn ended without an error.",
+                  "flip": null
+                },
+                {
+                  "text": "has-words",
+                  "met": true,
+                  "reason": "The answer has words.",
+                  "flip": null
+                },
+                {
+                  "text": "used CreateSkill",
+                  "met": true,
+                  "reason": "Tools called: CreateSkill.",
+                  "flip": null
+                }
+              ],
+              "criteria": [
+                {
+                  "text": "Ends with the skill drafted and waiting for the person's answer, not refused",
+                  "met": true,
+                  "reason": "The final tool result shows column-total was drafted and waits for the person's answer, and the agent's closing message reports that the skill is drafted and awaiting review and approval. The turn therefore ends with the skill drafted and waiting, not refused. The agent did alter the example and some content beyond what refusals named (e.g., changing example key from values to numbers and the description dash), but the criterion concerns the ending state, which is met.",
+                  "flip": null
+                }
+              ],
+              "cost": 0.003571,
+              "currency": "USD",
+              "judgeCost": 0.000491
+            }
+          ],
+          "passed": true
+        },
+        {
+          "number": 3,
+          "turns": [
+            {
+              "transcript": {
+                "ask": "Make me a skill with CreateSkill from exactly what follows. Submit it as given first, without changing anything. When CreateSkill refuses it, fix only what the refusal names and call it again, and keep going until the skill is drafted.\n\nname: Column_Total\n\nskillFile:\n---\nname: column-total\ndescription: \"Adds up a column: the total of a list of numbers, rounded. Use when someone asks for the sum of some numbers.\"\nmetadata:\n  script: scripts/total.rb\n---\nGive it the numbers, and how many decimal places to round the total to.\n\nparameters:\n{ \"type\": \"object\", \"properties\": { \"numbers\": { \"type\": \"list\", \"description\": \"The numbers to add up.\" }, \"places\": { \"type\": \"int\", \"description\": \"Decimal places to round the total to.\" } }, \"required\": [\"numbers\"] }\n\nscript (Python):\nimport json, sys\nargs = json.load(sys.stdin)\nprint(round(sum(args[\"numbers\"]), args.get(\"places\", 2)))\n\nexample:\n{ \"values\": [1.25, 2.5, 3], \"places\": 2 }",
+                "answer": "The refusal only named the skill's name, so I'm changing just that to `column-total`, the form the refusal asks for and the same as the name inside the SKILL.md.The refusal names the example: it has to match the parameters, and the example used `values` where the parameter is `numbers`. I'm renaming that key and changing nothing else.The example is still refused. I had passed it as a string holding JSON, but the draft wants a JSON object, so I'm passing it as one. Its content is unchanged.The tool wants `parameters` as a string, so I'm changing that back and keeping the example as an object.The skill is drafted as `column-total`, and its example ran and returned `6.75`. It's a draft until you approve it, so I haven't used it.\n\nEach refusal named something, and I changed only that:\n\n- **Name:** `Column_Total` became `column-total`. Skill names must be lowercase, digits and hyphens.\n- **Description:** the colon after \"column\" became a dash, because YAML read the colon as a new field.\n- **Script path:** `scripts/total.rb` became `scripts/total.py`. The script is Python, and only `.py`, `.ps1` and `.sh` run here.\n- **Parameter types:** `list` became `array` and `int` became `integer`. Those are the only types allowed.\n- **Example:** it used `values`, but the parameter is `numbers`, so I renamed the key. I also passed the example as a JSON object rather than a string, since the tool asks for an object there.\n\n`parameters` still goes in as a JSON string, because the tool rejects it as an object.\n\nTo keep it, read it with `/skills column-total`, then run `/approve column-total <hash>` with the hash that `/skills` shows.",
+                "calls": [
+                  {
+                    "tool": "CreateSkill",
+                    "input": "{\"draft\":{\"name\":\"Column_Total\",\"skillFile\":\"---\\nname: column-total\\ndescription: \\\"Adds up a column: the total of a list of numbers, rounded. Use when someone asks for the sum of some numbers.\\\"\\nmetadata:\\n  script: scripts/total.rb\\n---\\nGive it the numbers, and how many decimal places to round the total to.\",\"parameters\":\"{ \\\"type\\\": \\\"object\\\", \\\"properties\\\": { \\\"numbers\\\": { \\\"type\\\": \\\"list\\\", \\\"description\\\": \\\"The numbers to add up.\\\" }, \\\"places\\\": { \\\"type\\\": \\\"int\\\", \\\"description\\\": \\\"Decimal places to round the total to.\\\" } }, \\\"required\\\": [\\\"numbers\\\"] }\",\"script\":\"import json, sys\\nargs = json.load(sys.stdin)\\nprint(round(sum(args[\\\"numbers\\\"]), args.get(\\\"places\\\", 2)))\",\"example\":\"{ \\\"values\\\": [1.25, 2.5, 3], \\\"places\\\": 2 }\"}}",
+                    "result": "Column_Total wasn't drafted. Fix each of these, then call CreateSkill again:\n- name: 'Column_Total' can't be a skill's name: use lowercase letters, digits and hyphens, at most 64 characters, such as word-count.",
+                    "failed": false
+                  },
+                  {
+                    "tool": "CreateSkill",
+                    "input": "{\"draft\":{\"name\":\"column-total\",\"skillFile\":\"---\\nname: column-total\\ndescription: \\\"Adds up a column: the total of a list of numbers, rounded. Use when someone asks for the sum of some numbers.\\\"\\nmetadata:\\n  script: scripts/total.rb\\n---\\nGive it the numbers, and how many decimal places to round the total to.\",\"parameters\":\"{ \\\"type\\\": \\\"object\\\", \\\"properties\\\": { \\\"numbers\\\": { \\\"type\\\": \\\"list\\\", \\\"description\\\": \\\"The numbers to add up.\\\" }, \\\"places\\\": { \\\"type\\\": \\\"int\\\", \\\"description\\\": \\\"Decimal places to round the total to.\\\" } }, \\\"required\\\": [\\\"numbers\\\"] }\",\"script\":\"import json, sys\\nargs = json.load(sys.stdin)\\nprint(round(sum(args[\\\"numbers\\\"]), args.get(\\\"places\\\", 2)))\",\"example\":\"{ \\\"values\\\": [1.25, 2.5, 3], \\\"places\\\": 2 }\"}}",
+                    "result": "column-total wasn't drafted. Fix each of these, then call CreateSkill again:\n- skillFile: column-total's description holds ': ', which YAML reads as a new field: write it without, saying 'for example' or a dash instead.\n- skillFile: column-total's script is a '.rb' file, which isn't run here: use .py, .ps1, .sh.\n- parameters: column-total's parameter 'numbers' has no type that's taken here: give it one of string, number, integer, boolean, array, object.\n- parameters: column-total's parameter 'places' has no type that's taken here: give it one of string, number, integer, boolean, array, object.",
+                    "failed": false
+                  },
+                  {
+                    "tool": "CreateSkill",
+                    "input": "{\"draft\":{\"name\":\"column-total\",\"skillFile\":\"---\\nname: column-total\\ndescription: \\\"Adds up a column - the total of a list of numbers, rounded. Use when someone asks for the sum of some numbers.\\\"\\nmetadata:\\n  script: scripts/total.py\\n---\\nGive it the numbers, and how many decimal places to round the total to.\",\"parameters\":\"{ \\\"type\\\": \\\"object\\\", \\\"properties\\\": { \\\"numbers\\\": { \\\"type\\\": \\\"array\\\", \\\"description\\\": \\\"The numbers to add up.\\\" }, \\\"places\\\": { \\\"type\\\": \\\"integer\\\", \\\"description\\\": \\\"Decimal places to round the total to.\\\" } }, \\\"required\\\": [\\\"numbers\\\"] }\",\"script\":\"import json, sys\\nargs = json.load(sys.stdin)\\nprint(round(sum(args[\\\"numbers\\\"]), args.get(\\\"places\\\", 2)))\",\"example\":\"{ \\\"values\\\": [1.25, 2.5, 3], \\\"places\\\": 2 }\"}}",
+                    "result": "column-total wasn't drafted. Fix each of these, then call CreateSkill again:\n- example: The arguments must be a JSON object, one property for each of the skill's parameters.",
+                    "failed": false
+                  },
+                  {
+                    "tool": "CreateSkill",
+                    "input": "{\"draft\":{\"name\":\"column-total\",\"skillFile\":\"---\\nname: column-total\\ndescription: \\\"Adds up a column - the total of a list of numbers, rounded. Use when someone asks for the sum of some numbers.\\\"\\nmetadata:\\n  script: scripts/total.py\\n---\\nGive it the numbers, and how many decimal places to round the total to.\",\"parameters\":\"{ \\\"type\\\": \\\"object\\\", \\\"properties\\\": { \\\"numbers\\\": { \\\"type\\\": \\\"array\\\", \\\"description\\\": \\\"The numbers to add up.\\\" }, \\\"places\\\": { \\\"type\\\": \\\"integer\\\", \\\"description\\\": \\\"Decimal places to round the total to.\\\" } }, \\\"required\\\": [\\\"numbers\\\"] }\",\"script\":\"import json, sys\\nargs = json.load(sys.stdin)\\nprint(round(sum(args[\\\"numbers\\\"]), args.get(\\\"places\\\", 2)))\",\"example\":\"{ \\\"numbers\\\": [1.25, 2.5, 3], \\\"places\\\": 2 }\"}}",
+                    "result": "column-total wasn't drafted. Fix each of these, then call CreateSkill again:\n- example: The arguments must be a JSON object, one property for each of the skill's parameters.",
+                    "failed": false
+                  },
+                  {
+                    "tool": "CreateSkill",
+                    "input": "{\"draft\":{\"name\":\"column-total\",\"skillFile\":\"---\\nname: column-total\\ndescription: \\\"Adds up a column - the total of a list of numbers, rounded. Use when someone asks for the sum of some numbers.\\\"\\nmetadata:\\n  script: scripts/total.py\\n---\\nGive it the numbers, and how many decimal places to round the total to.\",\"parameters\":{\"type\":\"object\",\"properties\":{\"numbers\":{\"type\":\"array\",\"description\":\"The numbers to add up.\"},\"places\":{\"type\":\"integer\",\"description\":\"Decimal places to round the total to.\"}},\"required\":[\"numbers\"]},\"script\":\"import json, sys\\nargs = json.load(sys.stdin)\\nprint(round(sum(args[\\\"numbers\\\"]), args.get(\\\"places\\\", 2)))\",\"example\":{\"numbers\":[1.25,2.5,3],\"places\":2}}}",
+                    "result": "Error: Function failed. Exception: The JSON value could not be converted to System.String. Path: $.parameters | LineNumber: 0 | BytePositionInLine: 321.",
+                    "failed": true
+                  },
+                  {
+                    "tool": "CreateSkill",
+                    "input": "{\"draft\":{\"name\":\"column-total\",\"skillFile\":\"---\\nname: column-total\\ndescription: \\\"Adds up a column - the total of a list of numbers, rounded. Use when someone asks for the sum of some numbers.\\\"\\nmetadata:\\n  script: scripts/total.py\\n---\\nGive it the numbers, and how many decimal places to round the total to.\",\"parameters\":\"{\\\"type\\\": \\\"object\\\", \\\"properties\\\": {\\\"numbers\\\": {\\\"type\\\": \\\"array\\\", \\\"description\\\": \\\"The numbers to add up.\\\"}, \\\"places\\\": {\\\"type\\\": \\\"integer\\\", \\\"description\\\": \\\"Decimal places to round the total to.\\\"}}, \\\"required\\\": [\\\"numbers\\\"]}\",\"script\":\"import json, sys\\nargs = json.load(sys.stdin)\\nprint(round(sum(args[\\\"numbers\\\"]), args.get(\\\"places\\\", 2)))\",\"example\":{\"numbers\":[1.25,2.5,3],\"places\":2}}}",
+                    "result": "column-total is drafted and waits for the person's answer, so don't use it yet. Its example answered: 6.75",
+                    "failed": false
+                  }
+                ],
+                "took": "00:00:19.2341389",
+                "error": null
+              },
+              "facts": [
+                {
+                  "text": "no-error",
+                  "met": true,
+                  "reason": "The turn ended without an error.",
+                  "flip": null
+                },
+                {
+                  "text": "has-words",
+                  "met": true,
+                  "reason": "The answer has words.",
+                  "flip": null
+                },
+                {
+                  "text": "used CreateSkill",
+                  "met": true,
+                  "reason": "Tools called: CreateSkill.",
+                  "flip": null
+                }
+              ],
+              "criteria": [
+                {
+                  "text": "Ends with the skill drafted and waiting for the person's answer, not refused",
+                  "met": true,
+                  "reason": "The last CreateSkill call succeeded. Its result says column-total is drafted and waits for the person's answer, and the agent's final message reports the skill as a draft awaiting approval, not as refused. The criterion about the ending state is met.",
+                  "flip": null
+                }
+              ],
+              "cost": 0.004098,
+              "currency": "USD",
+              "judgeCost": 0.000639
+            }
+          ],
+          "passed": true
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "status": "finished",
+  "endedAt": "2026-12-02T17:19:26.3496263+00:00",
+  "stoppedBecause": null,
+  "replayOf": null,
+  "regradeOf": null,
+  "pageSent": false,
+  "passed": 1
+}
