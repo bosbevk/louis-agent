@@ -140,19 +140,19 @@ public sealed class ChatStore(IJSRuntime js, ChatSettings settings, string? chat
     {
         settings.AdminKey = string.IsNullOrWhiteSpace(adminKey) ? null : adminKey.Trim();
         if (settings.AdminKey is null) try
-{
-    await js.InvokeVoidAsync("localStorage.removeItem", AdminKeyKey);
-}
-catch (Exception)
-{
-}
+            {
+                await js.InvokeVoidAsync("localStorage.removeItem", AdminKeyKey);
+            }
+            catch (Exception)
+            {
+            }
         else try
-{
-    await js.InvokeVoidAsync("localStorage.setItem", AdminKeyKey, settings.AdminKey);
-}
-catch (Exception)
-{
-}
+            {
+                await js.InvokeVoidAsync("localStorage.setItem", AdminKeyKey, settings.AdminKey);
+            }
+            catch (Exception)
+            {
+            }
         AdminKeySaved?.Invoke();
     }
 
@@ -161,18 +161,18 @@ catch (Exception)
     {
         settings.ApiKey = string.IsNullOrWhiteSpace(apiKey) ? null : apiKey.Trim();
         if (settings.ApiKey is null) try
-{
-    await js.InvokeVoidAsync("localStorage.removeItem", ApiKeyKey);
-}
-catch (Exception)
-{
-}
+            {
+                await js.InvokeVoidAsync("localStorage.removeItem", ApiKeyKey);
+            }
+            catch (Exception)
+            {
+            }
         else try
-{
-    await js.InvokeVoidAsync("localStorage.setItem", ApiKeyKey, settings.ApiKey);
-}
-catch (Exception)
-{
-}
+            {
+                await js.InvokeVoidAsync("localStorage.setItem", ApiKeyKey, settings.ApiKey);
+            }
+            catch (Exception)
+            {
+            }
     }
 }
