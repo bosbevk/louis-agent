@@ -3,16 +3,15 @@ namespace LouisAgent.Composition.Guardrails.Workspace;
 /// <summary>
 /// Secret files that neither the agent's file tools nor the web app read or show: <c>.env*</c> and any file ending
 /// in <c>.env</c>, such as the <c>secrets.env</c> compose reads, keys and certificates, and credential files. A
-/// template (<c>.env.example</c>, <c>.sample</c>, <c>.template</c>) is not one: it documents the settings and is
-/// committed, so it holds no secrets.
+/// template (<c>.env.example</c>, <c>.sample</c>, <c>.template</c>) or a program's <c>appsettings.*.json</c> is not
+/// one: each is committed, so it holds no secrets.
 /// </summary>
 public static class SensitiveFiles
 {
     /// <summary>The files that are secrets by their whole name.</summary>
     private static readonly HashSet<string> Names = new(StringComparer.OrdinalIgnoreCase)
     {
-        "credentials.json", "secrets.json", "appsettings.development.json",
-        "id_rsa", "id_ed25519"
+        "credentials.json", "secrets.json", "id_rsa", "id_ed25519"
     };
 
     /// <summary>The endings of a file that holds keys or a certificate, or the settings compose passes.</summary>
