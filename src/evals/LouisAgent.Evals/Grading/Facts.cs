@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text.Json;
-using LouisAgent.Abstractions.Agents;
 using LouisAgent.Abstractions.Messages;
+using LouisAgent.Core.Delegation.Addresses;
 using LouisAgent.Core.Delegation.Agents;
 using LouisAgent.Evals.Contracts.Grading;
 using LouisAgent.Evals.Contracts.Transcripts;

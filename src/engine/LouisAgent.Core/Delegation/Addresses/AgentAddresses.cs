@@ -1,4 +1,3 @@
-using LouisAgent.Abstractions.Agents;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Packs;
 using LouisAgent.Core.Delegation.Messages;
@@ -11,11 +10,11 @@ namespace LouisAgent.Core.Delegation.Addresses;
 /// <summary>
 /// Finds who an address reaches on this instance: the identity's voice, or one of its subagents, named by the address
 /// itself (<c>acme.cook</c>, ADR 0133), or, when a tool is handed, one of its lookup agents, by its address too
-/// (<c>acme.lookup</c>, F127.5, CL68.3), or says why it reaches no one.
+/// (<c>acme.lookup</c>), or says why it reaches no one.
 /// </summary>
 /// <remarks>
 /// It takes the identities this instance runs, not the catalogue: delegation sits below the agent in core's layers
-/// (ADR 0010), and the identities are composition's, which every layer may read.
+/// (ADR 0010), and an identity's contract is in the shared abstractions, which every layer may read.
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0117-one-address-for-every-agent-call.md">ADR 0117: one address for every agent call</seealso>
 public static class AgentAddresses
@@ -45,7 +44,7 @@ public static class AgentAddresses
     }
 
     /// <summary>
-    /// An address on another server (F127.3.2): the server says whether it has the identity (its identities are read
+    /// An address on another server: the server says whether it has the identity (its identities are read
     /// before a session is opened there), so here it is only named: its voice that server's to pick, a subagent by its
     /// address.
     /// </summary>
@@ -54,7 +53,7 @@ public static class AgentAddresses
         : new AddressedAgent(address, AddressKind.Subagent, $"{address.Identity}.{address.Role}");
 
     /// <summary>
-    /// The lookup agent an address reaches (F127.5): <c>acme.lookup</c>, its function after the identity's name,
+    /// The lookup agent an address reaches: <c>acme.lookup</c>, its function after the identity's name,
     /// at <c>agents/acme/lookups/lookup/voice.md</c>; or the reason, naming the identity's lookup agents by their
     /// addresses.
     /// </summary>
@@ -82,7 +81,7 @@ public static class AgentAddresses
         new(address.Identity, string.Join(", ", identities.Select(i => i.Name).Order(StringComparer.Ordinal)));
 
     /// <summary>
-    /// How a chain of asks names an agent (F127.5): a voice by its identity's name, since an identity asked in any of
+    /// How a chain of asks names an agent: a voice by its identity's name, since an identity asked in any of
     /// its languages is the same agent; any other role by its file.
     /// </summary>
     public static string? ChainKeyOf(string? role, string? identity) =>
@@ -97,11 +96,11 @@ public static class AgentAddresses
         address is { Role: not null, Peer: null } &&
         RoleCatalog.Available(RoleLevel.Lookup).Contains(LookupName(address));
 
-    /// <summary>A lookup agent's name: its address, its identity then its function (CL68.3, ADR 0133).</summary>
+    /// <summary>A lookup agent's name: its address, its identity then its function (ADR 0133).</summary>
     private static string LookupName(AgentAddress address) => $"{address.Identity}.{address.Role}";
 
     /// <summary>
-    /// One of this instance's subagents, by its address; a lookup agent's is no role to ask (F127.5).
+    /// One of this instance's subagents, by its address; a lookup agent's is no role to ask.
     /// </summary>
     private static AddressKind? KindOf(string subagent) =>
         RoleCatalog.Available(RoleLevel.Subagent).Contains(subagent) ? AddressKind.Subagent : null;

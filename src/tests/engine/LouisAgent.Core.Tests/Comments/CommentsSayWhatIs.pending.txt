@@ -87,7 +87,6 @@ packs/tools/LouisAgent.Packs.Web/PageText.cs
 packs/tools/LouisAgent.Packs.Web/Quotes/QuoteMatch.cs
 packs/web/LouisAgent.Packs.Files.Web/Views/FileViewer.razor.cs
 src/engine/LouisAgent.Choices/WireExtensions.cs
-src/engine/LouisAgent.Abstractions/Agents/AgentAddress.cs
 src/engine/LouisAgent.Abstractions/Guardrails/Messages/GuardrailToolMessage.cs
 src/engine/LouisAgent.Abstractions/Messages/ToolMessage.cs
 src/engine/LouisAgent.Abstractions/Packs/EmbeddedPrompts.cs
@@ -161,7 +160,6 @@ src/engine/LouisAgent.Core/Agent/Turns/TurnEnding.cs
 src/engine/LouisAgent.Core/Agent/Turns/TurnTools.cs
 src/engine/LouisAgent.Core/Config/CacheLifetime.cs
 src/engine/LouisAgent.Core/Delegation/Addresses/AddressedAgent.cs
-src/engine/LouisAgent.Core/Delegation/Addresses/AgentAddresses.cs
 src/engine/LouisAgent.Core/Delegation/Addresses/Peers/PeerIdentities.cs
 src/engine/LouisAgent.Core/Delegation/AgentTools.cs
 src/engine/LouisAgent.Core/Delegation/Agents/DidLine.cs
@@ -495,7 +493,6 @@ src/tests/engine/LouisAgent.Core.Tests/Agent/Turns/ToolCallTextTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Categories/IntegrationPlacementScanTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Categories/IntegrationPlacementTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Categories/IntegrationTestsAreMarkedTests.cs
-src/tests/engine/LouisAgent.Core.Tests/Abstractions/Agents/AgentAddressTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Abstractions/Listing/DirectoryTreeTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Abstractions/Listing/FileSizeTextTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Abstractions/Listing/WorkspaceFilterTests.cs

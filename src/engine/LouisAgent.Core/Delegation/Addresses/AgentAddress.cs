@@ -1,11 +1,11 @@
 using System.Diagnostics.CodeAnalysis;
 
-namespace LouisAgent.Abstractions.Agents;
+namespace LouisAgent.Core.Delegation.Addresses;
 
 /// <summary>
 /// Who answers a call to another agent: an identity (<c>acme</c>), or one of its roles (<c>acme.cook</c>), on this
-/// instance or on the server it names before a colon (<c>partner:acme</c>, F127.3.2). It is read once from what the
-/// model wrote, and carried as this from then on.
+/// instance or on the server it names before a colon (<c>partner:acme</c>). It is read once from what the model wrote,
+/// and carried as this from then on.
 /// </summary>
 /// <remarks>
 /// Value Object (Fowler): two addresses with the same identity and role are the same address, and one that exists is a

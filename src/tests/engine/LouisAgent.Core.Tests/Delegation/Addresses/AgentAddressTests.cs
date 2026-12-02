@@ -1,9 +1,9 @@
-using LouisAgent.Abstractions.Agents;
+using LouisAgent.Core.Delegation.Addresses;
 
-namespace LouisAgent.Core.Tests.Abstractions.Agents;
+namespace LouisAgent.Core.Tests.Delegation.Addresses;
 
 /// <summary>
-/// An address is read once from what the model wrote (F127.3.1 step 4): <c>{identity}</c> or
+/// An address is read once from what the model wrote: <c>{identity}</c> or
 /// <c>{identity}.{role}</c>, in lowercase letters, digits and dashes, however the model cased or spaced it.
 /// </summary>
 public class AgentAddressTests
@@ -20,8 +20,8 @@ public class AgentAddressTests
     }
 
     /// <summary>
-    /// An address may name its server before a colon (F127.3.2): <c>partner:shop</c> is the shop on the server named
-    /// partner, as <c>AGENT_PEERS</c> names it; without one it is this instance.
+    /// An address may name its server before a colon: <c>partner:shop</c> is the shop on the server named partner, as
+    /// <c>AGENT_PEERS</c> names it; without one it is this instance.
     /// </summary>
     [TestCase("partner:alpha", "partner", "alpha", null)]
     [TestCase("partner:alpha.beta", "partner", "alpha", "beta")]

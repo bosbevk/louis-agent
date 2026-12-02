@@ -2,7 +2,6 @@ using System.Globalization;
 using LouisAgent.Core.Delegation.Messages.Holes.Asks;
 using LouisAgent.Core.Delegation.Messages.Holes.Addresses;
 using System.ComponentModel;
-using LouisAgent.Abstractions.Agents;
 using LouisAgent.Abstractions.Measures;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Packs;

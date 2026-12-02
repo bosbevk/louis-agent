@@ -1,6 +1,6 @@
 using System.Net;
 using System.Text;
-using LouisAgent.Abstractions.Agents;
+using LouisAgent.Core.Delegation.Addresses;
 using LouisAgent.Evals.Contracts.Runs;
 using LouisAgent.Evals.Files;
 using LouisAgent.Evals.Runs.Store;

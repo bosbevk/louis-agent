@@ -1,4 +1,3 @@
-using LouisAgent.Abstractions.Agents;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Packs;
 using LouisAgent.Core.Delegation.Messages;
