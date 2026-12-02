@@ -75,7 +75,8 @@ Resources are nouns. A create answers `201` with a `Location`. A delete is `DELE
 `POST /v1/{resource}/{verb}`.
 
 A route needs the key unless the code marks it otherwise: `RouteAccess.Open` for the prices, the rates, the feeds and
-a site's search, and `AdminKey` for `/v1/admin`. A `/v1` path that no route matches gets a JSON `404`. `ApiRoutesSnapshot.json` pins the
+a site's search, `AdminKey` for `/v1/admin`, and `HostKey` for the skills routes, which the key opens and a
+signed-in person's cookie never does. A `/v1` path that no route matches gets a JSON `404`. `ApiRoutesSnapshot.json` pins the
 whole table, and `ApiRouteRuleTests` checks the rule on it.
 
 *Decided in:* CL20, [ADR 0039](../adr/0039-api-routes-under-v1.md).
@@ -530,8 +531,10 @@ These are the types involved:
 
 The API is the one process that owns the agent's skills: every other host, the MCP server, Rider's server and the
 terminal, opens no skills folder and asks the API instead
-([ADR 0141](../adr/0141-one-process-owns-the-skills.md)). It asks through the skills routes, under `/v1/skills` and
-behind the agent's key, and every answer comes from the API's own library, under its one lock.
+([ADR 0141](../adr/0141-one-process-owns-the-skills.md)). It asks through the skills routes, under `/v1/skills`,
+and every answer comes from the API's own library, under its one lock. Only the agent's key opens them: they're
+marked `HostKey`, so a person signed in to the web app can't reach them, even on the app's own call. A person drafts
+and decides through a chat, whose routes keep the approval card and the ledger in the loop.
 
 `GET /v1/skills` lists the approved skills with an ETag, the tag of that list. A host that sends the tag it has back
 in `If-None-Match` gets a `304` and no body when nothing changed, which is how a host polls cheaply.

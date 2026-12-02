@@ -17,4 +17,10 @@ public enum RouteAccess
 
     /// <summary>The admin portal's own key, checked by <c>AdminGate</c>, never by the agent's key gate.</summary>
     AdminKey,
+
+    /// <summary>
+    /// The agent's key and nothing else, never a signed-in person: the routes other hosts call, which act with no
+    /// chat around them.
+    /// </summary>
+    HostKey,
 }

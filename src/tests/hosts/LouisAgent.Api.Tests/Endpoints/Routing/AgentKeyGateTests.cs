@@ -90,6 +90,28 @@ public partial class AgentKeyGateTests
             "A Key route answers 401 authentication_error without the key:\n  " + string.Join("\n  ", refused));
     }
 
+    /// <summary>
+    /// Every skills route is the agent's key only: other hosts call them, and they draft, decide and run with no chat
+    /// around them, so a signed-in person never reaches one.
+    /// </summary>
+    [Test]
+    public async Task TheSkillsRoutes_AreTheAgentsKeyOnly()
+    {
+        await using var app = ApiTestHost.Build(Key);
+        await app.StartAsync();
+
+        var skills = ApiTestHost.ListRoutes(app)
+            .Where(route => ApiTestHost.ReadPattern(route).StartsWith("/v1/skills", StringComparison.Ordinal))
+            .ToList();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(skills, Is.Not.Empty);
+            Assert.That(skills.Where(route => ApiTestHost.ReadAccess(route) != RouteAccess.HostKey)
+                .Select(ApiTestHost.DescribeRoute), Is.Empty);
+        });
+    }
+
     /// <summary>An open route answers without the key.</summary>
     [Test]
     public async Task TheOpenRoutes_DontAskForTheKey()

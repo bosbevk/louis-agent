@@ -45,9 +45,6 @@ internal static class AgentKeyGate
     internal static RouteAccess AccessFor(PathString path, Endpoint? endpoint) =>
         path.StartsWithSegments(ApiMap.Version) ? RouteAccessExtensions.AccessOf(endpoint) : RouteAccess.Open;
 
-    /// <summary>Whether the call must carry the agent's key.</summary>
-    internal static bool NeedsKey(PathString path, Endpoint? endpoint) => AccessFor(path, endpoint) == RouteAccess.Key;
-
     /// <summary>Where the gate marks a request that came with the key, which reaches every chat.</summary>
     private const string KeyedMark = "louis-agent.keyed";
 
@@ -86,12 +83,19 @@ internal static class AgentKeyGate
             MessageText.Format(ApiUserText.InvalidApiKey)));
     }
 
-    /// <summary>An open route, the right key, or a signed-in person on the app's own call.</summary>
+    /// <summary>
+    /// A route the gate doesn't guard, the right key, or, on a key route, a signed-in person on the app's own call; a
+    /// route only the key opens takes the key alone.
+    /// </summary>
     private static bool MayPass(HttpContext context, bool keyed)
     {
         string? requestedWith = context.Request.Headers[HostAuth.RequestedWithHeader].FirstOrDefault();
         bool signedIn = context.User.Identity?.IsAuthenticated == true;
-        return !NeedsKey(context.Request.Path, context.GetEndpoint()) || keyed
-                                                                      || HostAuth.IsSignedIn(signedIn, requestedWith);
+        return AccessFor(context.Request.Path, context.GetEndpoint()) switch
+        {
+            RouteAccess.Key => keyed || HostAuth.IsSignedIn(signedIn, requestedWith),
+            RouteAccess.HostKey => keyed,
+            _ => true
+        };
     }
 }
