@@ -74,9 +74,9 @@ public class SkillDecisionHandlersTests
     }
 
     /// <summary>The person decides about this skill in this session, on the version waiting now.</summary>
-    private static Task<HttpResponseMessage> DecideAsync(HttpClient client, AgentSession session, string name,
+    private static async Task<HttpResponseMessage> DecideAsync(HttpClient client, AgentSession session, string name,
         SkillDecision? decision) =>
-        DecideAsync(client, session, name, decision, session.Engine.DraftHash(name));
+        await DecideAsync(client, session, name, decision, await session.Engine.DraftHashAsync(name));
 
     /// <summary>The person decides about this skill in this session, on the version this hash names.</summary>
     private static Task<HttpResponseMessage> DecideAsync(HttpClient client, AgentSession session, string name,
@@ -98,7 +98,7 @@ public class SkillDecisionHandlersTests
         var (app, client, session) = await OpenAsync();
         await using var _ = app;
         string name = DraftIn(session);
-        string shown = session.Engine.DraftHash(name)!;
+        string shown = (await session.Engine.DraftHashAsync(name))!;
         File.AppendAllText(Path.Combine(session.Engine.SkillsDirectory!, "drafts", name, "SKILL.md"), "More.");
 
         using var changed = await DecideAsync(client, session, name, SkillDecision.Approved, shown);

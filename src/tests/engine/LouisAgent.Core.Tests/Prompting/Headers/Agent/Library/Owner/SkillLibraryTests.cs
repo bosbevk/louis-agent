@@ -4,11 +4,13 @@ using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Prompting.Headers.Agent;
 using LouisAgent.Core.Prompting.Headers.Agent.Drafting;
 using LouisAgent.Core.Prompting.Headers.Agent.Library;
+using LouisAgent.Core.Prompting.Headers.Agent.Library.Owner;
 using LouisAgent.Core.Prompting.Headers.Agent.Running;
 using LouisAgent.Core.Prompting.Languages;
 using LouisAgent.SessionStream.Wire.Replies.Skills;
+using LouisAgent.Core.Tests.Prompting.Headers.Agent.Running;
 
-namespace LouisAgent.Core.Tests.Prompting.Headers.Agent.Library;
+namespace LouisAgent.Core.Tests.Prompting.Headers.Agent.Library.Owner;
 
 /// <summary>
 /// The approved skills are every skill folder in the skills folder but <c>drafts/</c>, in name order, so
@@ -37,7 +39,7 @@ public class SkillLibraryTests
         Skill("broken", withParameters: false);
         Directory.CreateDirectory(Path.Combine(_skills, "tools"));
 
-        var library = SkillLibrary.Read(_skills);
+        var library = SkillLibrary.Read(_skills, AnsweringRunner.Of("2"));
 
         Assert.That(library.Approved.Select(s => (s.Name, s.State)),
             Is.EqualTo(new[] { ("char-count", SkillState.Approved), ("word-count", SkillState.Approved) }));
@@ -53,7 +55,7 @@ public class SkillLibraryTests
         Skill("word-count");
         Skill(Path.Combine("drafts", "line-count"));
         Skill(Path.Combine("drafts", "char-count"));
-        var library = SkillLibrary.Read(_skills);
+        var library = SkillLibrary.Read(_skills, AnsweringRunner.Of("2"));
         var mine = new Dictionary<string, SkillDraftHash> { ["line-count"] = library.HashOf("line-count")! };
 
         Assert.Multiple(() =>
@@ -74,7 +76,7 @@ public class SkillLibraryTests
     {
         Skill(Path.Combine("drafts", "line-count"));
         Skill(Path.Combine("drafts", "char-count"));
-        var library = SkillLibrary.Read(_skills);
+        var library = SkillLibrary.Read(_skills, AnsweringRunner.Of("2"));
 
         var approved = library.Approve("line-count", library.HashOf("line-count")!.Value);
         var rejected = library.Reject("char-count");
@@ -99,7 +101,7 @@ public class SkillLibraryTests
     public void AnApprovalForAnotherVersion_IsRefused_AndTheDraftWaits(string? hash)
     {
         Skill(Path.Combine("drafts", "line-count"));
-        var library = SkillLibrary.Read(_skills);
+        var library = SkillLibrary.Read(_skills, AnsweringRunner.Of("2"));
 
         var answer = library.Approve("line-count", hash);
 
@@ -119,7 +121,7 @@ public class SkillLibraryTests
     public void AKeptDraftThatChanged_IsNoLongerTheChats()
     {
         Skill(Path.Combine("drafts", "line-count"));
-        var library = SkillLibrary.Read(_skills);
+        var library = SkillLibrary.Read(_skills, AnsweringRunner.Of("2"));
         var mine = new Dictionary<string, SkillDraftHash> { ["line-count"] = library.HashOf("line-count")! };
 
         File.WriteAllText(Path.Combine(_skills, "drafts", "line-count", "scripts", "run.py"), "print(2)");
@@ -138,7 +140,7 @@ public class SkillLibraryTests
         {
             Directory.Delete(_skills, recursive: true);
             Skill(Path.Combine("drafts", "line-count"));
-            var library = SkillLibrary.Read(_skills);
+            var library = SkillLibrary.Read(_skills, AnsweringRunner.Of("2"));
             var old = library.HashOf("line-count")!;
             var drafting = new SkillDrafting(library, new SkillRunner(Answering, new HostLimits()));
             using var start = new Barrier(2);
@@ -169,7 +171,7 @@ public class SkillLibraryTests
     public void APublishThatFailsToMoveIn_LeavesTheWaitingDraft()
     {
         Skill(Path.Combine("drafts", "line-count"));
-        var library = SkillLibrary.Read(_skills);
+        var library = SkillLibrary.Read(_skills, AnsweringRunner.Of("2"));
         var waiting = library.HashOf("line-count");
         string staging = Directory.CreateDirectory(Path.Combine(_skills, "drafts", ".staging", "0f3a")).FullName;
 
@@ -186,7 +188,7 @@ public class SkillLibraryTests
     public void AKeptDraft_IsUsedAsKept_WhenANewOneLandsDuringTheUse()
     {
         Skill(Path.Combine("drafts", "line-count"));
-        var library = SkillLibrary.Read(_skills);
+        var library = SkillLibrary.Read(_skills, AnsweringRunner.Of("2"));
         var mine = new Dictionary<string, SkillDraftHash> { ["line-count"] = library.HashOf("line-count")! };
         string script = Path.Combine(_skills, "drafts", "line-count", "scripts", "run.py");
 
@@ -208,7 +210,7 @@ public class SkillLibraryTests
     public void AUseThatFails_LeavesNoCopy()
     {
         Skill(Path.Combine("drafts", "line-count"));
-        var library = SkillLibrary.Read(_skills);
+        var library = SkillLibrary.Read(_skills, AnsweringRunner.Of("2"));
         var mine = new Dictionary<string, SkillDraftHash> { ["line-count"] = library.HashOf("line-count")! };
 
         Assert.Throws<InvalidOperationException>(() =>
@@ -222,7 +224,7 @@ public class SkillLibraryTests
     public void AWaitingDraft_IsReadWithItsHash()
     {
         Skill(Path.Combine("drafts", "line-count"));
-        var library = SkillLibrary.Read(_skills);
+        var library = SkillLibrary.Read(_skills, AnsweringRunner.Of("2"));
 
         string? read = library.ReadDraft("line-count", (skill, hash) => $"{skill.Description} {hash.Value}");
 
@@ -239,7 +241,9 @@ public class SkillLibraryTests
     {
         Skill(Path.Combine("drafts", "line-count"));
 
-        Assert.That(SkillLibrary.Read(_skills).Drafts.Select(s => s.Name), Is.EqualTo(new[] { "line-count" }));
+        var library = SkillLibrary.Read(_skills, AnsweringRunner.Of("2"));
+
+        Assert.That(library.Drafts.Select(s => s.Name), Is.EqualTo(new[] { "line-count" }));
     }
 
     /// <summary>A skill still being proved is in neither list, and no chat finds it.</summary>
@@ -248,7 +252,7 @@ public class SkillLibraryTests
     {
         Skill(Path.Combine("drafts", ".staging", "0f3a", "line-count"));
 
-        var library = SkillLibrary.Read(_skills);
+        var library = SkillLibrary.Read(_skills, AnsweringRunner.Of("2"));
 
         Assert.Multiple(() =>
         {
@@ -270,7 +274,7 @@ public class SkillLibraryTests
         string old = Path.Combine(_skills, "drafts", ".staging", "old");
         Directory.SetLastWriteTimeUtc(old, DateTime.UtcNow.AddHours(-2));
 
-        SkillLibrary.Read(_skills);
+        SkillLibrary.Read(_skills, AnsweringRunner.Of("2"));
 
         Assert.Multiple(() =>
         {
@@ -282,7 +286,7 @@ public class SkillLibraryTests
     /// <summary>A skills folder that isn't there has no skills.</summary>
     [Test]
     public void NoSkillsFolder_HasNoSkills() =>
-        Assert.That(SkillLibrary.Read(Path.Combine(_skills, "none")).Approved, Is.Empty);
+        Assert.That(SkillLibrary.Read(Path.Combine(_skills, "none"), AnsweringRunner.Of("2")).Approved, Is.Empty);
 
     /// <summary>What state a found skill is in, or none.</summary>
     private static SkillState? StateOf(Skill? skill) => skill?.State;
@@ -300,6 +304,34 @@ public class SkillLibraryTests
             notInstalled = null;
             return new ProcessRunner.Result(0, "3", false);
         };
+
+    /// <summary>
+    /// The owner proves a draft it is asked to keep with its own runner: one whose example fails keeps nothing, and
+    /// one that runs cleanly is the draft waiting.
+    /// </summary>
+    [Test]
+    public async Task ADraft_IsProvedByTheOwnersRunner_BeforeItIsKept()
+    {
+        var failing = new SkillRunner((ScriptLanguage _, string _, string _, TimeSpan _, out string? notInstalled) =>
+        {
+            notInstalled = null;
+            return new ProcessRunner.Result(1, "Traceback", false);
+        }, new HostLimits());
+        var refusing = SkillLibrary.Read(_skills, failing);
+        var proving = SkillLibrary.Read(_skills, AnsweringRunner.Of("3"));
+
+        var refused = await refusing.DraftAsync(NewLineCount(), CancellationToken.None);
+        bool keptAfterRefusal = await refusing.HashOfAsync("line-count", CancellationToken.None) is not null;
+        var kept = await proving.DraftAsync(NewLineCount(), CancellationToken.None);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(refused.Succeeded, Is.False, refused.Text);
+            Assert.That(keptAfterRefusal, Is.False);
+            Assert.That(kept.Succeeded, Is.True, kept.Text);
+            Assert.That(proving.HashOf("line-count"), Is.Not.Null);
+        });
+    }
 
     /// <summary>A skill's folder, good unless told to leave out its parameters.</summary>
     private void Skill(string folder, bool withParameters = true)

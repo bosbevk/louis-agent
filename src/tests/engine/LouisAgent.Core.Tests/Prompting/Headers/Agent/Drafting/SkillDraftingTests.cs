@@ -3,8 +3,10 @@ using LouisAgent.Abstractions.Tools;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Prompting.Headers.Agent.Drafting;
 using LouisAgent.Core.Prompting.Headers.Agent.Library;
+using LouisAgent.Core.Prompting.Headers.Agent.Library.Owner;
 using LouisAgent.Core.Prompting.Headers.Agent.Running;
 using LouisAgent.Core.Prompting.Languages;
+using LouisAgent.Core.Tests.Prompting.Headers.Agent.Running;
 
 namespace LouisAgent.Core.Tests.Prompting.Headers.Agent.Drafting;
 
@@ -244,7 +246,7 @@ public class SkillDraftingTests
 
     /// <summary>Drafting into this test's skills folder, its scripts run by this.</summary>
     private SkillDrafting Drafting(ScriptRun run) =>
-        new(SkillLibrary.Read(_skills), new SkillRunner(run, new HostLimits()));
+        new(SkillLibrary.Read(_skills, AnsweringRunner.Of("2")), new SkillRunner(run, new HostLimits()));
 
     /// <summary>A script run that prints this and ends cleanly.</summary>
     private static ScriptRun Answering(string output) =>

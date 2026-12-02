@@ -106,7 +106,7 @@ public class UsageSessionTests
         }
 
         Assert.That(session.Records.Select(r => r.Turn), Is.EqualTo(new int?[] { 1, 2 }));
-        Assert.That(engine.HandleUserCommand("/usage", session.Records),
+        Assert.That(await engine.HandleUserCommandAsync("/usage", session.Records),
             Does.StartWith("Session usage: 2 requests · 2.2k tokens"));
     }
 

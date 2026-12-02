@@ -65,8 +65,8 @@ public class UseSkillTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(arguments.TryGetProperty("type", out var type) ? type.GetString() : "none", Is.EqualTo("object"),
-                arguments.GetRawText());
+            string kind = arguments.TryGetProperty("type", out var type) ? type.GetString() ?? "" : "none";
+            Assert.That(kind, Is.EqualTo("object"), arguments.GetRawText());
             Assert.That(arguments.TryGetProperty("default", out _), Is.False, arguments.GetRawText());
             Assert.That(schema.GetProperty("required").EnumerateArray().Select(r => r.GetString()),
                 Is.EqualTo(new[] { "name" }));
@@ -86,7 +86,7 @@ public class UseSkillTests
         await engine.ProcessPromptAsync(open, "hi");
 
         Skill("line-count");
-        engine.ReloadSkills();
+        await engine.ReloadSkillsAsync();
         await engine.ProcessPromptAsync(open, "again");
         await engine.ProcessPromptAsync(engine.StartConversation(), "hi");
 
@@ -140,7 +140,8 @@ public class UseSkillTests
     /// <summary>The model reads a skill through the door by its name alone.</summary>
     [Test]
     public async Task TheDoor_ReadsASkill_ByItsName() =>
-        Assert.That(await Read("word-count", engine => engine.StartConversation()), Does.Contain("Give it a text."));
+        Assert.That(await Read("word-count", engine => Task.FromResult(engine.StartConversation())),
+            Does.Contain("Give it a text."));
 
     /// <summary>A chat reaches its own draft through the door; another chat doesn't.</summary>
     [Test]
@@ -148,14 +149,15 @@ public class UseSkillTests
     {
         Skill(Path.Combine("drafts", "line-count"));
 
-        string mine = await Read("line-count", engine =>
+        string mine = await Read("line-count", async engine =>
         {
             var chat = engine.StartConversation();
             chat.AwaitDecision("line-count");
-            engine.DecideSkill(chat, "line-count", SkillDecision.ThisChatOnly, engine.DraftHash("line-count"));
+            string? waiting = await engine.DraftHashAsync("line-count");
+            await engine.DecideSkillAsync(chat, "line-count", SkillDecision.ThisChatOnly, waiting);
             return chat;
         });
-        string theirs = await Read("line-count", engine => engine.StartConversation());
+        string theirs = await Read("line-count", engine => Task.FromResult(engine.StartConversation()));
 
         Assert.Multiple(() =>
         {
@@ -165,7 +167,7 @@ public class UseSkillTests
     }
 
     /// <summary>What the door answered when the model, in this chat, asked to read this skill.</summary>
-    private async Task<string> Read(string name, Func<AgentEngine, Conversation> chatOf)
+    private async Task<string> Read(string name, Func<AgentEngine, Task<Conversation>> chatOf)
     {
         var call = new FunctionCallContent("c1", "UseSkill", new Dictionary<string, object?> { ["name"] = name });
         var model = new FakeChatClient(
@@ -173,7 +175,7 @@ public class UseSkillTests
             messages => Say(messages.Last().Contents.OfType<FunctionResultContent>().Single().Result!.ToString()!));
         var engine = Engine(model);
 
-        return await engine.ProcessPromptAsync(chatOf(engine), "read it");
+        return await engine.ProcessPromptAsync(await chatOf(engine), "read it");
     }
 
     /// <summary>An engine on this test's skills folder.</summary>

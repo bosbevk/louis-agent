@@ -3,8 +3,10 @@ using LouisAgent.Abstractions.Tools;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Prompting.Headers.Agent.Door;
 using LouisAgent.Core.Prompting.Headers.Agent.Library;
+using LouisAgent.Core.Prompting.Headers.Agent.Library.Owner;
 using LouisAgent.Core.Prompting.Headers.Agent.Running;
 using LouisAgent.Core.Prompting.Languages;
+using LouisAgent.Core.Tests.Prompting.Headers.Agent.Running;
 
 namespace LouisAgent.Core.Tests.Prompting.Headers.Agent.Door;
 
@@ -37,9 +39,9 @@ public class SkillDoorTests
 
     /// <summary>A name alone reads the skill: what it does, how to use it, its parameters and its example.</summary>
     [Test]
-    public void ANameAlone_ReadsTheSkill()
+    public async Task ANameAlone_ReadsTheSkill()
     {
-        string read = Door().Use("word-count", null, NoDrafts);
+        string read = await Door().UseAsync("word-count", null, NoDrafts);
 
         Assert.That(read, Does.Contain("Counts words.").And.Contain("Give it a text.").And.Contain("\"required\"")
             .And.Contain("\"one two\""));
@@ -47,26 +49,26 @@ public class SkillDoorTests
 
     /// <summary>A good call runs the skill and answers what it printed.</summary>
     [Test]
-    public void AGoodCall_RunsTheSkill() =>
-        Assert.That(Door().Use("word-count", Json("""{ "text": "a b" }"""), NoDrafts), Is.EqualTo("2"));
+    public async Task AGoodCall_RunsTheSkill() =>
+        Assert.That(await Door().UseAsync("word-count", Json("""{ "text": "a b" }"""), NoDrafts), Is.EqualTo("2"));
 
     /// <summary>A call that doesn't fit says each problem and gives the parameters, and nothing runs.</summary>
     [Test]
-    public void ACallThatDoesntFit_SaysWhy_AndGivesTheParameters()
+    public async Task ACallThatDoesntFit_SaysWhy_AndGivesTheParameters()
     {
-        string answer = Door().Use("word-count", Json("{}"), NoDrafts);
+        string answer = await Door().UseAsync("word-count", Json("{}"), NoDrafts);
 
         Assert.That(answer, Does.Contain("'text'").And.Contain("\"properties\"").And.Not.EqualTo("2"));
     }
 
     /// <summary>A name the chat can't use lists the ones it can: the approved skills and its own drafts.</summary>
     [Test]
-    public void AnUnknownName_ListsWhatThisChatMayUse()
+    public async Task AnUnknownName_ListsWhatThisChatMayUse()
     {
         Skill(Path.Combine("drafts", "line-count"));
         var mine = new Dictionary<string, SkillDraftHash> { ["line-count"] = new("0") };
 
-        string answer = Door().Use("letter-count", null, mine);
+        string answer = await Door().UseAsync("letter-count", null, mine);
 
         Assert.That(answer, Does.Contain("letter-count").And.Contain("word-count").And.Contain("line-count"));
     }
@@ -76,12 +78,12 @@ public class SkillDoorTests
     /// folder holds.
     /// </summary>
     [Test]
-    public void TheBuiltInWriteASkill_IsReadByItsName() =>
-        Assert.That(Door().Use("write-a-skill", null, NoDrafts),
+    public async Task TheBuiltInWriteASkill_IsReadByItsName() =>
+        Assert.That(await Door().UseAsync("write-a-skill", null, NoDrafts),
             Does.Contain("reads its arguments as one JSON object from stdin"));
 
     /// <summary>The door over this test's skills, every script answering 2.</summary>
-    private SkillDoor Door() => new(SkillLibrary.Read(_skills), new SkillRunner(
+    private SkillDoor Door() => new(SkillLibrary.Read(_skills, AnsweringRunner.Of("2")), new SkillRunner(
         (ScriptLanguage _, string _, string _, TimeSpan _, out string? notInstalled) =>
         {
             notInstalled = null;

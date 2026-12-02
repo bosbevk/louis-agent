@@ -5,6 +5,7 @@ using LouisAgent.Abstractions.Prompts;
 using LouisAgent.Choices;
 using LouisAgent.Core.Prompting.Headers.Agent.Arguments;
 using LouisAgent.Core.Prompting.Headers.Agent.Library;
+using LouisAgent.Core.Prompting.Headers.Agent.Library.Owner;
 using LouisAgent.Core.Prompting.Headers.Agent.Reading;
 using LouisAgent.Core.Prompting.Headers.Agent.Running;
 using LouisAgent.Core.Prompting.Messages;

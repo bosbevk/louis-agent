@@ -13,7 +13,7 @@ namespace LouisAgent.Core.Agent.EngineTools.Skills;
 /// The reload is the engine's library's, handed in, so this class knows nothing of where the folder is. The system
 /// prompt isn't read again: all of it is built in, so a reload would give the same text.
 /// </remarks>
-internal sealed class SkillReloadTools(Action reloadLibrary)
+internal sealed class SkillReloadTools(Func<CancellationToken, Task> reloadLibrary)
 {
     /// <summary>Reads the skills folder again.</summary>
     [Description("""
@@ -21,9 +21,9 @@ internal sealed class SkillReloadTools(Action reloadLibrary)
                  (by the user, or by another tool): UseSkill reaches it now, and the next chat lists it.
                  """)]
     [ToolEffect(Destructive = false, Idempotent = true, OpenWorld = false)]
-    public string ReloadSkills()
+    public async Task<string> ReloadSkills(CancellationToken cancellationToken = default)
     {
-        reloadLibrary();
+        await reloadLibrary(cancellationToken);
         return MessageText.Format(AgentToolMessage.SkillsReloaded);
     }
 }

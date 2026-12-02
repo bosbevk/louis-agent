@@ -2,13 +2,15 @@ using LouisAgent.Abstractions.Logging;
 using LouisAgent.Abstractions.Prompts;
 using LouisAgent.Choices;
 using LouisAgent.Core.Logging;
+using LouisAgent.Core.Prompting.Headers.Agent.Drafting;
 using LouisAgent.Core.Prompting.Headers.Agent.Reading;
+using LouisAgent.Core.Prompting.Headers.Agent.Running;
 using LouisAgent.Core.Prompting.Messages;
 using LouisAgent.Core.Prompting.Messages.Holes.Library;
 using LouisAgent.SessionStream.Wire.Replies.Skills;
 using Microsoft.Extensions.Logging;
 
-namespace LouisAgent.Core.Prompting.Headers.Agent.Library;
+namespace LouisAgent.Core.Prompting.Headers.Agent.Library.Owner;
 
 /// <summary>
 /// The skills an engine has: every skill folder in the skills folder but <c>drafts/</c>, approved, in name
@@ -24,18 +26,22 @@ namespace LouisAgent.Core.Prompting.Headers.Agent.Library;
 /// </remarks>
 /// <seealso href="https://agentskills.io/specification">Agent Skills: the specification</seealso>
 /// <seealso href="https://martinfowler.com/eaaCatalog/optimisticOfflineLock.html">Fowler: Optimistic Offline Lock</seealso>
-public sealed class SkillLibrary
+public sealed class SkillLibrary : ISkillLibrary
 {
     private static readonly ILogger Log = AgentLogging.For<SkillLibrary>();
 
     private readonly string _skillsFolder;
 
+    /// <summary>What runs a drafted skill's script, so a draft is proved here before it is published.</summary>
+    private readonly SkillRunner _prover;
+
     /// <summary>Held while a draft is published, checked and decided on, or dropped.</summary>
     private readonly Lock _drafts = new();
 
-    private SkillLibrary(string skillsFolder)
+    private SkillLibrary(string skillsFolder, SkillRunner prover)
     {
         _skillsFolder = skillsFolder;
+        _prover = prover;
         StagingSweep.Sweep(skillsFolder, TimeProvider.System);
         Approved = SkillsIn(skillsFolder, SkillState.Approved);
     }
@@ -223,11 +229,53 @@ public sealed class SkillLibrary
         _ => SkillDecisionStatus.Changed
     };
 
-    /// <summary>The library of this skills folder; an empty one when the folder isn't there.</summary>
-    public static SkillLibrary Read(string skillsFolder) => new(skillsFolder);
+    /// <summary>The library of this skills folder, proving drafts with this runner; empty with no folder.</summary>
+    public static SkillLibrary Read(string skillsFolder, SkillRunner prover) => new(skillsFolder, prover);
 
     /// <summary>The library of this skills folder, read when first asked for; none has no skills.</summary>
-    public static Lazy<SkillLibrary> ReadWhenNeeded(string? skillsFolder) => new(() => Read(skillsFolder ?? ""));
+    public static Lazy<ISkillLibrary> ReadWhenNeeded(string? skillsFolder, SkillRunner prover) =>
+        new(() => Read(skillsFolder ?? "", prover));
+
+    /// <inheritdoc />
+    public Task<IReadOnlyList<Skill>> DraftsAsync(CancellationToken cancellationToken) => Task.FromResult(Drafts);
+
+    /// <inheritdoc />
+    public Task<SkillDraftHash?> HashOfAsync(string name, CancellationToken cancellationToken) =>
+        Task.FromResult(HashOf(name));
+
+    /// <inheritdoc />
+    public Task<T?> ReadDraftAsync<T>(string name, Func<Skill, SkillDraftHash, T> read,
+        CancellationToken cancellationToken) where T : class =>
+        Task.FromResult(ReadDraft(name, read));
+
+    /// <inheritdoc />
+    public Task<SkillAnswer> DraftAsync(SkillDraft draft, CancellationToken cancellationToken) =>
+        Task.FromResult(new SkillDrafting(this, _prover).Draft(draft));
+
+    /// <inheritdoc />
+    public Task<SkillDecisionStatus> ApproveAsync(string name, string? hash, CancellationToken cancellationToken) =>
+        Task.FromResult(Approve(name, hash));
+
+    /// <inheritdoc />
+    public Task<SkillDecisionStatus> KeepAsync(string name, string? hash, Action<SkillDraftHash> keep,
+        CancellationToken cancellationToken) =>
+        Task.FromResult(Keep(name, hash, keep));
+
+    /// <inheritdoc />
+    public Task<SkillDecisionStatus> RejectAsync(string name, CancellationToken cancellationToken) =>
+        Task.FromResult(Reject(name));
+
+    /// <inheritdoc />
+    public Task<T> UseAsync<T>(string name, IReadOnlyDictionary<string, SkillDraftHash> ownDrafts,
+        Func<Skill?, T> use, CancellationToken cancellationToken) =>
+        Task.FromResult(Use(name, ownDrafts, use));
+
+    /// <inheritdoc />
+    public Task ReloadAsync(CancellationToken cancellationToken)
+    {
+        Reload();
+        return Task.CompletedTask;
+    }
 
     /// <summary>
     /// The skills in a folder, by name: every folder holding a <c>SKILL.md</c>, the drafts folder left out; a skill

@@ -82,7 +82,7 @@ public class SkillDecisionsTests
         var chat = engine.StartConversation();
         chat.AwaitDecision(Draft);
 
-        var receipt = engine.DecideSkill(chat, Draft, SkillDecision.ThisChatOnly, Hash());
+        var receipt = await engine.DecideSkillAsync(chat, Draft, SkillDecision.ThisChatOnly, Hash());
         string mine = await ReadAsync(engine, chat);
         string theirs = await ReadAsync(engine, engine.StartConversation());
 
@@ -103,7 +103,7 @@ public class SkillDecisionsTests
         var chat = engine.StartConversation();
         chat.AwaitDecision(Draft);
 
-        var receipt = engine.DecideSkill(chat, Draft, SkillDecision.Approved, Hash());
+        var receipt = await engine.DecideSkillAsync(chat, Draft, SkillDecision.Approved, Hash());
         string theirs = await ReadAsync(engine, engine.StartConversation());
 
         Assert.Multiple(() =>
@@ -122,7 +122,7 @@ public class SkillDecisionsTests
         var chat = engine.StartConversation();
         chat.AwaitDecision(Draft);
 
-        var receipt = engine.DecideSkill(chat, Draft, SkillDecision.Rejected, Hash());
+        var receipt = await engine.DecideSkillAsync(chat, Draft, SkillDecision.Rejected, Hash());
         string mine = await ReadAsync(engine, chat);
 
         Assert.Multiple(() =>
@@ -138,15 +138,15 @@ public class SkillDecisionsTests
     /// decision, typed or pressed, is refused the same way.
     /// </summary>
     [Test]
-    public void TheTypedCommand_AndTheButton_AreOneOperation()
+    public async Task TheTypedCommand_AndTheButton_AreOneOperation()
     {
         var engine = Engine();
         var chat = engine.StartConversation();
         chat.AwaitDecision(Draft);
 
-        engine.HandleUserCommand($"/approve {Draft} {Hash()}", null, chat);
-        var pressedAfter = engine.DecideSkill(chat, Draft, SkillDecision.Rejected, Hash());
-        string typedAfter = engine.HandleUserCommand($"/reject {Draft}", null, chat) ?? "";
+        await engine.HandleUserCommandAsync($"/approve {Draft} {Hash()}", null, chat);
+        var pressedAfter = await engine.DecideSkillAsync(chat, Draft, SkillDecision.Rejected, Hash());
+        string typedAfter = await engine.HandleUserCommandAsync($"/reject {Draft}", null, chat) ?? "";
 
         Assert.Multiple(() =>
         {
@@ -158,13 +158,14 @@ public class SkillDecisionsTests
 
     /// <summary>Only this chat, asked by a chat that didn't make the skill, is refused, and it keeps waiting.</summary>
     [Test]
-    public void OnlyThisChat_FromAnotherChat_IsRefused()
+    public async Task OnlyThisChat_FromAnotherChat_IsRefused()
     {
         var engine = Engine();
         var chat = engine.StartConversation();
         chat.AwaitDecision(Draft);
 
-        var receipt = engine.DecideSkill(engine.StartConversation(), Draft, SkillDecision.ThisChatOnly, Hash());
+        var receipt = await engine.DecideSkillAsync(engine.StartConversation(), Draft, SkillDecision.ThisChatOnly,
+            Hash());
 
         Assert.Multiple(() =>
         {
@@ -178,16 +179,16 @@ public class SkillDecisionsTests
     /// version waiting keeps it.
     /// </summary>
     [Test]
-    public void OnlyThisChat_OnAnotherChatsNewerDraft_IsRefused()
+    public async Task OnlyThisChat_OnAnotherChatsNewerDraft_IsRefused()
     {
         var engine = Engine();
         var keeper = engine.StartConversation();
         keeper.AwaitDecision(Draft);
-        engine.DecideSkill(keeper, Draft, SkillDecision.ThisChatOnly, Hash());
+        await engine.DecideSkillAsync(keeper, Draft, SkillDecision.ThisChatOnly, Hash());
         File.WriteAllText(Path.Combine(_skills, "drafts", Draft, "scripts", "run.py"), "print(3)");
         engine.StartConversation().AwaitDecision(Draft);
 
-        var receipt = engine.DecideSkill(keeper, Draft, SkillDecision.ThisChatOnly, Hash());
+        var receipt = await engine.DecideSkillAsync(keeper, Draft, SkillDecision.ThisChatOnly, Hash());
 
         Assert.That(receipt.Status, Is.EqualTo(SkillDecisionStatus.NotThisChats));
     }
@@ -206,7 +207,7 @@ public class SkillDecisionsTests
         string shown = Hash();
         File.WriteAllText(Path.Combine(_skills, "drafts", Draft, "scripts", "run.py"), "print(3)");
 
-        var receipt = engine.DecideSkill(chat, Draft, decision, shown);
+        var receipt = await engine.DecideSkillAsync(chat, Draft, decision, shown);
         string mine = await ReadAsync(engine, chat);
 
         Assert.Multiple(() =>

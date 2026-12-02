@@ -138,9 +138,9 @@ internal sealed class ApprovalHandlers(AgentHostContext host)
         if (HashMissing(request, decision))
             return ApiErrors.BadRequest(MessageText.Format(ApiApprovalText.SkillHashMissing));
         // Held under the turn's lock, as an answer is, so a decision never meets a turn halfway.
-        if (!session.TryWhileIdle(
-                () => session.Engine.DecideSkill(session.Conversation, name, decision, request.Hash), out var receipt))
-            return SessionHandlers.RefuseBusy(session);
+        var receipt = await session.WhileIdleAsync(() =>
+            session.Engine.DecideSkillAsync(session.Conversation, name, decision, request.Hash, http.RequestAborted));
+        if (receipt is null) return SessionHandlers.RefuseBusy(session);
 
         return receipt.Status switch
         {

@@ -41,19 +41,21 @@ internal sealed class SkillDoorTools(Func<SkillDoor> door)
                  The approved skills:
                  """)]
     [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
-    public string UseSkill(
+    public async Task<string> UseSkill(
         [Description("The skill's name, as listed, or as you made it in this chat.")]
         string name,
         [Description("A JSON object of the skill's parameters, to run it; leave it out to read the skill.")]
-        [JsonObjectValue] JsonElement? arguments = null)
+        [JsonObjectValue] JsonElement? arguments = null,
+        CancellationToken cancellationToken = default)
     {
         // A draft this chat made can't be used until the person decides about it.
-        if (door().Awaits(name, TurnTools.Current?.Chat.DraftsAwaitingDecision ?? NoDrafts))
+        var awaiting = TurnTools.Current?.Chat.DraftsAwaitingDecision ?? NoDrafts;
+        if (await door().AwaitsAsync(name, awaiting, cancellationToken))
         {
             var waiting = new DraftDecidedHoles(name);
             return MessageText.Format(SkillToolMessage.DraftAwaitsDecision, waiting);
         }
 
-        return door().Use(name, arguments, TurnTools.Current?.Drafts ?? NoneKept);
+        return await door().UseAsync(name, arguments, TurnTools.Current?.Drafts ?? NoneKept, cancellationToken);
     }
 }

@@ -1,4 +1,4 @@
-namespace LouisAgent.Core.Prompting.Headers.Agent.Library;
+namespace LouisAgent.Core.Prompting.Headers.Agent.Library.Owner;
 
 /// <summary>
 /// Clears the folders drafts were proved in that a crash left behind. Only one untouched for an hour goes, since

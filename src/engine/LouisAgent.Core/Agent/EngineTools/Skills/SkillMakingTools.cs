@@ -2,6 +2,7 @@ using System.ComponentModel;
 using LouisAgent.Abstractions.Tools;
 using LouisAgent.Core.Agent.Turns;
 using LouisAgent.Core.Prompting.Headers.Agent.Drafting;
+using LouisAgent.Core.Prompting.Headers.Agent.Library;
 
 namespace LouisAgent.Core.Agent.EngineTools.Skills;
 
@@ -12,10 +13,10 @@ namespace LouisAgent.Core.Agent.EngineTools.Skills;
 /// </summary>
 /// <remarks>
 /// The chat comes from the running turn's scope (<see cref="TurnTools"/>, an Ambient Context), as the door's does. The
-/// drafting is made when first used, as the engine's skills folder is set after it is built.
+/// library is asked for when first used, as the engine's skills folder is set after it is built.
 /// </remarks>
 /// <seealso href="https://agentskills.io/specification">Agent Skills: the specification</seealso>
-internal sealed class SkillMakingTools(Func<SkillDrafting> drafting)
+internal sealed class SkillMakingTools(Func<ISkillLibrary> library)
 {
     /// <summary>Makes a skill, proved by its example, as this chat's draft.</summary>
     [Description("""
@@ -26,11 +27,12 @@ internal sealed class SkillMakingTools(Func<SkillDrafting> drafting)
                  is kept and the answer says what to fix.
                  """)]
     [ToolEffect(Destructive = true, Idempotent = false, OpenWorld = true)]
-    public string CreateSkill(
+    public async Task<string> CreateSkill(
         [Description("The skill: its name, its SKILL.md, its parameters, its script and one example call.")]
-        SkillDraft draft)
+        SkillDraft draft,
+        CancellationToken cancellationToken = default)
     {
-        var answer = drafting().Draft(draft);
+        var answer = await library().DraftAsync(draft, cancellationToken);
         if (answer.Succeeded) TurnTools.Current?.Chat.AwaitDecision(draft.Name);
         return answer.Text;
     }

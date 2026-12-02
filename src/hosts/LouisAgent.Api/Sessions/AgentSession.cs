@@ -263,6 +263,23 @@ internal sealed class AgentSession(
         }
     }
 
+    /// <summary>
+    /// Does this awaited work while no turn runs, holding the turn's lock as <see cref="TryWhileIdle{T}"/> does;
+    /// none, and nothing done, while a turn runs.
+    /// </summary>
+    public async Task<T?> WhileIdleAsync<T>(Func<Task<T>> work) where T : class
+    {
+        if (!_turnLock.Wait(0)) return null;
+        try
+        {
+            return await work();
+        }
+        finally
+        {
+            _turnLock.Release();
+        }
+    }
+
     /// <summary>Ends the turn this session began, so the next one may start.</summary>
     public void EndTurn(CancellationTokenSource turn)
     {

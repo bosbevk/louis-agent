@@ -63,9 +63,10 @@ public class AgentEngineFactorySkillsTests
             var factory = Factory(skills, model);
             var first = factory.GetOrCreate([CoreToolset.Skills.Wire()]);
             var second = factory.GetOrCreate([CoreToolset.Skills.Wire(), TestToolset.Web.Wire()]);
-            string hash = second.DraftHash("line-count")!;
+            string hash = (await second.DraftHashAsync("line-count"))!;
 
-            var receipt = first.DecideSkill(first.StartConversation(), "line-count", SkillDecision.Approved, hash);
+            var receipt = await first.DecideSkillAsync(first.StartConversation(), "line-count",
+                SkillDecision.Approved, hash);
             await second.ProcessPromptAsync(second.StartConversation(), "hi");
 
             Assert.Multiple(() =>

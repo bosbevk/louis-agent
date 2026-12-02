@@ -40,6 +40,11 @@ public sealed class SkillRunner(ScriptRun run, HostLimits limits)
                 _ => throw new ArgumentOutOfRangeException(nameof(language), language, null)
             }, limits);
 
+    /// <summary>A runner whose scripts run in this workspace, with the interpreters the host was given.</summary>
+    public static SkillRunner For(string workspaceRoot, ScriptInterpreters scripts, HostLimits limits) =>
+        For(new PythonRunner(workspaceRoot, scripts), new PowerShellRunner(workspaceRoot, scripts),
+            new BashRunner(workspaceRoot, scripts), limits);
+
     /// <summary>What the skill's script answered to these arguments.</summary>
     public SkillAnswer Run(Skill skill, JsonElement arguments)
     {

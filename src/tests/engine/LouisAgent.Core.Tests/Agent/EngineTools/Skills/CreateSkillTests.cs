@@ -7,9 +7,11 @@ using LouisAgent.Core.Agent.Tools;
 using LouisAgent.Core.Agent.Turns;
 using LouisAgent.Core.Prompting.Headers.Agent.Drafting;
 using LouisAgent.Core.Prompting.Headers.Agent.Library;
+using LouisAgent.Core.Prompting.Headers.Agent.Library.Owner;
 using LouisAgent.Core.Prompting.Headers.Agent.Running;
 using LouisAgent.Core.Prompting.Languages;
 using Microsoft.Extensions.AI;
+using LouisAgent.Core.Tests.Prompting.Headers.Agent.Running;
 
 namespace LouisAgent.Core.Tests.Agent.EngineTools.Skills;
 
@@ -42,14 +44,14 @@ public class CreateSkillTests
     /// decision.
     /// </summary>
     [Test]
-    public void AProvedSkill_IsDrafted_AsThisChats_AndWaits()
+    public async Task AProvedSkill_IsDrafted_AsThisChats_AndWaits()
     {
         var chat = new Conversation([]);
         using var turn = TurnTools.Begin([], chat);
 
         var draft = new SkillDraft("word-count", SkillFile, Parameters, "print(2)", Example);
 
-        string reply = Tools().CreateSkill(draft);
+        string reply = await Tools().CreateSkill(draft);
 
         Assert.Multiple(() =>
         {
@@ -60,14 +62,14 @@ public class CreateSkillTests
 
     /// <summary>A skill that isn't proved is noted nowhere.</summary>
     [Test]
-    public void ASkillNotProved_IsNotNoted()
+    public async Task ASkillNotProved_IsNotNoted()
     {
         var chat = new Conversation([]);
         using var turn = TurnTools.Begin([], chat);
 
         var misnamed = new SkillDraft("Word Count", SkillFile, Parameters, "print(2)", Example);
 
-        Tools().CreateSkill(misnamed);
+        await Tools().CreateSkill(misnamed);
 
         Assert.Multiple(() =>
         {
@@ -178,10 +180,9 @@ public class CreateSkillTests
     }
 
     /// <summary>The tool over this test's skills folder, every script answering 2.</summary>
-    private SkillMakingTools Tools() => new(() => new SkillDrafting(SkillLibrary.Read(_skills),
-        new SkillRunner((ScriptLanguage _, string _, string _, TimeSpan _, out string? notInstalled) =>
-        {
-            notInstalled = null;
-            return new ProcessRunner.Result(0, "2", false);
-        }, new HostLimits())));
+    private SkillMakingTools Tools()
+    {
+        var library = SkillLibrary.Read(_skills, AnsweringRunner.Of("2"));
+        return new SkillMakingTools(() => library);
+    }
 }

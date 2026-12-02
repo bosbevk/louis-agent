@@ -338,12 +338,12 @@ public class AgentEngineFactoryTests
 
     /// <summary>An engine's prompt holds only its toolsets' guides, and a reload keeps them so.</summary>
     [Test]
-    public void AnEngine_HasOnlyItsToolsetsGuides_AndReloadingKeepsThem()
+    public async Task AnEngine_HasOnlyItsToolsetsGuides_AndReloadingKeepsThem()
     {
         var engine = Factory().GetOrCreate([TestToolset.Files.Wire(), CoreToolset.Skills.Wire()]);
 
         Assert.That(engine.SkillDocumentation, Does.Contain("# Files Skills").And.Not.Contain("# Python Skills"));
-        engine.ReloadSkills();
+        await engine.ReloadSkillsAsync();
         Assert.That(engine.SkillDocumentation, Does.Contain("# Files Skills").And.Not.Contain("# Python Skills"));
     }
 

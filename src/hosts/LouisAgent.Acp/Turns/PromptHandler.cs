@@ -128,8 +128,8 @@ internal sealed class PromptHandler(
     private async Task AnswerAsync(string sessionId, AcpSession session, string prompt, CancellationToken turn,
         CancellationToken server)
     {
-        if (agent.HandleUserCommand(prompt, agent.RecordsUsage ? session.Usage.Records : null,
-                session.Conversation) is { } commandReply)
+        if (await agent.HandleUserCommandAsync(prompt, agent.RecordsUsage ? session.Usage.Records : null,
+                session.Conversation, turn) is { } commandReply)
         {
             await relay.MessageChunkAsync(sessionId, NewMessageId(), commandReply, server);
             return;

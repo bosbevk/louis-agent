@@ -15,29 +15,34 @@ namespace LouisAgent.Core.Prompting.Headers.Agent.Door;
 /// doesn't fit says each problem and gives the parameters, and a name the chat can't use lists the ones it can.
 /// </summary>
 /// <remarks>
-/// One door rather than a tool per skill (Louis's pick, 2026-11-26): Claude Code reaches every skill through one
-/// <c>Skill</c> tool, and a model picks the wrong tool more often as the list grows, so the chat's tool list stays the
-/// size it is however many skills there are. Reading on demand is the Agent Skills spec's progressive disclosure.
+/// One door rather than a tool per skill: Claude Code reaches every skill through one <c>Skill</c> tool, and a model
+/// picks the wrong tool more often as the list grows, so the chat's tool list stays the size it is however many
+/// skills there are. Reading on demand is the Agent Skills spec's progressive disclosure.
 /// </remarks>
 /// <seealso href="https://mikhail.io/2025/10/claude-code-skills/">Inside Claude Code's skills</seealso>
 /// <seealso href="https://agentskills.io/specification">Agent Skills: the specification</seealso>
-public sealed class SkillDoor(SkillLibrary library, SkillRunner runner)
+public sealed class SkillDoor(ISkillLibrary library, SkillRunner runner)
 {
     /// <summary>
     /// This chat's draft still waits for the person's decision: the chat is waiting on it, and it is still a draft,
     /// not approved or dropped since from another chat.
     /// </summary>
-    public bool Awaits(string name, IReadOnlySet<string> awaiting) => awaiting.Contains(name) && library.IsDraft(name);
+    public async Task<bool> AwaitsAsync(string name, IReadOnlySet<string> awaiting,
+        CancellationToken cancellationToken = default) =>
+        awaiting.Contains(name) && await library.HashOfAsync(name, cancellationToken) is not null;
 
     /// <summary>The skill read, when no arguments are given, or run with them.</summary>
     /// <param name="name">The skill's name.</param>
     /// <param name="arguments">The call's arguments; none to read the skill instead.</param>
     /// <param name="ownDrafts">The drafts the asking chat kept, each with the hash of the version it kept.</param>
-    public string Use(string name, JsonElement? arguments, IReadOnlyDictionary<string, SkillDraftHash> ownDrafts)
+    /// <param name="cancellationToken">Ends the wait for the skills' owner.</param>
+    public async Task<string> UseAsync(string name, JsonElement? arguments,
+        IReadOnlyDictionary<string, SkillDraftHash> ownDrafts, CancellationToken cancellationToken = default)
     {
         try
         {
-            return library.Use(name, ownDrafts, skill => Answer(name, skill, arguments, ownDrafts));
+            return await library.UseAsync(name, ownDrafts, skill => Answer(name, skill, arguments, ownDrafts),
+                cancellationToken);
         }
         catch (SkillRefusedException refused)
         {
