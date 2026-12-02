@@ -17,12 +17,12 @@
 | Kind | Done | Open |
 |---|---|---|
 | Features (`F`) | 196 | 79 |
-| Fixes (`FX`) | 312 | 10 |
+| Fixes (`FX`) | 312 | 11 |
 | Cleanups (`CL`) | 60 | 33 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
 
-## Open (122)
+## Open (123)
 
 The open rows are in build order. The focus is the framework, getting it ready for the bill checker, its first app,
 as [the roadmap](../../ROADMAP.md) says, and Puls is sidelined until further notice. So the framework's track and
@@ -38,6 +38,7 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | Id | What | Phase |
 |---|---|---|
 | FX326 | CreateSkill's `example` has no type in its schema and `parameters` is text described as an object, so the model sends the example as text (refused without its own problems) and the parameters as an object (a binding error): both become JSON objects typed in the schema, and either sent as text is said precisely | Now, first after F41 |
+| FX329 | One process owns the skills folder: every engine outside the API asks the API's library, and a skill runs only from a snapshot of the version named by its hash | Now, in FX326's pull request |
 | FX327 | The demo's compose stack gives its API's self-peer no `Agent:DefaultPeerApiKey`, so every `AskAgent` the triage agent sends its investigator in the container gets 401 | Now, after FX326 |
 | FX310 | The lock rule's test sees all of the rule: top-level statements, Monitor, a blocking SemaphoreSlim.Wait() | Now, after FX309 |
 | F42 | Safety and audit; its audit line the one record of what an agent did | Now, after F41, before F39 |

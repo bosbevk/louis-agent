@@ -1,0 +1,27 @@
+{
+  "kind": "flow",
+  "type": "deployment",
+  "title": "FX329 one process owns the skills: where the skills live",
+  "caption": "Only the API's container mounts the skills volume; the other hosts ask the API, and every script runs as a user with no write on it.",
+  "flow": {
+    "nodes": [
+      { "id": "api", "icon": "server", "tone": "green", "label": "api\nthe skills' owner (steps 2-4)", "group": "Docker" },
+      { "id": "volume", "icon": "database", "tone": "amber", "shape": "data", "label": "skills volume\nseeded once (steps 7-8)", "group": "Docker" },
+      { "id": "mcp", "icon": "server", "tone": "green", "label": "mcp-server\na proxy (steps 5-6)", "group": "Docker" },
+      { "id": "acp", "icon": "server", "tone": "green", "label": "acp-server\na proxy (steps 5-6)", "group": "Docker" },
+      { "id": "agent", "icon": "server", "tone": "green", "label": "local-agent\na proxy (steps 5-6)", "group": "Docker" },
+      { "id": "script", "icon": "terminal", "tone": "red", "label": "a skill's script\nruns as RunAs (step 1)", "group": "Docker" },
+      { "id": "repo", "icon": "folder", "tone": "amber", "shape": "data", "label": "the repo's skills\nthe seed" }
+    ],
+    "edges": [
+      { "from": "api", "to": "volume", "word": "reads, writes" },
+      { "from": "mcp", "to": "api", "word": "/v1/skills" },
+      { "from": "acp", "to": "api", "word": "/v1/skills" },
+      { "from": "agent", "to": "api", "word": "/v1/skills" },
+      { "from": "api", "to": "script", "word": "a snapshot", "style": "dashed" },
+      { "from": "repo", "to": "volume", "word": "seed", "style": "dashed" }
+    ],
+    "groups": [ { "id": "Docker", "label": "The demo's compose stack" } ],
+    "direction": "down"
+  }
+}
