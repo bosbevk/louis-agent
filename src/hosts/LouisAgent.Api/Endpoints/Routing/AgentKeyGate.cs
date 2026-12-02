@@ -34,6 +34,15 @@ internal static class AgentKeyGate
     /// <summary>Whether the call must carry the agent's key.</summary>
     internal static bool NeedsKey(PathString path, Endpoint? endpoint) => AccessFor(path, endpoint) == RouteAccess.Key;
 
+    /// <summary>Where the gate marks a request that came with the key, which reaches every chat.</summary>
+    private const string KeyedMark = "louis-agent.keyed";
+
+    /// <summary>Marks a request as one that came with the key.</summary>
+    internal static void MarkKeyed(HttpContext context) => context.Items[KeyedMark] = true;
+
+    /// <summary>Whether the gate saw the key on this request.</summary>
+    internal static bool IsKeyed(HttpContext context) => context.Items.ContainsKey(KeyedMark);
+
     /// <summary>Lets one call through, or answers it with why not.</summary>
     private static async Task GuardAsync(HttpContext context, RequestDelegate next, string apiKey, OpenDoor? door)
     {
@@ -42,6 +51,7 @@ internal static class AgentKeyGate
         string? presented = context.Request.Headers["x-api-key"].FirstOrDefault();
         string? bearer = context.Request.Headers.Authorization.FirstOrDefault();
         bool keyed = HostAuth.HasKey(presented, bearer, apiKey);
+        if (keyed) MarkKeyed(context);
         var answer = door is null ? OpenDoorAnswer.NotMine : await door.ConsiderAsync(context, keyed);
         if (answer == OpenDoorAnswer.Capped)
         {

@@ -1,3 +1,4 @@
+using LouisAgent.Api.Sessions.Owners;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Packs;
 using LouisAgent.Abstractions.Sessions;
@@ -20,7 +21,8 @@ namespace LouisAgent.Api.Sessions.Opening;
 /// <summary>
 /// Opens one session from its request, checking who it is, how deep, at what level, its tools, its toolsets and its
 /// chain of asks before anything is created. A request it can't honour is refused by a
-/// <see cref="ToolsetException"/>, a <see cref="RoleException"/> or a <c>SessionLlmException</c> that names what's wrong.
+/// <see cref="ToolsetException"/>, a <see cref="RoleException"/> or a <c>SessionLlmException</c> that names
+/// what's wrong.
 /// </summary>
 /// <remarks>
 /// Refactoring.Guru's <i>Replace Method with Method Object</i>: the opening is one flow whose locals every check reads
@@ -72,7 +74,10 @@ internal sealed class SessionOpening(
         return new AgentSession(id ?? $"sess_{Guid.NewGuid():N}", engine, _toolsets, request.Depth,
             request.Tags ?? UsageTags.None, kept, limits, _role, request.Place, llm, _tool, request.Format,
             request.Replay, request.Opener, runsAs)
-        { Chain = chain };
+        {
+            Chain = chain,
+            Owner = request.Owner ?? ChatOwner.KeyOnly
+        };
     }
 
     /// <summary>

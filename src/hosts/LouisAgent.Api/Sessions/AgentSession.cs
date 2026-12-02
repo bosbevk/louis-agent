@@ -1,3 +1,4 @@
+using LouisAgent.Api.Sessions.Owners;
 using LouisAgent.Api.Config.Limits;
 using LouisAgent.Api.Endpoints.Routing;
 using LouisAgent.Api.Sessions.Files;
@@ -86,6 +87,9 @@ internal sealed class AgentSession(
 
     /// <summary>The signed-in person who opened it, or null for a session a key opened.</summary>
     public SessionOpener? Opener { get; } = opener;
+
+    /// <summary>Who the chat answers to besides the key.</summary>
+    public ChatOwner Owner { get; init; } = ChatOwner.KeyOnly;
 
     /// <summary>
     /// Whether the admin's own browser opened it. The browser says so right after opening, behind the admin key, so

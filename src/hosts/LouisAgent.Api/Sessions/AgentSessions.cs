@@ -1,3 +1,4 @@
+using LouisAgent.Api.Sessions.Owners;
 using LouisAgent.Api.Config.Limits;
 using LouisAgent.Api.Endpoints.Routing;
 using LouisAgent.Api.Sessions.Opening;
@@ -84,6 +85,25 @@ internal sealed class AgentSessions(AgentEngineFactory engines, ApiLimits limits
         session.Restore(saved);
         // Two messages for the same chat at once resume it once: the first one kept is the one both get.
         return _sessions.GetOrAdd(session.Id, session);
+    }
+
+    /// <summary>
+    /// The session by its id, for a caller it answers to; none for anyone else, as for a chat that never was.
+    /// </summary>
+    public async Task<AgentSession?> GetAsync(string id, SessionCaller caller,
+        CancellationToken cancellationToken = default)
+    {
+        var session = await GetAsync(id, cancellationToken);
+        return session is not null && session.Owner.AnswersTo(caller) ? session : null;
+    }
+
+    /// <summary>
+    /// Ends a session the caller may end; false when there is none by that id that answers to them.
+    /// </summary>
+    public async Task<bool> RemoveAsync(string id, SessionCaller caller, CancellationToken cancellationToken = default)
+    {
+        if (await GetAsync(id, caller, cancellationToken) is null) return false;
+        return await RemoveAsync(id, cancellationToken);
     }
 
     /// <summary>
