@@ -150,11 +150,11 @@ internal sealed class ApprovalHandlers(AgentHostContext host)
     }
 
     /// <summary>
-    /// An approval or a keep that names no version: it would bind to nothing the person read. A rejection needs none,
-    /// since dropping a draft keeps nothing unread.
+    /// An approval or a keep that names no version, or too little of one to tell: it would bind to nothing the person
+    /// read. A rejection needs none, since dropping a draft keeps nothing unread.
     /// </summary>
     private static bool HashMissing(SkillDecisionRequest request, SkillDecision decision) =>
-        decision != SkillDecision.Rejected && string.IsNullOrEmpty(request.Hash);
+        decision != SkillDecision.Rejected && request.Hash is not { Length: >= ShortHash.Length };
 
     /// <summary>The 404 for a session this instance doesn't have.</summary>
     private static JsonHttpResult<ApiError> RefuseUnknownSession(string id)

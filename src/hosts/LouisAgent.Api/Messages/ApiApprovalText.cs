@@ -35,7 +35,7 @@ public enum ApiApprovalText
     [Description("Send the decision: 'approved', 'this_chat_only' or 'rejected'.")]
     SkillDecisionMissing,
 
-    [Description("Send the hash of the version you read: an approval or a keep holds only for that version.")]
+    [Description("Send the hash you read, 8 characters or more: an approval or a keep holds only for that version.")]
     SkillHashMissing,
 
     [Description("Only the chat's owner decides what the agent may do; a visitor's chat can't.")]

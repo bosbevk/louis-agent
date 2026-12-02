@@ -9,6 +9,6 @@ public static class ShortHash
     /// <summary>How many characters it is, and the fewest a typed hash may have.</summary>
     public const int Length = 8;
 
-    /// <summary>The short form of this whole hash.</summary>
-    public static string Of(string hash) => hash[..Length];
+    /// <summary>The short form of this hash; one already shorter is itself.</summary>
+    public static string Of(string hash) => hash.Length > Length ? hash[..Length] : hash;
 }

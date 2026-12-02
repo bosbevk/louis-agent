@@ -85,7 +85,8 @@ public class SkillDecisionHandlersTests
 
     /// <summary>
     /// An approval or a keep on a version that isn't the one waiting is a conflict, and the draft still waits; with no
-    /// hash it is a 400, since the decision would bind to nothing the person read; a rejection needs none.
+    /// hash, or one too short to name a version, it is a 400, since the decision would bind to nothing the person read;
+    /// a rejection needs none.
     /// </summary>
     [Test]
     public async Task ADecisionOnAnotherVersion_IsAConflict_AndOneWithNoHash_ABadRequest()
@@ -99,6 +100,7 @@ public class SkillDecisionHandlersTests
         using var changed = await DecideAsync(client, session, name, SkillDecision.Approved, shown);
         using var noHashApproved = await DecideAsync(client, session, name, SkillDecision.Approved, hash: null);
         using var noHashKept = await DecideAsync(client, session, name, SkillDecision.ThisChatOnly, hash: null);
+        using var tooShort = await DecideAsync(client, session, name, SkillDecision.Approved, shown[..7]);
         using var rejected = await DecideAsync(client, session, name, SkillDecision.Rejected, hash: null);
 
         Assert.Multiple(() =>
@@ -106,6 +108,7 @@ public class SkillDecisionHandlersTests
             Assert.That(changed.StatusCode, Is.EqualTo(HttpStatusCode.Conflict));
             Assert.That(noHashApproved.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
             Assert.That(noHashKept.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
+            Assert.That(tooShort.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
             Assert.That(rejected.StatusCode, Is.EqualTo(HttpStatusCode.OK));
         });
     }
