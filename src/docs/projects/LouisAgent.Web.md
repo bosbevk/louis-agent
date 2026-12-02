@@ -178,6 +178,18 @@ be half a minute away while a tool runs. The page would sit behind and then seem
 role, place and time zone. It streams a message's events over SSE. It stops and deletes sessions, and it reads
 the toolsets, the rates and the other GETs. Components never touch `HttpClient`.
 
+**A visitor's chat carries its secret.** The API answers a chat only to whoever opened it, and a visitor, with no key
+and no sign-in, proves their chat with the secret the API sent back once as the chat opened
+([ADR 0138](../adr/0138-a-call-waits-for-a-person-bound-to-its-answer.md)). `ChatSecrets`, which `ChatSettings`
+holds beside the keys, keeps each chat's secret by its session. `AgentApi` asks it by each request's address, as it
+asks for the key, and adds the `X-Chat-Secret` header to a call to that chat and to no other. The secret comes in
+where a chat does: `CreateSessionAsync` keeps the one in the created reply, `ChatStore.Open` makes the new chat
+holding it so it is saved with the chat, and the store keeps every saved chat's as it reads them back. A chat opened
+with a key or by a signed-in person has none, and needs none. A chat saved with no secret, or one whose secret is
+lost, gets a 404 on its next message, so the runner marks it ended: it can still be read, but not carried on. The
+secret lives in `localStorage` like the chats, so a script injected into the page could read it; that is what any
+chat kept in the browser risks.
+
 **The stream becomes a turn.** `TurnStream` folds the API's events (thinking, text, tool calls, usage) into the
 `Turn` and its `Block`s, which is what the page shows. A sub-session's events go to its `Delegation`, so a
 subagent's work appears inside the turn that called it. `WorkStatus` and `RolePhases` say what the subagent
@@ -231,8 +243,10 @@ That is how a turn's cards fold to the one chosen. A failed call draws nothing: 
 
 **Another agent's answer.** The guide can ask another agent with `AskAgent`. The stream then gives the call that
 agent's session, taken from the nested `message_start`. A window on the page can say which agent it shows. The
-guide's widget hands such a window an ask to its agent. That marks the call as shown in a window, so the guide's
-chat draws one line instead of the talk, and the widget tells the window each time the stream moves on. On a narrow
+guide's widget hands such a window an ask to its agent, a `WindowAsk` with the secret of the guide's chat. The chat
+the ask opened answers to that secret, so the window's `WatchedAsk` builds its chat holding it and the visitor
+carries on there. That marks the call as shown in a window, so the guide's chat draws one line instead of the talk,
+and the widget tells the window each time the stream moves on. On a narrow
 screen the window is brought into view and the guide folds to its head.
 
 The windows also hear where the guide goes on the visitor's page. When the guide shows a place on the page the
@@ -253,8 +267,8 @@ a chat on that agent's own session, so the visitor carries on there.
 only `http(s)` and `mailto`. Images load only from the shops' own image hosts, or when a tool gave that exact image
 in the same turn. So a model-written image can't send the chat's data elsewhere.
 
-**Nothing is kept on the server.** `ChatStore` keeps chats in the browser's `localStorage`. `ChatSettings` keeps
-the API key and the admin key there too.
+**Nothing is kept on the server.** `ChatStore` keeps chats in the browser's `localStorage`, each visitor's chat with
+its secret. `ChatSettings` keeps the API key and the admin key there too.
 
 #### The same chat, in a corner of any page
 
@@ -1514,7 +1528,7 @@ This section is for looking a file up, not for reading through. Each row is a fo
 | `Api/` | `AgentApi`, `AgentApiException` (an error with its status). The events are the session-stream reader's `SessionEvent`s (`LouisAgent.SessionStream`). `Api/Budgets/`: `BudgetApi`, a chat's calls to the site's budgets (its visitor's day, its ask, going on) |
 | `Api/AskedToolset.cs`, `Api/ScriptLanguage.cs` | The browser side's own copies of the names it uses (it cannot reference core); a test in `api.tests` checks them against core's, so they cannot drift (ADR 0043) |
 | `Chats/` | The records (`Chat`, `Turn`, `Block`, `BlockKind`, `Attachment`), the stream's folding (`TurnStream`, `Delegation`, `WorkStatus`, `RolePhases`, `SubagentAnswer`) and `ChatRunner`. `Chats/Playing/`: `TurnPlayer`, a stream of events played into a turn, the same for every way a turn starts. `Chats/Approvals/`: `PendingApproval` with its `ApprovalState`, `ApprovalAnswer`, `DecisionSent` and `ChatApprovals`, a turn's requests for approval and the answers sent to them, and in `Skills/` `DraftedSkill` and `SkillAnswer`, the skills made and the decisions sent; the calls are `Api/Approvals/ApprovalApi`, the cards `Controls/Turns/Approvals/ApprovalCard` and `SkillCard`, its words `Text/Approvals/ApprovalText` on `ChatText`. `Chats/Asks/`: `ChatAsks` and `BudgetAskWatch`, a stopped chat's ask checked and going on. `Chats/Words/`: `ChatWords`, a new chat's title and an error in the app's words |
-| `Chats/Calls/` | `CardCall`, `OfferCall`, `Offered`, `OfferChoice`, `CardsLast`: the tool calls the chat draws (F127.4.1); `WatchedAsk`, an ask shown in its agent's window (F127.4.2) |
+| `Chats/Calls/` | `CardCall`, `OfferCall`, `Offered`, `OfferChoice`, `CardsLast`: the tool calls the chat draws (F127.4.1); `Windows/`: `WatchedAsk`, an ask shown in its agent's window, and `WindowAsk`, the ask handed to that window with its chat's secret |
 | `Components/` | `CurrencySwitcher`, its C# in its `.razor.cs`. The turn's views, `TurnView`, `BlocksView` and `DelegationCard`, are controls in `Controls/Turns/`, `DrawnCard` is in `Controls/Graphs/` and `OfferCards` in `Controls/Questions/` |
 | `Components/Areas/` | `SiteAreasServices` (`AddSiteAreas`), `SiteAreasBuilder`, `SiteArea` and `SiteAreas`: how a site names its areas (F127.6) |
 | `Components/Areas/Themes/` | `SiteTheme`, a theme's id and name; `SiteStyle`, light or dark; `SiteLook`, the attributes, the remembered keys, the default style and the clock's attribute and hours both sides share; `StyleByClock`, what a site registers when its style follows the visitor's clock |
@@ -1553,7 +1567,7 @@ This section is for looking a file up, not for reading through. Each row is a fo
 | `wwwroot/js/` | `first-paint.js` (the one script a site lists), `preferences.js`, `dialogs.js`, `download.js`, `shortcut.js` (shared modules); a module beside its component sits with it (`Components/Chat/Shell/ChatShell.razor.js`, `Components/Chat/MessageList.razor.js`, `Controls/Turns/TurnView.razor.js`) |
 | `Text/` | `ChatText` (the components' words, English by default), `TalkText` (the whole talk's words and the visitor's day, held as `ChatText.Talk`), `StepMarks` (a work step's mark), `ToolArgs` (a tool call's input on one line), `Markdown` |
 | `Usage/` | `TurnUsage`, `UsageFormat`, `CurrencyState`, `CurrencyChoice`, `RatesTable`, `RatesDisplay` |
-| `Storage/` | `ChatStore`, `ChatSettings` |
+| `Storage/` | `ChatStore`, `ChatSettings`, `ChatSecrets` (each visitor's chat's secret, by its session) |
 
 ## Configuration
 

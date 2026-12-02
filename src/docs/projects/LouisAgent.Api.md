@@ -205,6 +205,18 @@ go. Each refusal is logged with how long the running turn has gone on and whethe
 tells a chat that is stuck from one that is only busy. Idle sessions are dropped from memory after 4 hours, each time
 a new one opens.
 
+A chat answers only to whoever opened it ([ADR 0138](../adr/0138-a-call-waits-for-a-person-bound-to-its-answer.md)).
+Each chat keeps its owner as it opens (`ChatOwner`): the key alone, a signed-in person by their id, or, for a chat
+the open door let a visitor into, the SHA-256 hash of a secret the API makes for it. That secret is 32 random bytes,
+sent back once as `secret` in the created reply and never kept as itself. A chat opened from another, as an agent's
+ask opens one with the key and a `parent`, takes its parent's owner, so a visitor's window reaches it with the secret
+it already holds; a parent here that isn't the caller's is refused as unknown. Every route that takes a chat's id
+reads who is calling (`SessionCaller`): the key, which the gate marks on the request and which reaches every chat;
+the signed-in person's id; or the secret in the `X-Chat-Secret` header, compared in fixed time. Then it looks the
+chat up through `AgentSessions.GetAsync(id, caller)`, and a chat that isn't the caller's is a `404`, as for one that
+never was. The unscoped lookup is private to `AgentSessions`, so a new route can't forget to ask. With `Api:Auth`
+off on purpose, every call is the operator's.
+
 When a turn ends with requests for approval, the person answers each on its own with `POST
 /v1/sessions/{id}/approvals/{requestId}/answer` and `{"answer": "approved"}`, `"approved_for_this_chat"` or
 `"rejected"`, read by its wire name. That only records the answer, under the
@@ -230,7 +242,7 @@ take, under the same turn lock as an answer. An approval or a keep with no hash 
 nothing the person read, and one whose hash isn't the draft's now is a 409, the draft still waiting; a rejection
 needs no hash.
 A visitor's chat may decide nothing, neither about a skill nor about a call, and each of the three routes answers it
-with a 403. It is never asked either. A session the open door tagged as its own, or one another agent opened under
+with a 403, once its secret has shown the chat is theirs. It is never asked either. A session the open door tagged as its own, or one another agent opened under
 it, which carries the same tag, runs its turns with `IsVisitor` on its `TurnIdentity`, set once when the session is
 made. Core's gate then refuses, in that turn, any call the host's policy would ask about, so no question waits in a
 visitor's chat for an answer the visitor may not give.
@@ -453,7 +465,7 @@ identity the door let in and its own toolsets, and it's tagged `open-door` on th
 pass, and past the cap the answer is a 429.
 
 When an admitted session's turn asks for another session (its `parent` tag), that one counts as the same visitor's and
-is let in for them, so the visitor's window can carry on in it. Each admitted session remembers which visitor it counts
+is let in for them, so the visitor's window can carry on in it, with the secret of the chat it was asked from. Each admitted session remembers which visitor it counts
 for, for 24 hours.
 
 A host that sets `Api:Door:VisitorSalt` also tags each visitor's session with who they are for the day, so the ledger can add
@@ -522,7 +534,7 @@ These are the types involved:
 | `ApiStartup.cs` | The calls a part makes, and a host built by hand: `AddLouisAgentApi` (the services), `UseLouisAgentKey` (the key check, FX18), `MapLouisAgentApi` (every route and the admin routes) and `MapLouisAgentHostGroup` (the `/v1` group for a host's own routes), the last two refusing to map without the key check |
 | `Endpoints/Info/InfoEndpoints.cs` | `/health`, `/v1/prices`, `/v1/rates`, `/v1/rates/display`, `/v1/limits`, `/v1/feeds`, `/v1/feeds/{name}`, `/v1/feeds/{name}/{id}`, `/v1/toolsets`, `/v1/model`, `/v1/roles`, `/v1/llm-profiles`: what this instance is and has |
 | `Endpoints/Sessions/SessionEndpoints.cs` | `POST /v1/sessions` (`201` with `Location`; with `"stream"`, the format, refused as a 400 when unknown), `GET` and `DELETE /v1/sessions/{id}`, `GET /v1/sessions/{id}/work` (its steps from its history, without its thinking; `Sessions/Work/SessionWorkReplyFactory`, F127.4.2), `POST /v1/sessions/{id}/cancel` and `/messages` (the turn as SSE, through `TurnStream`) |
-| `Endpoints/Sessions/ApprovalHandlers.cs` | `GET /v1/sessions/{id}/approvals` (where each request stands, read under the turn lock), `POST /v1/sessions/{id}/approvals/{requestId}/answer` (records one answer, a JSON receipt, runs nothing), `POST /v1/sessions/{id}/approvals/continue` (the turn the answers send, as SSE, refused while a request waits) and `POST /v1/sessions/{id}/skills/{name}/decide` (a decision about a skill the agent made); a visitor's chat gets a 403 from each |
+| `Endpoints/Sessions/ApprovalHandlers.cs` | `GET /v1/sessions/{id}/approvals` (where each request stands, read under the turn lock), `POST /v1/sessions/{id}/approvals/{requestId}/answer` (records one answer, a JSON receipt, runs nothing), `POST /v1/sessions/{id}/approvals/continue` (the turn the answers send, as SSE, refused while a request waits) and `POST /v1/sessions/{id}/skills/{name}/decide` (a decision about a skill the agent made); each finds the chat for its caller, and a visitor's own chat gets a 403 from each |
 | `Sessions/Requests/TurnInput.cs` | What opens a turn: the person's words, or their kept answers, and the engine's stream for it |
 | `Endpoints/ApiErrors.cs` | The one error body every endpoint returns |
 | `Site/` | A site's pages as HTML (F121): `SitePages.MapLouisAgentSite`, the one call; `SiteRoutes`, the page an address names, among the site's pages and those its areas bring through `SitePageAssemblies` (F164.1) (an address under `/admin` names none: a site's own admin page is never rendered for a search engine or listed for the guide, F142; nor does a page with `[Authorize]`, F164.1); `SitePageHandler`, the endpoint with the rendered pages it keeps; `PageShell`, the page put into `index.html`; `Cards/`, a page's own share card found by where its file is (`PageCards`, `PageCard`, F169.6); `Rendering/`, the page rendered with `HtmlRenderer` and a `HeadOutlet` (`PagePrerenderer`, `PrerenderRoot`, `RenderedPage`, and the stand-ins for navigation and scripts); `Places/` (F127.7, ADR 0121), every section, card and piece of the site's pages, read from those renders (`SitePlaces`, rendered once when first asked; `PlaceReader` and `HtmlTag`, plain string reading; `PlaceSearch`, word matching), which `MapLouisAgentSite` hands the engines' context for the site pack's `FindPlace`, and `SitePlaceSearch`, the open route a visitor's search asks (F164.2); `MarkupText`, the words of some markup both readers ask; `Reading/` (F126.3.3), a page as a message carries it (`PageReader`, `PageLinks`, `VisibleMarkup`, `ReadPages`, and `SitePageRoute`, the open route an eval's run asks) |
@@ -536,17 +548,18 @@ These are the types involved:
 | `Endpoints/Answers/CreatedJson.cs` | A `201` with its `Location` and its JSON body |
 | `Endpoints/*/…Handlers.cs` | Each route's named handler beside its `…Endpoints.cs` (sessions, info, admin) |
 | `Messages/` | The API's own texts as enums (ADR 0009): errors, log lines, what the model reads (`ApiModelText`), what the user reads (`ApiUserText`, with the git tabs' answers in `ApiGitText` and approvals' in `ApiApprovalText`), and their holes |
+| `Sessions/Owners/` | Who a chat answers to (part 8): `ChatOwner`, kept with the chat, the key alone, a person's id or a visitor's secret's hash; `SessionCaller`, who a request is, read once from the gate's mark, the claims and the `X-Chat-Secret` header; `OpeningOwner`, a new chat's owner, its parent's when it has one here |
 | `Sessions/SessionOpener.cs` | Who opened a session when a signed-in person did: their id and tenant, read from the cookie's claims; a session a key opened has none (ADR 0088) |
 | `Sessions/Prompts/` | `TurnPrompt`, the message a turn sends the model, opened by our words asking it to carry on when the message carries on past a budget (`CarryOn`, F7.3), `PageBlock`, the page the visitor is reading, cut at the host's page length, and `AttachmentCut`, the one rule that cuts an attached text, as the prompt shows it and the session keeps it |
 | `Sessions/AgentSession.cs`, `AgentSessions.cs` | One conversation (id, engine, toolsets, depth, role, place, attachments, files, history, turn lock, cancellation), and the sessions in memory, read back from the store when one isn't there (part 8) |
 | `Sessions/Store/` | Where a session is kept beyond the process (part 8): `ISessionStore`, the seam; `InMemorySessionStore`; `StoredSession`, `StoredTurn`, `SavedSession`, what is kept; `TurnSave`, a turn's append |
-| `Sessions/Store/Mongo/` | `MongoSessionStore`, its two collections and TTL indexes, and their records, `SessionDocument` and `TurnDocument` |
+| `Sessions/Store/Mongo/` | `MongoSessionStore`, its two collections and TTL indexes, and their records, `SessionDocument` (the chat's owner among its fields, `owner_user` and `owner_secret_hash`, so a chat read back answers to the same caller) and `TurnDocument` |
 | `Config/SessionStoreOptions.cs`, `SessionStoreKind.cs` | `Api:Sessions`: `Store`, `Url` and `Retention`; a setting that can't be read stops the host |
 | `Sessions/Files/SessionFileStore.cs` | F171.1: a chat's photos and PDFs, kept by name in memory for a tool to read; checks a message's files before it keeps any (a kind a model reads, the host's file size each and its total a chat, 10 MB and 20 MB by default), refusing with its reason; what core's `SessionFiles` hands a tool for the turn |
 | `Sessions/Opening/` | How a session opens (part 8): `SessionRequest`, what is asked for, as one record; `SessionOpening`, its steps in order, from the identity to the engine; `LookupChecks`, a lookup agent's five checks |
 | `Sessions/Streaming/` | The stream formats (F18): `ITurnStreamFormat`, the writer's seam; `StreamFormat`, the enum `"stream"` names; `StreamFormats`, which makes a turn's format; `TurnUsage`, a turn's usage computed once from the ledger; `Claude/ClaudeStreamFormat.cs`, the Claude-style events |
 | `Sessions/TurnStream.cs` | A turn as the API streams it: the prompt from the message, its attachments and the page the visitor is reading (F115, ADR 0104, one block cut at `Api:Limits:PageCharacters`, 6,000 characters by default), the engine's updates as Claude-style events, a sub-session's events live among them, the usage at the end, and (F127.8) the turn's line in the turn log |
-| `Sessions/Facts/` | `IChatFacts` (F7.3): the one public seam through which a library outside the API learns of a chat by its id, whether it is there, whether it's a visitor's and its tags, as `ChatFacts`; `SessionChatFacts` answers it from the sessions, read back from the store after a restart, so the sessions themselves stay the API's own |
+| `Sessions/Facts/` | `IChatFacts` (F7.3): the one public seam through which a library outside the API learns of a chat by its id, whether it is there and the caller's, whether it's a visitor's and its tags, as `ChatFacts`; `SessionChatFacts` answers it from the sessions, read back from the store after a restart, so the sessions themselves stay the API's own |
 | `Sessions/Budgets/` | `TurnWarnings` (F7.2): a budget's warning written to the log for the admin, and its words for the chat, a day's speaking of today and a chat's of the chat |
 | `Sessions/Log/` | The turn log (F127.8): `TurnLogRecord`, one finished turn (when, the session and turn, who answered, the page and the part of the site, the tools it called, whether the admin's own browser had it, never what was said), and `TurnLog`, which appends it to `turns-{yyyy-MM}.jsonl` beside the ledger and reads a month back; nothing without a log folder or with the ledger off |
 | `Endpoints/Admin/Overview/` | `GET /v1/admin/overview?day=` behind the admin key (F127.8): `OverviewReader` joins the month's turn log and ledger by session into `OverviewReply` (today and the month, the talks by part and by who answered, the latest twenty), costs as the ledger charged them, an unpriced one null, a period with no talks 0 and one with talks the ledger holds nothing of null, a talk marked the admin's when any of its turns was; `OverviewHandlers` reads the two files |

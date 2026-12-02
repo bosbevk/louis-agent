@@ -18,7 +18,9 @@
       ] },
       { "cards": [
         { "id": "draft", "icon": "file", "title": "A draft by its version", "code": "SkillDraftHash",
-          "text": "A person approves or keeps the version of a draft they read, named by its hash; another version is refused and waits." }
+          "text": "A person approves or keeps the version of a draft they read, named by its hash; another version is refused and waits." },
+        { "id": "opener", "icon": "user", "title": "A chat answers its opener", "code": "SessionCaller",
+          "text": "Every route that takes a chat's id finds it only for the key, the person who opened it, or the visitor holding its secret; anyone else gets 404." }
       ] }
     ],
     "links": [

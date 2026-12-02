@@ -1298,6 +1298,20 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX305 · An id is a name, not a key
+
+Every route that took a chat's id looked the chat up by that id and nothing else, so anyone who knew or guessed an id
+could read the chat, write to it, cancel it, answer its approvals or delete it. The key gate in front of the API
+didn't help, because a visitor's chat is open to people with no key at all. OWASP puts this first among the API
+risks, as broken object-level authorization: checking that a caller may use the API is not checking that they may
+use this one object. The fix gives each chat an owner as it opens (the key, the person who signed in, or, for a
+visitor, the hash of a secret the API hands them once) and makes the only lookup a route can call one that takes
+the caller, so a new route can't forget to ask. A stranger gets 404, the same answer as for a chat that never was,
+so the answer leaks nothing. The lesson, for safety (skill 15): list every path to a resource, not only the door in
+front of them; a test that calls each route as a stranger is what proves it, and the shape of the code, one lookup
+that needs the caller, is what keeps it proved. The secret lives in the browser's storage, beside the chats, which a
+script injected into the page could read; that is the trade a chat kept in the browser already makes.
+
 ## FX328 · A lock guards only what shares it
 
 The skills library checked a draft's hash and then moved it under a lock, and its own race test passed. But each
@@ -1322,7 +1336,8 @@ guessing.
 
 The work log's tests looked for a heading between two `
 `s. On Linux, and in CI, the file has LF line endings,
-so the heading was found. On a Windows checkout git writes CRLF, so the same text had a `` before each `
+so the heading was found. On a Windows checkout git writes CRLF, so the same text had a `
+` before each `
 `, and
 the test said the heading was missing while it was plainly there. It passed on this machine only while a tool had
 rewritten the file with LF. A test that reads a text file and matches on line breaks says first what line endings
