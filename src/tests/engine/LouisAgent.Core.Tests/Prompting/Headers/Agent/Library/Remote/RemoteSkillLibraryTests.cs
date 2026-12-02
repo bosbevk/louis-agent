@@ -77,6 +77,35 @@ public class RemoteSkillLibraryTests
     }
 
     /// <summary>
+    /// Two refreshes at once take turns, so the owner's older answer never lands after its newer one: the list is the
+    /// last the owner sent, whichever reply was slower.
+    /// </summary>
+    [Test]
+    public async Task TwoRefreshesAtOnce_EndOnTheOwnersLatestList()
+    {
+        using var firstAsked = new ManualResetEventSlim();
+        using var firstMayAnswer = new ManualResetEventSlim();
+        int asked = 0;
+        var owner = new StubHandler(_ =>
+        {
+            if (Interlocked.Increment(ref asked) > 1) return Tagged(Json(new SkillListReply([Files("new-count", "")])));
+
+            firstAsked.Set();
+            firstMayAnswer.Wait(TimeSpan.FromSeconds(10));
+            return Tagged(Json(new SkillListReply([Files("old-count", "")])));
+        });
+        var library = Library(owner);
+
+        var slow = Task.Run(() => library.RefreshAsync(CancellationToken.None));
+        firstAsked.Wait(TimeSpan.FromSeconds(10));
+        var fast = library.RefreshAsync(CancellationToken.None);
+        firstMayAnswer.Set();
+        await Task.WhenAll(slow, fast);
+
+        Assert.That(library.Approved.Select(skill => skill.Name), Is.EqualTo(new[] { "new-count" }));
+    }
+
+    /// <summary>
     /// A use runs the owner's snapshot of the version the chat kept, asked for by its hash, and the copy is gone once
     /// the use is done.
     /// </summary>
@@ -157,6 +186,13 @@ public class RemoteSkillLibraryTests
     private static HttpResponseMessage WithTag(HttpResponseMessage reply)
     {
         reply.Headers.ETag = new EntityTagHeaderValue("\"one\"");
+        return reply;
+    }
+
+    /// <summary>The answer, with a tag of its own, as each version of the owner's list has.</summary>
+    private static HttpResponseMessage Tagged(HttpResponseMessage reply)
+    {
+        reply.Headers.ETag = new EntityTagHeaderValue($"\"{Guid.NewGuid():N}\"");
         return reply;
     }
 }

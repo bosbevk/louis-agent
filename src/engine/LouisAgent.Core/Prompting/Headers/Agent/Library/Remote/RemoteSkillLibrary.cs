@@ -45,6 +45,9 @@ public sealed class RemoteSkillLibrary : ISkillLibrary
     /// <summary>The approved skills as last read from the owner.</summary>
     private IReadOnlyList<Skill> _approved = [];
 
+    /// <summary>One refresh at a time, so the owner's tag and the list it names always change together.</summary>
+    private readonly SemaphoreSlim _refreshing = new(1, 1);
+
     /// <summary>One once the approved skills were first asked for of the owner.</summary>
     private int _read;
 
@@ -89,12 +92,23 @@ public sealed class RemoteSkillLibrary : ISkillLibrary
     public async Task RefreshAsync(CancellationToken cancellationToken)
     {
         Volatile.Write(ref _read, 1);
-        if (await _owner.ApprovedIfChangedAsync(cancellationToken) is not { } list) return;
+        // Held across the owner's answer: a slower, older answer landing after a newer one would leave its list
+        // behind the newer tag, which the owner then answers as unchanged.
+        await _refreshing.WaitAsync(cancellationToken);
+        try
+        {
+            if (await _owner.ApprovedIfChangedAsync(cancellationToken) is not { } list) return;
 
-        string folder = Path.Combine(_copies, "approved", Guid.NewGuid().ToString("N"));
-        _approved = [.. list.Skills.Select(files => Copy(files, folder, SkillState.Approved)).OfType<Skill>()];
-        string? old = Interlocked.Exchange(ref _approvedCopy, folder);
-        if (old is not null && Directory.Exists(old)) Directory.Delete(old, recursive: true);
+            string folder = Path.Combine(_copies, "approved", Guid.NewGuid().ToString("N"));
+            _approved = [.. list.Skills.Select(files => Copy(files, folder, SkillState.Approved)).OfType<Skill>()];
+            string? old = Interlocked.Exchange(ref _approvedCopy, folder);
+            if (old is not null && Directory.Exists(old)) Directory.Delete(old, recursive: true);
+        }
+        finally
+        {
+            _refreshing.Release();
+        }
+
         Changed?.Invoke();
     }
 
