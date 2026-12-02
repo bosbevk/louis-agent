@@ -2,7 +2,7 @@
 
   <!-- The guide's way to take a visitor to a page of the site, and to an area of it (F117), and since F127.4.1 to show
        a read-only card it draws and to offer choices: one toolset, site; the web's widget hears each call and acts on
-       it. References the composition's contracts only: a card is checked by its own small rules, held equal to the
+       it. References the shared contracts only: a card is checked by its own small rules, held equal to the
        diagrams library's by its tests (a pack references no web, ADR 0086). -->
   <PropertyGroup>
     <RootNamespace>LouisAgent.Packs.Site</RootNamespace>

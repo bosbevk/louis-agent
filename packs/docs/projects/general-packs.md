@@ -14,7 +14,7 @@
 | `LouisAgent.Packs.Files` | `files` | Read, write, search, copy, rename and delete in the workspace; PDF, Word and Excel as text | The workspace root |
 | `LouisAgent.Packs.Git` | `git` | Status, diffs, branches, commits, merges, history; one runner shared by five classes | The workspace root |
 | `LouisAgent.Packs.DotNet` | `dotnet` | Build, test, run, restore, list packages | The workspace root |
-| `LouisAgent.Packs.Shell` | `python`, `powershell`, `bash` | The tools the model calls, on the composition's script runners | The workspace root |
+| `LouisAgent.Packs.Shell` | `python`, `powershell`, `bash` | The tools the model calls, on the script runners of `LouisAgent.Abstractions` | The workspace root |
 | `LouisAgent.Packs.Web` | `web` | Search, fetch, read a drawn page, check a quote, convert money | Search, a guarded fetcher, the renderer, the rates |
 
 Each says `ComesBeforeTheEngine`, so a session's tools keep their order: these, then the engine's, then a product's.

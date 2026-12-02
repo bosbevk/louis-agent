@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!-- What an agent can read of a project's own docs (F109.3): list, read and search the markdown under one folder,
-       read-only, never outside it. Needs one setting, DOCS_ROOT, and no network. References the composition's contracts
+       read-only, never outside it. Needs one setting, DOCS_ROOT, and no network. References the shared contracts
        only. -->
   <PropertyGroup>
     <RootNamespace>LouisAgent.Packs.Docs</RootNamespace>

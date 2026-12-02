@@ -1,16 +1,18 @@
 # LouisAgent.Core.Web — design
 
-> **Kind:** library (`net11.0`) · **Path:** `src/engine/LouisAgent.Core.Web/` · **References:** LouisAgent.Core
-> (and through it the composition and the choices), PuppeteerSharp · **Used by:** every program that gives its agent
-> the web: the coding demo's API, CLI, ACP and MCP programs, the Puls and starter APIs, and the two sites' APIs
+> **Kind:** library (`net11.0`) · **Path:** `src/engine/LouisAgent.Core.Web/` · **References:** LouisAgent.Core,
+> LouisAgent.Core.Web.Abstractions (and through them LouisAgent.Abstractions and the choices), PuppeteerSharp ·
+> **Used by:** every program that gives its agent the web: the coding demo's API, CLI, ACP and MCP programs, the Puls
+> and starter APIs, and the two sites' APIs
 > **Also shows:** `component`
 
 ![Web access, and its parts: the robots policy, the browser, search and rendering, and the recorders](diagrams/LouisAgent.Core.Web.svg)
 
 ## Purpose
 
-This project is how the agent reads the web. It holds the real implementations of the composition's web contracts,
-and core's engine takes them through its `IWebAccess` seam.
+This project is how the agent reads the web. It holds the real implementations of the web contracts, whose
+interfaces are in `LouisAgent.Abstractions` and the rest in `LouisAgent.Core.Web.Abstractions`, and core's engine
+takes them through its `IWebAccess` seam.
 
 A host that wants its agent to read pages names it on the builder, `agent.Web()`, which hands core `WebAccess.Create` (`WebPart`). A host
 that doesn't ships no browser at all. Its web tools then just say web access isn't set up, because core falls back

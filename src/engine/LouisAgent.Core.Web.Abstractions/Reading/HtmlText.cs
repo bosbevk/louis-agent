@@ -4,10 +4,10 @@ using System.Text.RegularExpressions;
 namespace LouisAgent.Core.Web.Abstractions.Reading;
 
 /// <summary>
-/// HTML as readable text (S, CL15, from WebTools): what FetchUrl, the page renderer and the search providers show.
+/// HTML as readable text: what FetchUrl, the page renderer and the search providers show.
 /// </summary>
 /// <remarks>
-/// Public only for <see cref="ToText"/>, which a pack reads a page's words with (F35.1); the rest stays core's.
+/// Public only for <see cref="ToText"/>, which a pack reads a page's words with; the rest stays core's.
 /// </remarks>
 public static partial class HtmlText
 {
@@ -54,7 +54,7 @@ public static partial class HtmlText
         string text = BlankLines().Replace(string.Join('\n', lines), "\n\n").Trim();
         text = Placeholder().Replace(text, m => blocks[int.Parse(m.Groups[1].Value)]);
         text = BlankLines().Replace(text, "\n\n").Trim();
-        // The page's own photo (FX24): from its main JSON-LD entity's image or og:image, first, unless the text
+        // The page's own photo: from its main JSON-LD entity's image or og:image, first, unless the text
         // already shows that very file.
         if (LeadImage.Of(html, baseUri, title) is { } lead && !text.Contains(UrlOf(lead), StringComparison.Ordinal))
             text = text.Length == 0 ? lead : lead + "\n\n" + text;
@@ -107,7 +107,7 @@ public static partial class HtmlText
                 a => WebUtility.HtmlDecode(a.Groups["value"].Value), StringComparer.Ordinal);
         string alt = CleanInline(attributes.GetValueOrDefault("alt")).Replace('[', '(').Replace(']', ')');
         if (alt.Length == 0) return "";
-        // A lazy-loading plugin keeps the real file in one of these while src holds a placeholder (FX24: WordPress
+        // A lazy-loading plugin keeps the real file in one of these while src holds a placeholder (WordPress
         // sites use all four).
         string? file = new[] { "data-src", "data-lazy-src", "data-orig-file", "data-original" }
             .Select(name => attributes.GetValueOrDefault(name))
@@ -127,9 +127,9 @@ public static partial class HtmlText
         Whitespace().Replace(WebUtility.HtmlDecode(Tag().Replace(html ?? "", "")), " ").Trim();
 
     /// <summary>
-    /// The whole body with every tag a space and only what a browser never shows gone (VerifyQuote, F30): a price per
+    /// The whole body with every tag a space and only what a browser never shows gone, for VerifyQuote: a price per
     /// kilo can sit outside <c>main</c>, in a footer or a sidebar. Stripped with nothing between, a badge joins its
-    /// price ("newr54.99"), which then isn't seen as a price (FX16, the PR #54 re-review).
+    /// price ("newr54.99"), which then isn't seen as a price.
     /// </summary>
     public static string TagsAsSpaces(string html) => Tag().Replace(ScriptOrStyle().Replace(html, " "), " ");
 
@@ -163,7 +163,7 @@ public static partial class HtmlText
         RegexOptions.IgnoreCase | RegexOptions.Singleline)]
     private static partial Regex Anchor();
 
-    // An AMP page draws its images as <amp-img> (FX24): an image like any other.
+    // An AMP page draws its images as <amp-img>: an image like any other.
     [GeneratedRegex(@"<(?:amp-)?img\b[^>]*>", RegexOptions.IgnoreCase)]
     private static partial Regex Image();
 

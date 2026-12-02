@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 namespace LouisAgent.Core.Web.Abstractions.Reading;
 
 /// <summary>
-/// Finds a page's lead image and hands it back as <c>![title](url)</c> (FX24). It looks where the page declares its
+/// Finds a page's lead image and hands it back as <c>![title](url)</c>. It looks where the page declares its
 /// photo for machines, not where the body shows it, because a page's photo is often a lazy-loaded image outside
 /// <c>main</c> or one with no alt text, which the page text keeps none of. Only an http(s) file that isn't an SVG
 /// counts, so a data URI or a logo is no lead image.
@@ -15,7 +15,7 @@ namespace LouisAgent.Core.Web.Abstractions.Reading;
 /// <see cref="JsonLdBlocks"/>) is tried first because it names the photo of the page's subject; the <c>og:image</c>
 /// meta tag comes second because every page that shares a link has one. Without the chain a page that declares only
 /// one of them would show no photo. Public only for <see cref="Of"/>, which a pack reads a page's photo with, as
-/// <see cref="HtmlText"/> is for its words (F166.3); the rest stays the framework's.
+/// <see cref="HtmlText"/> is for its words; the rest stays the framework's.
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0027-engine-identities-and-packs.md">ADR 0027: engine, identities and packs</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0057-regex-is-the-last-option.md">ADR 0057: regex is the last option</seealso>

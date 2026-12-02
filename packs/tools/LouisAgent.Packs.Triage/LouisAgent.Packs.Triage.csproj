@@ -2,7 +2,7 @@
 
   <!-- What an agent team triages a service's errors with (F106.3.1): the error feed a department's workflow reads, the
        recorder of a run's steps, the decision tools whose records are checked in code, a person's endpoint and the run
-       read back. Needs one setting, TRIAGE_RUNS, and no network. References the composition's contracts only. -->
+       read back. Needs one setting, TRIAGE_RUNS, and no network. References the shared contracts only. -->
   <PropertyGroup>
     <RootNamespace>LouisAgent.Packs.Triage</RootNamespace>
     <ImplicitUsings>enable</ImplicitUsings>

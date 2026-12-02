@@ -2,7 +2,7 @@
 
   <!-- The guide's way to tell the owner someone is interested (F112): one toolset, leads, with one tool that sends a
        lead by mail, behind a seam. Needs LEADS_TO to be on and RESEND_API_KEY to send for real; without the key the lead
-       goes to the log. References the composition's contracts only. -->
+       goes to the log. References the shared contracts only. -->
   <PropertyGroup>
     <RootNamespace>LouisAgent.Packs.Leads</RootNamespace>
     <ImplicitUsings>enable</ImplicitUsings>

@@ -29,7 +29,7 @@
       {
         "id": "fakes",
         "name": "FakeIdentity, FakePack, FakePrompts",
-        "kind": "the composition's seams, faked"
+        "kind": "the shared contracts' seams, faked"
       },
       {
         "id": "web",

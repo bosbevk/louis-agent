@@ -105,7 +105,7 @@ lasts about an hour, for one scope, for the turn's tenant, and gets nothing when
 `IPackContext` gains two things in F157.1. The first is `Connections`, an `IConnections` that answers "give me an
 access token for this service, this tenant and these scopes". The second is `Tenant`, the tenant of the turn now
 running, read on each call. The contract names a service by a small record, `ConnectedService`: the service's wire
-name and its token address. The pack builds it from an enum of its own, so the engine and the composition never
+name and its token address. The pack builds it from an enum of its own, so the engine and the shared contracts never
 learn which services exist and name no product in a type (ADR 0027: core names no product), and the choice is
 still an enum where it is made (ADR 0024). Google appears only inside the pack.
 
@@ -116,8 +116,8 @@ token in memory until it expires. A host without accounts gets `NoConnections`, 
 nothing, so a pack on it reports the toolset as not connected instead of failing.
 
 In pattern terms, `IConnections` is a **Separated Interface** (Fowler, PoEAA): the contract sits in the small
-composition package, and the code that implements it sits in the accounts library, so a pack never references the
-accounts host. The pack's own wrapper around Google's client is a **Gateway** (Fowler): one class that turns our
+`LouisAgent.Abstractions` package, and the code that implements it sits in the accounts library, so a pack never
+references the accounts host. The pack's own wrapper around Google's client is a **Gateway** (Fowler): one class that turns our
 records into Google's calls and back, so the rest of the pack never sees Google's types
 ([Gateway](https://martinfowler.com/articles/gateway-pattern.html)). Each service's Gateway is an interface,
 `ISheets` and `ICalendar`, with Google's client behind one implementation and canned rows behind another, which a
@@ -378,10 +378,10 @@ per pack covers that. It changes part 2 of the design, F157.2's row, *Verificati
 
 **2026-11-22, the pack owns the name.** The contract takes `ConnectedService` as a small record, a service's wire
 name and its token address, and the pack builds it from its own enum. The plan had `ConnectedService` as an enum in
-the composition with the member `Google`, which names a product in the engine's contracts
+the shared contracts with the member `Google`, which names a product in the engine's contracts
 ([ADR 0027](../adr/0027-engine-identities-and-packs.md)). The other ways were to keep that enum, the simplest and
 against the rule, and to take the service out of the contract, so `IConnections` would be Google's alone beside the
-pack and a second service would need a second interface. What it costs: the composition can't list the services a
+pack and a second service would need a second interface. What it costs: the shared contracts can't list the services a
 host has, since only the packs know them. It changes part 2 of the design.
 
 **2026-11-22, four children.** The parent is Connect Google, read a sheet, free times and a booking request, and

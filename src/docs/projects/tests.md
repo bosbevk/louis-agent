@@ -72,7 +72,7 @@ integration tests alike.
 
 *Decided in:* F18.
 
-![The types: two shared libraries every test project uses, fakes for the model, HTTP, the composition and the web, and fixtures for the web's snapshots](diagrams/tests-interface.svg)
+![The types: two shared libraries every test project uses, fakes for the model, HTTP, the shared contracts and the web, and fixtures for the web's snapshots](diagrams/tests-interface.svg)
 
 ### 4. Linux, always
 

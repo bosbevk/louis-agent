@@ -17,8 +17,9 @@ others with one line. Each package has a version of its own, so releasing
 
 Two of them have no release yet: `LouisAgent.Abstractions`, the contracts a pack, an identity and the engine share,
 and `LouisAgent.Core.Web.Abstractions`, the web's messages, choices and page readers. `LouisAgent.Core` references
-both, so tag the two of them, on the same commit, before the next release of `LouisAgent.Core`, or its run stops on
-a package it can't find.
+both, and `LouisAgent.Web`, `LouisAgent.Accounts` and the packs reference `LouisAgent.Abstractions`. So tag the two
+of them, on the same commit, before the next release of any package that references them, or its run stops on a
+package it can't find. Until that first tag, nothing depends on them at a published version.
 
 A release is a git tag. The tag is the package's name, a dash and the version, `LouisAgent.Core-0.2.0`, and it sits on
 a commit of `main`. Pushing it starts the *Publish packages* workflow, which packs that project, checks the packages

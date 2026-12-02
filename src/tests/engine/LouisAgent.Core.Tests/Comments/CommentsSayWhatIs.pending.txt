@@ -109,10 +109,6 @@ src/engine/LouisAgent.Abstractions/Tools/Listing/DirectoryTree.cs
 src/engine/LouisAgent.Abstractions/Tools/Listing/FileSizeText.cs
 src/engine/LouisAgent.Abstractions/Tools/Listing/WorkspaceFilter.cs
 src/engine/LouisAgent.Abstractions/Tools/ProcessRunner.cs
-src/engine/LouisAgent.Abstractions/Web/Browsing/BrowserCookie.cs
-src/engine/LouisAgent.Abstractions/Web/Browsing/BrowserSession.cs
-src/engine/LouisAgent.Abstractions/Web/Browsing/BrowserVisit.cs
-src/engine/LouisAgent.Abstractions/Web/Search/SearchRecency.cs
 src/engine/LouisAgent.Core.Anthropic/AnthropicPart.cs
 src/engine/LouisAgent.Core.Anthropic/AnthropicPromptCaching.cs
 src/engine/LouisAgent.Core.Anthropic/AnthropicUsageMapper.cs
@@ -125,8 +121,6 @@ src/engine/LouisAgent.Core.Ollama/OllamaPart.cs
 src/engine/LouisAgent.Core.OpenAi/OpenAiCompatibleProvider.cs
 src/engine/LouisAgent.Core.OpenAi/OpenAiPart.cs
 src/engine/LouisAgent.Core.Telemetry/TelemetryPart.cs
-src/engine/LouisAgent.Core.Web.Abstractions/Reading/HtmlText.cs
-src/engine/LouisAgent.Core.Web.Abstractions/Reading/LeadImage.cs
 src/engine/LouisAgent.Core.Web/Browsing/Policy/RenderPolicy.cs
 src/engine/LouisAgent.Core.Web/Browsing/Policy/RenderVerdict.cs
 src/engine/LouisAgent.Core.Web/Browsing/RedirectBodies.cs

@@ -529,7 +529,7 @@ says so, and any design choice the build turns up still goes to Louis with three
 | 2 to 7 | `DocInfo`, `DocSource`, `DocPage`, `DocHit` | **Value Object** (Fowler; our records, ADR 0040) | Small values that are equal when their fields are; nothing can change one after it is made |
 | 3 | `EveryDocHasAHeaderTests` | **Fitness function** as a ratchet (Ford, Parsons, Kua) | A test that holds the rule, with a list of docs still owed that can only shrink |
 | 4 | the stamp the Dockerfile writes | **Build once** (Humble and Farley, *Continuous Delivery*) | The image says which commit it is; nothing works it out later |
-| 5 | `IDocLibrary` in composition, `DocLibrary` in the pack | **Separated Interface** with **Plugin** (Fowler), as `IDataFeed` | The API reads docs without referencing the docs pack (ADR 0027). *Hangs on choice 5* |
+| 5 | `IDocLibrary` in `LouisAgent.Abstractions`, `DocLibrary` in the pack | **Separated Interface** with **Plugin** (Fowler), as `IDataFeed` | The API reads docs without referencing the docs pack (ADR 0027). *Hangs on choice 5* |
 | 5 | `AgentCatalog.Docs` | **Registry** (Fowler), the catalogue we have | The one place a host asks "which pack serves docs?" |
 | 6, 7 | `DocsEndpoints`, `DocsHandlers`, `DocsReply` | **Remote Facade** with a **Data Transfer Object** (Fowler) | A few coarse routes over the library, answering with a record shaped for the wire (ADR 0045) |
 | 9 | `DocResources` | **Adapter** (GoF), as `FeedResources` | Each doc becomes the MCP SDK's own resource type |
@@ -647,7 +647,7 @@ then the code makes it pass.
 | 2 | The header's reader | The same |
 | 3 | The header on every doc, and the test that holds it | Every doc; the docs rules |
 | 4 | The stamp: the image says which commit it is | The site's Dockerfile, its deploy doc |
-| 5 | The contract: the API can ask any pack for its docs | The composition's and core's design docs |
+| 5 | The contract: the API can ask any pack for its docs | The design docs of `LouisAgent.Abstractions` and core |
 | 6 | The endpoint: the list and one doc | The API's design doc, `agent-communication` |
 | 7 | Search on the endpoint | The same |
 | 8 | The guide names its source | The guide's design doc, the golden files |
@@ -679,10 +679,10 @@ then the code makes it pass.
   closes is refused. `DocLibraryTests` gains "a doc's `DocInfo` carries its header". They fail because there is no
   reader and `DocInfo` has only a path.
 - **Then.** `DocType` (an enum with wire names, parsed once with `SettingChoice.TryParse`, ADR 0024) and `DocInfo`
-  in the composition contract; `Library/DocHeaderReader.cs` in the pack; the library reads each header once when it
+  in the shared contracts; `Library/DocHeaderReader.cs` in the pack; the library reads each header once when it
   is made.
 - **Look closely at.** Where the reader comes from, which is an **open choice asked when this step starts**: the
-  prompts' reader (`PromptHeader`) lives in core, and a pack may reference only the composition contract. Three
+  prompts' reader (`PromptHeader`) lives in core, and a pack may reference only the shared contracts. Three
   ways: the pack reads its own three fields with YamlDotNet (MIT, the triage pack already uses it; recommended,
   the least code), a shared front-matter reader moved below core that the prompts and the docs both use, or the
   header read with plain string methods and no package.
@@ -809,7 +809,7 @@ then the code makes it pass.
 - **In plain words.** Bring everything written about this in line with what was built, and write up what it
   taught.
 - **Then.** ADR 0123 (*One docs library, and every door reads it*); the design docs of the docs pack, the API, the
-  MCP host, the composition contract and the guide, with their pictures redrawn from their JSON; `SETUP.md` if a
+  MCP host, the shared contracts and the guide, with their pictures redrawn from their JSON; `SETUP.md` if a
   setting was added; the write-up in `07-context-engineering.md` (provenance: what the guide said before and
   after); F125's plan amended under *Approved during the build* (its `doc://` half is done here); the work log's
   row; the TODO's row gone; this plan deleted. The full suite, once.

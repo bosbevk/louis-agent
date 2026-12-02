@@ -117,7 +117,7 @@ which says so itself.
 
 ## Rules it keeps
 
-References the composition only, names no identity and no other pack (ADR 0027); stays convertible to MCP: text and
+References `LouisAgent.Abstractions` only, names no identity and no other pack (ADR 0027); stays convertible to MCP: text and
 records of plain data in, text out (ADR 0028). An MCP client that calls it gets the text and moves nothing, which is
 right: the tool says what should be shown, the client decides whether it can. Arguments as data (ADR 0004): the path
 is checked, never run; the browser only ever receives a path of its own site.

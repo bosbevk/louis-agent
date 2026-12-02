@@ -418,7 +418,7 @@ needs the pack's settings in its environment.
 
 ## 9. Its evals
 
-A pack references nothing under `src/evals/`. Every host loads the pack, so a pack stays on the composition
+A pack references nothing under `src/evals/`. Every host loads the pack, so a pack stays on the shared
 contracts, and someone can take your tools without the evals. `ArchitectureTests` holds it, and
 [ADR 0134](../adr/0134-an-eval-is-one-file-of-conversations.md) carries the rule over from ADR 0073.
 

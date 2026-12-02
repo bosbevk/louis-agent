@@ -53,7 +53,7 @@ public class MessageEnumTests
                 "OpenAiErrorMessage", "SequenceToolMessage", "SessionErrorMessage", "RunnerToolMessage",
                 "SkillErrorMessage", "SkillLogMessage", "SkillReadToolMessage", "SkillToolMessage",
                 "SubSessionToolMessage", "TelemetryLogMessage", "TextErrorMessage", "ToolMessage", "UserText",
-                "UsageErrorMessage", "UsageLogMessage", "WebLogMessage", "WebToolMessage", "WordsErrorMessage",
+                "UsageErrorMessage", "UsageLogMessage", "WebLogMessage", "WebToolMessage",
             }));
     }
 

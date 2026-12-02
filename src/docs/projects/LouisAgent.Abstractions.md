@@ -101,7 +101,7 @@ The place to look a file up. Paths are from `src/engine/LouisAgent.Abstractions/
 |---|---|
 | `Packs/` | `IAgentPack`, `IAgentIdentity`, `IPackContext`, `PackToolset`, `IDataFeed`, `EmbeddedPrompts`; `Files/` (a chat's files), `Imports/`, `Screens/`, `Sequences/` (an identity's sequences) and `Settings/` (`IPackOptions`) |
 | `Web/` | The four interfaces the pack context names, and the records they carry |
-| `Messages/` | `MessageText`, `ToolMessage`, `ScreenMessage`, `TextErrorMessage`, `WordsErrorMessage`, `HolesAttribute`, and their holes |
+| `Messages/` | `MessageText`, `ToolMessage`, `ScreenMessage`, `TextErrorMessage`, `HolesAttribute`, and their holes |
 | `Logging/` | `MessageLogging`, `LogContent` and `LogContentMode`, `PackLog` |
 | `Guardrails/` | `WorkspaceBoundary`, `SensitiveFiles`, and their messages |
 | `Tools/` | `ProcessRunner` and the script runners, `ScriptInterpreters`, `ToolEffectAttribute`, `EndsTurnAttribute`, and `Listing/` (the workspace's walk and tree) |

@@ -1,6 +1,7 @@
 using System.Collections;
 using LouisAgent.Abstractions.Messages;
-using LouisAgent.Abstractions.Messages.Holes;
+using LouisAgent.Web.Messages;
+using LouisAgent.Web.Messages.Holes;
 
 namespace LouisAgent.Web.Words;
 
