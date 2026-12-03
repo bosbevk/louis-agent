@@ -18,7 +18,7 @@
 |---|---|---|
 | Features (`F`) | 196 | 79 |
 | Fixes (`FX`) | 319 | 10 |
-| Cleanups (`CL`) | 60 | 33 |
+| Cleanups (`CL`) | 61 | 33 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
 
@@ -685,10 +685,11 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | FX2 | 2026-10-10 | The usage probe says which model to pull on an Ollama 404 |
 | FX1 | 2026-10-10 | Keep the tools on the request after the 10-round limit |
 
-## Cleanups (60 done)
+## Cleanups (61 done)
 
 | Id | When | What |
 |---|---|---|
+| CL90 | 2026-12-03 | The feature catalogue kept true: `CatalogueTests` fails on a pack, tool, package or route it doesn't name, the routes read from the hosts' route snapshots, and the lists a feature and a fix finish by name it |
 | CL87 | 2026-12-02 | Onto .NET 11: the framework named once in `Directory.Build.props`, the Microsoft packages at 11.0, the images on 11.0's Ubuntu 26.04, CI on the 11.0 SDK |
 | CL81 | 2026-12-02 | Every setting a key of its section in `appsettings.json`, bound and checked at start; every limit a host should tune a setting; secrets in user secrets and the vault, no `.env` read (ADR 0139) |
 | CL83.3 | 2026-12-01 | The work log is the one record: /now reads its open table, `TODO.md` goes, the known limitations move to its end |

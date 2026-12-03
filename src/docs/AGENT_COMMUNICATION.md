@@ -41,6 +41,10 @@ shape adds `/v2` beside it, never a change in place. Resources are nouns: a crea
 answers `201` with a `Location` header, a delete is `DELETE`, and an action no method names is
 `POST /v1/{resource}/{verb}` (`/cancel`, `/stage`, `/merge`).
 
+**Where the list of routes is.** Every route the hosts map, with who may call it and what it does, is in the feature
+catalogue's [Hosts and the API](catalogue/hosts-and-api.md#the-http-api) page, and a test holds that list to the
+code. The tables below are the wire: what each route takes and what it answers.
+
 **Authentication.** Every `/v1` call must send the API's key, `Api:ApiKey`, as `x-api-key: <key>` or `Authorization: Bearer <key>`,
 unless the route is marked open; otherwise the reply is `401`. The open ones are `/v1/prices`, `/v1/rates`,
 `/v1/rates/display`, `/v1/limits` and the packs' feeds, `/v1/feeds`, `/v1/feeds/{name}` and `/v1/feeds/{name}/{id}` ([ADR 0070](adr/0070-packs-publish-data-feeds.md)); the admin portal's `/v1/admin` routes take the admin key instead. `/health` and the web app's own

@@ -202,6 +202,7 @@ EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "fix-a-bug", "fix-a-bug", "{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C6B}"
 	ProjectSection(SolutionItems) = preProject
 		.claude\skills\fix-a-bug\SKILL.md = .claude\skills\fix-a-bug\SKILL.md
+		.claude\skills\fix-a-bug\tests.md = .claude\skills\fix-a-bug\tests.md
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "ship-it", "ship-it", "{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C6C}"
@@ -213,6 +214,7 @@ EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "finish-a-feature", "finish-a-feature", "{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C6D}"
 	ProjectSection(SolutionItems) = preProject
 		.claude\skills\finish-a-feature\SKILL.md = .claude\skills\finish-a-feature\SKILL.md
+		.claude\skills\finish-a-feature\tests.md = .claude\skills\finish-a-feature\tests.md
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "open-a-pull-request", "open-a-pull-request", "{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C6F}"
