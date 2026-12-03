@@ -50,6 +50,16 @@ git checks against a throwaway repository. A run needs a service (`Orchestrator:
 (`Orchestrator:LouisAgentUrl`, `Orchestrator:LouisAgentApiKey`), and spends real money on both agents' models, so ask first.
 `agent-comms.md` then shows what it decided and what it sent.
 
+To run it in its container instead, build the image from the repo's root, then mount the service and a volume for its
+state. On a Linux host add `--build-arg RUNNER_UID=$(id -u) --build-arg RUNNER_GID=$(id -g)` to the build, so the
+runner can write the service. Pass the API's address and key as `Orchestrator__LouisAgentUrl` and
+`Orchestrator__LouisAgentApiKey`, and the model's key as `Llm__Profiles__anthropic__ApiKey`.
+
+```bash
+docker build -f demos/louis-agent/docker/images/Dockerfile.orchestrator -t louis-agent-orchestrator .
+docker run --rm -v <the service>:/service -v orchestrator-state:/state louis-agent-orchestrator --once
+```
+
 ## Before you ask for a review
 
 - [ ] A behaviour change is a runbook where it can be.

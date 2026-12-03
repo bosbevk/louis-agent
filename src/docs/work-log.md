@@ -17,12 +17,12 @@
 | Kind | Done | Open |
 |---|---|---|
 | Features (`F`) | 196 | 79 |
-| Fixes (`FX`) | 321 | 8 |
+| Fixes (`FX`) | 322 | 7 |
 | Cleanups (`CL`) | 60 | 33 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
 
-## Open (120)
+## Open (119)
 
 The open rows are in build order. The focus is the framework, getting it ready for the bill checker, its first app,
 as [the roadmap](../../ROADMAP.md) says, and Puls is sidelined until further notice. So the framework's track and
@@ -37,7 +37,6 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 
 | Id | What | Phase |
 |---|---|---|
-| FX336 | The orchestrator's image runs what it starts as the runner, as the stack's four do | Now |
 | F42 | Safety and audit; its audit line the one record of what an agent did | Now, after F41, before F39 |
 | F39 | Orchestration, Part A: delegation, typed results, a decision in code, hand-off, one policy | Now, after F42 |
 | F189 | The optimal way to organise agents, measured: the bench, responsibilities and authority, escalation, the message contract, the organisation, the third design run and written up; six children | Now, a learning goal Louis named; starts after F41.3 |
@@ -359,10 +358,11 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (321 done)
+## Fixes (322 done)
 
 | Id | When | What |
 |---|---|---|
+| FX336 | 2026-12-03 | The orchestrator's image runs its git and dotnet as the runner, in a service mounted at `/service` and git trusts that alone, with a `/state` the runner owns so a replayed request can log there |
 | FX335 | 2026-12-03 | The stack's runner takes the person's ids from compose's `.env` as build arguments, so on a Linux host it can write the repo and the repositories; a base-image user at that uid gives it up, and root is refused |
 | FX310 | 2026-12-03 | The lock rule's test sees all of the rule: a `Monitor` taken or a blocking `Wait` in async code, and a lock in top-level statements that await; two tests that waited blocking in async code now await |
 | FX337 | 2026-12-03 | The sites' secrets have a folder of their own, `src/site/secrets/`, so the stack's containers find it empty and still see the tracked `src/site/config/` whole |

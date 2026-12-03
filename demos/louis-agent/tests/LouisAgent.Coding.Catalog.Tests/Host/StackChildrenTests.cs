@@ -3,9 +3,9 @@ using Microsoft.Extensions.Configuration;
 namespace LouisAgent.Coding.Tests.Host;
 
 /// <summary>
-/// In the stack, whatever the agent starts runs as skill-runner: each image has that user with a home of its own and
-/// trusts the git trees it works on, each program names it with a venv it owns, and each service that mounts the
-/// repository covers the folders that hold the secrets, so a child finds them empty.
+/// In the stack and the orchestrator, whatever the agent starts runs as skill-runner, made from the person's ids: each
+/// image has that user with a home and trusts the git trees it works on, each program names it, and each service that
+/// mounts the repository covers the folders that hold the secrets, so a child finds them empty.
 /// </summary>
 /// <remarks>Plain string checks on the files' lines, no regex (ADR 0057).</remarks>
 public class StackChildrenTests
@@ -15,6 +15,9 @@ public class StackChildrenTests
 
     /// <summary>The runner's uid and gid when the person sets none, clear of any user the base image has.</summary>
     private const int DefaultId = 10001;
+
+    /// <summary>The start of each line that tells git a tree is to be trusted for every user.</summary>
+    private const string Trust = "git config --system --add safe.directory";
 
     /// <summary>The venv the runner's scripts install into, in its own home.</summary>
     private const string RunnersVenv = "/home/skill-runner/python-venv";
@@ -38,22 +41,66 @@ public class StackChildrenTests
     public void EachImage_MakesTheRunnerAHome_AndTrustsTheTrees(string image)
     {
         var lines = Lines($"demos/louis-agent/docker/images/Dockerfile.{image}");
+        string trustsTheTrees = $"RUN {Trust} /workspace && {Trust} '/repositories/*'";
 
+        Assert.Multiple(() =>
+        {
+            AssertMakesTheRunner(lines);
+            Assert.That(lines, Does.Contain(trustsTheTrees));
+        });
+    }
+
+    /// <summary>
+    /// The orchestrator's image makes the same runner, trusts only the service it watches, mounted at /service, and
+    /// gives the runner the state folder, where the request it replays writes its errors.
+    /// </summary>
+    [Test]
+    public void TheOrchestratorsImage_MakesTheRunner_TrustsOnlyTheService_AndGivesItTheState()
+    {
+        var lines = Lines("demos/louis-agent/docker/images/Dockerfile.orchestrator");
+
+        Assert.Multiple(() =>
+        {
+            AssertMakesTheRunner(lines);
+            Assert.That(lines, Does.Contain($"RUN {Trust} /service"));
+            Assert.That(lines, Has.None.Contains($"{Trust} '*'"), "git's check stays on for every other tree");
+            Assert.That(lines, Does.Contain($"RUN mkdir -p /state && chown {Runner}: /state"));
+            Assert.That(lines, Does.Contain("ENV DOTNET_ENVIRONMENT=Docker"), "no compose file sets it");
+        });
+    }
+
+    /// <summary>In its container the orchestrator runs git and dotnet as the runner, in the folders mounted.</summary>
+    [Test]
+    public void TheOrchestrator_RunsItsChildrenAsTheRunner_InTheMountedFolders()
+    {
+        var settings = new ConfigurationBuilder()
+            .AddJsonFile(Path.Combine(TestPaths.RepoRoot,
+                "demos/louis-agent/hosts/LouisAgent.Orchestrator/appsettings.Docker.json"))
+            .Build();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(settings["Agent:Scripts:RunAs"], Is.EqualTo(Runner));
+            Assert.That(settings["Orchestrator:ServiceRoot"], Is.EqualTo("/service"));
+            Assert.That(settings["Orchestrator:StateDirectory"], Is.EqualTo("/state"));
+        });
+    }
+
+    /// <summary>
+    /// An image makes the runner from the person's ids, defaulting to ones no base-image user has: whoever holds the
+    /// uid gives it up, and root is refused.
+    /// </summary>
+    private static void AssertMakesTheRunner(string[] lines)
+    {
         const string makesTheRunner =
             "&& useradd --uid \"$RUNNER_UID\" --gid \"$RUNNER_GID\" --create-home --shell /usr/sbin/nologin";
         const string freesTheUid =
             "&& if taken=$(getent passwd \"$RUNNER_UID\"); then userdel --remove \"${taken%%:*}\"; fi \\";
         const string neverRoot = "RUN test \"$RUNNER_UID\" -ne 0 && test \"$RUNNER_GID\" -ne 0 \\";
-        const string trust = "git config --system --add safe.directory";
-        string trustsTheTrees = $"RUN {trust} /workspace && {trust} '/repositories/*'";
 
-        Assert.Multiple(() =>
-        {
-            Assert.That(lines, Does.Contain($"ARG RUNNER_UID={DefaultId}").And.Contain($"ARG RUNNER_GID={DefaultId}"));
-            Assert.That(lines, Does.Contain(neverRoot).And.Contain(freesTheUid));
-            Assert.That(lines, Does.Contain($"{makesTheRunner} {Runner}"));
-            Assert.That(lines, Does.Contain(trustsTheTrees));
-        });
+        Assert.That(lines, Does.Contain($"ARG RUNNER_UID={DefaultId}").And.Contain($"ARG RUNNER_GID={DefaultId}"));
+        Assert.That(lines, Does.Contain(neverRoot).And.Contain(freesTheUid));
+        Assert.That(lines, Does.Contain($"{makesTheRunner} {Runner}"));
     }
 
     /// <summary>

@@ -7,6 +7,21 @@ RUN dotnet publish "demos/louis-agent/hosts/LouisAgent.Orchestrator/LouisAgent.O
 # service's tests (dotnet test), and checks louis-agent's commits with git. The demo's setup step uses this image too.
 FROM mcr.microsoft.com/dotnet/sdk:11.0
 RUN apt-get update && apt-get install -y --no-install-recommends git && rm -rf /var/lib/apt/lists/*
+# The git and dotnet it starts run as skill-runner (Agent:Scripts:RunAs), made as the stack's four images make it.
+# The runner's ids are the person's on a Linux host, so it can write what they own (RUNNER_UID and RUNNER_GID as build
+# arguments); whoever in the base image holds that uid gives it up, and the runner is never root.
+ARG RUNNER_UID=10001
+ARG RUNNER_GID=10001
+RUN test "$RUNNER_UID" -ne 0 && test "$RUNNER_GID" -ne 0 \
+ && if taken=$(getent passwd "$RUNNER_UID"); then userdel --remove "${taken%%:*}"; fi \
+ && if ! getent group "$RUNNER_GID" >/dev/null; then groupadd --gid "$RUNNER_GID" skill-runner; fi \
+ && useradd --uid "$RUNNER_UID" --gid "$RUNNER_GID" --create-home --shell /usr/sbin/nologin skill-runner
+# The service it watches is mounted at /service, which git trusts for the runner, and its state at /state: the runner
+# owns that folder, so a named volume over it takes the runner as owner and the request it replays can log there.
+RUN git config --system --add safe.directory /service
+RUN mkdir -p /state && chown skill-runner: /state
+# No compose file starts it, so the image itself picks appsettings.Docker.json.
+ENV DOTNET_ENVIRONMENT=Docker
 WORKDIR /app
 COPY --from=build /app/publish/ .
 ENTRYPOINT ["dotnet", "LouisAgent.Orchestrator.dll"]

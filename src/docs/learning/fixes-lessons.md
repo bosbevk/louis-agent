@@ -1312,6 +1312,17 @@ front of them; a test that calls each route as a stranger is what proves it, and
 that needs the caller, is what keeps it proved. The secret lives in the browser's storage, beside the chats, which a
 script injected into the page could read; that is the trade a chat kept in the browser already makes.
 
+## FX336 · An image no compose starts must carry what compose would say
+
+The stack's four programs run their children as `skill-runner` because compose sets their `Docker` environment and
+each one's `appsettings.Docker.json` names the user. The orchestrator's image had neither, since nothing starts it with
+compose, so the git and dotnet it runs in the watched service ran as root. Making it the runner showed a second fault:
+the request a check replays writes its errors into the orchestrator's state folder, which root made, mode 755, so the
+runner couldn't. The image now makes the runner as the four do, sets its own environment, trusts only `/service`, and
+owns `/state`, so a new named volume there is the runner's. A run of the built image showed the runner switching a
+branch in a mounted service and writing the state. The lesson, for deployment and safety (skill 15): drop a process's
+rights and you find every place that leaned on them; look for a child that writes where its parent made the folder.
+
 ## FX335 · A container's user is a number the host must agree with
 
 Everything the coding agent starts runs as `skill-runner`, and on a Linux host a bind-mounted folder keeps the host's
