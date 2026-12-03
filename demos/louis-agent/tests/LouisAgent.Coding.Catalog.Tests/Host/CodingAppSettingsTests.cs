@@ -137,10 +137,52 @@ public class CodingAppSettingsTests
         Assert.Multiple(() =>
         {
             Assert.That(compose.Count(line => line == "- path: ../secrets/secrets.env"), Is.EqualTo(4), "each service");
-            Assert.That(script, Does.Contain("$Target = Join-Path $Secrets 'secrets.env'")
+            Assert.That(NamesSpelledTwoWays(script), Is.Empty, "a name set in two spellings is one variable");
+            Assert.That(script, Does.Contain("$Target = Join-Path $SecretsFolder 'secrets.env'")
                 .And.Contain($"$Store = '{DeveloperSecrets.Id}'"));
             Assert.That(File.ReadAllLines(Path.Combine(TestPaths.RepoRoot, ".gitignore")),
                 Does.Contain("/demos/louis-agent/secrets/"));
+        });
+    }
+
+    /// <summary>
+    /// No old secrets file stays in config/, which every container that mounts the repository can read: the ones the
+    /// script used to write there go, by their exact names; any other file git doesn't hold, save the .env compose
+    /// reads, stops it, named; and an import deletes the old file once every value in it is in the store.
+    /// </summary>
+    [Test]
+    public void TheScript_LeavesNoOldSecretsFileInConfig()
+    {
+        string script = File.ReadAllText(Path.Combine(TestPaths.RepoRoot, "demos/louis-agent/docker/settings.ps1"));
+        var lines = script.Split('\n').Select(line => line.Trim()).ToArray();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(lines, Does.Contain("$Written = @('secrets.env')"), "only what it once wrote is deleted");
+            Assert.That(lines, Does.Contain("$MayStay = @('.env')"), "the one file git doesn't hold that may stay");
+            Assert.That(script, Does.Contain("git -C $Config ls-files"), "what git holds may stay");
+            Assert.That(script, Does.Not.Contain("*.env"), "no pattern deletes a file of the person's own");
+            Assert.That(script, Does.Contain("-match 'KEY|SECRET|TOKEN|PASSWORD'"), "the .env names no secret");
+            Assert.That(script, Does.Contain("if ($unknown.Count -eq 0) { Remove-Item $old }"));
+        });
+    }
+
+    /// <summary>
+    /// The stack's API asks itself as its peer self, as the triage manager asks its investigator, so the file the
+    /// script writes sends that peer the API's own key, and only that peer.
+    /// </summary>
+    [Test]
+    public void TheStacksApi_SendsItsSelfPeerItsOwnKey()
+    {
+        string docker = Path.Combine(TestPaths.RepoRoot, "demos/louis-agent/docker");
+        var compose = File.ReadAllLines(Path.Combine(docker, "docker-compose.yml")).Select(line => line.Trim());
+        string script = File.ReadAllText(Path.Combine(docker, "settings.ps1"));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(compose.Any(line => line.StartsWith("Agent__AgentPeers__self:")), Is.True, "the self peer");
+            Assert.That(script, Does.Contain("\"Agent__PeerKeys__self=$($secrets['Api:ApiKey'])\""));
+            Assert.That(script, Does.Not.Contain("Agent__DefaultPeerApiKey"), "the API's key goes to itself alone");
         });
     }
 
@@ -174,6 +216,19 @@ public class CodingAppSettingsTests
             Assert.That(other.TryGetProperty("SkillsDirectory", out _), Is.False);
         });
     }
+
+    /// <summary>
+    /// The names a script sets, each spelled one way: PowerShell reads <c>$Secrets</c> and <c>$secrets</c> as one, so
+    /// two spellings of a name are one variable overwritten.
+    /// </summary>
+    private static IEnumerable<string> NamesSpelledTwoWays(string script) =>
+        script.Split('\n').Select(line => line.Trim())
+            .Where(line => line.StartsWith('$') && line.Contains(" = "))
+            .Select(line => line[1..line.IndexOf(" = ", StringComparison.Ordinal)])
+            .Distinct()
+            .GroupBy(name => name, StringComparer.OrdinalIgnoreCase)
+            .Where(spellings => spellings.Count() > 1)
+            .Select(spellings => spellings.Key);
 
     /// <summary>The Agent section of a coding program's development file.</summary>
     private static JsonElement DevelopmentAgentSettings(string program)

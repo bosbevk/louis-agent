@@ -54,6 +54,12 @@ public enum ConfigErrorMessage
     SkillsSeedMissing,
 
     [Description("""
+                 Agent:SkillsSeedDirectory '{Folder}' has no .seed holding its version: put the seed's version, a whole number, in its .seed file.
+                 """)]
+    [Holes(typeof(SkillsSeedUnversionedHoles))]
+    SkillsSeedUnversioned,
+
+    [Description("""
                  Agent:Scripts:RunAs '{User}' names no user a process can run as on this machine: name one with no write on the skills folder, or leave it empty to run as the host's own, which Windows needs.
                  """)]
     [Holes(typeof(RunAsNoSuchUserHoles))]

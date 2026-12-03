@@ -47,7 +47,7 @@ dotnet user-secrets list --id louis-agent
 ```
 
 A container can't see your user profile, so each stack has a `docker/settings.ps1` that writes the secrets its compose
-file reads, the demo's `secrets/secrets.env` and the site's `config/secrets.site.env`, from the store: git ignores those files, and the script never prints a
+file reads, the demo's `secrets/secrets.env` and the site's `secrets/secrets.site.env`, from the store: git ignores those files, and the script never prints a
 value. Run it again after any change to the store. A value holding a `$`, a `#`, a quote or a line break stops it,
 naming the key: compose would expand the `$`, cut the value at ` #` or end it at the quote, so the container would get
 something other than what you set. Azure reads the sites' secrets from the vault `puls-keys` through
@@ -66,7 +66,7 @@ shows exactly which.
 |---|---|
 | `WorkspaceRoot` | The folder the file tools work in. None given, the repository's root, else the folder the host starts in |
 | `SkillsDirectory` | The skills folder the agent reads and writes, set on the one host that owns the skills, the API ([ADR 0141](adr/0141-one-process-owns-the-skills.md)). None, the working folder, then `/app` |
-| `SkillsSeedDirectory` | The seed the owner plants into a skills folder that holds no skill, once, and whose newer version only `POST /v1/skills/seed` takes in. None, no seed; a folder that isn't there stops the host |
+| `SkillsSeedDirectory` | The seed the owner plants into a skills folder not yet seeded, adding only what it lacks and writing its version last, and whose newer version only `POST /v1/skills/seed` takes in. None, no seed; a folder that isn't there stops the host |
 | `SkillAuthority`, `SkillAuthorityApiKey` | On every host but the owner: the API that owns the skills, an `http` or `https` address, and its key, a secret. Set, the host opens no skills folder and asks the owner for each skill, refusing when it can't be reached; an address of another scheme stops the host |
 | `LogDirectory` | Run logs and the usage ledger, `usage-YYYY-MM.jsonl`. None, no run file and no ledger, with a warning |
 | `LogContent` | What a log line shows of the values it was given: `hashed` (the default, a keyed hash and the length, so a log shows what ran and how it ended, never what it was given) or `full` (the values, only on your own machine) ([Debug and logs](guides/debug-and-logs.md)) |

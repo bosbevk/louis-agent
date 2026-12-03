@@ -46,7 +46,7 @@ services:
         tmpfs:
           mode: 0o500
       - type: tmpfs
-        target: /workspace/src/site/config
+        target: /workspace/src/site/secrets
         tmpfs:
           mode: 0o500
       - ../logs:/logs
@@ -86,7 +86,7 @@ services:
         tmpfs:
           mode: 0o500
       - type: tmpfs
-        target: /workspace/src/site/config
+        target: /workspace/src/site/secrets
         tmpfs:
           mode: 0o500
       - ../logs:/logs
@@ -129,7 +129,7 @@ services:
         tmpfs:
           mode: 0o500
       - type: tmpfs
-        target: /workspace/src/site/config
+        target: /workspace/src/site/secrets
         tmpfs:
           mode: 0o500
       # The skills, the API's alone: a named volume no other service mounts, seeded once from the image's seed.
@@ -167,7 +167,7 @@ services:
         tmpfs:
           mode: 0o500
       - type: tmpfs
-        target: /workspace/src/site/config
+        target: /workspace/src/site/secrets
         tmpfs:
           mode: 0o500
       - ../logs:/logs

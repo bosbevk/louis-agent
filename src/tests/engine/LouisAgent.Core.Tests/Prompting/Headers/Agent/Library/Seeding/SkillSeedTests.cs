@@ -47,7 +47,7 @@ public class SkillSeedTests
     [Test]
     public void AnEmptyFolder_IsSeeded_WithItsVersion_AndNoDrafts()
     {
-        new SkillSeed(_seed).PlantIfEmpty(_skills);
+        new SkillSeed(_seed).PlantUntilSeeded(_skills);
 
         Assert.Multiple(() =>
         {
@@ -64,11 +64,11 @@ public class SkillSeedTests
     public void ASeededFolder_IsNeverSeededAgain()
     {
         var seed = new SkillSeed(_seed);
-        seed.PlantIfEmpty(_skills);
+        seed.PlantUntilSeeded(_skills);
         File.WriteAllText(Path.Combine(_skills, "word-count", "scripts", "run.py"), "print('approved')");
         Skill(_seed, "line-count", "print('new')");
 
-        seed.PlantIfEmpty(_skills);
+        seed.PlantUntilSeeded(_skills);
 
         Assert.Multiple(() =>
         {
@@ -77,15 +77,89 @@ public class SkillSeedTests
         });
     }
 
-    /// <summary>A folder that already holds a skill, though never seeded, isn't seeded over.</summary>
+    /// <summary>
+    /// A folder that already holds a skill, though never seeded, isn't written over: it gets only what it lacks.
+    /// </summary>
     [Test]
     public void AFolderWithASkill_IsNotSeededOver()
     {
         Skill(_skills, "word-count", "print('mine')");
 
-        new SkillSeed(_seed).PlantIfEmpty(_skills);
+        new SkillSeed(_seed).PlantUntilSeeded(_skills);
 
         Assert.That(ScriptOf("word-count"), Is.EqualTo("print('mine')"));
+    }
+
+    /// <summary>
+    /// A first planting cut off part way, with some of the seed in and no version yet, is finished at the next start:
+    /// what is missing goes in, what was planted stays as it is, and the version is written last.
+    /// </summary>
+    [Test]
+    public void AFirstPlantingCutOff_IsFinishedNextStart_KeepingWhatWasPlanted()
+    {
+        Skill(_seed, "line-count", "print('lines')");
+        Skill(_skills, "word-count", "print('changed')");
+        File.WriteAllText(Path.Combine(_skills, "README.md"), "# Skills\n");
+
+        new SkillSeed(_seed).PlantUntilSeeded(_skills);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(ScriptOf("word-count"), Is.EqualTo("print('changed')"));
+            Assert.That(ScriptOf("line-count"), Is.EqualTo("print('lines')"));
+            Assert.That(File.ReadAllText(Path.Combine(_skills, ".seed")).Trim(), Is.EqualTo("1"));
+        });
+    }
+
+    /// <summary>
+    /// A version file that holds no whole number, one cut off as it was written, doesn't count as seeded: the seed is
+    /// planted and the version written.
+    /// </summary>
+    [Test]
+    public void AVersionFileWithNoWholeNumber_IsPlantedAgain_AndTheVersionWritten()
+    {
+        File.WriteAllText(Path.Combine(_skills, ".seed"), "");
+
+        new SkillSeed(_seed).PlantUntilSeeded(_skills);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(ScriptOf("word-count"), Is.EqualTo("print('seed')"));
+            Assert.That(File.ReadAllText(Path.Combine(_skills, ".seed")).Trim(), Is.EqualTo("1"));
+        });
+    }
+
+    /// <summary>
+    /// A planting and an upgrade leave nothing aside: the version is moved into place, never copied there.
+    /// </summary>
+    [Test]
+    public void PlantingAndUpgrading_LeaveNothingAside()
+    {
+        var seed = new SkillSeed(_seed);
+        seed.PlantUntilSeeded(_skills);
+        File.WriteAllText(Path.Combine(_seed, ".seed"), "2\n");
+        seed.Upgrade(_skills, 2);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(Directory.EnumerateFileSystemEntries(_skills, ".seeding-*"), Is.Empty);
+            Assert.That(File.ReadAllText(Path.Combine(_skills, ".seed")).Trim(), Is.EqualTo("2"));
+        });
+    }
+
+    /// <summary>A skill left half copied by a planting cut off is cleared, and never read as a skill.</summary>
+    [Test]
+    public void ALeftoverOfAPlantingCutOff_IsCleared()
+    {
+        Skill(_skills, ".seeding-0123", "print('half')");
+
+        new SkillSeed(_seed).PlantUntilSeeded(_skills);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(Directory.Exists(Path.Combine(_skills, ".seeding-0123")), Is.False);
+            Assert.That(ScriptOf("word-count"), Is.EqualTo("print('seed')"));
+        });
     }
 
     /// <summary>
@@ -96,7 +170,7 @@ public class SkillSeedTests
     public void AnUpgrade_AddsWhatIsMissing_KeepsWhatIsThere_AndRecordsTheVersion()
     {
         var seed = new SkillSeed(_seed);
-        seed.PlantIfEmpty(_skills);
+        seed.PlantUntilSeeded(_skills);
         File.WriteAllText(Path.Combine(_skills, "word-count", "scripts", "run.py"), "print('approved')");
         Skill(_seed, "line-count", "print('new')");
         File.WriteAllText(Path.Combine(_seed, ".seed"), "2\n");

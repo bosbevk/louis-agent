@@ -243,4 +243,26 @@ public class AgentOptionsTests
     public void ASkillsSeedThatIsntThere_StopsTheStart_NamingIt() =>
         Assert.That(() => With(("SkillsSeedDirectory", Path.Combine(Path.GetTempPath(), "no-such-seed-here"))),
             Throws.TypeOf<OptionsValidationException>().With.Message.Contains("Agent:SkillsSeedDirectory"));
+
+    /// <summary>
+    /// A skills seed whose folder holds no whole-number version in its .seed stops the host at start, naming the
+    /// setting, rather than failing every skill once a new skills folder first opens.
+    /// </summary>
+    [TestCase(null)]
+    [TestCase("abc")]
+    public void ASkillsSeedWithoutItsVersion_StopsTheStart_NamingIt(string? version)
+    {
+        string seed = Directory.CreateTempSubdirectory("unversioned-seed-").FullName;
+        if (version is not null) File.WriteAllText(Path.Combine(seed, ".seed"), version);
+
+        try
+        {
+            Assert.That(() => With(("SkillsSeedDirectory", seed)),
+                Throws.TypeOf<OptionsValidationException>().With.Message.Contains("has no .seed holding its version"));
+        }
+        finally
+        {
+            Directory.Delete(seed, recursive: true);
+        }
+    }
 }

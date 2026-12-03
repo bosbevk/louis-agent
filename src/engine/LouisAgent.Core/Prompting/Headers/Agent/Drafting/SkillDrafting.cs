@@ -68,7 +68,7 @@ public sealed class SkillDrafting(SkillLibrary library, SkillRunner runner)
         }
 
         var problems = new List<DraftProblem>();
-        if (Directory.Exists(Path.Combine(_skillsFolder, SkillFiles.ApprovedSkill(name))))
+        if (library.IsApproved(name))
         {
             var approved = new SkillAlreadyApprovedHoles(name);
             problems.Add(NameProblem(MessageText.Format(SkillToolMessage.SkillAlreadyApproved, approved)));

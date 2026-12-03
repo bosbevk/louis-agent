@@ -14,7 +14,7 @@ set -euo pipefail
 
 port="${RECORD_PORT:-5079}"
 out="src/site/LouisAgent.Site/wwwroot/recordings/showroom"
-secrets="src/site/config/secrets.site.env"
+secrets="src/site/secrets/secrets.site.env"
 
 # A dry run sends no mail (the lead goes to the log) and keeps what it heard in a scratch folder.
 mail=(-e Packs__Leads__ApiKey=)

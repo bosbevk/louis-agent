@@ -1312,6 +1312,62 @@ front of them; a test that calls each route as a stranger is what proves it, and
 that needs the caller, is what keeps it proved. The secret lives in the browser's storage, beside the chats, which a
 script injected into the page could read; that is the trade a chat kept in the browser already makes.
 
+## FX337 · Hide a folder that holds only what you mean to hide
+
+To keep the sites' secrets from the coding agent, the stack laid an empty folder over `src/site/config` in every
+container that mounts the repo. But that folder also held three files git tracks, the price and rate tables and their
+README, and git inside the container read them as deleted: one `git add -A` and a commit there would have removed them
+from the repo. The fix gives the secrets a folder of their own, `src/site/secrets/`, hides that one, and a test now
+holds that every folder laid over empty holds nothing but secrets files.
+
+The same change met a PowerShell trap: names are not case-sensitive. The demo's script named its folder `$Secrets`
+and the table it read from the store `$secrets`, so they were one variable: the folder it went on to make was an empty
+one named after the table's type, in whatever folder it was run from, and on a clone with no `secrets/` yet the file
+couldn't be written. Each script is now checked for a name set in two spellings. The lesson, for safety and security (skill 15): a mask is as
+wide as its folder, so put a secret where nothing else lives before you hide it.
+
+## FX332 · Moving a secret means removing the old copy
+
+#670 moved the stack's secrets file out of `config/` into a folder the containers find empty, and wrote it only there
+from then on. But a clone made before kept its old `config/secrets.env`, and every container could still read it: the
+move hid the new copy and left the old one in plain sight. The fix makes the script that writes the secrets delete its
+old copy by its exact name, and stop while any other file git doesn't hold is in `config/`. A list of the old
+hand-made names came first, and a review showed why it wasn't enough: it missed a `.env.local`, and a pattern such as
+`secrets*.env` would have deleted a person's own file. So the check became an allow-list, what git holds and the one
+`.env` compose reads, as OWASP advises: define what is accepted rather than trying to name everything bad. Hiding the
+old path in compose was weighed and left out, because mounting over a file that isn't there makes Docker create an
+empty one in the clone. The lesson, for safety and security (skill 15): when a secret moves, the migration has to
+delete where it was, and a folder the agent can read is kept by what may be there, not by what may not.
+
+## FX333 · Write the marker that says "done" last
+
+The seed was planted into a folder only while it held no skill, and its `.seed` file, which says the seeding is
+done, was copied with the other top-level files before any skill. So a first start cut off part way left a folder the
+next start read as done: either it held a skill, or it already had `.seed`. The rest of the seed never arrived. The
+fix plants until `.seed` is there, adds only what is missing, so a planting can run again safely, and writes `.seed`
+last. The lesson, for testing and shipping (skill 18): a step that can be cut off must be safe to run again, and the
+mark that it finished goes in only once everything it marks is in.
+
+## FX334 · A lock guards a folder only if its readers take it too
+
+The skills library took its lock to publish, decide on and drop a draft, but read the folder without it: a draft's
+hash, the drafts waiting, the approved skills. A race test that read while approving showed what that costs. On
+Windows a folder can't be moved while a file in it is open, so the approval itself failed, and a listing could meet a
+skill half moved and leave it out. Now every read runs under the same lock, short and synchronous, as the lock rule
+asks. The lesson, for testing and shipping (skill 18): a lock protects shared state only when everyone who touches
+it, readers as well as writers, goes through it, and a race test should race the readers too.
+
+## FX327 · A host that calls itself is its own client, and needs its own key
+
+The triage manager asks its investigator over `AskAgent`, and in the demo's stack that ask goes back to the same API,
+named as its peer `self`. The API guards its routes with its key, so the ask needs that key too. But a peer's key is
+a setting of its own, and the secrets file compose reads gave the API its key only as the key it checks. So every ask
+went out with none and came back 401, and the eval scored an agent that never got to investigate. The fix writes the
+API's key a second time, as the self peer's own key, the way it is already written for the hosts that ask the API
+for skills. It goes to that one peer, never as the default every peer is sent. The lesson, for protocols (skill 11):
+a server that calls itself over HTTP is a client like any other, so give it a client's credentials, named for the
+one peer it may use them on.
+
 ## FX328 · A lock guards only what shares it
 
 The skills library checked a draft's hash and then moved it under a lock, and its own race test passed. But each

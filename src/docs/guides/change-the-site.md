@@ -31,7 +31,7 @@ host refuses to start, and `Llm:Profiles:anthropic:ApiKey`, or the guide can't a
 ```bash
 dotnet user-secrets set "Api:ApiKey" "a key of your own" --id louis-agent-site
 dotnet user-secrets set "Llm:Profiles:anthropic:ApiKey" "your key" --id louis-agent-site
-pwsh src/site/docker/settings.ps1      # for the review copy: writes config/secrets.site.env from the store
+pwsh src/site/docker/settings.ps1      # for the review copy: writes secrets/secrets.site.env from the store
 ```
 
 After a change to the site, rebuild the image or restart the run.

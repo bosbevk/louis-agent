@@ -38,6 +38,14 @@ internal sealed class AgentOptionsChecks : IValidateOptions<AgentOptions>
             failures.Add(MessageText.Format(ConfigErrorMessage.SkillsSeedMissing, missing));
         }
 
+        // A seed without its version can't be planted, so every skill would fail once a new skills folder opens.
+        if (options.SkillsSeedDirectory is { } versioned && Directory.Exists(versioned)
+            && SeedVersion.Of(versioned) is null)
+        {
+            var unversioned = new SkillsSeedUnversionedHoles(versioned);
+            failures.Add(MessageText.Format(ConfigErrorMessage.SkillsSeedUnversioned, unversioned));
+        }
+
         // A child the agent starts runs as this user, so a user the machine lacks would stop every tool later on.
         if (!options.Scripts.Account.RunsHere())
         {

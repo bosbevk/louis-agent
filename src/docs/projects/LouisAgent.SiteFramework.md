@@ -190,7 +190,7 @@ The place to look a file up.
 | `docker/Dockerfile.framework`, `docker/docker-compose.yml` | The image, and the `framework` service |
 | `deploy/azure/louis-agent-framework-app.yaml` | The Container App framework.louis-agent.dev runs |
 | `LouisAgent.SiteFrameworkApi/appsettings*.json` | Every setting at its default, and what a local run, compose (`Docker`) and Azure (`Production`) change |
-| `docker/settings.ps1` | Writes the git-ignored `config/secrets.framework.env` compose reads, from the site's user secrets |
+| `docker/settings.ps1` | Writes the git-ignored `secrets/secrets.framework.env` compose reads, from the site's user secrets |
 
 ## Configuration
 
@@ -198,7 +198,7 @@ The host reads the API's settings ([Setup](../SETUP.md)) from its `appsettings.j
 then its environment's file: `appsettings.Development.json` for a local run, `appsettings.Docker.json` in the compose
 file and `appsettings.Production.json` in Azure. Its secrets, `Api:ApiKey` and `Llm:Profiles:anthropic:ApiKey` so
 Orbi can answer, come from its user-secrets store `louis-agent-framework`: read directly in a local run, written into
-`config/secrets.framework.env` for compose by `docker/settings.ps1`, and in Azure from the vault. The model is the
+`secrets/secrets.framework.env` for compose by `docker/settings.ps1`, and in Azure from the vault. The model is the
 file's one profile, Claude Haiku 5.5. `Api:Door:Identities` and `Api:Door:SessionsPerDay` open the door, at 20
 sessions a day in every environment. `Packs:Docs:Root` says where the docs are: `/app/docs`, the image's copy, in
 compose and Azure, and the repo in a local run. `Evals:DataFolder` and `Agent:ReplayDirectory` say where the evals

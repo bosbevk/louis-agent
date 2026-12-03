@@ -1,8 +1,10 @@
 <#
 .SYNOPSIS
-Writes config/secrets.site.env and config/secrets.framework.env, the git-ignored files the two sites' compose services
+Writes secrets/secrets.site.env and secrets/secrets.framework.env, the git-ignored files the two sites' compose services
 read their secrets from, each from its site's user secrets (dotnet user-secrets, ids louis-agent-site and
 louis-agent-framework): each key as compose passes it, Llm__Profiles__anthropic__ApiKey. No value is ever printed.
+config/ keeps only what git holds: the secrets.site.env and secrets.framework.env it once wrote there go, and any other
+file stops it.
 
 .DESCRIPTION
   settings.ps1            writes both files from the stores, after any change to them
@@ -17,6 +19,8 @@ param([switch]$Import)
 $ErrorActionPreference = 'Stop'
 
 $Config = Join-Path $PSScriptRoot '..\config'
+# The files compose reads, in a folder of their own that every agent container which mounts the repo finds empty.
+$SecretsFolder = Join-Path $PSScriptRoot '..\secrets'
 # Each site's store, the file compose reads for it, and the old file -Import moves into it.
 $Sites = @(
     @{ Store = 'louis-agent-site'; Target = 'secrets.site.env'; Old = '.env.secrets' }
@@ -84,10 +88,30 @@ function Move-OldFile([string]$Old, [string]$Store) {
     }
     Write-Host "$moved secret(s) moved into the store $Store, values not shown."
     if ($unknown.Count -gt 0) { Write-Host "Not moved, set each by hand under its setting's key: $($unknown -join ', ')" }
+    # Once every value is in the store the old file goes, since the agents' containers can read config/.
+    if ($unknown.Count -eq 0) { Remove-Item $Old }
 }
 
+if ($Import) { foreach ($site in $Sites) { Move-OldFile (Join-Path $Config $site.Old) $site.Store } }
+
+# config/ holds only what git holds, since every agent container that mounts the repo can read it. The files this
+# script wrote there before go, by their exact names, since the stores hold what they held; any other file stops it,
+# named, never shown, and nothing else is deleted.
+$Written = @('secrets.site.env', 'secrets.framework.env')
+$MayStay = @()
+$Written | ForEach-Object { Join-Path $Config $_ } | Where-Object { Test-Path $_ } | Remove-Item
+$held = @(git -C $Config ls-files)
+if ($LASTEXITCODE -ne 0) { throw "git could not list what it holds in $Config." }
+$root = (Resolve-Path $Config).Path
+$strays = @(Get-ChildItem $Config -Recurse -Force -File |
+    ForEach-Object { $_.FullName.Substring($root.Length + 1).Replace('\', '/') } |
+    Where-Object { $held -notcontains $_ -and $MayStay -notcontains $_ })
+if ($strays.Count -gt 0) {
+    throw "Files in config/ git doesn't hold, which the agents' containers can read: $($strays -join ', '). Move a secret into its site's store (.env.secrets and .env.secrets.framework with -Import) and delete its file, or add a file that holds none to git."
+}
+
+New-Item -ItemType Directory -Force $SecretsFolder | Out-Null
 foreach ($site in $Sites) {
-    if ($Import) { Move-OldFile (Join-Path $Config $site.Old) $site.Store }
 
     # Each key as compose passes it to a container, one KEY=value line each, in UTF-8 with no byte-order mark; the
     # release's own keys stay out.
@@ -97,7 +121,7 @@ foreach ($site in $Sites) {
         Assert-Plain $key $secrets[$key]
         "$($key.Replace(':', '__'))=$($secrets[$key])"
     }
-    $target = Join-Path $Config $site.Target
+    $target = Join-Path $SecretsFolder $site.Target
     [System.IO.File]::WriteAllText($target, (@($lines) -join "`n") + "`n", [System.Text.UTF8Encoding]::new($false))
     Write-Host "${target}: $($kept.Count) secret(s) from the store $($site.Store), values not shown."
 }
