@@ -1,0 +1,91 @@
+{
+  "kind": "cards",
+  "title": "F42 Safety and audit",
+  "caption": "A reviewer that reads a change across its boundaries comes first, then outside text framed, every effect audited, callers limited, the browser behind a proxy, answers guarded, agent-written skills sandboxed, and injections tried against all of it.",
+  "cards": {
+    "rows": [
+      {
+        "cards": [
+          {
+            "id": "f42",
+            "icon": "shield",
+            "title": "Safety and audit",
+            "code": "F42, eight children",
+            "look": "highlight",
+            "text": "Every guard the framework puts between an agent and harm is named, held by a test, and tried by an attack."
+          }
+        ]
+      },
+      {
+        "cards": [
+          {
+            "id": "skill",
+            "icon": "search",
+            "title": "The framework specialist",
+            "code": "F42.1",
+            "text": "A skill that follows a change across its boundaries, with the safety page's guards as its list."
+          },
+          {
+            "id": "frame",
+            "icon": "file",
+            "title": "One untrusted frame",
+            "code": "F42.2",
+            "text": "Web pages, delegated answers and MCP results reach the model inside one frame it can't close."
+          },
+          {
+            "id": "audit",
+            "icon": "book",
+            "title": "The audit line",
+            "code": "F42.3",
+            "text": "Every call with an effect leaves one append-only line beside the ledger."
+          },
+          {
+            "id": "limits",
+            "icon": "clock",
+            "title": "Rate limits",
+            "code": "F42.4",
+            "text": "A caller who asks too often is answered 429, per key and per visitor."
+          }
+        ]
+      },
+      {
+        "cards": [
+          {
+            "id": "proxy",
+            "icon": "world",
+            "title": "The browser's egress proxy",
+            "code": "F42.5",
+            "text": "Chrome reaches only public addresses, a name re-resolved to a private one included."
+          },
+          {
+            "id": "output",
+            "icon": "checks",
+            "title": "Output guardrails",
+            "code": "F42.6",
+            "text": "Nothing private in an answer or an error the model reads, and a moderation check."
+          },
+          {
+            "id": "sandbox",
+            "icon": "box",
+            "title": "A sandbox for agent-written skills",
+            "code": "F42.7",
+            "text": "A skill the agent wrote runs with only what it asks for."
+          },
+          {
+            "id": "redteam",
+            "icon": "users",
+            "title": "The injection suite",
+            "code": "F42.8",
+            "text": "Injected pages, documents and tool results, graded in code, then run on Louis's go."
+          }
+        ]
+      }
+    ],
+    "links": [
+      { "from": "f42", "to": "skill" },
+      { "from": "f42", "to": "frame" },
+      { "from": "f42", "to": "audit" },
+      { "from": "f42", "to": "limits" }
+    ]
+  }
+}
