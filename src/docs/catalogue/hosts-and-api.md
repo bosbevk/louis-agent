@@ -124,7 +124,7 @@ parent's, and `approval_request`, `approvals_written_over`, `skill_drafted` and 
 | `GET /v1/feeds/{name}` | open | One feed's items |
 | `GET /v1/feeds/{name}/{id}` | open | One item of a feed |
 | `GET /v1/site/places` | open | Searches a site's places (`?q=`), best first, at most 8 |
-| `GET /v1/site/page?address=` | open | A page of the site as the guide's widget would send it |
+| `GET /v1/site/page` | open | A page of the site (`?address=`) as the guide's widget would send it |
 | `ANY /v1/{**path}` | key | An unknown route, answered as one |
 
 ### The workspace and git
@@ -197,8 +197,8 @@ and they expose part of git, not every command: nothing here pushes, pulls or re
 | `GET /v1/admin/evals/runs/{id}` | admin | Reads a run |
 | `DELETE /v1/admin/evals/runs/{id}` | admin | Stops it |
 | `POST /v1/admin/evals/runs/{id}/regrade` | admin | Grades it again |
-| `PUT /v1/admin/evals/runs/{id}/{conversation}/{repeat}/{turn}/criteria/{criterion}/flip` | admin | A person flips a judge's mark |
-| `DELETE /v1/admin/evals/runs/{id}/{conversation}/{repeat}/{turn}/criteria/{criterion}/flip` | admin | The flip taken back |
+| `PUT /v1/admin/evals/runs/{id}/{conversation}/{repeat:int}/{turn:int}/criteria/{criterion:int}/flip` | admin | A person flips a judge's mark |
+| `DELETE /v1/admin/evals/runs/{id}/{conversation}/{repeat:int}/{turn:int}/criteria/{criterion:int}/flip` | admin | The flip taken back |
 | `GET /v1/admin/evals/runs/{id}/{conversation}/as-file` | admin | A conversation of a run written back as an eval file |
 
 ### The API's limits
@@ -241,12 +241,23 @@ and they expose part of git, not every command: nothing here pushes, pulls or re
 | Mail | A sender behind Identity's `IEmailSender`; the one shipped logs the mail instead of sending it | Partial: no real mail sender yet | `LouisAgent.Accounts/Mail/LogEmailSender.cs` |
 | Accounts in the agent API | A chat, a budget and a tenant tied to a signed-in person | Planned (F43) | |
 
-Beside Identity's own routes, the accounts add these, all in `LouisAgent.Accounts/Endpoints/AccountRoutes.cs`. A
-route marked "signed in" needs the person's cookie. The others are open, since a person arriving from a provider or
-signing in with a passkey has no cookie of ours yet.
+These are the accounts' routes. The first ten are ASP.NET Core Identity's own, mapped by `MapIdentityApi` in
+`LouisAgent.Accounts/AccountsStartup.cs`, and the rest are ours, in `LouisAgent.Accounts/Endpoints/AccountRoutes.cs`.
+A route marked "signed in" needs the person's cookie. The others are open, since a person who registers, arrives from
+a provider or signs in with a passkey has no cookie of ours yet.
 
 | Route | Access | What it does |
 |---|---|---|
+| `POST /account/register` | open | Makes an account |
+| `POST /account/login` | open | Signs in with an email and a password |
+| `POST /account/refresh` | open | Swaps a refresh token for a new one |
+| `GET /account/confirmEmail` | open | Confirms the email from the link sent to it |
+| `POST /account/resendConfirmationEmail` | open | Sends that link again |
+| `POST /account/forgotPassword` | open | Sends a code to reset the password |
+| `POST /account/resetPassword` | open | Resets it with that code |
+| `POST /account/manage/2fa` | signed in | Turns two-factor on or off, and makes recovery codes |
+| `GET /account/manage/info` | signed in | The account's email and whether it is confirmed |
+| `POST /account/manage/info` | signed in | Changes the email or the password |
 | `GET /account/me` | signed in | Who the person is |
 | `PUT /account/profile` | signed in | Changes their profile |
 | `POST /account/logout` | signed in | Signs them out |

@@ -92,7 +92,8 @@ to *Built*. A removed one loses its row. A row says what is there, never how it 
 A test holds the part of this that code can check. `CatalogueTests`, in core's tests, reads the catalogue's pages
 and fails when a pack, a tool, a package or a route of the API isn't named in them. A tool is named as the model
 calls it, such as `Calculate`, a pack and a package by their project, and a route as its verb and whole address,
-such as `GET /v1/sessions/{id}`. What a feature does and its status are for a person to keep true, and the lists a
+such as `GET /v1/sessions/{id}`. The routes come from the route tables the hosts' own tests pin to what runs: the
+API's, the accounts' and the site's program's, so a route the catalogue leaves out fails by its exact address. What a feature does and its status are for a person to keep true, and the lists a
 feature and a fix finish by remind them.
 
 ---

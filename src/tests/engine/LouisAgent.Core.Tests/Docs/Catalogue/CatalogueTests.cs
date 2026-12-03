@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -10,16 +11,24 @@ namespace LouisAgent.Core.Tests.Docs.Catalogue;
 public class CatalogueTests
 {
     /// <summary>The folders whose source holds the tools: the engine's own and the packs'.</summary>
-    private static readonly string[] ToolRoots = ["src/engine", "packs/tools"];
+    private static readonly string[] ToolRoots = ["src/engine", PacksRoot];
 
-    /// <summary>The folders whose source maps the routes: the framework's hosts and the sites'.</summary>
-    private static readonly string[] RouteRoots = ["src/hosts", "src/site"];
+    /// <summary>The folder that holds every pack, one project each.</summary>
+    private const string PacksRoot = "packs/tools";
+
+    /// <summary>
+    /// The route tables the hosts' tests pin: the API on its own, the accounts, and the site's program with every
+    /// part it adds.
+    /// </summary>
+    private static readonly string[] RouteSnapshots =
+    [
+        "src/tests/hosts/LouisAgent.Api.Tests/Endpoints/Routing/ApiRoutesSnapshot.json",
+        "src/tests/hosts/LouisAgent.Accounts.IntegrationTests/Endpoints/AccountsRoutesSnapshot.json",
+        "src/tests/site/LouisAgent.Site.Tests/Host/Builder/SiteApiRoutesSnapshot.json"
+    ];
 
     /// <summary>The folders that hold a project which may be a package.</summary>
     private static readonly string[] ProjectRoots = ["src", "packs", "demos"];
-
-    /// <summary>The verbs a route is mapped with, as ASP.NET names its methods: <c>MapGet</c> and the rest.</summary>
-    private static readonly string[] Verbs = ["Get", "Post", "Put", "Delete", "Patch"];
 
     /// <summary>The attribute every tool carries, so a tool is found by it.</summary>
     private const string ToolMark = "ToolEffect";
@@ -29,11 +38,11 @@ public class CatalogueTests
     public void EveryPack_IsInTheCatalogue()
     {
         var names = CatalogueText.Read().Names;
-        var missing = Directory.GetDirectories(Path.Combine(TestPaths.RepoRoot, "packs/tools"))
+        var missing = Directory.GetDirectories(Path.Combine(TestPaths.RepoRoot, PacksRoot))
             .Select(Path.GetFileName)
             .Where(pack => !names.Contains(pack!));
 
-        Assert.That(missing, Is.Empty, "a pack the catalogue doesn't name, in packs-and-identities.md");
+        Assert.That(missing, Is.Empty, "a pack no page of the catalogue names; its row is in packs-and-identities.md");
     }
 
     /// <summary>Every tool the engine or a pack offers the model is named by its own name.</summary>
@@ -47,7 +56,7 @@ public class CatalogueTests
             .Where(found => !names.Contains(found.Tool))
             .Select(found => $"{found.Path}: {found.Tool}");
 
-        Assert.That(missing, Is.Empty, "a tool the catalogue doesn't name");
+        Assert.That(missing, Is.Empty, "a tool no page of the catalogue names; its pack's row is in packs-and-identities.md");
     }
 
     /// <summary>Every project that says it is a package is named by its project name.</summary>
@@ -62,25 +71,23 @@ public class CatalogueTests
             .Select(Path.GetFileNameWithoutExtension)
             .Where(package => !names.Contains(package!));
 
-        Assert.That(missing, Is.Empty, "a package the catalogue doesn't name, in infrastructure.md");
+        Assert.That(missing, Is.Empty, "a package no page of the catalogue names; its row is in infrastructure.md");
     }
 
     /// <summary>
-    /// Every route the hosts map is in the catalogue as its verb and its whole address, such as
-    /// <c>GET /v1/sessions/{id}</c>. A route is mapped inside its group, so the catalogue's address ends with it.
+    /// Every route in the hosts' route snapshots is in the catalogue as its verb and its whole address, such as
+    /// <c>GET /v1/sessions/{id}</c>. The snapshots are the route tables the hosts' own tests hold to what runs.
     /// </summary>
     [Test]
     public void EveryRoute_IsInTheCatalogue()
     {
-        var routes = CatalogueText.Read().Routes;
-        var missing = RouteRoots.SelectMany(ProjectSources.Of)
-            .Where(file => !file.Path.Contains("/tests/"))
-            .SelectMany(file => RoutesIn(file.Text).Select(route => (file.Path, Route: route)))
-            .Where(found => !routes.Any(named => named.Verb == found.Route.Verb
-                                                 && named.Address.EndsWith(found.Route.Address)))
-            .Select(found => $"{found.Path}: {found.Route.Verb} {found.Route.Address}");
+        var named = CatalogueText.Read().Routes.ToHashSet();
+        var missing = RouteSnapshots
+            .SelectMany(snapshot => RoutesOf(snapshot).Select(route => (Snapshot: snapshot, Route: route)))
+            .Where(found => !named.Contains(found.Route))
+            .Select(found => $"{found.Snapshot}: {found.Route.Verb} {found.Route.Address}");
 
-        Assert.That(missing, Is.Empty, "a route the catalogue doesn't name, in hosts-and-api.md");
+        Assert.That(missing, Is.Empty, "a route no page of the catalogue names; its row is in hosts-and-api.md");
     }
 
     /// <summary>A tool is a method that declares its effect, and nothing else is one.</summary>
@@ -93,15 +100,20 @@ public class CatalogueTests
         Assert.That(found, tool is null ? Is.Empty : Is.EqualTo(new[] { tool }));
     }
 
-    /// <summary>A route is a map call with its address written out, its verb said the way HTTP says it.</summary>
-    [TestCase("class E { void M(G g) { g.MapPost(\"/sessions/{id}/cancel\", H.Cancel); } }", "POST",
-        "/sessions/{id}/cancel")]
-    [TestCase("class E { void M(G g) { g.MapGroup(\"/admin\"); } }", null, null)]
-    public void ARoute_IsFoundByItsMapCall(string source, string? verb, string? address)
+    /// <summary>
+    /// A route reads the same from a snapshot's line and from the catalogue: who may call it, a closing slash and a
+    /// query are left off, and text that names no verb is no route.
+    /// </summary>
+    [TestCase("POST /v1/sessions/{id}/cancel (Key)", "POST", "/v1/sessions/{id}/cancel")]
+    [TestCase("DELETE /account/ (cookie)", "DELETE", "/account")]
+    [TestCase("GET /v1/site/places?q=", "GET", "/v1/site/places")]
+    [TestCase("ANY /v1/{**path}", "ANY", "/v1/{**path}")]
+    [TestCase("LouisAgent.Core", null, null)]
+    public void ARoute_ReadsTheSameEverywhere(string text, string? verb, string? address)
     {
-        var found = RoutesIn(source);
+        bool read = CatalogueRoute.TryParse(text, out var route);
 
-        Assert.That(found, verb is null ? Is.Empty : Is.EqualTo(new[] { new CatalogueRoute(verb, address!) }));
+        Assert.That(read ? route : null, Is.EqualTo(verb is null ? null : new CatalogueRoute(verb, address!)));
     }
 
     /// <summary>The tools a piece of source declares, by the names the model calls them.</summary>
@@ -111,22 +123,12 @@ public class CatalogueTests
                 .Any(attribute => attribute.Name.ToString().Split('.')[^1] == ToolMark))
             .Select(method => method.Identifier.Text);
 
-    /// <summary>The routes a piece of source maps with its address written out, each with its verb.</summary>
-    private static IEnumerable<CatalogueRoute> RoutesIn(string source) =>
-        CSharpSyntaxTree.ParseText(source).GetRoot().DescendantNodes().OfType<InvocationExpressionSyntax>()
-            .Select(RouteOf)
-            .OfType<CatalogueRoute>();
-
-    /// <summary>The route one call maps, when it is a map call with its address written out.</summary>
-    private static CatalogueRoute? RouteOf(InvocationExpressionSyntax call)
+    /// <summary>The routes one snapshot file holds, each line read as a route.</summary>
+    private static IEnumerable<CatalogueRoute> RoutesOf(string snapshot)
     {
-        if (call.Expression is not MemberAccessExpressionSyntax access) return null;
-
-        string? verb = Verbs.FirstOrDefault(name => access.Name.Identifier.Text == $"Map{name}");
-        if (verb is null) return null;
-
-        var first = call.ArgumentList.Arguments.FirstOrDefault()?.Expression;
-        if (first is not LiteralExpressionSyntax address) return null;
-        return new CatalogueRoute(verb.ToUpperInvariant(), address.Token.ValueText);
+        var lines = JsonSerializer.Deserialize<string[]>(File.ReadAllText(Path.Combine(TestPaths.RepoRoot, snapshot)));
+        foreach (string line in lines ?? [])
+            if (CatalogueRoute.TryParse(line, out var route))
+                yield return route;
     }
 }
