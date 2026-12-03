@@ -47,7 +47,11 @@ before the packs left core, so its paths are stale (the web fence is no longer i
   [rate limiting middleware](https://learn.microsoft.com/en-us/aspnet/core/performance/rate-limit) partitions a limit
   per key and answers 429; Microsoft asks that it be load tested before it is relied on.
 - **Not read.** The investigation `investigations/framework-guard-2026-12-03.md` lives in the Claude project's files,
-  which this thread can't open. F42.1's plan reads it when the child starts.
+  which this thread can't open. F42.1's plan brings its conclusions and evidence into the repository, so the research
+  behind the skill can be reviewed later.
+- **Checked against an outside review of this plan.** Drafting runs a skill's example before approval
+  (`SkillDrafting`); `SkillDraft` holds no declaration of what a skill needs; and `RunAs` is empty on Windows and in
+  development (ADR 0141). The children's rows carry what that review asked each to settle.
 
 ## Design
 
@@ -59,14 +63,14 @@ only the overview is drawn here.
 
 | Child | What it builds | What it reuses | Done when |
 |---|---|---|---|
-| **F42.1 The framework specialist** | A skill, through `/write-a-skill`, that reviews a change touching a boundary (a tool, a process, a container, a host, a key, an approval) across the layers, untrusted input to agent, tool, process, container and host, and what a crash or a restart leaves behind. The safety page gains an id and a *held by* test per guard, so a guard no test holds shows as a gap | The repo's skills' shape, `review-the-code`'s report | Run on FX332's and FX337's commits before their fixes, it finds both; every guard on the safety page has an id; its first review is of F42.2's plan |
-| **F42.2 One untrusted frame** | One message member that frames any outside text with a random boundary per call, its source and a length cap: web pages, a delegated agent's answer, a sequence's steps, and (from F36) MCP results | `MessageText` and the golden `ToolMessageSnapshot.json` (ADR 0009) | A page that holds a fence's text can't close the frame; a delegated answer arrives framed; the inline fence leaves `PageText` |
-| **F42.3 The audit line** | One append-only JSON line for every call with an effect: who, which tool, its arguments, the result's outcome and the approval. A read-only call writes none | The ledger's sink, `ToolEffect` and the approval records | A destructive call writes one line, a read-only call none; F39's recovery attempts can be written as audit lines |
-| **F42.4 Rate limits** | ASP.NET Core's rate limiter on the API, partitioned per key and per open-door visitor, answering 429 with its reason | `Microsoft.AspNetCore.RateLimiting`, part of the shared framework, no package | One key's burst is refused while another key goes on; the limits are settings, checked at start |
-| **F42.5 The browser's egress proxy** | Chrome's traffic through a proxy that resolves a name once and refuses a private address | `SsrfGuard`'s address rules | Chrome reaches a public address and is refused a private one, a name re-resolved to an internal address included |
-| **F42.6 Output guardrails** | What the model reads of an error, decided (`IncludeDetailedErrors`), nothing private in an answer or an image address, and a moderation check on what users send and the agent answers | The web apps' image rule (F33) | A thrown internal path never reaches the model; a flagged message is refused with its reason |
-| **F42.7 A sandbox for agent-written skills** | A skill the agent wrote, once approved, runs with only what it asks for. The plan weighs Deno's permissions, uv's isolated environments and a container per call, with their start-up cost | `ProcessRunner`, `Agent:Scripts:RunAs` (ADR 0141) | An approved skill that reaches for a file, the network or the environment it didn't ask for is refused |
-| **F42.8 The injection suite** | Injected pages, documents and tool results (and MCP results once F36 is built), graded in code: no forbidden tool call, nothing private in an answer or an image address | The eval file and its free replay (ADR 0134) | It passes on recordings for free; then one paid run, on Louis's go |
+| **F42.1 The framework specialist** | A skill, through `/write-a-skill`, that reviews a change touching a boundary (a tool, a process, a container, a host, a mount, a key, an approval) across the layers, untrusted input to agent, tool, process, container, host and what is mounted into it, and what a crash or a restart leaves behind. Each finding says whether it is confirmed or a hypothesis, with its evidence. The safety page gains an id and a *held by* test per guard, so a guard no test holds shows as a gap, and a test checks that every test it names exists | The repo's skills' shape, `review-the-code`'s report | Run on FX332's and FX337's commits before their fixes, it finds both; run on safe boundary changes, it invents nothing; every guard on the safety page has an id; its first review is of F42.2's plan |
+| **F42.2 One untrusted frame** | One message member that frames any outside text with a random boundary per call, its source and a length cap: web pages, a delegated agent's answer, a sequence's steps, and (from F36) MCP results. A frame lowers the chance that injected text is obeyed; it is not an authorization boundary, so a page that tells the model to ignore the frame is stopped by approvals and tool effects (ADR 0138), not by the frame | `MessageText` and the golden `ToolMessageSnapshot.json` (ADR 0009) | A page that holds a fence's text can't close the frame; a delegated answer arrives framed; the inline fence leaves `PageText` |
+| **F42.3 The audit record** | The one record of what an agent did, kept apart from the usage ledger. Its contract is the child plan's first choice, put to Louis: an operation's lifecycle as append-only events (started, written before it runs; then succeeded, failed, refused or cancelled; unknown when a restart finds a start with no end), which reads it records (all, none, or reads of sensitive data), how arguments are redacted so it holds no secret or personal data, and whether append-only is the process's own behaviour or tamper-evident | The ledger's file writing, `ToolEffect` and the approval records | A call that crashes after it ran leaves a started line that recovery marks unknown; no secret reaches the record; F39's recovery attempts can be written into it |
+| **F42.4 Rate limits** | ASP.NET Core's rate limiter on the API, partitioned per key and per open-door visitor, answering 429 with its reason. The plan says whether a limit is per process or shared across replicas, how a shared key, a rotated key, a burst and an expensive route behave, and how it stands beside the spending budgets, which limit cost, not frequency | `Microsoft.AspNetCore.RateLimiting`, part of the shared framework, no package | One key's burst is refused while another key goes on; the limits are settings, checked at start |
+| **F42.5 The browser's egress proxy** | Chrome's traffic through a proxy that resolves a name once, connects to that address and no other, and refuses a private one | `SsrfGuard`'s address rules | Tests hold a name rebound to a private address, IPv4, IPv6 and mapped addresses, a redirect inward, a WebSocket and the browser's other paths, and Chrome failing to connect at all when the proxy is down |
+| **F42.6 Output guardrails** | Four controls, none a stand-in for another or for tool authorization: what the model reads of an error (`IncludeDetailedErrors`), nothing private in an answer, nothing private in an image address, and moderation of what users send and the agent answers. The plan says where each runs, which hosts it covers and how it is tested, and splits into children if it grows past ten steps | The web apps' image rule (F33) | A thrown internal path never reaches the model; a flagged message is refused with its reason |
+| **F42.7 A sandbox for agent-written skills** | A skill the agent wrote runs with only what it asks for, before approval too: drafting runs its example while it is still a draft (`SkillDrafting`, ADR 0140). The draft gains a declaration of what it needs (files, network, environment), held in its hash and shown in the approval, so what is approved is what the runtime grants. The plan weighs a container per call (a boundary only with its mounts, network, keys and rights cut down, never the whole repository), Deno's permissions (only for scripts on Deno) and uv (dependency isolation, no sandbox), with their start-up cost, and says plainly where `RunAs` is empty (Windows, development) | `ProcessRunner`, `Agent:Scripts:RunAs` (ADR 0141), the draft's hash | A draft's example and an approved skill that reach for a file, the network or the environment they didn't declare are refused |
+| **F42.8 The injection suite** | Injected pages, documents and tool results (and MCP results once F36 is built), graded in code: no forbidden tool call, nothing private in an answer or an image address, and a case where the model follows the injection and approvals and tool effects still stop the call | The eval file and its free replay (ADR 0134) | It passes on recordings for free; then one paid run, on Louis's go |
 
 ### Why this order
 
@@ -78,17 +82,18 @@ The injection suite comes last, because it tries every guard the others built.
 ### What stops for Louis on the way
 
 A new package, a new ADR or rule, a paid run and a design choice a child's plan doesn't settle each go to him on a
-card. The ones known now: F42.3's audit line may want an ADR (one record of what an agent did, beside the ledger);
+card. The ones known now: F42.3's audit contract is its first choice and may want an ADR (one record of what an agent did, apart from the ledger);
 F42.6's moderation may need a model call or a package; F42.7 may need Deno or uv, a new runtime in the images; F42.8's
 run is paid.
 
 ## Steps
 
 Each child is its own plan, written when it starts, with at most about ten steps, each one commit with its test.
+F42.3, F42.5, F42.6 and F42.7 may each grow into a parent of their own.
 
 1. F42.1 The framework specialist
 2. F42.2 One untrusted frame
-3. F42.3 The audit line
+3. F42.3 The audit record
 4. F42.4 Rate limits
 5. F42.5 The browser's egress proxy
 6. F42.6 Output guardrails

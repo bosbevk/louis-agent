@@ -35,9 +35,9 @@
           {
             "id": "audit",
             "icon": "book",
-            "title": "The audit line",
+            "title": "The audit record",
             "code": "F42.3",
-            "text": "Every call with an effect leaves one append-only line beside the ledger."
+            "text": "One record of what an agent did: a start before it runs, its outcome after, unknown when a restart finds no end."
           },
           {
             "id": "limits",
@@ -69,7 +69,7 @@
             "icon": "box",
             "title": "A sandbox for agent-written skills",
             "code": "F42.7",
-            "text": "A skill the agent wrote runs with only what it asks for."
+            "text": "A skill the agent wrote runs with only what it declared, its draft’s example too."
           },
           {
             "id": "redteam",
@@ -82,10 +82,22 @@
       }
     ],
     "links": [
-      { "from": "f42", "to": "skill" },
-      { "from": "f42", "to": "frame" },
-      { "from": "f42", "to": "audit" },
-      { "from": "f42", "to": "limits" }
+      {
+        "from": "f42",
+        "to": "skill"
+      },
+      {
+        "from": "f42",
+        "to": "frame"
+      },
+      {
+        "from": "f42",
+        "to": "audit"
+      },
+      {
+        "from": "f42",
+        "to": "limits"
+      }
     ]
   }
 }
