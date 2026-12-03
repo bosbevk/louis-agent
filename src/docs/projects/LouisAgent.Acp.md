@@ -46,9 +46,9 @@ container begin and end together.
 
 The model's prompt is built from the blocks Rider sends. A `text` block is used as it is. An embedded `resource`
 block is put inline. A `resource_link` is read from disk, but **only when you attached it**. The file that just
-happens to be open in the editor isn't sent. An attachment is cut at the host's `Acp:Limits:AttachmentCharacters`, 100,000 characters by default, and says
-so; the server reads that limit from the host's configuration as it starts, and a value out of range stops it there,
-naming the key.
+happens to be open in the editor isn't sent. An attachment is cut at the host's
+`Acp:Limits:AttachmentCharacters`, 100,000 characters by default, and says so; the server reads that limit from
+the host's configuration as it starts, and a value out of range stops it there, naming the key.
 
 ### 4. Finding your files
 
@@ -62,9 +62,10 @@ mounted folder". It's never guessed.
 
 Rider runs an MCP server with tools of its own. When the host starts, `RiderToolDiscovery` asks it for those tools in
 the background, and hands each one to the engine as `rider_{name}`, its description marked `[Rider IDE]`. The engine
-only logs each tool it is handed: running one needs a whole MCP client, so the agent can't call Rider's tools yet. `RiderOptions` reads
-where Rider's server is, `Acp:Rider:Endpoint`, whether to ask it at all, `Acp:Rider:AutoDiscover` (on unless it's
-`false`; a container's settings file turns it off), and the path Rider knows the project by, `Acp:Rider:ProjectPath`.
+only logs each tool it is handed: running one needs a whole MCP client, so the agent can't call Rider's tools yet.
+`RiderOptions` reads where Rider's server is, `Acp:Rider:Endpoint`, whether to ask it at all,
+`Acp:Rider:AutoDiscover` (on unless it's `false`; a container's settings file turns it off), and the path Rider
+knows the project by, `Acp:Rider:ProjectPath`.
 
 The endpoint is Rider's default port, `http://127.0.0.1:64482`, unless it's set, and a blank counts as not set, so
 an empty key in a launch profile or a compose file still finds Rider. `RiderTools()` binds the section the way every

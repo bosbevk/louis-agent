@@ -14,7 +14,8 @@ any program. Hosts stay thin: each maps the engine's stream to its protocol and 
 agent behaves the same in all of them.
 
 The page starts with the builder every host composes through, then each host. The API's routes follow, group by
-group, and last come the stored chats and accounts the API can add. A path is under `src/hosts/` unless it names another folder.
+group, and last come the stored chats and accounts the API can add. A path is under `src/hosts/` unless it names
+another folder.
 
 ## The builder
 
@@ -101,8 +102,9 @@ another louis-agent host, and **admin** is the admin's key.
 A chat answers one message at a time; a second while it is busy is refused. The stream is written in Claude's own
 event format: `message_start`, `content_block_start`, `content_block_delta`, `content_block_stop`, `message_delta`
 and `message_stop`. Beside them come events of ours: `sub_session`, which nests a subagent's event inside the
-parent's, and `approval_request`, `approvals_written_over`, `skill_drafted` and `budget_warning`. A failed turn's `error` names its kind: `api_error`, `replay_miss_error`,
-`account_limit_error`, `budget_error` or `budget_ask_error`. The shared reader is `src/engine/LouisAgent.SessionStream`.
+parent's, and `approval_request`, `approvals_written_over`, `skill_drafted` and `budget_warning`. A failed turn's
+`error` names its kind: `api_error`, `replay_miss_error`, `account_limit_error`, `budget_error` or
+`budget_ask_error`. The shared reader is `src/engine/LouisAgent.SessionStream`.
 
 ### What the host offers
 

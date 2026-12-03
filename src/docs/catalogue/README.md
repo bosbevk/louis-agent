@@ -78,9 +78,10 @@ A few things work differently from what you might expect. Each is in the work lo
 
 Rider's own tools are found when the ACP host starts, and logged, but an agent can't call them yet: running one needs
 a whole MCP client. The ACP host keeps its sessions in memory, so they end when Rider closes it. A turn stops after
-10 tool rounds by default. There is no rate limiting of the API yet, and no audit log (F42). Whether an Ollama model gets the
-tools is guessed from its name (`LlmOptions.KnownNoToolsPrefixes`), not asked of the model. A local model gets a shortened prompt. The main chat model sees an
-attached photo or PDF as a file a tool can read, not as an image in its own prompt.
+10 tool rounds by default. There is no rate limiting of the API yet, and no audit log (F42). Whether an Ollama
+model gets the tools is guessed from its name (`LlmOptions.KnownNoToolsPrefixes`), not asked of the model. A local
+model gets a shortened prompt. The main chat model sees an attached photo or PDF as a file a tool can read, not as an
+image in its own prompt.
 
 ## Keeping it true
 

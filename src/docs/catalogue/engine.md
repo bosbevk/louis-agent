@@ -14,8 +14,8 @@ engine, each model's SDK is a library of its own (`LouisAgent.Core.Anthropic`, `
 so is the web (`LouisAgent.Core.Web`) and the tracer (`LouisAgent.Core.Telemetry`). A host opts into each one.
 
 The tables follow the order a turn runs in. The loop comes first, then the tools it offers, the skills and the
-prompt. After those come the other agents it can ask and the models underneath, and last the web, files and replay. A path below is
-under `src/engine/LouisAgent.Core/` unless it names another project.
+prompt. After those come the other agents it can ask and the models underneath, and last the web, files and
+replay. A path below is under `src/engine/LouisAgent.Core/` unless it names another project.
 
 ## The turn loop
 
