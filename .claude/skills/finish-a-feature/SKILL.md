@@ -39,7 +39,10 @@ A cleanup (`CL`) finishes by the same list, and so does each child of a parent (
    [SETUP](../../../src/docs/SETUP.md)), and the lists no single feature owns, when the feature adds a project, a pack, a host or a
    setting: the README's *Where it stands*, the [ROADMAP](../../../ROADMAP.md)'s *What exists*, the indexes
    ([docs](../../../src/docs/README.md), [projects](../../../src/docs/projects/README.md), [guides](../../../src/docs/guides/README.md)) and the project
-   structure in the [development guide](../../rules/repo-map.md).
+   structure in the [development guide](../../rules/repo-map.md). Last, the
+   [feature catalogue](../../../src/docs/catalogue/README.md): the feature's row on its area's page says what it
+   does, how far it is built and where it lives, a Planned row it builds becomes Built or Partial, and each new
+   pack, tool, package or route is named there (`CatalogueTests` fails on one it doesn't name).
 7. **Decisions:** if the feature made a lasting decision, its [ADR](../../../src/docs/adr/README.md) is in the same PR; a decision it
    changed is superseded, not edited.
 8. **Goal map:** in [docs/GOAL.md](../../../src/docs/GOAL.md#what-im-learning-the-whole-agent-architecture), move what the feature

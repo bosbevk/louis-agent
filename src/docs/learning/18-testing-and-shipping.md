@@ -2180,6 +2180,27 @@ cache; CI's empty cache hid it, and it is FX323. No eval measured the move, sinc
 the recorded evals replay for free. The lesson is to move a platform in layers you can tell apart, and to read each
 breaking change against a test before believing either.
 
+## A doc held true by a test (CL90, 2026-12-03)
+
+The feature catalogue lists everything the framework can do, how far each part is built and where it lives. Louis
+wanted it "updated and kept inline after every new feature or function", and a list a person keeps by hand drifts the
+day someone forgets. So the catalogue now has two keepers. The lists a feature and a fix finish by name it, which
+reminds whoever finishes the work. And `CatalogueTests` checks the part a machine can check: every pack, every tool,
+every package and every route of the API must be named on one of its pages, in code font.
+
+The first run of the test found 66 gaps in a catalogue written the same morning. Ten packs were named only by a short
+name, seven packages not at all, twenty Git tools hid behind "and the rest", and 29 routes were written in short forms
+such as `` `POST /v1/git/stage`, `/unstage` ``. It also showed the Git pack has 38 tools, where the catalogue said 39.
+A list checked by hand is only as good as the last careful read.
+
+The first version found routes by reading the source with Roslyn, and the review caught that it could pass with routes
+missing. A route is mapped inside its group, so the test could only ask whether a catalogue address ended with the
+code's piece, and `""` ends every address. It also couldn't see an address held in a constant. Louis picked the fix:
+read the route tables the hosts' own tests already pin to what runs, the snapshots, and match each address exactly.
+The site's program got a snapshot of its own, built from its real composition, so the budgets', evals', CV's and
+/now's routes are in one. The lesson is to check a doc against the closest thing to the truth that is already tested,
+not to rebuild that truth a second time with a weaker reader.
+
 ---
 [Learning write-ups](README.md) · [Goal](../GOAL.md) · [Plans](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/plans/CL15-engine-identities-packs.md), [CL19](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/plans/CL19-config-by-place.md) · [Deploying to Azure](../guides/deploy-the-sites.md) ·
 [Write and run tests](../guides/write-tests.md) · [ADR 0027](../adr/0027-engine-identities-and-packs.md) · [ADR 0066](../../../demos/louis-agent/docs/adr/0066-the-site-is-static-razor.md) · [The site, now the app's](../../../demos/louis-agent/docs/projects/LouisAgent.CodeReview.md)

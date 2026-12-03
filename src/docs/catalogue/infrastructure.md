@@ -62,6 +62,40 @@ want to know what an agent did.
 | A package carries what it needs | A web package brings its Sass and run-time files, so a product outside this repository builds | Built | `Directory.Build.targets` |
 | Hardened for release | The packages ready for the engine's release, and a repository of their own | Planned (F74) | |
 
+Here are the 28 packages one by one, so you can find the one a product needs. A product starts with
+`LouisAgent.Core` and adds a provider; everything else is added as the product needs it.
+
+| Package | What it holds | Where it lives |
+|---|---|---|
+| `LouisAgent.Core` | The engine: the loop, delegation, web access and its guards, skills, usage and the builder | `src/engine/` |
+| `LouisAgent.Abstractions` | The contracts everything agrees on: a pack, a tool's effect, messages, the approval policy | `src/engine/` |
+| `LouisAgent.Choices` | The one parser for a setting's choices, `SettingChoice.TryParse`, and `.Wire()` | `src/engine/` |
+| `LouisAgent.Core.Anthropic` | Claude, through Anthropic's own SDK | `src/engine/` |
+| `LouisAgent.Core.OpenAi` | OpenAI and any server that speaks its API | `src/engine/` |
+| `LouisAgent.Core.Ollama` | A local model through Ollama | `src/engine/` |
+| `LouisAgent.Core.Web` | The browser, search, `robots.txt`, rendering a page, and the recorders | `src/engine/` |
+| `LouisAgent.Core.Web.Abstractions` | The web's texts, choices and page readers a pack may share | `src/engine/` |
+| `LouisAgent.Core.Telemetry` | The tracer and the collector's sink | `src/engine/` |
+| `LouisAgent.SessionStream` | The reader of a chat's event stream, for a client in .NET | `src/engine/` |
+| `LouisAgent.Api` | The HTTP API: chats, the admin, the skills, the site's pages | `src/hosts/` |
+| `LouisAgent.Api.Contracts` | The API's records and the options its JSON is written with | `src/hosts/` |
+| `LouisAgent.Accounts` | Accounts on ASP.NET Identity and SQL Server | `src/hosts/` |
+| `LouisAgent.Accounts.Contracts` | The accounts' records, for the account pages to read | `src/hosts/` |
+| `LouisAgent.Accounts.Hosting` | The accounts as a part of a web host, with their routes under `/account` | `src/hosts/` |
+| `LouisAgent.Web` | The framework's web: the chat, the controls and the frames | `src/web/` |
+| `LouisAgent.Web.Accounts` | The account pages | `src/web/` |
+| `LouisAgent.Diagrams` | What a diagram drawn from data is: its kinds, records and reader | `src/web/` |
+| `LouisAgent.Diagrams.Engine` | What draws one: the layouts and drawings | `src/web/` |
+| `LouisAgent.Packs.Files` | The Files pack | `packs/tools/` |
+| `LouisAgent.Packs.Git` | The Git pack | `packs/tools/` |
+| `LouisAgent.Packs.DotNet` | The .NET pack | `packs/tools/` |
+| `LouisAgent.Packs.Shell` | The Shell pack | `packs/tools/` |
+| `LouisAgent.Packs.Web` | The Web pack | `packs/tools/` |
+| `LouisAgent.Packs.Calculator` | The Calculator pack | `packs/tools/` |
+| `LouisAgent.Agents.Sample` | The smallest agent as one package with one `Add` method, to copy | `src/tests/packages/` |
+| `LouisAgent.Testing` | The shared fakes and `TestPaths`, for a product's own tests | `src/tests/shared/` |
+| `LouisAgent.Web.Testing` | What a site's component tests need | `src/tests/web/` |
+
 ## Docker and Azure
 
 | Feature | What it does | Status | Where it lives |
