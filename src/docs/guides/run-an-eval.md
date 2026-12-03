@@ -156,10 +156,12 @@ KEY=$(grep -E '^Api__Admin__Key=' demos/louis-agent/secrets/secrets.env | cut -d
 ```
 
 Before you keep a run, read why each miss missed, not only the score. The triage agent asks its investigator over
-`AskAgent`, and the demo's compose stack gives its API no `Agent:DefaultPeerApiKey` for asking itself (FX327). So
-in the container every one of those asks comes back 401, the agent decides without an investigation, and the run
-fails for a reason that has nothing to do with the agent. A run like that says nothing about the agent, so don't
-copy its recordings. Run it again where the API has that key.
+`AskAgent`, and in the demo's compose stack that ask goes back to the same API, its peer `self`. `settings.ps1`
+writes the API's key for that peer as `Agent__PeerKeys__self`, so run it again after any change to the store. Without
+that key every ask comes back 401, the agent decides without an investigation, and the run fails for a reason that
+has nothing to do with the agent. A run like that says nothing about the agent, so don't copy its recordings. In a
+local run, set the same key in your user secrets: `dotnet user-secrets set "Agent:PeerKeys:self" "the same key as
+Api:ApiKey" --id louis-agent`.
 
 The coding agent has an eval of its own there too, `coding`: eight read-only jobs in this repository, each needing one
 tool, so a run shows whether the agent picks the right one. Its chats open with the toolsets the coding agent's voice

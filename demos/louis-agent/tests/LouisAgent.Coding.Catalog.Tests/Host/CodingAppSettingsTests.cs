@@ -145,6 +145,25 @@ public class CodingAppSettingsTests
     }
 
     /// <summary>
+    /// The stack's API asks itself as its peer self, as the triage manager asks its investigator, so the file the
+    /// script writes sends that peer the API's own key, and only that peer.
+    /// </summary>
+    [Test]
+    public void TheStacksApi_SendsItsSelfPeerItsOwnKey()
+    {
+        string docker = Path.Combine(TestPaths.RepoRoot, "demos/louis-agent/docker");
+        var compose = File.ReadAllLines(Path.Combine(docker, "docker-compose.yml")).Select(line => line.Trim());
+        string script = File.ReadAllText(Path.Combine(docker, "settings.ps1"));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(compose.Any(line => line.StartsWith("Agent__AgentPeers__self:")), Is.True, "the self peer");
+            Assert.That(script, Does.Contain("\"Agent__PeerKeys__self=$($secrets['Api:ApiKey'])\""));
+            Assert.That(script, Does.Not.Contain("Agent__DefaultPeerApiKey"), "the API's key goes to itself alone");
+        });
+    }
+
+    /// <summary>
     /// A local run has one owner of the skills, as the stack does: the API owns the live folder, outside the repository
     /// so no host's workspace reaches it, seeded from the demo's skills, and the terminal, Rider's and the MCP server's
     /// programs ask it at its own local address and name no skills folder, so none of them opens the seed or the live

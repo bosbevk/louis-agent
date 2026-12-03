@@ -22,7 +22,9 @@ The skills belong to the `api` service alone. They live in the named volume `ski
 `/skills`, and which outlives a rebuild. The first time the API needs them it plants the demo's `skills/` into the
 empty volume from a copy in its image. The other three services ask the API for every skill, with the API's own key
 that `settings.ps1` writes into `secrets.env` as `Agent__SkillAuthorityApiKey`
-([ADR 0141](../../../src/docs/adr/0141-one-process-owns-the-skills.md)). In all four services, whatever the agent
+([ADR 0141](../../../src/docs/adr/0141-one-process-owns-the-skills.md)). It writes the same key once more as
+`Agent__PeerKeys__self`, since the API asks itself as its peer `self` when the triage manager asks its
+investigator, and only that peer is sent it. In all four services, whatever the agent
 starts, a script, git or a dotnet build, runs as `skill-runner` (uid 10001), the user each image makes, named by
 `Agent:Scripts:RunAs` in each program's `appsettings.Docker.json`. It can read the volume but not write it. It has a
 home of its own, `/home/skill-runner`, where git, dotnet and Python keep their files and where its Python venv lives,

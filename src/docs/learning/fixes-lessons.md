@@ -1312,6 +1312,17 @@ front of them; a test that calls each route as a stranger is what proves it, and
 that needs the caller, is what keeps it proved. The secret lives in the browser's storage, beside the chats, which a
 script injected into the page could read; that is the trade a chat kept in the browser already makes.
 
+## FX327 · A host that calls itself is its own client, and needs its own key
+
+The triage manager asks its investigator over `AskAgent`, and in the demo's stack that ask goes back to the same API,
+named as its peer `self`. The API guards its routes with its key, so the ask needs that key too. But a peer's key is
+a setting of its own, and the secrets file compose reads gave the API its key only as the key it checks. So every ask
+went out with none and came back 401, and the eval scored an agent that never got to investigate. The fix writes the
+API's key a second time, as the self peer's own key, the way it is already written for the hosts that ask the API
+for skills. It goes to that one peer, never as the default every peer is sent. The lesson, for protocols (skill 11):
+a server that calls itself over HTTP is a client like any other, so give it a client's credentials, named for the
+one peer it may use them on.
+
 ## FX328 · A lock guards only what shares it
 
 The skills library checked a draft's hash and then moved it under a lock, and its own race test passed. But each

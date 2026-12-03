@@ -17,12 +17,12 @@
 | Kind | Done | Open |
 |---|---|---|
 | Features (`F`) | 196 | 79 |
-| Fixes (`FX`) | 314 | 9 |
+| Fixes (`FX`) | 315 | 8 |
 | Cleanups (`CL`) | 60 | 33 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
 
-## Open (121)
+## Open (120)
 
 The open rows are in build order. The focus is the framework, getting it ready for the bill checker, its first app,
 as [the roadmap](../../ROADMAP.md) says, and Puls is sidelined until further notice. So the framework's track and
@@ -37,7 +37,6 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 
 | Id | What | Phase |
 |---|---|---|
-| FX327 | The demo's compose stack gives its API's self-peer no `Agent:DefaultPeerApiKey`, so every `AskAgent` the triage agent sends its investigator in the container gets 401 | Now, after FX326 |
 | FX310 | The lock rule's test sees all of the rule: top-level statements, Monitor, a blocking SemaphoreSlim.Wait() | Now, after FX309 |
 | F42 | Safety and audit; its audit line the one record of what an agent did | Now, after F41, before F39 |
 | F39 | Orchestration, Part A: delegation, typed results, a decision in code, hand-off, one policy | Now, after F42 |
@@ -360,10 +359,11 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (314 done)
+## Fixes (315 done)
 
 | Id | When | What |
 |---|---|---|
+| FX327 | 2026-12-03 | The demo's stack sends its API's self peer the API's own key, so the triage agent's asks of its investigator in the container no longer come back 401 |
 | FX326 | 2026-12-03 | CreateSkill's parameters and example are typed objects in the schema, and either sent as text is a problem of its own field; the trap eval drafts cleanly in four calls, one per stage, in every repeat (was 5.3) |
 | FX329 | 2026-12-03 | One process owns the skills: the API alone opens the skills folder, every other host asks it over `/v1/skills` and runs a snapshot of the version a hash names, failing closed; the skills in a volume only the API mounts, seeded once; every child runs as `Agent:Scripts:RunAs` with no key in its environment (ADR 0141) |
 | FX305 | 2026-12-02 | A chat answers only to who opened it: every chat route finds it for its caller, the key, its person or its visitor's secret, and anyone else gets 404 |

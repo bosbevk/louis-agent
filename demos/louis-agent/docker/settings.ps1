@@ -89,8 +89,12 @@ $lines = foreach ($key in $secrets.Keys) {
     Assert-Plain $key $secrets[$key]
     "$($key.Replace(':', '__'))=$($secrets[$key])"
 }
-# The hosts that aren't the API ask it for their skills, and send it its own key.
-if ($secrets.Contains('Api:ApiKey')) { $lines = @($lines) + "Agent__SkillAuthorityApiKey=$($secrets['Api:ApiKey'])" }
+# The hosts that aren't the API ask it for their skills, and send it its own key; and the API asks itself as its peer
+# self, so that peer alone is sent the API's key too.
+if ($secrets.Contains('Api:ApiKey')) {
+    $lines = @($lines) + "Agent__SkillAuthorityApiKey=$($secrets['Api:ApiKey'])"
+    $lines = @($lines) + "Agent__PeerKeys__self=$($secrets['Api:ApiKey'])"
+}
 New-Item -ItemType Directory -Force $Secrets | Out-Null
 [System.IO.File]::WriteAllText($Target, (@($lines) -join "`n") + "`n", [System.Text.UTF8Encoding]::new($false))
 Write-Host "${Target}: $($secrets.Count) secret(s) from the store $Store, values not shown."
