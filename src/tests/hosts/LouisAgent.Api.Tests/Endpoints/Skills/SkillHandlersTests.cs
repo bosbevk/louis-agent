@@ -198,7 +198,17 @@ public class SkillHandlersTests
     [Test]
     public async Task ASeedUpgrade_AddsTheSeedsSkills_AndAnotherVersionIsRefused()
     {
+        // A folder of its own, planted at start with version 2 of a seed that holds no skill yet.
         string seed = Directory.CreateTempSubdirectory("api-seed-").FullName;
+        string skills = Directory.CreateTempSubdirectory("api-seeded-skills-").FullName;
+        File.WriteAllText(Path.Combine(seed, ".seed"), "2\n");
+        var app = ApiTestHost.Build(apiKey: Key, skillsSeed: seed, skillsFolder: skills);
+        await app.StartAsync();
+        await using var _ = app;
+        var client = app.GetTestClient();
+        client.DefaultRequestHeaders.Add("x-api-key", Key);
+
+        // Version 3 of the seed adds a skill.
         string name = $"seeded-{Guid.NewGuid():N}"[..20];
         Directory.CreateDirectory(Path.Combine(seed, name, "scripts"));
         File.WriteAllText(Path.Combine(seed, name, "SKILL.md"),
@@ -207,11 +217,6 @@ public class SkillHandlersTests
             """{ "type": "object", "properties": {} }""");
         File.WriteAllText(Path.Combine(seed, name, "scripts", "run.py"), "print(1)");
         File.WriteAllText(Path.Combine(seed, ".seed"), "3\n");
-        var app = ApiTestHost.Build(apiKey: Key, skillsSeed: seed);
-        await app.StartAsync();
-        await using var _ = app;
-        var client = app.GetTestClient();
-        client.DefaultRequestHeaders.Add("x-api-key", Key);
 
         using var older = await client.PostAsJsonAsync("/v1/skills/seed", new SkillSeedRequest(2));
         using var upgraded = await client.PostAsJsonAsync("/v1/skills/seed", new SkillSeedRequest(3));
@@ -226,5 +231,6 @@ public class SkillHandlersTests
                 Does.Contain(name));
         });
         Directory.Delete(seed, recursive: true);
+        Directory.Delete(skills, recursive: true);
     }
 }
