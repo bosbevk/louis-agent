@@ -1,0 +1,86 @@
+{
+  "kind": "cards",
+  "title": "Usage, costs and budgets: the overview",
+  "caption": "Every model request becomes one priced line in the ledger and a step in the running totals, which the budgets read before the next request.",
+  "cards": {
+    "rows": [
+      {
+        "cards": [
+          {
+            "id": "request",
+            "icon": "chip",
+            "title": "A model request",
+            "code": "BudgetCheckingChatClient",
+            "text": "Asks the budgets first, then the model.",
+            "look": "highlight"
+          }
+        ]
+      },
+      {
+        "cards": [
+          {
+            "id": "record",
+            "icon": "file",
+            "title": "Measured",
+            "code": "UsageRecord",
+            "text": "Tokens by kind, time, purpose and every tag of who asked."
+          },
+          {
+            "id": "price",
+            "icon": "tag",
+            "title": "Priced",
+            "code": "PriceTable, DisplayCurrency",
+            "text": "From a dated table in dollars, shown in the host's currency."
+          }
+        ]
+      },
+      {
+        "cards": [
+          {
+            "id": "ledger",
+            "icon": "database",
+            "title": "The ledger",
+            "code": "usage-YYYY-MM.jsonl",
+            "text": "One line per request: the only source of cost."
+          },
+          {
+            "id": "totals",
+            "icon": "chart",
+            "title": "Running totals",
+            "code": "SpendTally",
+            "text": "Per session, run, task, visitor's day, service, day and month."
+          },
+          {
+            "id": "budgets",
+            "icon": "scales",
+            "title": "Budgets",
+            "code": "LouisAgent.Api.Budgets",
+            "text": "Warn, ask the person who pays, or stop."
+          }
+        ]
+      }
+    ],
+    "links": [
+      {
+        "from": "request",
+        "to": "record"
+      },
+      {
+        "from": "request",
+        "to": "price"
+      },
+      {
+        "from": "record",
+        "to": "ledger"
+      },
+      {
+        "from": "price",
+        "to": "totals"
+      },
+      {
+        "from": "price",
+        "to": "budgets"
+      }
+    ]
+  }
+}

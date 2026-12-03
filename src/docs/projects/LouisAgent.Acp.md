@@ -61,7 +61,8 @@ mounted folder". It's never guessed.
 ### 5. Rider's own tools
 
 Rider runs an MCP server with tools of its own. When the host starts, `RiderToolDiscovery` asks it for those tools in
-the background, and registers each one on the engine as `rider_{name}`, its description marked `[Rider IDE]`. `RiderOptions` reads
+the background, and hands each one to the engine as `rider_{name}`, its description marked `[Rider IDE]`. The engine
+only logs each tool it is handed: running one needs a whole MCP client, so the agent can't call Rider's tools yet. `RiderOptions` reads
 where Rider's server is, `Acp:Rider:Endpoint`, whether to ask it at all, `Acp:Rider:AutoDiscover` (on unless it's
 `false`; a container's settings file turns it off), and the path Rider knows the project by, `Acp:Rider:ProjectPath`.
 
@@ -141,7 +142,7 @@ These are the types involved:
 | `Prompting/PromptBuilder.cs` | The model's prompt from the content blocks: text, embedded resources, attached files read and capped, the file open in the IDE left out |
 | `Paths/` | `ContainerPaths` (a Windows path from the IDE as the file in the container: `Acp:MountMappings`, the mount roots, the drive letter), `GitRoots` (the repository the active file is in) |
 | `Turns/` | `PromptHandler` (one prompt's turn: the git root, a command or the model, the usage scope, the stop reason), `TurnRelay` (thinking, text and tool cards as `session/update`, and the calls waiting on the person put to Rider), `PermissionAsk` (one call put to Rider with three choices, and the answer read), `ToolCards` (a card's kind and output preview), `AcpSession` |
-| `Rider/` | `RiderToolsPart` (`RiderTools()` on the builder, F140.1), `RiderToolDiscovery` (Rider's tools found and registered), `RiderMcpClient` (the MCP call to Rider), `RiderOptions` (the `RIDER_MCP_*` settings), `DiscoveredTool` |
+| `Rider/` | `RiderToolsPart` (`RiderTools()` on the builder, F140.1), `RiderToolDiscovery` (Rider's tools found and logged), `RiderMcpClient` (the MCP call to Rider), `RiderOptions` (the `RIDER_MCP_*` settings), `DiscoveredTool` |
 | `Messages/` | The log lines, the words the model reads about an attachment, and the words the person sees (ADR 0009); in `Holes/` the records that fill them, by the enum they belong to, the log lines' in `Log/`, one record per line named for it, by what the line is about: the repository, the turn, a failure (ADR 0119) |
 
 ## Tests

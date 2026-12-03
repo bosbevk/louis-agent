@@ -1,0 +1,86 @@
+{
+  "kind": "cards",
+  "title": "The web: the overview",
+  "caption": "LouisAgent.Web holds the chat, the controls and the frames every site shares; a site opts into the areas it needs and wears a theme.",
+  "cards": {
+    "rows": [
+      {
+        "cards": [
+          {
+            "id": "web",
+            "icon": "browser",
+            "title": "LouisAgent.Web",
+            "code": "the framework's web",
+            "text": "The chat, the controls, the frames and the places.",
+            "look": "highlight"
+          }
+        ]
+      },
+      {
+        "cards": [
+          {
+            "id": "chat",
+            "icon": "message",
+            "title": "The chat",
+            "code": "ChatRunner, ChatWidget",
+            "text": "Streams the answer, its tools, approvals and cost."
+          },
+          {
+            "id": "controls",
+            "icon": "code",
+            "title": "Controls",
+            "code": "Controls/, PartWords",
+            "text": "Every page is controls given its words and data."
+          },
+          {
+            "id": "places",
+            "icon": "search",
+            "title": "Places and public pages",
+            "code": "LouisAgent.Web.Places",
+            "text": "An address for every part, drawn for search engines."
+          }
+        ]
+      },
+      {
+        "cards": [
+          {
+            "id": "themes",
+            "icon": "settings",
+            "title": "Themes",
+            "code": "LouisAgent.Web.Themes",
+            "text": "Glass, flat and After hours, light and dark."
+          },
+          {
+            "id": "areas",
+            "icon": "stack",
+            "title": "Areas a site opts into",
+            "code": "AddSiteAreas",
+            "text": "Accounts, budgets, evals, docs, the framework's pages."
+          }
+        ]
+      }
+    ],
+    "links": [
+      {
+        "from": "web",
+        "to": "chat"
+      },
+      {
+        "from": "web",
+        "to": "controls"
+      },
+      {
+        "from": "web",
+        "to": "places"
+      },
+      {
+        "from": "controls",
+        "to": "themes"
+      },
+      {
+        "from": "places",
+        "to": "areas"
+      }
+    ]
+  }
+}

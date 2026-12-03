@@ -1,0 +1,86 @@
+{
+  "kind": "cards",
+  "title": "Infrastructure: the overview",
+  "caption": "What the framework writes and where, the logs and traces it sends, and how CI, packages, Docker and Azure prove and ship it.",
+  "cards": {
+    "rows": [
+      {
+        "cards": [
+          {
+            "id": "stored",
+            "icon": "database",
+            "title": "What is stored",
+            "code": "ledger, turn log, MongoDB, SQL Server",
+            "text": "Costs, chats, budgets, accounts, eval runs and recordings.",
+            "look": "highlight"
+          }
+        ]
+      },
+      {
+        "cards": [
+          {
+            "id": "logs",
+            "icon": "info",
+            "title": "Logs and traces",
+            "code": "ILogger, OpenTelemetry",
+            "text": "Hashed content by default, spans to a collector."
+          },
+          {
+            "id": "ci",
+            "icon": "checks",
+            "title": "CI",
+            "code": "ci.yml",
+            "text": "Build, unit and integration tests on every pull request."
+          },
+          {
+            "id": "tests",
+            "icon": "code",
+            "title": "Test helpers",
+            "code": "LouisAgent.Testing",
+            "text": "Fakes for the model, HTTP and every pack seam."
+          }
+        ]
+      },
+      {
+        "cards": [
+          {
+            "id": "packages",
+            "icon": "box",
+            "title": "Packages",
+            "code": "publish-packages.yml",
+            "text": "28 packages, one tag each, proved from outside."
+          },
+          {
+            "id": "deploy",
+            "icon": "cloud",
+            "title": "Docker and Azure",
+            "code": "docker-compose, main.bicep",
+            "text": "The demo's and the sites' stacks; Azure in one Bicep file."
+          }
+        ]
+      }
+    ],
+    "links": [
+      {
+        "from": "stored",
+        "to": "logs"
+      },
+      {
+        "from": "stored",
+        "to": "ci"
+      },
+      {
+        "from": "stored",
+        "to": "tests"
+      },
+      {
+        "from": "ci",
+        "to": "packages"
+      },
+      {
+        "from": "ci",
+        "to": "deploy"
+      }
+    ]
+  }
+}

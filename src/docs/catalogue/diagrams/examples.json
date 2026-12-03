@@ -1,0 +1,75 @@
+{
+  "kind": "cards",
+  "title": "Examples: the overview",
+  "caption": "What this repository builds on the framework: the coding agent and the triage team in the demo, the guide, Orbi and the showroom on the sites, and the starter you copy.",
+  "cards": {
+    "rows": [
+      {
+        "cards": [
+          {
+            "id": "framework",
+            "icon": "chip",
+            "title": "The framework",
+            "code": "core ships no agent",
+            "text": "Each example picks identities and packs like yours would.",
+            "look": "highlight"
+          }
+        ]
+      },
+      {
+        "cards": [
+          {
+            "id": "coding",
+            "icon": "terminal",
+            "title": "The coding agent",
+            "code": "LouisAgent.Identities.Coding",
+            "text": "One agent from the CLI, Rider, the API and MCP."
+          },
+          {
+            "id": "triage",
+            "icon": "users",
+            "title": "The triage team",
+            "code": "LouisAgent.Identities.Triage",
+            "text": "A sorter, an investigator and a reviewer, and the orchestrator."
+          },
+          {
+            "id": "sites",
+            "icon": "browser",
+            "title": "The sites",
+            "code": "louis-agent.dev, framework.louis-agent.dev",
+            "text": "The guide, Orbi and the showroom's three businesses."
+          }
+        ]
+      },
+      {
+        "cards": [
+          {
+            "id": "starter",
+            "icon": "home",
+            "title": "The starter",
+            "code": "dotnet new louis-site",
+            "text": "The smallest site and its API program to copy."
+          }
+        ]
+      }
+    ],
+    "links": [
+      {
+        "from": "framework",
+        "to": "coding"
+      },
+      {
+        "from": "framework",
+        "to": "triage"
+      },
+      {
+        "from": "framework",
+        "to": "sites"
+      },
+      {
+        "from": "sites",
+        "to": "starter"
+      }
+    ]
+  }
+}

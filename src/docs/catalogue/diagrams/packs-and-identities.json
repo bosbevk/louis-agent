@@ -1,0 +1,97 @@
+{
+  "kind": "cards",
+  "title": "Packs and identities: the overview",
+  "caption": "An identity says who an agent is and names its packs; a pack says what it can do; the program's catalogue joins them on the engine.",
+  "cards": {
+    "rows": [
+      {
+        "cards": [
+          {
+            "id": "catalogue",
+            "icon": "stack",
+            "title": "The catalogue",
+            "code": "AddIdentity, AddPack",
+            "text": "The only place that knows every identity and pack.",
+            "look": "highlight"
+          }
+        ]
+      },
+      {
+        "cards": [
+          {
+            "id": "identity",
+            "icon": "user",
+            "title": "An identity",
+            "code": "IAgentIdentity",
+            "text": "Its voice, modes, subagents, the agents it may ask, its sequences."
+          },
+          {
+            "id": "pack",
+            "icon": "box",
+            "title": "A pack",
+            "code": "IAgentPack, PackToolset",
+            "text": "Typed tools in toolsets, their prompts and settings."
+          },
+          {
+            "id": "data",
+            "icon": "database",
+            "title": "Shared data",
+            "code": "IDataScreen, IDataFeed, IDataImport",
+            "text": "Screens, feeds and imports the hosts show."
+          }
+        ]
+      },
+      {
+        "cards": [
+          {
+            "id": "general",
+            "icon": "code",
+            "title": "The general packs",
+            "code": "Files, Git, DotNet, Shell, Web, Calculator",
+            "text": "What a coding agent needs."
+          },
+          {
+            "id": "site",
+            "icon": "browser",
+            "title": "The site packs",
+            "code": "Docs, Leads, Site",
+            "text": "What a website's guide needs."
+          },
+          {
+            "id": "triage",
+            "icon": "search",
+            "title": "The triage pack",
+            "code": "Triage",
+            "text": "What a team that sorts errors needs."
+          }
+        ]
+      }
+    ],
+    "links": [
+      {
+        "from": "catalogue",
+        "to": "identity"
+      },
+      {
+        "from": "catalogue",
+        "to": "pack"
+      },
+      {
+        "from": "catalogue",
+        "to": "data"
+      },
+      {
+        "from": "pack",
+        "to": "general"
+      },
+      {
+        "from": "pack",
+        "to": "site"
+      },
+      {
+        "from": "pack",
+        "to": "triage"
+      }
+    ]
+  }
+}

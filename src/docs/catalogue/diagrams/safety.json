@@ -1,0 +1,86 @@
+{
+  "kind": "cards",
+  "title": "Safety: the overview",
+  "caption": "A tool call passes the host's policy and then the guards on files, processes and the network; keys and chat secrets decide who may ask at all.",
+  "cards": {
+    "rows": [
+      {
+        "cards": [
+          {
+            "id": "call",
+            "icon": "code",
+            "title": "A tool call",
+            "code": "ToolGate",
+            "text": "The model asks for a tool with its arguments.",
+            "look": "highlight"
+          }
+        ]
+      },
+      {
+        "cards": [
+          {
+            "id": "policy",
+            "icon": "checks",
+            "title": "Approvals",
+            "code": "IApprovalPolicy",
+            "text": "Run, ask a person, or refuse; bound to the exact call."
+          },
+          {
+            "id": "workspace",
+            "icon": "folder",
+            "title": "The workspace",
+            "code": "WorkspaceBoundary, SensitiveFiles",
+            "text": "Inside the root, no links, no secret files."
+          },
+          {
+            "id": "process",
+            "icon": "terminal",
+            "title": "Processes",
+            "code": "ProcessRunner",
+            "text": "No shell, a time limit, another account, no keys."
+          }
+        ]
+      },
+      {
+        "cards": [
+          {
+            "id": "network",
+            "icon": "world",
+            "title": "The network",
+            "code": "SsrfGuard, RequestGuard",
+            "text": "Public addresses only, robots.txt obeyed."
+          },
+          {
+            "id": "keys",
+            "icon": "shield",
+            "title": "Who may ask",
+            "code": "HostAuth, ChatOwner",
+            "text": "A key that fails shut, a chat's secret, the open door."
+          }
+        ]
+      }
+    ],
+    "links": [
+      {
+        "from": "call",
+        "to": "policy"
+      },
+      {
+        "from": "call",
+        "to": "workspace"
+      },
+      {
+        "from": "call",
+        "to": "process"
+      },
+      {
+        "from": "process",
+        "to": "network"
+      },
+      {
+        "from": "policy",
+        "to": "keys"
+      }
+    ]
+  }
+}
