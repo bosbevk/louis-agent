@@ -76,7 +76,7 @@ everything open, in build order, and everything finished.
 | [Features](features/README.md) | Plan | Find the feature docs still open (user stories, design and steps) and the checklist for finishing a feature; a built feature's doc is folded into its project's design doc (CL24) and its row is in the work log |
 | [Learning write-ups](learning/README.md) | Explanation | Read what each skill in the goal taught: what was measured before and after, the trade-offs, what didn't work |
 | [Plans](plans/README.md) | Plan | Read the roadmap and the plans being built now: what each changes from its doc, the steps and how they're checked; a done plan is deleted (the old ones are at the tag `pre-cl24`) |
-| [Fixes](fixes/README.md) | Explanation | Look up an error: what broke and why, one row per fix with its symptom and cause, and the fixes still open; their lessons in [Lessons from the fixes](learning/fixes-lessons.md) |
+| [Fixes](fixes/README.md) | Explanation | Look up an error: what broke and why, one row per fix with its symptom and cause, and the fixes still open |
 | [Spec: usage, estimates and budgets](specs/USAGE_AND_BUDGETS.md) | Explanation | Read the design for recording what every request costs, estimating runs before they start, and budgets that warn, ask or stop |
 | [Spec: response optimisation](specs/RESPONSE_OPTIMISATION.md) | Explanation | Read the design for cheaper, faster responses: prompt caching, smaller toolsets, clearing and summarising history, reliability |
 | [Design: session architecture](specs/SESSION_ARCHITECTURE.md) | Explanation | Read the longer-term idea for durable sessions, a context-building pipeline and memory (not planned yet) |

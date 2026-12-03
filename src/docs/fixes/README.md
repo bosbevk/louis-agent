@@ -3,8 +3,7 @@
 Features add something; fixes repair something that didn't work. Each fix gets a short doc here: the symptom as it was
 seen, the cause once found, the fix, how it is tested and how it was confirmed. When a fix is done its doc is folded
 (*Finishing a fix*, step 5): its row below keeps the symptom and the cause, so the next person who sees the same error
-finds why, and its lesson moves to the write-ups ([Lessons from the fixes](../learning/fixes-lessons.md) holds
-those folded on 2026-10-29; every doc as it was is at the tag `pre-cl24`).
+finds why. Every doc as it was before the fold is at the tag `pre-cl24`.
 
 ## Fixes
 

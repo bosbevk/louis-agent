@@ -2201,6 +2201,24 @@ The site's program got a snapshot of its own, built from its real composition, s
 /now's routes are in one. The lesson is to check a doc against the closest thing to the truth that is already tested,
 not to rebuild that truth a second time with a weaker reader.
 
+## A move proved byte for byte, and what that can't see (CL24 and CL26, 2026-10-29)
+
+CL24 folded the finished feature and fix docs: what lasted went into the projects' design docs, a fix's symptom and
+cause stayed in its row of the fixes table, and every doc as it was is kept at the tag `pre-cl24`. CL26 split one
+stylesheet into folders and proved the move byte for byte, the same rules in the same order, and chose that the class
+which writes a setting is the one that reads it back (Information Expert), as it did for `replay_of`. A byte check
+can't see a rule whose meaning depends on where it sits: a relative `url(…)` that was right from `css/` was wrong
+from `css/chat/`, and FX30 fixed it with a test that resolves each `url(…)` from its own file's folder. The lesson is
+that when a move keeps the text, a test checks what the text points at as well.
+
+## A fix's record is its row (CL91, 2026-12-03)
+
+A fix used to end with a lesson of its own, a paragraph under its heading in one long file, and a test failed any
+finished fix without one. CL91 took that file and that rule out. A fix's record is now its row in the fixes table,
+its exact symptom and its proved cause, so a search for the error still lands on why it happened; what lasts about
+the code goes into the project's design doc. `WriteUpsTests` keeps the rule for features and cleanups, which still
+end with their section in the write-up of the skill they teach.
+
 ---
 [Learning write-ups](README.md) · [Goal](../GOAL.md) · [Plans](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/plans/CL15-engine-identities-packs.md), [CL19](https://github.com/bosbevk/louis-agent/blob/pre-cl24/docs/plans/CL19-config-by-place.md) · [Deploying to Azure](../guides/deploy-the-sites.md) ·
 [Write and run tests](../guides/write-tests.md) · [ADR 0027](../adr/0027-engine-identities-and-packs.md) · [ADR 0066](../../../demos/louis-agent/docs/adr/0066-the-site-is-static-razor.md) · [The site, now the app's](../../../demos/louis-agent/docs/projects/LouisAgent.CodeReview.md)

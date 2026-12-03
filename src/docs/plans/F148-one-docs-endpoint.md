@@ -836,6 +836,9 @@ then the code makes it pass.
 
 ## Approved during the build
 
+- **The fixes' lessons are gone (Louis, 2026-12-03: "remove fixes lessons", his pick "Drop the rule and file",
+  then "this is not needed").** `learning/fixes-lessons.md` is deleted, a fix writes no lesson, and `WriteUpsTests`
+  no longer asks for one. Read every part here that moves, shortens or lists the fixes' lessons as not done.
 - **The docs' MCP scheme is `docs://`, and the feeds' is `feeds://` (Louis's picks, 2026-11-17).** Read every
   `doc://{path}` here as `docs://{path}`, Louis's pick A of three ("A feed must change to Feeds"): the same word as
   `/v1/docs` and the docs site at `docs.louis-agent.dev`, each resource carrying its page there and its GitHub address.

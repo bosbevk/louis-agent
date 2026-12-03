@@ -1,6 +1,6 @@
 ---
 name: fix-a-bug
-description: Fixes something that broke, from its first commit to its record. Use when a bug is found or reported, when Louis asks for a fix, or when an FX id is given or needed. Holds the fix's branch, the test that reproduces the bug, proving the cause, bundling small fixes, and the list a fix finishes by, with its rows and its lesson.
+description: Fixes something that broke, from its first commit to its record. Use when a bug is found or reported, when Louis asks for a fix, or when an FX id is given or needed. Holds the fix's branch, the test that reproduces the bug, proving the cause, bundling small fixes, and the list a fix finishes by, with its rows.
 ---
 
 # Fix a bug
@@ -41,9 +41,8 @@ A fix goes alone when it changes behaviour people depend on, or when it needs it
    was one, so a search for the error lands on the row.
 3. **Its doc**, `src/docs/fixes/FXnn-short-name.md`, with *Symptom* (what was seen, with the exact error), *Cause*
    (proved, and how it was found), *Fix* (what changed and why this way), *Tests*, *Confirmed* (the real run that
-   shows it works) and *Lesson* (the concept behind it and its skill in the goal's map). A fix that is found and
-   finished in one pull request is folded at once, by step 5 of the list below, so its row and its lesson are
-   what is left.
+   shows it works). A fix that is found and finished in one pull request is folded at once, by step 5 of the list
+   below, so its row is what is left.
 4. **An open fix has its row in the work log's open table**, with the counts. A fix that
    removes a known limitation names it.
 5. **A plan**, only when the fix takes more than one step. Use `/plan-a-feature`.
@@ -71,11 +70,9 @@ In the commit that fixes it, or the one right after:
    far it is built or where it lives; and an [ADR](../../../src/docs/adr/README.md) if the fix made a lasting
    decision (FX1's append-only rule is [0008](../../../src/docs/adr/0008-history-is-append-only.md)).
 5. **Fold and delete** (Louis, 2026-10-29): the fix's row in the fixes table keeps its exact symptom (the error as
-   it was seen) and its cause in a sentence, so a search for the error still finds it; the lesson goes under the
-   fix's own heading in [Lessons from the fixes](../../../src/docs/learning/fixes-lessons.md), every fix, however small (Louis,
-   2026-11-13; `WriteUpsTests` fails for a done fix with no heading there, and the lessons owed on that day are
-   listed in it), and at more length in its skill's write-up where it has one; anything lasting about the code goes
-   into its project's design doc; then the fix's doc and its plan are deleted.
+   it was seen) and its cause in a sentence, so a search for the error still finds it; a fix writes no lesson
+   (Louis, 2026-12-03: "this is not needed"); anything lasting about the code goes into its project's design doc;
+   then the fix's doc and its plan are deleted.
 
 ## Then
 
@@ -86,11 +83,9 @@ In the commit that fixes it, or the one right after:
 FX204. The symptom, as Louis saw it, was an unhandled `NullReferenceException` in the browser's console during
 the free-website entry. The cause was proved by reproducing it: a fake model that streamed at a person's pace
 showed the crash at `AgentBar.razor` line 20, and a test written for that order of events failed. After the fix,
-its row in the fixes table keeps the exact error and the cause in a sentence. The work log has its row, and the
-lesson has its own heading in the lessons, *A thing that changes while it leaves must be asked again*.
+its row in the fixes table keeps the exact error and the cause in a sentence, and the work log has its row.
 
 ## References
 
 - [ADR 0014: test first](../../../src/docs/adr/0014-test-first.md)
 - [The fixes table](../../../src/docs/fixes/README.md) and [the work log](../../../src/docs/work-log.md)
-- [Lessons from the fixes](../../../src/docs/learning/fixes-lessons.md), held by `WriteUpsTests`
