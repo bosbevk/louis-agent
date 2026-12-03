@@ -13,6 +13,9 @@ public class StackChildrenTests
     /// <summary>The user the agent's children run as.</summary>
     private const string Runner = "skill-runner";
 
+    /// <summary>The runner's uid and gid when the person sets none, clear of any user the base image has.</summary>
+    private const int DefaultId = 10001;
+
     /// <summary>The venv the runner's scripts install into, in its own home.</summary>
     private const string RunnersVenv = "/home/skill-runner/python-venv";
 
@@ -36,15 +39,41 @@ public class StackChildrenTests
     {
         var lines = Lines($"demos/louis-agent/docker/images/Dockerfile.{image}");
 
-        string makesTheRunner = $"RUN useradd --uid 10001 --create-home --shell /usr/sbin/nologin {Runner}";
+        const string makesTheRunner =
+            "&& useradd --uid \"$RUNNER_UID\" --gid \"$RUNNER_GID\" --create-home --shell /usr/sbin/nologin";
+        const string freesTheUid =
+            "&& if taken=$(getent passwd \"$RUNNER_UID\"); then userdel --remove \"${taken%%:*}\"; fi \\";
+        const string neverRoot = "RUN test \"$RUNNER_UID\" -ne 0 && test \"$RUNNER_GID\" -ne 0 \\";
         const string trust = "git config --system --add safe.directory";
         string trustsTheTrees = $"RUN {trust} /workspace && {trust} '/repositories/*'";
 
         Assert.Multiple(() =>
         {
-            Assert.That(lines, Does.Contain(makesTheRunner));
+            Assert.That(lines, Does.Contain($"ARG RUNNER_UID={DefaultId}").And.Contain($"ARG RUNNER_GID={DefaultId}"));
+            Assert.That(lines, Does.Contain(neverRoot).And.Contain(freesTheUid));
+            Assert.That(lines, Does.Contain($"{makesTheRunner} {Runner}"));
             Assert.That(lines, Does.Contain(trustsTheTrees));
         });
+    }
+
+    /// <summary>
+    /// Compose builds each image with the person's ids from its .env, so on a Linux host the runner owns what they
+    /// own; with none set, the image's own default.
+    /// </summary>
+    [TestCase("api")]
+    [TestCase("mcp-server")]
+    [TestCase("acp-server")]
+    [TestCase("agent")]
+    public void EachImage_IsBuiltWithThePersonsIds(string image)
+    {
+        var compose = Lines("demos/louis-agent/docker/docker-compose.yml");
+        int built = Array.IndexOf(compose, $"dockerfile: demos/louis-agent/docker/images/Dockerfile.{image}");
+        var buildBlock = compose.Skip(built + 1).TakeWhile(line => line == "args:" || line.StartsWith("RUNNER_"));
+
+        Assert.That(buildBlock, Is.EqualTo(new[]
+        {
+            "args:", $"RUNNER_UID: ${{RUNNER_UID:-{DefaultId}}}", $"RUNNER_GID: ${{RUNNER_GID:-{DefaultId}}}"
+        }));
     }
 
     /// <summary>Each program in the stack starts the agent's children as the runner, into a venv it owns.</summary>

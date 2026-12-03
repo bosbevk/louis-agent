@@ -1312,6 +1312,17 @@ front of them; a test that calls each route as a stranger is what proves it, and
 that needs the caller, is what keeps it proved. The secret lives in the browser's storage, beside the chats, which a
 script injected into the page could read; that is the trade a chat kept in the browser already makes.
 
+## FX335 · A container's user is a number the host must agree with
+
+Everything the coding agent starts runs as `skill-runner`, and on a Linux host a bind-mounted folder keeps the host's
+owner and mode, so a uid the image picked, 10001, couldn't write the person's own repo. The images now take the uid and
+gid as build arguments from compose's `.env`, with 10001 as the default. The obvious line, `useradd --uid 1000`, would
+have failed on most Linux hosts, because the .NET SDK image is Ubuntu and ships its own `ubuntu` user at 1000; the
+images now delete whoever holds the uid first, as dev containers on Ubuntu do, keep the name the code looks the
+runner up by, and refuse 0. A throwaway build with uid 1000, 10001 and 0 showed each. The lesson, for deployment and
+safety (skill 15): inside a container a user is only a number, and a mount is shared by number, so the number must be
+the host's; check what the base image already holds before you claim one.
+
 ## FX310 · A rule's test holds only what it reads
 
 The lock rule said three things the test never read: a `Monitor` taken in async code, a blocking `Wait` there, and a
