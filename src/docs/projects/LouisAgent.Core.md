@@ -703,12 +703,17 @@ the typed commands hand the person, and a draft comes back refused in the same w
 The owner runs a skill from a snapshot too, an approved one as well as a kept draft: `SkillSnapshot` copies the
 version's files under the lock into a folder of their own under `drafts/.staging/`, and the run uses that copy, so a
 draft published or approved mid-run never changes what runs. The skills folder starts from a seed. `SkillSeed`, on
-`Agent:SkillsSeedDirectory`, copies the seed into a folder that has no `.seed` file yet when the library is first
-read. It copies only what the folder lacks, never over a skill already there, clears any skill a cut-off planting
-left half copied, and writes the seed's version, the number in its own `.seed`, last. So a first start cut off part
-way is finished by the next one, and a folder with its version is never planted again. After that the seed goes
-in only through `SkillLibrary.Upgrade`, under the lock, naming the seed's version: it adds each skill the folder
-lacks, keeps every one it has, writes the new version and reads the folder again.
+`Agent:SkillsSeedDirectory`, copies the seed into a folder whose `.seed` holds no whole number yet when the library
+is first read. It copies only what the folder lacks, never over a skill already there, clears any skill a cut-off
+planting left half copied, and writes the seed's version, the number in its own `.seed`, last. The version is
+copied aside and then moved over the old file, so a copy cut off never leaves a `.seed` half written, and one that
+holds no whole number counts as no version at all. So a first start cut off part way is finished by the next one,
+and a folder with its version is never planted again. A seed folder whose own `.seed` holds no whole number stops
+the host at start, naming the setting. After that the seed goes in only through `SkillLibrary.Upgrade`, under the
+lock, naming the seed's version: it adds each skill the folder lacks, keeps every one it has, writes the new version
+and reads the folder again. Whatever a seeding copies in part way starts with `.seeding-`, which no skill's name
+can, so it is never read as a skill, and a leftover untouched for an hour is cleared when a library next opens the
+folder, with the proving folders a crash left.
 
 Every process a tool or a skill starts runs as the user `Agent:Scripts:RunAs` names, through `ChildAccount`, which
 every process start takes, never by default. A `RunAs` that names no user on the machine stops the start, naming

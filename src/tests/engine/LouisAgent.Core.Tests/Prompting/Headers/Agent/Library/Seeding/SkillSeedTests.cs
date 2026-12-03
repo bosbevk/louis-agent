@@ -111,6 +111,42 @@ public class SkillSeedTests
         });
     }
 
+    /// <summary>
+    /// A version file that holds no whole number, one cut off as it was written, doesn't count as seeded: the seed is
+    /// planted and the version written.
+    /// </summary>
+    [Test]
+    public void AVersionFileWithNoWholeNumber_IsPlantedAgain_AndTheVersionWritten()
+    {
+        File.WriteAllText(Path.Combine(_skills, ".seed"), "");
+
+        new SkillSeed(_seed).PlantUntilSeeded(_skills);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(ScriptOf("word-count"), Is.EqualTo("print('seed')"));
+            Assert.That(File.ReadAllText(Path.Combine(_skills, ".seed")).Trim(), Is.EqualTo("1"));
+        });
+    }
+
+    /// <summary>
+    /// A planting and an upgrade leave nothing aside: the version is moved into place, never copied there.
+    /// </summary>
+    [Test]
+    public void PlantingAndUpgrading_LeaveNothingAside()
+    {
+        var seed = new SkillSeed(_seed);
+        seed.PlantUntilSeeded(_skills);
+        File.WriteAllText(Path.Combine(_seed, ".seed"), "2\n");
+        seed.Upgrade(_skills, 2);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(Directory.EnumerateFileSystemEntries(_skills, ".seeding-*"), Is.Empty);
+            Assert.That(File.ReadAllText(Path.Combine(_skills, ".seed")).Trim(), Is.EqualTo("2"));
+        });
+    }
+
     /// <summary>A skill left half copied by a planting cut off is cleared, and never read as a skill.</summary>
     [Test]
     public void ALeftoverOfAPlantingCutOff_IsCleared()
