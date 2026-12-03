@@ -366,7 +366,7 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | Id | When | What |
 |---|---|---|
 | FX337 | 2026-12-03 | The sites' secrets have a folder of their own, `src/site/secrets/`, so the stack's containers find it empty and still see the tracked `src/site/config/` whole |
-| FX332 | 2026-12-03 | No old secrets file stays in the demo's `config/`, which every container can read: `settings.ps1` deletes the ones it wrote and stops while a hand-made one is there |
+| FX332 | 2026-12-03 | No old secrets file stays in the demo's `config/`, which every container can read: `settings.ps1` deletes the one it wrote, by name, and stops on any other file git doesn't hold but `.env` |
 | FX333 | 2026-12-03 | A first planting of the skills seed cut off part way is finished at the next start, adding only what is missing and writing the seed's version last |
 | FX334 | 2026-12-03 | The skills library reads its folder under the lock its changes take, so a reader never meets a folder half moved and an approval never fails on a file a reader holds open |
 | FX327 | 2026-12-03 | The demo's stack sends its API's self peer the API's own key, so the triage agent's asks of its investigator in the container no longer come back 401 |

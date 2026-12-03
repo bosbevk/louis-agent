@@ -3,6 +3,8 @@
 Writes secrets/secrets.site.env and secrets/secrets.framework.env, the git-ignored files the two sites' compose services
 read their secrets from, each from its site's user secrets (dotnet user-secrets, ids louis-agent-site and
 louis-agent-framework): each key as compose passes it, Llm__Profiles__anthropic__ApiKey. No value is ever printed.
+config/ keeps only what git holds: the secrets.site.env and secrets.framework.env it once wrote there go, and any other
+file stops it.
 
 .DESCRIPTION
   settings.ps1            writes both files from the stores, after any change to them
@@ -92,13 +94,20 @@ function Move-OldFile([string]$Old, [string]$Store) {
 
 if ($Import) { foreach ($site in $Sites) { Move-OldFile (Join-Path $Config $site.Old) $site.Store } }
 
-# No secrets file stays in config/, which every agent container that mounts the repo can read: the ones this script
-# wrote there before go, since the stores hold what they held; a hand-made one stops it, named, never shown.
-Remove-Item (Join-Path $Config 'secrets*.env')
-$HandMade = '.env.secrets', '.env.secrets.framework'
-$left = @($HandMade | ForEach-Object { Join-Path $Config $_ } | Where-Object { Test-Path $_ })
-if ($left.Count -gt 0) {
-    throw "Old secrets files in config/, which the agents' containers can read: $($left -join ', '). Move them into the stores with -Import, setting by hand any name it doesn't know, then delete them."
+# config/ holds only what git holds, since every agent container that mounts the repo can read it. The files this
+# script wrote there before go, by their exact names, since the stores hold what they held; any other file stops it,
+# named, never shown, and nothing else is deleted.
+$Written = @('secrets.site.env', 'secrets.framework.env')
+$MayStay = @()
+$Written | ForEach-Object { Join-Path $Config $_ } | Where-Object { Test-Path $_ } | Remove-Item
+$held = @(git -C $Config ls-files)
+if ($LASTEXITCODE -ne 0) { throw "git could not list what it holds in $Config." }
+$root = (Resolve-Path $Config).Path
+$strays = @(Get-ChildItem $Config -Recurse -Force -File |
+    ForEach-Object { $_.FullName.Substring($root.Length + 1).Replace('\', '/') } |
+    Where-Object { $held -notcontains $_ -and $MayStay -notcontains $_ })
+if ($strays.Count -gt 0) {
+    throw "Files in config/ git doesn't hold, which the agents' containers can read: $($strays -join ', '). Move a secret into its site's store (.env.secrets and .env.secrets.framework with -Import) and delete its file, or add a file that holds none to git."
 }
 
 New-Item -ItemType Directory -Force $SecretsFolder | Out-Null

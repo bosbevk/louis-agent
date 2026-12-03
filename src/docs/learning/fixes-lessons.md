@@ -1330,11 +1330,14 @@ wide as its folder, so put a secret where nothing else lives before you hide it.
 
 #670 moved the stack's secrets file out of `config/` into a folder the containers find empty, and wrote it only there
 from then on. But a clone made before kept its old `config/secrets.env`, and every container could still read it: the
-move hid the new copy and left the old one in plain sight. The fix makes the script that writes the secrets clear its
-old copies, and stop while a hand-made secrets file is still in `config/`. Hiding the old path in compose was weighed
-and left out, because mounting over a file that isn't there makes Docker create an empty one in the clone. The lesson,
-for safety and security (skill 15): when a secret moves, the migration has to delete where it was, or the old place
-still leaks it.
+move hid the new copy and left the old one in plain sight. The fix makes the script that writes the secrets delete its
+old copy by its exact name, and stop while any other file git doesn't hold is in `config/`. A list of the old
+hand-made names came first, and a review showed why it wasn't enough: it missed a `.env.local`, and a pattern such as
+`secrets*.env` would have deleted a person's own file. So the check became an allow-list, what git holds and the one
+`.env` compose reads, as OWASP advises: define what is accepted rather than trying to name everything bad. Hiding the
+old path in compose was weighed and left out, because mounting over a file that isn't there makes Docker create an
+empty one in the clone. The lesson, for safety and security (skill 15): when a secret moves, the migration has to
+delete where it was, and a folder the agent can read is kept by what may be there, not by what may not.
 
 ## FX333 · Write the marker that says "done" last
 

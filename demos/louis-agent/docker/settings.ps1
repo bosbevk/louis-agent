@@ -3,6 +3,7 @@
 Writes secrets/secrets.env, the git-ignored file the code-review stack's compose services read their secrets from,
 from your user secrets (dotnet user-secrets, id louis-agent): each key as compose passes it, Llm__Profiles__anthropic__ApiKey.
 No value is ever printed.
+config/ keeps only what git holds and your .env: the secrets.env it once wrote there goes, and any other file stops it.
 
 .DESCRIPTION
   settings.ps1            writes secrets/secrets.env from the store, after any change to it
@@ -86,13 +87,20 @@ if ($Import) {
     if ($unknown.Count -eq 0) { Remove-Item $old }
 }
 
-# No secrets file stays in config/, which every container that mounts the repo can read: the ones this script wrote
-# there before go, since the store holds what they held; a hand-made one stops it, named, never shown.
-Remove-Item (Join-Path $Config 'secrets*.env')
-$HandMade = '.env.secrets', '.env.secrets.local', '.env.mongo', '.env.sql', '.env.searxng'
-$left = @($HandMade | ForEach-Object { Join-Path $Config $_ } | Where-Object { Test-Path $_ })
-if ($left.Count -gt 0) {
-    throw "Old secrets files in config/, which the containers can read: $($left -join ', '). Move .env.secrets into the store with -Import, set by hand any name it couldn't move and the other files' values, then delete each file."
+# config/ holds only what git holds, since every container that mounts the repo can read it. The file this script
+# wrote there before goes, by its exact name, since the store holds what it held; the .env compose reads, which names
+# no secret, may stay; any other file stops it, named, never shown, and nothing else is deleted.
+$Written = @('secrets.env')
+$MayStay = @('.env')
+$Written | ForEach-Object { Join-Path $Config $_ } | Where-Object { Test-Path $_ } | Remove-Item
+$held = @(git -C $Config ls-files)
+if ($LASTEXITCODE -ne 0) { throw "git could not list what it holds in $Config." }
+$root = (Resolve-Path $Config).Path
+$strays = @(Get-ChildItem $Config -Recurse -Force -File |
+    ForEach-Object { $_.FullName.Substring($root.Length + 1).Replace('\', '/') } |
+    Where-Object { $held -notcontains $_ -and $MayStay -notcontains $_ })
+if ($strays.Count -gt 0) {
+    throw "Files in config/ git doesn't hold, which the containers can read: $($strays -join ', '). Move a secret into the store (.env.secrets with -Import) and delete its file, or add a file that holds none to git."
 }
 
 # Each key as compose passes it to a container, one KEY=value line each, in UTF-8 with no byte-order mark.

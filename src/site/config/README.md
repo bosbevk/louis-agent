@@ -18,8 +18,10 @@ what compose reads for the secrets.
 The secrets each site's compose service is given are not here. `../docker/settings.ps1` writes them from each site's
 store into `../secrets/secrets.site.env` and `../secrets/secrets.framework.env`, a folder git ignores. They sit apart
 so that the coding agent's containers, which mount the whole repo, can be given that folder empty, while this one,
-with the tables the images copy, stays as it is. The script deletes a `secrets*.env` it wrote here before, and stops
-while an old `.env.secrets` or `.env.secrets.framework` is still here.
+with the tables the images copy, stays as it is. So this folder holds only what git holds: the script deletes the
+`secrets.site.env` and `secrets.framework.env` it wrote here before, by those names and no other, and stops, naming
+the file, while anything else git doesn't hold is here, an old `.env.secrets` or `.env.secrets.framework` say.
+`settings.ps1 -Import` moves those two into the sites' stores and deletes each once every value is in.
 
 The guide answers only with the model's key set, `Llm:Profiles:anthropic:ApiKey`, and a host starts only with
 `Api:ApiKey`. `Packs:Leads:ApiKey` sends the guide's lead mail; without it the lead goes to the log, and the guide

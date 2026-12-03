@@ -147,20 +147,21 @@ public class CodingAppSettingsTests
 
     /// <summary>
     /// No old secrets file stays in config/, which every container that mounts the repository can read: the ones the
-    /// script used to write there go, a hand-made one stops it until it is moved or deleted, and an import deletes the
-    /// old file once every value in it is in the store.
+    /// script used to write there go, by their exact names; any other file git doesn't hold, save the .env compose
+    /// reads, stops it, named; and an import deletes the old file once every value in it is in the store.
     /// </summary>
     [Test]
     public void TheScript_LeavesNoOldSecretsFileInConfig()
     {
         string script = File.ReadAllText(Path.Combine(TestPaths.RepoRoot, "demos/louis-agent/docker/settings.ps1"));
-        const string handMade = "'.env.secrets', '.env.secrets.local', '.env.mongo', '.env.sql', '.env.searxng'";
+        var lines = script.Split('\n').Select(line => line.Trim()).ToArray();
 
         Assert.Multiple(() =>
         {
-            Assert.That(script.Split('\n').Select(line => line.Trim()),
-                Does.Contain("Remove-Item (Join-Path $Config 'secrets*.env')"), "an old file left behind stops the script");
-            Assert.That(script, Does.Contain($"$HandMade = {handMade}"));
+            Assert.That(lines, Does.Contain("$Written = @('secrets.env')"), "only what it once wrote is deleted");
+            Assert.That(lines, Does.Contain("$MayStay = @('.env')"), "the one file git doesn't hold that may stay");
+            Assert.That(script, Does.Contain("git -C $Config ls-files"), "what git holds may stay");
+            Assert.That(script, Does.Not.Contain("*.env"), "no pattern deletes a file of the person's own");
             Assert.That(script, Does.Contain("if ($unknown.Count -eq 0) { Remove-Item $old }"));
         });
     }
