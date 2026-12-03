@@ -17,12 +17,12 @@
 | Kind | Done | Open |
 |---|---|---|
 | Features (`F`) | 196 | 79 |
-| Fixes (`FX`) | 319 | 10 |
+| Fixes (`FX`) | 320 | 9 |
 | Cleanups (`CL`) | 60 | 33 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
 
-## Open (122)
+## Open (121)
 
 The open rows are in build order. The focus is the framework, getting it ready for the bill checker, its first app,
 as [the roadmap](../../ROADMAP.md) says, and Puls is sidelined until further notice. So the framework's track and
@@ -39,7 +39,6 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 |---|---|---|
 | FX335 | The stack's runner takes the host user's ids as build arguments, so on a Linux host it can write the repositories it works on | Now, after FX310 |
 | FX336 | The orchestrator's image runs what it starts as the runner, as the stack's four do | Now, after FX335 |
-| FX310 | The lock rule's test sees all of the rule: top-level statements, Monitor, a blocking SemaphoreSlim.Wait() | Now, after FX309 |
 | F42 | Safety and audit; its audit line the one record of what an agent did | Now, after F41, before F39 |
 | F39 | Orchestration, Part A: delegation, typed results, a decision in code, hand-off, one policy | Now, after F42 |
 | F189 | The optimal way to organise agents, measured: the bench, responsibilities and authority, escalation, the message contract, the organisation, the third design run and written up; six children | Now, a learning goal Louis named; starts after F41.3 |
@@ -361,10 +360,11 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (319 done)
+## Fixes (320 done)
 
 | Id | When | What |
 |---|---|---|
+| FX310 | 2026-12-03 | The lock rule's test sees all of the rule: a `Monitor` taken or a blocking `Wait` in async code, and a lock in top-level statements that await; two tests that waited blocking in async code now await |
 | FX337 | 2026-12-03 | The sites' secrets have a folder of their own, `src/site/secrets/`, so the stack's containers find it empty and still see the tracked `src/site/config/` whole |
 | FX332 | 2026-12-03 | No old secrets file stays in the demo's `config/`, which every container can read: `settings.ps1` deletes the one it wrote, by name, and stops on any other file git doesn't hold but `.env` |
 | FX333 | 2026-12-03 | A first planting of the skills seed cut off part way is finished at the next start, adding only what is missing and writing the seed's version last |

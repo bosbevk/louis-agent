@@ -1312,6 +1312,15 @@ front of them; a test that calls each route as a stranger is what proves it, and
 that needs the caller, is what keeps it proved. The secret lives in the browser's storage, beside the chats, which a
 script injected into the page could read; that is the trade a chat kept in the browser already makes.
 
+## FX310 · A rule's test holds only what it reads
+
+The lock rule said three things the test never read: a `Monitor` taken in async code, a blocking `Wait` there, and a
+lock in a program's top-level statements that await. Review held those parts, and review misses things. Taught to
+read them, the test found two at once, both in tests: an event's blocking `Wait` inside an async lambda and an async
+test, each a thread held while the work it waited on needed one. They await a `TaskCompletionSource` now. The lesson,
+for testing and shipping (skill 18): when a rule says more than its test reads, the rest is a wish; teach the test
+the whole rule, and expect it to find something the day it learns.
+
 ## FX337 · Hide a folder that holds only what you mean to hide
 
 To keep the sites' secrets from the coding agent, the stack laid an empty folder over `src/site/config` in every

@@ -21,10 +21,10 @@ So the rule keeps every lock where none of that can happen.
 - **Hold it short**: the read or the change it guards, and nothing else. Never a call out to the network or a model
   while it is held.
 
-**What the test holds, and what it doesn't yet.** `LocksStaySynchronousTests` finds a `lock` statement in an async
-method, an async local function or an async lambda. It does not yet see a lock in top-level statements that await,
-a `Monitor.Enter` or `Monitor.TryEnter` in async code, or a blocking `SemaphoreSlim.Wait()` there: those parts of
-the rule are held by review until FX310 adds them to the test.
+**What the test holds.** `LocksStaySynchronousTests` finds, in an async method, an async local function, an async
+lambda or top-level statements that await, a `lock` statement, a `Monitor.Enter` or `Monitor.TryEnter`, and any
+`Wait` but `Wait(0)`. It reads names, not types, so a blocking `Task.Wait()` there is found too, which the rule wants
+gone from async code as much: await it.
 
 ## An example
 
