@@ -3,8 +3,8 @@ using LouisAgent.Core.Prompting.Headers.Agent.Library.Owner;
 namespace LouisAgent.Core.Prompting.Headers.Agent.Library.Seeding;
 
 /// <summary>
-/// The skills a skills folder starts with: planted once into a folder that has none, and after that only added to by
-/// an upgrade that names the seed's version, which never replaces a skill the folder already has.
+/// The skills a skills folder starts with: planted until the folder holds its version, and after that only added to by
+/// an upgrade that names the seed's version. Neither ever replaces a skill the folder already has.
 /// </summary>
 /// <param name="folder">
 /// The seed: approved skills, one folder each, and a <c>.seed</c> file holding its version.
@@ -14,15 +14,31 @@ public sealed class SkillSeed(string folder)
     /// <summary>The file that holds a seed's version, and in a skills folder the version it was seeded with.</summary>
     public const string VersionFile = ".seed";
 
-    /// <summary>Copies the seed into the skills folder when it holds no skill and was never seeded.</summary>
-    public void PlantIfEmpty(string skillsFolder)
+    /// <summary>The start of the folder a skill is copied into before it moves into place.</summary>
+    private const string StagingPrefix = ".seeding-";
+
+    /// <summary>
+    /// Copies the seed into a skills folder never seeded: only what it lacks, so a planting cut off part way is
+    /// finished at the next start, and the version last, once all of it is in.
+    /// </summary>
+    public void PlantUntilSeeded(string skillsFolder)
     {
-        if (File.Exists(Path.Combine(skillsFolder, VersionFile)) || SkillFolders.In(skillsFolder).Any()) return;
+        if (File.Exists(Path.Combine(skillsFolder, VersionFile))) return;
 
         Directory.CreateDirectory(skillsFolder);
-        foreach (string file in Directory.EnumerateFiles(folder)) File.Copy(file, Target(file, skillsFolder));
-        foreach (string skill in SkillFolders.In(folder)) Add(skill, skillsFolder);
+        // A skill a cut-off planting left half copied goes, so it is never read as one.
+        foreach (string leftover in Directory.EnumerateDirectories(skillsFolder, $"{StagingPrefix}*"))
+            Directory.Delete(leftover, recursive: true);
+
+        foreach (string file in Directory.EnumerateFiles(folder).Where(file => !IsVersion(file)))
+            if (!File.Exists(Target(file, skillsFolder))) File.Copy(file, Target(file, skillsFolder));
+        foreach (string skill in SkillFolders.In(folder).Where(skill => !Directory.Exists(Target(skill, skillsFolder))))
+            Add(skill, skillsFolder);
+        File.Copy(Path.Combine(folder, VersionFile), Path.Combine(skillsFolder, VersionFile));
     }
+
+    /// <summary>The seed's version file, which goes in last.</summary>
+    private static bool IsVersion(string file) => Path.GetFileName(file) == VersionFile;
 
     /// <summary>
     /// Adds the seed's skills the folder lacks and records the seed's version; none when the version named isn't the
@@ -53,7 +69,7 @@ public sealed class SkillSeed(string folder)
     /// </summary>
     private static void Add(string skill, string skillsFolder)
     {
-        string staging = Path.Combine(skillsFolder, $".seeding-{Guid.NewGuid():N}");
+        string staging = Path.Combine(skillsFolder, $"{StagingPrefix}{Guid.NewGuid():N}");
         SkillSnapshot.Cut(skill, staging);
         Directory.Move(staging, Target(skill, skillsFolder));
     }

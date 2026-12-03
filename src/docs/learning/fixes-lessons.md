@@ -1312,6 +1312,15 @@ front of them; a test that calls each route as a stranger is what proves it, and
 that needs the caller, is what keeps it proved. The secret lives in the browser's storage, beside the chats, which a
 script injected into the page could read; that is the trade a chat kept in the browser already makes.
 
+## FX333 · Write the marker that says "done" last
+
+The seed was planted into a folder only while it held no skill, and its `.seed` file, which says the seeding is
+done, was copied with the other top-level files before any skill. So a first start cut off part way left a folder the
+next start read as done: either it held a skill, or it already had `.seed`. The rest of the seed never arrived. The
+fix plants until `.seed` is there, adds only what is missing, so a planting can run again safely, and writes `.seed`
+last. The lesson, for testing and shipping (skill 18): a step that can be cut off must be safe to run again, and the
+mark that it finished goes in only once everything it marks is in.
+
 ## FX334 · A lock guards a folder only if its readers take it too
 
 The skills library took its lock to publish, decide on and drop a draft, but read the folder without it: a draft's

@@ -66,7 +66,7 @@ shows exactly which.
 |---|---|
 | `WorkspaceRoot` | The folder the file tools work in. None given, the repository's root, else the folder the host starts in |
 | `SkillsDirectory` | The skills folder the agent reads and writes, set on the one host that owns the skills, the API ([ADR 0141](adr/0141-one-process-owns-the-skills.md)). None, the working folder, then `/app` |
-| `SkillsSeedDirectory` | The seed the owner plants into a skills folder that holds no skill, once, and whose newer version only `POST /v1/skills/seed` takes in. None, no seed; a folder that isn't there stops the host |
+| `SkillsSeedDirectory` | The seed the owner plants into a skills folder not yet seeded, adding only what it lacks and writing its version last, and whose newer version only `POST /v1/skills/seed` takes in. None, no seed; a folder that isn't there stops the host |
 | `SkillAuthority`, `SkillAuthorityApiKey` | On every host but the owner: the API that owns the skills, an `http` or `https` address, and its key, a secret. Set, the host opens no skills folder and asks the owner for each skill, refusing when it can't be reached; an address of another scheme stops the host |
 | `LogDirectory` | Run logs and the usage ledger, `usage-YYYY-MM.jsonl`. None, no run file and no ledger, with a warning |
 | `LogContent` | What a log line shows of the values it was given: `hashed` (the default, a keyed hash and the length, so a log shows what ran and how it ended, never what it was given) or `full` (the values, only on your own machine) ([Debug and logs](guides/debug-and-logs.md)) |

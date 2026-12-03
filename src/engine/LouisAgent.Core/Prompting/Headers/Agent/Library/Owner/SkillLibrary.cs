@@ -279,7 +279,7 @@ public sealed class SkillLibrary : ISkillLibrary
         SkillSeed? seed = null) =>
         new(() =>
         {
-            if (skillsFolder is not null) seed?.PlantIfEmpty(skillsFolder);
+            if (skillsFolder is not null) seed?.PlantUntilSeeded(skillsFolder);
             return Read(skillsFolder ?? "", prover);
         });
 
