@@ -31,6 +31,7 @@ public class SkillLibraryReadsTests
         var library = SkillLibrary.Read(_skills, AnsweringRunner.Of("2"));
         using var deciding = new CancellationTokenSource();
         var failures = new List<Exception>();
+        bool approvedOnce = false;
 
         var reading = Task.Run(() =>
         {
@@ -48,16 +49,27 @@ public class SkillLibraryReadsTests
                 }
             }
         });
+        // Once approved, the skill reads as approved even while a newer version replaces it.
+        var checking = Task.Run(() =>
+        {
+            while (!deciding.IsCancellationRequested)
+            {
+                if (!Volatile.Read(ref approvedOnce) || library.IsApproved("line-count")) continue;
+                lock (failures) failures.Add(new InvalidOperationException("an approved skill read as missing"));
+            }
+        });
         for (int round = 0; round < 60; round++)
         {
             Draft("line-count", round);
             var hash = library.HashOf("line-count")!;
             var decided = library.Approve("line-count", hash.Value);
             Assert.That(decided, Is.EqualTo(SkillDecisionStatus.Decided), $"round {round}");
+            Volatile.Write(ref approvedOnce, true);
         }
 
         deciding.Cancel();
         reading.Wait();
+        checking.Wait();
 
         Assert.That(failures.Select(failure => failure.GetType().Name).Distinct(), Is.Empty);
     }
