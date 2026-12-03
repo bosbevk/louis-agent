@@ -18,6 +18,7 @@ you need otherwise.
 
 | Doc | Type | Read it to… |
 |---|---|---|
+| [The feature catalogue](catalogue/README.md) | Reference | See every feature the framework has, what each does, how far it is built and where it lives, one page per area |
 | [How a turn works](architecture/06-runtime-view.md) | Explanation | Follow one message through the agent: tools vs skills, the tool loop, guards, what each host shows |
 | [How the agents and endpoints talk](AGENT_COMMUNICATION.md) | Reference | See who connects to louis-agent and how: the HTTP API and its event stream, the web app, Rider (ACP), MCP, and the orchestrator ↔ louis-agent conversation |
 | [Architecture](architecture/README.md) | Explanation | Know how it is built and why, in arc42's twelve sections: goals, context, building blocks (C4), runtime, deployment, crosscutting concepts, quality, risks, glossary |

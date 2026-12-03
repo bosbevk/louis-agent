@@ -1,0 +1,97 @@
+{
+  "kind": "cards",
+  "title": "Hosts and the API: the overview",
+  "caption": "One builder composes the engine for every host, and the CLI, Rider, an MCP client and the HTTP API each reach the same agent.",
+  "cards": {
+    "rows": [
+      {
+        "cards": [
+          {
+            "id": "builder",
+            "icon": "settings",
+            "title": "One builder",
+            "code": "AddLouisAgent, UseLouisAgent",
+            "text": "A host names its parts, identities and packs once.",
+            "look": "highlight"
+          }
+        ]
+      },
+      {
+        "cards": [
+          {
+            "id": "cli",
+            "icon": "terminal",
+            "title": "The CLI",
+            "code": "LouisAgent.Cli",
+            "text": "A chat in the terminal, or one prompt for a script."
+          },
+          {
+            "id": "acp",
+            "icon": "code",
+            "title": "Rider",
+            "code": "LouisAgent.Acp",
+            "text": "Rider's AI chat over ACP, with its permission requests."
+          },
+          {
+            "id": "mcp",
+            "icon": "exchange",
+            "title": "The MCP server",
+            "code": "LouisAgent.Mcp",
+            "text": "The raw tools and feeds for another AI client."
+          },
+          {
+            "id": "api",
+            "icon": "server",
+            "title": "The HTTP API",
+            "code": "LouisAgent.Api",
+            "text": "Chats over SSE, the workspace, skills and the admin."
+          }
+        ]
+      },
+      {
+        "cards": [
+          {
+            "id": "stored",
+            "icon": "database",
+            "title": "Stored chats",
+            "code": "ISessionStore",
+            "text": "Memory or MongoDB, kept 30 days after the last message."
+          },
+          {
+            "id": "accounts",
+            "icon": "user",
+            "title": "Accounts",
+            "code": "LouisAgent.Accounts",
+            "text": "Sign-in, passkeys, two-factor and tenants on SQL Server."
+          }
+        ]
+      }
+    ],
+    "links": [
+      {
+        "from": "builder",
+        "to": "cli"
+      },
+      {
+        "from": "builder",
+        "to": "acp"
+      },
+      {
+        "from": "builder",
+        "to": "mcp"
+      },
+      {
+        "from": "builder",
+        "to": "api"
+      },
+      {
+        "from": "api",
+        "to": "stored"
+      },
+      {
+        "from": "api",
+        "to": "accounts"
+      }
+    ]
+  }
+}
