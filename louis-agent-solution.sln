@@ -244,6 +244,12 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "get-a-page-found", "get-a-p
 		.claude\skills\get-a-page-found\tests.md = .claude\skills\get-a-page-found\tests.md
 	EndProjectSection
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "review-a-boundary", "review-a-boundary", "{AFC943B0-D2CA-4919-B755-224E773BF7CA}"
+	ProjectSection(SolutionItems) = preProject
+		.claude\skills\review-a-boundary\SKILL.md = .claude\skills\review-a-boundary\SKILL.md
+		.claude\skills\review-a-boundary\tests.md = .claude\skills\review-a-boundary\tests.md
+	EndProjectSection
+EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "review-the-code", "review-the-code", "{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C7D}"
 	ProjectSection(SolutionItems) = preProject
 		.claude\skills\review-the-code\SKILL.md = .claude\skills\review-the-code\SKILL.md
@@ -2608,6 +2614,7 @@ Global
 		{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C7A} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C65}
 		{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C7E} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C65}
 		{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C7D} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C65}
+		{AFC943B0-D2CA-4919-B755-224E773BF7CA} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C65}
 		{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C70} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C65}
 		{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C71} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C65}
 		{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C72} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C65}

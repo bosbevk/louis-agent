@@ -155,6 +155,7 @@ A skill is a procedure that loads for its job. Use the one that fits. They are g
 | Build | Something broke, and a fix starts | `/fix-a-bug` |
 | Build | The last step of a feature or a cleanup | `/finish-a-feature` |
 | Ship | Code, a commit, a branch or a pull request is reviewed, and before every merge | `/review-the-code` |
+| Ship | A change touches a boundary (a tool, a process, an image, a mount, a host, a key, an approval, a fetch), beside the code review | `/review-a-boundary` |
 | Ship | A commit, a push or a merge | `/ship-it` |
 | Ship | A pull request is opened, or its body written | `/open-a-pull-request` |
 | Write | A doc, a guide, a README, an ADR or a write-up is written or rewritten (the technical writer) | `/write-the-docs` |
