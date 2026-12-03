@@ -18,8 +18,7 @@ public partial class SafetyPageTests
     /// <summary>The guards no test holds yet; none is added, and each goes when its test is named.</summary>
     private static readonly HashSet<string> Gaps =
     [
-        "AP3", "AP4", "AP5", "AP6", "AP7", "AP8", "AP9", "WS2", "WS4", "PR1", "PR2", "PR3", "PR5", "NW2", "NW3",
-        "NW4", "HK3", "HK4", "HK6", "HK7"
+        "WS4", "PR3", "HK3"
     ];
 
     /// <summary>The attributes that make a method a test NUnit runs.</summary>

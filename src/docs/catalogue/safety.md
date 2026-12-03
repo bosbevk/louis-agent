@@ -26,13 +26,13 @@ can't tell whether a test truly holds its guard, which stays a person's review.
 |---|---|---|---|---|---|
 | AP1 | The host's policy | For every call, the host's `IApprovalPolicy` says run, ask or refuse, and the engine enforces it | Built | `LouisAgent.Core/Agent/Approvals/IApprovalPolicy.cs`, `ToolGate.cs` | `ToolGateTests.ThePolicy_IsAskedWithTheEffectTheNameAndTheIdentity` |
 | AP2 | Ask before destructive | A host that names no policy gets one that asks before any tool whose effect is destructive, and runs the rest; a host can name its own, as the coding demo asks only before a push | Built | `LouisAgent.Core/Agent/Approvals/AskBeforeDestructive.cs`, `LouisAgent.Core/Hosting/HostServices.cs` | `AskBeforeDestructiveTests.ADestructiveTool_IsAskedAbout` |
-| AP3 | An asked call waits unrun | The turn ends with the call not run; the stream sends `approval_request` with the call's id, its tool and its arguments | Built | `LouisAgent.Core/Agent/Approvals/` | gap |
-| AP4 | Bound to its exact call | An approval reaches only the call it was asked for, once or for this chat; an answer to anything but a request that waits is refused | Built | `LouisAgent.Core/Agent/Approvals/Answers/` | gap |
-| AP5 | A set settled whole | When one turn asks several calls, they are answered together; a new message before the set is whole rejects every one of them, and the stream says so with `approvals_written_over` | Built | `LouisAgent.Core/Agent/Approvals/ApprovalsWrittenOverContent.cs` | gap |
-| AP6 | A visitor approves nothing | On a site, a visitor can't approve a call; only the owner's key can | Built | `LouisAgent.Api` | gap |
-| AP7 | Every host asks its own way | The web chat shows a card, the CLI asks a question, Rider shows its permission request, all through the same engine operations | Built | `LouisAgent.Web`, `src/hosts/LouisAgent.Cli/ConsoleAsk.cs`, `LouisAgent.Acp/Protocol/Permissions/` | gap |
-| AP8 | A skill the agent makes | A skill the agent writes is asked about at once, and approved by the hash of the version read | Built | see [the engine](engine.md#skills) | gap |
-| AP9 | Effects over MCP | The MCP server publishes each tool's effect as MCP's hints, and leaves approving to the client | Built | `src/hosts/LouisAgent.Mcp/Tools/EngineToolSync.cs` | gap |
+| AP3 | An asked call waits unrun | The turn ends with the call not run; the stream sends `approval_request` with the call's id, its tool and its arguments | Built | `LouisAgent.Core/Agent/Approvals/` | `EngineApprovalTests.ADestructiveCall_EndsTheTurnWithARequest_AndNeverRuns` |
+| AP4 | Bound to its exact call | An approval reaches only the call it was asked for, once or for this chat; an answer to anything but a request that waits is refused | Built | `LouisAgent.Core/Agent/Approvals/Answers/` | `ApprovalAnswerTests.AnAnswerToAnUnknownRequest_IsRefused_AndRunsNothing`, `ApprovedForThisChatTests.OtherArguments_AreAskedAgain` |
+| AP5 | A set settled whole | When one turn asks several calls, they are answered together; a new message before the set is whole rejects every one of them, and the stream says so with `approvals_written_over` | Built | `LouisAgent.Core/Agent/Approvals/ApprovalsWrittenOverContent.cs` | `ApprovalAnswerTests.ASetWrittenOver_IsDone_EveryRequestWrittenOver` |
+| AP6 | A visitor approves nothing | On a site, a visitor can't approve a call; only the owner's key can | Built | `LouisAgent.Api` | `VisitorApprovalTests.AnAskInAVisitorsTurn_IsRefused_AndLeavesNothingWaiting` |
+| AP7 | Every host asks its own way | The web chat shows a card, the CLI asks a question, Rider shows its permission request, all through the same engine operations | Built | `LouisAgent.Web`, `src/hosts/LouisAgent.Cli/ConsoleAsk.cs`, `LouisAgent.Acp/Protocol/Permissions/` | `ConsoleAskTests.ThePersonIsAsked_AndTheCallRunsOnlyOnAYes`, `PermissionAskTests.RiderIsAsked_AndTheCallRunsOnlyOnAnAllow` |
+| AP8 | A skill the agent makes | A skill the agent writes is asked about at once, and approved by the hash of the version read | Built | see [the engine](engine.md#skills) | `SkillCommandsTests.Approve_WithTheWrongHash_IsRefused`, `OneOwnerTests.AnOldHash_CantApproveAReplacement` |
+| AP9 | Effects over MCP | The MCP server publishes each tool's effect as MCP's hints, and leaves approving to the client | Built | `src/hosts/LouisAgent.Mcp/Tools/EngineToolSync.cs` | `EngineToolSyncTests.ADeclaredRead_IsPublishedWithItsFourHints` |
 | AP10 | An audit line | One record of everything an agent did | Planned (F42) | | planned |
 
 ## The workspace
@@ -40,7 +40,7 @@ can't tell whether a test truly holds its guard, which stays a person's review.
 | Id | Feature | What it does | Status | Where it lives | Held by |
 |---|---|---|---|---|---|
 | WS1 | A boundary | Every path a tool or route takes is relative to the workspace's root and must stay inside it; `..` out of it is refused | Built | `LouisAgent.Abstractions/Guardrails/Workspace/WorkspaceBoundary.cs` | `WorkspaceBoundaryTests.APathAboveTheRoot_IsRejected` |
-| WS2 | No links followed | A path through a symbolic link or another reparse point is refused, and walks skip them | Built | `WorkspaceBoundary.cs`, `LouisAgent.Abstractions/Tools/Listing/WorkspaceFilter.cs` | gap |
+| WS2 | No links followed | A path through a symbolic link or another reparse point is refused, and walks skip them | Built | `WorkspaceBoundary.cs`, `LouisAgent.Abstractions/Tools/Listing/WorkspaceFilter.cs` | `WorkspaceWalkLinkTests.AWalk_DoesNotFollowALink_OutOfTheWorkspace` |
 | WS3 | Secrets left alone | `.env` files, keys, certificates and credential files are never read, shown, searched or diffed, by a tool or by the web app; a template such as `.env.example` is not a secret | Built | `LouisAgent.Abstractions/Guardrails/Workspace/SensitiveFiles.cs` | `SensitiveFilesTests.IsSensitive` |
 | WS4 | One rule for tools and routes | The file, docs, .NET and shell tools and the API's workspace and git routes share the same boundary and list | Built | `LouisAgent.Abstractions/Guardrails/` | gap |
 
@@ -48,20 +48,20 @@ can't tell whether a test truly holds its guard, which stays a person's review.
 
 | Id | Feature | What it does | Status | Where it lives | Held by |
 |---|---|---|---|---|---|
-| PR1 | No shell | Every program a tool or skill starts goes through `ProcessRunner`, its arguments passed as data, never joined into a command line ([ADR 0004](../adr/0004-arguments-as-data.md)) | Built | `LouisAgent.Abstractions/Tools/ProcessRunner.cs` | gap |
-| PR2 | A time limit | A run past its time is killed, with every process it started | Built | `ProcessRunner.cs` | gap |
+| PR1 | No shell | Every program a tool or skill starts goes through `ProcessRunner`, its arguments passed as data, never joined into a command line ([ADR 0004](../adr/0004-arguments-as-data.md)) | Built | `LouisAgent.Abstractions/Tools/ProcessRunner.cs` | `GitToolsTests.AValueWithSpaces_ArrivesAsOneArgument` |
+| PR2 | A time limit | A run past its time is killed, with every process it started | Built | `ProcessRunner.cs` | `BashToolsIntegrationTests.BashRun_KillsScriptAfterTimeout` |
 | PR3 | Output kept short | What a run printed is cut before the model reads it (12,000 characters by default) | Built | `ProcessRunner.cs` | gap |
 | PR4 | Another account, no secrets | Every child runs as `Agent:Scripts:RunAs`, with the host's keys taken out of its environment ([ADR 0141](../adr/0141-one-process-owns-the-skills.md)) | Built | `ProcessRunner.cs` | `ProcessRunnerTests.AChild_SeesNoHostSetting_AndWhatItsCallerGives` |
-| PR5 | The interpreters | Python, PowerShell and Bash, each found from settings | Built | `LouisAgent.Abstractions/Tools/Scripts/` | gap |
+| PR5 | The interpreters | Python, PowerShell and Bash, each found from settings | Built | `LouisAgent.Abstractions/Tools/Scripts/` | `AgentOptionsTests.TheInterpreters_AreReadFromScripts_AndHandedToAPack` |
 
 ## The network
 
 | Id | Feature | What it does | Status | Where it lives | Held by |
 |---|---|---|---|---|---|
 | NW1 | Public addresses only | Before every request, every redirect and again at connect time, the address must be public: loopback, private ranges, carrier-grade NAT, link-local (cloud metadata's `169.254.169.254` too), multicast and IPv6 local ranges are refused | Built | `LouisAgent.Core/Guardrails/Network/SsrfGuard.cs` | `SsrfGuardTests.EnsurePublicHost_RefusesANameThatResolvesToAPrivateAddress` |
-| NW2 | Every request a page makes | In headless Chrome each request a page makes is checked the same way, and no WebSocket can be opened at all | Built | `LouisAgent.Core.Web/Browsing/Chrome/RequestGuard.cs` | gap |
-| NW3 | The site's no | `robots.txt` and the page's no-AI signals are obeyed, in code | Built | `LouisAgent.Core.Web/Robots/` | gap |
-| NW4 | An honest name | The browser says what it is ([ADR 0038](../adr/0038-the-browser-says-what-it-is.md)) | Built | `LouisAgent.Core.Web/Browsing/` | gap |
+| NW2 | Every request a page makes | In headless Chrome each request a page makes is checked the same way, and no WebSocket can be opened at all | Built | `LouisAgent.Core.Web/Browsing/Chrome/RequestGuard.cs` | `ChromeWebBrowserIntegrationTests.APagesWebSocket_IsBlocked` |
+| NW3 | The site's no | `robots.txt` and the page's no-AI signals are obeyed, in code | Built | `LouisAgent.Core.Web/Robots/` | `RobotsPolicyTests.AGoodFile_DisallowsABlockedPath_AndAllowsAnother_ByPathAndQuery`, `PageFetcherTests.AnAnswerWithTheNoAiMeta_IsRefused` |
+| NW4 | An honest name | The browser says what it is ([ADR 0038](../adr/0038-the-browser-says-what-it-is.md)) | Built | `LouisAgent.Core.Web/Browsing/` | `WebBrowserFactoryTests.WithoutAStore_ItIsTheChromeItself_WithTheUserAgentTheSettingSays` |
 
 ## Who may reach a host
 
@@ -70,10 +70,10 @@ can't tell whether a test truly holds its guard, which stays a person's review.
 | HK1 | A key, failing shut | A host that serves tools over the network (the API, the MCP server over HTTP) won't start without a key unless its `Auth` setting is `off` on purpose; a key set is always checked, in constant time | Built | `LouisAgent.Core/Guardrails/Auth/HostAuth.cs` | `HostAuthTests.AtStartup_RefusesWithoutAKey_UnlessOffIsSaid` |
 | HK2 | Three keys in the API | The agent's key for chats, the hosts' key for the skills routes, and the admin's key for `/v1/admin` | Built | `src/hosts/LouisAgent.Api/Admin/AdminGate.cs`, the route table in [Hosts and the API](hosts-and-api.md) | `AdminGateTests.TheAdminKey_FallsBackToTheAgentKey_AndClosesWithNeither` |
 | HK3 | MCP over stdio | Over stdio no key is asked, since the client started the server on the same machine | Built | `src/hosts/LouisAgent.Mcp/McpKeyGate.cs` | gap |
-| HK4 | Peers | An agent on another host is asked with that host's key | Built | `LouisAgent.Core/Delegation/` | gap |
+| HK4 | Peers | An agent on another host is asked with that host's key | Built | `LouisAgent.Core/Delegation/` | `PeerKeysTests.ARequestToAPeerWithItsOwnKey_CarriesIt` |
 | HK5 | Who owns a chat | A chat opened without the key gets a secret, sent back as `X-Chat-Secret`; only its hash is kept, and every later call on the chat must show it | Built | `src/hosts/LouisAgent.Api/Sessions/Owners/ChatOwner.cs` | `ChatOwnerTests.AVisitorsChat_AnswersToItsSecretOnly` |
-| HK6 | The open door | A site can let a visitor with no key and no sign-in open chats with the identities it names, a set number a day from one address; shut unless the settings open it | Built | `src/hosts/LouisAgent.Api/Config/OpenDoorOptions.cs` | gap |
-| HK7 | The visitor's tag | A visitor's day is tagged on the ledger by a hash made with a secret salt; with no salt, nobody is tagged | Built | `OpenDoorOptions.cs` | gap |
+| HK6 | The open door | A site can let a visitor with no key and no sign-in open chats with the identities it names, a set number a day from one address; shut unless the settings open it | Built | `src/hosts/LouisAgent.Api/Config/OpenDoorOptions.cs` | `OpenDoorTests.AShutDoor_ChangesNothing`, `OpenDoorTests.TheCap_CountsAcrossTheOpenIdentities` |
+| HK7 | The visitor's tag | A visitor's day is tagged on the ledger by a hash made with a secret salt; with no salt, nobody is tagged | Built | `OpenDoorOptions.cs` | `VisitorTagTests.NoKey_MakesNoTag` |
 | HK8 | Rate limiting | A cap on how often one caller may ask | Planned (F42) | | planned |
 | HK9 | Admin as a role | The admin is a signed-in person's role, not a key | Planned (F108) | | planned |
 
