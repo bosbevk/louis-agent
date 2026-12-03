@@ -1312,6 +1312,16 @@ front of them; a test that calls each route as a stranger is what proves it, and
 that needs the caller, is what keeps it proved. The secret lives in the browser's storage, beside the chats, which a
 script injected into the page could read; that is the trade a chat kept in the browser already makes.
 
+## FX338 · A normaliser must cover every value the thing can take
+
+The snapshot helper takes out what changes from one render to the next, so a golden file holds only what a component
+means to draw. An element with an `@ref` carries a fresh GUID, and the helper wrote `ID` in its place, but only when
+there was a GUID: a render caught before Blazor gave the reference one held an empty value, which stayed empty. So the
+chat page's golden had recorded the empty one, and a CI run where the GUID came first failed on a page nobody had
+touched. The helper now writes `ID` for both, and the goldens that held an empty reference say `ID`. The lesson, for
+testing (skill 18): a flaky golden is a normaliser that misses one of the values its field can take; list them all,
+the not-yet-set one too, and test each.
+
 ## FX336 · An image no compose starts must carry what compose would say
 
 The stack's four programs run their children as `skill-runner` because compose sets their `Docker` environment and
