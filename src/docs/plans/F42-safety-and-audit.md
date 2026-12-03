@@ -119,7 +119,9 @@ human in the loop, where an audit line records who approved what.
 
 ## Approved during the build
 
-Nothing yet.
+- **The investigation lives in F42.1's plan** (2026-12-03). `investigations/framework-guard-2026-12-03.md` was never
+  saved as a file; the research was a project thread, which Louis pasted. Read every mention of that file here as
+  [F42.1's *The investigation*](F42.1-review-a-boundary.md#the-investigation).
 
 ---
 [Plans](README.md) · Related: [the safety page](../catalogue/safety.md), [Phase 7's draft](phase-7-checked-and-guarded.md),
