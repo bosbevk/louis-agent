@@ -1,6 +1,6 @@
 # F42 Safety and audit: every guard named, held by a test, and tried by an attack
 
-> **Plan, for Louis's approval.** A parent with nine children, each its own plan, branch and pull request when it
+> **Plan, approved by Louis on 2026-12-03** ("approved no move on to the first child plan"). A parent with nine children, each its own plan, branch and pull request when it
 > starts (the development guide, rule 2). Nothing here is built. It changes only under *Approved during the build*.
 
 ![F42 Safety and audit: a reviewer that reads a change across its boundaries comes first, then outside text framed, every effect audited, callers limited, the browser behind a proxy, answers guarded, agent-written skills sandboxed, and injections tried against all of it](diagrams/F42-safety-and-audit-overview.svg)
