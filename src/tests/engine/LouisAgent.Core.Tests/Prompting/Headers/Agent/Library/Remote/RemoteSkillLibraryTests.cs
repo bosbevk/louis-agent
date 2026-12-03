@@ -83,7 +83,7 @@ public class RemoteSkillLibraryTests
     [Test]
     public async Task TwoRefreshesAtOnce_EndOnTheOwnersLatestList()
     {
-        var firstAsked = new TaskCompletionSource();
+        var firstAsked = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         using var firstMayAnswer = new ManualResetEventSlim();
         int asked = 0;
         var owner = new StubHandler(_ =>

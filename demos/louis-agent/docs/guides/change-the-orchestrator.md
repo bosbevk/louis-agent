@@ -52,7 +52,8 @@ git checks against a throwaway repository. A run needs a service (`Orchestrator:
 
 To run it in its container instead, build the image from the repo's root, then mount the service and a volume for its
 state. On a Linux host add `--build-arg RUNNER_UID=$(id -u) --build-arg RUNNER_GID=$(id -g)` to the build, so the
-runner can write the service. Pass the API's address and key as `Orchestrator__LouisAgentUrl` and
+runner can write the service; that holds for Docker run as root, not for rootless Docker or user-namespace
+remapping, which map the ids onto others. Pass the API's address and key as `Orchestrator__LouisAgentUrl` and
 `Orchestrator__LouisAgentApiKey`, and the model's key as `Llm__Profiles__anthropic__ApiKey`.
 
 ```bash

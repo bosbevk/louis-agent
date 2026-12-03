@@ -58,9 +58,9 @@ public class LocksStaySynchronousTests
     }
 
     /// <summary>
-    /// It finds the other ways of holding or waiting on a lock in async code, a Monitor taken and a blocking Wait, and
-    /// a lock in top-level statements that await; a Wait(0), a try that never waits, and a Monitor in a synchronous
-    /// method are left alone.
+    /// It finds the other ways of holding or waiting on a lock in async code, a Monitor taken, by any name, and a
+    /// blocking Wait, and a lock in top-level statements that await, await foreach or await using; a Wait(0), a try
+    /// that never waits, and a Monitor in a synchronous method are left alone.
     /// </summary>
     [Test]
     public void TheReader_FindsAMonitorABlockingWaitAndATopLevelLock()
@@ -73,6 +73,8 @@ public class LocksStaySynchronousTests
                 async Task Blocks() { _gate.Wait(); await Task.Yield(); }
                 async Task Tries() { if (_gate.Wait(0)) { } await Task.Yield(); }
                 void Fine() { Monitor.Enter(this); _gate.Wait(); }
+                async Task Named() { System.Threading.Monitor.Enter(this); await Task.Yield(); }
+                async Task Global() { global::System.Threading.Monitor.TryEnter(this); await Task.Yield(); }
             }
             """;
         const string topLevel = """
@@ -80,12 +82,27 @@ public class LocksStaySynchronousTests
             lock (gate) { }
             await Task.Yield();
             """;
+        const string foreachAwaits = """
+            lock (gate) { }
+            await foreach (var item in Items()) { }
+            """;
+        const string usingAwaits = """
+            lock (gate) { }
+            await using var resource = Open();
+            """;
+        const string synchronous = """
+            lock (gate) { }
+            foreach (var item in Items()) { }
+            """;
 
         Assert.Multiple(() =>
         {
             Assert.That(LocksInAsyncCode(methods, "Sample.cs"),
-                Is.EqualTo(new[] { "Sample.cs:3", "Sample.cs:4", "Sample.cs:5" }));
+                Is.EqualTo(new[] { "Sample.cs:3", "Sample.cs:4", "Sample.cs:5", "Sample.cs:8", "Sample.cs:9" }));
             Assert.That(LocksInAsyncCode(topLevel, "Program.cs"), Is.EqualTo(new[] { "Program.cs:2" }));
+            Assert.That(LocksInAsyncCode(foreachAwaits, "Program.cs"), Is.EqualTo(new[] { "Program.cs:1" }));
+            Assert.That(LocksInAsyncCode(usingAwaits, "Program.cs"), Is.EqualTo(new[] { "Program.cs:1" }));
+            Assert.That(LocksInAsyncCode(synchronous, "Program.cs"), Is.Empty);
         });
     }
 
@@ -106,7 +123,8 @@ public class LocksStaySynchronousTests
     private static bool Holds(InvocationExpressionSyntax call) =>
         call.Expression is MemberAccessExpressionSyntax member && member.Name.Identifier.Text switch
         {
-            "Enter" or "TryEnter" => member.Expression is IdentifierNameSyntax { Identifier.Text: "Monitor" },
+            "Enter" or "TryEnter" => member.Expression is IdentifierNameSyntax { Identifier.Text: "Monitor" }
+                or MemberAccessExpressionSyntax { Name.Identifier.Text: "Monitor" },
             "Wait" => call.ArgumentList.Arguments is not [{ Expression: LiteralExpressionSyntax { Token.Text: "0" } }],
             _ => false
         };
@@ -125,10 +143,13 @@ public class LocksStaySynchronousTests
             _ => false
         };
 
-    /// <summary>Whether the file's top-level statements await, outside any lambda or local function.</summary>
+    /// <summary>
+    /// Whether the file's top-level statements await outside any lambda or local function: an await, an await
+    /// foreach or an await using each makes the program's entry async.
+    /// </summary>
     private static bool TopLevelAwaits(SyntaxTree tree) =>
-        tree.GetRoot().DescendantNodes().OfType<AwaitExpressionSyntax>()
-            .Any(awaiting => awaiting.Ancestors().FirstOrDefault(IsABody) is null);
+        tree.GetRoot().DescendantTokens().Where(token => token.IsKind(SyntaxKind.AwaitKeyword))
+            .Any(awaiting => awaiting.Parent!.AncestorsAndSelf().FirstOrDefault(IsABody) is null);
 
     /// <summary>A body a lock can sit in: a method, a local function, a lambda, or an accessor.</summary>
     private static bool IsABody(SyntaxNode node) =>

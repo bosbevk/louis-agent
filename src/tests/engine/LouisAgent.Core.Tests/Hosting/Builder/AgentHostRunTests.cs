@@ -148,7 +148,7 @@ public class AgentHostRunTests
     {
         var steps = new Steps();
         using var host = HostWith(steps);
-        var release = new TaskCompletionSource();
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
         var running = RunInBackground(host, async (_, stopping) =>
         {
