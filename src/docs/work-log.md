@@ -17,12 +17,12 @@
 | Kind | Done | Open |
 |---|---|---|
 | Features (`F`) | 196 | 79 |
-| Fixes (`FX`) | 318 | 8 |
+| Fixes (`FX`) | 318 | 10 |
 | Cleanups (`CL`) | 60 | 33 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
 
-## Open (120)
+## Open (122)
 
 The open rows are in build order. The focus is the framework, getting it ready for the bill checker, its first app,
 as [the roadmap](../../ROADMAP.md) says, and Puls is sidelined until further notice. So the framework's track and
@@ -37,6 +37,8 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 
 | Id | What | Phase |
 |---|---|---|
+| FX335 | The stack's runner takes the host user's ids as build arguments, so on a Linux host it can write the repositories it works on | Now, after FX310 |
+| FX336 | The orchestrator's image runs what it starts as the runner, as the stack's four do | Now, after FX335 |
 | FX310 | The lock rule's test sees all of the rule: top-level statements, Monitor, a blocking SemaphoreSlim.Wait() | Now, after FX309 |
 | F42 | Safety and audit; its audit line the one record of what an agent did | Now, after F41, before F39 |
 | F39 | Orchestration, Part A: delegation, typed results, a decision in code, hand-off, one policy | Now, after F42 |
