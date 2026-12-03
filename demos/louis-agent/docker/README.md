@@ -25,18 +25,21 @@ that `settings.ps1` writes into `secrets.env` as `Agent__SkillAuthorityApiKey`
 ([ADR 0141](../../../src/docs/adr/0141-one-process-owns-the-skills.md)). It writes the same key once more as
 `Agent__PeerKeys__self`, since the API asks itself as its peer `self` when the triage manager asks its
 investigator, and only that peer is sent it. In all four services, whatever the agent
-starts, a script, git or a dotnet build, runs as `skill-runner` (uid 10001), the user each image makes, named by
+starts, a script, git or a dotnet build, runs as `skill-runner`, the user each image makes, named by
 `Agent:Scripts:RunAs` in each program's `appsettings.Docker.json`. It can read the volume but not write it. It has a
 home of its own, `/home/skill-runner`, where git, dotnet and Python keep their files and where its Python venv lives,
 and git trusts `/workspace` and every repository under `/repositories` for it. Every service that mounts the repo
 finds `demos/louis-agent/secrets/` and `src/site/secrets/` empty, since compose lays an empty folder over each, so
 neither the agent's file tools nor a child reads a secrets file there.
 
-`skill-runner` must be able to write the repo and the repositories it works on, since git commits and builds there
-as that user. On Docker Desktop for Windows a bind mount is open to every user, so nothing is needed. On a Linux host
-a mount keeps the host's owner and mode, so a tree that is yours, 755, isn't writable by uid 10001. Give it write
-there, and on what is made there later, with an access list on the host:
-`setfacl -R -m u:10001:rwX -m d:u:10001:rwX <the repo> <your repositories folder>`. Leave `/skills` alone: it is the
-API's named volume, root's, and the runner must never write it. To start
+`skill-runner` must be able to write the repo and the repositories it works on, since git commits and builds there as
+that user. On Docker Desktop for Windows a bind mount is open to every user, so nothing is needed, and the runner keeps
+its default ids, 10001. On a Linux host a mount keeps the host's owner and mode, so the runner must be you: set
+`RUNNER_UID` and `RUNNER_GID` in `config/.env` to what `id -u` and `id -g` print, and build the images again with
+`docker compose build`. Compose hands them to each image, which makes the runner with those ids; a user the base image
+already has at that uid, such as its `ubuntu` at 1000, gives it up, and a build with 0, root, stops. This holds for
+Docker as it usually runs on Linux, as root. Rootless Docker and a daemon with user-namespace remapping map a
+container's ids onto other host ids, so there the runner's ids no longer match yours, and that setup isn't supported.
+`/skills` stays the API's named volume, root's, and the runner never writes it, whatever its ids. To start
 the skills again from the seed, remove the volume, `docker volume rm louis-agent_skills`, while the stack is down. To
 take in a newer seed and keep the skills there, ask the API's `POST /v1/skills/seed` for its version.

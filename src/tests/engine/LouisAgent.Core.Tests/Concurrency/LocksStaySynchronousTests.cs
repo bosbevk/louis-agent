@@ -57,21 +57,99 @@ public class LocksStaySynchronousTests
             Is.EqualTo(new[] { "Sample.cs:3", "Sample.cs:6", "Sample.cs:7" }));
     }
 
-    /// <summary>Each lock in the file whose nearest enclosing method, local function or lambda is async.</summary>
+    /// <summary>
+    /// It finds the other ways of holding or waiting on a lock in async code, a Monitor taken, by any name, and a
+    /// blocking Wait, and a lock in top-level statements that await, await foreach or await using; a Wait(0), a try
+    /// that never waits, and a Monitor in a synchronous method are left alone.
+    /// </summary>
+    [Test]
+    public void TheReader_FindsAMonitorABlockingWaitAndATopLevelLock()
+    {
+        const string methods = """
+            class Sample
+            {
+                async Task Taken() { Monitor.Enter(this); await Task.Yield(); }
+                async Task Tried() { Monitor.TryEnter(this); await Task.Yield(); }
+                async Task Blocks() { _gate.Wait(); await Task.Yield(); }
+                async Task Tries() { if (_gate.Wait(0)) { } await Task.Yield(); }
+                void Fine() { Monitor.Enter(this); _gate.Wait(); }
+                async Task Named() { System.Threading.Monitor.Enter(this); await Task.Yield(); }
+                async Task Global() { global::System.Threading.Monitor.TryEnter(this); await Task.Yield(); }
+            }
+            """;
+        const string topLevel = """
+            var gate = new object();
+            lock (gate) { }
+            await Task.Yield();
+            """;
+        const string foreachAwaits = """
+            lock (gate) { }
+            await foreach (var item in Items()) { }
+            """;
+        const string usingAwaits = """
+            lock (gate) { }
+            await using var resource = Open();
+            """;
+        const string synchronous = """
+            lock (gate) { }
+            foreach (var item in Items()) { }
+            """;
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(LocksInAsyncCode(methods, "Sample.cs"),
+                Is.EqualTo(new[] { "Sample.cs:3", "Sample.cs:4", "Sample.cs:5", "Sample.cs:8", "Sample.cs:9" }));
+            Assert.That(LocksInAsyncCode(topLevel, "Program.cs"), Is.EqualTo(new[] { "Program.cs:2" }));
+            Assert.That(LocksInAsyncCode(foreachAwaits, "Program.cs"), Is.EqualTo(new[] { "Program.cs:1" }));
+            Assert.That(LocksInAsyncCode(usingAwaits, "Program.cs"), Is.EqualTo(new[] { "Program.cs:1" }));
+            Assert.That(LocksInAsyncCode(synchronous, "Program.cs"), Is.Empty);
+        });
+    }
+
+    /// <summary>
+    /// Each lock held or waited on in the file, a lock statement, a Monitor taken or a blocking Wait, whose nearest
+    /// enclosing method, local function or lambda is async, or which sits in top-level statements that await.
+    /// </summary>
     private static IEnumerable<string> LocksInAsyncCode(string source, string where) =>
-        CSharpSyntaxTree.ParseText(source).GetRoot().DescendantNodes().OfType<LockStatementSyntax>()
+        CSharpSyntaxTree.ParseText(source).GetRoot().DescendantNodes()
+            .Where(node => node is LockStatementSyntax || node is InvocationExpressionSyntax call && Holds(call))
             .Where(InAsyncCode)
             .Select(found => $"{where}:{found.GetLocation().GetLineSpan().StartLinePosition.Line + 1}");
 
-    /// <summary>Whether the nearest method, local function or lambda around the lock is async.</summary>
+    /// <summary>
+    /// A call that takes a Monitor, or waits blocking: any Wait but Wait(0), a try that never waits. The reader sees
+    /// names only, so a blocking Wait on a task counts too, which the rule wants in async code as well.
+    /// </summary>
+    private static bool Holds(InvocationExpressionSyntax call) =>
+        call.Expression is MemberAccessExpressionSyntax member && member.Name.Identifier.Text switch
+        {
+            "Enter" or "TryEnter" => member.Expression is IdentifierNameSyntax { Identifier.Text: "Monitor" }
+                or MemberAccessExpressionSyntax { Name.Identifier.Text: "Monitor" },
+            "Wait" => call.ArgumentList.Arguments is not [{ Expression: LiteralExpressionSyntax { Token.Text: "0" } }],
+            _ => false
+        };
+
+    /// <summary>
+    /// Whether the nearest method, local function or lambda around it is async, or, with none, whether the
+    /// file's top-level statements await.
+    /// </summary>
     private static bool InAsyncCode(SyntaxNode found) =>
         found.Ancestors().FirstOrDefault(IsABody) switch
         {
             MethodDeclarationSyntax method => method.Modifiers.Any(SyntaxKind.AsyncKeyword),
             LocalFunctionStatementSyntax local => local.Modifiers.Any(SyntaxKind.AsyncKeyword),
             AnonymousFunctionExpressionSyntax lambda => lambda.AsyncKeyword.IsKind(SyntaxKind.AsyncKeyword),
+            null => found.Ancestors().OfType<GlobalStatementSyntax>().Any() && TopLevelAwaits(found.SyntaxTree),
             _ => false
         };
+
+    /// <summary>
+    /// Whether the file's top-level statements await outside any lambda or local function: an await, an await
+    /// foreach or an await using each makes the program's entry async.
+    /// </summary>
+    private static bool TopLevelAwaits(SyntaxTree tree) =>
+        tree.GetRoot().DescendantTokens().Where(token => token.IsKind(SyntaxKind.AwaitKeyword))
+            .Any(awaiting => awaiting.Parent!.AncestorsAndSelf().FirstOrDefault(IsABody) is null);
 
     /// <summary>A body a lock can sit in: a method, a local function, a lambda, or an accessor.</summary>
     private static bool IsABody(SyntaxNode node) =>

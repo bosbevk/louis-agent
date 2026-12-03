@@ -54,12 +54,12 @@ this is a guard the review keeps, and the review says what it ran on so Louis ca
 
 | Where | The model is read from | How the pair is set |
 |---|---|---|
-| A subagent a building thread starts | The model and the effort the building thread gave it when it started it, `opus` and `high` | Set when it is started; the review's first line says them |
+| A subagent a building thread starts | The brief's first line, where the building thread names both, `opus` and `high`, since `${CLAUDE_EFFORT}` reaches a subagent unfilled | Set when it is started and said in the brief; the review's first line repeats both from the brief |
 | A project thread | The session's own record: the model it is set to, and the one that served the last turn | The thread's own tools switch the model and the effort, on his pick. Both hold from the next call to the model, so check the record again before the first file is read |
 | Rider, or a terminal | What Louis reads from `/status` (the model) and `/effort status` (the effort), since Claude Code gives a skill no value for the model and Claude's own word for it is not a check (his pick, 2026-11-30) | Claude cannot switch itself. Give him the two commands and stop: `/model opus` and `/effort high`, or `/model fable` and `/effort medium`. Then ask him to run `/status` and `/effort status` and say what they show. The review's first line says the pair is as he read it |
 
-The effort when this skill loaded was `${CLAUDE_EFFORT}`. That value is Claude Code's own, and it is as old as
-the load: after a switch, read the effort again.
+The effort when this skill loaded was `${CLAUDE_EFFORT}`, Claude Code's, as old as the load: read it again after a
+switch. Unfilled, as in a subagent, the brief's first line, the caller's word, not a check; with neither, unknown.
 
 `fable` and `opus` are names that move to the newest model of their family. So after a switch, check that the
 model is Opus 5.5 or Fable 5.2 by its name, and say so if it is another. If the pair cannot be reached, because

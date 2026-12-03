@@ -7,7 +7,14 @@ FROM mcr.microsoft.com/dotnet/sdk:11.0
 RUN apt-get update && apt-get install -y --no-install-recommends git python3 python3-venv && rm -rf /var/lib/apt/lists/*
 # Whatever the agent starts runs as skill-runner (Agent:Scripts:RunAs), with a home of its own where git, dotnet and
 # Python keep their files; git trusts the repository and the mounted repositories, which are root's to it.
-RUN useradd --uid 10001 --create-home --shell /usr/sbin/nologin skill-runner
+# The runner's ids are the person's on a Linux host, so it can write what they own (RUNNER_UID and RUNNER_GID in
+# compose's .env); whoever in the base image holds that uid gives it up, and the runner is never root.
+ARG RUNNER_UID=10001
+ARG RUNNER_GID=10001
+RUN test "$RUNNER_UID" -ne 0 && test "$RUNNER_GID" -ne 0 \
+ && if taken=$(getent passwd "$RUNNER_UID"); then userdel --remove "${taken%%:*}"; fi \
+ && if ! getent group "$RUNNER_GID" >/dev/null; then groupadd --gid "$RUNNER_GID" skill-runner; fi \
+ && useradd --uid "$RUNNER_UID" --gid "$RUNNER_GID" --create-home --shell /usr/sbin/nologin skill-runner
 RUN git config --system --add safe.directory /workspace && git config --system --add safe.directory '/repositories/*'
 WORKDIR /app
 COPY --from=build /app/publish/ .

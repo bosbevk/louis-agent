@@ -1312,6 +1312,37 @@ front of them; a test that calls each route as a stranger is what proves it, and
 that needs the caller, is what keeps it proved. The secret lives in the browser's storage, beside the chats, which a
 script injected into the page could read; that is the trade a chat kept in the browser already makes.
 
+## FX336 · An image no compose starts must carry what compose would say
+
+The stack's four programs run their children as `skill-runner` because compose sets their `Docker` environment and
+each one's `appsettings.Docker.json` names the user. The orchestrator's image had neither, since nothing starts it with
+compose, so the git and dotnet it runs in the watched service ran as root. Making it the runner showed a second fault:
+the request a check replays writes its errors into the orchestrator's state folder, which root made, mode 755, so the
+runner couldn't. The image now makes the runner as the four do, sets its own environment, trusts only `/service`, and
+owns `/state`, so a new named volume there is the runner's. A run of the built image showed the runner switching a
+branch in a mounted service and writing the state. The lesson, for deployment and safety (skill 15): drop a process's
+rights and you find every place that leaned on them; look for a child that writes where its parent made the folder.
+
+## FX335 · A container's user is a number the host must agree with
+
+Everything the coding agent starts runs as `skill-runner`, and on a Linux host a bind-mounted folder keeps the host's
+owner and mode, so a uid the image picked, 10001, couldn't write the person's own repo. The images now take the uid and
+gid as build arguments from compose's `.env`, with 10001 as the default. The obvious line, `useradd --uid 1000`, would
+have failed on most Linux hosts, because the .NET SDK image is Ubuntu and ships its own `ubuntu` user at 1000; the
+images now delete whoever holds the uid first, as dev containers on Ubuntu do, keep the name the code looks the
+runner up by, and refuse 0. A throwaway build with uid 1000, 10001 and 0 showed each. The lesson, for deployment and
+safety (skill 15): inside a container a user is only a number, and a mount is shared by number, so the number must be
+the host's; check what the base image already holds before you claim one.
+
+## FX310 · A rule's test holds only what it reads
+
+The lock rule said three things the test never read: a `Monitor` taken in async code, a blocking `Wait` there, and a
+lock in a program's top-level statements that await. Review held those parts, and review misses things. Taught to
+read them, the test found two at once, both in tests: an event's blocking `Wait` inside an async lambda and an async
+test, each a thread held while the work it waited on needed one. They await a `TaskCompletionSource` now. The lesson,
+for testing and shipping (skill 18): when a rule says more than its test reads, the rest is a wish; teach the test
+the whole rule, and expect it to find something the day it learns.
+
 ## FX337 · Hide a folder that holds only what you mean to hide
 
 To keep the sites' secrets from the coding agent, the stack laid an empty folder over `src/site/config` in every

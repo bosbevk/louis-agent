@@ -83,21 +83,21 @@ public class RemoteSkillLibraryTests
     [Test]
     public async Task TwoRefreshesAtOnce_EndOnTheOwnersLatestList()
     {
-        using var firstAsked = new ManualResetEventSlim();
+        var firstAsked = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         using var firstMayAnswer = new ManualResetEventSlim();
         int asked = 0;
         var owner = new StubHandler(_ =>
         {
             if (Interlocked.Increment(ref asked) > 1) return Tagged(Json(new SkillListReply([Files("new-count", "")])));
 
-            firstAsked.Set();
+            firstAsked.SetResult();
             firstMayAnswer.Wait(TimeSpan.FromSeconds(10));
             return Tagged(Json(new SkillListReply([Files("old-count", "")])));
         });
         var library = Library(owner);
 
         var slow = Task.Run(() => library.RefreshAsync(CancellationToken.None));
-        firstAsked.Wait(TimeSpan.FromSeconds(10));
+        await firstAsked.Task.WaitAsync(TimeSpan.FromSeconds(10));
         var fast = library.RefreshAsync(CancellationToken.None);
         firstMayAnswer.Set();
         await Task.WhenAll(slow, fast);

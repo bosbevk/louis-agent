@@ -148,17 +148,17 @@ public class AgentHostRunTests
     {
         var steps = new Steps();
         using var host = HostWith(steps);
-        using var release = new ManualResetEventSlim();
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
         var running = RunInBackground(host, async (_, stopping) =>
         {
             await Task.Delay(Timeout.Infinite, stopping).ContinueWith(_ => { });
-            release.Wait(Grace * 4);
+            await Task.WhenAny(release.Task, Task.Delay(Grace * 4));
             steps.Add("run ended");
         });
         await AskToStopAsync(host, steps);
         bool finishedBeforeTheRun = TryWaitForTheEnd(running) && !steps.All.Contains("run ended");
-        release.Set();
+        release.SetResult();
 
         Assert.That(finishedBeforeTheRun, Is.True, "the host stopped without waiting for the late run");
     }

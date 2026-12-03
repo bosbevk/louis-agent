@@ -48,7 +48,9 @@ The API opens the guide to visitors without a sign-in (`Api:Door:Identities`), u
 to start without `Api:ApiKey`, unless `Api:Auth` set to `off` says so on purpose.
 
 `Dockerfile.orchestrator` builds the orchestrator on the SDK image too, since it replays requests with `dotnet run`,
-runs the watched service's tests and checks commits with git. No compose file starts it.
+runs the watched service's tests and checks commits with git. No compose file starts it, so the image sets its own
+`Docker` environment: the service is mounted at `/service`, its state at `/state`, and what it starts runs as
+`skill-runner`, as in the stack's four.
 
 ### Puls's stack
 

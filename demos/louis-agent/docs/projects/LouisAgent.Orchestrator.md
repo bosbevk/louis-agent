@@ -85,6 +85,14 @@ The pieces:
 
 Where it runs: as its own program beside the service it watches, in its own container or on the PC.
 
+In its container, `Dockerfile.orchestrator`'s image, the service is mounted at `/service` and the orchestrator's state
+at `/state`. The image sets `DOTNET_ENVIRONMENT` to `Docker` itself, since no compose file starts it, so its
+`appsettings.Docker.json` names those two folders and the user its children run as. Every `git` and every `dotnet run`
+or `dotnet test` it starts runs as `skill-runner`, the same user the stack's images make, with the same build arguments
+for its ids. Git trusts only `/service` for that user. The runner owns `/state`, because the request a check replays
+writes its errors there, and a new named volume mounted on it takes the runner as owner. On a Linux host the mounted
+service must be the runner's to write, which `RUNNER_UID` and `RUNNER_GID` set to your own ids give.
+
 ![Where the orchestrator runs: beside the watched service, polling its error log, asking louis-agent's API for a fix and writing its records](diagrams/LouisAgent.Orchestrator-deployment.svg)
 
 Its settings are its `Orchestrator` section: `ServiceRoot` (required), `Service`, `ServiceProject`, `LouisAgentUrl`,

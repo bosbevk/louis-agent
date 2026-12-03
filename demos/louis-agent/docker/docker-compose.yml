@@ -11,6 +11,9 @@ services:
     build:
       context: ../../..
       dockerfile: demos/louis-agent/docker/images/Dockerfile.mcp-server
+      args:
+        RUNNER_UID: ${RUNNER_UID:-10001}
+        RUNNER_GID: ${RUNNER_GID:-10001}
     container_name: rider_mcp_server
     env_file:
       - path: ../secrets/secrets.env
@@ -60,6 +63,9 @@ services:
     build:
       context: ../../..
       dockerfile: demos/louis-agent/docker/images/Dockerfile.acp-server
+      args:
+        RUNNER_UID: ${RUNNER_UID:-10001}
+        RUNNER_GID: ${RUNNER_GID:-10001}
     image: louis-agent-acp:latest
     env_file:
       - path: ../secrets/secrets.env
@@ -99,6 +105,9 @@ services:
     build:
       context: ../../..
       dockerfile: demos/louis-agent/docker/images/Dockerfile.api
+      args:
+        RUNNER_UID: ${RUNNER_UID:-10001}
+        RUNNER_GID: ${RUNNER_GID:-10001}
     image: louis-agent-api:latest
     container_name: louis_agent_api
     env_file:
@@ -143,6 +152,9 @@ services:
     build:
       context: ../../..
       dockerfile: demos/louis-agent/docker/images/Dockerfile.agent
+      args:
+        RUNNER_UID: ${RUNNER_UID:-10001}
+        RUNNER_GID: ${RUNNER_GID:-10001}
     container_name: rider_csharp_agent
     env_file:
       - path: ../secrets/secrets.env
