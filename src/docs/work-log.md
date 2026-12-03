@@ -812,6 +812,11 @@ here. When work removes one, delete it here, as *Finishing a feature* in the
 12. **The four signal colours at dusk are not held to 4.5 to 1 on the sky's foot.** The test holds the page's words,
     the purple and the error words there, not the red, amber, blue and green.
 13. **A demo's menu view at night shows the card's fill, not the business's own colour.**
+14. **A skills folder an older version cut off while planting looks fully seeded**: it holds its `.seed` but lacks
+    some skills, and nothing tells that apart from skills a person removed. An upgrade naming the seed's version adds
+    what it lacks.
+15. **The settings scripts are proved by their text and by hand**, not by a test that runs them; the Linux `setfacl`
+    advice for the runner is untried on a Linux host. → **FX335**, the runner's ids as build arguments.
 
 ---
 [Docs index](README.md) · Related: [Fixes](fixes/README.md) · [Roadmap](../../ROADMAP.md)

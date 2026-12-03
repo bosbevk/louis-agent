@@ -24,7 +24,8 @@ holds, plus your `.env`, which compose reads and which names no secret. The scri
 there before, by that name and no other, and stops, naming the file, while anything else git doesn't hold is there,
 an older `.env.secrets` or `.env.mongo` say. Move `.env.secrets` into your store with `settings.ps1 -Import`, which
 deletes it once every value is in, set any other secret in the store by hand and delete its file, and add to git a
-file that holds none.
+file that holds none. Your `.env` stays because compose reads it, and a child of the agent can read it too, so it
+holds settings only, never a secret: a name in it that says key, secret, token or password stops the script.
 
 | File | In git | Purpose |
 |---|---|---|

@@ -708,7 +708,10 @@ is first read. It copies only what the folder lacks, never over a skill already 
 planting left half copied, and writes the seed's version, the number in its own `.seed`, last. The version is
 copied aside and then moved over the old file, so a copy cut off never leaves a `.seed` half written, and one that
 holds no whole number counts as no version at all. So a first start cut off part way is finished by the next one,
-and a folder with its version is never planted again. A seed folder whose own `.seed` holds no whole number stops
+and a folder with its version is never planted again. One state it can't tell apart: a folder an older
+`PlantIfEmpty` cut off after it had copied `.seed` but before all the skills, which looks the same as a folder whose
+person removed some skills on purpose. Nothing restores skills on its own after seeding, so such a folder gets what it
+lacks only through an upgrade that names the seed's version, or by starting from an empty folder. A seed folder whose own `.seed` holds no whole number stops
 the host at start, naming the setting. After that the seed goes in only through `SkillLibrary.Upgrade`, under the
 lock, naming the seed's version: it adds each skill the folder lacks, keeps every one it has, writes the new version
 and reads the folder again. Whatever a seeding copies in part way starts with `.seeding-`, which no skill's name

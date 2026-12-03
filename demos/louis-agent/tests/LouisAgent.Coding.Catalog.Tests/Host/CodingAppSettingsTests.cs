@@ -162,6 +162,7 @@ public class CodingAppSettingsTests
             Assert.That(lines, Does.Contain("$MayStay = @('.env')"), "the one file git doesn't hold that may stay");
             Assert.That(script, Does.Contain("git -C $Config ls-files"), "what git holds may stay");
             Assert.That(script, Does.Not.Contain("*.env"), "no pattern deletes a file of the person's own");
+            Assert.That(script, Does.Contain("-match 'KEY|SECRET|TOKEN|PASSWORD'"), "the .env names no secret");
             Assert.That(script, Does.Contain("if ($unknown.Count -eq 0) { Remove-Item $old }"));
         });
     }

@@ -103,6 +103,17 @@ if ($strays.Count -gt 0) {
     throw "Files in config/ git doesn't hold, which the containers can read: $($strays -join ', '). Move a secret into the store (.env.secrets with -Import) and delete its file, or add a file that holds none to git."
 }
 
+# The .env that stays is compose's settings, which a child of the agent can read too, so it names no secret: a name
+# in it that says key, secret, token or password stops the script, named, its value never read out.
+$composeFile = Join-Path $Config '.env'
+$secretNames = @(if (Test-Path $composeFile) {
+    Get-Content $composeFile | ForEach-Object { ($_ -split '=', 2)[0].Trim() } |
+        Where-Object { $_ -and -not $_.StartsWith('#') -and $_ -match 'KEY|SECRET|TOKEN|PASSWORD' }
+})
+if ($secretNames.Count -gt 0) {
+    throw "config/.env names a secret, which the containers can read: $($secretNames -join ', '). Set it in the store, from which this script writes secrets/secrets.env, and take it out of .env."
+}
+
 # Each key as compose passes it to a container, one KEY=value line each, in UTF-8 with no byte-order mark.
 $secrets = Read-Store
 $lines = foreach ($key in $secrets.Keys) {
