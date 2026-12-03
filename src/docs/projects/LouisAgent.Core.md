@@ -707,7 +707,9 @@ lacks, keeps every one it has, writes the new version and reads the folder again
 
 Every process a tool or a skill starts runs as the user `Agent:Scripts:RunAs` names, through `ChildAccount`, which
 every process start takes, never by default. A `RunAs` that names no user on the machine stops the start, naming
-the key, and an empty one runs the child as the host's own user, which is all Windows allows. And `ChildEnvironment`
+the key, and an empty one runs the child as the host's own user, which is all Windows allows. A child that runs as
+another user gets that user's home as its `HOME`, the one the machine's `/etc/passwd` names, as `su -` would give
+it, so git, dotnet and Python keep their files where that user may write, never in the host's home. And `ChildEnvironment`
 takes every variable a child must not see out of its environment before it starts: every host setting (a name with
 `__`), the cloud's own secrets, and any name with a part that says it holds a key, a secret or a token.
 

@@ -87,6 +87,8 @@ public static class ProcessRunner
 
             // The child starts from the host's environment less what it must never see, then gets its caller's own.
             ChildEnvironment.Clean(psi.Environment);
+            // Another user writes under their own home, as su - would give it, never under the host's.
+            if (account.Home is { } home) psi.Environment["HOME"] = home;
             if (environment is not null)
                 foreach (var (key, value) in environment) psi.Environment[key] = value;
 

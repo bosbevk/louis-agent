@@ -5,6 +5,10 @@ RUN dotnet publish "demos/louis-agent/hosts/LouisAgent.CodingMcp/LouisAgent.Codi
 
 FROM mcr.microsoft.com/dotnet/sdk:11.0
 RUN apt-get update && apt-get install -y --no-install-recommends git python3 python3-venv && rm -rf /var/lib/apt/lists/*
+# Whatever the agent starts runs as skill-runner (Agent:Scripts:RunAs), with a home of its own where git, dotnet and
+# Python keep their files; git trusts the repository and the mounted repositories, which are root's to it.
+RUN useradd --uid 10001 --create-home --shell /usr/sbin/nologin skill-runner
+RUN git config --system --add safe.directory /workspace && git config --system --add safe.directory '/repositories/*'
 WORKDIR /app
 COPY --from=build /app/publish/ .
 # Only binds when MCP_TRANSPORT=http is set; the default stdio transport ignores this.

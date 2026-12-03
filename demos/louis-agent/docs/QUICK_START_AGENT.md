@@ -9,7 +9,7 @@ Louis Agent is an AI agent that works on your repository with real tools: it rea
 ![Quick start: start the web app, Puls, Rider or the CLI, try a first prompt, read what it did and what it cost](diagrams/QUICK_START_AGENT.svg)
 
 Set up the coding agent first ([its setup](SETUP.md)): at least the model's key in your user-secrets store,
-`Llm:Profiles:anthropic:ApiKey` under the id `louis-agent`, and `config/secrets.env` written from it by
+`Llm:Profiles:anthropic:ApiKey` under the id `louis-agent`, and `secrets/secrets.env` written from it by
 `demos/louis-agent/docker/settings.ps1`.
 
 ## Ways to talk to it

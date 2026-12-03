@@ -22,7 +22,12 @@ The skills belong to the `api` service alone. They live in the named volume `ski
 `/skills`, and which outlives a rebuild. The first time the API needs them it plants the demo's `skills/` into the
 empty volume from a copy in its image. The other three services ask the API for every skill, with the API's own key
 that `settings.ps1` writes into `secrets.env` as `Agent__SkillAuthorityApiKey`
-([ADR 0141](../../../src/docs/adr/0141-one-process-owns-the-skills.md)). Every script a tool or a skill starts in the
-API runs as `skill-runner` (uid 10001), a user its image makes, which can read the volume but not write it. To start
+([ADR 0141](../../../src/docs/adr/0141-one-process-owns-the-skills.md)). In all four services, whatever the agent
+starts, a script, git or a dotnet build, runs as `skill-runner` (uid 10001), the user each image makes, named by
+`Agent:Scripts:RunAs` in each program's `appsettings.Docker.json`. It can read the volume but not write it. It has a
+home of its own, `/home/skill-runner`, where git, dotnet and Python keep their files and where its Python venv lives,
+and git trusts `/workspace` and every repository under `/repositories` for it. Every service that mounts the repo
+finds `demos/louis-agent/secrets/` and `src/site/config/` empty, since compose lays an empty folder over each, so
+neither the agent's file tools nor a child reads a secrets file there. To start
 the skills again from the seed, remove the volume, `docker volume rm louis-agent_skills`, while the stack is down. To
 take in a newer seed and keep the skills there, ask the API's `POST /v1/skills/seed` for its version.

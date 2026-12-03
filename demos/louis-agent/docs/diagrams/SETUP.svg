@@ -244,9 +244,9 @@ svg { --mrq-glow: .2; --mrq-glow-far: .07; --mrq-sheet: #1b2a4a; --mrq-sheet-top
         <path d="M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2" />
       </g>
       <text class="crd-name" x="64" y="282" text-anchor="start">config/</text>
-      <text class="pic-text" x="18" y="317" text-anchor="start">Compose's .env from its example,</text>
-      <text class="pic-text" x="18" y="335" text-anchor="start">secrets.env from settings.ps1, prices,</text>
-      <text class="pic-text" x="18" y="353" text-anchor="start">rates, departments, Rider's entries.</text>
+      <text class="pic-text" x="18" y="317" text-anchor="start">Compose's .env from its example, prices,</text>
+      <text class="pic-text" x="18" y="335" text-anchor="start">rates, departments, Rider's entries; the</text>
+      <text class="pic-text" x="18" y="353" text-anchor="start">secrets sit apart, in secrets/.</text>
       <rect class="mrq-glass" x="306" y="241" width="284" height="132" rx="14" />
       <rect class="mrq-edge" x="334" y="240.5" width="228" height="1.6" rx="0" />
       <rect class="crd-tint" x="324" y="259" width="34" height="34" rx="10" />

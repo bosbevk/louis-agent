@@ -16,6 +16,30 @@ public sealed record ChildAccount(string? RunAs)
     /// <summary>A process the host starts for itself, not one the agent asked for, runs as the host.</summary>
     public static ChildAccount Host { get; } = new((string?)null);
 
+    /// <summary>Where a Linux machine names each user and their home, one user a line.</summary>
+    private const string AccountsFile = "/etc/passwd";
+
+    /// <summary>How many fields a line of the accounts file has, and which of them is the home.</summary>
+    private const int AccountFields = 7;
+
+    private const int HomeField = 5;
+
+    /// <summary>
+    /// The home this account's user has here, as the machine's accounts file gives it and as <c>su -</c> sets it;
+    /// none for the host's own, which keeps the host's.
+    /// </summary>
+    public string? Home => RunAs is { } user && File.Exists(AccountsFile)
+        ? HomeIn(File.ReadLines(AccountsFile), user)
+        : null;
+
+    /// <summary>The home the accounts file gives this user; none when it names no such user, or no home.</summary>
+    internal static string? HomeIn(IEnumerable<string> accounts, string user) =>
+        accounts.Select(line => line.Split(':'))
+            .FirstOrDefault(fields => fields.Length == AccountFields && fields[0] == user) is { } account &&
+        account[HomeField].Length > 0
+            ? account[HomeField]
+            : null;
+
     /// <summary>How long the machine has to say whether the user is there.</summary>
     private static readonly TimeSpan LookUpLimit = TimeSpan.FromSeconds(10);
 
