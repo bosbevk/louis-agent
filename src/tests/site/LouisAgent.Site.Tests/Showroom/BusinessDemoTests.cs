@@ -17,8 +17,8 @@ using Microsoft.Extensions.DependencyInjection;
 namespace LouisAgent.Site.Tests.Showroom;
 
 /// <summary>
-/// F127.2 (Louis: "when the demo finishes there should be a button try it yourself"): once a business's recording has
-/// played, the visitor can try its agent live in the same corner of its website, and go back to the recording.
+/// Once a business's recording has played, the visitor can try its agent live in the same corner of its website,
+/// and go back to the recording.
 /// </summary>
 public class BusinessDemoTests
 {
@@ -127,7 +127,7 @@ public class BusinessDemoTests
     };
 
     /// <summary>
-    /// The guide runs the demo live (F127.4.2): when it asks this business, even while the recording plays, the live
+    /// The guide runs the demo live: when it asks this business, even while the recording plays, the live
     /// chat takes the recording's place and shows that talk; an ask to another business leaves the demo as it is.
     /// </summary>
     [Test]
@@ -138,9 +138,9 @@ public class BusinessDemoTests
         ctx.Services.AddSingleton(windows);
         var cut = Demo(ctx);
 
-        cut.InvokeAsync(() => windows.Take(GuidesAsk("koringland-attorneys")));
+        cut.InvokeAsync(() => windows.Take(GuidesAsk("koringland-attorneys"), null));
         bool otherWentLive = cut.FindAll(".live-chat").Count > 0;
-        cut.InvokeAsync(() => windows.Take(GuidesAsk("seemeeu-guesthouse")));
+        cut.InvokeAsync(() => windows.Take(GuidesAsk("seemeeu-guesthouse"), null));
 
         cut.WaitForAssertion(() => Assert.That(cut.FindAll(".live-chat"), Is.Not.Empty), TimeSpan.FromSeconds(5));
         Assert.Multiple(() =>
@@ -152,7 +152,7 @@ public class BusinessDemoTests
     }
 
     /// <summary>
-    /// The demo waits to be started (F160, Louis: "do not make it autoplay"): its first question shows over the
+    /// The demo waits to be started: its first question shows over the
     /// theme's Play button, and nothing plays until it is pressed.
     /// </summary>
     [Test]
@@ -170,7 +170,7 @@ public class BusinessDemoTests
     }
 
     /// <summary>
-    /// The guide showing the demo's conversation plays that turn (F160, a turn is a stop the guide shows); a place
+    /// The guide showing the demo's conversation plays that turn; a place
     /// that isn't the conversation plays nothing.
     /// </summary>
     [Test]
@@ -191,8 +191,7 @@ public class BusinessDemoTests
     }
 
     /// <summary>
-    /// Try it yourself waits for the play to end, then sits beside Play it again as the theme's main button (FX194,
-    /// Louis: "the on button in the chat is fuckewd").
+    /// Try it yourself waits for the play to end, then sits beside Play it again as the theme's main button.
     /// </summary>
     [Test]
     public void TryItYourself_ShowsOnceThePlayHasEnded_AsTheThemesButton()
@@ -255,7 +254,7 @@ public class BusinessDemoTests
     }
 
     /// <summary>
-    /// While the site's guide talks (F134.4), the business's recorded play holds where it is, and once the guide is
+    /// While the site's guide talks, the business's recorded play holds where it is, and once the guide is
     /// done it goes on, so the visitor follows one voice at a time.
     /// </summary>
     [Test]

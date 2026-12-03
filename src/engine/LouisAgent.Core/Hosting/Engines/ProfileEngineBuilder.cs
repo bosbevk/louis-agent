@@ -9,7 +9,13 @@ using LouisAgent.Core.Hosting.Messages.Holes;
 using LouisAgent.Core.Hosting.Prompts;
 using LouisAgent.Core.Hosting.SessionLlms;
 using LouisAgent.Core.Logging;
+using LouisAgent.Core.Config;
 using LouisAgent.Core.Prompting;
+using LouisAgent.Core.Prompting.Headers.Agent.Library;
+using LouisAgent.Core.Prompting.Headers.Agent.Library.Owner;
+using LouisAgent.Core.Prompting.Headers.Agent.Library.Remote;
+using LouisAgent.Core.Prompting.Headers.Agent.Library.Seeding;
+using LouisAgent.Core.Prompting.Headers.Agent.Running;
 using LouisAgent.Core.Prompting.Roles;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Logging;
@@ -38,6 +44,9 @@ internal sealed class ProfileEngineBuilder(AgentEngineFactoryParts parts, Toolse
 
     /// <summary>About how many characters make a token, for the estimate of a profile's fixed prefix.</summary>
     private const int CharsPerToken = 4;
+
+    /// <summary>The skills folder this host's engines read, found once, and its one library they share.</summary>
+    private readonly (string? Folder, Lazy<ISkillLibrary> Library) _skills = SkillsOf(parts);
 
     /// <summary>
     /// Where an engine on this model starts: the defaults whole on the instance's own; on a session's own model, its
@@ -74,7 +83,8 @@ internal sealed class ProfileEngineBuilder(AgentEngineFactoryParts parts, Toolse
             SelfExtension = resolved.Any(t => t.IsEngineProvided),
             ConcurrentToolCalls = ToolsetCatalog.RunsInParallel(resolved),
             Kept = resolved.SelectMany(t => t.Loaded).ToHashSet(),
-            SkillsDirectory = SkillFolder.Find(options),
+            SkillsDirectory = _skills.Folder,
+            SharedSkills = _skills.Library,
             // A trace names the agent: the role it plays, or the mode a session without one runs.
             Name = role ?? defaultVoice ?? AgentLogging.ServiceName
         };
@@ -86,6 +96,29 @@ internal sealed class ProfileEngineBuilder(AgentEngineFactoryParts parts, Toolse
 
         LogSize(engine, resolved, key, model);
         return engine;
+    }
+
+    /// <summary>
+    /// The host's skills folder and its library, reached when an engine first needs it: the owner's stand-in when
+    /// the settings name an owner, else the folder's own, which proves a draft in the host's workspace.
+    /// </summary>
+    private static (string? Folder, Lazy<ISkillLibrary> Library) SkillsOf(AgentEngineFactoryParts parts)
+    {
+        var options = parts.Options;
+        // A host told who owns the skills asks it for each, and opens no skills folder; its copies are its own, apart
+        // from any other host's.
+        if (options.SkillAuthorityAddress is { } owner)
+        {
+            string copies = Path.Combine(Path.GetTempPath(), "louis-agent-skills", Guid.NewGuid().ToString("N"));
+            return (null, new Lazy<ISkillLibrary>(() =>
+                RemoteSkillLibrary.Open(owner, options.SkillAuthorityApiKey, copies, TimeProvider.System)));
+        }
+
+        string? folder = SkillFolder.Find(options);
+        var prover = SkillRunner.For(Path.GetFullPath(options.WorkspaceRoot), options.Scripts,
+            parts.EngineDefaults.Limits.Host);
+        var seed = options.SkillsSeedDirectory is { } seedFolder ? new SkillSeed(seedFolder) : null;
+        return (folder, SkillLibrary.ReadWhenNeeded(folder, prover, seed));
     }
 
     /// <summary>The toolsets' names as a message lists them, or <c>(none)</c>.</summary>

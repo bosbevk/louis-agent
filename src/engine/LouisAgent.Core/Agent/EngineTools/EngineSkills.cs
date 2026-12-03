@@ -4,27 +4,26 @@ using LouisAgent.Core.Agent.EngineTools.Skills;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Pricing.Rates;
 using LouisAgent.Core.Prompting.Headers.Agent.Door;
-using LouisAgent.Core.Prompting.Headers.Agent.Drafting;
 using LouisAgent.Core.Prompting.Headers.Agent.Library;
 using LouisAgent.Core.Prompting.Headers.Agent.Running;
 
 namespace LouisAgent.Core.Agent.EngineTools;
 
 /// <summary>
-/// An engine's own skills, set up in one place: the skills folder's library, read when first needed, the script
+/// An engine's own skills, set up in one place: the skills' library, which the host's engines share, the script
 /// runners a skill runs with, the door every skill is reached through, the drafting of a new one, the reload, and
 /// the commands a person types that the model never sees.
 /// </summary>
 /// <remarks>
 /// Extract Class (Fowler): the engine's constructor hands this one concern to its own class, as it hands a turn to
-/// <c>TurnRunner</c>. The library is read when first used, not when this is made, so an engine that never reaches a
-/// skill never reads the folder.
+/// <c>TurnRunner</c>. The library is reached when first used, not when this is made, so an engine that never reaches
+/// a skill never reads the folder or asks its owner.
 /// </remarks>
 /// <seealso href="https://refactoring.com/catalog/extractClass.html">Fowler: Extract Class</seealso>
 internal sealed class EngineSkills
 {
-    /// <summary>The skills in the skills folder, read when first needed.</summary>
-    private readonly Lazy<SkillLibrary> _library;
+    /// <summary>The skills, kept by their owner, reached when first needed.</summary>
+    private readonly Lazy<ISkillLibrary> _library;
 
     /// <summary>The door every skill is reached through, the model's <c>UseSkill</c>.</summary>
     private readonly SkillDoorTools _door;
@@ -34,27 +33,25 @@ internal sealed class EngineSkills
 
     /// <summary>Sets up the skills for an engine whose scripts run in this folder.</summary>
     /// <param name="workspaceRoot">Where a skill's script runs.</param>
-    /// <param name="skillsDirectory">The skills folder; none leaves no skills.</param>
+    /// <param name="library">The skills' library, reached when first needed, maybe shared.</param>
     /// <param name="display">The currency the user commands show a cost in; none shows it as charged.</param>
     /// <param name="limits">The host's limits, of which a skill's script reads how long it may run.</param>
     /// <param name="scripts">The interpreters a skill's script runs with, the same a shell tool's does.</param>
-    public EngineSkills(string workspaceRoot, string? skillsDirectory, DisplayCurrency? display, HostLimits limits,
+    public EngineSkills(string workspaceRoot, Lazy<ISkillLibrary> library, DisplayCurrency? display, HostLimits limits,
         ScriptInterpreters scripts)
     {
-        string folder = skillsDirectory ?? "";
-        _library = new Lazy<SkillLibrary>(() => SkillLibrary.Read(folder));
-        var runner = SkillRunner.For(new PythonRunner(workspaceRoot, scripts),
-            new PowerShellRunner(workspaceRoot, scripts), new BashRunner(workspaceRoot, scripts), limits);
+        _library = library;
+        var runner = SkillRunner.For(workspaceRoot, scripts, limits);
         var door = new Lazy<SkillDoor>(() => new SkillDoor(_library.Value, runner));
         _door = new SkillDoorTools(() => door.Value);
-        _making = new SkillMakingTools(() => new SkillDrafting(_library.Value, runner));
-        Reload = new SkillReloadTools(() => _library.Value.Reload());
+        _making = new SkillMakingTools(() => _library.Value);
+        Reload = new SkillReloadTools(cancellationToken => _library.Value.ReloadAsync(cancellationToken));
         Decisions = new SkillDecisions(() => _library.Value);
         Commands = new UserCommands(() => _library.Value, Decisions, () => display);
     }
 
-    /// <summary>The skills folder's library, read on this first call.</summary>
-    public SkillLibrary Library => _library.Value;
+    /// <summary>The skills' library, reached on this first call.</summary>
+    public ISkillLibrary Library => _library.Value;
 
     /// <summary>
     /// The person's decision about a skill the agent made, for the chat's buttons and the typed commands.

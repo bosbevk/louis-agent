@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Http;
 using LouisAgent.Api.Budgets.Asks;
 using LouisAgent.Api.Budgets.Check;
 using LouisAgent.Api.Budgets.Store;
@@ -14,7 +15,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 namespace LouisAgent.Api.Budgets.Tests.Asks;
 
 /// <summary>
-/// A chat's own ask routes (F7.3): where its ask stands, and going on. The owner's own chat at an ask budget may go
+/// A chat's own ask routes: where its ask stands, and going on. The owner's own chat at an ask budget may go
 /// on at once, which grants one more of the limit; a visitor's waits for the owner's approval; a chat under every
 /// limit has nothing to go on from, and one that is gone isn't found.
 /// </summary>
@@ -48,14 +49,18 @@ public class BudgetAskHandlersTests
         new(Now, 1, UsagePurpose.Turn, "api", chat.Session, 1, null, null, chat.Tags.Service, "claude-haiku-5-5",
             new UsageTokens(10, null, null, 5, null), 1, "stop", new UsageCost("USD", usd, "2026-11-01"));
 
+    /// <summary>The request the routes are called with; the chats the test knows answer to anyone.</summary>
+    private static readonly HttpContext Caller = new DefaultHttpContext();
+
     /// <summary>Where the chat's ask stands, as the route answers.</summary>
     private static async Task<BudgetAskState?> StateAsync(BudgetAskHandlers handlers, string chat = "s1") =>
-        ((await handlers.StateAsync(chat, CancellationToken.None)).Result as JsonHttpResult<BudgetAskReply>)?.Value
+        ((await handlers.StateAsync(chat, Caller, CancellationToken.None)).Result
+            as JsonHttpResult<BudgetAskReply>)?.Value
         ?.State;
 
     /// <summary>What going on answered.</summary>
     private static async Task<object> GoOnAsync(BudgetAskHandlers handlers, string chat = "s1") =>
-        (await handlers.GoOnAsync(chat, CancellationToken.None)).Result;
+        (await handlers.GoOnAsync(chat, Caller, CancellationToken.None)).Result;
 
     /// <summary>The owner's own chat at an ask budget may go on, which grants it one more limit, once.</summary>
     [Test]
@@ -169,7 +174,7 @@ public class BudgetAskHandlersTests
     {
         var handlers = await HandlersAsync(new InMemoryBudgetAskStore(), OwnersChat, 0.11m);
 
-        var state = (await handlers.StateAsync("sess_gone", CancellationToken.None)).Result;
+        var state = (await handlers.StateAsync("sess_gone", Caller, CancellationToken.None)).Result;
         var goes = await GoOnAsync(handlers, "sess_gone");
 
         Assert.Multiple(() =>

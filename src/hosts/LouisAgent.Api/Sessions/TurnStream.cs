@@ -83,8 +83,8 @@ internal static class TurnStream
             // /tools, /approve, /reject and /usage are answered directly, never by the model (so they have no usage).
             // They are the operator's: a site visitor's chat sends them to the model as words.
             if (input.Prompt is { } prompt && !session.FromAVisitor &&
-                engine.HandleUserCommand(prompt, engine.RecordsUsage ? session.Usage.Records : null,
-                    session.Conversation) is { } commandReply)
+                await engine.HandleUserCommandAsync(prompt, engine.RecordsUsage ? session.Usage.Records : null,
+                    session.Conversation, turn.Token) is { } commandReply)
             {
                 foreach (var item in stream.Text(commandReply)) yield return item;
                 foreach (var item in stream.Stop("end_turn", null)) yield return item;
@@ -160,7 +160,8 @@ internal static class TurnStream
             foreach (var item in WarningsOf(usage, stream, session)) yield return item;
 
             // Each skill the turn made waits for the person's decision, so the chat shows its card.
-            foreach (var item in DraftsOf(engine, session, waitingBefore, stream)) yield return item;
+            foreach (var item in await DraftsOfAsync(engine, session, waitingBefore, stream, turn.Token))
+                yield return item;
 
             // The stream has ended (or thrown), so every request of the turn, a cancelled or failed one too, is in the
             // scope. None when no request returned (e.g. the first one failed): there is nothing to report.
@@ -216,11 +217,18 @@ internal static class TurnStream
     /// The skills the turn made, the ones waiting now that weren't before it, each as the event its card is drawn
     /// from, with what it does.
     /// </summary>
-    private static IEnumerable<SseItem<string>> DraftsOf(AgentEngine engine, AgentSession session,
-        IReadOnlySet<string> waitingBefore, ITurnStreamFormat stream) =>
-        session.Conversation.DraftsAwaitingDecision.Except(waitingBefore)
-            .Select(name => (Name: name, Waiting: engine.DraftWaiting(name)))
-            .SelectMany(draft => stream.SkillDrafted(draft.Name, draft.Waiting?.Description, draft.Waiting?.Hash));
+    private static async Task<IReadOnlyList<SseItem<string>>> DraftsOfAsync(AgentEngine engine, AgentSession session,
+        IReadOnlySet<string> waitingBefore, ITurnStreamFormat stream, CancellationToken cancellationToken)
+    {
+        var items = new List<SseItem<string>>();
+        foreach (string name in session.Conversation.DraftsAwaitingDecision.Except(waitingBefore))
+        {
+            var waiting = await engine.DraftWaitingAsync(name, cancellationToken);
+            items.AddRange(stream.SkillDrafted(name, waiting?.Description, waiting?.Hash));
+        }
+
+        return items;
+    }
 
     /// <summary>
     /// The budgets' warnings given since the last step: each one logged for the admin, and the visitor's own

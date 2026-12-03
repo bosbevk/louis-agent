@@ -1,3 +1,4 @@
+using LouisAgent.Web.Chats.Calls.Windows;
 using System.Net;
 using System.Text;
 using LouisAgent.Web.Api;
@@ -15,7 +16,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace LouisAgent.Web.Tests.Controls.Widget;
 
 /// <summary>
-/// The guide's widget hands an ask to the business's window on the page (F127.4.2): when the guide asks a business a
+/// The guide's widget hands an ask to the business's window on the page: when the guide asks a business a
 /// window shows, the window gets the call, with the business's session once it starts, and hears the stream move on.
 /// </summary>
 public class ChatWidgetWindowsTests
@@ -61,7 +62,7 @@ public class ChatWidgetWindowsTests
         using var _ = windows.Show("shop");
         Block? heard = null;
         int moved = 0;
-        windows.Asked += call => heard = call;
+        windows.Asked += asked => heard = asked.Call;
         windows.Moved += () => moved++;
         var cut = ctx.Render<ChatWidget>(parameters => parameters
             .Add(w => w.Identity, "guide").Add(w => w.Title, "Ask the guide"));
@@ -83,7 +84,7 @@ public class ChatWidgetWindowsTests
     }
 
     /// <summary>
-    /// On a narrow screen the guide's panel covers the page (F127.4.2's 390 px check), so once it hands the ask to the
+    /// On a narrow screen the guide's panel covers the page, so once it hands the ask to the
     /// business's window the module brings that window into view and the guide folds to its head; on a wide one it
     /// stays open beside the stage.
     /// </summary>
@@ -134,7 +135,7 @@ public class ChatWidgetWindowsTests
 
     /// <summary>
     /// A place the guide shows on the visitor's page goes to the windows with its turn, the place itself turn one
-    /// (F160), so a recorded talk that is that place plays it; a place on another page plays nothing here.
+    ///, so a recorded talk that is that place plays it; a place on another page plays nothing here.
     /// </summary>
     [TestCase("/guesthouse-demo/the-conversation/2", "the-conversation", 2)]
     [TestCase("/guesthouse-demo/the-conversation", "the-conversation", 1)]

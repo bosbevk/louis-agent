@@ -1,3 +1,4 @@
+using LouisAgent.Api.Sessions.Owners;
 using LouisAgent.Api.Config.Limits;
 using LouisAgent.Api.Endpoints.Routing;
 using LouisAgent.Api.Sessions.Files;
@@ -86,6 +87,9 @@ internal sealed class AgentSession(
 
     /// <summary>The signed-in person who opened it, or null for a session a key opened.</summary>
     public SessionOpener? Opener { get; } = opener;
+
+    /// <summary>Who the chat answers to besides the key.</summary>
+    public ChatOwner Owner { get; init; } = ChatOwner.KeyOnly;
 
     /// <summary>
     /// Whether the admin's own browser opened it. The browser says so right after opening, behind the admin key, so
@@ -252,6 +256,23 @@ internal sealed class AgentSession(
         {
             result = work();
             return true;
+        }
+        finally
+        {
+            _turnLock.Release();
+        }
+    }
+
+    /// <summary>
+    /// Does this awaited work while no turn runs, holding the turn's lock as <see cref="TryWhileIdle{T}"/> does;
+    /// none, and nothing done, while a turn runs.
+    /// </summary>
+    public async Task<T?> WhileIdleAsync<T>(Func<Task<T>> work) where T : class
+    {
+        if (!_turnLock.Wait(0)) return null;
+        try
+        {
+            return await work();
         }
         finally
         {

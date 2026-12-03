@@ -17,3 +17,12 @@ Every compose command takes `--env-file demos/louis-agent/config/.env`, and ever
 ```bash
 docker compose -f demos/louis-agent/docker/docker-compose.yml --env-file demos/louis-agent/config/.env up -d --build api
 ```
+
+The skills belong to the `api` service alone. They live in the named volume `skills`, which only `api` mounts, at
+`/skills`, and which outlives a rebuild. The first time the API needs them it plants the demo's `skills/` into the
+empty volume from a copy in its image. The other three services ask the API for every skill, with the API's own key
+that `settings.ps1` writes into `secrets.env` as `Agent__SkillAuthorityApiKey`
+([ADR 0141](../../../src/docs/adr/0141-one-process-owns-the-skills.md)). Every script a tool or a skill starts in the
+API runs as `skill-runner` (uid 10001), a user its image makes, which can read the volume but not write it. To start
+the skills again from the seed, remove the volume, `docker volume rm louis-agent_skills`, while the stack is down. To
+take in a newer seed and keep the skills there, ask the API's `POST /v1/skills/seed` for its version.

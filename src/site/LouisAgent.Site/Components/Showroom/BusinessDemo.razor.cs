@@ -1,3 +1,4 @@
+using LouisAgent.Web.Chats.Calls.Windows;
 using LouisAgent.Web.Chats;
 using LouisAgent.Web.Controls.Recorded;
 using LouisAgent.Web.Components.Site.Showroom;
@@ -12,9 +13,8 @@ using Microsoft.Extensions.DependencyInjection;
 namespace LouisAgent.Site.Components.Showroom;
 
 /// <summary>
-/// One showroom business's demo (F128.2; since F127.1 on the framework's stage): its recorded conversation played on a
-/// mock of its own website, in its sample brand, and nothing beside it, so the agent is the show (FX194, Louis: "the
-/// rest takes the shine away from the real AI"). Each page names its business, its brand and its turns; the shape is
+/// One showroom business's demo: its recorded conversation played on a mock of its own website, in its sample brand,
+/// and nothing beside it, so the agent is the show. Each page names its business, its brand and its turns; the shape is
 /// this one.
 /// </summary>
 /// <remarks>
@@ -71,11 +71,11 @@ public partial class BusinessDemo : IDisposable
     [Parameter]
     public string? HeroNote { get; set; }
 
-    /// <summary>Its website's header, as its brand wears it (F127.2).</summary>
+    /// <summary>Its website's header, as its brand wears it.</summary>
     [Parameter]
     public MockHeader Header { get; set; }
 
-    /// <summary>Its website's look (Louis: "give each one a different look").</summary>
+    /// <summary>Its website's look, each business's its own.</summary>
     [Parameter]
     public MockLook Look { get; set; }
 
@@ -96,7 +96,7 @@ public partial class BusinessDemo : IDisposable
     public IReadOnlyList<string> Facts { get; set; } = [];
 
     /// <summary>
-    /// Its website's pages (F127.2), each with its places at their addresses, the pages and places its agent can show.
+    /// Its website's pages, each with its places at their addresses, the pages and places its agent can show.
     /// </summary>
     [Parameter, EditorRequired]
     public RenderFragment Pages { get; set; } = null!;
@@ -143,12 +143,12 @@ public partial class BusinessDemo : IDisposable
     private void Show(Block call) => _shown = ShowPageCall.PathOf(call) ?? _shown;
 
     /// <summary>
-    /// A visitor clicked through the website (F127.2): it stays where they went, until its agent shows the next place.
+    /// A visitor clicked through the website: it stays where they went, until its agent shows the next place.
     /// </summary>
     private void Go(string path) => _shown = path;
 
     /// <summary>
-    /// The visitor tries the agent themselves (F127.2): the live chat takes the recording's place, and the website goes
+    /// The visitor tries the agent themselves: the live chat takes the recording's place, and the website goes
     /// home, where a new customer would start.
     /// </summary>
     private void Try()
@@ -165,20 +165,21 @@ public partial class BusinessDemo : IDisposable
     }
 
     /// <summary>
-    /// The guide's ask to this business, which the live window shows (F127.4.2); none until the guide asks.
+    /// The guide's ask to this business, with the secret of the visitor's chat it came from, which the live window
+    /// shows; none until the guide asks.
     /// </summary>
-    private Block? _asked;
+    private WindowAsk? _asked;
 
     /// <summary>This demo's hold on its business in the page's windows, let go with the demo.</summary>
     private IDisposable? _window;
 
-    /// <summary>The mocked website the business sits in, whose page goes with the guide's ask to it (FX134).</summary>
+    /// <summary>The mocked website the business sits in, whose page goes with the guide's ask to it.</summary>
     private SiteMock? _mock;
 
     /// <summary>The page's windows, if the site has them.</summary>
     private AgentWindows? Windows => Services.GetService<AgentWindows>();
 
-    /// <summary>Whether the site's guide is talking, if the site keeps it (F134.4).</summary>
+    /// <summary>Whether the site's guide is talking, if the site keeps it.</summary>
     private GuideActivity? Activity => Services.GetService<GuideActivity>();
 
     /// <summary>The recording holds while the site's guide talks, so the visitor follows one voice at a time.</summary>
@@ -198,14 +199,14 @@ public partial class BusinessDemo : IDisposable
         windows.Turned += OnTurned;
     }
 
-    /// <summary>The conversation's place on the page, which the guide shows a turn at a time (F160).</summary>
+    /// <summary>The conversation's place on the page, which the guide shows a turn at a time.</summary>
     private const string ConversationPlace = "the-conversation";
 
     /// <summary>The recorded conversation, which plays the turn the guide shows.</summary>
     private RecordedChat? _recorded;
 
     /// <summary>
-    /// The guide showed a place on the page (F160): the conversation plays that turn and stops after it. While the
+    /// The guide showed a place on the page: the conversation plays that turn and stops after it. While the
     /// visitor talks to the business live, the talk is theirs, and is left as it is.
     /// </summary>
     private void OnTurned(string place, int turn)
@@ -215,15 +216,15 @@ public partial class BusinessDemo : IDisposable
     }
 
     /// <summary>
-    /// The guide asked this business for the visitor (F127.4.2): the live chat takes the recording's place and shows
+    /// The guide asked this business for the visitor: the live chat takes the recording's place and shows
     /// that talk, from the website's home.
     /// </summary>
-    private void OnAsked(Block call) => InvokeAsync(() =>
+    private void OnAsked(WindowAsk asked) => InvokeAsync(() =>
     {
-        if (Delegation.From(call)?.Agent is not { } agent ||
+        if (Delegation.From(asked.Call)?.Agent is not { } agent ||
             !string.Equals(agent, Identity, StringComparison.OrdinalIgnoreCase)) return;
         if (!_trying) Try();
-        _asked = call;
+        _asked = asked;
         StateHasChanged();
     });
 

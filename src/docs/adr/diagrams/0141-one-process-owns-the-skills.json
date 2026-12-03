@@ -1,0 +1,32 @@
+{
+  "kind": "cards",
+  "title": "0141 at a glance: one process owns the skills",
+  "cards": {
+    "rows": [
+      { "cards": [
+        { "id": "owner", "icon": "server", "title": "The API owns the skills", "code": "SkillLibrary",
+          "look": "highlight",
+          "text": "It alone opens the folder: drafting, reading with a hash, deciding, keeping and cutting a snapshot all happen here, under its one lock." }
+      ] },
+      { "cards": [
+        { "id": "others", "icon": "exchange", "title": "Every other host asks it", "code": "Agent:SkillAuthority",
+          "text": "The MCP server, Rider's server and the local agent reach the skills over /v1/skills and open no folder." },
+        { "id": "hash", "icon": "tag", "title": "A version by its hash",
+          "text": "A decision holds only for the hash the person saw; a run gets a snapshot of the version its chat kept." },
+        { "id": "closed", "icon": "shield", "title": "Fails closed",
+          "text": "An owner that can't be reached refuses: nothing is run, drafted or decided on a guess." }
+      ] },
+      { "cards": [
+        { "id": "seed", "icon": "box", "title": "Seeded once",
+          "text": "The repository's skills are planted into an empty folder once; a newer seed goes in only by its version." },
+        { "id": "runas", "icon": "users", "title": "A child can't write them", "code": "Agent:Scripts:RunAs",
+          "text": "Every process an agent starts runs as a user with no write on the skills, its environment holding no key." }
+      ] }
+    ],
+    "links": [
+      { "from": "owner", "to": "others" },
+      { "from": "owner", "to": "hash" },
+      { "from": "owner", "to": "closed" }
+    ]
+  }
+}

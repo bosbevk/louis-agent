@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.FilmExport.Messages.Holes;
+using LouisAgent.FilmExport.Messages.Holes.Encoder;
 using LouisAgent.FilmExport.Messages.Holes.Cards;
 
 namespace LouisAgent.FilmExport.Messages;
@@ -21,6 +22,7 @@ public enum FilmExportUserText
     SiteNotReady,
 
     [Description("The encoder failed. Is Docker running? {Output}")]
+    [Holes(typeof(EncodeFailedHoles))]
     EncodeFailed,
 
     [Description("{Film}: rendering {Frames} frames")]

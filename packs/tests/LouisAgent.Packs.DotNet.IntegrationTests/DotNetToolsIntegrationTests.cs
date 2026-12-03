@@ -1,3 +1,4 @@
+using LouisAgent.Abstractions.Tools;
 using LouisAgent.Packs.DotNet;
 
 namespace LouisAgent.Packs.DotNet.IntegrationTests;
@@ -13,7 +14,7 @@ public class DotNetToolsIntegrationTests
     public void SetUp()
     {
         _root = Directory.CreateTempSubdirectory("dotnet-tools-").FullName;
-        _tools = new DotNetTools(_root);
+        _tools = new DotNetTools(_root, ChildAccount.Host);
     }
 
     [TearDown]

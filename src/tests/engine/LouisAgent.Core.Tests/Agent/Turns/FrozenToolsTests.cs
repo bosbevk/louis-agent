@@ -46,7 +46,8 @@ public class FrozenToolsTests
         var open = engine.StartConversation();
 
         await engine.ProcessPromptAsync(open, "first");
-        engine.HandleUserCommand($"/approve line-count {engine.DraftHash("line-count")}", chat: open);
+        string? waiting = await engine.DraftHashAsync("line-count");
+        await engine.HandleUserCommandAsync($"/approve line-count {waiting}", chat: open);
         await engine.ProcessPromptAsync(open, "second");
         await engine.ProcessPromptAsync(engine.StartConversation(), "a new chat");
 

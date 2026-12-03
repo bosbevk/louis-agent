@@ -65,7 +65,9 @@ shows exactly which.
 | Setting | Meaning |
 |---|---|
 | `WorkspaceRoot` | The folder the file tools work in. None given, the repository's root, else the folder the host starts in |
-| `SkillsDirectory` | The skills folder the agent reads and writes. None, the working folder, then `/app` |
+| `SkillsDirectory` | The skills folder the agent reads and writes, set on the one host that owns the skills, the API ([ADR 0141](adr/0141-one-process-owns-the-skills.md)). None, the working folder, then `/app` |
+| `SkillsSeedDirectory` | The seed the owner plants into a skills folder that holds no skill, once, and whose newer version only `POST /v1/skills/seed` takes in. None, no seed; a folder that isn't there stops the host |
+| `SkillAuthority`, `SkillAuthorityApiKey` | On every host but the owner: the API that owns the skills, an `http` or `https` address, and its key, a secret. Set, the host opens no skills folder and asks the owner for each skill, refusing when it can't be reached; an address of another scheme stops the host |
 | `LogDirectory` | Run logs and the usage ledger, `usage-YYYY-MM.jsonl`. None, no run file and no ledger, with a warning |
 | `LogContent` | What a log line shows of the values it was given: `hashed` (the default, a keyed hash and the length, so a log shows what ran and how it ended, never what it was given) or `full` (the values, only on your own machine) ([Debug and logs](guides/debug-and-logs.md)) |
 | `UsageLedger` | `true` (the default) records every model request's tokens and cost; `false` turns it off, and with it every usage line |
@@ -86,6 +88,7 @@ shows exactly which.
 | `PeerKeys`, `DefaultPeerApiKey` | Secrets: each peer's own key by its name, and the key sent to a peer with none of its own. Neither guards this host |
 | `RolesEnabled` | The roles this instance may use, each a subagent's address (`louis-agent/voice`, `triage.sorter`); another is refused as unknown, and `GET /v1/roles` lists only these. Empty, every built-in one |
 | `LookupLlms` | The model a lookup agent runs on, by its address: a profile, `instance` for the host's own, or a cascade cheapest first, as a list. `*` names every one not named. Every profile must be listed under `Llm:Profiles`, else start-up stops; none, no `minions` toolset |
+| `Scripts:RunAs` | The user every process a tool or a skill starts runs as, one that can't write the skills or read the host's secrets; on Linux the host must be root to start a process as another user. None, the host's own user, which is all Windows allows; a user the machine doesn't have stops the host |
 | `Scripts:PythonPath`, `Scripts:PythonVenv`, `Scripts:PowerShellPath`, `Scripts:BashPath` | The interpreters every script runs with, a skill's or a shell tool's, so both run the same Python and install into the same virtual environment. Each is found on the machine when none is given; WSL's bash is never used |
 
 ### `Llm`: the models

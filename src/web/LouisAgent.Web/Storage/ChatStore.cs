@@ -10,13 +10,13 @@ public sealed class ChatStore(IJSRuntime js, ChatSettings settings, string? chat
     private const string DefaultChatsKey = "louis-agent.chats";
 
     /// <summary>
-    /// Where the chats are kept; a widget's store keeps its own list apart from the chat page's (F109.3).
+    /// Where the chats are kept; a widget's store keeps its own list apart from the chat page's.
     /// </summary>
     private readonly string _chatsKey = chatsKey ?? DefaultChatsKey;
 
     private const string ApiKeyKey = "louis-agent.apiKey";
 
-    /// <summary>Where the admin's key is kept: the one thing a reset of this browser keeps (F153).</summary>
+    /// <summary>Where the admin's key is kept: the one thing a reset of this browser keeps.</summary>
     public const string AdminKeyKey = "louis-agent.adminKey";
 
     // localStorage holds ~5 MB per site; tool output is the bulk of a chat, so only its start is kept.
@@ -37,7 +37,7 @@ public sealed class ChatStore(IJSRuntime js, ChatSettings settings, string? chat
 
     /// <summary>
     /// Reads the chats and the keys this browser saved. Whoever asks while a read is going waits for that one, so a
-    /// page's parts that all start at once share one read and none goes on without the keys (FX266).
+    /// page's parts that all start at once share one read and none goes on without the keys.
     /// </summary>
     public Task LoadAsync()
     {
@@ -50,9 +50,9 @@ public sealed class ChatStore(IJSRuntime js, ChatSettings settings, string? chat
     /// <summary>One read of the browser's storage; the store is loaded only once it is through.</summary>
     private async Task ReadBrowserAsync()
     {
-        settings.ApiKey = await js.InvokeAsync<string?>("localStorage.getItem", ApiKeyKey);
-        settings.AdminKey = await js.InvokeAsync<string?>("localStorage.getItem", AdminKeyKey);
-        string? json = await js.InvokeAsync<string?>("localStorage.getItem", _chatsKey);
+        settings.ApiKey = await ReadAsync(ApiKeyKey);
+        settings.AdminKey = await ReadAsync(AdminKeyKey);
+        string? json = await ReadAsync(_chatsKey);
         try
         {
             Chats = json is null ? [] : JsonSerializer.Deserialize<List<Chat>>(json, Json) ?? [];
@@ -62,7 +62,26 @@ public sealed class ChatStore(IJSRuntime js, ChatSettings settings, string? chat
             Chats = [];
         }
 
+        // A visitor's saved chat answers only to its secret, so its calls carry it once it is read back.
+        foreach (var chat in Chats) settings.Secrets.Keep(chat.SessionId, chat.Secret);
+
         Loaded = true;
+    }
+
+    /// <summary>
+    /// A new chat on a session just opened, first in the list, holding the secret its session answers to so it is
+    /// saved with it.
+    /// </summary>
+    public Chat Open(string sessionId, string title)
+    {
+        var chat = new Chat
+        {
+            SessionId = sessionId,
+            Secret = settings.Secrets.Of(sessionId),
+            Title = title
+        };
+        Chats.Insert(0, chat);
+        return chat;
     }
 
     /// <summary>The saved chat with this session, if there is one.</summary>
@@ -104,12 +123,11 @@ public sealed class ChatStore(IJSRuntime js, ChatSettings settings, string? chat
     /// <summary>A new admin key was saved, so what the old one couldn't read can be read again.</summary>
     public event Action? AdminKeySaved;
 
-    /// <summary>The admin portal's key, in its own entry: the chat's key is left as it is (F31).</summary>
+    /// <summary>The admin portal's key, in its own entry: the chat's key is left as it is.</summary>
     public async Task SaveAdminKeyAsync(string? adminKey)
     {
         settings.AdminKey = string.IsNullOrWhiteSpace(adminKey) ? null : adminKey.Trim();
-        if (settings.AdminKey is null) await js.InvokeVoidAsync("localStorage.removeItem", AdminKeyKey);
-        else await js.InvokeVoidAsync("localStorage.setItem", AdminKeyKey, settings.AdminKey);
+        await KeepAsync(AdminKeyKey, settings.AdminKey);
         AdminKeySaved?.Invoke();
     }
 
@@ -117,7 +135,40 @@ public sealed class ChatStore(IJSRuntime js, ChatSettings settings, string? chat
     public async Task SaveApiKeyAsync(string? apiKey)
     {
         settings.ApiKey = string.IsNullOrWhiteSpace(apiKey) ? null : apiKey.Trim();
-        if (settings.ApiKey is null) await js.InvokeVoidAsync("localStorage.removeItem", ApiKeyKey);
-        else await js.InvokeVoidAsync("localStorage.setItem", ApiKeyKey, settings.ApiKey);
+        await KeepAsync(ApiKeyKey, settings.ApiKey);
+    }
+
+    /// <summary>
+    /// What this browser keeps under this key; nothing when it keeps nothing there, or its storage refuses to be
+    /// read, as a private window's or a blocked one's does.
+    /// </summary>
+    private async Task<string?> ReadAsync(string key)
+    {
+        try
+        {
+            return await js.InvokeAsync<string?>("localStorage.getItem", key);
+        }
+        catch (JSException)
+        {
+            // The browser's refusal leaves the store as a first visit: nothing saved.
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Keeps this value under this key in the browser, or takes the key away when there is none. A storage that
+    /// refuses keeps nothing, and the value lives only for this visit.
+    /// </summary>
+    private async Task KeepAsync(string key, string? value)
+    {
+        try
+        {
+            if (value is null) await js.InvokeVoidAsync("localStorage.removeItem", key);
+            else await js.InvokeVoidAsync("localStorage.setItem", key, value);
+        }
+        catch (JSException)
+        {
+            // The browser's refusal costs only the saving: the value stays in memory, in the settings.
+        }
     }
 }

@@ -1,4 +1,5 @@
 using LouisAgent.Api.Sessions.Opening;
+using LouisAgent.Api.Sessions.Owners;
 using LouisAgent.Api.Sessions.Store;
 using LouisAgent.Core.Agent;
 using LouisAgent.Core.Agent.Tools;
@@ -9,7 +10,7 @@ using Microsoft.Extensions.AI;
 namespace LouisAgent.Api.Testing.Sessions;
 
 /// <summary>
-/// What every session store keeps (F43.1): an opening loads back as it was saved, its system prompt too, turns append
+/// What every session store keeps: an opening loads back as it was saved, its system prompt too, turns append
 /// and load in order with the mark of their tools, an unknown chat loads as none, and a delete forgets a chat and its
 /// turns. One contract, run on each store by its own
 /// fixture: the in-memory one in the unit tests, MongoDB in the integration tests.
@@ -36,12 +37,16 @@ internal static class SessionStoreContract
     /// </summary>
     private static StoredSession Opening(string id) =>
         new(id, new SessionRequest(["files"], VisitorsTags, Depth: 1, Identity: "testagent",
-            Place: new UserPlace("Cape Town", "Africa/Johannesburg")), Opened, Prompt, "testagent", VisitorKey);
+            Place: new UserPlace("Cape Town", "Africa/Johannesburg"), Owner: Owner), Opened, Prompt, "testagent",
+            VisitorKey);
 
-    /// <summary>The visitor's stable key the door made from their address (FX274), never the address.</summary>
+    /// <summary>Who the chats in the checks answer to: a visitor's chat, by its secret's hash.</summary>
+    private static readonly ChatOwner Owner = new(SecretHash: new string('h', 64));
+
+    /// <summary>The visitor's stable key the door made from their address, never the address.</summary>
     private static readonly string VisitorKey = new('k', 64);
 
-    /// <summary>A visitor's chat's tags: the door's service, and their day's tag (F7.1).</summary>
+    /// <summary>A visitor's chat's tags: the door's service, and their day's tag.</summary>
     private static readonly UsageTags VisitorsTags = new(null, null, "open-door", Visitor: new string('c', 64));
 
     /// <summary>
@@ -66,6 +71,7 @@ internal static class SessionStoreContract
             Assert.That(saved.Session.Opening.Toolsets, Is.EqualTo(new[] { "files" }));
             Assert.That(saved.Session.Opening.Identity, Is.EqualTo("testagent"));
             Assert.That(saved.Session.Opening.Tags, Is.EqualTo(VisitorsTags), "a visitor's tag survives a restart");
+            Assert.That(saved.Session.Opening.Owner, Is.EqualTo(Owner), "who the chat answers to survives a restart");
             Assert.That((saved.Session.AdmittedAs, saved.Session.VisitorKey), Is.EqualTo(("testagent", VisitorKey)),
                 "who the door let in survives a restart, so a resumed chat is that visitor's");
             Assert.That(saved.Session.Opening.Depth, Is.EqualTo(1));
@@ -106,7 +112,7 @@ internal static class SessionStoreContract
 
     /// <summary>
     /// A turn is written once: a second turn under a number the chat already keeps is refused, and the first stays
-    /// (FX256: MongoDB refuses it by its id, so every store does).
+    /// (MongoDB refuses it by its id, so every store does).
     /// </summary>
     public static async Task ATurnNumberAlreadyKept_IsRefused(ISessionStore store)
     {

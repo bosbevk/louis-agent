@@ -30,6 +30,15 @@ public sealed class AgentOptions
     }
 
     /// <summary>
+    /// The skills a new skills folder is seeded with, once, and an upgrade names its version; none seeds nothing.
+    /// </summary>
+    public string? SkillsSeedDirectory
+    {
+        get;
+        set => field = SettingText.Given(value);
+    }
+
+    /// <summary>
     /// The search: tavily, google, searxng or duckduckgo; none picks Tavily when its key is set, else Google when its
     /// key and engine are, else SearXNG when its address is, else DuckDuckGo.
     /// </summary>
@@ -234,6 +243,29 @@ public sealed class AgentOptions
     /// machine's own.
     /// </summary>
     public string? HostTimeZone
+    {
+        get;
+        set => field = SettingText.Given(value);
+    }
+
+    /// <summary>
+    /// The API that owns the skills, its address (a compose stack's: http://api:8080/): every draft, decision and use
+    /// is asked of it. None owns them here, in the skills folder.
+    /// </summary>
+    public string? SkillAuthority
+    {
+        get;
+        set => field = SettingText.Given(value);
+    }
+
+    /// <summary>The skills' owner's address, when it is an http or https one; none for any other.</summary>
+    public Uri? SkillAuthorityAddress =>
+        Uri.TryCreate(SkillAuthority, UriKind.Absolute, out var address) && address.Scheme is "http" or "https"
+            ? address
+            : null;
+
+    /// <summary>The key this host sends the skills' owner, a secret, as x-api-key.</summary>
+    public string? SkillAuthorityApiKey
     {
         get;
         set => field = SettingText.Given(value);

@@ -1,9 +1,10 @@
 # 0138. A call waits for a person, bound to its answer
 
 **Status:** Accepted · **Date:** 2026-11-30 · **Recorded:** 2026-11-30 (F41.2, Louis's pick "one ADR covering all four
-rules") · **Amended:** 2026-12-02 (F41.3.2, the draft's decision bound to its content, approved with its plan)
+rules") · **Amended:** 2026-12-02 (F41.3.2, the draft's decision bound to its content, approved with its plan) ·
+**Amended:** 2026-12-02 (FX305, a chat answers only to who opened it, Louis's pick "amend ADR 0138")
 
-![0138 at a glance: the host's policy decides run, ask or refuse; an answer binds to its call and records without running; a visitor approves nothing; every host answers through the same engine operations; a draft is decided by the version the person read](diagrams/0138-a-call-waits-for-a-person-bound-to-its-answer.svg)
+![0138 at a glance: the host's policy decides run, ask or refuse; an answer binds to its call and records without running; a visitor approves nothing; every host answers through the same engine operations; a draft is decided by the version the person read; a chat answers only to who opened it](diagrams/0138-a-call-waits-for-a-person-bound-to-its-answer.svg)
 
 ## Context
 
@@ -61,6 +62,12 @@ supplies a policy, and core enforces its result.
 - **A person's approval of a draft is bound to the draft's content.** The decision carries the hash of what the
   person was shown, the hash is checked and the draft kept in one step, and a draft whose content differs is
   refused, never approved. A draft kept for one chat is used only while its content is the one kept.
+- **A chat answers only to who opened it.** An approval is bound to its call, and the call to its chat, so the chat
+  itself must be reachable only by its owner. Every route that takes a chat's id, its approvals, its skills and its
+  budget among them, looks the chat up for its caller, and a chat that isn't the caller's is a 404, as for a chat
+  that never was. The host's key reaches every chat; a signed-in person reaches the chats they opened; a visitor
+  reaches a chat by the secret the API gave them as it opened, kept only as its hash. A chat opened from another, as
+  an agent's ask is, takes its parent's owner.
 
 **What a host may configure, and what it may not.** The policy is the host's: which tools run, which are asked about
 and which are refused, for which identity. Everything else above is core's, and a policy can't reach it: an answer's
@@ -81,6 +88,10 @@ answers "run" for a destructive tool is the host's choice, and its own risk.
 - A host that offers a decision about a draft must carry its hash from the announcement to the decision: the API's
   `skill_drafted` event gives it, the decide route refuses an approval or a keep without it, and the typed
   `/approve` takes it after the name, so a person who wants to approve reads the draft first with `/skills <name>`.
+- A visitor's client keeps its chat's secret and sends it on every call to that chat, in the `X-Chat-Secret` header;
+  a chat opened before the secret existed, or one whose secret is lost, can be read in the browser but not carried
+  on. The ownership check comes before the visitor rule, so a stranger learns nothing, not even that the chat is a
+  visitor's.
 - Every host that streams a turn must handle the request at the turn's end: the API streams `approval_request`, the
   web chat draws a card, the CLI asks in the console and the ACP server asks Rider.
 
@@ -93,6 +104,7 @@ answers "run" for a destructive tool is the host's choice, and its own risk.
   [LouisAgent.Web](../projects/LouisAgent.Web.md), [LouisAgent.Cli](../projects/LouisAgent.Cli.md),
   [LouisAgent.Acp](../projects/LouisAgent.Acp.md)
 - What was learned: [Human in the loop](../learning/16-human-in-the-loop.md)
+- OWASP, [API1:2023 Broken Object Level Authorization](https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/)
 - Microsoft.Extensions.AI: [tool approval](https://learn.microsoft.com/dotnet/ai/microsoft-extensions-ai)
 
 ---

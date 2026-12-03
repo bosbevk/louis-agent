@@ -5,6 +5,7 @@ using LouisAgent.Abstractions.Prompts;
 using LouisAgent.Choices;
 using LouisAgent.Core.Prompting.Headers.Agent.Arguments;
 using LouisAgent.Core.Prompting.Headers.Agent.Library;
+using LouisAgent.Core.Prompting.Headers.Agent.Library.Owner;
 using LouisAgent.Core.Prompting.Headers.Agent.Reading;
 using LouisAgent.Core.Prompting.Headers.Agent.Running;
 using LouisAgent.Core.Prompting.Messages;
@@ -33,16 +34,15 @@ public sealed class SkillDrafting(SkillLibrary library, SkillRunner runner)
     /// <summary>The skills folder the library reads, where a draft is proved and published.</summary>
     private readonly string _skillsFolder = library.Folder;
 
-    /// <summary>The longest name the Agent Skills spec takes.</summary>
-    private const int LongestName = 64;
-
     /// <summary>Where a waiting draft goes while a new one of its name takes its place; no skill is named so.</summary>
     private const string ReplacedFolder = "-replaced";
 
     /// <summary>The skill drafted and proved, or every problem of the first stage that has any.</summary>
     public SkillAnswer Draft(SkillDraft draft)
     {
-        if (NameProblems(draft.Name) is { Count: > 0 } named) return Refused(draft.Name, named);
+        // The name and the two JSON fields' shape are checked first, together, before anything is written.
+        List<DraftProblem> first = [.. NameProblems(draft.Name), .. ShapeProblems(draft)];
+        if (first.Count > 0) return Refused(draft.Name, first);
 
         // Proved in a folder of its own, under its name since a skill's folder carries it, and published only clean.
         string staging = Path.Combine(_skillsFolder, SkillFiles.Staging(Guid.NewGuid().ToString("N")));
@@ -61,9 +61,9 @@ public sealed class SkillDrafting(SkillLibrary library, SkillRunner runner)
     /// <summary>The name's problems: not the spec's shape, or an approved or a built-in skill's already.</summary>
     private List<DraftProblem> NameProblems(string name)
     {
-        if (!IsAName(name))
+        if (!SkillName.IsValid(name))
         {
-            var invalid = new SkillNameInvalidHoles(name, LongestName);
+            var invalid = new SkillNameInvalidHoles(name, SkillName.Longest);
             return [NameProblem(MessageText.Format(SkillToolMessage.SkillNameInvalid, invalid))];
         }
 
@@ -84,12 +84,41 @@ public sealed class SkillDrafting(SkillLibrary library, SkillRunner runner)
         return problems;
     }
 
+    /// <summary>
+    /// The parameters or the example that isn't a JSON object, each its own field's problem: sent as text, or left
+    /// out or sent as anything else, which is said apart since its cure differs.
+    /// </summary>
+    private static IEnumerable<DraftProblem> ShapeProblems(SkillDraft draft)
+    {
+        if (ShapeProblem(draft.Parameters, SkillToolMessage.ParametersSentAsText,
+                SkillToolMessage.ParametersNotAnObject) is { } parameters)
+            yield return FieldProblem(SkillDraftField.Parameters, parameters);
+        if (ShapeProblem(draft.Example, SkillToolMessage.ExampleSentAsText,
+                SkillToolMessage.ExampleNotAnObject) is { } example)
+            yield return FieldProblem(SkillDraftField.Example, example);
+    }
+
+    /// <summary>What is wrong with a field that must be an object; none when it is one.</summary>
+    private static SkillToolMessage? ShapeProblem(JsonElement field, SkillToolMessage asText,
+        SkillToolMessage notAnObject) => field.ValueKind switch
+        {
+            JsonValueKind.Object => null,
+            JsonValueKind.String => asText,
+            _ => notAnObject
+        };
+
+    /// <summary>A problem of one field, in its message's words.</summary>
+    private static DraftProblem FieldProblem(SkillDraftField field, SkillToolMessage message) =>
+        new(MessageText.Format(message)) { Field = field.Wire() };
+
     /// <summary>The files written and read back, the example checked, then run; its answer either way.</summary>
     private SkillAnswer Prove(string folder, SkillDraft draft)
     {
         Directory.CreateDirectory(folder);
         File.WriteAllText(Path.Combine(folder, PromptFileName.Skill.Wire()), draft.SkillFile);
-        File.WriteAllText(Path.Combine(folder, SkillFiles.ParametersFile), draft.Parameters);
+        // The skill's files are one wire, so the parameters take the example's options: indented, for a person.
+        File.WriteAllText(Path.Combine(folder, SkillFiles.ParametersFile),
+            JsonSerializer.Serialize(draft.Parameters, SkillExample.Options));
         WriteScript(folder, draft.SkillFile, draft.Script);
 
         if (SkillReader.Problems(folder) is { Count: > 0 } files) return Refused(draft.Name, files);
@@ -149,12 +178,6 @@ public sealed class SkillDrafting(SkillLibrary library, SkillRunner runner)
         var kept = new SkillExample(example, answer);
         File.WriteAllText(path, JsonSerializer.Serialize(kept, SkillExample.Options));
     }
-
-    /// <summary>A name the spec takes: lowercase letters, digits and hyphens, no hyphen at either end.</summary>
-    private static bool IsAName(string name) =>
-        name.Length is > 0 and <= LongestName &&
-        name.All(c => c is >= 'a' and <= 'z' or >= '0' and <= '9' or '-') &&
-        name[0] != '-' && name[^1] != '-';
 
     /// <summary>A problem with the skill's name.</summary>
     private static DraftProblem NameProblem(string problem) => new(problem) { Field = SkillDraftField.Name.Wire() };

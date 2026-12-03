@@ -4,7 +4,7 @@ using LouisAgent.SessionStream.Wire.Replies;
 namespace LouisAgent.SessionStream.Tests.Wire.Replies;
 
 /// <summary>
-/// A session's opening reply, as every client reads it since F127.3.1 step 3: what the API writes with
+/// A session's opening reply, as every client reads it: what the API writes with
 /// <see cref="SessionJson.SnakeCase"/> reads back whole, and a reply with only an id (an older or smaller peer) reads
 /// with the rest left empty, so a reader falls back to what it sent.
 /// </summary>
@@ -26,7 +26,7 @@ public class SessionCreatedReplyJsonTests
             Is.EqualTo(new[]
             {
                 "session_id", "created_at", "toolsets", "depth", "role", "identity", "llm", "tool", "task", "run",
-                "service", "parent"
+                "service", "parent", "secret"
             }));
     }
 

@@ -87,7 +87,7 @@ internal sealed class ConsoleChat(AgentEngine engine, TextReader? input = null, 
 
             // Approval commands and /usage come from the user only; they never reach the model.
             var usedSoFar = engine.RecordsUsage ? sessionUsage.Records : null;
-            if (engine.HandleUserCommand(userInput, usedSoFar, conversation) is { } commandReply)
+            if (await engine.HandleUserCommandAsync(userInput, usedSoFar, conversation, stopping) is { } commandReply)
             {
                 _output.WriteLine($"\n{commandReply}\n");
                 continue;

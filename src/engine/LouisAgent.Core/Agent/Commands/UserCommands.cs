@@ -24,7 +24,7 @@ namespace LouisAgent.Core.Agent.Commands;
 /// <param name="decisions">The one operation that decides about a draft, for the buttons and these commands.</param>
 /// <param name="display">The currency /usage shows costs in, as the engine has it at the time.</param>
 internal sealed class UserCommands(
-    Func<SkillLibrary> library,
+    Func<ISkillLibrary> library,
     SkillDecisions decisions,
     Func<DisplayCurrency?> display)
 {
@@ -38,7 +38,9 @@ internal sealed class UserCommands(
     /// The chat the command was typed in, whose model is told on its next turn what /approve or /reject did; none when
     /// the host doesn't say.
     /// </param>
-    public string? Handle(string input, IReadOnlyList<UsageRecord>? sessionUsage, Conversation? chat = null)
+    /// <param name="cancellationToken">Ends the wait for the skills' owner.</param>
+    public async Task<string?> HandleAsync(string input, IReadOnlyList<UsageRecord>? sessionUsage,
+        Conversation? chat = null, CancellationToken cancellationToken = default)
     {
         string[] parts = (input ?? "").Trim()
             .Split(' ', 2, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
@@ -46,13 +48,29 @@ internal sealed class UserCommands(
 
         string command = parts[0].ToLowerInvariant();
         string argument = parts.Length > 1 ? parts[1] : "";
+        // A skills' owner that can't be reached refuses; the person reads why, and the chat goes on.
+        try
+        {
+            return await AnswerAsync(command, argument, sessionUsage, chat, cancellationToken);
+        }
+        catch (SkillRefusedException refused)
+        {
+            return refused.Message;
+        }
+    }
+
+    /// <summary>The command's reply, or null when it is not one of the commands.</summary>
+    private async Task<string?> AnswerAsync(string command, string argument, IReadOnlyList<UsageRecord>? sessionUsage,
+        Conversation? chat, CancellationToken cancellationToken)
+    {
         return command switch
         {
-            "/skills" when argument.Length == 0 => Skills(),
-            "/skills" => Shown(argument),
-            "/approve" => Approve(chat, argument),
+            "/skills" when argument.Length == 0 => await SkillsAsync(cancellationToken),
+            "/skills" => await ShownAsync(argument, cancellationToken),
+            "/approve" => await ApproveAsync(chat, argument, cancellationToken),
             "/reject" when argument.Length == 0 => MessageText.Format(UserText.RejectUsage),
-            "/reject" => decisions.Decide(chat, argument, SkillDecision.Rejected, hash: null).Reply,
+            "/reject" => (await decisions.DecideAsync(chat, argument, SkillDecision.Rejected, hash: null,
+                cancellationToken)).Reply,
             "/usage" => sessionUsage is null
                 ? MessageText.Format(UserText.UsageNotTracked)
                 : UsageText.Summary(sessionUsage, display()),
@@ -64,26 +82,28 @@ internal sealed class UserCommands(
     /// The draft named and the hash typed after it, approved when the hash names the version waiting; how it is typed
     /// when either is missing, or the hash is too short to name one version.
     /// </summary>
-    private string Approve(Conversation? chat, string argument)
+    private async Task<string> ApproveAsync(Conversation? chat, string argument, CancellationToken cancellationToken)
     {
         string[] typed = argument.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         if (typed is not [var name, { Length: >= ShortHash.Length } hash])
             return MessageText.Format(UserText.ApproveUsage);
 
-        return decisions.Decide(chat, name, SkillDecision.Approved, hash).Reply;
+        var receipt = await decisions.DecideAsync(chat, name, SkillDecision.Approved, hash, cancellationToken);
+        return receipt.Reply;
     }
 
     /// <summary>
     /// A draft whole, its SKILL.md, its parameters and its script under its short hash, so the person reads what
     /// /approve would approve; when no draft has the name, says so.
     /// </summary>
-    private string Shown(string name)
+    private async Task<string> ShownAsync(string name, CancellationToken cancellationToken)
     {
         // The files are read with the hash, in one step, so the hash shown is the version the person reads.
-        var shown = library().ReadDraft(name, (draft, hash) => new DraftShownHoles(name, hash.Short,
+        var shown = await library().ReadDraftAsync(name, (draft, hash) => new DraftShownHoles(name, hash.Short,
             File.ReadAllText(Path.Combine(draft.Folder, PromptFileName.Skill.Wire())),
             SkillFiles.ParametersFile, File.ReadAllText(Path.Combine(draft.Folder, SkillFiles.ParametersFile)),
-            Path.GetRelativePath(draft.Folder, draft.Script).Replace('\\', '/'), File.ReadAllText(draft.Script)));
+            Path.GetRelativePath(draft.Folder, draft.Script).Replace('\\', '/'), File.ReadAllText(draft.Script)),
+            cancellationToken);
         if (shown is not null) return MessageText.Format(UserText.DraftShown, shown);
 
         var missing = new NoDraftNamedHoles(name);
@@ -94,13 +114,13 @@ internal sealed class UserCommands(
     /// The drafts waiting for /approve or /reject, each with its short hash and the call it was proved with, then
     /// the approved skills.
     /// </summary>
-    private string Skills()
+    private async Task<string> SkillsAsync(CancellationToken cancellationToken)
     {
-        var drafts = library().Drafts;
-        var lines = drafts.Count == 0
-            ? [MessageText.Format(UserText.NoDraftsWaiting)]
-            : drafts.Select(draft => Listed(draft, library().HashOf(draft.Name)))
-                .Prepend(MessageText.Format(UserText.DraftsHeading));
+        var drafts = await library().DraftsAsync(cancellationToken);
+        var heading = drafts.Count == 0 ? UserText.NoDraftsWaiting : UserText.DraftsHeading;
+        var lines = new List<string> { MessageText.Format(heading) };
+        foreach (var draft in drafts)
+            lines.Add(Listed(draft, await library().HashOfAsync(draft.Name, cancellationToken)));
         return string.Join('\n', lines.Append(ApprovedLine(library().Approved)));
     }
 

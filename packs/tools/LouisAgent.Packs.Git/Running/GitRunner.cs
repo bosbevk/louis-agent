@@ -26,7 +26,7 @@ namespace LouisAgent.Packs.Git.Running;
 /// A new read goes through <see cref="Read"/>, never <see cref="Run"/>.
 /// </remarks>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0028-packs-stay-convertible-to-mcp.md">ADR 0028: packs stay convertible to MCP</seealso>
-public sealed class GitRunner(string workspaceRoot)
+public sealed class GitRunner(string workspaceRoot, ChildAccount account)
 {
     /// <summary>
     /// Git takes no optional lock, so a status never rewrites the index on its own, and the repository's
@@ -93,5 +93,5 @@ public sealed class GitRunner(string workspaceRoot)
     /// <summary>Git with these arguments, where the tools run, with no optional lock.</summary>
     private ProcessRunner.Result Git(IReadOnlyList<string> args, TimeSpan timeout) =>
         ProcessRunner.Run("git", args, Environment.GetEnvironmentVariable("AGENT_WORKING_DIRECTORY") ?? workspaceRoot,
-            timeout, environment: NoOptionalLocks);
+            timeout, account, environment: NoOptionalLocks);
 }

@@ -1,3 +1,4 @@
+using LouisAgent.Api.Contracts;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -66,6 +67,7 @@ public class OpenDoorTests
         using var opened = await OpenAsync(client, As(identity));
         using var body = JsonDocument.Parse(await opened.Content.ReadAsStringAsync());
         string id = body.RootElement.GetProperty("session_id").GetString()!;
+        client.DefaultRequestHeaders.Add(ApiHeaders.ChatSecret, body.RootElement.GetProperty("secret").GetString());
         using var read = await client.GetAsync($"/v1/sessions/{id}");
         using var closed = await client.DeleteAsync($"/v1/sessions/{id}");
 
@@ -270,7 +272,8 @@ public class OpenDoorTests
 
         // The visitor opens the guide: one of their two today.
         using var guide = await OpenFromAsync(client, "203.0.113.5", As("guide"));
-        string guideId = IdOf(await guide.Content.ReadAsStringAsync());
+        string guideReply = await guide.Content.ReadAsStringAsync();
+        string guideId = IdOf(guideReply);
 
         // The guide's turn asks the shop: the server's own call, with the key, the guide's turn as its parent.
         using var asked = new HttpRequestMessage(HttpMethod.Post, "/v1/sessions");
@@ -281,7 +284,11 @@ public class OpenDoorTests
         using var child = await client.SendAsync(asked);
         string childId = IdOf(await child.Content.ReadAsStringAsync());
 
-        using var childsCall = await client.GetAsync($"/v1/sessions/{childId}");
+        // The visitor's window carries on in it with the secret of the guide's chat, which it already holds.
+        using var childsRead = new HttpRequestMessage(HttpMethod.Get, $"/v1/sessions/{childId}");
+        childsRead.Headers.Add(ApiHeaders.ChatSecret,
+            JsonDocument.Parse(guideReply).RootElement.GetProperty("secret").GetString());
+        using var childsCall = await client.SendAsync(childsRead);
         using var third = await OpenFromAsync(client, "203.0.113.5", As("guide"));
         using var someoneElse = await OpenFromAsync(client, "127.0.0.1", As("guide"));
 

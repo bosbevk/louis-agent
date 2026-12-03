@@ -3,8 +3,10 @@ using LouisAgent.Abstractions.Tools;
 using LouisAgent.Core.Config.Limits;
 using LouisAgent.Core.Prompting.Headers.Agent.Drafting;
 using LouisAgent.Core.Prompting.Headers.Agent.Library;
+using LouisAgent.Core.Prompting.Headers.Agent.Library.Owner;
 using LouisAgent.Core.Prompting.Headers.Agent.Running;
 using LouisAgent.Core.Prompting.Languages;
+using LouisAgent.Core.Tests.Prompting.Headers.Agent.Running;
 
 namespace LouisAgent.Core.Tests.Prompting.Headers.Agent.Drafting;
 
@@ -18,8 +20,8 @@ public class SkillDraftingTests
     private const string SkillFile =
         "---\nname: word-count\ndescription: Counts words.\nmetadata:\n  script: scripts/count.py\n---\n# Count\n";
 
-    private const string Parameters =
-        """{ "type": "object", "properties": { "text": { "type": "string" } }, "required": ["text"] }""";
+    private static readonly JsonElement Parameters = JsonDocument.Parse(
+        """{ "type": "object", "properties": { "text": { "type": "string" } }, "required": ["text"] }""").RootElement;
 
     private static readonly JsonElement Example = JsonDocument.Parse("""{ "text": "a b" }""").RootElement;
 
@@ -135,6 +137,49 @@ public class SkillDraftingTests
         });
     }
 
+    /// <summary>
+    /// The parameters and the example sent as text are each their field's problem, said with the name's, before
+    /// anything is written or run.
+    /// </summary>
+    [Test]
+    public void TheParametersAndTheExampleSentAsText_AreEachTheirFieldsProblem_BesideTheNames()
+    {
+        var asText = JsonDocument.Parse("\"{ \\\"text\\\": \\\"a b\\\" }\"").RootElement;
+        var draft = new SkillDraft("Word_Count", SkillFile, asText, "print(2)", asText);
+
+        var answer = Drafting(Counting()).Draft(draft);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(answer.Succeeded, Is.False);
+            Assert.That(ProblemLines(answer.Text), Is.EqualTo(new[] { "name", "parameters", "example" }), answer.Text);
+            Assert.That(answer.Text, Does.Contain("came as text"));
+            Assert.That(_runs, Is.Zero);
+        });
+    }
+
+    /// <summary>
+    /// The parameters left out and the example sent as a list are each their field's problem, not an object, and the
+    /// draft is answered, never thrown on.
+    /// </summary>
+    [Test]
+    public void TheParametersLeftOutAndTheExampleAsAList_AreEachTheirFieldsProblem()
+    {
+        var leftOut = default(JsonElement);
+        var aList = JsonDocument.Parse("""[ "a b" ]""").RootElement;
+        var draft = new SkillDraft("word-count", SkillFile, leftOut, "print(2)", aList);
+
+        var answer = Drafting(Counting()).Draft(draft);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(answer.Succeeded, Is.False);
+            Assert.That(ProblemLines(answer.Text), Is.EqualTo(new[] { "parameters", "example" }), answer.Text);
+            Assert.That(answer.Text, Does.Contain("isn't a JSON object"));
+            Assert.That(_runs, Is.Zero);
+        });
+    }
+
     /// <summary>A draft wrong in its files and its example hears of every file problem at once; nothing runs.</summary>
     [Test]
     public void ProblemsInTheFiles_AreAllSaid_AndNothingRuns()
@@ -223,7 +268,7 @@ public class SkillDraftingTests
 
     /// <summary>Drafting into this test's skills folder, its scripts run by this.</summary>
     private SkillDrafting Drafting(ScriptRun run) =>
-        new(SkillLibrary.Read(_skills), new SkillRunner(run, new HostLimits()));
+        new(SkillLibrary.Read(_skills, AnsweringRunner.Of("2")), new SkillRunner(run, new HostLimits()));
 
     /// <summary>A script run that prints this and ends cleanly.</summary>
     private static ScriptRun Answering(string output) =>

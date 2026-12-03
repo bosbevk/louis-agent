@@ -1,0 +1,6 @@
+namespace LouisAgent.SessionStream.Wire.Replies.Skills.Library;
+
+/// <summary>What the skills' owner answered to a draft: kept, proved by its example, or why not.</summary>
+/// <param name="Succeeded">The draft was proved and now waits for a person's decision.</param>
+/// <param name="Text">What the model reads.</param>
+public sealed record SkillDraftedReply(bool Succeeded, string Text);

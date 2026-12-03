@@ -1,3 +1,5 @@
+using LouisAgent.Api.Sessions.Facts;
+using LouisAgent.Api.Sessions.Owners;
 using System.Text.Json;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Api.Budgets.Check;
@@ -46,14 +48,18 @@ internal sealed class BudgetHandlers(
     BudgetCheck check,
     string? ledgerFolder,
     OpenDoor door,
+    IChatFacts chats,
     TimeProvider clock)
 {
     /// <summary>
     /// A visitor's own day, by the session the door opened for them: their day's limit and what they spent; not found
-    /// for a session the door didn't open, which is no visitor's.
+    /// for a session the door didn't open, which is no visitor's, or one that isn't the caller's.
     /// </summary>
-    public async Task<VisitorDayAnswer> VisitorDayAsync(string id)
+    public async Task<VisitorDayAnswer> VisitorDayAsync(string id, HttpContext http,
+        CancellationToken cancellationToken)
     {
+        if (await chats.FindAsync(id, SessionCaller.Of(http), cancellationToken) is null)
+            return TypedResults.NotFound();
         if (door.VisitorTagOfSession(id) is not { } tag)
             return TypedResults.NotFound();
 

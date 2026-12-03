@@ -52,6 +52,30 @@ public enum SkillToolMessage
     [Holes(typeof(SkillNameInvalidHoles))]
     SkillNameInvalid,
 
+    [Description("""
+                 The parameters came as text. Send the JSON Schema itself as a JSON object, not a string that
+                 holds it.
+                 """)]
+    ParametersSentAsText,
+
+    [Description("""
+                 The example came as text. Send the call's arguments as a JSON object, not a string that holds
+                 them.
+                 """)]
+    ExampleSentAsText,
+
+    [Description("""
+                 The parameters are missing or aren't a JSON object. Send the JSON Schema of the skill's arguments
+                 as a JSON object.
+                 """)]
+    ParametersNotAnObject,
+
+    [Description("""
+                 The example is missing or isn't a JSON object. Send the call's arguments as a JSON object, by
+                 parameter name.
+                 """)]
+    ExampleNotAnObject,
+
     [Description("An approved skill is called {Name} already: give this one another name.")]
     [Holes(typeof(SkillAlreadyApprovedHoles))]
     SkillAlreadyApproved,
@@ -112,4 +136,8 @@ public enum SkillToolMessage
     [Description("No skill this chat may use is called {Name}. The ones it may use: {Available}.")]
     [Holes(typeof(NoSuchSkillForThisChatHoles))]
     NoSuchSkillForThisChat,
+
+    [Description("The skills can't be reached now ({Reason}), so no skill can be used, made or decided on.")]
+    [Holes(typeof(SkillsUnreachableHoles))]
+    SkillsUnreachable,
 }

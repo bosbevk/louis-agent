@@ -29,6 +29,10 @@
   "GET /v1/sessions/{id} (Key)",
   "GET /v1/sessions/{id}/approvals (Key)",
   "GET /v1/sessions/{id}/work (Key)",
+  "GET /v1/skills (HostKey)",
+  "GET /v1/skills/drafts (HostKey)",
+  "GET /v1/skills/drafts/{name} (HostKey)",
+  "GET /v1/skills/{name}/snapshot (HostKey)",
   "GET /v1/toolsets (Key)",
   "GET /v1/workspace/entries (Key)",
   "GET /v1/workspace/file (Key)",
@@ -47,5 +51,9 @@
   "POST /v1/sessions/{id}/cancel (Key)",
   "POST /v1/sessions/{id}/messages (Key)",
   "POST /v1/sessions/{id}/skills/{name}/decide (Key)",
+  "POST /v1/skills/drafts (HostKey)",
+  "POST /v1/skills/drafts/{name}/decide (HostKey)",
+  "POST /v1/skills/reload (HostKey)",
+  "POST /v1/skills/seed (HostKey)",
   "PUT /v1/admin/screens/{name}/rows/{id} (AdminKey)"
 ]

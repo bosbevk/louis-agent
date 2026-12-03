@@ -35,4 +35,16 @@ public sealed class ScriptInterpreters
         get;
         set => field = SettingText.Given(value);
     }
+
+    /// <summary>
+    /// The user every process the agent starts runs as, one with no write on the skills; none, the host's own.
+    /// </summary>
+    public string? RunAs
+    {
+        get;
+        set => field = SettingText.Given(value);
+    }
+
+    /// <summary>The account a process the agent starts runs under.</summary>
+    public ChildAccount Account => new(RunAs);
 }

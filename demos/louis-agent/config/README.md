@@ -11,7 +11,12 @@ model profiles, anthropic, ollama and ollama-triage, are listed there too. The s
 ```bash
 dotnet user-secrets set "Llm:Profiles:anthropic:ApiKey" "your key" --id louis-agent
 dotnet user-secrets set "Api:ApiKey" "a key of your own" --id louis-agent
+dotnet user-secrets set "Agent:SkillAuthorityApiKey" "the same key as Api:ApiKey" --id louis-agent
 ```
+
+The last one is how the terminal, Rider's agent and the MCP server reach the skills in a local run. The API alone
+owns them, in `louis-agent-data/skills` beside your clone of the repository, outside every program's workspace, and
+the other three ask it at its local address with this key, so give it the same value as the API's own.
 
 This folder holds what the programs read as files, and what compose reads.
 

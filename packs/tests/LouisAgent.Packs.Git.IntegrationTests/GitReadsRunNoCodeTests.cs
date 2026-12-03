@@ -75,7 +75,7 @@ public class GitReadsRunNoCodeTests
         // The set-up's own git calls ran the routes too; only the read's marks count.
         File.Delete(_marks);
 
-        var git = new GitRunner(_repo);
+        var git = new GitRunner(_repo, ChildAccount.Host);
         _changes = new GitChangeTools(git);
         _history = new GitHistoryTools(git);
     }
@@ -176,5 +176,5 @@ public class GitReadsRunNoCodeTests
 
     /// <summary>Git run in the repository, for the test's own set-up.</summary>
     private ProcessRunner.Result Git(params string[] args) =>
-        ProcessRunner.Run("git", args, _repo, TimeSpan.FromSeconds(30));
+        ProcessRunner.Run("git", args, _repo, TimeSpan.FromSeconds(30), ChildAccount.Host);
 }

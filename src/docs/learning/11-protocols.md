@@ -80,7 +80,8 @@ error for every mistyped path, at the cost of a less precise code for a wrong me
 
 The old key check listed the prefixes that need the key, so a route under a new prefix was open until someone
 remembered the list. One was forgotten: F30's `GET /llm-profiles` was open. Now each route carries a mark
-(`RouteAccess`: `Key`, `Open` or `AdminKey`), and the gate reads the mark of the route the request matched. `Key` is
+(`RouteAccess`: `Key`, `Open`, `AdminKey` or `HostKey`, the key alone with no signed-in person), and the gate reads
+the mark of the route the request matched. `Key` is
 the enum's first member, so a route nobody marked is closed. An unknown `/v1` path is closed too: `401`
 without the key, and the `404` only with it, so nobody can map the table without the key. It is Phase 1's rule (FX18,
 write-up [15](15-safety-and-security.md)) applied to routes: fail closed, and open on purpose.

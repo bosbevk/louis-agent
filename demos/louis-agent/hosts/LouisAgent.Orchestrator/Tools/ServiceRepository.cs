@@ -5,6 +5,9 @@ using LouisAgent.Abstractions.Tools;
 using LouisAgent.Core.Logging;
 using LouisAgent.Core.Messages;
 using LouisAgent.Orchestrator.Messages;
+using LouisAgent.Orchestrator.Messages.Holes.BackToMain;
+using LouisAgent.Orchestrator.Messages.Holes.Checks;
+using LouisAgent.Orchestrator.Messages.Holes.Repository;
 using Microsoft.Extensions.Logging;
 
 namespace LouisAgent.Orchestrator.Tools;
@@ -15,7 +18,7 @@ namespace LouisAgent.Orchestrator.Tools;
 /// </summary>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0004-arguments-as-data.md">ADR 0004: arguments as data</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0057-regex-is-the-last-option.md">ADR 0057: a regular expression is the last option</seealso>
-internal sealed class ServiceRepository(OrchestratorOptions options)
+internal sealed class ServiceRepository(OrchestratorOptions options, ChildAccount account)
 {
     private static readonly ILogger Log = AgentLogging.For<ServiceRepository>();
     private static readonly TimeSpan GitTimeout = TimeSpan.FromSeconds(30);
@@ -49,8 +52,8 @@ internal sealed class ServiceRepository(OrchestratorOptions options)
 
         var main = Git("switch", options.MainBranch);
         if (main.ExitCode == 0) return null;
-        return MessageText.Format(OrchestratorToolMessage.CheckoutMainFailed,
-            new { Branch = options.MainBranch, Output = main.Output.Trim() });
+        var notCheckedOut = new CheckoutMainFailedHoles(options.MainBranch, main.Output.Trim());
+        return MessageText.Format(OrchestratorToolMessage.CheckoutMainFailed, notCheckedOut);
     }
 
     /// <summary>
@@ -77,13 +80,17 @@ internal sealed class ServiceRepository(OrchestratorOptions options)
 
         string head = Head();
         string main = options.MainBranch;
+        var headIs = new CheckHeadIsHoles(head);
         Check(OrchestratorToolMessage.CheckBranchCheckedOut, null, head == branch,
-            MessageText.Format(OrchestratorToolMessage.CheckHeadIs, new { Branch = head }));
-        Check(OrchestratorToolMessage.CheckCommitOnBranch, new { Branch = branch },
+            MessageText.Format(OrchestratorToolMessage.CheckHeadIs, headIs));
+        var onBranch = new CheckCommitOnBranchHoles(branch);
+        Check(OrchestratorToolMessage.CheckCommitOnBranch, onBranch,
             Git("merge-base", "--is-ancestor", commit, branch).ExitCode == 0);
-        Check(OrchestratorToolMessage.CheckCommitNotOnMain, new { Branch = main },
+        var notOnMain = new CheckCommitNotOnMainHoles(main);
+        Check(OrchestratorToolMessage.CheckCommitNotOnMain, notOnMain,
             Git("merge-base", "--is-ancestor", commit, main).ExitCode == 1);
-        Check(OrchestratorToolMessage.CheckBranchFromMainTip, new { Branch = main },
+        var fromMainTip = new CheckBranchFromMainTipHoles(main);
+        Check(OrchestratorToolMessage.CheckBranchFromMainTip, fromMainTip,
             Git("merge-base", main, branch).Output.Trim() == Git("rev-parse", main).Output.Trim());
 
         string files = Git("show", "--name-only", "--format=", commit).Output.Trim();
@@ -103,18 +110,21 @@ internal sealed class ServiceRepository(OrchestratorOptions options)
         if (Git("status", "--porcelain").Output.Trim().Length == 0) return null;
 
         string head = Head();
+        var stashFor = new StashMessageHoles(head);
         var stash = Git("stash", "push", "--include-untracked", "-m",
-            MessageText.Format(OrchestratorToolMessage.StashMessage, new { Branch = head }));
-        Log.Log(LogLevel.Information, OrchestratorLogMessage.Stashed, new { Branch = head }, tag: "orchestrator");
+            MessageText.Format(OrchestratorToolMessage.StashMessage, stashFor));
+        var stashed = new StashedHoles(head);
+        Log.Log(LogLevel.Information, OrchestratorLogMessage.Stashed, stashed, tag: "orchestrator");
         if (stash.ExitCode == 0) return null;
-        return MessageText.Format(OrchestratorToolMessage.StashFailed,
-            new { Branch = head, Output = stash.Output.Trim() });
+
+        var failed = new StashFailedHoles(head, stash.Output.Trim());
+        return MessageText.Format(OrchestratorToolMessage.StashFailed, failed);
     }
 
     /// <summary>The branch that's checked out.</summary>
     private string Head() => Git("rev-parse", "--abbrev-ref", "HEAD").Output.Trim();
 
-    /// <summary>Runs git in the service's repository.</summary>
+    /// <summary>Runs git in the service's repository, as the orchestrator's own user.</summary>
     private ProcessRunner.Result Git(params string[] args) =>
-        ProcessRunner.Run("git", args, options.ServiceRoot, GitTimeout);
+        ProcessRunner.Run("git", args, options.ServiceRoot, GitTimeout, account);
 }

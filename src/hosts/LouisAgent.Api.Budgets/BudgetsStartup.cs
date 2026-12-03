@@ -58,7 +58,7 @@ public static class BudgetsStartup
         services.AddSingleton<IBudgetCheck>(provider => provider.GetRequiredService<BudgetCheck>());
         services.AddSingleton(provider => new BudgetHandlers(provider.GetRequiredService<IBudgetStore>(),
             provider.GetRequiredService<BudgetCheck>(), LedgerOf(provider.GetRequiredService<AgentHostContext>()),
-            provider.GetRequiredService<OpenDoor>(), TimeProvider.System));
+            provider.GetRequiredService<OpenDoor>(), provider.GetRequiredService<IChatFacts>(), TimeProvider.System));
         // A chat's ask routes learn of the chat through the API's one public seam for it.
         services.AddSingleton(provider => new BudgetAskHandlers(provider.GetRequiredService<BudgetCheck>(),
             provider.GetRequiredService<IBudgetAskStore>(), provider.GetRequiredService<IChatFacts>(),
@@ -91,7 +91,7 @@ public static class BudgetsStartup
         log.LogWarning("{Warning}", MessageText.Format(BudgetMessage.NoLedgerNothingStops));
     }
 
-    /// <summary>The store for the database the chats are kept in: MongoDB when there is one, memory otherwise.</summary>
+    /// <summary>The store for the database the chats are kept in: MongoDB when there is one, else memory.</summary>
     internal static IBudgetStore StoreFor(IMongoDatabase? database) =>
         database is null ? new InMemoryBudgetStore() : new MongoBudgetStore(database);
 

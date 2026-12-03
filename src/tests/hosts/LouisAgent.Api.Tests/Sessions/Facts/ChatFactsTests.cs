@@ -1,3 +1,4 @@
+using LouisAgent.Api.Sessions.Owners;
 using System.Net.Http.Json;
 using System.Text.Json;
 using LouisAgent.Api.Endpoints.Routing;
@@ -14,7 +15,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace LouisAgent.Api.Tests.Sessions.Facts;
 
 /// <summary>
-/// What a library outside the API may know of a chat (F7.3): whether it is there, whether it's a visitor's, and the
+/// What a library outside the API may know of a chat: whether it is there, whether it's a visitor's, and the
 /// tags it was opened with, asked by its id through one public seam, the sessions themselves staying the API's own.
 /// </summary>
 public class ChatFactsTests
@@ -39,8 +40,8 @@ public class ChatFactsTests
         string visitors = await OpenAsync(client, new CreateSessionRequest(null, null, OpenDoor.LedgerService, files));
         var chats = app.Services.GetRequiredService<IChatFacts>();
 
-        var owner = await chats.FindAsync(owners);
-        var visitor = await chats.FindAsync(visitors);
+        var owner = await chats.FindAsync(owners, SessionCaller.Operator);
+        var visitor = await chats.FindAsync(visitors, SessionCaller.Operator);
 
         Assert.Multiple(() =>
         {
@@ -57,6 +58,8 @@ public class ChatFactsTests
         await using var app = ApiTestHost.Build();
         await app.StartAsync();
 
-        Assert.That(await app.Services.GetRequiredService<IChatFacts>().FindAsync("sess_nobody"), Is.Null);
+        var chats = app.Services.GetRequiredService<IChatFacts>();
+
+        Assert.That(await chats.FindAsync("sess_nobody", SessionCaller.Operator), Is.Null);
     }
 }

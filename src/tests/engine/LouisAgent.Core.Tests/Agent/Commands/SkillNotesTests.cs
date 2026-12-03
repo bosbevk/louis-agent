@@ -44,7 +44,8 @@ public class SkillNotesTests
         var engine = Engine(model);
         var chat = engine.StartConversation();
 
-        engine.HandleUserCommand($"/approve line-count {engine.DraftHash("line-count")}", chat: chat);
+        string? waiting = await engine.DraftHashAsync("line-count");
+        await engine.HandleUserCommandAsync($"/approve line-count {waiting}", chat: chat);
         await engine.ProcessPromptAsync(chat, "count my lines");
         await engine.ProcessPromptAsync(chat, "thanks");
 
@@ -66,7 +67,7 @@ public class SkillNotesTests
         var typedIn = engine.StartConversation();
         var other = engine.StartConversation();
 
-        engine.HandleUserCommand("/reject line-count", chat: typedIn);
+        await engine.HandleUserCommandAsync("/reject line-count", chat: typedIn);
         await engine.ProcessPromptAsync(other, "hello");
 
         Assert.That(LastUserText(model, 0), Is.EqualTo("hello"));

@@ -4,9 +4,8 @@ namespace LouisAgent.Core.Tests.Abstractions;
 
 /// <summary>
 /// The process runner hands a child its input and brings back its exit code and output, whether or not the child
-/// read the input (FX23: a script that exited first made the write throw "Broken pipe", and the run was reported as
-/// failed with its output lost). Platform-neutral: <c>dotnet</c> is where the tests run, and <c>sort</c> reads its
-/// input on Linux and on Windows alike.
+/// read the input, and the child never sees the host's secrets. Platform-neutral: <c>dotnet</c> is where the tests
+/// run, and <c>sort</c> reads its input on Linux and on Windows alike.
 /// </summary>
 public class ProcessRunnerTests
 {
@@ -25,7 +24,8 @@ public class ProcessRunnerTests
     [Test]
     public void AChildThatNeverReadsItsInput_KeepsItsExitCodeAndOutput()
     {
-        var result = ProcessRunner.Run("dotnet", ["--version"], Path.GetTempPath(), Timeout, Megabyte);
+        var result = ProcessRunner.Run("dotnet", ["--version"], Path.GetTempPath(), Timeout, ChildAccount.Host,
+            Megabyte);
 
         Assert.That(result.ExitCode, Is.EqualTo(0), result.Output);
         Assert.That(result.Output.Trim(), Does.Match(@"^\d+\.\d+"), "the version, not an error");
@@ -36,10 +36,43 @@ public class ProcessRunnerTests
     [Test]
     public void AChildThatReadsItsInput_GetsIt()
     {
-        var result = ProcessRunner.Run("sort", [], Path.GetTempPath(), Timeout, "b\na\n");
+        var result = ProcessRunner.Run("sort", [], Path.GetTempPath(), Timeout, ChildAccount.Host, "b\na\n");
 
         Assert.That(result.ExitCode, Is.EqualTo(0), result.Output);
         Assert.That(result.Output.Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(l => l.Trim()),
             Is.EqualTo(new[] { "a", "b" }));
     }
+
+    /// <summary>
+    /// A child never sees a host setting the host was given, and does see what its caller hands it on purpose.
+    /// </summary>
+    [Test]
+    public void AChild_SeesNoHostSetting_AndWhatItsCallerGives()
+    {
+        const string setting = "ProcessRunnerTests__Secret";
+        Environment.SetEnvironmentVariable(setting, "the-hosts-secret");
+        try
+        {
+            var given = new Dictionary<string, string> { ["PROCESS_RUNNER_TESTS_GIVEN"] = "on-purpose" };
+            var (program, arguments) = EnvironmentPrinter();
+
+            var result = ProcessRunner.Run(program, arguments, Path.GetTempPath(), Timeout, ChildAccount.Host,
+                environment: given);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.ExitCode, Is.EqualTo(0), result.Output);
+                Assert.That(result.Output, Does.Not.Contain("the-hosts-secret"));
+                Assert.That(result.Output, Does.Contain("on-purpose"));
+            });
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(setting, null);
+        }
+    }
+
+    /// <summary>A program that prints its environment, on Windows and elsewhere.</summary>
+    private static (string Program, string[] Arguments) EnvironmentPrinter() =>
+        OperatingSystem.IsWindows() ? ("cmd", ["/c", "set"]) : ("env", []);
 }

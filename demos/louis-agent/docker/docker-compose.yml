@@ -30,6 +30,9 @@ services:
       # Mcp:ApiKey, since the same shell, git and file-write tools are then reachable over the network; without it the
       # server refuses to start, unless Mcp:Auth is off on purpose.
       Mcp__Transport: ${MCP_TRANSPORT:-stdio}
+      # The API owns the skills: this host asks it for each, with the API's own key from secrets.env, and runs only
+      # the snapshot it hands back. With the API down, no skill is used, made or decided on here.
+      Agent__SkillAuthority: ${SKILL_AUTHORITY:-http://api:8080/}
       Llm__Profile: ${LLM_PROFILE:-anthropic}
     ports:
       # No-op unless the transport is http. Bound to localhost by default, like the api service: only widen this
@@ -37,7 +40,6 @@ services:
       - "127.0.0.1:${MCP_PORT:-5090}:8080"
     volumes:
       - ../../../:/workspace
-      - ../skills:/skills
       - ../logs:/logs
       - ${REPOSITORIES_PATH}:/repositories
     stdin_open: true
@@ -64,9 +66,11 @@ services:
       Llm__Profile: ${LLM_PROFILE:-anthropic}
       # How a path Rider sends maps to the container's: the repositories folder below, mounted at /repositories.
       Acp__MountMappings: ${REPOSITORIES_PATH}=/repositories
+      # The API owns the skills: this host asks it for each, with the API's own key from secrets.env, and runs only
+      # the snapshot it hands back. With the API down, no skill is used, made or decided on here.
+      Agent__SkillAuthority: ${SKILL_AUTHORITY:-http://api:8080/}
     volumes:
       - ../../../:/workspace
-      - ../skills:/skills
       - ../logs:/logs
       - ${REPOSITORIES_PATH}:/repositories
     stdin_open: true
@@ -101,7 +105,8 @@ services:
       - "127.0.0.1:${API_PORT:-5082}:8080"
     volumes:
       - ../../../:/workspace
-      - ../skills:/skills
+      # The skills, the API's alone: a named volume no other service mounts, seeded once from the image's seed.
+      - skills:/skills
       - ../logs:/logs
       - ${REPOSITORIES_PATH}:/repositories
     networks:
@@ -124,9 +129,11 @@ services:
       GIT_CONFIG_KEY_0: core.autocrlf
       GIT_CONFIG_VALUE_0: "true"
       Llm__Profile: ${LLM_PROFILE:-anthropic}
+      # The API owns the skills: this host asks it for each, with the API's own key from secrets.env, and runs only
+      # the snapshot it hands back. With the API down, no skill is used, made or decided on here.
+      Agent__SkillAuthority: ${SKILL_AUTHORITY:-http://api:8080/}
     volumes:
       - ../../../:/workspace
-      - ../skills:/skills
       - ../logs:/logs
       - ${REPOSITORIES_PATH}:/repositories
     stdin_open: true
@@ -207,6 +214,8 @@ services:
 
 volumes:
   ollama_data:
+  # The skills the API owns; it outlives a rebuild, and only the API's seed route adds to it from a newer seed.
+  skills:
 
 networks:
   default:

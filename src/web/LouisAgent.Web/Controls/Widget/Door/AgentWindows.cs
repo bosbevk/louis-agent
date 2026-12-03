@@ -1,10 +1,11 @@
+using LouisAgent.Web.Chats.Calls.Windows;
 using LouisAgent.Web.Api;
 using LouisAgent.Web.Chats;
 
 namespace LouisAgent.Web.Controls.Widget.Door;
 
 /// <summary>
-/// Which window on a page shows which agent (F127.4.2): a showroom's live window says the business it shows, and the
+/// Which window on a page shows which agent: a showroom's live window says the business it shows, and the
 /// guide's widget hands it an ask to that business, so the visitor watches the talk in the business's own window and
 /// carries on there.
 /// </summary>
@@ -19,14 +20,14 @@ public sealed class AgentWindows
     private readonly Dictionary<string, Func<Task<Page?>>> _shown = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Raised with an ask to an agent a window shows: the window takes the talk.</summary>
-    public event Action<Block>? Asked;
+    public event Action<WindowAsk>? Asked;
 
     /// <summary>Raised as the guide's stream moves on, so a window showing an ask's talk draws again.</summary>
     public event Action? Moved;
 
     /// <summary>
     /// A window shows this agent until the returned handle is disposed; <paramref name="page"/> reads the page it sits
-    /// in, as its own message would send it (FX134).
+    /// in, as its own message would send it.
     /// </summary>
     public IDisposable Show(string identity, Func<Task<Page?>>? page = null)
     {
@@ -38,7 +39,7 @@ public sealed class AgentWindows
     public bool Shows(string identity) => _shown.ContainsKey(identity);
 
     /// <summary>
-    /// The page each window sits in, read now, for the guide's message to carry (FX134); a window that reads none is
+    /// The page each window sits in, read now, for the guide's message to carry; a window that reads none is
     /// left out.
     /// </summary>
     public async Task<IReadOnlyList<WindowPage>> PagesAsync()
@@ -53,17 +54,18 @@ public sealed class AgentWindows
     /// <summary>
     /// Hands an ask to the window that shows its agent, when one does; any other call stays the guide's.
     /// </summary>
-    public bool Take(Block call)
+    public bool Take(Block call, string? secret)
     {
         if (call.ToolName != Delegation.AskToolName || Delegation.From(call) is not { } ask) return false;
         if (!Shows(ask.Agent)) return false;
         // The asker's chat says where the answer is, instead of drawing the talk twice.
         call.InWindow = true;
-        Asked?.Invoke(call);
+        var asked = new WindowAsk(call, secret);
+        Asked?.Invoke(asked);
         return true;
     }
 
-    /// <summary>Raised with a place the guide showed on the page, and its turn (F160).</summary>
+    /// <summary>Raised with a place the guide showed on the page, and its turn.</summary>
     public event Action<string, int>? Turned;
 
     /// <summary>

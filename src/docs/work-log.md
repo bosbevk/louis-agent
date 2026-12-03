@@ -17,12 +17,12 @@
 | Kind | Done | Open |
 |---|---|---|
 | Features (`F`) | 196 | 79 |
-| Fixes (`FX`) | 308 | 11 |
+| Fixes (`FX`) | 314 | 9 |
 | Cleanups (`CL`) | 60 | 33 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
 
-## Open (123)
+## Open (121)
 
 The open rows are in build order. The focus is the framework, getting it ready for the bill checker, its first app,
 as [the roadmap](../../ROADMAP.md) says, and Puls is sidelined until further notice. So the framework's track and
@@ -37,9 +37,7 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 
 | Id | What | Phase |
 |---|---|---|
-| FX326 | CreateSkill's `example` has no type in its schema and `parameters` is text described as an object, so the model sends the example as text (refused without its own problems) and the parameters as an object (a binding error): both become JSON objects typed in the schema, and either sent as text is said precisely | Now, first after F41 |
 | FX327 | The demo's compose stack gives its API's self-peer no `Agent:DefaultPeerApiKey`, so every `AskAgent` the triage agent sends its investigator in the container gets 401 | Now, after FX326 |
-| FX305 | A chat answers only to who opened it: every chat route checks the caller against its opener | Now, after F41 |
 | FX310 | The lock rule's test sees all of the rule: top-level statements, Monitor, a blocking SemaphoreSlim.Wait() | Now, after FX309 |
 | F42 | Safety and audit; its audit line the one record of what an agent did | Now, after F41, before F39 |
 | F39 | Orchestration, Part A: delegation, typed results, a decision in code, hand-off, one policy | Now, after F42 |
@@ -362,10 +360,16 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (308 done)
+## Fixes (314 done)
 
 | Id | When | What |
 |---|---|---|
+| FX326 | 2026-12-03 | CreateSkill's parameters and example are typed objects in the schema, and either sent as text is a problem of its own field; the trap eval drafts cleanly in four calls, one per stage, in every repeat (was 5.3) |
+| FX329 | 2026-12-03 | One process owns the skills: the API alone opens the skills folder, every other host asks it over `/v1/skills` and runs a snapshot of the version a hash names, failing closed; the skills in a volume only the API mounts, seeded once; every child runs as `Agent:Scripts:RunAs` with no key in its environment (ADR 0141) |
+| FX305 | 2026-12-02 | A chat answers only to who opened it: every chat route finds it for its caller, the key, its person or its visitor's secret, and anyone else gets 404 |
+| FX328 | 2026-12-02 | Every engine of a host shares one skills library, so one lock guards a draft's check and act, and an approval reaches every engine |
+| FX331 | 2026-12-02 | The skill door's arguments are typed as a JSON object in the schema, with no default that says null |
+| FX330 | 2026-12-02 | The work log's tests read it with LF line endings, so a Windows checkout's CRLF no longer fails them |
 | FX325 | 2026-12-02 | An overview card's code name breaks after its commas onto pills inside its card, and a title under its badge stands clear of them |
 | FX321 | 2026-12-02 | The appsettings golden and the blank-settings test refuse two settings types on one section, naming both, instead of keeping one |
 | FX320 | 2026-12-02 | A blank Rider endpoint is Rider's default port, and Rider's settings are bound and checked at start like every part's |

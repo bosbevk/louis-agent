@@ -1,3 +1,4 @@
+using LouisAgent.Api.Sessions.Owners;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Api.Contracts;
 using LouisAgent.Api.Endpoints.Routing;
@@ -57,9 +58,9 @@ internal sealed class ApprovalHandlers(AgentHostContext host)
     /// Every request for approval the chat asked, each with where it stands and what it came to, the engine's truth a
     /// client's cards show: 404 for an unknown session, 409 while a turn runs.
     /// </summary>
-    public async Task<StatesAnswer> States(string id, AgentSessions sessions)
+    public async Task<StatesAnswer> States(string id, AgentSessions sessions, HttpContext http)
     {
-        if (await sessions.GetAsync(id) is not { } session) return RefuseUnknownSession(id);
+        if (await sessions.GetAsync(id, SessionCaller.Of(http)) is not { } session) return RefuseUnknownSession(id);
         // Read under the turn's lock, so a snapshot never shows a turn halfway through changing it.
         if (!session.TryWhileIdle(() => session.Engine.ApprovalStates(session.Conversation), out var states))
             return SessionHandlers.RefuseBusy(session);
@@ -72,9 +73,9 @@ internal sealed class ApprovalHandlers(AgentHostContext host)
     /// has its answer already.
     /// </summary>
     public async Task<AnswerAnswer> Answer(string id, string requestId, ApprovalAnswerRequest request,
-        AgentSessions sessions)
+        AgentSessions sessions, HttpContext http)
     {
-        if (await sessions.GetAsync(id) is not { } session) return RefuseUnknownSession(id);
+        if (await sessions.GetAsync(id, SessionCaller.Of(http)) is not { } session) return RefuseUnknownSession(id);
         if (session.FromAVisitor) return RefuseVisitor();
         // The answer is parsed once, where it enters, by its wire name.
         if (!SettingChoice.TryParse(request.Answer, out ApprovalChoice? named) || named is not { } choice)
@@ -99,7 +100,7 @@ internal sealed class ApprovalHandlers(AgentHostContext host)
     /// </summary>
     public async Task<TurnAnswer> GoOn(string id, AgentSessions sessions, OpenDoor door, HttpContext http)
     {
-        if (await sessions.GetAsync(id) is not { } session) return RefuseUnknownSession(id);
+        if (await sessions.GetAsync(id, SessionCaller.Of(http)) is not { } session) return RefuseUnknownSession(id);
         if (session.FromAVisitor) return RefuseVisitor();
         if (!session.TryStartTurn(http.RequestAborted, out var turn)) return SessionHandlers.RefuseBusy(session);
         // Asked while the turn's lock is held, so two requests to go on can't both find the answers whole.
@@ -127,9 +128,9 @@ internal sealed class ApprovalHandlers(AgentHostContext host)
     /// isn't the one waiting.
     /// </summary>
     public async Task<DecisionAnswer> Decide(string id, string name, SkillDecisionRequest request,
-        AgentSessions sessions)
+        AgentSessions sessions, HttpContext http)
     {
-        if (await sessions.GetAsync(id) is not { } session) return RefuseUnknownSession(id);
+        if (await sessions.GetAsync(id, SessionCaller.Of(http)) is not { } session) return RefuseUnknownSession(id);
         if (session.FromAVisitor) return RefuseVisitor();
         // The decision is parsed once, where it enters, by its wire name.
         if (!SettingChoice.TryParse(request.Decision, out SkillDecision? named) || named is not { } decision)
@@ -137,9 +138,9 @@ internal sealed class ApprovalHandlers(AgentHostContext host)
         if (HashMissing(request, decision))
             return ApiErrors.BadRequest(MessageText.Format(ApiApprovalText.SkillHashMissing));
         // Held under the turn's lock, as an answer is, so a decision never meets a turn halfway.
-        if (!session.TryWhileIdle(
-                () => session.Engine.DecideSkill(session.Conversation, name, decision, request.Hash), out var receipt))
-            return SessionHandlers.RefuseBusy(session);
+        var receipt = await session.WhileIdleAsync(() =>
+            session.Engine.DecideSkillAsync(session.Conversation, name, decision, request.Hash, http.RequestAborted));
+        if (receipt is null) return SessionHandlers.RefuseBusy(session);
 
         return receipt.Status switch
         {

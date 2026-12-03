@@ -23,4 +23,8 @@ public enum SkillLogMessage
         "src/engine/LouisAgent.Core/Prompts and rebuild")]
     [Holes(typeof(BuiltInCopyIgnoredHoles))]
     BuiltInCopyIgnored,
+
+    [Description("The approved skills weren't read again from their owner: {Reason}")]
+    [Holes(typeof(SkillsUnreachableHoles))]
+    SkillsNotRefreshed,
 }

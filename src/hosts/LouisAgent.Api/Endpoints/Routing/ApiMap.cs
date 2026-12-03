@@ -8,6 +8,7 @@ using LouisAgent.Api.Endpoints.Git.Changes;
 using LouisAgent.Api.Endpoints.Git.Commits;
 using LouisAgent.Api.Endpoints.Info;
 using LouisAgent.Api.Endpoints.Sessions;
+using LouisAgent.Api.Endpoints.Skills;
 using LouisAgent.Api.Endpoints.Workspace;
 using LouisAgent.Api.Messages;
 using LouisAgent.Api.Messages.Holes.Routes;
@@ -94,6 +95,7 @@ internal static class ApiMap
         v1.MapGitCommits();
         v1.MapGitBranches();
         v1.MapSessions(host);
+        v1.MapSkills();
 
         // A /v1 path no route matches is the API's JSON 404, not the web app's page (which the fallback outside /v1
         // would serve).

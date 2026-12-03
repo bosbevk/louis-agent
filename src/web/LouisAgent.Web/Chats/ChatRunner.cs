@@ -157,12 +157,7 @@ public sealed class ChatRunner(
             try
             {
                 string sessionId = await openSession();
-                Chat = new Chat
-                {
-                    SessionId = sessionId,
-                    Title = title ?? _words.WriteTitle(message, attachments)
-                };
-                store.Chats.Insert(0, Chat);
+                Chat = store.Open(sessionId, title ?? _words.WriteTitle(message, attachments));
                 SessionOpened?.Invoke(sessionId);
             }
             catch (Exception ex)

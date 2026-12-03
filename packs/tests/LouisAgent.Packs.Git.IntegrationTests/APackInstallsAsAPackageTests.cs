@@ -17,13 +17,14 @@ public class APackInstallsAsAPackageTests
     public void AConsoleApp_RunsAPackFromAPackage_WithoutTheEngine()
     {
         Outside.Tool(
-            ProcessRunner.Run("dotnet", ["--version"], Path.GetTempPath(), TimeSpan.FromMinutes(1)).ExitCode == 0,
+            ProcessRunner.Run("dotnet", ["--version"], Path.GetTempPath(), TimeSpan.FromMinutes(1), ChildAccount.Host)
+                .ExitCode == 0,
             "the .NET SDK isn't on this machine");
         string root = Directory.CreateTempSubdirectory("pack-proof-").FullName;
         try
         {
             // The three packages, into a feed of their own, at the 1.0.0 the app asks for: MinVer versions every
-            // package from its tags (F166.2), so the version is said here, as a release's tag would say it (FX218).
+            // package from its tags, so the version is said here, as a release's tag would say it.
             string feed = Directory.CreateDirectory(Path.Combine(root, "feed")).FullName;
             foreach (string project in new[]
                      {
@@ -82,5 +83,5 @@ public class APackInstallsAsAPackageTests
     /// minutes, and that worker holds our output pipe open, so the run doesn't end until the worker does.
     /// </summary>
     private static ProcessRunner.Result Run(string folder, params string[] arguments) =>
-        ProcessRunner.Run("dotnet", [.. arguments, "-nodeReuse:false"], folder, Build);
+        ProcessRunner.Run("dotnet", [.. arguments, "-nodeReuse:false"], folder, Build, ChildAccount.Host);
 }

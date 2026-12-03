@@ -87,5 +87,7 @@ $lines = foreach ($key in $secrets.Keys) {
     Assert-Plain $key $secrets[$key]
     "$($key.Replace(':', '__'))=$($secrets[$key])"
 }
+# The hosts that aren't the API ask it for their skills, and send it its own key.
+if ($secrets.Contains('Api:ApiKey')) { $lines = @($lines) + "Agent__SkillAuthorityApiKey=$($secrets['Api:ApiKey'])" }
 [System.IO.File]::WriteAllText($Target, (@($lines) -join "`n") + "`n", [System.Text.UTF8Encoding]::new($false))
 Write-Host "${Target}: $($secrets.Count) secret(s) from the store $Store, values not shown."

@@ -171,7 +171,7 @@ public class DisplayCurrencyTests
     /// off in tests), and the engine's usage lines and /usage are in it.
     /// </summary>
     [Test]
-    public void AgentHostBuild_HostCultureEnZa_EveryLineInRands()
+    public async Task AgentHostBuild_HostCultureEnZa_EveryLineInRands()
     {
         AgentOptions agent = TestPaths.Agent();
         agent.HostCulture = "en-ZA";
@@ -194,7 +194,7 @@ public class DisplayCurrencyTests
 
         string money = UsageText.Money(0.0066m, "USD", host.Display);
         Assert.That(session.EndTurn([charged]), Does.EndWith($"· {money} · session {money}").And.Contain("· R"));
-        Assert.That(host.Engine.HandleUserCommand("/usage", [charged]),
+        Assert.That(await host.Engine.HandleUserCommandAsync("/usage", [charged]),
             Does.Contain($"- rate: {rate.ToString("0.####", CultureInfo.InvariantCulture)} ZAR/USD"));
     }
 

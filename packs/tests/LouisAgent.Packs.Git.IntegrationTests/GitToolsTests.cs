@@ -5,11 +5,11 @@ using LouisAgent.Packs.Git.Running;
 
 namespace LouisAgent.Packs.Git.IntegrationTests;
 
-// FX19: every git call takes a list, the model's values come after --end-of-options (paths after --), a value that
-// starts with "-" is refused before git runs, and SetConfig sets only user.name and user.email. Run on real git in a
-// repository made for each test, with a bare repository beside it as origin; skipped when git isn't installed. The
-// happy paths pin each command's exact form: --end-of-options needs git 2.24, and a command that refuses it would
-// show here, not in a chat.
+/// <summary>
+/// Every git call takes a list, the model's values come after <c>--end-of-options</c> (paths after <c>--</c>), a value
+/// that starts with "-" is refused before git runs, and SetConfig sets only user.name and user.email. Run on real git
+/// in a repository made for each test, with a bare one beside it as origin; skipped when git isn't installed.
+/// </summary>
 [Category("Integration")]
 public class GitToolsTests
 {
@@ -37,14 +37,14 @@ public class GitToolsTests
         // Git for Windows sets core.autocrlf globally; the file contents compared here must come back as written.
         Git(_repo, "config", "core.autocrlf", "false");
         // No housekeeping in the background: git starts it by itself after a commit or a push, and its lock file going
-        // away mid-teardown failed the delete on CI (FX212).
+        // away mid-teardown would fail the delete.
         Git(_repo, "config", "maintenance.auto", "false");
         Git(_repo, "config", "gc.auto", "0");
         Git(_origin, "init", "-q", "--bare", "-b", "main");
         Git(_origin, "config", "maintenance.auto", "false");
         Git(_origin, "config", "gc.auto", "0");
         Commit("readme.md", "Hallo\n", "Begin die projek");
-        var git = new GitRunner(_repo);
+        var git = new GitRunner(_repo, ChildAccount.Host);
         _changes = new GitChangeTools(git);
         _branches = new GitBranchTools(git);
         _remotes = new GitRemoteTools(git);
@@ -62,7 +62,7 @@ public class GitToolsTests
     }
 
     private static ProcessRunner.Result Git(string repo, params string[] args) =>
-        ProcessRunner.Run("git", args, repo, TimeSpan.FromSeconds(30));
+        ProcessRunner.Run("git", args, repo, TimeSpan.FromSeconds(30), ChildAccount.Host);
 
     private string Out(params string[] args) => Git(_repo, args).Output.Trim();
 
@@ -201,7 +201,7 @@ public class GitToolsTests
     // ---- Each command's form, pinned on real git ----
 
     /// <summary>
-    /// Switching names a branch, never a file (FX107): with no branch of that name and a file that has it, the switch
+    /// Switching names a branch, never a file: with no branch of that name and a file that has it, the switch
     /// is refused and the file keeps its change. `git checkout` would have thrown the change away, and on git 2.43,
     /// the API image's, it refused `--end-of-options` altogether, so a reviewer could not reach the coder's branch.
     /// </summary>

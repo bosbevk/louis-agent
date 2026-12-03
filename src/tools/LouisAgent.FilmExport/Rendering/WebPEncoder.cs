@@ -1,6 +1,7 @@
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Tools;
 using LouisAgent.FilmExport.Messages;
+using LouisAgent.FilmExport.Messages.Holes.Encoder;
 
 namespace LouisAgent.FilmExport.Rendering;
 
@@ -46,10 +47,11 @@ public static class WebPEncoder
     /// <summary>Runs <c>docker</c>, and throws with its own words if it fails.</summary>
     private static void Run(IReadOnlyList<string> arguments, string folder)
     {
-        var result = ProcessRunner.Run("docker", arguments, folder, Limit);
-        if (result.ExitCode != 0)
-            throw new InvalidOperationException(
-                MessageText.Format(FilmExportUserText.EncodeFailed, new { result.Output }));
+        var result = ProcessRunner.Run("docker", arguments, folder, Limit, ChildAccount.Host);
+        if (result.ExitCode == 0) return;
+
+        var failed = new EncodeFailedHoles(result.Output);
+        throw new InvalidOperationException(MessageText.Format(FilmExportUserText.EncodeFailed, failed));
     }
 
     /// <summary>A path with forward slashes, the way Docker reads a mount on either system.</summary>

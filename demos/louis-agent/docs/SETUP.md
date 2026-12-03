@@ -31,11 +31,13 @@ says what each one is.
 
 ## First run
 
-Put your keys in the store once: the model's key, and a key of your own that a client sends to the API.
+Put your keys in the store once: the model's key, a key of your own that a client sends to the API, and that same
+key again for the terminal, Rider's agent and the MCP server, which ask the API for every skill in a local run.
 
 ```bash
 dotnet user-secrets set "Llm:Profiles:anthropic:ApiKey" "your key" --id louis-agent
 dotnet user-secrets set "Api:ApiKey" "a key of your own" --id louis-agent
+dotnet user-secrets set "Agent:SkillAuthorityApiKey" "the same key as Api:ApiKey" --id louis-agent
 ```
 
 Then copy compose's values, and point `REPOSITORIES_PATH` in `.env` at the folder that holds your repositories (for

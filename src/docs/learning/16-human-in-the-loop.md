@@ -287,9 +287,11 @@ F41.2 made a skill the agent writes wait for a person. It left one gap: the deci
 it. If the agent drafted it again between the card and the click, the person approved files they had never seen. So
 an approval now carries the version it is for.
 
-**The version is the content.** Each waiting draft has a hash, a SHA-256 over its name, its `SKILL.md`, its parameters
-and its script, each part after its length so text moved from one to the next is a different draft. The example it
-was proved with is left out, since the person decides what the skill does, not how it was tried. That is the version
+**The version is the content.** Each waiting draft has a hash, a SHA-256 over its name and every file a run of it
+carries: its `SKILL.md`, its parameters, its script and any file beside them, such as a module the script imports.
+Each file goes in by its path and then its bytes, each after its length, so a file renamed, or text moved from one to
+the next, is a different draft. The example it was proved with is left out, since the person decides what the skill
+does, not how it was tried. That is the version
 number of Fowler's Optimistic Offline Lock, taken from the content the way an HTTP entity tag is, so nothing counts
 versions and two drafts with the same files are the same version. The API's `skill_drafted` event carries it, the
 card keeps it and sends it back, and the card says where to read the whole draft: `/skills <name>` shows the three

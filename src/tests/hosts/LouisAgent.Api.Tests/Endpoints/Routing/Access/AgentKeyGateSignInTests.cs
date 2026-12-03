@@ -33,15 +33,19 @@ public class AgentKeyGateSignInTests
         });
         app.UseAgentKey(Key);
         app.MapGet("/v1/ping", () => "pong");
+        app.MapGet(HostKeyPath, () => "pong").WithAccess(RouteAccess.HostKey);
         await app.StartAsync();
         return app;
     }
 
+    /// <summary>A route only the agent's key opens, as the routes other hosts call are.</summary>
+    private const string HostKeyPath = "/v1/host-only";
+
     private static async Task<HttpStatusCode> CallAsync(bool signedIn, string? requestedWith = null,
-        string? apiKey = null)
+        string? apiKey = null, string path = "/v1/ping")
     {
         await using var app = await StartAsync(signedIn);
-        using var request = new HttpRequestMessage(HttpMethod.Get, "/v1/ping");
+        using var request = new HttpRequestMessage(HttpMethod.Get, path);
         if (requestedWith is not null) request.Headers.Add(HostAuth.RequestedWithHeader, requestedWith);
         if (apiKey is not null) request.Headers.Add("x-api-key", apiKey);
         using var response = await app.GetTestClient().SendAsync(request);
@@ -63,6 +67,22 @@ public class AgentKeyGateSignInTests
     public async Task TheHeaderAlone_IsRefused() =>
         Assert.That(await CallAsync(signedIn: false, requestedWith: HostAuth.RequestedWithWeb),
             Is.EqualTo(HttpStatusCode.Unauthorized));
+
+    /// <summary>A route only the key opens refuses a signed-in person, even on the app's own call.</summary>
+    [Test]
+    public async Task AHostKeyRoute_RefusesASignedInPerson_AndTakesTheKey()
+    {
+        var signedIn = await CallAsync(signedIn: true, requestedWith: HostAuth.RequestedWithWeb, path: HostKeyPath);
+        var keyed = await CallAsync(signedIn: false, apiKey: Key, path: HostKeyPath);
+        var neither = await CallAsync(signedIn: false, path: HostKeyPath);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(signedIn, Is.EqualTo(HttpStatusCode.Unauthorized));
+            Assert.That(keyed, Is.EqualTo(HttpStatusCode.OK));
+            Assert.That(neither, Is.EqualTo(HttpStatusCode.Unauthorized));
+        });
+    }
 
     [Test]
     public async Task TheKey_StillGetsThrough_SignedInOrNot() =>

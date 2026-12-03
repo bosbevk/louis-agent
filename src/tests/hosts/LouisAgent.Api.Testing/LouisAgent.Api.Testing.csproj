@@ -31,6 +31,8 @@
     <InternalsVisibleTo Include="LouisAgent.Api.Evals.Testing" />
     <!-- F7.1: the budget routes' tests run on the API in memory too. -->
     <InternalsVisibleTo Include="LouisAgent.Api.Budgets.Tests" />
+    <!-- The skills' owner in a process of its own, which the cross-process tests start. -->
+    <InternalsVisibleTo Include="LouisAgent.Skills.TestHost" />
   </ItemGroup>
 
   <ItemGroup>

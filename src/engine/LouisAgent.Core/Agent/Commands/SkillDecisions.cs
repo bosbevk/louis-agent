@@ -19,7 +19,7 @@ namespace LouisAgent.Core.Agent.Commands;
 /// One operation, two ways in: the buttons and the typed commands call this and nothing else, so neither has rules of
 /// its own, and a decision repeated through either is refused the same way, the draft no longer being one.
 /// </remarks>
-internal sealed class SkillDecisions(Func<SkillLibrary> library)
+internal sealed class SkillDecisions(Func<ISkillLibrary> library)
 {
     /// <summary>Takes the decision, or says why it can't, the person's words either way.</summary>
     /// <param name="chat">The chat the decision was made in; none for a decision made outside one.</param>
@@ -29,18 +29,21 @@ internal sealed class SkillDecisions(Func<SkillLibrary> library)
     /// The hash of the version the person was shown; an approval or a keep holds only for that version, and a
     /// rejection needs none, since dropping a draft keeps nothing unread.
     /// </param>
-    public SkillDecisionReceipt Decide(Conversation? chat, string name, SkillDecision decision, string? hash) =>
+    /// <param name="cancellationToken">Ends the wait for the skills' owner.</param>
+    public Task<SkillDecisionReceipt> DecideAsync(Conversation? chat, string name, SkillDecision decision,
+        string? hash, CancellationToken cancellationToken) =>
         decision switch
         {
-            SkillDecision.Approved => Approve(chat, name, hash),
-            SkillDecision.Rejected => Reject(chat, name),
-            _ => KeepForThisChat(chat, name, hash)
+            SkillDecision.Approved => ApproveAsync(chat, name, hash, cancellationToken),
+            SkillDecision.Rejected => RejectAsync(chat, name, cancellationToken),
+            _ => KeepForThisChatAsync(chat, name, hash, cancellationToken)
         };
 
     /// <summary>The draft approved for every chat, the chat told; refused when another version waits.</summary>
-    private SkillDecisionReceipt Approve(Conversation? chat, string name, string? hash)
+    private async Task<SkillDecisionReceipt> ApproveAsync(Conversation? chat, string name, string? hash,
+        CancellationToken cancellationToken)
     {
-        var status = library().Approve(name, hash);
+        var status = await library().ApproveAsync(name, hash, cancellationToken);
         if (status != SkillDecisionStatus.Decided) return Refused(status, name);
 
         var approved = new DraftApprovedHoles(name);
@@ -49,9 +52,10 @@ internal sealed class SkillDecisions(Func<SkillLibrary> library)
     }
 
     /// <summary>The draft dropped, whichever version waits, the chat told; refused when none waits.</summary>
-    private SkillDecisionReceipt Reject(Conversation? chat, string name)
+    private async Task<SkillDecisionReceipt> RejectAsync(Conversation? chat, string name,
+        CancellationToken cancellationToken)
     {
-        var status = library().Reject(name);
+        var status = await library().RejectAsync(name, cancellationToken);
         if (status != SkillDecisionStatus.Decided) return Refused(status, name);
 
         var rejected = new DraftRejectedHoles(name);
@@ -63,12 +67,16 @@ internal sealed class SkillDecisions(Func<SkillLibrary> library)
     /// The version shown kept for the chat that made it; refused when no draft has the name, when this chat didn't
     /// make it, or when another version waits.
     /// </summary>
-    private SkillDecisionReceipt KeepForThisChat(Conversation? chat, string name, string? hash)
+    private async Task<SkillDecisionReceipt> KeepForThisChatAsync(Conversation? chat, string name, string? hash,
+        CancellationToken cancellationToken)
     {
-        if (!library().IsDraft(name)) return Refused(SkillDecisionStatus.NoDraft, name);
-        if (chat is null || !MadeTheWaitingDraft(chat, name)) return Refused(SkillDecisionStatus.NotThisChats, name);
+        var waiting = await library().HashOfAsync(name, cancellationToken);
+        if (waiting is null) return Refused(SkillDecisionStatus.NoDraft, name);
+        if (chat is null || !MadeTheWaitingDraft(chat, name, waiting))
+            return Refused(SkillDecisionStatus.NotThisChats, name);
 
-        var status = library().Keep(name, hash, kept => chat.KeepForThisChat(name, kept));
+        var status = await library().KeepAsync(name, hash, kept => chat.KeepForThisChat(name, kept),
+            cancellationToken);
         if (status != SkillDecisionStatus.Decided) return Refused(status, name);
 
         var decided = new DraftDecidedHoles(name);
@@ -82,9 +90,9 @@ internal sealed class SkillDecisions(Func<SkillLibrary> library)
     /// The version waiting is this chat's: it waits on it, or it is the very version the chat kept, never another
     /// chat's newer draft of the name.
     /// </summary>
-    private bool MadeTheWaitingDraft(Conversation chat, string name) =>
+    private static bool MadeTheWaitingDraft(Conversation chat, string name, SkillDraftHash waiting) =>
         chat.DraftsAwaitingDecision.Contains(name) ||
-        (chat.Drafts.TryGetValue(name, out var kept) && kept == library().HashOf(name));
+        (chat.Drafts.TryGetValue(name, out var kept) && kept == waiting);
 
     /// <summary>
     /// A decision taken: the draft is no longer this chat's to wait on, and its model reads the note on its next turn,

@@ -21,6 +21,8 @@ using LouisAgent.Core.Agent.Tools;
 using LouisAgent.Core.Agent.Turns.Guards;
 using LouisAgent.Core.Prompting;
 using LouisAgent.Core.Prompting.Headers.Agent.Library;
+using LouisAgent.Core.Prompting.Headers.Agent.Library.Owner;
+using LouisAgent.Core.Prompting.Headers.Agent.Running;
 using LouisAgent.Core.Usage.Records;
 using LouisAgent.Core.Usage.Sessions;
 using Microsoft.Extensions.AI;
@@ -117,6 +119,12 @@ public sealed class AgentEngine
     public string? SkillsDirectory { get; }
 
     /// <summary>
+    /// The skills this engine reaches, kept by their owner, which the host's engines share: what the skills' routes
+    /// serve on the host that owns them.
+    /// </summary>
+    public ISkillLibrary Skills => _skills.Library;
+
+    /// <summary>
     /// Reasoning effort for each turn (the model's thinking is streamed to hosts); null disables thinking.
     /// </summary>
     public ReasoningEffort? Thinking { get; }
@@ -150,7 +158,10 @@ public sealed class AgentEngine
         chatClient = search.Around(chatClient);
         _staleThinking = parts.StaleThinking ?? StripStaleThinking.Instance;
         _registry = new ToolRegistry(SupportsTools, parts.Replay);
-        _skills = new EngineSkills(WorkspaceRoot, SkillsDirectory, Display, Limits.Host, options.Scripts);
+        var library = parts.SharedSkills ??
+                      SkillLibrary.ReadWhenNeeded(SkillsDirectory,
+                          SkillRunner.For(WorkspaceRoot, options.Scripts, Limits.Host));
+        _skills = new EngineSkills(WorkspaceRoot, library, Display, Limits.Host, options.Scripts);
 
         _guards = new ToolCallGuards(_registry,
             ChatPipeline.BuildSummaryClient(chatClient, parts.UsageSink, parts.UsageMapper, parts.Replay),
@@ -260,19 +271,21 @@ public sealed class AgentEngine
     /// /approve and /reject decide through the same operation. An approval or a keep holds only for the version whose
     /// hash it carries.
     /// </summary>
-    public SkillDecisionReceipt DecideSkill(Conversation conversation, string name, SkillDecision decision,
-        string? hash) =>
-        _skills.Decisions.Decide(conversation, name, decision, hash);
+    public Task<SkillDecisionReceipt> DecideSkillAsync(Conversation conversation, string name,
+        SkillDecision decision, string? hash, CancellationToken cancellationToken = default) =>
+        _skills.Decisions.DecideAsync(conversation, name, decision, hash, cancellationToken);
 
     /// <summary>The hash of the draft waiting by this name, the version a decision about it holds for.</summary>
-    public string? DraftHash(string name) => _skills.Library.HashOf(name)?.Value;
+    public async Task<string?> DraftHashAsync(string name, CancellationToken cancellationToken = default) =>
+        (await _skills.Library.HashOfAsync(name, cancellationToken))?.Value;
 
     /// <summary>
     /// What a waiting draft does, as its maker wrote it, with the hash of that version, for the card that asks about
     /// it; none when no draft has the name.
     /// </summary>
-    public WaitingDraft? DraftWaiting(string name) =>
-        _skills.Library.ReadDraft(name, (draft, hash) => new WaitingDraft(draft.Description, hash.Value));
+    public Task<WaitingDraft?> DraftWaitingAsync(string name, CancellationToken cancellationToken = default) =>
+        _skills.Library.ReadDraftAsync(name, (draft, hash) => new WaitingDraft(draft.Description, hash.Value),
+            cancellationToken);
 
     /// <summary>
     /// The turn the kept answers send, once every request has its answer, streamed as a prompt's is: the approved
@@ -339,7 +352,8 @@ public sealed class AgentEngine
     /// Reads the skills folder again (the <c>ReloadSkills</c> tool), so a skill dropped in by hand is reachable now and
     /// listed in the next chat.
     /// </summary>
-    public string ReloadSkills() => _skills.Reload.ReloadSkills();
+    public Task<string> ReloadSkillsAsync(CancellationToken cancellationToken = default) =>
+        _skills.Reload.ReloadSkills(cancellationToken);
 
     /// <summary>
     /// Handles commands typed by the user (never exposed to the model): /skills, /skills &lt;Name&gt;,
@@ -353,9 +367,10 @@ public sealed class AgentEngine
     /// <param name="chat">
     /// The chat the command was typed in, which tells its model what /approve or /reject did.
     /// </param>
-    public string? HandleUserCommand(string input, IReadOnlyList<UsageRecord>? sessionUsage = null,
-        Conversation? chat = null) =>
-        _skills.Commands.Handle(input, sessionUsage, chat);
+    /// <param name="cancellationToken">Ends the wait for the skills' owner.</param>
+    public Task<string?> HandleUserCommandAsync(string input, IReadOnlyList<UsageRecord>? sessionUsage = null,
+        Conversation? chat = null, CancellationToken cancellationToken = default) =>
+        _skills.Commands.HandleAsync(input, sessionUsage, chat, cancellationToken);
 
     /// <summary>
     /// What the model is sent must be the same bytes on every machine. Text read from the skill files, and a

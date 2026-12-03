@@ -1,6 +1,10 @@
-namespace LouisAgent.Orchestrator.Messages;
-
 using System.ComponentModel;
+using LouisAgent.Abstractions.Messages;
+using LouisAgent.Orchestrator.Messages.Holes.BackToMain;
+using LouisAgent.Orchestrator.Messages.Holes.Repository;
+using LouisAgent.Orchestrator.Messages.Holes.Runs;
+
+namespace LouisAgent.Orchestrator.Messages;
 
 /// <summary>What the orchestrator's tools return to its model, and the messages they send louis-agent.</summary>
 public enum OrchestratorToolMessage
@@ -21,6 +25,7 @@ public enum OrchestratorToolMessage
     InvalidBranchName,
 
     [Description("Error: unknown method '{Method}'. Known: {Known}.")]
+    [Holes(typeof(UnknownMethodHoles))]
     UnknownMethod,
 
     [Description("Escalated {ErrorId} to the {Team} team.")]
@@ -36,15 +41,19 @@ public enum OrchestratorToolMessage
     CheckBranchCheckedOut,
 
     [Description("HEAD is {Branch}")]
+    [Holes(typeof(CheckHeadIsHoles))]
     CheckHeadIs,
 
     [Description("commit is on {Branch}")]
+    [Holes(typeof(CheckCommitOnBranchHoles))]
     CheckCommitOnBranch,
 
     [Description("commit is not on {Branch}")]
+    [Holes(typeof(CheckCommitNotOnMainHoles))]
     CheckCommitNotOnMain,
 
     [Description("branch starts from the tip of {Branch}")]
+    [Holes(typeof(CheckBranchFromMainTipHoles))]
     CheckBranchFromMainTip,
 
     [Description("commit changes files")]
@@ -54,18 +63,23 @@ public enum OrchestratorToolMessage
     CheckWorkingTreeClean,
 
     [Description("exit code {ExitCode}{TimedOut}\n{Output}")]
+    [Holes(typeof(ExitCodeAndOutputHoles))]
     ExitCodeAndOutput,
 
     [Description("exit code {ExitCode}")]
+    [Holes(typeof(ExitCodeHoles))]
     ExitCode,
 
     [Description("orchestrator: uncommitted changes left on {Branch}")]
+    [Holes(typeof(StashMessageHoles))]
     StashMessage,
 
     [Description("could not stash the uncommitted changes on {Branch}: {Output}")]
+    [Holes(typeof(StashFailedHoles))]
     StashFailed,
 
     [Description("could not check out {Branch}: {Output}")]
+    [Holes(typeof(CheckoutMainFailedHoles))]
     CheckoutMainFailed,
 
     [Description("HTTP {Status}: {Body}")]

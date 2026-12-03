@@ -42,7 +42,9 @@ public sealed class AgentApi(HttpClient http, ChatSettings settings)
                 TimeZone: timeZone, Role: role, Identity: identity)),
         });
         var reply = await response.Content.ReadFromJsonAsync<SessionCreatedReply>(SessionJson.SnakeCase);
-        await MarkMineAsync(reply!.SessionId);
+        // A visitor's chat answers only to the secret it is given once, here.
+        settings.Secrets.Keep(reply!.SessionId, reply.Secret);
+        await MarkMineAsync(reply.SessionId);
         return reply.SessionId;
     }
 
@@ -240,10 +242,12 @@ public sealed class AgentApi(HttpClient http, ChatSettings settings)
         HttpCompletionOption completion = HttpCompletionOption.ResponseContentRead,
         CancellationToken cancellationToken = default)
     {
-        // The admin portal's requests carry its own key, the chat's carry the chat's; and every request says it is
-        // the app's own, which is what lets a signed-in person's cookie count in place of a key.
+        // The admin portal's requests carry its own key, the chat's carry the chat's, and a call to a visitor's chat
+        // its secret; every request says it is the app's own, which lets a signed-in person's cookie count as a key.
         if (settings.KeyFor(request.RequestUri) is { } key && !string.IsNullOrWhiteSpace(key))
             request.Headers.Add("x-api-key", key);
+        if (settings.Secrets.For(request.RequestUri) is { } secret)
+            request.Headers.Add(ApiHeaders.ChatSecret, secret);
         request.Headers.Add(ApiHeaders.RequestedWith, ApiHeaders.RequestedWithWeb);
         var response = await http.SendAsync(request, completion, cancellationToken);
         if (response.IsSuccessStatusCode) return response;

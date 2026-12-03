@@ -1298,6 +1298,83 @@ first link, right after the topic. Letting the row break between its tiles, and 
 chain short enough to fit, so the heading stays on page one. It was found by measuring where each part landed in a
 real browser, not by reading the rules. Skill 18 (testing and shipping: what a visitor sees is checked by seeing it).
 
+## FX305 · An id is a name, not a key
+
+Every route that took a chat's id looked the chat up by that id and nothing else, so anyone who knew or guessed an id
+could read the chat, write to it, cancel it, answer its approvals or delete it. The key gate in front of the API
+didn't help, because a visitor's chat is open to people with no key at all. OWASP puts this first among the API
+risks, as broken object-level authorization: checking that a caller may use the API is not checking that they may
+use this one object. The fix gives each chat an owner as it opens (the key, the person who signed in, or, for a
+visitor, the hash of a secret the API hands them once) and makes the only lookup a route can call one that takes
+the caller, so a new route can't forget to ask. A stranger gets 404, the same answer as for a chat that never was,
+so the answer leaks nothing. The lesson, for safety (skill 15): list every path to a resource, not only the door in
+front of them; a test that calls each route as a stranger is what proves it, and the shape of the code, one lookup
+that needs the caller, is what keeps it proved. The secret lives in the browser's storage, beside the chats, which a
+script injected into the page could read; that is the trade a chat kept in the browser already makes.
+
+## FX328 · A lock guards only what shares it
+
+The skills library checked a draft's hash and then moved it under a lock, and its own race test passed. But each
+engine made its own library, so each had its own lock, and a host with an engine per toolset list had several locks on
+one folder: two engines could each hold their own while one replaced a draft the other was approving. The test raced
+one library against itself, so it couldn't see it. The fix is the shape the usage ledger already had: the host makes
+one and every engine is handed it. The lesson, for testing and shipping (skill 18): a lock's test must build the
+things that share the resource the way the host does, not one instance in a loop. And a lock in one process still
+guards nothing in another, which is FX329's.
+
+## FX331 · A hook sees what its builder shows it, so check what that is
+
+`UseSkill`'s arguments, like `CreateSkill`'s example, were a `JsonElement`, which the schema writes as "anything",
+so the model had to guess whether to send an object or text. The marker FX326 added for a record's property did
+nothing on a method's own parameter, because the hook that builds the schema is never shown a parameter's
+attributes; a probe on the real package proved it before any code was written. So the marked parameters are typed
+by name after the schema is built, through the second hook the package offers. The lesson is about structured
+outputs, skill 5: the schema is the model's contract, and an untyped field in it is a question the model answers by
+guessing.
+
+## FX330 · A test that reads a file reads its line endings too
+
+The work log's tests looked for a heading between two `
+`s. On Linux, and in CI, the file has LF line endings,
+so the heading was found. On a Windows checkout git writes CRLF, so the same text had a `
+` before each `
+`, and
+the test said the heading was missing while it was plainly there. It passed on this machine only while a tool had
+rewritten the file with LF. A test that reads a text file and matches on line breaks says first what line endings
+it reads, with `ReplaceLineEndings("
+")`, as the guides' listing test already did. It's part of keeping tests
+platform-neutral, skill 18, testing and shipping.
+
+## FX326 · A field the schema leaves untyped is a field the model guesses
+
+The skill's example was a `JsonElement`, which the schema writes with no type, and its parameters were text described
+as an object. Loose, the model guessed right; nested beside three strings, it sent the example as text every time, and
+the check that refused it stopped before the example's own problems were listed. The fix says `object` for both in the
+schema, through a marker the engine's schema hook reads, and answers a field sent as text as a problem of its own,
+beside the others in the same round. Measured before and after on the same trap eval: 5.3 calls to a clean draft
+became four, one per stage, in every repeat, and neither field came as text again. The lesson is for structured
+outputs, skill 5: the schema is the model's contract, so every field in it says its type, and the test of a fix to it
+is the count of rounds, predicted before the run and set beside it after.
+
+## FX329 · A lock is only as wide as the process that holds it
+
+FX328 gave every engine of a host one skills library and one lock, which settled the race inside a host. But four
+hosts opened the same skills folder, each with its own library: the API, the MCP server, Rider's server and the
+terminal. A person could read a draft through one while another replaced it and a third ran it. No lock in any of them
+could see the others, and a lock on the file would hold only where every host honours it on one filesystem, which a
+container doesn't promise. So the fix gives the folder one owner, the API, and has every other host ask it over HTTP,
+through a stand-in that behaves like the library and opens no folder (the Proxy and Remote Facade patterns). Every
+decision names the version it is about by its hash, and every run uses a snapshot of that version, cut by the owner
+under its lock. When the owner can't be reached, the stand-in refuses rather than guess.
+
+Two things only a test across real processes found. The owner's client sent its bodies in snake case while the API
+reads ASP.NET's defaults, so a good draft never bound; the in-memory test had only sent a draft refused before that
+field was read. And the race test passed against an owner broken on purpose, because an approved name can't be
+drafted again, so the race ended at the first approval; it only bit once each skill was raced once, half of them
+approved after the newer version was out. The lesson is for safety and security, skill 15, with protocols, skill 11:
+a rule about shared state holds only where one place enforces it, and its test must cross the boundary it is about,
+and be seen failing against code that breaks the rule.
+
 ## FX325 · A size and a drawing that each keep their own numbers drift apart
 
 An overview card is sized in one place and drawn in another. The size said how tall the card is, and the drawing

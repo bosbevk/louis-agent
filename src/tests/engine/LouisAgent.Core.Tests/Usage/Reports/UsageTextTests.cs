@@ -182,12 +182,12 @@ public class UsageTextTests
 
     /// <summary>/usage is answered from the session's records, never by the model.</summary>
     [Test]
-    public void UsageCommand_AnswersFromTheSessionRecords_WithoutTheModel()
+    public async Task UsageCommand_AnswersFromTheSessionRecords_WithoutTheModel()
     {
         var client = new FakeChatClient();
         UsageRecord[] session = [Record(1_000, 0, 100, 0.0015m)];
 
-        string? reply = Engine(client).HandleUserCommand("/usage", session);
+        string? reply = await Engine(client).HandleUserCommandAsync("/usage", session);
 
         Assert.That(reply, Is.EqualTo(UsageText.Summary(session)));
         Assert.That(client.Requests, Is.Empty);
@@ -195,17 +195,17 @@ public class UsageTextTests
 
     /// <summary>/usage is known in any case and with spaces around it.</summary>
     [Test]
-    public void UsageCommand_CaseAndSpacesDontMatter()
+    public async Task UsageCommand_CaseAndSpacesDontMatter()
     {
-        Assert.That(Engine(new FakeChatClient()).HandleUserCommand("  /USAGE ", []),
+        Assert.That(await Engine(new FakeChatClient()).HandleUserCommandAsync("  /USAGE ", []),
             Is.EqualTo("No model requests in this session yet."));
     }
 
     /// <summary>A host that doesn't track usage says so.</summary>
     [Test]
-    public void UsageCommand_HostWithoutUsage_SaysSo()
+    public async Task UsageCommand_HostWithoutUsage_SaysSo()
     {
-        Assert.That(Engine(new FakeChatClient()).HandleUserCommand("/usage"),
+        Assert.That(await Engine(new FakeChatClient()).HandleUserCommandAsync("/usage"),
             Is.EqualTo("Usage isn't tracked in this session."));
     }
 }

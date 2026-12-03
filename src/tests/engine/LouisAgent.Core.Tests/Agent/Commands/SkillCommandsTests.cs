@@ -34,12 +34,12 @@ public class SkillCommandsTests
     /// skills.
     /// </summary>
     [Test]
-    public void Skills_ListsTheDrafts_WithTheirHashesAndExamples_AndTheApproved()
+    public async Task Skills_ListsTheDrafts_WithTheirHashesAndExamples_AndTheApproved()
     {
         var engine = Engine();
 
-        Assert.That(engine.HandleUserCommand("/skills"),
-            Does.Contain("- line-count").And.Contain(Short(engine)).And.Contain("/skills line-count")
+        Assert.That(await engine.HandleUserCommandAsync("/skills"),
+            Does.Contain("- line-count").And.Contain(await ShortAsync(engine)).And.Contain("/skills line-count")
                 .And.Contain("Counts.").And.Contain("\"one two\"").And.Contain("Approved skills: word-count"));
     }
 
@@ -48,29 +48,30 @@ public class SkillCommandsTests
     /// card carries, so the person reads what they approve.
     /// </summary>
     [Test]
-    public void SkillsWithAName_ShowsItsThreeFiles_UnderItsHash()
+    public async Task SkillsWithAName_ShowsItsThreeFiles_UnderItsHash()
     {
         var engine = Engine();
 
-        string? shown = engine.HandleUserCommand("/skills line-count");
+        string? shown = await engine.HandleUserCommandAsync("/skills line-count");
 
-        Assert.That(shown, Does.Contain(Short(engine)).And.Contain("description: Counts.")
-            .And.Contain("Give it a text.").And.Contain("\"properties\": {}").And.Contain("scripts/run.py").And.Contain("print(2)"));
+        Assert.That(shown, Does.Contain(await ShortAsync(engine)).And.Contain("description: Counts.")
+            .And.Contain("Give it a text.").And.Contain("\"properties\": {}").And.Contain("scripts/run.py")
+            .And.Contain("print(2)"));
     }
 
     /// <summary>/skills with a name no draft has says so.</summary>
     [Test]
-    public void SkillsWithAnUnknownName_SaysSo() =>
-        Assert.That(Engine().HandleUserCommand("/skills char-count"),
+    public async Task SkillsWithAnUnknownName_SaysSo() =>
+        Assert.That(await Engine().HandleUserCommandAsync("/skills char-count"),
             Is.EqualTo("No draft named 'char-count' is waiting; /skills lists the drafts."));
 
     /// <summary>Approving a draft with its short hash approves it, and its folder moves up.</summary>
     [Test]
-    public void Approve_WithItsHash_ReachesTheDraft()
+    public async Task Approve_WithItsHash_ReachesTheDraft()
     {
         var engine = Engine();
 
-        string? reply = engine.HandleUserCommand($"/approve line-count {Short(engine)}");
+        string? reply = await engine.HandleUserCommandAsync($"/approve line-count {await ShortAsync(engine)}");
 
         Assert.Multiple(() =>
         {
@@ -81,9 +82,9 @@ public class SkillCommandsTests
 
     /// <summary>Approving with another version's hash is refused, and the draft still waits.</summary>
     [Test]
-    public void Approve_WithTheWrongHash_IsRefused()
+    public async Task Approve_WithTheWrongHash_IsRefused()
     {
-        string? reply = Engine().HandleUserCommand("/approve line-count 00000000");
+        string? reply = await Engine().HandleUserCommandAsync("/approve line-count 00000000");
 
         Assert.Multiple(() =>
         {
@@ -97,9 +98,9 @@ public class SkillCommandsTests
     /// </summary>
     [TestCase("/approve line-count")]
     [TestCase("/approve line-count 4c0e81f")]
-    public void Approve_WithNoHashOrAShortOne_SaysHowItIsTyped(string typed)
+    public async Task Approve_WithNoHashOrAShortOne_SaysHowItIsTyped(string typed)
     {
-        string? reply = Engine().HandleUserCommand(typed);
+        string? reply = await Engine().HandleUserCommandAsync(typed);
 
         Assert.Multiple(() =>
         {
@@ -109,13 +110,14 @@ public class SkillCommandsTests
     }
 
     /// <summary>The short hash of the draft waiting, as the card and /skills show it.</summary>
-    private static string Short(AgentEngine engine) => ShortHash.Of(engine.DraftHash("line-count")!);
+    private static async Task<string> ShortAsync(AgentEngine engine) =>
+        ShortHash.Of((await engine.DraftHashAsync("line-count"))!);
 
     /// <summary>Rejecting a draft deletes it.</summary>
     [Test]
-    public void Reject_ReachesTheDraft()
+    public async Task Reject_ReachesTheDraft()
     {
-        string? reply = Engine().HandleUserCommand("/reject line-count");
+        string? reply = await Engine().HandleUserCommandAsync("/reject line-count");
 
         Assert.Multiple(() =>
         {

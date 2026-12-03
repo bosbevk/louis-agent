@@ -6,7 +6,6 @@ demos/louis-agent/hosts/LouisAgent.Orchestrator/Client/LouisAgentClient.cs
 demos/louis-agent/hosts/LouisAgent.Orchestrator/Comms/CommsLog.cs
 demos/louis-agent/hosts/LouisAgent.Orchestrator/Comms/EventUsage.cs
 demos/louis-agent/hosts/LouisAgent.Orchestrator/Comms/RunSummary.cs
-demos/louis-agent/hosts/LouisAgent.Orchestrator/Tools/Checks/FixChecks.cs
 demos/louis-agent/hosts/LouisAgent.Orchestrator/Tools/FixConversation.cs
 demos/louis-agent/hosts/LouisAgent.Orchestrator/Tools/ServiceTools.cs
 demos/louis-agent/hosts/LouisAgent.Orchestrator/Triage/DecisionRecord.cs
@@ -45,9 +44,6 @@ packs/tests/LouisAgent.Packs.Files.Tests/Documents/ReadDocumentTests.cs
 packs/tests/LouisAgent.Packs.Files.Tests/Documents/ReadTableTests.cs
 packs/tests/LouisAgent.Packs.Files.Tests/WorkspaceOrganiseToolsTests.cs
 packs/tests/LouisAgent.Packs.Files.Web.Tests/Views/FileViewerTests.cs
-packs/tests/LouisAgent.Packs.Git.IntegrationTests/APackInstallsAsAPackageTests.cs
-packs/tests/LouisAgent.Packs.Git.IntegrationTests/GitHistoryTests.cs
-packs/tests/LouisAgent.Packs.Git.IntegrationTests/GitToolsTests.cs
 packs/tests/LouisAgent.Packs.Git.Tests/Running/GitArgumentsTests.cs
 packs/tests/LouisAgent.Packs.Leads.Tests/LeadToolsTests.cs
 packs/tests/LouisAgent.Packs.Leads.Tests/ResendLeadSenderTests.cs
@@ -108,7 +104,6 @@ src/engine/LouisAgent.Abstractions/Tools/EndsTurnAttribute.cs
 src/engine/LouisAgent.Abstractions/Tools/Listing/DirectoryTree.cs
 src/engine/LouisAgent.Abstractions/Tools/Listing/FileSizeText.cs
 src/engine/LouisAgent.Abstractions/Tools/Listing/WorkspaceFilter.cs
-src/engine/LouisAgent.Abstractions/Tools/ProcessRunner.cs
 src/engine/LouisAgent.Core.Anthropic/AnthropicPart.cs
 src/engine/LouisAgent.Core.Anthropic/AnthropicPromptCaching.cs
 src/engine/LouisAgent.Core.Anthropic/AnthropicUsageMapper.cs
@@ -245,7 +240,6 @@ src/engine/LouisAgent.Core/Web/IWebAccess.cs
 src/engine/LouisAgent.Core/Web/WebSetup.cs
 src/engine/LouisAgent.SessionStream/Pacing/WordPace.cs
 src/engine/LouisAgent.SessionStream/StreamErrorKind.cs
-src/engine/LouisAgent.SessionStream/Wire/Replies/SessionCreatedReply.cs
 src/engine/LouisAgent.SessionStream/Wire/Replies/SessionJson.cs
 src/engine/LouisAgent.SessionStream/Wire/Replies/Work/SessionWorkReply.cs
 src/engine/LouisAgent.SessionStream/Wire/Replies/Work/WorkStepKind.cs
@@ -285,8 +279,6 @@ src/hosts/LouisAgent.Acp/Protocol/AcpCapabilities.cs
 src/hosts/LouisAgent.Acp/Protocol/StoppableLineReader.cs
 src/hosts/LouisAgent.Acp/Turns/AcpSession.cs
 src/hosts/LouisAgent.Acp/Turns/ToolCards.cs
-src/hosts/LouisAgent.Api.Budgets/Asks/BudgetAskAdminHandlers.cs
-src/hosts/LouisAgent.Api.Budgets/Asks/BudgetAskHandlers.cs
 src/hosts/LouisAgent.Api.Budgets/Asks/IBudgetAskStore.cs
 src/hosts/LouisAgent.Api.Budgets/Asks/InMemoryBudgetAskStore.cs
 src/hosts/LouisAgent.Api.Budgets/Asks/Mongo/BudgetAskDocument.cs
@@ -300,7 +292,6 @@ src/hosts/LouisAgent.Api.Contracts/Admin/Overview/OverviewPeriod.cs
 src/hosts/LouisAgent.Api.Contracts/Admin/Overview/OverviewReply.cs
 src/hosts/LouisAgent.Api.Contracts/Admin/Overview/OverviewTalk.cs
 src/hosts/LouisAgent.Api.Contracts/Admin/Prompts/PromptRows.cs
-src/hosts/LouisAgent.Api.Contracts/ApiHeaders.cs
 src/hosts/LouisAgent.Api.Contracts/Budgets/Asks/BudgetAsk.cs
 src/hosts/LouisAgent.Api.Contracts/Budgets/Asks/BudgetAskAnswer.cs
 src/hosts/LouisAgent.Api.Contracts/Budgets/Asks/BudgetAskReply.cs
@@ -322,7 +313,6 @@ src/hosts/LouisAgent.Api/Endpoints/Admin/Imports/ImportEndpoints.cs
 src/hosts/LouisAgent.Api/Endpoints/Admin/Overview/OverviewHandlers.cs
 src/hosts/LouisAgent.Api/Endpoints/Admin/Overview/OverviewReader.cs
 src/hosts/LouisAgent.Api/Endpoints/Admin/Prompts/PromptsHandlers.cs
-src/hosts/LouisAgent.Api/Endpoints/Admin/Sessions/AdminSessionHandlers.cs
 src/hosts/LouisAgent.Api/Endpoints/ApiErrorKind.cs
 src/hosts/LouisAgent.Api/Endpoints/Info/IdentitiesReplyFactory.cs
 src/hosts/LouisAgent.Api/Endpoints/Routing/OpenDoor.cs
@@ -335,18 +325,14 @@ src/hosts/LouisAgent.Api/Messages/Holes/Turns/AccountLimitUntilHoles.cs
 src/hosts/LouisAgent.Api/Messages/Holes/Turns/TurnRefusedBusyHoles.cs
 src/hosts/LouisAgent.Api/Sessions/Budgets/TurnWarnings.cs
 src/hosts/LouisAgent.Api/Sessions/Facts/ChatFacts.cs
-src/hosts/LouisAgent.Api/Sessions/Facts/IChatFacts.cs
-src/hosts/LouisAgent.Api/Sessions/Facts/SessionChatFacts.cs
 src/hosts/LouisAgent.Api/Sessions/Log/TurnLog.cs
 src/hosts/LouisAgent.Api/Sessions/Log/TurnLogRecord.cs
 src/hosts/LouisAgent.Api/Sessions/Opening/LookupChecks.cs
-src/hosts/LouisAgent.Api/Sessions/Opening/SessionRequest.cs
 src/hosts/LouisAgent.Api/Sessions/SessionOpener.cs
 src/hosts/LouisAgent.Api/Sessions/SessionReplyFactories.cs
 src/hosts/LouisAgent.Api/Sessions/Store/ISessionStore.cs
 src/hosts/LouisAgent.Api/Sessions/Store/InMemorySessionStore.cs
 src/hosts/LouisAgent.Api/Sessions/Store/Mongo/MongoSessionStore.cs
-src/hosts/LouisAgent.Api/Sessions/Store/Mongo/SessionDocument.cs
 src/hosts/LouisAgent.Api/Sessions/Store/Mongo/TurnDocument.cs
 src/hosts/LouisAgent.Api/Sessions/Store/SavedSession.cs
 src/hosts/LouisAgent.Api/Sessions/Store/StoredSession.cs
@@ -398,7 +384,6 @@ src/site/LouisAgent.Site/Components/Cv/ResumeNow.razor.cs
 src/site/LouisAgent.Site/Components/Cv/ResumePrint.razor.cs
 src/site/LouisAgent.Site/Components/Cv/ResumeView.razor.cs
 src/site/LouisAgent.Site/Components/Guide/ExpertChat.razor.cs
-src/site/LouisAgent.Site/Components/Showroom/BusinessDemo.razor.cs
 src/site/LouisAgent.Site/Components/Showroom/SiteDemos.cs
 src/site/LouisAgent.Site/Components/Showroom/Windows/KoringlandWindow.razor.cs
 src/site/LouisAgent.Site/Components/Showroom/Windows/SeemeeuWindow.razor.cs
@@ -486,7 +471,6 @@ src/tests/engine/LouisAgent.Core.Tests/Categories/IntegrationTestsAreMarkedTests
 src/tests/engine/LouisAgent.Core.Tests/Abstractions/Listing/DirectoryTreeTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Abstractions/Listing/FileSizeTextTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Abstractions/Listing/WorkspaceFilterTests.cs
-src/tests/engine/LouisAgent.Core.Tests/Abstractions/ProcessRunnerTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Abstractions/Prompts/PromptLayoutTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Abstractions/Sessions/TurnIdentityTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Abstractions/Sites/SiteFocusesTests.cs
@@ -578,7 +562,6 @@ src/tests/engine/LouisAgent.SessionStream.Tests/BudgetWarningTests.cs
 src/tests/engine/LouisAgent.SessionStream.Tests/ErrorKindTests.cs
 src/tests/engine/LouisAgent.SessionStream.Tests/Pacing/WordPaceTests.cs
 src/tests/engine/LouisAgent.SessionStream.Tests/SessionStreamReaderTests.cs
-src/tests/engine/LouisAgent.SessionStream.Tests/Wire/Replies/SessionCreatedReplyJsonTests.cs
 src/tests/engine/LouisAgent.SessionStream.Tests/Wire/Requests/SessionRequestJsonTests.cs
 src/tests/evals/LouisAgent.Evals.IntegrationTests/Grading/JudgeLiveTests.cs
 src/tests/evals/LouisAgent.Evals.IntegrationTests/Grading/StructuredAnswerProofTests.cs
@@ -615,9 +598,7 @@ src/tests/hosts/LouisAgent.Acp.Tests/Protocol/JsonRpcWriterTests.cs
 src/tests/hosts/LouisAgent.Acp.Tests/Turns/ToolCardsTests.cs
 src/tests/hosts/LouisAgent.Api.Budgets.IntegrationTests/Asks/Mongo/MongoBudgetAskStoreTests.cs
 src/tests/hosts/LouisAgent.Api.Budgets.Testing/Asks/BudgetAskStoreContract.cs
-src/tests/hosts/LouisAgent.Api.Budgets.Testing/Asks/KnownChats.cs
 src/tests/hosts/LouisAgent.Api.Budgets.Tests/Asks/BudgetAskAdminHandlersTests.cs
-src/tests/hosts/LouisAgent.Api.Budgets.Tests/Asks/BudgetAskHandlersTests.cs
 src/tests/hosts/LouisAgent.Api.Budgets.Tests/Asks/Mongo/BudgetAskDocumentTests.cs
 src/tests/hosts/LouisAgent.Api.Budgets.Tests/BudgetUseTests.cs
 src/tests/hosts/LouisAgent.Api.Budgets.Tests/BudgetsTestPrompts.cs
@@ -633,7 +614,6 @@ src/tests/hosts/LouisAgent.Api.IntegrationTests/Endpoints/Git/TempGitRepo.cs
 src/tests/hosts/LouisAgent.Api.IntegrationTests/Sessions/AccountReaderPack.cs
 src/tests/hosts/LouisAgent.Api.IntegrationTests/Sessions/AccountReaderTools.cs
 src/tests/hosts/LouisAgent.Api.IntegrationTests/Sessions/Store/MongoSessionResumedTests.cs
-src/tests/hosts/LouisAgent.Api.Testing/Sessions/SessionStoreContract.cs
 src/tests/hosts/LouisAgent.Api.Testing/TestAgent.cs
 src/tests/hosts/LouisAgent.Api.Tests/Admin/AdminGateTests.cs
 src/tests/hosts/LouisAgent.Api.Tests/ApiTestPrompts.cs
@@ -649,7 +629,6 @@ src/tests/hosts/LouisAgent.Api.Tests/Endpoints/Routing/ApiStartupTests.cs
 src/tests/hosts/LouisAgent.Api.Tests/Messages/ApiErrorMessageHolesTests.cs
 src/tests/hosts/LouisAgent.Api.Tests/Sessions/ApiRoleNamingTests.cs
 src/tests/hosts/LouisAgent.Api.Tests/Sessions/DelegationToolsetsTests.cs
-src/tests/hosts/LouisAgent.Api.Tests/Sessions/Facts/ChatFactsTests.cs
 src/tests/hosts/LouisAgent.Api.Tests/Sessions/Opening/SessionRequestTests.cs
 src/tests/hosts/LouisAgent.Api.Tests/Sessions/Requests/CreateSessionRequestTests.cs
 src/tests/hosts/LouisAgent.Api.Tests/Sessions/SessionCreatedTests.cs
@@ -742,7 +721,6 @@ src/tests/site/LouisAgent.Site.Tests/Resumes/ResumeDatesTests.cs
 src/tests/site/LouisAgent.Site.Tests/Resumes/ResumePrivacyTests.cs
 src/tests/site/LouisAgent.Site.Tests/Resumes/ResumeReaderTests.cs
 src/tests/site/LouisAgent.Site.Tests/Resumes/ResumeSourceTests.cs
-src/tests/site/LouisAgent.Site.Tests/Showroom/BusinessDemoTests.cs
 src/tests/site/LouisAgent.Site.Tests/Showroom/ShowroomAreaTests.cs
 src/tests/site/LouisAgent.Site.Tests/Showroom/ShowroomFacesTests.cs
 src/tests/site/LouisAgent.Site.Tests/Showroom/ShowroomPagesTests.cs
@@ -942,7 +920,6 @@ src/tests/web/LouisAgent.Web.Tests/Components/Editing/Inline/PartChangesTests.cs
 src/tests/web/LouisAgent.Web.Tests/Components/Editing/ListEditsTests.cs
 src/tests/web/LouisAgent.Web.Tests/Components/Imports/ImportFormTests.cs
 src/tests/web/LouisAgent.Web.Tests/Components/Screens/PackMenuTests.cs
-src/tests/web/LouisAgent.Web.Tests/Components/Site/Showroom/Mock/Live/MockLiveChatTests.cs
 src/tests/web/LouisAgent.Web.Tests/Components/Site/Showroom/Mock/MockBrandsTests.cs
 src/tests/web/LouisAgent.Web.Tests/Components/Site/Showroom/Mock/MockPlacesTests.cs
 src/tests/web/LouisAgent.Web.Tests/Components/Site/Showroom/Mock/MockStylesTests.cs
@@ -1037,9 +1014,7 @@ src/tests/web/LouisAgent.Web.Tests/Controls/Widget/Bar/Opening/BarFactsTests.cs
 src/tests/web/LouisAgent.Web.Tests/Controls/Widget/Bar/Sides/BarSidesTests.cs
 src/tests/web/LouisAgent.Web.Tests/Controls/Widget/Bar/Talk/TalkDayTests.cs
 src/tests/web/LouisAgent.Web.Tests/Controls/Widget/ChatWidgetTests.cs
-src/tests/web/LouisAgent.Web.Tests/Controls/Widget/ChatWidgetWindowsTests.cs
 src/tests/web/LouisAgent.Web.Tests/Controls/Widget/Door/AgentWindowsPagesTests.cs
-src/tests/web/LouisAgent.Web.Tests/Controls/Widget/Door/AgentWindowsTests.cs
 src/tests/web/LouisAgent.Web.Tests/Controls/Widget/Door/Answering/AnswererTests.cs
 src/tests/web/LouisAgent.Web.Tests/Controls/Widget/Door/Answering/PlaceWatchTests.cs
 src/tests/web/LouisAgent.Web.Tests/Controls/Widget/Door/GuideKeeperTests.cs
@@ -1338,8 +1313,6 @@ src/web/LouisAgent.Web/Chats/Calls/Forms/AskForCall.cs
 src/web/LouisAgent.Web/Chats/Calls/Forms/FormAlone.cs
 src/web/LouisAgent.Web/Chats/Calls/OfferCall.cs
 src/web/LouisAgent.Web/Chats/Calls/OfferChoice.cs
-src/web/LouisAgent.Web/Chats/Calls/WatchedAsk.cs
-src/web/LouisAgent.Web/Chats/Chat.cs
 src/web/LouisAgent.Web/Chats/Delegation.cs
 src/web/LouisAgent.Web/Chats/ImageSources.cs
 src/web/LouisAgent.Web/Chats/Page.cs
@@ -1384,7 +1357,6 @@ src/web/LouisAgent.Web/Components/Screens/PackMenu.razor.cs
 src/web/LouisAgent.Web/Components/Screens/PackOffer.cs
 src/web/LouisAgent.Web/Components/Screens/PacksCard.razor.cs
 src/web/LouisAgent.Web/Components/Site/Showroom/Mock/Head/MockHead.razor.cs
-src/web/LouisAgent.Web/Components/Site/Showroom/Mock/Live/MockLiveChat.razor.cs
 src/web/LouisAgent.Web/Components/Site/Showroom/Mock/Menu/MockCourse.razor.cs
 src/web/LouisAgent.Web/Components/Site/Showroom/Mock/Menu/MockDish.razor.cs
 src/web/LouisAgent.Web/Components/Site/Showroom/Mock/Menu/MockMenu.razor.cs
@@ -1513,10 +1485,8 @@ src/web/LouisAgent.Web/Controls/Widget/Bar/Opening/BarOpens.cs
 src/web/LouisAgent.Web/Controls/Widget/Bar/Sides/BarSides.razor.cs
 src/web/LouisAgent.Web/Controls/Widget/Bar/Talk/AgentTalk.razor.cs
 src/web/LouisAgent.Web/Controls/Widget/Bar/Talk/TalkDay.razor.cs
-src/web/LouisAgent.Web/Controls/Widget/ChatWidget.razor.cs
 src/web/LouisAgent.Web/Controls/Widget/ChatWindowSize.cs
 src/web/LouisAgent.Web/Controls/Widget/ChatWindowSizes.cs
-src/web/LouisAgent.Web/Controls/Widget/Door/AgentWindows.cs
 src/web/LouisAgent.Web/Controls/Widget/Door/Answering/PlaceWatch.cs
 src/web/LouisAgent.Web/Controls/Widget/Door/GuideButton.razor.cs
 src/web/LouisAgent.Web/Controls/Widget/Door/GuideDoor.cs
@@ -1543,8 +1513,6 @@ src/web/LouisAgent.Web/Scripts/FrameworkScripts.cs
 src/web/LouisAgent.Web/Scripts/JsModule.cs
 src/web/LouisAgent.Web/Search/ChatFinder.cs
 src/web/LouisAgent.Web/Shell/ChatPreferences.cs
-src/web/LouisAgent.Web/Storage/ChatSettings.cs
-src/web/LouisAgent.Web/Storage/ChatStore.cs
 src/web/LouisAgent.Web/Text/ImageLinks.cs
 src/web/LouisAgent.Web/Text/Markdown.cs
 src/web/LouisAgent.Web/Text/TalkText.cs

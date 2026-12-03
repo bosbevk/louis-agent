@@ -205,4 +205,42 @@ public class AgentOptionsTests
     public void AnUnknownTimeZone_StopsTheStart_NamingIt() =>
         Assert.That(() => With(("HostTimeZone", "Mars/Olympus_Mons")),
             Throws.TypeOf<OptionsValidationException>().With.Message.Contains("HostTimeZone"));
+
+    /// <summary>
+    /// A run-as user this machine has no such user for stops the host at start, naming the setting: on Windows,
+    /// where a process can't change its user without a password, any one does.
+    /// </summary>
+    [Test]
+    public void ARunAsUserTheMachineLacks_StopsTheStart_NamingIt() =>
+        Assert.That(() => With(("Scripts:RunAs", "no-such-user-here")),
+            Throws.TypeOf<OptionsValidationException>().With.Message.Contains("Agent:Scripts:RunAs"));
+
+    /// <summary>No run-as user is the host's own, and starts.</summary>
+    [Test]
+    public void NoRunAsUser_Starts() =>
+        Assert.That(With(("Scripts:RunAs", "")).Scripts.RunAs, Is.Null);
+
+    /// <summary>
+    /// A skills' owner that isn't an http or https address stops the host at start, naming the setting.
+    /// </summary>
+    [TestCase("api:8080")]
+    [TestCase("ftp://api/")]
+    public void ASkillAuthorityThatIsntAnAddress_StopsTheStart_NamingIt(string authority) =>
+        Assert.That(() => With(("SkillAuthority", authority)),
+            Throws.TypeOf<OptionsValidationException>().With.Message.Contains("Agent:SkillAuthority"));
+
+    /// <summary>An http address is the skills' owner, and an empty one is none: this host owns its skills.</summary>
+    [Test]
+    public void ASkillAuthority_IsItsAddress_AndEmptyIsNone() =>
+        Assert.Multiple(() =>
+        {
+            Assert.That(With(("SkillAuthority", "http://api:8080/")).SkillAuthority, Is.EqualTo("http://api:8080/"));
+            Assert.That(With(("SkillAuthority", "")).SkillAuthority, Is.Null);
+        });
+
+    /// <summary>A skills seed whose folder isn't there stops the host at start, naming the setting.</summary>
+    [Test]
+    public void ASkillsSeedThatIsntThere_StopsTheStart_NamingIt() =>
+        Assert.That(() => With(("SkillsSeedDirectory", Path.Combine(Path.GetTempPath(), "no-such-seed-here"))),
+            Throws.TypeOf<OptionsValidationException>().With.Message.Contains("Agent:SkillsSeedDirectory"));
 }

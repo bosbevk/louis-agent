@@ -1,3 +1,4 @@
+using System.Text.Json;
 using LouisAgent.CodingAcp;
 using LouisAgent.CodingApi;
 using LouisAgent.CodingCli;
@@ -141,6 +142,45 @@ public class CodingAppSettingsTests
             Assert.That(File.ReadAllLines(Path.Combine(TestPaths.RepoRoot, ".gitignore")),
                 Does.Contain("**/config/secrets*.env"));
         });
+    }
+
+    /// <summary>
+    /// A local run has one owner of the skills, as the stack does: the API owns the live folder, outside the repository
+    /// so no host's workspace reaches it, seeded from the demo's skills, and the terminal, Rider's and the MCP server's
+    /// programs ask it at its own local address and name no skills folder, so none of them opens the seed or the live
+    /// folder.
+    /// </summary>
+    [TestCase("LouisAgent.CodingCli")]
+    [TestCase("LouisAgent.CodingAcp")]
+    [TestCase("LouisAgent.CodingMcp")]
+    public void ALocalRun_ReachesTheSkillsThroughTheApi_WhichAloneOwnsThem(string program)
+    {
+        var api = DevelopmentAgentSettings("LouisAgent.CodingApi");
+        var other = DevelopmentAgentSettings(program);
+        using var launch = JsonDocument.Parse(File.ReadAllText(
+            Path.Combine(FolderOf("LouisAgent.CodingApi"), "Properties", "launchSettings.json")));
+        string apiAddress = launch.RootElement.GetProperty("profiles").EnumerateObject().First().Value
+            .GetProperty("applicationUrl").GetString()!;
+
+        string live = Path.GetFullPath(Path.Combine(FolderOf("LouisAgent.CodingApi"),
+            api.GetProperty("SkillsDirectory").GetString()!));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(Path.GetRelativePath(TestPaths.RepoRoot, live), Does.StartWith(".."),
+                "the live skills sit outside the repository, beyond every host's workspace");
+            Assert.That(api.GetProperty("SkillsSeedDirectory").GetString(), Is.EqualTo("../../skills"));
+            Assert.That(other.GetProperty("SkillAuthority").GetString(), Is.EqualTo($"{apiAddress}/"));
+            Assert.That(other.TryGetProperty("SkillsDirectory", out _), Is.False);
+        });
+    }
+
+    /// <summary>The Agent section of a coding program's development file.</summary>
+    private static JsonElement DevelopmentAgentSettings(string program)
+    {
+        using var file = JsonDocument.Parse(File.ReadAllText(
+            Path.Combine(FolderOf(program), "appsettings.Development.json")));
+        return file.RootElement.GetProperty("Agent").Clone();
     }
 
     /// <summary>A coding program's folder.</summary>

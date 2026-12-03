@@ -29,8 +29,12 @@ their Dockerfiles in `demos/louis-agent/docker/images/`.
 | `ollama-nvidia` | `ollama/Dockerfile.ollama-nvidia` | The same on an NVIDIA GPU with a 32k-token context, only with `--profile ollama-nvidia` |
 | `ollama-amd` | `ollama/Dockerfile.ollama-amd` | The same on an AMD GPU (ROCm, Linux hosts) with a 32k-token context, only with `--profile ollama-amd` |
 
-Every agent service mounts the repo at `/workspace`, the demo's `skills/` at `/skills`, its `logs/` at `/logs` and
-`REPOSITORIES_PATH` at `/repositories`. Compose runs each program as `Docker`, so it reads its `appsettings.json` and
+Every agent service mounts the repo at `/workspace`, its `logs/` at `/logs` and `REPOSITORIES_PATH` at
+`/repositories`. The skills are the API's alone. They live in a named volume, `skills`, that only the API mounts, at
+`/skills`. The API plants the demo's `skills/` into it once from a copy in its image, and the other three services
+ask the API for every skill over `/v1/skills`, with the API's own key ([ADR 0141](../adr/0141-one-process-owns-the-skills.md)).
+Every script a tool or a skill starts in the API runs as `skill-runner`, a user that can read the volume but not
+write it. Compose runs each program as `Docker`, so it reads its `appsettings.json` and
 then its `appsettings.Docker.json`, with the model profile `LLM_PROFILE` picks as its `Llm:Profile`. Its secrets come
 from `config/secrets.env`, which `docker/settings.ps1` writes from the developer's user secrets. Git is told
 `core.autocrlf=true`, because the repo is a Windows checkout. Always pass compose's own values file:

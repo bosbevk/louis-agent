@@ -7,9 +7,11 @@ using LouisAgent.Core.Agent.Tools;
 using LouisAgent.Core.Agent.Turns;
 using LouisAgent.Core.Prompting.Headers.Agent.Drafting;
 using LouisAgent.Core.Prompting.Headers.Agent.Library;
+using LouisAgent.Core.Prompting.Headers.Agent.Library.Owner;
 using LouisAgent.Core.Prompting.Headers.Agent.Running;
 using LouisAgent.Core.Prompting.Languages;
 using Microsoft.Extensions.AI;
+using LouisAgent.Core.Tests.Prompting.Headers.Agent.Running;
 
 namespace LouisAgent.Core.Tests.Agent.EngineTools.Skills;
 
@@ -22,8 +24,8 @@ public class CreateSkillTests
     private const string SkillFile =
         "---\nname: word-count\ndescription: Counts words.\nmetadata:\n  script: scripts/count.py\n---\n# Count\n";
 
-    private const string Parameters =
-        """{ "type": "object", "properties": { "text": { "type": "string" } }, "required": ["text"] }""";
+    private static readonly JsonElement Parameters = JsonDocument.Parse(
+        """{ "type": "object", "properties": { "text": { "type": "string" } }, "required": ["text"] }""").RootElement;
 
     private static readonly JsonElement Example = JsonDocument.Parse("""{ "text": "a b" }""").RootElement;
 
@@ -42,14 +44,14 @@ public class CreateSkillTests
     /// decision.
     /// </summary>
     [Test]
-    public void AProvedSkill_IsDrafted_AsThisChats_AndWaits()
+    public async Task AProvedSkill_IsDrafted_AsThisChats_AndWaits()
     {
         var chat = new Conversation([]);
         using var turn = TurnTools.Begin([], chat);
 
         var draft = new SkillDraft("word-count", SkillFile, Parameters, "print(2)", Example);
 
-        string reply = Tools().CreateSkill(draft);
+        string reply = await Tools().CreateSkill(draft);
 
         Assert.Multiple(() =>
         {
@@ -60,14 +62,14 @@ public class CreateSkillTests
 
     /// <summary>A skill that isn't proved is noted nowhere.</summary>
     [Test]
-    public void ASkillNotProved_IsNotNoted()
+    public async Task ASkillNotProved_IsNotNoted()
     {
         var chat = new Conversation([]);
         using var turn = TurnTools.Begin([], chat);
 
         var misnamed = new SkillDraft("Word Count", SkillFile, Parameters, "print(2)", Example);
 
-        Tools().CreateSkill(misnamed);
+        await Tools().CreateSkill(misnamed);
 
         Assert.Multiple(() =>
         {
@@ -111,6 +113,55 @@ public class CreateSkillTests
         });
     }
 
+    /// <summary>The parameters and the example are JSON objects, and the schema the model reads says so.</summary>
+    [Test]
+    public void TheParametersAndTheExample_AreObjectsInTheSchema()
+    {
+        var method = typeof(SkillMakingTools).GetMethod(nameof(SkillMakingTools.CreateSkill))!;
+        var function = AIFunctionFactory.Create(method, Tools(), ToolFunctionOptions.For(method));
+
+        var fields = function.JsonSchema.GetProperty("properties").GetProperty("draft").GetProperty("properties");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(TypeOf(fields.GetProperty("parameters")), Is.EqualTo("object"));
+            Assert.That(TypeOf(fields.GetProperty("example")), Is.EqualTo("object"));
+        });
+    }
+
+    /// <summary>A marked JSON value with no description is an object too, and an unmarked one stays open.</summary>
+    [Test]
+    public void AMarkedValueWithNoDescription_IsAnObject_AndAnUnmarkedOneIsNot()
+    {
+        var method = typeof(MarkedTools).GetMethod(nameof(MarkedTools.Take))!;
+        var function = AIFunctionFactory.Create(method, new MarkedTools(), ToolFunctionOptions.For(method));
+
+        var fields = function.JsonSchema.GetProperty("properties").GetProperty("value").GetProperty("properties");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(TypeOf(fields.GetProperty("typed")), Is.EqualTo("object"));
+            Assert.That(TypeOf(fields.GetProperty("open")), Is.EqualTo("none"));
+        });
+    }
+
+    /// <summary>A value with one JSON value marked as an object and one not, neither described.</summary>
+    internal sealed record MarkedValue([property: JsonObjectValue] JsonElement Typed, JsonElement Open);
+
+    /// <summary>A tool that takes the marked value.</summary>
+    internal sealed class MarkedTools
+    {
+        /// <summary>Takes it.</summary>
+        [System.ComponentModel.Description("Takes a value.")]
+        public string Take(MarkedValue value) => "taken";
+    }
+
+    /// <summary>The type a schema names, or none when it names none, as the boolean schema true doesn't.</summary>
+    private static string TypeOf(JsonElement schema) =>
+        schema.ValueKind == JsonValueKind.Object && schema.TryGetProperty("type", out var type)
+            ? type.GetRawText().Trim('"')
+            : "none";
+
     /// <summary>The draft the model writes as JSON, its fields by the schema's names, reaches the tool whole.</summary>
     [Test]
     public async Task TheModelsJson_IsTheDraft()
@@ -129,10 +180,9 @@ public class CreateSkillTests
     }
 
     /// <summary>The tool over this test's skills folder, every script answering 2.</summary>
-    private SkillMakingTools Tools() => new(() => new SkillDrafting(SkillLibrary.Read(_skills),
-        new SkillRunner((ScriptLanguage _, string _, string _, TimeSpan _, out string? notInstalled) =>
-        {
-            notInstalled = null;
-            return new ProcessRunner.Result(0, "2", false);
-        }, new HostLimits())));
+    private SkillMakingTools Tools()
+    {
+        var library = SkillLibrary.Read(_skills, AnsweringRunner.Of("2"));
+        return new SkillMakingTools(() => library);
+    }
 }

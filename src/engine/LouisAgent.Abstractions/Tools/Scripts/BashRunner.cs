@@ -22,7 +22,11 @@ public sealed class BashRunner
     {
         _workspaceRoot = Path.GetFullPath(workspaceRoot);
         _bashPath = interpreters.BashPath;
+        Account = interpreters.Account;
     }
+
+    /// <summary>The user every script and probe of this runner runs as.</summary>
+    public ChildAccount Account { get; }
 
     /// <summary>
     /// Runs inline script text (written to a temp .sh with LF endings) or an existing script file.
@@ -70,7 +74,7 @@ public sealed class BashRunner
             for (int i = 0; i < arguments.Count; i++) env[$"LOUIS_AGENT_ARG_{i}"] = arguments[i];
 
             var result = ProcessRunner.Run(bash, [.. options, "-c", Launcher, target], WorkingDirectory, timeout,
-                standardInput, env);
+                Account, standardInput, env);
             return tempFile is null ? result : result with { Output = result.Output.Replace(target, "<script>") };
         }
         finally

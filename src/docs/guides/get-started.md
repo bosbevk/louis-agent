@@ -13,12 +13,14 @@ You need the .NET 11 SDK. Everything below runs from the repo's root folder.
 ![The four steps: your keys in your user secrets, build and test, start the CLI, turn on the commit template](diagrams/get-started-flow.svg)
 
 1. **Put your keys in your user secrets**, the store `louis-agent` that the coding agent's programs share: the model's
-   key, and a key of your own that a client sends to the API. Every other setting is already in each program's
-   `appsettings.json`, at its default.
+   key, a key of your own that a client sends to the API, and that same key again, with which the other programs
+   ask the API for the skills it owns. Every other setting is already in each program's `appsettings.json`, at its
+   default.
 
    ```bash
    dotnet user-secrets set "Llm:Profiles:anthropic:ApiKey" "your key" --id louis-agent
    dotnet user-secrets set "Api:ApiKey" "a key of your own" --id louis-agent
+   dotnet user-secrets set "Agent:SkillAuthorityApiKey" "the same key as Api:ApiKey" --id louis-agent
    ```
 
 2. **Build the solution, and run core's tests:**

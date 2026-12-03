@@ -6,7 +6,8 @@ namespace LouisAgent.Api.Messages;
 
 /// <summary>
 /// What the API answers a person deciding what the agent may do: an answer to a request for approval, going on once
-/// none waits, and a decision about a skill the agent made, each refusal saying why.
+/// none waits, and a decision about a skill the agent made, each refusal saying why; and what the skills' routes
+/// answer another host asking for a skill to run.
 /// </summary>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0009-message-text-as-enum-templates.md">ADR 0009: message text as enum templates</seealso>
 public enum ApiApprovalText
@@ -40,4 +41,15 @@ public enum ApiApprovalText
 
     [Description("Only the chat's owner decides what the agent may do; a visitor's chat can't.")]
     VisitorMayNotDecide,
+
+    [Description("No skill named '{Name}' may run in that version: it isn't approved, or the draft kept changed.")]
+    [Holes(typeof(NoSkillToRunHoles))]
+    NoSkillToRun,
+
+    [Description("This API owns no skills seed: set Agent:SkillsSeedDirectory to the seed's folder.")]
+    NoSkillSeed,
+
+    [Description("The seed isn't version {Version}: name the version its .seed file holds.")]
+    [Holes(typeof(NotTheSeedsVersionHoles))]
+    NotTheSeedsVersion,
 }

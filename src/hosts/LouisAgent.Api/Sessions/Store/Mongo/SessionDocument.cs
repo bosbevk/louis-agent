@@ -1,3 +1,4 @@
+using LouisAgent.Api.Sessions.Owners;
 using LouisAgent.Api.Sessions.Opening;
 using LouisAgent.Api.Sessions.Streaming;
 using LouisAgent.Choices;
@@ -8,9 +9,9 @@ using MongoDB.Bson.Serialization.Attributes;
 namespace LouisAgent.Api.Sessions.Store.Mongo;
 
 /// <summary>
-/// How a chat opened, as the <c>sessions</c> collection keeps it (F43.1): the request's fields one by one, a visitor's
-/// day tag among them (F7.1), the stream's format by its wire name, the system prompt it opened with, and the chat's
-/// last activity, which its TTL index reads.
+/// How a chat opened, as the <c>sessions</c> collection keeps it: the request's fields one by one, a visitor's
+/// day tag and who the chat answers to among them, the stream's format by its wire name, the system prompt it opened
+/// with, and the chat's last activity, which its TTL index reads.
 /// </summary>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0048-mongo-through-records.md">ADR 0048: MongoDB goes through records</seealso>
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0046-dates-are-utc.md">ADR 0046: dates are UTC</seealso>
@@ -35,6 +36,9 @@ internal sealed record SessionDocument(
     [property: BsonElement("identity")] string? Identity,
     [property: BsonElement("admitted_as")] string? AdmittedAs,
     [property: BsonElement("visitor_key")] string? VisitorKey,
+    [property: BsonElement("owner_user")] string? OwnerUser,
+    [property: BsonElement("owner_secret_hash")]
+    string? OwnerSecretHash,
     [property: BsonElement("system_prompt")]
     string SystemPrompt,
     [property: BsonElement("opened_at"), BsonDateTimeOptions(Kind = DateTimeKind.Utc)]
@@ -51,7 +55,8 @@ internal sealed record SessionDocument(
             request.Place?.Location, request.Place?.TimeZone, request.Llm, request.Tool, request.Format.Wire(),
             tags.Task, tags.Run, tags.Service, tags.Parent, tags.Visitor, request.Opener?.UserId,
             request.Opener?.TenantId,
-            request.Identity, session.AdmittedAs, session.VisitorKey, session.SystemPrompt,
+            request.Identity, session.AdmittedAs, session.VisitorKey, request.Owner?.UserId, request.Owner?.SecretHash,
+            session.SystemPrompt,
             session.OpenedAt.UtcDateTime,
             session.OpenedAt.UtcDateTime);
     }
@@ -64,7 +69,7 @@ internal sealed record SessionDocument(
         var opener = OpenerUser is null ? null : new SessionOpener(OpenerUser, OpenerTenant ?? string.Empty);
         var tags = new UsageTags(Task, Run, Service, Parent, Visitor);
         var request = new SessionRequest(Toolsets, tags, Depth, Role, place, Llm, Tool, format ?? StreamFormat.Claude,
-            null, opener, Identity);
+            null, opener, Identity, new ChatOwner(OwnerUser, OwnerSecretHash));
         return new StoredSession(Id, request, new DateTimeOffset(OpenedAt, TimeSpan.Zero), SystemPrompt, AdmittedAs,
             VisitorKey);
     }
