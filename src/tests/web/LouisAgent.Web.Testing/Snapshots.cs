@@ -70,8 +70,12 @@ public static partial class Snapshots
     [GeneratedRegex(@"\b([a-z]+)-[0-9a-f]{8}-")]
     private static partial Regex InstanceIds();
 
-    /// <summary>An element with an <c>@ref</c> carries a fresh GUID on every render.</summary>
-    [GeneratedRegex(@"blazor:elementReference=""[0-9a-f-]+""")]
+    /// <summary>
+    /// An element with an <c>@ref</c> carries a fresh GUID on every render, or none yet when the render is caught
+    /// before Blazor gives it one. Matches <c>blazor:elementReference="5f0c1a2e-…"</c> and an empty value, not
+    /// <c>blazor:elementReference="name"</c>.
+    /// </summary>
+    [GeneratedRegex(@"blazor:elementReference=""[0-9a-f-]*""")]
     private static partial Regex ElementReferences();
 
     /// <summary>

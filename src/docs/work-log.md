@@ -17,8 +17,8 @@
 | Kind | Done | Open |
 |---|---|---|
 | Features (`F`) | 196 | 79 |
-| Fixes (`FX`) | 322 | 7 |
-| Cleanups (`CL`) | 61 | 33 |
+| Fixes (`FX`) | 323 | 7 |
+| Cleanups (`CL`) | 62 | 33 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
 
@@ -358,10 +358,11 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (322 done)
+## Fixes (323 done)
 
 | Id | When | What |
 |---|---|---|
+| FX338 | 2026-12-03 | A golden's element reference reads `ID` whether Blazor had given it its GUID yet or not, so the chat page's golden no longer fails on a fast render |
 | FX336 | 2026-12-03 | The orchestrator's image runs its git and dotnet as the runner, in a service mounted at `/service` and git trusts that alone, with a `/state` the runner owns so a replayed request can log there |
 | FX335 | 2026-12-03 | The stack's runner takes the person's ids from compose's `.env` as build arguments, so on a Linux host it can write the repo and the repositories; a base-image user at that uid gives it up, and root is refused |
 | FX310 | 2026-12-03 | The lock rule's test sees all of the rule: a `Monitor` taken or a blocking `Wait` in async code, and a lock in top-level statements that await; two tests that waited blocking in async code now await |
@@ -685,10 +686,11 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | FX2 | 2026-10-10 | The usage probe says which model to pull on an Ollama 404 |
 | FX1 | 2026-10-10 | Keep the tools on the request after the 10-round limit |
 
-## Cleanups (61 done)
+## Cleanups (62 done)
 
 | Id | When | What |
 |---|---|---|
+| CL91 | 2026-12-03 | The fixes' lessons go: a fix's record is its row in the fixes table, and `WriteUpsTests`, `/fix-a-bug` and the docs rule ask for no lesson |
 | CL90 | 2026-12-03 | The feature catalogue kept true: `CatalogueTests` fails on a pack, tool, package or route it doesn't name, the routes read from the hosts' route snapshots, and the lists a feature and a fix finish by name it |
 | CL87 | 2026-12-02 | Onto .NET 11: the framework named once in `Directory.Build.props`, the Microsoft packages at 11.0, the images on 11.0's Ubuntu 26.04, CI on the 11.0 SDK |
 | CL81 | 2026-12-02 | Every setting a key of its section in `appsettings.json`, bound and checked at start; every limit a host should tune a setting; secrets in user secrets and the vault, no `.env` read (ADR 0139) |

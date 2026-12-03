@@ -114,7 +114,9 @@ side: what an agent or a person loads to find one fact should be as short as the
 
 ## Approved during the build
 
-Nothing yet.
+- **The fixes' lessons are gone (Louis, 2026-12-03: "remove fixes lessons", his pick "Drop the rule and file",
+  then "this is not needed").** `learning/fixes-lessons.md` is deleted, a fix writes no lesson, and `WriteUpsTests`
+  no longer asks for one. Read every part here that moves, shortens or lists the fixes' lessons as not done.
 
 ---
 [Docs index](../README.md) · [Plans](README.md) · Related: [ADR 0050](../adr/0050-summaries-like-a-person.md) · [The work log](../work-log.md)

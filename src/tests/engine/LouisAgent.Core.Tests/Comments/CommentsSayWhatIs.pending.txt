@@ -492,7 +492,6 @@ src/tests/engine/LouisAgent.Core.Tests/Delegation/SubSessions/SubSessionUsageTes
 src/tests/engine/LouisAgent.Core.Tests/Docs/Instructions/ClaudeMdSizeTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Docs/Instructions/SkillFilesTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Docs/OldWordsTests.cs
-src/tests/engine/LouisAgent.Core.Tests/Docs/WriteUpsTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Hosting/Builder/BuilderNamesTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Hosting/Builder/LouisAgentBuilderTests.cs
 src/tests/engine/LouisAgent.Core.Tests/Hosting/Catalogue/ReadSamplePack.cs

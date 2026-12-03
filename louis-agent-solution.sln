@@ -532,7 +532,6 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "learning", "learning", "{7B
 		src\docs\learning\17-observability.md = src\docs\learning\17-observability.md
 		src\docs\learning\18-testing-and-shipping.md = src\docs\learning\18-testing-and-shipping.md
 		src\docs\learning\20-extensibility.md = src\docs\learning\20-extensibility.md
-		src\docs\learning\fixes-lessons.md = src\docs\learning\fixes-lessons.md
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "plans", "plans", "{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0107}"
