@@ -1,7 +1,7 @@
 {
   "kind": "cards",
   "title": "F42 Safety and audit",
-  "caption": "A reviewer that reads a change across its boundaries comes first, then outside text framed, every effect audited, callers limited, the browser behind a proxy, answers guarded, agent-written skills sandboxed, and injections tried against all of it.",
+  "caption": "A reviewer that reads a change across its boundaries comes first, then outside text framed, every effect audited, callers limited, the browser behind a proxy, answers guarded, agent-written skills sandboxed, the repository protected, and injections tried against all of it.",
   "cards": {
     "rows": [
       {
@@ -10,7 +10,7 @@
             "id": "f42",
             "icon": "shield",
             "title": "Safety and audit",
-            "code": "F42, eight children",
+            "code": "F42, nine children",
             "look": "highlight",
             "text": "Every guard the framework puts between an agent and harm is named, held by a test, and tried by an attack."
           }
@@ -70,6 +70,13 @@
             "title": "A sandbox for agent-written skills",
             "code": "F42.7",
             "text": "A skill the agent wrote runs with only what it declared, its draft’s example too."
+          },
+          {
+            "id": "repo",
+            "icon": "branch",
+            "title": "Repository protection",
+            "code": "F42.9",
+            "text": "Protected branches, mounts no wider than the job, and a merge recorded under who approved it."
           },
           {
             "id": "redteam",
