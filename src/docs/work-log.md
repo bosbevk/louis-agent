@@ -40,7 +40,7 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | FX335 | The stack's runner takes the host user's ids as build arguments, so on a Linux host it can write the repositories it works on | Now, after FX310 |
 | FX336 | The orchestrator's image runs what it starts as the runner, as the stack's four do | Now, after FX335 |
 | FX310 | The lock rule's test sees all of the rule: top-level statements, Monitor, a blocking SemaphoreSlim.Wait() | Now, after FX309 |
-| F42 | Safety and audit; its audit line the one record of what an agent did | Now, after F41, before F39 |
+| F42 | Safety and audit, opened by a framework specialist skill that reviews a change across its boundaries; its audit line the one record of what an agent did | Now, after F41, before F39 |
 | F39 | Orchestration, Part A: delegation, typed results, a decision in code, hand-off, one policy | Now, after F42 |
 | F189 | The optimal way to organise agents, measured: the bench, responsibilities and authority, escalation, the message contract, the organisation, the third design run and written up; six children | Now, a learning goal Louis named; starts after F41.3 |
 | F106 | The framework's track, before the agents | Now |

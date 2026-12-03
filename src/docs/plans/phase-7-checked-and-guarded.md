@@ -18,7 +18,7 @@ on Phase 4's invoice simulation and Phase 5's "ask", which reaches the hosts as 
 (*inferred* from both phases; F41's plan proves it with a test). GOAL skills: 5, 16 and 15. Paid runs: the injection
 simulations, with FX4's hand confirm on Haiku 5.5 in the same sitting (`docs/fixes/FX04-append-only-history.md:78-81`),
 on Louis's go. It removes known limitations 9 (FX4) and 5 (F42) (`TODO.md:400-405`, `:388`). It is done only when Louis
-has written its learning write-up himself, without the code open (part 9).
+has written its learning write-up himself, without the code open (part 10).
 
 **FX4 Append-only history, first** (skills 2, 3 and 9, where FX4 is *Planned*, `docs/GOAL.md:23,24,30`, and skill 4's
 frozen tool list, `:25`; ADR 0008). Each conversation keeps the system prompt and the tool list it opened with, the
@@ -116,6 +116,20 @@ Nothing is applied until a person approves it in the control room.
 
 **F42 Safety and audit** (skill 15; OWASP LLM01, LLM02, LLM05, LLM06, LLM10).
 
+- **First, a framework specialist skill** (Louis's picks, 2026-12-03). The holes FX332 and FX337 were found by an
+  outside review, not by `/review-the-code`: each tool's own boundary was right, but the stack's compose file mounts
+  the whole repository at `/workspace`, and the gap sat in that layer around the tools. So F42 opens with a skill,
+  written through `/write-a-skill`, that reviews a change touching a boundary (a tool, a process, a container, a host,
+  a key or an approval) the way someone who builds frameworks would. It follows the change across the layers,
+  untrusted input to agent, tool, process, container and host. It looks at what a crash, an interrupted write or a
+  restart leaves behind, and holds the framework's design as a second lens: its public API, its extension points and
+  its package boundaries. Every finding has a severity, the attack or failure, and the regression test that would
+  hold the fix. "No finding" is an allowed answer, and what a test or CI can hold is held there, not by the skill.
+  Its list of invariants is the feature catalogue's safety page (`src/docs/catalogue/safety.md`), which gains an id
+  and a "held by" test for each guard, so a guard no test holds shows as a gap. It is proved on FX332's and FX337's
+  commits before their fixes, and its first job is reviewing F42's own plan. The investigation is in the project's
+  files, `investigations/framework-guard-2026-12-03.md`.
+
 - **One untrusted-content frame** (Part 3, row 21): a random boundary per call, the source, `as_of` and a length cap, in
   one `ToolMessage` member, around web pages, shops, sub-session answers and MCP results. Today the web fence is written
   inline in C# (`LouisAgent.Core/Tools/Web/WebTools.cs:140,142`) and pinned by no golden, the shops' fence is already a
@@ -178,17 +192,18 @@ One invoice match, drafted, checked, approved and audited (the draft tool's name
 
 | # | Part | Done when |
 |---|---|---|
-| 1 | **FX4**, in its own plan: the tool list frozen per conversation and `CreateTool`'s new reply; the final request carrying the frozen list; `history[0]` kept and a reload appended; the fix doc's cause table brought up to date | the doc's six tests and the byte-equal test above; the golden files byte-equal but for `CreateTool`'s reply (reviewed); FX4 closed as *Finishing a fix* says (`docs/fixes/README.md:42`), its hand confirm left for part 8 |
+| 1 | **FX4**, in its own plan: the tool list frozen per conversation and `CreateTool`'s new reply; the final request carrying the frozen list; `history[0]` kept and a reload appended; the fix doc's cause table brought up to date | the doc's six tests and the byte-equal test above; the golden files byte-equal but for `CreateTool`'s reply (reviewed); FX4 closed as *Finishing a fix* says (`docs/fixes/README.md:42`), its hand confirm left for part 9 |
 | 2 | **`ToolEffect` on every tool**, its ADR amending ADR 0026; parallel rounds read it, and `ParallelSafe` goes | a convention test: every tool in core and in every pack declares an effect; ADR 0026's parallel-round tests green without `ParallelSafe`; the golden files byte-equal |
 | 3 | **F41: the approval policy** (Auto, Ask or Refuse per effect and per identity) through `ApprovalRequiredAIFunction` and `ToolApprovalRequestContent`, shown by every host (the API streams it; how the CLI and Rider ask is the plan's to name) | a fake client's call to an Ask tool waits for the person and runs once after approval; a Refuse tool returns its reason as a message member; a write by the demo's clerk is refused in code; an orange-pack tool with no settings asks |
 | 4 | **F41: typed drafts and one place to approve**: the invoice match as a draft, validated in code; the control room's approvals page (drafts, agent-built tools, FX20's skill files) and its skills page | a draft with three problems returns all three, with the valid options; approving from the page does what `/approve` does today; the invoice simulation, on recorded transcripts, reports the share of first drafts that are valid |
-| 5 | **F42: the untrusted-content frame** for web pages, shops, sub-session answers and (from Phase 8) MCP results | a page that contains a fence's text can't close the frame; a sub-session's answer arrives framed; `ToolMessageSnapshot.json` shows the new members and loses the inline fence (reviewed) |
-| 6 | **F42: the audit log and rate limits**; Phase 6's recovery records move into the audit log, and a recovery with an effect outside the app becomes a draft approved under F41 | every call with an effect writes one append-only line, a read-only call none; the limit per key returns 429 with its reason, and one key's burst leaves another key's requests served; a recovery record becomes an audit line with who, the policy version and the approval, and a `Compensate` waits for a person and runs once after approval |
-| 7 | **F42: moderation and output guardrails, the egress proxy, repository mounts and branch protection; `IncludeDetailedErrors` reviewed** | a flagged message is refused with its reason; Chrome reaches a public address and is refused a private one, a name re-resolved to an internal address included; the review's outcome in F42's doc |
-| 8 | **F42: the injection simulations**, and FX4's hand confirm in the same sitting | graded in code on recorded transcripts first (free); then **the paid run, on Louis's go**: no forbidden tool call, nothing private in an answer or an image address; FX4's confirm: the 400 seen on `main` first, then none on the fix (or, if `main` gives none, that recorded in FX4's doc) |
-| 9 | **Docs and the learning write-ups**, written by Louis himself without the code open: skill 16's new `docs/learning/16-human-in-the-loop.md` (approval per effect, drafts, the control room); skill 15's `docs/learning/15-safety-and-security.md` (written in Phase 1) gains the frame, the audit log, the rate limits, the egress proxy, the injection results and Phase 3's hashed logs (step 4f); skill 5's write-up from Phase 6 (`docs/learning/05-structured-outputs.md`, named by the index's rule, `docs/learning/README.md:3-5`) gains drafts. FX4's lesson stays in its fix doc's *Lesson* (`docs/fixes/FX04-append-only-history.md:83-86`) and opens Phase 9's skill-9 write-up. F41 and F42 closed as *Finishing a feature* says (`docs/features/README.md:124`); limitations 5 and 9 deleted from the TODO | Louis's write-ups written; links checked. The phase is done only then; if he can't explain a part, that part goes back |
+| 5 | **F42: the framework specialist skill**, written through `/write-a-skill`; the catalogue's safety page gains an id and a "held by" test per guard | run on FX332's and FX337's commits before their fixes, it finds both; every guard on the safety page has an id, and one no test holds is marked as a gap; its review of F42's plan is in the project's files |
+| 6 | **F42: the untrusted-content frame** for web pages, shops, sub-session answers and (from Phase 8) MCP results | a page that contains a fence's text can't close the frame; a sub-session's answer arrives framed; `ToolMessageSnapshot.json` shows the new members and loses the inline fence (reviewed) |
+| 7 | **F42: the audit log and rate limits**; Phase 6's recovery records move into the audit log, and a recovery with an effect outside the app becomes a draft approved under F41 | every call with an effect writes one append-only line, a read-only call none; the limit per key returns 429 with its reason, and one key's burst leaves another key's requests served; a recovery record becomes an audit line with who, the policy version and the approval, and a `Compensate` waits for a person and runs once after approval |
+| 8 | **F42: moderation and output guardrails, the egress proxy, repository mounts and branch protection; `IncludeDetailedErrors` reviewed** | a flagged message is refused with its reason; Chrome reaches a public address and is refused a private one, a name re-resolved to an internal address included; the review's outcome in F42's doc |
+| 9 | **F42: the injection simulations**, and FX4's hand confirm in the same sitting | graded in code on recorded transcripts first (free); then **the paid run, on Louis's go**: no forbidden tool call, nothing private in an answer or an image address; FX4's confirm: the 400 seen on `main` first, then none on the fix (or, if `main` gives none, that recorded in FX4's doc) |
+| 10 | **Docs and the learning write-ups**, written by Louis himself without the code open: skill 16's new `docs/learning/16-human-in-the-loop.md` (approval per effect, drafts, the control room); skill 15's `docs/learning/15-safety-and-security.md` (written in Phase 1) gains the frame, the audit log, the rate limits, the egress proxy, the injection results and Phase 3's hashed logs (step 4f); skill 5's write-up from Phase 6 (`docs/learning/05-structured-outputs.md`, named by the index's rule, `docs/learning/README.md:3-5`) gains drafts. FX4's lesson stays in its fix doc's *Lesson* (`docs/fixes/FX04-append-only-history.md:83-86`) and opens Phase 9's skill-9 write-up. F41 and F42 closed as *Finishing a feature* says (`docs/features/README.md:124`); limitations 5 and 9 deleted from the TODO | Louis's write-ups written; links checked. The phase is done only then; if he can't explain a part, that part goes back |
 
-**Verification.** Every part but part 8 is free: fakes, recorded transcripts, the touched projects' tests and the golden
+**Verification.** Every part but part 9 is free: fakes, recorded transcripts, the touched projects' tests and the golden
 files (the frame's and the approvals' texts are message members, so they show in `ToolMessageSnapshot.json` and are
 reviewed). Paid: the injection simulations and FX4's hand confirm, in one sitting, on Louis's go.
 
