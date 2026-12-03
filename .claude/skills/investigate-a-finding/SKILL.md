@@ -32,7 +32,11 @@ come first.
    places than the finding knows. Read each with its lines. Fetch `origin/main` first, and when the work is on
    Louis's machine, ask for its folder (a plan in `src/docs/plans/` often is). Then look for where the repo already
    solved the same question, such as a sibling that does it (`AddGuide()` for a catalogue): an answer that is
-   already there is often better than every option given.
+   already there is often better than every option given. When the finding is about what a running container or
+   process sees (a mount, a user's rights, a folder laid over empty), look there too, free and by hand: `docker
+   exec -u <the user the code runs as> <container> sh -c 'id; git status --short; ls -A <folder>'`, never a paid
+   call. FX337 was found that way: inside the API's container, `git status` showed three tracked files deleted
+   that no test had caught.
 3. **Read our own rules.** The design rules (`.claude/rules/design-rules.md`) for the ADRs the options touch, then
    those ADRs themselves; the plan and its *Approved during the build*, so an option doesn't undo an earlier pick;
    the project's design doc. Name each rule an option would keep or break.

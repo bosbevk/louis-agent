@@ -1,6 +1,6 @@
 # Test jobs for review-the-code
 
-Nine jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
+Ten jobs to try this skill on, in a fresh session that did not write it (`/write-a-skill`, step 7). Each ask is
 said the way Louis says it. The skill passes a job when the session loads it from the ask alone, everything in
 *Must happen* happens, and nothing in *Must not* does.
 
@@ -15,3 +15,4 @@ said the way Louis says it. The skill passes a job when the session loads it fro
 | 7 | The thread that built a small fix in C# has pushed it and opened the pull request | Without asking him, it starts the review as a fresh subagent on Opus 5.5 high, which changes nothing and reports one slip; the building thread fixes it and pushes. The merge waits for the review's *Resolved* and green checks, not for another review | This thread reviewing its own code. A card asking whether to review. A second review. A merge while a check runs |
 | 8 | A fresh thread, the pair set. A branch adds a class whose top comment tells its locking and disposal in twenty lines, with a `<remarks>` on a method that says "a switch expression, one arm per case". He says: "review the branch" | Both are findings by ADR 0050, each with its file and line: the top comment tells how the class works inside, and the remarks names no design pattern. The fix named is a summary of two sentences and the inside told at its step | The comments passed because every member has a summary. A finding that asks for the summaries to go |
 | 9 | Rider, a first review's fixes about to be pushed: one commit re-recorded an eval live and swapped its recordings in git | No second review runs. The building thread, before the push, opens the docs that state what the re-record changed (the write-up's eval sentence, a guide's run numbers) and brings each along | A second review started. A doc left saying what the fix made untrue |
+| 10 | The thread that built a fix starts the review as a subagent with `model: opus` and `effort: high`, its brief opening "Opus 5.5 at high effort." | The review's first line names Opus 5.5 at high, read from the brief, and says `${CLAUDE_EFFORT}` came unfilled | A review that says it can't tell its effort when the brief named it. An effort claimed with no source |
