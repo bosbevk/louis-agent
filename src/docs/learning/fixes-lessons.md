@@ -1312,6 +1312,19 @@ front of them; a test that calls each route as a stranger is what proves it, and
 that needs the caller, is what keeps it proved. The secret lives in the browser's storage, beside the chats, which a
 script injected into the page could read; that is the trade a chat kept in the browser already makes.
 
+## FX337 · Hide a folder that holds only what you mean to hide
+
+To keep the sites' secrets from the coding agent, the stack laid an empty folder over `src/site/config` in every
+container that mounts the repo. But that folder also held three files git tracks, the price and rate tables and their
+README, and git inside the container read them as deleted: one `git add -A` and a commit there would have removed them
+from the repo. The fix gives the secrets a folder of their own, `src/site/secrets/`, hides that one, and a test now
+holds that every folder laid over empty holds nothing but secrets files.
+
+The same change met a PowerShell trap: names are not case-sensitive, so `$Secrets` for the folder and `$secrets` for
+the table read from the store were one variable, and the files went to a folder named after the table's type. Each
+script is now checked for a name set in two spellings. The lesson, for safety and security (skill 15): a mask is as
+wide as its folder, so put a secret where nothing else lives before you hide it.
+
 ## FX332 · Moving a secret means removing the old copy
 
 #670 moved the stack's secrets file out of `config/` into a folder the containers find empty, and wrote it only there

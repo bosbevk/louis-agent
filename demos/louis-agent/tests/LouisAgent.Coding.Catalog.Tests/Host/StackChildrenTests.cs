@@ -18,7 +18,7 @@ public class StackChildrenTests
 
     /// <summary>The folders that hold a stack's secrets inside the mounted repository.</summary>
     private static readonly string[] SecretFolders =
-        ["/workspace/demos/louis-agent/secrets", "/workspace/src/site/config"];
+        ["/workspace/demos/louis-agent/secrets", "/workspace/src/site/secrets"];
 
     /// <summary>A file's lines, each trimmed.</summary>
     private static string[] Lines(string path) =>
@@ -64,6 +64,21 @@ public class StackChildrenTests
             Assert.That(settings["Agent:Scripts:RunAs"], Is.EqualTo(Runner));
             Assert.That(settings["Agent:Scripts:PythonVenv"], Is.EqualTo(RunnersVenv));
         });
+    }
+
+    /// <summary>
+    /// A folder laid over empty holds nothing but secrets, so no file the repository tracks is hidden from the agent,
+    /// whose git would read it as deleted.
+    /// </summary>
+    [Test]
+    public void EachFolderLaidOverEmpty_HoldsOnlySecrets()
+    {
+        var held = SecretFolders
+            .Select(folder => Path.Combine(TestPaths.RepoRoot, folder["/workspace/".Length..]))
+            .Where(Directory.Exists)
+            .SelectMany(folder => Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories));
+
+        Assert.That(held.Where(file => Path.GetExtension(file) != ".env"), Is.Empty);
     }
 
     /// <summary>

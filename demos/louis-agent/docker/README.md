@@ -29,7 +29,7 @@ starts, a script, git or a dotnet build, runs as `skill-runner` (uid 10001), the
 `Agent:Scripts:RunAs` in each program's `appsettings.Docker.json`. It can read the volume but not write it. It has a
 home of its own, `/home/skill-runner`, where git, dotnet and Python keep their files and where its Python venv lives,
 and git trusts `/workspace` and every repository under `/repositories` for it. Every service that mounts the repo
-finds `demos/louis-agent/secrets/` and `src/site/config/` empty, since compose lays an empty folder over each, so
+finds `demos/louis-agent/secrets/` and `src/site/secrets/` empty, since compose lays an empty folder over each, so
 neither the agent's file tools nor a child reads a secrets file there.
 
 `skill-runner` must be able to write the repo and the repositories it works on, since git commits and builds there

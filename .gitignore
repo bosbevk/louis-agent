@@ -53,6 +53,7 @@ logs/
 # The secrets files compose reads, written from the user-secrets stores by each stack's docker/settings.ps1
 **/config/secrets*.env
 /demos/louis-agent/secrets/
+/src/site/secrets/
 
 # Skills the agent drafted, awaiting /approve or /reject (approved ones in a demo's skills/ are committed)
 **/skills/drafts/

@@ -17,7 +17,7 @@
 | Kind | Done | Open |
 |---|---|---|
 | Features (`F`) | 196 | 79 |
-| Fixes (`FX`) | 318 | 10 |
+| Fixes (`FX`) | 319 | 10 |
 | Cleanups (`CL`) | 60 | 33 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
@@ -361,10 +361,11 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (318 done)
+## Fixes (319 done)
 
 | Id | When | What |
 |---|---|---|
+| FX337 | 2026-12-03 | The sites' secrets have a folder of their own, `src/site/secrets/`, so the stack's containers find it empty and still see the tracked `src/site/config/` whole |
 | FX332 | 2026-12-03 | No old secrets file stays in the demo's `config/`, which every container can read: `settings.ps1` deletes the ones it wrote and stops while a hand-made one is there |
 | FX333 | 2026-12-03 | A first planting of the skills seed cut off part way is finished at the next start, adding only what is missing and writing the seed's version last |
 | FX334 | 2026-12-03 | The skills library reads its folder under the lock its changes take, so a reader never meets a folder half moved and an approval never fails on a file a reader holds open |

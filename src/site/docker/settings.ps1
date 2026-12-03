@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-Writes config/secrets.site.env and config/secrets.framework.env, the git-ignored files the two sites' compose services
+Writes secrets/secrets.site.env and secrets/secrets.framework.env, the git-ignored files the two sites' compose services
 read their secrets from, each from its site's user secrets (dotnet user-secrets, ids louis-agent-site and
 louis-agent-framework): each key as compose passes it, Llm__Profiles__anthropic__ApiKey. No value is ever printed.
 
@@ -17,6 +17,8 @@ param([switch]$Import)
 $ErrorActionPreference = 'Stop'
 
 $Config = Join-Path $PSScriptRoot '..\config'
+# The files compose reads, in a folder of their own that every agent container which mounts the repo finds empty.
+$SecretsFolder = Join-Path $PSScriptRoot '..\secrets'
 # Each site's store, the file compose reads for it, and the old file -Import moves into it.
 $Sites = @(
     @{ Store = 'louis-agent-site'; Target = 'secrets.site.env'; Old = '.env.secrets' }
@@ -84,10 +86,23 @@ function Move-OldFile([string]$Old, [string]$Store) {
     }
     Write-Host "$moved secret(s) moved into the store $Store, values not shown."
     if ($unknown.Count -gt 0) { Write-Host "Not moved, set each by hand under its setting's key: $($unknown -join ', ')" }
+    # Once every value is in the store the old file goes, since the agents' containers can read config/.
+    if ($unknown.Count -eq 0) { Remove-Item $Old }
 }
 
+if ($Import) { foreach ($site in $Sites) { Move-OldFile (Join-Path $Config $site.Old) $site.Store } }
+
+# No secrets file stays in config/, which every agent container that mounts the repo can read: the ones this script
+# wrote there before go, since the stores hold what they held; a hand-made one stops it, named, never shown.
+Remove-Item (Join-Path $Config 'secrets*.env') -ErrorAction SilentlyContinue
+$HandMade = '.env.secrets', '.env.secrets.framework'
+$left = @($HandMade | ForEach-Object { Join-Path $Config $_ } | Where-Object { Test-Path $_ })
+if ($left.Count -gt 0) {
+    throw "Old secrets files in config/, which the agents' containers can read: $($left -join ', '). Move them into the stores with -Import, setting by hand any name it doesn't know, then delete them."
+}
+
+New-Item -ItemType Directory -Force $SecretsFolder | Out-Null
 foreach ($site in $Sites) {
-    if ($Import) { Move-OldFile (Join-Path $Config $site.Old) $site.Store }
 
     # Each key as compose passes it to a container, one KEY=value line each, in UTF-8 with no byte-order mark; the
     # release's own keys stay out.
@@ -97,7 +112,7 @@ foreach ($site in $Sites) {
         Assert-Plain $key $secrets[$key]
         "$($key.Replace(':', '__'))=$($secrets[$key])"
     }
-    $target = Join-Path $Config $site.Target
+    $target = Join-Path $SecretsFolder $site.Target
     [System.IO.File]::WriteAllText($target, (@($lines) -join "`n") + "`n", [System.Text.UTF8Encoding]::new($false))
     Write-Host "${target}: $($kept.Count) secret(s) from the store $($site.Store), values not shown."
 }

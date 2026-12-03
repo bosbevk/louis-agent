@@ -22,7 +22,7 @@ The site's API must keep runs and recordings. Its container's settings file, `ap
 `Evals:DataFolder` to `/data`, which is `src/site/data/` on this PC, and `Agent:ReplayDirectory` to `/data/recordings`.
 Without a data folder a start is refused, and without recordings a live start is too. Start the container as
 [Change the site](change-the-site.md) says, with the model's key in the site's user secrets (`louis-agent-site`) and
-`src/site/config/secrets.site.env` written from them by `src/site/docker/settings.ps1`.
+`src/site/secrets/secrets.site.env` written from them by `src/site/docker/settings.ps1`.
 
 A conversation may name a page, as the guide's does with `"page": "/"`. Its first ask then carries that page as a
 visitor's message would, read from the site's own `GET /v1/site/page?address=`, so the host must serve the site.

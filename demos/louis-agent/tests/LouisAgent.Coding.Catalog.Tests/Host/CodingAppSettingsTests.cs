@@ -137,7 +137,8 @@ public class CodingAppSettingsTests
         Assert.Multiple(() =>
         {
             Assert.That(compose.Count(line => line == "- path: ../secrets/secrets.env"), Is.EqualTo(4), "each service");
-            Assert.That(script, Does.Contain("$Target = Join-Path $Secrets 'secrets.env'")
+            Assert.That(NamesSpelledTwoWays(script), Is.Empty, "a name set in two spellings is one variable");
+            Assert.That(script, Does.Contain("$Target = Join-Path $SecretsFolder 'secrets.env'")
                 .And.Contain($"$Store = '{DeveloperSecrets.Id}'"));
             Assert.That(File.ReadAllLines(Path.Combine(TestPaths.RepoRoot, ".gitignore")),
                 Does.Contain("/demos/louis-agent/secrets/"));
@@ -212,6 +213,19 @@ public class CodingAppSettingsTests
             Assert.That(other.TryGetProperty("SkillsDirectory", out _), Is.False);
         });
     }
+
+    /// <summary>
+    /// The names a script sets, each spelled one way: PowerShell reads <c>$Secrets</c> and <c>$secrets</c> as one, so
+    /// two spellings of a name are one variable overwritten.
+    /// </summary>
+    private static IEnumerable<string> NamesSpelledTwoWays(string script) =>
+        script.Split('\n').Select(line => line.Trim())
+            .Where(line => line.StartsWith('$') && line.Contains(" = "))
+            .Select(line => line[1..line.IndexOf(" = ", StringComparison.Ordinal)])
+            .Distinct()
+            .GroupBy(name => name, StringComparer.OrdinalIgnoreCase)
+            .Where(spellings => spellings.Count() > 1)
+            .Select(spellings => spellings.Key);
 
     /// <summary>The Agent section of a coding program's development file.</summary>
     private static JsonElement DevelopmentAgentSettings(string program)

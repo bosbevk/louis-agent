@@ -14,7 +14,12 @@ what compose reads for the secrets.
 | File | In git | What it holds |
 |---|---|---|
 | `prices.json`, `rates.json` | yes | The sites' own price and rate tables for their usage ledgers; the images carry them |
-| `secrets.site.env`, `secrets.framework.env` | no | What each site's compose service is given as its secrets, written by `../docker/settings.ps1` from its store |
+
+The secrets each site's compose service is given are not here. `../docker/settings.ps1` writes them from each site's
+store into `../secrets/secrets.site.env` and `../secrets/secrets.framework.env`, a folder git ignores. They sit apart
+so that the coding agent's containers, which mount the whole repo, can be given that folder empty, while this one,
+with the tables the images copy, stays as it is. The script deletes a `secrets*.env` it wrote here before, and stops
+while an old `.env.secrets` or `.env.secrets.framework` is still here.
 
 The guide answers only with the model's key set, `Llm:Profiles:anthropic:ApiKey`, and a host starts only with
 `Api:ApiKey`. `Packs:Leads:ApiKey` sends the guide's lead mail; without it the lead goes to the log, and the guide

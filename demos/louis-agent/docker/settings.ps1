@@ -19,8 +19,8 @@ $ErrorActionPreference = 'Stop'
 # mounts the repository finds empty.
 $Store = 'louis-agent'
 $Config = Join-Path $PSScriptRoot '..\config'
-$Secrets = Join-Path $PSScriptRoot '..\secrets'
-$Target = Join-Path $Secrets 'secrets.env'
+$SecretsFolder = Join-Path $PSScriptRoot '..\secrets'
+$Target = Join-Path $SecretsFolder 'secrets.env'
 
 # The settings' keys of the names the old .env files used for a secret; a name with __ is a key already.
 $Renamed = @{
@@ -107,6 +107,6 @@ if ($secrets.Contains('Api:ApiKey')) {
     $lines = @($lines) + "Agent__SkillAuthorityApiKey=$($secrets['Api:ApiKey'])"
     $lines = @($lines) + "Agent__PeerKeys__self=$($secrets['Api:ApiKey'])"
 }
-New-Item -ItemType Directory -Force $Secrets | Out-Null
+New-Item -ItemType Directory -Force $SecretsFolder | Out-Null
 [System.IO.File]::WriteAllText($Target, (@($lines) -join "`n") + "`n", [System.Text.UTF8Encoding]::new($false))
 Write-Host "${Target}: $($secrets.Count) secret(s) from the store $Store, values not shown."
