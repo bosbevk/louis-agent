@@ -685,6 +685,9 @@ the act, and an approval through one engine is listed by every other at once. Ev
 operations: the API's routes and the web chat's buttons, the CLI's question in the console, and Rider's permission
 request.
 
+The same lock is taken to read the folder, a draft's hash, the drafts waiting and the approved skills, so a reader
+never meets a folder half moved, and a move never meets a file a reader holds open.
+
 That lock lives in one process, so one process owns the skills: the API. Every engine reaches the skills through one
 seam, `ISkillLibrary`, whose every call that reads or changes a version is awaited. In the API it is the owner,
 `SkillLibrary`, on the skills folder. In every other host, one that names the owner in `Agent:SkillAuthority`, it is

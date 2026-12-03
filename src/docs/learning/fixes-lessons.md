@@ -1312,6 +1312,15 @@ front of them; a test that calls each route as a stranger is what proves it, and
 that needs the caller, is what keeps it proved. The secret lives in the browser's storage, beside the chats, which a
 script injected into the page could read; that is the trade a chat kept in the browser already makes.
 
+## FX334 · A lock guards a folder only if its readers take it too
+
+The skills library took its lock to publish, decide on and drop a draft, but read the folder without it: a draft's
+hash, the drafts waiting, the approved skills. A race test that read while approving showed what that costs. On
+Windows a folder can't be moved while a file in it is open, so the approval itself failed, and a listing could meet a
+skill half moved and leave it out. Now every read runs under the same lock, short and synchronous, as the lock rule
+asks. The lesson, for testing and shipping (skill 18): a lock protects shared state only when everyone who touches
+it, readers as well as writers, goes through it, and a race test should race the readers too.
+
 ## FX327 · A host that calls itself is its own client, and needs its own key
 
 The triage manager asks its investigator over `AskAgent`, and in the demo's stack that ask goes back to the same API,

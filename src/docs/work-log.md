@@ -17,7 +17,7 @@
 | Kind | Done | Open |
 |---|---|---|
 | Features (`F`) | 196 | 79 |
-| Fixes (`FX`) | 315 | 8 |
+| Fixes (`FX`) | 316 | 8 |
 | Cleanups (`CL`) | 60 | 33 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
@@ -359,10 +359,11 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (315 done)
+## Fixes (316 done)
 
 | Id | When | What |
 |---|---|---|
+| FX334 | 2026-12-03 | The skills library reads its folder under the lock its changes take, so a reader never meets a folder half moved and an approval never fails on a file a reader holds open |
 | FX327 | 2026-12-03 | The demo's stack sends its API's self peer the API's own key, so the triage agent's asks of its investigator in the container no longer come back 401 |
 | FX326 | 2026-12-03 | CreateSkill's parameters and example are typed objects in the schema, and either sent as text is a problem of its own field; the trap eval drafts cleanly in four calls, one per stage, in every repeat (was 5.3) |
 | FX329 | 2026-12-03 | One process owns the skills: the API alone opens the skills folder, every other host asks it over `/v1/skills` and runs a snapshot of the version a hash names, failing closed; the skills in a volume only the API mounts, seeded once; every child runs as `Agent:Scripts:RunAs` with no key in its environment (ADR 0141) |
