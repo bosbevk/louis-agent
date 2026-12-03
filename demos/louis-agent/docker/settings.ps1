@@ -6,7 +6,8 @@ No value is ever printed.
 
 .DESCRIPTION
   settings.ps1            writes secrets/secrets.env from the store, after any change to it
-  settings.ps1 -Import    once: moves the old config/.env.secrets into the store under each setting's key, then
+  settings.ps1 -Import    once: moves the old config/.env.secrets into the store under each setting's key, deletes
+                          it when every name was known, then
                           writes the file; a name it doesn't know is listed, by name only, to move by hand
 Set a secret with: dotnet user-secrets set "Llm:Profiles:anthropic:ApiKey" "your key" --id louis-agent
 #>
@@ -81,6 +82,17 @@ if ($Import) {
     }
     Write-Host "$moved secret(s) moved into the store $Store, values not shown."
     if ($unknown.Count -gt 0) { Write-Host "Not moved, set each by hand under its setting's key: $($unknown -join ', ')" }
+    # Once every value is in the store the old file goes, since the containers can read config/.
+    if ($unknown.Count -eq 0) { Remove-Item $old }
+}
+
+# No secrets file stays in config/, which every container that mounts the repo can read: the ones this script wrote
+# there before go, since the store holds what they held; a hand-made one stops it, named, never shown.
+Remove-Item (Join-Path $Config 'secrets*.env') -ErrorAction SilentlyContinue
+$HandMade = '.env.secrets', '.env.secrets.local', '.env.mongo', '.env.sql', '.env.searxng'
+$left = @($HandMade | ForEach-Object { Join-Path $Config $_ } | Where-Object { Test-Path $_ })
+if ($left.Count -gt 0) {
+    throw "Old secrets files in config/, which the containers can read: $($left -join ', '). Move .env.secrets into the store with -Import, set the others' values in the store by hand, then delete them."
 }
 
 # Each key as compose passes it to a container, one KEY=value line each, in UTF-8 with no byte-order mark.

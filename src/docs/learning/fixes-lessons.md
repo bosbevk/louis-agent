@@ -1312,6 +1312,16 @@ front of them; a test that calls each route as a stranger is what proves it, and
 that needs the caller, is what keeps it proved. The secret lives in the browser's storage, beside the chats, which a
 script injected into the page could read; that is the trade a chat kept in the browser already makes.
 
+## FX332 · Moving a secret means removing the old copy
+
+#670 moved the stack's secrets file out of `config/` into a folder the containers find empty, and wrote it only there
+from then on. But a clone made before kept its old `config/secrets.env`, and every container could still read it: the
+move hid the new copy and left the old one in plain sight. The fix makes the script that writes the secrets clear its
+old copies, and stop while a hand-made secrets file is still in `config/`. Hiding the old path in compose was weighed
+and left out, because mounting over a file that isn't there makes Docker create an empty one in the clone. The lesson,
+for safety and security (skill 15): when a secret moves, the migration has to delete where it was, or the old place
+still leaks it.
+
 ## FX333 · Write the marker that says "done" last
 
 The seed was planted into a folder only while it held no skill, and its `.seed` file, which says the seeding is

@@ -145,6 +145,25 @@ public class CodingAppSettingsTests
     }
 
     /// <summary>
+    /// No old secrets file stays in config/, which every container that mounts the repository can read: the ones the
+    /// script used to write there go, a hand-made one stops it until it is moved or deleted, and an import deletes the
+    /// old file once every value in it is in the store.
+    /// </summary>
+    [Test]
+    public void TheScript_LeavesNoOldSecretsFileInConfig()
+    {
+        string script = File.ReadAllText(Path.Combine(TestPaths.RepoRoot, "demos/louis-agent/docker/settings.ps1"));
+        const string handMade = "'.env.secrets', '.env.secrets.local', '.env.mongo', '.env.sql', '.env.searxng'";
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(script, Does.Contain("Remove-Item (Join-Path $Config 'secrets*.env')"));
+            Assert.That(script, Does.Contain($"$HandMade = {handMade}"));
+            Assert.That(script, Does.Contain("if ($unknown.Count -eq 0) { Remove-Item $old }"));
+        });
+    }
+
+    /// <summary>
     /// The stack's API asks itself as its peer self, as the triage manager asks its investigator, so the file the
     /// script writes sends that peer the API's own key, and only that peer.
     /// </summary>

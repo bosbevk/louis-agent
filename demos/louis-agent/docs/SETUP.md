@@ -19,7 +19,11 @@ This doc walks a first run, then running from Rider, then the few settings only 
 The demo's `config/` folder holds what the programs read as files, and what compose reads. [Its README](../config/README.md)
 says what each one is. The containers' secrets sit apart, in `secrets/secrets.env`, which `docker/settings.ps1` writes
 from your user secrets and git ignores. It has a folder of its own so that every container that mounts the repo can
-be given that folder empty, and the agent never reads a key there.
+be given that folder empty, and the agent never reads a key there. For the same reason the script leaves no secrets
+file in `config/`: it deletes a `secrets.env` it wrote there before, and stops, naming the file, while an older
+hand-made one is there (`.env.secrets`, `.env.secrets.local`, `.env.mongo`, `.env.sql`, `.env.searxng`). Move
+`.env.secrets` into your store with `settings.ps1 -Import`, which deletes it once every value is in, and delete the
+rest once their values are in the store.
 
 | File | In git | Purpose |
 |---|---|---|
