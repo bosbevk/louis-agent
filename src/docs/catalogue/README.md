@@ -89,6 +89,12 @@ This catalogue is only useful while it matches the code. So a feature, fix or cl
 can do changes its row here, in the same pull request. A new feature gets a row. A finished one turns from *Partial*
 to *Built*. A removed one loses its row. A row says what is there, never how it came to be.
 
+A test holds the part of this that code can check. `CatalogueTests`, in core's tests, reads the catalogue's pages
+and fails when a pack, a tool, a package or a route of the API isn't named in them. A tool is named as the model
+calls it, such as `Calculate`, a pack and a package by their project, and a route as its verb and whole address,
+such as `GET /v1/sessions/{id}`. What a feature does and its status are for a person to keep true, and the lists a
+feature and a fix finish by remind them.
+
 ---
 [Docs index](../README.md) · Related: [projects/](../projects/README.md), [the roadmap](../../../ROADMAP.md),
 [the work log](../work-log.md)

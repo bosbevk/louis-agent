@@ -66,7 +66,9 @@ In the commit that fixes it, or the one right after:
    [Known limitations](../../../src/docs/work-log.md#known-limitations).
 4. **Docs:** the design doc and the how-to of every project the fix touched, read against the code as it is now, and
    a picture that no longer shows it redrawn from its JSON ([Draw a diagram](../../../src/docs/guides/draw-a-diagram.md)); anything
-   the fix changes for users (settings, MODELS, SETUP); and an [ADR](../../../src/docs/adr/README.md) if the fix made a lasting
+   the fix changes for users (settings, MODELS, SETUP); the
+   [feature catalogue](../../../src/docs/catalogue/README.md)'s row when the fix changes what a feature does, how
+   far it is built or where it lives; and an [ADR](../../../src/docs/adr/README.md) if the fix made a lasting
    decision (FX1's append-only rule is [0008](../../../src/docs/adr/0008-history-is-append-only.md)).
 5. **Fold and delete** (Louis, 2026-10-29): the fix's row in the fixes table keeps its exact symptom (the error as
    it was seen) and its cause in a sentence, so a search for the error still finds it; the lesson goes under the

@@ -112,11 +112,18 @@ parent's, and `approval_request`, `approvals_written_over`, `skill_drafted` and 
 |---|---|---|
 | `GET /health` | open | Whether the host is up |
 | `GET /v1/prices` | open | The price table, which other hosts can read their prices from |
-| `GET /v1/rates`, `GET /v1/rates/display` | open | Today's exchange rates, and the currency costs are shown in |
+| `GET /v1/rates` | open | Today's exchange rates |
+| `GET /v1/rates/display` | open | The currency costs are shown in |
 | `GET /v1/limits` | open | What a chat may send: the file sizes and the upload size |
-| `GET /v1/toolsets`, `/v1/roles`, `/v1/identities`, `/v1/llm-profiles`, `/v1/model` | key | What a chat can be opened with |
-| `GET /v1/feeds`, `/v1/feeds/{name}`, `/v1/feeds/{name}/{id}` | open | The packs' data feeds |
-| `GET /v1/site/places?q=` | open | Searches a site's places, best first, at most 8 |
+| `GET /v1/toolsets` | key | The toolsets a chat can be opened with |
+| `GET /v1/roles` | key | The roles a chat can be opened with |
+| `GET /v1/identities` | key | The identities a chat can be opened with |
+| `GET /v1/llm-profiles` | key | The model profiles a chat can be opened with |
+| `GET /v1/model` | key | The model a chat gets by default |
+| `GET /v1/feeds` | open | The packs' data feeds |
+| `GET /v1/feeds/{name}` | open | One feed's items |
+| `GET /v1/feeds/{name}/{id}` | open | One item of a feed |
+| `GET /v1/site/places` | open | Searches a site's places (`?q=`), best first, at most 8 |
 | `GET /v1/site/page?address=` | open | A page of the site as the guide's widget would send it |
 | `ANY /v1/{**path}` | key | An unknown route, answered as one |
 
@@ -127,11 +134,19 @@ and they expose part of git, not every command: nothing here pushes, pulls or re
 
 | Route | Access | What it does |
 |---|---|---|
-| `GET /v1/workspace/entries`, `GET /v1/workspace/file` | key | Lists the workspace, and reads a file up to 1 MB |
-| `GET /v1/git/status`, `GET /v1/git/diff` | key | The changes, and their diff up to 500,000 characters |
-| `POST /v1/git/stage`, `/unstage`, `/discard` | key | Stages, unstages or throws away changes |
-| `GET /v1/git/commits`, `GET /v1/git/commits/{sha}`, `POST /v1/git/commits` | key | The history, one commit, and a new commit |
-| `GET /v1/git/branches`, `GET /v1/git/branches/{name}`, `DELETE /v1/git/branches/{name}` | key | The branches, one branch, and deleting one |
+| `GET /v1/workspace/entries` | key | Lists the workspace |
+| `GET /v1/workspace/file` | key | Reads a file, up to 1 MB |
+| `GET /v1/git/status` | key | The changes |
+| `GET /v1/git/diff` | key | Their diff, up to 500,000 characters |
+| `POST /v1/git/stage` | key | Stages changes |
+| `POST /v1/git/unstage` | key | Unstages them |
+| `POST /v1/git/discard` | key | Throws changes away |
+| `GET /v1/git/commits` | key | The history |
+| `GET /v1/git/commits/{sha}` | key | One commit |
+| `POST /v1/git/commits` | key | A new commit |
+| `GET /v1/git/branches` | key | The branches |
+| `GET /v1/git/branches/{**name}` | key | One branch, its name allowed to hold slashes |
+| `DELETE /v1/git/branches/{**name}` | key | Deletes one |
 | `POST /v1/git/merge` | key | Merges a branch |
 
 ### The skills, owned by the API
@@ -139,8 +154,11 @@ and they expose part of git, not every command: nothing here pushes, pulls or re
 | Route | Access | What it does |
 |---|---|---|
 | `GET /v1/skills` | host key | The approved skills and their version tag |
-| `POST /v1/skills/reload`, `POST /v1/skills/seed` | host key | Reads the folder again; brings in the starting skills |
-| `GET /v1/skills/drafts`, `POST /v1/skills/drafts`, `GET /v1/skills/drafts/{name}` | host key | The drafts, a new draft checked, and one draft with its hash |
+| `POST /v1/skills/reload` | host key | Reads the folder again |
+| `POST /v1/skills/seed` | host key | Brings in the starting skills |
+| `GET /v1/skills/drafts` | host key | The drafts |
+| `POST /v1/skills/drafts` | host key | A new draft, checked |
+| `GET /v1/skills/drafts/{name}` | host key | One draft, with its hash |
 | `POST /v1/skills/drafts/{name}/decide` | host key | A decision bound to the draft's hash |
 | `GET /v1/skills/{name}/snapshot` | host key | The skill at the version a hash names |
 
@@ -151,22 +169,37 @@ and they expose part of git, not every command: nothing here pushes, pulls or re
 | `GET /v1/admin/overview` | admin | Spend today and this month, by part and identity, and the latest talks |
 | `POST /v1/admin/sessions/{id}/mine` | admin | Marks a chat the admin opened as theirs, so the overview tells the admin's talks from visitors' |
 | `GET /v1/admin/prompts` | admin | Every built-in prompt |
-| `GET /v1/admin/screens`, `GET …/screens/{name}/rows`, `GET`/`PUT …/rows/{id}`, `POST …/screens/{name}/actions/{action}` | admin | A pack's screens: its rows searched and paged, one row read or changed, an action run |
-| `GET /v1/admin/imports`, `POST …/imports/{name}/preview`, `POST …/imports/{name}/save` | admin | A pack's imports: an upload previewed, then saved, up to 20 MB |
+| `GET /v1/admin/screens` | admin | The packs' screens |
+| `GET /v1/admin/screens/{name}/rows` | admin | A screen's rows, searched and paged |
+| `GET /v1/admin/screens/{name}/rows/{id}` | admin | One row |
+| `PUT /v1/admin/screens/{name}/rows/{id}` | admin | One row changed |
+| `POST /v1/admin/screens/{name}/actions/{action}` | admin | An action of the screen run |
+| `GET /v1/admin/imports` | admin | The packs' imports |
+| `POST /v1/admin/imports/{name}/preview` | admin | An upload previewed, up to 20 MB |
+| `POST /v1/admin/imports/{name}/save` | admin | The upload saved |
 
 ### Budgets and evals, when the host adds them
 
 | Route | Access | What it does |
 |---|---|---|
 | `GET /v1/sessions/{id}/budget` | key | The chat's budget state |
-| `GET /v1/sessions/{id}/budget/ask`, `POST …/budget/ask/go-on` | key | The chat's waiting ask, and going on once the owner agrees |
-| `GET /v1/admin/budgets`, `PUT`/`DELETE /v1/admin/budgets/{id}` | admin | The budgets, one saved or removed |
-| `GET /v1/admin/budgets/asks`, `POST …/asks/{session}/{budget}/approve` or `/refuse` | admin | The visitors' asks, and the owner's answer |
+| `GET /v1/sessions/{id}/budget/ask` | key | The chat's waiting ask |
+| `POST /v1/sessions/{id}/budget/ask/go-on` | key | Goes on once the owner agrees |
+| `GET /v1/admin/budgets` | admin | The budgets |
+| `PUT /v1/admin/budgets/{id}` | admin | One budget saved |
+| `DELETE /v1/admin/budgets/{id}` | admin | One budget removed |
+| `GET /v1/admin/budgets/asks` | admin | The visitors' waiting asks |
+| `POST /v1/admin/budgets/asks/{session}/{budget}/approve` | admin | The owner agrees to one |
+| `POST /v1/admin/budgets/asks/{session}/{budget}/refuse` | admin | The owner refuses it |
 | `GET /v1/admin/evals` | admin | The host's evals, with what a live run is likely to cost |
-| `POST /v1/admin/evals/{name}/runs`, `GET /v1/admin/evals/{name}/runs` | admin | Starts a run, live or replayed, one repeat or three; lists an eval's runs |
-| `GET`/`DELETE /v1/admin/evals/runs/{id}`, `POST …/runs/{id}/regrade` | admin | Reads a run, stops it, grades it again |
-| `PUT`/`DELETE …/runs/{id}/{conversation}/{repeat}/{turn}/criteria/{criterion}/flip` | admin | A person flips a judge's mark, or takes the flip back |
-| `GET …/runs/{id}/{conversation}/as-file` | admin | A conversation of a run written back as an eval file |
+| `POST /v1/admin/evals/{name}/runs` | admin | Starts a run, live or replayed, one repeat or three |
+| `GET /v1/admin/evals/{name}/runs` | admin | An eval's runs |
+| `GET /v1/admin/evals/runs/{id}` | admin | Reads a run |
+| `DELETE /v1/admin/evals/runs/{id}` | admin | Stops it |
+| `POST /v1/admin/evals/runs/{id}/regrade` | admin | Grades it again |
+| `PUT /v1/admin/evals/runs/{id}/{conversation}/{repeat}/{turn}/criteria/{criterion}/flip` | admin | A person flips a judge's mark |
+| `DELETE /v1/admin/evals/runs/{id}/{conversation}/{repeat}/{turn}/criteria/{criterion}/flip` | admin | The flip taken back |
+| `GET /v1/admin/evals/runs/{id}/{conversation}/as-file` | admin | A conversation of a run written back as an eval file |
 
 ### The API's limits
 
@@ -208,11 +241,39 @@ and they expose part of git, not every command: nothing here pushes, pulls or re
 | Mail | A sender behind Identity's `IEmailSender`; the one shipped logs the mail instead of sending it | Partial: no real mail sender yet | `LouisAgent.Accounts/Mail/LogEmailSender.cs` |
 | Accounts in the agent API | A chat, a budget and a tenant tied to a signed-in person | Planned (F43) | |
 
+Beside Identity's own routes, the accounts add these, all in `LouisAgent.Accounts/Endpoints/AccountRoutes.cs`. A
+route marked "signed in" needs the person's cookie. The others are open, since a person arriving from a provider or
+signing in with a passkey has no cookie of ours yet.
+
+| Route | Access | What it does |
+|---|---|---|
+| `GET /account/me` | signed in | Who the person is |
+| `PUT /account/profile` | signed in | Changes their profile |
+| `POST /account/logout` | signed in | Signs them out |
+| `DELETE /account` | signed in | Deletes the account |
+| `GET /account/providers` | open | The outside sign-ins this site offers |
+| `GET /account/external/{provider}` | open | Sends the person to a provider to sign in |
+| `GET /account/external/callback` | open | Where the provider sends them back |
+| `DELETE /account/external/{provider}` | signed in | Unlinks a provider |
+| `POST /account/password` | signed in | Sets a first password on an account made through a provider |
+| `POST /account/passkeys/options` | signed in | The options to make a passkey |
+| `POST /account/passkeys` | signed in | Adds the passkey made |
+| `GET /account/passkeys` | signed in | The person's passkeys |
+| `DELETE /account/passkeys/{id}` | signed in | Removes one |
+| `POST /account/passkeys/request-options` | open | The options to sign in with a passkey |
+| `POST /account/passkeys/login` | open | Signs in with one |
+
 ## The site's own API
 
-`LouisAgent.SiteApi` is the API program behind louis-agent.dev. It adds two routes of its own beside the framework's:
-`GET /v1/site/now`, the /now report read from GitHub and kept 15 minutes (`src/site/LouisAgent.SiteNow`), and
-`GET /v1/site/cv`, the CV's data. These belong to the site, not the framework.
+`LouisAgent.SiteApi` is the API program behind louis-agent.dev. It adds routes of its own beside the framework's,
+and they belong to the site, not the framework.
+
+| Route | Access | What it does |
+|---|---|---|
+| `GET /v1/site/now` | open | The /now report, read from GitHub and kept 15 minutes (`src/site/LouisAgent.SiteNow`) |
+| `GET /v1/site/cv` | open | The CV's data |
+| `GET /v1/admin/cv` | admin | The CV, for its editor |
+| `PUT /v1/admin/cv` | admin | The CV, saved |
 
 ---
 [Docs index](../README.md) · Related: [the catalogue](README.md), [LouisAgent.Api](../projects/LouisAgent.Api.md),

@@ -143,6 +143,10 @@ The docs folded on 2026-10-29 are at the tag `pre-cl24`.
   order, and below it one row per finished feature, fix or cleanup, with when and what, and the counts. It
   replaced the changelog on 2026-11-07, and the TODO on 2026-12-01. The design docs and the guides are the rest.
   Update them, rather than duplicating them.
+- **The feature catalogue** ([src/docs/catalogue/](../../src/docs/catalogue/README.md)) lists every feature with
+  what it does, how far it is built and where it lives (Louis, 2026-12-03: it "must be updated and kept inline
+  after every new feature or function"). A change that adds a feature, or changes what one does or its status,
+  changes its row in the same commit. `CatalogueTests` fails on a pack, a tool, a package or a route it doesn't name.
 
 ## Links
 
