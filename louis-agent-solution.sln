@@ -445,6 +445,20 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "adr", "adr", "{7B2E4C10-9D3
 		src\docs\adr\0141-one-process-owns-the-skills.md = src\docs\adr\0141-one-process-owns-the-skills.md
 	EndProjectSection
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "catalogue", "catalogue", "{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0177}"
+	ProjectSection(SolutionItems) = preProject
+		src\docs\catalogue\README.md = src\docs\catalogue\README.md
+		src\docs\catalogue\engine.md = src\docs\catalogue\engine.md
+		src\docs\catalogue\usage-and-budgets.md = src\docs\catalogue\usage-and-budgets.md
+		src\docs\catalogue\safety.md = src\docs\catalogue\safety.md
+		src\docs\catalogue\hosts-and-api.md = src\docs\catalogue\hosts-and-api.md
+		src\docs\catalogue\packs-and-identities.md = src\docs\catalogue\packs-and-identities.md
+		src\docs\catalogue\evals.md = src\docs\catalogue\evals.md
+		src\docs\catalogue\web.md = src\docs\catalogue\web.md
+		src\docs\catalogue\infrastructure.md = src\docs\catalogue\infrastructure.md
+		src\docs\catalogue\examples.md = src\docs\catalogue\examples.md
+	EndProjectSection
+EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "architecture", "architecture", "{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0102}"
 	ProjectSection(SolutionItems) = preProject
 		src\docs\architecture\README.md = src\docs\architecture\README.md
@@ -2604,6 +2618,7 @@ Global
 		{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C7C} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0C65}
 		{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0100} = {DCC1CE0E-F809-478D-B076-F2C64A71CDFB}
 		{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0101} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0100}
+		{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0177} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0100}
 		{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0102} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0100}
 		{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0103} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0100}
 		{7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0104} = {7B2E4C10-9D31-4F6A-8A11-5C0E2F7D0100}

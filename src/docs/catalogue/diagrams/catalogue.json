@@ -1,0 +1,112 @@
+{
+  "kind": "cards",
+  "title": "The feature catalogue: the overview",
+  "caption": "Everything the framework does, by area: the engine in the middle, what keeps it safe and measured, the hosts that put it in front of people, and what proves and ships it.",
+  "cards": {
+    "rows": [
+      {
+        "cards": [
+          {
+            "id": "engine",
+            "icon": "chip",
+            "title": "The engine",
+            "code": "LouisAgent.Core",
+            "text": "The turn loop, tools, skills, prompts, other agents and the models underneath.",
+            "look": "highlight"
+          }
+        ]
+      },
+      {
+        "cards": [
+          {
+            "id": "usage",
+            "icon": "chart",
+            "title": "Usage and budgets",
+            "code": "usage-and-budgets.md",
+            "text": "Every request measured and priced; budgets warn, ask or stop."
+          },
+          {
+            "id": "safety",
+            "icon": "shield",
+            "title": "Safety",
+            "code": "safety.md",
+            "text": "Approvals, the workspace, processes, the network and keys."
+          },
+          {
+            "id": "packs",
+            "icon": "box",
+            "title": "Packs and identities",
+            "code": "packs-and-identities.md",
+            "text": "Who an agent is, and the ten packs of what it can do."
+          }
+        ]
+      },
+      {
+        "cards": [
+          {
+            "id": "hosts",
+            "icon": "server",
+            "title": "Hosts and the API",
+            "code": "hosts-and-api.md",
+            "text": "The CLI, Rider, MCP and every HTTP route."
+          },
+          {
+            "id": "web",
+            "icon": "browser",
+            "title": "The web",
+            "code": "web.md",
+            "text": "The shared chat, controls, places, themes and the admin."
+          },
+          {
+            "id": "evals",
+            "icon": "checks",
+            "title": "Evals",
+            "code": "evals.md",
+            "text": "Conversations played and marked by facts and a judge."
+          },
+          {
+            "id": "infra",
+            "icon": "stack",
+            "title": "Infrastructure and examples",
+            "code": "infrastructure.md, examples.md",
+            "text": "Storage, logs, CI, packages, Docker, Azure, and what is built on it."
+          }
+        ]
+      }
+    ],
+    "links": [
+      {
+        "from": "engine",
+        "to": "usage"
+      },
+      {
+        "from": "engine",
+        "to": "safety"
+      },
+      {
+        "from": "engine",
+        "to": "packs"
+      },
+      {
+        "from": "usage",
+        "to": "hosts"
+      },
+      {
+        "from": "safety",
+        "to": "hosts"
+      },
+      {
+        "from": "packs",
+        "to": "web"
+      },
+      {
+        "from": "packs",
+        "to": "evals"
+      },
+      {
+        "from": "packs",
+        "to": "infra"
+      }
+    ]
+  }
+}

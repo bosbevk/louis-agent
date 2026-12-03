@@ -1,0 +1,90 @@
+{
+  "kind": "cards",
+  "title": "The engine: the overview",
+  "caption": "One turn: the loop asks the model, runs the tools it asks for and goes round; around it sit the skills and prompt it reads, the agents it can ask, and the providers and web it runs on.",
+  "cards": {
+    "rows": [
+      {
+        "cards": [
+          {
+            "id": "loop",
+            "icon": "chip",
+            "title": "The turn loop",
+            "code": "AgentEngine, TurnRunner",
+            "text": "Asks the model, runs its tool calls, and goes round until it answers in words.",
+            "look": "highlight"
+          }
+        ]
+      },
+      {
+        "cards": [
+          {
+            "id": "tools",
+            "icon": "code",
+            "title": "Tools and tool search",
+            "code": "ToolRegistry, FindTool",
+            "text": "Typed C# methods in toolsets, guarded, some found only when needed."
+          },
+          {
+            "id": "skills",
+            "icon": "book",
+            "title": "Skills and the prompt",
+            "code": "UseSkill, CreateSkill, principles.md",
+            "text": "Markdown procedures, and drafts a person approves by hash."
+          },
+          {
+            "id": "agents",
+            "icon": "users",
+            "title": "Other agents",
+            "code": "AskAgent, sequences",
+            "text": "Subagents, lookup agents, peers and fixed orders, by address."
+          }
+        ]
+      },
+      {
+        "cards": [
+          {
+            "id": "models",
+            "icon": "cloud",
+            "title": "Models",
+            "code": "Anthropic, OpenAI-compatible, Ollama",
+            "text": "One IChatClient per profile, with caching, retries and replay."
+          },
+          {
+            "id": "web",
+            "icon": "world",
+            "title": "The web and files",
+            "code": "IWebAccess, ISessionFiles",
+            "text": "Search, fetch and Chrome, recorded for replay; a chat's files by reference."
+          }
+        ]
+      }
+    ],
+    "links": [
+      {
+        "from": "loop",
+        "to": "tools"
+      },
+      {
+        "from": "loop",
+        "to": "skills"
+      },
+      {
+        "from": "loop",
+        "to": "agents"
+      },
+      {
+        "from": "tools",
+        "to": "models"
+      },
+      {
+        "from": "agents",
+        "to": "models"
+      },
+      {
+        "from": "skills",
+        "to": "web"
+      }
+    ]
+  }
+}

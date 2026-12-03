@@ -25,7 +25,9 @@ records, links, and how big a file that Claude loads may be.
     or see for yourself. Never write a confident sentence over the gap.
   - **A rewrite keeps every fact** of the text it replaces, and checks each one it restates. Simpler words must
     not change what is said: "the chat portal" is not "the handoff from an admin screen to the chat".
-  - **Say what is there today.** What is planned or being built belongs in the plan, not the design doc.
+  - **Say what is there today.** What is planned or being built belongs in the plan, not the design doc. The
+    feature catalogue (`src/docs/catalogue/`) is the one exception: a planned feature is a row there with its
+    id and no more (Louis's pick, 2026-12-03).
 - **Explanatory and detailed** (Louis, 2026-11-13: "it must be explanatory and detailed"). Teaching is not
   thinning. Each part says what happens, how, and why it is built that way, with the particulars a reader needs
   to act: the numbers, the limits, the order things happen in, what a failure does. Shorter sentences, not fewer

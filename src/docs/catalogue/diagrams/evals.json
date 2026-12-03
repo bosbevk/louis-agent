@@ -1,0 +1,90 @@
+{
+  "kind": "cards",
+  "title": "Evals: the overview",
+  "caption": "An eval file of conversations is played over the sessions API, each turn checked by facts in code and criteria a judge marks, and the run kept as one file a person reads and flips.",
+  "cards": {
+    "rows": [
+      {
+        "cards": [
+          {
+            "id": "file",
+            "icon": "file",
+            "title": "An eval file",
+            "code": "{name}.eval.json",
+            "text": "Conversations, turns, and what must be true of each.",
+            "look": "highlight"
+          }
+        ]
+      },
+      {
+        "cards": [
+          {
+            "id": "play",
+            "icon": "play",
+            "title": "Played over the API",
+            "code": "SessionClient, ConversationPlayer",
+            "text": "Live, or replayed from recordings for free."
+          },
+          {
+            "id": "facts",
+            "icon": "checks",
+            "title": "Facts in code",
+            "code": "FactKind",
+            "text": "Eight checks: no error, tools used, routed to, under a time."
+          },
+          {
+            "id": "judge",
+            "icon": "scales",
+            "title": "A judge",
+            "code": "Judge",
+            "text": "Marks each criterion, with its reason."
+          }
+        ]
+      },
+      {
+        "cards": [
+          {
+            "id": "run",
+            "icon": "database",
+            "title": "One file a run",
+            "code": "RunStore",
+            "text": "Every answer, call, mark and cost, kept whole."
+          },
+          {
+            "id": "pages",
+            "icon": "browser",
+            "title": "The pages",
+            "code": "LouisAgent.Web.Evals",
+            "text": "The evals, a run, a conversation, and a person's flip."
+          }
+        ]
+      }
+    ],
+    "links": [
+      {
+        "from": "file",
+        "to": "play"
+      },
+      {
+        "from": "file",
+        "to": "facts"
+      },
+      {
+        "from": "file",
+        "to": "judge"
+      },
+      {
+        "from": "play",
+        "to": "run"
+      },
+      {
+        "from": "judge",
+        "to": "run"
+      },
+      {
+        "from": "judge",
+        "to": "pages"
+      }
+    ]
+  }
+}
