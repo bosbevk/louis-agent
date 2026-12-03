@@ -158,7 +158,8 @@ public class CodingAppSettingsTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(script, Does.Contain("Remove-Item (Join-Path $Config 'secrets*.env')"));
+            Assert.That(script.Split('\n').Select(line => line.Trim()),
+                Does.Contain("Remove-Item (Join-Path $Config 'secrets*.env')"), "an old file left behind stops the script");
             Assert.That(script, Does.Contain($"$HandMade = {handMade}"));
             Assert.That(script, Does.Contain("if ($unknown.Count -eq 0) { Remove-Item $old }"));
         });

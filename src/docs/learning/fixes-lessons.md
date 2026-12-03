@@ -1320,9 +1320,10 @@ README, and git inside the container read them as deleted: one `git add -A` and 
 from the repo. The fix gives the secrets a folder of their own, `src/site/secrets/`, hides that one, and a test now
 holds that every folder laid over empty holds nothing but secrets files.
 
-The same change met a PowerShell trap: names are not case-sensitive, so `$Secrets` for the folder and `$secrets` for
-the table read from the store were one variable, and the files went to a folder named after the table's type. Each
-script is now checked for a name set in two spellings. The lesson, for safety and security (skill 15): a mask is as
+The same change met a PowerShell trap: names are not case-sensitive. The demo's script named its folder `$Secrets`
+and the table it read from the store `$secrets`, so they were one variable: the folder it went on to make was an empty
+one named after the table's type, in whatever folder it was run from, and on a clone with no `secrets/` yet the file
+couldn't be written. Each script is now checked for a name set in two spellings. The lesson, for safety and security (skill 15): a mask is as
 wide as its folder, so put a secret where nothing else lives before you hide it.
 
 ## FX332 · Moving a secret means removing the old copy

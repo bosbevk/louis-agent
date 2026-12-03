@@ -67,6 +67,28 @@ public class StackChildrenTests
     }
 
     /// <summary>
+    /// No script, compose file, template or doc sends anyone to a secrets file in a config folder, where the settings
+    /// scripts no longer write one and delete what they wrote; the fixes' records, which tell what was, aside.
+    /// </summary>
+    [Test]
+    public void NothingNamesASecretsFileInConfig()
+    {
+        string[] kinds = [".sh", ".ps1", ".yml", ".example", ".md"];
+        string[] records = ["src/docs/fixes/", "src/docs/learning/", "src/docs/plans/"];
+        string[] roots = ["src", "demos", "packs"];
+        var naming = roots
+            .SelectMany(root => Directory.EnumerateFiles(Path.Combine(TestPaths.RepoRoot, root), "*",
+                SearchOption.AllDirectories))
+            .Select(file => Path.GetRelativePath(TestPaths.RepoRoot, file).Replace('\\', '/'))
+            .Where(file => kinds.Contains(Path.GetExtension(file)))
+            .Where(file => !file.Contains("/bin/") && !file.Contains("/obj/") && !file.Contains("/node_modules/"))
+            .Where(file => !records.Any(file.StartsWith))
+            .Where(file => File.ReadAllText(Path.Combine(TestPaths.RepoRoot, file)).Contains("config/secrets"));
+
+        Assert.That(naming, Is.Empty);
+    }
+
+    /// <summary>
     /// A folder laid over empty holds nothing but secrets, so no file the repository tracks is hidden from the agent,
     /// whose git would read it as deleted.
     /// </summary>

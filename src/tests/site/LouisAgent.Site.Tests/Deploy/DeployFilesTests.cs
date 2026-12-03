@@ -299,7 +299,8 @@ public class DeployFilesTests
         {
             Assert.That(compose, Does.Contain($"- path: ../secrets/{file}"));
             Assert.That(script, Does.Contain($"@{{ Store = '{store}'; Target = '{file}'"));
-            Assert.That(script, Does.Contain("Remove-Item (Join-Path $Config 'secrets*.env')"));
+            Assert.That(script.Split('\n').Select(line => line.Trim()),
+                Does.Contain("Remove-Item (Join-Path $Config 'secrets*.env')"), "an old file left behind stops the script");
             Assert.That(script, Does.Contain("$HandMade = '.env.secrets', '.env.secrets.framework'"));
             Assert.That(NamesSpelledTwoWays(script), Is.Empty, "a name set in two spellings is one variable");
             Assert.That(File.ReadAllLines(Path.Combine(TestPaths.RepoRoot, ".gitignore")),

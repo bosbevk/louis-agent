@@ -10,7 +10,8 @@
 
 A program's settings live in its `appsettings.json`, every one at its default, and no secret is ever in a file of the
 repository. On a developer's machine the keys are in the user secrets, outside the repository; a container is given
-them through a git-ignored `config/secrets*.env` file that the stack's `docker/settings.ps1` writes from them; in
+them through a git-ignored `.env` file in a `secrets/` folder of its own (the demo's `demos/louis-agent/secrets/`, the
+sites' `src/site/secrets/`) that the stack's `docker/settings.ps1` writes from them; in
 Azure they come from the vault. `LlmOptions.ToString()` never prints the key, and no `.env` file but the templates is
 copied into an image (the root `.dockerignore` sees to that).
 

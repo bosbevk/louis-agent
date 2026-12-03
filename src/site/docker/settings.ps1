@@ -94,7 +94,7 @@ if ($Import) { foreach ($site in $Sites) { Move-OldFile (Join-Path $Config $site
 
 # No secrets file stays in config/, which every agent container that mounts the repo can read: the ones this script
 # wrote there before go, since the stores hold what they held; a hand-made one stops it, named, never shown.
-Remove-Item (Join-Path $Config 'secrets*.env') -ErrorAction SilentlyContinue
+Remove-Item (Join-Path $Config 'secrets*.env')
 $HandMade = '.env.secrets', '.env.secrets.framework'
 $left = @($HandMade | ForEach-Object { Join-Path $Config $_ } | Where-Object { Test-Path $_ })
 if ($left.Count -gt 0) {

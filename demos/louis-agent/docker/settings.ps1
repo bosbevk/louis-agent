@@ -88,11 +88,11 @@ if ($Import) {
 
 # No secrets file stays in config/, which every container that mounts the repo can read: the ones this script wrote
 # there before go, since the store holds what they held; a hand-made one stops it, named, never shown.
-Remove-Item (Join-Path $Config 'secrets*.env') -ErrorAction SilentlyContinue
+Remove-Item (Join-Path $Config 'secrets*.env')
 $HandMade = '.env.secrets', '.env.secrets.local', '.env.mongo', '.env.sql', '.env.searxng'
 $left = @($HandMade | ForEach-Object { Join-Path $Config $_ } | Where-Object { Test-Path $_ })
 if ($left.Count -gt 0) {
-    throw "Old secrets files in config/, which the containers can read: $($left -join ', '). Move .env.secrets into the store with -Import, set the others' values in the store by hand, then delete them."
+    throw "Old secrets files in config/, which the containers can read: $($left -join ', '). Move .env.secrets into the store with -Import, set by hand any name it couldn't move and the other files' values, then delete each file."
 }
 
 # Each key as compose passes it to a container, one KEY=value line each, in UTF-8 with no byte-order mark.
