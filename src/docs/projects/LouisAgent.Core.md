@@ -685,6 +685,9 @@ the act, and an approval through one engine is listed by every other at once. Ev
 operations: the API's routes and the web chat's buttons, the CLI's question in the console, and Rider's permission
 request.
 
+The same lock is taken to read the folder, a draft's hash, the drafts waiting and the approved skills, so a reader
+never meets a folder half moved, and a move never meets a file a reader holds open.
+
 That lock lives in one process, so one process owns the skills: the API. Every engine reaches the skills through one
 seam, `ISkillLibrary`, whose every call that reads or changes a version is awaited. In the API it is the owner,
 `SkillLibrary`, on the skills folder. In every other host, one that names the owner in `Agent:SkillAuthority`, it is
@@ -700,10 +703,20 @@ the typed commands hand the person, and a draft comes back refused in the same w
 The owner runs a skill from a snapshot too, an approved one as well as a kept draft: `SkillSnapshot` copies the
 version's files under the lock into a folder of their own under `drafts/.staging/`, and the run uses that copy, so a
 draft published or approved mid-run never changes what runs. The skills folder starts from a seed. `SkillSeed`, on
-`Agent:SkillsSeedDirectory`, copies the seed into a folder that holds no skill and no `.seed` file when the library
-is first read, and writes the seed's version, the number in its own `.seed`, beside them. After that the seed goes
-in only through `SkillLibrary.Upgrade`, under the lock, naming the seed's version: it adds each skill the folder
-lacks, keeps every one it has, writes the new version and reads the folder again.
+`Agent:SkillsSeedDirectory`, copies the seed into a folder whose `.seed` holds no whole number yet when the library
+is first read. It copies only what the folder lacks, never over a skill already there, clears any skill a cut-off
+planting left half copied, and writes the seed's version, the number in its own `.seed`, last. The version is
+copied aside and then moved over the old file, so a copy cut off never leaves a `.seed` half written, and one that
+holds no whole number counts as no version at all. So a first start cut off part way is finished by the next one,
+and a folder with its version is never planted again. One state it can't tell apart: a folder an older
+`PlantIfEmpty` cut off after it had copied `.seed` but before all the skills, which looks the same as a folder whose
+person removed some skills on purpose. Nothing restores skills on its own after seeding, so such a folder gets what it
+lacks only through an upgrade that names the seed's version, or by starting from an empty folder. A seed folder whose own `.seed` holds no whole number stops
+the host at start, naming the setting. After that the seed goes in only through `SkillLibrary.Upgrade`, under the
+lock, naming the seed's version: it adds each skill the folder lacks, keeps every one it has, writes the new version
+and reads the folder again. Whatever a seeding copies in part way starts with `.seeding-`, which no skill's name
+can, so it is never read as a skill, and a leftover untouched for an hour is cleared when a library next opens the
+folder, with the proving folders a crash left.
 
 Every process a tool or a skill starts runs as the user `Agent:Scripts:RunAs` names, through `ChildAccount`, which
 every process start takes, never by default. A `RunAs` that names no user on the machine stops the start, naming

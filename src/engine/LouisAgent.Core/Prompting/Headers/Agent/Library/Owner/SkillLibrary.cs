@@ -34,7 +34,10 @@ public sealed class SkillLibrary : ISkillLibrary
     /// <summary>What runs a drafted skill's script, so a draft is proved here before it is published.</summary>
     private readonly SkillRunner _prover;
 
-    /// <summary>Held while a draft is published, checked and decided on, or dropped.</summary>
+    /// <summary>
+    /// Held while a draft is published, checked and decided on, or dropped, and while the folder is read, so a reader
+    /// never meets a folder half moved and a move never meets a file a reader holds open.
+    /// </summary>
     private readonly Lock _drafts = new();
 
     private SkillLibrary(string skillsFolder, SkillRunner prover)
@@ -94,8 +97,15 @@ public sealed class SkillLibrary : ISkillLibrary
     /// The hash of the draft waiting by this name; none when no draft has it, or the name isn't a skill's. An approval
     /// and a keep ask it first, so neither reaches a folder a name like that would point at.
     /// </summary>
-    public SkillDraftHash? HashOf(string name) =>
-        DraftFolder(name) is { } draft && Directory.Exists(draft) ? SkillDraftHash.Of(name, draft) : null;
+    public SkillDraftHash? HashOf(string name) => DraftFolder(name) is { } draft
+        ? RunUnderLock(() => Directory.Exists(draft) ? SkillDraftHash.Of(name, draft) : null)
+        : null;
+
+    /// <summary>A step on the folder, a read or an upgrade, under the lock its changes take.</summary>
+    private T RunUnderLock<T>(Func<T> read)
+    {
+        lock (_drafts) return read();
+    }
 
     /// <summary>The folder a draft of this name waits in; none for a name that isn't a skill's.</summary>
     private string? DraftFolder(string name) =>
@@ -119,10 +129,16 @@ public sealed class SkillLibrary : ISkillLibrary
 
     /// <summary>The drafts waiting in the skills folder, by name, for <c>/skills</c>.</summary>
     public IReadOnlyList<Skill> Drafts =>
-        SkillsIn(Path.Combine(_skillsFolder, SkillFiles.DraftsFolder), SkillState.Drafted);
+        RunUnderLock(() => SkillsIn(Path.Combine(_skillsFolder, SkillFiles.DraftsFolder), SkillState.Drafted));
 
     /// <summary>A draft by this name waits in the folder, not yet approved or rejected.</summary>
-    public bool IsDraft(string name) => DraftFolder(name) is { } draft && Directory.Exists(draft);
+    public bool IsDraft(string name) => DraftFolder(name) is { } draft && RunUnderLock(() => Directory.Exists(draft));
+
+    /// <summary>A skill by this name is approved, read while no decision is moving one in.</summary>
+    public bool IsApproved(string name) => RunUnderLock(() => Directory.Exists(ApprovedFolder(name)));
+
+    /// <summary>The folder an approved skill of this name lives in.</summary>
+    private string ApprovedFolder(string name) => Path.Combine(_skillsFolder, SkillFiles.ApprovedSkill(name));
 
     /// <summary>
     /// Approves the version of a draft this hash names: its folder moves up a level, replacing an approved skill of its
@@ -135,7 +151,7 @@ public sealed class SkillLibrary : ISkillLibrary
             var match = MatchOf(name, hash);
             if (match != SkillDecisionStatus.Decided) return match;
 
-            string approved = Path.Combine(_skillsFolder, SkillFiles.ApprovedSkill(name));
+            string approved = ApprovedFolder(name);
             if (Directory.Exists(approved)) Directory.Delete(approved, recursive: true);
             Directory.Move(Path.Combine(_skillsFolder, SkillFiles.DraftSkill(name)), approved);
         }
@@ -190,10 +206,9 @@ public sealed class SkillLibrary : ISkillLibrary
     {
         lock (_drafts)
         {
-            string approved = Path.Combine(_skillsFolder, SkillFiles.ApprovedSkill(name));
-            if (!Directory.Exists(approved)) return null;
+            if (!IsApproved(name)) return null;
 
-            SkillSnapshot.Cut(approved, copy);
+            SkillSnapshot.Cut(ApprovedFolder(name), copy);
         }
 
         return SkillReader.Read(copy, SkillState.Approved);
@@ -231,7 +246,8 @@ public sealed class SkillLibrary : ISkillLibrary
     /// </summary>
     public void Reload()
     {
-        Approved = SkillsIn(_skillsFolder, SkillState.Approved);
+        // Read and published under one lock, so a slower reload never puts back an older list.
+        lock (_drafts) Approved = SkillsIn(_skillsFolder, SkillState.Approved);
         Changed?.Invoke();
     }
 
@@ -241,8 +257,7 @@ public sealed class SkillLibrary : ISkillLibrary
     /// </summary>
     public SkillSeeding? Upgrade(SkillSeed seed, int version)
     {
-        SkillSeeding? seeded;
-        lock (_drafts) seeded = seed.Upgrade(_skillsFolder, version);
+        var seeded = RunUnderLock(() => seed.Upgrade(_skillsFolder, version));
         if (seeded is not null) Reload();
         return seeded;
     }
@@ -269,7 +284,7 @@ public sealed class SkillLibrary : ISkillLibrary
         SkillSeed? seed = null) =>
         new(() =>
         {
-            if (skillsFolder is not null) seed?.PlantIfEmpty(skillsFolder);
+            if (skillsFolder is not null) seed?.PlantUntilSeeded(skillsFolder);
             return Read(skillsFolder ?? "", prover);
         });
 

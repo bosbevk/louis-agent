@@ -577,7 +577,7 @@ The host reads the API's settings ([Setup](../SETUP.md)) from its `appsettings.j
 then its environment's file: `appsettings.Development.json` for a local run, `appsettings.Docker.json` in the compose
 file and `appsettings.Production.json` in Azure. Its secrets, `Api:ApiKey` and `Llm:Profiles:anthropic:ApiKey` so the
 guide can answer, come from its user-secrets store `louis-agent-site`: read directly in a local run, written into
-`config/secrets.site.env` for compose by `docker/settings.ps1`, and in Azure from the vault. These are the site's own:
+`secrets/secrets.site.env` for compose by `docker/settings.ps1`, and in Azure from the vault. These are the site's own:
 
 | Setting | What it does |
 |---|---|

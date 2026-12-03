@@ -17,12 +17,12 @@
 | Kind | Done | Open |
 |---|---|---|
 | Features (`F`) | 196 | 79 |
-| Fixes (`FX`) | 314 | 9 |
+| Fixes (`FX`) | 319 | 10 |
 | Cleanups (`CL`) | 61 | 33 |
 
 A child (`F59.3`) counts as its own done row. "Open" is the table below, one row per item.
 
-## Open (121)
+## Open (122)
 
 The open rows are in build order. The focus is the framework, getting it ready for the bill checker, its first app,
 as [the roadmap](../../ROADMAP.md) says, and Puls is sidelined until further notice. So the framework's track and
@@ -37,7 +37,8 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 
 | Id | What | Phase |
 |---|---|---|
-| FX327 | The demo's compose stack gives its API's self-peer no `Agent:DefaultPeerApiKey`, so every `AskAgent` the triage agent sends its investigator in the container gets 401 | Now, after FX326 |
+| FX335 | The stack's runner takes the host user's ids as build arguments, so on a Linux host it can write the repositories it works on | Now, after FX310 |
+| FX336 | The orchestrator's image runs what it starts as the runner, as the stack's four do | Now, after FX335 |
 | FX310 | The lock rule's test sees all of the rule: top-level statements, Monitor, a blocking SemaphoreSlim.Wait() | Now, after FX309 |
 | F42 | Safety and audit; its audit line the one record of what an agent did | Now, after F41, before F39 |
 | F39 | Orchestration, Part A: delegation, typed results, a decision in code, hand-off, one policy | Now, after F42 |
@@ -360,10 +361,15 @@ number. The notes an older list carried are at the tag `pre-work-log`.
 | F2 | 2026-10-10 | Prices and cost |
 | F1 | 2026-10-10 | Usage ledger |
 
-## Fixes (314 done)
+## Fixes (319 done)
 
 | Id | When | What |
 |---|---|---|
+| FX337 | 2026-12-03 | The sites' secrets have a folder of their own, `src/site/secrets/`, so the stack's containers find it empty and still see the tracked `src/site/config/` whole |
+| FX332 | 2026-12-03 | No old secrets file stays in the demo's `config/`, which every container can read: `settings.ps1` deletes the one it wrote, by name, and stops on any other file git doesn't hold but `.env` |
+| FX333 | 2026-12-03 | A first planting of the skills seed cut off part way is finished at the next start, adding only what is missing and writing the seed's version last |
+| FX334 | 2026-12-03 | The skills library reads its folder under the lock its changes take, so a reader never meets a folder half moved and an approval never fails on a file a reader holds open |
+| FX327 | 2026-12-03 | The demo's stack sends its API's self peer the API's own key, so the triage agent's asks of its investigator in the container no longer come back 401 |
 | FX326 | 2026-12-03 | CreateSkill's parameters and example are typed objects in the schema, and either sent as text is a problem of its own field; the trap eval drafts cleanly in four calls, one per stage, in every repeat (was 5.3) |
 | FX329 | 2026-12-03 | One process owns the skills: the API alone opens the skills folder, every other host asks it over `/v1/skills` and runs a snapshot of the version a hash names, failing closed; the skills in a volume only the API mounts, seeded once; every child runs as `Agent:Scripts:RunAs` with no key in its environment (ADR 0141) |
 | FX305 | 2026-12-02 | A chat answers only to who opened it: every chat route finds it for its caller, the key, its person or its visitor's secret, and anyone else gets 404 |
@@ -807,6 +813,11 @@ here. When work removes one, delete it here, as *Finishing a feature* in the
 12. **The four signal colours at dusk are not held to 4.5 to 1 on the sky's foot.** The test holds the page's words,
     the purple and the error words there, not the red, amber, blue and green.
 13. **A demo's menu view at night shows the card's fill, not the business's own colour.**
+14. **A skills folder an older version cut off while planting looks fully seeded**: it holds its `.seed` but lacks
+    some skills, and nothing tells that apart from skills a person removed. An upgrade naming the seed's version adds
+    what it lacks.
+15. **The settings scripts are proved by their text and by hand**, not by a test that runs them; the Linux `setfacl`
+    advice for the runner is untried on a Linux host. → **FX335**, the runner's ids as build arguments.
 
 ---
 [Docs index](README.md) · Related: [Fixes](fixes/README.md) · [Roadmap](../../ROADMAP.md)

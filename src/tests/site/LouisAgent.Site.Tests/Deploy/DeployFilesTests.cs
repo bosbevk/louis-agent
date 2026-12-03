@@ -284,7 +284,8 @@ public class DeployFilesTests
 
     /// <summary>
     /// Each site's compose service reads its secrets from the file settings.ps1 writes from that site's user secrets,
-    /// and git ignores both files, so a secret never reaches the repository.
+    /// in a folder of their own that git ignores and the agents' containers find empty, and the script leaves no old
+    /// secrets file in config/, which those containers can read.
     /// </summary>
     [TestCase("secrets.site.env", "louis-agent-site")]
     [TestCase("secrets.framework.env", "louis-agent-framework")]
@@ -296,12 +297,31 @@ public class DeployFilesTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(compose, Does.Contain($"- path: ../config/{file}"));
+            Assert.That(compose, Does.Contain($"- path: ../secrets/{file}"));
             Assert.That(script, Does.Contain($"@{{ Store = '{store}'; Target = '{file}'"));
+            var lines = script.Split('\n').Select(line => line.Trim()).ToArray();
+            Assert.That(lines, Does.Contain("$Written = @('secrets.site.env', 'secrets.framework.env')"));
+            Assert.That(lines, Does.Contain("$MayStay = @()"), "nothing git doesn't hold may stay");
+            Assert.That(script, Does.Contain("git -C $Config ls-files"), "what git holds may stay");
+            Assert.That(script, Does.Not.Contain("*.env"), "no pattern deletes a file of the person's own");
+            Assert.That(NamesSpelledTwoWays(script), Is.Empty, "a name set in two spellings is one variable");
             Assert.That(File.ReadAllLines(Path.Combine(TestPaths.RepoRoot, ".gitignore")),
-                Does.Contain("**/config/secrets*.env"));
+                Does.Contain("/src/site/secrets/"));
         });
     }
+
+    /// <summary>
+    /// The names a script sets, each spelled one way: PowerShell reads <c>$Secrets</c> and <c>$secrets</c> as one, so
+    /// two spellings of a name are one variable overwritten.
+    /// </summary>
+    private static IEnumerable<string> NamesSpelledTwoWays(string script) =>
+        script.Split('\n').Select(line => line.Trim())
+            .Where(line => line.StartsWith('$') && line.Contains(" = "))
+            .Select(line => line[1..line.IndexOf(" = ", StringComparison.Ordinal)])
+            .Distinct()
+            .GroupBy(name => name, StringComparer.OrdinalIgnoreCase)
+            .Where(spellings => spellings.Count() > 1)
+            .Select(spellings => spellings.Key);
 
     /// <summary>
     /// The app's yaml names its own app, image, identity placeholder, share and keys, and keeps the markers the
