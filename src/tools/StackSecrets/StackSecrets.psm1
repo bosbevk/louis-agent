@@ -23,8 +23,19 @@ $SkippedFolders = @('.git', 'node_modules', 'site-packages')
 $WhileFound = @('down', 'stop', 'build', 'config', 'ps', 'logs', 'images')
 
 # Compose's own options that take a value as the next word, as docker compose --help lists them.
-$TakesAValue = @('--ansi', '--env-file', '-f', '--file', '--parallel', '--profile', '--progress',
-    '--project-directory', '-p', '--project-name')
+$TakesAValue = @('--ansi', '--parallel', '--profile', '--progress', '-p', '--project-name')
+
+# Compose's options that name another compose file, env file or project folder, which the door alone gives, since
+# another compose file could mount any host folder.
+$DoorsOwn = @('-f', '--file', '--env-file', '--project-directory')
+
+# A command that copies a host file into a container, which no check of the door's covers.
+$NeverRun = @('cp')
+
+# What run and exec may take through the door: nothing that mounts, reads a host file, or changes the user or the
+# entrypoint; the last four take a value.
+$RunOptions = @('--rm', '-T', '--no-tty', '-i', '--interactive', '-d', '--detach', '--no-deps', '--build')
+$RunValueOptions = @('-e', '--env', '-w', '--workdir')
 
 function Read-OldValue([string]$Text) {
     # A value as compose reads an old .env line: a quoted one without its quotes, a bare one up to a ' #' comment.
@@ -275,14 +286,50 @@ function Find-StraySecret([string[]]$Roots, [scriptblock]$IsOwnEnv) {
     return $found.ToArray()
 }
 
-function Find-ComposeCommand([string[]]$Arguments) {
-    # The command is the first word that is neither one of compose's options nor the value one of them takes.
-    for ($at = 0; $at -lt $Arguments.Count; $at++) {
-        $word = $Arguments[$at]
-        if ($TakesAValue -ccontains $word) { $at++; continue }
-        if (-not $word.StartsWith('-')) { return $word }
+function Get-OptionName([string]$Word) {
+    # The option a word gives, its value cut off: --file=x is --file, and -fx and -f=x are -f.
+    if ($Word.StartsWith('--')) { return $Word.Split('=')[0] }
+    return $Word.Substring(0, [Math]::Min(2, $Word.Length))
+}
+
+function Assert-RunOptions([string]$Command, [string[]]$Options) {
+    # The options of a run or an exec, up to its service, each one the door knows; what follows the service is the
+    # container's own command.
+    for ($at = 0; $at -lt $Options.Count; $at++) {
+        $word = $Options[$at]
+        if (-not $word.StartsWith('-')) { return }
+        if ($RunOptions -ccontains $word) { continue }
+        $name = Get-OptionName $word
+        if ($RunValueOptions -ccontains $name) {
+            if ($word -ceq $name) { $at++ }
+            continue
+        }
+        $known = ($RunOptions + $RunValueOptions) -join ', '
+        throw "'$Command' takes only $known through up.ps1, not '$word', which could reach a host folder."
     }
-    return ''
+}
+
+function Assert-ComposeArguments([string[]]$Arguments) {
+    # The command compose is asked for, once every option before it names nothing of the door's own, and once a run's
+    # or an exec's options are ones the door knows; cp never runs.
+    $at = 0
+    for (; $at -lt $Arguments.Count; $at++) {
+        $word = $Arguments[$at]
+        if (-not $word.StartsWith('-')) { break }
+        if ($DoorsOwn -ccontains (Get-OptionName $word)) {
+            throw "up.ps1 hands compose its own compose file, .env and project folder, so '$word' isn't taken."
+        }
+        if ($TakesAValue -ccontains $word) { $at++ }
+    }
+    if ($at -ge $Arguments.Count) { return '' }
+    $command = $Arguments[$at]
+    if ($NeverRun -ccontains $command) {
+        throw "'$command' isn't run through up.ps1: it copies a host file, which no check of the door's covers."
+    }
+    if (@('run', 'exec') -ccontains $command) {
+        Assert-RunOptions $command ([string[]]@($Arguments | Select-Object -Skip ($at + 1)))
+    }
+    return $command
 }
 
 function Assert-MayRun([string[]]$Found, [string]$Command) {
@@ -301,4 +348,4 @@ function Assert-MayRun([string[]]$Found, [string]$Command) {
 Export-ModuleMember -Function Read-OldValue, Assert-Plain, Read-Store, Read-EnvSetting, Get-ComposeVariable,
     Find-UnknownName, Assert-KnownName, Resolve-RealPath, Test-Within, Test-InGitTree, Test-PlainPath,
     Get-MountedFolder, Assert-NotMounted, Assert-RepositoriesPath, Assert-SecretsFolder, New-SecretsFolder,
-    Write-SecretsFile, Find-StraySecret, Find-ComposeCommand, Assert-MayRun
+    Write-SecretsFile, Find-StraySecret, Assert-ComposeArguments, Assert-MayRun

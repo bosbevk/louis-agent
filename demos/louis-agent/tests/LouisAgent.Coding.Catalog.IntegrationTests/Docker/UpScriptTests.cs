@@ -182,7 +182,7 @@ public class UpScriptTests
     /// that starts nothing doesn't let a start through, and one named like a start doesn't stop a teardown.
     /// </summary>
     [TestCase("up", "--profile", "down", "up", "-d")]
-    [TestCase("run", "-p", "stop", "--project-directory", "ps", "run", "api")]
+    [TestCase("run", "-p", "stop", "--progress", "ps", "run", "api")]
     [TestCase("down", "--profile", "up", "down")]
     public void WhileOneIsFound_AnOptionsValue_IsNotTheCommand(string command, params string[] arguments)
     {

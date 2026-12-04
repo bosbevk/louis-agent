@@ -1,7 +1,8 @@
 <#
 .SYNOPSIS
 Runs docker compose for the code-review stack, the one way a repository workflow starts it: compose gets this
-stack's file and config/.env by their full paths, then your arguments as you gave them.
+stack's file and config/.env by their full paths, then your arguments, once none names another compose file, .env
+or project folder, run and exec take only the options it knows, and cp is never asked for.
 It checks SECRETS_FOLDER as settings.ps1 does and hands compose that folder as STACK_SECRETS_FOLDER, which only
 this script sets. While a file named like a secret (.env of any kind, secrets*, *.pem, *.key, *.pfx; examples, files
 git holds and this clone's two stacks' config/.env aside, while each names only what its compose file reads) lies
@@ -17,6 +18,9 @@ code pass through; this script prints nothing of its own on stdout.
 #Requires -Version 7
 $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path $PSScriptRoot '../../../src/tools/StackSecrets/StackSecrets.psm1') -Force
+
+# What compose is asked for, refused when it names a file or a folder of its own or reaches a host one.
+$command = Assert-ComposeArguments ([string[]]$args)
 
 # This repository, and the stack's compose file and .env, by their full paths so any folder may start it.
 $Clone = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../..'))
@@ -38,7 +42,7 @@ $ownEnv = { param($File) $File -eq $EnvFile -or $File -eq $SitesEnvFile }
 $found = @(Find-StraySecret @($Clone, $Repositories) $ownEnv)
 $sitesUnknown = @(Find-UnknownName $SitesEnvFile $SitesComposeFile 'SITE_SECRETS_FOLDER')
 if ($sitesUnknown.Count -gt 0) { $found += "$SitesEnvFile, which names $($sitesUnknown -join ', ')" }
-Assert-MayRun $found (Find-ComposeCommand ([string[]]$args))
+Assert-MayRun $found $command
 
 # Compose reads the secrets from a folder only this script hands it, from the checked one, so compose started any
 # other way stops; and it mounts the repositories that were scanned, set here over anything the shell held.

@@ -1,7 +1,8 @@
 <#
 .SYNOPSIS
 Runs docker compose for the framework's two websites, the one way a repository workflow starts them: compose gets
-this stack's file and config/.env by their full paths, then your arguments as you gave them.
+this stack's file and config/.env by their full paths, then your arguments, once none names another compose file,
+.env or project folder, run and exec take only the options it knows, and cp is never asked for.
 It checks SITE_SECRETS_FOLDER as settings.ps1 does and hands compose that folder as SITE_STACK_SECRETS_FOLDER, which
 only this script sets. While a file named like a secret (.env of any kind, secrets*, *.pem, *.key, *.pfx; examples, a
 stack's config/.env and files git holds aside) lies in this repository, it names each on stderr, never reading it,
@@ -17,6 +18,9 @@ through; this script prints nothing of its own on stdout.
 $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path $PSScriptRoot '../../tools/StackSecrets/StackSecrets.psm1') -Force
 
+# What compose is asked for, refused when it names a file or a folder of its own or reaches a host one.
+$command = Assert-ComposeArguments ([string[]]$args)
+
 # This repository, and the sites' compose file and .env, by their full paths so any folder may start them.
 $Clone = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../..'))
 $ComposeFile = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot 'docker-compose.yml'))
@@ -30,7 +34,7 @@ $SecretsFolder = Assert-SecretsFolder 'SITE_SECRETS_FOLDER' (Read-EnvSetting $En
 # .dockerignore keeps every .env out of an image.
 $stackEnv = { param($File) (Split-Path $File -Leaf) -eq '.env' -and (Split-Path (Split-Path $File) -Leaf) -eq 'config' }
 $found = @(Find-StraySecret @($Clone) $stackEnv)
-Assert-MayRun $found (Find-ComposeCommand ([string[]]$args))
+Assert-MayRun $found $command
 
 # Compose reads the secrets from a folder only this script hands it, from the checked one, so compose started any
 # other way stops.

@@ -98,4 +98,25 @@ public class SiteUpScriptTests
             Assert.That(_clone.DockerArgs, Is.Empty);
         });
     }
+
+    /// <summary>
+    /// A compose file, an env file or a project folder of the caller's, a bind mount on a run and a copy into a
+    /// container stop the door before compose runs, since each reaches a host folder the door never checked.
+    /// </summary>
+    [TestCase("-f", "override.yml", "up", "-d")]
+    [TestCase("--env-file=other.env", "up", "-d")]
+    [TestCase("--project-directory", "/elsewhere", "up", "-d")]
+    [TestCase("run", "-v", "/outside:/x", "site")]
+    [TestCase("cp", "/outside/key.pem", "site:/tmp/key.pem")]
+    public void AWayToAHostFolder_StopsTheDoor(params string[] arguments)
+    {
+        var run = _clone.RunScript(Script, arguments);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(run.ExitCode, Is.Not.Zero.And.Not.EqualTo(ComposesExit));
+            Assert.That(_clone.DockerArgs, Is.Empty, "compose never ran");
+            Assert.That(run.Said, Does.Contain($"'{arguments[0]}'"));
+        });
+    }
 }
