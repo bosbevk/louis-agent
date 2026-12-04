@@ -202,6 +202,7 @@ public class OrchestratorTests
     {
         ServiceRoot = _dir,
         StateDirectory = Path.Combine(_dir, "state"),
+        ReplayErrorsDirectory = Path.Combine(_dir, "replay"),
         SkillsDirectory = Path.Combine(AppContext.BaseDirectory, "Skills"),
     };
 

@@ -44,7 +44,7 @@ public sealed class OrchestratorSettings
         set => field = SettingText.Given(value);
     }
 
-    /// <summary>Where a replayed request writes its errors, one the runner can write; none, the state folder.</summary>
+    /// <summary>Where a replayed request writes its errors, one the runner can write; required.</summary>
     public string? ReplayErrorsDirectory
     {
         get;

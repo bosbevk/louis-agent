@@ -48,7 +48,7 @@ public class RunItPageTests
     {
         Assert.Multiple(() =>
         {
-            foreach (var stack in RunIt.Stacks)
+            foreach (var stack in RunIt.Stacks.InOrder)
             {
                 string path = Path.Combine(TestPaths.RepoRoot, stack.File);
                 Assert.That(File.Exists(path), stack.File);
@@ -68,7 +68,7 @@ public class RunItPageTests
     {
         Assert.Multiple(() =>
         {
-            foreach (var stack in RunIt.Stacks)
+            foreach (var stack in RunIt.Stacks.InOrder)
             {
                 string door = $"{Path.GetDirectoryName(stack.File)!.Replace('\\', '/')}/up.ps1";
                 bool hasDoor = Path.GetFileName(stack.File) == "docker-compose.yml";

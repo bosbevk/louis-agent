@@ -36,16 +36,8 @@ internal sealed class OrchestratorOptions
     /// <summary>Where the processed error ids, the decisions and the escalations are kept.</summary>
     public required string StateDirectory { get; init; }
 
-    /// <summary>Where a replayed request writes its errors, a folder the runner can write; unless given, the state.</summary>
-    public string ReplayErrorsDirectory => _replayErrorsDirectory ?? StateDirectory;
-
-    private string? _replayErrorsDirectory;
-
-    /// <summary>The replay errors' own folder, when one is given.</summary>
-    public string? ReplayErrorsOverride
-    {
-        init => _replayErrorsDirectory = value is null ? null : Path.GetFullPath(value);
-    }
+    /// <summary>Where a replayed request writes its errors: a folder the runner can write, not the state.</summary>
+    public required string ReplayErrorsDirectory { get; init; }
 
     /// <summary>The replayed request's error log, kept out of the service's own.</summary>
     public string ReplayErrorsLogPath => Path.Combine(ReplayErrorsDirectory, "replay-errors.jsonl");
@@ -60,6 +52,10 @@ internal sealed class OrchestratorOptions
     {
         init => _commsLogPath = value is null ? null : Path.GetFullPath(value);
     }
+
+    /// <summary>The folders root writes its records in.</summary>
+    public IReadOnlyList<string> FoldersRootWritesIn =>
+        [.. new[] { StateDirectory, Path.GetDirectoryName(CommsLogPath)! }.Distinct()];
 
     /// <summary>The folder holding the per-service runbook folders.</summary>
     public required string SkillsDirectory { get; init; }
@@ -86,6 +82,8 @@ internal sealed class OrchestratorOptions
 
         string serviceRoot = settings.ServiceRoot ?? throw new InvalidOperationException(
             MessageText.Format(OrchestratorErrorMessage.ServiceRootRequired));
+        string replayErrors = settings.ReplayErrorsDirectory ?? throw new InvalidOperationException(
+            MessageText.Format(OrchestratorErrorMessage.ReplayErrorsDirectoryRequired));
 
         return new OrchestratorOptions
         {
@@ -96,7 +94,7 @@ internal sealed class OrchestratorOptions
             LouisAgentApiKey = settings.LouisAgentApiKey,
             StateDirectory = Path.GetFullPath(settings.StateDirectory ??
                                               Path.Combine("logs", "orchestrator", settings.Service)),
-            ReplayErrorsOverride = settings.ReplayErrorsDirectory,
+            ReplayErrorsDirectory = Path.GetFullPath(replayErrors),
             CommsLogOverride = settings.CommsLog,
             SkillsDirectory = Path.Combine(AppContext.BaseDirectory, "Skills"),
             Once = args.Contains("--once"),

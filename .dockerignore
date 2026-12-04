@@ -10,9 +10,14 @@ demos/*/data
 demos/*/skills/drafts
 **/bin
 **/obj
-# The stacks' old secrets folders, so a file still in one never reaches a layer or the build cache.
+# Every file the stacks' doors name as a secret (StackSecrets.psm1's $SecretFileName), wherever it lies, and the old
+# secrets folders, so none reaches a layer or the build cache; an example holds none, and goes in.
 **/secrets/
-**/config/.env
-**/config/.env.*
-!**/config/.env.example
-!**/config/.env.secrets.example
+**/secrets*
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+**/*.pfx
+!**/*.example
+!**/*.sample

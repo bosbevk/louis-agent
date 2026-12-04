@@ -32,6 +32,23 @@ internal static class StateFolderGuard
         throw new InvalidOperationException(MessageText.Format(OrchestratorErrorMessage.StateFolderWritable, writable));
     }
 
+    /// <summary>
+    /// Stops the start when the folder holds a link anywhere, from a time the runner could write there, naming each;
+    /// a link is never followed, so the walk stays inside the folder.
+    /// </summary>
+    public static void CheckNoLinks(string folder)
+    {
+        var walk = new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = 0 };
+        var links = new DirectoryInfo(folder).EnumerateFileSystemInfos("*", walk)
+            .Where(entry => entry.LinkTarget is not null)
+            .Select(entry => entry.FullName)
+            .ToArray();
+        if (links.Length == 0) return;
+
+        var found = new StateFolderLinksHoles(folder, string.Join(", ", links));
+        throw new InvalidOperationException(MessageText.Format(OrchestratorErrorMessage.StateFolderLinks, found));
+    }
+
     /// <summary>The runner's own <c>test -w</c> of a folder, its arguments as data.</summary>
     public static ProcessRunner.Result AskTheRunner(string folder, ChildAccount account) =>
         ProcessRunner.Run("test", ["-w", folder], "/", CheckTimeout, account);

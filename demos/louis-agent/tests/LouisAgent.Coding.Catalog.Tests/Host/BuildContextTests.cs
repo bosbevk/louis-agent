@@ -1,3 +1,6 @@
+using System.Text.RegularExpressions;
+using LouisAgent.Abstractions.Guardrails.Workspace;
+
 namespace LouisAgent.Coding.Tests.Host;
 
 /// <summary>
@@ -17,6 +20,20 @@ public class BuildContextTests
         "src/site/secrets/secrets.site.env",
         "src/site/secrets/secrets.framework.env"
     ];
+
+    /// <summary>The names of files the stacks' doors call a secret, read from their shared module.</summary>
+    private static Regex DoorsSecretName
+    {
+        get
+        {
+            string path = Path.Combine(TestPaths.RepoRoot, "src/tools/StackSecrets/StackSecrets.psm1");
+            string module = File.ReadAllText(path);
+            const string setting = "$SecretFileName = '";
+            int start = module.IndexOf(setting, StringComparison.Ordinal) + setting.Length;
+            // PowerShell's -match, which the module uses, ignores case.
+            return new Regex(module[start..module.IndexOf('\'', start)], RegexOptions.IgnoreCase);
+        }
+    }
 
     /// <summary>The repository root's ignore file.</summary>
     private static DockerIgnore RootIgnore =>
@@ -57,6 +74,36 @@ public class BuildContextTests
                 "a secrets file reaches the build: add **/secrets/ to .dockerignore");
             Assert.That(ignore.LeavesOut("src/site/config/prices.json"), Is.False, "the site's prices still go in");
         });
+    }
+
+    /// <summary>
+    /// A file the stacks' doors name as a secret is one the build leaves out and the file tools never read, wherever
+    /// it lies: the three lists of secret names, the doors', the build's and the tools', are held to each other here.
+    /// </summary>
+    [TestCase(".env")]
+    [TestCase("demos/x/.env")]
+    [TestCase("a/b/.env.secrets")]
+    [TestCase("a/secrets.site.env")]
+    [TestCase("a/secrets.json")]
+    [TestCase("certs/server.pem")]
+    [TestCase("certs/tls.key")]
+    [TestCase("certs/site.pfx")]
+    public void AFileTheDoorsNameAsASecret_IsLeftOutOfTheBuild_AndFromTheTools(string path)
+    {
+        Assert.Multiple(() =>
+        {
+            Assert.That(DoorsSecretName.IsMatch(Path.GetFileName(path)), Is.True, "the doors name it");
+            Assert.That(RootIgnore.LeavesOut(path), Is.True, "the build leaves it out");
+            Assert.That(SensitiveFiles.IsSensitive(path), Is.True, "the file tools never read it");
+        });
+    }
+
+    /// <summary>An example holds no secret, so the build keeps it and the doors don't name it.</summary>
+    [TestCase("demos/louis-agent/config/.env.example")]
+    [TestCase("src/site/config/.env.example")]
+    public void AnExample_ReachesTheBuild(string path)
+    {
+        Assert.That(RootIgnore.LeavesOut(path), Is.False);
     }
 
     [Test]

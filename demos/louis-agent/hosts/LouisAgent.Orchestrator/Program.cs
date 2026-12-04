@@ -83,10 +83,15 @@ DisplayCurrency display = DisplayCurrency.Resolve(agentOptions, prices.Currency,
 var currency = new CostsShownInHoles(display);
 Log(OrchestratorLogMessage.CostsShownIn, currency);
 
-// Root writes its records in the state folder, so the start stops if the runner could write there too.
-Directory.CreateDirectory(options.StateDirectory);
-StateFolderGuard.Check(options.StateDirectory, agentOptions.Scripts.Account,
-    folder => StateFolderGuard.AskTheRunner(folder, agentOptions.Scripts.Account));
+// Root writes its records in the state folder and the comms log's, so the start stops if the runner could write
+// there too, or once could, and left a link root would write through.
+foreach (string rootsFolder in options.FoldersRootWritesIn)
+{
+    Directory.CreateDirectory(rootsFolder);
+    StateFolderGuard.Check(rootsFolder, agentOptions.Scripts.Account,
+        folder => StateFolderGuard.AskTheRunner(folder, agentOptions.Scripts.Account));
+    StateFolderGuard.CheckNoLinks(rootsFolder);
+}
 
 var comms = new CommsLog(options.CommsLogPath, display);
 var tools = new ServiceTools(options, agentOptions.Scripts.Account, feed, louisAgent, methods, comms);
