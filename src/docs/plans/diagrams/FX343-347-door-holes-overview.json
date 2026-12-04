@@ -1,0 +1,69 @@
+{
+  "kind": "cards",
+  "title": "FX343 to FX347 What the merge review of #677 found",
+  "caption": "The door lets compose read only its own files and runs only the options it knows, the scan sees links, unreadable folders and tracked secrets, a build waits while a secret lies in the clone, and two checks that failed open fail shut.",
+  "cards": {
+    "rows": [
+      {
+        "cards": [
+          {
+            "id": "bundle",
+            "icon": "shield",
+            "title": "Five holes left in the door",
+            "code": "FX343 to FX347, one bundle",
+            "look": "highlight",
+            "text": "Found by the merge review of #677, each checked in the code and in Docker's and .NET's own docs, each held by a test once fixed."
+          }
+        ]
+      },
+      {
+        "cards": [
+          {
+            "id": "door",
+            "icon": "terminal",
+            "title": "Only the door's own files",
+            "code": "FX343",
+            "text": "No -f, --env-file or --project-directory from you, no cp, and run and exec take only the options the door knows."
+          },
+          {
+            "id": "scan",
+            "icon": "search",
+            "title": "A scan with no blind spot",
+            "code": "FX344",
+            "text": "A secret-named link and a link out of the scan are named, a folder it can't read stops it, and only an example passes for being tracked."
+          },
+          {
+            "id": "build",
+            "icon": "box",
+            "title": "No build over a secret",
+            "code": "FX345",
+            "text": "While a found file lies in this clone, the build's context, build is refused too, whatever the file's case."
+          }
+        ]
+      },
+      {
+        "cards": [
+          {
+            "id": "mounts",
+            "icon": "server",
+            "title": "Docker's answer, or a stop",
+            "code": "FX346",
+            "text": "The mount check passes only when Docker says nothing runs; Docker missing or failing stops settings.ps1."
+          },
+          {
+            "id": "state",
+            "icon": "folder",
+            "title": "A walk that never follows",
+            "code": "FX347",
+            "text": "The orchestrator's link check reads /state one folder at a time and never goes into a link."
+          }
+        ]
+      }
+    ],
+    "links": [
+      { "from": "bundle", "to": "door" },
+      { "from": "bundle", "to": "scan" },
+      { "from": "bundle", "to": "build" }
+    ]
+  }
+}
