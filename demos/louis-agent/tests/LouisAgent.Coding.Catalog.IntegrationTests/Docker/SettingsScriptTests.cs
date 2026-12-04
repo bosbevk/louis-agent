@@ -157,6 +157,28 @@ public class SettingsScriptTests
     }
 
     /// <summary>
+    /// A docker that can't say which containers run stops the script before anything is written, since a running
+    /// one could mount the folder.
+    /// </summary>
+    [Test]
+    public void ADockerThatCantSayWhatRuns_StopsTheScript()
+    {
+        string folder = Path.Combine(_clone.Elsewhere, "secrets");
+        _clone.FakeDocker(0, listExit: 1);
+        WriteEnv($"SECRETS_FOLDER={folder}");
+        WriteStore(TwoSecrets);
+
+        var run = RunSettings();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(run.ExitCode, Is.Not.Zero);
+            Assert.That(run.Said, Does.Contain("docker"));
+            Assert.That(Directory.Exists(folder), Is.False, "nothing written");
+        });
+    }
+
+    /// <summary>
     /// A path that names a folder another way than a plain drive path, a device or a share, stops the script, since
     /// it could reach a mounted folder no comparison of names would catch.
     /// </summary>

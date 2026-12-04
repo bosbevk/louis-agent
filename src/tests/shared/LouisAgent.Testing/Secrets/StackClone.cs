@@ -69,12 +69,14 @@ public sealed class StackClone : IDisposable
 
     /// <summary>
     /// Puts a stand-in docker first on the PATH (<see cref="StandInDocker"/>), ending a compose run with this exit
-    /// code, with a running container that mounts this folder when one is given.
+    /// code, with a running container that mounts this folder when one is given; listing or describing the running
+    /// containers ends with the exit code given for it.
     /// </summary>
-    public void FakeDocker(int exitCode, string? mounted = null)
+    public void FakeDocker(int exitCode, string? mounted = null, int listExit = 0, int describeExit = 0)
     {
         Directory.CreateDirectory(StandIns);
-        File.WriteAllLines(Path.Combine(StandIns, "docker.ps1"), StandInDocker.Script(exitCode, mounted));
+        string[] script = StandInDocker.Script(exitCode, mounted, listExit, describeExit);
+        File.WriteAllLines(Path.Combine(StandIns, "docker.ps1"), script);
     }
 
     /// <summary>The arguments the stand-in docker was started with, or none when it wasn't.</summary>

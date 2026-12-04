@@ -16,18 +16,21 @@ public static class StandInDocker
         "SITE_PORT", "FRAMEWORK_PORT"
     ];
 
-    /// <summary>The script's lines, with one running container that mounts this folder when one is given.</summary>
-    public static string[] Script(int exitCode, string? mounted)
+    /// <summary>
+    /// The script's lines, with one running container that mounts this folder when one is given; asking for the
+    /// running containers, or describing them, ends with the exit code given for it.
+    /// </summary>
+    public static string[] Script(int exitCode, string? mounted, int listExit = 0, int describeExit = 0)
     {
         var variables = ComposeVariables.ToDictionary(name => name, name => new ComposeVariable(name));
         string variablesJson = Quoted(JsonSerializer.Serialize(variables));
         var containers = new[] { new Container([new Mount("bind", mounted ?? "")]) };
         string containersJson = Quoted(JsonSerializer.Serialize(containers));
-        string running = mounted is null ? "" : "'c0ffee'; ";
+        string running = mounted is null || listExit != 0 ? "" : "'c0ffee'; ";
         return
         [
-            $"if ($args[0] -eq 'ps') {{ {running}exit 0 }}",
-            $"if ($args[0] -eq 'inspect') {{ {containersJson}; exit 0 }}",
+            $"if ($args[0] -eq 'ps') {{ {running}exit {listExit} }}",
+            $"if ($args[0] -eq 'inspect') {{ {containersJson}; exit {describeExit} }}",
             $"if ($args -contains '--variables') {{ {variablesJson}; exit 0 }}",
             "$args | Set-Content -LiteralPath (Join-Path $PSScriptRoot 'docker-args.txt')",
             "$folders = \"$env:STACK_SECRETS_FOLDER|$env:SITE_STACK_SECRETS_FOLDER\"",

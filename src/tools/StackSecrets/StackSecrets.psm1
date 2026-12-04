@@ -159,10 +159,16 @@ function Test-PlainPath([string]$Path) {
 }
 
 function Get-MountedFolder {
-    # The host folders the running containers mount, as Docker itself says; with no Docker running, none.
-    if (-not (Get-Command docker -ErrorAction SilentlyContinue)) { return @() }
+    # The host folders the running containers mount, as Docker itself says. Only Docker listing no running
+    # container means none; no docker, or one that can't answer, stops the check, since what runs is unknown then.
+    if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
+        throw 'docker isn''t on the PATH, so whether a running container mounts the folder is unknown: install it.'
+    }
     $running = @(& docker ps -q 2>$null)
-    if ($LASTEXITCODE -ne 0 -or $running.Count -eq 0) { return @() }
+    if ($LASTEXITCODE -ne 0) {
+        throw 'docker could not list the running containers, so what they mount is unknown: start Docker and try again.'
+    }
+    if ($running.Count -eq 0) { return @() }
     $described = & docker inspect @running 2>$null
     if ($LASTEXITCODE -ne 0) { throw 'docker could not describe the running containers, so their mounts are unknown.' }
     $sources = @(($described | Out-String | ConvertFrom-Json) | ForEach-Object { $_.Mounts } |

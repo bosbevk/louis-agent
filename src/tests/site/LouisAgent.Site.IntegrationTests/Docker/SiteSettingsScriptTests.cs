@@ -150,6 +150,27 @@ public class SiteSettingsScriptTests
         });
     }
 
+    /// <summary>
+    /// A docker that can't say which containers run stops the script before anything is written, since a running
+    /// one could mount the folder.
+    /// </summary>
+    [Test]
+    public void ADockerThatCantSayWhatRuns_StopsTheScript()
+    {
+        string folder = Path.Combine(_clone.Elsewhere, "site-secrets");
+        _clone.FakeDocker(0, listExit: 1);
+        _clone.WriteLines(EnvFile, $"SITE_SECRETS_FOLDER={folder}");
+
+        var run = _clone.RunScript(Script);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(run.ExitCode, Is.Not.Zero);
+            Assert.That(run.Said, Does.Contain("docker"));
+            Assert.That(Directory.Exists(folder), Is.False, "nothing written");
+        });
+    }
+
     /// <summary>The folder a case names, or none for a .env that doesn't set it.</summary>
     private string? FolderFor(string where) => where switch
     {
