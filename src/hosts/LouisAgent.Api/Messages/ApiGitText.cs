@@ -90,6 +90,12 @@ public enum ApiGitText
     [Holes(typeof(GitTimedOutHoles))]
     GitTimedOut,
 
+    [Description("""
+                 Not read: git's configuration couldn't be listed, so this read couldn't be kept from the programs a repository can name. git said: {Output}
+                 """)]
+    [Holes(typeof(GitConfigUnlistedHoles))]
+    GitConfigUnlisted,
+
     [Description("Can't delete the checked-out branch.")]
     DeleteCurrentBranch,
 

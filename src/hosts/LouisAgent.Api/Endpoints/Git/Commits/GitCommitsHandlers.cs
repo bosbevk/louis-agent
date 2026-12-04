@@ -1,3 +1,4 @@
+using LouisAgent.Abstractions.Tools.Git;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Api.Contracts;
 using LouisAgent.Api.Contracts.Git.Replies;
@@ -55,8 +56,8 @@ internal sealed class GitCommitsHandlers(GitRunner git)
         var commit = await git.RunAsync(engine, ["commit", "-m", request.Message.Trim()]);
         if (commit.ExitCode != 0) return ApiErrors.GitFailed(CommitRefused(commit));
 
-        var head = await git.RunAsync(engine, ["log", "-1", "--format=%h %s"]);
-        var sha = await git.RunAsync(engine, ["rev-parse", "HEAD"]);
+        var head = await git.ReadAsync(engine, ["log", "-1", "--format=%h %s"]);
+        var sha = await git.ReadAsync(engine, ["rev-parse", "HEAD"]);
         var read = await GitStatusRead.ReadAsync(git, engine, committed: head.Output.Trim());
         if (read.Error is { } error) return error;
         return TypedResults.Created($"{ApiMap.Version}/git/commits/{sha.Output.Trim()}", read.Reply);
@@ -66,7 +67,7 @@ internal sealed class GitCommitsHandlers(GitRunner git)
     public async Task<CommitsAnswer> GetCommits(int? count, AgentEngine engine)
     {
         int limit = Math.Clamp(count ?? DefaultCommits, 1, MostCommits);
-        var log = await git.RunAsync(engine,
+        var log = await git.ReadAsync(engine,
             ["log", "--all", "--date-order", "-n", limit.ToString(), $"--format={CommitFormat}{Record}"]);
         // A repository without commits has no log; that's an empty list, not an error.
         if (log.ExitCode != 0 && log.Error.Contains("does not have any commits"))
@@ -80,15 +81,15 @@ internal sealed class GitCommitsHandlers(GitRunner git)
     {
         if (!CommitHash().IsMatch(sha)) return Bad(MessageText.Format(ApiGitText.ShaRequired));
 
-        var meta = await git.RunAsync(engine, ["show", "-s", $"--format={CommitFormat}{Field}%B", sha]);
+        var meta = await git.ReadAsync(engine, ["show", "-s", $"--format={CommitFormat}{Field}%B", sha]);
         if (meta.ExitCode != 0) return GitError(meta);
         string[] fields = meta.Output.Split(Field);
         var commit = ParseCommit(string.Join(Field, fields.Take(7)));
         string body = fields.Length > 7 ? fields[7].Trim() : "";
 
         // A merge commit shows what it brought in: its diff against the first parent.
-        var patch = await git.RunAsync(engine,
-            ["show", "--format=", "-M", "--diff-merges=first-parent", "--patch", sha]);
+        var patch = await git.ReadAsync(engine,
+            ["show", .. GitReads.NoDiffPrograms, "--format=", "-M", "--diff-merges=first-parent", "--patch", sha]);
         if (patch.ExitCode != 0) return GitError(patch);
         var (diff, truncated) = git.SafeDiff(patch.Output);
         return TypedResults.Json(new CommitReply(commit, body, diff, truncated), WorkspaceJson.Web);

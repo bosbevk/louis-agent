@@ -18,10 +18,10 @@ internal sealed record GitStatusRead(StatusReply? Reply, JsonHttpResult<ApiError
     /// </summary>
     public static async Task<GitStatusRead> ReadAsync(GitRunner git, AgentEngine engine, string? committed = null)
     {
-        var status = await git.RunAsync(engine, ["status", "--porcelain=v1", "-z", "--untracked-files=all"]);
+        var status = await git.ReadAsync(engine, ["status", "--porcelain=v1", "-z", "--untracked-files=all"]);
         if (status.ExitCode != 0) return new GitStatusRead(null, GitError(status));
 
-        var branch = await git.RunAsync(engine, ["rev-parse", "--abbrev-ref", "HEAD"]);
+        var branch = await git.ReadAsync(engine, ["rev-parse", "--abbrev-ref", "HEAD"]);
         string? name = branch.ExitCode == 0 ? branch.Output.Trim() : null;
         return new GitStatusRead(new StatusReply(name, ParseStatus(status.Output), committed), null);
     }

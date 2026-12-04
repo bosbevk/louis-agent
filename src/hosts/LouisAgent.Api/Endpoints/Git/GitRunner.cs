@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Tools;
+using LouisAgent.Abstractions.Tools.Git;
 using LouisAgent.Api.Config.Limits;
 using LouisAgent.Api.Contracts;
 using LouisAgent.Api.Endpoints.Git.Output;
@@ -41,17 +42,33 @@ internal sealed class GitRunner(ApiLimits limits)
     }
 
     /// <summary>
-    /// Runs git in the workspace and hands back its exit code and what it printed; a run that takes longer than the
-    /// host's wait is stopped and says so.
+    /// Runs a git read that runs no program the repository's configuration names; when git can't list them, the read
+    /// doesn't run and says why.
     /// </summary>
-    internal async Task<GitResult> RunAsync(AgentEngine engine, IEnumerable<string> args)
+    internal async Task<GitResult> ReadAsync(AgentEngine engine, IEnumerable<string> args)
+    {
+        var listed = await RunAsync(engine, GitReads.ListDriverPrograms, GitReads.NoOptionalLocks);
+        var unlisted = new GitConfigUnlistedHoles(listed.Error.Trim());
+        if (!GitReads.ListedOrNone(listed.ExitCode, listed.Output))
+            return new GitResult(-1, "", MessageText.Format(ApiGitText.GitConfigUnlisted, unlisted));
+
+        return await RunAsync(engine, [.. GitReads.Switches, .. GitReads.Blanked(listed.Output), .. args],
+            GitReads.NoOptionalLocks);
+    }
+
+    /// <summary>
+    /// Runs git in the workspace and hands back its exit code and what it printed; a run that takes longer than the
+    /// host's wait is stopped and says so. A read goes through <see cref="ReadAsync"/>.
+    /// </summary>
+    internal async Task<GitResult> RunAsync(AgentEngine engine, IEnumerable<string> args,
+        IReadOnlyDictionary<string, string>? environment = null)
     {
         // As the account the agent's children run as, with no host setting: the workspace is theirs to write, so a
         // hook or a program it names runs with no more rights than they have. Non-ASCII paths are reported as-is.
         // stdout and stderr are kept apart: git prints warnings (e.g. about line endings) on stderr that would corrupt
         // the porcelain and diff output.
         var psi = ProcessRunner.CreateStartInfo("git", ["-c", "core.quotepath=false", .. args], engine.WorkspaceRoot,
-            engine.ChildAccount);
+            engine.ChildAccount, environment);
 
         using var process = Process.Start(psi)!;
         var output = process.StandardOutput.ReadToEndAsync();
