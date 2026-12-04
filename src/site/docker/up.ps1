@@ -7,9 +7,9 @@ It checks SITE_SECRETS_FOLDER as settings.ps1 does and hands compose that folder
 only this script sets. While a file named like a secret (.env of any kind, secrets*, *.pem, *.key, *.pfx; examples
 and a stack's config/.env aside), tracked by git or not, or a link that could lead to one, lies in this repository,
 it names each on stderr, never reading it, and runs only down, stop, config, ps, logs and images, since the build
-sends this repository to Docker. A folder here it can't read stops every command. What lies elsewhere under the coding stack's
-REPOSITORIES_PATH is that stack's up.ps1 to find, since it alone mounts it. What compose prints and its exit code pass
-through; this script prints nothing of its own on stdout.
+sends this repository to Docker. A folder here it can't read stops every command. What lies elsewhere under the
+coding stack's REPOSITORIES_PATH is that stack's up.ps1 to find, since it alone mounts it. What compose prints and
+its exit code pass through; this script prints nothing of its own on stdout.
 
 .DESCRIPTION
   up.ps1 up -d --build                  builds and starts both sites
@@ -33,7 +33,10 @@ $SecretsFolder = Assert-SecretsFolder 'SITE_SECRETS_FOLDER' (Read-EnvSetting $En
     $Clone $null
 # A stack's .env sits in a config folder of this repository; no site container mounts the repository, and its
 # .dockerignore keeps every .env out of an image.
-$stackEnv = { param($File) (Split-Path $File -Leaf) -ceq '.env' -and (Split-Path (Split-Path $File) -Leaf) -ceq 'config' }
+$stackEnv = {
+    param($File)
+    (Split-Path $File -Leaf) -ceq '.env' -and (Split-Path (Split-Path $File) -Leaf) -ceq 'config'
+}
 $found = @(Find-StraySecret @($Clone) $stackEnv)
 Assert-MayRun $found $command $Clone
 
