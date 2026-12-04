@@ -301,7 +301,7 @@ public class DeployFilesTests
             Assert.That(script, Does.Contain($"@{{ Store = '{store}'; Target = '{file}'"));
             var lines = script.Split('\n').Select(line => line.Trim()).ToArray();
             Assert.That(lines, Does.Contain("$Written = @('secrets.site.env', 'secrets.framework.env')"));
-            Assert.That(lines, Does.Contain("$MayStay = @()"), "nothing git doesn't hold may stay");
+            Assert.That(lines, Does.Contain("$MayStay = @('.env')"), "only the .env compose reads may stay");
             Assert.That(script, Does.Contain("git -C $Config ls-files"), "what git holds may stay");
             Assert.That(script, Does.Not.Contain("*.env"), "no pattern deletes a file of the person's own");
             Assert.That(NamesSpelledTwoWays(script), Is.Empty, "a name set in two spellings is one variable");

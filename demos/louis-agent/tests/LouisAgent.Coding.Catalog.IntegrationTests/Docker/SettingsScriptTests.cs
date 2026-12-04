@@ -1,3 +1,5 @@
+using LouisAgent.Testing.Secrets;
+
 namespace LouisAgent.Coding.Catalog.IntegrationTests.Docker;
 
 /// <summary>
@@ -11,12 +13,20 @@ public class SettingsScriptTests
     /// <summary>Two secrets, as the store holds them.</summary>
     private const string TwoSecrets = """{ "Api:ApiKey": "abc", "Llm:Profiles:anthropic:ApiKey": "k2" }""";
 
+    /// <summary>The script under test, and the module it imports.</summary>
+    private const string Script = "demos/louis-agent/docker/settings.ps1";
+
+    private const string Module = "src/tools/StackSecrets/StackSecrets.psm1";
+
+    /// <summary>The .env compose reads, which names the folder.</summary>
+    private const string EnvFile = "demos/louis-agent/config/.env";
+
     /// <summary>This test's clone, made fresh and removed after.</summary>
     private StackClone _clone = null!;
 
     /// <summary>A fresh clone for each test.</summary>
     [SetUp]
-    public void SetUp() => _clone = StackClone.Create();
+    public void SetUp() => _clone = StackClone.Create(Script, Module);
 
     /// <summary>Removes the clone.</summary>
     [TearDown]
@@ -26,11 +36,11 @@ public class SettingsScriptTests
     [Test]
     public void AFolderOutsideEveryRepository_GetsTheFile_AndTheCloneNone()
     {
-        string folder = Path.Combine(_clone.Outside, "secrets");
-        _clone.WriteEnv($"SECRETS_FOLDER={folder}", $"REPOSITORIES_PATH={_clone.Repositories}");
-        _clone.WriteStore(TwoSecrets);
+        string folder = Path.Combine(_clone.Elsewhere, "secrets");
+        WriteEnv($"SECRETS_FOLDER={folder}", $"REPOSITORIES_PATH={_clone.Repositories}");
+        WriteStore(TwoSecrets);
 
-        var run = _clone.RunSettings();
+        var run = RunSettings();
 
         Assert.Multiple(() =>
         {
@@ -56,11 +66,11 @@ public class SettingsScriptTests
     public void AFolderThatIsntSafe_StopsTheScript_AndNothingIsWritten(string where)
     {
         string? folder = FolderFor(where);
-        _clone.WriteEnv(folder is null ? "OTHER=1" : $"SECRETS_FOLDER={folder}",
+        WriteEnv(folder is null ? "OTHER=1" : $"SECRETS_FOLDER={folder}",
             $"REPOSITORIES_PATH={_clone.Repositories}");
-        _clone.WriteStore(TwoSecrets);
+        WriteStore(TwoSecrets);
 
-        var run = _clone.RunSettings();
+        var run = RunSettings();
 
         Assert.Multiple(() =>
         {
@@ -75,10 +85,10 @@ public class SettingsScriptTests
     [Platform(Exclude = "Linux", Reason = "Linux paths keep their case, so another case is another folder.")]
     public void AFolderInTheCloneInAnotherCase_StopsTheScript()
     {
-        _clone.WriteEnv($"SECRETS_FOLDER={_clone.Clone.ToUpperInvariant()}{Path.DirectorySeparatorChar}secrets");
-        _clone.WriteStore(TwoSecrets);
+        WriteEnv($"SECRETS_FOLDER={_clone.Clone.ToUpperInvariant()}{Path.DirectorySeparatorChar}secrets");
+        WriteStore(TwoSecrets);
 
-        var run = _clone.RunSettings();
+        var run = RunSettings();
 
         Assert.That(run.Error, Does.Contain("inside this repository"));
     }
@@ -87,12 +97,12 @@ public class SettingsScriptTests
     [Test]
     public void AFolderThroughALinkIntoTheRepositories_StopsTheScript()
     {
-        string link = Path.Combine(_clone.Outside, "link");
-        MakeLink(link, _clone.Repositories);
-        _clone.WriteEnv($"SECRETS_FOLDER={Path.Combine(link, "secrets")}", $"REPOSITORIES_PATH={_clone.Repositories}");
-        _clone.WriteStore(TwoSecrets);
+        string link = Path.Combine(_clone.Elsewhere, "link");
+        _clone.MakeLink(link, _clone.Repositories);
+        WriteEnv($"SECRETS_FOLDER={Path.Combine(link, "secrets")}", $"REPOSITORIES_PATH={_clone.Repositories}");
+        WriteStore(TwoSecrets);
 
-        var run = _clone.RunSettings();
+        var run = RunSettings();
 
         Assert.That(run.Error, Does.Contain("SECRETS_FOLDER").And.Contain("REPOSITORIES_PATH"));
     }
@@ -106,10 +116,10 @@ public class SettingsScriptTests
     [TestCase("secrets_folder")]
     public void AnyOtherSecretName_InTheEnv_StopsTheScript(string name)
     {
-        _clone.WriteEnv($"SECRETS_FOLDER={Path.Combine(_clone.Outside, "secrets")}", $"{name}=hidden-value");
-        _clone.WriteStore(TwoSecrets);
+        WriteEnv($"SECRETS_FOLDER={Path.Combine(_clone.Elsewhere, "secrets")}", $"{name}=hidden-value");
+        WriteStore(TwoSecrets);
 
-        var run = _clone.RunSettings();
+        var run = RunSettings();
 
         Assert.Multiple(() =>
         {
@@ -122,14 +132,14 @@ public class SettingsScriptTests
     [Test]
     public void AStoreThatCantBeRead_LeavesTheOldFileWhole()
     {
-        string folder = Path.Combine(_clone.Outside, "secrets");
+        string folder = Path.Combine(_clone.Elsewhere, "secrets");
         Directory.CreateDirectory(folder);
         string file = Path.Combine(folder, "secrets.env");
         File.WriteAllText(file, "Api__ApiKey=old\n");
-        _clone.WriteEnv($"SECRETS_FOLDER={folder}");
-        _clone.WriteStore("{ not json");
+        WriteEnv($"SECRETS_FOLDER={folder}");
+        WriteStore("{ not json");
 
-        var run = _clone.RunSettings();
+        var run = RunSettings();
 
         Assert.Multiple(() =>
         {
@@ -144,11 +154,11 @@ public class SettingsScriptTests
     [Platform(Exclude = "Win", Reason = "Windows has no Unix file modes.")]
     public void OnLinux_TheFolderAndTheFile_AreTheOwnersAlone()
     {
-        string folder = Path.Combine(_clone.Outside, "secrets");
-        _clone.WriteEnv($"SECRETS_FOLDER={folder}");
-        _clone.WriteStore(TwoSecrets);
+        string folder = Path.Combine(_clone.Elsewhere, "secrets");
+        WriteEnv($"SECRETS_FOLDER={folder}");
+        WriteStore(TwoSecrets);
 
-        var run = _clone.RunSettings();
+        var run = RunSettings();
 
         Assert.Multiple(() =>
         {
@@ -165,14 +175,14 @@ public class SettingsScriptTests
     [Platform(Exclude = "Win", Reason = "Windows has no Unix file modes.")]
     public void OnLinux_AFolderOthersCanWrite_StopsTheScript()
     {
-        string folder = Path.Combine(_clone.Outside, "secrets");
+        string folder = Path.Combine(_clone.Elsewhere, "secrets");
         Directory.CreateDirectory(folder);
         File.SetUnixFileMode(folder, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute |
                                      UnixFileMode.OtherWrite | UnixFileMode.OtherExecute);
-        _clone.WriteEnv($"SECRETS_FOLDER={folder}");
-        _clone.WriteStore(TwoSecrets);
+        WriteEnv($"SECRETS_FOLDER={folder}");
+        WriteStore(TwoSecrets);
 
-        var run = _clone.RunSettings();
+        var run = RunSettings();
 
         Assert.Multiple(() =>
         {
@@ -189,7 +199,8 @@ public class SettingsScriptTests
         {
             "relative" => "secrets",
             "in the clone" => Path.Combine(_clone.Clone, "secrets"),
-            "in the clone by .." => $"{_clone.Outside}{separator}..{separator}repos{separator}clone{separator}secrets",
+            "in the clone by .." =>
+                $"{_clone.Elsewhere}{separator}..{separator}repos{separator}clone{separator}secrets",
             "loose under the repositories" => Path.Combine(_clone.Repositories, "loose", "secrets"),
             "in another repository" => InAnotherRepository(),
             "missing" => null,
@@ -205,16 +216,12 @@ public class SettingsScriptTests
         return Path.Combine(other, "secrets");
     }
 
-    /// <summary>A folder that leads to another: on Windows a junction, which needs no rights, else a link.</summary>
-    private void MakeLink(string link, string target)
-    {
-        if (!OperatingSystem.IsWindows())
-        {
-            Directory.CreateSymbolicLink(link, target);
-            return;
-        }
+    /// <summary>Writes the stack's config/.env, one line each.</summary>
+    private void WriteEnv(params string[] lines) => _clone.WriteLines(EnvFile, lines);
 
-        var made = _clone.Run("cmd", ["/c", "mklink", "/J", link, target]);
-        Assert.That(made.ExitCode, Is.Zero, made.Error);
-    }
+    /// <summary>Keeps these secrets in the coding programs' store.</summary>
+    private void WriteStore(string json) => _clone.WriteStore(DeveloperSecrets.Id, json);
+
+    /// <summary>Runs the stack's settings script.</summary>
+    private ScriptRun RunSettings() => _clone.RunScript(Script);
 }

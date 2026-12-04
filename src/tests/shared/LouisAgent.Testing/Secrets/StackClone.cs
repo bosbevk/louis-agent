@@ -1,23 +1,16 @@
 using System.Diagnostics;
-using LouisAgent.Testing;
+using NUnit.Framework;
 
-namespace LouisAgent.Coding.Catalog.IntegrationTests.Docker;
+namespace LouisAgent.Testing.Secrets;
 
 /// <summary>
-/// A throwaway copy of the stack's scripts in a git clone of their own, under a REPOSITORIES_PATH, with a store of
-/// user secrets in a home of its own and a folder outside both, so a script runs for real and touches nothing here.
+/// A throwaway copy of a stack's scripts in a git clone of their own, under a REPOSITORIES_PATH, with stores of user
+/// secrets in a home of its own and a folder outside both, so a script runs for real and touches nothing here.
 /// </summary>
-internal sealed class StackClone : IDisposable
+public sealed class StackClone : IDisposable
 {
-    /// <summary>The store the coding programs share, as the script names it.</summary>
-    public const string Store = "louis-agent";
-
     /// <summary>How long a script may take, dotnet's first start included.</summary>
     private static readonly TimeSpan ScriptTimeout = TimeSpan.FromMinutes(2);
-
-    /// <summary>The files copied from the repository, each to the same place in the clone.</summary>
-    private static readonly string[] Copied =
-        ["demos/louis-agent/docker/settings.ps1", "src/tools/StackSecrets/StackSecrets.psm1"];
 
     private StackClone(string root)
     {
@@ -25,62 +18,65 @@ internal sealed class StackClone : IDisposable
         Repositories = Path.Combine(root, "repos");
         Clone = Path.Combine(Repositories, "clone");
         Home = Path.Combine(root, "home");
-        Outside = Path.Combine(root, "outside");
+        Elsewhere = Path.Combine(root, "outside");
     }
 
     /// <summary>The folder everything of this test lives under.</summary>
     public string Root { get; }
 
-    /// <summary>The folder the stack mounts as /repositories.</summary>
+    /// <summary>The folder the coding stack mounts as /repositories.</summary>
     public string Repositories { get; }
 
     /// <summary>The copy of the repository, a git clone of its own.</summary>
     public string Clone { get; }
 
-    /// <summary>The home the store is kept in, for dotnet and git alike.</summary>
+    /// <summary>The home the stores are kept in, for dotnet and git alike.</summary>
     public string Home { get; }
 
     /// <summary>A folder outside every repository.</summary>
-    public string Outside { get; }
-
-    /// <summary>The stack's config folder in the clone.</summary>
-    public string Config => Path.Combine(Clone, "demos", "louis-agent", "config");
+    public string Elsewhere { get; }
 
     /// <summary>
-    /// Makes a fresh clone, or skips the test where pwsh, dotnet or git is missing and the machine isn't meant to
-    /// have them.
+    /// Makes a fresh clone holding these files of the repository, each at its own path, or skips the test where
+    /// pwsh, dotnet or git is missing and the machine isn't meant to have them.
     /// </summary>
-    public static StackClone Create()
+    public static StackClone Create(params string[] copied)
     {
         foreach (string tool in new[] { "pwsh", "dotnet", "git" })
-            LouisAgent.Testing.Outside.Tool(IsOnPath(tool), $"{tool} isn't installed");
+            Outside.Tool(IsOnPath(tool), $"{tool} isn't installed");
 
         var clone = new StackClone(Path.Combine(Path.GetTempPath(), $"stack-clone-{Guid.NewGuid():N}"));
-        foreach (string file in Copied)
+        foreach (string file in copied)
         {
             string target = Path.Combine(clone.Clone, file);
             Directory.CreateDirectory(Path.GetDirectoryName(target)!);
             File.Copy(Path.Combine(TestPaths.RepoRoot, file), target);
         }
 
-        Directory.CreateDirectory(clone.Config);
         Directory.CreateDirectory(clone.Home);
-        Directory.CreateDirectory(clone.Outside);
+        Directory.CreateDirectory(clone.Elsewhere);
         clone.Run("git", ["init", "--quiet", clone.Clone]);
         return clone;
     }
 
-    /// <summary>Writes the stack's config/.env, one line each.</summary>
-    public void WriteEnv(params string[] lines) =>
-        File.WriteAllText(Path.Combine(Config, ".env"), string.Join('\n', lines) + "\n");
+    /// <summary>The full path of a file or folder of the clone, given as the repository names it.</summary>
+    public string InClone(string path) => Path.Combine(Clone, path);
 
-    /// <summary>Keeps these secrets in the store, where dotnet user-secrets looks on this machine.</summary>
-    public void WriteStore(string json)
+    /// <summary>Writes a file of the clone, one line each, making its folder.</summary>
+    public void WriteLines(string path, params string[] lines)
+    {
+        string file = InClone(path);
+        Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+        File.WriteAllText(file, $"{string.Join('\n', lines)}\n");
+    }
+
+    /// <summary>Keeps these secrets in a store, where dotnet user-secrets looks for it on this machine.</summary>
+    public void WriteStore(string store, string json)
     {
         string[] places =
         [
-            Path.Combine(Home, "Microsoft", "UserSecrets", Store),
-            Path.Combine(Home, ".microsoft", "usersecrets", Store)
+            Path.Combine(Home, "Microsoft", "UserSecrets", store),
+            Path.Combine(Home, ".microsoft", "usersecrets", store)
         ];
         foreach (string place in places)
         {
@@ -89,12 +85,11 @@ internal sealed class StackClone : IDisposable
         }
     }
 
-    /// <summary>Runs the stack's settings script, as a person would, from a folder of its own.</summary>
-    public ScriptRun RunSettings(params string[] args) =>
-        Run("pwsh", ["-NoProfile", "-NonInteractive", "-File",
-            Path.Combine(Clone, "demos", "louis-agent", "docker", "settings.ps1"), ..args]);
+    /// <summary>Runs a script of the clone with pwsh, as a person would, from a folder of its own.</summary>
+    public ScriptRun RunScript(string path, params string[] args) =>
+        Run("pwsh", ["-NoProfile", "-NonInteractive", "-File", InClone(path), .. args]);
 
-    /// <summary>Runs a program in the test's root, with its home and store pointed at this clone's.</summary>
+    /// <summary>Runs a program in the test's root, with its home and stores pointed at this clone's.</summary>
     public ScriptRun Run(string program, IEnumerable<string> args)
     {
         var start = new ProcessStartInfo(program)
@@ -126,6 +121,19 @@ internal sealed class StackClone : IDisposable
         return new ScriptRun(process.ExitCode, output.Result, error.Result);
     }
 
+    /// <summary>A folder that leads to another: on Windows a junction, which needs no rights, else a link.</summary>
+    public void MakeLink(string link, string target)
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            Directory.CreateSymbolicLink(link, target);
+            return;
+        }
+
+        var made = Run("cmd", ["/c", "mklink", "/J", link, target]);
+        Assert.That(made.ExitCode, Is.Zero, made.Error);
+    }
+
     /// <summary>Removes the clone and all it holds.</summary>
     public void Dispose()
     {
@@ -144,6 +152,3 @@ internal sealed class StackClone : IDisposable
             .Any(folder => endings.Any(ending => File.Exists(Path.Combine(folder, $"{program}{ending}"))));
     }
 }
-
-/// <summary>How a script ended: its exit code, and what it wrote to stdout and to stderr.</summary>
-internal sealed record ScriptRun(int ExitCode, string Output, string Error);

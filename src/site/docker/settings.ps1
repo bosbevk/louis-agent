@@ -1,26 +1,31 @@
 <#
 .SYNOPSIS
-Writes secrets/secrets.site.env and secrets/secrets.framework.env, the git-ignored files the two sites' compose services
-read their secrets from, each from its site's user secrets (dotnet user-secrets, ids louis-agent-site and
-louis-agent-framework): each key as compose passes it, Llm__Profiles__anthropic__ApiKey. No value is ever printed.
-config/ keeps only what git holds: the secrets.site.env and secrets.framework.env it once wrote there go, and any other
-file stops it.
+Writes secrets.site.env and secrets.framework.env, the files the two sites' compose services read their secrets from,
+into the folder config/.env names as SITE_SECRETS_FOLDER, each from its site's user secrets (dotnet user-secrets, ids
+louis-agent-site and louis-agent-framework): each key as compose passes it, Llm__Profiles__anthropic__ApiKey. No value
+is ever printed. The folder must be absolute and, as it really resolves, outside this repository and outside any git
+work tree. It is made when missing, on Linux for you alone. Both stores are read before either file is replaced.
+config/ keeps only what git holds and your .env: the secrets.site.env and secrets.framework.env it once wrote there
+go, and any other file stops it.
 
 .DESCRIPTION
-  settings.ps1            writes both files from the stores, after any change to them
+  settings.ps1            writes both files into SITE_SECRETS_FOLDER from the stores, after any change to them
   settings.ps1 -Import    once: moves the old config/.env.secrets into the site's store and config/.env.secrets.framework
                           into the framework's, under each setting's key, then writes the files; a name it doesn't
                           know is listed, by name only, to move by hand
 Set a secret with: dotnet user-secrets set "Api:ApiKey" "its key" --id louis-agent-site
 A key under Deploy: is the release's alone (deploy.ps1), never a container's, so it stays out of the files.
 #>
+#Requires -Version 7
 [CmdletBinding()]
 param([switch]$Import)
 $ErrorActionPreference = 'Stop'
+Import-Module (Join-Path $PSScriptRoot '../../tools/StackSecrets/StackSecrets.psm1') -Force
 
-$Config = Join-Path $PSScriptRoot '..\config'
-# The files compose reads, in a folder of their own that every agent container which mounts the repo finds empty.
-$SecretsFolder = Join-Path $PSScriptRoot '..\secrets'
+# This repository, and its config folder, whose .env names where the files go.
+$Clone = Join-Path $PSScriptRoot '../../..'
+$Config = Join-Path $PSScriptRoot '../config'
+$composeFile = Join-Path $Config '.env'
 # Each site's store, the file compose reads for it, and the old file -Import moves into it.
 $Sites = @(
     @{ Store = 'louis-agent-site'; Target = 'secrets.site.env'; Old = '.env.secrets' }
@@ -35,38 +40,6 @@ $Renamed = @{
     AUTH_GOOGLE_CLIENT_ID = 'Accounts:Google:ClientId'; AUTH_GOOGLE_CLIENT_SECRET = 'Accounts:Google:ClientSecret'
     AUTH_MICROSOFT_CLIENT_ID = 'Accounts:Microsoft:ClientId'; AUTH_MICROSOFT_CLIENT_SECRET = 'Accounts:Microsoft:ClientSecret'
     AUTH_LINKEDIN_CLIENT_ID = 'Accounts:LinkedIn:ClientId'; AUTH_LINKEDIN_CLIENT_SECRET = 'Accounts:LinkedIn:ClientSecret'
-}
-
-function Read-OldValue([string]$Text) {
-    # A value as compose reads an old .env line: a quoted one without its quotes, a bare one up to a ' #' comment.
-    $value = $Text.Trim()
-    if ($value.Length -ge 2 -and ($value[0] -eq '"' -or $value[0] -eq "'") -and $value.IndexOf($value[0], 1) -gt 0) {
-        return $value.Substring(1, $value.IndexOf($value[0], 1) - 1)
-    }
-    $comment = $value.IndexOf(' #')
-    if ($comment -ge 0) { $value = $value.Substring(0, $comment).TrimEnd() }
-    return $value
-}
-
-function Assert-Plain([string]$Key, [string]$Value) {
-    # Compose expands a $ and cuts a ' #' in a value written as it is, and a quote or a line break moves where it
-    # ends, so such a value would reach the container changed: it is refused, naming its key and never its value.
-    if ($Value -match '[$#"''\r\n]') {
-        throw "The value of $Key holds a `$, a #, a quote or a line break, which compose would change. Set it without."
-    }
-}
-
-function Read-Store([string]$Store) {
-    # A store's keys and values as `dotnet user-secrets list` prints them (`Key = value`), into a table, never shown.
-    # A store that can't be read stops the script, so a good secrets file is never written over with nothing.
-    $table = [ordered]@{}
-    $lines = @(& dotnet user-secrets list --id $Store)
-    if ($LASTEXITCODE -ne 0) { throw "Could not read the store $Store." }
-    foreach ($line in $lines) {
-        $at = $line.IndexOf(' = ')
-        if ($at -gt 0) { $table[$line.Substring(0, $at)] = $line.Substring($at + 3) }
-    }
-    return $table
 }
 
 function Move-OldFile([string]$Old, [string]$Store) {
@@ -98,7 +71,7 @@ if ($Import) { foreach ($site in $Sites) { Move-OldFile (Join-Path $Config $site
 # script wrote there before go, by their exact names, since the stores hold what they held; any other file stops it,
 # named, never shown, and nothing else is deleted.
 $Written = @('secrets.site.env', 'secrets.framework.env')
-$MayStay = @()
+$MayStay = @('.env')
 $Written | ForEach-Object { Join-Path $Config $_ } | Where-Object { Test-Path $_ } | Remove-Item
 $held = @(git -C $Config ls-files)
 if ($LASTEXITCODE -ne 0) { throw "git could not list what it holds in $Config." }
@@ -110,18 +83,36 @@ if ($strays.Count -gt 0) {
     throw "Files in config/ git doesn't hold, which the agents' containers can read: $($strays -join ', '). Move a secret into its site's store (.env.secrets and .env.secrets.framework with -Import) and delete its file, or add a file that holds none to git."
 }
 
-New-Item -ItemType Directory -Force $SecretsFolder | Out-Null
-foreach ($site in $Sites) {
+# The .env that stays is compose's settings, so it names no secret: a name in it that says key, secret, token or
+# password stops the script, named, its value never read out; SITE_SECRETS_FOLDER, which says only where the secrets
+# are, passes by its exact name.
+$secretNames = Find-SecretName $composeFile
+if ($secretNames.Count -gt 0) {
+    throw "config/.env names a secret: $($secretNames -join ', '). Set it in its site's store, from which this script writes the secrets files, and take it out of .env."
+}
 
-    # Each key as compose passes it to a container, one KEY=value line each, in UTF-8 with no byte-order mark; the
-    # release's own keys stay out.
+# The folder the files go in, checked before anything is read from the stores or written. The coding stack's start
+# scans what lies under its REPOSITORIES_PATH, so the sites' own check needs nothing of the demos.
+$SecretsFolder = Assert-SecretsFolder 'SITE_SECRETS_FOLDER' (Read-EnvSetting $composeFile 'SITE_SECRETS_FOLDER') `
+    $Clone $null
+
+# Each key as compose passes it to a container, one KEY=value line each, in UTF-8 with no byte-order mark; the
+# release's own keys stay out. Both stores are read before either file is written, so one that can't be read leaves
+# both files as they were.
+$files = foreach ($site in $Sites) {
     $secrets = Read-Store $site.Store
     $kept = @($secrets.Keys | Where-Object { -not $_.StartsWith('Deploy:') })
     $lines = foreach ($key in $kept) {
         Assert-Plain $key $secrets[$key]
         "$($key.Replace(':', '__'))=$($secrets[$key])"
     }
-    $target = Join-Path $SecretsFolder $site.Target
-    [System.IO.File]::WriteAllText($target, (@($lines) -join "`n") + "`n", [System.Text.UTF8Encoding]::new($false))
-    Write-Host "${target}: $($kept.Count) secret(s) from the store $($site.Store), values not shown."
+    @{
+        Target = (Join-Path $SecretsFolder $site.Target); Text = (@($lines) -join "`n") + "`n"
+        Count = $kept.Count; Store = $site.Store
+    }
+}
+New-SecretsFolder $SecretsFolder
+foreach ($file in $files) {
+    Write-SecretsFile $file.Target $file.Text
+    Write-Host "$($file.Target): $($file.Count) secret(s) from the store $($file.Store), values not shown."
 }
