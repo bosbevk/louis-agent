@@ -79,7 +79,7 @@ public class SiteSettingsScriptTests
         Assert.Multiple(() =>
         {
             Assert.That(run.ExitCode, Is.Not.Zero);
-            Assert.That(run.Error, Does.Contain("SITE_SECRETS_FOLDER"));
+            Assert.That(run.Said, Does.Contain("SITE_SECRETS_FOLDER"));
             Assert.That(Directory.EnumerateFiles(_clone.Root, "secrets.*.env", SearchOption.AllDirectories), Is.Empty);
         });
     }
@@ -118,8 +118,8 @@ public class SiteSettingsScriptTests
         Assert.Multiple(() =>
         {
             Assert.That(run.ExitCode, Is.Not.Zero);
-            Assert.That(run.Error, Does.Contain("API_KEY").And.Not.Contain("hidden"));
-            Assert.That(run.Error, Does.Not.Contain("git doesn't hold"), "the .env itself may stay");
+            Assert.That(run.Said, Does.Contain("API_KEY").And.Not.Contain("hidden"));
+            Assert.That(run.Said, Does.Not.Contain("git doesn't hold"), "the .env itself may stay");
         });
     }
 

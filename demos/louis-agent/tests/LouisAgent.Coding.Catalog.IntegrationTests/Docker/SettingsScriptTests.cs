@@ -49,7 +49,7 @@ public class SettingsScriptTests
                 Does.Contain("Api__ApiKey=abc").And.Contain("Llm__Profiles__anthropic__ApiKey=k2"));
             Assert.That(Directory.GetFiles(folder), Has.Length.EqualTo(1), "no temporary file is left beside it");
             Assert.That(Path.Combine(_clone.Clone, "demos", "louis-agent", "secrets"), Does.Not.Exist);
-            Assert.That(run.Output + run.Error, Does.Not.Contain("abc").And.Not.Contain("k2"), "no value is shown");
+            Assert.That(run.Output + run.Said, Does.Not.Contain("abc").And.Not.Contain("k2"), "no value is shown");
         });
     }
 
@@ -75,7 +75,7 @@ public class SettingsScriptTests
         Assert.Multiple(() =>
         {
             Assert.That(run.ExitCode, Is.Not.Zero);
-            Assert.That(run.Error, Does.Contain("SECRETS_FOLDER"));
+            Assert.That(run.Said, Does.Contain("SECRETS_FOLDER"));
             Assert.That(Directory.EnumerateFiles(_clone.Root, "secrets.env", SearchOption.AllDirectories), Is.Empty);
         });
     }
@@ -90,7 +90,7 @@ public class SettingsScriptTests
 
         var run = RunSettings();
 
-        Assert.That(run.Error, Does.Contain("inside this repository"));
+        Assert.That(run.Said, Does.Contain("inside this repository"));
     }
 
     /// <summary>A link or junction that leads into the repositories is followed, and stops the script.</summary>
@@ -104,7 +104,7 @@ public class SettingsScriptTests
 
         var run = RunSettings();
 
-        Assert.That(run.Error, Does.Contain("SECRETS_FOLDER").And.Contain("REPOSITORIES_PATH"));
+        Assert.That(run.Said, Does.Contain("SECRETS_FOLDER").And.Contain("REPOSITORIES_PATH"));
     }
 
     /// <summary>
@@ -124,7 +124,7 @@ public class SettingsScriptTests
         Assert.Multiple(() =>
         {
             Assert.That(run.ExitCode, Is.Not.Zero);
-            Assert.That(run.Error, Does.Contain(name).And.Not.Contain("hidden-value"));
+            Assert.That(run.Said, Does.Contain(name).And.Not.Contain("hidden-value"));
         });
     }
 
@@ -186,7 +186,7 @@ public class SettingsScriptTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(run.Error, Does.Contain("can be written by others"));
+            Assert.That(run.Said, Does.Contain("can be written by others"));
             Assert.That(Path.Combine(folder, "secrets.env"), Does.Not.Exist);
         });
     }

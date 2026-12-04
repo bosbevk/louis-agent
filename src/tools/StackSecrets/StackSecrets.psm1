@@ -13,6 +13,17 @@ $NotSecret = @('SECRETS_FOLDER', 'SITE_SECRETS_FOLDER')
 # A name in a .env that says it holds a secret.
 $SecretWords = 'KEY|SECRET|TOKEN|PASSWORD'
 
+# A file named as secrets are kept: a .env of any kind, a secrets file, a key or a certificate; and the examples,
+# which hold none.
+$SecretFileName = '^(\.env(\..+)?|secrets.*|.+\.(pem|key|pfx))$'
+$ExampleName = '\.(example|sample)$'
+
+# The folders a scan never walks: git's own, and packages restored from the web.
+$SkippedFolders = '[\\/](\.git|node_modules)[\\/]'
+
+# The compose commands that start nothing, so they may run while a file named like a secret is still found.
+$WhileFound = @('down', 'stop', 'build', 'config', 'ps', 'logs', 'images')
+
 function Read-OldValue([string]$Text) {
     # A value as compose reads an old .env line: a quoted one without its quotes, a bare one up to a ' #' comment.
     $value = $Text.Trim()
@@ -151,5 +162,47 @@ function Write-SecretsFile([string]$Path, [string]$Text) {
     }
 }
 
+function Test-Tracked([string]$File) {
+    # Whether git holds the file in its repository, which makes it a file the repository shares, not a secret kept.
+    & git -C (Split-Path $File -Parent) ls-files --error-unmatch -- (Split-Path $File -Leaf) 2>$null | Out-Null
+    return $LASTEXITCODE -eq 0
+}
+
+function Find-StraySecret([string[]]$Roots) {
+    # Every file under the folders named as secrets are kept that git doesn't hold, in a repository or loose, an
+    # example aside, and a stack's config/.env aside when it names no secret: each path, its content never read.
+    $options = [IO.EnumerationOptions]::new()
+    $options.RecurseSubdirectories = $true
+    $options.IgnoreInaccessible = $true
+    $options.AttributesToSkip = [IO.FileAttributes]::ReparsePoint
+    $found = [Collections.Generic.List[string]]::new()
+    foreach ($root in @($Roots | Where-Object { $_ -and (Test-Path -LiteralPath $_) })) {
+        foreach ($file in [IO.Directory]::EnumerateFiles([IO.Path]::GetFullPath($root), '*', $options)) {
+            if ($file -match $SkippedFolders -or $found.Contains($file)) { continue }
+            $name = [IO.Path]::GetFileName($file)
+            if ($name -notmatch $SecretFileName -or $name -match $ExampleName) { continue }
+            $inConfig = (Split-Path (Split-Path $file -Parent) -Leaf) -eq 'config'
+            if ($name -eq '.env' -and $inConfig -and @(Find-SecretName $file).Count -eq 0) { continue }
+            if (Test-Tracked $file) { continue }
+            $found.Add($file)
+        }
+    }
+    return $found.ToArray()
+}
+
+function Assert-MayRun([string[]]$Found, [string]$Command) {
+    # While a file named like a secret is found, each is named on stderr and only a command that starts nothing
+    # runs; any other, or one not known, is refused.
+    if ($Found.Count -eq 0) { return }
+    foreach ($path in $Found) {
+        [Console]::Error.WriteLine("A file named like a secret, which the agent's containers can read: $path")
+    }
+    if ($WhileFound -ccontains $Command) { return }
+    $allowed = $WhileFound -join ', '
+    throw "Move each file above out of every repository the agent can reach, or delete it, before '$Command'. " +
+        "Only $allowed run while one is there."
+}
+
 Export-ModuleMember -Function Read-OldValue, Assert-Plain, Read-Store, Read-EnvSetting, Find-SecretName,
-    Resolve-RealPath, Test-Within, Test-InGitTree, Assert-SecretsFolder, New-SecretsFolder, Write-SecretsFile
+    Resolve-RealPath, Test-Within, Test-InGitTree, Assert-SecretsFolder, New-SecretsFolder, Write-SecretsFile,
+    Find-StraySecret, Assert-MayRun

@@ -59,8 +59,37 @@ public sealed class StackClone : IDisposable
         return clone;
     }
 
+    /// <summary>Variables every run is started with, as though the person's shell held them.</summary>
+    public Dictionary<string, string> Inherited { get; } = [];
+
+    /// <summary>The folder of stand-in programs, first on every run's PATH.</summary>
+    private string StandIns => Path.Combine(Root, "stand-ins");
+
+    /// <summary>
+    /// Puts a stand-in docker first on the PATH: it prints one line, keeps its arguments and the secrets folders it
+    /// was handed, and ends with this exit code.
+    /// </summary>
+    public void FakeDocker(int exitCode)
+    {
+        Directory.CreateDirectory(StandIns);
+        string[] script =
+        [
+            "$args | Set-Content -LiteralPath (Join-Path $PSScriptRoot 'docker-args.txt')",
+            "\"$env:SECRETS_FOLDER|$env:SITE_SECRETS_FOLDER\" | Set-Content (Join-Path $PSScriptRoot 'docker-env.txt')",
+            "'compose says hello'",
+            $"exit {exitCode}"
+        ];
+        File.WriteAllLines(Path.Combine(StandIns, "docker.ps1"), script);
+    }
+
+    /// <summary>The arguments the stand-in docker was started with, or none when it wasn't.</summary>
+    public string[] DockerArgs => ReadStandIn("docker-args.txt");
+
+    /// <summary>The secrets folders the stand-in docker was handed, coding's then the sites', with a bar.</summary>
+    public string DockerFolders => string.Join("", ReadStandIn("docker-env.txt"));
+
     /// <summary>The full path of a file or folder of the clone, given as the repository names it.</summary>
-    public string InClone(string path) => Path.Combine(Clone, path);
+    public string InClone(string path) => Path.GetFullPath(Path.Combine(Clone, path));
 
     /// <summary>Writes a file of the clone, one line each, making its folder.</summary>
     public void WriteLines(string path, params string[] lines)
@@ -109,6 +138,11 @@ public sealed class StackClone : IDisposable
         start.Environment["DOTNET_NOLOGO"] = "1";
         start.Environment["DOTNET_CLI_TELEMETRY_OPTOUT"] = "1";
 
+        // The stand-in docker, when the test made one, comes first on the PATH; then what the test hands on.
+        string path = Environment.GetEnvironmentVariable("PATH") ?? "";
+        start.Environment["PATH"] = $"{StandIns}{Path.PathSeparator}{path}";
+        foreach (var (key, value) in Inherited) start.Environment[key] = value;
+
         using var process = Process.Start(start)!;
         var output = process.StandardOutput.ReadToEndAsync();
         var error = process.StandardError.ReadToEndAsync();
@@ -141,6 +175,13 @@ public sealed class StackClone : IDisposable
         foreach (string file in Directory.EnumerateFiles(Root, "*", SearchOption.AllDirectories))
             File.SetAttributes(file, FileAttributes.Normal);
         Directory.Delete(Root, recursive: true);
+    }
+
+    /// <summary>A file the stand-in wrote, its lines, or none when it didn't run.</summary>
+    private string[] ReadStandIn(string name)
+    {
+        string file = Path.Combine(StandIns, name);
+        return File.Exists(file) ? File.ReadAllLines(file) : [];
     }
 
     /// <summary>Whether a program of this name is on the PATH, with any of Windows' endings.</summary>
