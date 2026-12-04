@@ -1,3 +1,5 @@
+using System.Runtime.Versioning;
+using LouisAgent.Testing;
 using LouisAgent.Testing.Secrets;
 using LouisAgent.Testing.Secrets.StandIns;
 
@@ -23,9 +25,19 @@ public class StackSecretsModuleTests
     [SetUp]
     public void SetUp() => _clone = StackClone.Create(Module);
 
-    /// <summary>Removes the clone.</summary>
+    /// <summary>A folder the test locked, opened again before the clone is removed.</summary>
+    private string? _locked;
+
+    /// <summary>Opens a locked folder again, then removes the clone.</summary>
     [TearDown]
-    public void TearDown() => _clone.Dispose();
+    public void TearDown()
+    {
+        // One instance runs every test, so the field is cleared for the next.
+        if (_locked is not null && !OperatingSystem.IsWindows())
+            File.SetUnixFileMode(_locked, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        _locked = null;
+        _clone.Dispose();
+    }
 
     /// <summary>A new file takes the old one's place whole, and nothing else is left in the folder.</summary>
     [Test]
@@ -363,6 +375,72 @@ public class StackSecretsModuleTests
             Assert.That(run.ExitCode, Is.Not.Zero);
             Assert.That(run.Said, Does.Contain("is inside"));
         });
+    }
+
+    /// <summary>
+    /// A path under a folder the person may not look into resolves to itself, as Docker's own root-only volumes
+    /// folder does, since no folder of theirs can lie behind it.
+    /// </summary>
+    [Test]
+    [Platform(Exclude = "Win", Reason = "A folder no one may look into is made with a Unix mode.")]
+    [UnsupportedOSPlatform("windows")]
+    public void APathUnderALockedFolder_ResolvesToItself()
+    {
+        string inside = Path.Combine(Locked(), "volumes", "v", "_data");
+
+        var run = Call("param($Path) Resolve-RealPath $Path", inside);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(run.ExitCode, Is.Zero, run.Error);
+            Assert.That(run.Output.Trim(), Is.EqualTo(inside));
+        });
+    }
+
+    /// <summary>
+    /// A link before the locked folder is still followed, as a Docker data folder moved to another disk is.
+    /// </summary>
+    [Test]
+    [Platform(Exclude = "Win", Reason = "A folder no one may look into is made with a Unix mode.")]
+    [UnsupportedOSPlatform("windows")]
+    public void ALinkToALockedFolder_IsFollowed_AndTheRestKept()
+    {
+        string locked = Locked();
+        string moved = Path.Combine(_clone.Home, "moved");
+        _clone.MakeLink(moved, locked);
+
+        var run = Call("param($Path) Resolve-RealPath $Path", Path.Combine(moved, "volumes", "v"));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(run.ExitCode, Is.Zero, run.Error);
+            Assert.That(run.Output.Trim(), Is.EqualTo(Path.Combine(locked, "volumes", "v")));
+        });
+    }
+
+    /// <summary>A plain volume kept under a folder the person may not look into lets the check through.</summary>
+    [Test]
+    [Platform(Exclude = "Win", Reason = "A folder no one may look into is made with a Unix mode.")]
+    [UnsupportedOSPlatform("windows")]
+    public void APlainVolumeUnderALockedFolder_LetsTheCheckThrough()
+    {
+        var volume = new StandInVolume("v", null) { Mountpoint = Path.Combine(Locked(), "volumes", "v", "_data") };
+        _clone.FakeDocker([StandInMount.Of("v")], [volume]);
+
+        var run = CheckMounts();
+
+        Assert.That(run.ExitCode, Is.Zero, run.Error);
+    }
+
+    /// <summary>A folder of the test's own that no one but root may look into, as Docker's data folder is.</summary>
+    [UnsupportedOSPlatform("windows")]
+    private string Locked()
+    {
+        Outside.Tool(Environment.UserName != "root", "root looks into every folder, so none is locked to it");
+        _locked = Path.Combine(_clone.Home, "docker");
+        Directory.CreateDirectory(Path.Combine(_locked, "volumes"));
+        File.SetUnixFileMode(_locked, UnixFileMode.None);
+        return _locked;
     }
 
     /// <summary>The mount check of a secrets folder under the test's own folder elsewhere.</summary>
