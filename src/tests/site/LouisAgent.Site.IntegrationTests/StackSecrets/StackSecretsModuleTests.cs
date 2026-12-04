@@ -157,6 +157,24 @@ public class StackSecretsModuleTests
         });
     }
 
+    /// <summary>
+    /// A link that leads nowhere this machine can follow, as one made inside a Linux container looks on Windows, is
+    /// named as one the scan can't follow, so the walk never goes into it.
+    /// </summary>
+    [Test]
+    public void ALinkWithNoTarget_IsNamedAsOneTheScanCantFollow()
+    {
+        string link = "[pscustomobject]@{ Name = 'dirlink'; FullName = '/x/dirlink'; LinkTarget = $null }";
+
+        var run = Call($"param($Unused) Find-LinkSecret ({link}) @('/x')", "");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(run.ExitCode, Is.Zero, run.Error);
+            Assert.That(run.Output, Does.Contain("can't follow"));
+        });
+    }
+
     /// <summary>Runs a few lines with the module imported, the test's value passed in as an argument.</summary>
     private ScriptRun Call(string body, string argument)
     {

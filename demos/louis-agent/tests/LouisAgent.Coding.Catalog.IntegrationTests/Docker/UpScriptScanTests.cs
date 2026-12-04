@@ -63,6 +63,30 @@ public class UpScriptScanTests
     }
 
     /// <summary>
+    /// A file link that leads out of what is scanned is named whatever its target is called, and stops a start but
+    /// not a teardown, since the scan never sees the file behind it.
+    /// </summary>
+    [Test]
+    public void AFileLinkOutOfTheScan_StopsAStart_ButNotADown()
+    {
+        string outside = Path.Combine(_clone.Elsewhere, "kept", "notes.txt");
+        Directory.CreateDirectory(Path.GetDirectoryName(outside)!);
+        File.WriteAllText(outside, "nothing\n");
+        string link = Path.Combine(_clone.Repositories, "other", "notes.txt");
+        LinkFile(link, outside);
+
+        var start = _clone.RunScript(Script, "up", "-d");
+        var down = _clone.RunScript(Script, "down");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(start.ExitCode, Is.Not.Zero.And.Not.EqualTo(ComposesExit));
+            Assert.That(start.Said, Does.Contain(link).And.Contain("isn't scanned"));
+            Assert.That(down.ExitCode, Is.EqualTo(ComposesExit), down.Error);
+        });
+    }
+
+    /// <summary>
     /// A folder link that leads out of what is scanned is named and stops a start, since nothing behind it was
     /// looked at.
     /// </summary>
@@ -186,11 +210,12 @@ public class UpScriptScanTests
     }
 
     /// <summary>
-    /// A folder the scan can't read stops every command, named, since what lies in it is unknown.
+    /// A folder the scan can't read is named and stops a start, since what lies in it is unknown, but a teardown
+    /// still runs, so a folder closed from inside a container can't keep the stack up.
     /// </summary>
     [Test]
     [UnsupportedOSPlatform("windows")]
-    public void AFolderTheScanCantRead_StopsEveryCommand()
+    public void AFolderTheScanCantRead_StopsAStart_ButNotADown()
     {
         Outside.Tool(!OperatingSystem.IsWindows(), "A folder no one may read is made with a Unix mode");
         Outside.Tool(Environment.UserName != "root", "root reads every folder, so none is closed to it");
@@ -200,13 +225,14 @@ public class UpScriptScanTests
 
         try
         {
-            var run = _clone.RunScript(Script, "down");
+            var start = _clone.RunScript(Script, "up", "-d");
+            var down = _clone.RunScript(Script, "down");
 
             Assert.Multiple(() =>
             {
-                Assert.That(run.ExitCode, Is.Not.Zero);
-                Assert.That(run.Said, Does.Contain(closed).And.Contain("can't be read"));
-                Assert.That(_clone.DockerArgs, Is.Empty, "compose never ran");
+                Assert.That(start.ExitCode, Is.Not.Zero.And.Not.EqualTo(ComposesExit));
+                Assert.That(start.Said, Does.Contain(closed).And.Contain("can't be read"));
+                Assert.That(down.ExitCode, Is.EqualTo(ComposesExit), down.Error);
             });
         }
         finally

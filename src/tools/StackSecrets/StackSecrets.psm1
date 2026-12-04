@@ -310,15 +310,17 @@ function New-Finding([string]$Path, [string]$Note) {
     return [pscustomobject]@{ Path = $Path; Note = $Note }
 }
 
-function Find-LinkSecret([IO.FileSystemInfo]$Link, [string[]]$Scanned) {
-    # Why a link could reach a secret the walk never sees, or nothing: a link named like a secret, a file link to a
-    # file that is, and a folder link that leads out of what is scanned, or to where nothing resolves.
+function Find-LinkSecret($Link, [string[]]$Scanned) {
+    # Why a link could reach a secret the walk never sees, or nothing: a link named like a secret, one this machine
+    # can't follow, as a link made inside a Linux container is on Windows, one to where nothing resolves, a file link
+    # to a file named like one, and a link that leads out of what is scanned. Untyped, so a test can hand it a link
+    # no machine of the tests' can make.
     if (Test-SecretName $Link.Name) { return ', a link named like a secret' }
+    if (-not $Link.LinkTarget) { return ", a link the scan can't follow, as one made inside a container is" }
     $target = $Link.ResolveLinkTarget($true)
     if (-not $target -or -not $target.Exists) { return ", a link to $($Link.LinkTarget), which isn't there" }
-    if ($Link -isnot [IO.DirectoryInfo]) {
-        if (Test-SecretName $target.Name) { return ", a link to $($target.FullName)" }
-        return $null
+    if ($Link -isnot [IO.DirectoryInfo] -and (Test-SecretName $target.Name)) {
+        return ", a link to $($target.FullName)"
     }
     $real = Resolve-RealPath $target.FullName
     foreach ($root in $Scanned) { if (Test-Within $real $root) { return $null } }
@@ -328,8 +330,8 @@ function Find-LinkSecret([IO.FileSystemInfo]$Link, [string[]]$Scanned) {
 function Find-StraySecret([string[]]$Roots, [scriptblock]$IsOwnEnv) {
     # Every file under the folders named as secrets are kept, in a repository or loose, tracked by git or not, a
     # template aside, and a .env the door says is a stack's own aside: each path, its content never read. A link
-    # that could reach one the walk never sees is named too; a folder of git's own or of restored packages is never
-    # gone into, and a folder that can't be read stops the scan, since what lies in it is unknown.
+    # that could reach one the walk never sees is named too, and never gone into, and so is a folder that can't be
+    # read, since what lies in it is unknown; a folder of git's own or of restored packages is never gone into.
     $found = [Collections.Generic.List[object]]::new()
     $folders = [Collections.Generic.Stack[IO.DirectoryInfo]]::new()
     $scanned = @($Roots | Where-Object { $_ -and (Test-Path -LiteralPath $_) } | ForEach-Object { Resolve-RealPath $_ })
@@ -338,11 +340,13 @@ function Find-StraySecret([string[]]$Roots, [scriptblock]$IsOwnEnv) {
         $folder = $folders.Pop()
         try { $entries = @($folder.EnumerateFileSystemInfos()) }
         catch [UnauthorizedAccessException], [IO.IOException] {
-            $unknown = "$($folder.FullName) can't be read, so whether a secret lies in it is unknown"
-            throw "${unknown}: open it to yourself, or move it out of every repository the agent can reach."
+            $unknown = ", which can't be read, so whether a secret lies in it is unknown"
+            $found.Add((New-Finding $folder.FullName $unknown))
+            continue
         }
         foreach ($entry in $entries) {
-            if ($entry.LinkTarget) {
+            # Any reparse point is a link, a junction too and one with no target this machine can follow.
+            if ($entry.Attributes.HasFlag([IO.FileAttributes]::ReparsePoint) -or $entry.LinkTarget) {
                 $why = Find-LinkSecret $entry $scanned
                 if ($why) { $found.Add((New-Finding $entry.FullName $why)) }
                 continue
@@ -425,7 +429,7 @@ function Assert-MayRun([object[]]$Found, [string]$Command, [string]$Clone) {
     if ($Found.Count -eq 0) { return }
     foreach ($finding in $Found) {
         $what = "$($finding.Path)$($finding.Note)"
-        [Console]::Error.WriteLine("A file named like a secret, which the agent's containers can read: $what")
+        [Console]::Error.WriteLine("Where the agent's containers can read, a secret could be: $what")
     }
     $inClone = @($Found | Where-Object { Test-Within $_.Path $Clone })
     if ($Command -ceq 'build' -and $inClone.Count -gt 0) {
@@ -439,7 +443,7 @@ function Assert-MayRun([object[]]$Found, [string]$Command, [string]$Clone) {
 }
 
 Export-ModuleMember -Function Read-OldValue, Assert-Plain, Read-Store, Read-EnvSetting, Get-ComposeVariable,
-    Find-UnknownName, Assert-KnownName, Resolve-RealPath, Test-Within, Test-InGitTree, Test-PlainPath,
+    Find-UnknownName, Find-LinkSecret, Assert-KnownName, Resolve-RealPath, Test-Within, Test-InGitTree, Test-PlainPath,
     Get-MountedFolder, Assert-NotMounted, Assert-RepositoriesPath, Assert-SecretsFolder, New-SecretsFolder,
     Write-SecretsFile, New-Finding, Find-StraySecret, Assert-ComposeArguments, Add-ComposeDefault,
     Assert-MayRun
