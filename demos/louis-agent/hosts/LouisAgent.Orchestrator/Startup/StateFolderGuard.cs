@@ -38,15 +38,30 @@ internal static class StateFolderGuard
     /// </summary>
     public static void CheckNoLinks(string folder)
     {
-        var walk = new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = 0 };
-        var links = new DirectoryInfo(folder).EnumerateFileSystemInfos("*", walk)
-            .Where(entry => entry.LinkTarget is not null)
-            .Select(entry => entry.FullName)
-            .ToArray();
-        if (links.Length == 0) return;
+        var links = FindLinks(folder);
+        if (links.Count == 0) return;
 
         var found = new StateFolderLinksHoles(folder, string.Join(", ", links));
         throw new InvalidOperationException(MessageText.Format(OrchestratorErrorMessage.StateFolderLinks, found));
+    }
+
+    /// <summary>Every link under the folder, found one folder at a time, never going into one.</summary>
+    private static List<string> FindLinks(string folder)
+    {
+        var links = new List<string>();
+        var folders = new Stack<DirectoryInfo>([new DirectoryInfo(folder)]);
+        // One folder's entries at a time, links included, so the walk itself decides never to go into one.
+        var oneFolder = new EnumerationOptions { RecurseSubdirectories = false, AttributesToSkip = 0 };
+        while (folders.TryPop(out var current))
+        {
+            foreach (var entry in current.EnumerateFileSystemInfos("*", oneFolder))
+            {
+                if (entry.LinkTarget is not null) links.Add(entry.FullName);
+                else if (entry is DirectoryInfo inner) folders.Push(inner);
+            }
+        }
+
+        return links;
     }
 
     /// <summary>The runner's own <c>test -w</c> of a folder, its arguments as data.</summary>

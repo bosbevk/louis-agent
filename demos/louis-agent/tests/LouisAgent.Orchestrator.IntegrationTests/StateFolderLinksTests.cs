@@ -45,6 +45,55 @@ public class StateFolderLinksTests
             Throws.InvalidOperationException.With.Message.Contains(link));
     }
 
+    /// <summary>
+    /// A folder link that leads back up to the state folder is named and the check ends, since the walk never goes
+    /// into a link; nothing under it is named, as nothing under it is gone through.
+    /// </summary>
+    [Test]
+    public void AFolderLinkBackUp_IsNamed_AndNeverGoneInto()
+    {
+        string link = Path.Combine(_state, "records", "loop");
+        Link(link, _state);
+
+        var check = Task.Run(() => StateFolderGuard.CheckNoLinks(_state));
+        bool ended = Task.WaitAny([check], TimeSpan.FromSeconds(10)) == 0;
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(ended, Is.True, "the check ends");
+            var error = check.Exception?.InnerException;
+            Assert.That(error, Is.InstanceOf<InvalidOperationException>());
+            Assert.That(error?.Message, Does.Contain(link).And.Not.Contain(Path.Combine(link, "records")));
+        });
+    }
+
+    /// <summary>
+    /// A folder link two folders down, to a folder outside, is named, and what it leads to isn't walked.
+    /// </summary>
+    [Test]
+    public void AFolderLinkDeepDown_IsNamed_AndWhatItLeadsToIsntWalked()
+    {
+        string outside = Path.Combine(Path.GetTempPath(), $"state-outside-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(Path.Combine(outside, "inner"));
+        string deep = Path.Combine(_state, "records", "day");
+        Directory.CreateDirectory(deep);
+        string link = Path.Combine(deep, "elsewhere");
+
+        try
+        {
+            Link(link, outside);
+            Link(Path.Combine(outside, "inner", "another"), outside);
+
+            Assert.That(() => StateFolderGuard.CheckNoLinks(_state),
+                Throws.InvalidOperationException.With.Message.Contains(link)
+                    .And.Message.Not.Contains("another"));
+        }
+        finally
+        {
+            Directory.Delete(outside, recursive: true);
+        }
+    }
+
     /// <summary>Makes the link, or skips the test where this machine can't.</summary>
     private static void Link(string link, string target)
     {
@@ -56,9 +105,19 @@ public class StateFolderLinksTests
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            made = false;
+            made = OperatingSystem.IsWindows() && MakeJunction(link, target);
         }
 
-        Outside.Tool(made, "This machine can't make a symbolic link (Windows needs Developer Mode for one)");
+        Outside.Tool(made, "This machine can make neither a symbolic link nor a junction");
+    }
+
+    /// <summary>A junction, the folder link Windows makes without Developer Mode.</summary>
+    private static bool MakeJunction(string link, string target)
+    {
+        var start = new System.Diagnostics.ProcessStartInfo("cmd") { RedirectStandardOutput = true };
+        foreach (string arg in new[] { "/c", "mklink", "/J", link, target }) start.ArgumentList.Add(arg);
+        using var process = System.Diagnostics.Process.Start(start)!;
+        process.WaitForExit();
+        return process.ExitCode == 0;
     }
 }
