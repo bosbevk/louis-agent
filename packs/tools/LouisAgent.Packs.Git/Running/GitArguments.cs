@@ -1,5 +1,6 @@
 
 using LouisAgent.Abstractions.Messages;
+using LouisAgent.Abstractions.Tools.Git;
 using LouisAgent.Packs.Git.Messages;
 using LouisAgent.Packs.Git.Messages.Holes;
 
@@ -15,11 +16,8 @@ internal static class GitArguments
     /// <summary>The marker after which git reads nothing as an option.</summary>
     public const string EndOfOptions = "--end-of-options";
 
-    /// <summary>
-    /// A diff-shaped read's own two refusals: no external diff program and no textconv, so a diff shows what git
-    /// computes itself and runs nothing the repository names.
-    /// </summary>
-    public static readonly string[] NoDrivers = ["--no-ext-diff", "--no-textconv"];
+    /// <summary>A diff-shaped read's own refusals, so a diff shows what git computes itself.</summary>
+    public static readonly IReadOnlyList<string> NoDrivers = GitReads.NoDiffPrograms;
 
     /// <summary>
     /// The refusal for a value that names something and starts with <c>-</c>: git would read it as an option, so it

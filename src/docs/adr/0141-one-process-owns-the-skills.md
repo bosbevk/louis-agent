@@ -68,6 +68,9 @@ This binds the framework and every host built on it.
 - In the stack, the skills are a named volume, `skills`, mounted by the API alone. The API's image has the run-as
   user, `skill-runner` (uid 10001), and the folder is root's, mode 755: a child can read the snapshot it runs and
   write nothing. To start a child as another user, the API's process runs as root in its container.
+- The API's writes in the workspace, staging, committing, merging and deleting a branch, are the runner's too, so a
+  commit the git tabs make is made by `skill-runner` and its hooks run with no key. A `.git` that root wrote into
+  before holds folders the runner can't write, and on a Linux host it is handed back once, as the stack's guide says.
 - A seed that changes in the repository doesn't reach a running stack until someone asks for its version. A
   person's approved skills are never overwritten by it.
 

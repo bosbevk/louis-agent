@@ -155,8 +155,8 @@ public sealed record CodeFile(
             .Any(set => set.IsKind(SyntaxKind.SimpleAssignmentExpression) && SetName(set.Left) == "Arguments");
 
     /// <summary>
-    /// A <c>ProcessStartInfo</c> made here, by its name or by a bare <c>new()</c> its declaration names, or a
-    /// program started by its name: <c>Process.Start</c> with a string, or with arguments beside the program.
+    /// A <c>ProcessStartInfo</c> made here, by its name or by a bare <c>new()</c> its declaration names; a process's
+    /// <c>StartInfo</c> set here, other than to what <c>ProcessRunner</c> built; or a program started by its name.
     /// </summary>
     private static bool BuildsStart(CompilationUnitSyntax root) =>
         root.DescendantNodes().Any(node => node switch
@@ -164,10 +164,27 @@ public sealed record CodeFile(
             ObjectCreationExpressionSyntax made => IsStartInfo(made.Type),
             ImplicitObjectCreationExpressionSyntax { Parent.Parent.Parent: VariableDeclarationSyntax declared } =>
                 IsStartInfo(declared.Type),
+            AssignmentExpressionSyntax set => SetsStartInfo(set),
             InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax access } call =>
-                access.ToString() == "Process.Start" && StartsByName(call.ArgumentList.Arguments),
+                IsProcessStart(access) && StartsByName(call.ArgumentList.Arguments),
             _ => false,
         });
+
+    /// <summary>
+    /// A set of a process's <c>StartInfo</c>, or of anything inside one; setting it whole to what
+    /// <c>ProcessRunner</c> built is no start of the file's own.
+    /// </summary>
+    private static bool SetsStartInfo(AssignmentExpressionSyntax set) => set.Left switch
+    {
+        IdentifierNameSyntax { Identifier.Text: "StartInfo" } => !Plain(set.Right).StartsWith("ProcessRunner."),
+        MemberAccessExpressionSyntax access => access.Expression.DescendantNodesAndSelf().OfType<IdentifierNameSyntax>()
+            .Any(name => name.Identifier.Text == "StartInfo"),
+        _ => false,
+    };
+
+    /// <summary><c>Start</c> called on <c>Process</c>, plain or in full.</summary>
+    private static bool IsProcessStart(MemberAccessExpressionSyntax access) =>
+        access.Name.Identifier.Text == "Start" && Plain(access.Expression).Split('.')[^1] == "Process";
 
     /// <summary>The type written is <c>ProcessStartInfo</c>, plain or in full.</summary>
     private static bool IsStartInfo(TypeSyntax type) => Plain(type).Split('.')[^1] == "ProcessStartInfo";

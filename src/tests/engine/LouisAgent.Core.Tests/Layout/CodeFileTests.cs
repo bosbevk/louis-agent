@@ -231,6 +231,11 @@ public class CodeFileTests
     [TestCase("using var process = Process.Start(\"git\", \"status\");", true)]
     [TestCase("using var process = Process.Start(ProcessRunner.CreateStartInfo(\"git\", [], \".\", account));", false)]
     [TestCase("ProcessStartInfo? start = null;", false)]
+    [TestCase("using var process = new Process { StartInfo = { FileName = \"git\" } };", true)]
+    [TestCase("var process = new Process(); process.StartInfo.FileName = \"git\";", true)]
+    [TestCase("using var process = System.Diagnostics.Process.Start(\"git\");", true)]
+    [TestCase("using var process = new Process { StartInfo = ProcessRunner.CreateStartInfo(\"git\", [], \".\", account) };",
+        false)]
     public void BuildingAProcessStart_IsFound(string statement, bool builds)
     {
         var file = CodeFile.Parse($$"""

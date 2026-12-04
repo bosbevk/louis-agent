@@ -449,10 +449,12 @@ call starts from `ProcessRunner.CreateStartInfo`, as the account the engine name
 (`engine.ChildAccount`, which `Agent:Scripts:RunAs` sets) and with every host setting taken out of its environment. A
 hook or a program a child plants in the repository's configuration then runs as that account, with no key. A read
 goes further and runs none of them: `GitRunner.ReadAsync` lists the driver programs the configuration names and
-passes each empty, and turns off the file monitor, the signature check and the optional lock, with no external diff
-or textconv on a diff, from the same `GitReads` the git pack uses. When the programs can't be listed, the read
-doesn't run, and says why. The writes, staging, committing, merging and deleting a branch, keep their hooks, which run
-as the runner ([ADR 0141](../adr/0141-one-process-owns-the-skills.md)).
+passes each empty through `--config-env`, which keeps a name that holds an `=` whole, and turns off the file monitor,
+the signature check and the optional lock, with no external diff or textconv on a diff, from the same `GitReads` the
+git pack uses. A status or a diff doesn't look inside a submodule's own files, whose own configuration the list
+never sees, and shows a submodule that moved by its commits alone. When the programs can't be listed, the read
+doesn't run, and says why. The writes, staging, unstaging, discarding, committing, merging and deleting a branch, keep
+their hooks, which run as the runner, and git's input is closed, so a hook that asks for some finds none ([ADR 0141](../adr/0141-one-process-owns-the-skills.md)).
 
 For history and merging (`GitCommitsEndpoints`, `GitBranchesEndpoints`), you get branches with their ahead and behind
 counts, the log across branches, and commit and branch diffs, with secret files' content removed. Merges are

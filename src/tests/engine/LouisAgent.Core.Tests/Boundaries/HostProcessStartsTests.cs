@@ -9,8 +9,9 @@ namespace LouisAgent.Core.Tests.Boundaries;
 /// <seealso href="https://github.com/bosbevk/louis-agent/blob/main/src/docs/adr/0141-one-process-owns-the-skills.md">ADR 0141: one process owns the skills</seealso>
 public class HostProcessStartsTests
 {
-    /// <summary>The folders that hold the hosts: the framework's and each demo's programs.</summary>
-    private static readonly string[] HostRoots = ["src/hosts", "demos/louis-agent/hosts", "demos/starter/hosts"];
+    /// <summary>The folders of the hosts, the sites' hosts among them, and of the packs that run inside them.</summary>
+    private static readonly string[] HostRoots =
+        ["src/hosts", "src/site", "packs/tools", "demos/louis-agent/hosts", "demos/starter/hosts"];
 
     /// <summary>
     /// No file of a host makes its own process start, so none can forget the account or the environment.

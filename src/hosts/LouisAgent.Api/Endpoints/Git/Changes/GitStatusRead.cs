@@ -1,3 +1,4 @@
+using LouisAgent.Abstractions.Tools.Git;
 using LouisAgent.Api.Contracts;
 using LouisAgent.Api.Contracts.Git.Replies;
 using LouisAgent.Core.Agent;
@@ -18,7 +19,8 @@ internal sealed record GitStatusRead(StatusReply? Reply, JsonHttpResult<ApiError
     /// </summary>
     public static async Task<GitStatusRead> ReadAsync(GitRunner git, AgentEngine engine, string? committed = null)
     {
-        var status = await git.ReadAsync(engine, ["status", "--porcelain=v1", "-z", "--untracked-files=all"]);
+        var status = await git.ReadAsync(engine,
+            ["status", .. GitReads.NoSubmoduleWorkTrees, "--porcelain=v1", "-z", "--untracked-files=all"]);
         if (status.ExitCode != 0) return new GitStatusRead(null, GitError(status));
 
         var branch = await git.ReadAsync(engine, ["rev-parse", "--abbrev-ref", "HEAD"]);

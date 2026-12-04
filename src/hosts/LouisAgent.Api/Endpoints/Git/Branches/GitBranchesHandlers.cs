@@ -80,7 +80,9 @@ internal sealed class GitBranchesHandlers(GitRunner git)
         }
 
         // A merge on top of uncommitted work would mix the two; untracked files are fine.
-        var dirty = await git.ReadAsync(engine, ["status", "--porcelain", "--untracked-files=no"]);
+        var dirty = await git.ReadAsync(engine,
+            ["status", "--porcelain", .. GitReads.NoSubmoduleWorkTrees, "--untracked-files=no"]);
+        if (dirty.ExitCode != 0) return GitError(dirty);
         if (dirty.Output.Trim().Length > 0)
         {
             var uncommitted = new MergeUncommittedChangesHoles(branches.Current);

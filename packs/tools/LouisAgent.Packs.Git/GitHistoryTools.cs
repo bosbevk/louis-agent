@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Globalization;
 using System.Text;
+using LouisAgent.Abstractions.Tools.Git;
 using LouisAgent.Abstractions.Messages;
 using LouisAgent.Abstractions.Tools;
 using LouisAgent.Packs.Git.Messages;
@@ -61,7 +62,7 @@ public sealed class GitHistoryTools(GitRunner git)
         sb.AppendLine("=== Repository Info ===");
         sb.AppendLine($"Current Branch: {git.Read(["rev-parse", "--abbrev-ref", "HEAD"])}");
         sb.AppendLine($"Remote(s): {git.Read(["remote", "-v"])}");
-        sb.AppendLine($"Status:\n{git.Read(["status", "--short"])}");
+        sb.AppendLine($"Status:\n{git.Read(["status", "--short", .. GitReads.NoSubmoduleWorkTrees])}");
         return sb.ToString();
     }
 
