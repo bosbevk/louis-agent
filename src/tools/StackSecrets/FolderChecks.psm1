@@ -88,46 +88,6 @@ function Assert-KnownName([string]$EnvFile, [string]$ComposeFile, [string]$Folde
     throw "$what Take each out: $where."
 }
 
-function Get-MountedFolder {
-    # The host folders the containers mount, stopped ones too, since a restart policy may start one again, as
-    # Docker itself says. Only Docker listing no container means none; no docker, or one that can't answer, stops
-    # the check, since what runs is unknown then.
-    if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
-        throw 'docker isn''t on the PATH, so whether a container mounts the folder is unknown: install it.'
-    }
-    $containers = @(& docker ps -aq 2>$null)
-    if ($LASTEXITCODE -ne 0) {
-        throw 'docker could not list the containers, so what they mount is unknown: start Docker and try again.'
-    }
-    if ($containers.Count -eq 0) { return @() }
-    $described = & docker inspect @containers 2>$null
-    if ($LASTEXITCODE -ne 0) { throw 'docker could not describe the containers, so their mounts are unknown.' }
-    $sources = @(($described | Out-String | ConvertFrom-Json) | ForEach-Object { $_.Mounts } |
-        Where-Object { $_.Type -eq 'bind' -and $_.Source } | ForEach-Object { $_.Source })
-    # Docker Desktop may show a Windows folder as the path its own Linux machine reaches it by.
-    return @($sources | ForEach-Object {
-        if ($_ -inotmatch '^/(run/desktop/mnt/host|host_mnt)/([a-z])(/.*)?$') { return $_ }
-        # A whole drive has no path after its letter, and is the drive's root.
-        $under = if ($Matches[3]) { $Matches[3] } else { '/' }
-        "$($Matches[2]):$under"
-    })
-}
-
-function Assert-NotMounted([string]$Name, [string]$Folder) {
-    # The secrets folder is under no folder a container mounts, whatever any file the agent can write says, since
-    # the container could read a file the moment it lands; a mount in a form no name comparison can read stops it.
-    $real = Resolve-RealPath $Folder
-    foreach ($source in @(Get-MountedFolder)) {
-        if (-not (Test-PlainPath $source)) {
-            throw "A container mounts $source, a form whose folder can't be compared with $Name's: remove that " +
-                'container, then run this again.'
-        }
-        if (Test-Within $real (Resolve-RealPath $source)) {
-            throw "$Name, $Folder, is inside $source, which a container mounts: pick a folder none mounts."
-        }
-    }
-}
-
 function Assert-RepositoriesPath([string]$Folder) {
     # The repositories folder the coding stack mounts, checked: given and absolute, since compose would resolve a
     # relative one from its own folder, and as it really resolves, so the door hands compose the folder it scanned.
@@ -193,5 +153,5 @@ function Write-SecretsFile([string]$Path, [string]$Text) {
 }
 
 Export-ModuleMember -Function Read-OldValue, Assert-Plain, Read-Store, Read-EnvSetting, Get-ComposeVariable,
-    Find-UnknownName, Assert-KnownName, Get-MountedFolder, Assert-NotMounted, Assert-RepositoriesPath,
+    Find-UnknownName, Assert-KnownName, Assert-RepositoriesPath,
     Assert-SecretsFolder, New-SecretsFolder, Write-SecretsFile

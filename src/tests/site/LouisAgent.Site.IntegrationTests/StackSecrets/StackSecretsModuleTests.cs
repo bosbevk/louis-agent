@@ -1,4 +1,5 @@
 using LouisAgent.Testing.Secrets;
+using LouisAgent.Testing.Secrets.StandIns;
 
 namespace LouisAgent.Site.IntegrationTests.StackSecrets;
 
@@ -176,6 +177,171 @@ public class StackSecretsModuleTests
             Assert.That(run.Output, Does.Contain("can't follow"));
         });
     }
+
+    /// <summary>
+    /// A volume backed by a host folder is a host folder mounted, so one over the secrets folder stops the check,
+    /// naming the volume, whatever else its mount options say.
+    /// </summary>
+    [TestCase("bind")]
+    [TestCase("rbind")]
+    [TestCase("bind,ro")]
+    [TestCase("ro,rbind")]
+    public void AVolumeBoundOverTheFolder_StopsTheCheck(string o)
+    {
+        _clone.FakeDocker([StandInMount.Of("named")], [StandInVolume.BoundTo("named", _clone.Elsewhere, o)]);
+
+        var run = CheckMounts();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(run.ExitCode, Is.Not.Zero);
+            Assert.That(run.Said, Does.Contain("named"));
+        });
+    }
+
+    /// <summary>
+    /// A volume with no host folder behind it, a plain one, one only given a size or one kept in memory, and a
+    /// volume bound to a folder elsewhere, let the check through.
+    /// </summary>
+    [TestCase("plain")]
+    [TestCase("size")]
+    [TestCase("tmpfs")]
+    [TestCase("elsewhere")]
+    public void AVolumeThatHoldsNoneOfTheFolder_LetsTheCheckThrough(string kind)
+    {
+        var volume = kind switch
+        {
+            "plain" => new StandInVolume("v", null),
+            "size" => new StandInVolume("v", new Dictionary<string, string> { ["size"] = "1g" }),
+            "tmpfs" => new StandInVolume("v", new Dictionary<string, string>
+            {
+                ["type"] = "tmpfs",
+                ["device"] = "tmpfs"
+            }),
+            _ => StandInVolume.BoundTo("v", _clone.Home)
+        };
+        _clone.FakeDocker([StandInMount.Of("v")], [volume]);
+
+        var run = CheckMounts();
+
+        Assert.That(run.ExitCode, Is.Zero, run.Error);
+    }
+
+    /// <summary>
+    /// A volume whose host folder can't be compared stops the check, naming it: a device written another way than
+    /// a plain path, a share or a disk mounted by another type, and any driver but Docker's own local one.
+    /// </summary>
+    [TestCase("share")]
+    [TestCase("relative")]
+    [TestCase("nfs")]
+    [TestCase("ext4")]
+    [TestCase("driver")]
+    public void AVolumeTheCheckCantCompare_StopsIt(string kind)
+    {
+        var volume = kind switch
+        {
+            "share" => StandInVolume.BoundTo("odd", @"\host\share\x"),
+            "relative" => StandInVolume.BoundTo("odd", "relative/x"),
+            "nfs" => new StandInVolume("odd", new Dictionary<string, string>
+            {
+                ["type"] = "nfs",
+                ["o"] = "addr=10.0.0.1,rw",
+                ["device"] = ":/export"
+            }),
+            "ext4" => new StandInVolume("odd", new Dictionary<string, string>
+            {
+                ["type"] = "ext4",
+                ["device"] = "/dev/sdb1"
+            }),
+            _ => new StandInVolume("odd", null) { Driver = "local-persist" }
+        };
+        string driver = kind == "driver" ? "local-persist" : "local";
+        _clone.FakeDocker([StandInMount.Of("odd", driver)], [volume]);
+
+        var run = CheckMounts();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(run.ExitCode, Is.Not.Zero);
+            Assert.That(run.Said, Does.Contain("odd"));
+        });
+    }
+
+    /// <summary>
+    /// A mount of a kind with no host folder, memory or an image, lets the check through; a pipe, a cluster's volume
+    /// or a kind the check doesn't know stops it, naming the kind.
+    /// </summary>
+    [TestCase("tmpfs", true)]
+    [TestCase("image", true)]
+    [TestCase("npipe", false)]
+    [TestCase("cluster", false)]
+    [TestCase("something-new", false)]
+    public void AMountOfAnotherKind_IsKnownOrStopsTheCheck(string type, bool passes)
+    {
+        _clone.FakeDocker([new StandInMount(type, "")], []);
+
+        var run = CheckMounts();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(run.ExitCode, passes ? Is.Zero : Is.Not.Zero, run.Error);
+            if (!passes) Assert.That(run.Said, Does.Contain(type));
+        });
+    }
+
+    /// <summary>A docker that can't describe the volumes stops the check, naming docker.</summary>
+    [Test]
+    public void ADockerThatCantDescribeTheVolumes_StopsTheCheck()
+    {
+        var answers = new StandInAnswers { VolumeExit = 1 };
+        _clone.FakeDocker([StandInMount.Of("v")], [new StandInVolume("v", null)], answers);
+
+        var run = CheckMounts();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(run.ExitCode, Is.Not.Zero);
+            Assert.That(run.Said, Does.Contain("docker"));
+        });
+    }
+
+    /// <summary>
+    /// Docker Desktop's forms for a Windows drive, a volume's device too, are the drive itself, so a volume bound
+    /// to the drive the folder is on stops the check.
+    /// </summary>
+    [TestCase("/run/desktop/mnt/host/")]
+    [TestCase("/host_mnt/")]
+    [TestCase("/mnt/host/")]
+    [Platform(Exclude = "Linux", Reason = "Docker Desktop's paths for a Windows drive are Windows'.")]
+    public void AVolumeBoundToTheDrive_InDesktopsForm_StopsTheCheck(string form)
+    {
+        string drive = char.ToLowerInvariant(Path.GetPathRoot(_clone.Elsewhere)![0]).ToString();
+        _clone.FakeDocker([StandInMount.Of("drive")], [StandInVolume.BoundTo("drive", $"{form}{drive}")]);
+
+        var run = CheckMounts();
+
+        Assert.That(run.ExitCode, Is.Not.Zero);
+    }
+
+    /// <summary>
+    /// On a Linux host a plain volume lives in a host folder, so one whose folder holds the secrets folder stops the
+    /// check.
+    /// </summary>
+    [Test]
+    [Platform(Exclude = "Win", Reason = "Docker Desktop keeps a plain volume inside its own machine.")]
+    public void OnLinux_APlainVolumeOverTheFolder_StopsTheCheck()
+    {
+        var volume = new StandInVolume("v", null) { Mountpoint = _clone.Elsewhere };
+        _clone.FakeDocker([StandInMount.Of("v")], [volume]);
+
+        var run = CheckMounts();
+
+        Assert.That(run.ExitCode, Is.Not.Zero);
+    }
+
+    /// <summary>The mount check of a secrets folder under the test's own folder elsewhere.</summary>
+    private ScriptRun CheckMounts() =>
+        Call("param($Folder) Assert-NotMounted 'SECRETS_FOLDER' $Folder", Path.Combine(_clone.Elsewhere, "secrets"));
 
     /// <summary>Runs a few lines with the module imported, the test's value passed in as an argument.</summary>
     private ScriptRun Call(string body, string argument)
